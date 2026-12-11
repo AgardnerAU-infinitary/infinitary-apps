@@ -372,10 +372,10 @@ export type CrewmateToolDelegate = {
    * searches with, which a computer that runs work asks before each search
    * and each row it runs beside the crewmate (`inf:work:web-search-choice`).
    */
-  webSearchChoice?: () => {
+  webSearchChoice?: () => Promise<{
     choice: WebSearchChoice;
     models: Partial<Record<WebSearchPlanRow, { provider: string; id: string }>>;
-  };
+  }>;
   /**
    * A search with a service the person added, which a computer that runs
    * work asks the home to send, since only the home keeps its key

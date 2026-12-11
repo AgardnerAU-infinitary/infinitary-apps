@@ -527,7 +527,11 @@ export type CrewSupervisorOptions = {
    * id or `bucket:<intelligence>`; absent means such gates never clear on
    * their own.
    */
-  quotaGateCleared?: (ref: string, deviceId: string | null) => boolean | Promise<boolean>;
+  quotaGateCleared?: (
+    ref: string,
+    deviceId: string | null,
+    taskId: string,
+  ) => boolean | Promise<boolean>;
   /**
    * Whether a quota-reset ref names a real scope. Absent means refs are
    * accepted unchecked (tests); wired in the composition root beside

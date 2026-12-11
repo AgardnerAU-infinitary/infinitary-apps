@@ -18543,6 +18543,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Use ${name} ${on}`;
   }
+  function accountsPanelPlace(input2) {
+    const number2 = input2.number;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحساب ${number2}`;
+      case "de":
+        return `Konto ${number2}`;
+      case "es":
+        return `Cuenta ${number2}`;
+      case "fr":
+        return `Compte ${number2}`;
+      case "ja":
+        return `アカウント ${number2}`;
+      case "ko":
+        return `계정 ${number2}`;
+      case "pt-BR":
+        return `Conta ${number2}`;
+      case "ru":
+        return `Аккаунт ${number2}`;
+      case "vi":
+        return `Tài khoản ${number2}`;
+      case "zh-Hans":
+        return `账户 ${number2}`;
+      case "zh-Hant":
+        return `帳號 ${number2}`;
+      case "en-XA":
+        return `[Åççöûñţ ${number2} ~~~]`;
+      case "ar-XB":
+        return `‮Account ‬${number2}`;
+    }
+    return `Account ${number2}`;
+  }
   function accountsQuotaOpenCodeGoNoPlan() {
     switch (currentLanguage()) {
       case "ar":
@@ -38440,6 +38472,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Why only you: ${reason}`;
   }
+  function cardWordingAfter() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصياغة المقترحة`;
+      case "de":
+        return `Vorgeschlagene Formulierung`;
+      case "es":
+        return `Redacción propuesta`;
+      case "fr":
+        return `Formulation proposée`;
+      case "ja":
+        return `提案する文言`;
+      case "ko":
+        return `제안하는 문구`;
+      case "pt-BR":
+        return `Redação proposta`;
+      case "ru":
+        return `Предлагаемая формулировка`;
+      case "vi":
+        return `Cách viết đề xuất`;
+      case "zh-Hans":
+        return `建议措辞`;
+      case "zh-Hant":
+        return `建議措辭`;
+      case "en-XA":
+        return `[Þŕöþöšéð ŵöŕðîñĝ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Proposed wording‬`;
+    }
+    return `Proposed wording`;
+  }
+  function cardWordingBefore() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصياغة الحالية`;
+      case "de":
+        return `Aktuelle Formulierung`;
+      case "es":
+        return `Redacción actual`;
+      case "fr":
+        return `Formulation actuelle`;
+      case "ja":
+        return `現在の文言`;
+      case "ko":
+        return `현재 문구`;
+      case "pt-BR":
+        return `Redação atual`;
+      case "ru":
+        return `Текущая формулировка`;
+      case "vi":
+        return `Cách viết hiện tại`;
+      case "zh-Hans":
+        return `当前措辞`;
+      case "zh-Hant":
+        return `目前措辭`;
+      case "en-XA":
+        return `[Çûŕŕéñţ ŵöŕðîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `‮Current wording‬`;
+    }
+    return `Current wording`;
+  }
   function closeYourFirstMate(input2) {
     const sentence = input2.sentence;
     switch (currentLanguage()) {
@@ -45081,6 +45175,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `schedule, scheduled, recurring, reminder, pause`;
   }
+  function commandSettingsFind() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العثور على إعداد`;
+      case "de":
+        return `Eine Einstellung finden`;
+      case "es":
+        return `Buscar un ajuste`;
+      case "fr":
+        return `Trouver un réglage`;
+      case "ja":
+        return `設定項目を探す`;
+      case "ko":
+        return `설정 항목 찾기`;
+      case "pt-BR":
+        return `Encontrar um ajuste`;
+      case "ru":
+        return `Найти настройку`;
+      case "vi":
+        return `Tìm một cài đặt`;
+      case "zh-Hans":
+        return `查找设置项`;
+      case "zh-Hant":
+        return `尋找設定項`;
+      case "en-XA":
+        return `[Ƒîñð á šéţţîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `‮Find a setting‬`;
+    }
+    return `Find a setting`;
+  }
+  function commandSettingsFindWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بحث, الإعدادات, التفضيلات, خيارات`;
+      case "de":
+        return `suchen, Einstellungen, Optionen`;
+      case "es":
+        return `buscar, configuración, preferencias, opciones`;
+      case "fr":
+        return `rechercher, réglages, préférences, options`;
+      case "ja":
+        return `検索, 設定, 環境設定, オプション`;
+      case "ko":
+        return `검색, 설정, 환경설정, 옵션`;
+      case "pt-BR":
+        return `buscar, ajustes, preferências, opções`;
+      case "ru":
+        return `поиск, настройки, параметры, опции`;
+      case "vi":
+        return `tìm, cài đặt, tùy chọn`;
+      case "zh-Hans":
+        return `搜索, 设置, 偏好设置, 选项`;
+      case "zh-Hant":
+        return `搜尋, 設定, 偏好設定, 選項`;
+      case "en-XA":
+        return `[šéáŕçĥ, šéţţîñĝš, þŕéƒéŕéñçéš, öþţîöñš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮search, settings, preferences, options‬`;
+    }
+    return `search, settings, preferences, options`;
+  }
   function commandSettingsIntegrations() {
     switch (currentLanguage()) {
       case "ar":
@@ -47090,37 +47246,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Kept for this project: ${text}`;
   }
-  function correctionOfferCurrent() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الصياغة الحالية`;
-      case "de":
-        return `Aktuelle Formulierung`;
-      case "es":
-        return `Redacción actual`;
-      case "fr":
-        return `Formulation actuelle`;
-      case "ja":
-        return `現在の文言`;
-      case "ko":
-        return `현재 문구`;
-      case "pt-BR":
-        return `Redação atual`;
-      case "ru":
-        return `Текущая формулировка`;
-      case "vi":
-        return `Cách viết hiện tại`;
-      case "zh-Hans":
-        return `当前措辞`;
-      case "zh-Hant":
-        return `目前措辭`;
-      case "en-XA":
-        return `[Çûŕŕéñţ ŵöŕðîñĝ ~~~~~]`;
-      case "ar-XB":
-        return `‮Current wording‬`;
-    }
-    return `Current wording`;
-  }
   function correctionOfferDecline() {
     switch (currentLanguage()) {
       case "ar":
@@ -47246,36 +47371,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Keep for this project`;
   }
-  function correctionOfferProposed() {
+  function correctionOfferKeepWording() {
     switch (currentLanguage()) {
       case "ar":
-        return `الصياغة المقترحة`;
+        return `اعتمد الصياغة الجديدة`;
       case "de":
-        return `Vorgeschlagene Formulierung`;
+        return `Neue Formulierung behalten`;
       case "es":
-        return `Redacción propuesta`;
+        return `Conservar la nueva redacción`;
       case "fr":
-        return `Formulation proposée`;
+        return `Garder la nouvelle formulation`;
       case "ja":
-        return `提案する文言`;
+        return `新しい文言にする`;
       case "ko":
-        return `제안하는 문구`;
+        return `새 문구로 바꾸기`;
       case "pt-BR":
-        return `Redação proposta`;
+        return `Manter a nova redação`;
       case "ru":
-        return `Предлагаемая формулировка`;
+        return `Сохранить новую формулировку`;
       case "vi":
-        return `Cách viết đề xuất`;
+        return `Giữ cách diễn đạt mới`;
       case "zh-Hans":
-        return `建议措辞`;
+        return `采用新措辞`;
       case "zh-Hant":
-        return `建議措辭`;
+        return `採用新措辭`;
       case "en-XA":
-        return `[Þŕöþöšéð ŵöŕðîñĝ ~~~~~~]`;
+        return `[Ķééþ ñéŵ ŵöŕðîñĝ ~~~~~~]`;
       case "ar-XB":
-        return `‮Proposed wording‬`;
+        return `‮Keep new wording‬`;
     }
-    return `Proposed wording`;
+    return `Keep new wording`;
   }
   function correctionOfferQuestion(input2) {
     const project = input2.project;
@@ -47370,6 +47495,71 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Keep this for future work?‬`;
     }
     return `Keep this for future work?`;
+  }
+  function correctionOfferUntilDone(input2) {
+    const task = input2.task;
+    const title = input2.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسري هذه التعليمة الآن وتبقى حتى اكتمال ${task} (${title})، ثم يوقفها التطبيق.`;
+      case "de":
+        return `Sie gilt ab sofort und bleibt, bis ${task} erledigt ist (${title}); dann beendet die App sie.`;
+      case "es":
+        return `Se aplica desde ahora y se mantiene hasta que ${task} esté hecha (${title}); entonces la app la retira.`;
+      case "fr":
+        return `Elle s’applique dès maintenant et reste jusqu’à ce que ${task} soit terminée (${title}), puis l’app la retire.`;
+      case "ja":
+        return `この指示はすぐに適用され、${task} が完了するまで保持されます（${title}）。完了すると、アプリがこの指示を終了します。`;
+      case "ko":
+        return `이 지시는 지금부터 적용되고 ${task}이(가) 완료될 때까지 유지돼요(${title}). 완료되면 앱이 이 지시를 종료해요.`;
+      case "pt-BR":
+        return `Ela vale a partir de agora e fica até ${task} ser concluída (${title}); então o app a encerra.`;
+      case "ru":
+        return `Указание действует сразу и сохраняется, пока ${task} не будет выполнена (${title}); тогда приложение его снимет.`;
+      case "vi":
+        return `Chỉ dẫn áp dụng ngay và được giữ đến khi ${task} hoàn tất (${title}), lúc đó ứng dụng sẽ ngừng dùng nó.`;
+      case "zh-Hans":
+        return `这条指示现在就生效，保留到 ${task} 完成为止（${title}），届时应用会将其停用。`;
+      case "zh-Hant":
+        return `這條指示現在就生效，保留到 ${task} 完成為止（${title}），屆時應用程式會將其停用。`;
+      case "en-XA":
+        return `[Îţ áþþļîéš ñöŵ áñð îš ķéþţ ûñţîļ ${task} îš ðöñé (${title}), ŵĥéñ ţĥé áþþ ŕéţîŕéš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It applies now and is kept until ‬${task}‮ is done (‬${title}‮), when the app retires it.‬`;
+    }
+    return `It applies now and is kept until ${task} is done (${title}), when the app retires it.`;
+  }
+  function correctionOfferUntilMerges(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسري هذه التعليمة الآن وتبقى حتى دمج ${task}، ثم يوقفها التطبيق.`;
+      case "de":
+        return `Sie gilt ab sofort und bleibt, bis ${task} zusammengeführt ist; dann beendet die App sie.`;
+      case "es":
+        return `Se aplica desde ahora y se mantiene hasta que ${task} se fusione; entonces la app la retira.`;
+      case "fr":
+        return `Elle s’applique dès maintenant et reste jusqu’à la fusion de ${task}, puis l’app la retire.`;
+      case "ja":
+        return `この指示はすぐに適用され、${task} がマージされるまで保持されます。マージされると、アプリがこの指示を終了します。`;
+      case "ko":
+        return `이 지시는 지금부터 적용되고 ${task}이(가) 병합될 때까지 유지돼요. 병합되면 앱이 이 지시를 종료해요.`;
+      case "pt-BR":
+        return `Ela vale a partir de agora e fica até ${task} ser mesclada; então o app a encerra.`;
+      case "ru":
+        return `Указание действует сразу и сохраняется, пока ${task} не будет слита; тогда приложение его снимет.`;
+      case "vi":
+        return `Chỉ dẫn áp dụng ngay và được giữ đến khi ${task} được gộp, lúc đó ứng dụng sẽ ngừng dùng nó.`;
+      case "zh-Hans":
+        return `这条指示现在就生效，保留到 ${task} 合并为止，届时应用会将其停用。`;
+      case "zh-Hant":
+        return `這條指示現在就生效，保留到 ${task} 合併為止，屆時應用程式會將其停用。`;
+      case "en-XA":
+        return `[Îţ áþþļîéš ñöŵ áñð îš ķéþţ ûñţîļ ${task} ɱéŕĝéš, ŵĥéñ ţĥé áþþ ŕéţîŕéš îţ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It applies now and is kept until ‬${task}‮ merges, when the app retires it.‬`;
+    }
+    return `It applies now and is kept until ${task} merges, when the app retires it.`;
   }
   function correctionOfferYourCorrection() {
     switch (currentLanguage()) {
@@ -63635,6 +63825,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮pull request‬`;
     }
     return `pull request`;
+  }
+  function feedDirectionRetiredAtClose(input2) {
+    const text = input2.text;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُوقف التوجيه الذي بقي حتى اكتمال هذه المهمة: ${text}`;
+      case "de":
+        return `Die Vorgabe, die galt, bis diese Aufgabe erledigt war, ist beendet: ${text}`;
+      case "es":
+        return `La directriz que regía hasta terminar esta tarea queda retirada: ${text}`;
+      case "fr":
+        return `La consigne qui valait jusqu’à la fin de cette tâche est retirée : ${text}`;
+      case "ja":
+        return `このタスクの完了まで保っていた方針を終了しました：${text}`;
+      case "ko":
+        return `이 작업이 끝날 때까지 유지한 지침을 종료했어요: ${text}`;
+      case "pt-BR":
+        return `A diretriz mantida até esta tarefa terminar foi retirada: ${text}`;
+      case "ru":
+        return `Указание, действовавшее до завершения этой задачи, отозвано: ${text}`;
+      case "vi":
+        return `Đã ngừng dùng chỉ dẫn được giữ đến khi việc này xong: ${text}`;
+      case "zh-Hans":
+        return `保留到本任务完成的指引已停用：${text}`;
+      case "zh-Hant":
+        return `保留到本任務完成的指引已停用：${text}`;
+      case "en-XA":
+        return `[Ţĥé ðîŕéçţîöñ ķéþţ ûñţîļ ţĥîš ţášķ ŵáš ðöñé îš ŕéţîŕéð: ${text} ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The direction kept until this task was done is retired: ‬${text}`;
+    }
+    return `The direction kept until this task was done is retired: ${text}`;
   }
   function feedDiscarded() {
     switch (currentLanguage()) {
@@ -116649,6 +116871,104 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Shared`;
   }
+  function settingsDecisionsGoogleChoice(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقف أي استخدام في قائمة القرارات، أو أزل ${model}.`;
+      case "de":
+        return `Schalte jede Verwendung in der Liste unter Entscheidungen aus oder entferne ${model}.`;
+      case "es":
+        return `Desactiva cualquier uso en la lista de Decisiones o quita ${model}.`;
+      case "fr":
+        return `Désactivez n’importe quel usage dans la liste Décisions, ou retirez ${model}.`;
+      case "ja":
+        return `判断の一覧で用途をオフにするか、${model} を削除してください。`;
+      case "ko":
+        return `결정 목록에서 원하는 용도를 끄거나 ${model}을 제거하세요.`;
+      case "pt-BR":
+        return `Desative qualquer uso na lista de Decisões ou remova ${model}.`;
+      case "ru":
+        return `Выключите любое применение в списке «Решения» или удалите ${model}.`;
+      case "vi":
+        return `Tắt bất kỳ mục dùng nào trong danh sách Quyết định, hoặc gỡ bỏ ${model}.`;
+      case "zh-Hans":
+        return `在决定列表中关闭任一用途，或移除 ${model}。`;
+      case "zh-Hant":
+        return `在決定清單中關閉任一用途，或移除 ${model}。`;
+      case "en-XA":
+        return `[Ţûŕñ öƒƒ áñý ûšé îñ ţĥé Ðéçîšîöñš ļîšţ, öŕ ŕéɱöṽé ${model}. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn off any use in the Decisions list, or remove ‬${model}‮.‬`;
+    }
+    return `Turn off any use in the Decisions list, or remove ${model}.`;
+  }
+  function settingsDecisionsGoogleCost(input2) {
+    const model = input2.model;
+    const price = input2.price;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المفتاح المجاني لا يكلّف شيئًا وتضع Google حدًّا له. أما المفتاح المفوتر فيدفع $${price} لكل مليون رمز إدخال. إذا لم يستطع ${model} الإجابة، تجيب نماذجك بدلًا منه.`;
+      case "de":
+        return `Ein Schlüssel im kostenlosen Kontingent kostet nichts, und Google begrenzt ihn. Ein abgerechneter Schlüssel zahlt $${price} pro Million Eingabe-Tokens. Wenn ${model} nicht antworten kann, antworten stattdessen deine eigenen Modelle.`;
+      case "es":
+        return `Una clave del nivel gratuito no cuesta nada y Google la limita. Una clave con facturación paga $${price} por millón de tokens de entrada. Si ${model} no puede responder, responden tus propios modelos.`;
+      case "fr":
+        return `Une clé de l’offre gratuite ne coûte rien et Google la plafonne. Une clé facturée paie $${price} par million de jetons en entrée. Si ${model} ne peut pas répondre, vos propres modèles répondent à sa place.`;
+      case "ja":
+        return `無料枠のキーは無料で、Google が上限を設けています。課金設定のあるキーは入力100万トークンあたり $${price} です。${model} が答えられないときは、自分のモデルが代わりに答えます。`;
+      case "ko":
+        return `무료 등급 키는 비용이 없고 Google이 한도를 둬요. 결제가 설정된 키는 입력 토큰 100만 개당 $${price}를 내요. ${model}이 답하지 못하면 선장님의 모델이 대신 답해요.`;
+      case "pt-BR":
+        return `Uma chave do nível gratuito não custa nada e o Google a limita. Uma chave com cobrança paga $${price} por milhão de tokens de entrada. Se ${model} não puder responder, seus próprios modelos respondem no lugar.`;
+      case "ru":
+        return `Ключ бесплатного уровня ничего не стоит, и Google ограничивает его. За платный ключ списывается $${price} за миллион входных токенов. Если ${model} не может ответить, отвечают ваши собственные модели.`;
+      case "vi":
+        return `Khóa gói miễn phí không tốn phí và Google đặt giới hạn cho nó. Khóa có tính phí trả $${price} cho mỗi triệu token đầu vào. Nếu ${model} không thể trả lời, các mô hình của bạn sẽ trả lời thay.`;
+      case "zh-Hans":
+        return `免费层级的密钥不收费，Google 设有上限。计费密钥按每百万输入 token $${price} 付费。如果 ${model} 无法回答，由你自己的模型回答。`;
+      case "zh-Hant":
+        return `免費層級的金鑰不收費，Google 設有上限。計費金鑰按每百萬輸入 token $${price} 付費。如果 ${model} 無法回答，由你自己的模型回答。`;
+      case "en-XA":
+        return `[Å ƒŕéé-ţîéŕ ķéý çöšţš ñöţĥîñĝ áñð Ĝööĝļé çáþš îţ. Å ƀîļļéð ķéý þáýš $${price} þéŕ ɱîļļîöñ îñþûţ ţöķéñš. Îƒ ${model} çáññöţ áñšŵéŕ, ýöûŕ öŵñ ɱöðéļš áñšŵéŕ îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A free-tier key costs nothing and Google caps it. A billed key pays $‬${price}‮ per million input tokens. If ‬${model}‮ cannot answer, your own models answer instead.‬`;
+    }
+    return `A free-tier key costs nothing and Google caps it. A billed key pays $${price} per million input tokens. If ${model} cannot answer, your own models answer instead.`;
+  }
+  function settingsDecisionsGoogleShared(input2) {
+    const model = input2.model;
+    const vendor = input2.vendor;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجيب ${model} (${vendor}) عن أسئلة القرارات في Infinitary، مثل نماذجك الأخرى. قد تتضمن الأسئلة تفاصيل المهام وردودك والمحادثة المجاورة والشيفرة. مع مفتاح المستوى المجاني قد تستخدم Google ما يُرسل لتحسين منتجاتها، وقد يقرؤه أشخاص.`;
+      case "de":
+        return `${model} (${vendor}) beantwortet die Entscheidungsfragen von Infinitary, wie deine anderen Modelle. Fragen können Aufgabendetails, deine Antworten, das Gespräch drumherum und Code enthalten. Bei einem Schlüssel im kostenlosen Kontingent darf Google das Gesendete zur Verbesserung seiner Produkte nutzen, und Menschen können es lesen.`;
+      case "es":
+        return `${model} (${vendor}) responde las preguntas de decisión de Infinitary, como tus otros modelos. Las preguntas pueden incluir detalles de tareas, tus respuestas, la conversación cercana y código. Con una clave del nivel gratuito, Google puede usar lo que se envía para mejorar sus productos, y personas pueden leerlo.`;
+      case "fr":
+        return `${model} (${vendor}) répond aux questions de décision d’Infinitary, comme vos autres modèles. Les questions peuvent inclure les détails des tâches, vos réponses, la conversation autour et du code. Avec une clé de l’offre gratuite, Google peut utiliser ce qui est envoyé pour améliorer ses produits, et des personnes peuvent le lire.`;
+      case "ja":
+        return `${model}（${vendor}）は、ほかのモデルと同じように Infinitary の判断の質問に答えます。質問にはタスクの詳細、あなたの返信、周辺の会話、コードが含まれることがあります。無料枠のキーでは、Google が送られた内容を製品の改善に使うことがあり、人が読むこともあります。`;
+      case "ko":
+        return `${model}(${vendor})은 다른 모델처럼 Infinitary의 결정 질문에 답해요. 질문에는 작업 세부 사항, 선장님의 답장, 주변 대화와 코드가 들어갈 수 있어요. 무료 등급 키라면 Google이 보낸 내용을 제품 개선에 쓸 수 있고, 사람이 읽을 수도 있어요.`;
+      case "pt-BR":
+        return `${model} (${vendor}) responde às perguntas de decisão do Infinitary, como seus outros modelos. As perguntas podem incluir detalhes de tarefas, suas respostas, a conversa ao redor e código. Com uma chave do nível gratuito, o Google pode usar o que é enviado para melhorar seus produtos, e pessoas podem lê-lo.`;
+      case "ru":
+        return `${model} (${vendor}) отвечает на вопросы Infinitary о решениях, как и ваши другие модели. Вопросы могут включать детали задач, ваши ответы, соседнюю переписку и код. С ключом бесплатного уровня Google может использовать отправленное для улучшения своих продуктов, и люди могут это читать.`;
+      case "vi":
+        return `${model} (${vendor}) trả lời các câu hỏi quyết định của Infinitary, giống như các mô hình khác của bạn. Câu hỏi có thể bao gồm chi tiết tác vụ, phản hồi của bạn, cuộc trò chuyện gần đó và mã nguồn. Với khóa gói miễn phí, Google có thể dùng nội dung được gửi để cải thiện sản phẩm của họ, và con người có thể đọc nó.`;
+      case "zh-Hans":
+        return `${model}（${vendor}）像你的其他模型一样回答 Infinitary 的决定问题。问题可能包含任务详情、你的回复、附近的对话和代码。使用免费层级的密钥时，Google 可能会用所发送的内容改进其产品，也可能有人阅读。`;
+      case "zh-Hant":
+        return `${model}（${vendor}）像你的其他模型一樣回答 Infinitary 的決定問題。問題可能包含任務詳情、你的回覆、附近的對話和程式碼。使用免費層級的金鑰時，Google 可能會用所傳送的內容改進其產品，也可能有人閱讀。`;
+      case "en-XA":
+        return `[${model} (${vendor}) áñšŵéŕš Îñƒîñîţáŕý'š ðéçîšîöñ ǫûéšţîöñš, ļîķé ýöûŕ öţĥéŕ ɱöðéļš. Ǫûéšţîöñš çáñ îñçļûðé ţášķ ðéţáîļš, ýöûŕ ŕéþļîéš, ñéáŕƀý çöñṽéŕšáţîöñ áñð çöðé. Öñ á ƒŕéé-ţîéŕ ķéý, Ĝööĝļé ɱáý ûšé ŵĥáţ îš šéñţ ţö îɱþŕöṽé îţš þŕöðûçţš, áñð þéöþļé ɱáý ŕéáð îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${model}‮ (‬${vendor}‮) answers Infinitary's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code. On a free-tier key, Google may use what is sent to improve its products, and people may read it.‬`;
+    }
+    return `${model} (${vendor}) answers Infinitary's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code. On a free-tier key, Google may use what is sent to improve its products, and people may read it.`;
+  }
   function settingsDecisionsHeading() {
     switch (currentLanguage()) {
       case "ar":
@@ -142433,6 +142753,440 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Settings › ‬${section}`;
     }
     return `Settings › ${section}`;
+  }
+  function settingsPlaceWordsCostLimit() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإنفاق, ميزانية, مال, تكلفة, دولارات`;
+      case "de":
+        return `Ausgaben, Budget, Geld, Kosten, Dollar`;
+      case "es":
+        return `gasto, presupuesto, dinero, coste, dólares`;
+      case "fr":
+        return `dépenses, budget, argent, coût, dollars`;
+      case "ja":
+        return `支出, 予算, お金, コスト, ドル`;
+      case "ko":
+        return `지출, 예산, 돈, 비용, 달러`;
+      case "pt-BR":
+        return `gastos, orçamento, dinheiro, custo, dólares`;
+      case "ru":
+        return `расходы, бюджет, деньги, стоимость, доллары`;
+      case "vi":
+        return `chi tiêu, ngân sách, tiền, chi phí, đô la`;
+      case "zh-Hans":
+        return `花费, 预算, 钱, 费用, 美元`;
+      case "zh-Hant":
+        return `花費, 預算, 錢, 費用, 美元`;
+      case "en-XA":
+        return `[šþéñðîñĝ, ƀûðĝéţ, ɱöñéý, çöšţ, ðöļļáŕš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮spending, budget, money, cost, dollars‬`;
+    }
+    return `spending, budget, money, cost, dollars`;
+  }
+  function settingsPlaceWordsDiagnostics() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تقارير الأعطال, سجلات, الخصوصية, مشاركة`;
+      case "de":
+        return `Absturzberichte, Protokolle, Datenschutz, Teilen`;
+      case "es":
+        return `informes de fallos, registros, privacidad, compartir`;
+      case "fr":
+        return `rapports de plantage, journaux, confidentialité, partage`;
+      case "ja":
+        return `クラッシュレポート, ログ, プライバシー, 共有`;
+      case "ko":
+        return `충돌 보고서, 로그, 개인정보, 공유`;
+      case "pt-BR":
+        return `relatórios de falhas, registros, privacidade, compartilhar`;
+      case "ru":
+        return `отчёты о сбоях, журналы, конфиденциальность, отправка`;
+      case "vi":
+        return `báo cáo sự cố, nhật ký, quyền riêng tư, chia sẻ`;
+      case "zh-Hans":
+        return `崩溃报告, 日志, 隐私, 共享`;
+      case "zh-Hant":
+        return `當機報告, 記錄, 隱私, 分享`;
+      case "en-XA":
+        return `[çŕášĥ ŕéþöŕţš, ļöĝš, þŕîṽáçý, šĥáŕîñĝ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮crash reports, logs, privacy, sharing‬`;
+    }
+    return `crash reports, logs, privacy, sharing`;
+  }
+  function settingsPlaceWordsDictation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صوت, كلام, ميكروفون, تحدث`;
+      case "de":
+        return `Stimme, Sprache, Mikrofon, sprechen`;
+      case "es":
+        return `voz, habla, micrófono, hablar`;
+      case "fr":
+        return `voix, parole, micro, parler`;
+      case "ja":
+        return `音声, 声, マイク, 話す`;
+      case "ko":
+        return `음성, 말하기, 마이크, 받아쓰기`;
+      case "pt-BR":
+        return `voz, fala, microfone, falar`;
+      case "ru":
+        return `голос, речь, микрофон, говорить`;
+      case "vi":
+        return `giọng nói, lời nói, micrô, nói`;
+      case "zh-Hans":
+        return `语音, 说话, 麦克风, 听写`;
+      case "zh-Hant":
+        return `語音, 說話, 麥克風, 聽寫`;
+      case "en-XA":
+        return `[ṽöîçé, šþééçĥ, ɱîçŕöþĥöñé, ţáļķ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮voice, speech, microphone, talk‬`;
+    }
+    return `voice, speech, microphone, talk`;
+  }
+  function settingsPlaceWordsInbox() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صندوق الوارد, ملاحظات, سطر الأوامر, الطرفية`;
+      case "de":
+        return `Posteingang, Notizen, Befehlszeile, Terminal`;
+      case "es":
+        return `bandeja de entrada, notas, línea de comandos, terminal`;
+      case "fr":
+        return `boîte de réception, notes, ligne de commande, terminal`;
+      case "ja":
+        return `受信箱, メモ, コマンドライン, ターミナル`;
+      case "ko":
+        return `받은편지함, 메모, 명령줄, 터미널`;
+      case "pt-BR":
+        return `caixa de entrada, notas, linha de comando, terminal`;
+      case "ru":
+        return `входящие, заметки, командная строка, терминал`;
+      case "vi":
+        return `hộp thư đến, ghi chú, dòng lệnh, terminal`;
+      case "zh-Hans":
+        return `收件箱, 笔记, 命令行, 终端`;
+      case "zh-Hant":
+        return `收件匣, 筆記, 命令列, 終端機`;
+      case "en-XA":
+        return `[îñƀöẋ, ñöţéš, çöɱɱáñð ļîñé, ţéŕɱîñáļ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮inbox, notes, command line, terminal‬`;
+    }
+    return `inbox, notes, command line, terminal`;
+  }
+  function settingsPlaceWordsKeyboardPreset() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `vim, emacs, tmux, اختصارات, مفاتيح`;
+      case "de":
+        return `vim, emacs, tmux, Tastenkürzel, Tasten`;
+      case "es":
+        return `vim, emacs, tmux, atajos, teclas`;
+      case "fr":
+        return `vim, emacs, tmux, raccourcis, touches`;
+      case "ja":
+        return `vim, emacs, tmux, ショートカット, キー`;
+      case "ko":
+        return `vim, emacs, tmux, 단축키, 키`;
+      case "pt-BR":
+        return `vim, emacs, tmux, atalhos, teclas`;
+      case "ru":
+        return `vim, emacs, tmux, сочетания, клавиши`;
+      case "vi":
+        return `vim, emacs, tmux, phím tắt, phím`;
+      case "zh-Hans":
+        return `vim, emacs, tmux, 快捷键, 按键`;
+      case "zh-Hant":
+        return `vim, emacs, tmux, 快捷鍵, 按鍵`;
+      case "en-XA":
+        return `[ṽîɱ, éɱáçš, ţɱûẋ, šĥöŕţçûţš, ķéýš ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮vim, emacs, tmux, shortcuts, keys‬`;
+    }
+    return `vim, emacs, tmux, shortcuts, keys`;
+  }
+  function settingsPlaceWordsNotifications() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إشعارات, تنبيهات, لافتات`;
+      case "de":
+        return `Mitteilungen, Benachrichtigungen, Hinweise`;
+      case "es":
+        return `notificaciones, alertas, avisos`;
+      case "fr":
+        return `notifications, alertes, bannières`;
+      case "ja":
+        return `通知, アラート, バナー`;
+      case "ko":
+        return `알림, 경고, 배너`;
+      case "pt-BR":
+        return `notificações, alertas, avisos`;
+      case "ru":
+        return `уведомления, оповещения, баннеры`;
+      case "vi":
+        return `thông báo, cảnh báo, biểu ngữ`;
+      case "zh-Hans":
+        return `通知, 提醒, 横幅`;
+      case "zh-Hant":
+        return `通知, 提醒, 橫幅`;
+      case "en-XA":
+        return `[ñöţîƒîçáţîöñš, áļéŕţš, ƀáññéŕš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮notifications, alerts, banners‬`;
+    }
+    return `notifications, alerts, banners`;
+  }
+  function settingsPlaceWordsPurge() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف, مسح, تنظيف, مساحة القرص`;
+      case "de":
+        return `löschen, entfernen, aufräumen, Speicherplatz`;
+      case "es":
+        return `eliminar, borrar, limpiar, espacio en disco`;
+      case "fr":
+        return `supprimer, effacer, nettoyer, espace disque`;
+      case "ja":
+        return `削除, 消去, 片付け, ディスク容量`;
+      case "ko":
+        return `삭제, 지우기, 정리, 디스크 공간`;
+      case "pt-BR":
+        return `apagar, excluir, limpar, espaço em disco`;
+      case "ru":
+        return `удалить, стереть, очистить, место на диске`;
+      case "vi":
+        return `xóa, xóa sạch, dọn dẹp, dung lượng ổ đĩa`;
+      case "zh-Hans":
+        return `删除, 清除, 清理, 磁盘空间`;
+      case "zh-Hant":
+        return `刪除, 清除, 清理, 磁碟空間`;
+      case "en-XA":
+        return `[ðéļéţé, éŕášé, çļéáñ ûþ, ðîšķ šþáçé ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮delete, erase, clean up, disk space‬`;
+    }
+    return `delete, erase, clean up, disk space`;
+  }
+  function settingsPlaceWordsReset() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البدء من جديد, مسح, ضبط المصنع`;
+      case "de":
+        return `neu beginnen, löschen, Werkseinstellungen`;
+      case "es":
+        return `empezar de nuevo, borrar, fábrica`;
+      case "fr":
+        return `recommencer, effacer, usine`;
+      case "ja":
+        return `やり直す, 消去, 初期化`;
+      case "ko":
+        return `처음부터, 지우기, 초기화`;
+      case "pt-BR":
+        return `começar de novo, apagar, fábrica`;
+      case "ru":
+        return `начать заново, стереть, заводские`;
+      case "vi":
+        return `bắt đầu lại, xóa, khôi phục gốc`;
+      case "zh-Hans":
+        return `重新开始, 清除, 恢复出厂`;
+      case "zh-Hant":
+        return `重新開始, 清除, 回復原廠`;
+      case "en-XA":
+        return `[šţáŕţ öṽéŕ, éŕášé, ƒáçţöŕý ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮start over, erase, factory‬`;
+    }
+    return `start over, erase, factory`;
+  }
+  function settingsPlaceWordsSize() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تكبير, مقياس, حجم النص, أكبر, أصغر`;
+      case "de":
+        return `Zoom, Skalierung, Schriftgröße, größer, kleiner`;
+      case "es":
+        return `zoom, escala, tamaño del texto, más grande, más pequeño`;
+      case "fr":
+        return `zoom, échelle, taille du texte, plus grand, plus petit`;
+      case "ja":
+        return `ズーム, 拡大縮小, 文字サイズ, 大きく, 小さく`;
+      case "ko":
+        return `확대, 배율, 글자 크기, 크게, 작게`;
+      case "pt-BR":
+        return `zoom, escala, tamanho do texto, maior, menor`;
+      case "ru":
+        return `масштаб, увеличение, размер текста, больше, меньше`;
+      case "vi":
+        return `thu phóng, tỉ lệ, cỡ chữ, to hơn, nhỏ hơn`;
+      case "zh-Hans":
+        return `缩放, 比例, 文字大小, 放大, 缩小`;
+      case "zh-Hant":
+        return `縮放, 比例, 文字大小, 放大, 縮小`;
+      case "en-XA":
+        return `[žööɱ, šçáļé, ţéẋţ šîžé, ƀîĝĝéŕ, šɱáļļéŕ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮zoom, scale, text size, bigger, smaller‬`;
+    }
+    return `zoom, scale, text size, bigger, smaller`;
+  }
+  function settingsPlaceWordsSound() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صوت, صوتيات, موسيقى`;
+      case "de":
+        return `Ton, Audio, Musik`;
+      case "es":
+        return `sonido, audio, música`;
+      case "fr":
+        return `son, audio, musique`;
+      case "ja":
+        return `サウンド, 音, 音楽`;
+      case "ko":
+        return `소리, 오디오, 음악`;
+      case "pt-BR":
+        return `som, áudio, música`;
+      case "ru":
+        return `звук, аудио, музыка`;
+      case "vi":
+        return `âm thanh, nhạc`;
+      case "zh-Hans":
+        return `声音, 音频, 音乐`;
+      case "zh-Hant":
+        return `聲音, 音訊, 音樂`;
+      case "en-XA":
+        return `[šöûñð, áûðîö, ɱûšîç ~~~~~~~]`;
+      case "ar-XB":
+        return `‮sound, audio, music‬`;
+    }
+    return `sound, audio, music`;
+  }
+  function settingsPlaceWordsStartAtLogin() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدء التشغيل, تشغيل, فتح, إقلاع`;
+      case "de":
+        return `Systemstart, starten, öffnen, Anmeldung`;
+      case "es":
+        return `inicio, arrancar, abrir, encender`;
+      case "fr":
+        return `démarrage, lancer, ouvrir, allumer`;
+      case "ja":
+        return `起動, 開始, 開く, スタートアップ`;
+      case "ko":
+        return `시작, 실행, 열기, 부팅`;
+      case "pt-BR":
+        return `inicialização, iniciar, abrir, ligar`;
+      case "ru":
+        return `автозапуск, запуск, открыть, загрузка`;
+      case "vi":
+        return `khởi động, mở, chạy, bật máy`;
+      case "zh-Hans":
+        return `开机, 启动, 打开, 自启动`;
+      case "zh-Hant":
+        return `開機, 啟動, 開啟, 自動啟動`;
+      case "en-XA":
+        return `[šţáŕţûþ, ļáûñçĥ, öþéñ, ƀööţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮startup, launch, open, boot‬`;
+    }
+    return `startup, launch, open, boot`;
+  }
+  function settingsPlaceWordsStopCommand() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خروج, إنهاء, إيقاف, الخلفية`;
+      case "de":
+        return `beenden, stoppen, herunterfahren, Hintergrund`;
+      case "es":
+        return `salir, terminar, apagar, segundo plano`;
+      case "fr":
+        return `quitter, arrêter, éteindre, arrière-plan`;
+      case "ja":
+        return `終了, 停止, シャットダウン, バックグラウンド`;
+      case "ko":
+        return `종료, 중지, 끄기, 백그라운드`;
+      case "pt-BR":
+        return `sair, encerrar, desligar, segundo plano`;
+      case "ru":
+        return `выйти, завершить, выключить, фон`;
+      case "vi":
+        return `thoát, kết thúc, tắt, chạy nền`;
+      case "zh-Hans":
+        return `退出, 结束, 关闭, 后台`;
+      case "zh-Hant":
+        return `結束, 停止, 關閉, 背景`;
+      case "en-XA":
+        return `[ǫûîţ, éñð, šĥûţ ðöŵñ, ƀáçķĝŕöûñð ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮quit, end, shut down, background‬`;
+    }
+    return `quit, end, shut down, background`;
+  }
+  function settingsPlaceWordsTheme() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `داكن, فاتح, وضع, ألوان`;
+      case "de":
+        return `dunkel, hell, Modus, Farben`;
+      case "es":
+        return `oscuro, claro, modo, colores`;
+      case "fr":
+        return `sombre, clair, mode, couleurs`;
+      case "ja":
+        return `ダーク, ライト, モード, 色`;
+      case "ko":
+        return `다크, 라이트, 모드, 색상`;
+      case "pt-BR":
+        return `escuro, claro, modo, cores`;
+      case "ru":
+        return `тёмная, светлая, режим, цвета`;
+      case "vi":
+        return `tối, sáng, chế độ, màu sắc`;
+      case "zh-Hans":
+        return `深色, 浅色, 模式, 颜色`;
+      case "zh-Hant":
+        return `深色, 淺色, 模式, 顏色`;
+      case "en-XA":
+        return `[ðáŕķ, ļîĝĥţ, ɱöðé, çöļöŕš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮dark, light, mode, colors‬`;
+    }
+    return `dark, light, mode, colors`;
+  }
+  function settingsPlaceWordsUpdateChannel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ألفا, مستقر, بيتا, تحديثات`;
+      case "de":
+        return `Alpha, Stable, Beta, Updates`;
+      case "es":
+        return `alpha, estable, beta, actualizaciones`;
+      case "fr":
+        return `alpha, stable, bêta, mises à jour`;
+      case "ja":
+        return `アルファ, 安定版, ベータ, アップデート`;
+      case "ko":
+        return `알파, 안정판, 베타, 업데이트`;
+      case "pt-BR":
+        return `alpha, estável, beta, atualizações`;
+      case "ru":
+        return `альфа, стабильная, бета, обновления`;
+      case "vi":
+        return `alpha, ổn định, beta, cập nhật`;
+      case "zh-Hans":
+        return `Alpha, 稳定版, 测试版, 更新`;
+      case "zh-Hant":
+        return `Alpha, 穩定版, 測試版, 更新`;
+      case "en-XA":
+        return `[áļþĥá, šţáƀļé, ƀéţá, ûþðáţéš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮alpha, stable, beta, updates‬`;
+    }
+    return `alpha, stable, beta, updates`;
   }
   function settingsPolicyAddress() {
     switch (currentLanguage()) {
@@ -174744,6 +175498,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Today`;
   }
+  function settingsUsageTokensRecorded(input2) {
+    const tokens = input2.tokens;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سُجّل ${tokens} من الرموز، بلا سعر`;
+      case "de":
+        return `${tokens} Tokens erfasst, kein Preis`;
+      case "es":
+        return `${tokens} tokens registrados, sin precio`;
+      case "fr":
+        return `${tokens} jetons enregistrés, sans prix`;
+      case "ja":
+        return `${tokens}トークンを記録、価格なし`;
+      case "ko":
+        return `${tokens} 토큰 기록, 가격 없음`;
+      case "pt-BR":
+        return `${tokens} tokens registrados, sem preço`;
+      case "ru":
+        return `Записано токенов: ${tokens}, цены нет`;
+      case "vi":
+        return `Đã ghi ${tokens} token, không có giá`;
+      case "zh-Hans":
+        return `已记录 ${tokens} 个 token，无价格`;
+      case "zh-Hant":
+        return `已記錄 ${tokens} 個 token，無價格`;
+      case "en-XA":
+        return `[${tokens} ţöķéñš ŕéçöŕðéð, ñö þŕîçé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${tokens}‮ tokens recorded, no price‬`;
+    }
+    return `${tokens} tokens recorded, no price`;
+  }
   function settingsUsageTryAgain() {
     switch (currentLanguage()) {
       case "ar":
@@ -179853,64 +180639,64 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function shellCommandSearchLabel() {
     switch (currentLanguage()) {
       case "ar":
-        return `البحث عن الأوامر والبطاقات`;
+        return `البحث عن الأوامر والبطاقات والإعدادات`;
       case "de":
-        return `Befehle und Karten suchen`;
+        return `Befehle, Karten und Einstellungen suchen`;
       case "es":
-        return `Buscar comandos y tarjetas`;
+        return `Buscar comandos, tarjetas y ajustes`;
       case "fr":
-        return `Rechercher des commandes et des cartes`;
+        return `Rechercher des commandes, des cartes et des réglages`;
       case "ja":
-        return `コマンドとカードを検索`;
+        return `コマンド、カード、設定を検索`;
       case "ko":
-        return `명령과 카드 검색`;
+        return `명령, 카드, 설정 검색`;
       case "pt-BR":
-        return `Buscar comandos e cartões`;
+        return `Buscar comandos, cartões e ajustes`;
       case "ru":
-        return `Поиск команд и карточек`;
+        return `Поиск команд, карточек и настроек`;
       case "vi":
-        return `Tìm lệnh và thẻ`;
+        return `Tìm lệnh, thẻ và cài đặt`;
       case "zh-Hans":
-        return `搜索命令和卡片`;
+        return `搜索命令、卡片和设置`;
       case "zh-Hant":
-        return `搜尋指令和卡片`;
+        return `搜尋指令、卡片和設定`;
       case "en-XA":
-        return `[Šéáŕçĥ çöɱɱáñðš áñð çáŕðš ~~~~~~~~~]`;
+        return `[Šéáŕçĥ çöɱɱáñðš, çáŕðš áñð šéţţîñĝš ~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Search commands and cards‬`;
+        return `‮Search commands, cards and settings‬`;
     }
-    return `Search commands and cards`;
+    return `Search commands, cards and settings`;
   }
   function shellCommandSearchList() {
     switch (currentLanguage()) {
       case "ar":
-        return `الأوامر والبطاقات`;
+        return `الأوامر والبطاقات والإعدادات`;
       case "de":
-        return `Befehle und Karten`;
+        return `Befehle, Karten und Einstellungen`;
       case "es":
-        return `Comandos y tarjetas`;
+        return `Comandos, tarjetas y ajustes`;
       case "fr":
-        return `Commandes et cartes`;
+        return `Commandes, cartes et réglages`;
       case "ja":
-        return `コマンドとカード`;
+        return `コマンド、カード、設定`;
       case "ko":
-        return `명령과 카드`;
+        return `명령, 카드, 설정`;
       case "pt-BR":
-        return `Comandos e cartões`;
+        return `Comandos, cartões e ajustes`;
       case "ru":
-        return `Команды и карточки`;
+        return `Команды, карточки и настройки`;
       case "vi":
-        return `Lệnh và thẻ`;
+        return `Lệnh, thẻ và cài đặt`;
       case "zh-Hans":
-        return `命令和卡片`;
+        return `命令、卡片和设置`;
       case "zh-Hant":
-        return `指令和卡片`;
+        return `指令、卡片和設定`;
       case "en-XA":
-        return `[Çöɱɱáñðš áñð çáŕðš ~~~~~~]`;
+        return `[Çöɱɱáñðš, çáŕðš áñð šéţţîñĝš ~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Commands and cards‬`;
+        return `‮Commands, cards and settings‬`;
     }
-    return `Commands and cards`;
+    return `Commands, cards and settings`;
   }
   function shellCommandSearchNoMatch() {
     switch (currentLanguage()) {
@@ -183091,6 +183877,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮holds still while you talk.‬`;
     }
     return `holds still while you talk.`;
+  }
+  function shellSettingSearchGroup() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإعدادات`;
+      case "de":
+        return `Einstellungen`;
+      case "es":
+        return `Configuración`;
+      case "fr":
+        return `Réglages`;
+      case "ja":
+        return `設定`;
+      case "ko":
+        return `설정`;
+      case "pt-BR":
+        return `Ajustes`;
+      case "ru":
+        return `Настройки`;
+      case "vi":
+        return `Cài đặt`;
+      case "zh-Hans":
+        return `设置`;
+      case "zh-Hant":
+        return `設定`;
+      case "en-XA":
+        return `[Šéţţîñĝš ~~~]`;
+      case "ar-XB":
+        return `‮Settings‬`;
+    }
+    return `Settings`;
+  }
+  function shellSettingSearchHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفاتيح الأسهم للاختيار · Enter للفتح · Escape للرجوع`;
+      case "de":
+        return `Pfeiltasten wählen · Enter öffnet · Esc geht zurück`;
+      case "es":
+        return `Las flechas eligen · Enter abre · Escape vuelve`;
+      case "fr":
+        return `Flèches pour choisir · Enter pour ouvrir · Esc pour revenir`;
+      case "ja":
+        return `矢印キーで選択 · Enter で開く · Escape で戻る`;
+      case "ko":
+        return `화살표 키로 고르기 · Enter로 열기 · Escape로 돌아가기`;
+      case "pt-BR":
+        return `Setas escolhem · Enter abre · Esc volta`;
+      case "ru":
+        return `Стрелки — выбор · Enter — открыть · Escape — назад`;
+      case "vi":
+        return `Phím mũi tên chọn · Enter mở · Escape quay lại`;
+      case "zh-Hans":
+        return `方向键选择 · Enter 打开 · Escape 返回`;
+      case "zh-Hant":
+        return `方向鍵選擇 · Enter 開啟 · Escape 返回`;
+      case "en-XA":
+        return `[Åŕŕöŵ ķéýš çĥööšé · Éñţéŕ öþéñš · Éšçáþé ĝöéš ƀáçķ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Arrow keys choose · Enter opens · Escape goes back‬`;
+    }
+    return `Arrow keys choose · Enter opens · Escape goes back`;
+  }
+  function shellSettingSearchLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث في الإعدادات`;
+      case "de":
+        return `Einstellungen suchen`;
+      case "es":
+        return `Buscar en Configuración`;
+      case "fr":
+        return `Rechercher dans les Réglages`;
+      case "ja":
+        return `設定を検索`;
+      case "ko":
+        return `설정 검색`;
+      case "pt-BR":
+        return `Buscar nos Ajustes`;
+      case "ru":
+        return `Поиск настроек`;
+      case "vi":
+        return `Tìm trong Cài đặt`;
+      case "zh-Hans":
+        return `搜索设置`;
+      case "zh-Hant":
+        return `搜尋設定`;
+      case "en-XA":
+        return `[Šéáŕçĥ šéţţîñĝš ~~~~~]`;
+      case "ar-XB":
+        return `‮Search settings‬`;
+    }
+    return `Search settings`;
   }
   function shellTopBarBack() {
     switch (currentLanguage()) {
@@ -199088,6 +199967,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiUseProfileSizes,
     accountsCustomApiUseProfileSizesFor,
     accountsCustomApiUseTitle,
+    accountsPanelPlace,
     accountsQuotaOpenCodeGoNoPlan,
     accountsSavedResetBusy,
     accountsSavedResetCodexStopped,
@@ -199627,6 +200507,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardUseSavedReset,
     cardUseSavedResets,
     cardWhyOnlyYou,
+    cardWordingAfter,
+    cardWordingBefore,
     closeYourFirstMate,
     closedDropped,
     closedFinished,
@@ -199841,6 +200723,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandSecretsMoveWords,
     commandSettingsAutomation,
     commandSettingsAutomationWords,
+    commandSettingsFind,
+    commandSettingsFindWords,
     commandSettingsIntegrations,
     commandSettingsIntegrationsWords,
     commandSettingsKeyboard,
@@ -199903,15 +200787,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     correctionEndedNotSaved,
     correctionKept,
     correctionKeptHere,
-    correctionOfferCurrent,
     correctionOfferDecline,
     correctionOfferFromConversation,
     correctionOfferFromTask,
     correctionOfferKeep,
-    correctionOfferProposed,
+    correctionOfferKeepWording,
     correctionOfferQuestion,
     correctionOfferReword,
     correctionOfferTitle,
+    correctionOfferUntilDone,
+    correctionOfferUntilMerges,
     correctionOfferYourCorrection,
     crewAPart,
     crewFirstmateLabel,
@@ -200400,6 +201285,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedDeliveryInPlace,
     feedDeliveryLocal,
     feedDeliveryPull,
+    feedDirectionRetiredAtClose,
     feedDiscarded,
     feedDiskFilling,
     feedDiskLow,
@@ -201943,6 +202829,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDecisionsDisclosureChoice,
     settingsDecisionsDisclosureCost,
     settingsDecisionsDisclosureShared,
+    settingsDecisionsGoogleChoice,
+    settingsDecisionsGoogleCost,
+    settingsDecisionsGoogleShared,
     settingsDecisionsHeading,
     settingsDecisionsKeyLabel,
     settingsDecisionsKeyPlaceholder,
@@ -202723,6 +203612,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPlaceMissing,
     settingsPlacePath,
     settingsPlaceSection,
+    settingsPlaceWordsCostLimit,
+    settingsPlaceWordsDiagnostics,
+    settingsPlaceWordsDictation,
+    settingsPlaceWordsInbox,
+    settingsPlaceWordsKeyboardPreset,
+    settingsPlaceWordsNotifications,
+    settingsPlaceWordsPurge,
+    settingsPlaceWordsReset,
+    settingsPlaceWordsSize,
+    settingsPlaceWordsSound,
+    settingsPlaceWordsStartAtLogin,
+    settingsPlaceWordsStopCommand,
+    settingsPlaceWordsTheme,
+    settingsPlaceWordsUpdateChannel,
     settingsPolicyAddress,
     settingsPolicyAddressAnswered,
     settingsPolicyAddressApplied,
@@ -203695,6 +204598,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsUsageTaskUnpriced,
     settingsUsageTitle,
     settingsUsageToday,
+    settingsUsageTokensRecorded,
     settingsUsageTryAgain,
     settingsUsageUnitTokens,
     settingsUsageUnitUsd,
@@ -203952,6 +204856,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellReducedMotionMateText,
     shellReducedMotionWaveformSubject,
     shellReducedMotionWaveformText,
+    shellSettingSearchGroup,
+    shellSettingSearchHint,
+    shellSettingSearchLabel,
     shellTopBarBack,
     shellTopBarCloseWindow,
     shellTopBarMaximize,
@@ -204787,6 +205694,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiUseProfileSizes": [],
     "accountsCustomApiUseProfileSizesFor": ["name"],
     "accountsCustomApiUseTitle": ["name", "on"],
+    "accountsPanelPlace": ["number"],
     "accountsQuotaOpenCodeGoNoPlan": [],
     "accountsSavedResetBusy": ["account"],
     "accountsSavedResetCodexStopped": [],
@@ -205326,6 +206234,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardUseSavedReset": [],
     "cardUseSavedResets": [],
     "cardWhyOnlyYou": ["reason"],
+    "cardWordingAfter": [],
+    "cardWordingBefore": [],
     "closeYourFirstMate": ["sentence"],
     "closedDropped": ["key"],
     "closedFinished": ["key"],
@@ -205540,6 +206450,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandSecretsMoveWords": [],
     "commandSettingsAutomation": [],
     "commandSettingsAutomationWords": [],
+    "commandSettingsFind": [],
+    "commandSettingsFindWords": [],
     "commandSettingsIntegrations": [],
     "commandSettingsIntegrationsWords": [],
     "commandSettingsKeyboard": [],
@@ -205602,15 +206514,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "correctionEndedNotSaved": [],
     "correctionKept": ["project", "text"],
     "correctionKeptHere": ["text"],
-    "correctionOfferCurrent": [],
     "correctionOfferDecline": [],
     "correctionOfferFromConversation": [],
     "correctionOfferFromTask": ["task"],
     "correctionOfferKeep": [],
-    "correctionOfferProposed": [],
+    "correctionOfferKeepWording": [],
     "correctionOfferQuestion": ["project"],
     "correctionOfferReword": [],
     "correctionOfferTitle": [],
+    "correctionOfferUntilDone": ["task", "title"],
+    "correctionOfferUntilMerges": ["task"],
     "correctionOfferYourCorrection": [],
     "crewAPart": [],
     "crewFirstmateLabel": ["state"],
@@ -206099,6 +207012,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedDeliveryInPlace": [],
     "feedDeliveryLocal": [],
     "feedDeliveryPull": [],
+    "feedDirectionRetiredAtClose": ["text"],
     "feedDiscarded": [],
     "feedDiskFilling": ["computer"],
     "feedDiskLow": ["computer"],
@@ -207642,6 +208556,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDecisionsDisclosureChoice": [],
     "settingsDecisionsDisclosureCost": [],
     "settingsDecisionsDisclosureShared": [],
+    "settingsDecisionsGoogleChoice": ["model"],
+    "settingsDecisionsGoogleCost": ["model", "price"],
+    "settingsDecisionsGoogleShared": ["model", "vendor"],
     "settingsDecisionsHeading": [],
     "settingsDecisionsKeyLabel": ["model"],
     "settingsDecisionsKeyPlaceholder": ["vendor"],
@@ -208422,6 +209339,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPlaceMissing": ["setting"],
     "settingsPlacePath": ["section", "setting"],
     "settingsPlaceSection": ["section"],
+    "settingsPlaceWordsCostLimit": [],
+    "settingsPlaceWordsDiagnostics": [],
+    "settingsPlaceWordsDictation": [],
+    "settingsPlaceWordsInbox": [],
+    "settingsPlaceWordsKeyboardPreset": [],
+    "settingsPlaceWordsNotifications": [],
+    "settingsPlaceWordsPurge": [],
+    "settingsPlaceWordsReset": [],
+    "settingsPlaceWordsSize": [],
+    "settingsPlaceWordsSound": [],
+    "settingsPlaceWordsStartAtLogin": [],
+    "settingsPlaceWordsStopCommand": [],
+    "settingsPlaceWordsTheme": [],
+    "settingsPlaceWordsUpdateChannel": [],
     "settingsPolicyAddress": [],
     "settingsPolicyAddressAnswered": ["when"],
     "settingsPolicyAddressApplied": [],
@@ -209394,6 +210325,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsUsageTaskUnpriced": [],
     "settingsUsageTitle": [],
     "settingsUsageToday": [],
+    "settingsUsageTokensRecorded": ["tokens"],
     "settingsUsageTryAgain": [],
     "settingsUsageUnitTokens": [],
     "settingsUsageUnitUsd": [],
@@ -209651,6 +210583,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellReducedMotionMateText": [],
     "shellReducedMotionWaveformSubject": [],
     "shellReducedMotionWaveformText": [],
+    "shellSettingSearchGroup": [],
+    "shellSettingSearchHint": [],
+    "shellSettingSearchLabel": [],
     "shellTopBarBack": [],
     "shellTopBarCloseWindow": [],
     "shellTopBarMaximize": [],
@@ -211824,6 +212759,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** The task's key, for `crewmate-tab` and `standing`. */
     task: string().min(1).max(64).optional()
   });
+  const knowledgeDirectionUntilSchema = object({
+    taskId: string().min(1),
+    key: string().min(1)
+  });
   const knowledgeDirectionRowSchema = object({
     id: string(),
     kind: literal("direction"),
@@ -211835,7 +212774,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     revision: number().int().positive(),
     updatedAt: number(),
     /** Where the captain's words for the current revision were heard; absent when they were not. */
-    heard: knowledgeDirectionHeardSchema.optional()
+    heard: knowledgeDirectionHeardSchema.optional(),
+    /** The task whose finish retires the direction; absent when nothing but a change retires it. */
+    until: knowledgeDirectionUntilSchema.optional()
   });
   const knowledgeDirectionsArgsSchema = knowledgeConceptsArgsSchema;
   discriminatedUnion("state", [
@@ -211864,7 +212805,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         scope: scopeSchema,
         evidence: string(),
         at: number(),
-        heard: knowledgeDirectionHeardSchema.optional()
+        heard: knowledgeDirectionHeardSchema.optional(),
+        until: knowledgeDirectionUntilSchema.optional()
       })
     ),
     page: number().int().nonnegative(),
@@ -211879,6 +212821,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const directionChangeTextSchema = string().min(1).max(4e3);
   const directionChangeReasonSchema = string().min(1).max(400);
   const directionChangeRevisionSchema = number().int().positive().optional();
+  const directionChangeUntilSchema = strictObject({ task: string().trim().min(1).max(64), key: string().min(1).optional() }).nullable().optional();
   discriminatedUnion("op", [
     strictObject({
       op: literal("add"),
@@ -211891,6 +212834,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
        * project's id, read by its crewmates too.
        */
       scope: scopeSchema.optional(),
+      until: directionChangeUntilSchema,
       reason: directionChangeReasonSchema,
       heard: knowledgeDirectionHeardSchema.optional()
     }),
@@ -211900,6 +212844,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       text: directionChangeTextSchema,
       /** A new scope, as add takes it; the id and history stay. Absent keeps the current one. */
       scope: scopeSchema.optional(),
+      until: directionChangeUntilSchema,
       expectedRevision: directionChangeRevisionSchema,
       reason: directionChangeReasonSchema,
       heard: knowledgeDirectionHeardSchema.optional()
@@ -218143,6 +219088,20 @@ ${FRAME_KEYBOARD_SCRIPT}
       risk: "navigate",
       keys: []
     },
+    // Chosen by name, with no default key, as Go to a card is.
+    "settings.find": {
+      get label() {
+        return commandSettingsFind();
+      },
+      get searchWords() {
+        return searchWords(commandSettingsFindWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
     "message.delete-to-line-start": {
       get label() {
         return commandMessageDeleteToLineStart();
@@ -221813,13 +222772,13 @@ ${FRAME_KEYBOARD_SCRIPT}
   function isElement(node2) {
     return ELEMENT_TYPES.has(node2.type);
   }
-  function tagOf(node2) {
+  function tagOf$1(node2) {
     return node2.name?.toLowerCase() ?? "";
   }
   function words$3(node2) {
     const collect = (each) => {
       if (each.type === Text$1) return each.data ?? "";
-      if (!isElement(each) || NON_COPY.has(tagOf(each))) return "";
+      if (!isElement(each) || NON_COPY.has(tagOf$1(each))) return "";
       return (each.children ?? []).map(collect).join("");
     };
     return collect(node2).replace(/\s+/g, " ").trim();
@@ -221833,24 +222792,24 @@ ${FRAME_KEYBOARD_SCRIPT}
     return into;
   }
   function cellsOf(row) {
-    return (row.children ?? []).filter((child) => ["th", "td"].includes(tagOf(child)));
+    return (row.children ?? []).filter((child) => ["th", "td"].includes(tagOf$1(child)));
   }
   function rowsOf(table) {
     const rows = [];
     for (const child of table.children ?? []) {
-      const tag = tagOf(child);
+      const tag = tagOf$1(child);
       if (tag === "tr") rows.push(child);
       else if (tag === "thead" || tag === "tbody" || tag === "tfoot") {
-        for (const row of child.children ?? []) if (tagOf(row) === "tr") rows.push(row);
+        for (const row of child.children ?? []) if (tagOf$1(row) === "tr") rows.push(row);
       }
     }
     return rows;
   }
   function questionOf(table, root2) {
-    for (let at = table.parent; at; at = at.parent) if (tagOf(at) === "fieldset") return at;
+    for (let at = table.parent; at; at = at.parent) if (tagOf$1(at) === "fieldset") return at;
     const starts = table.startIndex ?? 0;
     let nearest;
-    for (const each of descendants(root2, (node2) => tagOf(node2) === "fieldset")) {
+    for (const each of descendants(root2, (node2) => tagOf$1(node2) === "fieldset")) {
       const ends = each.endIndex ?? Number.POSITIVE_INFINITY;
       if (ends < starts && ends > (nearest?.endIndex ?? -1)) nearest = each;
     }
@@ -221858,19 +222817,19 @@ ${FRAME_KEYBOARD_SCRIPT}
   }
   function choicesIn(question) {
     return descendants(question, (each) => {
-      if (tagOf(each) !== "input") return false;
+      if (tagOf$1(each) !== "input") return false;
       const type = (each.attribs?.type ?? "").toLowerCase();
       return type === "radio" || type === "checkbox";
     });
   }
   function labelOf(choice, root2) {
-    for (let at = choice.parent; at; at = at.parent) if (tagOf(at) === "label") return at;
+    for (let at = choice.parent; at; at = at.parent) if (tagOf$1(at) === "label") return at;
     const id2 = choice.attribs?.id;
     if (!id2) return void 0;
-    return descendants(root2, (each) => tagOf(each) === "label" && each.attribs?.for === id2)[0];
+    return descendants(root2, (each) => tagOf$1(each) === "label" && each.attribs?.for === id2)[0];
   }
   function labelWords(label, html) {
-    return (label.children ?? []).filter((child) => tagOf(child) !== "input").map((child) => html.slice(child.startIndex ?? 0, (child.endIndex ?? -1) + 1)).join("").trim();
+    return (label.children ?? []).filter((child) => tagOf$1(child) !== "input").map((child) => html.slice(child.startIndex ?? 0, (child.endIndex ?? -1) + 1)).join("").trim();
   }
   function readTable(table, root2, html) {
     const [header, ...body] = rowsOf(table);
@@ -222007,7 +222966,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     });
     const tables = descendants(
       root2,
-      (each) => tagOf(each) === "table" && hasHook(each.attribs, "tradeoff")
+      (each) => tagOf$1(each) === "table" && hasHook(each.attribs, "tradeoff")
     );
     return tables.map((table) => readTable(table, root2, html));
   }
@@ -222128,6 +223087,167 @@ ${FRAME_KEYBOARD_SCRIPT}
     for (const edit of edits) out = `${out.slice(0, edit.at)}${edit.put}${out.slice(edit.end)}`;
     return out;
   }
+  const WORDING_MARKS_MAX_PIECES = 600;
+  const WORDING_MARKS_MIN_SHARED = 0.25;
+  const SEGMENTER = new Intl.Segmenter("en", { granularity: "word" });
+  const GRAPHEMES = new Intl.Segmenter("en", { granularity: "grapheme" });
+  function pieces(text) {
+    const out = [];
+    for (const segment of SEGMENTER.segment(text)) {
+      if (segment.isWordLike || /^\s+$/u.test(segment.segment)) {
+        out.push({ text: segment.segment, word: Boolean(segment.isWordLike) });
+        continue;
+      }
+      for (const { segment: mark } of GRAPHEMES.segment(segment.segment))
+        out.push({ text: mark, word: false });
+    }
+    return out;
+  }
+  function compare(a, b) {
+    const width = b.length + 1;
+    const table = new Uint16Array((a.length + 1) * width);
+    for (let i2 = a.length - 1; i2 >= 0; i2 -= 1)
+      for (let j2 = b.length - 1; j2 >= 0; j2 -= 1)
+        table[i2 * width + j2] = a[i2]?.text === b[j2]?.text ? (table[(i2 + 1) * width + j2 + 1] ?? 0) + 1 : Math.max(table[(i2 + 1) * width + j2] ?? 0, table[i2 * width + j2 + 1] ?? 0);
+    const ops = [];
+    let i = 0;
+    let j = 0;
+    while (i < a.length || j < b.length) {
+      const left = a[i];
+      const right = b[j];
+      if (left && right && left.text === right.text) {
+        ops.push({ kind: "same", text: left.text });
+        i += 1;
+        j += 1;
+      } else if (left && (!right || (table[(i + 1) * width + j] ?? 0) >= (table[i * width + j + 1] ?? 0))) {
+        ops.push({ kind: "removed", text: left.text });
+        i += 1;
+      } else if (right) {
+        ops.push({ kind: "added", text: right.text });
+        j += 1;
+      }
+    }
+    return ops;
+  }
+  function joinSpaces(ops) {
+    return ops.map((op, index) => {
+      if (op.kind !== "same" || op.text.trim() !== "") return op;
+      const prev = ops[index - 1];
+      const next2 = ops[index + 1];
+      if (!prev || !next2 || prev.kind === "same" || next2.kind === "same") return op;
+      return { kind: "both", text: op.text };
+    });
+  }
+  function sides(ops) {
+    const before = [];
+    const after = [];
+    const push = (parts, text, changed) => {
+      const last = parts.at(-1);
+      if (last && last.changed === changed) last.text += text;
+      else parts.push({ text, changed });
+    };
+    for (const op of ops) {
+      if (op.kind === "same") {
+        push(before, op.text, false);
+        push(after, op.text, false);
+      } else {
+        if (op.kind !== "added") push(before, op.text, true);
+        if (op.kind !== "removed") push(after, op.text, true);
+      }
+    }
+    return { before, after };
+  }
+  const unmarked = (before, after) => ({
+    marked: false,
+    before: before ? [{ text: before, changed: false }] : [],
+    after: after ? [{ text: after, changed: false }] : []
+  });
+  function markWordings(before, after) {
+    const a = pieces(before);
+    const b = pieces(after);
+    if (a.length > WORDING_MARKS_MAX_PIECES || b.length > WORDING_MARKS_MAX_PIECES)
+      return unmarked(before, after);
+    const ops = compare(a, b);
+    const words2 = Math.max(a.filter((p) => p.word).length, b.filter((p) => p.word).length);
+    const sharedWords = ops.filter(
+      (op) => op.kind === "same" && /[\p{L}\p{N}]/u.test(op.text)
+    ).length;
+    if (words2 === 0 || sharedWords < words2 * WORDING_MARKS_MIN_SHARED) return unmarked(before, after);
+    return { marked: true, ...sides(joinSpaces(ops)) };
+  }
+  function sideHtml(parts, tag) {
+    return parts.map((part) => {
+      if (!part.changed) return escapeHtml$1(part.text);
+      const [, lead = "", core = "", tail = ""] = /^(\s*)([\s\S]*?)(\s*)$/u.exec(part.text) ?? [];
+      return core ? `${escapeHtml$1(lead)}<${tag}>${escapeHtml$1(core)}</${tag}>${escapeHtml$1(tail)}` : escapeHtml$1(part.text);
+    }).join("");
+  }
+  const tagOf = (node2) => node2.name?.toLowerCase() ?? "";
+  function figuresIn(node2, into = []) {
+    for (const child of node2.children ?? []) {
+      if (!ELEMENT_TYPES.has(child.type)) continue;
+      if (tagOf(child) === "figure" && hasHook(child.attribs, "wording")) into.push(child);
+      else figuresIn(child, into);
+    }
+    return into;
+  }
+  function plainWords(quote) {
+    const children = quote.children ?? [];
+    if (children.some((child) => child.type !== Text$1)) return void 0;
+    return children.map((child) => child.data ?? "").join("");
+  }
+  function closedAsWritten(html, node2) {
+    const end = (node2.endIndex ?? -1) + 1;
+    const tail = html.slice(Math.max(node2.startIndex ?? 0, end - 64), end);
+    return new RegExp(`</${tagOf(node2)}\\s*>$`, "i").test(tail);
+  }
+  function sidesOf(figure) {
+    const quotes = (figure.children ?? []).filter((child) => tagOf(child) === "blockquote");
+    const one = (key) => {
+      const found = quotes.filter((quote2) => hasHook(quote2.attribs, key));
+      const quote = found[0];
+      if (found.length !== 1 || !quote) return void 0;
+      const words2 = plainWords(quote);
+      return words2 === void 0 ? void 0 : { quote, words: words2.trim() };
+    };
+    const before = one("before");
+    const after = one("after");
+    return before && after ? { before, after } : void 0;
+  }
+  function withWordings(html) {
+    if (!html.includes("wording")) return html;
+    const root2 = parseDocument(html, {
+      decodeEntities: true,
+      withStartIndices: true,
+      withEndIndices: true
+    });
+    const edits = [];
+    for (const figure of figuresIn(root2)) {
+      const sides2 = sidesOf(figure);
+      if (!sides2) continue;
+      if (![figure, sides2.before.quote, sides2.after.quote].every((node2) => closedAsWritten(html, node2)))
+        continue;
+      const marks = markWordings(sides2.before.words, sides2.after.words);
+      const drawn = (key, side, label, parts) => {
+        const start = side.quote.startIndex ?? 0;
+        const end = (side.quote.endIndex ?? 0) + 1;
+        const first = side.quote.children?.[0]?.startIndex;
+        const open2 = html.slice(start, first ?? html.lastIndexOf("</", end));
+        const marked = sideHtml(parts, key === "before" ? "del" : "ins");
+        edits.push({
+          at: start,
+          end,
+          put: `<div data-inf-wording-side="${key}"><p class="inf-quote-k">${escapeHtml$1(label)}</p>${open2}${marked}</blockquote></div>`
+        });
+      };
+      drawn("before", sides2.before, cardWordingBefore(), marks.before);
+      drawn("after", sides2.after, cardWordingAfter(), marks.after);
+    }
+    edits.sort((a, b) => b.at - a.at);
+    let out = html;
+    for (const edit of edits) out = `${out.slice(0, edit.at)}${edit.put}${out.slice(edit.end)}`;
+    return out;
+  }
   function cardBodyHtml(body) {
     return /<[a-z][\s\S]*>/i.test(body) ? body : plainTextBody(body);
   }
@@ -222167,7 +223287,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     };
   }
   function drawnParts(html) {
-    return withTradeoffCharts(withAppParts(html));
+    return withWordings(withTradeoffCharts(withAppParts(html)));
   }
   const revealsCss = `/* Shared by the shell and frame documents; no geometry or close choreography. */
 [data-in-place-reveal="drift"] {
@@ -222446,15 +223566,17 @@ a:hover {
     background: var(--accent-dim); border-radius: var(--radius-s); color: var(--fg-1);
   }
   .inf-quote-k { display: block; font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: 2px; }
-  /* Two wordings of one passage (src/shared/wordingMarks.ts): side by side while each keeps
-     20rem, stacked on a narrower card; removed words struck on the danger tint, added words
-     on the ok tint, the tints the crew's edit lines use. Spaces stay as written. */
-  .inf-wording { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-2) var(--space-4); }
-  .inf-wording > * { min-width: 0; }
-  .inf-wording blockquote { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .inf-wording :is(del, ins) { color: var(--fg-1); border-radius: var(--radius-xs); }
-  .inf-wording del { background: var(--danger-dim); text-decoration: line-through; }
-  .inf-wording ins { background: var(--ok-dim); text-decoration: none; }
+  /* Old and new wording of one passage (src/shared/wordingMarks.ts): side by side while each
+     keeps 20rem, stacked on a narrower card; removed words struck on the danger tint, added
+     words on the ok tint, the tints the crew's edit lines use. Spaces stay as written. Only a
+     drawn figure, whose quotes stand in sides, is set out: one the app left as written reads
+     as the author's own quotes. */
+  [data-inf-wording]:has(> [data-inf-wording-side]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-2) var(--space-4); }
+  [data-inf-wording-side] { min-width: 0; }
+  [data-inf-wording-side] > blockquote { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  [data-inf-wording-side] :is(del, ins) { color: var(--fg-1); border-radius: var(--radius-xs); }
+  [data-inf-wording-side] del { background: var(--danger-dim); text-decoration: line-through; }
+  [data-inf-wording-side] ins { background: var(--ok-dim); text-decoration: none; }
   mark { color: var(--fg-1); background: var(--accent-dim); border-radius: var(--radius-xs); padding: 0 var(--space-1); }
   kbd {
     font-family: var(--font-mono); font-size: var(--text-sm); color: var(--fg-2);
@@ -226523,8 +227645,19 @@ ${startersHtml()}`;
      * in legacy fixtures/snapshots, which render as a single unnamed account.
      */
     accountId: string().optional(),
-    /** The account's user label ("Personal", "Work #2"). */
+    /**
+     * The account's label as Settings shows it: the name the person gave it
+     * ("Personal", "Work #2"), or for a Claude account the email its client
+     * reports, which the vault renames it to on every read.
+     */
     accountLabel: string().optional(),
+    /**
+     * What a panel, a card and the published views call the account, laid on
+     * by the home (`stampPanelAccountLabels`): `accountLabel`, or for a Claude
+     * account its place among the Claude accounts ("Account 2"), never its
+     * sign-in email. Absent on a reading an older home took.
+     */
+    panelAccountLabel: string().optional(),
     plan: string().optional(),
     /** Provider-reported identity (an email or org), when the fetch knows it. */
     account: string().optional(),
@@ -226619,7 +227752,7 @@ ${startersHtml()}`;
     return {
       provider: row.provider,
       label: row.label,
-      ...row.accountLabel === void 0 ? {} : { accountLabel: row.accountLabel },
+      ...row.panelAccountLabel === void 0 ? {} : { accountLabel: row.panelAccountLabel },
       ...row.plan === void 0 ? {} : { plan: row.plan },
       status: row.status,
       stale: row.stale,
@@ -227324,7 +228457,20 @@ ${startersHtml()}`;
      * models the captain kept (`narrowServedThere`). Absent before a read,
      * after a failed one, and from a computer older than protocol 8.7.
      */
-    accountList: array(string().min(1).max(ACCOUNT_LIST_ID_MAX)).max(SERVED_MODELS_MAX).optional()
+    accountList: array(string().min(1).max(ACCOUNT_LIST_ID_MAX)).max(SERVED_MODELS_MAX).optional(),
+    /**
+     * Whether `models` is the account's own list from a successful read there,
+     * or the list of a provider whose accounts have no list of their own to
+     * read (`listRead`): only such a list says a model left (docs/model-lists.md).
+     * Absent from a computer older than `reported-list-reads`, whose lists
+     * never say a model left.
+     */
+    read: boolean().optional()
+  });
+  const LIMIT_REFUSALS_MAX = 64;
+  const limitRefusalSchema = object({
+    accountId: string().min(1).max(256),
+    at: number().int().nonnegative()
   });
   const computerSignInsSchema$1 = object({
     /** Every provider it offers, with why one cannot sign in there (Claude Code not installed). */
@@ -227347,7 +228493,14 @@ ${startersHtml()}`;
      * from this list. Absent from a computer older
      * than `CUSTOM_API_SIGN_INS_SINCE`.
      */
-    served: array(computerServedAccountSchema).max(64).optional()
+    served: array(computerServedAccountSchema).max(64).optional(),
+    /**
+     * Each of its accounts a turn there was refused for its limit on while
+     * that computer's run lasts, with when (`OwnAllowance.refusedForLimit`),
+     * for the first mate's allowance line. Absent from a computer older than
+     * `reported-limit-refusals`, and when none was refused.
+     */
+    limitRefused: array(limitRefusalSchema).max(LIMIT_REFUSALS_MAX).optional()
   });
   const signInStepSchema = discriminatedUnion("kind", [
     /** It waits for the captain: a choice, a code to paste back, or a key. */
@@ -227901,7 +229054,8 @@ ${startersHtml()}`;
     away: object({ head: string().min(1), at: number().optional() }).optional(),
     problem: string().optional(),
     unconfirmed: literal(true).optional(),
-    listed: literal(true).optional()
+    listed: literal(true).optional(),
+    card: string().min(1).optional()
   });
   const moveCancelSchema = object({
     from: string().min(1),

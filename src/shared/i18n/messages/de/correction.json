@@ -4,14 +4,15 @@
   "correctionEndedNotSaved": "Die gewählte Anweisung konnte nicht gespeichert werden.",
   "correctionKept": "Für {project} behalten: {text}",
   "correctionKeptHere": "Für dieses Projekt behalten: {text}",
-  "correctionOfferCurrent": "Aktuelle Formulierung",
   "correctionOfferDecline": "Nur dieses Mal",
   "correctionOfferFromConversation": "Aus deiner Korrektur in der Hauptunterhaltung.",
   "correctionOfferFromTask": "Aus deiner Korrektur zu {task}.",
   "correctionOfferKeep": "Für dieses Projekt behalten",
-  "correctionOfferProposed": "Vorgeschlagene Formulierung",
+  "correctionOfferKeepWording": "Neue Formulierung behalten",
   "correctionOfferQuestion": "Diese Anweisung für {project} behalten?",
   "correctionOfferReword": "Antworte, um die Formulierung vor dem Behalten zu ändern.",
   "correctionOfferTitle": "Für künftige Arbeit behalten?",
+  "correctionOfferUntilDone": "Sie gilt ab sofort und bleibt, bis {task} erledigt ist ({title}); dann beendet die App sie.",
+  "correctionOfferUntilMerges": "Sie gilt ab sofort und bleibt, bis {task} zusammengeführt ist; dann beendet die App sie.",
   "correctionOfferYourCorrection": "Deine Korrektur"
 }

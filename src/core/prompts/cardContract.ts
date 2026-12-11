@@ -169,6 +169,9 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
     ["crewmate", "tradeoffs"],
     "A question whose options differ under two or more whole-product qualities carries a <table data-inf-tradeoff> inside its <fieldset>, after its options, which the app draws as a chart: a first row of an empty cell and a cell per heading, then a <tr data-inf-option=\"value\"> per option naming its own input's value, the option in a few words, and in each heading's cell data-inf-level high, medium or low (high is always better) with a few words. Headings are qualities wanted more of, named positively so high is better (save cost, never cost; easy to undo, never hard to undo), in one or two words that fit any change, the fewest that show the difference; choose whichever the choice turns on, such as user experience, security, privacy, reliability, control, save cost, maintainability or ship fast. Its options' labels are a dozen words at most; one line names headings where options are level, one the pick and what it gives up. An option for what the project does now marks its input data-inf-current, tagged As built, and has its row. No table for a look, wording or layout, one quality, a yes or no, a consent or the careful-review list.",
   ),
+  // INF-11387's plan, part any-card-wording (outside request #406): every author,
+  // the first mate included, confirms reworded guidance in one element the app marks.
+  "A card that asks to confirm a change to wording already in force - a standing direction, an automation rule's prompt, a runbook, a project's instructions file - shows it in <figure data-inf-wording>, the wording in force in <blockquote data-inf-before> and the proposed wording in <blockquote data-inf-after>, plain text, whole when short and otherwise one figure per changed paragraph; the app marks what changed.",
   readBy(
     ["answer"],
     "A preview or drawing of a project's screens takes that project's own look from its source (colors, type, spacing, controls; for Infinitary, the design system above). It may bring its own <style>, classes, CSS lengths and colors, and data-* hooks for its script, and restyles every element it draws. The card's own answer, explanation and questions keep the app's look. A preview loads a font file only by path: an @font-face src url() naming a WOFF2, WOFF, TTF or OTF file by its working-copy path or absolute evidence-folder path, which the host checks, keeps and serves like a picture; nothing else loads.",
@@ -355,6 +358,12 @@ const HANDOFF_PARTS: readonly InstructionPart[] = [
   readBy(
     ["firstmate"],
     "If the planner has closed and the builder has not started, the first mate emits the question on the open parent or successor.",
+  ),
+  // Inline, not in a guide: a note rides any choice or reply, and on Dec 9 one note on a run card
+  // row reached four plan briefs in a turn no guide's moment named (INF-11399).
+  readBy(
+    ["firstmate"],
+    "A captain's note goes only to the task or item its Pointed at place names. When that place leaves it open, the first mate asks in that card's thread which item the note means before filing, briefing or steering anything with it; it never copies one note into several briefs or states a place the note did not give. When the captain says a note reached the wrong task, the first mate reads where it was written before telling any task to drop it, then searches the tasks for the note's words and takes it out of every task that place does not name.",
   ),
   "Never steer an unstarted builder or closed planner; steer only an active author who can revise its card.",
   readBy(["firstmate", "basis"], "Start bounded work only when the settled scope authorizes it."),

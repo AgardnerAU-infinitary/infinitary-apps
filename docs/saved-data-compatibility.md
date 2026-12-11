@@ -193,6 +193,7 @@ Knowledge schema 4 adds current directions and their future edit history, not a 
 Knowledge schema 5 adds `direction_heard`, one mark for each direction revision saved since: where the captain's words for it were heard, or null when they were not.
 A revision with no mark was saved before marks were kept, and reads as not heard until the captain confirms it once (`docs/knowledge.md`, "Heard from the captain").
 An earlier build refuses a schema 5 collection as it refuses any newer one, so its new agent work pauses until a build that knows the schema opens it.
+Knowledge schema 6 adds `direction_until`, the task whose finish retires a direction, kept per revision; a revision with no row names none, and an earlier build refuses a schema 6 collection the same way.
 Main database schema 81 refuses earlier notes-writing builds.
 Before agents start, the service carries active preferences with their identifiers, wording, scope, origin and dates, then removes the old tables.
 A quit after the destination commit but before source removal retries only identical rows; a conflict stops startup.
@@ -557,6 +558,8 @@ The list keeps its shape, so an older build reads it as before and never reads t
 A `pushes.json` this build cannot read is left as it is, and no phone's cards are pushed until it can be read.
 Which phones take withdrawals is in `devices/push-withdrawals.json`, never in `pushes.json`, whose strict schema in an older build would read a new field as a file it cannot read and push to no phone.
 An older build ignores the new file, keeps pushing cards and sends no withdrawals; it leaves the file as it is, so a phone that stopped taking withdrawals under the older build may still be sent one by a newer build until its next welcome.
+An Android phone's registration, which names FCM, is in `devices/push-fcm.json`, never in `pushes.json`, whose strict schema in an older build takes only Apple's push addresses and would read an FCM token as a file it cannot read.
+An older build ignores that file and pushes nothing to the Android phone, which hands no registration to a computer that does not list `phone-push-fcm`; a `push-fcm.json` this build cannot read is left as it is, and no phone's cards are pushed until it can be read.
 The format revision stays at 1.
 
 ## Learned allowance prices
@@ -591,6 +594,12 @@ The optional `task_events_actor_at` index on `(actor, at DESC, id DESC)` is inst
 It lets the first mate's captain-click context seek the captain's recent events instead of walking every actor's events in the same time window (INF-2284).
 The read keeps its existing timestamp boundary, source filter and newest-first order.
 An older build opens the same database and keeps the index up to date on its own writes.
+
+## Automation run indexes
+
+The optional `schedule_runs_waiting` index on `(schedule_id, id)`, over the runs whose delivery still waits, and `schedule_runs_inbox` index on `inbox_id`, over the runs an inbox row carries, are installed on opening the current schema, without a migration version or changed table shape.
+They let the minute tick, each rule's due check and the end of each first mate turn seek their runs (`ScheduleStore.waiting`, `runByInbox`) instead of reading every kept run, whose prompt sits before the delivery columns in each row.
+An older build opens the same database, reads the table as before and keeps the indexes up to date on its own writes.
 
 ## Retired task fields
 
@@ -893,6 +902,13 @@ A row saved as `{ kind: "openrouter", model }` reads as the provider `openrouter
 An older build reads a provider pick as a row it cannot parse and answers with its default, the adapted model, leaving the row as it is until it saves the Decisions row itself.
 A view from before the change reads a Go pick as Auto and an OpenRouter pick in its old shape; a newer view on an older home writes the old shape.
 The models whose test question was refused are kept in a settings row of their own, `decision-refusals`, never in the strict `decisions` row; an older build ignores that row, and removing it only clears the "can't answer" marks.
+
+## A native decision model of another maker
+
+The `decisions` settings row names a native model by id, and its egress entry and key file use the same id: `jev` and `gemini` (`docs/decision-models.md`).
+An older build reads `{ kind: "native", id: "gemini" }` as a row it cannot parse and answers with its default, the adapted model, leaving the row as it is until it saves the Decisions row itself.
+The key stays in `userData/decisions/gemini/key`, which an older build never reads.
+A newer view on an older home offers only the native models the home sends, so it never asks the older home to store a key for `gemini`; an older view on a newer home reads a Gemini pick as Auto and sees no Gemini row.
 
 ## A reword and a full approval card
 

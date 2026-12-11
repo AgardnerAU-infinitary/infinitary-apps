@@ -7,7 +7,12 @@ import {
 } from "@shared/decisions";
 import { expect, it } from "vitest";
 import { z } from "zod";
-import { DECISION_CHECKS, DECISION_PROVIDERS, decisionsFor } from "./cardCompatibility";
+import {
+  DECISION_CHECKS,
+  DECISION_GEMINI,
+  DECISION_PROVIDERS,
+  decisionsFor,
+} from "./cardCompatibility";
 
 // Intent: the contract rule that a new member of a closed set breaks an
 // older strict view - a view from before `decision-providers` reads the
@@ -107,4 +112,50 @@ it("answers a view from before decision-checks without the test question's outco
     "respan/span-01",
   ]);
   expect(beforeChecks.safeParse(refused).success).toBe(false);
+});
+
+// Intent: plan part gemini-decision-native - a saved Gemini pick must not break
+// a view from before it, which reads the model ids strictly.
+it("answers a view from before gemini-decision-model with the Gemini pick as auto and no Gemini row", () => {
+  const native = (id: "jev" | "gemini") => ({
+    id,
+    name: id,
+    vendor: id,
+    keysUrl: "https://example.test/keys",
+    state: "ready" as const,
+    keyStored: true,
+    consented: true,
+    last: null,
+  });
+  const picked: DecisionsView = {
+    settings: {
+      ...DEFAULT_DECISIONS,
+      answerer: { kind: "native", id: "gemini" },
+      egress: { gemini: { enabled: true, consentedVersion: 2 } },
+    },
+    stateVersion: 1,
+    providers: [],
+    natives: [native("jev"), native("gemini")],
+  };
+  const older = decisionsFor("inf:settings:decisions", picked, [
+    DECISION_PROVIDERS,
+    DECISION_CHECKS,
+  ]) as DecisionsView;
+  expect(older.settings.answerer).toEqual({ kind: "adapted", offering: "auto" });
+  expect(older.natives.map((row) => row.id)).toEqual(["jev"]);
+  expect(
+    decisionsFor("inf:settings:decisions", picked, [
+      DECISION_PROVIDERS,
+      DECISION_CHECKS,
+      DECISION_GEMINI,
+    ]),
+  ).toBe(picked);
+  const jevOnly = {
+    ...picked,
+    settings: { ...picked.settings, answerer: { kind: "native" as const, id: "jev" as const } },
+    natives: [native("jev")],
+  };
+  expect(
+    decisionsFor("inf:settings:decisions", jevOnly, [DECISION_PROVIDERS, DECISION_CHECKS]),
+  ).toBe(jevOnly);
 });

@@ -198,6 +198,8 @@ OpenAI's Codex rate card prices cached input at a twentieth of fresh input and c
   - Its note says where the model is used now, since the starter map may already have placed it (`newModelNote`).
 - **A departure:** one feed line when a model that was listed, or is kept, is gone from an account's **successful** read compared with its **previous successful** read (`ModelSlots.departures`).
   The baseline per account is the `served-baselines` settings row.
+  - Every computer's accounts count alike (`reconcileModelNews`): the home's own from its reads, and each computer that runs work's from the lists its sign-ins report marks read (`read`, `listRead`), keyed by `<accountId>@<deviceId>`, checked again when its report arrives.
+    A computer older than `reported-list-reads` marks no list read, so none of its accounts says a model left.
   - The first read only records a baseline.
   - An empty answer is never a read.
   - A kept model keeps its slots, so it resumes if it returns.

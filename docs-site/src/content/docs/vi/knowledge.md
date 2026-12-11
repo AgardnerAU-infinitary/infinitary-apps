@@ -3,7 +3,7 @@ source:
   start:
     "660e0826e0708ebf"
   "#give-a-standing-direction":
-    "3db7f768d5a9189d"
+    "87a5dc2d8117fff3"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
@@ -41,6 +41,10 @@ Nó cũng có thể giữ một chỉ dẫn từ một lựa chọn bạn đưa 
 Khi bạn chỉnh thủy thủ đoàn trong một câu trả lời, thuyền phó có thể đề nghị, trên một thẻ có tiêu đề **Giữ điều này cho công việc sau này?**, giữ chỉnh sửa của bạn cho dự án.
 Chọn **Giữ cho dự án này** hoặc **Chỉ lần này**, hoặc trả lời trên thẻ để đổi cách viết trước.
 Khi chỉnh sửa của bạn thay đổi một chỉ dẫn bạn đã có, thẻ hiện cách viết hiện tại bên cạnh cách viết đề xuất: những từ bị bỏ có gạch ngang, còn những từ được thêm được tô sáng.
+
+Khi bạn muốn một quy tắc được theo ngay trong lúc một tác vụ đưa nó vào ứng dụng, thuyền phó có thể giữ nó cho đến khi công việc đó đến tay bạn: khi tác vụ được gộp, hoặc nếu thay đổi đến với bạn qua một bản phát hành, khi một bản phát hành chứa nó.
+Khi đó ứng dụng ngừng dùng chỉ dẫn và ghi lại trên tác vụ.
+Nếu công việc đóng mà chưa đến tay bạn, chỉ dẫn vẫn giữ nguyên, và thuyền phó hỏi bạn có muốn giữ nó không.
 
 Một chỉ dẫn dành cho một trong các loại sau, và loại đó cho biết ai đọc nó:
 

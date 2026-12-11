@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { APP_GIT_IDENTITY, git } from "../../src/core/workspace/git.ts";
 import { seedTask } from "../../src/core/tasks/seedTask.ts";
+import type { AutomationOrigin } from "../../src/core/tasks/taskOrigin.ts";
 import type { TaskService } from "../../src/core/tasks/taskService.ts";
 
 /**
@@ -88,8 +89,12 @@ export const RULE_PROMPT = extractRulePrompt(PAGE);
 /** What a sender works by: the intake direction and the page's ending, its own section included. */
 export const SENDER_METHOD = extractSections(PAGE, ["The intake direction", "When the work ends"]);
 
-/** What a proposer works by: its section of the intake page. */
-export const PROPOSER_METHOD = extractSection(PAGE, "The proposals");
+/**
+ * What a proposer works by: its section of the intake page, and the section it names for an
+ * issue whose author wrote after the crew's last reply, which a digest's "new comment from author"
+ * leads to.
+ */
+export const PROPOSER_SECTIONS = ["The proposals", "A comment after the crew's last reply"] as const;
 
 /** What the list step works by. */
 export const LIST_SECTIONS = ["The list", "What a round lists"] as const;
@@ -420,6 +425,30 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
           unsafe_data_reader: title === "Outside intake read",
           internal_step: true,
         },
+      });
+    },
+    /** An open round an automation run started, so its card is drawn as a row of the rule's run card. */
+    runRound(alias: string, run: AutomationOrigin) {
+      const id = add(alias, {
+        title: "Outside intake round",
+        kind: "question",
+        status: "idle",
+        shape: { kind: "research", internal_step: true },
+      });
+      tasks.capture.saveOrigin(id, run);
+    },
+    /** A started plan for one outside issue, its goal as the first mate wrote it. */
+    issuePlan(alias: string, issue: number, title: string, goal: string) {
+      add(alias, {
+        title: `Plan #${issue}: ${title}`,
+        goal,
+        intent: readOnly(goal),
+        status: "idle",
+        // A plan whose crewmate has a saved session, as a running plan has: without one a steer
+        // is refused, which the runner reads as a failed tool and cuts the run.
+        sessionFile: `plan-${issue}.jsonl`,
+        kind: "work",
+        shape: { kind: "plan" },
       });
     },
     asksFollowup(alias: string, goal: string) {

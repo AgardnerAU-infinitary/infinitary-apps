@@ -14,10 +14,12 @@ source:
     "bf6b3aee1900440d"
   "#answering-a-decision":
     "bcfa5ef78ceec0be"
+  "#old-and-new-wording":
+    "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
-    "259ddacbdc15f2fd"
+    "59a116f170d01d5d"
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
@@ -127,6 +129,13 @@ Um deine Antworten zu senden, ohne zu wählen, drück in einer Frage ⌘Enter (C
 - Jede Frage mit Möglichkeiten endet mit **Etwas anderes**.
   Wähl es und schreib deine eigene Antwort in das Feld, das sich öffnet.
 
+## Alte und neue Formulierung {#old-and-new-wording}
+
+Wenn eine Karte dich bittet, eine neue Formulierung für etwas zu bestätigen, das bereits gilt, etwa eine Vorgabe, die Nachricht einer Automatisierung, einen Leitfaden oder die Anweisungsdatei eines Projekts, zeigt sie die aktuelle Formulierung neben der vorgeschlagenen.
+Wörter, die die neue Formulierung entfernt, sind durchgestrichen, und Wörter, die sie hinzufügt, sind hervorgehoben.
+Auf einer schmalen Karte steht die vorgeschlagene Formulierung unter der aktuellen.
+Eine sehr lange Formulierung oder eine, die kaum etwas mit der aktuellen gemeinsam hat, wird ganz und ohne Markierungen gezeigt.
+
 ## Das Antwortfeld und der Verlauf {#the-reply-field-and-the-thread}
 
 Jede Karte hat unter ihrem Text ein Feld mit dem Hinweis „noch etwas hinzuzufügen?“, außer der Begrüßungskarte.
@@ -171,6 +180,7 @@ Jede Notiz wartet im Verlauf, mit **Nicht gesendet** gekennzeichnet, mit **Bearb
 Warten zwei Notizen, zeigt **Chat** **2 Notizen senden** und sendet sie zusammen als eine Antwort.
 Der Verfasser der Karte liest jede Notiz mit dem Teil, auf den sie zeigt, und mit ihrer Stelle in Worten: die Option oder Zeile mit den gewählten Wörtern, die Frage oder Überschrift darüber und auf der Karte einer Automatisierung die Aufgabe, in deren Zeile sie stehen.
 So erreicht eine Notiz auf einem Wort, das die Karte oft sagt, trotzdem die eine Frage, die du meinst.
+Dein erster Offizier gibt eine Notiz nur an die Aufgabe oder den Punkt weiter, den diese Stelle nennt; kann die Stelle mehrere meinen, fragt er dich im Verlauf der Karte, welchen du meinst, bevor er die Notiz weitergibt.
 
 ### Auf ein Bild zeigen {#pointing-at-a-picture}
 

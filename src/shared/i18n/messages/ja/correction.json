@@ -4,14 +4,15 @@
   "correctionEndedNotSaved": "選んだ指示を保存できませんでした。",
   "correctionKept": "{project} 用に保存しました: {text}",
   "correctionKeptHere": "このプロジェクト用に保存しました: {text}",
-  "correctionOfferCurrent": "現在の文言",
   "correctionOfferDecline": "今回だけ",
   "correctionOfferFromConversation": "メインの会話でのあなたの訂正から。",
   "correctionOfferFromTask": "{task} でのあなたの訂正から。",
   "correctionOfferKeep": "このプロジェクト用に保存",
-  "correctionOfferProposed": "提案する文言",
+  "correctionOfferKeepWording": "新しい文言にする",
   "correctionOfferQuestion": "この指示を {project} 用に保存しますか？",
   "correctionOfferReword": "保存する前に文言を変えるには、返信してください。",
   "correctionOfferTitle": "今後の作業のために保存しますか？",
+  "correctionOfferUntilDone": "この指示はすぐに適用され、{task} が完了するまで保持されます（{title}）。完了すると、アプリがこの指示を終了します。",
+  "correctionOfferUntilMerges": "この指示はすぐに適用され、{task} がマージされるまで保持されます。マージされると、アプリがこの指示を終了します。",
   "correctionOfferYourCorrection": "あなたの訂正"
 }

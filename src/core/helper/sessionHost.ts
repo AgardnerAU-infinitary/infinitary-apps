@@ -2,12 +2,13 @@ import { randomUUID } from "node:crypto";
 import { rm } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { UseOnLeftOut } from "@shared/accountUseOn";
-import { type CrewApproval, FULL_ACCESS } from "@shared/approvalMode";
+import type { CrewApproval } from "@shared/approvalMode";
 import { hearsClientJobEnds } from "@shared/contractFeatures";
 import { crewSpeedSchema } from "@shared/crewSpeed";
 import { HOME } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { invokeContract, type WorkInvokeChannel } from "@shared/ipc";
+import { NO_POLICY } from "@shared/managedPolicy";
 import { ROUTED_SEARCH } from "@shared/webSearch";
 import {
   isWorkOrderChannel,
@@ -60,6 +61,7 @@ import {
   crewmateResumeToken,
 } from "../orchestrator/crewSession";
 import { crewmateToolsFor } from "../pi/crewmateTaskTools";
+import { approvalModelRefusal, refuseOpen, sessionPolicy } from "../policy/sessionPolicy";
 import { sourceContext } from "../selfSource/resolve";
 import { serveAnswerFiles } from "../session/answerFiles";
 import { SESSION_COMPACTION } from "../session/compaction";
@@ -158,6 +160,8 @@ const TASK_COMMAND_FACTS = contractChange("task-command-facts");
 const TASK_COMMAND_FACTS_MS = 5_000;
 /** A home that draws an ask's how-to (`secret-ask-how.md`). */
 const SECRET_ASK_HOW = contractChange("secret-ask-how");
+/** A home that names the runbooks it serves a session (`session-policy.md`). */
+const SESSION_POLICY = contractChange("session-policy");
 /** A home that answers a status read of an ask (`secret-ask-status.md`). */
 const SECRET_ASK_STATUS = contractChange("secret-ask-status");
 /** A home that hands a bring's kept keys to its program here (`secret-bring-uses-elsewhere.md`). */
@@ -566,6 +570,9 @@ export class SessionHost {
         // Every prompt carries the approval as it is now; none means Full
         // access with no review rules, as from a home before the change.
         held.approval = prompt.approval;
+        const refused =
+          held.backend && approvalModelRefusal(held.backend, this.options.policy?.() ?? NO_POLICY);
+        if (refused) throw refused;
         const leftOut = await heldAccountLeavesOut(this.options.accounts, held);
         answer = this.prompt(held, prompt.orderId, prompt.text, prompt.images, leftOut);
         break;
@@ -787,6 +794,14 @@ export class SessionHost {
     let lingering = false;
     let state: PlacedState | undefined;
     const opening = (async () => {
+      // This computer's own policy, as it is at the open and at each turn, holds what the home
+      // sent, the strictest winning (docs/managed-policy.md, "On every computer").
+      const ownPolicy = () => this.options.policy?.() ?? NO_POLICY;
+      const own = ownPolicy();
+      const runbooks =
+        spec.runbooks ??
+        (listsChange(this.options.homeChanges?.(), SESSION_POLICY) ? [] : undefined);
+      refuseOpen(spec.binding.backend, { approval: held.approval, runbooks }, own);
       const binding = await this.options.bind(spec.binding, spec.model);
       const factory = this.options.factories[binding.backend];
       if (!factory) throw new Error(`This computer holds no ${binding.backend} conversations.`);
@@ -801,13 +816,12 @@ export class SessionHost {
       // This computer's own policy adds to what the home read for the task:
       // with personal resources off here, neither the kept copy nor this
       // user's own home folder is read (docs/managed-policy.md).
-      const own = this.options.policy?.();
       const personalResources =
         spec.personalResources === undefined
           ? undefined
-          : spec.personalResources && !own?.disablePersonalResources;
-      const noClaudePluginSkills = spec.noClaudePluginSkills || own?.disableClaudePluginSkills;
-      const noRepositorySkills = spec.noRepositorySkills || own?.disableRepositorySkills;
+          : spec.personalResources && !own.disablePersonalResources;
+      const noClaudePluginSkills = spec.noClaudePluginSkills || own.disableClaudePluginSkills;
+      const noRepositorySkills = spec.noRepositorySkills || own.disableRepositorySkills;
       const personal = personalResources
         ? this.options.personal?.forHome(this.options.homeChanges?.() ?? null)
         : undefined;
@@ -962,7 +976,7 @@ export class SessionHost {
         },
         bounds: { request: { retries: spec.retries ?? CREWMATE_RETRIES } },
         compaction: () => held.compaction ?? SESSION_COMPACTION,
-        approval: () => held.approval ?? FULL_ACCESS,
+        approval: () => sessionPolicy({ approval: held.approval }, ownPolicy()).approval,
       };
       let session: ModelSession;
       try {
@@ -1561,6 +1575,11 @@ export class SessionHost {
     const state = tasks.state(task);
     const outbox = tasks.outbox(task, state.kept);
     const seq = Math.max(state.seq, outbox.at(-1)?.seq ?? 0, state.kept);
+    // A closed conversation with nothing left past its `kept` has no event
+    // that can still go: an earlier run let its refused ones go without
+    // moving `kept` (`letGoOfEvents`), and a save waiting on them would never
+    // answer (INF-11578).
+    const kept = state.closed && outbox.length === 0 ? seq : state.kept;
     // Older folders have the boundaries in their outbox but no state flag yet.
     const continuing = outbox.reduce(
       (active, { event }) =>
@@ -1573,7 +1592,7 @@ export class SessionHost {
     );
     const held: Held = {
       task,
-      state: { ...state, seq, continuing: continuing ? true : undefined },
+      state: { ...state, seq, kept, continuing: continuing ? true : undefined },
       session: null,
       speed: false,
       backend: null,
@@ -1590,7 +1609,7 @@ export class SessionHost {
       outbox,
       unwritten: [],
       synced: seq,
-      through: state.kept,
+      through: kept,
       sending: false,
       refused: false,
       flushes: [],
@@ -1736,9 +1755,14 @@ export class SessionHost {
     if (held.removed) return;
     held.outbox = [];
     held.unwritten = [];
+    // Nothing of it is left to wait for, after a welcome or a restart too:
+    // a save waits on every event past `kept` (INF-11578).
+    held.state = { ...held.state, kept: held.state.seq };
+    held.through = held.state.seq;
     try {
       // After every event already asked of the writer, and nothing newer is.
       this.options.tasks.trim(held.task, held.state.seq, false);
+      this.options.tasks.saveState(held.task, held.state);
     } catch (error) {
       this.log(`could not let go of ${held.task}'s refused events: ${messageOf(error)}`);
     }

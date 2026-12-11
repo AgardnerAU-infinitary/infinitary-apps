@@ -198,7 +198,7 @@ The summary reads the task contract and routing fields it needs for work kind wi
   A token category no record reported reads Not available, distinct from a reported zero.
   Coverage counts include explicit zeros and use all records as their denominator, independently of pricing.
   Older homes may omit `tokenReported`; clients disclose unavailable coverage rather than inferring it from the any-token `counted` flag.
-  An amount with nothing priced has a null estimate, which the tab shows as Not available.
+  An amount with nothing priced has a null estimate, which the tab shows as Not available; a model's row names the tokens it recorded beside it, so usage the app has is never shown as nothing.
   The total, the days and the models each add up to the same aggregate (`usageStore.test.ts`).
 - **Models.**
   One row per provider and recorded model, never the newest model of a task, named by the name Settings gives it (`modelNames`) and its provider's name, a connected custom API by its connection name.

@@ -90,6 +90,7 @@
   "feedDeliveryInPlace": "xây dựng tại chỗ",
   "feedDeliveryLocal": "gộp cục bộ",
   "feedDeliveryPull": "pull request",
+  "feedDirectionRetiredAtClose": "Đã ngừng dùng chỉ dẫn được giữ đến khi việc này xong: {text}",
   "feedDiscarded": "Đã hủy bỏ",
   "feedDiskFilling": "Ổ đĩa sắp đầy · {computer}",
   "feedDiskLow": "Ổ đĩa gần hết dung lượng · {computer}",

@@ -4,14 +4,15 @@
   "correctionEndedNotSaved": "تعذّر حفظ التعليمة المختارة.",
   "correctionKept": "حُفظ لـ {project}: {text}",
   "correctionKeptHere": "حُفظ لهذا المشروع: {text}",
-  "correctionOfferCurrent": "الصياغة الحالية",
   "correctionOfferDecline": "هذه المرة فقط",
   "correctionOfferFromConversation": "من تصحيحك في المحادثة الرئيسية.",
   "correctionOfferFromTask": "من تصحيحك في {task}.",
   "correctionOfferKeep": "احفظه لهذا المشروع",
-  "correctionOfferProposed": "الصياغة المقترحة",
+  "correctionOfferKeepWording": "اعتمد الصياغة الجديدة",
   "correctionOfferQuestion": "هل تحفظ هذه التعليمة لـ {project}؟",
   "correctionOfferReword": "ردّ لتغيير الصياغة قبل حفظها.",
   "correctionOfferTitle": "هل تحفظ هذا للعمل القادم؟",
+  "correctionOfferUntilDone": "تسري هذه التعليمة الآن وتبقى حتى اكتمال {task} ({title})، ثم يوقفها التطبيق.",
+  "correctionOfferUntilMerges": "تسري هذه التعليمة الآن وتبقى حتى دمج {task}، ثم يوقفها التطبيق.",
   "correctionOfferYourCorrection": "تصحيحك"
 }

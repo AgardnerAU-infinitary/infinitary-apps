@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -391,6 +392,7 @@ private fun TaskRow(
     val word = PhoneTaskList.word(task)
     val trailing = list.trailing(task)
     val wait = part.waitLine(task)
+    val priority = PhoneTaskList.priority(task)
     var menu by remember { mutableStateOf(false) }
     val waiting = part.section == PhoneTaskList.Section.group(PhoneTaskGroup.waiting)
     val title = buildAnnotatedString {
@@ -400,7 +402,7 @@ private fun TaskRow(
     }
     val spoken = listOfNotNull(
         task.key, task.title, word.ifEmpty { null }, list.projectName(task).ifEmpty { null },
-        if (trailing.outOfReach) trailing.reach else null, status.label,
+        if (trailing.outOfReach) trailing.reach else null, status.label, priority?.word,
     ).joinToString(", ")
     Box {
         Row(
@@ -417,10 +419,16 @@ private fun TaskRow(
                 .testTag("task-${task.id}"),
             verticalAlignment = Alignment.Top,
         ) {
-            Box(Modifier.width(20.dp).padding(top = 5.dp), contentAlignment = Alignment.Center) { TaskMark(status) }
+            Box(Modifier.width(20.dp).padding(top = 5.dp).testTag("task-status-mark"), contentAlignment = Alignment.Center) { TaskMark(status) }
             Spacer(Modifier.width(PhoneTheme.space3))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
                 Row(verticalAlignment = Alignment.Top) {
+                    // The priority mark sits between the status mark and the key, as on the Mac's row; the row's label
+                    // already ends with its word, so the mark goes unnamed.
+                    priority?.let {
+                        TaskPriorityMark(it, named = false, modifier = Modifier.padding(top = 5.dp))
+                        Spacer(Modifier.width(PhoneTheme.space2))
+                    }
                     Text(title, style = PhoneFonts.body, maxLines = 3, modifier = Modifier.weight(1f))
                     if (trailing.outOfReach) {
                         Spacer(Modifier.width(PhoneTheme.space2))
@@ -509,6 +517,39 @@ fun TaskMark(status: PhoneTaskFacts.Status) {
                 }
                 if (mark == "queued" || mark == "waiting") drawCircle(color, (if (mark == "waiting") 3 else 2) * unit, center)
             }
+        }
+    }
+}
+
+/**
+ * A task's priority as the Mac's chevron (TaskPriorityMark) in its 16-unit box at 12 dp: two up for urgent in warning,
+ * one up for high in secondary, one down for low in muted. `named` makes its word its spoken label; a row that already
+ * names the priority in its own label leaves it unnamed.
+ */
+@Composable
+fun TaskPriorityMark(level: PhoneTaskList.Priority, named: Boolean, modifier: Modifier = Modifier) {
+    val palette = LocalPalette.current
+    val color = when (level) {
+        PhoneTaskList.Priority.urgent -> palette.warning
+        PhoneTaskList.Priority.high -> palette.secondary
+        PhoneTaskList.Priority.low -> palette.muted
+    }
+    val word = level.word
+    val label = if (named) Modifier.semantics { contentDescription = word } else Modifier
+    Canvas(modifier.size(12.dp).testTag("task-priority-${level.raw}").then(label)) {
+        val unit = size.width / 16f
+        fun chevron(y: Float, up: Boolean) = Path().apply {
+            val (edge, tip) = if (up) y + 4 to y else y to y + 4
+            moveTo(4 * unit, edge * unit); lineTo(8 * unit, tip * unit); lineTo(12 * unit, edge * unit)
+        }
+        val stroke = Stroke(1.6f * unit, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        when (level) {
+            PhoneTaskList.Priority.urgent -> {
+                drawPath(chevron(4.5f, up = true), color, style = stroke)
+                drawPath(chevron(8.5f, up = true), color, style = stroke)
+            }
+            PhoneTaskList.Priority.high -> drawPath(chevron(6f, up = true), color, style = stroke)
+            PhoneTaskList.Priority.low -> drawPath(chevron(6f, up = false), color, style = stroke)
         }
     }
 }

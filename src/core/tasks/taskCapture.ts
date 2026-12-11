@@ -443,6 +443,11 @@ export class TaskCapture {
     return this.threads.coverage(askIds, before, options);
   }
 
+  /** Reads ahead, into the current projection, what these messages' walks read (`AskThreads.readAhead`). */
+  readThreadsAhead(askIds: readonly string[]): void {
+    this.threads.readAhead(askIds);
+  }
+
   /** The captain's messages whose thread includes this task, newest first (`AskThreads.asksAbove`). */
   asksAbove(id: string, ties = true): AskRecord[] {
     return this.threads.asksAbove(id, ties);

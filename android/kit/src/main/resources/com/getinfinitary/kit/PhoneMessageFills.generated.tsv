@@ -367,6 +367,7 @@ accountsCustomApiUseOn	on
 accountsCustomApiUseProfileSizes		
 accountsCustomApiUseProfileSizesFor	name	
 accountsCustomApiUseTitle	name,on	
+accountsPanelPlace	number	
 accountsQuotaOpenCodeGoNoPlan		
 accountsSavedResetBusy	account	
 accountsSavedResetCodexStopped		
@@ -1054,6 +1055,8 @@ cardTradeoffTable
 cardUseSavedReset		
 cardUseSavedResets		
 cardWhyOnlyYou	reason	
+cardWordingAfter		
+cardWordingBefore		
 closeYourFirstMate	sentence	
 closedDropped	key	
 closedFinished	key	
@@ -1268,6 +1271,8 @@ commandSecretsMove
 commandSecretsMoveWords		
 commandSettingsAutomation		
 commandSettingsAutomationWords		
+commandSettingsFind		
+commandSettingsFindWords		
 commandSettingsIntegrations		
 commandSettingsIntegrationsWords		
 commandSettingsKeyboard		
@@ -1330,15 +1335,16 @@ correctionEndedNotNeeded
 correctionEndedNotSaved		
 correctionKept	project,text	
 correctionKeptHere	text	
-correctionOfferCurrent		
 correctionOfferDecline		
 correctionOfferFromConversation		
 correctionOfferFromTask	task	
 correctionOfferKeep		
-correctionOfferProposed		
+correctionOfferKeepWording		
 correctionOfferQuestion	project	
 correctionOfferReword		
 correctionOfferTitle		
+correctionOfferUntilDone	task,title	
+correctionOfferUntilMerges	task	
 correctionOfferYourCorrection		
 crewAPart		
 crewFirstmateLabel	state	
@@ -1827,6 +1833,7 @@ feedDeliveryBatched
 feedDeliveryInPlace		
 feedDeliveryLocal		
 feedDeliveryPull		
+feedDirectionRetiredAtClose	text	
 feedDiscarded		
 feedDiskFilling	computer	
 feedDiskLow	computer	
@@ -4523,6 +4530,9 @@ settingsDecisionsChosenHeld
 settingsDecisionsDisclosureChoice		
 settingsDecisionsDisclosureCost		
 settingsDecisionsDisclosureShared		
+settingsDecisionsGoogleChoice	model	
+settingsDecisionsGoogleCost	model,price	
+settingsDecisionsGoogleShared	model,vendor	
 settingsDecisionsHeading		
 settingsDecisionsKeyLabel	model	
 settingsDecisionsKeyPlaceholder	vendor	
@@ -5303,6 +5313,20 @@ settingsPhoneUsageThere	home
 settingsPlaceMissing	setting	
 settingsPlacePath	section,setting	
 settingsPlaceSection	section	
+settingsPlaceWordsCostLimit		
+settingsPlaceWordsDiagnostics		
+settingsPlaceWordsDictation		
+settingsPlaceWordsInbox		
+settingsPlaceWordsKeyboardPreset		
+settingsPlaceWordsNotifications		
+settingsPlaceWordsPurge		
+settingsPlaceWordsReset		
+settingsPlaceWordsSize		
+settingsPlaceWordsSound		
+settingsPlaceWordsStartAtLogin		
+settingsPlaceWordsStopCommand		
+settingsPlaceWordsTheme		
+settingsPlaceWordsUpdateChannel		
 settingsPolicyAddress		
 settingsPolicyAddressAnswered	when	
 settingsPolicyAddressApplied		
@@ -6275,6 +6299,7 @@ settingsUsageTaskTokensPartial
 settingsUsageTaskUnpriced		
 settingsUsageTitle		
 settingsUsageToday		
+settingsUsageTokensRecorded	tokens	
 settingsUsageTryAgain		
 settingsUsageUnitTokens		
 settingsUsageUnitUsd		
@@ -6532,6 +6557,9 @@ shellReducedMotionMateSubject
 shellReducedMotionMateText		
 shellReducedMotionWaveformSubject		
 shellReducedMotionWaveformText		
+shellSettingSearchGroup		
+shellSettingSearchHint		
+shellSettingSearchLabel		
 shellTopBarBack		
 shellTopBarCloseWindow		
 shellTopBarMaximize		

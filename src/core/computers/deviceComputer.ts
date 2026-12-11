@@ -6,6 +6,7 @@ import type { DeviceSignIns } from "../devices/deviceSignIns";
 import type { PlacedCopies } from "../placed/placedCopies";
 import type { WorkDevices } from "../placed/workDevices";
 import type { SaidPolicies } from "../policy/computerPolicies";
+import { readerlessOf } from "../quota/readerless";
 import type { AccountChange, Computer, SignInsNow } from "./computers";
 
 export type DeviceComputerOptions = {
@@ -39,6 +40,8 @@ export function signInsNowOf(said: ComputerSignIns, now: number): SignInsNow {
       ...(row.organization ? { organization: row.organization } : {}),
     })),
     allowance: said.quota,
+    limitRefused: said.limitRefused ?? [],
+    readerless: readerlessOf(said.accounts, said.custom ?? []),
   };
 }
 

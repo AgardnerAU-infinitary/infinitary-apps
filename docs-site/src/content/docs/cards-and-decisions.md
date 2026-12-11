@@ -90,6 +90,13 @@ To send your answers without choosing, press ⌘Enter (Ctrl+Enter on Linux and W
 - Each question with options ends with **Something else**.
   Pick it and write your own answer in the field that opens.
 
+## Old and new wording
+
+When a card asks you to confirm new wording for something already in force, such as a direction, an automation's prompt, a runbook or a project's instructions file, it shows the current wording beside the proposed wording.
+Words the new wording removes are struck through, and words it adds are highlighted.
+On a narrow card the proposed wording sits under the current wording.
+Wording that is very long, or shares almost nothing with the current wording, shows whole without marks.
+
 ## The reply field and the thread
 
 Every card has a field under its body that reads "anything to add?", except the welcome.
@@ -134,6 +141,7 @@ Each note waits in the thread, marked **Not sent**, with **Edit** and **Remove**
 With two notes waiting, **Chat** reads **Send 2 notes**, and sends them together as one reply.
 The card's author reads each note with the part it points at, and with where it sits in words: the option or line holding the words you picked, the question or heading above them, and on an automation's card the task whose row they sit in.
 So a note on a word the card says many times still reaches the one question you meant.
+Your first mate passes a note only to the task or item that place names; when the place could mean several, it asks you in the card's thread which one you meant before it passes the note on.
 
 ### Pointing at a picture
 

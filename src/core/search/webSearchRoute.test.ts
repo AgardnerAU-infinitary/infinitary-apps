@@ -127,7 +127,7 @@ describe("no web search reaches a row that is off", () => {
     expect(cases).toBe(27 * 4 * 4 * 64 * 11 * 2);
   });
 
-  it("serves a crewmate its own provider's search only while that row is on, here or on another computer, until the switch goes off", () => {
+  it("serves a crewmate its own provider's search only while that row is on, here or on another computer, until the switch goes off", async () => {
     for (const saved of everyChoice())
       for (const crewmate of CREWMATES)
         for (const connected of CONNECTED)
@@ -183,10 +183,10 @@ describe("no web search reaches a row that is off", () => {
             }
             // There the list it asks for is the home's as it stands now.
             if (!here && (served.onWebSearch || served.providerSearch)) {
-              expect(served.webSearchChoice?.().choice, what).toEqual(choice);
+              expect((await served.webSearchChoice?.())?.choice, what).toEqual(choice);
               if (crewmate.own) {
                 choice[crewmate.own] = false;
-                expect(served.webSearchChoice?.().choice[crewmate.own], what).toBe(false);
+                expect((await served.webSearchChoice?.())?.choice[crewmate.own], what).toBe(false);
               }
             }
           }

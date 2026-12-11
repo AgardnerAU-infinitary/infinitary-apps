@@ -417,6 +417,8 @@ export class TaskService {
       blocksIn: new Map(),
       activeWaiters: new Map(),
       facts: new Map(),
+      attributions: new Map(),
+      originEvents: new Map(),
     };
     try {
       return run();

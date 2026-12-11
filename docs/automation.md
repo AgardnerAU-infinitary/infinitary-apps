@@ -156,7 +156,7 @@ Settings → Automation lists the rules on the left, with New automation at the 
   Turn on saves the rule and runs it (`automationSaveSchema`'s `enable`); Back returns to Setup with nothing changed.
   A draft turned on runs from that moment, so an interval's anchor is when it was turned on.
 - `schedule_prompt` saves a draft when the first mate passes `draft`, which it does when the captain's ask leaves something open; a complete ask runs at once.
-- A recurring rule the first mate makes outside a captain's own turn is saved as a draft whatever it passes: new ongoing rules need the captain (`Scheduler.create`).
+- A recurring rule the first mate makes on an action that names no source carrying the captain's authority is saved as a draft whatever it passes: new ongoing rules need the captain (`Scheduler.create`).
   A one-time reminder it sets for itself still runs, and rules made before drafts keep running as they did.
 - Resume and Pause all leave a draft alone; a draft is turned on only by its review, or by the first mate's `automation-edit` with `enable` when the captain asks for it.
 
@@ -250,7 +250,7 @@ A look that fails because Google asked the app to wait, until midnight Pacific t
 - An event rule has no next time and no preview dates: Settings shows its When words (`when` on the rule, "When an item arrives in Stand-in") and how often the app looks.
 - Settings → Automation's When offers "When something happens" while a connected integration declares an event, with a second choice listing each one; the first mate passes `on_event` (`integration/event`) to `schedule_prompt`.
   Its description tells it to wait on an event when an integration's event announces what the captain asked to hear about, such as a workflow run finishing, rather than make a clock rule that checks.
-  A recurring rule the first mate makes outside a captain's turn waits as a draft, as any does.
+  A recurring rule the first mate makes on an action that names no source carrying the captain's authority waits as a draft, as any does.
 
 ### When every look fails
 
@@ -262,12 +262,6 @@ The rule's saved state stays `enabled` and it keeps looking, so a source that an
 The first mate hears of it once, in an `automation-looks-failing` wake naming the rule, the integration and event, since when, how many looks failed and the newest answer as words from outside; it tells the captain on a note, or offers a fix it can make itself.
 The wake's `once` names the rule's revision and place, so a restart, which starts the count again, tells nothing new about a rule that has neither changed nor moved.
 Pausing, editing, deleting or signing out ends the row.
-
-A look refused because the first mate's model cannot read its integration is a fixed fact, not an outage that may pass: a first mate whose conversation no delete reaches reads no kind kept for a while, such as Google (`IntegrationsService.withholdFromFirstmateWhile`, [task retention](task-retention.md)); no first mate model is such a one now, since Antigravity runs crewmates only ([Antigravity](antigravity-client.md)).
-The integrations mark such an event `withheldFromFirstmate` when they list it, and a rule whose looks reach the first mate (not a hold's rule, whose task reads them) shows as failing at its first refused look, and the first mate is told at once.
-That wake says no wait mends it and asks the first mate to offer the captain another model or a clock rule that starts a crewmate on a model that can read it.
-When the first mate moves, the first message after the move (`seat-moved`) names each turned-on rule its new model cannot serve (`Scheduler.unservedByFirstmate`), with the same offer; a session renewed on the same model names none.
-The first mate tells the captain once, so a refused look that follows the move adds nothing it already said.
 
 ### The event screen
 
@@ -387,6 +381,7 @@ Only offers to start work have standing answers: the reader's writes and integra
 ## History and retention
 
 `schedule_runs` keeps each rule's settled runs - handled, cancelled or sent - for 30 days and at most 1,000 per rule; a delivery still waiting stays until it settles.
+The minute tick and each rule's due check read the deliveries still waiting, and each first mate turn's end the runs its served inbox rows carry, through their own indexes (`schedule_runs_waiting`, `schedule_runs_inbox`), never by reading every kept run and its prompt.
 The rule's own next-fire time is stored on the rule, so trimming history never lets an old occurrence run again.
 Deleting a rule, or a one-time rule leaving once it ran, deletes its runs, not the tasks, cards or conversation its deliveries led to.
 

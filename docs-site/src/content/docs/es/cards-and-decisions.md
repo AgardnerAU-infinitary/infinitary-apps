@@ -14,10 +14,12 @@ source:
     "bf6b3aee1900440d"
   "#answering-a-decision":
     "bcfa5ef78ceec0be"
+  "#old-and-new-wording":
+    "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
-    "259ddacbdc15f2fd"
+    "59a116f170d01d5d"
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
@@ -127,6 +129,13 @@ Para enviar tus respuestas sin elegir, presiona ⌘Enter (Ctrl+Enter en Linux y 
 - Cada pregunta con opciones termina con **Otra cosa**.
   Elígela y escribe tu propia respuesta en el campo que se abre.
 
+## Redacción antigua y nueva {#old-and-new-wording}
+
+Cuando una tarjeta te pide confirmar una nueva redacción para algo que ya está en vigor, como una directriz, la indicación de una automatización, un manual o el archivo de instrucciones de un proyecto, muestra la redacción actual junto a la redacción propuesta.
+Las palabras que la nueva redacción quita aparecen tachadas, y las que añade aparecen resaltadas.
+En una tarjeta estrecha, la redacción propuesta queda debajo de la actual.
+Una redacción muy larga, o que casi no comparte nada con la actual, se muestra entera y sin marcas.
+
 ## El campo de respuesta y el hilo {#the-reply-field-and-the-thread}
 
 Cada tarjeta tiene, debajo de su cuerpo, un campo que dice «¿algo que agregar?», salvo la de bienvenida.
@@ -171,6 +180,7 @@ Cada nota espera en el hilo, marcada **Sin enviar**, con **Editar** y **Quitar**
 Con dos notas en espera, **Conversar** dice **Enviar 2 notas**, y las envía juntas como una sola respuesta.
 El autor de la tarjeta lee cada nota con la parte que señala, y con dónde está dicho en palabras: la opción o la línea que contiene las palabras que elegiste, la pregunta o el encabezado que tienen encima y, en la tarjeta de una automatización, la tarea en cuya fila están.
 Así, una nota sobre una palabra que la tarjeta repite muchas veces llega igualmente a la única pregunta que querías.
+Tu primer oficial pasa una nota solo a la tarea o el punto que nombra ese lugar; cuando el lugar puede referirse a varios, te pregunta en el hilo de la tarjeta cuál querías antes de pasar la nota.
 
 ### Señalar un lugar en una imagen {#pointing-at-a-picture}
 

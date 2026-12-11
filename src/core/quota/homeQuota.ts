@@ -19,11 +19,13 @@ import {
   type QuotaProviderView,
   type QuotaSnapshotView,
 } from "@shared/quota";
+import type { LimitRefusal } from "@shared/signIns";
 import { claudeFolderOf, type OwnAccounts } from "../accounts/ownAccounts";
 import { ANTIGRAVITY_MODELS } from "../antigravity/antigravityModels";
 import type { ClaudeRateLimit } from "../claude/claudeEvents";
 import { CLAUDE_MODELS } from "../claude/claudeModels";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
+import type { Computer } from "../computers/computers";
 import type { StepRunner } from "../freeze/passSteps";
 import type { AccountVault } from "../pi/accountVault";
 import type { PiAuthService } from "../pi/piAuth";
@@ -31,6 +33,7 @@ import { formatServedLocalTime } from "../prompts/timeZone";
 import type { StandIns } from "../standIns";
 import type { AppDatabase } from "../storage/db";
 import { UsageStore } from "../storage/usageStore";
+import { type AllowanceAt, allowanceOfComputers } from "./allowanceAt";
 import { type QuotaCatalogModel, quotaEntryForPiProvider } from "./auth";
 import { type BudgetAccount, type BudgetCopy, budgetRow } from "./budgetRows";
 import {
@@ -42,8 +45,10 @@ import {
 import { stampSnapshot } from "./creditsSwitch";
 import { createFixtureRefresh } from "./fixture";
 import { createQuotaHttp } from "./http";
+import { stampPanelAccountLabels } from "./panelAccountLabels";
 import { PushedQuotaStore, pushedProviderViews } from "./pushedQuota";
 import { type QuotaRefresh, QuotaService } from "./quotaService";
+import { type CustomTokenConnection, customTokenConnectionsWithoutReader } from "./readerless";
 
 /**
  * The home's allowance wiring (docs/quota.md): the sensor that reads each
@@ -72,6 +77,8 @@ export type HomeQuota = {
    * (`OwnAllowance.limitRefused`).
    */
   limitRefused: (accountId: string) => void;
+  /** Each account refused for its limit while this run lasts (`OwnAllowance.refusedForLimit`). */
+  refusedForLimit: () => LimitRefusal[];
   /**
    * Settings' Save or Remove of an allowance reader on one of this
    * computer's own accounts (docs/quota.md, "An allowance reader"): saved
@@ -98,7 +105,11 @@ export type HomeQuota = {
    * are forgotten, and the allowance read at once.
    */
   readerChanged: (accountId: string) => void;
-  /** The first mate's one-line allowance digest (`quotaContextLine`). */
+  /**
+   * The first mate's one-line allowance digest (`allowanceLine`): the
+   * home's own accounts, then each computer that runs work's, as the
+   * computer port reads them (`allowanceOfComputers`).
+   */
   contextLine: () => string;
   /**
    * A changed login (the machine's Claude login switched, say): what the old
@@ -159,12 +170,10 @@ export function startHomeQuota(options: {
    * the home connection's one budget.
    */
   copies?: () => readonly BudgetCopy[];
+  /** Each computer that runs work, through the computer port (`ComputerPort.at`); absent, none. */
+  computers?: () => readonly Pick<Computer, "place" | "signIns">[];
 }): HomeQuota {
   const { db, own, auth } = options;
-  // When each account on Claude Code access or a custom connection was last
-  // refused for its limit here, for the first mate's allowance line: a fact of
-  // this run only.
-  const limitRefusedAt = new Map<string, number>();
   const { vault, served, allowance } = own;
   const pushedQuota = new PushedQuotaStore(db);
   const usage = new UsageStore(db);
@@ -417,7 +426,10 @@ export function startHomeQuota(options: {
     // Every turn's usage is booked here, a computer's placed turns included,
     // so each pay-per-use row reads its month from this ledger alone.
     stamp: (snapshot) => ({
-      ...stampSnapshot(snapshot, keepsGoing),
+      ...stampPanelAccountLabels(
+        stampSnapshot(snapshot, keepsGoing),
+        vault.list(CLAUDE_PROVIDER_ID).map((account) => account.id),
+      ),
       spend: usage.monthlySpend(Date.now()),
     }),
     broadcast: options.broadcast,
@@ -458,12 +470,12 @@ export function startHomeQuota(options: {
         words.refusal(() => void quota.refresh("pushed")),
       ),
     limitRefused: (accountId) => {
-      limitRefusedAt.set(accountId, Date.now());
       void allowance.limitRefused(accountId, () => quota.latest(), {
         refuse: () => {},
         refresh: () => void quota.refresh("pushed"),
       });
     },
+    refusedForLimit: () => allowance.refusedForLimit(),
     setAllowanceReader: async (accountId, command) => {
       vault.setAllowanceReader(accountId, command ?? undefined);
       allowance.forget(accountId);
@@ -511,11 +523,17 @@ export function startHomeQuota(options: {
       return lines;
     },
     contextLine: () =>
-      quotaContextLine(quota.latest(), {
-        offers: options.allowanceReaderOffers?.() ?? {},
-        limitRefusedAt: (accountId) => limitRefusedAt.get(accountId),
-        customTokenConnections: customTokenConnectionsWithoutReader(vault),
-      }),
+      allowanceLine(
+        [
+          {
+            allowance: quota.latest(),
+            limitRefused: allowance.refusedForLimit(),
+            readerless: customTokenConnectionsWithoutReader(vault),
+          },
+          ...allowanceOfComputers(options.computers?.() ?? []),
+        ],
+        options.allowanceReaderOffers?.() ?? {},
+      ),
     forgetLogin: (accountId) => {
       pushedQuota.forget(accountId);
       allowance.forget(accountId);
@@ -534,48 +552,42 @@ export function startHomeQuota(options: {
 export const READER_OFFER_WHEN =
   "offer a reader for it once, on a card, when this line shows it refused for its limit or the captain asks about limits, allowance or routing; once its reader offer is offered, started or declined, offer again only when the captain asks for a reader, with no button or draft inviting the ask; app_state with area intelligence lists the allowance-reader-offer action, whose line says how to offer and keep it";
 
-/** A saved custom connection with a token command and no allowance reader. */
-export type CustomTokenConnection = {
-  accountId: string;
-  providerId: string;
-  label: string;
-};
+export type { AllowanceAt } from "./allowanceAt";
+export { type CustomTokenConnection, customTokenConnectionsWithoutReader } from "./readerless";
 
 /**
- * Enabled custom connections on this computer that connect with a token
- * command and have no allowance reader yet: what `quotaContextLine` lists
- * beside Claude Code access so the first mate can offer a reader
- * (docs/quota.md, "Offering a reader").
+ * The first mate's allowance line over every computer it is given
+ * (docs/quota.md, "Offering a reader"): each computer's accounts by the one
+ * rule `lineParts` words, those of a computer that runs work named
+ * with where they are, and the first mate's reader offers kept by account
+ * id on the home.
  */
-export function customTokenConnectionsWithoutReader(
-  vault: Pick<AccountVault, "list" | "customViews">,
-): CustomTokenConnection[] {
-  const byId = new Map(
-    vault
-      .list()
-      .filter((account) => account.enabled && isCustomApiProvider(account.providerId))
-      .map((account) => [account.id, account]),
+export function allowanceLine(
+  computers: readonly AllowanceAt[],
+  offers: AllowanceReaderOffers,
+  zone?: string,
+): string {
+  const parts = computers.flatMap((computer) =>
+    lineParts(
+      computer.allowance ?? undefined,
+      {
+        offers,
+        limitRefusedAt: (accountId) =>
+          computer.limitRefused.find((refusal) => refusal.accountId === accountId)?.at,
+        customTokenConnections: computer.readerless,
+      },
+      zone,
+      computer.where,
+    ),
   );
-  if (byId.size === 0) return [];
-  let views: ReturnType<AccountVault["customViews"]>;
-  try {
-    views = vault.customViews();
-  } catch {
-    return [];
-  }
-  return views.flatMap((view) => {
-    if (!view.accountId || !view.enabled || !view.tokenCommand || view.allowanceReader) return [];
-    const account = byId.get(view.accountId);
-    if (!account) return [];
-    return [{ accountId: account.id, providerId: account.providerId, label: account.label }];
-  });
+  return parts.length > 0 ? parts.join("; ") : "unknown";
 }
 
 /** What the allowance line adds for an account with no allowance reader. */
 export type ReaderFacts = {
   offers: AllowanceReaderOffers;
   limitRefusedAt: (accountId: string) => number | undefined;
-  /** Enabled custom connections on the home with a token command and no allowance reader. */
+  /** Enabled custom connections on that computer with a token command and no allowance reader. */
   customTokenConnections?: readonly CustomTokenConnection[];
 };
 
@@ -594,16 +606,28 @@ export function quotaContextLine(
   readers?: ReaderFacts,
   zone?: string,
 ): string {
+  const all = lineParts(snapshot, readers, zone);
+  return all.length > 0 ? all.join("; ") : "unknown";
+}
+
+/** One computer's part of the allowance line, its subjects followed by `where` when it is given. */
+function lineParts(
+  snapshot: QuotaSnapshotView | undefined,
+  readers?: ReaderFacts,
+  zone?: string,
+  where?: string,
+): string[] {
   const now = Date.now();
+  const on = where ? ` ${where}` : "";
   const providers = snapshot?.providers ?? [];
   const parts = providers
     .filter((provider) => provider.status === "ok")
     .flatMap((provider) => {
       const effective = effectiveFromProvider(provider, now);
       if (typeof effective.effectivePercentRemaining !== "number") return [];
-      const subject = provider.accountLabel
-        ? `${provider.provider}/${provider.accountLabel}`
-        : provider.provider;
+      const subject = `${
+        provider.accountLabel ? `${provider.provider}/${provider.accountLabel}` : provider.provider
+      }${on}`;
       const priority =
         typeof effective.spendPriority === "number"
           ? ` (spend priority ${effective.spendPriority.toFixed(2)})`
@@ -641,16 +665,16 @@ export function quotaContextLine(
     )
     .map((provider) => {
       const id = provider.accountId as string;
-      const subject = provider.accountLabel
-        ? `${provider.provider}/${provider.accountLabel}`
-        : provider.provider;
+      const subject = `${
+        provider.accountLabel ? `${provider.provider}/${provider.accountLabel}` : provider.provider
+      }${on}`;
       // i18n-exempt: the first mate's context, read by its model, never shown as is.
       return formatUnread(subject, id, "Claude Code access with no allowance reader");
     });
   const unreadCustom = (readers?.customTokenConnections ?? []).map((connection) => {
-    const subject = connection.label
-      ? `${connection.providerId}/${connection.label}`
-      : connection.providerId;
+    const subject = `${
+      connection.label ? `${connection.providerId}/${connection.label}` : connection.providerId
+    }${on}`;
     return formatUnread(
       subject,
       connection.accountId,
@@ -658,6 +682,5 @@ export function quotaContextLine(
       "custom connection with a token command and no allowance reader",
     );
   });
-  const all = [...parts, ...unreadClaude, ...unreadCustom];
-  return all.length > 0 ? all.join("; ") : "unknown";
+  return [...parts, ...unreadClaude, ...unreadCustom];
 }

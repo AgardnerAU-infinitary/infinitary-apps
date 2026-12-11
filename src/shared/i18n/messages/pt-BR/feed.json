@@ -96,6 +96,7 @@
   "feedDeliveryInPlace": "feito no local",
   "feedDeliveryLocal": "mesclado localmente",
   "feedDeliveryPull": "solicitação de pull",
+  "feedDirectionRetiredAtClose": "A diretriz mantida até esta tarefa terminar foi retirada: {text}",
   "feedDiscarded": "Descartada",
   "feedDiskFilling": "O disco está enchendo · {computer}",
   "feedDiskLow": "Pouco espaço em disco · {computer}",

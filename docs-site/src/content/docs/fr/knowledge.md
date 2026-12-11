@@ -3,7 +3,7 @@ source:
   start:
     "660e0826e0708ebf"
   "#give-a-standing-direction":
-    "3db7f768d5a9189d"
+    "87a5dc2d8117fff3"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
@@ -41,6 +41,10 @@ Il peut aussi en garder une à partir d’un choix que vous faites sur une carte
 Quand vous corrigez votre équipage dans une réponse, votre second peut proposer, sur une carte intitulée **Garder ceci pour le travail à venir ?**, de garder votre correction pour le projet.
 Choisissez **Garder pour ce projet** ou **Juste cette fois**, ou répondez sur la carte pour changer d’abord la formulation.
 Quand votre correction change une consigne que vous avez déjà, la carte montre la formulation actuelle à côté de la formulation proposée : les mots retirés sont barrés et les mots ajoutés sont surlignés.
+
+Quand vous voulez qu’une règle s’applique dès maintenant pendant qu’une tâche l’intègre à l’app, votre second peut la garder jusqu’à ce que ce travail soit livré : à la fusion de la tâche ou, si le changement vous arrive dans une version, dès qu’une version le contient.
+L’app retire alors la consigne et l’indique sur la tâche.
+Si le travail se ferme sans être livré, la consigne reste, et votre second vous demande s’il faut la garder.
 
 Une consigne concerne l’un de ces cas, qui dit qui la lit :
 

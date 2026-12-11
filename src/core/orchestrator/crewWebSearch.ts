@@ -66,7 +66,7 @@ export function crewWebSearch(
       : {}),
     ...(!here && (served.routed || served.providerSearch)
       ? {
-          webSearchChoice: () => service.answer(),
+          webSearchChoice: () => service.answer(crewmate.machineId, taskId),
           onWebSearchUsage: (input) => service.book({ taskId, ...input }),
           ...(servicesThere
             ? {

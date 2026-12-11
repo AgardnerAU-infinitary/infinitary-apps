@@ -809,6 +809,63 @@ describe("the uses' switches", () => {
     expect(dispatch).not.toHaveBeenCalled();
   });
 
+  it("offers Gemini beside Jev, built from its own row, and keeps its approval and key apart from Jev's", async () => {
+    const built: string[] = [];
+    const settings: DecisionsSettings = {
+      version: 1,
+      answerer: { kind: "native", id: "gemini" },
+      egress: { gemini: { enabled: true, consentedVersion: DECISION_APPROVAL_VERSION } },
+    };
+    const service = new DecisionModels({
+      settings: settingsPort(settings),
+      adapted: answering("adapted", false, "left"),
+      createNative: (row) => {
+        built.push(row.id);
+        return answering(row.id, true, "right", 7);
+      },
+      ...KEY_PORT,
+    });
+    const answers = await service.decide(
+      { purpose: "test", use: "kind" },
+      { facts: {} },
+      { q: QUESTION },
+      new AbortController().signal,
+    );
+    expect(answers.q?.value).toBe("right");
+    expect(built).toEqual(["gemini"]);
+    expect(service.view().natives.map((native) => native.id)).toEqual(["jev", "gemini"]);
+    const row = service.view().natives.find((native) => native.id === "gemini");
+    expect(row).toMatchObject({ state: "ready", keyStored: true, consented: true });
+    expect(service.view().natives.find((native) => native.id === "jev")).toMatchObject({
+      consented: false,
+    });
+    expect(service.view().natives.find((native) => native.id === "gemini")?.name).toBe(
+      "Gemini Decision 1",
+    );
+  });
+
+  it("makes no Gemini call while its egress is off, even with a key stored", async () => {
+    const built = vi.fn(() => answering("gemini", true, "right"));
+    const service = new DecisionModels({
+      settings: settingsPort({
+        version: 1,
+        answerer: { kind: "native", id: "gemini" },
+        egress: { jev: { enabled: true, consentedVersion: DECISION_APPROVAL_VERSION } },
+      }),
+      adapted: answering("adapted", false, "left"),
+      createNative: built,
+      ...KEY_PORT,
+    });
+    const answers = await service.decide(
+      { purpose: "test", use: "kind" },
+      { facts: {} },
+      { q: QUESTION },
+      new AbortController().signal,
+    );
+    expect(answers.q?.value).toBe("left");
+    expect(built).not.toHaveBeenCalled();
+  });
+
   it("records a key call or an older view's write as the first approval screen", () => {
     // Intent: the captain's version rule - an approval made from an older
     // computer counts as old.

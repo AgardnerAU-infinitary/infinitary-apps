@@ -240,12 +240,15 @@ export class ComputerWorkSaves {
    * What the crew's work is doing around the computer's update, for its row:
    * saving before it, naming the tasks it waits for, resuming after it until
    * each turn it stopped has started again, or let go at its limit - offered
-   * only while it is still behind that same `target`, and retired otherwise.
+   * only while it is still behind that same `target`, and retired once it
+   * reads a version that is not, or the home's target moved. `behind` is
+   * undefined while its version is unknown, as through a dropped connection:
+   * the let-go is kept then, and offered again once it reads behind.
    */
   workOf(
     deviceId: string,
     resuming: ReadonlyMap<string, readonly string[]>,
-    target: { behind: boolean; target: string | undefined },
+    target: { behind: boolean | undefined; target: string | undefined },
   ): Pick<DeviceView, "updateWork" | "updateLetGo"> {
     const saving = this.saving.get(deviceId);
     if (saving)
@@ -259,8 +262,9 @@ export class ComputerWorkSaves {
     if (this.host.updating(deviceId)) return {};
     const kept = this.letGo.get(deviceId);
     // Caught up by other means, or behind another target: that update is not needed.
-    if (kept && (!target.behind || kept.target !== target.target)) this.letGo.delete(deviceId);
-    const letGo = this.letGo.get(deviceId)?.tasks;
+    if (kept && (target.behind === false || kept.target !== target.target))
+      this.letGo.delete(deviceId);
+    const letGo = target.behind ? this.letGo.get(deviceId)?.tasks : undefined;
     const tasks = resuming.get(deviceId) ?? [];
     return {
       ...(tasks.length > 0 ? { updateWork: { state: "resuming", tasks: [...tasks] } } : {}),

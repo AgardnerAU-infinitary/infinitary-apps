@@ -211,7 +211,11 @@ export type IdleLadderHost = Pick<
    * no card is raised for one.
    */
   accountBack?: (taskId: string) => void;
-  quotaGateCleared?: (ref: string, deviceId: string | null) => boolean | Promise<boolean>;
+  quotaGateCleared?: (
+    ref: string,
+    deviceId: string | null,
+    taskId: string,
+  ) => boolean | Promise<boolean>;
   /**
    * An Automatic task held on its own level's reset, which a computer other
    * than this one may end first: only its choice reads that, so the sweep
@@ -1517,7 +1521,7 @@ export class IdleLadder {
         case "quota-reset": {
           if (
             gate.ref &&
-            ((await this.host.quotaGateCleared?.(gate.ref, record.deviceId ?? null)) ||
+            ((await this.host.quotaGateCleared?.(gate.ref, record.deviceId ?? null, record.id)) ||
               this.host.heldOnItsLevel?.(record))
           ) {
             await this.host.dispatchQueuedTask(record.id);

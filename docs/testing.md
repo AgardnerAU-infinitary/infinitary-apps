@@ -693,7 +693,7 @@ The trade: a break that the resolution brings into a file no focused test covers
 
 Run a check directly only when you know before launch that the whole invocation needs little CPU and memory, such as `git diff --check` or an incremental check whose narrow scope and warm inputs are already known.
 Reserve for installs, cold or large typechecks, builds, browser suites and other commands that chain or select those steps, even when a check uses just one process.
-Run `pnpm check:changed`, `pnpm test:repeats`, `pnpm typecheck`, `pnpm build` and a local `pnpm test` directly, without `infinitary-load-axi run`: each takes its own place in the line, sized to what it will run (below), and a wrapper declares more than they need.
+`pnpm check:changed`, `pnpm test:repeats`, `pnpm typecheck`, `pnpm build` and a local `pnpm test` each take their own place in the line, sized to what they will run (below), so a wrapper's declaration around them adds nothing.
 Run local Vitest files with `pnpm test <files>` rather than `pnpm exec vitest run`: `pnpm test` asks the line before Vitest starts, so a run waiting in line holds no Vitest memory.
 Installs keep their wrappers.
 A rebase alone does not make a check light, carry journey proof or waive test repeats.
@@ -702,7 +702,9 @@ A local `pnpm test:phone` gate, every local `playwright test` run (repeats inclu
 `check:changed`, `test:repeats`, `typecheck`, `build` and `pnpm test` ask the line with their own work as the hold's program: the script starts itself again, or `pnpm test` starts Vitest, inside the held process group, and the first process waits for it and exits with its status (`rerun` in `scripts/heavy-run-place.ts`).
 The line then measures the run's real memory there, and the wrapper's last line names its real peak; the program knows the hold is its own by `INFINITARY_HEAVY_RUN_OWN_HOLD`, which it reads once, and says nothing it already said before it waited.
 The phone gate, a journey run and a direct `vitest run` still hold their place with a group that keeps only a place-keeping program beside the run's work, which the line cannot measure.
-Run these self-placing commands bare, never inside `infinitary-load-axi run`: wrapped, they ride the outer declaration, which is usually larger than their own, and wait longer for it (INF-9787 fix 2).
+Repo rule: `.infinitary/settings.json` lists these self-placing commands as `ownPlaceCommands`, in the forms this page names them, so `infinitary-load-axi run` starts a listed one at once with no hold of its own, and the command asks the line for its own size (`docs/heavy-runs.md`, "A listed command"): run it bare or wrapped.
+A command that comes to take its own place joins that list in the same change; `tests/own-place-commands.test.ts` holds the list to the commands `scripts/heavy-run-place.ts` names.
+Run a self-placing command in a form the list does not name, such as `node scripts/check-changed.ts`, bare: wrapped, it rides the outer declaration, which is usually larger than its own, and waits longer for it (INF-9787 fix 2).
 The rule above to reserve for a chained or selecting command applies to a command that takes no place of its own.
 Inside CI the job already holds its runner's place and asks for none.
 With `BORROWED_PLACE` set, the run says it rides that borrowed place and does not ask the load line; the virtual Mac's measured load is not declared again.
@@ -1731,7 +1733,7 @@ Build again once it has finished or been stopped; `pnpm exec playwright test <sp
 
 ## Copying a real record for a lab run
 
-A lab copy of a real data folder leaves out `devices/push*.json` (`devices/pushes.json`, `devices/push-withdrawals.json` and `devices/push-letters.json`), which hold a paired phone's push address, relay grant and sealing key (`docs/phone-push.md`).
+A lab copy of a real data folder leaves out `devices/push*.json` (`devices/pushes.json`, `devices/push-fcm.json`, `devices/push-withdrawals.json` and `devices/push-letters.json`), which hold a paired phone's push address, relay grant and sealing key (`docs/phone-push.md`).
 Without them, a lab start that raises a card cannot push it to the person's real phone as if it came from their live computer.
 `hermeticEnv` (`tests/e2e/launch.ts`) also sets `INFINITARY_PUSH_RELAY_URL` to `http://127.0.0.1:9/v1/push` (port 9, discard), so every hermetic launch blocks the real push relay unless a spec names its own stand-in in `env`; a lab script that launches the app outside `hermeticEnv` sets `INFINITARY_PUSH_RELAY_URL` to a dead local address as well.
 

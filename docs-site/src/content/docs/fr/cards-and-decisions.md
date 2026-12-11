@@ -14,10 +14,12 @@ source:
     "bf6b3aee1900440d"
   "#answering-a-decision":
     "bcfa5ef78ceec0be"
+  "#old-and-new-wording":
+    "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
-    "259ddacbdc15f2fd"
+    "59a116f170d01d5d"
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
@@ -127,6 +129,13 @@ Pour envoyer vos réponses sans choisir, appuyez sur ⌘Enter (Ctrl+Enter sous L
 - Chaque question à options se termine par **Autre chose**.
   Choisissez-la et écrivez votre propre réponse dans le champ qui s’ouvre.
 
+## Ancienne et nouvelle formulation {#old-and-new-wording}
+
+Quand une carte vous demande de confirmer une nouvelle formulation pour quelque chose déjà en vigueur, comme une consigne, la consigne d'une automatisation, une procédure ou le fichier d'instructions d'un projet, elle montre la formulation actuelle à côté de la formulation proposée.
+Les mots que la nouvelle formulation retire sont barrés, et ceux qu'elle ajoute sont surlignés.
+Sur une carte étroite, la formulation proposée se place sous la formulation actuelle.
+Une formulation très longue, ou qui n'a presque rien en commun avec la formulation actuelle, s'affiche entière et sans marques.
+
 ## Le champ de réponse et le fil {#the-reply-field-and-the-thread}
 
 Chaque carte a, sous son corps, un champ qui indique « quelque chose à ajouter ? », sauf la carte de bienvenue.
@@ -171,6 +180,7 @@ Chaque note attend dans le fil, marquée **Non envoyée**, avec **Modifier** et 
 Avec deux notes en attente, **Discuter** indique **Envoyer 2 notes**, et les envoie ensemble en une seule réponse.
 L’auteur de la carte lit chaque note avec la partie qu’elle désigne, et avec son emplacement en mots : l’option ou la ligne qui contient les mots choisis, la question ou le titre au-dessus, et sur la carte d’une automatisation la tâche dont la ligne les contient.
 Ainsi, une note sur un mot que la carte répète souvent atteint quand même la seule question que vous visiez.
+Votre second ne transmet une note qu’à la tâche ou à l’élément que cet endroit désigne ; quand l’endroit peut en désigner plusieurs, il vous demande dans le fil de la carte lequel vous visiez avant de transmettre la note.
 
 ### Désigner un endroit sur une image {#pointing-at-a-picture}
 

@@ -12,6 +12,10 @@ export const CORRECTION_OFFER_WORDS = {
   get keep() {
     return m.correctionOfferKeep();
   },
+  /** A replacement's keep: it saves new wording for a kept direction, whatever its reach. */
+  get keepWording() {
+    return m.correctionOfferKeepWording();
+  },
   get decline() {
     return m.correctionOfferDecline();
   },
@@ -20,12 +24,8 @@ export const CORRECTION_OFFER_WORDS = {
   get fromConversation() {
     return m.correctionOfferFromConversation();
   },
-  get current() {
-    return m.correctionOfferCurrent();
-  },
-  get proposed() {
-    return m.correctionOfferProposed();
-  },
+  untilMerges: (task: string) => m.correctionOfferUntilMerges({ task }),
+  untilDone: (task: string, title: string) => m.correctionOfferUntilDone({ task, title }),
   get reword() {
     return m.correctionOfferReword();
   },

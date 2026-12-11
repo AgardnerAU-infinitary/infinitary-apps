@@ -7,12 +7,15 @@ import {
   ACCOUNT_LIST_ID_MAX,
   type ComputerForges,
   type ComputerSignIns,
+  LIMIT_REFUSALS_MAX,
+  type LimitRefusal,
   SERVED_MODELS_MAX,
   servedForHome,
 } from "@shared/signIns";
 import { claudeReasoningCapabilities } from "../claude/reasoning";
 import type { ServedModels } from "../models/servedModels";
 import type { AccountVault } from "../pi/accountVault";
+import { listRead } from "../routing/modelNews";
 import { ownAccountFacts } from "./accountFacts";
 
 /**
@@ -39,6 +42,10 @@ export type SignInsSource = {
   accountList?: (accountId: string) => readonly string[] | undefined;
   speedCapabilities?: (accountId: string, id: string) => readonly CrewSpeed[] | undefined;
   speedExpiresAt?: (accountId: string, id: string) => number | undefined;
+  /** Whether an account's list is one a departure may read (`listRead`); absent, none is. */
+  listRead?: (accountId: string, providerId: string) => boolean;
+  /** Each account refused for its limit while this run lasts (`OwnAllowance.refusedForLimit`). */
+  refusedForLimit?: () => readonly LimitRefusal[];
 };
 
 /**
@@ -58,11 +65,16 @@ export async function signInsReport(source: SignInsSource): Promise<ComputerSign
     allowance: source.allowance,
   });
   const forges = source.forges?.();
+  const refused = source.refusedForLimit?.() ?? [];
   return {
     providers: source.providers(),
     accounts: source.rows ? source.rows(facts.accounts) : facts.accounts,
     quota: facts.quota,
     ...(forges ? { forges } : {}),
+    // The newest refusals, within what the home reads (`computerSignInsSchema`).
+    ...(refused.length > 0
+      ? { limitRefused: [...refused].sort((a, b) => a.at - b.at).slice(-LIMIT_REFUSALS_MAX) }
+      : {}),
     // Always present, so a reader can tell this computer from one too old to say.
     custom: source.vault.customViews(),
     served: (facts.served ?? []).flatMap((row) => {
@@ -72,6 +84,7 @@ export async function signInsReport(source: SignInsSource): Promise<ComputerSign
         {
           accountId: row.accountId,
           ...accountListOf(source, row.accountId, providerId),
+          ...(source.listRead ? { read: source.listRead(row.accountId, providerId) } : {}),
           models: servedForHome(
             providerId,
             row.models.map((model) => {
@@ -128,13 +141,14 @@ export function computerForgesOf(view: ForgesView): ComputerForges {
 }
 
 /** The served models' reads `servedLists` asks of each account. */
-export type ServedLists = Pick<ServedModels, "read" | "speeds" | "speedExpiresAt">;
+export type ServedLists = Pick<ServedModels, "read" | "reads" | "speeds" | "speedExpiresAt">;
 
 /** What a computer's served models say of each account, as `SignInsSource` reads it. */
 export function servedLists(
   served: ServedLists,
-): Pick<SignInsSource, "accountList" | "speedCapabilities" | "speedExpiresAt"> {
+): Pick<SignInsSource, "accountList" | "speedCapabilities" | "speedExpiresAt" | "listRead"> {
   return {
+    listRead: (accountId, providerId) => listRead(served, providerId, accountId),
     accountList: (accountId) => served.read(accountId)?.models.map((model) => model.id),
     speedCapabilities: (accountId, id) => served.speeds(accountId, id),
     speedExpiresAt: (accountId, id) => served.speedExpiresAt(accountId, id),

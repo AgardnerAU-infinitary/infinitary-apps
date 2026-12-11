@@ -20,6 +20,7 @@ The typed scheduling columns and the existing activity/assignment/outcome indexe
 `TaskService.readProjection` shares composed task records and relationship reads within one synchronous board, presentation, roster or context read.
 The host joins the same projection with settings, project, device, narrowed sign-in and declared-run facts through their existing owners.
 A board's current cached record can seed that read, so its posture witnesses do not decode the record again.
+The open messages' read (`AskEnding.openThreads`) reads ahead into the projection what each message's thread walk reads, one statement per kind for each level of work instead of one per task (`AskThreads.readAhead`); the walk reads anything not read ahead itself, so each thread is the one it walks alone.
 A presentation refresh borrows current records from the board cache, overlays pending creates, changes and removals, and reuses them in its pure metadata publication only while the task sequence remains unchanged.
 Owner-derived posture, place, ask and dependency facts share the same projection through `TaskService.projectedFact`; each task's fact is derived once for that snapshot.
 The crew counts read every active row's posture in one such projection, as the presentation pass does (INF-2342).

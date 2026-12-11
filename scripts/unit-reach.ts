@@ -78,7 +78,8 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
     readers: ["src/shared/actions.test.ts", "src/shared/ipc.test.ts"],
   },
   {
-    owns: (path) => path === "src/core/storage/migrations.ts",
+    owns: (path) =>
+      path === "src/core/storage/migrations.ts" || path === "src/core/storage/schemaMigrations.ts",
     readers: [
       "src/core/storage/decisionMigrations.test.ts",
       "src/core/storage/inboxMigrations.test.ts",
@@ -799,7 +800,9 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
   // (a hub over TWO_HOP_IMPORTER_CAP), which runs migrations and builds indexes.
   {
     owns: (path) =>
-      path === "src/core/storage/migrations.ts" || path === "src/core/storage/queryIndexes.ts",
+      path === "src/core/storage/migrations.ts" ||
+      path === "src/core/storage/schemaMigrations.ts" ||
+      path === "src/core/storage/queryIndexes.ts",
     readers: [
       "src/core/storage/cardThreadMigrations.test.ts",
       "src/core/storage/settingsMigrations.test.ts",

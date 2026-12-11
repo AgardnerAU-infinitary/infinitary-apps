@@ -4,14 +4,15 @@
   "correctionEndedNotSaved": "Не удалось сохранить выбранную инструкцию.",
   "correctionKept": "Сохранено для {project}: {text}",
   "correctionKeptHere": "Сохранено для этого проекта: {text}",
-  "correctionOfferCurrent": "Текущая формулировка",
   "correctionOfferDecline": "Только в этот раз",
   "correctionOfferFromConversation": "Из вашей поправки в основном разговоре.",
   "correctionOfferFromTask": "Из вашей поправки в {task}.",
   "correctionOfferKeep": "Сохранить для этого проекта",
-  "correctionOfferProposed": "Предлагаемая формулировка",
+  "correctionOfferKeepWording": "Сохранить новую формулировку",
   "correctionOfferQuestion": "Сохранить эту инструкцию для {project}?",
   "correctionOfferReword": "Ответьте, чтобы изменить формулировку перед сохранением.",
   "correctionOfferTitle": "Сохранить это для будущей работы?",
+  "correctionOfferUntilDone": "Указание действует сразу и сохраняется, пока {task} не будет выполнена ({title}); тогда приложение его снимет.",
+  "correctionOfferUntilMerges": "Указание действует сразу и сохраняется, пока {task} не будет слита; тогда приложение его снимет.",
   "correctionOfferYourCorrection": "Ваша поправка"
 }

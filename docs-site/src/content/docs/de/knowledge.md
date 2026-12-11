@@ -3,7 +3,7 @@ source:
   start:
     "660e0826e0708ebf"
   "#give-a-standing-direction":
-    "3db7f768d5a9189d"
+    "87a5dc2d8117fff3"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
@@ -41,6 +41,10 @@ Er kann auch aus einer Wahl, die du auf einer Karte triffst, eine Vorgabe machen
 Wenn du deine Crew in einer Antwort korrigierst, kann dein erster Offizier auf einer Karte mit dem Titel **Für künftige Arbeit behalten?** anbieten, deine Korrektur für das Projekt zu behalten.
 Wähle **Für dieses Projekt behalten** oder **Nur dieses Mal**, oder antworte auf der Karte, um die Formulierung vorher zu ändern.
 Ändert deine Korrektur eine Vorgabe, die du schon hast, zeigt die Karte die aktuelle Formulierung neben der vorgeschlagenen: Wörter, die wegfallen, sind durchgestrichen, und Wörter, die dazukommen, sind hervorgehoben.
+
+Willst du eine Regel ab sofort befolgt haben, während eine Aufgabe sie in die App einbaut, kann dein erster Offizier sie halten, bis diese Arbeit ausgeliefert ist: wenn die Aufgabe zusammengeführt ist oder, wenn die Änderung dich erst mit einer Version erreicht, sobald eine Version sie enthält.
+Dann beendet die App die Vorgabe und vermerkt das bei der Aufgabe.
+Wird die Arbeit ohne Auslieferung geschlossen, bleibt die Vorgabe, und dein erster Offizier fragt, ob du sie behalten willst.
 
 Eine Vorgabe gilt für eines davon, und das bestimmt, wer sie liest:
 

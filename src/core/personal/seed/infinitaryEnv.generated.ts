@@ -158,6 +158,11 @@ declare module "@infinitary/contracts" {
     /** Quota provider id: codex, grok, claude. */
     provider: string;
     label: string;
+    /**
+     * The account's name here: the one the captain gave it, or for a Claude
+     * account its place among the Claude accounts ("Account 2"), never a
+     * sign-in email. Absent when the reading names no account: show \`label\`.
+     */
     accountLabel?: string;
     plan?: string;
     /**
@@ -943,7 +948,12 @@ declare module "@infinitary/contracts" {
     updatedAt: number;
     /** Where the current revision was heard from the captain; absent when it was not. */
     heard?: PanelKnowledgeDirectionHeard;
+    /** The task whose finish retires the direction, by id and key; absent when none does. */
+    until?: PanelKnowledgeDirectionUntil;
   };
+
+  /** The task a direction is kept until: the app retires the direction when that task is done. */
+  export type PanelKnowledgeDirectionUntil = { taskId: string; key: string };
 
   export type PanelKnowledgeDirections =
     | {
@@ -968,6 +978,7 @@ declare module "@infinitary/contracts" {
       evidence: string;
       at: number;
       heard?: PanelKnowledgeDirectionHeard;
+      until?: PanelKnowledgeDirectionUntil;
     }[];
     page: number;
     total: number;

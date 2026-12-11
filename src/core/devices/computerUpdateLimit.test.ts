@@ -167,6 +167,65 @@ describe("a computer whose update its save let go", () => {
     await expect.poll(() => at.view()?.otherVersion).toBeUndefined();
     expect(at.view()?.updateLetGo).toBeUndefined();
   });
+
+  // INF-11588: a list read while its connection was down, its version unknown,
+  // dropped the let-go for good, so its row and card lost Update now once it
+  // came back, and the card's Update it waited on its save again. While its
+  // version is unknown the row offers nothing, as it offers no update then
+  // (docs/devices.md, "Its limit": "while the computer is still behind").
+  it("keeps Update now on its row and card through a dropped connection, back on the same older version, and Update now then cuts with no wait", async () => {
+    const { limits, schedule } = heldLimit();
+    const asked: (boolean | undefined)[] = [];
+    const at = await world({
+      kept: true,
+      nudge: true,
+      schedule,
+      pauseTasks: (_deviceId, { signal, waiting, now }) => {
+        asked.push(now);
+        if (now) return Promise.resolve("saved");
+        return new Promise((resolve) => {
+          waiting(["Fix the footer"]);
+          signal.addEventListener("abort", () => resolve("withdrawn"), { once: true });
+        });
+      },
+    });
+    const before = at.start({ appVersion: "0.1.20" });
+    await expect.poll(() => limits.length).toBe(1);
+    limits[0]?.();
+    await expect.poll(() => at.nudged.raised.length).toBe(1);
+    expect(at.view()?.updateLetGo).toEqual({ tasks: ["Fix the footer"] });
+
+    const pushedBefore = at.pushed.length;
+    await at.drop();
+    // Back on the same older version, its card is raised again.
+    await expect.poll(() => at.nudged.raised.length).toBe(2);
+    expect(at.view()?.otherVersion?.app).toBe("0.1.20");
+    const unknown = at.pushed
+      .slice(pushedBefore)
+      .map((list) => list.find((device) => device.id === at.deviceId))
+      .filter((device) => device !== undefined && device.otherVersion === undefined);
+    // The list was read while its version was unknown, and offered no Update now then.
+    expect(unknown.length).toBeGreaterThan(0);
+    expect(unknown.map((device) => device?.updateLetGo)).toEqual(unknown.map(() => undefined));
+    expect(at.view()?.updateLetGo).toEqual({ tasks: ["Fix the footer"] });
+    expect(at.nudged.raised[1]?.body).toContain(
+      m.devicesUpdateLetGoRow({ tasks: "Fix the footer", minutes: "30" }),
+    );
+    expect(at.nudged.raised[1]?.actions[0]).toMatchObject({
+      label: "Update now",
+      default: true,
+      effect: { kind: "open", target: "devices", updateNow: at.deviceId },
+    });
+
+    // Update now: no wait, the update goes through.
+    const updating = at.computers.update(at.deviceId, { now: true });
+    expect(await before.ended).toBe("updated");
+    at.start({ appVersion: HOME_APP });
+    const updated = await updating;
+    if ("asks" in updated) throw new Error("Update asked a question.");
+    expect(updated.otherVersion).toBeUndefined();
+    expect(asked).toEqual([undefined, true]);
+  });
 });
 
 describe("a computer whose Update now waits on the last save's release there", () => {

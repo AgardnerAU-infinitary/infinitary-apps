@@ -580,9 +580,12 @@ export function placementCandidateLines(snapshot: PlacementSnapshot): string[] {
  * `listed`: an `away` move that replaced a move or cancel `from`'s line
  * may still list the task by, so its cancel still waits for that line's
  * answer (docs/heavy-runs.md, "A task that moves").
- * `unconfirmed`: `from`'s heavy-run line has not yet answered an order that
- * lists the task as moving, so the move does not look for its safe pause
- * (docs/heavy-runs.md, "A task that moves").
+ * `unconfirmed`: `from`'s heavy-run line has not yet answered an order sent
+ * after the move, one listing the task as moving or, while its independent
+ * review is open, leaving it out, so the move does not look for its safe
+ * pause (docs/heavy-runs.md, "A task that moves").
+ * `card`: the card whose captain choice asked the move (move_task's
+ * `from_card`); a cancel by the first mate writes its why in that thread.
  */
 export const computerMoveSchema = z.object({
   from: z.string().min(1),
@@ -598,6 +601,7 @@ export const computerMoveSchema = z.object({
   problem: z.string().optional(),
   unconfirmed: z.literal(true).optional(),
   listed: z.literal(true).optional(),
+  card: z.string().min(1).optional(),
 });
 export type ComputerMove = z.infer<typeof computerMoveSchema>;
 

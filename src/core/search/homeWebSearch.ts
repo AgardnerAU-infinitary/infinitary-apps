@@ -35,6 +35,16 @@ export type HomeWebSearchOptions = {
   selectAccount(taskId: string, providerId: string): Promise<string | undefined>;
   availableModels(): Array<PiModelRef & { slot?: Slot }>;
   catalog(): CatalogModelView[];
+  /**
+   * The routable pool and catalog of a computer that runs work for one of
+   * its tasks, from that computer's own sign-ins (`CrewMachines.served`, its
+   * slots applied as `availableModels` applies the home's); absent, a task
+   * there reads the home's.
+   */
+  poolThere?(
+    deviceId: string,
+    taskId: string,
+  ): Promise<{ available: Array<PiModelRef & { slot?: Slot }>; catalog: CatalogModelView[] }>;
   recordUsage: WebSearchServiceOptions["recordUsage"];
   /** Where Exa Free is asked (`exaFreeUrl`). */
   exaUrl: string;
@@ -44,17 +54,31 @@ export type HomeWebSearchOptions = {
 };
 
 export function homeWebSearch(options: HomeWebSearchOptions): HomeWebSearch {
-  /** The cheapest model of a provider that work may use, as a question's walk orders them. */
-  const modelOf = (row: WebSearchPlanRow): { provider: string; id: string } | undefined => {
+  /** The cheapest model of a provider that work may use in a pool, as a question's walk orders them. */
+  const modelIn = (
+    row: WebSearchPlanRow,
+    available: Array<PiModelRef & { slot?: Slot }>,
+    catalog: CatalogModelView[],
+  ): { provider: string; id: string } | undefined => {
     const providerId = WEB_SEARCH_PLAN_PROVIDERS[row];
     const model = orderCandidates({
-      available: options.availableModels().filter((model) => model.provider === providerId),
-      catalog: options.catalog(),
+      available: available.filter((model) => model.provider === providerId),
+      catalog,
       buckets: ["low", "medium", "high"],
     }).models[0];
     // The walk can hand back the pool's own entry, slot and all; a session and its usage take the reference alone.
     return model && { provider: model.provider, id: model.id };
   };
+  const modelOf = (row: WebSearchPlanRow) =>
+    modelIn(row, options.availableModels(), options.catalog());
+  const modelsIn = (
+    pick: (row: WebSearchPlanRow) => { provider: string; id: string } | undefined,
+  ) => {
+    const codex = pick("codex");
+    const claude = pick("claude");
+    return { ...(codex ? { codex } : {}), ...(claude ? { claude } : {}) };
+  };
+  const poolThere = options.poolThere;
   /** The crewmate's own account when this home holds it and the row is its own, else the policy's pick. */
   const accountFor = async (
     caller: WebSearchCaller,
@@ -99,11 +123,16 @@ export function homeWebSearch(options: HomeWebSearchOptions): HomeWebSearch {
       }),
       ...serviceRows,
     },
-    models: () => {
-      const codex = modelOf("codex");
-      const claude = modelOf("claude");
-      return { ...(codex ? { codex } : {}), ...(claude ? { claude } : {}) };
-    },
+    models: () => modelsIn(modelOf),
+    ...(poolThere
+      ? {
+          // A computer whose pool cannot be read is answered no model, so its rows skip.
+          modelsThere: async (deviceId: string, taskId: string) => {
+            const pool = await poolThere(deviceId, taskId).catch(() => undefined);
+            return pool ? modelsIn((row) => modelIn(row, pool.available, pool.catalog)) : {};
+          },
+        }
+      : {}),
     recordUsage: options.recordUsage,
   });
 }

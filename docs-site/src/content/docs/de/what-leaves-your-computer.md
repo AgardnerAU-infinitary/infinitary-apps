@@ -12,6 +12,8 @@ source:
     "e58b76ef31690fec"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
+  "#decision-models-you-turn-on":
+    "15a2d3d6d62d8e69"
   "#your-companys-usage-reporting":
     "d7ded540f0390558"
   "#your-own-usage-reporting":
@@ -78,6 +80,18 @@ Siehe [Deine anderen Computer](/de/your-other-computers/).
 Eine Integration, die du in Einstellungen → **Integrationen** verbindest, etwa Google, wird mit ihrer eigenen Anmeldung erreicht, die auf dem Computer bleibt, auf dem du dich angemeldet hast.
 Dein erster Offizier und deine Crew lesen sie erst, wenn du sie verbindest.
 Siehe [Integrationen](/de/integrations/).
+
+## Entscheidungsmodelle, die du einschaltest {#decision-models-you-turn-on}
+
+Unter Einstellungen → **Intelligenz** → **Modelle** → **Entscheidungen** kann ein Modell, das du selbst einschaltest, die Entscheidungsfragen von Infinitary beantworten, etwa Jev von TypeSafe oder Gemini Decision 1 von Google.
+Jedes ist aus, bis du deinen eigenen Schlüssel einfügst und seinen Bestätigungsbildschirm akzeptierst.
+Eine Frage kann Aufgabendetails, deine Antworten, das Gespräch drumherum und Code enthalten.
+Sie geht mit deinem Schlüssel von deinem Computer an den Dienst des Herstellers: Jev an TypeSafe und Gemini Decision 1 an die Gemini-API von Google unter `generativelanguage.googleapis.com`.
+Der Schlüssel bleibt auf deinem Computer, und weder dein erster Offizier noch deine Crew bekommt ihn.
+Bei einem Schlüssel von Google AI Studio im kostenlosen Kontingent darf Google das Gesendete zur Verbesserung seiner Produkte nutzen, und Menschen können es lesen.
+Für einen kostenpflichtigen Schlüssel gelten andere Bedingungen von Google.
+Kann das Modell nicht antworten, antworten stattdessen deine eigenen Modelle.
+Schalte es am selben Ort aus oder entferne es.
 
 ## Die Nutzungsberichte deiner Firma {#your-companys-usage-reporting}
 

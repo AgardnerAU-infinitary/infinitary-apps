@@ -18,16 +18,11 @@ import { takesBudget } from "@shared/budgetProviders";
 import { CLAUDE_ACCESS_ACCOUNT_LABEL, type ClaudeAccessSource } from "@shared/claudeAccess";
 import { isClientIssueReason } from "@shared/claudeClient";
 import {
-  CUSTOM_API_PROVIDER_PREFIX,
   type CustomApiConnectInput,
   type CustomApiInput,
   isCustomApiProvider,
 } from "@shared/customApi";
-import type {
-  CustomFileConnection,
-  CustomFileDefinition,
-  CustomHomeDefinition,
-} from "@shared/customApiFile";
+import type { CustomFileConnection, CustomHomeDefinition } from "@shared/customApiFile";
 import type { ReasoningCapabilities } from "@shared/modelSlots";
 import type { BackendId } from "@shared/providers";
 import {
@@ -63,6 +58,7 @@ import {
 } from "../accounts/credentialHealth";
 import type { AppPaths } from "../paths";
 import type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
+import { AccountVaultCustom } from "./accountVaultCustom";
 import type { AccountVaultOptions } from "./accountVaultOptions";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
 import { claudeLoginContext, MachineLogins } from "./machineLogins";
@@ -168,12 +164,7 @@ export class AccountVault {
   private readonly machineLogins = new MachineLogins();
   /** The registry file is there but could not be read (`mayHoldAccounts`). */
   private registryUnread = false;
-  /** Each connection's checks a connection file edit asked for, in order. */
-  private readonly fileChecks = new Map<string, Promise<void>>();
-  /** The models file edits cost a check, kept until a check of them runs to its end. */
-  private readonly fileChecksOwed = new Map<string, Set<string>>();
-  /** What the first mate's computer last sent, on a computer that runs work (`applyCustomHome`). */
-  private homeDefinitions: CustomHomeDefinition[] | undefined;
+  private readonly customConnections: AccountVaultCustom;
 
   private constructor(
     private readonly paths: Pick<AppPaths, "accountsDir">,
@@ -190,6 +181,19 @@ export class AccountVault {
     for (const backend of [this.pi, ...(options.backends ?? [])]) {
       this.backends.set(backend.id, backend);
     }
+    this.customConnections = new AccountVaultCustom(this.pi.custom, {
+      registry: () => this.registry,
+      accountsDir: paths.accountsDir,
+      readerListeners: this.readerListeners,
+      liveAccounts: () => this.liveAccounts(),
+      requireAccount: (accountId) => this.requireAccount(accountId),
+      refFor: (account) => this.refFor(account),
+      saveRegistry: () => this.saveRegistry(),
+      status: (accountId, statusOptions) => this.status(accountId, statusOptions),
+      runtimeFor: (accountId) => this.runtimeFor(accountId),
+      removeStoreDir: (providerId, accountId) => this.removeStoreDir(providerId, accountId),
+      holdSeat: (accountId) => options.holdSeat?.(accountId),
+    });
   }
 
   static create(
@@ -426,104 +430,17 @@ export class AccountVault {
     return this.pi.custom.unchecked(accountId);
   }
 
-  /**
-   * A saved connection's one fresh check (`CustomApiAccountOwner.recheck`).
-   * Warm-up skipped the runtime while its checks did not count, so the
-   * connection that comes back fully checked gets it here, as a checked
-   * replacement does, and its models are offered again.
-   */
-  async customRecheck(accountId: string, only?: readonly string[]) {
-    const account = this.requireAccount(accountId);
-    if (!isCustomApiProvider(account.providerId))
-      throw new Error("Only a custom connection has saved checks.");
-    const view = await this.pi.custom.recheck(accountId, only);
-    if (account.enabled && this.pi.custom.checked(accountId)) await this.runtimeFor(accountId);
-    return { ...view, label: account.label };
+  customRecheck(accountId: string, only?: readonly string[]) {
+    return this.customConnections.customRecheck(accountId, only);
   }
-  /**
-   * The connection file's newest good reading, applied to each connection
-   * approved from it (`CustomApiAccountOwner.applyDefinition`), whose name
-   * follows the file's; null, with no file chosen, ends every hold a file
-   * made. Answers the fresh checks the reading asked for, each in the background.
-   */
   applyCustomFile(connections: CustomFileConnection[] | null): Promise<void>[] {
-    return this.applyFollowed("file", connections);
+    return this.customConnections.applyCustomFile(connections);
   }
-
-  /**
-   * On a computer that runs work: what the first mate's computer last sent of
-   * its connections this computer approved one from, whole, so one left out
-   * is gone there. Kept for `reapplyCustomHome`; answers as `applyCustomFile`.
-   */
   applyCustomHome(definitions: CustomHomeDefinition[]): Promise<void>[] {
-    this.homeDefinitions = definitions;
-    return this.applyFollowed("home", definitions);
+    return this.customConnections.applyCustomHome(definitions);
   }
-
-  /**
-   * Applies what the home last sent again, such as once a connection from it
-   * is saved. A connection that send does not name is left as it is: one
-   * just approved from the home's may be newer than that send, and the
-   * home's next send says whether it is gone.
-   */
   reapplyCustomHome(): Promise<void>[] {
-    return this.homeDefinitions ? this.applyFollowed("home", this.homeDefinitions, true) : [];
-  }
-
-  private applyFollowed(
-    kind: "file" | "home",
-    entries: readonly { name: string; definition?: CustomFileDefinition }[] | null,
-    onlyNamed = false,
-  ): Promise<void>[] {
-    const checks: Promise<void>[] = [];
-    let renamed = false;
-    for (const account of this.liveAccounts()) {
-      if (!isCustomApiProvider(account.providerId)) continue;
-      const source = this.pi.custom.source(account.id);
-      if (source?.kind !== kind) continue;
-      if (entries === null) {
-        this.pi.custom.releaseFile(account.id);
-        continue;
-      }
-      const entry = entries.find((each) => each.name === source.name);
-      if (onlyNamed && !entry) continue;
-      const definition = entry?.definition;
-      const { applied, recheck } = this.pi.custom.applyDefinition(account.id, definition);
-      if (applied && definition && account.label !== definition.label) {
-        account.label = definition.label;
-        renamed = true;
-      }
-      // A check this reading cancelled, by writing a newer record, runs again too.
-      if (recheck.length || this.fileChecksOwed.get(account.id)?.size)
-        checks.push(this.fileCheck(account.id, recheck));
-      else if (applied && account.enabled && this.pi.custom.checked(account.id))
-        void this.runtimeFor(account.id).catch(() => undefined);
-    }
-    if (renamed) this.saveRegistry();
-    return checks;
-  }
-
-  /** One connection's checks after a file edit, run one after another however often it changes. */
-  private fileCheck(accountId: string, models: readonly string[]): Promise<void> {
-    const owed = this.fileChecksOwed.get(accountId) ?? new Set();
-    for (const model of models) owed.add(model);
-    this.fileChecksOwed.set(accountId, owed);
-    const next = (this.fileChecks.get(accountId) ?? Promise.resolve()).then(async () => {
-      const due = [...owed];
-      if (!due.length) return;
-      try {
-        await this.customRecheck(accountId, due);
-        // A failed model stays unchecked, as its line in Settings says.
-        for (const model of due) owed.delete(model);
-      } catch {
-        // Cancelled by a newer reading or closed: the next check takes these too.
-      }
-    });
-    this.fileChecks.set(accountId, next);
-    void next.then(() => {
-      if (this.fileChecks.get(accountId) === next) this.fileChecks.delete(accountId);
-    });
-    return next;
+    return this.customConnections.reapplyCustomHome();
   }
   customReplacement(draftId: string) {
     return this.pi.custom.draftReplacement(draftId);
@@ -532,59 +449,8 @@ export class AccountVault {
     this.pi.custom.close(accountId);
   }
 
-  async customSave(draftId: string, paused: boolean): Promise<AccountRecord> {
-    const replacementId = this.pi.custom.draftReplacement(draftId);
-    if (replacementId) {
-      const account = this.requireAccount(replacementId);
-      const release = await this.options.holdSeat?.(account.id);
-      const label = this.pi.custom.draftLabel(draftId);
-      try {
-        const reader = this.pi.custom.allowanceReader(account.id);
-        await this.pi.custom.save(draftId, this.refFor(account), paused);
-        account.label = label;
-        this.saveRegistry();
-        if (this.pi.custom.allowanceReader(account.id) !== reader)
-          for (const listener of this.readerListeners) queueMicrotask(() => listener(account.id));
-        await this.status(account.id, { refresh: true });
-        // Warm-up skipped the runtime while the models were unchecked; the
-        // checked replacement is what makes them offered.
-        if (account.enabled && !paused) await this.runtimeFor(account.id);
-        return account;
-      } finally {
-        release?.();
-      }
-    }
-    const id = `acct_${randomBytes(8).toString("hex")}`;
-    const providerId = `${CUSTOM_API_PROVIDER_PREFIX}${randomBytes(8).toString("hex")}`;
-    const label = this.pi.custom.draftLabel(draftId);
-    const account: AccountRecord = {
-      id,
-      providerId,
-      label,
-      kind: "api_key",
-      enabled: !paused,
-      createdAt: Date.now(),
-    };
-    const ref = this.refFor(account);
-    mkdirSync(ref.dir, { recursive: true, mode: 0o700 });
-    chmodSync(join(this.paths.accountsDir, providerId), 0o700);
-    chmodSync(ref.dir, 0o700);
-    try {
-      await this.pi.custom.save(draftId, ref, paused);
-      this.registry.accounts.push(account);
-      this.saveRegistry();
-      if (this.pi.custom.allowanceReader(id))
-        for (const listener of this.readerListeners) queueMicrotask(() => listener(id));
-      await this.status(id, { refresh: true });
-      if (!paused) await this.runtimeFor(id);
-      return { ...account };
-    } catch (error) {
-      this.registry.accounts = this.registry.accounts.filter((entry) => entry.id !== id);
-      this.saveRegistry();
-      await this.pi.custom.forget(id);
-      this.removeStoreDir(providerId, id);
-      throw error;
-    }
+  customSave(draftId: string, paused: boolean): Promise<AccountRecord> {
+    return this.customConnections.customSave(draftId, paused);
   }
 
   /**

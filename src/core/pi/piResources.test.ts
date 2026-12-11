@@ -825,9 +825,10 @@ it("keeps the full authoring and handoff sources word for word", () => {
   // and a preview's own settings stay unnamed, in a hidden field or inf.stage.
   // INF-9666's answer puts a tradeoff table inside its question's fieldset, after its options.
   // INF-9858 (the captain's yes) opens a card finishing or resuming an ask on a later turn with that ask and when they made it.
+  // INF-11387's approved plan (part any-card-wording) shows reworded guidance in the old and new wording figure the app marks.
   const hash = (text: string) => createHash("sha256").update(text).digest("hex");
   expect(hash(CARD_AUTHORING)).toBe(
-    "8805734800d95185c6d0048979427dcf969b502d6325f89cf93e2608d1e725f1",
+    "0a4ee15e8cb9a98d91469f9b3c108bc0a409021af8fc4ae5cae22fd65b3049a0",
   );
   // INF-416 piece H drops HANDOFF's restatement of reading the saved plan by key; the core still says it.
   // INF-976 widens the first mate's check before a start to filing, read off the built-on work.
@@ -866,5 +867,6 @@ it("keeps the full authoring and handoff sources word for word", () => {
   // draws the careful review tick only on change parts, and files a partless plan's read-only piece with its answer kind.
   // INF-10718 finding 1 (the captain's "Start a task now to build it") lets a plan's step carry when, as a part does.
   // INF-10718 finding 2 (the captain's "Start a task now to build it") drops an account from a plan's examples of a step only the captain can give.
-  expect(hash(HANDOFF)).toBe("0898c3b0976c2148215a3542e54d52dc5451370b63a67374578330686e6d85e5");
+  // INF-11399's approved plan, part one-task-per-note, has the first mate give a note only to the task its place names, or ask.
+  expect(hash(HANDOFF)).toBe("7ace2ba0155b67fdcd9b43eea3c3d7f12f7f5c4bc0d77b89d0689b21a619c05a");
 });

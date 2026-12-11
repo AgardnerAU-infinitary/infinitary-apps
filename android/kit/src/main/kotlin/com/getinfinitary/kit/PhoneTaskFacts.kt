@@ -72,6 +72,8 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
     val reasoning: String? = if (model == null) null else task.reasoning?.let { levelWords[it.level] }
     val reason: String? = if (model == null) null else task.reasoning?.let(::reasoningNote)
     val delivery: Delivery? = delivery(task)
+    /** Its priority in words (the Mac's `taskPriorityWords`), null at normal; unlike the mark, closed work keeps it. */
+    val priority: String? = PhoneTaskList.Priority.of(task.priority)?.word
 
     data class CheckSummary(val overall: String, val words: String, val dot: String, val problem: String?)
     data class PlanCounts(val done: Int, val total: Int, val skipped: Int, val current: String?)

@@ -4,14 +4,15 @@
   "correctionEndedNotSaved": "Không thể lưu chỉ thị đã chọn.",
   "correctionKept": "Đã giữ cho {project}: {text}",
   "correctionKeptHere": "Đã giữ cho dự án này: {text}",
-  "correctionOfferCurrent": "Cách viết hiện tại",
   "correctionOfferDecline": "Chỉ lần này",
   "correctionOfferFromConversation": "Từ chỉnh sửa của bạn trong cuộc trò chuyện chính.",
   "correctionOfferFromTask": "Từ chỉnh sửa của bạn trên {task}.",
   "correctionOfferKeep": "Giữ cho dự án này",
-  "correctionOfferProposed": "Cách viết đề xuất",
+  "correctionOfferKeepWording": "Giữ cách diễn đạt mới",
   "correctionOfferQuestion": "Giữ chỉ thị này cho {project}?",
   "correctionOfferReword": "Trả lời để đổi cách viết trước khi giữ.",
   "correctionOfferTitle": "Giữ điều này cho công việc sau này?",
+  "correctionOfferUntilDone": "Chỉ dẫn áp dụng ngay và được giữ đến khi {task} hoàn tất ({title}), lúc đó ứng dụng sẽ ngừng dùng nó.",
+  "correctionOfferUntilMerges": "Chỉ dẫn áp dụng ngay và được giữ đến khi {task} được gộp, lúc đó ứng dụng sẽ ngừng dùng nó.",
   "correctionOfferYourCorrection": "Chỉnh sửa của bạn"
 }

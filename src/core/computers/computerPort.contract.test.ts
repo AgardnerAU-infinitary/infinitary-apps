@@ -1,11 +1,15 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import type { CustomApiInput } from "@shared/customApi";
 import type { DeviceView } from "@shared/devices";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
+import type { QuotaSnapshotView } from "@shared/quota";
+import type { LimitRefusal } from "@shared/signIns";
 import { describe, expect, it, vi } from "vitest";
 import {
   type CopyFixture,
   computerContract,
+  LIST_READ,
   LISTED,
   ownStore,
   readerCheck,
@@ -19,6 +23,7 @@ import type { HeldForges } from "../helper/forges";
 import { SignInHost } from "../helper/signIns";
 import { WorkingCopies } from "../helper/workingCopies";
 import { appPathsFor } from "../paths";
+import { fixture, input } from "../pi/customApiAccountsFixture";
 import { SaidPolicies } from "../policy/computerPolicies";
 import { createManagedPolicy } from "../policy/managedPolicy";
 import { reportPolicy } from "../policy/reportPolicy";
@@ -142,6 +147,10 @@ async function homeWorld(prefix: string) {
   const told = { modelsChanged: 0, forgeCancels: 0 };
   const policyFolder = scratchDir("infinitary-computer-port-policy-");
   const policy = await createManagedPolicy({ standIns: { policyDir: policyFolder } });
+  const reading: { latest: QuotaSnapshotView | null; refused: LimitRefusal[] } = {
+    latest: null,
+    refused: [],
+  };
   const computer = homeComputer({
     policy,
     providers: () => [],
@@ -169,7 +178,8 @@ async function homeWorld(prefix: string) {
     },
     vault,
     homeQuota: {
-      quota: { latest: () => undefined },
+      quota: { latest: () => reading.latest ?? undefined },
+      refusedForLimit: () => reading.refused,
       setKeepGoingOnCredits: (accountId, on) => vault.setKeepGoingOnCredits(accountId, on),
       setAllowanceReader: async (accountId, command) =>
         vault.setAllowanceReader(accountId, command ?? undefined),
@@ -179,7 +189,11 @@ async function homeWorld(prefix: string) {
       served: {
         forget: () => {},
         refresh: () => undefined,
-        read: () => ({ models: LISTED().map((id) => ({ id })), at: 0 }),
+        reads: () => true,
+        read: (accountId) =>
+          accountId === LIST_READ(accounts)
+            ? { models: LISTED().map((id) => ({ id })), at: 0 }
+            : undefined,
         speeds: () => undefined,
         speedExpiresAt: () => undefined,
       },
@@ -214,7 +228,26 @@ async function homeWorld(prefix: string) {
     copyFixture: copies.fixture,
     policyFolder,
     policyRead: () => policy.refresh(),
+    meter: {
+      reads: (snapshot: QuotaSnapshotView | null) => {
+        reading.latest = snapshot;
+      },
+      refused: (refusal: LimitRefusal) => {
+        reading.refused.push(refusal);
+      },
+    },
     close,
+  };
+}
+
+/** A custom connection on a token command, checked against a stand-in model API, with no allowance reader. */
+async function customConnection(): Promise<CustomApiInput> {
+  const api = await fixture();
+  return {
+    ...input(api.baseUrl),
+    label: "Team hub",
+    key: "",
+    tokenCommand: { command: "printf hub-token-0001", refreshSeconds: 300 },
   };
 }
 
@@ -228,17 +261,20 @@ computerContract("the home's own", async () => {
     copyFixture,
     policyFolder,
     policyRead,
+    meter,
     close,
   } = await homeWorld("infinitary-computer-port-home-");
   return {
     world: {
       computer,
       vault,
+      customConnection,
       loginControl,
       copyFixture,
       forgeCancels: () => told.forgeCancels,
       policyFolder,
       policyRead,
+      meter,
       close,
     },
     accounts,
@@ -280,11 +316,17 @@ async function remoteWorld(prefix: string) {
   let signIns: DeviceSignIns | undefined;
   let forgeCancels = 0;
   let stopForge: (() => void) | undefined;
+  const reading: { latest: QuotaSnapshotView | null; refused: LimitRefusal[] } = {
+    latest: null,
+    refused: [],
+  };
   const host = new SignInHost({
     accounts: {
       vault,
       providers: () => [],
-      allowance: () => null,
+      allowance: () => reading.latest,
+      refusedForLimit: () => reading.refused,
+      listRead: (accountId) => accountId === LIST_READ(accounts),
       readAllowance: async () => null,
       setKeepGoingOnCredits: (accountId, on) => vault.setKeepGoingOnCredits(accountId, on),
       noteCutOff: () => {},
@@ -356,6 +398,7 @@ async function remoteWorld(prefix: string) {
     world: {
       computer,
       vault,
+      customConnection,
       loginControl,
       copyFixture: copies.fixture,
       forgeCancels: () => forgeCancels,
@@ -364,6 +407,14 @@ async function remoteWorld(prefix: string) {
       },
       policyFolder,
       policyRead: () => ownPolicy.refresh(),
+      meter: {
+        reads: (snapshot: QuotaSnapshotView | null) => {
+          reading.latest = snapshot;
+        },
+        refused: (refusal: LimitRefusal) => {
+          reading.refused.push(refusal);
+        },
+      },
       close: async () => {
         policyReport.stop();
         ownPolicy.stop();

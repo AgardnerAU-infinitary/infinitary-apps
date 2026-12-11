@@ -500,6 +500,7 @@ This computer, not the home, decides when its work is saved:
    A turn its crewmate carries on by itself while the save holds (`continuation_started`) stops the same way, even after the save stopped an earlier turn of that task, and the save waits for it too when it began before the save answered.
 4. It answers once every stopped turn's end is written here and the home has taken every event written by then (`flushed`), naming each task whose turn it stopped.
    The home writes what it took before it answers, so each stopped turn's outcome is kept on both sides before anything here stops, and the home keeps answering the crew's tool calls until then.
+   A closed conversation whose events the home refused waits for none of them: they are let go for good, and its local state marks them so (`kept`), so neither a welcome nor a restart here waits for them again; a folder an older run let go of that way, with nothing left in its outbox, reads the same at a start.
 5. The same save asked again, such as after the home went out of reach and came back, joins the first and answers the same.
 
 Its stops and its wait for them are the ones the home's own update uses (`UpdateStops`, `src/core/session/updateStops.ts`), with neither a limit nor Update now of its own.
@@ -1438,13 +1439,14 @@ Nothing moves work on its own, to balance load or to fail over.
 - **A safe pause.**
   The ask is kept on the record as `WorkShape.computer_move` (`ComputerMove`) in phase `waiting`, so a quit finds it.
   The task moves once its crewmate's turn ends, the commands it started finish, its merge is settled, its independent review finishes, its browser is closed and both computers are in reach (`ComputerMoveEligibility.pauseBlockers`; a move off a computer out of reach waits for less, below); no turn is cut short, and no live page, or one in the captain's hands, moves or closes.
-  A heavy run already running finishes first; one still waiting in the line of the computer the task leaves leaves that line before it starts, and its command ends, telling the crewmate to run it again once the task continues there; the move and its cancel count only once that computer's line confirmed them ([Declared heavy runs](heavy-runs.md), "A task that moves").
+  A heavy run already running finishes first; one still waiting in the line of the computer the task leaves leaves that line before it starts, and its command ends, telling the crewmate to run it again once the task continues there, except while the task's own independent review is open, when its runs stay in the line so the move and the review never wait on each other; the move and its cancel count only once that computer's line answered an order sent after them ([Declared heavy runs](heavy-runs.md), "A task that moves").
   The crewmate keeps working where it is meanwhile: a waiting move holds no lane, so steers, job results and the review's findings reach it, as what the move waits for, such as its own review, may need its next turn.
   At each turn's end the move looks before any waiting message (`afterTurn`), so once nothing else stops it, it starts at that pause rather than behind a new turn.
   A background job that ends while the crewmate is idle is looked at the same way (`CrewWatch.deliverJobResult`): the move goes first when it can, and the job's exit waits for the task to open on the new computer.
   The lane is held (`moveHoldsLane`, read by `CrewFacts.laneHold`) from the moment the work starts crossing until the new conversation is open there and its dependencies are installed, and steers and job results wait on it.
   The record's footer says what the move still waits for and, from the same rule (`ComputerMoveView.messages`), that the crewmate keeps working meanwhile or that messages wait until it is open there; a move off a computer out of reach says neither (`TaskView.computerMove`, `computerMoveLine`), and Cancel move, or `move_task` with `cancel`, ends the ask until the work starts crossing.
   A cancel the computer it stays on has not confirmed yet is kept as `WorkShape.move_cancel` (`MoveCancel`), and the footer says the task stays there and its messages wait until that computer confirms the cancel (`ComputerMoveView.cancelling`).
+  A move the first mate asks from the captain's choice on a card names that card (`move_task`'s `from_card`, kept as `ComputerMove.card`); its cancel by the first mate then needs `why`, which the app writes in that card's thread as the first mate's line ([Card threads](card-threads.md), "The settle hand-off, with no classifier").
 - **The work crossing** (`TaskMoves.runComputerMove`, phase `moving`).
   The crewmate's conversation is let go, never closed, so a move that does not finish reopens it where it was.
   The work is packed where the task runs (`src/core/workspace/workMove.ts`): the branch's commits cross as a git bundle, and one pack carries what is staged and what is not, as two binary patches against the commit the checkout is at, the files git does not track and does not ignore, the ignored files the move names to keep, and the task's evidence, card bodies, source cards, sessions and handed files.
@@ -1757,6 +1759,12 @@ Each pair of second copies names its sides by file and by the declaration that c
 A side counts as gone once its file is gone or the file no longer declares the name, so a part that leaves only an import or a call of the one shared version may delete the entry.
 The check refuses a pair whose entry is gone while every side remains, an entry whose file or declaration is gone, a new pair that does not stand with a reason, and an exported name that is a place-named copy of another export (with a prefix `device`, `placed` or `remote`, or a suffix `There`, `Here`, `Elsewhere`, `Anywhere` or `Remote`) unless a pair or the ledger's list of names that only share a word holds it.
 A part that merges a pair or a branch deletes its entry in the same change.
+
+A fact a rule reads goes into its area's shape, so it reaches every computer: the account and allowance shape (`ComputerSignIns`), a task's working copy shape (`CopyShape`) and the administrator's policy each computer reports, all read through the computer port.
+This is what gives the two principles in `docs/principles.md` of 2026-12-03 and 2026-12-07 a check.
+The ledger's `shapes` lists each such area's stores by name: the account vault's `views`, `customViews` and `availableModelsByAccount`, the allowance reading `quota.latest`, a task's `worktreeDir` or `worktreePath`, and the policy owner's `current`.
+A line outside the four adapter folders that reads one of them fails the check, except a read the ledger holds with a listed reason, such as Settings drawing the home's own rows, or with the part that merges it.
+Like the baseline readings, a file's reads may fall but never rise, so a new rule reads the shape through the port instead.
 
 Three more readings hold today's counts per file in the ledger's `flags`, `names` and `twins`, each slice with a listed reason or the part of INF-11366's plan that removes it, and refuse only a rise, so a change that removes one still passes; the refusal names the slice that would pass.
 `flags` counts the later lines of a file that read a flag derived from a place branch: after `const placed = machine !== LOCAL_MACHINE_ID;`, every line that names `placed`.

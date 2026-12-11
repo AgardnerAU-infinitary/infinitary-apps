@@ -12,6 +12,7 @@ import { TaskService } from "../tasks/taskService";
 import { TaskTagRefusal } from "../tasks/taskTags";
 import type { DeliveryNote } from "./answerDelivery";
 import type { AskCapture } from "./askCapture";
+import { cancelWhyRefusal, clickedMergeCards, writeCancelledLines } from "./cancelledOnCard";
 import { captainWordsIn, SCHEDULED_CITES_DIRECTION } from "./captainOverrides";
 import { cardHeldStartRefusal, unreadFirstmateChoices } from "./cardHeldStart";
 import { cardMutationText } from "./cardMutationText";
@@ -20,12 +21,19 @@ import { servedNewestBody, servedResolutionForTask } from "./readerResolution";
 import { startedReply } from "./replyLine";
 import { RepositoryMoves } from "./repositoryMoves";
 import { intoChecker } from "./taskInto";
+import type { ActionAuthority } from "./turnSources";
 import { handOffShape, mergeFromWaits, UNSAFE_DATA_READER_ANSWERS } from "./workShape";
 
 export type FirstmateTaskToolsHost = {
   readonly options: FirstmateAgentOptions;
   readonly turn: FirstmateTurn;
   readonly asks: AskCapture;
+  /**
+   * The running action's authority, from the one source it names
+   * (`./turnSources`): what every consent check reads. Throws the refusal
+   * when the action left its source to a turn where the host would pick.
+   */
+  authority(): ActionAuthority;
   /**
    * Save one action that took effect for the messages the turn has read;
    * with `under`, only for those typed under that card; `answers` adds the
@@ -48,7 +56,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
     open: supervisor.cards,
     tasks,
     unreadChoices: () => unreadFirstmateChoices(host.options.inbox),
-    captainWords: host.turn.typed,
+    captainWords: host.authority().typed,
     captainPressedStart: supervisor.hostOps.captainStartPending(taskId),
   });
   /**
@@ -108,13 +116,13 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
     const stop = tasks.starts.crewStopOf(record);
     if (!stop) return undefined;
     if (input.from) {
-      const cited = captainWordsIn(host.turn, input.from, (cite) =>
+      const cited = captainWordsIn(host.authority(), input.from, (cite) =>
         supervisor.overrides.citedCaptainWords(record.id, cite, { partOf: true }),
       );
       return cited.ok ? { words: cited.words } : { refused: cited.text };
     }
     if (input.reason) return { reason: input.reason };
-    const turnWords = host.turn.asked.join("\n").trim();
+    const turnWords = host.authority().asked.join("\n").trim();
     if (turnWords) return { words: turnWords };
     const who = stop.by === "review" ? `its review ${stop.review ?? ""}` : "its crewmate";
     return {
@@ -213,6 +221,36 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             tookEffect(record.id);
             return answer.text;
           }
+          // A delivery edit, or autonomy left off, ends a standing merge
+          // approval and those queued behind it (taskFieldEdits). Those the
+          // captain gave by a click on a card are said there, in the first
+          // mate's words.
+          const repo = record.repoId ? host.options.repos.get(record.repoId) : undefined;
+          const shape = record.shape ?? { kind: "unclear" as const };
+          const endsApproval =
+            input.policies?.delivery !== undefined ||
+            (input.policies?.autonomy !== undefined &&
+              effectiveTaskPolicies(
+                {
+                  ...record,
+                  shape: {
+                    ...shape,
+                    policies: { ...shape.policies, ...input.policies, revision: 0 },
+                  },
+                },
+                repo,
+              )?.autonomy.value === false);
+          const clicked = endsApproval
+            ? clickedMergeCards(record.delivery?.mergeAuthorization)
+            : [];
+          const endedWhy = input.reason?.trim();
+          const whyRefused = clicked.length
+            ? cancelWhyRefusal(endedWhy, clicked, "reason")
+            : undefined;
+          if (whyRefused)
+            throw new TaskGraphRefusal(
+              `Not updated: this edit ends the captain's merge click; ${whyRefused}`,
+            );
           const beforePolicies = input.policies
             ? effectiveTaskPolicies(
                 record,
@@ -301,7 +339,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             if (held) throw new TaskGraphRefusal(held);
           }
           // A program's bound is the captain's consent (INF-799): raised only on the captain's turn.
-          if (input.programBound !== undefined && host.turn.origin !== "captain-turn")
+          if (input.programBound !== undefined && host.authority().origin !== "captain-turn")
             throw new TaskGraphRefusal(
               "program_bound is raised only on the captain's words: ask the captain on a card first.",
             );
@@ -449,6 +487,11 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
           const policyNote = input.policies
             ? supervisor.policiesChanged(record.id, input.policies, beforePolicies)
             : "";
+          const ended = tasks.get(record.id)?.delivery?.mergeAuthorization;
+          const wrote =
+            clicked.length && ended?.status !== "standing"
+              ? writeCancelledLines(supervisor.cards, clicked, endedWhy)
+              : [];
           // A task under another parent or in another project, or told
           // where it runs, goes there.
           if (runsOn !== undefined || input.parent !== undefined || input.project !== undefined)
@@ -465,7 +508,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             supervisor.intake.graphChanged();
           }
           const now = tasks.get(record.id);
-          return `Updated ${now?.key || record.id}: ${changes.join(", ")}.${policyNote ? ` ${policyNote}` : ""}${repositoryMove ? ` ${repositoryMove.text}` : ""}${move ? ` ${move.text}` : ""}${backlog ? ` ${backlog.text}` : ""}${stopText ? ` ${stopText}` : ""}`;
+          return `Updated ${now?.key || record.id}: ${changes.join(", ")}.${policyNote ? ` ${policyNote}` : ""}${wrote.length ? ` The app wrote your reason as your line under card ${wrote.join(", ")}, where the captain's merge click ended.` : ""}${repositoryMove ? ` ${repositoryMove.text}` : ""}${move ? ` ${move.text}` : ""}${backlog ? ` ${backlog.text}` : ""}${stopText ? ` ${stopText}` : ""}`;
         })();
         // The change took effect: the task is the message's work.
         if (about) host.asks.attach(about, "update_task");
@@ -649,7 +692,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
         const cited = from?.startsWith("d:")
           ? supervisor.overrides.citedDirection(record.id, from)
           : captainWordsIn(
-              host.turn,
+              host.authority(),
               input.from,
               (cite) => supervisor.overrides.citedCaptainWords(record.id, cite, { partOf: true }),
               SCHEDULED_CITES_DIRECTION,
@@ -678,7 +721,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
         const record = resolve(input.task);
         // A cost limit is the captain's consent to spend (docs/usage.md,
         // "The cost limit"): set only on their words.
-        if (host.turn.origin !== "captain-turn")
+        if (host.authority().origin !== "captain-turn")
           return "cost_limit is set only on the captain's words: ask them on a card first.";
         host.asks.attach(record.id, "update_task", undefined, "tie");
         supervisor.costLimits.setTaskLimit(record.id, input.limit);

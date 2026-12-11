@@ -4,14 +4,15 @@
   "correctionEndedNotSaved": "La consigne choisie n'a pas pu être enregistrée.",
   "correctionKept": "Gardée pour {project} : {text}",
   "correctionKeptHere": "Gardée pour ce projet : {text}",
-  "correctionOfferCurrent": "Formulation actuelle",
   "correctionOfferDecline": "Juste cette fois",
   "correctionOfferFromConversation": "D’après votre correction dans la conversation principale.",
   "correctionOfferFromTask": "D’après votre correction sur {task}.",
   "correctionOfferKeep": "Garder pour ce projet",
-  "correctionOfferProposed": "Formulation proposée",
+  "correctionOfferKeepWording": "Garder la nouvelle formulation",
   "correctionOfferQuestion": "Garder cette consigne pour {project} ?",
   "correctionOfferReword": "Répondez pour changer la formulation avant de la garder.",
   "correctionOfferTitle": "Garder ceci pour le travail à venir ?",
+  "correctionOfferUntilDone": "Elle s’applique dès maintenant et reste jusqu’à ce que {task} soit terminée ({title}), puis l’app la retire.",
+  "correctionOfferUntilMerges": "Elle s’applique dès maintenant et reste jusqu’à la fusion de {task}, puis l’app la retire.",
   "correctionOfferYourCorrection": "Votre correction"
 }

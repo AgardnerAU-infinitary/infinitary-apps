@@ -4,6 +4,8 @@ import android.app.Application
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -11,7 +13,9 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -35,6 +39,7 @@ import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.PhoneWords
 import com.getinfinitary.kit.StandInComputer
+import com.getinfinitary.kit.bool
 import com.getinfinitary.kit.get
 import com.getinfinitary.kit.list
 import com.getinfinitary.kit.text
@@ -330,6 +335,86 @@ class PhoneScreensTest {
         compose.onNodeWithTag("task-record-title").assertIsDisplayed()
         compose.onNodeWithTag("task-record-title").assertTextEquals(task["title"].text!!)
         picture("task-record")
+    }
+
+    // The iPhone's priority mark on Android (INF-10606's mark, ported after INF-10377 merged): an urgent, high or low open
+    // or active task draws the Mac's chevron between its status mark and its key, on its row and at the top of its record.
+
+    private fun priorityWord(level: String) = when (level) {
+        "urgent" -> PhoneMessages.`uiTaskPriorityUrgent`()
+        "high" -> PhoneMessages.`uiTaskPriorityHigh`()
+        "low" -> PhoneMessages.`uiTaskPriorityLow`()
+        else -> error("no priority mark reads $level")
+    }
+
+    private val aPriorityMark = SemanticsMatcher("a priority mark") {
+        it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("task-priority-") == true
+    }
+
+    /** The rows the desktop read for the board, in every group that never folds, each with the mark it draws. */
+    private fun unfoldedRows(reading: JsonElement) =
+        reading["sections"].list.filter { it["folds"].bool != true }.flatMap { it["rows"].list }
+
+    /**
+     * Each row the desktop marks urgent, high or low draws that mark after its status mark and before its key, and its
+     * spoken label ends with the level's word; every other row draws none and names none.
+     */
+    @Test fun aRowDrawsItsPriorityMarkBeforeItsKeyAndEndsItsLabelWithItsWord() {
+        val several = reading("several projects")
+        val board = several["board"]!!
+        val rows = unfoldedRows(several)
+        assertEquals(setOf("urgent", "high", "low"), rows.mapNotNull { it["priority"].text }.toSet())
+        inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to board)))
+        compose.onNodeWithTag("tab-tasks").performClick()
+        picture("tasks-priority")
+        compose.onNodeWithTag("tasks-list").performScrollToNode(hasTestTag("task-${idOf(board, rows.last()["key"].text!!)}"))
+        picture("tasks-priority-queued")
+        for (row in rows) {
+            val key = row["key"].text!!
+            val tag = "task-${idOf(board, key)}"
+            fun inRow(matcher: SemanticsMatcher) = matcher and hasAnyAncestor(hasTestTag(tag))
+            compose.onNodeWithTag("tasks-list").performScrollToNode(hasTestTag(tag))
+            val label = compose.onNodeWithTag(tag).fetchSemanticsNode().config[SemanticsProperties.ContentDescription].single()
+            // A clickable row merges its children, so the mark and the title are found in the unmerged tree.
+            val marks = compose.onAllNodes(inRow(aPriorityMark), useUnmergedTree = true).fetchSemanticsNodes()
+            val level = row["priority"].text
+            if (level == null) {
+                assertEquals("$key: no mark", 0, marks.size)
+                assertTrue("$key names no priority: $label", listOf("urgent", "high", "low").none { label.endsWith(", ${priorityWord(it)}") })
+                continue
+            }
+            assertEquals("$key: its mark", listOf("task-priority-$level"), marks.map { it.config[SemanticsProperties.TestTag] })
+            assertTrue("$key ends naming $level: $label", label.endsWith(", ${priorityWord(level)}"))
+            val status = compose.onNode(inRow(hasTestTag("task-status-mark")), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            val mark = marks.single().boundsInRoot
+            val title = compose.onNode(inRow(hasText(key, substring = true)), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            assertTrue("$key: the mark sits after the status mark", status.right <= mark.left)
+            assertTrue("$key: the mark sits before the key", mark.right <= title.left)
+        }
+    }
+
+    /** The record's top row draws an urgent task's mark, named by its word, after the status pill and before the key. */
+    @Test fun anUrgentTasksRecordDrawsItsMarkBeforeItsKey() {
+        val several = reading("several projects")
+        val board = several["board"]!!
+        val task = unfoldedRows(several).filter { it["priority"].text == "urgent" }
+            .map { row -> board["tasks"].list.single { it["key"].text == row["key"].text } }
+            .first { it["waitingCardId"].text == null }
+        inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task)))
+        compose.onNodeWithTag("tab-tasks").performClick()
+        compose.onNodeWithTag("tasks-list").performScrollToNode(hasTestTag("task-${task["id"].text}"))
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
+        compose.onNodeWithTag("task-record-title").assertIsDisplayed()
+        picture("task-record-priority")
+        val inRecord = hasAnyAncestor(hasTestTag("task-record"))
+        val mark = compose.onNode(hasTestTag("task-priority-urgent") and inRecord)
+        mark.assertContentDescriptionEquals(PhoneMessages.`uiTaskPriorityUrgent`())
+        val reason = compose.onAllNodes(hasTestTag("task-record-reason") and inRecord).fetchSemanticsNodes().singleOrNull()
+        val before = (reason ?: compose.onNode(hasTestTag("task-record-status") and inRecord).fetchSemanticsNode()).boundsInRoot
+        val drawn = mark.fetchSemanticsNode().boundsInRoot
+        val key = compose.onNode(hasTestTag("task-record-key") and inRecord).fetchSemanticsNode().boundsInRoot
+        assertTrue("the mark sits after the pill and its reason: $before, $drawn", before.right <= drawn.left)
+        assertTrue("the mark sits before the key: $drawn, $key", drawn.right <= key.left)
     }
 
     /**

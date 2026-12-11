@@ -12,6 +12,7 @@ import {
   type QuotaSnapshotView,
   type QuotaWindowView,
 } from "@shared/quota";
+import type { LimitRefusal } from "@shared/signIns";
 import { AntigravityHome } from "../antigravity/antigravityHome";
 import type { ClaudeAccess } from "../claude/claudeAccess";
 import type { ClaudeRateLimit } from "../claude/claudeEvents";
@@ -171,6 +172,13 @@ export type OwnAllowance = {
     refusal?: OwnRefusal,
   ) => Promise<void>;
   /**
+   * Each account `limitRefused` heard of, with when its newest refusal came,
+   * for the first mate's allowance line on every computer (docs/quota.md,
+   * "Offering a reader"): a fact of this run only, kept whether or not the
+   * account has a reader.
+   */
+  refusedForLimit: () => LimitRefusal[];
+  /**
    * What sessions on this computer said of its accounts' windows, laid over
    * its own readings, on every computer alike (docs/quota.md, "Pushed
    * readings"): a window a session said refused reads spent until its
@@ -255,6 +263,7 @@ export function ownAllowance(
   // The last run of each account's reader, served until the Claude ask
   // interval passes, and the one run in flight: one at a time per account.
   const readerReads = new Map<string, ReaderRead>();
+  const refusedAt = new Map<string, number>();
   const readerRuns = new Map<string, Promise<ReaderRead>>();
   let readerStarted = 0;
   // What a reading with more left than a held refusal ends (`SensorOptions.refusalEnded`).
@@ -534,8 +543,10 @@ export function ownAllowance(
       readerReads.delete(accountId);
     },
     checkReader: (command) => runReader(command),
+    refusedForLimit: () => [...refusedAt].map(([accountId, at]) => ({ accountId, at })),
     limitRefused: async (accountId, latest, refusal) => {
-      const refusedAt = now();
+      const at = now();
+      refusedAt.set(accountId, at);
       const command = vault.allowanceReader(accountId);
       if (!command) return;
       const provider = vault.get(accountId)?.providerId;
@@ -546,7 +557,7 @@ export function ownAllowance(
         if (!(await claude.access())) return;
       }
       const read = await readerRead(accountId, command, true);
-      const hold = readerHold(read, refusedAt, now());
+      const hold = readerHold(read, at, now());
       if (hold)
         recordOwnCutOff(
           {

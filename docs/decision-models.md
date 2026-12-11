@@ -89,8 +89,9 @@ The native model is not a session and not a third backend: it sits beside the ad
 
 The wall clock (`DECIDE_TIMEOUT_MS`, 15 s) bounds the WHOLE call - creating the session as well as its turn - because a Claude session spawns the client and waits out a sign-in in progress first; a session that arrives after the bound is disposed unasked, and one whose abort never settles its turn is not waited for.
 
-**The native model** (`JevDecisionModel`) serves the typed question as its API.
-TypeSafe's Jev is the direct-key catalog row.
+**The native model** (`JevDecisionModel`, and `GeminiDecisionModel` below) serves the typed question as its API.
+Both key-based clients share the serving of the question without its abstention, its version stamp, its failure builder, the reading of the bound and the confidence floor (`nativeServing`, `endedBy` and `nativeChoiceAnswer` in `src/core/decisions/decisionModel.ts`), so the rules below cannot drift apart.
+TypeSafe's Jev and Google's Gemini Decision 1 are the direct-key catalog rows.
 Both direct TypeSafe and provider choice models delegate serialization, reply parsing and cost multiplication to Pi through `src/core/pi/decisionModels.ts`.
 The direct path supplies its private key only to the existing bounded transport; Pi receives an availability marker and no ambient environment.
 TypeSafe requires Pi's complete choice replies (type, choice, probabilities and confidence); one malformed answer rejects the whole batch and uses the existing fallback.
@@ -98,6 +99,18 @@ Unsupported categorical-score questions fail explicitly rather than translating 
 The approved TypeSafe input rate remains $0.042 per million as model configuration because Pi's bundled entry lists zero.
 A shared bounded metadata observer retains served-model attribution and reported cost/count presence without parsing answers itself.
 Missing usage remains missing, not measured zero.
+**The Gemini model** (`GeminiDecisionModel`, `src/core/decisions/gemini/geminiClient.ts`) is the second native row: Google's Gemini Decision 1 on the person's own Gemini API key.
+Gemini Decision 1 is not integrated with Pi as a provider: Pi 1.8.0 lists no Google classifier and has no Google decisions call, so the key is not an account under Subscriptions, it serves no crew chat, and this client builds the request and reads the reply itself, under the same four rules as Jev's.
+The client is deleted the day Pi ships a Google decisions provider; a Gemini account would then answer decisions through the adapter.
+It posts `{ model, input, questions }` to `https://generativelanguage.googleapis.com/v1beta/decisions` with the key in `x-goog-api-key`; `input` is the question's non-empty facts serialized as one JSON string, because the API takes text rather than an object, and each question is a `choice` with the abstention withheld.
+Question ids must match `[A-Za-z0-9_-]{1,64}` and options are 1 to 128 characters, at most 255 a question; anything else fails the call as `invalid-question` or `too-many-options` before a request is made, and a question that is not a choice fails as `unsupported-question`.
+An answer is read only when it is a `choice` naming a served option with a `confidence` in [0, 1]; the abstention is returned below 0.6, and a reply that is anything else is `schema`.
+HTTP 401 and a 400 whose error details give the reason `API_KEY_INVALID` are `key-rejected`; 429 is `rate-limited`; any other 400, a safety block among them, is `rejected`; the rest, 402 (prepay spent) and 403 (a project that still needs verifying or billing) included, are `http-<status>`, passing states the row keeps saying `ready` through while the adapter answers.
+Output is always zero tokens and input is $0.10 per million, so usage is the reply's `total_input_tokens` priced at that rate (`cost_source = 'listed-prices'`); a reply that reports none records none.
+The app cannot tell a free-tier key from a billed one, so its approval screen (`decisionConsent` for the `gemini` row, in the catalog's words) says in the Shared row that on a free-tier key Google may use what is sent to improve its products and people may read it, and in the Cost row that a free-tier key costs nothing and Google caps it while a billed key pays $0.10 per million input tokens.
+Google's terms say apps offered to users in the UK, EEA or Switzerland must use paid services; the dialog enforces no tier.
+`INFINITARY_GEMINI_DECISIONS_URL` redirects the endpoint in dev/e2e only, exactly like `INFINITARY_JEV_URL`; a packaged build ignores it.
+
 Choice models from a signed-in provider are offered separately through Pi ("Decision models from a provider").
 Four rules the client keeps:
 
@@ -121,7 +134,7 @@ Six rules, from design section 6.
 3. **The user's own key, nowhere else.**
    Entered only in Settings, stored 0600 under `userData/decisions/<id>/` (`DecisionKeyStore`), never in the `settings` table, a log, argv, a feed line or a card; never read from `TYPESAFE_API_KEY` or any ambient config - the same rule that keeps the app out of `~/.pi`.
    Infinitary does read it to place it in a header, which is the quota sensor's existing posture for API keys, and this document says so rather than pretending otherwise.
-   The D-13 purge does not touch it; "Remove Jev" does.
+   The D-13 purge does not touch it; "Remove" on the model's row does.
 4. **Consent says what leaves.**
    `decisionConsent()` and `providerDecisionConsent()` in `src/shared/decisions.ts` write the three rows of the approval screen: Shared, Your choice and Cost.
    A decision model is treated like the person's other models: Shared says the listed uses send it what they need, which can include their words and code, and makes no promise to leave code, transcripts or files out.
@@ -131,10 +144,10 @@ Six rules, from design section 6.
    The view's `stateVersion` and the key call keep the first screen's meaning, so an older view's approval is recorded as 1; a newer home adds `approvalVersion`, and a view approves the lower of that and its own screen, never a newer number it merely read from another computer.
 5. **Bounded and fail-soft, never silent.**
    A native failure is one reason line on the routing decision (`decision model jev failed: 429; answered by adapted:openai-codex/gpt-5.6-luna`, carried as `WorkShape.kind_detail`) and the ADAPTED model answers in its place, so a vendor outage costs one call on the user's own subscription.
-   Only the vendor's own 401 flips the row to `key rejected`, with one feed line, once per key; a rate limit, an outage or an unreadable body are transient and the row keeps saying `ready`.
+   Only the vendor's own authentication failure (a 401, and for Google a 400 naming `API_KEY_INVALID`) flips the row to `key rejected`, with one feed line, once per key; a rate limit, an outage or an unreadable body are transient and the row keeps saying `ready`.
    No card: the agent-down cards are the host's only cards and this is not one.
 6. **Attributable and measured.**
-   Every native answer lands in `usage_events` (provider `typesafe`, the served model id, input tokens, cost from the published price pinned in the catalog row) under the caller's task, and its `kind_source` reads `classifier:jev/jev-1.13.0`.
+   Every native answer lands in `usage_events` (provider `typesafe` for Jev and `google` for Gemini, the served model id, input tokens, cost from the published price pinned in the catalog row) under the caller's task, and its `kind_source` reads `classifier:jev/jev-1.13.0`.
    S5's metrics count it as classified with no change, because `kindSourceClass` folds by prefix.
 
 What this does NOT do: no proxy, no Infinitary-held key, no decision catalog fetch from the vendor (the alias is pinned in code and the response's own `model` field is what gets recorded), and no telemetry about decisions.
@@ -147,11 +160,12 @@ Choosing a provider's model the person has not approved opens the dialog over th
 
 Settings → **Intelligence** (retitled from "Subscriptions" on the captain's Q1 note: the tab holds accounts, the model board and this group, and only some of that is a subscription) → Models → **Decisions**, hint "Efficient decision making" (the captain's words).
 
-One row, by state: `auto · your cheapest slotted model` by default; a named offering when the captain pinned one ("Use a specific model" - naming a model is its own placement, so a premium offering, or one that is not in use, is allowed here as it is everywhere a user names one); `Jev · TypeSafe · on` with `last answer fix · 412 tokens` when the native option is ready; `key rejected · using one of your own models` after a vendor 401.
+One row, by state: `auto · your cheapest slotted model` by default; a named offering when the captain pinned one ("Use a specific model" - naming a model is its own placement, so a premium offering, or one that is not in use, is allowed here as it is everywhere a user names one); `Jev · TypeSafe · on` or `Gemini Decision 1 · Google · on` with `last answer fix · 412 tokens` when the native option is ready; `key rejected · using one of your own models` after the vendor refuses the key (a 401, and for Google a 400 naming `API_KEY_INVALID`).
 The picker lists the listed models, and a pick binds from the whole signed-in pool, slot or no slot, so every model it offers can answer.
 The row names a pick only while it is the model answering: the view's `pinned` state comes from the same checks the call makes before it picks an account (`AdaptedDecisionModel.pinState`).
 A pick no signed-in account serves reads `chosen model unavailable · using your cheapest slotted model`, and the walk answers in its place; a named custom connection that cannot answer reads `chosen model unavailable · decisions go unanswered`, because it never moves to another account.
-"Use Jev (TypeSafe)" opens the consent dialog with the three rows, a write-only key field inside it, and one "Turn on"; "Replace key" opens the same dialog.
+"Use Jev (TypeSafe)" or "Use Gemini Decision 1 (Google)" opens the consent dialog with the three rows, a write-only key field inside it, and one "Turn on"; "Replace key" opens the same dialog.
+The menu offers only the native models the home sends in the view's `natives`, so a newer view on an older home never offers one the home would refuse (`src/shared/contract-changes/gemini-decision-model.md`).
 Its view records the current approval screen in the existing settings owner; the key call alone records the first.
 
 Below the row sits the **Uses** list: one row per entry of `DECISION_USES`, its name, one sentence of what it reads, and a switch.
@@ -159,7 +173,7 @@ Task classification shows on and locked, with the note "Always on: Infinitary ne
 A use the answering model's older approval predates shows off with the hint "Turning it on asks your OK for Jev once."; turning it on opens the consent dialog, and Allow approves the current screen and turns it on.
 An older home sends no `uses`, so the list is not drawn and only the row shows.
 
-The board's header line grows one token: `· decisions auto` or `· decisions Jev` (or the selected provider decision model, or the pinned model's name).
+The board's header line grows one token: `· decisions auto` or `· decisions Jev` or `· decisions Gemini Decision 1` (or the selected provider decision model, or the pinned model's name).
 A pick that cannot answer reads `· decisions auto` while the walk answers for it, and `· decisions unanswered` while nothing does.
 
 Five IPC channels, all `surface: "core"`, and the split between them is the point - the ROW travels on the first pair and carries no secret, the KEY has its own write-only call, and no call returns one:
@@ -246,11 +260,11 @@ Switching reply checks off stops new checks and aborts and withdraws queued ones
 Neither a receipt nor a draft offer is an active direction.
 
 `CorrectionCases` exposes bounded inspection, exact project offers, verified saving recovery and agent-declared affected-work guidance through `correction_case`.
+Inspect lists the kept directions that apply to the case's project, or every kept direction when the case names none, each with its id, revision, reach and wording, so the first mate can offer new wording for the one a correction changes instead of a second rule beside it; the first mate judges whether it does, and the host matches no words.
+A new instruction's offer names a project; an offer that replaces a kept direction keeps that direction's own reach, a project, First mate only or Everywhere, shows its current and proposed wording, and its keep button reads Keep new wording.
 Its ordinary first-mate card has its own operation row and never changes the original task's approval or merge controls.
 That card, the Keep card, is worded in the captain's language each time the core draws it (`CORRECTION_OFFER_WORDS` in `src/shared/correctionWords.ts`).
-When the offer replaces a direction, it shows the current and the proposed wording side by side, stacked on a narrow card, with the words the new wording removes struck through and the words it adds highlighted (`markedWordingsHtml` in `src/shared/wordingMarks.ts`).
-Two wordings past 600 pieces on either side, or sharing fewer than a quarter of the longer one's words, show unmarked.
-The marks are plain `del` and `ins` in the body the host builds, drawn by the frame stylesheet's `.inf-wording`, so the window, a view and the phones draw them alike, and a body holding them is wide (`src/core/pi/cardWidth.ts`).
+When the offer replaces a direction, its body holds the current and the proposed wording in the old and new wording figure any card may carry (`docs/card-authoring.md`, "Old and new wording"), which every reader draws side by side, stacked on a narrow card, with the words the new wording removes struck through and the words it adds highlighted.
 A keep choice resolves the card normally but leaves that operation pending until the existing direction writer's exact identifier, wording, scope, revision and heard mark read back successfully.
 The selected-case wake carries the recovery pointer across a quit before saving; readback also handles a quit after saving and before confirmation.
 It goes out once per chosen offer; when the first mate's turn on it ends without a heard save landing, the sweep asks once more, as its own retry, and never again.
@@ -264,7 +278,7 @@ An unchosen offer is withdrawn when its project disappears; a chosen save failur
 A reply on an open offer's own card answers that offer and is never checked again as new input.
 The Settings purge removes every pending check and case, the first mate's asks about them and a chosen offer's card evidence, whose operation no longer names its card.
 
-Only verified saved wording reaches declared affected active tasks in the same project, once per direction revision and recipient through the durable task inbox.
+Only verified saved wording reaches declared affected active tasks in the same project, or in any project for an Everywhere direction and none for a First mate only one, once per direction revision and recipient through the durable task inbox.
 The owner rechecks the saved revision before each send; the first mate, not the host, decides which active work is affected and declares an explicit empty list when none is.
 Fresh, resumed and other-computer conversations continue to receive directions through the existing standing-direction owner, never draft case data.
 Existing private directions remain private, and explicit requests to keep directions retain their existing authority even when reply checks are off or fail.
@@ -333,8 +347,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `DecisionModels` (`src/core/decisions/decisionModel.ts`) is the CORE-WIDE seam any module may ask (the captain's annotation): it owns the `decisions` settings row, the native model's construction and that row's state, never a question.
   The interface carries NO `confidence` and no distribution - the adapter path cannot supply one honestly - so a question DECLARES its abstention and an answer carries `outcome` (answered/abstained/failed) plus a short `reason`; a native model's certainty stays inside its implementation, decides when it answers the abstention, and reaches the record only as prose (`WorkShape.kind_detail`, one reason line on `routing_decisions`).
   S7b removed the dead confidence fields with it - `KindVerdict.confidence`, `WorkShape.kind_confidence`, `RoutingPolicy.confidenceFloor` are gone and a pre-S7b row simply parses without them.
-  Two implementations: `AdaptedDecisionModel` is S3's walk and session generalised, and a consumer PINS its served bytes (`adapterInstruction`, `adapterText`) so its fingerprint cannot drift - which is what made S7a a no-op by construction; `JevDecisionModel` (`decisions/jev/`, Biome-fenced so only `src/core/decisions/` and the composition root reach it) is TypeSafe's Jev, OFF by default behind the user's own 0600 key (`userData/decisions/<id>/`, never the settings row, never an env var), listed as an egress in `docs/architecture.md` §1, `INFINITARY_JEV_URL` dev-only.
-  A native failure is answered by the adapter with one reason line; only the vendor's own 401 flips the row to `key rejected`, once per key, one feed line, no card.
+  Two implementations: `AdaptedDecisionModel` is S3's walk and session generalised, and a consumer PINS its served bytes (`adapterInstruction`, `adapterText`) so its fingerprint cannot drift - which is what made S7a a no-op by construction; `JevDecisionModel` (`decisions/jev/`) and `GeminiDecisionModel` (`decisions/gemini/`), both Biome-fenced so only `src/core/decisions/` and the composition root reach them, are TypeSafe's Jev and Google's Gemini Decision 1, OFF by default behind the user's own 0600 key (`userData/decisions/<id>/`, never the settings row, never an env var), listed as an egress in `docs/architecture.md` §1, `INFINITARY_JEV_URL` and `INFINITARY_GEMINI_DECISIONS_URL` dev-only.
+  A native failure is answered by the adapter with one reason line; only the vendor's own authentication failure (a 401, and for Google a 400 naming `API_KEY_INVALID`) flips the row to `key rejected`, once per key, one feed line, no card.
   The surface is Settings → **Intelligence** (the tab's new label; the id, the `open subscriptions` effect and the e2e ids are unchanged) → Models → Decisions, hint "Efficient decision making", four `surface: "core"` channels off the frozen `models` namespace.
   `tests/e2e/decision-models.spec.ts` is the binding test and `pnpm score:kinds --decision-model jev` scores it.
   S7c asked whether a decision model should pre-sort supervision; the captain answered no (C7 A) - it shipped as the whose-turn rule, with no `decide()` in the report path at all.
