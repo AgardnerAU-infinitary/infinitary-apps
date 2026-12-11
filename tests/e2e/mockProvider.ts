@@ -216,7 +216,8 @@ export function spentPlanRefusal(resetsAt: number) {
  * A Claude seat cut off (`cutClaudeSeat`): the typed refusal every
  * Firstmate request the Claude client makes meets, per class - the
  * vendor's 401, a 429 on a spent plan with its reset, or its 403
- * organisation refusal.
+ * organisation refusal. A lost sign-in's 401 also meets every other
+ * request the Claude client signs, the reply check included.
  */
 type ClaudeSeatCut =
   | { class: "signed_out" }
@@ -642,6 +643,7 @@ export async function startMockProvider(
         // so the persona line identifies who is asking (the Firstmate or a
         // crewmate).
         const isFirstmate = rawBody.includes(FIRSTMATE_PERSONA);
+        const claudeClient = req.headers["user-agent"]?.startsWith("claude-cli/") === true;
         const scriptedInput = scriptedResponseInput(rawBody, !isFirstmate);
         const body = scriptedInput.body;
         const wantsStream = body.includes('"stream":true') || body.includes('"stream": true');
@@ -948,6 +950,21 @@ export async function startMockProvider(
           port: (server.address() as AddressInfo).port,
         };
 
+        // A lost sign-in (`cutClaudeSeat`) refuses every request its login
+        // signs, the way the vendor answers a dead login. The boxed Claude
+        // client signs each request with the one dummy token, so the reply
+        // check the app asks on the seat's own account meets the 401 too:
+        // served after the seat's own 401, it reads as the provider accepting
+        // the login again and ends the pause (docs/quota.md, "Clearing, only
+        // when a fact changes").
+        if (seatCut?.class === "signed_out" && anthropicMessages && (isFirstmate || claudeClient)) {
+          writeAnthropicError(res, 401, {
+            type: "authentication_error",
+            message: "invalid x-api-key",
+          });
+          return;
+        }
+
         // The reply check: the app asks it about every captain message,
         // beside the conversation, and it quotes the captain's words. Only a
         // scenario that answers it is asked; otherwise the stand-in answers
@@ -1004,15 +1021,13 @@ export async function startMockProvider(
           return;
         }
 
-        // The Firstmate's Claude seat cut off (`cutClaudeSeat`): the class's
-        // typed refusal, the way the vendor answers it.
+        // The Firstmate's Claude seat cut off by a spent plan or a refusal
+        // (`cutClaudeSeat`): the class's typed refusal, the way the vendor
+        // answers it. These stay the seat's alone, unlike a lost sign-in: a
+        // served turn ends neither, and a spent plan cut `once` is the seat's
+        // next request.
         if (isFirstmate && anthropicMessages && seatCut) {
-          if (seatCut.class === "signed_out") {
-            writeAnthropicError(res, 401, {
-              type: "authentication_error",
-              message: "invalid x-api-key",
-            });
-          } else if (seatCut.class === "no_headroom") {
+          if (seatCut.class === "no_headroom") {
             const { status, error, headers } = spentPlanRefusal(seatCut.resetsAt);
             if (seatCut.once) seatCut = null;
             writeAnthropicError(res, status, error, headers);
