@@ -482,23 +482,29 @@ export class TaskClosing {
       this.host.cards.scheduleBroadcast();
       this.host.broadcastCrewCounts();
     });
-    // Its stops run and the programs holding its folders end before they go.
-    await this.host.leftovers?.settled(taskId);
     const closed = record;
-    if (closed && recordsCopy(closed) && closed.workspaceState !== "removed") {
-      // Every close keeps a copy whose work cannot be saved (INF-3169's one
-      // drop); only dropping the closed task again removes it.
-      const { retiring } = step("close-worktree", () => ({
-        retiring: this.retireClosedCopyOf(closed, { force: close.removeKept === true }),
-      }));
-      await retiring;
-    }
     // Delivery machinery follows its parent out, whatever the direction
-    // the parent closed in - a review must never outlive its builder.
+    // the parent closed in - a review must never outlive its builder. It
+    // goes as the parent's record closes, beside the parent's folder
+    // cleanup below, which reads every program and saves the working copy
+    // and so can take many seconds on a busy computer.
     const { children } = step("close-children", () => ({
       children: this.retireDeliveryChildren(taskId, closed?.title),
     }));
-    await children;
+    try {
+      // Its stops run and the programs holding its folders end before they go.
+      await this.host.leftovers?.settled(taskId);
+      if (closed && recordsCopy(closed) && closed.workspaceState !== "removed") {
+        // Every close keeps a copy whose work cannot be saved (INF-3169's one
+        // drop); only dropping the closed task again removes it.
+        const { retiring } = step("close-worktree", () => ({
+          retiring: this.retireClosedCopyOf(closed, { force: close.removeKept === true }),
+        }));
+        await retiring;
+      }
+    } finally {
+      await children;
+    }
     // Any close may release a row waiting on this task, or leave one
     // waiting forever (the ready query and the dead-blocker card, P2).
     void step("close-gates", () => this.host.sweepGates(this.host.now()));
