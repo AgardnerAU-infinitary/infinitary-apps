@@ -118,6 +118,7 @@ import { configureComputerGit, holdsForgeSignIn } from "./forges";
 import { homePlace, workKindsOf } from "./homePlace";
 import { homeDialAddress } from "./join";
 import { FolderBusyError, folderHolder, lockFolder } from "./lock";
+import { workHomeMoves } from "./movedHomeWork";
 import { PlacedTasks } from "./placedTasks";
 import { homeDialOptions } from "./route";
 import {
@@ -195,13 +196,13 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     void retireStrays(options.background.context).catch((error) =>
       log(`could not take away what a move left: ${String(error)}`),
     );
-  const place = homePlace(joined.grant, options.interfaces);
+  let place = homePlace(joined.grant, options.interfaces);
   const updates = startHelperUpdates({
     options,
     dataDir,
     log,
     say,
-    place,
+    place: () => place,
     name: () => name,
     onHomeMac: () => onHomeMac,
     dialing: () => dialing,
@@ -746,26 +747,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     },
     ...(options.retryMs ? { retryMs: options.retryMs } : {}),
     ...(options.now ? { now: options.now } : {}),
-    // A home a move left behind is never this computer's again (docs/devices.md,
-    // "Moving the first mate"); the move's new addresses come as routes.
-    homeNumber: joinedHome.homeNumber(),
-    onHomeNumber: (homeNumber) => {
-      try {
-        joinedHome.keepHomeNumber(homeNumber);
-      } catch (error) {
-        log(`could not keep the home number: ${String(error)}`);
-      }
-    },
-    // A second home with the same number but another takeover is refused
-    // (docs/devices.md, "Two homes with one number").
-    heardTakeOver: joinedHome.heardTakeOver(),
-    onTakeOver: (heard) => {
-      try {
-        joinedHome.keepHeardTakeOver(heard);
-      } catch (error) {
-        log(`could not keep the takeover: ${String(error)}`);
-      }
-    },
+    ...workHomeMoves(joinedHome, options.homeAddresses, log, (local) => {
+      dialing = local;
+      place = homePlace(local, options.interfaces);
+    }),
     // A computer that runs work is sent no pushes.
     onPush: () => {},
     onLive: (channel) => {

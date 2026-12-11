@@ -58681,6 +58681,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Check`;
   }
+  function devicesMoveDestinationSsh(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يستخدم ${computer} اتصال SSH الآن. بعد النقل، ستتصل مهامه الحالية محليًا من دون اتصال SSH هذا.`;
+      case "de":
+        return `${computer} verwendet jetzt SSH. Nach dem Umzug verbinden sich die vorhandenen Aufgaben lokal, ohne diese SSH-Verbindung.`;
+      case "es":
+        return `${computer} usa SSH ahora. Después de la mudanza, sus tareas existentes se conectarán localmente sin esa conexión SSH.`;
+      case "fr":
+        return `${computer} utilise actuellement SSH. Après le déplacement, ses tâches existantes se connecteront localement, sans cette connexion SSH.`;
+      case "ja":
+        return `現在、${computer} は SSH を使用しています。移動後、既存のタスクはこの SSH 接続を使わず、ローカルで接続します。`;
+      case "ko":
+        return `지금은 ${computer}에서 SSH를 사용해요. 이동 후에는 기존 작업이 이 SSH 연결 없이 로컬에서 연결돼요.`;
+      case "pt-BR":
+        return `${computer} usa SSH agora. Depois da mudança, as tarefas existentes se conectarão localmente, sem essa conexão SSH.`;
+      case "ru":
+        return `Сейчас ${computer} использует SSH. После переноса существующие задачи будут подключаться локально, без этого SSH-соединения.`;
+      case "vi":
+        return `Hiện ${computer} dùng SSH. Sau khi chuyển, các tác vụ hiện có sẽ kết nối ngay trên máy mà không cần kết nối SSH này.`;
+      case "zh-Hans":
+        return `${computer} 目前使用 SSH。迁移后，已有任务会在本机连接，不再使用这条 SSH 连接。`;
+      case "zh-Hant":
+        return `${computer} 目前使用 SSH。移動後，現有任務會在本機連線，不再使用這條 SSH 連線。`;
+      case "en-XA":
+        return `[${computer} ûšéš ŠŠĤ ñöŵ. Åƒţéŕ ţĥé ɱöṽé, îţš éẋîšţîñĝ ţášķš çöññéçţ ļöçáļļý ŵîţĥöûţ ţĥáţ ŠŠĤ çöññéçţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ uses SSH now. After the move, its existing tasks connect locally without that SSH connection.‬`;
+    }
+    return `${computer} uses SSH now. After the move, its existing tasks connect locally without that SSH connection.`;
+  }
   function devicesMoveGiveAddress() {
     switch (currentLanguage()) {
       case "ar":
@@ -210745,6 +210777,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesJoinYourAccount,
     devicesKeepsOwnCopy,
     devicesMoveCheckAddress,
+    devicesMoveDestinationSsh,
     devicesMoveGiveAddress,
     devicesMoveGivenAddressReached,
     devicesMoveLookOff,
@@ -216761,6 +216794,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesJoinYourAccount": [],
     "devicesKeepsOwnCopy": [],
     "devicesMoveCheckAddress": [],
+    "devicesMoveDestinationSsh": ["computer"],
     "devicesMoveGiveAddress": [],
     "devicesMoveGivenAddressReached": ["address", "name"],
     "devicesMoveLookOff": [],
@@ -231447,6 +231481,8 @@ ${FRAME_KEYBOARD_SCRIPT}
      * a device that joined before the home recorded it.
      */
     onThisMac: boolean().optional(),
+    /** This paired work service runs beside its own home, which represents it in the map. */
+    homeWork: literal(true).optional(),
     /**
      * The address its person added it at over Remote Login, such as
      * `sam@mini.local` (docs/devices.md, "Adding a computer by its address"): the

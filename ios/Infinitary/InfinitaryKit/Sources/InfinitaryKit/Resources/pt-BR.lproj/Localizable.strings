@@ -1605,6 +1605,7 @@
 "devicesJoinYourAccount" = "Sua conta";
 "devicesKeepsOwnCopy" = "Executa sua própria cópia do Infinitary";
 "devicesMoveCheckAddress" = "Verificar";
+"devicesMoveDestinationSsh" = "%1$@ usa SSH agora. Depois da mudança, as tarefas existentes se conectarão localmente, sem essa conexão SSH.";
 "devicesMoveGiveAddress" = "Informar outro endereço";
 "devicesMoveGivenAddressReached" = "%2$@ respondeu em %1$@. Após a transferência, seus dispositivos tentarão este endereço primeiro.";
 "devicesMoveLookOff" = "Seu imediato não pode procurar espaço enquanto o manual Computer cleanup estiver desligado. Ligue-o primeiro em Ajustes, Manuais.";

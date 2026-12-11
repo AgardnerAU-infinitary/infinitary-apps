@@ -175,7 +175,7 @@ export function outgoingHomeMove(
     computer: (deviceId) => {
       const device = services.computers.list().find((each) => each.id === deviceId);
       // Named as its row in Settings, Devices names it.
-      return device
+      return device && !device.homeWork
         ? {
             name: deviceLabel(device),
             shown: wordedDeviceLabel(device),

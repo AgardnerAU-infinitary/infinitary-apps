@@ -318,6 +318,8 @@ export type HomeLinkOptions = {
    * new addresses and number were taken, before the device dials there.
    */
   onMoved?: (moved: HomeMoved) => void;
+  /** The destination's worker alone can confirm the same home installed beside it. */
+  movedHere?: (moved: HomeMoved) => DeviceGrant | null;
   now?: () => number;
   /** Waits between attempts while the home is out of reach; the last repeats. */
   retryMs?: readonly number[];
@@ -1097,7 +1099,11 @@ export class HomeLink {
     const moved = read.data;
     this.heardNumber(moved.homeNumber);
     const [at, ...also] = moved.addresses;
-    if (at && this.grant.via !== "ssh") {
+    const local = moved.to === this.grant.deviceId && this.options.movedHere?.(moved);
+    if (local) {
+      this.grant = local;
+      this.reachedAt = local.at;
+    } else if (at && this.grant.via !== "ssh") {
       this.grant = { ...this.grant, at, also };
       this.reachedAt = at;
       try {

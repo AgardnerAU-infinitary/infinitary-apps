@@ -2183,6 +2183,7 @@
     <string name="devicesJoinYourAccount">حسابك</string>
     <string name="devicesKeepsOwnCopy">يشغّل نسخة خاصة به من Infinitary</string>
     <string name="devicesMoveCheckAddress">تحقّق</string>
+    <string name="devicesMoveDestinationSsh">يستخدم %1$s اتصال SSH الآن. بعد النقل، ستتصل مهامه الحالية محليًا من دون اتصال SSH هذا.</string>
     <string name="devicesMoveGiveAddress">إدخال عنوان آخر</string>
     <string name="devicesMoveGivenAddressReached">استجاب %2$s على العنوان %1$s. ستجرّب أجهزتك هذا العنوان أولًا بعد النقل.</string>
     <string name="devicesMoveLookOff">لا يستطيع نائب القبطان البحث عن مساحة ما دام دليل التشغيل Computer cleanup متوقفًا. شغّله أولًا من الإعدادات، أدلة التشغيل.</string>

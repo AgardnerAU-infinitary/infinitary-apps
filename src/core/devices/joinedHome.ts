@@ -1,5 +1,5 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { colorThemeSchema } from "@shared/colorThemes";
 import { COMPUTER } from "@shared/deviceNames";
 import {
@@ -23,7 +23,9 @@ import {
   themeSchema,
 } from "@shared/preferences";
 import { z } from "zod";
+import { LOOPBACK_ADDRESS } from "../connection/addresses";
 import {
+  FIRST_HOME_NUMBER,
   type HeardTakeOver,
   HOME_NUMBER_FILE,
   HOME_TAKE_OVER_FILE,
@@ -32,7 +34,7 @@ import {
   writeHeardTakeOver,
   writeHomeNumber,
 } from "./homeNumber";
-import { writePrivate } from "./identity";
+import { ownHomePin, writePrivate } from "./identity";
 
 /**
  * What an app that controls Firstmate on another Mac keeps (docs/view.md):
@@ -330,12 +332,29 @@ export class JoinedHome {
    * The other Mac answers at another address now (docs/devices.md, "Finding
    * the home again"): the grant dials there from now on, with the same key,
    * name and joining time. With `via`, it reaches that Mac only through that
-   * Mac's own SSH connection from now on; nothing takes that away.
+   * Mac's own SSH connection until a confirmed move brings the home here.
    */
   dialAt(at: string, via?: DeviceGrant["via"]): void {
     const joined = this.read();
     if (!joined || (joined.grant.at === at && (!via || joined.grant.via === via))) return;
     this.writeHome({ ...joined, grant: { ...joined.grant, at, ...(via ? { via } : {}) } });
+  }
+
+  /** Only the confirmed destination replaces its tunnel, and only with loopback, never an advertised address. */
+  moveWorkHere(move: { to: string; homeNumber: number }, port: number): DeviceGrant | null {
+    const home = dirname(this.dir);
+    if (
+      move.homeNumber <= FIRST_HOME_NUMBER ||
+      readHomeNumber(join(home, "devices")) !== move.homeNumber
+    )
+      return null;
+    const joined = this.read();
+    if (!joined || move.to !== joined.grant.deviceId || joined.grant.homeKey !== ownHomePin(home))
+      return null;
+    const { via: _via, also: _also, ...kept } = joined.grant;
+    const grant = { ...kept, at: `${LOOPBACK_ADDRESS}:${port}` };
+    this.writeHome({ ...joined, grant });
+    return grant;
   }
 
   /**

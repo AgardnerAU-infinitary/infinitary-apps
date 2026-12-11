@@ -15923,6 +15923,10 @@
             "onThisMac": {
               "type": "boolean"
             },
+            "homeWork": {
+              "type": "boolean",
+              "const": true
+            },
             "remoteLogin": {
               "type": "string",
               "minLength": 1,
@@ -16598,6 +16602,10 @@
               },
               "onThisMac": {
                 "type": "boolean"
+              },
+              "homeWork": {
+                "type": "boolean",
+                "const": true
               },
               "remoteLogin": {
                 "type": "string",
@@ -17743,6 +17751,10 @@
               },
               "onThisMac": {
                 "type": "boolean"
+              },
+              "homeWork": {
+                "type": "boolean",
+                "const": true
               },
               "remoteLogin": {
                 "type": "string",
@@ -20590,6 +20602,10 @@
           "onThisMac": {
             "type": "boolean"
           },
+          "homeWork": {
+            "type": "boolean",
+            "const": true
+          },
           "remoteLogin": {
             "type": "string",
             "minLength": 1,
@@ -21243,6 +21259,10 @@
           "onThisMac": {
             "type": "boolean"
           },
+          "homeWork": {
+            "type": "boolean",
+            "const": true
+          },
           "remoteLogin": {
             "type": "string",
             "minLength": 1,
@@ -21809,6 +21829,10 @@
           },
           "onThisMac": {
             "type": "boolean"
+          },
+          "homeWork": {
+            "type": "boolean",
+            "const": true
           },
           "remoteLogin": {
             "type": "string",
@@ -22730,6 +22754,10 @@
               },
               "onThisMac": {
                 "type": "boolean"
+              },
+              "homeWork": {
+                "type": "boolean",
+                "const": true
               },
               "remoteLogin": {
                 "type": "string",
@@ -168251,6 +168279,10 @@
             },
             "onThisMac": {
               "type": "boolean"
+            },
+            "homeWork": {
+              "type": "boolean",
+              "const": true
             },
             "remoteLogin": {
               "type": "string",

@@ -700,6 +700,8 @@ export const deviceViewSchema = z.strictObject({
    * a device that joined before the home recorded it.
    */
   onThisMac: z.boolean().optional(),
+  /** This paired work service runs beside its own home, which represents it in the map. */
+  homeWork: z.literal(true).optional(),
   /**
    * The address its person added it at over Remote Login, such as
    * `sam@mini.local` (docs/devices.md, "Adding a computer by its address"): the

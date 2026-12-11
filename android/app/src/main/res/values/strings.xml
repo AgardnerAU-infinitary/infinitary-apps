@@ -1895,6 +1895,7 @@
     <string name="devicesJoinYourAccount">Your account</string>
     <string name="devicesKeepsOwnCopy">Runs a copy of Infinitary of its own</string>
     <string name="devicesMoveCheckAddress">Check</string>
+    <string name="devicesMoveDestinationSsh">%1$s uses SSH now. After the move, its existing tasks connect locally without that SSH connection.</string>
     <string name="devicesMoveGiveAddress">Give another address</string>
     <string name="devicesMoveGivenAddressReached">%2$s answered at %1$s. Your devices will try this address first after the move.</string>
     <string name="devicesMoveLookOff">Your first mate cannot look for space while the Computer cleanup runbook is off. Turn it on in Settings, Runbooks, first.</string>

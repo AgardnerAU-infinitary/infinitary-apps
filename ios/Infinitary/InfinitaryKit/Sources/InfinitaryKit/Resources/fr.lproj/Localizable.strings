@@ -1605,6 +1605,7 @@
 "devicesJoinYourAccount" = "Votre compte";
 "devicesKeepsOwnCopy" = "Exécute sa propre copie d’Infinitary";
 "devicesMoveCheckAddress" = "Vérifier";
+"devicesMoveDestinationSsh" = "%1$@ utilise actuellement SSH. Après le déplacement, ses tâches existantes se connecteront localement, sans cette connexion SSH.";
 "devicesMoveGiveAddress" = "Indiquer une autre adresse";
 "devicesMoveGivenAddressReached" = "%2$@ a répondu à l’adresse %1$@. Après le transfert, vos appareils essaieront cette adresse en premier.";
 "devicesMoveLookOff" = "Votre second ne peut pas chercher d’espace tant que la procédure Computer cleanup est désactivée. Activez-la d’abord dans Réglages, Procédures.";

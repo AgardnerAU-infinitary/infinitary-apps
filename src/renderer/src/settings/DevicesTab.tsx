@@ -92,7 +92,7 @@ import {
   useSetups,
 } from "./devicesState";
 import type { DevicePanelMake } from "./devicesWords";
-import { thisFacts, useOwnComputerNames } from "./ownComputerNames";
+import { thisFacts, useOtherDevices, useOwnComputerNames } from "./ownComputerNames";
 import { SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
 import { useManagedPolicyRead } from "./useManagedPolicy";
 
@@ -1313,7 +1313,8 @@ export function DevicesTabView(
     ),
     homePlace: fromAView ? here(HERE.this) : m.placeThisComputer(),
   };
-  const { devices, addresses, busy, problem } = props;
+  const { addresses, busy, problem } = props;
+  const devices = useOtherDevices(props.devices);
   const firewall = homeFirewallOf(addresses);
   const homeMove = useHomeMove(devices);
   const reveal = usePanelReveal(props);
@@ -1710,7 +1711,7 @@ export function DevicesTabView(
             </button>
           ))}
         {props.adding
-          .filter((mac) => !devices.some((device) => device.id === mac.deviceId))
+          .filter((mac) => !props.devices.some((device) => device.id === mac.deviceId))
           .map((mac) => (
             <AddingRow key={mac.address} mac={mac} />
           ))}

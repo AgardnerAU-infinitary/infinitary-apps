@@ -1823,6 +1823,7 @@
     <string name="devicesJoinYourAccount">你的帳號</string>
     <string name="devicesKeepsOwnCopy">正在執行自己的 Infinitary 副本</string>
     <string name="devicesMoveCheckAddress">檢查</string>
+    <string name="devicesMoveDestinationSsh">%1$s 目前使用 SSH。移動後，現有任務會在本機連線，不再使用這條 SSH 連線。</string>
     <string name="devicesMoveGiveAddress">輸入另一個位址</string>
     <string name="devicesMoveGivenAddressReached">%2$s 已在 %1$s 回應。移轉後，你的裝置會先嘗試此位址。</string>
     <string name="devicesMoveLookOff">Computer cleanup 作業手冊關閉時，你的大副無法查找可騰出的空間。請先在 設定、作業手冊 中開啟它。</string>

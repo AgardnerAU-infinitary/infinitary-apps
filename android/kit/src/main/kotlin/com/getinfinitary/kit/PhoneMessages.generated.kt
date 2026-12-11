@@ -1682,6 +1682,7 @@ object PhoneMessages {
     fun `devicesJoinYourAccount`(): String = PhoneWords.format("devicesJoinYourAccount", listOf())
     fun `devicesKeepsOwnCopy`(): String = PhoneWords.format("devicesKeepsOwnCopy", listOf())
     fun `devicesMoveCheckAddress`(): String = PhoneWords.format("devicesMoveCheckAddress", listOf())
+    fun `devicesMoveDestinationSsh`(`computer`: String): String = PhoneWords.format("devicesMoveDestinationSsh", listOf(`computer`))
     fun `devicesMoveGiveAddress`(): String = PhoneWords.format("devicesMoveGiveAddress", listOf())
     fun `devicesMoveGivenAddressReached`(`address`: String, `name`: String): String = PhoneWords.format("devicesMoveGivenAddressReached", listOf(`address`, `name`))
     fun `devicesMoveLookOff`(): String = PhoneWords.format("devicesMoveLookOff", listOf())

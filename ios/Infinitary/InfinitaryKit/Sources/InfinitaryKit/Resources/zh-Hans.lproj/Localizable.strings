@@ -1605,6 +1605,7 @@
 "devicesJoinYourAccount" = "你的账户";
 "devicesKeepsOwnCopy" = "正在运行自己的 Infinitary 副本";
 "devicesMoveCheckAddress" = "检查";
+"devicesMoveDestinationSsh" = "%1$@ 目前使用 SSH。迁移后，已有任务会在本机连接，不再使用这条 SSH 连接。";
 "devicesMoveGiveAddress" = "输入另一个地址";
 "devicesMoveGivenAddressReached" = "%2$@ 已在 %1$@ 响应。迁移后，你的设备会先尝试此地址。";
 "devicesMoveLookOff" = "Computer cleanup 操作手册关闭时，你的大副无法查找可腾出的空间。请先在 设置、操作手册 中打开它。";

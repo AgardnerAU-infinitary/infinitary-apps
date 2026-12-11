@@ -172,6 +172,7 @@
   "devicesJoinYourAccount": "Dein Konto",
   "devicesKeepsOwnCopy": "Verwendet eine eigene Kopie von Infinitary",
   "devicesMoveCheckAddress": "Prüfen",
+  "devicesMoveDestinationSsh": "{computer} verwendet jetzt SSH. Nach dem Umzug verbinden sich die vorhandenen Aufgaben lokal, ohne diese SSH-Verbindung.",
   "devicesMoveGiveAddress": "Andere Adresse eingeben",
   "devicesMoveGivenAddressReached": "{name} hat unter {address} geantwortet. Nach dem Umzug versuchen deine Geräte es zuerst mit dieser Adresse.",
   "devicesMoveLookOff": "Dein erster Offizier kann nicht nach Platz suchen, solange der Leitfaden Computer cleanup aus ist. Schalte ihn zuerst unter Einstellungen, Leitfäden ein.",

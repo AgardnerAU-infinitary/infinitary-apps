@@ -1680,6 +1680,7 @@
   {"said":{"m":"devicesJoinYourAccount"},"words":"Your account"},
   {"said":{"m":"devicesKeepsOwnCopy"},"words":"Runs a copy of Infinitary of its own"},
   {"said":{"m":"devicesMoveCheckAddress"},"words":"Check"},
+  {"said":{"m":"devicesMoveDestinationSsh","a":{"computer":"‹computer›"}},"words":"‹computer› uses SSH now. After the move, its existing tasks connect locally without that SSH connection."},
   {"said":{"m":"devicesMoveGiveAddress"},"words":"Give another address"},
   {"said":{"m":"devicesMoveGivenAddressReached","a":{"address":"‹address›","name":"‹name›"}},"words":"‹name› answered at ‹address›. Your devices will try this address first after the move."},
   {"said":{"m":"devicesMoveLookOff"},"words":"Your first mate cannot look for space while the Computer cleanup runbook is off. Turn it on in Settings, Runbooks, first."},

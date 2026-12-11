@@ -1895,6 +1895,7 @@
     <string name="devicesJoinYourAccount">Dein Konto</string>
     <string name="devicesKeepsOwnCopy">Verwendet eine eigene Kopie von Infinitary</string>
     <string name="devicesMoveCheckAddress">Prüfen</string>
+    <string name="devicesMoveDestinationSsh">%1$s verwendet jetzt SSH. Nach dem Umzug verbinden sich die vorhandenen Aufgaben lokal, ohne diese SSH-Verbindung.</string>
     <string name="devicesMoveGiveAddress">Andere Adresse eingeben</string>
     <string name="devicesMoveGivenAddressReached">%2$s hat unter %1$s geantwortet. Nach dem Umzug versuchen deine Geräte es zuerst mit dieser Adresse.</string>
     <string name="devicesMoveLookOff">Dein erster Offizier kann nicht nach Platz suchen, solange der Leitfaden Computer cleanup aus ist. Schalte ihn zuerst unter Einstellungen, Leitfäden ein.</string>

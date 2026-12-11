@@ -172,6 +172,7 @@
   "devicesJoinYourAccount": "Your account",
   "devicesKeepsOwnCopy": "Runs a copy of Infinitary of its own",
   "devicesMoveCheckAddress": "Check",
+  "devicesMoveDestinationSsh": "{computer} uses SSH now. After the move, its existing tasks connect locally without that SSH connection.",
   "devicesMoveGiveAddress": "Give another address",
   "devicesMoveGivenAddressReached": "{name} answered at {address}. Your devices will try this address first after the move.",
   "devicesMoveLookOff": "Your first mate cannot look for space while the Computer cleanup runbook is off. Turn it on in Settings, Runbooks, first.",

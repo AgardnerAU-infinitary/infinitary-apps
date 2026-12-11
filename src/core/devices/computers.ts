@@ -306,6 +306,7 @@ export class Computers {
       return {
         ...device,
         inReach,
+        ...(device.id === this.options.homeWorkId ? { homeWork: true as const } : {}),
         ...(otherVersion ? { otherVersion } : {}),
         // On this computer's version, its work's version is said as it is.
         ...(version?.app && !otherVersion ? { workVersion: version.app } : {}),

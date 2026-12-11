@@ -555,12 +555,14 @@ export class OutgoingHomeMove {
     if (signIns.length)
       gaps.push({ id: "sign-ins", level: "notes", text: words.signInAgain(name, signIns) });
     for (const computer of this.host.sshComputers())
-      if (computer.id !== deviceId)
-        gaps.push({
-          id: `ssh-${computer.id}`.slice(0, 64),
-          level: "notes",
-          text: words.overSsh(computer.name, name),
-        });
+      gaps.push({
+        id: `ssh-${computer.id}`.slice(0, 64),
+        level: "notes",
+        text:
+          computer.id === deviceId
+            ? words.destinationSsh(shown)
+            : words.overSsh(computer.name, name),
+      });
     if (this.host.secretsKept()) {
       const moving = this.host.moveSecrets;
       if (this.host.secretsGoTo?.(deviceId)) secrets = "copy";

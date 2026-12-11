@@ -178,6 +178,7 @@
   "devicesJoinYourAccount": "Ваш аккаунт",
   "devicesKeepsOwnCopy": "Запускает собственную копию Infinitary",
   "devicesMoveCheckAddress": "Проверить",
+  "devicesMoveDestinationSsh": "Сейчас {computer} использует SSH. После переноса существующие задачи будут подключаться локально, без этого SSH-соединения.",
   "devicesMoveGiveAddress": "Указать другой адрес",
   "devicesMoveGivenAddressReached": "Компьютер {name} ответил по адресу {address}. После переноса ваши устройства сначала попробуют этот адрес.",
   "devicesMoveLookOff": "Старпом не может искать место, пока руководство «Очистка компьютера» выключено. Сначала включите его в разделе Настройки → Руководства.",

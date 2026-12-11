@@ -75,7 +75,7 @@ export function startHelperUpdates({
   dataDir: string;
   log: (line: string) => void;
   say: (lines: readonly string[]) => void;
-  place: ReturnType<typeof homePlace>;
+  place: () => ReturnType<typeof homePlace>;
   name: () => string | null;
   onHomeMac: () => boolean | null;
   dialing: () => DeviceGrant;
@@ -184,7 +184,7 @@ export function startHelperUpdates({
       progress = { received: 0, state: "idle" };
       return answer;
     }
-    say(helperWords.updated(place, name(), answer.restarts));
+    say(helperWords.updated(place(), name(), answer.restarts));
     // The answer is written before the connection closes.
     endAfterAnswer("updated");
     return answer;
@@ -272,7 +272,7 @@ export function startHelperUpdates({
     afterUpdate = afterRun;
     updating = Promise.resolve(got);
     downloaded = { restarts: answer.restarts };
-    say(helperWords.updated(place, name(), answer.restarts));
+    say(helperWords.updated(place(), name(), answer.restarts));
     endAfterAnswer("updated");
     return answer;
   };
@@ -325,7 +325,7 @@ export function startHelperUpdates({
     const { afterRun, restarts } = built;
     afterUpdate = afterRun;
     // Kept true: this run ends now, and starts no other update.
-    say(helperWords.updated(place, name(), restarts));
+    say(helperWords.updated(place(), name(), restarts));
     // The answer is written before the connection closes.
     endAfterAnswer("updated");
     return { restarts };
@@ -375,7 +375,7 @@ export function startHelperUpdates({
       { background: options.background ?? null },
       readInstalled(dataDir).service,
     );
-    say(helperWords.updated(place, name(), restarts));
+    say(helperWords.updated(place(), name(), restarts));
     // Kept true: the program on disk is the new one, and this run starts no other update.
     if (restarts) endAfterAnswer("updated");
     return { restarts };

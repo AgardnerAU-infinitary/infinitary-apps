@@ -195,6 +195,11 @@ A link the new home refuses after the yes leaves this computer joined to nothing
 
 ## Through the home's SSH
 
+When the home moves onto this worker, the move notice names its device ID.
+The worker checks the installed home’s pin and number before replacing the tunnel with loopback.
+The existing pairing, permissions and placed work stay the same.
+Other SSH workers do not follow the move’s advertised addresses.
+
 A home may reach this computer only through its own SSH connection to it (`docs/devices.md`, "Through the home's SSH").
 Its grant then says `via: "ssh"`, and the run never dials the grant's address: it dials the private socket that connection forwards here now, which the connection keeps in `route.json` (`HomeRoute`, `src/core/helper/route.ts`).
 

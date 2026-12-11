@@ -1823,6 +1823,7 @@
     <string name="devicesJoinYourAccount">アカウント</string>
     <string name="devicesKeepsOwnCopy">専用の Infinitary のコピーで実行中</string>
     <string name="devicesMoveCheckAddress">確認</string>
+    <string name="devicesMoveDestinationSsh">現在、%1$s は SSH を使用しています。移動後、既存のタスクはこの SSH 接続を使わず、ローカルで接続します。</string>
     <string name="devicesMoveGiveAddress">別のアドレスを入力</string>
     <string name="devicesMoveGivenAddressReached">%2$s が %1$s で応答しました。移動後、デバイスはこのアドレスを最初に試します。</string>
     <string name="devicesMoveLookOff">Computer cleanup ランブックがオフの間は、一等航海士は空き容量を探せません。先に 設定、ランブック でオンにしてください。</string>

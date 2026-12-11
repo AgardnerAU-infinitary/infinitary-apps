@@ -1605,6 +1605,7 @@
 "devicesJoinYourAccount" = "アカウント";
 "devicesKeepsOwnCopy" = "専用の Infinitary のコピーで実行中";
 "devicesMoveCheckAddress" = "確認";
+"devicesMoveDestinationSsh" = "現在、%1$@ は SSH を使用しています。移動後、既存のタスクはこの SSH 接続を使わず、ローカルで接続します。";
 "devicesMoveGiveAddress" = "別のアドレスを入力";
 "devicesMoveGivenAddressReached" = "%2$@ が %1$@ で応答しました。移動後、デバイスはこのアドレスを最初に試します。";
 "devicesMoveLookOff" = "Computer cleanup ランブックがオフの間は、一等航海士は空き容量を探せません。先に 設定、ランブック でオンにしてください。";

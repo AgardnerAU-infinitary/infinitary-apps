@@ -184,6 +184,7 @@
   "devicesJoinYourAccount": "حسابك",
   "devicesKeepsOwnCopy": "يشغّل نسخة خاصة به من Infinitary",
   "devicesMoveCheckAddress": "تحقّق",
+  "devicesMoveDestinationSsh": "يستخدم {computer} اتصال SSH الآن. بعد النقل، ستتصل مهامه الحالية محليًا من دون اتصال SSH هذا.",
   "devicesMoveGiveAddress": "إدخال عنوان آخر",
   "devicesMoveGivenAddressReached": "استجاب {name} على العنوان {address}. ستجرّب أجهزتك هذا العنوان أولًا بعد النقل.",
   "devicesMoveLookOff": "لا يستطيع نائب القبطان البحث عن مساحة ما دام دليل التشغيل Computer cleanup متوقفًا. شغّله أولًا من الإعدادات، أدلة التشغيل.",
