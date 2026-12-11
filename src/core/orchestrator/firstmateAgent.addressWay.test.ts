@@ -38,6 +38,8 @@ describe("FirstmateAgent: the way to add a computer", () => {
         "inf:standby:list": { standbys: [] },
         // Offering to add a computer first reads whether an organization turned off remote access.
         "inf:policy:get": UNMANAGED,
+        // A home with Hooks off, as at first (docs/hooks.md).
+        "inf:settings:hooks:get": { enabled: false, rows: [], written: [] },
       };
       agent.bindAppDispatch(async (channel) => (nothingYet[channel] ?? {}) as never);
       await agent.converse("add my mini");
