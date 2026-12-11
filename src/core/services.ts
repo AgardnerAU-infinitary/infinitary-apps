@@ -149,6 +149,7 @@ import { keptRunningAt } from "./tasks/keptRunning";
 import { leftoverProgramsAt } from "./tasks/leftoverPrograms";
 import { TaskService } from "./tasks/taskService";
 import { WorkPresentation } from "./tasks/workPresentation";
+import { startTerminalSteps } from "./terminalStep/startTerminalSteps";
 import { channelPolicyOf } from "./update/channelLock";
 import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { createInstalledUpdateChecker } from "./update/updateChecker";
@@ -1344,6 +1345,8 @@ export async function createServices(
     firstmate.notifyOp(wake, "agent");
   });
   homeDevices.cardAdds.attach((wake) => firstmate.notifyOp(wake, "agent"));
+  const terminalStepsUse = { homeName, tasks, supervisor, devices, workDevices, standIns };
+  startTerminalSteps({ ...terminalStepsUse, tell: (wake) => firstmate.notifyOp(wake, "agent") });
   const observeFseventsd = startHomeFseventsd({
     homeName,
     app: host.app,

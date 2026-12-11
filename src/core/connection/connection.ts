@@ -56,6 +56,7 @@ import {
 } from "@shared/ipc";
 import { HOME_GOODBYE_LIVE, HOME_ROUTES_LIVE } from "@shared/standby";
 import type { TaskBrowserFrame } from "@shared/taskBrowser";
+import { TERMINAL_HOME_ID } from "@shared/terminalStep";
 import { WebSocket, WebSocketServer } from "ws";
 import type { BrowserViewer } from "../browser/browserViews";
 import { createKeyIdentity } from "../devices/identity";
@@ -116,6 +117,12 @@ import { FIRST_REQUEST_ID, OrderTooLongError } from "./orderFrame";
 import { answerPair } from "./pairRequest";
 import { reposFor } from "./projectFileCompatibility";
 import { readBody } from "./requestBody";
+import {
+  carriesTerminalStep,
+  TERMINAL_STEP,
+  type TerminalStepReads,
+  terminalStepFor,
+} from "./terminalStepCompatibility";
 import { webSearchServicesFor } from "./webSearchServicesCompatibility";
 
 /** A phone says how long its catch-up took (`catch-up-shown.md`). */
@@ -182,6 +189,33 @@ const DRAFTS_CHANNEL = "inf:cards:draft";
  */
 export const LOCAL_CLIENT = "local";
 const LOCAL_DEVICE: PairedDevice = { id: LOCAL_CLIENT, kind: "view" };
+
+/**
+ * The computers a window stands in front of, for Run in Terminal
+ * (docs/required-actions.md, "A step that runs in your terminal"): the
+ * home's own window and a view on the home's Mac stand in front of the home;
+ * a paired window, of its own computer. A phone stands in front of none.
+ */
+function terminalReadsOf(client: {
+  device: PairedDevice;
+  changes: readonly string[] | undefined;
+  phone?: boolean;
+}): TerminalStepReads {
+  const local = client.device === LOCAL_DEVICE;
+  const here = client.phone
+    ? []
+    : local || client.device.onThisMac
+      ? [TERMINAL_HOME_ID, ...(local ? [] : [client.device.id])]
+      : [client.device.id];
+  return { reads: local || listsChange(client.changes, TERMINAL_STEP), here };
+}
+
+/** A pushed frame with its terminal steps as this window reads them. */
+function terminalStepPush(text: string, reads: TerminalStepReads): string {
+  if (!carriesTerminalStep(text)) return text;
+  const frame = JSON.parse(text);
+  return JSON.stringify({ ...frame, payload: terminalStepFor(frame.payload, reads) });
+}
 
 /**
  * What a connection in each role may ask (docs/devices.md): a view the
@@ -579,13 +613,16 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           if (client.welcomed && client.role === "view")
             send(
               client,
-              cardPushFor(
-                entry,
-                client.spelling,
-                client.cardReads,
-                client.sharedCards,
-                client.actionReads,
-                client.unreadLook,
+              terminalStepPush(
+                cardPushFor(
+                  entry,
+                  client.spelling,
+                  client.cardReads,
+                  client.sharedCards,
+                  client.actionReads,
+                  client.unreadLook,
+                ),
+                terminalReadsOf(client),
               ),
               { seq: entry.seq, channel, spelling: client.spelling },
             );
@@ -811,13 +848,16 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           client,
           replaced
             ? replacedFrame(entry.seq, channelIn(REPLACED_PUSH_CHANNEL, client.spelling))
-            : cardPushFor(
-                entry,
-                client.spelling,
-                client.cardReads,
-                client.sharedCards,
-                client.actionReads,
-                client.unreadLook,
+            : terminalStepPush(
+                cardPushFor(
+                  entry,
+                  client.spelling,
+                  client.cardReads,
+                  client.sharedCards,
+                  client.actionReads,
+                  client.unreadLook,
+                ),
+                terminalReadsOf(client),
               ),
           { seq: entry.seq, channel: replaced ? REPLACED_PUSH_CHANNEL : entry.channel, spelling },
         );
@@ -957,12 +997,11 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           channel === "inf:cards:list"
             ? legacyCardSnapshot(value, client.cardReads)
             : threadAnswerFor(channel, value, client.cardReads, client.sharedCards);
+        const kinds =
+          client.cardReads.fileKinds || !carriesFileKinds(channel) ? read : withoutFileKinds(read);
         reply({
           ok: true,
-          value:
-            client.cardReads.fileKinds || !carriesFileKinds(channel)
-              ? read
-              : withoutFileKinds(read),
+          value: client.role === "view" ? terminalStepFor(kinds, terminalReadsOf(client)) : kinds,
         });
       } catch (error) {
         reply({ ok: false, error: error instanceof Error ? error.message : String(error) });

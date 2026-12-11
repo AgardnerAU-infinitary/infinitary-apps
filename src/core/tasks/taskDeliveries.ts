@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import {
   AFTER_MERGE_TITLE_PREFIX,
   type AfterMergeShown,
@@ -64,6 +65,7 @@ import type {
   TaskDelivery,
   TaskRecord,
 } from "../storage/taskRecords";
+import { completionAllowed, TerminalComputerList } from "../terminalStep/terminalComputers";
 import { fileFirstmateSteps } from "./firstmateSteps";
 import { decideValidation, recordValidation } from "./liveValidation";
 import { keptStepTag, stepWaits } from "./stepWaits";
@@ -110,6 +112,8 @@ export type ChangeEvidenceUpdate = Partial<
  * actions the captain completes. Reached as `tasks.delivery`.
  */
 export class TaskDeliveries {
+  readonly terminalComputers = new TerminalComputerList();
+
   constructor(
     private readonly writer: TaskWriter,
     private readonly tasks: TaskService,
@@ -844,9 +848,12 @@ export class TaskDeliveries {
         )
       )
         throw new TaskGraphRefusal("The required action's prerequisites would form a cycle.");
+      const terminal = this.terminalComputers.refusal(action);
+      if (terminal) throw new TaskGraphRefusal(terminal);
       const incompatible = (other: RequiredAction) =>
         other.target !== action.target ||
         other.completion.kind !== action.completion.kind ||
+        !isDeepStrictEqual(other.terminal, action.terminal) ||
         (other.completion.kind === "device-version" &&
           action.completion.kind === "device-version" &&
           other.completion.deviceId !== action.completion.deviceId);
@@ -957,6 +964,8 @@ export class TaskDeliveries {
         cardId: `card-fm-required-action-${id}`,
         presentedGeneration: prior?.presentedGeneration ?? 0,
         activatedAt: prior?.activatedAt ?? this.writer.now(),
+        // A re-filing leaves a Run in Terminal still out on the step (`dropTerminalRun`).
+        ...(prior?.opened ? { opened: prior.opened } : {}),
       };
       this.writer.writeDeliveryRecords(id, { captainAction: state });
       const first = state.requirements[0]?.action;
@@ -1624,41 +1633,50 @@ export class TaskDeliveries {
     return next;
   }
 
-  /** "blocked" sends a shown step back to waiting for work it needs; the sweep shows it again. */
-  deferCaptainAction(id: string, state: "deferred" | "blocked" = "deferred"): void {
+  /**
+   * "blocked" waits for work it needs; `opened` marks a Run in Terminal still out, and a
+   * deferral keeps it, since only the run's own result or loss ends it (`dropTerminalRun`).
+   */
+  deferCaptainAction(id: string, to?: Pick<CaptainAction, "state" | "opened">): void {
     const action = this.tasks.get(id)?.delivery?.captainAction;
     if (!action || this.tasks.get(id)?.status !== "open") return;
-    this.writer.writeDeliveryRecords(id, { captainAction: { ...action, state } });
+    this.writer.writeDeliveryRecords(id, {
+      captainAction: { ...action, state: "deferred", ...to },
+    });
   }
 
-  /** Only the host's human button or a fresh typed observation can finish this operation. */
-  completeCaptainAction(id: string, generation: number, mode: "confirmed" | "checked"): boolean {
+  /**
+   * A Run in Terminal was heard or lost: only `opened` goes. The step keeps its state, so a
+   * step a wait marked blocked during the run is still shown once the wait clears.
+   */
+  dropTerminalRun(id: string): void {
+    const action = this.tasks.get(id)?.delivery?.captainAction;
+    if (!action?.opened) return;
+    const { opened: _heard, ...kept } = action;
+    this.writer.writeDeliveryRecords(id, { captainAction: kept });
+  }
+
+  /** Only the captain's button, a fresh typed observation or their terminal's exit 0 finish this. */
+  completeCaptainAction(
+    id: string,
+    generation: number,
+    mode: "confirmed" | "checked" | "ran",
+    ran?: { runId: string; computer: string },
+  ): boolean {
     return this.writer.write(() => {
       const action = this.tasks.get(id)?.delivery?.captainAction;
       if (!action || !this.captainActionReady(id) || action.generation !== generation) return false;
-      if (
-        mode === "confirmed" &&
-        (action.presentedGeneration !== generation ||
-          action.requirements.some(
-            (requirement) => requirement.action.completion.kind !== "manual",
-          ))
-      )
-        return false;
-      if (
-        mode === "checked" &&
-        action.requirements.some(
-          (requirement) => requirement.action.completion.kind !== "device-version",
-        )
-      )
-        return false;
-      const next: CaptainAction = { ...action, state: mode, completedAt: this.writer.now() };
+      if (!completionAllowed(action, generation, mode, ran)) return false;
+      const kept = mode === "ran" && ran ? { ran } : {};
+      const state = mode === "checked" ? "checked" : "confirmed";
+      const next: CaptainAction = { ...action, state, completedAt: this.writer.now(), ...kept };
       this.writer.writeDeliveryRecords(id, { captainAction: next });
       this.tasks.close(id, {
         status: "done",
         reason: "answered",
-        actor: mode === "confirmed" ? "captain" : "host",
+        actor: mode === "checked" ? "host" : "captain",
         text: captainActionResult(next),
-        data: { generation, requirements: action.requirements },
+        data: { generation, requirements: action.requirements, ...kept },
       });
       return true;
     })();

@@ -457,7 +457,7 @@ export class HoldRules {
           // i18n-exempt: an English timeline note, as a hold's own lines are
           `Its card waits for ${why}`,
         );
-        tasks.delivery.deferCaptainAction(step.id, "blocked");
+        tasks.delivery.deferCaptainAction(step.id, { state: "blocked" });
       },
       () => {},
     );

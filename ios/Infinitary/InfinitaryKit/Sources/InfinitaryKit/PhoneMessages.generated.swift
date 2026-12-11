@@ -983,6 +983,23 @@ public enum PhoneMessages {
     public static func `cardRequiredActionCrewBrowser`() -> String { PhoneWords.format("cardRequiredActionCrewBrowser", []) }
     public static func `cardRequiredActionNothingMerged`(`task`: String) -> String { PhoneWords.format("cardRequiredActionNothingMerged", [`task`]) }
     public static func `cardRequiredActionTagFound`(`tag`: String) -> String { PhoneWords.format("cardRequiredActionTagFound", [`tag`]) }
+    public static func `cardRequiredActionTerminalClosed`() -> String { PhoneWords.format("cardRequiredActionTerminalClosed", []) }
+    public static func `cardRequiredActionTerminalCompletes`() -> String { PhoneWords.format("cardRequiredActionTerminalCompletes", []) }
+    public static func `cardRequiredActionTerminalDeclined`() -> String { PhoneWords.format("cardRequiredActionTerminalDeclined", []) }
+    public static func `cardRequiredActionTerminalFolder`(`folder`: String) -> String { PhoneWords.format("cardRequiredActionTerminalFolder", [`folder`]) }
+    public static func `cardRequiredActionTerminalFolderEdits`() -> String { PhoneWords.format("cardRequiredActionTerminalFolderEdits", []) }
+    public static func `cardRequiredActionTerminalFolderMissing`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionTerminalFolderMissing", [`computer`]) }
+    public static func `cardRequiredActionTerminalFolderVersion`() -> String { PhoneWords.format("cardRequiredActionTerminalFolderVersion", []) }
+    public static func `cardRequiredActionTerminalIRanIt`() -> String { PhoneWords.format("cardRequiredActionTerminalIRanIt", []) }
+    public static func `cardRequiredActionTerminalNoTerminal`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionTerminalNoTerminal", [`computer`]) }
+    public static func `cardRequiredActionTerminalOlder`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionTerminalOlder", [`computer`]) }
+    public static func `cardRequiredActionTerminalOpen`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionTerminalOpen", [`computer`]) }
+    public static func `cardRequiredActionTerminalOpened`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionTerminalOpened", [`computer`]) }
+    public static func `cardRequiredActionTerminalRan`(`computer`: String, `exit`: String) -> String { PhoneWords.format("cardRequiredActionTerminalRan", [`computer`, `exit`]) }
+    public static func `cardRequiredActionTerminalRun`() -> String { PhoneWords.format("cardRequiredActionTerminalRun", []) }
+    public static func `cardRequiredActionTerminalUnknown`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionTerminalUnknown", [`computer`]) }
+    public static func `cardRequiredActionTerminalVersion`(`version`: String) -> String { PhoneWords.format("cardRequiredActionTerminalVersion", [`version`]) }
+    public static func `cardRequiredActionTerminalWhere`(`computers`: String) -> String { PhoneWords.format("cardRequiredActionTerminalWhere", [`computers`]) }
     public static func `cardRequiredActionWaits`(`task`: String) -> String { PhoneWords.format("cardRequiredActionWaits", [`task`]) }
     public static func `cardRequiredActionsLead`() -> String { PhoneWords.format("cardRequiredActionsLead", []) }
     public static func `cardReviewFinding`() -> String { PhoneWords.format("cardReviewFinding", []) }
@@ -6867,6 +6884,17 @@ public enum PhoneMessages {
     public static func `taskWaitOn`(`on`: String) -> String { PhoneWords.format("taskWaitOn", [`on`]) }
     public static func `taskWaitOnUntil`(`on`: String, `time`: String) -> String { PhoneWords.format("taskWaitOnUntil", [`on`, `time`]) }
     public static func `taskWaitOnUpdate`(`on`: String) -> String { PhoneWords.format("taskWaitOnUpdate", [`on`]) }
+    public static func `terminalStepClose`() -> String { PhoneWords.format("terminalStepClose", []) }
+    public static func `terminalStepCommand`() -> String { PhoneWords.format("terminalStepCommand", []) }
+    public static func `terminalStepExited`() -> String { PhoneWords.format("terminalStepExited", []) }
+    public static func `terminalStepFolder`(`folder`: String) -> String { PhoneWords.format("terminalStepFolder", [`folder`]) }
+    public static func `terminalStepFolderEdits`() -> String { PhoneWords.format("terminalStepFolderEdits", []) }
+    public static func `terminalStepFolderMissing`() -> String { PhoneWords.format("terminalStepFolderMissing", []) }
+    public static func `terminalStepFolderVersion`() -> String { PhoneWords.format("terminalStepFolderVersion", []) }
+    public static func `terminalStepFrom`(`title`: String) -> String { PhoneWords.format("terminalStepFrom", [`title`]) }
+    public static func `terminalStepNotRun`() -> String { PhoneWords.format("terminalStepNotRun", []) }
+    public static func `terminalStepPress`() -> String { PhoneWords.format("terminalStepPress", []) }
+    public static func `terminalStepVersion`(`version`: String) -> String { PhoneWords.format("terminalStepVersion", [`version`]) }
     public static func `trayOpen`() -> String { PhoneWords.format("trayOpen", []) }
     public static func `trayQuit`() -> String { PhoneWords.format("trayQuit", []) }
     public static func `uiButtonPending`() -> String { PhoneWords.format("uiButtonPending", []) }
@@ -8156,6 +8184,23 @@ extension PhoneWords {
         "cardRequiredActionCrewBrowser": [],
         "cardRequiredActionNothingMerged": ["task"],
         "cardRequiredActionTagFound": ["tag"],
+        "cardRequiredActionTerminalClosed": [],
+        "cardRequiredActionTerminalCompletes": [],
+        "cardRequiredActionTerminalDeclined": [],
+        "cardRequiredActionTerminalFolder": ["folder"],
+        "cardRequiredActionTerminalFolderEdits": [],
+        "cardRequiredActionTerminalFolderMissing": ["computer"],
+        "cardRequiredActionTerminalFolderVersion": [],
+        "cardRequiredActionTerminalIRanIt": [],
+        "cardRequiredActionTerminalNoTerminal": ["computer"],
+        "cardRequiredActionTerminalOlder": ["computer"],
+        "cardRequiredActionTerminalOpen": ["computer"],
+        "cardRequiredActionTerminalOpened": ["computer"],
+        "cardRequiredActionTerminalRan": ["computer", "exit"],
+        "cardRequiredActionTerminalRun": [],
+        "cardRequiredActionTerminalUnknown": ["computer"],
+        "cardRequiredActionTerminalVersion": ["version"],
+        "cardRequiredActionTerminalWhere": ["computers"],
         "cardRequiredActionWaits": ["task"],
         "cardRequiredActionsLead": [],
         "cardReviewFinding": [],
@@ -14040,6 +14085,17 @@ extension PhoneWords {
         "taskWaitOn": ["on"],
         "taskWaitOnUntil": ["on", "time"],
         "taskWaitOnUpdate": ["on"],
+        "terminalStepClose": [],
+        "terminalStepCommand": [],
+        "terminalStepExited": [],
+        "terminalStepFolder": ["folder"],
+        "terminalStepFolderEdits": [],
+        "terminalStepFolderMissing": [],
+        "terminalStepFolderVersion": [],
+        "terminalStepFrom": ["title"],
+        "terminalStepNotRun": [],
+        "terminalStepPress": [],
+        "terminalStepVersion": ["version"],
         "trayOpen": [],
         "trayQuit": [],
         "uiButtonPending": [],

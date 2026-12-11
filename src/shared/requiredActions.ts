@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { type PlanEvent, planEventSchema } from "./planEvent.ts";
 import type { PlanChain } from "./planParts";
+import { type RequiredActionTerminal, requiredActionTerminalSchema } from "./terminalStep.ts";
 
 const whyOnlyYou = z
   .string()
@@ -25,7 +26,9 @@ export const requiredActionWhenSchema: z.ZodType<RequiredActionWhen> = z.object(
 
 export type RequiredActionCompletion =
   | { kind: "manual"; label: string }
-  | { kind: "device-version"; deviceId: string; minVersion: string };
+  | { kind: "device-version"; deviceId: string; minVersion: string }
+  /** Exit 0 of the step's `terminal` command, run on the captain's Return, completes it. */
+  | { kind: "terminal" };
 const requiredActionCompletionSchema: z.ZodType<RequiredActionCompletion> = z.discriminatedUnion(
   "kind",
   [
@@ -35,6 +38,7 @@ const requiredActionCompletionSchema: z.ZodType<RequiredActionCompletion> = z.di
       deviceId: z.string().min(1).max(64),
       minVersion: z.string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/),
     }),
+    z.object({ kind: z.literal("terminal") }),
   ],
 );
 
@@ -54,6 +58,7 @@ export type RequiredActionShape = {
   when: z.ZodOptional<z.ZodType<RequiredActionWhen>>;
   site: z.ZodOptional<z.ZodString>;
   waits_for: z.ZodOptional<z.ZodType<PlanEvent>>;
+  terminal: z.ZodOptional<z.ZodType<RequiredActionTerminal>>;
 };
 
 /** Display-only obligations, never executable instructions or permission to run them. */
@@ -87,6 +92,11 @@ export const requiredActionSchema: z.ZodObject<RequiredActionShape, z.core.$stri
    * (docs/required-actions.md, "A step's waits"); start_plan watches for it.
    */
   waits_for: (planEventSchema as z.ZodType<PlanEvent>).optional(),
+  /**
+   * The exact command the step runs in the captain's own terminal, on their
+   * press and Return (docs/required-actions.md, "A step that runs in your terminal").
+   */
+  terminal: requiredActionTerminalSchema.optional(),
 });
 export const requiredActionsSchema = z.array(requiredActionSchema).max(20);
 // Kept cards and offers predate the reason; only authors of new steps must supply it.
@@ -184,6 +194,13 @@ export const captainActionSchema = z.object({
    * "A step's waits").
    */
   tag: z.object({ name: z.string(), inputs: z.string() }).optional(),
+  /** A terminal step the captain ran: which run exited 0, and on which computer. */
+  ran: z.object({ runId: z.string(), computer: z.string() }).optional(),
+  /**
+   * A Run in Terminal whose result the home still waits for. One left at a
+   * start can no longer arrive, so that start offers the step again.
+   */
+  opened: z.object({ runId: z.string(), computer: z.string() }).optional(),
 });
 export type CaptainAction = z.infer<typeof captainActionSchema>;
 export type RequiredActionOffer = {
@@ -197,7 +214,10 @@ export type RequiredActionOffer = {
 
 export function captainActionResult(action: CaptainAction): string {
   return action.state === "confirmed"
-    ? "Confirmed by you"
+    ? action.ran
+      ? // i18n-exempt: the task record's result line, as the other states' are
+        "Ran in your terminal"
+      : "Confirmed by you"
     : action.state === "checked"
       ? "Checked by your first mate"
       : action.state === "cancelled"
