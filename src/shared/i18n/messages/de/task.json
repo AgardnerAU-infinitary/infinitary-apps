@@ -92,6 +92,7 @@
   "taskQueueWaitTag": "Wartet auf ein Tag, das {tasks} enthält",
   "taskRecordCrashHeldGuidance": "Vielleicht hat genau dieser Zug die App zum Absturz gebracht, deshalb führt die App ihn nicht mehr aus und behält seine Nachricht. Dein erster Offizier entscheidet, ob er sie lenkt, in einem neuen Gespräch neu startet oder zu einem anderen Modell verschiebt.",
   "taskRecordCrashHeldNote": "Angehalten statt fortgesetzt, weil die App während ihres Zugs zweimal unerwartet beendet wurde.",
+  "taskRecordCrewRefusedNote": "Dein erster Offizier hat den Bericht dieser Aufgabe als Ablehnung ihres Kontos durch {provider} gelesen. Dieses Konto übernimmt keine neue Crew-Arbeit, und Crew-Arbeit, die schon darauf läuft, wartet, bis du es fortsetzt.",
   "taskRecordLeftBacklogHeldFirstmate": "Dein erster Offizier hat diese Aufgabe wieder aus dem Backlog gestartet. Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb bleibt der Zug angehalten, bis dein erster Offizier ihn lenkt, neu startet oder verschiebt.",
   "taskRecordLeftBacklogHeldYou": "Du hast diese Aufgabe wieder aus dem Backlog gestartet. Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb bleibt der Zug angehalten, bis dein erster Offizier ihn lenkt, neu startet oder verschiebt.",
   "taskStartWaitsTag": "{task} kann noch nicht starten: Sie startet, sobald eines der Tags ihres Projekts die gesamte zusammengeführte Arbeit enthält, auf die sie wartet.",

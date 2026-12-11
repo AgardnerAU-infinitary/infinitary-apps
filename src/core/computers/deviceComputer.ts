@@ -143,6 +143,8 @@ function setThere(signIns: DeviceSignIns, deviceId: string, change: AccountChang
       return signIns.setUseOn(deviceId, change.accountId, change.projects);
     case "allow-new-project":
       return signIns.allowNewProject(deviceId, change.accountId, change.projectId);
+    case "refusal":
+      return signIns.setRefusal(deviceId, change.accountId, change.refused);
     default:
       return signIns.setAccount(deviceId, change);
   }

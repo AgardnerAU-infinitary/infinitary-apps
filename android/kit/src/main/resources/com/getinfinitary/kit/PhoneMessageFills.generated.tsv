@@ -801,6 +801,12 @@ cardConsentUsesEvents	count,integration,names	count
 cardConsentUsesLine	integration,names	
 cardConsentUsesWhy	why	
 cardCreditsKeepWaiting		
+cardCrewRefusedHeld		
+cardCrewRefusedKeep		
+cardCrewRefusedMoved	provider,task	
+cardCrewRefusedResume		
+cardCrewRefusedStayed	provider,task	
+cardCrewRefusedTitle	account,provider	
 cardCrewmateAddFiles		
 cardCrewmateLog		
 cardCrewmateSendFailed		
@@ -6954,6 +6960,7 @@ taskQueueWaitSinceUnrecorded	wait
 taskQueueWaitTag	tasks	
 taskRecordCrashHeldGuidance		
 taskRecordCrashHeldNote		
+taskRecordCrewRefusedNote	provider	
 taskRecordLeftBacklogHeldFirstmate		
 taskRecordLeftBacklogHeldYou		
 taskStartWaitsTag	task	

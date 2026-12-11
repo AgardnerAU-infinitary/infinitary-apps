@@ -66,6 +66,12 @@ export type AccountChange =
   /** The projects it may serve, or null for All projects (docs/subscriptions-tab.md, "Use on"). */
   | { kind: "use-on"; accountId: string; projects: string[] | null }
   | { kind: "allow-new-project"; accountId: string; projectId: string }
+  /**
+   * Holds the account as its provider refused it, read by the first mate
+   * from a crewmate's report, or ends that refusal on the captain's word
+   * (docs/inbox.md, "A refusal in a crewmate's report").
+   */
+  | { kind: "refusal"; accountId: string; refused: boolean }
   /** Signs the computer out of the account; its row goes. */
   | { kind: "remove"; accountId: string };
 

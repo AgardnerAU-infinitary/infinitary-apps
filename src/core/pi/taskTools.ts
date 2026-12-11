@@ -118,6 +118,8 @@ export type TaskToolsDelegate = {
     model?: string;
     /** The answer to a task stuck at its provider: a fresh conversation, or the app's pick of another model. */
     unstick?: "restart" | "move";
+    /** With `unstick` move: the provider's words refusing the account, quoted from the crewmate's report. */
+    refusal?: string;
     speed?: import("@shared/crewSpeed").CrewSpeed | null;
     /** The reasoning effort the user named (override_reasoning); null inherits Models. */
     reasoning?: ReasoningChoice | null;
@@ -496,6 +498,13 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         stringEnum(["restart", "move"], {
           description:
             "Provider-stuck or crash-held tasks, or restart for one whose conversation is full: restart continues in a fresh conversation; move takes the app's pick on another provider.",
+        }),
+      ),
+      refusal: Type.Optional(
+        Type.String({
+          maxLength: 2000,
+          description:
+            "With unstick move, on any started task whose report you read as its provider refusing the account (a suspension, a disabled service): the provider's words, quoted. Holds that account, so no new crew work starts there and crew work already on it waits, until the captain resumes it on the card that quotes them, except the account you run on; never pauses a sign-in.",
         }),
       ),
       reasoning: Type.Optional(
@@ -887,6 +896,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.crew_speed !== undefined ? { speed: params.crew_speed } : {}),
         ...(params.override_model_id !== undefined ? { model: params.override_model_id } : {}),
         ...(params.unstick !== undefined ? { unstick: params.unstick } : {}),
+        ...(params.refusal !== undefined ? { refusal: params.refusal } : {}),
         ...(params.reasoning !== undefined ? { reasoning: params.reasoning } : {}),
         ...(params.placement_requirements !== undefined
           ? { placementRequirements: params.placement_requirements }

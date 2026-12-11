@@ -366,6 +366,21 @@ export class SignInHost {
         void this.report();
         return { ok: true };
       }
+      case "inf:sign-ins:hold-refused": {
+        const [hold] = request as SignInOrderRequest<"inf:sign-ins:hold-refused">;
+        this.ownAccount(hold.accountId);
+        // The home's routing reads the refusal from this computer's rows.
+        this.options.accounts.vault.noteCutOff(hold.accountId, { class: "refused" });
+        void this.report();
+        return { ok: true };
+      }
+      case "inf:sign-ins:try-again": {
+        const [attempt] = request as SignInOrderRequest<"inf:sign-ins:try-again">;
+        this.ownAccount(attempt.accountId);
+        this.options.accounts.vault.tryAgain(attempt.accountId);
+        void this.report();
+        return { ok: true };
+      }
       case "inf:sign-ins:pin": {
         const [pin] = request as SignInOrderRequest<"inf:sign-ins:pin">;
         if (pin.accountId !== null) this.ownAccount(pin.accountId);

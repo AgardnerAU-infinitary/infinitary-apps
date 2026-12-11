@@ -23133,6 +23133,20 @@ ${events}` : prompt;
       ])
     },
     /**
+     * Records that the provider refused one of that computer's own accounts
+     * (`AccountVault.noteCutOff` with `refused`), saved only there, from the
+     * contract change `computer-account-refusal`: the first mate read a
+     * crewmate's report as its provider's refusal. Its rows reach the home as
+     * that computer's sign-ins, whole, so the home routes no crew work there.
+     */
+    "inf:sign-ins:hold-refused": {
+      request: tuple([object({ accountId: string().min(1).max(256) })])
+    },
+    /** Ends a refusal on one of that computer's own accounts on the captain's word (`AccountVault.tryAgain`). */
+    "inf:sign-ins:try-again": {
+      request: tuple([object({ accountId: string().min(1).max(256) })])
+    },
+    /**
      * Check now in the allowance reader's sheet for one of that computer's
      * own accounts: runs the command once there and answers what it read,
      * saving nothing (the contract change `allowance-reader`).

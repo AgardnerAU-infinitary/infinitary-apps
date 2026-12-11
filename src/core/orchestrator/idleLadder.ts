@@ -40,6 +40,7 @@ import {
 import { keptMergeRestsNow } from "./mergeAuthorization";
 import { NextMove } from "./nextMove";
 import { recoveredWake, stillDownOnce, stillDownWake } from "./outageWakes";
+import { crewRefusedKeyOfCard } from "./refusedAccounts";
 import { type IdleRule, type IdleTurn, idleTurn, reworking, type Witnesses } from "./reportSort";
 import { wakeBuiltOn } from "./reportWakes";
 import { asksAbout } from "./reviewCard";
@@ -1024,6 +1025,24 @@ export class IdleLadder {
 
   checkCutOffs(): void {
     this.accountHolds.checkCutOffs();
+    this.withdrawEndedCrewHolds();
+  }
+
+  /**
+   * A crew hold's card names a refused cut-off; once none stands on its
+   * account - the card's Resume, the seat's own try-again, a new sign-in, a
+   * new client, or the account removed - the card says something no longer
+   * so, and comes down. An account not known yet is neither.
+   */
+  private withdrawEndedCrewHolds(): void {
+    const serveability = this.host.serveability;
+    if (!serveability) return;
+    for (const card of [...this.host.openCards()]) {
+      const accountKey = crewRefusedKeyOfCard(card.id);
+      if (accountKey === undefined || serveability.known?.(accountKey) === false) continue;
+      if (serveability.cutOff(accountKey)?.class === "refused") continue;
+      this.host.withdrawCard(card.id, "hold-ended");
+    }
   }
 
   accountOf(taskId: string): string | undefined {

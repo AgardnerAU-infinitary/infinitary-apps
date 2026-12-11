@@ -50,6 +50,7 @@ import type { InterruptSource } from "./crewRuntime";
 import type { PluginConsentHandler, ProjectSetupHandler } from "./crewSupervisorOptions";
 import { stallCardId } from "./idleLadder";
 import { awaitsGo } from "./readyGo";
+import { crewRefusedOf } from "./refusedAccounts";
 import { REQUIRED_ACTION_TERMINAL } from "./requiredActionCard";
 import { describeStatus } from "./settleService";
 import { planUnfiledWake } from "./startWakes";
@@ -297,9 +298,15 @@ export class HostOps {
       case "decline-offer":
         this.declineOffer?.(effect.arg);
         return {};
-      case "try-again":
-        if (effect.arg) this.core.hooks().tryAgain?.(effect.arg);
+      case "try-again": {
+        if (!effect.arg) return {};
+        // A crew hold's Resume ends the refusal it records; the seat's own
+        // refusal and spent allowance keep the seat's way back.
+        const held = crewRefusedOf(effect.arg);
+        if (held !== undefined) void this.core.turns.resumeRefused(held);
+        else this.core.hooks().tryAgain?.(effect.arg);
         return {};
+      }
       case "keep-going-on-credits":
         if (effect.arg) this.core.hooks().keepGoingOnCredits?.(effect.arg);
         return {};

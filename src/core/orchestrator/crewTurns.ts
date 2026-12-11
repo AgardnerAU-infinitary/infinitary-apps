@@ -1353,8 +1353,17 @@ export class CrewTurns {
     this.renewals.tellCrashHolds();
   }
 
-  unstick(taskId: string, how: "restart" | "move"): Promise<{ ok: boolean; text: string }> {
-    return this.renewals.unstick(taskId, how);
+  unstick(
+    taskId: string,
+    how: "restart" | "move",
+    refusal?: string,
+  ): Promise<{ ok: boolean; text: string }> {
+    return this.renewals.unstick(taskId, how, refusal);
+  }
+
+  /** A crew hold's Resume (`CrewRenewals.resumeRefused`). */
+  resumeRefused(accountKey: string): Promise<void> {
+    return this.renewals.resumeRefused(accountKey);
   }
 
   /**

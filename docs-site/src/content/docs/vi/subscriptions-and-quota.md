@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "d608133600d87806"
+    "0a5175a6617a3ed8"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -126,6 +126,7 @@ Trên máy Mac có ứng dụng hoặc IDE Antigravity nhưng chưa có Antigrav
 Một máy tính đã ghép nối chạy công việc cũng có thể dùng bản cài Antigravity và đăng nhập Google của chính nó.
 Chọn **Antigravity** dưới các nút **Thêm tài khoản** của máy tính đó sau khi cập nhật cả hai máy tính.
 Trước khi bạn đăng nhập, Infinitary cho thấy điều khoản của Google nói gì: điều khoản cho phép một ứng dụng khác chạy Antigravity mà không sửa đổi, chỉ các thủy thủ của bạn chạy trên đó, và nếu Google cho rằng một cách sử dụng vi phạm điều khoản, Google có thể tạm ngưng quyền truy cập Antigravity của bạn, và bạn có thể khiếu nại.
+Khi công việc của một thủy thủ quay về kèm lời từ chối của nhà cung cấp, như việc tạm ngưng đó, thuyền phó của bạn chuyển tác vụ sang nhà cung cấp khác và giữ tài khoản đó, nên không có công việc mới nào của thủy thủ đoàn bắt đầu ở đó và công việc đang có trên đó sẽ chờ; một thẻ trích lời nhà cung cấp, và **Tiếp tục công việc của thủy thủ đoàn ở đó** trên thẻ đó kết thúc việc giữ lại. Tài khoản mà chính thuyền phó của bạn đang chạy trên đó không bao giờ bị giữ theo cách này.
 Infinitary dùng tài khoản Google mà Antigravity CLI đang đăng nhập trên mỗi máy tính và không lưu đăng nhập riêng nào, nên không bao giờ thấy mật khẩu hay mã thông báo của bạn.
 Nếu Antigravity CLI chưa đăng nhập, **Đăng nhập bằng Google** sẽ bắt đầu đăng nhập riêng của nó: mở liên kết Google và dán mã vào Cài đặt, trên máy chính nếu đó là máy tính chạy công việc.
 Mỗi máy tính kết nối một tài khoản Antigravity, tài khoản này phải là gói Google AI của chính bạn, và hàng của nó hiển thị cấp gói và tên bạn đặt, không bao giờ hiển thị địa chỉ Google của bạn.

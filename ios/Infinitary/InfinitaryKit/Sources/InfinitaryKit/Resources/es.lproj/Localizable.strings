@@ -757,6 +757,12 @@
 "cardConsentUsesLine" = "Usa %1$@: %2$@";
 "cardConsentUsesWhy" = "Por qué, en sus palabras: “%1$@”";
 "cardCreditsKeepWaiting" = "Seguir esperando";
+"cardCrewRefusedHeld" = "No empieza trabajo nuevo de la tripulación en esta cuenta, y el que ya está en ella espera, hasta que la reanudes. Pausar o quitar la cuenta sigue en Ajustes.";
+"cardCrewRefusedKeep" = "Mantenerla retenida";
+"cardCrewRefusedMoved" = "Tu primer oficial interpretó el informe de %2$@ como un rechazo de esta cuenta por parte de %1$@ y movió la tarea a otro proveedor. El informe decía:";
+"cardCrewRefusedResume" = "Reanudar ahí el trabajo de la tripulación";
+"cardCrewRefusedStayed" = "Tu primer oficial interpretó el informe de %2$@ como un rechazo de esta cuenta por parte de %1$@. La tarea todavía no pudo pasar a otro proveedor. El informe decía:";
+"cardCrewRefusedTitle" = "%2$@ rechazó el trabajo de la tripulación en %1$@";
 "cardCrewmateAddFiles" = "Agregar archivos para el tripulante";
 "cardCrewmateLog" = "Las notas del tripulante";
 "cardCrewmateSendFailed" = "No se pudo enviar esta línea en este momento.";
@@ -6719,6 +6725,7 @@
 "taskQueueWaitTag" = "Esperando un tag que contenga %1$@";
 "taskRecordCrashHeldGuidance" = "Puede que su turno sea lo que tumbó la app, así que la app dejó de ejecutarlo y conserva su mensaje. Tu primer oficial está decidiendo si guiarla, reiniciarla en una conversación nueva o moverla a otro modelo.";
 "taskRecordCrashHeldNote" = "Retenida en lugar de continuar, porque la app se cerró de forma inesperada dos veces durante su turno.";
+"taskRecordCrewRefusedNote" = "Tu primer oficial interpretó el informe de esta tarea como un rechazo de su cuenta por parte de %1$@. Esa cuenta no recibe trabajo nuevo de la tripulación, y el que ya está en ella espera, hasta que la reanudes.";
 "taskRecordLeftBacklogHeldFirstmate" = "Tu primer oficial inició esta tarea de nuevo desde tus pendientes. La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.";
 "taskRecordLeftBacklogHeldYou" = "Iniciaste esta tarea de nuevo desde tus pendientes. La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.";
 "taskStartWaitsTag" = "Todavía no se puede iniciar %1$@: se inicia cuando uno de los tags de su proyecto contiene todo el trabajo fusionado que espera.";

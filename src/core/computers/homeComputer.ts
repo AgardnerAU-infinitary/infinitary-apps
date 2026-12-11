@@ -301,6 +301,10 @@ async function setHere(options: HomeComputerOptions, change: AccountChange): Pro
       vault.allowNewProject(change.accountId, change.projectId);
       modelsChanged(upkeep);
       return;
+    case "refusal":
+      if (change.refused) vault.noteCutOff(change.accountId, { class: "refused" });
+      else vault.tryAgain(change.accountId);
+      return;
     case "remove":
       return removeHere(options, change.accountId);
   }

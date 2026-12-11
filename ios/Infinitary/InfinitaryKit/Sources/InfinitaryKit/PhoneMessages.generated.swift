@@ -807,6 +807,12 @@ public enum PhoneMessages {
     public static func `cardConsentUsesLine`(`integration`: String, `names`: String) -> String { PhoneWords.format("cardConsentUsesLine", [`integration`, `names`]) }
     public static func `cardConsentUsesWhy`(`why`: String) -> String { PhoneWords.format("cardConsentUsesWhy", [`why`]) }
     public static func `cardCreditsKeepWaiting`() -> String { PhoneWords.format("cardCreditsKeepWaiting", []) }
+    public static func `cardCrewRefusedHeld`() -> String { PhoneWords.format("cardCrewRefusedHeld", []) }
+    public static func `cardCrewRefusedKeep`() -> String { PhoneWords.format("cardCrewRefusedKeep", []) }
+    public static func `cardCrewRefusedMoved`(`provider`: String, `task`: String) -> String { PhoneWords.format("cardCrewRefusedMoved", [`provider`, `task`]) }
+    public static func `cardCrewRefusedResume`() -> String { PhoneWords.format("cardCrewRefusedResume", []) }
+    public static func `cardCrewRefusedStayed`(`provider`: String, `task`: String) -> String { PhoneWords.format("cardCrewRefusedStayed", [`provider`, `task`]) }
+    public static func `cardCrewRefusedTitle`(`account`: String, `provider`: String) -> String { PhoneWords.format("cardCrewRefusedTitle", [`account`, `provider`]) }
     public static func `cardCrewmateAddFiles`() -> String { PhoneWords.format("cardCrewmateAddFiles", []) }
     public static func `cardCrewmateLog`() -> String { PhoneWords.format("cardCrewmateLog", []) }
     public static func `cardCrewmateSendFailed`() -> String { PhoneWords.format("cardCrewmateSendFailed", []) }
@@ -6960,6 +6966,7 @@ public enum PhoneMessages {
     public static func `taskQueueWaitTag`(`tasks`: String) -> String { PhoneWords.format("taskQueueWaitTag", [`tasks`]) }
     public static func `taskRecordCrashHeldGuidance`() -> String { PhoneWords.format("taskRecordCrashHeldGuidance", []) }
     public static func `taskRecordCrashHeldNote`() -> String { PhoneWords.format("taskRecordCrashHeldNote", []) }
+    public static func `taskRecordCrewRefusedNote`(`provider`: String) -> String { PhoneWords.format("taskRecordCrewRefusedNote", [`provider`]) }
     public static func `taskRecordLeftBacklogHeldFirstmate`() -> String { PhoneWords.format("taskRecordLeftBacklogHeldFirstmate", []) }
     public static func `taskRecordLeftBacklogHeldYou`() -> String { PhoneWords.format("taskRecordLeftBacklogHeldYou", []) }
     public static func `taskStartWaitsTag`(`task`: String) -> String { PhoneWords.format("taskStartWaitsTag", [`task`]) }
@@ -8138,6 +8145,12 @@ extension PhoneWords {
         "cardConsentUsesLine": ["integration", "names"],
         "cardConsentUsesWhy": ["why"],
         "cardCreditsKeepWaiting": [],
+        "cardCrewRefusedHeld": [],
+        "cardCrewRefusedKeep": [],
+        "cardCrewRefusedMoved": ["provider", "task"],
+        "cardCrewRefusedResume": [],
+        "cardCrewRefusedStayed": ["provider", "task"],
+        "cardCrewRefusedTitle": ["account", "provider"],
         "cardCrewmateAddFiles": [],
         "cardCrewmateLog": [],
         "cardCrewmateSendFailed": [],
@@ -14291,6 +14304,7 @@ extension PhoneWords {
         "taskQueueWaitTag": ["tasks"],
         "taskRecordCrashHeldGuidance": [],
         "taskRecordCrashHeldNote": [],
+        "taskRecordCrewRefusedNote": ["provider"],
         "taskRecordLeftBacklogHeldFirstmate": [],
         "taskRecordLeftBacklogHeldYou": [],
         "taskStartWaitsTag": ["task"],

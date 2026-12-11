@@ -1,10 +1,12 @@
 import { englishOf, said } from "@shared/i18n/said";
 import { capWithOverflow } from "../overflow";
 import { LOCAL_MACHINE_ID } from "../session/session";
+import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import type { CrewCore } from "./crewCore";
 import type { TaskRuntime } from "./crewRuntime";
 import { crashHeldWake, stuckWake } from "./outageWakes";
+import { crewRefusedCard } from "./refusedAccounts";
 import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMoves";
 
 /**
@@ -143,12 +145,27 @@ export class CrewRenewals {
    * why, which serves its brief and the kept guidance; `move` moves it to
    * the app's pick off the provider that refused it. A task whose
    * conversation is over the model's context limit (`contextSpent`) takes
-   * `restart` too. Any other task is refused as text and nothing changes.
+   * `restart` too. A `move` that carries the provider's refusal, as the
+   * first mate read it in the crewmate's report, moves the task whether or
+   * not it is stuck, and holds the account it ran on (`moveOffRefused`).
+   * Any other task is refused as text and nothing changes.
    */
-  async unstick(taskId: string, how: "restart" | "move"): Promise<{ ok: boolean; text: string }> {
+  async unstick(
+    taskId: string,
+    how: "restart" | "move",
+    refusal?: string,
+  ): Promise<{ ok: boolean; text: string }> {
     const record = this.core.options.tasks.get(taskId);
     if (!record) return { ok: false, text: `Unknown task "${taskId}".` };
     const handle = `${record.key || record.id} "${record.title}"`;
+    const words = refusal?.trim();
+    if (words && how === "restart")
+      return {
+        ok: false,
+        // i18n-exempt: a tool answer served to the agent, not shown to a person
+        text: `A provider's refusal goes with unstick move, which moves ${handle} off that provider; nothing changed.`,
+      };
+    if (words) return this.moveOffRefused(record, words);
     const full = how === "restart" && this.core.tasks.get(taskId)?.contextSpent === true;
     if (!full && !this.core.options.inbox.stuck(taskId))
       return { ok: false, text: `${handle} is not stuck at its provider, so nothing changed.` };
@@ -218,6 +235,87 @@ export class CrewRenewals {
         news: true,
       });
       return { ok: false, text: `${handle}'s new conversation could not open: ${message}` };
+    }
+  }
+
+  /**
+   * A provider refused the account a crewmate's turns run on, and said so
+   * only in words its report carries (docs/inbox.md, "A refusal in a
+   * crewmate's report"): on the first mate's reading, the account is held
+   * as refused where it lives, so no new crew work starts there and work
+   * still on it waits rather than spending refused turns, until the
+   * captain resumes it; one card quotes the provider's words; and the task
+   * moves to the app's pick off that provider. The first mate's reading
+   * never pauses a sign-in: the account's switch stays the captain's.
+   */
+  private async moveOffRefused(
+    record: TaskRecord,
+    words: string,
+  ): Promise<{ ok: boolean; text: string }> {
+    const handle = `${record.key || record.id} "${record.title}"`;
+    const accountKey = this.core.ladder.accountOf(record.id);
+    const refusals = this.core.options.refusals;
+    let held: { account: string; provider: string } | undefined;
+    let heldText: string;
+    if (!accountKey || !refusals) {
+      // i18n-exempt: a tool answer served to the agent, not shown to a person
+      heldText = `${handle} names no account it runs on, so nothing was held.`;
+    } else if (refusals.seat(accountKey)) {
+      // i18n-exempt: a tool answer served to the agent, not shown to a person
+      heldText = `${handle}'s account is the one you run on, so it was not held; a real refusal there reaches you on your own turn.`;
+    } else {
+      try {
+        await refusals.set(accountKey, true);
+        held = {
+          account: refusals.label(accountKey) ?? accountKey,
+          provider: this.core.facts.serveability()?.providerName(accountKey) ?? accountKey,
+        };
+        // i18n-exempt: a tool answer served to the agent, not shown to a person
+        heldText = `Held ${held.provider} account ${held.account} for crew work until the captain resumes it on its card.`;
+      } catch (caught) {
+        const message = caught instanceof Error ? caught.message : String(caught);
+        // i18n-exempt: a tool answer served to the agent, not shown to a person
+        heldText = `The account was not held: ${message}`;
+      }
+    }
+    // The card names the move only once it is answered, so its words stay
+    // true when the move is refused and the hold stands alone.
+    const moved = await this.core.moves.requestMove(record.id, { by: "firstmate" });
+    if (accountKey && held) {
+      this.core.cards.hostCards.raiseHostCard(
+        crewRefusedCard({
+          accountKey,
+          provider: held.provider,
+          account: held.account,
+          task: record.key || record.id,
+          moved: moved.ok,
+          words,
+        }),
+      );
+      const fact = said("taskRecordCrewRefusedNote", { provider: held.provider });
+      this.core.options.tasks.note(record.id, englishOf(fact), {
+        news: false,
+        data: { said: fact },
+      });
+    }
+    return { ok: held !== undefined || moved.ok, text: `${heldText} ${moved.text}` };
+  }
+
+  /**
+   * A crew hold's Resume, on the captain's click: the refusal ends where
+   * the account lives, and crew work may start there again. A refusal the
+   * provider still gives comes back on the next turn's report.
+   */
+  async resumeRefused(accountKey: string): Promise<void> {
+    try {
+      await this.core.options.refusals?.set(accountKey, false);
+    } catch (caught) {
+      const message = caught instanceof Error ? caught.message : String(caught);
+      this.core.options.broadcastEvent({
+        type: "firstmate_note",
+        // i18n-exempt: a feed line from the host's own English, as the move's refusals are
+        text: `The account was not resumed: ${message}`,
+      });
     }
   }
 

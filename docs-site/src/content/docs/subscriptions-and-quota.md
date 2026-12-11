@@ -77,6 +77,7 @@ On a Mac with the Antigravity app or IDE but no Antigravity CLI, resting on the 
 A paired computer that runs work can also use its own Antigravity installation and Google sign-in.
 Choose **Antigravity** under that computer’s **Add account** controls after updating both computers.
 Before you sign in, Infinitary shows what Google's terms say: they let another app run Antigravity unchanged, only your crewmates run on it, and if Google decides a use breaks its terms, it can suspend your Antigravity access, which you can appeal.
+When a crewmate's work comes back with a provider's refusal, such as that suspension, your first mate moves the task to another provider and holds that account, so no new crew work starts there and crew work already on it waits; a card quotes the provider's words, and **Resume crew work there** on it ends the hold. The account your first mate itself runs on is never held this way.
 Infinitary uses the Google account Antigravity CLI is signed in to on each computer and saves no sign-in of its own, so it never sees your password or tokens.
 If Antigravity CLI is not signed in yet, **Sign in with Google** starts its own sign-in: open the Google link and paste the code back in Settings, at the home for a computer that runs work.
 Each computer connects one Antigravity account, which must be your own Google AI plan, and its row shows your plan tier and the name you give it, never your Google address.

@@ -939,6 +939,12 @@
     <string name="cardConsentUsesLine">Nutzt %1$s: %2$s</string>
     <string name="cardConsentUsesWhy">Warum, in seinen Worten: „%1$s“</string>
     <string name="cardCreditsKeepWaiting">Weiter warten</string>
+    <string name="cardCrewRefusedHeld">Auf diesem Konto startet keine neue Crew-Arbeit, und Crew-Arbeit, die schon darauf läuft, wartet, bis du es fortsetzt. Pausieren oder Entfernen des Kontos bleibt in den Einstellungen.</string>
+    <string name="cardCrewRefusedKeep">Zurückgehalten lassen</string>
+    <string name="cardCrewRefusedMoved">Dein erster Offizier hat den Bericht von %2$s als Ablehnung dieses Kontos durch %1$s gelesen und die Aufgabe zu einem anderen Anbieter verschoben. Der Bericht lautete:</string>
+    <string name="cardCrewRefusedResume">Crew-Arbeit dort fortsetzen</string>
+    <string name="cardCrewRefusedStayed">Dein erster Offizier hat den Bericht von %2$s als Ablehnung dieses Kontos durch %1$s gelesen. Die Aufgabe konnte noch nicht zu einem anderen Anbieter wechseln. Der Bericht lautete:</string>
+    <string name="cardCrewRefusedTitle">%2$s hat Crew-Arbeit auf %1$s abgelehnt</string>
     <string name="cardCrewmateAddFiles">Dateien für das Crewmitglied hinzufügen</string>
     <string name="cardCrewmateLog">Die Notizen des Crewmitglieds</string>
     <string name="cardCrewmateSendFailed">Diese Zeile konnte gerade nicht gesendet werden.</string>
@@ -7665,6 +7671,7 @@
     <string name="taskQueueWaitTag">Wartet auf ein Tag, das %1$s enthält</string>
     <string name="taskRecordCrashHeldGuidance">Vielleicht hat genau dieser Zug die App zum Absturz gebracht, deshalb führt die App ihn nicht mehr aus und behält seine Nachricht. Dein erster Offizier entscheidet, ob er sie lenkt, in einem neuen Gespräch neu startet oder zu einem anderen Modell verschiebt.</string>
     <string name="taskRecordCrashHeldNote">Angehalten statt fortgesetzt, weil die App während ihres Zugs zweimal unerwartet beendet wurde.</string>
+    <string name="taskRecordCrewRefusedNote">Dein erster Offizier hat den Bericht dieser Aufgabe als Ablehnung ihres Kontos durch %1$s gelesen. Dieses Konto übernimmt keine neue Crew-Arbeit, und Crew-Arbeit, die schon darauf läuft, wartet, bis du es fortsetzt.</string>
     <string name="taskRecordLeftBacklogHeldFirstmate">Dein erster Offizier hat diese Aufgabe wieder aus dem Backlog gestartet. Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb bleibt der Zug angehalten, bis dein erster Offizier ihn lenkt, neu startet oder verschiebt.</string>
     <string name="taskRecordLeftBacklogHeldYou">Du hast diese Aufgabe wieder aus dem Backlog gestartet. Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb bleibt der Zug angehalten, bis dein erster Offizier ihn lenkt, neu startet oder verschiebt.</string>
     <string name="taskStartWaitsTag">%1$s kann noch nicht starten: Sie startet, sobald eines der Tags ihres Projekts die gesamte zusammengeführte Arbeit enthält, auf die sie wartet.</string>

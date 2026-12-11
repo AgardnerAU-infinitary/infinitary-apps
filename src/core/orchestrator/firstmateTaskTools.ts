@@ -217,7 +217,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
           // The answer to a task stuck at its provider (docs/inbox.md): the
           // app's own pick, never a model named here.
           if (input.unstick) {
-            const answer = await supervisor.turns.unstick(record.id, input.unstick);
+            const answer = await supervisor.turns.unstick(record.id, input.unstick, input.refusal);
             if (!answer.ok) throw new TaskGraphRefusal(answer.text);
             tookEffect(record.id);
             return answer.text;

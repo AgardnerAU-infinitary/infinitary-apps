@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "d608133600d87806"
+    "0a5175a6617a3ed8"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -126,6 +126,7 @@ Em um Mac com o app ou o IDE Antigravity, mas sem o Antigravity CLI, o chip diz 
 Um computador de trabalho emparelhado também pode usar sua própria instalação do Antigravity e seu próprio login do Google.
 Atualize os dois computadores e escolha **Antigravity** nas opções para adicionar uma conta desse computador.
 Antes de você entrar, o Infinitary mostra o que dizem os termos do Google: eles permitem que outro app execute o Antigravity sem alterações, só os seus tripulantes rodam nele, e se o Google decidir que um uso viola os termos, pode suspender seu acesso ao Antigravity, e você pode recorrer.
+Quando o trabalho de um tripulante volta com a recusa de um provedor, como essa suspensão, seu imediato move a tarefa para outro provedor e segura essa conta, então nenhum trabalho novo da tripulação começa ali e o que já está nela espera; um cartão cita as palavras do provedor, e **Retomar o trabalho da tripulação lá** nele encerra a retenção. A conta em que o próprio imediato roda nunca é retida assim.
 O Infinitary usa a conta do Google em que o Antigravity CLI fez login em cada computador e não salva nenhum login próprio, então nunca vê sua senha nem seus tokens.
 Se o Antigravity CLI ainda não estiver com login, **Fazer login com o Google** inicia o próprio login dele: abra o link do Google e cole o código nas Configurações, no computador principal se for um computador de trabalho.
 Cada computador conecta uma conta do Antigravity, que precisa ser o seu próprio plano do Google AI, e a linha dela mostra o nível do seu plano e o nome que você der, nunca o seu endereço do Google.

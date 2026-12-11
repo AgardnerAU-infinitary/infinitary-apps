@@ -477,6 +477,34 @@ export function computerContract(
       });
     });
 
+    // The first mate's reading of a provider's refusal in a crewmate's report
+    // holds the account where it lives (docs/inbox.md, "A refusal in a
+    // crewmate's report"): its models are withheld from new work as a
+    // refused sign-in's are, the sign-in stays on, and Resume ends it.
+    it("holds an account as refused through set, withholding its models with the sign-in still on, until it resumes", async () => {
+      const { world: w, accounts } = await world();
+      await w.computer.signIns.fresh();
+      const signIns = w.computer.signIns;
+      const now = Date.now();
+      const listed = () => [{ provider: CLAUDE_PROVIDER_ID, id: "claude-listed" }];
+
+      await signIns.set({ kind: "refusal", accountId: accounts.second, refused: true });
+      const held = (await signIns.said())?.signIns;
+      expect(rowOf(held, accounts.second)?.cutOff?.class).toBe("refused");
+      expect(rowOf(held, accounts.second)?.enabled).toBe(true);
+      expect(rowOf(held, accounts.claude)?.cutOff).toBeUndefined();
+      expect(withheldModelsOf(held, now, listed)).toContainEqual({
+        provider: CLAUDE_PROVIDER_ID,
+        id: "claude-listed",
+        reason: CUT_OFF_REFUSED,
+      });
+      expect(w.vault.cutOff(accounts.second)?.class).toBe("refused");
+
+      await signIns.set({ kind: "refusal", accountId: accounts.second, refused: false });
+      expect(rowOf((await signIns.said())?.signIns, accounts.second)?.cutOff).toBeUndefined();
+      expect(w.vault.cutOff(accounts.second)).toBeUndefined();
+    });
+
     it("says no row for an account it no longer holds, so that account allows no project", async () => {
       const { world: w, accounts } = await world();
       await w.computer.signIns.fresh();

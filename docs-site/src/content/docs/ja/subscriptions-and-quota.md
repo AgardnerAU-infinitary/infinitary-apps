@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "d608133600d87806"
+    "0a5175a6617a3ed8"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -126,6 +126,7 @@ Antigravity アプリや IDE はあるのに Antigravity CLI がない Mac で�
 ペアリングした作業用コンピュータも、自分の Antigravity と Google ログインを使用できます。
 両方のコンピュータを更新し、そのコンピュータのアカウント追加欄で **Antigravity** を選びます。
 サインインの前に、Infinitary は Google の規約の内容を表示します。規約では、ほかのアプリが Antigravity を改変せずに動かすことが認められています。Antigravity で動くのは乗組員だけです。Google がある使い方を規約違反と判断した場合、Antigravity へのアクセスが停止されることがあり、異議を申し立てることができます。
+乗組員の作業が、その停止のようなプロバイダーの拒否とともに戻ってきた場合、一等航海士はタスクを別のプロバイダーに移し、そのアカウントでは新しい乗組員の作業を始めず、すでに動いている乗組員の作業も待機させます。カードがプロバイダーの言葉を引用し、そのカードの**そこで乗組員の作業を再開**で保留を解除できます。一等航海士自身が動いているアカウントは、この方法で保留されることはありません。
 Infinitary は各コンピュータで Antigravity CLI がサインインしている Google アカウントを使い、独自のサインインは保存しないため、パスワードやトークンを見ることはありません。
 Antigravity CLI がまだサインインしていない場合は、**Google でサインイン** で Antigravity CLI 自身のサインインが始まります。Google のリンクを開き、コードを設定に貼り付けてください。作業用コンピュータの場合はホームで行います。
 各コンピュータでつなぐ Antigravity アカウントは 1 つで、あなた自身の Google AI プランである必要があります。その行にはプランのティアとあなたが付けた名前が表示され、Google アドレスは表示されません。

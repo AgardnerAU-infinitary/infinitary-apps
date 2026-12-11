@@ -984,6 +984,12 @@
     <string name="cardConsentUsesLine">Usa %1$s: %2$s</string>
     <string name="cardConsentUsesWhy">Por quê, nas palavras dele: “%1$s”</string>
     <string name="cardCreditsKeepWaiting">Continuar esperando</string>
+    <string name="cardCrewRefusedHeld">Nenhum trabalho novo da tripulação começa nesta conta, e o que já está nela espera, até você retomá-la. Pausar ou remover a conta continua nos Ajustes.</string>
+    <string name="cardCrewRefusedKeep">Manter retida</string>
+    <string name="cardCrewRefusedMoved">Seu imediato leu o relatório de %2$s como uma recusa desta conta pelo %1$s e moveu a tarefa para outro provedor. O relatório dizia:</string>
+    <string name="cardCrewRefusedResume">Retomar o trabalho da tripulação lá</string>
+    <string name="cardCrewRefusedStayed">Seu imediato leu o relatório de %2$s como uma recusa desta conta pelo %1$s. A tarefa ainda não pôde ir para outro provedor. O relatório dizia:</string>
+    <string name="cardCrewRefusedTitle">%2$s recusou o trabalho da tripulação em %1$s</string>
     <string name="cardCrewmateAddFiles">Adicionar arquivos para o tripulante</string>
     <string name="cardCrewmateLog">A sessão do tripulante</string>
     <string name="cardCrewmateSendFailed">Não foi possível enviar esta linha agora.</string>
@@ -7901,6 +7907,7 @@
     <string name="taskQueueWaitTag">Aguardando uma tag que contenha %1$s</string>
     <string name="taskRecordCrashHeldGuidance">Talvez a vez dela seja o que derrubou o app, então o app parou de executá-la e guarda a mensagem. Seu imediato está escolhendo se vai orientá-la, reiniciá-la em uma conversa nova ou movê-la para outro modelo.</string>
     <string name="taskRecordCrashHeldNote">Retida em vez de continuar, porque o app parou de forma inesperada duas vezes durante a vez dela.</string>
+    <string name="taskRecordCrewRefusedNote">Seu imediato leu o relatório desta tarefa como uma recusa da conta pelo %1$s. Essa conta não recebe trabalho novo da tripulação, e o que já está nela espera, até você retomá-la.</string>
     <string name="taskRecordLeftBacklogHeldFirstmate">Seu imediato iniciou esta tarefa de novo a partir do seu backlog. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.</string>
     <string name="taskRecordLeftBacklogHeldYou">Você iniciou esta tarefa de novo a partir do seu backlog. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.</string>
     <string name="taskStartWaitsTag">Ainda não é possível iniciar %1$s: ela começa quando uma das tags do projeto contém todo o trabalho mesclado que ela aguarda.</string>

@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "d608133600d87806"
+    "0a5175a6617a3ed8"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -126,6 +126,7 @@ Auf einem Mac mit der Antigravity-App oder -IDE, aber ohne Antigravity CLI, sagt
 Ein gekoppelter Arbeitscomputer kann auch seine eigene Antigravity-Installation und Google-Anmeldung verwenden.
 Aktualisiere beide Computer und wähle dann **Antigravity** unter den Optionen zum Hinzufügen eines Kontos für diesen Computer.
 Bevor du dich anmeldest, zeigt Infinitary, was Googles Bedingungen sagen: Sie erlauben einer anderen App, Antigravity unverändert auszuführen, nur deine Crewmitglieder laufen darauf, und wenn Google entscheidet, dass eine Nutzung gegen die Bedingungen verstößt, kann es deinen Zugang zu Antigravity sperren, wogegen du Einspruch einlegen kannst.
+Wenn die Arbeit eines Crewmitglieds mit der Ablehnung eines Anbieters zurückkommt, etwa dieser Sperre, verschiebt dein erster Offizier die Aufgabe zu einem anderen Anbieter und hält dieses Konto zurück, sodass dort keine neue Crew-Arbeit startet und Crew-Arbeit, die schon darauf läuft, wartet; eine Karte zitiert die Worte des Anbieters, und **Crew-Arbeit dort fortsetzen** darauf beendet das Zurückhalten. Das Konto, auf dem dein erster Offizier selbst läuft, wird so nie zurückgehalten.
 Infinitary nutzt auf jedem Computer das Google-Konto, mit dem Antigravity CLI angemeldet ist, und speichert keine eigene Anmeldung, sodass es dein Passwort oder deine Tokens nie sieht.
 Ist Antigravity CLI noch nicht angemeldet, startet **Mit Google anmelden** dessen eigene Anmeldung: Öffne den Google-Link und füge den Code in den Einstellungen ein, für einen Arbeitscomputer auf dem Hauptcomputer.
 Jeder Computer verbindet ein Antigravity-Konto, das dein eigener Google-AI-Tarif sein muss, und seine Zeile zeigt die Tarifstufe und den von dir gewählten Namen, niemals deine Google-Adresse.

@@ -33,6 +33,7 @@ import type { AccountVault } from "../pi/accountVault";
 import type { PiAuthService } from "../pi/piAuth";
 import { accountLimits } from "../placed/accountLimits";
 import type { AutomaticPlacement } from "../placed/automaticPlacement";
+import { accountKeyOn, accountOnKey } from "../placed/placedAccounts";
 import type { PlacedSessions } from "../placed/placedSessions";
 import { taskPolicy } from "../policy/computerPolicies";
 import type { ProgramQuestions } from "../program/programQuestions";
@@ -254,7 +255,10 @@ export function startHomeCrew({
     fileRules: NonNullable<CrewSupervisorOptions["fileRules"]>;
     /** The computer port (`computerPortOf`). */
     port: () => Pick<import("../computers/computers").ComputerPort, "at">;
-    firstmate: () => Pick<import("./firstmateAgent").FirstmateAgent, "applyAccountSetting">;
+    firstmate: () => Pick<
+      import("./firstmateAgent").FirstmateAgent,
+      "applyAccountSetting" | "boundAccount"
+    >;
   };
 }): CrewSupervisor {
   // An unsafe data reader's public web pages (docs/agents-reach.md, "Web
@@ -372,6 +376,28 @@ export function startHomeCrew({
     taskSelection: host.recordProcess ? (input) => recordReader.tasks(input) : undefined,
     // Whoever observes a typed cut-off records it on the account.
     noteCutOff,
+    // The first mate's reading of a refusal holds the account where it
+    // lives, the home's own or a computer that runs work's.
+    refusals: {
+      set: async (key, refused) => {
+        const { deviceId, accountId } = accountOnKey(key);
+        await later.port().at(deviceId).signIns.set({ kind: "refusal", accountId, refused });
+      },
+      label: (key) => {
+        const { deviceId, accountId } = accountOnKey(key);
+        return later
+          .port()
+          .at(deviceId)
+          .signIns.now()
+          ?.accounts.find((account) => account.id === accountId)?.label;
+      },
+      // The seat's account is the bound one or, before it binds, the one
+      // Settings names (as homeComputer.ts reads it), always this Mac's own.
+      seat: (key) => {
+        const seat = later.firstmate().boundAccount() ?? settings.getFirstmateAccount();
+        return seat !== null && accountKeyOn(null, seat) === key;
+      },
+    },
     // Crew delivery reads that fact: a lane is held while a cut-off stands
     // on its account, and the Firstmate hears the cut-off and its end.
     serveability: {

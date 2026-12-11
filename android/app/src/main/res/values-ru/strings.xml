@@ -1029,6 +1029,12 @@
     <string name="cardConsentUsesLine">Использует %1$s: %2$s</string>
     <string name="cardConsentUsesWhy">Зачем, по собственным словам: «%1$s»</string>
     <string name="cardCreditsKeepWaiting">Ждать дальше</string>
+    <string name="cardCrewRefusedHeld">Пока вы не возобновите этот аккаунт, новая работа команды на нём не начнётся, а уже идущая работа команды будет ждать. Приостановить или удалить аккаунт по-прежнему можно в Настройках.</string>
+    <string name="cardCrewRefusedKeep">Оставить удержанным</string>
+    <string name="cardCrewRefusedMoved">Ваш старпом прочитал отчёт %2$s как отказ %1$s этому аккаунту и перенёс задачу к другому провайдеру. В отчёте сказано:</string>
+    <string name="cardCrewRefusedResume">Возобновить там работу команды</string>
+    <string name="cardCrewRefusedStayed">Ваш старпом прочитал отчёт %2$s как отказ %1$s этому аккаунту. Задачу пока не удалось перенести к другому провайдеру. В отчёте сказано:</string>
+    <string name="cardCrewRefusedTitle">%2$s отклонил работу команды на %1$s</string>
     <string name="cardCrewmateAddFiles">Добавить файлы для члена экипажа</string>
     <string name="cardCrewmateLog">Разговор члена экипажа</string>
     <string name="cardCrewmateSendFailed">Эту строку сейчас не удалось отправить.</string>
@@ -8137,6 +8143,7 @@
     <string name="taskQueueWaitTag">Ждёт тега, в который войдёт работа: %1$s</string>
     <string name="taskRecordCrashHeldGuidance">Возможно, приложение остановилось именно из-за её хода, поэтому оно перестало его выполнять и сохранило сообщение этого хода. Ваш старпом решает, направить её, перезапустить в новом разговоре или перенести на другую модель.</string>
     <string name="taskRecordCrashHeldNote">Задержана, а не продолжена, потому что приложение дважды неожиданно остановилось во время её хода.</string>
+    <string name="taskRecordCrewRefusedNote">Ваш старпом прочитал отчёт этой задачи как отказ %1$s её аккаунту. Пока вы его не возобновите, этот аккаунт не берёт новую работу команды, а уже идущая работа команды ждёт.</string>
     <string name="taskRecordLeftBacklogHeldFirstmate">Ваш старпом снова запустил эту задачу из бэклога. Приложение дважды неожиданно остановилось во время её хода, поэтому ход задержан, пока ваш старпом не направит её, не перезапустит или не перенесёт.</string>
     <string name="taskRecordLeftBacklogHeldYou">Вы снова запустили эту задачу из бэклога. Приложение дважды неожиданно остановилось во время её хода, поэтому ход задержан, пока ваш старпом не направит её, не перезапустит или не перенесёт.</string>
     <string name="taskStartWaitsTag">Пока нельзя запустить задачу %1$s: она запустится, как только один из тегов её проекта будет содержать всю слитую работу, которую она ждёт.</string>

@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "d608133600d87806"
+    "0a5175a6617a3ed8"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -126,6 +126,7 @@ Antigravity 앱이나 IDE는 있지만 Antigravity CLI가 없는 Mac에서는 �
 페어링한 작업 컴퓨터도 자체 Antigravity 설치와 Google 로그인을 사용할 수 있습니다.
 두 컴퓨터를 업데이트한 뒤 해당 컴퓨터의 계정 추가 항목에서 **Antigravity**를 선택하세요.
 로그인하기 전에 Infinitary가 Google 약관의 내용을 보여 줘요: 약관은 다른 앱이 Antigravity를 바꾸지 않고 실행하는 것을 허용하고, 그 위에서는 선원만 실행되며, Google이 어떤 사용이 약관을 어긴다고 판단하면 Antigravity 접근을 정지할 수 있으며, 이에 이의를 제기할 수 있어요.
+크루원의 작업이 그 정지 같은 제공자의 거부와 함께 돌아오면, 일등항해사가 작업을 다른 제공자로 옮기고 그 계정에서는 새 크루 작업을 시작하지 않고, 이미 진행 중인 크루 작업도 기다리게 해요. 카드가 제공자의 말을 인용하고, 카드의 **그곳의 크루 작업 다시 시작**으로 보류를 끝낼 수 있어요. 일등항해사 자신이 실행되는 계정은 이렇게 보류되지 않아요.
 Infinitary는 각 컴퓨터에서 Antigravity CLI가 로그인한 Google 계정을 사용하고 자체 로그인을 저장하지 않으므로, 비밀번호나 토큰을 절대 보지 않아요.
 Antigravity CLI가 아직 로그인되어 있지 않으면 **Google로 로그인**이 Antigravity CLI 자체 로그인을 시작해요. Google 링크를 열고 설정에 코드를 붙여 넣으세요. 작업 컴퓨터라면 홈에서 해요.
 컴퓨터마다 Antigravity 계정 하나를 연결하며, 이 계정은 본인의 Google AI 요금제여야 해요. 그 행에는 요금제 등급과 직접 붙인 이름이 표시되고, Google 주소는 표시되지 않아요.

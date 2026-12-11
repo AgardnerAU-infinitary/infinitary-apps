@@ -757,6 +757,12 @@
 "cardConsentUsesLine" = "使用 %1$@：%2$@";
 "cardConsentUsesWhy" = "原因，用它自己的话说：“%1$@”";
 "cardCreditsKeepWaiting" = "继续等待";
+"cardCrewRefusedHeld" = "在你恢复之前，这个账户不会开始新的乘组工作，已在其上的乘组工作也会等待。暂停或移除账户仍在设置中进行。";
+"cardCrewRefusedKeep" = "继续保留";
+"cardCrewRefusedMoved" = "你的大副把 %2$@ 的报告理解为 %1$@ 拒绝了这个账户，并把该任务移到了另一家提供方。报告原文：";
+"cardCrewRefusedResume" = "恢复那里的乘组工作";
+"cardCrewRefusedStayed" = "你的大副把 %2$@ 的报告理解为 %1$@ 拒绝了这个账户。该任务暂时还没能移到另一家提供方。报告原文：";
+"cardCrewRefusedTitle" = "%2$@ 拒绝了 %1$@ 上的乘组工作";
 "cardCrewmateAddFiles" = "添加发给船员的文件";
 "cardCrewmateLog" = "船员的笔记";
 "cardCrewmateSendFailed" = "这条消息暂时无法发送。";
@@ -6719,6 +6725,7 @@
 "taskQueueWaitTag" = "正在等待包含 %1$@ 的标签";
 "taskRecordCrashHeldGuidance" = "可能正是这个回合让应用停止了，所以应用不再运行它，并保留它的消息。你的大副正在选择是给它指引、在新对话中重新开始，还是换到另一个模型。";
 "taskRecordCrashHeldNote" = "已暂停而未继续，因为应用在它的回合中意外停止了两次。";
+"taskRecordCrewRefusedNote" = "你的大副把这个任务的报告理解为 %1$@ 拒绝了它的账户。在你恢复之前，这个账户不会开始新的乘组工作，已在其上的乘组工作也会等待。";
 "taskRecordLeftBacklogHeldFirstmate" = "你的大副从待办列表中重新开始了这个任务。应用在它的回合中意外停止了两次，所以这个回合会一直暂停，直到你的大副给它指引、重新开始它或移走它。";
 "taskRecordLeftBacklogHeldYou" = "你从待办列表中重新开始了这个任务。应用在它的回合中意外停止了两次，所以这个回合会一直暂停，直到你的大副给它指引、重新开始它或移走它。";
 "taskStartWaitsTag" = "暂时无法开始 %1$@：当其项目的某个标签包含它所等待的全部已合并工作时，它才会开始。";

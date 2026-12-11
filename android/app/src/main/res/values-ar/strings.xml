@@ -1119,6 +1119,12 @@
     <string name="cardConsentUsesLine">يستخدم %1$s: %2$s</string>
     <string name="cardConsentUsesWhy">السبب، بكلماتها: «%1$s»</string>
     <string name="cardCreditsKeepWaiting">متابعة الانتظار</string>
+    <string name="cardCrewRefusedHeld">لن يبدأ أي عمل جديد للطاقم على هذا الحساب، وسينتظر عمل الطاقم الجاري عليه، حتى تستأنفه. يبقى إيقاف الحساب مؤقتًا أو إزالته في الإعدادات.</string>
+    <string name="cardCrewRefusedKeep">إبقاؤه محتجزًا</string>
+    <string name="cardCrewRefusedMoved">قرأ نائب القبطان تقرير %2$s على أنه رفض من %1$s لهذا الحساب، ونقل المهمة إلى مزوّد آخر. قال التقرير:</string>
+    <string name="cardCrewRefusedResume">استئناف عمل الطاقم هناك</string>
+    <string name="cardCrewRefusedStayed">قرأ نائب القبطان تقرير %2$s على أنه رفض من %1$s لهذا الحساب. لم يتمكن من نقل المهمة إلى مزوّد آخر بعد. قال التقرير:</string>
+    <string name="cardCrewRefusedTitle">رفض %2$s عمل الطاقم على %1$s</string>
     <string name="cardCrewmateAddFiles">إضافة ملفات لفرد الطاقم</string>
     <string name="cardCrewmateLog">محادثة فرد الطاقم</string>
     <string name="cardCrewmateSendFailed">تعذّر إرسال هذا السطر الآن.</string>
@@ -8609,6 +8615,7 @@
     <string name="taskQueueWaitTag">بانتظار وسم يتضمن %1$s</string>
     <string name="taskRecordCrashHeldGuidance">قد يكون دورها هو ما أوقف التطبيق، لذا توقّف التطبيق عن تشغيله ويحتفظ برسالتها. يختار نائب القبطان الآن بين توجيهها أو إعادة تشغيلها في محادثة جديدة أو نقلها إلى نموذج آخر.</string>
     <string name="taskRecordCrashHeldNote">موقوفة ولم تُستأنف، لأن التطبيق توقّف فجأة مرتين أثناء دورها.</string>
+    <string name="taskRecordCrewRefusedNote">قرأ نائب القبطان تقرير هذه المهمة على أنه رفض من %1$s لحسابها. لن يبدأ أي عمل جديد للطاقم على ذلك الحساب، وسينتظر عمل الطاقم الجاري عليه، حتى تستأنفه.</string>
     <string name="taskRecordLeftBacklogHeldFirstmate">بدأ نائب القبطان هذه المهمة مجددًا من مهامك المؤجلة. توقّف التطبيق فجأة مرتين أثناء دورها، لذا يبقى الدور موقوفًا حتى يوجّهه نائب القبطان أو يعيد تشغيله أو ينقله.</string>
     <string name="taskRecordLeftBacklogHeldYou">بدأتَ هذه المهمة مجددًا من مهامك المؤجلة. توقّف التطبيق فجأة مرتين أثناء دورها، لذا يبقى الدور موقوفًا حتى يوجّهه نائب القبطان أو يعيد تشغيله أو ينقله.</string>
     <string name="taskStartWaitsTag">لا يمكن بدء %1$s بعد: تبدأ حين يحمل أحد وسوم مشروعها كل العمل المدمج الذي تنتظره.</string>

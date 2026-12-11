@@ -757,6 +757,12 @@
 "cardConsentUsesLine" = "%1$@ 사용: %2$@";
 "cardConsentUsesWhy" = "이유(패널의 말): “%1$@”";
 "cardCreditsKeepWaiting" = "계속 기다리기";
+"cardCrewRefusedHeld" = "다시 시작할 때까지 이 계정에서는 새 크루 작업이 시작되지 않고, 이미 이 계정에서 진행 중인 크루 작업도 기다립니다. 계정 일시 중지나 제거는 계속 설정에서 합니다.";
+"cardCrewRefusedKeep" = "보류 유지";
+"cardCrewRefusedMoved" = "일등항해사가 %2$@의 보고를 %1$@의 이 계정 거부로 읽고 작업을 다른 제공자로 옮겼습니다. 보고 내용:";
+"cardCrewRefusedResume" = "그곳의 크루 작업 다시 시작";
+"cardCrewRefusedStayed" = "일등항해사가 %2$@의 보고를 %1$@의 이 계정 거부로 읽었습니다. 작업은 아직 다른 제공자로 옮기지 못했습니다. 보고 내용:";
+"cardCrewRefusedTitle" = "%2$@에서 %1$@의 크루 작업을 거부했습니다";
 "cardCrewmateAddFiles" = "선원에게 보낼 파일 추가";
 "cardCrewmateLog" = "선원의 대화";
 "cardCrewmateSendFailed" = "지금은 이 줄을 보낼 수 없어요.";
@@ -6721,6 +6727,7 @@
 "taskQueueWaitTag" = "%1$@을(를) 포함한 태그 대기 중";
 "taskRecordCrashHeldGuidance" = "이 턴 때문에 앱이 멈췄을 수 있어서, 앱이 턴 실행을 멈추고 메시지를 보관하고 있어요. 일등항해사가 방향을 알려 줄지, 새 대화에서 다시 시작할지, 다른 모델로 옮길지 고르고 있어요.";
 "taskRecordCrashHeldNote" = "이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 이어서 하지 않고 멈춰 두었어요.";
+"taskRecordCrewRefusedNote" = "일등항해사가 이 작업의 보고를 %1$@의 계정 거부로 읽었습니다. 다시 시작할 때까지 그 계정에서는 새 크루 작업이 시작되지 않고, 이미 진행 중인 크루 작업도 기다립니다.";
 "taskRecordLeftBacklogHeldFirstmate" = "일등항해사가 이 작업을 백로그에서 다시 시작했어요. 이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 일등항해사가 방향을 알려 주거나 다시 시작하거나 옮길 때까지 턴은 멈춰 둔 상태로 있어요.";
 "taskRecordLeftBacklogHeldYou" = "이 작업을 백로그에서 다시 시작했어요. 이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 일등항해사가 방향을 알려 주거나 다시 시작하거나 옮길 때까지 턴은 멈춰 둔 상태로 있어요.";
 "taskStartWaitsTag" = "%1$@은(는) 아직 시작할 수 없어요. 기다리는 병합된 일을 프로젝트의 태그 하나가 모두 담게 되면 시작해요.";

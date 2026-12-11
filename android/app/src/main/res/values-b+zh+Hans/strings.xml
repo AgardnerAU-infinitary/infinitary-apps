@@ -894,6 +894,12 @@
     <string name="cardConsentUsesLine">使用 %1$s：%2$s</string>
     <string name="cardConsentUsesWhy">原因，用它自己的话说：“%1$s”</string>
     <string name="cardCreditsKeepWaiting">继续等待</string>
+    <string name="cardCrewRefusedHeld">在你恢复之前，这个账户不会开始新的乘组工作，已在其上的乘组工作也会等待。暂停或移除账户仍在设置中进行。</string>
+    <string name="cardCrewRefusedKeep">继续保留</string>
+    <string name="cardCrewRefusedMoved">你的大副把 %2$s 的报告理解为 %1$s 拒绝了这个账户，并把该任务移到了另一家提供方。报告原文：</string>
+    <string name="cardCrewRefusedResume">恢复那里的乘组工作</string>
+    <string name="cardCrewRefusedStayed">你的大副把 %2$s 的报告理解为 %1$s 拒绝了这个账户。该任务暂时还没能移到另一家提供方。报告原文：</string>
+    <string name="cardCrewRefusedTitle">%2$s 拒绝了 %1$s 上的乘组工作</string>
     <string name="cardCrewmateAddFiles">添加发给船员的文件</string>
     <string name="cardCrewmateLog">船员的笔记</string>
     <string name="cardCrewmateSendFailed">这条消息暂时无法发送。</string>
@@ -7429,6 +7435,7 @@
     <string name="taskQueueWaitTag">正在等待包含 %1$s 的标签</string>
     <string name="taskRecordCrashHeldGuidance">可能正是这个回合让应用停止了，所以应用不再运行它，并保留它的消息。你的大副正在选择是给它指引、在新对话中重新开始，还是换到另一个模型。</string>
     <string name="taskRecordCrashHeldNote">已暂停而未继续，因为应用在它的回合中意外停止了两次。</string>
+    <string name="taskRecordCrewRefusedNote">你的大副把这个任务的报告理解为 %1$s 拒绝了它的账户。在你恢复之前，这个账户不会开始新的乘组工作，已在其上的乘组工作也会等待。</string>
     <string name="taskRecordLeftBacklogHeldFirstmate">你的大副从待办列表中重新开始了这个任务。应用在它的回合中意外停止了两次，所以这个回合会一直暂停，直到你的大副给它指引、重新开始它或移走它。</string>
     <string name="taskRecordLeftBacklogHeldYou">你从待办列表中重新开始了这个任务。应用在它的回合中意外停止了两次，所以这个回合会一直暂停，直到你的大副给它指引、重新开始它或移走它。</string>
     <string name="taskStartWaitsTag">暂时无法开始 %1$s：当其项目的某个标签包含它所等待的全部已合并工作时，它才会开始。</string>

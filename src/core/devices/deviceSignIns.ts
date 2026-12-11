@@ -75,6 +75,8 @@ const USE_SAVED_RESET = contractChange("use-saved-reset");
 const AUTO_SAVED_RESETS = contractChange("auto-saved-resets");
 /** A computer that renames, pauses and prefers its own accounts and reads its allowance on request. */
 const COMPUTER_ACCOUNT_SETTINGS = contractChange("computer-account-settings");
+/** A computer that holds and resumes its own account's refusal on the home's order (`computer-account-refusal.md`). */
+const COMPUTER_ACCOUNT_REFUSAL = contractChange("computer-account-refusal");
 
 /** A computer that approves and follows the home's own custom connections (`custom-connection-from-home.md`). */
 const CUSTOM_FROM_HOME = contractChange("custom-connection-from-home");
@@ -965,6 +967,34 @@ export class DeviceSignIns {
           this.sendCustomDefinitions();
         });
     }
+  }
+
+  /**
+   * Records that the provider refused one of that computer's own accounts,
+   * or ends that refusal on the captain's word, saved only there
+   * (`computer-account-refusal.md`). Resolves once that computer's rows
+   * came back.
+   */
+  async setRefusal(deviceId: string, accountId: string, refused: boolean): Promise<{ ok: true }> {
+    this.computer(deviceId);
+    const who = this.who(deviceId);
+    if (!listsChange(this.options.work.version(deviceId)?.changes, COMPUTER_ACCOUNT_REFUSAL))
+      throw new Error(`Update Infinitary on ${who} to hold its accounts from here.`);
+    if (!this.said.get(deviceId)?.signIns?.accounts.some((account) => account.id === accountId))
+      throw new Error(`${who} has no account with that id. Look in Settings → Intelligence.`);
+    if (!this.options.work.inReach(deviceId))
+      throw new Error(`${who} is out of reach, so nothing was sent.`);
+    try {
+      await this.options.work.ask(
+        deviceId,
+        refused ? "inf:sign-ins:hold-refused" : "inf:sign-ins:try-again",
+        [{ accountId }],
+      );
+    } catch (error) {
+      throw reachable(error, who);
+    }
+    await this.refresh(deviceId);
+    return { ok: true };
   }
 
   /** Whether that computer takes `inf:sign-ins:use-on` (`account-use-on.md`). */

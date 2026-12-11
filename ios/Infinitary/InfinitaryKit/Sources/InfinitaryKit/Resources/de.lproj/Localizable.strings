@@ -757,6 +757,12 @@
 "cardConsentUsesLine" = "Nutzt %1$@: %2$@";
 "cardConsentUsesWhy" = "Warum, in seinen Worten: „%1$@“";
 "cardCreditsKeepWaiting" = "Weiter warten";
+"cardCrewRefusedHeld" = "Auf diesem Konto startet keine neue Crew-Arbeit, und Crew-Arbeit, die schon darauf läuft, wartet, bis du es fortsetzt. Pausieren oder Entfernen des Kontos bleibt in den Einstellungen.";
+"cardCrewRefusedKeep" = "Zurückgehalten lassen";
+"cardCrewRefusedMoved" = "Dein erster Offizier hat den Bericht von %2$@ als Ablehnung dieses Kontos durch %1$@ gelesen und die Aufgabe zu einem anderen Anbieter verschoben. Der Bericht lautete:";
+"cardCrewRefusedResume" = "Crew-Arbeit dort fortsetzen";
+"cardCrewRefusedStayed" = "Dein erster Offizier hat den Bericht von %2$@ als Ablehnung dieses Kontos durch %1$@ gelesen. Die Aufgabe konnte noch nicht zu einem anderen Anbieter wechseln. Der Bericht lautete:";
+"cardCrewRefusedTitle" = "%2$@ hat Crew-Arbeit auf %1$@ abgelehnt";
 "cardCrewmateAddFiles" = "Dateien für das Crewmitglied hinzufügen";
 "cardCrewmateLog" = "Die Notizen des Crewmitglieds";
 "cardCrewmateSendFailed" = "Diese Zeile konnte gerade nicht gesendet werden.";
@@ -6719,6 +6725,7 @@
 "taskQueueWaitTag" = "Wartet auf ein Tag, das %1$@ enthält";
 "taskRecordCrashHeldGuidance" = "Vielleicht hat genau dieser Zug die App zum Absturz gebracht, deshalb führt die App ihn nicht mehr aus und behält seine Nachricht. Dein erster Offizier entscheidet, ob er sie lenkt, in einem neuen Gespräch neu startet oder zu einem anderen Modell verschiebt.";
 "taskRecordCrashHeldNote" = "Angehalten statt fortgesetzt, weil die App während ihres Zugs zweimal unerwartet beendet wurde.";
+"taskRecordCrewRefusedNote" = "Dein erster Offizier hat den Bericht dieser Aufgabe als Ablehnung ihres Kontos durch %1$@ gelesen. Dieses Konto übernimmt keine neue Crew-Arbeit, und Crew-Arbeit, die schon darauf läuft, wartet, bis du es fortsetzt.";
 "taskRecordLeftBacklogHeldFirstmate" = "Dein erster Offizier hat diese Aufgabe wieder aus dem Backlog gestartet. Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb bleibt der Zug angehalten, bis dein erster Offizier ihn lenkt, neu startet oder verschiebt.";
 "taskRecordLeftBacklogHeldYou" = "Du hast diese Aufgabe wieder aus dem Backlog gestartet. Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb bleibt der Zug angehalten, bis dein erster Offizier ihn lenkt, neu startet oder verschiebt.";
 "taskStartWaitsTag" = "%1$@ kann noch nicht starten: Sie startet, sobald eines der Tags ihres Projekts die gesamte zusammengeführte Arbeit enthält, auf die sie wartet.";

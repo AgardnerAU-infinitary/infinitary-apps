@@ -135,6 +135,25 @@ The host does not judge which kind a refusal is: it compares the account that se
 - A model's typed refusal of a conversation (its safety filter, "Stuck at its provider" above) belongs to that conversation, never to the account, so it never counts here: each task that meets one is told as its own.
 - The record is in memory: after a restart the next such refusal is told once more.
 
+## A refusal in a crewmate's report
+
+The captain's pick on the session audit's first finding ("Start a task now to build it").
+A provider can refuse an account and say so only in words: Antigravity's crew turns end normally with the provider's notice as the crewmate's whole answer, and no usage, which healthy Antigravity crew turns also carry.
+Its program meets a typed refusal inside (a 403 with `PERMISSION_DENIED` in its own log), but sends the crew turn only the words and an ordinary end, so the host holds no typed fact and the lane is never stuck.
+Whether such a report is a refusal is the first mate's judgment, and the host acts on its reading.
+
+- `update_task unstick move` with `refusal`, the provider's words quoted from the report, takes any started task, stuck or not (`CrewRenewals.moveOffRefused`); `refusal` with `restart` is refused, since a fresh conversation stays on the refusing account.
+- The account the task's turns run on (`AccountHolds.accountOf`) is held as refused where it lives: the home's own through `AccountVault.noteCutOff`, a computer that runs work's own through the order `inf:sign-ins:hold-refused` (`computer-account-refusal`; docs/helper.md, "Its own sign-ins").
+  It is the same `refused` cut-off a typed refusal records (docs/quota.md, "The cut-off on the account"), so routing starts no new crew work there and work still on it waits on its lane ("A lane on a withheld account" below), and the first mate hears it once for the account.
+- The task then moves to the app's pick off that provider, as a plain `unstick move` does; a hold that could not be recorded, such as on a computer without the change or a task no account can be held for, is said in the answer and the task still moves.
+  The call answers as done when the hold took effect, even if the move was refused.
+- Once the move answers, one card per account quotes the provider's words and says whether the task moved or stayed (`crewRefusedCard`), so its words never name a move that did not happen; Keep it held is its default, and Resume crew work there ends the hold where the account lives (`try-again` with the `crew-refused:` argument, `CrewRenewals.resumeRefused`; `inf:sign-ins:try-again` on another computer).
+  The card comes down once no refused cut-off stands on its account, however the hold ended: the seat's own try-again, a new sign-in, a new client, or the account removed (`IdleLadder.checkCutOffs`).
+- The task's record keeps one line saying the first mate read its report as a refusal (`taskRecordCrewRefusedNote`).
+- The account the first mate's own seat runs on is never held this way (`refusals.seat`), the captain's pick on the review of this change: a seat on a truly refused account meets the refusal on its own turn, and a wrong reading would otherwise stop the first mate and all crew work on a shared account; the task still moves and the answer says the account was not held.
+- The reading never pauses a sign-in or signs it out: the account's switch stays the captain's.
+  A wrong reading costs the account's crew work until the captain's Resume, which the card offers in one click.
+
 ## A steer no turn took in
 
 One rule for every rolling session, on both backends (the session contract's `takeUndeliveredSteers`, `src/core/session/session.ts`): a steer the session accepted but no turn took in - it landed after Pi's run made its last look at its queue, or no turn of the Claude client acknowledged it - comes back at the turn's end instead of being lost.

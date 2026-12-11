@@ -28897,6 +28897,198 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Keep waiting`;
   }
+  function cardCrewRefusedHeld() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لن يبدأ أي عمل جديد للطاقم على هذا الحساب، وسينتظر عمل الطاقم الجاري عليه، حتى تستأنفه. يبقى إيقاف الحساب مؤقتًا أو إزالته في الإعدادات.`;
+      case "de":
+        return `Auf diesem Konto startet keine neue Crew-Arbeit, und Crew-Arbeit, die schon darauf läuft, wartet, bis du es fortsetzt. Pausieren oder Entfernen des Kontos bleibt in den Einstellungen.`;
+      case "es":
+        return `No empieza trabajo nuevo de la tripulación en esta cuenta, y el que ya está en ella espera, hasta que la reanudes. Pausar o quitar la cuenta sigue en Ajustes.`;
+      case "fr":
+        return `Aucun nouveau travail de l’équipage ne démarre sur ce compte, et celui qui y tourne déjà attend, tant que vous ne le reprenez pas. Mettre en pause ou retirer le compte reste dans les Réglages.`;
+      case "ja":
+        return `再開するまで、このアカウントでは新しい乗組員の作業は始まらず、すでに動いている乗組員の作業も待機します。アカウントの一時停止や削除は引き続き設定で行います。`;
+      case "ko":
+        return `다시 시작할 때까지 이 계정에서는 새 크루 작업이 시작되지 않고, 이미 이 계정에서 진행 중인 크루 작업도 기다립니다. 계정 일시 중지나 제거는 계속 설정에서 합니다.`;
+      case "pt-BR":
+        return `Nenhum trabalho novo da tripulação começa nesta conta, e o que já está nela espera, até você retomá-la. Pausar ou remover a conta continua nos Ajustes.`;
+      case "ru":
+        return `Пока вы не возобновите этот аккаунт, новая работа команды на нём не начнётся, а уже идущая работа команды будет ждать. Приостановить или удалить аккаунт по-прежнему можно в Настройках.`;
+      case "vi":
+        return `Không có công việc mới nào của thủy thủ đoàn bắt đầu trên tài khoản này, và công việc đang có trên đó sẽ chờ, cho đến khi bạn tiếp tục nó. Tạm dừng hoặc gỡ tài khoản vẫn ở trong Cài đặt.`;
+      case "zh-Hans":
+        return `在你恢复之前，这个账户不会开始新的乘组工作，已在其上的乘组工作也会等待。暂停或移除账户仍在设置中进行。`;
+      case "zh-Hant":
+        return `在你恢復之前，這個帳戶不會開始新的乘組工作，已在其上的乘組工作也會等待。暫停或移除帳戶仍在設定中進行。`;
+      case "en-XA":
+        return `[Ñö ñéŵ çŕéŵ ŵöŕķ šţáŕţš öñ ţĥîš áççöûñţ, áñð çŕéŵ ŵöŕķ áļŕéáðý öñ îţ ŵáîţš, ûñţîļ ýöû ŕéšûɱé îţ. Þáûšîñĝ öŕ ŕéɱöṽîñĝ ţĥé áççöûñţ šţáýš îñ Šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No new crew work starts on this account, and crew work already on it waits, until you resume it. Pausing or removing the account stays in Settings.‬`;
+    }
+    return `No new crew work starts on this account, and crew work already on it waits, until you resume it. Pausing or removing the account stays in Settings.`;
+  }
+  function cardCrewRefusedKeep() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إبقاؤه محتجزًا`;
+      case "de":
+        return `Zurückgehalten lassen`;
+      case "es":
+        return `Mantenerla retenida`;
+      case "fr":
+        return `Le garder en attente`;
+      case "ja":
+        return `保留のままにする`;
+      case "ko":
+        return `보류 유지`;
+      case "pt-BR":
+        return `Manter retida`;
+      case "ru":
+        return `Оставить удержанным`;
+      case "vi":
+        return `Tiếp tục giữ lại`;
+      case "zh-Hans":
+        return `继续保留`;
+      case "zh-Hant":
+        return `繼續保留`;
+      case "en-XA":
+        return `[Ķééþ îţ ĥéļð ~~~~]`;
+      case "ar-XB":
+        return `‮Keep it held‬`;
+    }
+    return `Keep it held`;
+  }
+  function cardCrewRefusedMoved(input2) {
+    const provider = input2.provider;
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `قرأ نائب القبطان تقرير ${task} على أنه رفض من ${provider} لهذا الحساب، ونقل المهمة إلى مزوّد آخر. قال التقرير:`;
+      case "de":
+        return `Dein erster Offizier hat den Bericht von ${task} als Ablehnung dieses Kontos durch ${provider} gelesen und die Aufgabe zu einem anderen Anbieter verschoben. Der Bericht lautete:`;
+      case "es":
+        return `Tu primer oficial interpretó el informe de ${task} como un rechazo de esta cuenta por parte de ${provider} y movió la tarea a otro proveedor. El informe decía:`;
+      case "fr":
+        return `Votre second a lu le rapport de ${task} comme un refus de ce compte par ${provider} et a déplacé la tâche vers un autre fournisseur. Le rapport disait :`;
+      case "ja":
+        return `一等航海士は ${task} の報告を ${provider} によるこのアカウントの拒否と読み取り、タスクを別のプロバイダーに移しました。報告の内容：`;
+      case "ko":
+        return `일등항해사가 ${task}의 보고를 ${provider}의 이 계정 거부로 읽고 작업을 다른 제공자로 옮겼습니다. 보고 내용:`;
+      case "pt-BR":
+        return `Seu imediato leu o relatório de ${task} como uma recusa desta conta pelo ${provider} e moveu a tarefa para outro provedor. O relatório dizia:`;
+      case "ru":
+        return `Ваш старпом прочитал отчёт ${task} как отказ ${provider} этому аккаунту и перенёс задачу к другому провайдеру. В отчёте сказано:`;
+      case "vi":
+        return `Thuyền phó của bạn đọc báo cáo của ${task} là ${provider} từ chối tài khoản này, và đã chuyển tác vụ sang nhà cung cấp khác. Báo cáo viết:`;
+      case "zh-Hans":
+        return `你的大副把 ${task} 的报告理解为 ${provider} 拒绝了这个账户，并把该任务移到了另一家提供方。报告原文：`;
+      case "zh-Hant":
+        return `你的大副把 ${task} 的報告理解為 ${provider} 拒絕了這個帳戶，並把該任務移到了另一家提供方。報告原文：`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ŕéáð ${task}'š ŕéþöŕţ áš ${provider} ŕéƒûšîñĝ ţĥîš áççöûñţ, áñð ɱöṽéð ţĥé ţášķ ţö áñöţĥéŕ þŕöṽîðéŕ. Ţĥé ŕéþöŕţ šáîð: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate read ‬${task}‮'s report as ‬${provider}‮ refusing this account, and moved the task to another provider. The report said:‬`;
+    }
+    return `Your first mate read ${task}'s report as ${provider} refusing this account, and moved the task to another provider. The report said:`;
+  }
+  function cardCrewRefusedResume() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استئناف عمل الطاقم هناك`;
+      case "de":
+        return `Crew-Arbeit dort fortsetzen`;
+      case "es":
+        return `Reanudar ahí el trabajo de la tripulación`;
+      case "fr":
+        return `Reprendre le travail de l’équipage là-bas`;
+      case "ja":
+        return `そこで乗組員の作業を再開`;
+      case "ko":
+        return `그곳의 크루 작업 다시 시작`;
+      case "pt-BR":
+        return `Retomar o trabalho da tripulação lá`;
+      case "ru":
+        return `Возобновить там работу команды`;
+      case "vi":
+        return `Tiếp tục công việc của thủy thủ đoàn ở đó`;
+      case "zh-Hans":
+        return `恢复那里的乘组工作`;
+      case "zh-Hant":
+        return `恢復那裡的乘組工作`;
+      case "en-XA":
+        return `[Ŕéšûɱé çŕéŵ ŵöŕķ ţĥéŕé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Resume crew work there‬`;
+    }
+    return `Resume crew work there`;
+  }
+  function cardCrewRefusedStayed(input2) {
+    const provider = input2.provider;
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `قرأ نائب القبطان تقرير ${task} على أنه رفض من ${provider} لهذا الحساب. لم يتمكن من نقل المهمة إلى مزوّد آخر بعد. قال التقرير:`;
+      case "de":
+        return `Dein erster Offizier hat den Bericht von ${task} als Ablehnung dieses Kontos durch ${provider} gelesen. Die Aufgabe konnte noch nicht zu einem anderen Anbieter wechseln. Der Bericht lautete:`;
+      case "es":
+        return `Tu primer oficial interpretó el informe de ${task} como un rechazo de esta cuenta por parte de ${provider}. La tarea todavía no pudo pasar a otro proveedor. El informe decía:`;
+      case "fr":
+        return `Votre second a lu le rapport de ${task} comme un refus de ce compte par ${provider}. La tâche n’a pas encore pu passer à un autre fournisseur. Le rapport disait :`;
+      case "ja":
+        return `一等航海士は ${task} の報告を ${provider} によるこのアカウントの拒否と読み取りました。タスクはまだ別のプロバイダーに移せていません。報告の内容：`;
+      case "ko":
+        return `일등항해사가 ${task}의 보고를 ${provider}의 이 계정 거부로 읽었습니다. 작업은 아직 다른 제공자로 옮기지 못했습니다. 보고 내용:`;
+      case "pt-BR":
+        return `Seu imediato leu o relatório de ${task} como uma recusa desta conta pelo ${provider}. A tarefa ainda não pôde ir para outro provedor. O relatório dizia:`;
+      case "ru":
+        return `Ваш старпом прочитал отчёт ${task} как отказ ${provider} этому аккаунту. Задачу пока не удалось перенести к другому провайдеру. В отчёте сказано:`;
+      case "vi":
+        return `Thuyền phó của bạn đọc báo cáo của ${task} là ${provider} từ chối tài khoản này. Tác vụ chưa thể chuyển sang nhà cung cấp khác. Báo cáo viết:`;
+      case "zh-Hans":
+        return `你的大副把 ${task} 的报告理解为 ${provider} 拒绝了这个账户。该任务暂时还没能移到另一家提供方。报告原文：`;
+      case "zh-Hant":
+        return `你的大副把 ${task} 的報告理解為 ${provider} 拒絕了這個帳戶。該任務暫時還沒能移到另一家提供方。報告原文：`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ŕéáð ${task}'š ŕéþöŕţ áš ${provider} ŕéƒûšîñĝ ţĥîš áççöûñţ. Ţĥé ţášķ çöûļð ñöţ ɱöṽé ţö áñöţĥéŕ þŕöṽîðéŕ ýéţ. Ţĥé ŕéþöŕţ šáîð: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate read ‬${task}‮'s report as ‬${provider}‮ refusing this account. The task could not move to another provider yet. The report said:‬`;
+    }
+    return `Your first mate read ${task}'s report as ${provider} refusing this account. The task could not move to another provider yet. The report said:`;
+  }
+  function cardCrewRefusedTitle(input2) {
+    const account = input2.account;
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض ${provider} عمل الطاقم على ${account}`;
+      case "de":
+        return `${provider} hat Crew-Arbeit auf ${account} abgelehnt`;
+      case "es":
+        return `${provider} rechazó el trabajo de la tripulación en ${account}`;
+      case "fr":
+        return `${provider} a refusé le travail de l’équipage sur ${account}`;
+      case "ja":
+        return `${provider} が ${account} での乗組員の作業を拒否しました`;
+      case "ko":
+        return `${provider}에서 ${account}의 크루 작업을 거부했습니다`;
+      case "pt-BR":
+        return `${provider} recusou o trabalho da tripulação em ${account}`;
+      case "ru":
+        return `${provider} отклонил работу команды на ${account}`;
+      case "vi":
+        return `${provider} đã từ chối công việc của thủy thủ đoàn trên ${account}`;
+      case "zh-Hans":
+        return `${provider} 拒绝了 ${account} 上的乘组工作`;
+      case "zh-Hant":
+        return `${provider} 拒絕了 ${account} 上的乘組工作`;
+      case "en-XA":
+        return `[${provider} ŕéƒûšéð çŕéŵ ŵöŕķ öñ ${account} ~~~~~~~~]`;
+      case "ar-XB":
+        return `${provider}‮ refused crew work on ‬${account}`;
+    }
+    return `${provider} refused crew work on ${account}`;
+  }
   function cardCrewmateAddFiles() {
     switch (currentLanguage()) {
       case "ar":
@@ -196571,6 +196763,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Held, not carried on, because the app stopped unexpectedly twice during its turn.`;
   }
+  function taskRecordCrewRefusedNote(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `قرأ نائب القبطان تقرير هذه المهمة على أنه رفض من ${provider} لحسابها. لن يبدأ أي عمل جديد للطاقم على ذلك الحساب، وسينتظر عمل الطاقم الجاري عليه، حتى تستأنفه.`;
+      case "de":
+        return `Dein erster Offizier hat den Bericht dieser Aufgabe als Ablehnung ihres Kontos durch ${provider} gelesen. Dieses Konto übernimmt keine neue Crew-Arbeit, und Crew-Arbeit, die schon darauf läuft, wartet, bis du es fortsetzt.`;
+      case "es":
+        return `Tu primer oficial interpretó el informe de esta tarea como un rechazo de su cuenta por parte de ${provider}. Esa cuenta no recibe trabajo nuevo de la tripulación, y el que ya está en ella espera, hasta que la reanudes.`;
+      case "fr":
+        return `Votre second a lu le rapport de cette tâche comme un refus de son compte par ${provider}. Ce compte ne prend aucun nouveau travail de l’équipage, et celui qui y tourne déjà attend, tant que vous ne le reprenez pas.`;
+      case "ja":
+        return `一等航海士はこのタスクの報告を ${provider} によるアカウントの拒否と読み取りました。再開するまで、そのアカウントでは新しい乗組員の作業は始まらず、すでに動いている乗組員の作業も待機します。`;
+      case "ko":
+        return `일등항해사가 이 작업의 보고를 ${provider}의 계정 거부로 읽었습니다. 다시 시작할 때까지 그 계정에서는 새 크루 작업이 시작되지 않고, 이미 진행 중인 크루 작업도 기다립니다.`;
+      case "pt-BR":
+        return `Seu imediato leu o relatório desta tarefa como uma recusa da conta pelo ${provider}. Essa conta não recebe trabalho novo da tripulação, e o que já está nela espera, até você retomá-la.`;
+      case "ru":
+        return `Ваш старпом прочитал отчёт этой задачи как отказ ${provider} её аккаунту. Пока вы его не возобновите, этот аккаунт не берёт новую работу команды, а уже идущая работа команды ждёт.`;
+      case "vi":
+        return `Thuyền phó của bạn đọc báo cáo của tác vụ này là ${provider} từ chối tài khoản của nó. Tài khoản đó không nhận công việc mới của thủy thủ đoàn, và công việc đang có trên đó sẽ chờ, cho đến khi bạn tiếp tục nó.`;
+      case "zh-Hans":
+        return `你的大副把这个任务的报告理解为 ${provider} 拒绝了它的账户。在你恢复之前，这个账户不会开始新的乘组工作，已在其上的乘组工作也会等待。`;
+      case "zh-Hant":
+        return `你的大副把這個任務的報告理解為 ${provider} 拒絕了它的帳戶。在你恢復之前，這個帳戶不會開始新的乘組工作，已在其上的乘組工作也會等待。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ŕéáð ţĥîš ţášķ'š ŕéþöŕţ áš ${provider} ŕéƒûšîñĝ îţš áççöûñţ. Ţĥáţ áççöûñţ ţáķéš ñö ñéŵ çŕéŵ ŵöŕķ, áñð çŕéŵ ŵöŕķ áļŕéáðý öñ îţ ŵáîţš, ûñţîļ ýöû ŕéšûɱé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate read this task's report as ‬${provider}‮ refusing its account. That account takes no new crew work, and crew work already on it waits, until you resume it.‬`;
+    }
+    return `Your first mate read this task's report as ${provider} refusing its account. That account takes no new crew work, and crew work already on it waits, until you resume it.`;
+  }
   function taskRecordLeftBacklogHeldFirstmate() {
     switch (currentLanguage()) {
       case "ar":
@@ -209735,6 +209959,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardConsentUsesLine,
     cardConsentUsesWhy,
     cardCreditsKeepWaiting,
+    cardCrewRefusedHeld,
+    cardCrewRefusedKeep,
+    cardCrewRefusedMoved,
+    cardCrewRefusedResume,
+    cardCrewRefusedStayed,
+    cardCrewRefusedTitle,
     cardCrewmateAddFiles,
     cardCrewmateLog,
     cardCrewmateSendFailed,
@@ -214735,6 +214965,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskQueueWaitTag,
     taskRecordCrashHeldGuidance,
     taskRecordCrashHeldNote,
+    taskRecordCrewRefusedNote,
     taskRecordLeftBacklogHeldFirstmate,
     taskRecordLeftBacklogHeldYou,
     taskStartWaitsTag,
@@ -215754,6 +215985,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardConsentUsesLine": ["integration", "names"],
     "cardConsentUsesWhy": ["why"],
     "cardCreditsKeepWaiting": [],
+    "cardCrewRefusedHeld": [],
+    "cardCrewRefusedKeep": [],
+    "cardCrewRefusedMoved": ["provider", "task"],
+    "cardCrewRefusedResume": [],
+    "cardCrewRefusedStayed": ["provider", "task"],
+    "cardCrewRefusedTitle": ["account", "provider"],
     "cardCrewmateAddFiles": [],
     "cardCrewmateLog": [],
     "cardCrewmateSendFailed": [],
@@ -220754,6 +220991,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskQueueWaitTag": ["tasks"],
     "taskRecordCrashHeldGuidance": [],
     "taskRecordCrashHeldNote": [],
+    "taskRecordCrewRefusedNote": ["provider"],
     "taskRecordLeftBacklogHeldFirstmate": [],
     "taskRecordLeftBacklogHeldYou": [],
     "taskStartWaitsTag": ["task"],
@@ -239082,6 +239320,20 @@ ${startersHtml()}`;
       request: tuple([
         object({ accountId: string().min(1).max(256), projects: useOnSchema.nullable() })
       ])
+    },
+    /**
+     * Records that the provider refused one of that computer's own accounts
+     * (`AccountVault.noteCutOff` with `refused`), saved only there, from the
+     * contract change `computer-account-refusal`: the first mate read a
+     * crewmate's report as its provider's refusal. Its rows reach the home as
+     * that computer's sign-ins, whole, so the home routes no crew work there.
+     */
+    "inf:sign-ins:hold-refused": {
+      request: tuple([object({ accountId: string().min(1).max(256) })])
+    },
+    /** Ends a refusal on one of that computer's own accounts on the captain's word (`AccountVault.tryAgain`). */
+    "inf:sign-ins:try-again": {
+      request: tuple([object({ accountId: string().min(1).max(256) })])
     },
     /**
      * Check now in the allowance reader's sheet for one of that computer's

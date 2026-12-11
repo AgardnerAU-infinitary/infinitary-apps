@@ -984,6 +984,12 @@
     <string name="cardConsentUsesLine">Utilise %1$s : %2$s</string>
     <string name="cardConsentUsesWhy">Pourquoi, selon lui : « %1$s »</string>
     <string name="cardCreditsKeepWaiting">Continuer d\'attendre</string>
+    <string name="cardCrewRefusedHeld">Aucun nouveau travail de l’équipage ne démarre sur ce compte, et celui qui y tourne déjà attend, tant que vous ne le reprenez pas. Mettre en pause ou retirer le compte reste dans les Réglages.</string>
+    <string name="cardCrewRefusedKeep">Le garder en attente</string>
+    <string name="cardCrewRefusedMoved">Votre second a lu le rapport de %2$s comme un refus de ce compte par %1$s et a déplacé la tâche vers un autre fournisseur. Le rapport disait :</string>
+    <string name="cardCrewRefusedResume">Reprendre le travail de l’équipage là-bas</string>
+    <string name="cardCrewRefusedStayed">Votre second a lu le rapport de %2$s comme un refus de ce compte par %1$s. La tâche n’a pas encore pu passer à un autre fournisseur. Le rapport disait :</string>
+    <string name="cardCrewRefusedTitle">%2$s a refusé le travail de l’équipage sur %1$s</string>
     <string name="cardCrewmateAddFiles">Ajouter des fichiers pour l’équipier</string>
     <string name="cardCrewmateLog">La conversation de l’équipier</string>
     <string name="cardCrewmateSendFailed">Cette ligne n’a pas pu être envoyée pour l’instant.</string>
@@ -7901,6 +7907,7 @@
     <string name="taskQueueWaitTag">Attend un tag qui contienne %1$s</string>
     <string name="taskRecordCrashHeldGuidance">Son tour est peut-être ce qui a fait tomber l\'app : l\'app a donc cessé de l\'exécuter et garde son message. Votre second choisit s\'il faut l\'orienter, la relancer dans une nouvelle conversation ou la déplacer vers un autre modèle.</string>
     <string name="taskRecordCrashHeldNote">Retenue au lieu de reprendre, car l\'app s\'est arrêtée de façon inattendue deux fois pendant son tour.</string>
+    <string name="taskRecordCrewRefusedNote">Votre second a lu le rapport de cette tâche comme un refus de son compte par %1$s. Ce compte ne prend aucun nouveau travail de l’équipage, et celui qui y tourne déjà attend, tant que vous ne le reprenez pas.</string>
     <string name="taskRecordLeftBacklogHeldFirstmate">Votre second a relancé cette tâche depuis la réserve. L\'app s\'est arrêtée de façon inattendue deux fois pendant son tour, donc le tour reste retenu jusqu\'à ce que votre second l\'oriente, le relance ou le déplace.</string>
     <string name="taskRecordLeftBacklogHeldYou">Vous avez relancé cette tâche depuis la réserve. L\'app s\'est arrêtée de façon inattendue deux fois pendant son tour, donc le tour reste retenu jusqu\'à ce que votre second l\'oriente, le relance ou le déplace.</string>
     <string name="taskStartWaitsTag">Impossible de démarrer %1$s pour l’instant : elle démarre dès qu’un des tags de son projet contient tout le travail fusionné qu’elle attend.</string>

@@ -939,6 +939,12 @@
     <string name="cardConsentUsesLine">Uses %1$s: %2$s</string>
     <string name="cardConsentUsesWhy">Why, in its words: “%1$s”</string>
     <string name="cardCreditsKeepWaiting">Keep waiting</string>
+    <string name="cardCrewRefusedHeld">No new crew work starts on this account, and crew work already on it waits, until you resume it. Pausing or removing the account stays in Settings.</string>
+    <string name="cardCrewRefusedKeep">Keep it held</string>
+    <string name="cardCrewRefusedMoved">Your first mate read %2$s\'s report as %1$s refusing this account, and moved the task to another provider. The report said:</string>
+    <string name="cardCrewRefusedResume">Resume crew work there</string>
+    <string name="cardCrewRefusedStayed">Your first mate read %2$s\'s report as %1$s refusing this account. The task could not move to another provider yet. The report said:</string>
+    <string name="cardCrewRefusedTitle">%2$s refused crew work on %1$s</string>
     <string name="cardCrewmateAddFiles">Add files for the crewmate</string>
     <string name="cardCrewmateLog">The crewmate\'s session</string>
     <string name="cardCrewmateSendFailed">This line could not be sent right now.</string>
@@ -7665,6 +7671,7 @@
     <string name="taskQueueWaitTag">Waiting for a tag holding %1$s</string>
     <string name="taskRecordCrashHeldGuidance">Its turn may be what brought the app down, so the app stopped running it and keeps its message. Your first mate is choosing whether to steer it, restart it in a new conversation or move it to another model.</string>
     <string name="taskRecordCrashHeldNote">Held, not carried on, because the app stopped unexpectedly twice during its turn.</string>
+    <string name="taskRecordCrewRefusedNote">Your first mate read this task\'s report as %1$s refusing its account. That account takes no new crew work, and crew work already on it waits, until you resume it.</string>
     <string name="taskRecordLeftBacklogHeldFirstmate">Your first mate started this task again from the backlog. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.</string>
     <string name="taskRecordLeftBacklogHeldYou">You started this task again from the backlog. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.</string>
     <string name="taskStartWaitsTag">Cannot start %1$s yet: it starts once one of its project\'s tags holds all the merged work it waits on.</string>

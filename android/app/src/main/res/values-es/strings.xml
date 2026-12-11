@@ -984,6 +984,12 @@
     <string name="cardConsentUsesLine">Usa %1$s: %2$s</string>
     <string name="cardConsentUsesWhy">Por qué, en sus palabras: “%1$s”</string>
     <string name="cardCreditsKeepWaiting">Seguir esperando</string>
+    <string name="cardCrewRefusedHeld">No empieza trabajo nuevo de la tripulación en esta cuenta, y el que ya está en ella espera, hasta que la reanudes. Pausar o quitar la cuenta sigue en Ajustes.</string>
+    <string name="cardCrewRefusedKeep">Mantenerla retenida</string>
+    <string name="cardCrewRefusedMoved">Tu primer oficial interpretó el informe de %2$s como un rechazo de esta cuenta por parte de %1$s y movió la tarea a otro proveedor. El informe decía:</string>
+    <string name="cardCrewRefusedResume">Reanudar ahí el trabajo de la tripulación</string>
+    <string name="cardCrewRefusedStayed">Tu primer oficial interpretó el informe de %2$s como un rechazo de esta cuenta por parte de %1$s. La tarea todavía no pudo pasar a otro proveedor. El informe decía:</string>
+    <string name="cardCrewRefusedTitle">%2$s rechazó el trabajo de la tripulación en %1$s</string>
     <string name="cardCrewmateAddFiles">Agregar archivos para el tripulante</string>
     <string name="cardCrewmateLog">Las notas del tripulante</string>
     <string name="cardCrewmateSendFailed">No se pudo enviar esta línea en este momento.</string>
@@ -7901,6 +7907,7 @@
     <string name="taskQueueWaitTag">Esperando un tag que contenga %1$s</string>
     <string name="taskRecordCrashHeldGuidance">Puede que su turno sea lo que tumbó la app, así que la app dejó de ejecutarlo y conserva su mensaje. Tu primer oficial está decidiendo si guiarla, reiniciarla en una conversación nueva o moverla a otro modelo.</string>
     <string name="taskRecordCrashHeldNote">Retenida en lugar de continuar, porque la app se cerró de forma inesperada dos veces durante su turno.</string>
+    <string name="taskRecordCrewRefusedNote">Tu primer oficial interpretó el informe de esta tarea como un rechazo de su cuenta por parte de %1$s. Esa cuenta no recibe trabajo nuevo de la tripulación, y el que ya está en ella espera, hasta que la reanudes.</string>
     <string name="taskRecordLeftBacklogHeldFirstmate">Tu primer oficial inició esta tarea de nuevo desde tus pendientes. La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.</string>
     <string name="taskRecordLeftBacklogHeldYou">Iniciaste esta tarea de nuevo desde tus pendientes. La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.</string>
     <string name="taskStartWaitsTag">Todavía no se puede iniciar %1$s: se inicia cuando uno de los tags de su proyecto contiene todo el trabajo fusionado que espera.</string>

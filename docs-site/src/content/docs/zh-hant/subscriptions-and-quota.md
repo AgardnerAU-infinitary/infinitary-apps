@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "d608133600d87806"
+    "0a5175a6617a3ed8"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -126,6 +126,7 @@ Infinitary 執行的是 Antigravity CLI，Google 將它與 Antigravity 應用程
 配對的工作電腦也可以使用自己安裝的 Antigravity 和自己的 Google 登入。
 更新兩台電腦後，在該電腦的新增帳號選項中選擇 **Antigravity**。
 登入之前，Infinitary 會顯示 Google 條款的內容：條款允許其他應用程式不加修改地執行 Antigravity，只有你的船員在它上面執行；如果 Google 認定某種用法違反條款，可以暫停你的 Antigravity 存取權，你可以提出申訴。
+當乘組成員的工作帶著提供方的拒絕回來時（例如那次暫停），你的大副會把任務移到另一家提供方，並暫停這個帳戶：不再開始新的乘組工作，已在其上的乘組工作也會等待；一張卡片會引用提供方的原話，點卡片上的**恢復那裡的乘組工作**即可解除。你的大副自己所用的帳戶永遠不會這樣被暫停。
 Infinitary 在每台電腦上使用 Antigravity CLI 已登入的 Google 帳號，不儲存自己的登入，因此永遠看不到你的密碼或權杖。
 如果 Antigravity CLI 還沒有登入，**使用 Google 登入** 會啟動它自己的登入：開啟 Google 連結並把代碼貼回設定；如果是工作電腦，就在主電腦上操作。
 每台電腦連接一個 Antigravity 帳號，它必須是你自己的 Google AI 方案；其所在列顯示你的方案等級和你取的名字，從不顯示你的 Google 地址。

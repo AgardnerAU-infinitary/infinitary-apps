@@ -894,6 +894,12 @@
     <string name="cardConsentUsesLine">%1$s を使用: %2$s</string>
     <string name="cardConsentUsesWhy">理由（パネル自身の言葉）:「%1$s」</string>
     <string name="cardCreditsKeepWaiting">このまま待つ</string>
+    <string name="cardCrewRefusedHeld">再開するまで、このアカウントでは新しい乗組員の作業は始まらず、すでに動いている乗組員の作業も待機します。アカウントの一時停止や削除は引き続き設定で行います。</string>
+    <string name="cardCrewRefusedKeep">保留のままにする</string>
+    <string name="cardCrewRefusedMoved">一等航海士は %2$s の報告を %1$s によるこのアカウントの拒否と読み取り、タスクを別のプロバイダーに移しました。報告の内容：</string>
+    <string name="cardCrewRefusedResume">そこで乗組員の作業を再開</string>
+    <string name="cardCrewRefusedStayed">一等航海士は %2$s の報告を %1$s によるこのアカウントの拒否と読み取りました。タスクはまだ別のプロバイダーに移せていません。報告の内容：</string>
+    <string name="cardCrewRefusedTitle">%2$s が %1$s での乗組員の作業を拒否しました</string>
     <string name="cardCrewmateAddFiles">乗組員へのファイルを追加</string>
     <string name="cardCrewmateLog">乗組員のノート</string>
     <string name="cardCrewmateSendFailed">この行は今は送信できませんでした。</string>
@@ -7429,6 +7435,7 @@
     <string name="taskQueueWaitTag">%1$s を含むタグ待ち</string>
     <string name="taskRecordCrashHeldGuidance">このターンがアプリを停止させた可能性があるため、アプリはターンの実行をやめ、メッセージを保持しています。一等航海士が、指示を送るか、新しい会話で再開するか、別のモデルに移すかを選んでいます。</string>
     <string name="taskRecordCrashHeldNote">このタスクのターン中にアプリが予期せず2回停止したため、続行せずに保留しています。</string>
+    <string name="taskRecordCrewRefusedNote">一等航海士はこのタスクの報告を %1$s によるアカウントの拒否と読み取りました。再開するまで、そのアカウントでは新しい乗組員の作業は始まらず、すでに動いている乗組員の作業も待機します。</string>
     <string name="taskRecordLeftBacklogHeldFirstmate">一等航海士がこのタスクをバックログから再開しました。このタスクのターン中にアプリが予期せず2回停止したため、一等航海士が指示を送るか、再開するか、移すまでターンは保留のままです。</string>
     <string name="taskRecordLeftBacklogHeldYou">このタスクをバックログから再開しました。このタスクのターン中にアプリが予期せず2回停止したため、一等航海士が指示を送るか、再開するか、移すまでターンは保留のままです。</string>
     <string name="taskStartWaitsTag">%1$s はまだ開始できません。待っているマージ済みの作業すべてをプロジェクトのいずれかのタグが含んだときに開始します。</string>

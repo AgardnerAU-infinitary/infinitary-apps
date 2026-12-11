@@ -757,6 +757,12 @@
 "cardConsentUsesLine" = "Utilise %1$@ : %2$@";
 "cardConsentUsesWhy" = "Pourquoi, selon lui : « %1$@ »";
 "cardCreditsKeepWaiting" = "Continuer d'attendre";
+"cardCrewRefusedHeld" = "Aucun nouveau travail de l’équipage ne démarre sur ce compte, et celui qui y tourne déjà attend, tant que vous ne le reprenez pas. Mettre en pause ou retirer le compte reste dans les Réglages.";
+"cardCrewRefusedKeep" = "Le garder en attente";
+"cardCrewRefusedMoved" = "Votre second a lu le rapport de %2$@ comme un refus de ce compte par %1$@ et a déplacé la tâche vers un autre fournisseur. Le rapport disait :";
+"cardCrewRefusedResume" = "Reprendre le travail de l’équipage là-bas";
+"cardCrewRefusedStayed" = "Votre second a lu le rapport de %2$@ comme un refus de ce compte par %1$@. La tâche n’a pas encore pu passer à un autre fournisseur. Le rapport disait :";
+"cardCrewRefusedTitle" = "%2$@ a refusé le travail de l’équipage sur %1$@";
 "cardCrewmateAddFiles" = "Ajouter des fichiers pour l’équipier";
 "cardCrewmateLog" = "La conversation de l’équipier";
 "cardCrewmateSendFailed" = "Cette ligne n’a pas pu être envoyée pour l’instant.";
@@ -6719,6 +6725,7 @@
 "taskQueueWaitTag" = "Attend un tag qui contienne %1$@";
 "taskRecordCrashHeldGuidance" = "Son tour est peut-être ce qui a fait tomber l'app : l'app a donc cessé de l'exécuter et garde son message. Votre second choisit s'il faut l'orienter, la relancer dans une nouvelle conversation ou la déplacer vers un autre modèle.";
 "taskRecordCrashHeldNote" = "Retenue au lieu de reprendre, car l'app s'est arrêtée de façon inattendue deux fois pendant son tour.";
+"taskRecordCrewRefusedNote" = "Votre second a lu le rapport de cette tâche comme un refus de son compte par %1$@. Ce compte ne prend aucun nouveau travail de l’équipage, et celui qui y tourne déjà attend, tant que vous ne le reprenez pas.";
 "taskRecordLeftBacklogHeldFirstmate" = "Votre second a relancé cette tâche depuis la réserve. L'app s'est arrêtée de façon inattendue deux fois pendant son tour, donc le tour reste retenu jusqu'à ce que votre second l'oriente, le relance ou le déplace.";
 "taskRecordLeftBacklogHeldYou" = "Vous avez relancé cette tâche depuis la réserve. L'app s'est arrêtée de façon inattendue deux fois pendant son tour, donc le tour reste retenu jusqu'à ce que votre second l'oriente, le relance ou le déplace.";
 "taskStartWaitsTag" = "Impossible de démarrer %1$@ pour l’instant : elle démarre dès qu’un des tags de son projet contient tout le travail fusionné qu’elle attend.";

@@ -757,6 +757,12 @@
 "cardConsentUsesLine" = "Sử dụng %1$@: %2$@";
 "cardConsentUsesWhy" = "Lý do, theo lời mô tả: “%1$@”";
 "cardCreditsKeepWaiting" = "Tiếp tục chờ";
+"cardCrewRefusedHeld" = "Không có công việc mới nào của thủy thủ đoàn bắt đầu trên tài khoản này, và công việc đang có trên đó sẽ chờ, cho đến khi bạn tiếp tục nó. Tạm dừng hoặc gỡ tài khoản vẫn ở trong Cài đặt.";
+"cardCrewRefusedKeep" = "Tiếp tục giữ lại";
+"cardCrewRefusedMoved" = "Thuyền phó của bạn đọc báo cáo của %2$@ là %1$@ từ chối tài khoản này, và đã chuyển tác vụ sang nhà cung cấp khác. Báo cáo viết:";
+"cardCrewRefusedResume" = "Tiếp tục công việc của thủy thủ đoàn ở đó";
+"cardCrewRefusedStayed" = "Thuyền phó của bạn đọc báo cáo của %2$@ là %1$@ từ chối tài khoản này. Tác vụ chưa thể chuyển sang nhà cung cấp khác. Báo cáo viết:";
+"cardCrewRefusedTitle" = "%2$@ đã từ chối công việc của thủy thủ đoàn trên %1$@";
 "cardCrewmateAddFiles" = "Thêm tệp cho thủy thủ";
 "cardCrewmateLog" = "Cuộc trò chuyện của thủy thủ";
 "cardCrewmateSendFailed" = "Không thể gửi dòng này ngay lúc này.";
@@ -6719,6 +6725,7 @@
 "taskQueueWaitTag" = "Đang chờ một tag chứa %1$@";
 "taskRecordCrashHeldGuidance" = "Có thể chính lượt này đã làm ứng dụng dừng, nên ứng dụng ngừng chạy lượt đó và giữ lại tin nhắn. Thuyền phó của bạn đang chọn giữa việc định hướng, khởi động lại trong một cuộc trò chuyện mới hoặc chuyển sang mô hình khác.";
 "taskRecordCrashHeldNote" = "Đang giữ lại thay vì tiếp tục, vì ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ.";
+"taskRecordCrewRefusedNote" = "Thuyền phó của bạn đọc báo cáo của tác vụ này là %1$@ từ chối tài khoản của nó. Tài khoản đó không nhận công việc mới của thủy thủ đoàn, và công việc đang có trên đó sẽ chờ, cho đến khi bạn tiếp tục nó.";
 "taskRecordLeftBacklogHeldFirstmate" = "Thuyền phó của bạn đã bắt đầu lại tác vụ này từ kho chờ. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.";
 "taskRecordLeftBacklogHeldYou" = "Bạn đã bắt đầu lại tác vụ này từ kho chờ. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.";
 "taskStartWaitsTag" = "Chưa thể khởi chạy %1$@: tác vụ sẽ khởi chạy khi một tag của dự án chứa tất cả công việc đã gộp mà nó đang chờ.";
