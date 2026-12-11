@@ -2253,6 +2253,7 @@
   "settingsUsageTaskUnpriced": "이 작업의 기록에는 가격이 없어서 추정이 없어요.",
   "settingsUsageTitle": "사용량",
   "settingsUsageToday": "오늘",
+  "settingsUsageTokensRecorded": "{tokens} 토큰 기록, 가격 없음",
   "settingsUsageTryAgain": "다시 시도",
   "settingsUsageUnitTokens": "토큰",
   "settingsUsageUnitUsd": "추정 $",

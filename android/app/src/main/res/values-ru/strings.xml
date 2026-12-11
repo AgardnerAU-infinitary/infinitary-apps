@@ -7394,6 +7394,7 @@
     <string name="settingsUsageTaskUnpriced">Ни у одной записи этой задачи нет цены, поэтому оценки нет.</string>
     <string name="settingsUsageTitle">Использование</string>
     <string name="settingsUsageToday">Сегодня</string>
+    <string name="settingsUsageTokensRecorded">Записано токенов: %1$s, цены нет</string>
     <string name="settingsUsageTryAgain">Повторить</string>
     <string name="settingsUsageUnitTokens">Токены</string>
     <string name="settingsUsageUnitUsd">Оценка, $</string>

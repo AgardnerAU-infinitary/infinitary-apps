@@ -2394,6 +2394,7 @@
   "settingsUsageTaskUnpriced": "Ни у одной записи этой задачи нет цены, поэтому оценки нет.",
   "settingsUsageTitle": "Использование",
   "settingsUsageToday": "Сегодня",
+  "settingsUsageTokensRecorded": "Записано токенов: {tokens}, цены нет",
   "settingsUsageTryAgain": "Повторить",
   "settingsUsageUnitTokens": "Токены",
   "settingsUsageUnitUsd": "Оценка, $",

@@ -175009,6 +175009,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Today`;
   }
+  function settingsUsageTokensRecorded(input2) {
+    const tokens = input2.tokens;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سُجّل ${tokens} من الرموز، بلا سعر`;
+      case "de":
+        return `${tokens} Tokens erfasst, kein Preis`;
+      case "es":
+        return `${tokens} tokens registrados, sin precio`;
+      case "fr":
+        return `${tokens} jetons enregistrés, sans prix`;
+      case "ja":
+        return `${tokens}トークンを記録、価格なし`;
+      case "ko":
+        return `${tokens} 토큰 기록, 가격 없음`;
+      case "pt-BR":
+        return `${tokens} tokens registrados, sem preço`;
+      case "ru":
+        return `Записано токенов: ${tokens}, цены нет`;
+      case "vi":
+        return `Đã ghi ${tokens} token, không có giá`;
+      case "zh-Hans":
+        return `已记录 ${tokens} 个 token，无价格`;
+      case "zh-Hant":
+        return `已記錄 ${tokens} 個 token，無價格`;
+      case "en-XA":
+        return `[${tokens} ţöķéñš ŕéçöŕðéð, ñö þŕîçé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${tokens}‮ tokens recorded, no price‬`;
+    }
+    return `${tokens} tokens recorded, no price`;
+  }
   function settingsUsageTryAgain() {
     switch (currentLanguage()) {
       case "ar":
@@ -203961,6 +203993,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsUsageTaskUnpriced,
     settingsUsageTitle,
     settingsUsageToday,
+    settingsUsageTokensRecorded,
     settingsUsageTryAgain,
     settingsUsageUnitTokens,
     settingsUsageUnitUsd,
@@ -209661,6 +209694,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsUsageTaskUnpriced": [],
     "settingsUsageTitle": [],
     "settingsUsageToday": [],
+    "settingsUsageTokensRecorded": ["tokens"],
     "settingsUsageTryAgain": [],
     "settingsUsageUnitTokens": [],
     "settingsUsageUnitUsd": [],

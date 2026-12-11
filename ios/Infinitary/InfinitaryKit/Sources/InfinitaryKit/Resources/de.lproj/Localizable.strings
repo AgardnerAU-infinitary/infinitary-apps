@@ -6054,6 +6054,7 @@
 "settingsUsageTaskUnpriced" = "Kein Eintrag dieser Aufgabe hat einen Preis, deshalb gibt es keine Schätzung.";
 "settingsUsageTitle" = "Nutzung";
 "settingsUsageToday" = "Heute";
+"settingsUsageTokensRecorded" = "%1$@ Tokens erfasst, kein Preis";
 "settingsUsageTryAgain" = "Erneut versuchen";
 "settingsUsageUnitTokens" = "Tokens";
 "settingsUsageUnitUsd" = "Geschätzt $";

@@ -7171,6 +7171,7 @@
     <string name="settingsUsageTaskUnpriced">Nenhum registro desta tarefa tem preço, então ela não tem estimativa.</string>
     <string name="settingsUsageTitle">Uso</string>
     <string name="settingsUsageToday">Hoje</string>
+    <string name="settingsUsageTokensRecorded">%1$s tokens registrados, sem preço</string>
     <string name="settingsUsageTryAgain">Tentar de novo</string>
     <string name="settingsUsageUnitTokens">Tokens</string>
     <string name="settingsUsageUnitUsd">$ estimados</string>

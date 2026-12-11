@@ -18376,6 +18376,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${tokens} tokens · ${period}`;
   }
+  function settingsUsageTokensRecorded(input) {
+    const tokens = input.tokens;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سُجّل ${tokens} من الرموز، بلا سعر`;
+      case "de":
+        return `${tokens} Tokens erfasst, kein Preis`;
+      case "es":
+        return `${tokens} tokens registrados, sin precio`;
+      case "fr":
+        return `${tokens} jetons enregistrés, sans prix`;
+      case "ja":
+        return `${tokens}トークンを記録、価格なし`;
+      case "ko":
+        return `${tokens} 토큰 기록, 가격 없음`;
+      case "pt-BR":
+        return `${tokens} tokens registrados, sem preço`;
+      case "ru":
+        return `Записано токенов: ${tokens}, цены нет`;
+      case "vi":
+        return `Đã ghi ${tokens} token, không có giá`;
+      case "zh-Hans":
+        return `已记录 ${tokens} 个 token，无价格`;
+      case "zh-Hant":
+        return `已記錄 ${tokens} 個 token，無價格`;
+      case "en-XA":
+        return `[${tokens} ţöķéñš ŕéçöŕðéð, ñö þŕîçé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${tokens}‮ tokens recorded, no price‬`;
+    }
+    return `${tokens} tokens recorded, no price`;
+  }
   function settingsUsageUnitTokens() {
     switch (currentLanguage()) {
       case "ar":
@@ -26148,6 +26180,10 @@ ${events}` : prompt;
   function formatAmount(amount, unit) {
     return formatUsage(usageValue(amount, unit), unit);
   }
+  function tokensRecorded(amount) {
+    if (amount.priced > 0 || amount.counted === 0) return void 0;
+    return settingsUsageTokensRecorded({ tokens: compactTokens(usageTokens(amount)) });
+  }
   function formatRecorded(amount, unit) {
     return amount.records === 0 ? settingsUsageNoActivity() : formatAmount(amount, unit);
   }
@@ -26211,9 +26247,11 @@ ${events}` : prompt;
   function modelName(model) {
     return model.name ?? settingsUsageModelNotRecorded();
   }
-  function modelLine(model) {
+  function modelLine(model, unit) {
     const provider = model.providerName ?? settingsUsageProviderNotRecorded();
-    return model.attribution === "recorded" ? settingsUsageModelLineRecorded({ provider }) : provider;
+    const line = model.attribution === "recorded" ? settingsUsageModelLineRecorded({ provider }) : provider;
+    const recorded = unit === "usd" ? tokensRecorded(model.amount) : void 0;
+    return recorded ? `${line} · ${recorded}` : line;
   }
   const KIND_WORDS = {
     get plan() {
@@ -26680,7 +26718,7 @@ ${events}` : prompt;
         rows: sortedModels(summary.models, unit).map((model) => ({
           id: model.id,
           name: modelName(model),
-          line: modelLine(model),
+          line: modelLine(model, unit),
           value: formatAmount(model.amount, unit)
         }))
       },

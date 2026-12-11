@@ -2259,6 +2259,7 @@
   "settingsUsageTaskUnpriced": "這項任務的紀錄都沒有價格，所以沒有估計。",
   "settingsUsageTitle": "用量",
   "settingsUsageToday": "今天",
+  "settingsUsageTokensRecorded": "已記錄 {tokens} 個 token，無價格",
   "settingsUsageTryAgain": "再試一次",
   "settingsUsageUnitTokens": "Token",
   "settingsUsageUnitUsd": "估計 $",

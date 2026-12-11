@@ -795,7 +795,7 @@ export function usagePage(input: {
       rows: sortedModels(summary.models, unit).map((model) => ({
         id: model.id,
         name: modelName(model),
-        line: modelLine(model),
+        line: modelLine(model, unit),
         value: formatAmount(model.amount, unit),
       })),
     },

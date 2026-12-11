@@ -6054,6 +6054,7 @@
 "settingsUsageTaskUnpriced" = "Aucune entrée de cette tâche n’a de prix, elle n’a donc pas d’estimation.";
 "settingsUsageTitle" = "Utilisation";
 "settingsUsageToday" = "Aujourd’hui";
+"settingsUsageTokensRecorded" = "%1$@ jetons enregistrés, sans prix";
 "settingsUsageTryAgain" = "Réessayer";
 "settingsUsageUnitTokens" = "Jetons";
 "settingsUsageUnitUsd" = "$ estimés";

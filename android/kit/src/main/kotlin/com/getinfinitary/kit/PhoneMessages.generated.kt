@@ -6282,6 +6282,7 @@ object PhoneMessages {
     fun `settingsUsageTaskUnpriced`(): String = PhoneWords.format("settingsUsageTaskUnpriced", listOf())
     fun `settingsUsageTitle`(): String = PhoneWords.format("settingsUsageTitle", listOf())
     fun `settingsUsageToday`(): String = PhoneWords.format("settingsUsageToday", listOf())
+    fun `settingsUsageTokensRecorded`(`tokens`: String): String = PhoneWords.format("settingsUsageTokensRecorded", listOf(`tokens`))
     fun `settingsUsageTryAgain`(): String = PhoneWords.format("settingsUsageTryAgain", listOf())
     fun `settingsUsageUnitTokens`(): String = PhoneWords.format("settingsUsageUnitTokens", listOf())
     fun `settingsUsageUnitUsd`(): String = PhoneWords.format("settingsUsageUnitUsd", listOf())

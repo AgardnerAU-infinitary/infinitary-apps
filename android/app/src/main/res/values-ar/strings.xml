@@ -7840,6 +7840,7 @@
     <string name="settingsUsageTaskUnpriced">لا يوجد سجل لهذه المهمة له سعر، لذا لا تقدير لها.</string>
     <string name="settingsUsageTitle">الاستخدام</string>
     <string name="settingsUsageToday">اليوم</string>
+    <string name="settingsUsageTokensRecorded">سُجّل %1$s من الرموز، بلا سعر</string>
     <string name="settingsUsageTryAgain">إعادة المحاولة</string>
     <string name="settingsUsageUnitTokens">رموز</string>
     <string name="settingsUsageUnitUsd">$ تقديري</string>

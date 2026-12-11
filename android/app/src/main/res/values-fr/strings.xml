@@ -7171,6 +7171,7 @@
     <string name="settingsUsageTaskUnpriced">Aucune entrée de cette tâche n’a de prix, elle n’a donc pas d’estimation.</string>
     <string name="settingsUsageTitle">Utilisation</string>
     <string name="settingsUsageToday">Aujourd’hui</string>
+    <string name="settingsUsageTokensRecorded">%1$s jetons enregistrés, sans prix</string>
     <string name="settingsUsageTryAgain">Réessayer</string>
     <string name="settingsUsageUnitTokens">Jetons</string>
     <string name="settingsUsageUnitUsd">$ estimés</string>

@@ -6725,6 +6725,7 @@
     <string name="settingsUsageTaskUnpriced">Không có mục ghi nào của tác vụ này có đơn giá, nên chưa có ước tính.</string>
     <string name="settingsUsageTitle">Sử dụng</string>
     <string name="settingsUsageToday">Hôm nay</string>
+    <string name="settingsUsageTokensRecorded">Đã ghi %1$s token, không có giá</string>
     <string name="settingsUsageTryAgain">Thử lại</string>
     <string name="settingsUsageUnitTokens">Token</string>
     <string name="settingsUsageUnitUsd">$ ước tính</string>

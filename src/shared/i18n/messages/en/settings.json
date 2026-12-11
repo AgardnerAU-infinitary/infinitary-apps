@@ -2304,6 +2304,7 @@
   "settingsUsageTaskUnpriced": "No record of this task has a price, so it has no estimate.",
   "settingsUsageTitle": "Usage",
   "settingsUsageToday": "Today",
+  "settingsUsageTokensRecorded": "{tokens} tokens recorded, no price",
   "settingsUsageTryAgain": "Try again",
   "settingsUsageUnitTokens": "Tokens",
   "settingsUsageUnitUsd": "Estimated $",

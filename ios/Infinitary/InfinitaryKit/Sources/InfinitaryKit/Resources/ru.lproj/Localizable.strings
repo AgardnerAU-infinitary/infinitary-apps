@@ -6054,6 +6054,7 @@
 "settingsUsageTaskUnpriced" = "Ни у одной записи этой задачи нет цены, поэтому оценки нет.";
 "settingsUsageTitle" = "Использование";
 "settingsUsageToday" = "Сегодня";
+"settingsUsageTokensRecorded" = "Записано токенов: %1$@, цены нет";
 "settingsUsageTryAgain" = "Повторить";
 "settingsUsageUnitTokens" = "Токены";
 "settingsUsageUnitUsd" = "Оценка, $";

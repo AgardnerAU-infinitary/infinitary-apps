@@ -5429,6 +5429,7 @@
   {"said":{"m":"settingsUsageTaskUnpriced"},"words":"No record of this task has a price, so it has no estimate."},
   {"said":{"m":"settingsUsageTitle"},"words":"Usage"},
   {"said":{"m":"settingsUsageToday"},"words":"Today"},
+  {"said":{"m":"settingsUsageTokensRecorded","a":{"tokens":"‹tokens›"}},"words":"‹tokens› tokens recorded, no price"},
   {"said":{"m":"settingsUsageTryAgain"},"words":"Try again"},
   {"said":{"m":"settingsUsageUnitTokens"},"words":"Tokens"},
   {"said":{"m":"settingsUsageUnitUsd"},"words":"Estimated $"},

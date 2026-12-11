@@ -6725,6 +6725,7 @@
     <string name="settingsUsageTaskUnpriced">这个任务的记录都没有价格，所以没有估算。</string>
     <string name="settingsUsageTitle">用量</string>
     <string name="settingsUsageToday">今天</string>
+    <string name="settingsUsageTokensRecorded">已记录 %1$s 个 token，无价格</string>
     <string name="settingsUsageTryAgain">重试</string>
     <string name="settingsUsageUnitTokens">Token</string>
     <string name="settingsUsageUnitUsd">估算 $</string>

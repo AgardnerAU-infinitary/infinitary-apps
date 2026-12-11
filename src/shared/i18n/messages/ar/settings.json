@@ -2484,6 +2484,7 @@
   "settingsUsageTaskUnpriced": "لا يوجد سجل لهذه المهمة له سعر، لذا لا تقدير لها.",
   "settingsUsageTitle": "الاستخدام",
   "settingsUsageToday": "اليوم",
+  "settingsUsageTokensRecorded": "سُجّل {tokens} من الرموز، بلا سعر",
   "settingsUsageTryAgain": "إعادة المحاولة",
   "settingsUsageUnitTokens": "رموز",
   "settingsUsageUnitUsd": "$ تقديري",
