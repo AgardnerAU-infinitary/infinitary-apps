@@ -75,22 +75,25 @@ const KEPT_REQUESTS = 32;
  * the provider's raw stream named, and its final message once it ends
  * (docs/usage.md, "What a request was").
  */
-export function observeRequests(runtime: ModelRuntime): {
+export function observeRequests(
+  runtime: ModelRuntime,
+  customSummaryBudget?: () => number | undefined,
+): {
   runtime: ModelRuntime;
   requests: readonly ObservedRequest[];
 } {
   const requests: ObservedRequest[] = [];
   let sent = 0;
-  const stream: ModelRuntime["streamSimple"] = (model, context, options) => {
+  const observe = (...[model, context, options]: Parameters<ModelRuntime["streamSimple"]>) => {
     const counts = readsCounts(model.api) ? reportedCounts() : undefined;
     let forwarded = false;
+    // Pi's completeSummarization alone requests retention "none"; turns
+    // and cache warms never name it in the request options.
+    const summary = options?.cacheRetention === "none";
     const request: ObservedRequest = {
       seq: sent++,
       lifetimeMs: retentionLifetimeMs(model, sentRetention(model, options)),
-      // Pi's completeSummarization, the one path every summary call takes, is
-      // the only sender of retention "none"; a turn or a cache warm (a copy
-      // of a turn's options) never names it.
-      ...(options?.cacheRetention === "none" ? { summary: true } : {}),
+      ...(summary ? { summary: true } : {}),
     };
     // The clamp Pi's adapters apply to every request's output allowance (`buildBaseOptions`), on
     // the transcript Pi's runtime hands them, its instructions included.
@@ -136,7 +139,44 @@ export function observeRequests(runtime: ModelRuntime): {
       },
       () => {},
     );
-    return source;
+    return { source, request };
+  };
+  const send: ModelRuntime["streamSimple"] = (...args) => observe(...args).source;
+  const stream: ModelRuntime["streamSimple"] = (model, context, options) => {
+    const budget =
+      options?.cacheRetention === "none" && isCustomApiProvider(model.provider)
+        ? customSummaryBudget?.()
+        : undefined;
+    // `guardSummaries` raises a summary's request limit above the seat's per-reply copy of the model.
+    if (budget === undefined || budget >= (options?.maxTokens ?? model.maxTokens))
+      return send(model, context, options);
+
+    const { source: first, request } = observe(model, context, { ...options, maxTokens: budget });
+    // Pi rejects a length-stopped summary. Keep both requests in the ledger,
+    // but give Pi only the selected response, never the discarded partial summary.
+    let selected: Promise<typeof first> | undefined;
+    const response = () =>
+      (selected ??= first.result().then((message) =>
+        // A larger limit fits no prompt the window refused and wakes no silent server
+        // (docs/firstmate-runaway-hardening.md), so those two end with the capped attempt.
+        (message.stopReason === "length" || message.stopReason === "error") &&
+        !request.overflowed &&
+        !request.timedOut &&
+        !options?.signal?.aborted
+          ? send(model, context, options)
+          : first,
+      ));
+    return new Proxy(first, {
+      get(target, property) {
+        if (property === "result") return async () => (await response()).result();
+        if (property === Symbol.asyncIterator)
+          return async function* () {
+            yield* await response();
+          };
+        const value = Reflect.get(target, property, target);
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    });
   };
   const wrapped = new Proxy(runtime, {
     get(target, property) {

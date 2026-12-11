@@ -228176,7 +228176,8 @@ ${startersHtml()}`;
     away: object({ head: string().min(1), at: number().optional() }).optional(),
     problem: string().optional(),
     unconfirmed: literal(true).optional(),
-    listed: literal(true).optional()
+    listed: literal(true).optional(),
+    card: string().min(1).optional()
   });
   const moveCancelSchema = object({
     from: string().min(1),
