@@ -4,7 +4,7 @@ import type { Socket } from "node:net";
 import { delimiter, join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
-import { LOAD_COMMAND } from "../src/shared/load.ts";
+import { LOAD_COMMAND } from "../src/shared/loadCommand.ts";
 import { PHONE_LANE_NEEDS } from "./phone-test-plan.ts";
 
 /** INF-1621 piece 3 (INF-1664): a local heavy run declares its needs in the

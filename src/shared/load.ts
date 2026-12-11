@@ -112,7 +112,7 @@ export const loadEndedRunSchema = z.object({
 });
 export type LoadEndedRun = z.infer<typeof loadEndedRunSchema>;
 
-export const LOAD_COMMAND = "infinitary-load-axi";
+export { LOAD_COMMAND } from "./loadCommand.ts";
 export const LOAD_ORDER = "inf:computer:load";
 /**
  * The authenticated home carries only overrides already recorded on its tasks,
