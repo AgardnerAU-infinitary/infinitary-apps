@@ -26601,6 +26601,26 @@
                                   "uncounted"
                                 ]
                               }
+                            },
+                            "panelSignInNames": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "signIn": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "signIn",
+                                  "name"
+                                ]
+                              }
                             }
                           },
                           "required": [
@@ -61278,6 +61298,26 @@
                     "uncounted"
                   ]
                 }
+              },
+              "panelSignInNames": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "signIn": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "signIn",
+                    "name"
+                  ]
+                }
               }
             },
             "required": [
@@ -61538,6 +61578,26 @@
                     "uncounted"
                   ]
                 }
+              },
+              "panelSignInNames": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "signIn": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "signIn",
+                    "name"
+                  ]
+                }
               }
             },
             "required": [
@@ -61796,6 +61856,26 @@
                     "records",
                     "unpriced",
                     "uncounted"
+                  ]
+                }
+              },
+              "panelSignInNames": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "signIn": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "signIn",
+                    "name"
                   ]
                 }
               }
@@ -147277,6 +147357,26 @@
                             "uncounted"
                           ]
                         }
+                      },
+                      "panelSignInNames": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "signIn": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "name": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "signIn",
+                            "name"
+                          ]
+                        }
                       }
                     },
                     "required": [
@@ -154145,6 +154245,26 @@
                 "records",
                 "unpriced",
                 "uncounted"
+              ]
+            }
+          },
+          "panelSignInNames": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "signIn": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "signIn",
+                "name"
               ]
             }
           }
@@ -167012,6 +167132,26 @@
                                   "uncounted"
                                 ]
                               }
+                            },
+                            "panelSignInNames": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "signIn": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "signIn",
+                                  "name"
+                                ]
+                              }
                             }
                           },
                           "required": [
@@ -169229,6 +169369,26 @@
                                   "records",
                                   "unpriced",
                                   "uncounted"
+                                ]
+                              }
+                            },
+                            "panelSignInNames": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "signIn": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "signIn",
+                                  "name"
                                 ]
                               }
                             }
@@ -174485,6 +174645,26 @@
                           "records",
                           "unpriced",
                           "uncounted"
+                        ]
+                      }
+                    },
+                    "panelSignInNames": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "signIn": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "signIn",
+                          "name"
                         ]
                       }
                     }

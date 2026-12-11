@@ -19088,6 +19088,10 @@ ${events}` : prompt;
     spent: number().nonnegative(),
     partial: boolean()
   });
+  const panelSignInNameSchema = object({
+    signIn: string().min(1),
+    name: string().min(1)
+  });
   const crewSpeedSchema = _enum(["standard", "fast", "ultrafast"]);
   object({
     requested: crewSpeedSchema,
@@ -19613,7 +19617,15 @@ ${events}` : prompt;
      * turn's usage, a computer's placed turns included; a computer's own
      * snapshot leaves it out. Absent from an older home.
      */
-    spend: array(accountSpendSchema).optional()
+    spend: array(accountSpendSchema).optional(),
+    /**
+     * The name each Claude sign-in email the home knows goes by in the
+     * published views' lines, laid on by the home with `panelAccountLabel`
+     * (`panelSignInNames`, src/core/quota/panelAccountLabels.ts). It holds
+     * those emails, so it never reaches a panel. Absent from an older home and
+     * from a computer's own snapshot.
+     */
+    panelSignInNames: array(panelSignInNameSchema).optional()
   });
   const catalogModelViewSchema = object({
     /** Quota provider id. */
