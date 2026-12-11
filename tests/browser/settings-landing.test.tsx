@@ -6,7 +6,10 @@ import { expect, test } from "vitest";
 import { useShellStore } from "../../src/renderer/src/app/store";
 import { Switch } from "../../src/renderer/src/design";
 import { SettingRow } from "../../src/renderer/src/settings/settingRows";
-import { useSettingsLanding } from "../../src/renderer/src/settings/settingsLanding";
+import {
+  LANDING_SETTLE_MS,
+  useSettingsLanding,
+} from "../../src/renderer/src/settings/settingsLanding";
 import { shown } from "./devicesTab";
 
 // Outside request #385: a card that asks for one setting opens Settings at
@@ -112,8 +115,14 @@ test("a row this window does not draw opens its section with one line naming it,
   try {
     await shown('[data-settings-section="general"]');
     useShellStore.setState({ settingsLanding: { section: "general", item: "local-seat" } });
-    const line = await shown('[data-setting-missing="local-seat"]');
-    expect(line.textContent).toBe(
+    // The line draws only after the section has stayed still for
+    // LANDING_SETTLE_MS, which a wait's default one-second window cannot
+    // outlast: this wait allows that settle plus the one second any drawing gets.
+    const missingLine = '[data-setting-missing="local-seat"]';
+    await expect
+      .poll(() => document.querySelector(missingLine), { timeout: LANDING_SETTLE_MS + 1_000 })
+      .not.toBeNull();
+    expect(document.querySelector(missingLine)?.textContent).toBe(
       "This computer has no “Run your first mate on a local model” setting.",
     );
     expect(general.mount.querySelector("[data-setting-landed]")).toBeNull();
