@@ -414,18 +414,13 @@ export const validationPair = (head: string, revision: number) => `${head}:${rev
  * Whether two plan entries claim the same thing. `observedBy` names how a
  * scenario is observed, not what it claims, so naming or changing it keeps
  * carried proof, pending answers and effect starts (a planned gap checks the
- * observer itself, `currentGap`).
+ * observer itself, `standingGap`).
  */
 export function sameScenario(a: ValidationScenario, b: ValidationScenario): boolean {
   return (Object.keys(validationScenarioSchema.shape) as (keyof ValidationScenario)[]).every(
     (key) => key === "observedBy" || a[key] === b[key],
   );
 }
-/** A gap asked with the plan, before any run (INF-11899 part F). */
-export function plannedGap(request: ValidationRequest): boolean {
-  return request.kind === "gap" && request.planned === true;
-}
-
 /** Why a scenario cannot take a planned gap, or undefined when it can. */
 export function plannedGapProblem(scenario: ValidationScenario): string | undefined {
   // i18n-exempt: served only to crewmates as a report tool refusal
@@ -438,26 +433,30 @@ export function plannedGapProblem(scenario: ValidationScenario): string | undefi
 }
 
 /**
- * A gap request the captain's answer can still count for: a planned gap while
- * its scenario still takes one, a run-bound gap while the latest run at this
- * version leaves its scenario untested for the same missing capability and reason.
+ * A gap request the captain's answer can still count for (INF-11899 parts F
+ * and G), the one rule for binding its card, its click and the proof-read
+ * hold. A planned gap, asked with the plan before any run, stands while its
+ * check reads the same and still takes a planned gap. A gap from a run stands
+ * while its check reads the same and the run (the latest by default) leaves
+ * it untested for the same missing capability and reason, whatever version
+ * the request was asked at: a commit records no run, so a builder's fix while
+ * the card waits keeps it, and an accepted gap holds for every later version
+ * anyway. A rewording of that check, or a run that passes, fails or records
+ * another gap for it, makes the card ask again; a rewording of another check
+ * leaves this gap standing.
  */
-export function currentGap(
+export function standingGap(
   state: LiveValidation,
   permission: ValidationPermission,
-  head: string,
+  run: ValidationRun | undefined = latestValidationRun(state),
 ): boolean {
   if (permission.request.kind !== "gap") return false;
-  if (permission.request.planned) {
-    const scenario = state.scenarios.find((item) => item.id === permission.request.scenario);
-    return scenario !== undefined && plannedGapProblem(scenario) === undefined;
-  }
-  const run = latestValidationRun(state);
+  const scenario = state.scenarios.find((item) => item.id === permission.scenario.id);
+  if (!scenario || !sameScenario(permission.scenario, scenario)) return false;
+  if (permission.request.planned) return plannedGapProblem(scenario) === undefined;
   const observation = run?.observations.find((item) => item.scenario === permission.scenario.id);
   return (
-    permission.request.head === head &&
-    run?.head === head &&
-    run.scenarioRevision === state.scenarioRevision &&
+    run !== undefined &&
     run.verdict === "inconclusive" &&
     observation?.result === "untested" &&
     observation.missingCapability === permission.request.missingCapability &&
@@ -680,13 +679,13 @@ export function proofReadHold(
       const observation = run.observations.find((item) => item.scenario === scenario.id);
       if (observation && (demonstrated(observation) || observation.result === "fail")) return false;
       if (observation && gapPermission(state, scenario, observation)) return false;
-      // A request the captain's answer could no longer count for, from another
-      // version or reason, does not release the run: it is asked again.
+      // A request the captain's answer could no longer count for, for another
+      // reason or a reworded check, does not release the run: it is asked again.
       return !state.permissions.some(
         (permission) =>
           permission.state === "requested" &&
           permission.request.scenario === scenario.id &&
-          currentGap(state, permission, run.head),
+          standingGap(state, permission, run),
       );
     })
     .map((scenario) => scenario.id);
@@ -694,7 +693,7 @@ export function proofReadHold(
   // i18n-exempt: served only to agents as the report tool's receipt and a wake's missing fact
   return {
     scenarios,
-    words: `Run ${run.revision} is held from the proof read: required scenario${scenarios.length === 1 ? "" : "s"} ${scenarios.join(", ")} ${scenarios.length === 1 ? "has" : "have"} no live observation and no current gap request, so a read could only say inconclusive. What passes: observe ${scenarios.length === 1 ? "it" : "each"} live in a new run that carries the unchanged scenarios with carriedFrom ${run.revision}, or, when no check you can run reaches it, record a gap request for it against this run, which leaves it untested; a request asked at another version or for another reason no longer counts, so ask again.`,
+    words: `Run ${run.revision} is held from the proof read: required scenario${scenarios.length === 1 ? "" : "s"} ${scenarios.join(", ")} ${scenarios.length === 1 ? "has" : "have"} no live observation and no current gap request, so a read could only say inconclusive. What passes: observe ${scenarios.length === 1 ? "it" : "each"} live in a new run that carries the unchanged scenarios with carriedFrom ${run.revision}, or, when no check you can run reaches it, record a gap request for it against this run, which leaves it untested; a request for another reason, or one whose check was reworded since, no longer counts, so ask again.`,
   };
 }
 

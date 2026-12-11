@@ -51,6 +51,7 @@ export type FirstmateWakeKind =
   | "automation-looks-failing"
   | "project-files-faulty"
   | "validation-question-stale"
+  | "validation-gaps-decided"
   | "idle-stall"
   | "backlog-news"
   | "next-move"

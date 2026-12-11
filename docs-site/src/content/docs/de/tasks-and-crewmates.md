@@ -20,6 +20,8 @@ source:
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
     "6a247cbcabfa7cff"
+  "#when-a-live-check-cannot-run":
+    "9eacaca65498afce"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -216,6 +218,12 @@ Eine Korrektur, die die freigegebene Arbeit ändert, beendet die Merge-Freigabe;
 Jeder Schritt zwischen dem Review und dem Crewmitglied steht in der **Aktivität** der Aufgabe als eine Zeile, etwa „Review-Runde 2 bei 7551832 fand 8 Punkte zum Beheben; die App hat sie an das Crewmitglied geschickt.“, und die Worte, die das Crewmitglied bekam, bleiben im Tab **Crewmitglied**.
 Eine Zeile aus einer Review-Runde nennt auch, wie groß die Änderung bei dieser Version war, etwa „Die Änderung bei 7551832 umfasst +4.621 −0 Zeilen.“, wobei Dateien, die das Projekt als generiert markiert, getrennt gezählt werden; so siehst du, wie eine Änderung von Runde zu Runde wächst.
 Wächst eine Änderung über die Review-Runden weit über ihren genehmigten Plan hinaus, baut der Reviewer, oder das Crewmitglied, wenn kein Review offen ist, nicht weiter am selben Entwurf und fragt dich auf einer Karte: ein kleinerer Schritt, der schon funktioniert, ein einfacherer Entwurf, der jede Zusicherung hält, oder weiter wie gebaut. Deine Antwort gilt, bis die Änderung über das hinauswächst, was du angenommen hast.
+
+### Wenn eine Live-Prüfung nicht laufen kann {#when-a-live-check-cannot-run}
+
+Kann eine Prüfung im Nachweis nicht laufen, etwa eine, die einen zweiten Computer braucht, fragt dich das Crewmitglied auf einer Karte, welche Prüfungen ohne Live-Nachweis weitergehen dürfen; der Rest bleibt angehalten.
+Dein erster Offizier kann dieselbe Frage auf seiner eigenen Karte stellen, und deine Antwort dort gilt für diese Aufgabe.
+Das Crewmitglied kann die Arbeit weiter verbessern, während die Karte wartet: Deine Antwort gilt, solange die Prüfungen, die sie nennt, gleich lauten und nichts Neueres sie ausgeführt hat.
 
 ### Welches Modell das Review macht {#which-model-reviews}
 

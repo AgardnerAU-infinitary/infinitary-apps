@@ -670,6 +670,18 @@ const firstmateCardParams = {
   task_id: Type.Optional(Type.String()),
   review_task_id: Type.Optional(Type.String({ description: CARD_PARAMS.review_task_id })),
   related: Type.Optional(Type.Array(Type.String(), { description: CARD_PARAMS.related })),
+  // INF-11899 part G: the captain accepts a task's proof gaps on the first
+  // mate's card, recorded on that task as its builder's gap card records them.
+  validation_request: Type.Optional(
+    Type.Object(
+      {
+        request: Type.String(),
+        action: Type.String(),
+        gaps: Type.Optional(Type.Array(Type.String())),
+      },
+      { description: CARD_PARAMS.firstmateValidationRequest },
+    ),
+  ),
 };
 
 export type EmitCardRole = "crewmate" | "firstmate";

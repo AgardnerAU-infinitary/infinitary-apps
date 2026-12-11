@@ -30,6 +30,47 @@ const CASES: WordsCases<FirstmateCaptainWakeKind> = {
       words:
         "The captain tried to answer validation question card-validate-1, but nothing was approved: The version it asked about is no longer the pull request's head. Its unusable actions were removed. Record a fresh request with a new identity and revise that same card for the current facts; do not repeat an unknown effect.",
     },
+    {
+      name: "on the first mate's gap card",
+      wake: {
+        facts: {
+          kind: "validation-question-stale",
+          card: "card-fm-10-709d37",
+          reason: "The required gap changed; ask again.",
+          firstmateCard: true,
+        },
+      },
+      words:
+        "The captain tried to accept your gaps on the first mate's card card-fm-10-709d37, but nothing was approved: The required gap changed; ask again. Its unusable actions were removed. Record a fresh gap request for the current gap and ask about it on your own card.",
+    },
+  ],
+  "validation-gaps-decided": [
+    {
+      name: "some accepted, some held",
+      wake: {
+        facts: {
+          kind: "validation-gaps-decided",
+          card: "card-fm-10-709d37",
+          accepted: ["gap-outgoing-off", "gap-move-reach"],
+          held: ["gap-local-only-start"],
+        },
+      },
+      words:
+        "The captain answered your gap requests on the first mate's card card-fm-10-709d37. Accepted without live proof: gap-outgoing-off, gap-move-reach. Still held: gap-local-only-start. An accepted gap stays accepted on every later version until its check runs and fails or leaves the list of checks, so ask about it on no card again.",
+    },
+    {
+      name: "none accepted",
+      wake: {
+        facts: {
+          kind: "validation-gaps-decided",
+          card: "card-fm-11-a1b2c3",
+          accepted: [],
+          held: ["gap-outgoing-off"],
+        },
+      },
+      words:
+        "The captain answered your gap requests on the first mate's card card-fm-11-a1b2c3. Accepted without live proof: none. Still held: gap-outgoing-off. An accepted gap stays accepted on every later version until its check runs and fails or leaves the list of checks, so ask about it on no card again.",
+    },
   ],
   "answer-closed": [
     {

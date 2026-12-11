@@ -20,6 +20,8 @@ source:
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
     "6a247cbcabfa7cff"
+  "#when-a-live-check-cannot-run":
+    "9eacaca65498afce"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -216,6 +218,12 @@ Une réparation qui modifie le travail approuvé met fin à cette approbation ; 
 Chaque étape entre la revue et l’équipier se lit dans l’**Activité** de la tâche en une ligne, comme « Le tour de revue 2 sur 7551832 a trouvé 8 points à corriger ; l’app les a envoyés à l’équipier. », et les mots envoyés à l’équipier restent dans son onglet **Équipier**.
 Une ligne issue d’un tour de revue dit aussi la taille de la modification à cette version, comme « La modification à 7551832 compte +4 621 −0 lignes. », les fichiers que le projet marque comme générés étant comptés à part, pour que vous voyiez une modification grandir d’un tour à l’autre.
 Quand une modification dépasse largement son plan approuvé au fil des tours de revue, le relecteur, ou l’équipier si aucune revue n’est ouverte, cesse d’ajouter à la même conception et vous pose la question sur une carte : une étape plus petite qui fonctionne déjà, une conception plus simple qui garde chaque garantie, ou continuer tel quel. Votre réponse vaut jusqu’à ce que la modification dépasse ce que vous avez accepté.
+
+### Quand une vérification en direct ne peut pas tourner {#when-a-live-check-cannot-run}
+
+Quand une vérification de la preuve ne peut pas tourner, par exemple une qui demande un second ordinateur, l’équipier vous demande sur une carte quelles vérifications peuvent avancer sans preuve en direct ; les autres restent en attente.
+Votre second peut poser la même question sur sa propre carte, et votre réponse y compte pour cette tâche.
+L’équipier peut continuer à corriger le travail pendant que la carte attend : votre réponse compte tant que les vérifications qu’elle nomme restent formulées de la même façon et que rien de plus récent ne les a lancées.
 
 ### Quel modèle fait la revue {#which-model-reviews}
 

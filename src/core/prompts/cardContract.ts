@@ -566,6 +566,8 @@ export const CARD_PARAMS = {
     "True when the card delivers the requested result, even if it offers further work. Not for a prerequisite question or consent; repeat on each revision.",
   review_task_id: "Review task relayed here; must review task_id. The app labels its findings.",
   related: "Tasks it mentions, by id or key; each one's record links to it",
+  firstmateValidationRequest:
+    "With task_id, binds an ordinary approval action to that task's recorded gap requests by id (the rest of one version in gaps). The app draws each gap's check; the captain's click accepts the ticked gaps on that task, as its builder's gap card does. Never beside a merge or write.",
   /**
    * A crewmate card's live reads (docs/ui-plugins.md "A card's reads"): the
    * same reads a custom panel's manifest names, through the same bridge.

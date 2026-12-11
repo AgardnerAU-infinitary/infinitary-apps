@@ -5,17 +5,16 @@ import {
   changedShownCheck,
   checkApproval,
   checkValidationRun,
-  currentGap,
   emptyValidation,
   type KeptValidationInput,
   LIVE_VALIDATION_WORDS,
   type LiveValidation,
   latestValidationRun,
-  plannedGap,
   plannedGapProblem,
   sameCheckReach,
   sameScenario,
   scenariosOfRun,
+  standingGap,
   unprovenRequired,
   type ValidationAllowance,
   type ValidationObservation,
@@ -486,7 +485,7 @@ export function recordValidation(
       if (
         !permission ||
         permission.state !== "requested" ||
-        (permission.request.head !== context.head && !plannedGap(permission.request)) ||
+        (permission.request.kind !== "gap" && permission.request.head !== context.head) ||
         !context.decision
       )
         fail("Bind an open decision to a current unanswered request.");
@@ -507,7 +506,7 @@ export function recordValidation(
           ))
       )
         fail("One decision approves only one validation request, or the gaps of one version.");
-      if (permission.request.kind === "gap" && !currentGap(state, permission, context.head))
+      if (permission.request.kind === "gap" && !standingGap(state, permission))
         fail("The required gap changed; report and ask about the current gap.");
       if (
         permission.request.kind === "effect" &&
@@ -684,15 +683,12 @@ export function decideValidation(
     if (accepting) {
       // INF-6250 finding 2: a yes to a check covers its later runs and
       // versions, so the version it was asked at does not bind the click; a
-      // crewmate keeps working while the card waits. A planned gap, asked
-      // with the plan before any run, is likewise bound to no version. Other
-      // gaps and effects stay bound to one exact version: an effect others
-      // can see is reviewed at it, and a gap is the current run's.
-      if (
-        permission.request.kind !== "check" &&
-        !plannedGap(permission.request) &&
-        permission.request.head !== input.head
-      )
+      // crewmate keeps working while the card waits. A gap's click, planned
+      // or from a run, counts the same way while the gap it showed still
+      // stands (`standingGap`), since an accepted gap holds for every later
+      // version anyway (INF-11899 part G). An effect stays bound to one
+      // exact version: an effect others can see is reviewed at it.
+      if (permission.request.kind === "effect" && permission.request.head !== input.head)
         throw new StaleValidationDecisionError(
           "The validation request's version changed; ask again.",
         );
@@ -708,7 +704,7 @@ export function decideValidation(
           : !sameScenario(permission.scenario, scenario))
       )
         throw new StaleValidationDecisionError("The validation scenario changed; ask again.");
-      if (permission.request.kind === "gap" && !currentGap(next, permission, input.head))
+      if (permission.request.kind === "gap" && !standingGap(next, permission))
         throw new StaleValidationDecisionError("The required gap changed; ask again.");
       if (
         permission.request.kind === "effect" &&

@@ -89,12 +89,22 @@ describe("reachable live proof", () => {
   });
 
   // Bounded check: every pair of required scenarios over four observations
-  // and six gap states, a request asked at an earlier version among them,
-  // beside a supplementary scenario's four observations (2,304 cases), on
-  // the real acceptance reading.
+  // and seven gap states, among them a request for another reason, which no
+  // longer counts, and one asked at another version, which still does
+  // (INF-11899 part G: a builder's fix keeps its waiting gap card), beside a
+  // supplementary scenario's four observations (3,136 cases), on the real
+  // acceptance reading.
   it("holds a run exactly while a required scenario lacks live proof, a failure and a current gap", () => {
     const kinds = ["live", "supporting", "fail", "untested"] as const;
-    const gaps = ["none", "requested", "stale", "approved", "declined", "expired"] as const;
+    const gaps = [
+      "none",
+      "requested",
+      "stale",
+      "other-version",
+      "approved",
+      "declined",
+      "expired",
+    ] as const;
     const observe = (id: string, kind: (typeof kinds)[number]): ValidationObservation => ({
       scenario: id,
       result: kind === "fail" ? "fail" : kind === "untested" ? "untested" : "pass",
@@ -145,15 +155,16 @@ describe("reachable live proof", () => {
                       request: {
                         kind: "gap" as const,
                         id: `gap-${s.id}`,
-                        head: gap === "stale" ? later : head,
+                        head: gap === "other-version" ? later : head,
                         scenario: s.id,
                         missingCapability: "m",
-                        reason: "r",
+                        reason: gap === "stale" ? "another reason" : "r",
                         alternatives: [{ attempted: "a", result: "r" }],
                         remedies: ["r"],
                       },
                       scenario: s,
-                      state: gap === "stale" ? ("requested" as const) : gap,
+                      state:
+                        gap === "stale" || gap === "other-version" ? ("requested" as const) : gap,
                       at: 1,
                     },
                   ],
@@ -163,11 +174,11 @@ describe("reachable live proof", () => {
           const held = pairs.some(
             ([, kind, gap]) =>
               kind === "supporting" ||
-              (kind === "untested" && gap !== "requested" && gap !== "approved"),
+              (kind === "untested" && !["requested", "other-version", "approved"].includes(gap)),
           );
           expect(proofAwaitingReader(state, head) === undefined).toBe(held);
           cases++;
         }
-    expect(cases).toBe(2304);
+    expect(cases).toBe(3136);
   });
 });

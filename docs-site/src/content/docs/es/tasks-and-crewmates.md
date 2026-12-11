@@ -20,6 +20,8 @@ source:
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
     "6a247cbcabfa7cff"
+  "#when-a-live-check-cannot-run":
+    "9eacaca65498afce"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -216,6 +218,12 @@ Una reparación que modifica el trabajo aprobado termina esa aprobación; las co
 Cada paso entre la revisión y el tripulante se lee en la **Actividad** de la tarea como una línea, como «La ronda de revisión 2 en 7551832 encontró 8 cosas que corregir; la app se las envió al tripulante.», y las palabras que recibió el tripulante quedan en su pestaña **Tripulante**.
 Una línea de una ronda de revisión también dice cuánto medía el cambio en esa versión, como «El cambio en 7551832 suma +4.621 −0 líneas.», contando aparte los archivos que el proyecto marca como generados, para que veas crecer un cambio de una ronda a la siguiente.
 Cuando un cambio crece mucho más allá de su plan aprobado a lo largo de las rondas de revisión, el revisor, o el tripulante si no hay una revisión abierta, deja de añadir al mismo diseño y te pregunta en una tarjeta: un paso más pequeño que ya funcione, un diseño más simple que mantenga cada garantía, o seguir tal como está. Tu respuesta vale hasta que el cambio supere lo que aceptaste.
+
+### Cuando una comprobación en vivo no puede ejecutarse {#when-a-live-check-cannot-run}
+
+Cuando una comprobación de la prueba no puede ejecutarse, como una que necesita un segundo ordenador, el tripulante te pregunta en una tarjeta qué comprobaciones pueden seguir sin prueba en vivo; el resto queda retenido.
+Tu primer oficial puede hacer la misma pregunta en su propia tarjeta, y tu respuesta allí cuenta para esa tarea.
+El tripulante puede seguir corrigiendo el trabajo mientras la tarjeta espera: tu respuesta sigue contando mientras las comprobaciones que nombra digan lo mismo y nada más reciente las haya ejecutado.
 
 ### Qué modelo revisa {#which-model-reviews}
 

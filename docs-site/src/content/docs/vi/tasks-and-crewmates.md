@@ -20,6 +20,8 @@ source:
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
     "6a247cbcabfa7cff"
+  "#when-a-live-check-cannot-run":
+    "9eacaca65498afce"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -216,6 +218,12 @@ Bản sửa làm đổi phần việc đã duyệt sẽ chấm dứt phê duyệ
 Mỗi bước giữa rà soát và thủy thủ hiện trong **Hoạt động** của tác vụ thành một dòng, chẳng hạn "Vòng rà soát 2 ở 7551832 tìm thấy 8 điểm cần sửa; ứng dụng đã gửi chúng cho thủy thủ.", còn những lời đã gửi cho thủy thủ vẫn nằm trong thẻ **Thủy thủ**.
 Dòng của một vòng rà soát cũng cho biết thay đổi lớn đến đâu ở phiên bản đó, chẳng hạn "Thay đổi ở 7551832 gồm +4.621 −0 dòng.", các tệp mà dự án đánh dấu là được tạo tự động được đếm riêng, để bạn thấy một thay đổi lớn dần qua từng vòng.
 Khi một thay đổi lớn vượt xa kế hoạch đã duyệt qua các vòng rà soát, người rà soát, hoặc thủy thủ khi không có vòng rà soát nào đang mở, sẽ ngừng thêm vào cùng thiết kế đó và hỏi bạn trên một thẻ: một bước nhỏ hơn mà vẫn dùng được, một thiết kế đơn giản hơn giữ mọi bảo đảm, hoặc tiếp tục như đã xây. Câu trả lời của bạn giữ nguyên cho đến khi thay đổi vượt quá điều bạn đã chấp nhận.
+
+### Khi một bước kiểm tra trực tiếp không chạy được {#when-a-live-check-cannot-run}
+
+Khi một bước kiểm tra trong phần chứng minh không chạy được, chẳng hạn bước cần một máy tính thứ hai, thủy thủ hỏi bạn trên một thẻ những bước kiểm tra nào được đi tiếp mà không có chứng minh trực tiếp; phần còn lại vẫn bị giữ.
+Thuyền phó của bạn cũng có thể hỏi câu đó trên thẻ của mình, và câu trả lời của bạn ở đó có hiệu lực cho tác vụ ấy.
+Thủy thủ có thể tiếp tục sửa công việc trong khi thẻ chờ: câu trả lời của bạn vẫn có hiệu lực miễn là các bước kiểm tra thẻ nêu vẫn giữ nguyên nội dung và chưa có lần chạy nào mới hơn.
 
 ### Mô hình nào rà soát {#which-model-reviews}
 

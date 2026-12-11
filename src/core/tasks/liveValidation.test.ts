@@ -1064,7 +1064,9 @@ describe("INF-1824: one approval per check and one card for a version's gaps", (
     });
   });
 
-  it("INF-6250 finding 2: a yes to a check counts after the crewmate commits again, and a gap's yes does not", () => {
+  // INF-11899 part G: a gap's yes counts after a commit too, while the gap it
+  // showed still stands, so a builder's fix need not wait on its gap card.
+  it("INF-6250 finding 2: a yes to a check or a standing gap counts after the crewmate commits again", () => {
     // INF-2279: the crewmate committed a repair while its check card waited,
     // and the captain's Allow click approved nothing.
     let state = observed(planned([claudeCheck, codexCheck]), head, "no-sign-ins", [
@@ -1094,7 +1096,10 @@ describe("INF-1824: one approval per check and one card for a version's gaps", (
         head: later,
         at: 5,
       });
-    expect(() => click("gap-card")).toThrow("The validation request's version changed");
+    state = click("gap-card");
+    expect(state.permissions.find((item) => item.request.id === "claude-gap")?.state).toBe(
+      "approved",
+    );
     state = click("check-card");
     expect(state.permissions.find((item) => item.request.id === "codex-run")).toMatchObject({
       state: "approved",

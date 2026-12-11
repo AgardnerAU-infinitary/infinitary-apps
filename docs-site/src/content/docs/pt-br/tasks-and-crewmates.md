@@ -20,6 +20,8 @@ source:
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
     "6a247cbcabfa7cff"
+  "#when-a-live-check-cannot-run":
+    "9eacaca65498afce"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -216,6 +218,12 @@ Um reparo que altera o trabalho aprovado encerra a aprovação da mesclagem; as 
 Cada passo entre a revisão e o tripulante aparece na **Atividade** da tarefa como uma linha, como "A rodada de revisão 2 em 7551832 encontrou 8 pontos a corrigir; o app os enviou ao tripulante.", e as palavras enviadas ao tripulante ficam na aba **Tripulante**.
 Uma linha de uma rodada de revisão também diz o tamanho da mudança naquela versão, como "A mudança em 7551832 soma +4.621 −0 linhas.", contando à parte os arquivos que o projeto marca como gerados, para você ver uma mudança crescer de uma rodada para a outra.
 Quando uma mudança cresce muito além do plano aprovado ao longo das rodadas de revisão, o revisor, ou o tripulante quando não há revisão aberta, para de acrescentar ao mesmo desenho e pergunta a você em um cartão: um passo menor que já funcione, um desenho mais simples que mantenha cada garantia, ou seguir como está. Sua resposta vale até a mudança ultrapassar o que você aceitou.
+
+### Quando uma verificação ao vivo não pode rodar {#when-a-live-check-cannot-run}
+
+Quando uma verificação da prova não pode rodar, como uma que precisa de um segundo computador, o tripulante pergunta a você em um cartão quais verificações podem seguir sem prova ao vivo; o resto fica retido.
+Seu imediato pode fazer a mesma pergunta no próprio cartão, e sua resposta ali vale para aquela tarefa.
+O tripulante pode continuar corrigindo o trabalho enquanto o cartão espera: sua resposta continua valendo enquanto as verificações que ele nomeia disserem o mesmo e nada mais novo as tiver rodado.
 
 ### Qual modelo revisa {#which-model-reviews}
 

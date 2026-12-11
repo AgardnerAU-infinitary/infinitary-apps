@@ -49,7 +49,24 @@ import { readerSavedLine, withReaderDataReminder } from "./readerData";
 import type { KindWords, TypedWake, WakeFacts, WakeLane } from "./wakes";
 
 export type CaptainFacts =
-  | { kind: "validation-question-stale"; card: string; reason: string }
+  | {
+      kind: "validation-question-stale";
+      card: string;
+      reason: string;
+      /** The first mate's card asked about the task's gaps (INF-11899 part G), not the crewmate's own. */
+      firstmateCard?: true;
+    }
+  | {
+      /**
+       * INF-11899 part G: the captain answered the task's gap requests on
+       * the first mate's card, which its crewmate never saw: the ids the
+       * click accepted without live proof and the ones it left held.
+       */
+      kind: "validation-gaps-decided";
+      card: string;
+      accepted: string[];
+      held: string[];
+    }
   | {
       /**
        * The captain pressed a card button the app could not carry out
@@ -942,7 +959,13 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
     );
   },
   "validation-question-stale": (facts) =>
-    `The captain tried to answer validation question ${facts.card}, but nothing was approved: ${facts.reason} Its unusable actions were removed. Record a fresh request with a new identity and revise that same card for the current facts; do not repeat an unknown effect.`,
+    facts.firstmateCard
+      ? // i18n-exempt: a wake served to the crewmate's model, never shown to a person
+        `The captain tried to accept your gaps on the first mate's card ${facts.card}, but nothing was approved: ${facts.reason} Its unusable actions were removed. Record a fresh gap request for the current gap and ask about it on your own card.`
+      : `The captain tried to answer validation question ${facts.card}, but nothing was approved: ${facts.reason} Its unusable actions were removed. Record a fresh request with a new identity and revise that same card for the current facts; do not repeat an unknown effect.`,
+  "validation-gaps-decided": (facts) =>
+    // i18n-exempt: a wake served to the crewmate's model, never shown to a person
+    `The captain answered your gap requests on the first mate's card ${facts.card}. Accepted without live proof: ${facts.accepted.join(", ") || "none"}. Still held: ${facts.held.join(", ") || "none"}. An accepted gap stays accepted on every later version until its check runs and fails or leaves the list of checks, so ask about it on no card again.`,
   "answer-closed": (facts) => {
     const words = readerCardWords(facts.handoff.card.id, facts.readerCard);
     return withReaderDataReminder(

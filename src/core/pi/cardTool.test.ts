@@ -220,6 +220,8 @@ describe("createEmitCardTool", () => {
       "task_id",
       "review_task_id",
       "related",
+      // INF-11899 part G: the first mate's card may ask about a task's gaps.
+      "validation_request",
     ]);
     expect(crewTool.description).toBe(EMIT_CARD_TOOL_DESCRIPTION);
     expect(fmTool.description).toBe(FIRSTMATE_EMIT_CARD_TOOL_DESCRIPTION);

@@ -22,6 +22,7 @@ import { startedReply } from "./replyLine";
 import { RepositoryMoves } from "./repositoryMoves";
 import { intoChecker } from "./taskInto";
 import type { ActionAuthority } from "./turnSources";
+import { gapAcceptanceRoute, stackAsks } from "./validationQuestion";
 import { handOffShape, mergeFromWaits, UNSAFE_DATA_READER_ANSWERS } from "./workShape";
 
 export type FirstmateTaskToolsHost = {
@@ -708,7 +709,12 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
               (cite) => supervisor.overrides.citedCaptainWords(record.id, cite, { partOf: true }),
               SCHEDULED_CITES_DIRECTION,
             );
-        if (!cited.ok) return cited.text;
+        // INF-11899 part G: no override records a task's proof gaps; the
+        // captain accepts them on a card bound to them, which the refusal names.
+        const gapRoute = input.holds.includes("proof")
+          ? gapAcceptanceRoute(record, stackAsks(supervisor.cards))
+          : "";
+        if (!cited.ok) return `${cited.text}${gapRoute}`;
         const said = {
           words: cited.words,
           ...("mergeClick" in cited && cited.mergeClick ? { mergeClick: true as const } : {}),
@@ -725,7 +731,9 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
           // Words that pass the cost limit lift the hold standing on it.
           supervisor.costLimits.overrideChanged(record.id);
         }
-        return declared.ok ? `${declared.text}${declaredPartsWords(record.id)}` : declared.text;
+        return declared.ok
+          ? `${declared.text}${declaredPartsWords(record.id)}${gapRoute}`
+          : `${declared.text}${gapRoute}`;
       }),
     costLimit: (input) =>
       asText(() => {
