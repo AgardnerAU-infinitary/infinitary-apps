@@ -457,6 +457,7 @@
         "!src/core/orchestrator/repairConversations.test.ts",
         "!src/core/orchestrator/ownBatchChange.test.ts",
         "!src/core/orchestrator/ownBatchChange.held.test.ts",
+        "!src/core/orchestrator/ownBatchBranch.bounded.test.ts",
         "!src/core/orchestrator/inPlaceWork.folders.test.ts",
         "!src/core/orchestrator/intake.git.test.ts",
         "!src/core/orchestrator/repositoryMoves.git.test.ts",

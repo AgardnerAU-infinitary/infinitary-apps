@@ -223,7 +223,7 @@ export function openChangeToolFor(mode?: AppToolWordsMode) {
       branch: Type.Optional(
         Type.String({
           description:
-            "An existing pushed branch the captain asked to open the change from instead of your task's own: it opens unchanged and becomes your current change.",
+            "An existing pushed branch the captain asked to open the change from instead of your task's own: it opens unchanged and becomes your current change. A project that merges in batches refuses it unless base makes it a stacked change.",
         }),
       ),
       body: Type.Optional(

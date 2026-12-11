@@ -1549,16 +1549,16 @@ describe("a change whose crewmate renamed its task's branch", () => {
     expect(opened(at)).toEqual([]);
   });
 
-  // The same reading must not take another branch the crewmate checked out to deliver
-  // (INF-2490) for a rename, nor guess one from a computer that sends no former names. Such a
-  // branch opens its own pull request once the crewmate names it: unnamed, in a project that
-  // merges in batches, it is refused as possibly a rebuild of the task's work (INF-11915, the
-  // review choice to refuse publishing an undeclared branch in batching projects).
+  // The same reading must not take another branch for a rename, nor guess one from a computer
+  // that sends no former names. Such a branch is refused all the same, named or not, since it
+  // would open a pull request that merges alone: INF-10458 named a branch it made fresh with
+  // open_change branch and opened a pull request of its own in a batching project (INF-11955,
+  // the captain's "Start the fix now"). Only a stacked change's base opens one.
   it.each([
     ["renamed from another branch than the task's own", ["inf/draft"]],
     ["read by a computer that sends no former names", undefined],
   ])(
-    "on another computer opens its own pull request for a named branch %s",
+    "on another computer refuses a branch %s, named or not, and opens it only stacked",
     async (_case, former) => {
       const there: CheckedOutReading = {
         branch: RENAMED,
@@ -1569,18 +1569,63 @@ describe("a change whose crewmate renamed its task's branch", () => {
       const at = home({ checkedOut: async () => there });
       insertTask(at.tasks, { id: ID, repoId: REPO, branch: OWN, deviceId: "mini" });
       prepared(at, ID, RENAMED);
-      expect(await at.service.publication.open(ID, { title: STORY.title, presentation: 1 })).toBe(
-        BATCH_OPEN_WORDS.undeclared(OWN, RENAMED),
-      );
+      const refused = BATCH_OPEN_WORDS.undeclared(OWN, RENAMED);
+      expect(await at.service.mergeCard.walk(ID)).toEqual({
+        did: [],
+        stop: { step: "push", missing: refused, by: "crewmate" },
+      });
+      for (const named of [{}, { branch: RENAMED }, { branch: RENAMED, base: "main" }])
+        expect(
+          await at.service.publication.open(ID, { title: STORY.title, presentation: 1, ...named }),
+        ).toBe(refused);
       expect(opened(at)).toEqual([]);
       await at.service.publication.open(ID, {
         title: STORY.title,
         presentation: 1,
         branch: RENAMED,
+        base: "inf/parser-zones",
       });
       expect(opened(at)).toEqual([`openChange ${RENAMED} ${STORY.title}`]);
     },
   );
+
+  it("on this Mac refuses a branch made fresh from main, named or not, as INF-10458's rebuild was", async () => {
+    const { dir } = gitRepo("meter");
+    const git = (...args: string[]) =>
+      execFileSync(
+        "git",
+        ["-C", dir, "-c", "user.name=Test", "-c", "user.email=test@localhost", ...args],
+        { encoding: "utf8" },
+      ).trim();
+    git("checkout", "-q", "-b", OWN);
+    writeFileSync(join(dir, "parser.ts"), "export const zone = 1;\n");
+    git("add", "parser.ts");
+    git("commit", "-q", "-m", STORY.title);
+    // The rebuild: a new branch from main, not a rename, so its log records no rename.
+    git("switch", "-q", "-c", RENAMED, "main");
+    writeFileSync(join(dir, "parser.ts"), "export const zone = true;\n");
+    git("add", "parser.ts");
+    git("commit", "-q", "-m", STORY.title);
+    const head = git("rev-parse", "HEAD");
+    const at = home({ head });
+    insertTask(at.tasks, { id: ID, repoId: REPO, branch: OWN, worktreeDir: dir });
+    prepared(at, ID, RENAMED, head);
+
+    const refused = BATCH_OPEN_WORDS.undeclared(OWN, RENAMED);
+    expect(await at.service.mergeCard.walk(ID)).toEqual({
+      did: [],
+      stop: { step: "push", missing: refused, by: "crewmate" },
+    });
+    expect(
+      await at.service.publication.open(ID, {
+        title: STORY.title,
+        presentation: 1,
+        branch: RENAMED,
+      }),
+    ).toBe(refused);
+    expect(opened(at)).toEqual([]);
+    expect(at.tasks.get(ID)?.branch).toBe(OWN);
+  });
 
   it("on this Mac reads the rename from the branch's own log and is told the same", async () => {
     const { dir } = gitRepo("meter");

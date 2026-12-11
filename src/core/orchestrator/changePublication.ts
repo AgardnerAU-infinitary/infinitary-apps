@@ -90,10 +90,14 @@ export const BATCH_OPEN_WORDS = {
   // i18n-exempt: served to the crewmate in open_change's and show_merge_card's answers, never shown to a person
   renamed: (own: string, renamed: string) =>
     `Nothing was published: this project merges approved changes together, as one batch pull request, and a change joins its batch only from its task's own branch, ${own}. ${renamed} was renamed from it, so it would open a pull request of its own that merges alone. Keep the task's branch name: rename it back and push it under that name (git branch -m ${own}, then git push -u origin ${own}). If you pushed ${renamed}, delete it there (git push origin --delete ${renamed}). Its story stays with the branch it was prepared on, so pass the story again.`,
-  /** A branch other than the task's own, never declared its rebuild nor named to open. */
+  /** A branch other than the task's own that the task never adopted as its rebuild, named or not (INF-11915, INF-10458). */
   // i18n-exempt: served to the crewmate in open_change's and show_merge_card's answers, never shown to a person
   undeclared: (own: string, branch: string) =>
-    `Nothing was published: this project merges approved changes together, as one batch pull request, and a change joins its batch only from its task's own branch, ${own}. The working copy has ${branch} checked out, which would open a pull request of its own that merges alone. If you rebuilt this task's work on ${branch}, declare it with ${appTool("check_change")} rebuild, which makes it the task's own branch, then publish again. To deliver ${branch} as a pull request of its own, name it with ${appTool("open_change")} branch. Its story stays with the branch it was prepared on, so pass the story again.`,
+    `Nothing was published: this project merges approved changes together, as one batch pull request, and a change joins its batch only from its task's own branch, ${own}. ${branch} is not it, so it would open a pull request of its own that merges alone. If you rebuilt this task's work on ${branch}, declare it with ${appTool("check_change")} rebuild, which makes it the task's own branch, then publish again. A stacked change onto another task's branch passes ${appTool("open_change")} base. Any other pull request of its own in this project is the captain's choice: report it to the first mate instead of publishing. Its story stays with the branch it was prepared on, so pass the story again.`,
+  /** The branch work goes into could not be read, so a base naming it cannot be told from a stacked change's. */
+  // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
+  workBranchUnread: (base: string, why: string) =>
+    `Nothing was published: this project merges approved changes together, as one batch pull request, and only a stacked change onto a branch other than the one work goes into opens a pull request of its own. The branch work goes into could not be read to compare with base ${base}: ${why}. Call ${appTool("open_change")} again once it can be read.`,
 } as const;
 
 export class ChangePublication {
@@ -318,19 +322,17 @@ export class ChangePublication {
    * The refusal for publishing `branch`, another than the task's own, in a
    * project that merges in batches of the person's own: a change joins its
    * batch only from the task's own branch, so any other would open a pull
-   * request that merges alone.
+   * request that merges alone (INF-10458's pull request of its own).
    * - Renamed from the task's own (INF-7081): rename it back. The rename is
    *   read where the task runs, from the branch's own log: here for any
    *   branch, on another computer for the one checked out there.
-   * - Otherwise, unless the crewmate `named` it or it is the selected
-   *   change's: declare it rebuilt with check_change, or name it
-   *   (docs/forge.md, "A rebuild on a new branch").
+   * - Otherwise, unless it is the selected pull request's: declare it
+   *   rebuilt with check_change, which makes it the task's own
+   *   (docs/forge.md, "A rebuild on a new branch"). Naming it with
+   *   open_change branch passes nothing; only a stacked change's base does,
+   *   and the caller checks that before asking.
    */
-  async batchBranchRefusal(
-    taskId: string,
-    branch: string,
-    named = false,
-  ): Promise<string | undefined> {
+  async batchBranchRefusal(taskId: string, branch: string): Promise<string | undefined> {
     const record = this.options.tasks.get(taskId);
     const own = record?.branch;
     if (!record || !own || branch === own || !this.context.ownBatch(taskId, "own"))
@@ -341,7 +343,7 @@ export class ChangePublication {
       former = there?.branch === branch ? there.renamedFrom : undefined;
     } else if (record.worktreeDir) former = await renamedFrom(record.worktreeDir, branch);
     if (former?.includes(own)) return BATCH_OPEN_WORDS.renamed(own, branch);
-    if (named || record.delivery?.checkTarget?.branch === branch) return undefined;
+    if (record.delivery?.checkTarget?.branch === branch) return undefined;
     return BATCH_OPEN_WORDS.undeclared(own, branch);
   }
 
@@ -544,9 +546,25 @@ export class ChangePublication {
       input.branch?.trim() ||
       ((await this.presentationBranch(taskId, "own").catch(() => undefined)) ?? located.branch);
     const own = branch === record.branch;
-    // A stacked change opens a pull request of its own whatever its branch is called.
-    if (!own && !input.base) {
-      const refused = await this.batchBranchRefusal(taskId, branch, Boolean(input.branch?.trim()));
+    const base = input.base?.trim() || undefined;
+    // A stacked change opens a pull request of its own whatever its branch is
+    // called; for another branch than the task's own, in a project that merges
+    // in batches, a base that is the branch work goes into stacks nothing, and
+    // a failed read of that branch refuses rather than counting as stacked.
+    let stacked = Boolean(base);
+    if (!own && base && this.context.ownBatch(taskId, "own"))
+      try {
+        stacked = base !== (await this.context.workBranch(located.repo, forge, record));
+      } catch (caught) {
+        if (isSignInForgeFailure(caught))
+          return this.openFailure(record, forge, located.repo, caught);
+        return BATCH_OPEN_WORDS.workBranchUnread(
+          base,
+          caught instanceof Error ? caught.message : String(caught),
+        );
+      }
+    if (!own && !stacked) {
+      const refused = await this.batchBranchRefusal(taskId, branch);
       if (refused) return refused;
     }
     try {
@@ -556,7 +574,7 @@ export class ChangePublication {
       // branch from the computer that runs the task at the task's own ref
       // for it (INF-2490).
       const read = own || !record.deviceId ? branch : await this.otherBranchHome(record, branch);
-      const batched = own && !input.base ? this.context.ownBatch(taskId, "own") : undefined;
+      const batched = own && !base ? this.context.ownBatch(taskId, "own") : undefined;
       const dir = this.context.projectDir(record.repoId, record.repoDir);
       const existing = await forge.changeFor(branch);
       if (selectedRequest !== undefined && existing?.number !== selectedRequest)
@@ -792,7 +810,7 @@ export class ChangePublication {
         !prerequisite &&
         !contributesUpstream(current.delivery?.contribution) &&
         hasChangeRequests(forge.kind) &&
-        (await this.reviewGated(current, located.repo, forge, input.base));
+        (await this.reviewGated(current, located.repo, forge, base));
       let change: ForgeChange;
       let described = "";
       if (usesStory) {
@@ -887,7 +905,7 @@ export class ChangePublication {
           ...change,
           url: forge.url(change) ?? null,
         });
-      else if (!own) await this.selectOpened(record, forge, change, input.base);
+      else if (!own) await this.selectOpened(record, forge, change, base);
       this.checks.noteChange(record.id, { change, forge });
       const next = [
         contributesUpstream(current.delivery?.contribution)
