@@ -366,10 +366,13 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   ] },
   // The Files tab journey reads its own fixture, never the task list's.
   { parts: family("task").filter((part) => part !== "task-files"), files: ["tests/helpers/phoneTaskFixtures.ts"] },
-  // INF-9315 part files-place-phone: a task record's Files tab and the list it draws.
+  // INF-9315 part files-place-phone: a task record's Files tab and the list it draws. The same record's Timeline tab
+  // is pictured and pressed there too.
   { parts: ["task-files"], files: [
     "ios/Infinitary/InfinitaryApp/PhoneTaskFiles.swift",
+    "ios/Infinitary/InfinitaryApp/PhoneTaskTimeline.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTaskFilesList.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTaskTime.swift",
     "tests/helpers/phoneTaskFiles.ts",
   ] },
   { parts: [...family("talk"), "tasks-rest", ...family("task")], files: [

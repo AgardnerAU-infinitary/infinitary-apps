@@ -232,6 +232,7 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
                 "crewmate" -> CrewContent(crew, live)
                 "cards" -> CardsContent(session, task)
                 "activity" -> ActivityContent(task, now)
+                "timeline" -> task.timeRead?.let { TimelineContent(it) }
                 else -> InfoContent(session, task, now) { key ->
                     val linked = board?.tasks?.firstOrNull { it.key == key }
                     if (linked != null) opened = linked.id else if (board?.closedLeftOut != null) { askedKey = key; session.readClosedRows() }

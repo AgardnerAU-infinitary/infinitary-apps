@@ -212,7 +212,15 @@ data class PhoneTask(
      * task with none, and from an older Mac. The record's attention sentence reads what its open parts are doing.
      */
     val parts: List<PhoneTask>? = null,
+    /**
+     * Where the task's time went, worked out by the computer at this read (`taskDetailSchema.time`), kept as sent so a
+     * shape the phone cannot read leaves out only the Timeline tab; absent from a computer on an older app.
+     */
+    val time: JsonElement? = null,
 ) {
+    /** `time` as the Timeline tab draws it, or null when there is none the phone can read. */
+    val timeRead: PhoneTaskTime? get() = PhoneTaskTime.read(time)
+
     data class QueueWait(val line: String, val since: Double?) {
         companion object {
             /**
@@ -611,6 +619,7 @@ data class PhoneTask(
                 browser = f.objOr("browser") { val b = PhoneFields.of(it); Browser(b.string("state"), b.stringOr("control")) },
                 deliverable = f.stringOr("deliverable"),
                 parts = f.listOr("parts") { read(it, home) },
+                time = f.raw("time"),
             )
         }
     }

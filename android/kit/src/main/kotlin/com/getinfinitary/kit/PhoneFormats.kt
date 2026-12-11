@@ -123,6 +123,9 @@ object PhoneFormats {
 
     private fun monthDayTime(): String = best("MMMdjmm", FormatStyle.MEDIUM, FormatStyle.SHORT)
 
+    /** The month, the day and the time of day: `Oct 5, 3:12 PM`. */
+    fun monthDayTime(at: Double, zone: ZoneId = ZoneId.systemDefault()): String = pattern(monthDayTime(), at, zone)
+
     /** A localized pattern with its year and the separator that joins it taken out: `MMM d, y, h:mm a` reads `MMM d, h:mm a`. */
     internal fun withoutYear(pattern: String): String =
         if (pattern.startsWith("y")) pattern.replace(Regex("^y+[^A-Za-z']*"), "")

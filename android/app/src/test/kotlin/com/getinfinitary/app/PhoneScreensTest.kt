@@ -24,6 +24,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
@@ -415,6 +416,32 @@ class PhoneScreensTest {
         val key = compose.onNode(hasTestTag("task-record-key") and inRecord).fetchSemanticsNode().boundsInRoot
         assertTrue("the mark sits after the pill and its reason: $before, $drawn", before.right <= drawn.left)
         assertTrue("the mark sits before the key: $drawn, $key", drawn.right <= key.left)
+    }
+
+    /**
+     * The phone part of #457's ask: a record whose detail read carries the desktop's `time` shows a Timeline tab beside
+     * Info, its lanes in the Mac's order with their totals, and a press on a lane lists that lane's stretches.
+     */
+    @Test fun theTimelineTabDrawsTheDesktopsLanesAndAPressListsALanesStretches() {
+        val board = reading("several projects")["board"]!!
+        val row = board["tasks"].list.first { it["waitingCardId"].text == null && it["parentId"].text == null }
+        val read = StandInComputer.recorded("PhoneTaskRecord.generated.json")["cases"].list
+            .single { it["name"].text == "working, its time read" }["row"]
+        val detail = JsonObject(row.jsonObject + mapOf("time" to read["time"]!!, "activityLog" to read["activityLog"]!!))
+        val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to detail))
+        inReach(computer)
+        compose.onNodeWithTag("tab-tasks").performClick()
+        compose.onNodeWithTag("task-${row["id"].text}").performClick()
+        // The board's row has no time; the tab comes with the detail read's answer.
+        until { computer.answer(); compose.onAllNodesWithTag("record-tab-timeline").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("record-tab-timeline").performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithTag("task-timeline").performScrollTo().assertIsDisplayed()
+        val lanes = read["time"]["lanes"].list.map { it["lane"].text!! }
+        for (lane in lanes) compose.onNodeWithTag("task-time-lane-$lane").assertExists()
+        compose.onNodeWithTag("task-time-stretches").assertDoesNotExist()
+        compose.onNodeWithTag("task-time-lane-working").performClick().assertIsSelected()
+        compose.onNodeWithTag("task-time-stretches").performScrollTo().assertIsDisplayed()
+        picture("task-timeline-picked")
     }
 
     /**

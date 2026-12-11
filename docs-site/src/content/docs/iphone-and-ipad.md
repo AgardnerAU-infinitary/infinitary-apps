@@ -100,6 +100,11 @@ In a task's record, **Files** comes after **Cards** and gathers every file, pict
 They sit under the card they came from, newest card first; tap a card's title to show that card.
 **Open** a file as on its card, tap a picture to step through every picture of the task, tap a recording to play it, and press **Listen** to hear a sound clip.
 
+## Where a task's time went
+
+In a task's record, **Timeline** comes after **Info** and shows where the task's time went, from when it was created to when it closed, or to now.
+Each lane - Working, Checks, Review, Waiting on you, Waiting in line, Merging and Nothing recorded - shows its stretches on one clock with its total; tap a lane to list its stretches.
+
 ## Your phone's own theme
 
 Settings → Appearance → **Theme** on your iPhone or iPad is its own.

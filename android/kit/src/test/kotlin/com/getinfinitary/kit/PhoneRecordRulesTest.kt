@@ -1,5 +1,6 @@
 package com.getinfinitary.kit
 
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -70,6 +71,44 @@ class PhoneRecordRulesTest {
                 assertNull("$name: no Drop task", drop)
             }
         }
+    }
+
+    /**
+     * The plan for outside request #457, part time-on-phones: the Timeline tab says each length and lane in the Mac's
+     * words, and draws every lane the computer sent, in the Mac's order, with its stretches and total as sent.
+     */
+    @Test fun theTimelineTabSaysWhatTheMacsSays() {
+        val words = recorded["timeline"]
+        assertEquals(10, words["lengths"].list.size)
+        for (pair in words["lengths"].list) {
+            val ms = pair.list[0].numeric!!
+            assertEquals("$ms ms", pair.list[1].text, PhoneTaskTime.length(ms))
+        }
+        assertEquals("the lanes in the Mac's order", words["lanes"].list.map { it.list[0].text }, PhoneTaskTime.Lane.entries.map { it.raw })
+        assertEquals("each lane's name", words["lanes"].list.map { it.list[1].text }, PhoneTaskTime.Lane.entries.map { it.words })
+
+        val row = recorded["cases"].list.first { it["name"].text == "working, its time read" }["row"]!!
+        val time = PhoneTask.read(row).timeRead!!
+        val sent = row["time"]["lanes"].list
+        assertEquals(sent.map { it["lane"].text }, time.lanes.map { it.lane.raw })
+        assertEquals(sent.map { it["totalMs"].numeric }, time.lanes.map { it.totalMs })
+        val working = time.lanes.first { it.lane == PhoneTaskTime.Lane.working }
+        assertEquals("a 40-minute turn fills 40 of the whole's 90 minutes", listOf(40.0 / 90), working.spans.map { time.place(it).second })
+        assertEquals(Triple("", "1h 30m", " from created to now, still open"), time.wholeWords)
+        assertEquals("Working, 40m", PhoneTaskTime.laneRead(working))
+    }
+
+    /** A time the phone cannot read leaves out the Timeline tab and keeps the record; a lane it does not know is left out. */
+    @Test fun aTimeThePhoneCannotReadLeavesOutOnlyTheTab() {
+        val row = recorded["cases"].list.first { it["name"].text == "working, its time read" }["row"] as JsonObject
+        fun task(patch: Map<String, Any?>): PhoneTask = PhoneTask.read(JsonObject(row + (json(patch) as JsonObject)))
+        val unreadable = task(mapOf("time" to mapOf("from" to "yesterday")))
+        assertNull(unreadable.timeRead)
+        assertEquals(listOf("info", "cards", "activity", "crewmate"), PhoneRecord.tabs(unreadable, files = 0).map { it.id })
+        val time = row["time"] as JsonObject
+        val lanes = time["lanes"].list + json(mapOf("lane" to "a-lane-from-a-newer-app", "spans" to emptyList<Any>(), "totalMs" to 0))
+        val newer = task(mapOf("time" to JsonObject(time + ("lanes" to JsonArray(lanes))))).timeRead!!
+        assertEquals(PhoneTaskTime.Lane.entries.toList(), newer.lanes.map { it.lane })
     }
 
     /**

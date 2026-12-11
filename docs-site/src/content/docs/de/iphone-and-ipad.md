@@ -18,6 +18,8 @@ source:
     "97fd70c6ffe7b5f2"
   "#a-tasks-files-in-one-place":
     "d9a763349f0e0c7a"
+  "#where-a-tasks-time-went":
+    "f7785ecd38503d70"
   "#your-phones-own-theme":
     "30937530742d2a87"
   "#read-a-card-on-an-open-foldable-iphone":
@@ -136,6 +138,11 @@ Ein Panel, das dir eine Datei zeigt, etwa einen Bericht, den es geholt hat, mach
 Im Protokoll einer Aufgabe folgt **Dateien** auf **Karten** und sammelt jede Datei, jedes Bild, jede Aufnahme und jeden Soundclip der Karten der Aufgabe, jeweils einmal, mit ihrer Anzahl daneben.
 Sie stehen unter der Karte, von der sie stammen, die neueste Karte zuerst; tipp auf den Titel einer Karte, um diese Karte zu zeigen.
 **Öffnen** öffnet eine Datei wie auf ihrer Karte, ein Tipp auf ein Bild blättert durch alle Bilder der Aufgabe, ein Tipp auf eine Aufnahme spielt sie ab, und **Anhören** spielt einen Soundclip.
+
+## Wohin die Zeit einer Aufgabe ging {#where-a-tasks-time-went}
+
+Im Protokoll einer Aufgabe folgt **Zeitleiste** auf **Info** und zeigt, wohin die Zeit der Aufgabe ging, von ihrer Erstellung bis zu ihrem Abschluss oder bis jetzt.
+Jede Bahn - Arbeitet, Überprüfungen, Review, Wartet auf dich, Wartet in der Schlange, Zusammenführen und Nichts aufgezeichnet - zeigt ihre Abschnitte auf einer gemeinsamen Uhr mit ihrer Summe; tipp auf eine Bahn, um ihre Abschnitte aufzulisten.
 
 ## Die eigene Darstellung deines Telefons {#your-phones-own-theme}
 

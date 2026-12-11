@@ -183,6 +183,11 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     /// Its parts, each as its Tasks row reads it, in the order they were filed (`taskDetailSchema.parts`); absent on a
     /// task with none, and from an older Mac. The record's attention sentence reads what its open parts are doing.
     public let parts: [PhoneTask]?
+    /// Where the task's time went, worked out by the computer at this read (`taskDetailSchema.time`), kept as sent so a
+    /// shape the phone cannot read leaves out only the Timeline tab; absent from a computer on an older app.
+    public let time: PhoneJSON?
+    /// `time` as the Timeline tab draws it, or nil when there is none the phone can read.
+    public var timeRead: PhoneTaskTime? { time.flatMap(PhoneTaskTime.init) }
     /// A standing wait's owner fact (`taskWaitSchema`, src/shared/taskWaits.ts).
     public struct Wait: Decodable, Sendable {
         public let id: String

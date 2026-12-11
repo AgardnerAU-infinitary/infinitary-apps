@@ -18,6 +18,8 @@ source:
     "97fd70c6ffe7b5f2"
   "#a-tasks-files-in-one-place":
     "d9a763349f0e0c7a"
+  "#where-a-tasks-time-went":
+    "f7785ecd38503d70"
   "#your-phones-own-theme":
     "30937530742d2a87"
   "#read-a-card-on-an-open-foldable-iphone":
@@ -136,6 +138,11 @@ Un panel que te muestra un archivo, como un informe que obtuvo, hace lo mismo: p
 En el registro de una tarea, **Archivos** va después de **Tarjetas** y reúne cada archivo, imagen, grabación y clip de sonido de las tarjetas de la tarea, una vez cada uno, con cuántos hay al lado.
 Aparecen bajo la tarjeta de la que vienen, la más reciente primero; toca el título de una tarjeta para mostrarla.
 Usa **Abrir** con un archivo como en su tarjeta, toca una imagen para recorrer todas las imágenes de la tarea, toca una grabación para reproducirla y pulsa **Escuchar** para oír un clip de sonido.
+
+## Adónde fue el tiempo de una tarea {#where-a-tasks-time-went}
+
+En el registro de una tarea, **Cronología** va después de **Info** y muestra adónde fue el tiempo de la tarea, desde que se creó hasta que se cerró, o hasta ahora.
+Cada carril (Trabajando, Comprobaciones, Revisión, Esperándote, Esperando turno, Fusión y Nada registrado) muestra sus tramos en un mismo reloj con su total; toca un carril para listar sus tramos.
 
 ## El tema propio de tu teléfono {#your-phones-own-theme}
 

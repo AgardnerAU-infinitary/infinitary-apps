@@ -106,6 +106,9 @@ try {
     taskTabsOf: (browser: null, facts: unknown) => Array<{ kind: string; label: string; count?: number }>;
   }>(join(REPO_ROOT, "src/renderer/src/cards/taskTabs.ts"));
   const { taskFilesOf } = await runner.import<typeof import("../src/shared/taskFiles.ts")>(join(REPO_ROOT, "src/shared/taskFiles.ts"));
+  const { TASK_TIME_LANES, taskTimeOf } = await runner.import<typeof import("../src/shared/taskTime.ts")>(join(REPO_ROOT, "src/shared/taskTime.ts"));
+  const { laneWords, timeWords } = await runner.import<typeof import("../src/renderer/src/cards/taskTimeWords.ts")>(
+    join(REPO_ROOT, "src/renderer/src/cards/taskTimeWords.ts"));
   const { crewStateOf } = await runner.import<typeof import("../src/renderer/src/cards/crewmateState.ts")>(join(REPO_ROOT, "src/renderer/src/cards/crewmateState.ts"));
   const { recordAsksOf, recordWordsFoldName } = await runner.import<{
     recordAsksOf: (task: TaskDetail) => Array<{ id: string }>;
@@ -858,8 +861,19 @@ try {
       part(seq, title, { status: "done", closedReason, closedAt: now - (seq - 3040) * 60 * min });
     const closedParts = [closedPart(3041, "Survey the channel", "answered"), closedPart(3042, "Buoy the shoal", "merged")];
     const openPart = (seq: number, patch: Record<string, unknown>) => part(seq, "Mark the reef", patch);
+    // The plan for outside request #457, part time-on-phones: where the task's time went, as the detail read sends it,
+    // with a lane in each kind of span: waiting to start, a turn, a plan's limit inside it, checks still running.
+    const time = taskTimeOf({ from: base.createdAt, to: now, open: true, records: [
+      { record: "waiting-to-start", from: base.createdAt, to: now - 80 * min },
+      { record: "crew-turn", from: now - 80 * min, to: now - 40 * min },
+      { record: "plan-limit", from: now - 70 * min, to: now - 60 * min },
+      { record: "change-checks", from: now - 30 * min, to: null },
+    ] });
     const cases: Array<[string, Record<string, unknown>, { since: number } | null]> = [
+      // A computer on an older app sends no time, so its record shows no Timeline beside its Activity.
       ["working with its cards and activity", { cards, activityLog: log }, null],
+      ["working, its time read", { cards, activityLog: log, time }, null],
+      ["its time read with no Activity line yet", { time }, null],
       ["working, its cards holding files, pictures, a recording and clips", { cards: holdingCards, activityLog: log }, null],
       ["working, a newer card holding only a picture", { cards: lateCards }, null],
       ["working between turns, its live words still coming", { activity: "idle", workPosture: { state: "idle", reason: "inactive" } }, { since: now - 2 * min }],
@@ -977,7 +991,12 @@ try {
       return [`${newer.join(",")}/${older.join(",")}`, words(read.files), words(read.pictures), words(read.recordings), words(read.sounds),
         read.count].join("|");
     })) };
-    return { now, filesBound, cases: cases.map(([name, patch, live]) => {
+    // The Timeline tab's words for a length and a lane (`timeWords`, `laneWords`), each length on a boundary of its form.
+    const lengths = [0, 1, 59_999, 60_000, 59 * min + 59_999, 60 * min, 3 * 60 * min + 12 * min, 24 * 60 * min - 1,
+      24 * 60 * min, 52 * 60 * min + 30 * min];
+    const timeline = { lengths: lengths.map((ms) => [ms, timeWords(ms)]),
+      lanes: TASK_TIME_LANES.map((lane) => [lane, laneWords(lane)]) };
+    return { now, filesBound, timeline, cases: cases.map(([name, patch, live]) => {
       const given = { ...base, ...patch } as unknown as TaskDetail;
       // The host's own fact on a parent: its open parts' most pressing word (`settlePartsStatus`).
       const partsStatus = given.parts ? partsStatusOf(given, given.parts) : undefined;

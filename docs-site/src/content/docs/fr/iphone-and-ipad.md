@@ -18,6 +18,8 @@ source:
     "97fd70c6ffe7b5f2"
   "#a-tasks-files-in-one-place":
     "d9a763349f0e0c7a"
+  "#where-a-tasks-time-went":
+    "f7785ecd38503d70"
   "#your-phones-own-theme":
     "30937530742d2a87"
   "#read-a-card-on-an-open-foldable-iphone":
@@ -136,6 +138,11 @@ Un panneau qui vous montre un fichier, comme un rapport qu’il a récupéré, f
 Dans la fiche d’une tâche, **Fichiers** suit **Cartes** et rassemble chaque fichier, image, enregistrement et extrait sonore des cartes de la tâche, une seule fois chacun, avec leur nombre à côté.
 Ils se rangent sous la carte d’où ils viennent, la plus récente d’abord ; touchez le titre d’une carte pour l’afficher.
 **Ouvrir** ouvre un fichier comme sur sa carte, touchez une image pour parcourir toutes les images de la tâche, touchez un enregistrement pour le lire et appuyez sur **Écouter** pour entendre un extrait sonore.
+
+## Où est passé le temps d’une tâche {#where-a-tasks-time-went}
+
+Dans la fiche d’une tâche, **Chronologie** suit **Infos** et montre où est passé le temps de la tâche, de sa création à sa clôture, ou jusqu’à maintenant.
+Chaque couloir (Au travail, Vérifications, Revue, En attente de vous, En file d’attente, Fusion et Rien d’enregistré) montre ses périodes sur une même horloge avec son total ; touchez un couloir pour lister ses périodes.
 
 ## Le thème propre à votre téléphone {#your-phones-own-theme}
 

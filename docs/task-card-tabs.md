@@ -72,6 +72,7 @@ Lanes may overlap, so the totals can add up to more than the whole, and the tab 
 Hovering or focusing a lane lists its stretches with their times under the clock.
 A task whose record holds no Activity line, or whose home sends no `time`, draws no Timeline tab.
 The record's sandboxed body stays mounted but drawn at no height while Timeline shows, as it does for Files.
+The iPhone and iPad record and the Android record have the same tab in the same place, read from the same detail read, where a press on a lane lists its stretches (`docs/ios.md`, "Talk and tasks"; `docs/android.md`).
 
 ## The Crewmate tab
 

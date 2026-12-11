@@ -16,4 +16,5 @@ val PICTURED_SCREENS: List<PicturedScreen> = listOf(
     PicturedScreen("theme-sheet") { ThemeSheet() },
     PicturedScreen("card-log-reader") { CardLogPicture() },
     PicturedScreen("card-sound-strip") { CardSoundPicture() },
+    PicturedScreen("task-timeline") { TaskTimelinePicture() },
 )

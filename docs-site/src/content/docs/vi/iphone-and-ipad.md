@@ -18,6 +18,8 @@ source:
     "97fd70c6ffe7b5f2"
   "#a-tasks-files-in-one-place":
     "d9a763349f0e0c7a"
+  "#where-a-tasks-time-went":
+    "f7785ecd38503d70"
   "#your-phones-own-theme":
     "30937530742d2a87"
   "#read-a-card-on-an-open-foldable-iphone":
@@ -136,6 +138,11 @@ Bảng hiển thị cho bạn một tệp, chẳng hạn một báo cáo nó đ�
 Trong thẻ của một tác vụ, **Tệp** đứng sau **Thẻ** và gom mọi tệp, ảnh, bản ghi và đoạn âm thanh trên các thẻ của tác vụ, mỗi thứ một lần, kèm số lượng bên cạnh.
 Chúng nằm dưới thẻ mà chúng đến từ đó, thẻ mới nhất trước; chạm vào tiêu đề của một thẻ để hiện thẻ đó.
 **Mở** một tệp như trên thẻ của nó, chạm vào một ảnh để lướt qua mọi ảnh của tác vụ, chạm vào một bản ghi để phát, và nhấn **Nghe** để nghe một đoạn âm thanh.
+
+## Thời gian của một tác vụ đã đi đâu {#where-a-tasks-time-went}
+
+Trong thẻ của một tác vụ, **Dòng thời gian** đứng sau **Thông tin** và cho thấy thời gian của tác vụ đã đi đâu, từ lúc được tạo đến lúc đóng, hoặc đến bây giờ.
+Mỗi làn (Đang làm, Các kiểm tra, Rà soát, Đang chờ bạn, Đang xếp hàng, Gộp và Không có ghi nhận) hiện các khoảng của nó trên cùng một đồng hồ kèm tổng; chạm vào một làn để liệt kê các khoảng của nó.
 
 ## Chủ đề riêng của điện thoại {#your-phones-own-theme}
 
