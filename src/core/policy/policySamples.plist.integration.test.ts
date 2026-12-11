@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   SAMPLE_ADDRESS,
   SAMPLE_SIGNING_KEY,
-  SAMPLE_SWITCHES,
+  SAMPLE_VALUES,
   SAMPLES,
 } from "../../../tests/fixtures/policySamples";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -55,14 +55,14 @@ async function readInstalled(profile: string) {
 }
 
 describe.runIf(process.platform === "darwin")("the sample Mac configuration profile", () => {
-  it("sets the switches, each a key this version knows", async () => {
+  it("sets the switches and approval keys, each a key this version knows", async () => {
     const { plist, sources, addresses } = await readInstalled(PROFILE);
     expect(sources).toEqual([
       {
         kind: "mac-profile",
         location: plist,
         state: "read",
-        values: SAMPLE_SWITCHES,
+        values: SAMPLE_VALUES,
         unknownKeys: [],
         unknownValues: [],
       },
@@ -76,7 +76,7 @@ describe.runIf(process.platform === "darwin")("the sample Mac configuration prof
     const { sources, addresses } = await readInstalled(opened);
     expect(
       sources.map(({ state, values, unknownKeys }) => ({ state, values, unknownKeys })),
-    ).toEqual([{ state: "read", values: SAMPLE_SWITCHES, unknownKeys: [] }]);
+    ).toEqual([{ state: "read", values: SAMPLE_VALUES, unknownKeys: [] }]);
     expect(
       addresses.map(({ address, keys, refreshMinutes }) => ({
         address,

@@ -27,6 +27,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | Always allow (secrets approval button) | 一律允許 | Saves one exact run for any task. |
 | Always use | 一律使用 | The setting that sends all crew work to one model; quoted as「一律使用」in sentences. |
 | Appearance | 外觀 | Standard. |
+| approval mode (`allowedApprovalModes`, what Crew actions picks) | 核准模式 | The administrator guide's word for Full access, Automatic review and Ask first together. |
 | Approves secret uses (switch) | 核准使用機密 | The computer's Settings → Devices should show the same words. |
 | Ask first | 先問過你 | a Crew actions mode |
 | Asks first | 先問過你 | Warmer than 先詢問 and still short. |
@@ -96,6 +97,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | Full access | 完整存取 | a Crew actions mode |
 | gate (the checks work passes before it merges) | 把關 | As in 不經過把關; 閘門 and 關卡 are avoided. |
 | Group Policy (Windows) | 群組原則 | Microsoft's own Taiwan name. |
+| harness (what the first mate and crew run in) | 執行環境 | Infinitary itself, as against the programs it runs models through. |
 | header (an extra request header) | 標頭 | Microsoft Taiwan's word. |
 | heartbeat (the metric a computer sends its collector) | 心跳 | The same word as the Heartbeat runbook. |
 | held (a batch that stopped) | 暫緩 | 暫停 stays for what a person pauses. |
@@ -192,6 +194,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | reset (Infinitary on this computer) | 重設 | Settings → General's row that deletes everything the app keeps on this computer; distinct from 清除, which clears tasks only. |
 | restore (Secrets from a backup) | 還原 | Kept apart from 復原, which the recovery key and recovery states use. |
 | review | 審查 | As in 已通過審查. |
+| reviewer (Automatic review's) | 審查者 | The decision model that checks an action under Automatic review. |
 | revision (of a record) | 修訂 | 修訂 {revision}. |
 | rigor levels (Quick, Default, Careful) | 快速、預設、謹慎 | The dimension itself is 謹慎度, as in 謹慎度：快速. |
 | Runbooks | 作業手冊 | Plain word for the guidance folder. |

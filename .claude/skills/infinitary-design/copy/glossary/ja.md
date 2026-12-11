@@ -103,6 +103,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Full access | フルアクセス | a Crew actions mode |
 | gate | 関門 | The checks work passes before it merges; ゲート would read as a physical gate. |
 | Group Policy (Windows) | グループ ポリシー | Windows's own Japanese name. |
+| harness (what the first mate and crew run in) | ハーネス | The administrator guide's word, as Claude Code and Codex docs say it in Japanese. |
 | header (an extra request header) | ヘッダー | Long-vowel mark. |
 | heartbeat (a computer's periodic report) | ハートビート | Plain loanword, as monitoring tools say. |
 | held (a batch that stopped) | 保留中 | The same word as a merge a rule holds (保留しています); 一時停止 stays for what a person pauses. |
@@ -193,6 +194,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | repository (one of a project's) | リポジトリ | 「リポジトリを追加」「2 個のリポジトリ」. Names one of a project's repositories, or GitHub's own; what work belongs to stays プロジェクト. |
 | reset (Infinitary on this computer) | リセット | Settings → General's row that deletes everything the app keeps on this computer; distinct from 消去, which clears tasks only. |
 | review (the reviewer's pass) | レビュー | 「慎重なレビュー」 for a careful review; the rigor level stays 慎重. |
+| reviewer (the automatic review's) | レビュー担当 | The model that checks each action under 自動レビュー, as Settings calls it. |
 | revision (of a record) | 改訂 | 「改訂 {revision}」. |
 | rigor (the level) | 慎重さ | 「慎重さ：{care}」 replaces "{care} rigor". |
 | Runbooks | ランブック | Settings section name. |

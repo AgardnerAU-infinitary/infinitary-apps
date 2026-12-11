@@ -3,9 +3,11 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   SAMPLE_ADDRESS,
+  SAMPLE_APPROVAL,
   SAMPLE_REMOTE_KINDS,
   SAMPLE_SIGNING_KEY,
   SAMPLE_SWITCHES,
+  SAMPLE_VALUES,
   SAMPLES,
 } from "../../../tests/fixtures/policySamples";
 import {
@@ -28,18 +30,20 @@ import {
 // deploys the policy from the docs site alone, with the samples it serves
 // (docs-site/public/policy/, docs/managed-policy.md "Samples"). Each sample
 // is read through the policy reader, and every key it sets must be one this
-// version applies. The Mac profile is read with the Mac's own plutil in
+// version applies. The harness controls part of the same plan adds the
+// approval mode and review rule keys to every sample, so each is read here
+// as the guide's "Approval modes and automatic review" shows it. The Mac profile is read with the Mac's own plutil in
 // policySamples.plist.integration.test.ts.
 
 describe("the policy file samples", () => {
-  it("read as a policy folder: the switches from managed-policy.json, the address and the remote access list from its drop-ins", async () => {
+  it("read as a policy folder: the switches and approval keys from managed-policy.json, the address and the remote access list from its drop-ins", async () => {
     const { sources, addresses } = await readLocalPolicy({ folders: [SAMPLES] }, systemPolicyIo());
     expect(sources).toEqual([
       {
         kind: "file",
         location: join(SAMPLES, "managed-policy.json"),
         state: "read",
-        values: SAMPLE_SWITCHES,
+        values: SAMPLE_VALUES,
         unknownKeys: [],
         unknownValues: [],
       },
@@ -127,14 +131,16 @@ const ADML = xmlTree(readFileSync(join(SAMPLES, "en-US", "Infinitary.adml"), "ut
 const POLICIES = childrenNamed(childNamed(ADMX, "policies") as XmlElement, "policy");
 
 /** One registry value a policy writes: its key under the hive, name, type and data. */
-type RegistryWrite = { key: string; name: string; type: "REG_DWORD" | "REG_SZ"; data: string };
+type RegistryWrite =
+  | { key: string; name: string; type: "REG_DWORD" | "REG_SZ"; data: string }
+  | { key: string; name: string; type: "REG_MULTI_SZ"; data: string[] };
 
 /**
  * What Group Policy writes for a policy an administrator turns on, with what
  * they typed into each of its fields by the field's id: a decimal
  * `enabledValue` as a REG_DWORD, a text field as a REG_SZ, a decimal field as
- * a REG_DWORD, and a list field as REG_SZ values named 1, 2, 3 in its own key
- * when its prefix is empty. A field of any other kind fails the test, so a
+ * a REG_DWORD, a list field as REG_SZ values named 1, 2, 3 in its own key
+ * when its prefix is empty, and a multi-line text field as a REG_MULTI_SZ. A field of any other kind fails the test, so a
  * template change this cannot read is never passed unread.
  */
 function enabledWrites(
@@ -185,6 +191,13 @@ function enabledWrites(
     else if (field.name === "list" && field.attributes.valuePrefix === "" && Array.isArray(value))
       for (const [at, item] of value.entries())
         writes.push({ key: fieldKey, name: String(at + 1), type: "REG_SZ", data: item });
+    else if (field.name === "multiText" && Array.isArray(value))
+      writes.push({
+        key: fieldKey,
+        name: field.attributes.valueName as string,
+        type: "REG_MULTI_SZ",
+        data: value,
+      });
     else throw new Error(`a ${field.name} field this reading does not know: ${id}`);
   }
   return writes;
@@ -213,19 +226,34 @@ function regAnswer(hive: string, writes: RegistryWrite[]): string {
       `${hive}\\${key}`,
       ...values.map(
         ({ name, type, data }) =>
-          `    ${name}    ${type}    ${type === "REG_DWORD" ? `0x${Number(data).toString(16)}` : data}`,
+          `    ${name}    ${type}    ${
+            type === "REG_MULTI_SZ"
+              ? data.join("\\0")
+              : type === "REG_DWORD"
+                ? `0x${Number(data).toString(16)}`
+                : data
+          }`,
       ),
       "",
     ])
     .join("\r\n");
 }
 
-/** What an administrator types into the policy's fields: the sample address and key, and the kinds to allow. */
+/**
+ * What an administrator types into each field, as the guide's samples give
+ * it: the sample address and key, the kinds to allow, the allowed modes one
+ * a line, and each review list's rules one a line.
+ */
 const TYPED: Record<string, string | string[]> = {
   PolicyAddress_Address: SAMPLE_ADDRESS.address,
   PolicyAddress_Keys: [SAMPLE_SIGNING_KEY],
   PolicyAddress_Refresh: String(SAMPLE_ADDRESS.refreshMinutes),
   AllowRemoteAccess_Kinds: SAMPLE_REMOTE_KINDS,
+  AllowedApprovalModes_Modes: SAMPLE_APPROVAL.allowedApprovalModes,
+  AutoReview_Environment: SAMPLE_APPROVAL.autoReview.environment,
+  AutoReview_Allow: SAMPLE_APPROVAL.autoReview.allow,
+  AutoReview_SoftDeny: SAMPLE_APPROVAL.autoReview.soft_deny,
+  AutoReview_HardDeny: SAMPLE_APPROVAL.autoReview.hard_deny,
 };
 
 describe("the Windows policy templates", () => {
@@ -252,7 +280,7 @@ describe("the Windows policy templates", () => {
         kind,
         location,
         state: "read",
-        values: { ...SAMPLE_SWITCHES, allowRemoteAccess: SAMPLE_REMOTE_KINDS },
+        values: { ...SAMPLE_VALUES, allowRemoteAccess: SAMPLE_REMOTE_KINDS },
         unknownKeys: [],
         unknownValues: [],
       });
@@ -304,16 +332,20 @@ describe("the Windows policy templates", () => {
 
   it("name only keys this version knows", () => {
     const known = [...MANAGED_POLICY_KEYS, ...POLICY_LOCAL_KEYS] as string[];
+    // A field in a key of its own below the policy's names that key, as a
+    // list or named lists; any other field names its value.
     const named = POLICIES.flatMap((policy) => [
       ...(policy.attributes.valueName ? [policy.attributes.valueName] : []),
-      ...(childNamed(policy, "elements")?.children ?? []).map(
-        (field) =>
-          field.attributes.valueName ?? (field.attributes.key as string).split("\\").at(-1),
+      ...(childNamed(policy, "elements")?.children ?? []).map((field) =>
+        field.attributes.key && field.attributes.key !== policy.attributes.key
+          ? field.attributes.key.split("\\").at(-1)
+          : field.attributes.valueName,
       ),
     ]);
-    expect(named.filter((key) => !known.includes(key as string))).toEqual([]);
-    expect(named.sort()).toEqual(
-      [...Object.keys(SAMPLE_SWITCHES), "allowRemoteAccess", ...POLICY_LOCAL_KEYS].sort(),
+    const keys = [...new Set(named)];
+    expect(keys.filter((key) => !known.includes(key as string))).toEqual([]);
+    expect(keys.sort()).toEqual(
+      [...Object.keys(SAMPLE_VALUES), "allowRemoteAccess", ...POLICY_LOCAL_KEYS].sort(),
     );
   });
 

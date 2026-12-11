@@ -25,6 +25,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | allowance reading (one measurement of an allowance) | lần đọc hạn mức | “Chưa đọc hạn mức” when none was read. |
 | Always allow (secrets approval button) | Luôn cho phép | Saves one exact run for any task. |
 | Appearance | Giao diện | |
+| approval mode (`allowedApprovalModes`) | chế độ phê duyệt | One of the Crew actions modes an organization's policy allows. |
 | Approve and build / Save and defer (a plan card's buttons) | Duyệt và xây dựng / Lưu và để sau | |
 | Approves secret uses (switch) | Duyệt việc dùng bí mật | The computer's Settings → Devices should show the same words. |
 | Ask before merging | Hỏi trước khi gộp | |
@@ -102,6 +103,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Full access | Toàn quyền | a Crew actions mode |
 | gate (the checks work passes before it merges) | cổng kiểm duyệt | Kept apart from "các kiểm tra" (the checks). |
 | Group Policy (Windows) | Chính sách Nhóm | |
+| harness (the program the crew runs in, which enforces its rules) | môi trường chạy | "Infinitary là môi trường chạy của riêng nó". |
 | header (a request's) | tiêu đề (header) | |
 | heartbeat (a computer's regular report to the collector) | nhịp tim | |
 | held (a batch that stopped) | đang tạm giữ | "Lô đang tạm giữ", "Tạm giữ từ {since}". |
@@ -200,6 +202,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | resets | đặt lại | "đặt lại vào Th 6" for an allowance. |
 | retire (a direction) | ngừng dùng | "Đã ngừng dùng"; kept apart from "gỡ bỏ" (Remove). |
 | review | rà soát | "Đã qua rà soát". |
+| reviewer (the one Automatic review uses) | trình rà soát | As Settings says it; "người rà soát" stays for a person who reviews a pull request. |
 | revision (of a knowledge record) | phiên bản | Kept apart from "rà soát" (review). |
 | rigor levels: Quick, Default, Careful | Nhanh, Mặc định, Cẩn thận | The setting is "Độ kỹ lưỡng"; "{care} rigor" is "Độ kỹ lưỡng {care}". |
 | run (of an automation) | lần chạy | "Lần chạy tiếp theo", "Lần chạy gần nhất"; verb "chạy". |

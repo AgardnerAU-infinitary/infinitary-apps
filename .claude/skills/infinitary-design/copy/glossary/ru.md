@@ -30,6 +30,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Always allow (secrets approval button) | Разрешать всегда | Saves one exact run for any task. |
 | Always use | Всегда использовать | Quoted «Всегда использовать» mid-sentence. |
 | Appearance | Оформление | As macOS Russian names it. |
+| approval mode (`allowedApprovalModes`) | режим одобрения | One of the Crew actions modes an organization's policy allows. |
 | Approves secret uses (switch) | Одобряет использование секретов | The computer's Settings → Devices should show the same words. |
 | Ask first | Сначала спрашивать | a Crew actions mode |
 | Asks first | Сначала спрашивает | |
@@ -112,6 +113,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | gate (what work passes before it merges) | контроль | Kept apart from "проверки" and "ревью". |
 | General (Settings section) | Основные | As macOS Russian names its General settings. |
 | Group Policy (Windows) | групповая политика | Windows' own Russian word. |
+| harness (the program the crew runs in, which enforces its rules) | среда выполнения | "Infinitary — собственная среда выполнения". |
 | header (a request header) | заголовок | Only in the custom API form and the usage reporting form. |
 | heartbeat (a computer's regular report to the collector) | пульс | As Azure Monitor's Russian names it. |
 | held (a batch that stopped) | приостановлен | "Пакет приостановлен", "Приостановлен с {since}"; "на паузе" stays for what a person pauses. |
@@ -217,6 +219,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | run (of an automation) | запуск | "Следующий запуск", "Последний запуск", "Выполняется". |
 | Runbooks | Руководства | A plain word for a settings section a non-developer reads. |
 | Runs on | Работает на | |
+| sandbox | песочница | Claude Code's and Codex's own; the key `sandbox` stays as written. |
 | Save secret / Don't save (an ask for a secret) | Сохранить секрет / Не сохранять | The ask card's buttons; never the word for keep. |
 | saved reset (a provider's, refills the allowance) | сохранённый сброс | ChatGPT's saved resets for Codex; one is «использован» only when the person chooses it, through Codex. |
 | Secrets | Секреты | As GitHub's Russian docs name secrets. |

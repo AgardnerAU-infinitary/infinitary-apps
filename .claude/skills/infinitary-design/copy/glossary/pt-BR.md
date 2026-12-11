@@ -94,6 +94,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | gate | crivo | What work passes before it merges: "passar por um crivo"; never "verificações", which are the checks. |
 | Got it / Done | Entendi / Concluído | |
 | Group Policy (Windows) | Política de Grupo | Windows' own Brazilian word. |
+| harness (what the first mate and crew run in) | harness | Kept in English, as Brazilian developer writing about agents keeps it; masculine ("o harness"). |
 | header (a request's) | cabeçalho | |
 | heartbeat (a computer's regular report to the collector) | sinal de vida | |
 | held (a batch that stopped) | retido | "Lote retido", "Retido desde as {since}"; the same verb as "a retém" on a merge a rule holds. |
@@ -183,6 +184,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | reset (Infinitary on this computer) | redefinir | Settings → General's row that deletes everything the app keeps on this computer; apart from "excluir", which clears tasks only. |
 | resets | renova | "renova sex." for an allowance. |
 | review | revisão | |
+| reviewer (the automatic review's) | revisor | The model that checks each action under Revisão automática, as Settings calls it. |
 | revision (of a knowledge record) | versão | Kept apart from "revisão", which is review. |
 | rigor levels | Rápido, Padrão, Cuidadoso | "{care} rigor" is "Cuidado {care}"; the feed says "cuidado: Rápido". |
 | run (an automation's) | execução, executar | "Próxima execução", "Última execução"; an automation that is on is "em execução". |

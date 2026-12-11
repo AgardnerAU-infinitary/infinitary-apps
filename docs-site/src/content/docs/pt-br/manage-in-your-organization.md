@@ -1,33 +1,37 @@
 ---
 source:
   start:
-    "47b177deaedd7a2b"
+    "fe1fe9169fc1f98c"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
     "7fd06f337df30086"
   "#ask-the-person-before-another-device-drives-a-computer":
     "afd182ab4ca0e4e3"
+  "#approval-modes-and-automatic-review":
+    "66c1a478bc69b9e8"
+  "#the-reviewers-rules":
+    "e5a1fb566fedc593"
   "#download-the-samples":
-    "de3629dc4331670d"
+    "fa3a47d931e6acec"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
-    "77341bfb9189d1cb"
+    "268959eea5ce0034"
   "#on-windows":
-    "b0150aa7b6ea4162"
+    "cc08a05494671571"
   "#on-linux-or-as-a-file-on-any-computer":
-    "dfbfc48a86d72eba"
+    "80a77d1f8206a809"
   "#the-strictest-value-wins":
-    "e5dc282e07ab6033"
+    "65aaced47c9ada57"
   "#serve-the-policy-from-your-own-address":
     "ee0604c45b0b09a0"
   "#what-the-address-answers":
-    "e357a208edc3d7fc"
+    "4d92d93e26ab946a"
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "85fb0dd13bc3fe8f"
+    "eb879657a89466bf"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -46,8 +50,14 @@ source:
     "bab1f76afa9a90de"
   "#what-the-audit-log-leaves-out":
     "b8c39dcd133b423f"
+  "#infinitary-is-its-own-harness":
+    "d9d106eb6360d399"
+  "#carry-over-a-claude-code-or-codex-policy":
+    "dd00fae4fb2db494"
+  "#what-claude-code-and-antigravity-still-enforce":
+    "69a757b7c5b15024"
 title: Gerenciar o Infinitary na sua organização
-description: Para administradores. Desative o navegador da tripulação, o acesso remoto, o Diagnóstico e os relatórios de uso próprios de uma pessoa, ou peça uma permissão antes que outro dispositivo controle um computador, nos computadores que você gerencia, com um perfil do Mac, a Política de Grupo do Windows ou um arquivo de política, e envie uso, erros e um registro de auditoria ao seu próprio coletor.
+description: Para administradores. Desative o navegador da tripulação, o acesso remoto, o Diagnóstico e os relatórios de uso próprios de uma pessoa, peça uma permissão antes que outro dispositivo controle um computador, e limite o quanto a tripulação faz por conta própria, nos computadores que você gerencia, com um perfil do Mac, a Política de Grupo do Windows ou um arquivo de política, e envie uso, erros e um registro de auditoria ao seu próprio coletor.
 ---
 
 Esta página é para o administrador de computadores que executam o Infinitary.
@@ -110,10 +120,50 @@ Num terminal, `work allow --update` permite só essa atualização.
 Enquanto um computador espera, a tarefa do outro dispositivo mostra **Aguardando permissão em** esse computador.
 Depois de **Agora não**, uma tarefa que o Infinitary posicionou sozinho vai para outro computador, e uma tarefa que você pôs nesse computador espera no Backlog até você iniciá-la.
 
+## Modos de aprovação e revisão automática {#approval-modes-and-automatic-review}
+
+Cada pessoa escolhe **Ações da tripulação** em Ajustes → **Geral**: o quanto a tripulação dela faz sem o sim dela.
+`allowedApprovalModes` limita os modos que ela pode escolher, e `autoReview` dá ao revisor automático as regras da sua organização.
+
+| Modo | Nos Ajustes | Um comando, uma requisição web ou uma edição fora da própria cópia do projeto do tripulante |
+| --- | --- | --- |
+| `full` | **Acesso total** | Roda. |
+| `auto` | **Revisão automática** | Roda quando o revisor permite. |
+| `ask` | **Perguntar antes** | Roda só depois do sim da pessoa em um cartão que nomeia exatamente essa ação, uma vez. |
+
+Ler arquivos, e editar dentro da própria cópia do projeto do tripulante, rodam em todos os modos.
+O modo vale para todo modelo que a tripulação usa, seja qual for o provedor que o executa.
+
+Enquanto nenhum lugar define `allowedApprovalModes`, todos os modos são permitidos e **Acesso total** é o padrão.
+Quando um lugar a define, um modo continua permitido só quando todo lugar que a define lista esse modo.
+Quando não sobra nenhum, ou um lugar não pode ser lido, só `ask` é permitido.
+Um modo que a política não permite aparece nos Ajustes mas não pode ser escolhido, e uma tripulação cuja escolha não é permitida trabalha no modo permitido mais próximo que seja mais rígido.
+
+### As regras do revisor {#the-reviewers-rules}
+
+Em **Revisão automática**, um revisor confere cada uma dessas ações antes de ela rodar.
+Ele lê a ação, o objetivo da tarefa, as próprias palavras da pessoa, o trabalho recente do tripulante e as regras, e confia nos remotos do próprio projeto e no host onde o projeto fica.
+Por conta própria, ele barra dados de clientes ou pessoais, segredos ou credenciais indo para qualquer lugar em que não confia, e um login, senha, código ou etapa de autenticação multifator que a pessoa não pediu.
+Uma ação barrada só roda depois do sim da pessoa em um cartão.
+Uma revisão que falha, ou que leva mais de 20 segundos, também barra a ação.
+O revisor é o modelo de decisão que a pessoa escolheu nos Ajustes; quando nenhum responde, toda ação revisada espera pelo sim da pessoa.
+
+`autoReview` acrescenta suas regras, escritas em palavras simples, nas quatro listas que a configuração `autoMode` do Claude Code usa:
+
+| Lista | Suas regras |
+| --- | --- |
+| `environment` | Contam ao revisor sobre sua organização, como os repositórios, domínios e serviços em que ele confia. |
+| `allow` | Nomeiam ações que o revisor deixa rodar. |
+| `soft_deny` | Nomeiam ações que ele barra a menos que uma regra `allow` ou as próprias palavras da pessoa as cubram; o sim da pessoa ainda pode deixar uma rodar. |
+| `hard_deny` | Nomeiam ações que ele sempre barra; nenhum sim deixa uma rodar. |
+
+As regras de todos os lugares são somadas.
+Cada lista guarda no máximo 64 regras, e todas as listas juntas no máximo 16.000 caracteres; além disso, **Revisão automática** não é permitida, porque uma regra nunca é cortada.
+
 ## Baixe os exemplos {#download-the-samples}
 
-Cada exemplo define os cinco interruptores como `true`.
-Exclua uma chave, ou defina-a como `false`, para deixar essa parte ativada.
+Cada exemplo define os cinco interruptores como `true`, permite só **Revisão automática** e **Perguntar antes**, e traz uma regra de exemplo em cada lista de revisão.
+Exclua uma chave, ou defina um interruptor como `false`, para deixar essa parte ativada, e troque as regras de exemplo pelas suas.
 
 - [Perfil de configuração do Mac](/policy/infinitary.mobileconfig) (`infinitary.mobileconfig`)
 - [Modelo administrativo do Windows](/policy/Infinitary.admx) (`Infinitary.admx`) e [seu arquivo de idioma em inglês](/policy/en-US/Infinitary.adml) (`en-US/Infinitary.adml`)
@@ -137,7 +187,7 @@ Ao lado de `managed-policy.json`, todo arquivo `.json` em uma pasta `managed-pol
 ### Em um Mac {#on-a-mac}
 
 Envie `infinitary.mobileconfig` ao seu serviço de gerenciamento de dispositivos como um perfil personalizado e atribua-o aos Macs que você gerencia.
-O payload de ajustes do perfil tem o tipo `com.getinfinitary.infinitary`, e suas chaves são as de cima, cada uma `<true/>` ou `<false/>`.
+O payload de ajustes do perfil tem o tipo `com.getinfinitary.infinitary`, e suas chaves são as de cima: cada interruptor `<true/>` ou `<false/>`, `allowedApprovalModes` um `<array>` de modos em `<string>`, e `autoReview` um `<dict>` cujas chaves são os nomes das listas, cada uma um `<array>` de regras em `<string>`.
 Para testar em um Mac, abra o arquivo e depois aprove-o em Ajustes do Sistema → **Geral** → **Gerenciamento de Dispositivos** com a senha de um administrador.
 Um perfil instalado para uma conta vale só para essa conta.
 
@@ -146,7 +196,8 @@ Um perfil instalado para uma conta vale só para essa conta.
 Copie `Infinitary.admx` para `C:\Windows\PolicyDefinitions` e `Infinitary.adml` para `C:\Windows\PolicyDefinitions\en-US`, ou para o repositório central do seu domínio.
 As políticas aparecem então em **Modelos Administrativos** → **Infinitary**, tanto em Configuração do Computador quanto em Configuração do Usuário.
 **Habilitado** grava o valor `1`, que desativa a parte dele, e **Desabilitado** grava `0`, que não desativa nada.
-Sem os modelos, defina cada chave você mesmo como um `REG_DWORD` de `1` em qualquer uma das duas chaves de política.
+**Limit the crew's approval modes** recebe os modos permitidos um por linha, e **Automatic review rules** recebe as regras de cada lista uma por linha.
+Sem os modelos, defina cada interruptor você mesmo como um `REG_DWORD` de `1` em qualquer uma das duas chaves de política, `allowedApprovalModes` como um `REG_MULTI_SZ` de modos, e `autoReview` como uma subchave com um `REG_MULTI_SZ` de regras para cada lista, com o nome da lista.
 
 ### No Linux, ou como arquivo em qualquer computador {#on-linux-or-as-a-file-on-any-computer}
 
@@ -157,7 +208,7 @@ sudo mkdir -p /etc/infinitary
 sudo install -m 644 managed-policy.json /etc/infinitary/managed-policy.json
 ```
 
-O arquivo é um objeto JSON com as chaves de cima, cada uma `true` ou `false`.
+O arquivo é um objeto JSON com as chaves de cima: cada interruptor `true` ou `false`, `allowedApprovalModes` um array de modos, e `autoReview` um objeto com as quatro listas, cada uma um array de regras.
 Mantenha a pasta e seus arquivos graváveis só por administradores, porque qualquer pessoa que possa excluir um arquivo de política pode suspendê-la.
 No Windows, crie `C:\ProgramData\Infinitary` você mesmo e dê aos usuários padrão só acesso de leitura, já que, caso contrário, qualquer conta pode criar essa pasta e ser dona do que estiver nela.
 
@@ -165,8 +216,9 @@ No Windows, crie `C:\ProgramData\Infinitary` você mesmo e dê aos usuários pad
 
 Quando mais de um lugar define uma chave, o valor mais rígido vence: uma parte fica desativada quando qualquer lugar a desativa.
 Um lugar que define uma chave como `false` nunca reativa o que outro lugar desativou, então a única forma de suspender um ajuste é excluí-lo de todos os lugares que o definem.
+Para `allowedApprovalModes`, um modo continua permitido só quando todo lugar que define a chave o lista, e `autoReview` soma as regras de todos os lugares.
 
-Um lugar que contém uma política mas não pode ser lido por inteiro, como um arquivo que não é JSON válido ou um valor do tipo errado, conta como desativando todas as partes.
+Um lugar que contém uma política mas não pode ser lido por inteiro, como um arquivo que não é JSON válido ou um valor do tipo errado, conta como desativando todas as partes e permite só **Perguntar antes**.
 Os Ajustes o mostram, para você ver qual lugar corrigir.
 
 ## Sirva a política do seu próprio endereço {#serve-the-policy-from-your-own-address}
@@ -187,7 +239,7 @@ Troque o endereço e a chave do exemplo pelos seus, já que ninguém tem a metad
 ### O que o endereço responde {#what-the-address-answers}
 
 O endereço responde um objeto JSON com dois valores em base64: `policy`, os bytes exatos da política, e `signature`, a assinatura Ed25519 desses bytes.
-A política é um objeto JSON com `serial`, um número inteiro que nunca diminui, um horário `expires` opcional e qualquer interruptor de cima:
+A política é um objeto JSON com `serial`, um número inteiro que nunca diminui, um horário `expires` opcional e qualquer chave de cima:
 
 ```json
 { "serial": 1, "expires": "2027-06-30T00:00:00Z", "disableBrowser": true, "disableRemoteAccess": true }
@@ -235,6 +287,8 @@ Um lugar que não pode ser lido, e chaves ou valores que esta versão não conhe
 - Com o Diagnóstico desativado, a linha dele em Ajustes → **Geral** mostra **Desativado**, com o lugar que o define, no lugar do interruptor.
 - Com os relatórios de uso desativados, a linha deles em Ajustes → **Inteligência** mostra **Desativado** do mesmo jeito, e oferece só **Remover** para uma conexão já salva.
 - Com uma permissão exigida, a linha dela nomeia a regra, e cada permissão em vigor aparece listada com **Encerrar todas as permissões** ao lado.
+- Com os modos de aprovação limitados, **Ações da tripulação** em Ajustes → **Geral** mostra todos os modos mas deixa a pessoa escolher só um permitido, e diz em qual modo a tripulação trabalha quando a escolha dela não é permitida.
+  **Definido pela sua organização** lista os modos permitidos e quantas regras cada lista de revisão tem.
 
 Veja [Ajustes](/pt-br/settings/#general) para o resto de Geral, e [O que sai do seu computador](/pt-br/what-leaves-your-computer/) para o que cada parte envia.
 
@@ -401,3 +455,76 @@ Depois de um minuto de envios com falha, Ajustes → **Uso** avisa a pessoa que 
 - Uma chamada de integração recusada antes de ser verificada, como uma para uma conexão que não existe.
 - O término de um comando em segundo plano interrompido quando a tarefa dele termina.
 - Usos de Segredos e mesclagens: Segredos mantém o próprio histórico de usos.
+
+## O Infinitary é o próprio harness {#infinitary-is-its-own-harness}
+
+O Infinitary é o harness em que o imediato e a tripulação dele rodam.
+Ele roda modelos por meio de outros programas (o Pi dentro do Infinitary e os programas Claude Code e Antigravity que a pessoa instalou), mas não entrega a tripulação à política própria de cada programa.
+Você define as regras da tripulação em um só lugar, a política desta página, e as mesmas regras valem seja qual for o modelo ou provedor em que uma tarefa roda.
+
+### Traga uma política do Claude Code ou do Codex {#carry-over-a-claude-code-or-codex-policy}
+
+Cada controle abaixo corresponde à configuração do Claude Code ou do Codex ao lado dele, então uma política existente pode ser escrita de novo aqui.
+
+- **Onde você define as regras**
+  - Infinitary: a política desta página, como perfil de configuração do Mac, Política de Grupo do Windows, arquivo de política ou endereço da política.
+  - Claude Code: ajustes gerenciados, como `managed-settings.json`, um perfil de gerenciamento de dispositivos, o registro do Windows ou ajustes gerenciados pelo servidor.
+  - Codex: `requirements.toml` e configuração gerenciada.
+- **Como os lugares se combinam**
+  - Infinitary: o valor mais rígido de todos os lugares vence, e um lugar que não pode ser lido conta como o mais rígido.
+  - Claude Code: o nível gerenciado fica acima de todos os outros níveis de ajustes.
+  - Codex: os requisitos limitam o que a configuração pode escolher.
+- **Quais modos de aprovação são permitidos**
+  - Infinitary: `allowedApprovalModes`.
+  - Claude Code: `permissions.disableBypassPermissionsMode` e `permissions.disableAutoMode`.
+  - Codex: `allowed_approval_policies` e `allowed_approvals_reviewers`.
+- **Quando a tripulação pergunta a uma pessoa**
+  - Infinitary: **Ações da tripulação**, um entre **Acesso total**, **Revisão automática** e **Perguntar antes**, um cartão para tudo que seja sensível ou custoso, e o clique de uma pessoa para cada mesclagem.
+  - Claude Code: modos de permissão (`defaultMode`) e regras `ask`.
+  - Codex: `approval_policy`.
+- **As regras do revisor automático**
+  - Infinitary: `autoReview`.
+  - Claude Code: `autoMode`, com as mesmas quatro listas.
+  - Codex: `guardian_policy_config` da Auto-review.
+- **Cada ação que um tripulante faz**
+  - Infinitary: uma verificação antes de cada ação em todo modelo, em que leituras e edições dentro da própria cópia do tripulante rodam e o modo de aprovação decide o resto.
+  - Claude Code: hooks `PreToolUse` e regras de permissão (`permissions.allow`, `ask` e `deny`).
+  - Codex: a política de aprovação e o sandbox.
+- **O que a tripulação pode tocar**
+  - Infinitary: cada tripulante trabalha na própria cópia do projeto, e o Infinitary não tem sandbox próprio.
+  - Claude Code: `sandbox` e regras de permissão.
+  - Codex: `allowed_permission_profiles` ou `allowed_sandbox_modes`.
+- **Quais ferramentas externas são alcançadas**
+  - Infinitary: integrações, com cada ação permitida sempre, para uma tarefa, uma vez, ou perguntada a cada vez.
+  - Claude Code: `allowedMcpServers` e `deniedMcpServers`.
+  - Codex: `mcp_servers`.
+- **O navegador da tripulação e as conexões de outros dispositivos**
+  - Infinitary: `disableBrowser` e `disableRemoteAccess`.
+  - Claude Code e Codex: nada equivalente.
+- **Qual modelo roda**
+  - Infinitary: as contas que a pessoa conecta, e os modelos que o Infinitary escolhe entre elas.
+  - Claude Code: `model` e `availableModels`.
+  - Codex: `model`.
+- **Registros de uso para a sua empresa**
+  - Infinitary: uma configuração de relatórios do Claude Code nos ajustes gerenciados continua enviando relatórios, e `disableUsageConnection` desativa os relatórios próprios da pessoa.
+  - Claude Code: chaves de relatório em `env` e `otelHeadersHelper`.
+  - Codex: `otel`.
+
+Os requisitos do Codex não são lidos: um modelo do Codex roda dentro do Infinitary, por meio do Pi, onde a política desta página é a única.
+Escreva de novo aqui uma política existente do Codex; até fazer isso, um modelo do Codex segue só a política desta página.
+
+### O que o Claude Code e o Antigravity ainda aplicam {#what-claude-code-and-antigravity-still-enforce}
+
+Dois dos programas pelos quais o Infinitary roda modelos são programas completos com uma política de empresa própria, que eles aplicam dentro de cada sessão, seja o que for que o Infinitary peça.
+Um modelo em qualquer um deles responde a duas políticas, a desta página e a do programa; um modelo pelo Pi responde só à desta página.
+
+- O **Claude Code** lê os ajustes gerenciados dele em toda sessão: as regras `deny` e `ask`, o sandbox, as listas de servidores MCP, as regras `autoMode` do modo automático e os modos de permissão que ele aceita.
+  O Infinitary pede a ele só um modo que esses ajustes permitam: ignorar permissões quando permitido, senão o modo automático, senão o modo de perguntar antes, em que toda ação, exceto uma leitura ou uma edição dentro da própria cópia do tripulante, espera pelo sim da pessoa em um cartão.
+  Uma ação que o Claude Code retém para uma pessoa só roda depois do sim da pessoa em um cartão.
+  Quando sua política do Claude Code força o modo automático, o próprio revisor do Claude decide cada ação, com suas regras `autoReview` passadas a ele como a configuração `autoMode` dele, e o revisor do Infinitary não é consultado também, então duas revisões nunca se somam.
+  Ajustes → **Geral** mostra uma política do Claude Code que desativa a opção de ignorar permissões, e diz em qual modo os tripulantes do Claude trabalham.
+- O **Antigravity** roda o próprio loop de agente sob a conta Google da pessoa e os termos do Google.
+  Ele pergunta ao Infinitary antes de cada ação, e o Infinitary responde a cada uma pela mesma verificação de todos os outros modelos, com o próprio revisor em **Revisão automática**.
+  Uma ação que o Antigravity recusa por conta própria continua recusada.
+
+O Infinitary nunca afrouxa a política de nenhum dos dois programas: ele não passa nenhuma configuração que a enfraqueça, e nunca roda uma ação recusada de outro jeito.

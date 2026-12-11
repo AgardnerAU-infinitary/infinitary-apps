@@ -75,6 +75,23 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
+    <policy name="AllowedApprovalModes" class="Both" displayName="$(string.AllowedApprovalModes)" explainText="$(string.AllowedApprovalModes_Explain)" presentation="$(presentation.AllowedApprovalModes)" key="Software\Policies\Infinitary">
+      <parentCategory ref="Infinitary" />
+      <supportedOn ref="SUPPORTED_INFINITARY" />
+      <elements>
+        <list id="AllowedApprovalModes_Modes" key="Software\Policies\Infinitary\allowedApprovalModes" valuePrefix="" />
+      </elements>
+    </policy>
+    <policy name="AutoReview" class="Both" displayName="$(string.AutoReview)" explainText="$(string.AutoReview_Explain)" presentation="$(presentation.AutoReview)" key="Software\Policies\Infinitary">
+      <parentCategory ref="Infinitary" />
+      <supportedOn ref="SUPPORTED_INFINITARY" />
+      <elements>
+        <multiText id="AutoReview_Environment" key="Software\Policies\Infinitary\autoReview" valueName="environment" maxLength="2048" maxStrings="64" />
+        <multiText id="AutoReview_Allow" key="Software\Policies\Infinitary\autoReview" valueName="allow" maxLength="2048" maxStrings="64" />
+        <multiText id="AutoReview_SoftDeny" key="Software\Policies\Infinitary\autoReview" valueName="soft_deny" maxLength="2048" maxStrings="64" />
+        <multiText id="AutoReview_HardDeny" key="Software\Policies\Infinitary\autoReview" valueName="hard_deny" maxLength="2048" maxStrings="64" />
+      </elements>
+    </policy>
     <policy name="PolicyAddress" class="Both" displayName="$(string.PolicyAddress)" explainText="$(string.PolicyAddress_Explain)" presentation="$(presentation.PolicyAddress)" key="Software\Policies\Infinitary">
       <parentCategory ref="Infinitary" />
       <supportedOn ref="SUPPORTED_INFINITARY" />

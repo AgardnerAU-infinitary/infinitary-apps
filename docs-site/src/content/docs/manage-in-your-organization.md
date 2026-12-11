@@ -1,6 +1,6 @@
 ---
 title: Manage Infinitary in your organization
-description: For administrators. Turn off the crew's browser, remote access, Diagnostics and a person's own usage reporting, or ask for a yes before another device drives a computer, on the computers you manage, with a Mac profile, Windows Group Policy or a policy file, and send usage, errors and an audit log to your own collector.
+description: For administrators. Turn off the crew's browser, remote access, Diagnostics and a person's own usage reporting, ask for a yes before another device drives a computer, and limit how much the crew does on its own, on the computers you manage, with a Mac profile, Windows Group Policy or a policy file, and send usage, errors and an audit log to your own collector.
 ---
 
 This page is for the administrator of computers that run Infinitary.
@@ -63,10 +63,50 @@ In a terminal, `work allow --update` lets that one update run.
 While a computer waits, the other device's task reads **Waiting for a yes on** that computer.
 After **Not now**, a task Infinitary placed on its own goes to another computer, and a task you put on that computer waits in your backlog until you start it.
 
+## Approval modes and automatic review
+
+Each person picks **Crew actions** in Settings → **General**: how much their crew does without their yes.
+`allowedApprovalModes` limits the modes they may pick, and `autoReview` gives the automatic reviewer your organization's rules.
+
+| Mode | In Settings | A command, a web request, or an edit outside the crewmate's own copy of the project |
+| --- | --- | --- |
+| `full` | **Full access** | Runs. |
+| `auto` | **Automatic review** | Runs when the reviewer allows it. |
+| `ask` | **Ask first** | Runs only after the person's yes on a card that names that exact action, once. |
+
+Reading files, and editing inside the crewmate's own copy of the project, run in every mode.
+The mode holds for every model the crew uses, whichever provider runs it.
+
+While no place sets `allowedApprovalModes`, every mode is allowed and **Full access** is the default.
+Once a place sets it, a mode stays allowed only when every place that sets it lists that mode.
+When none is left, or a place cannot be read, only `ask` is allowed.
+A mode the policy does not allow is shown in Settings but cannot be picked, and a crew whose pick is not allowed runs under the nearest allowed mode that is stricter.
+
+### The reviewer's rules
+
+Under **Automatic review**, a reviewer checks each such action before it runs.
+It reads the action, the task's goal, the person's own words, the crewmate's recent work and the rules, and it trusts the project's own remotes and the host where the project lives.
+On its own, it stops customer or personal data, secrets or credentials going anywhere it does not trust, and a sign-in, password, code or multi-factor step the person did not ask for.
+A stopped action runs only after the person's yes on a card.
+A review that fails, or takes longer than 20 seconds, stops the action too.
+The reviewer is the decision model the person picked in Settings; when none answers, every reviewed action waits for the person's yes.
+
+`autoReview` adds your rules, written in plain words, in the four lists Claude Code's `autoMode` setting uses:
+
+| List | Its rules |
+| --- | --- |
+| `environment` | Tell the reviewer about your organization, such as the repositories, domains and services it trusts. |
+| `allow` | Name actions the reviewer lets run. |
+| `soft_deny` | Name actions it stops unless an `allow` rule or the person's own words cover them; the person's yes can still let one run. |
+| `hard_deny` | Name actions it always stops; no yes lets one run. |
+
+The rules of every place are joined.
+Each list holds at most 64 rules, and all the lists together at most 16,000 characters; past that, **Automatic review** is not allowed, because a rule is never cut.
+
 ## Download the samples
 
-Each sample sets all five switches to `true`.
-Delete a key, or set it to `false`, to leave that part on.
+Each sample sets all five switches to `true`, allows only **Automatic review** and **Ask first**, and gives one example rule in each review list.
+Delete a key, or set a switch to `false`, to leave that part on, and replace the example rules with your own.
 
 - [Mac configuration profile](/policy/infinitary.mobileconfig) (`infinitary.mobileconfig`)
 - [Windows administrative template](/policy/Infinitary.admx) (`Infinitary.admx`) and [its English language file](/policy/en-US/Infinitary.adml) (`en-US/Infinitary.adml`)
@@ -90,7 +130,7 @@ Beside `managed-policy.json`, every `.json` file in a `managed-policy.d` folder 
 ### On a Mac
 
 Upload `infinitary.mobileconfig` to your device management service as a custom profile, and assign it to the Macs you manage.
-The profile's settings payload has the type `com.getinfinitary.infinitary`, and its keys are the ones above, each `<true/>` or `<false/>`.
+The profile's settings payload has the type `com.getinfinitary.infinitary`, and its keys are the ones above: each switch `<true/>` or `<false/>`, `allowedApprovalModes` an `<array>` of `<string>` modes, and `autoReview` a `<dict>` whose keys are the list names, each an `<array>` of `<string>` rules.
 To try it on one Mac, open the file, then approve it in System Settings → **General** → **Device Management** with an administrator's password.
 A profile installed for one account applies to that account only.
 
@@ -99,7 +139,8 @@ A profile installed for one account applies to that account only.
 Copy `Infinitary.admx` into `C:\Windows\PolicyDefinitions` and `Infinitary.adml` into `C:\Windows\PolicyDefinitions\en-US`, or into your domain's central store.
 The policies then appear under **Administrative Templates** → **Infinitary**, under both Computer Configuration and User Configuration.
 **Enabled** writes the value `1`, which turns its part off, and **Disabled** writes `0`, which turns nothing off.
-Without the templates, set each key yourself as a `REG_DWORD` of `1` under either policy key.
+**Limit the crew's approval modes** takes the allowed modes one a line, and **Automatic review rules** takes each list's rules one a line.
+Without the templates, set each switch yourself as a `REG_DWORD` of `1` under either policy key, `allowedApprovalModes` as a `REG_MULTI_SZ` of modes, and `autoReview` as a subkey holding one `REG_MULTI_SZ` of rules for each list, named for the list.
 
 ### On Linux, or as a file on any computer
 
@@ -110,7 +151,7 @@ sudo mkdir -p /etc/infinitary
 sudo install -m 644 managed-policy.json /etc/infinitary/managed-policy.json
 ```
 
-The file is a JSON object of the keys above, each `true` or `false`.
+The file is a JSON object of the keys above: each switch `true` or `false`, `allowedApprovalModes` an array of modes, and `autoReview` an object of the four lists, each an array of rules.
 Keep the folder and its files writable by administrators only, because anyone who can delete a policy file can lift it.
 On Windows, create `C:\ProgramData\Infinitary` yourself and give standard users read access only, since any account may otherwise create that folder and own what is in it.
 
@@ -118,8 +159,9 @@ On Windows, create `C:\ProgramData\Infinitary` yourself and give standard users 
 
 When more than one place sets a key, the strictest value wins: a part is off when any place turns it off.
 A place that sets a key to `false` never turns back on what another place turned off, so the only way to lift a setting is to delete it from every place that sets it.
+For `allowedApprovalModes`, a mode stays allowed only when every place that sets the key lists it, and `autoReview` joins the rules of every place.
 
-A place that holds a policy but cannot be read whole, such as a file that is not valid JSON or a value of the wrong type, counts as turning every part off.
+A place that holds a policy but cannot be read whole, such as a file that is not valid JSON or a value of the wrong type, counts as turning every part off and allows only **Ask first**.
 Settings names it, so you can see which place to fix.
 
 ## Serve the policy from your own address
@@ -140,7 +182,7 @@ Replace the sample's address and key with your own, since no one holds the sampl
 ### What the address answers
 
 The address answers a JSON object of two base64 values: `policy`, the policy's exact bytes, and `signature`, the Ed25519 signature of those bytes.
-The policy is a JSON object holding `serial`, a whole number that never goes down, an optional `expires` time, and any switch above:
+The policy is a JSON object holding `serial`, a whole number that never goes down, an optional `expires` time, and any key above:
 
 ```json
 { "serial": 1, "expires": "2027-06-30T00:00:00Z", "disableBrowser": true, "disableRemoteAccess": true }
@@ -188,6 +230,8 @@ A place that cannot be read, and keys or values this version does not know, each
 - With Diagnostics off, its row in Settings → **General** reads **Off**, with the place that sets it, in place of the switch.
 - With usage reporting off, its row in Settings → **Intelligence** reads **Off** in the same way, and offers only **Remove** for a connection already saved.
 - With a yes required, its row names the rule, and each yes standing is listed with **End every yes** beside it.
+- With approval modes limited, **Crew actions** in Settings → **General** offers every mode but lets the person pick only an allowed one, and says which mode the crew runs under when their pick is not allowed.
+  **Set by your organization** lists the allowed modes and how many rules each review list holds.
 
 See [Settings](/settings/#general) for the rest of General, and [What leaves your computer](/what-leaves-your-computer/) for what each part sends.
 
@@ -354,3 +398,76 @@ After a minute of failed sends, Settings → **Usage** tells the person that rep
 - An integration call refused before it was checked, such as one for a connection that does not exist.
 - The exit of a background command stopped when its task ends.
 - Uses of Secrets and merges: Secrets keeps its own history of uses.
+
+## Infinitary is its own harness
+
+Infinitary is the harness its first mate and crew run in.
+It runs models through other programs - Pi inside Infinitary, and the Claude Code and Antigravity programs the person installed - but it does not hand the crew to each program's own policy.
+You set the crew's rules in one place, the policy on this page, and the same rules hold whichever model or provider a task runs on.
+
+### Carry over a Claude Code or Codex policy
+
+Each control below stands for the Claude Code or Codex setting beside it, so an existing policy can be written again here.
+
+- **Where you set the rules**
+  - Infinitary: this page's policy, as a Mac configuration profile, Windows Group Policy, a policy file or a policy address.
+  - Claude Code: managed settings, as `managed-settings.json`, a device management profile, the Windows registry or server-managed settings.
+  - Codex: `requirements.toml` and managed configuration.
+- **How places combine**
+  - Infinitary: the strictest value of every place wins, and a place that cannot be read counts as the strictest.
+  - Claude Code: the managed tier ranks above every other settings tier.
+  - Codex: requirements limit what configuration may choose.
+- **Which approval modes are allowed**
+  - Infinitary: `allowedApprovalModes`.
+  - Claude Code: `permissions.disableBypassPermissionsMode` and `permissions.disableAutoMode`.
+  - Codex: `allowed_approval_policies` and `allowed_approvals_reviewers`.
+- **When the crew asks a person**
+  - Infinitary: **Crew actions**, one of **Full access**, **Automatic review** and **Ask first**, a card for anything sensitive or costly, and a person's click for every merge.
+  - Claude Code: permission modes (`defaultMode`) and `ask` rules.
+  - Codex: `approval_policy`.
+- **The automatic reviewer's rules**
+  - Infinitary: `autoReview`.
+  - Claude Code: `autoMode`, with the same four lists.
+  - Codex: Auto-review's `guardian_policy_config`.
+- **Each action a crewmate takes**
+  - Infinitary: one check before every action on every model, where reads and edits inside the crewmate's own copy run and the approval mode decides the rest.
+  - Claude Code: `PreToolUse` hooks and permission rules (`permissions.allow`, `ask` and `deny`).
+  - Codex: the approval policy and the sandbox.
+- **What the crew may touch**
+  - Infinitary: each crewmate works in its own copy of the project, and Infinitary has no sandbox of its own.
+  - Claude Code: `sandbox` and permission rules.
+  - Codex: `allowed_permission_profiles` or `allowed_sandbox_modes`.
+- **Which outside tools are reached**
+  - Infinitary: integrations, each action allowed always, for one task, once, or asked each time.
+  - Claude Code: `allowedMcpServers` and `deniedMcpServers`.
+  - Codex: `mcp_servers`.
+- **The crew's browser and connections from other devices**
+  - Infinitary: `disableBrowser` and `disableRemoteAccess`.
+  - Claude Code and Codex: no equivalent.
+- **Which model runs**
+  - Infinitary: the accounts the person connects, and the models Infinitary picks among them.
+  - Claude Code: `model` and `availableModels`.
+  - Codex: `model`.
+- **Usage records for your company**
+  - Infinitary: a Claude Code reporting setup in managed settings keeps reporting, and `disableUsageConnection` turns off the person's own.
+  - Claude Code: `env` reporting keys and `otelHeadersHelper`.
+  - Codex: `otel`.
+
+Codex's requirements are not read: a Codex model runs inside Infinitary, through Pi, where this page's policy is the only one.
+Write an existing Codex policy again here; until you do, a Codex model follows only this page's policy.
+
+### What Claude Code and Antigravity still enforce
+
+Two of the programs Infinitary runs models through are whole programs with a company policy of their own, which they enforce inside every session whatever Infinitary asks.
+A model on either answers to two policies, this page's and its program's; a model through Pi answers to this page's alone.
+
+- **Claude Code** reads its managed settings in every session: its `deny` and `ask` rules, its sandbox, its MCP server lists, its auto mode's `autoMode` rules and the permission modes it accepts.
+  Infinitary asks it only for a mode those settings allow: permission bypass when allowed, otherwise auto mode, otherwise ask-first mode, where every action but a read or an edit inside the crewmate's own copy waits for the person's yes on a card.
+  An action Claude Code holds for a person runs only after the person's yes on a card.
+  When your Claude Code policy forces auto mode, Claude's own reviewer decides each action, with your `autoReview` rules passed to it as its `autoMode` setting, and Infinitary's reviewer is not asked as well, so two reviews never stack.
+  Settings → **General** names a Claude Code policy that turns permission bypass off, and says which mode Claude crewmates work in.
+- **Antigravity** runs its own agent loop under the person's Google account and Google's terms.
+  It asks Infinitary before every action, and Infinitary answers each through the same check as every other model, with its own reviewer under **Automatic review**.
+  An action Antigravity refuses on its own stays refused.
+
+Infinitary never loosens either program's policy: it passes no setting that weakens it, and never runs a refused action another way.

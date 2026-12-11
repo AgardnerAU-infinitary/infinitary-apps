@@ -38,6 +38,32 @@ Disabled or Not configured: this policy turns nothing off, and each person choos
       <string id="DisableUsageConnection_Explain">Enabled: no usage reporting connection can be added or edited in Infinitary's Settings, and a saved one sends nothing, while Remove is still offered. It applies on the computer that keeps the first mate. A company reporting setup in Claude Code's managed settings is not this connection and keeps reporting.
 
 Disabled or Not configured: this policy turns nothing off.</string>
+      <string id="AllowedApprovalModes">Limit the crew's approval modes</string>
+      <string id="AllowedApprovalModes_Explain">Enabled: a person may pick only the approval modes you list for their crew in Infinitary's Settings, General, Crew actions. List one mode a line:
+
+full: Full access. Every command, web request and edit runs.
+
+auto: Automatic review. A reviewer checks each command, web request and edit outside the working copy first, under the Automatic review rules policy.
+
+ask: Ask first. Each of those runs only after the person's yes.
+
+Only the modes every policy lists stay allowed. When none is left, or a policy cannot be read, only ask is allowed.
+
+Disabled or Not configured: every mode is allowed, and Full access is the default.</string>
+      <string id="AutoReview">Automatic review rules</string>
+      <string id="AutoReview_Explain">Enabled: under Automatic review, Infinitary's reviewer decides each crew action by these rules as well as its own, in the four lists of Claude Code's autoMode setting. Write one rule a line, in plain words.
+
+Environment: what the reviewer should know about your organization, such as the repositories, domains and services it trusts.
+
+Allow: actions the reviewer lets run.
+
+Soft deny: actions it stops unless an allow rule or the person's own words cover them. The person's yes can still let one run.
+
+Hard deny: actions it always stops. No yes lets one run.
+
+Each list holds at most 64 rules, and all of them together at most 16,000 characters. Past that, Automatic review is not allowed. The rules of every policy are joined.
+
+Disabled or Not configured: the reviewer uses only its own rules.</string>
       <string id="PolicyAddress">Read the policy from an address</string>
       <string id="PolicyAddress_Explain">Enabled: Infinitary also reads a policy signed with your own key from an HTTPS address, at its start and again every refresh interval, and applies it beside these policies. The strictest value of every source wins.
 
@@ -54,6 +80,15 @@ Disabled or Not configured: no address is read, and the other Infinitary policie
     <presentationTable>
       <presentation id="AllowRemoteAccess">
         <listBox refId="AllowRemoteAccess_Kinds">Kinds to allow</listBox>
+      </presentation>
+      <presentation id="AllowedApprovalModes">
+        <listBox refId="AllowedApprovalModes_Modes">Allowed modes</listBox>
+      </presentation>
+      <presentation id="AutoReview">
+        <multiTextBox refId="AutoReview_Environment">Environment</multiTextBox>
+        <multiTextBox refId="AutoReview_Allow">Allow</multiTextBox>
+        <multiTextBox refId="AutoReview_SoftDeny">Soft deny</multiTextBox>
+        <multiTextBox refId="AutoReview_HardDeny">Hard deny</multiTextBox>
       </presentation>
       <presentation id="PolicyAddress">
         <textBox refId="PolicyAddress_Address">

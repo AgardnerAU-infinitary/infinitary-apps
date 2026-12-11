@@ -1,33 +1,37 @@
 ---
 source:
   start:
-    "47b177deaedd7a2b"
+    "fe1fe9169fc1f98c"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
     "7fd06f337df30086"
   "#ask-the-person-before-another-device-drives-a-computer":
     "afd182ab4ca0e4e3"
+  "#approval-modes-and-automatic-review":
+    "66c1a478bc69b9e8"
+  "#the-reviewers-rules":
+    "e5a1fb566fedc593"
   "#download-the-samples":
-    "de3629dc4331670d"
+    "fa3a47d931e6acec"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
-    "77341bfb9189d1cb"
+    "268959eea5ce0034"
   "#on-windows":
-    "b0150aa7b6ea4162"
+    "cc08a05494671571"
   "#on-linux-or-as-a-file-on-any-computer":
-    "dfbfc48a86d72eba"
+    "80a77d1f8206a809"
   "#the-strictest-value-wins":
-    "e5dc282e07ab6033"
+    "65aaced47c9ada57"
   "#serve-the-policy-from-your-own-address":
     "ee0604c45b0b09a0"
   "#what-the-address-answers":
-    "e357a208edc3d7fc"
+    "4d92d93e26ab946a"
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "85fb0dd13bc3fe8f"
+    "eb879657a89466bf"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -46,8 +50,14 @@ source:
     "bab1f76afa9a90de"
   "#what-the-audit-log-leaves-out":
     "b8c39dcd133b423f"
+  "#infinitary-is-its-own-harness":
+    "d9d106eb6360d399"
+  "#carry-over-a-claude-code-or-codex-policy":
+    "dd00fae4fb2db494"
+  "#what-claude-code-and-antigravity-still-enforce":
+    "69a757b7c5b15024"
 title: Quản lý Infinitary trong tổ chức của bạn
-description: Dành cho quản trị viên. Tắt trình duyệt của thủy thủ đoàn, quyền truy cập từ xa, Chẩn đoán và báo cáo mức sử dụng của riêng một người, hoặc yêu cầu sự đồng ý trước khi thiết bị khác điều khiển một máy tính, trên các máy tính bạn quản lý, bằng hồ sơ cấu hình Mac, Chính sách Nhóm của Windows hoặc một tệp chính sách, và gửi mức sử dụng, lỗi và nhật ký kiểm tra tới bộ thu thập của riêng bạn.
+description: Dành cho quản trị viên. Tắt trình duyệt của thủy thủ đoàn, quyền truy cập từ xa, Chẩn đoán và báo cáo mức sử dụng của riêng một người, yêu cầu sự đồng ý trước khi thiết bị khác điều khiển một máy tính, và giới hạn mức thủy thủ đoàn tự làm, trên các máy tính bạn quản lý, bằng hồ sơ cấu hình Mac, Chính sách Nhóm của Windows hoặc một tệp chính sách, và gửi mức sử dụng, lỗi và nhật ký kiểm tra tới bộ thu thập của riêng bạn.
 ---
 
 Trang này dành cho quản trị viên của các máy tính chạy Infinitary.
@@ -110,10 +120,50 @@ Trong terminal, `work allow --update` cho phép riêng lần cập nhật đó.
 Trong khi máy tính chờ, tác vụ của thiết bị kia hiển thị **Đang chờ đồng ý trên** máy tính đó.
 Sau **Để sau**, tác vụ do Infinitary tự đặt sẽ chuyển sang máy tính khác, còn tác vụ bạn đặt trên máy tính đó sẽ chờ trong Kho chờ cho đến khi bạn bắt đầu nó.
 
+## Chế độ phê duyệt và rà soát tự động {#approval-modes-and-automatic-review}
+
+Mỗi người chọn **Thao tác của thủy thủ đoàn** trong Cài đặt → **Chung**: thủy thủ đoàn của họ được làm đến đâu khi chưa có sự đồng ý của họ.
+`allowedApprovalModes` giới hạn các chế độ họ được chọn, còn `autoReview` trao cho trình rà soát tự động các quy tắc của tổ chức bạn.
+
+| Chế độ | Trong Cài đặt | Một lệnh, một yêu cầu web, hoặc một chỉnh sửa ngoài bản sao dự án riêng của thủy thủ |
+| --- | --- | --- |
+| `full` | **Toàn quyền** | Chạy. |
+| `auto` | **Rà soát tự động** | Chạy khi trình rà soát cho phép. |
+| `ask` | **Hỏi trước** | Chỉ chạy sau khi người dùng đồng ý trên một thẻ nêu đúng thao tác đó, và chỉ một lần. |
+
+Việc đọc tệp, và chỉnh sửa bên trong bản sao dự án riêng của thủy thủ, đều chạy ở mọi chế độ.
+Chế độ áp dụng cho mọi mô hình thủy thủ đoàn dùng, bất kể nhà cung cấp nào chạy mô hình đó.
+
+Khi chưa nơi nào đặt `allowedApprovalModes`, mọi chế độ đều được phép và **Toàn quyền** là mặc định.
+Khi đã có nơi đặt nó, một chế độ chỉ còn được phép khi mọi nơi đặt khóa đó đều liệt kê chế độ ấy.
+Khi không còn chế độ nào, hoặc có một nơi không đọc được, chỉ `ask` được phép.
+Chế độ mà chính sách không cho phép vẫn hiển thị trong Cài đặt nhưng không chọn được, và thủy thủ đoàn có lựa chọn không được phép sẽ chạy ở chế độ được phép gần nhất mà nghiêm ngặt hơn.
+
+### Quy tắc của trình rà soát {#the-reviewers-rules}
+
+Với **Rà soát tự động**, một trình rà soát kiểm tra từng thao tác như vậy trước khi nó chạy.
+Nó đọc thao tác, mục tiêu của tác vụ, lời của chính người dùng, công việc gần đây của thủy thủ và các quy tắc, và nó tin cậy các remote của chính dự án cùng máy chủ nơi lưu trữ dự án.
+Tự nó sẽ chặn việc gửi dữ liệu khách hàng hay dữ liệu cá nhân, bí mật hay thông tin xác thực tới bất kỳ đâu nó không tin cậy, cũng như một bước đăng nhập, mật khẩu, mã hay xác thực đa yếu tố mà người dùng không yêu cầu.
+Thao tác bị chặn chỉ chạy sau khi người dùng đồng ý trên một thẻ.
+Lượt rà soát thất bại, hoặc kéo dài hơn 20 giây, cũng chặn thao tác.
+Trình rà soát là mô hình quyết định mà người dùng đã chọn trong Cài đặt; khi không mô hình nào trả lời, mọi thao tác cần rà soát đều chờ sự đồng ý của người dùng.
+
+`autoReview` thêm các quy tắc của bạn, viết bằng lời thông thường, vào bốn danh sách mà cài đặt `autoMode` của Claude Code dùng:
+
+| Danh sách | Quy tắc của nó |
+| --- | --- |
+| `environment` | Cho trình rà soát biết về tổ chức của bạn, chẳng hạn các kho mã, tên miền và dịch vụ mà nó tin cậy. |
+| `allow` | Nêu các thao tác mà trình rà soát cho chạy. |
+| `soft_deny` | Nêu các thao tác nó chặn trừ khi một quy tắc `allow` hoặc lời của chính người dùng bao hàm chúng; sự đồng ý của người dùng vẫn có thể cho một thao tác như vậy chạy. |
+| `hard_deny` | Nêu các thao tác nó luôn chặn; không sự đồng ý nào cho chúng chạy. |
+
+Quy tắc của mọi nơi được kết hợp lại.
+Mỗi danh sách chứa tối đa 64 quy tắc, và tất cả danh sách cộng lại tối đa 16.000 ký tự; vượt quá mức đó, **Rà soát tự động** không được phép, vì một quy tắc không bao giờ bị cắt bớt.
+
 ## Tải các mẫu {#download-the-samples}
 
-Mỗi mẫu đặt cả năm công tắc thành `true`.
-Xóa một khóa, hoặc đặt nó thành `false`, để giữ phần đó bật.
+Mỗi mẫu đặt cả năm công tắc thành `true`, chỉ cho phép **Rà soát tự động** và **Hỏi trước**, và đưa một quy tắc ví dụ vào mỗi danh sách rà soát.
+Xóa một khóa, hoặc đặt một công tắc thành `false`, để giữ phần đó bật, và thay các quy tắc ví dụ bằng quy tắc của riêng bạn.
 
 - [Hồ sơ cấu hình Mac](/policy/infinitary.mobileconfig) (`infinitary.mobileconfig`)
 - [Mẫu quản trị Windows](/policy/Infinitary.admx) (`Infinitary.admx`) và [tệp ngôn ngữ tiếng Anh của nó](/policy/en-US/Infinitary.adml) (`en-US/Infinitary.adml`)
@@ -137,7 +187,7 @@ Bên cạnh `managed-policy.json`, mọi tệp `.json` trong thư mục `managed
 ### Trên máy Mac {#on-a-mac}
 
 Tải `infinitary.mobileconfig` lên dịch vụ quản lý thiết bị của bạn dưới dạng hồ sơ tùy chỉnh, và gán nó cho các máy Mac bạn quản lý.
-Phần cài đặt của hồ sơ có loại `com.getinfinitary.infinitary`, và các khóa của nó là những khóa ở trên, mỗi khóa là `<true/>` hoặc `<false/>`.
+Phần cài đặt của hồ sơ có loại `com.getinfinitary.infinitary`, và các khóa của nó là những khóa ở trên: mỗi công tắc là `<true/>` hoặc `<false/>`, `allowedApprovalModes` là một `<array>` gồm các chế độ `<string>`, và `autoReview` là một `<dict>` có các khóa là tên danh sách, mỗi khóa là một `<array>` gồm các quy tắc `<string>`.
 Để thử trên một máy Mac, hãy mở tệp, rồi phê duyệt nó trong Cài đặt hệ thống → **Cài đặt chung** → **Quản lý thiết bị** bằng mật khẩu quản trị viên.
 Hồ sơ được cài cho một tài khoản chỉ áp dụng cho tài khoản đó.
 
@@ -146,7 +196,8 @@ Hồ sơ được cài cho một tài khoản chỉ áp dụng cho tài khoản 
 Sao chép `Infinitary.admx` vào `C:\Windows\PolicyDefinitions` và `Infinitary.adml` vào `C:\Windows\PolicyDefinitions\en-US`, hoặc vào kho trung tâm của miền.
 Khi đó các chính sách xuất hiện dưới **Administrative Templates** → **Infinitary**, ở cả Computer Configuration lẫn User Configuration.
 **Enabled** ghi giá trị `1`, tắt phần của nó, còn **Disabled** ghi `0`, không tắt gì cả.
-Nếu không có các mẫu, hãy tự đặt mỗi khóa dưới dạng `REG_DWORD` có giá trị `1` dưới một trong hai khóa chính sách.
+**Limit the crew's approval modes** nhận các chế độ được phép, mỗi dòng một chế độ, và **Automatic review rules** nhận quy tắc của từng danh sách, mỗi dòng một quy tắc.
+Nếu không có các mẫu, hãy tự đặt mỗi công tắc dưới dạng `REG_DWORD` có giá trị `1` dưới một trong hai khóa chính sách, `allowedApprovalModes` dưới dạng `REG_MULTI_SZ` gồm các chế độ, và `autoReview` dưới dạng một khóa con chứa một `REG_MULTI_SZ` quy tắc cho mỗi danh sách, đặt theo tên danh sách.
 
 ### Trên Linux, hoặc dưới dạng tệp trên bất kỳ máy tính nào {#on-linux-or-as-a-file-on-any-computer}
 
@@ -157,7 +208,7 @@ sudo mkdir -p /etc/infinitary
 sudo install -m 644 managed-policy.json /etc/infinitary/managed-policy.json
 ```
 
-Tệp là một đối tượng JSON gồm các khóa ở trên, mỗi khóa là `true` hoặc `false`.
+Tệp là một đối tượng JSON gồm các khóa ở trên: mỗi công tắc là `true` hoặc `false`, `allowedApprovalModes` là một mảng các chế độ, và `autoReview` là một đối tượng gồm bốn danh sách, mỗi danh sách là một mảng quy tắc.
 Chỉ để quản trị viên ghi được vào thư mục và các tệp trong đó, vì ai xóa được tệp chính sách thì gỡ được chính sách.
 Trên Windows, hãy tự tạo `C:\ProgramData\Infinitary` và chỉ cho người dùng thông thường quyền đọc, vì nếu không, bất kỳ tài khoản nào cũng có thể tạo thư mục đó và sở hữu những gì bên trong.
 
@@ -165,8 +216,9 @@ Trên Windows, hãy tự tạo `C:\ProgramData\Infinitary` và chỉ cho ngườ
 
 Khi có nhiều nơi cùng đặt một khóa, giá trị nghiêm ngặt nhất được áp dụng: một phần bị tắt khi bất kỳ nơi nào tắt nó.
 Một nơi đặt khóa thành `false` không bao giờ bật lại những gì nơi khác đã tắt, nên cách duy nhất để gỡ một cài đặt là xóa nó khỏi mọi nơi đặt nó.
+Với `allowedApprovalModes`, một chế độ chỉ còn được phép khi mọi nơi đặt khóa này đều liệt kê nó, còn `autoReview` kết hợp quy tắc của mọi nơi.
 
-Một nơi có chứa chính sách nhưng không đọc được trọn vẹn, chẳng hạn một tệp không phải JSON hợp lệ hay một giá trị sai kiểu, được tính là tắt mọi phần.
+Một nơi có chứa chính sách nhưng không đọc được trọn vẹn, chẳng hạn một tệp không phải JSON hợp lệ hay một giá trị sai kiểu, được tính là tắt mọi phần và chỉ cho phép **Hỏi trước**.
 Cài đặt nêu tên nơi đó, để bạn thấy cần sửa ở đâu.
 
 ## Cung cấp chính sách từ địa chỉ của riêng bạn {#serve-the-policy-from-your-own-address}
@@ -187,7 +239,7 @@ Thay địa chỉ và khóa của mẫu bằng của bạn, vì không ai giữ 
 ### Địa chỉ trả lời gì {#what-the-address-answers}
 
 Địa chỉ trả lời một đối tượng JSON gồm hai giá trị base64: `policy`, chính xác các byte của chính sách, và `signature`, chữ ký Ed25519 của các byte đó.
-Chính sách là một đối tượng JSON chứa `serial`, một số nguyên không bao giờ giảm, thời điểm `expires` tùy chọn, và bất kỳ công tắc nào ở trên:
+Chính sách là một đối tượng JSON chứa `serial`, một số nguyên không bao giờ giảm, thời điểm `expires` tùy chọn, và bất kỳ khóa nào ở trên:
 
 ```json
 { "serial": 1, "expires": "2027-06-30T00:00:00Z", "disableBrowser": true, "disableRemoteAccess": true }
@@ -235,6 +287,8 @@ Một nơi không đọc được, và các khóa hay giá trị mà phiên bả
 - Khi Chẩn đoán bị tắt, hàng của nó trong Cài đặt → **Chung** hiển thị **Tắt**, cùng nơi đặt nó, thay cho công tắc.
 - Khi báo cáo mức sử dụng bị tắt, hàng của nó trong Cài đặt → **Trí tuệ** cũng hiển thị **Tắt** như vậy, và chỉ còn **Gỡ bỏ** cho kết nối đã lưu.
 - Khi bắt buộc phải có sự đồng ý, hàng của nó nêu quy tắc, và mỗi sự đồng ý còn hiệu lực được liệt kê với **Kết thúc mọi sự đồng ý** bên cạnh.
+- Khi các chế độ phê duyệt bị giới hạn, **Thao tác của thủy thủ đoàn** trong Cài đặt → **Chung** vẫn hiển thị mọi chế độ nhưng chỉ cho người dùng chọn một chế độ được phép, và cho biết thủy thủ đoàn đang chạy ở chế độ nào khi lựa chọn của họ không được phép.
+  **Do tổ chức của bạn đặt** liệt kê các chế độ được phép và số quy tắc trong mỗi danh sách rà soát.
 
 Xem [Cài đặt](/vi/settings/#general) để biết phần còn lại của Chung, và [Những gì rời khỏi máy tính của bạn](/vi/what-leaves-your-computer/) để biết mỗi phần gửi gì.
 
@@ -401,3 +455,76 @@ Sau một phút gửi thất bại, Cài đặt → **Sử dụng** cho người
 - Lần gọi tích hợp bị từ chối trước khi được kiểm tra, chẳng hạn lần gọi cho một kết nối không tồn tại.
 - Việc thoát của một lệnh nền bị dừng khi tác vụ của nó kết thúc.
 - Các lần dùng Bí mật và các lần gộp: Bí mật giữ lịch sử sử dụng của riêng nó.
+
+## Infinitary là môi trường chạy của riêng nó {#infinitary-is-its-own-harness}
+
+Infinitary là môi trường chạy mà thuyền phó và thủy thủ đoàn của nó hoạt động bên trong.
+Nó chạy mô hình qua các chương trình khác - Pi bên trong Infinitary, cùng các chương trình Claude Code và Antigravity mà người dùng đã cài - nhưng không giao thủy thủ đoàn cho chính sách riêng của từng chương trình.
+Bạn đặt quy tắc cho thủy thủ đoàn ở một nơi, là chính sách trên trang này, và cùng các quy tắc đó áp dụng dù tác vụ chạy trên mô hình hay nhà cung cấp nào.
+
+### Chuyển một chính sách Claude Code hoặc Codex sang {#carry-over-a-claude-code-or-codex-policy}
+
+Mỗi mục kiểm soát dưới đây tương ứng với cài đặt Claude Code hoặc Codex bên cạnh nó, nên một chính sách có sẵn có thể được viết lại ở đây.
+
+- **Nơi bạn đặt quy tắc**
+  - Infinitary: chính sách trên trang này, dưới dạng hồ sơ cấu hình Mac, Chính sách Nhóm của Windows, tệp chính sách hoặc địa chỉ chính sách.
+  - Claude Code: cài đặt được quản lý, dưới dạng `managed-settings.json`, hồ sơ quản lý thiết bị, registry của Windows hoặc cài đặt do máy chủ quản lý.
+  - Codex: `requirements.toml` và cấu hình được quản lý.
+- **Các nơi kết hợp thế nào**
+  - Infinitary: giá trị nghiêm ngặt nhất trong mọi nơi được áp dụng, và một nơi không đọc được được tính là nghiêm ngặt nhất.
+  - Claude Code: tầng được quản lý xếp trên mọi tầng cài đặt khác.
+  - Codex: các yêu cầu giới hạn những gì cấu hình được phép chọn.
+- **Những chế độ phê duyệt nào được phép**
+  - Infinitary: `allowedApprovalModes`.
+  - Claude Code: `permissions.disableBypassPermissionsMode` và `permissions.disableAutoMode`.
+  - Codex: `allowed_approval_policies` và `allowed_approvals_reviewers`.
+- **Khi nào thủy thủ đoàn hỏi một người**
+  - Infinitary: **Thao tác của thủy thủ đoàn**, một trong **Toàn quyền**, **Rà soát tự động** và **Hỏi trước**, một thẻ cho mọi thứ nhạy cảm hay tốn kém, và một lần nhấp của người dùng cho mỗi lần gộp.
+  - Claude Code: các chế độ quyền (`defaultMode`) và quy tắc `ask`.
+  - Codex: `approval_policy`.
+- **Quy tắc của trình rà soát tự động**
+  - Infinitary: `autoReview`.
+  - Claude Code: `autoMode`, với cùng bốn danh sách.
+  - Codex: `guardian_policy_config` của Auto-review.
+- **Mỗi thao tác một thủy thủ thực hiện**
+  - Infinitary: một lần kiểm tra trước mọi thao tác trên mọi mô hình, trong đó việc đọc và chỉnh sửa bên trong bản sao riêng của thủy thủ được chạy và chế độ phê duyệt quyết định phần còn lại.
+  - Claude Code: hook `PreToolUse` và quy tắc quyền (`permissions.allow`, `ask` và `deny`).
+  - Codex: chính sách phê duyệt và sandbox.
+- **Thủy thủ đoàn được chạm tới những gì**
+  - Infinitary: mỗi thủy thủ làm việc trong bản sao dự án riêng của mình, và Infinitary không có sandbox riêng.
+  - Claude Code: `sandbox` và quy tắc quyền.
+  - Codex: `allowed_permission_profiles` hoặc `allowed_sandbox_modes`.
+- **Những công cụ bên ngoài nào được dùng tới**
+  - Infinitary: các tích hợp, mỗi thao tác được cho phép luôn luôn, cho một tác vụ, một lần, hoặc phải hỏi mỗi lần.
+  - Claude Code: `allowedMcpServers` và `deniedMcpServers`.
+  - Codex: `mcp_servers`.
+- **Trình duyệt của thủy thủ đoàn và kết nối từ thiết bị khác**
+  - Infinitary: `disableBrowser` và `disableRemoteAccess`.
+  - Claude Code và Codex: không có tương đương.
+- **Mô hình nào chạy**
+  - Infinitary: các tài khoản người dùng kết nối, và các mô hình Infinitary chọn trong số đó.
+  - Claude Code: `model` và `availableModels`.
+  - Codex: `model`.
+- **Bản ghi mức sử dụng cho công ty của bạn**
+  - Infinitary: thiết lập báo cáo Claude Code trong cài đặt được quản lý vẫn tiếp tục báo cáo, và `disableUsageConnection` tắt báo cáo của riêng người dùng.
+  - Claude Code: các khóa báo cáo trong `env` và `otelHeadersHelper`.
+  - Codex: `otel`.
+
+Các yêu cầu của Codex không được đọc: mô hình Codex chạy bên trong Infinitary, qua Pi, nơi chính sách trên trang này là chính sách duy nhất.
+Hãy viết lại chính sách Codex có sẵn ở đây; cho đến khi bạn làm vậy, mô hình Codex chỉ tuân theo chính sách trên trang này.
+
+### Những gì Claude Code và Antigravity vẫn thực thi {#what-claude-code-and-antigravity-still-enforce}
+
+Hai trong số các chương trình mà Infinitary chạy mô hình qua là những chương trình hoàn chỉnh có chính sách công ty riêng, được chúng thực thi bên trong mọi phiên bất kể Infinitary yêu cầu gì.
+Mô hình trên một trong hai chương trình đó chịu hai chính sách, của trang này và của chương trình; mô hình qua Pi chỉ chịu chính sách của trang này.
+
+- **Claude Code** đọc cài đặt được quản lý của nó trong mọi phiên: quy tắc `deny` và `ask`, sandbox, danh sách máy chủ MCP, quy tắc `autoMode` của chế độ tự động và các chế độ quyền mà nó chấp nhận.
+  Infinitary chỉ yêu cầu nó một chế độ mà các cài đặt đó cho phép: bỏ qua quyền khi được phép, nếu không thì chế độ tự động, nếu không nữa thì chế độ hỏi trước, trong đó mọi thao tác trừ việc đọc hoặc chỉnh sửa bên trong bản sao riêng của thủy thủ đều chờ người dùng đồng ý trên một thẻ.
+  Thao tác mà Claude Code giữ lại để chờ một người chỉ chạy sau khi người dùng đồng ý trên một thẻ.
+  Khi chính sách Claude Code của bạn buộc dùng chế độ tự động, trình rà soát riêng của Claude quyết định từng thao tác, với các quy tắc `autoReview` của bạn được chuyển cho nó làm cài đặt `autoMode`, và trình rà soát của Infinitary không được hỏi thêm, nên hai lượt rà soát không bao giờ chồng lên nhau.
+  Cài đặt → **Chung** nêu tên chính sách Claude Code tắt việc bỏ qua quyền, và cho biết các thủy thủ chạy Claude làm việc ở chế độ nào.
+- **Antigravity** chạy vòng lặp tác nhân riêng dưới tài khoản Google của người dùng và theo điều khoản của Google.
+  Nó hỏi Infinitary trước mọi thao tác, và Infinitary trả lời từng thao tác qua cùng lần kiểm tra như mọi mô hình khác, với trình rà soát riêng của mình khi ở **Rà soát tự động**.
+  Thao tác mà Antigravity tự từ chối vẫn bị từ chối.
+
+Infinitary không bao giờ nới lỏng chính sách của chương trình nào trong hai: nó không chuyển cài đặt nào làm yếu chính sách đó, và không bao giờ chạy một thao tác đã bị từ chối theo cách khác.

@@ -1,33 +1,37 @@
 ---
 source:
   start:
-    "47b177deaedd7a2b"
+    "fe1fe9169fc1f98c"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
     "7fd06f337df30086"
   "#ask-the-person-before-another-device-drives-a-computer":
     "afd182ab4ca0e4e3"
+  "#approval-modes-and-automatic-review":
+    "66c1a478bc69b9e8"
+  "#the-reviewers-rules":
+    "e5a1fb566fedc593"
   "#download-the-samples":
-    "de3629dc4331670d"
+    "fa3a47d931e6acec"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
-    "77341bfb9189d1cb"
+    "268959eea5ce0034"
   "#on-windows":
-    "b0150aa7b6ea4162"
+    "cc08a05494671571"
   "#on-linux-or-as-a-file-on-any-computer":
-    "dfbfc48a86d72eba"
+    "80a77d1f8206a809"
   "#the-strictest-value-wins":
-    "e5dc282e07ab6033"
+    "65aaced47c9ada57"
   "#serve-the-policy-from-your-own-address":
     "ee0604c45b0b09a0"
   "#what-the-address-answers":
-    "e357a208edc3d7fc"
+    "4d92d93e26ab946a"
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "85fb0dd13bc3fe8f"
+    "eb879657a89466bf"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -46,8 +50,14 @@ source:
     "bab1f76afa9a90de"
   "#what-the-audit-log-leaves-out":
     "b8c39dcd133b423f"
+  "#infinitary-is-its-own-harness":
+    "d9d106eb6360d399"
+  "#carry-over-a-claude-code-or-codex-policy":
+    "dd00fae4fb2db494"
+  "#what-claude-code-and-antigravity-still-enforce":
+    "69a757b7c5b15024"
 title: 組織で Infinitary を管理する
-description: 管理者向け。管理するコンピューターで、乗組員のブラウザ、リモートアクセス、診断、各自の使用量レポートを、Mac のプロファイル、Windows のグループ ポリシー、またはポリシーファイルでオフにしたり、ほかのデバイスがコンピューターを操作する前に許可を求めたりし、使用量、エラー、監査ログを自分のコレクターに送ります。
+description: 管理者向け。管理するコンピューターで、乗組員のブラウザ、リモートアクセス、診断、各自の使用量レポートを、Mac のプロファイル、Windows のグループ ポリシー、またはポリシーファイルでオフにし、ほかのデバイスがコンピューターを操作する前に許可を求め、乗組員が自分だけで行える範囲を制限し、使用量、エラー、監査ログを自分のコレクターに送ります。
 ---
 
 このページは、Infinitary が動くコンピューターの管理者向けです。
@@ -111,10 +121,50 @@ Windows では、このポリシーを **無効** にしても、行を入れず
 コンピューターが待っている間、もう一方のデバイスのタスクには、そのコンピューターの名前とともに **許可待ち** と表示されます。
 **今はしない** の後、Infinitary が自動で配置したタスクは別のコンピューターに移り、あなたがそのコンピューターに置いたタスクは、あなたが開始するまでバックログで待ちます。
 
+## 承認モードと自動レビュー {#approval-modes-and-automatic-review}
+
+各自が設定 → **一般** で **乗組員の操作** を選びます。乗組員がその人の承認なしにどこまで行うかです。
+`allowedApprovalModes` は選べるモードを制限し、`autoReview` は自動レビューのレビュー担当に組織のルールを渡します。
+
+| モード | 設定での表示 | コマンド、Web リクエスト、または乗組員自身のプロジェクトのコピー外での編集 |
+| --- | --- | --- |
+| `full` | **フルアクセス** | 実行されます。 |
+| `auto` | **自動レビュー** | レビュー担当が許可したときに実行されます。 |
+| `ask` | **先に確認** | その操作そのものを示すカードでその人が承認した後にだけ、1 回実行されます。 |
+
+ファイルの読み取りと、乗組員自身のプロジェクトのコピー内での編集は、どのモードでも実行されます。
+モードは、乗組員が使うすべてのモデルに、どのプロバイダーが動かしていても適用されます。
+
+どの場所も `allowedApprovalModes` を設定していない間は、すべてのモードが許可され、**フルアクセス** が既定です。
+いずれかの場所が設定すると、モードが許可されたままになるのは、それを設定しているすべての場所がそのモードを挙げている場合だけです。
+残るモードがない場合、またはある場所を読み取れない場合は、`ask` だけが許可されます。
+ポリシーが許可しないモードは設定に表示されますが選べず、選んだモードが許可されていない乗組員は、許可されたモードのうち、より厳しく最も近いモードで動きます。
+
+### レビュー担当のルール {#the-reviewers-rules}
+
+**自動レビュー** では、レビュー担当がそうした操作を一つずつ、実行前に確認します。
+レビュー担当は、操作、タスクの目的、その人自身の言葉、乗組員の最近の作業、ルールを読み、プロジェクト自身に登録された送り先と、プロジェクトの保管先のホストを信頼します。
+ルールがなくても、顧客や個人のデータ、シークレット、認証情報が信頼していない送り先へ出ていくことと、その人が頼んでいないサインイン、パスワード、コード、多要素認証の手順は止めます。
+止められた操作は、カードでその人が承認した後にだけ実行されます。
+失敗したレビューや、20 秒より長くかかったレビューも、その操作を止めます。
+レビュー担当はその人が設定で選んだ判断用モデルで、どれも応答しないときは、レビューの対象になるすべての操作がその人の承認を待ちます。
+
+`autoReview` は、平易な言葉で書いたあなたのルールを、Claude Code の `autoMode` 設定と同じ 4 つのリストに追加します。
+
+| リスト | そのルール |
+| --- | --- |
+| `environment` | 信頼するリポジトリ、ドメイン、サービスなど、組織についてレビュー担当に伝えます。 |
+| `allow` | レビュー担当が実行を許す操作を挙げます。 |
+| `soft_deny` | `allow` のルールかその人自身の言葉が当てはまらない限り止める操作を挙げます。その人が承認すれば実行できます。 |
+| `hard_deny` | 常に止める操作を挙げます。承認しても実行されません。 |
+
+すべての場所のルールが結合されます。
+各リストは最大 64 個のルール、すべてのリストを合わせて最大 16,000 文字までで、それを超えると、ルールが途中で切られることはないため、**自動レビュー** は許可されません。
+
 ## サンプルをダウンロードする {#download-the-samples}
 
-各サンプルは 5 つのスイッチをすべて `true` にしています。
-その部分をオンのままにするには、キーを削除するか `false` にします。
+各サンプルは 5 つのスイッチをすべて `true` にし、**自動レビュー** と **先に確認** だけを許可し、各レビューリストに例のルールを 1 つずつ入れています。
+その部分をオンのままにするにはキーを削除するかスイッチを `false` にし、例のルールは自分のルールに置き換えてください。
 
 - [Mac の構成プロファイル](/policy/infinitary.mobileconfig)（`infinitary.mobileconfig`）
 - [Windows の管理用テンプレート](/policy/Infinitary.admx)（`Infinitary.admx`）と[その英語の言語ファイル](/policy/en-US/Infinitary.adml)（`en-US/Infinitary.adml`）
@@ -138,7 +188,7 @@ Infinitary は、以下のうちポリシーがある場所をすべて、起動
 ### Mac の場合 {#on-a-mac}
 
 `infinitary.mobileconfig` をカスタムプロファイルとしてデバイス管理サービスにアップロードし、管理する Mac に割り当てます。
-プロファイルの設定ペイロードのタイプは `com.getinfinitary.infinitary` で、キーは上記のもの、値はそれぞれ `<true/>` か `<false/>` です。
+プロファイルの設定ペイロードのタイプは `com.getinfinitary.infinitary` で、キーは上記のもの、各スイッチは `<true/>` か `<false/>`、`allowedApprovalModes` はモードの `<string>` からなる `<array>`、`autoReview` はリスト名をキーとする `<dict>` で、その値はそれぞれルールの `<string>` からなる `<array>` です。
 1 台の Mac で試すには、ファイルを開き、システム設定 → **一般** → **デバイス管理** で管理者のパスワードを入力して承認します。
 1 つのアカウントにインストールしたプロファイルは、そのアカウントにだけ適用されます。
 
@@ -147,7 +197,8 @@ Infinitary は、以下のうちポリシーがある場所をすべて、起動
 `Infinitary.admx` を `C:\Windows\PolicyDefinitions` に、`Infinitary.adml` を `C:\Windows\PolicyDefinitions\en-US` にコピーするか、ドメインのセントラル ストアにコピーします。
 するとポリシーが、コンピューターの構成とユーザーの構成の両方で **管理用テンプレート** → **Infinitary** の下に表示されます。
 **有効** は値 `1` を書き込み、その部分をオフにします。**無効** は `0` を書き込み、何もオフにしません。
-テンプレートを使わない場合は、どちらかのポリシーキーの下に、各キーを値 `1` の `REG_DWORD` として自分で設定します。
+**Limit the crew's approval modes**（乗組員の承認モードを制限する）には許可するモードを 1 行に 1 つ、**Automatic review rules**（自動レビューのルール）には各リストのルールを 1 行に 1 つ入力します。
+テンプレートを使わない場合は、どちらかのポリシーキーの下に、各スイッチを値 `1` の `REG_DWORD` として、`allowedApprovalModes` をモードの `REG_MULTI_SZ` として、`autoReview` を、リストごとにリスト名を付けたルールの `REG_MULTI_SZ` を 1 つずつ持つサブキーとして、自分で設定します。
 
 ### Linux の場合、または任意のコンピューターでファイルとして置く場合 {#on-linux-or-as-a-file-on-any-computer}
 
@@ -158,7 +209,7 @@ sudo mkdir -p /etc/infinitary
 sudo install -m 644 managed-policy.json /etc/infinitary/managed-policy.json
 ```
 
-ファイルは上記のキーからなる JSON オブジェクトで、値はそれぞれ `true` か `false` です。
+ファイルは上記のキーからなる JSON オブジェクトで、各スイッチは `true` か `false`、`allowedApprovalModes` はモードの配列、`autoReview` は 4 つのリストからなるオブジェクトで、各リストはルールの配列です。
 ポリシーファイルを削除できる人はそのポリシーを解除できるので、フォルダーとそのファイルは管理者だけが書き込めるようにしてください。
 Windows では `C:\ProgramData\Infinitary` を自分で作成し、標準ユーザーには読み取りだけを許可してください。そうしないと、どのアカウントでもそのフォルダーを作成し、中身を所有できてしまいます。
 
@@ -166,8 +217,9 @@ Windows では `C:\ProgramData\Infinitary` を自分で作成し、標準ユー�
 
 複数の場所が同じキーを設定している場合は、最も厳しい値が優先されます。いずれかの場所がオフにすれば、その部分はオフです。
 キーを `false` にした場所が、別の場所がオフにしたものをオンに戻すことはないので、設定を解除するには、それを設定しているすべての場所から削除するしかありません。
+`allowedApprovalModes` では、そのキーを設定しているすべての場所が挙げるモードだけが許可されたままになり、`autoReview` はすべての場所のルールを結合します。
 
-ポリシーがあるのに全体を読み取れない場所、たとえば正しい JSON ではないファイルや型の違う値は、すべての部分をオフにしたものとして扱われます。
+ポリシーがあるのに全体を読み取れない場所、たとえば正しい JSON ではないファイルや型の違う値は、すべての部分をオフにし、**先に確認** だけを許可したものとして扱われます。
 設定にその場所が表示されるので、どこを直せばよいかがわかります。
 
 ## 自分のアドレスからポリシーを配信する {#serve-the-policy-from-your-own-address}
@@ -188,7 +240,7 @@ Windows で **無効** または **未構成** にすると、アドレスは読
 ### アドレスが返すもの {#what-the-address-answers}
 
 アドレスは、base64 の 2 つの値からなる JSON オブジェクトを返します。`policy` はポリシーのバイト列そのもの、`signature` はそのバイト列の Ed25519 署名です。
-ポリシーは、決して減らない整数 `serial`、省略できる日時 `expires`、そして上記の任意のスイッチを含む JSON オブジェクトです。
+ポリシーは、決して減らない整数 `serial`、省略できる日時 `expires`、そして上記の任意のキーを含む JSON オブジェクトです。
 
 ```json
 { "serial": 1, "expires": "2027-06-30T00:00:00Z", "disableBrowser": true, "disableRemoteAccess": true }
@@ -236,6 +288,8 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
 - 診断がオフのときは、設定 → **一般** のその行に、スイッチの代わりに **オフ** と、それを設定した場所が表示されます。
 - 使用量レポートがオフのときは、設定 → **インテリジェンス** のその行に同じように **オフ** と表示され、保存済みの接続には **削除** だけが表示されます。
 - 許可が必須のときは、その行にルールが表示され、有効な許可がそれぞれ一覧になり、横に **すべての許可を終了** が表示されます。
+- 承認モードが制限されているときは、設定 → **一般** の **乗組員の操作** にすべてのモードが表示されますが、選べるのは許可されたモードだけで、選んだモードが許可されていない場合は、乗組員がどのモードで動くかが表示されます。
+  **組織による設定** には、許可されたモードと、各レビューリストにあるルールの数が表示されます。
 
 一般のそのほかの項目は[設定](/ja/settings/#general)を、各部分が送るものは[コンピューターから送られるもの](/ja/what-leaves-your-computer/)を参照してください。
 
@@ -402,3 +456,76 @@ service:
 - 存在しない接続に対するものなど、確認される前に拒否された連携の呼び出し。
 - タスクの終了時に止められたバックグラウンドのコマンドの終了。
 - シークレットの使用とマージ。シークレットは使用の履歴を独自に保持します。
+
+## Infinitary は独自のハーネスです {#infinitary-is-its-own-harness}
+
+Infinitary は、一等航海士と乗組員が動くハーネスです。
+Infinitary はほかのプログラム（Infinitary 内の Pi と、その人がインストールした Claude Code と Antigravity のプログラム）を通してモデルを動かしますが、乗組員を各プログラム自身のポリシーに任せることはありません。
+乗組員のルールは 1 か所、このページのポリシーで設定し、タスクがどのモデルやプロバイダーで動いても同じルールが適用されます。
+
+### Claude Code や Codex のポリシーを移す {#carry-over-a-claude-code-or-codex-policy}
+
+以下の各項目は、並べて示した Claude Code や Codex の設定に相当するので、既存のポリシーをここで書き直せます。
+
+- **ルールを設定する場所**
+  - Infinitary：このページのポリシーで、Mac の構成プロファイル、Windows のグループ ポリシー、ポリシーファイル、またはポリシーのアドレスとして設定します。
+  - Claude Code：管理対象設定で、`managed-settings.json`、デバイス管理のプロファイル、Windows のレジストリ、またはサーバーで管理する設定として設定します。
+  - Codex：`requirements.toml` と管理対象の構成。
+- **場所の組み合わせ方**
+  - Infinitary：すべての場所のうち最も厳しい値が優先され、読み取れない場所は最も厳しいものとして扱われます。
+  - Claude Code：管理対象の階層が、ほかのすべての設定の階層より優先されます。
+  - Codex：requirements が、構成で選べるものを制限します。
+- **許可する承認モード**
+  - Infinitary：`allowedApprovalModes`。
+  - Claude Code：`permissions.disableBypassPermissionsMode` と `permissions.disableAutoMode`。
+  - Codex：`allowed_approval_policies` と `allowed_approvals_reviewers`。
+- **乗組員が人に尋ねるとき**
+  - Infinitary：**フルアクセス**、**自動レビュー**、**先に確認** のいずれかを選ぶ **乗組員の操作**、慎重を要することや費用のかかることへのカード、そしてすべてのマージに必要なその人のクリック。
+  - Claude Code：権限モード（`defaultMode`）と `ask` ルール。
+  - Codex：`approval_policy`。
+- **自動レビューのレビュー担当のルール**
+  - Infinitary：`autoReview`。
+  - Claude Code：同じ 4 つのリストを持つ `autoMode`。
+  - Codex：Auto-review の `guardian_policy_config`。
+- **乗組員が行う各操作**
+  - Infinitary：すべてのモデルで操作のたびに先に行う 1 つのチェックで、乗組員自身のコピー内での読み取りと編集は実行され、それ以外は承認モードが決めます。
+  - Claude Code：`PreToolUse` フックと権限ルール（`permissions.allow`、`ask`、`deny`）。
+  - Codex：承認ポリシーとサンドボックス。
+- **乗組員が触れられる範囲**
+  - Infinitary：各乗組員はプロジェクトの自分専用のコピーで作業し、Infinitary 自体にはサンドボックスがありません。
+  - Claude Code：`sandbox` と権限ルール。
+  - Codex：`allowed_permission_profiles` または `allowed_sandbox_modes`。
+- **接続する外部ツール**
+  - Infinitary：連携で、各操作を常に、1 つのタスクで、または 1 回だけ許可するか、毎回確認します。
+  - Claude Code：`allowedMcpServers` と `deniedMcpServers`。
+  - Codex：`mcp_servers`。
+- **乗組員のブラウザとほかのデバイスからの接続**
+  - Infinitary：`disableBrowser` と `disableRemoteAccess`。
+  - Claude Code と Codex：相当するものはありません。
+- **動かすモデル**
+  - Infinitary：その人が接続するアカウントと、その中から Infinitary が選ぶモデル。
+  - Claude Code：`model` と `availableModels`。
+  - Codex：`model`。
+- **会社向けの使用量の記録**
+  - Infinitary：管理対象設定にある Claude Code のレポート設定は引き続き報告し、`disableUsageConnection` はその人自身のレポートをオフにします。
+  - Claude Code：`env` のレポート用キーと `otelHeadersHelper`。
+  - Codex：`otel`。
+
+Codex の requirements は読み取られません。Codex のモデルは Pi を通して Infinitary の中で動き、そこではこのページのポリシーだけが適用されるからです。
+既存の Codex のポリシーはここで書き直してください。書き直すまで、Codex のモデルはこのページのポリシーだけに従います。
+
+### Claude Code と Antigravity が引き続き適用するもの {#what-claude-code-and-antigravity-still-enforce}
+
+Infinitary がモデルを動かすプログラムのうち 2 つは、独自の会社向けポリシーを持つ完全なプログラムで、Infinitary が何を求めても、すべての会話の中でそのポリシーを適用します。
+どちらかで動くモデルは、このページのポリシーとそのプログラムのポリシーの 2 つに従い、Pi を通るモデルは、このページのポリシーだけに従います。
+
+- **Claude Code** は、すべての会話で管理対象設定を読み取ります。対象は、`deny` と `ask` のルール、サンドボックス、MCP サーバーのリスト、オートモードの `autoMode` ルール、受け付ける権限モードです。
+  Infinitary は、それらの設定が許可するモードだけを求めます。許可されていれば権限のバイパス、なければオートモード、それもなければ先に確認するモードで、このモードでは、読み取りと乗組員自身のコピー内での編集を除くすべての操作が、カードでのその人の承認を待ちます。
+  Claude Code が人の判断を待つ操作は、カードでその人が承認した後にだけ実行されます。
+  Claude Code のポリシーがオートモードを強制している場合は、Claude 自身のレビュー担当が各操作を判断し、`autoReview` のルールはその `autoMode` 設定として渡され、Infinitary のレビュー担当には重ねて尋ねないので、2 つのレビューが重なることはありません。
+  設定 → **一般** には、権限のバイパスをオフにする Claude Code のポリシーが表示され、Claude の乗組員がどのモードで作業するかが示されます。
+- **Antigravity** は、その人の Google アカウントと Google の規約のもとで、独自のエージェントループを動かします。
+  すべての操作の前に Infinitary に確認し、Infinitary はそれぞれに、ほかのすべてのモデルと同じチェックで、**自動レビュー** では自身のレビュー担当を使って答えます。
+  Antigravity が自分で拒否した操作は、拒否されたままです。
+
+Infinitary はどちらのプログラムのポリシーも緩めません。ポリシーを弱める設定は渡さず、拒否された操作を別の方法で実行することもありません。

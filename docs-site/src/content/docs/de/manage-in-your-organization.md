@@ -1,33 +1,37 @@
 ---
 source:
   start:
-    "47b177deaedd7a2b"
+    "fe1fe9169fc1f98c"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
     "7fd06f337df30086"
   "#ask-the-person-before-another-device-drives-a-computer":
     "afd182ab4ca0e4e3"
+  "#approval-modes-and-automatic-review":
+    "66c1a478bc69b9e8"
+  "#the-reviewers-rules":
+    "e5a1fb566fedc593"
   "#download-the-samples":
-    "de3629dc4331670d"
+    "fa3a47d931e6acec"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
-    "77341bfb9189d1cb"
+    "268959eea5ce0034"
   "#on-windows":
-    "b0150aa7b6ea4162"
+    "cc08a05494671571"
   "#on-linux-or-as-a-file-on-any-computer":
-    "dfbfc48a86d72eba"
+    "80a77d1f8206a809"
   "#the-strictest-value-wins":
-    "e5dc282e07ab6033"
+    "65aaced47c9ada57"
   "#serve-the-policy-from-your-own-address":
     "ee0604c45b0b09a0"
   "#what-the-address-answers":
-    "e357a208edc3d7fc"
+    "4d92d93e26ab946a"
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "85fb0dd13bc3fe8f"
+    "eb879657a89466bf"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -46,8 +50,14 @@ source:
     "bab1f76afa9a90de"
   "#what-the-audit-log-leaves-out":
     "b8c39dcd133b423f"
+  "#infinitary-is-its-own-harness":
+    "d9d106eb6360d399"
+  "#carry-over-a-claude-code-or-codex-policy":
+    "dd00fae4fb2db494"
+  "#what-claude-code-and-antigravity-still-enforce":
+    "69a757b7c5b15024"
 title: Infinitary in deiner Organisation verwalten
-description: Für Administratoren. Schalte den Browser der Crew, den Fernzugriff, die Diagnose und die eigenen Nutzungsberichte einer Person aus, oder verlange eine Zustimmung, bevor ein anderes Gerät einen Computer steuert, auf den Computern, die du verwaltest, mit einem Mac-Profil, einer Windows-Gruppenrichtlinie oder einer Richtliniendatei, und sende Nutzung, Fehler und ein Audit-Protokoll an deinen eigenen Collector.
+description: Für Administratoren. Schalte den Browser der Crew, den Fernzugriff, die Diagnose und die eigenen Nutzungsberichte einer Person aus, verlange eine Zustimmung, bevor ein anderes Gerät einen Computer steuert, und begrenze, wie viel die Crew selbstständig tut, auf den Computern, die du verwaltest, mit einem Mac-Profil, einer Windows-Gruppenrichtlinie oder einer Richtliniendatei, und sende Nutzung, Fehler und ein Audit-Protokoll an deinen eigenen Collector.
 ---
 
 Diese Seite ist für den Administrator von Computern, auf denen Infinitary läuft.
@@ -110,10 +120,50 @@ Im Terminal lässt `work allow --update` genau dieses eine Update zu.
 Während ein Computer wartet, zeigt die Aufgabe des anderen Geräts **Wartet auf Zustimmung an** diesem Computer.
 Nach **Nicht jetzt** geht eine Aufgabe, die Infinitary selbst platziert hat, an einen anderen Computer, und eine Aufgabe, die du auf diesen Computer gelegt hast, wartet in deinem Backlog, bis du sie startest.
 
+## Genehmigungsmodi und automatisches Review {#approval-modes-and-automatic-review}
+
+Jede Person wählt **Crew-Aktionen** in Einstellungen → **Allgemein**: wie viel ihre Crew ohne ihr Ja tut.
+`allowedApprovalModes` begrenzt die Modi, die sie wählen darf, und `autoReview` gibt dem automatischen Reviewer die Regeln deiner Organisation.
+
+| Modus | In den Einstellungen | Ein Befehl, eine Webanfrage oder eine Bearbeitung außerhalb der eigenen Projektkopie des Crewmitglieds |
+| --- | --- | --- |
+| `full` | **Voller Zugriff** | Wird ausgeführt. |
+| `auto` | **Automatisches Review** | Wird ausgeführt, wenn der Reviewer es erlaubt. |
+| `ask` | **Vorher fragen** | Wird erst nach dem Ja der Person auf einer Karte ausgeführt, die genau diese Aktion nennt, und nur einmal. |
+
+Dateien lesen und innerhalb der eigenen Projektkopie des Crewmitglieds bearbeiten läuft in jedem Modus.
+Der Modus gilt für jedes Modell, das die Crew nutzt, egal welcher Anbieter es ausführt.
+
+Solange kein Ort `allowedApprovalModes` setzt, ist jeder Modus erlaubt, und **Voller Zugriff** ist die Voreinstellung.
+Sobald ein Ort den Schlüssel setzt, bleibt ein Modus nur erlaubt, wenn jeder Ort, der ihn setzt, diesen Modus aufführt.
+Bleibt keiner übrig oder kann ein Ort nicht gelesen werden, ist nur `ask` erlaubt.
+Ein Modus, den die Richtlinie nicht erlaubt, wird in den Einstellungen angezeigt, lässt sich aber nicht wählen, und eine Crew, deren Wahl nicht erlaubt ist, arbeitet unter dem nächstgelegenen erlaubten Modus, der strenger ist.
+
+### Die Regeln des Reviewers {#the-reviewers-rules}
+
+Unter **Automatisches Review** prüft ein Reviewer jede solche Aktion, bevor sie ausgeführt wird.
+Er liest die Aktion, das Ziel der Aufgabe, die eigenen Worte der Person, die jüngste Arbeit des Crewmitglieds und die Regeln, und er vertraut den eigenen Remotes des Projekts und dem Host, auf dem das Projekt liegt.
+Von sich aus stoppt er Kundendaten oder personenbezogene Daten, Geheimnisse oder Zugangsdaten, die irgendwohin gehen, dem er nicht vertraut, und eine Anmeldung, ein Passwort, einen Code oder einen Schritt der Mehr-Faktor-Authentifizierung, um den die Person nicht gebeten hat.
+Eine gestoppte Aktion wird erst nach dem Ja der Person auf einer Karte ausgeführt.
+Ein Review, das fehlschlägt oder länger als 20 Sekunden dauert, stoppt die Aktion ebenfalls.
+Der Reviewer ist das Entscheidungsmodell, das die Person in den Einstellungen gewählt hat; antwortet keines, wartet jede geprüfte Aktion auf das Ja der Person.
+
+`autoReview` fügt deine Regeln hinzu, in einfachen Worten geschrieben, in den vier Listen, die die Einstellung `autoMode` von Claude Code nutzt:
+
+| Liste | Ihre Regeln |
+| --- | --- |
+| `environment` | Erzählen dem Reviewer von deiner Organisation, etwa von den Repositorys, Domains und Diensten, denen er vertraut. |
+| `allow` | Nennen Aktionen, die der Reviewer ausführen lässt. |
+| `soft_deny` | Nennen Aktionen, die er stoppt, außer eine `allow`-Regel oder die eigenen Worte der Person decken sie ab; das Ja der Person kann eine trotzdem ausführen lassen. |
+| `hard_deny` | Nennen Aktionen, die er immer stoppt; kein Ja lässt eine ausführen. |
+
+Die Regeln aller Orte werden vereint.
+Jede Liste enthält höchstens 64 Regeln und alle Listen zusammen höchstens 16.000 Zeichen; darüber hinaus ist **Automatisches Review** nicht erlaubt, weil eine Regel nie gekürzt wird.
+
 ## Die Beispiele herunterladen {#download-the-samples}
 
-Jedes Beispiel setzt alle fünf Schalter auf `true`.
-Lösche einen Schlüssel oder setze ihn auf `false`, um diesen Teil eingeschaltet zu lassen.
+Jedes Beispiel setzt alle fünf Schalter auf `true`, erlaubt nur **Automatisches Review** und **Vorher fragen** und gibt in jeder Review-Liste eine Beispielregel.
+Lösche einen Schlüssel oder setze einen Schalter auf `false`, um diesen Teil eingeschaltet zu lassen, und ersetze die Beispielregeln durch deine eigenen.
 
 - [Mac-Konfigurationsprofil](/policy/infinitary.mobileconfig) (`infinitary.mobileconfig`)
 - [Administrative Vorlage für Windows](/policy/Infinitary.admx) (`Infinitary.admx`) und [ihre englische Sprachdatei](/policy/en-US/Infinitary.adml) (`en-US/Infinitary.adml`)
@@ -137,7 +187,7 @@ Neben `managed-policy.json` wird auch jede `.json`-Datei in einem Ordner `manage
 ### Auf einem Mac {#on-a-mac}
 
 Lade `infinitary.mobileconfig` als eigenes Profil in deinen Geräteverwaltungsdienst hoch und weise es den Macs zu, die du verwaltest.
-Die Einstellungs-Payload des Profils hat den Typ `com.getinfinitary.infinitary`, und ihre Schlüssel sind die oben genannten, jeder `<true/>` oder `<false/>`.
+Die Einstellungs-Payload des Profils hat den Typ `com.getinfinitary.infinitary`, und ihre Schlüssel sind die oben genannten: jeder Schalter `<true/>` oder `<false/>`, `allowedApprovalModes` ein `<array>` aus `<string>`-Modi und `autoReview` ein `<dict>`, dessen Schlüssel die Namen der Listen sind, jede ein `<array>` aus `<string>`-Regeln.
 Um es auf einem einzelnen Mac auszuprobieren, öffne die Datei und genehmige sie dann in Systemeinstellungen → **Allgemein** → **Geräteverwaltung** mit dem Passwort eines Administrators.
 Ein Profil, das für ein Benutzerkonto installiert ist, gilt nur für dieses Konto.
 
@@ -146,7 +196,8 @@ Ein Profil, das für ein Benutzerkonto installiert ist, gilt nur für dieses Kon
 Kopiere `Infinitary.admx` nach `C:\Windows\PolicyDefinitions` und `Infinitary.adml` nach `C:\Windows\PolicyDefinitions\en-US` oder in den zentralen Speicher deiner Domäne.
 Die Richtlinien erscheinen dann unter **Administrative Vorlagen** → **Infinitary**, sowohl unter Computerkonfiguration als auch unter Benutzerkonfiguration.
 **Aktiviert** schreibt den Wert `1`, der seinen Teil ausschaltet, und **Deaktiviert** schreibt `0`, der nichts ausschaltet.
-Ohne die Vorlagen setzt du jeden Schlüssel selbst als `REG_DWORD` mit `1` unter einem der beiden Richtlinienschlüssel.
+**Limit the crew's approval modes** nimmt die erlaubten Modi, einen pro Zeile, und **Automatic review rules** nimmt die Regeln jeder Liste, eine pro Zeile.
+Ohne die Vorlagen setzt du jeden Schalter selbst als `REG_DWORD` mit `1` unter einem der beiden Richtlinienschlüssel, `allowedApprovalModes` als `REG_MULTI_SZ` aus Modi und `autoReview` als Unterschlüssel, der für jede Liste einen `REG_MULTI_SZ` aus Regeln enthält, benannt nach der Liste.
 
 ### Unter Linux oder als Datei auf jedem Computer {#on-linux-or-as-a-file-on-any-computer}
 
@@ -157,7 +208,7 @@ sudo mkdir -p /etc/infinitary
 sudo install -m 644 managed-policy.json /etc/infinitary/managed-policy.json
 ```
 
-Die Datei ist ein JSON-Objekt aus den Schlüsseln oben, jeder `true` oder `false`.
+Die Datei ist ein JSON-Objekt aus den Schlüsseln oben: jeder Schalter `true` oder `false`, `allowedApprovalModes` ein Array aus Modi und `autoReview` ein Objekt aus den vier Listen, jede ein Array aus Regeln.
 Halte den Ordner und seine Dateien nur für Administratoren beschreibbar, denn wer eine Richtliniendatei löschen kann, kann sie aufheben.
 Unter Windows legst du `C:\ProgramData\Infinitary` selbst an und gibst Standardbenutzern nur Lesezugriff, da sonst jedes Konto diesen Ordner anlegen und besitzen kann, was darin liegt.
 
@@ -165,8 +216,9 @@ Unter Windows legst du `C:\ProgramData\Infinitary` selbst an und gibst Standardb
 
 Wenn mehr als ein Ort einen Schlüssel setzt, gewinnt der strengste Wert: Ein Teil ist aus, wenn irgendein Ort ihn ausschaltet.
 Ein Ort, der einen Schlüssel auf `false` setzt, schaltet nie wieder ein, was ein anderer Ort ausgeschaltet hat, also lässt sich eine Einstellung nur aufheben, indem du sie an jedem Ort löschst, der sie setzt.
+Bei `allowedApprovalModes` bleibt ein Modus nur erlaubt, wenn jeder Ort, der den Schlüssel setzt, ihn aufführt, und `autoReview` vereint die Regeln aller Orte.
 
-Ein Ort, der eine Richtlinie enthält, aber nicht vollständig gelesen werden kann, etwa eine Datei, die kein gültiges JSON ist, oder ein Wert vom falschen Typ, zählt so, als würde er jeden Teil ausschalten.
+Ein Ort, der eine Richtlinie enthält, aber nicht vollständig gelesen werden kann, etwa eine Datei, die kein gültiges JSON ist, oder ein Wert vom falschen Typ, zählt so, als würde er jeden Teil ausschalten, und erlaubt nur **Vorher fragen**.
 Die Einstellungen nennen ihn, damit du siehst, welchen Ort du korrigieren musst.
 
 ## Die Richtlinie von deiner eigenen Adresse bereitstellen {#serve-the-policy-from-your-own-address}
@@ -187,7 +239,7 @@ Ersetze die Adresse und den Schlüssel des Beispiels durch deine eigenen, denn n
 ### Was die Adresse antwortet {#what-the-address-answers}
 
 Die Adresse antwortet mit einem JSON-Objekt aus zwei Base64-Werten: `policy`, den genauen Bytes der Richtlinie, und `signature`, der Ed25519-Signatur dieser Bytes.
-Die Richtlinie ist ein JSON-Objekt mit `serial`, einer ganzen Zahl, die nie kleiner wird, einer optionalen Zeit `expires` und beliebigen Schaltern von oben:
+Die Richtlinie ist ein JSON-Objekt mit `serial`, einer ganzen Zahl, die nie kleiner wird, einer optionalen Zeit `expires` und beliebigen Schlüsseln von oben:
 
 ```json
 { "serial": 1, "expires": "2027-06-30T00:00:00Z", "disableBrowser": true, "disableRemoteAccess": true }
@@ -235,6 +287,8 @@ Ein Ort, der nicht gelesen werden kann, und Schlüssel oder Werte, die diese Ver
 - Ist die Diagnose aus, zeigt ihre Zeile in Einstellungen → **Allgemein** statt des Schalters **Aus**, mit dem Ort, der es festlegt.
 - Sind die Nutzungsberichte aus, zeigt ihre Zeile in Einstellungen → **Intelligenz** auf dieselbe Weise **Aus** und bietet für eine bereits gespeicherte Verbindung nur **Entfernen** an.
 - Ist eine Zustimmung erforderlich, nennt ihre Zeile die Regel, und jede geltende Zustimmung steht in der Liste, mit **Jede Zustimmung beenden** daneben.
+- Sind die Genehmigungsmodi begrenzt, bietet **Crew-Aktionen** in Einstellungen → **Allgemein** jeden Modus an, lässt die Person aber nur einen erlaubten wählen und sagt, unter welchem Modus die Crew arbeitet, wenn ihre Wahl nicht erlaubt ist.
+  **Von deiner Organisation festgelegt** listet die erlaubten Modi und wie viele Regeln jede Review-Liste enthält.
 
 Siehe [Einstellungen](/de/settings/#general) für den Rest von Allgemein und [Was deinen Computer verlässt](/de/what-leaves-your-computer/) dafür, was jeder Teil sendet.
 
@@ -401,3 +455,76 @@ Nach einer Minute gescheiterter Sendungen sagt Einstellungen → **Nutzung** der
 - Ein Integrationsaufruf, der abgelehnt wurde, bevor er geprüft wurde, etwa einer für eine Verbindung, die es nicht gibt.
 - Das Ende eines Hintergrundbefehls, der gestoppt wurde, als seine Aufgabe endete.
 - Nutzungen von Geheimnissen und Zusammenführungen: Geheimnisse führt einen eigenen Verlauf der Nutzungen.
+
+## Infinitary ist seine eigene Laufumgebung {#infinitary-is-its-own-harness}
+
+Infinitary ist die Laufumgebung, in der sein erster Offizier und seine Crew arbeiten.
+Es führt Modelle über andere Programme aus – Pi innerhalb von Infinitary sowie die Programme Claude Code und Antigravity, die die Person installiert hat –, überlässt die Crew aber nicht der eigenen Richtlinie jedes Programms.
+Du legst die Regeln der Crew an einem Ort fest, in der Richtlinie auf dieser Seite, und dieselben Regeln gelten, egal auf welchem Modell oder bei welchem Anbieter eine Aufgabe läuft.
+
+### Eine Richtlinie von Claude Code oder Codex übernehmen {#carry-over-a-claude-code-or-codex-policy}
+
+Jede Einstellung unten steht für die Einstellung von Claude Code oder Codex daneben, sodass sich eine bestehende Richtlinie hier neu schreiben lässt.
+
+- **Wo du die Regeln festlegst**
+  - Infinitary: die Richtlinie dieser Seite, als Mac-Konfigurationsprofil, Windows-Gruppenrichtlinie, Richtliniendatei oder Richtlinienadresse.
+  - Claude Code: verwaltete Einstellungen, als `managed-settings.json`, Profil der Geräteverwaltung, Windows-Registrierung oder vom Server verwaltete Einstellungen.
+  - Codex: `requirements.toml` und verwaltete Konfiguration.
+- **Wie Orte zusammenwirken**
+  - Infinitary: Der strengste Wert aller Orte gewinnt, und ein Ort, der nicht gelesen werden kann, zählt als der strengste.
+  - Claude Code: Die verwaltete Ebene steht über jeder anderen Ebene der Einstellungen.
+  - Codex: Anforderungen begrenzen, was die Konfiguration wählen darf.
+- **Welche Genehmigungsmodi erlaubt sind**
+  - Infinitary: `allowedApprovalModes`.
+  - Claude Code: `permissions.disableBypassPermissionsMode` und `permissions.disableAutoMode`.
+  - Codex: `allowed_approval_policies` und `allowed_approvals_reviewers`.
+- **Wann die Crew eine Person fragt**
+  - Infinitary: **Crew-Aktionen**, eines von **Voller Zugriff**, **Automatisches Review** und **Vorher fragen**, eine Karte für alles Heikle oder Kostspielige und der Klick einer Person für jedes Zusammenführen.
+  - Claude Code: Berechtigungsmodi (`defaultMode`) und `ask`-Regeln.
+  - Codex: `approval_policy`.
+- **Die Regeln des automatischen Reviewers**
+  - Infinitary: `autoReview`.
+  - Claude Code: `autoMode`, mit denselben vier Listen.
+  - Codex: `guardian_policy_config` von Auto-Review.
+- **Jede Aktion, die ein Crewmitglied ausführt**
+  - Infinitary: eine Prüfung vor jeder Aktion auf jedem Modell, bei der Lesen und Bearbeiten innerhalb der eigenen Projektkopie des Crewmitglieds laufen und der Genehmigungsmodus über den Rest entscheidet.
+  - Claude Code: `PreToolUse`-Hooks und Berechtigungsregeln (`permissions.allow`, `ask` und `deny`).
+  - Codex: die Genehmigungsrichtlinie und die Sandbox.
+- **Was die Crew anfassen darf**
+  - Infinitary: Jedes Crewmitglied arbeitet in seiner eigenen Kopie des Projekts, und Infinitary hat keine eigene Sandbox.
+  - Claude Code: `sandbox` und Berechtigungsregeln.
+  - Codex: `allowed_permission_profiles` oder `allowed_sandbox_modes`.
+- **Welche externen Werkzeuge erreicht werden**
+  - Infinitary: Integrationen, jede Aktion immer erlaubt, für eine Aufgabe, einmal oder jedes Mal erfragt.
+  - Claude Code: `allowedMcpServers` und `deniedMcpServers`.
+  - Codex: `mcp_servers`.
+- **Der Browser der Crew und Verbindungen von anderen Geräten**
+  - Infinitary: `disableBrowser` und `disableRemoteAccess`.
+  - Claude Code und Codex: keine Entsprechung.
+- **Welches Modell läuft**
+  - Infinitary: die Konten, die die Person verbindet, und die Modelle, die Infinitary unter ihnen wählt.
+  - Claude Code: `model` und `availableModels`.
+  - Codex: `model`.
+- **Nutzungsaufzeichnungen für deine Firma**
+  - Infinitary: Eine Berichtseinrichtung von Claude Code in den verwalteten Einstellungen berichtet weiter, und `disableUsageConnection` schaltet die eigenen Berichte der Person aus.
+  - Claude Code: `env`-Berichtsschlüssel und `otelHeadersHelper`.
+  - Codex: `otel`.
+
+Die Anforderungen von Codex werden nicht gelesen: Ein Codex-Modell läuft innerhalb von Infinitary über Pi, wo die Richtlinie dieser Seite die einzige ist.
+Schreib eine bestehende Codex-Richtlinie hier neu; bis du das tust, folgt ein Codex-Modell nur der Richtlinie dieser Seite.
+
+### Was Claude Code und Antigravity weiter durchsetzen {#what-claude-code-and-antigravity-still-enforce}
+
+Zwei der Programme, über die Infinitary Modelle ausführt, sind vollständige Programme mit einer eigenen Firmenrichtlinie, die sie in jeder Sitzung durchsetzen, egal was Infinitary verlangt.
+Ein Modell in einem der beiden unterliegt zwei Richtlinien, der dieser Seite und der seines Programms; ein Modell über Pi unterliegt nur der dieser Seite.
+
+- **Claude Code** liest seine verwalteten Einstellungen in jeder Sitzung: seine `deny`- und `ask`-Regeln, seine Sandbox, seine Listen von MCP-Servern, die `autoMode`-Regeln seines Auto-Modus und die Berechtigungsmodi, die es akzeptiert.
+  Infinitary verlangt von ihm nur einen Modus, den diese Einstellungen erlauben: das Umgehen von Berechtigungen, wenn es erlaubt ist, sonst den Auto-Modus, sonst den Modus, der vorher fragt, in dem jede Aktion außer einem Lesen oder einer Bearbeitung innerhalb der eigenen Projektkopie des Crewmitglieds auf das Ja der Person auf einer Karte wartet.
+  Eine Aktion, die Claude Code für eine Person zurückhält, wird erst nach dem Ja der Person auf einer Karte ausgeführt.
+  Erzwingt deine Claude-Code-Richtlinie den Auto-Modus, entscheidet Claudes eigener Reviewer über jede Aktion, wobei ihm deine `autoReview`-Regeln als seine Einstellung `autoMode` übergeben werden, und der Reviewer von Infinitary wird nicht zusätzlich gefragt, sodass sich nie zwei Reviews stapeln.
+  Einstellungen → **Allgemein** nennt eine Claude-Code-Richtlinie, die das Umgehen von Berechtigungen ausschaltet, und sagt, in welchem Modus Claude-Crewmitglieder arbeiten.
+- **Antigravity** führt seine eigene Agentenschleife unter dem Google-Konto der Person und den Bedingungen von Google aus.
+  Es fragt Infinitary vor jeder Aktion, und Infinitary beantwortet jede über dieselbe Prüfung wie bei jedem anderen Modell, mit seinem eigenen Reviewer unter **Automatisches Review**.
+  Eine Aktion, die Antigravity von sich aus ablehnt, bleibt abgelehnt.
+
+Infinitary lockert nie die Richtlinie eines der beiden Programme: Es übergibt keine Einstellung, die sie schwächt, und führt eine abgelehnte Aktion nie auf anderem Weg aus.

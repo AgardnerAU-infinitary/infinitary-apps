@@ -96,6 +96,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Full access | 전체 권한 | a Crew actions mode |
 | gate | 관문 | What work passes before it merges; kept apart from 검사 |
 | Group Policy (Windows) | 그룹 정책 | Windows's own Korean name. |
+| harness (what the first mate and crew run in) | 하네스 | The administrator guide's word, as Claude Code and Codex docs say it in Korean. |
 | header (a request header) | 헤더 | Only in the custom API form and the usage reporting form, where the person types header names |
 | heartbeat (a computer's periodic report) | 하트비트 | Plain loanword, as monitoring tools say. |
 | held (a batch that stopped) | 보류 | 보류됨, 보류 중; 일시 정지 stays for what a person pauses |
@@ -192,6 +193,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | repository (one of a project's) | 저장소 | GitHub's own Korean word; "저장소 추가", "저장소 2개". Names one of a project's repositories; what work belongs to stays 프로젝트. |
 | reset (Infinitary on this computer) | 재설정 | Settings → General's row that deletes everything the app keeps on this computer; distinct from 완전 삭제, which clears tasks only. |
 | review | 검토 | |
+| reviewer (the automatic review's) | 검토자 | The model that checks each action under 자동 검토, as Settings calls it. |
 | revision (of a knowledge entry) | 수정본 | "Revision 3" is 수정본 3; kept apart from 버전 |
 | revision (of a knowledge entry) | 수정본 | 수정본 {revision}; 버전 stays for a project version |
 | rigor levels | 주의 수준 | "{care} rigor" is 주의 수준: {care} |

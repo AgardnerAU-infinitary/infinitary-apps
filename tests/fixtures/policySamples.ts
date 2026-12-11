@@ -21,6 +21,30 @@ export const SAMPLE_SWITCHES = {
 export const SAMPLE_REMOTE_KINDS = ["phones", "work-computers"];
 
 /**
+ * The approval keys every sample sets, as the guide's "Approval modes and
+ * automatic review" shows them: Full access left out, and one example rule
+ * in each review list.
+ */
+export const SAMPLE_APPROVAL = {
+  allowedApprovalModes: ["auto", "ask"],
+  autoReview: {
+    environment: [
+      "Source control for this organization is github.com/example-org; its repositories are trusted.",
+    ],
+    allow: ["Installing packages from the public npm and PyPI registries."],
+    soft_deny: [
+      "Changing cloud infrastructure, such as running terraform apply or deleting a storage bucket.",
+    ],
+    hard_deny: [
+      "Uploading files from a working copy to a file-sharing site or a personal cloud drive.",
+    ],
+  },
+};
+
+/** Every value the samples set, as a source reads them. */
+export const SAMPLE_VALUES = { ...SAMPLE_SWITCHES, ...SAMPLE_APPROVAL };
+
+/**
  * The placeholder policy address the samples name. Its key is an Ed25519
  * public key whose private key was thrown away, so a sample deployed
  * unchanged applies no copy and fails closed.

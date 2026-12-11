@@ -1,33 +1,37 @@
 ---
 source:
   start:
-    "47b177deaedd7a2b"
+    "fe1fe9169fc1f98c"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
     "7fd06f337df30086"
   "#ask-the-person-before-another-device-drives-a-computer":
     "afd182ab4ca0e4e3"
+  "#approval-modes-and-automatic-review":
+    "66c1a478bc69b9e8"
+  "#the-reviewers-rules":
+    "e5a1fb566fedc593"
   "#download-the-samples":
-    "de3629dc4331670d"
+    "fa3a47d931e6acec"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
-    "77341bfb9189d1cb"
+    "268959eea5ce0034"
   "#on-windows":
-    "b0150aa7b6ea4162"
+    "cc08a05494671571"
   "#on-linux-or-as-a-file-on-any-computer":
-    "dfbfc48a86d72eba"
+    "80a77d1f8206a809"
   "#the-strictest-value-wins":
-    "e5dc282e07ab6033"
+    "65aaced47c9ada57"
   "#serve-the-policy-from-your-own-address":
     "ee0604c45b0b09a0"
   "#what-the-address-answers":
-    "e357a208edc3d7fc"
+    "4d92d93e26ab946a"
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "85fb0dd13bc3fe8f"
+    "eb879657a89466bf"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -46,8 +50,14 @@ source:
     "bab1f76afa9a90de"
   "#what-the-audit-log-leaves-out":
     "b8c39dcd133b423f"
+  "#infinitary-is-its-own-harness":
+    "d9d106eb6360d399"
+  "#carry-over-a-claude-code-or-codex-policy":
+    "dd00fae4fb2db494"
+  "#what-claude-code-and-antigravity-still-enforce":
+    "69a757b7c5b15024"
 title: 在你的组织中管理 Infinitary
-description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略或策略文件，在你管理的电脑上关闭船员的浏览器、远程访问、诊断以及个人自己的用量报告，或在其他设备操作某台电脑之前先征得许可，并把用量、错误和审计日志发送到你自己的收集器。
+description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略或策略文件，在你管理的电脑上关闭船员的浏览器、远程访问、诊断以及个人自己的用量报告，在其他设备操作某台电脑之前先征得许可，限制船员自行处理的范围，并把用量、错误和审计日志发送到你自己的收集器。
 ---
 
 本页面向运行 Infinitary 的电脑的管理员。
@@ -110,10 +120,50 @@ description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略
 电脑等待期间，另一台设备上的任务会显示“**正在等待许可**”，并写明那台电脑。
 选择“**暂不**”后，Infinitary 自动安排的任务会换到另一台电脑，你放到那台电脑上的任务会在待办列表中等待，直到你开始它。
 
+## 审批模式和自动审查 {#approval-modes-and-automatic-review}
+
+每个人都会在设置 → “**通用**”中选择“**船员操作**”：船员在没有得到他们同意的情况下能做多少事。
+`allowedApprovalModes` 限制他们可以选择的模式，`autoReview` 则把你的组织的规则交给自动审查者。
+
+| 模式 | 在设置中 | 一条命令、一次网络请求，或在船员自己的项目副本之外的编辑 |
+| --- | --- | --- |
+| `full` | “**完全访问**” | 运行。 |
+| `auto` | “**自动审查**” | 审查者允许时运行。 |
+| `ask` | “**先询问**” | 只有在这个人对一张指明这项确切操作的卡片表示同意后才运行，且只运行一次。 |
+
+读取文件，以及在船员自己的项目副本中编辑，在每种模式下都会运行。
+这个模式适用于船员使用的每个模型，无论由哪个服务商运行。
+
+在没有任何位置设置 `allowedApprovalModes` 时，每种模式都允许，默认为“**完全访问**”。
+一旦有位置设置了它，只有每个设置它的位置都列出的模式才保持允许。
+如果一个模式都不剩，或者某个位置无法读取，就只允许 `ask`。
+策略不允许的模式会显示在设置中，但无法选择；如果船员所选的模式不被允许，就会按比它更严格、离它最近的允许模式运行。
+
+### 审查者的规则 {#the-reviewers-rules}
+
+在“**自动审查**”下，审查者会在每项这样的操作运行前检查它。
+它会读取这项操作、任务的目标、这个人自己的话、船员最近的工作以及这些规则，并信任项目自己的远程地址和项目托管处。
+即使没有规则，它也会阻止客户或个人数据、机密或登录凭据被发往任何它不信任的地方，也会阻止这个人没有要求的登录、密码、验证码或多重验证步骤。
+被阻止的操作只有在这个人在卡片上表示同意后才会运行。
+审查失败或耗时超过 20 秒，同样会阻止这项操作。
+审查者就是这个人在设置中选择的决策模型；当没有任何决策模型应答时，每项要审查的操作都会等待这个人的同意。
+
+`autoReview` 用通俗的文字添加你的规则，放在 Claude Code 的 `autoMode` 设置所用的四个列表中：
+
+| 列表 | 其中的规则 |
+| --- | --- |
+| `environment` | 向审查者介绍你的组织，例如它信任的仓库、域名和服务。 |
+| `allow` | 指明审查者允许运行的操作。 |
+| `soft_deny` | 指明它会阻止的操作，除非有 `allow` 规则或这个人自己的话涵盖它们；这个人的同意仍可以让其中一项运行。 |
+| `hard_deny` | 指明它总是阻止的操作；任何同意都无法让其中一项运行。 |
+
+所有位置的规则会合并在一起。
+每个列表最多 64 条规则，所有列表加起来最多 16,000 个字符；超出时就不允许使用“**自动审查**”，因为规则永远不会被截断。
+
 ## 下载示例 {#download-the-samples}
 
-每个示例都把五个开关设为 `true`。
-删除某个键或把它设为 `false`，就会让对应的部分保持开启。
+每个示例都把五个开关设为 `true`，只允许“**自动审查**”和“**先询问**”，并在每个审查列表中给出一条示例规则。
+删除某个键，或把某个开关设为 `false`，就会让对应的部分保持开启；请把示例规则换成你自己的规则。
 
 - [Mac 配置描述文件](/policy/infinitary.mobileconfig)（`infinitary.mobileconfig`）
 - [Windows 管理模板](/policy/Infinitary.admx)（`Infinitary.admx`）及[其英文语言文件](/policy/en-US/Infinitary.adml)（`en-US/Infinitary.adml`）
@@ -137,7 +187,7 @@ Infinitary 会读取下面每个存有策略的位置，每次启动时读取一
 ### 在 Mac 上 {#on-a-mac}
 
 把 `infinitary.mobileconfig` 作为自定义描述文件上传到你的设备管理服务，并把它分配给你管理的 Mac。
-描述文件的设置负载类型为 `com.getinfinitary.infinitary`，其中的键就是上面那些，每个都是 `<true/>` 或 `<false/>`。
+描述文件的设置负载类型为 `com.getinfinitary.infinitary`，其中的键就是上面那些：每个开关是 `<true/>` 或 `<false/>`，`allowedApprovalModes` 是一个 `<array>`，其中每个模式是一个 `<string>`，`autoReview` 是一个 `<dict>`，它的键是列表名称，每个键的值是一个 `<array>`，其中每条规则是一个 `<string>`。
 要在一台 Mac 上试用，请打开该文件，然后在“系统设置”→“**通用**”→“**设备管理**”中用管理员密码批准它。
 为某个账户安装的描述文件只对该账户生效。
 
@@ -146,7 +196,8 @@ Infinitary 会读取下面每个存有策略的位置，每次启动时读取一
 把 `Infinitary.admx` 复制到 `C:\Windows\PolicyDefinitions`，把 `Infinitary.adml` 复制到 `C:\Windows\PolicyDefinitions\en-US`，或者复制到你所在域的中央存储。
 这些策略随后会出现在“**管理模板**”→“**Infinitary**”下，“计算机配置”和“用户配置”中都有。
 “**已启用**”会写入值 `1`，关闭对应的部分；“**已禁用**”会写入 `0`，不关闭任何内容。
-如果不用这些模板，也可以在任一策略注册表项下，自己把每个键设为值为 `1` 的 `REG_DWORD`。
+“**Limit the crew's approval modes**”每行填写一个允许的模式，“**Automatic review rules**”每行填写各列表的一条规则。
+如果不用这些模板，也可以在任一策略注册表项下，自己把每个开关设为值为 `1` 的 `REG_DWORD`，把 `allowedApprovalModes` 设为由模式组成的 `REG_MULTI_SZ`，并把 `autoReview` 设为一个子项，其中每个列表各有一个以列表命名、由规则组成的 `REG_MULTI_SZ`。
 
 ### 在 Linux 上，或在任何电脑上用文件设置 {#on-linux-or-as-a-file-on-any-computer}
 
@@ -157,7 +208,7 @@ sudo mkdir -p /etc/infinitary
 sudo install -m 644 managed-policy.json /etc/infinitary/managed-policy.json
 ```
 
-这个文件是一个由上述键组成的 JSON 对象，每个键的值为 `true` 或 `false`。
+这个文件是一个由上述键组成的 JSON 对象：每个开关的值为 `true` 或 `false`，`allowedApprovalModes` 是由模式组成的数组，`autoReview` 是由四个列表组成的对象，每个列表都是由规则组成的数组。
 请让这个文件夹及其中的文件只有管理员可以写入，因为任何能删除策略文件的人都能解除它。
 在 Windows 上，请自己创建 `C:\ProgramData\Infinitary`，并只给标准用户读取权限，否则任何账户都可能创建这个文件夹，并拥有其中的内容。
 
@@ -165,8 +216,9 @@ sudo install -m 644 managed-policy.json /etc/infinitary/managed-policy.json
 
 当多个位置设置了同一个键时，最严格的值生效：只要有一个位置关闭了某个部分，它就是关闭的。
 把某个键设为 `false` 的位置，永远不会重新开启另一个位置关闭的内容，所以解除一项设置的唯一办法，是从每个设置了它的位置删除它。
+对于 `allowedApprovalModes`，只有每个设置了这个键的位置都列出的模式才保持允许；`autoReview` 则会合并所有位置的规则。
 
-一个存有策略却无法完整读取的位置，例如不是有效 JSON 的文件，或类型不对的值，会被视为关闭了每个部分。
+一个存有策略却无法完整读取的位置，例如不是有效 JSON 的文件，或类型不对的值，会被视为关闭了每个部分，并且只允许“**先询问**”。
 设置会指出这个位置，方便你看清要修正哪里。
 
 ## 从你自己的地址提供策略 {#serve-the-policy-from-your-own-address}
@@ -187,7 +239,7 @@ sudo install -m 644 managed-policy.json /etc/infinitary/managed-policy.json
 ### 地址返回什么 {#what-the-address-answers}
 
 这个地址返回一个包含两个 base64 值的 JSON 对象：`policy` 是策略的原始字节，`signature` 是这些字节的 Ed25519 签名。
-策略是一个 JSON 对象，包含 `serial`（一个只增不减的整数）、可选的 `expires` 时间，以及上面的任意开关：
+策略是一个 JSON 对象，包含 `serial`（一个只增不减的整数）、可选的 `expires` 时间，以及上面的任意键：
 
 ```json
 { "serial": 1, "expires": "2027-06-30T00:00:00Z", "disableBrowser": true, "disableRemoteAccess": true }
@@ -235,6 +287,8 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
 - 诊断关闭后，它在设置 → “**通用**”中的那一行会显示“**关闭**”以及设置它的位置，取代开关。
 - 用量报告关闭后，它在设置 → “**智能**”中的那一行同样显示“**关闭**”，对于已保存的连接只提供“**移除**”。
 - 需要许可时，它的那一行会写明这条规则，并列出每个仍然有效的许可，旁边有“**结束全部许可**”。
+- 审批模式受到限制后，设置 → “**通用**”中的“**船员操作**”会列出每种模式，但只让这个人选择允许的模式；如果所选模式不被允许，它会说明船员按哪种模式运行。
+  “**由你的组织设置**”会列出允许的模式，以及每个审查列表中有多少条规则。
 
 “通用”的其余内容请参阅[设置](/zh-hans/settings/#general)，每个部分发送什么请参阅[哪些内容会离开你的电脑](/zh-hans/what-leaves-your-computer/)。
 
@@ -401,3 +455,76 @@ service:
 - 在检查之前就被拒绝的集成调用，例如针对不存在的连接的调用。
 - 任务结束时被停止的后台命令的退出。
 - 机密的使用和合并：“机密”会保留自己的使用历史。
+
+## Infinitary 就是它自己的运行环境 {#infinitary-is-its-own-harness}
+
+Infinitary 是它的大副和船员运行所在的运行环境。
+它通过其他程序运行模型——Infinitary 内置的 Pi，以及这个人安装的 Claude Code 和 Antigravity 程序——但不会把船员交给每个程序自己的策略去管。
+你在一个地方设置船员的规则，也就是本页的策略，无论任务在哪个模型或服务商上运行，都遵循同样的规则。
+
+### 沿用 Claude Code 或 Codex 的策略 {#carry-over-a-claude-code-or-codex-policy}
+
+下面每个控制项都对应它旁边的 Claude Code 或 Codex 设置，所以现有的策略可以在这里重新写一遍。
+
+- **在哪里设置规则**
+  - Infinitary：本页的策略，形式可以是 Mac 配置描述文件、Windows 组策略、策略文件或策略地址。
+  - Claude Code：托管设置，形式可以是 `managed-settings.json`、设备管理描述文件、Windows 注册表或服务器托管设置。
+  - Codex：`requirements.toml` 和托管配置。
+- **各个位置如何组合**
+  - Infinitary：所有位置中最严格的值生效，无法读取的位置算作最严格。
+  - Claude Code：托管层级高于其他所有设置层级。
+  - Codex：要求会限制配置可以选择的内容。
+- **允许哪些审批模式**
+  - Infinitary：`allowedApprovalModes`。
+  - Claude Code：`permissions.disableBypassPermissionsMode` 和 `permissions.disableAutoMode`。
+  - Codex：`allowed_approval_policies` 和 `allowed_approvals_reviewers`。
+- **船员何时询问人**
+  - Infinitary：“**船员操作**”，即“**完全访问**”“**自动审查**”和“**先询问**”之一；任何敏感或有费用的事都会发一张卡片；每次合并都要由人点击。
+  - Claude Code：权限模式（`defaultMode`）和 `ask` 规则。
+  - Codex：`approval_policy`。
+- **自动审查者的规则**
+  - Infinitary：`autoReview`。
+  - Claude Code：`autoMode`，使用同样的四个列表。
+  - Codex：Auto-review 的 `guardian_policy_config`。
+- **船员执行的每项操作**
+  - Infinitary：在每个模型上，每项操作前都有一次检查，船员自己副本中的读取和编辑会运行，其余由审批模式决定。
+  - Claude Code：`PreToolUse` 钩子和权限规则（`permissions.allow`、`ask` 和 `deny`）。
+  - Codex：审批策略和沙盒。
+- **船员可以触及什么**
+  - Infinitary：每个船员都在自己的项目副本中工作，Infinitary 没有自己的沙盒。
+  - Claude Code：`sandbox` 和权限规则。
+  - Codex：`allowed_permission_profiles` 或 `allowed_sandbox_modes`。
+- **可以连接哪些外部工具**
+  - Infinitary：集成，每项操作可以始终允许、在一个任务中允许、允许一次，或每次都询问。
+  - Claude Code：`allowedMcpServers` 和 `deniedMcpServers`。
+  - Codex：`mcp_servers`。
+- **船员的浏览器和来自其他设备的连接**
+  - Infinitary：`disableBrowser` 和 `disableRemoteAccess`。
+  - Claude Code 和 Codex：没有对应的设置。
+- **运行哪个模型**
+  - Infinitary：这个人连接的账户，以及 Infinitary 在其中挑选的模型。
+  - Claude Code：`model` 和 `availableModels`。
+  - Codex：`model`。
+- **给你公司的用量记录**
+  - Infinitary：托管设置中的 Claude Code 报告设置会继续报告，`disableUsageConnection` 会关闭这个人自己的报告。
+  - Claude Code：`env` 报告键和 `otelHeadersHelper`。
+  - Codex：`otel`。
+
+Codex 的要求不会被读取：Codex 模型通过 Pi 在 Infinitary 中运行，在那里本页的策略是唯一的策略。
+请在这里重新写出现有的 Codex 策略；在你这样做之前，Codex 模型只遵循本页的策略。
+
+### Claude Code 和 Antigravity 仍会执行的规则 {#what-claude-code-and-antigravity-still-enforce}
+
+Infinitary 用来运行模型的程序中，有两个是完整的程序，带有自己的公司策略，无论 Infinitary 提出什么要求，它们都会在每个会话中执行这些策略。
+在这两个程序上运行的模型要遵循两份策略，即本页的策略和它所在程序的策略；通过 Pi 运行的模型只遵循本页的策略。
+
+- **Claude Code** 在每个会话中都会读取它的托管设置：它的 `deny` 和 `ask` 规则、沙盒、MCP 服务器列表、自动模式的 `autoMode` 规则，以及它接受的权限模式。
+  Infinitary 只会向它请求这些设置允许的模式：允许时使用权限绕过，否则使用自动模式，再否则使用先询问模式；在先询问模式下，除了在船员自己副本中的读取或编辑，每项操作都要等这个人在卡片上同意。
+  Claude Code 留给人决定的操作，只有在这个人在卡片上同意后才会运行。
+  当你的 Claude Code 策略强制使用自动模式时，由 Claude 自己的审查者决定每项操作，你的 `autoReview` 规则会作为它的 `autoMode` 设置传给它，Infinitary 的审查者不会再被询问，所以两次审查永远不会叠加。
+  设置 → “**通用**”会指出关闭了权限绕过的 Claude Code 策略，并说明 Claude 船员以哪种模式工作。
+- **Antigravity** 在这个人的 Google 账户和 Google 的条款下运行它自己的智能体循环。
+  它在每项操作前都会询问 Infinitary，Infinitary 用与其他所有模型相同的检查来答复每一项，在“**自动审查**”下使用自己的审查者。
+  Antigravity 自己拒绝的操作仍会被拒绝。
+
+Infinitary 永远不会放宽任一程序的策略：它不会传递任何削弱策略的设置，也绝不会换一种方式运行被拒绝的操作。
