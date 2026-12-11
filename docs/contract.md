@@ -339,6 +339,7 @@ A background job's end (`inf:work:job-exit`) may carry `interrupted` (`docs/help
 It is `quit` or `crash` at a computer's next start, for a job its last run's end cut off, so the home tells the crewmate the job never exited.
 It is `client` at once for each background task a Claude client still ran when the client ended while the computer ran on: the home let go of it, a moved contract reopened the conversation, or the client stopped by itself.
 A home before `CLIENT_JOB_ENDS_SINCE` hears a client end without `interrupted`, and words it as an exit by signal.
+It may carry `stopped: "owner"` for a job its crewmate stopped with its load command's cancel, sent only to a home that lists the `job-stopped-by-owner` change; an older home hears the plain exit.
 
 The read-only `inf:computer:placement` order carries actual served models and project, tool and physical-computer facts, and projects and tasks may declare placement requirements and keep placement explanations.
 Each account a computer's sign-ins serve may carry `accountList`, the ids a Codex or Grok account's own model list named there, beside Pi's catalog for it, which the home narrows behind its own rail (`docs/helper.md`, "Its own sign-ins").

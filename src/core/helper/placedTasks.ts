@@ -129,6 +129,8 @@ const placedJobSchema = z.object({
       durationMs: z.number().nonnegative(),
       tail: z.string(),
       interrupted: z.literal("client").optional(),
+      /** Its owner stopped it by its id (`JobExit.stopped`). */
+      stopped: z.literal("owner").optional(),
     })
     .optional(),
 });

@@ -141423,6 +141423,10 @@
                       "crash",
                       "client"
                     ]
+                  },
+                  "stopped": {
+                    "type": "string",
+                    "const": "owner"
                   }
                 },
                 "required": [

@@ -1075,7 +1075,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Job ends are the only wake - nothing polls - and each reaches its owner once, by the rules both computers share (`JobEnds`, `src/core/session/conversationRules.ts`): a job's row stays in `jobs` from its start until its owner's lane kept its end, an exit included, and each row found at boot is told once (`recoverAtBoot`), a crewmate's as its `job-exit` wake and the first mate's as a feed line that says only what the app knows.
   The app's quit marks each running job's row, with its time, as it sends the kill and leaves the row (migrations 75 and `addJobEnds`), so the next launch says that job was stopped when the app quit.
   A row left unmarked was running when the app ended without its quit (a crash or a force quit); jobs run detached, so its end says the command may have kept running, even to the end.
-  A job its owner stopped (a cancel or discard) leaves no row.
+  A job its owner's end stopped (a cancel or discard) leaves no row.
+  A crewmate stops one of its own jobs by its id with its load command's `cancel` (`JobManager.stopOwned`, reached through `TaskLoad.stopJob` on the computer whose shell runs it; [Declared heavy runs](heavy-runs.md), "Cancelling a run"): a job of another task answers as none, and the stopped job's end is told once, as its `job-exit` wake marked `stopped: owner`.
 - The core/host split (daemon study D0+D1, `docs/architecture.md` §17; D2 - a real daemon - is NOT built; paired devices reach the core over the connection, `docs/connection.md`).
   `src/core/` is the whole application in plain Node and **imports no Electron**: `biome.json` fences `src/core/**` against `electron` (static, dynamic, and type-only) and against any escape into `src/main/`, so an accidental import fails `pnpm lint`.
   `src/main/` is only the shell: window, security lockdown, voice protocol, IPC adapter, `createElectronHost`.

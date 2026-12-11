@@ -302,6 +302,14 @@ A waiting wrapper has no program: one the termination catches between requests a
 The cancelled run leaves the line and keeps no place in it, and the answer says whether its program had started and which signal ended it.
 While its task is open this is the only path by which the app stops a run: the line itself never kills, pauses or slows running work.
 
+The same `cancel` takes one of the task's own background jobs, by the eight-character id its shell answered when the command became a job; a run's id is a whole UUID, so the two never meet (`JOB_ID`, `src/core/jobs/jobManager.ts`).
+A Pi crewmate's job receipt names the command when its shell has the load command, and a timed wait's steer about a still-running job names the job's id and the cancel; a Claude client's background work, which the job manager never runs, is named by neither.
+The job manager, on the computer whose shell runs the job, finds it only among the asking task's jobs: another task's job, or one that already ended, answers as no job, so a task never stops or learns of another's.
+The job's own process group takes a termination signal, and so does each group a program under the job's shell leads, read from the process table before the signal: a heavy run that took its own place, such as a gate that places itself, runs in a group of its own that the job's signal alone never reaches.
+Whatever is left of those groups after `JOB_STOP_GRACE_MS` (5 seconds) is killed, except a group whose leader's number now carries another birth stamp; on Windows `taskkill` ends the job's whole tree by its parents instead.
+A heavy run ended this way leaves the line as its group ends.
+The job's end still wakes its owner once, marked as its own stop (`stopped: owner`, `job-stopped-by-owner.md` across computers), and its wake says the crewmate stopped it.
+
 The bare command prints the app's view of the task's runs and then, for each run, its command and folder.
 Those two are read in the crewmate's own shell from the run's group leader (the waiting wrapper or the running supervisor), only for groups the app names as this task's, so the program and its arguments still never cross the task channel.
 They read as unknown where the leader cannot be read.

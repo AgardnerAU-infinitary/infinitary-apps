@@ -26,6 +26,7 @@ import {
 } from "@shared/resources";
 import { z } from "zod";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
+import type { JobStop } from "../jobs/jobManager";
 import { hostPlatform } from "../platform";
 import { memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses, readReceiptProcess } from "./processResources";
@@ -205,6 +206,13 @@ export type TaskLoad = {
   cancel: (hold: string) => Promise<LoadCancel>;
   /** The peak of this task's run whose recorded caller is this live process. */
   peak: (caller: number) => Promise<LoadPeak>;
+  /**
+   * Stops one of this task's own background jobs by its id
+   * (`JobManager.stopOwned`), on the computer whose shell runs it; none
+   * when the job is another task's or has ended. Absent where no job
+   * manager runs this task's shell.
+   */
+  stopJob?: (jobId: string) => Promise<JobStop | undefined>;
 };
 
 /**

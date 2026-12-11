@@ -355,6 +355,8 @@ export async function startConversations(options: {
           // The home's last disableBuiltInBrowserEngine answer, kept for when it is out of reach.
           homeKeyFile: join(options.dataDir, "home-browser-engine.json"),
           ...(options.load ? { load: options.load } : {}),
+          // Its crewmate stops its own background job here with its load command's cancel.
+          stopJob: (task, jobId) => jobs.stopOwned(task, jobId),
           ...(options.leftBehind ? { leftBehind: options.leftBehind } : {}),
           evidenceDir: (task) => tasks.folders(task).evidence,
           taskFolder: (task) => tasks.folders(task).root,

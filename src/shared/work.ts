@@ -743,6 +743,8 @@ export const workRequests = {
         durationMs: z.number().nonnegative(),
         tail: z.string(),
         interrupted: z.enum(["quit", "crash", "client"]).optional(),
+        /** Its crewmate stopped it by its id (`job-stopped-by-owner.md`). */
+        stopped: z.literal("owner").optional(),
       }),
     }),
     response: doneSchema,

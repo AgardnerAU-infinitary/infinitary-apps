@@ -1569,7 +1569,7 @@ async function openCoding(
               outcome.kind === "done" ? { exitCode: outcome.exitCode } : { jobId: outcome.jobId },
             );
             return outcome;
-          }),
+          }, spec.load),
         ]
       : []),
   ];

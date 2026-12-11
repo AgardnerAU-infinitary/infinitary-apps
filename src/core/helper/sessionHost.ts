@@ -3,7 +3,6 @@ import { rm } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { UseOnLeftOut } from "@shared/accountUseOn";
 import type { CrewApproval } from "@shared/approvalMode";
-import { hearsClientJobEnds } from "@shared/contractFeatures";
 import { crewSpeedSchema } from "@shared/crewSpeed";
 import { HOME } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
@@ -87,6 +86,7 @@ import { changeRecoveryCheck, sameNames } from "../session/workRecovery";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { withCommitName } from "../workspace/commitName";
 import { conversationWebSearch } from "./besideWebSearch";
+import { jobEndForHome } from "./jobEndForHome";
 import { heldAccountLeavesOut, LEFT_OUT_HERE } from "./ownAccounts";
 import { keepOrdered } from "./personalCopy";
 import { SecretUsesThere } from "./secretUses";
@@ -384,21 +384,17 @@ export class SessionHost {
   /**
    * Tells the home a job's end, the one its crewmate waits for, under the
    * job's own call id, which the home keeps once (`JobEnds`). A closed or
-   * removed conversation has nobody waiting. A home known to be older hears
-   * a client's end without why (`CLIENT_JOB_ENDS_SINCE`), as an exit by
-   * signal.
+   * removed conversation has nobody waiting. The end is worded for what
+   * the home's contract reads (`jobEndForHome`).
    */
   private tellJobEnd(end: JobExit): Told | Promise<Told> {
     const held = this.held.get(end.ownerId);
     if (!held || held.removed || held.state.closed) return "refused";
-    const home = this.options.homeVersion?.() ?? null;
-    const { interrupted, ownerId: _owner, ...exit } = end;
-    const older = interrupted === "client" && home !== null && !hearsClientJobEnds(home);
     // A job's end is its own request: it carries no tool's cancellation,
     // so a tool that started the job cannot withdraw the end.
     return this.call(held, "inf:work:job-exit", {
       callId: `job:${end.jobId}`,
-      exit: { ...exit, ...(interrupted && !older ? { interrupted } : {}) },
+      exit: jobEndForHome(end, this.options.homeVersion?.() ?? null, this.options.homeChanges?.()),
     }).then(
       (): Told => "kept",
       (error: unknown): Told => {
@@ -949,6 +945,7 @@ export class SessionHost {
           : baseShell
             ? { shell: baseShell }
             : {}),
+        ...(spec.load && granted ? { load: true } : {}),
         shape: {
           turns: "rolling",
           record: {

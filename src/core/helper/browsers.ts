@@ -23,7 +23,8 @@ import { writePrivate } from "../devices/identity";
 import type { TaskFiles } from "../files/taskFiles";
 import type { HostBrowserFrame, HostChildSpawner, HostTaskBrowser } from "../host";
 import type { TaskIntegrations } from "../integrations";
-import type { LoadLine } from "../placed/loadLine";
+import type { JobStop } from "../jobs/jobManager";
+import type { LoadLine, TaskLoad } from "../placed/loadLine";
 import type { SecretsCatalog, SecretsCommand } from "../secrets/requests";
 import type { BoundTool } from "../session/tools";
 import type { LeftBehindHere } from "../tasks/leftBehind";
@@ -79,6 +80,8 @@ export type ComputerBrowsersOptions = {
   /** This computer's folder for the tasks' keys, emptied when the channel opens and closes. */
   keysDir: string;
   load?: LoadLine;
+  /** Stops one of a task's own background jobs here by its id, through its load command's cancel (`JobManager.stopOwned`). */
+  stopJob?: (task: string, jobId: string) => Promise<JobStop | undefined>;
   /** Told the shell a command came from once it reached this computer (`AxiChannelOptions.answering`). */
   answering?: (shell: string) => void;
   /** Where a task's pictures go: its evidence folder here. */
@@ -349,6 +352,15 @@ export class ComputerBrowsers {
     });
   }
 
+  /** A task's load command here, whose cancel also stops its own background jobs here. */
+  private loadFor(task: string, line: LoadLine): TaskLoad {
+    const stopJob = this.options.stopJob;
+    return {
+      ...line.forTask(task),
+      ...(stopJob ? { stopJob: (jobId: string) => stopJob(task, jobId) } : {}),
+    };
+  }
+
   /**
    * A task's crewmate is given its commands: its browser, when the home says
    * it has one, the integrations it reaches through the home, and the
@@ -374,7 +386,7 @@ export class ComputerBrowsers {
     const browser =
       this.keepsBrowserEngine() && tools.browser ? this.browsers.forTask(task) : undefined;
     const shell = this.channel.grant(task, {
-      ...(tools.load && this.options.load ? { load: this.options.load.forTask(task) } : {}),
+      ...(tools.load && this.options.load ? { load: this.loadFor(task, this.options.load) } : {}),
       ...(browser ? { browser } : {}),
       ...(tools.integrations ? { integrations: tools.integrations } : {}),
       ...(tools.files ? { files: tools.files } : {}),

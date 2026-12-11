@@ -31,6 +31,7 @@ import {
   isIntegrationAnswer,
   type TaskIntegrations,
 } from "../integrations";
+import { JOB_ID } from "../jobs/jobManager";
 import { windowsBash } from "../pi/windowsBash";
 import {
   type LoadClaim,
@@ -892,6 +893,16 @@ export class AxiChannel {
         if (typeof hold !== "string" || !hold)
           // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
           return { text: "Name the run to cancel by its id.", refused: "invalid" };
+        if (load.stopJob && JOB_ID.test(hold)) {
+          const stop = await load.stopJob(hold);
+          if (!stop)
+            // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
+            return {
+              text: `This task has no running background job ${hold}; nothing was stopped.`,
+              refused: "refused",
+            };
+          return { data: { job: stop } };
+        }
         return { data: await load.cancel(hold) };
       }
       if (message.op === "load.peak") {
