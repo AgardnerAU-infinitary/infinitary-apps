@@ -23,7 +23,7 @@ import { ChangeContext, type ChangeDeliveryOptions } from "./changeContext";
 import { ChangeMerge } from "./changeMerge";
 import { BATCH_SENT_BACK_WORDS } from "./deliveryWakes";
 import { KeptApproval } from "./keptApproval";
-import { coveredNextStep } from "./mergeAuthorization";
+import { coveredNextStep, keptMergeRestsNow } from "./mergeAuthorization";
 import { runBatchFacts, settleBatchMembers } from "./ownBatches";
 import type { SettleServiceHost } from "./settleHost";
 import { SettleLocks } from "./settleLocks";
@@ -327,6 +327,62 @@ describe("the batches of a person's own, wired to the task record", () => {
     await at.pass();
     expect(at.heard.ran).toEqual([PARSER.id]);
     expect(at.heard.told).toEqual([]);
+  });
+
+  // Intent: INF-12070's fix 1, "A change sent back from a batch stops counting as resting until
+  // its crewmate declares the repair": its batch carried an older version than the one the
+  // approval had moved to, as for INF-10838, which rested in line for nine hours.
+  it("keeps a change sent back at a version its approval already moved past from resting, and tells its crewmate how to answer it", async () => {
+    const at = home();
+    at.approve(PARSER);
+    await at.pass();
+    at.forge.report([{ name: "unit-tests", state: "failure" }]);
+    await at.pass();
+    // While the batch holds, its crewmate declares a repair the approval accepts.
+    const repaired = commitId("the parser's rebuild");
+    const step = {
+      fromHead: PARSER.head,
+      toHead: repaired,
+      newBase: commitId("main"),
+      impact: "none" as const,
+      changedPaths: [],
+      evidence: "rebuilt on main",
+      validation: "unit tests",
+      generation: 1,
+      at: 5,
+    };
+    seedDelivery(at.tasks, PARSER.id, {
+      mergeAuthorization: approvalOf(PARSER, {
+        lineage: [step],
+        waiting: { on: "queue", head: repaired, at: 6 },
+      }),
+    });
+    const rests = () => {
+      const record = at.tasks.get(PARSER.id);
+      return record ? keptMergeRestsNow(record, at.tasks.graph) : undefined;
+    };
+    expect(rests()).toBe(true);
+    await at.batches().answer(REPO, {
+      action: "send-back",
+      head: at.forge.batchHead,
+      changes: [{ taskId: PARSER.id, reason: "its date test fails" }],
+    });
+    const kept = at.tasks.get(PARSER.id)?.delivery?.mergeAuthorization;
+    expect(kept?.status).toBe("standing");
+    expect(kept?.sentBack).toEqual({ head: PARSER.head, at: expect.any(Number) });
+    expect(rests()).toBe(false);
+    const facts = at.heard.steered.at(-1)?.wake.facts;
+    expect(facts).toMatchObject({
+      kind: "batch-sent-back",
+      head: PARSER.head,
+      past: true,
+      approval: BATCH_SENT_BACK_WORDS.past(repaired),
+    });
+    const words = facts ? renderWake({ facts }) : "";
+    expect(words).toContain(
+      `declare conflictRepair from ${repaired} to ${repaired} with impact none`,
+    );
+    expect(words).not.toContain("put up a new merge card for the new version");
   });
 
   // Intent: INF-5097 piece 1 with the captain's answer Keep: "a sent-back change's approval

@@ -16,13 +16,14 @@ import type { MergeAuthorization, TaskRecord } from "../storage/taskRecords";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
 import type { ChangePresentations } from "./changePresentations";
-import type { RunBatchFacts } from "./deliveryWakes";
+import { BATCH_SENT_BACK_WORDS, type RunBatchFacts } from "./deliveryWakes";
 import type { FirstmateAgent } from "./firstmateAgent";
 import type { KeptApproval } from "./keptApproval";
 import {
   candidateHead,
   coveredNextStep,
   outstandingGuidance,
+  recordSentBack,
   standInFront,
   standingApprovals,
   standingAuthorization,
@@ -229,7 +230,15 @@ export function createOwnBatches(owners: {
       // the captain's answer Keep): the repair is declared from this version.
       const kept = approval(change.taskId, change.head);
       if (kept) standInFront(tasks, change.taskId, (item) => item.id === kept.id);
+      // Until its crewmate answers it, the kept merge does not rest (INF-12070).
+      recordSentBack(tasks, change.taskId, change.head, sent.at);
       const front = kept ? standingAuthorization(tasks.get(change.taskId)?.delivery) : undefined;
+      // The approval moved past the version sent back before the send-back came.
+      const past = kept
+        ? undefined
+        : standingApprovals(tasks.get(change.taskId)?.delivery).find(
+            (entry) => entry.sentBack?.head === change.head && entry.sentBack.at === sent.at,
+          );
       const repoId = tasks.get(change.taskId)?.repoId;
       const repo = repoId ? owners.repos.get(repoId) : undefined;
       owners.inbox.enqueue(change.taskId, {
@@ -242,7 +251,9 @@ export function createOwnBatches(owners: {
             ? {
                 approval: `The captain's merge approval is kept and covers ${candidateHead(front)}. ${coveredNextStep(front, "batch")}`,
               }
-            : {}),
+            : past && change.fork === undefined
+              ? { approval: BATCH_SENT_BACK_WORDS.past(candidateHead(past)), past: true as const }
+              : {}),
         },
       });
     },

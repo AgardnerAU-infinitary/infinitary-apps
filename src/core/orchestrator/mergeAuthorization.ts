@@ -290,6 +290,57 @@ export function candidateHead(authorization: MergeAuthorization): string {
   return TaskGraph.newestApproved(authorization);
 }
 
+/** Whether `head` is the approved head or a repair the approval accepted. */
+function coversVersion(authorization: MergeAuthorization, head: string): boolean {
+  return (
+    authorization.approvedHead === head ||
+    authorization.lineage.some((step) => step.toHead === head)
+  );
+}
+
+/**
+ * Whether the approval's newest send-back still waits on its crewmate
+ * (`MergeAuthorization.sentBack`): no repair was accepted after it and the
+ * crewmate has not declared a newer covered version answers it. A repair
+ * accepted in the same millisecond counts as before it, so the crewmate is
+ * woken rather than left resting.
+ */
+export function sendBackOwed(authorization: MergeAuthorization): boolean {
+  const sent = authorization.sentBack;
+  if (!sent || sent.answered !== undefined) return false;
+  return !authorization.lineage.some((step) => step.at > sent.at);
+}
+
+/** The approval with the send-back of `head` at `at` recorded, when it covers `head`. */
+export function withSentBack(
+  authorization: MergeAuthorization,
+  head: string,
+  at: number,
+): MergeAuthorization {
+  if (authorization.status !== "standing" || !coversVersion(authorization, head))
+    return authorization;
+  return { ...authorization, sentBack: { head, at } };
+}
+
+/**
+ * Records a send-back of `head` from the project's batch on every standing
+ * approval of the task that covers it, the one in front and those waiting
+ * their turn: until its crewmate answers it, the kept merge does not rest
+ * (INF-12070), so a passed run, the idle watch and the heartbeat reach it.
+ */
+export function recordSentBack(tasks: TaskService, taskId: string, head: string, at: number): void {
+  const top = tasks.get(taskId)?.delivery?.mergeAuthorization;
+  if (!top) return;
+  const queued = top.queued?.map((other) => withSentBack(other, head, at));
+  const front = withSentBack(top, head, at);
+  const changed =
+    front !== top || (queued ?? []).some((other, index) => other !== top.queued?.[index]);
+  if (!changed) return;
+  tasks.delivery.recordPermissionRecords(taskId, {
+    mergeAuthorization: { ...front, ...(queued ? { queued } : {}) },
+  });
+}
+
 /**
  * Every standing approval on the task (INF-2746): the one in front and the
  * others waiting their turn, each carrying the guidance marks the front
@@ -367,7 +418,8 @@ function checksRunningClean(delivery: TaskDelivery | null | undefined, head: str
  * approval waits at its current version on one of `RESTING_WAITS` - in a
  * line (`waitingInLine`), on the review its host requires (INF-8759), on
  * checks still running with none failed, or on the host still working out
- * whether it can merge. `current` is what the
+ * whether it can merge - and none owes its crewmate an answer to a
+ * send-back from its batch (`sendBackOwed`, INF-12070). `current` is what the
  * record names as the task's current version (`currentVersions`): once any
  * of it is a version no standing approval covers, the builder has moved past
  * the approved one, and the wait on that newer version is its own
@@ -387,6 +439,8 @@ export function keptMergeRests(
   return (
     all.length > 0 &&
     all.every((kept) => {
+      // A send-back its crewmate has not answered owes work the line never does for it.
+      if (sendBackOwed(kept)) return false;
       const head = candidateHead(kept);
       const on = kept.waiting?.on;
       return (
@@ -934,6 +988,25 @@ export function declareMergeRepair(
     };
   }
   if (input.toHead === input.fromHead) {
+    // A batch sent back an older version after the approval already covered this newer one:
+    // nothing new to push, so declaring this version, once proved, answers the send-back.
+    const tip = candidateHead(authorization);
+    const sent = authorization.sentBack;
+    if (
+      sendBackOwed(authorization) &&
+      sent &&
+      sent.head !== tip &&
+      input.toHead.trim() === tip &&
+      impact === "none"
+    ) {
+      tasks.delivery.recordPermissionRecords(taskId, {
+        mergeAuthorization: { ...authorization, sentBack: { ...sent, answered: now } },
+      });
+      return {
+        read: true,
+        text: `Recorded: ${tip} answers the send-back of ${sent.head}. The approval still covers ${tip}, which waits in line for the next batch; end your turn.`,
+      };
+    }
     return {
       read: false,
       text: "Repair declaration refused: toHead must be the new head you pushed, not the one you started from.",
