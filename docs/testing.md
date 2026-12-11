@@ -11,7 +11,8 @@ Its review names the promised result, the data, the completion signal, the platf
 This project adds six rulings of the captain, which win over that default:
 
 - Weakening, skipping or deleting a test that was there before the change waits for the captain's approval.
-  A test or check the change itself adds is its builder's and reviewer's to settle, as any other finding.
+  A test or check the change itself adds is its builder's and reviewer's to settle.
+  Removing a test your own unmerged change introduced does not delete a pre-existing test and needs no captain approval.
 - A phone part sends a tap once more only when backboardd's own log proves the simulator ignored the first one, and only through `tapOnPhone` (INF-1477, "Allow a proven second tap"; `docs/ios.md`).
   The photo pick alone also taps once more when the photo picker's own log proves it read the first tap as a press-and-hold and chose no photo ("Allow one more photo tap"), after one tap below the open preview closes it ("Allow the closing tap").
 - A phone journey never waits for XCTest's animation reply: it skips that wait and keeps the app's run loop wait, and each tap waits until its own target, and the screen inside it, holds still (INF-1541, "The test code skips Apple's animation wait and checks each target itself"; `docs/ios.md`).
@@ -28,7 +29,12 @@ The PR's Linux check owns typecheck, lint and build; the adherence lint runs in 
 A small local diagnostic run is allowed, not an additional mandatory gate.
 Passing checks never grants merge permission.
 
-Edited test files require three total successful runs: ordinary coverage plus two more, never an ordinary run plus three repetitions.
+If a new journey, including a phone journey, needs a feature another task has not built, record the scenario as a pending row in the relevant parity ledger and name the task that owns the feature.
+Do not land a failing or skipped test for it.
+The owning task adds the passing journey with the feature and updates the row.
+
+Edited test files that stay in the change require three total successful runs: ordinary coverage plus two more, never an ordinary run plus three repetitions.
+For a pending journey, the feature's task supplies those runs when it adds the test.
 An affected unedited phone part runs once, on the iPhone, and a change to the phone app's screens adds the iPad's and the iPhone Duo's short passes (INF-2582 as INF-4241 amends it, "The phone check on request"); an unedited journey the change only reaches runs in the swept batch, never on the task branch ("What a task branch requests").
 Failed, skipped, cancelled and incomplete outcomes are not passing proof.
 A pass at an earlier version counts only for the tests that nothing changed since reaches, by the same selector that chose them, as a re-check after a rebase ("After a rebase") and a phone request after its last pass (`withPassDiffs`) already count it; every other test runs again at the current version.

@@ -1403,6 +1403,9 @@ A part names the Duo only when it checks something only a fold shows; the `fold`
 An edited part runs three times on the iPhone and once on each other device that lists it.
 A device's list is also its short pass: a branch request whose change edits a hand-written Swift file in the app's own folder runs every part on the iPad's and the Duo's lists, once, beside the parts the change reaches on the iPhone (INF-4241 piece 9; `docs/testing.md`, "The phone check on request").
 
+A journey for a feature another task has not built follows the [pending journey rule](testing.md#this-projects-rulings-on-tests); it does not enter `PHONE_PARTS` until the feature and journey land together.
+When a new iPhone part lacks its Android counterpart, record the Android work in the [parity ledger](android.md#the-parity-ledger).
+
 ### The Duo's hinge
 
 Apple gives no command that opens the simulated iPhone Duo's hinge, so the phone check keeps a small helper of its own, `scripts/phone-hinge.m` (INF-4241 piece 8, the captain's "Keep a small helper of our own in the project that opens the hinge through the undocumented interface; it can break when Xcode changes").

@@ -272,6 +272,8 @@ Once a production move is live in Play, `GOOGLE_PLAY_PAGE` in `src/shared/sitePa
 Every part of the iPhone's check (`PHONE_PARTS` in `scripts/phone-test-plan.ts`) has a row here.
 The Android column names the part's Android journey once it exists, or the phase that builds it until then.
 A part the iPhone gains adds a row in the same change, and a part the Android app gains replaces its phase with its journey.
+If the journey needs a feature another task has not built, keep the phase first in the Android cell, then write `pending` and the owning task's key.
+That task adds the passing emulator journey with its feature and replaces the pending entry with the journey's class name.
 The ledger is empty when every row names a journey, which is the Phase 3 gate.
 
 | iPhone part | iPhone test | Android |
