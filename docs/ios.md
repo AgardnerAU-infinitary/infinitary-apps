@@ -1472,6 +1472,8 @@ The start has `PHONE_FACE_ID_BUDGET_MS` on the load clock; an interface not star
 Every other command the gate runs has a deadline on the same load clock too (`scripts/phone-deadlines.ts`, INF-5387's plan, piece 1), clean-up on a frozen simulator included.
 A part has twice its time in `scripts/phone-part-times.json`, and at least three minutes (`phonePartBudget`); a part with no recorded time counts as the median part.
 The part's `xcodebuild` has that and one command deadline more, and the gate gives the part's own process one more again for its clean-up.
+When the part names each test it runs by its method, its `xcodebuild` also has `PHONE_WRAP_UP_BUDGET_MS` once each of those tests has printed that it passed, failed or was skipped (`phoneCasesEnded` in `scripts/phone-test-plan.ts`, INF-12060).
+After a failure in an async test, XCTest exits the test program with code 75 and `xcodebuild` starts it once more before it finishes; on a simulator whose screen froze that start never returns, and a part with only its own deadline waited eight more minutes.
 A deadline longer than the load clock's ten-minute wall cap, as the part's own process's always is, runs its whole length on the wall clock and ends there, so its failure names the minutes it ran (`waitCap`).
 The build has `PHONE_BUILD_BUDGET_MS`, the package tests `PHONE_PACKAGE_TESTS_BUDGET_MS`, and every other command, each `simctl` call, log read and diagnostic's close among them, `PHONE_COMMAND_BUDGET_MS`; each rests on recorded times (`scripts/limits.ts`).
 A command past its deadline is ended with every process under it, and the gate keeps what it waited on in `hung-<command>-<time>.txt` beside its log: its processes, a sample of each and its simulator's state.

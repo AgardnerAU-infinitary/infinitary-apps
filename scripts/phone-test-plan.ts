@@ -426,6 +426,30 @@ export function phoneTestsStarted(part: string, output: string, tests: readonly 
   return (tests.length ? tests.every(started) : partTestStarted(part, output)) && tools.every(started);
 }
 
+/** INF-12060: the XCTest cases a selection runs, each as xcodebuild's "Test Case" lines name it
+ * (`-[InfinitaryUITests.PhoneJourney testPanelFiles]`), when each of its entries names one test method. A selection of
+ * a class, or of everything but what it skips, has none: which cases it runs is known only as they start. */
+export function phoneSelectedCases(selection: readonly string[]): string[] | undefined {
+  const methods = selection.map((arg) => /^-only-testing:(\w+)\/(\w+)\/(test\w+)$/.exec(arg));
+  if (!methods.length || methods.some((method) => !method)) return undefined;
+  return methods.map((method) => `-[${method![1]}.${method![2]} ${method![3]}]`);
+}
+
+/** Hears xcodebuild's lines, and `ended` settles once each of `cases` has printed that it passed, failed or was
+ * skipped; until then a selected test may still be running, or about to run in a test program started again. */
+export function phoneCasesEnded(cases: readonly string[]): { receive: (line: string) => void; ended: Promise<void> } {
+  const left = new Set(cases);
+  let end!: () => void;
+  const ended = new Promise<void>((resolve) => { end = resolve; });
+  return {
+    ended,
+    receive: (line) => {
+      const finished = /^Test Case '(-\[\w+\.\w+ \w+\])' (?:passed|failed|skipped) \(/.exec(line);
+      if (finished && left.delete(finished[1]!) && !left.size) end();
+    },
+  };
+}
+
 /** Every device's parts in start order: each part on the slower iPad first, then on the iPhone, and each only on the
  * devices its row of PHONE_PARTS names (INF-4241 piece 6).
  * INF-1438: a device with one lane runs its parts in this order on the one simulator it starts (`phoneLanePlan`). */
