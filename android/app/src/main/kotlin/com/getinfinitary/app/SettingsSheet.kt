@@ -100,7 +100,7 @@ fun SettingsSheet(home: PhoneHome, session: PhoneSession, appearance: PhoneAppea
                     Group {
                         SettingsRow(
                             PhoneMessages.`phoneComputerTitle`(),
-                            PhoneMessages.`phoneSettingsComputerSummary`(`computer` = mac.name, `reach` = reachWords(reach)),
+                            PhoneMessages.`phoneSettingsComputerSummary`(`computer` = mac.name, `reach` = if (session.isSample) PhoneMessages.`phoneSampleReach`() else reachWords(reach)),
                             PhoneIcons.computer, "settings-computer",
                         ) { page = SettingsPage.Computer }
                         if (appearance != null) {

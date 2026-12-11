@@ -779,7 +779,7 @@ A home opens one for a task whose record names this computer (`task_execution.de
   - **Off the shared file pool.**
     The thread calls the file system itself, so 30 tasks waiting on a sync hold up no other file read in the helper.
   - **On disk before it is sent.**
-    `SessionHost` sends the home only events the thread has said are synced, so after a power loss this computer never numbers an event the home already holds.
+    `SessionHostOutbox` sends the home only events the thread has said are synced, so after a power loss this computer never numbers an event the home already holds.
     An order's answer goes once the events it recorded are synced and asked of the home, so the home reads the answer with what came before it.
     A trim keeps the newest event's line even when the home keeps it, since `state.json` is saved unsynced and may come back older after a power loss; older helpers read past that line as kept.
   - **A failed write** is taken back and tried again a second later, so no line is written twice, and nothing that waits for the outbox waits for its retry; a thread that stops on its own is started again with every write not yet done.
@@ -1195,6 +1195,7 @@ An explicit computer stays the captain's choice; Automatic chooses separately fo
   A merge card's fact strip names no computer: the card's top line already says where its author's session runs (INF-3709's plan).
 - **The Tasks row, the summary and the status.**
   A task another computer runs carries where on the board, in words (`TaskView.place`, `TaskPlacement.taskPlace`): where it started, or where it would start now, and `reach` (`in-reach`, `connecting`, `reconnecting` or `out-of-reach`) while open or underway work's computer is not in reach.
+  Its `name` and `where` are English, beside the same place as facts (`place.said`, `SignInPlace.said`), which the window words as it presents a task (`wordedTaskPlace`) and the phone as it reads the board (`PhoneTask.Place`), so the row's label, the summary and the status read in the reader's language (`docs/i18n.md`, "Saved facts").
   A computer that is connected while the home is not yet caught up with the task - its roster not yet read after either side restarted, the task's conversation still opening here, or events there the home has not taken in - is in reach, and the place carries since when it has been catching up (`place.catchingUpSince`, `PlacedSessions.catchingUpSince`): from the contact that brought the computer back, or from when the conversation began opening here, whichever is later.
   Its Tasks row names neither its project nor the place (`rowTrailing`); it ends only with why its computer cannot take work now: "out of reach" in `--warn`, "connecting" in `--fg-3` with no warn mark while its connection is being made (`place.reach`: `connecting`, or anything but `in-reach` for out of reach), "catching up" in `--fg-3` with no warn mark while it catches up, "updating" in `--fg-3` with no warn mark while Infinitary there is updated (`place.updating`, `docs/devices.md`, "Updating"), or "takes no new work" while the computer is connected on an older Infinitary (`place.noNewWork`).
   Those words take only their own width and a long title never cuts them; the row's accessible label still names the project and the place.

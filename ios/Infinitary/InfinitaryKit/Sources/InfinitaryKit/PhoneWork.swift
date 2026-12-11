@@ -276,6 +276,11 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public let noNewWork: Bool?
         /// Its computer is being updated (the Mac's `TaskPlace.updating`): it reads updating, never out of reach.
         public let updating: Bool?
+        /// `where` and `name` in the phone's language, worded from the facts the Mac sends beside them (`said`, the
+        /// Mac's `wordedTaskPlace`), or the Mac's English when it sent none or this catalog cannot word one. The scene
+        /// keys a computer an older home named only by its place with the English, which no language changes.
+        public let wordedWhere: String
+        public let wordedName: String?
     }
     public struct Intent: Decodable, Sendable { public let userWords: String }
     public struct Plan: Decodable, Sendable {
@@ -666,6 +671,27 @@ extension PhoneTask.QueueWait {
         guard let said, let wait = PhoneWords.word(said) else { return line }
         guard let since else { return PhoneMessages.taskQueueWaitSinceUnrecorded(wait: wait) }
         return PhoneMessages.taskQueueWaitSince(since: PhoneFormats.since(Date(timeIntervalSince1970: since / 1000)), wait: wait)
+    }
+}
+
+extension PhoneTask.Place {
+    private enum Keys: String, CodingKey { case `where`, name, reach, noNewWork, updating, said }
+    private struct Said: Decodable { let name: PhoneSaid.Fill; let `where`: PhoneSaid }
+
+    public init(from decoder: Decoder) throws {
+        let place = try decoder.container(keyedBy: Keys.self)
+        let english = try place.decode(String.self, forKey: .where)
+        let name = try place.decodeIfPresent(String.self, forKey: .name)
+        let said = try? place.decodeIfPresent(Said.self, forKey: .said)
+        let wordedName: String? = switch said?.name {
+        case .words(let words): words
+        case .part(let fact): PhoneWords.word(fact) ?? name
+        default: name
+        }
+        self.init(where: english, name: name, reach: try place.decodeIfPresent(String.self, forKey: .reach),
+                  noNewWork: try place.decodeIfPresent(Bool.self, forKey: .noNewWork),
+                  updating: try place.decodeIfPresent(Bool.self, forKey: .updating),
+                  wordedWhere: said.flatMap { PhoneWords.word($0.where) } ?? english, wordedName: wordedName)
     }
 }
 

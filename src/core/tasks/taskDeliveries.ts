@@ -66,6 +66,7 @@ import type {
 } from "../storage/taskRecords";
 import { fileFirstmateSteps } from "./firstmateSteps";
 import { decideValidation, recordValidation } from "./liveValidation";
+import { keptStepTag, stepWaits } from "./stepWaits";
 import { deliveryRetiredAtOrigin } from "./taskDeliveryRetire";
 import { TaskGraphRefusal } from "./taskGraph";
 import { TaskService } from "./taskService";
@@ -1599,21 +1600,18 @@ export class TaskDeliveries {
   }
 
   captainActionReady(id: string): boolean {
-    const row = this.tasks.get(id);
-    return (
-      row?.status === "open" &&
-      Boolean(row.delivery?.captainAction) &&
-      this.tasks.graph.blockers(id).every((blocker) => blocker.status === "done")
-    );
+    return stepWaits(this.tasks.graph, this.tasks.get(id)).ready;
   }
 
   presentCaptainAction(id: string): CaptainAction | undefined {
-    const action = this.tasks.get(id)?.delivery?.captainAction;
-    if (!action || !this.captainActionReady(id)) return undefined;
+    const row = this.tasks.get(id);
+    const action = row?.delivery?.captainAction;
+    if (!row || !action || !this.captainActionReady(id)) return undefined;
     const next: CaptainAction = {
       ...action,
       state: "ready",
       presentedGeneration: action.generation,
+      ...keptStepTag(this.tasks.graph, row),
     };
     this.writer.writeDeliveryRecords(id, { captainAction: next });
     return next;

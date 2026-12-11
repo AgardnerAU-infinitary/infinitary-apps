@@ -6,6 +6,7 @@ import { createHash, randomUUID } from "node:crypto";
 import type { ActionName } from "@shared/actions";
 import type { AttachmentRef } from "@shared/attachments";
 import { AUTOMATIC_EMOTE_WORDS, type HostReplyEmote } from "@shared/emotes";
+import { isFeedbackRequest } from "@shared/feedback";
 import type { LastTurnReply } from "@shared/lastTurn";
 import { ridingAndMore } from "@shared/pictureSets";
 import { plainProblem } from "@shared/plainProblem";
@@ -23,11 +24,18 @@ import type { CoreDispatch } from "../dispatcher";
 import type { MessageFile } from "../overflow";
 import { FIRSTMATE_CONTRACT_VERSION, firstmatePromptSha } from "../pi/piResources";
 import type { ModelSession } from "../session/session";
+import { type AskRecord, askReceipt, FEEDBACK_FROM_APP_VIA } from "../storage/askStore";
 import { FIRSTMATE_RECIPIENT, INBOX_ATTEMPT_MAX } from "../storage/inboxStore";
 import type { DeliveryNote } from "./answerDelivery";
 import { AnswerDeliveryCheck, cardLookups } from "./answerDeliveryCheck";
 import { AskCapture } from "./askCapture";
 import { DecisionCapture, type ServedInput } from "./decisionCapture";
+import {
+  FEEDBACK_RUNBOOK_ID,
+  type FirstmateStuck,
+  feedbackTask,
+  firstmateStuck,
+} from "./feedbackFromApp";
 import { FirstmateContext } from "./firstmateContext";
 import { FirstmateLane, servedTurn } from "./firstmateLane";
 import { premiumCanServe } from "./firstmateModelPick";
@@ -51,7 +59,7 @@ import { unstepped } from "../freeze/passSteps";
 import { FIRSTMATE_FAILURE_CARD_ID } from "./hostCards";
 import type { LocalOrchestratorSeat } from "./localOrchestrator";
 import type { ProjectFilter } from "./projectFilter";
-import { replyLine, replyWords } from "./replyLine";
+import { replyLine, replyWords, startedReply } from "./replyLine";
 import {
   FIRSTMATE_CAPTAIN_THINKING_LEVEL,
   type FirstmateThinkingLevel,
@@ -422,6 +430,95 @@ export class FirstmateAgent {
     });
   }
 
+  private witnessAcceptance(): void {
+    try {
+      this.options.onCaptainTurnAccepted?.();
+    } catch (error) {
+      // The ask is already durable. An introductory stamp cannot reject it;
+      // the saved ask also excludes any uncreated introduction on recovery.
+      console.warn("[firstmate] acceptance witness could not be recorded:", error);
+    }
+  }
+
+  /**
+   * Whether the first mate cannot answer, from the typed facts the app holds
+   * (`firstmateStuck`), while the Feedback runbook that drafts a report is on.
+   */
+  private feedbackStuck(): FirstmateStuck | undefined {
+    if (!this.options.runbooks?.isOn(FEEDBACK_RUNBOOK_ID)) return undefined;
+    try {
+      return firstmateStuck({
+        failureCardUp: this.options.supervisor.cards.get(FIRSTMATE_FAILURE_CARD_ID) !== undefined,
+        newest: this.options.tasks.capture.latestFirstmateAsk(),
+      });
+    } catch (caught) {
+      console.warn("[firstmate] could not read whether the first mate can answer:", caught);
+      return undefined;
+    }
+  }
+
+  /**
+   * A /feedback message while the first mate cannot answer: the app starts
+   * the feedback task itself (`feedbackFromApp.ts`), attaches the message to
+   * it, and never serves it to the first mate. False when the task could not
+   * start, so the message goes to the first mate as any other.
+   */
+  private async feedbackFromApp(
+    ask: AskRecord,
+    stuck: FirstmateStuck,
+    typed: {
+      aboutCardId: string | undefined;
+      taskId: string | undefined;
+      captainPlace: CaptainInputPlace | undefined;
+      attachments: AttachmentRef[] | undefined;
+      messageFiles: MessageFile[];
+    },
+  ): Promise<boolean> {
+    const { cards } = this.options.supervisor;
+    const { tasks } = this.options;
+    const card = typed.aboutCardId
+      ? (cards.get(typed.aboutCardId) ?? cards.stored(typed.aboutCardId))
+      : undefined;
+    const task = typed.taskId ? tasks.get(typed.taskId) : undefined;
+    const { title, intent, shape } = feedbackTask(askReceipt(ask), stuck, {
+      ...(card ? { card: { id: card.id, title: card.title } } : {}),
+      ...(task ? { task: { key: task.key || task.id, title: task.title } } : {}),
+      ...(typed.captainPlace ? { place: typed.captainPlace } : {}),
+    });
+    let taskId: string;
+    try {
+      ({ taskId } = await this.options.supervisor.intake.commission({
+        title,
+        intent,
+        shape,
+        messageFiles: typed.messageFiles,
+        ...(typed.attachments?.length ? { attachments: typed.attachments } : {}),
+      }));
+    } catch (caught) {
+      console.warn("[firstmate] the app could not start a feedback task:", caught);
+      return false;
+    }
+    try {
+      tasks.capture.attachAsk(ask.id, taskId, FEEDBACK_FROM_APP_VIA, true);
+      this.delivery.coveredByApp(ask.id, {
+        outcome: "action",
+        kind: "work",
+        tool: FEEDBACK_FROM_APP_VIA,
+        ref: taskId,
+      });
+      tasks.capture.closeAsk(ask.id, "closed");
+      const record = tasks.get(taskId);
+      this.keepReplyLine([ask.id], {
+        text: startedReply(record?.title ?? title),
+        eligibility: "completed",
+      });
+    } catch (caught) {
+      // The task started: its record and card carry the work whatever this bookkeeping missed.
+      console.warn("[firstmate] the app's feedback task could not record its message:", caught);
+    }
+    return true;
+  }
+
   takeBack(askId: string): TakeBackResult {
     return this.takeBacks.takeBack(askId);
   }
@@ -462,6 +559,9 @@ export class FirstmateAgent {
     // or the record card is the hint the fallback prefers.
     const hintTaskId = this.resolveHint(turn, visibleCardId, pastCardId);
     const correctionOf = this.takeBacks.replaces(turn);
+    // Read before this message opens, so the newest message is the one before it.
+    const stuck =
+      correctionOf === undefined && isFeedbackRequest(trimmed) ? this.feedbackStuck() : undefined;
     const ask = this.asks.open({
       text: trimmed,
       ...(typeof turn !== "string" && turn.receipt !== undefined ? { receipt: turn.receipt } : {}),
@@ -477,7 +577,23 @@ export class FirstmateAgent {
     // The feed line is the receipt: fire before session work so submit
     // is visible even when Firstmate is already mid-turn (steer path).
     this.options.broadcastEvent(receiptOf(ask));
+    // Opening made this message current; a turn already running has not read
+    // it, so its tools must keep crediting the message that turn read, on the
+    // app's /feedback path too.
     this.asks.select([...this.turn.read].at(-1));
+    if (
+      stuck &&
+      (await this.feedbackFromApp(ask, stuck, {
+        aboutCardId,
+        taskId: typeof turn === "string" ? undefined : turn.taskId,
+        captainPlace,
+        attachments,
+        messageFiles: typeof turn === "string" ? [] : (turn.messageFiles ?? []),
+      }))
+    ) {
+      this.witnessAcceptance();
+      return;
+    }
     this.takeBacks.handing(ask.id);
     if (correctionOf) this.takeBacks.replaced(correctionOf, trimmed);
     const accepted: AcceptedSteer = {
@@ -488,13 +604,7 @@ export class FirstmateAgent {
       ...(tagSuggestion ? { tagSuggestion } : {}),
       ...(captainPlace ? { place: captainPlace } : {}),
     };
-    try {
-      this.options.onCaptainTurnAccepted?.();
-    } catch (error) {
-      // The ask is already durable. An introductory stamp cannot reject it;
-      // the saved ask also excludes any uncreated introduction on recovery.
-      console.warn("[firstmate] acceptance witness could not be recorded:", error);
-    }
+    this.witnessAcceptance();
     const unavailable = this.options.knowledge?.availability();
     if (unavailable?.state === "unavailable") {
       const problem = `Your first mate has paused new work because standing directions could not be read. ${unavailable.reason}`;

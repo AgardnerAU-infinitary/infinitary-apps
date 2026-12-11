@@ -599,6 +599,11 @@ export class TaskCapture {
     return this.writer.asks.latestId();
   }
 
+  /** The newest message the first mate was handed (`AskStore.latestForFirstmate`). */
+  latestFirstmateAsk(): AskRecord | undefined {
+    return this.writer.asks.latestForFirstmate();
+  }
+
   /** The last turn above the input: the newest message and its reply line. */
   lastTurn(): LastTurn | null {
     return this.writer.asks.lastTurn();

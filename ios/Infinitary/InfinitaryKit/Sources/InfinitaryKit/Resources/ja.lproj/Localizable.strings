@@ -889,6 +889,8 @@
 "cardRecordYouSaid" = "あなたの発言";
 "cardReplyHint" = "補足があれば";
 "cardRequiredActionCrewBrowser" = "乗組員のブラウザーで行う";
+"cardRequiredActionNothingMerged" = "%1$@ はマージされずに閉じたため、その作業を含むタグはできません。";
+"cardRequiredActionTagFound" = "タグ %1$@ に、このステップが待っていた作業が含まれています。";
 "cardRequiredActionWaits" = "%1$@ はこのステップを待っています。";
 "cardRequiredActionsLead" = "マージ後、次の作業が必要です…";
 "cardReviewFinding" = "レビューの指摘";
@@ -1838,6 +1840,7 @@
 "feedbackStripIdea" = "新しいアイデア";
 "feedbackStripNoAccount" = "クリックするまで何も送信されません。あなたの GitHub アカウントで投稿されます。";
 "feedbackSubmitButton" = "フィードバックを送信";
+"feedbackTaskTitle" = "Infinitary の開発者へのフィードバック";
 "fileAdd" = "ファイルを追加";
 "fileCancel" = "%1$@ の準備を取り消す";
 "fileDropHere" = "ドロップしてファイルを追加";
@@ -3366,10 +3369,10 @@
 "phoneTaskChangeRefused" = "コンピューターはこの変更を行えませんでした。";
 "phoneTaskFactsAnswerReady" = "回答の準備完了";
 "phoneTaskFactsAnswerReadyWaiting" = "回答の準備完了 · %1$@待機中";
-"phoneTaskFactsAwayConnecting" = "%1$@ に接続中";
-"phoneTaskFactsAwayNoNewWork" = "%1$@ は新しい作業を受け付けていません";
-"phoneTaskFactsAwayOutOfReach" = "%1$@ と連絡がつきません";
-"phoneTaskFactsAwayUpdating" = "%1$@ は更新中";
+"phoneTaskFactsAwayConnecting" = "接続中：%1$@";
+"phoneTaskFactsAwayNoNewWork" = "新しい作業を受け付けていません：%1$@";
+"phoneTaskFactsAwayOutOfReach" = "連絡がつきません：%1$@";
+"phoneTaskFactsAwayUpdating" = "更新中：%1$@";
 "phoneTaskFactsBlockedByAnother" = "別のタスク待ち";
 "phoneTaskFactsChangeBranch" = "ブランチ";
 "phoneTaskFactsChangePull" = "プルリクエスト";
@@ -6465,8 +6468,12 @@
 "taskRecordLeftBacklogHeldYou" = "このタスクをバックログから再開しました。このタスクのターン中にアプリが予期せず2回停止したため、一等航海士が指示を送るか、再開するか、移すまでターンは保留のままです。";
 "taskStartWaitsTag" = "%1$@ はまだ開始できません。待っているマージ済みの作業すべてをプロジェクトのいずれかのタグが含んだときに開始します。";
 "taskStartWithFirstmate" = "%1$@ はすでに一等航海士が担当しています。自分のツールで作業するので、クルーは開始しません。";
-"taskStatusComputerRestarting" = "%1$@ は再起動中";
-"taskStatusComputerUpdating" = "%1$@ は更新中";
+"taskStatusComputerCatchingUp" = "見逃した変更を %2$@ から取り込み中：%1$@";
+"taskStatusComputerConnecting" = "接続中：%1$@";
+"taskStatusComputerNoNewWork" = "新しい作業を受け付けていません：%1$@";
+"taskStatusComputerOutOfReach" = "連絡がつきません：%1$@";
+"taskStatusComputerRestarting" = "再起動中：%1$@";
+"taskStatusComputerUpdating" = "更新中：%1$@";
 "taskStatusFirstmateOnStart" = "開始を押すと一等航海士が担当します";
 "taskStatusStoppedByCrewmate" = "担当の乗組員が停止 · %1$@";
 "taskStatusStoppedByReview" = "レビュー %1$@ が停止 · %2$@";

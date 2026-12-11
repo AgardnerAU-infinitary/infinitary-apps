@@ -19,6 +19,8 @@ import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
 import { deferred } from "../../../tests/helpers/deferred";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { BrowserControl } from "../browser/browserControl";
+import type { BrowsersCore } from "../browser/browserRecord";
 import type { BrowserAnswer } from "../browser/crewmateCommands";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import type { TaskFiles } from "../files/taskFiles";
@@ -345,6 +347,30 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     expect(look.stdout).toContain('did: "Clicked button \\"Send\\" [g1:e2]."');
     expect(browser.act).toHaveBeenCalledTimes(1);
     expect(browser.calls.filter((call) => call.op === "inspect")).toEqual([]);
+  });
+
+  // Outside issue #743: a refusal kept while the captain held the browser must not answer after Return control.
+  it("runs the next command afresh instead of serving a kept refusal over who held the browser", async () => {
+    const channel = await openChannel();
+    const browser = standIn("Sign in");
+    const captainHeld = new BrowserControl({
+      browsers: new Map([["task-a", { control: "captain" }]]),
+    } as unknown as BrowsersCore).held("task-a") as BrowserAnswer;
+    let release: (() => void) | undefined;
+    browser.inspect = vi
+      .fn<CrewmateBrowser["inspect"]>()
+      .mockImplementationOnce(() => new Promise((done) => (release = () => done(captainHeld))))
+      .mockImplementation(standIn("Sign in").inspect);
+    const granted = channel.grant("task-a", { browser });
+    const limit = { [SHELL_CAP_ENV]: "1500" };
+    const snapshot = await shell(granted, ["snapshot"], limit);
+    expect(decode(snapshot.stdout)).toMatchObject({ running: "snapshot" });
+    release?.();
+    const look = await shell(granted, [], limit);
+    expect(look.exitCode).toBe(0);
+    expect(look.stdout).not.toContain("The captain has control");
+    expect(look.stdout).toContain("title: Sign in");
+    expect(browser.inspect).toHaveBeenCalledTimes(2);
   });
 
   it("returns a command's answer through Pi's shell when the app is held up past the shell's limit", async () => {

@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,6 +41,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,14 +51,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.focusable
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.getinfinitary.kit.JoinLink
+import com.getinfinitary.kit.PhoneContract
 import com.getinfinitary.kit.PhoneMessages
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.BinaryBitmap
@@ -66,7 +75,11 @@ import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.common.HybridBinarizer
 import java.util.concurrent.Executors
 
-/** The first screen: the greeting and the ways in, scanning the computer's code or pasting its link, and Nearby. */
+/**
+ * The first screen: the greeting, that the app needs Infinitary on a computer with a link to get it, the ways in, scanning
+ * the computer's code or pasting its link, the sample to look around first, and Nearby. Every control is a Tab stop
+ * that Enter or Space presses.
+ */
 @Composable
 fun JoinScreen(home: PhoneHome) {
     val palette = LocalPalette.current
@@ -88,7 +101,11 @@ fun JoinScreen(home: PhoneHome) {
         return
     }
 
-    Box(Modifier.fillMaxSize().background(palette.background).safeDrawingPadding(), contentAlignment = Alignment.Center) {
+    // The screen itself holds focus as it opens, as the workspace does, so a hardware keyboard's first Tab moves to the
+    // first control in reading order, the downloads link; with nothing focused, Compose's first Tab skipped past it.
+    val start = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { start.requestFocus() } }
+    Box(Modifier.fillMaxSize().background(palette.background).safeDrawingPadding().focusRequester(start).focusable(), contentAlignment = Alignment.Center) {
         Column(
             Modifier.widthIn(max = 560.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = PhoneTheme.space4),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -96,7 +113,19 @@ fun JoinScreen(home: PhoneHome) {
             Text(PhoneMessages.`phoneJoinWelcomeTitle`(), style = PhoneFonts.display, color = palette.text, textAlign = TextAlign.Center)
             Spacer(Modifier.size(PhoneTheme.space2))
             Text(PhoneMessages.`phoneJoinWelcomeLine`(), style = PhoneFonts.callout, color = palette.secondary, textAlign = TextAlign.Center)
-            Spacer(Modifier.size(PhoneTheme.space5))
+            Spacer(Modifier.size(PhoneTheme.space3))
+            // Without Infinitary on a computer there is nothing to join, so the screen says so, and where to get it, first.
+            Text(PhoneMessages.`phoneJoinNeedsComputer`(), style = PhoneFonts.caption, color = palette.secondary, textAlign = TextAlign.Center)
+            // A phone with no app for https links makes openUri throw, as a card link would; the press then does nothing.
+            val links = LocalUriHandler.current
+            Text(
+                PhoneMessages.`phoneJoinGetInfinitary`(), style = PhoneFonts.caption, color = palette.accent, textAlign = TextAlign.Center,
+                modifier = Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(PhoneTheme.controlRadius))
+                    .clickable(role = Role.Button) { runCatching { links.openUri(PhoneContract.downloadsPage) } }
+                    .padding(horizontal = PhoneTheme.space2, vertical = PhoneTheme.space3)
+                    .wrapContentHeight(Alignment.CenterVertically).testTag("get-infinitary"),
+            )
+            Spacer(Modifier.size(PhoneTheme.space3))
             Column(
                 Modifier.fillMaxWidth().background(palette.panel, RoundedCornerShape(PhoneTheme.cardRadius))
                     .border(1.dp, palette.line, RoundedCornerShape(PhoneTheme.cardRadius)),
@@ -104,6 +133,14 @@ fun JoinScreen(home: PhoneHome) {
                 WayIn(PhoneIcons.scan, PhoneMessages.`phoneJoinScanTitle`(), PhoneMessages.`phoneJoinScanLine`(), "join-scan") { scanning = true }
                 HorizontalDivider(color = palette.line, modifier = Modifier.padding(start = 52.dp))
                 WayIn(PhoneIcons.clipboard, PhoneMessages.`phoneJoinPasteTitle`(), PhoneMessages.`phoneJoinPasteLine`(), "join-paste") { pasting = true }
+            }
+            Spacer(Modifier.size(PhoneTheme.space3))
+            // The sample: made-up work the app's own views draw, to look around before any computer is joined.
+            Column(
+                Modifier.fillMaxWidth().background(palette.panel, RoundedCornerShape(PhoneTheme.cardRadius))
+                    .border(1.dp, palette.line, RoundedCornerShape(PhoneTheme.cardRadius)),
+            ) {
+                WayIn(PhoneIcons.card, PhoneMessages.`phoneSampleOpenTitle`(), PhoneMessages.`phoneSampleOpenLine`(), "open-sample", enabled = !joining, onPress = home::openSample)
             }
             Spacer(Modifier.size(PhoneTheme.space3))
             NearbyLine(nearby, refused) { scanning = true }
@@ -127,10 +164,10 @@ fun JoinScreen(home: PhoneHome) {
 }
 
 @Composable
-private fun WayIn(icon: ImageVector, title: String, line: String, tag: String, onPress: () -> Unit) {
+private fun WayIn(icon: ImageVector, title: String, line: String, tag: String, enabled: Boolean = true, onPress: () -> Unit) {
     val palette = LocalPalette.current
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(onClick = onPress).testTag(tag).padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space3),
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(enabled = enabled, onClick = onPress).testTag(tag).padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space3),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = null, tint = palette.accent, modifier = Modifier.size(24.dp))

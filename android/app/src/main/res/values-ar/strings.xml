@@ -1283,6 +1283,8 @@
     <string name="cardRecordYouSaid">قلت</string>
     <string name="cardReplyHint">هل من إضافة؟</string>
     <string name="cardRequiredActionCrewBrowser">نفّذها في متصفح الطاقم</string>
+    <string name="cardRequiredActionNothingMerged">أُغلقت %1$s دون دمج، لذا لن يتضمن أي وسم عملها.</string>
+    <string name="cardRequiredActionTagFound">يتضمن الوسم %1$s العمل الذي انتظرته هذه الخطوة.</string>
     <string name="cardRequiredActionWaits">تنتظر %1$s هذه الخطوة.</string>
     <string name="cardRequiredActionsLead">بعد الدمج، عليك أن…</string>
     <string name="cardReviewFinding">نتيجة المراجعة</string>
@@ -2424,6 +2426,7 @@
     <string name="feedbackStripIdea">فكرة جديدة</string>
     <string name="feedbackStripNoAccount">لا يُرسل شيء قبل نقرتك. يُنشر باسم حسابك على GitHub.</string>
     <string name="feedbackSubmitButton">تقديم الملاحظات</string>
+    <string name="feedbackTaskTitle">ملاحظات لصانع Infinitary</string>
     <string name="fileAdd">إضافة ملفات</string>
     <string name="fileCancel">إلغاء تجهيز %1$s</string>
     <string name="fileDropHere">أفلت الملفات لإضافتها</string>
@@ -8299,6 +8302,10 @@
     <string name="taskRecordLeftBacklogHeldYou">بدأتَ هذه المهمة مجددًا من مهامك المؤجلة. توقّف التطبيق فجأة مرتين أثناء دورها، لذا يبقى الدور موقوفًا حتى يوجّهه نائب القبطان أو يعيد تشغيله أو ينقله.</string>
     <string name="taskStartWaitsTag">لا يمكن بدء %1$s بعد: تبدأ حين يحمل أحد وسوم مشروعها كل العمل المدمج الذي تنتظره.</string>
     <string name="taskStartWithFirstmate">%1$s لدى نائب القبطان الآن: يعمل عليها بأدواته، فلا يبدؤها أي فرد من الطاقم.</string>
+    <string name="taskStatusComputerCatchingUp">اللحاق بما فات منذ %2$s: %1$s</string>
+    <string name="taskStatusComputerConnecting">%1$s قيد الاتصال</string>
+    <string name="taskStatusComputerNoNewWork">%1$s لا يقبل عملًا جديدًا</string>
+    <string name="taskStatusComputerOutOfReach">%1$s خارج المتناول</string>
     <string name="taskStatusComputerRestarting">%1$s قيد إعادة التشغيل</string>
     <string name="taskStatusComputerUpdating">%1$s قيد التحديث</string>
     <string name="taskStatusFirstmateOnStart">يتولاها نائب القبطان عندما تضغط على بدء</string>

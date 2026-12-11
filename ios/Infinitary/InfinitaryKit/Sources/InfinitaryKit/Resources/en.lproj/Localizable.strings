@@ -889,6 +889,8 @@
 "cardRecordYouSaid" = "You said";
 "cardReplyHint" = "anything to add?";
 "cardRequiredActionCrewBrowser" = "Do it in the crew's browser";
+"cardRequiredActionNothingMerged" = "%1$@ closed without merging, so no tag will hold its work.";
+"cardRequiredActionTagFound" = "%1$@ holds the work this step waited for.";
 "cardRequiredActionWaits" = "%1$@ waits on this step.";
 "cardRequiredActionsLead" = "After merging, you need to…";
 "cardReviewFinding" = "Review finding";
@@ -1838,6 +1840,7 @@
 "feedbackStripIdea" = "A new idea";
 "feedbackStripNoAccount" = "Nothing is sent before your click. It goes under your GitHub account.";
 "feedbackSubmitButton" = "Submit feedback";
+"feedbackTaskTitle" = "Feedback for Infinitary's maker";
 "fileAdd" = "Add files";
 "fileCancel" = "Cancel preparing %1$@";
 "fileDropHere" = "Drop files to add them";
@@ -6465,6 +6468,10 @@
 "taskRecordLeftBacklogHeldYou" = "You started this task again from the backlog. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.";
 "taskStartWaitsTag" = "Cannot start %1$@ yet: it starts once one of its project's tags holds all the merged work it waits on.";
 "taskStartWithFirstmate" = "%1$@ is with your first mate already: it does the work with its own tools, so no crewmate starts it.";
+"taskStatusComputerCatchingUp" = "Catching up with %1$@ since %2$@";
+"taskStatusComputerConnecting" = "%1$@ is connecting";
+"taskStatusComputerNoNewWork" = "%1$@ takes no new work";
+"taskStatusComputerOutOfReach" = "%1$@ is out of reach";
 "taskStatusComputerRestarting" = "%1$@ is restarting";
 "taskStatusComputerUpdating" = "%1$@ is updating";
 "taskStatusFirstmateOnStart" = "Your first mate does it when you press Start";

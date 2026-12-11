@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { createServer as createSecureServer } from "node:https";
 import { connect } from "node:net";
@@ -107,6 +107,14 @@ document.getElementById('facts').textContent = JSON.stringify({
 };
 
 /**
+ * A button that builds a file in the page and downloads it, as Google Cloud
+ * console does with a new service account key. An inline handler reads
+ * `URL` as `document.URL`, so it names `window.URL`.
+ */
+const builds = (label: string, name: string): string =>
+  `<button style="display:block;width:400px;height:100px" onclick="const a=document.createElement('a');a.href=window.URL.createObjectURL(new Blob(['{&quot;type&quot;:&quot;service_account&quot;}'],{type:'application/json'}));a.download='${name}';a.click()">${label}</button>`;
+
+/**
  * An address only another app opens: Dictionary claims it on a Mac, so
  * Chrome there asks whether to open Dictionary, in a question that stops
  * the page taking input until someone answers it in Chrome's own window
@@ -185,6 +193,10 @@ function serve(request: IncomingMessage, response: ServerResponse): void {
   const nested: Record<string, string> = {
     "/nest-top": `<!doctype html><title>Nest</title><iframe src="http://localhost:${site.port}/nest-middle"></iframe>`,
     "/nest-middle": `<!doctype html><title>Middle</title><iframe src="http://127.0.0.1:${site.port}/nest-inner"></iframe>`,
+    // The same three sites, each frame's button building a file of its own.
+    "/build-top": `<!doctype html><title>Keys</title><style>body{margin:0}iframe{border:0;width:400px;height:200px}</style><iframe src="http://localhost:${site.port}/build-middle"></iframe>`,
+    "/build-middle": `<!doctype html><title>Middle</title><style>body{margin:0}iframe{border:0;width:400px;height:100px}</style>${builds("Build middle", "middle.json")}<iframe src="http://127.0.0.1:${site.port}/build-inner"></iframe>`,
+    "/build-inner": `<!doctype html><title>Inner</title><style>body{margin:0}</style>${builds("Build inner", "inner.json")}`,
     "/nest-inner": `<!doctype html><title>Inner</title><script>
 fetch("http://127.0.0.1:${site.port}/refused-nested").catch(() => undefined);
 new Worker(URL.createObjectURL(new Blob(['fetch("http://127.0.0.1:${site.port}/refused-worker").catch(() => undefined)'], { type: "text/javascript" })));
@@ -709,6 +721,37 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     expect(readFileSync(join(downloads, "receipt.txt"), "utf8")).toBe("a receipt");
     page.close();
   });
+
+  // INF-11627: a key Google Cloud console built in such a frame stayed in
+  // Chrome's temporary folder, told to no task, in the kept profile.
+  it.each([
+    ["an empty context", undefined],
+    ["the kept profile", { kept: true }],
+  ] as const)(
+    "saves a file a frame from another site builds, and one in a frame inside it, where the core says, in %s",
+    async (_where, kept) => {
+      const downloads = scratchDir("chrome-downloads-");
+      const dir = scratchDir("chrome-engine-");
+      const { open, recorded } = await opening({ downloads });
+      const page = await engine(dir, kept).open(open);
+      await page.load(`http://${PUBLIC_NAME}:${site.port}/build-top`);
+      await until(() => textOf(page, "Build inner"));
+      await press(page, "Build middle");
+      await until(() => recorded.downloads[0]);
+      await press(page, "Build inner");
+      await until(() => recorded.downloads[1]);
+      expect(recorded.downloads.map((outcome) => outcome.state)).toEqual([
+        "completed",
+        "completed",
+      ]);
+      for (const name of ["middle.json", "inner.json"]) {
+        expect(readFileSync(join(downloads, name), "utf8")).toBe('{"type":"service_account"}');
+      }
+      const left = readdirSync(join(dir, "downloads"), { recursive: true, withFileTypes: true });
+      expect(left.filter((entry) => entry.isFile()).map((entry) => entry.name)).toEqual([]);
+      page.close();
+    },
+  );
 
   it("never reloads the answer to a form that was sent", async () => {
     const { open } = await opening();

@@ -8,6 +8,7 @@ import com.getinfinitary.kit.JoinLink
 import com.getinfinitary.kit.JoinedMac
 import com.getinfinitary.kit.PhoneError
 import com.getinfinitary.kit.PhoneMessages
+import com.getinfinitary.kit.PhoneOnScreen
 import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.PinnedDialer
 import com.getinfinitary.kit.PinnedTransport
@@ -21,8 +22,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * What the app shows and holds: the joining screen until a computer is joined, its session once one is, and the removed
- * screen once the computer forgets this phone. Used on the main thread.
+ * What the app shows and holds: the joining screen until a computer is joined, its session once one is, the sample's
+ * while it shows, and the removed screen once the computer forgets this phone. Used on the main thread.
  */
 class PhoneHome(private val context: Context, private val scope: CoroutineScope, private val appVersion: String?) {
     sealed interface Screen {
@@ -45,7 +46,7 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
     private val _problem = MutableStateFlow<String?>(null)
     /** Why the last join or link failed, in the words the joining screen shows. */
     val problem: StateFlow<String?> = _problem.asStateFlow()
-    private var foreground = false
+    private val onScreen = PhoneOnScreen { (_screen.value as? Screen.Joined)?.session }
 
     init {
         store.read()?.let { open(it) }
@@ -56,23 +57,43 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
         session.onMacChanged = { runCatching { store.write(it) } }
         session.onRemoved = { store.clear(); _screen.value = Screen.Removed }
         _screen.value = Screen.Joined(session)
-        if (foreground) session.start()
+        if (onScreen.shown) session.start()
     }
 
-    /** The app came to the front, or the network changed: the session reaches its computer, or looks again at once. */
-    fun front() {
-        foreground = true
-        (_screen.value as? Screen.Joined)?.session?.start()
+    /** A window of the app started: the session reaches its computer, or checks the connection it kept. */
+    fun front() = onScreen.started()
+
+    /** A window of the app stopped: once none shows, the connection stays a short while for a quick return, then closes. */
+    fun back() = onScreen.stopped()
+
+    /** The network changed: while the app is on screen, the session looks again at once. */
+    fun networkChanged() = onScreen.networkChanged()
+
+    /**
+     * The first screen's Look around a sample (docs/android.md, "The sample"): made-up work the app's own views draw. It
+     * keeps nothing, so a relaunch shows the first screen again, and opening it again starts over.
+     */
+    fun openSample() {
+        if (_screen.value != Screen.Join || _joining.value) return
+        _offer.value = null; _problem.value = null
+        val session = PhoneSession.sample(scope)
+        _screen.value = Screen.Joined(session)
+        if (onScreen.shown) session.start()
     }
 
-    /** The app went to the back: the connection closes, and the next front reaches it again. */
-    fun back() {
-        foreground = false
-        (_screen.value as? Screen.Joined)?.session?.stop()
+    /** Leaving returns to the first screen; the sample's answers and messages go with it. */
+    fun leaveSample() {
+        val session = (_screen.value as? Screen.Joined)?.session?.takeIf { it.isSample } ?: return
+        session.stop()
+        _screen.value = Screen.Join
     }
 
-    /** A code scanned, a link pasted or an `infinitary://join` link opened: read it, and wait for the person's Join. */
+    /**
+     * A code scanned, a link pasted or an `infinitary://join` link opened: read it, and wait for the person's Join. A link
+     * opened while the sample shows leaves it, so the first screen asks the Join.
+     */
     fun offer(text: String) {
+        leaveSample()
         _problem.value = null
         try {
             _offer.value = JoinLink.parse(text)

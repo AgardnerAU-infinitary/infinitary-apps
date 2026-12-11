@@ -506,8 +506,8 @@ describe("the phone's pages once an account's Use on limits it to some projects"
 });
 
 describe("the phone's Usage page for a model with no price", () => {
-  // The captain's report: Gemini 4 Neon's recorded usage read Not available
-  // with only its provider named, on the computer and on the phone.
+  // In dollars, the phone row adds the recorded token count beside the provider
+  // when a price is unavailable. In tokens, the count is the row's value instead.
   const NEON: UsageAmount = {
     tokens: { input: 20_110_807, output: 637_366, cacheRead: 407_448_517, cacheWrite: 0 },
     records: 599,

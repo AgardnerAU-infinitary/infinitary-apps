@@ -188,6 +188,7 @@ It stays due one grace after its cut attempt began, so the next launch's sweep d
   Before the boot sweep, one feed line names each unfinished task whose lane holds a cut row or a `turn-resumed` row, and a turn still running on another computer (`CrewWatch.announceCarryOn`); a launch with none says nothing.
   Each task keeps timestamped recovery observations as host notes on its existing timeline, protected from compaction by `journal`.
   The model taking in its input, a reply beginning or an observed continuation records that the crewmate carried on by itself; a withheld account, an unreachable computer, an unavailable conversation or a failed reopen records why it has not.
+  While an update holds the lane, this computer's own or that of the computer the task runs on, the reason is that update in the words its pause recorded, so a lane sweep meanwhile names no other (`CrewUpdates.updateWait`).
   Repeated observations of the same state write nothing, while a later automatic continuation records the changed outcome.
   `crew_status.restart` and the first mate's next ordinary context read the latest observation and its time without starting or steering either agent.
   Pending recovery is not proof of a running turn, and neither writing nor reading these facts sends a wake.

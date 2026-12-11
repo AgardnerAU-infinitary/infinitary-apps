@@ -75,7 +75,12 @@ class PhoneSession(
     private val wall: () -> Long = System::currentTimeMillis,
     private val random: () -> Double = { Random.nextDouble(1.0, 1.25) },
     private val decoding: CoroutineDispatcher = Dispatchers.Default,
+    /** The made-up computer the first screen offers (`PhoneSampleHome`): its connection is answered on this phone. */
+    private val sampleHome: PhoneSampleHome? = null,
 ) {
+    /** Whether this is the sample rather than a joined computer. */
+    val isSample: Boolean get() = sampleHome != null
+
     private val _mac = MutableStateFlow(mac)
     val mac: StateFlow<JoinedMac> = _mac.asStateFlow()
     /** Called whenever the saved computer changes: its name, addresses or home number. */
@@ -225,6 +230,7 @@ class PhoneSession(
     private var cutting: Cut? = null
     private var leave: CompletableDeferred<Unit>? = null
     private var leaveStarted: Long? = null
+    private var awayEnd: Job? = null
 
     /** Why the last connection that opened ended, for the tests. */
     enum class Cut { Unanswered, Quiet, Failed }
@@ -249,6 +255,7 @@ class PhoneSession(
 
     /** The app's reopen and a change of network start the loop or, while it runs, look again at once. */
     fun start() {
+        awayEnd?.cancel(); awayEnd = null
         if (removed) return
         if (loop != null) { lookAgain(); return }
         generation += 1
@@ -257,7 +264,22 @@ class PhoneSession(
         loop = scope.launch { run(current) }
     }
 
+    /**
+     * The app left the screen: the connection stays for `AWAY_KEEP_MS`, so a short trip away comes back in reach on it
+     * with what changed meanwhile already read (the iPhone's background time, INF-1528), and then closes as `stop` does.
+     * A `start` before then keeps it and checks that it still answers.
+     */
+    fun away() {
+        if (awayEnd != null) return
+        awayEnd = scope.launch {
+            delay(AWAY_KEEP_MS)
+            awayEnd = null
+            stop()
+        }
+    }
+
     fun stop() {
+        awayEnd?.cancel(); awayEnd = null
         showHeld()
         generation += 1
         loop?.cancel(); loop = null
@@ -301,6 +323,7 @@ class PhoneSession(
      * longer lists (401) mean this phone was removed.
      */
     private suspend fun dial(addresses: List<String>, current: Int): Pair<String, PhoneSocket>? {
+        sampleHome?.let { return it.address to it.connect() }
         if (addresses.isEmpty()) return null
         val outcome = Channel<Pair<String, Result<PhoneSocket>>>(Channel.UNLIMITED)
         val attempts = addresses.map { address ->
@@ -1054,6 +1077,13 @@ class PhoneSession(
 
 
     companion object {
+        /**
+         * The sample: every read and change goes to a home on this phone, so the app's own views draw it, and nothing
+         * dials a computer or uses this phone's key.
+         */
+        fun sample(scope: CoroutineScope, home: PhoneSampleHome = PhoneSampleHome()): PhoneSession =
+            PhoneSession(home.mac, { throw PhoneError.Unavailable }, scope, sampleHome = home)
+
         /** Two missed heartbeats: In reach may stay this long on a quiet connection. */
         const val PATIENCE_MS = 20_000L
         /** How long the phone waits on an answer before the silence counts, while a greeting or read is out. */
@@ -1065,6 +1095,8 @@ class PhoneSession(
         const val PRIVATE_LEAD_MS = 250L
         const val DIAL_LIMIT_MS = 10_000L
         const val LEAVE_WAIT_MS = 15_000L
+        /** How long a session the app left keeps its connection: about the background time iOS gives the iPhone app. */
+        const val AWAY_KEEP_MS = 30_000L
 
         /** The contract changes this phone understands, which the computer reads in its hello. */
         val HELLO_CHANGES = listOf(

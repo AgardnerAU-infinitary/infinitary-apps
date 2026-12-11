@@ -87,6 +87,14 @@ type LocalUpdate = {
 /** A paused task's timeline line while this computer is updated. */
 const UPDATE_PAUSE_NOTE = "paused while Infinitary is updated";
 
+/** Why a task this computer's own update stopped has not carried on (`stopForUpdate`). */
+const LOCAL_UPDATE_WAIT = "Infinitary is being updated";
+
+/** Why a task its computer's update paused has not carried on (`notePaused`). */
+function remoteUpdateWait({ computer, restart }: RemoteUpdate): string {
+  return `Infinitary on ${computer} is being ${restart ? "restarted" : "updated"}`;
+}
+
 /**
  * The feed's one line for a turn an update paused: another computer's
  * update names that computer, and this computer's own names none, since
@@ -173,6 +181,19 @@ export class CrewUpdates {
   /** A computer that runs work is being updated now (`pauseForUpdate`). */
   isUpdating(deviceId: string): boolean {
     return this.updating.has(deviceId);
+  }
+
+  /**
+   * Why the task has not carried on while an update under way holds it -
+   * this computer's own, or the one of the computer it runs on - in the
+   * words its pause recorded; undefined when none does. A lane sweep
+   * meanwhile records the same words, so it never replaces that pause's
+   * record with another reason (INF-11644).
+   */
+  updateWait(taskId: string): string | undefined {
+    if (this.heldForUpdate(taskId)) return LOCAL_UPDATE_WAIT;
+    const update = this.updating.get(this.host.machineOf(taskId));
+    return update ? remoteUpdateWait(update) : undefined;
   }
 
   /**
@@ -595,15 +616,11 @@ export class CrewUpdates {
   }
 
   /** A task paused for its computer's update: its restart record waits, and its timeline says why. */
-  private notePaused(task: TaskRuntime, { computer, restart }: RemoteUpdate): void {
-    const done = restart ? "restarted" : "updated";
+  private notePaused(task: TaskRuntime, update: RemoteUpdate): void {
+    const done = update.restart ? "restarted" : "updated";
     this.host.restarts.observe(task.id);
-    this.host.restarts.recordRestartOutcome(
-      task.id,
-      "waiting",
-      `Infinitary on ${computer} is being ${done}`,
-    );
-    this.options.tasks.note(task.id, `paused while Infinitary on ${computer} is ${done}`, {
+    this.host.restarts.recordRestartOutcome(task.id, "waiting", remoteUpdateWait(update));
+    this.options.tasks.note(task.id, `paused while Infinitary on ${update.computer} is ${done}`, {
       news: true,
     });
   }
@@ -727,7 +744,7 @@ export class CrewUpdates {
     task.turn.hold(row === undefined ? {} : { row });
     if (!look) {
       this.host.restarts.observe(task.id);
-      this.host.restarts.recordRestartOutcome(task.id, "waiting", "Infinitary is being updated");
+      this.host.restarts.recordRestartOutcome(task.id, "waiting", LOCAL_UPDATE_WAIT);
       if (kept === undefined) this.options.tasks.note(task.id, UPDATE_PAUSE_NOTE, { news: true });
     }
     const turn: UpdateTurn = { task, row, running: 0 };

@@ -889,6 +889,8 @@
 "cardRecordYouSaid" = "Вы сказали";
 "cardReplyHint" = "что-нибудь добавить?";
 "cardRequiredActionCrewBrowser" = "Сделать в браузере экипажа";
+"cardRequiredActionNothingMerged" = "Задача «%1$@» закрыта без слияния, поэтому её работа не войдёт ни в один тег.";
+"cardRequiredActionTagFound" = "Тег %1$@ содержит работу, которой ждал этот шаг.";
 "cardRequiredActionWaits" = "Этого шага ждёт задача «%1$@».";
 "cardRequiredActionsLead" = "После слияния вам нужно…";
 "cardReviewFinding" = "Замечание ревью";
@@ -1838,6 +1840,7 @@
 "feedbackStripIdea" = "Новая идея";
 "feedbackStripNoAccount" = "До вашего нажатия ничего не отправляется. Публикация пойдёт от вашего аккаунта GitHub.";
 "feedbackSubmitButton" = "Отправить отзыв";
+"feedbackTaskTitle" = "Отзыв для создателя Infinitary";
 "fileAdd" = "Добавить файлы";
 "fileCancel" = "Отменить подготовку файла %1$@";
 "fileDropHere" = "Отпустите файлы, чтобы добавить их";
@@ -3366,10 +3369,10 @@
 "phoneTaskChangeRefused" = "Ваш компьютер не смог внести это изменение.";
 "phoneTaskFactsAnswerReady" = "Ответ готов";
 "phoneTaskFactsAnswerReadyWaiting" = "Ответ готов · ждёт %1$@";
-"phoneTaskFactsAwayConnecting" = "Компьютер %1$@ подключается";
-"phoneTaskFactsAwayNoNewWork" = "Компьютер %1$@ не берёт новую работу";
-"phoneTaskFactsAwayOutOfReach" = "Компьютер %1$@ вне досягаемости";
-"phoneTaskFactsAwayUpdating" = "Компьютер %1$@ обновляется";
+"phoneTaskFactsAwayConnecting" = "Подключается: %1$@";
+"phoneTaskFactsAwayNoNewWork" = "Не берёт новую работу: %1$@";
+"phoneTaskFactsAwayOutOfReach" = "Вне досягаемости: %1$@";
+"phoneTaskFactsAwayUpdating" = "Обновляется: %1$@";
 "phoneTaskFactsBlockedByAnother" = "Заблокирована другой задачей";
 "phoneTaskFactsChangeBranch" = "Ветка";
 "phoneTaskFactsChangePull" = "Пул-реквест";
@@ -6465,8 +6468,12 @@
 "taskRecordLeftBacklogHeldYou" = "Вы снова запустили эту задачу из бэклога. Приложение дважды неожиданно остановилось во время её хода, поэтому ход задержан, пока ваш старпом не направит её, не перезапустит или не перенесёт.";
 "taskStartWaitsTag" = "Пока нельзя запустить задачу %1$@: она запустится, как только один из тегов её проекта будет содержать всю слитую работу, которую она ждёт.";
 "taskStartWithFirstmate" = "Задача %1$@ уже у вашего старпома: он делает работу своими инструментами, поэтому член экипажа её не запускает.";
-"taskStatusComputerRestarting" = "Компьютер %1$@ перезапускается";
-"taskStatusComputerUpdating" = "Компьютер %1$@ обновляется";
+"taskStatusComputerCatchingUp" = "Загрузка пропущенного с %2$@: %1$@";
+"taskStatusComputerConnecting" = "Подключается: %1$@";
+"taskStatusComputerNoNewWork" = "Не берёт новую работу: %1$@";
+"taskStatusComputerOutOfReach" = "Вне досягаемости: %1$@";
+"taskStatusComputerRestarting" = "Перезапускается: %1$@";
+"taskStatusComputerUpdating" = "Обновляется: %1$@";
 "taskStatusFirstmateOnStart" = "Ваш старпом сделает это, когда вы нажмёте «Запустить»";
 "taskStatusStoppedByCrewmate" = "Остановлена членом экипажа · %1$@";
 "taskStatusStoppedByReview" = "Остановлена ревью %1$@ · %2$@";

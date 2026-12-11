@@ -9,7 +9,7 @@ import type { BrowserCommand, TestProject } from "vitest/node";
 import type { readerApprovalCard as ReaderApprovalCard } from "../../src/core/orchestrator/forgeApprovalCard";
 import type * as SecretApprovalCard from "../../src/core/secrets/approvalCard";
 import type { HomeRead, HomeSeed, holdLine, readHome } from "./browserFreshHome";
-import type { LoadReading, ReducedMotion, SecretUseCard } from "./browserProvided";
+import type { LoadReading, ReducedMotion, SecretUseCard, WordGesture } from "./browserProvided";
 import { GRADES_BUDGETS } from "./budgets";
 import type { WindowAsk, wiredHomeUpdates as WiredHomeUpdates } from "./homeUpdateWired";
 import { firstmateIdleReadings, layoutReadings } from "./journeyHelperPages";
@@ -215,6 +215,54 @@ const clickWordsInFrame: BrowserCommand<[title: string, selector: string, words:
 ) => {
   const { start } = await wordsOnPage(page, title, selector, words);
   await page.mouse.click(start.x, start.y);
+};
+
+/**
+ * The browser's own mouse making `gestures` on words in a frame one after
+ * another, as a person's hand does with nothing between them: each clicks the
+ * first letter of its words `clicks` times in a row, or drags from that letter
+ * to their last one and releases (`wordsOnPage`). Every place is read before
+ * the first gesture, twice, since reading one can scroll the frame and leave a
+ * place read before it stale.
+ */
+const wordGesturesInFrame: BrowserCommand<[title: string, gestures: WordGesture[]]> = async (
+  { page },
+  title,
+  gestures,
+) => {
+  const read = async () => {
+    const places = [];
+    for (const { selector, words } of gestures)
+      places.push(await wordsOnPage(page, title, selector, words));
+    return places;
+  };
+  await read();
+  const places = await read();
+  for (const [at, gesture] of gestures.entries()) {
+    const { start, end } = places[at] as (typeof places)[number];
+    if ("drag" in gesture) {
+      await page.mouse.move(start.x, start.y);
+      await page.mouse.down();
+      await page.mouse.move(end.x, end.y, { steps: 8 });
+      await page.mouse.up();
+    } else await page.mouse.click(start.x, start.y, { clickCount: gesture.clicks });
+  }
+};
+
+/**
+ * The browser's own mouse clicked once on the element `selector` finds in the
+ * frame whose element carries `title`, at `at`: a share of its drawn box's
+ * width and height from its top left corner, so a point on a shape misses the
+ * words drawn over its middle.
+ */
+const clickInFrame: BrowserCommand<
+  [title: string, selector: string, at: { x: number; y: number }]
+> = async ({ page }, title, selector, at) => {
+  const target = (await frameOf(page, { title })).locator(selector).first();
+  await target.scrollIntoViewIfNeeded();
+  const box = await target.boundingBox();
+  if (!box) throw new Error(`${selector} in ${title} is not drawn`);
+  await page.mouse.click(box.x + box.width * at.x, box.y + box.height * at.y);
 };
 
 /**
@@ -450,6 +498,8 @@ export const browserCommands = {
   holdTouchInFrame,
   dragAcrossWordsInFrame,
   clickWordsInFrame,
+  wordGesturesInFrame,
+  clickInFrame,
   clearCookies,
   collectGarbage,
   seededHome,

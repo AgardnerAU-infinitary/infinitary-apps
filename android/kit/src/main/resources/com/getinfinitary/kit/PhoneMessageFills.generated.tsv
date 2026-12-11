@@ -937,6 +937,8 @@ cardRecordWhy
 cardRecordYouSaid		
 cardReplyHint		
 cardRequiredActionCrewBrowser		
+cardRequiredActionNothingMerged	task	
+cardRequiredActionTagFound	tag	
 cardRequiredActionWaits	task	
 cardRequiredActionsLead		
 cardReviewFinding		
@@ -1910,6 +1912,7 @@ feedbackStripHeading	place
 feedbackStripIdea		
 feedbackStripNoAccount		
 feedbackSubmitButton		
+feedbackTaskTitle		
 fileAdd		
 fileCancel	name	
 fileDropHere		
@@ -6693,6 +6696,10 @@ taskRecordLeftBacklogHeldFirstmate
 taskRecordLeftBacklogHeldYou		
 taskStartWaitsTag	task	
 taskStartWithFirstmate	task	
+taskStatusComputerCatchingUp	computer,time	
+taskStatusComputerConnecting	computer	
+taskStatusComputerNoNewWork	computer	
+taskStatusComputerOutOfReach	computer	
 taskStatusComputerRestarting	computer	
 taskStatusComputerUpdating	computer	
 taskStatusFirstmateOnStart		

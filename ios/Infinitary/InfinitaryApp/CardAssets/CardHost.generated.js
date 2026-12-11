@@ -33967,6 +33967,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Do it in the crew's browser`;
   }
+  function cardRequiredActionNothingMerged(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُغلقت ${task} دون دمج، لذا لن يتضمن أي وسم عملها.`;
+      case "de":
+        return `${task} wurde ohne Merge geschlossen, daher wird kein Tag ihre Arbeit enthalten.`;
+      case "es":
+        return `${task} se cerró sin fusionarse, así que ningún tag contendrá su trabajo.`;
+      case "fr":
+        return `${task} s'est fermée sans fusion, donc aucun tag ne contiendra son travail.`;
+      case "ja":
+        return `${task} はマージされずに閉じたため、その作業を含むタグはできません。`;
+      case "ko":
+        return `${task} 작업이 병합되지 않고 닫혀서 그 작업을 포함할 태그는 없어요.`;
+      case "pt-BR":
+        return `${task} foi fechada sem merge, então nenhuma tag vai conter o trabalho dela.`;
+      case "ru":
+        return `Задача «${task}» закрыта без слияния, поэтому её работа не войдёт ни в один тег.`;
+      case "vi":
+        return `${task} đã đóng mà không được hợp nhất, nên sẽ không có tag nào chứa công việc của nó.`;
+      case "zh-Hans":
+        return `${task} 未合并就已关闭，因此不会有标签包含它的工作。`;
+      case "zh-Hant":
+        return `${task} 未合併就已關閉，因此不會有標籤包含它的工作。`;
+      case "en-XA":
+        return `[${task} çļöšéð ŵîţĥöûţ ɱéŕĝîñĝ, šö ñö ţáĝ ŵîļļ ĥöļð îţš ŵöŕķ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${task}‮ closed without merging, so no tag will hold its work.‬`;
+    }
+    return `${task} closed without merging, so no tag will hold its work.`;
+  }
+  function cardRequiredActionTagFound(input2) {
+    const tag = input2.tag;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتضمن الوسم ${tag} العمل الذي انتظرته هذه الخطوة.`;
+      case "de":
+        return `Das Tag ${tag} enthält die Arbeit, auf die dieser Schritt gewartet hat.`;
+      case "es":
+        return `El tag ${tag} contiene el trabajo que esperaba este paso.`;
+      case "fr":
+        return `Le tag ${tag} contient le travail qu'attendait cette étape.`;
+      case "ja":
+        return `タグ ${tag} に、このステップが待っていた作業が含まれています。`;
+      case "ko":
+        return `태그 ${tag}에 이 단계가 기다리던 작업이 포함되어 있어요.`;
+      case "pt-BR":
+        return `A tag ${tag} contém o trabalho que esta etapa esperava.`;
+      case "ru":
+        return `Тег ${tag} содержит работу, которой ждал этот шаг.`;
+      case "vi":
+        return `Tag ${tag} đã chứa công việc mà bước này chờ.`;
+      case "zh-Hans":
+        return `标签 ${tag} 已包含此步骤等待的工作。`;
+      case "zh-Hant":
+        return `標籤 ${tag} 已包含此步驟等待的工作。`;
+      case "en-XA":
+        return `[${tag} ĥöļðš ţĥé ŵöŕķ ţĥîš šţéþ ŵáîţéð ƒöŕ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${tag}‮ holds the work this step waited for.‬`;
+    }
+    return `${tag} holds the work this step waited for.`;
+  }
   function cardRequiredActionWaits(input2) {
     const task = input2.task;
     switch (currentLanguage()) {
@@ -66549,6 +66613,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Submit feedback‬`;
     }
     return `Submit feedback`;
+  }
+  function feedbackTaskTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ملاحظات لصانع Infinitary`;
+      case "de":
+        return `Feedback an den Macher von Infinitary`;
+      case "es":
+        return `Comentarios para el creador de Infinitary`;
+      case "fr":
+        return `Avis pour le créateur d’Infinitary`;
+      case "ja":
+        return `Infinitary の開発者へのフィードバック`;
+      case "ko":
+        return `Infinitary 제작자에게 보내는 피드백`;
+      case "pt-BR":
+        return `Feedback para o criador do Infinitary`;
+      case "ru":
+        return `Отзыв для создателя Infinitary`;
+      case "vi":
+        return `Phản hồi gửi người tạo Infinitary`;
+      case "zh-Hans":
+        return `给 Infinitary 开发者的反馈`;
+      case "zh-Hant":
+        return `給 Infinitary 開發者的意見回饋`;
+      case "en-XA":
+        return `[Ƒééðƀáçķ ƒöŕ Îñƒîñîţáŕý'š ɱáķéŕ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Feedback for Infinitary's maker‬`;
+    }
+    return `Feedback for Infinitary's maker`;
   }
   function fileAdd() {
     switch (currentLanguage()) {
@@ -188312,31 +188407,160 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${task} is with your first mate already: it does the work with its own tools, so no crewmate starts it.`;
   }
+  function taskStatusComputerCatchingUp(input2) {
+    const computer = input2.computer;
+    const time2 = input2.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اللحاق بما فات منذ ${time2}: ${computer}`;
+      case "de":
+        return `Holt Verpasstes seit ${time2} nach: ${computer}`;
+      case "es":
+        return `Poniéndose al día desde ${time2}: ${computer}`;
+      case "fr":
+        return `Rattrapage depuis ${time2} : ${computer}`;
+      case "ja":
+        return `見逃した変更を ${time2} から取り込み中：${computer}`;
+      case "ko":
+        return `${time2}부터 따라잡는 중: ${computer}`;
+      case "pt-BR":
+        return `Recuperando o atraso desde ${time2}: ${computer}`;
+      case "ru":
+        return `Загрузка пропущенного с ${time2}: ${computer}`;
+      case "vi":
+        return `Đang cập nhật phần đã lỡ từ ${time2}: ${computer}`;
+      case "zh-Hans":
+        return `自 ${time2} 起正在补上错过的更改：${computer}`;
+      case "zh-Hant":
+        return `從 ${time2} 起正在補上錯過的變更：${computer}`;
+      case "en-XA":
+        return `[Çáţçĥîñĝ ûþ ŵîţĥ ${computer} šîñçé ${time2} ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Catching up with ‬${computer}‮ since ‬${time2}`;
+    }
+    return `Catching up with ${computer} since ${time2}`;
+  }
+  function taskStatusComputerConnecting(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${computer} قيد الاتصال`;
+      case "de":
+        return `Verbindet sich: ${computer}`;
+      case "es":
+        return `Se está conectando: ${computer}`;
+      case "fr":
+        return `Connexion en cours : ${computer}`;
+      case "ja":
+        return `接続中：${computer}`;
+      case "ko":
+        return `연결하는 중: ${computer}`;
+      case "pt-BR":
+        return `${computer} está se conectando`;
+      case "ru":
+        return `Подключается: ${computer}`;
+      case "vi":
+        return `Đang kết nối: ${computer}`;
+      case "zh-Hans":
+        return `正在连接：${computer}`;
+      case "zh-Hant":
+        return `正在連線：${computer}`;
+      case "en-XA":
+        return `[${computer} îš çöññéçţîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ is connecting‬`;
+    }
+    return `${computer} is connecting`;
+  }
+  function taskStatusComputerNoNewWork(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${computer} لا يقبل عملًا جديدًا`;
+      case "de":
+        return `Nimmt keine neue Arbeit an: ${computer}`;
+      case "es":
+        return `No acepta trabajo nuevo: ${computer}`;
+      case "fr":
+        return `N’accepte pas de nouveau travail : ${computer}`;
+      case "ja":
+        return `新しい作業を受け付けていません：${computer}`;
+      case "ko":
+        return `새 작업을 받지 않음: ${computer}`;
+      case "pt-BR":
+        return `${computer} não aceita trabalho novo`;
+      case "ru":
+        return `Не берёт новую работу: ${computer}`;
+      case "vi":
+        return `Không nhận công việc mới: ${computer}`;
+      case "zh-Hans":
+        return `不接受新工作：${computer}`;
+      case "zh-Hant":
+        return `不接受新工作：${computer}`;
+      case "en-XA":
+        return `[${computer} ţáķéš ñö ñéŵ ŵöŕķ ~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ takes no new work‬`;
+    }
+    return `${computer} takes no new work`;
+  }
+  function taskStatusComputerOutOfReach(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${computer} خارج المتناول`;
+      case "de":
+        return `Außer Reichweite: ${computer}`;
+      case "es":
+        return `Fuera de alcance: ${computer}`;
+      case "fr":
+        return `Hors de portée : ${computer}`;
+      case "ja":
+        return `連絡がつきません：${computer}`;
+      case "ko":
+        return `연락 닿지 않음: ${computer}`;
+      case "pt-BR":
+        return `${computer} está fora de alcance`;
+      case "ru":
+        return `Вне досягаемости: ${computer}`;
+      case "vi":
+        return `Ngoài tầm với: ${computer}`;
+      case "zh-Hans":
+        return `无法联系：${computer}`;
+      case "zh-Hant":
+        return `連絡不上：${computer}`;
+      case "en-XA":
+        return `[${computer} îš öûţ öƒ ŕéáçĥ ~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ is out of reach‬`;
+    }
+    return `${computer} is out of reach`;
+  }
   function taskStatusComputerRestarting(input2) {
     const computer = input2.computer;
     switch (currentLanguage()) {
       case "ar":
         return `${computer} قيد إعادة التشغيل`;
       case "de":
-        return `${computer} wird neu gestartet`;
+        return `Wird neu gestartet: ${computer}`;
       case "es":
-        return `${computer} se está reiniciando`;
+        return `Se está reiniciando: ${computer}`;
       case "fr":
-        return `${computer} redémarre`;
+        return `Redémarrage en cours : ${computer}`;
       case "ja":
-        return `${computer} は再起動中`;
+        return `再起動中：${computer}`;
       case "ko":
-        return `${computer} 다시 시작하는 중`;
+        return `다시 시작하는 중: ${computer}`;
       case "pt-BR":
         return `${computer} está reiniciando`;
       case "ru":
-        return `Компьютер ${computer} перезапускается`;
+        return `Перезапускается: ${computer}`;
       case "vi":
-        return `${computer} đang khởi động lại`;
+        return `Đang khởi động lại: ${computer}`;
       case "zh-Hans":
-        return `${computer} 正在重启`;
+        return `正在重启：${computer}`;
       case "zh-Hant":
-        return `${computer} 正在重新啟動`;
+        return `正在重新啟動：${computer}`;
       case "en-XA":
         return `[${computer} îš ŕéšţáŕţîñĝ ~~~~~]`;
       case "ar-XB":
@@ -188350,25 +188574,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `${computer} قيد التحديث`;
       case "de":
-        return `${computer} wird aktualisiert`;
+        return `Wird aktualisiert: ${computer}`;
       case "es":
-        return `${computer} se está actualizando`;
+        return `Se está actualizando: ${computer}`;
       case "fr":
-        return `${computer} se met à jour`;
+        return `Mise à jour en cours : ${computer}`;
       case "ja":
-        return `${computer} は更新中`;
+        return `更新中：${computer}`;
       case "ko":
-        return `${computer} 업데이트 중`;
+        return `업데이트 중: ${computer}`;
       case "pt-BR":
         return `${computer} está atualizando`;
       case "ru":
-        return `Компьютер ${computer} обновляется`;
+        return `Обновляется: ${computer}`;
       case "vi":
-        return `${computer} đang cập nhật`;
+        return `Đang cập nhật: ${computer}`;
       case "zh-Hans":
-        return `${computer} 正在更新`;
+        return `正在更新：${computer}`;
       case "zh-Hant":
-        return `${computer} 正在更新`;
+        return `正在更新：${computer}`;
       case "en-XA":
         return `[${computer} îš ûþðáţîñĝ ~~~~]`;
       case "ar-XB":
@@ -200389,6 +200613,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardRecordYouSaid,
     cardReplyHint,
     cardRequiredActionCrewBrowser,
+    cardRequiredActionNothingMerged,
+    cardRequiredActionTagFound,
     cardRequiredActionWaits,
     cardRequiredActionsLead,
     cardReviewFinding,
@@ -201362,6 +201588,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedbackStripIdea,
     feedbackStripNoAccount,
     feedbackSubmitButton,
+    feedbackTaskTitle,
     fileAdd,
     fileCancel,
     fileDropHere,
@@ -204992,6 +205219,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskRecordLeftBacklogHeldYou,
     taskStartWaitsTag,
     taskStartWithFirstmate,
+    taskStatusComputerCatchingUp,
+    taskStatusComputerConnecting,
+    taskStatusComputerNoNewWork,
+    taskStatusComputerOutOfReach,
     taskStatusComputerRestarting,
     taskStatusComputerUpdating,
     taskStatusFirstmateOnStart,
@@ -206116,6 +206347,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardRecordYouSaid": [],
     "cardReplyHint": [],
     "cardRequiredActionCrewBrowser": [],
+    "cardRequiredActionNothingMerged": ["task"],
+    "cardRequiredActionTagFound": ["tag"],
     "cardRequiredActionWaits": ["task"],
     "cardRequiredActionsLead": [],
     "cardReviewFinding": [],
@@ -207089,6 +207322,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedbackStripIdea": [],
     "feedbackStripNoAccount": [],
     "feedbackSubmitButton": [],
+    "feedbackTaskTitle": [],
     "fileAdd": [],
     "fileCancel": ["name"],
     "fileDropHere": [],
@@ -210719,6 +210953,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskRecordLeftBacklogHeldYou": [],
     "taskStartWaitsTag": ["task"],
     "taskStartWithFirstmate": ["task"],
+    "taskStatusComputerCatchingUp": ["computer", "time"],
+    "taskStatusComputerConnecting": ["computer"],
+    "taskStatusComputerNoNewWork": ["computer"],
+    "taskStatusComputerOutOfReach": ["computer"],
     "taskStatusComputerRestarting": ["computer"],
     "taskStatusComputerUpdating": ["computer"],
     "taskStatusFirstmateOnStart": [],
@@ -211749,6 +211987,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      */
     moved: number().int().nonnegative().optional()
   });
+  const planEventSchema = object({
+    integration: string().trim().min(1).max(100),
+    event: string().trim().min(1).max(100),
+    filter: record(string(), string().max(500)).optional(),
+    why: string().trim().min(1).max(120)
+  });
   const whyOnlyYou = string().trim().min(1).max(100).regex(/^[^\r\n\u2028\u2029]+$/);
   const requiredActionWhenSchema = object({
     question: string().min(1).max(64),
@@ -211781,11 +212025,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * The host of the website the step is done on, such as play.google.com: its card then offers
      * to hand the step to a task's browser (docs/required-actions.md, "A step on a website").
      */
-    site: string().max(253).regex(/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/).optional()
+    site: string().max(253).regex(/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/).optional(),
+    /**
+     * A plan card's step whose card waits for this outside event too, as a part's start can
+     * (docs/required-actions.md, "A step's waits"); start_plan watches for it.
+     */
+    waits_for: planEventSchema.optional()
   });
   const requiredActionsSchema = array(requiredActionSchema).max(20);
   const newRequiredActionSchema = requiredActionSchema.extend({ whyOnlyYou });
-  array(newRequiredActionSchema.omit({ when: true })).max(20);
+  array(newRequiredActionSchema.omit({ when: true, waits_for: true })).max(20);
   const declarationPrerequisites = requiredActionSchema.shape.prerequisites.default([]);
   array(newRequiredActionSchema.extend({ prerequisites: declarationPrerequisites })).max(20);
   array(requiredActionSchema.extend({ prerequisites: declarationPrerequisites })).max(20);
@@ -211829,7 +212078,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     presentedGeneration: number().int().nonnegative(),
     activatedAt: number(),
     completedAt: number().optional(),
-    cancelledReason: string().optional()
+    cancelledReason: string().optional(),
+    /**
+     * The tag found holding the work a step waited for, kept when its card went up, with the
+     * expression and merges it answered for (`TaskGraph.tagInputs`; docs/required-actions.md,
+     * "A step's waits").
+     */
+    tag: object({ name: string(), inputs: string() }).optional()
   });
   const requiredActionStatusSchema = object({
     cardId: string(),
@@ -215346,6 +215601,7 @@ ${FRAME_TAG_SCRIPT}
       openEntry(reference);
     }
   }, true);`;
+  const DIAGRAM_WORDS_WAIT_MS = 500;
   const FRAME_PICTURE_SCRIPT = `  var STRIP_SHOWN = ${PICTURE_STRIP_SHOWN};
   function groupPictures(group) {
     var pictures = [];
@@ -215540,6 +215796,8 @@ ${FRAME_TAG_SCRIPT}
   // drawn the width of what holds it. A small mark beside words, a drawing
   // inside a control and one in a caption are not diagrams.
   var DRAWING_CONTROL = PICTURE_CONTROL + ", input, select, textarea, figcaption, [data-inf-tradeoff-pick]";
+  // A diagram's words: its drawn text, or an HTML text box inside it.
+  var DRAWING_WORDS = "text, foreignObject";
   function outermostDrawing(element) {
     var drawing = element && element.closest ? element.closest("svg") : null;
     while (drawing && drawing.parentElement && drawing.parentElement.closest("svg")) {
@@ -215639,6 +215897,31 @@ ${FRAME_TAG_SCRIPT}
   function openDrawing(drawing) {
     post({ type: "image", index: 0, pictures: [drawingPicture(drawing)] });
   }
+  // A mouse click on a diagram's words opens it only once a second click,
+  // which would select them, has had its time (outside issue #466): a press,
+  // the frame's focus leaving, or words selected meanwhile keep it shut.
+  var wordsWait = null;
+  function stopWaitingOnWords() {
+    clearTimeout(wordsWait);
+    wordsWait = null;
+  }
+  function openAfterWords(drawing) {
+    stopWaitingOnWords();
+    var was = getSelection();
+    var ends = [was.anchorNode, was.anchorOffset, was.focusNode, was.focusOffset];
+    wordsWait = setTimeout(function () {
+      wordsWait = null;
+      var now = getSelection();
+      var moved = [now.anchorNode, now.anchorOffset, now.focusNode, now.focusOffset].some(function (end, at) {
+        return end !== ends[at];
+      });
+      if (moved && String(now)) return;
+      if (drawing.isConnected) openDrawing(drawing);
+    }, ${DIAGRAM_WORDS_WAIT_MS});
+  }
+  window.addEventListener("blur", function (event) {
+    if (event.target === window) stopWaitingOnWords();
+  });
   function tagPictures() {
     decorateSounds();
     if (!caps.pictures || !document.body) return;
@@ -217149,19 +217432,27 @@ ${FRAME_PRESS_SCRIPT}
     return ends.some(function (end, at) { return end !== pressed.ends[at]; });
   }
   document.addEventListener("pointerdown", function (event) {
+    stopWaitingOnWords();
     var mouse = event.pointerType === "mouse";
     var drawing = mouse && event.isTrusted && event.button === 0 && caps.pictures && !event.target.closest?.(DRAWING_CONTROL)
       ? outermostDrawing(event.target) : null;
     pressed = {
       ends: selectionEnds(getSelection()), x: event.clientX, y: event.clientY, mouse: mouse,
-      drag: isDiagram(drawing) ? { drawing: drawing, pointer: event.pointerId, range: null, backward: false } : null
+      drag: isDiagram(drawing)
+        ? { drawing: drawing, pointer: event.pointerId, range: null, backward: false, overWords: !!event.target.closest(DRAWING_WORDS) }
+        : null
     };
   }, true);
-  // Chromium can clear an SVG text selection when the mouse reaches a shape past the label.
-  // Keep the range while it is visible, and restore it before annotation reads the release.
+  // Past the label, on a shape, Chromium may clear an SVG text selection or move its moving end to
+  // other words in the box, such as the heading above. It extends the selection only after a move's
+  // event, so the range an event reads is the last move's: keep it when that move was over words,
+  // and put it back at a release on a shape, before annotation reads the release.
   document.addEventListener("pointermove", function (event) {
     var drag = pressed.drag;
     if (!drag || !event.isTrusted || event.pointerId !== drag.pointer || event.buttons !== 1) return;
+    var overWords = drag.overWords;
+    drag.overWords = !!(event.target.closest && event.target.closest(DRAWING_WORDS));
+    if (!overWords) return;
     var selection = getSelection();
     if (selection.isCollapsed || !selectionMoved(selectionEnds(selection))) return;
     var range = selection.getRangeAt(0);
@@ -217181,10 +217472,10 @@ ${FRAME_PRESS_SCRIPT}
     pressed.drag = null;
     var range = drag.range;
     if (!range || range.collapsed || !movedFromPress(event) || !event.target.closest
-      || event.target.closest("text, foreignObject, " + DRAWING_CONTROL)
+      || event.target.closest(DRAWING_WORDS + ", " + DRAWING_CONTROL)
       || outermostDrawing(event.target) !== drag.drawing) return;
     var selection = getSelection();
-    if (!selection.isCollapsed || !drag.drawing.contains(range.startContainer) || !drag.drawing.contains(range.endContainer)) return;
+    if (!drag.drawing.contains(range.startContainer) || !drag.drawing.contains(range.endContainer)) return;
     var start = [range.startContainer, range.startOffset], end = [range.endContainer, range.endOffset];
     selection.setBaseAndExtent(...(drag.backward ? end.concat(start) : start.concat(end)));
   }, true);
@@ -217253,6 +217544,12 @@ ${FRAME_PRESS_SCRIPT}
         // The browser sends a drag's release to the drawing both ends sit in as a click: words that press selected stay, and nothing opens.
         // Words selected before it do not count.
         if (selecting && String(getSelection())) return;
+        // A mouse click on its words may be the first of a double- or triple-click that selects them.
+        // A finger's tap and a script's click, which counts no clicks, open it at once.
+        if (pressed.mouse && event.detail > 0 && target.closest(DRAWING_WORDS)) {
+          if (event.detail === 1) openAfterWords(drawing);
+          return;
+        }
         openDrawing(drawing);
         return;
       }
@@ -217375,7 +217672,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-WUIM32dPnQeY/mxQwQRv3zm+TkvmA0O8iAxb9F82M0A=";
+  const FRAME_BRIDGE_SHA256 = "sha256-H4Cr2pxy1WxS/ALS2+baYQil5JKS7Db4r3qcMqxsc78=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";
@@ -232380,7 +232677,10 @@ ${startersHtml()}`;
     const updating = task.place?.reach !== void 0 && task.place.updating === true;
     const catchingUpSince = task.place?.reach === "in-reach" && !updating ? task.place.catchingUpSince : void 0;
     const away = task.place?.reach !== void 0 && (task.place.reach !== "in-reach" || catchingUpSince !== void 0 || updating) ? task.place.name : null;
-    const awayWords = updating ? task.place?.restarting ? taskStatusComputerRestarting({ computer: away ?? "" }) : taskStatusComputerUpdating({ computer: away ?? "" }) : catchingUpSince !== void 0 ? `Catching up with ${away} since ${waitRecordedTime(catchingUpSince, now)}` : connecting ? `${away} is connecting` : task.place?.noNewWork ? `${away} takes no new work` : `${away} is out of reach`;
+    const awayWords = updating ? task.place?.restarting ? taskStatusComputerRestarting({ computer: away ?? "" }) : taskStatusComputerUpdating({ computer: away ?? "" }) : catchingUpSince !== void 0 ? taskStatusComputerCatchingUp({
+      computer: away ?? "",
+      time: waitRecordedTime(catchingUpSince, now)
+    }) : connecting ? taskStatusComputerConnecting({ computer: away ?? "" }) : task.place?.noNewWork ? taskStatusComputerNoNewWork({ computer: away ?? "" }) : taskStatusComputerOutOfReach({ computer: away ?? "" });
     const awayReading = (mark, reason2) => ({
       ...reading(mark, reason2 ?? awayWords),
       ...updating || connecting || catchingUpSince !== void 0 ? {} : { outOfReach: true }
@@ -232789,6 +233089,11 @@ ${startersHtml()}`;
   const taskPlaceSchema = object({
     name: string(),
     where: string(),
+    said: object({
+      /** A computer's own name stays as it is; another user of this one is a message. */
+      name: union([string(), saidPartSchema]),
+      where: saidPartSchema
+    }).optional(),
     /** The core's one reach reading; absent on a historical task place. */
     reach: computerReachSchema.optional(),
     /** Connected on an older app, so it takes no new work until updated. */
@@ -234922,7 +235227,17 @@ ${startersHtml()}`;
   function cardMerges(card) {
     return card?.actions.some((action) => mergeEffectOf(action) !== void 0) ?? false;
   }
+  function wordedTaskPlace(task) {
+    if (!task.place?.said) return task;
+    const { said, ...place } = task.place;
+    const name = typeof said.name === "string" ? said.name : wordSaid(said.name);
+    return {
+      ...task,
+      place: { ...place, name: name ?? place.name, where: wordSaid(said.where) ?? place.where }
+    };
+  }
   function presentTask(task, cards) {
+    task = wordedTaskPlace(task);
     const associated = (card) => card.taskId === task.id || card.id === task.waitingCardId;
     const authorWorking = task.status === "active" && (task.workPosture?.state === "active" || !task.workPosture && task.activity === "running" || cards.some((card) => associated(card) && card.awaiting === "answer"));
     const minimized = authorWorking ? void 0 : cards.find((card) => card.minimized && associated(card));

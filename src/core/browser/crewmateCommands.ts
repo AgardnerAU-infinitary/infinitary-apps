@@ -110,6 +110,13 @@ export type BrowserAnswer = {
   text: string;
   image?: { data: string; mimeType: "image/png" };
   refused?: "refused" | "invalid";
+  /**
+   * A refusal only because the captain holds the browser or was asked to
+   * (`BrowserControl.held`): the command did nothing, so a kept one is run
+   * again rather than served once control may have come back
+   * (docs/axi-commands.md, "A shell's limit").
+   */
+  held?: "waiting" | "captain";
   page?: BrowserPageFacts;
   body?: string;
   next?: string[];
@@ -124,6 +131,11 @@ export type BrowserAnswer = {
 /** A refusal: the words say why nothing was done, and what to do instead. */
 export function refused(text: string): BrowserAnswer {
   return { text, refused: "refused" };
+}
+
+/** A refusal because of who holds the browser, typed so nothing reads its words. */
+export function heldRefusal(text: string, held: "waiting" | "captain"): BrowserAnswer {
+  return { text, refused: "refused", held };
 }
 
 /** An ask that cannot be carried out as given: the words say how to ask. */

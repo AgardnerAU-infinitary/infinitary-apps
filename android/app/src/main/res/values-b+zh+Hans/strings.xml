@@ -1038,6 +1038,8 @@
     <string name="cardRecordYouSaid">你说了</string>
     <string name="cardReplyHint">还有要补充的吗？</string>
     <string name="cardRequiredActionCrewBrowser">在船员的浏览器中完成</string>
+    <string name="cardRequiredActionNothingMerged">%1$s 未合并就已关闭，因此不会有标签包含它的工作。</string>
+    <string name="cardRequiredActionTagFound">标签 %1$s 已包含此步骤等待的工作。</string>
     <string name="cardRequiredActionWaits">%1$s 正在等待此步骤。</string>
     <string name="cardRequiredActionsLead">合并之后，你需要……</string>
     <string name="cardReviewFinding">审查发现</string>
@@ -2059,6 +2061,7 @@
     <string name="feedbackStripIdea">一个新想法</string>
     <string name="feedbackStripNoAccount">点击之前不会发送任何内容。它以你的 GitHub 账户发布。</string>
     <string name="feedbackSubmitButton">提交反馈</string>
+    <string name="feedbackTaskTitle">给 Infinitary 开发者的反馈</string>
     <string name="fileAdd">添加文件</string>
     <string name="fileCancel">取消准备 %1$s</string>
     <string name="fileDropHere">拖放文件以添加</string>
@@ -3764,10 +3767,10 @@
     <string name="phoneTaskChangeRefused">你的电脑无法进行这项更改。</string>
     <string name="phoneTaskFactsAnswerReady">回答已就绪</string>
     <string name="phoneTaskFactsAnswerReadyWaiting">回答已就绪 · 已等待 %1$s</string>
-    <string name="phoneTaskFactsAwayConnecting">%1$s 正在连接</string>
-    <string name="phoneTaskFactsAwayNoNewWork">%1$s 不接受新工作</string>
-    <string name="phoneTaskFactsAwayOutOfReach">%1$s 无法联系</string>
-    <string name="phoneTaskFactsAwayUpdating">%1$s 正在更新</string>
+    <string name="phoneTaskFactsAwayConnecting">正在连接：%1$s</string>
+    <string name="phoneTaskFactsAwayNoNewWork">不接受新工作：%1$s</string>
+    <string name="phoneTaskFactsAwayOutOfReach">无法联系：%1$s</string>
+    <string name="phoneTaskFactsAwayUpdating">正在更新：%1$s</string>
     <string name="phoneTaskFactsBlockedByAnother">被另一个任务阻挡</string>
     <string name="phoneTaskFactsChangeBranch">分支</string>
     <string name="phoneTaskFactsChangePull">拉取请求</string>
@@ -7154,8 +7157,12 @@
     <string name="taskRecordLeftBacklogHeldYou">你从待办列表中重新开始了这个任务。应用在它的回合中意外停止了两次，所以这个回合会一直暂停，直到你的大副给它指引、重新开始它或移走它。</string>
     <string name="taskStartWaitsTag">暂时无法开始 %1$s：当其项目的某个标签包含它所等待的全部已合并工作时，它才会开始。</string>
     <string name="taskStartWithFirstmate">%1$s 已交给你的大副：它用自己的工具完成这项工作，所以不会有船员开始它。</string>
-    <string name="taskStatusComputerRestarting">%1$s 正在重启</string>
-    <string name="taskStatusComputerUpdating">%1$s 正在更新</string>
+    <string name="taskStatusComputerCatchingUp">自 %2$s 起正在补上错过的更改：%1$s</string>
+    <string name="taskStatusComputerConnecting">正在连接：%1$s</string>
+    <string name="taskStatusComputerNoNewWork">不接受新工作：%1$s</string>
+    <string name="taskStatusComputerOutOfReach">无法联系：%1$s</string>
+    <string name="taskStatusComputerRestarting">正在重启：%1$s</string>
+    <string name="taskStatusComputerUpdating">正在更新：%1$s</string>
     <string name="taskStatusFirstmateOnStart">按下开始后由你的大副处理</string>
     <string name="taskStatusStoppedByCrewmate">由它的船员停止 · %1$s</string>
     <string name="taskStatusStoppedByReview">由它的审查 %1$s 停止 · %2$s</string>

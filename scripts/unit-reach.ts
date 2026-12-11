@@ -74,6 +74,33 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
     ],
   },
   {
+    owns: (path) =>
+      path === "src/core/helper/sessionHost.ts" || path === "src/core/helper/sessionHostOutbox.ts",
+    readers: [
+      "src/core/helper/sessionHost.test.ts",
+      "src/core/helper/sessionHostCardFiles.test.ts",
+      "src/core/helper/sessionHostDeadlines.test.ts",
+      "src/core/helper/sessionHostOutbox.test.ts",
+      "src/core/helper/sessionHostRestarts.test.ts",
+      "src/core/helper/sessionHostUpdateSave.test.ts",
+      "src/core/placed/placedUpdateSave.test.ts",
+    ],
+  },
+  {
+    owns: (path) =>
+      path === "src/core/orchestrator/crewHandover.ts" ||
+      path === "src/core/orchestrator/crewSessions.ts",
+    readers: [
+      "src/core/orchestrator/attachedFiles.test.ts",
+      "src/core/orchestrator/crewSessions.lifecycle.test.ts",
+      "src/core/orchestrator/crewSteer.pictures.test.ts",
+      "src/core/orchestrator/crewSteer.test.ts",
+      "src/core/orchestrator/handedResult.test.ts",
+      "src/core/placed/placedCallbacks.test.ts",
+      "src/core/placed/placedOutside.test.ts",
+    ],
+  },
+  {
     owns: (path) => path.startsWith("src/shared/channels/"),
     readers: ["src/shared/actions.test.ts", "src/shared/ipc.test.ts"],
   },

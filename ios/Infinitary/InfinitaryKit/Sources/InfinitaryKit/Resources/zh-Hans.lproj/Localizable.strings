@@ -889,6 +889,8 @@
 "cardRecordYouSaid" = "你说了";
 "cardReplyHint" = "还有要补充的吗？";
 "cardRequiredActionCrewBrowser" = "在船员的浏览器中完成";
+"cardRequiredActionNothingMerged" = "%1$@ 未合并就已关闭，因此不会有标签包含它的工作。";
+"cardRequiredActionTagFound" = "标签 %1$@ 已包含此步骤等待的工作。";
 "cardRequiredActionWaits" = "%1$@ 正在等待此步骤。";
 "cardRequiredActionsLead" = "合并之后，你需要……";
 "cardReviewFinding" = "审查发现";
@@ -1838,6 +1840,7 @@
 "feedbackStripIdea" = "一个新想法";
 "feedbackStripNoAccount" = "点击之前不会发送任何内容。它以你的 GitHub 账户发布。";
 "feedbackSubmitButton" = "提交反馈";
+"feedbackTaskTitle" = "给 Infinitary 开发者的反馈";
 "fileAdd" = "添加文件";
 "fileCancel" = "取消准备 %1$@";
 "fileDropHere" = "拖放文件以添加";
@@ -3366,10 +3369,10 @@
 "phoneTaskChangeRefused" = "你的电脑无法进行这项更改。";
 "phoneTaskFactsAnswerReady" = "回答已就绪";
 "phoneTaskFactsAnswerReadyWaiting" = "回答已就绪 · 已等待 %1$@";
-"phoneTaskFactsAwayConnecting" = "%1$@ 正在连接";
-"phoneTaskFactsAwayNoNewWork" = "%1$@ 不接受新工作";
-"phoneTaskFactsAwayOutOfReach" = "%1$@ 无法联系";
-"phoneTaskFactsAwayUpdating" = "%1$@ 正在更新";
+"phoneTaskFactsAwayConnecting" = "正在连接：%1$@";
+"phoneTaskFactsAwayNoNewWork" = "不接受新工作：%1$@";
+"phoneTaskFactsAwayOutOfReach" = "无法联系：%1$@";
+"phoneTaskFactsAwayUpdating" = "正在更新：%1$@";
 "phoneTaskFactsBlockedByAnother" = "被另一个任务阻挡";
 "phoneTaskFactsChangeBranch" = "分支";
 "phoneTaskFactsChangePull" = "拉取请求";
@@ -6465,8 +6468,12 @@
 "taskRecordLeftBacklogHeldYou" = "你从待办列表中重新开始了这个任务。应用在它的回合中意外停止了两次，所以这个回合会一直暂停，直到你的大副给它指引、重新开始它或移走它。";
 "taskStartWaitsTag" = "暂时无法开始 %1$@：当其项目的某个标签包含它所等待的全部已合并工作时，它才会开始。";
 "taskStartWithFirstmate" = "%1$@ 已交给你的大副：它用自己的工具完成这项工作，所以不会有船员开始它。";
-"taskStatusComputerRestarting" = "%1$@ 正在重启";
-"taskStatusComputerUpdating" = "%1$@ 正在更新";
+"taskStatusComputerCatchingUp" = "自 %2$@ 起正在补上错过的更改：%1$@";
+"taskStatusComputerConnecting" = "正在连接：%1$@";
+"taskStatusComputerNoNewWork" = "不接受新工作：%1$@";
+"taskStatusComputerOutOfReach" = "无法联系：%1$@";
+"taskStatusComputerRestarting" = "正在重启：%1$@";
+"taskStatusComputerUpdating" = "正在更新：%1$@";
 "taskStatusFirstmateOnStart" = "按下开始后由你的大副处理";
 "taskStatusStoppedByCrewmate" = "由它的船员停止 · %1$@";
 "taskStatusStoppedByReview" = "由它的审查 %1$@ 停止 · %2$@";

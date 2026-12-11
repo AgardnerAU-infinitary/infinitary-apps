@@ -504,6 +504,7 @@ Its actions are Run its checks (the default), Ask for changes and Not now.
 The maintainer's click on Run its checks is the yes for those runs: the crewmate approves each run waiting on the version the card showed (`POST /repos/{owner}/{repo}/actions/runs/{run_id}/approve`) and nothing else, and a newer push needs a new review and a new card.
 While a run of the project's own batch (a branch named `infinitary-batch/...`) or of its alpha release (`release.yml`) is queued or in progress, the crewmate watches that run with `read_workflow` and approves only once it ends, so those checks still finish first.
 It then waits for the runs: once every check passed it shows a merge card with `asks_first`; a check that fails because of the change sends the pull request back to its author ("Check starts"), and the crewmate reports that and stops.
+A failed or cancelled check on a version whose runs the maintainer allowed is rerun on its own, up to 3 times per version and asking nothing, once any batch or alpha run of the project's own has ended (the maintainer's direction `d:d-m261wr`); each rerun still names its failing test's owner, and a new version, or a change in what runs, still asks.
 On Ask for changes, the crewmate asks what the author should change, shows that as a `changes-requested` reply on a card, and sends it only on their click.
 On Not now, it approves and sends nothing, and reports the version it showed; the proposer reads that report with `tasks` and files no review for that same version again before the next day's first round.
 

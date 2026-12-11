@@ -284,6 +284,9 @@ export const FAR_LINUX_JOURNEYS = [
  *   in a trial or batch, against about half of it on the project's Mac; the
  *   quiet messages journey reached the limit in batch #805. A serial desktop
  *   journey on a guest that is not overloaded gets no load-clock allowance.
+ * An outside contributor's pull request reaches none of the project's Macs, so
+ * its run leaves that group to the batch its merge click puts it in
+ * (contributors.yml).
  */
 export const PROJECT_MAC_JOURNEYS = [
   "agent-hover-sidebar.spec.ts",

@@ -1185,6 +1185,8 @@
     <string name="cardRecordYouSaid">Вы сказали</string>
     <string name="cardReplyHint">что-нибудь добавить?</string>
     <string name="cardRequiredActionCrewBrowser">Сделать в браузере экипажа</string>
+    <string name="cardRequiredActionNothingMerged">Задача «%1$s» закрыта без слияния, поэтому её работа не войдёт ни в один тег.</string>
+    <string name="cardRequiredActionTagFound">Тег %1$s содержит работу, которой ждал этот шаг.</string>
     <string name="cardRequiredActionWaits">Этого шага ждёт задача «%1$s».</string>
     <string name="cardRequiredActionsLead">После слияния вам нужно…</string>
     <string name="cardReviewFinding">Замечание ревью</string>
@@ -2278,6 +2280,7 @@
     <string name="feedbackStripIdea">Новая идея</string>
     <string name="feedbackStripNoAccount">До вашего нажатия ничего не отправляется. Публикация пойдёт от вашего аккаунта GitHub.</string>
     <string name="feedbackSubmitButton">Отправить отзыв</string>
+    <string name="feedbackTaskTitle">Отзыв для создателя Infinitary</string>
     <string name="fileAdd">Добавить файлы</string>
     <string name="fileCancel">Отменить подготовку файла %1$s</string>
     <string name="fileDropHere">Отпустите файлы, чтобы добавить их</string>
@@ -4160,10 +4163,10 @@
     <string name="phoneTaskChangeRefused">Ваш компьютер не смог внести это изменение.</string>
     <string name="phoneTaskFactsAnswerReady">Ответ готов</string>
     <string name="phoneTaskFactsAnswerReadyWaiting">Ответ готов · ждёт %1$s</string>
-    <string name="phoneTaskFactsAwayConnecting">Компьютер %1$s подключается</string>
-    <string name="phoneTaskFactsAwayNoNewWork">Компьютер %1$s не берёт новую работу</string>
-    <string name="phoneTaskFactsAwayOutOfReach">Компьютер %1$s вне досягаемости</string>
-    <string name="phoneTaskFactsAwayUpdating">Компьютер %1$s обновляется</string>
+    <string name="phoneTaskFactsAwayConnecting">Подключается: %1$s</string>
+    <string name="phoneTaskFactsAwayNoNewWork">Не берёт новую работу: %1$s</string>
+    <string name="phoneTaskFactsAwayOutOfReach">Вне досягаемости: %1$s</string>
+    <string name="phoneTaskFactsAwayUpdating">Обновляется: %1$s</string>
     <string name="phoneTaskFactsBlockedByAnother">Заблокирована другой задачей</string>
     <string name="phoneTaskFactsChangeBranch">Ветка</string>
     <string name="phoneTaskFactsChangePull">Пул-реквест</string>
@@ -7841,8 +7844,12 @@
     <string name="taskRecordLeftBacklogHeldYou">Вы снова запустили эту задачу из бэклога. Приложение дважды неожиданно остановилось во время её хода, поэтому ход задержан, пока ваш старпом не направит её, не перезапустит или не перенесёт.</string>
     <string name="taskStartWaitsTag">Пока нельзя запустить задачу %1$s: она запустится, как только один из тегов её проекта будет содержать всю слитую работу, которую она ждёт.</string>
     <string name="taskStartWithFirstmate">Задача %1$s уже у вашего старпома: он делает работу своими инструментами, поэтому член экипажа её не запускает.</string>
-    <string name="taskStatusComputerRestarting">Компьютер %1$s перезапускается</string>
-    <string name="taskStatusComputerUpdating">Компьютер %1$s обновляется</string>
+    <string name="taskStatusComputerCatchingUp">Загрузка пропущенного с %2$s: %1$s</string>
+    <string name="taskStatusComputerConnecting">Подключается: %1$s</string>
+    <string name="taskStatusComputerNoNewWork">Не берёт новую работу: %1$s</string>
+    <string name="taskStatusComputerOutOfReach">Вне досягаемости: %1$s</string>
+    <string name="taskStatusComputerRestarting">Перезапускается: %1$s</string>
+    <string name="taskStatusComputerUpdating">Обновляется: %1$s</string>
     <string name="taskStatusFirstmateOnStart">Ваш старпом сделает это, когда вы нажмёте «Запустить»</string>
     <string name="taskStatusStoppedByCrewmate">Остановлена членом экипажа · %1$s</string>
     <string name="taskStatusStoppedByReview">Остановлена ревью %1$s · %2$s</string>

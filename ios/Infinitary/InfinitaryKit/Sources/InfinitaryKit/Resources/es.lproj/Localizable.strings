@@ -889,6 +889,8 @@
 "cardRecordYouSaid" = "Dijiste";
 "cardReplyHint" = "¿algo que agregar?";
 "cardRequiredActionCrewBrowser" = "Hacerlo en el navegador de la tripulación";
+"cardRequiredActionNothingMerged" = "%1$@ se cerró sin fusionarse, así que ningún tag contendrá su trabajo.";
+"cardRequiredActionTagFound" = "El tag %1$@ contiene el trabajo que esperaba este paso.";
 "cardRequiredActionWaits" = "%1$@ espera este paso.";
 "cardRequiredActionsLead" = "Después de fusionar, tienes que…";
 "cardReviewFinding" = "Hallazgo de la revisión";
@@ -1838,6 +1840,7 @@
 "feedbackStripIdea" = "Una nueva idea";
 "feedbackStripNoAccount" = "No se envía nada antes de tu clic. Se publica con tu cuenta de GitHub.";
 "feedbackSubmitButton" = "Enviar comentarios";
+"feedbackTaskTitle" = "Comentarios para el creador de Infinitary";
 "fileAdd" = "Agregar archivos";
 "fileCancel" = "Cancelar la preparación de %1$@";
 "fileDropHere" = "Suelta archivos para agregarlos";
@@ -3366,10 +3369,10 @@
 "phoneTaskChangeRefused" = "Tu computadora no pudo hacer este cambio.";
 "phoneTaskFactsAnswerReady" = "Respuesta lista";
 "phoneTaskFactsAnswerReadyWaiting" = "Respuesta lista · esperando desde hace %1$@";
-"phoneTaskFactsAwayConnecting" = "%1$@ se está conectando";
-"phoneTaskFactsAwayNoNewWork" = "%1$@ no acepta trabajo nuevo";
-"phoneTaskFactsAwayOutOfReach" = "%1$@ está fuera de alcance";
-"phoneTaskFactsAwayUpdating" = "%1$@ se está actualizando";
+"phoneTaskFactsAwayConnecting" = "Se está conectando: %1$@";
+"phoneTaskFactsAwayNoNewWork" = "No acepta trabajo nuevo: %1$@";
+"phoneTaskFactsAwayOutOfReach" = "Fuera de alcance: %1$@";
+"phoneTaskFactsAwayUpdating" = "Se está actualizando: %1$@";
 "phoneTaskFactsBlockedByAnother" = "Bloqueada por otra tarea";
 "phoneTaskFactsChangeBranch" = "Rama";
 "phoneTaskFactsChangePull" = "Solicitud de incorporación de cambios";
@@ -6465,8 +6468,12 @@
 "taskRecordLeftBacklogHeldYou" = "Iniciaste esta tarea de nuevo desde tus pendientes. La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.";
 "taskStartWaitsTag" = "Todavía no se puede iniciar %1$@: se inicia cuando uno de los tags de su proyecto contiene todo el trabajo fusionado que espera.";
 "taskStartWithFirstmate" = "%1$@ ya está con tu primer oficial: hace el trabajo con sus propias herramientas, así que ningún tripulante la inicia.";
-"taskStatusComputerRestarting" = "%1$@ se está reiniciando";
-"taskStatusComputerUpdating" = "%1$@ se está actualizando";
+"taskStatusComputerCatchingUp" = "Poniéndose al día desde %2$@: %1$@";
+"taskStatusComputerConnecting" = "Se está conectando: %1$@";
+"taskStatusComputerNoNewWork" = "No acepta trabajo nuevo: %1$@";
+"taskStatusComputerOutOfReach" = "Fuera de alcance: %1$@";
+"taskStatusComputerRestarting" = "Se está reiniciando: %1$@";
+"taskStatusComputerUpdating" = "Se está actualizando: %1$@";
 "taskStatusFirstmateOnStart" = "Tu primer oficial la hace cuando pulsas Iniciar";
 "taskStatusStoppedByCrewmate" = "Detenida por su tripulante · %1$@";
 "taskStatusStoppedByReview" = "Detenida por su revisión %1$@ · %2$@";

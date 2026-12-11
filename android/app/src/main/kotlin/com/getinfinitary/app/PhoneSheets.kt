@@ -10,22 +10,26 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.window.DialogWindowProvider
 
 /**
  * A sheet, the fourth floating surface: Material 3's bottom sheet, which follows predictive back. Frosted, its window
  * blurs what lies behind it and its panel lets the blur through its tint; otherwise, and whenever Android turns window
- * blur off, it draws the solid panel. Escape from a keyboard closes it.
+ * blur off, it draws the solid panel. Escape from a keyboard closes it. A sheet with one thing to do (`onEnter`) does it on
+ * Enter or Space while the sheet itself holds focus, as the iPhone's keyboard owner does on Your computer in the sample.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,11 +37,16 @@ fun PhoneSheet(
     frosted: Boolean,
     onClose: () -> Unit,
     tall: Boolean = false,
+    onEnter: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val palette = LocalPalette.current
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = tall)
     val focus = remember { FocusRequester() }
+    // A key opening the sheet, such as Ctrl+I, leaves the phone in touch mode, where a button cannot take focus, so the
+    // sheet itself holds it until the first key; Enter or Space then still reaches the sheet's one thing to do.
+    val itself = remember { mutableStateOf(false) }
+    val holds = remember { mutableStateOf(false) }
     ModalBottomSheet(
         onDismissRequest = onClose,
         sheetState = state,
@@ -45,12 +54,21 @@ fun PhoneSheet(
         contentColor = palette.text,
         scrimColor = palette.background.copy(alpha = if (frosted) 0.2f else 0.45f),
         modifier = Modifier.onPreviewKeyEvent { event ->
-            if (event.type == KeyEventType.KeyDown && event.key == Key.Escape) { onClose(); true } else false
-        }.focusRequester(focus).focusable(),
+            when {
+                event.type != KeyEventType.KeyDown -> false
+                event.key == Key.Escape -> { onClose(); true }
+                onEnter != null && itself.value && (event.key == Key.Enter || event.key == Key.Spacebar) -> { onEnter(); true }
+                else -> false
+            }
+        }.onFocusChanged { itself.value = it.isFocused; holds.value = it.hasFocus }.focusRequester(focus).focusable(),
     ) {
         // The sheet's window takes the keys, but Compose hands a key only to a focused node: until something in the
-        // sheet holds focus, Escape would reach no one, so the sheet itself takes focus when it opens.
-        LaunchedEffect(focus) { focus.requestFocus() }
+        // sheet holds focus, Escape would reach no one, so the sheet itself takes focus when it opens. On a device its
+        // window takes focus a moment after the sheet composes and a focus asked before then can be lost, so the ask
+        // repeats once the window has focus; a control the content focused, such as Your computer's Leave the sample,
+        // keeps it.
+        val window = LocalWindowInfo.current
+        LaunchedEffect(focus, window.isWindowFocused) { if (!holds.value) runCatching { focus.requestFocus() } }
         SheetBlur(frosted)
         content()
     }

@@ -943,6 +943,8 @@ public enum PhoneMessages {
     public static func `cardRecordYouSaid`() -> String { PhoneWords.format("cardRecordYouSaid", []) }
     public static func `cardReplyHint`() -> String { PhoneWords.format("cardReplyHint", []) }
     public static func `cardRequiredActionCrewBrowser`() -> String { PhoneWords.format("cardRequiredActionCrewBrowser", []) }
+    public static func `cardRequiredActionNothingMerged`(`task`: String) -> String { PhoneWords.format("cardRequiredActionNothingMerged", [`task`]) }
+    public static func `cardRequiredActionTagFound`(`tag`: String) -> String { PhoneWords.format("cardRequiredActionTagFound", [`tag`]) }
     public static func `cardRequiredActionWaits`(`task`: String) -> String { PhoneWords.format("cardRequiredActionWaits", [`task`]) }
     public static func `cardRequiredActionsLead`() -> String { PhoneWords.format("cardRequiredActionsLead", []) }
     public static func `cardReviewFinding`() -> String { PhoneWords.format("cardReviewFinding", []) }
@@ -1916,6 +1918,7 @@ public enum PhoneMessages {
     public static func `feedbackStripIdea`() -> String { PhoneWords.format("feedbackStripIdea", []) }
     public static func `feedbackStripNoAccount`() -> String { PhoneWords.format("feedbackStripNoAccount", []) }
     public static func `feedbackSubmitButton`() -> String { PhoneWords.format("feedbackSubmitButton", []) }
+    public static func `feedbackTaskTitle`() -> String { PhoneWords.format("feedbackTaskTitle", []) }
     public static func `fileAdd`() -> String { PhoneWords.format("fileAdd", []) }
     public static func `fileCancel`(`name`: String) -> String { PhoneWords.format("fileCancel", [`name`]) }
     public static func `fileDropHere`() -> String { PhoneWords.format("fileDropHere", []) }
@@ -6699,6 +6702,10 @@ public enum PhoneMessages {
     public static func `taskRecordLeftBacklogHeldYou`() -> String { PhoneWords.format("taskRecordLeftBacklogHeldYou", []) }
     public static func `taskStartWaitsTag`(`task`: String) -> String { PhoneWords.format("taskStartWaitsTag", [`task`]) }
     public static func `taskStartWithFirstmate`(`task`: String) -> String { PhoneWords.format("taskStartWithFirstmate", [`task`]) }
+    public static func `taskStatusComputerCatchingUp`(`computer`: String, `time`: String) -> String { PhoneWords.format("taskStatusComputerCatchingUp", [`computer`, `time`]) }
+    public static func `taskStatusComputerConnecting`(`computer`: String) -> String { PhoneWords.format("taskStatusComputerConnecting", [`computer`]) }
+    public static func `taskStatusComputerNoNewWork`(`computer`: String) -> String { PhoneWords.format("taskStatusComputerNoNewWork", [`computer`]) }
+    public static func `taskStatusComputerOutOfReach`(`computer`: String) -> String { PhoneWords.format("taskStatusComputerOutOfReach", [`computer`]) }
     public static func `taskStatusComputerRestarting`(`computer`: String) -> String { PhoneWords.format("taskStatusComputerRestarting", [`computer`]) }
     public static func `taskStatusComputerUpdating`(`computer`: String) -> String { PhoneWords.format("taskStatusComputerUpdating", [`computer`]) }
     public static func `taskStatusFirstmateOnStart`() -> String { PhoneWords.format("taskStatusFirstmateOnStart", []) }
@@ -7974,6 +7981,8 @@ extension PhoneWords {
         "cardRecordYouSaid": [],
         "cardReplyHint": [],
         "cardRequiredActionCrewBrowser": [],
+        "cardRequiredActionNothingMerged": ["task"],
+        "cardRequiredActionTagFound": ["tag"],
         "cardRequiredActionWaits": ["task"],
         "cardRequiredActionsLead": [],
         "cardReviewFinding": [],
@@ -8947,6 +8956,7 @@ extension PhoneWords {
         "feedbackStripIdea": [],
         "feedbackStripNoAccount": [],
         "feedbackSubmitButton": [],
+        "feedbackTaskTitle": [],
         "fileAdd": [],
         "fileCancel": ["name"],
         "fileDropHere": [],
@@ -13730,6 +13740,10 @@ extension PhoneWords {
         "taskRecordLeftBacklogHeldYou": [],
         "taskStartWaitsTag": ["task"],
         "taskStartWithFirstmate": ["task"],
+        "taskStatusComputerCatchingUp": ["computer", "time"],
+        "taskStatusComputerConnecting": ["computer"],
+        "taskStatusComputerNoNewWork": ["computer"],
+        "taskStatusComputerOutOfReach": ["computer"],
         "taskStatusComputerRestarting": ["computer"],
         "taskStatusComputerUpdating": ["computer"],
         "taskStatusFirstmateOnStart": [],

@@ -140,8 +140,8 @@ function geminiOnly(): UsageSummary {
 }
 
 describe("Usage's unpriced models", () => {
-  // The captain's report: Gemini 4 Neon's recorded usage showed Not available
-  // with nothing saying what the app had recorded.
+  // For a model without a price, the dollars view shows the recorded token count
+  // beside Not available. The tokens view shows the count without that explanation.
   it("names a model's recorded tokens beside Not available in dollars, and only there", () => {
     const renderModels = (unit: "usd" | "tokens") =>
       renderToStaticMarkup(

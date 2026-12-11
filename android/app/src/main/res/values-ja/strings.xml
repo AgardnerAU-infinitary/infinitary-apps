@@ -1038,6 +1038,8 @@
     <string name="cardRecordYouSaid">あなたの発言</string>
     <string name="cardReplyHint">補足があれば</string>
     <string name="cardRequiredActionCrewBrowser">乗組員のブラウザーで行う</string>
+    <string name="cardRequiredActionNothingMerged">%1$s はマージされずに閉じたため、その作業を含むタグはできません。</string>
+    <string name="cardRequiredActionTagFound">タグ %1$s に、このステップが待っていた作業が含まれています。</string>
     <string name="cardRequiredActionWaits">%1$s はこのステップを待っています。</string>
     <string name="cardRequiredActionsLead">マージ後、次の作業が必要です…</string>
     <string name="cardReviewFinding">レビューの指摘</string>
@@ -2059,6 +2061,7 @@
     <string name="feedbackStripIdea">新しいアイデア</string>
     <string name="feedbackStripNoAccount">クリックするまで何も送信されません。あなたの GitHub アカウントで投稿されます。</string>
     <string name="feedbackSubmitButton">フィードバックを送信</string>
+    <string name="feedbackTaskTitle">Infinitary の開発者へのフィードバック</string>
     <string name="fileAdd">ファイルを追加</string>
     <string name="fileCancel">%1$s の準備を取り消す</string>
     <string name="fileDropHere">ドロップしてファイルを追加</string>
@@ -3764,10 +3767,10 @@
     <string name="phoneTaskChangeRefused">コンピューターはこの変更を行えませんでした。</string>
     <string name="phoneTaskFactsAnswerReady">回答の準備完了</string>
     <string name="phoneTaskFactsAnswerReadyWaiting">回答の準備完了 · %1$s待機中</string>
-    <string name="phoneTaskFactsAwayConnecting">%1$s に接続中</string>
-    <string name="phoneTaskFactsAwayNoNewWork">%1$s は新しい作業を受け付けていません</string>
-    <string name="phoneTaskFactsAwayOutOfReach">%1$s と連絡がつきません</string>
-    <string name="phoneTaskFactsAwayUpdating">%1$s は更新中</string>
+    <string name="phoneTaskFactsAwayConnecting">接続中：%1$s</string>
+    <string name="phoneTaskFactsAwayNoNewWork">新しい作業を受け付けていません：%1$s</string>
+    <string name="phoneTaskFactsAwayOutOfReach">連絡がつきません：%1$s</string>
+    <string name="phoneTaskFactsAwayUpdating">更新中：%1$s</string>
     <string name="phoneTaskFactsBlockedByAnother">別のタスク待ち</string>
     <string name="phoneTaskFactsChangeBranch">ブランチ</string>
     <string name="phoneTaskFactsChangePull">プルリクエスト</string>
@@ -7154,8 +7157,12 @@
     <string name="taskRecordLeftBacklogHeldYou">このタスクをバックログから再開しました。このタスクのターン中にアプリが予期せず2回停止したため、一等航海士が指示を送るか、再開するか、移すまでターンは保留のままです。</string>
     <string name="taskStartWaitsTag">%1$s はまだ開始できません。待っているマージ済みの作業すべてをプロジェクトのいずれかのタグが含んだときに開始します。</string>
     <string name="taskStartWithFirstmate">%1$s はすでに一等航海士が担当しています。自分のツールで作業するので、クルーは開始しません。</string>
-    <string name="taskStatusComputerRestarting">%1$s は再起動中</string>
-    <string name="taskStatusComputerUpdating">%1$s は更新中</string>
+    <string name="taskStatusComputerCatchingUp">見逃した変更を %2$s から取り込み中：%1$s</string>
+    <string name="taskStatusComputerConnecting">接続中：%1$s</string>
+    <string name="taskStatusComputerNoNewWork">新しい作業を受け付けていません：%1$s</string>
+    <string name="taskStatusComputerOutOfReach">連絡がつきません：%1$s</string>
+    <string name="taskStatusComputerRestarting">再起動中：%1$s</string>
+    <string name="taskStatusComputerUpdating">更新中：%1$s</string>
     <string name="taskStatusFirstmateOnStart">開始を押すと一等航海士が担当します</string>
     <string name="taskStatusStoppedByCrewmate">担当の乗組員が停止 · %1$s</string>
     <string name="taskStatusStoppedByReview">レビュー %1$s が停止 · %2$s</string>

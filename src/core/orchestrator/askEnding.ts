@@ -50,7 +50,7 @@ export type AskEndingHost = {
 export type AskThread = {
   ask: AskRecord;
   work: TaskCoverageFields[];
-  /** The tasks of `work` the first mate's own tools attached the message to. */
+  /** The tasks of `work` the first mate's own tools attached the message to, or the app's feedback task started for it. */
   acted: ReadonlySet<string>;
   /** When a merge linked each task of `work` it filed or started (`askCoverage`'s `joined`). */
   joined?: ReadonlyMap<string, number>;

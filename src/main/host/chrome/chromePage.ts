@@ -26,6 +26,7 @@ import {
   streamCapture,
 } from "../pageProtocol";
 import type { CdpPipe } from "./cdpPipe";
+import { PageFrameIds } from "./pageFrameIds";
 
 /**
  * One task page in Google Chrome (docs/task-browser.md, "Installed browser engines"): a tab of the task's own empty Chrome context, driven over
@@ -191,7 +192,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   let formAnswer = false;
   // Whether Chrome tells the page of a certificate error before it ends the request.
   let certificatesHeard = false;
-  const frames = new Set<string>([targetId]);
+  const frames = new PageFrameIds(targetId);
   const documents = new Set<string>();
   const requestUrls = new Map<string, string>();
   const loadWaits = new Set<LoadWait>();
@@ -394,6 +395,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       return;
     }
     const frame = from === sessionId ? undefined : from;
+    frames.onEvent(method, params);
     if (method === "Target.attachedToTarget") {
       // A frame in another process, or a worker: its requests are asked of
       // the core too, before it runs. A frame is then prepared as the page
@@ -452,14 +454,6 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       documents.delete(id);
       return;
     }
-    if (method === "Page.frameAttached") {
-      frames.add(String(params.frameId));
-      return;
-    }
-    if (method === "Page.frameDetached") {
-      if (params.frameId !== targetId) frames.delete(String(params.frameId));
-      return;
-    }
     if (method === "Page.frameStartedLoading") {
       if (params.frameId === targetId) loading = true;
       return;
@@ -476,7 +470,6 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
         urlFragment?: string;
         unreachableUrl?: string;
       };
-      frames.add(frame.id);
       if (frame.parentId || frame.id !== targetId) return;
       // Chrome's own page for a load that failed is no new document of the
       // site's: the built-in engine reports none either.

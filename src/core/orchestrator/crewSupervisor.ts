@@ -98,7 +98,9 @@ import { deliverableOf } from "./workShape";
  * The crew supervisor: task lifecycle, event fan-out, and card production.
  * Work starts only through intake.commission() - a deliberate Firstmate agent
  * decision via the spawn_crewmate tool - never directly from user input
- * (the loop inversion; docs/architecture.md section 2).
+ * (the loop inversion; docs/architecture.md section 2), save one: /feedback
+ * while the first mate cannot answer, which the app commissions itself
+ * (rev-16, src/core/orchestrator/feedbackFromApp.ts).
  *
  * Crewmate sessions are multi-turn: a completed turn leaves the task idle
  * and steerable rather than finished, so follow-ups continue the same
@@ -1083,7 +1085,7 @@ export class CrewSupervisor {
       sweepGates: () => void this.watch.sweepGates(this.now()),
       events: {
         refusal: (event) => this.holdRules.eventRefusal(event),
-        watch: (taskId, event) => this.holdRules.watchStart(taskId, event),
+        watch: (taskId, event) => this.holdRules.watchPlanned(taskId, event),
       },
       now: () => this.now(),
     };
