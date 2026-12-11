@@ -66,6 +66,33 @@ class PhoneTaskList(
             }
     }
 
+    /**
+     * The level a task's priority mark draws (the Mac's `taskPriorityMarkOf`): urgent, high or low, on open and active
+     * work only; normal (2), any other number and closed work draw nothing. A row from an older Mac without a priority
+     * draws none.
+     */
+    enum class Priority(val raw: String) {
+        urgent("urgent"), high("high"), low("low");
+
+        /** Its word: the mark's spoken label, and the last word of its row's. */
+        val word: String
+            get() = when (this) {
+                urgent -> PhoneMessages.`uiTaskPriorityUrgent`()
+                high -> PhoneMessages.`uiTaskPriorityHigh`()
+                low -> PhoneMessages.`uiTaskPriorityLow`()
+            }
+
+        companion object {
+            /** The Mac's `taskPriorityLevel`: 0, 1 and 3 read urgent, high and low; 2 and any other number read none. */
+            fun of(number: Double?): Priority? = when (number) {
+                0.0 -> urgent
+                1.0 -> high
+                3.0 -> low
+                else -> null
+            }
+        }
+    }
+
     /** A section that has rows, with the cards put aside that belong to no task, which list under Waiting on you. */
     class Part internal constructor(
         val section: Section,
@@ -339,6 +366,11 @@ class PhoneTaskList(
             if (tag == null) return true
             if (tag == noTag) return task.tags.isNullOrEmpty()
             return task.tags.orEmpty().any { it.id == tag }
+        }
+
+        fun priority(task: PhoneTask): Priority? {
+            if (task.status != "open" && task.status != "active") return null
+            return Priority.of(task.priority)
         }
 
         /** The one dim word a row may carry after its title (the Mac's `wordOf`). */

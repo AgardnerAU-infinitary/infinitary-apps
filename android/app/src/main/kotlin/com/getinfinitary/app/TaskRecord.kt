@@ -86,6 +86,7 @@ import com.getinfinitary.kit.PhoneRequest
 import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.PhoneTask
 import com.getinfinitary.kit.PhoneTaskFacts
+import com.getinfinitary.kit.PhoneTaskList
 import com.getinfinitary.kit.TaskEnding
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -305,7 +306,10 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
     }
 }
 
-/** The pill with the Tasks list's own mark and word, the reason beside it in its tone, then the key; the title under them. */
+/**
+ * The pill with the Tasks list's own mark and word, the reason beside it in its tone, the priority mark of an urgent,
+ * high or low open or active task, then the key; the title under them.
+ */
 @Composable
 private fun Head(task: PhoneTask, now: Double) {
     val palette = LocalPalette.current
@@ -330,6 +334,7 @@ private fun Head(task: PhoneTask, now: Double) {
                     color = if (PhoneRecord.reasonTone(status.reason) == "plain") palette.secondary else palette.muted,
                     modifier = Modifier.align(Alignment.CenterVertically).testTag("task-record-reason"))
             }
+            PhoneTaskList.priority(task)?.let { TaskPriorityMark(it, named = true, modifier = Modifier.align(Alignment.CenterVertically)) }
             Text(task.key, style = PhoneFonts.mono, color = palette.muted, modifier = Modifier.align(Alignment.CenterVertically).testTag("task-record-key"))
         }
         Text(task.title, style = PhoneFonts.title, color = palette.text, modifier = Modifier.semantics { heading() }.testTag("task-record-title"))

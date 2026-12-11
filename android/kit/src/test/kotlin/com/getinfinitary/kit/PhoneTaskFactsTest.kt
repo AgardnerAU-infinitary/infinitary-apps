@@ -66,6 +66,8 @@ class PhoneTaskFactsTest {
             assertEquals(named, want["tier"].text, facts.tier)
             assertEquals(named, want["reasoningWords"].text, facts.reasoning)
             assertEquals(named, want["reason"].text, facts.reason)
+            // The record's Priority word, null at normal (INF-10593).
+            assertEquals(named, want["priority"].text, facts.priority)
             val delivery = want["delivery"]?.takeUnless { it.isNull }
             assertEquals(named, delivery == null, facts.delivery == null)
             val change = delivery["change"]

@@ -63,6 +63,7 @@ class PhoneTaskListTest {
                     val status = PhoneTaskFacts.status(row.task, now = reading.now)
                     assertEquals("$key: its mark", want["mark"].text, status.mark)
                     assertEquals("$key: its reason", want["reason"].text, status.reason)
+                    assertEquals("$key: its priority mark", want["priority"].text, PhoneTaskList.priority(row.task)?.raw)
                 }
             }
         }
