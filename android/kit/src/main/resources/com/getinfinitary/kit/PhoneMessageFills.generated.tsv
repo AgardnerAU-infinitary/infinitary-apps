@@ -1271,6 +1271,8 @@ commandSecretsMove
 commandSecretsMoveWords		
 commandSettingsAutomation		
 commandSettingsAutomationWords		
+commandSettingsFind		
+commandSettingsFindWords		
 commandSettingsIntegrations		
 commandSettingsIntegrationsWords		
 commandSettingsKeyboard		
@@ -5308,6 +5310,20 @@ settingsPhoneUsageThere	home
 settingsPlaceMissing	setting	
 settingsPlacePath	section,setting	
 settingsPlaceSection	section	
+settingsPlaceWordsCostLimit		
+settingsPlaceWordsDiagnostics		
+settingsPlaceWordsDictation		
+settingsPlaceWordsInbox		
+settingsPlaceWordsKeyboardPreset		
+settingsPlaceWordsNotifications		
+settingsPlaceWordsPurge		
+settingsPlaceWordsReset		
+settingsPlaceWordsSize		
+settingsPlaceWordsSound		
+settingsPlaceWordsStartAtLogin		
+settingsPlaceWordsStopCommand		
+settingsPlaceWordsTheme		
+settingsPlaceWordsUpdateChannel		
 settingsPolicyAddress		
 settingsPolicyAddressAnswered	when	
 settingsPolicyAddressApplied		
@@ -6538,6 +6554,9 @@ shellReducedMotionMateSubject
 shellReducedMotionMateText		
 shellReducedMotionWaveformSubject		
 shellReducedMotionWaveformText		
+shellSettingSearchGroup		
+shellSettingSearchHint		
+shellSettingSearchLabel		
 shellTopBarBack		
 shellTopBarCloseWindow		
 shellTopBarMaximize		
