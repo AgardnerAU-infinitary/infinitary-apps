@@ -185,7 +185,8 @@ export const CLAUDE_CREWMATE_MARKER = "with a Claude crewmate";
  * the model still working - until the spec calls `releaseHeldFirstmate`,
  * which answers it with another look at the crew. A steer the captain sent
  * meanwhile rides into the running turn at that step; a request carrying
- * FM_SEAT_STEER_WORD answers with the FM_SEAT_STEERED_TITLE card.
+ * FM_SEAT_STEER_WORD answers with the FM_SEAT_STEERED_TITLE card, naming
+ * every captain message the turn holds.
  */
 export const FM_SEAT_HOLD_MARKER = "keep looking at the crew";
 export const FM_SEAT_STEER_WORD = "and check the anchor chain";
@@ -1043,12 +1044,17 @@ export async function startMockProvider(
         // The Firstmate holding its turn open for a steer (FM_SEAT_HOLD_MARKER).
         if (isFirstmate && wantsStream && body.includes(FM_SEAT_HOLD_MARKER)) {
           if (latestUserTail.includes(FM_SEAT_STEER_WORD)) {
+            // The card answers both messages the turn holds, the look and the
+            // steer, so it names each: naming only the newest leaves the look
+            // to the answer check's retry and its missed-message notice.
+            const held = inTurnOpenAsks(body);
             streamToolCalls([
               {
                 name: "emit_card",
                 args: {
                   title: FM_SEAT_STEERED_TITLE,
                   body: "<p>The anchor chain is sound, and the crew is idle.</p>",
+                  ...(held.length > 0 ? { ask_id: held } : {}),
                 },
               },
             ]);
@@ -1537,17 +1543,25 @@ export async function startMockProvider(
 }
 
 /**
- * The captain's message the served turn carries: the newest open_asks row
- * in the in-turn state, after playing every served context in order. A
+ * The captain's message the served turn carries: the newest of
+ * `inTurnOpenAsks`. None when no row is in turn.
+ */
+export function newestOpenAsk(served: string): string | undefined {
+  return inTurnOpenAsks(served).at(-1);
+}
+
+/**
+ * The captain's messages the served turn holds, oldest first: the open_asks
+ * rows in the in-turn state, after playing every served context in order. A
  * complete context lists every open message; a context of changes lists
  * only the rows that changed, replacing earlier rows by ask_id, and the ids
  * it removed. Each row is a table line (`<ask_id>,"<sent>",<state>`) or,
  * when a row carries a nested field such as `running`, a list item
  * (`- ask_id: ...` then `sent:` and `state:`). The encoder quotes an id that
  * reads as a number (all digits, or digits around one e), wherever it
- * stands. None when no row is in turn.
+ * stands.
  */
-export function newestOpenAsk(served: string): string | undefined {
+export function inTurnOpenAsks(served: string): string[] {
   const rows = new Map<string, { sent: string; inTurn: boolean }>();
   for (const chunk of served.split("context (not the user)").slice(1)) {
     const text = chunk.replaceAll("\\n", "\n").replaceAll('\\"', '"');
@@ -1577,10 +1591,10 @@ export function newestOpenAsk(served: string): string | undefined {
       }
     }
   }
-  let newest: { id: string; sent: string } | undefined;
-  for (const [id, row] of rows)
-    if (row.inTurn && (!newest || row.sent > newest.sent)) newest = { id, sent: row.sent };
-  return newest?.id;
+  return [...rows]
+    .filter(([, row]) => row.inTurn)
+    .sort(([, a], [, b]) => (a.sent < b.sent ? -1 : a.sent > b.sent ? 1 : 0))
+    .map(([id]) => id);
 }
 
 /** Whether the newest captain segment served is words they typed, not a card's choice. */

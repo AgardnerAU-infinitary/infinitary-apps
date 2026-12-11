@@ -17,9 +17,10 @@ import {
   ANSWER_MISSING_ENDED_OPENING,
   ANSWER_MISSING_OPENING,
 } from "../src/core/orchestrator/captainWakes";
-import { DELIVERY_COMPLETE } from "../src/core/orchestrator/contextDelivery";
+import { DELIVERY_CHANGES, DELIVERY_COMPLETE } from "../src/core/orchestrator/contextDelivery";
 import { BUILD_IN_PLACE_OPENING } from "../src/core/orchestrator/intentBrief";
 import { WELCOME_WAKE_WORDS } from "../src/core/orchestrator/noticeWakes";
+import { IN_TURN } from "../src/core/orchestrator/openWork";
 import { FINISHED_REPORT_WORDS } from "../src/core/orchestrator/reportWakes";
 import { renderWake } from "../src/core/orchestrator/wakes";
 import { EMIT_CARD_TOOL_NAME, SAVED_STORY_RULE } from "../src/core/pi/cardTool";
@@ -848,7 +849,20 @@ describe("the first mate holding its turn open for a steer", () => {
     tools: [`${CLAUDE_SEAT_TOOL_PREFIX}crew_status`, `${CLAUDE_SEAT_TOOL_PREFIX}emit_card`],
     messages,
   });
-  const look = user("anthropic", turn(FM_SEAT_HOLD_MARKER));
+  /** The captain's words as the app serves them into the held turn, after their context. */
+  const served = (words: string, context: Record<string, unknown>) =>
+    user(
+      "anthropic",
+      frameServedInput([
+        { kind: "context", body: `[fm-op] context (not the user)\n${encode(context)}` },
+        { kind: "user", origin: "captain", body: `[user]\n${words}` },
+      ]).text,
+    );
+  // The two messages' rows as a seat journey served them: the look in its
+  // turn's whole context, the steer in a context of the one row it changed.
+  const lookRow = { ask_id: "da4ba1ad", sent: "2026-12-11T09:00:42.331Z", state: IN_TURN };
+  const steerRow = { ask_id: "f0e1612c", sent: "2026-12-11T09:00:42.394Z", state: IN_TURN };
+  const look = served(FM_SEAT_HOLD_MARKER, { delivery: DELIVERY_COMPLETE, open_asks: [lookRow] });
   const status: SentCall = { name: `${CLAUDE_SEAT_TOOL_PREFIX}crew_status`, args: {} };
 
   it("looks at the crew, holds the next leg open, and looks again once released", async () => {
@@ -866,14 +880,24 @@ describe("the first mate holding its turn open for a steer", () => {
     expect(provider.heldFirstmate()).toBe(0);
   });
 
-  it("answers the steer with its card, then closes the loop", async () => {
+  // The phone's rest part: a card naming only the steer left the look to the
+  // answer check's retry, whose missed-message notice took the crew's place on
+  // Home (testCharacterAndPastChoices).
+  it("answers the steer with its card naming both held messages, then closes the loop", async () => {
     await start();
-    const steer = user("anthropic", turn(FM_SEAT_STEER_WORD));
+    const steer = served(FM_SEAT_STEER_WORD, {
+      delivery: DELIVERY_CHANGES,
+      open_asks: { changed: [steerRow] },
+    });
     const card = await ask("anthropic", sent(look, ...loop("anthropic", [status]), steer));
     expect(card.calls).toEqual([
       {
         name: `${CLAUDE_SEAT_TOOL_PREFIX}emit_card`,
-        args: { title: FM_SEAT_STEERED_TITLE, body: expect.any(String) },
+        args: {
+          title: FM_SEAT_STEERED_TITLE,
+          body: expect.any(String),
+          ask_id: ["da4ba1ad", "f0e1612c"],
+        },
       },
     ]);
     const done = await ask(

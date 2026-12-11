@@ -370,6 +370,7 @@ A session runs turns when it names a session (`--session-id=`, `--resume=`) or a
   The mock provider cuts the seat off per class (`cutClaudeSeat`: the vendor's 401, a 429 with `rejected` plan-window headers and a reset, the 403 organisation refusal).
   A lost sign-in's 401 meets every request the boxed client signs, the reply check on the seat's own account included, since a reply served on that login would read as the provider accepting it again and end the pause (`docs/quota.md`).
   The mock provider also holds a first mate step open for a steer (`FM_SEAT_HOLD_MARKER`, `releaseHeldFirstmate`): the spec releases it only once the client's own transcript shows the steer queued - an order, never a clock.
+  The card answering the steer names both captain messages the turn holds, the look and the steer, as one answer to several messages does, so neither is left to the answer check's retry and its missed-message notice.
   A Codex account beside it signs in with a dummy token shaped like Codex's (its claims name a ChatGPT account) and the app's `models.json` points Codex at the mock, which answers Codex's own dialect (`POST .../codex/responses`, server-sent Responses events, the zstd-compressed body read plain; the client's WebSocket attempt meets no upgrade and falls back) - so a move to Codex, and one back to Claude, run end to end.
 
 ## A helper in the test process
