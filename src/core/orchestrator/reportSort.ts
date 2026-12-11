@@ -45,7 +45,10 @@ import type { CarefulReviewOwed, UnstartedReview } from "./carefulReview";
  *     no review of the task is open (INF-7116 fix 3): wake, whatever card
  *     is up or still moves. The host starts no Careful review by itself,
  *     so only the Firstmate starts it; rigor, the committed version and the
- *     review record are typed facts, never a reading of words.
+ *     review record are typed facts, never a reading of words. Not for a
+ *     report whose work still runs (`workStillRuns`): its builder is not
+ *     done with that version, and its next report without a check-back
+ *     wakes the Firstmate instead (INF-11936).
  *  1. An open DECISION card for the task: the CAPTAIN's turn. No wake; the
  *     report is already a feed line and the click returns to its author.
  *     A note never holds the turn on its own (R4.8 question 1 - a crewmate
@@ -485,7 +488,7 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
         "its recorded proof waits for an independent reader and no review of it is open; the first mate starts one.",
     };
   }
-  if (facts.carefulUnreviewed) {
+  if (facts.carefulUnreviewed && !workStillRuns(facts)) {
     return {
       rule: "careful-unreviewed",
       verdict: "captain",
@@ -704,6 +707,20 @@ export function stillMoving(witnesses: Witnesses): boolean {
     witnesses.mergeInLine === true ||
     witnesses.waitsOnUnderway === true
   );
+}
+
+/**
+ * The report says its builder's work still runs: it names a check-back, or
+ * it is a turn's closing text while a witness moves. Such a report hands no
+ * version to its open review (`ReportSorting.answers`) and starts no
+ * Careful review (row 0e); the next report without either does. A
+ * check-back counts on its own because its timer becomes the moving
+ * witness only when the turn ends, after a mid-turn relay has read it.
+ */
+export function workStillRuns(
+  facts: Witnesses & { checkBack?: boolean; closingText?: boolean },
+): boolean {
+  return facts.checkBack === true || (facts.closingText === true && stillMoving(facts));
 }
 
 /**

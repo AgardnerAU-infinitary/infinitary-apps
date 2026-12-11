@@ -153,9 +153,12 @@ export type ReportFacts =
       proofUnread?: ProofAwaitingReader;
       /**
        * Its Careful work is committed at a version no passed review covers
-       * and no review of it is open (INF-7116 fix 3): that version.
+       * and no review of it is open (INF-7116 fix 3): that version. `held`
+       * when this report says its work still runs (`workStillRuns`), so
+       * its review waits for the next report without a check-back
+       * (INF-11936).
        */
-      carefulUnreviewed?: CarefulReviewOwed;
+      carefulUnreviewed?: CarefulReviewOwed & { held?: true };
       /** The review of it whose start was refused, beside either of the two above. */
       unstartedReview?: UnstartedReview;
       repairWithoutRoutineReview?: string;
@@ -361,9 +364,12 @@ export function proofUnreadText(proof: ProofAwaitingReader, unstarted?: Unstarte
 }
 
 export function carefulUnreviewedText(
-  owed: CarefulReviewOwed,
+  owed: CarefulReviewOwed & { held?: true },
   unstarted?: UnstartedReview,
 ): string {
+  // i18n-exempt: served to the first mate in a report wake, stays English
+  if (owed.held)
+    return ` It is Careful work committed at ${owed.head.slice(0, 7)}, and no passed review covers that version and no review of the task is ${unstarted ? "reading it" : "open"}, but this report names a check-back or closes a turn while the builder's work still runs, so the builder is not done with that version. Start no review now: the builder's next report without a check-back wakes you to start it${unstarted ? `, and then start ${unstarted.key}, whose start was refused, rather than filing another review` : ""}.`;
   // i18n-exempt: served to the first mate in a report wake, stays English
   return unstarted
     ? ` It is Careful work committed at ${owed.head.slice(0, 7)}, and no passed review covers that version and no review of the task is reading it: ${unstartedReviewWords(unstarted)}.`
