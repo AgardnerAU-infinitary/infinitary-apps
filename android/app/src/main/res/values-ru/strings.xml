@@ -4498,6 +4498,8 @@
     <string name="planNeedPartMerged">часть %1$s слита</string>
     <string name="planNeedPartMergedFor">часть %1$s слита — для: %2$s</string>
     <string name="planNeedStepDone">вы завершите «%1$s»</string>
+    <string name="planNeedTag">тег содержит эту работу</string>
+    <string name="planNeedTagMatching">тег, подходящий под %1$s, содержит эту работу</string>
     <string name="planNeedTaskApproved">%1$s «%2$s» одобрена к слиянию</string>
     <string name="planNeedTaskDone">%1$s «%2$s» готова</string>
     <string name="planNeedTaskMerged">%1$s «%2$s» слита</string>

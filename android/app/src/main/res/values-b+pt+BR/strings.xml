@@ -4355,6 +4355,8 @@
     <string name="planNeedPartMerged">a parte %1$s for mesclada</string>
     <string name="planNeedPartMergedFor">a parte %1$s for mesclada (para %2$s)</string>
     <string name="planNeedStepDone">você concluir “%1$s”</string>
+    <string name="planNeedTag">uma tag contiver esse trabalho</string>
+    <string name="planNeedTagMatching">uma tag que corresponda a %1$s contiver esse trabalho</string>
     <string name="planNeedTaskApproved">%1$s “%2$s” for aprovada para mesclagem</string>
     <string name="planNeedTaskDone">%1$s “%2$s” estiver concluída</string>
     <string name="planNeedTaskMerged">%1$s “%2$s” for mesclada</string>

@@ -3638,6 +3638,8 @@
 "planNeedPartMerged" = "パート%1$@がマージされる";
 "planNeedPartMergedFor" = "パート%1$@がマージされる（%2$@のため）";
 "planNeedStepDone" = "あなたが「%1$@」を終える";
+"planNeedTag" = "タグにその作業が含まれる";
+"planNeedTagMatching" = "%1$@ に一致するタグにその作業が含まれる";
 "planNeedTaskApproved" = "%1$@「%2$@」のマージが承認される";
 "planNeedTaskDone" = "%1$@「%2$@」が完了する";
 "planNeedTaskMerged" = "%1$@「%2$@」がマージされる";

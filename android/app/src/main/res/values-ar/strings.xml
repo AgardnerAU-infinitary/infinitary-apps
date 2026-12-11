@@ -4784,6 +4784,8 @@
     <string name="planNeedPartMerged">دمج الجزء %1$s</string>
     <string name="planNeedPartMergedFor">دمج الجزء %1$s (من أجل %2$s)</string>
     <string name="planNeedStepDone">إنهائك «%1$s»</string>
+    <string name="planNeedTag">يتضمن وسمٌ ذلك العمل</string>
+    <string name="planNeedTagMatching">يتضمن وسمٌ يطابق %1$s ذلك العمل</string>
     <string name="planNeedTaskApproved">الموافقة على دمج %1$s «%2$s»</string>
     <string name="planNeedTaskDone">اكتمال %1$s «%2$s»</string>
     <string name="planNeedTaskMerged">دمج %1$s «%2$s»</string>

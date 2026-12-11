@@ -89718,6 +89718,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `you finish “${title}”`;
   }
+  function planNeedTag() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتضمن وسمٌ ذلك العمل`;
+      case "de":
+        return `ein Tag diese Arbeit enthält`;
+      case "es":
+        return `un tag contenga ese trabajo`;
+      case "fr":
+        return `un tag contient ce travail`;
+      case "ja":
+        return `タグにその作業が含まれる`;
+      case "ko":
+        return `태그에 그 작업이 포함되면`;
+      case "pt-BR":
+        return `uma tag contiver esse trabalho`;
+      case "ru":
+        return `тег содержит эту работу`;
+      case "vi":
+        return `một tag chứa công việc đó`;
+      case "zh-Hans":
+        return `某个标签包含该工作`;
+      case "zh-Hant":
+        return `某個標籤包含該工作`;
+      case "en-XA":
+        return `[á ţáĝ ĥöļðš ţĥáţ ŵöŕķ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮a tag holds that work‬`;
+    }
+    return `a tag holds that work`;
+  }
+  function planNeedTagMatching(input2) {
+    const expression = input2.expression;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتضمن وسمٌ يطابق ${expression} ذلك العمل`;
+      case "de":
+        return `ein Tag, der zu ${expression} passt, diese Arbeit enthält`;
+      case "es":
+        return `un tag que coincida con ${expression} contenga ese trabajo`;
+      case "fr":
+        return `un tag correspondant à ${expression} contient ce travail`;
+      case "ja":
+        return `${expression} に一致するタグにその作業が含まれる`;
+      case "ko":
+        return `${expression}에 맞는 태그에 그 작업이 포함되면`;
+      case "pt-BR":
+        return `uma tag que corresponda a ${expression} contiver esse trabalho`;
+      case "ru":
+        return `тег, подходящий под ${expression}, содержит эту работу`;
+      case "vi":
+        return `một tag khớp với ${expression} chứa công việc đó`;
+      case "zh-Hans":
+        return `某个匹配 ${expression} 的标签包含该工作`;
+      case "zh-Hant":
+        return `某個符合 ${expression} 的標籤包含該工作`;
+      case "en-XA":
+        return `[á ţáĝ ɱáţçĥîñĝ ${expression} ĥöļðš ţĥáţ ŵöŕķ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮a tag matching ‬${expression}‮ holds that work‬`;
+    }
+    return `a tag matching ${expression} holds that work`;
+  }
   function planNeedTaskApproved(input2) {
     const key = input2.key;
     const title = input2.title;
@@ -211941,6 +212004,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     planNeedPartMerged,
     planNeedPartMergedFor,
     planNeedStepDone,
+    planNeedTag,
+    planNeedTagMatching,
     planNeedTaskApproved,
     planNeedTaskDone,
     planNeedTaskMerged,
@@ -217972,6 +218037,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "planNeedPartMerged": ["part"],
     "planNeedPartMergedFor": ["part", "why"],
     "planNeedStepDone": ["title"],
+    "planNeedTag": [],
+    "planNeedTagMatching": ["expression"],
     "planNeedTaskApproved": ["key", "title"],
     "planNeedTaskDone": ["key", "title"],
     "planNeedTaskMerged": ["key", "title"],
@@ -222399,11 +222466,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * The exact command the step runs in the captain's own terminal, on their
      * press and Return (docs/required-actions.md, "A step that runs in your terminal").
      */
-    terminal: requiredActionTerminalSchema.optional()
+    terminal: requiredActionTerminalSchema.optional(),
+    /**
+     * A plan card's step whose card waits for a tag holding the work it waits on, as a part's
+     * start can: start_plan sets it as update_task's moment tag and moment_tag on the filed step
+     * (docs/required-actions.md, "A step's waits").
+     */
+    moment: literal("tag").optional(),
+    moment_tag: string().trim().min(1).max(200).optional()
   });
   const requiredActionsSchema = array(requiredActionSchema).max(20);
   const newRequiredActionSchema = requiredActionSchema.extend({ whyOnlyYou });
-  array(newRequiredActionSchema.omit({ when: true, waits_for: true })).max(20);
+  array(
+    newRequiredActionSchema.omit({ when: true, waits_for: true, moment: true, moment_tag: true })
+  ).max(20);
   const declarationPrerequisites = requiredActionSchema.shape.prerequisites.default([]);
   array(newRequiredActionSchema.extend({ prerequisites: declarationPrerequisites })).max(20);
   array(requiredActionSchema.extend({ prerequisites: declarationPrerequisites })).max(20);

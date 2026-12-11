@@ -41,6 +41,19 @@ export { type PlanEvent, planEventSchema };
 export const PLAN_PART_GOAL_MAX = 2000;
 
 /**
+ * The tag wait a part or step names on a plan card (docs/task-graph.md, "A
+ * part or step that waits for a tag"): the fields update_task sets on filed
+ * work, `moment` tag and the optional `moment_tag` expression, which
+ * start_plan files as the side-effect task's tag moment, so it is the one
+ * tag wait every task takes, never a kind of its own.
+ */
+export const planTagWaitShape = {
+  moment: z.literal("tag").optional(),
+  moment_tag: z.string().trim().min(1).max(200).optional(),
+};
+export type PlanTagWait = { moment?: "tag" | undefined; moment_tag?: string | undefined };
+
+/**
  * What a part delivers, read from the routing kinds (docs/task-graph.md, "An
  * approved plan's chain"): a change kind ships through the project's
  * delivery, and an answer kind files with the read-only constraint, so it
@@ -99,6 +112,7 @@ export const planPartSchema = z.object({
   review: z.string().trim().min(1).max(300).optional(),
   /** The part starts only once this event came, and its needs are met. */
   waits_for: planEventSchema.optional(),
+  ...planTagWaitShape,
 });
 export type PlanPart = z.infer<typeof planPartSchema>;
 

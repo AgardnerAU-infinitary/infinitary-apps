@@ -73,6 +73,7 @@ Its links hold its card as before; besides them it can wait for a tag and for an
 Whether its card may show is the ready query's own rule (`TaskGraph.waitsClear`, `docs/task-graph.md`, "The ready query"), so every wait that holds a start holds the card: any gate other than the step's own card's, a task it waits on that is not done, and a tag wait no matching tag holds yet.
 
 The tag wait is a side-effect task's (`docs/task-graph.md`, "A side-effect task"): while its card waits, shown, put off or waiting on work, the first mate sets `update_task` `side_effect` with `moment` tag and an optional `moment_tag` on it, as on unstarted work.
+A plan card's step can name the same `moment` tag and `moment_tag`, and `start_plan` sets them as it files the step (`docs/task-graph.md`, "A part or step that waits for a tag").
 Setting it ends a Not now, so the card comes back once the wait clears.
 The tag watcher reads it with every other tag-moment task (`TagWaits.look`), and the card goes up once every task it waits on closed and one matching tag holds their merged work (`stepWaits`, `src/core/tasks/stepWaits.ts`), as the same rule starts tag-moment work.
 The card then opens with the tag it found, and the step keeps that tag when its card goes up (`keptStepTag`), with the expression and merges it answered for, so a restart before the watcher's next look keeps the card up.

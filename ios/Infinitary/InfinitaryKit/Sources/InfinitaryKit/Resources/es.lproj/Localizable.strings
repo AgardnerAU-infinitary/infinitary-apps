@@ -3638,6 +3638,8 @@
 "planNeedPartMerged" = "la parte %1$@ se fusione";
 "planNeedPartMergedFor" = "la parte %1$@ se fusione (para %2$@)";
 "planNeedStepDone" = "termines «%1$@»";
+"planNeedTag" = "un tag contenga ese trabajo";
+"planNeedTagMatching" = "un tag que coincida con %1$@ contenga ese trabajo";
 "planNeedTaskApproved" = "%1$@ «%2$@» se apruebe para fusionar";
 "planNeedTaskDone" = "%1$@ «%2$@» esté terminada";
 "planNeedTaskMerged" = "%1$@ «%2$@» se fusione";

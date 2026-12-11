@@ -14,6 +14,7 @@ import {
   type StartedPlan,
   splitPlanDeclaration,
   startPlan,
+  tagWaitRefusal,
 } from "../tasks/planChain";
 import { TaskGraphRefusal } from "../tasks/taskGraph";
 import type { SavedOrigin } from "../tasks/taskOrigin";
@@ -72,6 +73,14 @@ export function refuseStepWhen(actions: readonly RequiredAction[] | undefined): 
       "shape",
       "a step's waits_for on a task that is not an answer",
     );
+  // Only start_plan sets a declared tag wait; a merge card's step waits for its merge.
+  const tagged = actions?.find((step) => step.moment || step.moment_tag);
+  if (tagged)
+    throw new CardRefusedError(
+      `Card refused: step ${tagged.id} carries moment, which only a plan card's step takes, since only start_plan sets it. Leave moment and moment_tag out here; once the step is filed, update_task side_effect with moment tag holds its card for a tag.`,
+      "shape",
+      "a step's tag wait on a task that is not an answer",
+    );
 }
 
 /**
@@ -104,6 +113,15 @@ export function checkPlanDeclaration(
       step.waits_for,
     );
     if (unwatched) throw new CardRefusedError(`Card refused: ${unwatched}`, "shape", unwatched);
+    const untagged = tagWaitRefusal(
+      // i18n-exempt: served only to the model that declared the plan card
+      `step ${step.id}`,
+      step,
+      step.prerequisites,
+      input.planParts ?? [],
+      (input.requiredActions ?? []).map((one) => one.id),
+    );
+    if (untagged) throw new CardRefusedError(`Card refused: ${untagged}`, "shape", untagged);
   }
   if (input.planParts === undefined) {
     if (input.requiredActions !== undefined)

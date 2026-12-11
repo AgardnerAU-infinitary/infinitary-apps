@@ -35,7 +35,7 @@ source:
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#things-only-you-can-do":
-    "23971a666985050d"
+    "025ed1270e1337c3"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Cartes et décisions
@@ -299,6 +299,7 @@ Une légende sous le graphique nomme chaque marque qu’il dessine, et une parti
 Quand chaque partie et chaque étape démarre dès que vous approuvez le plan, la carte les liste sans le graphique, chacune avec son démarrage, sa condition et sa case de revue minutieuse.
 La carte d’une étape n’arrive qu’une fois que l’équipage a fini le travail dont elle a besoin.
 Une étape peut aussi attendre une version publiée : sa carte revient dès qu’un des tags de votre projet contient ce travail, et nomme le tag.
+Un plan peut l’indiquer sur sa carte, pour une étape ou pour une partie qui ne doit démarrer qu’une fois qu’une version publiée contient le travail dont elle a besoin, et le diagramme nomme cette attente dans sa ligne.
 
 La carte qui annonce l’étape et la carte de l’étape elle-même expliquent pourquoi l’équipage ne peut pas la faire à votre place.
 Après la fusion du changement ou l’approbation du plan, chacune de ces actions revient sous forme de carte à part.

@@ -5,8 +5,9 @@ import type { BacklogStart } from "@shared/taskQueue";
 import { cutText } from "@shared/textCut";
 import type { TaskToolsDelegate } from "../pi/taskTools";
 import type { TaskRecord } from "../storage/taskRecords";
+import { tagWaitWords } from "../tasks/planChain";
 import { eventStartWait } from "../tasks/queueWait";
-import { TaskGraphRefusal } from "../tasks/taskGraph";
+import { TaskGraph, TaskGraphRefusal } from "../tasks/taskGraph";
 import { queryTasksAsync } from "../tasks/taskQuery";
 import { TaskService } from "../tasks/taskService";
 import { TaskTagRefusal } from "../tasks/taskTags";
@@ -574,12 +575,16 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
           const closed = TaskService.isClosed(task) ? `closed ${task.status}` : undefined;
           // A watch that could not be made lifted the gate.
           const outside = event && eventStartWait(task) ? [`the outside event: ${event.why}`] : [];
-          const all = [...waits, ...outside];
+          const tag = TaskGraph.startsAtTag(task)
+            ? [tagWaitWords(task.shape?.side_effect_tag)]
+            : [];
+          const all = [...waits, ...outside, ...tag];
           const shows = [
             ...(waits.length
               ? [`${waits.join(", ")} ${waits.length > 1 ? "are" : "is"} done`]
               : []),
             ...(outside.length && event ? [`the outside event comes: ${event.why}`] : []),
+            ...(tag.length ? [`${tag[0]} is found`] : []),
           ];
           const when =
             closed ??

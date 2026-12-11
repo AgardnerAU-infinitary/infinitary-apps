@@ -35,7 +35,7 @@ source:
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#things-only-you-can-do":
-    "23971a666985050d"
+    "025ed1270e1337c3"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Cartões e decisões
@@ -299,6 +299,7 @@ Uma legenda abaixo do gráfico nomeia cada marca que ele desenha, e uma parte qu
 Quando cada parte e etapa começa assim que você aprova o plano, o cartão as lista sem o gráfico, cada uma com seu início, sua condição e sua caixa de revisão cuidadosa.
 O cartão de uma etapa só chega depois que a tripulação termina o trabalho de que a etapa precisa.
 Uma etapa também pode esperar uma versão publicada: o cartão dela volta assim que uma das tags do seu projeto contém esse trabalho, e diz o nome da tag.
+Um plano pode dizer isso no próprio cartão, para uma etapa ou para uma parte que só deve começar quando uma versão publicada contiver o trabalho de que precisa, e o gráfico mostra essa espera na linha dela.
 
 O cartão que anuncia a etapa e o cartão da própria etapa explicam por que a tripulação não pode realizá-la por você.
 Depois que você mescla a mudança ou aprova o plano, cada um desses itens volta como um cartão próprio.

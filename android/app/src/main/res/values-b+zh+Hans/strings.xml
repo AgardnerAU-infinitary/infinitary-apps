@@ -4069,6 +4069,8 @@
     <string name="planNeedPartMerged">第 %1$s 部分合并</string>
     <string name="planNeedPartMergedFor">第 %1$s 部分合并（为了%2$s）</string>
     <string name="planNeedStepDone">你完成“%1$s”</string>
+    <string name="planNeedTag">某个标签包含该工作</string>
+    <string name="planNeedTagMatching">某个匹配 %1$s 的标签包含该工作</string>
     <string name="planNeedTaskApproved">%1$s“%2$s”获准合并</string>
     <string name="planNeedTaskDone">%1$s“%2$s”完成</string>
     <string name="planNeedTaskMerged">%1$s“%2$s”合并</string>

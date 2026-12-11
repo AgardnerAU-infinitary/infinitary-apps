@@ -4212,6 +4212,8 @@
     <string name="planNeedPartMerged">part %1$s merges</string>
     <string name="planNeedPartMergedFor">part %1$s merges, for %2$s</string>
     <string name="planNeedStepDone">you finish “%1$s”</string>
+    <string name="planNeedTag">a tag holds that work</string>
+    <string name="planNeedTagMatching">a tag matching %1$s holds that work</string>
     <string name="planNeedTaskApproved">%1$s “%2$s” is approved to merge</string>
     <string name="planNeedTaskDone">%1$s “%2$s” is done</string>
     <string name="planNeedTaskMerged">%1$s “%2$s” merges</string>

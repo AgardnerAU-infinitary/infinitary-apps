@@ -35,7 +35,7 @@ source:
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#things-only-you-can-do":
-    "23971a666985050d"
+    "025ed1270e1337c3"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Tarjetas y decisiones
@@ -299,6 +299,7 @@ Una leyenda bajo el gráfico nombra cada marca que dibuja, y una parte que entre
 Cuando cada parte y cada paso empiezan en cuanto apruebas el plan, la tarjeta los enumera sin el gráfico, cada uno con su inicio, su condición y su casilla de revisión cuidadosa.
 La tarjeta de un paso llega solo cuando la tripulación termina el trabajo que el paso necesita.
 Un paso también puede esperar a una versión publicada: su tarjeta vuelve en cuanto uno de los tags de tu proyecto contiene ese trabajo, y nombra el tag.
+Un plan puede indicarlo en su tarjeta, para un paso o para una parte que solo debe empezar cuando una versión publicada contenga el trabajo que necesita, y el diagrama nombra esa espera en su fila.
 
 La tarjeta que anuncia el paso y la tarjeta del propio paso explican por qué la tripulación no puede hacerlo por ti.
 Después de fusionar el cambio o aprobar el plan, cada una de estas cosas vuelve como una tarjeta propia.

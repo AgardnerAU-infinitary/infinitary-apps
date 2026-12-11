@@ -3638,6 +3638,8 @@
 "planNeedPartMerged" = "دمج الجزء %1$@";
 "planNeedPartMergedFor" = "دمج الجزء %1$@ (من أجل %2$@)";
 "planNeedStepDone" = "إنهائك «%1$@»";
+"planNeedTag" = "يتضمن وسمٌ ذلك العمل";
+"planNeedTagMatching" = "يتضمن وسمٌ يطابق %1$@ ذلك العمل";
 "planNeedTaskApproved" = "الموافقة على دمج %1$@ «%2$@»";
 "planNeedTaskDone" = "اكتمال %1$@ «%2$@»";
 "planNeedTaskMerged" = "دمج %1$@ «%2$@»";

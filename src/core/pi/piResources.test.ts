@@ -871,5 +871,6 @@ it("keeps the full authoring and handoff sources word for word", () => {
   // INF-11057 finding 2 (the captain's start) lets a plan's step name its outside event in waits_for, as a part does.
   // INF-11646's approved plan (the captain's pick: marked settled by your reply) has an author mark settles on a thread reply that decides its card's question.
   // INF-12051 finding 1 (the captain's "Start a task now to build it") has the first mate say a read giving first_tag_unread could not read the tags, never that the work has not shipped.
-  expect(hash(HANDOFF)).toBe("e48fba5712cadfa89de0a0585ec99c287a3e176a66d22b6d7d07300f495dd40b");
+  // INF-12051 finding 2 (the captain's start) lets a plan's part or step name the tag wait, moment tag.
+  expect(hash(HANDOFF)).toBe("00133132a6d2bbae63c08f46550a608e9786583a8f0496f183eb5215fc25140c");
 });

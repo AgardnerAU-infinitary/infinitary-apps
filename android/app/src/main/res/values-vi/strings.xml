@@ -4069,6 +4069,8 @@
     <string name="planNeedPartMerged">phần %1$s được gộp</string>
     <string name="planNeedPartMergedFor">phần %1$s được gộp, để %2$s</string>
     <string name="planNeedStepDone">bạn hoàn thành “%1$s”</string>
+    <string name="planNeedTag">một tag chứa công việc đó</string>
+    <string name="planNeedTagMatching">một tag khớp với %1$s chứa công việc đó</string>
     <string name="planNeedTaskApproved">%1$s “%2$s” được phê duyệt gộp</string>
     <string name="planNeedTaskDone">%1$s “%2$s” hoàn thành</string>
     <string name="planNeedTaskMerged">%1$s “%2$s” được gộp</string>

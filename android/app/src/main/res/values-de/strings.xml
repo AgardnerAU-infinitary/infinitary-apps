@@ -4212,6 +4212,8 @@
     <string name="planNeedPartMerged">Teil %1$s zusammengeführt ist</string>
     <string name="planNeedPartMergedFor">Teil %1$s zusammengeführt ist (für %2$s)</string>
     <string name="planNeedStepDone">du „%1$s“ erledigt hast</string>
+    <string name="planNeedTag">ein Tag diese Arbeit enthält</string>
+    <string name="planNeedTagMatching">ein Tag, der zu %1$s passt, diese Arbeit enthält</string>
     <string name="planNeedTaskApproved">%1$s „%2$s“ zum Zusammenführen freigegeben ist</string>
     <string name="planNeedTaskDone">%1$s „%2$s“ fertig ist</string>
     <string name="planNeedTaskMerged">%1$s „%2$s“ zusammengeführt ist</string>

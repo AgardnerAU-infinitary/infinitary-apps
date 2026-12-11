@@ -684,3 +684,102 @@ describe("a step for the captain that waits for a tag (INF-11057 finding 2)", ()
     );
   });
 });
+
+// INF-12051 finding 2, which the captain started: three steps for the captain came up before a
+// release held their work, since a plan card could not name the tag wait and the first mate had
+// to add it after filing. A plan card's part or step now names the same tag wait, moment tag and
+// moment_tag, and start_plan sets it as it files them.
+describe("a plan card's part and step that wait for a tag (INF-12051 finding 2)", () => {
+  const SEND = "Send the customer the admin guide";
+  const ALPHA = "^v[0-9]+\\.[0-9]+\\.[0-9]+-alpha";
+
+  /** An approved plan in shop whose card declared a part and a step waiting for an alpha holding `fix`. */
+  function approvedPlan(h: ReturnType<typeof shop>) {
+    seedTask(h.tasks, {
+      id: "guide-plan",
+      title: "Plan the admin guide's delivery",
+      status: "completed",
+      repoId: "shop",
+      shape: { kind: "research", deliverable: "answer" },
+    });
+    h.tasks.delivery.declareRequiredActions("guide-plan", {
+      cardId: "card-guide-plan",
+      offerId: "offer-guide-plan",
+      actions: [
+        {
+          id: "send-guide",
+          target: "the customer's inbox",
+          title: SEND,
+          consequence: "Until then the customer cannot set the collector up.",
+          instructions: ["Email the guide with the alpha's name."],
+          criterion: "The customer has the guide.",
+          prerequisites: ["fix"],
+          completion: { kind: "manual", label: "I sent it" },
+          moment: "tag",
+          moment_tag: ALPHA,
+        },
+      ],
+      chain: {
+        parts: [
+          {
+            id: "announce",
+            title: "Announce the fix in the changelog page",
+            goal: "Say which alpha holds the fix.",
+            kind: "chore",
+            needs: [{ on: "fix", moment: "approved" }],
+            moment: "tag",
+            moment_tag: ALPHA,
+          },
+        ],
+        stepNeeds: {},
+      },
+    });
+    const started = h.supervisor.startPlan("guide-plan");
+    if ("refused" in started) throw new Error(started.refused);
+    const filed = (id: string) => {
+      const entry = started.filed.find((one) => one.id === id);
+      if (!entry) throw new Error(`${id} was not filed`);
+      return entry.task.id;
+    };
+    return { part: filed("announce"), step: filed("send-guide") };
+  }
+  const shownCard = (h: ReturnType<typeof shop>, id: string) =>
+    h.cardStore.listOpen().find((card) => card.taskId === id);
+  const lookAndSweep = async (h: ReturnType<typeof shop>) => {
+    await h.supervisor.inPlaceWork.tagWaits.look();
+    await h.supervisor.watch.sweepGates(Date.now());
+  };
+
+  it("files them with update_task's tag wait, so neither moves until a matching tag holds the merge", async () => {
+    const h = shop();
+    h.merge("fix", "Fix the collector's audit log");
+    const { part, step } = approvedPlan(h);
+    // The same marks update_task sets on filed work: a side-effect task's tag moment.
+    for (const id of [part, step])
+      expect(h.tasks.get(id)?.shape).toMatchObject({
+        side_effect: true,
+        side_effect_moment: "tag",
+        side_effect_tag: ALPHA,
+      });
+    // A tag-moment part is a side-effect task, so its approved need waits for the merge.
+    expect(h.tasks.get(part)?.shape?.needs_merge).toEqual([h.tasks.get("fix")?.key]);
+
+    h.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+    await lookAndSweep(h);
+    expect(shownCard(h, step)).toBeUndefined();
+    expect(h.tasks.get(part)?.startedAt).toBeNull();
+
+    h.tag("phone-v0.24.0");
+    await lookAndSweep(h);
+    expect(shownCard(h, step)).toBeUndefined();
+    expect(h.tasks.get(part)?.startedAt).toBeNull();
+
+    h.tag("v0.8.18-alpha.165");
+    await lookAndSweep(h);
+    expect(shownCard(h, step)?.body).toContain(
+      m.cardRequiredActionTagFound({ tag: "v0.8.18-alpha.165" }),
+    );
+    expect(h.tasks.get(step)).toMatchObject({ status: "open", startedAt: null });
+    expect(h.tasks.get(part)?.startedAt).not.toBeNull();
+  });
+});

@@ -7,12 +7,14 @@ import {
   type PlanNeed,
   type PlanPart,
   type PlanPartKind,
+  type PlanTagWait,
   planChangesSchema,
   planPartsSchema,
 } from "@shared/planParts";
 import type { RepoView } from "@shared/repos";
 import type { RequiredAction } from "@shared/requiredActions";
 import { KINDS_BY_DELIVERABLE } from "@shared/routingPolicy";
+import { tagExpressionRefusal } from "@shared/tagExpression";
 import { zodRefusal } from "@shared/zodRefusal";
 import type { SpawnIntent } from "../orchestrator/intentBrief";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
@@ -171,6 +173,37 @@ export function eventWaitRefusal(
 }
 
 /**
+ * Why a part's or step's tag wait cannot stand, or undefined: `moment_tag`
+ * comes with `moment` tag and compiles, as update_task checks it, and the
+ * part or step waits on work a tag can hold - a part that ships a change or
+ * an existing task - since a wait on answers and steps alone never merges
+ * anything a tag could hold. `waitsOn` names its needs or prerequisites.
+ */
+export function tagWaitRefusal(
+  named: string,
+  wait: PlanTagWait,
+  waitsOn: readonly string[],
+  parts: readonly PlanPart[],
+  steps: readonly string[],
+): string | undefined {
+  if (wait.moment_tag && wait.moment !== "tag")
+    // i18n-exempt: served only to the model that declared or files the chain
+    return `${named} gives moment_tag without moment tag: set moment tag too, or leave moment_tag out.`;
+  if (wait.moment !== "tag") return undefined;
+  const badTag = tagExpressionRefusal(wait.moment_tag);
+  // i18n-exempt: served only to the model that declared or files the chain
+  if (badTag) return `${named}: ${badTag}`;
+  const merges = waitsOn.some((on) => {
+    const part = parts.find((one) => one.id === on);
+    return part ? !isAnswerPart(part) : !steps.includes(on);
+  });
+  return merges
+    ? undefined
+    : // i18n-exempt: served only to the model that declared or files the chain
+      `${named} waits for a tag but needs no part that ships a change and no existing task, so no tag could ever hold its work: name the work the tag must hold, or leave moment out.`;
+}
+
+/**
  * Why a declaration cannot stand, or undefined: every id once, every need
  * on a part, a step or another existing task (never the plan or its
  * ancestors), every step's part prerequisite a part, every project known,
@@ -201,6 +234,15 @@ export function planChainRefusal(
     // i18n-exempt: served only to the model that declared or files the chain
     const unwatched = eventWaitRefusal(deps, `part ${part.id}`, part.waits_for);
     if (unwatched) return unwatched;
+    const untagged = tagWaitRefusal(
+      // i18n-exempt: served only to the model that declared or files the chain
+      `part ${part.id}`,
+      part,
+      part.needs.map((need) => need.on),
+      parts,
+      steps,
+    );
+    if (untagged) return untagged;
     for (const need of part.needs) {
       // i18n-exempt: served only to the model that declared or files the chain
       if (need.on === part.id) return `part ${part.id} needs itself.`;
@@ -469,6 +511,10 @@ export type PlanPartFiling = {
     basis: string;
     kind: PlanPartKind;
     needs_merge?: string[];
+    /** A part that waits for a tag is filed as a side-effect task with the tag moment. */
+    side_effect?: true;
+    side_effect_moment?: "tag";
+    side_effect_tag?: string;
   };
 };
 
@@ -547,6 +593,15 @@ export function startPlan(
     // i18n-exempt: served only to the model that declared or files the chain
     const unwatched = eventWaitRefusal(deps, `step ${step.id}`, step.waits_for);
     if (unwatched) return { refused: unwatched };
+    const untagged = tagWaitRefusal(
+      // i18n-exempt: served only to the model that declared or files the chain
+      `step ${step.id}`,
+      step,
+      [...step.prerequisites, ...(resolved.stepNeeds[step.id] ?? [])],
+      resolved.parts,
+      resolved.steps.map((one) => one.id),
+    );
+    if (untagged) return { refused: untagged };
   }
   const partIds = new Set(resolved.parts.map((part) => part.id));
   const careful = input.careful ? [...input.careful] : carefulFromAnswers(chain, input.answers);
@@ -585,16 +640,18 @@ export function startPlan(
               : (tasks.resolve(need.on)?.key as string);
           const repoId = repoOf(part);
           const parent = streamParent(repoId);
-          // An answer part never merges, so a need on it waits for its answer.
+          // An answer part never merges, so a need on it waits for its answer; every other
+          // wait of a tag-moment part, a side-effect task, needs the merge.
           const waitsForMerge = (need: PlanNeed) =>
             !answered.has(need.on) &&
-            needWaitsForMerge(
-              need,
-              partIds.has(need.on)
-                ? repoOf(resolved.parts.find((other) => other.id === need.on) as PlanPart)
-                : (tasks.resolve(need.on)?.repoId ?? undefined),
-              repoId,
-            );
+            (part.moment === "tag" ||
+              needWaitsForMerge(
+                need,
+                partIds.has(need.on)
+                  ? repoOf(resolved.parts.find((other) => other.id === need.on) as PlanPart)
+                  : (tasks.resolve(need.on)?.repoId ?? undefined),
+                repoId,
+              ));
           const clears = (need: PlanNeed) =>
             waitsForMerge(need) ? "merged" : answered.has(need.on) ? "answered" : "approved";
           const merged = own.filter(waitsForMerge).map(keyOf);
@@ -607,6 +664,7 @@ export function startPlan(
             ),
             // i18n-exempt: served only to the model that declared or files the chain
             ...(part.waits_for ? [`the outside event: ${part.waits_for.why}`] : []),
+            ...(part.moment === "tag" ? [tagWaitWords(part.moment_tag)] : []),
           ];
           const record = deps.file({
             title: part.title,
@@ -635,6 +693,7 @@ export function startPlan(
               // A part saved before kinds were asked for builds.
               kind: part.kind ?? "implement",
               ...(merged.length ? { needs_merge: merged } : {}),
+              ...(part.moment === "tag" ? sideEffectTagShape(part) : {}),
             },
           });
           filed.set(part.id, record);
@@ -659,6 +718,20 @@ export function startPlan(
           true,
         );
         const stepTasks = stepTasksOf(tasks, planId, offer.offerId);
+        // The tag wait update_task sets on a filed step, set in the same write.
+        for (const step of resolved.steps) {
+          const task = stepTasks.get(step.id);
+          if (task && step.moment === "tag")
+            tasks.updateFields(
+              task.id,
+              {
+                sideEffect: true,
+                moment: "tag",
+                ...(step.moment_tag ? { momentTag: step.moment_tag } : {}),
+              },
+              "host",
+            );
+        }
         for (const part of resolved.parts)
           for (const need of part.needs) {
             const step = stepTasks.get(need.on);
@@ -699,6 +772,26 @@ export function startPlan(
     if (caught instanceof TaskGraphRefusal) return { refused: caught.message };
     throw caught;
   }
+}
+
+/** A part's tag wait as filed: the side-effect task's tag moment and its expression. */
+function sideEffectTagShape(
+  wait: PlanTagWait,
+): Pick<
+  NonNullable<PlanPartFiling["shape"]>,
+  "side_effect" | "side_effect_moment" | "side_effect_tag"
+> {
+  return {
+    side_effect: true,
+    side_effect_moment: "tag",
+    ...(wait.moment_tag ? { side_effect_tag: wait.moment_tag } : {}),
+  };
+}
+
+/** A tag wait in the words a part's constraint and start_plan's answer name it. */
+export function tagWaitWords(expression: string | undefined): string {
+  // i18n-exempt: served only to the model that declared or files the chain
+  return `a tag${expression ? ` matching ${expression}` : ""} holding that merged work`;
 }
 
 /** The step tasks the plan's offer filed, by step id. */

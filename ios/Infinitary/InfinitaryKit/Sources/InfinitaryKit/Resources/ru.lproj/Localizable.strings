@@ -3638,6 +3638,8 @@
 "planNeedPartMerged" = "часть %1$@ слита";
 "planNeedPartMergedFor" = "часть %1$@ слита — для: %2$@";
 "planNeedStepDone" = "вы завершите «%1$@»";
+"planNeedTag" = "тег содержит эту работу";
+"planNeedTagMatching" = "тег, подходящий под %1$@, содержит эту работу";
 "planNeedTaskApproved" = "%1$@ «%2$@» одобрена к слиянию";
 "planNeedTaskDone" = "%1$@ «%2$@» готова";
 "planNeedTaskMerged" = "%1$@ «%2$@» слита";

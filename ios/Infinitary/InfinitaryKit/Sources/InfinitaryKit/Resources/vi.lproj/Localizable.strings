@@ -3638,6 +3638,8 @@
 "planNeedPartMerged" = "phần %1$@ được gộp";
 "planNeedPartMergedFor" = "phần %1$@ được gộp, để %2$@";
 "planNeedStepDone" = "bạn hoàn thành “%1$@”";
+"planNeedTag" = "một tag chứa công việc đó";
+"planNeedTagMatching" = "một tag khớp với %1$@ chứa công việc đó";
 "planNeedTaskApproved" = "%1$@ “%2$@” được phê duyệt gộp";
 "planNeedTaskDone" = "%1$@ “%2$@” hoàn thành";
 "planNeedTaskMerged" = "%1$@ “%2$@” được gộp";

@@ -59,6 +59,8 @@ export type RequiredActionShape = {
   site: z.ZodOptional<z.ZodString>;
   waits_for: z.ZodOptional<z.ZodType<PlanEvent>>;
   terminal: z.ZodOptional<z.ZodType<RequiredActionTerminal>>;
+  moment: z.ZodOptional<z.ZodLiteral<"tag">>;
+  moment_tag: z.ZodOptional<z.ZodString>;
 };
 
 /** Display-only obligations, never executable instructions or permission to run them. */
@@ -97,14 +99,23 @@ export const requiredActionSchema: z.ZodObject<RequiredActionShape, z.core.$stri
    * press and Return (docs/required-actions.md, "A step that runs in your terminal").
    */
   terminal: requiredActionTerminalSchema.optional(),
+  /**
+   * A plan card's step whose card waits for a tag holding the work it waits on, as a part's
+   * start can: start_plan sets it as update_task's moment tag and moment_tag on the filed step
+   * (docs/required-actions.md, "A step's waits").
+   */
+  moment: z.literal("tag").optional(),
+  moment_tag: z.string().trim().min(1).max(200).optional(),
 });
 export const requiredActionsSchema = z.array(requiredActionSchema).max(20);
 // Kept cards and offers predate the reason; only authors of new steps must supply it.
 const newRequiredActionSchema = requiredActionSchema.extend({ whyOnlyYou });
 // A change story's steps wait for a merge, which reads no answer and watches no event, so its
-// schema offers no `when` or `waits_for`.
+// schema offers no `when`, `waits_for` or tag wait.
 export const newRequiredActionsSchema = z
-  .array(newRequiredActionSchema.omit({ when: true, waits_for: true }))
+  .array(
+    newRequiredActionSchema.omit({ when: true, waits_for: true, moment: true, moment_tag: true }),
+  )
   .max(20);
 /**
  * What a card's author declares: a step with no prerequisites may leave them out, as a plan's

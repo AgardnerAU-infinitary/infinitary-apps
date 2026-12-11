@@ -3638,6 +3638,8 @@
 "planNeedPartMerged" = "a parte %1$@ for mesclada";
 "planNeedPartMergedFor" = "a parte %1$@ for mesclada (para %2$@)";
 "planNeedStepDone" = "você concluir “%1$@”";
+"planNeedTag" = "uma tag contiver esse trabalho";
+"planNeedTagMatching" = "uma tag que corresponda a %1$@ contiver esse trabalho";
 "planNeedTaskApproved" = "%1$@ “%2$@” for aprovada para mesclagem";
 "planNeedTaskDone" = "%1$@ “%2$@” estiver concluída";
 "planNeedTaskMerged" = "%1$@ “%2$@” for mesclada";

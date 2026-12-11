@@ -3638,6 +3638,8 @@
 "planNeedPartMerged" = "Teil %1$@ zusammengeführt ist";
 "planNeedPartMergedFor" = "Teil %1$@ zusammengeführt ist (für %2$@)";
 "planNeedStepDone" = "du „%1$@“ erledigt hast";
+"planNeedTag" = "ein Tag diese Arbeit enthält";
+"planNeedTagMatching" = "ein Tag, der zu %1$@ passt, diese Arbeit enthält";
 "planNeedTaskApproved" = "%1$@ „%2$@“ zum Zusammenführen freigegeben ist";
 "planNeedTaskDone" = "%1$@ „%2$@“ fertig ist";
 "planNeedTaskMerged" = "%1$@ „%2$@“ zusammengeführt ist";

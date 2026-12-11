@@ -32266,6 +32266,15 @@
                       "command",
                       "on"
                     ]
+                  },
+                  "moment": {
+                    "type": "string",
+                    "const": "tag"
+                  },
+                  "moment_tag": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
                   }
                 },
                 "required": [
@@ -34032,6 +34041,15 @@
                         "command",
                         "on"
                       ]
+                    },
+                    "moment": {
+                      "type": "string",
+                      "const": "tag"
+                    },
+                    "moment_tag": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
                     }
                   },
                   "required": [
@@ -35601,6 +35619,15 @@
                         "command",
                         "on"
                       ]
+                    },
+                    "moment": {
+                      "type": "string",
+                      "const": "tag"
+                    },
+                    "moment_tag": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
                     }
                   },
                   "required": [
@@ -39717,6 +39744,15 @@
                         "command",
                         "on"
                       ]
+                    },
+                    "moment": {
+                      "type": "string",
+                      "const": "tag"
+                    },
+                    "moment_tag": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
                     }
                   },
                   "required": [
@@ -41628,6 +41664,15 @@
                     "command",
                     "on"
                   ]
+                },
+                "moment": {
+                  "type": "string",
+                  "const": "tag"
+                },
+                "moment_tag": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
                 }
               },
               "required": [
@@ -73555,6 +73600,15 @@
                                           "command",
                                           "on"
                                         ]
+                                      },
+                                      "moment": {
+                                        "type": "string",
+                                        "const": "tag"
+                                      },
+                                      "moment_tag": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
                                       }
                                     },
                                     "required": [
@@ -75865,6 +75919,15 @@
                                     "command",
                                     "on"
                                   ]
+                                },
+                                "moment": {
+                                  "type": "string",
+                                  "const": "tag"
+                                },
+                                "moment_tag": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
                                 }
                               },
                               "required": [
@@ -78079,6 +78142,15 @@
                                           "command",
                                           "on"
                                         ]
+                                      },
+                                      "moment": {
+                                        "type": "string",
+                                        "const": "tag"
+                                      },
+                                      "moment_tag": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
                                       }
                                     },
                                     "required": [
@@ -85420,6 +85492,15 @@
                                       "command",
                                       "on"
                                     ]
+                                  },
+                                  "moment": {
+                                    "type": "string",
+                                    "const": "tag"
+                                  },
+                                  "moment_tag": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200
                                   }
                                 },
                                 "required": [
@@ -87632,6 +87713,15 @@
                                       "command",
                                       "on"
                                     ]
+                                  },
+                                  "moment": {
+                                    "type": "string",
+                                    "const": "tag"
+                                  },
+                                  "moment_tag": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200
                                   }
                                 },
                                 "required": [
@@ -134555,6 +134645,15 @@
                             "on"
                           ],
                           "additionalProperties": false
+                        },
+                        "moment": {
+                          "type": "string",
+                          "const": "tag"
+                        },
+                        "moment_tag": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
                         }
                       },
                       "required": [
@@ -134710,6 +134809,15 @@
                             "event",
                             "why"
                           ]
+                        },
+                        "moment": {
+                          "type": "string",
+                          "const": "tag"
+                        },
+                        "moment_tag": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
                         }
                       },
                       "required": [
@@ -137877,6 +137985,15 @@
                             "on"
                           ],
                           "additionalProperties": false
+                        },
+                        "moment": {
+                          "type": "string",
+                          "const": "tag"
+                        },
+                        "moment_tag": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
                         }
                       },
                       "required": [
@@ -139254,6 +139371,15 @@
                                 "on"
                               ],
                               "additionalProperties": false
+                            },
+                            "moment": {
+                              "type": "string",
+                              "const": "tag"
+                            },
+                            "moment_tag": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
                             }
                           },
                           "required": [
@@ -155298,6 +155424,15 @@
                       "command",
                       "on"
                     ]
+                  },
+                  "moment": {
+                    "type": "string",
+                    "const": "tag"
+                  },
+                  "moment_tag": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
                   }
                 },
                 "required": [
@@ -158998,6 +159133,15 @@
                                           "command",
                                           "on"
                                         ]
+                                      },
+                                      "moment": {
+                                        "type": "string",
+                                        "const": "tag"
+                                      },
+                                      "moment_tag": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
                                       }
                                     },
                                     "required": [
@@ -161259,6 +161403,15 @@
                                           "command",
                                           "on"
                                         ]
+                                      },
+                                      "moment": {
+                                        "type": "string",
+                                        "const": "tag"
+                                      },
+                                      "moment_tag": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
                                       }
                                     },
                                     "required": [

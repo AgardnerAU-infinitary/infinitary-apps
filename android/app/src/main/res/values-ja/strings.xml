@@ -4069,6 +4069,8 @@
     <string name="planNeedPartMerged">パート%1$sがマージされる</string>
     <string name="planNeedPartMergedFor">パート%1$sがマージされる（%2$sのため）</string>
     <string name="planNeedStepDone">あなたが「%1$s」を終える</string>
+    <string name="planNeedTag">タグにその作業が含まれる</string>
+    <string name="planNeedTagMatching">%1$s に一致するタグにその作業が含まれる</string>
     <string name="planNeedTaskApproved">%1$s「%2$s」のマージが承認される</string>
     <string name="planNeedTaskDone">%1$s「%2$s」が完了する</string>
     <string name="planNeedTaskMerged">%1$s「%2$s」がマージされる</string>

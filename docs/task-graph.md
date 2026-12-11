@@ -209,6 +209,18 @@ Only its rule can lift the gate, which has no time, so when that rule is taken a
 A rule is let go when its part closes or its gate stops naming it, as every held task's rule is (`HoldRules.letGo`).
 A plan card's step for the captain takes the same `waits_for`, and its card waits for the event instead of a start (`docs/required-actions.md`, "A step's waits").
 
+## A part or step that waits for a tag
+
+A plan card's part or step can wait until one of the project's tags holds the work it waits on, such as an action that should follow the first alpha holding a change (INF-12051, finding 2).
+It names the tag wait filed work takes ("A side-effect task" above), never a kind of its own: `moment` tag, with an optional `moment_tag` expression the tag's name must match (`planTagWaitShape`).
+The planner judges whether a part or step waits for a tag; the host only checks the wait could ever clear.
+
+The host refuses the card, and `start_plan`, when `moment_tag` comes without `moment` tag, when the expression does not compile, or when the part or step needs no part that ships a change and no existing task, since answers and steps merge nothing a tag could hold (`tagWaitRefusal`); a merge card's step takes neither field, since only `start_plan` sets it.
+In its one write `start_plan` files such a part as a side-effect task with the tag moment and the expression on its shape, so every need waits for its merge and none starts it at an approval, and sets the same marks on a step's task through `update_task`'s own edit (`TaskService.updateFields`).
+The tag watcher then reads them with every other tag-moment task (`TagWaits.look`): the part starts, and the step's card shows naming the tag, once a matching tag holds their merged work.
+The plan card's strip names the wait in the part's or step's row, after its other waits, and a plan of steps alone lists it beside each step; `start_plan`'s answer names it too.
+`changes` does not edit it: the first mate edits a filed part's or step's tag wait with `update_task`, as on any task.
+
 ## A side-effect task
 
 An outside action that waits on work finishing, such as closing a work item, sending a message or posting an update, is its own task: a side-effect task, marked `side_effect` on its shape (INF-6776 part 1, the captain's pick "Its own task, waiting on every task that does the work").
@@ -233,6 +245,7 @@ Its optional `side_effect_tag`, set through `moment_tag`, is a regular expressio
 Its queue line reads "Waiting for a tag holding X", naming those merges, once nothing else it waits on is unfinished (`queueWaitOf`), and its brief names the expression and asks its crewmate to name the tag.
 A release moment an earlier build saved reads as the tag moment with no expression (`docs/saved-data-compatibility.md`, "Release waits moved to tags").
 A step for the captain takes the same mark, moment and expression while its card waits, and the tag holds its card instead of a start (`docs/required-actions.md`, "A step's waits").
+A plan card's part or step can name the same moment and expression, which `start_plan` sets as it files it ("A part or step that waits for a tag" below).
 
 When every wait closed done and none merged, such as a plan never built or a reproduce step that did not reproduce, nothing shipped for the action to tell, so the task stays unstarted instead of starting only to say so (INF-7198's plan, part 3).
 `TaskGraph.nothingMerged` names those waits, the ready query leaves the task out, its row reads neither blocked nor ready, and its queue line reads "Waiting for the first mate's go", so only a start begins it.

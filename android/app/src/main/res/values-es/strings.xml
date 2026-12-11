@@ -4355,6 +4355,8 @@
     <string name="planNeedPartMerged">la parte %1$s se fusione</string>
     <string name="planNeedPartMergedFor">la parte %1$s se fusione (para %2$s)</string>
     <string name="planNeedStepDone">termines «%1$s»</string>
+    <string name="planNeedTag">un tag contenga ese trabajo</string>
+    <string name="planNeedTagMatching">un tag que coincida con %1$s contenga ese trabajo</string>
     <string name="planNeedTaskApproved">%1$s «%2$s» se apruebe para fusionar</string>
     <string name="planNeedTaskDone">%1$s «%2$s» esté terminada</string>
     <string name="planNeedTaskMerged">%1$s «%2$s» se fusione</string>

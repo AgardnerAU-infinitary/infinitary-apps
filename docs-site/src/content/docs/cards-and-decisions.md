@@ -260,6 +260,7 @@ A key under the chart names each mark it draws, and a part that ships a change h
 When every part and step starts as soon as you approve the plan, the card lists them without the chart, each with its start, its condition and its careful review tick.
 A step's card comes only once the crew has finished the work the step needs.
 A step can also wait for a release: its card comes back once one of your project's tags holds that work, and names the tag.
+A plan can say this on its card, for a step or for a part that should start only once a release holds the work it needs, and the chart names that wait in its row.
 
 The offer and the step’s own card explain why the crew cannot do the step for you.
 After you merge the change or approve the plan, each of these comes back as a card of its own.

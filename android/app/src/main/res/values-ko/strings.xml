@@ -4069,6 +4069,8 @@
     <string name="planNeedPartMerged">%1$s번 부분이 병합되면</string>
     <string name="planNeedPartMergedFor">%1$s번 부분이 병합되면 (%2$s을(를) 위해)</string>
     <string name="planNeedStepDone">‘%1$s’을(를) 마치면</string>
+    <string name="planNeedTag">태그에 그 작업이 포함되면</string>
+    <string name="planNeedTagMatching">%1$s에 맞는 태그에 그 작업이 포함되면</string>
     <string name="planNeedTaskApproved">%1$s ‘%2$s’의 병합이 승인되면</string>
     <string name="planNeedTaskDone">%1$s ‘%2$s’이(가) 끝나면</string>
     <string name="planNeedTaskMerged">%1$s ‘%2$s’이(가) 병합되면</string>

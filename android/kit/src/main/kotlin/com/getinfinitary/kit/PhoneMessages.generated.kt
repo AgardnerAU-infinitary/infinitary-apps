@@ -3786,6 +3786,8 @@ object PhoneMessages {
     fun `planNeedPartMerged`(`part`: String): String = PhoneWords.format("planNeedPartMerged", listOf(`part`))
     fun `planNeedPartMergedFor`(`part`: String, `why`: String): String = PhoneWords.format("planNeedPartMergedFor", listOf(`part`, `why`))
     fun `planNeedStepDone`(`title`: String): String = PhoneWords.format("planNeedStepDone", listOf(`title`))
+    fun `planNeedTag`(): String = PhoneWords.format("planNeedTag", listOf())
+    fun `planNeedTagMatching`(`expression`: String): String = PhoneWords.format("planNeedTagMatching", listOf(`expression`))
     fun `planNeedTaskApproved`(`key`: String, `title`: String): String = PhoneWords.format("planNeedTaskApproved", listOf(`key`, `title`))
     fun `planNeedTaskDone`(`key`: String, `title`: String): String = PhoneWords.format("planNeedTaskDone", listOf(`key`, `title`))
     fun `planNeedTaskMerged`(`key`: String, `title`: String): String = PhoneWords.format("planNeedTaskMerged", listOf(`key`, `title`))

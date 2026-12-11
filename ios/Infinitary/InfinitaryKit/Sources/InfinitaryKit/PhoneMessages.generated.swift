@@ -3786,6 +3786,8 @@ public enum PhoneMessages {
     public static func `planNeedPartMerged`(`part`: String) -> String { PhoneWords.format("planNeedPartMerged", [`part`]) }
     public static func `planNeedPartMergedFor`(`part`: String, `why`: String) -> String { PhoneWords.format("planNeedPartMergedFor", [`part`, `why`]) }
     public static func `planNeedStepDone`(`title`: String) -> String { PhoneWords.format("planNeedStepDone", [`title`]) }
+    public static func `planNeedTag`() -> String { PhoneWords.format("planNeedTag", []) }
+    public static func `planNeedTagMatching`(`expression`: String) -> String { PhoneWords.format("planNeedTagMatching", [`expression`]) }
     public static func `planNeedTaskApproved`(`key`: String, `title`: String) -> String { PhoneWords.format("planNeedTaskApproved", [`key`, `title`]) }
     public static func `planNeedTaskDone`(`key`: String, `title`: String) -> String { PhoneWords.format("planNeedTaskDone", [`key`, `title`]) }
     public static func `planNeedTaskMerged`(`key`: String, `title`: String) -> String { PhoneWords.format("planNeedTaskMerged", [`key`, `title`]) }
@@ -11129,6 +11131,8 @@ extension PhoneWords {
         "planNeedPartMerged": ["part"],
         "planNeedPartMergedFor": ["part", "why"],
         "planNeedStepDone": ["title"],
+        "planNeedTag": [],
+        "planNeedTagMatching": ["expression"],
         "planNeedTaskApproved": ["key", "title"],
         "planNeedTaskDone": ["key", "title"],
         "planNeedTaskMerged": ["key", "title"],

@@ -3638,6 +3638,8 @@
 "planNeedPartMerged" = "第 %1$@ 部分合併";
 "planNeedPartMergedFor" = "第 %1$@ 部分合併（為了%2$@）";
 "planNeedStepDone" = "你完成「%1$@」";
+"planNeedTag" = "某個標籤包含該工作";
+"planNeedTagMatching" = "某個符合 %1$@ 的標籤包含該工作";
 "planNeedTaskApproved" = "%1$@「%2$@」獲准合併";
 "planNeedTaskDone" = "%1$@「%2$@」完成";
 "planNeedTaskMerged" = "%1$@「%2$@」合併";
