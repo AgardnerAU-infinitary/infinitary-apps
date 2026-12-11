@@ -788,12 +788,19 @@ export class Runbooks {
    * project (docs/runbooks.md, "Card sections"), read now, so an edited
    * runbook fills the next story; undefined when none does or its files
    * cannot be read.
+   *
+   * `kept` finds the runbooks in the last walk, as the offers and the naming
+   * rule do: the merge card's fact strip asks for each open card's host-drawn
+   * sections on every refresh, and a fresh walk of every added and personal
+   * runbook for each ask was nearly all of that refresh's main-thread time
+   * (INF-12193). The section's own files are still read now.
    */
   cardSection(
     id: string,
     project?: string,
+    { kept = false }: { kept?: boolean } = {},
   ): (CardSectionDefinition & { rank: number }) | undefined {
-    for (const [rank, entry] of this.active(project).entries()) {
+    for (const [rank, entry] of this.active(project, kept).entries()) {
       if (!entry.manifest.cardSections?.some((section) => section.id === id)) continue;
       try {
         const found = readCardSections(entry.dir, entry.manifest).find(
