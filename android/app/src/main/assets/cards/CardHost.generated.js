@@ -245481,14 +245481,20 @@ ${startersHtml()}`;
   function cardMerges(card) {
     return card?.actions.some((action) => mergeEffectOf(action) !== void 0) ?? false;
   }
+  const wordedPlaces = /* @__PURE__ */ new WeakMap();
   function wordedTaskPlace(task) {
     if (!task.place?.said) return task;
+    const language2 = currentLanguage();
+    const held = wordedPlaces.get(task);
+    if (held?.language === language2) return held.row;
     const { said, ...place } = task.place;
     const name = typeof said.name === "string" ? said.name : wordSaid(said.name);
-    return {
+    const row = {
       ...task,
       place: { ...place, name: name ?? place.name, where: wordSaid(said.where) ?? place.where }
     };
+    wordedPlaces.set(task, { language: language2, row });
+    return row;
   }
   function presentTask(task, cards) {
     task = wordedTaskPlace(task);
