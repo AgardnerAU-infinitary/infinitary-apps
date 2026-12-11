@@ -57,7 +57,7 @@ Personal context and saved references live in the captain's collection (`captain
 Standing directions use one of three scopes, which say who reads them: `everywhere` (Everywhere: the first mate and every crewmate in every project, a project added later included), the captain's scope `captain` (First mate only: the first mate alone), or an exact project identifier (the first mate and that project's crewmates).
 Everywhere is for how work is done; First mate only is for how the first mate runs the work, such as routing, merges and starts (#395: a rule kept once per project because the old scope for everywhere reached only the first mate).
 The Collection picker lists the captain's collection and projects for their directions; it does not expose old project facts.
-The first mate reads all active directions and keeps them on its own judgment of what the captain wants, on any turn (below, "Directions are the first mate's to keep"); it writes a personal statement only on the captain's own turn.
+The first mate reads all active directions and keeps them on its own judgment of what the captain wants, on any turn (below, "Directions are the first mate's to keep"); it writes a personal statement only on an action that names the captain's own words.
 It does not import an article or reconcile a saved reference; that is a crewmate's write.
 Every crewmate can read and write personal context and saved references, including a task without a project.
 Use applicability as relevance, not an access restriction.
@@ -103,7 +103,7 @@ Findings relate to each other as contradicts, supersedes (the newer replaces the
 A finding's status is one of not yet checked, checked, disputed, superseded or retired.
 
 Retiring an entry takes the captain's word, through the first mate on that turn; a crewmate cannot retire one, and its history stays readable.
-`retire_many` retires a whole approved list in one write (`id` names the approving task, plus `reason`), only on a captain turn.
+`retire_many` retires a whole approved list in one write (`id` names the approving task, plus `reason`), only on an action that names a source carrying the captain's authority.
 The approval is the closing choice on a task's card: the card must have been resolved with a choice (a dismissal approves nothing), it retires every active entry that card names (the service also takes `ids` and `except` to narrow the list; the tool leaves them out to keep the first mate's fixed context inside its budget).
 The first mate judges that the choice approved removal; the host reads no words.
 Entries already retired or unreadable are left alone and listed, each retired entry keeps its history as a single retire does, and the whole list is one feed line.
@@ -122,7 +122,7 @@ Two tools serve the first mate and every crewmate on both runtimes from one decl
 The `knowledge` description also says that a card cites each finding it relies on by writing its id, which the app links (below, "References in an answer").
 Their words are short on purpose: the pair is part of every first mate request, so it counts against the fixed-context ceiling a small local model's window is held to (`tests/firstmate-fixed-context.test.ts`).
 
-The first mate publishes personal context only on a turn that carries the captain's own words.
+The first mate publishes personal context only on an action that names the captain's own words.
 Only a write that changed the collection is the turn's action for answer delivery (`docs/task-capture.md`); a read, a refusal and a repeated request are not, and the output-only retry refuses `record_knowledge` like any other change.
 Recording edits no project file, commits nothing and grants no permission.
 
@@ -174,8 +174,8 @@ Served directions name the task as `"until": "<key> is done"`, with one line say
 
 Each revision of a direction records whether the captain's own words for it were heard, and from where (`direction_heard` in the knowledge store, kept by `StandingDirections.change`).
 The first mate says where with the `direction` line's `from`: `turn` for words the captain typed this turn, a card's id for the captain's reply or click there (a turn that carries only a click cites its card, never `turn`), or `crewmate-tab` or `standing` with `task` naming the task (INF-6987, the captain's plan).
-The host checks the citation by the rule an override's citation keeps (`heardDirection`, `src/core/orchestrator/captainOverrides.ts`, beside `captainWordsIn`): this turn carries words the captain typed, the card holds their reply or click, the task's Crewmate tab holds a line they typed, or the task's standing reply stands.
-A scheduled wake that carries none of the captain's words cites none, and a citation the record does not hold is refused, so nothing is saved.
+The host checks the citation by the rule an override's citation keeps (`heardDirection`, `src/core/orchestrator/captainOverrides.ts`, beside `captainWordsIn`), on the source the action names (`docs/task-capture.md`, "Mechanics"): that source is words the captain typed, the card holds their reply or click, the task's Crewmate tab holds a line they typed, or the task's standing reply stands.
+An action on a scheduled wake carries none of the captain's words and cites none, and a citation the record does not hold is refused, so nothing is saved.
 A click whose answers name directions by `d:` id heard only the ones it names, and a click on a merge is consent to that merge, never words about a direction.
 Yes, and make it standing on a crewmate's write card is such a click: its wake hands the first mate the words the card showed, to keep as the project's direction citing that card (`docs/forge.md`, "A write that asks").
 A change the captain makes in the window is heard from the window; the dispatcher drops any `heard` a request carries, so only the core sets it.
@@ -183,8 +183,8 @@ A change with no `from` still saves, on the first mate's own judgment: it guides
 Passing the read-side `heard` field instead of `from` is refused without saving, naming `from` and its four citations (`turn`, a card's id, `crewmate-tab` or `standing` with `task`).
 An uncited save or revision answers the first mate in words that it is not heard and passes no hold (and says when it dropped `heard` from an earlier heard revision), and the direction's Activity line notes when a save is not heard or when `heard` changed.
 A correction offer's Keep wakes tell the first mate to cite the offer card as `from`, and `correction_case` `recover` confirms an offer as kept only once the saved revision is heard from the captain.
-When an uncited add or revise comes in a turn that carries words the captain typed or their click on a card, its answer opens with a `notice` field before the list of directions (`unheardDirectionNotice`, `src/core/orchestrator/unheardDirection.ts`; INF-9366 finding 1): the new revision is not heard, so no crewmate can use it as the captain's yes; when it replaced a heard revision, the yes that revision gave has ended; and the citation this turn would pass, checked by the same rule a cited change meets, or that none would.
-The notice refuses and decides nothing, and a turn that carries none of the captain's words, such as a report or a scheduled check, gets none.
+When an uncited add or revise names a source that is words the captain typed or their click on a card, its answer opens with a `notice` field before the list of directions (`unheardDirectionNotice`, `src/core/orchestrator/unheardDirection.ts`; INF-9366 finding 1): the new revision is not heard, so no crewmate can use it as the captain's yes; when it replaced a heard revision, the yes that revision gave has ended; and the citation this turn would pass, checked by the same rule a cited change meets, or that none would.
+The notice refuses and decides nothing, and an action that names none of the captain's words, such as one on a report or a scheduled check, gets none.
 A revision is heard only from what its own change carried, so a later revision with no cited words is not heard, even when an earlier one was.
 Only a heard current revision is consent: `keptYeses` (`src/core/tasks/alreadyAllowed.ts`) lists a direction the task's crew reads, its project's or an Everywhere one (the captain's pick for #395: "a yes in every project, like a project direction"), for a check approval, a visible validation effect or a kept write (`docs/forge.md`, "A write that asks") only then, so an approval that rests on one waits for a click once its current revision is not heard.
 `renderDirections` serves each direction's `heard`, where it was heard or `false`, and Knowledge's inspector says it for the current revision and for each one in the history.

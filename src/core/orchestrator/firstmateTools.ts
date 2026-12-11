@@ -93,6 +93,8 @@ export type FirstmateToolHost = FirstmateTaskToolsHost & {
   holdsWords(askId: string): boolean;
   /** Captain messages accepted as mid-turn steers in the running turn that are not yet marked read. */
   unreadSteers(): readonly string[];
+  /** Why an action naming no source is refused: a message of the captain's held beside another source. */
+  besideSources(): string | undefined;
   /** The app's catalog dispatch, once the window has bound it. */
   appDispatch(): CoreDispatch | undefined;
   replyEmote(emote: HostReplyEmote): void;
@@ -109,7 +111,10 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
   const knowledge = host.options.knowledge && {
     knowledge: knowledgeBinding(
       host.options.knowledge,
-      () => ({ kind: "firstmate", origin: host.turn.origin, canCreate: host.turn.canCreate }),
+      () => {
+        const { origin, canCreate } = host.authority();
+        return { kind: "firstmate", origin, canCreate };
+      },
       (outcome, input) => {
         host.noteDelivery({
           outcome: "action",
@@ -189,9 +194,9 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
       ...(askFor(response) ? { ask: askFor(response) } : {}),
       ...(askFor(response) && alsoAsks().length > 0 ? { alsoAsks: alsoAsks() } : {}),
     },
-    // In a turn that carries the captain's own words, the steer is his
+    // On the captain's own words the action names, the steer is his
     // guidance: it holds a kept merge until its crewmate declares it (FI3-662).
-    captainWords: host.turn.origin === "captain-turn",
+    captainWords: host.authority().origin === "captain-turn",
     ...steeredPictures(host.asks),
     ...(host.asks.actionFiles().length ? { attachedFiles: host.asks.actionFiles() } : {}),
     asks: host.asks.actionAsks().map((ask) => ask.id),
@@ -337,7 +342,7 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
     // The escalation gate (S4): the same wake stamp memory and the miss
     // label read, so `escalate_from` is reachable only from a turn that
     // carries the captain's own words.
-    isCaptainTurn: () => host.turn.origin === "captain-turn",
+    isCaptainTurn: () => host.authority().origin === "captain-turn",
     settleTask: async (taskId, mode, confirm, proceedWithOpen, closingSentence) => {
       // About the task even when refused; its work once it takes effect.
       host.asks.attach(taskId, "settle_task", undefined, "tie");
@@ -368,7 +373,7 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
       let captainWords: string | undefined;
       const from = input.captainWordsFrom?.trim();
       if (from) {
-        const said = captainWordsIn(host.turn, from, (cited) =>
+        const said = captainWordsIn(host.authority(), from, (cited) =>
           supervisor.overrides.citedCaptainWords(record.id, cited),
         );
         if (!said.ok) return { text: said.text.replace(OVERRIDE_REFUSED, "Not closed:") };
@@ -655,7 +660,7 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
               const record = scheduler.create(
                 spec,
                 prompt,
-                host.turn.origin === "captain-turn",
+                host.authority().origin === "captain-turn",
                 extra.name,
                 project?.id,
                 { draft: extra.draft === true },
@@ -682,7 +687,7 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
               if (!appDispatch) throw new Error("App actions are not connected.");
               await appDispatch("inf:automation:delete", [id], {
                 kind: "firstmate",
-                wake: host.turn.appWake,
+                wake: host.authority().appWake,
                 action: "automation-delete",
                 evidence: "cancel_schedule",
               });
@@ -740,7 +745,7 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
                 }
                 return result;
               },
-              isCaptainTurn: () => host.turn.origin === "captain-turn",
+              isCaptainTurn: () => host.authority().origin === "captain-turn",
             }),
           ],
           {
@@ -780,7 +785,7 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
                 }
                 return result;
               },
-              isCaptainTurn: () => host.turn.origin === "captain-turn",
+              isCaptainTurn: () => host.authority().origin === "captain-turn",
             }),
           ],
           {
@@ -852,10 +857,10 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
         if (!appDispatch) throw new Error("App actions are not connected.");
         return appDispatch(channel, args, actor);
       },
-      heard: (change) => heardDirection(host.turn, change, supervisor.overrides),
+      heard: (change) => heardDirection(host.authority(), change, supervisor.overrides),
       unheard: (change) =>
         unheardDirectionNotice(
-          host.turn,
+          host.authority(),
           change,
           supervisor.overrides,
           host.options.knowledge?.directions,
@@ -940,7 +945,7 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
         }
         return result.text;
       },
-      actor: () => ({ kind: "firstmate", wake: host.turn.appWake }),
+      actor: () => ({ kind: "firstmate", wake: host.authority().appWake }),
     }),
     // Talk-to-personalize Step 1 (Tier A): one call applies a preference
     // about the app itself and the feed gets one line; no card. It files
@@ -951,7 +956,7 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
           [
             createPersonalizeTool({
               ...personalize,
-              isCaptainTurn: () => host.turn.origin === "captain-turn",
+              isCaptainTurn: () => host.authority().origin === "captain-turn",
               // Only an applied change is announced (refusals return
               // early), so its feed line is also the "all set".
               broadcastEvent: (event) => {
@@ -985,7 +990,7 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
                 });
                 return text;
               },
-              isCaptainTurn: () => host.turn.origin === "captain-turn",
+              isCaptainTurn: () => host.authority().origin === "captain-turn",
             }),
           ],
           {
@@ -1006,6 +1011,7 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
       (id) => host.holdsWords(id),
       (id) => host.options.supervisor.askEnding.nameRefusal(id),
       () => host.unreadSteers(),
+      () => host.besideSources(),
     );
     return {
       ...attributed,

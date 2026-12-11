@@ -10,13 +10,16 @@ import type { ServedSegment } from "@shared/servedFrame";
 import { TASK_TITLE_MAX } from "@shared/taskTitle";
 import { cutText } from "@shared/textCut";
 import { CORRECTION_QUESTION } from "../../src/core/decisions/correctionQuestion";
+import { ATTRIBUTING_TOOLS } from "../../src/core/orchestrator/askAttribution";
 import {
   ANSWER_MISSING_ENDED_OPENING,
   ANSWER_MISSING_OPENING,
 } from "../../src/core/orchestrator/captainWakes";
 import { emoteMark } from "../../src/core/orchestrator/emoteMarks";
 import { WELCOME_WAKE_WORDS } from "../../src/core/orchestrator/noticeWakes";
+import { IN_TURN } from "../../src/core/orchestrator/openWork";
 import { FINISHED_REPORT_WORDS } from "../../src/core/orchestrator/reportWakes";
+import { messageBesideSourcesRefusal } from "../../src/core/orchestrator/turnSources";
 import { FIRSTMATE_PERSONA, KIND_CLASSIFIER_OPENING } from "../../src/core/pi/piResources";
 import { CLAUDE_SEAT_TOOL_PREFIX } from "../../src/core/storage/sessionReader";
 import {
@@ -656,10 +659,22 @@ export async function startMockProvider(
           latestUserTail.includes('"tool_use_id"') ||
           latestUserTail.includes('"function_call_output"');
 
-        const streamToolCalls = (scripted: ScriptedCall[]) => {
+        // The captain's message on a turn that carries their typed words,
+        // the newest open_asks row in the in-turn state. A click is served
+        // under the same label, with its card's choice after the label, and
+        // names no message.
+        const captainAsk = typedCaptainTurn(latestUserTail) ? newestOpenAsk(body) : undefined;
+        const streamToolCalls = (scripted: ScriptedCall[], asWritten = false) => {
           // A crewmate's completion decision carries its risk, as the real
-          // tool asks; the Firstmate's cards carry none.
-          const calls = isFirstmate ? scripted : scripted.map(withDeclaredRisk);
+          // tool asks; the Firstmate's cards carry none. The mock first
+          // mate's own answers name the captain's message they answer, as
+          // the prompt asks beside any wake (INF-11307); a spec's scripted
+          // calls go as written.
+          const calls = isFirstmate
+            ? asWritten || !captainAsk
+              ? scripted
+              : scripted.map((call) => namingAsk(call, captainAsk))
+            : scripted.map(withDeclaredRisk);
           if (responsesDialect) {
             beginResponsesStream(res, requestNumber);
             calls.forEach((call, index) => {
@@ -1080,6 +1095,14 @@ export async function startMockProvider(
         // land/discard/finish, one answer card on the answer marker, a
         // short close-out after tool results, plain chat text otherwise.
         if (isFirstmate && wantsStream) {
+          // A call the host refused for naming no source beside a wake goes
+          // again naming the captain's message the refusal lists, as a model
+          // reading the refusal does (INF-11307).
+          const named = hasToolResults ? refusedCallsNamed(body) : [];
+          if (named.length > 0) {
+            streamToolCalls(named, true);
+            return;
+          }
           // The answer-delivery retry (a captain message nothing took effect
           // after, such as plain chat the mock answers in closing words, or
           // one whose work ended with no card answering it, such as a
@@ -1147,7 +1170,7 @@ export async function startMockProvider(
             const script = turn && scripted.find((entry) => holdsSegment(turn, entry.input));
             if (script && fresh && script.outcome.state === "armed") {
               script.outcome.state = "answered";
-              streamToolCalls(script.calls);
+              streamToolCalls(script.calls, true);
               return;
             }
             if (script && !fresh && script.outcome.state === "answered") {
@@ -1493,4 +1516,142 @@ export async function startMockProvider(
         server.closeAllConnections();
       }),
   };
+}
+
+/**
+ * The captain's message the served turn carries: the newest open_asks row
+ * in the in-turn state, after playing every served context in order. A
+ * complete context lists every open message; a context of changes lists
+ * only the rows that changed, replacing earlier rows by ask_id, and the ids
+ * it removed. Each row is a table line (`<ask_id>,"<sent>",<state>`) or,
+ * when a row carries a nested field such as `running`, a list item
+ * (`- ask_id: ...` then `sent:` and `state:`). The encoder quotes an id that
+ * reads as a number (all digits, or digits around one e), wherever it
+ * stands. None when no row is in turn.
+ */
+export function newestOpenAsk(served: string): string | undefined {
+  const rows = new Map<string, { sent: string; inTurn: boolean }>();
+  for (const chunk of served.split("context (not the user)").slice(1)) {
+    const text = chunk.replaceAll("\\n", "\n").replaceAll('\\"', '"');
+    // A complete context lists every open message, or none by leaving the section out.
+    if (/^delivery: "?complete/m.test(text) || /^removed_sections.*\bopen_asks\b/m.test(text))
+      rows.clear();
+    const at = text.search(/^open_asks[[:]/m);
+    if (at < 0) continue;
+    const rest = text.slice(at).split("\n").slice(1);
+    let item: { sent: string; inTurn: boolean } | undefined;
+    for (const line of rest) {
+      if (!/^\s/.test(line)) break;
+      const removed = line.match(/^\s*removed\[\d+\]: (.*)$/);
+      if (removed)
+        for (const id of removed[1]?.split(",") ?? []) rows.delete(id.trim().replaceAll('"', ""));
+      const table = line.match(/^\s*"?([0-9a-f]{8})"?,"([^"]+)",(.*)$/);
+      if (table?.[1] && table[2])
+        rows.set(table[1], { sent: table[2], inTurn: table[3]?.includes(IN_TURN) ?? false });
+      const listed = line.match(/^\s*- ask_id: "?([0-9a-f]{8})"?$/);
+      if (listed?.[1]) {
+        item = { sent: "", inTurn: false };
+        rows.set(listed[1], item);
+      } else if (item) {
+        const sent = line.match(/^\s*sent: "([^"]+)"/)?.[1];
+        if (sent) item.sent = sent;
+        if (/^\s*state: /.test(line)) item.inTurn = line.includes(IN_TURN);
+      }
+    }
+  }
+  let newest: { id: string; sent: string } | undefined;
+  for (const [id, row] of rows)
+    if (row.inTurn && (!newest || row.sent > newest.sent)) newest = { id, sent: row.sent };
+  return newest?.id;
+}
+
+/** Whether the newest captain segment served is words they typed, not a card's choice. */
+function typedCaptainTurn(served: string): boolean {
+  const at = served.lastIndexOf("[user]");
+  if (at < 0) return false;
+  // The label, the choice's label on one line, then "Choice on" (captainWakes.ts).
+  return !/^\[user\](?:\\n|\n)[^\n]*?(?:\\n|\n)Choice on /.test(served.slice(at, at + 2_000));
+}
+
+/** A first mate call naming the captain's message it answers, unless it names a source already. */
+function namingAsk(call: ScriptedCall, askId: string): ScriptedCall {
+  const args = call.args as Record<string, unknown>;
+  if (!ATTRIBUTING_TOOLS.has(call.name) || "ask_id" in args || "origin" in args) return call;
+  return { ...call, args: { ...args, ask_id: askId } } as ScriptedCall;
+}
+
+/**
+ * The words that tell a refusal for leaving an action's source to the turn
+ * (`messageBesideSourcesRefusal`): what follows the held sources, up to its
+ * first comma.
+ */
+const SOURCE_REFUSAL = messageBesideSourcesRefusal(["0"], []).split(": ")[1]?.split(",")[0] ?? "";
+
+/**
+ * The first mate's last calls again, each the host refused for leaving its
+ * source to the turn, naming the newest captain message its own refusal
+ * lists. A scripted turn makes several calls at once, and each refused one
+ * goes again, in order, as a model reading the refusals does.
+ */
+function refusedCallsNamed(body: string): ScriptedCall[] {
+  let request: unknown;
+  try {
+    request = JSON.parse(body);
+  } catch {
+    return [];
+  }
+  /** The model's answers in order, each the calls it made at once. */
+  const batches: { id: string; name: string; args: Record<string, unknown> }[][] = [];
+  const results = new Map<string, string>();
+  let resultSince = true;
+  const parsed = (text: unknown) => {
+    try {
+      return typeof text === "string" ? (JSON.parse(text) as Record<string, unknown>) : {};
+    } catch {
+      return {};
+    }
+  };
+  const call = (id: unknown, name: string, args: Record<string, unknown>) => {
+    if (resultSince) batches.push([]);
+    resultSince = false;
+    batches.at(-1)?.push({ id: String(id ?? ""), name, args });
+  };
+  const result = (id: string, content: unknown) => {
+    resultSince = true;
+    results.set(id, typeof content === "string" ? content : JSON.stringify(content ?? ""));
+  };
+  const visit = (item: unknown) => {
+    if (!item || typeof item !== "object") return;
+    const entry = item as Record<string, unknown>;
+    // Chat completions, Anthropic messages and responses each say a call
+    // and its result their own way.
+    if (Array.isArray(entry.tool_calls))
+      for (const one of entry.tool_calls as {
+        id?: string;
+        function?: { name?: string; arguments?: string };
+      }[])
+        if (one.function?.name) call(one.id, one.function.name, parsed(one.function.arguments));
+    if (entry.role === "tool" && typeof entry.tool_call_id === "string")
+      result(entry.tool_call_id, entry.content);
+    if (entry.type === "tool_use" && typeof entry.name === "string")
+      call(entry.id, entry.name, (entry.input ?? {}) as Record<string, unknown>);
+    if (entry.type === "tool_result" && typeof entry.tool_use_id === "string")
+      result(entry.tool_use_id, entry.content);
+    if (entry.type === "function_call" && typeof entry.name === "string")
+      call(entry.call_id, entry.name, parsed(entry.arguments));
+    if (entry.type === "function_call_output" && typeof entry.call_id === "string")
+      result(entry.call_id, entry.output);
+    for (const value of Object.values(entry)) if (Array.isArray(value)) value.forEach(visit);
+  };
+  visit(request);
+  return (batches.at(-1) ?? []).flatMap((made) => {
+    const answer = results.get(made.id);
+    if (!answer?.includes(SOURCE_REFUSAL) || "ask_id" in made.args) return [];
+    const askId = [...answer.matchAll(/the captain's message (\w+) \(ask_id\)/g)].at(-1)?.[1];
+    if (!askId) return [];
+    const name = made.name.startsWith(CLAUDE_SEAT_TOOL_PREFIX)
+      ? made.name.slice(CLAUDE_SEAT_TOOL_PREFIX.length)
+      : made.name;
+    return [{ name, args: { ...made.args, ask_id: askId } } as ScriptedCall];
+  });
 }
