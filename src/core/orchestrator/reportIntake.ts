@@ -34,7 +34,7 @@ import { ORDINARY_NOTE_READ_ACK } from "../prompts/cardContract";
 import type { FollowupInput } from "../session/tools";
 import type { TaskRecord } from "../storage/taskRecords";
 import { keptYeses } from "../tasks/alreadyAllowed";
-import { retiredCheckAsks } from "../tasks/liveValidation";
+import { type BranchPublication, retiredCheckAsks } from "../tasks/liveValidation";
 import { DELIVERED_ASK_LIMIT, deliveredAsk, type WholeAsks } from "../tasks/reportEntry";
 import { TaskGraphRefusal } from "../tasks/taskGraph";
 import { resultRefusal } from "../tasks/taskResult";
@@ -44,7 +44,7 @@ import { crewmateAnswerAsk } from "./answerDelivery";
 import type { AskEnding } from "./askEnding";
 import { cardEmitter, crewmateCardId } from "./cardEmit";
 import type { CardService } from "./cardService";
-import { checkedOutHead } from "./checkedOutHead";
+import { checkedOutHead, otherCheckedOutBranch } from "./checkedOutHead";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { type PersonalBriefFacts, renderFollowupBrief } from "./intentBrief";
@@ -305,6 +305,17 @@ export class ReportIntake {
         );
   }
 
+  /**
+   * The project and branch this task's version is published from: the
+   * branch its working copy has checked out, read beside its head, which a
+   * crewmate may have moved off the task's own branch (`otherCheckedOutBranch`).
+   * A publication approval is tied to it (docs/delivery-rigor.md).
+   */
+  private async publishedFrom(record: TaskRecord): Promise<BranchPublication | undefined> {
+    const branch = (await otherCheckedOutBranch(this.options, record)) ?? record.branch;
+    return record.repoId && branch ? { repoId: record.repoId, branch } : undefined;
+  }
+
   async validationHead(record: TaskRecord): Promise<string> {
     const head =
       (await checkedOutHead(this.options, record)) ??
@@ -437,7 +448,7 @@ export class ReportIntake {
       head,
       ...(builder
         ? { reviewer: task.id, assignment: record.delivery?.validationAssignment }
-        : { allowances: kept }),
+        : { allowances: kept, publication: await this.publishedFrom(current) }),
     });
     if (currentHead !== undefined)
       this.options.tasks.delivery.recordChangeEvidence(owner.id, { validationHead: currentHead });

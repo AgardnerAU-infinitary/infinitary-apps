@@ -2554,6 +2554,7 @@ A changed call needs fresh review and consent; a refused validation check sends 
 A new request identity cannot repeat the same host, method, path and body while an earlier declared write on that task is started or unknown; the builder reconciles that outcome first.
 Code clearance, or a diagnostic's own clearance (`docs/delivery-rigor.md`, "Visible validation effects"), and the captain's action-specific approval must both be current; ordinary forge permissions remain separate.
 An approved prerequisite publication names the task's own project and branch and uses a draft pull request or merge request where supported.
+That approval covers later versions of the same branch once the independent review clears each version's code (`docs/delivery-rigor.md`, "Visible validation effects").
 On a saved-story host it uses the existing publisher and attachment barrier, carrying the draft flag through the same opening rather than bypassing the story.
 The publisher rechecks and consumes that authority after its preflight and before any upload; a failed preflight leaves the permission unused.
 Ordinary Careful publication likewise rechecks the current proof and code clearance after that asynchronous preflight.

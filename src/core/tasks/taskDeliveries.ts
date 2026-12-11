@@ -123,6 +123,9 @@ export class TaskDeliveries {
     this.writer.write(() => {
       const task = this.writer.mustGet(id);
       const liveValidation = recordValidation(task.delivery?.liveValidation, input, {
+        ...(task.repoId && task.branch
+          ? { publication: { repoId: task.repoId, branch: task.branch } }
+          : {}),
         ...context,
         at: this.writer.now(),
         deviceId: task.deviceId ?? null,
@@ -156,7 +159,11 @@ export class TaskDeliveries {
               kind: input.kind,
               scenarioRevision: liveValidation.scenarioRevision,
               stateRevision: liveValidation.stateRevision ?? 0,
-              ...("head" in input ? { head: input.head } : {}),
+              ...("head" in input
+                ? { head: input.head }
+                : input.kind === "effect-state"
+                  ? { head: context.head }
+                  : {}),
               ...(input.kind === "run"
                 ? {
                     run: input.id,
