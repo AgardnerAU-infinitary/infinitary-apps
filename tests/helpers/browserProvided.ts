@@ -81,6 +81,11 @@ export type LoadReading = { grades: boolean; share: number };
 /** One reading of the first mate idle wait: the label it read last, and whether it resolved. */
 export type IdleReading = { read: string | null; resolved: boolean };
 
+/** A gesture of the mouse on words in a frame: clicks on their first letter, or a drag across them. */
+export type WordGesture =
+  | { selector: string; words: string; clicks: number }
+  | { selector: string; words: string; drag: true };
+
 declare module "vitest" {
   interface ProvidedContext {
     freshHome: FreshHomeAnswers;
@@ -104,6 +109,8 @@ declare module "vitest/browser" {
       overshootPx?: number,
     ): Promise<void>;
     clickWordsInFrame(title: string, selector: string, words: string): Promise<void>;
+    wordGesturesInFrame(title: string, gestures: WordGesture[]): Promise<void>;
+    clickInFrame(title: string, selector: string, at: { x: number; y: number }): Promise<void>;
     clearCookies(): Promise<void>;
     collectGarbage(): Promise<void>;
     seededHome(input?: unknown): Promise<FreshHomeAnswers>;

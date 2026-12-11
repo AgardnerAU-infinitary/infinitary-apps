@@ -734,19 +734,27 @@ ${FRAME_PRESS_SCRIPT}
     return ends.some(function (end, at) { return end !== pressed.ends[at]; });
   }
   document.addEventListener("pointerdown", function (event) {
+    stopWaitingOnWords();
     var mouse = event.pointerType === "mouse";
     var drawing = mouse && event.isTrusted && event.button === 0 && caps.pictures && !event.target.closest?.(DRAWING_CONTROL)
       ? outermostDrawing(event.target) : null;
     pressed = {
       ends: selectionEnds(getSelection()), x: event.clientX, y: event.clientY, mouse: mouse,
-      drag: isDiagram(drawing) ? { drawing: drawing, pointer: event.pointerId, range: null, backward: false } : null
+      drag: isDiagram(drawing)
+        ? { drawing: drawing, pointer: event.pointerId, range: null, backward: false, overWords: !!event.target.closest(DRAWING_WORDS) }
+        : null
     };
   }, true);
-  // Chromium can clear an SVG text selection when the mouse reaches a shape past the label.
-  // Keep the range while it is visible, and restore it before annotation reads the release.
+  // Past the label, on a shape, Chromium may clear an SVG text selection or move its moving end to
+  // other words in the box, such as the heading above. It extends the selection only after a move's
+  // event, so the range an event reads is the last move's: keep it when that move was over words,
+  // and put it back at a release on a shape, before annotation reads the release.
   document.addEventListener("pointermove", function (event) {
     var drag = pressed.drag;
     if (!drag || !event.isTrusted || event.pointerId !== drag.pointer || event.buttons !== 1) return;
+    var overWords = drag.overWords;
+    drag.overWords = !!(event.target.closest && event.target.closest(DRAWING_WORDS));
+    if (!overWords) return;
     var selection = getSelection();
     if (selection.isCollapsed || !selectionMoved(selectionEnds(selection))) return;
     var range = selection.getRangeAt(0);
@@ -766,10 +774,10 @@ ${FRAME_PRESS_SCRIPT}
     pressed.drag = null;
     var range = drag.range;
     if (!range || range.collapsed || !movedFromPress(event) || !event.target.closest
-      || event.target.closest("text, foreignObject, " + DRAWING_CONTROL)
+      || event.target.closest(DRAWING_WORDS + ", " + DRAWING_CONTROL)
       || outermostDrawing(event.target) !== drag.drawing) return;
     var selection = getSelection();
-    if (!selection.isCollapsed || !drag.drawing.contains(range.startContainer) || !drag.drawing.contains(range.endContainer)) return;
+    if (!drag.drawing.contains(range.startContainer) || !drag.drawing.contains(range.endContainer)) return;
     var start = [range.startContainer, range.startOffset], end = [range.endContainer, range.endOffset];
     selection.setBaseAndExtent(...(drag.backward ? end.concat(start) : start.concat(end)));
   }, true);
@@ -838,6 +846,12 @@ ${FRAME_PRESS_SCRIPT}
         // The browser sends a drag's release to the drawing both ends sit in as a click: words that press selected stay, and nothing opens.
         // Words selected before it do not count.
         if (selecting && String(getSelection())) return;
+        // A mouse click on its words may be the first of a double- or triple-click that selects them.
+        // A finger's tap and a script's click, which counts no clicks, open it at once.
+        if (pressed.mouse && event.detail > 0 && target.closest(DRAWING_WORDS)) {
+          if (event.detail === 1) openAfterWords(drawing);
+          return;
+        }
         openDrawing(drawing);
         return;
       }
@@ -966,4 +980,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-WUIM32dPnQeY/mxQwQRv3zm+TkvmA0O8iAxb9F82M0A=";
+export const FRAME_BRIDGE_SHA256 = "sha256-H4Cr2pxy1WxS/ALS2+baYQil5JKS7Db4r3qcMqxsc78=";
