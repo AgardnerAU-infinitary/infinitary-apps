@@ -46,6 +46,7 @@ import {
 } from "./taskReferenceStore";
 import { TaskSpecificationStore } from "./taskSpecificationStore";
 import { TaskTagStore } from "./taskTagStore";
+import { TaskTimeStore } from "./taskTimeStore";
 
 /**
  * The task record's row layer (task-system design section 4.1). A task is
@@ -243,6 +244,8 @@ export class TaskStore {
   readonly shapes: TaskOwnedShapeStore;
   /** The tags a task carries (docs/task-tags.md); written only by TaskService. */
   readonly tags: TaskTagStore;
+  /** Each finished task's time totals (docs/task-record.md); written only by TaskService. */
+  readonly times: TaskTimeStore;
 
   /**
    * This connection's built records kept between reads (keptTaskRecords.ts).
@@ -262,6 +265,7 @@ export class TaskStore {
     this.serves = options.keep ?? false;
     this.freeze = options.freeze ?? false;
     this.tags = new TaskTagStore(db);
+    this.times = new TaskTimeStore(db);
     this.specifications = new TaskSpecificationStore(db);
     this.shapes = new TaskOwnedShapeStore(db);
     this.references = new TaskReferenceStore(db);
@@ -1733,6 +1737,7 @@ export class TaskStore {
     this.execution.deleteFor(id);
     this.policies.deleteFor(id);
     this.tags.deleteFor(id);
+    this.times.deleteFor(id);
     this.db.prepare("DELETE FROM tasks WHERE id = ?").run(id);
   }
 
@@ -1742,6 +1747,7 @@ export class TaskStore {
     this.execution.deleteAll();
     this.policies.deleteAll();
     this.tags.deleteAll();
+    this.times.deleteAll();
     return this.db.prepare("DELETE FROM tasks").run().changes;
   }
 }

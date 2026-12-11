@@ -9,7 +9,7 @@ source:
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
-    "62a85c02a9939b91"
+    "4364e2928c2d27d5"
   "#a-task-split-into-parts":
     "c785bee0ef72aedb"
   "#tags":
@@ -130,7 +130,7 @@ Mở một tác vụ để xem thẻ của nó.
 Dưới tiêu đề là một hàng thẻ mục:
 
 - **Thông tin**: những gì bạn đã yêu cầu, tác vụ đang ở đâu, các nhãn của nó, và cách nó được bàn giao.
-- **Dòng thời gian**: thời gian của tác vụ đã đi đâu, từ lúc tạo đến lúc đóng, hoặc đến bây giờ. Mỗi làn - Đang làm, Các kiểm tra, Rà soát, Đang chờ bạn, Đang xếp hàng, Gộp và Không có ghi nhận - hiện các đoạn của nó trên cùng một đồng hồ và tổng của nó. Các làn có thể chồng lên nhau, nên tổng của chúng có thể lớn hơn toàn bộ. Di chuyển giữa các làn bằng phím mũi tên lên và xuống để nghe tổng của từng làn và xem các đoạn của nó.
+- **Dòng thời gian**: thời gian của tác vụ đã đi đâu, từ lúc tạo đến lúc đóng, hoặc đến bây giờ. Mỗi làn - Đang làm, Các kiểm tra, Rà soát, Đang chờ bạn, Đang xếp hàng, Gộp và Không có ghi nhận - hiện các đoạn của nó trên cùng một đồng hồ và tổng của nó. Các làn có thể chồng lên nhau, nên tổng của chúng có thể lớn hơn toàn bộ. Di chuyển giữa các làn bằng phím mũi tên lên và xuống để nghe tổng của từng làn và xem các đoạn của nó. Khi một tác vụ đóng, ứng dụng giữ lại toàn bộ thời gian của nó và tổng của từng làn, nên bạn có thể hỏi thuyền phó thời gian của các tác vụ trong một tuần đã đi đâu, hoặc vẽ biểu đồ trong một bảng của riêng bạn.
 - **Thẻ**: các thẻ mà tác vụ đã cho bạn xem, kèm số lượng.
 - **Tệp**: mọi tệp, ảnh, bản ghi và đoạn âm thanh trên các thẻ của tác vụ, mỗi thứ một lần, kèm số lượng. Lưu hoặc mở các tệp, lưu tất cả cùng lúc, và mở ảnh cùng bản ghi trong trình xem ảnh. Một tệp là PDF, bản ghi, ảnh hoặc âm thanh có **Xem**, mở tệp trong trình xem riêng của ứng dụng.
 - **Hoạt động**: mọi dòng mà tác vụ đã viết, theo thứ tự.

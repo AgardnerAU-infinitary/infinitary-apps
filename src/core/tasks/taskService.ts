@@ -19,6 +19,7 @@ import {
   type TaskPolicyEdits,
 } from "@shared/taskPolicies";
 import type { DropEffects } from "@shared/tasks";
+import type { TaskTime } from "@shared/taskTime";
 import { savedTaskTitle } from "@shared/taskTitle";
 import type { RepetitionNotice, ToolObservation } from "@shared/toolCompletion";
 import type { BriefPart, SpawnIntent } from "../orchestrator/intentBrief";
@@ -1364,6 +1365,15 @@ export class TaskService {
    */
   keepLoadRuns(runs: readonly { taskId: string; run: KeptLoadRun }[]): string[] {
     return keepLoadRuns(this.writer, runs);
+  }
+
+  /**
+   * How a close reads the task's time to keep its totals (docs/task-record.md,
+   * "A finished task's time, kept"): the read its Timeline tab draws, which
+   * needs owners built after this service.
+   */
+  keepTimeAtClose(read: (record: TaskRecord) => TaskTime): void {
+    this.writer.timeAtClose = read;
   }
 
   /** Close the record (`recordCloses.ts`). */

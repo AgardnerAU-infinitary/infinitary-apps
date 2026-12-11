@@ -65,6 +65,7 @@ import {
 } from "./taskRecordMigrations";
 import { migrateTaskRecordRetirement } from "./taskRecordProjection";
 import { REPETITION_TABLES } from "./taskRepetitionStore";
+import { addTaskTimeTotals } from "./taskTimeMigration";
 import { migratePublishedViews } from "./views";
 
 /**
@@ -1702,4 +1703,6 @@ export const MIGRATIONS: readonly Migration[] = [
   (db) => addColumn(db, "task_execution", "conversations_json", "TEXT"),
   // What the quiet look reads; its own comment says what and how to undo it.
   addQuietLookFacts,
+  // A finished task's time, kept; its own comment says what and how to undo it.
+  addTaskTimeTotals,
 ];

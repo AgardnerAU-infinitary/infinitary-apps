@@ -9,7 +9,7 @@ source:
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
-    "62a85c02a9939b91"
+    "4364e2928c2d27d5"
   "#a-task-split-into-parts":
     "c785bee0ef72aedb"
   "#tags":
@@ -130,7 +130,7 @@ Ihre **Aktivität** zeigt, wer sie wieder gestartet hat und worauf hin.
 Unter ihrem Titel steht eine Reihe von Tabs:
 
 - **Info**: worum du gebeten hast, wo sie steht, ihre Tags und wie sie geliefert wird.
-- **Zeitleiste**: wohin die Zeit der Aufgabe ging, von ihrer Erstellung bis zu ihrem Abschluss oder bis jetzt. Jede Spur - Arbeitet, Überprüfungen, Review, Wartet auf dich, Wartet in der Schlange, Zusammenführen und Nichts aufgezeichnet - zeigt ihre Abschnitte auf einer gemeinsamen Uhr und ihre Summe. Spuren können sich überschneiden, daher können ihre Summen mehr ergeben als das Ganze. Mit den Pfeiltasten nach oben und unten wechselst du zwischen den Spuren, hörst die Summe jeder Spur und siehst ihre Abschnitte.
+- **Zeitleiste**: wohin die Zeit der Aufgabe ging, von ihrer Erstellung bis zu ihrem Abschluss oder bis jetzt. Jede Spur - Arbeitet, Überprüfungen, Review, Wartet auf dich, Wartet in der Schlange, Zusammenführen und Nichts aufgezeichnet - zeigt ihre Abschnitte auf einer gemeinsamen Uhr und ihre Summe. Spuren können sich überschneiden, daher können ihre Summen mehr ergeben als das Ganze. Mit den Pfeiltasten nach oben und unten wechselst du zwischen den Spuren, hörst die Summe jeder Spur und siehst ihre Abschnitte. Sobald eine Aufgabe abgeschlossen ist, behält die App ihre ganze Zeit und die Summe jeder Spur, sodass du den ersten Offizier fragen kannst, wohin die Zeit der Aufgaben einer Woche ging, oder sie in einem eigenen Panel darstellen kannst.
 - **Karten**: die Karten, die dir die Aufgabe gezeigt hat, mit ihrer Anzahl.
 - **Dateien**: jede Datei, jedes Bild, jede Aufnahme und jeder Soundclip auf den Karten der Aufgabe, jedes einmal, mit ihrer Anzahl. Speichere oder öffne die Dateien, speichere alle auf einmal und öffne Bilder und Aufnahmen im Bildbetrachter. Eine Datei, die ein PDF, eine Aufnahme, ein Bild oder ein Ton ist, hat **Ansehen**, das sie im eigenen Betrachter der App öffnet.
 - **Aktivität**: jede Zeile, die die Aufgabe geschrieben hat, der Reihe nach.

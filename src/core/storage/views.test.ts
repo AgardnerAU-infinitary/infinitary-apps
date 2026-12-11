@@ -92,6 +92,16 @@ const PINNED: Record<(typeof SQL_VIEWS)[number], string[]> = {
   v_routing_v1: ["at", "task_id", "key", "provider", "model", "bucket", "served", "rule"],
   v_projects_v1: ["id", "key", "name", "archived"],
   v_repos_v1: ["id", "name", "kind", "delivery", "autonomy", "rigor"],
+  v_task_time_v1: [
+    "task_id",
+    "key",
+    "project_key",
+    "created_at",
+    "closed_at",
+    "lane",
+    "minutes",
+    "whole_minutes",
+  ],
 };
 
 const MIN = 60_000;

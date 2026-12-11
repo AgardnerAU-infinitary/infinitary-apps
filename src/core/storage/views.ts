@@ -102,6 +102,17 @@ const REPO_RIGOR = "/* repo rigor */";
 // i18n-exempt: SQL, never shown
 const RIGOR_WITH_FILE = "COALESCE(json_extract(file_settings_json, '$.settings.rigor'), rigor)";
 
+/**
+ * `v_task_time_v1`'s source, written in place of this marker when the views
+ * are made: the kept totals' table, or, on a database migrating through the
+ * versions before it, an empty row set with its columns.
+ */
+// i18n-exempt: SQL, never shown
+const TIME_TABLE = "/* task time totals */";
+const NO_TIME_TOTALS =
+  // i18n-exempt: SQL, never shown
+  "(SELECT NULL AS task_id, NULL AS lane, NULL AS total_ms, NULL AS from_at, NULL AS to_at WHERE 0)";
+
 export const PUBLISHED_VIEWS: readonly PublishedView[] = [
   {
     name: "v_placements_v1",
@@ -352,6 +363,37 @@ LEFT JOIN tasks t ON t.id = d.task_id`,
     columns: ["id", "name", "kind", "delivery", "autonomy", "rigor"],
     select: `SELECT id AS id, name AS name, kind AS kind, delivery AS delivery, autonomy AS autonomy, ${REPO_RIGOR} AS rigor FROM repos`,
   },
+  {
+    // A finished task's time as its close kept it (docs/task-record.md, "A
+    // finished task's time, kept"): one row per task and lane, `minutes`
+    // that lane's total and `whole_minutes` created to closed. Lanes may
+    // overlap, so a task's lanes can sum past its whole; Nothing recorded
+    // overlaps none. A task closed before the totals were kept has no row.
+    name: "v_task_time_v1",
+    columns: [
+      "task_id",
+      "key",
+      "project_key",
+      "created_at",
+      "closed_at",
+      "lane",
+      "minutes",
+      "whole_minutes",
+    ],
+    // i18n-exempt: SQL, never shown
+    select: `SELECT
+  k.task_id AS task_id,
+  t.key AS key,
+  p.key AS project_key,
+  k.from_at AS created_at,
+  k.to_at AS closed_at,
+  k.lane AS lane,
+  k.total_ms / 60000.0 AS minutes,
+  (k.to_at - k.from_at) / 60000.0 AS whole_minutes
+FROM ${TIME_TABLE} k
+JOIN tasks t ON t.id = k.task_id
+LEFT JOIN projects p ON p.id = t.project_id`,
+  },
 ];
 
 /**
@@ -565,6 +607,7 @@ function publishedViews(db: SchemaReader): PublishedView[] {
           ? "(SELECT json_extract(value_json, '$.rigor') FROM task_routing_requests WHERE task_id = t.id)"
           : "json_extract(t.shape_json, '$.rigor')",
       )
+      .replace(TIME_TABLE, hasTable(db, "task_time_totals") ? "task_time_totals" : NO_TIME_TOTALS)
       .replace(PLACEMENT_TABLE, executing ? "task_execution" : "tasks")
       .replace(PLACEMENT_TASK, executing ? "task_id" : "id")
       .replace(REPO_RIGOR, hasColumn(db, "repos", "file_settings_json") ? RIGOR_WITH_FILE : "rigor")

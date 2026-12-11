@@ -9,7 +9,7 @@ source:
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
-    "62a85c02a9939b91"
+    "4364e2928c2d27d5"
   "#a-task-split-into-parts":
     "c785bee0ef72aedb"
   "#tags":
@@ -130,7 +130,7 @@ Abre una tarea para ver su tarjeta.
 Debajo de su título hay una fila de pestañas:
 
 - **Info**: lo que pediste, en qué punto está, sus etiquetas y cómo se entrega.
-- **Cronología**: en qué se fue el tiempo de la tarea, desde que se creó hasta que se cerró, o hasta ahora. Cada carril - Trabajando, Comprobaciones, Revisión, Esperándote, Esperando turno, Fusión y Nada registrado - muestra sus tramos en un mismo reloj y su total. Los carriles pueden solaparse, así que sus totales pueden sumar más que el conjunto. Muévete entre carriles con las flechas arriba y abajo para oír el total de cada uno y ver sus tramos.
+- **Cronología**: en qué se fue el tiempo de la tarea, desde que se creó hasta que se cerró, o hasta ahora. Cada carril - Trabajando, Comprobaciones, Revisión, Esperándote, Esperando turno, Fusión y Nada registrado - muestra sus tramos en un mismo reloj y su total. Los carriles pueden solaparse, así que sus totales pueden sumar más que el conjunto. Muévete entre carriles con las flechas arriba y abajo para oír el total de cada uno y ver sus tramos. Cuando una tarea se cierra, la app guarda su tiempo total y el total de cada carril, así que puedes preguntar al primer oficial en qué se fue el tiempo de las tareas de una semana, o mostrarlo en un panel propio.
 - **Tarjetas**: las tarjetas que la tarea te ha mostrado, con cuántas son.
 - **Archivos**: cada archivo, imagen, grabación y clip de sonido de las tarjetas de la tarea, cada uno una vez, con cuántos son. Guarda o abre los archivos, guárdalos todos a la vez y abre las imágenes y grabaciones en el visor de imágenes. Un archivo que es un PDF, una grabación, una imagen o un sonido tiene **Ver**, que lo abre en el visor propio de la app.
 - **Actividad**: cada línea que la tarea ha escrito, en orden.

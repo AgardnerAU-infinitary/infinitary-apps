@@ -4,8 +4,10 @@ import { z } from "zod";
  * Where a task's time went (docs/task-record.md, "Where a task's time
  * went"; the plan for outside request #457, part time-on-record): its whole
  * from created to closed, or to now, split into lanes worked out at each
- * read from records the app already keeps. Nothing here is stored, and
- * nothing is guessed: a moment no record covers reads Nothing recorded.
+ * read from records the app already keeps. The read stores nothing and
+ * guesses nothing: a moment no record covers reads Nothing recorded. Only a
+ * task's close keeps its totals (docs/task-record.md, "A finished task's
+ * time, kept").
  */
 
 /** The lanes, in the order the Timeline tab draws them. */
