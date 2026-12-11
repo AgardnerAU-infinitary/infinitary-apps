@@ -1,7 +1,7 @@
 # The Antigravity client
 
 Infinitary runs crewmates, never the first mate, on a person's Google AI plan through the Antigravity program they installed (`agy`), in its mode for other apps, `agy acp`.
-The captain granted this exception to the rule that every supported subscription runs through Pi, for crewmates on the program as Google ships it (`docs/principles.md`); Claude is the other exception (`docs/claude-client.md`).
+The captain granted this exception to the rule that every supported subscription runs through Pi, for crewmates on the program as Google ships it (`docs/principles.md`); Claude and Cursor are the other exceptions, Claude on its own client (`docs/claude-client.md`) and Cursor through Grok Build, crew only.
 Every Antigravity touchpoint stays behind `src/core/antigravity/`.
 
 ## Crewmates only

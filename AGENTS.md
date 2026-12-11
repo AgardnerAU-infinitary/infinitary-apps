@@ -12,7 +12,7 @@ Product vision and interaction model: `.claude/skills/infinitary-design/readme.m
 ## Principles (captain; the record is `docs/principles.md`)
 
 - **Hide the machinery.** A person meets the first mate and a few settings; the fewer concepts we expose, the better.
-- **Subscriptions run through Pi**; Claude and Antigravity are the two exceptions (`docs/antigravity-client.md`).
+- **Subscriptions run through Pi**; Claude, Antigravity and Cursor (through Grok Build, crew only) are the three exceptions (`docs/principles.md`, `docs/antigravity-client.md`).
 - **The phone apps add no feature the desktop app lacks** unless the captain approves it first (`docs/ios.md`, `docs/android.md`). VoiceOver, TalkBack and other accessibility work there waits until the captain asks.
 - **The center crew animation changes on the desktop, iOS and Android apps in the same change.**
 - **Every feature works from the keyboard** (`docs/keyboard.md`, "A new feature").
