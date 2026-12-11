@@ -1182,7 +1182,7 @@ export class Reviews {
    * review at the version its findings verdict read (INF-9867): `spent`
    * once one report against that verdict was returned. A report that is
    * no `answer` - a check-back or closing words while its work still
-   * moves - is not returned. It is the captain's turn, not the reviewer's,
+   * moves - is `held`, so its wake asks for no steer. It is the captain's turn, not the reviewer's,
    * while that verdict holds an ask-user finding (from the verdict on, so
    * a report landing before the reviewer's card turn is not read early),
    * the reviewer's own Review finding card is up, or the builder's merge
@@ -1194,11 +1194,12 @@ export class Reviews {
   answerReturn(
     builder: TaskRecord,
     answer: boolean,
-  ): "due" | "spent" | "captain" | "backlog" | undefined {
+  ): "due" | "spent" | "held" | "captain" | "backlog" | undefined {
     const review = this.openReviewOf(builder.id);
-    if (!review || !answer) return undefined;
+    if (!review) return undefined;
     // A change waiting in the backlog returns no version to review until a recorded start (#357).
     if (builder.status === "active" && builder.backlogSince != null) return "backlog";
+    if (!answer) return "held";
     const once = this.answerOnce(review, builder);
     if (!once) return undefined;
     if (this.captainDecides(review, builder)) return "captain";
@@ -1241,9 +1242,10 @@ export class Reviews {
    * verdict as an answer at the same version (`answerReturn`; INF-9867: on
    * Dec 6 a builder's no-commit answer to a finding waited on a reviewer
    * that never heard it). `spent` says an answer against this verdict
-   * already went and nothing changed since.
+   * already went and nothing changed since; `again` says this version
+   * already went to the reviewer since its verdict.
    */
-  async returnToReview(builder: TaskRecord, excerpt: string, answer = true): Promise<ReviewReturn> {
+  async returnToReview(builder: TaskRecord, excerpt: string): Promise<ReviewReturn> {
     const review = this.openReviewOf(builder.id);
     if (!review || !builder.delivery?.reviewedAt) return "none";
     if (builder.status === "active" && builder.backlogSince != null) return "backlog";
@@ -1274,9 +1276,15 @@ export class Reviews {
       facts.headSha === read.head && revision === read.revision && state === read.stateRevision;
     let once = `review-return:${review.id}:${facts.headSha}:${revision}:${state}${answered ? `:${answered.id}` : ""}`;
     if (!answered && unchanged) {
-      const due = this.answerReturn(builder, answer);
+      const due = this.answerReturn(builder, true);
       if (due !== "due") return due ?? "none";
       once = this.answerOnce(review, builder) ?? once;
+    } else if (this.options.inbox.woken(review.id, once)) {
+      // The steer records its once name but enqueues regardless: a second
+      // report at a version already returned would be read again, as a
+      // second round at the same code, when the reviewer was still reading
+      // or ended its turn without a verdict.
+      return "again";
     }
     await this.host.steer(review.id, {
       facts: {

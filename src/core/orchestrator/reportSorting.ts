@@ -90,13 +90,21 @@ export class ReportSorting {
     // Keep ordinary reports synchronous: their sort must precede draining
     // pending guidance at this idle boundary.
     let returned: ReviewReturn = "none";
-    if (builder && this.core.openReviewOf(builder.id)) {
+    // A report naming a check-back, or a turn's closing words while its work
+    // still moves, says its work still runs: it returns nothing to the
+    // reviewer, even at a new head, and the next report that answers returns
+    // the newest version (REVIEW_HANDOFF_NEXT.fix). On Dec 10 a rebuild's
+    // reviewer read 6 versions while every builder report named a
+    // check-back, and 27 of its 42 rounds read no new code.
+    const open = builder !== undefined && this.core.openReviewOf(builder.id) !== undefined;
+    const hands = open && this.answers(task.id, declared, turn.closingText === true);
+    if (builder && open && !hands) {
+      const held = this.core.reviews.answerReturn(builder, false);
+      if (held === "held" || held === "backlog") returned = held;
+    }
+    if (builder && hands) {
       try {
-        returned = await this.core.reviews.returnToReview(
-          builder,
-          report,
-          this.answers(task.id, declared, turn.closingText === true),
-        );
+        returned = await this.core.reviews.returnToReview(builder, report);
         if (
           returned === "returned" &&
           !declared?.needsFirstmate &&
@@ -136,12 +144,12 @@ export class ReportSorting {
   }
 
   /**
-   * Whether a report answers its review's findings: every report but one
-   * that names a check-back, or a turn's closing text, while a witness
+   * Whether a report hands its version to its open review: every report but
+   * one that names a check-back, or a turn's closing text, while a witness
    * still moves - row 0c's own exception, so the report row 0c would wake
    * the first mate about goes to the reviewer instead (INF-9867). A
    * check-back sets the task's at-time gate, a moving witness, so a report
-   * naming one never answers.
+   * naming one never returns, at any version.
    */
   private answers(
     taskId: string,

@@ -569,7 +569,11 @@ export function recordValidation(
       break;
     }
   }
-  if (input.kind !== "review") state.stateRevision = validationStateRevision(state) + 1;
+  // An effect's lifecycle record (started, succeeded, failed, unknown)
+  // gives the reviewer nothing new to read: its request and the captain's
+  // answer already moved the state, so a report after it returns nothing.
+  if (input.kind !== "review" && input.kind !== "effect-state")
+    state.stateRevision = validationStateRevision(state) + 1;
   return state;
 }
 

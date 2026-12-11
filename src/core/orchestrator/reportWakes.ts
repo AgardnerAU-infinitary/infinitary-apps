@@ -263,14 +263,17 @@ export const REVIEW_CARD_RULES = reviewCardRules("tools");
  * What the host did with a builder's report for its open review (INF-9867):
  * `returned` it to the reviewer; `due` returns it when the builder's turn
  * ends; `spent` returned one report against this findings verdict already
- * and nothing changed since; `captain` returned nothing because the
- * decision is the captain's: the verdict holds a question for them, or the
+ * and nothing changed since; `again` returned nothing because that
+ * reviewer was already handed this version since its verdict; `held`
+ * returned nothing because the report names a check-back, or closes a turn
+ * while the builder's work still moves; `captain`
+ * returned nothing because the decision is the captain's: the verdict holds a question for them, or the
  * reviewer's question card or the builder's merge card is up, the
  * captain's merge click came after the verdict, or the
  * builder closed; `none`
  * returned nothing.
  */
-export type ReviewReturn = "returned" | "spent" | "captain" | "backlog" | "none";
+export type ReviewReturn = "returned" | "spent" | "again" | "held" | "captain" | "backlog" | "none";
 export type WakeReviewReturn = ReviewReturn | "due";
 
 /** What a builder's report asks of its open review, which last returned findings or blocked. */
@@ -283,6 +286,11 @@ export const REVIEW_NEW_HEAD_NEXT: Record<WakeReviewReturn, string> = {
   // i18n-exempt: served to the first mate in a report wake, stays English
   spent:
     "The host did not return this report to that reviewer: it already returned one report against that verdict, and the builder changed no commit, evidence or validation state since. If this report carries an answer or dispute the reviewer must still read, steer the reviewer with it; otherwise read it for its decision or blocker.",
+  // i18n-exempt: served to the first mate in a report wake, stays English
+  again:
+    "The host did not return this report to that reviewer: it already handed that reviewer this version, and the builder changed no commit, evidence or validation state since, so the reviewer is reading it or has read it. Do not steer the reviewer with it; read this report for its decision or blocker.",
+  // i18n-exempt: served to the first mate in a report wake, stays English
+  held: "The host did not return this report to that reviewer: it names a check-back, or closes a turn while the builder's work still runs, so the builder is not done with this version. The builder's next report without a check-back hands its newest version to the reviewer. Do not steer the reviewer with it; read it for what it asks of you.",
   // i18n-exempt: served to the first mate in a report wake, stays English
   captain:
     "The host did not return this report to that reviewer: the next decision is the captain's, on the reviewer's question or the builder's merge card, or the captain already decided by a merge click. Do not steer the reviewer with it; read it for its decision or blocker.",
@@ -572,7 +580,7 @@ export function outgrownFixRule(first: RoundLines): string {
 }
 
 export const REVIEW_HANDOFF_NEXT = {
-  fix: `${REVIEW_FIX_RULES}. Repair only the auto-fix findings in this handoff. ${SETTLED_FINDINGS_RULES} The captain's latest decisions in the history govern. Commit and report the fix without pushing; the host returns a changed head, evidence revision or validation state directly to your reviewer. A report with no new commit, such as a dispute or a finding whose fix only the first mate can route, also returns to your reviewer, once per verdict, except while the captain decides: while the verdict that sent this fix holds an ask-user finding, or your reviewer's question card or your merge card is up, it returns to no reviewer, so restate that answer in your report after the captain answers. Once the captain's merge click came after that verdict, it returns to no reviewer either. Do not ask the first mate to relay either. Use needs_firstmate for work the first mate itself must route, such as steering another task, for a handoff you cannot complete, or to reach the first mate while your work runs; a report without a check-back still returns to your reviewer beside it. A report that names a check-back returns to no reviewer, so leave check_back off an answer your reviewer must read; needs_firstmate beside a check-back reaches only the first mate, and without it that report wakes no one. A turn's closing words while your work still runs return to no one and wake no one. ${REVIEW_PAUSE_RULE}`,
+  fix: `${REVIEW_FIX_RULES}. Repair only the auto-fix findings in this handoff. ${SETTLED_FINDINGS_RULES} The captain's latest decisions in the history govern. Commit and report the fix without pushing; the host returns a changed head, evidence revision or validation state directly to your reviewer, though not an effect's started, succeeded or failed record. Put progress in note_progress, never a report: a report without a check-back hands your newest version to your reviewer, so report the fix ready once it is committed, even while your own test run continues in the background. A report with no new commit, such as a dispute or a finding whose fix only the first mate can route, also returns to your reviewer, once per verdict, except while the captain decides: while the verdict that sent this fix holds an ask-user finding, or your reviewer's question card or your merge card is up, it returns to no reviewer, so restate that answer in your report after the captain answers. Once the captain's merge click came after that verdict, it returns to no reviewer either. Do not ask the first mate to relay either. Use needs_firstmate for work the first mate itself must route, such as steering another task, for a handoff you cannot complete, or to reach the first mate while your work runs; a report without a check-back still returns to your reviewer beside it. A report that names a check-back returns to no reviewer, even with a new commit, and your next report without one returns your newest version, so leave check_back off a fix or answer your reviewer must read; needs_firstmate beside a check-back reaches only the first mate, and without it that report wakes no one. A turn's closing words while your work still runs return to no one and wake no one. ${REVIEW_PAUSE_RULE}`,
   proof: `The code passed. Run live proof once after this code review, then report without pushing. The host returns the proof to this reviewer. If this reviewer already read it and found it short, repair the reported gap and rerun only affected proof. If the only missing proof requires a pushed branch, push and finish it beside the checks before the merge card. Resource consent and every captain decision still apply. ${REVIEW_PAUSE_RULE}`,
   ship: `The review passed. Follow your brief's delivery for the reviewed version, then show its completion card. A local-only change needs no push or pull request. Do not bring it up to date merely because the default branch moved. Passing review grants no merge consent. ${SETTLED_FINDINGS_RULES}`,
   reread: `Read the builder's changed head, evidence revision or validation state assigned to this turn, and the captain's newest answer on your Review finding card in the history. When nothing changed since your last verdict and no answer of the captain's is new, this is the builder's answer to your findings at the same version, such as a dispute or a fix only the first mate can route: judge it and record a typed review at this head, keeping each finding the answer leaves open and dropping one it settles. A finding you keep that this answer disputes, or says it cannot make, becomes an ask-user finding for the captain, never the same auto-fix again. A code pass already recorded at this head makes this a proof read only. A finding you settled without asking that the builder's report disputes becomes an ask-user finding in your review. Read only the difference after an earlier code pass. The review history carries the captain's latest decisions. Report your typed review; the host delivers it directly to the builder. Escalate only a decision or a handoff you cannot complete. ${REVIEW_PAUSE_RULE}`,
