@@ -167,6 +167,9 @@ try {
   const phonePushChange = "phone-push";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${phonePushChange}.md`))) throw new Error(`No contract change ${phonePushChange}`);
   const phonePushWithdrawChange = "phone-push-withdraw";
+  // An Android phone hands its FCM registration only to a home that lists this change.
+  const phonePushFcmChange = "phone-push-fcm";
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${phonePushFcmChange}.md`))) throw new Error(`No contract change ${phonePushFcmChange}`);
   const { PHONE_TAILSCALE_CHANGE } = await runner.import<typeof import("../src/shared/tailscale.ts")>(join(REPO_ROOT, "src/shared/tailscale.ts"));
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${PHONE_TAILSCALE_CHANGE}.md`))) throw new Error(`No contract change ${PHONE_TAILSCALE_CHANGE}`);
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${phonePushWithdrawChange}.md`))) throw new Error(`No contract change ${phonePushWithdrawChange}`);
@@ -440,7 +443,8 @@ try {
     }).map(([name, value]) => ktConst(name, value)),
     ktConst("draftQuietMs", DRAFT_QUIET_MS),
     ...Object.entries({
-      phonePush: phonePushChange, phonePushWithdraw: phonePushWithdrawChange, pushRelay: PHONE_PUSH_RELAY,
+      phonePush: phonePushChange, phonePushWithdraw: phonePushWithdrawChange, phonePushFcm: phonePushFcmChange,
+      pushRelay: PHONE_PUSH_RELAY,
       privacyPolicyPage: PRIVACY_POLICY_PAGE, downloadsPage: DOWNLOADS_PAGE, appStorePage: APP_STORE_PAGE,
       messagesWhileReading: MESSAGES_WHILE_READING, homeUpdate: HOME_UPDATE,
     }).map(([name, value]) => ktConst(name, value)),

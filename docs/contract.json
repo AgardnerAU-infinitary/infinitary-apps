@@ -20626,39 +20626,84 @@
           {
             "anyOf": [
               {
-                "type": "object",
-                "properties": {
-                  "token": {
-                    "type": "string",
-                    "pattern": "^(?:[0-9a-f]{2}){32,100}$"
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "service": {
+                        "type": "string",
+                        "const": "apns"
+                      },
+                      "token": {
+                        "type": "string",
+                        "pattern": "^(?:[0-9a-f]{2}){32,100}$"
+                      },
+                      "environment": {
+                        "type": "string",
+                        "enum": [
+                          "production",
+                          "development"
+                        ]
+                      },
+                      "grant": {
+                        "type": "string",
+                        "pattern": "^\\d{10}\\.[A-Za-z0-9_-]{43}$"
+                      },
+                      "key": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{43}$"
+                      },
+                      "withdrawals": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "token",
+                      "environment",
+                      "grant",
+                      "key"
+                    ],
+                    "additionalProperties": false
                   },
-                  "environment": {
-                    "type": "string",
-                    "enum": [
-                      "production",
-                      "development"
-                    ]
-                  },
-                  "grant": {
-                    "type": "string",
-                    "pattern": "^\\d{10}\\.[A-Za-z0-9_-]{43}$"
-                  },
-                  "key": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9_-]{43}$"
-                  },
-                  "withdrawals": {
-                    "type": "boolean",
-                    "const": true
+                  {
+                    "type": "object",
+                    "properties": {
+                      "service": {
+                        "type": "string",
+                        "const": "fcm"
+                      },
+                      "token": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_:-]{64,512}$"
+                      },
+                      "environment": {
+                        "type": "string",
+                        "const": "production"
+                      },
+                      "grant": {
+                        "type": "string",
+                        "pattern": "^\\d{10}\\.[A-Za-z0-9_-]{43}$"
+                      },
+                      "key": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{43}$"
+                      },
+                      "withdrawals": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "service",
+                      "token",
+                      "environment",
+                      "grant",
+                      "key"
+                    ],
+                    "additionalProperties": false
                   }
-                },
-                "required": [
-                  "token",
-                  "environment",
-                  "grant",
-                  "key"
-                ],
-                "additionalProperties": false
+                ]
               },
               {
                 "type": "null"
