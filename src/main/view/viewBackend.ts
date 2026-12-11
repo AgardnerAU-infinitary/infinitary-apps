@@ -97,6 +97,7 @@ import { signInRequestForHome } from "./legacySignInChannels";
 import { MacApprover } from "./macApprover";
 import { namedCards, namedHere, namedHereError } from "./namedHere";
 import { PairedClipboard } from "./pairedClipboard";
+import { panelReadArgsFor } from "./panelReadNames";
 import { projectsListedFrom } from "./projectsListed";
 import { ViewLook } from "./viewLook";
 import { ViewNotices } from "./viewNotices";
@@ -1050,11 +1051,15 @@ export class ViewBackend {
           }),
           name,
         ) as InvokeResponse<C>;
-      const args = crewTranscriptArgsFor(
+      const args = panelReadArgsFor(
         channel,
-        skippedAnswersFor(
+        crewTranscriptArgsFor(
           channel,
-          pressInputFor(channel, previewArgsFor(channel, forwarded, homeChanges), homeChanges),
+          skippedAnswersFor(
+            channel,
+            pressInputFor(channel, previewArgsFor(channel, forwarded, homeChanges), homeChanges),
+            homeChanges,
+          ),
           homeChanges,
         ),
         homeChanges,

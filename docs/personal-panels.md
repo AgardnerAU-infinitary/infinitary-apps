@@ -99,6 +99,8 @@ A panel's `accountLabel` is the reading's `panelAccountLabel`, which the home la
 A row the home named nothing gives a panel no account name, and `v_quota_windows_v1` and `v_usage_v1` name accounts by the same field (`docs/ui-plugins.md`, "The record, through SQL (plugin data surface, Phase B)").
 A line in `v_feed_v1` or `v_task_events_v1` names a Claude account the same way: the home also lays on each reading it keeps the name of every Claude sign-in email it knows (`panelSignInNames`, `src/core/quota/panelAccountLabels.ts`), this computer's accounts by their places and then the accounts of computers that run work and those no longer listed, and the views write each such email in a line as that name.
 The list never reaches a panel, since it holds the emails.
+A panel's or a card's `feed.recent` and `tasks.detail` name them the same way: every frame that is not the app's own asks with `{ panel: true }` (`isAppPlugin`, `src/shared/plugins/appPlugin.ts`), and the home writes each such email anywhere in the answer, a saved fact's fills included, as that name (`panelNamed`, `src/shared/panelSignIns.ts`; `panel-read-names.md`).
+The app's own Activity panel and a task's record read without it and keep the email.
 The `quota` and `tasks-and-feed` skills teach the read beside the instrument and the honesty rules; their fixtures (`quota-glance`, `crew-reports`) are written on it, and the e2e feeds the quota one through the fixture seam (`INFINITARY_QUOTA_FIXTURE_DIR`).
 
 Task panels use `PanelTaskRow.waitingCardId`, not `flags.needsYou`, for "waiting on you".

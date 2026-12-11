@@ -71685,8 +71685,22 @@
       "reach": "views",
       "request": {
         "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "panel": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "panel"
+            ]
+          }
+        ],
         "items": false,
-        "maxItems": 0
+        "maxItems": 1
       },
       "response": {
         "type": "array",
@@ -74246,11 +74260,23 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          {
+            "type": "object",
+            "properties": {
+              "panel": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "panel"
+            ]
           }
         ],
         "items": false,
         "minItems": 1,
-        "maxItems": 1
+        "maxItems": 2
       },
       "response": {
         "type": "object",

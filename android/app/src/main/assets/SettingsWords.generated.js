@@ -19092,6 +19092,7 @@ ${events}` : prompt;
     signIn: string().min(1),
     name: string().min(1)
   });
+  object({ panel: literal(true) });
   const crewSpeedSchema = _enum(["standard", "fast", "ultrafast"]);
   object({
     requested: crewSpeedSchema,

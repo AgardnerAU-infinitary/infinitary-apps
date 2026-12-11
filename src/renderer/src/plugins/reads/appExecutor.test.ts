@@ -1,4 +1,5 @@
 import type { Card } from "@shared/cards";
+import type { FeedLine } from "@shared/feed";
 import { macBookResourcesView } from "@shared/macBookResourceReading";
 import type { QuotaSnapshotView } from "@shared/quota";
 import { panelComputerResources } from "@shared/resources";
@@ -351,5 +352,29 @@ describe("the app read executor's quota reading", () => {
       ],
     });
     stop();
+  });
+});
+
+/**
+ * INF-11605: a panel's feed names each Claude account without its sign-in
+ * email while the app's own Activity keeps it, and a panel's peek at a line
+ * is checked against the lines the window presented. A line the panel was
+ * handed stays there to peek after the Activity presents its own.
+ */
+describe("the feed lines a peek is checked against", () => {
+  it("holds the lines a panel was handed beside the Activity's", async () => {
+    vi.stubGlobal("window", { infinitary: { events: { on: () => () => {} } } });
+    const line = (account: string): FeedLine => ({
+      kind: "info",
+      text: `Your first mate is answering again on ${account}.`,
+      at: 1_796_950_000_000,
+    });
+    const { feedOnScreen, firstmateReadApi } = await import("./appExecutor");
+    const api = firstmateReadApi();
+    api.present?.("feed.recent", [line("Account 2")], { panel: true });
+    api.present?.("feed.recent", [line("sam@work.example.org")], {});
+    expect(feedOnScreen()).toEqual(
+      expect.arrayContaining([line("Account 2"), line("sam@work.example.org")]),
+    );
   });
 });

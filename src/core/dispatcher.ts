@@ -23,6 +23,7 @@ import { KNOWLEDGE_OFF } from "@shared/knowledge";
 import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import { OWN_WINDOW_WORDS } from "@shared/ownWindow";
 import { panelSettingsNow } from "@shared/panelSettings";
+import { type PanelRead, panelNamed } from "@shared/panelSignIns";
 import { type AuthPromptView, providerServesRole } from "@shared/providers";
 import { releaseNoteToShow } from "@shared/releaseTracking";
 import type { RemoteLoginRefusedAnswer } from "@shared/remoteLogin";
@@ -365,6 +366,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     if (!computer) return { ok: true as const };
     return computer.signIns.cancel(flowBridge, signInId);
   };
+  // A panel's or a card's read names each Claude account as `v_feed_v1` does,
+  // from the newest reading's names (`panel-read-names.md`).
+  const namedFor = <T>(read: PanelRead | undefined, value: T): T =>
+    read?.panel ? panelNamed(value, services.quota.latest()?.panelSignInNames ?? []) : value;
 
   const handlers: CoreHandlers = {
     "inf:app:healthcheck": () => ({
@@ -1046,13 +1051,13 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     // The feed is a view (task-system P3): the record's own feed-worthy
     // timeline events merged with the few task-less activity lines.
-    "inf:feed:recent": () => recentFeed(services.tasks, services.activity, 200),
+    "inf:feed:recent": (read) => namedFor(read, recentFeed(services.tasks, services.activity, 200)),
 
     "inf:crew:counts": () => services.supervisor.facts.crewCounts(),
 
     "inf:tasks:board": (read) => services.taskProtocol.board(read),
 
-    "inf:tasks:detail": (taskId) => services.taskProtocol.detail(taskId),
+    "inf:tasks:detail": (taskId, read) => namedFor(read, services.taskProtocol.detail(taskId)),
 
     // The task card's Crewmate tab (docs/task-card-tabs.md, "The Crewmate tab").
     // The window on this computer applies a tail itself; a paired view or phone only once its hello lists it.

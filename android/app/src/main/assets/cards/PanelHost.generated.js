@@ -216218,7 +216218,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     message: string()
   });
   const PANEL_FAILING_ANSWER_MAX = 300;
-  const panelReadSchema = discriminatedUnion("kind", [
+  const panelReadSchema$1 = discriminatedUnion("kind", [
     object({ kind: literal("background"), task: string().min(1).max(200) }),
     object({
       kind: literal("call"),
@@ -216233,7 +216233,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     })
   ]);
   const panelFailingReadSchema = object({
-    read: panelReadSchema,
+    read: panelReadSchema$1,
     /** The first failure in the row, ISO wall time. */
     since: string(),
     tries: number().int().min(1),
@@ -216452,6 +216452,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     object({ ok: literal(true), result: unknown() }),
     object({ ok: literal(false), error: string() })
   ]);
+  const BUILTIN_PLUGIN_ID = "firstmate";
+  const GATED_PLUGIN_ID = "firstmate-gated";
+  function isAppPlugin(pluginId) {
+    return pluginId === BUILTIN_PLUGIN_ID || pluginId.startsWith(`${GATED_PLUGIN_ID}-`);
+  }
   const AFTER_MERGE_TITLE_PREFIX = "Continue: ";
   const AFTER_MERGE_TITLE_ROOM = 64 - AFTER_MERGE_TITLE_PREFIX.length;
   const taskRef = string().trim().min(1).max(64);
@@ -226082,6 +226087,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     signIn: string().min(1),
     name: string().min(1)
   });
+  const panelReadSchema = object({ panel: literal(true) });
   const quotaWindowViewSchema = object({
     id: string(),
     label: string(),
@@ -232134,8 +232140,10 @@ ${FRAME_KEYBOARD_SCRIPT}
   object({ ok: literal(true) });
   const TASK_KEYS_PER_READ = 500;
   ({
+    // `{ panel: true }` reads it as a panel or a card is handed it, each
+    // Claude sign-in email written as its account's name (`panel-read-names.md`).
     "inf:feed:recent": {
-      request: tuple([])
+      request: tuple([panelReadSchema.optional()])
     },
     "inf:crew:counts": {
       request: tuple([])
@@ -232158,8 +232166,10 @@ ${FRAME_KEYBOARD_SCRIPT}
       request: tuple([string().trim().min(1).max(64)]),
       response: object({ id: string(), key: string(), title: string() })
     },
+    // `{ panel: true }` reads the record as a panel or a card is handed it, as
+    // `inf:feed:recent` does.
     "inf:tasks:detail": {
-      request: tuple([string().min(1).max(64)])
+      request: tuple([string().min(1).max(64), panelReadSchema.optional()])
     },
     // The task card's Crewmate tab (docs/task-card-tabs.md, "The Crewmate
     // tab"): the crewmate's sessions read as a transcript, its running turn's
@@ -232782,7 +232792,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "feed.recent": entry({
       channel: "inf:feed:recent",
       args: noArgs,
-      toRequest: () => [],
+      toRequest: (_args, grant) => grant.panel ? [{ panel: true }] : [],
       invalidate: { events: changesFeed },
       description: "The persisted activity feed, oldest first."
     }),
@@ -232849,7 +232859,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "tasks.detail": entry({
       channel: "inf:tasks:detail",
       args: taskArgs,
-      toRequest: (args) => [args.id],
+      toRequest: (args, grant) => grant.panel ? [args.id, { panel: true }] : [args.id],
       invalidate: {
         presentation: true,
         // A card closing or leaving changes the record's Cards row too.
@@ -233141,7 +233151,7 @@ ${FRAME_KEYBOARD_SCRIPT}
         epoch += 1;
         current = value;
         hasValue = true;
-        const shown = this.api.present?.(readName, value) ?? value;
+        const shown = this.api.present?.(readName, value, grant) ?? value;
         each((listener) => listener.onValue(shown));
       };
       const { sameValue } = entry2.invalidate;
@@ -233203,7 +233213,7 @@ ${FRAME_KEYBOARD_SCRIPT}
           this.api.onPresentation(() => {
             if (disposed || !hasValue) return;
             epoch += 1;
-            const shown = this.api.present?.(readName, current) ?? current;
+            const shown = this.api.present?.(readName, current, grant) ?? current;
             each((listener) => listener.onValue(shown));
           })
         );
@@ -233272,7 +233282,7 @@ ${FRAME_KEYBOARD_SCRIPT}
             const joined = epoch;
             queueMicrotask(() => {
               if (disposed || !listeners.has(listener) || epoch !== joined) return;
-              listener.onValue(this.api.present?.(readName, current) ?? current);
+              listener.onValue(this.api.present?.(readName, current, grant) ?? current);
             });
           } else if (!inFlight) {
             schedule();
@@ -233344,7 +233354,7 @@ ${FRAME_KEYBOARD_SCRIPT}
                 this.post({ fm: FRAME_BRIDGE_VERSION, type: "data", sub, error: error2 });
             }
           },
-          declaration.grant
+          isAppPlugin(declaration.pluginId) ? declaration.grant : { ...declaration.grant, panel: true }
         );
       } catch (caught) {
         if (caught instanceof ReadSubscriptionError)
@@ -235205,6 +235215,10 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
       read: async (name, args, grant) => {
         const entry2 = readCatalog[name];
         if (name === "tasks.board" || name === "tasks.detail") needCards();
+        if (grant.panel && (name === "feed.recent" || name === "tasks.detail")) {
+          const { panel: _named, ...recorded } = grant;
+          return ask2(entry2.channel, entry2.toRequest(args, grant)).catch(() => ask2(entry2.channel, entry2.toRequest(args, recorded)));
+        }
         if (name === "tasks.board" && args.closed === false) {
           return ask2(entry2.channel, entry2.toRequest(args, grant)).catch(() => ask2(entry2.channel, entry2.toRequest({}, grant)));
         }
@@ -235724,10 +235738,9 @@ svg { ${pinned} }
     return theme && typeof theme === "object" ? themeRule(theme) : frameThemeRule(base, theme);
   }
   function pluginIdOf(panel) {
-    if (panel.source === "app") return APP_PLUGIN_ID;
+    if (panel.source === "app") return BUILTIN_PLUGIN_ID;
     return `${panel.source === "installed" ? INSTALLED_PLUGIN_PREFIX : PERSONAL_PLUGIN_PREFIX}${panel.id}`;
   }
-  const APP_PLUGIN_ID = "firstmate";
   const native = (message) => window.webkit.messageHandlers.panelHost.postMessage(message);
   const ask = (channel, args) => native({ type: "ask", channel, args });
   const reads = phoneReads(ask);

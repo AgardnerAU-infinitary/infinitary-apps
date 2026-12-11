@@ -406,6 +406,7 @@
         "!src/core/core.connection.phonePush.test.ts",
         "!src/main/homeConnection.remoteAccess.test.ts",
         "!src/core/dispatcher.media.test.ts",
+        "!src/core/dispatcher.panelReads.test.ts",
         "!src/core/dispatcher.placement.test.ts",
         "!src/core/core.contract.test.ts",
         "!src/core/core.projects.test.ts",

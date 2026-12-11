@@ -3,6 +3,7 @@ import {
   PERSONAL_PLUGIN_PREFIX,
   type PanelIntegrationsRequest,
 } from "../../../src/shared/personal/manifest";
+import { BUILTIN_PLUGIN_ID } from "../../../src/shared/plugins/appPlugin";
 import type { MediatedFetchCall, MediatedFetchResult } from "../../../src/shared/plugins/fetch";
 import { FRAME_SANDBOX, panelFrameCsp } from "../../../src/shared/plugins/containment";
 import {
@@ -98,10 +99,9 @@ type Input = {
  * may take.
  */
 function pluginIdOf(panel: Input["panel"]): string {
-  if (panel.source === "app") return APP_PLUGIN_ID;
+  if (panel.source === "app") return BUILTIN_PLUGIN_ID;
   return `${panel.source === "installed" ? INSTALLED_PLUGIN_PREFIX : PERSONAL_PLUGIN_PREFIX}${panel.id}`;
 }
-const APP_PLUGIN_ID = "firstmate";
 
 /** The page's one way to native code; the card page declares its own handler on the same `window.webkit`. */
 const native = (message: unknown) =>

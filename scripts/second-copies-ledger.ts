@@ -424,7 +424,14 @@ export const LEDGER: Ledger = {
         "allowance reading": String.raw`\bquota\.latest\(`,
       },
       reads: {
-        "src/core/dispatcher.ts": [stands("owns", SETTINGS_ROWS, 4)],
+        "src/core/dispatcher.ts": [
+          stands("owns", SETTINGS_ROWS, 4),
+          stands(
+            "one record",
+            "a panel's feed and task record are the home's one record, named from the home's newest allowance reading, whose names already cover every computer's Claude sign-ins, as the published views are",
+            1,
+          ),
+        ],
         "src/core/dispatcher/signInActions.ts": [stands("owns", OWN_WIRING, 1)],
         "src/core/firstLaunch.ts": [stands("owns", OWN_WIRING, 1)],
         "src/core/index.ts": [stands("owns", OWN_WIRING, 1)],
