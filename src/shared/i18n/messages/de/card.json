@@ -273,6 +273,7 @@
   "cardCrewmateSendFailed": "Diese Zeile konnte gerade nicht gesendet werden.",
   "cardCrewmateSurface": "Crewmitglied",
   "cardDecline": "Ablehnen",
+  "cardEndedSettledLine": "Durch deine Antwort entschieden: {reason}. Nichts darauf wartet auf dich.",
   "cardFileInChange": "in der Änderung",
   "cardFileInFolder": "im Ordner {folder} gesichert",
   "cardFileLabel": "Datei",

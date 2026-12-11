@@ -686,7 +686,7 @@ export class CardEmits {
     const store = this.host.cardStore;
     const earlier = () =>
       [...scope].flatMap((id) =>
-        store.closedByCaptain(id).flatMap((card) => store.past(card.id) ?? []),
+        store.closedByCaptain(id, true).flatMap((card) => store.past(card.id) ?? []),
       );
     const refusal = answeredQuestionRefusal(
       input.body,

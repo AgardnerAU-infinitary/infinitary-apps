@@ -806,6 +806,7 @@ cardCrewmateLog
 cardCrewmateSendFailed		
 cardCrewmateSurface		
 cardDecline		
+cardEndedSettledLine	reason	
 cardFileInChange		
 cardFileInFolder	folder	
 cardFileLabel		
@@ -2945,6 +2946,7 @@ pastEndingDismissed
 pastEndingDuplicate		
 pastEndingFirstmateChose	label	
 pastEndingHostWithdrawal		
+pastEndingSettledByReply		
 pastEndingTaskRetired		
 pastEndingUnknown		
 pastEndingYouChose	label	

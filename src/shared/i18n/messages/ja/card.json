@@ -256,6 +256,7 @@
   "cardCrewmateSendFailed": "この行は今は送信できませんでした。",
   "cardCrewmateSurface": "乗組員",
   "cardDecline": "お断り",
+  "cardEndedSettledLine": "あなたの返信で決まりました: {reason}。このカードであなたを待っているものはありません。",
   "cardFileInChange": "変更に含まれる",
   "cardFileInFolder": "フォルダ {folder} に保存しました",
   "cardFileLabel": "ファイル",

@@ -115,6 +115,10 @@ To fold the thread back into the card, press ⌘\ (Ctrl+\ on Linux and Windows).
 The card stays in its place while its author works on your reply.
 A crewmate redraws its card once, when it has finished.
 
+When your words in a thread decide what a decision card asks, its author can mark its answer as settling the card.
+The card's choices go, and it stays in front of you marked "Settled by your reply" with what was decided and one **Close**.
+Your words are kept as the card's answer, so the same question is not asked again.
+
 ## Pointing at part of a card
 
 To say which part of a card your words are about, point at it.

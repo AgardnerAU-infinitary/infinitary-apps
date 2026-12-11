@@ -185,6 +185,8 @@ export const WORK_TOOL_REQUESTS = {
       answersMessage: z.number().int().optional(),
       /** The captain's message says they are done with the answer. */
       signsOff: z.boolean().optional(),
+      /** What the captain's message decided, settling the card (`reply-settles.md`). */
+      settles: z.string().optional(),
       operationId: z.string().optional(),
       response: crewResponseSchema.optional(),
     }),

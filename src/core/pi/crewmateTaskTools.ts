@@ -96,6 +96,16 @@ export const REPLY_TOOL_DESCRIPTION = [
 export const SIGNS_OFF_DESCRIPTION = "Closes your answer as Done does.";
 
 /**
+ * What a crewmate's settling line does (#454, the captain's pick on
+ * INF-11646: "Marked settled by your reply, your words kept as its
+ * answer"). When the captain's words settle a decision is the thread
+ * steer's to say (`THREAD_STEER_PREAMBLE`); the host checks only the typed
+ * conditions (`crewmateSettleRefusal`).
+ */
+export const SETTLES_DESCRIPTION =
+  "On your decision the captain's message settled: what it decided, in a few words. Its choices go and their message is its answer.";
+
+/**
  * Correct a required action's words (docs/required-actions.md, "Correcting
  * the words"): any crewmate may, with no grant, and the app keeps the
  * filing, the target and the completion as they were. A stale generation
@@ -572,6 +582,7 @@ export const REPLY_TOOL = crewmateTool({
         description: SIGNS_OFF_DESCRIPTION,
       }),
     ),
+    settles: Type.Optional(Type.String({ description: SETTLES_DESCRIPTION })),
     // A resent operation_id answers with its first result, which says so.
     operation_id: Type.Optional(Type.String()),
     response: Type.Optional(
@@ -599,6 +610,7 @@ export const REPLY_TOOL = crewmateTool({
               ? { answersMessage: params.answers_message }
               : {}),
             ...(params.signs_off === true ? { signsOff: true } : {}),
+            ...(params.settles !== undefined ? { settles: params.settles } : {}),
             ...(params.operation_id?.trim() ? { operationId: params.operation_id.trim() } : {}),
             ...(params.response
               ? {

@@ -6,6 +6,7 @@
  * ended, and the retry when the captain's message
  * moved nothing, and the message the captain took back.
  */
+import { describe, expect, it } from "vitest";
 import {
   type FirstmateCaptainWakeKind,
   pinWakeWords,
@@ -13,6 +14,7 @@ import {
   WAKE_TASK as TASK,
   type WordsCases,
 } from "../../../tests/helpers/wakeWords";
+import { renderWake } from "./wakes";
 
 const CASES: WordsCases<FirstmateCaptainWakeKind> = {
   "validation-question-stale": [
@@ -409,3 +411,32 @@ const CASES: WordsCases<FirstmateCaptainWakeKind> = {
 };
 
 pinWakeWords("the first mate's wakes of the captain's moves, byte for byte", CASES);
+
+// #454: on an unsafe data reader's card, the crewmate's line in a settled
+// close is the reader's words, so it reaches the first mate marked, as the
+// card's title and label are (docs/agents-reach.md); a reader-data mark
+// carries a fresh fence and read time, so the case reads the marks, not bytes.
+describe("an unsafe data reader's card the captain's reply settled", () => {
+  it("marks the crewmate's line in the answer-closed wake and leaves the captain's words as typed", () => {
+    const words = renderWake({
+      facts: {
+        kind: "answer-closed",
+        readerCard: true,
+        handoff: {
+          version: 1,
+          event: "answer_task_closed",
+          task: { id: "bc46286c", key: "INF-2625", title: "Read the issue" },
+          card: { id: "card-plan", title: "Which format?" },
+          choice: { id: "settled-by-reply", label: "Settled by your reply", effect: null },
+          close: { status: "done", reason: "answered", actor: "captain" },
+          settled: { captain: "go with JSON", crewmate: "The report exports JSON." },
+        },
+      },
+    });
+    const settled = JSON.parse(words.slice("[fm-op] ".length, words.indexOf("}\n") + 1)).settled;
+    expect(settled.captain).toBe("go with JSON");
+    expect(settled.crewmate).toMatch(
+      /^\[\[reader-data fence=(\w+) read=[^\]]+\]\]The report exports JSON\.\[\[\/reader-data fence=\1\]\]$/,
+    );
+  });
+});

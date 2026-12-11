@@ -762,6 +762,7 @@
 "cardCrewmateSendFailed" = "지금은 이 줄을 보낼 수 없어요.";
 "cardCrewmateSurface" = "선원";
 "cardDecline" = "거절";
+"cardEndedSettledLine" = "선장님의 답장으로 정해졌어요: %1$@. 이 카드에서 선장님을 기다리는 것이 없어요.";
 "cardFileInChange" = "변경에 포함됨";
 "cardFileInFolder" = "%1$@ 폴더에 저장됨";
 "cardFileLabel" = "파일";
@@ -2833,6 +2834,7 @@
 "pastEndingDuplicate" = "중복으로 닫음";
 "pastEndingFirstmateChose" = "일등항해사가 %1$@을(를) 골랐어요";
 "pastEndingHostWithdrawal" = "앱이 내림";
+"pastEndingSettledByReply" = "선장님의 답장으로 정해졌어요";
 "pastEndingTaskRetired" = "작업이 끝나면서 내림";
 "pastEndingUnknown" = "닫힘";
 "pastEndingYouChose" = "선장님이 %1$@을(를) 골랐어요";

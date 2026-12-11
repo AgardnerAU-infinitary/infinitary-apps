@@ -1,5 +1,5 @@
 import type { AfterMergeShown } from "@shared/afterMerge";
-import { type Card, mergeEffectOf } from "@shared/cards";
+import { type Card, type CardThread, mergeEffectOf } from "@shared/cards";
 import type { FmEvent } from "@shared/events";
 import type { FolderNoticed, FolderRefreshRefusal } from "@shared/folderRefresh";
 import { mergeActionsOf } from "@shared/mergeHeld";
@@ -75,6 +75,8 @@ export type SettleCards = {
   stored(id: string): Card | undefined;
   replyAs: CardService["replyAs"];
   closedByCaptain(taskId: string): Card[];
+  /** A card's thread, oldest line first. */
+  thread(cardId: string): CardThread;
   openMergeAction(taskId: string, scope?: { review?: string }): OpenMergeAction | undefined;
   releaseNotes(taskId: string): void;
   retireTaskCards(taskId: string, reason: string, options?: { keepNotes?: boolean }): void;

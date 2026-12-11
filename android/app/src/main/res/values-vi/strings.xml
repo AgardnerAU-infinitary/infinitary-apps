@@ -899,6 +899,7 @@
     <string name="cardCrewmateSendFailed">Không thể gửi dòng này ngay lúc này.</string>
     <string name="cardCrewmateSurface">Thủy thủ</string>
     <string name="cardDecline">Từ chối</string>
+    <string name="cardEndedSettledLine">Đã chốt theo trả lời của bạn: %1$s. Không có gì trên thẻ này đang chờ bạn.</string>
     <string name="cardFileInChange">trong thay đổi</string>
     <string name="cardFileInFolder">đã lưu trong thư mục %1$s</string>
     <string name="cardFileLabel">Tệp</string>
@@ -3174,6 +3175,7 @@
     <string name="pastEndingDuplicate">Đã đóng do trùng lặp</string>
     <string name="pastEndingFirstmateChose">Thuyền phó của bạn đã chọn %1$s</string>
     <string name="pastEndingHostWithdrawal">Ứng dụng đã gỡ xuống</string>
+    <string name="pastEndingSettledByReply">Đã chốt theo trả lời của bạn</string>
     <string name="pastEndingTaskRetired">Đã gỡ xuống khi tác vụ kết thúc</string>
     <string name="pastEndingUnknown">Đã đóng</string>
     <string name="pastEndingYouChose">Bạn đã chọn %1$s</string>

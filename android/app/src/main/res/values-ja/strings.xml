@@ -899,6 +899,7 @@
     <string name="cardCrewmateSendFailed">この行は今は送信できませんでした。</string>
     <string name="cardCrewmateSurface">乗組員</string>
     <string name="cardDecline">お断り</string>
+    <string name="cardEndedSettledLine">あなたの返信で決まりました: %1$s。このカードであなたを待っているものはありません。</string>
     <string name="cardFileInChange">変更に含まれる</string>
     <string name="cardFileInFolder">フォルダ %1$s に保存しました</string>
     <string name="cardFileLabel">ファイル</string>
@@ -3174,6 +3175,7 @@
     <string name="pastEndingDuplicate">重複として閉じました</string>
     <string name="pastEndingFirstmateChose">一等航海士が「%1$s」を選びました</string>
     <string name="pastEndingHostWithdrawal">アプリが取り下げました</string>
+    <string name="pastEndingSettledByReply">あなたの返信で決まりました</string>
     <string name="pastEndingTaskRetired">タスクの終了とともに取り下げられました</string>
     <string name="pastEndingUnknown">閉じました</string>
     <string name="pastEndingYouChose">「%1$s」を選びました</string>

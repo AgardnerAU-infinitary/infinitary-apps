@@ -273,6 +273,7 @@
   "cardCrewmateSendFailed": "This line could not be sent right now.",
   "cardCrewmateSurface": "Crewmate",
   "cardDecline": "Decline",
+  "cardEndedSettledLine": "Settled by your reply: {reason}. Nothing on it waits on you.",
   "cardFileInChange": "in the change",
   "cardFileInFolder": "saved in the folder {folder}",
   "cardFileLabel": "File",

@@ -1125,7 +1125,7 @@ So the card carries the answer itself rather than a pointer to it: a builder spa
 ## Replying to a card
 
 Every card is the head of a thread with its AUTHOR (`docs/card-threads.md`).
-`CARD_REPLY` is the third constant in `cardContract.ts` and the third thing every persona includes exactly once: revise the card when the captain's words change what it should say (same id), answer in prose when nothing on it changes, and a reply is prose only and resolves nothing but its author's signed-off line, a crewmate's or the first mate's on its own card (`docs/card-threads.md`, "Signing off").
+`CARD_REPLY` is the third constant in `cardContract.ts` and the third thing every persona includes exactly once: revise the card when the captain's words change what it should say (same id), answer in prose when nothing on it changes, and a reply is prose only and resolves nothing but its author's signed-off or settling line, a crewmate's or the first mate's on its own card (`docs/card-threads.md`, "Signing off" and "Settled by your reply").
 A crewmate's `reply(card_id, text)` is the prose half; `emit_card` under the same id is the other, and the host puts one line in the thread when it lands, saying what the revision changed (`docs/card-threads.md`, "A revision's line").
 Any first mate or crewmate may also write on a card it did not author, as itself (`docs/card-threads.md`, "Shared cards"): it reads the card with `tasks card`, revises it with `emit_card` and `expected_revision` or writes a reply alone, and its line ends a captain question only when `answers_message` names it, as the answerer's own line does.
 
@@ -1151,6 +1151,7 @@ Its author answers it as under an open card: the first mate's turn names the car
 The ended card keeps no answer hold, since its row is resolved, so the captain's newest line under it, written after it ended and still unanswered, is what it waits on (`CardThreads.endedQuestion`).
 A crewmate's wake for a reply typed under an ended card says it has ended, so the crewmate answers in the thread instead of showing the card again.
 A crewmate's sign-off (`reply` with `signs_off`, `docs/card-threads.md` "Signing off") ends its answering card the same way, with no reason: `CardThreads.signOff` hands `CardService.resolve` its `ends`, so the crewmate's last line stays readable in the thread above the ended line.
+A decision its author marked as settled by the captain's reply (`settles`, `docs/card-threads.md` "Settled by your reply") ends the same way, its ended line "Settled by your reply" with the author's words in place of the withdrawal's (`settledLineWords`).
 `close_card`'s reason is the line the captain reads, so its parameter asks for one plain line written for them, and its answer says when the card stays up.
 
 ## A card places the gate

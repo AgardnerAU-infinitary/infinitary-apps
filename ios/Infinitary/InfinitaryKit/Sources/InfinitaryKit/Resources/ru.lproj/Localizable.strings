@@ -762,6 +762,7 @@
 "cardCrewmateSendFailed" = "Эту строку сейчас не удалось отправить.";
 "cardCrewmateSurface" = "Член экипажа";
 "cardDecline" = "Отклонить";
+"cardEndedSettledLine" = "Решено вашим ответом: %1$@. Здесь вас ничего не ждёт.";
 "cardFileInChange" = "в изменении";
 "cardFileInFolder" = "сохранён в папке %1$@";
 "cardFileLabel" = "Файл";
@@ -2833,6 +2834,7 @@
 "pastEndingDuplicate" = "Закрыта как дубликат";
 "pastEndingFirstmateChose" = "Ваш старпом выбрал: %1$@";
 "pastEndingHostWithdrawal" = "Снята приложением";
+"pastEndingSettledByReply" = "Решено вашим ответом";
 "pastEndingTaskRetired" = "Снята, когда задача завершилась";
 "pastEndingUnknown" = "Закрыта";
 "pastEndingYouChose" = "Вы выбрали: %1$@";

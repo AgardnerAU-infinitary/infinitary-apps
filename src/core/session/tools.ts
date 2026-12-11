@@ -495,6 +495,8 @@ export type CrewmateToolDelegate = {
       answersMessage?: number;
       /** The crewmate judged the captain's message says they are done (INF-2845). */
       signsOff?: boolean;
+      /** What the crewmate judged the captain's message decided, settling the card (#454). */
+      settles?: string;
       operationId?: string;
       /** The correlated response this line carries (INF-2222's one writer). */
       response?: CrewResponse;

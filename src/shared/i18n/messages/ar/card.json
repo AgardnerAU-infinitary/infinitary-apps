@@ -341,6 +341,7 @@
   "cardCrewmateSendFailed": "تعذّر إرسال هذا السطر الآن.",
   "cardCrewmateSurface": "فرد الطاقم",
   "cardDecline": "رفض",
+  "cardEndedSettledLine": "حسمه ردّك: {reason}. لا شيء فيها بانتظارك.",
   "cardFileInChange": "ضمن التغيير",
   "cardFileInFolder": "حُفظ في المجلد {folder}",
   "cardFileLabel": "ملف",

@@ -899,6 +899,7 @@
     <string name="cardCrewmateSendFailed">지금은 이 줄을 보낼 수 없어요.</string>
     <string name="cardCrewmateSurface">선원</string>
     <string name="cardDecline">거절</string>
+    <string name="cardEndedSettledLine">선장님의 답장으로 정해졌어요: %1$s. 이 카드에서 선장님을 기다리는 것이 없어요.</string>
     <string name="cardFileInChange">변경에 포함됨</string>
     <string name="cardFileInFolder">%1$s 폴더에 저장됨</string>
     <string name="cardFileLabel">파일</string>
@@ -3174,6 +3175,7 @@
     <string name="pastEndingDuplicate">중복으로 닫음</string>
     <string name="pastEndingFirstmateChose">일등항해사가 %1$s을(를) 골랐어요</string>
     <string name="pastEndingHostWithdrawal">앱이 내림</string>
+    <string name="pastEndingSettledByReply">선장님의 답장으로 정해졌어요</string>
     <string name="pastEndingTaskRetired">작업이 끝나면서 내림</string>
     <string name="pastEndingUnknown">닫힘</string>
     <string name="pastEndingYouChose">선장님이 %1$s을(를) 골랐어요</string>

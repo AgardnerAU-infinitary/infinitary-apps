@@ -899,6 +899,7 @@
     <string name="cardCrewmateSendFailed">这条消息暂时无法发送。</string>
     <string name="cardCrewmateSurface">船员</string>
     <string name="cardDecline">拒绝</string>
+    <string name="cardEndedSettledLine">已按你的回复定下：%1$s。这张卡片上没有等你处理的事。</string>
     <string name="cardFileInChange">在这次更改中</string>
     <string name="cardFileInFolder">已保存到文件夹 %1$s</string>
     <string name="cardFileLabel">文件</string>
@@ -3174,6 +3175,7 @@
     <string name="pastEndingDuplicate">因重复而关闭</string>
     <string name="pastEndingFirstmateChose">你的大副选择了 %1$s</string>
     <string name="pastEndingHostWithdrawal">已被应用撤下</string>
+    <string name="pastEndingSettledByReply">已按你的回复定下</string>
     <string name="pastEndingTaskRetired">任务结束时已撤下</string>
     <string name="pastEndingUnknown">已关闭</string>
     <string name="pastEndingYouChose">你选择了 %1$s</string>

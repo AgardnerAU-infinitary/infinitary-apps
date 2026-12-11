@@ -1,5 +1,6 @@
 import { ANSWER_DONE_ACTION_ID } from "@shared/cardLeave";
 import type { Card } from "@shared/cards";
+import { SETTLED_BY_REPLY_ACTION_ID } from "@shared/endedCard";
 import type { TaskRecord } from "../storage/taskRecords";
 import { cardEmitter } from "./cardEmit";
 import { SIGNED_OFF_ACTION_ID } from "./cardSignOff";
@@ -13,15 +14,19 @@ export function taskResultResponse(
 ): boolean {
   // A line its crewmate signed off is the captain's words, judged by it (INF-2845).
   const signedOff = action === SIGNED_OFF_ACTION_ID && by === "crewmate";
+  // A decision the captain's reply settled, as its crewmate marked it (#454):
+  // their words answer it as their choice on it would.
+  const settled = action === SETTLED_BY_REPLY_ACTION_ID && by === "crewmate";
   // The app's choice under a Decision cards setting answers as the captain's
   // click would: the setting is the captain's grant (docs/fleet.md).
-  if ((by !== "captain" && by !== "host" && !signedOff) || !card.taskId) return false;
+  if ((by !== "captain" && by !== "host" && !signedOff && !settled) || !card.taskId) return false;
   if (record?.status !== "active" || record.kind !== "work") return false;
   if (cardEmitter(card.id, card.taskId) !== "crewmate") return false;
   if (card.continues || card.awaiting === "answer") return false;
   if (card.actions.some((entry) => entry.effect?.kind === "request_write")) return false;
   if (card.attachment?.kind === "browser" && card.attachment.handoff) return false;
   if (signedOff) return card.answering === true && record.shape?.deliverable === "answer";
+  if (settled) return true;
   // A put-off (INF-3846 piece 3) answers later, when the same card is back.
   if (card.actions.some((entry) => entry.id === action && entry.until)) return false;
   // A declared choice retains its own meaning; bare close and put-away never receipt an answer.

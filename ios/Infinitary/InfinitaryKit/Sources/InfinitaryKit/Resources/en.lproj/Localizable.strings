@@ -762,6 +762,7 @@
 "cardCrewmateSendFailed" = "This line could not be sent right now.";
 "cardCrewmateSurface" = "Crewmate";
 "cardDecline" = "Decline";
+"cardEndedSettledLine" = "Settled by your reply: %1$@. Nothing on it waits on you.";
 "cardFileInChange" = "in the change";
 "cardFileInFolder" = "saved in the folder %1$@";
 "cardFileLabel" = "File";
@@ -2833,6 +2834,7 @@
 "pastEndingDuplicate" = "Closed as a duplicate";
 "pastEndingFirstmateChose" = "Your first mate chose %1$@";
 "pastEndingHostWithdrawal" = "Taken down by the app";
+"pastEndingSettledByReply" = "Settled by your reply";
 "pastEndingTaskRetired" = "Taken down when the task ended";
 "pastEndingUnknown" = "Closed";
 "pastEndingYouChose" = "You chose %1$@";

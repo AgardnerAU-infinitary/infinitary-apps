@@ -290,6 +290,7 @@
   "cardCrewmateSendFailed": "Cette ligne n’a pas pu être envoyée pour l’instant.",
   "cardCrewmateSurface": "Équipier",
   "cardDecline": "Refuser",
+  "cardEndedSettledLine": "Réglée par votre réponse : {reason}. Rien n’y attend plus de vous.",
   "cardFileInChange": "dans la modification",
   "cardFileInFolder": "enregistré dans le dossier {folder}",
   "cardFileLabel": "Fichier",

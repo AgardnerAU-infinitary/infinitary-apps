@@ -307,6 +307,7 @@
   "cardCrewmateSendFailed": "Эту строку сейчас не удалось отправить.",
   "cardCrewmateSurface": "Член экипажа",
   "cardDecline": "Отклонить",
+  "cardEndedSettledLine": "Решено вашим ответом: {reason}. Здесь вас ничего не ждёт.",
   "cardFileInChange": "в изменении",
   "cardFileInFolder": "сохранён в папке {folder}",
   "cardFileLabel": "Файл",

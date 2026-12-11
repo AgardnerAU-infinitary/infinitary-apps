@@ -762,6 +762,7 @@
 "cardCrewmateSendFailed" = "この行は今は送信できませんでした。";
 "cardCrewmateSurface" = "乗組員";
 "cardDecline" = "お断り";
+"cardEndedSettledLine" = "あなたの返信で決まりました: %1$@。このカードであなたを待っているものはありません。";
 "cardFileInChange" = "変更に含まれる";
 "cardFileInFolder" = "フォルダ %1$@ に保存しました";
 "cardFileLabel" = "ファイル";
@@ -2833,6 +2834,7 @@
 "pastEndingDuplicate" = "重複として閉じました";
 "pastEndingFirstmateChose" = "一等航海士が「%1$@」を選びました";
 "pastEndingHostWithdrawal" = "アプリが取り下げました";
+"pastEndingSettledByReply" = "あなたの返信で決まりました";
 "pastEndingTaskRetired" = "タスクの終了とともに取り下げられました";
 "pastEndingUnknown" = "閉じました";
 "pastEndingYouChose" = "「%1$@」を選びました";

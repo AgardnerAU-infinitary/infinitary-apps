@@ -50,7 +50,7 @@ import { FIRSTMATE_TASK_CLOSE_WORDS, liveFirstmateTasks } from "../tasks/firstma
 import { type TaskCardClick, TaskService } from "../tasks/taskService";
 import { waitedTaskWords } from "../tasks/taskWaits";
 import { cardEmitter } from "./cardEmit";
-import { firstmateSignOffRefusal } from "./cardSignOff";
+import { firstmateSettleRefusal, firstmateSignOffRefusal } from "./cardSignOff";
 import type { ThreadOwed } from "./cardThreads";
 import {
   ContextDelivery,
@@ -708,13 +708,31 @@ export class FirstmateContext {
         ? // i18n-exempt: the about line, served only to the first mate's model
           "; when their words, however put, say they need nothing more from this card and ask, correct or approve nothing, pass signs_off true with that reply instead of close_card"
         : "";
+    // The settles mark is said only where the host would take it, as the
+    // sign-off is (#454): whether the words decide the question is the
+    // first mate's judgment.
+    const settleGuide =
+      asked !== undefined &&
+      !aboutCard?.ended &&
+      firstmateSettleRefusal({
+        card: aboutCard,
+        answersMessage: asked,
+        waitingOn: asked,
+        interim: false,
+        reason: "settled",
+        signsOff: false,
+        consent: false,
+      }) === undefined
+        ? // i18n-exempt: the about line, served only to the first mate's model
+          "; when their words decide what this decision asks, however put, pass settles with that reply, naming what they decided: its choices go and their message is its answer"
+        : "";
     // i18n-exempt: the about line, served only to the first mate's model
     const endedGuide = aboutCard?.ended
       ? "; its author ended it, and it stays on the captain's screen marked ended"
       : "";
     const answerGuide =
       asked !== undefined
-        ? ` as message ${asked}; answer it with an emit_card reply on this id naming answers_message ${asked}, since your closing words alone leave it open${signOffGuide}`
+        ? ` as message ${asked}; answer it with an emit_card reply on this id naming answers_message ${asked}, since your closing words alone leave it open${signOffGuide}${settleGuide}`
         : "";
     const aboutCardLine = aboutCard
       ? `about: card ${aboutCard.id} (${cardPresentation(aboutCard)}) "${this.readerMark(aboutCard)(aboutCard.title)}" - the captain replied in its thread${answerGuide}${endedGuide}${requiredActionGuide}${hostAlertGuide}`

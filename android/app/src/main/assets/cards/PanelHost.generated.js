@@ -29286,6 +29286,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Decline`;
   }
+  function cardEndedSettledLine(input2) {
+    const reason = input2.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حسمه ردّك: ${reason}. لا شيء فيها بانتظارك.`;
+      case "de":
+        return `Durch deine Antwort entschieden: ${reason}. Nichts darauf wartet auf dich.`;
+      case "es":
+        return `Resuelta por tu respuesta: ${reason}. Nada en ella te espera.`;
+      case "fr":
+        return `Réglée par votre réponse : ${reason}. Rien n’y attend plus de vous.`;
+      case "ja":
+        return `あなたの返信で決まりました: ${reason}。このカードであなたを待っているものはありません。`;
+      case "ko":
+        return `선장님의 답장으로 정해졌어요: ${reason}. 이 카드에서 선장님을 기다리는 것이 없어요.`;
+      case "pt-BR":
+        return `Resolvido pela sua resposta: ${reason}. Nada nele aguarda você.`;
+      case "ru":
+        return `Решено вашим ответом: ${reason}. Здесь вас ничего не ждёт.`;
+      case "vi":
+        return `Đã chốt theo trả lời của bạn: ${reason}. Không có gì trên thẻ này đang chờ bạn.`;
+      case "zh-Hans":
+        return `已按你的回复定下：${reason}。这张卡片上没有等你处理的事。`;
+      case "zh-Hant":
+        return `已按你的回覆定下：${reason}。這張卡片上沒有等你處理的事。`;
+      case "en-XA":
+        return `[Šéţţļéð ƀý ýöûŕ ŕéþļý: ${reason}. Ñöţĥîñĝ öñ îţ ŵáîţš öñ ýöû. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Settled by your reply: ‬${reason}‮. Nothing on it waits on you.‬`;
+    }
+    return `Settled by your reply: ${reason}. Nothing on it waits on you.`;
+  }
   function cardFileInChange() {
     switch (currentLanguage()) {
       case "ar":
@@ -87714,6 +87746,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Taken down by the app‬`;
     }
     return `Taken down by the app`;
+  }
+  function pastEndingSettledByReply() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حسمه ردّك`;
+      case "de":
+        return `Durch deine Antwort entschieden`;
+      case "es":
+        return `Resuelta por tu respuesta`;
+      case "fr":
+        return `Réglée par votre réponse`;
+      case "ja":
+        return `あなたの返信で決まりました`;
+      case "ko":
+        return `선장님의 답장으로 정해졌어요`;
+      case "pt-BR":
+        return `Resolvido pela sua resposta`;
+      case "ru":
+        return `Решено вашим ответом`;
+      case "vi":
+        return `Đã chốt theo trả lời của bạn`;
+      case "zh-Hans":
+        return `已按你的回复定下`;
+      case "zh-Hant":
+        return `已按你的回覆定下`;
+      case "en-XA":
+        return `[Šéţţļéð ƀý ýöûŕ ŕéþļý ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Settled by your reply‬`;
+    }
+    return `Settled by your reply`;
   }
   function pastEndingTaskRetired() {
     switch (currentLanguage()) {
@@ -205820,6 +205883,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardCrewmateSendFailed,
     cardCrewmateSurface,
     cardDecline,
+    cardEndedSettledLine,
     cardFileInChange,
     cardFileInFolder,
     cardFileLabel,
@@ -207573,6 +207637,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     pastEndingDuplicate,
     pastEndingFirstmateChose,
     pastEndingHostWithdrawal,
+    pastEndingSettledByReply,
     pastEndingTaskRetired,
     pastEndingUnknown,
     pastEndingYouChose,
@@ -211709,6 +211774,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardCrewmateSendFailed": [],
     "cardCrewmateSurface": [],
     "cardDecline": [],
+    "cardEndedSettledLine": ["reason"],
     "cardFileInChange": [],
     "cardFileInFolder": ["folder"],
     "cardFileLabel": [],
@@ -213462,6 +213528,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "pastEndingDuplicate": [],
     "pastEndingFirstmateChose": ["label"],
     "pastEndingHostWithdrawal": [],
+    "pastEndingSettledByReply": [],
     "pastEndingTaskRetired": [],
     "pastEndingUnknown": [],
     "pastEndingYouChose": ["label"],

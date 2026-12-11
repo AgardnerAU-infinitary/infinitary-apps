@@ -256,6 +256,7 @@
   "cardCrewmateSendFailed": "Không thể gửi dòng này ngay lúc này.",
   "cardCrewmateSurface": "Thủy thủ",
   "cardDecline": "Từ chối",
+  "cardEndedSettledLine": "Đã chốt theo trả lời của bạn: {reason}. Không có gì trên thẻ này đang chờ bạn.",
   "cardFileInChange": "trong thay đổi",
   "cardFileInFolder": "đã lưu trong thư mục {folder}",
   "cardFileLabel": "Tệp",

@@ -1034,6 +1034,7 @@
     <string name="cardCrewmateSendFailed">Эту строку сейчас не удалось отправить.</string>
     <string name="cardCrewmateSurface">Член экипажа</string>
     <string name="cardDecline">Отклонить</string>
+    <string name="cardEndedSettledLine">Решено вашим ответом: %1$s. Здесь вас ничего не ждёт.</string>
     <string name="cardFileInChange">в изменении</string>
     <string name="cardFileInFolder">сохранён в папке %1$s</string>
     <string name="cardFileLabel">Файл</string>
@@ -3513,6 +3514,7 @@
     <string name="pastEndingDuplicate">Закрыта как дубликат</string>
     <string name="pastEndingFirstmateChose">Ваш старпом выбрал: %1$s</string>
     <string name="pastEndingHostWithdrawal">Снята приложением</string>
+    <string name="pastEndingSettledByReply">Решено вашим ответом</string>
     <string name="pastEndingTaskRetired">Снята, когда задача завершилась</string>
     <string name="pastEndingUnknown">Закрыта</string>
     <string name="pastEndingYouChose">Вы выбрали: %1$s</string>

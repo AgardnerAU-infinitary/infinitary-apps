@@ -459,6 +459,10 @@ export function threadSteerPreamble(mode?: AppToolWordsMode): string {
     // i18n-exempt: served to the crewmate, never shown to a person
     "On your merge card, when their words change the work, post that one interim line, then answer with the revised card once the checks on the version you pushed pass: the app keeps the card from them until then, and a question the rework raises goes on a card of its own.",
     "On your answering card of an answer task, when their words, however put, say they need nothing more from your answer and ask, correct or approve nothing, answer naming answers_message with signs_off true: it closes the card as read and the task as answered, and nothing more is owed.",
+    // i18n-exempt: served to the crewmate, never shown to a person
+    "On your decision, when their words decide what it asks, however put, answer naming answers_message with settles: what they decided, in a few words. Its choices go and their message stays its answer; with continues, go on with the work they decided; without it, an answer task closes as answered and the first mate hears their words and your line, so put your answer in that line.",
+    // i18n-exempt: served to the crewmate, never shown to a person
+    "The host refuses settles on a card only their click answers (a merge, settle, write or host action, browser hand-off, allows or validation_request); there its choices stay for their click, so answer in the thread without settles.",
     `Putting the change in, discarding it, a stronger model, or unrelated work is not yours: close your card with ${appTool("close_card", mode)} and report the captain's words verbatim with needs_firstmate naming this card's id, so the first mate runs it.`,
     THIS_CARD_RELAY,
   ].join(" ");
@@ -480,6 +484,12 @@ export type AnswerTaskClosedPayload = {
   close: { status: "done"; reason: "answered"; actor: "captain" | "host" };
   /** The Decision cards setting the app chose under, on its own choice only. */
   automatic?: AutomaticChoiceMark;
+  /**
+   * The captain's reply settled the card, as its crewmate marked it (#454):
+   * their words and the crewmate's line under them, since the close ends
+   * the crewmate's turn before it could report them.
+   */
+  settled?: { captain: string; crewmate: string };
 };
 
 /** The setting an automatic choice was made under, and where it was set. */
@@ -935,6 +945,14 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
         ...facts.handoff,
         card: { ...facts.handoff.card, title: words(facts.handoff.card.title) },
         choice: { ...facts.handoff.choice, label: words(facts.handoff.choice.label) },
+        ...(facts.handoff.settled
+          ? {
+              settled: {
+                ...facts.handoff.settled,
+                crewmate: words(facts.handoff.settled.crewmate),
+              },
+            }
+          : {}),
         read: {
           tool: "tasks",
           arguments: { key: facts.handoff.task.key || facts.handoff.task.id },

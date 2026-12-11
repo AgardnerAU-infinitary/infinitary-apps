@@ -944,6 +944,7 @@
     <string name="cardCrewmateSendFailed">This line could not be sent right now.</string>
     <string name="cardCrewmateSurface">Crewmate</string>
     <string name="cardDecline">Decline</string>
+    <string name="cardEndedSettledLine">Settled by your reply: %1$s. Nothing on it waits on you.</string>
     <string name="cardFileInChange">in the change</string>
     <string name="cardFileInFolder">saved in the folder %1$s</string>
     <string name="cardFileLabel">File</string>
@@ -3287,6 +3288,7 @@
     <string name="pastEndingDuplicate">Closed as a duplicate</string>
     <string name="pastEndingFirstmateChose">Your first mate chose %1$s</string>
     <string name="pastEndingHostWithdrawal">Taken down by the app</string>
+    <string name="pastEndingSettledByReply">Settled by your reply</string>
     <string name="pastEndingTaskRetired">Taken down when the task ended</string>
     <string name="pastEndingUnknown">Closed</string>
     <string name="pastEndingYouChose">You chose %1$s</string>

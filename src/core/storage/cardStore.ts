@@ -36,7 +36,7 @@ import {
   savedAnswerer,
 } from "@shared/cards";
 import { cardWrittenText } from "@shared/cardWrittenText";
-import { type CardEnded, cardEndedSchema } from "@shared/endedCard";
+import { type CardEnded, cardEndedSchema, SETTLED_BY_REPLY_ACTION_ID } from "@shared/endedCard";
 import { isFeedbackRequest } from "@shared/feedback";
 import { inLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
@@ -908,16 +908,20 @@ export class CardStore {
   /**
    * A task's cards the captain closed or chose on, as they stand on their
    * rows (INF-2461): what they already read about the work. A card closed
-   * by its author, the first mate or the host is not theirs. Pure read.
+   * by its author, the first mate or the host is not theirs, unless
+   * `settled` asks for those its author ended as settled by their reply
+   * too (#454). Pure read.
    */
-  closedByCaptain(taskId: string): Card[] {
+  closedByCaptain(taskId: string, settled = false): Card[] {
     const ids = (
       this.db
         .prepare("SELECT id FROM cards WHERE task_id = ? AND resolved_at IS NOT NULL")
         .all(taskId) as { id: string }[]
     ).map((row) => row.id);
     return ids.flatMap((id) => {
-      if (this.past(id)?.ending.by !== "captain") return [];
+      const ending = this.past(id)?.ending;
+      const reply = settled && ending?.actionId === SETTLED_BY_REPLY_ACTION_ID;
+      if (ending?.by !== "captain" && !reply) return [];
       const card = this.get(id);
       return card ? [card] : [];
     });

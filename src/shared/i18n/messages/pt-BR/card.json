@@ -290,6 +290,7 @@
   "cardCrewmateSendFailed": "Não foi possível enviar esta linha agora.",
   "cardCrewmateSurface": "Tripulante",
   "cardDecline": "Recusar",
+  "cardEndedSettledLine": "Resolvido pela sua resposta: {reason}. Nada nele aguarda você.",
   "cardFileInChange": "na mudança",
   "cardFileInFolder": "salvo na pasta {folder}",
   "cardFileLabel": "Arquivo",

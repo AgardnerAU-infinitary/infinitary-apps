@@ -944,6 +944,7 @@
     <string name="cardCrewmateSendFailed">Diese Zeile konnte gerade nicht gesendet werden.</string>
     <string name="cardCrewmateSurface">Crewmitglied</string>
     <string name="cardDecline">Ablehnen</string>
+    <string name="cardEndedSettledLine">Durch deine Antwort entschieden: %1$s. Nichts darauf wartet auf dich.</string>
     <string name="cardFileInChange">in der Änderung</string>
     <string name="cardFileInFolder">im Ordner %1$s gesichert</string>
     <string name="cardFileLabel">Datei</string>
@@ -3287,6 +3288,7 @@
     <string name="pastEndingDuplicate">Als Duplikat geschlossen</string>
     <string name="pastEndingFirstmateChose">Dein erster Offizier hat „%1$s“ gewählt</string>
     <string name="pastEndingHostWithdrawal">Von der App entfernt</string>
+    <string name="pastEndingSettledByReply">Durch deine Antwort entschieden</string>
     <string name="pastEndingTaskRetired">Entfernt, als die Aufgabe endete</string>
     <string name="pastEndingUnknown">Geschlossen</string>
     <string name="pastEndingYouChose">Du hast „%1$s“ gewählt</string>

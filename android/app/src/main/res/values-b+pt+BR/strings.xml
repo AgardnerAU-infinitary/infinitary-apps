@@ -989,6 +989,7 @@
     <string name="cardCrewmateSendFailed">Não foi possível enviar esta linha agora.</string>
     <string name="cardCrewmateSurface">Tripulante</string>
     <string name="cardDecline">Recusar</string>
+    <string name="cardEndedSettledLine">Resolvido pela sua resposta: %1$s. Nada nele aguarda você.</string>
     <string name="cardFileInChange">na mudança</string>
     <string name="cardFileInFolder">salvo na pasta %1$s</string>
     <string name="cardFileLabel">Arquivo</string>
@@ -3400,6 +3401,7 @@
     <string name="pastEndingDuplicate">Fechado como duplicado</string>
     <string name="pastEndingFirstmateChose">Seu imediato escolheu %1$s</string>
     <string name="pastEndingHostWithdrawal">Removido pelo app</string>
+    <string name="pastEndingSettledByReply">Resolvido pela sua resposta</string>
     <string name="pastEndingTaskRetired">Removido quando a tarefa terminou</string>
     <string name="pastEndingUnknown">Fechado</string>
     <string name="pastEndingYouChose">Você escolheu %1$s</string>

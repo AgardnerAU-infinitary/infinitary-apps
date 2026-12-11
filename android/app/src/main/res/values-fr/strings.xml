@@ -989,6 +989,7 @@
     <string name="cardCrewmateSendFailed">Cette ligne n’a pas pu être envoyée pour l’instant.</string>
     <string name="cardCrewmateSurface">Équipier</string>
     <string name="cardDecline">Refuser</string>
+    <string name="cardEndedSettledLine">Réglée par votre réponse : %1$s. Rien n’y attend plus de vous.</string>
     <string name="cardFileInChange">dans la modification</string>
     <string name="cardFileInFolder">enregistré dans le dossier %1$s</string>
     <string name="cardFileLabel">Fichier</string>
@@ -3400,6 +3401,7 @@
     <string name="pastEndingDuplicate">Fermée comme doublon</string>
     <string name="pastEndingFirstmateChose">Votre second a choisi %1$s</string>
     <string name="pastEndingHostWithdrawal">Retirée par l’app</string>
+    <string name="pastEndingSettledByReply">Réglée par votre réponse</string>
     <string name="pastEndingTaskRetired">Retirée à la fin de la tâche</string>
     <string name="pastEndingUnknown">Fermée</string>
     <string name="pastEndingYouChose">Vous avez choisi %1$s</string>

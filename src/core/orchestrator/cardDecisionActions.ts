@@ -3,6 +3,7 @@ import {
   type AutomaticChoiceFacts,
   automaticChoice,
   automaticChoiceNote,
+  cardConsents,
   recommendedPicks,
 } from "./automaticChoice";
 import type { WakeChoice } from "./captainWakes";
@@ -57,12 +58,7 @@ export class CardDecisionActions {
         repoKind: record.repoId ? this.core.options.repos.get(record.repoId)?.kind : undefined,
         unsafeDataReader: record.shape?.unsafe_data_reader === true,
       },
-      allowance: Boolean(record.delivery?.allowanceOffers?.some((offer) => offer.card === card.id)),
-      validationDecision: Boolean(
-        record.delivery?.liveValidation?.permissions.some(
-          (permission) => permission.state === "requested" && permission.decision?.card === card.id,
-        ),
-      ),
+      ...cardConsents(record.delivery, card.id),
     };
   }
 

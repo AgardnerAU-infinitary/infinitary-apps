@@ -256,6 +256,7 @@
   "cardCrewmateSendFailed": "这条消息暂时无法发送。",
   "cardCrewmateSurface": "船员",
   "cardDecline": "拒绝",
+  "cardEndedSettledLine": "已按你的回复定下：{reason}。这张卡片上没有等你处理的事。",
   "cardFileInChange": "在这次更改中",
   "cardFileInFolder": "已保存到文件夹 {folder}",
   "cardFileLabel": "文件",

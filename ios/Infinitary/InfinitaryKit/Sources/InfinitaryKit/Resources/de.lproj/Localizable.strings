@@ -762,6 +762,7 @@
 "cardCrewmateSendFailed" = "Diese Zeile konnte gerade nicht gesendet werden.";
 "cardCrewmateSurface" = "Crewmitglied";
 "cardDecline" = "Ablehnen";
+"cardEndedSettledLine" = "Durch deine Antwort entschieden: %1$@. Nichts darauf wartet auf dich.";
 "cardFileInChange" = "in der Änderung";
 "cardFileInFolder" = "im Ordner %1$@ gesichert";
 "cardFileLabel" = "Datei";
@@ -2833,6 +2834,7 @@
 "pastEndingDuplicate" = "Als Duplikat geschlossen";
 "pastEndingFirstmateChose" = "Dein erster Offizier hat „%1$@“ gewählt";
 "pastEndingHostWithdrawal" = "Von der App entfernt";
+"pastEndingSettledByReply" = "Durch deine Antwort entschieden";
 "pastEndingTaskRetired" = "Entfernt, als die Aufgabe endete";
 "pastEndingUnknown" = "Geschlossen";
 "pastEndingYouChose" = "Du hast „%1$@“ gewählt";

@@ -762,6 +762,7 @@
 "cardCrewmateSendFailed" = "Não foi possível enviar esta linha agora.";
 "cardCrewmateSurface" = "Tripulante";
 "cardDecline" = "Recusar";
+"cardEndedSettledLine" = "Resolvido pela sua resposta: %1$@. Nada nele aguarda você.";
 "cardFileInChange" = "na mudança";
 "cardFileInFolder" = "salvo na pasta %1$@";
 "cardFileLabel" = "Arquivo";
@@ -2833,6 +2834,7 @@
 "pastEndingDuplicate" = "Fechado como duplicado";
 "pastEndingFirstmateChose" = "Seu imediato escolheu %1$@";
 "pastEndingHostWithdrawal" = "Removido pelo app";
+"pastEndingSettledByReply" = "Resolvido pela sua resposta";
 "pastEndingTaskRetired" = "Removido quando a tarefa terminou";
 "pastEndingUnknown" = "Fechado";
 "pastEndingYouChose" = "Você escolheu %1$@";
