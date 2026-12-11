@@ -1695,6 +1695,24 @@
       <string>%1$ld sources</string>
     </dict>
   </dict>
+  <key>modelWhyUnplaced</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld autre modèle proposé n’a aucun niveau</string>
+      <key>many</key>
+      <string>%1$ld autres modèles proposés n’ont aucun niveau</string>
+      <key>other</key>
+      <string>%1$ld autres modèles proposés n’ont aucun niveau</string>
+    </dict>
+  </dict>
   <key>nowPanelBoardDroppedToggle</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

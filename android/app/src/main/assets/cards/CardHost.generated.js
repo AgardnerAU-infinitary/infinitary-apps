@@ -78814,6 +78814,1680 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Reviewing on the builder's provider`;
   }
+  function modelWhyKindBuild() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تنفيذ`;
+      case "de":
+        return `Umsetzung`;
+      case "es":
+        return `Implementación`;
+      case "fr":
+        return `Réalisation`;
+      case "ja":
+        return `実装`;
+      case "ko":
+        return `구현`;
+      case "pt-BR":
+        return `Implementação`;
+      case "ru":
+        return `Реализация`;
+      case "vi":
+        return `Triển khai`;
+      case "zh-Hans":
+        return `实现`;
+      case "zh-Hant":
+        return `實作`;
+      case "en-XA":
+        return `[Ɓûîļð ~~]`;
+      case "ar-XB":
+        return `‮Build‬`;
+    }
+    return `Build`;
+  }
+  function modelWhyKindFix() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إصلاح`;
+      case "de":
+        return `Korrektur`;
+      case "es":
+        return `Corrección`;
+      case "fr":
+        return `Correction`;
+      case "ja":
+        return `修正`;
+      case "ko":
+        return `수정`;
+      case "pt-BR":
+        return `Correção`;
+      case "ru":
+        return `Исправление`;
+      case "vi":
+        return `Sửa chữa`;
+      case "zh-Hans":
+        return `修复`;
+      case "zh-Hant":
+        return `修正`;
+      case "en-XA":
+        return `[Ƒîẋ ~]`;
+      case "ar-XB":
+        return `‮Fix‬`;
+    }
+    return `Fix`;
+  }
+  function modelWhyKindFromPlan() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `من خطة تم التحقق منها`;
+      case "de":
+        return `Aus einem geprüften Plan`;
+      case "es":
+        return `A partir de un plan verificado`;
+      case "fr":
+        return `D’après un plan vérifié`;
+      case "ja":
+        return `検証済みの計画から`;
+      case "ko":
+        return `검증된 계획에서`;
+      case "pt-BR":
+        return `De um plano verificado`;
+      case "ru":
+        return `По проверенному плану`;
+      case "vi":
+        return `Từ một kế hoạch đã kiểm chứng`;
+      case "zh-Hans":
+        return `来自已验证的计划`;
+      case "zh-Hant":
+        return `來自已驗證的計畫`;
+      case "en-XA":
+        return `[Ƒŕöɱ á ṽéŕîƒîéð þļáñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮From a verified plan‬`;
+    }
+    return `From a verified plan`;
+  }
+  function modelWhyKindFromPlanIn(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `من الخطة في ${task}`;
+      case "de":
+        return `Aus dem Plan in ${task}`;
+      case "es":
+        return `A partir del plan de ${task}`;
+      case "fr":
+        return `D’après le plan de ${task}`;
+      case "ja":
+        return `${task} の計画から`;
+      case "ko":
+        return `${task}의 계획에서`;
+      case "pt-BR":
+        return `Do plano em ${task}`;
+      case "ru":
+        return `По плану из задачи ${task}`;
+      case "vi":
+        return `Từ kế hoạch trong ${task}`;
+      case "zh-Hans":
+        return `来自 ${task} 中的计划`;
+      case "zh-Hant":
+        return `來自 ${task} 中的計畫`;
+      case "en-XA":
+        return `[Ƒŕöɱ ţĥé þļáñ îñ ${task} ~~~~~~]`;
+      case "ar-XB":
+        return `‮From the plan in ‬${task}`;
+    }
+    return `From the plan in ${task}`;
+  }
+  function modelWhyKindLookup() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استعلام`;
+      case "de":
+        return `Nachschlagen`;
+      case "es":
+        return `Consulta`;
+      case "fr":
+        return `Consultation`;
+      case "ja":
+        return `調べもの`;
+      case "ko":
+        return `찾아보기`;
+      case "pt-BR":
+        return `Consulta`;
+      case "ru":
+        return `Справка`;
+      case "vi":
+        return `Tra cứu`;
+      case "zh-Hans":
+        return `查询`;
+      case "zh-Hant":
+        return `查詢`;
+      case "en-XA":
+        return `[Ļööķûþ ~~]`;
+      case "ar-XB":
+        return `‮Lookup‬`;
+    }
+    return `Lookup`;
+  }
+  function modelWhyKindMaintenance() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صيانة`;
+      case "de":
+        return `Wartung`;
+      case "es":
+        return `Mantenimiento`;
+      case "fr":
+        return `Entretien`;
+      case "ja":
+        return `メンテナンス`;
+      case "ko":
+        return `유지 관리`;
+      case "pt-BR":
+        return `Manutenção`;
+      case "ru":
+        return `Обслуживание`;
+      case "vi":
+        return `Bảo trì`;
+      case "zh-Hans":
+        return `维护`;
+      case "zh-Hant":
+        return `維護`;
+      case "en-XA":
+        return `[Ṁáîñţéñáñçé ~~~~]`;
+      case "ar-XB":
+        return `‮Maintenance‬`;
+    }
+    return `Maintenance`;
+  }
+  function modelWhyKindNoPlan() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا خطة بعد`;
+      case "de":
+        return `Noch kein Plan`;
+      case "es":
+        return `Aún sin plan`;
+      case "fr":
+        return `Pas encore de plan`;
+      case "ja":
+        return `計画はまだありません`;
+      case "ko":
+        return `아직 계획 없음`;
+      case "pt-BR":
+        return `Ainda sem plano`;
+      case "ru":
+        return `Плана пока нет`;
+      case "vi":
+        return `Chưa có kế hoạch`;
+      case "zh-Hans":
+        return `还没有计划`;
+      case "zh-Hant":
+        return `還沒有計畫`;
+      case "en-XA":
+        return `[Ñö þļáñ ýéţ ~~~~]`;
+      case "ar-XB":
+        return `‮No plan yet‬`;
+    }
+    return `No plan yet`;
+  }
+  function modelWhyKindNotReproduced() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تتم إعادة الإنتاج بعد`;
+      case "de":
+        return `Noch nicht nachgestellt`;
+      case "es":
+        return `Aún sin reproducir`;
+      case "fr":
+        return `Pas encore reproduit`;
+      case "ja":
+        return `まだ再現していません`;
+      case "ko":
+        return `아직 재현 안 됨`;
+      case "pt-BR":
+        return `Ainda não reproduzido`;
+      case "ru":
+        return `Пока не воспроизведено`;
+      case "vi":
+        return `Chưa tái hiện được`;
+      case "zh-Hans":
+        return `尚未复现`;
+      case "zh-Hant":
+        return `尚未重現`;
+      case "en-XA":
+        return `[Ñöţ ŕéþŕöðûçéð ýéţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Not reproduced yet‬`;
+    }
+    return `Not reproduced yet`;
+  }
+  function modelWhyKindOperation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عملية`;
+      case "de":
+        return `Betrieb`;
+      case "es":
+        return `Operación`;
+      case "fr":
+        return `Opération`;
+      case "ja":
+        return `運用`;
+      case "ko":
+        return `운영`;
+      case "pt-BR":
+        return `Operação`;
+      case "ru":
+        return `Операция`;
+      case "vi":
+        return `Vận hành`;
+      case "zh-Hans":
+        return `运维`;
+      case "zh-Hant":
+        return `維運`;
+      case "en-XA":
+        return `[Öþéŕáţîöñ ~~~]`;
+      case "ar-XB":
+        return `‮Operation‬`;
+    }
+    return `Operation`;
+  }
+  function modelWhyKindPlan() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خطة`;
+      case "de":
+        return `Plan`;
+      case "es":
+        return `Plan`;
+      case "fr":
+        return `Plan`;
+      case "ja":
+        return `計画`;
+      case "ko":
+        return `계획`;
+      case "pt-BR":
+        return `Plano`;
+      case "ru":
+        return `План`;
+      case "vi":
+        return `Kế hoạch`;
+      case "zh-Hans":
+        return `计划`;
+      case "zh-Hant":
+        return `計畫`;
+      case "en-XA":
+        return `[Þļáñ ~~]`;
+      case "ar-XB":
+        return `‮Plan‬`;
+    }
+    return `Plan`;
+  }
+  function modelWhyKindReproduce() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة إنتاج`;
+      case "de":
+        return `Nachstellen`;
+      case "es":
+        return `Reproducción`;
+      case "fr":
+        return `Reproduction`;
+      case "ja":
+        return `再現`;
+      case "ko":
+        return `재현`;
+      case "pt-BR":
+        return `Reprodução`;
+      case "ru":
+        return `Воспроизведение`;
+      case "vi":
+        return `Tái hiện`;
+      case "zh-Hans":
+        return `复现`;
+      case "zh-Hant":
+        return `重現`;
+      case "en-XA":
+        return `[Ŕéþŕöðûçé ~~~]`;
+      case "ar-XB":
+        return `‮Reproduce‬`;
+    }
+    return `Reproduce`;
+  }
+  function modelWhyKindReproduced() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تمت إعادة الإنتاج`;
+      case "de":
+        return `Nachgestellt`;
+      case "es":
+        return `Reproducido`;
+      case "fr":
+        return `Reproduit`;
+      case "ja":
+        return `再現済み`;
+      case "ko":
+        return `재현됨`;
+      case "pt-BR":
+        return `Reproduzido`;
+      case "ru":
+        return `Воспроизведено`;
+      case "vi":
+        return `Đã tái hiện`;
+      case "zh-Hans":
+        return `已复现`;
+      case "zh-Hant":
+        return `已重現`;
+      case "en-XA":
+        return `[Ŕéþŕöðûçéð ~~~~]`;
+      case "ar-XB":
+        return `‮Reproduced‬`;
+    }
+    return `Reproduced`;
+  }
+  function modelWhyKindReproducedIn(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تمت إعادة الإنتاج في ${task}`;
+      case "de":
+        return `Nachgestellt in ${task}`;
+      case "es":
+        return `Reproducido en ${task}`;
+      case "fr":
+        return `Reproduit dans ${task}`;
+      case "ja":
+        return `${task} で再現済み`;
+      case "ko":
+        return `${task}에서 재현됨`;
+      case "pt-BR":
+        return `Reproduzido em ${task}`;
+      case "ru":
+        return `Воспроизведено в задаче ${task}`;
+      case "vi":
+        return `Đã tái hiện trong ${task}`;
+      case "zh-Hans":
+        return `已在 ${task} 中复现`;
+      case "zh-Hant":
+        return `已在 ${task} 中重現`;
+      case "en-XA":
+        return `[Ŕéþŕöðûçéð îñ ${task} ~~~~~]`;
+      case "ar-XB":
+        return `‮Reproduced in ‬${task}`;
+    }
+    return `Reproduced in ${task}`;
+  }
+  function modelWhyKindResearch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بحث`;
+      case "de":
+        return `Recherche`;
+      case "es":
+        return `Investigación`;
+      case "fr":
+        return `Recherche`;
+      case "ja":
+        return `調査`;
+      case "ko":
+        return `조사`;
+      case "pt-BR":
+        return `Pesquisa`;
+      case "ru":
+        return `Исследование`;
+      case "vi":
+        return `Nghiên cứu`;
+      case "zh-Hans":
+        return `调研`;
+      case "zh-Hant":
+        return `研究`;
+      case "en-XA":
+        return `[Ŕéšéáŕçĥ ~~~]`;
+      case "ar-XB":
+        return `‮Research‬`;
+    }
+    return `Research`;
+  }
+  function modelWhyKindReview() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مراجعة`;
+      case "de":
+        return `Review`;
+      case "es":
+        return `Revisión`;
+      case "fr":
+        return `Revue`;
+      case "ja":
+        return `レビュー`;
+      case "ko":
+        return `검토`;
+      case "pt-BR":
+        return `Revisão`;
+      case "ru":
+        return `Ревью`;
+      case "vi":
+        return `Rà soát`;
+      case "zh-Hans":
+        return `审查`;
+      case "zh-Hant":
+        return `審查`;
+      case "en-XA":
+        return `[Ŕéṽîéŵ ~~]`;
+      case "ar-XB":
+        return `‮Review‬`;
+    }
+    return `Review`;
+  }
+  function modelWhyKindReviewOf(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مراجعة ${task}`;
+      case "de":
+        return `Review von ${task}`;
+      case "es":
+        return `Revisa ${task}`;
+      case "fr":
+        return `Revue de ${task}`;
+      case "ja":
+        return `${task} をレビュー`;
+      case "ko":
+        return `${task} 검토`;
+      case "pt-BR":
+        return `Revisa ${task}`;
+      case "ru":
+        return `Ревью задачи ${task}`;
+      case "vi":
+        return `Rà soát ${task}`;
+      case "zh-Hans":
+        return `审查 ${task}`;
+      case "zh-Hant":
+        return `審查 ${task}`;
+      case "en-XA":
+        return `[Ŕéṽîéŵš ${task} ~~~]`;
+      case "ar-XB":
+        return `‮Reviews ‬${task}`;
+    }
+    return `Reviews ${task}`;
+  }
+  function modelWhyKindStronger(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة محاولة ${task} على نموذج أقوى`;
+      case "de":
+        return `Neuer Versuch von ${task} mit einem stärkeren Modell`;
+      case "es":
+        return `Un reintento de ${task} con un modelo más potente`;
+      case "fr":
+        return `Nouvel essai de ${task} sur un modèle plus puissant`;
+      case "ja":
+        return `${task} をより強力なモデルで再試行`;
+      case "ko":
+        return `더 강력한 모델로 ${task} 재시도`;
+      case "pt-BR":
+        return `Nova tentativa de ${task} em um modelo mais forte`;
+      case "ru":
+        return `Повтор задачи ${task} на более сильной модели`;
+      case "vi":
+        return `Thử lại ${task} trên mô hình mạnh hơn`;
+      case "zh-Hans":
+        return `在更强的模型上重试 ${task}`;
+      case "zh-Hant":
+        return `以更強的模型重試 ${task}`;
+      case "en-XA":
+        return `[Å ŕéţŕý öƒ ${task} öñ á šţŕöñĝéŕ ɱöðéļ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A retry of ‬${task}‮ on a stronger model‬`;
+    }
+    return `A retry of ${task} on a stronger model`;
+  }
+  function modelWhyKindStrongerUnnamed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة محاولة على نموذج أقوى`;
+      case "de":
+        return `Neuer Versuch mit einem stärkeren Modell`;
+      case "es":
+        return `Un reintento con un modelo más potente`;
+      case "fr":
+        return `Nouvel essai sur un modèle plus puissant`;
+      case "ja":
+        return `より強力なモデルで再試行`;
+      case "ko":
+        return `더 강력한 모델로 재시도`;
+      case "pt-BR":
+        return `Nova tentativa em um modelo mais forte`;
+      case "ru":
+        return `Повтор на более сильной модели`;
+      case "vi":
+        return `Thử lại trên mô hình mạnh hơn`;
+      case "zh-Hans":
+        return `在更强的模型上重试`;
+      case "zh-Hant":
+        return `以更強的模型重試`;
+      case "en-XA":
+        return `[Å ŕéţŕý öñ á šţŕöñĝéŕ ɱöðéļ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A retry on a stronger model‬`;
+    }
+    return `A retry on a stronger model`;
+  }
+  function modelWhyKindUnclear() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير واضح`;
+      case "de":
+        return `Unklar`;
+      case "es":
+        return `Sin definir`;
+      case "fr":
+        return `Indéterminé`;
+      case "ja":
+        return `不明`;
+      case "ko":
+        return `불분명`;
+      case "pt-BR":
+        return `Indefinido`;
+      case "ru":
+        return `Неясно`;
+      case "vi":
+        return `Chưa rõ`;
+      case "zh-Hans":
+        return `不明确`;
+      case "zh-Hant":
+        return `不明確`;
+      case "en-XA":
+        return `[Ûñçļéáŕ ~~~]`;
+      case "ar-XB":
+        return `‮Unclear‬`;
+    }
+    return `Unclear`;
+  }
+  function modelWhyLevelByKind(input2) {
+    const level = input2.level;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا النوع من العمل يتطلب المستوى ${level}`;
+      case "de":
+        return `Diese Art Arbeit verlangt die Stufe ${level}`;
+      case "es":
+        return `Este tipo de trabajo pide el nivel ${level}`;
+      case "fr":
+        return `Ce type de travail demande le niveau ${level}`;
+      case "ja":
+        return `この種類の作業には ${level} が必要です`;
+      case "ko":
+        return `이런 작업에는 ${level} 수준이 필요해요`;
+      case "pt-BR":
+        return `Este tipo de trabalho pede o nível ${level}`;
+      case "ru":
+        return `Такая работа требует уровня ${level}`;
+      case "vi":
+        return `Loại công việc này cần mức ${level}`;
+      case "zh-Hans":
+        return `这类工作需要 ${level} 级别`;
+      case "zh-Hant":
+        return `這類工作需要 ${level} 等級`;
+      case "en-XA":
+        return `[Ţĥîš ķîñð öƒ ŵöŕķ ášķš ƒöŕ ${level} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This kind of work asks for ‬${level}`;
+    }
+    return `This kind of work asks for ${level}`;
+  }
+  function modelWhyLevelCannotServe(input2) {
+    const level = input2.level;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتمكن أي نموذج في المستوى ${level} من خدمة هذه الجولة`;
+      case "de":
+        return `Kein Modell auf Stufe ${level} konnte diesen Durchgang übernehmen`;
+      case "es":
+        return `Ningún modelo del nivel ${level} pudo atender este turno`;
+      case "fr":
+        return `Aucun modèle de niveau ${level} ne pouvait servir ce tour`;
+      case "ja":
+        return `${level} のモデルはどれもこのターンを担当できませんでした`;
+      case "ko":
+        return `${level} 수준의 어떤 모델도 이번 차례를 맡을 수 없었어요`;
+      case "pt-BR":
+        return `Nenhum modelo do nível ${level} pôde atender este turno`;
+      case "ru":
+        return `Ни одна модель уровня ${level} не смогла выполнить этот ход`;
+      case "vi":
+        return `Không mô hình nào ở mức ${level} phục vụ được lượt này`;
+      case "zh-Hans":
+        return `${level} 级别没有模型能处理这一轮`;
+      case "zh-Hant":
+        return `${level} 等級沒有模型能處理這一輪`;
+      case "en-XA":
+        return `[Ñö ɱöðéļ áţ ${level} çöûļð šéŕṽé ţĥîš ţûŕñ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No model at ‬${level}‮ could serve this turn‬`;
+    }
+    return `No model at ${level} could serve this turn`;
+  }
+  function modelWhyLevelEmpty(input2) {
+    const level = input2.level;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد نموذج في المستوى ${level}`;
+      case "de":
+        return `Kein Modell auf Stufe ${level}`;
+      case "es":
+        return `No hay ningún modelo en el nivel ${level}`;
+      case "fr":
+        return `Aucun modèle au niveau ${level}`;
+      case "ja":
+        return `${level} のモデルはありません`;
+      case "ko":
+        return `${level} 수준에 모델이 없어요`;
+      case "pt-BR":
+        return `Nenhum modelo no nível ${level}`;
+      case "ru":
+        return `На уровне ${level} нет моделей`;
+      case "vi":
+        return `Không có mô hình nào ở mức ${level}`;
+      case "zh-Hans":
+        return `${level} 级别没有模型`;
+      case "zh-Hant":
+        return `${level} 等級沒有模型`;
+      case "en-XA":
+        return `[Ñö ɱöðéļ šîţš áţ ${level} ~~~~~~]`;
+      case "ar-XB":
+        return `‮No model sits at ‬${level}`;
+    }
+    return `No model sits at ${level}`;
+  }
+  function modelWhyLevelNoneCould(input2) {
+    const level = input2.level;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتمكن أي نموذج في المستوى ${level} من تولّي العمل`;
+      case "de":
+        return `Kein Modell auf Stufe ${level} konnte die Arbeit übernehmen`;
+      case "es":
+        return `Ningún modelo del nivel ${level} pudo encargarse`;
+      case "fr":
+        return `Aucun modèle de niveau ${level} ne pouvait le prendre`;
+      case "ja":
+        return `${level} のモデルはどれも引き受けられませんでした`;
+      case "ko":
+        return `${level} 수준의 어떤 모델도 맡을 수 없었어요`;
+      case "pt-BR":
+        return `Nenhum modelo do nível ${level} pôde assumir`;
+      case "ru":
+        return `Ни одна модель уровня ${level} не смогла взять эту работу`;
+      case "vi":
+        return `Không mô hình nào ở mức ${level} nhận được việc này`;
+      case "zh-Hans":
+        return `${level} 级别没有模型能接手`;
+      case "zh-Hant":
+        return `${level} 等級沒有模型能接手`;
+      case "en-XA":
+        return `[Ñö ɱöðéļ áţ ${level} çöûļð ţáķé îţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No model at ‬${level}‮ could take it‬`;
+    }
+    return `No model at ${level} could take it`;
+  }
+  function modelWhyLevelPremium() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا العمل يتطلب أقوى نموذج`;
+      case "de":
+        return `Diese Arbeit verlangt das stärkste Modell`;
+      case "es":
+        return `Este trabajo pide el modelo más potente`;
+      case "fr":
+        return `Ce travail demande le modèle le plus puissant`;
+      case "ja":
+        return `この作業には最も強力なモデルが必要です`;
+      case "ko":
+        return `이 작업에는 가장 강력한 모델이 필요해요`;
+      case "pt-BR":
+        return `Este trabalho pede o modelo mais forte`;
+      case "ru":
+        return `Эта работа требует самой сильной модели`;
+      case "vi":
+        return `Công việc này cần mô hình mạnh nhất`;
+      case "zh-Hans":
+        return `这项工作需要最强的模型`;
+      case "zh-Hant":
+        return `這項工作需要最強的模型`;
+      case "en-XA":
+        return `[Ţĥîš ŵöŕķ ášķš ƒöŕ ţĥé šţŕöñĝéšţ ɱöðéļ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This work asks for the strongest model‬`;
+    }
+    return `This work asks for the strongest model`;
+  }
+  function modelWhyLevelStronger() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة المحاولة تتطلب مستوى أعلى`;
+      case "de":
+        return `Ein neuer Versuch verlangt eine höhere Stufe`;
+      case "es":
+        return `Un reintento pide un nivel más alto`;
+      case "fr":
+        return `Un nouvel essai demande un niveau plus élevé`;
+      case "ja":
+        return `再試行にはより高いレベルが必要です`;
+      case "ko":
+        return `재시도에는 더 높은 수준이 필요해요`;
+      case "pt-BR":
+        return `Uma nova tentativa pede um nível mais alto`;
+      case "ru":
+        return `Повтор требует более высокого уровня`;
+      case "vi":
+        return `Lần thử lại cần mức cao hơn`;
+      case "zh-Hans":
+        return `重试需要更高的级别`;
+      case "zh-Hant":
+        return `重試需要更高的等級`;
+      case "en-XA":
+        return `[Å ŕéţŕý ášķš ƒöŕ á šţŕöñĝéŕ ļéṽéļ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A retry asks for a stronger level‬`;
+    }
+    return `A retry asks for a stronger level`;
+  }
+  function modelWhyLevelUsedUp(input2) {
+    const level = input2.level;
+    switch (currentLanguage()) {
+      case "ar":
+        return `استنفد كل نموذج في المستوى ${level} رصيده`;
+      case "de":
+        return `Jedes Modell auf Stufe ${level} hatte sein Kontingent aufgebraucht`;
+      case "es":
+        return `Todos los modelos del nivel ${level} habían agotado su asignación`;
+      case "fr":
+        return `Chaque modèle de niveau ${level} avait épuisé son allocation`;
+      case "ja":
+        return `${level} のモデルはすべて利用枠を使い切っていました`;
+      case "ko":
+        return `${level} 수준의 모든 모델이 한도를 다 썼어요`;
+      case "pt-BR":
+        return `Todos os modelos do nível ${level} tinham esgotado a franquia`;
+      case "ru":
+        return `Все модели уровня ${level} исчерпали лимит`;
+      case "vi":
+        return `Mọi mô hình ở mức ${level} đều đã dùng hết hạn mức`;
+      case "zh-Hans":
+        return `${level} 级别的每个模型都已用完额度`;
+      case "zh-Hant":
+        return `${level} 等級的每個模型都已用完額度`;
+      case "en-XA":
+        return `[Éṽéŕý ɱöðéļ áţ ${level} ĥáð ûšéð ûþ îţš áļļöŵáñçé ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Every model at ‬${level}‮ had used up its allowance‬`;
+    }
+    return `Every model at ${level} had used up its allowance`;
+  }
+  function modelWhyModelBand(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `رصيد متبقٍّ أكبر من ${model}`;
+      case "de":
+        return `Mehr Kontingent übrig als ${model}`;
+      case "es":
+        return `Más asignación de sobra que ${model}`;
+      case "fr":
+        return `Plus d’allocation disponible que ${model}`;
+      case "ja":
+        return `${model} より利用枠に余裕があります`;
+      case "ko":
+        return `${model}보다 남은 한도가 많아요`;
+      case "pt-BR":
+        return `Mais franquia sobrando que ${model}`;
+      case "ru":
+        return `Свободного лимита больше, чем у модели ${model}`;
+      case "vi":
+        return `Còn nhiều hạn mức hơn ${model}`;
+      case "zh-Hans":
+        return `剩余额度比 ${model} 多`;
+      case "zh-Hant":
+        return `剩餘額度比 ${model} 多`;
+      case "en-XA":
+        return `[Ṁöŕé áļļöŵáñçé ţö šþáŕé ţĥáñ ${model} ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮More allowance to spare than ‬${model}`;
+    }
+    return `More allowance to spare than ${model}`;
+  }
+  function modelWhyModelBandOthers() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رصيد متبقٍّ أكبر من غيره`;
+      case "de":
+        return `Mehr Kontingent übrig als die anderen`;
+      case "es":
+        return `Más asignación de sobra que los demás`;
+      case "fr":
+        return `Plus d’allocation disponible que les autres`;
+      case "ja":
+        return `ほかのモデルより利用枠に余裕があります`;
+      case "ko":
+        return `다른 모델보다 남은 한도가 많아요`;
+      case "pt-BR":
+        return `Mais franquia sobrando que os outros`;
+      case "ru":
+        return `Свободного лимита больше, чем у остальных`;
+      case "vi":
+        return `Còn nhiều hạn mức hơn các mô hình khác`;
+      case "zh-Hans":
+        return `剩余额度比其他模型多`;
+      case "zh-Hant":
+        return `剩餘額度比其他模型多`;
+      case "en-XA":
+        return `[Ṁöŕé áļļöŵáñçé ţö šþáŕé ţĥáñ ţĥé öţĥéŕš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮More allowance to spare than the others‬`;
+    }
+    return `More allowance to spare than the others`;
+  }
+  function modelWhyModelCredits() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استُنفد رصيده، لذا يعمل على الاعتمادات`;
+      case "de":
+        return `Kontingent aufgebraucht, daher läuft es mit Guthaben`;
+      case "es":
+        return `Agotó su asignación, así que usa créditos`;
+      case "fr":
+        return `Allocation épuisée, il consomme donc des crédits`;
+      case "ja":
+        return `利用枠を使い切ったため、クレジットで動きます`;
+      case "ko":
+        return `한도를 다 써서 크레딧으로 실행해요`;
+      case "pt-BR":
+        return `A franquia esgotou, então ele usa créditos`;
+      case "ru":
+        return `Лимит исчерпан, поэтому она работает на кредитах`;
+      case "vi":
+        return `Đã dùng hết hạn mức nên chạy bằng tín dụng`;
+      case "zh-Hans":
+        return `额度已用完，所以改用点数运行`;
+      case "zh-Hant":
+        return `額度已用完，所以改用點數執行`;
+      case "en-XA":
+        return `[Îţš áļļöŵáñçé ŵáš ûšéð ûþ, šö îţ ŕûñš öñ çŕéðîţš ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its allowance was used up, so it runs on credits‬`;
+    }
+    return `Its allowance was used up, so it runs on credits`;
+  }
+  function modelWhyModelNamed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أنت حددت هذا النموذج`;
+      case "de":
+        return `Du hast dieses Modell genannt`;
+      case "es":
+        return `Elegiste este modelo`;
+      case "fr":
+        return `Vous avez choisi ce modèle`;
+      case "ja":
+        return `あなたがこのモデルを指定しました`;
+      case "ko":
+        return `선장님이 이 모델을 지정했어요`;
+      case "pt-BR":
+        return `Você indicou este modelo`;
+      case "ru":
+        return `Вы указали эту модель`;
+      case "vi":
+        return `Bạn đã chỉ định mô hình này`;
+      case "zh-Hans":
+        return `你指定了这个模型`;
+      case "zh-Hant":
+        return `你指定了這個模型`;
+      case "en-XA":
+        return `[Ýöû ñáɱéð ţĥîš ɱöðéļ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮You named this model‬`;
+    }
+    return `You named this model`;
+  }
+  function modelWhyModelOnly(input2) {
+    const level = input2.level;
+    switch (currentLanguage()) {
+      case "ar":
+        return `النموذج الوحيد في المستوى ${level} الذي أمكنه تولّي العمل`;
+      case "de":
+        return `Das einzige Modell auf Stufe ${level}, das die Arbeit übernehmen konnte`;
+      case "es":
+        return `El único modelo del nivel ${level} que podía encargarse`;
+      case "fr":
+        return `Le seul modèle de niveau ${level} qui pouvait le prendre`;
+      case "ja":
+        return `${level} で引き受けられる唯一のモデル`;
+      case "ko":
+        return `${level} 수준에서 맡을 수 있는 유일한 모델`;
+      case "pt-BR":
+        return `O único modelo do nível ${level} que podia assumir`;
+      case "ru":
+        return `Единственная модель уровня ${level}, которая могла взять эту работу`;
+      case "vi":
+        return `Mô hình duy nhất ở mức ${level} nhận được việc này`;
+      case "zh-Hans":
+        return `${level} 级别中唯一能接手的模型`;
+      case "zh-Hant":
+        return `${level} 等級中唯一能接手的模型`;
+      case "en-XA":
+        return `[Ţĥé öñļý ɱöðéļ áţ ${level} ţĥáţ çöûļð ţáķé îţ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The only model at ‬${level}‮ that could take it‬`;
+    }
+    return `The only model at ${level} that could take it`;
+  }
+  function modelWhyModelOnlyUnleveled() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النموذج الوحيد الذي أمكنه تولّي العمل`;
+      case "de":
+        return `Das einzige Modell, das die Arbeit übernehmen konnte`;
+      case "es":
+        return `El único modelo que podía encargarse`;
+      case "fr":
+        return `Le seul modèle qui pouvait le prendre`;
+      case "ja":
+        return `引き受けられる唯一のモデル`;
+      case "ko":
+        return `맡을 수 있는 유일한 모델`;
+      case "pt-BR":
+        return `O único modelo que podia assumir`;
+      case "ru":
+        return `Единственная модель, которая могла взять эту работу`;
+      case "vi":
+        return `Mô hình duy nhất nhận được việc này`;
+      case "zh-Hans":
+        return `唯一能接手的模型`;
+      case "zh-Hant":
+        return `唯一能接手的模型`;
+      case "en-XA":
+        return `[Ţĥé öñļý ɱöðéļ ţĥáţ çöûļð ţáķé îţ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The only model that could take it‬`;
+    }
+    return `The only model that could take it`;
+  }
+  function modelWhyModelPinned() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مثبّت في الإعدادات`;
+      case "de":
+        return `In den Einstellungen angeheftet`;
+      case "es":
+        return `Fijado en Configuración`;
+      case "fr":
+        return `Épinglé dans les Réglages`;
+      case "ja":
+        return `設定で固定`;
+      case "ko":
+        return `설정에서 고정됨`;
+      case "pt-BR":
+        return `Fixado nos Ajustes`;
+      case "ru":
+        return `Закреплена в Настройках`;
+      case "vi":
+        return `Đã ghim trong Cài đặt`;
+      case "zh-Hans":
+        return `已在设置中固定`;
+      case "zh-Hant":
+        return `已在設定中釘選`;
+      case "en-XA":
+        return `[Þîññéð îñ Šéţţîñĝš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Pinned in Settings‬`;
+    }
+    return `Pinned in Settings`;
+  }
+  function modelWhyModelRecency() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أحدث نموذج في سلسلته`;
+      case "de":
+        return `Das neueste Modell seiner Reihe`;
+      case "es":
+        return `El modelo más nuevo de su línea`;
+      case "fr":
+        return `Le modèle le plus récent de sa gamme`;
+      case "ja":
+        return `同じ系列で最新のモデル`;
+      case "ko":
+        return `같은 계열의 최신 모델`;
+      case "pt-BR":
+        return `O modelo mais novo da sua linha`;
+      case "ru":
+        return `Самая новая модель своей линейки`;
+      case "vi":
+        return `Mô hình mới nhất trong dòng của nó`;
+      case "zh-Hans":
+        return `同系列中最新的模型`;
+      case "zh-Hant":
+        return `同系列中最新的模型`;
+      case "en-XA":
+        return `[Ţĥé ñéŵéšţ ɱöðéļ öƒ îţš ļîñé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The newest model of its line‬`;
+    }
+    return `The newest model of its line`;
+  }
+  function modelWhyModelSpend() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التوقع نفسه؛ ورصيده أرجح أن يبقى دون استخدام`;
+      case "de":
+        return `Gleiche Aussicht – sein Kontingent bliebe eher ungenutzt`;
+      case "es":
+        return `Misma previsión; es más probable que su asignación quede sin usar`;
+      case "fr":
+        return `Même perspective ; son allocation risque davantage de rester inutilisée`;
+      case "ja":
+        return `見通しは同じで、利用枠が使われずに残りやすいモデル`;
+      case "ko":
+        return `전망은 같고, 한도가 쓰이지 않고 남을 가능성이 더 커요`;
+      case "pt-BR":
+        return `Mesma previsão; a franquia dele tem mais chance de ficar sem uso`;
+      case "ru":
+        return `Прогноз тот же, но её лимит скорее останется неиспользованным`;
+      case "vi":
+        return `Triển vọng như nhau; hạn mức của nó dễ bị bỏ phí hơn`;
+      case "zh-Hans":
+        return `前景相同；它的额度更可能用不完`;
+      case "zh-Hant":
+        return `前景相同；它的額度更可能用不完`;
+      case "en-XA":
+        return `[Šáɱé öûţļööķ; îţš áļļöŵáñçé îš ļîķéļîéŕ ţö ĝö ûñûšéð ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Same outlook; its allowance is likelier to go unused‬`;
+    }
+    return `Same outlook; its allowance is likelier to go unused`;
+  }
+  function modelWhyModelTurns() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا قراءة، لذا تناوبت النماذج`;
+      case "de":
+        return `Kein Kontingent gelesen, daher kamen die Modelle abwechselnd dran`;
+      case "es":
+        return `Sin lectura, así que los modelos se turnaron`;
+      case "fr":
+        return `Aucune mesure, donc les modèles ont alterné`;
+      case "ja":
+        return `読み取りがないため、モデルを順番に使いました`;
+      case "ko":
+        return `한도 정보가 없어 모델이 번갈아 맡았어요`;
+      case "pt-BR":
+        return `Sem leitura, então os modelos se revezaram`;
+      case "ru":
+        return `Лимит не прочитан, поэтому модели работали по очереди`;
+      case "vi":
+        return `Chưa đọc được hạn mức nên các mô hình lần lượt nhận việc`;
+      case "zh-Hans":
+        return `没有读数，所以模型轮流接手`;
+      case "zh-Hant":
+        return `沒有讀數，所以模型輪流接手`;
+      case "en-XA":
+        return `[Ñö ŕéáðîñĝ, šö ɱöðéļš ţööķ ţûŕñš ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No reading, so models took turns‬`;
+    }
+    return `No reading, so models took turns`;
+  }
+  function modelWhyModelUsual() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا قراءة، لذا حسم الترتيب المعتاد`;
+      case "de":
+        return `Kein Kontingent gelesen, daher entschied die übliche Reihenfolge`;
+      case "es":
+        return `Sin lectura, así que decidió el orden habitual`;
+      case "fr":
+        return `Aucune mesure, donc l’ordre habituel a décidé`;
+      case "ja":
+        return `読み取りがないため、通常の順番で決めました`;
+      case "ko":
+        return `한도 정보가 없어 평소 순서로 정했어요`;
+      case "pt-BR":
+        return `Sem leitura, então a ordem de sempre decidiu`;
+      case "ru":
+        return `Лимит не прочитан, поэтому решил обычный порядок`;
+      case "vi":
+        return `Chưa đọc được hạn mức nên theo thứ tự thường lệ`;
+      case "zh-Hans":
+        return `没有读数，所以按通常顺序决定`;
+      case "zh-Hant":
+        return `沒有讀數，所以依一般順序決定`;
+      case "en-XA":
+        return `[Ñö ŕéáðîñĝ, šö ţĥé ûšûáļ öŕðéŕ ðéçîðéð ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No reading, so the usual order decided‬`;
+    }
+    return `No reading, so the usual order decided`;
+  }
+  function modelWhyNamedSkips() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أنت حددت النموذج`;
+      case "de":
+        return `Du hast das Modell genannt`;
+      case "es":
+        return `Elegiste el modelo`;
+      case "fr":
+        return `Vous avez choisi le modèle`;
+      case "ja":
+        return `モデルが指定されています`;
+      case "ko":
+        return `모델이 지정됨`;
+      case "pt-BR":
+        return `Você indicou o modelo`;
+      case "ru":
+        return `Вы указали модель`;
+      case "vi":
+        return `Bạn đã chỉ định mô hình`;
+      case "zh-Hans":
+        return `你指定了模型`;
+      case "zh-Hant":
+        return `你指定了模型`;
+      case "en-XA":
+        return `[Ýöû ñáɱéð ţĥé ɱöðéļ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮You named the model‬`;
+    }
+    return `You named the model`;
+  }
+  function modelWhyNoReading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا قراءة`;
+      case "de":
+        return `Kein Kontingent gelesen`;
+      case "es":
+        return `Sin lectura`;
+      case "fr":
+        return `Aucune mesure`;
+      case "ja":
+        return `読み取りなし`;
+      case "ko":
+        return `한도 정보 없음`;
+      case "pt-BR":
+        return `Sem leitura`;
+      case "ru":
+        return `Лимит не прочитан`;
+      case "vi":
+        return `Chưa đọc hạn mức`;
+      case "zh-Hans":
+        return `没有读数`;
+      case "zh-Hant":
+        return `沒有讀數`;
+      case "en-XA":
+        return `[Ñö ŕéáðîñĝ ~~~~]`;
+      case "ar-XB":
+        return `‮No reading‬`;
+    }
+    return `No reading`;
+  }
+  function modelWhyNotUsed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير مستخدم`;
+      case "de":
+        return `Nicht verwendet`;
+      case "es":
+        return `No usado`;
+      case "fr":
+        return `Non utilisé`;
+      case "ja":
+        return `未使用`;
+      case "ko":
+        return `사용 안 함`;
+      case "pt-BR":
+        return `Não usado`;
+      case "ru":
+        return `Не использована`;
+      case "vi":
+        return `Không dùng`;
+      case "zh-Hans":
+        return `未使用`;
+      case "zh-Hant":
+        return `未使用`;
+      case "en-XA":
+        return `[Ñöţ ûšéð ~~~]`;
+      case "ar-XB":
+        return `‮Not used‬`;
+    }
+    return `Not used`;
+  }
+  function modelWhyOutcomeAllowance(input2) {
+    const floor = input2.floor;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بقي ${floor}% أو أقل`;
+      case "de":
+        return `Noch ${floor} % oder weniger`;
+      case "es":
+        return `Queda un ${floor} % o menos`;
+      case "fr":
+        return `${floor} % ou moins restant`;
+      case "ja":
+        return `残り${floor}%以下`;
+      case "ko":
+        return `남은 한도 ${floor}% 이하`;
+      case "pt-BR":
+        return `${floor}% ou menos restante`;
+      case "ru":
+        return `Осталось ${floor} % или меньше`;
+      case "vi":
+        return `Còn ${floor}% hoặc ít hơn`;
+      case "zh-Hans":
+        return `剩余 ${floor}% 或更少`;
+      case "zh-Hant":
+        return `剩餘 ${floor}% 或更少`;
+      case "en-XA":
+        return `[${floor}% öŕ ļéšš ļéƒţ ~~~~~]`;
+      case "ar-XB":
+        return `${floor}‮% or less left‬`;
+    }
+    return `${floor}% or less left`;
+  }
+  function modelWhyOutcomeCannotServe() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكنه خدمة هذه الجولة`;
+      case "de":
+        return `Kann diesen Durchgang nicht übernehmen`;
+      case "es":
+        return `No puede atender este turno`;
+      case "fr":
+        return `Ne peut pas servir ce tour`;
+      case "ja":
+        return `このターンを担当できません`;
+      case "ko":
+        return `이번 차례를 맡을 수 없음`;
+      case "pt-BR":
+        return `Não pode atender este turno`;
+      case "ru":
+        return `Не может выполнить этот ход`;
+      case "vi":
+        return `Không phục vụ được lượt này`;
+      case "zh-Hans":
+        return `无法处理这一轮`;
+      case "zh-Hant":
+        return `無法處理這一輪`;
+      case "en-XA":
+        return `[Çáññöţ šéŕṽé ţĥîš ţûŕñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot serve this turn‬`;
+    }
+    return `Cannot serve this turn`;
+  }
+  function modelWhyOutcomeReviewer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مستبعد: مزوّد من بنى التغيير`;
+      case "de":
+        return `Ausgelassen: Anbieter des Erstellers`;
+      case "es":
+        return `Dejado de lado: proveedor de quien construyó`;
+      case "fr":
+        return `Écarté : fournisseur du constructeur`;
+      case "ja":
+        return `除外：ビルダーと同じプロバイダー`;
+      case "ko":
+        return `제외: 빌더와 같은 제공자`;
+      case "pt-BR":
+        return `Deixado de lado: provedor de quem construiu`;
+      case "ru":
+        return `Исключена: провайдер автора изменения`;
+      case "vi":
+        return `Bỏ qua: nhà cung cấp của người xây dựng`;
+      case "zh-Hans":
+        return `未选：与构建者同一服务商`;
+      case "zh-Hant":
+        return `未選：與建置者同一供應商`;
+      case "en-XA":
+        return `[Ļéƒţ öûţ: ţĥé ƀûîļðéŕ'š þŕöṽîðéŕ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Left out: the builder's provider‬`;
+    }
+    return `Left out: the builder's provider`;
+  }
+  function modelWhyOutcomeTurns() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بالتناوب`;
+      case "de":
+        return `Abwechselnd dran`;
+      case "es":
+        return `Se turnó`;
+      case "fr":
+        return `A alterné`;
+      case "ja":
+        return `順番に使用`;
+      case "ko":
+        return `번갈아 맡음`;
+      case "pt-BR":
+        return `Revezou`;
+      case "ru":
+        return `По очереди`;
+      case "vi":
+        return `Lần lượt nhận việc`;
+      case "zh-Hans":
+        return `轮流接手`;
+      case "zh-Hant":
+        return `輪流接手`;
+      case "en-XA":
+        return `[Ţööķ ţûŕñš ~~~~]`;
+      case "ar-XB":
+        return `‮Took turns‬`;
+    }
+    return `Took turns`;
+  }
+  function modelWhyOutcomeUsedUp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مستنفد`;
+      case "de":
+        return `Aufgebraucht`;
+      case "es":
+        return `Agotada`;
+      case "fr":
+        return `Allocation épuisée`;
+      case "ja":
+        return `使い切り`;
+      case "ko":
+        return `다 씀`;
+      case "pt-BR":
+        return `Esgotada`;
+      case "ru":
+        return `Лимит исчерпан`;
+      case "vi":
+        return `Đã dùng hết`;
+      case "zh-Hans":
+        return `已用完`;
+      case "zh-Hant":
+        return `已用完`;
+      case "en-XA":
+        return `[Ûšéð ûþ ~~~]`;
+      case "ar-XB":
+        return `‮Used up‬`;
+    }
+    return `Used up`;
+  }
+  function modelWhyOutcomeUsedUpUntil(input2) {
+    const when = input2.when;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مستنفد حتى ${when}`;
+      case "de":
+        return `Aufgebraucht bis ${when}`;
+      case "es":
+        return `Agotada hasta ${when}`;
+      case "fr":
+        return `Allocation épuisée jusqu’à ${when}`;
+      case "ja":
+        return `${when} まで使い切り`;
+      case "ko":
+        return `${when}까지 다 씀`;
+      case "pt-BR":
+        return `Esgotada até ${when}`;
+      case "ru":
+        return `Лимит исчерпан до ${when}`;
+      case "vi":
+        return `Đã dùng hết đến ${when}`;
+      case "zh-Hans":
+        return `${when} 前已用完`;
+      case "zh-Hant":
+        return `${when} 前已用完`;
+      case "en-XA":
+        return `[Ûšéð ûþ ûñţîļ ${when} ~~~~~]`;
+      case "ar-XB":
+        return `‮Used up until ‬${when}`;
+    }
+    return `Used up until ${when}`;
+  }
+  function modelWhyPlacedWork(input2) {
+    const points = input2.points;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقاط العمل الموزعة بالفعل: ${points}`;
+      case "de":
+        return `${points} Arbeitspunkte bereits verteilt`;
+      case "es":
+        return `${points} puntos de trabajo ya asignados`;
+      case "fr":
+        return `${points} points de travail déjà placés`;
+      case "ja":
+        return `割り当て済みの作業：${points}ポイント`;
+      case "ko":
+        return `이미 배정된 작업 ${points}점`;
+      case "pt-BR":
+        return `${points} pontos de trabalho já distribuídos`;
+      case "ru":
+        return `Уже распределено очков работы: ${points}`;
+      case "vi":
+        return `Đã phân bổ ${points} điểm công việc`;
+      case "zh-Hans":
+        return `已分配的工作量：${points} 分`;
+      case "zh-Hant":
+        return `已分配的工作量：${points} 分`;
+      case "en-XA":
+        return `[${points} þöîñţš öƒ ŵöŕķ áļŕéáðý þļáçéð ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${points}‮ points of work already placed‬`;
+    }
+    return `${points} points of work already placed`;
+  }
+  function modelWhyStepDifficulty() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `2 الصعوبة`;
+      case "de":
+        return `2 Schwierigkeit`;
+      case "es":
+        return `2 Dificultad`;
+      case "fr":
+        return `2 Difficulté`;
+      case "ja":
+        return `2 難易度`;
+      case "ko":
+        return `2 난이도`;
+      case "pt-BR":
+        return `2 Dificuldade`;
+      case "ru":
+        return `2 Сложность`;
+      case "vi":
+        return `2 Độ khó`;
+      case "zh-Hans":
+        return `2 难度`;
+      case "zh-Hant":
+        return `2 難度`;
+      case "en-XA":
+        return `[2 Ðîƒƒîçûļţý ~~~~]`;
+      case "ar-XB":
+        return `‮2 Difficulty‬`;
+    }
+    return `2 Difficulty`;
+  }
+  function modelWhyStepKind() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `1 النوع`;
+      case "de":
+        return `1 Art`;
+      case "es":
+        return `1 Tipo`;
+      case "fr":
+        return `1 Type`;
+      case "ja":
+        return `1 種類`;
+      case "ko":
+        return `1 종류`;
+      case "pt-BR":
+        return `1 Tipo`;
+      case "ru":
+        return `1 Вид`;
+      case "vi":
+        return `1 Loại`;
+      case "zh-Hans":
+        return `1 类型`;
+      case "zh-Hant":
+        return `1 類型`;
+      case "en-XA":
+        return `[1 Ķîñð ~~]`;
+      case "ar-XB":
+        return `‮1 Kind‬`;
+    }
+    return `1 Kind`;
+  }
+  function modelWhyStepModel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `3 النموذج`;
+      case "de":
+        return `3 Modell`;
+      case "es":
+        return `3 Modelo`;
+      case "fr":
+        return `3 Modèle`;
+      case "ja":
+        return `3 モデル`;
+      case "ko":
+        return `3 모델`;
+      case "pt-BR":
+        return `3 Modelo`;
+      case "ru":
+        return `3 Модель`;
+      case "vi":
+        return `3 Mô hình`;
+      case "zh-Hans":
+        return `3 模型`;
+      case "zh-Hant":
+        return `3 模型`;
+      case "en-XA":
+        return `[3 Ṁöðéļ ~~~]`;
+      case "ar-XB":
+        return `‮3 Model‬`;
+    }
+    return `3 Model`;
+  }
+  function modelWhyUnplaced(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} نموذج معروض إضافي بلا مستوى`;
+          case "one":
+            return `${count} نموذج معروض إضافي بلا مستوى`;
+          case "two":
+            return `${count} نموذجان معروضان إضافيان بلا مستوى`;
+          case "few":
+            return `${count} نماذج معروضة إضافية بلا مستوى`;
+          case "many":
+            return `${count} نموذجًا معروضًا إضافيًا بلا مستوى`;
+          default:
+            return `${count} نموذج معروض إضافي بلا مستوى`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} weiteres angebotenes Modell hat keine Stufe`;
+          default:
+            return `${count} weitere angebotene Modelle haben keine Stufe`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} modelo ofrecido más no tiene nivel`;
+          case "many":
+            return `${count} de modelos ofrecidos más no tienen nivel`;
+          default:
+            return `${count} modelos ofrecidos más no tienen nivel`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} autre modèle proposé n’a aucun niveau`;
+          case "many":
+            return `${count} autres modèles proposés n’ont aucun niveau`;
+          default:
+            return `${count} autres modèles proposés n’ont aucun niveau`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `ほかに提供されたモデル${count}個にはレベルがありません`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `제공된 다른 모델 ${count}개는 수준이 없어요`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Mais ${count} modelo oferecido não tem nível`;
+          case "many":
+            return `Mais ${count} modelos oferecidos não têm nível`;
+          default:
+            return `Mais ${count} modelos oferecidos não têm nível`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Ещё ${count} предложенная модель без уровня`;
+          case "few":
+            return `Ещё ${count} предложенные модели без уровня`;
+          case "many":
+            return `Ещё ${count} предложенных моделей без уровня`;
+          default:
+            return `Ещё ${count} предложенные модели без уровня`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Thêm ${count} mô hình được cung cấp không thuộc mức nào`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `另有 ${count} 个提供的模型没有级别`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `另有 ${count} 個提供的模型沒有等級`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ɱöŕé öƒƒéŕéð ɱöðéļ šîţš áţ ñö ļéṽéļ ~~~~~~~~~~~~]`;
+          default:
+            return `[${count} ɱöŕé öƒƒéŕéð ɱöðéļš šîţ áţ ñö ļéṽéļ ~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ more offered model sits at no level‬`;
+          default:
+            return `${count}‮ more offered models sit at no level‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} more offered model sits at no level`;
+      default:
+        return `${count} more offered models sit at no level`;
+    }
+  }
   function noticeAskInProject(input2) {
     const ask = input2.ask;
     const project = input2.project;
@@ -202815,6 +204489,57 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     modelChoiceReviewKeptCredits,
     modelReasonReviewKept,
     modelReasonReviewKeptUnnamed,
+    modelWhyKindBuild,
+    modelWhyKindFix,
+    modelWhyKindFromPlan,
+    modelWhyKindFromPlanIn,
+    modelWhyKindLookup,
+    modelWhyKindMaintenance,
+    modelWhyKindNoPlan,
+    modelWhyKindNotReproduced,
+    modelWhyKindOperation,
+    modelWhyKindPlan,
+    modelWhyKindReproduce,
+    modelWhyKindReproduced,
+    modelWhyKindReproducedIn,
+    modelWhyKindResearch,
+    modelWhyKindReview,
+    modelWhyKindReviewOf,
+    modelWhyKindStronger,
+    modelWhyKindStrongerUnnamed,
+    modelWhyKindUnclear,
+    modelWhyLevelByKind,
+    modelWhyLevelCannotServe,
+    modelWhyLevelEmpty,
+    modelWhyLevelNoneCould,
+    modelWhyLevelPremium,
+    modelWhyLevelStronger,
+    modelWhyLevelUsedUp,
+    modelWhyModelBand,
+    modelWhyModelBandOthers,
+    modelWhyModelCredits,
+    modelWhyModelNamed,
+    modelWhyModelOnly,
+    modelWhyModelOnlyUnleveled,
+    modelWhyModelPinned,
+    modelWhyModelRecency,
+    modelWhyModelSpend,
+    modelWhyModelTurns,
+    modelWhyModelUsual,
+    modelWhyNamedSkips,
+    modelWhyNoReading,
+    modelWhyNotUsed,
+    modelWhyOutcomeAllowance,
+    modelWhyOutcomeCannotServe,
+    modelWhyOutcomeReviewer,
+    modelWhyOutcomeTurns,
+    modelWhyOutcomeUsedUp,
+    modelWhyOutcomeUsedUpUntil,
+    modelWhyPlacedWork,
+    modelWhyStepDifficulty,
+    modelWhyStepKind,
+    modelWhyStepModel,
+    modelWhyUnplaced,
     noticeAskInProject,
     noticeReadyToMerge,
     noticeReply,
@@ -208576,6 +210301,57 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "modelChoiceReviewKeptCredits": ["model"],
     "modelReasonReviewKept": ["task"],
     "modelReasonReviewKeptUnnamed": [],
+    "modelWhyKindBuild": [],
+    "modelWhyKindFix": [],
+    "modelWhyKindFromPlan": [],
+    "modelWhyKindFromPlanIn": ["task"],
+    "modelWhyKindLookup": [],
+    "modelWhyKindMaintenance": [],
+    "modelWhyKindNoPlan": [],
+    "modelWhyKindNotReproduced": [],
+    "modelWhyKindOperation": [],
+    "modelWhyKindPlan": [],
+    "modelWhyKindReproduce": [],
+    "modelWhyKindReproduced": [],
+    "modelWhyKindReproducedIn": ["task"],
+    "modelWhyKindResearch": [],
+    "modelWhyKindReview": [],
+    "modelWhyKindReviewOf": ["task"],
+    "modelWhyKindStronger": ["task"],
+    "modelWhyKindStrongerUnnamed": [],
+    "modelWhyKindUnclear": [],
+    "modelWhyLevelByKind": ["level"],
+    "modelWhyLevelCannotServe": ["level"],
+    "modelWhyLevelEmpty": ["level"],
+    "modelWhyLevelNoneCould": ["level"],
+    "modelWhyLevelPremium": [],
+    "modelWhyLevelStronger": [],
+    "modelWhyLevelUsedUp": ["level"],
+    "modelWhyModelBand": ["model"],
+    "modelWhyModelBandOthers": [],
+    "modelWhyModelCredits": [],
+    "modelWhyModelNamed": [],
+    "modelWhyModelOnly": ["level"],
+    "modelWhyModelOnlyUnleveled": [],
+    "modelWhyModelPinned": [],
+    "modelWhyModelRecency": [],
+    "modelWhyModelSpend": [],
+    "modelWhyModelTurns": [],
+    "modelWhyModelUsual": [],
+    "modelWhyNamedSkips": [],
+    "modelWhyNoReading": [],
+    "modelWhyNotUsed": [],
+    "modelWhyOutcomeAllowance": ["floor"],
+    "modelWhyOutcomeCannotServe": [],
+    "modelWhyOutcomeReviewer": [],
+    "modelWhyOutcomeTurns": [],
+    "modelWhyOutcomeUsedUp": [],
+    "modelWhyOutcomeUsedUpUntil": ["when"],
+    "modelWhyPlacedWork": ["points"],
+    "modelWhyStepDifficulty": [],
+    "modelWhyStepKind": [],
+    "modelWhyStepModel": [],
+    "modelWhyUnplaced": ["count"],
     "noticeAskInProject": ["ask", "project"],
     "noticeReadyToMerge": [],
     "noticeReply": [],
@@ -232198,6 +233974,16 @@ ${startersHtml()}`;
     "only-candidate"
   ]);
   const reviewerOutcomeSchema = _enum(["kept", "away"]);
+  const candidateOutcomeSchema = _enum([
+    "chosen",
+    "could-take",
+    "used-up",
+    "cannot-serve",
+    "not-reached",
+    "reviewer",
+    "allowance",
+    "turns"
+  ]);
   const modelChoiceCandidateSchema = object({
     /** The model as `provider/id`, named through the one model-name lookup. */
     model: string(),
@@ -232223,7 +234009,14 @@ ${startersHtml()}`;
      */
     budget: quotaBudgetSchema.optional(),
     /** The model the reviewer placement passed over (`ModelChoice.reviewer`). */
-    passedOver: literal(true).optional()
+    passedOver: literal(true).optional(),
+    /**
+     * What became of it; on a decision saved before INF-11730, read from its
+     * saved status, and absent when that status names none.
+     */
+    outcome: candidateOutcomeSchema.optional(),
+    /** The levels it was placed at then; absent on a decision saved before INF-11730. */
+    levels: array(slotSchema).optional()
   });
   const modelChoiceSchema = object({
     decidedBy: crewDecidedBySchema,
@@ -232239,7 +234032,16 @@ ${startersHtml()}`;
      * Set when the reviewer placement changed which model a review got
      * (INF-9161); the candidate it passed over carries `passedOver`.
      */
-    reviewer: reviewerOutcomeSchema.optional()
+    reviewer: reviewerOutcomeSchema.optional(),
+    /**
+     * The models weighed at a level the ladder tried that could not take the
+     * work - used up, or unable to serve this turn - each with its outcome
+     * (INF-11730, the captain's "show them dimmed, with why"); on a decision
+     * saved before it, those its saved status marks; absent when there are none.
+     */
+    dropped: array(modelChoiceCandidateSchema).optional(),
+    /** How many offered models sat at no level; absent on a decision saved before INF-11730. */
+    unplaced: number().int().nonnegative().optional()
   });
   const folderRefreshCauseSchema = _enum([
     "missing",
@@ -232770,7 +234572,23 @@ ${startersHtml()}`;
     /** R0: the served model is the one the captain named. */
     named: boolean().optional(),
     /** The served model is pinned in Settings, which outranks every slot. */
-    pinned: boolean().optional()
+    pinned: boolean().optional(),
+    /**
+     * The kind of work as its shape saved it, for every rule (INF-11730): the
+     * Why this model drawing's first step names it in words.
+     */
+    work: workKindSchema.optional(),
+    /** The work is an operation (R12's deliverable), whatever its kind. */
+    operation: literal(true).optional(),
+    /**
+     * Why the level asked for could not serve, read from the outcomes the
+     * decision saved for the models placed there (INF-11730): none was
+     * offered there (`empty`), each had used up its allowance (`used-up`),
+     * each could not serve the turn (`cannot-serve`), or some of each
+     * (`mixed`). Absent when it served as asked, or on a decision saved before
+     * those outcomes, which says only that none could take it.
+     */
+    fell: _enum(["empty", "used-up", "cannot-serve", "mixed"]).optional()
   });
   const personalVersionSchema = object({
     version: string().regex(/^[0-9a-f]{64}$/),

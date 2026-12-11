@@ -22,6 +22,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | Allow (secrets approval button) | «سماح» |  |
 | Allow for this task (secrets approval button) | السماح لهذه المهمة | Lets the same program use the secret again within one task. |
 | allowance reader (a command that reads an allowance Infinitary cannot) | قارئ الرصيد | The row's menu item and its tag's short form follow it. |
+| allowance reading (one measurement of an allowance) | قراءة | «لا قراءة», as the spent-allowance card says. |
 | Always allow (secrets approval button) | السماح دائمًا | Saves one exact run for any task. |
 | Always use | الاستخدام دائمًا | Quoted «الاستخدام دائمًا» mid-sentence. |
 | an automation | أتمتة | One is "أتمتة" ("هذه الأتمتة"), several are "عمليات الأتمتة". |
@@ -114,6 +115,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | job (one a computer's scheduler keeps running) | عملية | Plural "عمليات"; kept apart from "مهمة", a task. |
 | key (an integration's key) | مفتاح | Also a keyboard key; the sentence makes it clear. |
 | keyring (a Linux secret store's) | سلسلة المفاتيح | The store's own container for secrets, as GNOME Keyring names it. |
+| kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | خطة، بحث، استعلام، إعادة إنتاج، تنفيذ، إصلاح، صيانة، مراجعة، عملية، غير واضح | Verbal nouns, the singular of Usage's kinds; step label «1 النوع». |
 | knowledge (Knowledge used) | المعرفة | "المعرفة المستخدمة"; a finding is "نتيجة" and a concept "مفهوم". |
 | Knowledge (panel) | المعرفة | "فتح المعرفة" for Open Knowledge. |
 | land, ship (never said) | دمج | |
@@ -223,6 +225,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | thread (a card's replies) | السلسلة | |
 | token (a sign-in token a command prints) | رمز الوصول | Only in the custom API form ("أمر رمز الوصول"), kept apart from "رموز" for counted model tokens. |
 | token, credential (never said) | تسجيل الدخول | "رموز" appears only for counted model tokens in Usage. |
+| turn (one answer a model serves) | جولة | «خدمة هذه الجولة». |
 | unsafe data reader | قارئ البيانات غير الآمنة | A crewmate that reads words anyone can write. |
 | Usage | الاستخدام | |
 | Use on (an account's setting) | الاستخدام في | Which projects an account may serve; «كل المشاريع» or «مشاريع مختارة». |

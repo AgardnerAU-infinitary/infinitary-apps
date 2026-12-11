@@ -22,6 +22,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agente con IA | "agentes de IA" for AI agents in general. |
 | Allow for this task (secrets approval button) | Permitir para esta tarea | Lets the same program use the secret again within one task. |
 | allowance reader (a command that reads an allowance Infinitary cannot) | lector de asignación | The row's menu item and its tag's short form follow it. |
+| allowance reading (one measurement of an allowance) | lectura | «Sin lectura», «ninguna lectura indica…». |
 | Always allow (secrets approval button) | Permitir siempre | Saves one exact run for any task. |
 | Appearance | Apariencia | |
 | Approves secret uses (switch) | Aprueba usos de secretos | The computer's Settings → Devices should show the same words. |
@@ -103,6 +104,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | key (an integration's key) | clave | "clave de API" where the provider calls it that. |
 | key (on the keyboard) | tecla | |
 | keyring (a Linux secret store's) | llavero | The store's own container for secrets, as GNOME Keyring names it. |
+| kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | Plan, Investigación, Consulta, Reproducción, Implementación, Corrección, Mantenimiento, Revisión, Operación, Sin definir | The singular of Usage's kinds; step label «1 Tipo». |
 | Knowledge (the panel) | Conocimiento | The panel's name: "Abrir Conocimiento". |
 | land, ship (never said) | fusionar | |
 | Leave (a device) | Salir | "{name} salió." |
@@ -202,6 +204,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | this computer | esta computadora | |
 | thread (a card's) | hilo | |
 | token, credential (never said) | inicio de sesión, clave | "tokens facturables" stays only where English names billable tokens. |
+| turn (one answer a model serves) | turno | «atender este turno». |
 | Turn on… / Turn on | Activar… / Activar | "Activar…" opens the review whose button is "Activar"; "Turn off" is "Desactivar". |
 | unmerged work | trabajo sin fusionar | What another computer still holds when it is removed: "Su trabajo sin fusionar viene primero a esta computadora". |
 | unsafe data reader | lector de datos no seguros | A crewmate that reads words anyone can write. |

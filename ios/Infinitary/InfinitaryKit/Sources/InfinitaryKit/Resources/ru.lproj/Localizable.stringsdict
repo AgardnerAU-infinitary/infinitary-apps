@@ -1883,6 +1883,26 @@
       <string>%1$ld источника</string>
     </dict>
   </dict>
+  <key>modelWhyUnplaced</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Ещё %1$ld предложенная модель без уровня</string>
+      <key>few</key>
+      <string>Ещё %1$ld предложенные модели без уровня</string>
+      <key>many</key>
+      <string>Ещё %1$ld предложенных моделей без уровня</string>
+      <key>other</key>
+      <string>Ещё %1$ld предложенные модели без уровня</string>
+    </dict>
+  </dict>
   <key>nowPanelBoardDroppedToggle</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

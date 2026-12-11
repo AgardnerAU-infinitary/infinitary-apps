@@ -21,6 +21,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI 기반 에이전트 | "AI 에이전트" for AI agents in general. |
 | Allow for this task (secrets approval button) | 이 작업에 허용 | Lets the same program use the secret again within one task. |
 | allowance reader (a command that reads an allowance Infinitary cannot) | 한도 리더 | The row's menu item and its tag's short form follow it. |
+| allowance reading (one measurement of an allowance) | 한도 정보 | "한도 정보 없음" when no allowance was read. |
 | Always allow (secrets approval button) | 항상 허용 | Saves one exact run for any task. |
 | Always use | 항상 사용 | The model setting that skips levels |
 | Appearance | 모양 | As macOS's Korean System Settings names it |
@@ -108,6 +109,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | join (the phone joins a computer) | 연결하다 | Pairs with 나가기 for Leave. |
 | key (an integration's key) | 키 | Named by its place, e.g. "Linear 키" |
 | keyring (a Linux secret store's) | 키링 | The store's own container for secrets, as GNOME Keyring names it. |
+| kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | 계획, 조사, 찾아보기, 재현, 구현, 수정, 유지 관리, 검토, 운영, 불분명 | Usage's kinds; step label "1 종류". |
 | knowledge (Knowledge used) | 지식 | 사용한 지식; a finding is 발견 and a concept 개념 |
 | Knowledge (panel) | 지식 | "Open Knowledge" is 지식 열기 |
 | land, ship | (not used) | 병합 instead |
@@ -216,6 +218,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | thread | 스레드 | |
 | token (a sign-in token a command prints) | 토큰 | Only in the custom API form, where the person enters a "token command"; elsewhere 로그인 or 키 |
 | token, OAuth, credential | (not used) | 로그인 or 키 instead; "billable tokens" stays 토큰 where English names them |
+| turn (one answer a model serves) | 차례 | "이번 차례를 맡을 수 없음". |
 | unsafe data reader | 안전하지 않은 데이터 읽기 작업 | A crewmate that reads words anyone can write. |
 | Usage | 사용량 | |
 | Use on (an account's setting) | 사용 범위 | Which projects an account may serve; 모든 프로젝트 or 선택한 프로젝트. |

@@ -22,6 +22,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI エージェント | Plain loanword, with a half-width space after AI. |
 | Allow for this task (secrets approval button) | このタスクで許可 | Lets the same program use the secret again within one task. |
 | allowance reader (a command that reads an allowance Infinitary cannot) | 利用枠リーダー | The row's menu item and its tag's short form follow it. |
+| allowance reading (one measurement of an allowance) | 読み取り | 「読み取りなし」 when no allowance was read. |
 | Always allow (secrets approval button) | 常に許可 | Saves one exact run for any task. |
 | Always use | 常に使う | The setting that sends all crew work to one model; quoted as 「常に使う」 in sentences. |
 | Appearance | 外観 | macOS Japanese. |
@@ -115,6 +116,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | join (the phone joins a computer) | 接続する | 「{computer} に接続しますか？」 |
 | key (an integration's key) | キー | 「Linear キー」; never シークレット or トークン. |
 | keyring (a Linux secret store's) | キーリング | The store's own container for secrets, as GNOME Keyring names it. |
+| kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | 計画、調査、調べもの、再現、実装、修正、メンテナンス、レビュー、運用、不明 | Usage's kinds; step label 「1 種類」. |
 | Knowledge (the panel) | ナレッジ | The panel's name; 知識 reads as schooling. |
 | land / ship (avoided) | マージ | Never 反映 or 取り込み for a merge. |
 | Leave (a device) | 離脱 | At a computer that controls the first mate. |
@@ -220,6 +222,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | time zone | タイムゾーン | The common software word; Apple's 時間帯 also means a time of day and would blur beside a schedule. |
 | token (a custom API's token command and model sizes) | トークン | Only where the person chose a command that prints one, and for context and output sizes. |
 | token (what Usage counts) | トークン | The same unit as the model sizes in the custom API row above; a sign-in or a key is never a トークン. |
+| turn (one answer a model serves) | ターン | 「このターンを担当」. |
 | unsafe data reader | 安全でないデータの読み手 | A crewmate that reads words anyone can write. |
 | Usage | 使用量 | Settings section name. |
 | Use on (an account's setting) | 使用先 | Which projects an account may serve; すべてのプロジェクト or 選んだプロジェクト. |

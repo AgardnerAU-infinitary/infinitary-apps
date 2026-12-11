@@ -113,6 +113,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | join (the phone joins a computer) | sich mit … verbinden | "Mit {computer} verbinden?", "Erneut verbinden"; reads more naturally than "beitreten". |
 | key (an integration's key) | Schlüssel | "Linear-Schlüssel", "API-Schlüssel". |
 | keyring (a Linux secret store's) | Schlüsselbund | The store's own container for secrets, as GNOME Keyring names it. |
+| kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | Plan, Recherche, Nachschlagen, Nachstellen, Umsetzung, Korrektur, Wartung, Review, Betrieb, Unklar | The singular of Usage's kinds; step label „1 Art“. |
 | Knowledge (panel) | Wissen | "Wissen öffnen" |
 | Leave (a device) | Verlassen | "{name} hat deine Geräte verlassen." |
 | level (premium / high / medium / low) | Stufe | Settings → Models places; "model slots" is Modellstufen, never Slots. |
@@ -211,6 +212,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | this computer | dieser Computer | |
 | thread (a card's replies) | Verlauf | |
 | token (a sign-in token a command prints) | Token | Neuter ("das Token"); only in the custom API form, plural "Tokens" for counted model tokens. |
+| turn (one answer a model serves) | Durchgang | „diesen Durchgang übernehmen“; kept apart from a run (Lauf). |
 | unsafe data reader | Leser unsicherer Daten | A crewmate that reads words anyone can write. |
 | Usage | Nutzung | |
 | Use on (an account's setting) | Verwenden für | Which projects an account may serve; „Alle Projekte“ or „Ausgewählte Projekte“. |

@@ -128,6 +128,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Keyboard (Settings section) | Клавиатура | |
 | keychain (where a computer holds Secrets) | связка ключей | As macOS Russian names it. |
 | keyring (a Linux secret store's) | связка ключей | The store's own container for secrets, as GNOME Keyring names it in Russian. |
+| kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | План, Исследование, Справка, Воспроизведение, Реализация, Исправление, Обслуживание, Ревью, Операция, Неясно | The singular of Usage's kinds; step label «1 Вид». |
 | Knowledge (panel) | Знания | "Открыть Знания" |
 | Leave (a device) | Покинуть | A line says what happened without a past-tense gender: "{name} больше нет среди ваших устройств". |
 | let go (an update given up) | прервано | "Обновление прервано", "обновление прервётся". |

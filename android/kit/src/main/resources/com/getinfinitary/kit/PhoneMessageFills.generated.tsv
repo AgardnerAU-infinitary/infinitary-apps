@@ -2521,6 +2521,57 @@ modelChoiceReviewKept	floor,model
 modelChoiceReviewKeptCredits	model	
 modelReasonReviewKept	task	
 modelReasonReviewKeptUnnamed		
+modelWhyKindBuild		
+modelWhyKindFix		
+modelWhyKindFromPlan		
+modelWhyKindFromPlanIn	task	
+modelWhyKindLookup		
+modelWhyKindMaintenance		
+modelWhyKindNoPlan		
+modelWhyKindNotReproduced		
+modelWhyKindOperation		
+modelWhyKindPlan		
+modelWhyKindReproduce		
+modelWhyKindReproduced		
+modelWhyKindReproducedIn	task	
+modelWhyKindResearch		
+modelWhyKindReview		
+modelWhyKindReviewOf	task	
+modelWhyKindStronger	task	
+modelWhyKindStrongerUnnamed		
+modelWhyKindUnclear		
+modelWhyLevelByKind	level	
+modelWhyLevelCannotServe	level	
+modelWhyLevelEmpty	level	
+modelWhyLevelNoneCould	level	
+modelWhyLevelPremium		
+modelWhyLevelStronger		
+modelWhyLevelUsedUp	level	
+modelWhyModelBand	model	
+modelWhyModelBandOthers		
+modelWhyModelCredits		
+modelWhyModelNamed		
+modelWhyModelOnly	level	
+modelWhyModelOnlyUnleveled		
+modelWhyModelPinned		
+modelWhyModelRecency		
+modelWhyModelSpend		
+modelWhyModelTurns		
+modelWhyModelUsual		
+modelWhyNamedSkips		
+modelWhyNoReading		
+modelWhyNotUsed		
+modelWhyOutcomeAllowance	floor	
+modelWhyOutcomeCannotServe		
+modelWhyOutcomeReviewer		
+modelWhyOutcomeTurns		
+modelWhyOutcomeUsedUp		
+modelWhyOutcomeUsedUpUntil	when	
+modelWhyPlacedWork	points	
+modelWhyStepDifficulty		
+modelWhyStepKind		
+modelWhyStepModel		
+modelWhyUnplaced	count	count
 noticeAskInProject	ask,project	
 noticeReadyToMerge		
 noticeReply		

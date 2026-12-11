@@ -20,6 +20,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agente com IA | "agentes de IA" for AI agents in general. |
 | Allow for this task (secrets approval button) | Permitir nesta tarefa | Lets the same program use the secret again within one task. |
 | allowance reader (a command that reads an allowance Infinitary cannot) | leitor de franquia | The row's menu item and its tag's short form follow it. |
+| allowance reading (one measurement of an allowance) | leitura | “Sem leitura”, “nenhuma leitura diz…”. |
 | Always allow (secrets approval button) | Sempre permitir | Saves one exact run for any task. |
 | app | app | Short and common in Brazil; "o app". |
 | Appearance | Aparência | |
@@ -104,6 +105,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | join (the phone joins a computer) | conectar-se a |  |
 | key (an integration's key) | chave | "chave do Linear", "chave de API". |
 | keyring (a Linux secret store's) | chaveiro | The store's own container for secrets, as GNOME Keyring names it. |
+| kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | Plano, Pesquisa, Consulta, Reprodução, Implementação, Correção, Manutenção, Revisão, Operação, Indefinido | The singular of Usage's kinds; step label “1 Tipo”. |
 | Knowledge (the panel) | Conhecimento | The panel's name: "Abrir Conhecimento", "o Conhecimento". |
 | land, ship (avoided) | mesclar | |
 | level (a model's slot) | nível | "slot" is never said: "Níveis dos modelos", "seu modelo mais barato com nível". |
@@ -207,6 +209,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | this computer | este computador | |
 | thread (a card's) | conversa | "conversa do cartão". |
 | token, credential (avoided) | login, chave | "tokens" stays only where it means billed model text. |
+| turn (one answer a model serves) | turno | “atender este turno”. |
 | Turn on / Turn off | Ativar / Desativar | Also for "Turn on…": "Ativar…". |
 | unmerged work | trabalho não mesclado | What another computer still holds when it is removed: "O trabalho não mesclado dele vem primeiro para este computador". |
 | unsafe data reader | leitor de dados não seguros | A crewmate that reads words anyone can write. |

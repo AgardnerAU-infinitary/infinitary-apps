@@ -2527,6 +2527,57 @@ public enum PhoneMessages {
     public static func `modelChoiceReviewKeptCredits`(`model`: String) -> String { PhoneWords.format("modelChoiceReviewKeptCredits", [`model`]) }
     public static func `modelReasonReviewKept`(`task`: String) -> String { PhoneWords.format("modelReasonReviewKept", [`task`]) }
     public static func `modelReasonReviewKeptUnnamed`() -> String { PhoneWords.format("modelReasonReviewKeptUnnamed", []) }
+    public static func `modelWhyKindBuild`() -> String { PhoneWords.format("modelWhyKindBuild", []) }
+    public static func `modelWhyKindFix`() -> String { PhoneWords.format("modelWhyKindFix", []) }
+    public static func `modelWhyKindFromPlan`() -> String { PhoneWords.format("modelWhyKindFromPlan", []) }
+    public static func `modelWhyKindFromPlanIn`(`task`: String) -> String { PhoneWords.format("modelWhyKindFromPlanIn", [`task`]) }
+    public static func `modelWhyKindLookup`() -> String { PhoneWords.format("modelWhyKindLookup", []) }
+    public static func `modelWhyKindMaintenance`() -> String { PhoneWords.format("modelWhyKindMaintenance", []) }
+    public static func `modelWhyKindNoPlan`() -> String { PhoneWords.format("modelWhyKindNoPlan", []) }
+    public static func `modelWhyKindNotReproduced`() -> String { PhoneWords.format("modelWhyKindNotReproduced", []) }
+    public static func `modelWhyKindOperation`() -> String { PhoneWords.format("modelWhyKindOperation", []) }
+    public static func `modelWhyKindPlan`() -> String { PhoneWords.format("modelWhyKindPlan", []) }
+    public static func `modelWhyKindReproduce`() -> String { PhoneWords.format("modelWhyKindReproduce", []) }
+    public static func `modelWhyKindReproduced`() -> String { PhoneWords.format("modelWhyKindReproduced", []) }
+    public static func `modelWhyKindReproducedIn`(`task`: String) -> String { PhoneWords.format("modelWhyKindReproducedIn", [`task`]) }
+    public static func `modelWhyKindResearch`() -> String { PhoneWords.format("modelWhyKindResearch", []) }
+    public static func `modelWhyKindReview`() -> String { PhoneWords.format("modelWhyKindReview", []) }
+    public static func `modelWhyKindReviewOf`(`task`: String) -> String { PhoneWords.format("modelWhyKindReviewOf", [`task`]) }
+    public static func `modelWhyKindStronger`(`task`: String) -> String { PhoneWords.format("modelWhyKindStronger", [`task`]) }
+    public static func `modelWhyKindStrongerUnnamed`() -> String { PhoneWords.format("modelWhyKindStrongerUnnamed", []) }
+    public static func `modelWhyKindUnclear`() -> String { PhoneWords.format("modelWhyKindUnclear", []) }
+    public static func `modelWhyLevelByKind`(`level`: String) -> String { PhoneWords.format("modelWhyLevelByKind", [`level`]) }
+    public static func `modelWhyLevelCannotServe`(`level`: String) -> String { PhoneWords.format("modelWhyLevelCannotServe", [`level`]) }
+    public static func `modelWhyLevelEmpty`(`level`: String) -> String { PhoneWords.format("modelWhyLevelEmpty", [`level`]) }
+    public static func `modelWhyLevelNoneCould`(`level`: String) -> String { PhoneWords.format("modelWhyLevelNoneCould", [`level`]) }
+    public static func `modelWhyLevelPremium`() -> String { PhoneWords.format("modelWhyLevelPremium", []) }
+    public static func `modelWhyLevelStronger`() -> String { PhoneWords.format("modelWhyLevelStronger", []) }
+    public static func `modelWhyLevelUsedUp`(`level`: String) -> String { PhoneWords.format("modelWhyLevelUsedUp", [`level`]) }
+    public static func `modelWhyModelBand`(`model`: String) -> String { PhoneWords.format("modelWhyModelBand", [`model`]) }
+    public static func `modelWhyModelBandOthers`() -> String { PhoneWords.format("modelWhyModelBandOthers", []) }
+    public static func `modelWhyModelCredits`() -> String { PhoneWords.format("modelWhyModelCredits", []) }
+    public static func `modelWhyModelNamed`() -> String { PhoneWords.format("modelWhyModelNamed", []) }
+    public static func `modelWhyModelOnly`(`level`: String) -> String { PhoneWords.format("modelWhyModelOnly", [`level`]) }
+    public static func `modelWhyModelOnlyUnleveled`() -> String { PhoneWords.format("modelWhyModelOnlyUnleveled", []) }
+    public static func `modelWhyModelPinned`() -> String { PhoneWords.format("modelWhyModelPinned", []) }
+    public static func `modelWhyModelRecency`() -> String { PhoneWords.format("modelWhyModelRecency", []) }
+    public static func `modelWhyModelSpend`() -> String { PhoneWords.format("modelWhyModelSpend", []) }
+    public static func `modelWhyModelTurns`() -> String { PhoneWords.format("modelWhyModelTurns", []) }
+    public static func `modelWhyModelUsual`() -> String { PhoneWords.format("modelWhyModelUsual", []) }
+    public static func `modelWhyNamedSkips`() -> String { PhoneWords.format("modelWhyNamedSkips", []) }
+    public static func `modelWhyNoReading`() -> String { PhoneWords.format("modelWhyNoReading", []) }
+    public static func `modelWhyNotUsed`() -> String { PhoneWords.format("modelWhyNotUsed", []) }
+    public static func `modelWhyOutcomeAllowance`(`floor`: String) -> String { PhoneWords.format("modelWhyOutcomeAllowance", [`floor`]) }
+    public static func `modelWhyOutcomeCannotServe`() -> String { PhoneWords.format("modelWhyOutcomeCannotServe", []) }
+    public static func `modelWhyOutcomeReviewer`() -> String { PhoneWords.format("modelWhyOutcomeReviewer", []) }
+    public static func `modelWhyOutcomeTurns`() -> String { PhoneWords.format("modelWhyOutcomeTurns", []) }
+    public static func `modelWhyOutcomeUsedUp`() -> String { PhoneWords.format("modelWhyOutcomeUsedUp", []) }
+    public static func `modelWhyOutcomeUsedUpUntil`(`when`: String) -> String { PhoneWords.format("modelWhyOutcomeUsedUpUntil", [`when`]) }
+    public static func `modelWhyPlacedWork`(`points`: String) -> String { PhoneWords.format("modelWhyPlacedWork", [`points`]) }
+    public static func `modelWhyStepDifficulty`() -> String { PhoneWords.format("modelWhyStepDifficulty", []) }
+    public static func `modelWhyStepKind`() -> String { PhoneWords.format("modelWhyStepKind", []) }
+    public static func `modelWhyStepModel`() -> String { PhoneWords.format("modelWhyStepModel", []) }
+    public static func `modelWhyUnplaced`(`count`: Int) -> String { PhoneWords.format("modelWhyUnplaced", [`count`]) }
     public static func `noticeAskInProject`(`ask`: String, `project`: String) -> String { PhoneWords.format("noticeAskInProject", [`ask`, `project`]) }
     public static func `noticeReadyToMerge`() -> String { PhoneWords.format("noticeReadyToMerge", []) }
     public static func `noticeReply`() -> String { PhoneWords.format("noticeReply", []) }
@@ -9592,6 +9643,57 @@ extension PhoneWords {
         "modelChoiceReviewKeptCredits": ["model"],
         "modelReasonReviewKept": ["task"],
         "modelReasonReviewKeptUnnamed": [],
+        "modelWhyKindBuild": [],
+        "modelWhyKindFix": [],
+        "modelWhyKindFromPlan": [],
+        "modelWhyKindFromPlanIn": ["task"],
+        "modelWhyKindLookup": [],
+        "modelWhyKindMaintenance": [],
+        "modelWhyKindNoPlan": [],
+        "modelWhyKindNotReproduced": [],
+        "modelWhyKindOperation": [],
+        "modelWhyKindPlan": [],
+        "modelWhyKindReproduce": [],
+        "modelWhyKindReproduced": [],
+        "modelWhyKindReproducedIn": ["task"],
+        "modelWhyKindResearch": [],
+        "modelWhyKindReview": [],
+        "modelWhyKindReviewOf": ["task"],
+        "modelWhyKindStronger": ["task"],
+        "modelWhyKindStrongerUnnamed": [],
+        "modelWhyKindUnclear": [],
+        "modelWhyLevelByKind": ["level"],
+        "modelWhyLevelCannotServe": ["level"],
+        "modelWhyLevelEmpty": ["level"],
+        "modelWhyLevelNoneCould": ["level"],
+        "modelWhyLevelPremium": [],
+        "modelWhyLevelStronger": [],
+        "modelWhyLevelUsedUp": ["level"],
+        "modelWhyModelBand": ["model"],
+        "modelWhyModelBandOthers": [],
+        "modelWhyModelCredits": [],
+        "modelWhyModelNamed": [],
+        "modelWhyModelOnly": ["level"],
+        "modelWhyModelOnlyUnleveled": [],
+        "modelWhyModelPinned": [],
+        "modelWhyModelRecency": [],
+        "modelWhyModelSpend": [],
+        "modelWhyModelTurns": [],
+        "modelWhyModelUsual": [],
+        "modelWhyNamedSkips": [],
+        "modelWhyNoReading": [],
+        "modelWhyNotUsed": [],
+        "modelWhyOutcomeAllowance": ["floor"],
+        "modelWhyOutcomeCannotServe": [],
+        "modelWhyOutcomeReviewer": [],
+        "modelWhyOutcomeTurns": [],
+        "modelWhyOutcomeUsedUp": [],
+        "modelWhyOutcomeUsedUpUntil": ["when"],
+        "modelWhyPlacedWork": ["points"],
+        "modelWhyStepDifficulty": [],
+        "modelWhyStepKind": [],
+        "modelWhyStepModel": [],
+        "modelWhyUnplaced": ["count"],
         "noticeAskInProject": ["ask", "project"],
         "noticeReadyToMerge": [],
         "noticeReply": [],
@@ -14227,6 +14329,7 @@ extension PhoneWords {
         "knowledgePanelHops": "count",
         "knowledgePanelMoreFindings": "count",
         "knowledgePanelSourceCount": "count",
+        "modelWhyUnplaced": "count",
         "nowPanelBoardDroppedToggle": "count",
         "nowPanelBoardListLabel": "count",
         "nowPanelBoardNewCount": "count",

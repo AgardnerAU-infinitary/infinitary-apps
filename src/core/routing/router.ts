@@ -140,6 +140,8 @@ export type RoutePreview = {
   requiresReasoningWait: boolean;
   /** Every candidate weighed, with its score and reading; saved with the decision. */
   candidates?: RoutingCandidateFact[];
+  /** How many offered models sat at no level; saved with the decision (INF-11730). */
+  unplaced?: number;
   /** How the choice was made, saved with the decision (INF-1714). */
   selection?: SelectionFacts;
   /**
@@ -327,6 +329,7 @@ export class Router {
       creditsAt,
       spentOn,
       named,
+      unplaced,
     } = evaluation;
     if (spentAt && spentAt.length > 0) this.options.onSpentAt?.(spentAt, spentOn);
     if (creditsAt && creditsAt.length > 0) this.options.onCreditsAt?.(creditsAt, spentOn);
@@ -346,6 +349,7 @@ export class Router {
               ...(accountId ? { accountId } : {}),
               ...(selection ? { selection } : {}),
               ...(named ? { named: named.served } : {}),
+              ...(unplaced !== undefined ? { unplaced } : {}),
             },
           }
         : {}),
@@ -673,6 +677,7 @@ export class Router {
       requiresReasoningWait: requiresReasoningWait(shape, result),
       ...spentAt,
       ...creditsAtLevel(decision, catalog as RankedModel[], options.pool),
+      ...(decision.unplaced !== undefined ? { unplaced: decision.unplaced } : {}),
       candidates: decision.candidates.map((candidate) => {
         const ranked = (catalog as RankedModel[]).find(
           (model) => servedModelKey(model) === `${candidate.provider}/${candidate.model}`,

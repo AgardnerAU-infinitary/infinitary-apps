@@ -22,6 +22,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Allow for this task (secrets approval button) | Autoriser pour cette tâche | Lets the same program use the secret again within one task. |
 | allowance left | restant | "40 % restant". |
 | allowance reader (a command that reads an allowance Infinitary cannot) | lecteur d’allocation | The row's menu item and its tag's short form follow it. |
+| allowance reading (one measurement of an allowance) | mesure | « Aucune mesure », as the spent-allowance card says. |
 | Always allow (secrets approval button) | Toujours autoriser | Saves one exact run for any task. |
 | Appearance | Apparence | |
 | Approves secret uses (switch) | Approuve l’utilisation des secrets | The computer's Settings → Devices should show the same words. |
@@ -105,6 +106,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | key (an integration's key) | clé | "clé Linear"; also "clé de récupération" for Secrets. |
 | keyboard key / shortcut | touche / raccourci | "Reset All Keys" is "Réinitialiser tous les raccourcis", because it resets shortcuts. |
 | keyring (a Linux secret store's) | trousseau | The store's own container for secrets, as GNOME Keyring names it. |
+| kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | Plan, Recherche, Consultation, Reproduction, Réalisation, Correction, Entretien, Revue, Opération, Indéterminé | The singular of Usage's kinds; step label « 1 Type ». |
 | Knowledge (the panel) | Connaissances | The panel's name: "Ouvrir Connaissances". |
 | land, ship (never said) | fusionner | |
 | Leave (a device) | Quitter | |
@@ -206,6 +208,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | thread (a card's) | fil | |
 | token (a custom API's sign-in token) | jeton | "Commande de jeton"; the same word as billable model tokens. |
 | token, OAuth, credential (never said) | connexion, clé | "jetons" appears only for billable model tokens, as English "tokens" does. |
+| turn (one answer a model serves) | tour | « servir ce tour ». |
 | unmerged work | travail non fusionné | What another computer still holds when it is removed: "Son travail non fusionné vient d’abord sur cet ordinateur". |
 | unsafe data reader | lecteur de données non sûres | A crewmate that reads words anyone can write. |
 | Usage (Settings section) | Utilisation | The section's name, as in "Ouvrir Utilisation". |

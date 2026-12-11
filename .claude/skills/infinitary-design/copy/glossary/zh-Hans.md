@@ -23,6 +23,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI 智能体 | The same 智能体 as agent plugins. |
 | Allow for this task (secrets approval button) | 在此任务中允许 | Lets the same program use the secret again within one task. |
 | allowance reader (a command that reads an allowance Infinitary cannot) | 额度读取器 | The row's menu item and its tag's short form follow it. |
+| allowance reading (one measurement of an allowance) | 读数 | “没有读数”, as the spent-allowance card says. |
 | Always allow (secrets approval button) | 始终允许 | Saves one exact run for any task. |
 | Always use | 始终使用 | The setting that sends all crew work to one model; quoted as “始终使用” in sentences. |
 | Appearance | 外观 | |
@@ -109,6 +110,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | join (the phone joins a computer) | 连接 |  |
 | key (an integration's key) | 密钥 | Named by its place, such as Linear 密钥, instead of token or secret. |
 | keyring (a Linux secret store's) | 密钥环 | The store's own container for secrets, as GNOME Keyring names it. |
+| kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | 计划、调研、查询、复现、实现、修复、维护、审查、运维、不明确 | Usage's kinds; step label “1 类型”. |
 | Knowledge (the panel) | 知识 | The panel's name. |
 | Leave (a device) | 离开 | |
 | level (a model's level; also "slot") | 级别 | The Models board's Premium / High / Med / Low; "slot" and "slotted model" say the same thing. |
@@ -215,6 +217,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | thread (on a card) | 讨论 | Short and plain, used for a card's replies. |
 | token (a custom API's token command) | 令牌 | Only on that form, where the person chose a command that prints one; model sizes stay "token" as on the usage line. |
 | token (on the Usage page) | token | Billable tokens stay as token, as in the first-run check line. |
+| turn (one answer a model serves) | 一轮 | “处理这一轮”. |
 | unsafe data reader | 不安全数据读取者 | A crewmate that reads words anyone can write. |
 | Usage (the Settings section) | 用量 | |
 | Use on (an account's setting) | 用于 | Which projects an account may serve; 所有项目 or 选定的项目. |

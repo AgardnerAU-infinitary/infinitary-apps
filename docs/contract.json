@@ -80087,6 +80087,33 @@
               },
               "pinned": {
                 "type": "boolean"
+              },
+              "work": {
+                "type": "string",
+                "enum": [
+                  "plan",
+                  "research",
+                  "retrieval",
+                  "reproduce",
+                  "implement",
+                  "fix",
+                  "chore",
+                  "review",
+                  "unclear"
+                ]
+              },
+              "operation": {
+                "type": "boolean",
+                "const": true
+              },
+              "fell": {
+                "type": "string",
+                "enum": [
+                  "empty",
+                  "used-up",
+                  "cannot-serve",
+                  "mixed"
+                ]
               }
             },
             "required": [
@@ -80188,6 +80215,31 @@
                     "passedOver": {
                       "type": "boolean",
                       "const": true
+                    },
+                    "outcome": {
+                      "type": "string",
+                      "enum": [
+                        "chosen",
+                        "could-take",
+                        "used-up",
+                        "cannot-serve",
+                        "not-reached",
+                        "reviewer",
+                        "allowance",
+                        "turns"
+                      ]
+                    },
+                    "levels": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "premium",
+                          "high",
+                          "medium",
+                          "low"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -80206,6 +80258,119 @@
                   "kept",
                   "away"
                 ]
+              },
+              "dropped": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string"
+                    },
+                    "picked": {
+                      "type": "boolean"
+                    },
+                    "band": {
+                      "type": "string",
+                      "enum": [
+                        "room",
+                        "conserve",
+                        "near_floor",
+                        "unknown"
+                      ]
+                    },
+                    "onCredits": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "percentRemaining": {
+                      "type": "number"
+                    },
+                    "spendPriority": {
+                      "type": "number"
+                    },
+                    "rawSpendPriority": {
+                      "type": "number"
+                    },
+                    "placedWorkPoints": {
+                      "type": "number"
+                    },
+                    "measuredAt": {
+                      "type": "number"
+                    },
+                    "resetsAtMs": {
+                      "type": "number"
+                    },
+                    "budget": {
+                      "type": "object",
+                      "properties": {
+                        "usd": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "period": {
+                          "type": "string",
+                          "enum": [
+                            "day",
+                            "week",
+                            "month"
+                          ]
+                        },
+                        "spent": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "partial": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "usd",
+                        "period",
+                        "spent",
+                        "partial"
+                      ]
+                    },
+                    "passedOver": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "outcome": {
+                      "type": "string",
+                      "enum": [
+                        "chosen",
+                        "could-take",
+                        "used-up",
+                        "cannot-serve",
+                        "not-reached",
+                        "reviewer",
+                        "allowance",
+                        "turns"
+                      ]
+                    },
+                    "levels": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "premium",
+                          "high",
+                          "medium",
+                          "low"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "picked"
+                  ]
+                }
+              },
+              "unplaced": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
               }
             },
             "required": [

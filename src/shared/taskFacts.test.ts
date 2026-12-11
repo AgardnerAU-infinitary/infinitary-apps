@@ -201,6 +201,15 @@ describe("the shared task facts", () => {
         line: "Building from the plan in SCR-1",
         unrecorded: true,
         choice: null,
+        label: "Building from the plan in SCR-1.",
+        kind: { used: true, word: "Build", note: "From the plan in SCR-1" },
+        level: {
+          used: true,
+          asked: "medium",
+          served: "medium",
+          note: "This kind of work asks for Normal",
+        },
+        model: { note: null },
         comparison: null,
       },
       delivery: {
@@ -394,11 +403,23 @@ describe("the shared task facts", () => {
       ],
     };
     const why = taskFactsOf(detail({ modelChoice: choice }), names).why;
+    const choiceLine =
+      "Nano Banana Pro had more allowance to spare than mock-1, which had 10% or less left.";
+    // INF-11730, the captain's drawing A: kind, then difficulty, then the
+    // model, the sentences kept as the drawing's accessible name.
     expect(why).toEqual({
       line: "Building from the plan in SCR-1",
       unrecorded: false,
-      choice:
-        "Nano Banana Pro had more allowance to spare than mock-1, which had 10% or less left.",
+      choice: choiceLine,
+      label: `Building from the plan in SCR-1. ${choiceLine}`,
+      kind: { used: true, word: "Build", note: "From the plan in SCR-1" },
+      level: {
+        used: true,
+        asked: "medium",
+        served: "medium",
+        note: "This kind of work asks for Normal",
+      },
+      model: { note: "More allowance to spare than mock-1" },
       comparison: {
         floorPercent: 10,
         candidates: [
@@ -408,6 +429,8 @@ describe("the shared task facts", () => {
             band: "conserve",
             percentRemaining: 20,
             name: "Nano Banana Pro",
+            note: null,
+            dimmed: false,
           },
           {
             model: "fm-mock/mock-1",
@@ -415,8 +438,12 @@ describe("the shared task facts", () => {
             band: "near_floor",
             percentRemaining: 4,
             name: "mock-1",
+            note: null,
+            dimmed: false,
           },
         ],
+        dropped: [],
+        unplaced: null,
       },
     });
     const named = taskFactsOf(
@@ -430,6 +457,10 @@ describe("the shared task facts", () => {
       line: "You asked for this model",
       unrecorded: false,
       choice: null,
+      label: "You asked for this model.",
+      kind: { used: false },
+      level: { used: false },
+      model: { note: "You named this model" },
       comparison: null,
     });
   });

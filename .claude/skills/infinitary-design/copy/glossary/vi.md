@@ -22,6 +22,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Allow for this task (secrets approval button) | Cho phép trong tác vụ này | Lets the same program use the secret again within one task. |
 | allowance left | hạn mức còn lại | "còn 40% hạn mức". |
 | allowance reader (a command that reads an allowance Infinitary cannot) | trình đọc hạn mức | The row's menu item and its tag's short form follow it. |
+| allowance reading (one measurement of an allowance) | lần đọc hạn mức | “Chưa đọc hạn mức” when none was read. |
 | Always allow (secrets approval button) | Luôn cho phép | Saves one exact run for any task. |
 | Appearance | Giao diện | |
 | Approve and build / Save and defer (a plan card's buttons) | Duyệt và xây dựng / Lưu và để sau | |
@@ -113,6 +114,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | key (an integration's key) | khóa | "khóa Linear"; also "khóa khôi phục" for Secrets. |
 | keyboard key / shortcut | phím / phím tắt | "Reset All Keys" is "Đặt lại tất cả phím tắt". |
 | keyring (a Linux secret store's) | chuỗi khóa | The store's own container for secrets, as GNOME Keyring names it. |
+| kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | Kế hoạch, Nghiên cứu, Tra cứu, Tái hiện, Triển khai, Sửa chữa, Bảo trì, Rà soát, Vận hành, Chưa rõ | Usage's kinds; step label “1 Loại”. |
 | Knowledge (the panel) | Kiến thức | The panel's name: "Mở Kiến thức". |
 | land, ship (never said) | gộp | |
 | Leave (a device) | Rời khỏi | |
@@ -232,6 +234,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | ticket (an outside work item) | phiếu | |
 | token (a custom API's sign-in token) | mã thông báo | "Lệnh lấy mã thông báo"; billable model tokens stay "token". |
 | token, OAuth, credential (never said) | đăng nhập, khóa | "token" appears only for billable model tokens, as English "tokens" does. |
+| turn (one answer a model serves) | lượt | “phục vụ được lượt này”. |
 | Turn on / Turn off | Bật / Tắt | |
 | unmerged work | công việc chưa gộp | What another computer still holds when it is removed. |
 | unsafe data reader | trình đọc dữ liệu không tin cậy | A crewmate that reads words anyone can write. |
