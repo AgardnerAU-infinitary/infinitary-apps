@@ -26,6 +26,8 @@ import {
   type Located,
   projectOf,
 } from "./changeContext";
+import { checkedOutBranch } from "./changePublication";
+import { declareRebuild, REBUILD_WORDS } from "./changeRebuild";
 import { declareCheckAction } from "./checkRepair";
 import {
   candidateHead,
@@ -159,12 +161,28 @@ export class CheckChangeTool {
         const current = this.currentChangeId(taskId);
         if (!current || input.change.trim() !== current) beside.push("change");
       }
-      for (const field of ["pull", "skipRules", ...DECLARATIONS, "absentChecks"] as const) {
+      for (const field of [
+        "pull",
+        "skipRules",
+        ...DECLARATIONS,
+        "absentChecks",
+        "rebuild",
+      ] as const) {
         if (input[field] !== undefined) beside.push(field);
       }
       if (beside.length)
         return `Batch declaration refused: send batch on its own, not beside ${beside.join(", ")}.`;
       return this.declareBatch(taskId, input.batch);
+    }
+    // A rebuild moves the change every later field would name, so it goes alone.
+    if (input.rebuild) {
+      const beside = (Object.keys(input) as (keyof CheckChangeInput)[]).filter(
+        (field) => field !== "rebuild" && input[field] !== undefined,
+      );
+      if (beside.length) return REBUILD_WORDS.beside(beside);
+      const rebuilt = await declareRebuild(this.context, taskId, input.rebuild);
+      if ("refused" in rebuilt) return rebuilt.refused;
+      return [rebuilt.moved, await this.checkForCrew(taskId)].join("\n");
     }
     // The reading names the change it is of (INF-1873): one of this task's
     // own changes (INF-2490). Naming another pull request's change makes it
@@ -454,7 +472,23 @@ export class CheckChangeTool {
     const mergedUnder =
       run.merged !== undefined && run.merged.pull.number === kept?.target.prNumber;
     const keptLine = kept && !mergedUnder ? keptApprovalLine(kept) : "";
-    return [declared, reading, keptLine].filter(Boolean).join("\n");
+    return [declared, reading, keptLine, await this.elsewhereLine(taskId)]
+      .filter(Boolean)
+      .join("\n");
+  }
+
+  /**
+   * INF-10458: a builder rebuilt its work on a new branch, and the readings
+   * went on naming the old branch's failures as the task's. A reading of the
+   * own change says so when the working copy has another branch checked out.
+   */
+  private async elsewhereLine(taskId: string): Promise<string> {
+    const record = this.options.tasks.get(taskId.trim());
+    if (!record?.branch || record.delivery?.checkTarget) return "";
+    const checkedOut = await checkedOutBranch(this.options, record).catch(() => undefined);
+    return checkedOut && checkedOut !== record.branch
+      ? REBUILD_WORDS.elsewhere(checkedOut, record.branch)
+      : "";
   }
 
   /** The id of the change this task currently reads, or undefined when none is recorded. */

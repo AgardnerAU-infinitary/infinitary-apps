@@ -397,6 +397,7 @@ export function startPlacedHome(options: {
         forgeFor,
         bringBranchHome: (taskId, strict, branch) => placed.bringBranchHome(taskId, strict, branch),
         checkedOut: (taskId) => placed.checkedOut(taskId),
+        adoptBranch: (taskId, from, to, restore) => placed.adoptBranch(taskId, from, to, restore),
         presentations: new ChangePresentations({
           tasks,
           mediaDir: (taskId) => crewmateCardPicturesDir(paths, taskId),
@@ -582,7 +583,8 @@ export function startPlacedHome(options: {
             taskId: string,
             input: import("@shared/changePresentation").OpenChangeInput,
           ) => delivery.publication.open(taskId, input),
-          checkChange: (taskId: string) => delivery.checkTool.checkForCrew(taskId),
+          checkChange: (taskId: string, input?: import("@shared/checkRepair").CheckChangeInput) =>
+            delivery.checkTool.checkForCrew(taskId, input),
         }
       : {}),
     ...(evidence

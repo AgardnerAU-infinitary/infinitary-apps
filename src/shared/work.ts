@@ -1657,6 +1657,23 @@ export const workOrders = {
     response: z.object({ kept: keptWorkSchema.nullable() }),
   },
   /**
+   * The task's work was rebuilt on `to`, the branch its working copy there
+   * has checked out (docs/forge.md, "A rebuild on a new branch"): the
+   * task's mark and its own remote move from `from` to `to`, and `from`
+   * stays as an ordinary branch. With `restore`, it undoes such a move the
+   * home did not record: `from` is the rebuilt branch still checked out.
+   * Sent only to a computer that lists `working-copy-adopt-branch`.
+   */
+  "inf:working-copy:adopt-branch": {
+    effect: "change",
+    request: ordered({
+      from: z.string().min(1).max(255),
+      to: z.string().min(1).max(255),
+      restore: z.boolean().optional(),
+    }),
+    response: doneSchema,
+  },
+  /**
    * Deletes the task's working copy there, once its kept work is at home:
    * `kept` names the commit the home holds, and must be the one the keep
    * answered; with null, nothing may be unmerged. `discard`: the person's

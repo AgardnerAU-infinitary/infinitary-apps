@@ -68,6 +68,8 @@ export function home(
     dir?: string;
     head?: string;
     checkedOut?: CheckedOut;
+    /** The computer's move of a placed task's branch mark, as the app wires it to that computer. */
+    adoptBranch?: (taskId: string, from: string, to: string, restore?: boolean) => Promise<void>;
     /** A declared fix's branch builds on the newest held version, as git reads it (combine.held.test.ts). */
     fixOnHeld?: boolean;
     /** The host, where a case needs one holding more than the pushed branch and the batch. */
@@ -93,6 +95,7 @@ export function home(
     forge,
     batches: () => batches,
     ...(where.checkedOut ? { checkedOut: where.checkedOut } : {}),
+    ...(where.adoptBranch ? { adoptBranch: where.adoptBranch } : {}),
   });
   seedProject(at.db, {
     id: REPO,

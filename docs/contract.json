@@ -138177,6 +138177,23 @@
                       "evidence"
                     ]
                   },
+                  "rebuild": {
+                    "type": "object",
+                    "properties": {
+                      "branch": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                      },
+                      "evidence": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "branch",
+                      "evidence"
+                    ]
+                  },
                   "diagnosis": {
                     "type": "object",
                     "properties": {
@@ -175940,6 +175957,62 @@
           },
           "required": [
             "kept"
+          ]
+        }
+      },
+      "inf:working-copy:adopt-branch": {
+        "effect": "change",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "orderId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "task": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "to": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "restore": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "orderId",
+                "task",
+                "from",
+                "to"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean",
+              "const": true
+            }
+          },
+          "required": [
+            "ok"
           ]
         }
       },

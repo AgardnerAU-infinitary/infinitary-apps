@@ -68,6 +68,7 @@ import type {
 import { completionAllowed, TerminalComputerList } from "../terminalStep/terminalComputers";
 import { fileFirstmateSteps } from "./firstmateSteps";
 import { decideValidation, recordValidation } from "./liveValidation";
+import { moveOwnBranch, type OwnBranchMove } from "./ownBranchMove";
 import { keptStepTag, stepWaits } from "./stepWaits";
 import { deliveryRetiredAtOrigin } from "./taskDeliveryRetire";
 import { TaskGraphRefusal } from "./taskGraph";
@@ -364,6 +365,11 @@ export class TaskDeliveries {
       ciFinishedAt: undefined,
       mainChecks: undefined,
     });
+  }
+
+  /** The builder rebuilt the task's work on another branch, which becomes its own (`moveOwnBranch`). */
+  moveOwnBranch(id: string, move: OwnBranchMove): void {
+    moveOwnBranch(this.writer, id, move);
   }
 
   /** The permission owner's typed records; no evidence or execution patch can travel with them. */

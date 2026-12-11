@@ -346,7 +346,7 @@ Idle slots are bounded per repository, in total and by age, and boot finishes an
 
 ### A task's branch
 
-A task's branch is named once, when its working copy is first made, and its record keeps that name from then on (`src/core/workspace/taskBranches.ts`).
+A task's branch is named once, when its working copy is first made, and its record keeps that name until its builder declares the work rebuilt on another branch, which takes the task's record, mark and remote (`src/core/workspace/taskBranches.ts`; `docs/forge.md`, "A rebuild on a new branch").
 The name starts with the words the first mate wrote as the task's `branch` when it filed or started it (`create_task`, `spawn_crewmate`, or `update_task` before the start), which the naming runbook's guide tells it how to write: the built-in says `inf/` and a few lowercase words saying what the work does, and a person's own turned-on copy of the runbook says what its words say (`docs/runbooks.md`, "Built-ins").
 A task with no written name starts with `inf/` and a slug of its title: Latin letters, accents dropped, and digits, lowercased and joined by hyphens, at most 48 characters cut at a hyphen, and the task's key when the title has none.
 The app adds a hyphen and a code from the task's id, its first four characters, and one more for as long as that name is taken: by a branch or a remote-tracking branch of the repository, or as the saved branch of another task of the same project, closed ones included.

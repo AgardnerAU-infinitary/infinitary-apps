@@ -70,6 +70,12 @@ export const CHECK_CHANGE_TOOL_DESCRIPTION = [
   "A merge past branch rules names its review on a card without presentation. A saved-story merge card gives presentation and omits review: pull selected the change. Otherwise put pull's review id in the merge effect; after says whether the task continues or closes.",
 ].join(" ");
 
+/** The rebuild parameter's own words (docs/forge.md, "A rebuild on a new branch"). */
+export const REBUILD_DECLARATION_DESCRIPTION = [
+  "When you rebuild this task's work on a new branch of your own, check it out and declare it here, on its own: it becomes the task's change, so readings, the merge card, the batch and reviews follow it.",
+  "The old branch is kept, never deleted. evidence says why the work moved.",
+].join(" ");
+
 /**
  * The batch parameter's own words. What each answer means, and what follows
  * it, is the batch-repair skill's, which the repair task's brief names and
@@ -516,6 +522,12 @@ export const CHECK_CHANGE_TOOL = crewmateTool({
           evidence: Type.String(),
         },
         { description: BATCH_DECLARATION_DESCRIPTION },
+      ),
+    ),
+    rebuild: Type.Optional(
+      Type.Object(
+        { branch: Type.String(), evidence: Type.String() },
+        { description: REBUILD_DECLARATION_DESCRIPTION },
       ),
     ),
   }),

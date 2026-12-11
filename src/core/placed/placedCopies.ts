@@ -140,6 +140,8 @@ const HAVE_MAX = 64;
 const WORKING_COPY_UNPUSHED = contractChange("working-copy-unpushed");
 /** A placed start uses the project's working branch (`working-branch-prepare.md`). */
 const WORKING_BRANCH_PREPARE = contractChange("working-branch-prepare");
+/** A working copy there moves the task's branch mark to a rebuilt branch (`working-copy-adopt-branch.md`). */
+const WORKING_COPY_ADOPT_BRANCH = contractChange("working-copy-adopt-branch");
 /** A review handoff reads the commits and paths since the reviewer's last read there (`review-since-read.md`). */
 const REVIEW_SINCE_READ = contractChange("review-since-read");
 /** A keep there saves always, a retire there discards, and files are checked there (`working-copy-shape.md`). */
@@ -662,6 +664,34 @@ export class PlacedCopies {
     if (!deviceId || !this.options.devices.inReach(deviceId) || !this.sendsCheckedOut(deviceId))
       return null;
     return this.checkoutAt(deviceId, taskId);
+  }
+
+  /**
+   * The task's work was rebuilt on `to`, which its working copy there has
+   * checked out: that computer moves the task's branch mark and own remote
+   * from `from` (`adoptTaskBranch`). Throws in words when that computer is
+   * out of reach or lacks the order.
+   */
+  async adoptBranchThere(taskId: string, from: string, to: string, restore = false): Promise<void> {
+    const deviceId = this.options.tasks.get(taskId)?.deviceId;
+    if (!deviceId) throw new Error("The task has no working copy on another computer.");
+    if (!this.options.devices.inReach(deviceId))
+      throw new Error("The computer holding the task's working copy is out of reach.");
+    if (!listsChange(this.options.devices.version(deviceId)?.changes, WORKING_COPY_ADOPT_BRANCH))
+      throw new Error(
+        "The computer holding the task's working copy needs an Infinitary update before it can move the task to another branch.",
+      );
+    await this.ask(deviceId, "inf:working-copy:adopt-branch", [
+      // Stamped per attempt: a computer answers an order id it already applied
+      // from memory, and the same move can be asked again after an undo.
+      {
+        orderId: `adopt-branch:${from}:${to}:${this.options.now()}`,
+        task: taskId,
+        from,
+        to,
+        ...(restore ? { restore } : {}),
+      },
+    ]);
   }
 
   /**

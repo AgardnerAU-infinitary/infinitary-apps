@@ -61,7 +61,10 @@ export function startHomeChangeDelivery({
   accountForge: ConstructorParameters<typeof GithubGatewayService>[0]["accountForge"];
   /** The standing directions, whose heard captain-origin rows a kept write may name as its yes. */
   directions: Pick<StandingDirections, "standing">;
-  placed: Pick<PlacedSessions, "copies" | "bringBranchHome" | "checkedOut" | "unpushed">;
+  placed: Pick<
+    PlacedSessions,
+    "copies" | "bringBranchHome" | "checkedOut" | "unpushed" | "adoptBranch"
+  >;
   paths: AppPaths;
   workspace: ChangeDeliveryOptions["workspace"];
   namingRule: () => ReturnType<Runbooks["naming"]>;
@@ -160,6 +163,7 @@ export function startHomeChangeDelivery({
     bringBranchHome: (taskId, strict, branch) => placed.bringBranchHome(taskId, strict, branch),
     checkedOut: (taskId) => placed.checkedOut(taskId),
     unpushed: (taskId, pushed) => placed.unpushed(taskId, pushed),
+    adoptBranch: (taskId, from, to, restore) => placed.adoptBranch(taskId, from, to, restore),
     verifyValidationEvidence: (taskId) =>
       later.supervisor().reportIntake.verifyValidationEvidence(taskId),
     proofDir: (taskId) => crewmateCardPicturesDir(paths, taskId),

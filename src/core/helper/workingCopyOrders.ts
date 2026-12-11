@@ -163,6 +163,12 @@ export async function workingCopyOrder<H extends CopyingConversation>(
           (request as WorkOrderRequest<"inf:working-copy:keep">)[0].always === true,
         );
         break;
+      case "inf:working-copy:adopt-branch": {
+        const [adopt] = request as WorkOrderRequest<"inf:working-copy:adopt-branch">;
+        await copies.adoptBranch(held.task, adopt.from, adopt.to, adopt.restore === true);
+        answer = { ok: true };
+        break;
+      }
       case "inf:working-copy:retire": {
         const [retire] = request as WorkOrderRequest<"inf:working-copy:retire">;
         if (retire.discard) {

@@ -288,11 +288,12 @@ export class MergeCardSteps {
       }
     }
 
-    // A branch renamed from the task's own would open a pull request that
-    // merges alone, outside its batch (INF-7081): it goes back under the
-    // task's branch name before any story is saved for it.
+    // Any branch but the task's own would open a pull request that merges
+    // alone, outside its batch: a renamed one goes back under the task's
+    // name (INF-7081), and a rebuilt one is declared first, before any
+    // story is saved for it.
     if (!local && branch && branch !== ownBranch) {
-      const renamed = await this.publication.renamedBranchRefusal(taskId, branch);
+      const renamed = await this.publication.batchBranchRefusal(taskId, branch);
       if (renamed) {
         const given = takeStory();
         if (given) await presentations.discardStaged(taskId, given);

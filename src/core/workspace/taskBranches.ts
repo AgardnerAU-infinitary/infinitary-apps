@@ -9,7 +9,8 @@ import { git } from "./git";
  * runbook's words, or `inf/` and a slug of its title when it wrote none,
  * followed by a short code from the task's id (`nameTaskBranch`). The name
  * is chosen once, when the task's working copy is first made, and the
- * record keeps it from then on.
+ * record keeps it until its builder declares the work rebuilt on another
+ * branch (`adoptTaskBranch`, docs/forge.md "A rebuild on a new branch").
  *
  * The repository says which task a branch belongs to with a per-branch git
  * setting, `branch.<name>.infinitaryTask=<task id>`, which git moves with a
@@ -178,6 +179,11 @@ export async function markTaskBranch(
   taskId: string,
 ): Promise<void> {
   await git(repoDir, ["config", `branch.${branch}.${MARK}`, taskId]);
+}
+
+/** Takes the task's mark off `branch`, which stays as an ordinary branch (`adoptTaskBranch`). */
+export async function unmarkTaskBranch(repoDir: string, branch: string): Promise<void> {
+  await git(repoDir, ["config", "--unset-all", `branch.${branch}.${MARK}`]);
 }
 
 /**

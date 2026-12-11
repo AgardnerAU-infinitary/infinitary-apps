@@ -127,6 +127,12 @@ export type ChangeDeliveryOptions = {
    */
   checkedOut?: (taskId: string) => Promise<CheckedOut | null>;
   /**
+   * Moves the task's branch mark and own remote to `to` in its working copy
+   * on another computer (`PlacedCopies.adoptBranchThere`); throws in words.
+   * Absent, a placed task's rebuild is refused.
+   */
+  adoptBranch?: (taskId: string, from: string, to: string, restore?: boolean) => Promise<void>;
+  /**
    * The commits the task's working copy on another computer holds past
    * `pushed` (`CrewMachines.unpushed`); absent, none are read there.
    */

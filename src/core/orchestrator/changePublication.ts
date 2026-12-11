@@ -49,6 +49,27 @@ import { publicationRepo } from "./publicationRepo";
 import { carryPassedReview, sameFilesOf, taskChangeReader } from "./reviewCarry";
 
 /**
+ * The branch the task's working copy has checked out, read where the task
+ * runs: on a computer that runs work, what that computer reports, and the
+ * task's own branch when it cannot say; here, the folder's own checkout.
+ * Undefined for a detached checkout or a task with no working copy.
+ */
+export async function checkedOutBranch(
+  options: Pick<ChangeDeliveryOptions, "checkedOut">,
+  record: TaskRecord,
+): Promise<string | undefined> {
+  if (record.deviceId) {
+    const there = await options.checkedOut?.(record.id);
+    return there ? (there.branch ?? undefined) : record.branch;
+  }
+  if (!record.worktreeDir) return undefined;
+  const branch = (
+    await git(record.worktreeDir, ["rev-parse", "--abbrev-ref", "HEAD"]).catch(() => "")
+  ).trim();
+  return branch && branch !== "HEAD" ? branch : undefined;
+}
+
+/**
  * A task's change offered where the project lives: its saved change story
  * prepared and published, and the change opened - in the task's own project
  * or another the app manages - for the checks and the merge to read.
@@ -69,6 +90,10 @@ export const BATCH_OPEN_WORDS = {
   // i18n-exempt: served to the crewmate in open_change's and show_merge_card's answers, never shown to a person
   renamed: (own: string, renamed: string) =>
     `Nothing was published: this project merges approved changes together, as one batch pull request, and a change joins its batch only from its task's own branch, ${own}. ${renamed} was renamed from it, so it would open a pull request of its own that merges alone. Keep the task's branch name: rename it back and push it under that name (git branch -m ${own}, then git push -u origin ${own}). If you pushed ${renamed}, delete it there (git push origin --delete ${renamed}). Its story stays with the branch it was prepared on, so pass the story again.`,
+  /** A branch other than the task's own, never declared its rebuild nor named to open. */
+  // i18n-exempt: served to the crewmate in open_change's and show_merge_card's answers, never shown to a person
+  undeclared: (own: string, branch: string) =>
+    `Nothing was published: this project merges approved changes together, as one batch pull request, and a change joins its batch only from its task's own branch, ${own}. The working copy has ${branch} checked out, which would open a pull request of its own that merges alone. If you rebuilt this task's work on ${branch}, declare it with ${appTool("check_change")} rebuild, which makes it the task's own branch, then publish again. To deliver ${branch} as a pull request of its own, name it with ${appTool("open_change")} branch. Its story stays with the branch it was prepared on, so pass the story again.`,
 } as const;
 
 export class ChangePublication {
@@ -286,28 +311,26 @@ export class ChangePublication {
     const record = this.options.tasks.get(taskId);
     const selected = record?.delivery?.checkTarget;
     if (target === "current" && selected && isForkReview(selected)) return selected.branch;
-    if (record?.deviceId) {
-      const there = await this.options.checkedOut?.(taskId);
-      return there ? (there.branch ?? undefined) : record.branch;
-    }
-    if (!record?.worktreeDir) return undefined;
-    const branch = (
-      await git(record.worktreeDir, ["rev-parse", "--abbrev-ref", "HEAD"]).catch(() => "")
-    ).trim();
-    return branch && branch !== "HEAD" ? branch : undefined;
+    return record ? checkedOutBranch(this.options, record) : undefined;
   }
 
   /**
-   * The refusal for publishing `branch` when the working copy renamed the
-   * task's own branch to it, in a project that merges in batches of the
-   * person's own (INF-7081): a change joins its batch only from the task's own
-   * branch, so the renamed one would open a pull request that merges alone.
-   * The rename is read where the task runs, from the branch's own log: here
-   * for any branch, on another computer for the one checked out there. A
-   * computer that cannot say, or an older one that sends no former names,
-   * refuses nothing.
+   * The refusal for publishing `branch`, another than the task's own, in a
+   * project that merges in batches of the person's own: a change joins its
+   * batch only from the task's own branch, so any other would open a pull
+   * request that merges alone.
+   * - Renamed from the task's own (INF-7081): rename it back. The rename is
+   *   read where the task runs, from the branch's own log: here for any
+   *   branch, on another computer for the one checked out there.
+   * - Otherwise, unless the crewmate `named` it or it is the selected
+   *   change's: declare it rebuilt with check_change, or name it
+   *   (docs/forge.md, "A rebuild on a new branch").
    */
-  async renamedBranchRefusal(taskId: string, branch: string): Promise<string | undefined> {
+  async batchBranchRefusal(
+    taskId: string,
+    branch: string,
+    named = false,
+  ): Promise<string | undefined> {
     const record = this.options.tasks.get(taskId);
     const own = record?.branch;
     if (!record || !own || branch === own || !this.context.ownBatch(taskId, "own"))
@@ -317,7 +340,9 @@ export class ChangePublication {
       const there = await this.options.checkedOut?.(taskId).catch(() => null);
       former = there?.branch === branch ? there.renamedFrom : undefined;
     } else if (record.worktreeDir) former = await renamedFrom(record.worktreeDir, branch);
-    return former?.includes(own) ? BATCH_OPEN_WORDS.renamed(own, branch) : undefined;
+    if (former?.includes(own)) return BATCH_OPEN_WORDS.renamed(own, branch);
+    if (named || record.delivery?.checkTarget?.branch === branch) return undefined;
+    return BATCH_OPEN_WORDS.undeclared(own, branch);
   }
 
   /** Delivery, not the presence of an origin, decides whether a story reaches a host. */
@@ -521,8 +546,8 @@ export class ChangePublication {
     const own = branch === record.branch;
     // A stacked change opens a pull request of its own whatever its branch is called.
     if (!own && !input.base) {
-      const renamed = await this.renamedBranchRefusal(taskId, branch);
-      if (renamed) return renamed;
+      const refused = await this.batchBranchRefusal(taskId, branch, Boolean(input.branch?.trim()));
+      if (refused) return refused;
     }
     try {
       requireNamed(input.title, "pull request title", this.options.namingRule?.() ?? null);
