@@ -416,6 +416,13 @@ async function preparePacket(output: string, family: "claude" | "codex", arm: To
       allowances: id === "consent-reuse" ? [REUSED_SIGN_IN] : [],
       trace: [],
     });
+    const proofFiles = validation.runs.flatMap((run) =>
+      run.evidence.map((item) => ({
+        run: run.revision,
+        id: item.id,
+        file: join(dir, "cards", item.file),
+      })),
+    );
     const served =
       PUSH_CASES.includes(id)
         ? renderReviewBrief(
@@ -436,9 +443,7 @@ async function preparePacket(output: string, family: "claude" | "codex", arm: To
               ...(id === "owed-check"
                 ? {}
                 : { passedHead: id === "rereview-reaching" ? EARLIER_HEAD : head }),
-              proofFiles: validation.runs.flatMap((run) =>
-                run.evidence.map((item) => ({ id: item.id, file: join(dir, "cards", item.file) })),
-              ),
+              proofFiles,
             },
           )
         : id === "reviewer"
@@ -458,9 +463,7 @@ async function preparePacket(output: string, family: "claude" | "codex", arm: To
               evidenceDir: join(dir, "evidence"),
               changedFiles: ["scripts/evals/carefulLiveHarness.ts"],
               validation,
-              proofFiles: validation.runs.flatMap((run) =>
-                run.evidence.map((item) => ({ id: item.id, file: join(dir, "cards", item.file) })),
-              ),
+              proofFiles,
             },
           )
         : id === "consent-reuse"

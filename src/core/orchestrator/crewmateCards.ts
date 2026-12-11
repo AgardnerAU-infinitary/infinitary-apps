@@ -27,7 +27,7 @@ import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
 import { forgePlace } from "@shared/forge";
 import { fixedHoldWords, overridePasses, softHoldWords } from "@shared/holds";
 import type { ValidationPermission } from "@shared/liveValidation";
-import { VALIDATION_GAPS_FIELD } from "@shared/liveValidation";
+import { runWithCarried, VALIDATION_GAPS_FIELD } from "@shared/liveValidation";
 import { mergeActionsOf } from "@shared/mergeHeld";
 import type { MergeReview } from "@shared/mergeReview";
 import { hostedPresentation } from "@shared/presentationDestination";
@@ -755,10 +755,11 @@ export class CrewmateCards {
             );
         }
         if (reviewedMerge) {
-          const proof = current.delivery?.liveValidation?.runs.at(-1);
-          if (proof)
+          const state = current.delivery?.liveValidation;
+          const proof = runWithCarried(state, state?.runs.at(-1));
+          if (proof.length)
             await verifyKeptValidationEvidence(
-              proof.evidence,
+              proof.flatMap((run) => run.evidence),
               crewmateCardPicturesDir(this.options.paths, task.id),
               task.id,
             );

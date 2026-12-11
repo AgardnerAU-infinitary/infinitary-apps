@@ -410,7 +410,7 @@ The host never infers a stop from a wait on the captain and keeps no round count
    The app defines no size scale and checks no size: sizes and reasons ride the finding's text.
    The builder's next report names its open review, that review's last verdict and the head it read (`review` on the `report` wake).
    When that report brings a new committed head, evidence revision or validation state, or follows the captain's answer on the reviewer's own card since its verdict, the host returns it directly to the same reviewer, once per assignment.
-   An effect's lifecycle records (started, succeeded, failed or unknown) are no new validation state, so they return nothing, while a new effect request, a new proof run and the captain's answer still return.
+   An effect's lifecycle records (started, succeeded, failed or unknown) are no new validation state, so they return nothing, while a new effect request, a new proof run and the captain's answer still return, except a run the proof read holds, which returns nothing at the version the reviewer already read unless an effect asked at that version waits for its clearance (`proofReadHold`).
    A report naming a check-back, or a turn's closing words while the builder's work still moves, returns nothing to the reviewer, even with a new commit, since its work still runs; the builder's next report without one returns its newest version once.
    So the builder puts progress in `note_progress` and reports a version ready without a check-back once it is committed, even while its own test run continues in the background (`REVIEW_HANDOFF_NEXT.fix`).
    After a findings verdict, an unchanged report returns too, once per verdict, as the builder's answer at the same version, and the reviewer records a verdict on it (INF-9867), except while the decision is the captain's: the verdict holds an ask-user finding, the reviewer's question card is up, the builder's merge card is, the captain's merge click came after the verdict, or the builder closed, and the builder restates that answer after the captain's answer; `needs_firstmate` beside it still wakes the first mate for work only it routes.
@@ -933,6 +933,8 @@ A reviewer runs neither the product nor the tests: it reads the captain's words,
 
 Before editing, the builder records `report.validation` with `kind: plan`.
 Each scenario has a stable identity, the captain's words it serves, required or supplementary importance, an action, expected result, adverse case, environment, completion signal and the actual product, service or device boundary the claim requires.
+The careful-change skill asks each scenario to name in `observedBy` the test, journey or manual step that observes it, so a plan says at the start which check reaches each claim, and no run goes to a proof read that could only say inconclusive (INF-11899 part F).
+A required scenario no check the builder can run reaches names no `observedBy`, and its gap goes to the captain with the plan, before code ("Required proof that cannot run" below).
 A plan revision compares its previous revision and gives a reason; difficulty never silently downgrades required proof.
 The builder runs the actual product, using the real service or device when that boundary changes and following the general validation resource consent rule above.
 The reviewer treats unconsented sensitive or costly access as a finding, while respecting task-long approval of what a check declares.
@@ -970,6 +972,12 @@ A `run` reports its unique identity, committed version, scenario revision, compl
 The builder records proof and starts or requests validation effects only from a clean working copy at the named committed version.
 Uncommitted edits cannot use the pre-change reproduction exception to skip code clearance.
 Pass and fail need execution and evidence; an untested observation names attempted alternatives and a reason.
+An observation of a scenario unchanged since an earlier run may be carried instead of restated: it is only `{scenario, carriedFrom}`, naming that run's evidence revision, and the record keeps a copy of the earlier observation marked `carriedFrom` while its evidence stays on the run that kept it (`observationEvidence`), so the record does not grow by the evidence again.
+A carried observation from a run that was itself carried names the run holding the evidence; carrying from a run that does not exist, or a scenario whose plan entry changed since that run, is refused with what passes.
+Whatever serves, shows or verifies a run's proof - the reviewer's brief, the merge card's rows and the kept-file checks - reads each run a carried observation names beside it (`runWithCarried`), and the reviewer judges a carried observation at its home run's version.
+A scenario's `observedBy` says how it is observed, not what it claims, so naming or changing it keeps carried proof, pending answers and effect starts (`sameScenario`).
+The host holds a run from the proof read while a required scenario in it is neither demonstrated live nor observed failing and has neither an accepted gap nor a gap request the captain's answer could still count for (`proofReadHold`, `currentGap`; a no-surface run is never held): acceptance names the builder, not the reviewer, as what is missing, so the idle ladder asks the first mate to start no review for it, an open review is not handed the run at the version it already read unless an effect asked at that version waits for its clearance, and the report's answer names each such scenario and what passes, observing it live or asking for its gap.
+Recording that gap request releases the hold, so a pending question to the captain does not stop the read.
 Go requires completed live proof of each required scenario; its observation has `result: pass`, `live: true` and `unproven: []`.
 `unproven` names missing proof within that scenario's claimed boundary; limits outside that boundary go in `reason`, not in a passed observation's `unproven` list.
 A real required gap stays recorded; never clear it merely to obtain go.
@@ -1001,7 +1009,7 @@ The reviewer's brief serves the record's current scenarios, scenario and state r
 A captain-granted gap exception or an effect request recorded after assignment permits re-review at the same commit and evidence revision; no duplicate run is needed.
 The state revision advances for changed validation facts and captain answers, not for reviewer judgments themselves nor an effect's lifecycle records (started, succeeded, failed or unknown).
 An old assignment cannot reuse its earlier typed judgment to accept changed facts.
-A new commit, including a check repair or an update from the default branch, keeps the proof already run when a review at that commit judges the earlier run and confirms its difference reaches none of the scenarios (`acceptedValidation`); a difference that reaches a scenario reruns only the scenarios it reaches, carrying the others' earlier observations and kept evidence into the new run.
+A new commit, including a check repair or an update from the default branch, keeps the proof already run when a review at that commit judges the earlier run and confirms its difference reaches none of the scenarios (`acceptedValidation`); a difference that reaches a scenario reruns only the scenarios it reaches, carrying the others by `carriedFrom` into the new run.
 A new commit with the same files as the version a review read keeps both the code review and the proof that review accepted, with no review at the new commit (`reviewSameFilesAt`, `sameFilesOf`): no scenario can tell the two versions apart.
 The same files means git reads the same tree id for both (`TaskDelivery.versionTrees`) and their change readings match, as after rewording, reordering or squashing commits.
 The tree alone is not enough: a squash made with `git reset --soft` onto a moved default branch keeps the reviewed tree but would undo that branch's newer work on merge, and its different change reading asks for a review as before.
@@ -1077,6 +1085,8 @@ Unrelated drafts remain the captain's to change; this reconciliation rule does n
 After safe alternatives fail, the builder first records a `run` at the current version and scenario revision with verdict `inconclusive` and the affected scenario `untested`, not live.
 That observation names the attempted alternatives, `missingCapability` and `reason`.
 Only then does the builder record a `request` of kind `gap`, matching that scenario, missing capability and reason in the latest run; a request before the run is refused.
+A planned gap is the exception: for a required scenario whose plan names no `observedBy`, the builder records the gap request with `planned: true` before any run or code, and asks with the plan; it binds to no run and no version, so the captain's click counts at whatever version the builder has reached, while the scenario stays the one the card showed and still names no observer.
+The host refuses a planned gap for a supplementary scenario or one that names `observedBy`, whose gap is asked from a run.
 The builder promptly asks through the same decision binding, giving the alternatives and their results, and ways to close the gap.
 Every gap of one version goes on one card: `validation_request` names one request and the rest in `gaps` (captain's INF-1824 plan).
 The builder addresses the captain as “you” in the gap record and its card, never “the captain”.

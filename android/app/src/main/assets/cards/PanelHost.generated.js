@@ -232194,7 +232194,13 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     resources: words$1.optional(),
     /** What one run of this check costs; an approval covers runs that fit it. */
-    cost: words$1.optional()
+    cost: words$1.optional(),
+    /**
+     * The test, journey or manual step that observes this scenario, named at
+     * plan time. Absent when no check the task can run reaches it: its gap
+     * goes to the captain with the plan, before code (a planned gap).
+     */
+    observedBy: words$1.optional()
   });
   const validationObservationSchema = object({
     scenario: id,
@@ -232207,6 +232213,10 @@ ${FRAME_KEYBOARD_SCRIPT}
     attempted: array(words$1).max(20),
     missingCapability: words$1.optional(),
     reason: words$1.optional()
+  });
+  const carriedObservationSchema = object({ scenario: id, carriedFrom: revision.min(1) }).strict();
+  const keptObservationSchema = validationObservationSchema.extend({
+    carriedFrom: revision.min(1).optional()
   });
   const validationEvidenceSourceSchema = object({
     id,
@@ -232237,7 +232247,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     completion: _enum(["complete", "interrupted", "unknown"]),
     verdict: validationVerdictSchema,
     reason: words$1,
-    observations: array(validationObservationSchema).max(100)
+    observations: array(union([validationObservationSchema, carriedObservationSchema])).max(100)
   };
   const validationRunInputSchema = object({
     ...runFields,
@@ -232245,6 +232255,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const validationRunSchema = object({
     ...runFields,
+    observations: array(keptObservationSchema).max(100),
     evidence: array(validationEvidenceSchema).max(32),
     revision,
     deviceId: string().nullable(),
@@ -232314,7 +232325,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     missingCapability: words$1,
     reason: words$1,
     alternatives: array(object({ attempted: words$1, result: words$1 })).min(1).max(20),
-    remedies: array(words$1).min(1).max(20)
+    remedies: array(words$1).min(1).max(20),
+    /**
+     * INF-11899 part F: asked with the plan, before any run, for a required
+     * scenario that names no `observedBy`. Not bound to a run or a version.
+     */
+    planned: boolean().optional()
   });
   const validationCheckSchema = object({
     kind: literal("check"),

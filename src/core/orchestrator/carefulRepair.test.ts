@@ -316,3 +316,136 @@ it.each(["none", "changed-work", "expired"] as const)(
     }
   },
 );
+
+it("shows a carried observation's evidence from the run that kept it on the repair's rows", () => {
+  // INF-11899 part F: a run carries an unchanged scenario by reference; its
+  // evidence stays on the earlier run, which the repair card reads too.
+  const db = freshDatabase();
+  try {
+    const tasks = new TaskService({ db, strict: true });
+    seedTask(tasks, {
+      id: TASK,
+      title: "Clarify the meter manual",
+      status: "idle",
+      repoId: "project",
+      branch: BRANCH,
+      shape: { kind: "fix", rigor_ask: "reviewed" },
+    });
+    const scenario = {
+      id: "manual-example",
+      source: "Clarify the meter manual.",
+      importance: "required" as const,
+      action: "Open the manual's example",
+      expected: "The example reads as the meter behaves.",
+      adverse: "A wrong reading is a failure.",
+      environment: "The running app",
+      signal: "The example matches the meter.",
+      boundary: "The running app",
+    };
+    const observed = {
+      scenario: scenario.id,
+      result: "pass" as const,
+      live: true,
+      actual: "The example matched the meter.",
+      evidence: ["recording"],
+      standIns: [],
+      unproven: [],
+      attempted: [],
+    };
+    const run = { kind: "run" as const, head: HEAD, scenarioRevision: 1, deviceId: null };
+    seedDelivery(tasks, TASK, {
+      prNumber: PR,
+      prBase: "main",
+      reviewSha: HEAD,
+      reviewVerdict: "pass",
+      completionOffers: [OFFER],
+      mergeAuthorization: standingApproval(),
+      liveValidation: {
+        scenarioRevision: 1,
+        scenarios: [scenario],
+        plans: [{ revision: 1, reason: "The manual's example.", scenarios: [scenario], at: 1 }],
+        runs: [
+          {
+            ...run,
+            id: "first",
+            revision: 1,
+            at: 2,
+            completion: "complete",
+            verdict: "go",
+            reason: "The example matched.",
+            observations: [observed],
+            evidence: [
+              {
+                id: "recording",
+                description: "The manual beside the meter",
+                digest: "a".repeat(64),
+                bytes: 10,
+                file: `${TASK}-recording.txt`,
+              },
+            ],
+          },
+          {
+            ...run,
+            id: "second",
+            revision: 2,
+            at: 3,
+            completion: "complete",
+            verdict: "go",
+            reason: "Nothing the example reads changed.",
+            observations: [{ ...observed, carriedFrom: 1 }],
+            evidence: [],
+          },
+        ],
+        reviews: [
+          {
+            kind: "review",
+            head: HEAD,
+            revision: 2,
+            code: "clear",
+            coverage: "complete",
+            coverageReason: "The scenario covers the manual.",
+            effects: [],
+            omitted: [],
+            verdict: "go",
+            reason: "The carried example still matches.",
+            reviewer: "reader",
+            scenarioRevision: 1,
+            at: 4,
+          },
+        ],
+        permissions: [],
+      },
+    });
+    recordCarefulApproval(tasks, tasks.get(TASK)!, OFFER, 21);
+    expect(currentCarefulApproval(tasks.get(TASK))?.proofRevision).toBe(2);
+    declareMergeRepair(
+      tasks,
+      TASK,
+      {
+        fromHead: HEAD,
+        toHead: NEXT,
+        newBase: BASE,
+        impact: "none",
+        changedPaths: [],
+        evidence: "Only a comment changed.",
+        validation: "Read the example against the manual.",
+      },
+      {
+        known: true,
+        toHeadHere: true,
+        baseInTo: true,
+        approvedPaths: ["docs/meter.md"],
+        repairedPaths: ["docs/meter.md"],
+      },
+      31,
+      undefined,
+      true,
+    );
+    const shown = carefulRepairValidation(tasks.get(TASK), NEXT);
+    expect(shown?.rows.map((row) => row.evidence.map((item) => item.description))).toEqual([
+      ["The manual beside the meter"],
+    ]);
+  } finally {
+    db.close();
+  }
+});

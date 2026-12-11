@@ -9,6 +9,8 @@ import { said, saidLine } from "@shared/i18n/said";
 import {
   acceptedValidation,
   type KeptValidationInput,
+  proofReadHold,
+  runWithCarried,
   validationRevision,
   validationStateRevision,
 } from "@shared/liveValidation";
@@ -245,9 +247,10 @@ export class Reviews {
           : undefined;
     const standing = standingOverride(builder.delivery, headSha);
     const proof = builder.delivery?.liveValidation?.runs.at(-1);
-    if (proof)
+    const proofRuns = runWithCarried(builder.delivery?.liveValidation, proof);
+    if (proofRuns.length)
       await verifyKeptValidationEvidence(
-        proof.evidence,
+        proofRuns.flatMap((run) => run.evidence),
         crewmateCardPicturesDir(this.options.paths, builder.id),
         builder.id,
       );
@@ -259,11 +262,14 @@ export class Reviews {
       return machines.sourceFile(device, builder.id, `proof-${name}`, file);
     };
     const proofFiles = await Promise.all(
-      (proof?.evidence ?? []).map(async (item) => ({
-        id: item.id,
-        file: await keptFile(item.file),
-        ...(item.posterFile ? { poster: await keptFile(item.posterFile) } : {}),
-      })),
+      proofRuns.flatMap((run) =>
+        run.evidence.map(async (item) => ({
+          run: run.revision,
+          id: item.id,
+          file: await keptFile(item.file),
+          ...(item.posterFile ? { poster: await keptFile(item.posterFile) } : {}),
+        })),
+      ),
     );
     const validation = builder.delivery?.liveValidation;
     const repair = await this.repairForReview(builder, headSha);
@@ -293,9 +299,10 @@ export class Reviews {
       validation: validation
         ? {
             ...validation,
-            runs: proof
-              ? [{ ...proof, evidence: proof.evidence.map(({ text: _text, ...item }) => item) }]
-              : [],
+            runs: proofRuns.map((run) => ({
+              ...run,
+              evidence: run.evidence.map(({ text: _text, ...item }) => item),
+            })),
           }
         : undefined,
     };
@@ -1274,6 +1281,25 @@ export class Reviews {
     // newest commit and evidence as its assignment without reading them.
     const unchanged =
       facts.headSha === read.head && revision === read.revision && state === read.stateRevision;
+    // INF-11899 part F: a new run at the version already read, which a read
+    // could only judge inconclusive, waits for the builder's observation or
+    // gap request; the report's receipt told the builder what passes. An
+    // effect asked at this version still goes: only the reviewer clears it,
+    // and the builder may need it to observe the held scenario.
+    const effectToClear = validation?.permissions.some(
+      (permission) =>
+        permission.request.kind === "effect" &&
+        permission.request.head === facts.headSha &&
+        (permission.state === "requested" || permission.state === "approved"),
+    );
+    if (
+      !answered &&
+      !effectToClear &&
+      facts.headSha === read.head &&
+      revision !== read.revision &&
+      proofReadHold(validation)
+    )
+      return "none";
     let once = `review-return:${review.id}:${facts.headSha}:${revision}:${state}${answered ? `:${answered.id}` : ""}`;
     if (!answered && unchanged) {
       const due = this.answerReturn(builder, true);

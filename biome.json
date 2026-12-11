@@ -482,6 +482,7 @@
         "!src/core/orchestrator/reviews.crewStop.test.ts",
         "!src/core/orchestrator/taskClose.children.test.ts",
         "!src/core/orchestrator/reviews.quiet.test.ts",
+        "!src/core/orchestrator/reviews.carried.test.ts",
         "!src/core/orchestrator/crewBrief.test.ts",
         "!src/core/orchestrator/firstmateAgent.actions.test.ts",
         "!src/core/orchestrator/firstmateAgent.addressWay.test.ts",

@@ -133806,6 +133806,11 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 4000
+                                },
+                                "observedBy": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 4000
                                 }
                               },
                               "required": [
@@ -133875,83 +133880,106 @@
                             "maxItems": 100,
                             "type": "array",
                             "items": {
-                              "type": "object",
-                              "properties": {
-                                "scenario": {
-                                  "type": "string",
-                                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
-                                },
-                                "result": {
-                                  "type": "string",
-                                  "enum": [
-                                    "pass",
-                                    "fail",
-                                    "untested"
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "scenario": {
+                                      "type": "string",
+                                      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+                                    },
+                                    "result": {
+                                      "type": "string",
+                                      "enum": [
+                                        "pass",
+                                        "fail",
+                                        "untested"
+                                      ]
+                                    },
+                                    "live": {
+                                      "type": "boolean"
+                                    },
+                                    "actual": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 4000
+                                    },
+                                    "evidence": {
+                                      "maxItems": 32,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+                                      }
+                                    },
+                                    "standIns": {
+                                      "maxItems": 20,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 4000
+                                      }
+                                    },
+                                    "unproven": {
+                                      "maxItems": 20,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 4000
+                                      }
+                                    },
+                                    "attempted": {
+                                      "maxItems": 20,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 4000
+                                      }
+                                    },
+                                    "missingCapability": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 4000
+                                    },
+                                    "reason": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 4000
+                                    }
+                                  },
+                                  "required": [
+                                    "scenario",
+                                    "result",
+                                    "live",
+                                    "actual",
+                                    "evidence",
+                                    "standIns",
+                                    "unproven",
+                                    "attempted"
                                   ]
                                 },
-                                "live": {
-                                  "type": "boolean"
-                                },
-                                "actual": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 4000
-                                },
-                                "evidence": {
-                                  "maxItems": 32,
-                                  "type": "array",
-                                  "items": {
-                                    "type": "string",
-                                    "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
-                                  }
-                                },
-                                "standIns": {
-                                  "maxItems": 20,
-                                  "type": "array",
-                                  "items": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 4000
-                                  }
-                                },
-                                "unproven": {
-                                  "maxItems": 20,
-                                  "type": "array",
-                                  "items": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 4000
-                                  }
-                                },
-                                "attempted": {
-                                  "maxItems": 20,
-                                  "type": "array",
-                                  "items": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 4000
-                                  }
-                                },
-                                "missingCapability": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 4000
-                                },
-                                "reason": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 4000
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "scenario": {
+                                      "type": "string",
+                                      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+                                    },
+                                    "carriedFrom": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "required": [
+                                    "scenario",
+                                    "carriedFrom"
+                                  ],
+                                  "additionalProperties": false
                                 }
-                              },
-                              "required": [
-                                "scenario",
-                                "result",
-                                "live",
-                                "actual",
-                                "evidence",
-                                "standIns",
-                                "unproven",
-                                "attempted"
                               ]
                             }
                           },
@@ -134403,6 +134431,9 @@
                                       "minLength": 1,
                                       "maxLength": 4000
                                     }
+                                  },
+                                  "planned": {
+                                    "type": "boolean"
                                   }
                                 },
                                 "required": [

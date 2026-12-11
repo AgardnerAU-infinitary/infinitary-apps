@@ -5,11 +5,14 @@ import {
   changedShownCheck,
   checkApproval,
   checkValidationRun,
+  currentGap,
   emptyValidation,
   type KeptValidationInput,
   LIVE_VALIDATION_WORDS,
   type LiveValidation,
   latestValidationRun,
+  plannedGap,
+  plannedGapProblem,
   sameCheckReach,
   sameScenario,
   scenariosOfRun,
@@ -217,14 +220,21 @@ export function recordValidation(
         fail(
           `head is ${input.head}, and this task's branch head is ${context.head}. Run validation on ${context.head} and send head ${context.head}.`,
         );
-      const problem = checkValidationRun(state, input);
+      const run = {
+        ...input,
+        observations: input.observations.map(
+          (item): ValidationObservation =>
+            "result" in item ? item : carryObservation(state, item, fail),
+        ),
+      };
+      const problem = checkValidationRun(state, run);
       if (problem) fail(problem);
-      const existing = state.runs.find((run) => run.id === input.id);
+      const existing = state.runs.find((item) => item.id === run.id);
       if (existing) {
-        const content = (run: typeof input) =>
+        const content = (kept: typeof run) =>
           JSON.stringify({
-            ...run,
-            evidence: run.evidence.map(({ id, digest, description, posterDigest }) => ({
+            ...kept,
+            evidence: kept.evidence.map(({ id, digest, description, posterDigest }) => ({
               id,
               digest,
               description,
@@ -238,14 +248,20 @@ export function recordValidation(
           checkApprovals: _approvals,
           ...recorded
         } = existing;
-        if (content(recorded) !== content(input))
+        if (content(recorded) !== content(run))
           fail("A run identity cannot be reused for changed evidence or observations.");
         return state;
       }
       const checkApprovals: string[] = [];
       for (const scenario of state.scenarios) {
-        const observation = input.observations.find((item) => item.scenario === scenario.id);
-        if (!scenario.resources || observation?.result === "untested") continue;
+        const observation = run.observations.find((item) => item.scenario === scenario.id);
+        // A carried observation ran under the approval its own run recorded.
+        if (
+          !scenario.resources ||
+          observation?.result === "untested" ||
+          observation?.carriedFrom !== undefined
+        )
+          continue;
         const approval = checkApproval(state, scenario, context.allowances);
         if (!approval)
           fail(
@@ -256,13 +272,13 @@ export function recordValidation(
       // INF-1824: an accepted gap ends only when its check runs and fails.
       for (const permission of state.permissions) {
         if (permission.state !== "approved" || permission.request.kind !== "gap") continue;
-        const observation = input.observations.find(
+        const observation = run.observations.find(
           (item) => item.scenario === permission.scenario.id,
         );
         if (observation?.result === "fail") permission.state = "expired";
       }
       state.runs.push({
-        ...input,
+        ...run,
         ...(checkApprovals.length ? { checkApprovals } : {}),
         revision: validationRevision(state) + 1,
         deviceId: context.deviceId,
@@ -428,6 +444,12 @@ export function recordValidation(
       if (request.kind === "gap") {
         if (acceptedGap(state, scenario.id))
           fail("You already accepted this check's gap, and it stays accepted; do not ask again.");
+        if (request.planned) {
+          const problem = plannedGapProblem(scenario);
+          if (problem) fail(problem);
+          state.permissions.push({ request, scenario, state: "requested", at: context.at });
+          break;
+        }
         const run = latestValidationRun(state);
         const observation = run?.observations.find((item) => item.scenario === request.scenario);
         if (
@@ -464,7 +486,7 @@ export function recordValidation(
       if (
         !permission ||
         permission.state !== "requested" ||
-        permission.request.head !== context.head ||
+        (permission.request.head !== context.head && !plannedGap(permission.request)) ||
         !context.decision
       )
         fail("Bind an open decision to a current unanswered request.");
@@ -577,6 +599,38 @@ export function recordValidation(
   return state;
 }
 
+/**
+ * INF-11899 part F: an unchanged scenario's observation carried from an
+ * earlier run by its revision. The copy names the run its evidence is kept
+ * on, the original one when that run carried it too.
+ */
+function carryObservation(
+  state: LiveValidation,
+  carried: { scenario: string; carriedFrom: number },
+  fail: (reason: string) => never,
+): ValidationObservation {
+  const source = state.runs.find((item) => item.revision === carried.carriedFrom);
+  if (!source)
+    fail(
+      // i18n-exempt: served only to crewmates as a report tool refusal
+      `carriedFrom ${carried.carriedFrom} names no recorded run; the recorded runs are ${state.runs.map((item) => item.revision).join(", ") || "none"}. Carry from one of them, or observe ${carried.scenario} in this run.`,
+    );
+  const earlier = source.observations.find((item) => item.scenario === carried.scenario);
+  const then = scenariosOfRun(state, source).find((item) => item.id === carried.scenario);
+  const now = state.scenarios.find((item) => item.id === carried.scenario);
+  if (!earlier || !then || !now)
+    fail(
+      // i18n-exempt: served only to crewmates as a report tool refusal
+      `Run ${source.revision} holds no observation of ${carried.scenario}; observe it in this run.`,
+    );
+  if (!sameScenario(then, now))
+    fail(
+      // i18n-exempt: served only to crewmates as a report tool refusal
+      `Scenario ${carried.scenario} changed since run ${source.revision} observed it (scenario revision ${source.scenarioRevision}, now ${state.scenarioRevision}), so its observation cannot be carried; observe it in this run.`,
+    );
+  return { ...earlier, carriedFrom: earlier.carriedFrom ?? source.revision };
+}
+
 export class StaleValidationDecisionError extends Error {}
 
 /**
@@ -630,10 +684,15 @@ export function decideValidation(
     if (accepting) {
       // INF-6250 finding 2: a yes to a check covers its later runs and
       // versions, so the version it was asked at does not bind the click; a
-      // crewmate keeps working while the card waits. Effects and gaps stay
-      // bound to one exact version: an effect others can see is reviewed at
-      // it, and a gap is the current run's.
-      if (permission.request.kind !== "check" && permission.request.head !== input.head)
+      // crewmate keeps working while the card waits. A planned gap, asked
+      // with the plan before any run, is likewise bound to no version. Other
+      // gaps and effects stay bound to one exact version: an effect others
+      // can see is reviewed at it, and a gap is the current run's.
+      if (
+        permission.request.kind !== "check" &&
+        !plannedGap(permission.request) &&
+        permission.request.head !== input.head
+      )
         throw new StaleValidationDecisionError(
           "The validation request's version changed; ask again.",
         );
@@ -798,24 +857,6 @@ function unresolvedWrite(
       previous.bodyDigest === write.bodyDigest
     );
   });
-}
-
-function currentGap(
-  state: LiveValidation,
-  permission: ValidationPermission,
-  head: string,
-): boolean {
-  if (permission.request.kind !== "gap") return false;
-  const run = latestValidationRun(state);
-  const observation = run?.observations.find((item) => item.scenario === permission.scenario.id);
-  return (
-    run?.head === head &&
-    run.scenarioRevision === state.scenarioRevision &&
-    run.verdict === "inconclusive" &&
-    observation?.result === "untested" &&
-    observation.missingCapability === permission.request.missingCapability &&
-    observation.reason === permission.request.reason
-  );
 }
 
 /** The latest review of this version, its current evidence and its current scenarios. */
