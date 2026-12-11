@@ -826,7 +826,12 @@ export class AxiChannel {
       const settled = await within(parked.work, deadline);
       if (settled === TIMEOUT) return { kind: "busy", command: parked.command };
       if (grant.parked.get(parkedKey) === parked) grant.parked.delete(parkedKey);
-      return { kind: "earlier", command: parked.command, answer: settled };
+      // A browser command refused only because the captain held the browser
+      // did nothing, and its words go stale once he returns control: this
+      // command runs in its place and reads who holds the browser now.
+      if (!(tool === BROWSER_COMMAND && "held" in settled && settled.held)) {
+        return { kind: "earlier", command: parked.command, answer: settled };
+      }
     }
     // Every answer and refusal speaks in the words the task's conversation names the app's tools in.
     const work: Promise<OpAnswer> = withAppToolWords(grant.appToolWords, () =>
