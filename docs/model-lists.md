@@ -92,7 +92,7 @@ Neither endpoint can be verified from here without the credentials Infinitary ne
 **The accepted cost:** in-app dead-default detection comes only from the Claude read; the CI check still covers Pi defaults.
 `CODEX_MODELS_CLIENT_VERSION` is pinned beside the Pi SDK version - review the two together.
 Codex answers the list as a client of the version asked would see it, leaving out every model whose `minimal_client_version` is newer.
-So the paired list request is Codex client version 0.169.0, at or above every served model's floor: GPT-6.2 Sol and Astra need 0.166.0, and an older version hides them even once Pi can run them.
+So the paired list request is Codex client version 0.177.0, at or above every served model's floor: GPT-6.3 Astra needs 0.177.0 and GPT-6.2 Sol and Astra need 0.166.0, and an older version hides them even once Pi can run them.
 The account-list safety rail still applies if a particular account does not serve a starter.
 Pi bundles GPT-6.1 Terra in its Codex catalog, so Terra starts in medium in place of GPT-6.1 Sol, which keeps high (captain, 2026-11-02: "it should replace 6.1 sol in the default medium bucket").
 Pi's Codex catalog leaves out GPT-5.5 and GPT-5.3 Codex Spark, which Pi reports always fail for ChatGPT accounts.

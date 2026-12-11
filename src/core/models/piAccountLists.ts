@@ -38,14 +38,14 @@ import type { CatalogReader, CatalogReadResult, ServedModel } from "./servedMode
  * The Codex client version the list is requested as. Codex's list endpoint
  * requires one, and its answer is the catalog a Codex client of that version
  * is offered; this is the version whose answer Infinitary was built against
- * (Codex CLI 0.169.0). The answer leaves out every model whose
+ * (Codex CLI 0.177.0). The answer leaves out every model whose
  * `minimal_client_version` is newer than the version asked as, so an old pin
- * hides a new model even once Pi can run it: GPT-6.2 Sol and Astra need
- * 0.166.0. It is pinned like the Pi SDK version in package.json - review
+ * hides a new model even once Pi can run it: GPT-6.3 Astra needs 0.177.0.
+ * It is pinned like the Pi SDK version in package.json - review
  * the two together, because Pi decides which listed ids Infinitary can
  * actually run.
  */
-export const CODEX_MODELS_CLIENT_VERSION = "0.169.0";
+export const CODEX_MODELS_CLIENT_VERSION = "0.177.0";
 
 export const CODEX_MODELS_URL = "https://chatgpt.com/backend-api/codex/models";
 export const GROK_MODELS_URL = "https://api.x.ai/v1/models";
