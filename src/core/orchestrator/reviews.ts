@@ -19,6 +19,7 @@ import type { RoundLines } from "@shared/provenance";
 import { REVIEW_VERDICT_OF_CODE, renderFinding } from "@shared/rigor";
 import { RISK_DIMENSIONS, RISK_WORDS } from "@shared/risk";
 import { shortTaskTitle } from "@shared/taskTitle";
+import type { SinceRead } from "@shared/work";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { keepAppToolMentions, renderKeptAppToolMentions } from "../axi/appToolWords";
 import { DeviceOutOfReachError } from "../connection/connection";
@@ -130,7 +131,11 @@ export class Reviews {
    * out (`checkedOutHead`), even when an older pull request already records
    * a different head (INF-288).
    */
-  async reviewFacts(builder: TaskRecord): Promise<ReviewBriefFacts> {
+  async reviewFacts(
+    builder: TaskRecord,
+    /** The version a reviewer conversation last read: the facts name the commits and paths since. */
+    since?: string,
+  ): Promise<ReviewBriefFacts> {
     // Only a pull request's page: a batched branch's compare page (INF-4196)
     // is no pull request, and the brief calls this one.
     const prUrl = builder.delivery?.prNumber !== undefined ? builder.delivery.prUrl : undefined;
@@ -141,6 +146,7 @@ export class Reviews {
     let changeReading: string | undefined;
     let filesTree: string | undefined;
     let lines: RoundLines | null | undefined;
+    let sinceRead: SinceRead | undefined;
     let evidenceDir: string;
     // The approved version the builder started on, named only where the read used it.
     let builtOn = this.options.tasks.graph.startedOn(builder);
@@ -163,8 +169,10 @@ export class Reviews {
         builtOn?.head,
         readingBases,
         true,
+        since,
       );
       ({ headSha, changedFiles, changeReading, filesTree } = read);
+      sinceRead = read.since;
       lines = read.changeLines;
       // Named only where that computer read from it: an older one reads from the default branch.
       builtOnHead = read.builtOn;
@@ -224,6 +232,10 @@ export class Reviews {
             readingBases,
           )
         : undefined;
+      sinceRead =
+        headSha && since && since !== headSha
+          ? ((await this.options.workspace.sinceRead(builder.repoDir, since, headSha)) ?? undefined)
+          : undefined;
       evidenceDir = crewmateEvidenceDir(this.options.paths, builder.id);
       // The reading above measured from the branch work goes into; the brief names the same ref.
       const working = builder.repoId
@@ -287,6 +299,7 @@ export class Reviews {
       builderReport: builder.outcome ?? "The builder has not reported yet.",
       evidenceDir,
       changedFiles,
+      ...(sinceRead ? { sinceRead } : {}),
       ...(changeReading ? { changeReading } : {}),
       ...(lines ? { changeLines: roundLinesOf(lines) } : {}),
       ...(filesTree ? { filesTree } : {}),

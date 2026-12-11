@@ -437,7 +437,7 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
     // INF-125 convergence, carried by the app since INF-993: the decided
     // history, and no verdict without a new proof pair.
     expect(brief).toContain(
-      "Every turn of yours carries what was decided so far on this change, when anything was, written by the app from the record: honor it, and do not re-report a finding the captain declined unless the current code genuinely introduces a new, materially different problem.",
+      "Your assignment carries what was decided so far on this change, when anything was, written by the app from the record, and a later handoff in this conversation carries what was decided since: honor it, and do not re-report a finding the captain declined unless the current code genuinely introduces a new, materially different problem.",
     );
     expect(brief).toContain(
       "A message with no changed head, evidence revision or validation state needs no verdict: never restate one. A builder's report the host returns to you at the same version is its answer to your findings and takes a verdict.",
@@ -1252,6 +1252,21 @@ describe("the basis section (Task B, captain F3 A)", () => {
     // A lone report is the answer and nothing else.
     expect(renderBasisSection({ ...facts, reports: reports.slice(1) })).toBe(
       renderBasisSection(facts),
+    );
+  });
+
+  // INF-11899's plan, part b: a review's basis names where the builder's reports are instead of
+  // copying them, since its review assignment carries the newest.
+  it("copies none of a reviewed builder's reports and names how many its record holds", () => {
+    const reports = [
+      { event_id: 11, text: "Full specification: stable external pager." },
+      { event_id: 12, text: facts.outcome },
+    ];
+    const section = briefText(basisSectionParts({ ...facts, reports }, "basis", false, true));
+    expect(section).not.toContain("Full specification: stable external pager.");
+    expect(section).not.toContain(facts.outcome);
+    expect(section).toContain(
+      "Its reports are on its record, 2 so far: your review assignment carries the newest as the builder's report. Read earlier ones with the tasks query, key FM3K-12, field reports, only when a finding turns on them.",
     );
   });
 

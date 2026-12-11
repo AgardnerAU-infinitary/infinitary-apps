@@ -63,6 +63,28 @@ export { type PlacedCardAnswer, placedCardAnswerSchema, placedCardSchema } from 
 export { placedSecretsSchema } from "./workSecrets";
 export { HANDOVER_FILE_NAME, type HandoverFile, handoverFileSchema } from "./workTools";
 
+/** The most commits and paths a since-read names; the counts say how many there were. */
+export const SINCE_READ_COMMITS = 50;
+export const SINCE_READ_PATHS = 300;
+
+/**
+ * The commits and paths between the version a reviewer conversation last
+ * read and the head it is assigned now (`review-since-read.md`): newest
+ * commit first, each with its subject. A `from` the head does not build on,
+ * such as after a rebase, names neither.
+ */
+export const sinceReadSchema = z.object({
+  from: commitSchema,
+  ancestor: z.boolean(),
+  commits: z
+    .array(z.object({ sha: commitSchema, subject: z.string().max(300) }))
+    .max(SINCE_READ_COMMITS),
+  commitCount: z.number().int().nonnegative(),
+  paths: z.array(z.string()).max(SINCE_READ_PATHS),
+  pathCount: z.number().int().nonnegative(),
+});
+export type SinceRead = z.infer<typeof sinceReadSchema>;
+
 /**
  * A crewmate's conversation held on a computer that runs work (piece 8,
  * docs/helper.md "Holding a conversation"), as the shapes both sides of the
@@ -1447,6 +1469,12 @@ export const workOrders = {
          * older computer never receives it.
          */
         workingBranch: z.string().min(1).max(250).optional(),
+        /**
+         * The version a reviewer conversation last read: the answer names the
+         * commits and paths since it (`review-since-read.md`). An older
+         * computer never receives it.
+         */
+        since: commitSchema.optional(),
       }),
     ]),
     response: z.object({
@@ -1502,6 +1530,8 @@ export const workOrders = {
         .string()
         .regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/)
         .optional(),
+      /** The commits and paths since the order's `since`; absent when it named none or could not be read. */
+      since: sinceReadSchema.optional(),
     }),
   },
   /**

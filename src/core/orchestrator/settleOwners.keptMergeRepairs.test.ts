@@ -1051,6 +1051,23 @@ describe("CrewSupervisor", () => {
       expect(harness.reviewer.promptCalls).toHaveLength(1);
     });
 
+    // INF-11899's plan, part b, reaches only a review's brief: an assessment's
+    // brief carries no builder's report, so its basis keeps the builder's own.
+    it("keeps the builder's report in a repair assessment's basis", async () => {
+      const harness = await kept();
+      const report = "Intent: ship the meter. Committed the rounding fix with its test.";
+      harness.tasks.turns.recordReport(harness.taskId, { text: report });
+      await repairTurn(harness, async () => {
+        harness.forge.headSha = REPAIRED;
+        await harness.declare(repair("unknown"));
+      });
+      await vi.waitFor(() => expect(harness.reviewer.promptCalls).toHaveLength(1));
+      const brief = harness.reviewer.promptCalls[0] ?? "";
+      expect(brief).toContain(`Its report - the final answer it recorded:\n${report}`);
+      expect(brief).not.toContain("your review assignment carries the newest");
+      await harness.supervisor.disposeAll();
+    });
+
     it("ends the kept approval with a hold when the assessment finds the work changed, and tells the builder once", async () => {
       const harness = await assessed();
       const builderPrompts = harness.crewmate.promptCalls.length;

@@ -16,6 +16,7 @@ import type { FoldToTell } from "./crewFolds";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewTurn } from "./crewTurn";
 import type { WakeWithdrawn } from "./reportWakes";
+import type { ReviewRead } from "./reviewHandoff";
 import type { ModelWaitCause } from "./taskMoves";
 
 /**
@@ -376,6 +377,13 @@ export type TaskRuntime = {
    */
   heldAssignment?: HeldDirections;
   heldPending?: HeldDirections;
+  /**
+   * What a reviewer conversation read of its assignment, held the same way
+   * (INF-11899's plan, part b): once its session read it, a later turn of the
+   * same conversation is served only what changed since (`renderReviewHandoff`).
+   * A conversation that started over, folded or was compacted holds none.
+   */
+  heldReview?: HeldDirections & { review: ReviewRead };
   /** A fold of this conversation its next input still tells (`crewFolds.ts`). */
   fold?: FoldToTell;
   /** The fold line steered into the running turn, which a turn's end never hands back as guidance. */

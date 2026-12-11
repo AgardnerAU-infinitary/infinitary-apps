@@ -1096,6 +1096,7 @@ export function basisSectionParts(
   facts: BasisBriefFacts,
   source: "basis" | "origin" | "replacement" = "basis",
   builder = true,
+  reviewer = false,
 ): BriefPart[] {
   const { taskId } = facts;
   const report = (eventId: number, text: string): BriefPart =>
@@ -1114,9 +1115,21 @@ export function basisSectionParts(
   }
   const builderBasis = source === "basis" && builder;
   if (builderBasis && facts.carried?.length) lines.push("", APPROVAL_WORDS_LEAD, ...facts.carried);
-  // The latest report is the outcome; the ones before it are history.
+  // A review's basis is the builder it reads, whose newest report its review
+  // assignment carries: the brief names where the rest are, so a conversation
+  // that starts over never reads them all again (INF-11899's plan, part b). A
+  // repair assessment's assignment carries no builder's report, so it keeps them.
+  const reviewBasis = source === "basis" && reviewer;
   const latest = facts.reports?.at(-1);
-  if (facts.outcome) {
+  if (reviewBasis && facts.reports?.length) {
+    lines.push(
+      "",
+      // i18n-exempt: served to the reviewer crewmate in its brief, stays English
+      `Its reports are on its record, ${facts.reports.length} so far: your review assignment carries the newest as the builder's report. Read earlier ones with the ${appTool("tasks")} query, key ${facts.key}, field reports, only when a finding turns on them.`,
+    );
+  }
+  // The latest report is the outcome; the ones before it are history.
+  if (facts.outcome && !reviewBasis) {
     lines.push(
       "",
       "Its report - the final answer it recorded:",
@@ -1125,7 +1138,7 @@ export function basisSectionParts(
   }
   if (facts.result) lines.push("", RESULT_WORDS, resultText(facts.result));
   const earlier = latest?.text === facts.outcome ? facts.reports?.slice(0, -1) : facts.reports;
-  if (earlier?.length) {
+  if (earlier?.length && !reviewBasis) {
     lines.push(
       "",
       "Its earlier reports in chronological order (history, not additional approval):",
@@ -1196,7 +1209,7 @@ export function basisSectionParts(
     );
   }
   if (!builderBasis && facts.carried?.length) lines.push("", BRIEF_CARRIED_LEAD, ...facts.carried);
-  if (!facts.userWords && !facts.outcome && !facts.card && !facts.cardFile) {
+  if (!facts.userWords && !facts.outcome && !facts.card && !facts.cardFile && !reviewBasis) {
     lines.push("", `Read it with the ${appTool("tasks")} query, key ${facts.key}.`);
   }
   // An unsafe data reader's choice, answers and replies sit inline between reader-data marks.

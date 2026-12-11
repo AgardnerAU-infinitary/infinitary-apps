@@ -108,4 +108,19 @@ describe("a placed start from the working branch", () => {
     await placed.revision("device-1", "t-staged", head);
     expect(sent).toEqual([[{ task: "t-staged", headSha: head }]]);
   });
+
+  // INF-11899's plan, part b: a review handoff asks the computer that runs the builder for the
+  // commits since the reviewer's last read; one on an older build is not asked, and the
+  // handoff names the git commands instead.
+  it("sends the version a reviewer last read only to a computer that lists the change", async () => {
+    const read = "b".repeat(40);
+    const newer = copies(["review-since-read"], null, reading);
+    await newer.placed.revision("device-1", "t-staged", head, undefined, undefined, true, read);
+    expect(newer.sent).toEqual([
+      [{ task: "t-staged", headSha: head, freshReading: true, since: read }],
+    ]);
+    const older = copies([], null, reading);
+    await older.placed.revision("device-1", "t-staged", head, undefined, undefined, true, read);
+    expect(older.sent).toEqual([[{ task: "t-staged", headSha: head, freshReading: true }]]);
+  });
 });

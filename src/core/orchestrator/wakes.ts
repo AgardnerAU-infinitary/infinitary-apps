@@ -649,6 +649,12 @@ export function innerKindOf(facts: WakeFacts | undefined): WakeFacts["kind"] | u
   return inner ? innerKindOf(inner) : facts?.kind;
 }
 
+/** The message a row carries under every wrapper a send put on it. */
+export function innerFactsOf(facts: WakeFacts | undefined): WakeFacts | undefined {
+  const inner = wrappedOf(facts);
+  return inner ? innerFactsOf(inner) : facts;
+}
+
 /**
  * The message one wrapper a send puts on a lane row carries - its guidance mark, its pictures, a
  * tracked answer's request or cancellation - if it carries one; `guidanceOf` and `innerKindOf`

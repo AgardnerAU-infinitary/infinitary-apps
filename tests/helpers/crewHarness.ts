@@ -531,6 +531,8 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     changeLines: vi.fn(
       async () => null as import("@core/workspace/workspaceService").ChangeLineCount | null,
     ),
+    // Reads no commits: a handoff then names the git commands that list them.
+    sinceRead: vi.fn(async () => null as import("@shared/work").SinceRead | null),
   } as unknown as WorkspaceService;
   // Wired as the app wires its home workspace (src/core/services.ts): the branch a task's work goes into.
   const realWorkspace = extras.realWorkspace

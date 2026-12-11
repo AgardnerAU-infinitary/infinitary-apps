@@ -175244,6 +175244,10 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 250
+                },
+                "since": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{40}(?:[0-9a-f]{24})?$"
                 }
               },
               "required": [
@@ -175419,6 +175423,64 @@
             "filesTree": {
               "type": "string",
               "pattern": "^[0-9a-f]{40}(?:[0-9a-f]{24})?$"
+            },
+            "since": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{40}(?:[0-9a-f]{24})?$"
+                },
+                "ancestor": {
+                  "type": "boolean"
+                },
+                "commits": {
+                  "maxItems": 50,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "sha": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{40}(?:[0-9a-f]{24})?$"
+                      },
+                      "subject": {
+                        "type": "string",
+                        "maxLength": 300
+                      }
+                    },
+                    "required": [
+                      "sha",
+                      "subject"
+                    ]
+                  }
+                },
+                "commitCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "paths": {
+                  "maxItems": 300,
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "pathCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "from",
+                "ancestor",
+                "commits",
+                "commitCount",
+                "paths",
+                "pathCount"
+              ]
             }
           },
           "required": [

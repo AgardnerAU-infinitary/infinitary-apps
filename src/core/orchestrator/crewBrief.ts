@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { AttachmentRef } from "@shared/attachments";
 import { alreadyAllowedWords } from "@shared/captainAllowances";
 import type { TurnImage } from "@shared/cards";
+import { isRepairAssessment } from "@shared/checkRepair";
 import { hasChangeRequests } from "@shared/forge";
 import { inheritedOverrideWords } from "@shared/holds";
 import { NO_POLICY } from "@shared/managedPolicy";
@@ -606,6 +607,7 @@ export class CrewBrief {
             withWords === base ? facts : { ...facts, carried: undefined },
             "basis",
             builder,
+            !builder && !isRepairAssessment(record?.shape),
           ),
         );
         base = withWords;

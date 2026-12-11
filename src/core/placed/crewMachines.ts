@@ -360,6 +360,8 @@ export type CrewMachines = {
     batchBases?: readonly string[],
     /** The reading is compared with another, so the default branch is brought up to date first. */
     freshReading?: boolean,
+    /** The version a reviewer conversation last read: the answer names the commits and paths since. */
+    since?: string,
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">>;
   /**
    * Whether the computer takes a task with no project (`speaksSeed`); absent

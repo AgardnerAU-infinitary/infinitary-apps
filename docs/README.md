@@ -27,6 +27,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `task-capture.md`: every captain ask lands in a task, and answer delivery.
 - `report-sort.md`: the whose-turn rule, sorting a crewmate's report from typed state and the idle ladder.
 - `inbox.md`: the durable inbox every steer and wake rides.
+- `review-handoffs.md`: what a reviewer is served each round: the whole assignment once per conversation, then only what changed since its last read.
 - `routing.md`: how a crewmate's model is chosen.
 - `kind-classifier.md`: the kind classifier behind model levels.
 - `decision-models.md`: the models that make the first mate's decisions.

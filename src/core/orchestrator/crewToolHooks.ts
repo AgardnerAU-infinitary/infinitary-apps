@@ -581,6 +581,7 @@ export class CrewToolHooks {
         // The directions it read stay held until a fold (INF-2599).
         task.directions = heardDirections(task.directions, event);
         task.heldAssignment = heardDirections(task.heldAssignment, event);
+        task.heldReview = heardDirections(task.heldReview, event);
         task.heldPending = heardDirections(task.heldPending, event);
         // A fold is told on the next input, until its session reads it.
         this.core.sessions.hearFold(task, event);

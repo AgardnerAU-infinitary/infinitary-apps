@@ -278,11 +278,18 @@ export class CrewTurns {
       // turn carries them only when its conversation does not hold the
       // current set (`crewDirections.ts`).
       const directions = directionsFor(this.core, task.id, task);
-      const current = await this.core.refreshReview(task, ids);
+      // What this very conversation read of its assignment, while it still holds it.
+      const heldReview =
+        foldsHeard &&
+        task.heldReview?.read === true &&
+        task.heldReview.conversation === task.session?.sessionId
+          ? task.heldReview.review
+          : undefined;
+      const current = await this.core.refreshReview(task, ids, heldReview);
       const assignment =
-        current &&
-        servesDirections(task.heldAssignment, task.session?.sessionId, current, foldsHeard)
-          ? current
+        current?.text &&
+        servesDirections(task.heldAssignment, task.session?.sessionId, current.text, foldsHeard)
+          ? current.text
           : undefined;
       // A limit saved while the review refreshed counts too: nothing is handed over yet.
       if (boundLeftOut(this.core, task.id, task.accountId)) throw new UseOnRefusal(task.id);
@@ -320,6 +327,12 @@ export class CrewTurns {
         task.directions = handedDirections(conversation, directions, served);
       if (assignment && conversation)
         task.heldAssignment = handedDirections(conversation, assignment, served);
+      // The brief or assignment this turn serves becomes what the conversation read, once it reads it.
+      if (current?.read && conversation && (assignment || !current.text))
+        task.heldReview = {
+          ...handedDirections(conversation, assignment ?? "", served),
+          review: current.read,
+        };
       if (pending && conversation)
         task.heldPending = handedDirections(conversation, pending, served);
       if (fold && task.fold) task.fold = handedFold(task.fold, served);
