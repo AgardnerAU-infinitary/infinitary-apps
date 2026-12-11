@@ -1,5 +1,5 @@
 import { isCustomApiProvider } from "@shared/customApi";
-import { englishOf, said } from "@shared/i18n/said";
+import { englishOf, type Said, said } from "@shared/i18n/said";
 import { offeringKey } from "@shared/modelSlots";
 import type { PlacementWait } from "@shared/placement";
 import { levelDefaultReasoning } from "@shared/routingPolicy";
@@ -114,7 +114,7 @@ export class ModelReroutes {
   /** Tasks whose Use on wait was said since they last opened or moved (`firstUseOnWait`). */
   private readonly useOnSaid = new Set<string>();
   /** What each task's newest wait for a model said (`modelWaitWords`). */
-  private readonly waitWords = new Map<string, ReturnType<typeof said>>();
+  private readonly waitWords = new Map<string, Said>();
   /**
    * Why each task waits for a model (`modelWaitCause`): no other model can
    * take it, its computer must be updated first, or this Mac's accounts have
