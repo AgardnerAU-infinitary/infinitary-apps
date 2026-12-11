@@ -109,6 +109,14 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "an answer over 1 MiB is refused and the address is named unreadable, which fails closed; a longer block list splits across drop-in files on the computer",
     ),
   },
+  "src/shared/actionGate.ts": {
+    GATE_INPUT_MAX: physical(
+      "100,000 characters fits beside the rest of the review question in a 64,000-token window, the smallest among the default decision models; a longer call is marked cut, the reviewer is not asked and it runs only on the captain's yes",
+    ),
+    GATE_CALL_MAX: physical(
+      "the window's card frame (524,288 characters): a consent card draws the input whole, so a longer one could never open, and a stop that keeps it leaves a task's record far within one 64 MiB connection frame; a longer call is stopped, a card naming it is refused with words saying why, and a card that would still not open with the call drawn is refused as every oversized card is",
+    ),
+  },
   "src/shared/approvalMode.ts": {
     AUTO_REVIEW_RULES_MAX: physical(
       "Claude's client takes the review rules on its command line, which Windows caps at 32,767 characters; merged rules past 64 in a list are never cut, which would loosen the review: Automatic review is not allowed instead, and the administrator trims their rules",
@@ -338,6 +346,16 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     // Holds the longest order PACKAGE_ORDER_PASSWORD_MAX allows, each character written as six bytes.
     SECRET_ORDER_MAX_BYTES: physical(
       "a longer credential order is refused before it is written, and the update says it could not update",
+    ),
+  },
+  "src/core/claude/claudeActionGate.ts": {
+    KEPT_VERDICTS_MAX: physical(
+      "the oldest call's verdict drops; if the client still asks about that call, the gate decides it again",
+    ),
+  },
+  "src/core/decisions/actionReview.ts": {
+    ACTION_REVIEW_LIMITS: physical(
+      "each fact is cut to fit one decision question, the transcript from its oldest end; the reviewer reads what is left",
     ),
   },
   "src/core/decisions/correctionSources.ts": {

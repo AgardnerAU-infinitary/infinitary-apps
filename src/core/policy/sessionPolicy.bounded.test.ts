@@ -20,8 +20,9 @@ import { approvalModelRefusal, sessionPolicy } from "./sessionPolicy";
  * only runbooks the home sent, and it is refused while the home sent one
  * the computer's policy keeps off, or named none while that policy locks
  * one off. A crewmate on a model other than Claude's is refused exactly while
- * the computer's own policy keeps Full access out, whatever the home sent,
- * since only Claude's client enforces a stricter mode itself.
+ * the computer's own policy keeps Full access out and its home has no action
+ * gate to ask, whatever the home sent, since then only Claude's client
+ * enforces a stricter mode itself (docs/action-gate.md).
  *
  * A bounded check on the real function: every sent mode with and without
  * review rules, every sent set of three runbooks (one of each source) or
@@ -104,8 +105,12 @@ describe("a session's approval and runbooks under its computer's own policy", ()
                 const where = JSON.stringify({ sent, own });
 
                 const fullKeptOut = allowed !== null && !allowed.includes("full");
-                expect(approvalModelRefusal("claude", own), where).toBeUndefined();
-                expect(approvalModelRefusal("pi", own) !== undefined, where).toBe(fullKeptOut);
+                for (const gated of [false, true]) {
+                  expect(approvalModelRefusal("claude", own, gated), where).toBeUndefined();
+                  expect(approvalModelRefusal("pi", own, gated) !== undefined, where).toBe(
+                    fullKeptOut && !gated,
+                  );
+                }
 
                 const sentMode = approval?.mode ?? "full";
                 const rules = union(approval?.autoReview ?? NO_POLICY.autoReview, ownRules);

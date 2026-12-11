@@ -867,6 +867,7 @@ describe("ipc contract", () => {
    */
   it("lets a computer that runs work ask only the work requests", () => {
     expect([...WORK_INVOKE_CHANNELS].sort()).toEqual([
+      "inf:work:action-gate",
       "inf:work:ask-integrations-ahead",
       "inf:work:browser",
       "inf:work:browser-event",

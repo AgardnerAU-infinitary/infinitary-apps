@@ -227,6 +227,20 @@ describe("a computer's own policy on a session's approval and runbooks", () => {
     expect(api.requests.length).toBe(asked + 1);
   });
 
+  // INF-10838: a home with the action gate decides each call of a crewmate on any model.
+  it("opens a crewmate on another model under its own stricter policy when the home decides its calls through the action gate", async () => {
+    vi.stubEnv("HOME", scratchDir("infinitary-policy-computer-"));
+    const policy: EffectivePolicy = { ...NO_POLICY, allowedApprovalModes: ["ask"] };
+    const at = await placed({ homeChanges: ["action-gate"], policy: () => policy });
+    await open(at);
+    const opened = at.opened.at(-1);
+    expect(opened?.approval?.()).toEqual({ mode: "ask" });
+    expect(opened?.actionGate).toBeTypeOf("function");
+    const asked = api.requests.length;
+    await at.order("inf:session:prompt", [{ orderId: "rows:gated", task: TASK, text: "Go." }]);
+    await expect.poll(() => api.requests.length, { timeout: 5_000 }).toBeGreaterThan(asked);
+  });
+
   it("refuses a runbook the home served that its own policy keeps off, and opens with it once the lock is gone", async () => {
     vi.stubEnv("HOME", scratchDir("infinitary-policy-computer-"));
     let policy: EffectivePolicy = { ...NO_POLICY, runbooks: { "team-deploys": false } };

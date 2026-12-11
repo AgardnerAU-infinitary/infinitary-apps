@@ -1,6 +1,7 @@
 import { rm } from "node:fs/promises";
 import { basename, dirname, extname } from "node:path";
 import { isDeepStrictEqual } from "node:util";
+import { allowanceOfferOf } from "@shared/captainAllowances";
 import { cardPictureFiles } from "@shared/cardPictures";
 import {
   type Card,
@@ -78,7 +79,7 @@ import { crewmateCardId, ownCardId, ownCardShown } from "./cardEmit";
 import type { CardService } from "./cardService";
 import { escapeCardText } from "./cardText";
 import type { CardCaller } from "./cardThreads";
-import { allowsRefusal, standingAction, standingRefusal, standingStrip } from "./cardYeses";
+import { allowsStop, standingAction, standingRefusal, standingStrip, yesStrip } from "./cardYeses";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { manualHoldWords } from "./deliveryWakes";
@@ -91,7 +92,7 @@ import {
 import { type MergeCardWalk, mergeCardAnswer } from "./mergeCardSteps";
 import { planCardBody } from "./planPartsStrip";
 import { checkPlanDeclaration, keepPlanSteps, type PlanEventCheck } from "./planStarts";
-import { allowsStrip, skipRulesStrip, writeAskStrip } from "./requestStrips";
+import { skipRulesStrip, writeAskStrip } from "./requestStrips";
 import type { MergeBehind } from "./settleCardFacts";
 import type { SettleOwners } from "./settleOwners";
 import { contributionStatusLine, pendingMergeLine } from "./settleWords";
@@ -557,7 +558,7 @@ export class CrewmateCards {
     checkedHead?: string,
     presentationChecked?: { revision: number; head: string },
   ): string | Promise<string> {
-    if (input.allows) allowsRefusal(input);
+    const stopped = allowsStop(input, () => this.options.tasks.timeline(task.id));
     const asked = mergeOf(input.actions);
     // The version a card shows: its saved story's, once the story is read
     // (the call that names a presentation comes back here with it).
@@ -929,13 +930,7 @@ export class CrewmateCards {
           )
         : "") +
       (input.standing ? standingStrip(input.standing.covers) : "") +
-      (input.allows
-        ? allowsStrip(
-            shown.actions.find((action) => action.id === input.allows?.action)?.label ??
-              input.allows.action,
-            input.allows.covers,
-          )
-        : "");
+      (input.allows ? yesStrip(shown.actions, input.allows, stopped) : "");
     // What changed since the captain's last merge card (INF-3715): the app
     // hands the crewmate the facts in the answer, and draws its label naming
     // the captain's last act there, with the crewmate's own summary under
@@ -1004,9 +999,7 @@ export class CrewmateCards {
       this.options.tasks.delivery.offerAllowance(
         task.id,
         id,
-        input.allows && allowsOffer
-          ? { offer: allowsOffer, action: input.allows.action, covers: input.allows.covers.trim() }
-          : undefined,
+        allowanceOfferOf(input.allows, allowsOffer),
       );
       if (input.validationDecision) {
         const offered = this.host.cards.get(id);

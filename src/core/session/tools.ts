@@ -165,9 +165,11 @@ export type EmittedCardInput = {
   validationDecision?: { request: string; action: string; gaps?: string[] };
   /**
    * The ordinary action whose click the app keeps as the captain's yes, and
-   * what that yes covers (`allows`, INF-3170 piece 2).
+   * what that yes covers (`allows`, INF-3170 piece 2); `gate` names the
+   * action key of a call the action gate stopped, which the yes lets run
+   * once (docs/action-gate.md).
    */
-  allows?: { action: string; covers: string };
+  allows?: { action: string; covers: string; gate?: string };
   /**
    * The standing yes the host offers beside a kept write's send, and the
    * project direction's words it asks the first mate to keep (`standing`,
@@ -356,6 +358,11 @@ export type KnowledgeBinding = {
  * one; a refusal record is not that request.
  */
 export type CrewmateToolDelegate = {
+  /**
+   * The home's action gate for this crewmate's calls (docs/action-gate.md):
+   * a computer that runs work asks it over `inf:work:action-gate`.
+   */
+  actionGate?: import("../policy/gateCall").ActionGateAsk;
   /** A request policy read from the home, not an agent tool or transported credential. */
   onSpeed?: (
     model: { provider: string; id: string; name?: string },

@@ -32,6 +32,8 @@ const BROWSER_POLICY = contractChange("task-browser-policy");
 export const FENCED_READER = contractChange("fenced-reader");
 /** A computer that opens a crewmate under the crew's approval mode (`crew-approval.md`). */
 export const CREW_APPROVAL = contractChange("crew-approval");
+/** A computer that asks the home's action gate before a crewmate's calls (`action-gate.md`). */
+export const ACTION_GATE = contractChange("action-gate");
 
 /**
  * The crew's approval a computer is sent now: nothing at Full access with no
@@ -44,25 +46,29 @@ export function approvalNow(spec: Pick<SessionSpec, "approval">): CrewApproval |
 }
 
 /**
- * The refusal for a computer without `crew-approval.md` while the crew's
- * approval has to be sent: it would run its crewmate with full access and no
- * review rules, looser than the crew's mode, so no message is sent
- * there until it updates. The refusal holds only while that is still so,
- * read again each time (`ComputerBehindError.stillRequired`), so a return to
+ * The refusal for a computer without `crew-approval.md` or `action-gate.md`
+ * while the crew's approval has to be sent: it would run its crewmate with
+ * full access and no gate, looser than the crew's mode, so no message is
+ * sent there until it updates. The refusal names a change the computer
+ * lacks, since its task's wait ends as soon as the computer lists the named
+ * one (`waitsForUpdateThere`). It holds only while that is still so, read
+ * again each time (`ComputerBehindError.stillRequired`), so a return to
  * Full access ends the wait without the update.
  */
 export function approvalRefusal(
   spec: Pick<SessionSpec, "approval">,
   deviceId: string,
-  listed: () => boolean,
+  lists: (change: ContractChangeName) => boolean,
 ): ComputerBehindError | undefined {
-  const required = () => approvalNow(spec) !== undefined && !listed();
-  if (!required()) return undefined;
+  const lacking = () => [ACTION_GATE, CREW_APPROVAL].find((change) => !lists(change));
+  const required = () => approvalNow(spec) !== undefined && lacking() !== undefined;
+  const change = lacking();
+  if (!required() || !change) return undefined;
   return new ComputerBehindError(
     // i18n-exempt: served to the first mate, which words it for the captain.
     "This computer must be updated before a crewmate can work on it under your organization's approval rules or a Crew actions setting other than Full access.",
     deviceId,
-    CREW_APPROVAL,
+    change,
     required,
   );
 }

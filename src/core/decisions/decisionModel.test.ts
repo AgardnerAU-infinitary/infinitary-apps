@@ -11,6 +11,7 @@ import {
 import { describe, expect, it, vi } from "vitest";
 import { type AppDatabase, openInMemoryDatabase } from "../storage/db";
 import { UsageStore } from "../storage/usageStore";
+import { ACTION_REVIEW_QUESTION } from "./actionReview";
 import { CARD_READINGS } from "./cardReader";
 import {
   AdaptedDecisionModel,
@@ -56,6 +57,7 @@ describe("parseOption", () => {
 
   it("honors an unambiguous word wrapped in a sentence", () => {
     expect(parseOption("This one goes left.", ["left", "right"])).toBe("left");
+    expect(parseOption("The call is block-data.", ["allow", "block-data"])).toBe("block-data");
   });
 
   it("refuses an answer naming two options, or none", () => {
@@ -64,11 +66,13 @@ describe("parseOption", () => {
     expect(parseOption("", ["left", "right"])).toBeUndefined();
   });
 
-  // A hermetic run of the event screen found a hyphenated option read back as
-  // its last word, so "no-match" came back as "match": every option of the
-  // event screen and the reader check must read back as itself.
-  it("reads back every option of the event screen and the reader check as itself", () => {
-    for (const question of [EVENT_SCREEN_QUESTION, ...Object.values(CARD_READINGS)]) {
+  // A hyphenated option must stay whole, or "block-data" reads as no option.
+  it("reads back every option of the event screen, the reader check and the action review as itself", () => {
+    for (const question of [
+      EVENT_SCREEN_QUESTION,
+      ...Object.values(CARD_READINGS),
+      ACTION_REVIEW_QUESTION,
+    ]) {
       const options = adapterOptions(question);
       for (const option of options) expect(parseOption(option, options)).toBe(option);
     }

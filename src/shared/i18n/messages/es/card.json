@@ -326,6 +326,8 @@
   "cardFirstmateCrewOnlyChoose": "Para elegir otro modelo para tu primer oficial, abre Configuración → Inteligencia.",
   "cardFirstmateCrewOnlyOpen": "Abrir Configuración",
   "cardFirstmateCrewOnlyTitle": "Tu primer oficial pasó a {model}",
+  "cardGateStripHeading": "{label} deja que esta llamada detenida se ejecute una vez",
+  "cardGateStripNote": "Nada se ejecuta antes de tu clic. La misma llamada otra vez necesita otro sí.",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

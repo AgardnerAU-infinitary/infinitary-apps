@@ -838,6 +838,8 @@ public enum PhoneMessages {
     public static func `cardFirstmateCrewOnlyChoose`() -> String { PhoneWords.format("cardFirstmateCrewOnlyChoose", []) }
     public static func `cardFirstmateCrewOnlyOpen`() -> String { PhoneWords.format("cardFirstmateCrewOnlyOpen", []) }
     public static func `cardFirstmateCrewOnlyTitle`(`model`: String) -> String { PhoneWords.format("cardFirstmateCrewOnlyTitle", [`model`]) }
+    public static func `cardGateStripHeading`(`label`: String) -> String { PhoneWords.format("cardGateStripHeading", [`label`]) }
+    public static func `cardGateStripNote`() -> String { PhoneWords.format("cardGateStripNote", []) }
     public static func `cardHeadMoreProjects`(`count`: String) -> String { PhoneWords.format("cardHeadMoreProjects", [`count`]) }
     public static func `cardHeadMoreProjectsLabel`(`count`: Int) -> String { PhoneWords.format("cardHeadMoreProjectsLabel", [`count`]) }
     public static func `cardHeadProject`(`key`: String) -> String { PhoneWords.format("cardHeadProject", [`key`]) }
@@ -1889,7 +1891,6 @@ public enum PhoneMessages {
     public static func `feedComputerWorkOn`(`name`: String, `where`: String) -> String { PhoneWords.format("feedComputerWorkOn", [`name`, `where`]) }
     public static func `feedContainerFinished`() -> String { PhoneWords.format("feedContainerFinished", []) }
     public static func `feedContainerStopped`() -> String { PhoneWords.format("feedContainerStopped", []) }
-    public static func `feedCrewActionsAskFirst`() -> String { PhoneWords.format("feedCrewActionsAskFirst", []) }
     public static func `feedDeliveryBatched`() -> String { PhoneWords.format("feedDeliveryBatched", []) }
     public static func `feedDeliveryInPlace`() -> String { PhoneWords.format("feedDeliveryInPlace", []) }
     public static func `feedDeliveryLocal`() -> String { PhoneWords.format("feedDeliveryLocal", []) }
@@ -3707,7 +3708,6 @@ public enum PhoneMessages {
     public static func `phoneWorkspaceShow`() -> String { PhoneWords.format("phoneWorkspaceShow", []) }
     public static func `phoneWorkspaceTabs`() -> String { PhoneWords.format("phoneWorkspaceTabs", []) }
     public static func `placeAs`(`user`: String) -> String { PhoneWords.format("placeAs", [`user`]) }
-    public static func `placeCrewActionsWait`() -> String { PhoneWords.format("placeCrewActionsWait", []) }
     public static func `placeHere`() -> String { PhoneWords.format("placeHere", []) }
     public static func `placeOn`(`computer`: String) -> String { PhoneWords.format("placeOn", [`computer`]) }
     public static func `placeOnOther`() -> String { PhoneWords.format("placeOnOther", []) }
@@ -4549,10 +4549,11 @@ public enum PhoneMessages {
     public static func `settingsBudgetTitle`(`account`: String) -> String { PhoneWords.format("settingsBudgetTitle", [`account`]) }
     public static func `settingsBudgetWeek`() -> String { PhoneWords.format("settingsBudgetWeek", []) }
     public static func `settingsBudgetWindow`() -> String { PhoneWords.format("settingsBudgetWindow", []) }
+    public static func `settingsClaudePolicyAskFirstMode`() -> String { PhoneWords.format("settingsClaudePolicyAskFirstMode", []) }
     public static func `settingsClaudePolicyAutoMode`() -> String { PhoneWords.format("settingsClaudePolicyAutoMode", []) }
     public static func `settingsClaudePolicyCrew`() -> String { PhoneWords.format("settingsClaudePolicyCrew", []) }
+    public static func `settingsClaudePolicyCrewAskFirst`() -> String { PhoneWords.format("settingsClaudePolicyCrewAskFirst", []) }
     public static func `settingsClaudePolicyCrewAuto`() -> String { PhoneWords.format("settingsClaudePolicyCrewAuto", []) }
-    public static func `settingsClaudePolicyCrewStopped`() -> String { PhoneWords.format("settingsClaudePolicyCrewStopped", []) }
     public static func `settingsClaudePolicyFirstMate`() -> String { PhoneWords.format("settingsClaudePolicyFirstMate", []) }
     public static func `settingsClaudePolicyFirstMateStopped`() -> String { PhoneWords.format("settingsClaudePolicyFirstMateStopped", []) }
     public static func `settingsClaudePolicyHeading`() -> String { PhoneWords.format("settingsClaudePolicyHeading", []) }
@@ -4603,6 +4604,8 @@ public enum PhoneMessages {
     public static func `settingsCrewActionsDescription`() -> String { PhoneWords.format("settingsCrewActionsDescription", []) }
     public static func `settingsCrewActionsFull`() -> String { PhoneWords.format("settingsCrewActionsFull", []) }
     public static func `settingsCrewActionsRunsAs`(`mode`: String) -> String { PhoneWords.format("settingsCrewActionsRunsAs", [`mode`]) }
+    public static func `settingsDecisionUseActionReviewName`() -> String { PhoneWords.format("settingsDecisionUseActionReviewName", []) }
+    public static func `settingsDecisionUseActionReviewReads`() -> String { PhoneWords.format("settingsDecisionUseActionReviewReads", []) }
     public static func `settingsDecisionUseCardReaderChoice`() -> String { PhoneWords.format("settingsDecisionUseCardReaderChoice", []) }
     public static func `settingsDecisionUseCardReaderCost`() -> String { PhoneWords.format("settingsDecisionUseCardReaderCost", []) }
     public static func `settingsDecisionUseCardReaderName`() -> String { PhoneWords.format("settingsDecisionUseCardReaderName", []) }
@@ -5311,8 +5314,6 @@ public enum PhoneMessages {
     public static func `settingsLevelsAlwaysUseLabel`(`model`: String) -> String { PhoneWords.format("settingsLevelsAlwaysUseLabel", [`model`]) }
     public static func `settingsLevelsAlwaysUseNote`() -> String { PhoneWords.format("settingsLevelsAlwaysUseNote", []) }
     public static func `settingsLevelsBoardHint`(`key`: String) -> String { PhoneWords.format("settingsLevelsBoardHint", [`key`]) }
-    public static func `settingsLevelsCrewActionsHint`(`mode`: String) -> String { PhoneWords.format("settingsLevelsCrewActionsHint", [`mode`]) }
-    public static func `settingsLevelsCrewActionsLeftOut`(`mode`: String) -> String { PhoneWords.format("settingsLevelsCrewActionsLeftOut", [`mode`]) }
     public static func `settingsLevelsDefaultReasoning`(`reasoning`: String) -> String { PhoneWords.format("settingsLevelsDefaultReasoning", [`reasoning`]) }
     public static func `settingsLevelsDropAlready`(`level`: String) -> String { PhoneWords.format("settingsLevelsDropAlready", [`level`]) }
     public static func `settingsLevelsDropAlso`(`level`: String) -> String { PhoneWords.format("settingsLevelsDropAlso", [`level`]) }
@@ -8010,6 +8011,8 @@ extension PhoneWords {
         "cardFirstmateCrewOnlyChoose": [],
         "cardFirstmateCrewOnlyOpen": [],
         "cardFirstmateCrewOnlyTitle": ["model"],
+        "cardGateStripHeading": ["label"],
+        "cardGateStripNote": [],
         "cardHeadMoreProjects": ["count"],
         "cardHeadMoreProjectsLabel": ["count"],
         "cardHeadProject": ["key"],
@@ -9061,7 +9064,6 @@ extension PhoneWords {
         "feedComputerWorkOn": ["name", "where"],
         "feedContainerFinished": [],
         "feedContainerStopped": [],
-        "feedCrewActionsAskFirst": [],
         "feedDeliveryBatched": [],
         "feedDeliveryInPlace": [],
         "feedDeliveryLocal": [],
@@ -10879,7 +10881,6 @@ extension PhoneWords {
         "phoneWorkspaceShow": [],
         "phoneWorkspaceTabs": [],
         "placeAs": ["user"],
-        "placeCrewActionsWait": [],
         "placeHere": [],
         "placeOn": ["computer"],
         "placeOnOther": [],
@@ -11721,10 +11722,11 @@ extension PhoneWords {
         "settingsBudgetTitle": ["account"],
         "settingsBudgetWeek": [],
         "settingsBudgetWindow": [],
+        "settingsClaudePolicyAskFirstMode": [],
         "settingsClaudePolicyAutoMode": [],
         "settingsClaudePolicyCrew": [],
+        "settingsClaudePolicyCrewAskFirst": [],
         "settingsClaudePolicyCrewAuto": [],
-        "settingsClaudePolicyCrewStopped": [],
         "settingsClaudePolicyFirstMate": [],
         "settingsClaudePolicyFirstMateStopped": [],
         "settingsClaudePolicyHeading": [],
@@ -11775,6 +11777,8 @@ extension PhoneWords {
         "settingsCrewActionsDescription": [],
         "settingsCrewActionsFull": [],
         "settingsCrewActionsRunsAs": ["mode"],
+        "settingsDecisionUseActionReviewName": [],
+        "settingsDecisionUseActionReviewReads": [],
         "settingsDecisionUseCardReaderChoice": [],
         "settingsDecisionUseCardReaderCost": [],
         "settingsDecisionUseCardReaderName": [],
@@ -12483,8 +12487,6 @@ extension PhoneWords {
         "settingsLevelsAlwaysUseLabel": ["model"],
         "settingsLevelsAlwaysUseNote": [],
         "settingsLevelsBoardHint": ["key"],
-        "settingsLevelsCrewActionsHint": ["mode"],
-        "settingsLevelsCrewActionsLeftOut": ["mode"],
         "settingsLevelsDefaultReasoning": ["reasoning"],
         "settingsLevelsDropAlready": ["level"],
         "settingsLevelsDropAlso": ["level"],

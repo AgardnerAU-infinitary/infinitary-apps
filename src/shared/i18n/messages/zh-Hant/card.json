@@ -288,6 +288,8 @@
   "cardFirstmateCrewOnlyChoose": "要為大副選擇其他模型，請打開 設定 → 智慧等級。",
   "cardFirstmateCrewOnlyOpen": "打開設定",
   "cardFirstmateCrewOnlyTitle": "你的大副已換到 {model}",
+  "cardGateStripHeading": "「{label}」讓這個被攔下的呼叫執行一次",
+  "cardGateStripNote": "點擊之前不會執行任何內容。同一呼叫再次執行需要再次同意。",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

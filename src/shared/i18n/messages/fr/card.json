@@ -326,6 +326,8 @@
   "cardFirstmateCrewOnlyChoose": "Pour choisir un autre modèle pour votre second, ouvrez Réglages → Intelligence.",
   "cardFirstmateCrewOnlyOpen": "Ouvrir les Réglages",
   "cardFirstmateCrewOnlyTitle": "Votre second est passé à {model}",
+  "cardGateStripHeading": "{label} laisse cet appel arrêté s’exécuter une fois",
+  "cardGateStripNote": "Rien ne s’exécute avant votre clic. Le même appel une autre fois demande un autre oui.",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

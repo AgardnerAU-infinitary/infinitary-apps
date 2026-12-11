@@ -18,7 +18,7 @@ The shape and the merge are `src/shared/managedPolicy.ts`; the reader is `src/co
 | `disableRepositorySkills` | switch | `true` turns off skills from a working copy's own folders; its `AGENTS.md` or `CLAUDE.md` still loads (`docs/claude-client.md`, `docs/antigravity-client.md`). |
 | `disableBuiltInBrowserEngine` | switch | `true` turns off the crew's browser's built-in engine: it opens only in an installed Chrome or Edge, each browser in a fresh profile, under that browser's own managed policy (`docs/task-browser.md`, "Installed browser engines"). `disableBrowser` wins when both are set. |
 | `allowedApprovalModes` | allow list of `full`, `auto` and `ask` | The crew's approval modes a person may pick in Settings > General, Crew actions ("Approval modes", below). |
-| `autoReview` | named lists `environment`, `allow`, `soft_deny` and `hard_deny` | The rules Claude's reviewer decides each crew action by under Automatic review, in Claude Code's `autoMode` shape: each list holds rules in prose ("Approval modes", below). |
+| `autoReview` | named lists `environment`, `allow`, `soft_deny` and `hard_deny` | The rules the reviewer decides each crew action by under Automatic review, in Claude Code's `autoMode` shape: each list holds rules in prose ("Approval modes", below; `docs/action-gate.md`, "The reviewer"). |
 | `updateChannel` | choice of `stable` or `alpha` | Locks the update channel of the computer that updates ("The update channel" below, `docs/alpha.md`). |
 | `runbooks` | locks by runbook id | `true` keeps a runbook on and `false` keeps it off, with no switch to change it ("The runbooks key" below, `docs/runbooks.md`). |
 
@@ -165,11 +165,13 @@ An address added while the app runs is read the same way before the policy count
 
 How much the crew does without a person's yes is one of three modes, least strict first (`src/shared/approvalMode.ts`):
 
-| Mode | In Settings | A Claude crewmate's client runs in |
+| Mode | In Settings | A command, a web request or an edit outside the working copy |
 | --- | --- | --- |
-| `full` | Full access | Permission bypass, or auto mode where a Claude Code policy turns bypass off (`docs/harness-policies.md`) |
-| `auto` | Automatic review | Auto mode, with `autoReview` passed to its reviewer as flag settings `autoMode`; never bypass |
-| `ask` | Ask first | Ask-first mode, where its turn stops, since this version asks no person for each action |
+| `full` | Full access | Runs |
+| `auto` | Automatic review | Runs when the reviewer allows it, under `autoReview` |
+| `ask` | Ask first | Runs only on the captain's yes on a consent card naming that exact call, once |
+
+The action gate applies the mode to every crewmate call on every model (`docs/action-gate.md`); reads and edits inside the working copy run in every mode.
 
 Everyone gets the Crew actions setting in Settings > General, Full access by default, saved on the first mate's computer (`crew-approval-mode`).
 The crew runs in the person's pick when the policy allows it, and otherwise in the nearest allowed mode stricter than it, or, when none is stricter, the nearest less strict one (`crewApprovalMode`).
@@ -177,12 +179,10 @@ A task's mode reads its effective policy, the strictest of its home's and its co
 
 The policy allows every mode while no source names `allowedApprovalModes`, and otherwise only those every source lists.
 When nothing is left - sources that share no mode, or an unreadable source, which empties the list - only `ask` is allowed, so a broken policy fails closed.
-Automatic review is not allowed while the merged `autoReview` lists hold more than 64 rules in one list or 16,000 characters in all, since Claude's client takes them on its command line, which Windows caps at 32,767 characters with everything else a session passes; the rules are never cut, as a cut deny rule would loosen the review.
-The merged rules reach a Claude crewmate in every mode that allows them, since Claude's client also runs auto mode under Full access where its own policy turns bypass off.
+Automatic review is not allowed while the merged `autoReview` lists hold more than 64 rules in one list or 16,000 characters in all, since Claude's client takes them on its command line where a Claude Code policy forces its auto mode, which Windows caps at 32,767 characters with everything else a session passes; the rules are never cut, as a cut deny rule would loosen the review.
 
-Outside Full access only Claude's client takes a crewmate, since only it enforces the mode itself: routing leaves every other model out (`Router` option `crewMode`), a task no Claude model can take waits saying so (`placementCrewActionsWait`), and an open conversation on another backend is let go at its next turn and opens again on a model the mode leaves, or waits.
-A Claude conversation keeps the mode and rules it opened under in its instructions and its client, so when they change, either way, it too is let go at its next turn and opens again under them (`approvalLeftOut`, `src/core/orchestrator/useOnHold.ts`).
-The Models board marks each model left out with a dashed outline and a note naming the mode.
+Every model takes crew work in every mode: routing leaves none out for it.
+A conversation keeps the mode and rules it opened under in its instructions, and a Claude conversation in its client too, so when they change, either way, it is let go at its next turn and opens again under them (`approvalLeftOut`, `src/core/orchestrator/useOnHold.ts`).
 A crewmate's instructions name the mode when it is not Full access (`crewApprovalNote`, `src/core/pi/piResources.ts`).
 
 The home works out each crewmate's mode and rules and sends them to the computer that runs it, at the open and with each prompt (`crew-approval.md`); that computer holds them to its own policy ("A session's own computer", below), and its Claude client asks for the mode that gives.
@@ -215,8 +215,8 @@ The home calls it with the task's policy as it opens a session (`crewSessions.ts
 
 - The mode is the least strict one at least as strict as the home's that the computer's own policy allows, or `ask` when none is; the review rules are both sides' together, and Automatic review leaves when they are past their caps.
   A home that sends no approval, as an older home does, or as any home sends Full access, gets the computer's own policy that way, never Full access the policy does not allow.
-- While its own policy keeps the crew outside Full access, a session whose model is not Claude's is refused there, at its open and at each prompt, since only Claude's client enforces a mode; the home's next open routes it again (`approvalModelRefusal`).
-  A stricter mode the home sent alone is the home's routing to hold, since it places only Claude crewmates outside Full access.
+- While its own policy keeps the crew outside Full access, a session whose model is not Claude's opens there only when its home lists the `action-gate` contract change, since that home decides each of its calls ([action gate](action-gate.md)); with an older home it is refused, at its open and at each prompt, since only Claude's client enforces a mode itself, and the home's next open routes it again (`approvalModelRefusal`).
+  Each call that computer asks the home's gate about carries the approval it holds the call under, and the home decides and records it under the stricter of that and its own, so the computer's mode holds before the home has read its policy; the computer runs a call only by a step its own mode allows (`gateCall`).
 - The home names each runbook it serves a session, by id and source, in the open's `runbooks` (`session-policy.md`).
   The runbooks' text is already in the instructions the home wrote, so a runbook the computer's own policy keeps off, by a lock or by `disablePersonalResources` on a person's own runbook, cannot be taken out there: the open is refused with words naming the runbooks (`SessionPolicyRefusal`), and it opens once the home serves it without them, which it does as soon as it has read that policy.
   A home without the change names no runbooks, and the computer refuses its crew sessions only while its own policy locks a runbook off.

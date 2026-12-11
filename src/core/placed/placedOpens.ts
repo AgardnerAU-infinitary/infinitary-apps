@@ -213,8 +213,8 @@ export class PlacedOpens {
                   JOINED_CREW_PROMPT,
                 );
             }
-            const behind = approvalRefusal(spec, deviceId, () =>
-              this.reach.listsChange(deviceId, CREW_APPROVAL),
+            const behind = approvalRefusal(spec, deviceId, (change) =>
+              this.reach.listsChange(deviceId, change),
             );
             if (behind) throw behind;
             turnOrigin = await this.reach.copies.followProject(deviceId, task, turnOrigin);

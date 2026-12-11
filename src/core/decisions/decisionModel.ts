@@ -250,7 +250,9 @@ export function nativeChoiceAnswer(input: {
  */
 export function parseOption(answer: string, options: readonly string[]): string | undefined {
   const allowed = new Set(options.map((option) => option.toLowerCase()));
-  const words = answer.toLowerCase().match(/[a-z]+/g) ?? [];
+  // A hyphenated word stays whole, so an option such as `block-data` reads
+  // back as itself and never as one of its parts.
+  const words = answer.toLowerCase().match(/[a-z]+(?:-[a-z]+)*/g) ?? [];
   const first = words[0];
   if (words.length === 1 && first && allowed.has(first)) return first;
   const found = [...new Set(words.filter((word) => allowed.has(word)))];

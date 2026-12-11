@@ -98,6 +98,7 @@ import { shellGroupsOf } from "./placed/shellGroups";
 import { startHomePlugins } from "./plugins/homePlugins";
 import { createMediatedFetch } from "./plugins/mediatedFetch";
 import { PluginRecords } from "./plugins/pluginRecords";
+import { actionGateAtHome } from "./policy/actionGateAtHome";
 import { policyOnComputer, SaidPolicies } from "./policy/computerPolicies";
 import { crewApprovals } from "./policy/crewApprovals";
 import { createManagedPolicy, type ManagedPolicyOwner } from "./policy/managedPolicy";
@@ -569,7 +570,6 @@ export async function createServices(
     pick: () => settings.getCrewApprovalMode(),
   });
   const homeRouting = startHomeRouting({
-    crewMode: (machineId) => crewApproval(machineId).mode,
     onSpentAt: (piProviders, deviceId) => onSpentAt(piProviders, deviceId),
     onCreditsAt: (piProviders, deviceId) => onCreditsAt(piProviders, deviceId),
     standIns,
@@ -989,7 +989,9 @@ export async function createServices(
     catalog: () => quota.latestModels()?.models ?? [],
     recordUsage,
   });
+  const actionGate = actionGateAtHome(tasks, crewApproval, crewRecords, decisions);
   const supervisor: CrewSupervisor = startHomeCrew({
+    actionGate,
     webSearch,
     images,
     captainPlaces,

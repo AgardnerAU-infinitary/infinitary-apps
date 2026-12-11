@@ -345,6 +345,8 @@
   "cardFirstmateCrewOnlyChoose": "Чтобы выбрать для старпома другую модель, откройте Настройки → Интеллект.",
   "cardFirstmateCrewOnlyOpen": "Открыть настройки",
   "cardFirstmateCrewOnlyTitle": "Старпом перешёл на {model}",
+  "cardGateStripHeading": "«{label}» разрешает один раз выполнить этот остановленный вызов",
+  "cardGateStripNote": "До вашего нажатия ничего не выполняется. Для повторного такого же вызова нужно новое согласие.",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

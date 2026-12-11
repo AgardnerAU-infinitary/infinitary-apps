@@ -53,7 +53,7 @@ import {
   crewmateResumeToken,
 } from "../orchestrator/crewSession";
 import { crewmateToolsFor } from "../pi/crewmateTaskTools";
-import { approvalModelRefusal, refuseOpen, sessionPolicy } from "../policy/sessionPolicy";
+import { sessionPolicy } from "../policy/sessionPolicy";
 import { sourceContext } from "../selfSource/resolve";
 import { serveAnswerFiles } from "../session/answerFiles";
 import { SESSION_COMPACTION } from "../session/compaction";
@@ -85,6 +85,7 @@ import { changeRecoveryCheck, sameNames } from "../session/workRecovery";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { withCommitName } from "../workspace/commitName";
 import { conversationHostedTools } from "./besideHosted";
+import { homeActionGate } from "./homeActionGate";
 import { jobEndForHome } from "./jobEndForHome";
 import { heldAccountLeavesOut, LEFT_OUT_HERE } from "./ownAccounts";
 import { keepOrdered } from "./personalCopy";
@@ -92,6 +93,7 @@ import { SecretUsesThere } from "./secretUses";
 import type { SessionHostOptions } from "./sessionHostOptions";
 import { messageOf, type OutboxTask, SessionHostOutbox } from "./sessionHostOutbox";
 import { recordName, rewriteSessionRecords } from "./sessionRecordFiles";
+import { refuseSessionOpen, refuseSessionPrompt } from "./sessionRefusals";
 import {
   filesCommand,
   integrationsCommand,
@@ -153,8 +155,6 @@ const TASK_COMMAND_FACTS = contractChange("task-command-facts");
 const TASK_COMMAND_FACTS_MS = 5_000;
 /** A home that draws an ask's how-to (`secret-ask-how.md`). */
 const SECRET_ASK_HOW = contractChange("secret-ask-how");
-/** A home that names the runbooks it serves a session (`session-policy.md`). */
-const SESSION_POLICY = contractChange("session-policy");
 /** A home that answers a status read of an ask (`secret-ask-status.md`). */
 const SECRET_ASK_STATUS = contractChange("secret-ask-status");
 /** A home that hands a bring's kept keys to its program here (`secret-bring-uses-elsewhere.md`). */
@@ -549,9 +549,7 @@ export class SessionHost {
         // Every prompt carries the approval as it is now; none means Full
         // access with no review rules, as from a home before the change.
         held.approval = prompt.approval;
-        const refused =
-          held.backend && approvalModelRefusal(held.backend, this.options.policy?.() ?? NO_POLICY);
-        if (refused) throw refused;
+        refuseSessionPrompt(held.backend, this.options.policy?.(), this.options.homeChanges?.());
         const leftOut = await heldAccountLeavesOut(this.options.accounts, held);
         answer = this.prompt(held, prompt.orderId, prompt.text, prompt.images, leftOut);
         break;
@@ -777,10 +775,7 @@ export class SessionHost {
       // sent, the strictest winning (docs/managed-policy.md, "On every computer").
       const ownPolicy = () => this.options.policy?.() ?? NO_POLICY;
       const own = ownPolicy();
-      const runbooks =
-        spec.runbooks ??
-        (listsChange(this.options.homeChanges?.(), SESSION_POLICY) ? [] : undefined);
-      refuseOpen(spec.binding.backend, { approval: held.approval, runbooks }, own);
+      refuseSessionOpen(spec, held.approval, own, this.options.homeChanges?.());
       const binding = await this.options.bind(spec.binding, spec.model);
       const factory = this.options.factories[binding.backend];
       if (!factory) throw new Error(`This computer holds no ${binding.backend} conversations.`);
@@ -948,6 +943,9 @@ export class SessionHost {
         bounds: { request: { retries: spec.retries ?? CREWMATE_RETRIES } },
         compaction: () => held.compaction ?? SESSION_COMPACTION,
         approval: () => sessionPolicy({ approval: held.approval }, ownPolicy()).approval,
+        ...homeActionGate(this.options.homeChanges?.(), (channel, fields, signal) =>
+          this.call(held, channel, fields, signal),
+        ),
       };
       let session: ModelSession;
       try {

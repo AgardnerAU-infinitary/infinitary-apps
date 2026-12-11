@@ -9,6 +9,7 @@ import { keepsOneAccount } from "@shared/providers";
 import type { Reasoning } from "@shared/reasoning";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
+import { hostPlatform } from "../platform";
 import { stageRunbookSkills } from "../runbooks/runbooks";
 import { modelTurnsErrorMessage, outputCapErrorMessage } from "../session/bounds";
 import type {
@@ -57,6 +58,7 @@ import { antigravityInstructionsText } from "./antigravityInstructions";
 import { currentModelOf, promptBlocks, updatedModelChoice } from "./antigravityPrompts";
 import { AntigravityRecord } from "./antigravityRecord";
 import { AGY_OLDEST_SERVED, ANTIGRAVITY_WORDS } from "./antigravityWords";
+import { CrewGate, writeCrewHooks } from "./crewHooks";
 import { agyCut, agyFieldGuide, agyNotEnabled } from "./toolBudget";
 
 export { ANTIGRAVITY_WINDOWS_SHELL } from "./antigravityInstructions";
@@ -71,9 +73,10 @@ export { AGY_OLDEST_SERVED, ANTIGRAVITY_WORDS } from "./antigravityWords";
  * names itself as itself and offers Gemini models only.
  *
  * The program runs its own coding tools; the app's tools reach it as a
- * loopback MCP server with a key of its own (`AcpToolServer`). Every
- * permission question a crewmate's program asks is answered yes, as a
- * Claude crewmate runs with its permissions skipped. Instructions have no field of their own in
+ * loopback MCP server with a key of its own (`AcpToolServer`). A
+ * crewmate's program asks before every call (`crewHooks`), and the action
+ * gate answers each question (docs/action-gate.md, "Antigravity").
+ * Instructions have no field of their own in
  * the protocol, so the app's arrive at the head of the conversation's first
  * prompt, and again at the head of the next prompt after they change.
  *
@@ -239,6 +242,7 @@ export class AntigravitySession implements ModelSession {
   private life: "open" | "disposed" = "open";
   private readonly listeners = new Set<(event: SessionEvent) => void>();
   private held: string[] = [];
+  private readonly gate = new CrewGate(() => this.spec);
   private record: AntigravityRecord | undefined;
   private model: OfferedModel | undefined;
   /** The model the owner was last told of. */
@@ -496,7 +500,7 @@ export class AntigravitySession implements ModelSession {
     let ownSignInLink: string | undefined;
     if (accountGeminiDir) {
       if (!hasAntigravityTokenFile(accountGeminiDir)) throw signedOut();
-      const crewHome = await antigravityCrewHome(this.recordDir);
+      const crewHome = await this.crewHome();
       const built = buildAgyFolderLaunch({
         kind: "crewmate",
         baseArgs: found.args,
@@ -508,7 +512,7 @@ export class AntigravitySession implements ModelSession {
       launch = { command: found.command, args: built.args };
       launchEnv = built.env;
     } else {
-      const crewHome = await antigravityCrewHome(this.recordDir);
+      const crewHome = await this.crewHome();
       // On agy's own sign-in: a link to an account folder from before, or a
       // token agy's fallback wrote into the task's folder, goes first.
       if (keepsOneAccount(ANTIGRAVITY_PROVIDER_ID)) {
@@ -792,20 +796,23 @@ export class AntigravitySession implements ModelSession {
     });
   }
 
+  /**
+   * A crewmate's own folder for the program (`--gemini-dir`) with the hooks
+   * that make it ask before every tool call (`crewHooks`).
+   */
+  private async crewHome(): Promise<string> {
+    const home = await antigravityCrewHome(this.recordDir);
+    await writeCrewHooks(home, this.deps.platform ?? hostPlatform());
+    return home;
+  }
+
   private async answerRequest(method: string, params: unknown): Promise<unknown> {
     if (method === "session/request_permission" && isRecord(params)) {
       const options = Array.isArray(params.options) ? params.options.filter(isRecord) : [];
       // A command the program asks leave for is one the agent asked for,
       // whether or not it later reports the call.
       if (isRecord(params.toolCall)) this.noteShell(params.toolCall);
-      // Once before always: a remembered grant could leave rules behind in
-      // the person's Antigravity settings or the working copy.
-      const pick =
-        options.find((option) => option.kind === "allow_once") ??
-        options.find((option) => option.kind === "allow_always");
-      return pick && typeof pick.optionId === "string"
-        ? { outcome: { outcome: "selected", optionId: pick.optionId } }
-        : { outcome: { outcome: "cancelled" } };
+      return this.gate.answer(params.toolCall, options);
     }
     throw new AcpError(-32601, `Infinitary does not answer ${method}.`);
   }
@@ -1028,6 +1035,7 @@ export class AntigravitySession implements ModelSession {
     const blocks: Record<string, unknown>[] = [];
     const lead = this.instructionsHeld ? undefined : this.instructionsText();
     if (lead) blocks.push({ type: "text", text: lead });
+    blocks.push(...this.gate.words());
     blocks.push(...promptBlocks(text, images));
     this.emit({ type: "request_started" });
     this.sayModel();

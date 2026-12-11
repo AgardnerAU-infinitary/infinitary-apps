@@ -326,6 +326,8 @@
   "cardFirstmateCrewOnlyChoose": "Para escolher outro modelo para o seu imediato, abra Ajustes → Inteligência.",
   "cardFirstmateCrewOnlyOpen": "Abrir Ajustes",
   "cardFirstmateCrewOnlyTitle": "Seu imediato passou para {model}",
+  "cardGateStripHeading": "{label} deixa esta chamada interrompida rodar uma vez",
+  "cardGateStripNote": "Nada roda antes do seu clique. A mesma chamada de novo precisa de outro sim.",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

@@ -147,6 +147,12 @@ async function answerInWords(
       const { model } = request as InvokeRequest<"inf:work:speed">[0];
       return (await callbacks?.requestedSpeed?.(model)) ?? "standard";
     }
+    // A call nobody here can decide does not run.
+    case "inf:work:action-gate": {
+      const { action, approval } = request as InvokeRequest<"inf:work:action-gate">[0];
+      const gate = callbacks?.actionGate ?? missing();
+      return await gate(action, undefined, approval);
+    }
     // The list as it stands; a session served no search here hears every row off.
     case "inf:work:web-search-choice":
       return (

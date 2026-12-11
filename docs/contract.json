@@ -62762,13 +62762,6 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
-                },
-                "crewActions": {
-                  "type": "string",
-                  "enum": [
-                    "auto",
-                    "ask"
-                  ]
                 }
               },
               "required": [
@@ -62919,13 +62912,6 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
-                },
-                "crewActions": {
-                  "type": "string",
-                  "enum": [
-                    "auto",
-                    "ask"
-                  ]
                 }
               },
               "required": [
@@ -63115,13 +63101,6 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
-                },
-                "crewActions": {
-                  "type": "string",
-                  "enum": [
-                    "auto",
-                    "ask"
-                  ]
                 }
               },
               "required": [
@@ -63272,13 +63251,6 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
-                },
-                "crewActions": {
-                  "type": "string",
-                  "enum": [
-                    "auto",
-                    "ask"
-                  ]
                 }
               },
               "required": [
@@ -63464,13 +63436,6 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
-                },
-                "crewActions": {
-                  "type": "string",
-                  "enum": [
-                    "auto",
-                    "ask"
-                  ]
                 }
               },
               "required": [
@@ -63621,13 +63586,6 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
-                },
-                "crewActions": {
-                  "type": "string",
-                  "enum": [
-                    "auto",
-                    "ask"
-                  ]
                 }
               },
               "required": [
@@ -63831,13 +63789,6 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
-                },
-                "crewActions": {
-                  "type": "string",
-                  "enum": [
-                    "auto",
-                    "ask"
-                  ]
                 }
               },
               "required": [
@@ -63988,13 +63939,6 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
-                },
-                "crewActions": {
-                  "type": "string",
-                  "enum": [
-                    "auto",
-                    "ask"
-                  ]
                 }
               },
               "required": [
@@ -64181,13 +64125,6 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
-                },
-                "crewActions": {
-                  "type": "string",
-                  "enum": [
-                    "auto",
-                    "ask"
-                  ]
                 }
               },
               "required": [
@@ -64338,13 +64275,6 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
-                },
-                "crewActions": {
-                  "type": "string",
-                  "enum": [
-                    "auto",
-                    "ask"
-                  ]
                 }
               },
               "required": [
@@ -132637,6 +132567,9 @@
                       },
                       "covers": {
                         "type": "string"
+                      },
+                      "gate": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -139517,6 +139450,189 @@
         ]
       }
     },
+    "inf:work:action-gate": {
+      "effect": "change",
+      "reach": "work",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "task": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              },
+              "callId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "action": {
+                "type": "object",
+                "properties": {
+                  "runtime": {
+                    "type": "string",
+                    "enum": [
+                      "claude",
+                      "pi",
+                      "antigravity"
+                    ]
+                  },
+                  "tool": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "input": {
+                    "type": "string",
+                    "maxLength": 100064
+                  },
+                  "key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "pass": {
+                    "type": "string",
+                    "enum": [
+                      "read",
+                      "edit",
+                      "app"
+                    ]
+                  },
+                  "cut": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "whole": {
+                    "type": "string",
+                    "maxLength": 524288
+                  },
+                  "held": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "runtimeReviews": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "runtime",
+                  "tool",
+                  "input"
+                ]
+              },
+              "approval": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "full",
+                      "auto",
+                      "ask"
+                    ]
+                  },
+                  "autoReview": {
+                    "type": "object",
+                    "properties": {
+                      "environment": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "allow": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "soft_deny": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "hard_deny": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "environment",
+                      "allow",
+                      "soft_deny",
+                      "hard_deny"
+                    ]
+                  }
+                },
+                "required": [
+                  "mode"
+                ]
+              }
+            },
+            "required": [
+              "task",
+              "callId",
+              "action"
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "run": {
+            "type": "boolean"
+          },
+          "step": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "admin",
+              "full",
+              "runtime-review",
+              "reviewer",
+              "consent",
+              "ask",
+              "held"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "review": {
+            "type": "string",
+            "enum": [
+              "allow",
+              "block-data",
+              "block-sign-in",
+              "block-rule",
+              "hard-deny",
+              "failed"
+            ]
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "run",
+          "step",
+          "key"
+        ]
+      }
+    },
     "inf:work:integrations": {
       "effect": "read",
       "reach": "work",
@@ -143520,10 +143636,6 @@
                                   "type": "boolean",
                                   "const": true
                                 },
-                                "askFirst": {
-                                  "type": "boolean",
-                                  "const": true
-                                },
                                 "cut": {
                                   "type": "boolean",
                                   "const": true
@@ -145839,10 +145951,6 @@
                                       }
                                     },
                                     "bypassWithheld": {
-                                      "type": "boolean",
-                                      "const": true
-                                    },
-                                    "askFirst": {
                                       "type": "boolean",
                                       "const": true
                                     },
@@ -150477,10 +150585,6 @@
                 }
               },
               "bypassWithheld": {
-                "type": "boolean",
-                "const": true
-              },
-              "askFirst": {
                 "type": "boolean",
                 "const": true
               },

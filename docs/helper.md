@@ -855,6 +855,7 @@ The home holds a conversation here through `PlacedSession` (`src/core/placed/pla
 The build fails for a member or field named nowhere there, a name that is no member or field, or a carried name the order lacks (each map's `satisfies`), and for a member named served that `PlacedSession` lacks or leaves optional (`PlacedSessionCoverage`).
 `stopSafely` stays, as owns: each computer stops its own crew's turns safely before its own update ("Saving its work before an update"), while the home's cost-limit stop of a turn here interrupts it, as Interrupt does, and its lane row carries it on.
 `shellCommands` stays as owns: each computer hears its own sessions' shell commands for the audit stream and sends a computer's to the home with its browsers' audit events (`inf:work:browser-event`).
+The spec's `actionGate` stays as owns: a computer that runs work asks the home's gate for each call over its own channel (`homeActionGate`, `inf:work:action-gate`), so the home decides there as it does here (`docs/action-gate.md`).
 A working copy, the shell and the personal set's kept copy stay as owns too, each built here from the flags the spec carries.
 `sessionCrossing.test.ts` sets each carried field and reads it in the open order the home sends.
 

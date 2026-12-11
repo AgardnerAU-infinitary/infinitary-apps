@@ -480,6 +480,7 @@ function servedCrewmateSpec(
     ...(spec.load ? { load: true } : {}),
     ...(spec.stops ? { stops: true } : {}),
     callbacks: spec,
+    ...(spec.actionGate ? { actionGate: spec.actionGate } : {}),
     shape: {
       turns: "rolling",
       record: {

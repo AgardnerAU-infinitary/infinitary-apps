@@ -288,6 +288,8 @@
   "cardFirstmateCrewOnlyChoose": "要为大副选择其他模型，请打开 设置 → 智能。",
   "cardFirstmateCrewOnlyOpen": "打开设置",
   "cardFirstmateCrewOnlyTitle": "你的大副已换到 {model}",
+  "cardGateStripHeading": "“{label}”让这个被拦下的调用运行一次",
+  "cardGateStripNote": "点击之前不会运行任何内容。同一调用再次运行需要再次同意。",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

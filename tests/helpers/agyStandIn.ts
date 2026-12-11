@@ -45,7 +45,9 @@ export type AgyStep =
   | { shell: { command: string; output: string; summary?: string } }
   /** A permission question; with a tool, the one the program names, as its default agent's shell. */
   | {
-      permission: true | { name: string; kind: string; rawInput?: Record<string, unknown> };
+      permission:
+        | true
+        | { name: string; kind: string; rawInput?: unknown; locations?: { path: string }[] };
     }
   | { wait: "cancel" }
   | { exit: number }

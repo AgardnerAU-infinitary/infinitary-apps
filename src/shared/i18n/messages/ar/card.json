@@ -383,6 +383,8 @@
   "cardFirstmateCrewOnlyChoose": "لاختيار نموذج آخر لنائب القبطان، افتح الإعدادات ← الذكاء.",
   "cardFirstmateCrewOnlyOpen": "افتح الإعدادات",
   "cardFirstmateCrewOnlyTitle": "انتقل نائب القبطان إلى {model}",
+  "cardGateStripHeading": "{label} يسمح بتشغيل هذا الاستدعاء الموقوف مرة واحدة",
+  "cardGateStripNote": "لا يعمل شيء قبل نقرتك. ويحتاج الاستدعاء نفسه مرة أخرى إلى موافقة أخرى.",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

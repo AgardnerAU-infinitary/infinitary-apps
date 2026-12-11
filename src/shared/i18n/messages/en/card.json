@@ -307,6 +307,8 @@
   "cardFirstmateCrewOnlyChoose": "To choose another model for your first mate, open Settings → Intelligence.",
   "cardFirstmateCrewOnlyOpen": "Open settings",
   "cardFirstmateCrewOnlyTitle": "Your first mate moved to {model}",
+  "cardGateStripHeading": "{label} lets this stopped call run once",
+  "cardGateStripNote": "Nothing runs before your click. The same call again needs another yes.",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

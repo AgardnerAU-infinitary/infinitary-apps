@@ -143,6 +143,7 @@ export function startHomeCrew({
   readBrowsers,
   browserDisabled,
   crewApproval,
+  actionGate,
   taskCommands,
   feedback,
   leftBehind,
@@ -221,6 +222,8 @@ export function startHomeCrew({
   browserDisabled: (taskId: string) => boolean;
   /** The crew's approval mode on a computer (`crewApprovals`, docs/managed-policy.md). */
   crewApproval: (machineId: string) => import("@shared/approvalMode").CrewApproval;
+  /** The home's action gate (`ActionGate`, docs/action-gate.md). */
+  actionGate: import("../policy/actionGateService").ActionGate;
   taskCommands: Awaited<ReturnType<typeof openTaskChannel>>;
   /** What a /feedback report's command reaches (docs/feedback.md); absent, no crewmate has it. */
   feedback?: FeedbackHost;
@@ -300,6 +303,8 @@ export function startHomeCrew({
     policyOf: (taskId) => taskPolicy(later.port(), tasks.get(taskId)?.deviceId ?? null),
     summaryPoint: () => settings.getSummaryPoint(),
     crewApproval,
+    actionGate: (taskId, machineId, action, signal, approval) =>
+      actionGate.decide(taskId, machineId, action, signal, approval),
     ...(webSearch ? { webSearch } : {}),
     ...(images ? { images } : {}),
     personalVersion: async (plugins) => (await homePersonalSet.current(plugins)).version,
