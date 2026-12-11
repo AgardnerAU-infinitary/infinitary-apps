@@ -652,6 +652,7 @@ export function ComposerCount({ length, max }: { length: number; max: number }) 
   return (
     <span
       data-composer-count={band}
+      dir="ltr"
       aria-hidden="true"
       style={{
         flexShrink: 0,

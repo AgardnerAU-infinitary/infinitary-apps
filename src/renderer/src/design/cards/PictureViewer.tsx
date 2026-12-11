@@ -636,11 +636,16 @@ export function PictureViewer({
           ? m.cardNoteMarkHintLine()
           : m.cardNoteMarkHintBox()
         : pictureHint(size, atOne ? "one" : fitsAtOne ? "own" : "fitted");
-  const count = demo
-    ? clock(length)
-    : pictures.length > 1
-      ? `${index + 1} / ${pictures.length}${picture.where ? ` · ${picture.where}` : ""}`
-      : dims;
+  const count = demo ? (
+    clock(length)
+  ) : pictures.length > 1 ? (
+    <>
+      <span dir="ltr">{`${index + 1} / ${pictures.length}`}</span>
+      {picture.where ? ` · ${picture.where}` : ""}
+    </>
+  ) : (
+    dims
+  );
 
   const pictureBox: React.CSSProperties =
     atOne && box
@@ -1130,7 +1135,11 @@ export function PictureViewer({
                 whiteSpace: "nowrap",
               }}
             >
-              {failed ? m.uiPictureViewerUnplayable() : `${clock(time)} / ${clock(length)}`}
+              {failed ? (
+                m.uiPictureViewerUnplayable()
+              ) : (
+                <span dir="ltr">{`${clock(time)} / ${clock(length)}`}</span>
+              )}
             </span>
           </div>
         ) : null}
