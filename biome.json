@@ -766,6 +766,7 @@
         "!tests/release-workflows-verify-evidence.test.ts",
         "!tests/release-workflows-windows-actions.test.ts",
         "!tests/release-publication.test.ts",
+        "!tests/release-windows-zip.test.ts",
         "!tests/release-notes.test.ts",
         "!tests/requested-version.test.ts",
         "!tests/replay-captain-session.test.ts",
