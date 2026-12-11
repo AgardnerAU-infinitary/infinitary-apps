@@ -8,7 +8,6 @@ import { HOME } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { invokeContract, type WorkInvokeChannel } from "@shared/ipc";
 import { NO_POLICY } from "@shared/managedPolicy";
-import { ROUTED_SEARCH } from "@shared/webSearch";
 import {
   isWorkOrderChannel,
   type PlacedEvent,
@@ -85,7 +84,7 @@ import { bindTools, OutcomeUnknownError } from "../session/tools";
 import { changeRecoveryCheck, sameNames } from "../session/workRecovery";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { withCommitName } from "../workspace/commitName";
-import { conversationWebSearch } from "./besideWebSearch";
+import { conversationHostedTools } from "./besideHosted";
 import { jobEndForHome } from "./jobEndForHome";
 import { heldAccountLeavesOut, LEFT_OUT_HERE } from "./ownAccounts";
 import { keepOrdered } from "./personalCopy";
@@ -843,17 +842,10 @@ export class SessionHost {
         !spec.fenced &&
         this.options.commands?.grantAppTools !== undefined;
       const words = appToolWordsFor(commands);
-      const search = conversationWebSearch({
-        here: this.options.webSearch,
-        sessions: this.options.factories,
-        bind: (asked, model) => this.options.bind(asked, model),
+      const hosted = conversationHostedTools(this.options, spec, {
         ask: (channel, args) => this.call(held, channel, { callId: randomUUID(), ...args }),
         log: (line) => this.log(line),
-        taskId: held.task,
-        binding,
-        model: spec.model,
-        project: spec.binding.project,
-        providerSearch: spec.providerSearch,
+        ...{ taskId: held.task, binding, cwd: folders.work, taskFolder: folders.root },
       });
       // An answer too long to read whole is saved here, beside its shell.
       const bound = serveAnswerFiles(
@@ -862,15 +854,13 @@ export class SessionHost {
             (
               this.options.tools ??
               crewmateToolsFor(words).filter(
-                (tool) =>
-                  FORWARDED_TOOLS.has(tool.name) ||
-                  (search.onWebSearch !== undefined && tool.name === ROUTED_SEARCH.tool),
+                (tool) => FORWARDED_TOOLS.has(tool.name) || hosted.runsHere(tool.name),
               )
             ).filter((tool) => spec.tools.includes(tool.name)),
             {
               ...toolCallbacks(this.asks(held), folders, this.options),
               ...(granted?.browser ? { browser: granted.browser } : {}),
-              ...(search.onWebSearch ? { onWebSearch: search.onWebSearch } : {}),
+              ...hosted.callbacks,
             },
           ),
         ),
@@ -939,7 +929,7 @@ export class SessionHost {
         // The fence this computer's own factories build, as the home's (`fenced-reader.md`).
         ...(spec.fenced ? { fenced: true as const } : {}),
         tools,
-        ...(search.providerSearch !== undefined ? { providerSearch: search.providerSearch } : {}),
+        ...(hosted.providerSearch !== undefined ? { providerSearch: hosted.providerSearch } : {}),
         ...(commitName
           ? { shell: withCommitName(baseShell, commitName) }
           : baseShell

@@ -6,6 +6,8 @@ source:
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
     "656d04118487165f"
+  "#pictures-your-crew-makes":
+    "d33101af9b6d6953"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -56,6 +58,13 @@ Codex や Claude での検索は、プランを通じて OpenAI や Anthropic �
 追加したサービス（**Brave Search** または **Exa**）での検索は、渡した API キーとともにそのサービスへ送られ、そのキーに請求されます。
 ソースをオフにすると、そこへ検索が送られることはありません。
 [ウェブ検索](/ja/subscriptions-and-quota/#web-search)を参照してください。
+
+## 乗組員が作る画像 {#pictures-your-crew-makes}
+
+乗組員が画像を作るとき、そのプロンプトと指定した参照画像が Codex のプランを通じて OpenAI に送られ、画像が返ってきます。
+プロジェクトのほかのものは一緒に送られません。
+設定 → **インテリジェンス** で **画像生成** をオフにすると、何も送られません。
+[画像生成](/ja/subscriptions-and-quota/#image-generation)を参照してください。
 
 ## プロジェクトは保管先へ送られる {#your-projects-go-where-they-live}
 

@@ -127,6 +127,12 @@ export type CrewmateSpec = CrewmateToolDelegate & {
    * the provider's own search as the catalog names it.
    */
   search?: CrewSearch | null;
+  /**
+   * It is served `generate_image` and its line (docs/image-generation.md):
+   * set only while the Image generation switch is on and its computer has a
+   * Codex account that may make pictures when the session opens.
+   */
+  images?: true;
   /** What its shell carries: its task's commands (docs/axi-commands.md). */
   shell?: TaskShell;
   /**
@@ -339,6 +345,11 @@ function crewmateLanguage(): CrewmateLanguage {
   return { name: captainLanguageFact(), ...(headings ? { headings } : {}) };
 }
 
+/** The one line a crewmate served `generate_image` reads (docs/image-generation.md). */
+// i18n-exempt: served to a crewmate model
+export const CREWMATE_PICTURES_LINE =
+  "You can make pictures with your `generate_image` tool, through the person's Codex plan and counted on its allowance: use it when your work needs a picture, and look at each one before you use it.";
+
 export function crewmateSessionSpec(
   paths: AppPaths,
   spec: CrewmateSpec,
@@ -362,10 +373,13 @@ function servedCrewmateSpec(
   // the commands it holds; the words mode names them in each description.
   // The routed `web_search` is bound only where its words name it, so the
   // tool and the words a session is served always agree (docs/web-search.md).
+  // `generate_image` likewise, only where its line is served (docs/image-generation.md).
   const { onWebSearch: _routed, ...unrouted } = spec;
+  const { onGenerateImage: _pictures, ...searched } =
+    spec.search?.tool === ROUTED_SEARCH.tool ? spec : unrouted;
   const bound = bindTools(
     crewmateToolsFor(),
-    spec.search?.tool === ROUTED_SEARCH.tool ? spec : unrouted,
+    spec.images ? { ...searched, onGenerateImage: spec.onGenerateImage } : searched,
   );
   const served = spec.openReads ? spec.openReads.serve(bound) : bound;
   // An answer too long to read whole goes to a file beside the crewmate's
@@ -431,6 +445,7 @@ function servedCrewmateSpec(
       spec.fenced ? undefined : spec.approvalMode,
     ) +
     (commandsNote ? `\n\n${commandsNote}` : "") +
+    (spec.images && spec.onGenerateImage ? `\n\n${CREWMATE_PICTURES_LINE}` : "") +
     (spec.machineId === LOCAL_MACHINE_ID
       ? `\n${sourceContext(spec.source, spec.source && sourceIdentity(spec.source))}`
       : "\nThe executing computer supplies its own Infinitary source facts separately. If absent, its source is unknown; never reuse a path from another computer.");

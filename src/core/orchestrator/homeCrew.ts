@@ -87,6 +87,7 @@ import type { WorkflowEvidenceService } from "./workflowEvidence";
  */
 export function startHomeCrew({
   webSearch,
+  images,
   captainPlaces,
   decisions,
   tasks,
@@ -161,6 +162,8 @@ export function startHomeCrew({
 }: {
   /** The app's routed web search (docs/web-search.md). */
   webSearch?: import("../search/webSearchService").HomeWebSearch;
+  /** The crew's pictures from a Codex plan (docs/image-generation.md). */
+  images?: import("../image/homeImages").HomeImages;
   captainPlaces: CaptainPlaces;
   decisions: DecisionModels;
   tasks: TaskService;
@@ -298,6 +301,7 @@ export function startHomeCrew({
     summaryPoint: () => settings.getSummaryPoint(),
     crewApproval,
     ...(webSearch ? { webSearch } : {}),
+    ...(images ? { images } : {}),
     personalVersion: async (plugins) => (await homePersonalSet.current(plugins)).version,
     runbooks,
     build: host.app.version,

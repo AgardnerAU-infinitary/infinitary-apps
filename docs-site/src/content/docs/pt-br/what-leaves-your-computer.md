@@ -6,6 +6,8 @@ source:
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
     "656d04118487165f"
+  "#pictures-your-crew-makes":
+    "d33101af9b6d6953"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -56,6 +58,13 @@ Uma pesquisa com a **Exa Free** vai para a Exa, sem conta e sem nada seu além d
 Uma pesquisa com um serviço que você adicionou, **Brave Search** ou **Exa**, vai para esse serviço com a chave de API que você deu a ele e é cobrada nessa chave.
 Desligue uma fonte e nenhuma pesquisa vai para ela.
 Veja [Pesquisa na web](/pt-br/subscriptions-and-quota/#web-search).
+
+## Imagens que sua tripulação cria {#pictures-your-crew-makes}
+
+Quando um tripulante cria uma imagem, o prompt dele e as imagens de referência que ele indica saem para a OpenAI pelo seu plano do Codex, e a imagem volta.
+Nada mais do seu projeto vai junto.
+Desligue **Geração de imagens** em Ajustes → **Inteligência** e nada sai.
+Veja [Geração de imagens](/pt-br/subscriptions-and-quota/#image-generation).
 
 ## Seus projetos vão para onde eles ficam {#your-projects-go-where-they-live}
 

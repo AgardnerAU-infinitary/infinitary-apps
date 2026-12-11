@@ -410,6 +410,8 @@ export type CrewSupervisorOptions = {
   crewApproval?: (machineId: string) => import("@shared/approvalMode").CrewApproval;
   /** The app's routed web search, from the Web search list (docs/web-search.md). */
   webSearch?: import("../search/webSearchService").HomeWebSearch;
+  /** The crew's pictures from a Codex plan, from the Image generation list (docs/image-generation.md). */
+  images?: import("../image/homeImages").HomeImages;
   /**
    * The version of the home's personal set a conversation on this Mac reads
    * (docs/personal-resources.md): its timeline names it, and the Info tab.

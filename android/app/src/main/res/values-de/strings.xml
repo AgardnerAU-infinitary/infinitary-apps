@@ -417,6 +417,8 @@
     <string name="accountsSavedResetUsedAutoChecking">Infinitary hat einen gespeicherten Reset von %1$s eingelöst, damit wartende Arbeit weitergeht. Es prüft das Kontingent erneut.</string>
     <string name="accountsSavedResetUsedChecking">Einen gespeicherten Reset von %1$s eingelöst. Infinitary prüft sein Kontingent erneut.</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex ist noch nicht bei %1$s angemeldet, daher bleibt „Gespeicherte Resets selbst einlösen“ aus. Schalte es in den Einstellungen bei der Zeile des Kontos ein, um Codex anzumelden.</string>
+    <string name="activityMadeAPicture">Bild erstellt</string>
+    <string name="activityMadePicture">Bild erstellt: %1$s</string>
     <string name="activityPanelLinesLabel">Aktivitätszeilen</string>
     <string name="activitySearchedWebWith">Mit %2$s im Web nach „%1$s“ gesucht</string>
     <string name="attachCancelled">%1$s abgebrochen</string>
@@ -5739,6 +5741,12 @@
     <string name="settingsGeneralYourPanels">Deine Panels</string>
     <string name="settingsGeneralYourPanelsOn">Die Panels, die dein erster Offizier für dich gebaut hat, und die, die du hinzugefügt hast. Aus blendet sie alle aus, bis du sie wieder einschaltest.</string>
     <string name="settingsGeneralYourPanelsSafeMode">Ausgeschaltet, weil die App zweimal direkt nach dem Start geschlossen wurde. Schalte sie wieder ein, wenn du so weit bist.</string>
+    <string name="settingsImageGenerationAllow">%1$s für die Bilderzeugung erlauben</string>
+    <string name="settingsImageGenerationCodexUses">Dein Codex-Tarif, zählt auf sein Kontingent</string>
+    <string name="settingsImageGenerationCodexWhere">Prompts und Bilder gehen an OpenAI</string>
+    <string name="settingsImageGenerationHeading">Bilderzeugung</string>
+    <string name="settingsImageGenerationIntro">Crewmitglieder erstellen hiermit Bilder, wenn ihre Arbeit eines braucht, etwa ein Symbol, ein Sprite oder eine Illustration.</string>
+    <string name="settingsImageGenerationSaveFailed">Die Liste für die Bilderzeugung konnte nicht gespeichert werden. Versuch es noch einmal.</string>
     <plurals name="settingsIntegrationsActionCount">
         <item quantity="one">%1$s Aktion</item>
         <item quantity="other">%1$s Aktionen</item>

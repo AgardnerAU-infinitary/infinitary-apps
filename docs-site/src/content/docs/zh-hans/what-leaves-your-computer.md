@@ -6,6 +6,8 @@ source:
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
     "656d04118487165f"
+  "#pictures-your-crew-makes":
+    "d33101af9b6d6953"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -56,6 +58,13 @@ Infinitary 在你的电脑上运行，使用的是你已有的订阅。
 用你添加的服务（**Brave Search** 或 **Exa**）搜索时，会连同你给它的 API 密钥一起发送给该服务，并按该密钥计费。
 关闭一个来源，就不会有搜索发送给它。
 请参阅[网页搜索](/zh-hans/subscriptions-and-quota/#web-search)。
+
+## 你的船员生成的图片 {#pictures-your-crew-makes}
+
+船员生成图片时，其提示词和它指定的参考图片会通过你的 Codex 套餐发送给 OpenAI，图片随后返回。
+你的项目中没有其他内容随之发送。
+在设置 → **智能** 中关闭 **图像生成**，就不会发送任何内容。
+请参阅[图像生成](/zh-hans/subscriptions-and-quota/#image-generation)。
 
 ## 你的项目留在它们所在的地方 {#your-projects-go-where-they-live}
 

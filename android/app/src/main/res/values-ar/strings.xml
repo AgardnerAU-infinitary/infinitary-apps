@@ -449,6 +449,8 @@
     <string name="accountsSavedResetUsedAutoChecking">استخدم Infinitary إعادة تعيين محفوظة لـ %1$s كي يستمر العمل المنتظر. يعيد التحقق من الرصيد.</string>
     <string name="accountsSavedResetUsedChecking">استُخدمت إعادة تعيين محفوظة لـ %1$s. يعيد Infinitary التحقق من رصيده.</string>
     <string name="accountsUseSavedResetsSignInFirst">لم يسجّل Codex الدخول إلى %1$s بعد، لذا يبقى «استخدام إعادات التعيين المحفوظة تلقائيًا» متوقفًا. شغّله من صف الحساب في الإعدادات ليسجّل Codex الدخول.</string>
+    <string name="activityMadeAPicture">صنع صورة</string>
+    <string name="activityMadePicture">صنع صورة: %1$s</string>
     <string name="activityPanelLinesLabel">أسطر النشاط</string>
     <string name="activitySearchedWebWith">بحث في الويب باستخدام %2$s عن \"%1$s\"</string>
     <string name="attachCancelled">أُلغي %1$s</string>
@@ -6539,6 +6541,12 @@
     <string name="settingsGeneralYourPanels">لوحاتك</string>
     <string name="settingsGeneralYourPanelsOn">اللوحات التي صنعها لك نائب القبطان والتي أضفتها بنفسك. الإيقاف يزيلها كلها حتى تعيد تشغيلها.</string>
     <string name="settingsGeneralYourPanelsSafeMode">أُوقفت بعد أن أُغلق التطبيق مرتين بُعيد بدئه. أعد تشغيلها عندما تكون مستعدًا.</string>
+    <string name="settingsImageGenerationAllow">السماح بـ %1$s لإنشاء الصور</string>
+    <string name="settingsImageGenerationCodexUses">خطتك في Codex، تُحتسب من حصتها</string>
+    <string name="settingsImageGenerationCodexWhere">تذهب الطلبات والصور إلى OpenAI</string>
+    <string name="settingsImageGenerationHeading">إنشاء الصور</string>
+    <string name="settingsImageGenerationIntro">يصنع أفراد الطاقم الصور بهذه المصادر عندما يحتاج عملهم إلى صورة، مثل أيقونة أو رسم لشخصية أو رسم توضيحي.</string>
+    <string name="settingsImageGenerationSaveFailed">تعذّر حفظ قائمة إنشاء الصور. حاول مرة أخرى.</string>
     <plurals name="settingsIntegrationsActionCount">
         <item quantity="zero">%1$s إجراء</item>
         <item quantity="one">%1$s إجراء</item>

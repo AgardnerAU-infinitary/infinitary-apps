@@ -396,6 +396,8 @@ public enum PhoneMessages {
     public static func `accountsSavedResetUsedAutoChecking`(`account`: String) -> String { PhoneWords.format("accountsSavedResetUsedAutoChecking", [`account`]) }
     public static func `accountsSavedResetUsedChecking`(`account`: String) -> String { PhoneWords.format("accountsSavedResetUsedChecking", [`account`]) }
     public static func `accountsUseSavedResetsSignInFirst`(`account`: String) -> String { PhoneWords.format("accountsUseSavedResetsSignInFirst", [`account`]) }
+    public static func `activityMadeAPicture`() -> String { PhoneWords.format("activityMadeAPicture", []) }
+    public static func `activityMadePicture`(`path`: String) -> String { PhoneWords.format("activityMadePicture", [`path`]) }
     public static func `activityPanelLinesLabel`() -> String { PhoneWords.format("activityPanelLinesLabel", []) }
     public static func `activitySearchedWebWith`(`query`: String, `source`: String) -> String { PhoneWords.format("activitySearchedWebWith", [`query`, `source`]) }
     public static func `attachCancelled`(`name`: String) -> String { PhoneWords.format("attachCancelled", [`name`]) }
@@ -5142,6 +5144,12 @@ public enum PhoneMessages {
     public static func `settingsGeneralYourPanels`() -> String { PhoneWords.format("settingsGeneralYourPanels", []) }
     public static func `settingsGeneralYourPanelsOn`() -> String { PhoneWords.format("settingsGeneralYourPanelsOn", []) }
     public static func `settingsGeneralYourPanelsSafeMode`() -> String { PhoneWords.format("settingsGeneralYourPanelsSafeMode", []) }
+    public static func `settingsImageGenerationAllow`(`source`: String) -> String { PhoneWords.format("settingsImageGenerationAllow", [`source`]) }
+    public static func `settingsImageGenerationCodexUses`() -> String { PhoneWords.format("settingsImageGenerationCodexUses", []) }
+    public static func `settingsImageGenerationCodexWhere`() -> String { PhoneWords.format("settingsImageGenerationCodexWhere", []) }
+    public static func `settingsImageGenerationHeading`() -> String { PhoneWords.format("settingsImageGenerationHeading", []) }
+    public static func `settingsImageGenerationIntro`() -> String { PhoneWords.format("settingsImageGenerationIntro", []) }
+    public static func `settingsImageGenerationSaveFailed`() -> String { PhoneWords.format("settingsImageGenerationSaveFailed", []) }
     public static func `settingsIntegrationsActionCount`(`count`: Int) -> String { PhoneWords.format("settingsIntegrationsActionCount", [`count`]) }
     public static func `settingsIntegrationsActionsLabel`(`name`: String) -> String { PhoneWords.format("settingsIntegrationsActionsLabel", [`name`]) }
     public static func `settingsIntegrationsAs`(`account`: String) -> String { PhoneWords.format("settingsIntegrationsAs", [`account`]) }
@@ -7530,6 +7538,8 @@ extension PhoneWords {
         "accountsSavedResetUsedAutoChecking": ["account"],
         "accountsSavedResetUsedChecking": ["account"],
         "accountsUseSavedResetsSignInFirst": ["account"],
+        "activityMadeAPicture": [],
+        "activityMadePicture": ["path"],
         "activityPanelLinesLabel": [],
         "activitySearchedWebWith": ["query", "source"],
         "attachCancelled": ["name"],
@@ -12276,6 +12286,12 @@ extension PhoneWords {
         "settingsGeneralYourPanels": [],
         "settingsGeneralYourPanelsOn": [],
         "settingsGeneralYourPanelsSafeMode": [],
+        "settingsImageGenerationAllow": ["source"],
+        "settingsImageGenerationCodexUses": [],
+        "settingsImageGenerationCodexWhere": [],
+        "settingsImageGenerationHeading": [],
+        "settingsImageGenerationIntro": [],
+        "settingsImageGenerationSaveFailed": [],
         "settingsIntegrationsActionCount": ["count"],
         "settingsIntegrationsActionsLabel": ["name"],
         "settingsIntegrationsAs": ["account"],

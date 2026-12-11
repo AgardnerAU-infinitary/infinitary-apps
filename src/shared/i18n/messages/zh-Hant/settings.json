@@ -955,6 +955,12 @@
   "settingsGeneralYourPanels": "你的面板",
   "settingsGeneralYourPanelsOn": "你的大副為你製作的面板，以及你加入的面板。關閉後會把它們全部撤下，直到你重新開啟。",
   "settingsGeneralYourPanelsSafeMode": "程式兩次在啟動後不久就關閉，所以已將它們關閉。準備好時再重新開啟。",
+  "settingsImageGenerationAllow": "允許 {source} 用於圖像生成",
+  "settingsImageGenerationCodexUses": "你的 Codex 方案，計入其額度",
+  "settingsImageGenerationCodexWhere": "提示詞和圖片傳送給 OpenAI",
+  "settingsImageGenerationHeading": "圖像生成",
+  "settingsImageGenerationIntro": "當工作需要圖片時，例如圖示、精靈圖或插圖，船員用這些來源生成圖片。",
+  "settingsImageGenerationSaveFailed": "無法儲存圖像生成清單。請再試一次。",
   "settingsIntegrationsActionCount": {
     "plural": "count",
     "other": "{count} 個動作"

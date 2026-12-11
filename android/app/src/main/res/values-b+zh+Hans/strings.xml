@@ -409,6 +409,8 @@
     <string name="accountsSavedResetUsedAutoChecking">为让等待中的工作继续，Infinitary 使用了 %1$s 的一次已保存的重置。它正在重新检查额度。</string>
     <string name="accountsSavedResetUsedChecking">已使用 %1$s 的一次已保存的重置。Infinitary 正在重新检查它的额度。</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex 尚未登录 %1$s，因此“自动使用已保存的重置”保持关闭。请在设置中该账户那一行打开它，让 Codex 登录。</string>
+    <string name="activityMadeAPicture">生成了图片</string>
+    <string name="activityMadePicture">生成了图片：%1$s</string>
     <string name="activityPanelLinesLabel">动态条目</string>
     <string name="activitySearchedWebWith">用 %2$s 在网上搜索了“%1$s”</string>
     <string name="attachCancelled">已取消 %1$s</string>
@@ -5539,6 +5541,12 @@
     <string name="settingsGeneralYourPanels">你的面板</string>
     <string name="settingsGeneralYourPanelsOn">你的大副为你制作的面板，以及你添加的面板。关闭后会把它们全部撤下，直到你重新打开。</string>
     <string name="settingsGeneralYourPanelsSafeMode">应用两次在启动后不久就关闭，因此已将它们关闭。准备好后再重新打开。</string>
+    <string name="settingsImageGenerationAllow">允许 %1$s 用于图像生成</string>
+    <string name="settingsImageGenerationCodexUses">你的 Codex 套餐，计入其额度</string>
+    <string name="settingsImageGenerationCodexWhere">提示词和图片发送给 OpenAI</string>
+    <string name="settingsImageGenerationHeading">图像生成</string>
+    <string name="settingsImageGenerationIntro">当工作需要图片时，例如图标、精灵图或插图，船员用这些来源生成图片。</string>
+    <string name="settingsImageGenerationSaveFailed">无法保存图像生成列表。请重试。</string>
     <plurals name="settingsIntegrationsActionCount">
         <item quantity="other">%1$s 个操作</item>
     </plurals>

@@ -425,6 +425,8 @@
     <string name="accountsSavedResetUsedAutoChecking">O Infinitary usou uma redefinição salva de %1$s para o trabalho em espera continuar. Ele está lendo a franquia de novo.</string>
     <string name="accountsSavedResetUsedChecking">Uma redefinição salva de %1$s foi usada. O Infinitary está lendo a franquia de novo.</string>
     <string name="accountsUseSavedResetsSignInFirst">O Codex ainda não fez login em %1$s, então “Usar redefinições salvas por conta própria” continua desligado. Ligue na linha da conta nas configurações para fazer login no Codex.</string>
+    <string name="activityMadeAPicture">Criou uma imagem</string>
+    <string name="activityMadePicture">Criou uma imagem: %1$s</string>
     <string name="activityPanelLinesLabel">Linhas de atividade</string>
     <string name="activitySearchedWebWith">Pesquisou na web com %2$s: \"%1$s\"</string>
     <string name="attachCancelled">%1$s cancelado</string>
@@ -5939,6 +5941,12 @@
     <string name="settingsGeneralYourPanels">Seus painéis</string>
     <string name="settingsGeneralYourPanelsOn">Os painéis que seu imediato criou para você e os que você adicionou. Desligado, todos saem até você ligá-los de novo.</string>
     <string name="settingsGeneralYourPanelsSafeMode">Desligados porque o app fechou duas vezes logo depois de abrir. Ligue-os de novo quando quiser.</string>
+    <string name="settingsImageGenerationAllow">Permitir %1$s para geração de imagens</string>
+    <string name="settingsImageGenerationCodexUses">Seu plano do Codex, conta na franquia dele</string>
+    <string name="settingsImageGenerationCodexWhere">Os prompts e as imagens vão para a OpenAI</string>
+    <string name="settingsImageGenerationHeading">Geração de imagens</string>
+    <string name="settingsImageGenerationIntro">Os tripulantes criam imagens com estas fontes quando o trabalho precisa de uma, como um ícone, um sprite ou uma ilustração.</string>
+    <string name="settingsImageGenerationSaveFailed">Não foi possível salvar a lista de geração de imagens. Tente de novo.</string>
     <plurals name="settingsIntegrationsActionCount">
         <item quantity="one">%1$s ação</item>
         <item quantity="many">%1$s ações</item>

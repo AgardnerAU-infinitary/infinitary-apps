@@ -5,6 +5,7 @@ import type { CheckChangeInput } from "@shared/checkRepair";
 import type { CrewResponse } from "@shared/crewResponses";
 import type { CrewSpeed, SpeedSelection } from "@shared/crewSpeed";
 import type { FmUsage } from "@shared/events";
+import type { ImageGenerationChoice } from "@shared/imageGeneration";
 import type { SqlViewName } from "@shared/personal/contracts";
 import type { PlanPart } from "@shared/planParts";
 import type { PutOffUntil } from "@shared/putOff";
@@ -37,6 +38,7 @@ import type {
   GithubWriteInput,
   ReadWorkflowInput,
 } from "../forge";
+import type { GenerateImageInput } from "../image/imageService";
 import type { TaskIntegrations } from "../integrations";
 import type { RecordInput } from "../knowledge/writes";
 import type { PanelCaptureResult, PanelPlaceResult } from "../personal/personalExtensions";
@@ -584,6 +586,30 @@ export type CrewmateToolDelegate = {
    * Web search list as it stands at the call (docs/web-search.md).
    */
   onWebSearch?: (input: { query: string }, signal?: AbortSignal) => Promise<string>;
+  /**
+   * A picture from a Codex plan, run on the crewmate's own computer with the
+   * Image generation switch and the allowance read at the call
+   * (docs/image-generation.md). Bound only where its words name it.
+   */
+  onGenerateImage?: (
+    input: GenerateImageInput,
+    signal?: AbortSignal,
+  ) => Promise<ToolOutput & { isError?: true }>;
+  /**
+   * The home's Image generation switch and the model a picture session
+   * uses, which a computer that runs work asks before each call
+   * (`inf:work:image-choice`).
+   */
+  imageChoice?: () => {
+    choice: ImageGenerationChoice;
+    model?: { provider: string; id: string };
+  };
+  /** A picture a computer that runs work made, booked at the home on the account it ran on there. */
+  onImageUsage?: (input: {
+    accountId: string;
+    model: { provider: string; id: string };
+    usage: FmUsage;
+  }) => void;
   /**
    * This task's own browser (docs/task-browser.md), handed to a crewmate
    * whose task runs on this Mac when the host has one.

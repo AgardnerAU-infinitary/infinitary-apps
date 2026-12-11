@@ -297,6 +297,12 @@ A damaged `web-search-services` value reads as no service added, forgets no key 
 Each key's vault record carries `consumer: "web-search"` (`docs/secrets.md`, "App sign-ins"), which an older build's check refuses, so that build leaves the record out of Secrets, never forgets it, and makes no recovery archive while one exists.
 A recovery archive this build makes while such a key exists, the sealed copy for a computer that keeps one included, carries `consumer: "web-search"` too, and a build that knows only `usage-report` refuses that archive under its strict schema.
 
+## The Image generation switch
+
+The Image generation list keeps its switches under the settings key `image-generation`, as an object with one boolean per row, today `codex`, saved only once the person turns a row on or off (`docs/image-generation.md`).
+An absent or unreadable value reads as every row on, and a save keeps any row a newer build wrote beside it.
+A build without the list never reads the key and leaves it as it is.
+
 ## An ask's how-to in waiting asks
 
 A waiting ask in `<userData>/secret-asks.json` may carry `how`, the how-to its card draws, already checked and drawn again (`docs/secrets.md`, "How to get it").

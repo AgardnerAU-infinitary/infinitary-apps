@@ -31,6 +31,7 @@ import {
   readWorkflowToolFor,
   showMergeCardToolFor,
 } from "./forgeTools";
+import { GENERATE_IMAGE_TOOL } from "./generateImageTool";
 import { READER_INTEGRATIONS_TOOL, READER_USE_INTEGRATION_TOOL } from "./integrationTools";
 import { capturePanelToolFor, LINT_PANEL_TOOL, placePanelToolFor } from "./panelTools";
 import { TASKS_QUERY_TOOL } from "./taskTools";
@@ -707,6 +708,7 @@ function buildCrewmateTools(mode: AppToolWordsMode) {
     READER_USE_INTEGRATION_TOOL,
     WEB_READ_TOOL,
     WEB_SEARCH_TOOL,
+    GENERATE_IMAGE_TOOL,
   ] as const satisfies readonly CrewmateTool[];
 }
 
@@ -738,6 +740,8 @@ export const HOME_ONLY_TOOLS = {
 export const RUN_THERE_TOOLS = {
   web_search:
     "a search runs beside the crewmate on that computer's own accounts, asking the home only its Web search list",
+  generate_image:
+    "a picture is made beside the crewmate on that computer's own Codex accounts and written to its working copy there, asking the home only its Image generation switch",
 } as const satisfies Partial<Record<CrewmateToolName, string>>;
 
 /** Fails the build when `T` names anything: each name is a tool to declare. */

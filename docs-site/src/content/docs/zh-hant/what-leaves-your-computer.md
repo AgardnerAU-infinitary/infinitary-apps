@@ -6,6 +6,8 @@ source:
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
     "656d04118487165f"
+  "#pictures-your-crew-makes":
+    "d33101af9b6d6953"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -56,6 +58,13 @@ Infinitary 在你的電腦上執行，透過你已經有的訂閱方案運作。
 用你新增的服務（**Brave Search** 或 **Exa**）搜尋時，會連同你給它的 API 金鑰一起傳送給該服務，並依該金鑰計費。
 關閉一個來源，就不會有搜尋傳送給它。
 請看 [網頁搜尋](/zh-hant/subscriptions-and-quota/#web-search)。
+
+## 你的船員生成的圖片 {#pictures-your-crew-makes}
+
+船員生成圖片時，其提示詞和它指定的參考圖片會透過你的 Codex 方案傳送給 OpenAI，圖片隨後傳回。
+你的專案中沒有其他內容隨之傳送。
+在設定 → **智慧等級** 中關閉 **圖像生成**，就不會傳送任何內容。
+請看 [圖像生成](/zh-hant/subscriptions-and-quota/#image-generation)。
 
 ## 你的專案會送到它所在的地方 {#your-projects-go-where-they-live}
 

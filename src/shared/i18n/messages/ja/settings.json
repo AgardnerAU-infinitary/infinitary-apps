@@ -955,6 +955,12 @@
   "settingsGeneralYourPanels": "あなたのパネル",
   "settingsGeneralYourPanelsOn": "一等航海士があなたのために作ったパネルと、あなたが追加したパネルです。オフにすると、オンに戻すまですべて取り下げられます。",
   "settingsGeneralYourPanelsSafeMode": "起動直後にアプリが2回閉じたため、オフにしました。準備ができたらオンに戻してください。",
+  "settingsImageGenerationAllow": "{source} を画像生成に許可",
+  "settingsImageGenerationCodexUses": "Codex のプラン、その利用枠に数えます",
+  "settingsImageGenerationCodexWhere": "プロンプトと画像は OpenAI に送られます",
+  "settingsImageGenerationHeading": "画像生成",
+  "settingsImageGenerationIntro": "乗組員は、アイコンやスプライト、イラストなど、作業に画像が必要なときにこれらで画像を作ります。",
+  "settingsImageGenerationSaveFailed": "画像生成のリストを保存できませんでした。もう一度お試しください。",
   "settingsIntegrationsActionCount": {
     "plural": "count",
     "other": "{count}件の操作"

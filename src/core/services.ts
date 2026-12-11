@@ -5,7 +5,7 @@ import { saidLine } from "@shared/i18n/said";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { desktopConventions } from "@shared/platform";
-import { runComingSoonProviders } from "@shared/providers";
+import { CODEX_PROVIDER_ID, runComingSoonProviders } from "@shared/providers";
 import { BATCHED_PULL_REQUESTS_OFFER, FSEVENTSD_WATCH_OFFER } from "@shared/runbooks";
 import type { ComputerSignIns } from "@shared/signIns";
 import { branchWorkGoesInto } from "@shared/workingBranch";
@@ -22,7 +22,13 @@ import { primeClaudeExecutable } from "./claude/claudeCli";
 import { claudeCrewMode } from "./claude/claudePermissionMode";
 import { defaultClaudeConfigDir } from "./claude/claudeQuota";
 import { lateSavedResetCalls, type SavedResets, signOutCodexHome } from "./codex/savedResets";
-import { type Computer, computerPortOf, homeCopiesOf, homeCopyKeeper } from "./computers/computers";
+import {
+  type Computer,
+  computerPortOf,
+  homeCopiesOf,
+  homeCopyKeeper,
+  type SignInsNow,
+} from "./computers/computers";
 import type { CoreServices } from "./coreServices";
 import { CORRECTION_CASES, CORRECTION_QUESTIONS } from "./decisions/correctionConsumer";
 import { startHomeQuestions } from "./decisions/homeQuestions";
@@ -46,6 +52,7 @@ import { startHomeNotifier } from "./homeNotifier";
 import { startHomeProjects } from "./homeProjects";
 import type { HostCapabilities } from "./host";
 import { captureLoginPath } from "./hostEnv";
+import { HomeImages } from "./image/homeImages";
 import type { IntegrationKeys } from "./integrations";
 import { startHomeIntegrations } from "./integrations/homeIntegrations";
 import { startHomeSavedOutsideData } from "./integrations/homeSavedOutsideData";
@@ -964,8 +971,22 @@ export async function createServices(
     recordUsage,
     exaUrl: exaFreeUrl(host.app.packaged),
   });
+  // The crew's pictures from a Codex plan, from the Image generation list (docs/image-generation.md),
+  // reading each computer's accounts through the port once it is built below.
+  let imageSignIns: (machineId: string) => SignInsNow | null = () => null;
+  const images = new HomeImages({
+    choice: () => settings.getImageGeneration(),
+    signIns: (machineId) => imageSignIns(machineId),
+    workComputers: () => deviceSignIns.deviceIds(),
+    sessions: sessionFactories,
+    bindAccount: (accountId) => crewBinder.bindAccount(accountId, CODEX_PROVIDER_ID),
+    availableModels: () => routableModels(),
+    catalog: () => quota.latestModels()?.models ?? [],
+    recordUsage,
+  });
   const supervisor: CrewSupervisor = startHomeCrew({
     webSearch,
+    images,
     captainPlaces,
     decisions,
     tasks,
@@ -1467,6 +1488,7 @@ export async function createServices(
     (deviceId, accountId) => claudeCards.signInEnded(accountKey(deviceId, accountId)),
   );
   workComputers = () => deviceSignIns.deviceIds().map((deviceId) => computerPort.at(deviceId));
+  imageSignIns = (machineId) => computerPort.atMachine(machineId).signIns.now();
   firstmate.startDeliveryAtBoot();
   const credits = startHomeCredits({
     homeQuota,
@@ -1737,6 +1759,7 @@ export async function createServices(
     leftovers: leftoverPrograms,
     deviceSignIns,
     webSearchKeys,
+    images,
     forgeChanges: forges.changes,
     forgeProjects: forges.projects,
     forgeProjectsListed: forges.projectsListed,

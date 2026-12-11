@@ -3,6 +3,7 @@ import { approvalModeSchema, crewActionsViewSchema } from "../approvalMode";
 import { claudeCrewModeSchema } from "../claudeCrewMode";
 import { appCostLimitViewSchema, costLimitSchema } from "../costLimit";
 import { dictationSettingsSchema } from "../dictation";
+import { imageGenerationRowSchema, imageGenerationViewSchema } from "../imageGeneration";
 import { managedPolicySchema } from "../managedPolicy";
 import { workedOwnThemeSchema } from "../ownColorThemes";
 import {
@@ -380,6 +381,21 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([webSearchRowSchema, z.boolean()]),
     response: webSearchViewSchema,
+  },
+  /** The Image generation list (docs/image-generation.md): its rows and their switches. */
+  "inf:settings:image-generation:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: imageGenerationViewSchema,
+  },
+  "inf:settings:image-generation:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([imageGenerationRowSchema, z.boolean()]),
+    response: imageGenerationViewSchema,
   },
   /**
    * Adds a search service with the person's key, kept in Secrets and never

@@ -19434,6 +19434,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Codex is not signed in to ${account} yet, so Use saved resets on their own stays off. Turn it on from the account's row in Settings to sign Codex in.`;
   }
+  function activityMadeAPicture() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صنع صورة`;
+      case "de":
+        return `Bild erstellt`;
+      case "es":
+        return `Creó una imagen`;
+      case "fr":
+        return `A créé une image`;
+      case "ja":
+        return `画像を作成`;
+      case "ko":
+        return `그림을 만듦`;
+      case "pt-BR":
+        return `Criou uma imagem`;
+      case "ru":
+        return `Создал изображение`;
+      case "vi":
+        return `Đã tạo hình ảnh`;
+      case "zh-Hans":
+        return `生成了图片`;
+      case "zh-Hant":
+        return `生成了圖片`;
+      case "en-XA":
+        return `[Ṁáðé á þîçţûŕé ~~~~~]`;
+      case "ar-XB":
+        return `‮Made a picture‬`;
+    }
+    return `Made a picture`;
+  }
+  function activityMadePicture(input2) {
+    const path = input2.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `صنع صورة: ${path}`;
+      case "de":
+        return `Bild erstellt: ${path}`;
+      case "es":
+        return `Creó una imagen: ${path}`;
+      case "fr":
+        return `A créé une image : ${path}`;
+      case "ja":
+        return `画像を作成：${path}`;
+      case "ko":
+        return `그림을 만듦: ${path}`;
+      case "pt-BR":
+        return `Criou uma imagem: ${path}`;
+      case "ru":
+        return `Создал изображение: ${path}`;
+      case "vi":
+        return `Đã tạo hình ảnh: ${path}`;
+      case "zh-Hans":
+        return `生成了图片：${path}`;
+      case "zh-Hant":
+        return `生成了圖片：${path}`;
+      case "en-XA":
+        return `[Ṁáðé á þîçţûŕé: ${path} ~~~~~~]`;
+      case "ar-XB":
+        return `‮Made a picture: ‬${path}`;
+    }
+    return `Made a picture: ${path}`;
+  }
   function activitySearchedWebWith(input2) {
     const query = input2.query;
     const source = input2.source;
@@ -137256,6 +137319,193 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Turned off after the app closed twice just after starting. Turn them back on when you are ready.`;
   }
+  function settingsImageGenerationAllow(input2) {
+    const source = input2.source;
+    switch (currentLanguage()) {
+      case "ar":
+        return `السماح بـ ${source} لإنشاء الصور`;
+      case "de":
+        return `${source} für die Bilderzeugung erlauben`;
+      case "es":
+        return `Permitir ${source} para la generación de imágenes`;
+      case "fr":
+        return `Autoriser ${source} pour la génération d’images`;
+      case "ja":
+        return `${source} を画像生成に許可`;
+      case "ko":
+        return `이미지 생성에 ${source} 허용`;
+      case "pt-BR":
+        return `Permitir ${source} para geração de imagens`;
+      case "ru":
+        return `Разрешить ${source} для создания изображений`;
+      case "vi":
+        return `Cho phép ${source} tạo hình ảnh`;
+      case "zh-Hans":
+        return `允许 ${source} 用于图像生成`;
+      case "zh-Hant":
+        return `允許 ${source} 用於圖像生成`;
+      case "en-XA":
+        return `[Åļļöŵ ${source} ƒöŕ îɱáĝé ĝéñéŕáţîöñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Allow ‬${source}‮ for image generation‬`;
+    }
+    return `Allow ${source} for image generation`;
+  }
+  function settingsImageGenerationCodexUses() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خطتك في Codex، تُحتسب من حصتها`;
+      case "de":
+        return `Dein Codex-Tarif, zählt auf sein Kontingent`;
+      case "es":
+        return `Tu plan de Codex, cuenta para su asignación`;
+      case "fr":
+        return `Votre forfait Codex, compte sur son allocation`;
+      case "ja":
+        return `Codex のプラン、その利用枠に数えます`;
+      case "ko":
+        return `내 Codex 요금제, 그 한도에 포함돼요`;
+      case "pt-BR":
+        return `Seu plano do Codex, conta na franquia dele`;
+      case "ru":
+        return `Ваш тариф Codex, расходует его лимит`;
+      case "vi":
+        return `Gói Codex của bạn, tính vào hạn mức của gói`;
+      case "zh-Hans":
+        return `你的 Codex 套餐，计入其额度`;
+      case "zh-Hant":
+        return `你的 Codex 方案，計入其額度`;
+      case "en-XA":
+        return `[Ýöûŕ Çöðéẋ þļáñ, çöûñţš öñ îţš áļļöŵáñçé ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your Codex plan, counts on its allowance‬`;
+    }
+    return `Your Codex plan, counts on its allowance`;
+  }
+  function settingsImageGenerationCodexWhere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تذهب الطلبات والصور إلى OpenAI`;
+      case "de":
+        return `Prompts und Bilder gehen an OpenAI`;
+      case "es":
+        return `Las indicaciones y las imágenes van a OpenAI`;
+      case "fr":
+        return `Les consignes et les images vont à OpenAI`;
+      case "ja":
+        return `プロンプトと画像は OpenAI に送られます`;
+      case "ko":
+        return `프롬프트와 그림은 OpenAI로 가요`;
+      case "pt-BR":
+        return `Os prompts e as imagens vão para a OpenAI`;
+      case "ru":
+        return `Запросы и изображения уходят в OpenAI`;
+      case "vi":
+        return `Câu lệnh và hình ảnh được gửi tới OpenAI`;
+      case "zh-Hans":
+        return `提示词和图片发送给 OpenAI`;
+      case "zh-Hant":
+        return `提示詞和圖片傳送給 OpenAI`;
+      case "en-XA":
+        return `[Þŕöɱþţš áñð þîçţûŕéš ĝö ţö ÖþéñÅÎ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Prompts and pictures go to OpenAI‬`;
+    }
+    return `Prompts and pictures go to OpenAI`;
+  }
+  function settingsImageGenerationHeading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء الصور`;
+      case "de":
+        return `Bilderzeugung`;
+      case "es":
+        return `Generación de imágenes`;
+      case "fr":
+        return `Génération d’images`;
+      case "ja":
+        return `画像生成`;
+      case "ko":
+        return `이미지 생성`;
+      case "pt-BR":
+        return `Geração de imagens`;
+      case "ru":
+        return `Создание изображений`;
+      case "vi":
+        return `Tạo hình ảnh`;
+      case "zh-Hans":
+        return `图像生成`;
+      case "zh-Hant":
+        return `圖像生成`;
+      case "en-XA":
+        return `[Îɱáĝé ĝéñéŕáţîöñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Image generation‬`;
+    }
+    return `Image generation`;
+  }
+  function settingsImageGenerationIntro() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يصنع أفراد الطاقم الصور بهذه المصادر عندما يحتاج عملهم إلى صورة، مثل أيقونة أو رسم لشخصية أو رسم توضيحي.`;
+      case "de":
+        return `Crewmitglieder erstellen hiermit Bilder, wenn ihre Arbeit eines braucht, etwa ein Symbol, ein Sprite oder eine Illustration.`;
+      case "es":
+        return `Los tripulantes crean imágenes con estas fuentes cuando su trabajo necesita una, como un icono, un sprite o una ilustración.`;
+      case "fr":
+        return `Les équipiers créent des images avec ces sources quand leur travail en demande une, comme une icône, un sprite ou une illustration.`;
+      case "ja":
+        return `乗組員は、アイコンやスプライト、イラストなど、作業に画像が必要なときにこれらで画像を作ります。`;
+      case "ko":
+        return `선원은 아이콘, 스프라이트, 일러스트처럼 작업에 그림이 필요할 때 이 목록으로 그림을 만들어요.`;
+      case "pt-BR":
+        return `Os tripulantes criam imagens com estas fontes quando o trabalho precisa de uma, como um ícone, um sprite ou uma ilustração.`;
+      case "ru":
+        return `Члены экипажа создают с их помощью изображения, когда работе нужно, например, значок, спрайт или иллюстрация.`;
+      case "vi":
+        return `Thủy thủ tạo hình ảnh bằng các nguồn này khi công việc cần, chẳng hạn một biểu tượng, một sprite hay một hình minh họa.`;
+      case "zh-Hans":
+        return `当工作需要图片时，例如图标、精灵图或插图，船员用这些来源生成图片。`;
+      case "zh-Hant":
+        return `當工作需要圖片時，例如圖示、精靈圖或插圖，船員用這些來源生成圖片。`;
+      case "en-XA":
+        return `[Çŕéŵɱáţéš ɱáķé þîçţûŕéš ŵîţĥ ţĥéšé ŵĥéñ ţĥéîŕ ŵöŕķ ñééðš öñé, šûçĥ áš áñ îçöñ, á šþŕîţé öŕ áñ îļļûšţŕáţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Crewmates make pictures with these when their work needs one, such as an icon, a sprite or an illustration.‬`;
+    }
+    return `Crewmates make pictures with these when their work needs one, such as an icon, a sprite or an illustration.`;
+  }
+  function settingsImageGenerationSaveFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر حفظ قائمة إنشاء الصور. حاول مرة أخرى.`;
+      case "de":
+        return `Die Liste für die Bilderzeugung konnte nicht gespeichert werden. Versuch es noch einmal.`;
+      case "es":
+        return `No se pudo guardar la lista de generación de imágenes. Inténtalo de nuevo.`;
+      case "fr":
+        return `La liste de génération d’images n’a pas pu être enregistrée. Réessayez.`;
+      case "ja":
+        return `画像生成のリストを保存できませんでした。もう一度お試しください。`;
+      case "ko":
+        return `이미지 생성 목록을 저장하지 못했어요. 다시 시도해 주세요.`;
+      case "pt-BR":
+        return `Não foi possível salvar a lista de geração de imagens. Tente de novo.`;
+      case "ru":
+        return `Не удалось сохранить список создания изображений. Попробуйте ещё раз.`;
+      case "vi":
+        return `Không lưu được danh sách tạo hình ảnh. Hãy thử lại.`;
+      case "zh-Hans":
+        return `无法保存图像生成列表。请重试。`;
+      case "zh-Hant":
+        return `無法儲存圖像生成清單。請再試一次。`;
+      case "en-XA":
+        return `[Ţĥé Îɱáĝé ĝéñéŕáţîöñ ļîšţ çöûļð ñöţ ƀé šáṽéð. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The Image generation list could not be saved. Try again.‬`;
+    }
+    return `The Image generation list could not be saved. Try again.`;
+  }
   function settingsIntegrationsActionCount(input2) {
     const count = formatNumber(input2.count);
     switch (currentLanguage()) {
@@ -203458,6 +203708,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsSavedResetUsedAutoChecking,
     accountsSavedResetUsedChecking,
     accountsUseSavedResetsSignInFirst,
+    activityMadeAPicture,
+    activityMadePicture,
     activitySearchedWebWith,
     attachCancelled,
     automationEventsSkipped,
@@ -206903,6 +207155,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralYourPanels,
     settingsGeneralYourPanelsOn,
     settingsGeneralYourPanelsSafeMode,
+    settingsImageGenerationAllow,
+    settingsImageGenerationCodexUses,
+    settingsImageGenerationCodexWhere,
+    settingsImageGenerationHeading,
+    settingsImageGenerationIntro,
+    settingsImageGenerationSaveFailed,
     settingsIntegrationsActionCount,
     settingsIntegrationsActionsLabel,
     settingsIntegrationsAs,
@@ -209288,6 +209546,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsSavedResetUsedAutoChecking": ["account"],
     "accountsSavedResetUsedChecking": ["account"],
     "accountsUseSavedResetsSignInFirst": ["account"],
+    "activityMadeAPicture": [],
+    "activityMadePicture": ["path"],
     "activitySearchedWebWith": ["query", "source"],
     "attachCancelled": ["name"],
     "automationEventsSkipped": [],
@@ -212733,6 +212993,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralYourPanels": [],
     "settingsGeneralYourPanelsOn": [],
     "settingsGeneralYourPanelsSafeMode": [],
+    "settingsImageGenerationAllow": ["source"],
+    "settingsImageGenerationCodexUses": [],
+    "settingsImageGenerationCodexWhere": [],
+    "settingsImageGenerationHeading": [],
+    "settingsImageGenerationIntro": [],
+    "settingsImageGenerationSaveFailed": [],
     "settingsIntegrationsActionCount": ["count"],
     "settingsIntegrationsActionsLabel": ["name"],
     "settingsIntegrationsAs": ["account"],

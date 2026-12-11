@@ -383,6 +383,8 @@
 "accountsSavedResetUsedAutoChecking" = "Infinitary использовал сохранённый сброс аккаунта %1$@, чтобы ожидающая работа могла продолжиться. Сейчас он снова проверяет лимит.";
 "accountsSavedResetUsedChecking" = "Использован сохранённый сброс аккаунта %1$@. Infinitary снова проверяет его лимит.";
 "accountsUseSavedResetsSignInFirst" = "Codex ещё не вошёл в аккаунт %1$@, поэтому «Использовать сохранённые сбросы автоматически» остаётся выключенным. Включите эту настройку в строке аккаунта в Настройках, чтобы войти в Codex.";
+"activityMadeAPicture" = "Создал изображение";
+"activityMadePicture" = "Создал изображение: %1$@";
 "activityPanelLinesLabel" = "Строки активности";
 "activitySearchedWebWith" = "Искал в интернете с помощью %2$@: «%1$@»";
 "attachCancelled" = "Отменено: %1$@";
@@ -4937,6 +4939,12 @@
 "settingsGeneralYourPanels" = "Ваши панели";
 "settingsGeneralYourPanelsOn" = "Панели, которые ваш старпом сделал для вас, и те, что вы добавили. Если выключить, все они убираются, пока вы не включите их снова.";
 "settingsGeneralYourPanelsSafeMode" = "Выключены, потому что приложение дважды закрылось сразу после запуска. Включите их снова, когда будете готовы.";
+"settingsImageGenerationAllow" = "Разрешить %1$@ для создания изображений";
+"settingsImageGenerationCodexUses" = "Ваш тариф Codex, расходует его лимит";
+"settingsImageGenerationCodexWhere" = "Запросы и изображения уходят в OpenAI";
+"settingsImageGenerationHeading" = "Создание изображений";
+"settingsImageGenerationIntro" = "Члены экипажа создают с их помощью изображения, когда работе нужно, например, значок, спрайт или иллюстрация.";
+"settingsImageGenerationSaveFailed" = "Не удалось сохранить список создания изображений. Попробуйте ещё раз.";
 "settingsIntegrationsActionsLabel" = "Действия %1$@";
 "settingsIntegrationsAs" = "как %1$@";
 "settingsIntegrationsAskerLine" = "%1$@ спрашивает: Infinitary не спрашивает; %1$@ спрашивает, прежде чем читать или изменять то, чем владеют или что видят другие.";

@@ -383,6 +383,8 @@
 "accountsSavedResetUsedAutoChecking" = "Infinitary hat einen gespeicherten Reset von %1$@ eingelöst, damit wartende Arbeit weitergeht. Es prüft das Kontingent erneut.";
 "accountsSavedResetUsedChecking" = "Einen gespeicherten Reset von %1$@ eingelöst. Infinitary prüft sein Kontingent erneut.";
 "accountsUseSavedResetsSignInFirst" = "Codex ist noch nicht bei %1$@ angemeldet, daher bleibt „Gespeicherte Resets selbst einlösen“ aus. Schalte es in den Einstellungen bei der Zeile des Kontos ein, um Codex anzumelden.";
+"activityMadeAPicture" = "Bild erstellt";
+"activityMadePicture" = "Bild erstellt: %1$@";
 "activityPanelLinesLabel" = "Aktivitätszeilen";
 "activitySearchedWebWith" = "Mit %2$@ im Web nach „%1$@“ gesucht";
 "attachCancelled" = "%1$@ abgebrochen";
@@ -4937,6 +4939,12 @@
 "settingsGeneralYourPanels" = "Deine Panels";
 "settingsGeneralYourPanelsOn" = "Die Panels, die dein erster Offizier für dich gebaut hat, und die, die du hinzugefügt hast. Aus blendet sie alle aus, bis du sie wieder einschaltest.";
 "settingsGeneralYourPanelsSafeMode" = "Ausgeschaltet, weil die App zweimal direkt nach dem Start geschlossen wurde. Schalte sie wieder ein, wenn du so weit bist.";
+"settingsImageGenerationAllow" = "%1$@ für die Bilderzeugung erlauben";
+"settingsImageGenerationCodexUses" = "Dein Codex-Tarif, zählt auf sein Kontingent";
+"settingsImageGenerationCodexWhere" = "Prompts und Bilder gehen an OpenAI";
+"settingsImageGenerationHeading" = "Bilderzeugung";
+"settingsImageGenerationIntro" = "Crewmitglieder erstellen hiermit Bilder, wenn ihre Arbeit eines braucht, etwa ein Symbol, ein Sprite oder eine Illustration.";
+"settingsImageGenerationSaveFailed" = "Die Liste für die Bilderzeugung konnte nicht gespeichert werden. Versuch es noch einmal.";
 "settingsIntegrationsActionsLabel" = "Aktionen von %1$@";
 "settingsIntegrationsAs" = "als %1$@";
 "settingsIntegrationsAskerLine" = "%1$@ fragt: Infinitary fragt nicht; %1$@ fragt, bevor gelesen oder geändert wird, was anderen gehört oder was andere sehen.";

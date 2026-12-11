@@ -23,6 +23,7 @@ import {
 } from "@shared/dictation";
 import { EMPTY_FIRST_RUN, type FirstRunRecord, firstRunRecordSchema } from "@shared/firstRun";
 import { fontChoicesSchema } from "@shared/fonts";
+import type { ImageGenerationChoice, ImageGenerationRow } from "@shared/imageGeneration";
 import {
   DEFAULT_KEPT_FILES_LENGTH,
   type KeptFilesLength,
@@ -187,6 +188,9 @@ const savedWebSearchSchema = z.looseObject({
   exa: z.boolean().optional(),
 });
 type SavedWebSearch = z.infer<typeof savedWebSearchSchema>;
+
+/** The `image-generation` row: each row's switch, kept loose so a newer build's rows stay. */
+const savedImageGenerationSchema = z.looseObject({ codex: z.boolean().optional() });
 
 /**
  * An added search service as saved under `web-search-services`: its key's
@@ -856,6 +860,24 @@ export class SettingsStore {
 
   setSummaryPoint(point: SummaryPoint): void {
     this.set("summary-point", summaryPointSchema.parse(point));
+  }
+
+  /**
+   * The Image generation list's switches (Settings → Intelligence;
+   * docs/image-generation.md), the one writer of the choice under the key
+   * `image-generation`: a row never switched is absent, which reads as on.
+   * A saved value this build cannot read reads as none switched.
+   */
+  getImageGeneration(): ImageGenerationChoice {
+    const parsed = savedImageGenerationSchema.safeParse(this.get("image-generation"));
+    const codex = parsed.success ? parsed.data.codex : undefined;
+    return codex === undefined ? {} : { codex };
+  }
+
+  setImageGenerationRow(row: ImageGenerationRow, allowed: boolean): ImageGenerationChoice {
+    const parsed = savedImageGenerationSchema.safeParse(this.get("image-generation"));
+    this.set("image-generation", { ...(parsed.success ? parsed.data : {}), [row]: allowed });
+    return this.getImageGeneration();
   }
 
   /**

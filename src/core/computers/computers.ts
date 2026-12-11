@@ -27,6 +27,7 @@ import type { ComputerSignIns, LimitRefusal, SignInPlace } from "@shared/signIns
 import type { ContractChangeName } from "../connection/contractChanges";
 import type { AuthInteractionBridge } from "../pi/piAuth";
 import type { CustomTokenConnection } from "../quota/readerless";
+import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { copyKeeper } from "../workspace/copyKeeper";
@@ -237,6 +238,11 @@ export class ComputerPort {
   /** The home for null, or the computer that runs work with that id. */
   at(deviceId: string | null): Computer {
     return deviceId === null ? this.home : this.there(deviceId);
+  }
+
+  /** The computer a crew machine id names: the home for `LOCAL_MACHINE_ID`. */
+  atMachine(machineId: string): Computer {
+    return this.at(machineId === LOCAL_MACHINE_ID ? null : machineId);
   }
 
   /**

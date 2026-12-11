@@ -8,6 +8,7 @@ import { runsTaskCommand } from "../axi/names";
 import { CLAUDE_WEB_SEARCH_TOOL, WEB_SEARCH_OFF_REFUSAL } from "../claude/claudeClientTools";
 import { redactObserveText } from "../observe/redact";
 import { QUIET_LOOK_OPENING } from "../orchestrator/quietLook";
+import { GENERATE_IMAGE_TOOL_NAME } from "../pi/generateImageTool";
 import {
   bareToolName,
   type SessionAssistantLine,
@@ -56,6 +57,8 @@ type Followed = {
   searches: { index: number; query: string }[];
   /** Claude's own WebSearch calls still waiting for their answer, by call id. */
   clientSearches: { index: number; id: string; query: string }[];
+  /** Its `generate_image` calls still waiting for an answer that says the picture was made, by call id. */
+  pictures: { id: string; action: TaskActionLine }[];
   /** The newest sentence the crewmate wrote in it, when it wrote one. */
   said: TaskActionLine | null;
   /** Whether the newest prompt read was a quiet look, whose answer is no Now line. */
@@ -146,6 +149,7 @@ export class CrewActions {
         actions: [],
         searches: [],
         clientSearches: [],
+        pictures: [],
         said: null,
         looking: false,
       };
@@ -167,6 +171,15 @@ export class CrewActions {
           if (sentence && !held.looking) held.said = { at, text: sentence };
           for (const call of line.calls) {
             if (this.options.appTools.has(call.name) || isAppCommand(call)) continue;
+            if (bareToolName(call.name) === GENERATE_IMAGE_TOOL_NAME) {
+              // A picture is an action only once its answer says it was made.
+              if (call.id)
+                held.pictures.push({
+                  id: call.id,
+                  action: { at, text: actionText(call, worktree) },
+                });
+              continue;
+            }
             if (bareToolName(call.name) === ROUTED_SEARCH.tool)
               held.searches.push({
                 index: held.actions.length,
@@ -183,6 +196,7 @@ export class CrewActions {
         }
         if (held.searches.length > 0) nameSearchSources(text, held);
         if (held.clientSearches.length > 0) nameClientSearches(text, held);
+        if (held.pictures.length > 0) madePictures(text, held);
       }
     }
     return held.actions;
@@ -257,6 +271,27 @@ function nameClientSearches(text: string, held: Followed): void {
       const action = search ? held.actions[search.index] : undefined;
       if (action && search && !answer.text.includes(WEB_SEARCH_OFF_REFUSAL))
         action.text = oneLine(searchedTheWeb(search.query, WEB_SEARCH_SOURCE_NAMES.claude));
+    }
+  }
+}
+
+/**
+ * A `generate_image` call's answer opens `generate_image made "<path>"` when
+ * the picture was written (`generateImage`), and `generate_image made
+ * nothing` when it was not; only the first is the crewmate's action.
+ */
+// i18n-exempt: a pattern over the tool's answer, which is served to a model in English
+const MADE_ANSWER = /^generate_image made "/;
+
+function madePictures(text: string, held: Followed): void {
+  for (const line of text.split("\n")) {
+    // i18n-exempt: the opening of the tool's answer, which is served to a model in English
+    if (!line.includes("generate_image made")) continue;
+    for (const answer of answersIn(line)) {
+      const at = held.pictures.findIndex((picture) => picture.id === answer.id);
+      if (at < 0) continue;
+      const picture = held.pictures.splice(at, 1)[0];
+      if (picture && MADE_ANSWER.test(answer.text)) held.actions.push(picture.action);
     }
   }
 }
@@ -406,6 +441,8 @@ function readingOf(call: SessionToolCall, worktree: string): string {
     case "websearch":
     case "web_search":
       return searchedTheWeb(firstLine(args.query));
+    case "generate_image":
+      return file ? m.activityMadePicture({ path: file }) : m.activityMadeAPicture();
     default:
       return `Used ${call.name}`;
   }

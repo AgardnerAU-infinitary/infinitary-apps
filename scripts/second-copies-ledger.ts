@@ -80,6 +80,9 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/customConnection.ts": [
       stands("owns", "a custom connection lives on the computer that runs the task, so its removal is read from that computer's own accounts", 1),
     ],
+    "src/core/orchestrator/crewImages.ts": [
+      stands("owns", "a picture is made on the computer that runs the crewmate, on that computer's own Codex accounts, and only the switch is asked of the home", 1),
+    ],
     "src/core/orchestrator/crewWebSearch.ts": [
       stands("older", "the routed web search and the provider search switch reach a computer only where its contract has the change that adds them, and a function asked before each search cannot cross the link", 1),
     ],
@@ -349,6 +352,9 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/crewFacts.ts": [stands("link", OUT_OF_REACH, 1)],
     "src/core/orchestrator/crewSessions.ts": [stands("owns", OWN_SESSION, 7)],
     "src/core/orchestrator/crewToolHooks.ts": [stands("owns", TOOLS_THERE, 1)],
+    "src/core/orchestrator/crewImages.ts": [
+      stands("older", "the picture tool reaches a computer only where its contract has the change that adds it, and there the switch is asked of the home before each picture", 2),
+    ],
     "src/core/orchestrator/crewWebSearch.ts": [stands("older", "the routed web search reaches a computer only where its contract has the change that adds it", 4)],
     "src/core/orchestrator/keptApproval.ts": [stands("one record", BRANCH_HOME, 1)],
     "src/core/orchestrator/modelReroutes.ts": [stands("link", MOVES, 7)],

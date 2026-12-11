@@ -417,6 +417,8 @@
     <string name="accountsSavedResetUsedAutoChecking">Infinitary used a saved reset on %1$s so waiting work could continue. It is checking the allowance again.</string>
     <string name="accountsSavedResetUsedChecking">Used a saved reset on %1$s. Infinitary is checking its allowance again.</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex is not signed in to %1$s yet, so Use saved resets on their own stays off. Turn it on from the account\'s row in Settings to sign Codex in.</string>
+    <string name="activityMadeAPicture">Made a picture</string>
+    <string name="activityMadePicture">Made a picture: %1$s</string>
     <string name="activityPanelLinesLabel">Activity lines</string>
     <string name="activitySearchedWebWith">Searched the web with %2$s for \"%1$s\"</string>
     <string name="attachCancelled">Cancelled %1$s</string>
@@ -5739,6 +5741,12 @@
     <string name="settingsGeneralYourPanels">Your panels</string>
     <string name="settingsGeneralYourPanelsOn">The panels your first mate built for you and the ones you added. Off takes them all down until you turn them back on.</string>
     <string name="settingsGeneralYourPanelsSafeMode">Turned off after the app closed twice just after starting. Turn them back on when you are ready.</string>
+    <string name="settingsImageGenerationAllow">Allow %1$s for image generation</string>
+    <string name="settingsImageGenerationCodexUses">Your Codex plan, counts on its allowance</string>
+    <string name="settingsImageGenerationCodexWhere">Prompts and pictures go to OpenAI</string>
+    <string name="settingsImageGenerationHeading">Image generation</string>
+    <string name="settingsImageGenerationIntro">Crewmates make pictures with these when their work needs one, such as an icon, a sprite or an illustration.</string>
+    <string name="settingsImageGenerationSaveFailed">The Image generation list could not be saved. Try again.</string>
     <plurals name="settingsIntegrationsActionCount">
         <item quantity="one">%1$s action</item>
         <item quantity="other">%1$s actions</item>

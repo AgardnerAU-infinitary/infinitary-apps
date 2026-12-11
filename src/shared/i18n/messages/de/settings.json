@@ -974,6 +974,12 @@
   "settingsGeneralYourPanels": "Deine Panels",
   "settingsGeneralYourPanelsOn": "Die Panels, die dein erster Offizier für dich gebaut hat, und die, die du hinzugefügt hast. Aus blendet sie alle aus, bis du sie wieder einschaltest.",
   "settingsGeneralYourPanelsSafeMode": "Ausgeschaltet, weil die App zweimal direkt nach dem Start geschlossen wurde. Schalte sie wieder ein, wenn du so weit bist.",
+  "settingsImageGenerationAllow": "{source} für die Bilderzeugung erlauben",
+  "settingsImageGenerationCodexUses": "Dein Codex-Tarif, zählt auf sein Kontingent",
+  "settingsImageGenerationCodexWhere": "Prompts und Bilder gehen an OpenAI",
+  "settingsImageGenerationHeading": "Bilderzeugung",
+  "settingsImageGenerationIntro": "Crewmitglieder erstellen hiermit Bilder, wenn ihre Arbeit eines braucht, etwa ein Symbol, ein Sprite oder eine Illustration.",
+  "settingsImageGenerationSaveFailed": "Die Liste für die Bilderzeugung konnte nicht gespeichert werden. Versuch es noch einmal.",
   "settingsIntegrationsActionCount": {
     "plural": "count",
     "one": "{count} Aktion",

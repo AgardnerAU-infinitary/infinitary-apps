@@ -383,6 +383,8 @@
 "accountsSavedResetUsedAutoChecking" = "Infinitary used a saved reset on %1$@ so waiting work could continue. It is checking the allowance again.";
 "accountsSavedResetUsedChecking" = "Used a saved reset on %1$@. Infinitary is checking its allowance again.";
 "accountsUseSavedResetsSignInFirst" = "Codex is not signed in to %1$@ yet, so Use saved resets on their own stays off. Turn it on from the account's row in Settings to sign Codex in.";
+"activityMadeAPicture" = "Made a picture";
+"activityMadePicture" = "Made a picture: %1$@";
 "activityPanelLinesLabel" = "Activity lines";
 "activitySearchedWebWith" = "Searched the web with %2$@ for \"%1$@\"";
 "attachCancelled" = "Cancelled %1$@";
@@ -4937,6 +4939,12 @@
 "settingsGeneralYourPanels" = "Your panels";
 "settingsGeneralYourPanelsOn" = "The panels your first mate built for you and the ones you added. Off takes them all down until you turn them back on.";
 "settingsGeneralYourPanelsSafeMode" = "Turned off after the app closed twice just after starting. Turn them back on when you are ready.";
+"settingsImageGenerationAllow" = "Allow %1$@ for image generation";
+"settingsImageGenerationCodexUses" = "Your Codex plan, counts on its allowance";
+"settingsImageGenerationCodexWhere" = "Prompts and pictures go to OpenAI";
+"settingsImageGenerationHeading" = "Image generation";
+"settingsImageGenerationIntro" = "Crewmates make pictures with these when their work needs one, such as an icon, a sprite or an illustration.";
+"settingsImageGenerationSaveFailed" = "The Image generation list could not be saved. Try again.";
 "settingsIntegrationsActionsLabel" = "%1$@ actions";
 "settingsIntegrationsAs" = "as %1$@";
 "settingsIntegrationsAskerLine" = "%1$@ asks: Infinitary does not ask; %1$@ asks before reading or changing what others own or see.";

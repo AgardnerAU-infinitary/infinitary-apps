@@ -425,6 +425,8 @@
     <string name="accountsSavedResetUsedAutoChecking">Infinitary a utilisé une réinitialisation enregistrée de %1$s pour que le travail en attente continue. Il revérifie l’allocation.</string>
     <string name="accountsSavedResetUsedChecking">Une réinitialisation enregistrée de %1$s a été utilisée. Infinitary revérifie son allocation.</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex n’est pas encore connecté à %1$s, donc « Utiliser les réinitialisations enregistrées d’office » reste désactivé. Activez-le sur la ligne du compte dans les réglages pour connecter Codex.</string>
+    <string name="activityMadeAPicture">A créé une image</string>
+    <string name="activityMadePicture">A créé une image : %1$s</string>
     <string name="activityPanelLinesLabel">Lignes d’activité</string>
     <string name="activitySearchedWebWith">A cherché sur le web avec %2$s : « %1$s »</string>
     <string name="attachCancelled">%1$s annulé</string>
@@ -5939,6 +5941,12 @@
     <string name="settingsGeneralYourPanels">Vos panneaux</string>
     <string name="settingsGeneralYourPanelsOn">Les panneaux que votre second a créés pour vous et ceux que vous avez ajoutés. Désactivé, ils sont tous retirés jusqu’à ce que vous les réactiviez.</string>
     <string name="settingsGeneralYourPanelsSafeMode">Désactivés car l’app s’est fermée deux fois juste après son démarrage. Réactivez-les quand vous le souhaitez.</string>
+    <string name="settingsImageGenerationAllow">Autoriser %1$s pour la génération d’images</string>
+    <string name="settingsImageGenerationCodexUses">Votre forfait Codex, compte sur son allocation</string>
+    <string name="settingsImageGenerationCodexWhere">Les consignes et les images vont à OpenAI</string>
+    <string name="settingsImageGenerationHeading">Génération d’images</string>
+    <string name="settingsImageGenerationIntro">Les équipiers créent des images avec ces sources quand leur travail en demande une, comme une icône, un sprite ou une illustration.</string>
+    <string name="settingsImageGenerationSaveFailed">La liste de génération d’images n’a pas pu être enregistrée. Réessayez.</string>
     <plurals name="settingsIntegrationsActionCount">
         <item quantity="one">%1$s action</item>
         <item quantity="many">%1$s actions</item>

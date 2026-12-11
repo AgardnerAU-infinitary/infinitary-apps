@@ -383,6 +383,8 @@
 "accountsSavedResetUsedAutoChecking" = "استخدم Infinitary إعادة تعيين محفوظة لـ %1$@ كي يستمر العمل المنتظر. يعيد التحقق من الرصيد.";
 "accountsSavedResetUsedChecking" = "استُخدمت إعادة تعيين محفوظة لـ %1$@. يعيد Infinitary التحقق من رصيده.";
 "accountsUseSavedResetsSignInFirst" = "لم يسجّل Codex الدخول إلى %1$@ بعد، لذا يبقى «استخدام إعادات التعيين المحفوظة تلقائيًا» متوقفًا. شغّله من صف الحساب في الإعدادات ليسجّل Codex الدخول.";
+"activityMadeAPicture" = "صنع صورة";
+"activityMadePicture" = "صنع صورة: %1$@";
 "activityPanelLinesLabel" = "أسطر النشاط";
 "activitySearchedWebWith" = "بحث في الويب باستخدام %2$@ عن \"%1$@\"";
 "attachCancelled" = "أُلغي %1$@";
@@ -4937,6 +4939,12 @@
 "settingsGeneralYourPanels" = "لوحاتك";
 "settingsGeneralYourPanelsOn" = "اللوحات التي صنعها لك نائب القبطان والتي أضفتها بنفسك. الإيقاف يزيلها كلها حتى تعيد تشغيلها.";
 "settingsGeneralYourPanelsSafeMode" = "أُوقفت بعد أن أُغلق التطبيق مرتين بُعيد بدئه. أعد تشغيلها عندما تكون مستعدًا.";
+"settingsImageGenerationAllow" = "السماح بـ %1$@ لإنشاء الصور";
+"settingsImageGenerationCodexUses" = "خطتك في Codex، تُحتسب من حصتها";
+"settingsImageGenerationCodexWhere" = "تذهب الطلبات والصور إلى OpenAI";
+"settingsImageGenerationHeading" = "إنشاء الصور";
+"settingsImageGenerationIntro" = "يصنع أفراد الطاقم الصور بهذه المصادر عندما يحتاج عملهم إلى صورة، مثل أيقونة أو رسم لشخصية أو رسم توضيحي.";
+"settingsImageGenerationSaveFailed" = "تعذّر حفظ قائمة إنشاء الصور. حاول مرة أخرى.";
 "settingsIntegrationsActionsLabel" = "إجراءات %1$@";
 "settingsIntegrationsAs" = "باسم %1$@";
 "settingsIntegrationsAskerLine" = "يسأل %1$@: لا يسأل Infinitary؛ يسأل %1$@ قبل قراءة ما يملكه الآخرون أو يرونه أو تغييره.";

@@ -44,6 +44,8 @@ source:
     "b5ee4ecde9b11381"
   "#web-search":
     "10c7499e6c2c21a0"
+  "#image-generation":
+    "1809c6fdaa40e69e"
   "#long-conversations":
     "f756a03c1df3f4c5"
 title: Assinaturas e franquia
@@ -397,6 +399,20 @@ O Infinitary guarda a chave em [Segredos](/pt-br/secrets/) e a envia só para es
 O serviço aparece então na lista depois dos seus planos e antes da Exa Free, com seu próprio botão.
 Se o serviço recusar sua chave, a linha dele avisa: remova o serviço e adicione-o de novo com uma chave que funcione.
 Para remover um serviço, escolha **Remover** na linha dele e depois **Remover serviço**; o Infinitary esquece a chave.
+
+## Geração de imagens {#image-generation}
+
+Em **Inteligência**, depois de **Pesquisa na web**, **Geração de imagens** lista com o que sua tripulação pode criar imagens, cada um com um botão.
+
+- **Codex** cria imagens com o modelo de imagens da OpenAI pelo seu plano do Codex e conta na franquia dele; o prompt do tripulante e as imagens que ele indica vão para a OpenAI. Ele aparece enquanto uma assinatura do Codex com plano pago está conectada, neste computador ou em um que executa o seu trabalho.
+
+Ele começa ligado.
+Um tripulante cria uma imagem quando o trabalho precisa de uma, como um ícone, um sprite ou uma ilustração, e a salva como um PNG novo na cópia de trabalho ou na pasta da tarefa, nunca por cima de um arquivo.
+Ele olha cada imagem antes de usá-la.
+Um tripulante que trabalha em outro dos seus computadores cria as imagens lá, com a assinatura do Codex conectada naquele computador.
+Os planos Free do Codex não criam imagens, e quando a franquia de um plano acaba sua tripulação não cria mais nenhuma com ele, a menos que **Continuar com créditos** esteja ligado para essa conta.
+Desligue o botão e sua tripulação fica sem ferramenta de imagens.
+Tab chega ao botão, e Espaço liga ou desliga.
 
 ## Conversas longas {#long-conversations}
 

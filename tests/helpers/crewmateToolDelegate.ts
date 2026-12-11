@@ -37,6 +37,14 @@ export function crewmateToolDelegate(): Required<
       calls.push({ callback: "onWebSearchService", input: { service, query } });
       return { searched: true, sources: [] };
     },
+    onGenerateImage: async (input) => {
+      calls.push({ callback: "onGenerateImage", input });
+      return { text: "made" };
+    },
+    imageChoice: () => ({ choice: {} }),
+    onImageUsage: (input) => {
+      calls.push({ callback: "onImageUsage", input });
+    },
     onSpeed: (model, selection) => {
       calls.push({ callback: "onSpeed", input: { model, selection } });
     },

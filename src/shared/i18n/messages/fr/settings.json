@@ -993,6 +993,12 @@
   "settingsGeneralYourPanels": "Vos panneaux",
   "settingsGeneralYourPanelsOn": "Les panneaux que votre second a créés pour vous et ceux que vous avez ajoutés. Désactivé, ils sont tous retirés jusqu’à ce que vous les réactiviez.",
   "settingsGeneralYourPanelsSafeMode": "Désactivés car l’app s’est fermée deux fois juste après son démarrage. Réactivez-les quand vous le souhaitez.",
+  "settingsImageGenerationAllow": "Autoriser {source} pour la génération d’images",
+  "settingsImageGenerationCodexUses": "Votre forfait Codex, compte sur son allocation",
+  "settingsImageGenerationCodexWhere": "Les consignes et les images vont à OpenAI",
+  "settingsImageGenerationHeading": "Génération d’images",
+  "settingsImageGenerationIntro": "Les équipiers créent des images avec ces sources quand leur travail en demande une, comme une icône, un sprite ou une illustration.",
+  "settingsImageGenerationSaveFailed": "La liste de génération d’images n’a pas pu être enregistrée. Réessayez.",
   "settingsIntegrationsActionCount": {
     "plural": "count",
     "one": "{count} action",

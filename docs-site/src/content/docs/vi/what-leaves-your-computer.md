@@ -6,6 +6,8 @@ source:
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
     "656d04118487165f"
+  "#pictures-your-crew-makes":
+    "d33101af9b6d6953"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -56,6 +58,13 @@ Một lần tìm kiếm bằng **Exa Free** được gửi tới Exa, không c�
 Một lần tìm kiếm bằng dịch vụ bạn đã thêm, **Brave Search** hoặc **Exa**, được gửi tới dịch vụ đó cùng khóa API bạn đã cung cấp, và tính phí vào khóa đó.
 Tắt một nguồn thì không có lần tìm kiếm nào được gửi tới nguồn đó.
 Xem [Tìm kiếm trên web](/vi/subscriptions-and-quota/#web-search).
+
+## Hình ảnh thủy thủ đoàn tạo ra {#pictures-your-crew-makes}
+
+Khi một thủy thủ tạo hình ảnh, câu lệnh của nó và các hình ảnh tham chiếu nó chỉ định được gửi tới OpenAI qua gói Codex của bạn, và hình ảnh được gửi về.
+Không có gì khác từ dự án của bạn đi kèm.
+Tắt **Tạo hình ảnh** trong Cài đặt → **Trí tuệ** thì không có gì được gửi đi.
+Xem [Tạo hình ảnh](/vi/subscriptions-and-quota/#image-generation).
 
 ## Dự án của bạn đến nơi lưu trữ dự án {#your-projects-go-where-they-live}
 

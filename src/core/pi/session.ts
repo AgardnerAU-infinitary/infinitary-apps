@@ -350,10 +350,12 @@ class PiOneShotSession implements ModelSession {
     return this.session.subscribe((event) => deliver(event));
   }
 
-  prompt(text: string): Promise<void> {
-    if (this.disposed || this.asked) return Promise.reject(new Error(ONE_QUESTION_TEXT));
+  async prompt(text: string, images?: SessionImage[]): Promise<void> {
+    if (this.disposed || this.asked) throw new Error(ONE_QUESTION_TEXT);
     this.asked = true;
-    return this.session.prompt(text, { source: "rpc" });
+    refuseUnreadablePictures(this.session.model, images);
+    const parts = toImageContents(images);
+    return this.session.prompt(text, parts ? { source: "rpc", images: parts } : { source: "rpc" });
   }
 
   steer(): Promise<void> {

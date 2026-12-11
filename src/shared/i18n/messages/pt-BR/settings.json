@@ -993,6 +993,12 @@
   "settingsGeneralYourPanels": "Seus painéis",
   "settingsGeneralYourPanelsOn": "Os painéis que seu imediato criou para você e os que você adicionou. Desligado, todos saem até você ligá-los de novo.",
   "settingsGeneralYourPanelsSafeMode": "Desligados porque o app fechou duas vezes logo depois de abrir. Ligue-os de novo quando quiser.",
+  "settingsImageGenerationAllow": "Permitir {source} para geração de imagens",
+  "settingsImageGenerationCodexUses": "Seu plano do Codex, conta na franquia dele",
+  "settingsImageGenerationCodexWhere": "Os prompts e as imagens vão para a OpenAI",
+  "settingsImageGenerationHeading": "Geração de imagens",
+  "settingsImageGenerationIntro": "Os tripulantes criam imagens com estas fontes quando o trabalho precisa de uma, como um ícone, um sprite ou uma ilustração.",
+  "settingsImageGenerationSaveFailed": "Não foi possível salvar a lista de geração de imagens. Tente de novo.",
   "settingsIntegrationsActionCount": {
     "plural": "count",
     "one": "{count} ação",

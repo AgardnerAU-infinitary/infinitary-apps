@@ -6,6 +6,8 @@ source:
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
     "656d04118487165f"
+  "#pictures-your-crew-makes":
+    "d33101af9b6d6953"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -56,6 +58,13 @@ Une recherche avec **Exa Free** va à Exa, sans compte et sans rien de vous que 
 Une recherche avec un service que vous avez ajouté, **Brave Search** ou **Exa**, va à ce service avec la clé d’API que vous lui avez donnée, et est facturée sur cette clé.
 Désactivez une source et aucune recherche n’y va.
 Voir [Recherche web](/fr/subscriptions-and-quota/#web-search).
+
+## Les images que crée votre équipage {#pictures-your-crew-makes}
+
+Quand un équipier crée une image, sa consigne et les images de référence qu’il nomme partent vers OpenAI grâce à votre forfait Codex, et l’image revient.
+Rien d’autre de votre projet ne les accompagne.
+Désactivez **Génération d’images** dans Réglages → **Intelligence** et rien ne part.
+Voir [Génération d’images](/fr/subscriptions-and-quota/#image-generation).
 
 ## Vos projets vont là où ils sont hébergés {#your-projects-go-where-they-live}
 

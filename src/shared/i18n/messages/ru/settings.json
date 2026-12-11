@@ -1012,6 +1012,12 @@
   "settingsGeneralYourPanels": "Ваши панели",
   "settingsGeneralYourPanelsOn": "Панели, которые ваш старпом сделал для вас, и те, что вы добавили. Если выключить, все они убираются, пока вы не включите их снова.",
   "settingsGeneralYourPanelsSafeMode": "Выключены, потому что приложение дважды закрылось сразу после запуска. Включите их снова, когда будете готовы.",
+  "settingsImageGenerationAllow": "Разрешить {source} для создания изображений",
+  "settingsImageGenerationCodexUses": "Ваш тариф Codex, расходует его лимит",
+  "settingsImageGenerationCodexWhere": "Запросы и изображения уходят в OpenAI",
+  "settingsImageGenerationHeading": "Создание изображений",
+  "settingsImageGenerationIntro": "Члены экипажа создают с их помощью изображения, когда работе нужно, например, значок, спрайт или иллюстрация.",
+  "settingsImageGenerationSaveFailed": "Не удалось сохранить список создания изображений. Попробуйте ещё раз.",
   "settingsIntegrationsActionCount": {
     "plural": "count",
     "one": "{count} действие",

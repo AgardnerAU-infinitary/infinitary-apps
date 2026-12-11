@@ -955,6 +955,12 @@
   "settingsGeneralYourPanels": "내 패널",
   "settingsGeneralYourPanelsOn": "일등항해사가 만들어 준 패널과 직접 추가한 패널이에요. 끄면 다시 켤 때까지 모두 내려가요.",
   "settingsGeneralYourPanelsSafeMode": "앱이 시작 직후 두 번 닫혀서 꺼졌어요. 준비되면 다시 켜세요.",
+  "settingsImageGenerationAllow": "이미지 생성에 {source} 허용",
+  "settingsImageGenerationCodexUses": "내 Codex 요금제, 그 한도에 포함돼요",
+  "settingsImageGenerationCodexWhere": "프롬프트와 그림은 OpenAI로 가요",
+  "settingsImageGenerationHeading": "이미지 생성",
+  "settingsImageGenerationIntro": "선원은 아이콘, 스프라이트, 일러스트처럼 작업에 그림이 필요할 때 이 목록으로 그림을 만들어요.",
+  "settingsImageGenerationSaveFailed": "이미지 생성 목록을 저장하지 못했어요. 다시 시도해 주세요.",
   "settingsIntegrationsActionCount": {
     "plural": "count",
     "other": "동작 {count}개"

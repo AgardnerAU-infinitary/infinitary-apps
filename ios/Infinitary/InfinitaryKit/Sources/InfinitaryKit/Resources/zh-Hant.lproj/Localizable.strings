@@ -383,6 +383,8 @@
 "accountsSavedResetUsedAutoChecking" = "為讓等待中的工作繼續，Infinitary 使用了 %1$@ 的一次已儲存的重設。它正在重新檢查額度。";
 "accountsSavedResetUsedChecking" = "已使用 %1$@ 的一次已儲存的重設。Infinitary 正在重新檢查它的額度。";
 "accountsUseSavedResetsSignInFirst" = "Codex 尚未登入 %1$@，因此「自動使用已儲存的重設」保持關閉。請在設定中該帳號那一列開啟它，讓 Codex 登入。";
+"activityMadeAPicture" = "生成了圖片";
+"activityMadePicture" = "生成了圖片：%1$@";
 "activityPanelLinesLabel" = "動態項目";
 "activitySearchedWebWith" = "用 %2$@ 在網路上搜尋了「%1$@」";
 "attachCancelled" = "已取消 %1$@";
@@ -4937,6 +4939,12 @@
 "settingsGeneralYourPanels" = "你的面板";
 "settingsGeneralYourPanelsOn" = "你的大副為你製作的面板，以及你加入的面板。關閉後會把它們全部撤下，直到你重新開啟。";
 "settingsGeneralYourPanelsSafeMode" = "程式兩次在啟動後不久就關閉，所以已將它們關閉。準備好時再重新開啟。";
+"settingsImageGenerationAllow" = "允許 %1$@ 用於圖像生成";
+"settingsImageGenerationCodexUses" = "你的 Codex 方案，計入其額度";
+"settingsImageGenerationCodexWhere" = "提示詞和圖片傳送給 OpenAI";
+"settingsImageGenerationHeading" = "圖像生成";
+"settingsImageGenerationIntro" = "當工作需要圖片時，例如圖示、精靈圖或插圖，船員用這些來源生成圖片。";
+"settingsImageGenerationSaveFailed" = "無法儲存圖像生成清單。請再試一次。";
 "settingsIntegrationsActionsLabel" = "%1$@ 的動作";
 "settingsIntegrationsAs" = "以 %1$@ 身分";
 "settingsIntegrationsAskerLine" = "%1$@ 詢問：Infinitary 不再詢問；在讀取或變更他人擁有或可見的內容之前，%1$@ 會詢問你。";

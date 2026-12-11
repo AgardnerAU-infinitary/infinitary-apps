@@ -26,6 +26,13 @@ A search with a service you added, **Brave Search** or **Exa**, goes to that ser
 Turn a source off and no search goes to it.
 See [Web search](/subscriptions-and-quota/#web-search).
 
+## Pictures your crew makes
+
+When a crewmate makes a picture, its prompt and the reference pictures it names leave, to OpenAI through your Codex plan, and the picture comes back.
+Nothing else from your project goes with them.
+Turn **Image generation** off in Settings → **Intelligence** and nothing goes.
+See [Image generation](/subscriptions-and-quota/#image-generation).
+
 ## Your projects go where they live
 
 A crewmate works in a working copy of your project on your computer.

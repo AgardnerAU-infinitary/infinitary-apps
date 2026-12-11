@@ -409,6 +409,8 @@
     <string name="accountsSavedResetUsedAutoChecking">待っている作業を続けるため、Infinitary が %1$s の保存済みのリセットを使いました。利用枠を読み取り直しています。</string>
     <string name="accountsSavedResetUsedChecking">%1$s の保存済みのリセットを使いました。Infinitary が利用枠を読み取り直しています。</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex はまだ %1$s にサインインしていないため、「保存済みのリセットを自動で使う」はオフのままです。設定でこのアカウントの行からオンにすると、Codex がサインインします。</string>
+    <string name="activityMadeAPicture">画像を作成</string>
+    <string name="activityMadePicture">画像を作成：%1$s</string>
     <string name="activityPanelLinesLabel">アクティビティの行</string>
     <string name="activitySearchedWebWith">%2$s でウェブを検索：「%1$s」</string>
     <string name="attachCancelled">%1$s を取り消しました</string>
@@ -5539,6 +5541,12 @@
     <string name="settingsGeneralYourPanels">あなたのパネル</string>
     <string name="settingsGeneralYourPanelsOn">一等航海士があなたのために作ったパネルと、あなたが追加したパネルです。オフにすると、オンに戻すまですべて取り下げられます。</string>
     <string name="settingsGeneralYourPanelsSafeMode">起動直後にアプリが2回閉じたため、オフにしました。準備ができたらオンに戻してください。</string>
+    <string name="settingsImageGenerationAllow">%1$s を画像生成に許可</string>
+    <string name="settingsImageGenerationCodexUses">Codex のプラン、その利用枠に数えます</string>
+    <string name="settingsImageGenerationCodexWhere">プロンプトと画像は OpenAI に送られます</string>
+    <string name="settingsImageGenerationHeading">画像生成</string>
+    <string name="settingsImageGenerationIntro">乗組員は、アイコンやスプライト、イラストなど、作業に画像が必要なときにこれらで画像を作ります。</string>
+    <string name="settingsImageGenerationSaveFailed">画像生成のリストを保存できませんでした。もう一度お試しください。</string>
     <plurals name="settingsIntegrationsActionCount">
         <item quantity="other">%1$s件の操作</item>
     </plurals>

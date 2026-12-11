@@ -383,6 +383,8 @@
 "accountsSavedResetUsedAutoChecking" = "O Infinitary usou uma redefinição salva de %1$@ para o trabalho em espera continuar. Ele está lendo a franquia de novo.";
 "accountsSavedResetUsedChecking" = "Uma redefinição salva de %1$@ foi usada. O Infinitary está lendo a franquia de novo.";
 "accountsUseSavedResetsSignInFirst" = "O Codex ainda não fez login em %1$@, então “Usar redefinições salvas por conta própria” continua desligado. Ligue na linha da conta nas configurações para fazer login no Codex.";
+"activityMadeAPicture" = "Criou uma imagem";
+"activityMadePicture" = "Criou uma imagem: %1$@";
 "activityPanelLinesLabel" = "Linhas de atividade";
 "activitySearchedWebWith" = "Pesquisou na web com %2$@: \"%1$@\"";
 "attachCancelled" = "%1$@ cancelado";
@@ -4937,6 +4939,12 @@
 "settingsGeneralYourPanels" = "Seus painéis";
 "settingsGeneralYourPanelsOn" = "Os painéis que seu imediato criou para você e os que você adicionou. Desligado, todos saem até você ligá-los de novo.";
 "settingsGeneralYourPanelsSafeMode" = "Desligados porque o app fechou duas vezes logo depois de abrir. Ligue-os de novo quando quiser.";
+"settingsImageGenerationAllow" = "Permitir %1$@ para geração de imagens";
+"settingsImageGenerationCodexUses" = "Seu plano do Codex, conta na franquia dele";
+"settingsImageGenerationCodexWhere" = "Os prompts e as imagens vão para a OpenAI";
+"settingsImageGenerationHeading" = "Geração de imagens";
+"settingsImageGenerationIntro" = "Os tripulantes criam imagens com estas fontes quando o trabalho precisa de uma, como um ícone, um sprite ou uma ilustração.";
+"settingsImageGenerationSaveFailed" = "Não foi possível salvar a lista de geração de imagens. Tente de novo.";
 "settingsIntegrationsActionsLabel" = "Ações de %1$@";
 "settingsIntegrationsAs" = "como %1$@";
 "settingsIntegrationsAskerLine" = "%1$@ pergunta: o Infinitary não pergunta; o %1$@ pergunta antes de ler ou mudar o que outras pessoas possuem ou veem.";

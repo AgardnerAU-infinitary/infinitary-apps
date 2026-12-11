@@ -44,6 +44,8 @@ source:
     "b5ee4ecde9b11381"
   "#web-search":
     "10c7499e6c2c21a0"
+  "#image-generation":
+    "1809c6fdaa40e69e"
   "#long-conversations":
     "f756a03c1df3f4c5"
 title: Abonnements et allocation
@@ -397,6 +399,20 @@ Infinitary garde la clé dans [Secrets](/fr/secrets/) et ne l’envoie qu’à c
 Le service apparaît alors dans la liste après vos forfaits et avant Exa Free, avec son propre interrupteur.
 Si le service refuse votre clé, sa ligne le dit : retirez le service, puis ajoutez-le de nouveau avec une clé qui fonctionne.
 Pour retirer un service, choisissez **Retirer** sur sa ligne, puis **Retirer le service** ; Infinitary oublie sa clé.
+
+## Génération d’images {#image-generation}
+
+Sous **Intelligence**, après **Recherche web**, **Génération d’images** liste ce avec quoi votre équipage peut créer des images, chacun avec un interrupteur.
+
+- **Codex** crée des images avec le modèle d’images d’OpenAI grâce à votre forfait Codex et compte sur son allocation ; la consigne de l’équipier et les images qu’il nomme vont à OpenAI. Il s’affiche tant qu’un abonnement Codex à un forfait payant est connecté, sur cet ordinateur ou sur un ordinateur qui exécute votre travail.
+
+Il est activé au départ.
+Un équipier crée une image quand son travail en demande une, comme une icône, un sprite ou une illustration, et l’enregistre comme un nouveau PNG dans sa copie de travail ou le dossier de sa tâche, jamais par-dessus un fichier.
+Il regarde chaque image avant de l’utiliser.
+Un équipier qui travaille sur un autre de vos ordinateurs y crée ses images, avec l’abonnement Codex connecté sur cet ordinateur.
+Les forfaits Free de Codex ne créent pas d’images, et une fois l’allocation d’un forfait épuisée, votre équipage n’en crée plus avec lui, sauf si **Continuer avec les crédits** est activé pour ce compte.
+Désactivez l’interrupteur et votre équipage n’a plus d’outil d’images.
+Tab atteint l’interrupteur, et Espace l’active ou le désactive.
 
 ## Longues conversations {#long-conversations}
 

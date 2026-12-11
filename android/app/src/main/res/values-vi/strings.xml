@@ -409,6 +409,8 @@
     <string name="accountsSavedResetUsedAutoChecking">Infinitary đã dùng một lượt đặt lại đã lưu trên %1$s để công việc đang chờ có thể tiếp tục. Ứng dụng đang kiểm tra lại hạn mức.</string>
     <string name="accountsSavedResetUsedChecking">Đã dùng một lượt đặt lại đã lưu trên %1$s. Infinitary đang kiểm tra lại hạn mức.</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex chưa đăng nhập vào %1$s, nên Tự động dùng lượt đặt lại đã lưu vẫn tắt. Hãy bật tùy chọn này trên dòng của tài khoản trong Cài đặt để đăng nhập Codex.</string>
+    <string name="activityMadeAPicture">Đã tạo hình ảnh</string>
+    <string name="activityMadePicture">Đã tạo hình ảnh: %1$s</string>
     <string name="activityPanelLinesLabel">Các dòng hoạt động</string>
     <string name="activitySearchedWebWith">Đã tìm trên web bằng %2$s: \"%1$s\"</string>
     <string name="attachCancelled">Đã hủy %1$s</string>
@@ -5539,6 +5541,12 @@
     <string name="settingsGeneralYourPanels">Bảng của bạn</string>
     <string name="settingsGeneralYourPanelsOn">Các bảng thuyền phó đã xây dựng cho bạn và những bảng bạn tự thêm. Tắt sẽ hạ tất cả xuống cho đến khi bạn bật lại.</string>
     <string name="settingsGeneralYourPanelsSafeMode">Đã tự tắt sau khi ứng dụng đóng hai lần ngay sau khi khởi chạy. Hãy bật lại khi bạn sẵn sàng.</string>
+    <string name="settingsImageGenerationAllow">Cho phép %1$s tạo hình ảnh</string>
+    <string name="settingsImageGenerationCodexUses">Gói Codex của bạn, tính vào hạn mức của gói</string>
+    <string name="settingsImageGenerationCodexWhere">Câu lệnh và hình ảnh được gửi tới OpenAI</string>
+    <string name="settingsImageGenerationHeading">Tạo hình ảnh</string>
+    <string name="settingsImageGenerationIntro">Thủy thủ tạo hình ảnh bằng các nguồn này khi công việc cần, chẳng hạn một biểu tượng, một sprite hay một hình minh họa.</string>
+    <string name="settingsImageGenerationSaveFailed">Không lưu được danh sách tạo hình ảnh. Hãy thử lại.</string>
     <plurals name="settingsIntegrationsActionCount">
         <item quantity="other">%1$s thao tác</item>
     </plurals>

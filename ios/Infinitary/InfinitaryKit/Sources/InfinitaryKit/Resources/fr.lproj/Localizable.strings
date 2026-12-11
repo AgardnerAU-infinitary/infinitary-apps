@@ -383,6 +383,8 @@
 "accountsSavedResetUsedAutoChecking" = "Infinitary a utilisé une réinitialisation enregistrée de %1$@ pour que le travail en attente continue. Il revérifie l’allocation.";
 "accountsSavedResetUsedChecking" = "Une réinitialisation enregistrée de %1$@ a été utilisée. Infinitary revérifie son allocation.";
 "accountsUseSavedResetsSignInFirst" = "Codex n’est pas encore connecté à %1$@, donc « Utiliser les réinitialisations enregistrées d’office » reste désactivé. Activez-le sur la ligne du compte dans les réglages pour connecter Codex.";
+"activityMadeAPicture" = "A créé une image";
+"activityMadePicture" = "A créé une image : %1$@";
 "activityPanelLinesLabel" = "Lignes d’activité";
 "activitySearchedWebWith" = "A cherché sur le web avec %2$@ : « %1$@ »";
 "attachCancelled" = "%1$@ annulé";
@@ -4937,6 +4939,12 @@
 "settingsGeneralYourPanels" = "Vos panneaux";
 "settingsGeneralYourPanelsOn" = "Les panneaux que votre second a créés pour vous et ceux que vous avez ajoutés. Désactivé, ils sont tous retirés jusqu’à ce que vous les réactiviez.";
 "settingsGeneralYourPanelsSafeMode" = "Désactivés car l’app s’est fermée deux fois juste après son démarrage. Réactivez-les quand vous le souhaitez.";
+"settingsImageGenerationAllow" = "Autoriser %1$@ pour la génération d’images";
+"settingsImageGenerationCodexUses" = "Votre forfait Codex, compte sur son allocation";
+"settingsImageGenerationCodexWhere" = "Les consignes et les images vont à OpenAI";
+"settingsImageGenerationHeading" = "Génération d’images";
+"settingsImageGenerationIntro" = "Les équipiers créent des images avec ces sources quand leur travail en demande une, comme une icône, un sprite ou une illustration.";
+"settingsImageGenerationSaveFailed" = "La liste de génération d’images n’a pas pu être enregistrée. Réessayez.";
 "settingsIntegrationsActionsLabel" = "Actions de %1$@";
 "settingsIntegrationsAs" = "en tant que %1$@";
 "settingsIntegrationsAskerLine" = "%1$@ demande : Infinitary ne demande pas ; %1$@ demande avant de lire ou de modifier ce que d’autres possèdent ou voient.";

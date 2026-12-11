@@ -41,6 +41,7 @@ import { openInWords } from "./crewAppCommands";
 import type { CrewCore } from "./crewCore";
 import { foldRecoveryText, foldTold, heardFold } from "./crewFolds";
 import { CrewHandover } from "./crewHandover";
+import { crewHostedTools } from "./crewHostedTools";
 import type { InterruptSource, MoveTarget, TaskRuntime } from "./crewRuntime";
 import {
   type CrewmateRestart,
@@ -52,7 +53,6 @@ import {
 } from "./crewSession";
 import type { ResumeAccount } from "./crewSupervisorOptions";
 import { CrewTurn } from "./crewTurn";
-import { crewWebSearch } from "./crewWebSearch";
 import { customConnectionGone } from "./customConnection";
 import { notePersonalRead } from "./personalRead";
 import { premiumWaitAt } from "./premiumHold";
@@ -197,7 +197,7 @@ export class CrewSessions {
       this.core.options.machines?.listsChange?.(crewmate.machineId, CODEX_WEB_SEARCH)
         ? {}
         : { noAppSearch: true as const }),
-      ...crewWebSearch(this.core.options, task.id, crewmate, binding),
+      ...crewHostedTools(this.core.options, task.id, crewmate, binding),
     };
     const ownPolicy = () => this.core.options.policyOf?.(task.id) ?? NO_POLICY;
     const policy = ownPolicy();

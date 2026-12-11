@@ -1050,6 +1050,12 @@
   "settingsGeneralYourPanels": "لوحاتك",
   "settingsGeneralYourPanelsOn": "اللوحات التي صنعها لك نائب القبطان والتي أضفتها بنفسك. الإيقاف يزيلها كلها حتى تعيد تشغيلها.",
   "settingsGeneralYourPanelsSafeMode": "أُوقفت بعد أن أُغلق التطبيق مرتين بُعيد بدئه. أعد تشغيلها عندما تكون مستعدًا.",
+  "settingsImageGenerationAllow": "السماح بـ {source} لإنشاء الصور",
+  "settingsImageGenerationCodexUses": "خطتك في Codex، تُحتسب من حصتها",
+  "settingsImageGenerationCodexWhere": "تذهب الطلبات والصور إلى OpenAI",
+  "settingsImageGenerationHeading": "إنشاء الصور",
+  "settingsImageGenerationIntro": "يصنع أفراد الطاقم الصور بهذه المصادر عندما يحتاج عملهم إلى صورة، مثل أيقونة أو رسم لشخصية أو رسم توضيحي.",
+  "settingsImageGenerationSaveFailed": "تعذّر حفظ قائمة إنشاء الصور. حاول مرة أخرى.",
   "settingsIntegrationsActionCount": {
     "plural": "count",
     "zero": "{count} إجراء",

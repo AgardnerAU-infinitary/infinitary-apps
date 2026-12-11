@@ -176,6 +176,14 @@ async function answerInWords(
       });
       return { ok: true };
     }
+    // The switch as it stands; a session served no picture tool here hears it off.
+    case "inf:work:image-choice":
+      return callbacks?.imageChoice?.() ?? { choice: { codex: false } };
+    case "inf:work:image-usage": {
+      const { accountId, model, usage } = request as InvokeRequest<"inf:work:image-usage">[0];
+      callbacks?.onImageUsage?.({ accountId, model, usage });
+      return { ok: true };
+    }
     case "inf:work:check-change": {
       if (!reach.takesCheckDeclarations(placed.deviceId))
         return {

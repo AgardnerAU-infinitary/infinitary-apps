@@ -993,6 +993,12 @@
   "settingsGeneralYourPanels": "Tus paneles",
   "settingsGeneralYourPanelsOn": "Los paneles que tu primer oficial creó para ti y los que agregaste. Desactivado los quita todos hasta que vuelvas a activarlos.",
   "settingsGeneralYourPanelsSafeMode": "Se desactivaron porque la app se cerró dos veces justo después de iniciarse. Vuelve a activarlos cuando quieras.",
+  "settingsImageGenerationAllow": "Permitir {source} para la generación de imágenes",
+  "settingsImageGenerationCodexUses": "Tu plan de Codex, cuenta para su asignación",
+  "settingsImageGenerationCodexWhere": "Las indicaciones y las imágenes van a OpenAI",
+  "settingsImageGenerationHeading": "Generación de imágenes",
+  "settingsImageGenerationIntro": "Los tripulantes crean imágenes con estas fuentes cuando su trabajo necesita una, como un icono, un sprite o una ilustración.",
+  "settingsImageGenerationSaveFailed": "No se pudo guardar la lista de generación de imágenes. Inténtalo de nuevo.",
   "settingsIntegrationsActionCount": {
     "plural": "count",
     "one": "{count} acción",

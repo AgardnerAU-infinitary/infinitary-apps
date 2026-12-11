@@ -351,6 +351,20 @@ The service then shows in the list after your plans and before Exa Free, with it
 If the service refuses your key, its row says so: remove the service, then add it again with a working key.
 To remove a service, choose **Remove** on its row, then **Remove service**; Infinitary forgets its key.
 
+## Image generation
+
+Under **Intelligence**, after **Web search**, **Image generation** lists what your crew may make pictures with, each with a switch.
+
+- **Codex** makes pictures with OpenAI's image model through your Codex plan and counts on its allowance; the crewmate's prompt and the pictures it names go to OpenAI. It shows while a Codex subscription on a paid plan is connected, on this computer or on one that runs your work.
+
+It starts on.
+A crewmate makes a picture when its work needs one, such as an icon, a sprite or an illustration, and saves it as a new PNG in its working copy or task folder, never over a file.
+It looks at each picture before it uses it.
+A crewmate working on another of your computers makes its pictures there, with the Codex subscription connected on that computer.
+Codex Free plans make no pictures, and once a plan's allowance is spent your crew makes none on it unless **Keep going on credits** is on for that account.
+Turn the switch off and your crew has no picture tool.
+Tab reaches the switch, and Space turns it on or off.
+
 ## Long conversations
 
 When a conversation grows long, your first mate and crew summarize it and carry on from the summary, so each message costs less and still fits the model.

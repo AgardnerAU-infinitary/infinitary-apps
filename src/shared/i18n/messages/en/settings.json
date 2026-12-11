@@ -974,6 +974,12 @@
   "settingsGeneralYourPanels": "Your panels",
   "settingsGeneralYourPanelsOn": "The panels your first mate built for you and the ones you added. Off takes them all down until you turn them back on.",
   "settingsGeneralYourPanelsSafeMode": "Turned off after the app closed twice just after starting. Turn them back on when you are ready.",
+  "settingsImageGenerationAllow": "Allow {source} for image generation",
+  "settingsImageGenerationCodexUses": "Your Codex plan, counts on its allowance",
+  "settingsImageGenerationCodexWhere": "Prompts and pictures go to OpenAI",
+  "settingsImageGenerationHeading": "Image generation",
+  "settingsImageGenerationIntro": "Crewmates make pictures with these when their work needs one, such as an icon, a sprite or an illustration.",
+  "settingsImageGenerationSaveFailed": "The Image generation list could not be saved. Try again.",
   "settingsIntegrationsActionCount": {
     "plural": "count",
     "one": "{count} action",

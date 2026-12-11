@@ -383,6 +383,8 @@
 "accountsSavedResetUsedAutoChecking" = "Infinitary đã dùng một lượt đặt lại đã lưu trên %1$@ để công việc đang chờ có thể tiếp tục. Ứng dụng đang kiểm tra lại hạn mức.";
 "accountsSavedResetUsedChecking" = "Đã dùng một lượt đặt lại đã lưu trên %1$@. Infinitary đang kiểm tra lại hạn mức.";
 "accountsUseSavedResetsSignInFirst" = "Codex chưa đăng nhập vào %1$@, nên Tự động dùng lượt đặt lại đã lưu vẫn tắt. Hãy bật tùy chọn này trên dòng của tài khoản trong Cài đặt để đăng nhập Codex.";
+"activityMadeAPicture" = "Đã tạo hình ảnh";
+"activityMadePicture" = "Đã tạo hình ảnh: %1$@";
 "activityPanelLinesLabel" = "Các dòng hoạt động";
 "activitySearchedWebWith" = "Đã tìm trên web bằng %2$@: \"%1$@\"";
 "attachCancelled" = "Đã hủy %1$@";
@@ -4937,6 +4939,12 @@
 "settingsGeneralYourPanels" = "Bảng của bạn";
 "settingsGeneralYourPanelsOn" = "Các bảng thuyền phó đã xây dựng cho bạn và những bảng bạn tự thêm. Tắt sẽ hạ tất cả xuống cho đến khi bạn bật lại.";
 "settingsGeneralYourPanelsSafeMode" = "Đã tự tắt sau khi ứng dụng đóng hai lần ngay sau khi khởi chạy. Hãy bật lại khi bạn sẵn sàng.";
+"settingsImageGenerationAllow" = "Cho phép %1$@ tạo hình ảnh";
+"settingsImageGenerationCodexUses" = "Gói Codex của bạn, tính vào hạn mức của gói";
+"settingsImageGenerationCodexWhere" = "Câu lệnh và hình ảnh được gửi tới OpenAI";
+"settingsImageGenerationHeading" = "Tạo hình ảnh";
+"settingsImageGenerationIntro" = "Thủy thủ tạo hình ảnh bằng các nguồn này khi công việc cần, chẳng hạn một biểu tượng, một sprite hay một hình minh họa.";
+"settingsImageGenerationSaveFailed" = "Không lưu được danh sách tạo hình ảnh. Hãy thử lại.";
 "settingsIntegrationsActionsLabel" = "Các thao tác của %1$@";
 "settingsIntegrationsAs" = "dưới tên %1$@";
 "settingsIntegrationsAskerLine" = "%1$@ hỏi: Infinitary không hỏi; %1$@ hỏi trước khi đọc hoặc thay đổi những gì người khác sở hữu hoặc nhìn thấy.";

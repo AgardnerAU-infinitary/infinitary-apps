@@ -10,6 +10,7 @@ import {
 import { crewSpeedSchema, speedSelectionSchema } from "./crewSpeed";
 import { cutOffSchema, fmEventSchema, turnFailedSchema, usageSchema } from "./events";
 import { filesAnswerSchema, filesReadInputSchema } from "./files";
+import { imageGenerationChoiceSchema } from "./imageGeneration";
 import { keptFilesKeepSchema } from "./keptFiles";
 import { closeOrder } from "./leftoverPrograms";
 import { personalVersionSchema } from "./personalSet";
@@ -579,6 +580,30 @@ export const workRequests = {
     request: asked({
       accountId: z.string().min(1).max(256).optional(),
       model: modelRefSchema.optional(),
+      usage: usageSchema,
+    }),
+    response: doneSchema,
+  },
+  /**
+   * The home's Image generation switch, and the cheapest Codex model work
+   * may use, which every picture session runs on, asked before each
+   * `generate_image` call the computer runs beside the crewmate
+   * (`image-generation.md`).
+   */
+  "inf:work:image-choice": {
+    effect: "read",
+    request: asked({}),
+    response: z.object({ choice: imageGenerationChoiceSchema, model: modelRefSchema.optional() }),
+  },
+  /**
+   * What a picture the computer made beside the crewmate spent, booked at
+   * the home under the task on the account and model it ran on there.
+   */
+  "inf:work:image-usage": {
+    effect: "change",
+    request: asked({
+      accountId: z.string().min(1).max(256),
+      model: modelRefSchema,
       usage: usageSchema,
     }),
     response: doneSchema,

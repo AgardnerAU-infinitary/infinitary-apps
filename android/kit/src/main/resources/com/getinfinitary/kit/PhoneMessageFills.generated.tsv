@@ -390,6 +390,8 @@ accountsSavedResetUsedAuto	account,count	count
 accountsSavedResetUsedAutoChecking	account	
 accountsSavedResetUsedChecking	account	
 accountsUseSavedResetsSignInFirst	account	
+activityMadeAPicture		
+activityMadePicture	path	
 activityPanelLinesLabel		
 activitySearchedWebWith	query,source	
 attachCancelled	name	
@@ -5136,6 +5138,12 @@ settingsGeneralTasksPurged	count	count
 settingsGeneralYourPanels		
 settingsGeneralYourPanelsOn		
 settingsGeneralYourPanelsSafeMode		
+settingsImageGenerationAllow	source	
+settingsImageGenerationCodexUses		
+settingsImageGenerationCodexWhere		
+settingsImageGenerationHeading		
+settingsImageGenerationIntro		
+settingsImageGenerationSaveFailed		
 settingsIntegrationsActionCount	count	count
 settingsIntegrationsActionsLabel	name	
 settingsIntegrationsAs	account	
