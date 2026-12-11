@@ -12,7 +12,8 @@ import {
 } from "@shared/devices";
 import type { CoreInvokeChannel, InvokeResponse } from "@shared/ipc";
 import type { JoinAtAnswer, JoinAtOptions } from "@shared/joinByAddress";
-import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
+import { REMOTE_ACCESS_DISABLED, remoteRefusal } from "@shared/managedPolicy";
+import { remoteAllowed } from "@shared/remoteAccess";
 import { heard, type JoinRefusal, joinRefusal } from "./joinRefusals";
 import { type OwnedRun, sameRun } from "./runCommand";
 import type { BesideMode, HomeMode, ShellOptions, ViewMode } from "./shellOptions";
@@ -80,15 +81,22 @@ export class ShellJoins {
    * is refused.
    */
   private remoteOff(): boolean {
-    return this.options.policy?.current().effective.disableRemoteAccess === true;
+    const effective = this.options.policy?.current().effective;
+    return effective !== undefined && !remoteAllowed(effective, "computer-windows");
+  }
+
+  /** The organization's words for a view it keeps closed. */
+  private refusal(): string {
+    const effective = this.options.policy?.current().effective;
+    return effective ? remoteRefusal(effective) : REMOTE_ACCESS_DISABLED;
   }
 
   async join(
     text: string,
-    signal = this.options.policy?.remoteAccessSignal(),
+    signal = this.options.policy?.remoteAccessSignal(["computer-windows"]),
   ): Promise<JoinOutcome> {
     signal?.throwIfAborted();
-    if (this.remoteOff()) throw new Error(REMOTE_ACCESS_DISABLED);
+    if (this.remoteOff()) throw new Error(this.refusal());
     // Beside a command, the run this window's starter owns now: only it stops.
     // A view stops nothing: it keeps the first mate it shows and joins one more,
     // as does the window beside a command while it shows another first mate.
@@ -198,7 +206,7 @@ export class ShellJoins {
     text: string,
     kind: "mac" | "view",
     controls = false,
-    signal = this.options.policy?.remoteAccessSignal(),
+    signal = this.options.policy?.remoteAccessSignal(["computer-windows"]),
   ): Promise<DeviceGrant | { ok: false; refused: JoinRefusal | "malformed" }> {
     try {
       // A link for a Mac: it joins with its window, and the work that may
@@ -213,7 +221,7 @@ export class ShellJoins {
       // (docs/devices.md, "Joining").
       const system = hostPlatformProfile().system;
       signal?.throwIfAborted();
-      if (this.remoteOff()) throw new Error(REMOTE_ACCESS_DISABLED);
+      if (this.remoteOff()) throw new Error(this.refusal());
       const grant = await this.host.tailscale.claimLink(
         text,
         {
@@ -280,7 +288,7 @@ export class ShellJoins {
   async joinAt(address: string, options: JoinAtOptions = {}): Promise<JoinAtAnswer> {
     this.held = null;
     if (this.remoteOff()) return { refused: "failed" };
-    const signal = this.options.policy?.remoteAccessSignal();
+    const signal = this.options.policy?.remoteAccessSignal(["computer-windows"]);
     const mode = this.host.mode;
     if (!mode || this.host.switching || this.signingIn) return { refused: "failed" };
     const signIn = mode.kind === "view" ? (this.options.signIn?.() ?? null) : null;

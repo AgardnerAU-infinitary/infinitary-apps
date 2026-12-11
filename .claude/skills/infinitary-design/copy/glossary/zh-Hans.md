@@ -121,6 +121,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | link (to add a device) | 链接 | The one-time link that adds a computer or phone. |
 | live validation | 实测验证 | Trying the change for real; kept apart from the checks. |
 | log (a check's kept output) | 日志 | Distinct from the record, 记录. |
+| loopback (a computer's own network address) | 环回接口 | The computer's own network address. |
 | maintainers (of another project, who review a contribution) | 维护者 | |
 | managed settings (Claude Code's) | 托管设置 | The file an administrator gives Claude Code; kept apart from 策略 (Infinitary's own policy). |
 | mark (a place marked on a picture or a page) | 标记 | “标记 {mark}”, “带标记的图片”. |

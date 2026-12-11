@@ -1,30 +1,41 @@
 import type { CoreServices } from "@core/coreServices";
+import { NETWORK_KINDS, remoteAllowed, someRemoteAllowed } from "@shared/remoteAccess";
 
 export function followHomeNetwork(
   services: Pick<CoreServices, "policy" | "devices" | "sshConnections" | "resetFarewells">,
 ): () => Promise<void> {
   // It listens where this Mac is now, and Devices says it, as the network
   // moves (docs/devices.md).
-  let stopRemote: (() => Promise<void>) | undefined;
+  // Each part follows only while the organization's policy leaves its kind
+  // open: the network for any device that reaches this computer over one,
+  // and Remote Login for the computers that run its work.
+  let stopNetwork: (() => void) | undefined;
+  let stopSsh: (() => Promise<void>) | undefined;
   const stopCurrent = () => {
-    const stop = stopRemote;
-    stopRemote = undefined;
+    stopNetwork?.();
+    stopNetwork = undefined;
+    const stop = stopSsh;
+    stopSsh = undefined;
     return stop?.() ?? Promise.resolve();
   };
   const followRemote = () => {
-    if (services.policy.current().effective.disableRemoteAccess) {
-      void stopCurrent();
-      return;
+    const effective = services.policy.current().effective;
+    if (!someRemoteAllowed(effective, NETWORK_KINDS)) {
+      stopNetwork?.();
+      stopNetwork = undefined;
+    } else stopNetwork ??= services.devices.followNetwork();
+    if (!remoteAllowed(effective, "work-computers")) {
+      const stop = stopSsh;
+      stopSsh = undefined;
+      void stop?.();
+    } else if (!stopSsh) {
+      const stopConnections = services.sshConnections.start();
+      const stopFarewells = services.resetFarewells.start();
+      stopSsh = () => {
+        stopFarewells();
+        return stopConnections();
+      };
     }
-    if (stopRemote) return;
-    const unfollow = services.devices.followNetwork();
-    const stopConnections = services.sshConnections.start();
-    const stopFarewells = services.resetFarewells.start();
-    stopRemote = () => {
-      unfollow();
-      stopFarewells();
-      return stopConnections();
-    };
   };
   const stopFollowingPolicy = services.policy.subscribe(followRemote);
   followRemote();

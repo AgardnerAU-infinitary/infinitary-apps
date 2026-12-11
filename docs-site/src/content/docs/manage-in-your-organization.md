@@ -24,6 +24,29 @@ Diagnostics and the usage reporting connection send only from the computer where
 
 A version of Infinitary that does not know a key lists it in Settings and turns nothing off for it.
 
+## Allow only some kinds of remote connection
+
+Instead of turning every remote connection off, `allowRemoteAccess` lists the kinds that stay allowed, and every kind it leaves out is closed in both directions.
+
+| Kind | What it allows |
+| --- | --- |
+| `phones` | Phones and tablets: pairing them, their connection, built-in Tailscale for a phone away from the computer, and phone notifications. |
+| `computer-windows` | Another computer's window controlling this first mate, and this computer's window controlling another's. |
+| `work-computers` | Other computers that run work: pairing them by a link, a command or their address, finding computers nearby, built-in Tailscale, copies of the first mate kept there, taking over and moving the first mate. |
+| `this-computer-users` | Another account on this computer that runs work. It connects over the computer's own loopback, so this kind alone opens nothing to the network. |
+
+```json
+{ "allowRemoteAccess": ["phones", "work-computers"] }
+```
+
+An empty list allows no kind, the same as `disableRemoteAccess`.
+When several places set the list, only the kinds every one lists stay allowed, and `disableRemoteAccess` wins over any list.
+A place that cannot be read allows no kind.
+A connection of a kind that leaves the list closes at once.
+
+Each sample carries the list: in the Mac profile, delete `disableRemoteAccess` and the two lines of the comment around the list; on Windows, enable **Allow only some kinds of remote access** and put one kind on each line; with files, delete `disableRemoteAccess` from `managed-policy.json` and add `remote-access.json` to `managed-policy.d`.
+On Windows, setting that policy to **Disabled**, or enabling it with no line, limits nothing, the same as **Not configured**; to allow no kind there, enable **Turn off remote access** (`disableRemoteAccess`).
+
 ## Download the samples
 
 Each sample sets all four switches to `true`.
@@ -31,7 +54,7 @@ Delete a key, or set it to `false`, to leave that part on.
 
 - [Mac configuration profile](/policy/infinitary.mobileconfig) (`infinitary.mobileconfig`)
 - [Windows administrative template](/policy/Infinitary.admx) (`Infinitary.admx`) and [its English language file](/policy/en-US/Infinitary.adml) (`en-US/Infinitary.adml`)
-- [Policy file](/policy/managed-policy.json) (`managed-policy.json`) and a [policy address file](/policy/managed-policy.d/policy-address.json) for its `managed-policy.d` folder
+- [Policy file](/policy/managed-policy.json) (`managed-policy.json`), and for its `managed-policy.d` folder a [policy address file](/policy/managed-policy.d/policy-address.json) and a [remote access list file](/policy/managed-policy.d/remote-access.json) that allows phones and work on other computers
 
 ## Where the policy lives
 
@@ -144,6 +167,8 @@ A place that cannot be read, and keys or values this version does not know, each
 - With remote access off, Settings → **Devices** says your organization turned it off, and offers no way to pair.
   Paired devices stay listed, and connect again once the policy lifts, without pairing again.
   The person's iPhone or iPad shows this computer as out of reach.
+- With only some kinds of remote connection allowed, Settings → **Devices** names the kinds your organization allows and offers to add only those.
+  A paired computer's **Can control your first mate** or **Can take work** switch reads off when its kind is left out, with your organization as the reason.
 - With Diagnostics off, its row in Settings → **General** reads **Off**, with the place that sets it, in place of the switch.
 - With usage reporting off, its row in Settings → **Intelligence** reads **Off** in the same way, and offers only **Remove** for a connection already saved.
 

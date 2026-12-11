@@ -4,8 +4,10 @@ source:
     "0c640a44fc482f5c"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
+  "#allow-only-some-kinds-of-remote-connection":
+    "7fd06f337df30086"
   "#download-the-samples":
-    "665023ecec23920c"
+    "acd5cada85475a9b"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
@@ -23,7 +25,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "4ef91d6093e6c1c4"
+    "b234f914bf05b26d"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -67,6 +69,29 @@ Chẩn đoán và kết nối báo cáo mức sử dụng chỉ gửi từ máy 
 
 Phiên bản Infinitary không biết một khóa sẽ liệt kê khóa đó trong Cài đặt và không tắt gì vì nó.
 
+## Chỉ cho phép một số loại kết nối từ xa {#allow-only-some-kinds-of-remote-connection}
+
+Thay vì tắt mọi kết nối từ xa, `allowRemoteAccess` liệt kê các loại vẫn được cho phép, và mọi loại nó bỏ ra ngoài đều bị đóng theo cả hai chiều.
+
+| Loại | Những gì nó cho phép |
+| --- | --- |
+| `phones` | Điện thoại và máy tính bảng: ghép nối chúng, kết nối của chúng, Tailscale tích hợp cho điện thoại ở xa máy tính, và thông báo trên điện thoại. |
+| `computer-windows` | Cửa sổ của máy tính khác điều khiển thuyền phó này, và cửa sổ của máy tính này điều khiển thuyền phó của máy khác. |
+| `work-computers` | Các máy tính khác chạy công việc: ghép nối chúng bằng liên kết, lệnh hoặc địa chỉ của chúng, tìm máy tính ở gần, Tailscale tích hợp, bản sao thuyền phó giữ ở đó, tiếp quản và di chuyển thuyền phó. |
+| `this-computer-users` | Một tài khoản khác trên máy tính này chạy công việc. Nó kết nối qua loopback của chính máy tính, nên riêng loại này không mở gì ra mạng. |
+
+```json
+{ "allowRemoteAccess": ["phones", "work-computers"] }
+```
+
+Danh sách rỗng không cho phép loại nào, giống như `disableRemoteAccess`.
+Khi nhiều nơi đặt danh sách, chỉ những loại mà nơi nào cũng liệt kê mới được cho phép, và `disableRemoteAccess` thắng mọi danh sách.
+Nơi không đọc được thì không cho phép loại nào.
+Kết nối thuộc một loại bị bỏ khỏi danh sách sẽ đóng ngay.
+
+Mỗi mẫu đều có danh sách này: trong hồ sơ Mac, xóa `disableRemoteAccess` và hai dòng chú thích bao quanh danh sách; trên Windows, bật **Allow only some kinds of remote access** và ghi mỗi loại trên một dòng; với tệp, xóa `disableRemoteAccess` khỏi `managed-policy.json` và thêm `remote-access.json` vào `managed-policy.d`.
+Trên Windows, đặt chính sách đó thành **Disabled**, hoặc bật nó mà không có dòng nào, không giới hạn gì, giống như **Not Configured**; để không cho phép loại nào, hãy bật **Turn off remote access** (`disableRemoteAccess`).
+
 ## Tải các mẫu {#download-the-samples}
 
 Mỗi mẫu đặt cả bốn công tắc thành `true`.
@@ -74,7 +99,7 @@ Xóa một khóa, hoặc đặt nó thành `false`, để giữ phần đó bậ
 
 - [Hồ sơ cấu hình Mac](/policy/infinitary.mobileconfig) (`infinitary.mobileconfig`)
 - [Mẫu quản trị Windows](/policy/Infinitary.admx) (`Infinitary.admx`) và [tệp ngôn ngữ tiếng Anh của nó](/policy/en-US/Infinitary.adml) (`en-US/Infinitary.adml`)
-- [Tệp chính sách](/policy/managed-policy.json) (`managed-policy.json`) và một [tệp địa chỉ chính sách](/policy/managed-policy.d/policy-address.json) cho thư mục `managed-policy.d` của nó
+- [Tệp chính sách](/policy/managed-policy.json) (`managed-policy.json`), và cho thư mục `managed-policy.d` của nó, một [tệp địa chỉ chính sách](/policy/managed-policy.d/policy-address.json) và một [tệp danh sách truy cập từ xa](/policy/managed-policy.d/remote-access.json) cho phép điện thoại và công việc trên máy tính khác
 
 ## Chính sách nằm ở đâu {#where-the-policy-lives}
 
@@ -187,6 +212,8 @@ Một nơi không đọc được, và các khóa hay giá trị mà phiên bả
 - Khi quyền truy cập từ xa bị tắt, Cài đặt → **Thiết bị** cho biết tổ chức của bạn đã tắt nó, và không có cách nào để ghép nối.
   Các thiết bị đã ghép nối vẫn được liệt kê, và kết nối lại khi chính sách được gỡ, không cần ghép nối lại.
   iPhone hoặc iPad của người dùng hiển thị máy tính này là ngoài tầm với.
+- Khi chỉ một số loại kết nối từ xa được cho phép, Cài đặt → **Thiết bị** nêu tên các loại mà tổ chức của bạn cho phép và chỉ cho thêm những loại đó.
+  Công tắc **Có thể điều khiển thuyền phó của bạn** hoặc **Có thể nhận công việc** của máy tính đã ghép nối hiển thị là tắt khi loại của nó bị bỏ ra ngoài, với lý do là tổ chức của bạn.
 - Khi Chẩn đoán bị tắt, hàng của nó trong Cài đặt → **Chung** hiển thị **Tắt**, cùng nơi đặt nó, thay cho công tắc.
 - Khi báo cáo mức sử dụng bị tắt, hàng của nó trong Cài đặt → **Trí tuệ** cũng hiển thị **Tắt** như vậy, và chỉ còn **Gỡ bỏ** cho kết nối đã lưu.
 

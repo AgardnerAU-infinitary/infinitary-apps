@@ -4546,6 +4546,7 @@
 "settingsDevicesAbilityFixedNoOtherComputer" = "Noch kein anderer Computer könnte deinen ersten Offizier ausführen.";
 "settingsDevicesAbilityFixedOwnFirstMate" = "Er hat einen eigenen ersten Offizier oder übernimmt Arbeit für einen anderen und steuert diesen hier nur.";
 "settingsDevicesAbilityFixedPhone" = "Ein Telefon steuert nur.";
+"settingsDevicesAbilityFixedPolicy" = "Deine Organisation erlaubt das nicht.";
 "settingsDevicesAbilityFixedRemoving" = "Er wird entfernt, deshalb zieht dein erster Offizier nie dorthin und hält dort keine Kopie.";
 "settingsDevicesAbilityFixedRunnerWork" = "Der Computer, der deinen ersten Offizier ausführt, übernimmt immer Arbeit.";
 "settingsDevicesAbilityFixedRunsFirstMate" = "Er führt deinen ersten Offizier aus und steuert ihn deshalb immer.";
@@ -5332,6 +5333,11 @@
 "settingsPolicyPluginSkillsOff" = "Aus. Crewmitglieder bekommen keine Skills aus deinen Claude-Code-Plugins.";
 "settingsPolicyRefused" = "Von deiner Organisation auf diesem Computer festgelegt: %1$@. Das lässt sich hier nicht ändern.";
 "settingsPolicyRemote" = "Verbindungen von anderen Geräten";
+"settingsPolicyRemoteAllow" = "Erlaubte Verbindungsarten";
+"settingsPolicyRemoteKindPhones" = "Telefone";
+"settingsPolicyRemoteKindUsers" = "andere Benutzer auf diesem Computer";
+"settingsPolicyRemoteKindWindows" = "Fenster anderer Computer";
+"settingsPolicyRemoteKindWork" = "Arbeit auf anderen Computern";
 "settingsPolicyRemoteOff" = "Aus. Nur das Fenster und die Befehlszeile dieses Computers erreichen deinen ersten Offizier.";
 "settingsPolicyReporting" = "Nutzungs- und Fehlerberichte";
 "settingsPolicyReportingTo" = "Gehen an %1$@, das die Claude-Code-Einstellungen deiner Organisation nennen.";

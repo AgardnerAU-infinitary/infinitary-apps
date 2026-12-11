@@ -53,6 +53,7 @@ import {
 import { platformArgument } from "@shared/platform";
 import { FRAME_FOCUS_BLINK_FEATURE } from "@shared/plugins/containment";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
+import { remoteAllowed } from "@shared/remoteAccess";
 import { app, BrowserWindow, dialog, Menu, nativeTheme, powerMonitor, session } from "electron";
 import { hostDesktop, hostPlatform } from "../core/platform";
 import { nameAppMenu } from "./appMenu";
@@ -776,7 +777,9 @@ export async function startApp(
         },
       });
       app.once("will-quit", () => policy.stop());
-      const remoteAccessDisabled = () => policy.current().effective.disableRemoteAccess;
+      // This app as a view of another first mate is a window on another computer.
+      const remoteAccessDisabled = () =>
+        !remoteAllowed(policy.current().effective, "computer-windows");
       if (move) {
         await runHandOver(move, {
           names: handOverNames(move),
@@ -982,7 +985,9 @@ export async function startApp(
         policy,
         ...viewTailscale(dataDir, app.isPackaged, process.resourcesPath, remoteAccessDisabled),
         joined: new JoinedHome(join(dataDir, "joined")),
-        signIn: shellSignIn(dataDir, app.isPackaged, () => policy.remoteAccessSignal()),
+        signIn: shellSignIn(dataDir, app.isPackaged, () =>
+          policy.remoteAccessSignal(["computer-windows"]),
+        ),
         // Beside a run: its local door, its pictures, and this window's own look.
         ...(besideRun
           ? {
@@ -1162,7 +1167,9 @@ export async function startApp(
         // it confirms setting up an approver on a home that cannot confirm the
         // person, and on a Windows PC also Take over (docs/devices.md, "Taking over").
         ownAuthentication: () => secrets?.authentication,
-        ...(findHome ? { findHome: () => findHome(policy.remoteAccessSignal()) } : {}),
+        ...(findHome
+          ? { findHome: () => findHome(policy.remoteAccessSignal(["computer-windows"])) }
+          : {}),
         // A view runs no core, and still tells this Mac when its own app has an update.
         // Its update channel is kept in the data folder, beside a run too.
         updates: createInstalledUpdateChecker({

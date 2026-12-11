@@ -5115,6 +5115,7 @@
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Chưa có máy tính nào khác có thể chạy thuyền phó của bạn.</string>
     <string name="settingsDevicesAbilityFixedOwnFirstMate">Máy này chạy thuyền phó riêng hoặc nhận công việc cho thuyền phó khác, nên chỉ điều khiển thuyền phó này.</string>
     <string name="settingsDevicesAbilityFixedPhone">Điện thoại chỉ điều khiển.</string>
+    <string name="settingsDevicesAbilityFixedPolicy">Tổ chức của bạn không cho phép điều này.</string>
     <string name="settingsDevicesAbilityFixedRemoving">Máy này đang bị gỡ bỏ, nên thuyền phó không bao giờ chuyển sang đó hay giữ bản sao ở đó.</string>
     <string name="settingsDevicesAbilityFixedRunnerWork">Máy tính chạy thuyền phó của bạn luôn nhận công việc.</string>
     <string name="settingsDevicesAbilityFixedRunsFirstMate">Máy này chạy thuyền phó của bạn, nên luôn điều khiển được.</string>
@@ -5949,6 +5950,11 @@
     <string name="settingsPolicyPluginSkillsOff">Tắt. Thủy thủ không nhận kỹ năng nào từ plugin Claude Code của bạn.</string>
     <string name="settingsPolicyRefused">Do tổ chức của bạn đặt trên máy tính này: %1$s. Không thể thay đổi ở đây.</string>
     <string name="settingsPolicyRemote">Kết nối từ thiết bị khác</string>
+    <string name="settingsPolicyRemoteAllow">Các loại kết nối được phép</string>
+    <string name="settingsPolicyRemoteKindPhones">điện thoại</string>
+    <string name="settingsPolicyRemoteKindUsers">người dùng khác trên máy tính này</string>
+    <string name="settingsPolicyRemoteKindWindows">cửa sổ của máy tính khác</string>
+    <string name="settingsPolicyRemoteKindWork">công việc trên máy tính khác</string>
     <string name="settingsPolicyRemoteOff">Tắt. Chỉ cửa sổ và dòng lệnh của máy tính này đến được thuyền phó của bạn.</string>
     <string name="settingsPolicyReporting">Báo cáo mức sử dụng và lỗi</string>
     <string name="settingsPolicyReportingTo">Được gửi tới %1$s theo cài đặt Claude Code của tổ chức bạn.</string>

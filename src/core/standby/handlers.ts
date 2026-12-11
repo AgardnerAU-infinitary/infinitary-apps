@@ -1,6 +1,5 @@
 import { splitDialAddress } from "@shared/devices";
 import type { CoreInvokeChannel, InvokeRequest, InvokeResponse } from "@shared/ipc";
-import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import { reachedNetwork } from "../connection/addresses";
 import type { Standbys } from "./wiring";
 import { STANDBY_WORDS } from "./words";
@@ -14,11 +13,13 @@ type StandbyHandlers = {
 /** Settings -> Devices' requests about the copies on other computers (docs/devices.md, "Keeping a copy on another computer"). */
 export function standbyHandlers(
   read: (() => Standbys | undefined) | undefined,
-  remoteOff: () => boolean,
+  /** The organization's refusal while it keeps another computer's work closed, or null. */
+  remoteRefused: () => string | null,
 ): StandbyHandlers {
+  const remoteOff = () => remoteRefused() !== null;
   const refuse = () => ({
     ok: false,
-    text: remoteOff() ? REMOTE_ACCESS_DISABLED : STANDBY_WORDS.noCopies,
+    text: remoteRefused() ?? STANDBY_WORDS.noCopies,
   });
   return {
     "inf:standby:list": () => read?.()?.views() ?? { standbys: [] },

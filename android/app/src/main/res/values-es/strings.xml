@@ -5493,6 +5493,7 @@
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Todavía ninguna otra computadora podría ejecutar a tu primer oficial.</string>
     <string name="settingsDevicesAbilityFixedOwnFirstMate">Tiene su propio primer oficial o acepta trabajo para otro, así que solo controla este.</string>
     <string name="settingsDevicesAbilityFixedPhone">Un teléfono solo controla.</string>
+    <string name="settingsDevicesAbilityFixedPolicy">Tu organización no lo permite.</string>
     <string name="settingsDevicesAbilityFixedRemoving">Se está quitando, así que tu primer oficial nunca se mueve ahí ni guarda una copia ahí.</string>
     <string name="settingsDevicesAbilityFixedRunnerWork">La computadora que ejecuta a tu primer oficial siempre acepta trabajo.</string>
     <string name="settingsDevicesAbilityFixedRunsFirstMate">Ejecuta a tu primer oficial, así que siempre lo controla.</string>
@@ -6359,6 +6360,11 @@
     <string name="settingsPolicyPluginSkillsOff">Desactivado. Los tripulantes no reciben habilidades de tus plugins de Claude Code.</string>
     <string name="settingsPolicyRefused">Establecido por tu organización en esta computadora: %1$s. No se puede cambiar aquí.</string>
     <string name="settingsPolicyRemote">Conexiones desde otros dispositivos</string>
+    <string name="settingsPolicyRemoteAllow">Tipos de conexión permitidos</string>
+    <string name="settingsPolicyRemoteKindPhones">teléfonos</string>
+    <string name="settingsPolicyRemoteKindUsers">otros usuarios de esta computadora</string>
+    <string name="settingsPolicyRemoteKindWindows">ventanas de otras computadoras</string>
+    <string name="settingsPolicyRemoteKindWork">trabajo en otras computadoras</string>
     <string name="settingsPolicyRemoteOff">Desactivado. Solo la ventana y la línea de comandos de esta computadora llegan a tu primer oficial.</string>
     <string name="settingsPolicyReporting">Informes de uso y errores</string>
     <string name="settingsPolicyReportingTo">Se envían a %1$s, que indican los ajustes de Claude Code de tu organización.</string>

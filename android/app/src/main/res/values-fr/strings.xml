@@ -5493,6 +5493,7 @@
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Aucun autre ordinateur ne pourrait encore faire tourner votre second.</string>
     <string name="settingsDevicesAbilityFixedOwnFirstMate">Il a son propre second ou prend du travail pour un autre, il ne fait donc que contrôler celui-ci.</string>
     <string name="settingsDevicesAbilityFixedPhone">Un téléphone ne fait que contrôler.</string>
+    <string name="settingsDevicesAbilityFixedPolicy">Votre organisation ne l’autorise pas.</string>
     <string name="settingsDevicesAbilityFixedRemoving">Il est en cours de retrait, donc votre second n’y déménage jamais et n’y garde pas de copie.</string>
     <string name="settingsDevicesAbilityFixedRunnerWork">L’ordinateur qui fait tourner votre second prend toujours du travail.</string>
     <string name="settingsDevicesAbilityFixedRunsFirstMate">Il fait tourner votre second, il le contrôle donc toujours.</string>
@@ -6359,6 +6360,11 @@
     <string name="settingsPolicyPluginSkillsOff">Désactivées. Les équipiers ne reçoivent aucune compétence de vos plugins Claude Code.</string>
     <string name="settingsPolicyRefused">Défini par votre organisation sur cet ordinateur : %1$s. Ce réglage ne peut pas être modifié ici.</string>
     <string name="settingsPolicyRemote">Connexions depuis d’autres appareils</string>
+    <string name="settingsPolicyRemoteAllow">Types de connexions autorisés</string>
+    <string name="settingsPolicyRemoteKindPhones">téléphones</string>
+    <string name="settingsPolicyRemoteKindUsers">autres utilisateurs de cet ordinateur</string>
+    <string name="settingsPolicyRemoteKindWindows">fenêtres d’autres ordinateurs</string>
+    <string name="settingsPolicyRemoteKindWork">travail sur d’autres ordinateurs</string>
     <string name="settingsPolicyRemoteOff">Désactivées. Seules la fenêtre et la ligne de commande de cet ordinateur atteignent votre second.</string>
     <string name="settingsPolicyReporting">Rapports d’utilisation et d’erreurs</string>
     <string name="settingsPolicyReportingTo">Envoyés à %1$s, que nomment les réglages Claude Code de votre organisation.</string>

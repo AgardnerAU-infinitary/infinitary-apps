@@ -5115,6 +5115,7 @@
     <string name="settingsDevicesAbilityFixedNoOtherComputer">還沒有其他電腦可以執行你的大副。</string>
     <string name="settingsDevicesAbilityFixedOwnFirstMate">它執行著自己的大副，或為另一個大副接工作，所以只控制這一個。</string>
     <string name="settingsDevicesAbilityFixedPhone">手機只能控制。</string>
+    <string name="settingsDevicesAbilityFixedPolicy">你的組織不允許這樣做。</string>
     <string name="settingsDevicesAbilityFixedRemoving">它正在被移除，所以你的大副不會搬到那裡，也不會在那裡保留副本。</string>
     <string name="settingsDevicesAbilityFixedRunnerWork">執行你的大副的電腦一律接工作。</string>
     <string name="settingsDevicesAbilityFixedRunsFirstMate">它執行你的大副，所以一律可以控制。</string>
@@ -5949,6 +5950,11 @@
     <string name="settingsPolicyPluginSkillsOff">已關閉。船員不會取得你的 Claude Code 外掛中的技能。</string>
     <string name="settingsPolicyRefused">由你的組織在這台電腦上設定：%1$s。無法在這裡更改。</string>
     <string name="settingsPolicyRemote">來自其他裝置的連線</string>
+    <string name="settingsPolicyRemoteAllow">允許的連線類型</string>
+    <string name="settingsPolicyRemoteKindPhones">手機</string>
+    <string name="settingsPolicyRemoteKindUsers">這台電腦上的其他使用者</string>
+    <string name="settingsPolicyRemoteKindWindows">其他電腦的視窗</string>
+    <string name="settingsPolicyRemoteKindWork">其他電腦上的工作</string>
     <string name="settingsPolicyRemoteOff">已關閉。只有這台電腦的視窗和命令列能連到你的大副。</string>
     <string name="settingsPolicyReporting">用量和錯誤回報</string>
     <string name="settingsPolicyReportingTo">送到你的組織的 Claude Code 設定指定的 %1$s。</string>

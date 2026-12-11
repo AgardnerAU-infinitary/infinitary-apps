@@ -5304,6 +5304,7 @@
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Noch kein anderer Computer könnte deinen ersten Offizier ausführen.</string>
     <string name="settingsDevicesAbilityFixedOwnFirstMate">Er hat einen eigenen ersten Offizier oder übernimmt Arbeit für einen anderen und steuert diesen hier nur.</string>
     <string name="settingsDevicesAbilityFixedPhone">Ein Telefon steuert nur.</string>
+    <string name="settingsDevicesAbilityFixedPolicy">Deine Organisation erlaubt das nicht.</string>
     <string name="settingsDevicesAbilityFixedRemoving">Er wird entfernt, deshalb zieht dein erster Offizier nie dorthin und hält dort keine Kopie.</string>
     <string name="settingsDevicesAbilityFixedRunnerWork">Der Computer, der deinen ersten Offizier ausführt, übernimmt immer Arbeit.</string>
     <string name="settingsDevicesAbilityFixedRunsFirstMate">Er führt deinen ersten Offizier aus und steuert ihn deshalb immer.</string>
@@ -6154,6 +6155,11 @@
     <string name="settingsPolicyPluginSkillsOff">Aus. Crewmitglieder bekommen keine Skills aus deinen Claude-Code-Plugins.</string>
     <string name="settingsPolicyRefused">Von deiner Organisation auf diesem Computer festgelegt: %1$s. Das lässt sich hier nicht ändern.</string>
     <string name="settingsPolicyRemote">Verbindungen von anderen Geräten</string>
+    <string name="settingsPolicyRemoteAllow">Erlaubte Verbindungsarten</string>
+    <string name="settingsPolicyRemoteKindPhones">Telefone</string>
+    <string name="settingsPolicyRemoteKindUsers">andere Benutzer auf diesem Computer</string>
+    <string name="settingsPolicyRemoteKindWindows">Fenster anderer Computer</string>
+    <string name="settingsPolicyRemoteKindWork">Arbeit auf anderen Computern</string>
     <string name="settingsPolicyRemoteOff">Aus. Nur das Fenster und die Befehlszeile dieses Computers erreichen deinen ersten Offizier.</string>
     <string name="settingsPolicyReporting">Nutzungs- und Fehlerberichte</string>
     <string name="settingsPolicyReportingTo">Gehen an %1$s, das die Claude-Code-Einstellungen deiner Organisation nennen.</string>

@@ -282,7 +282,7 @@ async function clearStartEntries(
         !(await leaveWorkHome({
           dataDir: input.work.dataDir,
           background,
-          signal: policy.remoteAccessSignal(),
+          signal: policy.remoteAccessSignal(["work-computers", "this-computer-users"]),
         }))
       )
         cleared = false;

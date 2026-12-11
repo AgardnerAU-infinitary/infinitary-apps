@@ -195,7 +195,7 @@ if (word) {
         loadOnly: true,
       },
     });
-    return policy.effective.disableRemoteAccess;
+    return policy.effective;
   });
   if (result.out) await new Promise((done) => process.stdout.write(result.out, done));
   if (result.error) await new Promise((done) => process.stderr.write(result.error, done));

@@ -4546,6 +4546,7 @@
 "settingsDevicesAbilityFixedNoOtherComputer" = "一等航海士を実行できるほかのコンピューターはまだありません。";
 "settingsDevicesAbilityFixedOwnFirstMate" = "自分の一等航海士を実行しているか、別の一等航海士の作業を引き受けているため、こちらは操作だけを行います。";
 "settingsDevicesAbilityFixedPhone" = "スマートフォンは操作だけを行います。";
+"settingsDevicesAbilityFixedPolicy" = "組織がこれを許可していません。";
 "settingsDevicesAbilityFixedRemoving" = "削除中のため、一等航海士がそこへ移ったり、そこにコピーを置いたりすることはありません。";
 "settingsDevicesAbilityFixedRunnerWork" = "一等航海士を実行するコンピューターは常に作業を引き受けます。";
 "settingsDevicesAbilityFixedRunsFirstMate" = "一等航海士を実行しているため、常に操作できます。";
@@ -5332,6 +5333,11 @@
 "settingsPolicyPluginSkillsOff" = "オフ。乗組員はあなたの Claude Code プラグインのスキルを受け取りません。";
 "settingsPolicyRefused" = "このコンピューターで組織が設定しています：%1$@。ここでは変更できません。";
 "settingsPolicyRemote" = "ほかのデバイスからの接続";
+"settingsPolicyRemoteAllow" = "許可されている接続の種類";
+"settingsPolicyRemoteKindPhones" = "スマートフォン";
+"settingsPolicyRemoteKindUsers" = "このコンピューターのほかのユーザー";
+"settingsPolicyRemoteKindWindows" = "ほかのコンピューターのウインドウ";
+"settingsPolicyRemoteKindWork" = "ほかのコンピューターでの作業";
 "settingsPolicyRemoteOff" = "オフ。一等航海士に届くのは、このコンピューターのウインドウとコマンドラインだけです。";
 "settingsPolicyReporting" = "使用量とエラーの報告";
 "settingsPolicyReportingTo" = "組織の Claude Code の設定が指定する %1$@ に送られます。";

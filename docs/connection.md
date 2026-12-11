@@ -11,6 +11,7 @@ How a device pairs, and the keys both sides prove themselves with, is `docs/devi
 
 When the administrator sets `disableRemoteAccess`, only the local door listens.
 The connection closes existing device sockets, unbinds every device address, and refuses forwarded sockets, including Tailscale, without touching the local door.
+With `allowRemoteAccess` it admits only the kinds the list allows ("Who gets in"; `docs/managed-policy.md`, "Remote access by kind"), and while no network kind is allowed it listens on loopback alone and refuses forwarded sockets.
 
 ## When and where it listens
 
@@ -53,6 +54,9 @@ Every refusal happens on the upgrade, before the device can send a frame:
 | Carries an `Origin` header (every browser sends one, so no web page reaches the home) | 403 |
 | Asks for another path | 404 |
 | Is not admitted by the pairing seam, or its device's pairing went while it was asked | 401 |
+
+The pairing seam admits a device only while the organization's policy allows some role its kind has, by the device and the way its socket came: from this computer itself (loopback or its own address), a Tailscale forward or the network (`remoteMayConnect`, `docs/managed-policy.md`, "Remote access by kind").
+Its hello is then held to its role: a role whose kind the policy leaves out is closed at its welcome, and a policy change closes every connection whose kind it no longer allows.
 
 The pairing seam is `any()`, `subscribe(listener)`, `identity()` (the home's TLS key and certificate), `admit(request)` (the paired device the upgrade request's TLS socket proves to be, or null), `holds(deviceId)` and `claim(body, request)` (a device using its link at `/pair`).
 Pairing decides how a device proves itself; the connection never reads a secret from an address.

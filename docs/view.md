@@ -6,6 +6,7 @@ How it looks and reads is the design skill's `components/devices/JoinAnotherMac`
 
 When the administrator sets `disableRemoteAccess`, this computer cannot become a view or connect to another first mate.
 Turning it on closes a remote view already connected; this computer’s own window remains available.
+An `allowRemoteAccess` list without `computer-windows` does the same for windows alone: another computer's window cannot control this first mate, this computer cannot become a view, and Settings → Devices offers no other first mate to add (`docs/managed-policy.md`, "Remote access by kind").
 
 ## What this app is
 

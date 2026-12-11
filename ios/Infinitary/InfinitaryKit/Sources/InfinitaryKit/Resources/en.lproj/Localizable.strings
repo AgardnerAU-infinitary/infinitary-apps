@@ -4546,6 +4546,7 @@
 "settingsDevicesAbilityFixedNoOtherComputer" = "No other computer could run your first mate yet.";
 "settingsDevicesAbilityFixedOwnFirstMate" = "It runs a first mate of its own or takes work for another, so it only controls this one.";
 "settingsDevicesAbilityFixedPhone" = "A phone only controls.";
+"settingsDevicesAbilityFixedPolicy" = "Your organization does not allow this.";
 "settingsDevicesAbilityFixedRemoving" = "It is being removed, so your first mate never moves there or keeps a copy there.";
 "settingsDevicesAbilityFixedRunnerWork" = "The computer that runs your first mate always takes work.";
 "settingsDevicesAbilityFixedRunsFirstMate" = "It runs your first mate, so it always controls it.";
@@ -5332,6 +5333,11 @@
 "settingsPolicyPluginSkillsOff" = "Off. Crewmates get no skills from your Claude Code plugins.";
 "settingsPolicyRefused" = "Set by your organization on this computer: %1$@. It cannot be changed here.";
 "settingsPolicyRemote" = "Connections from other devices";
+"settingsPolicyRemoteAllow" = "Kinds of connections allowed";
+"settingsPolicyRemoteKindPhones" = "phones";
+"settingsPolicyRemoteKindUsers" = "other users on this computer";
+"settingsPolicyRemoteKindWindows" = "other computers' windows";
+"settingsPolicyRemoteKindWork" = "work on other computers";
 "settingsPolicyRemoteOff" = "Off. Only this computer's window and command line reach your first mate.";
 "settingsPolicyReporting" = "Usage and error reports";
 "settingsPolicyReportingTo" = "Sent to %1$@, which your organization’s Claude Code settings name.";

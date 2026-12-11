@@ -1,4 +1,5 @@
 import { customHomeDefinition } from "@shared/customApiFile";
+import { remoteAllowed } from "@shared/remoteAccess";
 import { askedFromAView, askingViewHas } from "./askedFromAView";
 import type { CoreServices } from "./coreServices";
 import { ownComputerName } from "./devices/computerName";
@@ -152,7 +153,8 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
     : undefined;
   // The live copies on other computers follow a home that runs (docs/devices.md,
   // "Keeping a copy on another computer").
-  const remoteOff = () => services.policy.current().effective.disableRemoteAccess;
+  // Standby copies and a move of the home are another computer's work (src/shared/remoteAccess.ts).
+  const remoteOff = () => !remoteAllowed(services.policy.current().effective, "work-computers");
   const followCopies = () => {
     if (remoteOff()) {
       homeMove?.cancel();

@@ -11,8 +11,9 @@ import type { JoinOutcome, TakeOverOffer, ThisMac } from "@shared/devices";
 import type { FirstMateReach, FirstMatesView, ShowFirstMateAnswer } from "@shared/firstMates";
 import type { CoreInvokeChannel, InvokeResponse, PushChannel } from "@shared/ipc";
 import type { JoinAtAnswer, JoinAtOptions } from "@shared/joinByAddress";
-import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
+import { REMOTE_ACCESS_DISABLED, remoteRefusal } from "@shared/managedPolicy";
 import type { PanelFiles, PanelFilesRequest, PanelLibrary } from "@shared/personal/panelFiles";
+import { remoteAllowed } from "@shared/remoteAccess";
 import type { WorkSetupReport } from "@shared/workSetup";
 import { Attendance } from "./attendance";
 import { type BesideOptions, BesideWindow } from "./besideWindow";
@@ -177,13 +178,27 @@ export class Shell {
    * Mac's own Firstmate. A core that cannot start (saved data from a newer
    * version) throws, as `startCore` does.
    */
-  private readonly remoteOff = () =>
-    this.options.policy?.current().effective.disableRemoteAccess === true;
+  // This app as a view of another first mate is a window on another computer
+  // (src/shared/remoteAccess.ts), whatever else the policy leaves open.
+  private readonly remoteOff = () => {
+    const effective = this.options.policy?.current().effective;
+    return effective !== undefined && !remoteAllowed(effective, "computer-windows");
+  };
+  /** Whether the policy keeps this computer's work for another first mate closed. */
+  private readonly workOff = () => {
+    const effective = this.options.policy?.current().effective;
+    return effective !== undefined && !remoteAllowed(effective, "work-computers");
+  };
+  /** The organization's words for a view it keeps closed. */
+  private readonly refusal = () => {
+    const effective = this.options.policy?.current().effective;
+    return effective ? remoteRefusal(effective) : REMOTE_ACCESS_DISABLED;
+  };
   private stopPolicy?: () => void;
 
   async start(): Promise<void> {
     this.stopPolicy = this.options.policy?.subscribe((policy) => {
-      if (policy.effective.disableRemoteAccess) {
+      if (!remoteAllowed(policy.effective, "computer-windows")) {
         void this.tailscale.stopView(true).catch((error: unknown) => console.warn(String(error)));
         this.stopRemoteView();
       } else this.openLinks();
@@ -770,7 +785,8 @@ export class Shell {
    * over"). On success the window starts over as its own first mate.
    */
   async takeOver(firstMate?: string): Promise<{ ok: boolean; text: string }> {
-    if (this.remoteOff()) return { ok: false, text: REMOTE_ACCESS_DISABLED };
+    // Taking over is another computer's work, beside the window that asks.
+    if (this.remoteOff() || this.workOff()) return { ok: false, text: this.refusal() };
     const refused = { ok: false, text: "This Mac cannot take over now." };
     if (this.switching) return refused;
     const shown = this.shownView();
@@ -1025,13 +1041,13 @@ export class Shell {
       carriedOn,
     }: { background?: boolean; carriedOn?: { at: number; from: ViewBackend } } = {},
   ): ViewBackend {
-    if (this.remoteOff()) throw new Error(REMOTE_ACCESS_DISABLED);
+    if (this.remoteOff()) throw new Error(this.refusal());
     const store = this.firstMates.store(id);
     const record = store.read();
     if (!record) throw new Error(`This app has joined no other ${COMPUTER.one}.`);
     const primary = id === PRIMARY;
     const workDir = primary ? this.options.work?.dataDir : undefined;
-    const signal = this.options.policy?.remoteAccessSignal();
+    const signal = this.options.policy?.remoteAccessSignal(["computer-windows"]);
     const view: ViewBackend = new ViewBackend({
       ...(signal ? { remoteAccessSignal: signal } : {}),
       // Reached over that Mac's own SSH, it dials the route its work keeps.
@@ -1146,7 +1162,7 @@ export class Shell {
   async checkWork(): Promise<void> {
     const checks = this.workChecks;
     const work = this.options.work;
-    if (this.remoteOff()) return;
+    if (this.remoteOff() || this.workOff()) return;
     if (!checks.view || this.mode?.kind !== "view" || this.mode.view !== checks.view) return;
     if (!checks.connected) return;
     if (!work || !runsWorkHere() || this.options.joined.read()?.grant.kind !== "mac") return;

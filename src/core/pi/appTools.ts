@@ -21,6 +21,7 @@ import type { KnowledgeDirectionChanged, KnowledgeDirectionHeard } from "@shared
 import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import { knownPanels } from "@shared/panelArrangement";
 import type { Layout } from "@shared/preferences";
+import { someRemoteAllowed } from "@shared/remoteAccess";
 import { runbookGatesOf } from "@shared/surfaces";
 import { isWindowChannel, WINDOW_ONLY_CHANNELS } from "@shared/windowAsks";
 import { parseWithZodRefusal } from "@shared/zodRefusal";
@@ -117,7 +118,8 @@ export async function handoverOffer(
     ].includes(action)
   ) {
     const policy = await dispatch("inf:policy:get", []);
-    if (policy.effective.disableRemoteAccess) throw new Error(REMOTE_ACCESS_DISABLED);
+    // Every kind closed; a kind closed alone is refused where its path is.
+    if (!someRemoteAllowed(policy.effective)) throw new Error(REMOTE_ACCESS_DISABLED);
   }
   if (!line.offer)
     return {

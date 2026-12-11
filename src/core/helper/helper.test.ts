@@ -1102,6 +1102,28 @@ describe("running work for a home", () => {
     }
   });
 
+  // The approved remote allow list (docs/managed-policy.md, "Remote access by
+  // kind"): this computer's own work for its home closes once the list drops
+  // its kind - here another account's on the home's computer, joined over loopback.
+  it("ends the work run when the organization's list drops this work's kind", async () => {
+    const at = await joined();
+    const dir = scratchDir("infinitary-worker-policy-");
+    const file = join(dir, "managed-policy.json");
+    writeFileSync(file, '{"allowRemoteAccess":["this-computer-users"]}');
+    const owner = await createManagedPolicy({ standIns: { policyDir: dir } });
+    try {
+      const started = startHelper({ dataDir: at.dataDir, managedPolicy: owner, say: () => {} });
+      if (!started.ok) throw new Error(started.reason);
+      runs.push(started.run);
+      await expect.poll(() => started.run.state().contact).toBe("in-reach");
+      writeFileSync(file, '{"allowRemoteAccess":["work-computers"]}');
+      await owner.refresh();
+      expect(await started.run.ended).toBe("stopped");
+    } finally {
+      owner.stop();
+    }
+  });
+
   it("says nothing was joined when nothing was", () => {
     const { started, said } = start(scratchDir("infinitary-helper-"));
     expect(started).toEqual({ ok: false, reason: "not-joined" });

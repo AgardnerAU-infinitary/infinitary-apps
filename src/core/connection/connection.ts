@@ -54,6 +54,15 @@ import {
   PROTOCOL_VERSION,
   VIEW_FLOOR,
 } from "@shared/ipc";
+import {
+  allowListAdmits,
+  NETWORK_KINDS,
+  type RemoteAllows,
+  type RemoteRoute,
+  remoteAllowed,
+  remoteMayConnect,
+  someRemoteAllowedBy,
+} from "@shared/remoteAccess";
 import { HOME_GOODBYE_LIVE, HOME_ROUTES_LIVE } from "@shared/standby";
 import type { TaskBrowserFrame } from "@shared/taskBrowser";
 import { TERMINAL_HOME_ID } from "@shared/terminalStep";
@@ -61,7 +70,7 @@ import { WebSocket, WebSocketServer } from "ws";
 import type { BrowserViewer } from "../browser/browserViews";
 import { createKeyIdentity } from "../devices/identity";
 import type { CoreActor } from "../dispatcher";
-import { listenAddresses, listenOn } from "./addresses";
+import { isLoopback, listenAddresses, listenOn } from "./addresses";
 import { automationFor } from "./automationCompatibility";
 import {
   CARD_ANSWER_SKIPPED,
@@ -116,6 +125,7 @@ import { type OpenLocalDoor, openLocalDoor } from "./localDoor";
 import { FIRST_REQUEST_ID, OrderTooLongError } from "./orderFrame";
 import { answerPair } from "./pairRequest";
 import { reposFor } from "./projectFileCompatibility";
+import { socketRoute } from "./remoteRoute";
 import { readBody } from "./requestBody";
 import { secretConsumersFor } from "./secretConsumersCompatibility";
 import {
@@ -319,7 +329,22 @@ const asksLightBoard = (args: unknown): boolean =>
  */
 export function startConnection(options: ConnectionOptions): HomeConnection {
   const { dispatch, events, devices, policy } = options;
-  const remoteOff = () => policy?.current().effective.disableRemoteAccess === true;
+  // Which kinds of connection the organization's policy leaves open
+  // (docs/connection.md, "Who gets in"): with none, nothing is listened for
+  // but the local door; with no network kind, only this computer's loopback.
+  const allows: RemoteAllows = (kind) =>
+    policy === undefined || remoteAllowed(policy.current().effective, kind);
+  const remoteOff = () => !someRemoteAllowedBy(allows);
+  const networkOff = () => !someRemoteAllowedBy(allows, NETWORK_KINDS);
+  /** Whether the policy still admits a device's connection, in its role once welcomed. */
+  const admitted = (client: Client): boolean => {
+    if (client.local) return true;
+    const phone = isPhone({ system: devices.systemOf(client.device.id) ?? client.helloSystem });
+    const device = { phone, onThisMac: client.device.onThisMac };
+    return client.role
+      ? allowListAdmits(allows, { ...device, role: client.role, route: client.reached })
+      : remoteMayConnect(allows, { ...device, kind: client.device.kind }, client.reached);
+  };
   const remoteSockets = new Set<Socket>();
   const remoteServers = new Set<NetServer>();
   let remoteEpoch = 0;
@@ -426,9 +451,10 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       );
   const listenList = (): { key: string; addresses: string[] } => {
     const read = typeof options.address === "function" ? options.address() : options.address;
-    const addresses = Array.isArray(read)
+    const every = Array.isArray(read)
       ? listenOn(read)
       : listenAddresses(typeof read === "string" ? read : undefined);
+    const addresses = networkOff() ? every.filter((address) => isLoopback(address)) : every;
     return { key: addresses.join(" "), addresses };
   };
   // A name the welcome could not carry is no name: every device parses it.
@@ -492,16 +518,19 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     controlOff.cutWhatTheListRefuses(run?.clients ?? [], devices, cut);
     void reconcile();
   });
-  const stopPolicy = policy?.subscribe((current) => {
-    if (current.effective.disableRemoteAccess) {
+  // A kind the policy no longer allows is cut at once, before listening
+  // follows: its sockets close and its devices are dropped mid-connection.
+  const stopPolicy = policy?.subscribe(() => {
+    if (remoteOff()) {
       remoteEpoch++;
       for (const server of remoteServers) server.close();
-      for (const socket of remoteSockets) socket.destroy();
-      for (const client of run?.clients ?? []) {
-        if (!client.local) {
-          client.closing = true;
-          client.ws.terminate();
-        }
+    }
+    for (const socket of remoteSockets)
+      if (remoteOff() || (networkOff() && socketRoute(socket) !== "here")) socket.destroy();
+    for (const client of run?.clients ?? []) {
+      if (!admitted(client)) {
+        client.closing = true;
+        client.ws.terminate();
       }
     }
     void reconcile();
@@ -715,6 +744,12 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         return;
       }
       client.role = role;
+      client.helloSystem = hello.system;
+      if (!admitted(client)) {
+        client.closing = true;
+        client.ws.terminate();
+        return;
+      }
       if (controlOff.mayNoLongerControl(client, devices))
         return controlOff.refuseControl(client, cut, hello.changes);
       // A replay that would weigh more than what a reload reads first reloads instead.
@@ -1029,10 +1064,17 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       cut(client, CONNECTION_CLOSE.unpaired, "unpaired");
     };
 
-    const attach = (ws: WebSocket, device: PairedDevice, viaDoor: boolean, remote?: string) => {
+    const attach = (
+      ws: WebSocket,
+      device: PairedDevice,
+      viaDoor: boolean,
+      remote?: string,
+      reached: RemoteRoute = "here",
+    ) => {
       const client: Client = {
         ws,
         remote,
+        reached,
         device,
         local: viaDoor,
         welcomed: false,
@@ -1237,7 +1279,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         return refuse(socket, "401 Unauthorized");
       const admitted = device;
       sockets.handleUpgrade(request, socket, head, (ws) =>
-        attach(ws, admitted, false, request.socket.remoteAddress),
+        attach(ws, admitted, false, request.socket.remoteAddress, socketRoute(request.socket)),
       );
     };
 
@@ -1625,7 +1667,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     settled: () => tail,
     acceptSocket: (socket: Socket) => {
       const target = run?.servers[0];
-      if (remoteOff() || !target || !devices.any()) {
+      // Tailscale's forward carries phones and other computers, never this computer's accounts.
+      if (networkOff() || !target || !devices.any()) {
         socket.destroy();
         return false;
       }

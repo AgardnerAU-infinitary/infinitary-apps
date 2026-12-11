@@ -4,8 +4,10 @@ source:
     "0c640a44fc482f5c"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
+  "#allow-only-some-kinds-of-remote-connection":
+    "7fd06f337df30086"
   "#download-the-samples":
-    "665023ecec23920c"
+    "acd5cada85475a9b"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
@@ -23,7 +25,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "4ef91d6093e6c1c4"
+    "b234f914bf05b26d"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -67,6 +69,29 @@ description: للمسؤولين. أوقف متصفح الطاقم والوصول
 
 الإصدار من Infinitary الذي لا يعرف مفتاحًا يسرده في الإعدادات ولا يوقف شيئًا بسببه.
 
+## السماح ببعض أنواع الاتصال عن بُعد فقط {#allow-only-some-kinds-of-remote-connection}
+
+بدل إيقاف كل اتصال عن بُعد، يسرد `allowRemoteAccess` الأنواع التي تبقى مسموحًا بها، وكل نوع يتركه خارجها يُغلق في الاتجاهين.
+
+| النوع | ما يسمح به |
+| --- | --- |
+| `phones` | الهواتف والأجهزة اللوحية: اقترانها واتصالها وTailscale المدمج للهاتف البعيد عن الحاسوب وإشعارات الهاتف. |
+| `computer-windows` | نافذة حاسوب آخر تتحكم في نائب القبطان هذا، ونافذة هذا الحاسوب تتحكم في نائب قبطان حاسوب آخر. |
+| `work-computers` | الحواسيب الأخرى التي تشغّل العمل: اقترانها عبر رابط أو أمر أو عنوانها، والعثور على الحواسيب القريبة، وTailscale المدمج، ونسخ نائب القبطان المحفوظة هناك، وتولّي نائب القبطان ونقله. |
+| `this-computer-users` | حساب آخر على هذا الحاسوب يشغّل العمل. يتصل عبر واجهة الاسترجاع (loopback) الخاصة بالحاسوب نفسه، لذا لا يفتح هذا النوع وحده شيئًا على الشبكة. |
+
+```json
+{ "allowRemoteAccess": ["phones", "work-computers"] }
+```
+
+القائمة الفارغة لا تسمح بأي نوع، تمامًا مثل `disableRemoteAccess`.
+عندما تضبط عدة أماكن القائمة، لا يبقى مسموحًا به إلا الأنواع التي تسردها كل الأماكن، و`disableRemoteAccess` يتغلب على أي قائمة.
+المكان الذي تتعذّر قراءته لا يسمح بأي نوع.
+الاتصال من نوع يخرج من القائمة يُغلق فورًا.
+
+كل مثال يحمل القائمة: في ملف تعريف Mac، احذف `disableRemoteAccess` وسطري التعليق المحيطين بالقائمة؛ وعلى Windows، فعّل **Allow only some kinds of remote access** وضع نوعًا واحدًا في كل سطر؛ ومع الملفات، احذف `disableRemoteAccess` من `managed-policy.json` وأضف `remote-access.json` إلى `managed-policy.d`.
+على Windows، لا يقيّد ضبط تلك السياسة على **معطّل**، أو تفعيلها دون أي سطر، أي شيء، تمامًا مثل **غير مكوّن**؛ ولكي لا تسمح بأي نوع هناك، فعّل **Turn off remote access** (`disableRemoteAccess`).
+
 ## تنزيل الأمثلة {#download-the-samples}
 
 كل مثال يضبط المفاتيح الأربعة على `true`.
@@ -74,7 +99,7 @@ description: للمسؤولين. أوقف متصفح الطاقم والوصول
 
 - [ملف تعريف التهيئة لـ Mac](/policy/infinitary.mobileconfig) (`infinitary.mobileconfig`)
 - [القالب الإداري لـ Windows](/policy/Infinitary.admx) (`Infinitary.admx`) و[ملف لغته الإنجليزية](/policy/en-US/Infinitary.adml) (`en-US/Infinitary.adml`)
-- [ملف السياسة](/policy/managed-policy.json) (`managed-policy.json`) و[ملف عنوان السياسة](/policy/managed-policy.d/policy-address.json) لمجلده `managed-policy.d`
+- [ملف السياسة](/policy/managed-policy.json) (`managed-policy.json`)، ولمجلده `managed-policy.d` [ملف عنوان السياسة](/policy/managed-policy.d/policy-address.json) و[ملف قائمة الوصول عن بُعد](/policy/managed-policy.d/remote-access.json) الذي يسمح بالهواتف وبالعمل على حواسيب أخرى
 
 ## أين توجد السياسة {#where-the-policy-lives}
 
@@ -187,6 +212,8 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
 - عند إيقاف الوصول عن بُعد، تقول الإعدادات ← **الأجهزة** إن مؤسستك أوقفته، ولا تتيح أي طريقة للاقتران.
   تبقى الأجهزة المقترنة مسرودة، وتتصل من جديد متى رُفعت السياسة، من دون اقتران من جديد.
   ويعرض iPhone أو iPad الخاص بالشخص هذا الحاسوب على أنه خارج المتناول.
+- عند السماح ببعض أنواع الاتصال عن بُعد فقط، تسمّي الإعدادات ← **الأجهزة** الأنواع التي تسمح بها مؤسستك، ولا تعرض إلا إضافة تلك الأنواع.
+  يظهر مفتاح **يمكنه التحكم في نائب القبطان** أو **يمكنه أخذ العمل** لحاسوب مقترن متوقفًا عندما يُستبعد نوعه، مع ذكر مؤسستك سببًا.
 - عند إيقاف التشخيص، يعرض صفه في الإعدادات ← **عام** كلمة **متوقف**، مع المكان الذي يضبطه، بدل المفتاح.
 - عند إيقاف تقارير الاستخدام، يعرض صفها في الإعدادات ← **الذكاء** كلمة **متوقف** بالطريقة نفسها، ولا يتيح إلا **إزالة** لاتصال محفوظ من قبل.
 

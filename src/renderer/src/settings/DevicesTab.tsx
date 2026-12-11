@@ -21,6 +21,12 @@ import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { NEARBY_OFF, NEARBY_RENEW_MS, type NearbyMacsView } from "@shared/nearbyMacs";
 import {
+  allowedRemoteKinds,
+  type RemoteKind,
+  remoteLimited,
+  someRemoteAllowed,
+} from "@shared/remoteAccess";
+import {
   addressParts,
   parseRemoteLoginAddress,
   type RemoteLoginConfirmQuestion,
@@ -33,6 +39,7 @@ import {
 import type { DeviceSignIns } from "@shared/signIns";
 import type { DeviceTailscale, TailscaleStatus } from "@shared/tailscale";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { addOpen, RemoteAllowsNotice } from "./remoteAllows";
 import "../accounts/connectChips.css";
 import { useShellStore } from "../app/store";
 import { RowMenu } from "../design";
@@ -160,7 +167,10 @@ const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home
  */
 export function DevicesTab() {
   const { policy, failed } = useManagedPolicyRead();
-  const remoteOff = policy?.effective.disableRemoteAccess === true;
+  const remoteOff = policy != null && !someRemoteAllowed(policy.effective);
+  // The kinds a list leaves open, named above the devices; none while nothing limits them.
+  const remoteAllows =
+    policy && remoteLimited(policy.effective) ? allowedRemoteKinds(policy.effective) : undefined;
   const thisMac = useShellStore((s) => s.thisMac);
   // Several first mates kept: Your first mates leads, with Leave on the shown row.
   const several = useShellStore((s) => switches(s.firstMates));
@@ -168,8 +178,15 @@ export function DevicesTab() {
   if (!isView(thisMac)) {
     return (
       <>
-        {policy && <FirstMatesSection />}
-        <HomeDevicesTab policyPending={!policy} policyFailed={failed} />
+        {/* Another first mate is reached as its window, a kind the list may leave out. */}
+        {policy && (!remoteAllows || remoteAllows.includes("computer-windows")) && (
+          <FirstMatesSection />
+        )}
+        <HomeDevicesTab
+          policyPending={!policy}
+          policyFailed={failed}
+          {...(remoteAllows ? { remoteAllows } : {})}
+        />
       </>
     );
   }
@@ -217,10 +234,12 @@ function HomeDevicesTab({
   remoteOff = false,
   policyPending = false,
   policyFailed = false,
+  remoteAllows,
 }: {
   remoteOff?: boolean;
   policyPending?: boolean;
   policyFailed?: boolean;
+  remoteAllows?: readonly RemoteKind[];
 }) {
   const thisMac = useShellStore((s) => s.thisMac);
   const fromView = isView(thisMac);
@@ -1100,6 +1119,7 @@ function HomeDevicesTab({
   return (
     <DevicesTabView
       remoteOff={remoteOff || policyPending}
+      {...(remoteAllows ? { remoteAllows } : {})}
       policyPending={policyPending}
       policyFailed={policyFailed}
       selection={selected}
@@ -1286,6 +1306,8 @@ function HomeDevicesTab({
 export function DevicesTabView(
   given: DevicesTabViewProps & {
     remoteOff?: boolean;
+    /** The kinds the organization's list leaves open, when it limits them (docs/managed-policy.md). */
+    remoteAllows?: readonly RemoteKind[];
     policyPending?: boolean;
     policyFailed?: boolean;
     selection?: string | null;
@@ -1505,6 +1527,7 @@ export function DevicesTabView(
       )}
       {!fromAView && standbyViews.twoHomes && <KeepHomeQuestion other={standbyViews.twoHomes} />}
       <SectionLabel>{m.settingsDevicesLabel()}</SectionLabel>
+      {props.remoteAllows && <RemoteAllowsNotice allows={props.remoteAllows} />}
       <div className="fm-devices-say" data-devices-intro="">
         {here(devicesIntro(fromAView))}
       </div>
@@ -1711,37 +1734,43 @@ export function DevicesTabView(
           ))}
         <div className="fm-devices-foot">
           <span className="fm-devices-foot-label">{m.settingsDevicesAdd()}</span>
-          <button
-            type="button"
-            className="fm-connect-chip"
-            data-device-add="mac"
-            aria-expanded={props.askingAddress && !props.packageUpdate}
-            disabled={busy === "link" || !!packageOwner}
-            onClick={props.onAddMac}
-          >
-            {plusIcon}
-            <span>{m.settingsDevicesAddComputer()}</span>
-          </button>
-          <button
-            type="button"
-            className="fm-connect-chip"
-            data-device-add="phone"
-            disabled={busy === "link" || !!packageOwner}
-            onClick={() => reveal.onPhoneStep(props.devices.some(isPhone) ? "join" : "app")}
-          >
-            {plusIcon}
-            <span>{m.settingsDevicesAddPhone()}</span>
-          </button>
-          <button
-            type="button"
-            className="fm-connect-chip"
-            data-device-add="user"
-            disabled={busy === "link" || !!packageOwner}
-            onClick={() => reveal.onMake("user-command")}
-          >
-            {plusIcon}
-            <span>{m.settingsDevicesAddUser()}</span>
-          </button>
+          {addOpen(props.remoteAllows, "mac") && (
+            <button
+              type="button"
+              className="fm-connect-chip"
+              data-device-add="mac"
+              aria-expanded={props.askingAddress && !props.packageUpdate}
+              disabled={busy === "link" || !!packageOwner}
+              onClick={props.onAddMac}
+            >
+              {plusIcon}
+              <span>{m.settingsDevicesAddComputer()}</span>
+            </button>
+          )}
+          {addOpen(props.remoteAllows, "phone") && (
+            <button
+              type="button"
+              className="fm-connect-chip"
+              data-device-add="phone"
+              disabled={busy === "link" || !!packageOwner}
+              onClick={() => reveal.onPhoneStep(props.devices.some(isPhone) ? "join" : "app")}
+            >
+              {plusIcon}
+              <span>{m.settingsDevicesAddPhone()}</span>
+            </button>
+          )}
+          {addOpen(props.remoteAllows, "user") && (
+            <button
+              type="button"
+              className="fm-connect-chip"
+              data-device-add="user"
+              disabled={busy === "link" || !!packageOwner}
+              onClick={() => reveal.onMake("user-command")}
+            >
+              {plusIcon}
+              <span>{m.settingsDevicesAddUser()}</span>
+            </button>
+          )}
         </div>
         {props.askingAddress && !props.packageUpdate && (
           <AddressQuestion {...props} onMake={reveal.onMake} />

@@ -15,6 +15,8 @@ import {
   type PolicyRules,
   setBy,
 } from "@shared/managedPolicy";
+import { allowedRemoteKinds, type RemotePolicy } from "@shared/remoteAccess";
+import { remoteAllowsWords } from "@shared/remoteAccessWords";
 import type { RunbookView } from "@shared/runbooks";
 import { runbookName } from "@shared/runbookWords";
 import { UPDATE_CHANNEL_NAMES } from "@shared/updateWords";
@@ -105,6 +107,12 @@ export const keyWords = (
 } => ({
   disableBrowser: { title: m.settingsPolicyBrowser, off: m.settingsPolicyBrowserOff },
   disableRemoteAccess: { title: m.settingsPolicyRemote, off: m.settingsPolicyRemoteOff },
+  // What every list leaves open together, the switch and an unreadable source counted.
+  allowRemoteAccess: {
+    title: m.settingsPolicyRemoteAllow,
+    describe: (effective) =>
+      remoteAllowsWords(allowedRemoteKinds(effective as unknown as RemotePolicy)),
+  },
   restrictLoopbackMcp: {
     title: m.settingsPolicyLoopbackMcp,
     off: m.settingsPolicyLoopbackMcpLimited,

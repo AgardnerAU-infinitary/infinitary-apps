@@ -4740,6 +4740,7 @@ public enum PhoneMessages {
     public static func `settingsDevicesAbilityFixedNoOtherComputer`() -> String { PhoneWords.format("settingsDevicesAbilityFixedNoOtherComputer", []) }
     public static func `settingsDevicesAbilityFixedOwnFirstMate`() -> String { PhoneWords.format("settingsDevicesAbilityFixedOwnFirstMate", []) }
     public static func `settingsDevicesAbilityFixedPhone`() -> String { PhoneWords.format("settingsDevicesAbilityFixedPhone", []) }
+    public static func `settingsDevicesAbilityFixedPolicy`() -> String { PhoneWords.format("settingsDevicesAbilityFixedPolicy", []) }
     public static func `settingsDevicesAbilityFixedRemoving`() -> String { PhoneWords.format("settingsDevicesAbilityFixedRemoving", []) }
     public static func `settingsDevicesAbilityFixedRunnerWork`() -> String { PhoneWords.format("settingsDevicesAbilityFixedRunnerWork", []) }
     public static func `settingsDevicesAbilityFixedRunsFirstMate`() -> String { PhoneWords.format("settingsDevicesAbilityFixedRunsFirstMate", []) }
@@ -5542,6 +5543,11 @@ public enum PhoneMessages {
     public static func `settingsPolicyPluginSkillsOff`() -> String { PhoneWords.format("settingsPolicyPluginSkillsOff", []) }
     public static func `settingsPolicyRefused`(`setting`: String) -> String { PhoneWords.format("settingsPolicyRefused", [`setting`]) }
     public static func `settingsPolicyRemote`() -> String { PhoneWords.format("settingsPolicyRemote", []) }
+    public static func `settingsPolicyRemoteAllow`() -> String { PhoneWords.format("settingsPolicyRemoteAllow", []) }
+    public static func `settingsPolicyRemoteKindPhones`() -> String { PhoneWords.format("settingsPolicyRemoteKindPhones", []) }
+    public static func `settingsPolicyRemoteKindUsers`() -> String { PhoneWords.format("settingsPolicyRemoteKindUsers", []) }
+    public static func `settingsPolicyRemoteKindWindows`() -> String { PhoneWords.format("settingsPolicyRemoteKindWindows", []) }
+    public static func `settingsPolicyRemoteKindWork`() -> String { PhoneWords.format("settingsPolicyRemoteKindWork", []) }
     public static func `settingsPolicyRemoteOff`() -> String { PhoneWords.format("settingsPolicyRemoteOff", []) }
     public static func `settingsPolicyReporting`() -> String { PhoneWords.format("settingsPolicyReporting", []) }
     public static func `settingsPolicyReportingTo`(`host`: String) -> String { PhoneWords.format("settingsPolicyReportingTo", [`host`]) }
@@ -11972,6 +11978,7 @@ extension PhoneWords {
         "settingsDevicesAbilityFixedNoOtherComputer": [],
         "settingsDevicesAbilityFixedOwnFirstMate": [],
         "settingsDevicesAbilityFixedPhone": [],
+        "settingsDevicesAbilityFixedPolicy": [],
         "settingsDevicesAbilityFixedRemoving": [],
         "settingsDevicesAbilityFixedRunnerWork": [],
         "settingsDevicesAbilityFixedRunsFirstMate": [],
@@ -12774,6 +12781,11 @@ extension PhoneWords {
         "settingsPolicyPluginSkillsOff": [],
         "settingsPolicyRefused": ["setting"],
         "settingsPolicyRemote": [],
+        "settingsPolicyRemoteAllow": [],
+        "settingsPolicyRemoteKindPhones": [],
+        "settingsPolicyRemoteKindUsers": [],
+        "settingsPolicyRemoteKindWindows": [],
+        "settingsPolicyRemoteKindWork": [],
         "settingsPolicyRemoteOff": [],
         "settingsPolicyReporting": [],
         "settingsPolicyReportingTo": ["host"],

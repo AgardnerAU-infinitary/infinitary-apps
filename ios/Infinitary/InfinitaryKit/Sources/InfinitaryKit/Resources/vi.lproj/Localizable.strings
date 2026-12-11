@@ -4546,6 +4546,7 @@
 "settingsDevicesAbilityFixedNoOtherComputer" = "Chưa có máy tính nào khác có thể chạy thuyền phó của bạn.";
 "settingsDevicesAbilityFixedOwnFirstMate" = "Máy này chạy thuyền phó riêng hoặc nhận công việc cho thuyền phó khác, nên chỉ điều khiển thuyền phó này.";
 "settingsDevicesAbilityFixedPhone" = "Điện thoại chỉ điều khiển.";
+"settingsDevicesAbilityFixedPolicy" = "Tổ chức của bạn không cho phép điều này.";
 "settingsDevicesAbilityFixedRemoving" = "Máy này đang bị gỡ bỏ, nên thuyền phó không bao giờ chuyển sang đó hay giữ bản sao ở đó.";
 "settingsDevicesAbilityFixedRunnerWork" = "Máy tính chạy thuyền phó của bạn luôn nhận công việc.";
 "settingsDevicesAbilityFixedRunsFirstMate" = "Máy này chạy thuyền phó của bạn, nên luôn điều khiển được.";
@@ -5332,6 +5333,11 @@
 "settingsPolicyPluginSkillsOff" = "Tắt. Thủy thủ không nhận kỹ năng nào từ plugin Claude Code của bạn.";
 "settingsPolicyRefused" = "Do tổ chức của bạn đặt trên máy tính này: %1$@. Không thể thay đổi ở đây.";
 "settingsPolicyRemote" = "Kết nối từ thiết bị khác";
+"settingsPolicyRemoteAllow" = "Các loại kết nối được phép";
+"settingsPolicyRemoteKindPhones" = "điện thoại";
+"settingsPolicyRemoteKindUsers" = "người dùng khác trên máy tính này";
+"settingsPolicyRemoteKindWindows" = "cửa sổ của máy tính khác";
+"settingsPolicyRemoteKindWork" = "công việc trên máy tính khác";
 "settingsPolicyRemoteOff" = "Tắt. Chỉ cửa sổ và dòng lệnh của máy tính này đến được thuyền phó của bạn.";
 "settingsPolicyReporting" = "Báo cáo mức sử dụng và lỗi";
 "settingsPolicyReportingTo" = "Được gửi tới %1$@ theo cài đặt Claude Code của tổ chức bạn.";

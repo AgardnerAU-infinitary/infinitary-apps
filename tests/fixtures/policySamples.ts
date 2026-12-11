@@ -16,6 +16,9 @@ export const SAMPLE_SWITCHES = {
   disableUsageConnection: true,
 };
 
+/** The kinds of remote access the samples' list allows (`remote-access.json`, the Windows list policy). */
+export const SAMPLE_REMOTE_KINDS = ["phones", "work-computers"];
+
 /**
  * The placeholder policy address the samples name. Its key is an Ed25519
  * public key whose private key was thrown away, so a sample deployed

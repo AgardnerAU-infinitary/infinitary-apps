@@ -10,6 +10,7 @@ import {
   runAntigravityMultiAccount,
   runComingSoonProviders,
 } from "@shared/providers";
+import { someRemoteAllowed } from "@shared/remoteAccess";
 import { BATCHED_PULL_REQUESTS_OFFER, FSEVENTSD_WATCH_OFFER } from "@shared/runbooks";
 import type { ComputerSignIns } from "@shared/signIns";
 import { branchWorkGoesInto } from "@shared/workingBranch";
@@ -650,7 +651,10 @@ export async function createServices(
   };
   keepPhones();
   devices.subscribe(keepPhones);
-  const remoteAccessDisabled = () => policy.current().effective.disableRemoteAccess;
+  // Built-in Tailscale reaches this home for a phone away and for the
+  // computers that run its work (src/shared/remoteAccess.ts).
+  const remoteAccessDisabled = () =>
+    !someRemoteAllowed(policy.current().effective, ["phones", "work-computers"]);
   const tailscale = new TailscaleService({
     remoteAccessDisabled,
     userDataDir: paths.userData,
@@ -726,7 +730,7 @@ export async function createServices(
     settings,
     devices,
     relayUrl: standIns.pushRelayUrl,
-    remoteAccessSignal: () => policy.remoteAccessSignal(),
+    remoteAccessSignal: () => policy.remoteAccessSignal(["phones"]),
     tasks,
     repos,
     cardStore,

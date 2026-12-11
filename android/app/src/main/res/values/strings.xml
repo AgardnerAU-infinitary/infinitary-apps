@@ -5304,6 +5304,7 @@
     <string name="settingsDevicesAbilityFixedNoOtherComputer">No other computer could run your first mate yet.</string>
     <string name="settingsDevicesAbilityFixedOwnFirstMate">It runs a first mate of its own or takes work for another, so it only controls this one.</string>
     <string name="settingsDevicesAbilityFixedPhone">A phone only controls.</string>
+    <string name="settingsDevicesAbilityFixedPolicy">Your organization does not allow this.</string>
     <string name="settingsDevicesAbilityFixedRemoving">It is being removed, so your first mate never moves there or keeps a copy there.</string>
     <string name="settingsDevicesAbilityFixedRunnerWork">The computer that runs your first mate always takes work.</string>
     <string name="settingsDevicesAbilityFixedRunsFirstMate">It runs your first mate, so it always controls it.</string>
@@ -6154,6 +6155,11 @@
     <string name="settingsPolicyPluginSkillsOff">Off. Crewmates get no skills from your Claude Code plugins.</string>
     <string name="settingsPolicyRefused">Set by your organization on this computer: %1$s. It cannot be changed here.</string>
     <string name="settingsPolicyRemote">Connections from other devices</string>
+    <string name="settingsPolicyRemoteAllow">Kinds of connections allowed</string>
+    <string name="settingsPolicyRemoteKindPhones">phones</string>
+    <string name="settingsPolicyRemoteKindUsers">other users on this computer</string>
+    <string name="settingsPolicyRemoteKindWindows">other computers\' windows</string>
+    <string name="settingsPolicyRemoteKindWork">work on other computers</string>
     <string name="settingsPolicyRemoteOff">Off. Only this computer\'s window and command line reach your first mate.</string>
     <string name="settingsPolicyReporting">Usage and error reports</string>
     <string name="settingsPolicyReportingTo">Sent to %1$s, which your organization’s Claude Code settings name.</string>

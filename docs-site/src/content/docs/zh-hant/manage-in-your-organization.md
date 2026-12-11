@@ -4,8 +4,10 @@ source:
     "0c640a44fc482f5c"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
+  "#allow-only-some-kinds-of-remote-connection":
+    "7fd06f337df30086"
   "#download-the-samples":
-    "665023ecec23920c"
+    "acd5cada85475a9b"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
@@ -23,7 +25,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "4ef91d6093e6c1c4"
+    "b234f914bf05b26d"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -67,6 +69,29 @@ description: 給管理員看的。透過 Mac 設定描述檔、Windows 群組原
 
 不認識某個鍵的 Infinitary 版本會在設定中列出它，但不會因它關閉任何東西。
 
+## 只允許部分類型的遠端連線 {#allow-only-some-kinds-of-remote-connection}
+
+`allowRemoteAccess` 不會關閉所有遠端連線，而是列出仍然允許的類型，沒有列出的每種類型在兩個方向上都會關閉。
+
+| 類型 | 允許的內容 |
+| --- | --- |
+| `phones` | 手機和平板：配對它們、它們的連線、給不在電腦旁的手機使用的內建 Tailscale，以及手機通知。 |
+| `computer-windows` | 另一台電腦的視窗控制這裡的大副，以及這台電腦的視窗控制另一台電腦的大副。 |
+| `work-computers` | 執行工作的其他電腦：透過連結、指令或位址配對它們、尋找附近的電腦、內建的 Tailscale、保存在那裡的大副副本，以及接手和移動大副。 |
+| `this-computer-users` | 這台電腦上執行工作的另一個帳號。它透過電腦自己的回送介面連線，所以光是這種類型不會對網路開放任何東西。 |
+
+```json
+{ "allowRemoteAccess": ["phones", "work-computers"] }
+```
+
+空白清單不允許任何類型，與 `disableRemoteAccess` 相同。
+多個位置都設定了清單時，只有每個位置都列出的類型仍然允許，而且 `disableRemoteAccess` 優先於任何清單。
+無法讀取的位置不允許任何類型。
+某種類型一旦不在清單中，它的連線會立即關閉。
+
+每個範例都帶有這份清單：在 Mac 描述檔中，刪除 `disableRemoteAccess` 以及清單前後那兩行註解；在 Windows 上，啟用 **Allow only some kinds of remote access**，每行填一種類型；使用檔案時，從 `managed-policy.json` 刪除 `disableRemoteAccess`，並把 `remote-access.json` 加到 `managed-policy.d`。
+在 Windows 上，把這項原則設為 **已停用**，或啟用它但不填任何一行，都不會限制任何連線，與 **尚未設定** 相同；若要不允許任何種類，請啟用 **Turn off remote access**（`disableRemoteAccess`）。
+
 ## 下載範例 {#download-the-samples}
 
 每個範例都把四個開關設為 `true`。
@@ -74,7 +99,7 @@ description: 給管理員看的。透過 Mac 設定描述檔、Windows 群組原
 
 - [Mac 設定描述檔](/policy/infinitary.mobileconfig)（`infinitary.mobileconfig`）
 - [Windows 系統管理範本](/policy/Infinitary.admx)（`Infinitary.admx`）和[它的英文語言檔](/policy/en-US/Infinitary.adml)（`en-US/Infinitary.adml`）
-- [原則檔案](/policy/managed-policy.json)（`managed-policy.json`），以及放在它的 `managed-policy.d` 資料夾裡的[原則位址檔案](/policy/managed-policy.d/policy-address.json)
+- [原則檔案](/policy/managed-policy.json)（`managed-policy.json`），以及放在它的 `managed-policy.d` 資料夾裡的[原則位址檔案](/policy/managed-policy.d/policy-address.json)和允許手機及其他電腦上工作的[遠端存取清單檔案](/policy/managed-policy.d/remote-access.json)
 
 ## 原則存放的位置 {#where-the-policy-lives}
 
@@ -187,6 +212,8 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
 - 遠端存取關閉後，設定 → **裝置** 會說明你的組織已關閉它，並且不提供任何配對方式。
   已配對的裝置仍會列出，原則解除後會重新連線，不必再次配對。
   這個人的 iPhone 或 iPad 會把這台電腦顯示為連絡不上。
+- 只允許部分類型的遠端連線時，設定 → **裝置** 會列出你的組織允許的類型，而且只提供新增這些類型。
+  已配對電腦的類型被排除時，它的 **可以控制你的大副** 或 **可以接工作** 開關會顯示為關閉，並註明原因是你的組織。
 - 診斷關閉後，它在設定 → **一般** 中的那一列會顯示 **關閉** 以及設定它的位置，取代開關。
 - 用量回報關閉後，它在設定 → **智慧等級** 中的那一列同樣顯示 **關閉**，對已儲存的連線只提供 **移除**。
 

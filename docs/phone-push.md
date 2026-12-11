@@ -8,6 +8,7 @@ This page is the computer's half and the shapes the phone and the relay build on
 
 When the administrator sets `disableRemoteAccess`, the computer closes the phone door and refuses `infinitary link`.
 It stops sending phone pushes and relay letters; a paired iPhone or iPad sees the computer as out of reach.
+An `allowRemoteAccess` list without `phones` stops the pushes and letters and refuses a phone's link and connection, while the phone door stays for a computer's link as long as another network kind is allowed (`docs/managed-policy.md`, "Remote access by kind").
 
 ## What the phone hands its computer
 

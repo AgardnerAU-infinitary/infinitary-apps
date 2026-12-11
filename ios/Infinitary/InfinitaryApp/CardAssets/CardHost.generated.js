@@ -123297,6 +123297,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `A phone only controls.`;
   }
+  function settingsDevicesAbilityFixedPolicy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مؤسستك لا تسمح بذلك.`;
+      case "de":
+        return `Deine Organisation erlaubt das nicht.`;
+      case "es":
+        return `Tu organización no lo permite.`;
+      case "fr":
+        return `Votre organisation ne l’autorise pas.`;
+      case "ja":
+        return `組織がこれを許可していません。`;
+      case "ko":
+        return `조직에서 허용하지 않아요.`;
+      case "pt-BR":
+        return `Sua organização não permite isso.`;
+      case "ru":
+        return `Ваша организация это не разрешает.`;
+      case "vi":
+        return `Tổ chức của bạn không cho phép điều này.`;
+      case "zh-Hans":
+        return `你的组织不允许这样做。`;
+      case "zh-Hant":
+        return `你的組織不允許這樣做。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ ðöéš ñöţ áļļöŵ ţĥîš. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization does not allow this.‬`;
+    }
+    return `Your organization does not allow this.`;
+  }
   function settingsDevicesAbilityFixedRemoving() {
     switch (currentLanguage()) {
       case "ar":
@@ -149739,6 +149770,161 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Connections from other devices‬`;
     }
     return `Connections from other devices`;
+  }
+  function settingsPolicyRemoteAllow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أنواع الاتصالات المسموح بها`;
+      case "de":
+        return `Erlaubte Verbindungsarten`;
+      case "es":
+        return `Tipos de conexión permitidos`;
+      case "fr":
+        return `Types de connexions autorisés`;
+      case "ja":
+        return `許可されている接続の種類`;
+      case "ko":
+        return `허용된 연결 종류`;
+      case "pt-BR":
+        return `Tipos de conexão permitidos`;
+      case "ru":
+        return `Разрешённые виды подключений`;
+      case "vi":
+        return `Các loại kết nối được phép`;
+      case "zh-Hans":
+        return `允许的连接类型`;
+      case "zh-Hant":
+        return `允許的連線類型`;
+      case "en-XA":
+        return `[Ķîñðš öƒ çöññéçţîöñš áļļöŵéð ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Kinds of connections allowed‬`;
+    }
+    return `Kinds of connections allowed`;
+  }
+  function settingsPolicyRemoteKindPhones() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الهواتف`;
+      case "de":
+        return `Telefone`;
+      case "es":
+        return `teléfonos`;
+      case "fr":
+        return `téléphones`;
+      case "ja":
+        return `スマートフォン`;
+      case "ko":
+        return `휴대폰`;
+      case "pt-BR":
+        return `celulares`;
+      case "ru":
+        return `телефоны`;
+      case "vi":
+        return `điện thoại`;
+      case "zh-Hans":
+        return `手机`;
+      case "zh-Hant":
+        return `手機`;
+      case "en-XA":
+        return `[þĥöñéš ~~]`;
+      case "ar-XB":
+        return `‮phones‬`;
+    }
+    return `phones`;
+  }
+  function settingsPolicyRemoteKindUsers() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المستخدمون الآخرون على هذا الحاسوب`;
+      case "de":
+        return `andere Benutzer auf diesem Computer`;
+      case "es":
+        return `otros usuarios de esta computadora`;
+      case "fr":
+        return `autres utilisateurs de cet ordinateur`;
+      case "ja":
+        return `このコンピューターのほかのユーザー`;
+      case "ko":
+        return `이 컴퓨터의 다른 사용자`;
+      case "pt-BR":
+        return `outros usuários deste computador`;
+      case "ru":
+        return `другие пользователи этого компьютера`;
+      case "vi":
+        return `người dùng khác trên máy tính này`;
+      case "zh-Hans":
+        return `这台电脑上的其他用户`;
+      case "zh-Hant":
+        return `這台電腦上的其他使用者`;
+      case "en-XA":
+        return `[öţĥéŕ ûšéŕš öñ ţĥîš çöɱþûţéŕ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮other users on this computer‬`;
+    }
+    return `other users on this computer`;
+  }
+  function settingsPolicyRemoteKindWindows() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نوافذ الحواسيب الأخرى`;
+      case "de":
+        return `Fenster anderer Computer`;
+      case "es":
+        return `ventanas de otras computadoras`;
+      case "fr":
+        return `fenêtres d’autres ordinateurs`;
+      case "ja":
+        return `ほかのコンピューターのウインドウ`;
+      case "ko":
+        return `다른 컴퓨터의 창`;
+      case "pt-BR":
+        return `janelas de outros computadores`;
+      case "ru":
+        return `окна других компьютеров`;
+      case "vi":
+        return `cửa sổ của máy tính khác`;
+      case "zh-Hans":
+        return `其他电脑的窗口`;
+      case "zh-Hant":
+        return `其他電腦的視窗`;
+      case "en-XA":
+        return `[öţĥéŕ çöɱþûţéŕš' ŵîñðöŵš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮other computers' windows‬`;
+    }
+    return `other computers' windows`;
+  }
+  function settingsPolicyRemoteKindWork() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العمل على الحواسيب الأخرى`;
+      case "de":
+        return `Arbeit auf anderen Computern`;
+      case "es":
+        return `trabajo en otras computadoras`;
+      case "fr":
+        return `travail sur d’autres ordinateurs`;
+      case "ja":
+        return `ほかのコンピューターでの作業`;
+      case "ko":
+        return `다른 컴퓨터에서의 작업`;
+      case "pt-BR":
+        return `trabalho em outros computadores`;
+      case "ru":
+        return `работа на других компьютерах`;
+      case "vi":
+        return `công việc trên máy tính khác`;
+      case "zh-Hans":
+        return `其他电脑上的工作`;
+      case "zh-Hant":
+        return `其他電腦上的工作`;
+      case "en-XA":
+        return `[ŵöŕķ öñ öţĥéŕ çöɱþûţéŕš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮work on other computers‬`;
+    }
+    return `work on other computers`;
   }
   function settingsPolicyRemoteOff() {
     switch (currentLanguage()) {
@@ -209338,6 +209524,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesAbilityFixedNoOtherComputer,
     settingsDevicesAbilityFixedOwnFirstMate,
     settingsDevicesAbilityFixedPhone,
+    settingsDevicesAbilityFixedPolicy,
     settingsDevicesAbilityFixedRemoving,
     settingsDevicesAbilityFixedRunnerWork,
     settingsDevicesAbilityFixedRunsFirstMate,
@@ -210140,6 +210327,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyPluginSkillsOff,
     settingsPolicyRefused,
     settingsPolicyRemote,
+    settingsPolicyRemoteAllow,
+    settingsPolicyRemoteKindPhones,
+    settingsPolicyRemoteKindUsers,
+    settingsPolicyRemoteKindWindows,
+    settingsPolicyRemoteKindWork,
     settingsPolicyRemoteOff,
     settingsPolicyReporting,
     settingsPolicyReportingTo,
@@ -215258,6 +215450,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesAbilityFixedNoOtherComputer": [],
     "settingsDevicesAbilityFixedOwnFirstMate": [],
     "settingsDevicesAbilityFixedPhone": [],
+    "settingsDevicesAbilityFixedPolicy": [],
     "settingsDevicesAbilityFixedRemoving": [],
     "settingsDevicesAbilityFixedRunnerWork": [],
     "settingsDevicesAbilityFixedRunsFirstMate": [],
@@ -216060,6 +216253,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyPluginSkillsOff": [],
     "settingsPolicyRefused": ["setting"],
     "settingsPolicyRemote": [],
+    "settingsPolicyRemoteAllow": [],
+    "settingsPolicyRemoteKindPhones": [],
+    "settingsPolicyRemoteKindUsers": [],
+    "settingsPolicyRemoteKindWindows": [],
+    "settingsPolicyRemoteKindWork": [],
     "settingsPolicyRemoteOff": [],
     "settingsPolicyReporting": [],
     "settingsPolicyReportingTo": ["host"],
@@ -218033,6 +218231,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** What pressed the button, on an action or a note's own button (`card-press-input.md`). */
     input: cardPressInputSchema.optional()
   });
+  const REMOTE_KINDS = [
+    "phones",
+    "computer-windows",
+    "work-computers",
+    "this-computer-users"
+  ];
+  _enum(REMOTE_KINDS);
   const deviceAbilitySchema = _enum(["control", "work"]);
   const abilityFixedSchema = _enum([
     "phone",
@@ -218041,7 +218246,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "same-computer",
     "joined-before",
     "runs-first-mate",
-    "runner-work"
+    "runner-work",
+    "policy"
   ]);
   const abilitySwitchSchema = strictObject({
     on: boolean(),

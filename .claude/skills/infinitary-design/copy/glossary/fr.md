@@ -117,6 +117,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | level (a model's slot) | niveau | "slot" is never said: "Niveaux des modèles", "en {level}". |
 | live validation | validation en direct | Trying the change for real; kept apart from the checks. |
 | log (a check's kept output) | le journal | Distinct from the task's record, "la fiche". |
+| loopback (a computer's own network address) | boucle locale | The computer's own network address. |
 | machine (never said) | ordinateur | "Il fonctionne sur cet ordinateur" in the voice consent line. |
 | main message | message principal | |
 | maintainers (of another project, who review a contribution) | mainteneurs | |

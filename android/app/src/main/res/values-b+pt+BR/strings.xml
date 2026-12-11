@@ -5493,6 +5493,7 @@
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Nenhum outro computador poderia executar seu imediato ainda.</string>
     <string name="settingsDevicesAbilityFixedOwnFirstMate">Ele tem um imediato próprio ou aceita trabalho para outro, então só controla este.</string>
     <string name="settingsDevicesAbilityFixedPhone">Um telefone só controla.</string>
+    <string name="settingsDevicesAbilityFixedPolicy">Sua organização não permite isso.</string>
     <string name="settingsDevicesAbilityFixedRemoving">Ele está sendo removido, então seu imediato nunca vai para lá nem mantém uma cópia lá.</string>
     <string name="settingsDevicesAbilityFixedRunnerWork">O computador que executa seu imediato sempre aceita trabalho.</string>
     <string name="settingsDevicesAbilityFixedRunsFirstMate">Ele executa seu imediato, então sempre o controla.</string>
@@ -6359,6 +6360,11 @@
     <string name="settingsPolicyPluginSkillsOff">Desativado. Os tripulantes não recebem habilidades dos seus plugins do Claude Code.</string>
     <string name="settingsPolicyRefused">Definido pela sua organização neste computador: %1$s. Não pode ser alterado aqui.</string>
     <string name="settingsPolicyRemote">Conexões de outros dispositivos</string>
+    <string name="settingsPolicyRemoteAllow">Tipos de conexão permitidos</string>
+    <string name="settingsPolicyRemoteKindPhones">celulares</string>
+    <string name="settingsPolicyRemoteKindUsers">outros usuários deste computador</string>
+    <string name="settingsPolicyRemoteKindWindows">janelas de outros computadores</string>
+    <string name="settingsPolicyRemoteKindWork">trabalho em outros computadores</string>
     <string name="settingsPolicyRemoteOff">Desativadas. Só a janela e a linha de comando deste computador chegam ao seu imediato.</string>
     <string name="settingsPolicyReporting">Relatórios de uso e erros</string>
     <string name="settingsPolicyReportingTo">Enviados a %1$s, que os ajustes do Claude Code da sua organização indicam.</string>

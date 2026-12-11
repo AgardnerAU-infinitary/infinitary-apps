@@ -29,6 +29,13 @@
 			<true/>
 			<key>disableUsageConnection</key>
 			<true/>
+			<!-- Remote access by kind: to allow only some kinds of remote connection, delete disableRemoteAccess above, this line and the line that ends this note, then list the kinds to allow: phones, computer-windows, work-computers or this-computer-users.
+			<key>allowRemoteAccess</key>
+			<array>
+				<string>phones</string>
+				<string>work-computers</string>
+			</array>
+			End of the remote access note. -->
 			<!-- Policy address: to serve the policy from your own HTTPS address, delete this line and the line that ends this note, then put in your address and your own public key.
 			<key>policyAddress</key>
 			<string>https://policy.example.com/infinitary/policy.json</string>

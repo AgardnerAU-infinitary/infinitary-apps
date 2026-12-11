@@ -3,11 +3,18 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   SAMPLE_ADDRESS,
+  SAMPLE_REMOTE_KINDS,
   SAMPLE_SIGNING_KEY,
   SAMPLE_SWITCHES,
   SAMPLES,
 } from "../../../tests/fixtures/policySamples";
-import { MANAGED_POLICY_KEYS, POLICY_LOCAL_KEYS } from "../../shared/managedPolicy";
+import {
+  MANAGED_POLICY_KEYS,
+  type POLICY_KEY_RULES,
+  POLICY_LOCAL_KEYS,
+  strictestOf,
+} from "../../shared/managedPolicy";
+import { allowedRemoteKinds, REMOTE_KINDS } from "../../shared/remoteAccess";
 import {
   addressNamedBy,
   POLICY_REGISTRY_KEY,
@@ -25,7 +32,7 @@ import {
 // policySamples.plist.integration.test.ts.
 
 describe("the policy file samples", () => {
-  it("read as a policy folder: the switches from managed-policy.json and the address from its drop-in", async () => {
+  it("read as a policy folder: the switches from managed-policy.json, the address and the remote access list from its drop-ins", async () => {
     const { sources, addresses } = await readLocalPolicy({ folders: [SAMPLES] }, systemPolicyIo());
     expect(sources).toEqual([
       {
@@ -41,6 +48,14 @@ describe("the policy file samples", () => {
         location: join(SAMPLES, "managed-policy.d", "policy-address.json"),
         state: "read",
         values: {},
+        unknownKeys: [],
+        unknownValues: [],
+      },
+      {
+        kind: "drop-in",
+        location: join(SAMPLES, "managed-policy.d", "remote-access.json"),
+        state: "read",
+        values: { allowRemoteAccess: SAMPLE_REMOTE_KINDS },
         unknownKeys: [],
         unknownValues: [],
       },
@@ -205,11 +220,12 @@ function regAnswer(hive: string, writes: RegistryWrite[]): string {
     .join("\r\n");
 }
 
-/** What an administrator types into the policy address's fields: the sample address and key. */
+/** What an administrator types into the policy's fields: the sample address and key, and the kinds to allow. */
 const TYPED: Record<string, string | string[]> = {
   PolicyAddress_Address: SAMPLE_ADDRESS.address,
   PolicyAddress_Keys: [SAMPLE_SIGNING_KEY],
   PolicyAddress_Refresh: String(SAMPLE_ADDRESS.refreshMinutes),
+  AllowRemoteAccess_Kinds: SAMPLE_REMOTE_KINDS,
 };
 
 describe("the Windows policy templates", () => {
@@ -236,7 +252,7 @@ describe("the Windows policy templates", () => {
         kind,
         location,
         state: "read",
-        values: SAMPLE_SWITCHES,
+        values: { ...SAMPLE_SWITCHES, allowRemoteAccess: SAMPLE_REMOTE_KINDS },
         unknownKeys: [],
         unknownValues: [],
       });
@@ -251,7 +267,7 @@ describe("the Windows policy templates", () => {
     },
   );
 
-  it("with every switch disabled, write values that turn nothing off", () => {
+  it("with every policy disabled, write values that turn nothing off and limit no kind of remote access", () => {
     const writes = POLICIES.flatMap(disabledWrites);
     const location = `HKEY_LOCAL_MACHINE\\${POLICY_REGISTRY_KEY}`;
     const source = sourceOf(
@@ -264,6 +280,26 @@ describe("the Windows policy templates", () => {
     expect(source.values).toEqual(
       Object.fromEntries(Object.keys(SAMPLE_SWITCHES).map((key) => [key, false])),
     );
+    // The captain's answer on what Disabled means for the remote allow list
+    // (review R17): Disabled limits nothing, as Not configured does, and only
+    // Turn off remote access closes every kind. On a computer that never had
+    // the list, the Local Group Policy Editor's Disabled (a lone `**delvals.`
+    // for the list's key) leaves no key, so the list writes nothing here.
+    expect(allowedRemoteKinds(strictestOf<typeof POLICY_KEY_RULES>([source]))).toEqual([
+      ...REMOTE_KINDS,
+    ]);
+    // On a computer that had the lists, the same entry empties each list's
+    // key, and `reg query /s` prints the key with no value under it, as a
+    // Windows Server 2025 run of the editor's Disabled showed.
+    const hadList = sourceOf(
+      "windows-machine",
+      location,
+      registryObject(
+        `${regAnswer("HKEY_LOCAL_MACHINE", writes)}\r\n${location}\\allowRemoteAccess\r\n\r\n${location}\\policyKeys\r\n\r\n`,
+        location,
+      ),
+    );
+    expect(hadList).toEqual(source);
   });
 
   it("name only keys this version knows", () => {
@@ -276,7 +312,9 @@ describe("the Windows policy templates", () => {
       ),
     ]);
     expect(named.filter((key) => !known.includes(key as string))).toEqual([]);
-    expect(named.sort()).toEqual([...Object.keys(SAMPLE_SWITCHES), ...POLICY_LOCAL_KEYS].sort());
+    expect(named.sort()).toEqual(
+      [...Object.keys(SAMPLE_SWITCHES), "allowRemoteAccess", ...POLICY_LOCAL_KEYS].sort(),
+    );
   });
 
   it("find every string and field label they name in the English language file", () => {

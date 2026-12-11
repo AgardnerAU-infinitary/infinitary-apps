@@ -23,6 +23,7 @@ import {
   PACKAGE_INSTALL_ORDER,
   PACKAGE_KEPT_COPY,
   PHONE_TAILSCALE,
+  REMOTE_ALLOW_LIST,
   SETTINGS_CURRENT,
   SIDE_BY_SIDE_VIEWS,
   SIGN_IN_ATTEMPTS,
@@ -150,5 +151,7 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, SIGN_IN_ATTEMPTS) ? [] : ["signInAttempt"]),
     // An Android phone's system word, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, ANDROID_SYSTEM) ? [] : ["androidSystem"]),
+    // A switch's policy reason, which an older view's strict device list cannot read.
+    ...(listsChange(hello.changes, REMOTE_ALLOW_LIST) ? [] : ["abilityFixedPolicy"]),
   ];
 }

@@ -18,6 +18,7 @@ import { LOAD_ORDER } from "@shared/load";
 import { type ManagedPolicy, UNMANAGED } from "@shared/managedPolicy";
 import { PLACEMENT_FACTS_ORDER } from "@shared/placement";
 import { runAntigravityMultiAccount, runComingSoonProviders } from "@shared/providers";
+import { someRemoteAllowed } from "@shared/remoteAccess";
 import {
   DISK_ORDER,
   FSEVENTSD_AUTO_OFF_ORDER,
@@ -149,7 +150,7 @@ import {
 import { type CleanUpResult, LEFT_CLAUDE_ACCOUNTS, signOutLeftClaude } from "./cleanUp";
 import type { ComputerBrowserParts, Conversations } from "./conversations";
 import { configureComputerGit, holdsForgeSignIn } from "./forges";
-import { homePlace } from "./homePlace";
+import { homePlace, workKindsOf } from "./homePlace";
 import { homeDialAddress } from "./join";
 import { FolderBusyError, folderHolder, lockFolder } from "./lock";
 import { canKeepPackageCopy } from "./packageCopy";
@@ -1590,11 +1591,14 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       if (stopped) return;
       const followAccess = () => {
         heldPolicy = owner.current();
-        if (!heldPolicy.effective.disableRemoteAccess) return false;
+        const kinds = workKindsOf(joinedHome.read()?.grant, options.interfaces);
+        if (someRemoteAllowed(heldPolicy.effective, kinds)) return false;
         void end("stopped", true);
         return true;
       };
-      remoteSignal = owner.remoteAccessSignal();
+      remoteSignal = owner.remoteAccessSignal(
+        workKindsOf(joinedHome.read()?.grant, options.interfaces),
+      );
       stopFollowingPolicy = owner.subscribe(followAccess);
       if (followAccess()) return;
       peers.start();

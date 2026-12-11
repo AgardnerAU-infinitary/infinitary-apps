@@ -4,8 +4,10 @@ source:
     "0c640a44fc482f5c"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
+  "#allow-only-some-kinds-of-remote-connection":
+    "7fd06f337df30086"
   "#download-the-samples":
-    "665023ecec23920c"
+    "acd5cada85475a9b"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
@@ -23,7 +25,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "4ef91d6093e6c1c4"
+    "b234f914bf05b26d"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -67,6 +69,29 @@ Diagnose und die Verbindung für Nutzungsberichte senden nur von dem Computer, a
 
 Eine Version von Infinitary, die einen Schlüssel nicht kennt, listet ihn in den Einstellungen auf und schaltet dafür nichts aus.
 
+## Nur einige Arten von Fernverbindungen erlauben {#allow-only-some-kinds-of-remote-connection}
+
+Statt jede Fernverbindung auszuschalten, listet `allowRemoteAccess` die Arten auf, die erlaubt bleiben, und jede Art, die es auslässt, ist in beide Richtungen geschlossen.
+
+| Art | Was sie erlaubt |
+| --- | --- |
+| `phones` | Telefone und Tablets: ihr Koppeln, ihre Verbindung, das eingebaute Tailscale für ein Telefon, das nicht beim Computer ist, und Benachrichtigungen aufs Telefon. |
+| `computer-windows` | Das Fenster eines anderen Computers, das diesen ersten Offizier steuert, und das Fenster dieses Computers, das den ersten Offizier eines anderen steuert. |
+| `work-computers` | Andere Computer, auf denen Arbeit läuft: ihr Koppeln über einen Link, einen Befehl oder ihre Adresse, das Finden von Computern in der Nähe, das eingebaute Tailscale, Kopien des ersten Offiziers, die dort liegen, sowie das Übernehmen und Umziehen des ersten Offiziers. |
+| `this-computer-users` | Ein anderes Konto auf diesem Computer, in dem Arbeit läuft. Es verbindet sich über das eigene Loopback des Computers, daher öffnet diese Art allein nichts zum Netzwerk hin. |
+
+```json
+{ "allowRemoteAccess": ["phones", "work-computers"] }
+```
+
+Eine leere Liste erlaubt keine Art, genau wie `disableRemoteAccess`.
+Setzen mehrere Orte die Liste, bleiben nur die Arten erlaubt, die jeder von ihnen aufführt, und `disableRemoteAccess` hat Vorrang vor jeder Liste.
+Ein Ort, der nicht gelesen werden kann, erlaubt keine Art.
+Eine Verbindung einer Art, die aus der Liste fällt, schließt sich sofort.
+
+Jedes Beispiel enthält die Liste: Lösche im Mac-Profil `disableRemoteAccess` und die beiden Zeilen des Kommentars um die Liste herum; aktiviere unter Windows **Allow only some kinds of remote access** und schreib eine Art in jede Zeile; lösche bei Dateien `disableRemoteAccess` aus `managed-policy.json` und füge `remote-access.json` zu `managed-policy.d` hinzu.
+Unter Windows schränkt **Deaktiviert** für diese Richtlinie nichts ein, ebenso wenig wie **Aktiviert** ohne eine Zeile, genau wie **Nicht konfiguriert**; um dort keine Art zu erlauben, aktiviere **Turn off remote access** (`disableRemoteAccess`).
+
 ## Die Beispiele herunterladen {#download-the-samples}
 
 Jedes Beispiel setzt alle vier Schalter auf `true`.
@@ -74,7 +99,7 @@ Lösche einen Schlüssel oder setze ihn auf `false`, um diesen Teil eingeschalte
 
 - [Mac-Konfigurationsprofil](/policy/infinitary.mobileconfig) (`infinitary.mobileconfig`)
 - [Administrative Vorlage für Windows](/policy/Infinitary.admx) (`Infinitary.admx`) und [ihre englische Sprachdatei](/policy/en-US/Infinitary.adml) (`en-US/Infinitary.adml`)
-- [Richtliniendatei](/policy/managed-policy.json) (`managed-policy.json`) und eine [Datei für die Richtlinienadresse](/policy/managed-policy.d/policy-address.json) für ihren Ordner `managed-policy.d`
+- [Richtliniendatei](/policy/managed-policy.json) (`managed-policy.json`) und für ihren Ordner `managed-policy.d` eine [Datei für die Richtlinienadresse](/policy/managed-policy.d/policy-address.json) und eine [Datei mit der Fernzugriffsliste](/policy/managed-policy.d/remote-access.json), die Telefone und Arbeit auf anderen Computern erlaubt
 
 ## Wo die Richtlinie liegt {#where-the-policy-lives}
 
@@ -187,6 +212,8 @@ Ein Ort, der nicht gelesen werden kann, und Schlüssel oder Werte, die diese Ver
 - Ist der Fernzugriff aus, sagt Einstellungen → **Geräte**, dass deine Organisation ihn ausgeschaltet hat, und bietet keine Möglichkeit zum Koppeln.
   Gekoppelte Geräte bleiben aufgelistet und verbinden sich wieder, sobald die Richtlinie aufgehoben ist, ohne erneutes Koppeln.
   Das iPhone oder iPad der Person zeigt diesen Computer als außer Reichweite.
+- Sind nur einige Arten von Fernverbindungen erlaubt, nennt Einstellungen → **Geräte** die Arten, die deine Organisation erlaubt, und bietet nur an, diese hinzuzufügen.
+  Der Schalter **Kann deinen ersten Offizier steuern** oder **Kann Arbeit übernehmen** eines gekoppelten Computers steht auf aus, wenn seine Art ausgelassen ist, mit deiner Organisation als Grund.
 - Ist die Diagnose aus, zeigt ihre Zeile in Einstellungen → **Allgemein** statt des Schalters **Aus**, mit dem Ort, der es festlegt.
 - Sind die Nutzungsberichte aus, zeigt ihre Zeile in Einstellungen → **Intelligenz** auf dieselbe Weise **Aus** und bietet für eine bereits gespeicherte Verbindung nur **Entfernen** an.
 

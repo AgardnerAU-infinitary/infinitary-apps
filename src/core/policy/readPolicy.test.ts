@@ -585,7 +585,7 @@ describe("a policy list", () => {
     const folder = scratchDir("policy-lists-");
     writeFileSync(
       join(folder, "managed-policy.json"),
-      JSON.stringify({ disableBrowser: true, allowRemoteAccess: ["phones"] }),
+      JSON.stringify({ disableBrowser: true, allowPrinters: ["office"] }),
     );
     expect(await readPolicySources({ folders: [folder] }, systemPolicyIo())).toEqual([
       {
@@ -593,7 +593,7 @@ describe("a policy list", () => {
         location: join(folder, "managed-policy.json"),
         state: "read",
         values: { disableBrowser: true },
-        unknownKeys: ["allowRemoteAccess"],
+        unknownKeys: ["allowPrinters"],
         unknownValues: [],
       },
     ]);

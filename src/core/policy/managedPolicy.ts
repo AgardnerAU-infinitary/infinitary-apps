@@ -4,8 +4,9 @@ import {
   POLICY_KEY_RULES,
   type PolicySource,
   policyOf,
-  REMOTE_ACCESS_DISABLED,
+  remoteRefusal,
 } from "@shared/managedPolicy";
+import { REMOTE_KINDS, type RemoteKind, someRemoteAllowed } from "@shared/remoteAccess";
 import { hostPlatform } from "../platform";
 import type { StandIns } from "../standIns";
 import {
@@ -59,7 +60,8 @@ export class ManagedPolicyOwner {
   private policy: ManagedPolicy;
   private local: PolicySource[] = [];
   private readers: PolicyAddressReader[] = [];
-  private remote = new AbortController();
+  /** One per set of kinds asked for, aborted while the policy leaves none of them open. */
+  private readonly remote = new Map<string, { kinds: readonly RemoteKind[]; c: AbortController }>();
   private readonly listeners = new Set<Listener>();
   private readonly watchers = new Map<string, FSWatcher>();
   private poll: NodeJS.Timeout | undefined;
@@ -78,7 +80,6 @@ export class ManagedPolicyOwner {
   ) {
     this.policy = first;
     this.keeping = !addressOptions.loadOnly;
-    if (first.effective.disableRemoteAccess) this.remote.abort(new Error(REMOTE_ACCESS_DISABLED));
   }
 
   /**
@@ -153,8 +154,11 @@ export class ManagedPolicyOwner {
   private publish(next: ManagedPolicy): void {
     if (JSON.stringify(next) === JSON.stringify(this.policy)) return;
     this.policy = next;
-    if (next.effective.disableRemoteAccess) this.remote.abort(new Error(REMOTE_ACCESS_DISABLED));
-    else if (this.remote.signal.aborted) this.remote = new AbortController();
+    for (const held of this.remote.values()) {
+      const open = someRemoteAllowed(next.effective, held.kinds);
+      if (!open) held.c.abort(new Error(remoteRefusal(next.effective)));
+      else if (held.c.signal.aborted) held.c = new AbortController();
+    }
     for (const listener of [...this.listeners]) listener(next);
   }
 
@@ -162,9 +166,21 @@ export class ManagedPolicyOwner {
     return this.policy;
   }
 
-  /** A run that started before suspension stays cancelled after the policy lifts. */
-  remoteAccessSignal(): AbortSignal {
-    return this.remote.signal;
+  /**
+   * Aborted while the policy leaves none of `kinds` open (src/shared/remoteAccess.ts);
+   * a run that started before stays cancelled after the policy lifts, and a
+   * later ask gets a fresh signal.
+   */
+  remoteAccessSignal(kinds: readonly RemoteKind[] = REMOTE_KINDS): AbortSignal {
+    const key = [...kinds].sort().join(" ");
+    let held = this.remote.get(key);
+    if (!held) {
+      held = { kinds: [...kinds], c: new AbortController() };
+      this.remote.set(key, held);
+      if (!someRemoteAllowed(this.policy.effective, kinds))
+        held.c.abort(new Error(remoteRefusal(this.policy.effective)));
+    }
+    return held.c.signal;
   }
 
   /** Told each time the policy comes to something new, never for a read that found it as it was. */

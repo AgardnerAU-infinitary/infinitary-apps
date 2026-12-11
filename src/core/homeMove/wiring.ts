@@ -184,7 +184,7 @@ export function outgoingHomeMove(
         : undefined;
     },
     ask: async (deviceId, channel, args) => {
-      const signal = services.policy.remoteAccessSignal();
+      const signal = services.policy.remoteAccessSignal(["work-computers"]);
       const checkReach = () => {
         if (signal.aborted) throw new DeviceOutOfReachError(undefined, { deviceId });
       };
@@ -199,7 +199,8 @@ export function outgoingHomeMove(
       }
     },
     inReach: (deviceId) =>
-      !services.policy.remoteAccessSignal().aborted && services.workDevices.inReach(deviceId),
+      !services.policy.remoteAccessSignal(["work-computers"]).aborted &&
+      services.workDevices.inReach(deviceId),
     speaksMove: (deviceId) =>
       services.workDevices.inReach(deviceId) &&
       // The record crosses only in packs (`home-move-packs`), and only to a
@@ -222,7 +223,7 @@ export function outgoingHomeMove(
           )
         : null,
     devicesReach: (to, ask) => devicesReach(devicesReachHost(services, viewWindows), to, ask),
-    remoteAccessSignal: () => services.policy.remoteAccessSignal(),
+    remoteAccessSignal: () => services.policy.remoteAccessSignal(["work-computers"]),
     ...(dnsSd
       ? { localNetworkRefused: (signal) => localNetworkRefused(runDnsSd(dnsSd), signal) }
       : {}),

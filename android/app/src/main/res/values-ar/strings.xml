@@ -6060,6 +6060,7 @@
     <string name="settingsDevicesAbilityFixedNoOtherComputer">لا يوجد بعد حاسوب آخر يمكنه تشغيل نائب القبطان.</string>
     <string name="settingsDevicesAbilityFixedOwnFirstMate">يشغّل نائب قبطان خاصًا به أو يأخذ العمل لنائب قبطان آخر، لذا يتحكم في هذا فقط.</string>
     <string name="settingsDevicesAbilityFixedPhone">الهاتف يتحكم فقط.</string>
+    <string name="settingsDevicesAbilityFixedPolicy">مؤسستك لا تسمح بذلك.</string>
     <string name="settingsDevicesAbilityFixedRemoving">تجري إزالته، لذا لا ينتقل نائب القبطان إليه ولا يحتفظ بنسخة عليه.</string>
     <string name="settingsDevicesAbilityFixedRunnerWork">الحاسوب الذي يشغّل نائب القبطان يأخذ العمل دائمًا.</string>
     <string name="settingsDevicesAbilityFixedRunsFirstMate">يشغّل نائب القبطان، لذا يتحكم فيه دائمًا.</string>
@@ -6974,6 +6975,11 @@
     <string name="settingsPolicyPluginSkillsOff">متوقفة. لا يحصل أفراد الطاقم على أي مهارات من إضافات Claude Code لديك.</string>
     <string name="settingsPolicyRefused">مضبوط من مؤسستك على هذا الحاسوب: %1$s. لا يمكن تغييره هنا.</string>
     <string name="settingsPolicyRemote">الاتصالات من الأجهزة الأخرى</string>
+    <string name="settingsPolicyRemoteAllow">أنواع الاتصالات المسموح بها</string>
+    <string name="settingsPolicyRemoteKindPhones">الهواتف</string>
+    <string name="settingsPolicyRemoteKindUsers">المستخدمون الآخرون على هذا الحاسوب</string>
+    <string name="settingsPolicyRemoteKindWindows">نوافذ الحواسيب الأخرى</string>
+    <string name="settingsPolicyRemoteKindWork">العمل على الحواسيب الأخرى</string>
     <string name="settingsPolicyRemoteOff">متوقفة. لا يصل إلى نائب القبطان إلا نافذة هذا الحاسوب وسطر أوامره.</string>
     <string name="settingsPolicyReporting">تقارير الاستخدام والأخطاء</string>
     <string name="settingsPolicyReportingTo">تُرسل إلى %1$s، وهو ما تحدده إعدادات Claude Code الخاصة بمؤسستك.</string>

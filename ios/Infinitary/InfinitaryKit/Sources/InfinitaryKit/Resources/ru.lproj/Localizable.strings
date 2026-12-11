@@ -4546,6 +4546,7 @@
 "settingsDevicesAbilityFixedNoOtherComputer" = "Пока ни один другой компьютер не может запускать вашего старпома.";
 "settingsDevicesAbilityFixedOwnFirstMate" = "На нём работает собственный старпом или он берёт задачи для другого, поэтому этим он только управляет.";
 "settingsDevicesAbilityFixedPhone" = "Телефон только управляет.";
+"settingsDevicesAbilityFixedPolicy" = "Ваша организация это не разрешает.";
 "settingsDevicesAbilityFixedRemoving" = "Компьютер удаляется, поэтому старпом не переедет туда и не будет хранить там копию.";
 "settingsDevicesAbilityFixedRunnerWork" = "Компьютер, на котором работает ваш старпом, всегда берёт задачи.";
 "settingsDevicesAbilityFixedRunsFirstMate" = "На нём работает ваш старпом, поэтому он всегда им управляет.";
@@ -5332,6 +5333,11 @@
 "settingsPolicyPluginSkillsOff" = "Отключены. Члены экипажа не получают навыков из ваших плагинов Claude Code.";
 "settingsPolicyRefused" = "Задано вашей организацией на этом компьютере: %1$@. Здесь это изменить нельзя.";
 "settingsPolicyRemote" = "Подключения с других устройств";
+"settingsPolicyRemoteAllow" = "Разрешённые виды подключений";
+"settingsPolicyRemoteKindPhones" = "телефоны";
+"settingsPolicyRemoteKindUsers" = "другие пользователи этого компьютера";
+"settingsPolicyRemoteKindWindows" = "окна других компьютеров";
+"settingsPolicyRemoteKindWork" = "работа на других компьютерах";
 "settingsPolicyRemoteOff" = "Отключены. Связаться со старпомом можно только через окно приложения или командную строку на этом компьютере.";
 "settingsPolicyReporting" = "Отчёты об использовании и ошибках";
 "settingsPolicyReportingTo" = "Отправляются на сервер %1$@, который указан в настройках Claude Code вашей организации.";

@@ -87,6 +87,8 @@ function fixedLine(fixed: Fixed, label: string, user: string | undefined): strin
       return m.settingsDevicesAbilityFixedRemoving();
     case "settling":
       return m.settingsDevicesAbilityFixedSettling();
+    case "policy":
+      return m.settingsDevicesAbilityFixedPolicy();
   }
 }
 

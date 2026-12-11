@@ -128,6 +128,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | level (premium / high / medium / low) | مستوى | Plural "مستويات"; "model slots" is "مستويات النماذج", never a word for slot. |
 | live validation | التحقق المباشر | Trying the change for real; kept apart from the checks. |
 | log (a check's kept output) | سجل التشغيل | Never "سجل" alone, which reads as the task's record ("سجل المهمة"). |
+| loopback (a computer's own network address) | واجهة الاسترجاع (loopback) | The computer's own network address, as in allowRemoteAccess's this-computer-users. |
 | machine, server, home computer (never said) | الحاسوب باسمه | "هذا الحاسوب" on itself. |
 | main message | الرسالة الرئيسية | |
 | maintainers (of another project, who review a contribution) | المشرفون | |

@@ -4,8 +4,10 @@ source:
     "0c640a44fc482f5c"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
+  "#allow-only-some-kinds-of-remote-connection":
+    "7fd06f337df30086"
   "#download-the-samples":
-    "665023ecec23920c"
+    "acd5cada85475a9b"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
@@ -23,7 +25,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "4ef91d6093e6c1c4"
+    "b234f914bf05b26d"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -67,6 +69,29 @@ Les Diagnostics et la connexion de rapports d’utilisation n’envoient que dep
 
 Une version d’Infinitary qui ne connaît pas une clé la liste dans les Réglages et ne désactive rien pour elle.
 
+## N’autoriser que certains types de connexion à distance {#allow-only-some-kinds-of-remote-connection}
+
+Au lieu de désactiver toute connexion à distance, `allowRemoteAccess` liste les types qui restent autorisés, et chaque type qu’elle laisse de côté est fermé dans les deux sens.
+
+| Type | Ce qu’il autorise |
+| --- | --- |
+| `phones` | Téléphones et tablettes : leur jumelage, leur connexion, Tailscale intégré pour un téléphone loin de l’ordinateur, et les notifications sur le téléphone. |
+| `computer-windows` | La fenêtre d’un autre ordinateur qui contrôle ce second, et la fenêtre de cet ordinateur qui contrôle celui d’un autre. |
+| `work-computers` | Les autres ordinateurs qui exécutent du travail : leur jumelage par un lien, une commande ou leur adresse, la recherche d’ordinateurs à proximité, Tailscale intégré, les copies du second gardées là-bas, et le fait de prendre le relais du second ou de le déplacer. |
+| `this-computer-users` | Un autre compte de cet ordinateur qui exécute du travail. Il se connecte par la boucle locale de l’ordinateur lui-même, si bien que ce type seul n’ouvre rien sur le réseau. |
+
+```json
+{ "allowRemoteAccess": ["phones", "work-computers"] }
+```
+
+Une liste vide n’autorise aucun type, comme `disableRemoteAccess`.
+Quand plusieurs endroits fixent la liste, seuls les types que chacun liste restent autorisés, et `disableRemoteAccess` l’emporte sur toute liste.
+Un endroit illisible n’autorise aucun type.
+Une connexion d’un type qui sort de la liste se ferme aussitôt.
+
+Chaque exemple contient la liste : dans le profil Mac, supprimez `disableRemoteAccess` et les deux lignes du commentaire qui entoure la liste ; sous Windows, activez **Allow only some kinds of remote access** (n’autoriser que certains types d’accès à distance) et mettez un type par ligne ; avec les fichiers, supprimez `disableRemoteAccess` de `managed-policy.json` et ajoutez `remote-access.json` à `managed-policy.d`.
+Sous Windows, régler cette stratégie sur **Désactivé**, ou l’activer sans aucune ligne, ne limite rien, comme **Non configuré** ; pour n’autoriser aucun type, activez **Turn off remote access** (`disableRemoteAccess`).
+
 ## Télécharger les exemples {#download-the-samples}
 
 Chaque exemple met les quatre interrupteurs à `true`.
@@ -74,7 +99,7 @@ Supprimez une clé, ou mettez-la à `false`, pour laisser cette partie active.
 
 - [Profil de configuration Mac](/policy/infinitary.mobileconfig) (`infinitary.mobileconfig`)
 - [Modèle d’administration Windows](/policy/Infinitary.admx) (`Infinitary.admx`) et [son fichier de langue anglaise](/policy/en-US/Infinitary.adml) (`en-US/Infinitary.adml`)
-- [Fichier de stratégie](/policy/managed-policy.json) (`managed-policy.json`) et un [fichier d’adresse de stratégie](/policy/managed-policy.d/policy-address.json) pour son dossier `managed-policy.d`
+- [Fichier de stratégie](/policy/managed-policy.json) (`managed-policy.json`), et pour son dossier `managed-policy.d` un [fichier d’adresse de stratégie](/policy/managed-policy.d/policy-address.json) et un [fichier de liste d’accès à distance](/policy/managed-policy.d/remote-access.json) qui autorise les téléphones et le travail sur d’autres ordinateurs
 
 ## Où se trouve la stratégie {#where-the-policy-lives}
 
@@ -187,6 +212,8 @@ Un endroit illisible, ainsi que les clés ou valeurs que cette version ne conna�
 - Avec l’accès à distance désactivé, Réglages → **Appareils** indique que votre organisation l’a désactivé, et ne propose aucun moyen de jumeler.
   Les appareils jumelés restent listés, et se reconnectent une fois la stratégie levée, sans nouveau jumelage.
   L’iPhone ou l’iPad de la personne affiche cet ordinateur comme hors de portée.
+- Quand seuls certains types de connexion à distance sont autorisés, Réglages → **Appareils** nomme les types que votre organisation autorise et ne propose d’ajouter que ceux-là.
+  L’interrupteur **Peut contrôler votre second** ou **Peut prendre du travail** d’un ordinateur jumelé apparaît désactivé quand son type est laissé de côté, avec votre organisation pour raison.
 - Avec les Diagnostics désactivés, leur ligne dans Réglages → **Général** affiche **Désactivé**, avec l’endroit qui le fixe, à la place de l’interrupteur.
 - Avec les rapports d’utilisation désactivés, leur ligne dans Réglages → **Intelligence** affiche **Désactivé** de la même façon, et ne propose que **Retirer** pour une connexion déjà enregistrée.
 

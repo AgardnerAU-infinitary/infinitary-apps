@@ -4,8 +4,10 @@ source:
     "0c640a44fc482f5c"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
+  "#allow-only-some-kinds-of-remote-connection":
+    "7fd06f337df30086"
   "#download-the-samples":
-    "665023ecec23920c"
+    "acd5cada85475a9b"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
@@ -23,7 +25,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "4ef91d6093e6c1c4"
+    "b234f914bf05b26d"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -67,6 +69,29 @@ Los Diagnósticos y la conexión de informes de uso solo envían desde la comput
 
 Una versión de Infinitary que no conoce una clave la muestra en Configuración y no desactiva nada por ella.
 
+## Permitir solo algunos tipos de conexión remota {#allow-only-some-kinds-of-remote-connection}
+
+En lugar de desactivar todas las conexiones remotas, `allowRemoteAccess` enumera los tipos que siguen permitidos, y cada tipo que deja fuera queda cerrado en ambos sentidos.
+
+| Tipo | Lo que permite |
+| --- | --- |
+| `phones` | Teléfonos y tabletas: vincularlos, su conexión, el Tailscale integrado para un teléfono lejos de la computadora y las notificaciones al teléfono. |
+| `computer-windows` | La ventana de otra computadora que controla a este primer oficial, y la ventana de esta computadora que controla al de otra. |
+| `work-computers` | Otras computadoras que ejecutan trabajo: vincularlas por un enlace, un comando o su dirección, encontrar computadoras cercanas, el Tailscale integrado, las copias del primer oficial guardadas ahí, y tomar el relevo del primer oficial y moverlo. |
+| `this-computer-users` | Otra cuenta de esta computadora que ejecuta trabajo. Se conecta por la interfaz de loopback de la propia computadora, así que este tipo por sí solo no abre nada a la red. |
+
+```json
+{ "allowRemoteAccess": ["phones", "work-computers"] }
+```
+
+Una lista vacía no permite ningún tipo, igual que `disableRemoteAccess`.
+Cuando varios lugares establecen la lista, solo siguen permitidos los tipos que todos incluyen, y `disableRemoteAccess` prevalece sobre cualquier lista.
+Un lugar que no se puede leer no permite ningún tipo.
+Una conexión de un tipo que sale de la lista se cierra de inmediato.
+
+Cada ejemplo incluye la lista: en el perfil de Mac, elimina `disableRemoteAccess` y las dos líneas del comentario que rodea la lista; en Windows, habilita **Allow only some kinds of remote access** y pon un tipo en cada línea; con archivos, elimina `disableRemoteAccess` de `managed-policy.json` y agrega `remote-access.json` a `managed-policy.d`.
+En Windows, poner esa directiva en **Deshabilitada**, o habilitarla sin ninguna línea, no limita nada, igual que **No configurada**; para no permitir ningún tipo allí, habilita **Turn off remote access** (`disableRemoteAccess`).
+
 ## Descargar los ejemplos {#download-the-samples}
 
 Cada ejemplo pone los cuatro interruptores en `true`.
@@ -74,7 +99,7 @@ Elimina una clave, o ponla en `false`, para dejar esa parte activada.
 
 - [Perfil de configuración de Mac](/policy/infinitary.mobileconfig) (`infinitary.mobileconfig`)
 - [Plantilla administrativa de Windows](/policy/Infinitary.admx) (`Infinitary.admx`) y [su archivo de idioma en inglés](/policy/en-US/Infinitary.adml) (`en-US/Infinitary.adml`)
-- [Archivo de directiva](/policy/managed-policy.json) (`managed-policy.json`) y un [archivo de dirección de directiva](/policy/managed-policy.d/policy-address.json) para su carpeta `managed-policy.d`
+- [Archivo de directiva](/policy/managed-policy.json) (`managed-policy.json`), y para su carpeta `managed-policy.d` un [archivo de dirección de directiva](/policy/managed-policy.d/policy-address.json) y un [archivo de lista de acceso remoto](/policy/managed-policy.d/remote-access.json) que permite los teléfonos y el trabajo en otras computadoras
 
 ## Dónde está la directiva {#where-the-policy-lives}
 
@@ -187,6 +212,8 @@ Un lugar que no se puede leer, y las claves o valores que esta versión no conoc
 - Con el acceso remoto desactivado, Configuración → **Dispositivos** dice que tu organización lo desactivó, y no ofrece ninguna forma de vincular.
   Los dispositivos vinculados siguen en la lista, y se vuelven a conectar en cuanto se levanta la directiva, sin vincularse de nuevo.
   El iPhone o iPad de la persona muestra esta computadora como fuera de alcance.
+- Con solo algunos tipos de conexión remota permitidos, Configuración → **Dispositivos** nombra los tipos que tu organización permite y solo ofrece agregar esos.
+  El interruptor **Puede controlar a tu primer oficial** o **Puede aceptar trabajo** de una computadora vinculada aparece desactivado cuando su tipo queda fuera, con tu organización como motivo.
 - Con los Diagnósticos desactivados, su fila en Configuración → **General** indica **Desactivado**, con el lugar que lo establece, en lugar del interruptor.
 - Con los informes de uso desactivados, su fila en Configuración → **Inteligencia** indica **Desactivado** de la misma forma, y solo ofrece **Quitar** para una conexión ya guardada.
 

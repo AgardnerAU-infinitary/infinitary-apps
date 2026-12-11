@@ -116,6 +116,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | level (a model's slot) | nivel | "slot" is never said: "Niveles de modelos", "tu modelo más barato con nivel asignado". |
 | live validation | validación en vivo | Trying the change for real; kept apart from the checks. |
 | log (a check's kept output) | el log | "Registro" already names the task's record. |
+| loopback (a computer's own network address) | interfaz de loopback | The computer's own network address. |
 | machine, server, host (never said) | computadora, por su nombre | "this machine" in the voice consent reads "esta computadora". |
 | main message | mensaje principal | |
 | maintainers (of another project, who review a contribution) | mantenedores | |

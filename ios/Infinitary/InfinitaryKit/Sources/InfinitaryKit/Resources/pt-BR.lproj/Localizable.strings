@@ -4546,6 +4546,7 @@
 "settingsDevicesAbilityFixedNoOtherComputer" = "Nenhum outro computador poderia executar seu imediato ainda.";
 "settingsDevicesAbilityFixedOwnFirstMate" = "Ele tem um imediato próprio ou aceita trabalho para outro, então só controla este.";
 "settingsDevicesAbilityFixedPhone" = "Um telefone só controla.";
+"settingsDevicesAbilityFixedPolicy" = "Sua organização não permite isso.";
 "settingsDevicesAbilityFixedRemoving" = "Ele está sendo removido, então seu imediato nunca vai para lá nem mantém uma cópia lá.";
 "settingsDevicesAbilityFixedRunnerWork" = "O computador que executa seu imediato sempre aceita trabalho.";
 "settingsDevicesAbilityFixedRunsFirstMate" = "Ele executa seu imediato, então sempre o controla.";
@@ -5332,6 +5333,11 @@
 "settingsPolicyPluginSkillsOff" = "Desativado. Os tripulantes não recebem habilidades dos seus plugins do Claude Code.";
 "settingsPolicyRefused" = "Definido pela sua organização neste computador: %1$@. Não pode ser alterado aqui.";
 "settingsPolicyRemote" = "Conexões de outros dispositivos";
+"settingsPolicyRemoteAllow" = "Tipos de conexão permitidos";
+"settingsPolicyRemoteKindPhones" = "celulares";
+"settingsPolicyRemoteKindUsers" = "outros usuários deste computador";
+"settingsPolicyRemoteKindWindows" = "janelas de outros computadores";
+"settingsPolicyRemoteKindWork" = "trabalho em outros computadores";
 "settingsPolicyRemoteOff" = "Desativadas. Só a janela e a linha de comando deste computador chegam ao seu imediato.";
 "settingsPolicyReporting" = "Relatórios de uso e erros";
 "settingsPolicyReportingTo" = "Enviados a %1$@, que os ajustes do Claude Code da sua organização indicam.";

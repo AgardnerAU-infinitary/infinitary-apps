@@ -5682,6 +5682,7 @@
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Пока ни один другой компьютер не может запускать вашего старпома.</string>
     <string name="settingsDevicesAbilityFixedOwnFirstMate">На нём работает собственный старпом или он берёт задачи для другого, поэтому этим он только управляет.</string>
     <string name="settingsDevicesAbilityFixedPhone">Телефон только управляет.</string>
+    <string name="settingsDevicesAbilityFixedPolicy">Ваша организация это не разрешает.</string>
     <string name="settingsDevicesAbilityFixedRemoving">Компьютер удаляется, поэтому старпом не переедет туда и не будет хранить там копию.</string>
     <string name="settingsDevicesAbilityFixedRunnerWork">Компьютер, на котором работает ваш старпом, всегда берёт задачи.</string>
     <string name="settingsDevicesAbilityFixedRunsFirstMate">На нём работает ваш старпом, поэтому он всегда им управляет.</string>
@@ -6564,6 +6565,11 @@
     <string name="settingsPolicyPluginSkillsOff">Отключены. Члены экипажа не получают навыков из ваших плагинов Claude Code.</string>
     <string name="settingsPolicyRefused">Задано вашей организацией на этом компьютере: %1$s. Здесь это изменить нельзя.</string>
     <string name="settingsPolicyRemote">Подключения с других устройств</string>
+    <string name="settingsPolicyRemoteAllow">Разрешённые виды подключений</string>
+    <string name="settingsPolicyRemoteKindPhones">телефоны</string>
+    <string name="settingsPolicyRemoteKindUsers">другие пользователи этого компьютера</string>
+    <string name="settingsPolicyRemoteKindWindows">окна других компьютеров</string>
+    <string name="settingsPolicyRemoteKindWork">работа на других компьютерах</string>
     <string name="settingsPolicyRemoteOff">Отключены. Связаться со старпомом можно только через окно приложения или командную строку на этом компьютере.</string>
     <string name="settingsPolicyReporting">Отчёты об использовании и ошибках</string>
     <string name="settingsPolicyReportingTo">Отправляются на сервер %1$s, который указан в настройках Claude Code вашей организации.</string>

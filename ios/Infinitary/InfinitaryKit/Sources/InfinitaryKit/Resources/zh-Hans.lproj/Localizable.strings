@@ -4546,6 +4546,7 @@
 "settingsDevicesAbilityFixedNoOtherComputer" = "还没有其他电脑可以运行你的大副。";
 "settingsDevicesAbilityFixedOwnFirstMate" = "它运行着自己的大副，或为另一个大副接工作，所以只控制这一个。";
 "settingsDevicesAbilityFixedPhone" = "手机只能控制。";
+"settingsDevicesAbilityFixedPolicy" = "你的组织不允许这样做。";
 "settingsDevicesAbilityFixedRemoving" = "它正在被移除，所以你的大副不会搬到那里，也不会在那里保留副本。";
 "settingsDevicesAbilityFixedRunnerWork" = "运行你的大副的电脑始终接工作。";
 "settingsDevicesAbilityFixedRunsFirstMate" = "它运行你的大副，所以始终可以控制。";
@@ -5332,6 +5333,11 @@
 "settingsPolicyPluginSkillsOff" = "已关闭。船员不会获得你的 Claude Code 插件中的技能。";
 "settingsPolicyRefused" = "由你的组织在这台电脑上设置：%1$@。无法在这里更改。";
 "settingsPolicyRemote" = "来自其他设备的连接";
+"settingsPolicyRemoteAllow" = "允许的连接类型";
+"settingsPolicyRemoteKindPhones" = "手机";
+"settingsPolicyRemoteKindUsers" = "这台电脑上的其他用户";
+"settingsPolicyRemoteKindWindows" = "其他电脑的窗口";
+"settingsPolicyRemoteKindWork" = "其他电脑上的工作";
 "settingsPolicyRemoteOff" = "已关闭。只有这台电脑的窗口和命令行能连到你的大副。";
 "settingsPolicyReporting" = "用量和错误报告";
 "settingsPolicyReportingTo" = "发送到你的组织的 Claude Code 设置指定的 %1$@。";

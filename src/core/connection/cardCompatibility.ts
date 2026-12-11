@@ -112,6 +112,15 @@ export const PACKAGE_KEPT_COPY = contractChange(PACKAGE_KEPT_COPY_CHANGE);
 export const ANDROID_SYSTEM = contractChange("android-system");
 const ANDROID_UNREAD = "androidSystem";
 
+/**
+ * A switch the organization's policy keeps closed reads fixed for `policy`
+ * (`remote-allow-list.md`). An older view's strict device list cannot read
+ * that reason, so `unreadLook` names it and the switch reaches it off with no
+ * reason, as one the captain turned off.
+ */
+export const REMOTE_ALLOW_LIST = contractChange("remote-allow-list");
+const POLICY_FIXED_UNREAD = "abilityFixedPolicy";
+
 const DEVICE_FIELDS = [
   "keepsOwnCopy",
   "updateWork",
@@ -359,7 +368,8 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
         ...fields,
         ...asked,
       ]);
-      return unread.includes(ANDROID_UNREAD) ? androidAsIos(kept) : kept;
+      const told = unread.includes(POLICY_FIXED_UNREAD) ? withoutPolicyReason(kept) : kept;
+      return unread.includes(ANDROID_UNREAD) ? androidAsIos(told) : told;
     };
     return Array.isArray(value) ? value.map(drop) : drop(value);
   }
@@ -401,6 +411,18 @@ function panelsWithoutSettingsRead(value: object): unknown {
   };
 }
 
+function withoutPolicyReason(device: unknown): unknown {
+  if (!device || typeof device !== "object" || !("abilities" in device)) return device;
+  const { abilities } = device as { abilities?: DeviceAbilities };
+  if (!abilities) return device;
+  const plain = (one: DeviceAbilities["control"]) =>
+    one.fixed === "policy" ? { on: one.on } : one;
+  return {
+    ...device,
+    abilities: { control: plain(abilities.control), work: plain(abilities.work) },
+  };
+}
+
 function androidAsIos(device: unknown): unknown {
   if (!device || typeof device !== "object") return device;
   return (device as { system?: unknown }).system === "android"
@@ -428,7 +450,9 @@ function withNarrowedKind(device: unknown): unknown {
 function devicesRead(channel: string, unread: readonly string[]): boolean {
   return (
     channel.startsWith("inf:devices") &&
-    (unread.includes(ANDROID_UNREAD) || DEVICE_FIELDS.some((field) => unread.includes(field)))
+    (unread.includes(ANDROID_UNREAD) ||
+      unread.includes(POLICY_FIXED_UNREAD) ||
+      DEVICE_FIELDS.some((field) => unread.includes(field)))
   );
 }
 

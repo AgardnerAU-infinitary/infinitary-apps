@@ -4,8 +4,10 @@ source:
     "0c640a44fc482f5c"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
+  "#allow-only-some-kinds-of-remote-connection":
+    "7fd06f337df30086"
   "#download-the-samples":
-    "665023ecec23920c"
+    "acd5cada85475a9b"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
@@ -23,7 +25,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "4ef91d6093e6c1c4"
+    "b234f914bf05b26d"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -67,6 +69,29 @@ description: 관리자용. 관리하는 컴퓨터에서 선원들의 브라우�
 
 키를 모르는 버전의 Infinitary는 그 키를 설정에 표시하고, 그 키에 대해서는 아무것도 끄지 않아요.
 
+## 일부 종류의 원격 연결만 허용하기 {#allow-only-some-kinds-of-remote-connection}
+
+모든 원격 연결을 끄는 대신, `allowRemoteAccess`는 계속 허용할 종류를 나열하고, 빠진 종류는 양방향 모두 닫혀요.
+
+| 종류 | 허용하는 것 |
+| --- | --- |
+| `phones` | 휴대폰과 태블릿: 페어링, 연결, 컴퓨터에서 떨어진 휴대폰을 위한 내장 Tailscale, 휴대폰 알림. |
+| `computer-windows` | 다른 컴퓨터의 창에서 이 일등항해사를 조작하는 것, 그리고 이 컴퓨터의 창에서 다른 컴퓨터의 일등항해사를 조작하는 것. |
+| `work-computers` | 작업을 실행하는 다른 컴퓨터: 링크, 명령 또는 주소로 페어링하기, 주변 컴퓨터 찾기, 내장 Tailscale, 거기에 둔 일등항해사의 사본, 일등항해사 이어받기와 옮기기. |
+| `this-computer-users` | 이 컴퓨터에서 작업을 실행하는 다른 계정. 컴퓨터 자체의 루프백으로 연결하므로, 이 종류만으로는 네트워크에 아무것도 열지 않아요. |
+
+```json
+{ "allowRemoteAccess": ["phones", "work-computers"] }
+```
+
+빈 목록은 어떤 종류도 허용하지 않아서 `disableRemoteAccess`와 같아요.
+여러 위치에서 목록을 설정하면 모든 위치가 나열한 종류만 계속 허용되고, `disableRemoteAccess`는 어떤 목록보다 우선해요.
+읽을 수 없는 위치는 어떤 종류도 허용하지 않아요.
+목록에서 빠진 종류의 연결은 바로 닫혀요.
+
+각 샘플에 이 목록이 들어 있어요. Mac 프로파일에서는 `disableRemoteAccess`와 목록을 감싼 주석 두 줄을 삭제하고, Windows에서는 **Allow only some kinds of remote access**(일부 종류의 원격 접근만 허용)를 사용으로 설정한 뒤 한 줄에 종류를 하나씩 넣고, 파일을 쓸 때는 `managed-policy.json`에서 `disableRemoteAccess`를 삭제하고 `remote-access.json`을 `managed-policy.d`에 추가하세요.
+Windows에서 이 정책을 **사용 안 함**으로 설정하거나 줄 없이 사용하도록 설정하면 **구성되지 않음**과 같이 아무것도 제한하지 않아요. 어떤 종류도 허용하지 않으려면 **Turn off remote access**(`disableRemoteAccess`)를 사용하세요.
+
 ## 샘플 내려받기 {#download-the-samples}
 
 각 샘플은 네 스위치를 모두 `true`로 설정해요.
@@ -74,7 +99,7 @@ description: 관리자용. 관리하는 컴퓨터에서 선원들의 브라우�
 
 - [Mac 구성 프로파일](/policy/infinitary.mobileconfig) (`infinitary.mobileconfig`)
 - [Windows 관리 템플릿](/policy/Infinitary.admx) (`Infinitary.admx`)과 [영어 언어 파일](/policy/en-US/Infinitary.adml) (`en-US/Infinitary.adml`)
-- [정책 파일](/policy/managed-policy.json) (`managed-policy.json`)과 그 `managed-policy.d` 폴더에 넣을 [정책 주소 파일](/policy/managed-policy.d/policy-address.json)
+- [정책 파일](/policy/managed-policy.json) (`managed-policy.json`)과, 그 `managed-policy.d` 폴더에 넣을 [정책 주소 파일](/policy/managed-policy.d/policy-address.json) 및 휴대폰과 다른 컴퓨터에서의 작업을 허용하는 [원격 접근 목록 파일](/policy/managed-policy.d/remote-access.json)
 
 ## 정책이 있는 곳 {#where-the-policy-lives}
 
@@ -187,6 +212,8 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
 - 원격 접근이 꺼져 있으면 설정 → **기기**에 조직이 이를 껐다고 표시되고, 페어링할 방법은 제공되지 않아요.
   페어링된 기기는 목록에 남고, 정책이 풀리면 다시 페어링하지 않고 다시 연결돼요.
   그 사람의 iPhone이나 iPad에는 이 컴퓨터가 연락 닿지 않음으로 표시돼요.
+- 일부 종류의 원격 연결만 허용되어 있으면 설정 → **기기**에 조직이 허용하는 종류가 표시되고, 그 종류만 추가할 수 있어요.
+  페어링된 컴퓨터의 **일등항해사를 조작할 수 있음** 또는 **작업을 맡을 수 있음** 스위치는 그 종류가 빠져 있으면 꺼짐으로 표시되고, 이유로 조직이 표시돼요.
 - 진단이 꺼져 있으면 설정 → **일반**의 해당 줄에 스위치 대신 **꺼짐**과 그것을 설정한 위치가 표시돼요.
 - 사용량 보고가 꺼져 있으면 설정 → **지능**의 해당 줄에도 같은 방식으로 **꺼짐**이 표시되고, 이미 저장된 연결에는 **제거**만 제공돼요.
 

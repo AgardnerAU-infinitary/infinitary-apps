@@ -121,6 +121,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | level (premium / high / medium / low) | 수준 | Settings → Models places; "Reset model slots" is 모델 수준 재설정, never 슬롯 |
 | live validation | 실제 검증 | Trying the change for real; kept apart from the checks |
 | log (a check's kept output) | 로그 | Plain loanword, distinct from the record, 기록. |
+| loopback (a computer's own network address) | 루프백 | The computer's own network address. |
 | machine | (not used) | 컴퓨터 instead |
 | maintainers (of another project, who review a contribution) | 메인테이너 | |
 | managed settings (Claude Code's) | 관리 설정 | The file an administrator places for Claude Code. |

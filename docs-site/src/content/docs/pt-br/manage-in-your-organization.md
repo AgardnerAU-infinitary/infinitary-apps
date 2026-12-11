@@ -4,8 +4,10 @@ source:
     "0c640a44fc482f5c"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
+  "#allow-only-some-kinds-of-remote-connection":
+    "7fd06f337df30086"
   "#download-the-samples":
-    "665023ecec23920c"
+    "acd5cada85475a9b"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
@@ -23,7 +25,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "4ef91d6093e6c1c4"
+    "b234f914bf05b26d"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -67,6 +69,29 @@ O Diagnóstico e a conexão de relatórios de uso enviam só do computador onde 
 
 Uma versão do Infinitary que não conhece uma chave a lista nos Ajustes e não desativa nada por ela.
 
+## Permita só alguns tipos de conexão remota {#allow-only-some-kinds-of-remote-connection}
+
+Em vez de desativar toda conexão remota, `allowRemoteAccess` lista os tipos que continuam permitidos, e todo tipo que ele deixa de fora fica fechado nos dois sentidos.
+
+| Tipo | O que ele permite |
+| --- | --- |
+| `phones` | Celulares e tablets: parear com eles, a conexão deles, o Tailscale integrado para um celular longe do computador e os avisos no celular. |
+| `computer-windows` | A janela de outro computador controlando este imediato, e a janela deste computador controlando o de outro. |
+| `work-computers` | Outros computadores que rodam trabalho: parear com eles por um link, um comando ou o endereço deles, encontrar computadores por perto, o Tailscale integrado, as cópias do imediato mantidas lá, e assumir e mover o imediato. |
+| `this-computer-users` | Outra conta neste computador que roda trabalho. Ela se conecta pelo loopback do próprio computador, então este tipo sozinho não abre nada para a rede. |
+
+```json
+{ "allowRemoteAccess": ["phones", "work-computers"] }
+```
+
+Uma lista vazia não permite nenhum tipo, assim como `disableRemoteAccess`.
+Quando vários lugares definem a lista, só continuam permitidos os tipos que todos eles listam, e `disableRemoteAccess` prevalece sobre qualquer lista.
+Um lugar que não pode ser lido não permite nenhum tipo.
+Uma conexão de um tipo que sai da lista é fechada na hora.
+
+Cada exemplo traz a lista: no perfil do Mac, exclua `disableRemoteAccess` e as duas linhas do comentário em volta da lista; no Windows, habilite **Allow only some kinds of remote access** e coloque um tipo em cada linha; com arquivos, exclua `disableRemoteAccess` de `managed-policy.json` e adicione `remote-access.json` a `managed-policy.d`.
+No Windows, definir essa política como **Desabilitado**, ou habilitá-la sem nenhuma linha, não limita nada, assim como **Não configurado**; para não permitir nenhum tipo, habilite **Turn off remote access** (`disableRemoteAccess`).
+
 ## Baixe os exemplos {#download-the-samples}
 
 Cada exemplo define os quatro interruptores como `true`.
@@ -74,7 +99,7 @@ Exclua uma chave, ou defina-a como `false`, para deixar essa parte ativada.
 
 - [Perfil de configuração do Mac](/policy/infinitary.mobileconfig) (`infinitary.mobileconfig`)
 - [Modelo administrativo do Windows](/policy/Infinitary.admx) (`Infinitary.admx`) e [seu arquivo de idioma em inglês](/policy/en-US/Infinitary.adml) (`en-US/Infinitary.adml`)
-- [Arquivo de política](/policy/managed-policy.json) (`managed-policy.json`) e um [arquivo de endereço da política](/policy/managed-policy.d/policy-address.json) para a pasta `managed-policy.d` dele
+- [Arquivo de política](/policy/managed-policy.json) (`managed-policy.json`), e para a pasta `managed-policy.d` dele um [arquivo de endereço da política](/policy/managed-policy.d/policy-address.json) e um [arquivo de lista de acesso remoto](/policy/managed-policy.d/remote-access.json) que permite celulares e trabalho em outros computadores
 
 ## Onde fica a política {#where-the-policy-lives}
 
@@ -187,6 +212,8 @@ Um lugar que não pode ser lido, e chaves ou valores que esta versão não conhe
 - Com o acesso remoto desativado, Ajustes → **Dispositivos** diz que sua organização o desativou e não oferece nenhuma forma de parear.
   Os dispositivos pareados continuam listados e se conectam de novo quando a política é suspensa, sem parear outra vez.
   O iPhone ou iPad da pessoa mostra este computador como fora de alcance.
+- Com só alguns tipos de conexão remota permitidos, Ajustes → **Dispositivos** mostra os tipos que sua organização permite e oferece adicionar só esses.
+  O interruptor **Pode controlar seu imediato** ou **Pode aceitar trabalho** de um computador pareado aparece desativado quando o tipo dele fica de fora, com sua organização como motivo.
 - Com o Diagnóstico desativado, a linha dele em Ajustes → **Geral** mostra **Desativado**, com o lugar que o define, no lugar do interruptor.
 - Com os relatórios de uso desativados, a linha deles em Ajustes → **Inteligência** mostra **Desativado** do mesmo jeito, e oferece só **Remover** para uma conexão já salva.
 

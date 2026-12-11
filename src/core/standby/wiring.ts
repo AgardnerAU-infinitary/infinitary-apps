@@ -145,7 +145,7 @@ export function standbyCopies(
       },
     ],
     ask: (deviceId, channel, args) => {
-      services.policy.remoteAccessSignal().throwIfAborted();
+      services.policy.remoteAccessSignal(["work-computers"]).throwIfAborted();
       return workDevices.ask(deviceId, channel, args);
     },
     inReach: (deviceId) => workDevices.inReach(deviceId),
@@ -191,7 +191,7 @@ export function standbyCopies(
     speaks: speaksSecrets,
     hybrid,
     ask: (deviceId, channel, args) => {
-      services.policy.remoteAccessSignal().throwIfAborted();
+      services.policy.remoteAccessSignal(["work-computers"]).throwIfAborted();
       return workDevices.ask(deviceId, channel, args);
     },
     listed: () => stream.listed(),
@@ -222,7 +222,7 @@ export function standbyCopies(
   // while copies are kept, this home keeps a way back to whichever of them
   // takes over, and listens for one that did while it was out of reach.
   const watch = new StepDownWatch({
-    remoteAccessSignal: () => services.policy.remoteAccessSignal(),
+    remoteAccessSignal: () => services.policy.remoteAccessSignal(["work-computers"]),
     returning: () => {
       if (stream.named().length === 0) return null;
       const takeOver = services.devices.takeOver();
@@ -245,7 +245,7 @@ export function standbyCopies(
       })),
     onReach: (listener) => workDevices.onWorkDevice(() => listener()),
     hear: (grant) => {
-      const signal = services.policy.remoteAccessSignal();
+      const signal = services.policy.remoteAccessSignal(["work-computers"]);
       return hearHomeAs(grant, (to) => dialHome(to, { signal }), signal);
     },
     neverSent: (since) => neverSentLines(services.recordDatabase, since),
@@ -313,7 +313,7 @@ export function standbyCopies(
   };
   return {
     policyChanged: () => {
-      if (services.policy.remoteAccessSignal().aborted) stream.suspend();
+      if (services.policy.remoteAccessSignal(["work-computers"]).aborted) stream.suspend();
       else {
         stream.start();
         watch.look();

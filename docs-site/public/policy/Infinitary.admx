@@ -38,6 +38,13 @@
         <decimal value="0" />
       </disabledValue>
     </policy>
+    <policy name="AllowRemoteAccess" class="Both" displayName="$(string.AllowRemoteAccess)" explainText="$(string.AllowRemoteAccess_Explain)" presentation="$(presentation.AllowRemoteAccess)" key="Software\Policies\Infinitary">
+      <parentCategory ref="Infinitary" />
+      <supportedOn ref="SUPPORTED_INFINITARY" />
+      <elements>
+        <list id="AllowRemoteAccess_Kinds" key="Software\Policies\Infinitary\allowRemoteAccess" valuePrefix="" />
+      </elements>
+    </policy>
     <policy name="DisableDiagnostics" class="Both" displayName="$(string.DisableDiagnostics)" explainText="$(string.DisableDiagnostics_Explain)" key="Software\Policies\Infinitary" valueName="disableDiagnostics">
       <parentCategory ref="Infinitary" />
       <supportedOn ref="SUPPORTED_INFINITARY" />

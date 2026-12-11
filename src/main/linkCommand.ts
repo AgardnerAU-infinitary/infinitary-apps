@@ -18,6 +18,8 @@ import {
   PHONE_DOOR_FOLDER,
   PHONE_DOOR_KEY_HEADER,
 } from "@shared/phoneLink";
+import { NETWORK_KINDS, type RemotePolicy, someRemoteAllowed } from "@shared/remoteAccess";
+import { remotePolicyLine } from "@shared/remoteAccessWords";
 import { phoneAppStores } from "@shared/sitePages";
 import { lockHolder, processAlive } from "./runCommand";
 import { commandWords } from "./workCommand";
@@ -73,6 +75,8 @@ export function linkAsked(words: readonly string[]): LinkAsked | null {
 export type LinkAnswer =
   | { kind: "link"; link: string; expiresAt: number }
   | { kind: "refused"; reason: string }
+  /** Refused before asking: the organization's policy leaves no kind open that reaches this computer over a network. */
+  | { kind: "closed"; policy: RemotePolicy }
   | { kind: "not-running" | "no-answer" | "controls" };
 
 /**
@@ -210,11 +214,11 @@ export function linkOutput(
     case "refused":
       return fail(
         answer.reason === REMOTE_ACCESS_DISABLED_REASON || answer.reason === REMOTE_ACCESS_DISABLED
-          ? [
-              `${m.settingsPolicyHeading()} · ${m.settingsPolicyRemote()}: ${m.settingsPolicyRemoteOff()}`,
-            ]
+          ? [remotePolicyLine({ disableRemoteAccess: true })]
           : LINK_WORDS.refused(answer.reason),
       );
+    case "closed":
+      return fail([remotePolicyLine(answer.policy)]);
   }
   if (asked.json)
     return {
@@ -269,13 +273,15 @@ export async function runLinkCommand(
   words: readonly string[],
   dataDir: string,
   firewall: () => Promise<HomeFirewall | null> = ownFirewall,
-  remoteAccessDisabled?: () => Promise<boolean>,
+  remotePolicy?: () => Promise<RemotePolicy>,
 ): Promise<LinkOutput> {
   const asked = linkAsked(words);
   if (!asked) return { code: 2, out: "", error: `${LINK_WORDS.usage.join("\n")}\n` };
-  const answer: LinkAnswer = (await remoteAccessDisabled?.())
-    ? { kind: "refused", reason: REMOTE_ACCESS_DISABLED_REASON }
-    : await askForLink(dataDir, asked.for);
+  const policy = await remotePolicy?.();
+  const answer: LinkAnswer =
+    policy && !someRemoteAllowed(policy, NETWORK_KINDS)
+      ? { kind: "closed", policy }
+      : await askForLink(dataDir, asked.for);
   // The JSON is for a program, which reads the link alone.
   const keepsOut =
     answer.kind === "link" && !asked.json ? await firewall().catch(() => null) : null;

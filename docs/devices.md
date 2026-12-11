@@ -3,6 +3,8 @@
 When the administrator sets `disableRemoteAccess`, Settings → Devices names the restriction.
 Paired devices stay listed but cannot connect until the restriction lifts.
 The computer refuses pairing links, claims, new admissions, discovery, Remote Login and private-network connections in either direction.
+With `allowRemoteAccess`, Settings → Devices names the kinds the organization allows and offers only their ways to pair: A computer while windows or work computers are allowed, A phone while phones are, and Running as another user while other users on this computer are.
+A link, a claim or an admission of a kind the list leaves out is refused, and a device's switch of that kind reads off, fixed with the reason `policy` (`docs/managed-policy.md`, "Remote access by kind").
 
 ## Who has it
 

@@ -4546,6 +4546,7 @@
 "settingsDevicesAbilityFixedNoOtherComputer" = "لا يوجد بعد حاسوب آخر يمكنه تشغيل نائب القبطان.";
 "settingsDevicesAbilityFixedOwnFirstMate" = "يشغّل نائب قبطان خاصًا به أو يأخذ العمل لنائب قبطان آخر، لذا يتحكم في هذا فقط.";
 "settingsDevicesAbilityFixedPhone" = "الهاتف يتحكم فقط.";
+"settingsDevicesAbilityFixedPolicy" = "مؤسستك لا تسمح بذلك.";
 "settingsDevicesAbilityFixedRemoving" = "تجري إزالته، لذا لا ينتقل نائب القبطان إليه ولا يحتفظ بنسخة عليه.";
 "settingsDevicesAbilityFixedRunnerWork" = "الحاسوب الذي يشغّل نائب القبطان يأخذ العمل دائمًا.";
 "settingsDevicesAbilityFixedRunsFirstMate" = "يشغّل نائب القبطان، لذا يتحكم فيه دائمًا.";
@@ -5332,6 +5333,11 @@
 "settingsPolicyPluginSkillsOff" = "متوقفة. لا يحصل أفراد الطاقم على أي مهارات من إضافات Claude Code لديك.";
 "settingsPolicyRefused" = "مضبوط من مؤسستك على هذا الحاسوب: %1$@. لا يمكن تغييره هنا.";
 "settingsPolicyRemote" = "الاتصالات من الأجهزة الأخرى";
+"settingsPolicyRemoteAllow" = "أنواع الاتصالات المسموح بها";
+"settingsPolicyRemoteKindPhones" = "الهواتف";
+"settingsPolicyRemoteKindUsers" = "المستخدمون الآخرون على هذا الحاسوب";
+"settingsPolicyRemoteKindWindows" = "نوافذ الحواسيب الأخرى";
+"settingsPolicyRemoteKindWork" = "العمل على الحواسيب الأخرى";
 "settingsPolicyRemoteOff" = "متوقفة. لا يصل إلى نائب القبطان إلا نافذة هذا الحاسوب وسطر أوامره.";
 "settingsPolicyReporting" = "تقارير الاستخدام والأخطاء";
 "settingsPolicyReportingTo" = "تُرسل إلى %1$@، وهو ما تحدده إعدادات Claude Code الخاصة بمؤسستك.";

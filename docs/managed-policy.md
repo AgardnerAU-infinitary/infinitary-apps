@@ -10,6 +10,7 @@ The shape and the merge are `src/shared/managedPolicy.ts`; the reader is `src/co
 | --- | --- | --- |
 | `disableBrowser` | switch | `true` turns off the crew's browser (`docs/task-browser.md`). |
 | `disableRemoteAccess` | switch | `true` turns off remote connections in both directions, including joins, built-in Tailscale, SSH, standby and the phone push relay (`docs/connection.md`, `docs/devices.md`). |
+| `allowRemoteAccess` | allow list of `phones`, `computer-windows`, `work-computers` and `this-computer-users` | The kinds of remote connection that stay allowed, in both directions; every other kind is closed ("Remote access by kind", below). |
 | `restrictLoopbackMcp` | switch | `true` limits an MCP server, or its sign-in, on this computer to `localhost` or `127.0.0.1` with a written port from 1024 to 65535 (`docs/integrations.md`, "MCP servers"). |
 | `disableDiagnostics` | switch | `true` turns off Diagnostics: its install ID, the events waiting and every paired phone's events are dropped, and nothing is kept or sent (`docs/sharing.md`, "The administrator's policy"). |
 | `disableUsageConnection` | switch | `true` turns off the person's own reporting connection in Settings > Intelligence: none can be added or edited, and a saved one sends nothing and drops what waits, while it stays saved with Remove still offered (`docs/usage-report.md`, "Under an administrator's policy"). A company's Claude Code reporting setup is not this connection and keeps reporting. |
@@ -188,6 +189,31 @@ A crewmate's instructions name the mode when it is not Full access (`crewApprova
 The home works out each crewmate's mode and rules and sends them to the computer that runs it, at the open and with each prompt (`crew-approval.md`); that computer holds them to its own policy ("A session's own computer", below), and its Claude client asks for the mode that gives.
 A computer that does not list the change would run its crewmate with full access, so outside Full access, or under review rules, the home sends a crewmate there no message, and the task waits, started, for that computer to update or for the crew to return to Full access with no review rules (`approvalRefusal`, `src/core/placed/placedSpecs.ts`); its conversation still opens there, with no approval, and runs nothing until a message is sent.
 
+## Remote access by kind
+
+`allowRemoteAccess` lists the kinds of remote connection that stay allowed, and `disableRemoteAccess` allows none; `src/shared/remoteAccess.ts` holds the kinds and what each part asks of them.
+
+| Kind | What it allows |
+| --- | --- |
+| `phones` | A phone's link and the phone door, a phone's connection, built-in Tailscale for a phone away, and the phone push relay (`docs/phone-push.md`). |
+| `computer-windows` | Another computer's window controlling this first mate, and this app as a view of another (`docs/view.md`). |
+| `work-computers` | Another computer that runs work, paired by a link, a command or its address, its work connection, Bonjour, built-in Tailscale, standby copies, take-over and moving the home (`docs/helper.md`, `docs/devices.md`). |
+| `this-computer-users` | Another account on this computer running work, from this computer itself (its loopback or its own address), so it alone opens no network listener; from anywhere else its work counts as `work-computers`. |
+
+A kind is allowed while no source turns `disableRemoteAccess` on and every source that names the list lists it; an unreadable source empties the list, as it empties every allow list.
+On Windows, the Local Group Policy Editor keeps a disabled list policy as a lone delete-every-value entry for its list's key, which leaves no key where none was and empties the key a list applied earlier left; the reader takes the emptied `allowRemoteAccess` key as no list, as Chrome's policies do, so the template's **Disabled**, like an enabled list with no line, limits nothing, as **Not configured** does, and an organization closes every kind with `disableRemoteAccess` (`policySamples.test.ts`).
+A connection's kind is its device's and its role's: a phone's is `phones`, a computer's window `computer-windows`, and a computer's work `this-computer-users` when the home's list found it joined from this computer, otherwise `work-computers`.
+The home admits a device only while some role its kind has is allowed, and holds each connection's hello to its role (`allowListAdmits`, docs/connection.md, "Who gets in"); a phone is known by its kept system, or by its hello's where none is kept.
+While no network kind is allowed, the home listens on loopback alone and takes no Tailscale forward.
+The phone door and `infinitary link` stay while any network kind is allowed, since a computer's link comes from them too, and each link they make is refused unless its kind is allowed: a phone's link is `phones`, a computer's link the parts it gives (`computer-windows`, `work-computers`), a computer added by its address `work-computers`, and another account's command `this-computer-users` (`inviteKinds`).
+While no network kind is allowed, `infinitary link` refuses before asking and prints the kinds the organization still allows, as Settings names them (`remotePolicyLine`).
+The home announces itself on the local network for the paired devices the list still lets in over the network, and looks for computers nearby only while `work-computers` is allowed.
+A device's Can control and Can take work switches of a closed kind read off, fixed with the reason `policy`, and Settings → Devices names the allowed kinds and offers only their ways to pair.
+When the policy changes while the app runs, each connection of a kind no longer allowed closes at once, the work held for that kind is cancelled (`remoteAccessSignal`), and listening follows.
+A computer that runs work reads its own kind from its grant (`workKindsOf`, `src/core/helper/homePlace.ts`), so its run waits while that kind is closed, and before it joins reads the kind from the link's own address (`linkWorkKinds`), refusing a link whose kind is closed before it dials.
+Refusals on the command line name the kinds the organization allows, as Settings → Devices does (`remotePolicyLine`, `src/shared/remoteAccessWords.ts`).
+`src/shared/remoteAccess.bounded.test.ts` checks, on the real merge and admission, every list of up to two sources, each in any of nineteen states, and every list of three whose third is unreadable, off, an empty list or every kind, against every kind of connection.
+
 ## Read before anything starts, then kept current
 
 `createManagedPolicy` (`src/core/policy/managedPolicy.ts`) reads every source before it answers, and the home's `createServices` awaits it before it builds the services that start a browser or a listener; a computer that runs work's `startHelper` awaits it before it opens its connection to the home.
@@ -283,6 +309,7 @@ An unreadable source, a source with unknown keys, a source with unknown list ite
 Where the organization's managed Claude Code settings name a collector the app can send to, the section shows on that computer too, with a row naming its host as where usage and error reports go (`usage.reporting`'s `managed`; `docs/usage-report.md`, "Errors, the heartbeat and kept batches").
 Each policy address gets a row naming the address, the serial of the last copy accepted and when it last answered, marked Applied or Unreadable, and while it is unreadable, why.
 The rows have no switch; nothing a person does in the app changes them.
+The Kinds of connections allowed row names the remote access kinds every source leaves open, or Off when none is, as Settings → Devices names them.
 The Update channel row names the channel and what it means, and the Runbooks row names the runbooks kept on and off, and those not installed here by their ids.
 The window reads the policy over `inf:policy:get` and follows the `inf:policy` push.
 
@@ -298,11 +325,11 @@ The docs site serves an administrator's samples from `docs-site/public/policy/`,
 
 - `infinitary.mobileconfig`, a Mac configuration profile whose settings payload has the type `com.getinfinitary.infinitary`, with the policy address keys in a note an administrator deletes to use them;
 - `Infinitary.admx` and `en-US/Infinitary.adml`, Group Policy templates for `Software\Policies\Infinitary`, each policy for the computer and for each account;
-- `managed-policy.json`, and `managed-policy.d/policy-address.json` with the policy address keys;
+- `managed-policy.json`, `managed-policy.d/policy-address.json` with the policy address keys, and `managed-policy.d/remote-access.json` with a list of kinds of remote access;
 - `claude-code/managed-settings.json` (a Mac or Linux) and `claude-code/windows/managed-settings.json`, Claude Code managed settings naming the organization's collector over OTLP/HTTP with protobuf, the tool-details switch on and a header command, the two differing only in that command, for the usage report, errors, heartbeat and audit stream (`docs/usage-report.md`, `docs/audit-stream.md`), which the reader never reads;
 - `otel-collector.yaml`, an OpenTelemetry Collector configuration whose SIEM pipeline keeps only the audit stream's events, by the names they are sent under.
 
-Each sets `disableBrowser`, `disableRemoteAccess`, `disableDiagnostics` and `disableUsageConnection`, and names a placeholder address whose key's private half was thrown away, so a sample deployed unchanged never applies a copy.
+Each sets `disableBrowser`, `disableRemoteAccess`, `disableDiagnostics` and `disableUsageConnection`, offers `allowRemoteAccess` (a note in the profile, a list policy in the templates and `managed-policy.d/remote-access.json`), and names a placeholder address whose key's private half was thrown away, so a sample deployed unchanged never applies a copy.
 `src/core/policy/policySamples.test.ts` reads the folder through the reader and the templates as the registry values Group Policy writes for them, and `policySamples.plist.integration.test.ts` reads the profile on a Mac as macOS installs it; each holds that every key a sample sets is one this version knows.
 `src/core/usageReport/reportingSamples.test.ts` reads both managed settings samples as the managed tier through `readManagedReporting` and holds that the collector sample's SIEM filter names exactly the audit events the app sends, so a new event kind fails it until the sample forwards it.
 A key added to the samples is added to the page in every docs site language.

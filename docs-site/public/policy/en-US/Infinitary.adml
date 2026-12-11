@@ -16,6 +16,17 @@ Links and sign-ins a person opens keep opening in their default browser. A crew'
       <string id="DisableRemoteAccess_Explain">Enabled: nothing reaches Infinitary's first mate or crew on this computer from another device, and it reaches no other device. Phones, tablets and other computers can no longer pair or connect, built-in Tailscale, SSH setup, standby copies and phone notifications stop, and only this computer's own window and command line reach the first mate. Paired devices stay listed and connect again once the policy lifts.
 
 Disabled or Not configured: this policy turns nothing off.</string>
+      <string id="AllowRemoteAccess">Allow only some kinds of remote access</string>
+      <string id="AllowRemoteAccess_Explain">Enabled: only the kinds of remote connection you list reach Infinitary's first mate or crew on this computer, or are reached from it, and every other kind is closed. List each kind on a line of its own:
+
+phones: phones and tablets, their pairing, built-in Tailscale for a phone away from the computer, and phone notifications.
+computer-windows: another computer's window controlling this first mate, and this computer's window controlling another's.
+work-computers: other computers that run work, paired by a link, a command or their address, with finding computers nearby, built-in Tailscale, standby copies, taking over and moving the first mate.
+this-computer-users: another account on this computer running work, over this computer's own loopback, so it alone opens nothing to the network.
+
+When other places also set the list, only the kinds every one lists stay allowed, and Turn off remote access wins over any list. A connection of a kind that leaves the list closes at once.
+
+Disabled or Not configured: this policy limits nothing. To allow no kind of remote connection, enable Turn off remote access.</string>
       <string id="DisableDiagnostics">Turn off Diagnostics</string>
       <string id="DisableDiagnostics_Explain">Enabled: Infinitary keeps and sends no Diagnostics from this computer or from the phones paired with it, and drops its install ID and any events waiting to be sent. It applies on the computer that keeps the first mate.
 
@@ -38,6 +49,9 @@ While the address has never answered with a good copy, or its copy has expired o
 Disabled or Not configured: no address is read, and the other Infinitary policies still apply as set.</string>
     </stringTable>
     <presentationTable>
+      <presentation id="AllowRemoteAccess">
+        <listBox refId="AllowRemoteAccess_Kinds">Kinds to allow</listBox>
+      </presentation>
       <presentation id="PolicyAddress">
         <textBox refId="PolicyAddress_Address">
           <label>Address</label>

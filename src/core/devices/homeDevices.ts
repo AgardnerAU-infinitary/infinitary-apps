@@ -23,6 +23,13 @@ import type { FmEvent } from "@shared/events";
 import { overridePasses } from "@shared/holds";
 import { saidLine } from "@shared/i18n/said";
 import { PROTOCOL_VERSION } from "@shared/ipc";
+import {
+  inviteKinds,
+  NETWORK_KINDS,
+  type RemoteKind,
+  remoteAllowed,
+  someRemoteAllowed,
+} from "@shared/remoteAccess";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { ComputerResourcesView } from "@shared/resources";
 import type { SystemPackageKind } from "@shared/workUpdate";
@@ -71,7 +78,7 @@ import { TEMP_DIR_NAME } from "../tasks/taskTemp";
 import { linuxUpdateCommand, readLinuxInstallation } from "../update/linuxInstall";
 import { findOnPath } from "../userBin";
 import type { RepoRegistry } from "../workspace/repoRegistry";
-import { dnsSdAnnounceArgs, HomeAnnouncement } from "./announce";
+import { announcedFor, dnsSdAnnounceArgs, HomeAnnouncement } from "./announce";
 import { avahiAnnounceArgs } from "./avahi";
 import { CardAdds } from "./cardAdds";
 import { ownComputerName, ownNetworkNames } from "./computerName";
@@ -215,7 +222,13 @@ export async function startHomeDevices(options: {
   homeBuild?: BuildIdentity;
 }): Promise<HomeDevices> {
   const { host, paths, standIns, tasks, emit, broadcastEvent } = options;
-  const remoteAccessDisabled = () => options.policy.current().effective.disableRemoteAccess;
+  // Each remote path follows the kind the organization's policy leaves open
+  // (src/shared/remoteAccess.ts); every kind closed is remote access off.
+  const remoteAllows = (kind: RemoteKind) =>
+    remoteAllowed(options.policy.current().effective, kind);
+  const remoteAccessDisabled = () => !someRemoteAllowed(options.policy.current().effective);
+  const networkClosed = () => !someRemoteAllowed(options.policy.current().effective, NETWORK_KINDS);
+  const workClosed = () => !remoteAllows("work-computers");
   const packaged = host.app.packaged;
   const workDevices = new WorkDevices();
   const loadOverridden = (taskId: string): boolean => {
@@ -327,6 +340,7 @@ export async function startHomeDevices(options: {
   const devices = new DevicePairing({
     dir: paths.devicesDir,
     remoteAccessDisabled,
+    remoteAllows,
     computer,
     ownSid: () => ownSid,
     repeat: restClock.every,
@@ -472,7 +486,7 @@ export async function startHomeDevices(options: {
     program: true,
   });
   const inviteDevice = async (request: DeviceInviteRequest): Promise<DeviceInvite> => {
-    const signal = options.policy.remoteAccessSignal();
+    const signal = options.policy.remoteAccessSignal(inviteKinds(request));
     signal.throwIfAborted();
     // Every Mac added now can both control and run work, so no new link
     // makes one that only controls (docs/devices.md, "The link").
@@ -551,7 +565,7 @@ export async function startHomeDevices(options: {
   // never reaches a real Mac (docs/devices.md, "Adding a computer by its address").
   const ssh = {
     ...(standIns.ssh ? { program: standIns.ssh, args: [] } : systemSsh()),
-    remoteAccessSignal: () => options.policy.remoteAccessSignal(),
+    remoteAccessSignal: () => options.policy.remoteAccessSignal(["work-computers"]),
   };
   // The computers a reset could not tell they were removed (docs/reset.md,
   // "Computers out of reach"); the shell starts its tries over Remote Login.
@@ -598,7 +612,7 @@ export async function startHomeDevices(options: {
   // The adds the first mate's card began, whose end it hears (docs/devices.md, "Asking the first mate").
   const cardAdds = new CardAdds();
   const remoteLogin: RemoteLogin = new RemoteLogin({
-    remoteAccessDisabled,
+    remoteAccessDisabled: workClosed,
     pairing: devices,
     ssh,
     flavor,
@@ -630,7 +644,7 @@ export async function startHomeDevices(options: {
   const avahiBrowse =
     !dnsSd && hostPlatform() === "linux" ? findOnPath("avahi-browse", hostEnv()) : undefined;
   const nearbyMacs = new NearbyMacs({
-    remoteAccessDisabled,
+    remoteAccessDisabled: workClosed,
     run: dnsSd ? runDnsSd(dnsSd) : hostPlatform() === "win32" ? runWindowsDnsSd() : null,
     avahi: avahiBrowse ? runDnsSd(avahiBrowse) : null,
     ownNames: () => ownNetworkNames(),
@@ -654,15 +668,16 @@ export async function startHomeDevices(options: {
   });
   const announceFor = () =>
     homeAnnouncement.devicesChanged(
-      remoteAccessDisabled() ? [] : devices.list(),
+      announcedFor(devices.list(), remoteAllows),
       devices.phoneMayJoin(),
       new Set(devices.sshConnections().map((each) => each.deviceId)),
     );
   announceFor();
   devices.subscribe(announceFor);
   const stopDiscoveryPolicy = options.policy.subscribe(() => {
+    devices.policyChanged();
     announceFor();
-    if (remoteAccessDisabled()) nearbyMacs.dispose();
+    if (workClosed()) nearbyMacs.dispose();
   });
   // A phone signed in to this computer over SSH asks the open app for a
   // one-use phone link at its door (docs/devices.md, "A phone that joins by
@@ -674,13 +689,13 @@ export async function startHomeDevices(options: {
   let opening: Promise<void> | undefined;
   let doorStopped = false;
   const followDoor = () => {
-    if (remoteAccessDisabled() || doorStopped) {
+    if (networkClosed() || doorStopped) {
       phoneDoor?.close();
       phoneDoor = undefined;
       return opening;
     }
     if (phoneDoor || opening) return opening;
-    const signal = options.policy.remoteAccessSignal();
+    const signal = options.policy.remoteAccessSignal(NETWORK_KINDS);
     opening = PhoneDoor.open({
       dir: paths.phoneDoorDir,
       signal,
@@ -695,7 +710,7 @@ export async function startHomeDevices(options: {
         return undefined;
       })
       .then((opened) => {
-        if (remoteAccessDisabled() || doorStopped) opened?.close();
+        if (networkClosed() || doorStopped) opened?.close();
         else phoneDoor = opened;
       })
       .finally(() => {

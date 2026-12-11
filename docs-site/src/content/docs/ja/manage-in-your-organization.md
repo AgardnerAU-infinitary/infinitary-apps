@@ -4,8 +4,10 @@ source:
     "0c640a44fc482f5c"
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
+  "#allow-only-some-kinds-of-remote-connection":
+    "7fd06f337df30086"
   "#download-the-samples":
-    "665023ecec23920c"
+    "acd5cada85475a9b"
   "#where-the-policy-lives":
     "02e77818291fbab3"
   "#on-a-mac":
@@ -23,7 +25,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "4ef91d6093e6c1c4"
+    "b234f914bf05b26d"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -67,6 +69,30 @@ description: 管理者向け。管理するコンピューターで、乗組員�
 
 キーを知らないバージョンの Infinitary は、そのキーを設定に一覧表示し、それについては何もオフにしません。
 
+## 一部の種類のリモート接続だけを許可する {#allow-only-some-kinds-of-remote-connection}
+
+すべてのリモート接続をオフにする代わりに、`allowRemoteAccess` は許可したままにする種類を一覧にします。
+一覧にない種類は、どちらの方向にも閉じられます。
+
+| 種類 | 許可されるもの |
+| --- | --- |
+| `phones` | スマートフォンとタブレット。ペアリング、その接続、コンピューターから離れたスマートフォンのための内蔵の Tailscale、スマートフォンへの通知です。 |
+| `computer-windows` | ほかのコンピューターのウインドウからこの一等航海士を操作すること、およびこのコンピューターのウインドウからほかのコンピューターの一等航海士を操作すること。 |
+| `work-computers` | 作業を実行するほかのコンピューター。リンク、コマンド、アドレスによるペアリング、近くのコンピューターの検出、内蔵の Tailscale、そこに置いた一等航海士のコピー、一等航海士の引き継ぎと移動です。 |
+| `this-computer-users` | このコンピューター上で作業を実行する別のアカウント。コンピューター自身のループバックで接続するので、この種類だけではネットワークに何も開きません。 |
+
+```json
+{ "allowRemoteAccess": ["phones", "work-computers"] }
+```
+
+空の一覧はどの種類も許可せず、`disableRemoteAccess` と同じになります。
+複数の場所が一覧を設定したときは、すべての場所が挙げている種類だけが許可されたままになり、`disableRemoteAccess` はどの一覧よりも優先されます。
+読み取れない場所は、どの種類も許可しません。
+一覧から外れた種類の接続は、すぐに閉じます。
+
+各サンプルにこの一覧が含まれています。Mac のプロファイルでは、`disableRemoteAccess` と、一覧を囲むコメントの 2 行を削除します。Windows では **Allow only some kinds of remote access**（一部の種類のリモートアクセスだけを許可する）を有効にし、1 行に 1 つずつ種類を入力します。ファイルの場合は `managed-policy.json` から `disableRemoteAccess` を削除し、`remote-access.json` を `managed-policy.d` に追加します。
+Windows では、このポリシーを **無効** にしても、行を入れずに有効にしても、**未構成** と同じく何も制限しません。どの種類も許可しないには、**Turn off remote access**（`disableRemoteAccess`）を有効にします。
+
 ## サンプルをダウンロードする {#download-the-samples}
 
 各サンプルは 4 つのスイッチをすべて `true` にしています。
@@ -74,7 +100,7 @@ description: 管理者向け。管理するコンピューターで、乗組員�
 
 - [Mac の構成プロファイル](/policy/infinitary.mobileconfig)（`infinitary.mobileconfig`）
 - [Windows の管理用テンプレート](/policy/Infinitary.admx)（`Infinitary.admx`）と[その英語の言語ファイル](/policy/en-US/Infinitary.adml)（`en-US/Infinitary.adml`）
-- [ポリシーファイル](/policy/managed-policy.json)（`managed-policy.json`）と、その `managed-policy.d` フォルダー用の[ポリシーのアドレスのファイル](/policy/managed-policy.d/policy-address.json)
+- [ポリシーファイル](/policy/managed-policy.json)（`managed-policy.json`）と、その `managed-policy.d` フォルダー用の[ポリシーのアドレスのファイル](/policy/managed-policy.d/policy-address.json)、およびスマートフォンとほかのコンピューターでの作業を許可する[リモートアクセスの一覧のファイル](/policy/managed-policy.d/remote-access.json)
 
 ## ポリシーの置き場所 {#where-the-policy-lives}
 
@@ -187,6 +213,8 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
 - リモートアクセスがオフのときは、設定 → **デバイス** に組織がオフにしたことが表示され、ペアリングする方法は表示されません。
   ペアリング済みのデバイスは一覧に残り、ポリシーが解除されると、ペアリングし直さずに再接続します。
   その人の iPhone や iPad では、このコンピューターは連絡がつかないと表示されます。
+- 一部の種類のリモート接続だけが許可されているときは、設定 → **デバイス** に組織が許可している種類が表示され、追加できるのはその種類だけになります。
+  ペアリング済みのコンピューターの **一等航海士を操作できる** や **作業を引き受けられる** のスイッチは、その種類が外されているとオフと表示され、理由として組織が示されます。
 - 診断がオフのときは、設定 → **一般** のその行に、スイッチの代わりに **オフ** と、それを設定した場所が表示されます。
 - 使用量レポートがオフのときは、設定 → **インテリジェンス** のその行に同じように **オフ** と表示され、保存済みの接続には **削除** だけが表示されます。
 
