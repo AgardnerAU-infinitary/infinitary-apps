@@ -87,6 +87,8 @@ A recording plays in its sheet with Android's media player from memory, writing 
 A sound clip plays in the strip under the body (Play, Pause or Replay, a seek slider and the time), pauses when the app leaves the screen, and stops when its card leaves the front or can no longer be answered.
 A proof log opens in a sheet of its own, in the mono face and selectable, drawn in blocks of whole lines so a half-megabyte log scrolls.
 Home says Out of reach and Catching up as the iPhone does, and gives one soft haptic when the computer accepts a footer choice, a note's button or a reply, or comes back after Out of reach; a choice made inside a card's body plays none.
+A trip away keeps the connection for 30 seconds after the app's last window stops (`PhoneSession.AWAY_KEEP_MS`), about the background time iOS gives the iPhone app (`docs/ios.md`, INF-1528), so a short trip comes back in reach on the same connection with what changed meanwhile already read, and a longer one closes it and catches up on the return.
+The app counts its windows' starts and stops (`PhoneOnScreen`), since Android can start a window made again, such as a relaunch over the shown one, before the old one stops; only the last stop sends the connection away.
 
 ### Tasks, Activity and the record
 

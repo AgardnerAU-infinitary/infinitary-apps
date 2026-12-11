@@ -17,10 +17,8 @@ import androidx.compose.runtime.getValue
 class MainActivity : ComponentActivity() {
     private val home get() = (application as PhoneApp).home
     private val network = object : ConnectivityManager.NetworkCallback() {
-        // A new network is a reason to look again at once rather than wait out the backoff.
-        override fun onAvailable(network: Network) { runOnUiThread { if (started) home.front() } }
+        override fun onAvailable(network: Network) { runOnUiThread { home.networkChanged() } }
     }
-    private var started = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -62,13 +60,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        started = true
         home.front()
         getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(network)
     }
 
     override fun onStop() {
-        started = false
         getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(network)
         home.back()
         super.onStop()

@@ -8,6 +8,7 @@ import com.getinfinitary.kit.JoinLink
 import com.getinfinitary.kit.JoinedMac
 import com.getinfinitary.kit.PhoneError
 import com.getinfinitary.kit.PhoneMessages
+import com.getinfinitary.kit.PhoneOnScreen
 import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.PinnedDialer
 import com.getinfinitary.kit.PinnedTransport
@@ -45,7 +46,7 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
     private val _problem = MutableStateFlow<String?>(null)
     /** Why the last join or link failed, in the words the joining screen shows. */
     val problem: StateFlow<String?> = _problem.asStateFlow()
-    private var foreground = false
+    private val onScreen = PhoneOnScreen { (_screen.value as? Screen.Joined)?.session }
 
     init {
         store.read()?.let { open(it) }
@@ -56,20 +57,17 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
         session.onMacChanged = { runCatching { store.write(it) } }
         session.onRemoved = { store.clear(); _screen.value = Screen.Removed }
         _screen.value = Screen.Joined(session)
-        if (foreground) session.start()
+        if (onScreen.shown) session.start()
     }
 
-    /** The app came to the front, or the network changed: the session reaches its computer, or looks again at once. */
-    fun front() {
-        foreground = true
-        (_screen.value as? Screen.Joined)?.session?.start()
-    }
+    /** A window of the app started: the session reaches its computer, or checks the connection it kept. */
+    fun front() = onScreen.started()
 
-    /** The app went to the back: the connection closes, and the next front reaches it again. */
-    fun back() {
-        foreground = false
-        (_screen.value as? Screen.Joined)?.session?.stop()
-    }
+    /** A window of the app stopped: once none shows, the connection stays a short while for a quick return, then closes. */
+    fun back() = onScreen.stopped()
+
+    /** The network changed: while the app is on screen, the session looks again at once. */
+    fun networkChanged() = onScreen.networkChanged()
 
     /** A code scanned, a link pasted or an `infinitary://join` link opened: read it, and wait for the person's Join. */
     fun offer(text: String) {

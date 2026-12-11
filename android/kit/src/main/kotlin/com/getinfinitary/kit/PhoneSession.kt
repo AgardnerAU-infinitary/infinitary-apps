@@ -225,6 +225,7 @@ class PhoneSession(
     private var cutting: Cut? = null
     private var leave: CompletableDeferred<Unit>? = null
     private var leaveStarted: Long? = null
+    private var awayEnd: Job? = null
 
     /** Why the last connection that opened ended, for the tests. */
     enum class Cut { Unanswered, Quiet, Failed }
@@ -249,6 +250,7 @@ class PhoneSession(
 
     /** The app's reopen and a change of network start the loop or, while it runs, look again at once. */
     fun start() {
+        awayEnd?.cancel(); awayEnd = null
         if (removed) return
         if (loop != null) { lookAgain(); return }
         generation += 1
@@ -257,7 +259,22 @@ class PhoneSession(
         loop = scope.launch { run(current) }
     }
 
+    /**
+     * The app left the screen: the connection stays for `AWAY_KEEP_MS`, so a short trip away comes back in reach on it
+     * with what changed meanwhile already read (the iPhone's background time, INF-1528), and then closes as `stop` does.
+     * A `start` before then keeps it and checks that it still answers.
+     */
+    fun away() {
+        if (awayEnd != null) return
+        awayEnd = scope.launch {
+            delay(AWAY_KEEP_MS)
+            awayEnd = null
+            stop()
+        }
+    }
+
     fun stop() {
+        awayEnd?.cancel(); awayEnd = null
         showHeld()
         generation += 1
         loop?.cancel(); loop = null
@@ -1065,6 +1082,8 @@ class PhoneSession(
         const val PRIVATE_LEAD_MS = 250L
         const val DIAL_LIMIT_MS = 10_000L
         const val LEAVE_WAIT_MS = 15_000L
+        /** How long a session the app left keeps its connection: about the background time iOS gives the iPhone app. */
+        const val AWAY_KEEP_MS = 30_000L
 
         /** The contract changes this phone understands, which the computer reads in its hello. */
         val HELLO_CHANGES = listOf(
