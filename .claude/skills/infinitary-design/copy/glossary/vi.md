@@ -15,6 +15,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | a stronger model | mô hình mạnh hơn | "Đã chuyển sang mô hình mạnh hơn". |
 | account | tài khoản | |
 | action (an integration's) | thao tác | "Các thao tác của {name}"; kept apart from "tác vụ" (task). |
+| administrative template (Windows) | mẫu quản trị | The Group Policy editor's own folder names (Administrative Templates, Computer Configuration, Enabled) stay in English, as most administrators see them. |
 | agent plugins | plugin tác nhân | Only the plugins turned on in the person's coding agent; a panel stays "bảng". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | tác nhân dùng AI | "các tác nhân AI" for AI agents in general. |
 | Allow (secrets approval button) | Cho phép | |
@@ -55,6 +56,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | commit | commit | Standard in Vietnamese Git and GitHub usage. |
 | computer | máy tính | For every computer, Mac, Linux or Windows alike. |
 | concept / finding | khái niệm / phát hiện | "phát hiện" keeps the card's "Phát hiện {id}". |
+| configuration profile (Mac) | hồ sơ cấu hình | As macOS and the app's policy row name it; its settings payload is the "phần cài đặt". |
 | connection (to a server) | kết nối | Statuses: "Sẵn sàng", "Đã kiểm tra", "Tạm dừng". |
 | connection file | tệp kết nối | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
 | conversation | cuộc trò chuyện | Never "phiên" or "bản ghi" for a crewmate's notes. |
@@ -95,6 +97,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | forget (a computer, on the phone) | Quên | Pairs with "Rời khỏi" for Leave. |
 | Full access | Toàn quyền | a Crew actions mode |
 | gate (the checks work passes before it merges) | cổng kiểm duyệt | Kept apart from "các kiểm tra" (the checks). |
+| Group Policy (Windows) | Chính sách Nhóm | |
 | header (a request's) | tiêu đề (header) | |
 | held (a batch that stopped) | đang tạm giữ | "Lô đang tạm giữ", "Tạm giữ từ {since}". |
 | hold (on a task) | tạm giữ | "đang tạm giữ", "khi hết tạm giữ". |
@@ -135,6 +138,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | out of reach | ngoài tầm với | Never "ngoại tuyến" or "mất kết nối". |
 | Overruled (the Wrapped number) | Đã điều chỉnh | |
 | pace (the crew's work, to a budget) | điều chỉnh nhịp làm việc | "điều chỉnh nhịp làm việc theo số tiền bạn chọn". |
+| pair / paired (a device) | ghép nối / đã ghép nối | "thiết bị đã ghép nối", "không cần ghép nối lại". |
 | panel | bảng | |
 | part (of a task) | phần | "tất cả các phần". |
 | passcode (iOS) | mật mã | As Vietnamese iOS says "Face ID & Mật mã". |
@@ -144,6 +148,8 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | plan | gói | The word on a subscription bill. |
 | plugin, extension (never said) | bảng | |
 | Point at | Chỉ vào | The button; "chỉ vào đó" in a sentence. |
+| policy (an organization's) | chính sách | "chính sách của tổ chức bạn"; the Settings group is **Do tổ chức của bạn đặt**. |
+| policy address | địa chỉ chính sách | The HTTPS address an administrator serves a signed policy from. |
 | polkit authentication agent (Linux, the desktop program that asks for the password) | tác nhân xác thực polkit | The technical name Linux guides use; never an AI agent. |
 | port (a computer's SSH port) | cổng | "cổng, nếu khác 22". |
 | PR #N | PR #N | Kept as is, in mono. |
@@ -172,6 +178,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Recommended (an option's tag on a card question) | Đề xuất | |
 | relay (Infinitary's push relay) | trạm chuyển tiếp của Infinitary | Passes sealed notifications and notes it cannot read; a sealed note is "ghi chú niêm phong". |
 | released (closed through an outside process) | đã phát hành | "Đã phát hành bên ngoài tác vụ này". |
+| remote access | quyền truy cập từ xa | What `disableRemoteAccess` turns off: every connection from or to another device. |
 | Remote Login (macOS's own name) | Đăng nhập từ xa | macOS's own Vietnamese name in Sharing. |
 | remote, origin (never said) | nơi lưu trữ dự án | |
 | Remove (a device) | Gỡ bỏ | |

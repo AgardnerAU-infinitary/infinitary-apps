@@ -19,7 +19,7 @@ source:
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
-    "531ca7f17bb1bd2d"
+    "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -131,6 +131,7 @@ Infinitary 会在启动时向这个地址请求策略，之后按管理员设定
 请求只带有应用的版本，不含关于你、这台电脑或你的工作的任何信息。
 Infinitary 只应用由管理员在这台电脑上设定的密钥签名的策略，并保留最近一次应用的策略，在地址无法访问时继续生效。
 设置 → **通用** 在 **由你的组织设置** 下列出这个地址，以及它最近一次回应的时间。
+管理员按[在你的组织中管理 Infinitary](/zh-hans/manage-in-your-organization/#serve-the-policy-from-your-own-address)中的说明进行设置。
 
 ## 检查更新 {#update-checks}
 

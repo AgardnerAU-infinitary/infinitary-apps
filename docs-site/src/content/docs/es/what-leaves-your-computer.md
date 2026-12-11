@@ -19,7 +19,7 @@ source:
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
-    "531ca7f17bb1bd2d"
+    "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -131,6 +131,7 @@ Infinitary pide entonces la directiva a esa dirección al iniciarse y de nuevo c
 La petición lleva la versión de la app y nada sobre ti, este ordenador o tu trabajo.
 Infinitary solo aplica una directiva firmada con una clave que el administrador fijó en este ordenador, y guarda la última que aplicó para que siga vigente mientras no se pueda llegar a la dirección.
 Configuración → **General** muestra la dirección en **Establecido por tu organización**, con cuándo respondió por última vez.
+Los administradores la configuran como describe [Administrar Infinitary en tu organización](/es/manage-in-your-organization/#serve-the-policy-from-your-own-address).
 
 ## Búsqueda de actualizaciones {#update-checks}
 

@@ -72,6 +72,9 @@ See [Your other computers](/your-other-computers/).
   Under it, Infinitary says whether you are up to date, with a button such as **Check for updates**.
   See [Update and remove Infinitary](/update-and-remove/).
 
+On a computer your organization manages, General also shows **Set by your organization**: what its policy turns off, and where each setting comes from.
+Nothing there can be changed in the app; see [Manage Infinitary in your organization](/manage-in-your-organization/).
+
 On a computer that controls your first mate from elsewhere, General also lists **Website sign-ins**: the sites you signed in to in a [task's browser](/the-crews-browser/#signed-in-sites) there.
 On the computer where your first mate lives, they are under **Signed-in sites** in **Secrets**.
 

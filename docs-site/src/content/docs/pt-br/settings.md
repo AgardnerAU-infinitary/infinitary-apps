@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "acc8f324980df860"
   "#general":
-    "dc60d6e31ea377f5"
+    "d475311c3a7fb237"
   "#appearance":
     "edcfa9907ae23156"
   "#fonts":
@@ -87,6 +87,9 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/).
 - **Versão** diz a versão que você usa e abre de novo cada nota de versão que já foi mostrada a você.
   Embaixo dela, o Infinitary diz se você está com a versão mais recente, com um botão como **Verificar atualizações**.
   Veja [Atualizar e remover o Infinitary](/pt-br/update-and-remove/).
+
+Em um computador que sua organização gerencia, Geral também mostra **Definido pela sua organização**: o que a política dela desativa e de onde vem cada ajuste.
+Nada ali pode ser alterado no app; veja [Gerenciar o Infinitary na sua organização](/pt-br/manage-in-your-organization/).
 
 Em um computador que controla seu imediato de outro lugar, Geral também lista **Logins em sites**: os sites em que você fez login no [navegador de uma tarefa](/pt-br/the-crews-browser/#signed-in-sites) ali.
 No computador em que seu imediato vive, eles ficam em **Sites com login** em **Segredos**.

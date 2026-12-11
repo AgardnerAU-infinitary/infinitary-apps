@@ -19,7 +19,7 @@ source:
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
-    "531ca7f17bb1bd2d"
+    "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -131,6 +131,7 @@ Infinitary fragt diese Adresse dann beim Start nach der Richtlinie und danach so
 Die Anfrage enthält die Version der App und nichts über dich, diesen Computer oder deine Arbeit.
 Infinitary wendet nur eine Richtlinie an, die mit einem Schlüssel signiert ist, den der Administrator auf diesem Computer festgelegt hat, und behält die zuletzt angewendete, damit sie auch gilt, solange die Adresse nicht erreichbar ist.
 Einstellungen → **Allgemein** nennt die Adresse unter **Von deiner Organisation festgelegt**, mit dem Zeitpunkt ihrer letzten Antwort.
+Administratoren richten sie so ein, wie [Infinitary in deiner Organisation verwalten](/de/manage-in-your-organization/#serve-the-policy-from-your-own-address) es beschreibt.
 
 ## Suche nach Updates {#update-checks}
 

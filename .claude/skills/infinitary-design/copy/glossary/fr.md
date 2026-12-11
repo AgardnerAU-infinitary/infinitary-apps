@@ -15,6 +15,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | A phone (the item under Devices) | « Un téléphone » |  |
 | a stronger model | un modèle plus puissant | "Passée à un modèle plus puissant". |
 | account | compte | |
+| administrative template (Windows) | modèle d’administration | Windows’s own French name; the Group Policy editor shows « Modèles d’administration ». |
 | agent plugins | plugins d’agent | Only the plugins turned on in the person's coding agent; a panel stays "panneau". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agent basé sur l’IA | "agents d’IA" for AI agents in general. |
 | Allow (secrets approval button) | « Autoriser » |  |
@@ -50,6 +51,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | commit | commit | GitHub's French docs keep "commit"; masculine ("le commit"). |
 | computer | ordinateur | For every computer, Mac, Linux or Windows alike. |
 | concept / finding | concept / constat | "constat" keeps the card's "Constat {id}". |
+| configuration profile (Mac) | profil de configuration | As the app's Set by your organization rows name it. |
 | connection (to a server) | connexion | The same word as sign-in; the sentence tells them apart. Feminine, so its status agrees: "Prête", "Vérifiée"; "En pause" for paused. |
 | connection file | fichier de connexions | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
 | conversation | conversation | Never "session" or "transcription" for a crewmate's notes. |
@@ -87,6 +89,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | font (Settings → Appearance) | police | |
 | Full access | Accès complet | a Crew actions mode |
 | gate (the checks work passes before it merges) | point de contrôle | "Ici, rien ne passe par un point de contrôle"; kept apart from "les vérifications". |
+| Group Policy (Windows) | stratégie de groupe | Windows’s own French name. |
 | header (a request's) | en-tête | Masculine: "un en-tête". |
 | held (a batch that stopped) | retenu | "Lot retenu", "Retenu depuis {since}"; the same verb as "la retient" on a merge a rule holds. |
 | hold (on a task) | retenue | "elle est retenue", "à la fin de sa retenue"; as in "la retient" for a merge. |
@@ -133,6 +136,8 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | plan | forfait | The word on a French bill. |
 | plugin, extension (never said) | panneau | |
 | Point at | Désigner | The button; "désignez-la" in a sentence. |
+| policy (an organization's, set by an administrator) | stratégie | As the catalog's Set by your organization rows say, and as Windows French names a policy; feminine. |
+| policy address | adresse de stratégie | The HTTPS address an administrator serves a signed policy from. |
 | polkit authentication agent (Linux, the desktop program that asks for the password) | agent d’authentification polkit | The technical name Linux guides use; never an AI agent. |
 | PR #N | PR #N | Kept as is, in mono. |
 | Premium / Hard / Normal / Simple (a task's level), Difficulty | Premium / Difficile / Normale / Simple, Difficulté | How hard the task is, never a reasoning word. |
@@ -156,6 +161,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | rebase, conflict (never said) | mettre à jour, ne s’accorde pas avec | "elle ne s’accorde pas avec un travail plus récent du projet". |
 | relay (Infinitary's push relay) | relais d’Infinitary | It passes sealed notifications and notes it cannot read; a sealed note is "note scellée". |
 | released (closed through an outside process) | publiée | "Publiée en dehors de cette tâche". |
+| remote access (a managed computer's switch) | accès à distance | What disableRemoteAccess turns off. |
 | Remote Login (macOS's own name) | Session à distance | macOS's own French name in Sharing. |
 | remote, origin (never said) | là où le projet est hébergé | |
 | Remove (a device) | Retirer | |
@@ -175,6 +181,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | send back (a change out of a batch) | renvoyer | "Renvoyer avec un motif". |
 | server, address (a custom API's) | serveur, adresse | Said only where English names the person's own server and its address. |
 | session, transcript (never said) | conversation | |
+| Set by your organization | Défini par votre organisation | Settings → General's heading on a managed computer. |
 | Settings | Réglages | As macOS French says it; macOS's own "System Settings" is "Réglages Système". |
 | sign in / sign in again | se connecter / se reconnecter | |
 | sign-in | connexion | "votre connexion GitHub", "la connexion {place} de l’app". |

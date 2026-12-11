@@ -17,6 +17,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | account | 帳號 | Taiwan's word; 賬戶 or 账号 forms are avoided. |
 | address (a server's) | 位址 | Taiwan's word for a network address, as in 伺服器位址. |
 | address (of a computer) | 位址 | A computer's SSH address; a browser page's address is 網址. |
+| administrative template (Windows) | 系統管理範本 | Microsoft's own Taiwan name, as Group Policy's「系統管理範本」node shows it. |
 | agent plugins | 代理程式外掛 | Only the plugins turned on in the person's coding agent; a panel stays 面板, never 外掛. |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI 代理程式 | The same 代理程式 as agent plugins. |
 | Allow for this task (secrets approval button) | 在此任務中允許 | Lets the same program use the secret again within one task. |
@@ -54,6 +55,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | commit | 提交 | Taiwan developers say 提交; Microsoft's older 認可 is avoided. |
 | computer | 電腦 | Every computer, Mac, Linux or Windows alike. |
 | concept | 概念 | A Knowledge entry, as on cards. |
+| configuration profile (Mac) | 設定描述檔 | Apple's own Taiwan name, as Settings → General names a policy's place. |
 | connection (between concepts) | 關聯 | A graph link, counter 條. |
 | connection file | 連線檔案 | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
 | conversation | 對話 | Also used for a crewmate's session; 工作階段 is avoided. |
@@ -89,6 +91,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | forget (a computer, on the phone) | 忘記 | As Apple's 忘記此網路; Leave stays 退出. |
 | Full access | 完整存取 | a Crew actions mode |
 | gate (the checks work passes before it merges) | 把關 | As in 不經過把關; 閘門 and 關卡 are avoided. |
+| Group Policy (Windows) | 群組原則 | Microsoft's own Taiwan name. |
 | header (an extra request header) | 標頭 | Microsoft Taiwan's word. |
 | held (a batch that stopped) | 暫緩 | 暫停 stays for what a person pauses. |
 | hold (on a task) | 暫緩 | 暫緩結束 for a hold ending. |
@@ -139,6 +142,8 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | plan | 方案 | Taiwan's word for a subscription plan. |
 | plugin, extension (never said) | 面板 | Never 外掛. |
 | Point at | 指向 | The button and the verb alike. |
+| policy (an organization's, on a managed computer) | 原則 | As Settings → General's「由你的組織設定」names it; Microsoft's Taiwan word, kept apart from 政策 (a privacy policy). |
+| policy address | 原則位址 | The HTTPS address an administrator serves a signed policy from. |
 | polkit authentication agent (Linux, the desktop program that asks for the password) | polkit 驗證代理程式 | The technical name Linux guides use; never an AI agent. |
 | port (a computer's SSH port) | 連接埠 | Taiwan's word; 端口 is mainland. |
 | PR #N | PR #N | Never translated, stays in mono. |
@@ -165,6 +170,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | recording, demo | 錄製內容, 示範 | Never 影片 or 動畫 for the file. |
 | recovery key | 復原金鑰 | Taiwan writes 復原, not 恢復. |
 | redacted (decision records) | 去識別化 | Taiwan's word for records with personal details stripped. |
+| registry key, registry value (Windows) | 登錄機碼、登錄值 | Microsoft's own Taiwan names. |
 | relay (Infinitary's push relay) | Infinitary 的中繼服務 | It passes sealed notifications and notes it cannot read; a sealed note is 封好的信. |
 | Remote Login (macOS's own name) | 遠端登入 | macOS's own Taiwan name in Sharing, quoted as「遠端登入」in sentences. |
 | Remove (a device) | 移除 | Standard. |
@@ -186,6 +192,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | send back (a change out of a batch) | 退回 | |
 | server (a custom API's) | 伺服器 | Taiwan's word; 服務器 is mainland. |
 | session, transcript (never said) | 對話 | Never 工作階段 or 逐字稿. |
+| Set by your organization (Settings → General) | 由你的組織設定 | The section a managed computer shows. |
 | Settings | 設定 | Taiwan's word; 設置 is mainland. |
 | SHA, hash (never said) | 版本 | Never 雜湊. |
 | shortcut | 快速鍵 | Taiwan's word; 快捷鍵 is mainland. |

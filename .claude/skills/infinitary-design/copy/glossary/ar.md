@@ -16,6 +16,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | a stronger model | نموذج أقوى | |
 | account | حساب | |
 | action (an integration action) | إجراء | Plural "إجراءات". |
+| administrative template (Windows) | قالب إداري | Windows' own Arabic word; the Group Policy editor's folder is «القوالب الإدارية». |
 | agent plugins | إضافات الوكلاء | Only the plugins turned on in the person's coding agent; a panel stays "لوحة". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | وكيل مدعوم بالذكاء الاصطناعي | "وكلاء الذكاء الاصطناعي" for AI agents in general. |
 | Allow (secrets approval button) | «سماح» |  |
@@ -56,6 +57,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | commit | إيداع | The usual Arabic Git term; "مودَعة" for committed and "غير مودَعة" for changes not committed, never a form of "التزام". |
 | computer | حاسوب | Plural "حواسيب"; used for every computer, a Mac included ("حاسوب Mac"), never "كمبيوتر", "جهاز Mac" or "خادم". A quote of the system's own words keeps them, such as Windows' "حماية Windows لجهاز الكمبيوتر الخاص بك". |
 | concept / finding | مفهوم / نتيجة | As the card references already say; "نتيجة" is feminine. |
+| configuration profile (Mac) | ملف تعريف التهيئة | As Settings names its source; its settings payload is "حمولة الإعدادات". |
 | connection file | ملف الاتصالات | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
 | conversation | المحادثة | Also said for a crewmate's session ("محادثة فرد الطاقم"), never "جلسة". |
 | credits (a provider's, paid past the allowance) | الاعتمادات | ChatGPT's Codex credits; Claude's are called extra usage. |
@@ -95,6 +97,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | gate (the checks work passes before it merges) | بوابة | As in "بوابة الجودة", the usual Arabic for a quality gate. |
 | Got it (a note's button) | «فهمت» | |
 | graph | المخطط | |
+| Group Policy (Windows) | نهج المجموعة | Windows' own Arabic word; an organization's own policy stays سياسة. |
 | header (a request header) | ترويسة | Plural "ترويسات"; only in the custom API form and the usage reporting form. |
 | held (a batch that stopped) | معلّقة | "إيقاف مؤقت" stays for what a person pauses. |
 | hold (on a task) | تعليق | "بعد رفع تعليقها" for once its hold ends. |
@@ -148,6 +151,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | plan (what the person subscribes to) | باقة | Kept apart from a task's "خطة" so one word never names two things. |
 | plugin, extension (never said) | لوحة | |
 | Point at | الإشارة إلى | The button's verbal noun; the imperative in a sentence is "أشر إليه". |
+| policy (an organization's managed settings) | سياسة | "ملف السياسة", "عنوان السياسة" as Settings shows it. |
 | polkit authentication agent (Linux, the desktop program that asks for the password) | وكيل مصادقة polkit | The technical name Linux guides use; never an AI agent. |
 | port (a computer's SSH port) | منفذ | "ومنفذه إن لم يكن 22". |
 | PR #N | PR #N | Kept as is, in mono. |
@@ -194,6 +198,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | send back (a change out of a batch) | إرجاع | A verbal noun on the button ("إرجاع مع ذكر السبب"). |
 | server (a model API server) | الخادم | Only for the custom API form, where the person types a server address; a computer is still never "خادم". |
 | session, transcript (never said) | المحادثة | |
+| Set by your organization (Settings → General) | مضبوط من مؤسستك |  |
 | Settings | الإعدادات | |
 | sign-in / sign in | تسجيل الدخول / سجّل الدخول | The usual Arabic interface words. |
 | spending budget (a pay-per-use account's own amount per day, week or month) | ميزانية الإنفاق | "الميزانية" alone on the button, the row and the task's facts; the crew "يوزّع عمله" (paces) on it. |

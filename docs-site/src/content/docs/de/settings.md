@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "acc8f324980df860"
   "#general":
-    "dc60d6e31ea377f5"
+    "d475311c3a7fb237"
   "#appearance":
     "edcfa9907ae23156"
   "#fonts":
@@ -87,6 +87,9 @@ Siehe [Deine anderen Computer](/de/your-other-computers/).
 - **Version** nennt die Version, die du nutzt, und öffnet jede Release-Note, die dir gezeigt wurde, noch einmal.
   Darunter sagt Infinitary, ob du auf dem neuesten Stand bist, mit einer Schaltfläche wie **Nach Updates suchen**.
   Siehe [Infinitary aktualisieren und entfernen](/de/update-and-remove/).
+
+Auf einem Computer, den deine Organisation verwaltet, zeigt Allgemein außerdem **Von deiner Organisation festgelegt**: was ihre Richtlinie ausschaltet und woher jede Einstellung kommt.
+Dort lässt sich in der App nichts ändern; siehe [Infinitary in deiner Organisation verwalten](/de/manage-in-your-organization/).
 
 Auf einem Computer, der deinen ersten Offizier von anderswo steuert, listet Allgemein außerdem **Website-Anmeldungen**: die Websites, bei denen du dich dort im [Browser einer Aufgabe](/de/the-crews-browser/#signed-in-sites) angemeldet hast.
 Auf dem Computer, auf dem dein erster Offizier lebt, stehen sie unter **Angemeldete Websites** in **Geheimnisse**.

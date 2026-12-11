@@ -17,6 +17,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | a stronger model | un modelo más potente | "Pasó a un modelo más potente". |
 | account | cuenta | |
 | add | agregar | Chosen over "añadir" for consistency with "computadora". |
+| administrative template (Windows) | plantilla administrativa | Windows' own Spanish word; the Group Policy editor's folder is «Plantillas administrativas». |
 | agent plugins | plugins de agente | Only the plugins turned on in the person's coding agent; a panel stays "panel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agente con IA | "agentes de IA" for AI agents in general. |
 | Allow for this task (secrets approval button) | Permitir para esta tarea | Lets the same program use the secret again within one task. |
@@ -47,6 +48,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | commit | confirmación | GitHub's Spanish docs say "confirmación"; feminine. |
 | computer | computadora | The most widely used word across Spanish-speaking countries; never "máquina", "equipo" or "servidor". |
 | concept / finding | concepto / hallazgo | "hallazgo" keeps the card's "Hallazgo {id}". |
+| configuration profile (Mac) | perfil de configuración | As macOS Spanish names it; its settings payload is the "carga de ajustes". |
 | connection (to a server) | conexión | Feminine, so its status agrees: "Lista", "Comprobada", "En pausa". |
 | connection file | archivo de conexiones | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
 | conversation | conversación | A crewmate's session is "las notas del tripulante". |
@@ -83,6 +85,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | font (Settings → Appearance) | fuente | |
 | Full access | Acceso total | a Crew actions mode |
 | gate | control | The checks work passes before it merges: "Aquí nada pasa por un control." |
+| Group Policy (Windows) | directiva de grupo | Windows' own Spanish word. |
 | header (a request's) | encabezado | |
 | held (a batch that stopped) | retenido | "Lote retenido", "Retenido desde las {since}"; the same verb as "lo retiene" on a merge a rule holds. |
 | hold (on a task) | retención | "está retenida", "cuando termine su retención"; as in "lo retiene" for a merge. |
@@ -132,6 +135,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | plan | plan | |
 | plugin, extension (never said) | panel | |
 | Point at | Señalar | The button; in a sentence "señálala". |
+| policy (an organization's managed settings) | directiva | Feminine, as Windows says it; "archivo de directiva", "dirección de directiva" as Settings shows it. |
 | polkit authentication agent (Linux, the desktop program that asks for the password) | agente de autenticación de polkit | The technical name Linux guides use; never an AI agent. |
 | port (a computer's SSH port) | puerto | "su puerto si no es el 22". |
 | PR #N | PR #N | Stays as it is, in mono. |
@@ -175,6 +179,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | send back (a change out of a batch) | devolver | "Devolver con un motivo". |
 | server, address (a custom API's) | servidor, dirección | Said only where English names the person's own server and its address. |
 | session, transcript (never said) | conversación, notas | |
+| Set by your organization (Settings → General) | Establecido por tu organización |  |
 | Settings | Configuración | The app's settings window and menu item; a project's own settings are "los ajustes de este proyecto". |
 | sign-in / sign in | inicio de sesión / iniciar sesión | "tu inicio de sesión", "vuelve a iniciar sesión". |
 | spending budget (a pay-per-use account's own amount per day, week or month) | presupuesto de gasto | "Presupuesto" alone on the button, the row and the task's facts; the crew "reparte su trabajo" (paces) according to it. |

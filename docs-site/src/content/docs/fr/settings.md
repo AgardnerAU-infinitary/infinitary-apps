@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "acc8f324980df860"
   "#general":
-    "dc60d6e31ea377f5"
+    "d475311c3a7fb237"
   "#appearance":
     "edcfa9907ae23156"
   "#fonts":
@@ -87,6 +87,9 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 - **Version** nomme la version que vous utilisez, et rouvre chaque note de version qui vous a été montrée.
   En dessous, Infinitary indique si vous êtes à jour, avec un bouton comme **Rechercher les mises à jour**.
   Voir [Mettre à jour et supprimer Infinitary](/fr/update-and-remove/).
+
+Sur un ordinateur que gère votre organisation, Général affiche aussi **Défini par votre organisation** : ce que sa stratégie désactive, et d’où vient chaque réglage.
+Rien n’y peut être modifié dans l’app ; voir [Gérer Infinitary dans votre organisation](/fr/manage-in-your-organization/).
 
 Sur un ordinateur qui pilote votre second depuis ailleurs, Général liste aussi **Connexions aux sites web** : les sites auxquels vous vous êtes connecté dans le [navigateur d’une tâche](/fr/the-crews-browser/#signed-in-sites) sur cet ordinateur.
 Sur l’ordinateur où vit votre second, ils se trouvent sous **Sites connectés** dans **Secrets**.

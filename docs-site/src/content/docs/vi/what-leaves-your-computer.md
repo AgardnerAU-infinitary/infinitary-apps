@@ -19,7 +19,7 @@ source:
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
-    "531ca7f17bb1bd2d"
+    "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -131,6 +131,7 @@ Khi đó Infinitary hỏi địa chỉ ấy để lấy chính sách lúc khởi
 Yêu cầu chỉ mang phiên bản của ứng dụng, không có gì về bạn, máy tính này hay công việc của bạn.
 Infinitary chỉ áp dụng chính sách được ký bằng khóa mà quản trị viên đã đặt trên máy tính này, và giữ chính sách áp dụng gần nhất để nó vẫn có hiệu lực khi không kết nối được tới địa chỉ.
 Cài đặt → **Chung** ghi địa chỉ trong **Do tổ chức của bạn đặt**, kèm lúc nó trả lời lần gần nhất.
+Quản trị viên thiết lập nó như [Quản lý Infinitary trong tổ chức của bạn](/vi/manage-in-your-organization/#serve-the-policy-from-your-own-address) mô tả.
 
 ## Kiểm tra bản cập nhật {#update-checks}
 

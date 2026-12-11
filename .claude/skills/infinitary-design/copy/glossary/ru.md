@@ -19,6 +19,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | a stronger model | более сильная модель | |
 | account | аккаунт | The everyday word, as Google and most services say it. |
 | action (an integration action) | действие | |
+| administrative template (Windows) | административный шаблон | Windows' own Russian word; the Group Policy editor's folder is «Административные шаблоны». |
 | agent plugins | плагины агента | Only the plugins turned on in the person's coding agent; a panel stays "панель". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | агент на базе ИИ | "ИИ-агенты" for AI agents in general. |
 | alias (another name a knowledge entry is found by) | синоним | "Другие названия: …" for "Also found as"; "псевдоним" reads as a pen name. |
@@ -65,6 +66,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | commit | коммит | Masculine, as Russian developers and GitHub's Russian docs say it. |
 | computer | компьютер | Every computer, never "Mac" or "машина" in a sentence. |
 | concept / finding | понятие / вывод | |
+| configuration profile (Mac) | профиль конфигурации | As macOS and the app's policy row name it; its settings payload is the «полезная нагрузка настроек». |
 | connection file | файл подключений | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
 | conversation | разговор | Replaces session and transcript. |
 | could not start (the Tasks count) | сбой запуска | "1 сбой запуска": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps "Не удалось запустить". |
@@ -106,6 +108,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Full access | Полный доступ | a Crew actions mode |
 | gate (what work passes before it merges) | контроль | Kept apart from "проверки" and "ревью". |
 | General (Settings section) | Основные | As macOS Russian names its General settings. |
+| Group Policy (Windows) | групповая политика | Windows' own Russian word. |
 | header (a request header) | заголовок | Only in the custom API form and the usage reporting form. |
 | held (a batch that stopped) | приостановлен | "Пакет приостановлен", "Приостановлен с {since}"; "на паузе" stays for what a person pauses. |
 | hold (on a task) | задерживать, задержка | "как только её перестанут задерживать". |
@@ -153,6 +156,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Only this time (secrets approval button) | Только в этот раз | Gives the secret to one run. |
 | out of reach | вне досягаемости | Replaces offline and unreachable. |
 | packages (software an update installs) | зависимости | "Пакет" names a batch; Infinitary's Ubuntu package is "пакет Infinitary для Ubuntu". |
+| pair / paired (a device) | сопряжение / сопряжённый | "Сопряжённые устройства", "без повторного сопряжения". |
 | panel | панель | Feminine. |
 | part (of a task) | часть | Plural "части", as in "Свернуть все части". |
 | passcode (iOS) | код-пароль | iOS Russian says "Face ID и код-пароль". |
@@ -162,6 +166,8 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | plan (a task's steps) | план | |
 | plan (subscription) | тариф | Kept apart from a task's "план". |
 | Point at | Указать | The button; in a sentence "укажите на него". |
+| policy (an organization's) | политика | "политика вашей организации"; the Settings block is **Задано вашей организацией**. |
+| policy address | адрес политики | The HTTPS address an administrator serves a signed policy from. |
 | polkit authentication agent (Linux, the desktop program that asks for the password) | агент аутентификации polkit | The technical name Linux guides use; never an AI agent ("ИИ-агент"). |
 | port (a computer's SSH port) | порт | "его порт, если это не 22". |
 | PR #N | PR #N | Stays as is, in mono. |
@@ -186,6 +192,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | rebase merges, merge commits (the host's settings) | слияния с перебазированием, коммиты слияния | Named only as the settings where the project lives; the app's own action stays "обновить". |
 | record (a Usage record) | запись | Kept apart from a task's "журнал". |
 | relay (Infinitary's push relay) | ретранслятор Infinitary | Masculine; it passes sealed notifications and notes it cannot read; a sealed note is "запечатанное сообщение". |
+| remote access | удалённый доступ | What `disableRemoteAccess` turns off: every connection from or to another device. |
 | Remote Login (macOS's own name) | «Удаленный вход» | macOS's own Russian name in Sharing, in its spelling, quoted mid-sentence. |
 | Remove (a device) | Удалить | |
 | repair (the task repairing a held batch) | починка | Feminine ("починка"); "{key} чинит его" for the task at work; the change it makes stays "исправление". |

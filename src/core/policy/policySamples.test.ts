@@ -1,0 +1,318 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import {
+  SAMPLE_ADDRESS,
+  SAMPLE_SIGNING_KEY,
+  SAMPLE_SWITCHES,
+  SAMPLES,
+} from "../../../tests/fixtures/policySamples";
+import { MANAGED_POLICY_KEYS, POLICY_LOCAL_KEYS } from "../../shared/managedPolicy";
+import {
+  addressNamedBy,
+  POLICY_REGISTRY_KEY,
+  readLocalPolicy,
+  registryObject,
+  sourceOf,
+  systemPolicyIo,
+} from "./readPolicy";
+
+// The approved enterprise controls plan's admin guide part: an administrator
+// deploys the policy from the docs site alone, with the samples it serves
+// (docs-site/public/policy/, docs/managed-policy.md "Samples"). Each sample
+// is read through the policy reader, and every key it sets must be one this
+// version applies. The Mac profile is read with the Mac's own plutil in
+// policySamples.plist.integration.test.ts.
+
+describe("the policy file samples", () => {
+  it("read as a policy folder: the switches from managed-policy.json and the address from its drop-in", async () => {
+    const { sources, addresses } = await readLocalPolicy({ folders: [SAMPLES] }, systemPolicyIo());
+    expect(sources).toEqual([
+      {
+        kind: "file",
+        location: join(SAMPLES, "managed-policy.json"),
+        state: "read",
+        values: SAMPLE_SWITCHES,
+        unknownKeys: [],
+        unknownValues: [],
+      },
+      {
+        kind: "drop-in",
+        location: join(SAMPLES, "managed-policy.d", "policy-address.json"),
+        state: "read",
+        values: {},
+        unknownKeys: [],
+        unknownValues: [],
+      },
+    ]);
+    expect(
+      addresses.map(({ address, keys, refreshMinutes }) => ({
+        address,
+        keys: keys.map((key) => key.export({ format: "der", type: "spki" }).toString("base64")),
+        refreshMinutes,
+      })),
+    ).toEqual([{ ...SAMPLE_ADDRESS, keys: [SAMPLE_SIGNING_KEY] }]);
+  });
+});
+
+/** One XML element of a Group Policy template, as Windows reads it. */
+type XmlElement = { name: string; attributes: Record<string, string>; children: XmlElement[] };
+
+const ENTITIES: Record<string, string> = {
+  "&lt;": "<",
+  "&gt;": ">",
+  "&quot;": '"',
+  "&apos;": "'",
+  "&amp;": "&",
+};
+const decodeEntities = (text: string) =>
+  text.replace(/&(?:lt|gt|quot|apos|amp);/g, (e) => ENTITIES[e] ?? e);
+
+/**
+ * The element tree of a template's XML, refusing a tag that closes another
+ * or is never closed, so a template Windows could not load fails here too.
+ */
+function xmlTree(text: string): XmlElement {
+  const body = text.replace(/<\?[\s\S]*?\?>/g, "").replace(/<!--[\s\S]*?-->/g, "");
+  const root: XmlElement = { name: "", attributes: {}, children: [] };
+  const open: XmlElement[] = [root];
+  for (const [, closing, name, attributes, empty] of body.matchAll(
+    /<(\/?)([A-Za-z][\w.:-]*)((?:\s+[\w.:-]+="[^"]*")*)\s*(\/?)>/g,
+  )) {
+    if (closing) {
+      const top = open.pop();
+      if (top?.name !== name) throw new Error(`</${name}> closes <${top?.name}>`);
+      continue;
+    }
+    const element: XmlElement = {
+      name: name as string,
+      attributes: Object.fromEntries(
+        [...(attributes ?? "").matchAll(/([\w.:-]+)="([^"]*)"/g)].map(([, key, value]) => [
+          key,
+          decodeEntities(value as string),
+        ]),
+      ),
+      children: [],
+    };
+    open.at(-1)?.children.push(element);
+    if (!empty) open.push(element);
+  }
+  if (open.length !== 1) throw new Error(`<${open.at(-1)?.name}> is never closed`);
+  const [top] = root.children;
+  if (!top || root.children.length !== 1) throw new Error("a template has one root element");
+  return top;
+}
+
+const childrenNamed = (element: XmlElement, name: string) =>
+  element.children.filter((child) => child.name === name);
+const childNamed = (element: XmlElement, name: string) => childrenNamed(element, name)[0];
+
+const ADMX = xmlTree(readFileSync(join(SAMPLES, "Infinitary.admx"), "utf8"));
+const ADML = xmlTree(readFileSync(join(SAMPLES, "en-US", "Infinitary.adml"), "utf8"));
+const POLICIES = childrenNamed(childNamed(ADMX, "policies") as XmlElement, "policy");
+
+/** One registry value a policy writes: its key under the hive, name, type and data. */
+type RegistryWrite = { key: string; name: string; type: "REG_DWORD" | "REG_SZ"; data: string };
+
+/**
+ * What Group Policy writes for a policy an administrator turns on, with what
+ * they typed into each of its fields by the field's id: a decimal
+ * `enabledValue` as a REG_DWORD, a text field as a REG_SZ, a decimal field as
+ * a REG_DWORD, and a list field as REG_SZ values named 1, 2, 3 in its own key
+ * when its prefix is empty. A field of any other kind fails the test, so a
+ * template change this cannot read is never passed unread.
+ */
+function enabledWrites(
+  policy: XmlElement,
+  typed: Record<string, string | string[]>,
+): RegistryWrite[] {
+  const key = policy.attributes.key as string;
+  const writes: RegistryWrite[] = [];
+  const enabled = childNamed(policy, "enabledValue");
+  if (enabled) {
+    const decimal = childNamed(enabled, "decimal");
+    if (!decimal || enabled.children.length !== 1)
+      throw new Error("an enabled value other than a decimal");
+    writes.push({
+      key,
+      name: policy.attributes.valueName as string,
+      type: "REG_DWORD",
+      data: decimal.attributes.value as string,
+    });
+  }
+  for (const field of childNamed(policy, "elements")?.children ?? []) {
+    const id = field.attributes.id as string;
+    const value = typed[id];
+    if (value === undefined) throw new Error(`nothing typed into ${id}`);
+    const fieldKey = field.attributes.key ?? key;
+    if (
+      field.name === "text" &&
+      field.attributes.expandable !== "true" &&
+      typeof value === "string"
+    )
+      writes.push({
+        key: fieldKey,
+        name: field.attributes.valueName as string,
+        type: "REG_SZ",
+        data: value,
+      });
+    else if (
+      field.name === "decimal" &&
+      field.attributes.storeAsText !== "true" &&
+      typeof value === "string"
+    )
+      writes.push({
+        key: fieldKey,
+        name: field.attributes.valueName as string,
+        type: "REG_DWORD",
+        data: value,
+      });
+    else if (field.name === "list" && field.attributes.valuePrefix === "" && Array.isArray(value))
+      for (const [at, item] of value.entries())
+        writes.push({ key: fieldKey, name: String(at + 1), type: "REG_SZ", data: item });
+    else throw new Error(`a ${field.name} field this reading does not know: ${id}`);
+  }
+  return writes;
+}
+
+/** Group Policy's disabled value: a decimal REG_DWORD under the policy's own value name. */
+function disabledWrites(policy: XmlElement): RegistryWrite[] {
+  const decimal = childNamed(childNamed(policy, "disabledValue") ?? policy, "decimal");
+  if (!decimal) return [];
+  return [
+    {
+      key: policy.attributes.key as string,
+      name: policy.attributes.valueName as string,
+      type: "REG_DWORD",
+      data: decimal.attributes.value as string,
+    },
+  ];
+}
+
+/** `reg query <hive>\SOFTWARE\Policies\Infinitary /s`'s answer for these writes, as Windows prints it. */
+function regAnswer(hive: string, writes: RegistryWrite[]): string {
+  const byKey = new Map<string, RegistryWrite[]>();
+  for (const write of writes) byKey.set(write.key, [...(byKey.get(write.key) ?? []), write]);
+  return [...byKey]
+    .flatMap(([key, values]) => [
+      `${hive}\\${key}`,
+      ...values.map(
+        ({ name, type, data }) =>
+          `    ${name}    ${type}    ${type === "REG_DWORD" ? `0x${Number(data).toString(16)}` : data}`,
+      ),
+      "",
+    ])
+    .join("\r\n");
+}
+
+/** What an administrator types into the policy address's fields: the sample address and key. */
+const TYPED: Record<string, string | string[]> = {
+  PolicyAddress_Address: SAMPLE_ADDRESS.address,
+  PolicyAddress_Keys: [SAMPLE_SIGNING_KEY],
+  PolicyAddress_Refresh: String(SAMPLE_ADDRESS.refreshMinutes),
+};
+
+describe("the Windows policy templates", () => {
+  const HIVES = [
+    { hive: "HKEY_LOCAL_MACHINE", kind: "windows-machine", class: "Machine" },
+    { hive: "HKEY_CURRENT_USER", kind: "windows-user", class: "User" },
+  ] as const;
+
+  it.each(HIVES)(
+    "with every policy enabled for $class, write values the reader reads whole under $hive",
+    ({ hive, kind, class: side }) => {
+      const policies = POLICIES.filter(({ attributes }) =>
+        [side, "Both"].includes(attributes.class ?? ""),
+      );
+      expect(policies.map(({ attributes }) => attributes.name)).toEqual(
+        POLICIES.map(({ attributes }) => attributes.name),
+      );
+      const writes = policies.flatMap((policy) => enabledWrites(policy, TYPED));
+      for (const { key } of writes)
+        expect(key.toLowerCase()).toMatch(/^software\\policies\\infinitary(\\|$)/);
+      const location = `${hive}\\${POLICY_REGISTRY_KEY}`;
+      const source = sourceOf(kind, location, registryObject(regAnswer(hive, writes), location));
+      expect(source).toEqual({
+        kind,
+        location,
+        state: "read",
+        values: SAMPLE_SWITCHES,
+        unknownKeys: [],
+        unknownValues: [],
+      });
+      const named = addressNamedBy(source);
+      expect({
+        address: named?.address,
+        keys: named?.keys.map((key) =>
+          key.export({ format: "der", type: "spki" }).toString("base64"),
+        ),
+        refreshMinutes: named?.refreshMinutes,
+      }).toEqual({ ...SAMPLE_ADDRESS, keys: [SAMPLE_SIGNING_KEY] });
+    },
+  );
+
+  it("with every switch disabled, write values that turn nothing off", () => {
+    const writes = POLICIES.flatMap(disabledWrites);
+    const location = `HKEY_LOCAL_MACHINE\\${POLICY_REGISTRY_KEY}`;
+    const source = sourceOf(
+      "windows-machine",
+      location,
+      registryObject(regAnswer("HKEY_LOCAL_MACHINE", writes), location),
+    );
+    expect(source.state).toBe("read");
+    expect(source.unknownKeys).toEqual([]);
+    expect(source.values).toEqual(
+      Object.fromEntries(Object.keys(SAMPLE_SWITCHES).map((key) => [key, false])),
+    );
+  });
+
+  it("name only keys this version knows", () => {
+    const known = [...MANAGED_POLICY_KEYS, ...POLICY_LOCAL_KEYS] as string[];
+    const named = POLICIES.flatMap((policy) => [
+      ...(policy.attributes.valueName ? [policy.attributes.valueName] : []),
+      ...(childNamed(policy, "elements")?.children ?? []).map(
+        (field) =>
+          field.attributes.valueName ?? (field.attributes.key as string).split("\\").at(-1),
+      ),
+    ]);
+    expect(named.filter((key) => !known.includes(key as string))).toEqual([]);
+    expect(named.sort()).toEqual([...Object.keys(SAMPLE_SWITCHES), ...POLICY_LOCAL_KEYS].sort());
+  });
+
+  it("find every string and field label they name in the English language file", () => {
+    const resources = childNamed(ADML, "resources") as XmlElement;
+    const strings = new Set(
+      childrenNamed(childNamed(resources, "stringTable") as XmlElement, "string").map(
+        ({ attributes }) => attributes.id,
+      ),
+    );
+    const presentations = new Map(
+      childrenNamed(childNamed(resources, "presentationTable") as XmlElement, "presentation").map(
+        (presentation) => [presentation.attributes.id, presentation],
+      ),
+    );
+    const named = (element: XmlElement): string[] => [
+      ...Object.values(element.attributes)
+        .flatMap((value) => [...value.matchAll(/\$\((string|presentation)\.([^)]+)\)/g)])
+        .map(([, table, id]) => `${table}.${id}`),
+      ...element.children.flatMap(named),
+    ];
+    const missing = named(ADMX).filter((ref) => {
+      const [table, id] = ref.split(".") as [string, string];
+      return table === "string" ? !strings.has(id) : !presentations.has(id);
+    });
+    expect(missing).toEqual([]);
+    for (const policy of POLICIES) {
+      const fields = (childNamed(policy, "elements")?.children ?? [])
+        .map(({ attributes }) => attributes.id)
+        .sort();
+      const shown = policy.attributes.presentation?.match(/^\$\(presentation\.(.+)\)$/)?.[1];
+      const labels = shown
+        ? (presentations.get(shown)?.children ?? [])
+            .map(({ attributes }) => attributes.refId)
+            .sort()
+        : [];
+      expect(labels, policy.attributes.name).toEqual(fields);
+    }
+  });
+});

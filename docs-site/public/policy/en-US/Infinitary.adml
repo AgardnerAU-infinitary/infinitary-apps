@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<policyDefinitionResources xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
+  <displayName>Infinitary</displayName>
+  <description>An administrator's policy for Infinitary.</description>
+  <resources>
+    <stringTable>
+      <string id="SUPPORTED_INFINITARY">Infinitary, in a version that knows the setting. An earlier version lists it in Settings and applies nothing.</string>
+      <string id="Infinitary">Infinitary</string>
+      <string id="DisableBrowser">Turn off the crew's browser</string>
+      <string id="DisableBrowser_Explain">Enabled: Infinitary's crew opens no web page in a browser of its own on this computer, and a task has no Browser tab. A browser already open closes.
+
+Disabled or Not configured: this policy turns nothing off.
+
+Links and sign-ins a person opens keep opening in their default browser. A crew's shell can still run a command that opens the default browser, and Claude's own web fetch and web search tools keep working.</string>
+      <string id="DisableRemoteAccess">Turn off remote access</string>
+      <string id="DisableRemoteAccess_Explain">Enabled: nothing reaches Infinitary's first mate or crew on this computer from another device, and it reaches no other device. Phones, tablets and other computers can no longer pair or connect, built-in Tailscale, SSH setup, standby copies and phone notifications stop, and only this computer's own window and command line reach the first mate. Paired devices stay listed and connect again once the policy lifts.
+
+Disabled or Not configured: this policy turns nothing off.</string>
+      <string id="DisableDiagnostics">Turn off Diagnostics</string>
+      <string id="DisableDiagnostics_Explain">Enabled: Infinitary keeps and sends no Diagnostics from this computer or from the phones paired with it, and drops its install ID and any events waiting to be sent. It applies on the computer that keeps the first mate.
+
+Disabled or Not configured: this policy turns nothing off, and each person chooses in Settings.</string>
+      <string id="DisableUsageConnection">Turn off a person's own usage reporting</string>
+      <string id="DisableUsageConnection_Explain">Enabled: no usage reporting connection can be added or edited in Infinitary's Settings, and a saved one sends nothing, while Remove is still offered. It applies on the computer that keeps the first mate. A company reporting setup in Claude Code's managed settings is not this connection and keeps reporting.
+
+Disabled or Not configured: this policy turns nothing off.</string>
+      <string id="PolicyAddress">Read the policy from an address</string>
+      <string id="PolicyAddress_Explain">Enabled: Infinitary also reads a policy signed with your own key from an HTTPS address, at its start and again every refresh interval, and applies it beside these policies. The strictest value of every source wins.
+
+Address: the HTTPS address, with no user name or password.
+
+Signing keys: one to four Ed25519 public keys in base64, as openssl pkey -pubout -outform DER prints them. Only a policy one of them signs applies.
+
+Minutes between reads: from 15 to 1440.
+
+While the address has never answered with a good copy, or its copy has expired or is badly signed, Infinitary treats every setting as turned off.
+
+Disabled or Not configured: no address is read.</string>
+    </stringTable>
+    <presentationTable>
+      <presentation id="PolicyAddress">
+        <textBox refId="PolicyAddress_Address">
+          <label>Address</label>
+        </textBox>
+        <listBox refId="PolicyAddress_Keys">Signing keys</listBox>
+        <decimalTextBox refId="PolicyAddress_Refresh" defaultValue="60">Minutes between reads</decimalTextBox>
+      </presentation>
+    </presentationTable>
+  </resources>
+</policyDefinitionResources>

@@ -19,7 +19,7 @@ source:
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
-    "531ca7f17bb1bd2d"
+    "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -131,6 +131,7 @@ Infinitary 會在啟動時向這個位址要求原則，之後依管理員設定
 要求只帶有 App 的版本，不含關於你、這台電腦或你的工作的任何資訊。
 Infinitary 只套用由管理員在這台電腦上設定的金鑰簽署的原則，並保留最近一次套用的原則，在位址無法連線時繼續生效。
 設定 → **一般** 在 **由你的組織設定** 下列出這個位址，以及它最近一次回應的時間。
+管理員依照 [在你的組織中管理 Infinitary](/zh-hant/manage-in-your-organization/#serve-the-policy-from-your-own-address) 的說明來設定。
 
 ## 更新檢查 {#update-checks}
 

@@ -291,6 +291,18 @@ Settings > General's Diagnostics and Update channel rows, Settings > Intelligenc
 No phone page shows Diagnostics, Usage reporting or the update channel, and the phones' Settings shows no Global instructions and skills row; the phone's Runbooks page carries the personal runbook's policy words on that row's line, and keeps a locked runbook's switch with the organization's words under it while the home refuses its change (`phonePages.ts`).
 Settings > General's Crew actions row offers the three modes in a select, with a mode the policy does not allow shown but not pickable, a line naming the mode the crew runs in when the pick is not allowed, and the sources behind the limit; setting a mode the policy does not allow is refused with `PolicyLocked`, from the window and the first mate's `crew-actions` action alike.
 
+## Samples
+
+The docs site serves an administrator's samples from `docs-site/public/policy/`, laid out as a policy folder, and its page "Manage Infinitary in your organization" (`manage-in-your-organization.md`) explains them:
+
+- `infinitary.mobileconfig`, a Mac configuration profile whose settings payload has the type `com.getinfinitary.infinitary`, with the policy address keys in a note an administrator deletes to use them;
+- `Infinitary.admx` and `en-US/Infinitary.adml`, Group Policy templates for `Software\Policies\Infinitary`, each policy for the computer and for each account;
+- `managed-policy.json`, and `managed-policy.d/policy-address.json` with the policy address keys.
+
+Each sets `disableBrowser`, `disableRemoteAccess`, `disableDiagnostics` and `disableUsageConnection`, and names a placeholder address whose key's private half was thrown away, so a sample deployed unchanged never applies a copy.
+`src/core/policy/policySamples.test.ts` reads the folder through the reader and the templates as the registry values Group Policy writes for them, and `policySamples.plist.integration.test.ts` reads the profile on a Mac as macOS installs it; each holds that every key a sample sets is one this version knows.
+A key added to the samples is added to the page in every docs site language.
+
 ## In a journey
 
 An unpackaged run with `INFINITARY_MANAGED_POLICY_DIR` set reads every source from that folder instead of the system's places: its `Managed Preferences/` folder stands in for the Mac profiles, and the folder itself holds `managed-policy.json` and `managed-policy.d/` (`src/core/standIns.ts`).

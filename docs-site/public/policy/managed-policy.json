@@ -1,0 +1,6 @@
+{
+  "disableBrowser": true,
+  "disableRemoteAccess": true,
+  "disableDiagnostics": true,
+  "disableUsageConnection": true
+}

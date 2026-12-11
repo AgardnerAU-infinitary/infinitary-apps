@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "acc8f324980df860"
   "#general":
-    "dc60d6e31ea377f5"
+    "d475311c3a7fb237"
   "#appearance":
     "edcfa9907ae23156"
   "#fonts":
@@ -88,6 +88,9 @@ Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
 - **Phiên bản** nêu phiên bản bạn đang chạy, và mở lại từng ghi chú phát hành bạn đã được xem.
   Bên dưới, Infinitary cho biết bạn đã cập nhật mới nhất hay chưa, kèm một nút như **Kiểm tra bản cập nhật**.
   Xem [Cập nhật và gỡ bỏ Infinitary](/vi/update-and-remove/).
+
+Trên máy tính do tổ chức của bạn quản lý, Chung cũng hiển thị **Do tổ chức của bạn đặt**: những gì chính sách của tổ chức tắt, và mỗi cài đặt đến từ đâu.
+Không có gì ở đó có thể thay đổi trong ứng dụng; xem [Quản lý Infinitary trong tổ chức của bạn](/vi/manage-in-your-organization/).
 
 Trên một máy tính điều khiển thuyền phó từ nơi khác, Chung cũng liệt kê **Đăng nhập trang web**: các trang bạn đã đăng nhập trong [trình duyệt của một tác vụ](/vi/the-crews-browser/#signed-in-sites) ở đó.
 Trên máy tính nơi thuyền phó của bạn sống, chúng nằm dưới **Trang đã đăng nhập** trong **Bí mật**.

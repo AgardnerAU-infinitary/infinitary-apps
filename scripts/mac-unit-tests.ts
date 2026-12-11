@@ -57,6 +57,8 @@ export const MAC_UNIT_FILES = [
   "src/core/claude/claudeBypassPolicy.integration.test.ts",
   // A configuration profile's managed preferences, read with the Mac's own plutil.
   "src/core/policy/readPolicy.plist.integration.test.ts",
+  // The sample configuration profile the docs site serves, read with the Mac's own plutil.
+  "src/core/policy/policySamples.plist.integration.test.ts",
   // The real shell's Mac app-folder lookup (Linux uses AppImage paths).
   "src/core/devices/farSystems.test.ts",
   "tests/starve-check.test.ts",

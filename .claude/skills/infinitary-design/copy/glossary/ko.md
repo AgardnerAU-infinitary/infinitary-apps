@@ -16,6 +16,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | a stronger model | 더 강력한 모델 | |
 | account | 계정 | |
 | action (an integration action) | 동작 | Kept apart from 작업 (task) |
+| administrative template (Windows) | 관리 템플릿 | Windows's own Korean name in the Group Policy editor. |
 | agent plugins | 에이전트 플러그인 | Only the plugins turned on in the person's coding agent; a panel stays 패널. |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI 기반 에이전트 | "AI 에이전트" for AI agents in general. |
 | Allow for this task (secrets approval button) | 이 작업에 허용 | Lets the same program use the secret again within one task. |
@@ -52,6 +53,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | commit | 커밋 | GitHub's Korean docs |
 | computer | 컴퓨터 | For every computer, Mac, Linux or Windows |
 | concept / finding | 개념 / 발견 | As the card references already say |
+| configuration profile (Mac) | 구성 프로파일 | As the app's Set by your organization rows name it. |
 | connection file | 연결 파일 | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
 | conversation | 대화 | Replaces session and transcript; "The crewmate's session" is 선원의 대화 |
 | credits (a provider's, paid past the allowance) | 크레딧 | ChatGPT's Codex credits; Claude's are called extra usage. |
@@ -89,6 +91,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | forget (a computer, on the phone) | 지우기 | As iOS forgets a network; kept apart from 제거 and 나가기. |
 | Full access | 전체 권한 | a Crew actions mode |
 | gate | 관문 | What work passes before it merges; kept apart from 검사 |
+| Group Policy (Windows) | 그룹 정책 | Windows's own Korean name. |
 | header (a request header) | 헤더 | Only in the custom API form and the usage reporting form, where the person types header names |
 | held (a batch that stopped) | 보류 | 보류됨, 보류 중; 일시 정지 stays for what a person pauses |
 | hold (on a task) | 보류 | "once its hold ends" is 보류가 풀리면 |
@@ -141,6 +144,8 @@ Particles after a filled value are avoided by word order, or written in the pair
 | plan (billing) | 요금제 | |
 | plugin, extension | (not used) | 패널 instead |
 | Point at | 가리키기 | The button, as a noun phrase. |
+| policy (an organization's, set by an administrator) | 정책 |  |
+| policy address | 정책 주소 | The HTTPS address an administrator serves a signed policy from; the catalog's own label. |
 | polkit authentication agent (Linux, the desktop program that asks for the password) | polkit 인증 에이전트 | The technical name Linux guides use; never an AI agent. |
 | PR #N | PR #N | Kept as written, in mono |
 | Premium / Hard / Normal / Simple (a task's level), Difficulty | 프리미엄 / 어려움 / 보통 / 간단, 난이도 | How hard the task is, never a reasoning word. |
@@ -166,6 +171,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | record (a Usage record) | 기록 | "{priced} of {records} records priced" is 기록 {records}개 중 {priced}개에 가격 있음 |
 | relay (Infinitary's push relay) | Infinitary 중계 서버 | It passes sealed notifications and notes it cannot read; a sealed note is 봉인된 메모. |
 | release / released | 릴리스 / 릴리스됨 | |
+| remote access (a managed computer's switch) | 원격 접근 | What disableRemoteAccess turns off. |
 | Remote Login (macOS's own name) | 원격 로그인 | macOS's own Korean name in Sharing. |
 | remote, origin, upstream | (not used) | 프로젝트가 있는 곳 instead |
 | Remove (a device) | 제거 | |
@@ -187,6 +193,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Secrets | 비밀 정보 | |
 | send back (a change out of a batch) | 돌려보내다 | 이유와 함께 돌려보내기 |
 | session, transcript | (not used) | 대화 instead |
+| Set by your organization | 조직에서 설정함 | Settings → General's heading on a managed computer. |
 | Settings | 설정 | |
 | sign-in / sign in | 로그인 / 로그인하다 | Korean software uses 로그인 for both the noun and the verb |
 | standing reply (your words kept on a task, which pass its holds) | 유효한 답장 | |

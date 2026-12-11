@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "acc8f324980df860"
   "#general":
-    "dc60d6e31ea377f5"
+    "d475311c3a7fb237"
   "#appearance":
     "edcfa9907ae23156"
   "#fonts":
@@ -87,6 +87,9 @@ description: 设置的每个分区里有什么，其中“通用”和“外观�
 - “**版本**”会写出你运行的版本，并可再次打开你看过的每一条发布说明。
   在它下面，Infinitary 会说明你是否已是最新版本，并带有一个按钮，例如“**检查更新**”。
   请参阅[更新和移除 Infinitary](/zh-hans/update-and-remove/)。
+
+在你的组织管理的电脑上，“通用”还会显示“**由你的组织设置**”：组织的策略关闭了什么，以及每项设置来自哪里。
+这些内容无法在应用中更改；请参阅[在你的组织中管理 Infinitary](/zh-hans/manage-in-your-organization/)。
 
 在从别处控制大副的电脑上，“通用”还会列出“**网站登录**”：你在那里[任务的浏览器](/zh-hans/the-crews-browser/#signed-in-sites)中登录过的网站。
 在大副所在的电脑上，它们位于“**机密**”下的“**已登录的网站**”中。

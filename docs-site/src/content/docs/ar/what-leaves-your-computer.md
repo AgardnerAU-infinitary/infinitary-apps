@@ -19,7 +19,7 @@ source:
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
-    "531ca7f17bb1bd2d"
+    "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -131,6 +131,7 @@ description: ما يرسله Infinitary، وإلى أين يذهب، والمف�
 لا يحمل الطلب إلا إصدار التطبيق، ولا شيء عنك أو عن هذا الجهاز أو عن عملك.
 لا يطبّق Infinitary إلا سياسة موقّعة بمفتاح حدّده المسؤول على هذا الجهاز، ويحتفظ بآخر سياسة طبّقها لتبقى سارية ما دام العنوان لا يمكن الوصول إليه.
 تذكر الإعدادات ← **عام** العنوان تحت **مضبوط من مؤسستك**، مع وقت آخر رد منه.
+يضبطه المسؤولون كما تصف [إدارة Infinitary في مؤسستك](/ar/manage-in-your-organization/#serve-the-policy-from-your-own-address).
 
 ## التحقق من التحديثات {#update-checks}
 

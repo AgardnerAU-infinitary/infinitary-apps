@@ -17,6 +17,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | a stronger model | ein stärkeres Modell | |
 | account | Konto | |
 | action (an integration action) | Aktion | |
+| administrative template (Windows) | administrative Vorlage | Windows' own German word; the Group Policy editor's folder is „Administrative Vorlagen“. |
 | agent plugins | Agenten-Plugins | Only the plugins turned on in the person's coding agent; a panel stays "Panel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | KI-gestützter Agent | "KI-Agenten" for AI agents in general. |
 | Allow (secrets approval button) | „Erlauben“ |  |
@@ -56,6 +57,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | commit | Commit | Masculine, as GitHub's German docs say it. |
 | computer | Computer | Every computer, never "Rechner" or "Mac" in a sentence. |
 | concept / finding | Begriff / Erkenntnis | As the card references already say |
+| configuration profile (Mac) | Konfigurationsprofil | As macOS German names it; its settings payload is the „Einstellungs-Payload“. |
 | connection file | Verbindungsdatei | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
 | conversation | Unterhaltung | Replaces session and transcript. |
 | could not start (the Tasks count) | Start gescheitert | "1 Start gescheitert": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps "Konnte nicht starten". |
@@ -95,6 +97,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | forget (a computer, on the phone) | vergessen | Pairs with "Verlassen" for Leave. |
 | Full access | Voller Zugriff | a Crew actions mode |
 | gate (what work passes before it merges) | Kontrolle | Kept apart from "Überprüfungen" and "Review". |
+| Group Policy (Windows) | Gruppenrichtlinie | Windows' own German word. |
 | header (a request header) | Header | Masculine, plural "Header"; only in the custom API form and the usage reporting form. |
 | held (a batch that stopped) | angehalten | "Bündel angehalten", "Seit {since} angehalten"; "pausiert" stays for what a person pauses. |
 | hold (on a task) | zurückhalten | "sobald sie nicht mehr zurückgehalten wird" instead of a noun |
@@ -142,6 +145,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | plan (a task's steps) | Plan | |
 | plan (subscription) | Tarif | Kept apart from a task's "Plan". |
 | Point at | Zeigen auf | The button; in a sentence "zeig darauf". |
+| policy (an organization's managed settings) | Richtlinie | Feminine; "Richtliniendatei", "Richtlinienadresse" as Settings shows it. |
 | polkit authentication agent (Linux, the desktop program that asks for the password) | polkit-Authentifizierungsagent | The technical name Linux guides use; never an AI agent ("KI-Agent"). |
 | port (a computer's SSH port) | Port | Masculine: "seinen Port, falls er nicht 22 ist". |
 | PR #N | PR #N | Stays as is, in mono. |
@@ -180,6 +184,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | saved reset (a provider's, refills the allowance) | gespeicherter Reset | ChatGPT's saved resets for Codex; one is „eingelöst“ (einlösen), by Infinitary only when the person chooses it, through Codex. |
 | Secrets | Geheimnisse | As GitHub's German docs name secrets. |
 | send back (a change out of a batch) | zurückschicken | "Mit Begründung zurückschicken"; the change "geht zurück" to its crewmate. |
+| Set by your organization (Settings → General) | Von deiner Organisation festgelegt |  |
 | Settings | Einstellungen | Plural, so "Die Einstellungen sind offen". |
 | sign-in / sign in | Anmeldung / anmelden | "sich erneut anmelden". |
 | spending budget (a pay-per-use account's own amount per day, week or month) | Ausgabenbudget | "Budget" alone on the button, the row and the task's facts; the crew "teilt ihre Arbeit ein" (paces) to it. |

@@ -1,0 +1,184 @@
+---
+source:
+  start:
+    "b9aff79b75b72acb"
+  "#what-you-can-turn-off":
+    "76b616b8e61f2914"
+  "#download-the-samples":
+    "665023ecec23920c"
+  "#where-the-policy-lives":
+    "02e77818291fbab3"
+  "#on-a-mac":
+    "77341bfb9189d1cb"
+  "#on-windows":
+    "b0150aa7b6ea4162"
+  "#on-linux-or-as-a-file-on-any-computer":
+    "dfbfc48a86d72eba"
+  "#the-strictest-value-wins":
+    "e5dc282e07ab6033"
+  "#serve-the-policy-from-your-own-address":
+    "dfc2cc9c93ac7bb7"
+  "#what-the-address-answers":
+    "e357a208edc3d7fc"
+  "#how-each-computer-reads-it":
+    "191d5d4a4676b70b"
+  "#what-people-see-on-a-managed-computer":
+    "4ef91d6093e6c1c4"
+  "#what-the-switches-leave-out":
+    "526cad75fc76f61d"
+title: Quản lý Infinitary trong tổ chức của bạn
+description: Dành cho quản trị viên. Tắt trình duyệt của thủy thủ đoàn, quyền truy cập từ xa, Chẩn đoán và báo cáo mức sử dụng của riêng một người trên các máy tính bạn quản lý, bằng hồ sơ cấu hình Mac, Chính sách Nhóm của Windows hoặc một tệp chính sách.
+---
+
+Trang này dành cho quản trị viên của các máy tính chạy Infinitary.
+Chính sách bạn đặt sẽ tắt một số phần của Infinitary trên máy tính bạn quản lý, và cả người dùng máy lẫn các dự án nó làm việc đều không thể bật lại.
+Infinitary không cần tài khoản hay máy chủ nào của chúng tôi cho việc này: mỗi máy tính đọc chính sách từ những nơi chỉ quản trị viên mới ghi được.
+
+## Những gì bạn có thể tắt {#what-you-can-turn-off}
+
+Mỗi cài đặt là một công tắc: `true` tắt phần của nó, còn `false`, hoặc bỏ trống, không tắt gì cả.
+
+| Khóa | Những gì `true` tắt |
+| --- | --- |
+| `disableBrowser` | Trình duyệt của thủy thủ đoàn. Không tác vụ nào mở trang web trong trình duyệt riêng của nó, và tác vụ không có thẻ mục **Trình duyệt**. Trình duyệt đang mở sẽ đóng lại. |
+| `disableRemoteAccess` | Mọi kết nối từ hoặc tới thiết bị khác. Điện thoại, máy tính bảng và máy tính khác không thể ghép nối hay kết nối, và Tailscale tích hợp, kết nối qua SSH, bản sao thuyền phó giữ trên máy tính khác cùng thông báo trên điện thoại đều dừng. Chỉ cửa sổ và dòng lệnh của chính máy tính này tới được thuyền phó của nó. |
+| `disableDiagnostics` | Chẩn đoán. Infinitary không giữ và không gửi Chẩn đoán từ máy tính này hay từ các điện thoại đã ghép nối với nó, và quên ID cài đặt cùng các sự kiện đang chờ gửi. |
+| `disableUsageConnection` | Báo cáo mức sử dụng của riêng người dùng. Không thể thêm hay sửa kết nối báo cáo nào trong Cài đặt, và kết nối đã lưu không gửi gì, trong khi **Gỡ bỏ** vẫn còn. Thiết lập báo cáo của công ty trong cài đặt được quản lý của Claude Code không phải kết nối này và vẫn tiếp tục báo cáo. |
+
+Mỗi máy tính đọc chính sách của riêng nó.
+Khi một tác vụ chạy trên một máy tính khác của cùng người đó, nó tuân theo chính sách nghiêm ngặt hơn trong hai máy, nên chính sách trên máy tính nơi thuyền phó ở cũng áp dụng cho công việc nó gửi đi nơi khác.
+Chẩn đoán và kết nối báo cáo mức sử dụng chỉ gửi từ máy tính nơi thuyền phó ở, nên `disableDiagnostics` và `disableUsageConnection` áp dụng tại đó.
+
+Phiên bản Infinitary không biết một khóa sẽ liệt kê khóa đó trong Cài đặt và không tắt gì vì nó.
+
+## Tải các mẫu {#download-the-samples}
+
+Mỗi mẫu đặt cả bốn công tắc thành `true`.
+Xóa một khóa, hoặc đặt nó thành `false`, để giữ phần đó bật.
+
+- [Hồ sơ cấu hình Mac](/policy/infinitary.mobileconfig) (`infinitary.mobileconfig`)
+- [Mẫu quản trị Windows](/policy/Infinitary.admx) (`Infinitary.admx`) và [tệp ngôn ngữ tiếng Anh của nó](/policy/en-US/Infinitary.adml) (`en-US/Infinitary.adml`)
+- [Tệp chính sách](/policy/managed-policy.json) (`managed-policy.json`) và một [tệp địa chỉ chính sách](/policy/managed-policy.d/policy-address.json) cho thư mục `managed-policy.d` của nó
+
+## Chính sách nằm ở đâu {#where-the-policy-lives}
+
+Infinitary đọc mọi nơi dưới đây có chứa chính sách, mỗi lần khởi động và lại trong vòng 30 giây sau khi có thay đổi, không cần khởi động lại.
+Không có gì trong thư mục cá nhân của người dùng hay trong dữ liệu riêng của Infinitary được đọc như chính sách.
+
+| Máy tính | Nơi | Ai ghi |
+| --- | --- | --- |
+| Mac | Hồ sơ cấu hình có phần cài đặt cho `com.getinfinitary.infinitary`, được macOS giữ trong `/Library/Managed Preferences` | Dịch vụ quản lý thiết bị của bạn, hoặc quản trị viên cài hồ sơ |
+| Windows | `HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Infinitary` và `HKEY_CURRENT_USER\SOFTWARE\Policies\Infinitary` | Chính sách Nhóm, hoặc bất kỳ công cụ quản lý nào nhập mẫu quản trị hay đặt giá trị registry |
+| Mac | `managed-policy.json` trong `/Library/Application Support/Infinitary` | Quản trị viên |
+| Windows | `managed-policy.json` trong `C:\ProgramData\Infinitary` | Quản trị viên |
+| Linux | `managed-policy.json` trong `/etc/infinitary` | Quản trị viên |
+
+Bên cạnh `managed-policy.json`, mọi tệp `.json` trong thư mục `managed-policy.d` cũng được đọc, nên bạn có thể thêm chính sách theo từng phần.
+
+### Trên máy Mac {#on-a-mac}
+
+Tải `infinitary.mobileconfig` lên dịch vụ quản lý thiết bị của bạn dưới dạng hồ sơ tùy chỉnh, và gán nó cho các máy Mac bạn quản lý.
+Phần cài đặt của hồ sơ có loại `com.getinfinitary.infinitary`, và các khóa của nó là những khóa ở trên, mỗi khóa là `<true/>` hoặc `<false/>`.
+Để thử trên một máy Mac, hãy mở tệp, rồi phê duyệt nó trong Cài đặt hệ thống → **Cài đặt chung** → **Quản lý thiết bị** bằng mật khẩu quản trị viên.
+Hồ sơ được cài cho một tài khoản chỉ áp dụng cho tài khoản đó.
+
+### Trên Windows {#on-windows}
+
+Sao chép `Infinitary.admx` vào `C:\Windows\PolicyDefinitions` và `Infinitary.adml` vào `C:\Windows\PolicyDefinitions\en-US`, hoặc vào kho trung tâm của miền.
+Khi đó các chính sách xuất hiện dưới **Administrative Templates** → **Infinitary**, ở cả Computer Configuration lẫn User Configuration.
+**Enabled** ghi giá trị `1`, tắt phần của nó, còn **Disabled** ghi `0`, không tắt gì cả.
+Nếu không có các mẫu, hãy tự đặt mỗi khóa dưới dạng `REG_DWORD` có giá trị `1` dưới một trong hai khóa chính sách.
+
+### Trên Linux, hoặc dưới dạng tệp trên bất kỳ máy tính nào {#on-linux-or-as-a-file-on-any-computer}
+
+Đặt `managed-policy.json` vào thư mục dành cho hệ điều hành của máy tính, chẳng hạn trên Linux:
+
+```sh
+sudo mkdir -p /etc/infinitary
+sudo install -m 644 managed-policy.json /etc/infinitary/managed-policy.json
+```
+
+Tệp là một đối tượng JSON gồm các khóa ở trên, mỗi khóa là `true` hoặc `false`.
+Chỉ để quản trị viên ghi được vào thư mục và các tệp trong đó, vì ai xóa được tệp chính sách thì gỡ được chính sách.
+Trên Windows, hãy tự tạo `C:\ProgramData\Infinitary` và chỉ cho người dùng thông thường quyền đọc, vì nếu không, bất kỳ tài khoản nào cũng có thể tạo thư mục đó và sở hữu những gì bên trong.
+
+## Giá trị nghiêm ngặt nhất được áp dụng {#the-strictest-value-wins}
+
+Khi có nhiều nơi cùng đặt một khóa, giá trị nghiêm ngặt nhất được áp dụng: một phần bị tắt khi bất kỳ nơi nào tắt nó.
+Một nơi đặt khóa thành `false` không bao giờ bật lại những gì nơi khác đã tắt, nên cách duy nhất để gỡ một cài đặt là xóa nó khỏi mọi nơi đặt nó.
+
+Một nơi có chứa chính sách nhưng không đọc được trọn vẹn, chẳng hạn một tệp không phải JSON hợp lệ hay một giá trị sai kiểu, được tính là tắt mọi phần.
+Cài đặt nêu tên nơi đó, để bạn thấy cần sửa ở đâu.
+
+## Cung cấp chính sách từ địa chỉ của riêng bạn {#serve-the-policy-from-your-own-address}
+
+Thay vì gửi hồ sơ hay tệp mới mỗi lần, bạn có thể cung cấp chính sách từ một địa chỉ HTTPS của riêng mình, được ký bằng khóa chỉ bạn giữ.
+Một nơi trên máy tính chỉ định địa chỉ bằng ba khóa:
+
+| Khóa | Chứa |
+| --- | --- |
+| `policyAddress` | Địa chỉ, chỉ `https`, không có tên người dùng hay mật khẩu trong đó. |
+| `policyKeys` | Từ một đến bốn khóa công khai Ed25519, dạng base64, được phép ký chính sách. |
+| `policyRefreshMinutes` | Tần suất đọc lại địa chỉ, từ 15 đến 1440 phút; 60 nếu bỏ trống. |
+
+Mỗi mẫu đều có chúng: trong hồ sơ Mac, xóa hai dòng chú thích bao quanh chúng; trên Windows, bật **Read the policy from an address**; với tệp, thêm `policy-address.json` vào `managed-policy.d`.
+Thay địa chỉ và khóa của mẫu bằng của bạn, vì không ai giữ nửa riêng tư của khóa mẫu và chính sách của nó không bao giờ được áp dụng.
+
+### Địa chỉ trả lời gì {#what-the-address-answers}
+
+Địa chỉ trả lời một đối tượng JSON gồm hai giá trị base64: `policy`, chính xác các byte của chính sách, và `signature`, chữ ký Ed25519 của các byte đó.
+Chính sách là một đối tượng JSON chứa `serial`, một số nguyên không bao giờ giảm, thời điểm `expires` tùy chọn, và bất kỳ công tắc nào ở trên:
+
+```json
+{ "serial": 1, "expires": "2027-06-30T00:00:00Z", "disableBrowser": true, "disableRemoteAccess": true }
+```
+
+Để tạo khóa và ký chính sách bằng OpenSSL 3:
+
+```sh
+openssl genpkey -algorithm ed25519 -out policy-signing.pem
+# The value for policyKeys:
+openssl pkey -in policy-signing.pem -pubout -outform DER | base64
+# Sign policy.json exactly as served, and write the answer:
+openssl pkeyutl -sign -inkey policy-signing.pem -rawin -in policy.json -out policy.sig
+printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')" "$(base64 < policy.sig | tr -d '\n')" > answer.json
+```
+
+Cung cấp `answer.json` tại địa chỉ đó, và giữ khóa ký ngoài các máy tính bạn quản lý.
+Ghim thêm khóa thứ hai để chuyển sang khóa mới mà không bị gián đoạn.
+
+### Mỗi máy tính đọc nó thế nào {#how-each-computer-reads-it}
+
+Mỗi máy tính đọc địa chỉ khi Infinitary khởi động, rồi cứ mỗi `policyRefreshMinutes` phút, và yêu cầu không chứa gì nêu tên máy tính hay người dùng.
+Nó kết nối trực tiếp, không qua proxy, và không đi theo chuyển hướng.
+Nó chỉ áp dụng một bản khi một khóa đã ghim xác minh được chữ ký, số serial không thấp hơn bản áp dụng gần nhất và bản đó chưa hết hạn, và nó giữ bản tốt gần nhất, bản này vẫn có hiệu lực khi không kết nối được tới địa chỉ, cho đến thời điểm `expires` của nó.
+Trước bản tốt đầu tiên, và khi câu trả lời bị ký sai, cũ hơn hoặc đã hết hạn, địa chỉ được tính là không đọc được, tức là tắt mọi phần.
+
+Để triển khai theo từng đợt, hãy cho mỗi nhóm máy tính một hồ sơ hoặc tệp chỉ định địa chỉ riêng của nhóm đó.
+
+## Người dùng thấy gì trên máy tính được quản lý {#what-people-see-on-a-managed-computer}
+
+Cài đặt → **Chung** hiển thị **Do tổ chức của bạn đặt**, chỉ trên máy tính bạn quản lý, với một hàng cho mỗi khóa bạn đặt và nơi nó đến từ đó.
+Không có gì ở đó có thể thay đổi trong ứng dụng.
+Một nơi không đọc được, và các khóa hay giá trị mà phiên bản này không biết, đều có một hàng riêng.
+
+<img class="picture-dark" src="/pictures/organization-policy-dark.webp" alt="Cài đặt, Chung, với Do tổ chức của bạn đặt nằm giữa Đặt lại Infinitary và Chia sẻ: Trình duyệt tác vụ và Kết nối từ thiết bị khác đều hiển thị Tắt, từ hồ sơ cấu hình." width="984" height="492" />
+<img class="picture-light" src="/pictures/organization-policy-light.webp" alt="Cài đặt, Chung, với Do tổ chức của bạn đặt nằm giữa Đặt lại Infinitary và Chia sẻ: Trình duyệt tác vụ và Kết nối từ thiết bị khác đều hiển thị Tắt, từ hồ sơ cấu hình." width="984" height="492" />
+
+- Khi trình duyệt của thủy thủ đoàn bị tắt, tác vụ không có thẻ mục **Trình duyệt**, và thủy thủ nào xin trình duyệt sẽ được cho biết tổ chức của bạn đã tắt nó.
+  Các đăng nhập trang web giữ từ trước vẫn được liệt kê trong Cài đặt, và **Gỡ bỏ** vẫn còn.
+- Khi quyền truy cập từ xa bị tắt, Cài đặt → **Thiết bị** cho biết tổ chức của bạn đã tắt nó, và không có cách nào để ghép nối.
+  Các thiết bị đã ghép nối vẫn được liệt kê, và kết nối lại khi chính sách được gỡ, không cần ghép nối lại.
+  iPhone hoặc iPad của người dùng hiển thị máy tính này là ngoài tầm với.
+- Khi Chẩn đoán bị tắt, hàng của nó trong Cài đặt → **Chung** hiển thị **Tắt**, cùng nơi đặt nó, thay cho công tắc.
+- Khi báo cáo mức sử dụng bị tắt, hàng của nó trong Cài đặt → **Trí tuệ** cũng hiển thị **Tắt** như vậy, và chỉ còn **Gỡ bỏ** cho kết nối đã lưu.
+
+Xem [Cài đặt](/vi/settings/#general) để biết phần còn lại của Chung, và [Những gì rời khỏi máy tính của bạn](/vi/what-leaves-your-computer/) để biết mỗi phần gửi gì.
+
+## Những gì các công tắc không bao gồm {#what-the-switches-leave-out}
+
+- Shell của một thủy thủ vẫn có thể chạy lệnh mở trình duyệt mặc định của người dùng, chẳng hạn `open` trên Mac hoặc `xdg-open` trên Linux.
+- Các công cụ tải trang web và tìm kiếm web của chính Claude, và mọi lệnh mạng mà shell của thủy thủ chạy, vẫn hoạt động khi trình duyệt của thủy thủ đoàn bị tắt.
+- Các liên kết và đăng nhập mà người dùng mở vẫn mở trong trình duyệt mặc định của họ.
+- Ứng dụng iPhone và iPad không tự đọc chính sách nào: nó hiển thị máy tính đã tắt quyền truy cập từ xa là ngoài tầm với, mà không nêu tên chính sách.
+- Khi quyền truy cập từ xa bị tắt, máy tính vẫn kết nối tới các nhà cung cấp AI bạn dùng và các máy chủ nơi lưu trữ dự án, và vẫn kiểm tra bản cập nhật.

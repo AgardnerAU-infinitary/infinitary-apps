@@ -319,6 +319,7 @@
         "!tests/helpers/sshServer.ts",
         "!src/core/pi/bedrockConnection.integration.test.ts",
         "!src/core/policy/readPolicy.plist.integration.test.ts",
+        "!src/core/policy/policySamples.plist.integration.test.ts",
         "!src/core/policy/readPolicy.registry.integration.test.ts",
         "!src/core/policy/policyAddress.integration.test.ts",
         "!src/core/pi/customApiCertificates.integration.test.ts",

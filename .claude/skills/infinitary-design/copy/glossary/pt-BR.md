@@ -15,6 +15,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | A phone (the item under Devices) | Um celular |  |
 | a stronger model | um modelo mais forte | |
 | account | conta | |
+| administrative template (Windows) | modelo administrativo | Windows' own Brazilian word; the Group Policy editor's folder is “Modelos Administrativos”. |
 | agent plugins | plugins de agente | Only the plugins turned on in the person's coding agent; a panel stays "painel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agente com IA | "agentes de IA" for AI agents in general. |
 | Allow for this task (secrets approval button) | Permitir nesta tarefa | Lets the same program use the secret again within one task. |
@@ -48,6 +49,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | commit | commit | GitHub's Portuguese docs keep "commit"; masculine. |
 | computer | computador | For every computer, Mac, Linux or Windows. |
 | concept / finding | conceito / constatação | "constatação" keeps the card's "Constatação {id}". |
+| configuration profile (Mac) | perfil de configuração | As macOS and the app's policy row name it; its settings payload is the “payload de ajustes”. |
 | conflict (avoided) | não combina com trabalho mais recente | The keptConflict line says newer work in the project does not fit with it, then "atualizar". |
 | connection (to a server) | conexão | Feminine, so its status agrees: "Pronta", "Verificada", "Pausada". |
 | connection file | arquivo de conexões | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
@@ -87,6 +89,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | Full access | Acesso total | a Crew actions mode |
 | gate | crivo | What work passes before it merges: "passar por um crivo"; never "verificações", which are the checks. |
 | Got it / Done | Entendi / Concluído | |
+| Group Policy (Windows) | Política de Grupo | Windows' own Brazilian word. |
 | header (a request's) | cabeçalho | |
 | held (a batch that stopped) | retido | "Lote retido", "Retido desde as {since}"; the same verb as "a retém" on a merge a rule holds. |
 | hold (on a task) | retenção | "está retida", "quando a retenção acabar"; as in "a retém" for a merge. |
@@ -123,6 +126,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | out of reach | fora de alcance | |
 | Overruled (the Wrapped number) | Corrigidas | |
 | pace (the crew's work, to a budget) | ajustar o ritmo | "ajusta o ritmo da tripulação a um valor que você escolhe". |
+| pair / paired (a device) | parear / pareado | "dispositivos pareados", "sem parear de novo". |
 | panel | painel | |
 | part (of a task) | parte | Feminine: "todas as partes". |
 | passcode (iOS) | código | iOS says "Face ID e Código". |
@@ -131,6 +135,8 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | picture | imagem | |
 | plan | plano | |
 | Point at | Apontar para | The button; "aponte para ela" in a sentence. |
+| policy (an organization's) | política | "a política da sua organização"; the Settings group is **Definido pela sua organização**. |
+| policy address | endereço da política | The HTTPS address an administrator serves a signed policy from. |
 | polkit authentication agent (Linux, the desktop program that asks for the password) | agente de autenticação do polkit | The technical name Linux guides use; never an AI agent. |
 | port (a computer's SSH port) | porta | "a porta, se não for a 22". |
 | PR #N | PR #N | Stays as it is, in mono. |
@@ -156,6 +162,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | rebase merges, merge commits (the host's settings) | mesclagens com rebase, commits de mesclagem | Named only as the settings where the project lives, as GitHub's Portuguese docs say them; the app's own action stays "atualizar". |
 | relay (Infinitary's push relay) | retransmissor do Infinitary | It passes sealed notifications and notes it cannot read; a sealed note is "bilhete lacrado". |
 | released (a task's close) | publicada | Closed through an outside release process. |
+| remote access | acesso remoto | What `disableRemoteAccess` turns off: every connection from or to another device. |
 | Remote Login (macOS's own name) | Login Remoto | macOS's own Brazilian Portuguese name in Sharing. |
 | remote, origin (avoided) | onde o projeto fica | |
 | Remove / Leave (a device) | Remover / Sair | |

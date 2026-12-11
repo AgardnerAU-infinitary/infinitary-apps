@@ -19,7 +19,7 @@ source:
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
-    "531ca7f17bb1bd2d"
+    "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -131,6 +131,7 @@ O Infinitary então pede a política a esse endereço ao iniciar e de novo com a
 O pedido leva a versão do app e nada sobre você, este computador ou seu trabalho.
 O Infinitary só aplica uma política assinada com uma chave que o administrador definiu neste computador, e guarda a última que aplicou para que ela continue valendo enquanto o endereço não puder ser alcançado.
 Ajustes → **Geral** mostra o endereço em **Definido pela sua organização**, com quando ele respondeu pela última vez.
+Os administradores configuram isso como descrito em [Gerenciar o Infinitary na sua organização](/pt-br/manage-in-your-organization/#serve-the-policy-from-your-own-address).
 
 ## Verificações de atualização {#update-checks}
 

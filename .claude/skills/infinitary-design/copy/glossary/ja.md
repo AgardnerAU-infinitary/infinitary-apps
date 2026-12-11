@@ -17,6 +17,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | a stronger model | より強力なモデル | Replaces escalation. |
 | account | アカウント | Standard. |
 | address (of a computer) | アドレス | A computer's SSH address, and a browser page's address. |
+| administrative template (Windows) | 管理用テンプレート | Windows's own Japanese name in the Group Policy editor. |
 | agent plugins | エージェントプラグイン | Only the plugins turned on in the person's coding agent; a panel stays パネル. |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI エージェント | Plain loanword, with a half-width space after AI. |
 | Allow for this task (secrets approval button) | このタスクで許可 | Lets the same program use the secret again within one task. |
@@ -53,6 +54,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | commit | コミット | GitHub Japanese docs. |
 | computer | コンピューター | Every computer alike, with the long-vowel mark. |
 | concept | 概念 | A Knowledge entry, as on cards. |
+| configuration profile (Mac) | 構成プロファイル | As Apple's Japanese and the app's Set by your organization rows name it. |
 | conflict (avoided) | 食い違い | Vocabulary rule: the word conflict is not restored. |
 | connection (between concepts) | つながり | Plain word for a graph link. |
 | connection file | 接続ファイル | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
@@ -96,6 +98,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | forget (a computer, on the phone) | 登録を解除 | Kept apart from 削除 (Remove) and 離脱 (Leave). |
 | Full access | フルアクセス | a Crew actions mode |
 | gate | 関門 | The checks work passes before it merges; ゲート would read as a physical gate. |
+| Group Policy (Windows) | グループ ポリシー | Windows's own Japanese name. |
 | header (an extra request header) | ヘッダー | Long-vowel mark. |
 | held (a batch that stopped) | 保留中 | The same word as a merge a rule holds (保留しています); 一時停止 stays for what a person pauses. |
 | hold (on a task) | 保留 | 「保留が解ける」 for a hold ending. |
@@ -147,6 +150,8 @@ A number placeholder sits directly against its counter with no space (「{count}
 | plan | プラン | Standard billing word. |
 | plugin / extension (avoided) | パネル | Vocabulary rule. |
 | Point at | 指し示す | The button, in dictionary form. |
+| policy (an organization's, set by an administrator) | ポリシー |  |
+| policy address | ポリシーのアドレス | The HTTPS address an administrator serves a signed policy from; the catalog's own label. |
 | polkit authentication agent (Linux, the desktop program that asks for the password) | polkit認証エージェント | The technical name Linux guides use; never an AI agent. |
 | PR #N | PR #N | Kept as the identifier, in mono. |
 | Premium / Hard / Normal / Simple (a task's level), Difficulty | プレミアム / 難しい / 普通 / 簡単, 難易度 | How hard the task is, never a reasoning word. |
@@ -170,6 +175,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | redacted (decision records) | 個人情報を伏せた | Plain phrase; 墨消し and リダクト read as jargon. |
 | Reduce motion (macOS) | 視差効果を減らす | macOS's own Japanese setting name, used only in the path to it. |
 | relay (Infinitary's push relay) | Infinitary の中継サーバー | It passes sealed notifications and notes it cannot read; a sealed note is 「封をしたメッセージ」. |
+| remote access (a managed computer's switch) | リモートアクセス | What disableRemoteAccess turns off. |
 | Remote Login (macOS) | リモートログイン | macOS's own Japanese name in Sharing, quoted as 「リモートログイン」 in sentences. |
 | Remove (a device) | 削除 | At the computer where the first mate lives. |
 | repair (the task repairing a held batch) | 修復 | 「{key} が修復しています」 for the task at work; the change it makes stays 修正. |
@@ -186,6 +192,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Secrets (settings section) | シークレット | The section's own name. |
 | send back (a change out of a batch) | 差し戻す | The usual word for returning work with a reason. |
 | server (a custom API's) | サーバー | Long-vowel mark, as for コンピューター. |
+| Set by your organization | 組織による設定 | Settings → General's heading on a managed computer. |
 | Settings | 設定 | macOS Japanese. |
 | sign-in / sign in | サインイン / サインインする | Apple and GitHub Japanese use サインイン; never トークン or 認証情報. |
 | spending budget (a pay-per-use account's own amount per day, week or month) | 支出予算 | 「予算」 alone on the button, the row and the task's facts; the crew paces its work to it (作業ペースを配分). |

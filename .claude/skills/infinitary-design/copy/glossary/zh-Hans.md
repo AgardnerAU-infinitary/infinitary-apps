@@ -18,6 +18,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | account | 账户 | |
 | address (a server's) | 地址 | |
 | address (of a computer) | 地址 | The address used with SSH; also a browser page's address. |
+| administrative template (Windows) | 管理模板 | Microsoft's own Simplified Chinese name, as Group Policy's “管理模板” node shows it. |
 | agent plugins | 智能体插件 | Only the plugins turned on in the person's coding agent; a panel stays 面板. |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI 智能体 | The same 智能体 as agent plugins. |
 | Allow for this task (secrets approval button) | 在此任务中允许 | Lets the same program use the secret again within one task. |
@@ -53,6 +54,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | commit | 提交 | GitHub's own Simplified Chinese wording. |
 | computer | 电脑 | Every computer, Macs, Linux and Windows alike, instead of machine or device type. |
 | concept | 概念 | A Knowledge entry, as on cards. |
+| configuration profile (Mac) | 配置描述文件 | Apple's own Simplified Chinese name, as Settings → General names a policy's place. |
 | connection (between concepts) | 关联 | A graph link. |
 | connection file | 连接文件 | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
 | conversation | 对话 | Used instead of session or transcript. |
@@ -90,6 +92,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | forget (a computer, on the phone) | 忘记 | Leave stays 离开. |
 | Full access | 完全访问 | a Crew actions mode |
 | gate (the checks work passes before it merges) | 把关 | The same word as the Rigor setting: 不经过任何把关. |
+| Group Policy (Windows) | 组策略 | Microsoft's own Simplified Chinese name. |
 | header (an extra request header) | 请求头 | Short form of 请求标头, as Chinese developer docs say it. |
 | held (a batch that stopped) | 暂缓 | The same word as a merge a rule holds (暂缓了它); 暂停 stays for what a person pauses. |
 | hold (on a task) | 暂缓 | 暂缓结束 for a hold ending. |
@@ -140,6 +143,8 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | plan | 套餐 | A subscription plan, distinct from a task's 计划. |
 | plan (a task's list of steps) | 计划 | |
 | Point at | 指向 | The button and the verb alike. |
+| policy (an organization's, on a managed computer) | 策略 | As Settings → General's “由你的组织设置” names it. |
+| policy address | 策略地址 | The HTTPS address an administrator serves a signed policy from. |
 | polkit authentication agent (Linux, the desktop program that asks for the password) | polkit 身份验证代理 | The technical name Linux guides use; never an AI agent (智能体). |
 | port (a computer's SSH port) | 端口 | |
 | PR #N | PR #N | Kept as is in mono. |
@@ -163,6 +168,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Reasoning | 推理 | Used instead of thinking level or effort. |
 | rebase merges, merge commits (the host's settings) | 变基合并、合并提交 | Named only as the settings where the project lives, in GitHub's own Simplified Chinese wording; the app's own action stays 更新到最新. |
 | redacted (decision records) | 脱敏 | The mainland word for records with personal details stripped. |
+| registry key, registry value (Windows) | 注册表项、注册表值 | Microsoft's own Simplified Chinese names. |
 | relay (Infinitary's push relay) | Infinitary 的中转服务 | It passes sealed notifications and notes it cannot read; a sealed note is 封好的信. |
 | Remote Login (macOS's own name) | 远程登录 | macOS's own Simplified Chinese name in Sharing, quoted as “远程登录” in sentences. |
 | Remove (a device) | 移除 | |
@@ -181,6 +187,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Secrets (the Settings section) | 机密 | |
 | send back (a change out of a batch) | 退回 | |
 | server (a custom API's) | 服务器 | Only for the custom API's server, never for a computer of the person's. |
+| Set by your organization (Settings → General) | 由你的组织设置 | The section a managed computer shows. |
 | Settings | 设置 | |
 | sign-in / sign in | 登录 | Used instead of token, OAuth or credential. |
 | Signed-in sites (Settings → Secrets) | 已登录的网站 | The sites the crew's browser stays signed in to. |

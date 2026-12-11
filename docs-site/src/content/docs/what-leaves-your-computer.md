@@ -100,6 +100,7 @@ Infinitary then asks that address for the policy when it starts and again as oft
 The request carries the app's version and nothing about you, this computer or your work.
 Infinitary applies only a policy signed with a key the administrator set on this computer, and keeps the last one it applied so it still holds while the address cannot be reached.
 Settings → **General** names the address under **Set by your organization**, with when it last answered.
+Administrators set it up as [Manage Infinitary in your organization](/manage-in-your-organization/#serve-the-policy-from-your-own-address) describes.
 
 ## Update checks
 

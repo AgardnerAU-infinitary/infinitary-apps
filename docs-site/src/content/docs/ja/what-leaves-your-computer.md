@@ -19,7 +19,7 @@ source:
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
-    "531ca7f17bb1bd2d"
+    "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -138,6 +138,7 @@ Infinitary は起動時にそのアドレスにポリシーを問い合わせ、
 この問い合わせに含まれるのはアプリのバージョンだけで、あなたやこのコンピュータ、あなたの作業についての情報は含まれません。
 Infinitary は、管理者がこのコンピュータに設定した鍵で署名されたポリシーだけを適用し、最後に適用したものを保持して、アドレスに届かない間もそれを有効にします。
 設定 → **一般** の **組織による設定** に、アドレスと最後に応答があった時刻が表示されます。
+管理者は、[組織で Infinitary を管理する](/ja/manage-in-your-organization/#serve-the-policy-from-your-own-address)の説明に従って設定します。
 
 ## アップデートの確認 {#update-checks}
 

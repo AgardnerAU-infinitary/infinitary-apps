@@ -19,7 +19,7 @@ source:
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
-    "531ca7f17bb1bd2d"
+    "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -137,6 +137,7 @@ OTLP/HTTP로 보내고, **프로토콜**에서 고르면 OTLP/gRPC로 보내요.
 요청에는 앱 버전만 담기고, 당신이나 이 컴퓨터, 당신의 작업에 관한 내용은 담기지 않습니다.
 Infinitary는 관리자가 이 컴퓨터에 설정한 키로 서명된 정책만 적용하며, 마지막으로 적용한 정책을 보관해 주소에 연결할 수 없는 동안에도 유지합니다.
 설정 → **일반**의 **조직에서 설정함** 아래에 주소와 마지막으로 응답한 시각이 표시됩니다.
+관리자는 [조직에서 Infinitary 관리하기](/ko/manage-in-your-organization/#serve-the-policy-from-your-own-address)에 설명된 대로 설정해요.
 
 ## 업데이트 확인 {#update-checks}
 

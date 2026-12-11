@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "acc8f324980df860"
   "#general":
-    "dc60d6e31ea377f5"
+    "d475311c3a7fb237"
   "#appearance":
     "edcfa9907ae23156"
   "#fonts":
@@ -87,6 +87,9 @@ description: 設定的每個部分裡有什麼；這裡說明「一般」和「�
 - **版本** 會寫出你執行的版本，並能再次打開你看過的每一份版本說明。
   在它底下，Infinitary 會說明你是否已經是最新版本，並附上像 **檢查更新** 這樣的按鈕。
   請看 [更新與移除 Infinitary](/zh-hant/update-and-remove/)。
+
+在你的組織管理的電腦上，「一般」還會顯示 **由你的組織設定**：組織的原則關閉了什麼，以及每項設定來自哪裡。
+這些內容無法在 App 中更改；請看 [在你的組織中管理 Infinitary](/zh-hant/manage-in-your-organization/)。
 
 在從別處控制大副的電腦上，「一般」還會列出 **網站登入**：你在那台電腦上的 [任務瀏覽器](/zh-hant/the-crews-browser/#signed-in-sites) 裡登入過的網站。
 在大副所在的電腦上，它們在 **機密** 的 **已登入的網站** 底下。

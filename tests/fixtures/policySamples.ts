@@ -1,0 +1,28 @@
+import { fileURLToPath } from "node:url";
+
+/**
+ * The sample policy files the docs site serves for administrators
+ * (docs/managed-policy.md, "Samples"), laid out as a policy folder:
+ * `managed-policy.json` and its `managed-policy.d/` beside the Mac profile
+ * and the Windows templates.
+ */
+export const SAMPLES = fileURLToPath(new URL("../../docs-site/public/policy/", import.meta.url));
+
+/** The switches every sample sets, as the docs site's guide shows them. */
+export const SAMPLE_SWITCHES = {
+  disableBrowser: true,
+  disableRemoteAccess: true,
+  disableDiagnostics: true,
+  disableUsageConnection: true,
+};
+
+/**
+ * The placeholder policy address the samples name. Its key is an Ed25519
+ * public key whose private key was thrown away, so a sample deployed
+ * unchanged applies no copy and fails closed.
+ */
+export const SAMPLE_SIGNING_KEY = "MCowBQYDK2VwAyEA+vpUobFW79V6TujW69DAlIu1UCCpmFq+V35Huy9OOGA=";
+export const SAMPLE_ADDRESS = {
+  address: "https://policy.example.com/infinitary/policy.json",
+  refreshMinutes: 60,
+};
