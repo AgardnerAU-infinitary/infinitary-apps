@@ -1279,7 +1279,10 @@ Groups, testers and Test Information belong to one App Store Connect record, so 
 Once a release's availability job has passed, its `tag` job tags the release's source commit `phone-v<version>`, such as `phone-v0.24.0`, so a task or watch can wait for a phone build holding its work with the tag expression `^phone-v` (INF-7716's plan, part 4).
 It is the workflow's only job whose token may write, `contents: write`, and `node scripts/phone-release.ts tag` creates only that tag through GitHub's refs API.
 A `check_build` request makes no tag, because its source is the commit it was dispatched from, not the build's.
-A tag already at the same commit passes; one at another commit fails the job naming both, and the first build of a version keeps its tag.
+The first build of a version keeps its tag, and the job never moves or deletes one: a moved tag makes `git fetch --tags` refuse it in every clone that already has it.
+A later build of the same version passes when the tag names its source or a commit on the same line of history, which GitHub's comparison of the two reads as ahead or behind.
+So a rebuild of a version from a later `main` passes and leaves the tag at the first build's commit, and work merged between the two builds waits for the next version's tag.
+A tag at a commit on another line of history, or at something other than a commit, fails the job naming both, and so does an answer the job cannot read.
 Nothing waits on the job, and no desktop release reads the tag: `scripts/resolve-release.sh` lists only `v*` tags.
 
 ## App Store releases
