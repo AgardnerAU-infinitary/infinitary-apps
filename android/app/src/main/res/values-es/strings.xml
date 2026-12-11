@@ -1580,6 +1580,7 @@
     <string name="correctionOfferFromConversation">De tu corrección en la conversación principal.</string>
     <string name="correctionOfferFromTask">De tu corrección en %1$s.</string>
     <string name="correctionOfferKeep">Guardar para este proyecto</string>
+    <string name="correctionOfferKeepWording">Conservar la nueva redacción</string>
     <string name="correctionOfferQuestion">¿Guardar esta instrucción para %1$s?</string>
     <string name="correctionOfferReword">Responde para cambiar la redacción antes de guardarla.</string>
     <string name="correctionOfferTitle">¿Guardar esto para trabajos futuros?</string>

@@ -1337,6 +1337,7 @@ correctionOfferDecline
 correctionOfferFromConversation		
 correctionOfferFromTask	task	
 correctionOfferKeep		
+correctionOfferKeepWording		
 correctionOfferQuestion	project	
 correctionOfferReword		
 correctionOfferTitle		

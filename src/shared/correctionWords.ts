@@ -12,6 +12,10 @@ export const CORRECTION_OFFER_WORDS = {
   get keep() {
     return m.correctionOfferKeep();
   },
+  /** A replacement's keep: it saves new wording for a kept direction, whatever its reach. */
+  get keepWording() {
+    return m.correctionOfferKeepWording();
+  },
   get decline() {
     return m.correctionOfferDecline();
   },

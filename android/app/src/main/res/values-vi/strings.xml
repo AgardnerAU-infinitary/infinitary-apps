@@ -1460,6 +1460,7 @@
     <string name="correctionOfferFromConversation">Từ chỉnh sửa của bạn trong cuộc trò chuyện chính.</string>
     <string name="correctionOfferFromTask">Từ chỉnh sửa của bạn trên %1$s.</string>
     <string name="correctionOfferKeep">Giữ cho dự án này</string>
+    <string name="correctionOfferKeepWording">Giữ cách diễn đạt mới</string>
     <string name="correctionOfferQuestion">Giữ chỉ thị này cho %1$s?</string>
     <string name="correctionOfferReword">Trả lời để đổi cách viết trước khi giữ.</string>
     <string name="correctionOfferTitle">Giữ điều này cho công việc sau này?</string>

@@ -1278,6 +1278,7 @@
 "correctionOfferFromConversation" = "Из вашей поправки в основном разговоре.";
 "correctionOfferFromTask" = "Из вашей поправки в %1$@.";
 "correctionOfferKeep" = "Сохранить для этого проекта";
+"correctionOfferKeepWording" = "Сохранить новую формулировку";
 "correctionOfferQuestion" = "Сохранить эту инструкцию для %1$@?";
 "correctionOfferReword" = "Ответьте, чтобы изменить формулировку перед сохранением.";
 "correctionOfferTitle" = "Сохранить это для будущей работы?";

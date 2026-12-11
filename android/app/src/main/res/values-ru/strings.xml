@@ -1640,6 +1640,7 @@
     <string name="correctionOfferFromConversation">Из вашей поправки в основном разговоре.</string>
     <string name="correctionOfferFromTask">Из вашей поправки в %1$s.</string>
     <string name="correctionOfferKeep">Сохранить для этого проекта</string>
+    <string name="correctionOfferKeepWording">Сохранить новую формулировку</string>
     <string name="correctionOfferQuestion">Сохранить эту инструкцию для %1$s?</string>
     <string name="correctionOfferReword">Ответьте, чтобы изменить формулировку перед сохранением.</string>
     <string name="correctionOfferTitle">Сохранить это для будущей работы?</string>

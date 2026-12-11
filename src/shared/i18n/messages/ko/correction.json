@@ -8,6 +8,7 @@
   "correctionOfferFromConversation": "메인 대화에서 하신 수정에서 왔어요.",
   "correctionOfferFromTask": "{task}에서 하신 수정에서 왔어요.",
   "correctionOfferKeep": "이 프로젝트에 보관",
+  "correctionOfferKeepWording": "새 문구로 바꾸기",
   "correctionOfferQuestion": "이 지시를 {project}에 보관할까요?",
   "correctionOfferReword": "보관하기 전에 문구를 바꾸려면 답장하세요.",
   "correctionOfferTitle": "앞으로의 작업을 위해 보관할까요?",

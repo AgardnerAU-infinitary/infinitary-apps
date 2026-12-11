@@ -1278,6 +1278,7 @@
 "correctionOfferFromConversation" = "Từ chỉnh sửa của bạn trong cuộc trò chuyện chính.";
 "correctionOfferFromTask" = "Từ chỉnh sửa của bạn trên %1$@.";
 "correctionOfferKeep" = "Giữ cho dự án này";
+"correctionOfferKeepWording" = "Giữ cách diễn đạt mới";
 "correctionOfferQuestion" = "Giữ chỉ thị này cho %1$@?";
 "correctionOfferReword" = "Trả lời để đổi cách viết trước khi giữ.";
 "correctionOfferTitle" = "Giữ điều này cho công việc sau này?";

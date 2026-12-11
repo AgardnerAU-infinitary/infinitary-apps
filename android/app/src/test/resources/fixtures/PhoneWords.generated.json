@@ -1322,6 +1322,7 @@
   {"said":{"m":"correctionOfferFromConversation"},"words":"From your correction in the main conversation."},
   {"said":{"m":"correctionOfferFromTask","a":{"task":"‹task›"}},"words":"From your correction on ‹task›."},
   {"said":{"m":"correctionOfferKeep"},"words":"Keep for this project"},
+  {"said":{"m":"correctionOfferKeepWording"},"words":"Keep new wording"},
   {"said":{"m":"correctionOfferQuestion","a":{"project":"‹project›"}},"words":"Keep this instruction for ‹project›?"},
   {"said":{"m":"correctionOfferReword"},"words":"Reply to change the wording before keeping it."},
   {"said":{"m":"correctionOfferTitle"},"words":"Keep this for future work?"},

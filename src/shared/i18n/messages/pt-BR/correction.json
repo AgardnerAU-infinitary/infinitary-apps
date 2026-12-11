@@ -8,6 +8,7 @@
   "correctionOfferFromConversation": "Da sua correção na conversa principal.",
   "correctionOfferFromTask": "Da sua correção em {task}.",
   "correctionOfferKeep": "Guardar para este projeto",
+  "correctionOfferKeepWording": "Manter a nova redação",
   "correctionOfferQuestion": "Guardar esta instrução para {project}?",
   "correctionOfferReword": "Responda para mudar a redação antes de guardá-la.",
   "correctionOfferTitle": "Guardar isto para trabalhos futuros?",

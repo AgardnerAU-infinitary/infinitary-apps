@@ -8,6 +8,7 @@
   "correctionOfferFromConversation": "من تصحيحك في المحادثة الرئيسية.",
   "correctionOfferFromTask": "من تصحيحك في {task}.",
   "correctionOfferKeep": "احفظه لهذا المشروع",
+  "correctionOfferKeepWording": "اعتمد الصياغة الجديدة",
   "correctionOfferQuestion": "هل تحفظ هذه التعليمة لـ {project}؟",
   "correctionOfferReword": "ردّ لتغيير الصياغة قبل حفظها.",
   "correctionOfferTitle": "هل تحفظ هذا للعمل القادم؟",

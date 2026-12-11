@@ -1343,6 +1343,7 @@ object PhoneMessages {
     fun `correctionOfferFromConversation`(): String = PhoneWords.format("correctionOfferFromConversation", listOf())
     fun `correctionOfferFromTask`(`task`: String): String = PhoneWords.format("correctionOfferFromTask", listOf(`task`))
     fun `correctionOfferKeep`(): String = PhoneWords.format("correctionOfferKeep", listOf())
+    fun `correctionOfferKeepWording`(): String = PhoneWords.format("correctionOfferKeepWording", listOf())
     fun `correctionOfferQuestion`(`project`: String): String = PhoneWords.format("correctionOfferQuestion", listOf(`project`))
     fun `correctionOfferReword`(): String = PhoneWords.format("correctionOfferReword", listOf())
     fun `correctionOfferTitle`(): String = PhoneWords.format("correctionOfferTitle", listOf())

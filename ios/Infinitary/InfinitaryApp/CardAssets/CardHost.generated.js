@@ -47309,6 +47309,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Keep for this project`;
   }
+  function correctionOfferKeepWording() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اعتمد الصياغة الجديدة`;
+      case "de":
+        return `Neue Formulierung behalten`;
+      case "es":
+        return `Conservar la nueva redacción`;
+      case "fr":
+        return `Garder la nouvelle formulation`;
+      case "ja":
+        return `新しい文言にする`;
+      case "ko":
+        return `새 문구로 바꾸기`;
+      case "pt-BR":
+        return `Manter a nova redação`;
+      case "ru":
+        return `Сохранить новую формулировку`;
+      case "vi":
+        return `Giữ cách diễn đạt mới`;
+      case "zh-Hans":
+        return `采用新措辞`;
+      case "zh-Hant":
+        return `採用新措辭`;
+      case "en-XA":
+        return `[Ķééþ ñéŵ ŵöŕðîñĝ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Keep new wording‬`;
+    }
+    return `Keep new wording`;
+  }
   function correctionOfferQuestion(input2) {
     const project = input2.project;
     switch (currentLanguage()) {
@@ -199974,6 +200005,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     correctionOfferFromConversation,
     correctionOfferFromTask,
     correctionOfferKeep,
+    correctionOfferKeepWording,
     correctionOfferQuestion,
     correctionOfferReword,
     correctionOfferTitle,
@@ -205675,6 +205707,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "correctionOfferFromConversation": [],
     "correctionOfferFromTask": ["task"],
     "correctionOfferKeep": [],
+    "correctionOfferKeepWording": [],
     "correctionOfferQuestion": ["project"],
     "correctionOfferReword": [],
     "correctionOfferTitle": [],

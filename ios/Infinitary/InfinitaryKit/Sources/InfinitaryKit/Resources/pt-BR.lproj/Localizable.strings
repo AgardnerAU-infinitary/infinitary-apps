@@ -1278,6 +1278,7 @@
 "correctionOfferFromConversation" = "Da sua correção na conversa principal.";
 "correctionOfferFromTask" = "Da sua correção em %1$@.";
 "correctionOfferKeep" = "Guardar para este projeto";
+"correctionOfferKeepWording" = "Manter a nova redação";
 "correctionOfferQuestion" = "Guardar esta instrução para %1$@?";
 "correctionOfferReword" = "Responda para mudar a redação antes de guardá-la.";
 "correctionOfferTitle" = "Guardar isto para trabalhos futuros?";

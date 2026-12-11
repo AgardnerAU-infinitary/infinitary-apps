@@ -8,6 +8,7 @@
   "correctionOfferFromConversation": "Aus deiner Korrektur in der Hauptunterhaltung.",
   "correctionOfferFromTask": "Aus deiner Korrektur zu {task}.",
   "correctionOfferKeep": "Für dieses Projekt behalten",
+  "correctionOfferKeepWording": "Neue Formulierung behalten",
   "correctionOfferQuestion": "Diese Anweisung für {project} behalten?",
   "correctionOfferReword": "Antworte, um die Formulierung vor dem Behalten zu ändern.",
   "correctionOfferTitle": "Für künftige Arbeit behalten?",

@@ -1580,6 +1580,7 @@
     <string name="correctionOfferFromConversation">D’après votre correction dans la conversation principale.</string>
     <string name="correctionOfferFromTask">D’après votre correction sur %1$s.</string>
     <string name="correctionOfferKeep">Garder pour ce projet</string>
+    <string name="correctionOfferKeepWording">Garder la nouvelle formulation</string>
     <string name="correctionOfferQuestion">Garder cette consigne pour %1$s ?</string>
     <string name="correctionOfferReword">Répondez pour changer la formulation avant de la garder.</string>
     <string name="correctionOfferTitle">Garder ceci pour le travail à venir ?</string>

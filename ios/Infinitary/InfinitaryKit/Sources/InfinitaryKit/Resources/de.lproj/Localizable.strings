@@ -1278,6 +1278,7 @@
 "correctionOfferFromConversation" = "Aus deiner Korrektur in der Hauptunterhaltung.";
 "correctionOfferFromTask" = "Aus deiner Korrektur zu %1$@.";
 "correctionOfferKeep" = "Für dieses Projekt behalten";
+"correctionOfferKeepWording" = "Neue Formulierung behalten";
 "correctionOfferQuestion" = "Diese Anweisung für %1$@ behalten?";
 "correctionOfferReword" = "Antworte, um die Formulierung vor dem Behalten zu ändern.";
 "correctionOfferTitle" = "Für künftige Arbeit behalten?";

@@ -1460,6 +1460,7 @@
     <string name="correctionOfferFromConversation">來自你在主要對話中的修正。</string>
     <string name="correctionOfferFromTask">來自你在 %1$s 上的修正。</string>
     <string name="correctionOfferKeep">為此專案保存</string>
+    <string name="correctionOfferKeepWording">採用新措辭</string>
     <string name="correctionOfferQuestion">要為 %1$s 保存這條指示嗎？</string>
     <string name="correctionOfferReword">如需在保存前修改措辭，請回覆。</string>
     <string name="correctionOfferTitle">保存下來供日後的工作使用嗎？</string>

@@ -1343,6 +1343,7 @@ public enum PhoneMessages {
     public static func `correctionOfferFromConversation`() -> String { PhoneWords.format("correctionOfferFromConversation", []) }
     public static func `correctionOfferFromTask`(`task`: String) -> String { PhoneWords.format("correctionOfferFromTask", [`task`]) }
     public static func `correctionOfferKeep`() -> String { PhoneWords.format("correctionOfferKeep", []) }
+    public static func `correctionOfferKeepWording`() -> String { PhoneWords.format("correctionOfferKeepWording", []) }
     public static func `correctionOfferQuestion`(`project`: String) -> String { PhoneWords.format("correctionOfferQuestion", [`project`]) }
     public static func `correctionOfferReword`() -> String { PhoneWords.format("correctionOfferReword", []) }
     public static func `correctionOfferTitle`() -> String { PhoneWords.format("correctionOfferTitle", []) }
@@ -8348,6 +8349,7 @@ extension PhoneWords {
         "correctionOfferFromConversation": [],
         "correctionOfferFromTask": ["task"],
         "correctionOfferKeep": [],
+        "correctionOfferKeepWording": [],
         "correctionOfferQuestion": ["project"],
         "correctionOfferReword": [],
         "correctionOfferTitle": [],

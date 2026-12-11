@@ -1520,6 +1520,7 @@
     <string name="correctionOfferFromConversation">Aus deiner Korrektur in der Hauptunterhaltung.</string>
     <string name="correctionOfferFromTask">Aus deiner Korrektur zu %1$s.</string>
     <string name="correctionOfferKeep">Für dieses Projekt behalten</string>
+    <string name="correctionOfferKeepWording">Neue Formulierung behalten</string>
     <string name="correctionOfferQuestion">Diese Anweisung für %1$s behalten?</string>
     <string name="correctionOfferReword">Antworte, um die Formulierung vor dem Behalten zu ändern.</string>
     <string name="correctionOfferTitle">Für künftige Arbeit behalten?</string>

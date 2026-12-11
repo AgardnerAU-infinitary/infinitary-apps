@@ -1278,6 +1278,7 @@
 "correctionOfferFromConversation" = "From your correction in the main conversation.";
 "correctionOfferFromTask" = "From your correction on %1$@.";
 "correctionOfferKeep" = "Keep for this project";
+"correctionOfferKeepWording" = "Keep new wording";
 "correctionOfferQuestion" = "Keep this instruction for %1$@?";
 "correctionOfferReword" = "Reply to change the wording before keeping it.";
 "correctionOfferTitle" = "Keep this for future work?";

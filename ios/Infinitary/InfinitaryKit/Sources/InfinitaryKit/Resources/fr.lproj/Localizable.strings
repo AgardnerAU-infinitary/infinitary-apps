@@ -1278,6 +1278,7 @@
 "correctionOfferFromConversation" = "D’après votre correction dans la conversation principale.";
 "correctionOfferFromTask" = "D’après votre correction sur %1$@.";
 "correctionOfferKeep" = "Garder pour ce projet";
+"correctionOfferKeepWording" = "Garder la nouvelle formulation";
 "correctionOfferQuestion" = "Garder cette consigne pour %1$@ ?";
 "correctionOfferReword" = "Répondez pour changer la formulation avant de la garder.";
 "correctionOfferTitle" = "Garder ceci pour le travail à venir ?";
