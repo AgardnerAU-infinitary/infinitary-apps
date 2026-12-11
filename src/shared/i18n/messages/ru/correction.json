@@ -12,5 +12,7 @@
   "correctionOfferQuestion": "Сохранить эту инструкцию для {project}?",
   "correctionOfferReword": "Ответьте, чтобы изменить формулировку перед сохранением.",
   "correctionOfferTitle": "Сохранить это для будущей работы?",
+  "correctionOfferUntilDone": "Указание действует сразу и сохраняется, пока {task} не будет выполнена ({title}); тогда приложение его снимет.",
+  "correctionOfferUntilMerges": "Указание действует сразу и сохраняется, пока {task} не будет слита; тогда приложение его снимет.",
   "correctionOfferYourCorrection": "Ваша поправка"
 }

@@ -31,6 +31,13 @@ export function createCorrectionTool(handle: (request: CorrectionCaseRequest) =>
             "On offer, the kept direction from inspect's keptDirections whose wording this replaces, instead of adding a second rule beside it.",
         }),
       ),
+      untilTask: Type.Optional(
+        Type.String({
+          description:
+            // i18n-exempt: served to the first mate, stays English
+            "On offer, the key of the open task whose finish retires the rule: the build, or a waiting task assigned to you that waits for its release or another event.",
+        }),
+      ),
       expectedRevision: Type.Optional(
         // i18n-exempt: a parameter description served only to the first mate's model
         Type.Integer({ description: "On offer, that kept direction's current revision." }),

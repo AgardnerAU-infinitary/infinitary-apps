@@ -12,5 +12,7 @@
   "correctionOfferQuestion": "Guardar esta instrução para {project}?",
   "correctionOfferReword": "Responda para mudar a redação antes de guardá-la.",
   "correctionOfferTitle": "Guardar isto para trabalhos futuros?",
+  "correctionOfferUntilDone": "Ela vale a partir de agora e fica até {task} ser concluída ({title}); então o app a encerra.",
+  "correctionOfferUntilMerges": "Ela vale a partir de agora e fica até {task} ser mesclada; então o app a encerra.",
   "correctionOfferYourCorrection": "Sua correção"
 }

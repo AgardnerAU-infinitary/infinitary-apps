@@ -93,6 +93,7 @@
   "feedDeliveryInPlace": "direkt im Ordner gebaut",
   "feedDeliveryLocal": "lokal zusammengeführt",
   "feedDeliveryPull": "Pull Request",
+  "feedDirectionRetiredAtClose": "Die Vorgabe, die galt, bis diese Aufgabe erledigt war, ist beendet: {text}",
   "feedDiscarded": "Verworfen",
   "feedDiskFilling": "Datenträger füllt sich · {computer}",
   "feedDiskLow": "Wenig freier Speicherplatz · {computer}",

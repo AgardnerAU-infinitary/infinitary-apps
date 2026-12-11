@@ -1,5 +1,6 @@
 import { cardBodyMarkup } from "@shared/cardBodyMarkup";
 import { setCurrentLanguage } from "@shared/i18n/current";
+import type { WorkShape } from "@shared/routingPolicy";
 import { DomUtils, parseDocument } from "htmlparser2";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -181,6 +182,171 @@ describe("independent correction offers", () => {
       scope: h.offer.projectId,
       revision: 1,
     });
+  });
+
+  // The Dec 9 session audit's finding 1, which the captain started: a rule
+  // the captain wants now while its build is pending is offered until a task
+  // is done - the build's merge, or, as the captain's reply on the change
+  // asked ("it needs to be released right?"), a waiting task assigned to the
+  // first mate - and kept only as the offer names it.
+  async function offeredUntilBuild(
+    shape?: WorkShape,
+    title = "Keep the proposed scope unchanged in review",
+  ) {
+    const h = await fixture();
+    const build = seedTask(h.tasks, {
+      id: "build-the-rule",
+      title,
+      status: "running",
+      repoId: h.projects[0]?.id,
+      ...(shape ? { shape } : {}),
+    });
+    const offered = await h.cases.handle({
+      op: "offer",
+      inputId: h.inputId,
+      projectId: h.projects[0]?.id,
+      text: h.text,
+      untilTask: build.key,
+    });
+    const offer = h.consumer.input(h.inputId)?.offer;
+    if (!offer) throw new Error("The offer was not kept.");
+    h.supervisor.cardActions.act(offer.cardId, offer.keepActionId, "chrome");
+    const save = (until?: { task: string; key: string }) =>
+      h.knowledge.directions.change({
+        op: "add",
+        id: offer.directionId,
+        text: offer.text,
+        scope: offer.projectId,
+        ...(until ? { until } : {}),
+        reason: "The captain chose the exact project offer.",
+        heard: { from: "card", card: offer.cardId },
+      });
+    return { h, build, offered, offer, save };
+  }
+
+  it("offers a rule until its build merges, naming the build on the card", async () => {
+    const { h, build, offered, offer } = await offeredUntilBuild();
+    expect(offered).toMatchObject({ direction: { until: { task: build.key } } });
+    expect(offer.until).toEqual({ taskId: build.id, key: build.key });
+    expect(h.cardStore.get(offer.cardId)?.body).toContain(
+      `is kept until <a href="#" data-inf-task="${build.key}">${build.key}</a> merges, when the app retires it.`,
+    );
+  });
+
+  it("offers a rule until a release, naming the waiting task and what it waits for on the card", async () => {
+    const { h, build } = await offeredUntilBuild(
+      { kind: "chore", side_effect: true, side_effect_moment: "tag", doer: "firstmate" },
+      "Wait for a release holding the scope rule",
+    );
+    const offer = h.consumer.input(h.inputId)?.offer;
+    expect(h.cardStore.get(offer?.cardId ?? "")?.body).toContain(
+      `is kept until <a href="#" data-inf-task="${build.key}">${build.key}</a> is done (Wait for a release holding the scope rule), when the app retires it.`,
+    );
+  });
+
+  it("confirms a save naming the offer's build as kept", async () => {
+    const { h, build, save } = await offeredUntilBuild();
+    save({ task: build.id, key: build.key });
+    expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
+      status: "kept",
+      direction: { until: { taskId: build.id, key: build.key } },
+    });
+  });
+
+  it("does not confirm a save that drops the offer's build, then confirms the revise that names it", async () => {
+    const { h, build, offer, save } = await offeredUntilBuild();
+    save();
+    const answer = await h.cases.handle({ op: "recover", inputId: h.inputId });
+    expect(answer).toMatchObject({
+      status: "not-kept",
+      expectedRevision: 1,
+      until: { task: build.key },
+    });
+    h.knowledge.directions.change({
+      op: "revise",
+      id: offer.directionId,
+      text: offer.text,
+      until: { task: build.id, key: build.key },
+      expectedRevision: 1,
+      reason: "The captain chose the exact project offer, until its build.",
+      heard: { from: "card", card: offer.cardId },
+    });
+    expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
+      status: "kept",
+      direction: { revision: 2, until: { taskId: build.id, key: build.key } },
+    });
+  });
+
+  // A replacement offer that names no task keeps no end, so a save that
+  // carries the old direction's task over is repaired, never a stuck Keep.
+  it("repairs a replacement save that keeps the old direction's task, then confirms it cleared", async () => {
+    const h = await fixture();
+    const build = seedTask(h.tasks, {
+      id: "build-the-rule",
+      title: "Keep the proposed scope unchanged in review",
+      status: "running",
+      repoId: h.projects[0]?.id,
+    });
+    const existing = h.knowledge.directions.change({
+      op: "add",
+      scope: h.offer.projectId,
+      text: "Review the original scope.",
+      until: { task: build.id, key: build.key },
+      reason: "An existing project instruction, kept until its build.",
+    });
+    const offered = await h.cases.handle({
+      op: "offer",
+      inputId: h.inputId,
+      projectId: h.offer.projectId,
+      directionId: existing.direction.id,
+      expectedRevision: existing.direction.revision,
+      text: h.text,
+    });
+    expect(offered).toMatchObject({ direction: { until: null } });
+    h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome");
+    const revise = (expectedRevision: number, until?: null) =>
+      h.knowledge.directions.change({
+        op: "revise",
+        id: existing.direction.id,
+        expectedRevision,
+        text: h.text,
+        ...(until === null ? { until } : {}),
+        reason: "The captain kept the replacement wording.",
+        heard: { from: "card", card: h.offer.cardId },
+      });
+    revise(1);
+    expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
+      status: "not-kept",
+      expectedRevision: 2,
+      until: null,
+    });
+    revise(2, null);
+    const kept = await h.cases.handle({ op: "recover", inputId: h.inputId });
+    expect(kept).toMatchObject({ status: "kept", direction: { revision: 3 } });
+    expect(kept).not.toHaveProperty("direction.until");
+  });
+
+  it("refuses an offer until a task that is closed or unknown", async () => {
+    const h = await fixture();
+    await expect(
+      h.cases.handle({
+        op: "offer",
+        inputId: h.inputId,
+        projectId: h.projects[0]?.id,
+        text: h.text,
+        untilTask: "NOPE-1",
+      }),
+    ).rejects.toThrow("No task NOPE-1");
+    const done = seedTask(h.tasks, { id: "done-build", title: "Done", status: "cancelled" });
+    await expect(
+      h.cases.handle({
+        op: "offer",
+        inputId: h.inputId,
+        projectId: h.projects[0]?.id,
+        text: h.text,
+        untilTask: done.key,
+      }),
+    ).rejects.toThrow(`${done.key} is closed`);
   });
 
   it("declines without writing a direction or changing the source gate", async () => {

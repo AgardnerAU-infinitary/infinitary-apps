@@ -105,6 +105,7 @@
   "feedDeliveryInPlace": "بناء في المكان",
   "feedDeliveryLocal": "دمج محلي",
   "feedDeliveryPull": "طلب سحب",
+  "feedDirectionRetiredAtClose": "أُوقف التوجيه الذي بقي حتى اكتمال هذه المهمة: {text}",
   "feedDiscarded": "تم التجاهل",
   "feedDiskFilling": "القرص يمتلئ · {computer}",
   "feedDiskLow": "مساحة القرص منخفضة · {computer}",

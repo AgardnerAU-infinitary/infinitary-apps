@@ -1524,6 +1524,8 @@
     <string name="correctionOfferQuestion">Diese Anweisung für %1$s behalten?</string>
     <string name="correctionOfferReword">Antworte, um die Formulierung vor dem Behalten zu ändern.</string>
     <string name="correctionOfferTitle">Für künftige Arbeit behalten?</string>
+    <string name="correctionOfferUntilDone">Sie gilt ab sofort und bleibt, bis %1$s erledigt ist (%2$s); dann beendet die App sie.</string>
+    <string name="correctionOfferUntilMerges">Sie gilt ab sofort und bleibt, bis %1$s zusammengeführt ist; dann beendet die App sie.</string>
     <string name="correctionOfferYourCorrection">Deine Korrektur</string>
     <string name="crewAPart">Ein Teil</string>
     <string name="crewFirstmateLabel">Erster Offizier – %1$s</string>
@@ -2042,6 +2044,7 @@
     <string name="feedDeliveryInPlace">direkt im Ordner gebaut</string>
     <string name="feedDeliveryLocal">lokal zusammengeführt</string>
     <string name="feedDeliveryPull">Pull Request</string>
+    <string name="feedDirectionRetiredAtClose">Die Vorgabe, die galt, bis diese Aufgabe erledigt war, ist beendet: %1$s</string>
     <string name="feedDiscarded">Verworfen</string>
     <string name="feedDiskFilling">Datenträger füllt sich · %1$s</string>
     <string name="feedDiskLow">Wenig freier Speicherplatz · %1$s</string>

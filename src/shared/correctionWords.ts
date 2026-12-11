@@ -24,6 +24,8 @@ export const CORRECTION_OFFER_WORDS = {
   get fromConversation() {
     return m.correctionOfferFromConversation();
   },
+  untilMerges: (task: string) => m.correctionOfferUntilMerges({ task }),
+  untilDone: (task: string, title: string) => m.correctionOfferUntilDone({ task, title }),
   get reword() {
     return m.correctionOfferReword();
   },

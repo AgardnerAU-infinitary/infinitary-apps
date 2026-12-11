@@ -47667,6 +47667,71 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Keep this for future work?`;
   }
+  function correctionOfferUntilDone(input2) {
+    const task = input2.task;
+    const title = input2.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسري هذه التعليمة الآن وتبقى حتى اكتمال ${task} (${title})، ثم يوقفها التطبيق.`;
+      case "de":
+        return `Sie gilt ab sofort und bleibt, bis ${task} erledigt ist (${title}); dann beendet die App sie.`;
+      case "es":
+        return `Se aplica desde ahora y se mantiene hasta que ${task} esté hecha (${title}); entonces la app la retira.`;
+      case "fr":
+        return `Elle s’applique dès maintenant et reste jusqu’à ce que ${task} soit terminée (${title}), puis l’app la retire.`;
+      case "ja":
+        return `この指示はすぐに適用され、${task} が完了するまで保持されます（${title}）。完了すると、アプリがこの指示を終了します。`;
+      case "ko":
+        return `이 지시는 지금부터 적용되고 ${task}이(가) 완료될 때까지 유지돼요(${title}). 완료되면 앱이 이 지시를 종료해요.`;
+      case "pt-BR":
+        return `Ela vale a partir de agora e fica até ${task} ser concluída (${title}); então o app a encerra.`;
+      case "ru":
+        return `Указание действует сразу и сохраняется, пока ${task} не будет выполнена (${title}); тогда приложение его снимет.`;
+      case "vi":
+        return `Chỉ dẫn áp dụng ngay và được giữ đến khi ${task} hoàn tất (${title}), lúc đó ứng dụng sẽ ngừng dùng nó.`;
+      case "zh-Hans":
+        return `这条指示现在就生效，保留到 ${task} 完成为止（${title}），届时应用会将其停用。`;
+      case "zh-Hant":
+        return `這條指示現在就生效，保留到 ${task} 完成為止（${title}），屆時應用程式會將其停用。`;
+      case "en-XA":
+        return `[Îţ áþþļîéš ñöŵ áñð îš ķéþţ ûñţîļ ${task} îš ðöñé (${title}), ŵĥéñ ţĥé áþþ ŕéţîŕéš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It applies now and is kept until ‬${task}‮ is done (‬${title}‮), when the app retires it.‬`;
+    }
+    return `It applies now and is kept until ${task} is done (${title}), when the app retires it.`;
+  }
+  function correctionOfferUntilMerges(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسري هذه التعليمة الآن وتبقى حتى دمج ${task}، ثم يوقفها التطبيق.`;
+      case "de":
+        return `Sie gilt ab sofort und bleibt, bis ${task} zusammengeführt ist; dann beendet die App sie.`;
+      case "es":
+        return `Se aplica desde ahora y se mantiene hasta que ${task} se fusione; entonces la app la retira.`;
+      case "fr":
+        return `Elle s’applique dès maintenant et reste jusqu’à la fusion de ${task}, puis l’app la retire.`;
+      case "ja":
+        return `この指示はすぐに適用され、${task} がマージされるまで保持されます。マージされると、アプリがこの指示を終了します。`;
+      case "ko":
+        return `이 지시는 지금부터 적용되고 ${task}이(가) 병합될 때까지 유지돼요. 병합되면 앱이 이 지시를 종료해요.`;
+      case "pt-BR":
+        return `Ela vale a partir de agora e fica até ${task} ser mesclada; então o app a encerra.`;
+      case "ru":
+        return `Указание действует сразу и сохраняется, пока ${task} не будет слита; тогда приложение его снимет.`;
+      case "vi":
+        return `Chỉ dẫn áp dụng ngay và được giữ đến khi ${task} được gộp, lúc đó ứng dụng sẽ ngừng dùng nó.`;
+      case "zh-Hans":
+        return `这条指示现在就生效，保留到 ${task} 合并为止，届时应用会将其停用。`;
+      case "zh-Hant":
+        return `這條指示現在就生效，保留到 ${task} 合併為止，屆時應用程式會將其停用。`;
+      case "en-XA":
+        return `[Îţ áþþļîéš ñöŵ áñð îš ķéþţ ûñţîļ ${task} ɱéŕĝéš, ŵĥéñ ţĥé áþþ ŕéţîŕéš îţ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It applies now and is kept until ‬${task}‮ merges, when the app retires it.‬`;
+    }
+    return `It applies now and is kept until ${task} merges, when the app retires it.`;
+  }
   function correctionOfferYourCorrection() {
     switch (currentLanguage()) {
       case "ar":
@@ -63931,6 +63996,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮pull request‬`;
     }
     return `pull request`;
+  }
+  function feedDirectionRetiredAtClose(input2) {
+    const text = input2.text;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُوقف التوجيه الذي بقي حتى اكتمال هذه المهمة: ${text}`;
+      case "de":
+        return `Die Vorgabe, die galt, bis diese Aufgabe erledigt war, ist beendet: ${text}`;
+      case "es":
+        return `La directriz que regía hasta terminar esta tarea queda retirada: ${text}`;
+      case "fr":
+        return `La consigne qui valait jusqu’à la fin de cette tâche est retirée : ${text}`;
+      case "ja":
+        return `このタスクの完了まで保っていた方針を終了しました：${text}`;
+      case "ko":
+        return `이 작업이 끝날 때까지 유지한 지침을 종료했어요: ${text}`;
+      case "pt-BR":
+        return `A diretriz mantida até esta tarefa terminar foi retirada: ${text}`;
+      case "ru":
+        return `Указание, действовавшее до завершения этой задачи, отозвано: ${text}`;
+      case "vi":
+        return `Đã ngừng dùng chỉ dẫn được giữ đến khi việc này xong: ${text}`;
+      case "zh-Hans":
+        return `保留到本任务完成的指引已停用：${text}`;
+      case "zh-Hant":
+        return `保留到本任務完成的指引已停用：${text}`;
+      case "en-XA":
+        return `[Ţĥé ðîŕéçţîöñ ķéþţ ûñţîļ ţĥîš ţášķ ŵáš ðöñé îš ŕéţîŕéð: ${text} ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The direction kept until this task was done is retired: ‬${text}`;
+    }
+    return `The direction kept until this task was done is retired: ${text}`;
   }
   function feedDiscarded() {
     switch (currentLanguage()) {
@@ -200242,6 +200339,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     correctionOfferQuestion,
     correctionOfferReword,
     correctionOfferTitle,
+    correctionOfferUntilDone,
+    correctionOfferUntilMerges,
     correctionOfferYourCorrection,
     crewAPart,
     crewFirstmateLabel,
@@ -200730,6 +200829,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedDeliveryInPlace,
     feedDeliveryLocal,
     feedDeliveryPull,
+    feedDirectionRetiredAtClose,
     feedDiscarded,
     feedDiskFilling,
     feedDiskLow,
@@ -205944,6 +206044,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "correctionOfferQuestion": ["project"],
     "correctionOfferReword": [],
     "correctionOfferTitle": [],
+    "correctionOfferUntilDone": ["task", "title"],
+    "correctionOfferUntilMerges": ["task"],
     "correctionOfferYourCorrection": [],
     "crewAPart": [],
     "crewFirstmateLabel": ["state"],
@@ -206432,6 +206534,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedDeliveryInPlace": [],
     "feedDeliveryLocal": [],
     "feedDeliveryPull": [],
+    "feedDirectionRetiredAtClose": ["text"],
     "feedDiscarded": [],
     "feedDiskFilling": ["computer"],
     "feedDiskLow": ["computer"],
@@ -214332,6 +214435,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** The task's key, for `crewmate-tab` and `standing`. */
     task: string().min(1).max(64).optional()
   });
+  const knowledgeDirectionUntilSchema = object({
+    taskId: string().min(1),
+    key: string().min(1)
+  });
   const knowledgeDirectionRowSchema = object({
     id: string(),
     kind: literal("direction"),
@@ -214343,7 +214450,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     revision: number().int().positive(),
     updatedAt: number(),
     /** Where the captain's words for the current revision were heard; absent when they were not. */
-    heard: knowledgeDirectionHeardSchema.optional()
+    heard: knowledgeDirectionHeardSchema.optional(),
+    /** The task whose finish retires the direction; absent when nothing but a change retires it. */
+    until: knowledgeDirectionUntilSchema.optional()
   });
   const knowledgeDirectionsArgsSchema = knowledgeConceptsArgsSchema;
   discriminatedUnion("state", [
@@ -214372,7 +214481,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         scope: scopeSchema,
         evidence: string(),
         at: number(),
-        heard: knowledgeDirectionHeardSchema.optional()
+        heard: knowledgeDirectionHeardSchema.optional(),
+        until: knowledgeDirectionUntilSchema.optional()
       })
     ),
     page: number().int().nonnegative(),
@@ -214387,6 +214497,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const directionChangeTextSchema = string().min(1).max(4e3);
   const directionChangeReasonSchema = string().min(1).max(400);
   const directionChangeRevisionSchema = number().int().positive().optional();
+  const directionChangeUntilSchema = strictObject({ task: string().trim().min(1).max(64), key: string().min(1).optional() }).nullable().optional();
   discriminatedUnion("op", [
     strictObject({
       op: literal("add"),
@@ -214399,6 +214510,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
        * project's id, read by its crewmates too.
        */
       scope: scopeSchema.optional(),
+      until: directionChangeUntilSchema,
       reason: directionChangeReasonSchema,
       heard: knowledgeDirectionHeardSchema.optional()
     }),
@@ -214408,6 +214520,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       text: directionChangeTextSchema,
       /** A new scope, as add takes it; the id and history stay. Absent keeps the current one. */
       scope: scopeSchema.optional(),
+      until: directionChangeUntilSchema,
       expectedRevision: directionChangeRevisionSchema,
       reason: directionChangeReasonSchema,
       heard: knowledgeDirectionHeardSchema.optional()

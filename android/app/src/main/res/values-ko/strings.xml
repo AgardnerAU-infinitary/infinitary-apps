@@ -1464,6 +1464,8 @@
     <string name="correctionOfferQuestion">이 지시를 %1$s에 보관할까요?</string>
     <string name="correctionOfferReword">보관하기 전에 문구를 바꾸려면 답장하세요.</string>
     <string name="correctionOfferTitle">앞으로의 작업을 위해 보관할까요?</string>
+    <string name="correctionOfferUntilDone">이 지시는 지금부터 적용되고 %1$s이(가) 완료될 때까지 유지돼요(%2$s). 완료되면 앱이 이 지시를 종료해요.</string>
+    <string name="correctionOfferUntilMerges">이 지시는 지금부터 적용되고 %1$s이(가) 병합될 때까지 유지돼요. 병합되면 앱이 이 지시를 종료해요.</string>
     <string name="correctionOfferYourCorrection">내가 한 수정</string>
     <string name="crewAPart">부분</string>
     <string name="crewFirstmateLabel">일등항해사 - %1$s</string>
@@ -1972,6 +1974,7 @@
     <string name="feedDeliveryInPlace">그 자리에서 만듦</string>
     <string name="feedDeliveryLocal">로컬에서 병합</string>
     <string name="feedDeliveryPull">끌어오기 요청</string>
+    <string name="feedDirectionRetiredAtClose">이 작업이 끝날 때까지 유지한 지침을 종료했어요: %1$s</string>
     <string name="feedDiscarded">폐기함</string>
     <string name="feedDiskFilling">디스크가 차고 있음 · %1$s</string>
     <string name="feedDiskLow">디스크 공간 부족 · %1$s</string>

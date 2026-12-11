@@ -12,5 +12,7 @@
   "correctionOfferQuestion": "Garder cette consigne pour {project} ?",
   "correctionOfferReword": "Répondez pour changer la formulation avant de la garder.",
   "correctionOfferTitle": "Garder ceci pour le travail à venir ?",
+  "correctionOfferUntilDone": "Elle s’applique dès maintenant et reste jusqu’à ce que {task} soit terminée ({title}), puis l’app la retire.",
+  "correctionOfferUntilMerges": "Elle s’applique dès maintenant et reste jusqu’à la fusion de {task}, puis l’app la retire.",
   "correctionOfferYourCorrection": "Votre correction"
 }

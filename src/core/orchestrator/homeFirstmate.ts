@@ -40,6 +40,7 @@ import type { RepoRegistry } from "../workspace/repoRegistry";
 import { runningComputerVersions } from "./computerFacts";
 import type { CrewSupervisor } from "./crewSupervisor";
 import { askToConfirmDirections } from "./directionsToConfirm";
+import { DirectionsUntilTask } from "./directionsUntilTask";
 import { FirstmateAgent, type FirstmateAgentOptions } from "./firstmateAgent";
 import { readFirstmateEffort } from "./firstmateEffort";
 import type { Flagship } from "./flagship";
@@ -298,5 +299,12 @@ export function startHomeFirstmate({
     changeProject: (action, value, actor) => projectChanges.request(action, value, actor),
   });
   askToConfirmDirections({ knowledge, inbox, notify: (wake) => firstmate.notifyOp(wake, "agent") });
+  const untilTask = new DirectionsUntilTask({
+    directions: knowledge.directions,
+    tasks,
+    notify: (wake) => firstmate.notifyOp(wake, "agent"),
+  });
+  untilTask.watch(tasks);
+  untilTask.settle();
   return firstmate;
 }

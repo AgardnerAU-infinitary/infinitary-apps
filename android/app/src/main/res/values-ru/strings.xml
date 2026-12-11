@@ -1644,6 +1644,8 @@
     <string name="correctionOfferQuestion">Сохранить эту инструкцию для %1$s?</string>
     <string name="correctionOfferReword">Ответьте, чтобы изменить формулировку перед сохранением.</string>
     <string name="correctionOfferTitle">Сохранить это для будущей работы?</string>
+    <string name="correctionOfferUntilDone">Указание действует сразу и сохраняется, пока %1$s не будет выполнена (%2$s); тогда приложение его снимет.</string>
+    <string name="correctionOfferUntilMerges">Указание действует сразу и сохраняется, пока %1$s не будет слита; тогда приложение его снимет.</string>
     <string name="correctionOfferYourCorrection">Ваша поправка</string>
     <string name="crewAPart">Часть</string>
     <string name="crewFirstmateLabel">Старпом — %1$s</string>
@@ -2182,6 +2184,7 @@
     <string name="feedDeliveryInPlace">собрано прямо в папке</string>
     <string name="feedDeliveryLocal">слито локально</string>
     <string name="feedDeliveryPull">пул-реквест</string>
+    <string name="feedDirectionRetiredAtClose">Указание, действовавшее до завершения этой задачи, отозвано: %1$s</string>
     <string name="feedDiscarded">Отброшена</string>
     <string name="feedDiskFilling">Диск заполняется · %1$s</string>
     <string name="feedDiskLow">Мало места на диске · %1$s</string>

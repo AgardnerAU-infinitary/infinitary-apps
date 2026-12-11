@@ -1282,6 +1282,8 @@
 "correctionOfferQuestion" = "Сохранить эту инструкцию для %1$@?";
 "correctionOfferReword" = "Ответьте, чтобы изменить формулировку перед сохранением.";
 "correctionOfferTitle" = "Сохранить это для будущей работы?";
+"correctionOfferUntilDone" = "Указание действует сразу и сохраняется, пока %1$@ не будет выполнена (%2$@); тогда приложение его снимет.";
+"correctionOfferUntilMerges" = "Указание действует сразу и сохраняется, пока %1$@ не будет слита; тогда приложение его снимет.";
 "correctionOfferYourCorrection" = "Ваша поправка";
 "crewAPart" = "Часть";
 "crewFirstmateLabel" = "Старпом — %1$@";
@@ -1760,6 +1762,7 @@
 "feedDeliveryInPlace" = "собрано прямо в папке";
 "feedDeliveryLocal" = "слито локально";
 "feedDeliveryPull" = "пул-реквест";
+"feedDirectionRetiredAtClose" = "Указание, действовавшее до завершения этой задачи, отозвано: %1$@";
 "feedDiscarded" = "Отброшена";
 "feedDiskFilling" = "Диск заполняется · %1$@";
 "feedDiskLow" = "Мало места на диске · %1$@";

@@ -51,6 +51,7 @@ import {
   type KnowledgeDirectionHeard,
   type KnowledgeDirections,
   knowledgeDirectionChangeSchema,
+  servedUntil,
 } from "./knowledge";
 import { reasoningChoiceSchema, slotSchema } from "./modelSlots";
 import { panelLines } from "./panelActions";
@@ -1099,7 +1100,7 @@ const actionLines = {
     change: "inf:knowledge:direction:set",
     current: "inf:knowledge:directions",
     value: directionValueSchema,
-    line: "Add, revise or retire one of the captain's standing directions on your own judgment of what they want, whatever began the turn: their words, their choice on any card, a click. evidence is the reason its history keeps. add takes text and scope: everywhere (Everywhere: you and every crewmate read it, in every project or none, for how work is done), captain (First mate only: no crewmate reads it, for how you run the work, such as routing, merges and starts) or a project id (you and that project's crewmates). A heard direction is a yes wherever a crewmate reads it. revise takes id and text, and scope to move it, keeping its id and history; widening to everywhere needs from, the captain's own words or click; retire takes id; expectedRevision is optional. from cites where the captain's own words for this change were heard: turn for words they typed this turn, a card's id for their reply or click there, or crewmate-tab or standing with task naming the task; the host checks them and marks the revision heard there, and refuses a citation it cannot find, saving nothing. Leave from out to save on your judgment alone: the revision is not heard, even when an earlier one was, guides work as an instruction, and is no yes.",
+    line: "Add, revise or retire one of the captain's standing directions on your own judgment of what they want, whatever began the turn: their words, their choice on any card, a click. evidence is the reason its history keeps. add takes text and scope: everywhere (Everywhere: you and every crewmate read it, in every project or none, for how work is done), captain (First mate only: no crewmate reads it, for how you run the work, such as routing, merges and starts) or a project id (you and that project's crewmates). A heard direction is a yes wherever a crewmate reads it. revise takes id and text, and scope to move it, keeping its id and history; widening to everywhere needs from, the captain's own words or click; retire takes id; expectedRevision is optional. from cites where the captain's own words for this change were heard: turn for words they typed this turn, a card's id for their reply or click there, or crewmate-tab or standing with task naming the task; the host checks them and marks the revision heard there, and refuses a citation it cannot find, saving nothing. Leave from out to save on your judgment alone: the revision is not heard, even when an earlier one was, guides work as an instruction, and is no yes. until {task: a key} on add or revise keeps a rule the captain wants now only until that open task is done: a change task when its change ships, a side-effect task or one assigned to you by closing done after its own waits (a tag holding a build, an outside event). The app retires it then and tells you if the task closes any other way; a revise without until keeps the current one, and until null clears it.",
     toRequest: (v, _current, _expandHome, evidence) => {
       const { from: _from, task: _task, ...change } = v as Record<string, unknown>;
       return [{ ...change, reason: evidence }];
@@ -1114,6 +1115,7 @@ const actionLines = {
               project: row.scopeName,
               revision: row.revision,
               heard: row.heard ?? false,
+              ...servedUntil(row.until),
               text: row.text,
             })),
             total: read.total,
@@ -1124,7 +1126,9 @@ const actionLines = {
       const { op, direction, wasHeard } = result as KnowledgeDirectionChanged;
       const id = `d:${direction.id}`;
       if (op === "retire") return { id, revision: direction.revision, retired: true };
-      if (direction.heard) return { id, revision: direction.revision, heard: direction.heard };
+      const until = servedUntil(direction.until);
+      if (direction.heard)
+        return { id, revision: direction.revision, heard: direction.heard, ...until };
       const note =
         op === "add"
           ? // i18n-exempt: tool answer served to the first mate, never shown to a person
@@ -1134,7 +1138,7 @@ const actionLines = {
               `Revised ${id} to revision ${direction.revision} without a citation: it dropped heard from the earlier revision, so this revision is not heard from the captain, is no yes, and passes no hold. To mark it heard, revise it citing from.`
             : // i18n-exempt: tool answer served to the first mate, never shown to a person
               `Revised ${id} to revision ${direction.revision} without a citation: it is not heard from the captain, so it is no yes and passes no hold. To mark it heard, revise it citing from.`;
-      return { id, revision: direction.revision, heard: false, note };
+      return { id, revision: direction.revision, heard: false, ...until, note };
     },
     done: (v) => {
       const text = String(v.text);

@@ -7,6 +7,7 @@ import { EVERYWHERE_SCOPE, PRIVATE_SCOPE } from "../knowledge/access";
 import { FIRSTMATE_CARD_PREFIX } from "../orchestrator/cardEmit";
 import { escapeCardText } from "../orchestrator/cardText";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
+import { shipsNothing } from "../orchestrator/directionsUntilTask";
 import { STABLE_CARD_ID_MAX } from "../pi/cardTool";
 import type { EmittedCardInput } from "../session/tools";
 import type { CardStore } from "../storage/cardStore";
@@ -26,6 +27,7 @@ export const correctionCaseRequestSchema = z.object({
   projectId: z.string().optional(),
   text: z.string().optional(),
   directionId: z.string().optional(),
+  untilTask: z.string().optional(),
   expectedRevision: z.number().int().optional(),
   affectedTaskIds: z.array(z.string()).optional(),
   explicitSourceId: z.string().optional(),
@@ -56,6 +58,7 @@ export class CorrectionCases {
             revision: number;
             retired?: boolean;
             heard?: KnowledgeDirectionHeard;
+            until?: { taskId: string; key: string };
           }
         | undefined;
       /**
@@ -248,6 +251,13 @@ export class CorrectionCases {
     if (!reach || !request.text?.trim())
       throw new Error("Identify the intended project and exact wording before offering.");
     if (input.offer?.savedRevision) throw new Error("This offer is already saved.");
+    const untilTask = request.untilTask ? this.options.tasks.resolve(request.untilTask) : undefined;
+    if (request.untilTask && !untilTask)
+      throw new Error(`No task ${request.untilTask}: untilTask names an open task by its key.`);
+    if (untilTask && untilTask.status !== "open" && untilTask.status !== "active")
+      throw new Error(
+        `${untilTask.key} is closed: untilTask names an open task whose finish retires the direction.`,
+      );
     const cardId =
       input.offer?.cardId ??
       `${FIRSTMATE_CARD_PREFIX}${createHash("sha256")
@@ -263,6 +273,7 @@ export class CorrectionCases {
       keepActionId: "keep-project",
       declineActionId: "just-this-time",
       ...(expectedRevision !== undefined ? { expectedRevision } : {}),
+      ...(untilTask ? { until: { taskId: untilTask.id, key: untilTask.key } } : {}),
     };
     const quote =
       typeof input.state.facts.latest_captain_reply === "string"
@@ -285,6 +296,9 @@ export class CorrectionCases {
         current: existing?.text,
         proposed: offer.text,
         quote,
+        until: untilTask
+          ? { key: untilTask.key, doneTitle: shipsNothing(untilTask) ? untilTask.title : undefined }
+          : undefined,
       }),
       actions: [
         { id: offer.declineActionId, label: CORRECTION_OFFER_WORDS.decline, declines: true },
@@ -325,6 +339,13 @@ export class CorrectionCases {
         text: offer.text,
         scope: offer.projectId,
         expectedRevision: offer.expectedRevision,
+        // A replacement that keeps no task must clear the one the direction
+        // waits on: a revise naming no until keeps it (StandingDirections.change).
+        ...(offer.until
+          ? { until: { task: offer.until.key } }
+          : existing?.until
+            ? { until: null }
+            : {}),
       },
     };
   }
@@ -473,16 +494,21 @@ export class CorrectionCases {
       return { status: "not-kept", reason: "The project was removed." };
     const actual = this.options.direction(offer.directionId);
     const expectedNext = offer.expectedRevision === undefined ? 1 : offer.expectedRevision + 1;
+    // A save of the offer's own wording whose task differs from the card's -
+    // dropped, kept from an older revision or another - is, like an unheard
+    // one, repaired by one more revise, never a stuck Keep.
+    const untilDiffers = actual !== undefined && !sameUntil(actual, offer);
+    const untilAnswer = offer.until ? { task: offer.until.key } : null;
     if (
       !offer.savedRevision &&
       actual &&
       actual.retired !== true &&
       actual.text === offer.text &&
       actual.scope === offer.projectId &&
-      !actual.heard &&
+      (untilDiffers || !actual.heard) &&
       (actual.revision === expectedNext || actual.revision === offer.expectedRevision)
     ) {
-      // Advance expectedRevision once so the re-cited revise lands as the next
+      // Advance expectedRevision once so the repairing revise lands as the next
       // revision and sweep's unwritten() knows the heard save is still pending.
       if (offer.expectedRevision !== actual.revision)
         this.save(id, { ...input, offer: { ...offer, expectedRevision: actual.revision } });
@@ -491,8 +517,13 @@ export class CorrectionCases {
         directionId: offer.directionId,
         expectedRevision: actual.revision,
         cardId: offer.cardId,
+        ...(offer.until || untilDiffers ? { until: untilAnswer } : {}),
         // i18n-exempt: tool answer served to the first mate, never shown to a person
-        message: `Revision ${actual.revision} was saved without citing the offer card, so it is not heard from the captain and passes no hold. Revise it with app_change direction using expectedRevision ${actual.revision} and from "${offer.cardId}".`,
+        message: untilDiffers
+          ? offer.until
+            ? `Revision ${actual.revision} was saved without the offer's until, so the direction would never retire. Revise it with app_change direction using expectedRevision ${actual.revision}, until {task: "${offer.until.key}"} and from "${offer.cardId}".`
+            : `Revision ${actual.revision} was saved with an until the offer does not keep. Revise it with app_change direction using expectedRevision ${actual.revision}, until null and from "${offer.cardId}".`
+          : `Revision ${actual.revision} was saved without citing the offer card, so it is not heard from the captain and passes no hold. Revise it with app_change direction using expectedRevision ${actual.revision} and from "${offer.cardId}".`,
       };
     }
     if (
@@ -500,13 +531,17 @@ export class CorrectionCases {
       actual.retired === true ||
       actual.text !== offer.text ||
       actual.scope !== offer.projectId ||
+      !sameUntil(actual, offer) ||
       actual.revision !== expectedNext
     )
       return {
         status: "not-kept",
         directionId: offer.directionId,
         expectedRevision: offer.expectedRevision,
-        message: "Read the direction before retrying. A newer revision must not be overwritten.",
+        ...(offer.until ? { until: { task: offer.until.key } } : {}),
+        message: offer.until
+          ? `Read the direction before retrying. A newer revision must not be overwritten. Save it with until {task: "${offer.until.key}"}, as the offer keeps it.`
+          : "Read the direction before retrying. A newer revision must not be overwritten.",
       };
     if (!offer.savedRevision) {
       const project = this.options.project(offer.projectId);
@@ -556,7 +591,8 @@ export class CorrectionCases {
         current.retired ||
         current.revision !== offer.savedRevision ||
         current.text !== offer.text ||
-        current.scope !== offer.projectId
+        current.scope !== offer.projectId ||
+        !sameUntil(current, offer)
       )
         throw new Error(
           "The direction changed after saving; read its current wording before guiding work.",
@@ -670,19 +706,39 @@ function offerBody(offer: {
   current: string | undefined;
   proposed: string;
   quote: string;
+  until: { key: string; doneTitle: string | undefined } | undefined;
 }): string {
   const words = CORRECTION_OFFER_WORDS;
   const key = offer.taskKey ? escapeCardText(offer.taskKey) : "";
   const source = offer.taskKey
     ? filled(words.fromTask(SLOT), `<a href="#" data-inf-task="${key}">${key}</a>`)
     : escapeCardText(words.fromConversation);
+  const untilLink = offer.until
+    ? `<a href="#" data-inf-task="${escapeCardText(offer.until.key)}">${escapeCardText(offer.until.key)}</a>`
+    : "";
+  const until = !offer.until
+    ? ""
+    : `<p>${filled(
+        offer.until.doneTitle !== undefined
+          ? words.untilDone(SLOT, offer.until.doneTitle)
+          : words.untilMerges(SLOT),
+        untilLink,
+      )}</p>`;
   const wording =
     offer.current === undefined
       ? `<blockquote style="white-space:pre-wrap">${escapeCardText(offer.proposed)}</blockquote>`
       : `<figure data-inf-wording><blockquote data-inf-before>${escapeCardText(offer.current)}</blockquote><blockquote data-inf-after>${escapeCardText(offer.proposed)}</blockquote></figure>`;
   return (
     `<p>${filled(words.question(SLOT), `<strong>${escapeCardText(offer.project)}</strong>`)}</p>` +
-    `<p>${source}</p>${wording}<p>${escapeCardText(words.reword)}</p>` +
+    `<p>${source}</p>${wording}${until}<p>${escapeCardText(words.reword)}</p>` +
     `<details><summary>${escapeCardText(words.yourCorrection)}</summary><p>${escapeCardText(offer.quote)}</p></details>`
   );
+}
+
+/** A saved direction names the task the offer keeps it until, or neither names one. */
+function sameUntil(
+  actual: { until?: { taskId: string } },
+  offer: Pick<CorrectionOffer, "until">,
+): boolean {
+  return actual.until?.taskId === offer.until?.taskId;
 }

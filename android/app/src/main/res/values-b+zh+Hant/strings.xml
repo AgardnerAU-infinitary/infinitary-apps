@@ -1464,6 +1464,8 @@
     <string name="correctionOfferQuestion">要為 %1$s 保存這條指示嗎？</string>
     <string name="correctionOfferReword">如需在保存前修改措辭，請回覆。</string>
     <string name="correctionOfferTitle">保存下來供日後的工作使用嗎？</string>
+    <string name="correctionOfferUntilDone">這條指示現在就生效，保留到 %1$s 完成為止（%2$s），屆時應用程式會將其停用。</string>
+    <string name="correctionOfferUntilMerges">這條指示現在就生效，保留到 %1$s 合併為止，屆時應用程式會將其停用。</string>
     <string name="correctionOfferYourCorrection">你的修正</string>
     <string name="crewAPart">一個部分</string>
     <string name="crewFirstmateLabel">大副 - %1$s</string>
@@ -1972,6 +1974,7 @@
     <string name="feedDeliveryInPlace">就地建置</string>
     <string name="feedDeliveryLocal">本機合併</string>
     <string name="feedDeliveryPull">pull request</string>
+    <string name="feedDirectionRetiredAtClose">保留到本任務完成的指引已停用：%1$s</string>
     <string name="feedDiscarded">已捨棄</string>
     <string name="feedDiskFilling">磁碟空間正在耗盡 · %1$s</string>
     <string name="feedDiskLow">磁碟空間不足 · %1$s</string>

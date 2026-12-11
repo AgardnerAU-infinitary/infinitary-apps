@@ -12,5 +12,7 @@
   "correctionOfferQuestion": "Diese Anweisung für {project} behalten?",
   "correctionOfferReword": "Antworte, um die Formulierung vor dem Behalten zu ändern.",
   "correctionOfferTitle": "Für künftige Arbeit behalten?",
+  "correctionOfferUntilDone": "Sie gilt ab sofort und bleibt, bis {task} erledigt ist ({title}); dann beendet die App sie.",
+  "correctionOfferUntilMerges": "Sie gilt ab sofort und bleibt, bis {task} zusammengeführt ist; dann beendet die App sie.",
   "correctionOfferYourCorrection": "Deine Korrektur"
 }

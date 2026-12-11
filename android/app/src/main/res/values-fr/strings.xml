@@ -1584,6 +1584,8 @@
     <string name="correctionOfferQuestion">Garder cette consigne pour %1$s ?</string>
     <string name="correctionOfferReword">Répondez pour changer la formulation avant de la garder.</string>
     <string name="correctionOfferTitle">Garder ceci pour le travail à venir ?</string>
+    <string name="correctionOfferUntilDone">Elle s’applique dès maintenant et reste jusqu’à ce que %1$s soit terminée (%2$s), puis l’app la retire.</string>
+    <string name="correctionOfferUntilMerges">Elle s’applique dès maintenant et reste jusqu’à la fusion de %1$s, puis l’app la retire.</string>
     <string name="correctionOfferYourCorrection">Votre correction</string>
     <string name="crewAPart">Une partie</string>
     <string name="crewFirstmateLabel">Second – %1$s</string>
@@ -2112,6 +2114,7 @@
     <string name="feedDeliveryInPlace">construit sur place</string>
     <string name="feedDeliveryLocal">fusion locale</string>
     <string name="feedDeliveryPull">demande de tirage</string>
+    <string name="feedDirectionRetiredAtClose">La consigne qui valait jusqu’à la fin de cette tâche est retirée : %1$s</string>
     <string name="feedDiscarded">Abandonnée</string>
     <string name="feedDiskFilling">Le disque se remplit · %1$s</string>
     <string name="feedDiskLow">Peu d’espace disque · %1$s</string>

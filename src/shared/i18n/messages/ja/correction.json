@@ -12,5 +12,7 @@
   "correctionOfferQuestion": "この指示を {project} 用に保存しますか？",
   "correctionOfferReword": "保存する前に文言を変えるには、返信してください。",
   "correctionOfferTitle": "今後の作業のために保存しますか？",
+  "correctionOfferUntilDone": "この指示はすぐに適用され、{task} が完了するまで保持されます（{title}）。完了すると、アプリがこの指示を終了します。",
+  "correctionOfferUntilMerges": "この指示はすぐに適用され、{task} がマージされるまで保持されます。マージされると、アプリがこの指示を終了します。",
   "correctionOfferYourCorrection": "あなたの訂正"
 }

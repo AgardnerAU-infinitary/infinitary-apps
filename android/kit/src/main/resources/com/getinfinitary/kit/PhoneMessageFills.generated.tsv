@@ -1341,6 +1341,8 @@ correctionOfferKeepWording
 correctionOfferQuestion	project	
 correctionOfferReword		
 correctionOfferTitle		
+correctionOfferUntilDone	task,title	
+correctionOfferUntilMerges	task	
 correctionOfferYourCorrection		
 crewAPart		
 crewFirstmateLabel	state	
@@ -1829,6 +1831,7 @@ feedDeliveryBatched
 feedDeliveryInPlace		
 feedDeliveryLocal		
 feedDeliveryPull		
+feedDirectionRetiredAtClose	text	
 feedDiscarded		
 feedDiskFilling	computer	
 feedDiskLow	computer	

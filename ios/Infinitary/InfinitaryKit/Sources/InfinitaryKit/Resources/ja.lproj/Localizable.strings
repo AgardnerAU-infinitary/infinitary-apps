@@ -1282,6 +1282,8 @@
 "correctionOfferQuestion" = "この指示を %1$@ 用に保存しますか？";
 "correctionOfferReword" = "保存する前に文言を変えるには、返信してください。";
 "correctionOfferTitle" = "今後の作業のために保存しますか？";
+"correctionOfferUntilDone" = "この指示はすぐに適用され、%1$@ が完了するまで保持されます（%2$@）。完了すると、アプリがこの指示を終了します。";
+"correctionOfferUntilMerges" = "この指示はすぐに適用され、%1$@ がマージされるまで保持されます。マージされると、アプリがこの指示を終了します。";
 "correctionOfferYourCorrection" = "あなたの訂正";
 "crewAPart" = "パート";
 "crewFirstmateLabel" = "一等航海士 - %1$@";
@@ -1760,6 +1762,7 @@
 "feedDeliveryInPlace" = "その場で作成";
 "feedDeliveryLocal" = "ローカルでマージ";
 "feedDeliveryPull" = "プルリクエスト";
+"feedDirectionRetiredAtClose" = "このタスクの完了まで保っていた方針を終了しました：%1$@";
 "feedDiscarded" = "破棄";
 "feedDiskFilling" = "ディスクの空き容量が減少中 · %1$@";
 "feedDiskLow" = "ディスクの空き容量が不足 · %1$@";

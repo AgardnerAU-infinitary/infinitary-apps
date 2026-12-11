@@ -1282,6 +1282,8 @@
 "correctionOfferQuestion" = "Giữ chỉ thị này cho %1$@?";
 "correctionOfferReword" = "Trả lời để đổi cách viết trước khi giữ.";
 "correctionOfferTitle" = "Giữ điều này cho công việc sau này?";
+"correctionOfferUntilDone" = "Chỉ dẫn áp dụng ngay và được giữ đến khi %1$@ hoàn tất (%2$@), lúc đó ứng dụng sẽ ngừng dùng nó.";
+"correctionOfferUntilMerges" = "Chỉ dẫn áp dụng ngay và được giữ đến khi %1$@ được gộp, lúc đó ứng dụng sẽ ngừng dùng nó.";
 "correctionOfferYourCorrection" = "Chỉnh sửa của bạn";
 "crewAPart" = "Một phần";
 "crewFirstmateLabel" = "Thuyền phó - %1$@";
@@ -1760,6 +1762,7 @@
 "feedDeliveryInPlace" = "xây dựng tại chỗ";
 "feedDeliveryLocal" = "gộp cục bộ";
 "feedDeliveryPull" = "pull request";
+"feedDirectionRetiredAtClose" = "Đã ngừng dùng chỉ dẫn được giữ đến khi việc này xong: %1$@";
 "feedDiscarded" = "Đã hủy bỏ";
 "feedDiskFilling" = "Ổ đĩa sắp đầy · %1$@";
 "feedDiskLow" = "Ổ đĩa gần hết dung lượng · %1$@";

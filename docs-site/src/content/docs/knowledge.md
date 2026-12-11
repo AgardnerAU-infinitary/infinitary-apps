@@ -23,6 +23,10 @@ When you correct your crew in a reply, your first mate may offer, on a card titl
 Choose **Keep for this project** or **Just this time**, or reply on the card to change the wording first.
 When your correction changes a direction you already have, the card shows the current wording beside the proposed wording: the words it removes are struck through and the words it adds are highlighted.
 
+When you want a rule followed now while a task builds it into the app, your first mate can keep it until that work ships: when the task merges, or, when the change reaches you in a release, once a release holds it.
+The app then retires the direction and says so on the task.
+If the work closes without shipping, the direction stays, and your first mate asks whether to keep it.
+
 A direction is for one of these, which says who reads it:
 
 - **Everywhere**: your first mate reads it, and so does every crewmate in every project, including projects you add later.

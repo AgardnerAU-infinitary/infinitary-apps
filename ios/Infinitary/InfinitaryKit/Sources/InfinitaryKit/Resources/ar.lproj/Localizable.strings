@@ -1282,6 +1282,8 @@
 "correctionOfferQuestion" = "هل تحفظ هذه التعليمة لـ %1$@؟";
 "correctionOfferReword" = "ردّ لتغيير الصياغة قبل حفظها.";
 "correctionOfferTitle" = "هل تحفظ هذا للعمل القادم؟";
+"correctionOfferUntilDone" = "تسري هذه التعليمة الآن وتبقى حتى اكتمال %1$@ (%2$@)، ثم يوقفها التطبيق.";
+"correctionOfferUntilMerges" = "تسري هذه التعليمة الآن وتبقى حتى دمج %1$@، ثم يوقفها التطبيق.";
 "correctionOfferYourCorrection" = "تصحيحك";
 "crewAPart" = "جزء";
 "crewFirstmateLabel" = "نائب القبطان - %1$@";
@@ -1760,6 +1762,7 @@
 "feedDeliveryInPlace" = "بناء في المكان";
 "feedDeliveryLocal" = "دمج محلي";
 "feedDeliveryPull" = "طلب سحب";
+"feedDirectionRetiredAtClose" = "أُوقف التوجيه الذي بقي حتى اكتمال هذه المهمة: %1$@";
 "feedDiscarded" = "تم التجاهل";
 "feedDiskFilling" = "القرص يمتلئ · %1$@";
 "feedDiskLow" = "مساحة القرص منخفضة · %1$@";

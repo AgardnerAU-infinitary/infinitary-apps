@@ -12,5 +12,7 @@
   "correctionOfferQuestion": "要為 {project} 保存這條指示嗎？",
   "correctionOfferReword": "如需在保存前修改措辭，請回覆。",
   "correctionOfferTitle": "保存下來供日後的工作使用嗎？",
+  "correctionOfferUntilDone": "這條指示現在就生效，保留到 {task} 完成為止（{title}），屆時應用程式會將其停用。",
+  "correctionOfferUntilMerges": "這條指示現在就生效，保留到 {task} 合併為止，屆時應用程式會將其停用。",
   "correctionOfferYourCorrection": "你的修正"
 }

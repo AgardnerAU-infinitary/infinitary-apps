@@ -1584,6 +1584,8 @@
     <string name="correctionOfferQuestion">Guardar esta instrução para %1$s?</string>
     <string name="correctionOfferReword">Responda para mudar a redação antes de guardá-la.</string>
     <string name="correctionOfferTitle">Guardar isto para trabalhos futuros?</string>
+    <string name="correctionOfferUntilDone">Ela vale a partir de agora e fica até %1$s ser concluída (%2$s); então o app a encerra.</string>
+    <string name="correctionOfferUntilMerges">Ela vale a partir de agora e fica até %1$s ser mesclada; então o app a encerra.</string>
     <string name="correctionOfferYourCorrection">Sua correção</string>
     <string name="crewAPart">Uma parte</string>
     <string name="crewFirstmateLabel">Imediato - %1$s</string>
@@ -2112,6 +2114,7 @@
     <string name="feedDeliveryInPlace">feito no local</string>
     <string name="feedDeliveryLocal">mesclado localmente</string>
     <string name="feedDeliveryPull">solicitação de pull</string>
+    <string name="feedDirectionRetiredAtClose">A diretriz mantida até esta tarefa terminar foi retirada: %1$s</string>
     <string name="feedDiscarded">Descartada</string>
     <string name="feedDiskFilling">O disco está enchendo · %1$s</string>
     <string name="feedDiskLow">Pouco espaço em disco · %1$s</string>

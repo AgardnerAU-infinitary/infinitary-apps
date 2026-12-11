@@ -1524,6 +1524,8 @@
     <string name="correctionOfferQuestion">Keep this instruction for %1$s?</string>
     <string name="correctionOfferReword">Reply to change the wording before keeping it.</string>
     <string name="correctionOfferTitle">Keep this for future work?</string>
+    <string name="correctionOfferUntilDone">It applies now and is kept until %1$s is done (%2$s), when the app retires it.</string>
+    <string name="correctionOfferUntilMerges">It applies now and is kept until %1$s merges, when the app retires it.</string>
     <string name="correctionOfferYourCorrection">Your correction</string>
     <string name="crewAPart">A part</string>
     <string name="crewFirstmateLabel">First mate - %1$s</string>
@@ -2042,6 +2044,7 @@
     <string name="feedDeliveryInPlace">built in place</string>
     <string name="feedDeliveryLocal">merged locally</string>
     <string name="feedDeliveryPull">pull request</string>
+    <string name="feedDirectionRetiredAtClose">The direction kept until this task was done is retired: %1$s</string>
     <string name="feedDiscarded">Discarded</string>
     <string name="feedDiskFilling">Disk filling · %1$s</string>
     <string name="feedDiskLow">Disk low · %1$s</string>

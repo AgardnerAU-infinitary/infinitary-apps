@@ -12,5 +12,7 @@
   "correctionOfferQuestion": "Keep this instruction for {project}?",
   "correctionOfferReword": "Reply to change the wording before keeping it.",
   "correctionOfferTitle": "Keep this for future work?",
+  "correctionOfferUntilDone": "It applies now and is kept until {task} is done ({title}), when the app retires it.",
+  "correctionOfferUntilMerges": "It applies now and is kept until {task} merges, when the app retires it.",
   "correctionOfferYourCorrection": "Your correction"
 }

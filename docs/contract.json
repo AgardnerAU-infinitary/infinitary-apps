@@ -70294,6 +70294,23 @@
                       "required": [
                         "from"
                       ]
+                    },
+                    "until": {
+                      "type": "object",
+                      "properties": {
+                        "taskId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "key": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "taskId",
+                        "key"
+                      ]
                     }
                   },
                   "required": [
@@ -70457,6 +70474,23 @@
                       "from"
                     ]
                   },
+                  "until": {
+                    "type": "object",
+                    "properties": {
+                      "taskId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "key": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "taskId",
+                      "key"
+                    ]
+                  },
                   "retired": {
                     "type": "boolean"
                   },
@@ -70528,6 +70562,23 @@
                           },
                           "required": [
                             "from"
+                          ]
+                        },
+                        "until": {
+                          "type": "object",
+                          "properties": {
+                            "taskId": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "key": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "taskId",
+                            "key"
                           ]
                         }
                       },
@@ -70636,6 +70687,31 @@
                     "minLength": 1,
                     "maxLength": 64
                   },
+                  "until": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "task": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "key": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "task"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "reason": {
                     "type": "string",
                     "minLength": 1,
@@ -70702,6 +70778,31 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 64
+                  },
+                  "until": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "task": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "key": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "task"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "expectedRevision": {
                     "type": "integer",
@@ -70904,6 +71005,23 @@
                 },
                 "required": [
                   "from"
+                ]
+              },
+              "until": {
+                "type": "object",
+                "properties": {
+                  "taskId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "key": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "taskId",
+                  "key"
                 ]
               }
             },

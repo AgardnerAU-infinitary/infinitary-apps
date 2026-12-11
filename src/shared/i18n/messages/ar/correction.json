@@ -12,5 +12,7 @@
   "correctionOfferQuestion": "هل تحفظ هذه التعليمة لـ {project}؟",
   "correctionOfferReword": "ردّ لتغيير الصياغة قبل حفظها.",
   "correctionOfferTitle": "هل تحفظ هذا للعمل القادم؟",
+  "correctionOfferUntilDone": "تسري هذه التعليمة الآن وتبقى حتى اكتمال {task} ({title})، ثم يوقفها التطبيق.",
+  "correctionOfferUntilMerges": "تسري هذه التعليمة الآن وتبقى حتى دمج {task}، ثم يوقفها التطبيق.",
   "correctionOfferYourCorrection": "تصحيحك"
 }

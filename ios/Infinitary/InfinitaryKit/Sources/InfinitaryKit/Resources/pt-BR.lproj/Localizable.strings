@@ -1282,6 +1282,8 @@
 "correctionOfferQuestion" = "Guardar esta instrução para %1$@?";
 "correctionOfferReword" = "Responda para mudar a redação antes de guardá-la.";
 "correctionOfferTitle" = "Guardar isto para trabalhos futuros?";
+"correctionOfferUntilDone" = "Ela vale a partir de agora e fica até %1$@ ser concluída (%2$@); então o app a encerra.";
+"correctionOfferUntilMerges" = "Ela vale a partir de agora e fica até %1$@ ser mesclada; então o app a encerra.";
 "correctionOfferYourCorrection" = "Sua correção";
 "crewAPart" = "Uma parte";
 "crewFirstmateLabel" = "Imediato - %1$@";
@@ -1760,6 +1762,7 @@
 "feedDeliveryInPlace" = "feito no local";
 "feedDeliveryLocal" = "mesclado localmente";
 "feedDeliveryPull" = "solicitação de pull";
+"feedDirectionRetiredAtClose" = "A diretriz mantida até esta tarefa terminar foi retirada: %1$@";
 "feedDiscarded" = "Descartada";
 "feedDiskFilling" = "O disco está enchendo · %1$@";
 "feedDiskLow" = "Pouco espaço em disco · %1$@";

@@ -1282,6 +1282,8 @@
 "correctionOfferQuestion" = "이 지시를 %1$@에 보관할까요?";
 "correctionOfferReword" = "보관하기 전에 문구를 바꾸려면 답장하세요.";
 "correctionOfferTitle" = "앞으로의 작업을 위해 보관할까요?";
+"correctionOfferUntilDone" = "이 지시는 지금부터 적용되고 %1$@이(가) 완료될 때까지 유지돼요(%2$@). 완료되면 앱이 이 지시를 종료해요.";
+"correctionOfferUntilMerges" = "이 지시는 지금부터 적용되고 %1$@이(가) 병합될 때까지 유지돼요. 병합되면 앱이 이 지시를 종료해요.";
 "correctionOfferYourCorrection" = "내가 한 수정";
 "crewAPart" = "부분";
 "crewFirstmateLabel" = "일등항해사 - %1$@";
@@ -1760,6 +1762,7 @@
 "feedDeliveryInPlace" = "그 자리에서 만듦";
 "feedDeliveryLocal" = "로컬에서 병합";
 "feedDeliveryPull" = "끌어오기 요청";
+"feedDirectionRetiredAtClose" = "이 작업이 끝날 때까지 유지한 지침을 종료했어요: %1$@";
 "feedDiscarded" = "폐기함";
 "feedDiskFilling" = "디스크가 차고 있음 · %1$@";
 "feedDiskLow" = "디스크 공간 부족 · %1$@";

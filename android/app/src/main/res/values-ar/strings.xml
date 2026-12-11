@@ -1764,6 +1764,8 @@
     <string name="correctionOfferQuestion">هل تحفظ هذه التعليمة لـ %1$s؟</string>
     <string name="correctionOfferReword">ردّ لتغيير الصياغة قبل حفظها.</string>
     <string name="correctionOfferTitle">هل تحفظ هذا للعمل القادم؟</string>
+    <string name="correctionOfferUntilDone">تسري هذه التعليمة الآن وتبقى حتى اكتمال %1$s (%2$s)، ثم يوقفها التطبيق.</string>
+    <string name="correctionOfferUntilMerges">تسري هذه التعليمة الآن وتبقى حتى دمج %1$s، ثم يوقفها التطبيق.</string>
     <string name="correctionOfferYourCorrection">تصحيحك</string>
     <string name="crewAPart">جزء</string>
     <string name="crewFirstmateLabel">نائب القبطان - %1$s</string>
@@ -2322,6 +2324,7 @@
     <string name="feedDeliveryInPlace">بناء في المكان</string>
     <string name="feedDeliveryLocal">دمج محلي</string>
     <string name="feedDeliveryPull">طلب سحب</string>
+    <string name="feedDirectionRetiredAtClose">أُوقف التوجيه الذي بقي حتى اكتمال هذه المهمة: %1$s</string>
     <string name="feedDiscarded">تم التجاهل</string>
     <string name="feedDiskFilling">القرص يمتلئ · %1$s</string>
     <string name="feedDiskLow">مساحة القرص منخفضة · %1$s</string>
