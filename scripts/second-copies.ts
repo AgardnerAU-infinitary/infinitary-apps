@@ -22,6 +22,12 @@
  *             a place-named copy of an export (`noModelHere`, `noModelThere`).
  *             The last three hold today's counts as a baseline and refuse only
  *             a rise, so a change that removes one still passes.
+ *   shapes    per area that has one shape every computer reports (accounts, a
+ *             task's working copy, the administrator's policy), the lines
+ *             outside the adapter folders that read one of its stores directly
+ *             instead of its shape through the computer port. The ledger names
+ *             each area's stores and holds each read that stands for a listed
+ *             reason; a read it does not hold fails, and a count only falls.
  *
  * The data is `scripts/second-copies-ledger.ts`; this file only keeps it and
  * the code in step. Whether a difference rests on a listed reason is a
@@ -50,6 +56,7 @@ export const PARTS = [
   "accounts-readers",
   "session-proxy",
   "policy-shape",
+  "copy-shape",
   "older-waits",
   "secrets-there",
   "guard-shapes",
@@ -83,6 +90,18 @@ export type Ledger = {
   twins?: Record<string, Slice[]>;
   /** `<path>`: a file whose `placed` or `elsewhere` is an ordinary word (a placed picture, code in another project), and what it means there. */
   wordsOnly?: Record<string, string>;
+  /** Per area that has one shape every computer reports, its stores and the direct reads of them that stand. */
+  shapes?: Record<string, AreaShape>;
+};
+
+/** An area's one shape (docs/helper.md, "A new feature") and the stores a rule outside the adapters must not read. */
+export type AreaShape = {
+  /** Where the shape is read: the port side and its builder, for the message that refuses a read. */
+  shape: string;
+  /** Per store, its name and the regular expression (source text) a line of code reads it by. */
+  stores: Record<string, string>;
+  /** Per file, the reads of the area's stores that stand or are merged by a part; a count only falls. */
+  reads: Record<string, Slice[]>;
 };
 
 /** The three readings that hold a baseline and refuse only a rise. */
@@ -253,6 +272,8 @@ export type Tree = {
   twins: Record<string, string[]>;
   /** Per exported name, the files that export it. */
   exports: Record<string, string[]>;
+  /** Every file the tree was made from, the ones the code reads. */
+  paths: string[];
   /** A file's text, or undefined when it is gone. */
   read(path: string): string | undefined;
 };
@@ -278,7 +299,7 @@ export function treeOf(paths: readonly string[], read: (path: string) => string 
   }
   const twins: Record<string, string[]> = {};
   for (const { stem, path } of twinsOf(exports)) (twins[path] ??= []).push(stem);
-  return { branches, flags, names, twins, exports, read };
+  return { branches, flags, names, twins, exports, paths: paths.filter(readsFile), read };
 }
 
 /** The tree at `root`, in its tracked files and in new ones git does not ignore. */
@@ -307,8 +328,12 @@ const ownerProblem = (where: string, owner: Owner): string | undefined => {
 };
 
 /** What `part` merges across the whole ledger, so a split carrying a part's branches to a new file keeps its total. */
-const merged = (ledger: Ledger, part: Part): number =>
-  [ledger.branches, ...BASELINES.map((kind) => ledger[kind] ?? {})]
+const merged = (ledger: Ledger, part: Part, shapes: boolean): number =>
+  [
+    ledger.branches,
+    ...BASELINES.map((kind) => ledger[kind] ?? {}),
+    ...(shapes ? Object.values(ledger.shapes ?? {}).map((area) => area.reads) : []),
+  ]
     .flatMap((slices) => Object.values(slices))
     .flat()
     .reduce((sum, slice) => sum + ("merges" in slice && slice.merges === part ? slice.count : 0), 0);
@@ -374,6 +399,59 @@ const BASELINE_WORDS: Record<Baseline, { what: string; fix: string }> = {
     fix: "write the rule once and take the computer as a parameter",
   },
 };
+
+/**
+ * The lines of a file that read one of an area's stores directly, 1-based,
+ * with the store each reads. Comments and the contents of strings count for
+ * nothing, so a sentence that names a store is no read.
+ */
+export function storeReadsIn(text: string, stores: Record<string, string>): { line: number; store: string }[] {
+  const patterns = Object.entries(stores).map(([store, source]) => ({ store, pattern: new RegExp(source) }));
+  const reads: { line: number; store: string }[] = [];
+  withoutComments(text)
+    .split("\n")
+    .map(withoutStrings)
+    .forEach((line, index) => {
+      const hit = patterns.find(({ pattern }) => pattern.test(line));
+      if (hit) reads.push({ line: index + 1, store: hit.store });
+    });
+  return reads;
+}
+
+/**
+ * The reads of an area's stores outside the adapter folders that the ledger
+ * does not hold: a rule reads the area's shape through the computer port, and
+ * a read of the store itself stands only with a listed reason. Like the
+ * baseline readings, a file may keep its count or lose some.
+ */
+function shapeProblems(tree: Tree, ledger: Ledger): string[] {
+  const problems: string[] = [];
+  for (const [area, { shape, stores, reads }] of Object.entries(ledger.shapes ?? {})) {
+    for (const path of tree.paths.filter(outsideAdapters)) {
+      const found = storeReadsIn(tree.read(path) ?? "", stores);
+      const total = (reads[path] ?? []).reduce((sum, slice) => sum + slice.count, 0);
+      if (found.length <= total) continue;
+      problems.push(
+        `${path}:${found.map((read) => read.line).join(",")}: ${found.length} direct reads of the ${area} stores (${[...new Set(found.map((read) => read.store))].join(", ")}), ${total} in the ledger's shapes.${area}; read the fact from its shape instead (${shape}) so it reaches every computer, or add to shapes.${area}.reads[${JSON.stringify(path)}] in scripts/second-copies-ledger.ts a slice that stands with a listed reason (the file then holds ${found.length}): { stands: "<reason>", why: "<why>", count: ${found.length - total} } ${POINTER}`,
+      );
+    }
+    for (const [path, slices] of Object.entries(reads))
+      slices.forEach((slice, index) => {
+        const where = `scripts/second-copies-ledger.ts: shapes.${area}.reads ${path} slice ${index + 1}`;
+        const wrong = ownerProblem(where, slice);
+        if (wrong) problems.push(wrong);
+        if (!Number.isInteger(slice.count) || slice.count < 1) problems.push(`${where} counts ${slice.count}; a slice counts one or more`);
+      });
+    for (const [store, source] of Object.entries(stores)) {
+      try {
+        new RegExp(source);
+      } catch {
+        problems.push(`scripts/second-copies-ledger.ts: shapes.${area} store ${store} is not a regular expression`);
+      }
+    }
+  }
+  return problems;
+}
 
 const namesAComputerCompared = (tree: Tree, path: string): boolean => {
   const lines = withoutComments(tree.read(path) ?? "").split("\n");
@@ -446,13 +524,14 @@ export function ledgerProblems(tree: Tree, ledger: Ledger, base: Ledger | null):
     });
   }
   problems.push(...baselineProblems(tree, ledger));
-  // A base without the baseline readings is the one this change grows from: it sets the baseline, so
+  problems.push(...shapeProblems(tree, ledger));
+  // A base without the shapes' reads sets them the same way. A base without the baseline readings is the one this change grows from: it sets the baseline, so
   // the parts it names for the first time start from today's counts rather than from none.
   if (base?.flags)
     for (const part of PARTS)
-      if (merged(ledger, part) > merged(base, part))
+      if (merged(ledger, part, Boolean(base.shapes)) > merged(base, part, Boolean(base.shapes)))
         problems.push(
-          `scripts/second-copies-ledger.ts: slices ${part} merges hold ${merged(ledger, part)} branches, ${merged(base, part)} on the base; they only fall, so a new branch stands with a listed reason ${POINTER}`,
+          `scripts/second-copies-ledger.ts: slices ${part} merges hold ${merged(ledger, part, Boolean(base.shapes))} branches, ${merged(base, part, Boolean(base.shapes))} on the base; they only fall, so a new branch stands with a listed reason ${POINTER}`,
         );
 
   const sides = new Set<string>();
@@ -522,11 +601,16 @@ async function main(argv: string[]): Promise<number> {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const tree = readTree(root);
   if (argv.includes("--list")) {
+    const LEDGER_AT_LIST = ((await import("./second-copies-ledger.ts")) as { LEDGER: Ledger }).LEDGER;
     for (const [path, lines] of Object.entries(tree.branches))
       for (const line of lines) console.log(`${path}:${line}: ${tree.read(path)?.split("\n")[line - 1]?.trim()}`);
     for (const kind of ["flags", "names"] as const)
       for (const [path, lines] of Object.entries(tree[kind]))
         for (const line of lines) console.log(`${kind} ${path}:${line}: ${tree.read(path)?.split("\n")[line - 1]?.trim()}`);
+    for (const [area, { stores }] of Object.entries(LEDGER_AT_LIST.shapes ?? {}))
+      for (const path of tree.paths.filter(outsideAdapters))
+        for (const { line, store } of storeReadsIn(tree.read(path) ?? "", stores))
+          console.log(`shape ${area} ${store} ${path}:${line}: ${tree.read(path)?.split("\n")[line - 1]?.trim()}`);
     for (const [path, stems] of Object.entries(tree.twins)) console.log(`twins ${path}: ${stems.join(", ")}`);
     return 0;
   }
@@ -552,6 +636,11 @@ async function main(argv: string[]): Promise<number> {
     Object.values(LEDGER[kind] ?? {})
       .flat()
       .reduce((sum, slice) => sum + slice.count, 0);
+  const reads = Object.values(LEDGER.shapes ?? {}).reduce(
+    (sum, area) => sum + Object.values(area.reads).flat().reduce((total, slice) => total + slice.count, 0),
+    0,
+  );
+  console.log(`second-copies: ${reads} direct reads of a shape's stores stand; a new one reads the shape through the computer port`);
   console.log(`second-copies: baselines hold ${held("flags")} derived-flag uses, ${held("names")} place names and ${held("twins")} Here and There twins; they refuse only a rise`);
   return 0;
 }

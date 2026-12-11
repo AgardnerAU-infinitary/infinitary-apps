@@ -22,6 +22,10 @@ const TOOLS_THERE = "a session's tools are built on the computer that runs it; a
 const RUNS_ON_NULL = "a project's Runs on keeps null for this Mac, so a choice naming this Mac is turned into the record's null";
 const HANDS_IN_ADAPTER = "the home hands each area the adapter that reaches a computer that runs work, so its wiring names that adapter to tell it from this Mac's own";
 const NULL_IS_HOME = "a saved or reported computer id of null is this Mac, the one record's way of naming the home";
+const SETTINGS_ROWS = "Settings and the channels it reads draw the home's own rows, which are this computer's own and not a reading of another's";
+const OWN_WIRING = "the home's own wiring hands its own store to the part that serves it, before the shape is built from it";
+const FOLDER_RECORD = "the task record keeps the folder of its working copy, which the home reads to reach it or to tell its task apart";
+const OWN_POLICY = "this computer's own surface applies its own administrator's policy where the surface is built";
 const DEVICES = "Settings, Devices acts on one named computer: its setup, update or move";
 
 export const LEDGER: Ledger = {
@@ -403,5 +407,98 @@ export const LEDGER: Ledger = {
     "src/renderer/src/character/crew/CrewOrbit.tsx": "`data-placed` marks a drawn layer",
     "src/renderer/src/settings/DeviceTopology.tsx": "`placed` is where a tile is drawn on the topology canvas",
     "src/shared/dependencyVisual.ts": "`placed` is the set of tasks already laid out",
+  },
+  /**
+   * The stores of each area that has one shape every computer reports, and the reads of them outside the
+   * adapter folders that stand or that a part merges (docs/helper.md, "A new feature"). A line that reads a
+   * store the ledger does not hold reads the shape through the computer port instead.
+   */
+  shapes: {
+    accounts: {
+      shape: "the account and allowance shape every computer reports (`ComputerSignIns`, built by `signInsReport`), read through the port's `signIns` side",
+      stores: {
+        "account vault": String.raw`\b(?:vault|accountVault)\.(?:views|customViews|availableModelsByAccount)\(`,
+        "allowance reading": String.raw`\bquota\.latest\(`,
+      },
+      reads: {
+        "src/core/dispatcher.ts": [stands("owns", SETTINGS_ROWS, 4)],
+        "src/core/dispatcher/signInActions.ts": [stands("owns", OWN_WIRING, 1)],
+        "src/core/firstLaunch.ts": [stands("owns", OWN_WIRING, 1)],
+        "src/core/index.ts": [stands("owns", OWN_WIRING, 1)],
+        "src/core/orchestrator/flagship.ts": [merges("accounts-readers", 1)],
+        "src/core/quota/homeCredits.ts": [merges("accounts-readers", 2)],
+        "src/core/quota/homeQuota.ts": [merges("accounts-readers", 6)],
+        "src/core/routing/accountRouter.ts": [merges("accounts-shape", 3)],
+        "src/core/routing/homeRouting.ts": [merges("accounts-shape", 2)],
+        "src/core/routing/modelNews.ts": [merges("accounts-readers", 1)],
+        "src/core/routing/router.ts": [merges("accounts-shape", 2)],
+        "src/core/services.ts": [stands("owns", OWN_WIRING, 3)],
+      },
+    },
+    copies: {
+      shape: "a task's working copy shape (`CopyShape`, built by `copyShapeOf`), read through the port's `copies` side",
+      stores: {
+        "worktree folder": String.raw`\b(?:worktreeDir|worktreePath)\b`,
+      },
+      reads: {
+        "src/core/browser/homeTaskBrowsers.ts": [stands("one record", FOLDER_RECORD, 1)],
+        "src/core/homeProjects.ts": [stands("one record", FOLDER_RECORD, 1)],
+        "src/core/integrations/savedOutsideData.ts": [stands("one record", FOLDER_RECORD, 1)],
+        "src/core/observe/transcriptSource.ts": [stands("one record", FOLDER_RECORD, 1)],
+        "src/core/orchestrator/cardBrowserActions.ts": [stands("one record", FOLDER_RECORD, 1)],
+        "src/core/orchestrator/changeContext.ts": [stands("one record", FOLDER_RECORD, 2)],
+        "src/core/orchestrator/changePublication.ts": [stands("one record", FOLDER_RECORD, 4)],
+        "src/core/orchestrator/checkedOutHead.ts": [stands("one record", FOLDER_RECORD, 4)],
+        "src/core/orchestrator/crewBrief.ts": [stands("one record", FOLDER_RECORD, 1)],
+        "src/core/orchestrator/crewSessions.ts": [stands("one record", FOLDER_RECORD, 1)],
+        "src/core/orchestrator/crewSupervisor.ts": [stands("one record", FOLDER_RECORD, 2)],
+        "src/core/orchestrator/crewWatch.ts": [merges("copy-shape", 3)],
+        "src/core/orchestrator/crewmateCards.ts": [stands("one record", FOLDER_RECORD, 1)],
+        "src/core/orchestrator/doneClose.ts": [merges("copy-shape", 1)],
+        "src/core/orchestrator/githubGateway.ts": [stands("one record", FOLDER_RECORD, 3)],
+        "src/core/orchestrator/homeChangeDelivery.ts": [stands("one record", FOLDER_RECORD, 1)],
+        "src/core/orchestrator/hostOps.ts": [stands("one record", FOLDER_RECORD, 1)],
+        "src/core/orchestrator/intake.ts": [stands("one record", FOLDER_RECORD, 2)],
+        "src/core/orchestrator/reportIntake.ts": [stands("one record", FOLDER_RECORD, 3)],
+        "src/core/orchestrator/repositoryMoves.ts": [stands("one record", FOLDER_RECORD, 4)],
+        "src/core/orchestrator/settleService.ts": [merges("copy-shape", 1)],
+        "src/core/orchestrator/startSettle.ts": [merges("copy-shape", 1)],
+        "src/core/orchestrator/starts.ts": [stands("one record", FOLDER_RECORD, 1)],
+        "src/core/orchestrator/taskClose.ts": [merges("copy-shape", 1)],
+        "src/core/orchestrator/taskDrop.ts": [merges("copy-shape", 1)],
+        "src/core/orchestrator/taskMoves.ts": [merges("copy-shape", 5)],
+        "src/core/orchestrator/workflowEvidence.ts": [stands("one record", FOLDER_RECORD, 3)],
+        "src/core/secrets/wiring.ts": [stands("one record", FOLDER_RECORD, 4)],
+        "src/core/storage/taskRecordRows.ts": [stands("one record", FOLDER_RECORD, 1)],
+        "src/core/storage/taskRecordTypes.ts": [stands("one record", FOLDER_RECORD, 1)],
+        "src/core/storage/taskRecords.ts": [stands("one record", FOLDER_RECORD, 3)],
+        "src/core/tasks/crewActions.ts": [stands("one record", FOLDER_RECORD, 3)],
+        "src/core/tasks/crewTranscript.ts": [stands("one record", FOLDER_RECORD, 1)],
+        "src/core/tasks/leftoverPrograms.ts": [merges("copy-shape", 2)],
+        "src/core/tasks/projectMove.ts": [stands("one record", FOLDER_RECORD, 3)],
+        "src/core/tasks/repositoryMove.ts": [stands("one record", FOLDER_RECORD, 3)],
+        "src/core/tasks/seedTask.ts": [stands("one record", FOLDER_RECORD, 4)],
+        "src/core/tasks/taskExport.ts": [stands("one record", FOLDER_RECORD, 1)],
+        "src/core/tasks/taskPlacement.ts": [stands("one record", FOLDER_RECORD, 2)],
+        "src/core/tasks/taskService.ts": [stands("one record", FOLDER_RECORD, 1)],
+        "src/core/tasks/taskStarts.ts": [stands("one record", FOLDER_RECORD, 7)],
+        "src/core/workspace/projectContributions.ts": [stands("one record", FOLDER_RECORD, 8)],
+      },
+    },
+    policy: {
+      shape: "the administrator's policy each computer reports, read through the port's `policy`",
+      stores: {
+        "policy owner": String.raw`\bpolicy\.current\(`,
+      },
+      reads: {
+        "src/core/browser/homeBrowsers.ts": [stands("owns", OWN_POLICY, 3)],
+        "src/core/dispatcher.ts": [stands("owns", SETTINGS_ROWS, 2)],
+        "src/core/integrations/homeIntegrations.ts": [stands("owns", OWN_POLICY, 1)],
+        "src/core/services.ts": [stands("owns", OWN_POLICY, 3)],
+        "src/core/settingsChannels.ts": [merges("policy-shape", 2)],
+        "src/core/sharing/homeSharing.ts": [stands("owns", OWN_POLICY, 1)],
+        "src/core/usageReport/homeUsageReport.ts": [stands("owns", OWN_POLICY, 2)],
+      },
+    },
   },
 };
