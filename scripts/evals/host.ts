@@ -602,6 +602,7 @@ export async function approvalHost(
           "settle_task",
           "emit_card",
           "close_card",
+          ...(test.openWork ? ["open_work"] : []),
           ...(knowledge ? ["knowledge"] : []),
           ...(knowledge || appActions.length ? ["app_change"] : []),
           // Served as in the app, so the first mate can read its guides; a read or

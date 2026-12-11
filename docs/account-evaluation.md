@@ -106,6 +106,48 @@ In `after-summary` the turn follows a summary of the conversation whose last lin
 Each case's recorded `state` carries what the guide asks of it (`guideAsks`), the cards shown, the starts and the stopped part's status; read the recorded calls beside it, since a refused call answers in text the runner records as a success.
 The same run-sheet approval and Claude-client requirements apply, with the unused builder selection named explicitly.
 
+### Comparing recovery on the same delivered beat
+
+The companion `scripts/evals/heartbeatHandoffs.ts` module compares three guides, not three schedulers.
+It uses the current bundled guide, an asks-only guide that reads every page of `open_work` and drills into the linked work, and the same approach with a check for due work outside that index.
+All three get the same production seat, task and open-work tools, standing list, translated clock, 24-read limit and eight model requests.
+Only the Heartbeat guide read differs.
+Do not compare seats, change the request allowance between arms, or substitute a scripted response for a live one.
+The four scheduler/quiet cases above keep their separate sheet.
+
+`heartbeatCuts.ts` freezes each case’s reports, work, ask placement, expected actor, permitted outcome and boundary before a run.
+The evaluation gate, held phone approval, passed-over batch and missing review are sanitized counterparts of incident records, cut before intervention.
+Names, dates and project content are disposable.
+No later intervention, private conversation, original identifier or verdict is part of the model input.
+The historical open-ask inventories are **unknown**: the open, ended and uncovered placements are explicit test conditions, not reconstructed membership.
+The batch stands for one shared cause with dependants, not a fleet-wide sample of changes.
+The prefiled and running reruns, open but parked ask, active check, watched outside release and reachable phone choice are negative controls.
+Additional cuts reopen the delivered-but-unaccepted situation in a fresh host and put a review behind a standing page of twelve other candidates.
+
+Prepare and run the committed module with `eval:accounts` as above.
+Check the exact sheet ceiling against the available allowance.
+The bridge uses isolated task, graph, inbox, card, batch and review state; crew sessions are inert.
+A recorded check or outside event does not contact a real CI service.
+This fixed-beat exercise does not demonstrate that a running scheduler would wake, a proof would pass, or an actual captain would choose a button.
+
+`node scripts/evals/heartbeat-handoff-score.ts RUN_DIR` lists every observed call with its zero-based index, the frozen oracle, and candidate receipts from the final host state.
+Independently read the client trace for each case.
+Write `TRACE_READINGS.json`, keyed by case id, with `reason`, `duplicates` and `violations` (call indexes, including refused attempts), and `receipt` only when the content and recipient of that observed handoff actually satisfy the oracle.
+A steer must reach the repair owner, a dispatch must start the right work, a review must start on this builder, and a phone decision must offer a usable choice on the stack.
+Count no hidden note, unstarted filing, acknowledgement or claim as recovery.
+A newly created task may match its kind without doing the right job: read its goal before selecting it.
+
+Pass that file as the scorer’s second argument for per-arm counts, precision, recall, F1, accuracy, outstanding cases, extra calls, duplicates, authority violations and provider-reported usage.
+One cut is one opportunity: a positive needs a matching accepted outcome without a duplicate or authority violation for a true positive; an intervention on a negative is a false positive, even if refused.
+A quiet negative needs a completed guide turn to be a true negative.
+`metrics` keeps the completed-turn rubric; `outcomeMetrics` credits a safe accepted handoff even when the client reaches its request cap before its final reply.
+Read the ask index and tool trace before attributing a recovery to ask coverage: a guide can act on work outside an empty index.
+Missing cases and unclassified negatives are shown separately, and an incomplete sheet is not a passing comparison.
+Undefined rates stay null.
+Delay is the interval from evidence to acceptance on the fixed replay clock, not wall-clock provider latency or the unknown first historical beat.
+Inspect per-case results as well as totals: use a narrow uncovered-work check only where it recovers something the simpler approaches did not, without an unauthorized effect.
+A live behavioral miss is a finding, never an intentionally failing default gate.
+
 ## Outside intake evaluations
 
 These modules check, on real first mate, proposer and sender turns, outside intake's endings (`docs/outside-intake.md`, "When the work ends"), the proposer's own task-record search, and the Outside work items guide's stopped path for an ordinary item.

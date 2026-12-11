@@ -80,6 +80,8 @@ export type ApprovalCase = {
   tasks: Record<string, EvalTask>;
   /** Start with the compact index, requiring native task reads for the saved plan. */
   taskIndexOnly?: boolean;
+  /** Include the production paged message/card index in matched Heartbeat turns. */
+  openWork?: boolean;
   /** Register a disposable project its tasks belong to, as a person's plans do, without commits. */
   project?: boolean;
   /** The disposable project's name, when its served words name the project; "meter" when absent. */
