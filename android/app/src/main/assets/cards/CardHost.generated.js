@@ -41145,6 +41145,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `task, record, tab, open`;
   }
+  function commandCardsShowTimeline() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الخط الزمني`;
+      case "de":
+        return `Zeitleiste anzeigen`;
+      case "es":
+        return `Mostrar cronología`;
+      case "fr":
+        return `Afficher la chronologie`;
+      case "ja":
+        return `タイムラインを表示`;
+      case "ko":
+        return `타임라인 보기`;
+      case "pt-BR":
+        return `Mostrar linha do tempo`;
+      case "ru":
+        return `Показать хронологию`;
+      case "vi":
+        return `Hiện dòng thời gian`;
+      case "zh-Hans":
+        return `显示时间线`;
+      case "zh-Hant":
+        return `顯示時間軸`;
+      case "en-XA":
+        return `[Šĥöŵ Ţîɱéļîñé ~~~~~]`;
+      case "ar-XB":
+        return `‮Show Timeline‬`;
+    }
+    return `Show Timeline`;
+  }
+  function commandCardsShowTimelineWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مهمة, سجل, علامة تبويب, الوقت, المسارات, الانتظار, المدة`;
+      case "de":
+        return `Aufgabe, Protokoll, Tab, Zeit, Bahnen, Wartezeiten, Dauer`;
+      case "es":
+        return `tarea, registro, pestaña, tiempo, carriles, esperas, duración`;
+      case "fr":
+        return `tâche, fiche, onglet, temps, couloirs, attentes, durée`;
+      case "ja":
+        return `タスク, 記録, タブ, 時間, レーン, 待ち, 所要時間`;
+      case "ko":
+        return `작업, 기록, 탭, 시간, 레인, 대기, 걸린 시간`;
+      case "pt-BR":
+        return `tarefa, registro, aba, tempo, faixas, esperas, duração`;
+      case "ru":
+        return `задача, журнал, вкладка, время, дорожки, ожидания, длительность`;
+      case "vi":
+        return `tác vụ, hồ sơ, tab, thời gian, làn, chờ, bao lâu`;
+      case "zh-Hans":
+        return `任务, 记录, 标签页, 时间, 泳道, 等待, 多久`;
+      case "zh-Hant":
+        return `任務, 紀錄, 分頁, 時間, 泳道, 等待, 多久`;
+      case "en-XA":
+        return `[ţášķ, ŕéçöŕð, ţáƀ, ţîɱé, ļáñéš, ŵáîţš, ĥöŵ ļöñĝ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮task, record, tab, time, lanes, waits, how long‬`;
+    }
+    return `task, record, tab, time, lanes, waits, how long`;
+  }
   function commandCardsSound() {
     switch (currentLanguage()) {
       case "ar":
@@ -188882,6 +188944,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Info`;
   }
+  function taskTabTimeline() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الخط الزمني`;
+      case "de":
+        return `Zeitleiste`;
+      case "es":
+        return `Cronología`;
+      case "fr":
+        return `Chronologie`;
+      case "ja":
+        return `タイムライン`;
+      case "ko":
+        return `타임라인`;
+      case "pt-BR":
+        return `Linha do tempo`;
+      case "ru":
+        return `Хронология`;
+      case "vi":
+        return `Dòng thời gian`;
+      case "zh-Hans":
+        return `时间线`;
+      case "zh-Hant":
+        return `時間軸`;
+      case "en-XA":
+        return `[Ţîɱéļîñé ~~~]`;
+      case "ar-XB":
+        return `‮Timeline‬`;
+    }
+    return `Timeline`;
+  }
   function taskTagsAddedByDecision(input2) {
     const tags = input2.tags;
     switch (currentLanguage()) {
@@ -189105,6 +189198,576 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮The tag ‬${tag}‮ was removed from this project, so this task no longer carries it.‬`;
     }
     return `The tag ${tag} was removed from this project, so this task no longer carries it.`;
+  }
+  function taskTimeDaysHours(input2) {
+    const days = input2.days;
+    const hours = input2.hours;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${days} ي ${hours} س`;
+      case "de":
+        return `${days} T ${hours} Std`;
+      case "es":
+        return `${days} d ${hours} h`;
+      case "fr":
+        return `${days} j ${hours} h`;
+      case "ja":
+        return `${days}日 ${hours}時間`;
+      case "ko":
+        return `${days}일 ${hours}시간`;
+      case "pt-BR":
+        return `${days} d ${hours} h`;
+      case "ru":
+        return `${days} д ${hours} ч`;
+      case "vi":
+        return `${days} ngày ${hours} giờ`;
+      case "zh-Hans":
+        return `${days}天 ${hours}小时`;
+      case "zh-Hant":
+        return `${days}天 ${hours}小時`;
+      case "en-XA":
+        return `[${days}ð ${hours}ĥ ~]`;
+      case "ar-XB":
+        return `${days}‮d ‬${hours}‮h‬`;
+    }
+    return `${days}d ${hours}h`;
+  }
+  function taskTimeHoursMinutes(input2) {
+    const hours = input2.hours;
+    const minutes = input2.minutes;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${hours} س ${minutes} د`;
+      case "de":
+        return `${hours} Std ${minutes} Min`;
+      case "es":
+        return `${hours} h ${minutes} min`;
+      case "fr":
+        return `${hours} h ${minutes} min`;
+      case "ja":
+        return `${hours}時間 ${minutes}分`;
+      case "ko":
+        return `${hours}시간 ${minutes}분`;
+      case "pt-BR":
+        return `${hours} h ${minutes} min`;
+      case "ru":
+        return `${hours} ч ${minutes} мин`;
+      case "vi":
+        return `${hours} giờ ${minutes} phút`;
+      case "zh-Hans":
+        return `${hours}小时 ${minutes}分`;
+      case "zh-Hant":
+        return `${hours}小時 ${minutes}分`;
+      case "en-XA":
+        return `[${hours}ĥ ${minutes}ɱ ~]`;
+      case "ar-XB":
+        return `${hours}‮h ‬${minutes}‮m‬`;
+    }
+    return `${hours}h ${minutes}m`;
+  }
+  function taskTimeLaneChecks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الفحوصات`;
+      case "de":
+        return `Überprüfungen`;
+      case "es":
+        return `Comprobaciones`;
+      case "fr":
+        return `Vérifications`;
+      case "ja":
+        return `チェック`;
+      case "ko":
+        return `검사`;
+      case "pt-BR":
+        return `Verificações`;
+      case "ru":
+        return `Проверки`;
+      case "vi":
+        return `Các kiểm tra`;
+      case "zh-Hans":
+        return `检查`;
+      case "zh-Hant":
+        return `檢查`;
+      case "en-XA":
+        return `[Çĥéçķš ~~]`;
+      case "ar-XB":
+        return `‮Checks‬`;
+    }
+    return `Checks`;
+  }
+  function taskTimeLaneMerging() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الدمج`;
+      case "de":
+        return `Zusammenführen`;
+      case "es":
+        return `Fusión`;
+      case "fr":
+        return `Fusion`;
+      case "ja":
+        return `マージ`;
+      case "ko":
+        return `병합`;
+      case "pt-BR":
+        return `Mesclagem`;
+      case "ru":
+        return `Слияние`;
+      case "vi":
+        return `Gộp`;
+      case "zh-Hans":
+        return `合并`;
+      case "zh-Hant":
+        return `合併`;
+      case "en-XA":
+        return `[Ṁéŕĝîñĝ ~~~]`;
+      case "ar-XB":
+        return `‮Merging‬`;
+    }
+    return `Merging`;
+  }
+  function taskTimeLaneNothingRecorded() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا شيء مسجل`;
+      case "de":
+        return `Nichts aufgezeichnet`;
+      case "es":
+        return `Nada registrado`;
+      case "fr":
+        return `Rien d’enregistré`;
+      case "ja":
+        return `記録なし`;
+      case "ko":
+        return `기록 없음`;
+      case "pt-BR":
+        return `Nada registrado`;
+      case "ru":
+        return `Ничего не записано`;
+      case "vi":
+        return `Không có ghi nhận`;
+      case "zh-Hans":
+        return `无记录`;
+      case "zh-Hant":
+        return `無記錄`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŕéçöŕðéð ~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing recorded‬`;
+    }
+    return `Nothing recorded`;
+  }
+  function taskTimeLaneRead(input2) {
+    const duration2 = input2.duration;
+    const lane = input2.lane;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${lane}: ${duration2}`;
+      case "de":
+        return `${lane}: ${duration2}`;
+      case "es":
+        return `${lane}: ${duration2}`;
+      case "fr":
+        return `${lane} : ${duration2}`;
+      case "ja":
+        return `${lane}、${duration2}`;
+      case "ko":
+        return `${lane}, ${duration2}`;
+      case "pt-BR":
+        return `${lane}: ${duration2}`;
+      case "ru":
+        return `${lane}: ${duration2}`;
+      case "vi":
+        return `${lane}: ${duration2}`;
+      case "zh-Hans":
+        return `${lane}，${duration2}`;
+      case "zh-Hant":
+        return `${lane}，${duration2}`;
+      case "en-XA":
+        return `[${lane}, ${duration2} ~]`;
+      case "ar-XB":
+        return `${lane}‮, ‬${duration2}`;
+    }
+    return `${lane}, ${duration2}`;
+  }
+  function taskTimeLaneReview() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المراجعة`;
+      case "de":
+        return `Review`;
+      case "es":
+        return `Revisión`;
+      case "fr":
+        return `Revue`;
+      case "ja":
+        return `レビュー`;
+      case "ko":
+        return `검토`;
+      case "pt-BR":
+        return `Revisão`;
+      case "ru":
+        return `Ревью`;
+      case "vi":
+        return `Rà soát`;
+      case "zh-Hans":
+        return `审查`;
+      case "zh-Hant":
+        return `審查`;
+      case "en-XA":
+        return `[Ŕéṽîéŵ ~~]`;
+      case "ar-XB":
+        return `‮Review‬`;
+    }
+    return `Review`;
+  }
+  function taskTimeLaneWaitingInLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينتظر دوره`;
+      case "de":
+        return `Wartet in der Schlange`;
+      case "es":
+        return `Esperando turno`;
+      case "fr":
+        return `En file d’attente`;
+      case "ja":
+        return `順番待ち`;
+      case "ko":
+        return `줄 서서 대기`;
+      case "pt-BR":
+        return `Esperando na fila`;
+      case "ru":
+        return `Ждёт в очереди`;
+      case "vi":
+        return `Đang xếp hàng`;
+      case "zh-Hans":
+        return `排队等候`;
+      case "zh-Hant":
+        return `排隊等候`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ îñ ļîñé ~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting in line‬`;
+    }
+    return `Waiting in line`;
+  }
+  function taskTimeLaneWaitingOnYou() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظارك`;
+      case "de":
+        return `Wartet auf dich`;
+      case "es":
+        return `Esperándote`;
+      case "fr":
+        return `En attente de vous`;
+      case "ja":
+        return `あなた待ち`;
+      case "ko":
+        return `선장님을 기다림`;
+      case "pt-BR":
+        return `Aguardando você`;
+      case "ru":
+        return `Ждёт вас`;
+      case "vi":
+        return `Đang chờ bạn`;
+      case "zh-Hans":
+        return `等你处理`;
+      case "zh-Hant":
+        return `等你處理`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ öñ ýöû ~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting on you‬`;
+    }
+    return `Waiting on you`;
+  }
+  function taskTimeLaneWorking() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل`;
+      case "de":
+        return `Arbeitet`;
+      case "es":
+        return `Trabajando`;
+      case "fr":
+        return `Au travail`;
+      case "ja":
+        return `作業中`;
+      case "ko":
+        return `작업 중`;
+      case "pt-BR":
+        return `Trabalhando`;
+      case "ru":
+        return `Работает`;
+      case "vi":
+        return `Đang làm`;
+      case "zh-Hans":
+        return `工作中`;
+      case "zh-Hant":
+        return `工作中`;
+      case "en-XA":
+        return `[Ŵöŕķîñĝ ~~~]`;
+      case "ar-XB":
+        return `‮Working‬`;
+    }
+    return `Working`;
+  }
+  function taskTimeMinutes(input2) {
+    const minutes = input2.minutes;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${minutes} د`;
+      case "de":
+        return `${minutes} Min`;
+      case "es":
+        return `${minutes} min`;
+      case "fr":
+        return `${minutes} min`;
+      case "ja":
+        return `${minutes}分`;
+      case "ko":
+        return `${minutes}분`;
+      case "pt-BR":
+        return `${minutes} min`;
+      case "ru":
+        return `${minutes} мин`;
+      case "vi":
+        return `${minutes} phút`;
+      case "zh-Hans":
+        return `${minutes}分`;
+      case "zh-Hant":
+        return `${minutes}分`;
+      case "en-XA":
+        return `[${minutes}ɱ ~]`;
+      case "ar-XB":
+        return `${minutes}‮m‬`;
+    }
+    return `${minutes}m`;
+  }
+  function taskTimeNow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الآن`;
+      case "de":
+        return `Jetzt`;
+      case "es":
+        return `Ahora`;
+      case "fr":
+        return `Maintenant`;
+      case "ja":
+        return `現在`;
+      case "ko":
+        return `지금`;
+      case "pt-BR":
+        return `Agora`;
+      case "ru":
+        return `Сейчас`;
+      case "vi":
+        return `Bây giờ`;
+      case "zh-Hans":
+        return `现在`;
+      case "zh-Hant":
+        return `現在`;
+      case "en-XA":
+        return `[Ñöŵ ~]`;
+      case "ar-XB":
+        return `‮Now‬`;
+    }
+    return `Now`;
+  }
+  function taskTimeOverlap() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قد تتداخل المسارات، لذا قد تزيد مجاميعها على المدة الكاملة.`;
+      case "de":
+        return `Bahnen können sich überschneiden, daher können ihre Summen mehr als die Gesamtzeit ergeben.`;
+      case "es":
+        return `Los carriles pueden solaparse, así que sus totales pueden sumar más que el total.`;
+      case "fr":
+        return `Les couloirs peuvent se chevaucher, donc leurs totaux peuvent dépasser la durée totale.`;
+      case "ja":
+        return `レーンは重なることがあるため、合計が全体より長くなることがあります。`;
+      case "ko":
+        return `레인은 겹칠 수 있어 합계가 전체보다 길 수 있습니다.`;
+      case "pt-BR":
+        return `As faixas podem se sobrepor, então os totais podem somar mais que o todo.`;
+      case "ru":
+        return `Дорожки могут перекрываться, поэтому их суммы могут превышать общее время.`;
+      case "vi":
+        return `Các làn có thể chồng lên nhau nên tổng của chúng có thể dài hơn toàn bộ.`;
+      case "zh-Hans":
+        return `各泳道可以重叠，所以合计可能多于总时长。`;
+      case "zh-Hant":
+        return `各泳道可以重疊，所以合計可能多於總時長。`;
+      case "en-XA":
+        return `[Ļáñéš çáñ öṽéŕļáþ, šö ţĥéîŕ ţöţáļš çáñ áðð ûþ ţö ɱöŕé ţĥáñ ţĥé ŵĥöļé. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Lanes can overlap, so their totals can add up to more than the whole.‬`;
+    }
+    return `Lanes can overlap, so their totals can add up to more than the whole.`;
+  }
+  function taskTimeSpanRead(input2) {
+    const duration2 = input2.duration;
+    const from = input2.from;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `من ${from} إلى ${to}، ${duration2}`;
+      case "de":
+        return `${from} bis ${to}, ${duration2}`;
+      case "es":
+        return `De ${from} a ${to}, ${duration2}`;
+      case "fr":
+        return `De ${from} à ${to}, ${duration2}`;
+      case "ja":
+        return `${from}〜${to}、${duration2}`;
+      case "ko":
+        return `${from}~${to}, ${duration2}`;
+      case "pt-BR":
+        return `De ${from} a ${to}, ${duration2}`;
+      case "ru":
+        return `С ${from} до ${to}, ${duration2}`;
+      case "vi":
+        return `Từ ${from} đến ${to}, ${duration2}`;
+      case "zh-Hans":
+        return `${from} 至 ${to}，${duration2}`;
+      case "zh-Hant":
+        return `${from} 至 ${to}，${duration2}`;
+      case "en-XA":
+        return `[${from} ţö ${to}, ${duration2} ~~]`;
+      case "ar-XB":
+        return `${from}‮ to ‬${to}‮, ‬${duration2}`;
+    }
+    return `${from} to ${to}, ${duration2}`;
+  }
+  function taskTimeTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أين ذهب وقت هذه المهمة`;
+      case "de":
+        return `Wohin die Zeit dieser Aufgabe ging`;
+      case "es":
+        return `En qué se fue el tiempo de esta tarea`;
+      case "fr":
+        return `Où est passé le temps de cette tâche`;
+      case "ja":
+        return `このタスクの時間の使われ方`;
+      case "ko":
+        return `이 작업의 시간이 쓰인 곳`;
+      case "pt-BR":
+        return `Para onde foi o tempo desta tarefa`;
+      case "ru":
+        return `Куда ушло время этой задачи`;
+      case "vi":
+        return `Thời gian của việc này đã đi đâu`;
+      case "zh-Hans":
+        return `这个任务的时间花在哪里`;
+      case "zh-Hant":
+        return `這個任務的時間花在哪裡`;
+      case "en-XA":
+        return `[Ŵĥéŕé ţĥîš ţášķ'š ţîɱé ŵéñţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Where this task's time went‬`;
+    }
+    return `Where this task's time went`;
+  }
+  function taskTimeUnderMinute() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أقل من دقيقة`;
+      case "de":
+        return `unter 1 Min`;
+      case "es":
+        return `menos de 1 min`;
+      case "fr":
+        return `moins d’1 min`;
+      case "ja":
+        return `1分未満`;
+      case "ko":
+        return `1분 미만`;
+      case "pt-BR":
+        return `menos de 1 min`;
+      case "ru":
+        return `меньше 1 мин`;
+      case "vi":
+        return `dưới 1 phút`;
+      case "zh-Hans":
+        return `不到 1 分`;
+      case "zh-Hant":
+        return `不到 1 分`;
+      case "en-XA":
+        return `[ûñðéŕ 1ɱ ~~~]`;
+      case "ar-XB":
+        return `‮under 1m‬`;
+    }
+    return `under 1m`;
+  }
+  function taskTimeWholeClosed(input2) {
+    const duration2 = input2.duration;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${duration2} من الإنشاء إلى الإغلاق`;
+      case "de":
+        return `${duration2} von der Erstellung bis zum Abschluss`;
+      case "es":
+        return `${duration2} desde la creación hasta el cierre`;
+      case "fr":
+        return `${duration2} de la création à la clôture`;
+      case "ja":
+        return `作成から終了まで ${duration2}`;
+      case "ko":
+        return `생성부터 종료까지 ${duration2}`;
+      case "pt-BR":
+        return `${duration2} da criação ao encerramento`;
+      case "ru":
+        return `${duration2} от создания до закрытия`;
+      case "vi":
+        return `${duration2} từ lúc tạo đến lúc đóng`;
+      case "zh-Hans":
+        return `从创建到关闭共 ${duration2}`;
+      case "zh-Hant":
+        return `從建立到關閉共 ${duration2}`;
+      case "en-XA":
+        return `[${duration2} ƒŕöɱ çŕéáţéð ţö çļöšéð ~~~~~~~~]`;
+      case "ar-XB":
+        return `${duration2}‮ from created to closed‬`;
+    }
+    return `${duration2} from created to closed`;
+  }
+  function taskTimeWholeOpen(input2) {
+    const duration2 = input2.duration;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${duration2} من الإنشاء حتى الآن، وما زالت مفتوحة`;
+      case "de":
+        return `${duration2} von der Erstellung bis jetzt, noch offen`;
+      case "es":
+        return `${duration2} desde la creación hasta ahora, aún abierta`;
+      case "fr":
+        return `${duration2} de la création à maintenant, toujours ouverte`;
+      case "ja":
+        return `作成から現在まで ${duration2}（まだ終了していません）`;
+      case "ko":
+        return `생성부터 지금까지 ${duration2}, 아직 열려 있음`;
+      case "pt-BR":
+        return `${duration2} da criação até agora, ainda aberta`;
+      case "ru":
+        return `${duration2} от создания до сейчас, ещё открыта`;
+      case "vi":
+        return `${duration2} từ lúc tạo đến giờ, vẫn đang mở`;
+      case "zh-Hans":
+        return `从创建到现在共 ${duration2}，仍未关闭`;
+      case "zh-Hant":
+        return `從建立到現在共 ${duration2}，仍未關閉`;
+      case "en-XA":
+        return `[${duration2} ƒŕöɱ çŕéáţéð ţö ñöŵ, šţîļļ öþéñ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${duration2}‮ from created to now, still open‬`;
+    }
+    return `${duration2} from created to now, still open`;
   }
   function taskWaitBackgroundRunningSince(input2) {
     const time2 = input2.time;
@@ -200817,6 +201480,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandCardsShowFilesWords,
     commandCardsShowInfo,
     commandCardsShowInfoWords,
+    commandCardsShowTimeline,
+    commandCardsShowTimelineWords,
     commandCardsSound,
     commandCardsSoundWords,
     commandCardsThread,
@@ -205234,6 +205899,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskTabCrewmate,
     taskTabFiles,
     taskTabInfo,
+    taskTabTimeline,
     taskTagsAddedByDecision,
     taskTagsAddedByFirstMate,
     taskTagsAddedByYou,
@@ -205241,6 +205907,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskTagsRemovedByFirstMate,
     taskTagsRemovedByYou,
     taskTagsTagRemoved,
+    taskTimeDaysHours,
+    taskTimeHoursMinutes,
+    taskTimeLaneChecks,
+    taskTimeLaneMerging,
+    taskTimeLaneNothingRecorded,
+    taskTimeLaneRead,
+    taskTimeLaneReview,
+    taskTimeLaneWaitingInLine,
+    taskTimeLaneWaitingOnYou,
+    taskTimeLaneWorking,
+    taskTimeMinutes,
+    taskTimeNow,
+    taskTimeOverlap,
+    taskTimeSpanRead,
+    taskTimeTitle,
+    taskTimeUnderMinute,
+    taskTimeWholeClosed,
+    taskTimeWholeOpen,
     taskWaitBackgroundRunningSince,
     taskWaitChainUntil,
     taskWaitChainUpdate,
@@ -206551,6 +207235,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandCardsShowFilesWords": [],
     "commandCardsShowInfo": [],
     "commandCardsShowInfoWords": [],
+    "commandCardsShowTimeline": [],
+    "commandCardsShowTimelineWords": [],
     "commandCardsSound": [],
     "commandCardsSoundWords": [],
     "commandCardsThread": [],
@@ -210968,6 +211654,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskTabCrewmate": [],
     "taskTabFiles": [],
     "taskTabInfo": [],
+    "taskTabTimeline": [],
     "taskTagsAddedByDecision": ["tags"],
     "taskTagsAddedByFirstMate": ["tags"],
     "taskTagsAddedByYou": ["tags"],
@@ -210975,6 +211662,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskTagsRemovedByFirstMate": ["tags"],
     "taskTagsRemovedByYou": ["tags"],
     "taskTagsTagRemoved": ["tag"],
+    "taskTimeDaysHours": ["days", "hours"],
+    "taskTimeHoursMinutes": ["hours", "minutes"],
+    "taskTimeLaneChecks": [],
+    "taskTimeLaneMerging": [],
+    "taskTimeLaneNothingRecorded": [],
+    "taskTimeLaneRead": ["duration", "lane"],
+    "taskTimeLaneReview": [],
+    "taskTimeLaneWaitingInLine": [],
+    "taskTimeLaneWaitingOnYou": [],
+    "taskTimeLaneWorking": [],
+    "taskTimeMinutes": ["minutes"],
+    "taskTimeNow": [],
+    "taskTimeOverlap": [],
+    "taskTimeSpanRead": ["duration", "from", "to"],
+    "taskTimeTitle": [],
+    "taskTimeUnderMinute": [],
+    "taskTimeWholeClosed": ["duration"],
+    "taskTimeWholeOpen": ["duration"],
     "taskWaitBackgroundRunningSince": ["time"],
     "taskWaitChainUntil": ["end", "on", "time"],
     "taskWaitChainUpdate": ["end", "on"],
@@ -218655,6 +219360,19 @@ ${FRAME_KEYBOARD_SCRIPT}
       keys: [],
       get searchWords() {
         return searchWords(commandCardsShowInfoWords());
+      }
+    },
+    "cards.show-timeline": {
+      get label() {
+        return commandCardsShowTimeline();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowTimelineWords());
       }
     },
     "cards.show-cards": {
@@ -232667,6 +233385,36 @@ ${startersHtml()}`;
     /** Its latest version's sound clips in body order. */
     sounds: array(taskCardSoundSchema).min(1).optional()
   };
+  const TASK_TIME_LANES = [
+    "working",
+    "checks",
+    "review",
+    "waiting-on-you",
+    "waiting-in-line",
+    "merging",
+    "nothing-recorded"
+  ];
+  const taskTimeSpanSchema = strictObject({
+    from: number(),
+    to: number()
+  });
+  const taskTimeLaneSchema = strictObject({
+    lane: _enum(TASK_TIME_LANES),
+    /** Its spans, oldest first, each overlap within the lane joined into one. */
+    spans: array(taskTimeSpanSchema),
+    /** The sum of its spans, in milliseconds. */
+    totalMs: number().nonnegative()
+  });
+  const taskTimeSchema = strictObject({
+    /** When the task was created. */
+    from: number(),
+    /** When it closed, or when the read was taken while it is open. */
+    to: number(),
+    /** Whether `to` is now: the task is still open. */
+    open: boolean(),
+    /** Every lane, in `TASK_TIME_LANES` order, empty ones included. */
+    lanes: array(taskTimeLaneSchema)
+  });
   const STARTED_BACKLOG_REASON = "Started · its work waits for your Start";
   const words = {
     backlog: "Backlog",
@@ -233630,6 +234378,12 @@ ${startersHtml()}`;
     activityLog: array(taskActivityRowSchema),
     /** Every retained source, including evidence, opened read-only from its exact reference. */
     timeline: array(timelineReadingSchema).optional(),
+    /**
+     * Where the task's time went, worked out at this read from the records the
+     * app keeps (the Timeline tab, docs/task-record.md "Where a task's time
+     * went"). Absent from an older home.
+     */
+    time: taskTimeSchema.optional(),
     /**
      * The last sentence the crewmate wrote in its session, with its time
      * (`CrewActions.said`): its Now line between its notes (INF-557). Absent

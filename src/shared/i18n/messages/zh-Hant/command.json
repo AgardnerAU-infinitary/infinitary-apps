@@ -76,6 +76,8 @@
   "commandCardsShowFilesWords": "任務, 紀錄, 分頁, 檔案, 圖片, 錄影, 下載",
   "commandCardsShowInfo": "顯示資訊",
   "commandCardsShowInfoWords": "任務, 紀錄, 分頁, 開啟",
+  "commandCardsShowTimeline": "顯示時間軸",
+  "commandCardsShowTimelineWords": "任務, 紀錄, 分頁, 時間, 泳道, 等待, 多久",
   "commandCardsSound": "播放或暫停卡片的聲音",
   "commandCardsSoundWords": "卡片, 聲音, 音訊, 收聽, 播放, 暫停, 旁白",
   "commandCardsThread": "顯示或隱藏卡片的討論串",

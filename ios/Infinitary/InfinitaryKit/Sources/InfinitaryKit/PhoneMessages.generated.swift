@@ -1147,6 +1147,8 @@ public enum PhoneMessages {
     public static func `commandCardsShowFilesWords`() -> String { PhoneWords.format("commandCardsShowFilesWords", []) }
     public static func `commandCardsShowInfo`() -> String { PhoneWords.format("commandCardsShowInfo", []) }
     public static func `commandCardsShowInfoWords`() -> String { PhoneWords.format("commandCardsShowInfoWords", []) }
+    public static func `commandCardsShowTimeline`() -> String { PhoneWords.format("commandCardsShowTimeline", []) }
+    public static func `commandCardsShowTimelineWords`() -> String { PhoneWords.format("commandCardsShowTimelineWords", []) }
     public static func `commandCardsSound`() -> String { PhoneWords.format("commandCardsSound", []) }
     public static func `commandCardsSoundWords`() -> String { PhoneWords.format("commandCardsSoundWords", []) }
     public static func `commandCardsThread`() -> String { PhoneWords.format("commandCardsThread", []) }
@@ -6717,6 +6719,7 @@ public enum PhoneMessages {
     public static func `taskTabCrewmate`() -> String { PhoneWords.format("taskTabCrewmate", []) }
     public static func `taskTabFiles`() -> String { PhoneWords.format("taskTabFiles", []) }
     public static func `taskTabInfo`() -> String { PhoneWords.format("taskTabInfo", []) }
+    public static func `taskTabTimeline`() -> String { PhoneWords.format("taskTabTimeline", []) }
     public static func `taskTagsAddedByDecision`(`tags`: String) -> String { PhoneWords.format("taskTagsAddedByDecision", [`tags`]) }
     public static func `taskTagsAddedByFirstMate`(`tags`: String) -> String { PhoneWords.format("taskTagsAddedByFirstMate", [`tags`]) }
     public static func `taskTagsAddedByYou`(`tags`: String) -> String { PhoneWords.format("taskTagsAddedByYou", [`tags`]) }
@@ -6724,6 +6727,24 @@ public enum PhoneMessages {
     public static func `taskTagsRemovedByFirstMate`(`tags`: String) -> String { PhoneWords.format("taskTagsRemovedByFirstMate", [`tags`]) }
     public static func `taskTagsRemovedByYou`(`tags`: String) -> String { PhoneWords.format("taskTagsRemovedByYou", [`tags`]) }
     public static func `taskTagsTagRemoved`(`tag`: String) -> String { PhoneWords.format("taskTagsTagRemoved", [`tag`]) }
+    public static func `taskTimeDaysHours`(`days`: String, `hours`: String) -> String { PhoneWords.format("taskTimeDaysHours", [`days`, `hours`]) }
+    public static func `taskTimeHoursMinutes`(`hours`: String, `minutes`: String) -> String { PhoneWords.format("taskTimeHoursMinutes", [`hours`, `minutes`]) }
+    public static func `taskTimeLaneChecks`() -> String { PhoneWords.format("taskTimeLaneChecks", []) }
+    public static func `taskTimeLaneMerging`() -> String { PhoneWords.format("taskTimeLaneMerging", []) }
+    public static func `taskTimeLaneNothingRecorded`() -> String { PhoneWords.format("taskTimeLaneNothingRecorded", []) }
+    public static func `taskTimeLaneRead`(`duration`: String, `lane`: String) -> String { PhoneWords.format("taskTimeLaneRead", [`duration`, `lane`]) }
+    public static func `taskTimeLaneReview`() -> String { PhoneWords.format("taskTimeLaneReview", []) }
+    public static func `taskTimeLaneWaitingInLine`() -> String { PhoneWords.format("taskTimeLaneWaitingInLine", []) }
+    public static func `taskTimeLaneWaitingOnYou`() -> String { PhoneWords.format("taskTimeLaneWaitingOnYou", []) }
+    public static func `taskTimeLaneWorking`() -> String { PhoneWords.format("taskTimeLaneWorking", []) }
+    public static func `taskTimeMinutes`(`minutes`: String) -> String { PhoneWords.format("taskTimeMinutes", [`minutes`]) }
+    public static func `taskTimeNow`() -> String { PhoneWords.format("taskTimeNow", []) }
+    public static func `taskTimeOverlap`() -> String { PhoneWords.format("taskTimeOverlap", []) }
+    public static func `taskTimeSpanRead`(`duration`: String, `from`: String, `to`: String) -> String { PhoneWords.format("taskTimeSpanRead", [`duration`, `from`, `to`]) }
+    public static func `taskTimeTitle`() -> String { PhoneWords.format("taskTimeTitle", []) }
+    public static func `taskTimeUnderMinute`() -> String { PhoneWords.format("taskTimeUnderMinute", []) }
+    public static func `taskTimeWholeClosed`(`duration`: String) -> String { PhoneWords.format("taskTimeWholeClosed", [`duration`]) }
+    public static func `taskTimeWholeOpen`(`duration`: String) -> String { PhoneWords.format("taskTimeWholeOpen", [`duration`]) }
     public static func `taskWaitBackgroundRunningSince`(`time`: String) -> String { PhoneWords.format("taskWaitBackgroundRunningSince", [`time`]) }
     public static func `taskWaitChainUntil`(`end`: String, `on`: String, `time`: String) -> String { PhoneWords.format("taskWaitChainUntil", [`end`, `on`, `time`]) }
     public static func `taskWaitChainUpdate`(`end`: String, `on`: String) -> String { PhoneWords.format("taskWaitChainUpdate", [`end`, `on`]) }
@@ -8185,6 +8206,8 @@ extension PhoneWords {
         "commandCardsShowFilesWords": [],
         "commandCardsShowInfo": [],
         "commandCardsShowInfoWords": [],
+        "commandCardsShowTimeline": [],
+        "commandCardsShowTimelineWords": [],
         "commandCardsSound": [],
         "commandCardsSoundWords": [],
         "commandCardsThread": [],
@@ -13755,6 +13778,7 @@ extension PhoneWords {
         "taskTabCrewmate": [],
         "taskTabFiles": [],
         "taskTabInfo": [],
+        "taskTabTimeline": [],
         "taskTagsAddedByDecision": ["tags"],
         "taskTagsAddedByFirstMate": ["tags"],
         "taskTagsAddedByYou": ["tags"],
@@ -13762,6 +13786,24 @@ extension PhoneWords {
         "taskTagsRemovedByFirstMate": ["tags"],
         "taskTagsRemovedByYou": ["tags"],
         "taskTagsTagRemoved": ["tag"],
+        "taskTimeDaysHours": ["days", "hours"],
+        "taskTimeHoursMinutes": ["hours", "minutes"],
+        "taskTimeLaneChecks": [],
+        "taskTimeLaneMerging": [],
+        "taskTimeLaneNothingRecorded": [],
+        "taskTimeLaneRead": ["duration", "lane"],
+        "taskTimeLaneReview": [],
+        "taskTimeLaneWaitingInLine": [],
+        "taskTimeLaneWaitingOnYou": [],
+        "taskTimeLaneWorking": [],
+        "taskTimeMinutes": ["minutes"],
+        "taskTimeNow": [],
+        "taskTimeOverlap": [],
+        "taskTimeSpanRead": ["duration", "from", "to"],
+        "taskTimeTitle": [],
+        "taskTimeUnderMinute": [],
+        "taskTimeWholeClosed": ["duration"],
+        "taskTimeWholeOpen": ["duration"],
         "taskWaitBackgroundRunningSince": ["time"],
         "taskWaitChainUntil": ["end", "on", "time"],
         "taskWaitChainUpdate": ["end", "on"],

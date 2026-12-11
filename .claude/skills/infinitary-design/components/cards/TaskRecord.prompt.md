@@ -16,10 +16,10 @@ It updates as responses arrive and the effective limit changes.
 An absent reading on an older home draws no Spend cell, never an inferred zero.
 
 **Tabs.**
-Once a task has more than its Info to show, a tab strip sits under the title in the captain's order (INF-2261, "Info, Cards, Activity, Crewmate, then Browser"; INF-9315 placed Files: "Info, Cards, Files, Activity, Crewmate, Browser"): `Info` first, selected, then `Cards` with how many in mono `--fg-3` beside it once the task showed a card, `Files` with how many the same way once a card held a file, picture, recording or sound clip, `Activity` with no count once it has a line, `Crewmate` (`components/cards/TaskCrewmate`), then `Browser · <page title>` for each page (`components/cards/TaskBrowser`, "The tab strip").
+Once a task has more than its Info to show, a tab strip sits under the title in the captain's order (INF-2261, "Info, Cards, Activity, Crewmate, then Browser"; INF-9315 placed Files: "Info, Cards, Files, Activity, Crewmate, Browser"; the plan for outside request #457 placed Timeline: "a \"timeline\" tab next to info"): `Info` first, selected, then `Timeline` with no count once the record has an Activity line, then `Cards` with how many in mono `--fg-3` beside it once the task showed a card, `Files` with how many the same way once a card held a file, picture, recording or sound clip, `Activity` with no count once it has a line, `Crewmate` (`components/cards/TaskCrewmate`), then `Browser · <page title>` for each page (`components/cards/TaskBrowser`, "The tab strip").
 It is one tablist and one Tab stop; the arrows, Home and End move between tabs and Enter or Space shows the focused one.
 A task with nothing but Info has no strip.
-Info, Cards, Files and Activity are the body below, one at a time; the Crewmate tab and a Browser tab each replace this card in the same place on the stack, so a task has one entry.
+Info, Timeline, Cards, Files and Activity are the body below, one at a time; the Crewmate tab and a Browser tab each replace this card in the same place on the stack, so a task has one entry.
 
 **One left edge** (FI3-1159, the captain's "the goals, activity, details section headers don't seem to left-align with the 'now' and 'progress'").
 Everything the record draws starts 20px in from the card's edge, where a decision card starts its own: the status pill, the title, the NOW and PROGRESS labels, the plan's marks, the labels of the Info tab's rows and More, the Activity lines' ages, the row of facts' labels and Drop task.
@@ -155,6 +155,16 @@ A card still open - a folded seen note included - reads `On the stage` and no ag
 Every closed card's link brings it forward through the shared show-card door, the one the first mate uses, as the read-only past card (`ResponseCard`, Past card); the row writes nothing and shows no button of its own.
 The Cards tab is the same on closed and open records.
 Each link is a tab stop in list order.
+
+**The Timeline tab** (the plan for outside request #457, the captain's place: "a \"timeline\" tab next to info").
+Its label is `Timeline`, with no count, and it sits between Info and Cards; it shows where the task's time went, read from its records at each read and never stored.
+It opens on one line: the whole in mono `--fg-1` and words in `--text-sm` `--fg-3` (`3h 12m from created to closed`, or `from created to now, still open`), with the start and end times in mono `--fg-3` `--text-xs` at the clock's two ends, above the tracks (`9:05 AM`, with the date too when the whole passes a day).
+Then one row per lane in this fixed order: Working, Checks, Review, Waiting on you, Waiting in line, Merging, Nothing recorded.
+A row is a 132px label in `--text-sm` `--fg-2`, a 10px track on `--bg-1`, sunk into the card's `--bg-2`, with `--radius-s` spanning the clock, and the lane's total in mono `--fg-2`, right-aligned in 72px.
+Each stretch is a bar on the track at its place on the clock, at least 2px wide, in `--accent` for Working, `--fg-2` for Checks, `--idle` for Review, `--warn` for Waiting on you, `--fg-3` for Waiting in line, `--accent-dim` outlined 1px inside in `--accent` for Merging and a dashed `--line-2` outline for Nothing recorded; lanes may overlap, so bars in two rows can share a moment.
+An empty lane keeps its row, its track bare and its total `0m`.
+The rows are one list and one Tab stop: ↑ and ↓ move between lanes, Home and End to the ends, a hovered lane's row lifts to `--bg-3`, and the focused or hovered lane lists its stretches under the clock in `--text-xs` mono `--fg-3` (`9:05 AM to 9:40 AM, 35m`).
+A line in `--text-xs` `--fg-3` ends the view: `Lanes can overlap, so their totals can add up to more than the whole.`
 
 **The Files tab** (INF-9315's plan, the captain's place: a tab).
 Its label is `Files`, with the count in mono, and it sits between Cards and Activity; it is absent until a card of the task held a file, picture, demo recording or sound clip.

@@ -81277,6 +81277,73 @@
               ]
             }
           },
+          "time": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "number"
+              },
+              "to": {
+                "type": "number"
+              },
+              "open": {
+                "type": "boolean"
+              },
+              "lanes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "lane": {
+                      "type": "string",
+                      "enum": [
+                        "working",
+                        "checks",
+                        "review",
+                        "waiting-on-you",
+                        "waiting-in-line",
+                        "merging",
+                        "nothing-recorded"
+                      ]
+                    },
+                    "spans": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "from": {
+                            "type": "number"
+                          },
+                          "to": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "from",
+                          "to"
+                        ]
+                      }
+                    },
+                    "totalMs": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "lane",
+                    "spans",
+                    "totalMs"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "open",
+              "lanes"
+            ]
+          },
           "said": {
             "anyOf": [
               {

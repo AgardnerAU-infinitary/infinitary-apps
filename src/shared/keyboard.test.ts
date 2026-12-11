@@ -91,6 +91,8 @@ describe("the command catalog", () => {
       "cards.thread-new",
       "cards.sound", // INF-4543's plan: the sound strip's Play or Pause, chosen by name.
       "cards.show-info",
+      // The plan for outside request #457: the record's Timeline tab, chosen by name.
+      "cards.show-timeline",
       "cards.show-cards",
       "cards.show-files", // INF-9315's plan: the record's Files tab, chosen by name.
       "cards.show-activity",
@@ -222,6 +224,8 @@ describe("the command catalog", () => {
       // INF-4543's plan: the shown card's sound strip.
       "cards.sound",
       "cards.show-info",
+      // The plan for outside request #457: a Show Timeline command reaches the record's Timeline tab.
+      "cards.show-timeline",
       "cards.show-cards",
       // INF-9315's plan: a Show Files command reaches the record's Files tab.
       "cards.show-files",

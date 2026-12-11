@@ -9,7 +9,7 @@ source:
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
-    "997a51cc0eb237c2"
+    "62a85c02a9939b91"
   "#a-task-split-into-parts":
     "c785bee0ef72aedb"
   "#tags":
@@ -130,6 +130,7 @@ Ouvrez une tâche pour voir sa carte.
 Sous son titre se trouve une rangée d’onglets :
 
 - **Infos** : ce que vous avez demandé, où elle en est, ses étiquettes et comment elle est livrée.
+- **Chronologie** : où est passé le temps de la tâche, de sa création à sa clôture, ou jusqu’à maintenant. Chaque piste - Au travail, Vérifications, Revue, En attente de vous, En file d’attente, Fusion et Rien d’enregistré - montre ses périodes sur une même horloge et son total. Les pistes peuvent se chevaucher, donc leurs totaux peuvent dépasser l’ensemble. Passez d’une piste à l’autre avec les flèches haut et bas pour entendre le total de chacune et voir ses périodes.
 - **Cartes** : les cartes que la tâche vous a montrées, avec leur nombre.
 - **Fichiers** : chaque fichier, image, enregistrement et extrait sonore des cartes de la tâche, chacun une seule fois, avec leur nombre. Enregistrez ou ouvrez les fichiers, enregistrez-les tous d’un coup, et ouvrez les images et les enregistrements dans la visionneuse d’images. Un fichier qui est un PDF, un enregistrement, une image ou un son a **Voir**, qui l’ouvre dans la visionneuse de l’app.
 - **Activité** : chaque ligne qu’a écrite la tâche, dans l’ordre.

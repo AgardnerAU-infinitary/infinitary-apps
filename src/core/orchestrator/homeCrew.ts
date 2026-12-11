@@ -4,6 +4,7 @@ import type { FmEvent } from "@shared/events";
 import { catalogEntry } from "@shared/providers";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { isFolderRepair } from "@shared/routingPolicy";
+import type { TaskTime } from "@shared/taskTime";
 import { claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
 import { activateOneActiveAndMoveTasks } from "../accounts/oneActiveSwitch";
@@ -56,6 +57,7 @@ import type { DecisionStore } from "../storage/decisionStore";
 import type { HomeUsage } from "../storage/homeUsage";
 import type { InboxStore } from "../storage/inboxStore";
 import type { SettingsStore } from "../storage/settingsStore";
+import type { TaskRecord } from "../storage/taskRecords";
 import type { UsageStore } from "../storage/usageStore";
 import type { LeftoverPrograms } from "../tasks/leftoverPrograms";
 import type { TaskService } from "../tasks/taskService";
@@ -107,6 +109,7 @@ export function startHomeCrew({
   workspace,
   repos,
   timeline,
+  taskTime,
   cardStore,
   knowledge,
   inbox,
@@ -180,6 +183,7 @@ export function startHomeCrew({
   workspace: WorkspaceService;
   repos: RepoRegistry;
   timeline: TaskTimeline;
+  taskTime: (record: TaskRecord) => TaskTime;
   cardStore: CardStore;
   knowledge: KnowledgeService;
   inbox: InboxStore;
@@ -324,6 +328,7 @@ export function startHomeCrew({
     repos,
     tasks,
     taskTimeline: timeline,
+    taskTime,
     cardStore,
     knowledge,
     inbox,

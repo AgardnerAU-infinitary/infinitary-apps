@@ -76,6 +76,8 @@
   "commandCardsShowFilesWords": "مهمة, سجل, علامة تبويب, ملفات, صور, تسجيلات, تنزيلات",
   "commandCardsShowInfo": "عرض المعلومات",
   "commandCardsShowInfoWords": "مهمة, سجل, علامة تبويب, فتح",
+  "commandCardsShowTimeline": "عرض الخط الزمني",
+  "commandCardsShowTimelineWords": "مهمة, سجل, علامة تبويب, الوقت, المسارات, الانتظار, المدة",
   "commandCardsSound": "تشغيل صوت البطاقة أو إيقافه مؤقتًا",
   "commandCardsSoundWords": "بطاقة، صوت، استماع، تشغيل، إيقاف مؤقت، سرد",
   "commandCardsThread": "إظهار سلسلة البطاقة أو إخفاؤها",

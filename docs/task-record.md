@@ -174,6 +174,29 @@ A record's work shape still reads `basis`, `branch_from` and `escalate_from`, co
 The escalation stamp beside a retry (`escalated`) stays on the shape: it is a fact of how the retry ran, not a relationship.
 Migration 95 moved each name out of the shape into its row in one transaction before any service starts, keeping the name exactly as saved and recording the task it resolved to then.
 
+## Where a task's time went
+
+A task's time (`TaskDetail.time`, `taskTimeFrom` in `src/core/tasks/taskTimeRead.ts`, `taskTimeOf` in `src/shared/taskTime.ts`) is worked out at each read from records the app already keeps; nothing is stored and nothing is guessed (INF-11648's plan, for outside request #457).
+The whole runs from the task's creation to its close, or to now while it is open.
+Each kind of record gives spans, and a fixed table (`RECORD_LANE`) puts each kind in exactly one lane by its kind alone, never by its words:
+
+| Record | Read from | Lane |
+| --- | --- | --- |
+| A crewmate's turn | its kept sessions, from a message it was sent to its last line before the next (`CrewTurnSpans`, `src/core/tasks/crewTurnSpans.ts`, through the Crewmate tab's own capped session followers); while the open task's `activity` is `running`, the running turn also runs from its start on the supervisor's turn clock to now | Working |
+| Pull request checks | `ci` events, from a pending reading to the next one that is not | Checks |
+| A declared heavy run | the computer's line, from its start while it runs | Checks |
+| A review task | a review child, from its creation to its close | Review |
+| A card with choices | the card's observations, from its offer to its choice or exit | Waiting on you |
+| Waiting to start | creation to the first `dispatched` event | Waiting in line |
+| A plan's limit | a `no_headroom` turn failure until its reset or the crewmate's next turn, whichever comes first; one with no reset records nothing | Waiting in line |
+| A heavy run in line | the computer's line, while it waits for room | Waiting in line |
+| A merge approval | each approval note (`data.mergeAuthorization`, never a queued one) to the merge, the next approval or the kept approval's recorded end, whichever comes first | Merging |
+
+Nothing recorded is every moment from created to closed that no other lane covers, and it overlaps no other lane; `src/shared/taskTime.bounded.test.ts` checks that rule on every arrangement of spans up to its bound.
+Other lanes may overlap: a review often runs beside the checks.
+Only the newest approval keeps its recorded end, so an older one ends at the merge or the next approval; the computer's line keeps no ended runs, so a heavy run counts only while it is live, and a closed task reads none.
+The Timeline tab draws it (`docs/task-card-tabs.md`, "The Timeline tab"), and the crew's `tasks` key read carries the same read as `time`; a list read leaves it out.
+
 ## Derived, never stored: the basis and the review join
 
 The record keeps no stamp of a fact the graph already holds (migration 46 removed the two it had).

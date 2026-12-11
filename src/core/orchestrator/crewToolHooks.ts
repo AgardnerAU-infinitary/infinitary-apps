@@ -955,6 +955,7 @@ export class CrewToolHooks {
     return {
       select: this.core.options.taskSelection,
       timeline: this.core.options.taskTimeline,
+      time: this.core.options.taskTime,
       pendingResponses: (taskId) => this.core.options.inbox.pendingResponses(taskId),
       cardWords: (taskId) => servedNewestWords(this.core.cards, taskId),
       projectFolder: (repoId) => this.core.options.repos.get(repoId)?.path,

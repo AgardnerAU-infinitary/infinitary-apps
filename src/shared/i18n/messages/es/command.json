@@ -76,6 +76,8 @@
   "commandCardsShowFilesWords": "tarea, registro, pestaña, archivos, imágenes, grabaciones, descargas",
   "commandCardsShowInfo": "Mostrar información",
   "commandCardsShowInfoWords": "tarea, registro, pestaña, abrir",
+  "commandCardsShowTimeline": "Mostrar cronología",
+  "commandCardsShowTimelineWords": "tarea, registro, pestaña, tiempo, carriles, esperas, duración",
   "commandCardsSound": "Reproducir o pausar el sonido de la tarjeta",
   "commandCardsSoundWords": "tarjeta, sonido, audio, escuchar, reproducir, pausar, narración",
   "commandCardsThread": "Mostrar u ocultar el hilo de la tarjeta",

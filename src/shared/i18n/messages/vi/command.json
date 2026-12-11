@@ -76,6 +76,8 @@
   "commandCardsShowFilesWords": "tác vụ, hồ sơ, tab, tệp, ảnh, bản ghi, tải xuống",
   "commandCardsShowInfo": "Hiện Thông tin",
   "commandCardsShowInfoWords": "tác vụ, hồ sơ, tab, thẻ mục, mở",
+  "commandCardsShowTimeline": "Hiện dòng thời gian",
+  "commandCardsShowTimelineWords": "tác vụ, hồ sơ, tab, thời gian, làn, chờ, bao lâu",
   "commandCardsSound": "Phát hoặc tạm dừng âm thanh của thẻ",
   "commandCardsSoundWords": "thẻ, âm thanh, nghe, phát, tạm dừng, thuyết minh",
   "commandCardsThread": "Hiện hoặc ẩn chuỗi trao đổi của thẻ",

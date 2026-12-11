@@ -6,6 +6,7 @@ import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import { claudeStoreDirOf } from "../quota/homeQuota";
 import { CrewActions } from "./crewActions";
 import { CrewTranscripts } from "./crewTranscript";
+import { CrewTurnSpans } from "./crewTurnSpans";
 import { TaskTimeline, type TaskTimelineOptions } from "./taskTimeline";
 
 /**
@@ -60,5 +61,6 @@ export function startHomeCrewRecords({
     recordDirOf,
     currentSession: (record) => crewmateTranscript(record).path,
   });
-  return { crewmateTranscript, crewActions, timeline, crewTranscripts };
+  const crewTurns = new CrewTurnSpans((record) => crewTranscripts.sessions(record));
+  return { crewmateTranscript, crewActions, timeline, crewTranscripts, crewTurns };
 }

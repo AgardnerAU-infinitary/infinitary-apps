@@ -6,6 +6,7 @@ import type { CaptainAction } from "@shared/requiredActions";
 import { foldForSearch } from "@shared/searchText";
 import { taskChangeOf } from "@shared/taskFacts";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
+import type { TaskTime } from "@shared/taskTime";
 import { attachmentPath } from "../attachments";
 import { readerResolvedEvent, readerTimeline, servedTaskTitle } from "../orchestrator/readerData";
 import type { CardResolution } from "../storage/cardStore";
@@ -103,6 +104,8 @@ export type TaskQueryReach = {
   sessionFolderOf?: (record: TaskRecord) => { dir: string; computer: string };
   /** The words of a task's newest card, served as its body is (`servedNewestWords`). */
   cardWords?: (taskId: string) => string | undefined;
+  /** Where a task's time went, as its record's Timeline tab reads it (`taskTimeFrom`). */
+  time?: (record: TaskRecord) => TaskTime;
 };
 
 /** Closing metadata keeps distinct bodies; a body equal to the newest card is not repeated. */
@@ -282,6 +285,12 @@ export type TaskQueryRow = {
    */
   pictures?: { name: string; path: string }[];
   live_validation?: LiveValidation;
+  /**
+   * Where the task's time went, from created to closed or to now, as its
+   * record's Timeline tab reads it (docs/task-record.md, "Where a task's
+   * time went"). By-key only.
+   */
+  time?: TaskTime;
   validation_assignment?: TaskDelivery["validationAssignment"];
   /** The computer the task's crewmate ran on (INF-1217). By-key only. */
   computer?: string;
@@ -520,6 +529,7 @@ export function queryTasks(
                     ? { response_requests: reach.pendingResponses(record.id) }
                     : {}),
                   ...cardWordsOf(row.card, reach.cardWords?.(record.id)),
+                  ...(reach.time ? { time: reach.time(record) } : {}),
                   sessions: tasks.archive.sessions(record.id, reach.sessionFolderOf?.(record)),
                   ...(record.shape?.escalate_from
                     ? {

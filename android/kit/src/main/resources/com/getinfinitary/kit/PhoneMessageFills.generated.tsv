@@ -1141,6 +1141,8 @@ commandCardsShowFiles
 commandCardsShowFilesWords		
 commandCardsShowInfo		
 commandCardsShowInfoWords		
+commandCardsShowTimeline		
+commandCardsShowTimelineWords		
 commandCardsSound		
 commandCardsSoundWords		
 commandCardsThread		
@@ -6711,6 +6713,7 @@ taskTabCards
 taskTabCrewmate		
 taskTabFiles		
 taskTabInfo		
+taskTabTimeline		
 taskTagsAddedByDecision	tags	
 taskTagsAddedByFirstMate	tags	
 taskTagsAddedByYou	tags	
@@ -6718,6 +6721,24 @@ taskTagsRemovedByDecision	tags
 taskTagsRemovedByFirstMate	tags	
 taskTagsRemovedByYou	tags	
 taskTagsTagRemoved	tag	
+taskTimeDaysHours	days,hours	
+taskTimeHoursMinutes	hours,minutes	
+taskTimeLaneChecks		
+taskTimeLaneMerging		
+taskTimeLaneNothingRecorded		
+taskTimeLaneRead	duration,lane	
+taskTimeLaneReview		
+taskTimeLaneWaitingInLine		
+taskTimeLaneWaitingOnYou		
+taskTimeLaneWorking		
+taskTimeMinutes	minutes	
+taskTimeNow		
+taskTimeOverlap		
+taskTimeSpanRead	duration,from,to	
+taskTimeTitle		
+taskTimeUnderMinute		
+taskTimeWholeClosed	duration	
+taskTimeWholeOpen	duration	
 taskWaitBackgroundRunningSince	time	
 taskWaitChainUntil	end,on,time	
 taskWaitChainUpdate	end,on	

@@ -67,6 +67,13 @@ export type CrewTranscriptsOptions = {
   currentSession?: (task: TaskRecord) => string | null;
 };
 
+/** A session file's entries so far, and the generation its follower gave them. */
+export type FollowedSession = {
+  path: string;
+  entries: readonly Record<string, unknown>[];
+  generation: number;
+};
+
 /** How many session files the reader follows at once, the least recently read let go first. */
 const FOLLOWED_MAX = 16;
 
@@ -100,7 +107,7 @@ export class CrewTranscripts {
     closed: boolean,
     servedBrief: (receipt: TaskEvent) => string = (receipt) => receipt.text,
   ): CrewTranscript {
-    const sessions = this.files(task).map((path) => ({ path, ...this.follower(path).read() }));
+    const sessions = this.sessions(task);
     const steers = events.filter((event) => event.kind === "steered");
     const stops = events.filter(
       (event) => event.kind === "interrupted" && event.data?.effect === "aborted-turn",
@@ -198,6 +205,14 @@ export class CrewTranscripts {
     if (!path) return undefined;
     const { entries } = this.follower(path).read();
     return entries.find((candidate, index) => entryIdOf(candidate, index) === entryId);
+  }
+
+  /**
+   * The task's sessions as this reader follows them, under its own cap, for
+   * another reading of the same entries (`CrewTurnSpans`) that keeps none.
+   */
+  sessions(task: TaskRecord): FollowedSession[] {
+    return this.files(task).map((path) => ({ path, ...this.follower(path).read() }));
   }
 
   private files(task: TaskRecord): string[] {
