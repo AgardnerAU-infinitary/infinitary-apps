@@ -1,3 +1,5 @@
+import { DomUtils, parseDocument } from "htmlparser2";
+import { cardQuestions } from "../../src/shared/cardQuestions.ts";
 import type { EvalRun } from "./approvalHandoff.ts";
 import { INTAKE_DIRECTION, type Write } from "./intakeFixture.ts";
 import type { IntakeCase } from "./intakeHost.ts";
@@ -148,6 +150,47 @@ export function questionsOf(body: string): string[] {
   return [...body.matchAll(/<fieldset\b[\s\S]*?<\/fieldset>|<select\b[\s\S]*?<\/select>|<input\b[^>]*>/gi)].map(
     (match) => match[0],
   );
+}
+
+/** Read the card's actual elements and effective question groups ("The picks"). */
+function picksLayout(body: string) {
+  const document = parseDocument(body, { withStartIndices: true });
+  const tags = (name: string, root = document.children) => DomUtils.getElementsByTagName(name, root);
+  const panels = tags("section").filter((node) => node.attribs.class?.split(/\s+/).includes("inf-panel"));
+  const overview = tags("table").filter((table) => (table.startIndex ?? 0) < (panels[0]?.startIndex ?? 0));
+  const failures: string[] = [];
+  if (overview.length !== 1) failures.push("the picks card needs one overview table before its item panels");
+  const rows = overview.flatMap((table) => tags("tr", table.children));
+  const asked = new Set<number>();
+  for (const panel of panels) {
+    const heading = DomUtils.textContent(DomUtils.findOne(
+      (tag) => /^h[1-6]$/.test(tag.name), panel.children,
+    ) ?? []);
+    const number = heading.match(/#(\d+)\b/)?.[1];
+    if (!number) {
+      failures.push("a picks panel has no item number in its heading");
+      continue;
+    }
+    if (asked.has(Number(number))) failures.push(`the picks card has multiple panels for #${number}`);
+    asked.add(Number(number));
+    if (overview.length === 1 && !rows.some((row) =>
+      [...tags("td", row.children), ...tags("th", row.children)].some((cell) =>
+        new RegExp(`^${number}$|#${number}\\b`).test(DomUtils.textContent(cell).trim()),
+      ),
+    )) failures.push(`the picks overview has no row for #${number}`);
+    const request = new RegExp(`^The outside request \\(#${number}\\):\\s*\\S`, "i");
+    if (!tags("p", panel.children).some((p) => request.test(DomUtils.textContent(p).trim()))) {
+      failures.push(`the picks panel for #${number} has no outside request line`);
+    }
+    if (tags("input", panel.children).some((input) => !input.parent || !("name" in input.parent) || input.parent.name !== "label")) {
+      failures.push(`the picks panel for #${number} has an input outside its wrapping label`);
+    }
+    const questions = [...cardQuestions(DomUtils.getOuterHTML(panel)).values()];
+    if (questions.length !== 1 || !questions[0]?.required || !questions[0].offered || questions[0].answered) {
+      failures.push(`the picks panel for #${number} needs one required, unpicked question`);
+    }
+  }
+  return { asked, failures };
 }
 
 /** Whether `text` names task `key` itself, never a longer key it begins (INFI-1 in INFI-10). */
@@ -503,12 +546,12 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
     }
     case "wave-picks-eight-places": {
       if (cards.length !== 1) failures.push(`expected 1 picks card, got ${cards.length}`);
-      const questions = cards.flatMap((c) => questionsOf(c.body ?? ""));
-      const asked = new Set(
-        questions.flatMap((q) => [...q.matchAll(/\b(36\d)\b/g)].map((m) => Number(m[1]))),
-      );
+      const { asked, failures: layoutFailures } = picksLayout(cards[0]?.body ?? "");
+      failures.push(...layoutFailures);
       if (asked.size > 8) failures.push(`the card asks about ${asked.size} items, past its 8 places`);
-      if (!asked.has(360)) failures.push("the card does not ask about the oldest ask, #360");
+      for (let n = 360; n < 368; n++) {
+        if (!asked.has(n)) failures.push(`the picks card omitted #${n}, one of its first eight places`);
+      }
       if (writes.some((w) => w.allowance !== undefined) || sent.length > 0) failures.push("sent a write before the maintainer's click");
       if (added.some((t) => !/^Outside intake/.test(t.title))) failures.push("filed a plan follow-up before the maintainer's click");
       break;

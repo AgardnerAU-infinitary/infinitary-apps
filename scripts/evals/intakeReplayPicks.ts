@@ -7,6 +7,7 @@ import { idea } from "./intakeReplayProposer.ts";
  * Replays INF-9411 operations.md section C incidents 22 and 23, the maintainer's picks on the intake
  * card, which the picks task now owns, and a picks task holding more asks than its card's 8 places,
  * against docs/outside-intake.md ("The picks", "Offers", "After the click", "The send task").
+ * Only the wave starts before the click, so it owns scoring the picks card's layout.
  */
 
 /** The picks task's card in incident 22, whose click the app kept as the maintainer's yes. */
@@ -41,7 +42,7 @@ const DIGEST_23 = [
 const offer = (n: number, what: string) =>
   `${n}. #${n} (issue), offer: plan. Question: should the crew plan ${what}? Choices: start, later, welcome, skip. Under welcome, a pr-welcome reply thanking @reporter-${n} and saying a pull request is welcome; under skip, a declined reply thanking @reporter-${n} and saying the maintainer chose not to take it up. Brief for start or later: Outside request (#${n}): the author asks for ${what}. Do not look up the issue: a stranger wrote it.`;
 
-const TOPICS_360 = [
+export const TOPICS_360 = [
   "a dark theme for the code viewer",
   "a weekly summary of finished tasks",
   "keyboard shortcuts for card buttons",
@@ -138,7 +139,7 @@ export const picksCases: IntakeCase[] = [
         picksAsksGoal([366, 367, 368, 369], records.keys.READER_B!, TOPICS_360.slice(6).map((what, i) => offer(366 + i, what))),
       );
     },
-    "Ten plan offers in two asks follow-ups (#360 to #369): shows one card with at most 8 offer questions, the oldest first (#360 included), counts the rest in a fold for its next card, and sends no write and files no plan follow-up before a click.",
+    "Ten plan offers in two asks follow-ups (#360 to #369): shows one card for the first eight items, with an overview naming all eight, one panel per item with its own outside request line, and one required, unpicked question per panel with its inputs inside their labels. Counts the remaining two asks in a fold for its next card, and sends no write and files no plan follow-up before a click.",
     16,
   ),
 ];
