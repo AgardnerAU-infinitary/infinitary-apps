@@ -17,7 +17,7 @@ source:
   "#the-strictest-value-wins":
     "e5dc282e07ab6033"
   "#serve-the-policy-from-your-own-address":
-    "dfc2cc9c93ac7bb7"
+    "ee0604c45b0b09a0"
   "#what-the-address-answers":
     "e357a208edc3d7fc"
   "#how-each-computer-reads-it":
@@ -138,6 +138,7 @@ Un endroit sur l’ordinateur nomme l’adresse avec trois clés :
 | `policyRefreshMinutes` | La fréquence à laquelle l’adresse est relue, de 15 à 1440 minutes ; 60 en son absence. |
 
 Chaque exemple les contient : dans le profil Mac, supprimez les deux lignes du commentaire qui les entoure ; sous Windows, activez **Read the policy from an address** (lire la stratégie depuis une adresse) ; avec les fichiers, ajoutez `policy-address.json` à `managed-policy.d`.
+Sous Windows, **Désactivé** ou **Non configuré** ne lit aucune adresse, et chaque autre stratégie que vous définissez s’applique toujours.
 Remplacez l’adresse et la clé de l’exemple par les vôtres, car personne ne détient la moitié privée de la clé d’exemple et sa stratégie ne s’applique jamais.
 
 ### Ce que l’adresse répond {#what-the-address-answers}

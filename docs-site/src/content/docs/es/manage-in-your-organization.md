@@ -17,7 +17,7 @@ source:
   "#the-strictest-value-wins":
     "e5dc282e07ab6033"
   "#serve-the-policy-from-your-own-address":
-    "dfc2cc9c93ac7bb7"
+    "ee0604c45b0b09a0"
   "#what-the-address-answers":
     "e357a208edc3d7fc"
   "#how-each-computer-reads-it":
@@ -138,6 +138,7 @@ Un lugar en la computadora nombra la dirección con tres claves:
 | `policyRefreshMinutes` | Cada cuánto se vuelve a leer la dirección, de 15 a 1440 minutos; 60 si se deja fuera. |
 
 Cada ejemplo las incluye: en el perfil de Mac, elimina las dos líneas del comentario que las rodea; en Windows, habilita **Read the policy from an address**; con archivos, agrega `policy-address.json` a `managed-policy.d`.
+En Windows, **Deshabilitada** o **No configurada** no lee ninguna dirección, y todas las demás directivas que establezcas se siguen aplicando.
 Reemplaza la dirección y la clave del ejemplo por las tuyas, ya que nadie tiene la mitad privada de la clave del ejemplo y su directiva nunca se aplica.
 
 ### Lo que responde la dirección {#what-the-address-answers}

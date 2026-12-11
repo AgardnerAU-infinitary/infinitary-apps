@@ -121,6 +121,7 @@ A source on the computer names it with three keys, which only such a source read
 | `policyRefreshMinutes` | How often it is read again, in whole minutes from 15 to 1440; 60 when left out. A Windows value is a `REG_DWORD`. |
 
 A source whose address keys are not of these forms, or that names an address with no keys, is unreadable.
+An empty `policyKeys` pins no key, as one left out does, so beside no `policyAddress` it names no address and the source's other values apply: the Windows template's Read the policy from an address set to Disabled leaves the key so, since Group Policy deletes the address and the minutes and empties the keys' subkey, which it keeps.
 Two sources naming the same address read it once, with only the keys every one of them pins and as often as the most frequent asks.
 Staged rollout gives each group of computers, such as an MDM group, a profile naming its own address; the app sends nothing about the computer that would let one address serve groups differently.
 

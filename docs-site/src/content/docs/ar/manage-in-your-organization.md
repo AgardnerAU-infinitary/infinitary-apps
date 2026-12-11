@@ -17,7 +17,7 @@ source:
   "#the-strictest-value-wins":
     "e5dc282e07ab6033"
   "#serve-the-policy-from-your-own-address":
-    "dfc2cc9c93ac7bb7"
+    "ee0604c45b0b09a0"
   "#what-the-address-answers":
     "e357a208edc3d7fc"
   "#how-each-computer-reads-it":
@@ -138,6 +138,7 @@ sudo install -m 644 managed-policy.json /etc/infinitary/managed-policy.json
 | `policyRefreshMinutes` | كم مرة يُقرأ العنوان من جديد، من 15 إلى 1440 دقيقة؛ و60 عند تركه. |
 
 كل مثال يحملها: في ملف تعريف Mac، احذف سطري التعليق المحيطين بها؛ وعلى Windows، فعّل **Read the policy from an address**؛ ومع الملفات، أضف `policy-address.json` إلى `managed-policy.d`.
+على Windows، ضبطه على **معطّل** أو **غير مكوّن** لا يقرأ أي عنوان، وتظل كل سياسة أخرى ضبطتها سارية.
 استبدل عنوان المثال ومفتاحه بعنوانك ومفتاحك، إذ لا أحد يملك النصف الخاص من مفتاح المثال، ولا تسري سياسته أبدًا.
 
 ### بماذا يردّ العنوان {#what-the-address-answers}

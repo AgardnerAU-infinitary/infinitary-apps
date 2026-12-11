@@ -95,6 +95,7 @@ A place on the computer names the address with three keys:
 | `policyRefreshMinutes` | How often the address is read again, from 15 to 1440 minutes; 60 when left out. |
 
 Each sample carries them: in the Mac profile, delete the two lines of the comment around them; on Windows, enable **Read the policy from an address**; with files, add `policy-address.json` to `managed-policy.d`.
+On Windows, setting it to **Disabled** or **Not configured** reads no address, and every other policy you set still applies.
 Replace the sample's address and key with your own, since no one holds the sample key's private half and its policy never applies.
 
 ### What the address answers

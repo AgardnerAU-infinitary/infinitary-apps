@@ -17,7 +17,7 @@ source:
   "#the-strictest-value-wins":
     "e5dc282e07ab6033"
   "#serve-the-policy-from-your-own-address":
-    "dfc2cc9c93ac7bb7"
+    "ee0604c45b0b09a0"
   "#what-the-address-answers":
     "e357a208edc3d7fc"
   "#how-each-computer-reads-it":
@@ -138,6 +138,7 @@ sudo install -m 644 managed-policy.json /etc/infinitary/managed-policy.json
 | `policyRefreshMinutes` | 多久重新讀取一次位址，從 15 到 1440 分鐘；不寫時為 60。 |
 
 每個範例都帶有這些鍵：在 Mac 描述檔中，刪除它們前後那兩行註解；在 Windows 上，啟用 **Read the policy from an address**；使用檔案時，把 `policy-address.json` 加到 `managed-policy.d`。
+在 Windows 上，設為 **已停用** 或 **尚未設定** 時不會讀取任何位址，你設定的其他原則照常生效。
 請把範例中的位址和金鑰換成你自己的，因為沒有人持有範例金鑰的私密金鑰，它的原則永遠不會生效。
 
 ### 位址回應什麼 {#what-the-address-answers}

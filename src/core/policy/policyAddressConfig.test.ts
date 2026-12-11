@@ -3,7 +3,13 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { namePolicyAddress, signingKey } from "../../../tests/helpers/policyAddressStandIn";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { readLocalPolicy, registryObject, sourceOf, systemPolicyIo } from "./readPolicy";
+import {
+  addressNamedBy,
+  readLocalPolicy,
+  registryObject,
+  sourceOf,
+  systemPolicyIo,
+} from "./readPolicy";
 
 // The approved policy address plan (docs/managed-policy.md, "A policy
 // address"): only a source on the computer names an address, as
@@ -124,6 +130,33 @@ describe("a policy address named on the computer", () => {
       location,
     );
     expect(object).toEqual({ policyAddress: ADDRESS, policyKeys: [key], policyRefreshMinutes: 30 });
+  });
+
+  // The Windows template's "Read the policy from an address" set to
+  // Disabled reads no address and leaves the other policies applying, as
+  // its words in Infinitary.adml say: Group Policy deletes the address and
+  // the minutes and empties the keys' list subkey, which it leaves in place.
+  it("reads the Windows key the template's Disabled leaves as naming no address", () => {
+    const location = "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Infinitary";
+    const answer = [
+      "",
+      location,
+      "    disableBrowser    REG_DWORD    0x1",
+      "    disableRemoteAccess    REG_DWORD    0x0",
+      "",
+      `${location}\\policyKeys`,
+      "",
+    ].join("\r\n");
+    const source = sourceOf("windows-machine", location, registryObject(answer, location));
+    expect(source).toEqual({
+      kind: "windows-machine",
+      location,
+      state: "read",
+      values: { disableBrowser: true, disableRemoteAccess: false },
+      unknownKeys: [],
+      unknownValues: [],
+    });
+    expect(addressNamedBy(source)).toBeUndefined();
   });
 });
 

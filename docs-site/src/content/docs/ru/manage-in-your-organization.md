@@ -17,7 +17,7 @@ source:
   "#the-strictest-value-wins":
     "e5dc282e07ab6033"
   "#serve-the-policy-from-your-own-address":
-    "dfc2cc9c93ac7bb7"
+    "ee0604c45b0b09a0"
   "#what-the-address-answers":
     "e357a208edc3d7fc"
   "#how-each-computer-reads-it":
@@ -138,6 +138,7 @@ sudo install -m 644 managed-policy.json /etc/infinitary/managed-policy.json
 | `policyRefreshMinutes` | Как часто адрес читается снова, от 15 до 1440 минут; 60, если не задано. |
 
 Они есть в каждом образце: в профиле Mac удалите две строки комментария вокруг них; в Windows включите **Read the policy from an address**; с файлами добавьте `policy-address.json` в `managed-policy.d`.
+При значении **Отключено** или **Не задано** в Windows адрес не читается, а все остальные заданные вами политики продолжают действовать.
 Замените адрес и ключ из образца своими: закрытой половины ключа из образца нет ни у кого, и его политика никогда не применяется.
 
 ### Что отвечает адрес {#what-the-address-answers}

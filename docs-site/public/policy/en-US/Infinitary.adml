@@ -35,7 +35,7 @@ Minutes between reads: from 15 to 1440.
 
 While the address has never answered with a good copy, or its copy has expired or is badly signed, Infinitary treats every setting as turned off.
 
-Disabled or Not configured: no address is read.</string>
+Disabled or Not configured: no address is read, and the other Infinitary policies still apply as set.</string>
     </stringTable>
     <presentationTable>
       <presentation id="PolicyAddress">

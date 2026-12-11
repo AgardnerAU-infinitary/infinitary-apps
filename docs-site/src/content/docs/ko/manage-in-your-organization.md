@@ -17,7 +17,7 @@ source:
   "#the-strictest-value-wins":
     "e5dc282e07ab6033"
   "#serve-the-policy-from-your-own-address":
-    "dfc2cc9c93ac7bb7"
+    "ee0604c45b0b09a0"
   "#what-the-address-answers":
     "e357a208edc3d7fc"
   "#how-each-computer-reads-it":
@@ -138,6 +138,7 @@ Windows에서는 `C:\ProgramData\Infinitary`를 직접 만들고 일반 사용�
 | `policyRefreshMinutes` | 주소를 다시 읽는 간격으로, 15~1440분이에요. 설정하지 않으면 60분이에요. |
 
 각 샘플에 이 키들이 들어 있어요. Mac 프로파일에서는 이 키들을 감싼 주석 두 줄을 삭제하고, Windows에서는 **Read the policy from an address**(주소에서 정책 읽기)를 사용으로 설정하고, 파일을 쓸 때는 `policy-address.json`을 `managed-policy.d`에 추가하세요.
+Windows에서 **사용 안 함** 또는 **구성되지 않음**으로 설정하면 주소를 읽지 않고, 설정한 다른 정책은 그대로 적용돼요.
 샘플 키의 개인 키는 아무도 갖고 있지 않아 그 정책은 절대 적용되지 않으므로, 샘플의 주소와 키를 내 것으로 바꾸세요.
 
 ### 주소가 응답하는 내용 {#what-the-address-answers}

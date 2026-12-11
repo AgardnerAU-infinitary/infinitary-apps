@@ -17,7 +17,7 @@ source:
   "#the-strictest-value-wins":
     "e5dc282e07ab6033"
   "#serve-the-policy-from-your-own-address":
-    "dfc2cc9c93ac7bb7"
+    "ee0604c45b0b09a0"
   "#what-the-address-answers":
     "e357a208edc3d7fc"
   "#how-each-computer-reads-it":
@@ -138,6 +138,7 @@ Windows では `C:\ProgramData\Infinitary` を自分で作成し、標準ユー�
 | `policyRefreshMinutes` | アドレスを読み直す間隔。15〜1440 分で、省略すると 60 分です。 |
 
 各サンプルにこれらが含まれています。Mac のプロファイルでは、それらを囲むコメントの 2 行を削除します。Windows では **Read the policy from an address**（アドレスからポリシーを読み取る）を有効にします。ファイルの場合は `policy-address.json` を `managed-policy.d` に追加します。
+Windows で **無効** または **未構成** にすると、アドレスは読み取られず、設定したほかのポリシーはそのまま適用されます。
 サンプルの鍵の秘密鍵は誰も持っておらず、そのポリシーが適用されることはないので、サンプルのアドレスと鍵は自分のものに置き換えてください。
 
 ### アドレスが返すもの {#what-the-address-answers}

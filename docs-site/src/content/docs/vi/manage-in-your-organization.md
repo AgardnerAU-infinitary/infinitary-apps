@@ -17,7 +17,7 @@ source:
   "#the-strictest-value-wins":
     "e5dc282e07ab6033"
   "#serve-the-policy-from-your-own-address":
-    "dfc2cc9c93ac7bb7"
+    "ee0604c45b0b09a0"
   "#what-the-address-answers":
     "e357a208edc3d7fc"
   "#how-each-computer-reads-it":
@@ -138,6 +138,7 @@ Một nơi trên máy tính chỉ định địa chỉ bằng ba khóa:
 | `policyRefreshMinutes` | Tần suất đọc lại địa chỉ, từ 15 đến 1440 phút; 60 nếu bỏ trống. |
 
 Mỗi mẫu đều có chúng: trong hồ sơ Mac, xóa hai dòng chú thích bao quanh chúng; trên Windows, bật **Read the policy from an address**; với tệp, thêm `policy-address.json` vào `managed-policy.d`.
+Trên Windows, đặt nó thành **Disabled** hoặc **Not configured** thì không đọc địa chỉ nào, và mọi chính sách khác bạn đặt vẫn được áp dụng.
 Thay địa chỉ và khóa của mẫu bằng của bạn, vì không ai giữ nửa riêng tư của khóa mẫu và chính sách của nó không bao giờ được áp dụng.
 
 ### Địa chỉ trả lời gì {#what-the-address-answers}

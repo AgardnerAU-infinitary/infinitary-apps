@@ -279,10 +279,14 @@ function addressConfigOf(
   )
     return "unreadable";
   let pinned: KeyObject[] | undefined;
-  if (keys !== undefined) {
+  // An empty list pins no key, as a list left out does: the Windows
+  // template's Disabled deletes the address and empties the keys' own
+  // subkey, which Group Policy leaves in place, and that must read as no
+  // address rather than turn the whole key unreadable. An address beside
+  // it still has no key to verify it, so it stays unreadable below.
+  if (keys !== undefined && !(Array.isArray(keys) && keys.length === 0)) {
     if (
       !Array.isArray(keys) ||
-      keys.length < 1 ||
       keys.length > POLICY_SIGNING_KEYS_MAX ||
       !keys.every((key) => typeof key === "string")
     )
