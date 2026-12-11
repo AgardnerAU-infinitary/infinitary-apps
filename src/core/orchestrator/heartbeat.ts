@@ -92,6 +92,7 @@ export type HeartbeatHost = {
   tasks: TaskService;
   inbox: Pick<InboxStore, "woken" | "recordOnce">;
   waits: StandingWorkHost["waits"];
+  repos: StandingWorkHost["repos"];
 };
 
 /** A beat ready to go: its prompt, and the step that marks its new rows told. */

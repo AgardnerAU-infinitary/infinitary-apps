@@ -8,6 +8,7 @@
  * and a cold read took 23.4% of its input from the cache.
  */
 
+import type { BatchRecord } from "@shared/batches";
 import { HEARTBEAT_RULE_ID } from "@shared/heartbeat";
 import type { DecisionRecord } from "@shared/provenance";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
@@ -87,6 +88,8 @@ function fixture(seat: string = CLAUDE_PROVIDER_ID) {
   const schedules = new ScheduleStore(db);
   const usage = new UsageStore(db);
   const notes: string[] = [];
+  /** The projects the standing list reads batch lines from. */
+  const projects: { name: string; batch?: BatchRecord }[] = [];
   const scheduler = new Scheduler({
     store: schedules,
     notify: (wake, origin) => inbox.enqueue(FIRSTMATE_RECIPIENT, wake, undefined, origin),
@@ -97,7 +100,14 @@ function fixture(seat: string = CLAUDE_PROVIDER_ID) {
     now,
     heartbeat: (at) =>
       heartbeatBeat(
-        { schedules, usage, tasks, inbox, waits: new IdleLadder({ tasks } as IdleLadderHost) },
+        {
+          schedules,
+          usage,
+          tasks,
+          inbox,
+          waits: new IdleLadder({ tasks } as IdleLadderHost),
+          repos: { list: () => projects },
+        },
         at,
       ),
   });
@@ -140,7 +150,20 @@ function fixture(seat: string = CLAUDE_PROVIDER_ID) {
     }
     return fired;
   };
-  return { db, clock, tasks, inbox, schedules, usage, scheduler, notes, request, beats, run };
+  return {
+    db,
+    clock,
+    tasks,
+    inbox,
+    schedules,
+    usage,
+    scheduler,
+    notes,
+    projects,
+    request,
+    beats,
+    run,
+  };
 }
 
 describe("the heartbeat rule", () => {
@@ -311,6 +334,39 @@ describe("when a beat goes out", () => {
     expect(f.run(T0 + 24 * 60 * MINUTE)).toEqual([T0 + 24 * 60 * MINUTE]);
   });
 
+  it("sends a beat when a new batch forms without a change in line, and again at the next one (INF-12070 fix 2)", () => {
+    // INF-10838: approved into the line, its crewmate idle, while batches
+    // formed without it and no beat came on a seat whose cache life is not known.
+    const f = fixture("openai-codex");
+    f.scheduler.keepBrought(true);
+    const first = T0 + 3 * 60 * MINUTE;
+    expect(f.run(first - 60 * MINUTE)).toEqual([]);
+    const task = seedTask(f.tasks, {
+      id: "phone-time",
+      title: "Show where a task's time went on the phone",
+      status: "completed",
+    });
+    f.tasks.turns.markIdle("phone-time");
+    const change = {
+      taskId: "phone-time",
+      branch: "inf/phone-time",
+      head: "c85a434".padEnd(40, "0"),
+      title: "feat(phone): show where a task's time went",
+      body: "Shows where a task's time went.",
+      at: f.clock.now,
+    };
+    const batch: BatchRecord = { line: [change], receipts: [], leftOut: [] };
+    f.projects.push({ name: "infinitary", batch });
+    // In line, before any batch formed after it: no beat.
+    expect(f.run(first - MINUTE)).toEqual([]);
+    batch.formed = first;
+    expect(f.run(first + 3 * 60 * MINUTE - MINUTE)).toEqual([first]);
+    const next = first + 3 * 60 * MINUTE;
+    batch.formed = next;
+    expect(f.run(next)).toEqual([next]);
+    expect(f.inbox.woken(task.id, `standing:${next}:0`)).toBe(true);
+  });
+
   it("drops a beat due while the app was closed, sends none once the cache's hour ended, and none while one still waits", () => {
     const f = fixture();
     f.scheduler.keepBrought(true);
@@ -409,6 +465,7 @@ describe("what a check reads", () => {
               tasks: f.tasks,
               inbox: f.inbox,
               waits: new IdleLadder({ tasks: f.tasks } as IdleLadderHost),
+              repos: { list: () => [] },
             };
             const answer = heartbeatDue(heartbeatFacts(host, newRow), now);
             // docs/automation.md, "The heartbeat": 55 minutes since the last beat, then a new

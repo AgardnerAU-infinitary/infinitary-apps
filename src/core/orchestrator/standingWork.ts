@@ -1,3 +1,4 @@
+import type { BatchChange, BatchRecord } from "@shared/batches";
 import { formatDurationShort } from "@shared/quotaSignals";
 import { encode } from "@toon-format/toon";
 import type { InboxStore } from "../storage/inboxStore";
@@ -13,7 +14,8 @@ import { readerSavedLine, servedTaskTitle, withReaderDataReminder } from "./read
  * The standing list (INF-6664 piece 1; docs/report-sort.md, "The standing
  * list"): waiting work that no wake reports to the first mate, every hold
  * and wait on unstarted work (INF-6853), and idle work nothing runs or
- * watches (INF-7116), read from typed facts the
+ * watches (INF-7116), and changes in a project's batch line that a newer
+ * batch formed without (INF-12070 fix 2), read from typed facts the
  * record already holds. It only reads; each store keeps its
  * one writer, and the new mark rides the inbox's once-names, so it adds no
  * store.
@@ -113,6 +115,18 @@ export type StandingRow =
       origin?: string;
     })
   | (RowBase & {
+      /**
+       * Its change waits in its project's batch line, approved before that
+       * project's newest batch formed, which did not carry it: its since is
+       * that formation, so each batch formed without it reads new again.
+       */
+      kind: "passed-over";
+      /** The project whose line it waits in. */
+      project: string;
+      /** When its version was approved into the line. */
+      inLineSince: number;
+    })
+  | (RowBase & {
       kind: "linked-wait";
       /** The work only a start begins that it waits on, and whether each is the captain's to move (`TaskStarts.startIsCaptains`). */
       waits: { taskId: string; key: string; title: string; stopped: boolean }[];
@@ -133,6 +147,8 @@ export type StandingWork = {
 
 export type StandingWorkHost = {
   tasks: TaskService;
+  /** Each project's name and saved batch record, as the project list reads them. */
+  repos: { list(): readonly { name: string; batch?: BatchRecord }[] };
   inbox: Pick<InboxStore, "woken">;
   /** The work a task waits on and what holds it, as the idle ladder reads them. */
   waits: Pick<IdleLadder, "unstartedWaits" | "underwayWaits" | "witnesses">;
@@ -200,6 +216,61 @@ function openEndedWait(tasks: TaskService, record: TaskRecord): Unmarked | undef
     title: record.title,
     since: report.at,
     reason: wait.observation,
+  };
+}
+
+type PassedOver = { project: string; change: BatchChange; formed: number };
+
+/**
+ * Each change in a project's line that the project's newest batch formed
+ * without (INF-12070 fix 2), by task: INF-10838's approved change sat in
+ * line while three batches formed without it, and the kept merge resting
+ * there (`mergeInLine`) kept it off the idle row. A change approved after
+ * that batch formed has not met a batch yet. A member of that batch, open or
+ * finished, that came back to the line was carried by it, as was one built
+ * on another task's approved version (`after`) while that task is open:
+ * forge.md's "Batches of your own" keeps it waiting in line with no note.
+ */
+function passedOverChanges(host: StandingWorkHost): Map<string, PassedOver> {
+  const found = new Map<string, PassedOver>();
+  for (const repo of host.repos.list()) {
+    const record = repo.batch;
+    const formed = record?.formed;
+    if (!record || formed === undefined || record.line.length === 0) continue;
+    const carried = new Set(
+      [
+        ...(record.open?.since === formed ? record.open.members : []),
+        ...(record.finished ?? [])
+          .filter((batch) => batch.formed === formed)
+          .flatMap((batch) => batch.members),
+      ].map((member) => member.taskId),
+    );
+    for (const change of record.line) {
+      if (change.at >= formed || carried.has(change.taskId)) continue;
+      const base = change.after ? host.tasks.get(change.after) : undefined;
+      if (base && !TaskService.isClosed(base)) continue;
+      found.set(change.taskId, { project: repo.name, change, formed });
+    }
+  }
+  return found;
+}
+
+/** A started, idle task out of the backlog whose change a newer batch formed without. */
+function passedOver(
+  record: TaskRecord,
+  lines: ReadonlyMap<string, PassedOver>,
+): Unmarked | undefined {
+  if (record.activity !== "idle" || record.backlogSince != null) return;
+  const line = lines.get(record.id);
+  if (!line) return;
+  return {
+    kind: "passed-over",
+    taskId: record.id,
+    key: keyOrId(record),
+    title: record.title,
+    since: line.formed,
+    project: line.project,
+    inLineSince: line.change.at,
   };
 }
 
@@ -331,6 +402,7 @@ export function standingWork(host: StandingWorkHost, now: number): StandingWork 
   const found: Unmarked[] = [];
   const filedForLater = { under3Days: 0, days3To14: 0, over14Days: 0 };
   const savedPlans: StandingWork["savedPlans"] = { count: 0 };
+  const lines = passedOverChanges(host);
   for (const record of tasks.listLive()) {
     const own = firstmateTask(tasks, record);
     if (own) {
@@ -343,7 +415,8 @@ export function standingWork(host: StandingWorkHost, now: number): StandingWork 
       onRequest || record.backlogSince != null
         ? parkedPart(tasks, record)
         : record.status === "active"
-          ? (heldRow(tasks, record) ??
+          ? (passedOver(record, lines) ??
+            heldRow(tasks, record) ??
             linkedWait(host, record) ??
             openEndedWait(tasks, record) ??
             idleRow(host, record, now))
@@ -402,6 +475,8 @@ export function standingWorkText(tasks: TaskService, list: StandingWork, now: nu
         return { reason: reason(row) };
       case "idle":
         return {};
+      case "passed-over":
+        return { project: row.project, in_line_since: iso(row.inLineSince) };
       case "firstmate-task":
         return {
           goal: readerSavedLine(`standing:${row.taskId}:goal`, row.goal),
@@ -436,7 +511,7 @@ export function standingWorkText(tasks: TaskService, list: StandingWork, now: nu
   }));
   const standing_work = {
     // i18n-exempt: sent to the first mate in English; a heartbeat's History shows it as sent
-    note: `Waiting work: parked parts, waits nothing ends, holds over a day, waits on unstarted work, work idle over ${IDLE_ROW_MS / 3_600_000} hours that nothing runs or watches, and tasks assigned to you that you have not closed, rows marked new first, then oldest first. A row is new when it joins the list and again at 1, 3 and 7 days, then every 7 days. Reading it grants no permission.`,
+    note: `Waiting work: parked parts, waits nothing ends, holds over a day, waits on unstarted work, work idle over ${IDLE_ROW_MS / 3_600_000} hours that nothing runs or watches, changes in a batch line that a newer batch formed without, and tasks assigned to you that you have not closed, rows marked new first, then oldest first. A row is new when it joins the list and again at 1, 3 and 7 days, then every 7 days. Reading it grants no permission.`,
     rows,
     ...(list.more > 0 ? { more: list.more } : {}),
     filed_for_later: {

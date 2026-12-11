@@ -186,7 +186,17 @@ async function serveBeat(
     notify: (wake, origin) => host.firstmate.notifyOp(wake, origin),
     broadcastEvent: () => {},
     heartbeat: (at) =>
-      heartbeatBeat({ schedules, usage, tasks: host.tasks, inbox: host.inbox, waits }, at),
+      heartbeatBeat(
+        {
+          schedules,
+          usage,
+          tasks: host.tasks,
+          inbox: host.inbox,
+          waits,
+          repos: { list: () => [] },
+        },
+        at,
+      ),
   });
   scheduler.keepBrought(true);
   schedules.setNextFire(HEARTBEAT_RULE_ID, now);
