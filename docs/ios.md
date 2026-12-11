@@ -1320,6 +1320,7 @@ Every job of the step checks out the commit that last changed that record, so a 
 
 The step is dispatched from main with the version twice and one mode; once the record merges, the crewmate that prepared it dispatches verify, create-version, assemble and submit in that order, each after the last passed, with no further card, and stops only on a failure (a first version skips create-version).
 Its outcome note shows the What's New that went to Apple.
+A submission is confirmed from the submit job's Apple API readback and its journal; later status is left to the scheduled watch, and no browser sign-in or screenshot of App Store Connect is asked for unless the captain explicitly requests one.
 
 1. **verify** checks the record against the listing and pictures, and the evidence, with no App Store Connect key.
 2. **create-version** creates the version in App Store Connect and writes its build, listing in every language, pictures and review notes; it never submits.
