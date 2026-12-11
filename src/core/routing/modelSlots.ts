@@ -331,6 +331,16 @@ export class ModelSlots {
     return JSON.stringify(this.read());
   }
 
+  /**
+   * Every offering a person placed at a level, with its levels, whichever
+   * computer serves it: the record, not a pool.
+   */
+  placements(): { ref: PiModelRef; slots: Slot[] }[] {
+    return Object.entries(this.read().assignments)
+      .filter(([, slots]) => slots.length > 0)
+      .map(([key, slots]) => ({ ref: parseOfferingKey(key), slots: [...slots] }));
+  }
+
   /** The slots one offering sits in, empty when it is off. */
   slotsOf(ref: PiModelRef): Slot[] {
     return this.read().assignments[offeringKey(ref)] ?? [];

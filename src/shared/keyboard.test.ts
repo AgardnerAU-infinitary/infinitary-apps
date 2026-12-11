@@ -101,6 +101,7 @@ describe("the command catalog", () => {
       "browser.page",
       "browser.card", // INF-4578's direction A, piece 3: chosen by name.
       "task.move-computer",
+      "task.switch-model", // INF-11647's plan, the model menu: chosen by name.
       "task.close-done",
       "task.edit-tags",
       "cards.show-browser",
@@ -237,6 +238,7 @@ describe("the command catalog", () => {
       "browser.page",
       "browser.card", // INF-4578's direction A, piece 3: chosen by name.
       "task.move-computer",
+      "task.switch-model", // INF-11647's plan, the model menu: chosen by name.
       "task.close-done",
       "task.edit-tags",
       "cards.show-browser",

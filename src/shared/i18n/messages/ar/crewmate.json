@@ -35,6 +35,8 @@
   "crewmateFold": "طي",
   "crewmateIdle": "خامل",
   "crewmateInterruptHint": "للمقاطعة",
+  "crewmateModelChoiceKeptCaptain": "اخترت {choice}، فتبقى المهمة على {running}",
+  "crewmateModelChoiceKeptEndedCaptain": "اخترت {choice}، فتبقى المهمة على {running}؛ وانتهى التبديل إلى {to}",
   "crewmateModelSwitchAnother": "نموذج آخر",
   "crewmateModelSwitchAskedCaptain": "طلبتَ تبديله إلى {to} عند انتهاء دوره",
   "crewmateModelSwitchAskedFirstmate": "طلب نائب القبطان تبديله إلى {to} عند انتهاء دوره",

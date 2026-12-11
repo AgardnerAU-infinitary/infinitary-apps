@@ -29,6 +29,8 @@
   "crewmateFold": "plegar",
   "crewmateIdle": "En reposo",
   "crewmateInterruptHint": "para interrumpir",
+  "crewmateModelChoiceKeptCaptain": "elegiste {choice}, que la mantiene en {running}",
+  "crewmateModelChoiceKeptEndedCaptain": "elegiste {choice}, que la mantiene en {running}; el cambio a {to} terminó",
   "crewmateModelSwitchAnother": "otro modelo",
   "crewmateModelSwitchAskedCaptain": "pediste cambiarlo a {to} cuando termine su turno",
   "crewmateModelSwitchAskedFirstmate": "tu primer oficial pidió cambiarlo a {to} cuando termine su turno",

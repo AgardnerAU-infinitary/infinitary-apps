@@ -1642,6 +1642,42 @@ describe("Use on alone keeping a task's models", () => {
     expect(automatic?.useOnOnly).toBeUndefined();
   });
 
+  // The record's model menu (docs/task-record.md, "The model menu"): a model
+  // placed in Settings that Use on keeps from a task on another computer
+  // reads as the person's settings, not as a missing sign-in.
+  it("gives the model menu's settings reason to a model Use on leaves out of a computer's pool", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const slots = new ModelSlots({
+      settings,
+      accounts: () => [
+        { accountId: "a-claude", accountLabel: "work", providerId: OPUS.provider, models: [OPUS] },
+        { accountId: "a-codex", accountLabel: "personal", providerId: GPT.provider, models: [GPT] },
+      ],
+      quotaModels: () => undefined,
+    });
+    slots.reconcile();
+    slots.setSlotMembership(`${OPUS.provider}/${OPUS.id}`, "high", true);
+    slots.setSlotMembership(`${GPT.provider}/${GPT.id}`, "high", true);
+    const router = new Router({
+      decisions: new DecisionStore(db),
+      settings,
+      quota: fakeQuota({ generatedAt: "now", models: [] }),
+      availableModels: () => [],
+      slots,
+    });
+    const there = (leftOut: (typeof OPUS)[]) =>
+      router
+        .switchModels("trim the log", UNCLEAR, {
+          taskId: "task-1",
+          pool: { available: [GPT], catalog: [], note: "the Mac mini's sign-ins", leftOut },
+          placed: { work: [], samples: [], charges: {} },
+        })
+        .find(({ ref }) => ref.id === OPUS.id)?.miss;
+    expect(there([OPUS])).toBe("kept");
+    expect(there([])).toBe("unserved");
+  });
+
   it("reads what a computer's pool says Use on alone keeps out there", () => {
     const there = (leftOut: (typeof OPUS)[]) =>
       routerWith([]).decide("task-1", "trim the log", override(OPUS.id), {

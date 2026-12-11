@@ -25,6 +25,8 @@
   "crewmateFold": "thu gọn",
   "crewmateIdle": "Đang nghỉ",
   "crewmateInterruptHint": "để ngắt",
+  "crewmateModelChoiceKeptCaptain": "bạn đã chọn {choice}, nên tác vụ vẫn ở {running}",
+  "crewmateModelChoiceKeptEndedCaptain": "bạn đã chọn {choice}, nên tác vụ vẫn ở {running}; việc chuyển sang {to} đã kết thúc",
   "crewmateModelSwitchAnother": "một mô hình khác",
   "crewmateModelSwitchAskedCaptain": "bạn đã yêu cầu chuyển nó sang {to} khi lượt của nó kết thúc",
   "crewmateModelSwitchAskedFirstmate": "thuyền phó của bạn đã yêu cầu chuyển nó sang {to} khi lượt của nó kết thúc",

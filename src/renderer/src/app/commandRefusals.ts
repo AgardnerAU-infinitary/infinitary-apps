@@ -115,6 +115,8 @@ export type WindowFacts = {
   soundStrip?: boolean;
   /** The shown task record offers Move to a computer. */
   taskMove?: boolean;
+  /** The shown task record's Model value opens its model menu. */
+  taskSwitchModel?: boolean;
   /** The shown record offers Close as done (INF-3169's plan, piece 3). */
   taskCloseDone?: boolean;
   /**
@@ -472,6 +474,8 @@ const REFUSALS: Readonly<
         : m.refuseShowACardBesideABrowserPageFirst(),
   "task.move-computer": (_s, facts) =>
     facts.taskMove ? null : m.refuseShowAStartedTaskThatCanMove(),
+  "task.switch-model": (_s, facts) =>
+    facts.taskSwitchModel ? null : m.refuseShowAStartedTaskThatCanSwitchModel(),
   "task.close-done": (_s, facts) =>
     facts.taskCloseDone ? null : m.refuseShowAStartedTasksRecordFirst(),
   "task.edit-tags": (_s, facts) =>

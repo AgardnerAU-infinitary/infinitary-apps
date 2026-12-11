@@ -1030,6 +1030,21 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandTaskMoveComputerWords());
     },
   },
+  // The shown task record's model menu (docs/task-record.md, "The model
+  // menu"): opens it, which switches nothing until a pick.
+  "task.switch-model": {
+    get label() {
+      return m.commandTaskSwitchModel();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandTaskSwitchModelWords());
+    },
+  },
   // The shown task record's Close as done (INF-3169's plan, piece 3): opens
   // its one confirm, which closes nothing until its own Close as done.
   "task.close-done": {

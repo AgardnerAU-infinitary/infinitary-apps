@@ -31,6 +31,8 @@
   "crewmateFold": "свернуть",
   "crewmateIdle": "Свободен",
   "crewmateInterruptHint": "— прервать",
+  "crewmateModelChoiceKeptCaptain": "вы выбрали {choice}, и задача остаётся на {running}",
+  "crewmateModelChoiceKeptEndedCaptain": "вы выбрали {choice}, и задача остаётся на {running}; смена на {to} отменена",
   "crewmateModelSwitchAnother": "другую модель",
   "crewmateModelSwitchAskedCaptain": "вы попросили переключить его на {to}, когда закончится его ход",
   "crewmateModelSwitchAskedFirstmate": "ваш старпом попросил переключить его на {to}, когда закончится его ход",

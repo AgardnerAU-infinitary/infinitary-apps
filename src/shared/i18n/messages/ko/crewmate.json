@@ -25,6 +25,8 @@
   "crewmateFold": "접기",
   "crewmateIdle": "쉬는 중",
   "crewmateInterruptHint": "눌러서 중단",
+  "crewmateModelChoiceKeptCaptain": "{choice}을(를) 선택해 {running}에 그대로 있습니다",
+  "crewmateModelChoiceKeptEndedCaptain": "{choice}을(를) 선택해 {running}에 그대로 있습니다. {to}(으)로의 전환은 끝났습니다",
   "crewmateModelSwitchAnother": "다른 모델",
   "crewmateModelSwitchAskedCaptain": "내가 차례가 끝나면 {to}(으)로 전환하도록 요청했어요",
   "crewmateModelSwitchAskedFirstmate": "일등항해사가 차례가 끝나면 {to}(으)로 전환하도록 요청했어요",

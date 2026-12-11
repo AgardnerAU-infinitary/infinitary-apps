@@ -25,6 +25,8 @@
   "crewmateFold": "たたむ",
   "crewmateIdle": "待機中",
   "crewmateInterruptHint": "で中断",
+  "crewmateModelChoiceKeptCaptain": "あなたが {choice} を選び、{running} のままです",
+  "crewmateModelChoiceKeptEndedCaptain": "あなたが {choice} を選び、{running} のままです。{to} への切り替えは終わりました",
   "crewmateModelSwitchAnother": "別のモデル",
   "crewmateModelSwitchAskedCaptain": "あなたがターン終了後に {to} への切り替えを頼みました",
   "crewmateModelSwitchAskedFirstmate": "一等航海士がターン終了後に {to} への切り替えを頼みました",

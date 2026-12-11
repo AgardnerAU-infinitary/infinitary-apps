@@ -651,3 +651,31 @@
 .fm-task-facts [data-task-watch-schedules] {
   flex-wrap: wrap;
 }
+/* The record's Model value that opens its model menu (docs/task-record.md,
+   "The model menu"): the name as the strip reads it, with a chevron, a
+   quiet tint while the pointer rests on it and the focus ring from the keyboard. */
+.fm-task-facts .model-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  /* The negative margin lets the tint reach past the words; the box keeps their whole width. */
+  max-width: calc(100% + 8px);
+  margin: -2px -4px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.fm-task-facts .model-menu:hover,
+.fm-task-facts .model-menu[aria-expanded="true"] {
+  background: var(--bg-3);
+}
+.fm-task-facts .model-menu:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

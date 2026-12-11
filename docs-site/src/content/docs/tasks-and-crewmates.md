@@ -210,6 +210,35 @@ To choose the model yourself, tell your first mate:
 - "Review my changes with" and the model's name: your first mate keeps it as a standing direction for later reviews, used while that model can take the review.
 - "Move" a review's key "to" a model: your first mate moves that one running review.
 
+## Switch a task's model
+
+A task that has started can switch to another model and keep going where it is.
+It keeps its key, its branch, its working copy, its record and its pull request; only the model doing the work changes.
+
+On the task's **Info** tab, press the **Model** value, or run **Switch the task's model** from command search.
+The menu lists the four Difficulty levels, Premium, Hard, Normal and Simple.
+Each level opens a list beside it:
+
+- **Auto** names the model the app would pick at that level now; choose it to let the app pick.
+- Then each model you placed at that level in Settings → **Intelligence**. The one working now says **Running**.
+
+A model that cannot take the task now stays in the list, dimmed, with why: its plan's allowance is used up, for example, or it cannot read the pictures in what you asked.
+Use the arrows to move through the menu, the right arrow to open a level, the left arrow to go back and Escape to close it.
+
+You can also ask your first mate, such as "Switch WEB-12 to" and a model's name.
+
+A crewmate in the middle of a turn finishes it first: the switch waits, and the task's record reads "Switching to" the new model "when this turn ends", with the current model still working until then.
+The **Model** value shows the current model, an arrow and the new one, and **Difficulty** shows the new level the same way when it changes.
+While it waits:
+
+- **Switch now** stops the turn and switches at once, and the new model carries the work on.
+- **Keep**, followed by the current model's name, stays on the current model.
+
+Each step gets a line in the task's **Activity**.
+
+Switching is not the same as asking for a better result.
+A retry on a stronger model starts a new task that carries the work on, with its own key; a switch keeps the same task.
+
 ## Asking before merging
 
 Each project either asks before merging or merges on its own.

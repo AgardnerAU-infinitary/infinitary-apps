@@ -233,6 +233,8 @@
   "commandTaskEditTagsWords": "标签, 标记, 分类, 类别, 记录, 任务",
   "commandTaskMoveComputer": "将任务移到另一台电脑",
   "commandTaskMoveComputerWords": "电脑, 计算机, 设备, 移动, 迁移, 记录",
+  "commandTaskSwitchModel": "切换任务的模型",
+  "commandTaskSwitchModelWords": "模型, 切换, 更改, 级别, 难度, 记录",
   "commandUpdatesCheck": "检查更新",
   "commandUpdatesCheckWords": "更新, 版本, 发布, 新版",
   "commandUpdatesLater": "稍后更新",

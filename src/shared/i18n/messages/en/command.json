@@ -233,6 +233,8 @@
   "commandTaskEditTagsWords": "tags, tag, label, labels, category, kind, record, task",
   "commandTaskMoveComputer": "Move the task to another computer",
   "commandTaskMoveComputerWords": "computer, mac, machine, move, device, record",
+  "commandTaskSwitchModel": "Switch the task's model",
+  "commandTaskSwitchModelWords": "model, switch, change, level, difficulty, record",
   "commandUpdatesCheck": "Check for updates",
   "commandUpdatesCheckWords": "update, version, release, new",
   "commandUpdatesLater": "Update later",

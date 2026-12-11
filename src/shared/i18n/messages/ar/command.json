@@ -233,6 +233,8 @@
   "commandTaskEditTagsWords": "وسوم, وسم, تصنيف, فئة, نوع, سجل, مهمة",
   "commandTaskMoveComputer": "نقل المهمة إلى حاسوب آخر",
   "commandTaskMoveComputerWords": "حاسوب, جهاز, نقل, سجل",
+  "commandTaskSwitchModel": "تبديل نموذج المهمة",
+  "commandTaskSwitchModelWords": "نموذج, تبديل, تغيير, مستوى, صعوبة, سجل",
   "commandUpdatesCheck": "التحقق من وجود تحديثات",
   "commandUpdatesCheckWords": "تحديث, نسخة, إصدار, جديد",
   "commandUpdatesLater": "التحديث لاحقًا",

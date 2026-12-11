@@ -233,6 +233,8 @@
   "commandTaskEditTagsWords": "метки, метка, ярлык, ярлыки, категория, вид, журнал, задача",
   "commandTaskMoveComputer": "Перенести задачу на другой компьютер",
   "commandTaskMoveComputerWords": "компьютер, mac, машина, перенести, устройство, журнал",
+  "commandTaskSwitchModel": "Сменить модель задачи",
+  "commandTaskSwitchModelWords": "модель, сменить, переключить, уровень, сложность, журнал",
   "commandUpdatesCheck": "Проверить обновления",
   "commandUpdatesCheckWords": "обновление, версия, выпуск, новое",
   "commandUpdatesLater": "Обновить позже",

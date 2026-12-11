@@ -115,6 +115,7 @@ import type { LocalOrchestratorSetting, LocalOrchestratorView } from "./localOrc
 import type { ManagedPolicy } from "./managedPolicy";
 import type { ModelCheck } from "./modelCheck";
 import type { ModelSlotsView, ReasoningChoice, Slot } from "./modelSlots";
+import type { SwitchOptions } from "./modelSwitch";
 import type { NearbyMacsView } from "./nearbyMacs";
 import type { ObserveSessionDetail, ObserveSessionSummary } from "./observe";
 import type { OwnList, OwnListRemoval } from "./ownList";
@@ -422,6 +423,8 @@ export type FirstmateApi = {
       taskId: string,
       to: { model: string } | { level: Slot } | "now" | null,
     ) => Promise<{ ok: true; text: string } | { ok: false; text: string }>;
+    /** What the record's model menu lists: each level's app pick and placed models, with why one cannot take it. */
+    switchOptions: (taskId: string) => Promise<SwitchOptions>;
   };
   automation: {
     list: () => Promise<AutomationList>;

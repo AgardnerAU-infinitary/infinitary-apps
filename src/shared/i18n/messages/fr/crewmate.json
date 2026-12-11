@@ -29,6 +29,8 @@
   "crewmateFold": "replier",
   "crewmateIdle": "Au repos",
   "crewmateInterruptHint": "pour interrompre",
+  "crewmateModelChoiceKeptCaptain": "vous avez choisi {choice}, ce qui la garde sur {running}",
+  "crewmateModelChoiceKeptEndedCaptain": "vous avez choisi {choice}, ce qui la garde sur {running} ; le passage à {to} est terminé",
   "crewmateModelSwitchAnother": "un autre modèle",
   "crewmateModelSwitchAskedCaptain": "vous avez demandé de le passer à {to} à la fin de son tour",
   "crewmateModelSwitchAskedFirstmate": "votre second a demandé de le passer à {to} à la fin de son tour",

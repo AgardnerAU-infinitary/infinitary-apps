@@ -233,6 +233,8 @@
   "commandTaskEditTagsWords": "タグ, ラベル, 分類, 種類, 記録, タスク",
   "commandTaskMoveComputer": "タスクを別のコンピューターへ移す",
   "commandTaskMoveComputerWords": "コンピューター, マック, マシン, 移動, デバイス, 記録",
+  "commandTaskSwitchModel": "タスクのモデルを切り替える",
+  "commandTaskSwitchModelWords": "モデル, 切り替え, 変更, レベル, 難易度, 記録",
   "commandUpdatesCheck": "アップデートを確認",
   "commandUpdatesCheckWords": "アップデート, バージョン, リリース, 新しい",
   "commandUpdatesLater": "後でアップデート",

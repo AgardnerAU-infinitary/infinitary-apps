@@ -24,6 +24,8 @@ source:
     "9eacaca65498afce"
   "#which-model-reviews":
     "aafa49e9940f1417"
+  "#switch-a-tasks-model":
+    "d0c2bc351801c401"
   "#asking-before-merging":
     "253f96cb080d6559"
   "#a-step-that-waits-on-work":
@@ -240,6 +242,35 @@ Um das Modell selbst zu wählen, sag es deinem ersten Offizier:
 
 - „Mach das Review meiner Änderungen mit“ und den Namen des Modells: Dein erster Offizier behält das als dauerhafte Anweisung für spätere Reviews und nutzt sie, solange das Modell das Review übernehmen kann.
 - „Verschiebe“ den Schlüssel eines Reviews „auf“ ein Modell: Dein erster Offizier verschiebt dieses eine laufende Review.
+
+## Das Modell einer Aufgabe wechseln {#switch-a-tasks-model}
+
+Eine Aufgabe, die gestartet ist, kann zu einem anderen Modell wechseln und dort weitermachen, wo sie steht.
+Sie behält ihren Schlüssel, ihren Branch, ihre Arbeitskopie, ihren Verlauf und ihren Pull Request; nur das Modell, das die Arbeit macht, ändert sich.
+
+Drück auf dem Tab **Info** der Aufgabe auf den Wert bei **Modell**, oder führ **Modell der Aufgabe wechseln** in der Befehlssuche aus.
+Das Menü listet die vier Stufen von **Schwierigkeit** auf, Premium, Schwer, Normal und Einfach.
+Jede Stufe öffnet daneben eine Liste:
+
+- **Auto** nennt das Modell, das die App jetzt auf dieser Stufe wählen würde; wähl es, damit die App wählt.
+- Danach jedes Modell, das du in Einstellungen → **Intelligenz** auf diese Stufe gesetzt hast. Das, das gerade arbeitet, sagt **Läuft**.
+
+Ein Modell, das die Aufgabe jetzt nicht übernehmen kann, bleibt abgeblendet in der Liste, mit dem Grund: etwa, dass das Kontingent seines Abos aufgebraucht ist oder dass es die Bilder in deiner Anfrage nicht lesen kann.
+Mit den Pfeiltasten bewegst du dich durch das Menü, mit Pfeil nach rechts öffnest du eine Stufe, mit Pfeil nach links gehst du zurück und mit Escape schließt du es.
+
+Du kannst auch deinen ersten Offizier bitten, etwa mit „Wechsle WEB-12 zu“ und dem Namen eines Modells.
+
+Ein Crewmitglied mitten in einem Durchgang beendet ihn zuerst: Der Wechsel wartet, und der Verlauf der Aufgabe sagt „Wechselt zu“ dem neuen Modell, „sobald dieser Durchgang endet“, während bis dahin das aktuelle Modell weiterarbeitet.
+Der Wert bei **Modell** zeigt das aktuelle Modell, einen Pfeil und das neue, und **Schwierigkeit** zeigt die neue Stufe genauso, wenn sie sich ändert.
+Solange er wartet:
+
+- **Jetzt wechseln** hält den Durchgang an und wechselt sofort, und das neue Modell führt die Arbeit weiter.
+- Der Name des aktuellen Modells mit **behalten** dahinter bleibt beim aktuellen Modell.
+
+Jeder Schritt bekommt eine Zeile in der **Aktivität** der Aufgabe.
+
+Wechseln ist nicht dasselbe, wie um ein besseres Ergebnis zu bitten.
+Ein neuer Versuch mit einem stärkeren Modell startet eine neue Aufgabe, die die Arbeit weiterführt, mit eigenem Schlüssel; ein Wechsel behält dieselbe Aufgabe.
 
 ## Vor dem Zusammenführen fragen {#asking-before-merging}
 

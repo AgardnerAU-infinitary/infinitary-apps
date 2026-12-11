@@ -445,11 +445,22 @@ export function catalogLessRouter(
     capabilityFor?: import("@core/routing/capability").ModelCapabilityLookup;
     slotsFor?: (model: { provider: string; id: string }) => readonly Slot[];
     spent?: readonly { provider: string; id: string }[];
+    /** Models placed in Settings that this computer does not serve. */
+    unserved?: readonly { provider: string; id: string }[];
+    /** Use on for this computer's providers, as `Router`'s own option. */
+    servesProject?: (provider: string, taskId?: string, modelId?: string) => boolean;
   } = {},
 ) {
-  const { capabilityFor, slotsFor = () => ["medium"], spent = [] } = options;
+  const { capabilityFor, slotsFor = () => ["medium"], spent = [], servesProject } = options;
+  // Only `slotsFor` is a person's placements; without it the levels are the fallback rung.
+  const placements = options.slotsFor
+    ? [...models, ...(options.unserved ?? [])]
+        .map((model) => ({ ref: model, slots: [...slotsFor(model)] }))
+        .filter((placed) => placed.slots.length > 0)
+    : [];
   return new Router({
     ...(capabilityFor ? { capabilityFor } : {}),
+    ...(servesProject ? { servesProject } : {}),
     settings: new SettingsStore(db),
     decisions: new DecisionStore(db),
     quota: {
@@ -466,6 +477,7 @@ export function catalogLessRouter(
         note: "no slotted or starter-map model is available; using every listed model",
       }),
       slotsOf: (model: { provider: string; id: string }) => slotsFor(model),
+      placements: () => placements,
       listedAmong: (served: { provider: string; id: string }[]) => new Set(served.map(offeringKey)),
       // As `ModelSlots.namedOfferings` resolves a name: the whole key, else every own id.
       namedOfferings: (named: string) => namedAmong(models, named).map(offeringKey),
@@ -611,8 +623,10 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
             );
           },
           servedChoice: (taskId: string) => routedChoices.get(taskId),
-          // A stand-in router has no levels: every model it routed stays held.
+          // A stand-in router has no levels: every model it routed stays held,
+          // and no model is placed at one.
           holdsAtALevel: () => true,
+          slotsOf: () => [],
           // It keeps no routing record, so an account-less start records nothing.
           recordNamedAccountless: () => {},
           // A move's evaluation, never recorded until it is committed.

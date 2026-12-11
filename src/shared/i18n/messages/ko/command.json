@@ -233,6 +233,8 @@
   "commandTaskEditTagsWords": "태그, 라벨, 분류, 종류, 기록, 작업",
   "commandTaskMoveComputer": "작업을 다른 컴퓨터로 옮기기",
   "commandTaskMoveComputerWords": "컴퓨터, 맥, 옮기기, 기기, 기록",
+  "commandTaskSwitchModel": "작업의 모델 전환",
+  "commandTaskSwitchModelWords": "모델, 전환, 변경, 수준, 난이도, 기록",
   "commandUpdatesCheck": "업데이트 확인",
   "commandUpdatesCheckWords": "업데이트, 버전, 릴리스, 새로운",
   "commandUpdatesLater": "나중에 업데이트",

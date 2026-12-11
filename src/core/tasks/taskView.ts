@@ -42,7 +42,9 @@ export type LiveFacts = {
   repo: ReturnType<TaskProtocolOptions["repos"]["get"]>;
   posture: WorkPosture | undefined;
   place: TaskPlace | undefined;
-  computerMove: Pick<TaskView, "movable" | "computerMove" | "modelSwitch"> | undefined;
+  computerMove:
+    | Pick<TaskView, "movable" | "computerMove" | "modelSwitch" | "modelSwitchable">
+    | undefined;
   startAttempt: { phase: "preparing" | "checking"; since: number } | undefined;
 };
 

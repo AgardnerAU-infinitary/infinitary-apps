@@ -184,6 +184,9 @@ const browserControlButton = (entryId: string) =>
 const moveComputerButton = (entryId: string) =>
   shownPart(entryId, "[data-record-move-open]:enabled");
 
+/** The shown record's Model value, a button where its model menu may switch the task. */
+const modelMenuButton = (entryId: string) => shownPart(entryId, "[data-record-model-menu]");
+
 const closeDoneButton = (entryId: string) => shownPart(entryId, "[data-record-close-done]:enabled");
 
 /** The shown record's Edit tags, on its Info tab while its project has tags. */
@@ -555,6 +558,8 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "browser.card": () => toShownPart(browserCardBack, (button) => button.click()),
   // The click itself: the picker opens with focus on its first computer.
   "task.move-computer": () => toShownPart(moveComputerButton, (button) => button.click()),
+  // The click itself: the menu opens with focus on the level the task runs at.
+  "task.switch-model": () => toShownPart(modelMenuButton, (button) => button.click()),
   // The click itself: the one confirm opens with focus on Cancel.
   "task.close-done": () => toShownPart(closeDoneButton, (button) => button.click()),
   // The click itself: the menu opens with focus on its first tag.
@@ -850,6 +855,10 @@ function windowFacts(s: ShellState): WindowFacts {
     taskMove: (() => {
       const id = shownEntry(useShellStore.getState())?.id;
       return !!id && moveComputerButton(id) !== null;
+    })(),
+    taskSwitchModel: (() => {
+      const id = shownEntry(useShellStore.getState())?.id;
+      return !!id && modelMenuButton(id) !== null;
     })(),
     taskCloseDone: (() => {
       const id = shownEntry(useShellStore.getState())?.id;

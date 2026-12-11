@@ -37,6 +37,7 @@
   "refuseShowABrowserWithControlAvailableFirst": "اعرض أولًا متصفحًا يمكن تولّي التحكم فيه",
   "refuseShowACardBesideABrowserPageFirst": "اعرض أولًا بطاقة بجانب صفحة متصفح",
   "refuseShowAStartedTaskThatCanMove": "اعرض أولًا مهمة بدأت ويمكن نقلها إلى حاسوب آخر",
+  "refuseShowAStartedTaskThatCanSwitchModel": "اعرض أولًا معلومات مهمة بدأت ويمكنها تبديل نموذجها",
   "refuseShowAStartedTasksRecordFirst": "اعرض أولًا سجل مهمة بدأت",
   "refuseShowATaggableTasksRecordFirst": "اعرض أولًا سجل مهمة لمشروعها وسوم",
   "refuseTabIsOnComputer": "{tab} على {computer}",

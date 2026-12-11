@@ -40,6 +40,7 @@ import { recordOpenSections, recordReadingPlaceId, useCardReadingPlace } from ".
 import type { HtmlCardBody } from "./PrototypeBody";
 import { RecordCost } from "./RecordCost";
 import { RecordAttention, RecordDelivered, RecordGoal, RecordRelations } from "./RecordHead";
+import { RecordModelValue, RecordTierValue } from "./RecordModelMenu";
 import { RecordPaneChrome, RecordPaneFooter } from "./RecordPaneChrome";
 import { RecordTags } from "./RecordTags";
 import { recordPillToneOf } from "./recordFooter";
@@ -505,6 +506,26 @@ export function RecordCard({
                 onOpenChange={openLink}
                 focusable
                 why
+                {...(facts.model
+                  ? {
+                      modelValue: (
+                        <RecordModelValue
+                          taskId={taskId}
+                          model={facts.model}
+                          tier={facts.tier}
+                          modelSwitch={shown.modelSwitch}
+                          switchable={shown.modelSwitchable === true}
+                        />
+                      ),
+                    }
+                  : {})}
+                {...(facts.tier
+                  ? {
+                      tierValue: (
+                        <RecordTierValue tier={facts.tier} modelSwitch={shown.modelSwitch} />
+                      ),
+                    }
+                  : {})}
                 more={
                   <>
                     {!quiet && deliveryWordsOf(shown) && (

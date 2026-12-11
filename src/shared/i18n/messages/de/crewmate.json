@@ -27,6 +27,8 @@
   "crewmateFold": "einklappen",
   "crewmateIdle": "Frei",
   "crewmateInterruptHint": "zum Unterbrechen",
+  "crewmateModelChoiceKeptCaptain": "du hast {choice} gewählt, damit bleibt sie bei {running}",
+  "crewmateModelChoiceKeptEndedCaptain": "du hast {choice} gewählt, damit bleibt sie bei {running}; der Wechsel zu {to} ist beendet",
   "crewmateModelSwitchAnother": "ein anderes Modell",
   "crewmateModelSwitchAskedCaptain": "du hast gebeten, es zu {to} zu wechseln, sobald sein Durchgang endet",
   "crewmateModelSwitchAskedFirstmate": "dein erster Offizier hat gebeten, es zu {to} zu wechseln, sobald sein Durchgang endet",

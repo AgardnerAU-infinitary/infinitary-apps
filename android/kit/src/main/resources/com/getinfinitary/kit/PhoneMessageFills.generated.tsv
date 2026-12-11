@@ -1354,6 +1354,8 @@ commandTaskEditTags
 commandTaskEditTagsWords		
 commandTaskMoveComputer		
 commandTaskMoveComputerWords		
+commandTaskSwitchModel		
+commandTaskSwitchModelWords		
 commandUpdatesCheck		
 commandUpdatesCheckWords		
 commandUpdatesLater		
@@ -1455,6 +1457,8 @@ crewmateFirstmate
 crewmateFold		
 crewmateIdle		
 crewmateInterruptHint		
+crewmateModelChoiceKeptCaptain	choice,running	
+crewmateModelChoiceKeptEndedCaptain	choice,running,to	
 crewmateModelSwitchAnother		
 crewmateModelSwitchAskedCaptain	to	
 crewmateModelSwitchAskedFirstmate	to	
@@ -3936,6 +3940,25 @@ recordModeDirectPr
 recordModeInPlace		
 recordModeLocalOnly		
 recordModeQueuePr		
+recordModelMenuAuto		
+recordModelMenuAutoNone		
+recordModelMenuAutoPick	model	
+recordModelMenuLabel		
+recordModelMenuLevel	level	
+recordModelMenuMissContext		
+recordModelMenuMissKept		
+recordModelMenuMissPictures		
+recordModelMenuMissProvider		
+recordModelMenuMissSpent		
+recordModelMenuMissUnplaced		
+recordModelMenuMissUnserved		
+recordModelMenuReading		
+recordModelMenuRunning		
+recordModelMenuTierWaiting	running,to	
+recordModelMenuTrigger	model	
+recordModelMenuTriggerSwitching	to	
+recordModelMenuTriggerWaiting	running,to	
+recordModelMenuUnread		
 recordMoreBranch		
 recordMoreComputerChoice		
 recordMoreDelivery		
@@ -4043,6 +4066,7 @@ refuseShowABrowserPageYouControlFirst
 refuseShowABrowserWithControlAvailableFirst		
 refuseShowACardBesideABrowserPageFirst		
 refuseShowAStartedTaskThatCanMove		
+refuseShowAStartedTaskThatCanSwitchModel		
 refuseShowAStartedTasksRecordFirst		
 refuseShowATaggableTasksRecordFirst		
 refuseTabIsOnComputer	computer,tab	

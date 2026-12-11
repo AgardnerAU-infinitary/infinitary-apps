@@ -233,6 +233,8 @@
   "commandTaskEditTagsWords": "標籤, 標記, 分類, 類別, 紀錄, 任務",
   "commandTaskMoveComputer": "把任務移到另一台電腦",
   "commandTaskMoveComputerWords": "電腦, 機器, 移動, 裝置, 紀錄",
+  "commandTaskSwitchModel": "切換任務的模型",
+  "commandTaskSwitchModelWords": "模型, 切換, 更改, 等級, 難度, 紀錄",
   "commandUpdatesCheck": "檢查更新",
   "commandUpdatesCheckWords": "更新, 版本, 發布, 新版",
   "commandUpdatesLater": "稍後更新",

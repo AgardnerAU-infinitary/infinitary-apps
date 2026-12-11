@@ -233,6 +233,8 @@
   "commandTaskEditTagsWords": "etiquetas, etiqueta, tag, categoria, tipo, registro, tarefa",
   "commandTaskMoveComputer": "Mover a tarefa para outro computador",
   "commandTaskMoveComputerWords": "computador, máquina, mover, dispositivo, registro",
+  "commandTaskSwitchModel": "Trocar o modelo da tarefa",
+  "commandTaskSwitchModelWords": "modelo, trocar, mudar, nível, dificuldade, registro",
   "commandUpdatesCheck": "Verificar atualizações",
   "commandUpdatesCheckWords": "atualização, versão, lançamento, novo",
   "commandUpdatesLater": "Atualizar mais tarde",

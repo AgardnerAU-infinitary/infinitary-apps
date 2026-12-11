@@ -24,6 +24,8 @@ source:
     "9eacaca65498afce"
   "#which-model-reviews":
     "aafa49e9940f1417"
+  "#switch-a-tasks-model":
+    "d0c2bc351801c401"
   "#asking-before-merging":
     "253f96cb080d6559"
   "#a-step-that-waits-on-work":
@@ -240,6 +242,35 @@ Para elegir tú el modelo, díselo a tu primer oficial:
 
 - "Revisa mis cambios con" y el nombre del modelo: tu primer oficial lo guarda como una indicación permanente para las revisiones siguientes, y la usa mientras ese modelo pueda hacer la revisión.
 - "Mueve" la clave de una revisión "a" un modelo: tu primer oficial mueve esa revisión en curso.
+
+## Cambiar el modelo de una tarea {#switch-a-tasks-model}
+
+Una tarea que ya empezó puede cambiar a otro modelo y seguir donde está.
+Conserva su clave, su rama, su copia de trabajo, su registro y su pull request; solo cambia el modelo que hace el trabajo.
+
+En la pestaña **Info** de la tarea, presiona el valor de **Modelo**, o ejecuta **Cambiar el modelo de la tarea** desde la búsqueda de comandos.
+El menú lista los cuatro niveles de **Dificultad**: Premium, Difícil, Normal y Simple.
+Cada nivel abre al lado una lista:
+
+- **Auto** nombra el modelo que la app elegiría ahora en ese nivel; elígelo para dejar que la app elija.
+- Después, cada modelo que pusiste en ese nivel en Configuración → **Inteligencia**. El que trabaja ahora dice **En uso**.
+
+Un modelo que no puede tomar la tarea ahora sigue en la lista, atenuado, con el motivo: por ejemplo, que se agotó la asignación de su plan o que no puede leer las imágenes de lo que pediste.
+Usa las flechas para moverte por el menú, la flecha derecha para abrir un nivel, la izquierda para volver y Escape para cerrarlo.
+
+También puedes pedírselo a tu primer oficial, por ejemplo «Cambia WEB-12 a» y el nombre de un modelo.
+
+Un tripulante en medio de un turno lo termina primero: el cambio espera, y el registro de la tarea dice «Cambiará a» el modelo nuevo «cuando termine este turno», con el modelo actual trabajando hasta entonces.
+El valor de **Modelo** muestra el modelo actual, una flecha y el nuevo, y **Dificultad** muestra el nuevo nivel igual cuando cambia.
+Mientras espera:
+
+- **Cambiar ahora** detiene el turno y cambia de inmediato, y el modelo nuevo sigue con el trabajo.
+- **Mantener**, seguido del nombre del modelo actual, se queda con el modelo actual.
+
+Cada paso recibe una línea en la **Actividad** de la tarea.
+
+Cambiar no es lo mismo que pedir un mejor resultado.
+Un reintento con un modelo más fuerte inicia una tarea nueva que sigue con el trabajo, con su propia clave; un cambio conserva la misma tarea.
 
 ## Preguntar antes de fusionar {#asking-before-merging}
 

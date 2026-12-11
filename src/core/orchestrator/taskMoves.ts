@@ -5,7 +5,7 @@ import { preparedPublicationRemote } from "@shared/contributions";
 import { HERE } from "@shared/deviceNames";
 import { englishOf, type Said, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import { namesOffering, offeringKey, parseOfferingKey, type Slot } from "@shared/modelSlots";
-import type { ModelSwitch, ModelSwitchView } from "@shared/modelSwitch";
+import type { ModelSwitch, ModelSwitchView, SwitchOptions } from "@shared/modelSwitch";
 import { AUTOMATIC_COMPUTER, type ComputerMove } from "@shared/placement";
 import { PROVIDER_CATALOG } from "@shared/providers";
 import { agoWords, leftBehindLine, moveOutOfReach } from "@shared/recordBar";
@@ -41,7 +41,16 @@ import { moveAccount } from "./moveAccount";
 import { repairShape } from "./repairLane";
 import { describeStatus } from "./settleService";
 import { SourceConfirmations } from "./sourceConfirmations";
+import {
+  choiceKeptLine,
+  keepsChoice,
+  levelPart,
+  switchLevelOf,
+  switchOptionsOf,
+} from "./switchOptions";
 import type { TaskPlacement } from "./taskPlacement";
+
+const AUTO_OFF = "Automatic model choice is off, so the app cannot pick another model.";
 
 /** A move step that threw past its own handling; the next tick tries it again. */
 function warnMove(caught: unknown): void {
@@ -293,6 +302,29 @@ export class TaskMoves {
     return this.preparedMove(taskId, { model, level }, prepared && { ...prepared, taskId });
   }
 
+  /** What the record's model menu lists for a started task (`switchOptionsOf`); a refusal is text. */
+  async switchOptions(taskId: string): Promise<SwitchOptions> {
+    const source = this.modelMoveSource(taskId);
+    if ("refused" in source) return { ok: false, text: source.refused };
+    const { record } = source;
+    const router = this.options.router;
+    const pool = await this.poolWhere(taskId);
+    const images = briefCarriesPictures(this.options.tasks, taskId, record.shape ?? undefined);
+    const prepared = router && (await router.prepare({ ...(pool ? { pool } : {}), images }));
+    if (!router || !prepared) return { ok: false, text: AUTO_OFF };
+    const options = { ...prepared, taskId };
+    const { override_model_id: _named, ...shape } = this.host.queuedShape(record);
+    return switchOptionsOf({
+      record,
+      shape,
+      router,
+      prepared: options,
+      pickAt: (level) => this.preparedMove(taskId, { level }, options).choice,
+      modelName: (model) => this.host.modelName(model),
+      providerName: (provider) => this.providerName(provider),
+    });
+  }
+
   /**
    * Where a repair of an approved change opens (INF-10951 part 2,
    * `repairLane.ts`): the router's choice for the task's shape as a grounded
@@ -405,7 +437,7 @@ export class TaskMoves {
     asked: { model?: string | undefined; level?: Slot | undefined },
     prepared: import("../routing/router").PreparedRouteOptions | undefined,
   ):
-    | { refused: string; already?: true }
+    | { refused: string; already?: true; choice?: { provider: string; id: string } }
     | {
         record: TaskRecord;
         from: string | undefined;
@@ -432,8 +464,7 @@ export class TaskMoves {
             ...(routes || !from ? {} : { withoutProvider: from }),
           })
         : undefined;
-    if (!preview)
-      return { refused: "Automatic model choice is off, so the app cannot pick another model." };
+    if (!preview) return { refused: AUTO_OFF };
     const choice = preview.result.choice;
     const named = choice && model ? (preview.named?.served ?? namesOffering(model, choice)) : true;
     if (!choice || !named)
@@ -445,7 +476,11 @@ export class TaskMoves {
             : `No other ${this.signedInWhere(taskId)} can take ${handle} now, so it stays on ${this.providerName(from ?? "")}.`,
       };
     if (record.model === offeringKey(choice))
-      return { refused: `${handle} already runs on ${offeringKey(choice)}.`, already: true };
+      return {
+        refused: `${handle} already runs on ${offeringKey(choice)}.`,
+        already: true,
+        choice,
+      };
     return { record, from, preview, choice: { provider: choice.provider, id: choice.id } };
   }
 
@@ -464,6 +499,8 @@ export class TaskMoves {
     plan: Awaited<ReturnType<TaskMoves["planMove"]>>,
   ): Answer {
     if ("refused" in plan) {
+      const kept = "already" in plan && ask.by === "captain" && this.keepChoice(taskId, ask);
+      if (kept) return kept;
       if ("already" in plan && this.options.tasks.get(taskId)?.shape?.model_switch)
         return this.keepModel(taskId, ask.by);
       return { ok: false, text: plan.refused };
@@ -535,6 +572,34 @@ export class TaskMoves {
     return { ok: true, text: `${handle} keeps ${running}; its switch to another model ended.` };
   }
 
+  /**
+   * The captain's choice whose route lands on the model the task runs on
+   * (the menu's Running model, or a level whose pick it is): kept on the
+   * shape with no switch, ending one that waits, so the menu checks it and
+   * a later reopen routes by it. Nothing when the shape already keeps it, or
+   * while a switch is under way, which goes on with its own choice as Keep leaves it.
+   */
+  private keepChoice(taskId: string, ask: MoveAsk) {
+    const record = this.options.tasks.get(taskId);
+    const { choice } = switchChoice(ask);
+    if (!record || !choice || keepsChoice(record.shape ?? undefined, choice)) return undefined;
+    if (this.switches.has(taskId) || this.isMoving(taskId)) return undefined;
+    const waiting = record.shape?.model_switch;
+    const running = this.offeringName(record.model);
+    const chose = choice.override_model_id
+      ? this.offeringName(choice.override_model_id)
+      : levelPart(choice);
+    this.carrying.delete(taskId);
+    const line = choiceKeptLine(chose, running, waiting && this.switchTarget(waiting.to));
+    this.options.tasks.placement.setModelSwitch(
+      taskId,
+      null,
+      { actor: "captain", ...line },
+      choice,
+    );
+    return { ok: true as const, text: line.text };
+  }
+
   /** A switch's target as its lines name it, or as another model when the ask named none. */
   private switchTarget(key: string | undefined): string | SaidPart {
     return key ? this.offeringName(key) : saidPart("crewmateModelSwitchAnother");
@@ -551,14 +616,22 @@ export class TaskMoves {
    * A switch to another model as the record shows it (`TaskView.modelSwitch`):
    * the one waiting for its turn to end, or the one running now.
    */
-  modelSwitchFacts(record: TaskRecord): Pick<TaskView, "modelSwitch"> {
+  modelSwitchFacts(record: TaskRecord): Pick<TaskView, "modelSwitch" | "modelSwitchable"> {
+    const switchable =
+      record.model && !("refused" in this.modelMoveSource(record.id))
+        ? { modelSwitchable: true as const }
+        : {};
     const running = this.switches.get(record.id);
-    if (running) return { modelSwitch: running.view };
+    if (running) return { ...switchable, modelSwitch: running.view };
     const waiting = record.shape?.model_switch;
-    if (!waiting || record.status !== "active") return {};
+    if (!waiting || record.status !== "active") return switchable;
+    const level =
+      waiting.level ?? (waiting.to ? switchLevelOf(this.options.router, waiting.to) : undefined);
     return {
+      ...switchable,
       modelSwitch: {
         ...(waiting.to ? { to: this.offeringName(waiting.to) } : {}),
+        ...(level ? { level } : {}),
         running: this.offeringName(record.model ?? waiting.running),
         state: "waiting",
       },
@@ -608,8 +681,10 @@ export class TaskMoves {
     const record = this.options.tasks.get(taskId);
     const waiting = record?.shape?.model_switch;
     const named = waiting?.to ?? ask.model;
+    const level = ask.level ?? (named ? switchLevelOf(this.options.router, named) : undefined);
     const view: ModelSwitchView = {
       ...(named ? { to: this.offeringName(named) } : {}),
+      ...(level ? { level } : {}),
       running: this.offeringName(record?.model),
       state: "switching",
     };

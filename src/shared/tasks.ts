@@ -461,6 +461,11 @@ const taskViewShape = {
    * started task to another model"). Absent otherwise, and on an older home.
    */
   modelSwitch: modelSwitchViewSchema.optional(),
+  /**
+   * Started work the record's model menu may switch (docs/task-record.md,
+   * "The model menu"): it runs on a model, and where it runs is in reach.
+   */
+  modelSwitchable: z.literal(true).optional(),
   kind: taskKindSchema,
   title: z.string(),
   goal: z.string().nullable(),

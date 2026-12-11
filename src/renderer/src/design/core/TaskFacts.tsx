@@ -392,6 +392,8 @@ export function TaskFactStrip({
   focusable = false,
   why = false,
   more,
+  modelValue,
+  tierValue,
 }: {
   facts: TaskFacts;
   /**
@@ -408,6 +410,14 @@ export function TaskFactStrip({
   focusable?: boolean;
   /** The record's own cells after the shared ones: Delivery, Runs on and Use. */
   more?: ReactNode;
+  /**
+   * The record's Model value in place of the plain name: its model menu,
+   * and a switch to another model that waits (docs/task-record.md, "The
+   * model menu").
+   */
+  modelValue?: ReactNode;
+  /** The record's Difficulty value in place of the badge: the badge's arrow while a switch waits. */
+  tierValue?: ReactNode;
 }) {
   const now = useMinute();
   if (!hasFactStrip(facts) && !more) return null;
@@ -423,15 +433,17 @@ export function TaskFactStrip({
               {m.uiTaskFactsModel()}
             </div>
             <div className="value">
-              <span data-task-fact="model" title={facts.model}>
-                {facts.model}
-              </span>
+              {modelValue ?? (
+                <span data-task-fact="model" title={facts.model}>
+                  {facts.model}
+                </span>
+              )}
             </div>
           </div>
         )}
         {facts.tier && (
           <Cell label={m.uiTaskFactsDifficulty()} fact="intelligence" data-slot={facts.tier}>
-            <SlotBadge slot={facts.tier} />
+            {tierValue ?? <SlotBadge slot={facts.tier} />}
           </Cell>
         )}
         {facts.reasoning && (

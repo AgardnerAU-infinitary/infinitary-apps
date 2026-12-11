@@ -25,6 +25,8 @@
   "crewmateFold": "收起",
   "crewmateIdle": "空闲",
   "crewmateInterruptHint": "以打断",
+  "crewmateModelChoiceKeptCaptain": "你选择了 {choice}，任务仍在 {running} 上",
+  "crewmateModelChoiceKeptEndedCaptain": "你选择了 {choice}，任务仍在 {running} 上；切换到 {to} 已结束",
   "crewmateModelSwitchAnother": "另一个模型",
   "crewmateModelSwitchAskedCaptain": "你要求在它这一轮结束后切换到 {to}",
   "crewmateModelSwitchAskedFirstmate": "你的大副要求在它这一轮结束后切换到 {to}",

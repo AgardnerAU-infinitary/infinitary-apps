@@ -114,6 +114,7 @@ describe("a switch to another model asked mid-turn", () => {
     });
     expect(h.supervisor.moves.modelSwitchFacts(h.tasks.get(h.taskId) as never)).toEqual({
       modelSwitch: { to: "GPT-6.1 Sol", running: "Grok 5", state: "waiting" },
+      modelSwitchable: true,
     });
     // Never cut short: nothing stopped the turn, and nothing opened yet.
     expect(h.opened[0]?.aborts).toEqual([]);
@@ -156,7 +157,9 @@ describe("a switch to another model asked mid-turn", () => {
       text: `${h.tasks.get(h.taskId)?.key} "Fix the header" keeps Grok 5; its switch to another model ended.`,
     });
     expect(h.tasks.get(h.taskId)?.shape?.model_switch).toBeUndefined();
-    expect(h.supervisor.moves.modelSwitchFacts(h.tasks.get(h.taskId) as never)).toEqual({});
+    expect(h.supervisor.moves.modelSwitchFacts(h.tasks.get(h.taskId) as never)).toEqual({
+      modelSwitchable: true,
+    });
     h.opened[0]?.finishPrompt();
     await tick();
     await tick();
@@ -279,6 +282,43 @@ describe("a switch to another model asked mid-turn", () => {
     await after.disposeAll();
   });
 
+  // Review finding keep-choice-during-switch: a captain's choice that lands
+  // on the running model ends a waiting switch as Keep does, and Keep leaves
+  // a switch under way alone.
+  it("leaves a switch under way alone when the captain then picks the running model", async () => {
+    const h = await busyTask();
+    await h.supervisor.moves.requestMove(h.taskId, { by: "captain", model: key(CODEX) });
+    // The switch holds where it picks an account: under way, the record still on Grok 5.
+    const moves = h.supervisor.moves as unknown as Record<
+      "accountWhere",
+      (...args: never[]) => unknown
+    >;
+    const pick = moves.accountWhere.bind(moves);
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let reached = false;
+    vi.spyOn(moves, "accountWhere").mockImplementation(async (...args) => {
+      reached = true;
+      await held;
+      return pick(...args);
+    });
+    h.opened[0]?.finishPrompt();
+    await vi.waitFor(() => expect(reached).toBe(true));
+    expect(h.tasks.get(h.taskId)?.model).toBe(key(GROK));
+
+    const pin = await h.supervisor.moves.requestMove(h.taskId, {
+      by: "captain",
+      model: key(GROK),
+    });
+    expect(pin.ok).toBe(false);
+    release();
+    await vi.waitFor(() => expect(h.tasks.get(h.taskId)?.model).toBe(key(CODEX)));
+    expect(h.tasks.get(h.taskId)?.shape?.override_model_id).toBe(key(CODEX));
+    expect(lines(h).filter((line) => line.endsWith("ended"))).toEqual([]);
+  });
+
   it("reads Switching model while it runs", async () => {
     const h = await busyTask();
     await h.supervisor.moves.requestMove(h.taskId, { by: "captain", model: key(CODEX) });
@@ -294,6 +334,7 @@ describe("a switch to another model asked mid-turn", () => {
     await vi.waitFor(() => expect(h.tasks.get(h.taskId)?.model).toBe(key(CODEX)));
     expect(seen).toEqual({
       modelSwitch: { to: "GPT-6.1 Sol", running: "Grok 5", state: "switching" },
+      modelSwitchable: true,
     });
   });
 });

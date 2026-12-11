@@ -233,6 +233,8 @@
   "commandTaskEditTagsWords": "Tags, Tag, Label, Etikett, Kategorie, Art, Protokoll, Aufgabe",
   "commandTaskMoveComputer": "Aufgabe auf einen anderen Computer verschieben",
   "commandTaskMoveComputerWords": "Computer, Mac, Rechner, verschieben, Gerät, Protokoll",
+  "commandTaskSwitchModel": "Modell der Aufgabe wechseln",
+  "commandTaskSwitchModelWords": "Modell, wechseln, ändern, Stufe, Schwierigkeit, Protokoll",
   "commandUpdatesCheck": "Nach Updates suchen",
   "commandUpdatesCheckWords": "Update, Aktualisierung, Version, neu",
   "commandUpdatesLater": "Später aktualisieren",

@@ -27,6 +27,8 @@
   "crewmateFold": "fold",
   "crewmateIdle": "Idle",
   "crewmateInterruptHint": "to interrupt",
+  "crewmateModelChoiceKeptCaptain": "you chose {choice}, which keeps it on {running}",
+  "crewmateModelChoiceKeptEndedCaptain": "you chose {choice}, which keeps it on {running}; the switch to {to} ended",
   "crewmateModelSwitchAnother": "another model",
   "crewmateModelSwitchAskedCaptain": "you asked to switch it to {to} when its turn ends",
   "crewmateModelSwitchAskedFirstmate": "your first mate asked to switch it to {to} when its turn ends",

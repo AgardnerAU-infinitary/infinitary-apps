@@ -47680,6 +47680,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `computer, mac, machine, move, device, record`;
   }
+  function commandTaskSwitchModel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبديل نموذج المهمة`;
+      case "de":
+        return `Modell der Aufgabe wechseln`;
+      case "es":
+        return `Cambiar el modelo de la tarea`;
+      case "fr":
+        return `Changer le modèle de la tâche`;
+      case "ja":
+        return `タスクのモデルを切り替える`;
+      case "ko":
+        return `작업의 모델 전환`;
+      case "pt-BR":
+        return `Trocar o modelo da tarefa`;
+      case "ru":
+        return `Сменить модель задачи`;
+      case "vi":
+        return `Chuyển mô hình của tác vụ`;
+      case "zh-Hans":
+        return `切换任务的模型`;
+      case "zh-Hant":
+        return `切換任務的模型`;
+      case "en-XA":
+        return `[Šŵîţçĥ ţĥé ţášķ'š ɱöðéļ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Switch the task's model‬`;
+    }
+    return `Switch the task's model`;
+  }
+  function commandTaskSwitchModelWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نموذج, تبديل, تغيير, مستوى, صعوبة, سجل`;
+      case "de":
+        return `Modell, wechseln, ändern, Stufe, Schwierigkeit, Protokoll`;
+      case "es":
+        return `modelo, cambiar, nivel, dificultad, registro`;
+      case "fr":
+        return `modèle, changer, passer, niveau, difficulté, fiche`;
+      case "ja":
+        return `モデル, 切り替え, 変更, レベル, 難易度, 記録`;
+      case "ko":
+        return `모델, 전환, 변경, 수준, 난이도, 기록`;
+      case "pt-BR":
+        return `modelo, trocar, mudar, nível, dificuldade, registro`;
+      case "ru":
+        return `модель, сменить, переключить, уровень, сложность, журнал`;
+      case "vi":
+        return `mô hình, chuyển, đổi, mức, độ khó, hồ sơ`;
+      case "zh-Hans":
+        return `模型, 切换, 更改, 级别, 难度, 记录`;
+      case "zh-Hant":
+        return `模型, 切換, 更改, 等級, 難度, 紀錄`;
+      case "en-XA":
+        return `[ɱöðéļ, šŵîţçĥ, çĥáñĝé, ļéṽéļ, ðîƒƒîçûļţý, ŕéçöŕð ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮model, switch, change, level, difficulty, record‬`;
+    }
+    return `model, switch, change, level, difficulty, record`;
+  }
   function commandUpdatesCheck() {
     switch (currentLanguage()) {
       case "ar":
@@ -51077,6 +51139,73 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮to interrupt‬`;
     }
     return `to interrupt`;
+  }
+  function crewmateModelChoiceKeptCaptain(input2) {
+    const choice = input2.choice;
+    const running = input2.running;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اخترت ${choice}، فتبقى المهمة على ${running}`;
+      case "de":
+        return `du hast ${choice} gewählt, damit bleibt sie bei ${running}`;
+      case "es":
+        return `elegiste ${choice}, que la mantiene en ${running}`;
+      case "fr":
+        return `vous avez choisi ${choice}, ce qui la garde sur ${running}`;
+      case "ja":
+        return `あなたが ${choice} を選び、${running} のままです`;
+      case "ko":
+        return `${choice}을(를) 선택해 ${running}에 그대로 있습니다`;
+      case "pt-BR":
+        return `você escolheu ${choice}, que a mantém em ${running}`;
+      case "ru":
+        return `вы выбрали ${choice}, и задача остаётся на ${running}`;
+      case "vi":
+        return `bạn đã chọn ${choice}, nên tác vụ vẫn ở ${running}`;
+      case "zh-Hans":
+        return `你选择了 ${choice}，任务仍在 ${running} 上`;
+      case "zh-Hant":
+        return `你選擇了 ${choice}，任務仍在 ${running} 上`;
+      case "en-XA":
+        return `[ýöû çĥöšé ${choice}, ŵĥîçĥ ķééþš îţ öñ ${running} ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮you chose ‬${choice}‮, which keeps it on ‬${running}`;
+    }
+    return `you chose ${choice}, which keeps it on ${running}`;
+  }
+  function crewmateModelChoiceKeptEndedCaptain(input2) {
+    const choice = input2.choice;
+    const running = input2.running;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اخترت ${choice}، فتبقى المهمة على ${running}؛ وانتهى التبديل إلى ${to}`;
+      case "de":
+        return `du hast ${choice} gewählt, damit bleibt sie bei ${running}; der Wechsel zu ${to} ist beendet`;
+      case "es":
+        return `elegiste ${choice}, que la mantiene en ${running}; el cambio a ${to} terminó`;
+      case "fr":
+        return `vous avez choisi ${choice}, ce qui la garde sur ${running} ; le passage à ${to} est terminé`;
+      case "ja":
+        return `あなたが ${choice} を選び、${running} のままです。${to} への切り替えは終わりました`;
+      case "ko":
+        return `${choice}을(를) 선택해 ${running}에 그대로 있습니다. ${to}(으)로의 전환은 끝났습니다`;
+      case "pt-BR":
+        return `você escolheu ${choice}, que a mantém em ${running}; a troca para ${to} terminou`;
+      case "ru":
+        return `вы выбрали ${choice}, и задача остаётся на ${running}; смена на ${to} отменена`;
+      case "vi":
+        return `bạn đã chọn ${choice}, nên tác vụ vẫn ở ${running}; việc chuyển sang ${to} đã kết thúc`;
+      case "zh-Hans":
+        return `你选择了 ${choice}，任务仍在 ${running} 上；切换到 ${to} 已结束`;
+      case "zh-Hant":
+        return `你選擇了 ${choice}，任務仍在 ${running} 上；切換到 ${to} 已結束`;
+      case "en-XA":
+        return `[ýöû çĥöšé ${choice}, ŵĥîçĥ ķééþš îţ öñ ${running}; ţĥé šŵîţçĥ ţö ${to} éñðéð ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮you chose ‬${choice}‮, which keeps it on ‬${running}‮; the switch to ‬${to}‮ ended‬`;
+    }
+    return `you chose ${choice}, which keeps it on ${running}; the switch to ${to} ended`;
   }
   function crewmateModelSwitchAnother() {
     switch (currentLanguage()) {
@@ -95989,6 +96118,603 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `As a batched pull request with your other approved changes`;
   }
+  function recordModelMenuAuto() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تلقائي`;
+      case "de":
+        return `Auto`;
+      case "es":
+        return `Auto`;
+      case "fr":
+        return `Auto`;
+      case "ja":
+        return `自動`;
+      case "ko":
+        return `자동`;
+      case "pt-BR":
+        return `Auto`;
+      case "ru":
+        return `Авто`;
+      case "vi":
+        return `Tự động`;
+      case "zh-Hans":
+        return `自动`;
+      case "zh-Hant":
+        return `自動`;
+      case "en-XA":
+        return `[Åûţö ~~]`;
+      case "ar-XB":
+        return `‮Auto‬`;
+    }
+    return `Auto`;
+  }
+  function recordModelMenuAutoNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع أي نموذج في هذا المستوى تولي هذه المهمة الآن`;
+      case "de":
+        return `Kein Modell dieser Stufe kann diese Aufgabe gerade übernehmen`;
+      case "es":
+        return `Ningún modelo de este nivel puede tomar esta tarea ahora`;
+      case "fr":
+        return `Aucun modèle de ce niveau ne peut prendre cette tâche pour l’instant`;
+      case "ja":
+        return `このレベルのモデルは今このタスクを引き受けられません`;
+      case "ko":
+        return `이 수준의 모델 중 지금 이 작업을 맡을 수 있는 모델이 없습니다`;
+      case "pt-BR":
+        return `Nenhum modelo deste nível pode assumir esta tarefa agora`;
+      case "ru":
+        return `Ни одна модель этого уровня сейчас не может взять эту задачу`;
+      case "vi":
+        return `Không mô hình nào ở mức này nhận được tác vụ này lúc này`;
+      case "zh-Hans":
+        return `此级别没有模型现在能接手这个任务`;
+      case "zh-Hant":
+        return `這個等級沒有模型現在能接手這項任務`;
+      case "en-XA":
+        return `[Ñö ɱöðéļ áţ ţĥîš ļéṽéļ çáñ ţáķé ţĥîš ţášķ ñöŵ ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No model at this level can take this task now‬`;
+    }
+    return `No model at this level can take this task now`;
+  }
+  function recordModelMenuAutoPick(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختيار التطبيق: ${model}`;
+      case "de":
+        return `Die Wahl der App: ${model}`;
+      case "es":
+        return `La elección de la app: ${model}`;
+      case "fr":
+        return `Le choix de l’app : ${model}`;
+      case "ja":
+        return `アプリの選択: ${model}`;
+      case "ko":
+        return `앱의 선택: ${model}`;
+      case "pt-BR":
+        return `A escolha do app: ${model}`;
+      case "ru":
+        return `Выбор приложения: ${model}`;
+      case "vi":
+        return `Lựa chọn của ứng dụng: ${model}`;
+      case "zh-Hans":
+        return `应用的选择：${model}`;
+      case "zh-Hant":
+        return `App 的選擇：${model}`;
+      case "en-XA":
+        return `[Ţĥé áþþ'š þîçķ: ${model} ~~~~~~]`;
+      case "ar-XB":
+        return `‮The app's pick: ‬${model}`;
+    }
+    return `The app's pick: ${model}`;
+  }
+  function recordModelMenuLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبديل النموذج`;
+      case "de":
+        return `Modell wechseln`;
+      case "es":
+        return `Cambiar el modelo`;
+      case "fr":
+        return `Changer de modèle`;
+      case "ja":
+        return `モデルを切り替える`;
+      case "ko":
+        return `모델 전환`;
+      case "pt-BR":
+        return `Trocar o modelo`;
+      case "ru":
+        return `Сменить модель`;
+      case "vi":
+        return `Chuyển mô hình`;
+      case "zh-Hans":
+        return `切换模型`;
+      case "zh-Hant":
+        return `切換模型`;
+      case "en-XA":
+        return `[Šŵîţçĥ ţĥé ɱöðéļ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Switch the model‬`;
+    }
+    return `Switch the model`;
+  }
+  function recordModelMenuLevel(input2) {
+    const level = input2.level;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نماذج ${level}`;
+      case "de":
+        return `${level}-Modelle`;
+      case "es":
+        return `Modelos ${level}`;
+      case "fr":
+        return `Modèles ${level}`;
+      case "ja":
+        return `${level}のモデル`;
+      case "ko":
+        return `${level} 모델`;
+      case "pt-BR":
+        return `Modelos ${level}`;
+      case "ru":
+        return `Модели уровня ${level}`;
+      case "vi":
+        return `Mô hình ${level}`;
+      case "zh-Hans":
+        return `${level}模型`;
+      case "zh-Hant":
+        return `${level}模型`;
+      case "en-XA":
+        return `[${level} ɱöðéļš ~~~]`;
+      case "ar-XB":
+        return `${level}‮ models‬`;
+    }
+    return `${level} models`;
+  }
+  function recordModelMenuMissContext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `موجز هذه المهمة لا يتسع في نافذة سياقه`;
+      case "de":
+        return `Das Briefing dieser Aufgabe passt nicht in sein Kontextfenster`;
+      case "es":
+        return `El brief de esta tarea no cabe en su ventana de contexto`;
+      case "fr":
+        return `Le brief de cette tâche ne tient pas dans sa fenêtre de contexte`;
+      case "ja":
+        return `このタスクのブリーフがコンテキストウィンドウに収まりません`;
+      case "ko":
+        return `이 작업의 브리프가 컨텍스트 창에 맞지 않습니다`;
+      case "pt-BR":
+        return `O briefing desta tarefa não cabe na janela de contexto dele`;
+      case "ru":
+        return `Бриф этой задачи не помещается в её контекстное окно`;
+      case "vi":
+        return `Bản tóm tắt của tác vụ này không vừa cửa sổ ngữ cảnh của nó`;
+      case "zh-Hans":
+        return `这个任务的简报超出了它的上下文窗口`;
+      case "zh-Hant":
+        return `這項任務的簡報超出它的上下文視窗`;
+      case "en-XA":
+        return `[Ţĥîš ţášķ'š ƀŕîéƒ ðöéš ñöţ ƒîţ îţš çöñţéẋţ ŵîñðöŵ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This task's brief does not fit its context window‬`;
+    }
+    return `This task's brief does not fit its context window`;
+  }
+  function recordModelMenuMissKept() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعداداتك تُبقيه بعيدًا عن هذه المهمة`;
+      case "de":
+        return `Deine Einstellungen halten es von dieser Aufgabe fern`;
+      case "es":
+        return `Tus ajustes lo dejan fuera de esta tarea`;
+      case "fr":
+        return `Vos réglages le tiennent à l’écart de cette tâche`;
+      case "ja":
+        return `設定によりこのタスクには使われません`;
+      case "ko":
+        return `설정 때문에 이 작업에는 쓰이지 않습니다`;
+      case "pt-BR":
+        return `Seus ajustes o deixam fora desta tarefa`;
+      case "ru":
+        return `Ваши настройки не допускают её к этой задаче`;
+      case "vi":
+        return `Cài đặt của bạn không cho nó nhận tác vụ này`;
+      case "zh-Hans":
+        return `你的设置让它不用于这个任务`;
+      case "zh-Hant":
+        return `你的設定讓它不用於這項任務`;
+      case "en-XA":
+        return `[Ýöûŕ šéţţîñĝš ķééþ îţ öƒƒ ţĥîš ţášķ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your settings keep it off this task‬`;
+    }
+    return `Your settings keep it off this task`;
+  }
+  function recordModelMenuMissPictures() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع قراءة الصور في موجز هذه المهمة`;
+      case "de":
+        return `Kann die Bilder im Briefing dieser Aufgabe nicht lesen`;
+      case "es":
+        return `No puede leer las imágenes del brief de esta tarea`;
+      case "fr":
+        return `Ne peut pas lire les images du brief de cette tâche`;
+      case "ja":
+        return `このタスクのブリーフの画像を読めません`;
+      case "ko":
+        return `이 작업 브리프의 그림을 읽을 수 없습니다`;
+      case "pt-BR":
+        return `Não consegue ler as imagens do briefing desta tarefa`;
+      case "ru":
+        return `Не может прочитать изображения в брифе этой задачи`;
+      case "vi":
+        return `Không đọc được ảnh trong bản tóm tắt của tác vụ này`;
+      case "zh-Hans":
+        return `无法读取这个任务简报中的图片`;
+      case "zh-Hant":
+        return `無法讀取這項任務簡報中的圖片`;
+      case "en-XA":
+        return `[Çáññöţ ŕéáð ţĥé þîçţûŕéš îñ ţĥîš ţášķ'š ƀŕîéƒ ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot read the pictures in this task's brief‬`;
+    }
+    return `Cannot read the pictures in this task's brief`;
+  }
+  function recordModelMenuMissProvider() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مزوّده غير متاح`;
+      case "de":
+        return `Sein Anbieter wird nicht angeboten`;
+      case "es":
+        return `Su proveedor no se ofrece`;
+      case "fr":
+        return `Son fournisseur n’est pas proposé`;
+      case "ja":
+        return `プロバイダーが提供されていません`;
+      case "ko":
+        return `제공자가 제공되지 않습니다`;
+      case "pt-BR":
+        return `O provedor dele não é oferecido`;
+      case "ru":
+        return `Её провайдер не предлагается`;
+      case "vi":
+        return `Nhà cung cấp của nó không được hỗ trợ`;
+      case "zh-Hans":
+        return `它的提供方未开放`;
+      case "zh-Hant":
+        return `它的供應商未開放`;
+      case "en-XA":
+        return `[Îţš þŕöṽîðéŕ îš ñöţ öƒƒéŕéð ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its provider is not offered‬`;
+    }
+    return `Its provider is not offered`;
+  }
+  function recordModelMenuMissSpent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نفدت حصته`;
+      case "de":
+        return `Sein Kontingent ist aufgebraucht`;
+      case "es":
+        return `Su cuota está agotada`;
+      case "fr":
+        return `Son quota est épuisé`;
+      case "ja":
+        return `利用枠を使い切りました`;
+      case "ko":
+        return `사용 한도를 다 썼습니다`;
+      case "pt-BR":
+        return `A cota dele acabou`;
+      case "ru":
+        return `Её лимит исчерпан`;
+      case "vi":
+        return `Hạn mức của nó đã dùng hết`;
+      case "zh-Hans":
+        return `它的额度已用完`;
+      case "zh-Hant":
+        return `它的額度已用完`;
+      case "en-XA":
+        return `[Îţš áļļöŵáñçé îš ûšéð ûþ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its allowance is used up‬`;
+    }
+    return `Its allowance is used up`;
+  }
+  function recordModelMenuMissUnplaced() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير موضوع في أي مستوى في الإعدادات`;
+      case "de":
+        return `In den Einstellungen keiner Stufe zugeordnet`;
+      case "es":
+        return `Sin nivel asignado en Configuración`;
+      case "fr":
+        return `Placé à aucun niveau dans les Réglages`;
+      case "ja":
+        return `設定でどのレベルにも置かれていません`;
+      case "ko":
+        return `설정에서 어떤 수준에도 놓이지 않았습니다`;
+      case "pt-BR":
+        return `Sem nível nos Ajustes`;
+      case "ru":
+        return `Не назначена ни на один уровень в Настройках`;
+      case "vi":
+        return `Chưa được xếp vào mức nào trong Cài đặt`;
+      case "zh-Hans":
+        return `未在设置中放入任何级别`;
+      case "zh-Hant":
+        return `未在設定中放入任何等級`;
+      case "en-XA":
+        return `[Ñöţ þļáçéð áţ á ļéṽéļ îñ Šéţţîñĝš ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not placed at a level in Settings‬`;
+    }
+    return `Not placed at a level in Settings`;
+  }
+  function recordModelMenuMissUnserved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد تسجيل دخول يخدمه حيث تعمل هذه المهمة`;
+      case "de":
+        return `Keine Anmeldung bedient es dort, wo diese Aufgabe läuft`;
+      case "es":
+        return `Ningún inicio de sesión lo ofrece donde corre esta tarea`;
+      case "fr":
+        return `Aucune connexion ne le sert là où cette tâche tourne`;
+      case "ja":
+        return `このタスクが動く場所で提供するサインインがありません`;
+      case "ko":
+        return `이 작업이 실행되는 곳에서 제공하는 로그인이 없습니다`;
+      case "pt-BR":
+        return `Nenhum login o oferece onde esta tarefa roda`;
+      case "ru":
+        return `Ни один вход не обслуживает её там, где выполняется задача`;
+      case "vi":
+        return `Không có đăng nhập nào phục vụ nó nơi tác vụ này chạy`;
+      case "zh-Hans":
+        return `在这个任务运行的地方没有登录提供它`;
+      case "zh-Hant":
+        return `在這項任務執行的地方沒有登入提供它`;
+      case "en-XA":
+        return `[Ñö šîĝñ-îñ šéŕṽéš îţ ŵĥéŕé ţĥîš ţášķ ŕûñš ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No sign-in serves it where this task runs‬`;
+    }
+    return `No sign-in serves it where this task runs`;
+  }
+  function recordModelMenuReading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ قراءة النماذج`;
+      case "de":
+        return `Modelle werden gelesen`;
+      case "es":
+        return `Leyendo los modelos`;
+      case "fr":
+        return `Lecture des modèles`;
+      case "ja":
+        return `モデルを読み込み中`;
+      case "ko":
+        return `모델을 읽는 중`;
+      case "pt-BR":
+        return `Lendo os modelos`;
+      case "ru":
+        return `Чтение моделей`;
+      case "vi":
+        return `Đang đọc các mô hình`;
+      case "zh-Hans":
+        return `正在读取模型`;
+      case "zh-Hant":
+        return `正在讀取模型`;
+      case "en-XA":
+        return `[Ŕéáðîñĝ ţĥé ɱöðéļš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Reading the models‬`;
+    }
+    return `Reading the models`;
+  }
+  function recordModelMenuRunning() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قيد التشغيل`;
+      case "de":
+        return `Läuft`;
+      case "es":
+        return `En uso`;
+      case "fr":
+        return `En cours`;
+      case "ja":
+        return `実行中`;
+      case "ko":
+        return `실행 중`;
+      case "pt-BR":
+        return `Em uso`;
+      case "ru":
+        return `Работает`;
+      case "vi":
+        return `Đang chạy`;
+      case "zh-Hans":
+        return `运行中`;
+      case "zh-Hant":
+        return `執行中`;
+      case "en-XA":
+        return `[Ŕûññîñĝ ~~~]`;
+      case "ar-XB":
+        return `‮Running‬`;
+    }
+    return `Running`;
+  }
+  function recordModelMenuTierWaiting(input2) {
+    const running = input2.running;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصعوبة ${running}، التبديل إلى ${to} عند انتهاء هذا الدور`;
+      case "de":
+        return `Schwierigkeit ${running}, Wechsel zu ${to}, sobald dieser Durchgang endet`;
+      case "es":
+        return `Dificultad ${running}, cambio a ${to} al terminar este turno`;
+      case "fr":
+        return `Difficulté ${running}, passage à ${to} à la fin de ce tour`;
+      case "ja":
+        return `難易度 ${running}、このターンが終わったら ${to} に切り替え`;
+      case "ko":
+        return `난이도 ${running}, 이 차례가 끝나면 ${to}(으)로 전환`;
+      case "pt-BR":
+        return `Dificuldade ${running}, trocando para ${to} quando este turno terminar`;
+      case "ru":
+        return `Сложность ${running}, смена на ${to}, когда закончится этот ход`;
+      case "vi":
+        return `Độ khó ${running}, chuyển sang ${to} khi lượt này kết thúc`;
+      case "zh-Hans":
+        return `难度 ${running}，这一轮结束后切换到 ${to}`;
+      case "zh-Hant":
+        return `難度 ${running}，這一輪結束後切換到 ${to}`;
+      case "en-XA":
+        return `[Ðîƒƒîçûļţý ${running}, šŵîţçĥîñĝ ţö ${to} ŵĥéñ ţĥîš ţûŕñ éñðš ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Difficulty ‬${running}‮, switching to ‬${to}‮ when this turn ends‬`;
+    }
+    return `Difficulty ${running}, switching to ${to} when this turn ends`;
+  }
+  function recordModelMenuTrigger(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `النموذج ${model}. التبديل إلى نموذج آخر`;
+      case "de":
+        return `Modell ${model}. Zu einem anderen Modell wechseln`;
+      case "es":
+        return `Modelo ${model}. Cambiar a otro modelo`;
+      case "fr":
+        return `Modèle ${model}. Passer à un autre modèle`;
+      case "ja":
+        return `モデル ${model}。別のモデルに切り替える`;
+      case "ko":
+        return `모델 ${model}. 다른 모델로 전환`;
+      case "pt-BR":
+        return `Modelo ${model}. Trocar para outro modelo`;
+      case "ru":
+        return `Модель ${model}. Сменить на другую модель`;
+      case "vi":
+        return `Mô hình ${model}. Chuyển sang mô hình khác`;
+      case "zh-Hans":
+        return `模型 ${model}。切换到另一个模型`;
+      case "zh-Hant":
+        return `模型 ${model}。切換到另一個模型`;
+      case "en-XA":
+        return `[Ṁöðéļ ${model}. Šŵîţçĥ ţö áñöţĥéŕ ɱöðéļ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Model ‬${model}‮. Switch to another model‬`;
+    }
+    return `Model ${model}. Switch to another model`;
+  }
+  function recordModelMenuTriggerSwitching(input2) {
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `النموذج: جارٍ التبديل إلى ${to} الآن`;
+      case "de":
+        return `Modell: Wechsel zu ${to} jetzt`;
+      case "es":
+        return `Modelo: cambiando a ${to} ahora`;
+      case "fr":
+        return `Modèle : passage à ${to} maintenant`;
+      case "ja":
+        return `モデル: 今 ${to} に切り替え中`;
+      case "ko":
+        return `모델: 지금 ${to}(으)로 전환 중`;
+      case "pt-BR":
+        return `Modelo: trocando para ${to} agora`;
+      case "ru":
+        return `Модель: смена на ${to} сейчас`;
+      case "vi":
+        return `Mô hình: đang chuyển sang ${to}`;
+      case "zh-Hans":
+        return `模型：正在切换到 ${to}`;
+      case "zh-Hant":
+        return `模型：正在切換到 ${to}`;
+      case "en-XA":
+        return `[Ṁöðéļ: šŵîţçĥîñĝ ţö ${to} ñöŵ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Model: switching to ‬${to}‮ now‬`;
+    }
+    return `Model: switching to ${to} now`;
+  }
+  function recordModelMenuTriggerWaiting(input2) {
+    const running = input2.running;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `النموذج ${running}، التبديل إلى ${to} عند انتهاء هذا الدور. التبديل إلى نموذج آخر`;
+      case "de":
+        return `Modell ${running}, Wechsel zu ${to}, sobald dieser Durchgang endet. Zu einem anderen Modell wechseln`;
+      case "es":
+        return `Modelo ${running}, cambio a ${to} al terminar este turno. Cambiar a otro modelo`;
+      case "fr":
+        return `Modèle ${running}, passage à ${to} à la fin de ce tour. Passer à un autre modèle`;
+      case "ja":
+        return `モデル ${running}、このターンが終わったら ${to} に切り替え。別のモデルに切り替える`;
+      case "ko":
+        return `모델 ${running}, 이 차례가 끝나면 ${to}(으)로 전환. 다른 모델로 전환`;
+      case "pt-BR":
+        return `Modelo ${running}, trocando para ${to} quando este turno terminar. Trocar para outro modelo`;
+      case "ru":
+        return `Модель ${running}, смена на ${to}, когда закончится этот ход. Сменить на другую модель`;
+      case "vi":
+        return `Mô hình ${running}, chuyển sang ${to} khi lượt này kết thúc. Chuyển sang mô hình khác`;
+      case "zh-Hans":
+        return `模型 ${running}，这一轮结束后切换到 ${to}。切换到另一个模型`;
+      case "zh-Hant":
+        return `模型 ${running}，這一輪結束後切換到 ${to}。切換到另一個模型`;
+      case "en-XA":
+        return `[Ṁöðéļ ${running}, šŵîţçĥîñĝ ţö ${to} ŵĥéñ ţĥîš ţûŕñ éñðš. Šŵîţçĥ ţö áñöţĥéŕ ɱöðéļ ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Model ‬${running}‮, switching to ‬${to}‮ when this turn ends. Switch to another model‬`;
+    }
+    return `Model ${running}, switching to ${to} when this turn ends. Switch to another model`;
+  }
+  function recordModelMenuUnread() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءة النماذج`;
+      case "de":
+        return `Die Modelle konnten nicht gelesen werden`;
+      case "es":
+        return `No se pudieron leer los modelos`;
+      case "fr":
+        return `Les modèles n’ont pas pu être lus`;
+      case "ja":
+        return `モデルを読み込めませんでした`;
+      case "ko":
+        return `모델을 읽지 못했습니다`;
+      case "pt-BR":
+        return `Não foi possível ler os modelos`;
+      case "ru":
+        return `Не удалось прочитать модели`;
+      case "vi":
+        return `Không đọc được các mô hình`;
+      case "zh-Hans":
+        return `无法读取模型`;
+      case "zh-Hant":
+        return `無法讀取模型`;
+      case "en-XA":
+        return `[Ţĥé ɱöðéļš çöûļð ñöţ ƀé ŕéáð ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The models could not be read‬`;
+    }
+    return `The models could not be read`;
+  }
   function recordMoreBranch() {
     switch (currentLanguage()) {
       case "ar":
@@ -100285,6 +101011,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Show a started task that can move to another computer first‬`;
     }
     return `Show a started task that can move to another computer first`;
+  }
+  function refuseShowAStartedTaskThatCanSwitchModel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اعرض أولًا معلومات مهمة بدأت ويمكنها تبديل نموذجها`;
+      case "de":
+        return `Zeig zuerst die Info einer gestarteten Aufgabe, die ihr Modell wechseln kann`;
+      case "es":
+        return `Primero muestra la Info de una tarea iniciada que pueda cambiar de modelo`;
+      case "fr":
+        return `Affichez d’abord l’onglet Infos d’une tâche démarrée qui peut changer de modèle`;
+      case "ja":
+        return `先に、モデルを切り替えられる開始済みタスクの情報を表示してください`;
+      case "ko":
+        return `모델을 전환할 수 있는 시작된 작업의 정보를 먼저 표시하세요`;
+      case "pt-BR":
+        return `Mostre primeiro a Info de uma tarefa iniciada que possa trocar de modelo`;
+      case "ru":
+        return `Сначала покажите сведения запущенной задачи, которая может сменить модель`;
+      case "vi":
+        return `Hãy mở phần Thông tin của một tác vụ đã khởi chạy có thể chuyển mô hình trước`;
+      case "zh-Hans":
+        return `请先显示一个已开始且可以切换模型的任务的信息`;
+      case "zh-Hant":
+        return `請先顯示一項已開始且可以切換模型的任務資訊`;
+      case "en-XA":
+        return `[Šĥöŵ ţĥé Îñƒö öƒ á šţáŕţéð ţášķ ţĥáţ çáñ šŵîţçĥ îţš ɱöðéļ ƒîŕšţ ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show the Info of a started task that can switch its model first‬`;
+    }
+    return `Show the Info of a started task that can switch its model first`;
   }
   function refuseShowAStartedTasksRecordFirst() {
     switch (currentLanguage()) {
@@ -206354,6 +207111,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandTaskEditTagsWords,
     commandTaskMoveComputer,
     commandTaskMoveComputerWords,
+    commandTaskSwitchModel,
+    commandTaskSwitchModelWords,
     commandUpdatesCheck,
     commandUpdatesCheckWords,
     commandUpdatesLater,
@@ -206455,6 +207214,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmateFold,
     crewmateIdle,
     crewmateInterruptHint,
+    crewmateModelChoiceKeptCaptain,
+    crewmateModelChoiceKeptEndedCaptain,
     crewmateModelSwitchAnother,
     crewmateModelSwitchAskedCaptain,
     crewmateModelSwitchAskedFirstmate,
@@ -207783,6 +208544,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordModeInPlace,
     recordModeLocalOnly,
     recordModeQueuePr,
+    recordModelMenuAuto,
+    recordModelMenuAutoNone,
+    recordModelMenuAutoPick,
+    recordModelMenuLabel,
+    recordModelMenuLevel,
+    recordModelMenuMissContext,
+    recordModelMenuMissKept,
+    recordModelMenuMissPictures,
+    recordModelMenuMissProvider,
+    recordModelMenuMissSpent,
+    recordModelMenuMissUnplaced,
+    recordModelMenuMissUnserved,
+    recordModelMenuReading,
+    recordModelMenuRunning,
+    recordModelMenuTierWaiting,
+    recordModelMenuTrigger,
+    recordModelMenuTriggerSwitching,
+    recordModelMenuTriggerWaiting,
+    recordModelMenuUnread,
     recordMoreBranch,
     recordMoreComputerChoice,
     recordMoreDelivery,
@@ -207890,6 +208670,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseShowABrowserWithControlAvailableFirst,
     refuseShowACardBesideABrowserPageFirst,
     refuseShowAStartedTaskThatCanMove,
+    refuseShowAStartedTaskThatCanSwitchModel,
     refuseShowAStartedTasksRecordFirst,
     refuseShowATaggableTasksRecordFirst,
     refuseTabIsOnComputer,
@@ -212250,6 +213031,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandTaskEditTagsWords": [],
     "commandTaskMoveComputer": [],
     "commandTaskMoveComputerWords": [],
+    "commandTaskSwitchModel": [],
+    "commandTaskSwitchModelWords": [],
     "commandUpdatesCheck": [],
     "commandUpdatesCheckWords": [],
     "commandUpdatesLater": [],
@@ -212351,6 +213134,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmateFold": [],
     "crewmateIdle": [],
     "crewmateInterruptHint": [],
+    "crewmateModelChoiceKeptCaptain": ["choice", "running"],
+    "crewmateModelChoiceKeptEndedCaptain": ["choice", "running", "to"],
     "crewmateModelSwitchAnother": [],
     "crewmateModelSwitchAskedCaptain": ["to"],
     "crewmateModelSwitchAskedFirstmate": ["to"],
@@ -213679,6 +214464,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordModeInPlace": [],
     "recordModeLocalOnly": [],
     "recordModeQueuePr": [],
+    "recordModelMenuAuto": [],
+    "recordModelMenuAutoNone": [],
+    "recordModelMenuAutoPick": ["model"],
+    "recordModelMenuLabel": [],
+    "recordModelMenuLevel": ["level"],
+    "recordModelMenuMissContext": [],
+    "recordModelMenuMissKept": [],
+    "recordModelMenuMissPictures": [],
+    "recordModelMenuMissProvider": [],
+    "recordModelMenuMissSpent": [],
+    "recordModelMenuMissUnplaced": [],
+    "recordModelMenuMissUnserved": [],
+    "recordModelMenuReading": [],
+    "recordModelMenuRunning": [],
+    "recordModelMenuTierWaiting": ["running", "to"],
+    "recordModelMenuTrigger": ["model"],
+    "recordModelMenuTriggerSwitching": ["to"],
+    "recordModelMenuTriggerWaiting": ["running", "to"],
+    "recordModelMenuUnread": [],
     "recordMoreBranch": [],
     "recordMoreComputerChoice": [],
     "recordMoreDelivery": [],
@@ -213786,6 +214590,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseShowABrowserWithControlAvailableFirst": [],
     "refuseShowACardBesideABrowserPageFirst": [],
     "refuseShowAStartedTaskThatCanMove": [],
+    "refuseShowAStartedTaskThatCanSwitchModel": [],
     "refuseShowAStartedTasksRecordFirst": [],
     "refuseShowATaggableTasksRecordFirst": [],
     "refuseTabIsOnComputer": ["computer", "tab"],
@@ -224580,6 +225385,21 @@ ${FRAME_KEYBOARD_SCRIPT}
       keys: [],
       get searchWords() {
         return searchWords(commandTaskMoveComputerWords());
+      }
+    },
+    // The shown task record's model menu (docs/task-record.md, "The model
+    // menu"): opens it, which switches nothing until a pick.
+    "task.switch-model": {
+      get label() {
+        return commandTaskSwitchModel();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandTaskSwitchModelWords());
       }
     },
     // The shown task record's Close as done (INF-3169's plan, piece 3): opens
@@ -237248,9 +238068,44 @@ ${startersHtml()}`;
   });
   const modelSwitchViewSchema = object({
     to: string().optional(),
+    /**
+     * The Difficulty level it goes to, for the badge's arrow: the level asked
+     * for, or the strongest a named model is placed at, as routing records a
+     * named model's tier. Absent when neither is known.
+     */
+    level: slotSchema.optional(),
     running: string(),
     state: _enum(["waiting", "switching"])
   });
+  const switchMissSchema = _enum([
+    "provider",
+    "unserved",
+    "kept",
+    "unplaced",
+    "spent",
+    "pictures",
+    "context"
+  ]);
+  const switchModelSchema = object({
+    key: string().min(1),
+    name: string(),
+    provider: string(),
+    miss: switchMissSchema.optional()
+  });
+  const switchLevelSchema = object({
+    level: slotSchema,
+    auto: object({ key: string().min(1), name: string() }).optional(),
+    models: array(switchModelSchema)
+  });
+  discriminatedUnion("ok", [
+    object({
+      ok: literal(true),
+      running: string().optional(),
+      chosen: object({ model: string().optional(), level: slotSchema.optional() }),
+      levels: array(switchLevelSchema)
+    }),
+    object({ ok: literal(false), text: string().min(1) })
+  ]);
   const taskPolicyEditsSchema = object({
     delivery: repoDeliverySchema.nullable().optional(),
     autonomy: boolean().nullable().optional(),
@@ -239187,6 +240042,11 @@ ${startersHtml()}`;
      * started task to another model"). Absent otherwise, and on an older home.
      */
     modelSwitch: modelSwitchViewSchema.optional(),
+    /**
+     * Started work the record's model menu may switch (docs/task-record.md,
+     * "The model menu"): it runs on a model, and where it runs is in reach.
+     */
+    modelSwitchable: literal(true).optional(),
     kind: taskKindSchema,
     title: string(),
     goal: string().nullable(),

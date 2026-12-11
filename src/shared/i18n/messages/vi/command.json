@@ -233,6 +233,8 @@
   "commandTaskEditTagsWords": "nhãn, danh mục, loại, hồ sơ, tác vụ",
   "commandTaskMoveComputer": "Chuyển tác vụ sang máy tính khác",
   "commandTaskMoveComputerWords": "máy tính, mac, di chuyển, thiết bị, hồ sơ",
+  "commandTaskSwitchModel": "Chuyển mô hình của tác vụ",
+  "commandTaskSwitchModelWords": "mô hình, chuyển, đổi, mức, độ khó, hồ sơ",
   "commandUpdatesCheck": "Kiểm tra bản cập nhật",
   "commandUpdatesCheckWords": "cập nhật, phiên bản, phát hành, mới",
   "commandUpdatesLater": "Cập nhật sau",

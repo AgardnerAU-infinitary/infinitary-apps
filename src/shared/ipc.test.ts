@@ -826,6 +826,7 @@ describe("ipc contract", () => {
       "inf:task:run",
       "inf:task:steer",
       "inf:task:switch-model",
+      "inf:task:switch-options",
       "inf:task:tags",
       "inf:tasks:board",
       "inf:tasks:crewmate",

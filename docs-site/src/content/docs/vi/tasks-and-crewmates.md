@@ -24,6 +24,8 @@ source:
     "9eacaca65498afce"
   "#which-model-reviews":
     "aafa49e9940f1417"
+  "#switch-a-tasks-model":
+    "d0c2bc351801c401"
   "#asking-before-merging":
     "253f96cb080d6559"
   "#a-step-that-waits-on-work":
@@ -240,6 +242,35 @@ Mục **Vì sao chọn mô hình này** của tác vụ cho biết mô hình nà
 
 - “Rà soát các thay đổi của tôi bằng” kèm tên mô hình: thuyền phó giữ điều này làm chỉ dẫn cố định cho các lượt rà soát sau, được dùng khi mô hình đó có thể nhận lượt rà soát.
 - “Chuyển” mã của một lượt rà soát “sang” một mô hình: thuyền phó chuyển lượt rà soát đang chạy đó.
+
+## Đổi mô hình của một tác vụ {#switch-a-tasks-model}
+
+Một tác vụ đã bắt đầu có thể đổi sang mô hình khác và tiếp tục từ chỗ nó đang dừng.
+Nó giữ khóa, nhánh, bản làm việc, bản ghi và pull request của mình; chỉ mô hình làm việc là thay đổi.
+
+Trong thẻ mục **Thông tin** của tác vụ, nhấn giá trị **Mô hình**, hoặc chạy **Chuyển mô hình của tác vụ** từ tìm kiếm lệnh.
+Menu liệt kê bốn mức Độ khó: Cao cấp, Khó, Thường và Đơn giản.
+Mỗi mức mở ra một danh sách bên cạnh:
+
+- **Tự động** nêu tên mô hình mà ứng dụng sẽ chọn ở mức đó ngay bây giờ; chọn nó để ứng dụng tự chọn.
+- Sau đó là từng mô hình bạn đã đặt ở mức đó trong Cài đặt → **Trí tuệ**. Mô hình đang làm việc ghi **Đang chạy**.
+
+Một mô hình hiện không thể nhận tác vụ vẫn nằm trong danh sách, bị làm mờ, kèm lý do: chẳng hạn hạn mức của gói đó đã dùng hết, hoặc nó không đọc được hình ảnh trong điều bạn yêu cầu.
+Dùng các phím mũi tên để di chuyển trong menu, mũi tên phải để mở một mức, mũi tên trái để quay lại và Escape để đóng.
+
+Bạn cũng có thể nhờ thuyền phó của mình, chẳng hạn “Chuyển WEB-12 sang” rồi nêu tên một mô hình.
+
+Một thủy thủ đang giữa một lượt sẽ hoàn thành lượt đó trước: việc đổi phải chờ, và bản ghi của tác vụ ghi “Sẽ chuyển sang” mô hình mới “khi lượt này kết thúc”, còn mô hình hiện tại vẫn làm việc cho đến lúc đó.
+Giá trị **Mô hình** hiện mô hình hiện tại, một mũi tên và mô hình mới, còn **Độ khó** hiện mức mới theo cách tương tự khi nó thay đổi.
+Trong lúc chờ:
+
+- **Chuyển ngay** dừng lượt và đổi ngay, và mô hình mới tiếp tục công việc.
+- **Giữ**, theo sau là tên mô hình hiện tại, giữ nguyên mô hình hiện tại.
+
+Mỗi bước có một dòng trong mục **Hoạt động** của tác vụ.
+
+Đổi mô hình không giống với việc yêu cầu một kết quả tốt hơn.
+Thử lại trên một mô hình mạnh hơn sẽ bắt đầu một tác vụ mới tiếp nối công việc, với khóa riêng; còn đổi mô hình giữ nguyên cùng một tác vụ.
 
 ## Hỏi trước khi gộp {#asking-before-merging}
 

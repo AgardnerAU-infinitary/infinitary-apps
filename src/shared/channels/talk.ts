@@ -13,6 +13,7 @@ import { conversationPageRequestSchema, conversationPageSchema } from "../conver
 import { crewSendResultSchema } from "../crewTranscript";
 import { lastTurnSchema } from "../lastTurn";
 import { slotSchema } from "../modelSlots";
+import { switchOptionsSchema } from "../modelSwitch";
 import { messageFilesSchema, messagePicturesSchema, picturesFit } from "../pictureSets";
 import {
   folderOfferSchema,
@@ -280,6 +281,17 @@ export const talkChannels = {
       z.object({ ok: z.literal(true), text: z.string() }),
       z.object({ ok: z.literal(false), text: z.string().min(1) }),
     ]),
+  },
+  // What the task record's model menu lists (docs/task-record.md, "The
+  // model menu"): each Difficulty level with the app's pick there and the
+  // models placed there, each that cannot take the task now marked with
+  // why. A task that cannot switch answers why as text.
+  "inf:task:switch-options": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(64)]),
+    response: switchOptionsSchema,
   },
   // The task record's switch to another model (docs/task-record.md,
   // "Switching a started task to another model"): exactly one of a named

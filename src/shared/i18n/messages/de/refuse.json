@@ -37,6 +37,7 @@
   "refuseShowABrowserWithControlAvailableFirst": "Zeig zuerst einen Browser, den du übernehmen kannst",
   "refuseShowACardBesideABrowserPageFirst": "Zeig zuerst eine Karte neben einer Browserseite",
   "refuseShowAStartedTaskThatCanMove": "Zeig zuerst eine gestartete Aufgabe, die auf einen anderen Computer wechseln kann",
+  "refuseShowAStartedTaskThatCanSwitchModel": "Zeig zuerst die Info einer gestarteten Aufgabe, die ihr Modell wechseln kann",
   "refuseShowAStartedTasksRecordFirst": "Zeig zuerst das Protokoll einer gestarteten Aufgabe",
   "refuseShowATaggableTasksRecordFirst": "Zeig zuerst das Protokoll einer Aufgabe, deren Projekt Tags hat",
   "refuseTabIsOnComputer": "{tab} ist auf {computer}",

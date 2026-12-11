@@ -353,22 +353,57 @@ function slotMap(slotted: SlottedRef[] | undefined): Map<string, Slot[]> | undef
  * is passed over; the reviewer question lists models by them.
  */
 export function preferenceMiss(input: RoutingInput, ref: PiModelRef): string | undefined {
+  const kind = preferenceMissKind(input, ref);
+  if (!kind) return undefined;
+  if (kind === "pictures" || kind === "context")
+    return capabilityMiss({
+      ref,
+      ...(input.needs ? { needs: input.needs } : {}),
+      ...(input.capabilityFor ? { capabilityFor: input.capabilityFor } : {}),
+    })?.replace(/^skipped [^:]+: /, "");
+  return PREFERENCE_MISS_WORDS[kind];
+}
+
+/** Why a model cannot take this turn by `preferenceMiss`'s checks, as a closed fact a surface words itself. */
+export type PreferenceMissKind =
+  | "provider"
+  | "unserved"
+  | "unplaced"
+  | "spent"
+  | "pictures"
+  | "context";
+
+const PREFERENCE_MISS_WORDS: Record<Exclude<PreferenceMissKind, "pictures" | "context">, string> = {
+  provider: "its provider is not offered",
+  unserved: "no sign-in serves it here",
+  unplaced: "it is not placed at a level",
+  spent: "its allowance is spent",
+};
+
+/** `preferenceMiss`'s checks in the same order, answering which one failed. */
+export function preferenceMissKind(
+  input: RoutingInput,
+  ref: PiModelRef,
+): PreferenceMissKind | undefined {
   const key = `${ref.provider}/${ref.id}`;
-  if (!isOfferedProvider(ref.provider) && !isCustomApiProvider(ref.provider))
-    return "its provider is not offered";
+  if (!isOfferedProvider(ref.provider) && !isCustomApiProvider(ref.provider)) return "provider";
   const served = [...input.available, ...(input.unowned ?? [])].some(
     (model) => servedModelKey(model) === servedModelKey(ref),
   );
-  if (!served) return "no sign-in serves it here";
+  if (!served) return "unserved";
   if (input.slotted && !input.slotted.some((model) => `${model.provider}/${model.id}` === key))
-    return "it is not placed at a level";
+    return "unplaced";
   const row = input.catalog.find((model) => servedModelKey(model) === servedModelKey(ref));
-  if (row && allowanceSpent(row)) return "its allowance is spent";
+  if (row && allowanceSpent(row)) return "spent";
+  const capability = input.capabilityFor?.(ref);
+  if (input.needs?.images && capability && !capability.input.includes("image")) return "pictures";
   return capabilityMiss({
     ref,
     ...(input.needs ? { needs: input.needs } : {}),
     ...(input.capabilityFor ? { capabilityFor: input.capabilityFor } : {}),
-  })?.replace(/^skipped [^:]+: /, "");
+  })
+    ? "context"
+    : undefined;
 }
 
 export function route(input: RoutingInput): RoutingDecision {

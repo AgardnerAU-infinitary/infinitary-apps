@@ -155,17 +155,20 @@ export class TaskPlacement {
     id: string,
     next: ModelSwitch | null,
     line?: { text: string; said?: Said; actor: "captain" | "firstmate" | "host" },
+    /** A choice kept with no switch, as `recordMove`'s: each key given is written. */
+    choice?: Partial<Pick<WorkShape, "override_model_id" | "premium_ask" | "level_ask">>,
   ): ModelSwitch | undefined {
     const at = this.writer.now();
     let before: ModelSwitch | undefined;
     this.writer.write(() => {
       const record = this.writer.mustGet(id);
       before = record.shape?.model_switch;
-      if (!before && !next) return;
-      this.writer.patch(id, {
-        shape: withShapeKey(record.shape, "model_switch", next ?? undefined),
-        updatedAt: at,
-      });
+      if (!before && !next && !choice) return;
+      let shape = withShapeKey(record.shape, "model_switch", next ?? undefined);
+      for (const key of ["override_model_id", "premium_ask", "level_ask"] as const)
+        if (choice && Object.hasOwn(choice, key))
+          shape = withShapeKey(shape, key, choice[key] as never);
+      this.writer.patch(id, { shape, updatedAt: at });
       if (line)
         this.writer.addEvent({
           taskId: id,

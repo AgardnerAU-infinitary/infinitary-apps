@@ -24,6 +24,8 @@ source:
     "9eacaca65498afce"
   "#which-model-reviews":
     "aafa49e9940f1417"
+  "#switch-a-tasks-model":
+    "d0c2bc351801c401"
   "#asking-before-merging":
     "253f96cb080d6559"
   "#a-step-that-waits-on-work":
@@ -240,6 +242,35 @@ Para escolher você mesmo o modelo, diga ao seu imediato:
 
 - "Revise minhas mudanças com" e o nome do modelo: seu imediato guarda isso como uma orientação permanente para as próximas revisões, usada enquanto esse modelo puder fazer a revisão.
 - "Mova" a chave de uma revisão "para" um modelo: seu imediato move aquela revisão em andamento.
+
+## Trocar o modelo de uma tarefa {#switch-a-tasks-model}
+
+Uma tarefa que já começou pode trocar para outro modelo e continuar de onde está.
+Ela mantém a chave, a branch, a cópia de trabalho, o registro e o pull request; só muda o modelo que faz o trabalho.
+
+Na aba **Info** da tarefa, toque no valor de **Modelo**, ou execute **Trocar o modelo da tarefa** na busca de comandos.
+O menu lista os quatro níveis de Dificuldade, Premium, Difícil, Normal e Simples.
+Cada nível abre uma lista ao lado:
+
+- **Auto** nomeia o modelo que o app escolheria agora naquele nível; escolha-o para deixar o app escolher.
+- Depois, cada modelo que você colocou naquele nível em Ajustes → **Inteligência**. O que está trabalhando agora diz **Em uso**.
+
+Um modelo que não pode assumir a tarefa agora continua na lista, esmaecido, com o motivo: por exemplo, a franquia do plano dele acabou, ou ele não consegue ler as imagens do que você pediu.
+Use as setas para se mover pelo menu, a seta para a direita para abrir um nível, a seta para a esquerda para voltar e Esc para fechá-lo.
+
+Você também pode pedir ao seu imediato, como "Troque WEB-12 para" e o nome de um modelo.
+
+Um tripulante no meio de um turno o termina primeiro: a troca espera, e o registro da tarefa diz “Vai trocar para” o novo modelo “quando este turno terminar”, com o modelo atual ainda trabalhando até lá.
+O valor de **Modelo** mostra o modelo atual, uma seta e o novo, e **Dificuldade** mostra o novo nível do mesmo jeito quando ele muda.
+Enquanto ela espera:
+
+- **Trocar agora** interrompe o turno e troca na hora, e o novo modelo continua o trabalho.
+- **Manter**, seguido do nome do modelo atual, continua no modelo atual.
+
+Cada passo ganha uma linha na **Atividade** da tarefa.
+
+Trocar não é o mesmo que pedir um resultado melhor.
+Uma nova tentativa em um modelo mais forte começa uma tarefa nova que continua o trabalho, com a própria chave; uma troca mantém a mesma tarefa.
 
 ## Perguntar antes de mesclar {#asking-before-merging}
 

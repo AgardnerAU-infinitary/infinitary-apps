@@ -24,6 +24,8 @@ source:
     "9eacaca65498afce"
   "#which-model-reviews":
     "aafa49e9940f1417"
+  "#switch-a-tasks-model":
+    "d0c2bc351801c401"
   "#asking-before-merging":
     "253f96cb080d6559"
   "#a-step-that-waits-on-work":
@@ -240,6 +242,35 @@ Pour choisir vous-même le modèle, dites-le à votre second :
 
 - « Fais la revue de mes changements avec » et le nom du modèle : votre second le garde comme une consigne permanente pour les revues suivantes, utilisée tant que ce modèle peut prendre la revue.
 - « Déplace » la clé d’une revue « vers » un modèle : votre second déplace cette revue en cours.
+
+## Changer le modèle d’une tâche {#switch-a-tasks-model}
+
+Une tâche déjà lancée peut passer à un autre modèle et continuer là où elle en est.
+Elle garde sa clé, sa branche, sa copie de travail, son historique et sa pull request ; seul le modèle qui fait le travail change.
+
+Dans l’onglet **Infos** de la tâche, appuyez sur la valeur de **Modèle**, ou lancez **Changer le modèle de la tâche** depuis la recherche de commandes.
+Le menu liste les quatre niveaux de **Difficulté** : Premium, Difficile, Normale et Simple.
+Chaque niveau ouvre une liste à côté :
+
+- **Auto** nomme le modèle que l’app choisirait maintenant à ce niveau ; choisissez-le pour laisser l’app choisir.
+- Ensuite, chaque modèle que vous avez placé à ce niveau dans Réglages → **Intelligence**. Celui qui travaille en ce moment indique **En cours**.
+
+Un modèle qui ne peut pas prendre la tâche maintenant reste dans la liste, grisé, avec la raison : par exemple, l’allocation de son forfait est épuisée ou il ne peut pas lire les images de ce que vous avez demandé.
+Utilisez les flèches pour parcourir le menu, la flèche droite pour ouvrir un niveau, la flèche gauche pour revenir et Échap pour le fermer.
+
+Vous pouvez aussi le demander à votre second, par exemple « Passe WEB-12 sur » suivi du nom d’un modèle.
+
+Un équipier au milieu d’un tour le termine d’abord : le changement attend, et l’historique de la tâche indique « Passage à » le nouveau modèle « à la fin de ce tour », le modèle actuel continuant de travailler d’ici là.
+La valeur de **Modèle** montre le modèle actuel, une flèche et le nouveau, et **Difficulté** montre le nouveau niveau de la même façon quand il change.
+Pendant l’attente :
+
+- **Changer maintenant** arrête le tour et change tout de suite, et le nouveau modèle poursuit le travail.
+- **Garder**, suivi du nom du modèle actuel, reste sur le modèle actuel.
+
+Chaque étape reçoit une ligne dans l’**Activité** de la tâche.
+
+Changer n’est pas la même chose que demander un meilleur résultat.
+Une nouvelle tentative avec un modèle plus fort lance une nouvelle tâche qui poursuit le travail, avec sa propre clé ; un changement garde la même tâche.
 
 ## Demander avant de fusionner {#asking-before-merging}
 
