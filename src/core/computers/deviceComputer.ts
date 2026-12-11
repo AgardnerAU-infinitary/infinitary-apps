@@ -42,6 +42,7 @@ export function signInsNowOf(said: ComputerSignIns, now: number): SignInsNow {
     allowance: said.quota,
     limitRefused: said.limitRefused ?? [],
     readerless: readerlessOf(said.accounts, said.custom ?? []),
+    ...(said.antigravityMoved ? { antigravityMoved: said.antigravityMoved } : {}),
   };
 }
 

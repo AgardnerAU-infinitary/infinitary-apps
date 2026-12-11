@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "f87bb8fc09cdf743"
+    "d608133600d87806"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -125,19 +125,16 @@ En una Mac con la app o el IDE de Antigravity pero sin Antigravity CLI, el chip 
 
 Un ordenador de trabajo emparejado también puede usar su propia instalación de Antigravity y su propio inicio de sesión de Google.
 Actualiza ambos ordenadores y elige **Antigravity** en las opciones para añadir una cuenta de ese ordenador.
-Abre el enlace de Google en el ordenador principal y pega el código en Ajustes para iniciar sesión con esa cuenta en su propia carpeta en el ordenador de trabajo.
-Para cambiar la cuenta de Google de la computadora de trabajo, elige **Iniciar sesión con otra cuenta de Google** en el menú de su cuenta; inicia sesión en la carpeta propia de esa cuenta y deja igual el Antigravity de la terminal de esa computadora.
 Antes de iniciar sesión, Infinitary muestra lo que dicen los términos de Google: permiten que otra app ejecute Antigravity sin cambios, solo tus tripulantes funcionan con él, y si Google decide que un uso incumple sus términos, puede suspender tu acceso a Antigravity, y puedes apelar.
-El propio inicio de sesión de Google de Antigravity conecta cada cuenta en su propia carpeta dentro de Infinitary, separada del inicio de sesión de Antigravity de tu terminal, así que Infinitary nunca ve tu contraseña ni tus tokens.
-Puedes conectar más de una cuenta de Antigravity —cada una debe ser tu propio plan de Google AI— y cada fila muestra el nivel del plan y el nombre que le des, nunca tu dirección de Google.
-Solo una cuenta de Antigravity está activa a la vez en cada computadora, e Infinitary nunca rota entre cuentas por sí solo.
-Cuando una computadora tiene dos o más, **Inteligencia** en Configuración las muestra como un solo grupo marcado **una a la vez**, con un punto encendido junto a la cuenta en uso y **no activa** en las demás.
-Para cambiar, pulsa el punto de otra cuenta o elige **Hacer activa** en su menú y confirma, o haz clic en la tarjeta de cambio cuando se agote la cuenta activa.
-Las cuentas de Antigravity existentes siguen usando el inicio de sesión de tu terminal hasta que inicies sesión una vez más en la tarjeta que muestra Infinitary.
-Infinitary le pregunta a Antigravity qué modelos de Gemini ofrece tu plan activo al iniciarse, cada pocas horas y cuando abres **Inteligencia** en Configuración, sin enviar ningún mensaje, así que un modelo que Google añade a tu plan activo aparece por sí solo; las demás filas de Antigravity se comprueban cuando eliges **Buscar nuevos modelos** en su menú.
+Infinitary usa la cuenta de Google con la que Antigravity CLI ha iniciado sesión en cada ordenador y no guarda ningún inicio de sesión propio, así que nunca ve tu contraseña ni tus tokens.
+Si Antigravity CLI aún no ha iniciado sesión, **Iniciar sesión con Google** inicia su propio inicio de sesión: abre el enlace de Google y pega el código en Ajustes, en el ordenador principal si es un ordenador de trabajo.
+Cada ordenador conecta una cuenta de Antigravity, que debe ser tu propio plan de Google AI, y su fila muestra el nivel de tu plan y el nombre que le pongas, nunca tu dirección de Google.
+Para usar otra cuenta de Google, inicia sesión en Antigravity CLI con esa cuenta en el ordenador; Infinitary la sigue.
+Detén antes cualquier trabajo de Antigravity en esa computadora, porque un Antigravity CLI en marcha puede volver a escribir la cuenta anterior.
+Si habías conectado más de una cuenta de Antigravity en un ordenador, Infinitary conserva la activa, quita las demás, borra los inicios de sesión de Antigravity que había guardado y una tarjeta lo indica.
+Infinitary pregunta a Antigravity qué modelos Gemini ofrece tu plan al iniciarse, cada pocas horas y cuando abres **Inteligencia** en Ajustes, sin enviar ningún mensaje, así que un modelo que Google añada a tu plan aparece por sí solo.
 Los modelos Orchestrator de Antigravity se omiten porque solo funcionan dentro de Antigravity.
-Para usar otra cuenta de Google en una fila existente, elige **Iniciar sesión con otra cuenta de Google** en el menú de la cuenta; inicia sesión en la carpeta propia de esa fila y deja intacto el Antigravity de tu terminal.
-La asignación de la cuenta activa se lee cada cinco minutos mientras tu tripulación trabaja con ella; las demás cuentas de Antigravity solo se leen cuando abres **Inteligencia** o pulsas **Actualizar**, y una vez cuando se agota la cuenta activa para que la tarjeta de cambio pueda ofrecer una con margen.
+Su cuota se lee cada cinco minutos mientras tu tripulación trabaja con ella, y cuando abres **Inteligencia** o pulsas **Actualizar**.
 
 ## Leer la asignación de tu plan {#read-your-plans-allowance}
 

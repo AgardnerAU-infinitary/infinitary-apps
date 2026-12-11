@@ -44,7 +44,7 @@
     <string name="accountsAntigravityWarningCrewOnly">يعمل على Antigravity أفراد الطاقم فقط، ويُسلَّم كل منهم مهمة كاملة، كما يسمح ردّ Google على متتبّع المشكلات الخاص به. يعمل نائب القبطان على اشتراك آخر.</string>
     <string name="accountsAntigravityWarningFaq">تقول الأسئلة الشائعة من Google الشيء نفسه الذي تقوله شروطها.</string>
     <string name="accountsAntigravityWarningRuns">يعمل أفراد الطاقم على نماذج Gemini في خطتك، عبر Antigravity على %1$s وتسجيل دخولك إلى Google.</string>
-    <string name="accountsAntigravityWarningSignIn">يسجّل برنامج Google نفسه دخولك، ولا يرى Infinitary كلمة مرورك أو رموزك أبدًا.</string>
+    <string name="accountsAntigravityWarningSignIn">يستخدم Infinitary حساب Google المسجَّل دخوله في Antigravity CLI ولا يحفظ أي تسجيل دخول خاص به، لذا لا يرى كلمة مرورك أو رموزك أبدًا.</string>
     <string name="accountsAntigravityWarningSuspend">إذا رأت Google أن استخدامًا ما يخالف شروطها، فيمكنها تعليق وصولك إلى Antigravity، ويمكنك الاعتراض. لا يتأثر حسابك على Google.</string>
     <string name="accountsAntigravityWarningTitle">استخدم خطة Google AI الخاصة بك</string>
     <string name="accountsArrivalAway">%1$s خارج المتناول. يبدأ تسجيل الدخول عند عودته.</string>
@@ -62,6 +62,7 @@
     <string name="accountsComingSoonNote">قريبًا</string>
     <string name="accountsConnectAddAnother">إضافة حساب %1$s آخر</string>
     <string name="accountsConnectAddressCopied">تم نسخ العنوان.</string>
+    <string name="accountsConnectAntigravityAgySignIn">يستخدم Antigravity تسجيل دخول Antigravity CLI على %1$s</string>
     <string name="accountsConnectAntigravityLoginThere">يستخدم Antigravity تسجيل الدخول هناك</string>
     <string name="accountsConnectBrowser">تسجيل الدخول عبر متصفحك</string>
     <string name="accountsConnectCancel">إلغاء</string>
@@ -838,6 +839,13 @@
         <item quantity="many">بقي %1$s للإجابة</item>
         <item quantity="other">بقي %1$s للإجابة</item>
     </plurals>
+    <string name="cardAntigravityAgySignInBody">طلبت Google أن يستخدم Infinitary تسجيل الدخول الذي يحتفظ به Antigravity CLI لنفسه. يعمل %1$s الآن بهذا التسجيل، وحذف Infinitary تسجيلات دخول Antigravity التي كان قد حفظها.</string>
+    <string name="cardAntigravityAgySignInBodyThere">طلبت Google أن يستخدم Infinitary تسجيل الدخول الذي يحتفظ به Antigravity CLI لنفسه. يعمل %1$s %2$s الآن بتسجيل دخول Antigravity CLI على ذلك الحاسوب، وحذف Infinitary تسجيلات دخول Antigravity التي كان قد حفظها هناك.</string>
+    <string name="cardAntigravityAgySignInCheck">إذا لم يكن Antigravity CLI مسجَّل الدخول، فإن زر تسجيل الدخول في صف الحساب في الإعدادات يبدأ تسجيل دخوله الخاص.</string>
+    <string name="cardAntigravityAgySignInOpen">فتح الإعدادات</string>
+    <string name="cardAntigravityAgySignInRemoved">أصبح كل حاسوب يشغّل حساب Antigravity واحدًا، لذا أزال Infinitary الحسابات الأخرى على هذا الحاسوب.</string>
+    <string name="cardAntigravityAgySignInRemovedThere">أصبح كل حاسوب يشغّل حساب Antigravity واحدًا، لذا أزال Infinitary الحسابات الأخرى على ذلك الحاسوب.</string>
+    <string name="cardAntigravityAgySignInTitle">أصبح Antigravity يستخدم تسجيل الدخول الخاص بـ Antigravity CLI</string>
     <string name="cardAntigravityOwnFolderBody">يحتفظ كل حساب Antigravity الآن بمجلده الخاص، منفصلًا عن الطرفية. لا يزال %1$s يستخدم تسجيل دخول Antigravity في الطرفية.</string>
     <string name="cardAntigravityOwnFolderBodyThere">يحتفظ كل حساب Antigravity الآن بمجلده الخاص، منفصلًا عن الطرفية. لا يزال %1$s %2$s يستخدم تسجيل دخول Antigravity في طرفية ذلك الحاسوب.</string>
     <string name="cardAntigravityOwnFolderKeeps">سجّل الدخول مرة واحدة لينتقل %1$s إلى مجلده الخاص. يبقى تسجيل دخول Antigravity في الطرفية كما هو.</string>

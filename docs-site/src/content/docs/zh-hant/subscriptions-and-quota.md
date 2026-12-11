@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "f87bb8fc09cdf743"
+    "d608133600d87806"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -125,19 +125,16 @@ Infinitary 執行的是 Antigravity CLI，Google 將它與 Antigravity 應用程
 
 配對的工作電腦也可以使用自己安裝的 Antigravity 和自己的 Google 登入。
 更新兩台電腦後，在該電腦的新增帳號選項中選擇 **Antigravity**。
-在主電腦上開啟 Google 連結並將代碼貼回設定，即可在工作電腦上將該帳號登入到它自己的資料夾。
-要切換工作電腦的 Google 帳號，請在它的帳號選單中選擇 **使用其他 Google 帳號登入**；這會登入到該帳號自己的資料夾，該電腦終端機中的 Antigravity 維持不變。
 登入之前，Infinitary 會顯示 Google 條款的內容：條款允許其他應用程式不加修改地執行 Antigravity，只有你的船員在它上面執行；如果 Google 認定某種用法違反條款，可以暫停你的 Antigravity 存取權，你可以提出申訴。
-Antigravity 自己的 Google 登入會將每個帳號登入到 Infinitary 內各自的專用資料夾，與終端機中的 Antigravity 登入分開，因此 Infinitary 絕不會看到你的密碼或權杖。
-你可以連線多個 Antigravity 帳號——每個都必須是你自己的 Google AI 方案——每列只顯示方案等級與你取的名字，從不顯示你的 Google 位址。
-每台電腦同一時間只有一個 Antigravity 帳號處於目前狀態，Infinitary 從不自動在帳號之間輪換。
-一台電腦有兩個或更多帳號時，設定中的 **智慧等級** 會把它們顯示為標著 **一次一個** 的一組，正在使用的帳號旁邊的圓點亮起，其他帳號顯示 **非目前**。
-要切換，請按另一個帳號的圓點，或在它的選單中選擇 **設為目前** 並確認；也可以在目前帳號額度用盡時點擊切換卡片。
-既有的 Antigravity 帳號會繼續使用終端機的登入，直到你在 Infinitary 顯示的卡片上再登入一次。
-Infinitary 會在啟動時、每隔幾小時以及你在設定中開啟 **智慧等級** 時詢問 Antigravity 你的使用中方案提供哪些 Gemini 模型，不傳送任何訊息，所以 Google 為使用中方案新增的模型會自動出現；其他 Antigravity 列只會在你從其選單選擇 **檢查新模型** 時檢查。
+Infinitary 在每台電腦上使用 Antigravity CLI 已登入的 Google 帳號，不儲存自己的登入，因此永遠看不到你的密碼或權杖。
+如果 Antigravity CLI 還沒有登入，**使用 Google 登入** 會啟動它自己的登入：開啟 Google 連結並把代碼貼回設定；如果是工作電腦，就在主電腦上操作。
+每台電腦連接一個 Antigravity 帳號，它必須是你自己的 Google AI 方案；其所在列顯示你的方案等級和你取的名字，從不顯示你的 Google 地址。
+要使用其他 Google 帳號，請在這台電腦上用該帳號登入 Antigravity CLI；Infinitary 會跟隨它。
+請先停止那台電腦上的所有 Antigravity 工作，因為正在執行的 Antigravity CLI 可能會把先前的帳號寫回去。
+如果你在一台電腦上連接過多個 Antigravity 帳號，Infinitary 會保留目前使用的那個，移除其他帳號，刪除它先前儲存的 Antigravity 登入，並用一張卡片告訴你。
+Infinitary 會在啟動時、每隔幾小時以及你在設定中開啟 **智慧** 時詢問 Antigravity 你的方案提供哪些 Gemini 模型，不傳送任何訊息，因此 Google 新增到你方案中的模型會自動出現。
 Antigravity 的 Orchestrator 模型只能在 Antigravity 內使用，因此不包含在內。
-要在既有列上使用其他 Google 帳號，請在帳號選單中選擇 **使用其他 Google 帳號登入**；它會登入到該列自己的資料夾，不影響終端機中的 Antigravity。
-船員使用中帳號工作時，它的額度每五分鐘讀取一次；其他 Antigravity 帳號只在你開啟 **智慧等級** 或按下 **重新整理** 時讀取，以及在使用中帳號用盡時讀取一次，以便切換卡片列出仍有餘量的帳號。
+它的額度在你的船員使用它時每五分鐘讀取一次，你開啟 **智慧** 或按 **重新整理** 時也會讀取。
 
 ## 查看方案額度 {#read-your-plans-allowance}
 

@@ -27,6 +27,13 @@
     "plural": "count",
     "other": "Còn {count} mục cần trả lời"
   },
+  "cardAntigravityAgySignInBody": "Google đã yêu cầu Infinitary dùng đăng nhập mà Antigravity CLI tự giữ. {account} giờ chạy trên đăng nhập đó, và Infinitary đã xóa các đăng nhập Antigravity mà nó từng lưu.",
+  "cardAntigravityAgySignInBodyThere": "Google đã yêu cầu Infinitary dùng đăng nhập mà Antigravity CLI tự giữ. {account} {where} giờ chạy trên đăng nhập Antigravity CLI của máy tính đó, và Infinitary đã xóa các đăng nhập Antigravity mà nó từng lưu ở đó.",
+  "cardAntigravityAgySignInCheck": "Nếu Antigravity CLI chưa đăng nhập, nút Đăng nhập trên hàng của tài khoản trong Cài đặt sẽ bắt đầu đăng nhập riêng của nó.",
+  "cardAntigravityAgySignInOpen": "Mở Cài đặt",
+  "cardAntigravityAgySignInRemoved": "Giờ mỗi máy tính chỉ chạy một tài khoản Antigravity, nên Infinitary đã gỡ các tài khoản khác trên máy tính này.",
+  "cardAntigravityAgySignInRemovedThere": "Giờ mỗi máy tính chỉ chạy một tài khoản Antigravity, nên Infinitary đã gỡ các tài khoản khác trên máy tính đó.",
+  "cardAntigravityAgySignInTitle": "Antigravity giờ dùng đăng nhập riêng của Antigravity CLI",
   "cardAntigravityOwnFolderBody": "Mỗi tài khoản Antigravity giờ có thư mục riêng, tách biệt với Terminal của bạn. {account} vẫn đang dùng đăng nhập Antigravity mà Terminal của bạn sử dụng.",
   "cardAntigravityOwnFolderBodyThere": "Mỗi tài khoản Antigravity giờ có thư mục riêng, tách biệt với Terminal của bạn. {account} {where} vẫn đang dùng đăng nhập Antigravity mà Terminal trên máy tính đó sử dụng.",
   "cardAntigravityOwnFolderKeeps": "Đăng nhập một lần và {account} sẽ chuyển sang thư mục riêng của nó. Đăng nhập Antigravity của Terminal vẫn giữ nguyên.",

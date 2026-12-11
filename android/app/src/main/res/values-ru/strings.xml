@@ -44,7 +44,7 @@
     <string name="accountsAntigravityWarningCrewOnly">На Antigravity работают только члены экипажа, каждый получает задачу целиком, как разрешает ответ Google в его трекере задач. Старпом работает на другой подписке.</string>
     <string name="accountsAntigravityWarningFaq">В FAQ Google сказано то же, что и в его условиях.</string>
     <string name="accountsAntigravityWarningRuns">Члены экипажа работают на моделях Gemini из вашего тарифа — через Antigravity на %1$s и ваш собственный вход в Google.</string>
-    <string name="accountsAntigravityWarningSignIn">Вход выполняет собственная программа Google, и Infinitary никогда не видит ваш пароль или токены.</string>
+    <string name="accountsAntigravityWarningSignIn">Infinitary использует аккаунт Google, в который выполнен вход в Antigravity CLI, и не сохраняет собственного входа, поэтому никогда не видит ваш пароль или токены.</string>
     <string name="accountsAntigravityWarningSuspend">Если Google решит, что какое-то использование нарушает его условия, он может приостановить ваш доступ к Antigravity, а вы сможете это обжаловать. Ваш аккаунт Google при этом не затрагивается.</string>
     <string name="accountsAntigravityWarningTitle">Использование тарифа Google AI</string>
     <string name="accountsArrivalAway">Компьютер %1$s вне досягаемости. Вход начнётся, когда он вернётся.</string>
@@ -62,6 +62,7 @@
     <string name="accountsComingSoonNote">скоро</string>
     <string name="accountsConnectAddAnother">Добавить ещё один аккаунт %1$s</string>
     <string name="accountsConnectAddressCopied">Адрес скопирован.</string>
+    <string name="accountsConnectAntigravityAgySignIn">Antigravity использует вход Antigravity CLI на %1$s</string>
     <string name="accountsConnectAntigravityLoginThere">Antigravity использует вход на том компьютере</string>
     <string name="accountsConnectBrowser">Войти через браузер</string>
     <string name="accountsConnectCancel">Отменить</string>
@@ -776,6 +777,13 @@
         <item quantity="many">%1$s ждут ответа</item>
         <item quantity="other">%1$s ждут ответа</item>
     </plurals>
+    <string name="cardAntigravityAgySignInBody">Google попросил, чтобы Infinitary использовал вход, который Antigravity CLI хранит сам. Аккаунт %1$s теперь работает на этом входе, а Infinitary удалил сохранённые им входы в Antigravity.</string>
+    <string name="cardAntigravityAgySignInBodyThere">Google попросил, чтобы Infinitary использовал вход, который Antigravity CLI хранит сам. Аккаунт %1$s %2$s теперь работает на входе Antigravity CLI того компьютера, а Infinitary удалил сохранённые там входы в Antigravity.</string>
+    <string name="cardAntigravityAgySignInCheck">Если в Antigravity CLI не выполнен вход, кнопка «Войти» в строке аккаунта в Настройках запускает его собственный вход.</string>
+    <string name="cardAntigravityAgySignInOpen">Открыть настройки</string>
+    <string name="cardAntigravityAgySignInRemoved">Теперь на каждом компьютере работает один аккаунт Antigravity, поэтому Infinitary удалил остальные на этом компьютере.</string>
+    <string name="cardAntigravityAgySignInRemovedThere">Теперь на каждом компьютере работает один аккаунт Antigravity, поэтому Infinitary удалил остальные на том компьютере.</string>
+    <string name="cardAntigravityAgySignInTitle">Теперь Antigravity использует собственный вход Antigravity CLI</string>
     <string name="cardAntigravityOwnFolderBody">Теперь у каждого аккаунта Antigravity своя папка, отдельно от вашего Терминала. Аккаунт %1$s всё ещё использует вход в Antigravity, который использует ваш Терминал.</string>
     <string name="cardAntigravityOwnFolderBodyThere">Теперь у каждого аккаунта Antigravity своя папка, отдельно от вашего Терминала. Аккаунт %1$s %2$s всё ещё использует вход в Antigravity, который использует Терминал того компьютера.</string>
     <string name="cardAntigravityOwnFolderKeeps">Войдите один раз, и аккаунт %1$s переедет в свою папку. Вход в Antigravity в вашем терминале останется как есть.</string>

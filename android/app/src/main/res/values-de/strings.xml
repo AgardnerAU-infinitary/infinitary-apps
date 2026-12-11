@@ -44,7 +44,7 @@
     <string name="accountsAntigravityWarningCrewOnly">Auf Antigravity laufen nur Crewmitglieder, jedes mit einer ganzen Aufgabe, wie es Googles Antwort in seinem Issue-Tracker erlaubt. Dein erster Offizier läuft auf einem anderen Abo.</string>
     <string name="accountsAntigravityWarningFaq">Googles FAQ sagt dasselbe wie seine Bedingungen.</string>
     <string name="accountsAntigravityWarningRuns">Crewmitglieder arbeiten mit den Gemini-Modellen deines Tarifs, über Antigravity auf %1$s und deine eigene Google-Anmeldung.</string>
-    <string name="accountsAntigravityWarningSignIn">Googles eigenes Programm meldet dich an, und Infinitary sieht nie dein Passwort oder deine Tokens.</string>
+    <string name="accountsAntigravityWarningSignIn">Infinitary nutzt das Google-Konto, mit dem Antigravity CLI angemeldet ist, und speichert keine eigene Anmeldung, sieht also nie dein Passwort oder deine Tokens.</string>
     <string name="accountsAntigravityWarningSuspend">Wenn Google eine Nutzung als Verstoß gegen seine Bedingungen einstuft, kann es deinen Antigravity-Zugang sperren, und du kannst Einspruch erheben. Dein Google-Konto ist nicht betroffen.</string>
     <string name="accountsAntigravityWarningTitle">Deinen Google-AI-Tarif nutzen</string>
     <string name="accountsArrivalAway">%1$s ist außer Reichweite. Die Anmeldung beginnt, sobald es wieder da ist.</string>
@@ -62,6 +62,7 @@
     <string name="accountsComingSoonNote">bald verfügbar</string>
     <string name="accountsConnectAddAnother">Weiteres %1$s-Konto hinzufügen</string>
     <string name="accountsConnectAddressCopied">Adresse kopiert.</string>
+    <string name="accountsConnectAntigravityAgySignIn">Antigravity nutzt die Anmeldung von Antigravity CLI auf %1$s</string>
     <string name="accountsConnectAntigravityLoginThere">Antigravity nutzt die Anmeldung dort</string>
     <string name="accountsConnectBrowser">Mit deinem Browser anmelden</string>
     <string name="accountsConnectCancel">Abbrechen</string>
@@ -714,6 +715,13 @@
         <item quantity="one">%1$s zu beantworten</item>
         <item quantity="other">%1$s zu beantworten</item>
     </plurals>
+    <string name="cardAntigravityAgySignInBody">Google hat gebeten, dass Infinitary die Anmeldung nutzt, die Antigravity CLI für sich selbst speichert. %1$s läuft jetzt mit dieser Anmeldung, und Infinitary hat die Antigravity-Anmeldungen gelöscht, die es gespeichert hatte.</string>
+    <string name="cardAntigravityAgySignInBodyThere">Google hat gebeten, dass Infinitary die Anmeldung nutzt, die Antigravity CLI für sich selbst speichert. %1$s %2$s läuft jetzt mit der Antigravity-CLI-Anmeldung dieses Computers, und Infinitary hat die Antigravity-Anmeldungen gelöscht, die es dort gespeichert hatte.</string>
+    <string name="cardAntigravityAgySignInCheck">Ist Antigravity CLI nicht angemeldet, startet Anmelden in der Zeile des Kontos in den Einstellungen dessen eigene Anmeldung.</string>
+    <string name="cardAntigravityAgySignInOpen">Einstellungen öffnen</string>
+    <string name="cardAntigravityAgySignInRemoved">Jeder Computer nutzt jetzt ein Antigravity-Konto, daher hat Infinitary die anderen auf diesem Computer entfernt.</string>
+    <string name="cardAntigravityAgySignInRemovedThere">Jeder Computer nutzt jetzt ein Antigravity-Konto, daher hat Infinitary die anderen auf diesem Computer entfernt.</string>
+    <string name="cardAntigravityAgySignInTitle">Antigravity nutzt jetzt die eigene Anmeldung von Antigravity CLI</string>
     <string name="cardAntigravityOwnFolderBody">Jedes Antigravity-Konto hat jetzt einen eigenen Ordner, getrennt von deinem Terminal. %1$s nutzt noch die Antigravity-Anmeldung deines Terminals.</string>
     <string name="cardAntigravityOwnFolderBodyThere">Jedes Antigravity-Konto hat jetzt einen eigenen Ordner, getrennt von deinem Terminal. %1$s %2$s nutzt noch die Antigravity-Anmeldung des Terminals auf diesem Computer.</string>
     <string name="cardAntigravityOwnFolderKeeps">Melde dich einmal an, dann wechselt %1$s in einen eigenen Ordner. Die Antigravity-Anmeldung deines Terminals bleibt unverändert.</string>

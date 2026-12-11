@@ -44,7 +44,7 @@
     <string name="accountsAntigravityWarningCrewOnly">Antigravity에서는 선원만 실행되고, 각 선원에게 작업 전체를 맡겨요. Google이 이슈 트래커 답변에서 허용한 방식이에요. 일등항해사는 다른 구독에서 실행돼요.</string>
     <string name="accountsAntigravityWarningFaq">Google FAQ에도 약관과 같은 내용이 적혀 있어요.</string>
     <string name="accountsAntigravityWarningRuns">선원들은 %1$s의 Antigravity와 본인의 Google 로그인을 통해 요금제의 Gemini 모델로 일해요.</string>
-    <string name="accountsAntigravityWarningSignIn">로그인은 Google의 프로그램이 직접 처리하고, Infinitary는 비밀번호나 토큰을 절대 보지 않아요.</string>
+    <string name="accountsAntigravityWarningSignIn">Infinitary는 Antigravity CLI가 로그인한 Google 계정을 사용하고 자체 로그인을 저장하지 않으므로, 비밀번호나 토큰을 절대 보지 않아요.</string>
     <string name="accountsAntigravityWarningSuspend">Google이 약관 위반이라고 판단하면 Antigravity 접근을 정지할 수 있고, 이의를 제기할 수 있어요. Google 계정에는 영향이 없어요.</string>
     <string name="accountsAntigravityWarningTitle">Google AI 요금제 사용하기</string>
     <string name="accountsArrivalAway">%1$s와(과) 연락이 닿지 않아요. 돌아오면 로그인을 시작해요.</string>
@@ -62,6 +62,7 @@
     <string name="accountsComingSoonNote">곧 제공</string>
     <string name="accountsConnectAddAnother">다른 %1$s 계정 추가</string>
     <string name="accountsConnectAddressCopied">주소가 복사되었습니다.</string>
+    <string name="accountsConnectAntigravityAgySignIn">Antigravity는 %1$s의 Antigravity CLI 로그인을 사용해요</string>
     <string name="accountsConnectAntigravityLoginThere">Antigravity는 그곳의 로그인을 사용해요</string>
     <string name="accountsConnectBrowser">브라우저로 로그인</string>
     <string name="accountsConnectCancel">취소</string>
@@ -683,6 +684,13 @@
     <plurals name="cardAnswersToAnswer">
         <item quantity="other">%1$s개 답해야 함</item>
     </plurals>
+    <string name="cardAntigravityAgySignInBody">Google이 Infinitary가 Antigravity CLI가 직접 보관하는 로그인을 사용하도록 요청했어요. 이제 %1$s은(는) 그 로그인으로 실행되고, Infinitary는 저장해 두었던 Antigravity 로그인을 삭제했어요.</string>
+    <string name="cardAntigravityAgySignInBodyThere">Google이 Infinitary가 Antigravity CLI가 직접 보관하는 로그인을 사용하도록 요청했어요. 이제 %2$s의 %1$s은(는) 그 컴퓨터의 Antigravity CLI 로그인으로 실행되고, Infinitary는 그곳에 저장해 두었던 Antigravity 로그인을 삭제했어요.</string>
+    <string name="cardAntigravityAgySignInCheck">Antigravity CLI가 로그인되어 있지 않으면, 설정의 계정 행에서 로그인을 누르면 Antigravity CLI 자체 로그인이 시작돼요.</string>
+    <string name="cardAntigravityAgySignInOpen">설정 열기</string>
+    <string name="cardAntigravityAgySignInRemoved">이제 컴퓨터마다 Antigravity 계정 하나만 사용하므로, Infinitary가 이 컴퓨터의 다른 계정을 제거했어요.</string>
+    <string name="cardAntigravityAgySignInRemovedThere">이제 컴퓨터마다 Antigravity 계정 하나만 사용하므로, Infinitary가 그 컴퓨터의 다른 계정을 제거했어요.</string>
+    <string name="cardAntigravityAgySignInTitle">이제 Antigravity는 Antigravity CLI 자체 로그인을 사용해요</string>
     <string name="cardAntigravityOwnFolderBody">이제 각 Antigravity 계정은 터미널과 분리된 자체 폴더를 사용합니다. %1$s은(는) 아직 터미널의 Antigravity 로그인을 사용하고 있습니다.</string>
     <string name="cardAntigravityOwnFolderBodyThere">이제 각 Antigravity 계정은 터미널과 분리된 자체 폴더를 사용합니다. %2$s의 %1$s은(는) 아직 그 컴퓨터 터미널의 Antigravity 로그인을 사용하고 있습니다.</string>
     <string name="cardAntigravityOwnFolderKeeps">한 번 로그인하면 %1$s이(가) 자체 폴더로 옮겨집니다. 터미널의 Antigravity 로그인은 그대로 유지됩니다.</string>

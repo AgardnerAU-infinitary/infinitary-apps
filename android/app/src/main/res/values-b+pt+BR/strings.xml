@@ -44,7 +44,7 @@
     <string name="accountsAntigravityWarningCrewOnly">Só os tripulantes rodam no Antigravity, cada um com uma tarefa inteira, como a resposta do Google no rastreador de problemas dele permite. Seu imediato roda em outra assinatura.</string>
     <string name="accountsAntigravityWarningFaq">As perguntas frequentes do Google dizem o mesmo que os termos.</string>
     <string name="accountsAntigravityWarningRuns">Os tripulantes usam os modelos Gemini do seu plano, pelo Antigravity em %1$s e com o seu próprio login do Google.</string>
-    <string name="accountsAntigravityWarningSignIn">O próprio programa do Google faz o seu login, e o Infinitary nunca vê sua senha nem seus tokens.</string>
+    <string name="accountsAntigravityWarningSignIn">O Infinitary usa a conta do Google em que o Antigravity CLI fez login e não salva nenhum login próprio, então nunca vê sua senha nem seus tokens.</string>
     <string name="accountsAntigravityWarningSuspend">Se o Google decidir que um uso viola os termos, pode suspender seu acesso ao Antigravity, e você pode recorrer. Sua conta do Google não é afetada.</string>
     <string name="accountsAntigravityWarningTitle">Use seu plano do Google AI</string>
     <string name="accountsArrivalAway">%1$s está fora de alcance. O login começa quando ele voltar.</string>
@@ -62,6 +62,7 @@
     <string name="accountsComingSoonNote">em breve</string>
     <string name="accountsConnectAddAnother">Adicionar outra conta do %1$s</string>
     <string name="accountsConnectAddressCopied">Endereço copiado.</string>
+    <string name="accountsConnectAntigravityAgySignIn">O Antigravity usa o login do Antigravity CLI em %1$s</string>
     <string name="accountsConnectAntigravityLoginThere">O Antigravity usa o login de lá</string>
     <string name="accountsConnectBrowser">Fazer login pelo navegador</string>
     <string name="accountsConnectCancel">Cancelar</string>
@@ -745,6 +746,13 @@
         <item quantity="many">%1$s para responder</item>
         <item quantity="other">%1$s para responder</item>
     </plurals>
+    <string name="cardAntigravityAgySignInBody">O Google pediu que o Infinitary use o login que o Antigravity CLI guarda para si. %1$s agora funciona com esse login, e o Infinitary apagou os logins do Antigravity que tinha salvado.</string>
+    <string name="cardAntigravityAgySignInBodyThere">O Google pediu que o Infinitary use o login que o Antigravity CLI guarda para si. %1$s %2$s agora funciona com o login do Antigravity CLI desse computador, e o Infinitary apagou os logins do Antigravity que tinha salvado lá.</string>
+    <string name="cardAntigravityAgySignInCheck">Se o Antigravity CLI não estiver com login, Fazer login na linha da conta nas Configurações inicia o próprio login dele.</string>
+    <string name="cardAntigravityAgySignInOpen">Abrir configurações</string>
+    <string name="cardAntigravityAgySignInRemoved">Agora cada computador usa uma única conta do Antigravity, então o Infinitary removeu as outras neste computador.</string>
+    <string name="cardAntigravityAgySignInRemovedThere">Agora cada computador usa uma única conta do Antigravity, então o Infinitary removeu as outras nesse computador.</string>
+    <string name="cardAntigravityAgySignInTitle">O Antigravity agora usa o próprio login do Antigravity CLI</string>
     <string name="cardAntigravityOwnFolderBody">Cada conta do Antigravity agora mantém sua própria pasta, separada do seu Terminal. %1$s ainda usa o login do Antigravity do seu Terminal.</string>
     <string name="cardAntigravityOwnFolderBodyThere">Cada conta do Antigravity agora mantém sua própria pasta, separada do seu Terminal. %1$s %2$s ainda usa o login do Antigravity do Terminal desse computador.</string>
     <string name="cardAntigravityOwnFolderKeeps">Entre uma vez e %1$s passa para a própria pasta. O login do Antigravity do seu Terminal continua como está.</string>

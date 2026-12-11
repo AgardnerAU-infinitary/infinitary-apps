@@ -138,6 +138,7 @@ Each provider's catalog entry in `src/shared/providers.ts` declares `accountMode
 In `one_active` mode, the provider's pin (`registry.pins`, `AccountVault.setPin`) is its one active account: the first account connected becomes active by itself (and a one-time registry migration pins the earliest-created enabled account saved before this mode existed; that is the only time the app picks one), and pausing or removing the active account leaves none active.
 `selectAccount` considers only the active account and binds none when it is spent, paused, withheld or signed out; `AccountSelector.crewAccount` still answers the active account when spent so routing reads its spent allowance; `runOutTarget`, `Flagship.sibling` and `Flagship.deriveForProvider` answer no other account of that provider, and `FirstmateSeat.climbLadder` goes straight to the cross-provider card or waits.
 `src/core/routing/oneActive.property.test.ts` checks this invariant across seeded cases over `selectAccount`, `AccountSelector` and `Flagship`.
+Antigravity keeps one account per computer on the program's own sign-in while its several-account path is off, as in every build (`keepsOneAccount`, docs/antigravity-client.md, "One account on agy's own sign-in"), so its one account is its active one and the rules above meet no second.
 
 ## An allowance reader
 

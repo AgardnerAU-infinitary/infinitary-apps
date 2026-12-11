@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "f87bb8fc09cdf743"
+    "d608133600d87806"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -125,19 +125,16 @@ Infinitary 运行的是 Antigravity CLI，Google 将它与 Antigravity 应用和
 
 配对的工作电脑也可以使用自己安装的 Antigravity 和自己的 Google 登录。
 更新两台电脑后，在该电脑的添加账户选项中选择 **Antigravity**。
-在主电脑上打开 Google 链接并将代码粘贴回设置，即可在工作电脑上将该账户登录到它自己的文件夹。
-要切换工作电脑的 Google 账户，请在它的账户菜单中选择 **使用其他 Google 账户登录**；这会登录到该账户自己的文件夹，该电脑终端中的 Antigravity 保持不变。
 登录之前，Infinitary 会显示 Google 条款的内容：条款允许其他应用不加修改地运行 Antigravity，只有你的船员在它上面运行；如果 Google 认定某种用法违反条款，可以暂停你的 Antigravity 访问权限，你可以提出申诉。
-Antigravity 自己的 Google 登录会将每个账户登录到 Infinitary 内各自的专用文件夹，与终端中的 Antigravity 登录分开，因此 Infinitary 永远看不到你的密码或令牌。
-你可以连接多个 Antigravity 账户——每个都必须是你自己的 Google AI 套餐——每行只显示套餐等级和你起的名字，从不显示你的 Google 地址。
-每台电脑同一时间只有一个 Antigravity 账户处于当前状态，Infinitary 从不自动在账户之间轮换。
-一台电脑有两个或更多账户时，设置中的 **智能** 会把它们显示为标着 **一次一个** 的一组，正在使用的账户旁边的圆点亮起，其他账户显示 **非当前**。
-要切换，请按另一个账户的圆点，或在它的菜单中选择 **设为当前** 并确认；也可以在当前账户额度用尽时点击切换卡片。
-已有的 Antigravity 账户会继续使用终端的登录，直到你在 Infinitary 显示的卡片上再登录一次。
-Infinitary 会在启动时、每隔几小时以及你在设置中打开 **智能** 时询问 Antigravity 你的活跃套餐提供哪些 Gemini 模型，不发送任何消息，所以 Google 为活跃套餐新增的模型会自动出现；其他 Antigravity 行只在你从其菜单选择 **检查新模型** 时检查。
+Infinitary 在每台电脑上使用 Antigravity CLI 已登录的 Google 账户，不保存自己的登录，因此永远看不到你的密码或令牌。
+如果 Antigravity CLI 还没有登录，**使用 Google 登录** 会启动它自己的登录：打开 Google 链接并把代码粘贴回设置；如果是工作电脑，就在主电脑上操作。
+每台电脑连接一个 Antigravity 账户，它必须是你自己的 Google AI 套餐；其所在行显示你的套餐等级和你起的名字，从不显示你的 Google 地址。
+要使用其他 Google 账户，请在这台电脑上用该账户登录 Antigravity CLI；Infinitary 会跟随它。
+请先停止那台电脑上的所有 Antigravity 工作，因为正在运行的 Antigravity CLI 可能会把之前的账户写回去。
+如果你在一台电脑上连接过多个 Antigravity 账户，Infinitary 会保留当前使用的那个，移除其他账户，删除它之前保存的 Antigravity 登录，并用一张卡片告诉你。
+Infinitary 会在启动时、每隔几小时以及你在设置中打开 **智能** 时询问 Antigravity 你的套餐提供哪些 Gemini 模型，不发送任何消息，因此 Google 添加到你套餐中的模型会自动出现。
 Antigravity 的 Orchestrator 模型只能在 Antigravity 内使用，因此不包含在内。
-要在已有行上使用其他 Google 账户，请在账户菜单中选择 **使用其他 Google 账户登录**；它会登录到该行自己的文件夹，不影响终端中的 Antigravity。
-船员使用活跃账户工作时，它的额度每五分钟读取一次；其他 Antigravity 账户只在你打开 **智能** 或点击 **刷新** 时读取，以及在活跃账户用尽时读取一次，以便切换卡片列出仍有余量的账户。
+它的额度在你的船员使用它时每五分钟读取一次，你打开 **智能** 或按 **刷新** 时也会读取。
 
 ## 查看你的套餐额度 {#read-your-plans-allowance}
 

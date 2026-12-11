@@ -5,7 +5,7 @@ import type { CutOff } from "@shared/authFailure";
 import type { CrewSpeed } from "@shared/crewSpeed";
 import type { ProviderView } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
-import type { LimitRefusal } from "@shared/signIns";
+import type { AntigravityMoved, LimitRefusal } from "@shared/signIns";
 import { createOwnAccounts } from "../accounts/ownAccounts";
 import { providerViewsOf } from "../accounts/providerViews";
 import type { AntigravityHome } from "../antigravity/antigravityHome";
@@ -60,6 +60,8 @@ const MODEL_LISTS_EVERY_MS = 24 * 60 * 60 * 1000;
 export type ComputerAccounts = {
   vault: AccountVault;
   antigravitySessions?: ReturnType<AntigravityHome["sessions"]>;
+  /** What this start's move onto one Antigravity account did (`AntigravityHome.moved`). */
+  antigravityMoved?: () => AntigravityMoved | undefined;
   speedCapabilities?: (accountId: string, id: string) => readonly CrewSpeed[] | undefined;
   speedExpiresAt?: (accountId: string, id: string) => number | undefined;
   /** What this computer can sign in to, with why it cannot (Claude Code not installed). */
@@ -316,6 +318,10 @@ export async function startComputerAccounts(
     noteCutOff,
     { served, accountsDir },
   );
+  // A move is news to the home, which raises its one card about it.
+  void antigravity.settled().then((settled) => {
+    if (settled) options.onModels?.();
+  });
   const readAntigravity = async (reason: string) => {
     if (reason !== "pushed") {
       void antigravity.checkOffers({ staleOnly: true });
@@ -338,6 +344,7 @@ export async function startComputerAccounts(
   return {
     vault,
     antigravitySessions: antigravity.sessions(options.clientVersion ?? "0.0.0", served),
+    antigravityMoved: () => antigravity.moved(),
     readModels: readAccount,
     setKeepGoingOnCredits: (accountId, on) =>
       sensor.setKeepGoingOnCredits(accountId, on, stamped()),

@@ -27,6 +27,13 @@
     "plural": "count",
     "other": "{count}개 답해야 함"
   },
+  "cardAntigravityAgySignInBody": "Google이 Infinitary가 Antigravity CLI가 직접 보관하는 로그인을 사용하도록 요청했어요. 이제 {account}은(는) 그 로그인으로 실행되고, Infinitary는 저장해 두었던 Antigravity 로그인을 삭제했어요.",
+  "cardAntigravityAgySignInBodyThere": "Google이 Infinitary가 Antigravity CLI가 직접 보관하는 로그인을 사용하도록 요청했어요. 이제 {where}의 {account}은(는) 그 컴퓨터의 Antigravity CLI 로그인으로 실행되고, Infinitary는 그곳에 저장해 두었던 Antigravity 로그인을 삭제했어요.",
+  "cardAntigravityAgySignInCheck": "Antigravity CLI가 로그인되어 있지 않으면, 설정의 계정 행에서 로그인을 누르면 Antigravity CLI 자체 로그인이 시작돼요.",
+  "cardAntigravityAgySignInOpen": "설정 열기",
+  "cardAntigravityAgySignInRemoved": "이제 컴퓨터마다 Antigravity 계정 하나만 사용하므로, Infinitary가 이 컴퓨터의 다른 계정을 제거했어요.",
+  "cardAntigravityAgySignInRemovedThere": "이제 컴퓨터마다 Antigravity 계정 하나만 사용하므로, Infinitary가 그 컴퓨터의 다른 계정을 제거했어요.",
+  "cardAntigravityAgySignInTitle": "이제 Antigravity는 Antigravity CLI 자체 로그인을 사용해요",
   "cardAntigravityOwnFolderBody": "이제 각 Antigravity 계정은 터미널과 분리된 자체 폴더를 사용합니다. {account}은(는) 아직 터미널의 Antigravity 로그인을 사용하고 있습니다.",
   "cardAntigravityOwnFolderBodyThere": "이제 각 Antigravity 계정은 터미널과 분리된 자체 폴더를 사용합니다. {where}의 {account}은(는) 아직 그 컴퓨터 터미널의 Antigravity 로그인을 사용하고 있습니다.",
   "cardAntigravityOwnFolderKeeps": "한 번 로그인하면 {account}이(가) 자체 폴더로 옮겨집니다. 터미널의 Antigravity 로그인은 그대로 유지됩니다.",

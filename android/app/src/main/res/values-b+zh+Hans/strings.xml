@@ -44,7 +44,7 @@
     <string name="accountsAntigravityWarningCrewOnly">Antigravity 上只运行船员，每位船员接手一整项任务，这是 Google 在其问题跟踪器中的回复所允许的。你的大副在另一个订阅上运行。</string>
     <string name="accountsAntigravityWarningFaq">Google 的常见问题与其条款说法一致。</string>
     <string name="accountsAntigravityWarningRuns">船员通过 %1$s 上的 Antigravity 和你自己的 Google 登录，使用你套餐中的 Gemini 模型。</string>
-    <string name="accountsAntigravityWarningSignIn">由 Google 自己的程序为你登录，Infinitary 永远看不到你的密码或令牌。</string>
+    <string name="accountsAntigravityWarningSignIn">Infinitary 使用 Antigravity CLI 已登录的 Google 账户，不保存自己的登录，因此永远看不到你的密码或令牌。</string>
     <string name="accountsAntigravityWarningSuspend">如果 Google 认定某种使用违反其条款，可能会暂停你的 Antigravity 访问权限，你可以申诉。你的 Google 账号不受影响。</string>
     <string name="accountsAntigravityWarningTitle">使用你的 Google AI 套餐</string>
     <string name="accountsArrivalAway">%1$s 无法联系。它恢复后会开始登录。</string>
@@ -62,6 +62,7 @@
     <string name="accountsComingSoonNote">即将推出</string>
     <string name="accountsConnectAddAnother">再添加一个 %1$s 账户</string>
     <string name="accountsConnectAddressCopied">地址已复制。</string>
+    <string name="accountsConnectAntigravityAgySignIn">Antigravity 使用 %1$s 上 Antigravity CLI 的登录</string>
     <string name="accountsConnectAntigravityLoginThere">Antigravity 使用那里的登录</string>
     <string name="accountsConnectBrowser">用浏览器登录</string>
     <string name="accountsConnectCancel">取消</string>
@@ -683,6 +684,13 @@
     <plurals name="cardAnswersToAnswer">
         <item quantity="other">待回答 %1$s</item>
     </plurals>
+    <string name="cardAntigravityAgySignInBody">Google 要求 Infinitary 使用 Antigravity CLI 自己保存的登录。%1$s 现在使用该登录运行，Infinitary 已删除它之前保存的 Antigravity 登录。</string>
+    <string name="cardAntigravityAgySignInBodyThere">Google 要求 Infinitary 使用 Antigravity CLI 自己保存的登录。%2$s的 %1$s 现在使用那台电脑上 Antigravity CLI 的登录运行，Infinitary 已删除之前在那里保存的 Antigravity 登录。</string>
+    <string name="cardAntigravityAgySignInCheck">如果 Antigravity CLI 未登录，在设置中该账户那一行点登录，会启动它自己的登录。</string>
+    <string name="cardAntigravityAgySignInOpen">打开设置</string>
+    <string name="cardAntigravityAgySignInRemoved">现在每台电脑只运行一个 Antigravity 账户，所以 Infinitary 移除了这台电脑上的其他账户。</string>
+    <string name="cardAntigravityAgySignInRemovedThere">现在每台电脑只运行一个 Antigravity 账户，所以 Infinitary 移除了那台电脑上的其他账户。</string>
+    <string name="cardAntigravityAgySignInTitle">Antigravity 现在使用 Antigravity CLI 自己的登录</string>
     <string name="cardAntigravityOwnFolderBody">每个 Antigravity 账户现在都有独立于终端的专用文件夹。%1$s 仍在使用终端的 Antigravity 登录。</string>
     <string name="cardAntigravityOwnFolderBodyThere">每个 Antigravity 账户现在都有独立于终端的专用文件夹。%2$s的 %1$s 仍在使用那台电脑终端的 Antigravity 登录。</string>
     <string name="cardAntigravityOwnFolderKeeps">登录一次，%1$s 就会移入自己的文件夹。终端的 Antigravity 登录保持不变。</string>

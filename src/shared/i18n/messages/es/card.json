@@ -33,6 +33,13 @@
     "many": "{count} por responder",
     "other": "{count} por responder"
   },
+  "cardAntigravityAgySignInBody": "Google pidió que Infinitary use el inicio de sesión que Antigravity CLI guarda para sí mismo. {account} ahora funciona con ese inicio de sesión, e Infinitary borró los inicios de sesión de Antigravity que había guardado.",
+  "cardAntigravityAgySignInBodyThere": "Google pidió que Infinitary use el inicio de sesión que Antigravity CLI guarda para sí mismo. {account} {where} ahora funciona con el inicio de sesión de Antigravity CLI de esa computadora, e Infinitary borró los inicios de sesión de Antigravity que había guardado allí.",
+  "cardAntigravityAgySignInCheck": "Si Antigravity CLI no ha iniciado sesión, Iniciar sesión en la fila de la cuenta en Ajustes inicia su propio inicio de sesión.",
+  "cardAntigravityAgySignInOpen": "Abrir ajustes",
+  "cardAntigravityAgySignInRemoved": "Ahora cada computadora usa una sola cuenta de Antigravity, así que Infinitary quitó las demás en esta computadora.",
+  "cardAntigravityAgySignInRemovedThere": "Ahora cada computadora usa una sola cuenta de Antigravity, así que Infinitary quitó las demás en esa computadora.",
+  "cardAntigravityAgySignInTitle": "Antigravity ahora usa el propio inicio de sesión de Antigravity CLI",
   "cardAntigravityOwnFolderBody": "Cada cuenta de Antigravity ahora guarda su propia carpeta, separada de tu Terminal. {account} todavía usa el inicio de sesión de Antigravity de tu Terminal.",
   "cardAntigravityOwnFolderBodyThere": "Cada cuenta de Antigravity ahora guarda su propia carpeta, separada de tu Terminal. {account} {where} todavía usa el inicio de sesión de Antigravity del Terminal de ese equipo.",
   "cardAntigravityOwnFolderKeeps": "Inicia sesión una vez y {account} pasará a su propia carpeta. El inicio de sesión de Antigravity de tu Terminal sigue igual.",

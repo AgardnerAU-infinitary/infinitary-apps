@@ -30,6 +30,13 @@
     "one": "{count} zu beantworten",
     "other": "{count} zu beantworten"
   },
+  "cardAntigravityAgySignInBody": "Google hat gebeten, dass Infinitary die Anmeldung nutzt, die Antigravity CLI für sich selbst speichert. {account} läuft jetzt mit dieser Anmeldung, und Infinitary hat die Antigravity-Anmeldungen gelöscht, die es gespeichert hatte.",
+  "cardAntigravityAgySignInBodyThere": "Google hat gebeten, dass Infinitary die Anmeldung nutzt, die Antigravity CLI für sich selbst speichert. {account} {where} läuft jetzt mit der Antigravity-CLI-Anmeldung dieses Computers, und Infinitary hat die Antigravity-Anmeldungen gelöscht, die es dort gespeichert hatte.",
+  "cardAntigravityAgySignInCheck": "Ist Antigravity CLI nicht angemeldet, startet Anmelden in der Zeile des Kontos in den Einstellungen dessen eigene Anmeldung.",
+  "cardAntigravityAgySignInOpen": "Einstellungen öffnen",
+  "cardAntigravityAgySignInRemoved": "Jeder Computer nutzt jetzt ein Antigravity-Konto, daher hat Infinitary die anderen auf diesem Computer entfernt.",
+  "cardAntigravityAgySignInRemovedThere": "Jeder Computer nutzt jetzt ein Antigravity-Konto, daher hat Infinitary die anderen auf diesem Computer entfernt.",
+  "cardAntigravityAgySignInTitle": "Antigravity nutzt jetzt die eigene Anmeldung von Antigravity CLI",
   "cardAntigravityOwnFolderBody": "Jedes Antigravity-Konto hat jetzt einen eigenen Ordner, getrennt von deinem Terminal. {account} nutzt noch die Antigravity-Anmeldung deines Terminals.",
   "cardAntigravityOwnFolderBodyThere": "Jedes Antigravity-Konto hat jetzt einen eigenen Ordner, getrennt von deinem Terminal. {account} {where} nutzt noch die Antigravity-Anmeldung des Terminals auf diesem Computer.",
   "cardAntigravityOwnFolderKeeps": "Melde dich einmal an, dann wechselt {account} in einen eigenen Ordner. Die Antigravity-Anmeldung deines Terminals bleibt unverändert.",

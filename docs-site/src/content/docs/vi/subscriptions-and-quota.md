@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "f87bb8fc09cdf743"
+    "d608133600d87806"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -125,19 +125,16 @@ Trên máy Mac có ứng dụng hoặc IDE Antigravity nhưng chưa có Antigrav
 
 Một máy tính đã ghép nối chạy công việc cũng có thể dùng bản cài Antigravity và đăng nhập Google của chính nó.
 Chọn **Antigravity** dưới các nút **Thêm tài khoản** của máy tính đó sau khi cập nhật cả hai máy tính.
-Mở liên kết Google trên máy tính chính và dán mã trở lại trong Cài đặt để đăng nhập tài khoản đó vào thư mục riêng của nó trên máy tính làm việc.
-Để đổi tài khoản Google của máy tính làm việc, hãy chọn **Đăng nhập bằng tài khoản Google khác** trong menu của tài khoản đó ở đó; thao tác này đăng nhập vào thư mục riêng của tài khoản đó và giữ nguyên Antigravity trong terminal của máy tính đó.
 Trước khi bạn đăng nhập, Infinitary cho thấy điều khoản của Google nói gì: điều khoản cho phép một ứng dụng khác chạy Antigravity mà không sửa đổi, chỉ các thủy thủ của bạn chạy trên đó, và nếu Google cho rằng một cách sử dụng vi phạm điều khoản, Google có thể tạm ngưng quyền truy cập Antigravity của bạn, và bạn có thể khiếu nại.
-Đăng nhập Google của chính Antigravity đăng nhập mỗi tài khoản vào thư mục riêng bên trong Infinitary, tách biệt với đăng nhập Antigravity mà terminal của bạn sử dụng, nên Infinitary không bao giờ thấy mật khẩu hay token của bạn.
-Bạn có thể kết nối nhiều tài khoản Antigravity (mỗi tài khoản phải là gói Google AI của chính bạn), và mỗi hàng hiển thị hạng gói của bạn cùng tên bạn đặt cho tài khoản đó, không bao giờ hiển thị địa chỉ Google của bạn.
-Trên mỗi máy tính, mỗi lúc chỉ có một tài khoản Antigravity đang dùng, và Infinitary không bao giờ tự xoay vòng giữa các tài khoản.
-Khi một máy tính có từ hai tài khoản trở lên, **Trí tuệ** trong Cài đặt vẽ chúng thành một nhóm ghi **mỗi lần một**, với một chấm sáng cạnh tài khoản đang dùng và **không dùng** ở các tài khoản còn lại.
-Để chuyển, nhấn vào chấm của một tài khoản khác hoặc chọn **Đặt làm đang dùng** trong menu của nó rồi xác nhận, hoặc nhấn vào thẻ chuyển tài khoản khi tài khoản đang dùng hết hạn mức.
-Các tài khoản Antigravity hiện có vẫn dùng đăng nhập của terminal cho đến khi bạn đăng nhập lại một lần trên thẻ Infinitary đưa ra.
-Infinitary hỏi Antigravity xem gói đang dùng của bạn có những mô hình Gemini nào khi khởi động, vài giờ một lần và khi bạn mở **Trí tuệ** trong Cài đặt, mà không gửi tin nhắn nào, nên một mô hình Google thêm vào gói đang dùng của bạn sẽ tự xuất hiện; các hàng Antigravity khác kiểm tra khi bạn chọn **Kiểm tra mô hình mới** trong menu của chúng.
+Infinitary dùng tài khoản Google mà Antigravity CLI đang đăng nhập trên mỗi máy tính và không lưu đăng nhập riêng nào, nên không bao giờ thấy mật khẩu hay mã thông báo của bạn.
+Nếu Antigravity CLI chưa đăng nhập, **Đăng nhập bằng Google** sẽ bắt đầu đăng nhập riêng của nó: mở liên kết Google và dán mã vào Cài đặt, trên máy chính nếu đó là máy tính chạy công việc.
+Mỗi máy tính kết nối một tài khoản Antigravity, tài khoản này phải là gói Google AI của chính bạn, và hàng của nó hiển thị cấp gói và tên bạn đặt, không bao giờ hiển thị địa chỉ Google của bạn.
+Để dùng một tài khoản Google khác, hãy đăng nhập Antigravity CLI bằng tài khoản đó trên máy tính; Infinitary sẽ theo nó.
+Hãy dừng mọi công việc trên Antigravity ở máy tính đó trước, vì Antigravity CLI đang chạy có thể ghi lại tài khoản cũ.
+Nếu bạn đã kết nối nhiều hơn một tài khoản Antigravity trên một máy tính, Infinitary giữ tài khoản đang hoạt động, gỡ các tài khoản khác, xóa các đăng nhập Antigravity mà nó từng lưu và một thẻ sẽ báo điều đó.
+Infinitary hỏi Antigravity xem gói của bạn cung cấp những mô hình Gemini nào khi khởi động, vài giờ một lần và khi bạn mở **Trí tuệ** trong Cài đặt, mà không gửi tin nhắn nào, nên mô hình Google thêm vào gói của bạn sẽ tự xuất hiện.
 Các mô hình Orchestrator của Antigravity không được đưa vào vì chúng chỉ hoạt động bên trong Antigravity.
-Để dùng một tài khoản Google khác trên một hàng hiện có, chọn **Đăng nhập bằng tài khoản Google khác** trong menu của tài khoản; tài khoản đó đăng nhập vào thư mục riêng của hàng đó và không động đến Antigravity trong terminal của bạn.
-Hạn mức của tài khoản đang dùng được đọc mỗi năm phút trong lúc thủy thủ đoàn làm việc trên đó; các tài khoản Antigravity khác chỉ được đọc khi bạn mở **Trí tuệ** hoặc nhấn **Làm mới**, và một lần khi tài khoản đang dùng hết hạn mức để thẻ chuyển tài khoản có thể nêu tên một tài khoản còn hạn mức.
+Hạn mức của nó được đọc mỗi năm phút khi đội của bạn làm việc trên đó, và khi bạn mở **Trí tuệ** hoặc nhấn **Làm mới**.
 
 ## Xem hạn mức gói của bạn {#read-your-plans-allowance}
 

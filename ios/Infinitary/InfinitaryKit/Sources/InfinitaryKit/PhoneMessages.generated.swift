@@ -65,6 +65,7 @@ public enum PhoneMessages {
     public static func `accountsComingSoonNote`() -> String { PhoneWords.format("accountsComingSoonNote", []) }
     public static func `accountsConnectAddAnother`(`provider`: String) -> String { PhoneWords.format("accountsConnectAddAnother", [`provider`]) }
     public static func `accountsConnectAddressCopied`() -> String { PhoneWords.format("accountsConnectAddressCopied", []) }
+    public static func `accountsConnectAntigravityAgySignIn`(`here`: String) -> String { PhoneWords.format("accountsConnectAntigravityAgySignIn", [`here`]) }
     public static func `accountsConnectAntigravityLoginThere`() -> String { PhoneWords.format("accountsConnectAntigravityLoginThere", []) }
     public static func `accountsConnectBrowser`() -> String { PhoneWords.format("accountsConnectBrowser", []) }
     public static func `accountsConnectCancel`() -> String { PhoneWords.format("accountsConnectCancel", []) }
@@ -624,6 +625,13 @@ public enum PhoneMessages {
     public static func `cardAnswersDefaults`(`count`: Int, `counted`: String) -> String { PhoneWords.format("cardAnswersDefaults", [`count`, `counted`]) }
     public static func `cardAnswersPicked`(`answered`: String, `total`: String) -> String { PhoneWords.format("cardAnswersPicked", [`answered`, `total`]) }
     public static func `cardAnswersToAnswer`(`count`: Int) -> String { PhoneWords.format("cardAnswersToAnswer", [`count`]) }
+    public static func `cardAntigravityAgySignInBody`(`account`: String) -> String { PhoneWords.format("cardAntigravityAgySignInBody", [`account`]) }
+    public static func `cardAntigravityAgySignInBodyThere`(`account`: String, `where`: String) -> String { PhoneWords.format("cardAntigravityAgySignInBodyThere", [`account`, `where`]) }
+    public static func `cardAntigravityAgySignInCheck`() -> String { PhoneWords.format("cardAntigravityAgySignInCheck", []) }
+    public static func `cardAntigravityAgySignInOpen`() -> String { PhoneWords.format("cardAntigravityAgySignInOpen", []) }
+    public static func `cardAntigravityAgySignInRemoved`() -> String { PhoneWords.format("cardAntigravityAgySignInRemoved", []) }
+    public static func `cardAntigravityAgySignInRemovedThere`() -> String { PhoneWords.format("cardAntigravityAgySignInRemovedThere", []) }
+    public static func `cardAntigravityAgySignInTitle`() -> String { PhoneWords.format("cardAntigravityAgySignInTitle", []) }
     public static func `cardAntigravityOwnFolderBody`(`account`: String) -> String { PhoneWords.format("cardAntigravityOwnFolderBody", [`account`]) }
     public static func `cardAntigravityOwnFolderBodyThere`(`account`: String, `where`: String) -> String { PhoneWords.format("cardAntigravityOwnFolderBodyThere", [`account`, `where`]) }
     public static func `cardAntigravityOwnFolderKeeps`(`account`: String) -> String { PhoneWords.format("cardAntigravityOwnFolderKeeps", [`account`]) }
@@ -7229,6 +7237,7 @@ extension PhoneWords {
         "accountsComingSoonNote": [],
         "accountsConnectAddAnother": ["provider"],
         "accountsConnectAddressCopied": [],
+        "accountsConnectAntigravityAgySignIn": ["here"],
         "accountsConnectAntigravityLoginThere": [],
         "accountsConnectBrowser": [],
         "accountsConnectCancel": [],
@@ -7788,6 +7797,13 @@ extension PhoneWords {
         "cardAnswersDefaults": ["count", "counted"],
         "cardAnswersPicked": ["answered", "total"],
         "cardAnswersToAnswer": ["count"],
+        "cardAntigravityAgySignInBody": ["account"],
+        "cardAntigravityAgySignInBodyThere": ["account", "where"],
+        "cardAntigravityAgySignInCheck": [],
+        "cardAntigravityAgySignInOpen": [],
+        "cardAntigravityAgySignInRemoved": [],
+        "cardAntigravityAgySignInRemovedThere": [],
+        "cardAntigravityAgySignInTitle": [],
         "cardAntigravityOwnFolderBody": ["account"],
         "cardAntigravityOwnFolderBodyThere": ["account", "where"],
         "cardAntigravityOwnFolderKeeps": ["account"],

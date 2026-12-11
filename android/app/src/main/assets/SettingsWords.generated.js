@@ -6664,33 +6664,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function accountsAntigravityWarningSignIn() {
     switch (currentLanguage()) {
       case "ar":
-        return `يسجّل برنامج Google نفسه دخولك، ولا يرى Infinitary كلمة مرورك أو رموزك أبدًا.`;
+        return `يستخدم Infinitary حساب Google المسجَّل دخوله في Antigravity CLI ولا يحفظ أي تسجيل دخول خاص به، لذا لا يرى كلمة مرورك أو رموزك أبدًا.`;
       case "de":
-        return `Googles eigenes Programm meldet dich an, und Infinitary sieht nie dein Passwort oder deine Tokens.`;
+        return `Infinitary nutzt das Google-Konto, mit dem Antigravity CLI angemeldet ist, und speichert keine eigene Anmeldung, sieht also nie dein Passwort oder deine Tokens.`;
       case "es":
-        return `El propio programa de Google inicia tu sesión, e Infinitary nunca ve tu contraseña ni tus tokens.`;
+        return `Infinitary usa la cuenta de Google con la que Antigravity CLI ha iniciado sesión y no guarda ningún inicio de sesión propio, así que nunca ve tu contraseña ni tus tokens.`;
       case "fr":
-        return `C’est le programme de Google qui vous connecte, et Infinitary ne voit jamais votre mot de passe ni vos jetons.`;
+        return `Infinitary utilise le compte Google auquel Antigravity CLI est connecté et n’enregistre aucune connexion à lui, il ne voit donc jamais votre mot de passe ni vos jetons.`;
       case "ja":
-        return `サインインは Google 自身のプログラムが行い、Infinitary がパスワードやトークンを見ることはありません。`;
+        return `Infinitary は Antigravity CLI がサインインしている Google アカウントを使い、独自のサインインは保存しないため、パスワードやトークンを見ることはありません。`;
       case "ko":
-        return `로그인은 Google의 프로그램이 직접 처리하고, Infinitary는 비밀번호나 토큰을 절대 보지 않아요.`;
+        return `Infinitary는 Antigravity CLI가 로그인한 Google 계정을 사용하고 자체 로그인을 저장하지 않으므로, 비밀번호나 토큰을 절대 보지 않아요.`;
       case "pt-BR":
-        return `O próprio programa do Google faz o seu login, e o Infinitary nunca vê sua senha nem seus tokens.`;
+        return `O Infinitary usa a conta do Google em que o Antigravity CLI fez login e não salva nenhum login próprio, então nunca vê sua senha nem seus tokens.`;
       case "ru":
-        return `Вход выполняет собственная программа Google, и Infinitary никогда не видит ваш пароль или токены.`;
+        return `Infinitary использует аккаунт Google, в который выполнен вход в Antigravity CLI, и не сохраняет собственного входа, поэтому никогда не видит ваш пароль или токены.`;
       case "vi":
-        return `Chương trình của chính Google thực hiện việc đăng nhập, và Infinitary không bao giờ thấy mật khẩu hay mã thông báo của bạn.`;
+        return `Infinitary dùng tài khoản Google mà Antigravity CLI đang đăng nhập và không lưu đăng nhập riêng nào, nên không bao giờ thấy mật khẩu hay mã thông báo của bạn.`;
       case "zh-Hans":
-        return `由 Google 自己的程序为你登录，Infinitary 永远看不到你的密码或令牌。`;
+        return `Infinitary 使用 Antigravity CLI 已登录的 Google 账户，不保存自己的登录，因此永远看不到你的密码或令牌。`;
       case "zh-Hant":
-        return `由 Google 自己的程式為你登入，Infinitary 永遠看不到你的密碼或權杖。`;
+        return `Infinitary 使用 Antigravity CLI 已登入的 Google 帳號，不儲存自己的登入，因此永遠看不到你的密碼或權杖。`;
       case "en-XA":
-        return `[Ĝööĝļé'š öŵñ þŕöĝŕáɱ šîĝñš ýöû îñ, áñð Îñƒîñîţáŕý ñéṽéŕ šééš ýöûŕ þáššŵöŕð öŕ ţöķéñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îñƒîñîţáŕý ûšéš ţĥé Ĝööĝļé áççöûñţ Åñţîĝŕáṽîţý ÇĻÎ îš šîĝñéð îñ ţö áñð šáṽéš ñö šîĝñ-îñ öƒ îţš öŵñ, šö îţ ñéṽéŕ šééš ýöûŕ þáššŵöŕð öŕ ţöķéñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Google's own program signs you in, and Infinitary never sees your password or tokens.‬`;
+        return `‮Infinitary uses the Google account Antigravity CLI is signed in to and saves no sign-in of its own, so it never sees your password or tokens.‬`;
     }
-    return `Google's own program signs you in, and Infinitary never sees your password or tokens.`;
+    return `Infinitary uses the Google account Antigravity CLI is signed in to and saves no sign-in of its own, so it never sees your password or tokens.`;
   }
   function accountsAntigravityWarningSuspend() {
     switch (currentLanguage()) {
@@ -19207,7 +19207,15 @@ ${events}` : prompt;
     unavailable: unavailableSchema.optional(),
     connected: boolean(),
     activeAuthType: _enum(["oauth", "api_key"]).optional(),
-    billedPerToken: boolean()
+    billedPerToken: boolean(),
+    /**
+     * The provider keeps one account on this computer, on the sign-in its own
+     * program keeps (Antigravity while `antigravityMultiAccount` is off): once
+     * a row is there the chip adds no other, and rows offer no Make active and
+     * no sign-in with another account. A computer built before it
+     * (`provider-one-account.md`) sends none.
+     */
+    oneAccount: literal(true).optional()
   });
   const authPromptSchema = object({
     promptId: string(),
@@ -22879,6 +22887,11 @@ ${events}` : prompt;
     accountId: string().min(1).max(256),
     at: number().int().nonnegative()
   });
+  const antigravityMovedSchema = object({
+    label: string().min(1).max(256),
+    removed: array(string().min(1).max(256)).max(64),
+    at: number().int().nonnegative()
+  });
   const computerSignInsSchema = object({
     /** Every provider it offers, with why one cannot sign in there (Claude Code not installed). */
     providers: array(providerViewSchema),
@@ -22907,7 +22920,14 @@ ${events}` : prompt;
      * for the first mate's allowance line. Absent from a computer older than
      * `reported-limit-refusals`, and when none was refused.
      */
-    limitRefused: array(limitRefusalSchema).max(LIMIT_REFUSALS_MAX).optional()
+    limitRefused: array(limitRefusalSchema).max(LIMIT_REFUSALS_MAX).optional(),
+    /**
+     * That this run's start moved the computer's saved Antigravity setup onto
+     * one account on agy's own sign-in, for the home's one card about it.
+     * Absent when nothing moved, and from a computer or to a home older than
+     * `antigravity-moved-on-sign-ins`.
+     */
+    antigravityMoved: antigravityMovedSchema.optional()
   });
   const signInStepSchema = discriminatedUnion("kind", [
     /** It waits for the captain: a choice, a code to paste back, or a key. */

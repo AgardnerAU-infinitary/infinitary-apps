@@ -36,6 +36,13 @@
     "many": "{count} ждут ответа",
     "other": "{count} ждут ответа"
   },
+  "cardAntigravityAgySignInBody": "Google попросил, чтобы Infinitary использовал вход, который Antigravity CLI хранит сам. Аккаунт {account} теперь работает на этом входе, а Infinitary удалил сохранённые им входы в Antigravity.",
+  "cardAntigravityAgySignInBodyThere": "Google попросил, чтобы Infinitary использовал вход, который Antigravity CLI хранит сам. Аккаунт {account} {where} теперь работает на входе Antigravity CLI того компьютера, а Infinitary удалил сохранённые там входы в Antigravity.",
+  "cardAntigravityAgySignInCheck": "Если в Antigravity CLI не выполнен вход, кнопка «Войти» в строке аккаунта в Настройках запускает его собственный вход.",
+  "cardAntigravityAgySignInOpen": "Открыть настройки",
+  "cardAntigravityAgySignInRemoved": "Теперь на каждом компьютере работает один аккаунт Antigravity, поэтому Infinitary удалил остальные на этом компьютере.",
+  "cardAntigravityAgySignInRemovedThere": "Теперь на каждом компьютере работает один аккаунт Antigravity, поэтому Infinitary удалил остальные на том компьютере.",
+  "cardAntigravityAgySignInTitle": "Теперь Antigravity использует собственный вход Antigravity CLI",
   "cardAntigravityOwnFolderBody": "Теперь у каждого аккаунта Antigravity своя папка, отдельно от вашего Терминала. Аккаунт {account} всё ещё использует вход в Antigravity, который использует ваш Терминал.",
   "cardAntigravityOwnFolderBodyThere": "Теперь у каждого аккаунта Antigravity своя папка, отдельно от вашего Терминала. Аккаунт {account} {where} всё ещё использует вход в Antigravity, который использует Терминал того компьютера.",
   "cardAntigravityOwnFolderKeeps": "Войдите один раз, и аккаунт {account} переедет в свою папку. Вход в Antigravity в вашем терминале останется как есть.",

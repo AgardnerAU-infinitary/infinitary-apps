@@ -44,7 +44,7 @@
     <string name="accountsAntigravityWarningCrewOnly">Antigravity で動くのは乗組員だけで、それぞれにタスク全体を渡します。これは Google が課題トラッカーでの返答で認めている使い方です。一等航海士は別のサブスクリプションで動きます。</string>
     <string name="accountsAntigravityWarningFaq">Google の FAQ にも、規約と同じことが書かれています。</string>
     <string name="accountsAntigravityWarningRuns">乗組員は、%1$s の Antigravity とあなた自身の Google サインインを通じて、プランの Gemini モデルで動きます。</string>
-    <string name="accountsAntigravityWarningSignIn">サインインは Google 自身のプログラムが行い、Infinitary がパスワードやトークンを見ることはありません。</string>
+    <string name="accountsAntigravityWarningSignIn">Infinitary は Antigravity CLI がサインインしている Google アカウントを使い、独自のサインインは保存しないため、パスワードやトークンを見ることはありません。</string>
     <string name="accountsAntigravityWarningSuspend">Google が規約違反と判断した場合、Antigravity へのアクセスが停止されることがあり、異議を申し立てられます。Google アカウントには影響しません。</string>
     <string name="accountsAntigravityWarningTitle">Google AI のプランを使う</string>
     <string name="accountsArrivalAway">%1$s と連絡がつきません。戻りしだいサインインを始めます。</string>
@@ -62,6 +62,7 @@
     <string name="accountsComingSoonNote">近日対応予定</string>
     <string name="accountsConnectAddAnother">%1$s アカウントをもう1つ追加</string>
     <string name="accountsConnectAddressCopied">アドレスをコピーしました。</string>
+    <string name="accountsConnectAntigravityAgySignIn">Antigravity は %1$s の Antigravity CLI のサインインを使います</string>
     <string name="accountsConnectAntigravityLoginThere">Antigravity はそちらのログインを使います</string>
     <string name="accountsConnectBrowser">ブラウザでサインイン</string>
     <string name="accountsConnectCancel">キャンセル</string>
@@ -683,6 +684,13 @@
     <plurals name="cardAnswersToAnswer">
         <item quantity="other">未回答 %1$s件</item>
     </plurals>
+    <string name="cardAntigravityAgySignInBody">Google から、Infinitary は Antigravity CLI が自分で保持するサインインを使うよう求められました。%1$s はそのサインインで動くようになり、Infinitary は保存していた Antigravity のサインインを削除しました。</string>
+    <string name="cardAntigravityAgySignInBodyThere">Google から、Infinitary は Antigravity CLI が自分で保持するサインインを使うよう求められました。%2$sの %1$s はそのコンピュータの Antigravity CLI のサインインで動くようになり、Infinitary はそこに保存していた Antigravity のサインインを削除しました。</string>
+    <string name="cardAntigravityAgySignInCheck">Antigravity CLI がサインインしていない場合は、設定のアカウントの行にあるサインインで Antigravity CLI 自身のサインインが始まります。</string>
+    <string name="cardAntigravityAgySignInOpen">設定を開く</string>
+    <string name="cardAntigravityAgySignInRemoved">各コンピュータで使う Antigravity アカウントは 1 つになったため、Infinitary はこのコンピュータのほかのアカウントを削除しました。</string>
+    <string name="cardAntigravityAgySignInRemovedThere">各コンピュータで使う Antigravity アカウントは 1 つになったため、Infinitary はそのコンピュータのほかのアカウントを削除しました。</string>
+    <string name="cardAntigravityAgySignInTitle">Antigravity は Antigravity CLI 自身のサインインを使うようになりました</string>
     <string name="cardAntigravityOwnFolderBody">各 Antigravity アカウントは、ターミナルとは別の専用フォルダを持つようになりました。%1$s はまだターミナルの Antigravity サインインを使っています。</string>
     <string name="cardAntigravityOwnFolderBodyThere">各 Antigravity アカウントは、ターミナルとは別の専用フォルダを持つようになりました。%2$sの %1$s はまだそのコンピュータのターミナルの Antigravity サインインを使っています。</string>
     <string name="cardAntigravityOwnFolderKeeps">一度サインインすると、%1$s は専用フォルダに移ります。ターミナルの Antigravity サインインはそのまま残ります。</string>

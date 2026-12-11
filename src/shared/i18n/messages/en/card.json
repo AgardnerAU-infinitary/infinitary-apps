@@ -30,6 +30,13 @@
     "one": "{count} to answer",
     "other": "{count} to answer"
   },
+  "cardAntigravityAgySignInBody": "Google asked that Infinitary use the sign-in Antigravity CLI keeps for itself. {account} now runs on that sign-in, and Infinitary deleted the Antigravity sign-ins it had saved.",
+  "cardAntigravityAgySignInBodyThere": "Google asked that Infinitary use the sign-in Antigravity CLI keeps for itself. {account} {where} now runs on that computer's Antigravity CLI sign-in, and Infinitary deleted the Antigravity sign-ins it had saved there.",
+  "cardAntigravityAgySignInCheck": "If Antigravity CLI is not signed in, Sign in on the account's row in Settings starts its own sign-in.",
+  "cardAntigravityAgySignInOpen": "Open settings",
+  "cardAntigravityAgySignInRemoved": "Each computer now runs one Antigravity account, so Infinitary removed the others on this computer.",
+  "cardAntigravityAgySignInRemovedThere": "Each computer now runs one Antigravity account, so Infinitary removed the others on that computer.",
+  "cardAntigravityAgySignInTitle": "Antigravity now uses Antigravity CLI's own sign-in",
   "cardAntigravityOwnFolderBody": "Each Antigravity account now keeps its own folder, separate from your Terminal. {account} still uses the Antigravity sign-in your Terminal uses.",
   "cardAntigravityOwnFolderBodyThere": "Each Antigravity account now keeps its own folder, separate from your Terminal. {account} {where} still uses the Antigravity sign-in that computer's Terminal uses.",
   "cardAntigravityOwnFolderKeeps": "Sign in once and {account} moves into its own folder. Your Terminal's Antigravity sign-in stays as it is.",

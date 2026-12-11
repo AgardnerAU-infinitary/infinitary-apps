@@ -42,7 +42,7 @@
 "accountsAntigravityWarningCrewOnly" = "Seuls les équipiers tournent sur Antigravity, chacun avec une tâche entière, comme le permet la réponse de Google dans son suivi des tickets. Votre second tourne sur un autre abonnement.";
 "accountsAntigravityWarningFaq" = "La FAQ de Google dit la même chose que ses conditions.";
 "accountsAntigravityWarningRuns" = "Les équipiers utilisent les modèles Gemini de votre forfait, via Antigravity sur %1$@ et votre propre connexion Google.";
-"accountsAntigravityWarningSignIn" = "C’est le programme de Google qui vous connecte, et Infinitary ne voit jamais votre mot de passe ni vos jetons.";
+"accountsAntigravityWarningSignIn" = "Infinitary utilise le compte Google auquel Antigravity CLI est connecté et n’enregistre aucune connexion à lui, il ne voit donc jamais votre mot de passe ni vos jetons.";
 "accountsAntigravityWarningSuspend" = "Si Google estime qu’un usage enfreint ses conditions, il peut suspendre votre accès à Antigravity, et vous pouvez faire appel. Votre compte Google n’est pas concerné.";
 "accountsAntigravityWarningTitle" = "Utiliser votre forfait Google AI";
 "accountsArrivalAway" = "%1$@ est hors de portée. La connexion commencera à son retour.";
@@ -60,6 +60,7 @@
 "accountsComingSoonNote" = "bientôt disponible";
 "accountsConnectAddAnother" = "Ajouter un autre compte %1$@";
 "accountsConnectAddressCopied" = "Adresse copiée.";
+"accountsConnectAntigravityAgySignIn" = "Antigravity utilise la connexion d’Antigravity CLI sur %1$@";
 "accountsConnectAntigravityLoginThere" = "Antigravity utilise la connexion de là-bas";
 "accountsConnectBrowser" = "Se connecter avec votre navigateur";
 "accountsConnectCancel" = "Annuler";
@@ -588,6 +589,13 @@
 "cardAnswerDoneRest" = "Terminé · clôt %1$@ comme traitée ; la réponse reste dans sa fiche";
 "cardAnswersChanged" = "%2$@ · %1$@ modifiées";
 "cardAnswersPicked" = "%1$@ sur %2$@ choisies";
+"cardAntigravityAgySignInBody" = "Google a demandé qu’Infinitary utilise la connexion qu’Antigravity CLI garde pour lui-même. %1$@ fonctionne désormais avec cette connexion, et Infinitary a supprimé les connexions Antigravity qu’il avait enregistrées.";
+"cardAntigravityAgySignInBodyThere" = "Google a demandé qu’Infinitary utilise la connexion qu’Antigravity CLI garde pour lui-même. %1$@ %2$@ fonctionne désormais avec la connexion Antigravity CLI de cet ordinateur, et Infinitary a supprimé les connexions Antigravity qu’il y avait enregistrées.";
+"cardAntigravityAgySignInCheck" = "Si Antigravity CLI n’est pas connecté, Se connecter sur la ligne du compte dans les Réglages lance sa propre connexion.";
+"cardAntigravityAgySignInOpen" = "Ouvrir les réglages";
+"cardAntigravityAgySignInRemoved" = "Chaque ordinateur utilise désormais un seul compte Antigravity, donc Infinitary a retiré les autres sur cet ordinateur.";
+"cardAntigravityAgySignInRemovedThere" = "Chaque ordinateur utilise désormais un seul compte Antigravity, donc Infinitary a retiré les autres sur cet ordinateur-là.";
+"cardAntigravityAgySignInTitle" = "Antigravity utilise désormais la connexion propre d’Antigravity CLI";
 "cardAntigravityOwnFolderBody" = "Chaque compte Antigravity dispose désormais de son propre dossier, distinct de votre Terminal. %1$@ utilise encore la connexion Antigravity de votre Terminal.";
 "cardAntigravityOwnFolderBodyThere" = "Chaque compte Antigravity dispose désormais de son propre dossier, distinct de votre Terminal. %1$@ %2$@ utilise encore la connexion Antigravity du Terminal de cet ordinateur.";
 "cardAntigravityOwnFolderKeeps" = "Connectez-vous une fois et %1$@ passera dans son propre dossier. La connexion Antigravity de votre Terminal reste inchangée.";

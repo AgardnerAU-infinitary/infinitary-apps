@@ -8087,33 +8087,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function accountsAntigravityWarningSignIn() {
     switch (currentLanguage()) {
       case "ar":
-        return `يسجّل برنامج Google نفسه دخولك، ولا يرى Infinitary كلمة مرورك أو رموزك أبدًا.`;
+        return `يستخدم Infinitary حساب Google المسجَّل دخوله في Antigravity CLI ولا يحفظ أي تسجيل دخول خاص به، لذا لا يرى كلمة مرورك أو رموزك أبدًا.`;
       case "de":
-        return `Googles eigenes Programm meldet dich an, und Infinitary sieht nie dein Passwort oder deine Tokens.`;
+        return `Infinitary nutzt das Google-Konto, mit dem Antigravity CLI angemeldet ist, und speichert keine eigene Anmeldung, sieht also nie dein Passwort oder deine Tokens.`;
       case "es":
-        return `El propio programa de Google inicia tu sesión, e Infinitary nunca ve tu contraseña ni tus tokens.`;
+        return `Infinitary usa la cuenta de Google con la que Antigravity CLI ha iniciado sesión y no guarda ningún inicio de sesión propio, así que nunca ve tu contraseña ni tus tokens.`;
       case "fr":
-        return `C’est le programme de Google qui vous connecte, et Infinitary ne voit jamais votre mot de passe ni vos jetons.`;
+        return `Infinitary utilise le compte Google auquel Antigravity CLI est connecté et n’enregistre aucune connexion à lui, il ne voit donc jamais votre mot de passe ni vos jetons.`;
       case "ja":
-        return `サインインは Google 自身のプログラムが行い、Infinitary がパスワードやトークンを見ることはありません。`;
+        return `Infinitary は Antigravity CLI がサインインしている Google アカウントを使い、独自のサインインは保存しないため、パスワードやトークンを見ることはありません。`;
       case "ko":
-        return `로그인은 Google의 프로그램이 직접 처리하고, Infinitary는 비밀번호나 토큰을 절대 보지 않아요.`;
+        return `Infinitary는 Antigravity CLI가 로그인한 Google 계정을 사용하고 자체 로그인을 저장하지 않으므로, 비밀번호나 토큰을 절대 보지 않아요.`;
       case "pt-BR":
-        return `O próprio programa do Google faz o seu login, e o Infinitary nunca vê sua senha nem seus tokens.`;
+        return `O Infinitary usa a conta do Google em que o Antigravity CLI fez login e não salva nenhum login próprio, então nunca vê sua senha nem seus tokens.`;
       case "ru":
-        return `Вход выполняет собственная программа Google, и Infinitary никогда не видит ваш пароль или токены.`;
+        return `Infinitary использует аккаунт Google, в который выполнен вход в Antigravity CLI, и не сохраняет собственного входа, поэтому никогда не видит ваш пароль или токены.`;
       case "vi":
-        return `Chương trình của chính Google thực hiện việc đăng nhập, và Infinitary không bao giờ thấy mật khẩu hay mã thông báo của bạn.`;
+        return `Infinitary dùng tài khoản Google mà Antigravity CLI đang đăng nhập và không lưu đăng nhập riêng nào, nên không bao giờ thấy mật khẩu hay mã thông báo của bạn.`;
       case "zh-Hans":
-        return `由 Google 自己的程序为你登录，Infinitary 永远看不到你的密码或令牌。`;
+        return `Infinitary 使用 Antigravity CLI 已登录的 Google 账户，不保存自己的登录，因此永远看不到你的密码或令牌。`;
       case "zh-Hant":
-        return `由 Google 自己的程式為你登入，Infinitary 永遠看不到你的密碼或權杖。`;
+        return `Infinitary 使用 Antigravity CLI 已登入的 Google 帳號，不儲存自己的登入，因此永遠看不到你的密碼或權杖。`;
       case "en-XA":
-        return `[Ĝööĝļé'š öŵñ þŕöĝŕáɱ šîĝñš ýöû îñ, áñð Îñƒîñîţáŕý ñéṽéŕ šééš ýöûŕ þáššŵöŕð öŕ ţöķéñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îñƒîñîţáŕý ûšéš ţĥé Ĝööĝļé áççöûñţ Åñţîĝŕáṽîţý ÇĻÎ îš šîĝñéð îñ ţö áñð šáṽéš ñö šîĝñ-îñ öƒ îţš öŵñ, šö îţ ñéṽéŕ šééš ýöûŕ þáššŵöŕð öŕ ţöķéñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Google's own program signs you in, and Infinitary never sees your password or tokens.‬`;
+        return `‮Infinitary uses the Google account Antigravity CLI is signed in to and saves no sign-in of its own, so it never sees your password or tokens.‬`;
     }
-    return `Google's own program signs you in, and Infinitary never sees your password or tokens.`;
+    return `Infinitary uses the Google account Antigravity CLI is signed in to and saves no sign-in of its own, so it never sees your password or tokens.`;
   }
   function accountsAntigravityWarningSuspend() {
     switch (currentLanguage()) {
@@ -8651,6 +8651,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Address copied.‬`;
     }
     return `Address copied.`;
+  }
+  function accountsConnectAntigravityAgySignIn(input2) {
+    const here = input2.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يستخدم Antigravity تسجيل دخول Antigravity CLI على ${here}`;
+      case "de":
+        return `Antigravity nutzt die Anmeldung von Antigravity CLI auf ${here}`;
+      case "es":
+        return `Antigravity usa el inicio de sesión de Antigravity CLI en ${here}`;
+      case "fr":
+        return `Antigravity utilise la connexion d’Antigravity CLI sur ${here}`;
+      case "ja":
+        return `Antigravity は ${here} の Antigravity CLI のサインインを使います`;
+      case "ko":
+        return `Antigravity는 ${here}의 Antigravity CLI 로그인을 사용해요`;
+      case "pt-BR":
+        return `O Antigravity usa o login do Antigravity CLI em ${here}`;
+      case "ru":
+        return `Antigravity использует вход Antigravity CLI на ${here}`;
+      case "vi":
+        return `Antigravity dùng đăng nhập của Antigravity CLI trên ${here}`;
+      case "zh-Hans":
+        return `Antigravity 使用 ${here} 上 Antigravity CLI 的登录`;
+      case "zh-Hant":
+        return `Antigravity 使用 ${here} 上 Antigravity CLI 的登入`;
+      case "en-XA":
+        return `[Åñţîĝŕáṽîţý ûšéš Åñţîĝŕáṽîţý ÇĻÎ'š šîĝñ-îñ öñ ${here} ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Antigravity uses Antigravity CLI's sign-in on ‬${here}`;
+    }
+    return `Antigravity uses Antigravity CLI's sign-in on ${here}`;
   }
   function accountsConnectAntigravityLoginThere() {
     switch (currentLanguage()) {
@@ -22268,6 +22300,226 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       default:
         return `${count} to answer`;
     }
+  }
+  function cardAntigravityAgySignInBody(input2) {
+    const account = input2.account;
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلبت Google أن يستخدم Infinitary تسجيل الدخول الذي يحتفظ به Antigravity CLI لنفسه. يعمل ${account} الآن بهذا التسجيل، وحذف Infinitary تسجيلات دخول Antigravity التي كان قد حفظها.`;
+      case "de":
+        return `Google hat gebeten, dass Infinitary die Anmeldung nutzt, die Antigravity CLI für sich selbst speichert. ${account} läuft jetzt mit dieser Anmeldung, und Infinitary hat die Antigravity-Anmeldungen gelöscht, die es gespeichert hatte.`;
+      case "es":
+        return `Google pidió que Infinitary use el inicio de sesión que Antigravity CLI guarda para sí mismo. ${account} ahora funciona con ese inicio de sesión, e Infinitary borró los inicios de sesión de Antigravity que había guardado.`;
+      case "fr":
+        return `Google a demandé qu’Infinitary utilise la connexion qu’Antigravity CLI garde pour lui-même. ${account} fonctionne désormais avec cette connexion, et Infinitary a supprimé les connexions Antigravity qu’il avait enregistrées.`;
+      case "ja":
+        return `Google から、Infinitary は Antigravity CLI が自分で保持するサインインを使うよう求められました。${account} はそのサインインで動くようになり、Infinitary は保存していた Antigravity のサインインを削除しました。`;
+      case "ko":
+        return `Google이 Infinitary가 Antigravity CLI가 직접 보관하는 로그인을 사용하도록 요청했어요. 이제 ${account}은(는) 그 로그인으로 실행되고, Infinitary는 저장해 두었던 Antigravity 로그인을 삭제했어요.`;
+      case "pt-BR":
+        return `O Google pediu que o Infinitary use o login que o Antigravity CLI guarda para si. ${account} agora funciona com esse login, e o Infinitary apagou os logins do Antigravity que tinha salvado.`;
+      case "ru":
+        return `Google попросил, чтобы Infinitary использовал вход, который Antigravity CLI хранит сам. Аккаунт ${account} теперь работает на этом входе, а Infinitary удалил сохранённые им входы в Antigravity.`;
+      case "vi":
+        return `Google đã yêu cầu Infinitary dùng đăng nhập mà Antigravity CLI tự giữ. ${account} giờ chạy trên đăng nhập đó, và Infinitary đã xóa các đăng nhập Antigravity mà nó từng lưu.`;
+      case "zh-Hans":
+        return `Google 要求 Infinitary 使用 Antigravity CLI 自己保存的登录。${account} 现在使用该登录运行，Infinitary 已删除它之前保存的 Antigravity 登录。`;
+      case "zh-Hant":
+        return `Google 要求 Infinitary 使用 Antigravity CLI 自己保存的登入。${account} 現在使用該登入執行，Infinitary 已刪除它先前儲存的 Antigravity 登入。`;
+      case "en-XA":
+        return `[Ĝööĝļé ášķéð ţĥáţ Îñƒîñîţáŕý ûšé ţĥé šîĝñ-îñ Åñţîĝŕáṽîţý ÇĻÎ ķééþš ƒöŕ îţšéļƒ. ${account} ñöŵ ŕûñš öñ ţĥáţ šîĝñ-îñ, áñð Îñƒîñîţáŕý ðéļéţéð ţĥé Åñţîĝŕáṽîţý šîĝñ-îñš îţ ĥáð šáṽéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Google asked that Infinitary use the sign-in Antigravity CLI keeps for itself. ‬${account}‮ now runs on that sign-in, and Infinitary deleted the Antigravity sign-ins it had saved.‬`;
+    }
+    return `Google asked that Infinitary use the sign-in Antigravity CLI keeps for itself. ${account} now runs on that sign-in, and Infinitary deleted the Antigravity sign-ins it had saved.`;
+  }
+  function cardAntigravityAgySignInBodyThere(input2) {
+    const account = input2.account;
+    const where = input2.where;
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلبت Google أن يستخدم Infinitary تسجيل الدخول الذي يحتفظ به Antigravity CLI لنفسه. يعمل ${account} ${where} الآن بتسجيل دخول Antigravity CLI على ذلك الحاسوب، وحذف Infinitary تسجيلات دخول Antigravity التي كان قد حفظها هناك.`;
+      case "de":
+        return `Google hat gebeten, dass Infinitary die Anmeldung nutzt, die Antigravity CLI für sich selbst speichert. ${account} ${where} läuft jetzt mit der Antigravity-CLI-Anmeldung dieses Computers, und Infinitary hat die Antigravity-Anmeldungen gelöscht, die es dort gespeichert hatte.`;
+      case "es":
+        return `Google pidió que Infinitary use el inicio de sesión que Antigravity CLI guarda para sí mismo. ${account} ${where} ahora funciona con el inicio de sesión de Antigravity CLI de esa computadora, e Infinitary borró los inicios de sesión de Antigravity que había guardado allí.`;
+      case "fr":
+        return `Google a demandé qu’Infinitary utilise la connexion qu’Antigravity CLI garde pour lui-même. ${account} ${where} fonctionne désormais avec la connexion Antigravity CLI de cet ordinateur, et Infinitary a supprimé les connexions Antigravity qu’il y avait enregistrées.`;
+      case "ja":
+        return `Google から、Infinitary は Antigravity CLI が自分で保持するサインインを使うよう求められました。${where}の ${account} はそのコンピュータの Antigravity CLI のサインインで動くようになり、Infinitary はそこに保存していた Antigravity のサインインを削除しました。`;
+      case "ko":
+        return `Google이 Infinitary가 Antigravity CLI가 직접 보관하는 로그인을 사용하도록 요청했어요. 이제 ${where}의 ${account}은(는) 그 컴퓨터의 Antigravity CLI 로그인으로 실행되고, Infinitary는 그곳에 저장해 두었던 Antigravity 로그인을 삭제했어요.`;
+      case "pt-BR":
+        return `O Google pediu que o Infinitary use o login que o Antigravity CLI guarda para si. ${account} ${where} agora funciona com o login do Antigravity CLI desse computador, e o Infinitary apagou os logins do Antigravity que tinha salvado lá.`;
+      case "ru":
+        return `Google попросил, чтобы Infinitary использовал вход, который Antigravity CLI хранит сам. Аккаунт ${account} ${where} теперь работает на входе Antigravity CLI того компьютера, а Infinitary удалил сохранённые там входы в Antigravity.`;
+      case "vi":
+        return `Google đã yêu cầu Infinitary dùng đăng nhập mà Antigravity CLI tự giữ. ${account} ${where} giờ chạy trên đăng nhập Antigravity CLI của máy tính đó, và Infinitary đã xóa các đăng nhập Antigravity mà nó từng lưu ở đó.`;
+      case "zh-Hans":
+        return `Google 要求 Infinitary 使用 Antigravity CLI 自己保存的登录。${where}的 ${account} 现在使用那台电脑上 Antigravity CLI 的登录运行，Infinitary 已删除之前在那里保存的 Antigravity 登录。`;
+      case "zh-Hant":
+        return `Google 要求 Infinitary 使用 Antigravity CLI 自己保存的登入。${where}的 ${account} 現在使用那台電腦上 Antigravity CLI 的登入執行，Infinitary 已刪除先前在那裡儲存的 Antigravity 登入。`;
+      case "en-XA":
+        return `[Ĝööĝļé ášķéð ţĥáţ Îñƒîñîţáŕý ûšé ţĥé šîĝñ-îñ Åñţîĝŕáṽîţý ÇĻÎ ķééþš ƒöŕ îţšéļƒ. ${account} ${where} ñöŵ ŕûñš öñ ţĥáţ çöɱþûţéŕ'š Åñţîĝŕáṽîţý ÇĻÎ šîĝñ-îñ, áñð Îñƒîñîţáŕý ðéļéţéð ţĥé Åñţîĝŕáṽîţý šîĝñ-îñš îţ ĥáð šáṽéð ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Google asked that Infinitary use the sign-in Antigravity CLI keeps for itself. ‬${account}‮ ‬${where}‮ now runs on that computer's Antigravity CLI sign-in, and Infinitary deleted the Antigravity sign-ins it had saved there.‬`;
+    }
+    return `Google asked that Infinitary use the sign-in Antigravity CLI keeps for itself. ${account} ${where} now runs on that computer's Antigravity CLI sign-in, and Infinitary deleted the Antigravity sign-ins it had saved there.`;
+  }
+  function cardAntigravityAgySignInCheck() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إذا لم يكن Antigravity CLI مسجَّل الدخول، فإن زر تسجيل الدخول في صف الحساب في الإعدادات يبدأ تسجيل دخوله الخاص.`;
+      case "de":
+        return `Ist Antigravity CLI nicht angemeldet, startet Anmelden in der Zeile des Kontos in den Einstellungen dessen eigene Anmeldung.`;
+      case "es":
+        return `Si Antigravity CLI no ha iniciado sesión, Iniciar sesión en la fila de la cuenta en Ajustes inicia su propio inicio de sesión.`;
+      case "fr":
+        return `Si Antigravity CLI n’est pas connecté, Se connecter sur la ligne du compte dans les Réglages lance sa propre connexion.`;
+      case "ja":
+        return `Antigravity CLI がサインインしていない場合は、設定のアカウントの行にあるサインインで Antigravity CLI 自身のサインインが始まります。`;
+      case "ko":
+        return `Antigravity CLI가 로그인되어 있지 않으면, 설정의 계정 행에서 로그인을 누르면 Antigravity CLI 자체 로그인이 시작돼요.`;
+      case "pt-BR":
+        return `Se o Antigravity CLI não estiver com login, Fazer login na linha da conta nas Configurações inicia o próprio login dele.`;
+      case "ru":
+        return `Если в Antigravity CLI не выполнен вход, кнопка «Войти» в строке аккаунта в Настройках запускает его собственный вход.`;
+      case "vi":
+        return `Nếu Antigravity CLI chưa đăng nhập, nút Đăng nhập trên hàng của tài khoản trong Cài đặt sẽ bắt đầu đăng nhập riêng của nó.`;
+      case "zh-Hans":
+        return `如果 Antigravity CLI 未登录，在设置中该账户那一行点登录，会启动它自己的登录。`;
+      case "zh-Hant":
+        return `如果 Antigravity CLI 未登入，在設定中該帳號那一列點登入，會啟動它自己的登入。`;
+      case "en-XA":
+        return `[Îƒ Åñţîĝŕáṽîţý ÇĻÎ îš ñöţ šîĝñéð îñ, Šîĝñ îñ öñ ţĥé áççöûñţ'š ŕöŵ îñ Šéţţîñĝš šţáŕţš îţš öŵñ šîĝñ-îñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮If Antigravity CLI is not signed in, Sign in on the account's row in Settings starts its own sign-in.‬`;
+    }
+    return `If Antigravity CLI is not signed in, Sign in on the account's row in Settings starts its own sign-in.`;
+  }
+  function cardAntigravityAgySignInOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح الإعدادات`;
+      case "de":
+        return `Einstellungen öffnen`;
+      case "es":
+        return `Abrir ajustes`;
+      case "fr":
+        return `Ouvrir les réglages`;
+      case "ja":
+        return `設定を開く`;
+      case "ko":
+        return `설정 열기`;
+      case "pt-BR":
+        return `Abrir configurações`;
+      case "ru":
+        return `Открыть настройки`;
+      case "vi":
+        return `Mở Cài đặt`;
+      case "zh-Hans":
+        return `打开设置`;
+      case "zh-Hant":
+        return `開啟設定`;
+      case "en-XA":
+        return `[Öþéñ šéţţîñĝš ~~~~~]`;
+      case "ar-XB":
+        return `‮Open settings‬`;
+    }
+    return `Open settings`;
+  }
+  function cardAntigravityAgySignInRemoved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أصبح كل حاسوب يشغّل حساب Antigravity واحدًا، لذا أزال Infinitary الحسابات الأخرى على هذا الحاسوب.`;
+      case "de":
+        return `Jeder Computer nutzt jetzt ein Antigravity-Konto, daher hat Infinitary die anderen auf diesem Computer entfernt.`;
+      case "es":
+        return `Ahora cada computadora usa una sola cuenta de Antigravity, así que Infinitary quitó las demás en esta computadora.`;
+      case "fr":
+        return `Chaque ordinateur utilise désormais un seul compte Antigravity, donc Infinitary a retiré les autres sur cet ordinateur.`;
+      case "ja":
+        return `各コンピュータで使う Antigravity アカウントは 1 つになったため、Infinitary はこのコンピュータのほかのアカウントを削除しました。`;
+      case "ko":
+        return `이제 컴퓨터마다 Antigravity 계정 하나만 사용하므로, Infinitary가 이 컴퓨터의 다른 계정을 제거했어요.`;
+      case "pt-BR":
+        return `Agora cada computador usa uma única conta do Antigravity, então o Infinitary removeu as outras neste computador.`;
+      case "ru":
+        return `Теперь на каждом компьютере работает один аккаунт Antigravity, поэтому Infinitary удалил остальные на этом компьютере.`;
+      case "vi":
+        return `Giờ mỗi máy tính chỉ chạy một tài khoản Antigravity, nên Infinitary đã gỡ các tài khoản khác trên máy tính này.`;
+      case "zh-Hans":
+        return `现在每台电脑只运行一个 Antigravity 账户，所以 Infinitary 移除了这台电脑上的其他账户。`;
+      case "zh-Hant":
+        return `現在每台電腦只執行一個 Antigravity 帳號，所以 Infinitary 移除了這台電腦上的其他帳號。`;
+      case "en-XA":
+        return `[Éáçĥ çöɱþûţéŕ ñöŵ ŕûñš öñé Åñţîĝŕáṽîţý áççöûñţ, šö Îñƒîñîţáŕý ŕéɱöṽéð ţĥé öţĥéŕš öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each computer now runs one Antigravity account, so Infinitary removed the others on this computer.‬`;
+    }
+    return `Each computer now runs one Antigravity account, so Infinitary removed the others on this computer.`;
+  }
+  function cardAntigravityAgySignInRemovedThere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أصبح كل حاسوب يشغّل حساب Antigravity واحدًا، لذا أزال Infinitary الحسابات الأخرى على ذلك الحاسوب.`;
+      case "de":
+        return `Jeder Computer nutzt jetzt ein Antigravity-Konto, daher hat Infinitary die anderen auf diesem Computer entfernt.`;
+      case "es":
+        return `Ahora cada computadora usa una sola cuenta de Antigravity, así que Infinitary quitó las demás en esa computadora.`;
+      case "fr":
+        return `Chaque ordinateur utilise désormais un seul compte Antigravity, donc Infinitary a retiré les autres sur cet ordinateur-là.`;
+      case "ja":
+        return `各コンピュータで使う Antigravity アカウントは 1 つになったため、Infinitary はそのコンピュータのほかのアカウントを削除しました。`;
+      case "ko":
+        return `이제 컴퓨터마다 Antigravity 계정 하나만 사용하므로, Infinitary가 그 컴퓨터의 다른 계정을 제거했어요.`;
+      case "pt-BR":
+        return `Agora cada computador usa uma única conta do Antigravity, então o Infinitary removeu as outras nesse computador.`;
+      case "ru":
+        return `Теперь на каждом компьютере работает один аккаунт Antigravity, поэтому Infinitary удалил остальные на том компьютере.`;
+      case "vi":
+        return `Giờ mỗi máy tính chỉ chạy một tài khoản Antigravity, nên Infinitary đã gỡ các tài khoản khác trên máy tính đó.`;
+      case "zh-Hans":
+        return `现在每台电脑只运行一个 Antigravity 账户，所以 Infinitary 移除了那台电脑上的其他账户。`;
+      case "zh-Hant":
+        return `現在每台電腦只執行一個 Antigravity 帳號，所以 Infinitary 移除了那台電腦上的其他帳號。`;
+      case "en-XA":
+        return `[Éáçĥ çöɱþûţéŕ ñöŵ ŕûñš öñé Åñţîĝŕáṽîţý áççöûñţ, šö Îñƒîñîţáŕý ŕéɱöṽéð ţĥé öţĥéŕš öñ ţĥáţ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each computer now runs one Antigravity account, so Infinitary removed the others on that computer.‬`;
+    }
+    return `Each computer now runs one Antigravity account, so Infinitary removed the others on that computer.`;
+  }
+  function cardAntigravityAgySignInTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أصبح Antigravity يستخدم تسجيل الدخول الخاص بـ Antigravity CLI`;
+      case "de":
+        return `Antigravity nutzt jetzt die eigene Anmeldung von Antigravity CLI`;
+      case "es":
+        return `Antigravity ahora usa el propio inicio de sesión de Antigravity CLI`;
+      case "fr":
+        return `Antigravity utilise désormais la connexion propre d’Antigravity CLI`;
+      case "ja":
+        return `Antigravity は Antigravity CLI 自身のサインインを使うようになりました`;
+      case "ko":
+        return `이제 Antigravity는 Antigravity CLI 자체 로그인을 사용해요`;
+      case "pt-BR":
+        return `O Antigravity agora usa o próprio login do Antigravity CLI`;
+      case "ru":
+        return `Теперь Antigravity использует собственный вход Antigravity CLI`;
+      case "vi":
+        return `Antigravity giờ dùng đăng nhập riêng của Antigravity CLI`;
+      case "zh-Hans":
+        return `Antigravity 现在使用 Antigravity CLI 自己的登录`;
+      case "zh-Hant":
+        return `Antigravity 現在使用 Antigravity CLI 自己的登入`;
+      case "en-XA":
+        return `[Åñţîĝŕáṽîţý ñöŵ ûšéš Åñţîĝŕáṽîţý ÇĻÎ'š öŵñ šîĝñ-îñ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Antigravity now uses Antigravity CLI's own sign-in‬`;
+    }
+    return `Antigravity now uses Antigravity CLI's own sign-in`;
   }
   function cardAntigravityOwnFolderBody(input2) {
     const account = input2.account;
@@ -204065,6 +204317,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsComingSoonNote,
     accountsConnectAddAnother,
     accountsConnectAddressCopied,
+    accountsConnectAntigravityAgySignIn,
     accountsConnectAntigravityLoginThere,
     accountsConnectBrowser,
     accountsConnectCancel,
@@ -204468,6 +204721,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardAnswersDefaults,
     cardAnswersPicked,
     cardAnswersToAnswer,
+    cardAntigravityAgySignInBody,
+    cardAntigravityAgySignInBodyThere,
+    cardAntigravityAgySignInCheck,
+    cardAntigravityAgySignInOpen,
+    cardAntigravityAgySignInRemoved,
+    cardAntigravityAgySignInRemovedThere,
+    cardAntigravityAgySignInTitle,
     cardAntigravityOwnFolderBody,
     cardAntigravityOwnFolderBodyThere,
     cardAntigravityOwnFolderKeeps,
@@ -209917,6 +210177,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsComingSoonNote": [],
     "accountsConnectAddAnother": ["provider"],
     "accountsConnectAddressCopied": [],
+    "accountsConnectAntigravityAgySignIn": ["here"],
     "accountsConnectAntigravityLoginThere": [],
     "accountsConnectBrowser": [],
     "accountsConnectCancel": [],
@@ -210320,6 +210581,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardAnswersDefaults": ["count", "counted"],
     "cardAnswersPicked": ["answered", "total"],
     "cardAnswersToAnswer": ["count"],
+    "cardAntigravityAgySignInBody": ["account"],
+    "cardAntigravityAgySignInBodyThere": ["account", "where"],
+    "cardAntigravityAgySignInCheck": [],
+    "cardAntigravityAgySignInOpen": [],
+    "cardAntigravityAgySignInRemoved": [],
+    "cardAntigravityAgySignInRemovedThere": [],
+    "cardAntigravityAgySignInTitle": [],
     "cardAntigravityOwnFolderBody": ["account"],
     "cardAntigravityOwnFolderBodyThere": ["account", "where"],
     "cardAntigravityOwnFolderKeeps": ["account"],
@@ -224849,7 +225117,15 @@ ${FRAME_KEYBOARD_SCRIPT}
     unavailable: unavailableSchema.optional(),
     connected: boolean(),
     activeAuthType: _enum(["oauth", "api_key"]).optional(),
-    billedPerToken: boolean()
+    billedPerToken: boolean(),
+    /**
+     * The provider keeps one account on this computer, on the sign-in its own
+     * program keeps (Antigravity while `antigravityMultiAccount` is off): once
+     * a row is there the chip adds no other, and rows offer no Make active and
+     * no sign-in with another account. A computer built before it
+     * (`provider-one-account.md`) sends none.
+     */
+    oneAccount: literal(true).optional()
   });
   const authPromptSchema = object({
     promptId: string(),
@@ -228515,6 +228791,11 @@ ${FRAME_KEYBOARD_SCRIPT}
     accountId: string().min(1).max(256),
     at: number().int().nonnegative()
   });
+  const antigravityMovedSchema = object({
+    label: string().min(1).max(256),
+    removed: array(string().min(1).max(256)).max(64),
+    at: number().int().nonnegative()
+  });
   const computerSignInsSchema$1 = object({
     /** Every provider it offers, with why one cannot sign in there (Claude Code not installed). */
     providers: array(providerViewSchema),
@@ -228543,7 +228824,14 @@ ${FRAME_KEYBOARD_SCRIPT}
      * for the first mate's allowance line. Absent from a computer older than
      * `reported-limit-refusals`, and when none was refused.
      */
-    limitRefused: array(limitRefusalSchema).max(LIMIT_REFUSALS_MAX).optional()
+    limitRefused: array(limitRefusalSchema).max(LIMIT_REFUSALS_MAX).optional(),
+    /**
+     * That this run's start moved the computer's saved Antigravity setup onto
+     * one account on agy's own sign-in, for the home's one card about it.
+     * Absent when nothing moved, and from a computer or to a home older than
+     * `antigravity-moved-on-sign-ins`.
+     */
+    antigravityMoved: antigravityMovedSchema.optional()
   });
   const signInStepSchema = discriminatedUnion("kind", [
     /** It waits for the captain: a choice, a code to paste back, or a key. */

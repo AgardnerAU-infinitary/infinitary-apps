@@ -42,6 +42,13 @@
     "many": "بقي {count} للإجابة",
     "other": "بقي {count} للإجابة"
   },
+  "cardAntigravityAgySignInBody": "طلبت Google أن يستخدم Infinitary تسجيل الدخول الذي يحتفظ به Antigravity CLI لنفسه. يعمل {account} الآن بهذا التسجيل، وحذف Infinitary تسجيلات دخول Antigravity التي كان قد حفظها.",
+  "cardAntigravityAgySignInBodyThere": "طلبت Google أن يستخدم Infinitary تسجيل الدخول الذي يحتفظ به Antigravity CLI لنفسه. يعمل {account} {where} الآن بتسجيل دخول Antigravity CLI على ذلك الحاسوب، وحذف Infinitary تسجيلات دخول Antigravity التي كان قد حفظها هناك.",
+  "cardAntigravityAgySignInCheck": "إذا لم يكن Antigravity CLI مسجَّل الدخول، فإن زر تسجيل الدخول في صف الحساب في الإعدادات يبدأ تسجيل دخوله الخاص.",
+  "cardAntigravityAgySignInOpen": "فتح الإعدادات",
+  "cardAntigravityAgySignInRemoved": "أصبح كل حاسوب يشغّل حساب Antigravity واحدًا، لذا أزال Infinitary الحسابات الأخرى على هذا الحاسوب.",
+  "cardAntigravityAgySignInRemovedThere": "أصبح كل حاسوب يشغّل حساب Antigravity واحدًا، لذا أزال Infinitary الحسابات الأخرى على ذلك الحاسوب.",
+  "cardAntigravityAgySignInTitle": "أصبح Antigravity يستخدم تسجيل الدخول الخاص بـ Antigravity CLI",
   "cardAntigravityOwnFolderBody": "يحتفظ كل حساب Antigravity الآن بمجلده الخاص، منفصلًا عن الطرفية. لا يزال {account} يستخدم تسجيل دخول Antigravity في الطرفية.",
   "cardAntigravityOwnFolderBodyThere": "يحتفظ كل حساب Antigravity الآن بمجلده الخاص، منفصلًا عن الطرفية. لا يزال {account} {where} يستخدم تسجيل دخول Antigravity في طرفية ذلك الحاسوب.",
   "cardAntigravityOwnFolderKeeps": "سجّل الدخول مرة واحدة لينتقل {account} إلى مجلده الخاص. يبقى تسجيل دخول Antigravity في الطرفية كما هو.",

@@ -5,6 +5,7 @@ import { backendForProvider, type ProviderView } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import {
   ACCOUNT_LIST_ID_MAX,
+  type AntigravityMoved,
   type ComputerForges,
   type ComputerSignIns,
   LIMIT_REFUSALS_MAX,
@@ -46,6 +47,8 @@ export type SignInsSource = {
   listRead?: (accountId: string, providerId: string) => boolean;
   /** Each account refused for its limit while this run lasts (`OwnAllowance.refusedForLimit`). */
   refusedForLimit?: () => readonly LimitRefusal[];
+  /** What this start's move onto one Antigravity account did (`AntigravityHome.moved`); absent, nothing to say. */
+  antigravityMoved?: () => AntigravityMoved | undefined;
 };
 
 /**
@@ -66,6 +69,7 @@ export async function signInsReport(source: SignInsSource): Promise<ComputerSign
   });
   const forges = source.forges?.();
   const refused = source.refusedForLimit?.() ?? [];
+  const moved = source.antigravityMoved?.();
   return {
     providers: source.providers(),
     accounts: source.rows ? source.rows(facts.accounts) : facts.accounts,
@@ -75,6 +79,7 @@ export async function signInsReport(source: SignInsSource): Promise<ComputerSign
     ...(refused.length > 0
       ? { limitRefused: [...refused].sort((a, b) => a.at - b.at).slice(-LIMIT_REFUSALS_MAX) }
       : {}),
+    ...(moved ? { antigravityMoved: moved } : {}),
     // Always present, so a reader can tell this computer from one too old to say.
     custom: source.vault.customViews(),
     served: (facts.served ?? []).flatMap((row) => {

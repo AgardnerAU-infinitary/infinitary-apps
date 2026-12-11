@@ -82,6 +82,7 @@ Its account in use carries no tag and no ✱: once a computer's group lists two 
 The first row names the provider with "one at a time" under it ("one at a time · none active" while none is), each later row names it in `--fg-3`, and a rail joins one stop per account before its name: lit for the account in use, hollow for the others.
 A row not in use is dimmed and reads "not active" where its verdict goes, unless it is paused or needs a sign-in, whose own line comes first.
 A lone account is drawn like any other provider's row.
+A provider whose view says `oneAccount` (Antigravity on agy's own sign-in, docs/antigravity-client.md, "One account on agy's own sign-in") lists one account per computer, so this group never forms: its row offers no `Make active` and no "Sign in with another Google account", and its chip, once the row is there, is off with words naming the program's sign-in.
 Every row not in use has `Make active` in its menu in place of the "Prefer for crew work" switch, with the detail "Replaces {active} for {provider} work" ("No {provider} account is active" while none is), and the first mate's account picker lists only the active account.
 A press on a hollow stop, or `Make active`, switches nothing yet: it arms one question under the provider's last row, "Make {to} the active {provider} account?" with "Tasks on {from} move to {to} and start a new conversation."
 ("No {provider} account is active." while none is), and only its `Make {to} active` switches; Cancel or Escape leaves everything as it was.

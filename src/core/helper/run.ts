@@ -17,7 +17,7 @@ import { LEFT_BEHIND_ORDER, leftBehindOrders } from "@shared/leftoverPrograms";
 import { LOAD_ORDER } from "@shared/load";
 import { type ManagedPolicy, UNMANAGED } from "@shared/managedPolicy";
 import { PLACEMENT_FACTS_ORDER } from "@shared/placement";
-import { runComingSoonProviders } from "@shared/providers";
+import { runAntigravityMultiAccount, runComingSoonProviders } from "@shared/providers";
 import {
   DISK_ORDER,
   FSEVENTSD_AUTO_OFF_ORDER,
@@ -560,8 +560,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     fseventsdFixture: fileEventsFixture,
     fseventsdFixturePrompt: fileEventsFixturePrompt,
     comingSoonRuns,
+    antigravityMultiAccount,
   } = readStandIns(packaged, process.env);
   if (comingSoonRuns) runComingSoonProviders(true);
+  if (antigravityMultiAccount) runAntigravityMultiAccount(true);
   const fileEventsRun: FseventsdRun = {
     isolated: isolatedResources === true,
     fixture: fileEventsFixture,

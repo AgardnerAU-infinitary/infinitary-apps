@@ -5,7 +5,11 @@ import { saidLine } from "@shared/i18n/said";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { desktopConventions } from "@shared/platform";
-import { CODEX_PROVIDER_ID, runComingSoonProviders } from "@shared/providers";
+import {
+  CODEX_PROVIDER_ID,
+  runAntigravityMultiAccount,
+  runComingSoonProviders,
+} from "@shared/providers";
 import { BATCHED_PULL_REQUESTS_OFFER, FSEVENTSD_WATCH_OFFER } from "@shared/runbooks";
 import type { ComputerSignIns } from "@shared/signIns";
 import { branchWorkGoesInto } from "@shared/workingBranch";
@@ -191,6 +195,7 @@ export async function createServices(
   // packaged app reads none of them (standIns.ts).
   const standIns = readStandIns(host.app.packaged, process.env);
   if (standIns.comingSoonRuns) runComingSoonProviders(true);
+  if (standIns.antigravityMultiAccount) runAntigravityMultiAccount(true);
   // The administrator's policy, read whole before any browser or listener
   // below starts, and followed from here on (docs/managed-policy.md).
   const policy =
@@ -1411,6 +1416,7 @@ export async function createServices(
       now: ticker.now,
       copies: homeCopiesOf(tasks, workspace),
       policy,
+      antigravityMoved: () => antigravity.moved(),
     },
     {
       signIns: deviceSignIns,

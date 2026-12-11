@@ -42,7 +42,7 @@
 "accountsAntigravityWarningCrewOnly" = "Auf Antigravity laufen nur Crewmitglieder, jedes mit einer ganzen Aufgabe, wie es Googles Antwort in seinem Issue-Tracker erlaubt. Dein erster Offizier läuft auf einem anderen Abo.";
 "accountsAntigravityWarningFaq" = "Googles FAQ sagt dasselbe wie seine Bedingungen.";
 "accountsAntigravityWarningRuns" = "Crewmitglieder arbeiten mit den Gemini-Modellen deines Tarifs, über Antigravity auf %1$@ und deine eigene Google-Anmeldung.";
-"accountsAntigravityWarningSignIn" = "Googles eigenes Programm meldet dich an, und Infinitary sieht nie dein Passwort oder deine Tokens.";
+"accountsAntigravityWarningSignIn" = "Infinitary nutzt das Google-Konto, mit dem Antigravity CLI angemeldet ist, und speichert keine eigene Anmeldung, sieht also nie dein Passwort oder deine Tokens.";
 "accountsAntigravityWarningSuspend" = "Wenn Google eine Nutzung als Verstoß gegen seine Bedingungen einstuft, kann es deinen Antigravity-Zugang sperren, und du kannst Einspruch erheben. Dein Google-Konto ist nicht betroffen.";
 "accountsAntigravityWarningTitle" = "Deinen Google-AI-Tarif nutzen";
 "accountsArrivalAway" = "%1$@ ist außer Reichweite. Die Anmeldung beginnt, sobald es wieder da ist.";
@@ -60,6 +60,7 @@
 "accountsComingSoonNote" = "bald verfügbar";
 "accountsConnectAddAnother" = "Weiteres %1$@-Konto hinzufügen";
 "accountsConnectAddressCopied" = "Adresse kopiert.";
+"accountsConnectAntigravityAgySignIn" = "Antigravity nutzt die Anmeldung von Antigravity CLI auf %1$@";
 "accountsConnectAntigravityLoginThere" = "Antigravity nutzt die Anmeldung dort";
 "accountsConnectBrowser" = "Mit deinem Browser anmelden";
 "accountsConnectCancel" = "Abbrechen";
@@ -588,6 +589,13 @@
 "cardAnswerDoneRest" = "Fertig · schließt %1$@ als beantwortet; die Antwort bleibt im Protokoll";
 "cardAnswersChanged" = "%2$@ · %1$@ geändert";
 "cardAnswersPicked" = "%1$@ von %2$@ gewählt";
+"cardAntigravityAgySignInBody" = "Google hat gebeten, dass Infinitary die Anmeldung nutzt, die Antigravity CLI für sich selbst speichert. %1$@ läuft jetzt mit dieser Anmeldung, und Infinitary hat die Antigravity-Anmeldungen gelöscht, die es gespeichert hatte.";
+"cardAntigravityAgySignInBodyThere" = "Google hat gebeten, dass Infinitary die Anmeldung nutzt, die Antigravity CLI für sich selbst speichert. %1$@ %2$@ läuft jetzt mit der Antigravity-CLI-Anmeldung dieses Computers, und Infinitary hat die Antigravity-Anmeldungen gelöscht, die es dort gespeichert hatte.";
+"cardAntigravityAgySignInCheck" = "Ist Antigravity CLI nicht angemeldet, startet Anmelden in der Zeile des Kontos in den Einstellungen dessen eigene Anmeldung.";
+"cardAntigravityAgySignInOpen" = "Einstellungen öffnen";
+"cardAntigravityAgySignInRemoved" = "Jeder Computer nutzt jetzt ein Antigravity-Konto, daher hat Infinitary die anderen auf diesem Computer entfernt.";
+"cardAntigravityAgySignInRemovedThere" = "Jeder Computer nutzt jetzt ein Antigravity-Konto, daher hat Infinitary die anderen auf diesem Computer entfernt.";
+"cardAntigravityAgySignInTitle" = "Antigravity nutzt jetzt die eigene Anmeldung von Antigravity CLI";
 "cardAntigravityOwnFolderBody" = "Jedes Antigravity-Konto hat jetzt einen eigenen Ordner, getrennt von deinem Terminal. %1$@ nutzt noch die Antigravity-Anmeldung deines Terminals.";
 "cardAntigravityOwnFolderBodyThere" = "Jedes Antigravity-Konto hat jetzt einen eigenen Ordner, getrennt von deinem Terminal. %1$@ %2$@ nutzt noch die Antigravity-Anmeldung des Terminals auf diesem Computer.";
 "cardAntigravityOwnFolderKeeps" = "Melde dich einmal an, dann wechselt %1$@ in einen eigenen Ordner. Die Antigravity-Anmeldung deines Terminals bleibt unverändert.";

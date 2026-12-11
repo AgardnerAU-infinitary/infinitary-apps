@@ -24,12 +24,12 @@ The first mate, which would run on the app's tools and words alone, never runs o
 A new sign-in starts Gemini 4 Hydrogen, Neon and Carbon in the crewmate levels (`STARTER_SLOTS`, `docs/model-lists.md`), so automatic routing sends unattended crew work there.
 Unattended work is the added risk to a person's Antigravity access that INF-3776 named; a person who wants Antigravity to run only a model they name takes its models out of every level.
 Each Antigravity account connected must be the person's own Google AI plan, never shared or pooled across users.
-Only one Antigravity account runs at a time per computer (`accountMode: "one_active"`), and nothing rotates between accounts by itself: another account becomes active only when the person clicks Make active on its row or on the switch card.
+Each computer keeps one Antigravity account, on the sign-in the program keeps for itself ("One account on agy's own sign-in"); its catalog entry stays `accountMode: "one_active"`, so the several-account path, when on, still runs one at a time and moves to another only on the person's Make active.
 
 ## What it may and may not do
 
 The program holds the person's Google sign-in, and only the program uses it.
-Infinitary never reads the program's saved sign-in, never calls Google itself, never names itself as another client, never switches the program's sign-in unless the person asks ("Signing in"), and never touches its AI credits setting.
+Infinitary never reads the program's saved sign-in, never saves a sign-in of its own, never calls Google itself, never names itself as another client, never switches the program's sign-in unless the person asks ("One account on agy's own sign-in"), and never touches its AI credits setting.
 It names itself `infinitary` in the protocol's `initialize`.
 It offers Gemini models only, leaving out Antigravity's Orchestrator models (which pair a planner and executor inside Antigravity's own `/model` picker and work only inside Antigravity): a session moves off a non-Gemini or Orchestrator default to a Gemini model the sign-in offers, and refuses a non-Gemini or Orchestrator model asked for by name (`isOfferedAntigravityModel`, `antigravityModelRefusal`).
 A program that lists no models keeps its own model only when that one is Gemini.
@@ -46,7 +46,7 @@ The app ships and downloads no program.
 On macOS and Linux, `resolveAgyExecutable` looks in `~/.local/bin` (where Antigravity's `install.sh` puts `agy`), `/opt/homebrew/bin` and `/usr/local/bin`, then the search path of the host's environment.
 On Windows, `resolveAgyExecutable` looks in `%LOCALAPPDATA%\agy\bin` (where Antigravity's `install.ps1` puts `agy.exe`) first, then the search path of the host's environment, so an install made while the app or a work computer's runner is running is found without a restart; it never checks the macOS and Linux folders there, and never runs a path inside the app's own archive on any system.
 Every start of `agy` passes `windowsHide: true` (`acpConnection.ts`, `antigravityAuth.ts`, `antigravityUsage.ts`) so `agy.exe` never opens or flashes a console window on Windows.
-A crewmate's session starts `agy acp --gemini-dir <folder>` in the task's working copy with the task's shell environment (`withTaskShell`), using the task's own `antigravity` folder beside its record ("Instructions"); for a folder account it keeps `<folder>/antigravity-cli` as a real directory, links only `<folder>/antigravity-cli/antigravity-oauth-token` to `<account>/home/.gemini/antigravity-cli/antigravity-oauth-token` (symlink on macOS/Linux, hard link on Windows), and passes `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1` (plus `AGY_CLI_DISABLE_AUTO_UPDATE=true` and `AGY_CLI_HIDE_ACCOUNT_INFO=true`), while a legacy terminal account removes any such token link and uses the Terminal's Keychain sign-in.
+A crewmate's session starts `agy acp --gemini-dir <folder>` in the task's working copy with the task's shell environment (`withTaskShell`), using the task's own `antigravity` folder beside its record ("Instructions"); on agy's own sign-in it removes whatever stands at `<folder>/antigravity-cli/antigravity-oauth-token` and, only when agy keeps its sign-in as a file, links that path to agy's own token file (`linkAgyOwnSignIn`, "One account on agy's own sign-in"); with the several-account path on, for a folder account it keeps `<folder>/antigravity-cli` as a real directory, links only `<folder>/antigravity-cli/antigravity-oauth-token` to `<account>/home/.gemini/antigravity-cli/antigravity-oauth-token` (symlink on macOS/Linux, hard link on Windows), and passes `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1` (plus `AGY_CLI_DISABLE_AUTO_UPDATE=true` and `AGY_CLI_HIDE_ACCOUNT_INFO=true`), while a legacy terminal account removes any such token link and uses the Terminal's Keychain sign-in.
 A crewmate's program must be 1.5.1 or later, the release that fixed cancel and resume after 1.5.0 added `agy acp`, and must reach MCP servers over HTTP.
 The installed program (1.5.6) names no MCP capability in its `initialize` answer, yet lists an HTTP tool server's tools before it answers `session/new`; so a program that says it serves HTTP is trusted, and for a crewmate any other must list the tools when the conversation opens (`AcpToolServer.takeListed`).
 A missing program, an older one, one that says it has no MCP over HTTP or never lists the tools, and a signed-out one (the protocol's `auth_required`) each refuse the session with plain words (`ANTIGRAVITY_WORDS`); a missing or older program refuses the sign-in with the same words ("Signing in").
@@ -101,7 +101,7 @@ The instructions carry the tools' field guide ("The tool budget"), the working c
 On Windows, a crewmate's instructions also state that its shell commands run in PowerShell (PowerShell 7 when installed, otherwise Windows PowerShell 5.1), that Infinitary's task commands run there by name, and how to quote arguments safely for the `.cmd` launchers (compact JSON using `\u0022` for quotes inside strings, single quotes inside plain words, double quotes inside single quotes such as `'"R&D"'` for spaceless words holding `& | < >`, a file where the command takes one, and quoting or omitting `@` on browser refs because PowerShell treats bare `@ref` as splatting) (`ANTIGRAVITY_WINDOWS_SHELL`).
 With the personal opt-in on, the instructions also carry the person's own instructions and skills, read through `src/core/session/personalResources.ts` as Pi and Claude read them.
 The program itself loads the rules, skills, hooks and MCP servers of the folder it runs in, and nothing it documents for `agy acp` turns that off, so a crewmate's program never runs in the person's own Antigravity folder (`~/.gemini`).
-It runs in `antigravity` beside the crewmate's record (`--gemini-dir`), readable by this user alone and shared by the task's sessions; for a folder account, `antigravity-cli` stays a real directory inside that folder so each task keeps its own `agy` conversations (`conversations/`, `brain/`), and only `antigravity-cli/antigravity-oauth-token` links to `<account>/home/.gemini/antigravity-cli/antigravity-oauth-token` (symlink on macOS/Linux, hard link on Windows) with `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`.
+It runs in `antigravity` beside the crewmate's record (`--gemini-dir`), readable by this user alone and shared by the task's sessions; with the several-account path on, for a folder account, `antigravity-cli` stays a real directory inside that folder so each task keeps its own `agy` conversations (`conversations/`, `brain/`), and only `antigravity-cli/antigravity-oauth-token` links to `<account>/home/.gemini/antigravity-cli/antigravity-oauth-token` (symlink on macOS/Linux, hard link on Windows) with `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`.
 So the person's own Antigravity rules, skills and servers never reach a crewmate, under the opt-in or not, and never share the program's tool budget ("The tool budget").
 Runbook skills are written beside the record and listed in the instructions with where each one's `SKILL.md` is, after the project and personal skills, leaving out any a skill before them names.
 The program also loads the working copy's own Antigravity skills, and a custom agent with `inheritCustomizations: false` only drops them from its command list: measured on agy 1.5.26, its model still named a working copy's skill.
@@ -126,7 +126,43 @@ The only typed failure is the `refusal` stop, read as a spent plan; every other 
 Background work runs inside the program, out of the host's sight.
 The program cuts a tool answer longer than about 10,000 bytes to its two ends and saves the whole in its own folder, and it has no setting for that limit for an MCP server.
 
+## One account on agy's own sign-in
+
+Google asked that the integration use the sign-in the program keeps for itself, and that Infinitary manage no sign-in of its own.
+So each computer keeps one Antigravity account, and every run of the program uses the program's own sign-in, in the system keyring or, on a computer with none, the file the program writes at `~/.gemini/antigravity-cli/antigravity-oauth-token` (agy #1336).
+Infinitary never reads, copies or moves that sign-in, makes no account folder and never passes `AGY_CLI_FORCE_FILE_TOKEN_STORAGE`.
+
+The several-account path, with each account's sign-in in a folder of its own, a second account, Make active and "Sign in with another Google account", stays in the code behind one switch, `antigravityMultiAccount` in `src/shared/providers.ts`, off in every build (docs/architecture.md §16.1).
+Every test process turns it on (`tests/helpers/antigravityMultiAccountRuns.ts`), and a launched app's core does when a journey names `INFINITARY_ANTIGRAVITY_MULTI_ACCOUNT=1` (`ANTIGRAVITY_ON`, `tests/e2e/agyStandIn.ts`), so that code stays tested; a test of the shipped path turns it off itself, and a journey of it launches with `ANTIGRAVITY_ONE_ACCOUNT`.
+While it is off, `keepsOneAccount` holds for Antigravity: the backend binds every account to `antigravity-login`, a second account is refused (`MachineLogins.refuseSecond`), and so is a sign-in with another Google account (`refuseAnother`).
+The window never reads the switch: the core's provider view says `oneAccount`, so the chip, once a row is there, is off with "Antigravity uses Antigravity CLI's sign-in on this computer", and the row offers no Make active and no other Google account.
+
+Connecting shows Google's terms first, whose second sentence says Infinitary uses the Google account Antigravity CLI is signed in to and saves no sign-in of its own.
+"Sign in with Google" asks the program whether it is signed in (`checkSignIn` in a `check` folder inside the account's folder, removed afterwards); a session that opens adds the account with no Google page and keeps its plan tier and models.
+Otherwise it runs the program's own sign-in, `agy acp --login` with no `--gemini-dir` and no file switch, after the version question every sign-in asks; the app opens Google's link and writes the pasted code to the program, as below, and the sign-in lands where the program keeps its own, as the terminal's would.
+A row's Sign in does the same.
+The sign-in check, the offer check, a crewmate and the allowance read each run in a folder of the app's own whose token path either is absent or links to the program's own token file (`linkAgyOwnSignIn`), so a link to an account folder from before or a token the program wrote there goes first.
+That link goes when its run ends (`dropAgyOwnSignInLink`): on every system, a link on Windows being a hard link that would otherwise keep the token's bytes in the app's folder after the program signs out or replaces its file.
+Every session of a task shares its folder, and a renewal starts the next program before the last has exited, so a crewmate's link goes only when the last program running in that folder ends (`programsOnLink` in `antigravitySession.ts`).
+Removing the account sends the program nothing and leaves its sign-in as it is.
+Pausing and resuming the account makes it active again (`pinOneActiveOnPause`), since there is no other to choose.
+Switching the program to another Google account waits until no Antigravity work runs: a running program refreshes its sign-in about hourly and can write the earlier account back (agy #1692), and the docs site says to stop that work first.
+On a Mac the system keyring is the login keychain, which several programs sharing one sign-in can race on (agy #1959, #2380); that risk is known and not handled here.
+
+A saved setup from a version with several accounts or folder sign-ins moves once, at start, before any allowance read or offer check (`settleAntigravityAccounts`, `src/core/antigravity/oneAccount.ts`, begun in `AntigravityHome.connect`).
+It keeps one account: the active one, else one already on the program's sign-in, else the oldest enabled one, else the oldest (`antigravityKeeper`).
+The kept account keeps its id, name, model slots, Use on and pin; its folder sign-in, if any, is emptied through one more hard link and then deleted with its plan tier.
+Every other Antigravity account leaves through the vault's own remove path, whose logout empties and deletes its folder sign-in and sends the program no ACP `logout`.
+A move that changed something raises one card at the home for that computer, naming the kept account, saying the saved sign-ins are deleted and, when there were others, that they are removed, with Open settings (`antigravityAgySignInCard`); a folder sign-in card an earlier run raised for the removed accounts comes down.
+A computer that runs work moves its own setup the same way at its start and says so in its sign-ins report (`antigravityMoved`, to a home that lists `antigravity-moved-on-sign-ins`), and the home's card names that computer.
+The home raises the card once per move while it runs, so a home that restarts while that computer keeps running raises it once more.
+While Antigravity keeps one account no card asks to move an account into a folder of its own (`antigravityOwnFolderCard`): no account counts as on the terminal's sign-in, an older computer's row comes without its `antigravityLogin` (`oneAntigravityRow`), and a card an earlier version left up comes down at the first sync.
+A setup already on one account with no folder changes nothing, so the move runs at every start and acts once.
+
 ## Signing in
+
+The rest of this section and the folder steps in the sections below describe the several-account path, which runs only while `antigravityMultiAccount` is on; what they share with the shipped path, the terms, the version question, the link and the code, holds for both.
+
 
 Antigravity serves crewmates only in the catalog (`google-antigravity`, `src/shared/providers.ts`), backed by `AntigravityAuthBackend` (`antigravityAuth.ts`); its bindings, `antigravity-folder` and `antigravity-login`, seat no first mate (`SEAT_BINDINGS`).
 Each folder account keeps its own agy directory inside its vault directory at `accounts/google-antigravity/<id>/home/.gemini` (mode `0700`), marked by `antigravity-folder.json`, and every `agy` run for it passes `--gemini-dir` (or `HOME` / `USERPROFILE` for the allowance read) and `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1` (`buildAgyFolderLaunch`, `antigravityFolder.ts`).
@@ -201,6 +237,7 @@ A spent plan stops work through the typed `refusal` stop, above.
 
 A paired computer that runs work offers Antigravity under its own Add account controls when both computers support it.
 It uses its own installed Antigravity and Google sign-in, never the home’s sign-in.
+While Antigravity keeps one account, the home refuses a second Antigravity account and any sign-in with another Google account for every computer, whatever its version, and lists only the row an older computer would keep of several (`oneAntigravityRow`, read in `DeviceSignIns.narrowed`), with that computer's other Antigravity rows, readings and model lists left out; the rest of this section describes the several-account path.
 After the terms, a new account signs directly into its own folder on the work computer: the Google link appears at the home and the pasted code goes back to the work computer (an existing folder account with a token file checks its folder first unless signing in with another Google account).
 Its tier, weekly allowance, and Gemini model offers are read on that computer.
 A crewmate there resumes on the same computer; a signed-out account cannot take new work until it is signed in again.

@@ -76,19 +76,16 @@ On a Mac with the Antigravity app or IDE but no Antigravity CLI, resting on the 
 
 A paired computer that runs work can also use its own Antigravity installation and Google sign-in.
 Choose **Antigravity** under that computer’s **Add account** controls after updating both computers.
-Open the Google link at the home and paste the code back in Settings to sign that account into its own folder on the work computer.
-To switch the work computer's Google account, choose **Sign in with another Google account** in its account's menu there; it signs into that account's own folder and leaves that computer's terminal Antigravity as it is.
 Before you sign in, Infinitary shows what Google's terms say: they let another app run Antigravity unchanged, only your crewmates run on it, and if Google decides a use breaks its terms, it can suspend your Antigravity access, which you can appeal.
-Antigravity's own Google sign-in signs each account into its own folder inside Infinitary, separate from the Antigravity sign-in your terminal uses, so Infinitary never sees your password or tokens.
-You can connect more than one Antigravity account—each must be your own Google AI plan—and each row shows your plan tier and the name you give it, never your Google address.
-Only one Antigravity account is active at a time on each computer, and Infinitary never rotates between accounts by itself.
-Once a computer has two or more, **Intelligence** in Settings draws them as one group marked **one at a time**, with a lit dot beside the account in use and **not active** on the others.
-To switch, press another account's dot or choose **Make active** in its menu and confirm, or click the switch card when the active account runs out.
-Existing Antigravity accounts keep using your terminal's sign-in until you sign in once more on the card Infinitary raises.
-Infinitary asks Antigravity which Gemini models your active plan offers when it starts, every few hours and when you open **Intelligence** in Settings, without sending a message, so a model Google adds to your active plan shows up on its own; other Antigravity rows check when you choose **Check for new models** in their menu.
+Infinitary uses the Google account Antigravity CLI is signed in to on each computer and saves no sign-in of its own, so it never sees your password or tokens.
+If Antigravity CLI is not signed in yet, **Sign in with Google** starts its own sign-in: open the Google link and paste the code back in Settings, at the home for a computer that runs work.
+Each computer connects one Antigravity account, which must be your own Google AI plan, and its row shows your plan tier and the name you give it, never your Google address.
+To use another Google account, sign Antigravity CLI in to that account on the computer; Infinitary follows it.
+Stop any Antigravity work on that computer first, since a running Antigravity CLI can write the earlier account back.
+If you had connected more than one Antigravity account on a computer, Infinitary keeps the active one, removes the others, deletes the Antigravity sign-ins it had saved, and a card says so.
+Infinitary asks Antigravity which Gemini models your plan offers when it starts, every few hours and when you open **Intelligence** in Settings, without sending a message, so a model Google adds to your plan shows up on its own.
 Antigravity's Orchestrator models are left out because they work only inside Antigravity.
-To use another Google account on an existing row, choose **Sign in with another Google account** in the account's menu; it signs into that row's own folder and leaves your terminal's Antigravity untouched.
-The active account's allowance is read every five minutes while your crew works on it; other Antigravity accounts are read only when you open **Intelligence** or press **Refresh**, and once when the active account runs out so the switch card can name one with room.
+Its allowance is read every five minutes while your crew works on it, and when you open **Intelligence** or press **Refresh**.
 
 ## Read your plan's allowance
 

@@ -26270,6 +26270,10 @@
                           },
                           "billedPerToken": {
                             "type": "boolean"
+                          },
+                          "oneAccount": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -27551,6 +27555,35 @@
                           "at"
                         ]
                       }
+                    },
+                    "antigravityMoved": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        "removed": {
+                          "maxItems": 64,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256
+                          }
+                        },
+                        "at": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "removed",
+                        "at"
+                      ]
                     }
                   },
                   "required": [
@@ -43900,6 +43933,10 @@
             },
             "billedPerToken": {
               "type": "boolean"
+            },
+            "oneAccount": {
+              "type": "boolean",
+              "const": true
             }
           },
           "required": [
@@ -147873,6 +147910,10 @@
                     },
                     "billedPerToken": {
                       "type": "boolean"
+                    },
+                    "oneAccount": {
+                      "type": "boolean",
+                      "const": true
                     }
                   },
                   "required": [
@@ -149157,6 +149198,35 @@
                     "at"
                   ]
                 }
+              },
+              "antigravityMoved": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "removed": {
+                    "maxItems": 64,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    }
+                  },
+                  "at": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "label",
+                  "removed",
+                  "at"
+                ]
               }
             },
             "required": [
@@ -167692,6 +167762,10 @@
                           },
                           "billedPerToken": {
                             "type": "boolean"
+                          },
+                          "oneAccount": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -168973,6 +169047,35 @@
                           "at"
                         ]
                       }
+                    },
+                    "antigravityMoved": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        "removed": {
+                          "maxItems": 64,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256
+                          }
+                        },
+                        "at": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "removed",
+                        "at"
+                      ]
                     }
                   },
                   "required": [
@@ -169931,6 +170034,10 @@
                           },
                           "billedPerToken": {
                             "type": "boolean"
+                          },
+                          "oneAccount": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -171215,6 +171322,35 @@
                           "at"
                         ]
                       }
+                    },
+                    "antigravityMoved": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        "removed": {
+                          "maxItems": 64,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256
+                          }
+                        },
+                        "at": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "removed",
+                        "at"
+                      ]
                     }
                   },
                   "required": [
@@ -175207,6 +175343,10 @@
                   },
                   "billedPerToken": {
                     "type": "boolean"
+                  },
+                  "oneAccount": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -176491,6 +176631,35 @@
                   "at"
                 ]
               }
+            },
+            "antigravityMoved": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "removed": {
+                  "maxItems": 64,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                },
+                "at": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "label",
+                "removed",
+                "at"
+              ]
             }
           },
           "required": [

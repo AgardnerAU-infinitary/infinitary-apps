@@ -42,7 +42,7 @@
 "accountsAntigravityWarningCrewOnly" = "En Antigravity solo trabajan los tripulantes, cada uno con una tarea completa, como permite la respuesta de Google en su gestor de incidencias. Tu primer oficial trabaja en otra suscripción.";
 "accountsAntigravityWarningFaq" = "Las preguntas frecuentes de Google dicen lo mismo que sus condiciones.";
 "accountsAntigravityWarningRuns" = "Los tripulantes usan los modelos Gemini de tu plan, a través de Antigravity en %1$@ y tu propio inicio de sesión de Google.";
-"accountsAntigravityWarningSignIn" = "El propio programa de Google inicia tu sesión, e Infinitary nunca ve tu contraseña ni tus tokens.";
+"accountsAntigravityWarningSignIn" = "Infinitary usa la cuenta de Google con la que Antigravity CLI ha iniciado sesión y no guarda ningún inicio de sesión propio, así que nunca ve tu contraseña ni tus tokens.";
 "accountsAntigravityWarningSuspend" = "Si Google decide que un uso incumple sus condiciones, puede suspender tu acceso a Antigravity, y puedes apelar. Tu cuenta de Google no se ve afectada.";
 "accountsAntigravityWarningTitle" = "Usa tu plan de Google AI";
 "accountsArrivalAway" = "%1$@ está fuera de alcance. El inicio de sesión empezará cuando vuelva.";
@@ -60,6 +60,7 @@
 "accountsComingSoonNote" = "próximamente";
 "accountsConnectAddAnother" = "Agregar otra cuenta de %1$@";
 "accountsConnectAddressCopied" = "Dirección copiada.";
+"accountsConnectAntigravityAgySignIn" = "Antigravity usa el inicio de sesión de Antigravity CLI en %1$@";
 "accountsConnectAntigravityLoginThere" = "Antigravity usa el inicio de sesión de allí";
 "accountsConnectBrowser" = "Iniciar sesión con tu navegador";
 "accountsConnectCancel" = "Cancelar";
@@ -588,6 +589,13 @@
 "cardAnswerDoneRest" = "Hecho · cierra %1$@ como respondida; la respuesta queda en su registro";
 "cardAnswersChanged" = "%2$@ · con cambios: %1$@";
 "cardAnswersPicked" = "%1$@ de %2$@ elegidas";
+"cardAntigravityAgySignInBody" = "Google pidió que Infinitary use el inicio de sesión que Antigravity CLI guarda para sí mismo. %1$@ ahora funciona con ese inicio de sesión, e Infinitary borró los inicios de sesión de Antigravity que había guardado.";
+"cardAntigravityAgySignInBodyThere" = "Google pidió que Infinitary use el inicio de sesión que Antigravity CLI guarda para sí mismo. %1$@ %2$@ ahora funciona con el inicio de sesión de Antigravity CLI de esa computadora, e Infinitary borró los inicios de sesión de Antigravity que había guardado allí.";
+"cardAntigravityAgySignInCheck" = "Si Antigravity CLI no ha iniciado sesión, Iniciar sesión en la fila de la cuenta en Ajustes inicia su propio inicio de sesión.";
+"cardAntigravityAgySignInOpen" = "Abrir ajustes";
+"cardAntigravityAgySignInRemoved" = "Ahora cada computadora usa una sola cuenta de Antigravity, así que Infinitary quitó las demás en esta computadora.";
+"cardAntigravityAgySignInRemovedThere" = "Ahora cada computadora usa una sola cuenta de Antigravity, así que Infinitary quitó las demás en esa computadora.";
+"cardAntigravityAgySignInTitle" = "Antigravity ahora usa el propio inicio de sesión de Antigravity CLI";
 "cardAntigravityOwnFolderBody" = "Cada cuenta de Antigravity ahora guarda su propia carpeta, separada de tu Terminal. %1$@ todavía usa el inicio de sesión de Antigravity de tu Terminal.";
 "cardAntigravityOwnFolderBodyThere" = "Cada cuenta de Antigravity ahora guarda su propia carpeta, separada de tu Terminal. %1$@ %2$@ todavía usa el inicio de sesión de Antigravity del Terminal de ese equipo.";
 "cardAntigravityOwnFolderKeeps" = "Inicia sesión una vez y %1$@ pasará a su propia carpeta. El inicio de sesión de Antigravity de tu Terminal sigue igual.";

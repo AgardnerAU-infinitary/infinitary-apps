@@ -27,6 +27,13 @@
     "plural": "count",
     "other": "待回答 {count}"
   },
+  "cardAntigravityAgySignInBody": "Google 要求 Infinitary 使用 Antigravity CLI 自己保存的登录。{account} 现在使用该登录运行，Infinitary 已删除它之前保存的 Antigravity 登录。",
+  "cardAntigravityAgySignInBodyThere": "Google 要求 Infinitary 使用 Antigravity CLI 自己保存的登录。{where}的 {account} 现在使用那台电脑上 Antigravity CLI 的登录运行，Infinitary 已删除之前在那里保存的 Antigravity 登录。",
+  "cardAntigravityAgySignInCheck": "如果 Antigravity CLI 未登录，在设置中该账户那一行点登录，会启动它自己的登录。",
+  "cardAntigravityAgySignInOpen": "打开设置",
+  "cardAntigravityAgySignInRemoved": "现在每台电脑只运行一个 Antigravity 账户，所以 Infinitary 移除了这台电脑上的其他账户。",
+  "cardAntigravityAgySignInRemovedThere": "现在每台电脑只运行一个 Antigravity 账户，所以 Infinitary 移除了那台电脑上的其他账户。",
+  "cardAntigravityAgySignInTitle": "Antigravity 现在使用 Antigravity CLI 自己的登录",
   "cardAntigravityOwnFolderBody": "每个 Antigravity 账户现在都有独立于终端的专用文件夹。{account} 仍在使用终端的 Antigravity 登录。",
   "cardAntigravityOwnFolderBodyThere": "每个 Antigravity 账户现在都有独立于终端的专用文件夹。{where}的 {account} 仍在使用那台电脑终端的 Antigravity 登录。",
   "cardAntigravityOwnFolderKeeps": "登录一次，{account} 就会移入自己的文件夹。终端的 Antigravity 登录保持不变。",

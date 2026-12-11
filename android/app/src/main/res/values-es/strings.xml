@@ -44,7 +44,7 @@
     <string name="accountsAntigravityWarningCrewOnly">En Antigravity solo trabajan los tripulantes, cada uno con una tarea completa, como permite la respuesta de Google en su gestor de incidencias. Tu primer oficial trabaja en otra suscripción.</string>
     <string name="accountsAntigravityWarningFaq">Las preguntas frecuentes de Google dicen lo mismo que sus condiciones.</string>
     <string name="accountsAntigravityWarningRuns">Los tripulantes usan los modelos Gemini de tu plan, a través de Antigravity en %1$s y tu propio inicio de sesión de Google.</string>
-    <string name="accountsAntigravityWarningSignIn">El propio programa de Google inicia tu sesión, e Infinitary nunca ve tu contraseña ni tus tokens.</string>
+    <string name="accountsAntigravityWarningSignIn">Infinitary usa la cuenta de Google con la que Antigravity CLI ha iniciado sesión y no guarda ningún inicio de sesión propio, así que nunca ve tu contraseña ni tus tokens.</string>
     <string name="accountsAntigravityWarningSuspend">Si Google decide que un uso incumple sus condiciones, puede suspender tu acceso a Antigravity, y puedes apelar. Tu cuenta de Google no se ve afectada.</string>
     <string name="accountsAntigravityWarningTitle">Usa tu plan de Google AI</string>
     <string name="accountsArrivalAway">%1$s está fuera de alcance. El inicio de sesión empezará cuando vuelva.</string>
@@ -62,6 +62,7 @@
     <string name="accountsComingSoonNote">próximamente</string>
     <string name="accountsConnectAddAnother">Agregar otra cuenta de %1$s</string>
     <string name="accountsConnectAddressCopied">Dirección copiada.</string>
+    <string name="accountsConnectAntigravityAgySignIn">Antigravity usa el inicio de sesión de Antigravity CLI en %1$s</string>
     <string name="accountsConnectAntigravityLoginThere">Antigravity usa el inicio de sesión de allí</string>
     <string name="accountsConnectBrowser">Iniciar sesión con tu navegador</string>
     <string name="accountsConnectCancel">Cancelar</string>
@@ -745,6 +746,13 @@
         <item quantity="many">%1$s por responder</item>
         <item quantity="other">%1$s por responder</item>
     </plurals>
+    <string name="cardAntigravityAgySignInBody">Google pidió que Infinitary use el inicio de sesión que Antigravity CLI guarda para sí mismo. %1$s ahora funciona con ese inicio de sesión, e Infinitary borró los inicios de sesión de Antigravity que había guardado.</string>
+    <string name="cardAntigravityAgySignInBodyThere">Google pidió que Infinitary use el inicio de sesión que Antigravity CLI guarda para sí mismo. %1$s %2$s ahora funciona con el inicio de sesión de Antigravity CLI de esa computadora, e Infinitary borró los inicios de sesión de Antigravity que había guardado allí.</string>
+    <string name="cardAntigravityAgySignInCheck">Si Antigravity CLI no ha iniciado sesión, Iniciar sesión en la fila de la cuenta en Ajustes inicia su propio inicio de sesión.</string>
+    <string name="cardAntigravityAgySignInOpen">Abrir ajustes</string>
+    <string name="cardAntigravityAgySignInRemoved">Ahora cada computadora usa una sola cuenta de Antigravity, así que Infinitary quitó las demás en esta computadora.</string>
+    <string name="cardAntigravityAgySignInRemovedThere">Ahora cada computadora usa una sola cuenta de Antigravity, así que Infinitary quitó las demás en esa computadora.</string>
+    <string name="cardAntigravityAgySignInTitle">Antigravity ahora usa el propio inicio de sesión de Antigravity CLI</string>
     <string name="cardAntigravityOwnFolderBody">Cada cuenta de Antigravity ahora guarda su propia carpeta, separada de tu Terminal. %1$s todavía usa el inicio de sesión de Antigravity de tu Terminal.</string>
     <string name="cardAntigravityOwnFolderBodyThere">Cada cuenta de Antigravity ahora guarda su propia carpeta, separada de tu Terminal. %1$s %2$s todavía usa el inicio de sesión de Antigravity del Terminal de ese equipo.</string>
     <string name="cardAntigravityOwnFolderKeeps">Inicia sesión una vez y %1$s pasará a su propia carpeta. El inicio de sesión de Antigravity de tu Terminal sigue igual.</string>

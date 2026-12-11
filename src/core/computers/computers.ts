@@ -23,7 +23,7 @@ import type {
 import type { ManagedPolicy } from "@shared/managedPolicy";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { NamingRule } from "@shared/runbooks";
-import type { ComputerSignIns, LimitRefusal, SignInPlace } from "@shared/signIns";
+import type { AntigravityMoved, ComputerSignIns, LimitRefusal, SignInPlace } from "@shared/signIns";
 import type { ContractChangeName } from "../connection/contractChanges";
 import type { AuthInteractionBridge } from "../pi/piAuth";
 import type { CustomTokenConnection } from "../quota/readerless";
@@ -102,6 +102,8 @@ export type SignInsNow = {
   limitRefused?: readonly LimitRefusal[];
   /** Its enabled custom connections with a token command and no allowance reader (`readerlessOf`); absent, none. */
   readerless?: readonly CustomTokenConnection[];
+  /** What its start's move onto one Antigravity account did (`AntigravityHome.moved`); absent, nothing moved. */
+  antigravityMoved?: AntigravityMoved;
 };
 
 /** Interactive sign-in bridge supplied by the dispatcher for home-side account sign-ins. */

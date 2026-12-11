@@ -61,6 +61,8 @@ type Running = {
 const CLAUDE_LOGIN_ROWS = contractChange("claude-login-on-account-rows");
 /** The home reads which projects each account may serve (`account-use-on.md`). */
 const ACCOUNT_USE_ON = contractChange("account-use-on");
+/** The home reads a move onto one Antigravity account (`antigravity-moved-on-sign-ins.md`). */
+const ANTIGRAVITY_MOVED = contractChange("antigravity-moved-on-sign-ins");
 /** The home reads the models held on an account's credits (`model-holds-on-rows.md`). */
 const MODEL_HOLD_ROWS = contractChange("model-holds-on-rows");
 
@@ -141,6 +143,10 @@ export class SignInHost {
           : quota;
       },
       servedProvider: canRead,
+      // An older home is sent none: it has no card to raise.
+      antigravityMoved: listsChange(changes, ANTIGRAVITY_MOVED)
+        ? accounts.antigravityMoved
+        : () => undefined,
     });
   }
 

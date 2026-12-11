@@ -44,7 +44,7 @@
     <string name="accountsAntigravityWarningCrewOnly">Seuls les équipiers tournent sur Antigravity, chacun avec une tâche entière, comme le permet la réponse de Google dans son suivi des tickets. Votre second tourne sur un autre abonnement.</string>
     <string name="accountsAntigravityWarningFaq">La FAQ de Google dit la même chose que ses conditions.</string>
     <string name="accountsAntigravityWarningRuns">Les équipiers utilisent les modèles Gemini de votre forfait, via Antigravity sur %1$s et votre propre connexion Google.</string>
-    <string name="accountsAntigravityWarningSignIn">C’est le programme de Google qui vous connecte, et Infinitary ne voit jamais votre mot de passe ni vos jetons.</string>
+    <string name="accountsAntigravityWarningSignIn">Infinitary utilise le compte Google auquel Antigravity CLI est connecté et n’enregistre aucune connexion à lui, il ne voit donc jamais votre mot de passe ni vos jetons.</string>
     <string name="accountsAntigravityWarningSuspend">Si Google estime qu’un usage enfreint ses conditions, il peut suspendre votre accès à Antigravity, et vous pouvez faire appel. Votre compte Google n’est pas concerné.</string>
     <string name="accountsAntigravityWarningTitle">Utiliser votre forfait Google AI</string>
     <string name="accountsArrivalAway">%1$s est hors de portée. La connexion commencera à son retour.</string>
@@ -62,6 +62,7 @@
     <string name="accountsComingSoonNote">bientôt disponible</string>
     <string name="accountsConnectAddAnother">Ajouter un autre compte %1$s</string>
     <string name="accountsConnectAddressCopied">Adresse copiée.</string>
+    <string name="accountsConnectAntigravityAgySignIn">Antigravity utilise la connexion d’Antigravity CLI sur %1$s</string>
     <string name="accountsConnectAntigravityLoginThere">Antigravity utilise la connexion de là-bas</string>
     <string name="accountsConnectBrowser">Se connecter avec votre navigateur</string>
     <string name="accountsConnectCancel">Annuler</string>
@@ -745,6 +746,13 @@
         <item quantity="many">%1$s à répondre</item>
         <item quantity="other">%1$s à répondre</item>
     </plurals>
+    <string name="cardAntigravityAgySignInBody">Google a demandé qu’Infinitary utilise la connexion qu’Antigravity CLI garde pour lui-même. %1$s fonctionne désormais avec cette connexion, et Infinitary a supprimé les connexions Antigravity qu’il avait enregistrées.</string>
+    <string name="cardAntigravityAgySignInBodyThere">Google a demandé qu’Infinitary utilise la connexion qu’Antigravity CLI garde pour lui-même. %1$s %2$s fonctionne désormais avec la connexion Antigravity CLI de cet ordinateur, et Infinitary a supprimé les connexions Antigravity qu’il y avait enregistrées.</string>
+    <string name="cardAntigravityAgySignInCheck">Si Antigravity CLI n’est pas connecté, Se connecter sur la ligne du compte dans les Réglages lance sa propre connexion.</string>
+    <string name="cardAntigravityAgySignInOpen">Ouvrir les réglages</string>
+    <string name="cardAntigravityAgySignInRemoved">Chaque ordinateur utilise désormais un seul compte Antigravity, donc Infinitary a retiré les autres sur cet ordinateur.</string>
+    <string name="cardAntigravityAgySignInRemovedThere">Chaque ordinateur utilise désormais un seul compte Antigravity, donc Infinitary a retiré les autres sur cet ordinateur-là.</string>
+    <string name="cardAntigravityAgySignInTitle">Antigravity utilise désormais la connexion propre d’Antigravity CLI</string>
     <string name="cardAntigravityOwnFolderBody">Chaque compte Antigravity dispose désormais de son propre dossier, distinct de votre Terminal. %1$s utilise encore la connexion Antigravity de votre Terminal.</string>
     <string name="cardAntigravityOwnFolderBodyThere">Chaque compte Antigravity dispose désormais de son propre dossier, distinct de votre Terminal. %1$s %2$s utilise encore la connexion Antigravity du Terminal de cet ordinateur.</string>
     <string name="cardAntigravityOwnFolderKeeps">Connectez-vous une fois et %1$s passera dans son propre dossier. La connexion Antigravity de votre Terminal reste inchangée.</string>

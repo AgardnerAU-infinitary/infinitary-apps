@@ -216,6 +216,18 @@ export const limitRefusalSchema = z.object({
 });
 export type LimitRefusal = z.infer<typeof limitRefusalSchema>;
 
+/**
+ * What one start's move onto one Antigravity account on agy's own sign-in
+ * did on a computer (`settleAntigravityAccounts`): the account it kept, by
+ * name, the accounts it removed, and when (ms since the epoch).
+ */
+export const antigravityMovedSchema = z.object({
+  label: z.string().min(1).max(256),
+  removed: z.array(z.string().min(1).max(256)).max(64),
+  at: z.number().int().nonnegative(),
+});
+export type AntigravityMoved = z.infer<typeof antigravityMovedSchema>;
+
 /** What a computer says it can sign in to and is signed in to, with its allowance as read there. */
 export const computerSignInsSchema = z.object({
   /** Every provider it offers, with why one cannot sign in there (Claude Code not installed). */
@@ -246,6 +258,13 @@ export const computerSignInsSchema = z.object({
    * `reported-limit-refusals`, and when none was refused.
    */
   limitRefused: z.array(limitRefusalSchema).max(LIMIT_REFUSALS_MAX).optional(),
+  /**
+   * That this run's start moved the computer's saved Antigravity setup onto
+   * one account on agy's own sign-in, for the home's one card about it.
+   * Absent when nothing moved, and from a computer or to a home older than
+   * `antigravity-moved-on-sign-ins`.
+   */
+  antigravityMoved: antigravityMovedSchema.optional(),
 });
 export type ComputerSignIns = z.infer<typeof computerSignInsSchema>;
 

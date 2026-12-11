@@ -42,7 +42,7 @@
 "accountsAntigravityWarningCrewOnly" = "Antigravity で動くのは乗組員だけで、それぞれにタスク全体を渡します。これは Google が課題トラッカーでの返答で認めている使い方です。一等航海士は別のサブスクリプションで動きます。";
 "accountsAntigravityWarningFaq" = "Google の FAQ にも、規約と同じことが書かれています。";
 "accountsAntigravityWarningRuns" = "乗組員は、%1$@ の Antigravity とあなた自身の Google サインインを通じて、プランの Gemini モデルで動きます。";
-"accountsAntigravityWarningSignIn" = "サインインは Google 自身のプログラムが行い、Infinitary がパスワードやトークンを見ることはありません。";
+"accountsAntigravityWarningSignIn" = "Infinitary は Antigravity CLI がサインインしている Google アカウントを使い、独自のサインインは保存しないため、パスワードやトークンを見ることはありません。";
 "accountsAntigravityWarningSuspend" = "Google が規約違反と判断した場合、Antigravity へのアクセスが停止されることがあり、異議を申し立てられます。Google アカウントには影響しません。";
 "accountsAntigravityWarningTitle" = "Google AI のプランを使う";
 "accountsArrivalAway" = "%1$@ と連絡がつきません。戻りしだいサインインを始めます。";
@@ -60,6 +60,7 @@
 "accountsComingSoonNote" = "近日対応予定";
 "accountsConnectAddAnother" = "%1$@ アカウントをもう1つ追加";
 "accountsConnectAddressCopied" = "アドレスをコピーしました。";
+"accountsConnectAntigravityAgySignIn" = "Antigravity は %1$@ の Antigravity CLI のサインインを使います";
 "accountsConnectAntigravityLoginThere" = "Antigravity はそちらのログインを使います";
 "accountsConnectBrowser" = "ブラウザでサインイン";
 "accountsConnectCancel" = "キャンセル";
@@ -588,6 +589,13 @@
 "cardAnswerDoneRest" = "完了 · %1$@ を回答済みとして閉じます。回答は記録に残ります";
 "cardAnswersChanged" = "%2$@ · %1$@件変更";
 "cardAnswersPicked" = "%1$@/%2$@ 選択済み";
+"cardAntigravityAgySignInBody" = "Google から、Infinitary は Antigravity CLI が自分で保持するサインインを使うよう求められました。%1$@ はそのサインインで動くようになり、Infinitary は保存していた Antigravity のサインインを削除しました。";
+"cardAntigravityAgySignInBodyThere" = "Google から、Infinitary は Antigravity CLI が自分で保持するサインインを使うよう求められました。%2$@の %1$@ はそのコンピュータの Antigravity CLI のサインインで動くようになり、Infinitary はそこに保存していた Antigravity のサインインを削除しました。";
+"cardAntigravityAgySignInCheck" = "Antigravity CLI がサインインしていない場合は、設定のアカウントの行にあるサインインで Antigravity CLI 自身のサインインが始まります。";
+"cardAntigravityAgySignInOpen" = "設定を開く";
+"cardAntigravityAgySignInRemoved" = "各コンピュータで使う Antigravity アカウントは 1 つになったため、Infinitary はこのコンピュータのほかのアカウントを削除しました。";
+"cardAntigravityAgySignInRemovedThere" = "各コンピュータで使う Antigravity アカウントは 1 つになったため、Infinitary はそのコンピュータのほかのアカウントを削除しました。";
+"cardAntigravityAgySignInTitle" = "Antigravity は Antigravity CLI 自身のサインインを使うようになりました";
 "cardAntigravityOwnFolderBody" = "各 Antigravity アカウントは、ターミナルとは別の専用フォルダを持つようになりました。%1$@ はまだターミナルの Antigravity サインインを使っています。";
 "cardAntigravityOwnFolderBodyThere" = "各 Antigravity アカウントは、ターミナルとは別の専用フォルダを持つようになりました。%2$@の %1$@ はまだそのコンピュータのターミナルの Antigravity サインインを使っています。";
 "cardAntigravityOwnFolderKeeps" = "一度サインインすると、%1$@ は専用フォルダに移ります。ターミナルの Antigravity サインインはそのまま残ります。";

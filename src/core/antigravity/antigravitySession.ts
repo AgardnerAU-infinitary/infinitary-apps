@@ -1,9 +1,11 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { ShellAuditBody } from "@shared/auditEvents";
 import type { CutOff } from "@shared/authFailure";
 import type { FmUsage } from "@shared/events";
 import * as m from "@shared/i18n/messages.generated";
+import { keepsOneAccount } from "@shared/providers";
 import type { Reasoning } from "@shared/reasoning";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
@@ -45,7 +47,9 @@ import { resolveAgyExecutable } from "./agyExecutable";
 import {
   applyAntigravityLink,
   buildAgyFolderLaunch,
+  dropAgyOwnSignInLink,
   hasAntigravityTokenFile,
+  linkAgyOwnSignIn,
   unlinkAntigravityToken,
 } from "./antigravityFolder";
 import { antigravityCrewHome } from "./antigravityHomes";
@@ -489,6 +493,7 @@ export class AntigravitySession implements ModelSession {
         : undefined;
     let launch = found;
     let launchEnv = env;
+    let ownSignInLink: string | undefined;
     if (accountGeminiDir) {
       if (!hasAntigravityTokenFile(accountGeminiDir)) throw signedOut();
       const crewHome = await antigravityCrewHome(this.recordDir);
@@ -504,15 +509,30 @@ export class AntigravitySession implements ModelSession {
       launchEnv = built.env;
     } else {
       const crewHome = await antigravityCrewHome(this.recordDir);
-      unlinkAntigravityToken(crewHome);
+      // On agy's own sign-in: a link to an account folder from before, or a
+      // token agy's fallback wrote into the task's folder, goes first.
+      if (keepsOneAccount(ANTIGRAVITY_PROVIDER_ID)) {
+        linkAgyOwnSignIn(crewHome, env);
+        ownSignInLink = crewHome;
+      } else unlinkAntigravityToken(crewHome);
       launch = { ...found, args: [...found.args, "--gemini-dir", crewHome] };
     }
-    const acp = new AcpConnection(
-      { ...launch, cwd: this.spec.cwd, env: launchEnv },
-      (method, params) => this.answerRequest(method, params),
-    );
+    if (ownSignInLink)
+      programsOnLink.set(ownSignInLink, (programsOnLink.get(ownSignInLink) ?? 0) + 1);
+    let acp: AcpConnection;
+    try {
+      acp = new AcpConnection({ ...launch, cwd: this.spec.cwd, env: launchEnv }, (method, params) =>
+        this.answerRequest(method, params),
+      );
+    } catch (caught) {
+      if (ownSignInLink) releaseLink(ownSignInLink);
+      throw caught;
+    }
     acp.onNotification((method, params) => this.onNotification(acp, method, params));
-    acp.onExit(() => this.onExit(acp));
+    acp.onExit(() => {
+      this.onExit(acp);
+      if (ownSignInLink) releaseLink(ownSignInLink);
+    });
     this.startup = { acp, models: new Map(), levels: new Map() };
     try {
       return await this.handshake(acp);
@@ -1193,6 +1213,24 @@ export class AntigravitySession implements ModelSession {
 /** A turn's cut, read fresh: an abort can arrive while the turn awaits its answer. */
 function cutOf(turn: Running): string | undefined {
   return (turn as { cancel?: { cut?: string } }).cancel?.cut;
+}
+
+/**
+ * How many programs now run in each task folder linked to agy's own token
+ * (`linkAgyOwnSignIn`). Every session of a task shares that folder, and a
+ * renewal starts the next session's program before the last one has exited,
+ * so the link goes only when the last program on it ends.
+ */
+const programsOnLink = new Map<string, number>();
+
+function releaseLink(folder: string): void {
+  const left = (programsOnLink.get(folder) ?? 1) - 1;
+  if (left > 0) {
+    programsOnLink.set(folder, left);
+    return;
+  }
+  programsOnLink.delete(folder);
+  dropAgyOwnSignInLink(folder);
 }
 
 function signedOut(): AntigravityRefusal {

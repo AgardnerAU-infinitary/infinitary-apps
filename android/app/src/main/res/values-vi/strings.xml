@@ -44,7 +44,7 @@
     <string name="accountsAntigravityWarningCrewOnly">Chỉ các thủy thủ chạy trên Antigravity, mỗi người nhận trọn một nhiệm vụ, đúng như câu trả lời của Google trên trình theo dõi vấn đề của họ cho phép. Thuyền phó của bạn chạy trên một gói đăng ký khác.</string>
     <string name="accountsAntigravityWarningFaq">Câu hỏi thường gặp của Google cũng nêu giống như điều khoản.</string>
     <string name="accountsAntigravityWarningRuns">Các thủy thủ chạy trên các mô hình Gemini trong gói của bạn, thông qua Antigravity trên %1$s và tài khoản đăng nhập Google của chính bạn.</string>
-    <string name="accountsAntigravityWarningSignIn">Chương trình của chính Google thực hiện việc đăng nhập, và Infinitary không bao giờ thấy mật khẩu hay mã thông báo của bạn.</string>
+    <string name="accountsAntigravityWarningSignIn">Infinitary dùng tài khoản Google mà Antigravity CLI đang đăng nhập và không lưu đăng nhập riêng nào, nên không bao giờ thấy mật khẩu hay mã thông báo của bạn.</string>
     <string name="accountsAntigravityWarningSuspend">Nếu Google cho rằng một cách sử dụng vi phạm điều khoản, họ có thể tạm ngưng quyền truy cập Antigravity của bạn và bạn có thể khiếu nại. Tài khoản Google của bạn không bị ảnh hưởng.</string>
     <string name="accountsAntigravityWarningTitle">Dùng gói Google AI của bạn</string>
     <string name="accountsArrivalAway">%1$s đang ngoài tầm với. Quá trình đăng nhập sẽ bắt đầu khi máy tính này quay lại.</string>
@@ -62,6 +62,7 @@
     <string name="accountsComingSoonNote">sắp có</string>
     <string name="accountsConnectAddAnother">Thêm một tài khoản %1$s khác</string>
     <string name="accountsConnectAddressCopied">Đã sao chép địa chỉ.</string>
+    <string name="accountsConnectAntigravityAgySignIn">Antigravity dùng đăng nhập của Antigravity CLI trên %1$s</string>
     <string name="accountsConnectAntigravityLoginThere">Antigravity dùng tài khoản đăng nhập ở đó</string>
     <string name="accountsConnectBrowser">Đăng nhập bằng trình duyệt của bạn</string>
     <string name="accountsConnectCancel">Hủy</string>
@@ -683,6 +684,13 @@
     <plurals name="cardAnswersToAnswer">
         <item quantity="other">Còn %1$s mục cần trả lời</item>
     </plurals>
+    <string name="cardAntigravityAgySignInBody">Google đã yêu cầu Infinitary dùng đăng nhập mà Antigravity CLI tự giữ. %1$s giờ chạy trên đăng nhập đó, và Infinitary đã xóa các đăng nhập Antigravity mà nó từng lưu.</string>
+    <string name="cardAntigravityAgySignInBodyThere">Google đã yêu cầu Infinitary dùng đăng nhập mà Antigravity CLI tự giữ. %1$s %2$s giờ chạy trên đăng nhập Antigravity CLI của máy tính đó, và Infinitary đã xóa các đăng nhập Antigravity mà nó từng lưu ở đó.</string>
+    <string name="cardAntigravityAgySignInCheck">Nếu Antigravity CLI chưa đăng nhập, nút Đăng nhập trên hàng của tài khoản trong Cài đặt sẽ bắt đầu đăng nhập riêng của nó.</string>
+    <string name="cardAntigravityAgySignInOpen">Mở Cài đặt</string>
+    <string name="cardAntigravityAgySignInRemoved">Giờ mỗi máy tính chỉ chạy một tài khoản Antigravity, nên Infinitary đã gỡ các tài khoản khác trên máy tính này.</string>
+    <string name="cardAntigravityAgySignInRemovedThere">Giờ mỗi máy tính chỉ chạy một tài khoản Antigravity, nên Infinitary đã gỡ các tài khoản khác trên máy tính đó.</string>
+    <string name="cardAntigravityAgySignInTitle">Antigravity giờ dùng đăng nhập riêng của Antigravity CLI</string>
     <string name="cardAntigravityOwnFolderBody">Mỗi tài khoản Antigravity giờ có thư mục riêng, tách biệt với Terminal của bạn. %1$s vẫn đang dùng đăng nhập Antigravity mà Terminal của bạn sử dụng.</string>
     <string name="cardAntigravityOwnFolderBodyThere">Mỗi tài khoản Antigravity giờ có thư mục riêng, tách biệt với Terminal của bạn. %1$s %2$s vẫn đang dùng đăng nhập Antigravity mà Terminal trên máy tính đó sử dụng.</string>
     <string name="cardAntigravityOwnFolderKeeps">Đăng nhập một lần và %1$s sẽ chuyển sang thư mục riêng của nó. Đăng nhập Antigravity của Terminal vẫn giữ nguyên.</string>

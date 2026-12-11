@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "f87bb8fc09cdf743"
+    "d608133600d87806"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -125,19 +125,16 @@ Antigravity 앱이나 IDE는 있지만 Antigravity CLI가 없는 Mac에서는 �
 
 페어링한 작업 컴퓨터도 자체 Antigravity 설치와 Google 로그인을 사용할 수 있습니다.
 두 컴퓨터를 업데이트한 뒤 해당 컴퓨터의 계정 추가 항목에서 **Antigravity**를 선택하세요.
-홈 컴퓨터에서 Google 링크를 열고 설정에 코드를 붙여 넣으면 작업 컴퓨터의 자체 폴더에 그 계정이 로그인돼요.
-작업 컴퓨터의 Google 계정을 바꾸려면 해당 계정 메뉴에서 **다른 Google 계정으로 로그인**을 고르세요. 그 계정의 자체 폴더로 로그인하고, 그 컴퓨터 터미널의 Antigravity는 그대로 둬요.
 로그인하기 전에 Infinitary가 Google 약관의 내용을 보여 줘요: 약관은 다른 앱이 Antigravity를 바꾸지 않고 실행하는 것을 허용하고, 그 위에서는 선원만 실행되며, Google이 어떤 사용이 약관을 어긴다고 판단하면 Antigravity 접근을 정지할 수 있으며, 이에 이의를 제기할 수 있어요.
-Antigravity의 자체 Google 로그인이 각 계정을 터미널의 Antigravity 로그인과 분리된 Infinitary 내부 전용 폴더에 로그인시키므로, Infinitary는 비밀번호나 토큰을 절대 보지 못해요.
-여러 Antigravity 계정을 연결할 수 있으며 각 계정은 본인 소유의 Google AI 요금제여야 해요. 각 행에는 요금제 등급과 직접 붙인 이름만 표시되며 Google 주소는 표시되지 않아요.
-컴퓨터마다 한 번에 하나의 Antigravity 계정만 활성 상태가 되며, Infinitary가 저절로 계정을 바꾸지 않아요.
-컴퓨터에 계정이 두 개 이상 있으면 설정의 **지능**가 이를 **한 번에 하나**라고 표시된 하나의 그룹으로 보여 주고, 사용 중인 계정 옆에는 켜진 점이, 다른 계정에는 **비활성**이 표시돼요.
-바꾸려면 다른 계정의 점을 누르거나 그 메뉴에서 **활성화**를 고른 뒤 확인하고, 활성 계정의 사용 한도가 다 찼을 때 뜨는 전환 카드를 클릭해도 돼요.
-기존 Antigravity 계정은 Infinitary가 띄우는 카드에서 한 번 더 로그인할 때까지 터미널의 로그인을 계속 써요.
-Infinitary는 시작할 때, 몇 시간마다, 그리고 설정에서 **지능**을 열 때 메시지를 보내지 않고 활성 요금제에서 쓸 수 있는 Gemini 모델을 Antigravity에 물어보므로, Google이 활성 요금제에 추가한 모델이 저절로 나타나요. 다른 Antigravity 행은 메뉴에서 **새 모델 확인**을 고를 때 확인해요.
+Infinitary는 각 컴퓨터에서 Antigravity CLI가 로그인한 Google 계정을 사용하고 자체 로그인을 저장하지 않으므로, 비밀번호나 토큰을 절대 보지 않아요.
+Antigravity CLI가 아직 로그인되어 있지 않으면 **Google로 로그인**이 Antigravity CLI 자체 로그인을 시작해요. Google 링크를 열고 설정에 코드를 붙여 넣으세요. 작업 컴퓨터라면 홈에서 해요.
+컴퓨터마다 Antigravity 계정 하나를 연결하며, 이 계정은 본인의 Google AI 요금제여야 해요. 그 행에는 요금제 등급과 직접 붙인 이름이 표시되고, Google 주소는 표시되지 않아요.
+다른 Google 계정을 쓰려면 그 컴퓨터에서 Antigravity CLI를 그 계정으로 로그인하세요. Infinitary가 그대로 따라가요.
+먼저 그 컴퓨터의 Antigravity 작업을 모두 멈추세요. 실행 중인 Antigravity CLI가 이전 계정을 다시 써 넣을 수 있어요.
+한 컴퓨터에 Antigravity 계정을 둘 이상 연결했다면, Infinitary는 활성 계정을 남기고 나머지는 제거하며, 저장해 두었던 Antigravity 로그인을 삭제하고 카드로 알려 줘요.
+Infinitary는 시작할 때, 몇 시간마다, 그리고 설정에서 **인텔리전스**를 열 때 메시지를 보내지 않고 요금제가 제공하는 Gemini 모델을 Antigravity에 물어보므로, Google이 요금제에 추가한 모델이 저절로 나타나요.
 Antigravity의 Orchestrator 모델은 Antigravity 안에서만 작동해서 제외돼요.
-기존 행에서 다른 Google 계정을 쓰려면 계정 메뉴에서 **다른 Google 계정으로 로그인**을 고르세요. 이 행의 자체 폴더로 로그인하며 터미널의 Antigravity는 그대로 남아요.
-활성 계정의 사용 한도는 선원이 그것으로 일하는 동안 5분마다 읽어요. 다른 Antigravity 계정은 **지능**을 열거나 **새로고침**을 누를 때, 그리고 활성 계정이 소진되었을 때 전환 카드에 여유 있는 계정을 표시할 수 있도록 한 번만 읽어요.
+사용량은 크루가 작업하는 동안 5분마다, 그리고 **인텔리전스**를 열거나 **새로 고침**을 누를 때 읽어요.
 
 ## 요금제의 사용 한도 읽기 {#read-your-plans-allowance}
 

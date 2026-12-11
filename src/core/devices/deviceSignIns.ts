@@ -15,7 +15,7 @@ import {
   isForgeHostName,
 } from "@shared/forges";
 import * as m from "@shared/i18n/messages.generated";
-import { catalogEntry } from "@shared/providers";
+import { catalogEntry, keepsOneAccount } from "@shared/providers";
 import type { SavedResetResult } from "@shared/savedResets";
 import {
   type ComputerSignIns,
@@ -30,6 +30,7 @@ import {
   signInPlace,
 } from "@shared/signIns";
 import { savedUseOn } from "../../shared/accountUseOn";
+import { oneAntigravityRow } from "../antigravity/oneAccount";
 import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
 import { accountWords } from "../codex/savedResets";
 import { FORGE_COMMIT_IDENTITY } from "../connection/cardCompatibility";
@@ -315,6 +316,18 @@ export class DeviceSignIns {
         throw new Error(
           `Update Infinitary on ${words.who} to sign in with GitHub Enterprise there.`,
         );
+      // Antigravity on one account runs on the sign-in agy keeps there, on a
+      // computer of any version (docs/antigravity-client.md, "One account on
+      // agy's own sign-in"): no other Google account, and no second account.
+      if (
+        keepsOneAccount(providerId) &&
+        (another ||
+          (!accountId &&
+            this.said
+              .get(deviceId)
+              ?.signIns?.accounts.some((account) => account.providerId === providerId)))
+      )
+        throw new Error(m.accountsConnectAntigravityAgySignIn({ here: words.who }));
       if (another && !listsChange(this.options.work.version(deviceId)?.changes, SIGN_IN_ANOTHER))
         throw new Error(m.settingsDevicesSignInsAnotherUpdate({ here: words.who }));
       await this.options.work.ask(deviceId, "inf:sign-ins:start", [
@@ -1220,7 +1233,9 @@ export class DeviceSignIns {
   private narrowed(signIns: ComputerSignIns | null): ComputerSignIns | null {
     if (this.projection?.has(signIns)) return this.projection.get(signIns) ?? null;
     const narrowed = narrowServedThere(
-      withoutComingSoon(this.options.laid ? this.options.laid(signIns) : signIns),
+      oneAntigravityRow(
+        withoutComingSoon(this.options.laid ? this.options.laid(signIns) : signIns),
+      ),
       this.options.protectedIds,
     );
     this.projection?.set(signIns, narrowed);

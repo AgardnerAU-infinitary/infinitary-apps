@@ -1,5 +1,5 @@
 import type { ProviderView } from "@shared/providers";
-import { isComingSoonProvider, PROVIDER_CATALOG } from "@shared/providers";
+import { isComingSoonProvider, keepsOneAccount, PROVIDER_CATALOG } from "@shared/providers";
 import { comingSoonUnavailable } from "../models/piAccountLists";
 import type { AccountVault } from "../pi/accountVault";
 import type { AccountBackend } from "./accountBackend";
@@ -76,6 +76,7 @@ export function buildProviderViews(sources: ProviderViewSources): ProviderView[]
       ...(connected ? { activeAuthType: "oauth" as const } : {}),
       // Subscriptions bill by plan window, not per token (D-18).
       billedPerToken: false,
+      ...(keepsOneAccount(entry.id) ? { oneAccount: true as const } : {}),
     });
   }
   return views;

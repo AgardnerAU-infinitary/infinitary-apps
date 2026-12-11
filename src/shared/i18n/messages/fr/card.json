@@ -33,6 +33,13 @@
     "many": "{count} à répondre",
     "other": "{count} à répondre"
   },
+  "cardAntigravityAgySignInBody": "Google a demandé qu’Infinitary utilise la connexion qu’Antigravity CLI garde pour lui-même. {account} fonctionne désormais avec cette connexion, et Infinitary a supprimé les connexions Antigravity qu’il avait enregistrées.",
+  "cardAntigravityAgySignInBodyThere": "Google a demandé qu’Infinitary utilise la connexion qu’Antigravity CLI garde pour lui-même. {account} {where} fonctionne désormais avec la connexion Antigravity CLI de cet ordinateur, et Infinitary a supprimé les connexions Antigravity qu’il y avait enregistrées.",
+  "cardAntigravityAgySignInCheck": "Si Antigravity CLI n’est pas connecté, Se connecter sur la ligne du compte dans les Réglages lance sa propre connexion.",
+  "cardAntigravityAgySignInOpen": "Ouvrir les réglages",
+  "cardAntigravityAgySignInRemoved": "Chaque ordinateur utilise désormais un seul compte Antigravity, donc Infinitary a retiré les autres sur cet ordinateur.",
+  "cardAntigravityAgySignInRemovedThere": "Chaque ordinateur utilise désormais un seul compte Antigravity, donc Infinitary a retiré les autres sur cet ordinateur-là.",
+  "cardAntigravityAgySignInTitle": "Antigravity utilise désormais la connexion propre d’Antigravity CLI",
   "cardAntigravityOwnFolderBody": "Chaque compte Antigravity dispose désormais de son propre dossier, distinct de votre Terminal. {account} utilise encore la connexion Antigravity de votre Terminal.",
   "cardAntigravityOwnFolderBodyThere": "Chaque compte Antigravity dispose désormais de son propre dossier, distinct de votre Terminal. {account} {where} utilise encore la connexion Antigravity du Terminal de cet ordinateur.",
   "cardAntigravityOwnFolderKeeps": "Connectez-vous une fois et {account} passera dans son propre dossier. La connexion Antigravity de votre Terminal reste inchangée.",

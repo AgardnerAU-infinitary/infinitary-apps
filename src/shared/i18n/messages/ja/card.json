@@ -27,6 +27,13 @@
     "plural": "count",
     "other": "未回答 {count}件"
   },
+  "cardAntigravityAgySignInBody": "Google から、Infinitary は Antigravity CLI が自分で保持するサインインを使うよう求められました。{account} はそのサインインで動くようになり、Infinitary は保存していた Antigravity のサインインを削除しました。",
+  "cardAntigravityAgySignInBodyThere": "Google から、Infinitary は Antigravity CLI が自分で保持するサインインを使うよう求められました。{where}の {account} はそのコンピュータの Antigravity CLI のサインインで動くようになり、Infinitary はそこに保存していた Antigravity のサインインを削除しました。",
+  "cardAntigravityAgySignInCheck": "Antigravity CLI がサインインしていない場合は、設定のアカウントの行にあるサインインで Antigravity CLI 自身のサインインが始まります。",
+  "cardAntigravityAgySignInOpen": "設定を開く",
+  "cardAntigravityAgySignInRemoved": "各コンピュータで使う Antigravity アカウントは 1 つになったため、Infinitary はこのコンピュータのほかのアカウントを削除しました。",
+  "cardAntigravityAgySignInRemovedThere": "各コンピュータで使う Antigravity アカウントは 1 つになったため、Infinitary はそのコンピュータのほかのアカウントを削除しました。",
+  "cardAntigravityAgySignInTitle": "Antigravity は Antigravity CLI 自身のサインインを使うようになりました",
   "cardAntigravityOwnFolderBody": "各 Antigravity アカウントは、ターミナルとは別の専用フォルダを持つようになりました。{account} はまだターミナルの Antigravity サインインを使っています。",
   "cardAntigravityOwnFolderBodyThere": "各 Antigravity アカウントは、ターミナルとは別の専用フォルダを持つようになりました。{where}の {account} はまだそのコンピュータのターミナルの Antigravity サインインを使っています。",
   "cardAntigravityOwnFolderKeeps": "一度サインインすると、{account} は専用フォルダに移ります。ターミナルの Antigravity サインインはそのまま残ります。",

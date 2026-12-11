@@ -14,7 +14,7 @@ import { seedTask } from "../../src/core/tasks/seedTask";
 import { ANTIGRAVITY_PROVIDER_ID } from "../../src/shared/antigravity";
 import { deviceSetupTitle } from "../../src/shared/deviceSetup";
 import * as m from "../../src/shared/i18n/messages.generated";
-import { runComingSoonProviders } from "../../src/shared/providers";
+import { runAntigravityMultiAccount, runComingSoonProviders } from "../../src/shared/providers";
 import { signInPlace } from "../../src/shared/signIns";
 import { claimedPort } from "../helpers/claimedPort";
 import { startPlacedHome } from "../helpers/placedHome";
@@ -38,6 +38,7 @@ test.afterEach(endRunWork);
 // Antigravity, which is off for now for everyone, as the launched app and the
 // `work` processes do through ANTIGRAVITY_ON.
 runComingSoonProviders(true);
+runAntigravityMultiAccount(true);
 
 // Approved Antigravity work-computer plan + INF-9071 part 2 (per-account folders):
 // a new Antigravity account on a paired computer signs into its own folder by

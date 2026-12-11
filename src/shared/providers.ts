@@ -63,6 +63,14 @@ export const providerViewSchema = z.object({
   connected: z.boolean(),
   activeAuthType: z.enum(["oauth", "api_key"]).optional(),
   billedPerToken: z.boolean(),
+  /**
+   * The provider keeps one account on this computer, on the sign-in its own
+   * program keeps (Antigravity while `antigravityMultiAccount` is off): once
+   * a row is there the chip adds no other, and rows offer no Make active and
+   * no sign-in with another account. A computer built before it
+   * (`provider-one-account.md`) sends none.
+   */
+  oneAccount: z.literal(true).optional(),
 });
 export type ProviderView = z.infer<typeof providerViewSchema>;
 
@@ -343,6 +351,34 @@ let comingSoonRuns = false;
  */
 export function runComingSoonProviders(on: boolean): void {
   comingSoonRuns = on;
+}
+
+let antigravityMultiAccountRuns = false;
+
+/**
+ * Whether Antigravity may hold more than one account on a computer, each
+ * with a sign-in Infinitary saves in a folder of its own (docs/antigravity-client.md,
+ * "One account on agy's own sign-in"). Off in every build: Google asked that
+ * the integration use the sign-in the agy program keeps and that Infinitary
+ * manage no sign-in of its own (docs/architecture.md §16.1). The
+ * per-account folder, second-account and Make active code stays behind it
+ * for a later answer, and stays tested: every test process turns it on
+ * (tests/helpers/antigravityMultiAccountRuns.ts), and an unpackaged run's
+ * core when a journey names it (`readStandIns`). A packaged app never
+ * turns it on. The window never reads it: it reads `ProviderView.oneAccount`.
+ */
+export function antigravityMultiAccount(): boolean {
+  return antigravityMultiAccountRuns;
+}
+
+/** Turns the multi-account path on in a test process, or off again for a test of the off state. */
+export function runAntigravityMultiAccount(on: boolean): void {
+  antigravityMultiAccountRuns = on;
+}
+
+/** Whether this build keeps the provider to one account on its program's own sign-in. */
+export function keepsOneAccount(providerId: string): boolean {
+  return providerId === ANTIGRAVITY_PROVIDER_ID && !antigravityMultiAccountRuns;
 }
 
 /** Whether a provider is in the catalog but off for now, greyed out as coming soon. */

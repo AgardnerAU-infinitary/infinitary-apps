@@ -27,6 +27,13 @@
     "plural": "count",
     "other": "待回答 {count} 項"
   },
+  "cardAntigravityAgySignInBody": "Google 要求 Infinitary 使用 Antigravity CLI 自己保存的登入。{account} 現在使用該登入執行，Infinitary 已刪除它先前儲存的 Antigravity 登入。",
+  "cardAntigravityAgySignInBodyThere": "Google 要求 Infinitary 使用 Antigravity CLI 自己保存的登入。{where}的 {account} 現在使用那台電腦上 Antigravity CLI 的登入執行，Infinitary 已刪除先前在那裡儲存的 Antigravity 登入。",
+  "cardAntigravityAgySignInCheck": "如果 Antigravity CLI 未登入，在設定中該帳號那一列點登入，會啟動它自己的登入。",
+  "cardAntigravityAgySignInOpen": "開啟設定",
+  "cardAntigravityAgySignInRemoved": "現在每台電腦只執行一個 Antigravity 帳號，所以 Infinitary 移除了這台電腦上的其他帳號。",
+  "cardAntigravityAgySignInRemovedThere": "現在每台電腦只執行一個 Antigravity 帳號，所以 Infinitary 移除了那台電腦上的其他帳號。",
+  "cardAntigravityAgySignInTitle": "Antigravity 現在使用 Antigravity CLI 自己的登入",
   "cardAntigravityOwnFolderBody": "每個 Antigravity 帳號現在都有獨立於終端機的專用資料夾。{account} 仍在使用終端機的 Antigravity 登入。",
   "cardAntigravityOwnFolderBodyThere": "每個 Antigravity 帳號現在都有獨立於終端機的專用資料夾。{where}的 {account} 仍在使用那台電腦終端機的 Antigravity 登入。",
   "cardAntigravityOwnFolderKeeps": "登入一次，{account} 就會移入自己的資料夾。終端機的 Antigravity 登入維持不變。",
