@@ -20,7 +20,7 @@ The captain's phone principles hold on both phone apps (`docs/principles.md`):
 
 ### Approved exceptions
 
-Each feature the captain approved for the iPhone beyond the desktop has an Android form, built in Phase 3:
+Each feature the captain approved for the iPhone beyond the desktop has an Android form, built in Phase 3, except the sample, which Phase 1 builds so Play's reviewers can see the app without a computer:
 
 | iPhone | Android |
 | --- | --- |
@@ -33,9 +33,9 @@ Each feature the captain approved for the iPhone beyond the desktop has an Andro
 | Phase | What it builds | Where people get it | Gate |
 | --- | --- | --- | --- |
 | 0 · Foundations | The desktop recognises an Android phone; the phone generators write the Android app's files; the Android lane in CI; these rules; an answer on issue #201 | Nowhere yet | A bare app builds, runs its logic tests and takes its pictures in CI |
-| 1 · MVP | Joining by camera code, pasted link, `infinitary://join` and nearby computers; Home cards with answers, replies, threads and drafts; Tasks, Activity, Stop, Steer and Continue, and the project filter; the message box with photos; the crew scene; 11 languages, themes, color themes and text size; Settings basics; compact and wide layouts and a hardware keyboard | Google Play's internal track, then a closed test | Every ledger part Phase 1 owns has a passing emulator journey, the emulator tiers hold their scene levels, Play's pre-launch report shows no crash or ANR, and an install from the internal track joins a computer |
+| 1 · MVP | Joining by camera code, pasted link, `infinitary://join` and nearby computers; Home cards with answers, replies, threads and drafts; Tasks, Activity, Stop, Steer and Continue, and the project filter; the message box with photos; the crew scene; 11 languages, themes, color themes and text size; Settings basics; compact and wide layouts and a hardware keyboard; the sample | Google Play's internal track, then a closed test | Every ledger part Phase 1 owns has a passing emulator journey, the emulator tiers hold their scene levels, Play's pre-launch report shows no crash or ANR, and an install from the internal track joins a computer |
 | 2 · Away from the computer | Card alerts through Firebase Cloud Messaging, sealed end to end; several computers; joining by address over SSH; Tailscale inside the app; panels, files on cards, take over and secrets approvals; Google in Settings; updating the computer | The closed test | Alerts arrive on an emulator held idle in Doze, and the relay sees only sealed bytes |
-| 3 · Parity | The approved exceptions; every Settings page; tablets, foldables and stylus; the Play listing in 11 languages | Google Play production, on the captain's ask | Every part in `PHONE_PARTS` has an Android journey and the parity ledger is empty; "The two phone apps stay equal" takes effect |
+| 3 · Parity | The widget and app shortcuts; every Settings page; tablets, foldables and stylus; the Play listing in 11 languages | Google Play production, on the captain's ask | Every part in `PHONE_PARTS` has an Android journey and the parity ledger is empty; "The two phone apps stay equal" takes effect |
 
 Phase 2 and Phase 3 each start with a plan of their own, which the captain approves before its building starts.
 The crew builds Phase 0 and Phase 1; outside contributors take later parts the crew lists as open for them (the captain's community answer on INF-10335).
@@ -65,6 +65,17 @@ The join keeps the iPhone's order: a pinned `GET /connection` that must answer 4
 Every request rides TLS 1.3 through OkHttp with the app's own trust manager, which accepts only the computer key pinned in the link, and its own key manager, which presents the phone's certificate.
 The phone's P-256 key is made once in Android Keystore, in StrongBox where the phone has it and its trusted environment otherwise, and the phone names its system `android` when it joins.
 The joined computer is saved in the app's no-backup folder, so a backup or a move to a new phone never carries it along.
+
+### The sample
+
+The first screen says the app works with Infinitary on a computer, links the downloads page, and offers **Look around a sample**, which opens a made-up computer, as on the iPhone (`docs/ios.md`, "The sample").
+`PhoneSampleHome` in the kit answers the same connection a joined computer answers, in this process, through a `PhoneSocket` that stands in for the pinned WebSocket; the app's own views draw its cards, tasks and Activity.
+Its words are the catalog's `phoneSample*` messages in the phone's language, its data is the iPhone's three cards and four tasks, and it dials nothing and keeps nothing: no key in Android Keystore, no saved computer and no notification ask.
+Answering a card takes it off the stack and moves its task to Done; a reply under a card joins its thread; a message to the first mate gets one fixed reply saying it stayed on the phone; a started task's Crewmate tab reads an empty session; any other ask is refused with a line saying the sample cannot do it.
+A line under the bar says it is a sample with **Leave the sample**, Settings' Your computer row reads Sample computer · Sample, and Your computer shows only the sample with the same control, which has focus as the page opens from a keyboard, while Enter or Space on the sheet itself leaves after a tap has put the phone in touch mode; leaving, or joining a computer, returns to the first screen, and opening it again starts over.
+The first screen itself holds focus as it opens, so a hardware keyboard's first Tab rings the downloads link, then the two ways in and the sample row.
+Play's reviewers open the sample from the first screen, since the app needs no sign-in.
+The `sample` part (`SampleJourney`) drives it from the first screen, by keys, through a message, a card, Tasks, a refused move, a task's Crewmate tab, Activity, Settings and both ways out; it reads the downloads link's address without visiting the site.
 
 ### Home
 
@@ -307,7 +318,7 @@ The ledger is empty when every row names a journey, which is the Phase 3 gate.
 | `google` | `testGoogleSignInAndOut` | Phase 2 |
 | `settings-pages` | `testSettingsPages` | Phase 3 |
 | `languages` | `testLanguages` | Phase 1 |
-| `sample` | `testSample` | Phase 3 |
+| `sample` | `testSample` | `SampleJourney` |
 | `panels-files` | `testPanelFiles` | Phase 2 |
 | `panels` | `testPanelsTab` | Phase 2 |
 | `fold` | `testLayoutFollowsTheFold` | Phase 3 |

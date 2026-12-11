@@ -22,8 +22,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * What the app shows and holds: the joining screen until a computer is joined, its session once one is, and the removed
- * screen once the computer forgets this phone. Used on the main thread.
+ * What the app shows and holds: the joining screen until a computer is joined, its session once one is, the sample's
+ * while it shows, and the removed screen once the computer forgets this phone. Used on the main thread.
  */
 class PhoneHome(private val context: Context, private val scope: CoroutineScope, private val appVersion: String?) {
     sealed interface Screen {
@@ -69,8 +69,31 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
     /** The network changed: while the app is on screen, the session looks again at once. */
     fun networkChanged() = onScreen.networkChanged()
 
-    /** A code scanned, a link pasted or an `infinitary://join` link opened: read it, and wait for the person's Join. */
+    /**
+     * The first screen's Look around a sample (docs/android.md, "The sample"): made-up work the app's own views draw. It
+     * keeps nothing, so a relaunch shows the first screen again, and opening it again starts over.
+     */
+    fun openSample() {
+        if (_screen.value != Screen.Join || _joining.value) return
+        _offer.value = null; _problem.value = null
+        val session = PhoneSession.sample(scope)
+        _screen.value = Screen.Joined(session)
+        if (foreground) session.start()
+    }
+
+    /** Leaving returns to the first screen; the sample's answers and messages go with it. */
+    fun leaveSample() {
+        val session = (_screen.value as? Screen.Joined)?.session?.takeIf { it.isSample } ?: return
+        session.stop()
+        _screen.value = Screen.Join
+    }
+
+    /**
+     * A code scanned, a link pasted or an `infinitary://join` link opened: read it, and wait for the person's Join. A link
+     * opened while the sample shows leaves it, so the first screen asks the Join.
+     */
     fun offer(text: String) {
+        leaveSample()
         _problem.value = null
         try {
             _offer.value = JoinLink.parse(text)

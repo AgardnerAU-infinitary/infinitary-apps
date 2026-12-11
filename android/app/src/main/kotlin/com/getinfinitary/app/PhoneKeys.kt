@@ -54,7 +54,7 @@ class PhoneKeys(private val context: Context) : PhoneIdentity {
         KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, STORE).apply { initialize(spec) }.generateKeyPair()
     }
 
-    private companion object {
+    internal companion object {
         const val STORE = "AndroidKeyStore"
         const val ALIAS = "infinitary-phone"
     }

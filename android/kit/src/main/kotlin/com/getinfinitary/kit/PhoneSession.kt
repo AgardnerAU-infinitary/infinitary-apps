@@ -75,7 +75,12 @@ class PhoneSession(
     private val wall: () -> Long = System::currentTimeMillis,
     private val random: () -> Double = { Random.nextDouble(1.0, 1.25) },
     private val decoding: CoroutineDispatcher = Dispatchers.Default,
+    /** The made-up computer the first screen offers (`PhoneSampleHome`): its connection is answered on this phone. */
+    private val sampleHome: PhoneSampleHome? = null,
 ) {
+    /** Whether this is the sample rather than a joined computer. */
+    val isSample: Boolean get() = sampleHome != null
+
     private val _mac = MutableStateFlow(mac)
     val mac: StateFlow<JoinedMac> = _mac.asStateFlow()
     /** Called whenever the saved computer changes: its name, addresses or home number. */
@@ -318,6 +323,7 @@ class PhoneSession(
      * longer lists (401) mean this phone was removed.
      */
     private suspend fun dial(addresses: List<String>, current: Int): Pair<String, PhoneSocket>? {
+        sampleHome?.let { return it.address to it.connect() }
         if (addresses.isEmpty()) return null
         val outcome = Channel<Pair<String, Result<PhoneSocket>>>(Channel.UNLIMITED)
         val attempts = addresses.map { address ->
@@ -1071,6 +1077,13 @@ class PhoneSession(
 
 
     companion object {
+        /**
+         * The sample: every read and change goes to a home on this phone, so the app's own views draw it, and nothing
+         * dials a computer or uses this phone's key.
+         */
+        fun sample(scope: CoroutineScope, home: PhoneSampleHome = PhoneSampleHome()): PhoneSession =
+            PhoneSession(home.mac, { throw PhoneError.Unavailable }, scope, sampleHome = home)
+
         /** Two missed heartbeats: In reach may stay this long on a quiet connection. */
         const val PATIENCE_MS = 20_000L
         /** How long the phone waits on an answer before the silence counts, while a greeting or read is out. */

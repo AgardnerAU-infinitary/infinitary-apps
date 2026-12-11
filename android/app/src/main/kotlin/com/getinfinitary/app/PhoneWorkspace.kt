@@ -231,7 +231,8 @@ fun PhoneWorkspace(
 
         Column(Modifier.fillMaxSize().hazeSource(haze).safeDrawingPadding()) {
             Spacer(Modifier.height(TOP_BAR))
-            ReachLine(session, reach) { sheet = PhoneSheet.Computer }
+            // The sample says so on the same line, with Leave the sample beside it.
+            if (session.isSample) SampleLine(home::leaveSample) else ReachLine(session, reach) { sheet = PhoneSheet.Computer }
             FocusRow(session, focus) { sheet = PhoneSheet.Filter }
             if (wide) {
                 Row(Modifier.weight(1f).fillMaxWidth()) {
