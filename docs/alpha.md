@@ -27,6 +27,7 @@ Historical download URLs stay available; the readers retain their exact-version 
 
 ## Update channels
 
+Every app update design follows the home-first rule (`docs/principles.md`, "The home computer updates first (captain, 2026-12-11)").
 `src/core/update/macUpdates.ts` owns the saved subscription, logical-version ordering and consent.
 `src/main/host/macUpdates.ts` owns `electron-updater` and Electron's native signed replacement.
 The host enables native replacement only for an installed release Mac, not a development or hermetic source run.

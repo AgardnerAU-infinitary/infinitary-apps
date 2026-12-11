@@ -215,3 +215,11 @@ The captain's answer on INF-10335's Android plan: "Every phone change edits both
 It takes effect at the Phase 3 gate, when every part of the iPhone's check has an Android journey and the parity ledger is empty ([Phases](android.md#phases)).
 From then on, a change to what either phone app does edits the iOS app and the Android app in the same change, with each app's own checks.
 Until then, a phone change that the Android app does not yet carry adds or keeps its line in the parity ledger, and the phase that owns it builds it.
+
+## The home computer updates first (captain, 2026-12-11)
+
+The captain's words: "we always let home update first (requires a click), and home then make other machines catch up... don't let each individual machine decide their own update automatically because that would cause a lot of inconsistencies and potential breakage".
+Every app update design lets the home computer update first, and that update starts only on a click.
+Once the home runs the new version, the home makes every other computer, and the app open on it, catch up to that version.
+No computer or app decides or starts its own update.
+Each machine choosing its own update on its own would leave copies on different versions, and those splits break things.
