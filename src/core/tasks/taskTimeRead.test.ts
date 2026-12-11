@@ -7,6 +7,7 @@ import { CardService } from "../orchestrator/cardService";
 import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
 import type { MergeAuthorization } from "../storage/taskRecordTypes";
+import { condenseActivity } from "./recordActivity";
 import { seedTask } from "./seedTask";
 import { TaskService } from "./taskService";
 import { taskTimeFrom } from "./taskTimeRead";
@@ -441,5 +442,67 @@ describe("a task's time, read from its records", () => {
     });
     expect(minutesOf(time, "waiting-in-line")).toEqual([]);
     expect(minutesOf(time, "nothing-recorded")).toEqual([[0, 20]]);
+  });
+
+  // The plan for outside request #457, part heavy-runs-kept: a run that ended
+  // is kept on its task as timeline evidence, never an Activity row, and the
+  // read takes it into Checks while it ran and Waiting in line while it waited.
+  it("reads a heavy run kept after it ended, once, though its line answered it twice, and never as Activity", () => {
+    const { tasks, setClock } = world();
+    setClock(0);
+    seedTask(tasks, {
+      id: "soundings",
+      title: "Take the soundings",
+      intent: { goal: "Take the soundings.", userWords: "Take the soundings for me." },
+      status: "idle",
+    });
+    const run = {
+      id: "5d2c1b0a-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+      computer: "mac-mini",
+      how: "released" as const,
+      demand: { cpu: 2, memoryBytes: 2 * 1024 ** 3 },
+      peakBytes: 900 * 1024 ** 2,
+      readings: 450,
+      joined: at(10),
+      admitted: at(25),
+      ended: at(40),
+    };
+    setClock(41);
+    expect(tasks.keepLoadRuns([{ taskId: "soundings", run }])).toEqual([run.id]);
+    // The same run answered again, as after a restart before its line heard it was kept.
+    setClock(43);
+    expect(tasks.keepLoadRuns([{ taskId: "soundings", run }])).toEqual([run.id]);
+    // A run for a task this record does not have is answered too, so its line stops sending it.
+    expect(
+      tasks.keepLoadRuns([
+        { taskId: "elsewhere", run: { ...run, id: "6e3d2c1b-0a9f-4b8c-9d7e-6f5a4b3c2d1e" } },
+      ]),
+    ).toEqual(["6e3d2c1b-0a9f-4b8c-9d7e-6f5a4b3c2d1e"]);
+    setClock(60);
+    tasks.close("soundings", { status: "done", reason: "answered", actor: "crewmate" });
+    const record = tasks.get("soundings");
+    if (!record) throw new Error("no record");
+    const events = tasks.timeline("soundings");
+    expect(events.filter((event) => event.data?.heavyRun)).toHaveLength(1);
+    const time = taskTimeFrom({
+      record,
+      events,
+      children: [],
+      observations: [],
+      turns: [],
+      runs: [],
+      runningTurnFrom: null,
+      now: at(90),
+    });
+    expect(minutesOf(time, "checks")).toEqual([[25, 40]]);
+    expect(minutesOf(time, "waiting-in-line")).toEqual([[10, 25]]);
+    expect(minutesOf(time, "nothing-recorded")).toEqual([
+      [0, 10],
+      [40, 60],
+    ]);
+    const activity = condenseActivity(events, (model) => model);
+    // Neither a row nor a line folded under one.
+    const kept = events.find((event) => event.data?.heavyRun);
+    expect(JSON.stringify(activity)).not.toContain(kept?.text);
   });
 });

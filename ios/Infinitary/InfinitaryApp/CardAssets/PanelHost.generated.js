@@ -226731,6 +226731,24 @@ ${FRAME_KEYBOARD_SCRIPT}
   const computerLoadReadingSchema = loadSnapshotSchema.extend({
     status: _enum(["fresh", "unknown"])
   });
+  const LOAD_ENDINGS = ["released", "cancelled", "left", "lapsed", "refused"];
+  const wholeSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const loadEndedRunSchema = object({
+    id: string().uuid(),
+    taskId: string().min(1),
+    how: _enum(LOAD_ENDINGS),
+    demand: loadDemandSchema,
+    /** The highest summed resident memory its readings measured while it ran; absent when none did. */
+    peakBytes: wholeSchema.optional(),
+    /** How many readings measured it running; 0 when none did. */
+    readings: number().int().nonnegative(),
+    /** Milliseconds since it left the line. */
+    endedAgoMs: wholeSchema,
+    /** From joining the line to its admission or, when its wrapper was never told to start it, to its end; absent when its join time was never saved. */
+    waitedMs: wholeSchema.optional(),
+    /** From its admission to its end; absent when its wrapper was never told to start it or its admission time was never saved. */
+    ranMs: wholeSchema.optional()
+  });
   const LOAD_ORDER = "inf:computer:load";
   ({
     [LOAD_ORDER]: {
@@ -226738,9 +226756,21 @@ ${FRAME_KEYBOARD_SCRIPT}
         object({
           overrides: array(string().min(1)),
           moving: array(string().min(1)).optional(),
-          priorities: record(string().min(1), loadPrioritySchema).optional()
+          priorities: record(string().min(1), loadPrioritySchema).optional(),
+          /**
+           * The ended runs the home kept from that computer's earlier answers
+           * (`load-ended-runs.md`), which it then stops answering.
+           */
+          endedKept: array(string().uuid()).optional()
         })
-      ])
+      ]),
+      response: loadSnapshotSchema.extend({
+        /**
+         * Runs that left this computer's line and that no order has named kept
+         * yet; an older home reads past them, and an older computer sends none.
+         */
+        ended: array(loadEndedRunSchema).optional()
+      })
     }
   });
   const stopLabelSchema = string().trim().min(1).max(120);

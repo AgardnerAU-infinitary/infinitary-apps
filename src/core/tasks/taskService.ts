@@ -57,6 +57,7 @@ import {
 import { compactBrief, expandBrief, reportHash } from "./briefReceipt";
 import { admitUnderParent, type ContainerLoop, reopenHeldContainers } from "./containerParents";
 import { CrewFilings, type FileFollowupInput, type FileFollowupResult } from "./crewFilings";
+import { type KeptLoadRun, keepLoadRuns } from "./keptLoadRuns";
 import { ListedTasks } from "./listedTasks";
 import {
   joinWithRepositories,
@@ -1355,6 +1356,14 @@ export class TaskService {
       );
     });
     run();
+  }
+
+  /**
+   * Keeps declared heavy runs that left their lines on their tasks, each
+   * once (`keptLoadRuns.ts`); answers the ids its sender may stop sending.
+   */
+  keepLoadRuns(runs: readonly { taskId: string; run: KeptLoadRun }[]): string[] {
+    return keepLoadRuns(this.writer, runs);
   }
 
   /** Close the record (`recordCloses.ts`). */

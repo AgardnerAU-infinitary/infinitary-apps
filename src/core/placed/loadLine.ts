@@ -12,6 +12,8 @@ import { softHoldWords } from "@shared/holds";
 import {
   LOAD_ORDER,
   type LoadDemand,
+  type LoadEndedRun,
+  type LoadEnding,
   type LoadRun,
   type LoadSnapshot,
   loadDemandSchema,
@@ -28,6 +30,7 @@ import { z } from "zod";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
 import type { JobStop } from "../jobs/jobManager";
 import { hostPlatform } from "../platform";
+import { ENDED_FILE, EndedRuns, type LineEnded, lineEndedOf } from "./loadEnded";
 import { memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses, readReceiptProcess } from "./processResources";
 import { processRoots } from "./processRoots";
@@ -379,6 +382,8 @@ export class LoadLine {
   private table: { rows: ProcessReading[]; at: number } | undefined;
   /** Held claims, each told when the line changes so it can see whether its run did. */
   private readonly listeners = new Set<() => void>();
+  /** Runs that left the line, oldest first, until the home keeps them (`loadEnded.ts`). */
+  private readonly unkept: EndedRuns;
 
   constructor(
     private readonly options: {
@@ -408,6 +413,8 @@ export class LoadLine {
       /** Wall-clock time for journal lines and join times; admission keeps its monotonic clock. */
       wallClock?: () => number;
       journalFile?: string;
+      /** Where the runs that left the line wait for the home to keep them (`ENDED_FILE` beside the holds). */
+      endedFile?: string;
       /** How long a repeated claim waits for its run to change (`CLAIM_HOLD_MS`). */
       claimHoldMs?: number;
       /** Times each pass of its watch for the freeze recorder (`PassSteps.run`), tallied. */
@@ -422,6 +429,7 @@ export class LoadLine {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") this.failure = error;
       this.held = [];
     }
+    this.unkept = new EndedRuns(options.endedFile ?? join(dirname(options.stateFile), ENDED_FILE));
     for (const held of this.held) {
       this.track(held);
       if (held.launch) this.verified.set(held.id, this.now());
@@ -1280,6 +1288,7 @@ export class LoadLine {
           // i18n-exempt: a journal line for reading later, never shown in the window
           "it declares more memory than this computer can ever give one run",
           false,
+          "refused",
         );
     }
     this.leaveForMoves();
@@ -1532,7 +1541,12 @@ export class LoadLine {
    * `keep` holds a leaving waiter's place for `KEPT_PLACE_MS`: only a run whose
    * group or caller ended keeps one, never one that leaves for a move or can never fit.
    */
-  private commit(next: Held[], why = "its process group ended", keep = true): void {
+  private commit(
+    next: Held[],
+    why = "its process group ended",
+    keep = true,
+    ending?: LoadEnding,
+  ): void {
     if (JSON.stringify(next) === JSON.stringify(this.held)) return;
     const now = this.now();
     this.kept = this.kept.filter((place) => place.until > now);
@@ -1541,8 +1555,15 @@ export class LoadLine {
     const temporary = `${this.options.stateFile}.new`;
     writeFileSync(temporary, JSON.stringify(next), { mode: 0o600 });
     renameSync(temporary, this.options.stateFile);
+    const ended: LineEnded[] = [];
     for (const held of this.held) {
       if (next.some((row) => row.id === held.id)) continue;
+      // Read before the bookkeeping below forgets why it left. Only a granted
+      // hold's wrapper was told to start; an admission none collected never ran.
+      const ran = held.state === "running" && this.granted.has(held.id);
+      const how: LoadEnding = this.cancelling.has(held.id)
+        ? "cancelled"
+        : (ending ?? (this.uncollected.has(held.id) ? "lapsed" : ran ? "released" : "left"));
       this.roots.get(held.id)?.();
       this.roots.delete(held.id);
       this.verified.delete(held.id);
@@ -1593,7 +1614,9 @@ export class LoadLine {
         ...peak,
         why: held.state === "waiting" ? `it left the line: ${reason}` : reason,
       });
+      ended.push(lineEndedOf(held, how, ran, peak, this.wallNow()));
     }
+    this.unkept.add(ended);
     this.leftRuns = this.leftRuns.filter((run) => run.until > now);
     this.held = next;
     for (const held of next) if (!this.roots.has(held.id)) this.track(held);
@@ -1629,6 +1652,16 @@ export class LoadLine {
       leader.started !== held.started ||
       leader.exited === true
     );
+  }
+
+  /** The runs that left this line that no home has kept yet (`EndedRuns.read`). */
+  endedRuns(): LoadEndedRun[] {
+    return this.unkept.read(this.wallNow());
+  }
+
+  /** The home kept these ended runs: they leave this line's list for good. */
+  endedKept(ids: readonly string[]): void {
+    this.unkept.kept(ids);
   }
 
   /** Diagnostic only: a failed journal write never changes admission. */
@@ -1730,7 +1763,7 @@ export function loadLargeWords(hold: string, demand: LoadDemand, large: LoadLarg
  */
 export function workLoadLine(
   options: Omit<ConstructorParameters<typeof LoadLine>[0], "overridden" | "moving" | "priority">,
-): { line: LoadLine; answer: (args: unknown) => LoadSnapshot } {
+): { line: LoadLine; answer: (args: unknown) => LoadSnapshot & { ended?: LoadEndedRun[] } } {
   let overrides = new Set<string>();
   let moving = new Set<string>();
   let priorities = new Map<string, number>();
@@ -1750,8 +1783,12 @@ export function workLoadLine(
       // A home without priorities sends none: every task here reads as normal.
       priorities = new Map(Object.entries(request.priorities ?? {}));
       line.prioritiesArrived();
+      // A home that keeps ended runs always sends endedKept, even empty; an older
+      // home sends none and gets none, so they wait for a home that keeps them
+      // instead of riding every two-second answer to it.
+      if (request.endedKept) line.endedKept(request.endedKept);
       line.reconsider();
-      return line.snapshot();
+      return request.endedKept ? { ...line.snapshot(), ended: line.endedRuns() } : line.snapshot();
     },
   };
 }

@@ -696,7 +696,7 @@
     {
       "from": "devices",
       "to": "tasks",
-      "why": "names the tasks on a computer"
+      "why": "names the tasks on a computer and keeps the heavy runs that ended there on their tasks"
     },
     {
       "from": "devices",

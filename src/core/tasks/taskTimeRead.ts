@@ -10,16 +10,18 @@ import {
 } from "@shared/taskTime";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
+import { keptLoadRunInEvent } from "./keptLoadRuns";
 
 /**
  * Everything a task's time is read from (docs/task-record.md, "Where a
  * task's time went"), each from its own owner at the read: the record, its
  * timeline, the tasks under it, its cards' evidence, its crewmate's turns
- * in the kept sessions, and the heavy runs its computer's line holds now.
+ * in the kept sessions, the heavy runs its computer's line holds now, and
+ * the heavy runs that ended, kept on its timeline (`keptLoadRuns.ts`).
  */
 export type TaskTimeSources = {
   record: Pick<TaskRecord, "id" | "createdAt" | "startedAt" | "closedAt" | "delivery" | "activity">;
-  events: readonly Pick<TaskEvent, "at" | "kind" | "data">[];
+  events: readonly Pick<TaskEvent, "at" | "kind" | "data" | "ref">[];
   children: readonly Pick<TaskRecord, "createdAt" | "closedAt" | "shape">[];
   observations: readonly CardObservation[];
   turns: readonly TaskTimeSpan[];
@@ -148,6 +150,28 @@ function runSpans(runs: readonly LoadRun[], now: number): TimeRecordSpan[] {
 }
 
 /**
+ * Heavy runs that left their lines, as their tasks kept them on the home's
+ * clock: waiting from joining to admission, or to the end when never
+ * admitted, then running to the end. A time the line never saved leaves its
+ * stretch out, as Nothing recorded.
+ */
+function keptRunSpans(events: TaskTimeSources["events"]): TimeRecordSpan[] {
+  return events.flatMap((event): TimeRecordSpan[] => {
+    const run = keptLoadRunInEvent(event);
+    if (!run) return [];
+    const waitEnd = run.admitted ?? run.ended;
+    return [
+      ...(run.joined === undefined
+        ? []
+        : [{ record: "heavy-run-wait" as const, from: run.joined, to: waitEnd }]),
+      ...(run.admitted === undefined
+        ? []
+        : [{ record: "heavy-run" as const, from: run.admitted, to: run.ended }]),
+    ];
+  });
+}
+
+/**
  * The crewmate's turns as its sessions recorded them. While the open task's
  * record says a turn runs (`activity` running), that turn also runs from its
  * own start on the supervisor's turn clock to now, as other running records
@@ -176,6 +200,7 @@ export function taskTimeRecords(sources: TaskTimeSources): TimeRecordSpan[] {
     ...turnSpans(sources),
     ...checkSpans(events),
     ...runSpans(record.closedAt === null ? sources.runs : [], sources.now),
+    ...keptRunSpans(events),
     ...sources.children
       .filter((child) => child.shape?.kind === "review")
       .map(

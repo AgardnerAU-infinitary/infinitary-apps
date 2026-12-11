@@ -29,7 +29,7 @@ export const TASK_TIME_RECORDS = [
   "crew-turn",
   /** A pull request's checks, from a pending reading to the next that is not. */
   "change-checks",
-  /** A declared heavy run, from its admission while it runs. */
+  /** A declared heavy run, from its admission while it runs and, once kept, to its end. */
   "heavy-run",
   /** A review task under the task, while it is open. */
   "review-task",
@@ -39,7 +39,7 @@ export const TASK_TIME_RECORDS = [
   "waiting-to-start",
   /** A turn stopped by a plan's limit, until its reset. */
   "plan-limit",
-  /** A declared heavy run waiting in its computer's line for room. */
+  /** A declared heavy run waiting in its computer's line for room, live or kept once it ended. */
   "heavy-run-wait",
   /** From the captain's merge approval until the change merged. */
   "merge-approval",

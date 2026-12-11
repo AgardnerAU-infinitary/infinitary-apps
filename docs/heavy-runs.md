@@ -374,6 +374,23 @@ The file keeps its newest lines within `JOURNAL_MAX_BYTES`; the oldest half drop
 The journal is a record for reading later: a failed write never changes admission, and the saved holds stay the truth.
 It stores no command, arguments, environment, process identity or credentials.
 
+## A run that ended
+
+When a run leaves its line, the line keeps what the task's time needs of it in `load/ended.json` beside its saved holds, built by one function on every computer, the home's own included (`lineEndedOf` and `endedRunOf` in `src/core/placed/loadEnded.ts`), on Mac, Linux and Windows alike.
+It keeps the task, the run's id, how it left, its declared processors and memory, its peak (`peakBytes` and `readings`, as its release entry writes them), and when it joined, was admitted and left on that computer's own clock; never its command, arguments, environment or process.
+How it left is `released` when its group ended after its wrapper was told to start it, `cancelled` when its task cancelled it, `left` when it left before its wrapper was told to start it (its caller or group ended, or its task moved, while it waited or before its wrapper collected its admission), `lapsed` when it left while its admission had lapsed uncollected, and `refused` when it could never fit its computer.
+An admission no wrapper collected never ran, so only a run whose wrapper was told to start keeps an admission time.
+The file keeps at most `ENDED_KEPT_MAX` (1,000) runs, oldest dropping first, so a home that never keeps them, such as one on an older app, cannot grow it for good; its save is best-effort like the journal's.
+
+Each answer to an order that names what the home kept (`endedKept`, empty or not) carries up to `ENDED_PER_ANSWER` (100) of them, oldest first, as lengths read when it answers: how long ago it ended, how long it waited, and how long it ran (`ended`, `load-ended-runs.md`).
+The home places each on its own clock from when the answer arrived, so no two computers' clocks are compared (`keptLoadRunOf`, `src/core/tasks/keptLoadRuns.ts`), and keeps it on its task through the task record's writer (`TaskService.keepLoadRuns`) as a host note whose `ref` names the run and whose `data.heavyRun` holds the facts and the computer, null for the home's own.
+That note is timeline evidence, never a row of Activity or a feed line, and `journal: true` keeps compaction from folding it.
+A run its task already holds is not kept again, so a run answered twice, late or after a restart is kept once.
+The next order names the runs the home kept, or whose task it does not have (`endedKept`), and that line drops them; a run the home failed to keep is named nowhere and comes again in the next answer.
+The home's own line hands its ended runs to the same keeper on each two-second pass (`ComputerLoads.refresh`).
+An older computer answers no `ended` list, so the home keeps nothing from it; an older home sends no `endedKept`, so the computer answers no runs to it and keeps them for a home that will keep them.
+The task's Timeline reads each kept run's wait and run ([Task record](task-record.md), "Where a task's time went").
+
 ## What the task shows
 
 The task record keeps measured Use unchanged and adds a separate Run row for its declared runs.
@@ -396,7 +413,7 @@ The row adds no control or task status.
 Living declarations count as background work for the existing task witness, even after the requesting shell exits; a remote declaration must still have fresh contact.
 
 The optional load facts ride the existing computer-resource view and its two-second feed.
-The authenticated `inf:computer:load` order carries only already-recorded overrides, the tasks moving off that computer ("A task that moves") and the priority of each open or active task placed on that computer that is not normal (`priorities`, by task id), so a task's first run there is ranked when it asks, and returns line facts, never process identities or commands.
+The authenticated `inf:computer:load` order carries only already-recorded overrides, the tasks moving off that computer ("A task that moves"), the priority of each open or active task placed on that computer that is not normal (`priorities`, by task id), so a task's first run there is ranked when it asks, and the ended runs the home kept (`endedKept`, "A run that ended"); it returns line facts and the runs that ended there, never process identities or commands.
 The home reads those priorities from the task record and sends the order again as soon as a write changes one of them.
 A computer without this change reads past `priorities` and keeps arrival order; a home without it sends none, so every run there is normal.
 The home reads standing overrides through `TaskService.passingOverridesForComputer`, seeking only non-null permission overrides and joining their execution computer and evidence head by task id, without composing task records.
@@ -409,6 +426,9 @@ The iPhone and iPad app retains its existing surface and ignores these optional 
 `src/core/placed/loadLine.integration.test.ts` runs real native wrappers through the task channel with a recorded ordinary-use Mac reading and explicitly supplied pressure states.
 It exercises queue order, a fitting run passing a blocked first in line only during its window, the room the first in line prints, the minutes a waiting wrapper prints, the warning a waiting wrapper with a large ask prints, a run too big for its computer refused at once, unchanged streams and exit status, pressure admission, unknown and stale readings, interrupted claim commands retaining their identity and hold, revoked waiters, surviving descendants, restart restoration, failed state writes, nested demands, recorded overrides, and an urgent run that joined later starting first with its wrapper naming its priority while no less urgent run passes it.
 `src/core/axi/channel.test.ts` checks the launcher's transport-timeout classification and that an interrupted non-load action remains terminal rather than gaining retry permission.
+`src/core/placed/loadEnded.test.ts` covers a run that ended: what the line keeps of each way it leaves, the lengths it answers on its own clock, the home placing them on its own, and the file's bound.
+`src/core/tasks/keptLoadRuns.bounded.test.ts` checks on the real line, home receiver and task writer that every run that ends is kept on its task exactly once, in every order of answers, lost answers, lost orders and restarts up to its bound.
+`tests/e2e/task-heavy-run-kept.spec.ts` walks it in the app: a run on the first mate's computer kept once with no command, read on the Timeline tab as Checks and Waiting in line and still there after a restart, and a run that ended on a joined computer before its app started, kept once that computer is in reach and gone from its saved list.
 `src/core/placed/loadLine.test.ts` covers how long a run has waited, read at the home as its owner counted it, and its join time across a restart, an update and a failed save, an exited program's reservation dropping to its leftovers' use, a waiter whose caller ended leaving the line, and the journal's entries and size.
 `src/core/placed/loadLineOrder.test.ts` covers the line's order: a run too big for its computer refused and released, the warning a waiting run asking over half of an empty computer gets and its words, the 5-minute passing window and its journal entry, its bound under a stream of small runs, runs starting by priority with a less urgent run never passing and a put-back first in line keeping its window time, a seeded property check of the ordering rules with generated priorities and priority changes, what "ahead" counts, and a dropped wait's place.
 `src/core/placed/computerLoads.test.ts` covers the priorities the home sends a computer, those of its placed tasks not at normal, the order sent again when one changes, a low task's first run there never passing a normal first in line, no new window after a restart once the home's order arrives, a priority written to the task record reordering the home's own line at once, and a work computer's line ranking by them while an order without them keeps arrival order.

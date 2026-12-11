@@ -184,17 +184,18 @@ Each kind of record gives spans, and a fixed table (`RECORD_LANE`) puts each kin
 | --- | --- | --- |
 | A crewmate's turn | its kept sessions, from a message it was sent to its last line before the next (`CrewTurnSpans`, `src/core/tasks/crewTurnSpans.ts`, through the Crewmate tab's own capped session followers); while the open task's `activity` is `running`, the running turn also runs from its start on the supervisor's turn clock to now | Working |
 | Pull request checks | `ci` events, from a pending reading to the next one that is not | Checks |
-| A declared heavy run | the computer's line, from its start while it runs | Checks |
+| A declared heavy run | the computer's line, from its start while it runs; once it ended, the run kept on the task (`keptLoadRuns.ts`), from its admission to its end | Checks |
 | A review task | a review child, from its creation to its close | Review |
 | A card with choices | the card's observations, from its offer to its choice or exit | Waiting on you |
 | Waiting to start | creation to the first `dispatched` event | Waiting in line |
 | A plan's limit | a `no_headroom` turn failure until its reset or the crewmate's next turn, whichever comes first; one with no reset records nothing | Waiting in line |
-| A heavy run in line | the computer's line, while it waits for room | Waiting in line |
+| A heavy run in line | the computer's line, while it waits for room; once it ended, the run kept on the task, from joining the line to its admission, or to its end when it never started | Waiting in line |
 | A merge approval | each approval note (`data.mergeAuthorization`, never a queued one) to the merge, the next approval or the kept approval's recorded end, whichever comes first | Merging |
 
 Nothing recorded is every moment from created to closed that no other lane covers, and it overlaps no other lane; `src/shared/taskTime.bounded.test.ts` checks that rule on every arrangement of spans up to its bound.
 Other lanes may overlap: a review often runs beside the checks.
-Only the newest approval keeps its recorded end, so an older one ends at the merge or the next approval; the computer's line keeps no ended runs, so a heavy run counts only while it is live, and a closed task reads none.
+Only the newest approval keeps its recorded end, so an older one ends at the merge or the next approval.
+A live heavy run counts only while its task is open, and an ended one counts once the home kept it (`docs/heavy-runs.md`, "A run that ended"); a run on a computer with an older app is never kept, so its stretch reads Nothing recorded.
 The Timeline tab draws it (`docs/task-card-tabs.md`, "The Timeline tab"), and the crew's `tasks` key read carries the same read as `time`; a list read leaves it out.
 
 ## Derived, never stored: the basis and the review join
@@ -536,7 +537,7 @@ Every event kind has one place: a `row` of its own, `folded` under the row it le
 | `landed` | row | |
 | `merged` | row | The host's receipt reads as the pull request the task opened (`Merged pull request #965.`), not its address. |
 | `triaged` | row | |
-| `note` | row | One its writer declared bookkeeping folds. |
+| `note` | row | One its writer declared bookkeeping folds. A heavy run kept on its task (`ref` `heavy-run:<run>`, `data.heavyRun`) is evidence the Timeline tab reads. |
 | `compacted` | row | |
 | `interrupted` | row | |
 | `decided` | evidence | The first mate's sorting decisions, for the export and the offline readers. |

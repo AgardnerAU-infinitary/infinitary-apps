@@ -64,6 +64,7 @@ import {
 } from "../privacy/appDataWatch";
 import { restClock } from "../restClock";
 import type { StandIns } from "../standIns";
+import { keptLoadRunOf } from "../tasks/keptLoadRuns";
 import { movingOffLine } from "../tasks/movingOffLine";
 import type { TaskService } from "../tasks/taskService";
 import { TEMP_DIR_NAME } from "../tasks/taskTemp";
@@ -284,6 +285,11 @@ export async function startHomeDevices(options: {
     moving: (computerId) => movingOffLine(tasks, computerId),
     priority: (taskId) => tasks.get(taskId)?.priority,
     priorities: (computerId) => placedPriorities(tasks.listLive(), computerId),
+    // A run that left any line is kept on its task once (docs/heavy-runs.md, "A run that ended").
+    ended: (computerId, runs, at) =>
+      tasks.keepLoadRuns(
+        runs.map((run) => ({ taskId: run.taskId, run: keptLoadRunOf(run, computerId, at) })),
+      ),
   });
   computerLoads.follow(tasks);
   // Made once the supervisor holds the stack (`attachCrew`).

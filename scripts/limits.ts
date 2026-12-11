@@ -651,6 +651,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the oldest lines drop so the file on disk stays small; the newest half is kept",
     ),
   },
+  "src/core/placed/loadEnded.ts": {
+    ENDED_KEPT_MAX: physical(
+      "the oldest unkept runs drop so the saved file stays small while no home answers; their stretch reads Nothing recorded",
+    ),
+  },
   "src/core/placed/placedCopies.ts": {
     HAVE_MAX: physical("extra haves drop; the bundle then carries more history"),
   },
