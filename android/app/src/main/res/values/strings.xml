@@ -5238,6 +5238,7 @@
     <string name="settingsDecisionsGoogleShared">%1$s (%2$s) answers Infinitary\'s decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code. On a free-tier key, Google may use what is sent to improve its products, and people may read it.</string>
     <string name="settingsDecisionsHeading">Decisions</string>
     <string name="settingsDecisionsKeyLabel">%1$s key</string>
+    <string name="settingsDecisionsKeyNotKept">Secrets could not keep the key just now. Open Settings → Secrets, then add the key again.</string>
     <string name="settingsDecisionsKeyPlaceholder">Your %1$s key</string>
     <string name="settingsDecisionsKeyRejected">key rejected · using one of your own models</string>
     <string name="settingsDecisionsKeysFrom">Keys come from %1$s</string>
@@ -5258,7 +5259,10 @@
     <string name="settingsDecisionsTurnOnThrough">Turn on %1$s through %2$s</string>
     <string name="settingsDecisionsUseAuto">Use auto</string>
     <string name="settingsDecisionsUseNative">Use %1$s (%2$s)</string>
+    <string name="settingsDecisionsUseOperation">Ask %1$s Infinitary\'s decision questions</string>
     <string name="settingsDecisionsUseProvider">Use a decision model from %1$s</string>
+    <string name="settingsDecisionsUseReason">Infinitary asks %1$s a decision question with your key, as you turned it on in Settings → Intelligence.</string>
+    <string name="settingsDecisionsUseResult">The answers to Infinitary\'s questions</string>
     <string name="settingsDecisionsUseSpecific">Use a specific model</string>
     <string name="settingsDecisionsUses">Uses</string>
     <string name="settingsDecisionsUsesAllow">Allow</string>
@@ -6561,6 +6565,7 @@
     <string name="settingsSecretsForgetRemovesThere">Infinitary removes it from %1$s, and no task can use it after this.</string>
     <string name="settingsSecretsForgottenThere">Secret forgotten on %1$s.</string>
     <string name="settingsSecretsHistoryExported">History exported.</string>
+    <string name="settingsSecretsKeptDecisionModels">Infinitary keeps this key for a decision model you turned on and sends it without asking: turning the model on with its key was your consent. Replace or remove it in Settings → Intelligence.</string>
     <string name="settingsSecretsKeptForProgram">Infinitary keeps this for a server you added in Integrations and gives it to the server each time it starts, without asking: adding it with the server was your consent. Remove the server there to forget it.</string>
     <string name="settingsSecretsKeptLeftOver">No reporting connection uses this header any more, so nothing is lost if you forget it.</string>
     <string name="settingsSecretsKeptSignIn">Infinitary keeps this for a sign-in you made in Integrations and uses it without asking: signing in was your consent. Sign out there to remove it.</string>

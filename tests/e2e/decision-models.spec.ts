@@ -16,7 +16,10 @@ import {
   providerDecisionConsent,
   providerDecisionLine,
 } from "../../src/shared/decisions";
-import { DECISION_APPROVAL_VERSION } from "../../src/shared/decisionUses";
+import {
+  DECISION_APPROVAL_VERSION,
+  DECISION_FIRST_APPROVAL_VERSION,
+} from "../../src/shared/decisionUses";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { OPENCODE_GO_PROVIDER_ID } from "../../src/shared/providers";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -35,6 +38,9 @@ import { promptInput } from "./prompt";
 import { seedQuotaFixture } from "./quotaFixtures";
 import { feedLine, startedLine, taskKey } from "./rails";
 import { readSavedData } from "./savedData";
+import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
+import { settingsSection } from "./settings";
+import { focusOn, pressKey, runFromSearch } from "./windowKeys";
 
 /**
  * Decision models (S7b, captain-approved design
@@ -200,6 +206,20 @@ function shapeOf(task: TaskRow): Record<string, unknown> {
   return JSON.parse(task.shape_json ?? "{}") as Record<string, unknown>;
 }
 
+/** Spawns one crewmate and waits for the classify-then-dispatch to land. */
+async function spawnIn(launched: LaunchedApp, title: string): Promise<TaskRow> {
+  const { page, userDataDir } = launched;
+  const before = readTasks(userDataDir).length;
+  const input = promptInput(page);
+  await input.click();
+  await input.fill(`${SPAWN_PROMPT_MARKER} ${title}`);
+  await input.press("Enter");
+  await expect(startedLine(page, await taskKey(page, title))).toBeVisible({ timeout: 30_000 });
+  await expect.poll(() => readTasks(userDataDir).length, { timeout: 20_000 }).toBe(before + 1);
+  const tasks = readTasks(userDataDir);
+  return tasks[tasks.length - 1] as TaskRow;
+}
+
 let stub: StubJev;
 
 test.beforeAll(async () => {
@@ -210,45 +230,71 @@ test.afterAll(async () => {
   await new Promise<void>((resolve) => stub.server.close(() => resolve()));
 });
 
-test.describe("the surface", () => {
-  let launched: LaunchedApp;
-
-  /** One signed-in account, so the Models board has models to show. */
-  function seedCodexAccount(userDataDir: string): void {
-    seedAccountStore(userDataDir, "openai-codex", "acct_codex_decisions", {
-      recursive: true,
-      mode: 0o700,
-    });
-    seedAccountAuth(
-      userDataDir,
-      "openai-codex",
-      "acct_codex_decisions",
-      {
-        "openai-codex": {
-          type: "oauth",
-          access: "fake-access",
-          refresh: "fake-refresh",
-          expires: Date.now() + 30 * 24 * 3600 * 1000,
-        },
+/** One signed-in account, so the Models board has models to show. */
+function seedCodexAccount(userDataDir: string): void {
+  seedAccountStore(userDataDir, "openai-codex", "acct_codex_decisions", {
+    recursive: true,
+    mode: 0o700,
+  });
+  seedAccountAuth(
+    userDataDir,
+    "openai-codex",
+    "acct_codex_decisions",
+    {
+      "openai-codex": {
+        type: "oauth",
+        access: "fake-access",
+        refresh: "fake-refresh",
+        expires: Date.now() + 30 * 24 * 3600 * 1000,
       },
-      { mode: 0o600 },
-    );
-    seedAccountRegistry(
-      userDataDir,
-      [
+    },
+    { mode: 0o600 },
+  );
+  seedAccountRegistry(
+    userDataDir,
+    [
+      {
+        id: "acct_codex_decisions",
+        providerId: "openai-codex",
+        label: "Personal",
+        kind: "subscription_oauth",
+        createdAt: Date.now(),
+        enabled: true,
+      },
+    ],
+    {},
+    { mode: 0o600 },
+  );
+}
+
+/** That account's allowance and its one model, the reading the Models board draws from. */
+function codexQuotaFixture(): string {
+  return seedQuotaFixture(
+    scratchDir("infinitary-decisions-quota-"),
+    {
+      generatedAt: new Date().toISOString(),
+      fetchedAt: Date.now(),
+      providers: [
         {
-          id: "acct_codex_decisions",
-          providerId: "openai-codex",
-          label: "Personal",
-          kind: "subscription_oauth",
-          createdAt: Date.now(),
-          enabled: true,
+          provider: "codex",
+          label: "Codex",
+          accountId: "acct_codex_decisions",
+          accountLabel: "Personal",
+          status: "ok",
+          stale: false,
+          windows: [{ id: "weekly", label: "weekly", percentRemaining: 62 }],
         },
       ],
-      {},
-      { mode: 0o600 },
-    );
-  }
+    },
+    {
+      generatedAt: new Date().toISOString(),
+      models: [{ provider: "codex", id: "gpt-5.5", label: "gpt-5.5" }],
+    },
+  );
+}
+
+test.describe("the surface", () => {
+  let launched: LaunchedApp;
 
   /** Idempotent: a test that left Settings open finds it open. */
   async function openDecisions(page: Page) {
@@ -272,28 +318,7 @@ test.describe("the surface", () => {
   }
 
   test.beforeAll(async () => {
-    const fixtureDir = seedQuotaFixture(
-      scratchDir("infinitary-decisions-quota-"),
-      {
-        generatedAt: new Date().toISOString(),
-        fetchedAt: Date.now(),
-        providers: [
-          {
-            provider: "codex",
-            label: "Codex",
-            accountId: "acct_codex_decisions",
-            accountLabel: "Personal",
-            status: "ok",
-            stale: false,
-            windows: [{ id: "weekly", label: "weekly", percentRemaining: 62 }],
-          },
-        ],
-      },
-      {
-        generatedAt: new Date().toISOString(),
-        models: [{ provider: "codex", id: "gpt-5.5", label: "gpt-5.5" }],
-      },
-    );
+    const fixtureDir = codexQuotaFixture();
     const userDataDir = scratchDir("infinitary-e2e-decisions-ui-");
     seedCodexAccount(userDataDir);
     launched = await launchApp({
@@ -415,19 +440,7 @@ test.describe("the surface", () => {
 test.describe("the calls", () => {
   let launched: LaunchedApp;
 
-  /** Spawns one crewmate and waits for the classify-then-dispatch to land. */
-  async function spawn(title: string): Promise<TaskRow> {
-    const { page, userDataDir } = launched;
-    const before = readTasks(userDataDir).length;
-    const input = promptInput(page);
-    await input.click();
-    await input.fill(`${SPAWN_PROMPT_MARKER} ${title}`);
-    await input.press("Enter");
-    await expect(startedLine(page, await taskKey(page, title))).toBeVisible({ timeout: 30_000 });
-    await expect.poll(() => readTasks(userDataDir).length, { timeout: 20_000 }).toBe(before + 1);
-    const tasks = readTasks(userDataDir);
-    return tasks[tasks.length - 1] as TaskRow;
-  }
+  const spawn = (title: string) => spawnIn(launched, title);
 
   /**
    * Turns Jev on through the channels the form's button drives; the surface
@@ -558,6 +571,144 @@ test.describe("the calls", () => {
     expect(stub.seen.slice(before)).toEqual([]);
     expect(String(shapeOf(task).kind_source ?? "")).not.toContain("jev");
   });
+});
+
+/**
+ * Intent: INF-11679 - where the app keeps Secrets, a decision model's key
+ * lives there, a key an earlier version kept in its own file moves in, and
+ * each decision uses it with no question, since turning the model on with its
+ * key was the consent.
+ */
+test("with Secrets, Jev's key moves in from its file, answers with no question, and is listed as kept for a decision model", async () => {
+  const userDataDir = scratchDir("infinitary-decisions-secrets-");
+  const keyDir = join(userDataDir, "decisions", "jev");
+  // A run without Secrets keeps the key in its file, as every earlier version did.
+  const earlier = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    await earlier.page.evaluate(
+      (key) => window.infinitary.models.setDecisionKey("jev", key),
+      STUB_KEY,
+    );
+    expect(existsSync(join(keyDir, "key"))).toBe(true);
+  } finally {
+    await earlier.close();
+  }
+  let launched: LaunchedApp | undefined = await launchSecrets({
+    userDataDir,
+    withMockProvider: true,
+    env: { INFINITARY_JEV_URL: stub.url },
+  });
+  const savedText = () =>
+    readSavedData(userDataDir, (db) =>
+      JSON.stringify(db.prepare("SELECT key, value FROM settings").all()),
+    );
+  const jevKeys = async (page: Page) =>
+    (await page.evaluate(() => window.infinitary.secrets.view())).entries.filter(
+      (entry) => entry.consumer === "decision-models",
+    );
+  try {
+    const first = launched;
+    const { page } = first;
+    await test.step("the earlier file moves into Secrets at start", async () => {
+      await expect.poll(() => existsSync(keyDir), { timeout: 20_000 }).toBe(false);
+      expect(await jevKeys(page)).toMatchObject([{ label: "Jev key", kept: true }]);
+      const view = await page.evaluate(() => window.infinitary.models.decisions());
+      expect(view.natives[0]).toMatchObject({ id: "jev", keyStored: true });
+      expect(savedText()).not.toContain(STUB_KEY);
+    });
+
+    await test.step("a spawn's decision reaches Jev with the moved key, asking nothing", async () => {
+      stub.status = 200;
+      // The first approval screen covers task classification alone, so a
+      // spawn asks Jev exactly one question; the later screen also turns on
+      // default-on uses, and one of them can ask Jev again in the same spawn.
+      await page.evaluate(
+        (version) =>
+          window.infinitary.models.setDecisions({
+            version: 1,
+            answerer: { kind: "native", id: "jev" },
+            egress: { jev: { enabled: true, consentedVersion: version } },
+          }),
+        DECISION_FIRST_APPROVAL_VERSION,
+      );
+      const before = stub.seen.length;
+      const task = await spawnIn(first, "Sweep the porch");
+      expect(stub.seen.slice(before).map((call) => call.bearer)).toEqual([STUB_KEY]);
+      expect(shapeOf(task).kind_source).toBe("classifier:jev/jev-1.13.0");
+      const { history } = await page.evaluate(() => window.infinitary.secrets.view());
+      expect(history.find((line) => line.state === "completed")).toMatchObject({ signIn: true });
+      expect(
+        await first.app.evaluate(
+          () => (globalThis as SecretsJourneyGlobal).secretsJourney.confirmations,
+        ),
+      ).toBe(0);
+    });
+
+    await test.step("a key given in Settings replaces it in Secrets", async () => {
+      const replaced = "ts-live-e2e-1111111111";
+      await page.evaluate((key) => window.infinitary.models.setDecisionKey("jev", key), replaced);
+      expect(await jevKeys(page)).toHaveLength(1);
+      expect(existsSync(keyDir)).toBe(false);
+      expect(savedText()).not.toContain(replaced);
+      const before = stub.seen.length;
+      await spawnIn(first, "Oil the hinge");
+      expect(stub.seen.slice(before).map((call) => call.bearer)).toEqual([replaced]);
+    });
+
+    // The spawns above need the mock provider alone, since an account with a
+    // fake credential cannot serve a crewmate turn, while the Decisions row
+    // sits on the Models board, which draws only once an account's models are
+    // in. So the row's half restarts with one; the computer's custody outlives
+    // the app, so the restart opens the same Secrets.
+    const slots = await first.app.evaluate(() =>
+      [...(globalThis as SecretsJourneyGlobal).secretsJourney.custody.slots].map(
+        ([slot, bytes]) => [slot, bytes.toString("base64")] as const,
+      ),
+    );
+    await first.close();
+    launched = undefined;
+    seedCodexAccount(userDataDir);
+    const second = await launchSecrets({
+      userDataDir,
+      withMockProvider: true,
+      leftCustody: new Map(slots.map(([slot, bytes]) => [slot, Buffer.from(bytes, "base64")])),
+      env: { INFINITARY_JEV_URL: stub.url, INFINITARY_QUOTA_FIXTURE_DIR: codexQuotaFixture() },
+    });
+    launched = second;
+
+    await test.step("after a restart, Secrets lists it as kept for a decision model, and Manage opens the Decisions row", async () => {
+      expect(await jevKeys(second.page)).toMatchObject([{ label: "Jev key", kept: true }]);
+      await runFromSearch(second.app, second.page, "settings.secrets");
+      const secret = settingsSection(second.page, "secrets").locator("li[data-secret-row]", {
+        hasText: m.settingsDecisionsKeyLabel({ model: "Jev" }),
+      });
+      const summary = secret.locator(":scope > details > summary");
+      await focusOn(summary);
+      await pressKey(summary, "Enter");
+      await expect(secret.locator('[data-secrets-kept="decision-models"]')).toContainText(
+        m.settingsSecretsKeptDecisionModels(),
+      );
+      await pressKey(
+        secret.getByRole("button", { name: m.settingsSecretsManageInIntelligence() }),
+        "Enter",
+      );
+      await expect(
+        second.page.locator('[data-decision-row="answerer"]').getByRole("button", {
+          name: m.settingsDecisionsActions(),
+        }),
+      ).toBeFocused();
+    });
+
+    await test.step("Remove forgets it", async () => {
+      const view = await second.page.evaluate(() =>
+        window.infinitary.models.removeDecisionKey("jev"),
+      );
+      expect(view.natives[0]).toMatchObject({ keyStored: false });
+      expect(await jevKeys(second.page)).toEqual([]);
+    });
+  } finally {
+    await launched?.close();
+  }
 });
 
 /**

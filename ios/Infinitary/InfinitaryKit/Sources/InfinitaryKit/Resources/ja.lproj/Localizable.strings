@@ -4480,6 +4480,7 @@
 "settingsDecisionsGoogleShared" = "%1$@（%2$@）は、ほかのモデルと同じように Infinitary の判断の質問に答えます。質問にはタスクの詳細、あなたの返信、周辺の会話、コードが含まれることがあります。無料枠のキーでは、Google が送られた内容を製品の改善に使うことがあり、人が読むこともあります。";
 "settingsDecisionsHeading" = "判断";
 "settingsDecisionsKeyLabel" = "%1$@ キー";
+"settingsDecisionsKeyNotKept" = "シークレットが今キーを保管できませんでした。設定 → シークレットを開いてから、もう一度キーを追加してください。";
 "settingsDecisionsKeyPlaceholder" = "%1$@ のキー";
 "settingsDecisionsKeyRejected" = "キーが拒否されました · 自分のモデルの1つを使用中";
 "settingsDecisionsKeysFrom" = "キーは %1$@ で取得できます";
@@ -4500,7 +4501,10 @@
 "settingsDecisionsTurnOnThrough" = "%2$@ 経由で %1$@ をオンにする";
 "settingsDecisionsUseAuto" = "自動を使う";
 "settingsDecisionsUseNative" = "%1$@（%2$@）を使う";
+"settingsDecisionsUseOperation" = "Infinitary の判断の質問を %1$@ にたずねる";
 "settingsDecisionsUseProvider" = "%1$@ の判断用モデルを使う";
+"settingsDecisionsUseReason" = "設定 → インテリジェンス でオンにしたとおり、Infinitary はあなたのキーで %1$@ に判断の質問をたずねます。";
+"settingsDecisionsUseResult" = "Infinitary の質問への回答";
 "settingsDecisionsUseSpecific" = "特定のモデルを使う";
 "settingsDecisionsUses" = "用途";
 "settingsDecisionsUsesAllow" = "許可";
@@ -5687,6 +5691,7 @@
 "settingsSecretsForgetRemovesThere" = "Infinitary は %1$@ からこれを削除し、以後どのタスクも使えなくなります。";
 "settingsSecretsForgottenThere" = "%1$@ でシークレットを削除しました。";
 "settingsSecretsHistoryExported" = "履歴を書き出しました。";
+"settingsSecretsKeptDecisionModels" = "Infinitary はオンにした判断用モデルのためにこのキーを保管し、確認せずに送信します。キーを入れてモデルをオンにしたことが同意です。置き換えや削除は 設定 → インテリジェンス で行ってください。";
 "settingsSecretsKeptForProgram" = "Infinitary は連携で追加したサーバーのためにこれを保管し、サーバーが起動するたびに確認せずに渡します。サーバーと一緒に追加したことが同意です。忘れるには連携でサーバーを削除してください。";
 "settingsSecretsKeptLeftOver" = "このヘッダーを使うレポート接続はもうないため、削除しても失われるものはありません。";
 "settingsSecretsKeptSignIn" = "Infinitary は連携でサインインしたときのためにこれを保管し、確認せずに使います。サインインしたことが同意です。削除するには連携でサインアウトしてください。";

@@ -30,7 +30,12 @@ import {
   useRef,
   useState,
 } from "react";
-import { openIntegrations, openUsageConnection, openWebSearchServices } from "../app/shellCommands";
+import {
+  openDecisionModels,
+  openIntegrations,
+  openUsageConnection,
+  openWebSearchServices,
+} from "../app/shellCommands";
 import { useShellStore } from "../app/store";
 import { Badge, Button, Input, SecretField } from "../design";
 import { thisDesktop } from "../design/core/desktop";
@@ -916,24 +921,26 @@ function Kept({ forProgram, copy }: { forProgram: boolean; copy: React.ReactNode
   );
 }
 
+/** What each app service's kept entry says, and where in Settings → Intelligence it is managed. */
+const KEPT_FOR: Record<SecretConsumer, { note: () => string; open: () => void }> = {
+  "usage-report": { note: m.settingsSecretsKeptUsageReport, open: openUsageConnection },
+  "web-search": { note: m.settingsSecretsKeptWebSearch, open: openWebSearchServices },
+  "decision-models": { note: m.settingsSecretsKeptDecisionModels, open: openDecisionModels },
+};
+
 /**
- * A reporting connection's header, or a search service's key (docs/secrets.md,
- * "App sign-ins"): saving the connection, or adding the service, in Settings →
+ * A reporting connection's header, a search service's key or a decision
+ * model's key (docs/secrets.md, "App sign-ins"): saving the connection,
+ * adding the service or turning the model on with its key in Settings →
  * Intelligence was the consent, and it is changed or removed there.
  */
 function KeptForConnection({ consumer }: { consumer: SecretConsumer }) {
+  const kept = KEPT_FOR[consumer];
   return (
     <div className="fm-secrets-kept" data-secrets-kept={consumer}>
-      <p className="fm-secrets-kept-note">
-        {consumer === "web-search"
-          ? m.settingsSecretsKeptWebSearch()
-          : m.settingsSecretsKeptUsageReport()}
-      </p>
+      <p className="fm-secrets-kept-note">{kept.note()}</p>
       <div className="fm-secrets-actions">
-        <Button
-          variant="secondary"
-          onClick={consumer === "web-search" ? openWebSearchServices : openUsageConnection}
-        >
+        <Button variant="secondary" onClick={kept.open}>
           {m.settingsSecretsManageInIntelligence()}
         </Button>
       </div>

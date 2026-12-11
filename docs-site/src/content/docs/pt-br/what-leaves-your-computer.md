@@ -15,7 +15,7 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#decision-models-you-turn-on":
-    "15a2d3d6d62d8e69"
+    "5207ca13856898d0"
   "#your-companys-usage-reporting":
     "d7ded540f0390558"
   "#your-own-usage-reporting":
@@ -96,7 +96,8 @@ Em Ajustes → **Inteligência** → **Modelos** → **Decisões**, um modelo qu
 Cada um fica desativado até você colar a sua própria chave e aceitar a tela de aprovação dele.
 Uma pergunta pode incluir detalhes de tarefas, suas respostas, a conversa ao redor e código.
 Ela vai do seu computador para o serviço do fabricante com a sua chave: o Jev para a TypeSafe e o Gemini Decision 1 para a API Gemini do Google, em `generativelanguage.googleapis.com`.
-A chave fica no seu computador, e nem o seu imediato nem a sua tripulação a recebem.
+A chave fica no seu computador, em [Segredos](/pt-br/secrets/), e nem o seu imediato nem a sua tripulação a recebem.
+O Infinitary a envia só ao serviço desse modelo, a cada pergunta, sem perguntar a você: ativar o modelo com a sua chave foi o seu consentimento.
 Com uma chave do Google AI Studio do nível gratuito, o Google pode usar o que é enviado para melhorar seus produtos, e pessoas podem lê-lo.
 Os termos do Google para uma chave paga são diferentes.
 Se o modelo não puder responder, os seus próprios modelos respondem no lugar dele.

@@ -920,10 +920,19 @@ The models whose test question was refused are kept in a settings row of their o
 
 ## A native decision model of another maker
 
-The `decisions` settings row names a native model by id, and its egress entry and key file use the same id: `jev` and `gemini` (`docs/decision-models.md`).
+The `decisions` settings row names a native model by id, and its egress entry and key use the same id: `jev` and `gemini` (`docs/decision-models.md`).
 An older build reads `{ kind: "native", id: "gemini" }` as a row it cannot parse and answers with its default, the adapted model, leaving the row as it is until it saves the Decisions row itself.
-The key stays in `userData/decisions/gemini/key`, which an older build never reads.
 A newer view on an older home offers only the native models the home sends, so it never asks the older home to store a key for `gemini`; an older view on a newer home reads a Gemini pick as Auto and sees no Gemini row.
+
+## A native decision model's key in Secrets
+
+Each native model's key is a Secrets entry the settings key `decision-keys` names by reference, `{ keys: { <id>: <reference> } }`, never the key (`docs/decision-models.md`, "Egress and opt-in").
+A key an earlier build kept in `userData/decisions/<id>/key` moves into Secrets at launch: the reference is saved first, then the key is kept, then the file is removed, so a move stopped at any step repeats onto the same entry, and the model answers from the file until the move finishes.
+A build without Secrets keeps writing and reading that file, and a later build with Secrets moves it then.
+An older build reads only the file, so after the move it sees no key: its Decisions row shows the model with no key and the adapted model answers, while `decision-keys` and the Secrets entry stay as they are, and going back to a newer build answers with the key again.
+A model a newer build names in `decision-keys` is kept as written, left out of this build's view, and counted as named, so Secrets never forgets its entry; a damaged value reads as no key stored, forgets no entry and is never written over, so giving a key fails while it cannot be read.
+Each key's vault record carries `consumer: "decision-models"` (`docs/secrets.md`, "App sign-ins"), which an older build's check refuses, so that build leaves the record out of Secrets, never forgets it, and makes no recovery archive while one exists.
+A recovery archive this build makes while such a key exists, the sealed copy for a computer that keeps one included, carries `consumer: "decision-models"` too, and a build that does not know it refuses that archive under its strict schema.
 
 ## A reword and a full approval card
 

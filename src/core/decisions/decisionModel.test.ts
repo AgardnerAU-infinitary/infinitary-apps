@@ -16,6 +16,7 @@ import { CARD_READINGS } from "./cardReader";
 import {
   AdaptedDecisionModel,
   adapterOptions,
+  type DecisionKeys,
   type DecisionModel,
   DecisionModels,
   type DecisionRun,
@@ -191,12 +192,12 @@ function settingsPort(
 /** The stored key's value, distinctive so a view can be checked for it. */
 const STORED_KEY = "ts-live-1234567890";
 
-const KEY_PORT = {
+const KEY_PORT: { keys: DecisionKeys } = {
   keys: {
     has: () => true,
-    read: () => STORED_KEY,
-    set: () => {},
-    remove: () => {},
+    model: (row, create) => create(row, STORED_KEY),
+    set: async () => {},
+    remove: async () => {},
   },
 };
 
@@ -389,13 +390,14 @@ describe("DecisionModels", () => {
       adapted: answering("adapted", false, "left"),
       createNative: () => answering("jev", true, "right"),
       keys: {
+        ...KEY_PORT.keys,
         has: () => removed.length === 0,
-        read: () => (removed.length === 0 ? STORED_KEY : undefined),
-        set: () => {},
-        remove: (id) => removed.push(id),
+        remove: async (id) => {
+          removed.push(id);
+        },
       },
     });
-    const view = service.removeKey("jev");
+    const view = await service.removeKey("jev");
     expect(removed).toEqual(["jev"]);
     expect(view.settings.answerer).toEqual({ kind: "adapted", offering: "auto" });
     expect(view.settings.egress.jev).toBeUndefined();
@@ -728,13 +730,13 @@ describe("the uses' switches", () => {
     // checks never fall back to their own models meanwhile.
     const adapted = answering("adapted", false, "left");
     const dispatch = vi.spyOn(adapted, "decide");
-    const readKey = vi.fn(() => STORED_KEY);
+    const readKey = vi.fn(KEY_PORT.keys.model);
     const settings = settingsPort(OLD_JEV);
     const service = new DecisionModels({
       settings,
       adapted,
       createNative: () => answering("jev", true, "right"),
-      keys: { ...KEY_PORT.keys, read: readKey },
+      keys: { ...KEY_PORT.keys, model: readKey },
     });
     expect(service.view().uses?.find((use) => use.id === "reply-checks")).toMatchObject({
       on: false,
@@ -870,7 +872,7 @@ describe("the uses' switches", () => {
     expect(built).not.toHaveBeenCalled();
   });
 
-  it("records a key call or an older view's write as the first approval screen", () => {
+  it("records a key call or an older view's write as the first approval screen", async () => {
     // Intent: the captain's version rule - an approval made from an older
     // computer counts as old.
     const service = serviceWith(
@@ -878,10 +880,30 @@ describe("the uses' switches", () => {
       answering("jev", true, "right"),
       { ...DEFAULT_DECISIONS, answerer: { kind: "native", id: "jev" } },
     );
-    const view = service.setKey("jev", STORED_KEY);
+    const view = await service.setKey("jev", STORED_KEY);
     expect(view.stateVersion).toBe(DECISION_FIRST_APPROVAL_VERSION);
     expect(view.approvalVersion).toBe(DECISION_APPROVAL_VERSION);
     expect(view.settings.egress.jev?.consentedVersion).toBe(DECISION_FIRST_APPROVAL_VERSION);
     expect(view.uses?.find((use) => use.id === "reply-checks")?.needsApproval).toBe(true);
+  });
+
+  it("turns nothing on when the key could not be kept", async () => {
+    // Intent: INF-11679 - the key lives in Secrets; a key Secrets refused
+    // must not leave a model switched on with no key to send.
+    const settings = settingsPort(DEFAULT_DECISIONS);
+    const service = new DecisionModels({
+      settings,
+      adapted: answering("adapted", false, "left"),
+      createNative: () => answering("jev", true, "right"),
+      keys: {
+        ...KEY_PORT.keys,
+        has: () => false,
+        set: async () => {
+          throw new Error("Secrets could not keep the key right now");
+        },
+      },
+    });
+    await expect(service.setKey("jev", STORED_KEY)).rejects.toThrow("could not keep");
+    expect(settings.getDecisions()).toEqual(DEFAULT_DECISIONS);
   });
 });

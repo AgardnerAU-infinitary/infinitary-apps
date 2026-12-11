@@ -4674,6 +4674,7 @@ public enum PhoneMessages {
     public static func `settingsDecisionsGoogleShared`(`model`: String, `vendor`: String) -> String { PhoneWords.format("settingsDecisionsGoogleShared", [`model`, `vendor`]) }
     public static func `settingsDecisionsHeading`() -> String { PhoneWords.format("settingsDecisionsHeading", []) }
     public static func `settingsDecisionsKeyLabel`(`model`: String) -> String { PhoneWords.format("settingsDecisionsKeyLabel", [`model`]) }
+    public static func `settingsDecisionsKeyNotKept`() -> String { PhoneWords.format("settingsDecisionsKeyNotKept", []) }
     public static func `settingsDecisionsKeyPlaceholder`(`vendor`: String) -> String { PhoneWords.format("settingsDecisionsKeyPlaceholder", [`vendor`]) }
     public static func `settingsDecisionsKeyRejected`() -> String { PhoneWords.format("settingsDecisionsKeyRejected", []) }
     public static func `settingsDecisionsKeysFrom`(`url`: String) -> String { PhoneWords.format("settingsDecisionsKeysFrom", [`url`]) }
@@ -4694,7 +4695,10 @@ public enum PhoneMessages {
     public static func `settingsDecisionsTurnOnThrough`(`model`: String, `provider`: String) -> String { PhoneWords.format("settingsDecisionsTurnOnThrough", [`model`, `provider`]) }
     public static func `settingsDecisionsUseAuto`() -> String { PhoneWords.format("settingsDecisionsUseAuto", []) }
     public static func `settingsDecisionsUseNative`(`model`: String, `vendor`: String) -> String { PhoneWords.format("settingsDecisionsUseNative", [`model`, `vendor`]) }
+    public static func `settingsDecisionsUseOperation`(`model`: String) -> String { PhoneWords.format("settingsDecisionsUseOperation", [`model`]) }
     public static func `settingsDecisionsUseProvider`(`provider`: String) -> String { PhoneWords.format("settingsDecisionsUseProvider", [`provider`]) }
+    public static func `settingsDecisionsUseReason`(`model`: String) -> String { PhoneWords.format("settingsDecisionsUseReason", [`model`]) }
+    public static func `settingsDecisionsUseResult`() -> String { PhoneWords.format("settingsDecisionsUseResult", []) }
     public static func `settingsDecisionsUseSpecific`() -> String { PhoneWords.format("settingsDecisionsUseSpecific", []) }
     public static func `settingsDecisionsUses`() -> String { PhoneWords.format("settingsDecisionsUses", []) }
     public static func `settingsDecisionsUsesAllow`() -> String { PhoneWords.format("settingsDecisionsUsesAllow", []) }
@@ -5910,6 +5914,7 @@ public enum PhoneMessages {
     public static func `settingsSecretsForgetRemovesThere`(`mac`: String) -> String { PhoneWords.format("settingsSecretsForgetRemovesThere", [`mac`]) }
     public static func `settingsSecretsForgottenThere`(`mac`: String) -> String { PhoneWords.format("settingsSecretsForgottenThere", [`mac`]) }
     public static func `settingsSecretsHistoryExported`() -> String { PhoneWords.format("settingsSecretsHistoryExported", []) }
+    public static func `settingsSecretsKeptDecisionModels`() -> String { PhoneWords.format("settingsSecretsKeptDecisionModels", []) }
     public static func `settingsSecretsKeptForProgram`() -> String { PhoneWords.format("settingsSecretsKeptForProgram", []) }
     public static func `settingsSecretsKeptLeftOver`() -> String { PhoneWords.format("settingsSecretsKeptLeftOver", []) }
     public static func `settingsSecretsKeptSignIn`() -> String { PhoneWords.format("settingsSecretsKeptSignIn", []) }
@@ -11877,6 +11882,7 @@ extension PhoneWords {
         "settingsDecisionsGoogleShared": ["model", "vendor"],
         "settingsDecisionsHeading": [],
         "settingsDecisionsKeyLabel": ["model"],
+        "settingsDecisionsKeyNotKept": [],
         "settingsDecisionsKeyPlaceholder": ["vendor"],
         "settingsDecisionsKeyRejected": [],
         "settingsDecisionsKeysFrom": ["url"],
@@ -11897,7 +11903,10 @@ extension PhoneWords {
         "settingsDecisionsTurnOnThrough": ["model", "provider"],
         "settingsDecisionsUseAuto": [],
         "settingsDecisionsUseNative": ["model", "vendor"],
+        "settingsDecisionsUseOperation": ["model"],
         "settingsDecisionsUseProvider": ["provider"],
+        "settingsDecisionsUseReason": ["model"],
+        "settingsDecisionsUseResult": [],
         "settingsDecisionsUseSpecific": [],
         "settingsDecisionsUses": [],
         "settingsDecisionsUsesAllow": [],
@@ -13113,6 +13122,7 @@ extension PhoneWords {
         "settingsSecretsForgetRemovesThere": ["mac"],
         "settingsSecretsForgottenThere": ["mac"],
         "settingsSecretsHistoryExported": [],
+        "settingsSecretsKeptDecisionModels": [],
         "settingsSecretsKeptForProgram": [],
         "settingsSecretsKeptLeftOver": [],
         "settingsSecretsKeptSignIn": [],

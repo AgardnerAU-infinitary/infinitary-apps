@@ -121203,6 +121203,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${model} key`;
   }
+  function settingsDecisionsKeyNotKept() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على الأسرار حفظ المفتاح الآن. افتح الإعدادات ← الأسرار، ثم أضف المفتاح مرة أخرى.`;
+      case "de":
+        return `Geheimnisse konnte den Schlüssel gerade nicht aufbewahren. Öffne Einstellungen → Geheimnisse und füge den Schlüssel dann erneut hinzu.`;
+      case "es":
+        return `Secretos no pudo guardar la clave ahora. Abre Configuración → Secretos y vuelve a agregar la clave.`;
+      case "fr":
+        return `Secrets n’a pas pu garder la clé pour l’instant. Ouvrez Réglages → Secrets, puis ajoutez de nouveau la clé.`;
+      case "ja":
+        return `シークレットが今キーを保管できませんでした。設定 → シークレットを開いてから、もう一度キーを追加してください。`;
+      case "ko":
+        return `비밀 정보가 지금 키를 보관하지 못했어요. 설정 → 비밀 정보를 연 다음 키를 다시 추가하세요.`;
+      case "pt-BR":
+        return `Segredos não conseguiu guardar a chave agora. Abra Ajustes → Segredos e adicione a chave de novo.`;
+      case "ru":
+        return `Сейчас не удалось сохранить ключ в Секретах. Откройте Настройки → Секреты, затем добавьте ключ снова.`;
+      case "vi":
+        return `Bí mật hiện không thể lưu khóa. Mở Cài đặt → Bí mật, rồi thêm lại khóa.`;
+      case "zh-Hans":
+        return `机密暂时无法保存密钥。请打开设置 → 机密，然后重新添加密钥。`;
+      case "zh-Hant":
+        return `機密暫時無法保存金鑰。請開啟設定 → 機密，然後重新新增金鑰。`;
+      case "en-XA":
+        return `[Šéçŕéţš çöûļð ñöţ ķééþ ţĥé ķéý ĵûšţ ñöŵ. Öþéñ Šéţţîñĝš → Šéçŕéţš, ţĥéñ áðð ţĥé ķéý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Secrets could not keep the key just now. Open Settings → Secrets, then add the key again.‬`;
+    }
+    return `Secrets could not keep the key just now. Open Settings → Secrets, then add the key again.`;
+  }
   function settingsDecisionsKeyPlaceholder(input2) {
     const vendor = input2.vendor;
     switch (currentLanguage()) {
@@ -121849,6 +121880,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Use ${model} (${vendor})`;
   }
+  function settingsDecisionsUseOperation(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `طرح أسئلة القرارات من Infinitary على ${model}`;
+      case "de":
+        return `${model} die Entscheidungsfragen von Infinitary stellen`;
+      case "es":
+        return `Hacer a ${model} las preguntas de decisión de Infinitary`;
+      case "fr":
+        return `Poser à ${model} les questions de décision d’Infinitary`;
+      case "ja":
+        return `Infinitary の判断の質問を ${model} にたずねる`;
+      case "ko":
+        return `${model}에 Infinitary의 결정 질문하기`;
+      case "pt-BR":
+        return `Fazer ao ${model} as perguntas de decisão do Infinitary`;
+      case "ru":
+        return `Задать модели ${model} вопросы решений Infinitary`;
+      case "vi":
+        return `Hỏi ${model} các câu hỏi quyết định của Infinitary`;
+      case "zh-Hans":
+        return `向 ${model} 提出 Infinitary 的决定问题`;
+      case "zh-Hant":
+        return `向 ${model} 提出 Infinitary 的決定問題`;
+      case "en-XA":
+        return `[Åšķ ${model} Îñƒîñîţáŕý'š ðéçîšîöñ ǫûéšţîöñš ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Ask ‬${model}‮ Infinitary's decision questions‬`;
+    }
+    return `Ask ${model} Infinitary's decision questions`;
+  }
   function settingsDecisionsUseProvider(input2) {
     const provider = input2.provider;
     switch (currentLanguage()) {
@@ -121880,6 +121943,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Use a decision model from ‬${provider}`;
     }
     return `Use a decision model from ${provider}`;
+  }
+  function settingsDecisionsUseReason(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطرح Infinitary سؤال قرار على ${model} بمفتاحك، كما شغّلته في الإعدادات ← الذكاء.`;
+      case "de":
+        return `Infinitary stellt ${model} mit deinem Schlüssel eine Entscheidungsfrage, wie du es in Einstellungen → Intelligenz eingeschaltet hast.`;
+      case "es":
+        return `Infinitary hace a ${model} una pregunta de decisión con tu clave, como lo activaste en Configuración → Inteligencia.`;
+      case "fr":
+        return `Infinitary pose à ${model} une question de décision avec votre clé, comme vous l’avez activé dans Réglages → Intelligence.`;
+      case "ja":
+        return `設定 → インテリジェンス でオンにしたとおり、Infinitary はあなたのキーで ${model} に判断の質問をたずねます。`;
+      case "ko":
+        return `설정 → 지능에서 켠 대로 Infinitary가 내 키로 ${model}에 결정 질문을 해요.`;
+      case "pt-BR":
+        return `O Infinitary faz ao ${model} uma pergunta de decisão com sua chave, como você ativou em Ajustes → Inteligência.`;
+      case "ru":
+        return `Infinitary задаёт модели ${model} вопрос решения с вашим ключом, как вы включили в разделе Настройки → Интеллект.`;
+      case "vi":
+        return `Infinitary hỏi ${model} một câu hỏi quyết định bằng khóa của bạn, như bạn đã bật trong Cài đặt → Trí tuệ.`;
+      case "zh-Hans":
+        return `按你在设置 → 智能中开启的，Infinitary 用你的密钥向 ${model} 提出一个决定问题。`;
+      case "zh-Hant":
+        return `依你在設定 → 智慧等級 中開啟的，Infinitary 用你的金鑰向 ${model} 提出一個決定問題。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ášķš ${model} á ðéçîšîöñ ǫûéšţîöñ ŵîţĥ ýöûŕ ķéý, áš ýöû ţûŕñéð îţ öñ îñ Šéţţîñĝš → Îñţéļļîĝéñçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary asks ‬${model}‮ a decision question with your key, as you turned it on in Settings → Intelligence.‬`;
+    }
+    return `Infinitary asks ${model} a decision question with your key, as you turned it on in Settings → Intelligence.`;
+  }
+  function settingsDecisionsUseResult() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإجابات عن أسئلة Infinitary`;
+      case "de":
+        return `Die Antworten auf die Fragen von Infinitary`;
+      case "es":
+        return `Las respuestas a las preguntas de Infinitary`;
+      case "fr":
+        return `Les réponses aux questions d’Infinitary`;
+      case "ja":
+        return `Infinitary の質問への回答`;
+      case "ko":
+        return `Infinitary의 질문에 대한 답`;
+      case "pt-BR":
+        return `As respostas às perguntas do Infinitary`;
+      case "ru":
+        return `Ответы на вопросы Infinitary`;
+      case "vi":
+        return `Các câu trả lời cho câu hỏi của Infinitary`;
+      case "zh-Hans":
+        return `对 Infinitary 问题的回答`;
+      case "zh-Hant":
+        return `對 Infinitary 問題的回覆`;
+      case "en-XA":
+        return `[Ţĥé áñšŵéŕš ţö Îñƒîñîţáŕý'š ǫûéšţîöñš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The answers to Infinitary's questions‬`;
+    }
+    return `The answers to Infinitary's questions`;
   }
   function settingsDecisionsUseSpecific() {
     switch (currentLanguage()) {
@@ -162269,6 +162395,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮History exported.‬`;
     }
     return `History exported.`;
+  }
+  function settingsSecretsKeptDecisionModels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتفظ Infinitary بهذا المفتاح لنموذج قرارات شغّلته ويرسله دون أن يسألك: تشغيل النموذج بمفتاحه كان موافقتك. استبدله أو أزله في الإعدادات ← الذكاء.`;
+      case "de":
+        return `Infinitary bewahrt diesen Schlüssel für ein Entscheidungsmodell auf, das du eingeschaltet hast, und sendet ihn ohne Rückfrage: Das Einschalten des Modells mit seinem Schlüssel war deine Zustimmung. Ersetze oder entferne ihn in Einstellungen → Intelligenz.`;
+      case "es":
+        return `Infinitary guarda esta clave para un modelo de decisiones que activaste y la envía sin preguntar: activar el modelo con su clave fue tu consentimiento. Reemplázala o quítala en Configuración → Inteligencia.`;
+      case "fr":
+        return `Infinitary garde cette clé pour un modèle de décision que vous avez activé et l’envoie sans demander : activer le modèle avec sa clé valait accord. Remplacez-la ou retirez-la dans Réglages → Intelligence.`;
+      case "ja":
+        return `Infinitary はオンにした判断用モデルのためにこのキーを保管し、確認せずに送信します。キーを入れてモデルをオンにしたことが同意です。置き換えや削除は 設定 → インテリジェンス で行ってください。`;
+      case "ko":
+        return `Infinitary는 켠 결정 모델을 위해 이 키를 보관하고 묻지 않고 보냅니다. 키와 함께 모델을 켠 것이 동의입니다. 설정 → 지능에서 바꾸거나 지우세요.`;
+      case "pt-BR":
+        return `O Infinitary guarda esta chave para um modelo de decisão que você ativou e a envia sem perguntar: ativar o modelo com a chave foi o seu consentimento. Substitua ou remova em Ajustes → Inteligência.`;
+      case "ru":
+        return `Infinitary хранит этот ключ для включённой вами модели решений и отправляет его, не спрашивая: включив модель с её ключом, вы дали согласие. Заменить или удалить его можно в разделе Настройки → Интеллект.`;
+      case "vi":
+        return `Infinitary giữ khóa này cho một mô hình quyết định bạn đã bật và gửi đi mà không hỏi lại: việc bật mô hình cùng khóa của nó là sự đồng ý của bạn. Thay hoặc gỡ bỏ trong Cài đặt → Trí tuệ.`;
+      case "zh-Hans":
+        return `Infinitary 为你开启的决定模型保存此密钥，并在发送时不再询问：用密钥开启该模型即表示你已同意。在设置 → 智能中替换或移除。`;
+      case "zh-Hant":
+        return `Infinitary 為你開啟的決定模型保存此金鑰，並在傳送時不再詢問：用金鑰開啟該模型即表示你已同意。在設定 → 智慧等級 中更換或移除。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ķééþš ţĥîš ķéý ƒöŕ á ðéçîšîöñ ɱöðéļ ýöû ţûŕñéð öñ áñð šéñðš îţ ŵîţĥöûţ ášķîñĝ: ţûŕñîñĝ ţĥé ɱöðéļ öñ ŵîţĥ îţš ķéý ŵáš ýöûŕ çöñšéñţ. Ŕéþļáçé öŕ ŕéɱöṽé îţ îñ Šéţţîñĝš → Îñţéļļîĝéñçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary keeps this key for a decision model you turned on and sends it without asking: turning the model on with its key was your consent. Replace or remove it in Settings → Intelligence.‬`;
+    }
+    return `Infinitary keeps this key for a decision model you turned on and sends it without asking: turning the model on with its key was your consent. Replace or remove it in Settings → Intelligence.`;
   }
   function settingsSecretsKeptForProgram() {
     switch (currentLanguage()) {
@@ -208358,6 +208515,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDecisionsGoogleShared,
     settingsDecisionsHeading,
     settingsDecisionsKeyLabel,
+    settingsDecisionsKeyNotKept,
     settingsDecisionsKeyPlaceholder,
     settingsDecisionsKeyRejected,
     settingsDecisionsKeysFrom,
@@ -208378,7 +208536,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDecisionsTurnOnThrough,
     settingsDecisionsUseAuto,
     settingsDecisionsUseNative,
+    settingsDecisionsUseOperation,
     settingsDecisionsUseProvider,
+    settingsDecisionsUseReason,
+    settingsDecisionsUseResult,
     settingsDecisionsUseSpecific,
     settingsDecisionsUses,
     settingsDecisionsUsesAllow,
@@ -209594,6 +209755,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsForgetRemovesThere,
     settingsSecretsForgottenThere,
     settingsSecretsHistoryExported,
+    settingsSecretsKeptDecisionModels,
     settingsSecretsKeptForProgram,
     settingsSecretsKeptLeftOver,
     settingsSecretsKeptSignIn,
@@ -214249,6 +214411,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDecisionsGoogleShared": ["model", "vendor"],
     "settingsDecisionsHeading": [],
     "settingsDecisionsKeyLabel": ["model"],
+    "settingsDecisionsKeyNotKept": [],
     "settingsDecisionsKeyPlaceholder": ["vendor"],
     "settingsDecisionsKeyRejected": [],
     "settingsDecisionsKeysFrom": ["url"],
@@ -214269,7 +214432,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDecisionsTurnOnThrough": ["model", "provider"],
     "settingsDecisionsUseAuto": [],
     "settingsDecisionsUseNative": ["model", "vendor"],
+    "settingsDecisionsUseOperation": ["model"],
     "settingsDecisionsUseProvider": ["provider"],
+    "settingsDecisionsUseReason": ["model"],
+    "settingsDecisionsUseResult": [],
     "settingsDecisionsUseSpecific": [],
     "settingsDecisionsUses": [],
     "settingsDecisionsUsesAllow": [],
@@ -215485,6 +215651,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsForgetRemovesThere": ["mac"],
     "settingsSecretsForgottenThere": ["mac"],
     "settingsSecretsHistoryExported": [],
+    "settingsSecretsKeptDecisionModels": [],
     "settingsSecretsKeptForProgram": [],
     "settingsSecretsKeptLeftOver": [],
     "settingsSecretsKeptSignIn": [],

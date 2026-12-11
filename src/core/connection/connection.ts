@@ -117,6 +117,7 @@ import { FIRST_REQUEST_ID, OrderTooLongError } from "./orderFrame";
 import { answerPair } from "./pairRequest";
 import { reposFor } from "./projectFileCompatibility";
 import { readBody } from "./requestBody";
+import { secretConsumersFor } from "./secretConsumersCompatibility";
 import {
   carriesTerminalStep,
   TERMINAL_STEP,
@@ -981,7 +982,11 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
                 channel,
                 reposFor(
                   channel,
-                  webSearchServicesFor(channel, answered, client.changes),
+                  webSearchServicesFor(
+                    channel,
+                    secretConsumersFor(channel, answered, client.changes),
+                    client.changes,
+                  ),
                   client.changes,
                 ),
                 client.changes,

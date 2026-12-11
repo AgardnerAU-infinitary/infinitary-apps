@@ -843,10 +843,11 @@ export async function createServices(
   });
   const { personal, panelMounts } = homePersonal;
   startTimings.mark("personal-workspace");
-  const { decisions, programQuestions, classifier } = startHomeQuestions({
+  const { decisions, moveDecisionKeys, programQuestions, classifier } = startHomeQuestions({
     paths,
     standIns,
     settings,
+    secrets: integrationKeys,
     vault,
     auth,
     routing: homeRouting,
@@ -1105,9 +1106,11 @@ export async function createServices(
   });
   integrationSecrets = secrets;
   for (const broker of integrationBrokers.splice(0)) secrets.registerBroker(broker);
-  // A Google sign-in an earlier version kept in its own file, and the keys an
-  // earlier version kept on an MCP server's line, move into Secrets now.
+  // A Google sign-in an earlier version kept in its own file, the keys an
+  // earlier version kept on an MCP server's line, and a decision model's key
+  // an earlier version kept in its own file move into Secrets now.
   void moveIntegrationKeys();
+  void moveDecisionKeys();
   taskFacts.workPosture = (record) => supervisor.postures.workPosture(record);
   taskFacts.waitFacts = (record) => supervisor.postures.workWaitFacts(record);
   const workPresentation = new WorkPresentation({

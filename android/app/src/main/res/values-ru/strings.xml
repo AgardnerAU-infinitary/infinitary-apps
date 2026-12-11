@@ -5616,6 +5616,7 @@
     <string name="settingsDecisionsGoogleShared">%1$s (%2$s) отвечает на вопросы Infinitary о решениях, как и ваши другие модели. Вопросы могут включать детали задач, ваши ответы, соседнюю переписку и код. С ключом бесплатного уровня Google может использовать отправленное для улучшения своих продуктов, и люди могут это читать.</string>
     <string name="settingsDecisionsHeading">Решения</string>
     <string name="settingsDecisionsKeyLabel">Ключ для %1$s</string>
+    <string name="settingsDecisionsKeyNotKept">Сейчас не удалось сохранить ключ в Секретах. Откройте Настройки → Секреты, затем добавьте ключ снова.</string>
     <string name="settingsDecisionsKeyPlaceholder">Ваш ключ %1$s</string>
     <string name="settingsDecisionsKeyRejected">ключ отклонён · используется одна из ваших моделей</string>
     <string name="settingsDecisionsKeysFrom">Ключи можно получить на %1$s</string>
@@ -5636,7 +5637,10 @@
     <string name="settingsDecisionsTurnOnThrough">Включить %1$s через %2$s</string>
     <string name="settingsDecisionsUseAuto">Выбирать автоматически</string>
     <string name="settingsDecisionsUseNative">Использовать %1$s (%2$s)</string>
+    <string name="settingsDecisionsUseOperation">Задать модели %1$s вопросы решений Infinitary</string>
     <string name="settingsDecisionsUseProvider">Использовать модель решений от %1$s</string>
+    <string name="settingsDecisionsUseReason">Infinitary задаёт модели %1$s вопрос решения с вашим ключом, как вы включили в разделе Настройки → Интеллект.</string>
+    <string name="settingsDecisionsUseResult">Ответы на вопросы Infinitary</string>
     <string name="settingsDecisionsUseSpecific">Использовать определённую модель</string>
     <string name="settingsDecisionsUses">Применения</string>
     <string name="settingsDecisionsUsesAllow">Разрешить</string>
@@ -6997,6 +7001,7 @@
     <string name="settingsSecretsForgetRemovesThere">Infinitary удалит его с компьютера %1$s, и после этого ни одна задача не сможет его использовать.</string>
     <string name="settingsSecretsForgottenThere">Компьютер %1$s забыл секрет.</string>
     <string name="settingsSecretsHistoryExported">История экспортирована.</string>
+    <string name="settingsSecretsKeptDecisionModels">Infinitary хранит этот ключ для включённой вами модели решений и отправляет его, не спрашивая: включив модель с её ключом, вы дали согласие. Заменить или удалить его можно в разделе Настройки → Интеллект.</string>
     <string name="settingsSecretsKeptForProgram">Infinitary хранит этот секрет для сервера, который вы добавили в Интеграциях, и передаёт его этому серверу при каждом запуске, не спрашивая: добавив его вместе с сервером, вы дали согласие. Чтобы забыть секрет, удалите там сервер.</string>
     <string name="settingsSecretsKeptLeftOver">Этот заголовок больше не использует ни одно подключение для отчётов, поэтому, если его забыть, ничего не потеряется.</string>
     <string name="settingsSecretsKeptSignIn">Infinitary хранит этот секрет для входа, который вы выполнили в Интеграциях, и использует его, не спрашивая: войдя, вы дали согласие. Чтобы удалить его, выйдите там из аккаунта.</string>

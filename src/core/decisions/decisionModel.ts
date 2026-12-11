@@ -490,11 +490,19 @@ export class AdaptedDecisionModel implements DecisionModel {
   }
 }
 
+/**
+ * Where the user's own keys live (`decisionKeys.ts`). The service never holds
+ * a key: `model` answers a native model whose key is applied at each call.
+ */
 export type DecisionKeys = {
   has(id: DecisionModelId): boolean;
-  read(id: DecisionModelId): string | undefined;
-  set(id: DecisionModelId, key: string): void;
-  remove(id: DecisionModelId): void;
+  model(
+    row: DecisionModelCatalogRow,
+    create: (row: DecisionModelCatalogRow, key: string) => DecisionModel,
+  ): DecisionModel | undefined;
+  /** Rejects when the key could not be kept; nothing else changes then. */
+  set(id: DecisionModelId, key: string): Promise<void>;
+  remove(id: DecisionModelId): Promise<void>;
 };
 
 export type DecisionModelsOptions = {
@@ -552,8 +560,8 @@ export class DecisionModels {
   private readonly last = new Map<string, { value: string; tokens: number; at: number }>();
   /** Whether the vendor rejected this key. Cleared when a new key is stored. */
   private readonly rejected = new Set<string>();
-  /** Built once per key, so a stored key is not re-read on every decision. */
-  private cachedNative: { id: string; key: string; model: DecisionModel } | undefined;
+  /** Built once per stored key, until the key, the pick or the egress moves. */
+  private cachedNative: { id: string; model: DecisionModel } | undefined;
   /** Counts every use switch set since launch (`switchMark`). */
   private useSets = 0;
   /** Counts every `setSettings` call, so a check's pass never lands over a later write. */
@@ -860,8 +868,8 @@ export class DecisionModels {
    * an older view never approves a newer screen by echoing a newer number.
    * A key replaced later keeps an approval already given.
    */
-  setKey(id: DecisionModelId, key: string): DecisionsView {
-    this.options.keys?.set(id, key);
+  async setKey(id: DecisionModelId, key: string): Promise<DecisionsView> {
+    await this.options.keys?.set(id, key);
     this.rejected.delete(id);
     this.cachedNative = undefined;
     const settings = this.decisions();
@@ -880,8 +888,8 @@ export class DecisionModels {
   }
 
   /** "Remove Jev": the key goes, the egress goes off, the pick falls back. */
-  removeKey(id: DecisionModelId): DecisionsView {
-    this.options.keys?.remove(id);
+  async removeKey(id: DecisionModelId): Promise<DecisionsView> {
+    await this.options.keys?.remove(id);
     this.rejected.delete(id);
     this.last.delete(id);
     this.cachedNative = undefined;
@@ -922,17 +930,14 @@ export class DecisionModels {
     const egress = settings.egress[id];
     if (!egress?.enabled) return undefined;
     if ((egress.consentedVersion ?? -1) < DECISION_FIRST_APPROVAL_VERSION) return undefined;
-    const key = this.options.keys?.read(id);
-    if (!key) return undefined;
+    const keys = this.options.keys;
     const create = this.options.createNative;
-    if (!create) return undefined;
-    if (this.cachedNative?.id === id && this.cachedNative.key === key) {
-      return this.cachedNative.model;
-    }
+    if (!keys?.has(id) || !create) return undefined;
+    if (this.cachedNative?.id === id) return this.cachedNative.model;
     const row = DECISION_MODEL_CATALOG.find((entry) => entry.id === id);
     if (!row) return undefined;
-    const model = create(row, key);
-    this.cachedNative = { id, key, model };
+    const model = keys.model(row, create);
+    if (model) this.cachedNative = { id, model };
     return model;
   }
 

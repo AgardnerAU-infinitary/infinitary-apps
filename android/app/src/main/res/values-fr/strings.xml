@@ -5427,6 +5427,7 @@
     <string name="settingsDecisionsGoogleShared">%1$s (%2$s) répond aux questions de décision d’Infinitary, comme vos autres modèles. Les questions peuvent inclure les détails des tâches, vos réponses, la conversation autour et du code. Avec une clé de l’offre gratuite, Google peut utiliser ce qui est envoyé pour améliorer ses produits, et des personnes peuvent le lire.</string>
     <string name="settingsDecisionsHeading">Décisions</string>
     <string name="settingsDecisionsKeyLabel">Clé %1$s</string>
+    <string name="settingsDecisionsKeyNotKept">Secrets n’a pas pu garder la clé pour l’instant. Ouvrez Réglages → Secrets, puis ajoutez de nouveau la clé.</string>
     <string name="settingsDecisionsKeyPlaceholder">Votre clé %1$s</string>
     <string name="settingsDecisionsKeyRejected">clé refusée · un de vos propres modèles est utilisé</string>
     <string name="settingsDecisionsKeysFrom">Les clés s’obtiennent sur %1$s</string>
@@ -5447,7 +5448,10 @@
     <string name="settingsDecisionsTurnOnThrough">Activer %1$s via %2$s</string>
     <string name="settingsDecisionsUseAuto">Utiliser le mode automatique</string>
     <string name="settingsDecisionsUseNative">Utiliser %1$s (%2$s)</string>
+    <string name="settingsDecisionsUseOperation">Poser à %1$s les questions de décision d’Infinitary</string>
     <string name="settingsDecisionsUseProvider">Utiliser un modèle de décision %1$s</string>
+    <string name="settingsDecisionsUseReason">Infinitary pose à %1$s une question de décision avec votre clé, comme vous l’avez activé dans Réglages → Intelligence.</string>
+    <string name="settingsDecisionsUseResult">Les réponses aux questions d’Infinitary</string>
     <string name="settingsDecisionsUseSpecific">Utiliser un modèle précis</string>
     <string name="settingsDecisionsUses">Usages</string>
     <string name="settingsDecisionsUsesAllow">Autoriser</string>
@@ -6779,6 +6783,7 @@
     <string name="settingsSecretsForgetRemovesThere">Infinitary le retire de %1$s, et aucune tâche ne peut plus l’utiliser ensuite.</string>
     <string name="settingsSecretsForgottenThere">Secret oublié sur %1$s.</string>
     <string name="settingsSecretsHistoryExported">Historique exporté.</string>
+    <string name="settingsSecretsKeptDecisionModels">Infinitary garde cette clé pour un modèle de décision que vous avez activé et l’envoie sans demander : activer le modèle avec sa clé valait accord. Remplacez-la ou retirez-la dans Réglages → Intelligence.</string>
     <string name="settingsSecretsKeptForProgram">Infinitary conserve ceci pour un serveur que vous avez ajouté dans Intégrations et le donne au serveur à chaque démarrage, sans demander : l’ajouter avec le serveur valait accord. Retirez le serveur là-bas pour l’oublier.</string>
     <string name="settingsSecretsKeptLeftOver">Aucune connexion de rapports n’utilise plus cet en-tête : l’oublier ne fait rien perdre.</string>
     <string name="settingsSecretsKeptSignIn">Infinitary conserve ceci pour une connexion que vous avez faite dans Intégrations et l’utilise sans demander : vous connecter valait accord. Déconnectez-vous là-bas pour le retirer.</string>

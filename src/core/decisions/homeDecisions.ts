@@ -6,6 +6,7 @@ import { DECISION_PROVIDERS, decisionModelsOf } from "../pi/decisionModels";
 import type { ModelRuntime } from "../pi/types";
 import type { StandIns } from "../standIns";
 import type { SettingsStore } from "../storage/settingsStore";
+import { type DecisionKeysDeps, decisionKeys } from "./decisionKeys";
 import {
   AdaptedDecisionModel,
   type AdaptedDecisionModelOptions,
@@ -43,7 +44,12 @@ export function startHomeDecisions(options: {
     | "setDecisionUses"
     | "getDecisionRefusals"
     | "setDecisionRefusals"
+    | "getDecisionKeys"
+    | "readDecisionKeys"
+    | "setDecisionKey"
   >;
+  /** Secrets, where the user's own keys for native models live. */
+  secrets: DecisionKeysDeps["secrets"];
   vault: Pick<AccountVault, "runtimeFor" | "list" | "connectedSync" | "piModelRuntimes" | "renew">;
   baseRuntime: ModelRuntime;
   adapted: Pick<
@@ -57,7 +63,7 @@ export function startHomeDecisions(options: {
   ) => string | undefined | Promise<string | undefined>;
   recordUsage: NonNullable<DecisionModelsOptions["recordUsage"]>;
   onNote: (text: string) => void;
-}): DecisionModels {
+}): { decisions: DecisionModels; moveKeys: () => Promise<void> } {
   const { paths, standIns, settings, vault, baseRuntime, selectAccount } = options;
   const adaptedDecisionModel = new AdaptedDecisionModel({
     homeDir: paths.firstmateHomeDir,
@@ -76,18 +82,32 @@ export function startHomeDecisions(options: {
   });
   // The native option (S7b): OFF by default and off by construction. The
   // factory is what a decision would need to reach a second endpoint, and
-  // it only ever builds a client from the user's OWN key, stored in its own
-  // 0700 directory - never from an environment variable, never from any
-  // ambient config, the same rule that keeps the app out of ~/.pi.
-  const decisionKeys = new DecisionKeyStore(paths.userData);
+  // it only ever builds a client from the user's OWN key, kept in Secrets
+  // (or, in a run without Secrets, its own 0700 directory) - never from an
+  // environment variable, never from any ambient config, the same rule that
+  // keeps the app out of ~/.pi.
+  //
+  // Dev/e2e stand-ins for each native model's address, read once by both the
+  // broker, which records where the key goes, and the client, which posts
+  // there; a packaged app sets none, so its real address cannot be redirected.
+  const nativeEndpoints: Record<string, string | undefined> = {
+    jev: standIns.jevUrl,
+    gemini: standIns.geminiUrl,
+  };
+  const keys = decisionKeys({
+    secrets: options.secrets,
+    files: new DecisionKeyStore(paths.userData),
+    settings,
+    endpoint: (row) => nativeEndpoints[row.id] ?? row.endpoint,
+  });
   // Dev/e2e stand-ins for each provider's decision address; a packaged app sets none.
   const decisionsBaseUrls: Record<string, string | undefined> = {
     openrouter: standIns.openRouterDecisionsBaseUrl,
     [OPENCODE_GO_PROVIDER_ID]: standIns.openCodeGoDecisionsBaseUrl,
   };
-  return new DecisionModels({
+  const decisions = new DecisionModels({
     settings,
-    keys: decisionKeys,
+    keys,
     adapted: adaptedDecisionModel,
     pinState: (offering) => adaptedDecisionModel.pinState(offering),
     providers: {
@@ -124,24 +144,15 @@ export function startHomeDecisions(options: {
         });
       },
     },
-    createNative: (row, key) =>
-      row.id === "gemini"
-        ? new GeminiDecisionModel({
-            row,
-            key: () => key,
-            ...(standIns.geminiUrl ? { endpoint: standIns.geminiUrl } : {}),
-          })
-        : new JevDecisionModel({
-            row,
-            key: () => key,
-            // Dev/e2e only, exactly like the quota sensor's overrides: a
-            // packaged app never reads it, so the real endpoint cannot be
-            // redirected in a build anyone runs.
-            ...(standIns.jevUrl ? { endpoint: standIns.jevUrl } : {}),
-          }),
+    createNative: (row, key) => {
+      const endpoint = nativeEndpoints[row.id];
+      const options = { row, key: () => key, ...(endpoint ? { endpoint } : {}) };
+      return row.id === "gemini" ? new GeminiDecisionModel(options) : new JevDecisionModel(options);
+    },
     recordUsage: options.recordUsage,
     onNote: options.onNote,
   });
+  return { decisions, moveKeys: () => keys.move() };
 }
 
 // The decision models' readers the composition root wires (docs/automation.md, "The event

@@ -5049,6 +5049,7 @@
     <string name="settingsDecisionsGoogleShared">%1$s (%2$s) trả lời các câu hỏi quyết định của Infinitary, giống như các mô hình khác của bạn. Câu hỏi có thể bao gồm chi tiết tác vụ, phản hồi của bạn, cuộc trò chuyện gần đó và mã nguồn. Với khóa gói miễn phí, Google có thể dùng nội dung được gửi để cải thiện sản phẩm của họ, và con người có thể đọc nó.</string>
     <string name="settingsDecisionsHeading">Quyết định</string>
     <string name="settingsDecisionsKeyLabel">Khóa %1$s</string>
+    <string name="settingsDecisionsKeyNotKept">Bí mật hiện không thể lưu khóa. Mở Cài đặt → Bí mật, rồi thêm lại khóa.</string>
     <string name="settingsDecisionsKeyPlaceholder">Khóa %1$s của bạn</string>
     <string name="settingsDecisionsKeyRejected">khóa bị từ chối · đang dùng một trong các mô hình của bạn</string>
     <string name="settingsDecisionsKeysFrom">Lấy khóa tại %1$s</string>
@@ -5069,7 +5070,10 @@
     <string name="settingsDecisionsTurnOnThrough">Bật %1$s qua %2$s</string>
     <string name="settingsDecisionsUseAuto">Dùng chế độ tự động</string>
     <string name="settingsDecisionsUseNative">Dùng %1$s (%2$s)</string>
+    <string name="settingsDecisionsUseOperation">Hỏi %1$s các câu hỏi quyết định của Infinitary</string>
     <string name="settingsDecisionsUseProvider">Dùng mô hình quyết định từ %1$s</string>
+    <string name="settingsDecisionsUseReason">Infinitary hỏi %1$s một câu hỏi quyết định bằng khóa của bạn, như bạn đã bật trong Cài đặt → Trí tuệ.</string>
+    <string name="settingsDecisionsUseResult">Các câu trả lời cho câu hỏi của Infinitary</string>
     <string name="settingsDecisionsUseSpecific">Dùng một mô hình cụ thể</string>
     <string name="settingsDecisionsUses">Mục đích sử dụng</string>
     <string name="settingsDecisionsUsesAllow">Cho phép</string>
@@ -6343,6 +6347,7 @@
     <string name="settingsSecretsForgetRemovesThere">Infinitary sẽ gỡ bỏ mục này khỏi %1$s, và sau đó không tác vụ nào có thể dùng nữa.</string>
     <string name="settingsSecretsForgottenThere">Đã quên bí mật trên %1$s.</string>
     <string name="settingsSecretsHistoryExported">Đã xuất lịch sử.</string>
+    <string name="settingsSecretsKeptDecisionModels">Infinitary giữ khóa này cho một mô hình quyết định bạn đã bật và gửi đi mà không hỏi lại: việc bật mô hình cùng khóa của nó là sự đồng ý của bạn. Thay hoặc gỡ bỏ trong Cài đặt → Trí tuệ.</string>
     <string name="settingsSecretsKeptForProgram">Infinitary giữ mục này cho một máy chủ bạn đã thêm trong Tích hợp và trao cho máy chủ mỗi lần khởi động mà không hỏi lại: việc thêm cùng máy chủ là sự đồng ý của bạn. Gỡ máy chủ ở đó để quên mục này.</string>
     <string name="settingsSecretsKeptLeftOver">Không còn kết nối báo cáo nào dùng tiêu đề (header) này nữa, nên bạn sẽ không mất gì nếu quên nó.</string>
     <string name="settingsSecretsKeptSignIn">Infinitary giữ mục này cho một tài khoản đăng nhập bạn đã thực hiện trong Tích hợp và dùng mà không hỏi lại: việc đăng nhập là sự đồng ý của bạn. Đăng xuất ở đó để gỡ bỏ.</string>

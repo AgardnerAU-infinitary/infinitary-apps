@@ -45,9 +45,10 @@ import {
  *   its distribution is over the real options; this implementation returns
  *   the abstention itself when the floor is not cleared.
  *
- * The key is the user's own, read from `DecisionKeyStore` for the one
- * purpose of putting it in an Authorization header, and it appears in no
- * log, no argv and no error message this file produces.
+ * The key is the user's own, handed in by the key owner (`decisionKeys.ts`)
+ * from Secrets or its file for the one purpose of putting it in an
+ * Authorization header, and it appears in no log, no argv and no error
+ * message this file produces.
  */
 
 /** TypeSafe's approved rate remains configuration of Pi's classifier. */

@@ -4480,6 +4480,7 @@
 "settingsDecisionsGoogleShared" = "%1$@ (%2$@) répond aux questions de décision d’Infinitary, comme vos autres modèles. Les questions peuvent inclure les détails des tâches, vos réponses, la conversation autour et du code. Avec une clé de l’offre gratuite, Google peut utiliser ce qui est envoyé pour améliorer ses produits, et des personnes peuvent le lire.";
 "settingsDecisionsHeading" = "Décisions";
 "settingsDecisionsKeyLabel" = "Clé %1$@";
+"settingsDecisionsKeyNotKept" = "Secrets n’a pas pu garder la clé pour l’instant. Ouvrez Réglages → Secrets, puis ajoutez de nouveau la clé.";
 "settingsDecisionsKeyPlaceholder" = "Votre clé %1$@";
 "settingsDecisionsKeyRejected" = "clé refusée · un de vos propres modèles est utilisé";
 "settingsDecisionsKeysFrom" = "Les clés s’obtiennent sur %1$@";
@@ -4500,7 +4501,10 @@
 "settingsDecisionsTurnOnThrough" = "Activer %1$@ via %2$@";
 "settingsDecisionsUseAuto" = "Utiliser le mode automatique";
 "settingsDecisionsUseNative" = "Utiliser %1$@ (%2$@)";
+"settingsDecisionsUseOperation" = "Poser à %1$@ les questions de décision d’Infinitary";
 "settingsDecisionsUseProvider" = "Utiliser un modèle de décision %1$@";
+"settingsDecisionsUseReason" = "Infinitary pose à %1$@ une question de décision avec votre clé, comme vous l’avez activé dans Réglages → Intelligence.";
+"settingsDecisionsUseResult" = "Les réponses aux questions d’Infinitary";
 "settingsDecisionsUseSpecific" = "Utiliser un modèle précis";
 "settingsDecisionsUses" = "Usages";
 "settingsDecisionsUsesAllow" = "Autoriser";
@@ -5687,6 +5691,7 @@
 "settingsSecretsForgetRemovesThere" = "Infinitary le retire de %1$@, et aucune tâche ne peut plus l’utiliser ensuite.";
 "settingsSecretsForgottenThere" = "Secret oublié sur %1$@.";
 "settingsSecretsHistoryExported" = "Historique exporté.";
+"settingsSecretsKeptDecisionModels" = "Infinitary garde cette clé pour un modèle de décision que vous avez activé et l’envoie sans demander : activer le modèle avec sa clé valait accord. Remplacez-la ou retirez-la dans Réglages → Intelligence.";
 "settingsSecretsKeptForProgram" = "Infinitary conserve ceci pour un serveur que vous avez ajouté dans Intégrations et le donne au serveur à chaque démarrage, sans demander : l’ajouter avec le serveur valait accord. Retirez le serveur là-bas pour l’oublier.";
 "settingsSecretsKeptLeftOver" = "Aucune connexion de rapports n’utilise plus cet en-tête : l’oublier ne fait rien perdre.";
 "settingsSecretsKeptSignIn" = "Infinitary conserve ceci pour une connexion que vous avez faite dans Intégrations et l’utilise sans demander : vous connecter valait accord. Déconnectez-vous là-bas pour le retirer.";

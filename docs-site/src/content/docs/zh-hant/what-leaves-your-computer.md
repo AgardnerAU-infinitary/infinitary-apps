@@ -15,7 +15,7 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#decision-models-you-turn-on":
-    "15a2d3d6d62d8e69"
+    "5207ca13856898d0"
   "#your-companys-usage-reporting":
     "d7ded540f0390558"
   "#your-own-usage-reporting":
@@ -96,7 +96,8 @@ Infinitary 在你的電腦上執行，透過你已經有的訂閱方案運作。
 每一個在你貼上自己的金鑰並接受它的核准畫面之前都是關閉的。
 問題可能包含任務詳情、你的回覆、附近的對話和程式碼。
 問題會帶著你的金鑰，從你的電腦傳送到製造商的服務：Jev 傳送到 TypeSafe，Gemini Decision 1 傳送到 `generativelanguage.googleapis.com` 上的 Google Gemini API。
-金鑰留在你的電腦上，大副和船員都拿不到它。
+金鑰留在你電腦上的[機密](/zh-hant/secrets/)中，大副和船員都拿不到它。
+Infinitary 每次提問時只把它傳送到該模型的服務，不會詢問你：你用自己的金鑰開啟這個模型，就已經是同意。
 使用 Google AI Studio 免費層級的金鑰時，Google 可能會用所傳送的內容改進其產品，也可能有人閱讀。
 付費金鑰適用的 Google 條款則不同。
 如果該模型無法回答，就由你自己的模型代為回答。

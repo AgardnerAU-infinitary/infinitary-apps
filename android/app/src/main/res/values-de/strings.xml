@@ -5238,6 +5238,7 @@
     <string name="settingsDecisionsGoogleShared">%1$s (%2$s) beantwortet die Entscheidungsfragen von Infinitary, wie deine anderen Modelle. Fragen können Aufgabendetails, deine Antworten, das Gespräch drumherum und Code enthalten. Bei einem Schlüssel im kostenlosen Kontingent darf Google das Gesendete zur Verbesserung seiner Produkte nutzen, und Menschen können es lesen.</string>
     <string name="settingsDecisionsHeading">Entscheidungen</string>
     <string name="settingsDecisionsKeyLabel">Schlüssel für %1$s</string>
+    <string name="settingsDecisionsKeyNotKept">Geheimnisse konnte den Schlüssel gerade nicht aufbewahren. Öffne Einstellungen → Geheimnisse und füge den Schlüssel dann erneut hinzu.</string>
     <string name="settingsDecisionsKeyPlaceholder">Dein %1$s-Schlüssel</string>
     <string name="settingsDecisionsKeyRejected">Schlüssel abgelehnt · eines deiner eigenen Modelle wird verwendet</string>
     <string name="settingsDecisionsKeysFrom">Schlüssel bekommst du unter %1$s</string>
@@ -5258,7 +5259,10 @@
     <string name="settingsDecisionsTurnOnThrough">%1$s über %2$s einschalten</string>
     <string name="settingsDecisionsUseAuto">Automatisch</string>
     <string name="settingsDecisionsUseNative">%1$s verwenden (%2$s)</string>
+    <string name="settingsDecisionsUseOperation">%1$s die Entscheidungsfragen von Infinitary stellen</string>
     <string name="settingsDecisionsUseProvider">Ein Entscheidungsmodell von %1$s verwenden</string>
+    <string name="settingsDecisionsUseReason">Infinitary stellt %1$s mit deinem Schlüssel eine Entscheidungsfrage, wie du es in Einstellungen → Intelligenz eingeschaltet hast.</string>
+    <string name="settingsDecisionsUseResult">Die Antworten auf die Fragen von Infinitary</string>
     <string name="settingsDecisionsUseSpecific">Ein bestimmtes Modell verwenden</string>
     <string name="settingsDecisionsUses">Verwendungen</string>
     <string name="settingsDecisionsUsesAllow">Erlauben</string>
@@ -6561,6 +6565,7 @@
     <string name="settingsSecretsForgetRemovesThere">Infinitary entfernt es von %1$s, und danach kann keine Aufgabe es mehr nutzen.</string>
     <string name="settingsSecretsForgottenThere">Secret auf %1$s vergessen.</string>
     <string name="settingsSecretsHistoryExported">Verlauf exportiert.</string>
+    <string name="settingsSecretsKeptDecisionModels">Infinitary bewahrt diesen Schlüssel für ein Entscheidungsmodell auf, das du eingeschaltet hast, und sendet ihn ohne Rückfrage: Das Einschalten des Modells mit seinem Schlüssel war deine Zustimmung. Ersetze oder entferne ihn in Einstellungen → Intelligenz.</string>
     <string name="settingsSecretsKeptForProgram">Infinitary bewahrt dies für einen Server auf, den du in Integrationen hinzugefügt hast, und gibt es dem Server bei jedem Start ohne Rückfrage: Es mit dem Server hinzuzufügen war deine Zustimmung. Entferne den Server dort, um es zu vergessen.</string>
     <string name="settingsSecretsKeptLeftOver">Keine Berichtsverbindung nutzt diesen Header mehr, also geht nichts verloren, wenn du ihn vergisst.</string>
     <string name="settingsSecretsKeptSignIn">Infinitary bewahrt dies für eine Anmeldung auf, die du in Integrationen vorgenommen hast, und nutzt es ohne Rückfrage: Die Anmeldung war deine Zustimmung. Melde dich dort ab, um es zu entfernen.</string>

@@ -15,7 +15,7 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#decision-models-you-turn-on":
-    "15a2d3d6d62d8e69"
+    "5207ca13856898d0"
   "#your-companys-usage-reporting":
     "d7ded540f0390558"
   "#your-own-usage-reporting":
@@ -96,7 +96,8 @@ Dans Réglages → **Intelligence** → **Modèles** → **Décisions**, un mod�
 Chacun est désactivé tant que vous n’avez pas collé votre propre clé et accepté son écran d’approbation.
 Une question peut inclure les détails des tâches, vos réponses, la conversation autour et du code.
 Elle part de votre ordinateur vers le service du fabricant avec votre clé : Jev vers TypeSafe, et Gemini Decision 1 vers l’API Gemini de Google, à `generativelanguage.googleapis.com`.
-La clé reste sur votre ordinateur, et ni votre second ni votre équipage ne la reçoit.
+La clé reste sur votre ordinateur, dans [Secrets](/fr/secrets/), et ni votre second ni votre équipage ne la reçoit.
+Infinitary l’envoie seulement au service de ce modèle, avec chaque question, sans vous demander : activer le modèle avec votre clé valait consentement.
 Avec une clé Google AI Studio de l’offre gratuite, Google peut utiliser ce qui est envoyé pour améliorer ses produits, et des personnes peuvent le lire.
 Les conditions de Google pour une clé payante sont différentes.
 Si le modèle ne peut pas répondre, vos propres modèles répondent à sa place.

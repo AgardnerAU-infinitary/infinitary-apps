@@ -5049,6 +5049,7 @@
     <string name="settingsDecisionsGoogleShared">%1$s(%2$s)은 다른 모델처럼 Infinitary의 결정 질문에 답해요. 질문에는 작업 세부 사항, 선장님의 답장, 주변 대화와 코드가 들어갈 수 있어요. 무료 등급 키라면 Google이 보낸 내용을 제품 개선에 쓸 수 있고, 사람이 읽을 수도 있어요.</string>
     <string name="settingsDecisionsHeading">결정</string>
     <string name="settingsDecisionsKeyLabel">%1$s 키</string>
+    <string name="settingsDecisionsKeyNotKept">비밀 정보가 지금 키를 보관하지 못했어요. 설정 → 비밀 정보를 연 다음 키를 다시 추가하세요.</string>
     <string name="settingsDecisionsKeyPlaceholder">%1$s 키</string>
     <string name="settingsDecisionsKeyRejected">키 거부됨 · 선장님의 모델 중 하나 사용 중</string>
     <string name="settingsDecisionsKeysFrom">키는 %1$s에서 받아요</string>
@@ -5069,7 +5070,10 @@
     <string name="settingsDecisionsTurnOnThrough">%2$s로 %1$s 켜기</string>
     <string name="settingsDecisionsUseAuto">자동 사용</string>
     <string name="settingsDecisionsUseNative">%1$s 사용(%2$s)</string>
+    <string name="settingsDecisionsUseOperation">%1$s에 Infinitary의 결정 질문하기</string>
     <string name="settingsDecisionsUseProvider">%1$s 결정 모델 사용</string>
+    <string name="settingsDecisionsUseReason">설정 → 지능에서 켠 대로 Infinitary가 내 키로 %1$s에 결정 질문을 해요.</string>
+    <string name="settingsDecisionsUseResult">Infinitary의 질문에 대한 답</string>
     <string name="settingsDecisionsUseSpecific">특정 모델 사용</string>
     <string name="settingsDecisionsUses">용도</string>
     <string name="settingsDecisionsUsesAllow">허용</string>
@@ -6343,6 +6347,7 @@
     <string name="settingsSecretsForgetRemovesThere">Infinitary가 %1$s에서 이를 제거하며, 이후 어떤 작업도 사용할 수 없습니다.</string>
     <string name="settingsSecretsForgottenThere">%1$s에서 시크릿을 삭제했습니다.</string>
     <string name="settingsSecretsHistoryExported">기록을 내보냈어요.</string>
+    <string name="settingsSecretsKeptDecisionModels">Infinitary는 켠 결정 모델을 위해 이 키를 보관하고 묻지 않고 보냅니다. 키와 함께 모델을 켠 것이 동의입니다. 설정 → 지능에서 바꾸거나 지우세요.</string>
     <string name="settingsSecretsKeptForProgram">Infinitary는 연동에서 추가한 서버를 위해 이것을 보관하고, 서버가 시작할 때마다 묻지 않고 줍니다. 서버와 함께 추가한 것이 동의입니다. 잊게 하려면 연동에서 서버를 제거하세요.</string>
     <string name="settingsSecretsKeptLeftOver">이 헤더를 쓰는 보고 연결이 더 이상 없으므로 지워도 잃는 것이 없습니다.</string>
     <string name="settingsSecretsKeptSignIn">Infinitary는 연동에서 로그인한 계정을 위해 이것을 보관하고 묻지 않고 사용합니다. 로그인한 것이 동의입니다. 지우려면 연동에서 로그아웃하세요.</string>

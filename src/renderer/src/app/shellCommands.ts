@@ -786,6 +786,11 @@ export function openWebSearchServices(): void {
   openSettingsAt("subscriptions", "[data-web-search-remove], [data-web-search-add]");
 }
 
+/** Settings → Intelligence at the Decisions row's menu, where a decision model's key is replaced or removed. */
+export function openDecisionModels(): void {
+  openSettingsAt("subscriptions", '[data-decision-row="answerer"] button');
+}
+
 /** The tab's first control: a row's disclosure, or an add chip with nothing connected. */
 const INTEGRATIONS_FIRST = "[data-integration-toggle], [data-integration-add]";
 

@@ -5049,6 +5049,7 @@
     <string name="settingsDecisionsGoogleShared">%1$s（%2$s）は、ほかのモデルと同じように Infinitary の判断の質問に答えます。質問にはタスクの詳細、あなたの返信、周辺の会話、コードが含まれることがあります。無料枠のキーでは、Google が送られた内容を製品の改善に使うことがあり、人が読むこともあります。</string>
     <string name="settingsDecisionsHeading">判断</string>
     <string name="settingsDecisionsKeyLabel">%1$s キー</string>
+    <string name="settingsDecisionsKeyNotKept">シークレットが今キーを保管できませんでした。設定 → シークレットを開いてから、もう一度キーを追加してください。</string>
     <string name="settingsDecisionsKeyPlaceholder">%1$s のキー</string>
     <string name="settingsDecisionsKeyRejected">キーが拒否されました · 自分のモデルの1つを使用中</string>
     <string name="settingsDecisionsKeysFrom">キーは %1$s で取得できます</string>
@@ -5069,7 +5070,10 @@
     <string name="settingsDecisionsTurnOnThrough">%2$s 経由で %1$s をオンにする</string>
     <string name="settingsDecisionsUseAuto">自動を使う</string>
     <string name="settingsDecisionsUseNative">%1$s（%2$s）を使う</string>
+    <string name="settingsDecisionsUseOperation">Infinitary の判断の質問を %1$s にたずねる</string>
     <string name="settingsDecisionsUseProvider">%1$s の判断用モデルを使う</string>
+    <string name="settingsDecisionsUseReason">設定 → インテリジェンス でオンにしたとおり、Infinitary はあなたのキーで %1$s に判断の質問をたずねます。</string>
+    <string name="settingsDecisionsUseResult">Infinitary の質問への回答</string>
     <string name="settingsDecisionsUseSpecific">特定のモデルを使う</string>
     <string name="settingsDecisionsUses">用途</string>
     <string name="settingsDecisionsUsesAllow">許可</string>
@@ -6343,6 +6347,7 @@
     <string name="settingsSecretsForgetRemovesThere">Infinitary は %1$s からこれを削除し、以後どのタスクも使えなくなります。</string>
     <string name="settingsSecretsForgottenThere">%1$s でシークレットを削除しました。</string>
     <string name="settingsSecretsHistoryExported">履歴を書き出しました。</string>
+    <string name="settingsSecretsKeptDecisionModels">Infinitary はオンにした判断用モデルのためにこのキーを保管し、確認せずに送信します。キーを入れてモデルをオンにしたことが同意です。置き換えや削除は 設定 → インテリジェンス で行ってください。</string>
     <string name="settingsSecretsKeptForProgram">Infinitary は連携で追加したサーバーのためにこれを保管し、サーバーが起動するたびに確認せずに渡します。サーバーと一緒に追加したことが同意です。忘れるには連携でサーバーを削除してください。</string>
     <string name="settingsSecretsKeptLeftOver">このヘッダーを使うレポート接続はもうないため、削除しても失われるものはありません。</string>
     <string name="settingsSecretsKeptSignIn">Infinitary は連携でサインインしたときのためにこれを保管し、確認せずに使います。サインインしたことが同意です。削除するには連携でサインアウトしてください。</string>

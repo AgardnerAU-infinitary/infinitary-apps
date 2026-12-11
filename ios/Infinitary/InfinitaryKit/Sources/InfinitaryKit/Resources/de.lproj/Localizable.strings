@@ -4480,6 +4480,7 @@
 "settingsDecisionsGoogleShared" = "%1$@ (%2$@) beantwortet die Entscheidungsfragen von Infinitary, wie deine anderen Modelle. Fragen können Aufgabendetails, deine Antworten, das Gespräch drumherum und Code enthalten. Bei einem Schlüssel im kostenlosen Kontingent darf Google das Gesendete zur Verbesserung seiner Produkte nutzen, und Menschen können es lesen.";
 "settingsDecisionsHeading" = "Entscheidungen";
 "settingsDecisionsKeyLabel" = "Schlüssel für %1$@";
+"settingsDecisionsKeyNotKept" = "Geheimnisse konnte den Schlüssel gerade nicht aufbewahren. Öffne Einstellungen → Geheimnisse und füge den Schlüssel dann erneut hinzu.";
 "settingsDecisionsKeyPlaceholder" = "Dein %1$@-Schlüssel";
 "settingsDecisionsKeyRejected" = "Schlüssel abgelehnt · eines deiner eigenen Modelle wird verwendet";
 "settingsDecisionsKeysFrom" = "Schlüssel bekommst du unter %1$@";
@@ -4500,7 +4501,10 @@
 "settingsDecisionsTurnOnThrough" = "%1$@ über %2$@ einschalten";
 "settingsDecisionsUseAuto" = "Automatisch";
 "settingsDecisionsUseNative" = "%1$@ verwenden (%2$@)";
+"settingsDecisionsUseOperation" = "%1$@ die Entscheidungsfragen von Infinitary stellen";
 "settingsDecisionsUseProvider" = "Ein Entscheidungsmodell von %1$@ verwenden";
+"settingsDecisionsUseReason" = "Infinitary stellt %1$@ mit deinem Schlüssel eine Entscheidungsfrage, wie du es in Einstellungen → Intelligenz eingeschaltet hast.";
+"settingsDecisionsUseResult" = "Die Antworten auf die Fragen von Infinitary";
 "settingsDecisionsUseSpecific" = "Ein bestimmtes Modell verwenden";
 "settingsDecisionsUses" = "Verwendungen";
 "settingsDecisionsUsesAllow" = "Erlauben";
@@ -5687,6 +5691,7 @@
 "settingsSecretsForgetRemovesThere" = "Infinitary entfernt es von %1$@, und danach kann keine Aufgabe es mehr nutzen.";
 "settingsSecretsForgottenThere" = "Secret auf %1$@ vergessen.";
 "settingsSecretsHistoryExported" = "Verlauf exportiert.";
+"settingsSecretsKeptDecisionModels" = "Infinitary bewahrt diesen Schlüssel für ein Entscheidungsmodell auf, das du eingeschaltet hast, und sendet ihn ohne Rückfrage: Das Einschalten des Modells mit seinem Schlüssel war deine Zustimmung. Ersetze oder entferne ihn in Einstellungen → Intelligenz.";
 "settingsSecretsKeptForProgram" = "Infinitary bewahrt dies für einen Server auf, den du in Integrationen hinzugefügt hast, und gibt es dem Server bei jedem Start ohne Rückfrage: Es mit dem Server hinzuzufügen war deine Zustimmung. Entferne den Server dort, um es zu vergessen.";
 "settingsSecretsKeptLeftOver" = "Keine Berichtsverbindung nutzt diesen Header mehr, also geht nichts verloren, wenn du ihn vergisst.";
 "settingsSecretsKeptSignIn" = "Infinitary bewahrt dies für eine Anmeldung auf, die du in Integrationen vorgenommen hast, und nutzt es ohne Rückfrage: Die Anmeldung war deine Zustimmung. Melde dich dort ab, um es zu entfernen.";

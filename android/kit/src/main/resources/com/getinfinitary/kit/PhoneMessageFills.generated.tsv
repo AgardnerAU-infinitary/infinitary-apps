@@ -4668,6 +4668,7 @@ settingsDecisionsGoogleCost	model,price
 settingsDecisionsGoogleShared	model,vendor	
 settingsDecisionsHeading		
 settingsDecisionsKeyLabel	model	
+settingsDecisionsKeyNotKept		
 settingsDecisionsKeyPlaceholder	vendor	
 settingsDecisionsKeyRejected		
 settingsDecisionsKeysFrom	url	
@@ -4688,7 +4689,10 @@ settingsDecisionsTurnOff	model
 settingsDecisionsTurnOnThrough	model,provider	
 settingsDecisionsUseAuto		
 settingsDecisionsUseNative	model,vendor	
+settingsDecisionsUseOperation	model	
 settingsDecisionsUseProvider	provider	
+settingsDecisionsUseReason	model	
+settingsDecisionsUseResult		
 settingsDecisionsUseSpecific		
 settingsDecisionsUses		
 settingsDecisionsUsesAllow		
@@ -5904,6 +5908,7 @@ settingsSecretsFinishFormOrChange
 settingsSecretsForgetRemovesThere	mac	
 settingsSecretsForgottenThere	mac	
 settingsSecretsHistoryExported		
+settingsSecretsKeptDecisionModels		
 settingsSecretsKeptForProgram		
 settingsSecretsKeptLeftOver		
 settingsSecretsKeptSignIn		

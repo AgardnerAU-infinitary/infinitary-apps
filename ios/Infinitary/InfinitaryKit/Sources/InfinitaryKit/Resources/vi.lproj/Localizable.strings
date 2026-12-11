@@ -4480,6 +4480,7 @@
 "settingsDecisionsGoogleShared" = "%1$@ (%2$@) trả lời các câu hỏi quyết định của Infinitary, giống như các mô hình khác của bạn. Câu hỏi có thể bao gồm chi tiết tác vụ, phản hồi của bạn, cuộc trò chuyện gần đó và mã nguồn. Với khóa gói miễn phí, Google có thể dùng nội dung được gửi để cải thiện sản phẩm của họ, và con người có thể đọc nó.";
 "settingsDecisionsHeading" = "Quyết định";
 "settingsDecisionsKeyLabel" = "Khóa %1$@";
+"settingsDecisionsKeyNotKept" = "Bí mật hiện không thể lưu khóa. Mở Cài đặt → Bí mật, rồi thêm lại khóa.";
 "settingsDecisionsKeyPlaceholder" = "Khóa %1$@ của bạn";
 "settingsDecisionsKeyRejected" = "khóa bị từ chối · đang dùng một trong các mô hình của bạn";
 "settingsDecisionsKeysFrom" = "Lấy khóa tại %1$@";
@@ -4500,7 +4501,10 @@
 "settingsDecisionsTurnOnThrough" = "Bật %1$@ qua %2$@";
 "settingsDecisionsUseAuto" = "Dùng chế độ tự động";
 "settingsDecisionsUseNative" = "Dùng %1$@ (%2$@)";
+"settingsDecisionsUseOperation" = "Hỏi %1$@ các câu hỏi quyết định của Infinitary";
 "settingsDecisionsUseProvider" = "Dùng mô hình quyết định từ %1$@";
+"settingsDecisionsUseReason" = "Infinitary hỏi %1$@ một câu hỏi quyết định bằng khóa của bạn, như bạn đã bật trong Cài đặt → Trí tuệ.";
+"settingsDecisionsUseResult" = "Các câu trả lời cho câu hỏi của Infinitary";
 "settingsDecisionsUseSpecific" = "Dùng một mô hình cụ thể";
 "settingsDecisionsUses" = "Mục đích sử dụng";
 "settingsDecisionsUsesAllow" = "Cho phép";
@@ -5687,6 +5691,7 @@
 "settingsSecretsForgetRemovesThere" = "Infinitary sẽ gỡ bỏ mục này khỏi %1$@, và sau đó không tác vụ nào có thể dùng nữa.";
 "settingsSecretsForgottenThere" = "Đã quên bí mật trên %1$@.";
 "settingsSecretsHistoryExported" = "Đã xuất lịch sử.";
+"settingsSecretsKeptDecisionModels" = "Infinitary giữ khóa này cho một mô hình quyết định bạn đã bật và gửi đi mà không hỏi lại: việc bật mô hình cùng khóa của nó là sự đồng ý của bạn. Thay hoặc gỡ bỏ trong Cài đặt → Trí tuệ.";
 "settingsSecretsKeptForProgram" = "Infinitary giữ mục này cho một máy chủ bạn đã thêm trong Tích hợp và trao cho máy chủ mỗi lần khởi động mà không hỏi lại: việc thêm cùng máy chủ là sự đồng ý của bạn. Gỡ máy chủ ở đó để quên mục này.";
 "settingsSecretsKeptLeftOver" = "Không còn kết nối báo cáo nào dùng tiêu đề (header) này nữa, nên bạn sẽ không mất gì nếu quên nó.";
 "settingsSecretsKeptSignIn" = "Infinitary giữ mục này cho một tài khoản đăng nhập bạn đã thực hiện trong Tích hợp và dùng mà không hỏi lại: việc đăng nhập là sự đồng ý của bạn. Đăng xuất ở đó để gỡ bỏ.";

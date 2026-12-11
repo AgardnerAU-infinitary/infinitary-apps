@@ -4480,6 +4480,7 @@
 "settingsDecisionsGoogleShared" = "%1$@ (%2$@) отвечает на вопросы Infinitary о решениях, как и ваши другие модели. Вопросы могут включать детали задач, ваши ответы, соседнюю переписку и код. С ключом бесплатного уровня Google может использовать отправленное для улучшения своих продуктов, и люди могут это читать.";
 "settingsDecisionsHeading" = "Решения";
 "settingsDecisionsKeyLabel" = "Ключ для %1$@";
+"settingsDecisionsKeyNotKept" = "Сейчас не удалось сохранить ключ в Секретах. Откройте Настройки → Секреты, затем добавьте ключ снова.";
 "settingsDecisionsKeyPlaceholder" = "Ваш ключ %1$@";
 "settingsDecisionsKeyRejected" = "ключ отклонён · используется одна из ваших моделей";
 "settingsDecisionsKeysFrom" = "Ключи можно получить на %1$@";
@@ -4500,7 +4501,10 @@
 "settingsDecisionsTurnOnThrough" = "Включить %1$@ через %2$@";
 "settingsDecisionsUseAuto" = "Выбирать автоматически";
 "settingsDecisionsUseNative" = "Использовать %1$@ (%2$@)";
+"settingsDecisionsUseOperation" = "Задать модели %1$@ вопросы решений Infinitary";
 "settingsDecisionsUseProvider" = "Использовать модель решений от %1$@";
+"settingsDecisionsUseReason" = "Infinitary задаёт модели %1$@ вопрос решения с вашим ключом, как вы включили в разделе Настройки → Интеллект.";
+"settingsDecisionsUseResult" = "Ответы на вопросы Infinitary";
 "settingsDecisionsUseSpecific" = "Использовать определённую модель";
 "settingsDecisionsUses" = "Применения";
 "settingsDecisionsUsesAllow" = "Разрешить";
@@ -5687,6 +5691,7 @@
 "settingsSecretsForgetRemovesThere" = "Infinitary удалит его с компьютера %1$@, и после этого ни одна задача не сможет его использовать.";
 "settingsSecretsForgottenThere" = "Компьютер %1$@ забыл секрет.";
 "settingsSecretsHistoryExported" = "История экспортирована.";
+"settingsSecretsKeptDecisionModels" = "Infinitary хранит этот ключ для включённой вами модели решений и отправляет его, не спрашивая: включив модель с её ключом, вы дали согласие. Заменить или удалить его можно в разделе Настройки → Интеллект.";
 "settingsSecretsKeptForProgram" = "Infinitary хранит этот секрет для сервера, который вы добавили в Интеграциях, и передаёт его этому серверу при каждом запуске, не спрашивая: добавив его вместе с сервером, вы дали согласие. Чтобы забыть секрет, удалите там сервер.";
 "settingsSecretsKeptLeftOver" = "Этот заголовок больше не использует ни одно подключение для отчётов, поэтому, если его забыть, ничего не потеряется.";
 "settingsSecretsKeptSignIn" = "Infinitary хранит этот секрет для входа, который вы выполнили в Интеграциях, и использует его, не спрашивая: войдя, вы дали согласие. Чтобы удалить его, выйдите там из аккаунта.";
