@@ -31,6 +31,11 @@ private typealias Computer = StandInComputer
 
 class PhoneSessionTest {
     private val home = StandInComputer.home
+    /** A card that arrives after the first read: the fixture's buoy card about its next step. */
+    private val lights = JsonObject(home.list.single { it["id"].text == "c-buoys" } as JsonObject + mapOf(
+        "id" to JsonPrimitive("c-lights"), "title" to JsonPrimitive("Three buoys need new lights"),
+        "lifecycleId" to JsonPrimitive("life-lights-1"), "offerId" to JsonPrimitive("offer-lights-1"), "currentUpdateId" to JsonPrimitive("update-lights-1"),
+    ))
     private val mac = JoinedMac(listOf("192.168.1.20:47623"), "a".repeat(43), "phone-1", "Studio")
 
     @Before fun words() = EnglishWords.use()
@@ -49,6 +54,10 @@ class PhoneSessionTest {
         )
 
         fun computer(): Computer = Computer().also { computers += it; dials += { it } }
+
+        /** A computer whose Settings has its Notifications switch `on` or off. */
+        fun switched(on: Boolean): Computer =
+            Computer(mapOf(PhoneRequest.`notifications`.raw to JsonPrimitive(on))).also { computers += it; dials += { it } }
 
         fun answer(computer: Computer, cards: JsonElement = home) { computer.answer(cards); test.runCurrent() }
 
@@ -265,6 +274,46 @@ class PhoneSessionTest {
         computer.frame("t" to "result", "id" to sighting["id"].whole, "ok" to false, "error" to mapOf("message" to "Rejected inf:cards:seen-update: malformed request"))
         runCurrent()
         assertNull("A refused sighting says nothing", h.session.changeNotice.value)
+    }
+
+    /**
+     * INF-11856, the iPhone's new-card notice (`docs/ios.md`, "Notifications"): the cards of the first read are learned,
+     * not announced; a card that arrives later is named by the notice once the computer's Notifications switch reads on,
+     * and reading that card takes the notice down.
+     */
+    @Test fun aCardThatArrivesAfterTheFirstReadRaisesTheNoticeUntilItIsRead() = runTest {
+        val h = harness()
+        val computer = h.switched(on = true)
+        h.session.start()
+        runCurrent()
+        h.welcome(computer, 0, "reload")
+        h.answer(computer)
+        assertNull("The first read's cards are learned, not announced", h.session.notice.value)
+
+        computer.frame("t" to "push", "seq" to 1, "channel" to "inf:cards", "payload" to JsonArray(home.list + lights))
+        runCurrent()
+        assertTrue("The arrival reads the Notifications switch", computer.invokes.any { it["channel"].text == PhoneRequest.`notifications`.raw })
+        h.answer(computer)
+        assertEquals(PhoneNotice("c-lights", "Three buoys need new lights"), h.session.notice.value)
+
+        h.session.markSeen(h.session.cards.value.first { it.id == "c-lights" })
+        assertNull("Reading the card takes its notice down", h.session.notice.value)
+    }
+
+    /** The iPhone's rule: with the computer's Notifications switch off, a card that arrives raises no notice. */
+    @Test fun aCardThatArrivesWhileNotificationsAreOffRaisesNoNotice() = runTest {
+        val h = harness()
+        val computer = h.switched(on = false)
+        h.session.start()
+        runCurrent()
+        h.welcome(computer, 0, "reload")
+        h.answer(computer)
+
+        computer.frame("t" to "push", "seq" to 1, "channel" to "inf:cards", "payload" to JsonArray(home.list + lights))
+        runCurrent()
+        h.answer(computer)
+        assertTrue("The arrival reads the Notifications switch", computer.invokes.any { it["channel"].text == PhoneRequest.`notifications`.raw })
+        assertNull(h.session.notice.value)
     }
 
     /**

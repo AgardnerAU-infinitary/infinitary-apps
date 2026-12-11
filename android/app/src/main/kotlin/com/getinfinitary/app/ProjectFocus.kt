@@ -83,7 +83,12 @@ fun rememberProjectFocus(session: PhoneSession): ProjectFocus {
     val focus = PhoneProjectFocus.held(picked, board)
     return ProjectFocus(
         board, pills, focus, through,
-        pick = { project -> picked = project; PhoneProjectFocus.save(project, mac.pin, saved) },
+        pick = { project ->
+            // As on the iPhone, a card pointed at stays only until the focus changes, so All projects and back holds it again.
+            if (project != picked) through = PhoneProjectFocus.LetThrough()
+            picked = project
+            PhoneProjectFocus.save(project, mac.pin, saved)
+        },
         point = { card -> through = through.point(card, focus) },
     )
 }

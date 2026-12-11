@@ -3,6 +3,8 @@ package com.getinfinitary.app
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -13,7 +15,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -51,6 +55,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.foundation.focusable
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
@@ -61,12 +66,18 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneMessages
+import com.getinfinitary.kit.PhoneNotice
 import com.getinfinitary.kit.PhoneOwnThemes
 import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneRequest
@@ -84,6 +95,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlin.math.abs
+import kotlin.math.min
+import kotlin.math.roundToInt
 
 /** The workspace's tabs, in the strip's order; Ctrl or Meta with 1 to 3 reaches each from a keyboard. */
 enum class PhoneTab(val tag: String, val key: Key) {
@@ -111,7 +125,8 @@ enum class PhoneSheet { None, Settings, Computer, Filter, Conversation }
  * The joined computer's workspace, the iPhone's `PhoneWorkspace`: Home, Tasks and Activity under one floating top bar.
  * A compact window shows one tab at a time, picked in the bar's strip; a wide one (`PhoneLayout.wide`) keeps Tasks or
  * Activity in a sidebar beside Home. The reach line and the project's focus row sit under the bar on every tab, and the
- * change notice floats under it. A task's record opens over the list it was opened from, and back closes it first.
+ * change notice floats under it; on a compact window's Tasks and Activity a new card's notice floats at the top of the
+ * list. A task's record opens over the list it was opened from, and back closes it first.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -125,6 +140,10 @@ fun PhoneWorkspace(
     val reach by session.reach.collectAsState()
     val cards by session.cards.collectAsState()
     val notice by session.changeNotice.collectAsState()
+    val arrival by session.notice.collectAsState()
+    val density = LocalDensity.current
+    // The reach line's and the focus row's height under the bar, which the new card's notice sits below.
+    var underBar by remember { mutableStateOf(0.dp) }
     val haze = remember { HazeState() }
     // A card's sound clip pauses when the captain leaves the app, as on the iPhone; their next press plays it on.
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { CardSound.pause() }
@@ -231,9 +250,11 @@ fun PhoneWorkspace(
 
         Column(Modifier.fillMaxSize().hazeSource(haze).safeDrawingPadding()) {
             Spacer(Modifier.height(TOP_BAR))
-            // The sample says so on the same line, with Leave the sample beside it.
-            if (session.isSample) SampleLine(home::leaveSample) else ReachLine(session, reach) { sheet = PhoneSheet.Computer }
-            FocusRow(session, focus) { sheet = PhoneSheet.Filter }
+            Column(Modifier.fillMaxWidth().onSizeChanged { underBar = with(density) { it.height.toDp() } }) {
+                // The sample says so on the same line, with Leave the sample beside it.
+                if (session.isSample) SampleLine(home::leaveSample) else ReachLine(session, reach) { sheet = PhoneSheet.Computer }
+                FocusRow(session, focus) { sheet = PhoneSheet.Filter }
+            }
             if (wide) {
                 Row(Modifier.weight(1f).fillMaxWidth()) {
                     Column(Modifier.width(380.dp).fillMaxHeight().background(palette.panel).testTag("phone-sidebar")) {
@@ -311,6 +332,18 @@ fun PhoneWorkspace(
                 Text(change.words, style = PhoneFonts.callout, color = palette.text)
             }
         }
+        // As on the iPhone, the change notice comes first, since it is about what the captain just did; Home counts a
+        // new card beside its pager instead, so the pill shows only over Tasks and Activity on a compact window, at the
+        // top of the list under the reach line and the focus row, which it would otherwise cover.
+        val newCard = arrival
+        if (notice == null && newCard != null && shown != PhoneTab.Home) {
+            NewCardNotice(
+                newCard, haze, frosted,
+                open = { focus.letThrough(newCard.cardId); session.show(newCard.cardId); session.dismissNotice(newCard) },
+                dismiss = { session.dismissNotice(newCard) },
+                modifier = Modifier.safeDrawingPadding().padding(top = TOP_BAR + underBar + PhoneTheme.space2).align(Alignment.TopCenter),
+            )
+        }
     }
 
     when (sheet) {
@@ -319,6 +352,41 @@ fun PhoneWorkspace(
         PhoneSheet.Computer -> ComputerSheet(home, session, frosted, onClose = { sheet = PhoneSheet.None })
         PhoneSheet.Filter -> FilterSheet(session, focus, frosted, onClose = { sheet = PhoneSheet.None })
         PhoneSheet.Conversation -> ConversationSheet(session, focus, frosted, onClose = { sheet = PhoneSheet.None })
+    }
+}
+
+/**
+ * The iPhone's notice pill: a card that arrived while Tasks or Activity is shown, named by its title. A tap opens it on
+ * Home, letting it through the project focus; a swipe up or to the side dismisses it.
+ */
+@Composable
+internal fun NewCardNotice(notice: PhoneNotice, haze: HazeState, frosted: Boolean, open: () -> Unit, dismiss: () -> Unit, modifier: Modifier = Modifier) {
+    val palette = LocalPalette.current
+    val density = LocalDensity.current
+    var drag by remember(notice) { mutableStateOf(Offset.Zero) }
+    val shape = RoundedCornerShape(percent = 50)
+    Row(
+        modifier.widthIn(max = 520.dp).padding(horizontal = PhoneTheme.space4)
+            // Pulled down it stays put, as on the iPhone: only up or aside moves it.
+            .offset { IntOffset(drag.x.roundToInt(), min(0f, drag.y).roundToInt()) }
+            .pointerInput(notice) {
+                detectDragGestures(
+                    onDragEnd = {
+                        val away = with(density) { drag.y < -16.dp.toPx() || abs(drag.x) > 60.dp.toPx() }
+                        if (away) dismiss() else drag = Offset.Zero
+                    },
+                    onDragCancel = { drag = Offset.Zero },
+                ) { change, amount -> change.consume(); drag += amount }
+            }
+            .floating(haze, shape, palette, frosted)
+            .clickable(role = Role.Button, onClick = open)
+            .heightIn(min = 44.dp).padding(horizontal = PhoneTheme.space4)
+            .testTag("phone-notice"),
+        horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(PhoneMessages.`phoneNoticeNewCard`().uppercase(), style = PhoneFonts.micro, color = palette.accent, maxLines = 1, softWrap = false)
+        Text(notice.title, style = PhoneFonts.callout, color = palette.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
