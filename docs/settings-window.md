@@ -33,6 +33,8 @@ Moving drops what the tab holds, so it waits for an edit in progress (`settingsE
 A form in Settings holds an edit from the first thing the person changes in it (typed text, a chosen day, a cleared command) until it goes away, so a save that is refused or still running keeps the wait.
 A control that knows its own state (`data-settings-draft="dirty"` or `"clean"`) reports it instead: the Automation form and the Cost limit field count as an edit while their value differs from the saved one or a save is pending, whichever way it changed.
 The Automation form, its review step and notes, the cost limit and the project's own save forms report this the same way, so a save still running or a review step in place keeps the wait, and a form that stays mounted after a successful save releases it.
+A project's policy edits (working branch, disclosure, Project cost limit) apply on screen at once, so the project page reports an edit from the first change until the write is answered, and a refused write ends the wait only once the list is read back.
+The usage connection form reports an edit while any field, a switch or a removed header differs from the saved connection, so a change made only by a button holds the wait too.
 A field outside a form saves when focus leaves it or on Enter, so it holds an edit only while it is focused and differs from what it held when focus arrived or Enter was last pressed.
 A search or filter box and a read-only field are not edits.
 The button and the command say why they wait (`refuseSettingsHasAnEditInProgress`), and a move that finds an edit begun while the window opened leaves Settings in place beside the window.

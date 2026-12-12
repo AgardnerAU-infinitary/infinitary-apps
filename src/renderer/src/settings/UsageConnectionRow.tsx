@@ -250,9 +250,22 @@ function UsageConnectionForm({
       .catch(() => setProblem(m.settingsUsageConnectionFailed()))
       .finally(() => setSaving(false));
   };
+  // Buttons change the form too (the words switch, a removed header), and none of them is typing.
+  const edited =
+    saving ||
+    endpoint !== (original?.endpoint ?? "") ||
+    format !== (original?.format ?? "standard") ||
+    protocol !== (original?.protocol ?? "http") ||
+    words !== (original?.words === true) ||
+    headers.length !== (original?.headers.length ?? 0) ||
+    headers.some(
+      (header) =>
+        !header.kept || header.value !== "" || header.name !== original?.headers[header.key]?.name,
+    );
   return (
     <form
       ref={formRef}
+      data-settings-draft={edited ? "dirty" : "clean"}
       className="fm-usage-conn-form"
       data-usage-connection-form=""
       onSubmit={(event) => {

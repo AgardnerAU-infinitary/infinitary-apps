@@ -3,7 +3,10 @@ import { type ElectronApplication, expect, type Page, test } from "@playwright/t
 import { HOST_CARD_PRIORITY, PROVIDER_SIGN_IN_TITLE } from "../../src/core/orchestrator/hostCards";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
+import { seedTask } from "../../src/core/tasks/seedTask";
+import { TaskService } from "../../src/core/tasks/taskService";
 import { SETTINGS_WINDOW_WIDTH } from "../../src/main/settingsWindowRules";
+import { COST_LIMIT_WORDS } from "../../src/renderer/src/settings/costLimitWords";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { normalizePrivateSite, PRIVATE_SITES_WORDS } from "../../src/shared/privateSites";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -11,7 +14,7 @@ import { bodyIn, frameIn } from "./frames";
 import { launchApp } from "./launch";
 import { heroShot } from "./pictures";
 import { promptInput } from "./prompt";
-import { settingsSection } from "./settings";
+import { settingRow, settingsSection } from "./settings";
 import { closeSettingsWindow, settingsWindowCount, settingsWindowOf } from "./settingsWindow";
 import { showCard, shownCard } from "./stack";
 import {
@@ -41,6 +44,7 @@ const OPEN_SIGN_IN_LABEL = "Sign in";
 // The words a section opens with (its heading and first line): live lists below them differ between windows.
 const READ_PREFIX = 60;
 const FIXTURE_SITE = "wiki.fixture-zq.example";
+const FIXTURE_CREW = { id: "crew-zq", title: "Crew record zq" };
 const BOX_KEYS = ["x", "y", "width", "height"] as const;
 type Bounds = { x: number; y: number; width: number; height: number };
 
@@ -81,6 +85,13 @@ test("a card's Settings button opens one Settings window beside the card, which 
   const userDataDir = scratchDir("infinitary-settings-window-");
   const db = openDatabase(userDataDir);
   try {
+    seedTask(new TaskService({ db, strict: true }), {
+      id: FIXTURE_CREW.id,
+      title: FIXTURE_CREW.title,
+      status: "cancelled",
+      createdAt: 1_790_000_000_000,
+      prompt: "Kept brief zq",
+    });
     const store = new CardStore(db);
     store.upsert({
       id: "auth-provider",
@@ -284,6 +295,11 @@ test("a card's Settings button opens one Settings window beside the card, which 
         if ((await frameIn(section).count()) > 0) {
           framed += 1;
           await expect(bodyIn(section).locator("body")).not.toBeEmpty();
+          // Observe lists the crew record this home was seeded with, which static words cannot.
+          if (name === "Observe")
+            await expect(
+              bodyIn(section).locator(`[data-observe-session="${FIXTURE_CREW.id}"]`),
+            ).toContainText(FIXTURE_CREW.title);
           // A panel's own words, read from inside its frame, compared with the main window's below.
           windowReads.set(
             name,
@@ -434,6 +450,12 @@ test("a card's Settings button opens one Settings window beside the card, which 
         // The seeded value is asserted on its own here, not only by the two windows agreeing.
         if (name === "Integrations")
           await expect(page.getByRole("tabpanel")).toContainText(FIXTURE_SITE);
+        if (name === "Observe")
+          await expect(
+            bodyIn(page.getByRole("tabpanel")).locator(
+              `[data-observe-session="${FIXTURE_CREW.id}"]`,
+            ),
+          ).toContainText(FIXTURE_CREW.title);
         await expect
           .poll(
             async () =>
@@ -494,49 +516,63 @@ test("a card's Settings button opens one Settings window beside the card, which 
         await expect(field).toBeVisible();
       };
 
+      // Holds the host's answer to a save until released, and counts the requests that reached it.
+      const holdSave = (channel: string) =>
+        app.evaluate(({ ipcMain }, name) => {
+          const handlers = (
+            ipcMain as unknown as {
+              _invokeHandlers: Map<string, (...args: unknown[]) => Promise<unknown>>;
+            }
+          )._invokeHandlers;
+          const real = handlers.get(name);
+          if (!real) throw new Error(`No handler for ${name}`);
+          const held = globalThis as unknown as {
+            savesHeld?: number;
+            releaseSave?: () => void;
+          };
+          held.savesHeld = 0;
+          let release: () => void = () => {};
+          const gate = new Promise<void>((resolve) => {
+            release = resolve;
+          });
+          held.releaseSave = () => {
+            release();
+            handlers.set(name, real);
+          };
+          handlers.set(name, async (...args) => {
+            held.savesHeld = (held.savesHeld ?? 0) + 1;
+            await gate;
+            return real(...args);
+          });
+        }, channel);
+      const saveReachedHost = () =>
+        expect
+          .poll(() => app.evaluate(() => (globalThis as { savesHeld?: number }).savesHeld ?? 0))
+          .toBe(1);
+      const releaseSave = () =>
+        app.evaluate(() => (globalThis as { releaseSave?: () => void }).releaseSave?.());
+
       await open();
-      await typeInto(field, "an unsaved word");
+      await field.fill("an unsaved word");
       await held();
       await expect(field).toHaveValue("an unsaved word");
 
       // A save the form refuses keeps the hold and the typed address.
       const refused = normalizePrivateSite("10.20.30.40");
       if (refused.ok) throw new Error("An address must be refused");
-      await typeInto(field, "10.20.30.40");
+      await field.fill("10.20.30.40");
       await pressKey(field, "Enter");
       await expect(sites.getByText(refused.text, { exact: true })).toBeVisible();
       await held();
       await expect(field).toHaveValue("10.20.30.40");
 
-      // A save still running keeps it: the main process holds the host's answer until released.
-      await app.evaluate(({ ipcMain }) => {
-        const channel = "inf:browser:private-sites:add";
-        const handlers = (
-          ipcMain as unknown as {
-            _invokeHandlers: Map<string, (...args: unknown[]) => Promise<unknown>>;
-          }
-        )._invokeHandlers;
-        const real = handlers.get(channel);
-        if (!real) throw new Error("No handler for adding a private site");
-        let release: () => void = () => {};
-        const gate = new Promise<void>((resolve) => {
-          release = resolve;
-        });
-        (globalThis as { releasePrivateSite?: () => void }).releasePrivateSite = () => {
-          release();
-          handlers.set(channel, real);
-        };
-        handlers.set(channel, async (...args) => {
-          await gate;
-          return real(...args);
-        });
-      });
-      await typeInto(field, "*.held.example.com");
+      // A valid save still running keeps it: it reaches the host once and waits there.
+      await holdSave("inf:browser:private-sites:add");
+      await field.fill("*.held.example.com");
       await pressKey(field, "Enter");
+      await saveReachedHost();
       await held();
-      await app.evaluate(() =>
-        (globalThis as { releasePrivateSite?: () => void }).releasePrivateSite?.(),
-      );
+      await releaseSave();
       // The save succeeded: the form closed with it, and both routes go.
       await expect(field).toHaveCount(0);
       await expect(
@@ -548,6 +584,26 @@ test("a card's Settings button opens one Settings window beside the card, which 
       await detach.click();
       await settingsWindowOf(app);
       await expect(mainSettings).toHaveCount(0);
+
+      // A cost limit whose save is still running holds it the same way, then lets go once saved.
+      await closeSettingsWindow(app, await settingsWindowOf(app));
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await expect(mainSettings).toBeVisible();
+      const intelligence = page.locator('[role="tab"][id$="-tab-subscriptions"]');
+      await intelligence.click();
+      const amount = settingRow(page, "cost-limit").getByRole("spinbutton", {
+        name: COST_LIMIT_WORDS.amountLabel,
+      });
+      await holdSave("inf:settings:cost-limit:set");
+      await amount.fill("77");
+      await pressKey(amount, "Enter");
+      await saveReachedHost();
+      await held();
+      await releaseSave();
+      await expect(amount).toBeEnabled();
+      await expect(amount).toHaveValue("77");
+      await commandRefused(null);
+      await page.getByRole("tab", { name: "Integrations", exact: true }).click();
 
       // Cancelling releases the same way, through the command.
       await closeSettingsWindow(app, await settingsWindowOf(app));

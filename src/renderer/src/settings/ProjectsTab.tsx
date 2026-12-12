@@ -150,6 +150,11 @@ export function ProjectsTab() {
   const pending = useRef(new Map<string, RepoPolicyPatch>());
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const writing = useRef(new Set<string>());
+  // A policy edit shows at once but is saved after a short wait, and the host may refuse it; until
+  // it is acknowledged (or refused and the list read again) it is an edit Settings must not move.
+  const [unsaved, setUnsaved] = useState(false);
+  const noteUnsaved = () =>
+    setUnsaved(pending.current.size > 0 || timers.current.size > 0 || writing.current.size > 0);
   // Eligible projects expose Automatic even before another computer is added.
   const computers = useWorkComputers();
   const [runsOnError, setRunsOnError] = useState<string | null>(null);
@@ -192,6 +197,7 @@ export function ProjectsTab() {
     const slice = new Map<string, RepoPolicyPatch>([[id, changes]]);
     pending.current.delete(id);
     writing.current.add(id);
+    noteUnsaved();
     void drainPendingPolicy(slice, (repoId, patch) =>
       window.infinitary.repos.configure(repoId, patch).then(
         (updated) => {
@@ -204,6 +210,7 @@ export function ProjectsTab() {
       ),
     ).finally(() => {
       writing.current.delete(id);
+      noteUnsaved();
     });
   };
 
@@ -212,6 +219,7 @@ export function ProjectsTab() {
       current.map((repo) => (repo.id === id ? applyPatch(repo, changes) : repo)),
     );
     pending.current.set(id, { ...pending.current.get(id), ...changes });
+    noteUnsaved();
     const existing = timers.current.get(id);
     if (existing) clearTimeout(existing);
     timers.current.set(
@@ -400,7 +408,7 @@ export function ProjectsTab() {
     };
     return (
       // biome-ignore lint/a11y/noStaticElementInteractions: Escape from anywhere on the page goes back to the list.
-      <div ref={pagePanel} onKeyDown={onKeyDown}>
+      <div ref={pagePanel} onKeyDown={onKeyDown} data-settings-draft={unsaved ? "dirty" : "clean"}>
         <ProjectPage
           key={shown.entry.project?.id ?? shown.chosen.id}
           entry={shown.entry}
