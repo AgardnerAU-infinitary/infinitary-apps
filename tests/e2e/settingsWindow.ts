@@ -66,7 +66,16 @@ export async function stampSettingsDocument(page: Page): Promise<void> {
 
 /** Whether the page still holds the mark `stampSettingsDocument` set, so it is the same document. */
 export function holdsDocumentStamp(page: Page): Promise<boolean> {
-  return page
-    .evaluate(() => (window as unknown as { __documentStamp?: boolean }).__documentStamp === true)
-    .catch(() => false);
+  // A read that fails (the page is between documents) throws, so a poll retries it and only a
+  // completed read of the new document can say the mark is gone.
+  return page.evaluate(
+    () => (window as unknown as { __documentStamp?: boolean }).__documentStamp === true,
+  );
+}
+
+/** Whether the page's selected tab is its first, which is where a document that starts over lands. */
+export async function atStartSection(page: Page): Promise<boolean> {
+  const tabs = page.getByRole("tab");
+  const first = await tabs.first().getAttribute("aria-selected");
+  return first === "true";
 }

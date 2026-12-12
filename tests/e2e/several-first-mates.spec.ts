@@ -12,6 +12,7 @@ import { openDevices } from "./deviceFixtures";
 import { launchApp } from "./launch";
 import { ANSWER_PROMPT_MARKER, MOCK_ANSWER_TITLE, startMockProvider } from "./mockProvider";
 import {
+  atStartSection,
   holdsDocumentStamp,
   selectedTab,
   settingsWindowCount,
@@ -110,6 +111,19 @@ async function pick(app: ElectronApplication, page: Page, name: string) {
   await page.keyboard.press("Enter");
 }
 
+/** The first-mate row the Devices section marks as shown: which home the Settings window reads. */
+async function shownHome(settings: Page): Promise<string | null> {
+  return settings.locator("[data-first-mate-shown]").first().getAttribute("data-first-mate-row");
+}
+
+/** After a start over the window reads the new home: its Devices section marks another row as shown. */
+async function expectShownHome(settings: Page, before: string | null): Promise<void> {
+  expect(before).not.toBeNull();
+  await settings.getByRole("tab", { name: "Devices", exact: true }).click();
+  await expect.poll(() => selectedTab(settings)).toBe("devices");
+  await expect.poll(async () => (await shownHome(settings)) ?? before).not.toBe(before);
+}
+
 test("keeps its own first mate beside another computer's, switches by the top line's key, and leaves one", async () => {
   test.setTimeout(360_000);
   const homePro = scratchDir("several-first-mates-pro-");
@@ -174,6 +188,7 @@ test("keeps its own first mate beside another computer's, switches by the top li
         "true",
       );
       const windowBefore = await settingsWindowId(mini.app);
+      const shownBefore = await shownHome(before);
       await stampSettingsDocument(before);
       // The switch is made from the window's own first-mate row, as a person there would.
       await before
@@ -187,8 +202,9 @@ test("keeps its own first mate beside another computer's, switches by the top li
       // The same native window holds a new document, and it is at the start section.
       expect(await settingsWindowId(mini.app)).toBe(windowBefore);
       await expect.poll(() => holdsDocumentStamp(after)).toBe(false);
+      await expect.poll(() => atStartSection(after)).toBe(true);
       await expect.poll(() => selectedTab(after)).not.toBe("devices");
-      await expect(after.getByRole("tab", { selected: true })).toBeVisible();
+      await expectShownHome(after, shownBefore);
       await after.evaluate(() => window.infinitary.settingsWindow.close()).catch(() => undefined);
       await expect.poll(() => settingsWindowCount(mini.app)).toBe(0);
       await pick(mini.app, page, "MacBook Pro");
@@ -277,6 +293,7 @@ test("keeps its own first mate beside another computer's, switches by the top li
       const beforeRemoval = await settingsWindowOf(mini.app);
       await expect.poll(() => selectedTab(beforeRemoval)).toBe("devices");
       const removedWindow = await settingsWindowId(mini.app);
+      const shownBeforeRemoval = await shownHome(beforeRemoval);
       await stampSettingsDocument(beforeRemoval);
       const [device] = await pro.page.evaluate(() => window.infinitary.devices.list());
       await pro.page.evaluate((id) => window.infinitary.devices.remove(id), device?.id ?? "");
@@ -286,7 +303,9 @@ test("keeps its own first mate beside another computer's, switches by the top li
       const after = await settingsWindowOf(mini.app);
       expect(await settingsWindowId(mini.app)).toBe(removedWindow);
       await expect.poll(() => holdsDocumentStamp(after)).toBe(false);
+      await expect.poll(() => atStartSection(after)).toBe(true);
       await expect.poll(() => selectedTab(after)).not.toBe("devices");
+      await expectShownHome(after, shownBeforeRemoval);
       await after.evaluate(() => window.infinitary.settingsWindow.close()).catch(() => undefined);
       await expect.poll(() => settingsWindowCount(mini.app)).toBe(0);
     });

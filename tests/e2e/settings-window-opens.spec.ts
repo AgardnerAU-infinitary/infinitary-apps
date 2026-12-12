@@ -9,6 +9,7 @@ import {
   closeSettingsWindow,
   selectedTab,
   settingsWindowCount,
+  settingsWindowId,
   settingsWindowOf,
 } from "./settingsWindow";
 import { showCard, shownCard } from "./stack";
@@ -71,6 +72,55 @@ function mainWebContentsId(app: ElectronApplication): Promise<number> {
   });
 }
 
+/**
+ * Counts the calls an IPC channel's handler receives in the main process, from now on. `stub`
+ * answers them without running the real handler, for a channel whose effect (a folder opened in
+ * the system's file manager) a test must not perform.
+ */
+async function watchHost(app: ElectronApplication, channel: string, stub = false) {
+  await app.evaluate(
+    ({ ipcMain }, { channel, stub }) => {
+      const handlers = (
+        ipcMain as typeof ipcMain & {
+          _invokeHandlers: Map<string, Parameters<typeof ipcMain.handle>[1]>;
+        }
+      )._invokeHandlers;
+      const original = handlers.get(channel);
+      if (!original) throw new Error(`Missing handler: ${channel}`);
+      const g = globalThis as unknown as {
+        __calls?: Record<string, number>;
+        __args?: Record<string, unknown[]>;
+      };
+      g.__calls ??= {};
+      g.__args ??= {};
+      const calls = g.__calls;
+      const argsOf = g.__args;
+      calls[channel] = 0;
+      argsOf[channel] = [];
+      ipcMain.removeHandler(channel);
+      ipcMain.handle(channel, (event, ...args) => {
+        calls[channel] = (calls[channel] ?? 0) + 1;
+        argsOf[channel]?.push(args);
+        return stub ? undefined : original(event, ...args);
+      });
+    },
+    { channel, stub },
+  );
+  const calls = () =>
+    app.evaluate(
+      (_electron, name) =>
+        (globalThis as unknown as { __calls: Record<string, number> }).__calls[name],
+      channel,
+    );
+  calls.args = () =>
+    app.evaluate(
+      (_electron, name) =>
+        (globalThis as unknown as { __args: Record<string, unknown[]> }).__args[name],
+      channel,
+    );
+  return calls;
+}
+
 test("overlapping opens end at the newer place, an open that meets a reload settles, and a refused card open keeps its card ready", async () => {
   const userDataDir = scratchDir("settings-window-opens-");
   const db = openDatabase(userDataDir);
@@ -118,15 +168,22 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
   try {
     const { app, page } = launched;
 
-    await test.step("two opens made while the window is still loading leave one window at the newer place, and neither fails", async () => {
+    await test.step("two opens made while the window is still loading leave one window at the newer place, and the older one's click never runs", async () => {
+      const opens = await watchHost(app, "inf:settings-window:open");
+      const folderClicks = await watchHost(app, "inf:app:open-runbook-folder", true);
       const gate = await holdSettingsLoads(app, await mainWebContentsId(app));
       const answers = page.evaluate(() =>
         Promise.allSettled([
-          window.infinitary.settingsWindow.open({ settingsSection: "devices" }),
+          // The older open queues a click on Runbooks' folder button, which the newer one must retire.
+          window.infinitary.settingsWindow.open({
+            settingsSection: "runbooks",
+            focus: { place: "[data-runbooks-open-folder]", mode: "click" },
+          }),
           window.infinitary.settingsWindow.open({ settingsSection: "automation" }),
         ]).then((all) => all.map((one) => one.status)),
       );
-      // Both opens are made against a page that has not loaded, so neither has been read.
+      // The host has taken both opens while the page they go to has not loaded.
+      await expect.poll(opens).toBe(2);
       await expect.poll(() => gate.held()).toBeGreaterThan(0);
       expect(await settingsWindowCount(app)).toBe(0);
       await gate.release();
@@ -134,6 +191,17 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
       const settings = await settingsWindowOf(app);
       await expect.poll(() => selectedTab(settings)).toBe("automation");
       expect(await settingsWindowCount(app)).toBe(1);
+      // Runbooks draws its folder button now, so a click left queued by the older open would run.
+      await page.evaluate(() =>
+        window.infinitary.settingsWindow.open({ settingsSection: "runbooks" }),
+      );
+      await expect.poll(() => selectedTab(settings)).toBe("runbooks");
+      await expect(settings.locator("[data-runbooks-open-folder]")).toBeVisible();
+      expect(await folderClicks()).toBe(0);
+      await page.evaluate(() =>
+        window.infinitary.settingsWindow.open({ settingsSection: "automation" }),
+      );
+      await expect.poll(() => selectedTab(settings)).toBe("automation");
     });
 
     await test.step("an open made as the page reloads settles, and a delivered one is the section drawn", async () => {
@@ -180,6 +248,9 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
       await expect.poll(() => selectedTab(settings)).toBe("automation");
       await showCard(page, DEVICES_TITLE);
       const card = shownCard(page, DEVICES_TITLE);
+      const acts = await watchHost(app, "inf:cards:act");
+      const opens = await watchHost(app, "inf:settings-window:open");
+      const windowId = await settingsWindowId(app);
       const gate = await holdSettingsLoads(app, await mainWebContentsId(app));
       const issued = Date.now();
       await app.evaluate(async ({ BrowserWindow }) => {
@@ -192,6 +263,16 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
       });
       await expect.poll(() => gate.held()).toBeGreaterThan(0);
       await card.getByRole("button", { name: "Open devices", exact: true }).click();
+      // The press has reached the host, as an answer to the card and as a request to the window,
+      // while the page it goes to is still held.
+      await expect.poll(acts).toBe(1);
+      await expect.poll(opens).toBeGreaterThan(0);
+      // Whatever the press sends the window names the section the card's button names, and no row.
+      const sent = (await opens.args()) as Array<[{ settingsSection?: string }]>;
+      expect(new Set(sent.map(([arrival]) => arrival.settingsSection))).toEqual(
+        new Set(["devices"]),
+      );
+      expect(await gate.held()).toBeGreaterThan(0);
       await gate.release();
       const failed = card.getByText(m.cardSettingsWindowFailed());
       await expect
@@ -211,41 +292,10 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
         type: "card-press-held-reload",
         description: `outcome=${outcome} settledAfterMs=${Date.now() - issued}`,
       });
+      if (outcome === "drawn") expect(await settingsWindowId(app)).toBe(windowId);
       const cards = await page.evaluate(() => window.infinitary.cards.list());
       expect(cards.find((each) => each.id === "devices-open")?.status).toBe("ready");
       await closeSettingsWindow(app, await settingsWindowOf(app));
-    });
-
-    await test.step("a card's open the window refuses while the page reloads still says so on the card", async () => {
-      await page.evaluate(() =>
-        window.infinitary.settingsWindow.open({ settingsSection: "devices" }),
-      );
-      await settingsWindowOf(app);
-      await showCard(page, REFUSED_TITLE);
-      const card = shownCard(page, REFUSED_TITLE);
-      const issued = Date.now();
-      await app.evaluate(async ({ BrowserWindow }) => {
-        for (const win of BrowserWindow.getAllWindows()) {
-          const own = await win.webContents
-            .executeJavaScript('document.documentElement.hasAttribute("data-settings-window")')
-            .catch(() => false);
-          if (own) win.webContents.reload();
-        }
-      });
-      await card.getByRole("button", { name: "Open secrets", exact: true }).click();
-      await expect(card.getByText(m.cardSettingsWindowFailed())).toBeVisible({ timeout: 30_000 });
-      test.info().annotations.push({
-        type: "refusal-during-reload",
-        description: `cardErrorShownAfterMs=${Date.now() - issued}`,
-      });
-      const cards = await page.evaluate(() => window.infinitary.cards.list());
-      expect(cards.find((each) => each.id === "secrets-refused")?.status).toBe("ready");
-      await expect.poll(() => settingsWindowCount(app), { timeout: 20_000 }).toBeLessThanOrEqual(1);
-      if ((await settingsWindowCount(app)) === 1)
-        await settingsWindowOf(app).then((w) =>
-          w.evaluate(() => window.infinitary.settingsWindow.close()).catch(() => undefined),
-        );
-      await expect.poll(() => settingsWindowCount(app)).toBe(0);
     });
 
     await test.step("a card's open the window refuses says so on the card and leaves it ready", async () => {

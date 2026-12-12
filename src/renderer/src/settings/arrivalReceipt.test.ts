@@ -80,4 +80,26 @@ describe("a section still coming up when the page starts over", () => {
     resumeArrival(again);
     expect(again).not.toHaveBeenCalled();
   });
+
+  it("shows nothing of a delivery the host cancelled and the page reads afterwards", async () => {
+    const { cancelArrival, drawArrival } = await load();
+    const set = vi.fn();
+    cancelArrival(11);
+    expect(drawArrival({ delivery: 11, settingsSection: "devices" }, set, vi.fn())).toBe(false);
+    expect(set).not.toHaveBeenCalled();
+  });
+
+  it("shows nothing of an arrival read after the time the host stopped waiting for it", async () => {
+    const { drawArrival, resumeArrival } = await load();
+    const set = vi.fn();
+    const answers: Array<[number, string]> = [];
+    const late = { delivery: 13, expiresAt: Date.now() - 1, settingsSection: "devices" };
+    expect(drawArrival(late, set, (d, how) => answers.push([d, how]))).toBe(false);
+    runFrames();
+    expect(set).not.toHaveBeenCalled();
+    expect(answers).toEqual([]);
+    const again = vi.fn();
+    resumeArrival(again);
+    expect(again).not.toHaveBeenCalled();
+  });
 });

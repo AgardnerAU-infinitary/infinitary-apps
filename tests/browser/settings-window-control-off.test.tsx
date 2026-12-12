@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { useShellStore } from "../../src/renderer/src/app/store";
 import { fakeBridge } from "./bridge";
 import { freshHome, subscribed } from "./freshHome";
 import { openSize, openWindow } from "./window";
@@ -21,6 +22,12 @@ const VIEW = {
   caughtUp: 1,
 } as const;
 
+/** What the window's store holds of this Mac while it controls another. */
+const viewOf = () => {
+  const mac = useShellStore.getState().thisMac;
+  return mac?.role === "view" ? mac : undefined;
+};
+
 test("the Settings window closes when this Mac's control of the shown first mate goes off, and not before", async () => {
   document.documentElement.setAttribute("data-settings-window", "");
   const bridge = fakeBridge(subscribed(freshHome()));
@@ -28,13 +35,24 @@ test("the Settings window closes when this Mac's control of the shown first mate
   bridge.answer("inf:settings-window:close", { ok: true });
   await openSize();
   await openWindow(bridge);
-  bridge.push("inf:devices:this-mac", VIEW);
   await expect.poll(() => document.querySelector("[data-settings-tabs]") !== null).toBe(true);
+  // The window reads this Mac's state once it is subscribed, so the push is repeated until the
+  // store holds it rather than sent before its listener exists.
+  await expect
+    .poll(() => {
+      bridge.push("inf:devices:this-mac", VIEW);
+      return viewOf()?.contact;
+    })
+    .toBe("in-reach");
   expect(bridge.requests("inf:settings-window:close")).toHaveLength(0);
 
   // Losing contact alone is a dropped link, not a revoked control: the window stays.
   bridge.push("inf:devices:this-mac", { ...VIEW, contact: "lost" });
-  await new Promise((done) => setTimeout(done, 300));
+  // The store has taken the lost-contact state, and the window had every chance to react to it.
+  await expect.poll(() => viewOf()?.contact).toBe("lost");
+  expect(viewOf()?.controlOff).toBeFalsy();
+  // Two frames: the render and its effects have run on the state the store now holds.
+  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
   expect(document.querySelector("[data-settings-tabs]")).not.toBeNull();
   expect(bridge.requests("inf:settings-window:close")).toHaveLength(0);
 

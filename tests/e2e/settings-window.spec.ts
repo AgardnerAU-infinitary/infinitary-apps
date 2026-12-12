@@ -477,7 +477,7 @@ test("a card's Settings button opens one Settings window beside the card, which 
       expect(failures).toEqual([]);
     });
 
-    await test.step("the window shows the main window's non-default theme, size, fonts and language, and a language change during an arrival keeps its place", async () => {
+    await test.step("the window shows the main window's non-default theme, size, fonts and language, and a press made with a language change ends at the section asked for", async () => {
       const settings = await settingsWindowOf(app);
       const saved = await page.evaluate(() => window.infinitary.settings.getAppearance());
       const setLook = (look: Record<string, unknown>) =>
@@ -513,7 +513,8 @@ test("a card's Settings button opens one Settings window beside the card, which 
       expect((await look(settings)).family).toContain("Georgia");
       await expect.poll(() => zoomOf(true)).toBe(await zoomOf(false));
       expect(await zoomOf(true)).toBeGreaterThan(1);
-      // A language change that lands as a place arrives leaves the window at the place asked for.
+      // The press and the language write race, and either order can happen: this shows the final
+      // section and right-to-left parity, not an arrival held pending across the remount.
       await settings.locator("[data-settings-section]").first().waitFor();
       await showCard(page, SECOND_TITLE);
       const press = shownCard(page, SECOND_TITLE).getByRole("button", {

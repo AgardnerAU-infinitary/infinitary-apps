@@ -489,7 +489,7 @@ jobs:
           retention-days: ${{ (inputs.version || inputs.update_check) && 3 || 1 }}
 
   check:
-    name: ${{ format('{0} · {1} (fresh Windows 11{2})', (inputs.trigger || 'Manual request'), (matrix.journey == 'card-overlay-windows' && 'Show the card overlay over a game' || 'Install and run the Windows app'), (needs.build.outputs.round_count != '1' && format('; round {0} of {1}', matrix.round, needs.build.outputs.round_count) || '')) }}
+    name: ${{ format('{0} · {1} (fresh Windows 11{2})', (inputs.trigger || 'Manual request'), (matrix.journey == 'card-overlay-windows' && 'Show the card overlay over a game' || matrix.journey == 'settings-window-windows' && 'Check the Settings window' || 'Install and run the Windows app'), (needs.build.outputs.round_count != '1' && format('; round {0} of {1}', matrix.round, needs.build.outputs.round_count) || '')) }}
     needs: build
     # The PC's clean machine never takes a hosted run's installer.
     if: ${{ !inputs.hosted && !inputs.update_check }}
@@ -525,7 +525,7 @@ jobs:
     # each have their own group, so side-by-side jobs never queue behind each
     # other.
     concurrency:
-      group: ${{ format('batch-stop-{0}-{1}-windows-check{2}{3}', github.run_id, github.run_attempt, matrix.journey == 'card-overlay-windows' && '-card-overlay-windows' || '', matrix.round > 1 && format('-round-{0}', matrix.round) || '') }}
+      group: ${{ format('batch-stop-{0}-{1}-windows-check{2}{3}', github.run_id, github.run_attempt, matrix.journey == 'card-overlay-windows' && '-card-overlay-windows' || matrix.journey == 'settings-window-windows' && '-settings-window-windows' || '', matrix.round > 1 && format('-round-{0}', matrix.round) || '') }}
     # Windows PowerShell 5.1, the one Windows ships: a fresh Windows 11
     # machine has no PowerShell 7 (pwsh).
     defaults:
@@ -733,6 +733,7 @@ jobs:
             ${{ runner.temp }}/windows-overlay-evidence
             ${{ runner.temp }}/windows-settings-evidence
             test-results/windows
+            test-results/windows-results.json
           if-no-files-found: ignore
           retention-days: 7
 

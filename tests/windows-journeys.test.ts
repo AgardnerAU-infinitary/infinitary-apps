@@ -67,9 +67,7 @@ describe("windows.yml's check job", () => {
     guard === undefined ? true : workflowValue(guard, { matrix: { journey, round: 1 } });
 
   it("runs a job for each journey the request names, or for every one when it names none", () => {
-    expect(checkJobs([], known)).toEqual(
-      known.filter((name) => !DIAGNOSTIC_JOURNEYS.includes(name)),
-    );
+    expect([...checkJobs([], known)].sort()).toEqual(["card-overlay-windows", "installed-windows"]);
     expect(checkJobs(["card-overlay-windows"], known)).toEqual(["card-overlay-windows"]);
     expect(checkJobs(["installed-windows", "card-overlay-windows"], known)).toEqual([
       "installed-windows",
@@ -78,6 +76,7 @@ describe("windows.yml's check job", () => {
   });
 
   it("leaves the Settings window's diagnostic out of a batch's whole check and runs it when named", () => {
+    expect(DIAGNOSTIC_JOURNEYS).toEqual(["settings-window-windows"]);
     expect(known).toContain("settings-window-windows");
     expect(checkJobs([], known)).not.toContain("settings-window-windows");
     expect(checkJobs(["settings-window-windows"], known)).toEqual(["settings-window-windows"]);

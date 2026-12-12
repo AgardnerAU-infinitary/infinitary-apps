@@ -74,7 +74,7 @@ function main(): void {
   }
   console.log(
     chosen.length === 0
-      ? `This run checks every journey: ${known.join(", ")}.`
+      ? `This run checks every journey a batch runs: ${checkJobs(chosen, known).join(", ")}; a diagnostic runs only when named (${DIAGNOSTIC_JOURNEYS.join(", ")}).`
       : `This run checks only ${chosen.join(", ")}, a diagnostic; a batch and a release check every journey.`,
   );
   if (!process.env.GITHUB_OUTPUT) return;
