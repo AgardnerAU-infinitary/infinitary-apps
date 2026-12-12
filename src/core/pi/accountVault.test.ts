@@ -47,6 +47,7 @@ type FakeRuntime = {
   login: ReturnType<typeof vi.fn>;
   logout: ReturnType<typeof vi.fn>;
   hasConfiguredAuth: (providerId: string) => boolean;
+  checkAuth: (providerId: string) => Promise<{ type: "oauth" } | undefined>;
   isUsingOAuth: () => boolean;
   getAuth: ReturnType<typeof vi.fn>;
   getAvailableSnapshot: () => { provider: string; id: string }[];
@@ -83,6 +84,7 @@ vi.mock("@earendil-works/pi-coding-agent", async (importOriginal) => ({
         }),
         logout: vi.fn(async () => {}),
         hasConfiguredAuth: () => existsSync(options.authPath),
+        checkAuth: async () => (existsSync(options.authPath) ? { type: "oauth" } : undefined),
         isUsingOAuth: () => true,
         getAuth: vi.fn(async () => ({ auth: { apiKey: "resolved-token" } })),
         getAvailableSnapshot: () => [
