@@ -1,7 +1,7 @@
 import type { ThisMac } from "@shared/devices";
 import type { SettingsShow } from "@shared/showActions";
-import type { SettingsPlace } from "../../settings/settingsArrival";
 import { showsSection } from "../../devices/viewWords";
+import type { SettingsPlace } from "../../settings/settingsArrival";
 import { pluginHost } from "../host";
 
 /**
