@@ -127,7 +127,12 @@ export async function selectFirstLine(words: Locator): Promise<string> {
  * a quick turn, even a refused one with its answer-missing retry, can be
  * over before a loaded runner polls again.
  */
-export async function askFirstmate(page: Page, text: string, timeout = 30_000): Promise<void> {
+export async function askFirstmate(
+  page: Page,
+  text: string,
+  timeout = 30_000,
+  how: "composer" | "api" = "composer",
+): Promise<void> {
   await page.evaluate(() => {
     window.__fmAsk?.stop();
     const heard: string[] = [];
@@ -138,10 +143,15 @@ export async function askFirstmate(page: Page, text: string, timeout = 30_000): 
     });
     window.__fmAsk = { heard, stop };
   });
-  const input = promptInput(page);
-  await input.click();
-  await input.fill(text);
-  await input.press("Enter");
+  if (how === "api") {
+    // Skips the composer, which brings the conversation over the view the message was sent from.
+    await page.evaluate((sent) => window.infinitary.conversation.send(sent), text);
+  } else {
+    const input = promptInput(page);
+    await input.click();
+    await input.fill(text);
+    await input.press("Enter");
+  }
   await expect
     .poll(
       async () => {
