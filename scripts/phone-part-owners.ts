@@ -72,6 +72,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/CardRuntime/themeRule.ts",
     "ios/Infinitary/InfinitaryApp/PhoneCardBodies.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCardRow.swift",
+    // INF-5408: how far and after what rest a finger went on the card row and the deck (PhoneCardRow.swift).
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTouchTrail.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCardDeck.swift",
     // The Maximize card control in every card head beside a side panel (PhoneCards.swift).
     "ios/Infinitary/InfinitaryApp/PhoneCardSize.swift",
