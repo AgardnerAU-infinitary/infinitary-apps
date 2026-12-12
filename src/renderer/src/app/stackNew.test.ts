@@ -294,4 +294,31 @@ describe('"N new" in the list view', () => {
     useShellStore.getState().walkListNew();
     expect(useShellStore.getState().cardIndex).toBe(2);
   });
+
+  // The captain's pick on the starting row (INA-131 review): revisit it only if it gets a new update.
+  it("revisits the starting row only when it got a newer update, even before the first press", () => {
+    const own = (id: string, update = `${id}-1`) =>
+      card({
+        id,
+        status: "ready",
+        body: id,
+        createdAt: 1_000_000_000_000,
+        actions: DECIDE,
+        lifecycleId: `${id}-life`,
+        currentUpdateId: update,
+        currentUpdateSeen: false,
+      });
+    useShellStore.getState().applyCards([own("a"), own("b"), own("c")]);
+    useShellStore.setState({ cardView: "list", listOpen: false });
+    useShellStore.getState().lightListRow(0);
+    useShellStore.getState().applyCards([own("a", "a-2"), own("b"), own("c")]);
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(1);
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(2);
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(0);
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(0);
+  });
 });
