@@ -1119,7 +1119,8 @@ export function basisSectionParts(
   // A review's basis is the builder it reads, whose newest report its review
   // assignment carries: the brief names where the rest are, so a conversation
   // that starts over never reads them all again (INF-11899's plan, part b). A
-  // repair assessment's assignment carries no builder's report, so it keeps them.
+  // repair assessment or a plan critique (`isHostAssessment`) has no review
+  // assignment to carry the builder's report, so it keeps them.
   const reviewBasis = source === "basis" && reviewer;
   const latest = facts.reports?.at(-1);
   if (reviewBasis && facts.reports?.length) {

@@ -8,7 +8,8 @@ import XCTest
 /// without sending, and a note thrown left is put aside — verified against the real test home's received actions. The
 /// card that comes up after a throw is the card drawn under it, going round past the last, and a diagram opened during the
 /// hold stays open past its end; a card arriving while a throw's menu is parked waits, and a held card changed on the
-/// computer comes back with a not-sent line and sends nothing (INF-11143).
+/// computer comes back with a not-sent line and sends nothing (INF-11143). A plan card's Critique tap reaches the
+/// computer as a critique and leaves the card on the deck unanswered (#426).
 extension PhoneJourney {
     func testCardsSwipeToDecide() async throws {
         try await launchJoined()
@@ -179,6 +180,7 @@ extension PhoneJourney {
 
         try await verifySwipeDeckOrder()
         try await verifySwipeHeldDeck()
+        try await verifyPlanCritiqueTap()
     }
 
     /// INF-11143, the captain: "after i actually release the first card, it's not the previously revealed card that shows
@@ -311,6 +313,50 @@ extension PhoneJourney {
         let afterChange = try await swipeHomeState()
         XCTAssertNil(afterChange.pastActions["held-first"], "A held card that changed must send nothing")
         XCTAssertTrue(afterChange.openIds.contains("held-first"), "A held card that changed must stay open on the home")
+    }
+
+    /// #426, "Critique on plan cards": a ready plan card shows Critique beside its default; a tap sends the critique
+    /// to the computer and leaves the card on the deck, unanswered; a throw right still presses Approve and build.
+    private func verifyPlanCritiqueTap() async throws {
+        let fixture = try await home("swipe-plan-fixture")
+        let plan = try XCTUnwrap(fixture["plan"] as? String)
+        let behind = try XCTUnwrap(fixture["behind"] as? String)
+
+        // 16. The plan's footer offers Critique beside its default, and a tap on it keeps the card shown and answered by
+        //     nothing.
+        showCard(plan)
+        waitForShownBodyRevealed()
+        let critique = app.buttons["card-action-critique"].firstMatch
+        let approve = app.buttons["card-action-approve"].firstMatch
+        XCTAssertTrue(critique.waitForPresence(timeout: 10), "A ready plan card must offer Critique: \(app.debugDescription)")
+        XCTAssertTrue(approve.exists, app.debugDescription)
+        picture("swipe-plan-critique")
+        reveal(critique); tapOnPhone(critique)
+        try await waitForPlanCritique()
+        // The computer keeps the plan open whatever the phone sent, so only the card behind it shows a tap that took
+        // the plan off the deck.
+        XCTAssertTrue(cardHeading(plan).exists, "A Critique tap must leave its card on the deck")
+        XCTAssertFalse(cardHeading(behind).exists, "A Critique tap must not bring up the card behind the plan")
+        XCTAssertFalse(app.buttons["swipe-undo"].exists, "A Critique tap answers nothing, so it has no Undo")
+        let afterTap = try await swipeHomeState()
+        XCTAssertNil(afterTap.pastActions["swipe-plan"], "A Critique tap must not answer the card")
+        XCTAssertTrue(afterTap.openIds.contains("swipe-plan"), "A Critique tap must leave the card open on the computer")
+        picture("swipe-plan-critique-sent")
+
+        // 17. A throw right presses the plan's default, never Critique.
+        waitForShownBodyRevealed()
+        throwCard(right: true, from: cardHeading(plan))
+        try await waitForHomeAction("swipe-plan", expectedActionID: "approve")
+    }
+
+    /// Waits until the computer records the plan's critique, which only a Critique press starts.
+    private func waitForPlanCritique() async throws {
+        let deadline = Date().addingTimeInterval(10)
+        while Date() < deadline {
+            if try await home("swipe-plan-critique", method: "GET")["critique"] as? String != nil { return }
+            try await Task.sleep(for: .milliseconds(300))
+        }
+        XCTFail("The computer must receive the Critique tap as a critique of the plan")
     }
 
     private struct SwipeHomeState {

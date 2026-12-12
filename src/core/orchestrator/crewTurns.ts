@@ -11,6 +11,7 @@ import {
   type TypedFailure,
   turnRefusalWords,
 } from "@shared/plainProblem";
+import { isPlanCritique } from "@shared/planCritique";
 import type { HandoverFile } from "@shared/work";
 import { computerBehind } from "../connection/contractChanges";
 import { OrderTooLongError } from "../connection/orderFrame";
@@ -42,6 +43,7 @@ import { JOB_BOUND_MS } from "./idleLadder";
 import { type BriefPart, briefText } from "./intentBrief";
 import { checkBackAsk, checkBackAskOnce } from "./jobWakes";
 import { outageFailedWake } from "./outageWakes";
+import { PlanCritiques } from "./planCritiques";
 import { BACKLOG_STEER_LINE, composePrompt, directionsFor } from "./promptContext";
 import { closingWords } from "./readerData";
 import { implausibleReport } from "./reportPlausibility";
@@ -1266,6 +1268,9 @@ export class CrewTurns {
         type: "firstmate_note",
         text: updatePauseLine(task.title, paused.computer, paused.behind, paused.restart),
       });
+    } else if (report && isPlanCritique(this.core.options.tasks.get(task.id)?.shape)) {
+      // A plan critique's one typed verdict goes to its planner once (#426).
+      void new PlanCritiques(this.core).settle(task, declared?.result);
     } else if (report && isRepairAssessment(this.core.options.tasks.get(task.id)?.shape)) {
       // An independent repair assessment's one report decides the kept
       // merge's undecided repair (FI3-663).

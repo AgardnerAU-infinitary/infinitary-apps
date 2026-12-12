@@ -10,18 +10,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneWords
+import com.getinfinitary.kit.get
+import com.getinfinitary.kit.text
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -107,5 +112,43 @@ class CardChoicesTest {
         compose.waitForIdle()
         assertEquals("With every answer the default is filled with the accent", palette.accent.toArgb(), defaultFace())
         compose.onRoot().captureRoboImage(File(pictures, "card-choices-answered.png").path)
+    }
+
+    /** #426, "Critique on plan cards": the core lists Critique after the plan's other non-default choices. */
+    private val plan = PhoneCard.read(PhoneJson.obj(
+        "id" to JsonPrimitive("card-plan"), "title" to JsonPrimitive("Plan"), "author" to JsonPrimitive("firstmate"),
+        "body" to JsonPrimitive("<p>The plan.</p>"),
+        "actions" to JsonArray(listOf(
+            PhoneJson.obj("id" to JsonPrimitive("abandon"), "label" to JsonPrimitive("Abandon"), "declines" to JsonPrimitive(true)),
+            PhoneJson.obj("id" to JsonPrimitive("critique"), "label" to JsonPrimitive("Critique"), "critique" to JsonPrimitive(true)),
+            PhoneJson.obj("id" to JsonPrimitive("approve"), "label" to JsonPrimitive("Approve"), "default" to JsonPrimitive(true)),
+        )),
+    ))
+
+    /** #426, "Critique on plan cards": the footer keeps the Mac's order, Critique on one line just before the default. */
+    @Test fun critiqueSitsJustBeforeThePlansDefault() {
+        compose.setContent { PhoneLook(dark = false) { CardChoices(plan, null, enabled = true, onChoose = {}, onNoteDone = {}) } }
+
+        val abandon = compose.onNodeWithTag("card-action-abandon").getBoundsInRoot()
+        val critique = compose.onNodeWithTag("card-action-critique").getBoundsInRoot()
+        val approve = compose.onNodeWithTag("card-action-approve").getBoundsInRoot()
+        assertEquals(abandon.top, critique.top)
+        assertEquals(critique.top, approve.top)
+        assertTrue("Abandon comes before Critique", abandon.right <= critique.left)
+        assertTrue("Critique comes just before the default", critique.right <= approve.left)
+    }
+
+    /**
+     * #426, "Critique on plan cards": a tap on the drawn Critique hands the card page that very action, which it sends
+     * in place (`PhoneCard.isCritique`, `PhoneSession.pressInPlace`) instead of as the card's answer.
+     */
+    @Test fun aTapOnCritiqueChoosesTheCritique() {
+        val chosen = mutableListOf<JsonElement>()
+        compose.setContent { PhoneLook(dark = false) { CardChoices(plan, null, enabled = true, onChoose = { chosen += it }, onNoteDone = {}) } }
+
+        compose.onNodeWithTag("card-action-critique").performClick()
+
+        assertEquals(listOf("critique"), chosen.map { it["id"].text })
+        assertTrue("The tapped action reads as the Critique", PhoneCard.isCritique(chosen.single()))
     }
 }

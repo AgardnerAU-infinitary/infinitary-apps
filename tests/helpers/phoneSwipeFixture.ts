@@ -1,4 +1,6 @@
 import type { Core } from "@core/index";
+import { keepPlanShown, planCritiqueOf, withPlanCritique } from "@core/orchestrator/planCritiques";
+import { seedTask } from "@core/tasks/seedTask";
 import { clearPhoneCards } from "./phoneCrewCards";
 
 const seededCardIds = new WeakMap<Core, Map<string, string>>();
@@ -265,9 +267,79 @@ function changeHeldDeckFirst(core: Core): Record<string, string> {
   return { changed: heldDeck.first.title };
 }
 
+const planner = {
+  id: "phone-planner",
+  cardId: "swipe-plan",
+  title: "Plan: post the tide board each morning",
+  body: "<p>The plan posts the next day's tides on the harbour board every morning at six.</p>",
+  behind: {
+    id: "swipe-plan-behind",
+    title: "Moor the visiting ketch",
+    body: "<p>A visiting ketch asks for a mooring tonight.</p>",
+  },
+};
+
+/**
+ * A planning task's ready plan card, which the computer gives Critique just before Approve and build (#426, "Critique
+ * on plan cards"), raised through the same steps a planner's emit takes, with a card behind it: a tap that took the
+ * plan off the deck would bring that card up, while the Mac's redraw of the Critique line alone cannot.
+ */
+export async function seedSwipePlanFixture(core: Core): Promise<Record<string, string>> {
+  await clearPhoneCards(core);
+  const tasks = core.services.tasks;
+  seedTask(tasks, {
+    id: planner.id,
+    title: "Plan the tide board",
+    status: "idle",
+    shape: { kind: "plan", kind_source: "classifier:test", deliverable: "answer" },
+  });
+  const declared = {
+    id: planner.cardId,
+    title: planner.title,
+    body: planner.body,
+    actions: [
+      { id: "abandon", label: "Abandon", declines: true as const },
+      { id: "approve", label: "Approve and build", default: true },
+    ],
+  };
+  const cards = core.services.supervisor.cards;
+  const id = cards.emitCrewmateCard(
+    planner.id,
+    withPlanCritique(tasks, planner.id, declared, declared),
+    "Plan the tide board",
+    "Opus 5.5",
+    "on Mac mini",
+  );
+  keepPlanShown(tasks, planner.id, id, declared);
+  const behind = core.services.supervisor.addFirstmateCard({
+    ...planner.behind,
+    actions: [
+      { id: "not-now", label: "Not now", declines: true },
+      { id: "moor", label: "Moor her", default: true },
+    ],
+  });
+  seededCardIds.set(
+    core,
+    new Map([
+      [planner.cardId, id],
+      [planner.behind.id, behind],
+    ]),
+  );
+  cards.closeOut({ kind: "crewmate", taskId: planner.id }, "idle");
+  cards.closeOut({ kind: "firstmate" }, "turn-end");
+  cards.flushBroadcast();
+  return { plan: planner.title, behind: planner.behind.title };
+}
+
+/** The planner's critique as the computer recorded it: its state once a Critique press arrived, else none. */
+function swipePlanCritique(core: Core): { critique: string | null } {
+  return { critique: planCritiqueOf(core.services.tasks.get(planner.id))?.run?.state ?? null };
+}
+
 /**
  * Handles `POST swipe-decide-fixture`, `POST swipe-deck-order-fixture`, `POST swipe-held-deck-fixture`,
- * `POST swipe-held-arrival`, `POST swipe-held-change` and `GET swipe-decide-state` for the `cards-swipe` journey part.
+ * `POST swipe-held-arrival`, `POST swipe-held-change`, `POST swipe-plan-fixture`, `GET swipe-plan-critique` and
+ * `GET swipe-decide-state` for the `cards-swipe` journey part.
  */
 export async function phoneSwipeCommand(core: Core, route: string): Promise<unknown> {
   if (route === "POST swipe-decide-fixture") {
@@ -281,6 +353,8 @@ export async function phoneSwipeCommand(core: Core, route: string): Promise<unkn
   }
   if (route === "POST swipe-held-arrival") return raiseHeldDeckArrival(core);
   if (route === "POST swipe-held-change") return changeHeldDeckFirst(core);
+  if (route === "POST swipe-plan-fixture") return await seedSwipePlanFixture(core);
+  if (route === "GET swipe-plan-critique") return swipePlanCritique(core);
   if (route === "GET swipe-decide-state") {
     const cards = core.services.supervisor.cards;
     const ids = seededCardIds.get(core) ?? new Map<string, string>();

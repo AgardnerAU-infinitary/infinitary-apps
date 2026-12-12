@@ -24,11 +24,6 @@ import {
 import { readyPresentation } from "@shared/changePresentation";
 import { isFeedbackRequest } from "@shared/feedback";
 import { choiceWords } from "@shared/holds";
-import {
-  FSEVENTSD_AUTO_OFF_OP,
-  FSEVENTSD_AUTO_RESTART_OP,
-  FSEVENTSD_RESTART_OP,
-} from "@shared/hostOps";
 import * as m from "@shared/i18n/messages.generated";
 import { notAllowedAsks, unreadableRowAnswers } from "@shared/integrations";
 import type { InvokeRequest } from "@shared/ipc";
@@ -78,6 +73,7 @@ import { SUPERVISOR_STEER } from "./crewRuntime";
 import type { WriteAskSent } from "./githubGateway";
 import { standingAuthorization } from "./mergeAuthorization";
 import { MergeCardActions } from "./mergeCardActions";
+import { PlanCritiques } from "./planCritiques";
 import type { ProjectFilter } from "./projectFilter";
 import { reviewedTaskOf } from "./reviewCard";
 import { reviewHistory } from "./reviewHistory";
@@ -531,20 +527,9 @@ export class CardActions {
       !(chosen.effect.section === "secrets" && askingViewLists(SECRETS_FROM_A_VIEW))
     )
       throw new Error(m.viewFromHomeOnlyThere());
-    if (
-      chosen.effect?.kind === "host" &&
-      (chosen.effect.op === FSEVENTSD_RESTART_OP || chosen.effect.op === FSEVENTSD_AUTO_RESTART_OP)
-    ) {
-      if (source !== "chrome" || card.author !== "host" || chosen.effect.arg !== card.id)
-        throw new CardChoiceUnavailableError("undeclared");
-      this.core.hostOps.checkFseventsd(card.id, chosen.effect.op === FSEVENTSD_AUTO_RESTART_OP);
-    }
+    if (chosen.effect?.kind === "host")
+      this.core.hostOps.checkFseventsdPress(card, chosen.effect, source);
     this.core.hostOps.checkTerminalStep(chosen, source, card.taskId);
-    if (chosen.effect?.kind === "host" && chosen.effect.op === FSEVENTSD_AUTO_OFF_OP) {
-      if (source !== "chrome" || card.author !== "host" || chosen.effect.arg !== card.id)
-        throw new CardChoiceUnavailableError("undeclared");
-      this.core.hostOps.checkFseventsdOff(card.id);
-    }
     // A frame value belongs only to a frame reply, never a host effect; a
     // footer click's value is only ever its answers.
     let valueJson: string | undefined;
@@ -559,9 +544,10 @@ export class CardActions {
     const chrome = source === "chrome" ? chromeValue(value) : undefined;
     const answers = chrome?.answers;
     const decisionTaskId = card.taskId ?? associated?.id;
-    if (source === "frame" && (chosen.effect || chosen.care)) {
+    if (source === "frame" && (chosen.effect || chosen.care || chosen.critique)) {
       throw new Error("This action is available only from the card controls.");
     }
+    if (chosen.critique) return new PlanCritiques(this.core).press(card, anythingElseOf(answers));
     // An approval card's rows are read off these answers once the card
     // resolves, so a row that reads as no choice the card offers refuses the
     // click here, before any row is taken or any write runs.
