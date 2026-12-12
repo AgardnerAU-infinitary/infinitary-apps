@@ -10,6 +10,7 @@ import type { LoadReading, ReducedMotion, SecretUseCard, WordGesture } from "./b
 import { GRADES_BUDGETS } from "./budgets";
 import { firstmateIdleReadings, layoutReadings } from "./journeyHelperPages";
 import { processorShare } from "./loadClock";
+import { pageGuardCopies } from "./pageGuardCopies";
 
 /**
  * What a browser test asks of the page that holds it, beyond the runner's
@@ -406,6 +407,7 @@ export const browserCommands = {
   seededHome,
   layoutReadings,
   firstmateIdleReadings,
+  pageGuardCopies,
   loadReading,
   holdCommandProcess,
   holdBootLine,

@@ -77,6 +77,28 @@ export type LoadReading = { grades: boolean; share: number };
 /** One reading of the first mate idle wait: the label it read last, and whether it resolved. */
 export type IdleReading = { read: string | null; resolved: boolean };
 
+/**
+ * One click on a site's copy button in `pageGuardCopies`: the command it
+ * runs (or a copy event its script dispatches), what it selects first, what
+ * the page's own copy handler does, and whether it removes what it selected
+ * once the command ran.
+ */
+export type GuardCopyCase = {
+  command: "copy" | "cut" | "script copy";
+  selection: "none" | "page" | "field" | "readonly" | "editable";
+  handler:
+    | "none"
+    | "own words"
+    | "own words cleared"
+    | "own words as an item"
+    | "nothing set"
+    | "own words not cancelled";
+  afterwards: "kept" | "removed";
+};
+
+/** What the page guard told the host on one click, and the words on Chromium's clipboard after it. */
+export type GuardCopyReading = { case: GuardCopyCase; told: string[]; after: string };
+
 /** A gesture of the mouse on words in a frame: clicks on their first letter, or a drag across them. */
 export type WordGesture =
   | { selector: string; words: string; clicks: number }
@@ -112,6 +134,7 @@ declare module "vitest/browser" {
     seededHome(input?: unknown): Promise<FreshHomeAnswers>;
     layoutReadings(probes: LayoutProbe[]): Promise<LayoutReading[]>;
     firstmateIdleReadings(): Promise<IdleReading[]>;
+    pageGuardCopies(held: string, cases: GuardCopyCase[]): Promise<GuardCopyReading[]>;
     loadReading(): Promise<LoadReading>;
     holdCommandProcess(milliseconds: number): Promise<void>;
     holdBootLine(milliseconds: number): Promise<void>;
