@@ -37,7 +37,7 @@ import { keepWordsByFirstMate } from "./firstMateWords";
 import { followOverlayLending } from "./lendDraft";
 import { conversationFocus, projectFocus } from "./projectFocus";
 import { mirrorCardAnswers } from "./savedCardAnswers";
-import { shownEntry, withoutKey } from "./stack";
+import { newKey, shownEntry, stackOf, withoutKey } from "./stack";
 import { openNotifiedCard, type StackSlice, stackSlice } from "./stackActions";
 import { STRIP_ROUNDS } from "./strip";
 import { type VoiceSlice, voiceSlice } from "./voice";
@@ -823,4 +823,13 @@ useShellStore.subscribe((state, previous) =>
 useShellStore.subscribe((state, previous) => {
   if (previous.view === "settings" && state.view !== "settings" && state.accountArrival)
     useShellStore.setState({ accountArrival: null });
+});
+
+// The list's "N new" walk leaves a row at the version it was lit at, so an update that lands
+// while the row is lit is new to it (`listNewWalkAfter`). Every way a row becomes the lit one,
+// startup, a view change, a successor or a press, starts a record, and updates keep it.
+useShellStore.subscribe((state) => {
+  const lit = stackOf(state)[Math.max(0, state.cardIndex)];
+  if (!lit || state.listLit?.id === lit.id) return;
+  useShellStore.setState({ listLit: { id: lit.id, key: newKey(lit) } });
 });

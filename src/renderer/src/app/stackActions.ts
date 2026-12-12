@@ -42,7 +42,6 @@ import {
   type NewPass,
   NO_NEW_PASS,
   newCardIndex,
-  newKey,
   newPassAfter,
   newPassDrawn,
   type OpenRecord,
@@ -617,11 +616,8 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     },
     lightListRow: (index) =>
       set((s) => {
-        const shown = stackOf(s);
-        if (shown.length === 0) return {};
-        const cardIndex = Math.min(Math.max(0, index), shown.length - 1);
-        const lit = shown[cardIndex];
-        return { cardIndex, listLit: lit ? { id: lit.id, key: newKey(lit) } : null };
+        const count = stackOf(s).length;
+        return count === 0 ? {} : { cardIndex: Math.min(Math.max(0, index), count - 1) };
       }),
     openListRow: (index) =>
       set((s) => {
@@ -654,7 +650,6 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         if (!entry) return {};
         return {
           cardIndex: to,
-          listLit: { id: entry.id, key: newKey(entry) },
           listNewWalk: listNewWalkAfter(
             shown,
             shown[at],
