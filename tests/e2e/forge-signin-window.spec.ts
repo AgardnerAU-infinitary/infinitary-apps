@@ -102,6 +102,18 @@ test("a first mate's sign-in card pressed on the desktop starts no sign-in; the 
   await expect(settings.getByRole("button", { name: label, exact: true })).toBeDisabled();
   expect(starts()).toHaveLength(1);
   expect(wakes()).toHaveLength(0);
+  // The host's own signal that a first-mate turn ended, counted from here: the wake's turn is the
+  // one that must end, and a duplicate wake would be a second.
+  const endedBefore = await page.evaluate(() => {
+    const seen = { ended: 0 };
+    (window as unknown as { turnEnds: typeof seen }).turnEnds = seen;
+    window.infinitary.events.on((event) => {
+      if (event.type === "turn_end") seen.ended += 1;
+    });
+    return seen.ended;
+  });
+  const turnsEnded = () =>
+    page.evaluate(() => (window as unknown as { turnEnds: { ended: number } }).turnEnds.ended);
   stub.device.approve();
   await expect
     .poll(
@@ -116,9 +128,10 @@ test("a first mate's sign-in card pressed on the desktop starts no sign-in; the 
     )
     .toEqual([["github.com", "ok"]]);
   await expect.poll(() => wakes().length, { timeout: 30_000 }).toBe(1);
-  // Settled: the first mate's turn after the wake has ended, and nothing later repeats it.
+  // Settled: the turn the wake started has ended, and nothing later repeats it.
+  await expect.poll(turnsEnded, { timeout: 30_000 }).toBe(endedBefore + 1);
   await waitForFirstmateIdle(page);
-  await page.waitForTimeout(1_000);
+  expect(await turnsEnded()).toBe(endedBefore + 1);
   expect(wakes()).toHaveLength(1);
   expect(starts()).toHaveLength(1);
   await closeSettingsWindow(app.app, settings);

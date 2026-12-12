@@ -58,6 +58,21 @@ function applyPatch(repo: RepoView, patch: RepoPolicyPatch): RepoView {
     workingBranch:
       patch.workingBranch === undefined ? repo.workingBranch : (patch.workingBranch ?? undefined),
     decisionCards: patch.decisionCards ?? repo.decisionCards,
+    batchGap: patch.batchGap === undefined ? repo.batchGap : (patch.batchGap ?? undefined),
+    contributorDisclosure:
+      patch.contributorDisclosure === undefined
+        ? repo.contributorDisclosure
+        : (patch.contributorDisclosure ?? undefined),
+    reviewGate:
+      patch.reviewGate === undefined
+        ? repo.reviewGate
+        : { state: patch.reviewGate ? "on" : "off", at: Date.now(), from: "person" },
+    noChecks:
+      patch.requireChecks === undefined
+        ? repo.noChecks
+        : patch.requireChecks
+          ? undefined
+          : (repo.noChecks ?? { at: Date.now() }),
   };
 }
 
@@ -157,6 +172,16 @@ export function ProjectsTab() {
   // The edits a host snapshot has not caught up with: those being written, then those waiting.
   // Every list read or answer is laid under them, so a snapshot never wipes a newer edit.
   const inflight = useRef(new Map<string, RepoPolicyPatch[]>());
+  // Each project's writes run one after another, so an older save cannot finish after a newer one.
+  const chain = useRef(new Map<string, Promise<unknown>>());
+  const serial = useCallback(<T,>(id: string, run: () => Promise<T>): Promise<T> => {
+    const next = (chain.current.get(id) ?? Promise.resolve()).then(run, run);
+    chain.current.set(
+      id,
+      next.catch(() => undefined),
+    );
+    return next;
+  }, []);
   const lay = useCallback(
     (list: RepoView[]) =>
       list.map((repo) => {
@@ -206,10 +231,10 @@ export function ProjectsTab() {
       timers.current.clear();
       // Tab switch unmounts this section: flush pending patches so they land.
       void drainPendingPolicy(pending.current, (id, changes) =>
-        window.infinitary.repos.configure(id, changes),
+        serial(id, () => window.infinitary.repos.configure(id, changes)),
       );
     };
-  }, [lay]);
+  }, [lay, serial]);
 
   const flush = (id: string) => {
     timers.current.delete(id);
@@ -226,7 +251,7 @@ export function ProjectsTab() {
     };
     noteUnsaved();
     void drainPendingPolicy(slice, (repoId, patch) =>
-      window.infinitary.repos.configure(repoId, patch).then(
+      serial(repoId, () => window.infinitary.repos.configure(repoId, patch)).then(
         (updated) => {
           done();
           setRepos((current) =>
@@ -318,10 +343,12 @@ export function ProjectsTab() {
     );
     void window.infinitary.devices.runsOn(id, deviceId).then(
       (updated) =>
-        setRepos((current) => current.map((repo) => (repo.id === updated.id ? updated : repo))),
+        setRepos((current) =>
+          lay(current.map((repo) => (repo.id === updated.id ? updated : repo))),
+        ),
       (caught: unknown) => {
         setRunsOnError(caught instanceof Error ? caught.message : String(caught));
-        void window.infinitary.repos.list().then(setRepos);
+        void window.infinitary.repos.list().then((list) => setRepos(lay(list)));
       },
     );
   };
@@ -424,7 +451,7 @@ export function ProjectsTab() {
           window.infinitary.repos.list(),
           window.infinitary.projects.list().catch(() => projects),
         ]).then(([nextRepos, nextProjects]) => {
-          setRepos(nextRepos);
+          setRepos(lay(nextRepos));
           setProjects(nextProjects);
           open({ project: moved.project.id, repo: repoId });
           setNotice(

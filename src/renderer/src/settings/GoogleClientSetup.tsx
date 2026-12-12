@@ -44,16 +44,30 @@ export function GoogleClientSetup({
     box.current?.focus();
   }, []);
 
+  // The newest chosen file owns the draft and the hold: an older read that ends later is ignored.
+  const newest = useRef(0);
   const take = async (file: File | undefined) => {
     if (!file) return;
+    const mine = ++newest.current;
     setProblem("");
     // Google's client file is a few hundred bytes; a large file is not one, and is never read.
     if (file.size > 16 * 1024) {
+      setReading(false);
       setProblem(m.integrationsGoogleClientFileNotJson());
       return;
     }
     setReading(true);
-    const text = await file.text().finally(() => setReading(false));
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      if (mine !== newest.current) return;
+      setReading(false);
+      setProblem(m.integrationsGoogleClientFileNotJson());
+      return;
+    }
+    if (mine !== newest.current) return;
+    setReading(false);
     if (field.current) field.current.value = text;
     setFilled(text.trim().length > 0);
     setChosen(file.name);

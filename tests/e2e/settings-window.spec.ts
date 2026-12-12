@@ -16,6 +16,7 @@ import { seedRunbookCopy } from "./personalFixtures";
 import { heroShot } from "./pictures";
 import { seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
+import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
 import { settingRow, settingsSection } from "./settings";
 import { closeSettingsWindow, settingsWindowCount, settingsWindowOf } from "./settingsWindow";
 import { showCard, shownCard } from "./stack";
@@ -50,6 +51,12 @@ const FIXTURE_CREW = { id: "crew-zq", title: "Crew record zq" };
 const FIXTURE_PROJECT = "zq-ledger";
 const FIXTURE_RULE = "Fixture daily rule zq";
 const FIXTURE_RUNBOOK = "Zq workflows";
+const FIXTURE_DEVICE = "Fixture Mac zq";
+const FIXTURE_SECRET = "Zq staging token";
+const FIXTURE_COST_LIMIT = "33";
+// A command bound to a key of its own, so Keyboard reads a saved shortcut, not the defaults.
+const FIXTURE_COMMAND = "cards.minimize";
+const FIXTURE_KEY = "F8";
 // What each section reads from this home that no static text could: asserted, retrying, in each window.
 const FIXTURE_READS: Record<string, string> = {
   Integrations: FIXTURE_SITE,
@@ -57,6 +64,8 @@ const FIXTURE_READS: Record<string, string> = {
   Observe: FIXTURE_CREW.title,
   Automation: FIXTURE_RULE,
   Runbooks: FIXTURE_RUNBOOK,
+  Devices: FIXTURE_DEVICE,
+  Secrets: FIXTURE_SECRET,
 };
 const BOX_KEYS = ["x", "y", "width", "height"] as const;
 type Bounds = { x: number; y: number; width: number; height: number };
@@ -91,8 +100,23 @@ async function windowBoxes(app: ElectronApplication): Promise<{
 
 /** The value this home seeded for a section, read in its page or, for a panel, inside its frame. */
 async function fixtureRead(scope: Locator, name: string): Promise<void> {
+  if (name === "Intelligence") {
+    await expect(
+      scope.locator('[data-setting="cost-limit"]').getByRole("spinbutton", {
+        name: COST_LIMIT_WORDS.amountLabel,
+      }),
+      name,
+    ).toHaveValue(FIXTURE_COST_LIMIT);
+    return;
+  }
+  if (name === "Keyboard") {
+    await expect(scope.locator(`[data-keyboard-command="${FIXTURE_COMMAND}"]`), name).toContainText(
+      FIXTURE_KEY,
+    );
+    return;
+  }
   const want = FIXTURE_READS[name];
-  if (!want) return;
+  if (!want) throw new Error(`no seeded value is asserted for the ${name} section`);
   const target = (await frameIn(scope).count()) > 0 ? bodyIn(scope).locator("body") : scope;
   await expect(target, name).toContainText(want);
 }
@@ -200,9 +224,37 @@ test("a card's Settings button opens one Settings window beside the card, which 
   } finally {
     db.close();
   }
-  const launched = await launchApp({ userDataDir, withMockProvider: true });
+  const launched = await launchSecrets({
+    userDataDir,
+    withMockProvider: true,
+    env: { INFINITARY_DEVICE_NAME: FIXTURE_DEVICE },
+  });
   try {
     const { app, page } = launched;
+    await app.evaluate(async (_electron, label) => {
+      const secrets = (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets;
+      await secrets.put({
+        label,
+        value: "invented-zq-value",
+        expectedVersion: 0,
+        expectedRevision: null,
+        environment: "staging",
+      });
+    }, FIXTURE_SECRET);
+    await page.evaluate(
+      (usd) => window.infinitary.settings.setCostLimit({ usd }),
+      Number(FIXTURE_COST_LIMIT),
+    );
+    await page.evaluate(
+      async ({ id, key }) => {
+        const { saved } = await window.infinitary.keyboard.keymap();
+        await window.infinitary.keyboard.save({
+          ...saved,
+          keys: { ...saved.keys, [id]: [{ key }] },
+        });
+      },
+      { id: FIXTURE_COMMAND, key: FIXTURE_KEY },
+    );
     const mainSettings = page.locator('[data-screen-label="Settings"]');
     await showCard(page, PROVIDER_SIGN_IN_TITLE);
     const card = shownCard(page, PROVIDER_SIGN_IN_TITLE);
@@ -213,12 +265,19 @@ test("a card's Settings button opens one Settings window beside the card, which 
       (entry) => entry.repo?.name === FIXTURE_PROJECT,
     )?.id;
     if (!ruleProject) throw new Error("the board lists the fixture project");
-    const rule = await page.evaluate((draft) => window.infinitary.automation.save(draft), {
+    // Turned on and then paused: a saved rule, not a draft, so its sheet offers Discard, and it never fires.
+    const turnedOn = await page.evaluate((draft) => window.infinitary.automation.save(draft), {
       name: FIXTURE_RULE,
       prompt: "Check the fixture.",
       projectId: ruleProject,
-      spec: { kind: "daily" as const, hour: 9, minute: 0, alsoAt: [] },
+      spec: { kind: "daily" as const, hour: 9, minute: 0 },
+      enable: true,
     });
+    const rule = await page.evaluate(
+      (id) => window.infinitary.automation.setState(id, "pause"),
+      turnedOn.id,
+    );
+    expect(rule).toMatchObject({ id: turnedOn.id, state: "paused" });
     let placed: Bounds | undefined;
     let firstPlace: Bounds | undefined;
     let windowTabs: string[] = [];
@@ -644,13 +703,13 @@ test("a card's Settings button opens one Settings window beside the card, which 
       await expect(mainSettings).toBeVisible();
       await page.getByRole("tab", { name: "Automation", exact: true }).click();
       const automation = settingsSection(page, "automation");
-      await automation.locator(`[data-automation-row="${rule.id}"]`).click();
+      await automation.locator(`[data-automation-row="${rule.id}"] button`).first().click();
       const sheet = automation.locator(`[data-automation-sheet="${rule.id}"]`);
       await sheet.locator("[data-automation-add-time]").click();
       await held();
       await sheet.locator("[data-automation-discard]").click();
       await commandRefused(null);
-      await detach.click();
+      await runFromSearch(app, page, "settings.window");
       await settingsWindowOf(app);
       await expect(mainSettings).toHaveCount(0);
 
