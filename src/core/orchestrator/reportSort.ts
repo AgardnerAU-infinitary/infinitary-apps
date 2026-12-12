@@ -187,25 +187,27 @@ export type Witnesses = {
    */
   threadReworking?: boolean;
   /**
-   * A card with actions is open on the task (`cardWord` === "decision"),
-   * whoever wrote it, or the task's captain gate names an open card, or its
+   * A card on the stack or put aside by the captain has actions for the task
+   * (`cardWord` === "decision"), or its captain gate names such a card, or its
    * crewmate's last report declared a wait on the captain (FI3-435) and a
    * card of the task is up, or its browser is in the captain's hands
    * (`browserWithCaptain`).
    */
   decisionCardOpen: boolean;
+  /** An explicit choice or acknowledgement still owed on a card the captain put aside. */
+  captainAside?: boolean;
   /** The saved marked answer still offers Done in its record (INF-1879), even with no live card. */
   answerReady?: boolean;
   /**
    * Its crewmate's last report declared a wait on the captain and a card of
-   * the task, a note included, is on his screen (counted in
+   * the task, a note included, is on the stack or put aside (counted in
    * `decisionCardOpen`). A declared wait with no card up is not this: its
    * gate is `captainGateOwed` (INF-11).
    */
   captainWait?: boolean;
   /**
    * Its crewmate's last report declared its work finished while a card of
-   * its own, a note included, is still on the captain's screen (INF-731).
+   * its own, a note included, is on the stack or put aside (INF-731).
    * Putting a decision or pending card aside, or reading a saved answer,
    * neither acknowledges its outcome nor starts an author turn. An ordinary
    * completed note read acknowledges its message and notifies its live author,
@@ -523,15 +525,18 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
       rule: "captain-card",
       verdict: "routine",
       wake: false,
-      reason: facts.answerReady
-        ? "its saved answer waits for the captain’s explicit Done in its record."
-        : facts.captainWait
-          ? "its crewmate declared that it waits on the captain; the next move is theirs."
-          : facts.browserWithCaptain
-            ? "its browser is in the captain's hands until they return control; the next move is theirs."
-            : facts.finishedCardUp
-              ? "its crewmate declared its work finished while its own card is still open; its explicit ending remains the captain's move."
-              : "a decision card for this task is on the captain's screen; the next move is theirs.",
+      reason: facts.captainAside
+        ? // i18n-exempt: the sort reason served to the first mate and the replay scorer
+          "the captain put its card aside; its choice or acknowledgement still waits."
+        : facts.answerReady
+          ? "its saved answer waits for the captain’s explicit Done in its record."
+          : facts.captainWait
+            ? "its crewmate declared that it waits on the captain; the next move is theirs."
+            : facts.browserWithCaptain
+              ? "its browser is in the captain's hands until they return control; the next move is theirs."
+              : facts.finishedCardUp
+                ? "its crewmate declared its work finished while its own card is still open; its explicit ending remains the captain's move."
+                : "a decision card for this task is on the captain's screen; the next move is theirs.",
     };
   }
   if (facts.putOff && !facts.finished && !facts.filedFollowups && !facts.waitsOnUnstarted) {

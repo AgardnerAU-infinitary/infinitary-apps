@@ -428,6 +428,30 @@ describe("the next-move check (INF-3846 piece 2)", () => {
     expect(h.told(part.id)).toEqual([]);
   });
 
+  // INF-12216: a captain gate must not conceal a part's missing next move
+  // just because its off-stack card is still open.
+  it("wakes for an on-request part that names an off-stack card in its captain gate", async () => {
+    const h = harness();
+    const { part } = workstream(h);
+    const id = h.supervisor.cards.emitCrewmateCard(
+      part.id,
+      {
+        title: "The second part needs a decision",
+        body: "<p>Should the second part start?</p>",
+        actions: [
+          { id: "start", label: "Start it", default: true },
+          { id: "wait", label: "Wait" },
+        ],
+      },
+      "Second part",
+    );
+    h.tasks.placement.setGate(part.id, { kind: "captain", ref: id });
+    await h.at(STALL_WAKE_MS);
+    expect(h.told(part.id)).toHaveLength(1);
+    await h.at(STALL_WAKE_MS + minutes(1));
+    expect(h.card(part.id)).toBeDefined();
+  });
+
   // INF-5004: a builder moved to the backlog while its reviewer's question
   // card was up was reported as begun work standing still.
   it("leaves alone started work whose reviewer's question card asks the captain something", async () => {
@@ -459,6 +483,7 @@ describe("the next-move check (INF-3846 piece 2)", () => {
       },
       "Review",
     );
+    h.supervisor.cards.closeOut({ kind: "crewmate", taskId: "review" }, "report");
     h.supervisor.hostOps.moveToBacklog("builder", {
       actor: "firstmate",
       via: "tool",

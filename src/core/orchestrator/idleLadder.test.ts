@@ -1109,6 +1109,7 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
     // nudge names it rather than claim nothing is up (FI3-438).
     const noted = await stopped();
     noted.specs[0]?.onCard?.({ title: "FYI", body: "<p>The pin moved.</p>", actions: [] });
+    noted.supervisor.cards.closeOut({ kind: "crewmate", taskId: noted.taskId }, "idle");
     await noted.at(minutes(10));
     const fyi = noted.cards().find((card) => card.title === "FYI") as Card;
     expect(noted.crewmate.promptCalls.at(-1)).toBe(idleNoteNudgeText({ id: fyi.id, title: "FYI" }));
@@ -1132,6 +1133,7 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
   it("names the note up on the task at every rung, never claiming no card is up (FI3-438)", async () => {
     const { supervisor, crewmate, specs, ops, ledgerFacts, taskId, at, cards } = await stopped();
     specs[0]?.onCard?.({ title: "Released 0.1.30", body: "<p>0.1.30 is out.</p>", actions: [] });
+    supervisor.cards.closeOut({ kind: "crewmate", taskId }, "idle");
     await settle();
     const outcome = cards().find((card) => card.title === "Released 0.1.30") as Card;
     const note = { id: outcome.id, title: outcome.title };

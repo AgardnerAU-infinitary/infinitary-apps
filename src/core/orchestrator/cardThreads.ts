@@ -34,7 +34,7 @@ import type { EmittedCardInput } from "../session/tools";
 import { TaskService } from "../tasks/taskService";
 import { cardConsents } from "./automaticChoice";
 import { buildEmittedCard, cardEmitter, FIRSTMATE_CARD_PREFIX } from "./cardEmit";
-import { cardMutationText } from "./cardMutationText";
+import { cardMutationText, heldLineWords } from "./cardMutationText";
 import { resolveRevisionTargets, revisionLinks } from "./cardNavigation";
 import {
   crewmateSettleRefusal,
@@ -308,8 +308,9 @@ export class CardThreads {
     const question = this.host.cardStore.awaitingAuthor(id)
       ? this.host.cardStore.newestCaptainMessage(id)
       : this.endedQuestion(id);
+    const held = heldLineWords(mutation);
     if (input.interim === true && question) {
-      return `Posted in the thread on "${card.title}" (${id}); the captain's message ${question.id} still waits for your answer when the work is done, in a line naming it in answers_message.`;
+      return `Posted in the thread on "${card.title}" (${id}); the captain's message ${question.id} still waits for your answer when the work is done, in a line naming it in answers_message.${held}`;
     }
     const replied = `Replied in the thread on "${card.title}" (${id}).`;
     if (settles !== undefined && mutation.answered === input.answersMessage) {
@@ -351,8 +352,8 @@ export class CardThreads {
     // (INF-990 friction 4): the receipt names the card that still waits.
     const still = this.threadsAwaitingAuthor(taskId).filter((other) => other.id !== id);
     return still.length > 0
-      ? `${replied}${answered} ${stillWaitingWords(still)}`
-      : `${replied}${answered}`;
+      ? `${replied}${answered} ${stillWaitingWords(still)}${held}`
+      : `${replied}${answered}${held}`;
   }
 
   /**
@@ -644,7 +645,7 @@ export class CardThreads {
    * (INF-6523 part 3), which the app already handed to the reviewer.
    */
   wakeCards(taskId: string): { cards: WakeCard[]; reviewCards?: WakeCard[] } {
-    const cards = [...this.stack.cards.values()];
+    const cards = [...this.stack.cards.values()].filter((card) => !this.stackHold(card.id));
     const reviewCards = openReviewQuestions(cards, taskId, this.host.tasks);
     return {
       cards: cards
@@ -1106,7 +1107,7 @@ export class CardThreads {
         ...this.mutationBase(this.stack.cards.get(id) ?? card, contributor),
         effect: "reply-only",
         unchanged: REPLY_FIELDS_KEPT,
-        display: "available",
+        display: this.stackHold(id) ? "held" : "available",
         ...this.lineResult(line, answer),
       };
       this.recordContribution(input, id, caller, result);

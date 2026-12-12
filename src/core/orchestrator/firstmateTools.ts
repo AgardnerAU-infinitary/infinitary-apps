@@ -527,8 +527,9 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
           if (!record || TaskService.isClosed(record)) return undefined;
           const crew = supervisor.cards
             .openCardDigests(record.id)
-            .filter((open) => open.emitter === "crewmate")
-            .at(-1);
+            .findLast(
+              (open) => open.emitter === "crewmate" && !supervisor.cards.stackHold(open.id),
+            );
           crewCard = crew ? { id: crew.id, title: crew.title, taskId: ref } : undefined;
           return crewCard;
         },

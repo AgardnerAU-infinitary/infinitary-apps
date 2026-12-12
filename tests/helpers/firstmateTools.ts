@@ -72,13 +72,13 @@ export function toolsCrew(saved: Card[] = []): {
  * and the card stack. Nothing is bound to the workspace; a tool that
  * reaches it fails.
  */
-export async function firstmateSeat(): Promise<{
+export async function firstmateSeat(crew = toolsCrew()): Promise<{
   tools: BoundTool[];
   supervisor: CrewSupervisor;
   tasks: TaskService;
   cardStore: CardStore;
 }> {
-  const { paths, db, repos, tasks, cardStore, supervisor } = toolsCrew();
+  const { paths, db, repos, tasks, cardStore, supervisor } = crew;
   const settings = new SettingsStore(db);
   // The factory the agent opens its seat through: it keeps the spec it was handed.
   const seat = fakeSessionFactory("pi");

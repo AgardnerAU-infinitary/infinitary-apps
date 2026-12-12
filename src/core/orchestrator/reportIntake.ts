@@ -55,6 +55,7 @@ import { READER_DATA_LABEL, readerDataAnswer, readerDataLine } from "./readerDat
 import { implausibleReport } from "./reportPlausibility";
 import { carryPassedReview, taskChangeReader } from "./reviewCarry";
 import { planOpen, savedPlanText } from "./savedPlan";
+import { keepsCaptainTurn } from "./stackHold";
 import { carryTakenOverReview } from "./takeoverCarry";
 import { retireCheckQuestions } from "./validationQuestionRetire";
 
@@ -569,7 +570,18 @@ export class ReportIntake {
       if (named && !declaration.wait.cardId)
         receipt.push(`Your card "${named}" is already closed, so the wait names no card.`);
       // He answers what is on his screen; with nothing there the Firstmate asks (INF-11).
-      if (!declaration.wait.cardId && this.host.cards.openCardsFor(task.id).length === 0) {
+      if (
+        !this.host.cards.openCardsFor(task.id).some((card) => {
+          const hold = this.host.cards.stackHold(card.id);
+          // This report closes out its writer immediately after producing the receipt.
+          return (
+            keepsCaptainTurn(hold) ||
+            (hold?.why === "close-out" &&
+              hold.writer.kind === "crewmate" &&
+              hold.writer.taskId === task.id)
+          );
+        })
+      ) {
         receipt.push(
           "No card of yours is up, so the first mate is woken to ask them unless one is up when this turn ends.",
         );
