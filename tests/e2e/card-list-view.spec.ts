@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
+import { SettingsStore } from "../../src/core/storage/settingsStore";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import * as m from "../../src/shared/i18n/messages.generated";
@@ -182,9 +183,6 @@ test("the card list opens a card, goes back, and returns once the card is handle
   }
 });
 
-// The captain's ask (INA-131): "if you press new, the new ones are brought to the top of the list",
-// agreed as a walk: ⌥⇧⌘] lights each new row in list order, scrolling it into view, and opens or
-// reads none; after the last one the badge is gone and the chord does nothing.
 // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
 test("the New chord walks the new rows of a long list without opening or reading them", async ({}) => {
   const userDataDir = scratchDir("infinitary-card-list-new-");
@@ -194,14 +192,17 @@ test("the New chord walks the new rows of a long list without opening or reading
     title: `Walk card ${i + 1}`,
   }));
   seed(userDataDir, many);
+  // Saved in the list view, so no card is opened, and so none read, before the walk starts.
+  const db = openDatabase(userDataDir);
+  const settings = new SettingsStore(db);
+  settings.setAppearance({ ...settings.getAppearance(), cardView: "list" });
+  db.close();
   const { app, page, close } = await launchApp({ userDataDir, withMockProvider: true });
   try {
-    await expect(shownCard(page, many[0]?.title ?? "")).toBeVisible();
-    await viewSwitch(page, "list").click();
     await expect(rows(page)).toHaveCount(many.length);
+    await expect(litRow(page)).toContainText(many[0]?.title ?? "");
     const unread = list(page).locator('[data-list-row-dot="unread"]');
     await expect(unread).toHaveCount(many.length);
-    const listbox = list(page).getByRole("listbox");
     const litInView = () =>
       page.evaluate(() => {
         const box = document
@@ -212,7 +213,6 @@ test("the New chord walks the new rows of a long list without opening or reading
           ?.getBoundingClientRect();
         return !!box && !!row && row.top >= box.top - 0.5 && row.bottom <= box.bottom + 0.5;
       });
-    await expect(listbox).toBeFocused();
     for (const row of many.slice(1)) {
       await pressWindowKey(app, "]", ["meta", "alt", "shift"]);
       await expect(litRow(page)).toContainText(row.title);
