@@ -30,7 +30,8 @@ A phone draws no second window: its card buttons name the computer and send no a
 
 Settings in the main window has an "Open in its own window" button in the top bar and the command `settings.window`: the open tab moves to the window and the main window goes home.
 Moving drops what the tab holds, so it waits for an edit in progress (`settingsEditing`, noted by `followSettingsEdits`).
-A form in Settings holds an edit from the first thing the person changes in it (typed text, a chosen day, a cleared command) until it is submitted, cancelled or goes away.
+A form in Settings holds an edit from the first thing the person changes in it (typed text, a chosen day, a cleared command) until it goes away, so a save that is refused or still running keeps the wait.
+A control that knows its own state (`data-settings-draft="dirty"` or `"clean"`) reports it instead: the Automation form and the Cost limit field count as an edit while their value differs from the saved one or a save is pending, whichever way it changed.
 A field outside a form saves when focus leaves it or on Enter, so it holds an edit only while it is focused and differs from what it held when focus arrived or Enter was last pressed.
 A search or filter box and a read-only field are not edits.
 The button and the command say why they wait (`refuseSettingsHasAnEditInProgress`), and a move that finds an edit begun while the window opened leaves Settings in place beside the window.
@@ -91,3 +92,9 @@ The first arrival waits in the host until the page asks for it as it starts (`in
   Its smallest size shrinks to fit a display smaller than the app's usual minimum (`settingsMinimum`).
 
 Settings search, several iPad windows, a row or sign-in carried into the window and a task record in its own window are not part of this.
+
+## Work an arrival queues
+
+An arrival's focus or click on a control the section draws late (the Runbooks folder, for one) belongs to that arrival.
+A newer arrival or a cancelled open retires it (`retireWindowWork`), so a replaced arrival never clicks.
+A choice that answers a card and carries work on the host's open effect (a saved reset, signing in again to a model account, a computer's new account) is done where the card is, not in the window.

@@ -6,11 +6,12 @@ import { typingTarget } from "../app/notTypingKeys";
  * window's tabs and drops such a draft, which may be a secret, so the move waits until they save
  * or cancel.
  *
- * Two kinds of form hold a draft. A `<form>` keeps what a person changed in it (a typed value, a
- * chosen day, a cleared command) until it is submitted or goes away, which is how a save or a
- * cancel releases it. A field outside any form saves when focus leaves it or on Enter, so it holds
- * a draft only while it is focused and differs from what it held when focus arrived or Enter was
- * last pressed.
+ * A control that knows its own state says so with `data-settings-draft="dirty"` while it differs
+ * from what is saved or a save is still running, and `"clean"` otherwise: Automation's form and the
+ * cost limit do. Any other `<form>` holds an edit from the first thing a person changes in it until
+ * it goes away, which is what a successful save or a cancel does; a refused save keeps it. Any
+ * other field outside a form saves when focus leaves it or on Enter, so it holds an edit only while
+ * it is focused and differs from what it held when focus arrived or Enter was last pressed.
  */
 const changed = new WeakSet<Element>();
 const atRest = new WeakMap<Element, string>();
@@ -54,34 +55,32 @@ export function followSettingsEdits(): () => void {
   const enter = (event: KeyboardEvent) => {
     if (event.key === "Enter" && isText(event.target)) atRest.set(event.target, event.target.value);
   };
-  const submit = (event: Event) => {
-    if (event.target instanceof HTMLFormElement) changed.delete(event.target);
-  };
   document.addEventListener("input", edit, true);
   document.addEventListener("change", edit, true);
   document.addEventListener("focusin", arrive, true);
   document.addEventListener("keydown", enter, true);
-  document.addEventListener("submit", submit, true);
   return () => {
     document.removeEventListener("input", edit, true);
     document.removeEventListener("change", edit, true);
     document.removeEventListener("focusin", arrive, true);
     document.removeEventListener("keydown", enter, true);
-    document.removeEventListener("submit", submit, true);
   };
 }
 
 /** Whether the open Settings tab holds a draft a move to another window would drop. */
 export function settingsEditing(): boolean {
   if (typeof document === "undefined") return false;
+  if (document.querySelector('[data-settings-section] [data-settings-draft="dirty"]') !== null)
+    return true;
   for (const form of document.querySelectorAll("[data-settings-section] form")) {
-    if (changed.has(form)) return true;
+    if (changed.has(form) && !form.hasAttribute("data-settings-draft")) return true;
   }
   const field = document.activeElement;
   return (
     isText(field) &&
     counts(field) &&
     field.closest("form") === null &&
+    !field.hasAttribute("data-settings-draft") &&
     atRest.has(field) &&
     field.value !== atRest.get(field)
   );

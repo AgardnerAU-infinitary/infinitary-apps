@@ -1,6 +1,6 @@
 import { shellEffectSchema } from "@shared/cards";
 import { settingsArrivalSchema } from "@shared/settingsWindow";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { arrivalForOpenEffect, arrivalForWrapped, windowArrival } from "./settingsArrival";
 
 // The captain asked for a card's Settings button to open Settings beside the card
@@ -92,5 +92,40 @@ describe("the arrival a card's open effect names", () => {
         pendingForgeSignIn: "github.com",
       }).success,
     ).toBe(false);
+  });
+});
+
+describe("work a window arrival queues", () => {
+  it("is not done for an arrival a newer one replaced", async () => {
+    // A click queued for the Runbooks folder must not run once another arrival replaced it.
+    const { applyWindowWork, retireWindowWork } = await import("./settingsArrival");
+    const clicks: string[] = [];
+    const frames: Array<() => void> = [];
+    let drawn = false;
+    const frame = () => {
+      drawn = true;
+      while (frames.length > 0) frames.shift()?.();
+      drawn = false;
+    };
+    const target = { click: () => clicks.push("clicked"), focus: () => {} };
+    vi.stubGlobal("CSS", { escape: (v: string) => v });
+    vi.stubGlobal("requestAnimationFrame", (f: () => void) => frames.push(f));
+    vi.stubGlobal("document", {
+      activeElement: null,
+      querySelector: () => (drawn ? target : null),
+    });
+    const click = { place: "[data-runbooks]", mode: "click" as const };
+    applyWindowWork({ settingsSection: "runbooks", focus: click });
+    applyWindowWork({ settingsSection: "usage" });
+    frame();
+    expect(clicks).toEqual([]);
+    applyWindowWork({ settingsSection: "runbooks", focus: click });
+    retireWindowWork();
+    frame();
+    expect(clicks).toEqual([]);
+    applyWindowWork({ settingsSection: "runbooks", focus: click });
+    frame();
+    expect(clicks).toEqual(["clicked"]);
+    vi.unstubAllGlobals();
   });
 });

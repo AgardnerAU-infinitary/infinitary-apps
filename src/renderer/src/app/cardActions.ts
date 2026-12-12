@@ -49,6 +49,7 @@ import {
   isView,
 } from "../devices/viewWords";
 import { isCardOverlayPage } from "../overlay/overlayPage";
+import { arrivalOf } from "../settings/accountArrival";
 import {
   arrivalForOpenEffect,
   arrivalForWrapped,
@@ -642,9 +643,12 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
           // (docs/settings-window.md).
           const place =
             effect.target === "wrapped" ? arrivalForWrapped() : arrivalForOpenEffect(effect);
-          // The host's answer to a saved-reset choice carries its work on the open effect too.
+          // The host's answer to an accepted choice (a saved reset, a sign-in again, a computer's
+          // new account) carries its work on the open effect too, and that work is done here.
           const worksOnArrival =
-            effect.useSavedReset !== undefined || effect.useSavedResets !== undefined;
+            effect.useSavedReset !== undefined ||
+            effect.useSavedResets !== undefined ||
+            arrivalOf(effect) !== null;
           if (worksOnArrival || !opensSettingsOnly(effect)) drawHere(place);
           else if ((await showSettingsFromCard(place, set)) === "window")
             get().openPastCard(cardId);

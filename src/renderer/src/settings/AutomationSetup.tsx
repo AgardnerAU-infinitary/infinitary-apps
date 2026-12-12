@@ -281,6 +281,7 @@ export function AutomationSetup({
   return (
     <form
       aria-label={m.settingsAutomationSetup()}
+      data-settings-draft={changed || busy ? "dirty" : "clean"}
       onSubmit={(event) => {
         event.preventDefault();
         void save();

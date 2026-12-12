@@ -43,6 +43,7 @@ export function CostLimitRow() {
               <span style={{ color: "var(--fg-3)", fontSize: "var(--text-sm)" }}>$</span>
               <Input
                 aria-label={COST_LIMIT_WORDS.amountLabel}
+                data-settings-draft={draft !== String(saved) || save.saving ? "dirty" : "clean"}
                 type="number"
                 min={1}
                 step={1}

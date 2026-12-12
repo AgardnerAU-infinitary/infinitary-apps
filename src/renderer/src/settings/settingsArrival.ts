@@ -76,14 +76,27 @@ export function windowArrival(place: SettingsPlace, fromCard = false): SettingsA
   return arrival;
 }
 
-/** The sheets, Wrapped view and focus an arrival names, run in the Settings window once its section is shown. */
+let windowWork = 0;
+
+/** Drops the focus or click an earlier arrival queued and has not yet made: a newer arrival or a refused open took its place. */
+export function retireWindowWork(): void {
+  windowWork += 1;
+}
+
+/**
+ * The sheets, Wrapped view and focus an arrival names, run in the Settings window once its section
+ * is shown. Every arrival retires the work an earlier one queued, so a control that appears late
+ * is never clicked for an arrival that was replaced.
+ */
 export function applyWindowWork(arrival: SettingsArrival): void {
+  retireWindowWork();
+  const mine = windowWork;
   const from = document.activeElement;
   if (arrival.readerSheet) openReaderSheet(arrival.readerSheet.account, arrival.readerSheet.draft);
   if (arrival.budgetSheet) openBudgetSheet(arrival.budgetSheet.account);
   if (arrival.wrapped) askWrapped(arrival.wrapped);
   if (arrival.focus && arrival.settingsSection)
-    focusSettingsPlace(arrival.settingsSection, arrival.focus, from);
+    focusSettingsPlace(arrival.settingsSection, arrival.focus, from, () => windowWork === mine);
 }
 
 /** Usage's Wrapped view, which the Wrapped card's open effect asks for. */
@@ -163,10 +176,12 @@ function focusSettingsPlace(
   section: string,
   focus: NonNullable<SettingsPlace["focus"]>,
   from: Element | null,
+  current: () => boolean = () => true,
 ): void {
   whenReady(
     () => document.querySelector(focus.place) !== null,
     () => {
+      if (!current()) return;
       const now = document.activeElement;
       if (now !== from && now?.closest(`[data-settings-section="${CSS.escape(section)}"]`)) return;
       const found = document.querySelector<HTMLElement>(focus.place);

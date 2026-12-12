@@ -7,7 +7,7 @@ import { guardFrameFocus } from "../plugins/frames/frameFocus";
 import { PeekSummary } from "../plugins/point/PeekSummary";
 import { cancelArrival, drawArrival, resumeArrival } from "../settings/arrivalReceipt";
 import { SettingsScreen } from "../settings/SettingsScreen";
-import { applyWindowWork } from "../settings/settingsArrival";
+import { applyWindowWork, retireWindowWork } from "../settings/settingsArrival";
 import { CommandSearch } from "./CommandSearch";
 import { followDictationKey } from "./dictationKey";
 import { guardHeldPresses } from "./heldKeys";
@@ -68,7 +68,10 @@ export function SettingsWindowApp() {
       })
       .catch(() => {});
     const stop = api.onArrive(draw);
-    const stopCancel = api.onCancel(cancelArrival);
+    const stopCancel = api.onCancel((delivery) => {
+      cancelArrival(delivery);
+      retireWindowWork();
+    });
     return () => {
       live = false;
       stop();

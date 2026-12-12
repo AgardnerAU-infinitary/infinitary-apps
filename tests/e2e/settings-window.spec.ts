@@ -274,6 +274,11 @@ test("a card's Settings button opens one Settings window beside the card, which 
         if ((await frameIn(section).count()) > 0) {
           framed += 1;
           await expect(bodyIn(section).locator("body")).not.toBeEmpty();
+          // A panel's own words, read from inside its frame, compared with the main window's below.
+          windowReads.set(
+            name,
+            ((await bodyIn(section).locator("body").innerText()) ?? "").replace(/\s+/g, " ").trim(),
+          );
         } else {
           await expect(
             section.locator("h1, h2, h3, button, input, select, [role=switch], a").first(),
@@ -417,7 +422,10 @@ test("a card's Settings button opens one Settings window beside the card, which 
         await expect
           .poll(
             async () =>
-              (await page.getByRole("tabpanel").innerText())
+              ((await frameIn(page.getByRole("tabpanel")).count()) > 0
+                ? await bodyIn(page.getByRole("tabpanel")).locator("body").innerText()
+                : await page.getByRole("tabpanel").innerText()
+              )
                 .replace(/\s+/g, " ")
                 .trim()
                 .slice(0, READ_PREFIX),
@@ -455,9 +463,40 @@ test("a card's Settings button opens one Settings window beside the card, which 
       expect(await settingsWindowCount(app)).toBe(0);
       await expect(mainSettings).toBeVisible();
       await expect(field).toHaveValue("an unsaved word");
+      // The named command is held the same way, and a save that does not finish keeps the hold:
+      // an address the form refuses leaves the typed word where it is.
+      const command = () =>
+        app.evaluate(async ({ BrowserWindow }) => {
+          for (const win of BrowserWindow.getAllWindows()) {
+            const own = await win.webContents.executeJavaScript(
+              'document.documentElement.hasAttribute("data-settings-window")',
+            );
+            if (!own) win.webContents.send("inf:keyboard:command", { command: "settings.window" });
+          }
+        });
+      await page.evaluate(() => document.querySelector("[data-settings-window-refusal]")?.remove());
+      await command();
+      await expect(page.locator("[data-settings-window-refusal]")).toHaveText(
+        m.refuseSettingsHasAnEditInProgress(),
+      );
+      expect(await settingsWindowCount(app)).toBe(0);
+      await pressKey(field, "Enter");
+      await detach.click();
+      await expect(page.locator("[data-settings-window-refusal]")).toHaveText(
+        m.refuseSettingsHasAnEditInProgress(),
+      );
+      expect(await settingsWindowCount(app)).toBe(0);
+      await expect(mainSettings).toBeVisible();
       // Cancelling the form is what releases the move; the typed value goes with it.
       await sites.getByRole("button", { name: PRIVATE_SITES_WORDS.cancel, exact: true }).click();
       await expect(field).toHaveCount(0);
+      await command();
+      await settingsWindowOf(app);
+      await expect(mainSettings).toHaveCount(0);
+      await closeSettingsWindow(app, await settingsWindowOf(app));
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await expect(mainSettings).toBeVisible();
+      await page.getByRole("tab", { name: "Integrations", exact: true }).click();
       await detach.click();
       await settingsWindowOf(app);
       await expect(mainSettings).toHaveCount(0);
