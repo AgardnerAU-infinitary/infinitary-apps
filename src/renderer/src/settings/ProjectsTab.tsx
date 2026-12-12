@@ -190,6 +190,11 @@ export function ProjectsTab() {
   // The edits a host snapshot has not caught up with: those being written, then those waiting.
   // Every list read or answer is laid under them, so a snapshot never wipes a newer edit.
   const inflight = useRef(new Map<string, RepoPolicyPatch[]>());
+  // Edits the host refused: they stay shown and held, apart from what the host acknowledged, until
+  // a save of the same fields is answered or the person leaves this tab (which cancels them).
+  const refused = useRef(new Map<string, RepoPolicyPatch>());
+  // Numbers each snapshot source (list read, answer); a read lands only if no newer one began.
+  const reads = useRef(0);
   const serial = useCallback(
     <T,>(id: string, run: () => Promise<T>): Promise<T> => writeInOrder(id, run),
     [],
@@ -199,6 +204,7 @@ export function ProjectsTab() {
       list.map((repo) => {
         const edits = Object.assign(
           {},
+          refused.current.get(repo.id),
           ...(inflight.current.get(repo.id) ?? []),
           pending.current.get(repo.id),
         );
@@ -212,10 +218,21 @@ export function ProjectsTab() {
         pending.current.size > 0 ||
           timers.current.size > 0 ||
           writing.current.size > 0 ||
-          inflight.current.size > 0,
+          inflight.current.size > 0 ||
+          refused.current.size > 0,
       ),
     [],
   );
+  // Read the list and lay it under the unsaved edits, unless a newer read or answer, or a write
+  // answered meanwhile, makes this snapshot older than what the screen already holds.
+  const readList = useCallback(() => {
+    const mine = ++reads.current;
+    const started = answered;
+    return window.infinitary.repos.list().then((list) => {
+      if (mine !== reads.current || answered !== started) return;
+      setRepos(lay(list));
+    });
+  }, [lay]);
   // Eligible projects expose Automatic even before another computer is added.
   const computers = useWorkComputers();
   const [runsOnError, setRunsOnError] = useState<string | null>(null);
@@ -230,17 +247,13 @@ export function ProjectsTab() {
       void Promise.all(chains.values())
         .then(() => {
           const started = answered;
+          const mine = ++reads.current;
           return Promise.all([
             window.infinitary.repos.list(),
             window.infinitary.projects.list().catch(() => undefined),
           ]).then(([nextRepos, nextProjects]) => {
-            if (!live) return;
+            if (!live || mine !== reads.current) return;
             if (answered !== started) return refresh();
-            // An edit whose refusal could not be read back is settled by this read.
-            for (const id of [...inflight.current.keys()]) {
-              if (!writing.current.has(id)) inflight.current.delete(id);
-            }
-            noteUnsaved();
             setRepos(lay(nextRepos));
             if (nextProjects) setProjects(nextProjects);
           });
@@ -268,7 +281,7 @@ export function ProjectsTab() {
         serial(id, () => window.infinitary.repos.configure(id, changes)),
       );
     };
-  }, [lay, serial, noteUnsaved]);
+  }, [lay, serial]);
 
   const flush = (id: string) => {
     timers.current.delete(id);
@@ -288,18 +301,24 @@ export function ProjectsTab() {
       serial(repoId, () => window.infinitary.repos.configure(repoId, patch)).then(
         (updated) => {
           done();
+          reads.current += 1;
+          const left = { ...refused.current.get(id) };
+          for (const key of Object.keys(patch)) delete (left as Record<string, unknown>)[key];
+          if (Object.keys(left).length > 0) refused.current.set(id, left);
+          else refused.current.delete(id);
+          noteUnsaved();
           setRepos((current) =>
             lay(current.map((repo) => (repo.id === updated.id ? updated : repo))),
           );
           return updated;
         },
-        // Returned, so the edit stays held until the saved list has been read back.
-        // A failed read-back leaves the edit in place, still held, until a later read settles it.
-        () =>
-          window.infinitary.repos.list().then((list) => {
-            done();
-            setRepos(lay(list));
-          }),
+        // The refused edit stays shown and held; the read-back only refreshes what the host has.
+        () => {
+          done();
+          refused.current.set(id, { ...refused.current.get(id), ...changes });
+          noteUnsaved();
+          return readList().catch(() => undefined);
+        },
       ),
     ).finally(() => {
       const left = (writing.current.get(id) ?? 1) - 1;
@@ -377,14 +396,16 @@ export function ProjectsTab() {
     setRepos((current) =>
       current.map((repo) => (repo.id === id ? { ...repo, runsOn: deviceId } : repo)),
     );
-    void window.infinitary.devices.runsOn(id, deviceId).then(
-      (updated) =>
+    void serial(id, () => window.infinitary.devices.runsOn(id, deviceId)).then(
+      (updated) => {
+        reads.current += 1;
         setRepos((current) =>
           lay(current.map((repo) => (repo.id === updated.id ? updated : repo))),
-        ),
+        );
+      },
       (caught: unknown) => {
         setRunsOnError(caught instanceof Error ? caught.message : String(caught));
-        void window.infinitary.repos.list().then((list) => setRepos(lay(list)));
+        void readList().catch(() => undefined);
       },
     );
   };
@@ -483,11 +504,13 @@ export function ProjectsTab() {
       // The repository's page is now its new project's, with its tab chosen
       // and the move said in the panel.
       onMoved: (repoId, moved) => {
+        const mine = ++reads.current;
+        const started = answered;
         void Promise.all([
           window.infinitary.repos.list(),
           window.infinitary.projects.list().catch(() => projects),
         ]).then(([nextRepos, nextProjects]) => {
-          setRepos(lay(nextRepos));
+          if (mine === reads.current && answered === started) setRepos(lay(nextRepos));
           setProjects(nextProjects);
           open({ project: moved.project.id, repo: repoId });
           setNotice(

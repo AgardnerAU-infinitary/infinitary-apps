@@ -124,6 +124,20 @@ test("a first mate's sign-in card pressed on the desktop starts no sign-in; the 
     }),
     [{ name: "crew_status", args: {} } as ScriptedCall],
   );
+  // The host's settlement of the turns that follow, counted from here: the wake's turn must end
+  // cleanly, and a failed turn (which the host would retry) must not.
+  await page.evaluate(() => {
+    const seen = { ended: 0, failed: 0 };
+    (window as unknown as { settled: typeof seen }).settled = seen;
+    window.infinitary.events.on((event) => {
+      if (event.type === "turn_end") seen.ended += 1;
+      if (event.type === "turn_failed") seen.failed += 1;
+    });
+  });
+  const settled = () =>
+    page.evaluate(
+      () => (window as unknown as { settled: { ended: number; failed: number } }).settled,
+    );
   stub.device.approve();
   await expect
     .poll(
@@ -140,7 +154,9 @@ test("a first mate's sign-in card pressed on the desktop starts no sign-in; the 
   await expect.poll(() => wakes().length, { timeout: 30_000 }).toBe(1);
   // Settled: the first mate answered that exact wake, its turn is over, and nothing repeats it.
   await expect.poll(() => wake.outcome().state, { timeout: 30_000 }).toBe("closed");
+  await expect.poll(async () => (await settled()).ended, { timeout: 30_000 }).toBe(1);
   await waitForFirstmateIdle(page);
+  expect(await settled()).toEqual({ ended: 1, failed: 0 });
   expect(wakes()).toHaveLength(1);
   expect(starts()).toHaveLength(1);
   await closeSettingsWindow(app.app, settings);

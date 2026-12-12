@@ -10,7 +10,7 @@ import { COST_LIMIT_WORDS } from "../../src/renderer/src/settings/costLimitWords
 import * as m from "../../src/shared/i18n/messages.generated";
 import { PRIVATE_SITES_WORDS } from "../../src/shared/privateSites";
 import { scratchDir } from "../helpers/scratchDirs";
-import { bodyIn, frameIn } from "./frames";
+import { bodyIn } from "./frames";
 import { launchApp } from "./launch";
 import { seedClockPanels, seedRunbookCopy } from "./personalFixtures";
 import { heroShot } from "./pictures";
@@ -87,6 +87,9 @@ const FIXTURE_READS: Record<string, string> = {
   Secrets: FIXTURE_SECRET,
   Panels: FIXTURE_PANEL,
 };
+// The sections whose page draws in a frame the screen mounts after the tab opens; read through the
+// drawn-frame door, never by counting frames at one instant.
+const FRAMED = new Set(["Observe"]);
 const BOX_KEYS = ["x", "y", "width", "height"] as const;
 type Bounds = { x: number; y: number; width: number; height: number };
 
@@ -153,7 +156,7 @@ async function fixtureRead(scope: Locator, name: string): Promise<void> {
   }
   const want = FIXTURE_READS[name];
   if (!want) throw new Error(`no seeded value is asserted for the ${name} section`);
-  const target = (await frameIn(scope).count()) > 0 ? bodyIn(scope).locator("body") : scope;
+  const target = FRAMED.has(name) ? bodyIn(scope).locator("body") : scope;
   await expect(target, name).toContainText(want);
 }
 
@@ -431,17 +434,7 @@ test("a card's Settings button opens one Settings window beside the card, which 
         // its own, in the page or, for a panel's section, in its frame.
         await expect(section.locator('[aria-busy="true"]')).toHaveCount(0);
         await fixtureRead(section, name);
-        await expect
-          .poll(
-            async () =>
-              (await frameIn(section).count()) > 0 ||
-              (await section
-                .locator("h1, h2, h3, button, input, select, [role=switch], a")
-                .count()) > 0,
-            { message: name },
-          )
-          .toBe(true);
-        if ((await frameIn(section).count()) > 0) {
+        if (FRAMED.has(name)) {
           framed += 1;
           await expect(bodyIn(section).locator("body")).not.toBeEmpty();
           // A panel's own words, read from inside its frame, compared with the main window's below.
@@ -594,11 +587,16 @@ test("a card's Settings button opens one Settings window beside the card, which 
       for (const [name, read] of windowReads) {
         await page.getByRole("tab", { name, exact: true }).click();
         // The seeded value is asserted on its own here, not only by the two windows agreeing.
+        await expect(page.getByRole("tab", { name, exact: true })).toHaveAttribute(
+          "aria-selected",
+          "true",
+        );
+        await expect(page.getByRole("tabpanel").locator('[aria-busy="true"]')).toHaveCount(0);
         await fixtureRead(page.getByRole("tabpanel"), name);
         await expect
           .poll(
             async () =>
-              ((await frameIn(page.getByRole("tabpanel")).count()) > 0
+              (FRAMED.has(name)
                 ? await bodyIn(page.getByRole("tabpanel")).locator("body").innerText()
                 : await page.getByRole("tabpanel").innerText()
               )
