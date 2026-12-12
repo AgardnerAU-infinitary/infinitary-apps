@@ -129,9 +129,11 @@ export function pageEntry(
   entries: readonly ProjectEntry[],
   page: OpenPage,
 ): { entry: ProjectEntry; chosen: RepoView } | null {
-  const entry =
-    (page.project ? entries.find((one) => one.project?.id === page.project) : undefined) ??
-    entries.find((one) => membersOf(one).some((repo) => repo.id === page.repo));
+  const holdsRepo = (one: ProjectEntry) => membersOf(one).some((repo) => repo.id === page.repo);
+  const named = page.project ? entries.find((one) => one.project?.id === page.project) : undefined;
+  // A project read from before a move may not hold the moved repository yet: the repository's own
+  // entry then shows it, never the project's first repository in its place.
+  const entry = named && holdsRepo(named) ? named : (entries.find(holdsRepo) ?? named);
   if (!entry) return null;
   const members = membersOf(entry);
   const chosen = members.find((repo) => repo.id === page.repo) ?? members[0];
@@ -171,6 +173,7 @@ export function ProjectsTab() {
   const [repos, setRepos] = useState<RepoView[]>([]);
   // The projects the repositories belong to (INF-4220), so a project of several is one line.
   const [projects, setProjects] = useState<ProjectView[]>([]);
+  const [moveSerial, setMoveSerial] = useState(0);
   const [page, setPage] = useState<OpenPage | null>(null);
   const [adding, setAdding] = useState(false);
   // The confirmation for a repository just added from the page.
@@ -246,28 +249,29 @@ export function ProjectsTab() {
   );
   // The one way both lists are read, so they always come from the same moment: after every earlier
   // write is answered, and again if one is answered during the read, and a newer read that began
-  // meanwhile takes over (this resolves to null). A refused read of either list fails the pair.
+  // meanwhile takes over (this resolves to null). A refused repository read fails the pair; a refused project read keeps the projects already shown beside the repositories read.
   const readAll = useCallback(
-    async function again(): Promise<{ repos: RepoView[]; projects: ProjectView[] } | null> {
+    async function again(): Promise<{ repos: RepoView[]; projects: ProjectView[] | null } | null> {
       await Promise.all(chains.values());
       const mine = ++reads.current;
       const started = answered;
       const [nextRepos, nextProjects] = await Promise.all([
         window.infinitary.repos.list(),
-        window.infinitary.projects.list(),
+        window.infinitary.projects.list().catch(() => null),
       ]);
       if (mine !== reads.current) return null;
       if (answered !== started) return again();
       acked.current = nextRepos;
       show();
-      setProjects(nextProjects);
+      if (nextProjects) setProjects(nextProjects);
       return { repos: nextRepos, projects: nextProjects };
     },
     [show],
   );
   // Eligible projects expose Automatic even before another computer is added.
   const computers = useWorkComputers();
-  const [runsOnError, setRunsOnError] = useState<string | null>(null);
+  const [runsOnError, setRunsOnError] = useState<{ id: string; message: string } | null>(null);
+  const runsOnLatest = useRef(new Map<string, number>());
   const folder = useProjectsFolder();
   const folderPath = folder.value?.path ?? null;
 
@@ -337,7 +341,9 @@ export function ProjectsTab() {
           }));
           noteUnsaved();
           show();
-          return readAll().catch(() => undefined);
+          // The read only refreshes what the host has, so the write is answered without it.
+          void readAll().catch(() => undefined);
+          return undefined;
         },
       ),
     ).finally(() => {
@@ -411,7 +417,7 @@ export function ProjectsTab() {
     };
     void readAll().then((read) => {
       if (!read) return missed();
-      const next = read.projects;
+      const next = read.projects ?? [];
       listIt();
       const joined = next.find(
         (one) => !one.archived && one.repos?.some((r) => r.name === repo.name),
@@ -432,6 +438,7 @@ export function ProjectsTab() {
   const chooseRunsOn = (id: string, deviceId: string | null) => {
     setRunsOnError(null);
     const token = ++runsOnTokens.current;
+    runsOnLatest.current.set(id, token);
     runsOnPending.current.set(id, [
       ...(runsOnPending.current.get(id) ?? []),
       { token, device: deviceId },
@@ -452,7 +459,12 @@ export function ProjectsTab() {
       },
       (caught: unknown) => {
         settle();
-        setRunsOnError(caught instanceof Error ? caught.message : String(caught));
+        // Only the newest choice for this repository says why it was refused.
+        if (runsOnLatest.current.get(id) === token)
+          setRunsOnError({
+            id,
+            message: caught instanceof Error ? caught.message : String(caught),
+          });
         show();
         void readAll().catch(() => undefined);
       },
@@ -572,6 +584,7 @@ export function ProjectsTab() {
         // The move is done and is never sent again: the page it opens needs the lists read after
         // it, and when they cannot be read it opens on the project the move named anyway.
         const arrive = () => {
+          setMoveSerial((n) => n + 1);
           open({ project: moved.project.id, repo: repoId });
           setNotice(
             m.settingsProjectsMoved({
@@ -580,7 +593,11 @@ export function ProjectsTab() {
             }),
           );
         };
-        void readAll().then(arrive, arrive);
+        const settle = async () => {
+          // A read a newer one took over reads again, so the page opens on lists read after the move.
+          for (let tries = 0; tries < 3; tries++) if (await readAll()) return;
+        };
+        void settle().then(arrive, arrive);
       },
       onRenamed: (projectId, name) =>
         setProjects((current) =>
@@ -592,7 +609,7 @@ export function ProjectsTab() {
       <div ref={pagePanel} onKeyDown={onKeyDown} data-settings-draft={unsaved ? "dirty" : "clean"}>
         {refusedEdits}
         <ProjectPage
-          key={shown.entry.project?.id ?? shown.chosen.id}
+          key={`${shown.entry.project?.id ?? shown.chosen.id}:${moveSerial}`}
           entry={shown.entry}
           chosen={shown.chosen}
           adding={adding}
@@ -600,7 +617,7 @@ export function ProjectsTab() {
           repos={repos}
           moveTargets={moveTargets(projects, repos, shown.entry.project?.id ?? null)}
           computersFor={computersFor}
-          runsOnError={runsOnError}
+          runsOnError={runsOnError?.id === shown.chosen.id ? runsOnError.message : null}
           actions={actions}
         />
       </div>

@@ -62,6 +62,7 @@ import {
 import { RemoveProject } from "./RemoveProject";
 import { RunsOnControl, runsOnDescription } from "./RunsOn";
 import { ROW_GAP, SETTINGS_TOP_PAD_PX, SettingError } from "./settingRows";
+import { useSavedDraft } from "./useSavedDraft";
 
 /**
  * One project's own page in Settings -> Projects (design skill
@@ -1123,9 +1124,8 @@ function WorkingBranchField({
 }) {
   const saved = repo.workingBranch ?? "";
   const branchFromFile = fromFile(repo, "workingBranch");
-  const [draft, setDraft] = useState(saved);
+  const [draft, setDraft] = useSavedDraft(saved);
   const [invalid, setInvalid] = useState(false);
-  useEffect(() => setDraft(saved), [saved]);
   const next = draft.trim();
   const changed = next !== saved;
   const save = () => {
@@ -1202,8 +1202,7 @@ function ContributorDisclosure({
   onPatch: (changes: RepoPolicyPatch) => void;
 }) {
   const line = contributorDisclosureLine(repo);
-  const [draft, setDraft] = useState(line ?? DEFAULT_CONTRIBUTOR_DISCLOSURE);
-  useEffect(() => setDraft(line ?? DEFAULT_CONTRIBUTOR_DISCLOSURE), [line]);
+  const [draft, setDraft] = useSavedDraft(line ?? DEFAULT_CONTRIBUTOR_DISCLOSURE);
   const next = draft.trim();
   const changed = line !== undefined && next !== "" && next !== line;
   return (

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { captainTurn, renderWake } from "../../src/core/orchestrator/wakes";
+import { wakeIdentity } from "../../src/core/storage/inboxStore";
 import { forgeSignInTitle } from "../../src/shared/forges";
 import { INTEGRATIONS_WORDS } from "../../src/shared/integrations";
 import type { ScriptedCall } from "../helpers/scriptedCalls";
@@ -109,40 +110,38 @@ test("a first mate's sign-in card pressed on the desktop starts no sign-in; the 
     (entry) => entry.title === title,
   )?.id;
   if (!cardId) throw new Error("the first mate's card is listed");
+  const wakeFacts = {
+    kind: "forge-sign-in" as const,
+    host: "github.com",
+    name: "GitHub",
+    card: { id: cardId, title },
+    actionLabel: label,
+  };
   const wake = mockProvider.scriptFirstmateTurn(
     served({
       kind: "wake",
       origin: "agent",
-      body: renderWake({
-        facts: {
-          kind: "forge-sign-in",
-          host: "github.com",
-          name: "GitHub",
-          card: { id: cardId, title },
-          actionLabel: label,
-        },
-      }),
+      body: renderWake({ facts: wakeFacts }),
     }),
     [{ name: "crew_status", args: {} } as ScriptedCall],
   );
   // The setup turn that made the card is over before the wake is expected.
   await waitForFirstmateIdle(page);
   // The first mate's saved inbox, read only. Acknowledging a wake deletes its row and records its
-  // row number in `inbox_acks`, so the wake is acknowledged once a newer ack exists and no row waits.
-  const acked = () =>
-    readSavedData(app.userDataDir, (db) =>
-      (
-        db.prepare("SELECT row_id FROM inbox_acks WHERE recipient = ?").all("firstmate") as {
-          row_id: number;
-        }[]
-      ).map((row) => row.row_id),
-    );
-  const waiting = () =>
+  // identity in `inbox_acks`, so this exact wake is acknowledged once its identity is recorded there
+  // and no live row carries it.
+  const identity = wakeIdentity({ facts: wakeFacts }, "agent");
+  const rowsOf = (table: "inbox" | "inbox_acks") =>
     readSavedData(
       app.userDataDir,
-      (db) => db.prepare("SELECT id FROM inbox WHERE recipient = ?").all("firstmate").length,
+      (db) =>
+        (
+          db
+            .prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE recipient = ? AND content_hash = ?`)
+            .get("firstmate", identity) as { n: number }
+        ).n,
     );
-  const ackedBefore = Math.max(0, ...acked());
+  expect([rowsOf("inbox"), rowsOf("inbox_acks")]).toEqual([0, 0]);
   stub.device.approve();
   await expect
     .poll(
@@ -159,12 +158,12 @@ test("a first mate's sign-in card pressed on the desktop starts no sign-in; the 
   await expect.poll(() => wakes().length, { timeout: 30_000 }).toBe(1);
   // Settled: the first mate answered that exact wake, its turn is over, and nothing repeats it.
   await expect.poll(() => wake.outcome().state, { timeout: 30_000 }).toBe("closed");
-  // The host acknowledged it: a newer ack is recorded and no first-mate row is left waiting.
+  // The host acknowledged this exact wake: its identity is recorded and no live row carries it.
   await expect
-    .poll(() => acked().some((row) => row > ackedBefore) && waiting() === 0, { timeout: 30_000 })
-    .toBe(true);
+    .poll(() => [rowsOf("inbox"), rowsOf("inbox_acks")], { timeout: 30_000 })
+    .toEqual([0, 1]);
   await waitForFirstmateIdle(page);
-  expect(waiting()).toBe(0);
+  expect([rowsOf("inbox"), rowsOf("inbox_acks")]).toEqual([0, 1]);
   expect(wakes()).toHaveLength(1);
   expect(starts()).toHaveLength(1);
   await closeSettingsWindow(app.app, settings);

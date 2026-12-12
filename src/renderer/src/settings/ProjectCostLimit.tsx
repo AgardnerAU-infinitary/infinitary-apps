@@ -1,8 +1,8 @@
 import { COST_LIMIT_DEFAULT_USD, type CostLimit } from "@shared/costLimit";
-import { useEffect, useState } from "react";
 import { GroupedPills, Input } from "../design";
 
 import { PROJECT_COST_WORDS } from "./projectCostWords";
+import { useSavedDraft } from "./useSavedDraft";
 
 /** The project's standing choice, through the same project-settings action as Care. */
 export function ProjectCostLimit({
@@ -15,8 +15,7 @@ export function ProjectCostLimit({
   onChange: (limit: CostLimit | null) => void;
 }) {
   const amount = limit && "usd" in limit ? limit.usd : COST_LIMIT_DEFAULT_USD;
-  const [draft, setDraft] = useState(String(amount));
-  useEffect(() => setDraft(String(amount)), [amount]);
+  const [draft, setDraft] = useSavedDraft(String(amount));
   const mode = !limit ? "follow" : "usd" in limit ? "amount" : "none";
   const commit = () => {
     const usd = Number(draft);
