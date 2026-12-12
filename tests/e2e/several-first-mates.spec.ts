@@ -124,6 +124,20 @@ async function shownHome(settings: Page): Promise<{ id: string | null; name: str
 const PRO_CHOSEN = "Harbour desk";
 const MINI_CHOSEN = "Boathouse desk";
 
+/**
+ * Names the computer of the home that page shows (rename's "this" is the shown home) and reads
+ * the name back from that home's own data. The menu lists a home by this name, so the step that
+ * set it puts the computer's own name back before another key is pressed.
+ */
+async function nameShownHome(page: Page, name: string, own = false): Promise<void> {
+  await page.evaluate((chosen) => window.infinitary.devices.rename("this", chosen), name);
+  const chosen = () =>
+    page.evaluate(() => window.infinitary.devices.ownName()).then((read) => read?.chosen);
+  // A name that is the computer's own is no chosen name at all.
+  if (own) await expect.poll(chosen).toBeFalsy();
+  else await expect.poll(chosen).toBe(name);
+}
+
 /** The Devices section's row for the computer the shown home lives on: read from that home's own data, not from the first-mate list. */
 const thisRowText = (settings: Page) =>
   settings.locator('[data-device-row="this-mac"]').first().innerText();
@@ -145,8 +159,11 @@ async function expectStartedOver(
   expect((await shownHome(settings)).id).toBe(OWN);
   await expect.poll(() => thisRowText(settings)).toContain(m.settingsDevicesLivesHere());
   // The row carries this home's chosen name and none of the other home's.
-  await expect.poll(() => thisRowText(settings)).toContain(MINI_CHOSEN);
-  expect(await thisRowText(settings)).not.toContain(PRO_CHOSEN);
+  await expect
+    .poll(() => thisRowText(settings))
+    .toContain(m.settingsDevicesShownAsPart({ name: MINI_CHOSEN }));
+  expect(await thisRowText(settings)).toContain(m.settingsDevicesOwnNamePart({ name: "Mac mini" }));
+  expect(await thisRowText(settings)).not.toContain("MacBook Pro");
   // Every home's name is listed as a row, and only the shown one is marked.
   await expect(settings.locator("[data-first-mate-shown]")).toHaveCount(1);
 }
@@ -188,9 +205,6 @@ test("keeps its own first mate beside another computer's, switches by the top li
         { timeout: 60_000 },
       );
       await expect(shownCard(page, "Chart the harbour")).toBeVisible();
-      // Each home names its own computer, so a Devices row says which home it was read from.
-      await pro.page.evaluate((name) => window.infinitary.devices.rename("this", name), PRO_CHOSEN);
-      await page.evaluate((name) => window.infinitary.devices.rename("this", name), MINI_CHOSEN);
       // MacBook Pro lists it as a computer that only controls.
       expect(
         (await pro.page.evaluate(() => window.infinitary.devices.list())).map(({ name, kind }) => ({
@@ -209,6 +223,8 @@ test("keeps its own first mate beside another computer's, switches by the top li
     });
 
     await test.step("an open Settings window starts over with a switch of the shown first mate and replays no old place", async () => {
+      // MacBook Pro names its own computer first: its Devices section reads that name while it is shown.
+      await nameShownHome(pro.page, PRO_CHOSEN);
       await page.evaluate(() =>
         window.infinitary.settingsWindow.open({ settingsSection: "devices" }),
       );
@@ -221,14 +237,18 @@ test("keeps its own first mate beside another computer's, switches by the top li
       const shownBefore = await shownHome(before);
       // The home shown is another computer's: its row says the first mate lives there.
       await expect.poll(() => thisRowText(before)).toContain(m.settingsDevicesLivesThere());
-      await expect.poll(() => thisRowText(before)).toContain(PRO_CHOSEN);
-      expect(await thisRowText(before)).not.toContain(MINI_CHOSEN);
+      await expect
+        .poll(() => thisRowText(before))
+        .toContain(m.settingsDevicesOwnNamePart({ name: "MacBook Pro" }));
+      expect(await thisRowText(before)).not.toContain("Mac mini");
       await stampSettingsDocument(before);
       // The switch is made from the window's own first-mate row, as a person there would.
       await before
         .getByRole("button", { name: m.settingsFirstMatesSwitchNamed({ name: "Mac mini" }) })
         .click();
       await expect(shownCard(page, "Paint the boathouse")).toBeVisible({ timeout: 30_000 });
+      // Mac mini's own home is shown now, and names its own computer the same way.
+      await nameShownHome(page, MINI_CHOSEN);
       // The window starts over with the switch: still one window, as a fresh page that does not
       // replay the Devices place it was left at.
       await expect.poll(() => settingsWindowCount(mini.app), { timeout: 30_000 }).toBe(1);
@@ -239,6 +259,9 @@ test("keeps its own first mate beside another computer's, switches by the top li
       await expectStartedOver(after, shownBefore, "Mac mini");
       await after.evaluate(() => window.infinitary.settingsWindow.close()).catch(() => undefined);
       await expect.poll(() => settingsWindowCount(mini.app)).toBe(0);
+      // Each computer goes back to listing under its own name for the keys that follow.
+      await nameShownHome(page, "Mac mini", true);
+      await nameShownHome(pro.page, "MacBook Pro", true);
       await pick(mini.app, page, "MacBook Pro");
       await expect(shownCard(page, "Chart the harbour")).toBeVisible({ timeout: 30_000 });
     });
@@ -319,6 +342,8 @@ test("keeps its own first mate beside another computer's, switches by the top li
       await expect(page.locator("[data-first-mate-switcher]")).toBeVisible({ timeout: 60_000 });
       await pick(mini.app, page, "MacBook Pro");
       await expect(shownCard(page, "Chart the harbour")).toBeVisible({ timeout: 30_000 });
+      // MacBook Pro names its own computer first: its Devices section reads that name while it is shown.
+      await nameShownHome(pro.page, PRO_CHOSEN);
       await page.evaluate(() =>
         window.infinitary.settingsWindow.open({ settingsSection: "devices" }),
       );
@@ -327,13 +352,16 @@ test("keeps its own first mate beside another computer's, switches by the top li
       const removedWindow = await settingsWindowId(mini.app);
       const shownBeforeRemoval = await shownHome(beforeRemoval);
       await expect.poll(() => thisRowText(beforeRemoval)).toContain(m.settingsDevicesLivesThere());
-      await expect.poll(() => thisRowText(beforeRemoval)).toContain(PRO_CHOSEN);
-      expect(await thisRowText(beforeRemoval)).not.toContain(MINI_CHOSEN);
+      await expect
+        .poll(() => thisRowText(beforeRemoval))
+        .toContain(m.settingsDevicesOwnNamePart({ name: "MacBook Pro" }));
+      expect(await thisRowText(beforeRemoval)).not.toContain("Mac mini");
       await stampSettingsDocument(beforeRemoval);
       const [device] = await pro.page.evaluate(() => window.infinitary.devices.list());
       await pro.page.evaluate((id) => window.infinitary.devices.remove(id), device?.id ?? "");
       await expect(page.locator("[data-first-mate-switcher]")).toHaveCount(0, { timeout: 30_000 });
       await expect(shownCard(page, "Paint the boathouse")).toBeVisible({ timeout: 30_000 });
+      await nameShownHome(page, MINI_CHOSEN);
       await expect.poll(() => settingsWindowCount(mini.app), { timeout: 30_000 }).toBe(1);
       const after = await settingsWindowOf(mini.app);
       expect(await settingsWindowId(mini.app)).toBe(removedWindow);

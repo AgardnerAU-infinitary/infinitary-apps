@@ -85,14 +85,18 @@ async function watchHost(app: ElectronApplication, channel: string, stub = false
           _invokeHandlers: Map<string, Parameters<typeof ipcMain.handle>[1]>;
         }
       )._invokeHandlers;
-      const original = handlers.get(channel);
-      if (!original) throw new Error(`Missing handler: ${channel}`);
       const g = globalThis as unknown as {
+        __originals?: Record<string, Parameters<typeof ipcMain.handle>[1]>;
         __calls?: Record<string, number>;
         __args?: Record<string, unknown[]>;
         __senders?: Record<string, number[]>;
-        __results?: Record<string, Array<{ settled: boolean; error?: string }>>;
+        __results?: Record<string, Array<{ settled: boolean; error?: string; value?: unknown }>>;
       };
+      // A channel watched again wraps the host's own handler, not the earlier watch, so each call is recorded once.
+      g.__originals ??= {};
+      const original = g.__originals[channel] ?? handlers.get(channel);
+      if (!original) throw new Error(`Missing handler: ${channel}`);
+      g.__originals[channel] = original;
       g.__calls ??= {};
       g.__args ??= {};
       g.__senders ??= {};
@@ -111,12 +115,17 @@ async function watchHost(app: ElectronApplication, channel: string, stub = false
         argsOf[channel]?.push(args);
         sendersOf[channel]?.push(event.sender.id);
         // The host's answer to this very call, in call order: nothing recorded yet means unsettled.
-        const slot: { settled: boolean; error?: string } = { settled: false };
+        const slot: { settled: boolean; error?: string; value?: unknown } = { settled: false };
         resultsOf[channel]?.push(slot);
         const answer = stub ? undefined : original(event, ...args);
         Promise.resolve(answer).then(
-          () => {
+          (value: unknown) => {
             slot.settled = true;
+            try {
+              slot.value = JSON.parse(JSON.stringify(value ?? null));
+            } catch {
+              slot.value = null;
+            }
           },
           (error: unknown) => {
             slot.settled = true;
@@ -151,7 +160,7 @@ async function watchHost(app: ElectronApplication, channel: string, stub = false
       (_electron, name) =>
         (
           globalThis as unknown as {
-            __results: Record<string, Array<{ settled: boolean; error?: string }>>;
+            __results: Record<string, Array<{ settled: boolean; error?: string; value?: unknown }>>;
           }
         ).__results[name],
       channel,
@@ -304,7 +313,10 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
       const acts = await watchHost(app, "inf:cards:act");
       const opens = await watchHost(app, "inf:settings-window:open");
       const receipts = await watchHost(app, "inf:settings-window:applied");
+      const states = await watchHost(app, "inf:settings-window:state");
       const windowId = await settingsWindowId(app);
+      // The Settings page's web contents before it reloads: a receipt's sender is compared with it.
+      const settingsId = await settingsWebContentsId(app);
       const gate = await holdSettingsLoads(app, await mainWebContentsId(app));
       const issued = Date.now();
       await app.evaluate(async ({ BrowserWindow }) => {
@@ -328,9 +340,11 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
       expect(marker).toEqual({ navigate: true });
       await expect.poll(opens).toBeGreaterThan(0);
       expect(await gate.held()).toBeGreaterThan(0);
+      // The page it goes to is held, so the host has not answered the open: nothing is drawn yet.
+      expect(((await opens.results()) ?? []).at(-1)?.settled).toBe(false);
+      expect((await receipts()) ?? 0).toBe(0);
       await gate.release();
       const failed = card.getByText(m.cardSettingsWindowFailed());
-      const settingsId = await settingsWebContentsId(app);
       // Receipts the Settings page itself sent, as drawn: another sender's cannot stand in for it.
       const drawnReceipts = async () => {
         const sent = (await receipts.args()) as Array<[number, string]>;
@@ -357,9 +371,19 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
       // a refusal or a timeout. A refusal has its own step below.
       expect(outcome).toBe("drawn");
       expect((await openAnswer())?.error).toBeUndefined();
-      // Exactly one receipt, sent by the Settings page itself, answers this press.
+      // Exactly one receipt, sent by the Settings page itself, answers this press, and it is for the
+      // delivery the held page's own start read returned: the one stamped for this open.
       const drawn = await drawnReceipts();
       expect(drawn.length).toBe(1);
+      const stamped = ((await states.results()) ?? [])
+        .map(
+          (read) => (read.value as { arrival?: { delivery?: number } } | null)?.arrival?.delivery,
+        )
+        .filter((delivery): delivery is number => typeof delivery === "number");
+      expect(stamped.length).toBeGreaterThan(0);
+      expect(drawn[0]?.[0]).toBe(stamped.at(-1));
+      // One open answered it: no superseded request stands in for the press.
+      expect(((await opens.results()) ?? []).length).toBe(1);
       // Every request the press made, across the whole outcome, names the section and nothing else.
       const sent = (await opens.args()) as Array<[Record<string, unknown>]>;
       expect(sent.length).toBeGreaterThan(0);

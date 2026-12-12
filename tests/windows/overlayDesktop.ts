@@ -21,7 +21,7 @@ const DESK = `
   using System.Runtime.InteropServices;
   using System.Text;
   using System.Threading;
-  public class DeskWindow { public long hwnd; public int pid; public bool visible; public long exStyle; public int left, top, right, bottom; public string className; }
+  public class DeskWindow { public long hwnd; public int pid; public bool visible; public long exStyle; public int left, top, right, bottom; public int frameLeft, frameTop, frameRight, frameBottom; public string className; }
   public class DeskArea { public int left, top, right, bottom; }
   public class DeskPoint { public int x, y; }
   public static class Desk {
@@ -49,6 +49,7 @@ const DESK = `
     [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc proc, IntPtr param);
     [DllImport("user32.dll")] static extern IntPtr MonitorFromPoint(Point point, uint flags);
     [DllImport("user32.dll")] static extern bool GetMonitorInfoW(IntPtr monitor, ref MonitorInfo info);
+    [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out Rect value, int size);
     [DllImport("shell32.dll")] static extern int SHQueryUserNotificationState(out int state);
 
     public static void Aware() { SetProcessDPIAware(); }
@@ -108,12 +109,16 @@ const DESK = `
       GetWindowThreadProcessId(window, out pid);
       Rect r;
       GetWindowRect(window, out r);
+      // The edges a person sees: GetWindowRect also counts the invisible resize border (DWMWA_EXTENDED_FRAME_BOUNDS = 9).
+      Rect frame;
+      if (DwmGetWindowAttribute(window, 9, out frame, Marshal.SizeOf(typeof(Rect))) != 0) frame = r;
       var name = new StringBuilder(256);
       GetClassNameW(window, name, name.Capacity);
       return new DeskWindow {
         hwnd = window.ToInt64(), pid = (int)pid, visible = IsWindowVisible(window),
         exStyle = GetWindowLongPtr(window, -20).ToInt64(),
-        left = r.left, top = r.top, right = r.right, bottom = r.bottom, className = name.ToString(),
+        left = r.left, top = r.top, right = r.right, bottom = r.bottom,
+        frameLeft = frame.left, frameTop = frame.top, frameRight = frame.right, frameBottom = frame.bottom, className = name.ToString(),
       };
     }
     public static DeskWindow Front() { return Window(GetForegroundWindow()); }
@@ -178,6 +183,11 @@ export type DeskWindow = {
   readonly top: number;
   readonly right: number;
   readonly bottom: number;
+  /** The visible edges, without the invisible resize border `left`, `top`, `right` and `bottom` include. */
+  readonly frameLeft: number;
+  readonly frameTop: number;
+  readonly frameRight: number;
+  readonly frameBottom: number;
   readonly className: string;
 };
 export type DeskPoint = { x: number; y: number };

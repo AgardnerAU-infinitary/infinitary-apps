@@ -114,7 +114,7 @@ async function windowOf(page: Page, pid: number): Promise<DeskWindow> {
  * centre can be Settings'.
  */
 async function clickFront(win: DeskWindow, pid: number): Promise<void> {
-  // A window already in front needs no click: its own title strip may sit wholly under nothing else.
+  // A window already in front needs no click, and its strip may lie wholly inside another's rectangle.
   if (frontWindow().hwnd === win.hwnd) return;
   const width = win.right - win.left;
   // shownWindows lists frontmost first, so only the windows listed before this one can cover it.
@@ -125,8 +125,10 @@ async function clickFront(win: DeskWindow, pid: number): Promise<void> {
   );
   let point: { x: number; y: number } | undefined;
   search: for (const down of [16, 12, 24, 32]) {
-    for (const across of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9, 0.05, 0.95]) {
-      const x = Math.round(win.left + width * across);
+    // Every 8 pixels across the strip, centre first, so a narrow exposed part is still found.
+    for (const x of Array.from({ length: Math.max(0, Math.floor((width - 16) / 8)) }, (_, i) =>
+      Math.round(win.left + 8 + i * 8),
+    ).sort((a, b) => Math.abs(a - (win.left + width / 2)) - Math.abs(b - (win.left + width / 2)))) {
       const y = win.top + down;
       const covered = above.some(
         (other) => x >= other.left && x < other.right && y >= other.top && y < other.bottom,
@@ -194,21 +196,32 @@ async function placeWindow(
   return windowOf(page, pid);
 }
 
+/** A window's visible edges, in the same Windows pixels as the display's work area. */
+const framed = (win: DeskWindow) => ({
+  left: win.frameLeft,
+  top: win.frameTop,
+  right: win.frameRight,
+  bottom: win.frameBottom,
+});
 const inside = (
   win: DeskWindow,
   area: { left: number; top: number; right: number; bottom: number },
-) =>
-  win.left >= area.left - EDGE &&
-  win.right <= area.right + EDGE &&
-  win.top >= area.top - EDGE &&
-  win.bottom <= area.bottom + EDGE;
-const overlaps = (a: DeskWindow, b: DeskWindow) =>
-  a.left < b.right - EDGE && b.left < a.right - EDGE && a.top < b.bottom && b.top < a.bottom;
+) => {
+  const f = framed(win);
+  return (
+    f.left >= area.left && f.right <= area.right && f.top >= area.top && f.bottom <= area.bottom
+  );
+};
+const overlaps = (a: DeskWindow, b: DeskWindow) => {
+  const x = framed(a);
+  const y = framed(b);
+  return x.left < y.right && y.left < x.right && x.top < y.bottom && y.top < x.bottom;
+};
 
 // Each first placement starts its own app process: Settings saves the bounds it closed at, so a
 // second case in one process would measure a reopen.
 for (const side of ["left", "right"] as const) {
-  test(`on Windows Settings opens on the roomy side of a main window at the ${side} edge, or over it when the display has no room`, async () => {
+  test(`on Windows Settings opens on the roomy side of a main window at the ${side} edge`, async () => {
     test.setTimeout(10 * 60_000);
     const { app, page, pid, openAt, scale } = await startInstalled();
     const observed: Record<string, unknown> = {};
@@ -226,8 +239,8 @@ for (const side of ["left", "right"] as const) {
       });
       // Room is read from where Windows settled the main window, never from the size asked for,
       // in the same Windows pixels as the Settings window's own edges.
-      const roomOnRight = area.right - main.right;
-      const roomOnLeft = main.left - area.left;
+      const roomOnRight = area.right - main.frameRight;
+      const roomOnLeft = main.frameLeft - area.left;
       const needs = SMALLEST_WINDOW.width * ratio;
       const roomier = roomOnRight >= roomOnLeft ? "right" : "left";
       const most = Math.max(roomOnLeft, roomOnRight);
@@ -247,8 +260,8 @@ for (const side of ["left", "right"] as const) {
       const win = await windowOf(settings, pid);
       expect(inside(win, area)).toBe(true);
       // Beside the main window, on the side with more room, and not on the other one.
-      if (roomier === "right") expect(win.left).toBeGreaterThanOrEqual(main.right - EDGE);
-      else expect(win.right).toBeLessThanOrEqual(main.left + EDGE);
+      if (roomier === "right") expect(win.frameLeft).toBeGreaterThanOrEqual(main.frameRight);
+      else expect(win.frameRight).toBeLessThanOrEqual(main.frameLeft);
       expect(overlaps(win, main)).toBe(false);
       observed[`placement-${side}`] = { main, settings: win, area, roomier };
       if (evidence) screenshot(join(evidence, `settings-window-placed-${side}.png`));
@@ -369,8 +382,18 @@ test("on Windows the Settings window comes forward on a second open, closes by C
       // A target the window can really take: inside the work area and at least its minimum size.
       // Position and size change independently, so some axis moves past the tolerance and some
       // axis resizes past it; the display is a prerequisite only when no rectangle gives both.
-      const amounts = [80 * ratio, 60 * ratio, 40 * ratio, EDGE * 2];
+      // Amounts come from the margins themselves, so a display with little room is still searched:
+      // the room left in the work area and the size the window can give up, whole and halved.
       const options = (start: number, size: number, from: number, to: number, min: number) => {
+        const room = to - from - size;
+        const spare = size - min;
+        const amounts = [
+          ...new Set(
+            [80 * ratio, 60 * ratio, 40 * ratio, room, room / 2, spare, spare / 2]
+              .map(Math.floor)
+              .filter((amount) => amount > EDGE),
+          ),
+        ];
         const found: Array<{ next: number; length: number; move: number; grow: number }> = [];
         for (const move of [0, ...amounts, ...amounts.map((a) => -a)]) {
           for (const grow of [0, ...amounts, ...amounts.map((a) => -a)]) {
