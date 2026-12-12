@@ -90,8 +90,8 @@ import {
   dismissalSuccessor,
   isHeldEntry,
   listLines,
-  listRests,
   listNewIndex,
+  listRests,
   newCardIndex,
   offeredViews,
   pagedIndex,
@@ -819,7 +819,6 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // drawing a person can still read until the stage starts its reveal.
   const heldIndex = heldPagerIndex(stage.revealed, outgoingIndex);
   const pendingPage = heldIndex !== null;
-  // The resting list shows no outgoing card, so its lit row is the reference.
   const unreadIndex = listing ? index : (heldIndex ?? index);
   const unread = unreadAround(shown, unreadIndex, unreadCardIds);
   const unreadEntry = shown[unreadIndex];
@@ -1246,7 +1245,6 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     else prevCard();
   };
   const showNew = () => {
-    // The resting list walks its own new rows: it lights each, opens none.
     if (listing) return walkListNew();
     // In the stack "N new" is a jump: the stage crossfades and the number changes at once.
     const to = newCardIndex(shown, unreadIndex, unreadCardIds, newPass);
