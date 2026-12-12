@@ -12,6 +12,7 @@ import {
   pressKeys,
   shownWindows,
   VK,
+  windowAt,
   workAreaAt,
 } from "./overlayDesktop";
 import { removalEntries, screenshot, uninstallerOf } from "./windowsMachine";
@@ -107,9 +108,32 @@ async function windowOf(page: Page, pid: number): Promise<DeskWindow> {
   return near[0] as DeskWindow;
 }
 
-/** Brings the window to the front by a real click on its title strip. */
+/**
+ * Brings the window to the front by a real click on its title strip, at a point Windows' own
+ * hit test says belongs to this window: where Settings overlaps the main window, the strip's
+ * centre can be Settings'.
+ */
 async function clickFront(win: DeskWindow, pid: number): Promise<void> {
-  clickAt((win.left + win.right) / 2, win.top + 16);
+  const width = win.right - win.left;
+  const others = shownWindows([pid]).filter((other) => other.hwnd !== win.hwnd);
+  let point: { x: number; y: number } | undefined;
+  search: for (const down of [16, 12, 24, 32]) {
+    for (const across of [0.5, 0.35, 0.65, 0.2, 0.8, 0.1, 0.9]) {
+      const x = Math.round(win.left + width * across);
+      const y = win.top + down;
+      const covered = others.some(
+        (other) => x >= other.left && x < other.right && y >= other.top && y < other.bottom,
+      );
+      // The hit test is a process each time, so only a point no other window of the app covers is asked.
+      if (!covered && windowAt(x, y).hwnd === win.hwnd) {
+        point = { x, y };
+        break search;
+      }
+    }
+  }
+  if (!point)
+    throw new Error("No point on the window's title area belongs to it: another window covers it");
+  clickAt(point.x, point.y);
   await expect.poll(() => frontWindow().hwnd).toBe(win.hwnd);
   expect(frontWindow().pid).toBe(pid);
 }
@@ -193,23 +217,36 @@ for (const side of ["left", "right"] as const) {
         width,
         height,
       });
-      // Room is read from where Windows settled the main window, never from the size asked for.
+      // Room is read from where Windows settled the main window, never from the size asked for,
+      // in the same Windows pixels as the Settings window's own edges.
       const roomOnRight = area.right - main.right;
       const roomOnLeft = main.left - area.left;
-      const room = side === "left" ? roomOnRight : roomOnLeft;
-      const fits = room >= SMALLEST_WINDOW.width * ratio - EDGE;
+      const needs = SMALLEST_WINDOW.width * ratio;
+      const roomier = roomOnRight >= roomOnLeft ? "right" : "left";
+      const most = Math.max(roomOnLeft, roomOnRight);
+      // Windows' invisible resize border is up to EDGE wide on each window, so a room within EDGE
+      // of the width needed is neither clearly enough nor clearly too little.
+      const clearlyRoom = most >= needs + EDGE;
+      const clearlyNone = most < needs - EDGE;
+      observed[`measured-${side}`] = { main, area, roomOnLeft, roomOnRight, needs, roomier };
+      test.skip(
+        !clearlyRoom && !clearlyNone,
+        `The display leaves ${most} px beside the main window against ${needs} needed, within the window border's ${EDGE} px: this display cannot force the ${side} case`,
+      );
       await openAt("devices");
       const settings = await settingsPage(app);
       await expect.poll(() => shownWindows([pid]).length).toBe(2);
       const win = await windowOf(settings, pid);
       expect(inside(win, area)).toBe(true);
-      if (fits) {
-        if (side === "left") expect(win.left).toBeGreaterThanOrEqual(main.right - EDGE);
+      if (clearlyRoom) {
+        // Beside the main window, on the side with more room, and not on the other one.
+        if (roomier === "right") expect(win.left).toBeGreaterThanOrEqual(main.right - EDGE);
         else expect(win.right).toBeLessThanOrEqual(main.left + EDGE);
+        expect(overlaps(win, main)).toBe(false);
       } else {
         expect(overlaps(win, main)).toBe(true);
       }
-      observed[`placement-${side}`] = { main, settings: win, area, room, fits };
+      observed[`placement-${side}`] = { main, settings: win, area, roomier, clearlyRoom };
       if (evidence) screenshot(join(evidence, `settings-window-placed-${side}.png`));
     } finally {
       keep(`settings-window-windows-${side}.json`, JSON.stringify(observed, null, 2));
@@ -321,22 +358,27 @@ test("on Windows the Settings window comes forward on a second open, closes by C
       const original = await windowOf(settings, pid);
       const ratio = await scale();
       const area = workAreaAt(original.left + 8, original.top + 8);
-      const step = 80 * ratio;
       const minW = SMALLEST_WINDOW.width * ratio;
       const minH = SMALLEST_WINDOW.height * ratio;
       const w = original.right - original.left;
       const h = original.bottom - original.top;
       // A target the window can really take: inside the work area, at least its minimum, and
-      // different from where it opened in position and in size independently.
+      // different from where it opened in position and in size independently, each by more than
+      // the tolerance. Larger changes are tried first; the display is a prerequisite only when
+      // none fits.
       const pick = (start: number, size: number, from: number, to: number, min: number) => {
-        for (const move of [step, -step]) {
-          for (const grow of [step, -step]) {
-            const next = start + move;
-            const length = size + grow;
-            if (next >= from && next + length <= to && length >= min) return { next, length };
+        for (const amount of [80, 60, 40]) {
+          for (const move of [amount * ratio, -amount * ratio]) {
+            for (const grow of [amount * ratio, -amount * ratio]) {
+              const next = start + move;
+              const length = size + grow;
+              if (next >= from && next + length <= to && length >= min) return { next, length };
+            }
           }
         }
-        throw new Error("The work area leaves no room to move and resize the window");
+        throw new Error(
+          "The work area leaves no room to move and resize the window past the tolerance",
+        );
       };
       const across = pick(original.left, w, area.left, area.right, minW);
       const down = pick(original.top, h, area.top, area.bottom, minH);

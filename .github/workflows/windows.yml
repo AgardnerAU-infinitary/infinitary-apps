@@ -155,7 +155,8 @@ jobs:
       # The journeys the check job runs, one space apart; empty for the batch's own.
       journeys: ${{ steps.journeys.outputs.journeys }}
       # The same journeys as the JSON list the check job's matrix reads, each
-      # a job of its own; every one when the request named none.
+      # a job of its own; the batch's own journeys, with no diagnostic, when the
+      # request named none.
       checks: ${{ steps.checks.outputs.checks }}
       # How many rounds the check runs, which its jobs' names carry when more than one.
       round_count: ${{ steps.rounds.outputs.count }}
@@ -669,7 +670,8 @@ jobs:
           if ((Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower() -ne $env:POWERSHELL_7_SHA256) { throw 'the PowerShell 7 download differs from its release' }
           Expand-Archive -LiteralPath $zip -DestinationPath (Join-Path $env:RUNNER_TEMP 'pwsh7')
       # Each journey runs in its own job, which the matrix lists when the
-      # request named it or named none (scripts/windows-journeys.ts);
+      # request named it, or named none and the journey is one a batch runs,
+      # never a diagnostic (scripts/windows-journeys.ts);
       # tests/windows-journeys.test.ts holds every journey file to a step
       # guarded this way.
       - name: Check the installed app

@@ -252,6 +252,7 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
       const card = shownCard(page, DEVICES_TITLE);
       const acts = await watchHost(app, "inf:cards:act");
       const opens = await watchHost(app, "inf:settings-window:open");
+      const receipts = await watchHost(app, "inf:settings-window:applied");
       const windowId = await settingsWindowId(app);
       const gate = await holdSettingsLoads(app, await mainWebContentsId(app));
       const issued = Date.now();
@@ -268,18 +269,25 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
       // The press reaches the host as this card's own action, and as a request to the window,
       // while the page it goes to is still held.
       await expect.poll(acts).toBe(1);
-      const pressed = (await acts.args()) as Array<[string, string, string]>;
-      const [cardId, actionId, source] = pressed[0] ?? [];
+      const pressed = (await acts.args()) as Array<[string, string, string, unknown]>;
+      const [cardId, actionId, source, marker] = pressed[0] ?? [];
       expect([cardId, actionId]).toEqual(["devices-open", "open-devices"]);
       expect(source).toBe("chrome");
+      // The press is navigation only: it carries the marker that tells the core not to answer.
+      expect(marker).toEqual({ navigate: true });
       await expect.poll(opens).toBeGreaterThan(0);
       expect(await gate.held()).toBeGreaterThan(0);
       await gate.release();
       const failed = card.getByText(m.cardSettingsWindowFailed());
+      // The page's receipts for this press: a section is drawn only when the page says so.
+      const drawnReceipts = async () =>
+        ((await receipts.args()) as Array<[number, string]>).filter(([, how]) => how === "drawn")
+          .length;
       const outcomeOf = async () => {
         if (await failed.isVisible()) return "refused";
         if ((await settingsWindowCount(app)) !== 1) return "pending";
-        return (await selectedTab(await settingsWindowOf(app))) === "devices" ? "drawn" : "pending";
+        const onDevices = (await selectedTab(await settingsWindowOf(app))) === "devices";
+        return onDevices && (await drawnReceipts()) > 0 ? "drawn" : "pending";
       };
       await expect.poll(outcomeOf, { timeout: 30_000 }).not.toBe("pending");
       const outcome = await outcomeOf();
@@ -292,6 +300,8 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
       expect(sent.length).toBeGreaterThan(0);
       for (const [arrival] of sent) expect(arrival).toEqual({ settingsSection: "devices" });
       if (outcome === "drawn") expect(await settingsWindowId(app)).toBe(windowId);
+      // A refusal comes with no drawn receipt, so the card's error and the window agree.
+      else expect(await drawnReceipts()).toBe(0);
       // The card is still the one on the stack, ready, and its button answers again.
       await expect(card.getByRole("button", { name: "Open devices", exact: true })).toBeEnabled();
       const cards = await page.evaluate(() => window.infinitary.cards.list());

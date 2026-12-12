@@ -1,4 +1,5 @@
 import { type ElectronApplication, expect, type Page, test } from "@playwright/test";
+import { OWN } from "../../src/core/devices/firstMates";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import {
@@ -119,6 +120,10 @@ async function shownHome(settings: Page): Promise<{ id: string | null; name: str
   };
 }
 
+/** The Devices section's row for the computer the shown home lives on: read from that home's own data, not from the first-mate list. */
+const thisRowText = (settings: Page) =>
+  settings.locator('[data-device-row="this-mac"]').first().innerText();
+
 /** After a start over the window is at its first section (General) and its Devices section reads the home now shown, by id and by name. */
 async function expectStartedOver(
   settings: Page,
@@ -132,6 +137,10 @@ async function expectStartedOver(
   // The row's text starts with the first mate's own name.
   await expect.poll(async () => (await shownHome(settings)).name?.startsWith(now)).toBe(true);
   expect((await shownHome(settings)).id).not.toBe(before.id);
+  // The shown home is this computer's own, by its id and by what its own data says of where it lives.
+  expect((await shownHome(settings)).id).toBe(OWN);
+  await expect.poll(() => thisRowText(settings)).toContain(m.settingsDevicesLivesHere());
+  expect(await thisRowText(settings)).not.toContain("MacBook Pro");
   // Every home's name is listed as a row, and only the shown one is marked.
   await expect(settings.locator("[data-first-mate-shown]")).toHaveCount(1);
 }
@@ -201,6 +210,9 @@ test("keeps its own first mate beside another computer's, switches by the top li
       );
       const windowBefore = await settingsWindowId(mini.app);
       const shownBefore = await shownHome(before);
+      // The home shown is another computer's: its row says the first mate lives there.
+      await expect.poll(() => thisRowText(before)).toContain(m.settingsDevicesLivesThere());
+      await expect.poll(() => thisRowText(before)).toContain("MacBook Pro");
       await stampSettingsDocument(before);
       // The switch is made from the window's own first-mate row, as a person there would.
       await before
@@ -304,6 +316,7 @@ test("keeps its own first mate beside another computer's, switches by the top li
       await expect.poll(() => selectedTab(beforeRemoval)).toBe("devices");
       const removedWindow = await settingsWindowId(mini.app);
       const shownBeforeRemoval = await shownHome(beforeRemoval);
+      await expect.poll(() => thisRowText(beforeRemoval)).toContain(m.settingsDevicesLivesThere());
       await stampSettingsDocument(beforeRemoval);
       const [device] = await pro.page.evaluate(() => window.infinitary.devices.list());
       await pro.page.evaluate((id) => window.infinitary.devices.remove(id), device?.id ?? "");

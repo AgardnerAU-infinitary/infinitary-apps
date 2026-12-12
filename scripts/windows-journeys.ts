@@ -5,8 +5,8 @@ import { fileURLToPath } from "node:url";
 /**
  * The journeys a Windows check request names (docs/windows.md, "Named
  * journeys"): each one a journey file under tests/windows that the check job
- * runs, named without `.spec.ts`. An empty request runs every one, as a batch
- * and a release always do.
+ * runs, named without `.spec.ts`. An empty request runs the journeys a batch and a
+ * release run, which leave out the update check's journey and every diagnostic.
  *
  *   JOURNEYS="installed-windows" node scripts/windows-journeys.ts [--checks]   (windows.yml's build job)
  *
@@ -56,7 +56,7 @@ export function chosenJourneys(asked: string, known: readonly string[]): string[
   return [...new Set(names)];
 }
 
-/** The check job's matrix: each journey `chosen` names, or every one when it names none. */
+/** The check job's matrix: each journey `chosen` names, or the batch's own journeys (no diagnostic) when it names none. */
 export function checkJobs(chosen: readonly string[], known: readonly string[]): string[] {
   return chosen.length === 0
     ? known.filter((name) => !DIAGNOSTIC_JOURNEYS.includes(name))
@@ -75,7 +75,7 @@ function main(): void {
   console.log(
     chosen.length === 0
       ? `This run checks every journey a batch runs: ${checkJobs(chosen, known).join(", ")}; a diagnostic runs only when named (${DIAGNOSTIC_JOURNEYS.join(", ")}).`
-      : `This run checks only ${chosen.join(", ")}, a diagnostic; a batch and a release check every journey.`,
+      : `This run checks only ${chosen.join(", ")}; a batch and a release run ${checkJobs([], known).join(", ")} and never a diagnostic.`,
   );
   if (!process.env.GITHUB_OUTPUT) return;
   if (process.argv.includes("--checks"))
