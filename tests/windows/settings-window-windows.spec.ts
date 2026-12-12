@@ -114,17 +114,24 @@ async function windowOf(page: Page, pid: number): Promise<DeskWindow> {
  * centre can be Settings'.
  */
 async function clickFront(win: DeskWindow, pid: number): Promise<void> {
+  // A window already in front needs no click: its own title strip may sit wholly under nothing else.
+  if (frontWindow().hwnd === win.hwnd) return;
   const width = win.right - win.left;
-  const others = shownWindows([pid]).filter((other) => other.hwnd !== win.hwnd);
+  // shownWindows lists frontmost first, so only the windows listed before this one can cover it.
+  const shown = shownWindows([pid]);
+  const above = shown.slice(
+    0,
+    shown.findIndex((other) => other.hwnd === win.hwnd),
+  );
   let point: { x: number; y: number } | undefined;
   search: for (const down of [16, 12, 24, 32]) {
-    for (const across of [0.5, 0.35, 0.65, 0.2, 0.8, 0.1, 0.9]) {
+    for (const across of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9, 0.05, 0.95]) {
       const x = Math.round(win.left + width * across);
       const y = win.top + down;
-      const covered = others.some(
+      const covered = above.some(
         (other) => x >= other.left && x < other.right && y >= other.top && y < other.bottom,
       );
-      // The hit test is a process each time, so only a point no other window of the app covers is asked.
+      // The hit test is a process each time, so only a point no window above covers is asked.
       if (!covered && windowAt(x, y).hwnd === win.hwnd) {
         point = { x, y };
         break search;
@@ -229,24 +236,21 @@ for (const side of ["left", "right"] as const) {
       const clearlyRoom = most >= needs + EDGE;
       const clearlyNone = most < needs - EDGE;
       observed[`measured-${side}`] = { main, area, roomOnLeft, roomOnRight, needs, roomier };
+      // The no-room case has its own test below; a side test runs only where its room is forced.
       test.skip(
-        !clearlyRoom && !clearlyNone,
-        `The display leaves ${most} px beside the main window against ${needs} needed, within the window border's ${EDGE} px: this display cannot force the ${side} case`,
+        !clearlyRoom,
+        `The display leaves ${most} px beside the main window against ${needs} needed${clearlyNone ? "" : `, within the window border's ${EDGE} px`}: this display cannot force the ${side} case`,
       );
       await openAt("devices");
       const settings = await settingsPage(app);
       await expect.poll(() => shownWindows([pid]).length).toBe(2);
       const win = await windowOf(settings, pid);
       expect(inside(win, area)).toBe(true);
-      if (clearlyRoom) {
-        // Beside the main window, on the side with more room, and not on the other one.
-        if (roomier === "right") expect(win.left).toBeGreaterThanOrEqual(main.right - EDGE);
-        else expect(win.right).toBeLessThanOrEqual(main.left + EDGE);
-        expect(overlaps(win, main)).toBe(false);
-      } else {
-        expect(overlaps(win, main)).toBe(true);
-      }
-      observed[`placement-${side}`] = { main, settings: win, area, roomier, clearlyRoom };
+      // Beside the main window, on the side with more room, and not on the other one.
+      if (roomier === "right") expect(win.left).toBeGreaterThanOrEqual(main.right - EDGE);
+      else expect(win.right).toBeLessThanOrEqual(main.left + EDGE);
+      expect(overlaps(win, main)).toBe(false);
+      observed[`placement-${side}`] = { main, settings: win, area, roomier };
       if (evidence) screenshot(join(evidence, `settings-window-placed-${side}.png`));
     } finally {
       keep(`settings-window-windows-${side}.json`, JSON.stringify(observed, null, 2));
@@ -362,26 +366,43 @@ test("on Windows the Settings window comes forward on a second open, closes by C
       const minH = SMALLEST_WINDOW.height * ratio;
       const w = original.right - original.left;
       const h = original.bottom - original.top;
-      // A target the window can really take: inside the work area, at least its minimum, and
-      // different from where it opened in position and in size independently, each by more than
-      // the tolerance. Larger changes are tried first; the display is a prerequisite only when
-      // none fits.
-      const pick = (start: number, size: number, from: number, to: number, min: number) => {
-        for (const amount of [80, 60, 40]) {
-          for (const move of [amount * ratio, -amount * ratio]) {
-            for (const grow of [amount * ratio, -amount * ratio]) {
-              const next = start + move;
-              const length = size + grow;
-              if (next >= from && next + length <= to && length >= min) return { next, length };
-            }
+      // A target the window can really take: inside the work area and at least its minimum size.
+      // Position and size change independently, so some axis moves past the tolerance and some
+      // axis resizes past it; the display is a prerequisite only when no rectangle gives both.
+      const amounts = [80 * ratio, 60 * ratio, 40 * ratio, EDGE * 2];
+      const options = (start: number, size: number, from: number, to: number, min: number) => {
+        const found: Array<{ next: number; length: number; move: number; grow: number }> = [];
+        for (const move of [0, ...amounts, ...amounts.map((a) => -a)]) {
+          for (const grow of [0, ...amounts, ...amounts.map((a) => -a)]) {
+            const next = start + move;
+            const length = size + grow;
+            if (next >= from && next + length <= to && length >= min)
+              found.push({ next, length, move, grow });
           }
         }
+        return found;
+      };
+      const acrossOptions = options(original.left, w, area.left, area.right, minW);
+      const downOptions = options(original.top, h, area.top, area.bottom, minH);
+      let choice:
+        | { across: (typeof acrossOptions)[number]; down: (typeof downOptions)[number] }
+        | undefined;
+      for (const across of acrossOptions) {
+        for (const down of downOptions) {
+          const movesEnough = Math.max(Math.abs(across.move), Math.abs(down.move)) > EDGE;
+          const growsEnough = Math.max(Math.abs(across.grow), Math.abs(down.grow)) > EDGE;
+          if (movesEnough && growsEnough) {
+            choice = { across, down };
+            break;
+          }
+        }
+        if (choice) break;
+      }
+      if (!choice)
         throw new Error(
           "The work area leaves no room to move and resize the window past the tolerance",
         );
-      };
-      const across = pick(original.left, w, area.left, area.right, minW);
-      const down = pick(original.top, h, area.top, area.bottom, minH);
+      const { across, down } = choice;
       const moved = await placeWindow(settings, pid, ratio, {
         left: across.next,
         top: down.next,

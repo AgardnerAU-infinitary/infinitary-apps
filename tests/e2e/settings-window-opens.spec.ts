@@ -90,18 +90,40 @@ async function watchHost(app: ElectronApplication, channel: string, stub = false
       const g = globalThis as unknown as {
         __calls?: Record<string, number>;
         __args?: Record<string, unknown[]>;
+        __senders?: Record<string, number[]>;
+        __results?: Record<string, Array<{ settled: boolean; error?: string }>>;
       };
       g.__calls ??= {};
       g.__args ??= {};
+      g.__senders ??= {};
+      g.__results ??= {};
       const calls = g.__calls;
       const argsOf = g.__args;
+      const sendersOf = g.__senders;
+      const resultsOf = g.__results;
       calls[channel] = 0;
       argsOf[channel] = [];
+      sendersOf[channel] = [];
+      resultsOf[channel] = [];
       ipcMain.removeHandler(channel);
       ipcMain.handle(channel, (event, ...args) => {
         calls[channel] = (calls[channel] ?? 0) + 1;
         argsOf[channel]?.push(args);
-        return stub ? undefined : original(event, ...args);
+        sendersOf[channel]?.push(event.sender.id);
+        // The host's answer to this very call, in call order: nothing recorded yet means unsettled.
+        const slot: { settled: boolean; error?: string } = { settled: false };
+        resultsOf[channel]?.push(slot);
+        const answer = stub ? undefined : original(event, ...args);
+        Promise.resolve(answer).then(
+          () => {
+            slot.settled = true;
+          },
+          (error: unknown) => {
+            slot.settled = true;
+            slot.error = String(error);
+          },
+        );
+        return answer;
       });
     },
     { channel, stub },
@@ -118,7 +140,36 @@ async function watchHost(app: ElectronApplication, channel: string, stub = false
         (globalThis as unknown as { __args: Record<string, unknown[]> }).__args[name],
       channel,
     );
+  calls.senders = () =>
+    app.evaluate(
+      (_electron, name) =>
+        (globalThis as unknown as { __senders: Record<string, number[]> }).__senders[name],
+      channel,
+    );
+  calls.results = () =>
+    app.evaluate(
+      (_electron, name) =>
+        (
+          globalThis as unknown as {
+            __results: Record<string, Array<{ settled: boolean; error?: string }>>;
+          }
+        ).__results[name],
+      channel,
+    );
   return calls;
+}
+
+/** The web contents id of the Settings window's page, which a receipt's sender must equal. */
+function settingsWebContentsId(app: ElectronApplication): Promise<number> {
+  return app.evaluate(async ({ BrowserWindow }) => {
+    for (const win of BrowserWindow.getAllWindows()) {
+      const own = await win.webContents
+        .executeJavaScript('document.documentElement.hasAttribute("data-settings-window")')
+        .catch(() => false);
+      if (own) return win.webContents.id;
+    }
+    return -1;
+  });
 }
 
 test("overlapping opens end at the newer place, an open that meets a reload settles, and a refused card open keeps its card ready", async () => {
@@ -279,15 +330,22 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
       expect(await gate.held()).toBeGreaterThan(0);
       await gate.release();
       const failed = card.getByText(m.cardSettingsWindowFailed());
-      // The page's receipts for this press: a section is drawn only when the page says so.
-      const drawnReceipts = async () =>
-        ((await receipts.args()) as Array<[number, string]>).filter(([, how]) => how === "drawn")
-          .length;
+      const settingsId = await settingsWebContentsId(app);
+      // Receipts the Settings page itself sent, as drawn: another sender's cannot stand in for it.
+      const drawnReceipts = async () => {
+        const sent = (await receipts.args()) as Array<[number, string]>;
+        const senders = (await receipts.senders()) ?? [];
+        return sent.filter(([, how], index) => how === "drawn" && senders[index] === settingsId);
+      };
+      // The host's own answer to the press's open: settled and without an error means it drew.
+      const openAnswer = async () => ((await opens.results()) ?? []).at(-1);
       const outcomeOf = async () => {
         if (await failed.isVisible()) return "refused";
-        if ((await settingsWindowCount(app)) !== 1) return "pending";
+        const answer = await openAnswer();
+        if (!answer?.settled) return "pending";
+        if (answer.error) return "refused";
         const onDevices = (await selectedTab(await settingsWindowOf(app))) === "devices";
-        return onDevices && (await drawnReceipts()) > 0 ? "drawn" : "pending";
+        return onDevices && (await drawnReceipts()).length > 0 ? "drawn" : "pending";
       };
       await expect.poll(outcomeOf, { timeout: 30_000 }).not.toBe("pending");
       const outcome = await outcomeOf();
@@ -295,13 +353,18 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
         type: "card-press-held-reload",
         description: `outcome=${outcome} settledAfterMs=${Date.now() - issued}`,
       });
+      // The controlled case is a successful one: a lost, early or foreign receipt turns it into
+      // a refusal or a timeout. A refusal has its own step below.
+      expect(outcome).toBe("drawn");
+      expect((await openAnswer())?.error).toBeUndefined();
+      // Exactly one receipt, sent by the Settings page itself, answers this press.
+      const drawn = await drawnReceipts();
+      expect(drawn.length).toBe(1);
       // Every request the press made, across the whole outcome, names the section and nothing else.
       const sent = (await opens.args()) as Array<[Record<string, unknown>]>;
       expect(sent.length).toBeGreaterThan(0);
       for (const [arrival] of sent) expect(arrival).toEqual({ settingsSection: "devices" });
-      if (outcome === "drawn") expect(await settingsWindowId(app)).toBe(windowId);
-      // A refusal comes with no drawn receipt, so the card's error and the window agree.
-      else expect(await drawnReceipts()).toBe(0);
+      expect(await settingsWindowId(app)).toBe(windowId);
       // The card is still the one on the stack, ready, and its button answers again.
       await expect(card.getByRole("button", { name: "Open devices", exact: true })).toBeEnabled();
       const cards = await page.evaluate(() => window.infinitary.cards.list());
