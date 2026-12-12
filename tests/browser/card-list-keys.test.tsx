@@ -82,16 +82,31 @@ test("the card list's ↓ and ↑ go round past either end", async () => {
   await expect.poll(litInView).toBe(true);
 
   // Section: "N new" below the list walks the new rows in list order, scrolling each into
-  // view and opening none (INA-131); after the last row the badge is gone.
+  // view and opening none (INA-131): the first step by its key, the rest by presses of the
+  // badge, and after the last row the badge is gone and the key does nothing. No row is marked
+  // seen along the way.
   const newBadge = () => document.querySelector<HTMLElement>("[data-card-new]");
-  for (const title of TITLES.slice(1)) {
+  const unreadDots = () => document.querySelectorAll('[data-list-row-dot="unread"]').length;
+  // The key's command reaches the window from the shell, as `inf:keyboard:command` pushes it.
+  const pressNewKey = () => bridge.push("inf:keyboard:command", { command: "cards.next-new" });
+  const seenRequests = () =>
+    bridge.requests("inf:cards:seen").length + bridge.requests("inf:cards:seen-update").length;
+  expect(unreadDots(), "every row starts new").toBe(TITLES.length);
+  pressNewKey();
+  await expect.poll(litTitle).toBe(TITLES[1]);
+  for (const title of TITLES.slice(2)) {
     await expect.poll(newBadge).not.toBeNull();
     newBadge()?.click();
     await expect.poll(litTitle).toBe(title);
     await expect.poll(litInView).toBe(true);
   }
   await expect.poll(newBadge).toBeNull();
+  pressNewKey();
+  await new Promise((frame) => requestAnimationFrame(() => requestAnimationFrame(frame)));
+  expect(litTitle(), "the key does nothing once every new row was lit").toBe(TITLES.at(-1));
   expect(listbox(), "the list is still resting").not.toBeNull();
+  expect(unreadDots(), "no row was read").toBe(TITLES.length);
+  expect(seenRequests(), "no sighting was sent").toBe(0);
 
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });
