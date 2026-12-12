@@ -84,7 +84,7 @@ export function GoogleClientSetup({
   const keep = async (event: FormEvent) => {
     event.preventDefault();
     const file = field.current?.value ?? "";
-    if (!file.trim() || keeping) return;
+    if (!file.trim() || keeping || reading) return;
     setKeeping(true);
     setProblem("");
     try {
@@ -161,6 +161,11 @@ export function GoogleClientSetup({
                   mono
                   disabled={keeping}
                   onValue={(value) => {
+                    // Typed or pasted text is newer than a file still being read.
+                    if (reading) {
+                      newest.current += 1;
+                      setReading(false);
+                    }
                     setFilled(value.trim().length > 0);
                     setChosen(null);
                   }}
@@ -214,7 +219,7 @@ export function GoogleClientSetup({
             size="sm"
             pending={keeping}
             pendingLabel={m.integrationsGoogleSetupKeeping()}
-            disabled={!filled}
+            disabled={!filled || reading}
           >
             {m.integrationsGoogleSetupKeep()}
           </Button>

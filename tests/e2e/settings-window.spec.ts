@@ -8,16 +8,16 @@ import { TaskService } from "../../src/core/tasks/taskService";
 import { SETTINGS_WINDOW_WIDTH } from "../../src/main/settingsWindowRules";
 import { COST_LIMIT_WORDS } from "../../src/renderer/src/settings/costLimitWords";
 import * as m from "../../src/shared/i18n/messages.generated";
-import { normalizePrivateSite, PRIVATE_SITES_WORDS } from "../../src/shared/privateSites";
+import { PRIVATE_SITES_WORDS } from "../../src/shared/privateSites";
 import { scratchDir } from "../helpers/scratchDirs";
 import { bodyIn, frameIn } from "./frames";
 import { launchApp } from "./launch";
-import { seedRunbookCopy } from "./personalFixtures";
+import { seedClockPanels, seedRunbookCopy } from "./personalFixtures";
 import { heroShot } from "./pictures";
 import { seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
 import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
-import { settingRow, settingsSection } from "./settings";
+import { REFUSAL, refuseNext, settingRow, settingsSection } from "./settings";
 import { closeSettingsWindow, settingsWindowCount, settingsWindowOf } from "./settingsWindow";
 import { showCard, shownCard } from "./stack";
 import {
@@ -57,6 +57,25 @@ const FIXTURE_COST_LIMIT = "33";
 // A command bound to a key of its own, so Keyboard reads a saved shortcut, not the defaults.
 const FIXTURE_COMMAND = "cards.minimize";
 const FIXTURE_KEY = "F8";
+const FIXTURE_PANEL = "Zq clock";
+// Saved as the opposite of what a fresh home has.
+let FIXTURE_KEEP_MAXIMIZED = "true";
+// Every section a home with this fixture offers: a missing or extra tab fails in both windows.
+const EXPECTED_TABS = [
+  "General",
+  "Appearance",
+  "Panels",
+  "Keyboard",
+  "Projects",
+  "Intelligence",
+  "Runbooks",
+  "Usage",
+  "Automation",
+  "Integrations",
+  "Secrets",
+  "Devices",
+  "Observe",
+];
 // What each section reads from this home that no static text could: asserted, retrying, in each window.
 const FIXTURE_READS: Record<string, string> = {
   Integrations: FIXTURE_SITE,
@@ -66,6 +85,7 @@ const FIXTURE_READS: Record<string, string> = {
   Runbooks: FIXTURE_RUNBOOK,
   Devices: FIXTURE_DEVICE,
   Secrets: FIXTURE_SECRET,
+  Panels: FIXTURE_PANEL,
 };
 const BOX_KEYS = ["x", "y", "width", "height"] as const;
 type Bounds = { x: number; y: number; width: number; height: number };
@@ -109,6 +129,22 @@ async function fixtureRead(scope: Locator, name: string): Promise<void> {
     ).toHaveValue(FIXTURE_COST_LIMIT);
     return;
   }
+  if (name === "General") {
+    // The dictation key was saved as a right Command/Super key, not the default Option/Alt key.
+    await expect(scope.locator('[data-setting="dictation"]'), name).toContainText(/⌘|Super/);
+    return;
+  }
+  if (name === "Appearance") {
+    await expect(
+      scope.locator('[data-setting="keep-cards-maximized"] [role="switch"]'),
+      name,
+    ).toHaveAttribute("aria-checked", FIXTURE_KEEP_MAXIMIZED);
+    return;
+  }
+  if (name === "Usage") {
+    await expect(scope.locator("[data-usage-unit] input:checked"), name).toHaveValue("tokens");
+    return;
+  }
   if (name === "Keyboard") {
     await expect(scope.locator(`[data-keyboard-command="${FIXTURE_COMMAND}"]`), name).toContainText(
       FIXTURE_KEY,
@@ -129,6 +165,7 @@ async function selectedTab(page: Page): Promise<string | null> {
 test("a card's Settings button opens one Settings window beside the card, which stays answerable; the window follows every way in and closes by its own rules", async () => {
   const userDataDir = scratchDir("infinitary-settings-window-");
   seedRunbookCopy(userDataDir, "sequences", "zq-workflows", FIXTURE_RUNBOOK);
+  seedClockPanels(userDataDir, [{ title: FIXTURE_PANEL, zone: "Asia/Tokyo" }]);
   const db = openDatabase(userDataDir);
   try {
     seedTask(new TaskService({ db, strict: true }), {
@@ -245,6 +282,17 @@ test("a card's Settings button opens one Settings window beside the card, which 
       (usd) => window.infinitary.settings.setCostLimit({ usd }),
       Number(FIXTURE_COST_LIMIT),
     );
+    const look = await page.evaluate(async () => {
+      const own = await window.infinitary.settings.getAppearance();
+      const next = { ...own, keepCardsMaximized: !own.keepCardsMaximized, usageUnit: "tokens" };
+      await window.infinitary.settings.setAppearance(next as never);
+      const dictation = await window.infinitary.settings.getDictation();
+      await window.infinitary.settings.setDictation({ ...dictation, key: "MetaRight" });
+      return String(next.keepCardsMaximized);
+    });
+    FIXTURE_KEEP_MAXIMIZED = look;
+    // Once this computer has a chosen name its row also shows the name it was launched with.
+    await page.evaluate(() => window.infinitary.devices.rename("this", "Zq chosen Mac"));
     await page.evaluate(
       async ({ id, key }) => {
         const { saved } = await window.infinitary.keyboard.keymap();
@@ -369,7 +417,7 @@ test("a card's Settings button opens one Settings window beside the card, which 
       settings.on("pageerror", (error) => failures.push(error.message));
       const tabs = settings.getByRole("tab");
       windowTabs = await tabs.allTextContents();
-      expect(windowTabs.length).toBeGreaterThanOrEqual(8);
+      expect([...windowTabs].sort()).toEqual([...EXPECTED_TABS].sort());
       let framed = 0;
       for (const name of windowTabs) {
         await settings.getByRole("tab", { name, exact: true }).click();
@@ -538,6 +586,9 @@ test("a card's Settings button opens one Settings window beside the card, which 
       const tab = await selectedTab(page);
       // The window offers the sections the main window's Settings does, no more and no fewer, and
       // each reads the same there as it did in the window.
+      expect([...(await page.getByRole("tab").allTextContents())].sort()).toEqual(
+        [...EXPECTED_TABS].sort(),
+      );
       expect(await page.getByRole("tab").allTextContents()).toEqual(windowTabs);
       const startedOn = (await page.getByRole("tab", { selected: true }).textContent()) ?? "";
       for (const [name, read] of windowReads) {
@@ -645,14 +696,14 @@ test("a card's Settings button opens one Settings window beside the card, which 
       await held();
       await expect(field).toHaveValue("an unsaved word");
 
-      // A save the form refuses keeps the hold and the typed address.
-      const refused = normalizePrivateSite("10.20.30.40");
-      if (refused.ok) throw new Error("An address must be refused");
-      await field.fill("10.20.30.40");
+      // A valid address the host refuses keeps the hold and the typed address, on both routes.
+      await refuseNext(app, "inf:browser:private-sites:add");
+      await field.fill("*.refused.example.com");
       await pressKey(field, "Enter");
-      await expect(sites.getByText(refused.text, { exact: true })).toBeVisible();
+      await expect(sites.getByText(REFUSAL)).toBeVisible();
       await held();
-      await expect(field).toHaveValue("10.20.30.40");
+      await expect(field).toHaveValue("*.refused.example.com");
+      await expect(sites.locator('[data-private-site*="refused.example.com"]')).toHaveCount(0);
 
       // A valid save still running keeps it: it reaches the host once and waits there.
       await holdSave("inf:browser:private-sites:add");
@@ -669,7 +720,7 @@ test("a card's Settings button opens one Settings window beside the card, which 
         ),
       ).toHaveCount(1);
       await commandRefused(null);
-      await detach.click();
+      await runFromSearch(app, page, "settings.window");
       await settingsWindowOf(app);
       await expect(mainSettings).toHaveCount(0);
 

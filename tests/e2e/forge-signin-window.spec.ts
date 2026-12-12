@@ -102,18 +102,28 @@ test("a first mate's sign-in card pressed on the desktop starts no sign-in; the 
   await expect(settings.getByRole("button", { name: label, exact: true })).toBeDisabled();
   expect(starts()).toHaveLength(1);
   expect(wakes()).toHaveLength(0);
-  // The host's own signal that a first-mate turn ended, counted from here: the wake's turn is the
-  // one that must end, and a duplicate wake would be a second.
-  const endedBefore = await page.evaluate(() => {
-    const seen = { ended: 0 };
-    (window as unknown as { turnEnds: typeof seen }).turnEnds = seen;
-    window.infinitary.events.on((event) => {
-      if (event.type === "turn_end") seen.ended += 1;
-    });
-    return seen.ended;
-  });
-  const turnsEnded = () =>
-    page.evaluate(() => (window as unknown as { turnEnds: { ended: number } }).turnEnds.ended);
+  // The wake the sign-in must send, scripted by its exact card and host: its outcome closes only
+  // once the first mate answered it and its tool results came back.
+  const cardId = (await page.evaluate(() => window.infinitary.cards.list())).find(
+    (entry) => entry.title === title,
+  )?.id;
+  if (!cardId) throw new Error("the first mate's card is listed");
+  const wake = mockProvider.scriptFirstmateTurn(
+    served({
+      kind: "wake",
+      origin: "agent",
+      body: renderWake({
+        facts: {
+          kind: "forge-sign-in",
+          host: "github.com",
+          name: "GitHub",
+          card: { id: cardId, title },
+          actionLabel: label,
+        },
+      }),
+    }),
+    [{ name: "crew_status", args: {} } as ScriptedCall],
+  );
   stub.device.approve();
   await expect
     .poll(
@@ -128,10 +138,9 @@ test("a first mate's sign-in card pressed on the desktop starts no sign-in; the 
     )
     .toEqual([["github.com", "ok"]]);
   await expect.poll(() => wakes().length, { timeout: 30_000 }).toBe(1);
-  // Settled: the turn the wake started has ended, and nothing later repeats it.
-  await expect.poll(turnsEnded, { timeout: 30_000 }).toBe(endedBefore + 1);
+  // Settled: the first mate answered that exact wake, its turn is over, and nothing repeats it.
+  await expect.poll(() => wake.outcome().state, { timeout: 30_000 }).toBe("closed");
   await waitForFirstmateIdle(page);
-  expect(await turnsEnded()).toBe(endedBefore + 1);
   expect(wakes()).toHaveLength(1);
   expect(starts()).toHaveLength(1);
   await closeSettingsWindow(app.app, settings);

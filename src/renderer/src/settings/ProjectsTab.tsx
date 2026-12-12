@@ -78,6 +78,24 @@ function applyPatch(repo: RepoView, patch: RepoPolicyPatch): RepoView {
 
 const POLICY_BATCH_MS = 200;
 
+// Each project's writes run one after another across visits to this tab, so an older save
+// cannot finish after a newer one. `answered` counts the writes the host has answered.
+const chains = new Map<string, Promise<unknown>>();
+let answered = 0;
+function writeInOrder<T>(id: string, run: () => Promise<T>): Promise<T> {
+  const next = (chains.get(id) ?? Promise.resolve()).then(run, run);
+  const settled = next.then(
+    () => undefined,
+    () => undefined,
+  );
+  chains.set(id, settled);
+  void settled.then(() => {
+    answered += 1;
+    if (chains.get(id) === settled) chains.delete(id);
+  });
+  return next;
+}
+
 /**
  * Drain queued policy patches. Used on debounce fire and on unmount (tab
  * switch). Configure rejection is swallowed the same way the live flush
@@ -172,16 +190,10 @@ export function ProjectsTab() {
   // The edits a host snapshot has not caught up with: those being written, then those waiting.
   // Every list read or answer is laid under them, so a snapshot never wipes a newer edit.
   const inflight = useRef(new Map<string, RepoPolicyPatch[]>());
-  // Each project's writes run one after another, so an older save cannot finish after a newer one.
-  const chain = useRef(new Map<string, Promise<unknown>>());
-  const serial = useCallback(<T,>(id: string, run: () => Promise<T>): Promise<T> => {
-    const next = (chain.current.get(id) ?? Promise.resolve()).then(run, run);
-    chain.current.set(
-      id,
-      next.catch(() => undefined),
-    );
-    return next;
-  }, []);
+  const serial = useCallback(
+    <T,>(id: string, run: () => Promise<T>): Promise<T> => writeInOrder(id, run),
+    [],
+  );
   const lay = useCallback(
     (list: RepoView[]) =>
       list.map((repo) => {
@@ -194,8 +206,16 @@ export function ProjectsTab() {
       }),
     [],
   );
-  const noteUnsaved = () =>
-    setUnsaved(pending.current.size > 0 || timers.current.size > 0 || writing.current.size > 0);
+  const noteUnsaved = useCallback(
+    () =>
+      setUnsaved(
+        pending.current.size > 0 ||
+          timers.current.size > 0 ||
+          writing.current.size > 0 ||
+          inflight.current.size > 0,
+      ),
+    [],
+  );
   // Eligible projects expose Automatic even before another computer is added.
   const computers = useWorkComputers();
   const [runsOnError, setRunsOnError] = useState<string | null>(null);
@@ -203,16 +223,29 @@ export function ProjectsTab() {
   const folderPath = folder.value?.path ?? null;
 
   useEffect(() => {
+    let live = true;
     const refresh = () => {
-      // Open arrivals against both lists together. A repository-only result can
-      // open a provisional page whose key changes when its project arrives.
-      void Promise.all([
-        window.infinitary.repos.list(),
-        window.infinitary.projects.list().catch(() => undefined),
-      ]).then(([nextRepos, nextProjects]) => {
-        setRepos(lay(nextRepos));
-        if (nextProjects) setProjects(nextProjects);
-      });
+      // Read once every earlier write (from this visit or a previous one) is answered, and again
+      // if one is answered during the read, so a snapshot never stands for a state older than a save.
+      void Promise.all(chains.values())
+        .then(() => {
+          const started = answered;
+          return Promise.all([
+            window.infinitary.repos.list(),
+            window.infinitary.projects.list().catch(() => undefined),
+          ]).then(([nextRepos, nextProjects]) => {
+            if (!live) return;
+            if (answered !== started) return refresh();
+            // An edit whose refusal could not be read back is settled by this read.
+            for (const id of [...inflight.current.keys()]) {
+              if (!writing.current.has(id)) inflight.current.delete(id);
+            }
+            noteUnsaved();
+            setRepos(lay(nextRepos));
+            if (nextProjects) setProjects(nextProjects);
+          });
+        })
+        .catch(() => undefined);
     };
     refresh();
     const off = window.infinitary.events.on((event) => {
@@ -226,6 +259,7 @@ export function ProjectsTab() {
       if (event.type === "repo_runs_on" || event.type === "repo_batch") refresh();
     });
     return () => {
+      live = false;
       off();
       for (const timer of timers.current.values()) clearTimeout(timer);
       timers.current.clear();
@@ -234,7 +268,7 @@ export function ProjectsTab() {
         serial(id, () => window.infinitary.repos.configure(id, changes)),
       );
     };
-  }, [lay, serial]);
+  }, [lay, serial, noteUnsaved]);
 
   const flush = (id: string) => {
     timers.current.delete(id);
@@ -260,10 +294,12 @@ export function ProjectsTab() {
           return updated;
         },
         // Returned, so the edit stays held until the saved list has been read back.
-        () => {
-          done();
-          return window.infinitary.repos.list().then((list) => setRepos(lay(list)));
-        },
+        // A failed read-back leaves the edit in place, still held, until a later read settles it.
+        () =>
+          window.infinitary.repos.list().then((list) => {
+            done();
+            setRepos(lay(list));
+          }),
       ),
     ).finally(() => {
       const left = (writing.current.get(id) ?? 1) - 1;
