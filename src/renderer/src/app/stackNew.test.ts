@@ -353,5 +353,11 @@ describe('"N new" in the list view', () => {
     expect(presses()).toEqual([1, 2, 0, 0]);
     open();
     expect(presses()).toEqual([1, 2, 2, 2]);
+    // An update that lands while the list is hidden is already in the version it lights.
+    open();
+    useShellStore.setState({ listOpen: true });
+    useShellStore.getState().applyCards([own("a", "a-2"), own("b"), own("c")]);
+    useShellStore.setState({ listOpen: false });
+    expect(presses()).toEqual([1, 2, 2, 2]);
   });
 });
