@@ -8,6 +8,7 @@ import { type GitHubStub, STUB_USER_CODE, startGitHubStub } from "./githubStub";
 import { type LaunchedApp, launchApp } from "./launch";
 import { promptInput } from "./prompt";
 import { latestServedTurn, served } from "./providerRequest";
+import { readSavedData } from "./savedData";
 import { closeSettingsWindow, settingsWindowOf } from "./settingsWindow";
 import { shownCard } from "./stack";
 
@@ -124,19 +125,21 @@ test("a first mate's sign-in card pressed on the desktop starts no sign-in; the 
     }),
     [{ name: "crew_status", args: {} } as ScriptedCall],
   );
-  // The host's settlement of the turns that follow, counted from here: the wake's turn must end
-  // cleanly, and a failed turn (which the host would retry) must not.
-  await page.evaluate(() => {
-    const seen = { ended: 0, failed: 0 };
-    (window as unknown as { settled: typeof seen }).settled = seen;
-    window.infinitary.events.on((event) => {
-      if (event.type === "turn_end") seen.ended += 1;
-      if (event.type === "turn_failed") seen.failed += 1;
-    });
-  });
-  const settled = () =>
-    page.evaluate(
-      () => (window as unknown as { settled: { ended: number; failed: number } }).settled,
+  // The setup turn that made the card is over before the wake is expected.
+  await waitForFirstmateIdle(page);
+  // The first mate's saved inbox, read only: the exact wake (its card and host) as rows.
+  const wakeRows = () =>
+    readSavedData(
+      app.userDataDir,
+      (db) =>
+        db
+          .prepare(
+            "SELECT delivered_at, stuck_at FROM inbox WHERE recipient = ? AND payload LIKE ?",
+          )
+          .all("firstmate", `%${cardId}%github.com%`) as {
+          delivered_at: number | null;
+          stuck_at: number | null;
+        }[],
     );
   stub.device.approve();
   await expect
@@ -154,9 +157,14 @@ test("a first mate's sign-in card pressed on the desktop starts no sign-in; the 
   await expect.poll(() => wakes().length, { timeout: 30_000 }).toBe(1);
   // Settled: the first mate answered that exact wake, its turn is over, and nothing repeats it.
   await expect.poll(() => wake.outcome().state, { timeout: 30_000 }).toBe("closed");
-  await expect.poll(async () => (await settled()).ended, { timeout: 30_000 }).toBe(1);
+  // The host acknowledged it: one saved wake, delivered and not held, and none still waiting.
+  await expect
+    .poll(() => wakeRows().map((row) => [row.delivered_at !== null, row.stuck_at === null]), {
+      timeout: 30_000,
+    })
+    .toEqual([[true, true]]);
   await waitForFirstmateIdle(page);
-  expect(await settled()).toEqual({ ended: 1, failed: 0 });
+  expect(wakeRows()).toHaveLength(1);
   expect(wakes()).toHaveLength(1);
   expect(starts()).toHaveLength(1);
   await closeSettingsWindow(app.app, settings);

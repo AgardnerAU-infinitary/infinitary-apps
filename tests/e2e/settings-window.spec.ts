@@ -156,8 +156,20 @@ async function fixtureRead(scope: Locator, name: string): Promise<void> {
   }
   const want = FIXTURE_READS[name];
   if (!want) throw new Error(`no seeded value is asserted for the ${name} section`);
-  const target = FRAMED.has(name) ? bodyIn(scope).locator("body") : scope;
-  await expect(target, name).toContainText(want);
+  if (FRAMED.has(name)) {
+    // The seeded row itself, visible in the drawn frame, and the frame's own error line absent.
+    await expect(bodyIn(scope).getByText(want).first(), name).toBeVisible();
+    await expect(bodyIn(scope).locator("[data-observe-error]"), `${name} error`).toBeHidden();
+  } else {
+    await expect(scope, name).toContainText(want);
+  }
+}
+
+/** No section error line is showing in `scope`. */
+async function noSectionError(scope: Locator, name: string): Promise<void> {
+  await expect(scope.locator('[role="alert"], [data-settings-error]'), `${name} error`).toHaveCount(
+    0,
+  );
 }
 
 /** The tab Settings shows selected on a page. */
@@ -434,6 +446,7 @@ test("a card's Settings button opens one Settings window beside the card, which 
         // its own, in the page or, for a panel's section, in its frame.
         await expect(section.locator('[aria-busy="true"]')).toHaveCount(0);
         await fixtureRead(section, name);
+        await noSectionError(section, name);
         if (FRAMED.has(name)) {
           framed += 1;
           await expect(bodyIn(section).locator("body")).not.toBeEmpty();
@@ -593,6 +606,7 @@ test("a card's Settings button opens one Settings window beside the card, which 
         );
         await expect(page.getByRole("tabpanel").locator('[aria-busy="true"]')).toHaveCount(0);
         await fixtureRead(page.getByRole("tabpanel"), name);
+        await noSectionError(page.getByRole("tabpanel"), name);
         await expect
           .poll(
             async () =>

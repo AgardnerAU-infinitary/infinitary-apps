@@ -185,7 +185,7 @@ export function ProjectsTab() {
   // Writes in flight per project: a second save can start before the first is answered.
   const writing = useRef(new Map<string, number>());
   // A policy edit shows at once but is saved after a short wait, and the host may refuse it; until
-  // it is acknowledged (or refused and the list read again) it is an edit Settings must not move.
+  // it is acknowledged or the person discards it, it is an edit Settings must not move.
   const [unsaved, setUnsaved] = useState(false);
   // The edits a host snapshot has not caught up with: those being written, then those waiting.
   // Every list read or answer is laid under them, so a snapshot never wipes a newer edit.
@@ -193,7 +193,11 @@ export function ProjectsTab() {
   // Edits the host refused: they stay shown and held, apart from what the host acknowledged, until
   // a save of the same fields is answered or the person leaves this tab (which cancels them).
   const refused = useRef(new Map<string, RepoPolicyPatch>());
-  // Numbers each snapshot source (list read, answer); a read lands only if no newer one began.
+  // Why the host refused each project's edit, shown beside Save and Discard for it.
+  const [refusals, setRefusals] = useState<Record<string, string>>({});
+  // Runs on choices not yet answered: shown at once, held like any edit, and put back if refused.
+  const runsOnPending = useRef(new Map<string, string | null>());
+  // Numbers each list read; a read lands only if no newer one began.
   const reads = useRef(0);
   const serial = useCallback(
     <T,>(id: string, run: () => Promise<T>): Promise<T> => writeInOrder(id, run),
@@ -208,7 +212,10 @@ export function ProjectsTab() {
           ...(inflight.current.get(repo.id) ?? []),
           pending.current.get(repo.id),
         );
-        return Object.keys(edits).length > 0 ? applyPatch(repo, edits) : repo;
+        const laid = Object.keys(edits).length > 0 ? applyPatch(repo, edits) : repo;
+        return runsOnPending.current.has(repo.id)
+          ? { ...laid, runsOn: runsOnPending.current.get(repo.id) ?? null }
+          : laid;
       }),
     [],
   );
@@ -219,20 +226,25 @@ export function ProjectsTab() {
           timers.current.size > 0 ||
           writing.current.size > 0 ||
           inflight.current.size > 0 ||
-          refused.current.size > 0,
+          refused.current.size > 0 ||
+          runsOnPending.current.size > 0,
       ),
     [],
   );
-  // Read the list and lay it under the unsaved edits, unless a newer read or answer, or a write
-  // answered meanwhile, makes this snapshot older than what the screen already holds.
-  const readList = useCallback(() => {
-    const mine = ++reads.current;
-    const started = answered;
-    return window.infinitary.repos.list().then((list) => {
-      if (mine !== reads.current || answered !== started) return;
-      setRepos(lay(list));
-    });
-  }, [lay]);
+  // Read the list and lay it under the unsaved edits. A write answered during the read makes it
+  // older than that answer, so it is read again; a newer read that began meanwhile takes over.
+  const readList = useCallback(
+    function again(): Promise<void> {
+      const mine = ++reads.current;
+      const started = answered;
+      return window.infinitary.repos.list().then((list) => {
+        if (mine !== reads.current) return;
+        if (answered !== started) return again();
+        setRepos(lay(list));
+      });
+    },
+    [lay],
+  );
   // Eligible projects expose Automatic even before another computer is added.
   const computers = useWorkComputers();
   const [runsOnError, setRunsOnError] = useState<string | null>(null);
@@ -301,21 +313,28 @@ export function ProjectsTab() {
       serial(repoId, () => window.infinitary.repos.configure(repoId, patch)).then(
         (updated) => {
           done();
-          reads.current += 1;
           const left = { ...refused.current.get(id) };
           for (const key of Object.keys(patch)) delete (left as Record<string, unknown>)[key];
           if (Object.keys(left).length > 0) refused.current.set(id, left);
-          else refused.current.delete(id);
+          else {
+            refused.current.delete(id);
+            setRefusals(({ [id]: _gone, ...rest }) => rest);
+          }
           noteUnsaved();
           setRepos((current) =>
             lay(current.map((repo) => (repo.id === updated.id ? updated : repo))),
           );
           return updated;
         },
-        // The refused edit stays shown and held; the read-back only refreshes what the host has.
-        () => {
+        // The refused edit stays shown and held, with the host's reason, until a save answers or
+        // the person discards it; the read-back only refreshes what the host has.
+        (caught: unknown) => {
           done();
           refused.current.set(id, { ...refused.current.get(id), ...changes });
+          setRefusals((current) => ({
+            ...current,
+            [id]: caught instanceof Error ? caught.message : String(caught),
+          }));
           noteUnsaved();
           return readList().catch(() => undefined);
         },
@@ -342,6 +361,20 @@ export function ProjectsTab() {
         flush(id);
       }, POLICY_BATCH_MS),
     );
+  };
+
+  const retryRefused = (id: string) => {
+    const changes = refused.current.get(id);
+    if (!changes) return;
+    setRefusals(({ [id]: _gone, ...rest }) => rest);
+    patch(id, changes);
+  };
+
+  const discardRefused = (id: string) => {
+    refused.current.delete(id);
+    setRefusals(({ [id]: _gone, ...rest }) => rest);
+    noteUnsaved();
+    void readList().catch(() => undefined);
   };
 
   const open = (next: OpenPage | null, heldBatch: string | null = null) => {
@@ -393,23 +426,49 @@ export function ProjectsTab() {
 
   const chooseRunsOn = (id: string, deviceId: string | null) => {
     setRunsOnError(null);
-    setRepos((current) =>
-      current.map((repo) => (repo.id === id ? { ...repo, runsOn: deviceId } : repo)),
-    );
+    const before = repos.find((repo) => repo.id === id)?.runsOn ?? null;
+    runsOnPending.current.set(id, deviceId);
+    noteUnsaved();
+    setRepos((current) => lay(current));
+    const settle = () => {
+      if (runsOnPending.current.get(id) === deviceId) runsOnPending.current.delete(id);
+      noteUnsaved();
+    };
     void serial(id, () => window.infinitary.devices.runsOn(id, deviceId)).then(
       (updated) => {
-        reads.current += 1;
+        settle();
         setRepos((current) =>
           lay(current.map((repo) => (repo.id === updated.id ? updated : repo))),
         );
       },
       (caught: unknown) => {
+        settle();
         setRunsOnError(caught instanceof Error ? caught.message : String(caught));
+        // Back to the choice it replaced at once; the read refreshes what else the host holds.
+        setRepos((current) =>
+          lay(current.map((repo) => (repo.id === id ? { ...repo, runsOn: before } : repo))),
+        );
         void readList().catch(() => undefined);
       },
     );
   };
 
+  const refusedEdits = Object.entries(refusals).map(([id, message]) => (
+    <div key={id} data-refused-edit={id} style={{ marginBottom: "var(--space-2)" }}>
+      <SettingError
+        error={`${repos.find((repo) => repo.id === id)?.name ?? id}: ${message}`}
+        surface="project-refused"
+      />
+      <div style={{ display: "flex", gap: "var(--space-2)", marginTop: "var(--space-2)" }}>
+        <Button size="sm" variant="secondary" onClick={() => retryRefused(id)}>
+          {m.settingsProjectsFolderSave()}
+        </Button>
+        <Button size="sm" variant="secondary" onClick={() => discardRefused(id)}>
+          {m.settingsAutomationDiscard()}
+        </Button>
+      </div>
+    </div>
+  ));
   const entries = projectEntries(repos, projects);
   const shown = page ? pageEntry(entries, page) : null;
   // A project a card or a panel named (`settingsItem`): its page opens, by
@@ -504,13 +563,24 @@ export function ProjectsTab() {
       // The repository's page is now its new project's, with its tab chosen
       // and the move said in the panel.
       onMoved: (repoId, moved) => {
-        const mine = ++reads.current;
-        const started = answered;
-        void Promise.all([
-          window.infinitary.repos.list(),
-          window.infinitary.projects.list().catch(() => projects),
-        ]).then(([nextRepos, nextProjects]) => {
-          if (mine === reads.current && answered === started) setRepos(lay(nextRepos));
+        // Both lists are read again if a write is answered meanwhile, so the page it opens and
+        // the project it names agree with what the host holds after that write.
+        const readBoth = (): Promise<[RepoView[], ProjectView[]]> => {
+          const mine = ++reads.current;
+          const started = answered;
+          return Promise.all([
+            window.infinitary.repos.list(),
+            window.infinitary.projects.list().catch(() => projects),
+          ]).then(([nextRepos, nextProjects]) =>
+            answered !== started
+              ? readBoth()
+              : mine === reads.current
+                ? [nextRepos, nextProjects]
+                : readBoth(),
+          );
+        };
+        void readBoth().then(([nextRepos, nextProjects]) => {
+          setRepos(lay(nextRepos));
           setProjects(nextProjects);
           open({ project: moved.project.id, repo: repoId });
           setNotice(
@@ -529,6 +599,7 @@ export function ProjectsTab() {
     return (
       // biome-ignore lint/a11y/noStaticElementInteractions: Escape from anywhere on the page goes back to the list.
       <div ref={pagePanel} onKeyDown={onKeyDown} data-settings-draft={unsaved ? "dirty" : "clean"}>
+        {refusedEdits}
         <ProjectPage
           key={shown.entry.project?.id ?? shown.chosen.id}
           entry={shown.entry}
@@ -547,6 +618,7 @@ export function ProjectsTab() {
 
   return (
     <div>
+      {refusedEdits}
       <div
         style={{
           fontSize: "var(--text-xs)",
