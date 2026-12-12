@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "list-new-badge-walks-new-rows",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "In the card list, N new now takes you to the new cards",
+      "body": "In the list view, the N new badge is now a button. Each press, or ⌥⇧⌘], selects the next new row and scrolls it into view, without opening it or marking it read. After the last one the badge goes away and the dots stay.",
+      "noPicture": "The change is a pressable badge whose look is unchanged and whose effect is a row highlight and scroll, which a still picture does not show.",
+      "docsSite": ["cards-and-decisions"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

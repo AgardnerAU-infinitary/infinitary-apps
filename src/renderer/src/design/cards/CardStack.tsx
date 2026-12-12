@@ -223,6 +223,8 @@ export type CardStackProps = {
    * cards stands where the arrows and number are.
    */
   listing?: boolean;
+  /** Draws "N new" as a plain count, as the conversation does; the list's is pressable. */
+  newPlain?: boolean;
 };
 
 export function CardStack({
@@ -246,6 +248,7 @@ export function CardStack({
   envelopeHeight,
   viewSwitch,
   listing = false,
+  newPlain = false,
 }: CardStackProps) {
   const unread = unreadBefore + unreadAfter + Number(unreadCurrent);
   // Once "N new" has shown each new card besides the shown one it goes away,
@@ -364,7 +367,7 @@ export function CardStack({
               >
                 {/* A new card besides the shown one: a press shows it. The shown
                     card alone, its sighting not yet confirmed, is only counted. */}
-                {unreadBefore + unreadAfter > 0 && !listing ? (
+                {unreadBefore + unreadAfter > 0 && !newPlain ? (
                   <NewBadgeButton count={unread} onPress={onNew} keys={newKeys} />
                 ) : (
                   <Badge tone="accent" mono>
