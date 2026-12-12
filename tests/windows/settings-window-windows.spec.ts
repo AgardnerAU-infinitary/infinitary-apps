@@ -124,7 +124,7 @@ async function clickFront(win: DeskWindow, pid: number, page?: Page): Promise<vo
     shown.findIndex((other) => other.hwnd === win.hwnd),
   );
   // The page's own controls along the title strip, in screen pixels: a click on one would operate it.
-  const controls: Array<{ left: number; right: number }> = [];
+  const controls: Array<{ left: number; right: number; top: number; bottom: number }> = [];
   if (page) {
     const origin = clientOrigin(win.hwnd);
     const ratio = await page.evaluate(() => window.devicePixelRatio);
@@ -136,16 +136,23 @@ async function clickFront(win: DeskWindow, pid: number, page?: Page): Promise<vo
       ]
         .map((el) => el.getBoundingClientRect())
         .filter((box) => box.width > 0 && box.top < 48)
-        .map((box) => ({ left: box.left, right: box.right })),
+        .map((box) => ({ left: box.left, right: box.right, top: box.top, bottom: box.bottom })),
     );
     for (const box of boxes)
       controls.push({
         left: origin.x + box.left * ratio - 4,
         right: origin.x + box.right * ratio + 4,
+        top: origin.y + box.top * ratio - 4,
+        bottom: origin.y + box.bottom * ratio + 4,
       });
   }
   let point: { x: number; y: number } | undefined;
-  search: for (const down of [16, 12, 24, 32]) {
+  // Rows from the usual strip centre outwards, then down the whole top bar, so a point exposed
+  // only below the first rows, or beside a control, is still found.
+  const rows = [16, ...Array.from({ length: 24 }, (_, i) => 4 + i * 4)].filter(
+    (row, i, all) => all.indexOf(row) === i,
+  );
+  search: for (const down of rows) {
     // Every other pixel across the whole width, centre first, so a narrow exposed part is still found.
     const xs = Array.from({ length: Math.max(0, Math.floor((width - 2) / 2)) }, (_, i) =>
       Math.round(win.left + 1 + i * 2),
@@ -156,7 +163,9 @@ async function clickFront(win: DeskWindow, pid: number, page?: Page): Promise<vo
         (other) => x >= other.left && x < other.right && y >= other.top && y < other.bottom,
       );
       // The hit test is a process each time, so only a point no window above covers is asked.
-      const onControl = controls.some((box) => x >= box.left && x <= box.right);
+      const onControl = controls.some(
+        (box) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom,
+      );
       if (!covered && !onControl && windowAt(x, y).hwnd === win.hwnd) {
         point = { x, y };
         break search;
@@ -415,6 +424,7 @@ test("on Windows the Settings window comes forward on a second open, closes by C
         // The window API takes whole page pixels, so each amount is a whole number of them: the
         // smallest above the tolerance is one of the candidates, not rounded up to a coarser step.
         const wholePage = (amount: number) => Math.floor(amount / ratio) * ratio;
+        const snap = (value: number) => Math.round(value / ratio) * ratio;
         const smallest = Math.ceil((EDGE + 1) / ratio) * ratio;
         const amounts = [
           ...new Set(
@@ -423,6 +433,7 @@ test("on Windows the Settings window comes forward on a second open, closes by C
               60 * ratio,
               40 * ratio,
               smallest,
+              smallest + ratio,
               room,
               room / 2,
               spare,
@@ -437,10 +448,12 @@ test("on Windows the Settings window comes forward on a second open, closes by C
         const found: Array<{ next: number; length: number; move: number; grow: number }> = [];
         for (const move of [0, ...amounts, ...amounts.map((a) => -a)]) {
           for (const grow of [0, ...amounts, ...amounts.map((a) => -a)]) {
-            const next = start + move;
-            const length = size + grow;
+            // The window takes whole page pixels for origin and size alike, so the target is
+            // snapped to one and the move and growth are what that target really changes.
+            const next = snap(start + move);
+            const length = snap(size + grow);
             if (next >= from && next + length <= to && length >= min)
-              found.push({ next, length, move, grow });
+              found.push({ next, length, move: next - start, grow: length - size });
           }
         }
         return found;
