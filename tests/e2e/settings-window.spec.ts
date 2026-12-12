@@ -18,7 +18,12 @@ import { seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
 import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
 import { refuseNext, settingRow, settingsSection } from "./settings";
-import { closeSettingsWindow, settingsWindowCount, settingsWindowOf } from "./settingsWindow";
+import {
+  closeSettingsWindow,
+  selectedTab,
+  settingsWindowCount,
+  settingsWindowOf,
+} from "./settingsWindow";
 import { showCard, shownCard } from "./stack";
 import {
   commandSearch,
@@ -175,10 +180,6 @@ async function noSectionError(scope: Locator, name: string): Promise<void> {
 }
 
 /** The tab Settings shows selected on a page. */
-async function selectedTab(page: Page): Promise<string | null> {
-  return page.locator("[data-settings-section]").first().getAttribute("data-settings-section");
-}
-
 test("a card's Settings button opens one Settings window beside the card, which stays answerable; the window follows every way in and closes by its own rules", async () => {
   const userDataDir = scratchDir("infinitary-settings-window-");
   seedRunbookCopy(userDataDir, "sequences", "zq-workflows", FIXTURE_RUNBOOK);
@@ -569,8 +570,30 @@ test("a card's Settings button opens one Settings window beside the card, which 
         });
       const before = await settingsWindowId();
       expect(before).not.toBeNull();
+      // Put the window away first, so a gear that does nothing leaves it away.
+      const settingsState = () =>
+        app.evaluate(async ({ BrowserWindow }) => {
+          for (const win of BrowserWindow.getAllWindows()) {
+            const own = await win.webContents.executeJavaScript(
+              'document.documentElement.hasAttribute("data-settings-window")',
+            );
+            if (own) return { minimized: win.isMinimized() };
+          }
+          return null;
+        });
+      await app.evaluate(async ({ BrowserWindow }) => {
+        for (const win of BrowserWindow.getAllWindows()) {
+          const own = await win.webContents.executeJavaScript(
+            'document.documentElement.hasAttribute("data-settings-window")',
+          );
+          if (own) win.minimize();
+        }
+      });
+      await expect.poll(async () => (await settingsState())?.minimized).toBe(true);
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await expect.poll(() => settingsWindowCount(app)).toBe(1);
+      // Every journey's windows stay hidden, so the restore is the observable: showing and focusing are not.
+      await expect.poll(async () => (await settingsState())?.minimized).toBe(false);
       expect(await settingsWindowId()).toBe(before);
       await expect(mainSettings).toHaveCount(0);
     });
@@ -583,6 +606,8 @@ test("a card's Settings button opens one Settings window beside the card, which 
       await settings.keyboard.press("ArrowDown");
       await expect.poll(() => selectedTab(settings)).not.toBe(first);
       const second = await selectedTab(settings);
+      // Focus travels with the selection: the new tab holds it, so the next arrow acts from there.
+      await expect(settings.getByRole("tab", { selected: true })).toBeFocused();
       await settings.keyboard.press("ArrowUp");
       await expect.poll(() => selectedTab(settings)).toBe(first);
       expect(second).not.toBe(first);

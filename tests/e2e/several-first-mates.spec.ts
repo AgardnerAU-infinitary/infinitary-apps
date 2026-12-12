@@ -275,6 +275,8 @@ test("keeps its own first mate beside another computer's, switches by the top li
         "aria-selected",
         "true",
       );
+      await after.evaluate(() => window.infinitary.settingsWindow.close()).catch(() => undefined);
+      await expect.poll(() => settingsWindowCount(mini.app)).toBe(0);
     });
   } finally {
     await mini.close();

@@ -1,0 +1,107 @@
+import { expect, test } from "@playwright/test";
+import { HOST_CARD_PRIORITY } from "../../src/core/orchestrator/hostCards";
+import { CardStore } from "../../src/core/storage/cardStore";
+import { openDatabase } from "../../src/core/storage/db";
+import * as m from "../../src/shared/i18n/messages.generated";
+import { scratchDir } from "../helpers/scratchDirs";
+import { launchApp } from "./launch";
+import { selectedTab, settingsWindowCount, settingsWindowOf } from "./settingsWindow";
+import { showCard, shownCard } from "./stack";
+
+/**
+ * Opens of the Settings window that overlap or meet a failure (docs/settings-window.md, "A reload
+ * or close"): the newer open carries the window, an open that meets a reload settles and the window
+ * is left at a place a person can read, and a card's open the window refuses says so on the card's
+ * own error line and leaves the card ready.
+ */
+const REFUSED_TITLE = "Open a section this home does not offer";
+
+test("overlapping opens end at the newer place, an open that meets a reload settles, and a refused card open keeps its card ready", async () => {
+  const userDataDir = scratchDir("settings-window-opens-");
+  const db = openDatabase(userDataDir);
+  try {
+    new CardStore(db).upsert({
+      id: "secrets-refused",
+      author: "host",
+      priority: HOST_CARD_PRIORITY,
+      title: REFUSED_TITLE,
+      meta: "Secrets",
+      body: "<p>Open Secrets in Settings.</p>",
+      actions: [
+        {
+          id: "open-secrets",
+          label: "Open secrets",
+          variant: "primary",
+          effect: { kind: "open", target: "settings", section: "secrets" },
+        },
+      ],
+      status: "ready",
+      createdAt: Date.now(),
+    });
+  } finally {
+    db.close();
+  }
+  const launched = await launchApp({ userDataDir });
+  try {
+    const { app, page } = launched;
+
+    await test.step("two opens made before the first read leave one window at the newer place, and neither fails", async () => {
+      const answers = await page.evaluate(() =>
+        Promise.allSettled([
+          window.infinitary.settingsWindow.open({ settingsSection: "devices" }),
+          window.infinitary.settingsWindow.open({ settingsSection: "automation" }),
+        ]).then((all) => all.map((one) => one.status)),
+      );
+      expect(answers).toEqual(["fulfilled", "fulfilled"]);
+      const settings = await settingsWindowOf(app);
+      await expect.poll(() => selectedTab(settings)).toBe("automation");
+      expect(await settingsWindowCount(app)).toBe(1);
+    });
+
+    await test.step("an open made as the page reloads settles, and a delivered one is the section drawn", async () => {
+      await app.evaluate(async ({ BrowserWindow }) => {
+        for (const win of BrowserWindow.getAllWindows()) {
+          const own = await win.webContents
+            .executeJavaScript('document.documentElement.hasAttribute("data-settings-window")')
+            .catch(() => false);
+          if (own) win.webContents.reload();
+        }
+      });
+      const outcome = page.evaluate(() =>
+        window.infinitary.settingsWindow.open({ settingsSection: "devices" }).then(
+          () => "fulfilled",
+          () => "rejected",
+        ),
+      );
+      const settled = await outcome;
+      expect(["fulfilled", "rejected"]).toContain(settled);
+      // The reloaded page is unmarked until it loads, so the count is read once it has.
+      await expect.poll(() => settingsWindowCount(app), { timeout: 20_000 }).toBe(1);
+      const settings = await settingsWindowOf(app);
+      // A delivered open is the section drawn; a rejected one claims nothing, and the window still loads.
+      if (settled === "fulfilled")
+        await expect.poll(() => selectedTab(settings), { timeout: 20_000 }).toBe("devices");
+      else await expect(settings.getByRole("tab").first()).toBeVisible({ timeout: 20_000 });
+      await settings
+        .evaluate(() => window.infinitary.settingsWindow.close())
+        .catch(() => undefined);
+      await expect.poll(() => settingsWindowCount(app)).toBe(0);
+    });
+
+    await test.step("a card's open the window refuses says so on the card and leaves it ready", async () => {
+      await showCard(page, REFUSED_TITLE);
+      const card = shownCard(page, REFUSED_TITLE);
+      await card.getByRole("button", { name: "Open secrets", exact: true }).click();
+      await expect(card.getByText(m.cardSettingsWindowFailed())).toBeVisible({ timeout: 30_000 });
+      await expect(card).toBeVisible();
+      const cards = await page.evaluate(() => window.infinitary.cards.list());
+      expect(cards.find((each) => each.id === "secrets-refused")?.status).toBe("ready");
+      // The refused open may leave the window it created, but never at a section it did not draw.
+      expect(await settingsWindowCount(app)).toBeLessThanOrEqual(1);
+      if ((await settingsWindowCount(app)) === 1)
+        expect(await selectedTab(await settingsWindowOf(app))).not.toBe("secrets");
+    });
+  } finally {
+    await launched.close();
+  }
+});

@@ -35,3 +35,8 @@ export async function closeSettingsWindow(app: ElectronApplication, page: Page):
   await page.evaluate(() => window.infinitary.settingsWindow.close()).catch(() => undefined);
   await expect.poll(() => settingsWindowCount(app)).toBe(0);
 }
+
+/** The section the page shows, as its own mark names it. */
+export async function selectedTab(page: Page): Promise<string | null> {
+  return page.locator("[data-settings-section]").first().getAttribute("data-settings-section");
+}
