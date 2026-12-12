@@ -11,9 +11,9 @@ import { fileURLToPath } from "node:url";
  *   JOURNEYS="installed-windows" node scripts/windows-journeys.ts [--checks]   (windows.yml's build job)
  *
  * Plain Node with no install. It writes `journeys=` to $GITHUB_OUTPUT when
- * that is set: the names, one space apart, or empty for every journey. With
+ * that is set: the names, one space apart, or empty for the batch's own journeys. With
  * `--checks` it writes `checks=` instead, the JSON list of journeys the check
- * job runs, each in a job of its own: every journey when none is named. A
+ * job runs, each in a job of its own: the batch's own journeys when none is named. A
  * name that is no such journey fails the run before anything is built.
  */
 

@@ -12,7 +12,6 @@ import { openDevices } from "./deviceFixtures";
 import { launchApp } from "./launch";
 import { ANSWER_PROMPT_MARKER, MOCK_ANSWER_TITLE, startMockProvider } from "./mockProvider";
 import {
-  atStartSection,
   holdsDocumentStamp,
   selectedTab,
   settingsWindowCount,
@@ -111,17 +110,30 @@ async function pick(app: ElectronApplication, page: Page, name: string) {
   await page.keyboard.press("Enter");
 }
 
-/** The first-mate row the Devices section marks as shown: which home the Settings window reads. */
-async function shownHome(settings: Page): Promise<string | null> {
-  return settings.locator("[data-first-mate-shown]").first().getAttribute("data-first-mate-row");
+/** The first-mate row the Devices section marks as shown, with the name it shows: which home the Settings window reads. */
+async function shownHome(settings: Page): Promise<{ id: string | null; name: string | null }> {
+  const row = settings.locator("[data-first-mate-shown]").first();
+  return {
+    id: await row.getAttribute("data-first-mate-row"),
+    name: await row.textContent(),
+  };
 }
 
-/** After a start over the window reads the new home: its Devices section marks another row as shown. */
-async function expectShownHome(settings: Page, before: string | null): Promise<void> {
-  expect(before).not.toBeNull();
+/** After a start over the window is at its first section (General) and its Devices section reads the home now shown, by id and by name. */
+async function expectStartedOver(
+  settings: Page,
+  before: { id: string | null; name: string | null },
+  now: string,
+): Promise<void> {
+  expect(before.id).not.toBeNull();
+  await expect.poll(() => selectedTab(settings)).toBe("general");
   await settings.getByRole("tab", { name: "Devices", exact: true }).click();
   await expect.poll(() => selectedTab(settings)).toBe("devices");
-  await expect.poll(async () => (await shownHome(settings)) ?? before).not.toBe(before);
+  // The row's text starts with the first mate's own name.
+  await expect.poll(async () => (await shownHome(settings)).name?.startsWith(now)).toBe(true);
+  expect((await shownHome(settings)).id).not.toBe(before.id);
+  // Every home's name is listed as a row, and only the shown one is marked.
+  await expect(settings.locator("[data-first-mate-shown]")).toHaveCount(1);
 }
 
 test("keeps its own first mate beside another computer's, switches by the top line's key, and leaves one", async () => {
@@ -202,9 +214,7 @@ test("keeps its own first mate beside another computer's, switches by the top li
       // The same native window holds a new document, and it is at the start section.
       expect(await settingsWindowId(mini.app)).toBe(windowBefore);
       await expect.poll(() => holdsDocumentStamp(after)).toBe(false);
-      await expect.poll(() => atStartSection(after)).toBe(true);
-      await expect.poll(() => selectedTab(after)).not.toBe("devices");
-      await expectShownHome(after, shownBefore);
+      await expectStartedOver(after, shownBefore, "Mac mini");
       await after.evaluate(() => window.infinitary.settingsWindow.close()).catch(() => undefined);
       await expect.poll(() => settingsWindowCount(mini.app)).toBe(0);
       await pick(mini.app, page, "MacBook Pro");
@@ -303,9 +313,7 @@ test("keeps its own first mate beside another computer's, switches by the top li
       const after = await settingsWindowOf(mini.app);
       expect(await settingsWindowId(mini.app)).toBe(removedWindow);
       await expect.poll(() => holdsDocumentStamp(after)).toBe(false);
-      await expect.poll(() => atStartSection(after)).toBe(true);
-      await expect.poll(() => selectedTab(after)).not.toBe("devices");
-      await expectShownHome(after, shownBeforeRemoval);
+      await expectStartedOver(after, shownBeforeRemoval, "Mac mini");
       await after.evaluate(() => window.infinitary.settingsWindow.close()).catch(() => undefined);
       await expect.poll(() => settingsWindowCount(mini.app)).toBe(0);
     });

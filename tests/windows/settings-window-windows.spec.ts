@@ -2,9 +2,11 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { SMALLEST_WINDOW } from "../../src/shared/smallestWindow";
 import { type InstalledApp, launchInstalled } from "../installed/installedApp";
 import {
   clickAt,
+  clientOrigin,
   type DeskWindow,
   frontWindow,
   pressKeys,
@@ -105,14 +107,6 @@ async function windowOf(page: Page, pid: number): Promise<DeskWindow> {
   return near[0] as DeskWindow;
 }
 
-const apart = (a: DeskWindow, b: DeskWindow) =>
-  Math.max(
-    Math.abs(a.left - b.left),
-    Math.abs(a.top - b.top),
-    Math.abs(a.right - b.right),
-    Math.abs(a.bottom - b.bottom),
-  );
-
 /** Brings the window to the front by a real click on its title strip. */
 async function clickFront(win: DeskWindow, pid: number): Promise<void> {
   clickAt((win.left + win.right) / 2, win.top + 16);
@@ -120,115 +114,161 @@ async function clickFront(win: DeskWindow, pid: number): Promise<void> {
   expect(frontWindow().pid).toBe(pid);
 }
 
-test("on Windows the Settings window comes forward on a second open, closes by Ctrl+W and by its Close control, and reopens where it was left", async () => {
-  test.setTimeout(20 * 60_000);
+/** The installed app, started on a data folder of its own so no earlier window's bounds are remembered. */
+async function startInstalled() {
   const [entry] = removalEntries();
   if (!entry) throw new Error("The app is not installed");
   process.env.INFINITARY_INSTALLED_APP = join(dirname(uninstallerOf(entry)), "Infinitary.exe");
-
   const app = await launchInstalled();
-  const pid = app.process.pid ?? 0;
-  const observed: Record<string, unknown> = {};
-  try {
-    const { page } = app;
-    expect((await page.evaluate(() => window.infinitary.app.healthcheck())).platform).toBe("win32");
-    const openAt = (settingsSection: string) =>
+  const { page } = app;
+  expect((await page.evaluate(() => window.infinitary.app.healthcheck())).platform).toBe("win32");
+  return {
+    app,
+    page,
+    pid: app.process.pid ?? 0,
+    openAt: (settingsSection: string) =>
       page.evaluate(
         (section) => window.infinitary.settingsWindow.open({ settingsSection: section }),
         settingsSection,
-      );
+      ),
+    scale: () => page.evaluate(() => window.devicePixelRatio),
+  };
+}
 
-    let first: DeskWindow;
-    const scaleOf = () => page.evaluate(() => window.devicePixelRatio);
-    const closeSettings = async () => {
-      const own = await settingsPage(app);
-      await own.evaluate(() => window.infinitary.settingsWindow.close());
-      await expect.poll(() => settingsPageCount(app)).toBe(0);
-    };
-    /** Puts the main window `side` of the work area at a width that leaves Settings' 960-pixel minimum beside it, or says there is no room. */
-    const arrangeMain = async (side: "left" | "right"): Promise<boolean> => {
-      const main = await windowOf(page, pid);
-      const area = workAreaAt(main.left + 8, main.top + 8);
-      const scale = await scaleOf();
-      const width = 800 * scale;
-      if (area.right - area.left < width + 960 * scale + EDGE * 4) return false;
-      const left = side === "left" ? area.left : area.right - width;
-      await page.evaluate(
-        ([x = 0, y = 0, w = 800, h = 700]) => {
-          window.resizeTo(w, h);
-          window.moveTo(x, y);
-        },
-        [left / scale, area.top / scale, 800, Math.min(700, (area.bottom - area.top) / scale)],
+/** Moves and sizes a page's window in Windows' pixels and waits until Windows reports it there. */
+async function placeWindow(
+  page: Page,
+  pid: number,
+  scale: number,
+  to: { left: number; top: number; width: number; height: number },
+): Promise<DeskWindow> {
+  await page.evaluate(
+    ([x = 0, y = 0, w = 0, h = 0]) => {
+      window.resizeTo(w, h);
+      window.moveTo(x, y);
+    },
+    [to.left / scale, to.top / scale, to.width / scale, to.height / scale],
+  );
+  await expect
+    .poll(async () => {
+      const win = await windowOf(page, pid);
+      return Math.max(
+        Math.abs(win.left - to.left),
+        Math.abs(win.top - to.top),
+        Math.abs(win.right - win.left - to.width),
+        Math.abs(win.bottom - win.top - to.height),
       );
-      await expect
-        .poll(async () => Math.abs((await windowOf(page, pid)).left - left))
-        .toBeLessThanOrEqual(EDGE);
-      return true;
-    };
+    })
+    .toBeLessThanOrEqual(EDGE);
+  return windowOf(page, pid);
+}
 
-    for (const side of ["left", "right"] as const) {
-      await test.step(`opened with the main window at the ${side} edge, it sits on the roomy side`, async () => {
-        const room = await arrangeMain(side);
-        observed[`room-${side}`] = room;
-        if (!room) {
-          test.info().annotations.push({
-            type: `no-room-${side}`,
-            description: "this display is too narrow to fit both windows side by side",
-          });
-          return;
-        }
-        await openAt("devices");
-        const settings = await settingsPage(app);
-        await expect.poll(() => shownWindows([pid]).length).toBe(2);
-        const win = await windowOf(settings, pid);
-        const main = await windowOf(page, pid);
-        if (side === "left") expect(win.left).toBeGreaterThanOrEqual(main.right - EDGE);
-        else expect(win.right).toBeLessThanOrEqual(main.left + EDGE);
-        const area = workAreaAt(win.left + 8, win.top + 8);
-        expect(win.left).toBeGreaterThanOrEqual(area.left - EDGE);
-        expect(win.right).toBeLessThanOrEqual(area.right + EDGE);
-        expect(win.top).toBeGreaterThanOrEqual(area.top - EDGE);
-        expect(win.bottom).toBeLessThanOrEqual(area.bottom + EDGE);
-        observed[`placement-${side}`] = { main, settings: win, area };
-        if (evidence) screenshot(join(evidence, `settings-window-placed-${side}.png`));
-        await closeSettings();
+const inside = (
+  win: DeskWindow,
+  area: { left: number; top: number; right: number; bottom: number },
+) =>
+  win.left >= area.left - EDGE &&
+  win.right <= area.right + EDGE &&
+  win.top >= area.top - EDGE &&
+  win.bottom <= area.bottom + EDGE;
+const overlaps = (a: DeskWindow, b: DeskWindow) =>
+  a.left < b.right - EDGE && b.left < a.right - EDGE && a.top < b.bottom && b.top < a.bottom;
+
+// Each first placement starts its own app process: Settings saves the bounds it closed at, so a
+// second case in one process would measure a reopen.
+for (const side of ["left", "right"] as const) {
+  test(`on Windows Settings opens on the roomy side of a main window at the ${side} edge, or over it when the display has no room`, async () => {
+    test.setTimeout(10 * 60_000);
+    const { app, page, pid, openAt, scale } = await startInstalled();
+    const observed: Record<string, unknown> = {};
+    try {
+      const ratio = await scale();
+      const start = await windowOf(page, pid);
+      const area = workAreaAt(start.left + 8, start.top + 8);
+      const height = Math.min(SMALLEST_WINDOW.height * ratio + 100, area.bottom - area.top);
+      const width = SMALLEST_WINDOW.width * ratio;
+      const main = await placeWindow(page, pid, ratio, {
+        left: side === "left" ? area.left : area.right - width,
+        top: area.top,
+        width,
+        height,
       });
-    }
-
-    await test.step("opened over a main window that fills the display, it still sits on the work area", async () => {
-      await page.evaluate(() => window.moveTo(0, 0));
-      const main = await windowOf(page, pid);
-      const area = workAreaAt(main.left + 8, main.top + 8);
-      await page.evaluate(
-        ([w = 800, h = 700]) => window.resizeTo(w, h),
-        [
-          (area.right - area.left) / (await scaleOf()),
-          (area.bottom - area.top) / (await scaleOf()),
-        ],
-      );
+      // Room is read from where Windows settled the main window, never from the size asked for.
+      const roomOnRight = area.right - main.right;
+      const roomOnLeft = main.left - area.left;
+      const room = side === "left" ? roomOnRight : roomOnLeft;
+      const fits = room >= SMALLEST_WINDOW.width * ratio - EDGE;
       await openAt("devices");
       const settings = await settingsPage(app);
       await expect.poll(() => shownWindows([pid]).length).toBe(2);
-      first = await windowOf(settings, pid);
-      expect(first.left).toBeGreaterThanOrEqual(area.left - EDGE);
-      expect(first.right).toBeLessThanOrEqual(area.right + EDGE);
-      expect(first.top).toBeGreaterThanOrEqual(area.top - EDGE);
-      expect(first.bottom).toBeLessThanOrEqual(area.bottom + EDGE);
-      // With no room beside it the window may overlap the main one but never leave the display.
-      observed.placement = { main: await windowOf(page, pid), settings: first, area };
-      if (evidence) screenshot(join(evidence, "settings-window-placed.png"));
+      const win = await windowOf(settings, pid);
+      expect(inside(win, area)).toBe(true);
+      if (fits) {
+        if (side === "left") expect(win.left).toBeGreaterThanOrEqual(main.right - EDGE);
+        else expect(win.right).toBeLessThanOrEqual(main.left + EDGE);
+      } else {
+        expect(overlaps(win, main)).toBe(true);
+      }
+      observed[`placement-${side}`] = { main, settings: win, area, room, fits };
+      if (evidence) screenshot(join(evidence, `settings-window-placed-${side}.png`));
+    } finally {
+      keep(`settings-window-windows-${side}.json`, JSON.stringify(observed, null, 2));
+      await app.close();
+    }
+  });
+}
+
+test("on Windows Settings opens over a main window that fills the display, still on the work area", async () => {
+  test.setTimeout(10 * 60_000);
+  const { app, page, pid, openAt, scale } = await startInstalled();
+  const observed: Record<string, unknown> = {};
+  try {
+    const ratio = await scale();
+    const start = await windowOf(page, pid);
+    const area = workAreaAt(start.left + 8, start.top + 8);
+    const main = await placeWindow(page, pid, ratio, {
+      left: area.left,
+      top: area.top,
+      width: area.right - area.left,
+      height: area.bottom - area.top,
     });
+    await openAt("devices");
+    const settings = await settingsPage(app);
+    await expect.poll(() => shownWindows([pid]).length).toBe(2);
+    const win = await windowOf(settings, pid);
+    expect(inside(win, area)).toBe(true);
+    expect(overlaps(win, main)).toBe(true);
+    observed.placement = { main, settings: win, area };
+    if (evidence) screenshot(join(evidence, "settings-window-placed.png"));
+  } finally {
+    keep("settings-window-windows-full.json", JSON.stringify(observed, null, 2));
+    await app.close();
+  }
+});
+
+test("on Windows the Settings window comes forward on a second open, closes by Ctrl+W and by its Close control, and reopens where it was left", async () => {
+  test.setTimeout(20 * 60_000);
+  const { app, page, pid, openAt, scale } = await startInstalled();
+  const observed: Record<string, unknown> = {};
+  const closeSettings = async () => {
+    const own = await settingsPage(app);
+    await own.evaluate(() => window.infinitary.settingsWindow.close());
+    await expect.poll(() => settingsPageCount(app)).toBe(0);
+  };
+  try {
+    await openAt("devices");
+    const first = await windowOf(await settingsPage(app), pid);
+    await expect.poll(() => shownWindows([pid]).length).toBe(2);
 
     await test.step("a second open from another place brings the same window in front, at the new section", async () => {
       const main = await windowOf(page, pid);
       await clickFront(main, pid);
-      const before = first;
       await openAt("automation");
       const settings = await settingsPage(app);
-      await expect.poll(() => frontWindow().hwnd).toBe(before.hwnd);
+      await expect.poll(() => frontWindow().hwnd).toBe(first.hwnd);
       expect(await settingsPageCount(app)).toBe(1);
       await expect(settings.locator('[data-settings-section="automation"]')).toBeVisible();
-      observed.foreground = { frontHwnd: frontWindow().hwnd, settingsHwnd: before.hwnd };
+      observed.foreground = { frontHwnd: frontWindow().hwnd, settingsHwnd: first.hwnd };
     });
 
     await test.step("the gear of the main window brings the window forward without drawing Settings there", async () => {
@@ -245,7 +285,8 @@ test("on Windows the Settings window comes forward on a second open, closes by C
       await expect.poll(() => shownWindows([pid]).length).toBe(1);
     });
 
-    await test.step("its own Close control closes it, pressed with a real click", async () => {
+    await test.step("its own Close control closes that window, pressed with a real click, and leaves the main one", async () => {
+      const main = await windowOf(page, pid);
       await openAt("devices");
       const settings = await settingsPage(app);
       const win = await windowOf(settings, pid);
@@ -254,22 +295,21 @@ test("on Windows the Settings window comes forward on a second open, closes by C
         .locator("[data-window-controls]")
         .getByRole("button", { name: m.shellTopBarCloseWindow(), exact: true });
       await expect(close).toHaveCount(1);
-      // Page pixels to screen pixels: the window's outer corner plus the frame around the page.
-      const at = await settings.evaluate(
-        (box) => {
-          const frame = (window.outerWidth - window.innerWidth) / 2;
-          const caption = window.outerHeight - window.innerHeight - frame;
-          return {
-            x: (window.screenX + frame + box.x + box.width / 2) * window.devicePixelRatio,
-            y: (window.screenY + caption + box.y + box.height / 2) * window.devicePixelRatio,
-          };
-        },
-        (await close.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 },
+      await expect(close).toBeVisible();
+      const box = await close.boundingBox();
+      if (!box) throw new Error("The Close control has no box on the page");
+      // Page pixels to screen pixels from this window's own client origin, as Windows maps it.
+      const origin = clientOrigin(win.hwnd);
+      const ratio = await scale();
+      clickAt(
+        origin.x + (box.x + box.width / 2) * ratio,
+        origin.y + (box.y + box.height / 2) * ratio,
       );
-      clickAt(at.x, at.y);
-      await expect.poll(() => settingsPageCount(app), { timeout: 15_000 }).toBe(0);
-      // Only the Settings window went: the main window is still shown and still answers.
-      await expect.poll(() => shownWindows([pid]).length).toBe(1);
+      await expect
+        .poll(() => shownWindows([pid]).some((w) => w.hwnd === win.hwnd), { timeout: 15_000 })
+        .toBe(false);
+      expect(shownWindows([pid]).map((w) => w.hwnd)).toEqual([main.hwnd]);
+      expect(await settingsPageCount(app)).toBe(0);
       expect((await page.evaluate(() => window.infinitary.app.healthcheck())).platform).toBe(
         "win32",
       );
@@ -279,26 +319,50 @@ test("on Windows the Settings window comes forward on a second open, closes by C
       await openAt("devices");
       let settings = await settingsPage(app);
       const original = await windowOf(settings, pid);
-      const scale = await scaleOf();
+      const ratio = await scale();
       const area = workAreaAt(original.left + 8, original.top + 8);
-      const toLeft = original.left + 64 * scale > area.right - 200 * scale;
-      await settings.evaluate(
-        ([dx = 0, dy = 0]) => {
-          window.moveBy(dx, dy);
-          window.resizeBy(48, 40);
-        },
-        [toLeft ? -64 : 64, original.top + 90 * scale > area.bottom - 200 * scale ? -48 : 48],
-      );
-      await expect
-        .poll(async () => apart(await windowOf(settings, pid), original), { timeout: 10_000 })
-        .toBeGreaterThan(EDGE * 2);
-      const moved = await windowOf(settings, pid);
+      const step = 80 * ratio;
+      const minW = SMALLEST_WINDOW.width * ratio;
+      const minH = SMALLEST_WINDOW.height * ratio;
+      const w = original.right - original.left;
+      const h = original.bottom - original.top;
+      // A target the window can really take: inside the work area, at least its minimum, and
+      // different from where it opened in position and in size independently.
+      const pick = (start: number, size: number, from: number, to: number, min: number) => {
+        for (const move of [step, -step]) {
+          for (const grow of [step, -step]) {
+            const next = start + move;
+            const length = size + grow;
+            if (next >= from && next + length <= to && length >= min) return { next, length };
+          }
+        }
+        throw new Error("The work area leaves no room to move and resize the window");
+      };
+      const across = pick(original.left, w, area.left, area.right, minW);
+      const down = pick(original.top, h, area.top, area.bottom, minH);
+      const moved = await placeWindow(settings, pid, ratio, {
+        left: across.next,
+        top: down.next,
+        width: across.length,
+        height: down.length,
+      });
+      const shifted = (a: DeskWindow, b: DeskWindow) =>
+        Math.max(Math.abs(a.left - b.left), Math.abs(a.top - b.top));
+      const resized = (a: DeskWindow, b: DeskWindow) =>
+        Math.max(
+          Math.abs(a.right - a.left - (b.right - b.left)),
+          Math.abs(a.bottom - a.top - (b.bottom - b.top)),
+        );
+      expect(shifted(moved, original)).toBeGreaterThan(EDGE);
+      expect(resized(moved, original)).toBeGreaterThan(EDGE);
       await closeSettings();
       await openAt("devices");
       settings = await settingsPage(app);
       const again = await windowOf(settings, pid);
-      expect(apart(again, moved)).toBeLessThanOrEqual(EDGE);
-      expect(apart(again, original)).toBeGreaterThan(EDGE);
+      expect(shifted(again, moved)).toBeLessThanOrEqual(EDGE);
+      expect(resized(again, moved)).toBeLessThanOrEqual(EDGE);
+      expect(shifted(again, original)).toBeGreaterThan(EDGE);
+      expect(resized(again, original)).toBeGreaterThan(EDGE);
       observed.reopen = { original, moved, again };
       await closeSettings();
     });

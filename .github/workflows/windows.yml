@@ -47,7 +47,7 @@ on:
         type: boolean
         default: false
       journeys:
-        description: The journeys to run, by their file names under tests/windows without .spec.ts, separated by spaces (such as installed-windows); empty runs every journey. A run naming its journeys is a diagnostic and takes the installer an earlier request kept from the same build files (docs/windows.md, "Named journeys")
+        description: The journeys to run, by their file names under tests/windows without .spec.ts, separated by spaces (such as installed-windows); empty runs the journeys a batch and a release check, and a diagnostic such as settings-window-windows runs only when named. A run naming its journeys is a diagnostic and takes the installer an earlier request kept from the same build files (docs/windows.md, "Named journeys")
         required: false
         type: string
         default: ''
@@ -152,7 +152,7 @@ jobs:
       # inputs' key, a batch and a release under its plain name.
       installer: ${{ steps.reuse.outputs.key && format('windows-installer-{0}', steps.reuse.outputs.key) || 'windows-installer' }}
       installer_run: ${{ steps.reuse.outputs.run || github.run_id }}
-      # The journeys the check job runs, one space apart; empty for every one.
+      # The journeys the check job runs, one space apart; empty for the batch's own.
       journeys: ${{ steps.journeys.outputs.journeys }}
       # The same journeys as the JSON list the check job's matrix reads, each
       # a job of its own; every one when the request named none.

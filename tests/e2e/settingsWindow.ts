@@ -72,10 +72,3 @@ export function holdsDocumentStamp(page: Page): Promise<boolean> {
     () => (window as unknown as { __documentStamp?: boolean }).__documentStamp === true,
   );
 }
-
-/** Whether the page's selected tab is its first, which is where a document that starts over lands. */
-export async function atStartSection(page: Page): Promise<boolean> {
-  const tabs = page.getByRole("tab");
-  const first = await tabs.first().getAttribute("aria-selected");
-  return first === "true";
-}

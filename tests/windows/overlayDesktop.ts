@@ -23,6 +23,7 @@ const DESK = `
   using System.Threading;
   public class DeskWindow { public long hwnd; public int pid; public bool visible; public long exStyle; public int left, top, right, bottom; public string className; }
   public class DeskArea { public int left, top, right, bottom; }
+  public class DeskPoint { public int x, y; }
   public static class Desk {
     [StructLayout(LayoutKind.Sequential)] struct Point { public int x, y; }
     [StructLayout(LayoutKind.Sequential)] struct Rect { public int left, top, right, bottom; }
@@ -43,6 +44,7 @@ const DESK = `
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] static extern IntPtr GetWindowLongPtr(IntPtr window, int index);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassNameW(IntPtr window, StringBuilder name, int size);
     [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(Point point);
+    [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr window, ref Point point);
     [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr window, uint flags);
     [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc proc, IntPtr param);
     [DllImport("user32.dll")] static extern IntPtr MonitorFromPoint(Point point, uint flags);
@@ -149,6 +151,12 @@ const DESK = `
       GetMonitorInfoW(MonitorFromPoint(new Point { x = x, y = y }, 2), ref info);
       return new DeskArea { left = info.work.left, top = info.work.top, right = info.work.right, bottom = info.work.bottom };
     }
+    /** The screen position of the window's client area origin, as Windows maps it. */
+    public static DeskPoint ClientOrigin(long window) {
+      var point = new Point { x = 0, y = 0 };
+      ClientToScreen(new IntPtr(window), ref point);
+      return new DeskPoint { x = point.x, y = point.y };
+    }
     public static int NotificationState() { int state; SHQueryUserNotificationState(out state); return state; }
   }
 '@
@@ -172,6 +180,7 @@ export type DeskWindow = {
   readonly bottom: number;
   readonly className: string;
 };
+export type DeskPoint = { x: number; y: number };
 export type DeskArea = { left: number; top: number; right: number; bottom: number };
 
 /** `WS_EX_TOPMOST`, `WS_EX_TOOLWINDOW` and `WS_EX_APPWINDOW`, from WinUser.h. */
@@ -238,6 +247,10 @@ export function workAreaAt(x: number, y: number): DeskArea {
     DESK_X: String(Math.round(x)),
     DESK_Y: String(Math.round(y)),
   });
+}
+/** Where the window's drawn page starts on the screen, in the screen's own pixels. */
+export function clientOrigin(hwnd: number): DeskPoint {
+  return desk("[Desk]::ClientOrigin([int64]$env:DESK_HWND)", { DESK_HWND: String(hwnd) });
 }
 /** Windows' notification state (`SHQueryUserNotificationState`): 3 while a program holds exclusive full screen. */
 export function notificationState(): number {

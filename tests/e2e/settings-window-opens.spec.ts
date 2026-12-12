@@ -168,7 +168,7 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
   try {
     const { app, page } = launched;
 
-    await test.step("two opens made while the window is still loading leave one window at the newer place, and the older one's click never runs", async () => {
+    await test.step("two opens made while the window is still loading leave one window at the newer place, and the older one never reaches the page", async () => {
       const opens = await watchHost(app, "inf:settings-window:open");
       const folderClicks = await watchHost(app, "inf:app:open-runbook-folder", true);
       const gate = await holdSettingsLoads(app, await mainWebContentsId(app));
@@ -191,7 +191,9 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
       const settings = await settingsWindowOf(app);
       await expect.poll(() => selectedTab(settings)).toBe("automation");
       expect(await settingsWindowCount(app)).toBe(1);
-      // Runbooks draws its folder button now, so a click left queued by the older open would run.
+      // The host replaced the older open before the page read it, so this shows cold supersession
+      // only; a click already queued in a warm page is retired in settingsArrival.test.ts. Runbooks
+      // draws its folder button now, so a click the older open still delivered would run.
       await page.evaluate(() =>
         window.infinitary.settingsWindow.open({ settingsSection: "runbooks" }),
       );
@@ -263,38 +265,39 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
       });
       await expect.poll(() => gate.held()).toBeGreaterThan(0);
       await card.getByRole("button", { name: "Open devices", exact: true }).click();
-      // The press has reached the host, as an answer to the card and as a request to the window,
+      // The press reaches the host as this card's own action, and as a request to the window,
       // while the page it goes to is still held.
       await expect.poll(acts).toBe(1);
+      const pressed = (await acts.args()) as Array<[string, string, string]>;
+      const [cardId, actionId, source] = pressed[0] ?? [];
+      expect([cardId, actionId]).toEqual(["devices-open", "open-devices"]);
+      expect(source).toBe("chrome");
       await expect.poll(opens).toBeGreaterThan(0);
-      // Whatever the press sends the window names the section the card's button names, and no row.
-      const sent = (await opens.args()) as Array<[{ settingsSection?: string }]>;
-      expect(new Set(sent.map(([arrival]) => arrival.settingsSection))).toEqual(
-        new Set(["devices"]),
-      );
       expect(await gate.held()).toBeGreaterThan(0);
       await gate.release();
       const failed = card.getByText(m.cardSettingsWindowFailed());
-      await expect
-        .poll(
-          async () => {
-            if (await failed.isVisible()) return "refused";
-            if ((await settingsWindowCount(app)) !== 1) return "pending";
-            return (await selectedTab(await settingsWindowOf(app))) === "devices"
-              ? "drawn"
-              : "pending";
-          },
-          { timeout: 30_000 },
-        )
-        .not.toBe("pending");
-      const outcome = (await failed.isVisible()) ? "refused" : "drawn";
+      const outcomeOf = async () => {
+        if (await failed.isVisible()) return "refused";
+        if ((await settingsWindowCount(app)) !== 1) return "pending";
+        return (await selectedTab(await settingsWindowOf(app))) === "devices" ? "drawn" : "pending";
+      };
+      await expect.poll(outcomeOf, { timeout: 30_000 }).not.toBe("pending");
+      const outcome = await outcomeOf();
       test.info().annotations.push({
         type: "card-press-held-reload",
         description: `outcome=${outcome} settledAfterMs=${Date.now() - issued}`,
       });
+      // Every request the press made, across the whole outcome, names the section and nothing else.
+      const sent = (await opens.args()) as Array<[Record<string, unknown>]>;
+      expect(sent.length).toBeGreaterThan(0);
+      for (const [arrival] of sent) expect(arrival).toEqual({ settingsSection: "devices" });
       if (outcome === "drawn") expect(await settingsWindowId(app)).toBe(windowId);
+      // The card is still the one on the stack, ready, and its button answers again.
+      await expect(card.getByRole("button", { name: "Open devices", exact: true })).toBeEnabled();
       const cards = await page.evaluate(() => window.infinitary.cards.list());
       expect(cards.find((each) => each.id === "devices-open")?.status).toBe("ready");
+      // The host took no second answer for this card.
+      expect(await acts()).toBe(1);
       await closeSettingsWindow(app, await settingsWindowOf(app));
     });
 
