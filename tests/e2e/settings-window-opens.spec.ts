@@ -59,6 +59,7 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
     });
 
     await test.step("an open made as the page reloads settles, and a delivered one is the section drawn", async () => {
+      const issued = Date.now();
       await app.evaluate(async ({ BrowserWindow }) => {
         for (const win of BrowserWindow.getAllWindows()) {
           const own = await win.webContents
@@ -67,13 +68,13 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
           if (own) win.webContents.reload();
         }
       });
-      const outcome = page.evaluate(() =>
+      const settled = await page.evaluate(() =>
         window.infinitary.settingsWindow.open({ settingsSection: "devices" }).then(
           () => "fulfilled",
           () => "rejected",
         ),
       );
-      const settled = await outcome;
+      const settledAfterMs = Date.now() - issued;
       expect(["fulfilled", "rejected"]).toContain(settled);
       // The reloaded page is unmarked until it loads, so the count is read once it has.
       await expect.poll(() => settingsWindowCount(app), { timeout: 20_000 }).toBe(1);
@@ -82,9 +83,46 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
       if (settled === "fulfilled")
         await expect.poll(() => selectedTab(settings), { timeout: 20_000 }).toBe("devices");
       else await expect(settings.getByRole("tab").first()).toBeVisible({ timeout: 20_000 });
+      // Which outcome the race produced, and how long after the reload it came, is recorded with the run.
+      test.info().annotations.push({
+        type: "reload-open",
+        description: `outcome=${settled} settledAfterMs=${settledAfterMs}`,
+      });
       await settings
         .evaluate(() => window.infinitary.settingsWindow.close())
         .catch(() => undefined);
+      await expect.poll(() => settingsWindowCount(app)).toBe(0);
+    });
+
+    await test.step("a card's open the window refuses while the page reloads still says so on the card", async () => {
+      await page.evaluate(() =>
+        window.infinitary.settingsWindow.open({ settingsSection: "devices" }),
+      );
+      await settingsWindowOf(app);
+      await showCard(page, REFUSED_TITLE);
+      const card = shownCard(page, REFUSED_TITLE);
+      const issued = Date.now();
+      await app.evaluate(async ({ BrowserWindow }) => {
+        for (const win of BrowserWindow.getAllWindows()) {
+          const own = await win.webContents
+            .executeJavaScript('document.documentElement.hasAttribute("data-settings-window")')
+            .catch(() => false);
+          if (own) win.webContents.reload();
+        }
+      });
+      await card.getByRole("button", { name: "Open secrets", exact: true }).click();
+      await expect(card.getByText(m.cardSettingsWindowFailed())).toBeVisible({ timeout: 30_000 });
+      test.info().annotations.push({
+        type: "refusal-during-reload",
+        description: `cardErrorShownAfterMs=${Date.now() - issued}`,
+      });
+      const cards = await page.evaluate(() => window.infinitary.cards.list());
+      expect(cards.find((each) => each.id === "secrets-refused")?.status).toBe("ready");
+      await expect.poll(() => settingsWindowCount(app), { timeout: 20_000 }).toBeLessThanOrEqual(1);
+      if ((await settingsWindowCount(app)) === 1)
+        await settingsWindowOf(app).then((w) =>
+          w.evaluate(() => window.infinitary.settingsWindow.close()).catch(() => undefined),
+        );
       await expect.poll(() => settingsWindowCount(app)).toBe(0);
     });
 
