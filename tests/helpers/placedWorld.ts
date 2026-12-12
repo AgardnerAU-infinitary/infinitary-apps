@@ -9,7 +9,7 @@ import { STARTER_SLOTS } from "@shared/modelSlots";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { ComputerForges } from "@shared/signIns";
 import { type PlacedSpec, placedTaskFolders } from "@shared/work";
-import { afterAll, afterEach, beforeAll, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, TestRunner, vi } from "vitest";
 import { DevicePairing } from "../../src/core/devices/pairing";
 import { createForgeResolver, type Forge } from "../../src/core/forge";
 import type { ComputerAccounts } from "../../src/core/helper/accounts";
@@ -121,9 +121,19 @@ export async function stopPlacedModel(): Promise<void> {
   await api.close();
 }
 
-/** As long as `expect.poll` waits, so a browser test's trace can build this world in its Node process. */
+/**
+ * Waits until `holds` as long as `expect.poll` waits. In a test, `vi.waitFor`
+ * gives it the test's budget on the worker's load clock (`waitWindow.ts`), so
+ * a runner too busy to schedule the worker never ends the wait. A browser
+ * test's trace builds this world in its command process, outside any test,
+ * where `expect.poll` refuses to run: there vitest's one second counts on that
+ * process's load clock (`traceWait.ts`).
+ */
 function until(holds: () => boolean, what: string): Promise<void> {
-  return untilHolds(holds, what, 1_000, 50);
+  if (!TestRunner.getCurrentTest()) return untilHolds(holds, what, 1_000, 50);
+  return vi.waitFor(() => {
+    if (!holds()) throw new Error(`Timed out waiting for ${what}`);
+  });
 }
 
 /** What the model does on one request: call tools, answer, or answer once a test lets it. */
