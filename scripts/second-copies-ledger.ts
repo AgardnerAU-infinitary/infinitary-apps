@@ -525,6 +525,7 @@ export const LEDGER: Ledger = {
         "src/core/connection/connection.ts": [stands("owns", OWN_POLICY, 1)],
         "src/core/dispatcher.ts": [stands("owns", SETTINGS_ROWS, 2), stands("owns", OWN_POLICY, 1)],
         "src/core/dispatcher/browserHandlers.ts": [stands("owns", OWN_POLICY, 1)],
+        "src/core/hooks/openHomeHooks.ts": [stands("owns", OWN_POLICY, 1)],
         "src/core/index.ts": [stands("owns", OWN_POLICY, 1)],
         "src/core/integrations/homeIntegrations.ts": [stands("owns", OWN_POLICY, 1)],
         "src/core/policy/localYesWiring.ts": [

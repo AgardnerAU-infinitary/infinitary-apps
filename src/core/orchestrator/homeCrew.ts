@@ -312,7 +312,7 @@ export function startHomeCrew({
     actionGate: (taskId, machineId, action, signal, approval) =>
       actionGate.decide(taskId, machineId, action, signal, approval),
     hooks: {
-      runsFor: (projectId) => homeHooks.runsFor(projectId),
+      runsFor: (projectId, policy) => homeHooks.runsFor(projectId, policy),
       copies: () => homeHooks.copies(),
     },
     ...(webSearch ? { webSearch } : {}),

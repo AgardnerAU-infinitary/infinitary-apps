@@ -35,6 +35,7 @@ export async function runHook(
   input: Record<string, unknown>,
   context: HookRunContext,
 ): Promise<HookEnd> {
+  if (hook.refuse !== undefined) return { ran: false, why: "start", detail: hook.refuse };
   const root = context.copies;
   const missing: string[] = [];
   const line = runLine(

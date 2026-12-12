@@ -5073,6 +5073,8 @@
 "settingsHooksFileUnreadable" = "Não foi possível ler este arquivo.";
 "settingsHooksFoundIn" = "%2$@, em %1$@";
 "settingsHooksHideFile" = "Ocultar";
+"settingsHooksIfIgnored" = "O Infinitary não lê a regra if dele, %1$@, então ele roda em cada chamada que o matcher cobre.";
+"settingsHooksManagedOnly" = "Sua organização executa só os próprios hooks, então os seus e os dos seus projetos estão desativados.";
 "settingsHooksNone" = "Nenhum hook encontrado nas suas configurações de usuário do Claude Code nem nas configurações .claude dos seus projetos.";
 "settingsHooksNotRunEvent" = "O Infinitary só executa hooks antes e depois de uma chamada.";
 "settingsHooksNotRunLargeFile" = "O comando dele indica um arquivo com mais de 1 MiB, do qual o Infinitary não guarda cópia.";
@@ -5083,6 +5085,17 @@
 "settingsHooksNotRunTooMany" = "O Infinitary executa no máximo 64 hooks.";
 "settingsHooksNotRunType" = "O Infinitary só executa hooks de comando.";
 "settingsHooksNotRunWorkingCopyFile" = "O comando dele indica um arquivo do projeto do qual o Infinitary não pode guardar cópia, então a cópia de trabalho de um tripulante decidiria o que roda.";
+"settingsHooksOrganization" = "Definidos pela sua organização";
+"settingsHooksOrganizationClaudeNote" = "Em um tripulante do Claude, um hook que as configurações gerenciadas do próprio Claude Code também têm fica a cargo do Claude Code: ele responde a esse hook pelas próprias regras, executa-o junto com os seus hooks e não escreve nenhuma linha na linha do tempo da tarefa.";
+"settingsHooksOrganizationNote" = "Eles são executados antes dos seus próprios hooks em cada chamada de um tripulante, com Hooks ativado ou não. Só a sua organização pode alterá-los.";
+"settingsHooksOrganizationRuns" = "Executa";
+"settingsHooksOrganizationStops" = "Para toda chamada";
+"settingsHooksProblemArgs" = "Ele indica argumentos separados do comando, então para toda chamada que cobre.";
+"settingsHooksProblemMatcher" = "O matcher dele não é um padrão que o Infinitary consiga ler, então ele para toda chamada.";
+"settingsHooksProblemNoCommand" = "Ele não indica nenhum comando, então para toda chamada que cobre.";
+"settingsHooksProblemNotAbsolute" = "Um programa ou script que ele executa não é um caminho absoluto, então ele para toda chamada que cobre.";
+"settingsHooksProblemTimeout" = "O limite de tempo dele não está entre 1 segundo e 10 minutos, então ele para toda chamada que cobre.";
+"settingsHooksProblemWorkingCopy" = "Ele executa um arquivo da pasta do projeto, então para toda chamada que cobre.";
 "settingsHooksReadFile" = "Ler";
 "settingsHooksRefusedCannotRun" = "Esse hook não pode ser executado.";
 "settingsHooksRefusedChanged" = "Esse hook mudou desde que a lista foi lida. Leia-a de novo e depois ative-o.";
@@ -5411,6 +5424,8 @@
 "settingsPolicyDiagnosticsOff" = "Desativado. O Infinitary não envia diagnóstico deste computador nem dos telefones pareados a ele.";
 "settingsPolicyFrom" = "De %1$@";
 "settingsPolicyHeading" = "Definido pela sua organização";
+"settingsPolicyHooks" = "Hooks da organização";
+"settingsPolicyHooksRun" = "Eles são executados antes ou depois de cada chamada de um tripulante, antes dos seus próprios hooks. Ajustes, Geral lista cada um. No Claude, um que as configurações gerenciadas do próprio Claude Code também têm é executado pelas regras do Claude Code.";
 "settingsPolicyIntro" = "Sua organização gerencia estes ajustes neste computador. Eles não podem ser alterados aqui.";
 "settingsPolicyLimited" = "Limitado";
 "settingsPolicyListAllowedNone" = "Nada é permitido.";
@@ -5426,6 +5441,8 @@
 "settingsPolicyLockedOn" = "Ativado";
 "settingsPolicyLoopbackMcp" = "Servidores MCP neste computador";
 "settingsPolicyLoopbackMcpLimited" = "Limitado. Um servidor MCP neste computador só é alcançado em localhost ou 127.0.0.1, com uma porta de 1024 a 65535.";
+"settingsPolicyManagedHooksOnly" = "Seus próprios hooks";
+"settingsPolicyManagedHooksOnlyOff" = "Só os hooks da sua organização são executados. Seus próprios hooks e os dos seus projetos estão desativados.";
 "settingsPolicyOff" = "Desativado";
 "settingsPolicyOn" = "Permitido";
 "settingsPolicyPersonal" = "Instruções e habilidades globais";

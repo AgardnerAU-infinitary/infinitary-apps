@@ -417,12 +417,16 @@ export type CrewSupervisorOptions = {
     approval?: import("@shared/approvalMode").CrewApproval,
   ) => Promise<import("@shared/actionGate").GateVerdict>;
   /**
-   * The person's turned-on hooks for a task of this project, none while
-   * Hooks is off, and the folder of their kept copies on this Mac
+   * The hooks a task of this project runs under its effective policy -
+   * the organization's, then the person's turned-on hooks, none of those
+   * while Hooks is off - and the folder of the kept copies on this Mac
    * (docs/hooks.md).
    */
   hooks?: {
-    runsFor: (projectId: string | null) => import("@shared/hooks").HookRun[];
+    runsFor: (
+      projectId: string | null,
+      policy?: import("@shared/managedPolicy").EffectivePolicy,
+    ) => import("@shared/hooks").HookRun[];
     copies: () => string;
   };
   /** The app's routed web search, from the Web search list (docs/web-search.md). */

@@ -211,6 +211,7 @@ export class CrewToolHooks {
               runs: () =>
                 this.core.options.hooks?.runsFor(
                   this.core.options.tasks.get(task.id)?.repoId ?? null,
+                  this.core.options.policyOf?.(task.id),
                 ) ?? [],
               context: { copies: this.core.options.hooks.copies(), owner: task.id },
             },

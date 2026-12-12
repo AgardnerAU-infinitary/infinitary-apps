@@ -42,6 +42,7 @@ import {
 } from "./claudeEvents";
 import { canonicalClaudeModelId } from "./claudeModelCatalog";
 import { claudeModelName } from "./claudeModels";
+import { clientRunsOnce } from "./claudeOrganizationHooks";
 import {
   type ClaudeModePolicy,
   type ClaudeModeRole,
@@ -800,6 +801,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
                     ? {
                         hooks: {
                           ...this.spec.hooks,
+                          runs: clientRunsOnce(this.spec.hooks.runs, policy.clientHooks),
                           sessionId: () => this.sessionId,
                           transcriptPath: () => this.recordPath(),
                         },

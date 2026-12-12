@@ -5687,6 +5687,8 @@
     <string name="settingsHooksFileUnreadable">このファイルを読めませんでした。</string>
     <string name="settingsHooksFoundIn">%2$s（%1$s）</string>
     <string name="settingsHooksHideFile">隠す</string>
+    <string name="settingsHooksIfIgnored">Infinitary はこのフックの if ルール（%1$s）を読まないため、matcher が対象とするすべての呼び出しで実行されます。</string>
+    <string name="settingsHooksManagedOnly">組織は自身のフックだけを実行するため、自分のフックとプロジェクトのフックはオフです。</string>
     <string name="settingsHooksNone">Claude Code のユーザー設定にも、プロジェクトの .claude の設定にもフックが見つかりません。</string>
     <string name="settingsHooksNotRunEvent">Infinitary が実行するのは、呼び出しの前後のフックだけです。</string>
     <string name="settingsHooksNotRunLargeFile">コマンドが 1 MiB を超えるファイルを指定しています。Infinitary はそのコピーを保持しません。</string>
@@ -5697,6 +5699,17 @@
     <string name="settingsHooksNotRunTooMany">Infinitary が実行するフックは最大64個です。</string>
     <string name="settingsHooksNotRunType">Infinitary が実行するのはコマンドフックだけです。</string>
     <string name="settingsHooksNotRunWorkingCopyFile">コマンドが Infinitary がコピーを保持できないプロジェクトのファイルを指定しているため、クルーの作業コピーが実行内容を決めてしまいます。</string>
+    <string name="settingsHooksOrganization">組織による設定</string>
+    <string name="settingsHooksOrganizationClaudeNote">Claude の乗組員では、Claude Code 自身の管理設定にも含まれるフックは Claude Code に任されます。Claude Code は独自のルールでそのフックに応答し、自分のフックと並行して実行し、タスクのタイムラインには何も書きません。</string>
+    <string name="settingsHooksOrganizationNote">フックがオンかどうかにかかわらず、乗組員の呼び出しのたびに自分のフックより先に実行されます。変更できるのは組織だけです。</string>
+    <string name="settingsHooksOrganizationRuns">実行</string>
+    <string name="settingsHooksOrganizationStops">すべての呼び出しを停止</string>
+    <string name="settingsHooksProblemArgs">コマンドとは別に引数が指定されているため、対象のすべての呼び出しを停止します。</string>
+    <string name="settingsHooksProblemMatcher">マッチャーが Infinitary の読み取れるパターンではないため、すべての呼び出しを停止します。</string>
+    <string name="settingsHooksProblemNoCommand">コマンドが指定されていないため、対象のすべての呼び出しを停止します。</string>
+    <string name="settingsHooksProblemNotAbsolute">実行するプログラムかスクリプトが絶対パスではないため、対象のすべての呼び出しを停止します。</string>
+    <string name="settingsHooksProblemTimeout">制限時間が 1 秒から 10 分の範囲にないため、対象のすべての呼び出しを停止します。</string>
+    <string name="settingsHooksProblemWorkingCopy">プロジェクトのフォルダにあるファイルを実行するため、対象のすべての呼び出しを停止します。</string>
     <string name="settingsHooksReadFile">読む</string>
     <string name="settingsHooksRefusedCannotRun">そのフックは実行できません。</string>
     <string name="settingsHooksRefusedChanged">一覧を読み込んだ後で、そのフックが変更されました。もう一度読み込んでから、オンにしてください。</string>
@@ -6031,6 +6044,8 @@
     <string name="settingsPolicyDiagnosticsOff">オフ。Infinitary はこのコンピューターからも、ペアリングした電話からも診断を送りません。</string>
     <string name="settingsPolicyFrom">%1$s から</string>
     <string name="settingsPolicyHeading">組織による設定</string>
+    <string name="settingsPolicyHooks">組織のフック</string>
+    <string name="settingsPolicyHooksRun">乗組員の呼び出しの前後に、自分のフックより先に実行されます。設定の「一般」にそれぞれが表示されます。 Claude では、Claude Code 自身の管理設定にも含まれるフックは、代わりに Claude Code のルールで実行されます。</string>
     <string name="settingsPolicyIntro">このコンピューターでは、これらの設定を組織が管理しています。ここでは変更できません。</string>
     <string name="settingsPolicyLimited">制限中</string>
     <string name="settingsPolicyListAllowedNone">何も許可されていません。</string>
@@ -6046,6 +6061,8 @@
     <string name="settingsPolicyLockedOn">オン</string>
     <string name="settingsPolicyLoopbackMcp">このコンピューター上の MCP サーバー</string>
     <string name="settingsPolicyLoopbackMcpLimited">制限中。このコンピューター上の MCP サーバーには、localhost または 127.0.0.1 の 1024 から 65535 までのポートでしか接続しません。</string>
+    <string name="settingsPolicyManagedHooksOnly">自分のフック</string>
+    <string name="settingsPolicyManagedHooksOnlyOff">組織のフックだけが実行されます。自分のフックとプロジェクトのフックはオフです。</string>
     <string name="settingsPolicyOff">オフ</string>
     <string name="settingsPolicyOn">許可</string>
     <string name="settingsPolicyPersonal">全体の指示とスキル</string>

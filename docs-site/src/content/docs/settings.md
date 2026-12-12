@@ -51,6 +51,9 @@ See [Your other computers](/your-other-computers/).
   None runs until you press its **Turn on**, and a hook can stop a call or fail its result.
   If a hook's command or files change later, it shows **Changed**, and the version you turned on keeps running until you press **Turn on again**.
   Each file a command runs has a **Read** button that shows its text, and the row says hooks run on the computer that runs the crewmate, in its working copy.
+  On a computer your organization manages, its hooks list first under **Set by your organization**, with where each was set; they run before yours on every model, whether or not Hooks is on, and you cannot change them.
+  On a Claude crewmate, a hook that Claude Code's own managed settings also hold is left to Claude Code, which answers it by its own rules and runs it beside yours.
+  If your organization runs only its own hooks, Hooks shows **Off** with where that was set, and yours stay off.
 - **Dictation** lets you press or hold a key to talk instead of typing, turned into words on your computer.
   Off leaves the key and the microphone to other apps.
   See [The first mate](/the-first-mate/#talk-instead-of-typing).

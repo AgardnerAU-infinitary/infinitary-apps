@@ -18,7 +18,55 @@ export type ClaudeModePolicy = {
   autoOff: boolean;
   /** `allowManagedPermissionRulesOnly: true`: the app's own allow rule is ignored. */
   managedRulesOnly: boolean;
+  /**
+   * The command hooks the managed tier itself runs in every session, by
+   * `clientHookKey`; none when it sets `disableAllHooks`. An organization's
+   * hook Infinitary would run as well is left to the client, so it runs once.
+   */
+  clientHooks?: readonly string[];
 };
+
+/** One command hook as the managed tier and an organization's policy both name it. */
+export function clientHookKey(event: string, matcher: string, command: string): string {
+  return JSON.stringify([event, matcher, command.trim()]);
+}
+
+/**
+ * The managed tier's command hooks, as the client runs them (read from the
+ * 0.3.234 SDK's client): its `disableAllHooks: true` runs none of them, and
+ * otherwise each runs in every session whatever the session's own settings
+ * say, `disableAllHooks` included. Only one that stops every call its
+ * matcher covers counts, so the app never leaves out a hook the client
+ * would not stop a call with.
+ */
+function managedHooks(settings: Record<string, unknown>): string[] {
+  if (settings.disableAllHooks === true) return [];
+  const hooks = settings.hooks;
+  if (!hooks || typeof hooks !== "object") return [];
+  const keys: string[] = [];
+  for (const [event, groups] of Object.entries(hooks as Record<string, unknown>)) {
+    if (!Array.isArray(groups)) continue;
+    for (const group of groups) {
+      if (!group || typeof group !== "object") continue;
+      const { matcher, hooks: list } = group as { matcher?: unknown; hooks?: unknown };
+      if (!Array.isArray(list)) continue;
+      for (const hook of list) {
+        if (!hook || typeof hook !== "object") continue;
+        const { type, command, ...rest } = hook as Record<string, unknown>;
+        // The client waits on one of these for only some calls, or none: it runs in the
+        // background (async, asyncRewake), once, or only on calls its `if` rule names.
+        const partial =
+          rest.async === true ||
+          rest.asyncRewake === true ||
+          rest.once === true ||
+          rest.if !== undefined;
+        if (type === "command" && typeof command === "string" && !partial)
+          keys.push(clientHookKey(event, typeof matcher === "string" ? matcher : "", command));
+      }
+    }
+  }
+  return keys;
+}
 
 export const OPEN_CLAUDE_MODE_POLICY: ClaudeModePolicy = {
   bypassOff: false,
@@ -37,7 +85,7 @@ export type ClaudeRequestedMode = "bypassPermissions" | "auto" | "default";
 export type ClaudeModeRole = "crew" | "app-tools";
 
 /**
- * The three keys from the effective managed tier (`resolveSettings` with no
+ * The keys from the effective managed tier (`resolveSettings` with no
  * filesystem source, so only the policy tier is merged). The client turns a
  * mode off only on the exact value `"disable"` (read from the 0.3.234 SDK's
  * client), so any other value leaves it on, as in the client.
@@ -51,6 +99,7 @@ export function claudeModePolicy(effective: Settings | undefined): ClaudeModePol
     bypassOff: permissions.disableBypassPermissionsMode === "disable",
     autoOff: permissions.disableAutoMode === "disable" || settings.disableAutoMode === "disable",
     managedRulesOnly: settings.allowManagedPermissionRulesOnly === true,
+    clientHooks: managedHooks(settings),
   };
 }
 

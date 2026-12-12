@@ -6299,6 +6299,8 @@
     <string name="settingsHooksFileUnreadable">Не удалось прочитать этот файл.</string>
     <string name="settingsHooksFoundIn">%2$s, в файле %1$s</string>
     <string name="settingsHooksHideFile">Скрыть</string>
+    <string name="settingsHooksIfIgnored">Infinitary не читает его правило if (%1$s), поэтому он запускается при каждом вызове, который охватывает его matcher.</string>
+    <string name="settingsHooksManagedOnly">Ваша организация запускает только свои хуки, поэтому ваши хуки и хуки ваших проектов выключены.</string>
     <string name="settingsHooksNone">В ваших пользовательских настройках Claude Code и в настройках .claude ваших проектов хуков не найдено.</string>
     <string name="settingsHooksNotRunEvent">Infinitary запускает только хуки до и после вызова.</string>
     <string name="settingsHooksNotRunLargeFile">Его команда называет файл больше 1 МиБ, копию которого Infinitary не хранит.</string>
@@ -6309,6 +6311,17 @@
     <string name="settingsHooksNotRunTooMany">Infinitary запускает не больше 64 хуков.</string>
     <string name="settingsHooksNotRunType">Infinitary запускает только командные хуки.</string>
     <string name="settingsHooksNotRunWorkingCopyFile">Его команда называет файл проекта, копию которого Infinitary не может сохранить, поэтому то, что запустится, решала бы рабочая копия члена экипажа.</string>
+    <string name="settingsHooksOrganization">Задано вашей организацией</string>
+    <string name="settingsHooksOrganizationClaudeNote">У члена экипажа на Claude хук, который есть и в управляемых настройках самого Claude Code, остаётся за Claude Code: он отвечает на него по своим правилам, запускает его рядом с вашими хуками и не пишет ни строки в хронологию задачи.</string>
+    <string name="settingsHooksOrganizationNote">Они запускаются раньше ваших собственных хуков при каждом вызове члена экипажа, включены хуки или нет. Изменить их может только ваша организация.</string>
+    <string name="settingsHooksOrganizationRuns">Запускается</string>
+    <string name="settingsHooksOrganizationStops">Останавливает каждый вызов</string>
+    <string name="settingsHooksProblemArgs">В нём указаны аргументы отдельно от команды, поэтому он останавливает каждый вызов, который охватывает.</string>
+    <string name="settingsHooksProblemMatcher">Его матчер — не шаблон, который Infinitary умеет читать, поэтому он останавливает каждый вызов.</string>
+    <string name="settingsHooksProblemNoCommand">В нём не указана команда, поэтому он останавливает каждый вызов, который охватывает.</string>
+    <string name="settingsHooksProblemNotAbsolute">Программа или скрипт, который он запускает, указаны не абсолютным путём, поэтому он останавливает каждый вызов, который охватывает.</string>
+    <string name="settingsHooksProblemTimeout">Его ограничение по времени не от 1 секунды до 10 минут, поэтому он останавливает каждый вызов, который охватывает.</string>
+    <string name="settingsHooksProblemWorkingCopy">Он запускает файл из папки проекта, поэтому останавливает каждый вызов, который охватывает.</string>
     <string name="settingsHooksReadFile">Прочитать</string>
     <string name="settingsHooksRefusedCannotRun">Этот хук не может работать.</string>
     <string name="settingsHooksRefusedChanged">Этот хук изменился после того, как был прочитан список. Прочитайте его снова, затем включите хук.</string>
@@ -6649,6 +6662,8 @@
     <string name="settingsPolicyDiagnosticsOff">Отключена. Infinitary не отправляет диагностику с этого компьютера и связанных с ним телефонов.</string>
     <string name="settingsPolicyFrom">Источник: %1$s</string>
     <string name="settingsPolicyHeading">Задано вашей организацией</string>
+    <string name="settingsPolicyHooks">Хуки организации</string>
+    <string name="settingsPolicyHooksRun">Они запускаются до или после каждого вызова члена экипажа, раньше ваших собственных хуков. Каждый указан в разделе «Настройки», «Общие». На Claude хук, который есть и в управляемых настройках самого Claude Code, запускается по правилам Claude Code.</string>
     <string name="settingsPolicyIntro">Ваша организация управляет этими настройками на этом компьютере. Здесь их изменить нельзя.</string>
     <string name="settingsPolicyLimited">Ограничено</string>
     <string name="settingsPolicyListAllowedNone">Ничего не разрешено.</string>
@@ -6664,6 +6679,8 @@
     <string name="settingsPolicyLockedOn">Включено</string>
     <string name="settingsPolicyLoopbackMcp">MCP-серверы на этом компьютере</string>
     <string name="settingsPolicyLoopbackMcpLimited">Ограничено. К MCP-серверу на этом компьютере обращаются только по адресу localhost или 127.0.0.1 с портом от 1024 до 65535.</string>
+    <string name="settingsPolicyManagedHooksOnly">Ваши собственные хуки</string>
+    <string name="settingsPolicyManagedHooksOnlyOff">Запускаются только хуки вашей организации. Ваши собственные хуки и хуки ваших проектов выключены.</string>
     <string name="settingsPolicyOff">Отключено</string>
     <string name="settingsPolicyOn">Разрешено</string>
     <string name="settingsPolicyPersonal">Глобальные инструкции и навыки</string>

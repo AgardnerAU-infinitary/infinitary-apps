@@ -22,9 +22,11 @@ The shape and the merge are `src/shared/managedPolicy.ts`; the reader is `src/co
 | `autoReview` | named lists `environment`, `allow`, `soft_deny` and `hard_deny` | The rules the reviewer decides each crew action by under Automatic review, in Claude Code's `autoMode` shape: each list holds rules in prose ("Approval modes", below; `docs/action-gate.md`, "The reviewer"). |
 | `updateChannel` | choice of `stable` or `alpha` | Locks the update channel of the computer that updates ("The update channel" below, `docs/alpha.md`). |
 | `runbooks` | locks by runbook id | `true` keeps a runbook on and `false` keeps it off, with no switch to change it ("The runbooks key" below, `docs/runbooks.md`). |
+| `hooks` | hooks, in Claude Code's `hooks` shape | The organization's hooks, which run before the person's at every crewmate call on every model, whether or not the person's Hooks is on; on Claude, one Claude Code's own managed settings also hold is run by Claude's client under Claude Code's rules instead (`docs/hooks.md`, "An organization's hooks"). Each command is an absolute path the administrator installs. |
+| `allowManagedHooksOnly` | switch | `true` keeps only the organization's hooks: the person's and projects' hooks are off, and the Hooks list cannot change them (`docs/hooks.md`). |
 
 Each key declares its kind beside its schema in one table, `POLICY_KEY_RULES`, and a key is added there only with the part it limits.
-A key is one of six kinds:
+A key is one of seven kinds:
 
 - A switch is a boolean; a source that leaves it out, or sets it to `false`, turns nothing off.
 - An allow list names the only things that stay allowed; while no source names it, nothing is limited.
@@ -32,6 +34,7 @@ A key is one of six kinds:
 - Named lists are an object of lists, each of rules in prose; while no source names the key, every list is empty.
 - A choice is one of the values its key lists, strictest first; while no source names it, the person chooses.
 - Locks map each item to `true`, kept on, or `false`, kept off; an item no source names stays the person's to switch.
+- Hooks map each event to a list of matcher groups, each `{ "matcher": "...", "hooks": [{ "type": "command", "command": "...", "timeout": 30 }] }`, as Claude Code's settings write them; while no source names the key, the organization sets no hook.
 
 A list's item is one of the values its key knows, such as a mode; a list item the key does not know is listed in Settings with its source and allows or blocks nothing.
 A named list's item is any text that is not blank; a list name the key does not know is listed the same way and adds nothing.
@@ -63,13 +66,16 @@ A source on the computer may also name a policy address, which is read and merge
 
 ## How each source holds a value
 
-| Source | A switch | A list | Named lists | A choice | Locks |
-| --- | --- | --- | --- | --- | --- |
-| Mac profile | `<true/>` or `<false/>` | An `<array>` of `<string>` items | A `<dict>` whose keys are the list names, each an `<array>` of `<string>` items | A `<string>` | A `<dict>` of `<true/>` or `<false/>` by item |
-| Windows key | A `REG_DWORD` of 0 or 1 | A `REG_MULTI_SZ`, or a subkey named for the key holding `REG_SZ` or `REG_EXPAND_SZ` values named `1`, `2`, `3`... in their number order, as Chrome's policies write one | A subkey named for the key holding one `REG_MULTI_SZ` value per list, named for the list | A `REG_SZ` or `REG_EXPAND_SZ` | A subkey named for the key holding a `REG_DWORD` of 0 or 1 named for each item |
-| JSON file or drop-in | `true` or `false` | An array of strings | An object whose keys are the list names, each an array of strings | A string | An object of `true` or `false` by item; an empty array is no locks |
+| Source | A switch | A list | Named lists | A choice | Locks | Hooks |
+| --- | --- | --- | --- | --- | --- | --- |
+| Mac profile | `<true/>` or `<false/>` | An `<array>` of `<string>` items | A `<dict>` whose keys are the list names, each an `<array>` of `<string>` items | A `<string>` | A `<dict>` of `<true/>` or `<false/>` by item | A `<dict>` by event, each an `<array>` of matcher-group `<dict>`s |
+| Windows key | A `REG_DWORD` of 0 or 1 | A `REG_MULTI_SZ`, or a subkey named for the key holding `REG_SZ` or `REG_EXPAND_SZ` values named `1`, `2`, `3`... in their number order, as Chrome's policies write one | A subkey named for the key holding one `REG_MULTI_SZ` value per list, named for the list | A `REG_SZ` or `REG_EXPAND_SZ` | A subkey named for the key holding a `REG_DWORD` of 0 or 1 named for each item | A `REG_SZ` holding the hooks' JSON text, as Chrome's policies hold a dictionary |
+| JSON file or drop-in | `true` or `false` | An array of strings | An object whose keys are the list names, each an array of strings | A string | An object of `true` or `false` by item; an empty array is no locks | An object by event, as in Claude Code's settings |
 
 A list, and a key's locks, hold at most 256 items of at most 2,048 characters each, as does a choice; a longer list is not cut, since a shorter block list would loosen it, so the source is unreadable.
+A source's hooks hold at most 256 hooks in all, 256 events and 256 matcher groups per event, an event name of at most 64 characters, a matcher of at most 1,024 and a command of at most 8,192; past them, or a hook that is not an object with a string `type`, makes the source unreadable rather than dropping a hook.
+A hook keeps only `type`, `command`, `timeout`, `args` and `if`; other fields Claude Code knows, such as `statusMessage`, are left out.
+Infinitary does not read `if`, Claude Code's permission-rule filter: the hook runs on every call its matcher covers, and Settings shows the rule beside it saying so.
 An item a list repeats counts once.
 A Windows list item is read without the spaces around it, through `reg` and PowerShell alike; PowerShell expands an expandable string's `%NAME%` variables where `reg` keeps them as written, so a list item holds none.
 A choice is read without the spaces around it.
@@ -101,6 +107,7 @@ Each key comes to the strictest value of every source, by its kind (`strictestOf
 - Named lists hold, list by list, every rule any source names; an unreadable source adds nothing to them.
 - A choice comes to the strictest value any source sets, the first its key lists, and to that first value when any source is unreadable; `stable` wins over `alpha`.
 - An item of a key's locks is off when any source sets it `false`, and on when every source that names it sets it `true`; an unreadable source locks nothing.
+- Hooks join: every hook any source names runs, each once however many sources name it, in one order whatever order the sources came in; an unreadable source adds none (`joinedHooks`).
 
 So adding a source never loosens any key, and no order of sources can turn back on, allow again, unblock, choose a looser value or unlock what another source set.
 

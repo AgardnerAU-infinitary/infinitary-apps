@@ -5687,6 +5687,8 @@
     <string name="settingsHooksFileUnreadable">无法读取此文件。</string>
     <string name="settingsHooksFoundIn">%2$s，位于 %1$s</string>
     <string name="settingsHooksHideFile">隐藏</string>
+    <string name="settingsHooksIfIgnored">Infinitary 不读取它的 if 规则（%1$s），因此它会在其 matcher 覆盖的每次调用时运行。</string>
+    <string name="settingsHooksManagedOnly">你的组织只运行它自己的钩子，所以你的钩子和你的项目的钩子都已关闭。</string>
     <string name="settingsHooksNone">在你的 Claude Code 用户设置和项目的 .claude 设置中都没有找到钩子。</string>
     <string name="settingsHooksNotRunEvent">Infinitary 只运行调用前后的钩子。</string>
     <string name="settingsHooksNotRunLargeFile">它的命令指定了一个超过 1 MiB 的文件，Infinitary 不会保留其副本。</string>
@@ -5697,6 +5699,17 @@
     <string name="settingsHooksNotRunTooMany">Infinitary 最多运行 64 个钩子。</string>
     <string name="settingsHooksNotRunType">Infinitary 只运行命令钩子。</string>
     <string name="settingsHooksNotRunWorkingCopyFile">它的命令指定了一个 Infinitary 无法保留副本的项目文件，因此船员的工作副本会决定运行什么。</string>
+    <string name="settingsHooksOrganization">由你的组织设置</string>
+    <string name="settingsHooksOrganizationClaudeNote">在 Claude 船员上，Claude Code 自己的托管设置中也有的钩子交给 Claude Code：它按自己的规则答复该钩子，与你的钩子并行运行，并且不在任务时间线上写任何一行。</string>
+    <string name="settingsHooksOrganizationNote">无论钩子是否打开，它们都会在每次船员调用时先于你自己的钩子运行。只有你的组织能更改它们。</string>
+    <string name="settingsHooksOrganizationRuns">运行</string>
+    <string name="settingsHooksOrganizationStops">停止每次调用</string>
+    <string name="settingsHooksProblemArgs">它在命令之外另行指定了参数，所以会停止它涵盖的每次调用。</string>
+    <string name="settingsHooksProblemMatcher">它的匹配器不是 Infinitary 能读懂的模式，所以会停止每次调用。</string>
+    <string name="settingsHooksProblemNoCommand">它没有指定命令，所以会停止它涵盖的每次调用。</string>
+    <string name="settingsHooksProblemNotAbsolute">它运行的程序或脚本不是绝对路径，所以会停止它涵盖的每次调用。</string>
+    <string name="settingsHooksProblemTimeout">它的时限不在 1 秒到 10 分钟之间，所以会停止它涵盖的每次调用。</string>
+    <string name="settingsHooksProblemWorkingCopy">它运行项目文件夹中的文件，所以会停止它涵盖的每次调用。</string>
     <string name="settingsHooksReadFile">查看</string>
     <string name="settingsHooksRefusedCannotRun">那个钩子无法运行。</string>
     <string name="settingsHooksRefusedChanged">读取列表后，那个钩子已更改。请重新读取，然后再打开它。</string>
@@ -6031,6 +6044,8 @@
     <string name="settingsPolicyDiagnosticsOff">已关闭。Infinitary 不会从这台电脑或与它配对的手机发送诊断。</string>
     <string name="settingsPolicyFrom">来自%1$s</string>
     <string name="settingsPolicyHeading">由你的组织设置</string>
+    <string name="settingsPolicyHooks">组织的钩子</string>
+    <string name="settingsPolicyHooksRun">它们在每次船员调用之前或之后运行，先于你自己的钩子。设置的“通用”中逐个列出。在 Claude 上，Claude Code 自己的托管设置中也有的钩子改为按 Claude Code 的规则运行。</string>
     <string name="settingsPolicyIntro">你的组织在这台电脑上管理这些设置，无法在这里更改。</string>
     <string name="settingsPolicyLimited">受限</string>
     <string name="settingsPolicyListAllowedNone">不允许任何内容。</string>
@@ -6046,6 +6061,8 @@
     <string name="settingsPolicyLockedOn">开启</string>
     <string name="settingsPolicyLoopbackMcp">这台电脑上的 MCP 服务器</string>
     <string name="settingsPolicyLoopbackMcpLimited">受限。只通过 localhost 或 127.0.0.1、端口 1024 到 65535 连接这台电脑上的 MCP 服务器。</string>
+    <string name="settingsPolicyManagedHooksOnly">你自己的钩子</string>
+    <string name="settingsPolicyManagedHooksOnlyOff">只运行你的组织的钩子。你自己的钩子和你的项目的钩子都已关闭。</string>
     <string name="settingsPolicyOff">关闭</string>
     <string name="settingsPolicyOn">允许</string>
     <string name="settingsPolicyPersonal">全局说明和技能</string>

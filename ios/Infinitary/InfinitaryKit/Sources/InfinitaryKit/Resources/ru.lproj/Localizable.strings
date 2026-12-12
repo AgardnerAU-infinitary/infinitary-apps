@@ -5073,6 +5073,8 @@
 "settingsHooksFileUnreadable" = "Не удалось прочитать этот файл.";
 "settingsHooksFoundIn" = "%2$@, в файле %1$@";
 "settingsHooksHideFile" = "Скрыть";
+"settingsHooksIfIgnored" = "Infinitary не читает его правило if (%1$@), поэтому он запускается при каждом вызове, который охватывает его matcher.";
+"settingsHooksManagedOnly" = "Ваша организация запускает только свои хуки, поэтому ваши хуки и хуки ваших проектов выключены.";
 "settingsHooksNone" = "В ваших пользовательских настройках Claude Code и в настройках .claude ваших проектов хуков не найдено.";
 "settingsHooksNotRunEvent" = "Infinitary запускает только хуки до и после вызова.";
 "settingsHooksNotRunLargeFile" = "Его команда называет файл больше 1 МиБ, копию которого Infinitary не хранит.";
@@ -5083,6 +5085,17 @@
 "settingsHooksNotRunTooMany" = "Infinitary запускает не больше 64 хуков.";
 "settingsHooksNotRunType" = "Infinitary запускает только командные хуки.";
 "settingsHooksNotRunWorkingCopyFile" = "Его команда называет файл проекта, копию которого Infinitary не может сохранить, поэтому то, что запустится, решала бы рабочая копия члена экипажа.";
+"settingsHooksOrganization" = "Задано вашей организацией";
+"settingsHooksOrganizationClaudeNote" = "У члена экипажа на Claude хук, который есть и в управляемых настройках самого Claude Code, остаётся за Claude Code: он отвечает на него по своим правилам, запускает его рядом с вашими хуками и не пишет ни строки в хронологию задачи.";
+"settingsHooksOrganizationNote" = "Они запускаются раньше ваших собственных хуков при каждом вызове члена экипажа, включены хуки или нет. Изменить их может только ваша организация.";
+"settingsHooksOrganizationRuns" = "Запускается";
+"settingsHooksOrganizationStops" = "Останавливает каждый вызов";
+"settingsHooksProblemArgs" = "В нём указаны аргументы отдельно от команды, поэтому он останавливает каждый вызов, который охватывает.";
+"settingsHooksProblemMatcher" = "Его матчер — не шаблон, который Infinitary умеет читать, поэтому он останавливает каждый вызов.";
+"settingsHooksProblemNoCommand" = "В нём не указана команда, поэтому он останавливает каждый вызов, который охватывает.";
+"settingsHooksProblemNotAbsolute" = "Программа или скрипт, который он запускает, указаны не абсолютным путём, поэтому он останавливает каждый вызов, который охватывает.";
+"settingsHooksProblemTimeout" = "Его ограничение по времени не от 1 секунды до 10 минут, поэтому он останавливает каждый вызов, который охватывает.";
+"settingsHooksProblemWorkingCopy" = "Он запускает файл из папки проекта, поэтому останавливает каждый вызов, который охватывает.";
 "settingsHooksReadFile" = "Прочитать";
 "settingsHooksRefusedCannotRun" = "Этот хук не может работать.";
 "settingsHooksRefusedChanged" = "Этот хук изменился после того, как был прочитан список. Прочитайте его снова, затем включите хук.";
@@ -5411,6 +5424,8 @@
 "settingsPolicyDiagnosticsOff" = "Отключена. Infinitary не отправляет диагностику с этого компьютера и связанных с ним телефонов.";
 "settingsPolicyFrom" = "Источник: %1$@";
 "settingsPolicyHeading" = "Задано вашей организацией";
+"settingsPolicyHooks" = "Хуки организации";
+"settingsPolicyHooksRun" = "Они запускаются до или после каждого вызова члена экипажа, раньше ваших собственных хуков. Каждый указан в разделе «Настройки», «Общие». На Claude хук, который есть и в управляемых настройках самого Claude Code, запускается по правилам Claude Code.";
 "settingsPolicyIntro" = "Ваша организация управляет этими настройками на этом компьютере. Здесь их изменить нельзя.";
 "settingsPolicyLimited" = "Ограничено";
 "settingsPolicyListAllowedNone" = "Ничего не разрешено.";
@@ -5426,6 +5441,8 @@
 "settingsPolicyLockedOn" = "Включено";
 "settingsPolicyLoopbackMcp" = "MCP-серверы на этом компьютере";
 "settingsPolicyLoopbackMcpLimited" = "Ограничено. К MCP-серверу на этом компьютере обращаются только по адресу localhost или 127.0.0.1 с портом от 1024 до 65535.";
+"settingsPolicyManagedHooksOnly" = "Ваши собственные хуки";
+"settingsPolicyManagedHooksOnlyOff" = "Запускаются только хуки вашей организации. Ваши собственные хуки и хуки ваших проектов выключены.";
 "settingsPolicyOff" = "Отключено";
 "settingsPolicyOn" = "Разрешено";
 "settingsPolicyPersonal" = "Глобальные инструкции и навыки";

@@ -17,7 +17,8 @@ A model on either of those runtimes answers to two policies, Infinitary's and it
 | What the crew may touch | Each crewmate works alone in its own git worktree, a social boundary rather than a filesystem jail (`docs/architecture.md` §4); a fenced session reads only inside its working copy | Permission rules (`permissions.allow`, `ask`, `deny`) and the sandbox (`sandbox`) | `allowed_permission_profiles`, or `allowed_sandbox_modes` where `sandbox_mode` is still set |
 | When a person is asked | A consent card for anything sensitive or costly, the captain's click for every merge (`docs/required-actions.md`, `docs/delivery-rigor.md`), and under Ask first the captain's yes for each command, web request and outside edit (`docs/action-gate.md`) | Permission modes (`defaultMode`, auto mode, ask-first mode) and `ask` rules | `approval_policy` |
 | Which approval modes the crew may run in | `allowedApprovalModes` in the administrator policy, within which the person picks Crew actions (`docs/managed-policy.md`, "Approval modes") | `permissions.disableBypassPermissionsMode` and `disableAutoMode` | `allowed_approval_policies` and `allowed_approvals_reviewers` in `requirements.toml` |
-| Each tool call a crewmate makes | The action gate on every model: the first-step passes, administrator rules, the person's own turned-on hooks (`docs/hooks.md`), then the approval mode (`docs/action-gate.md`) | `PreToolUse` hooks and permission rules | `approval_policy` and the sandbox |
+| Each tool call a crewmate makes | The action gate on every model: the first-step passes, administrator rules, the organization's hooks and then the person's own turned-on hooks (`docs/hooks.md`), then the approval mode (`docs/action-gate.md`) | `PreToolUse` hooks and permission rules | `approval_policy` and the sandbox |
+| An organization's hooks | `hooks`, in Claude Code's shape, run before the person's hooks on every model (on Claude, a hook the client's managed tier also holds is left to the client and its own rules), and `allowManagedHooksOnly` keeps only those (`docs/hooks.md`, "An organization's hooks") | `hooks` in managed settings, `allowManagedHooksOnly`, and `disableAllHooks` there to run none | No equivalent |
 | The rules an automatic reviewer decides by | `autoReview` in the administrator policy, which Infinitary's reviewer decides by, or Claude's own reviewer as `autoMode` where a Claude Code policy forces auto mode (`docs/action-gate.md`, "The reviewer") | `autoMode` (`environment`, `allow`, `soft_deny`, `hard_deny`) | Auto-review's `guardian_policy_config` |
 | Which outside tools are reached | Integrations, each action allowed always, for a task, once, or asked each time (`docs/integrations.md`) | `allowedMcpServers` and `deniedMcpServers` | `mcp_servers` |
 | The task browser and connections from other devices | `disableBrowser` and `disableRemoteAccess` in the administrator policy | No equivalent | No equivalent |
@@ -65,6 +66,17 @@ A client that runs in any other mode is treated as the policy refusing the sessi
 In auto mode the client's own reviewer decides each action under the company's rules.
 An action it holds for a person's yes reaches the session's permission prompt (`canUseTool`): a crewmate's action gate holds it for the captain's yes on a consent card ([action gate](action-gate.md), "Claude"), and a session of the app's own tools refuses it with `CLAUDE_AUTO_ASK_REFUSED_APP_TEXT`.
 Neither answer interrupts the turn, so the model reads why and goes on.
+
+## Claude Code's hooks
+
+The client runs its managed tier's command hooks in every session, the app's crewmates included, whatever the session's own settings say: the session's own `disableAllHooks` stops other hooks but not those, the tier's `allowManagedHooksOnly` runs only those, and the tier's own `disableAllHooks` runs none (read from the 0.3.234 SDK's client).
+Hooks given to the client with `--managed-settings` never run: that flag's tier keeps only keys that restrict, and `hooks` is not one, measured on the real client in a crewmate's session and with the plain command line.
+The client's `allowManagedHooksOnly` and `disableAllHooks` leave the app's own gate callbacks running, so neither turns off Infinitary's action gate or the hooks it runs.
+
+So an organization's hooks reach a Claude crewmate through Infinitary's `hooks` key, run by the action gate as on every model, apart from the ones the client's managed tier also holds.
+`readClaudeWorkSettings` also keeps the managed tier's command hooks (`clientHooks`, `claudeModePolicy`), and a Claude crewmate leaves out each organization's hook with the same event, matcher and command, which the client runs already, unless that tier sets `disableAllHooks` (`clientRunsOnce`); a tier hook marked `async`, `asyncRewake` or `once`, or limited by `if`, stops no call or only some, so it leaves nothing out.
+A hook left to the client follows Claude Code's own answers, not the gate's: a time limit or a program that cannot start (exit 126 or 127) lets the call run, its ask is not held for the captain's yes under Full access, it runs beside the person's hooks rather than before them, and its stop writes no action-gate line (`docs/hooks.md`, "An organization's hooks").
+A company that keeps its hooks in Claude Code's managed settings alone has them run on Claude crewmates by the client and on no other model; written again in Infinitary's policy, they run on every model, once on Claude.
 
 ## In Settings
 

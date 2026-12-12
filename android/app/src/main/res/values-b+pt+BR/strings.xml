@@ -6095,6 +6095,8 @@
     <string name="settingsHooksFileUnreadable">Não foi possível ler este arquivo.</string>
     <string name="settingsHooksFoundIn">%2$s, em %1$s</string>
     <string name="settingsHooksHideFile">Ocultar</string>
+    <string name="settingsHooksIfIgnored">O Infinitary não lê a regra if dele, %1$s, então ele roda em cada chamada que o matcher cobre.</string>
+    <string name="settingsHooksManagedOnly">Sua organização executa só os próprios hooks, então os seus e os dos seus projetos estão desativados.</string>
     <string name="settingsHooksNone">Nenhum hook encontrado nas suas configurações de usuário do Claude Code nem nas configurações .claude dos seus projetos.</string>
     <string name="settingsHooksNotRunEvent">O Infinitary só executa hooks antes e depois de uma chamada.</string>
     <string name="settingsHooksNotRunLargeFile">O comando dele indica um arquivo com mais de 1 MiB, do qual o Infinitary não guarda cópia.</string>
@@ -6105,6 +6107,17 @@
     <string name="settingsHooksNotRunTooMany">O Infinitary executa no máximo 64 hooks.</string>
     <string name="settingsHooksNotRunType">O Infinitary só executa hooks de comando.</string>
     <string name="settingsHooksNotRunWorkingCopyFile">O comando dele indica um arquivo do projeto do qual o Infinitary não pode guardar cópia, então a cópia de trabalho de um tripulante decidiria o que roda.</string>
+    <string name="settingsHooksOrganization">Definidos pela sua organização</string>
+    <string name="settingsHooksOrganizationClaudeNote">Em um tripulante do Claude, um hook que as configurações gerenciadas do próprio Claude Code também têm fica a cargo do Claude Code: ele responde a esse hook pelas próprias regras, executa-o junto com os seus hooks e não escreve nenhuma linha na linha do tempo da tarefa.</string>
+    <string name="settingsHooksOrganizationNote">Eles são executados antes dos seus próprios hooks em cada chamada de um tripulante, com Hooks ativado ou não. Só a sua organização pode alterá-los.</string>
+    <string name="settingsHooksOrganizationRuns">Executa</string>
+    <string name="settingsHooksOrganizationStops">Para toda chamada</string>
+    <string name="settingsHooksProblemArgs">Ele indica argumentos separados do comando, então para toda chamada que cobre.</string>
+    <string name="settingsHooksProblemMatcher">O matcher dele não é um padrão que o Infinitary consiga ler, então ele para toda chamada.</string>
+    <string name="settingsHooksProblemNoCommand">Ele não indica nenhum comando, então para toda chamada que cobre.</string>
+    <string name="settingsHooksProblemNotAbsolute">Um programa ou script que ele executa não é um caminho absoluto, então ele para toda chamada que cobre.</string>
+    <string name="settingsHooksProblemTimeout">O limite de tempo dele não está entre 1 segundo e 10 minutos, então ele para toda chamada que cobre.</string>
+    <string name="settingsHooksProblemWorkingCopy">Ele executa um arquivo da pasta do projeto, então para toda chamada que cobre.</string>
     <string name="settingsHooksReadFile">Ler</string>
     <string name="settingsHooksRefusedCannotRun">Esse hook não pode ser executado.</string>
     <string name="settingsHooksRefusedChanged">Esse hook mudou desde que a lista foi lida. Leia-a de novo e depois ative-o.</string>
@@ -6443,6 +6456,8 @@
     <string name="settingsPolicyDiagnosticsOff">Desativado. O Infinitary não envia diagnóstico deste computador nem dos telefones pareados a ele.</string>
     <string name="settingsPolicyFrom">De %1$s</string>
     <string name="settingsPolicyHeading">Definido pela sua organização</string>
+    <string name="settingsPolicyHooks">Hooks da organização</string>
+    <string name="settingsPolicyHooksRun">Eles são executados antes ou depois de cada chamada de um tripulante, antes dos seus próprios hooks. Ajustes, Geral lista cada um. No Claude, um que as configurações gerenciadas do próprio Claude Code também têm é executado pelas regras do Claude Code.</string>
     <string name="settingsPolicyIntro">Sua organização gerencia estes ajustes neste computador. Eles não podem ser alterados aqui.</string>
     <string name="settingsPolicyLimited">Limitado</string>
     <string name="settingsPolicyListAllowedNone">Nada é permitido.</string>
@@ -6458,6 +6473,8 @@
     <string name="settingsPolicyLockedOn">Ativado</string>
     <string name="settingsPolicyLoopbackMcp">Servidores MCP neste computador</string>
     <string name="settingsPolicyLoopbackMcpLimited">Limitado. Um servidor MCP neste computador só é alcançado em localhost ou 127.0.0.1, com uma porta de 1024 a 65535.</string>
+    <string name="settingsPolicyManagedHooksOnly">Seus próprios hooks</string>
+    <string name="settingsPolicyManagedHooksOnlyOff">Só os hooks da sua organização são executados. Seus próprios hooks e os dos seus projetos estão desativados.</string>
     <string name="settingsPolicyOff">Desativado</string>
     <string name="settingsPolicyOn">Permitido</string>
     <string name="settingsPolicyPersonal">Instruções e habilidades globais</string>

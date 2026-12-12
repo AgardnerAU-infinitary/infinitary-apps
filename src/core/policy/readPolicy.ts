@@ -7,6 +7,9 @@ import { join, posix, win32 } from "node:path";
 import {
   POLICY_ADDRESS_KEY,
   POLICY_ADDRESS_LENGTH_MAX,
+  POLICY_HOOK_EVENT_MAX,
+  POLICY_HOOK_MATCHER_MAX,
+  POLICY_HOOKS_MAX,
   POLICY_KEY_LENGTH_MAX,
   POLICY_KEY_RULES,
   POLICY_LIST_ITEM_LENGTH_MAX,
@@ -20,11 +23,15 @@ import {
   POLICY_SIGNING_KEYS_MAX,
   POLICY_UNKNOWN_KEYS_MAX,
   POLICY_UNKNOWN_VALUES_MAX,
+  type PolicyHook,
+  type PolicyHookGroup,
+  type PolicyHooks,
   type PolicyLocks,
   type PolicyRules,
   type PolicySourceKind,
   type PolicySourceOf,
   type PolicyUnknownValue,
+  policyHookSchema,
 } from "@shared/managedPolicy";
 import { z } from "zod";
 import { hostEnv } from "../hostEnv";
@@ -356,7 +363,7 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return unreadable;
   const values: Record<
     string,
-    boolean | string | string[] | Record<string, string[]> | PolicyLocks
+    boolean | string | string[] | Record<string, string[]> | PolicyLocks | PolicyHooks
   > = {};
   const unknownKeys: string[] = [];
   const unknownValues: PolicyUnknownValue[] = [];
@@ -384,6 +391,18 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
     if (rule.kind === "switch") {
       if (typeof value !== "boolean") return unreadable;
       values[key] = value;
+      continue;
+    }
+    if (rule.kind === "hooks") {
+      // A Windows value holds the same object as JSON text in a string, as
+      // Claude Code's own Windows policy holds its settings.
+      const hooks = policyHooksOf(
+        typeof value === "string" && (kind === "windows-machine" || kind === "windows-user")
+          ? jsonText(value)
+          : value,
+      );
+      if (!hooks) return unreadable;
+      values[key] = hooks;
       continue;
     }
     if (rule.kind === "lists") {
@@ -442,6 +461,65 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
   };
   if (address) namedAddresses.set(source, address);
   return source;
+}
+
+function jsonText(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * An organization's hooks in Claude Code's shape, or null when the value is
+ * not that shape within the caps: no hook is cut out, since that would
+ * loosen what the source holds, so its source is unreadable. A hook's own
+ * keys beyond its type, command, time limit and arguments say nothing
+ * about what runs, so they are left out.
+ */
+export function policyHooksOf(value: unknown): PolicyHooks | null {
+  const object = (item: unknown): item is Record<string, unknown> =>
+    typeof item === "object" && item !== null && !Array.isArray(item);
+  if (!object(value)) return null;
+  const hooks: PolicyHooks = {};
+  let count = 0;
+  if (Object.keys(value).length > POLICY_HOOKS_MAX) return null;
+  for (const [event, groups] of Object.entries(value)) {
+    if (event.length > POLICY_HOOK_EVENT_MAX || !Array.isArray(groups)) return null;
+    if (groups.length > POLICY_HOOKS_MAX) return null;
+    const read: PolicyHookGroup[] = [];
+    for (const group of groups) {
+      if (!object(group) || !Array.isArray(group.hooks)) return null;
+      const { matcher } = group;
+      if (
+        matcher !== undefined &&
+        (typeof matcher !== "string" || matcher.length > POLICY_HOOK_MATCHER_MAX)
+      )
+        return null;
+      const entries: PolicyHook[] = [];
+      for (const hook of group.hooks) {
+        count += 1;
+        if (count > POLICY_HOOKS_MAX || !object(hook)) return null;
+        const parsed = policyHookSchema.safeParse({
+          type: hook.type,
+          command: hook.command,
+          timeout: hook.timeout,
+          args: hook.args,
+          if: hook.if,
+        });
+        if (!parsed.success) return null;
+        entries.push(
+          Object.fromEntries(
+            Object.entries(parsed.data).filter(([, field]) => field !== undefined),
+          ) as PolicyHook,
+        );
+      }
+      read.push({ ...(matcher !== undefined ? { matcher } : {}), hooks: entries });
+    }
+    hooks[event] = read;
+  }
+  return hooks;
 }
 
 /**

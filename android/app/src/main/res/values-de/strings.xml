@@ -5891,6 +5891,8 @@
     <string name="settingsHooksFileUnreadable">Diese Datei konnte nicht gelesen werden.</string>
     <string name="settingsHooksFoundIn">%2$s, in %1$s</string>
     <string name="settingsHooksHideFile">Ausblenden</string>
+    <string name="settingsHooksIfIgnored">Infinitary liest seine if-Regel %1$s nicht, deshalb läuft er bei jedem Aufruf, den sein Matcher abdeckt.</string>
+    <string name="settingsHooksManagedOnly">Deine Organisation führt nur ihre eigenen Hooks aus, deshalb sind deine Hooks und die deiner Projekte aus.</string>
     <string name="settingsHooksNone">Keine Hooks in deinen Claude-Code-Benutzereinstellungen oder den .claude-Einstellungen deiner Projekte gefunden.</string>
     <string name="settingsHooksNotRunEvent">Infinitary führt nur Hooks vor und nach einem Aufruf aus.</string>
     <string name="settingsHooksNotRunLargeFile">Sein Befehl nennt eine Datei über 1 MiB, von der Infinitary keine Kopie behält.</string>
@@ -5901,6 +5903,17 @@
     <string name="settingsHooksNotRunTooMany">Infinitary führt höchstens 64 Hooks aus.</string>
     <string name="settingsHooksNotRunType">Infinitary führt nur Befehls-Hooks aus.</string>
     <string name="settingsHooksNotRunWorkingCopyFile">Sein Befehl nennt eine Projektdatei, von der Infinitary keine Kopie behalten kann, also würde die Arbeitskopie eines Crewmitglieds bestimmen, was läuft.</string>
+    <string name="settingsHooksOrganization">Von deiner Organisation festgelegt</string>
+    <string name="settingsHooksOrganizationClaudeNote">Bei einem Claude-Crewmitglied bleibt ein Hook, den auch die verwalteten Einstellungen von Claude Code enthalten, Claude Code überlassen: Es beantwortet ihn nach seinen eigenen Regeln, führt ihn neben deinen Hooks aus und schreibt keine Zeile in den Verlauf der Aufgabe.</string>
+    <string name="settingsHooksOrganizationNote">Diese laufen bei jedem Aufruf eines Crewmitglieds vor deinen eigenen Hooks, ob Hooks eingeschaltet ist oder nicht. Nur deine Organisation kann sie ändern.</string>
+    <string name="settingsHooksOrganizationRuns">Läuft</string>
+    <string name="settingsHooksOrganizationStops">Stoppt jeden Aufruf</string>
+    <string name="settingsHooksProblemArgs">Er nennt Argumente getrennt von seinem Befehl, deshalb stoppt er jeden Aufruf, den er abdeckt.</string>
+    <string name="settingsHooksProblemMatcher">Sein Matcher ist kein Muster, das Infinitary lesen kann, deshalb stoppt er jeden Aufruf.</string>
+    <string name="settingsHooksProblemNoCommand">Er nennt keinen Befehl, deshalb stoppt er jeden Aufruf, den er abdeckt.</string>
+    <string name="settingsHooksProblemNotAbsolute">Ein Programm oder Skript, das er ausführt, ist kein absoluter Pfad, deshalb stoppt er jeden Aufruf, den er abdeckt.</string>
+    <string name="settingsHooksProblemTimeout">Sein Zeitlimit liegt nicht zwischen 1 Sekunde und 10 Minuten, deshalb stoppt er jeden Aufruf, den er abdeckt.</string>
+    <string name="settingsHooksProblemWorkingCopy">Er führt eine Datei aus dem Projektordner aus, deshalb stoppt er jeden Aufruf, den er abdeckt.</string>
     <string name="settingsHooksReadFile">Lesen</string>
     <string name="settingsHooksRefusedCannotRun">Dieser Hook kann nicht laufen.</string>
     <string name="settingsHooksRefusedChanged">Dieser Hook hat sich geändert, seit die Liste gelesen wurde. Lies sie erneut und schalte ihn dann ein.</string>
@@ -6237,6 +6250,8 @@
     <string name="settingsPolicyDiagnosticsOff">Aus. Infinitary sendet keine Diagnose von diesem Computer oder den damit gekoppelten Telefonen.</string>
     <string name="settingsPolicyFrom">Aus %1$s</string>
     <string name="settingsPolicyHeading">Von deiner Organisation festgelegt</string>
+    <string name="settingsPolicyHooks">Hooks der Organisation</string>
+    <string name="settingsPolicyHooksRun">Sie laufen vor oder nach jedem Aufruf eines Crewmitglieds, vor deinen eigenen Hooks. Einstellungen, Allgemein listet jeden auf. Auf Claude läuft ein Hook, den auch die verwalteten Einstellungen von Claude Code enthalten, stattdessen nach den Regeln von Claude Code.</string>
     <string name="settingsPolicyIntro">Deine Organisation verwaltet diese Einstellungen auf diesem Computer. Sie lassen sich hier nicht ändern.</string>
     <string name="settingsPolicyLimited">Eingeschränkt</string>
     <string name="settingsPolicyListAllowedNone">Nichts ist erlaubt.</string>
@@ -6252,6 +6267,8 @@
     <string name="settingsPolicyLockedOn">An</string>
     <string name="settingsPolicyLoopbackMcp">MCP-Server auf diesem Computer</string>
     <string name="settingsPolicyLoopbackMcpLimited">Eingeschränkt. Ein MCP-Server auf diesem Computer wird nur unter localhost oder 127.0.0.1 mit einem Port von 1024 bis 65535 erreicht.</string>
+    <string name="settingsPolicyManagedHooksOnly">Deine eigenen Hooks</string>
+    <string name="settingsPolicyManagedHooksOnlyOff">Nur die Hooks deiner Organisation laufen. Deine eigenen Hooks und die deiner Projekte sind aus.</string>
     <string name="settingsPolicyOff">Aus</string>
     <string name="settingsPolicyOn">Erlaubt</string>
     <string name="settingsPolicyPersonal">Globale Anweisungen und Skills</string>

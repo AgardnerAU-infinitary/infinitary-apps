@@ -141741,6 +141741,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Hide`;
   }
+  function settingsHooksIfIgnored(input2) {
+    const rule = input2.rule;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يقرأ Infinitary قاعدة if الخاصة به، ${rule}، لذا يعمل عند كل استدعاء يغطيه الـ matcher الخاص به.`;
+      case "de":
+        return `Infinitary liest seine if-Regel ${rule} nicht, deshalb läuft er bei jedem Aufruf, den sein Matcher abdeckt.`;
+      case "es":
+        return `Infinitary no lee su regla if, ${rule}, así que se ejecuta en cada llamada que cubre su matcher.`;
+      case "fr":
+        return `Infinitary ne lit pas sa règle if, ${rule} : il s’exécute donc à chaque appel que couvre son matcher.`;
+      case "ja":
+        return `Infinitary はこのフックの if ルール（${rule}）を読まないため、matcher が対象とするすべての呼び出しで実行されます。`;
+      case "ko":
+        return `Infinitary는 이 훅의 if 규칙(${rule})을 읽지 않으므로 matcher가 다루는 모든 호출에서 실행됩니다.`;
+      case "pt-BR":
+        return `O Infinitary não lê a regra if dele, ${rule}, então ele roda em cada chamada que o matcher cobre.`;
+      case "ru":
+        return `Infinitary не читает его правило if (${rule}), поэтому он запускается при каждом вызове, который охватывает его matcher.`;
+      case "vi":
+        return `Infinitary không đọc quy tắc if của nó, ${rule}, nên nó chạy ở mọi lệnh gọi mà matcher của nó bao gồm.`;
+      case "zh-Hans":
+        return `Infinitary 不读取它的 if 规则（${rule}），因此它会在其 matcher 覆盖的每次调用时运行。`;
+      case "zh-Hant":
+        return `Infinitary 不讀取它的 if 規則（${rule}），因此它會在其 matcher 涵蓋的每次呼叫時執行。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ðöéš ñöţ ŕéáð îţš îƒ ŕûļé, ${rule}, šö îţ ŕûñš öñ éṽéŕý çáļļ îţš ɱáţçĥéŕ çöṽéŕš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary does not read its if rule, ‬${rule}‮, so it runs on every call its matcher covers.‬`;
+    }
+    return `Infinitary does not read its if rule, ${rule}, so it runs on every call its matcher covers.`;
+  }
+  function settingsHooksManagedOnly() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تشغّل مؤسستك إلا خطافاتها الخاصة، لذا خطافاتك وخطافات مشاريعك متوقفة.`;
+      case "de":
+        return `Deine Organisation führt nur ihre eigenen Hooks aus, deshalb sind deine Hooks und die deiner Projekte aus.`;
+      case "es":
+        return `Tu organización solo ejecuta sus propios hooks, así que los tuyos y los de tus proyectos están desactivados.`;
+      case "fr":
+        return `Votre organisation n’exécute que ses propres hooks, les vôtres et ceux de vos projets sont donc désactivés.`;
+      case "ja":
+        return `組織は自身のフックだけを実行するため、自分のフックとプロジェクトのフックはオフです。`;
+      case "ko":
+        return `조직이 자체 훅만 실행해서 내 훅과 프로젝트의 훅은 꺼져 있어요.`;
+      case "pt-BR":
+        return `Sua organização executa só os próprios hooks, então os seus e os dos seus projetos estão desativados.`;
+      case "ru":
+        return `Ваша организация запускает только свои хуки, поэтому ваши хуки и хуки ваших проектов выключены.`;
+      case "vi":
+        return `Tổ chức của bạn chỉ chạy hook của chính họ, nên hook của bạn và của các dự án đều tắt.`;
+      case "zh-Hans":
+        return `你的组织只运行它自己的钩子，所以你的钩子和你的项目的钩子都已关闭。`;
+      case "zh-Hant":
+        return `你的組織只執行它自己的 Hook，所以你的 Hook 和你的專案的 Hook 都已關閉。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ ŕûñš öñļý îţš öŵñ ĥööķš, šö ýöûŕš áñð ýöûŕ þŕöĵéçţš' ĥööķš áŕé öƒƒ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization runs only its own hooks, so yours and your projects' hooks are off.‬`;
+    }
+    return `Your organization runs only its own hooks, so yours and your projects' hooks are off.`;
+  }
   function settingsHooksNone() {
     switch (currentLanguage()) {
       case "ar":
@@ -142050,6 +142113,347 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Its command names a project file Infinitary cannot keep a copy of, so a crewmate's working copy would decide what runs.‬`;
     }
     return `Its command names a project file Infinitary cannot keep a copy of, so a crewmate's working copy would decide what runs.`;
+  }
+  function settingsHooksOrganization() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مضبوطة من مؤسستك`;
+      case "de":
+        return `Von deiner Organisation festgelegt`;
+      case "es":
+        return `Establecidos por tu organización`;
+      case "fr":
+        return `Définis par votre organisation`;
+      case "ja":
+        return `組織による設定`;
+      case "ko":
+        return `조직에서 설정함`;
+      case "pt-BR":
+        return `Definidos pela sua organização`;
+      case "ru":
+        return `Задано вашей организацией`;
+      case "vi":
+        return `Do tổ chức của bạn đặt`;
+      case "zh-Hans":
+        return `由你的组织设置`;
+      case "zh-Hant":
+        return `由你的組織設定`;
+      case "en-XA":
+        return `[Šéţ ƀý ýöûŕ öŕĝáñîžáţîöñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set by your organization‬`;
+    }
+    return `Set by your organization`;
+  }
+  function settingsHooksOrganizationClaudeNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عند فرد طاقم يعمل على Claude، يُترك الخطاف الذي تحمله أيضًا إعدادات Claude Code المُدارة إلى Claude Code: فهو يجيب عنه بقواعده الخاصة، ويشغّله بجانب خطافاتك، ولا يكتب أي سطر في المخطط الزمني للمهمة.`;
+      case "de":
+        return `Bei einem Claude-Crewmitglied bleibt ein Hook, den auch die verwalteten Einstellungen von Claude Code enthalten, Claude Code überlassen: Es beantwortet ihn nach seinen eigenen Regeln, führt ihn neben deinen Hooks aus und schreibt keine Zeile in den Verlauf der Aufgabe.`;
+      case "es":
+        return `En un tripulante de Claude, un hook que también tienen los ajustes administrados de Claude Code queda en manos de Claude Code: lo responde según sus propias reglas, lo ejecuta junto a tus hooks y no escribe ninguna línea en la cronología de la tarea.`;
+      case "fr":
+        return `Sur un équipier Claude, un hook que les réglages gérés de Claude Code contiennent aussi est laissé à Claude Code : il y répond selon ses propres règles, l’exécute à côté de vos hooks et n’écrit aucune ligne dans la chronologie de la tâche.`;
+      case "ja":
+        return `Claude の乗組員では、Claude Code 自身の管理設定にも含まれるフックは Claude Code に任されます。Claude Code は独自のルールでそのフックに応答し、自分のフックと並行して実行し、タスクのタイムラインには何も書きません。`;
+      case "ko":
+        return `Claude 선원에서는 Claude Code 자체의 관리 설정에도 있는 훅을 Claude Code에 맡겨요. Claude Code는 자체 규칙으로 그 훅에 답하고, 내 훅과 나란히 실행하며, 작업 타임라인에는 아무 줄도 남기지 않아요.`;
+      case "pt-BR":
+        return `Em um tripulante do Claude, um hook que as configurações gerenciadas do próprio Claude Code também têm fica a cargo do Claude Code: ele responde a esse hook pelas próprias regras, executa-o junto com os seus hooks e não escreve nenhuma linha na linha do tempo da tarefa.`;
+      case "ru":
+        return `У члена экипажа на Claude хук, который есть и в управляемых настройках самого Claude Code, остаётся за Claude Code: он отвечает на него по своим правилам, запускает его рядом с вашими хуками и не пишет ни строки в хронологию задачи.`;
+      case "vi":
+        return `Với thủy thủ chạy Claude, hook mà cài đặt được quản lý của chính Claude Code cũng có sẽ được để cho Claude Code: nó trả lời hook đó theo quy tắc riêng, chạy hook song song với hook của bạn và không ghi dòng nào vào dòng thời gian của nhiệm vụ.`;
+      case "zh-Hans":
+        return `在 Claude 船员上，Claude Code 自己的托管设置中也有的钩子交给 Claude Code：它按自己的规则答复该钩子，与你的钩子并行运行，并且不在任务时间线上写任何一行。`;
+      case "zh-Hant":
+        return `在 Claude 船員上，Claude Code 自己的受管設定中也有的 Hook 交給 Claude Code：它依自己的規則回應該 Hook，與你的 Hook 並行執行，且不在任務時間軸上寫任何一行。`;
+      case "en-XA":
+        return `[Öñ á Çļáûðé çŕéŵɱáţé, á ĥööķ ţĥáţ Çļáûðé Çöðé'š öŵñ ɱáñáĝéð šéţţîñĝš áļšö ĥöļð îš ļéƒţ ţö Çļáûðé Çöðé: îţ áñšŵéŕš ţĥáţ ĥööķ ƀý îţš öŵñ ŕûļéš, ŕûñš îţ ƀéšîðé ýöûŕ ĥööķš áñð ŵŕîţéš ñö ļîñé öñ ţĥé ţášķ'š ţîɱéļîñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On a Claude crewmate, a hook that Claude Code's own managed settings also hold is left to Claude Code: it answers that hook by its own rules, runs it beside your hooks and writes no line on the task's timeline.‬`;
+    }
+    return `On a Claude crewmate, a hook that Claude Code's own managed settings also hold is left to Claude Code: it answers that hook by its own rules, runs it beside your hooks and writes no line on the task's timeline.`;
+  }
+  function settingsHooksOrganizationNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعمل هذه قبل خطافاتك الخاصة في كل استدعاء من أفراد الطاقم، سواء كانت الخطافات مشغّلة أم لا. لا يستطيع تغييرها إلا مؤسستك.`;
+      case "de":
+        return `Diese laufen bei jedem Aufruf eines Crewmitglieds vor deinen eigenen Hooks, ob Hooks eingeschaltet ist oder nicht. Nur deine Organisation kann sie ändern.`;
+      case "es":
+        return `Se ejecutan antes que tus propios hooks en cada llamada de un tripulante, esté Hooks activado o no. Solo tu organización puede cambiarlos.`;
+      case "fr":
+        return `Ils s’exécutent avant vos propres hooks à chaque appel d’un équipier, que Hooks soit activé ou non. Seule votre organisation peut les modifier.`;
+      case "ja":
+        return `フックがオンかどうかにかかわらず、乗組員の呼び出しのたびに自分のフックより先に実行されます。変更できるのは組織だけです。`;
+      case "ko":
+        return `훅이 켜져 있든 아니든, 선원의 모든 호출에서 내 훅보다 먼저 실행돼요. 조직만 바꿀 수 있어요.`;
+      case "pt-BR":
+        return `Eles são executados antes dos seus próprios hooks em cada chamada de um tripulante, com Hooks ativado ou não. Só a sua organização pode alterá-los.`;
+      case "ru":
+        return `Они запускаются раньше ваших собственных хуков при каждом вызове члена экипажа, включены хуки или нет. Изменить их может только ваша организация.`;
+      case "vi":
+        return `Các hook này chạy trước hook của riêng bạn ở mọi lệnh gọi của thủy thủ, dù Hook có bật hay không. Chỉ tổ chức của bạn mới thay đổi được chúng.`;
+      case "zh-Hans":
+        return `无论钩子是否打开，它们都会在每次船员调用时先于你自己的钩子运行。只有你的组织能更改它们。`;
+      case "zh-Hant":
+        return `無論 Hook 是否開啟，它們都會在每次船員呼叫時先於你自己的 Hook 執行。只有你的組織能變更它們。`;
+      case "en-XA":
+        return `[Ţĥéšé ŕûñ ƀéƒöŕé ýöûŕ öŵñ ĥööķš öñ éṽéŕý çŕéŵɱáţé çáļļ, ŵĥéţĥéŕ öŕ ñöţ Ĥööķš îš öñ. Öñļý ýöûŕ öŕĝáñîžáţîöñ çáñ çĥáñĝé ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮These run before your own hooks on every crewmate call, whether or not Hooks is on. Only your organization can change them.‬`;
+    }
+    return `These run before your own hooks on every crewmate call, whether or not Hooks is on. Only your organization can change them.`;
+  }
+  function settingsHooksOrganizationRuns() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل`;
+      case "de":
+        return `Läuft`;
+      case "es":
+        return `Se ejecuta`;
+      case "fr":
+        return `S’exécute`;
+      case "ja":
+        return `実行`;
+      case "ko":
+        return `실행`;
+      case "pt-BR":
+        return `Executa`;
+      case "ru":
+        return `Запускается`;
+      case "vi":
+        return `Chạy`;
+      case "zh-Hans":
+        return `运行`;
+      case "zh-Hant":
+        return `執行`;
+      case "en-XA":
+        return `[Ŕûñš ~~]`;
+      case "ar-XB":
+        return `‮Runs‬`;
+    }
+    return `Runs`;
+  }
+  function settingsHooksOrganizationStops() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يوقف كل استدعاء`;
+      case "de":
+        return `Stoppt jeden Aufruf`;
+      case "es":
+        return `Detiene cada llamada`;
+      case "fr":
+        return `Arrête chaque appel`;
+      case "ja":
+        return `すべての呼び出しを停止`;
+      case "ko":
+        return `모든 호출을 멈춤`;
+      case "pt-BR":
+        return `Para toda chamada`;
+      case "ru":
+        return `Останавливает каждый вызов`;
+      case "vi":
+        return `Dừng mọi lệnh gọi`;
+      case "zh-Hans":
+        return `停止每次调用`;
+      case "zh-Hant":
+        return `停止每次呼叫`;
+      case "en-XA":
+        return `[Šţöþš éṽéŕý çáļļ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Stops every call‬`;
+    }
+    return `Stops every call`;
+  }
+  function settingsHooksProblemArgs() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يذكر وسائط منفصلة عن أمره، لذا يوقف كل استدعاء يشمله.`;
+      case "de":
+        return `Er nennt Argumente getrennt von seinem Befehl, deshalb stoppt er jeden Aufruf, den er abdeckt.`;
+      case "es":
+        return `Indica argumentos aparte de su comando, así que detiene cada llamada que cubre.`;
+      case "fr":
+        return `Il indique des arguments à part de sa commande, il arrête donc chaque appel qu’il couvre.`;
+      case "ja":
+        return `コマンドとは別に引数が指定されているため、対象のすべての呼び出しを停止します。`;
+      case "ko":
+        return `명령과 따로 인수를 지정해서 해당하는 모든 호출을 멈춰요.`;
+      case "pt-BR":
+        return `Ele indica argumentos separados do comando, então para toda chamada que cobre.`;
+      case "ru":
+        return `В нём указаны аргументы отдельно от команды, поэтому он останавливает каждый вызов, который охватывает.`;
+      case "vi":
+        return `Nó nêu đối số tách riêng khỏi lệnh, nên nó dừng mọi lệnh gọi mà nó áp dụng.`;
+      case "zh-Hans":
+        return `它在命令之外另行指定了参数，所以会停止它涵盖的每次调用。`;
+      case "zh-Hant":
+        return `它在命令之外另行指定了引數，所以會停止它涵蓋的每次呼叫。`;
+      case "en-XA":
+        return `[Îţ ñáɱéš áŕĝûɱéñţš áþáŕţ ƒŕöɱ îţš çöɱɱáñð, šö îţ šţöþš éṽéŕý çáļļ îţ çöṽéŕš. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It names arguments apart from its command, so it stops every call it covers.‬`;
+    }
+    return `It names arguments apart from its command, so it stops every call it covers.`;
+  }
+  function settingsHooksProblemMatcher() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مُطابِقه ليس نمطًا يستطيع Infinitary قراءته، لذا يوقف كل استدعاء.`;
+      case "de":
+        return `Sein Matcher ist kein Muster, das Infinitary lesen kann, deshalb stoppt er jeden Aufruf.`;
+      case "es":
+        return `Su matcher no es un patrón que Infinitary pueda leer, así que detiene cada llamada.`;
+      case "fr":
+        return `Son matcher n’est pas un motif qu’Infinitary sait lire, il arrête donc chaque appel.`;
+      case "ja":
+        return `マッチャーが Infinitary の読み取れるパターンではないため、すべての呼び出しを停止します。`;
+      case "ko":
+        return `매처가 Infinitary가 읽을 수 있는 패턴이 아니어서 모든 호출을 멈춰요.`;
+      case "pt-BR":
+        return `O matcher dele não é um padrão que o Infinitary consiga ler, então ele para toda chamada.`;
+      case "ru":
+        return `Его матчер — не шаблон, который Infinitary умеет читать, поэтому он останавливает каждый вызов.`;
+      case "vi":
+        return `Matcher của nó không phải là mẫu mà Infinitary đọc được, nên nó dừng mọi lệnh gọi.`;
+      case "zh-Hans":
+        return `它的匹配器不是 Infinitary 能读懂的模式，所以会停止每次调用。`;
+      case "zh-Hant":
+        return `它的比對器不是 Infinitary 能讀懂的模式，所以會停止每次呼叫。`;
+      case "en-XA":
+        return `[Îţš ɱáţçĥéŕ îš ñöţ á þáţţéŕñ Îñƒîñîţáŕý çáñ ŕéáð, šö îţ šţöþš éṽéŕý çáļļ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its matcher is not a pattern Infinitary can read, so it stops every call.‬`;
+    }
+    return `Its matcher is not a pattern Infinitary can read, so it stops every call.`;
+  }
+  function settingsHooksProblemNoCommand() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يذكر أي أمر، لذا يوقف كل استدعاء يشمله.`;
+      case "de":
+        return `Er nennt keinen Befehl, deshalb stoppt er jeden Aufruf, den er abdeckt.`;
+      case "es":
+        return `No indica ningún comando, así que detiene cada llamada que cubre.`;
+      case "fr":
+        return `Il n’indique aucune commande, il arrête donc chaque appel qu’il couvre.`;
+      case "ja":
+        return `コマンドが指定されていないため、対象のすべての呼び出しを停止します。`;
+      case "ko":
+        return `명령이 없어서 해당하는 모든 호출을 멈춰요.`;
+      case "pt-BR":
+        return `Ele não indica nenhum comando, então para toda chamada que cobre.`;
+      case "ru":
+        return `В нём не указана команда, поэтому он останавливает каждый вызов, который охватывает.`;
+      case "vi":
+        return `Nó không nêu lệnh nào, nên nó dừng mọi lệnh gọi mà nó áp dụng.`;
+      case "zh-Hans":
+        return `它没有指定命令，所以会停止它涵盖的每次调用。`;
+      case "zh-Hant":
+        return `它沒有指定命令，所以會停止它涵蓋的每次呼叫。`;
+      case "en-XA":
+        return `[Îţ ñáɱéš ñö çöɱɱáñð, šö îţ šţöþš éṽéŕý çáļļ îţ çöṽéŕš. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It names no command, so it stops every call it covers.‬`;
+    }
+    return `It names no command, so it stops every call it covers.`;
+  }
+  function settingsHooksProblemNotAbsolute() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `برنامج أو نص برمجي يشغّله ليس مسارًا مطلقًا، لذا يوقف كل استدعاء يشمله.`;
+      case "de":
+        return `Ein Programm oder Skript, das er ausführt, ist kein absoluter Pfad, deshalb stoppt er jeden Aufruf, den er abdeckt.`;
+      case "es":
+        return `Un programa o script que ejecuta no es una ruta absoluta, así que detiene cada llamada que cubre.`;
+      case "fr":
+        return `Un programme ou un script qu’il exécute n’est pas un chemin absolu, il arrête donc chaque appel qu’il couvre.`;
+      case "ja":
+        return `実行するプログラムかスクリプトが絶対パスではないため、対象のすべての呼び出しを停止します。`;
+      case "ko":
+        return `실행하는 프로그램이나 스크립트가 절대 경로가 아니어서 해당하는 모든 호출을 멈춰요.`;
+      case "pt-BR":
+        return `Um programa ou script que ele executa não é um caminho absoluto, então ele para toda chamada que cobre.`;
+      case "ru":
+        return `Программа или скрипт, который он запускает, указаны не абсолютным путём, поэтому он останавливает каждый вызов, который охватывает.`;
+      case "vi":
+        return `Một chương trình hoặc tập lệnh mà nó chạy không phải là đường dẫn tuyệt đối, nên nó dừng mọi lệnh gọi mà nó áp dụng.`;
+      case "zh-Hans":
+        return `它运行的程序或脚本不是绝对路径，所以会停止它涵盖的每次调用。`;
+      case "zh-Hant":
+        return `它執行的程式或指令碼不是絕對路徑，所以會停止它涵蓋的每次呼叫。`;
+      case "en-XA":
+        return `[Å þŕöĝŕáɱ öŕ šçŕîþţ îţ ŕûñš îš ñöţ áñ áƀšöļûţé þáţĥ, šö îţ šţöþš éṽéŕý çáļļ îţ çöṽéŕš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A program or script it runs is not an absolute path, so it stops every call it covers.‬`;
+    }
+    return `A program or script it runs is not an absolute path, so it stops every call it covers.`;
+  }
+  function settingsHooksProblemTimeout() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مهلته ليست بين ثانية واحدة و10 دقائق، لذا يوقف كل استدعاء يشمله.`;
+      case "de":
+        return `Sein Zeitlimit liegt nicht zwischen 1 Sekunde und 10 Minuten, deshalb stoppt er jeden Aufruf, den er abdeckt.`;
+      case "es":
+        return `Su límite de tiempo no está entre 1 segundo y 10 minutos, así que detiene cada llamada que cubre.`;
+      case "fr":
+        return `Son délai n’est pas compris entre 1 seconde et 10 minutes, il arrête donc chaque appel qu’il couvre.`;
+      case "ja":
+        return `制限時間が 1 秒から 10 分の範囲にないため、対象のすべての呼び出しを停止します。`;
+      case "ko":
+        return `제한 시간이 1초에서 10분 사이가 아니어서 해당하는 모든 호출을 멈춰요.`;
+      case "pt-BR":
+        return `O limite de tempo dele não está entre 1 segundo e 10 minutos, então ele para toda chamada que cobre.`;
+      case "ru":
+        return `Его ограничение по времени не от 1 секунды до 10 минут, поэтому он останавливает каждый вызов, который охватывает.`;
+      case "vi":
+        return `Giới hạn thời gian của nó không nằm trong khoảng 1 giây đến 10 phút, nên nó dừng mọi lệnh gọi mà nó áp dụng.`;
+      case "zh-Hans":
+        return `它的时限不在 1 秒到 10 分钟之间，所以会停止它涵盖的每次调用。`;
+      case "zh-Hant":
+        return `它的時限不在 1 秒到 10 分鐘之間，所以會停止它涵蓋的每次呼叫。`;
+      case "en-XA":
+        return `[Îţš ţîɱé ļîɱîţ îš ñöţ ƀéţŵééñ 1 šéçöñð áñð 10 ɱîñûţéš, šö îţ šţöþš éṽéŕý çáļļ îţ çöṽéŕš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its time limit is not between 1 second and 10 minutes, so it stops every call it covers.‬`;
+    }
+    return `Its time limit is not between 1 second and 10 minutes, so it stops every call it covers.`;
+  }
+  function settingsHooksProblemWorkingCopy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغّل ملفًا من مجلد المشروع، لذا يوقف كل استدعاء يشمله.`;
+      case "de":
+        return `Er führt eine Datei aus dem Projektordner aus, deshalb stoppt er jeden Aufruf, den er abdeckt.`;
+      case "es":
+        return `Ejecuta un archivo de la carpeta del proyecto, así que detiene cada llamada que cubre.`;
+      case "fr":
+        return `Il exécute un fichier du dossier du projet, il arrête donc chaque appel qu’il couvre.`;
+      case "ja":
+        return `プロジェクトのフォルダにあるファイルを実行するため、対象のすべての呼び出しを停止します。`;
+      case "ko":
+        return `프로젝트 폴더의 파일을 실행해서 해당하는 모든 호출을 멈춰요.`;
+      case "pt-BR":
+        return `Ele executa um arquivo da pasta do projeto, então para toda chamada que cobre.`;
+      case "ru":
+        return `Он запускает файл из папки проекта, поэтому останавливает каждый вызов, который охватывает.`;
+      case "vi":
+        return `Nó chạy một tệp trong thư mục của dự án, nên nó dừng mọi lệnh gọi mà nó áp dụng.`;
+      case "zh-Hans":
+        return `它运行项目文件夹中的文件，所以会停止它涵盖的每次调用。`;
+      case "zh-Hant":
+        return `它執行專案資料夾中的檔案，所以會停止它涵蓋的每次呼叫。`;
+      case "en-XA":
+        return `[Îţ ŕûñš á ƒîļé ƒŕöɱ ţĥé þŕöĵéçţ'š ƒöļðéŕ, šö îţ šţöþš éṽéŕý çáļļ îţ çöṽéŕš. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It runs a file from the project's folder, so it stops every call it covers.‬`;
+    }
+    return `It runs a file from the project's folder, so it stops every call it covers.`;
   }
   function settingsHooksReadFile() {
     switch (currentLanguage()) {
@@ -152562,6 +152966,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Set by your organization`;
   }
+  function settingsPolicyHooks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خطافات المؤسسة`;
+      case "de":
+        return `Hooks der Organisation`;
+      case "es":
+        return `Hooks de la organización`;
+      case "fr":
+        return `Hooks de l’organisation`;
+      case "ja":
+        return `組織のフック`;
+      case "ko":
+        return `조직 훅`;
+      case "pt-BR":
+        return `Hooks da organização`;
+      case "ru":
+        return `Хуки организации`;
+      case "vi":
+        return `Hook của tổ chức`;
+      case "zh-Hans":
+        return `组织的钩子`;
+      case "zh-Hant":
+        return `組織的 Hook`;
+      case "en-XA":
+        return `[Öŕĝáñîžáţîöñ ĥööķš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Organization hooks‬`;
+    }
+    return `Organization hooks`;
+  }
+  function settingsPolicyHooksRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعمل قبل كل استدعاء من أفراد الطاقم أو بعده، قبل خطافاتك الخاصة. تسرد الإعدادات، عام كل واحد منها. على Claude، يعمل الخطاف الذي تحمله أيضًا إعدادات Claude Code المُدارة وفق قواعد Claude Code بدلًا من ذلك.`;
+      case "de":
+        return `Sie laufen vor oder nach jedem Aufruf eines Crewmitglieds, vor deinen eigenen Hooks. Einstellungen, Allgemein listet jeden auf. Auf Claude läuft ein Hook, den auch die verwalteten Einstellungen von Claude Code enthalten, stattdessen nach den Regeln von Claude Code.`;
+      case "es":
+        return `Se ejecutan antes o después de cada llamada de un tripulante, antes que tus propios hooks. Ajustes, General enumera cada uno. En Claude, uno que también tienen los ajustes administrados de Claude Code se ejecuta en cambio según las reglas de Claude Code.`;
+      case "fr":
+        return `Ils s’exécutent avant ou après chaque appel d’un équipier, avant vos propres hooks. Réglages, Général les liste un par un. Sur Claude, un hook que les réglages gérés de Claude Code contiennent aussi s’exécute plutôt selon les règles de Claude Code.`;
+      case "ja":
+        return `乗組員の呼び出しの前後に、自分のフックより先に実行されます。設定の「一般」にそれぞれが表示されます。 Claude では、Claude Code 自身の管理設定にも含まれるフックは、代わりに Claude Code のルールで実行されます。`;
+      case "ko":
+        return `선원의 각 호출 전이나 후에, 내 훅보다 먼저 실행돼요. 설정의 일반에서 하나씩 볼 수 있어요. Claude에서는 Claude Code 자체의 관리 설정에도 있는 훅이 대신 Claude Code의 규칙대로 실행돼요.`;
+      case "pt-BR":
+        return `Eles são executados antes ou depois de cada chamada de um tripulante, antes dos seus próprios hooks. Ajustes, Geral lista cada um. No Claude, um que as configurações gerenciadas do próprio Claude Code também têm é executado pelas regras do Claude Code.`;
+      case "ru":
+        return `Они запускаются до или после каждого вызова члена экипажа, раньше ваших собственных хуков. Каждый указан в разделе «Настройки», «Общие». На Claude хук, который есть и в управляемых настройках самого Claude Code, запускается по правилам Claude Code.`;
+      case "vi":
+        return `Chúng chạy trước hoặc sau mỗi lệnh gọi của thủy thủ, trước hook của riêng bạn. Cài đặt, Chung liệt kê từng hook. Trên Claude, hook mà cài đặt được quản lý của chính Claude Code cũng có sẽ chạy theo quy tắc của Claude Code thay vào đó.`;
+      case "zh-Hans":
+        return `它们在每次船员调用之前或之后运行，先于你自己的钩子。设置的“通用”中逐个列出。在 Claude 上，Claude Code 自己的托管设置中也有的钩子改为按 Claude Code 的规则运行。`;
+      case "zh-Hant":
+        return `它們在每次船員呼叫之前或之後執行，先於你自己的 Hook。設定的「一般」中逐一列出。在 Claude 上，Claude Code 自己的受管設定中也有的 Hook 改為依 Claude Code 的規則執行。`;
+      case "en-XA":
+        return `[Ţĥéý ŕûñ ƀéƒöŕé öŕ áƒţéŕ éáçĥ çŕéŵɱáţé çáļļ, áĥéáð öƒ ýöûŕ öŵñ ĥööķš. Šéţţîñĝš, Ĝéñéŕáļ ļîšţš éáçĥ öñé. Öñ Çļáûðé, öñé ţĥáţ Çļáûðé Çöðé'š öŵñ ɱáñáĝéð šéţţîñĝš áļšö ĥöļð ŕûñš ûñðéŕ Çļáûðé Çöðé'š ŕûļéš îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮They run before or after each crewmate call, ahead of your own hooks. Settings, General lists each one. On Claude, one that Claude Code's own managed settings also hold runs under Claude Code's rules instead.‬`;
+    }
+    return `They run before or after each crewmate call, ahead of your own hooks. Settings, General lists each one. On Claude, one that Claude Code's own managed settings also hold runs under Claude Code's rules instead.`;
+  }
   function settingsPolicyIntro() {
     switch (currentLanguage()) {
       case "ar":
@@ -153031,6 +153497,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Limited. An MCP server on this computer is reached only at localhost or 127.0.0.1, with a port from 1024 to 65535.‬`;
     }
     return `Limited. An MCP server on this computer is reached only at localhost or 127.0.0.1, with a port from 1024 to 65535.`;
+  }
+  function settingsPolicyManagedHooksOnly() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خطافاتك الخاصة`;
+      case "de":
+        return `Deine eigenen Hooks`;
+      case "es":
+        return `Tus propios hooks`;
+      case "fr":
+        return `Vos propres hooks`;
+      case "ja":
+        return `自分のフック`;
+      case "ko":
+        return `내 훅`;
+      case "pt-BR":
+        return `Seus próprios hooks`;
+      case "ru":
+        return `Ваши собственные хуки`;
+      case "vi":
+        return `Hook của riêng bạn`;
+      case "zh-Hans":
+        return `你自己的钩子`;
+      case "zh-Hant":
+        return `你自己的 Hook`;
+      case "en-XA":
+        return `[Ýöûŕ öŵñ ĥööķš ~~~~~]`;
+      case "ar-XB":
+        return `‮Your own hooks‬`;
+    }
+    return `Your own hooks`;
+  }
+  function settingsPolicyManagedHooksOnlyOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تعمل إلا خطافات مؤسستك. خطافاتك الخاصة وخطافات مشاريعك متوقفة.`;
+      case "de":
+        return `Nur die Hooks deiner Organisation laufen. Deine eigenen Hooks und die deiner Projekte sind aus.`;
+      case "es":
+        return `Solo se ejecutan los hooks de tu organización. Tus propios hooks y los de tus proyectos están desactivados.`;
+      case "fr":
+        return `Seuls les hooks de votre organisation s’exécutent. Vos propres hooks et ceux de vos projets sont désactivés.`;
+      case "ja":
+        return `組織のフックだけが実行されます。自分のフックとプロジェクトのフックはオフです。`;
+      case "ko":
+        return `조직의 훅만 실행돼요. 내 훅과 프로젝트의 훅은 꺼져 있어요.`;
+      case "pt-BR":
+        return `Só os hooks da sua organização são executados. Seus próprios hooks e os dos seus projetos estão desativados.`;
+      case "ru":
+        return `Запускаются только хуки вашей организации. Ваши собственные хуки и хуки ваших проектов выключены.`;
+      case "vi":
+        return `Chỉ hook của tổ chức bạn được chạy. Hook của riêng bạn và hook của các dự án đều tắt.`;
+      case "zh-Hans":
+        return `只运行你的组织的钩子。你自己的钩子和你的项目的钩子都已关闭。`;
+      case "zh-Hant":
+        return `只執行你的組織的 Hook。你自己的 Hook 和你的專案的 Hook 都已關閉。`;
+      case "en-XA":
+        return `[Öñļý ýöûŕ öŕĝáñîžáţîöñ'š ĥööķš ŕûñ. Ýöûŕ öŵñ ĥööķš áñð ýöûŕ þŕöĵéçţš' ĥööķš áŕé öƒƒ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only your organization's hooks run. Your own hooks and your projects' hooks are off.‬`;
+    }
+    return `Only your organization's hooks run. Your own hooks and your projects' hooks are off.`;
   }
   function settingsPolicyOff() {
     switch (currentLanguage()) {
@@ -213540,6 +214068,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsHooksFileUnreadable,
     settingsHooksFoundIn,
     settingsHooksHideFile,
+    settingsHooksIfIgnored,
+    settingsHooksManagedOnly,
     settingsHooksNone,
     settingsHooksNotRunEvent,
     settingsHooksNotRunLargeFile,
@@ -213550,6 +214080,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsHooksNotRunTooMany,
     settingsHooksNotRunType,
     settingsHooksNotRunWorkingCopyFile,
+    settingsHooksOrganization,
+    settingsHooksOrganizationClaudeNote,
+    settingsHooksOrganizationNote,
+    settingsHooksOrganizationRuns,
+    settingsHooksOrganizationStops,
+    settingsHooksProblemArgs,
+    settingsHooksProblemMatcher,
+    settingsHooksProblemNoCommand,
+    settingsHooksProblemNotAbsolute,
+    settingsHooksProblemTimeout,
+    settingsHooksProblemWorkingCopy,
     settingsHooksReadFile,
     settingsHooksRefusedCannotRun,
     settingsHooksRefusedChanged,
@@ -213880,6 +214421,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyDiagnosticsOff,
     settingsPolicyFrom,
     settingsPolicyHeading,
+    settingsPolicyHooks,
+    settingsPolicyHooksRun,
     settingsPolicyIntro,
     settingsPolicyLimited,
     settingsPolicyListAllowedNone,
@@ -213895,6 +214438,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyLockedOn,
     settingsPolicyLoopbackMcp,
     settingsPolicyLoopbackMcpLimited,
+    settingsPolicyManagedHooksOnly,
+    settingsPolicyManagedHooksOnlyOff,
     settingsPolicyOff,
     settingsPolicyOn,
     settingsPolicyPersonal,
@@ -219567,6 +220112,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsHooksFileUnreadable": [],
     "settingsHooksFoundIn": ["file", "source"],
     "settingsHooksHideFile": [],
+    "settingsHooksIfIgnored": ["rule"],
+    "settingsHooksManagedOnly": [],
     "settingsHooksNone": [],
     "settingsHooksNotRunEvent": [],
     "settingsHooksNotRunLargeFile": [],
@@ -219577,6 +220124,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsHooksNotRunTooMany": [],
     "settingsHooksNotRunType": [],
     "settingsHooksNotRunWorkingCopyFile": [],
+    "settingsHooksOrganization": [],
+    "settingsHooksOrganizationClaudeNote": [],
+    "settingsHooksOrganizationNote": [],
+    "settingsHooksOrganizationRuns": [],
+    "settingsHooksOrganizationStops": [],
+    "settingsHooksProblemArgs": [],
+    "settingsHooksProblemMatcher": [],
+    "settingsHooksProblemNoCommand": [],
+    "settingsHooksProblemNotAbsolute": [],
+    "settingsHooksProblemTimeout": [],
+    "settingsHooksProblemWorkingCopy": [],
     "settingsHooksReadFile": [],
     "settingsHooksRefusedCannotRun": [],
     "settingsHooksRefusedChanged": [],
@@ -219907,6 +220465,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyDiagnosticsOff": [],
     "settingsPolicyFrom": ["sources"],
     "settingsPolicyHeading": [],
+    "settingsPolicyHooks": [],
+    "settingsPolicyHooksRun": [],
     "settingsPolicyIntro": [],
     "settingsPolicyLimited": [],
     "settingsPolicyListAllowedNone": [],
@@ -219922,6 +220482,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyLockedOn": [],
     "settingsPolicyLoopbackMcp": [],
     "settingsPolicyLoopbackMcpLimited": [],
+    "settingsPolicyManagedHooksOnly": [],
+    "settingsPolicyManagedHooksOnlyOff": [],
     "settingsPolicyOff": [],
     "settingsPolicyOn": [],
     "settingsPolicyPersonal": [],

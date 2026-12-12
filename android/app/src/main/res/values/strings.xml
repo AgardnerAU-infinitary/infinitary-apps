@@ -5891,6 +5891,8 @@
     <string name="settingsHooksFileUnreadable">This file could not be read.</string>
     <string name="settingsHooksFoundIn">%2$s, in %1$s</string>
     <string name="settingsHooksHideFile">Hide</string>
+    <string name="settingsHooksIfIgnored">Infinitary does not read its if rule, %1$s, so it runs on every call its matcher covers.</string>
+    <string name="settingsHooksManagedOnly">Your organization runs only its own hooks, so yours and your projects\' hooks are off.</string>
     <string name="settingsHooksNone">No hooks found in your Claude Code user settings or your projects\' .claude settings.</string>
     <string name="settingsHooksNotRunEvent">Infinitary runs only hooks before and after a call.</string>
     <string name="settingsHooksNotRunLargeFile">Its command names a file over 1 MiB, which Infinitary does not keep a copy of.</string>
@@ -5901,6 +5903,17 @@
     <string name="settingsHooksNotRunTooMany">Infinitary runs at most 64 hooks.</string>
     <string name="settingsHooksNotRunType">Infinitary runs only command hooks.</string>
     <string name="settingsHooksNotRunWorkingCopyFile">Its command names a project file Infinitary cannot keep a copy of, so a crewmate\'s working copy would decide what runs.</string>
+    <string name="settingsHooksOrganization">Set by your organization</string>
+    <string name="settingsHooksOrganizationClaudeNote">On a Claude crewmate, a hook that Claude Code\'s own managed settings also hold is left to Claude Code: it answers that hook by its own rules, runs it beside your hooks and writes no line on the task\'s timeline.</string>
+    <string name="settingsHooksOrganizationNote">These run before your own hooks on every crewmate call, whether or not Hooks is on. Only your organization can change them.</string>
+    <string name="settingsHooksOrganizationRuns">Runs</string>
+    <string name="settingsHooksOrganizationStops">Stops every call</string>
+    <string name="settingsHooksProblemArgs">It names arguments apart from its command, so it stops every call it covers.</string>
+    <string name="settingsHooksProblemMatcher">Its matcher is not a pattern Infinitary can read, so it stops every call.</string>
+    <string name="settingsHooksProblemNoCommand">It names no command, so it stops every call it covers.</string>
+    <string name="settingsHooksProblemNotAbsolute">A program or script it runs is not an absolute path, so it stops every call it covers.</string>
+    <string name="settingsHooksProblemTimeout">Its time limit is not between 1 second and 10 minutes, so it stops every call it covers.</string>
+    <string name="settingsHooksProblemWorkingCopy">It runs a file from the project\'s folder, so it stops every call it covers.</string>
     <string name="settingsHooksReadFile">Read</string>
     <string name="settingsHooksRefusedCannotRun">That hook cannot run.</string>
     <string name="settingsHooksRefusedChanged">That hook changed since the list was read. Read it again, then turn it on.</string>
@@ -6237,6 +6250,8 @@
     <string name="settingsPolicyDiagnosticsOff">Off. Infinitary sends no Diagnostics from this computer or the phones paired with it.</string>
     <string name="settingsPolicyFrom">From %1$s</string>
     <string name="settingsPolicyHeading">Set by your organization</string>
+    <string name="settingsPolicyHooks">Organization hooks</string>
+    <string name="settingsPolicyHooksRun">They run before or after each crewmate call, ahead of your own hooks. Settings, General lists each one. On Claude, one that Claude Code\'s own managed settings also hold runs under Claude Code\'s rules instead.</string>
     <string name="settingsPolicyIntro">Your organization manages these settings on this computer. They cannot be changed here.</string>
     <string name="settingsPolicyLimited">Limited</string>
     <string name="settingsPolicyListAllowedNone">Nothing is allowed.</string>
@@ -6252,6 +6267,8 @@
     <string name="settingsPolicyLockedOn">On</string>
     <string name="settingsPolicyLoopbackMcp">MCP servers on this computer</string>
     <string name="settingsPolicyLoopbackMcpLimited">Limited. An MCP server on this computer is reached only at localhost or 127.0.0.1, with a port from 1024 to 65535.</string>
+    <string name="settingsPolicyManagedHooksOnly">Your own hooks</string>
+    <string name="settingsPolicyManagedHooksOnlyOff">Only your organization\'s hooks run. Your own hooks and your projects\' hooks are off.</string>
     <string name="settingsPolicyOff">Off</string>
     <string name="settingsPolicyOn">Allowed</string>
     <string name="settingsPolicyPersonal">Global instructions and skills</string>

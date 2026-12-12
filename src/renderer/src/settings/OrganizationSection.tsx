@@ -183,6 +183,11 @@ export const keyWords = (
     title: m.settingsPolicyRunbooks,
     locks: (locks) => runbookLockWords(locks, installed),
   },
+  hooks: { title: m.settingsPolicyHooks, describe: () => m.settingsPolicyHooksRun() },
+  allowManagedHooksOnly: {
+    title: m.settingsPolicyManagedHooksOnly,
+    off: m.settingsPolicyManagedHooksOnlyOff,
+  },
 });
 
 /** What a list comes to, in words: what it allows only, that it allows nothing, or what it blocks. */
@@ -258,7 +263,7 @@ export function PolicyKeyRows<T extends PolicyRules>({
                 ? keyWords.means?.(typeof value === "string" ? value : "")
                 : rule.kind === "locks"
                   ? keyWords.locks?.(isLockMap(value) ? value : {})
-                  : rule.kind === "lists"
+                  : rule.kind === "lists" || rule.kind === "hooks"
                     ? null
                     : listWords(rule.kind, Array.isArray(value) ? value : [])
         }

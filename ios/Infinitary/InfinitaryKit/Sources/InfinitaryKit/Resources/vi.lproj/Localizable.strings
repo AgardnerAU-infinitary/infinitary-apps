@@ -5073,6 +5073,8 @@
 "settingsHooksFileUnreadable" = "Không đọc được tệp này.";
 "settingsHooksFoundIn" = "%2$@, trong %1$@";
 "settingsHooksHideFile" = "Ẩn";
+"settingsHooksIfIgnored" = "Infinitary không đọc quy tắc if của nó, %1$@, nên nó chạy ở mọi lệnh gọi mà matcher của nó bao gồm.";
+"settingsHooksManagedOnly" = "Tổ chức của bạn chỉ chạy hook của chính họ, nên hook của bạn và của các dự án đều tắt.";
 "settingsHooksNone" = "Không tìm thấy hook nào trong cài đặt người dùng Claude Code của bạn hoặc trong cài đặt .claude của các dự án.";
 "settingsHooksNotRunEvent" = "Infinitary chỉ chạy hook trước và sau lệnh gọi.";
 "settingsHooksNotRunLargeFile" = "Lệnh của nó nêu một tệp lớn hơn 1 MiB, mà Infinitary không giữ bản sao.";
@@ -5083,6 +5085,17 @@
 "settingsHooksNotRunTooMany" = "Infinitary chạy tối đa 64 hook.";
 "settingsHooksNotRunType" = "Infinitary chỉ chạy hook dạng lệnh.";
 "settingsHooksNotRunWorkingCopyFile" = "Lệnh của nó nêu một tệp dự án mà Infinitary không thể giữ bản sao, nên bản sao làm việc của một thuyền viên sẽ quyết định thứ được chạy.";
+"settingsHooksOrganization" = "Do tổ chức của bạn đặt";
+"settingsHooksOrganizationClaudeNote" = "Với thủy thủ chạy Claude, hook mà cài đặt được quản lý của chính Claude Code cũng có sẽ được để cho Claude Code: nó trả lời hook đó theo quy tắc riêng, chạy hook song song với hook của bạn và không ghi dòng nào vào dòng thời gian của nhiệm vụ.";
+"settingsHooksOrganizationNote" = "Các hook này chạy trước hook của riêng bạn ở mọi lệnh gọi của thủy thủ, dù Hook có bật hay không. Chỉ tổ chức của bạn mới thay đổi được chúng.";
+"settingsHooksOrganizationRuns" = "Chạy";
+"settingsHooksOrganizationStops" = "Dừng mọi lệnh gọi";
+"settingsHooksProblemArgs" = "Nó nêu đối số tách riêng khỏi lệnh, nên nó dừng mọi lệnh gọi mà nó áp dụng.";
+"settingsHooksProblemMatcher" = "Matcher của nó không phải là mẫu mà Infinitary đọc được, nên nó dừng mọi lệnh gọi.";
+"settingsHooksProblemNoCommand" = "Nó không nêu lệnh nào, nên nó dừng mọi lệnh gọi mà nó áp dụng.";
+"settingsHooksProblemNotAbsolute" = "Một chương trình hoặc tập lệnh mà nó chạy không phải là đường dẫn tuyệt đối, nên nó dừng mọi lệnh gọi mà nó áp dụng.";
+"settingsHooksProblemTimeout" = "Giới hạn thời gian của nó không nằm trong khoảng 1 giây đến 10 phút, nên nó dừng mọi lệnh gọi mà nó áp dụng.";
+"settingsHooksProblemWorkingCopy" = "Nó chạy một tệp trong thư mục của dự án, nên nó dừng mọi lệnh gọi mà nó áp dụng.";
 "settingsHooksReadFile" = "Đọc";
 "settingsHooksRefusedCannotRun" = "Hook đó không thể chạy.";
 "settingsHooksRefusedChanged" = "Hook đó đã thay đổi từ khi danh sách được đọc. Hãy đọc lại, rồi bật nó.";
@@ -5411,6 +5424,8 @@
 "settingsPolicyDiagnosticsOff" = "Tắt. Infinitary không gửi chẩn đoán từ máy tính này hay các điện thoại đã ghép nối với nó.";
 "settingsPolicyFrom" = "Từ %1$@";
 "settingsPolicyHeading" = "Do tổ chức của bạn đặt";
+"settingsPolicyHooks" = "Hook của tổ chức";
+"settingsPolicyHooksRun" = "Chúng chạy trước hoặc sau mỗi lệnh gọi của thủy thủ, trước hook của riêng bạn. Cài đặt, Chung liệt kê từng hook. Trên Claude, hook mà cài đặt được quản lý của chính Claude Code cũng có sẽ chạy theo quy tắc của Claude Code thay vào đó.";
 "settingsPolicyIntro" = "Tổ chức của bạn quản lý các cài đặt này trên máy tính này. Không thể thay đổi chúng ở đây.";
 "settingsPolicyLimited" = "Bị giới hạn";
 "settingsPolicyListAllowedNone" = "Không cho phép gì.";
@@ -5426,6 +5441,8 @@
 "settingsPolicyLockedOn" = "Bật";
 "settingsPolicyLoopbackMcp" = "Máy chủ MCP trên máy tính này";
 "settingsPolicyLoopbackMcpLimited" = "Bị giới hạn. Chỉ kết nối tới máy chủ MCP trên máy tính này qua localhost hoặc 127.0.0.1, với cổng từ 1024 đến 65535.";
+"settingsPolicyManagedHooksOnly" = "Hook của riêng bạn";
+"settingsPolicyManagedHooksOnlyOff" = "Chỉ hook của tổ chức bạn được chạy. Hook của riêng bạn và hook của các dự án đều tắt.";
 "settingsPolicyOff" = "Tắt";
 "settingsPolicyOn" = "Được phép";
 "settingsPolicyPersonal" = "Chỉ dẫn và kỹ năng chung";

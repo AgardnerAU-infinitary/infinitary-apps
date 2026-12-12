@@ -949,7 +949,12 @@ export class SessionHost {
         bounds: { request: { retries: spec.retries ?? CREWMATE_RETRIES } },
         compaction: () => held.compaction ?? SESSION_COMPACTION,
         approval: () => sessionPolicy({ approval: held.approval }, ownPolicy()).approval,
-        ...homeCrewHooks(this.options.homeChanges?.(), held, this.options.personal?.root()),
+        ...homeCrewHooks(
+          this.options.homeChanges?.(),
+          held,
+          this.options.personal?.root(),
+          ownPolicy,
+        ),
         ...homeActionGate(this.options.homeChanges?.(), (channel, fields, signal) =>
           this.call(held, channel, fields, signal),
         ),
