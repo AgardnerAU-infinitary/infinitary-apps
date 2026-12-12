@@ -459,6 +459,14 @@ test("a key the Settings window forwards to a main window that refuses it leaves
     const settings = await settingsWindowOf(app);
     await expect.poll(() => selectedTab(settings)).toBe("automation");
     const windowId = await settingsWindowId(app);
+    const focusOf = () =>
+      settings.evaluate(() => {
+        const held = document.activeElement;
+        return `${held?.tagName}:${held?.getAttribute("role")}:${held?.textContent?.trim()}`;
+      });
+    // Focus lands on the first tab a moment after the window opens: the key is judged against that.
+    await expect.poll(focusOf).toMatch(/^BUTTON:tab:/);
+    const focusBefore = await focusOf();
     const showMain = await watchHost(app, "inf:settings-window:show-main");
     const foreground = await watchHost(app, "inf:settings-window:foreground");
 
@@ -483,6 +491,7 @@ test("a key the Settings window forwards to a main window that refuses it leaves
     expect(await settingsWindowId(app)).toBe(windowId);
     expect(await settingsWindowCount(app)).toBe(1);
     expect(await selectedTab(settings)).toBe("automation");
+    expect(await focusOf()).toBe(focusBefore);
   } finally {
     await launched.close();
   }
@@ -569,6 +578,7 @@ test("a click queued on the warm Settings window runs once for its own open, and
     const settings = await settingsWindowOf(app);
     await expect.poll(() => selectedTab(settings)).toBe("automation");
     const opens = await watchHost(app, "inf:settings-window:open");
+    const receipts = await watchHost(app, "inf:settings-window:applied");
     const clicks = () =>
       settings.evaluate(() => (window as unknown as { lateClicks?: number }).lateClicks ?? 0);
     // The page's frames wait, so a click on a control that is not drawn yet is still queued when the
@@ -649,6 +659,14 @@ test("a click queued on the warm Settings window runs once for its own open, and
       await expect.poll(opens).toBe(2);
       await press("usage", false);
       await expect.poll(opens).toBe(3);
+      // The page has read the newer arrival, and so retired the older one's work, once it says so.
+      await expect
+        .poll(async () =>
+          ((await receipts.args()) as Array<[number, string]>).some(
+            ([, how]) => how === "replaced",
+          ),
+        )
+        .toBe(true);
       await drawControlAndRelease();
       expect(await answers()).toEqual(["fulfilled", "fulfilled"]);
       await expect.poll(() => selectedTab(settings)).toBe("usage");
