@@ -195,8 +195,13 @@ export function ProjectsTab() {
   const refused = useRef(new Map<string, RepoPolicyPatch>());
   // Why the host refused each project's edit, shown beside Save and Discard for it.
   const [refusals, setRefusals] = useState<Record<string, string>>({});
-  // Runs on choices not yet answered: shown at once, held like any edit, and put back if refused.
-  const runsOnPending = useRef(new Map<string, string | null>());
+  // Runs on choices not yet answered, oldest first: the last is shown at once and, like any edit,
+  // held until answered; one refused simply drops out, leaving the next or the acknowledged value.
+  const runsOnPending = useRef(new Map<string, { token: number; device: string | null }[]>());
+  const runsOnTokens = useRef(0);
+  // What the host last acknowledged, apart from every edit: what the screen shows is this laid
+  // under the edits, so a discard or a refusal can always show the host's own values again.
+  const acked = useRef<RepoView[]>([]);
   // Numbers each list read; a read lands only if no newer one began.
   const reads = useRef(0);
   const serial = useCallback(
@@ -213,9 +218,9 @@ export function ProjectsTab() {
           pending.current.get(repo.id),
         );
         const laid = Object.keys(edits).length > 0 ? applyPatch(repo, edits) : repo;
-        return runsOnPending.current.has(repo.id)
-          ? { ...laid, runsOn: runsOnPending.current.get(repo.id) ?? null }
-          : laid;
+        const choices = runsOnPending.current.get(repo.id);
+        const last = choices?.[choices.length - 1];
+        return last ? { ...laid, runsOn: last.device } : laid;
       }),
     [],
   );
@@ -231,19 +236,34 @@ export function ProjectsTab() {
       ),
     [],
   );
-  // Read the list and lay it under the unsaved edits. A write answered during the read makes it
-  // older than that answer, so it is read again; a newer read that began meanwhile takes over.
-  const readList = useCallback(
-    function again(): Promise<void> {
+  const show = useCallback(() => setRepos(lay(acked.current)), [lay]);
+  const acknowledge = useCallback(
+    (change: (list: RepoView[]) => RepoView[]) => {
+      acked.current = change(acked.current);
+      show();
+    },
+    [show],
+  );
+  // The one way both lists are read, so they always come from the same moment: after every earlier
+  // write is answered, and again if one is answered during the read, and a newer read that began
+  // meanwhile takes over (this resolves to null). A refused read of either list fails the pair.
+  const readAll = useCallback(
+    async function again(): Promise<{ repos: RepoView[]; projects: ProjectView[] } | null> {
+      await Promise.all(chains.values());
       const mine = ++reads.current;
       const started = answered;
-      return window.infinitary.repos.list().then((list) => {
-        if (mine !== reads.current) return;
-        if (answered !== started) return again();
-        setRepos(lay(list));
-      });
+      const [nextRepos, nextProjects] = await Promise.all([
+        window.infinitary.repos.list(),
+        window.infinitary.projects.list(),
+      ]);
+      if (mine !== reads.current) return null;
+      if (answered !== started) return again();
+      acked.current = nextRepos;
+      show();
+      setProjects(nextProjects);
+      return { repos: nextRepos, projects: nextProjects };
     },
-    [lay],
+    [show],
   );
   // Eligible projects expose Automatic even before another computer is added.
   const computers = useWorkComputers();
@@ -252,25 +272,8 @@ export function ProjectsTab() {
   const folderPath = folder.value?.path ?? null;
 
   useEffect(() => {
-    let live = true;
     const refresh = () => {
-      // Read once every earlier write (from this visit or a previous one) is answered, and again
-      // if one is answered during the read, so a snapshot never stands for a state older than a save.
-      void Promise.all(chains.values())
-        .then(() => {
-          const started = answered;
-          const mine = ++reads.current;
-          return Promise.all([
-            window.infinitary.repos.list(),
-            window.infinitary.projects.list().catch(() => undefined),
-          ]).then(([nextRepos, nextProjects]) => {
-            if (!live || mine !== reads.current) return;
-            if (answered !== started) return refresh();
-            setRepos(lay(nextRepos));
-            if (nextProjects) setProjects(nextProjects);
-          });
-        })
-        .catch(() => undefined);
+      void readAll().catch(() => undefined);
     };
     refresh();
     const off = window.infinitary.events.on((event) => {
@@ -284,7 +287,6 @@ export function ProjectsTab() {
       if (event.type === "repo_runs_on" || event.type === "repo_batch") refresh();
     });
     return () => {
-      live = false;
       off();
       for (const timer of timers.current.values()) clearTimeout(timer);
       timers.current.clear();
@@ -293,7 +295,7 @@ export function ProjectsTab() {
         serial(id, () => window.infinitary.repos.configure(id, changes)),
       );
     };
-  }, [lay, serial]);
+  }, [readAll, serial]);
 
   const flush = (id: string) => {
     timers.current.delete(id);
@@ -321,9 +323,7 @@ export function ProjectsTab() {
             setRefusals(({ [id]: _gone, ...rest }) => rest);
           }
           noteUnsaved();
-          setRepos((current) =>
-            lay(current.map((repo) => (repo.id === updated.id ? updated : repo))),
-          );
+          acknowledge((list) => list.map((repo) => (repo.id === updated.id ? updated : repo)));
           return updated;
         },
         // The refused edit stays shown and held, with the host's reason, until a save answers or
@@ -336,7 +336,8 @@ export function ProjectsTab() {
             [id]: caught instanceof Error ? caught.message : String(caught),
           }));
           noteUnsaved();
-          return readList().catch(() => undefined);
+          show();
+          return readAll().catch(() => undefined);
         },
       ),
     ).finally(() => {
@@ -348,10 +349,8 @@ export function ProjectsTab() {
   };
 
   const patch = (id: string, changes: RepoPolicyPatch) => {
-    setRepos((current) =>
-      current.map((repo) => (repo.id === id ? applyPatch(repo, changes) : repo)),
-    );
     pending.current.set(id, { ...pending.current.get(id), ...changes });
+    show();
     noteUnsaved();
     const existing = timers.current.get(id);
     if (existing) clearTimeout(existing);
@@ -364,17 +363,26 @@ export function ProjectsTab() {
   };
 
   const retryRefused = (id: string) => {
-    const changes = refused.current.get(id);
-    if (!changes) return;
+    const held = refused.current.get(id);
+    if (!held) return;
+    // A field the person has changed since is theirs now: only the others go again.
+    const newer = new Set([
+      ...Object.keys(pending.current.get(id) ?? {}),
+      ...(inflight.current.get(id) ?? []).flatMap((one) => Object.keys(one)),
+    ]);
+    const again = Object.fromEntries(
+      Object.entries(held).filter(([key]) => !newer.has(key)),
+    ) as RepoPolicyPatch;
     setRefusals(({ [id]: _gone, ...rest }) => rest);
-    patch(id, changes);
+    if (Object.keys(again).length === 0) return;
+    patch(id, again);
   };
 
   const discardRefused = (id: string) => {
     refused.current.delete(id);
     setRefusals(({ [id]: _gone, ...rest }) => rest);
     noteUnsaved();
-    void readList().catch(() => undefined);
+    show();
   };
 
   const open = (next: OpenPage | null, heldBatch: string | null = null) => {
@@ -394,61 +402,59 @@ export function ProjectsTab() {
   // or the projects unread) the form stays, its own confirmation with it.
   const added = (repo: RepoView, said: string, intoProject: boolean) => {
     const listIt = () =>
-      setRepos((current) =>
-        current.some((entry) => entry.id === repo.id) ? current : [...current, repo],
+      acknowledge((list) => (list.some((entry) => entry.id === repo.id) ? list : [...list, repo]));
+    const missed = () => {
+      listIt();
+      if (intoProject) return;
+      open({ project: null, repo: repo.id });
+      setNotice(said);
+    };
+    void readAll().then((read) => {
+      if (!read) return missed();
+      const next = read.projects;
+      listIt();
+      const joined = next.find(
+        (one) => !one.archived && one.repos?.some((r) => r.name === repo.name),
       );
-    void window.infinitary.projects.list().then(
-      (next) => {
-        listIt();
-        setProjects(next);
-        const joined = next.find(
-          (one) => !one.archived && one.repos?.some((r) => r.name === repo.name),
-        );
-        if (intoProject) {
-          if (joined && (joined.repos?.length ?? 0) > 1) {
-            setPage({ project: joined.id, repo: repo.id });
-            setAdding(false);
-            setNotice(said);
-          }
-        } else {
-          open({ project: joined?.id ?? null, repo: repo.id });
+      if (intoProject) {
+        if (joined && (joined.repos?.length ?? 0) > 1) {
+          setPage({ project: joined.id, repo: repo.id });
+          setAdding(false);
           setNotice(said);
         }
-      },
-      () => {
-        listIt();
-        if (intoProject) return;
-        open({ project: null, repo: repo.id });
+      } else {
+        open({ project: joined?.id ?? null, repo: repo.id });
         setNotice(said);
-      },
-    );
+      }
+    }, missed);
   };
 
   const chooseRunsOn = (id: string, deviceId: string | null) => {
     setRunsOnError(null);
-    const before = repos.find((repo) => repo.id === id)?.runsOn ?? null;
-    runsOnPending.current.set(id, deviceId);
+    const token = ++runsOnTokens.current;
+    runsOnPending.current.set(id, [
+      ...(runsOnPending.current.get(id) ?? []),
+      { token, device: deviceId },
+    ]);
     noteUnsaved();
-    setRepos((current) => lay(current));
+    show();
+    // Only this choice leaves the list; a refused one falls back to the next or the acknowledged one.
     const settle = () => {
-      if (runsOnPending.current.get(id) === deviceId) runsOnPending.current.delete(id);
+      const rest = (runsOnPending.current.get(id) ?? []).filter((one) => one.token !== token);
+      if (rest.length > 0) runsOnPending.current.set(id, rest);
+      else runsOnPending.current.delete(id);
       noteUnsaved();
     };
     void serial(id, () => window.infinitary.devices.runsOn(id, deviceId)).then(
       (updated) => {
         settle();
-        setRepos((current) =>
-          lay(current.map((repo) => (repo.id === updated.id ? updated : repo))),
-        );
+        acknowledge((list) => list.map((repo) => (repo.id === updated.id ? updated : repo)));
       },
       (caught: unknown) => {
         settle();
         setRunsOnError(caught instanceof Error ? caught.message : String(caught));
-        // Back to the choice it replaced at once; the read refreshes what else the host holds.
-        setRepos((current) =>
-          lay(current.map((repo) => (repo.id === id ? { ...repo, runsOn: before } : repo))),
-        );
-        void readList().catch(() => undefined);
+        show();
+        void readAll().catch(() => undefined);
       },
     );
   };
@@ -556,32 +562,16 @@ export function ProjectsTab() {
       onRunsOn: chooseRunsOn,
       onAdded: added,
       onRemoved: (repoId) => {
-        setRepos((current) => current.filter((one) => one.id !== repoId));
+        acknowledge((list) => list.filter((one) => one.id !== repoId));
         setNotice(null);
-        void window.infinitary.projects.list().then(setProjects, () => undefined);
+        void readAll().catch(() => undefined);
       },
       // The repository's page is now its new project's, with its tab chosen
       // and the move said in the panel.
       onMoved: (repoId, moved) => {
-        // Both lists are read again if a write is answered meanwhile, so the page it opens and
-        // the project it names agree with what the host holds after that write.
-        const readBoth = (): Promise<[RepoView[], ProjectView[]]> => {
-          const mine = ++reads.current;
-          const started = answered;
-          return Promise.all([
-            window.infinitary.repos.list(),
-            window.infinitary.projects.list().catch(() => projects),
-          ]).then(([nextRepos, nextProjects]) =>
-            answered !== started
-              ? readBoth()
-              : mine === reads.current
-                ? [nextRepos, nextProjects]
-                : readBoth(),
-          );
-        };
-        void readBoth().then(([nextRepos, nextProjects]) => {
-          setRepos(lay(nextRepos));
-          setProjects(nextProjects);
+        // The move is done and is never sent again: the page it opens needs the lists read after
+        // it, and when they cannot be read it opens on the project the move named anyway.
+        const arrive = () => {
           open({ project: moved.project.id, repo: repoId });
           setNotice(
             m.settingsProjectsMoved({
@@ -589,7 +579,8 @@ export function ProjectsTab() {
               project: moved.project.name,
             }),
           );
-        });
+        };
+        void readAll().then(arrive, arrive);
       },
       onRenamed: (projectId, name) =>
         setProjects((current) =>

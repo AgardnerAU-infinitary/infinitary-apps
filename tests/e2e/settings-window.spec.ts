@@ -586,6 +586,9 @@ test("a card's Settings button opens one Settings window beside the card, which 
     });
 
     await test.step("with no window open the gear opens Settings in the main window, whose button moves it to a window", async () => {
+      const mainFailures: string[] = [];
+      const onMainError = (error: Error) => mainFailures.push(error.message);
+      page.on("pageerror", onMainError);
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await expect(mainSettings).toBeVisible();
       expect(await settingsWindowCount(app)).toBe(0);
@@ -622,6 +625,8 @@ test("a card's Settings button opens one Settings window beside the card, which 
           .toBe(read.slice(0, READ_PREFIX));
       }
       await page.getByRole("tab", { name: startedOn, exact: true }).click();
+      page.off("pageerror", onMainError);
+      expect(mainFailures).toEqual([]);
       const detach = page.getByRole("button", { name: "Open in its own window", exact: true });
       await focusOn(detach);
       await pressKey(detach, "Enter");

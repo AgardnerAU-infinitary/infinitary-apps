@@ -127,20 +127,22 @@ test("a first mate's sign-in card pressed on the desktop starts no sign-in; the 
   );
   // The setup turn that made the card is over before the wake is expected.
   await waitForFirstmateIdle(page);
-  // The first mate's saved inbox, read only: the exact wake (its card and host) as rows.
-  const wakeRows = () =>
+  // The first mate's saved inbox, read only. Acknowledging a wake deletes its row and records its
+  // row number in `inbox_acks`, so the wake is acknowledged once a newer ack exists and no row waits.
+  const acked = () =>
+    readSavedData(app.userDataDir, (db) =>
+      (
+        db.prepare("SELECT row_id FROM inbox_acks WHERE recipient = ?").all("firstmate") as {
+          row_id: number;
+        }[]
+      ).map((row) => row.row_id),
+    );
+  const waiting = () =>
     readSavedData(
       app.userDataDir,
-      (db) =>
-        db
-          .prepare(
-            "SELECT delivered_at, stuck_at FROM inbox WHERE recipient = ? AND payload LIKE ?",
-          )
-          .all("firstmate", `%${cardId}%github.com%`) as {
-          delivered_at: number | null;
-          stuck_at: number | null;
-        }[],
+      (db) => db.prepare("SELECT id FROM inbox WHERE recipient = ?").all("firstmate").length,
     );
+  const ackedBefore = Math.max(0, ...acked());
   stub.device.approve();
   await expect
     .poll(
@@ -157,14 +159,12 @@ test("a first mate's sign-in card pressed on the desktop starts no sign-in; the 
   await expect.poll(() => wakes().length, { timeout: 30_000 }).toBe(1);
   // Settled: the first mate answered that exact wake, its turn is over, and nothing repeats it.
   await expect.poll(() => wake.outcome().state, { timeout: 30_000 }).toBe("closed");
-  // The host acknowledged it: one saved wake, delivered and not held, and none still waiting.
+  // The host acknowledged it: a newer ack is recorded and no first-mate row is left waiting.
   await expect
-    .poll(() => wakeRows().map((row) => [row.delivered_at !== null, row.stuck_at === null]), {
-      timeout: 30_000,
-    })
-    .toEqual([[true, true]]);
+    .poll(() => acked().some((row) => row > ackedBefore) && waiting() === 0, { timeout: 30_000 })
+    .toBe(true);
   await waitForFirstmateIdle(page);
-  expect(wakeRows()).toHaveLength(1);
+  expect(waiting()).toBe(0);
   expect(wakes()).toHaveLength(1);
   expect(starts()).toHaveLength(1);
   await closeSettingsWindow(app.app, settings);
