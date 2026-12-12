@@ -738,10 +738,10 @@ export const SINCE_SEEN_PARAM =
  */
 export function savedStoryRule(mode?: AppToolWordsMode): string {
   return [
-    `The saved-story rule, said once: every branch and local-only change uses ${appTool("prepare_change", mode)}'s story. ${appTool("show_merge_card", mode)} prepares, publishes and shows it; the rest applies where it is not served.`,
-    `Pass the current revision as presentation here and to ${appTool("open_change", mode)}, with its saved title and one merge action, no body, body_file, risk or required_actions; autonomy on merges from it. A host-identified upstream contribution shows its published presentation as a note without actions.`,
-    `Local-only skips ${appTool("open_change", mode)}: prepare the committed story, then show it. Publish other branches with ${appTool("open_change", mode)}; the host uses it after checks pass.`,
-    "After a push, show the same presentation; the host republishes the pull request story at that version. Changed words or a later local-only or plain-branch commit need a revision with the same base and title, updated verification, published before the card.",
+    `The saved-story rule, said once: every branch and local-only change uses ${appTool("prepare_change", mode)}'s story (${appTool("show_merge_card", mode)} prepares, publishes and shows it; the rest applies where it is not served).`,
+    `Pass the current revision as presentation here and to ${appTool("open_change", mode)} with its saved title and one merge action (no body, body_file, risk or required_actions; autonomy on merges from it). A host-identified upstream contribution shows its published presentation as a note without actions.`,
+    `Local-only skips ${appTool("open_change", mode)}: prepare then show. Other branches publish with ${appTool("open_change", mode)}; host uses it at green.`,
+    "After a push, show the same presentation (host republishes at that version). Changed words or a later local-only/plain-branch commit need a new revision (same base/title, updated verification) published before the card.",
     "After the merge click, a same-version story revision keeps approval: publish it without another merge card; only another commit needs one.",
   ].join(" ");
 }
@@ -753,9 +753,8 @@ export const SAVED_STORY_RULE = savedStoryRule("tools");
  * for the captain"). A top-level parameter, so a Claude crewmate reads it whole.
  */
 export const CARD_FILES_PARAM = [
-  "Files for the captain to open, edit, attach or send: absolute or working-copy-relative paths, at most 1 GB each.",
-  "The app keeps copies; the captain's Save moves each to Downloads.",
-  "Never give a path instead, least of all one on another computer or in temporary or evidence folders. A revision passes files again; the list replaces the card's.",
+  "Files for the captain to open, edit, attach or send (absolute or working-copy-relative paths, <=1 GB each); app keeps copies and Save moves them to Downloads.",
+  "Never give a path instead (least of all on another computer or in temp/evidence folders). A revision's list replaces the card's.",
   // i18n-exempt: a parameter description served only to the crewmate's model
   "A merge card's files go in its story's files instead.",
 ].join(" ");
@@ -879,7 +878,7 @@ function crewmateCardParamsFor(mode?: AppToolWordsMode) {
     ),
     body_file: Type.Optional(
       Type.String({
-        description: `Write UTF-8 HTML card bodies in the task's card body folder outside the working copy; name an absolute or folder-relative path. Revise in place only what the captain's words changed, so the app can mark it. A full rewrite is fine when the answer changed shape; say so in the opening sentence. Call ${appTool("emit_card", mode)} again with the same id and the current title and actions. Give exactly one of body_file or body. The app reads only on this call.`,
+        description: `Write UTF-8 HTML card bodies in the task's card body folder outside the working copy (absolute or folder-relative path). Revise in place only what the captain's words changed, so the app can mark it; full rewrites are fine if shape changed (say so first). Call ${appTool("emit_card", mode)} with the same id, current title and actions. Give exactly one of body_file or body; read only on this call.`,
       }),
     ),
   });
@@ -894,9 +893,9 @@ const crewmateCardParams = crewmateCardParamsFor("tools");
  * description, which a Claude model reads.
  */
 const BROWSER_BUTTON_DESCRIPTION = [
-  `Optional: a short label (at most ${LIVE_ATTACHMENT_LABEL_MAX} characters), for a button the app adds under this card's body that opens this task's browser for the captain to watch.`,
+  `Optional: label (<=${LIVE_ATTACHMENT_LABEL_MAX} chars) for a button under the card opening this task's browser to watch.`,
   "It never answers or closes the card.",
-  `It needs this task's browser, opened with ${browserCommand("open <url>")}; if it has stopped, the press opens it again at its page. For a page this computer serves, open it with --start '<command>' --within <seconds> so Infinitary starts its server when nothing answers; if none or it fails, you are woken once.`,
+  `Needs a browser opened with ${browserCommand("open <url>")} (reopens if stopped); for a local server, pass --start '<command>' --within <seconds> (wakes you once on failure).`,
 ].join(" ");
 
 /**
@@ -905,8 +904,8 @@ const BROWSER_BUTTON_DESCRIPTION = [
  * description, which a Claude model reads.
  */
 const BROWSER_PAGE_DESCRIPTION = [
-  "Optional, only beside browser_button: an .html or .htm file of your task's project that the button opens, by its working-copy-relative path, with no .. and no link on the way.",
-  "The app serves only project files; the click opens the current file or says it is not there yet. It needs no open browser; never beside browser_handoff.",
+  "Optional (only beside browser_button): project .html/.htm working-copy-relative path (no .. or symlink) opened by the button.",
+  "Serves only project files (opens current file or says missing); needs no open browser; never beside browser_handoff.",
 ].join(" ");
 
 /** The label the request's description gives as its example of the captain's step to sign in. */
@@ -921,12 +920,12 @@ export { BROWSER_PAY_STEP } from "@shared/taskBrowser";
  */
 const BROWSER_HANDOFF_DESCRIPTION = [
   "Optional: ask the captain to take over this task's browser for what only a person should do - a sign-in, a code, a payment - never in a card reply.",
-  `Give site (the page's host), reason (why you need the captain) and after (what you will do once control returns), each a short sentence of at most ${TASK_BROWSER_REQUEST_MAX} characters.`,
-  `The card is an ordinary decision naming the site and why, with exactly one action whose effect is { kind: "open", target: "browser" }, labeled as the captain's step, such as ${BROWSER_SIGN_IN_STEP}, beside one such as Leave waiting.`,
-  "The app pauses your browser until the captain returns control, which resumes you once, with your earlier refs gone. Put the steps and values to copy in the card body.",
+  `Give site (host), reason (why) and after (next step), each <=${TASK_BROWSER_REQUEST_MAX} chars.`,
+  `Ordinary decision naming site and why, with one { kind: "open", target: "browser" } action labeled as their step (e.g. ${BROWSER_SIGN_IN_STEP}) beside e.g. Leave waiting.`,
+  "The app pauses your browser until control returns (resuming you once, earlier refs gone); put steps and values to copy in the body.",
   // i18n-exempt: served to a crewmate; a link pasted in the address field is kept nowhere (docs/task-browser.md, "Typing an address").
   "While the captain holds the browser they can type or paste an address there, so never ask for a link in a reply.",
-  `Returning control gives this task the signed-in site, never permission to buy, pay or submit something that matters. ${browserCommand("stop")} withdraws a waiting request.`,
+  `Returning control gives the signed-in site, never permission to buy, pay or submit something that matters; ${browserCommand("stop")} withdraws a waiting request.`,
   // What a purchase review names lives in the browser's home view and the
   // help of the commands that press (`BROWSER_RULES.review`), read when the
   // work reaches a purchase; this keeps who makes it (INF-6570's budget card).
