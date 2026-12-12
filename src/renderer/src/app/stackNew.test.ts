@@ -269,4 +269,29 @@ describe('"N new" in the list view', () => {
     useShellStore.getState().walkListNew();
     expect(useShellStore.getState().cardIndex).toBe(1);
   });
+
+  // INA-131: a newer update that arrives while a row is lit is new to the walk again.
+  it("lights a row again whose update arrived while it was lit", () => {
+    const own = (id: string, update = `${id}-1`) =>
+      card({
+        id,
+        status: "ready",
+        body: id,
+        createdAt: 1_000_000_000_000,
+        actions: DECIDE,
+        lifecycleId: `${id}-life`,
+        currentUpdateId: update,
+        currentUpdateSeen: false,
+      });
+    useShellStore.getState().applyCards([own("a"), own("b"), own("c"), own("d")]);
+    useShellStore.setState({ cardView: "list", listOpen: false, cardIndex: 0 });
+    useShellStore.getState().walkListNew();
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(2);
+    useShellStore.getState().applyCards([own("a"), own("b"), own("c", "c-2"), own("d")]);
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(3);
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(2);
+  });
 });

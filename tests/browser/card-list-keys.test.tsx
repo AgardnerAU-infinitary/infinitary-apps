@@ -81,5 +81,17 @@ test("the card list's ↓ and ↑ go round past either end", async () => {
   await expect.poll(litTitle).toBe(TITLES[0]);
   await expect.poll(litInView).toBe(true);
 
+  // Section: "N new" below the list walks the new rows in list order, scrolling each into
+  // view and opening none (INA-131); after the last row the badge is gone.
+  const newBadge = () => document.querySelector<HTMLElement>("[data-card-new]");
+  for (const title of TITLES.slice(1)) {
+    await expect.poll(newBadge).not.toBeNull();
+    newBadge()?.click();
+    await expect.poll(litTitle).toBe(title);
+    await expect.poll(litInView).toBe(true);
+  }
+  await expect.poll(newBadge).toBeNull();
+  expect(listbox(), "the list is still resting").not.toBeNull();
+
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });
