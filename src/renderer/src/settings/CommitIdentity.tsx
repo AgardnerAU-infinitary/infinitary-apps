@@ -46,6 +46,9 @@ export function CommitIdentity({
         })}
       </summary>
       <form
+        data-settings-draft={
+          busy || name !== (pair?.name ?? "") || email !== (pair?.email ?? "") ? "dirty" : "clean"
+        }
         className="fm-forges-identity-fields"
         onSubmit={(event) => {
           event.preventDefault();

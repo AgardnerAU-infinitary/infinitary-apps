@@ -70,7 +70,11 @@ export function AutomationNotes({ rule }: { rule: AutomationRule }) {
     }
   };
   return (
-    <div data-automation-notes style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
+    <div
+      data-automation-notes
+      data-settings-draft={changed || busy ? "dirty" : "clean"}
+      style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}
+    >
       <span style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)" }}>
         {m.settingsAutomationNotesNote()}
       </span>

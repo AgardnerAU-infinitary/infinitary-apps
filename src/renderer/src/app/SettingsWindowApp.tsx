@@ -70,7 +70,7 @@ export function SettingsWindowApp() {
     const stop = api.onArrive(draw);
     const stopCancel = api.onCancel((delivery) => {
       cancelArrival(delivery);
-      retireWindowWork();
+      retireWindowWork(delivery);
     });
     return () => {
       live = false;

@@ -5,7 +5,7 @@ import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { SETTINGS_WINDOW_WIDTH } from "../../src/main/settingsWindowRules";
 import * as m from "../../src/shared/i18n/messages.generated";
-import { PRIVATE_SITES_WORDS } from "../../src/shared/privateSites";
+import { normalizePrivateSite, PRIVATE_SITES_WORDS } from "../../src/shared/privateSites";
 import { scratchDir } from "../helpers/scratchDirs";
 import { bodyIn, frameIn } from "./frames";
 import { launchApp } from "./launch";
@@ -14,7 +14,14 @@ import { promptInput } from "./prompt";
 import { settingsSection } from "./settings";
 import { closeSettingsWindow, settingsWindowCount, settingsWindowOf } from "./settingsWindow";
 import { showCard, shownCard } from "./stack";
-import { focusOn, pressKey, typeInto } from "./windowKeys";
+import {
+  commandSearch,
+  focusOn,
+  pressKey,
+  pressWindowKey,
+  runFromSearch,
+  typeInto,
+} from "./windowKeys";
 
 /**
  * Settings in a window of its own (docs/settings-window.md; the approved plan
@@ -33,6 +40,7 @@ const SIGN_IN_TITLE = "Start the hosting sign-in";
 const OPEN_SIGN_IN_LABEL = "Sign in";
 // The words a section opens with (its heading and first line): live lists below them differ between windows.
 const READ_PREFIX = 60;
+const FIXTURE_SITE = "wiki.fixture-zq.example";
 const BOX_KEYS = ["x", "y", "width", "height"] as const;
 type Bounds = { x: number; y: number; width: number; height: number };
 
@@ -157,6 +165,8 @@ test("a card's Settings button opens one Settings window beside the card, which 
     await showCard(page, PROVIDER_SIGN_IN_TITLE);
     const card = shownCard(page, PROVIDER_SIGN_IN_TITLE);
     const press = card.getByRole("button", { name: OPEN_SETTINGS_LABEL, exact: true });
+    // A value only this home holds, so a section's read cannot pass on static words.
+    await page.evaluate((site) => window.infinitary.browser.addPrivateSite(site), FIXTURE_SITE);
     let placed: Bounds | undefined;
     let firstPlace: Bounds | undefined;
     let windowTabs: string[] = [];
@@ -285,7 +295,9 @@ test("a card's Settings button opens one Settings window beside the card, which 
             name,
           ).toBeVisible();
           await expect(section).not.toHaveText("");
-          windowReads.set(name, (await section.innerText()).replace(/\s+/g, " ").trim());
+          const read = (await section.innerText()).replace(/\s+/g, " ").trim();
+          if (name === "Integrations") expect(read).toContain(FIXTURE_SITE);
+          windowReads.set(name, read);
         }
         await expect(settings.locator("[data-settings-error], [data-section-error]")).toHaveCount(
           0,
@@ -419,6 +431,9 @@ test("a card's Settings button opens one Settings window beside the card, which 
       const startedOn = (await page.getByRole("tab", { selected: true }).textContent()) ?? "";
       for (const [name, read] of windowReads) {
         await page.getByRole("tab", { name, exact: true }).click();
+        // The seeded value is asserted on its own here, not only by the two windows agreeing.
+        if (name === "Integrations")
+          await expect(page.getByRole("tabpanel")).toContainText(FIXTURE_SITE);
         await expect
           .poll(
             async () =>
@@ -444,60 +459,108 @@ test("a card's Settings button opens one Settings window beside the card, which 
       await expect(settings.getByRole("tab").first()).toBeFocused();
     });
 
-    await test.step("moving Settings waits for an edit in progress, and goes once it is cleared", async () => {
+    await test.step("moving Settings waits for an edit in progress, through the button and the command, and goes once it is saved or cancelled", async () => {
       // The window the step before left open goes first, so the gear opens Settings here.
       await closeSettingsWindow(app, await settingsWindowOf(app));
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await expect(mainSettings).toBeVisible();
       await page.getByRole("tab", { name: "Integrations", exact: true }).click();
       const sites = settingsSection(page, "integrations").locator("[data-private-sites]");
-      await sites.locator("[data-private-sites-open]").click();
       const field = sites.getByRole("textbox", { name: PRIVATE_SITES_WORDS.field, exact: true });
-      await expect(field).toBeVisible();
-      await typeInto(field, "an unsaved word");
       const detach = page.getByRole("button", { name: "Open in its own window", exact: true });
-      await detach.click();
-      await expect(page.locator("[data-settings-window-refusal]")).toHaveText(
-        m.refuseSettingsHasAnEditInProgress(),
-      );
-      expect(await settingsWindowCount(app)).toBe(0);
-      await expect(mainSettings).toBeVisible();
+      const refusal = page.locator("[data-settings-window-refusal]");
+      const commandRow = commandSearch(page).row("settings.window");
+      // The command's own refusal is what command search shows beside its row.
+      const commandRefused = async (words: string | null) => {
+        await pressWindowKey(app, "k", ["meta"]);
+        await expect(commandRow).toBeVisible();
+        if (words === null) await expect(commandRow).not.toHaveAttribute("aria-disabled", "true");
+        else {
+          await expect(commandRow).toHaveAttribute("aria-disabled", "true");
+          await expect(commandRow.locator("[data-command-refusal]")).toHaveText(words);
+        }
+        await page.keyboard.press("Escape");
+        await expect(commandSearch(page).dialog).toHaveCount(0);
+      };
+      const held = async () => {
+        await detach.click();
+        await expect(refusal).toHaveText(m.refuseSettingsHasAnEditInProgress());
+        expect(await settingsWindowCount(app)).toBe(0);
+        await expect(mainSettings).toBeVisible();
+        await commandRefused(m.refuseSettingsHasAnEditInProgress());
+      };
+      const open = async () => {
+        await sites.locator("[data-private-sites-open]").click();
+        await expect(field).toBeVisible();
+      };
+
+      await open();
+      await typeInto(field, "an unsaved word");
+      await held();
       await expect(field).toHaveValue("an unsaved word");
-      // The named command is held the same way, and a save that does not finish keeps the hold:
-      // an address the form refuses leaves the typed word where it is.
-      const command = () =>
-        app.evaluate(async ({ BrowserWindow }) => {
-          for (const win of BrowserWindow.getAllWindows()) {
-            const own = await win.webContents.executeJavaScript(
-              'document.documentElement.hasAttribute("data-settings-window")',
-            );
-            if (!own) win.webContents.send("inf:keyboard:command", { command: "settings.window" });
-          }
-        });
-      await page.evaluate(() => document.querySelector("[data-settings-window-refusal]")?.remove());
-      await command();
-      await expect(page.locator("[data-settings-window-refusal]")).toHaveText(
-        m.refuseSettingsHasAnEditInProgress(),
-      );
-      expect(await settingsWindowCount(app)).toBe(0);
+
+      // A save the form refuses keeps the hold and the typed address.
+      const refused = normalizePrivateSite("10.20.30.40");
+      if (refused.ok) throw new Error("An address must be refused");
+      await typeInto(field, "10.20.30.40");
       await pressKey(field, "Enter");
-      await detach.click();
-      await expect(page.locator("[data-settings-window-refusal]")).toHaveText(
-        m.refuseSettingsHasAnEditInProgress(),
+      await expect(sites.getByText(refused.text, { exact: true })).toBeVisible();
+      await held();
+      await expect(field).toHaveValue("10.20.30.40");
+
+      // A save still running keeps it: the main process holds the host's answer until released.
+      await app.evaluate(({ ipcMain }) => {
+        const channel = "inf:browser:private-sites:add";
+        const handlers = (
+          ipcMain as unknown as {
+            _invokeHandlers: Map<string, (...args: unknown[]) => Promise<unknown>>;
+          }
+        )._invokeHandlers;
+        const real = handlers.get(channel);
+        if (!real) throw new Error("No handler for adding a private site");
+        let release: () => void = () => {};
+        const gate = new Promise<void>((resolve) => {
+          release = resolve;
+        });
+        (globalThis as { releasePrivateSite?: () => void }).releasePrivateSite = () => {
+          release();
+          handlers.set(channel, real);
+        };
+        handlers.set(channel, async (...args) => {
+          await gate;
+          return real(...args);
+        });
+      });
+      await typeInto(field, "*.held.example.com");
+      await pressKey(field, "Enter");
+      await held();
+      await app.evaluate(() =>
+        (globalThis as { releasePrivateSite?: () => void }).releasePrivateSite?.(),
       );
-      expect(await settingsWindowCount(app)).toBe(0);
-      await expect(mainSettings).toBeVisible();
-      // Cancelling the form is what releases the move; the typed value goes with it.
-      await sites.getByRole("button", { name: PRIVATE_SITES_WORDS.cancel, exact: true }).click();
+      // The save succeeded: the form closed with it, and both routes go.
       await expect(field).toHaveCount(0);
-      await command();
+      await expect(
+        sites.locator(
+          '[data-private-site="*.held.example.com"], [data-private-site=".held.example.com"]',
+        ),
+      ).toHaveCount(1);
+      await commandRefused(null);
+      await detach.click();
       await settingsWindowOf(app);
       await expect(mainSettings).toHaveCount(0);
+
+      // Cancelling releases the same way, through the command.
       await closeSettingsWindow(app, await settingsWindowOf(app));
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await expect(mainSettings).toBeVisible();
       await page.getByRole("tab", { name: "Integrations", exact: true }).click();
-      await detach.click();
+      await open();
+      await typeInto(field, "another unsaved word");
+      await held();
+      await sites.getByRole("button", { name: PRIVATE_SITES_WORDS.cancel, exact: true }).click();
+      await expect(field).toHaveCount(0);
+      await commandRefused(null);
+      await runFromSearch(app, page, "settings.window");
       await settingsWindowOf(app);
       await expect(mainSettings).toHaveCount(0);
     });

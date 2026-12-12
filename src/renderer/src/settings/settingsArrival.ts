@@ -76,11 +76,21 @@ export function windowArrival(place: SettingsPlace, fromCard = false): SettingsA
   return arrival;
 }
 
-let windowWork = 0;
+interface WindowWork {
+  delivery: number | undefined;
+  expiresAt: number | undefined;
+  live: boolean;
+}
 
-/** Drops the focus or click an earlier arrival queued and has not yet made: a newer arrival or a refused open took its place. */
-export function retireWindowWork(): void {
-  windowWork += 1;
+let windowWork: WindowWork | undefined;
+
+/**
+ * Drops the focus or click the arrival `delivery` queued and has not yet made, because the host
+ * gave up on it. Work another arrival owns is left alone: a late cancel for an expired one must
+ * not suppress the newer one that was accepted first.
+ */
+export function retireWindowWork(delivery: number): void {
+  if (windowWork?.delivery === delivery) windowWork.live = false;
 }
 
 /**
@@ -89,14 +99,20 @@ export function retireWindowWork(): void {
  * is never clicked for an arrival that was replaced.
  */
 export function applyWindowWork(arrival: SettingsArrival): void {
-  retireWindowWork();
-  const mine = windowWork;
+  if (windowWork) windowWork.live = false;
+  const mine: WindowWork = { delivery: arrival.delivery, expiresAt: arrival.expiresAt, live: true };
+  windowWork = mine;
   const from = document.activeElement;
   if (arrival.readerSheet) openReaderSheet(arrival.readerSheet.account, arrival.readerSheet.draft);
   if (arrival.budgetSheet) openBudgetSheet(arrival.budgetSheet.account);
   if (arrival.wrapped) askWrapped(arrival.wrapped);
   if (arrival.focus && arrival.settingsSection)
-    focusSettingsPlace(arrival.settingsSection, arrival.focus, from, () => windowWork === mine);
+    focusSettingsPlace(
+      arrival.settingsSection,
+      arrival.focus,
+      from,
+      () => mine.live && (mine.expiresAt === undefined || Date.now() < mine.expiresAt),
+    );
 }
 
 /** Usage's Wrapped view, which the Wrapped card's open effect asks for. */

@@ -883,6 +883,7 @@ function NameForm({
   };
   return (
     <form
+      data-settings-draft={changed || saving ? "dirty" : "clean"}
       onSubmit={(event) => {
         event.preventDefault();
         if (changed && !saving) void submit();
@@ -958,6 +959,7 @@ function ProjectDetails({ repo, withName }: { repo: RepoView; withName: boolean 
   };
   return (
     <form
+      data-settings-draft={changed || saving ? "dirty" : "clean"}
       onSubmit={(event) => {
         event.preventDefault();
         if (changed && !saving) void save();
@@ -1152,6 +1154,7 @@ function WorkingBranchField({
             <FileSettingValue>{saved}</FileSettingValue>
           ) : (
             <form
+              data-settings-draft={changed ? "dirty" : "clean"}
               style={{ display: "flex", gap: "var(--space-2)" }}
               onSubmit={(event) => {
                 event.preventDefault();
@@ -1219,6 +1222,7 @@ function ContributorDisclosure({
       />
       {line !== undefined && (
         <form
+          data-settings-draft={changed ? "dirty" : "clean"}
           style={{ display: "flex", gap: "var(--space-2)", paddingBottom: "var(--space-2)" }}
           onSubmit={(event) => {
             event.preventDefault();

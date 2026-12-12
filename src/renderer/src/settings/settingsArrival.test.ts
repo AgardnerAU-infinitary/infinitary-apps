@@ -115,15 +115,25 @@ describe("work a window arrival queues", () => {
       querySelector: () => (drawn ? target : null),
     });
     const click = { place: "[data-runbooks]", mode: "click" as const };
-    applyWindowWork({ settingsSection: "runbooks", focus: click });
-    applyWindowWork({ settingsSection: "usage" });
+    const runbooks = (delivery: number, expiresAt?: number) =>
+      applyWindowWork({ delivery, expiresAt, settingsSection: "runbooks", focus: click });
+    // A replaced arrival never clicks.
+    runbooks(1);
+    applyWindowWork({ delivery: 2, settingsSection: "usage" });
     frame();
     expect(clicks).toEqual([]);
-    applyWindowWork({ settingsSection: "runbooks", focus: click });
-    retireWindowWork();
+    // A cancel for the arrival that was cancelled drops its click.
+    runbooks(3);
+    retireWindowWork(3);
     frame();
     expect(clicks).toEqual([]);
-    applyWindowWork({ settingsSection: "runbooks", focus: click });
+    // A late cancel for an older arrival leaves the newer one's single click intact.
+    runbooks(4);
+    retireWindowWork(3);
+    frame();
+    expect(clicks).toEqual(["clicked"]);
+    // Work queued before its deadline and run after it does nothing.
+    runbooks(5, Date.now() - 1);
     frame();
     expect(clicks).toEqual(["clicked"]);
     vi.unstubAllGlobals();
