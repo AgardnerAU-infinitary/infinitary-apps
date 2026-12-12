@@ -113,7 +113,7 @@ async function windowOf(page: Page, pid: number): Promise<DeskWindow> {
  * hit test says belongs to this window: where Settings overlaps the main window, the strip's
  * centre can be Settings'.
  */
-async function clickFront(win: DeskWindow, pid: number): Promise<void> {
+async function clickFront(win: DeskWindow, pid: number, page?: Page): Promise<void> {
   // A window already in front needs no click, and its strip may lie wholly inside another's rectangle.
   if (frontWindow().hwnd === win.hwnd) return;
   const width = win.right - win.left;
@@ -123,6 +123,27 @@ async function clickFront(win: DeskWindow, pid: number): Promise<void> {
     0,
     shown.findIndex((other) => other.hwnd === win.hwnd),
   );
+  // The page's own controls along the title strip, in screen pixels: a click on one would operate it.
+  const controls: Array<{ left: number; right: number }> = [];
+  if (page) {
+    const origin = clientOrigin(win.hwnd);
+    const ratio = await page.evaluate(() => window.devicePixelRatio);
+    const boxes = await page.evaluate(() =>
+      [
+        ...document.querySelectorAll(
+          'button, a, input, select, textarea, [role="button"], [role="tab"], [tabindex]',
+        ),
+      ]
+        .map((el) => el.getBoundingClientRect())
+        .filter((box) => box.width > 0 && box.top < 48)
+        .map((box) => ({ left: box.left, right: box.right })),
+    );
+    for (const box of boxes)
+      controls.push({
+        left: origin.x + box.left * ratio - 4,
+        right: origin.x + box.right * ratio + 4,
+      });
+  }
   let point: { x: number; y: number } | undefined;
   search: for (const down of [16, 12, 24, 32]) {
     // Every other pixel across the whole width, centre first, so a narrow exposed part is still found.
@@ -135,7 +156,8 @@ async function clickFront(win: DeskWindow, pid: number): Promise<void> {
         (other) => x >= other.left && x < other.right && y >= other.top && y < other.bottom,
       );
       // The hit test is a process each time, so only a point no window above covers is asked.
-      if (!covered && windowAt(x, y).hwnd === win.hwnd) {
+      const onControl = controls.some((box) => x >= box.left && x <= box.right);
+      if (!covered && !onControl && windowAt(x, y).hwnd === win.hwnd) {
         point = { x, y };
         break search;
       }
@@ -317,7 +339,7 @@ test("on Windows the Settings window comes forward on a second open, closes by C
 
     await test.step("a second open from another place brings the same window in front, at the new section", async () => {
       const main = await windowOf(page, pid);
-      await clickFront(main, pid);
+      await clickFront(main, pid, page);
       await openAt("automation");
       const settings = await settingsPage(app);
       await expect.poll(() => frontWindow().hwnd).toBe(first.hwnd);
@@ -327,7 +349,7 @@ test("on Windows the Settings window comes forward on a second open, closes by C
     });
 
     await test.step("the gear of the main window brings the window forward without drawing Settings there", async () => {
-      await clickFront(await windowOf(page, pid), pid);
+      await clickFront(await windowOf(page, pid), pid, page);
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await expect.poll(() => frontWindow().hwnd).toBe(first.hwnd);
       await expect(page.locator("[data-settings-tabs]")).toHaveCount(0);
@@ -345,7 +367,7 @@ test("on Windows the Settings window comes forward on a second open, closes by C
       await openAt("devices");
       const settings = await settingsPage(app);
       const win = await windowOf(settings, pid);
-      await clickFront(win, pid);
+      await clickFront(win, pid, settings);
       const close = settings
         .locator("[data-window-controls]")
         .getByRole("button", { name: m.shellTopBarCloseWindow(), exact: true });
@@ -390,13 +412,17 @@ test("on Windows the Settings window comes forward on a second open, closes by C
         const spare = size - min;
         const before = start - from;
         const after = to - start - size;
+        // The window API takes whole page pixels, so each amount is a whole number of them: the
+        // smallest above the tolerance is one of the candidates, not rounded up to a coarser step.
+        const wholePage = (amount: number) => Math.floor(amount / ratio) * ratio;
+        const smallest = Math.ceil((EDGE + 1) / ratio) * ratio;
         const amounts = [
           ...new Set(
             [
               80 * ratio,
               60 * ratio,
               40 * ratio,
-              EDGE + 1,
+              smallest,
               room,
               room / 2,
               spare,
@@ -404,7 +430,7 @@ test("on Windows the Settings window comes forward on a second open, closes by C
               before,
               after,
             ]
-              .map(Math.floor)
+              .map(wholePage)
               .filter((amount) => amount > EDGE),
           ),
         ];
