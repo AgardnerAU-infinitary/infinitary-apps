@@ -11,6 +11,7 @@ import { say } from "./claudeSeat";
 import { openDevices } from "./deviceFixtures";
 import { launchApp } from "./launch";
 import { ANSWER_PROMPT_MARKER, MOCK_ANSWER_TITLE, startMockProvider } from "./mockProvider";
+import { settingsWindowCount, settingsWindowOf } from "./settingsWindow";
 import { shownCard } from "./stack";
 import { pressWindowKey, untilWindowCommands } from "./windowKeys";
 
@@ -156,6 +157,34 @@ test("keeps its own first mate beside another computer's, switches by the top li
       await expect(shownCard(page, "Chart the harbour")).toBeVisible({ timeout: 30_000 });
     });
 
+    await test.step("an open Settings window starts over with a switch of the shown first mate and replays no old place", async () => {
+      await page.evaluate(() =>
+        window.infinitary.settingsWindow.open({ settingsSection: "devices" }),
+      );
+      const before = await settingsWindowOf(mini.app);
+      await expect(before.getByRole("tab", { name: "Devices", exact: true })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      // The switch is made from the window's own first-mate row, as a person there would.
+      await before
+        .getByRole("button", { name: m.settingsFirstMatesSwitchNamed({ name: "Mac mini" }) })
+        .click();
+      await expect(shownCard(page, "Paint the boathouse")).toBeVisible({ timeout: 30_000 });
+      // The window starts over with the switch: still one window, as a fresh page that does not
+      // replay the Devices place it was left at.
+      await expect.poll(() => settingsWindowCount(mini.app), { timeout: 30_000 }).toBe(1);
+      const after = await settingsWindowOf(mini.app);
+      await expect(after.getByRole("tab", { name: "Devices", exact: true })).not.toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      await after.evaluate(() => window.infinitary.settingsWindow.close()).catch(() => undefined);
+      await expect.poll(() => settingsWindowCount(mini.app)).toBe(0);
+      await pick(mini.app, page, "MacBook Pro");
+      await expect(shownCard(page, "Chart the harbour")).toBeVisible({ timeout: 30_000 });
+    });
+
     await test.step("hears the first mate not shown and opens its card from a notification", async () => {
       await pick(mini.app, page, "Mac mini");
       await expect(shownCard(page, "Paint the boathouse")).toBeVisible({ timeout: 30_000 });
@@ -220,6 +249,32 @@ test("keeps its own first mate beside another computer's, switches by the top li
       // Mac mini forgets MacBook Pro alone and keeps showing its own first mate.
       await expect(page.locator("[data-first-mate-switcher]")).toHaveCount(0, { timeout: 30_000 });
       await expect(shownCard(page, "Paint the boathouse")).toBeVisible();
+    });
+
+    await test.step("an open Settings window starts over when the shown first mate removes this computer, and keeps no place of the one it left", async () => {
+      const invite = await pro.page.evaluate(() =>
+        window.infinitary.devices.invite({ kind: "mac" }),
+      );
+      await page.evaluate((link) => {
+        void window.infinitary.devices.join(link);
+      }, invite.link);
+      await expect(page.locator("[data-first-mate-switcher]")).toBeVisible({ timeout: 60_000 });
+      await pick(mini.app, page, "MacBook Pro");
+      await expect(shownCard(page, "Chart the harbour")).toBeVisible({ timeout: 30_000 });
+      await page.evaluate(() =>
+        window.infinitary.settingsWindow.open({ settingsSection: "devices" }),
+      );
+      await settingsWindowOf(mini.app);
+      const [device] = await pro.page.evaluate(() => window.infinitary.devices.list());
+      await pro.page.evaluate((id) => window.infinitary.devices.remove(id), device?.id ?? "");
+      await expect(page.locator("[data-first-mate-switcher]")).toHaveCount(0, { timeout: 30_000 });
+      await expect(shownCard(page, "Paint the boathouse")).toBeVisible({ timeout: 30_000 });
+      await expect.poll(() => settingsWindowCount(mini.app), { timeout: 30_000 }).toBe(1);
+      const after = await settingsWindowOf(mini.app);
+      await expect(after.getByRole("tab", { name: "Devices", exact: true })).not.toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
     });
   } finally {
     await mini.close();

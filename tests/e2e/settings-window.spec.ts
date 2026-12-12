@@ -22,9 +22,11 @@ import { closeSettingsWindow, settingsWindowCount, settingsWindowOf } from "./se
 import { showCard, shownCard } from "./stack";
 import {
   commandSearch,
+  focusedRegion,
   focusOn,
   pressKey,
   pressWindowKey,
+  regionAfter,
   runFromSearch,
   typeInto,
 } from "./windowKeys";
@@ -524,6 +526,12 @@ test("a card's Settings button opens one Settings window beside the card, which 
       const again = await settingsWindowOf(app);
       await expect(settingsSection(again, "devices")).toBeVisible({ timeout: 20_000 });
       await expect.poll(async () => (await look(again)).dir).toBe("rtl");
+      // Both windows agree in Arabic: direction, language, theme and font, and the Electron zoom.
+      await expect.poll(async () => (await look(page)).dir).toBe("rtl");
+      await expect
+        .poll(async () => JSON.stringify(await look(again)) === JSON.stringify(await look(page)))
+        .toBe(true);
+      await expect.poll(() => zoomOf(true)).toBe(await zoomOf(false));
       // Back to the saved look for the steps that follow.
       await page.evaluate((next) => window.infinitary.settings.setAppearance(next as never), saved);
       await expect.poll(async () => (await look(page)).lang).toBe(saved.language ?? "en");
@@ -578,6 +586,25 @@ test("a card's Settings button opens one Settings window beside the card, which 
       await settings.keyboard.press("ArrowUp");
       await expect.poll(() => selectedTab(settings)).toBe(first);
       expect(second).not.toBe(first);
+    });
+
+    await test.step("arrows with the focus elsewhere select nothing", async () => {
+      const settings = await settingsWindowOf(app);
+      const before = await selectedTab(settings);
+      await settings.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      expect(await focusedRegion(settings)).toBeNull();
+      await settings.keyboard.press("ArrowDown");
+      expect(await selectedTab(settings)).toBe(before);
+    });
+
+    await test.step("F6 and Shift+F6 move between the window's own parts, pressed in its own page", async () => {
+      const settings = await settingsWindowOf(app);
+      await focusOn(settings.getByRole("tab").first());
+      const tabs = await focusedRegion(settings);
+      expect(tabs).toBe("settings-tabs");
+      const section = await regionAfter(app, settings, tabs, "F6", [], "settings");
+      expect(section).toBe("settings-section");
+      expect(await regionAfter(app, settings, section, "F6", ["shift"], "settings")).toBe(tabs);
     });
 
     await test.step("the window is on the display, with its controls reachable", async () => {

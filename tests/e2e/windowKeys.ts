@@ -62,30 +62,46 @@ let presses = 0;
  * The key waits for a card still arriving (`cardsArrived`), since a card
  * refuses its commands until then. `whileArriving` presses at once, for a
  * journey whose subject is a key pressed during a card's move.
+ *
+ * `into: "settings"` presses in the detached Settings window's own
+ * WebContents (docs/settings-window.md), which has its own window commands;
+ * the default is the main window's.
  */
 export async function pressWindowKey(
   app: ElectronApplication,
   keyCode: string,
   modifiers: readonly WindowKeyModifier[] = [],
-  { whileArriving = false }: { whileArriving?: boolean } = {},
+  {
+    whileArriving = false,
+    into = "main",
+  }: { whileArriving?: boolean; into?: "main" | "settings" } = {},
 ): Promise<void> {
   if (!whileArriving) await cardsArrived(app);
   // A busy main process can lose an evaluation to a garbage collection
   // (`readInMain`). The press marks its number there as it sends the key, so
   // asking again sends nothing when the key went and sends it when it did
   // not: the key goes once either way.
-  const press = { number: ++presses, keyCode, modifiers: systemModifiers(modifiers) };
+  const press = { number: ++presses, keyCode, modifiers: systemModifiers(modifiers), into };
   await readInMain(() =>
-    app.evaluate(({ BrowserWindow }, key) => {
+    app.evaluate(async ({ BrowserWindow }, key) => {
       const marks = globalThis as { windowKeysSent?: Set<number> };
       marks.windowKeysSent ??= new Set();
       const sent = marks.windowKeysSent;
       if (sent.has(key.number)) return;
       // The app's own window: a task's hidden browser pages are windows too.
       const windows = BrowserWindow.getAllWindows();
-      const contents = (
-        windows.find((win) => win.webContents.getURL().startsWith("file:")) ?? windows[0]
-      )?.webContents;
+      let target =
+        windows.find((win) => win.webContents.getURL().startsWith("file:")) ?? windows[0];
+      if (key.into === "settings") {
+        target = undefined;
+        for (const win of windows) {
+          const own = await win.webContents
+            .executeJavaScript('document.documentElement.hasAttribute("data-settings-window")')
+            .catch(() => false);
+          if (own) target = win;
+        }
+      }
+      const contents = target?.webContents;
       if (!contents) throw new Error("App window missing");
       sent.add(key.number);
       contents.sendInputEvent({ type: "keyDown", keyCode: key.keyCode, modifiers: key.modifiers });
@@ -634,8 +650,9 @@ export async function regionAfter(
   from: string | null,
   keyCode: string,
   modifiers: readonly WindowKeyModifier[] = [],
+  into: "main" | "settings" = "main",
 ): Promise<string | null> {
-  await pressWindowKey(app, keyCode, modifiers);
+  await pressWindowKey(app, keyCode, modifiers, { into });
   let now: string | null = from;
   await expect
     .poll(async () => {

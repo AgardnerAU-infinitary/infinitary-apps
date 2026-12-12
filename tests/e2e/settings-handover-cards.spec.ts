@@ -12,7 +12,7 @@ import { TaskService } from "../../src/core/tasks/taskService";
 import { ACTIONS } from "../../src/shared/actions";
 import { INBOX_WORDS } from "../../src/shared/integrations";
 import { KEPT_ITEM_PREFIX } from "../../src/shared/keptJobs";
-import { SECRETS_AREAS } from "../../src/shared/secrets";
+import { SECRETS_AREAS, SECRETS_WORDS } from "../../src/shared/secrets";
 import { connectClient } from "../helpers/connectionClient";
 import { scratchDir } from "../helpers/scratchDirs";
 import { panelBody } from "./frames";
@@ -29,7 +29,7 @@ import {
 } from "./scenarios/askedWithoutEvidence";
 import { launchSecrets, secretsArea } from "./secretsHarness";
 import { settingsSection } from "./settings";
-import { settingsWindowOf } from "./settingsWindow";
+import { settingsWindowCount, settingsWindowOf } from "./settingsWindow";
 import { expectNoCard } from "./stack";
 import { pressKey, pressKeyTakingFrame } from "./windowKeys";
 
@@ -153,6 +153,11 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
       // The window opens Secrets only and opens no page: the person opens the page there.
       const secrets = settingsSection(settings, "secrets");
       await expect(secrets).toBeVisible();
+      await expect(
+        secrets.getByRole("button", { name: SECRETS_WORDS.management, exact: true }),
+      ).toBeVisible();
+      await expect(secrets.locator("[data-secrets-management-back]")).toHaveCount(0);
+      await expect(secrets.locator("details[data-secrets-area][open]")).toHaveCount(0);
       await secretsArea(settings, pageName);
       await leaveSettings(settings);
     });
@@ -290,6 +295,29 @@ test("the phone and kept-job cards, a panel's calls and the asked lines point at
       await expect(settingsSection(page, "projects")).toBeVisible();
       await expect(projectSettings(page, repo.id)).toHaveCount(0);
       await leaveSettings(page);
+    });
+
+    await test.step("with Settings already in its window, the first mate's show-settings and a panel's call arrive there and the main window draws none", async () => {
+      const id = "task-9-s1";
+      const current = await page.evaluate(() => window.infinitary.automation.kept());
+      const offer = offeredCard("kept-job-forget", { id }, current);
+      await ask(page, "kept-job-forget", { id });
+      const card = await handoverCard(page, offer);
+      await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
+      const detached = await settingsWindowOf(launched.app);
+      await expect(settingsSection(detached, "automation")).toBeVisible();
+
+      await ask(page, "show-settings", { section: "devices", item: phone.deviceId });
+      // The window takes the section, as a command's place is narrowed to it: no row is chosen.
+      await expect(settingsSection(detached, "devices")).toBeVisible();
+      await expect(settings).toHaveCount(0);
+
+      // The panel's key press reaches the window at once, so the main page keeps its frame.
+      await pointAt(page, "projects", "HAR", false);
+      await expect(settingsSection(detached, "projects")).toBeVisible();
+      await expect(settings).toHaveCount(0);
+      expect(await settingsWindowCount(launched.app)).toBe(1);
+      await leaveSettings(detached);
     });
 
     await test.step("a section this window does not offer opens nothing, from a panel or the first mate", async () => {
