@@ -27,7 +27,7 @@ import {
   ASKED_WITHOUT_EVIDENCE_MARKER,
   askedWithoutEvidence,
 } from "./scenarios/askedWithoutEvidence";
-import { launchSecrets } from "./secretsHarness";
+import { launchSecrets, secretsArea } from "./secretsHarness";
 import { settingsSection } from "./settings";
 import { settingsWindowOf } from "./settingsWindow";
 import { expectNoCard } from "./stack";
@@ -153,9 +153,7 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
       // The window opens Secrets only and opens no page: the person opens the page there.
       const secrets = settingsSection(settings, "secrets");
       await expect(secrets).toBeVisible();
-      const area = secrets.locator(`details[data-secrets-area="${pageName}"]`);
-      await area.locator(":scope > summary").click();
-      await expect(area).toHaveAttribute("open", "");
+      await secretsArea(settings, pageName);
       await leaveSettings(settings);
     });
 

@@ -549,9 +549,35 @@ test("a card's Settings button opens one Settings window beside the card, which 
     });
 
     await test.step("the gear brings the same window forward, never a second Settings", async () => {
+      const settingsWindowId = () =>
+        app.evaluate(async ({ BrowserWindow }) => {
+          for (const win of BrowserWindow.getAllWindows()) {
+            const own = await win.webContents.executeJavaScript(
+              'document.documentElement.hasAttribute("data-settings-window")',
+            );
+            if (own) return win.id;
+          }
+          return null;
+        });
+      const before = await settingsWindowId();
+      expect(before).not.toBeNull();
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await expect.poll(() => settingsWindowCount(app)).toBe(1);
+      expect(await settingsWindowId()).toBe(before);
       await expect(mainSettings).toHaveCount(0);
+    });
+
+    await test.step("the arrow keys move between the window's tabs and select them", async () => {
+      const settings = await settingsWindowOf(app);
+      const tabs = settings.getByRole("tab");
+      await focusOn(tabs.first());
+      const first = await selectedTab(settings);
+      await settings.keyboard.press("ArrowDown");
+      await expect.poll(() => selectedTab(settings)).not.toBe(first);
+      const second = await selectedTab(settings);
+      await settings.keyboard.press("ArrowUp");
+      await expect.poll(() => selectedTab(settings)).toBe(first);
+      expect(second).not.toBe(first);
     });
 
     await test.step("the window is on the display, with its controls reachable", async () => {
