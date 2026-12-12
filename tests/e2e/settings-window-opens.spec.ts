@@ -12,7 +12,9 @@ import {
   settingsWindowId,
   settingsWindowOf,
 } from "./settingsWindow";
+import { settingsSection } from "./settings";
 import { showCard, shownCard } from "./stack";
+import { pressWindowKey } from "./windowKeys";
 
 /**
  * Opens of the Settings window that overlap or meet a failure (docs/settings-window.md, "A reload
@@ -438,6 +440,219 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
       expect(await settingsWindowCount(app)).toBeLessThanOrEqual(1);
       if ((await settingsWindowCount(app)) === 1)
         expect(await selectedTab(await settingsWindowOf(app))).not.toBe("secrets");
+    });
+  } finally {
+    await launched.close();
+  }
+});
+
+test("a key the Settings window forwards to a main window that refuses it leaves both windows where they were", async () => {
+  const launched = await launchApp({
+    userDataDir: scratchDir("settings-window-refused-key-"),
+    withMockProvider: true,
+  });
+  try {
+    const { app, page } = launched;
+    await page.evaluate(() =>
+      window.infinitary.settingsWindow.open({ settingsSection: "automation" }),
+    );
+    const settings = await settingsWindowOf(app);
+    await expect.poll(() => selectedTab(settings)).toBe("automation");
+    const windowId = await settingsWindowId(app);
+    const showMain = await watchHost(app, "inf:settings-window:show-main");
+    const foreground = await watchHost(app, "inf:settings-window:foreground");
+
+    // No card is on the stack, so the main window refuses the reply key; the forwarded key is
+    // still handed to it, since only the main window knows what it holds.
+    await pressWindowKey(app, "l", ["meta", "shift"], { into: "settings" });
+    await expect.poll(showMain).toBe(1);
+    expect(((await showMain.args()) as Array<[unknown]>)[0]?.[0]).toEqual({
+      command: "focus.card-reply",
+    });
+
+    // A key the main window accepts follows it. Keys reach the main window in the order they were
+    // pressed, so one foreground call after both means the refused key did not make it.
+    await pressWindowKey(app, "l", ["meta"], { into: "settings" });
+    await expect.poll(showMain).toBe(2);
+    await expect.poll(foreground).toBe(1);
+    expect(((await showMain.args()) as Array<[unknown]>)[1]?.[0]).toEqual({
+      command: "focus.main-message",
+    });
+
+    // Settings stayed where it was: the same window, the same section, no extra window.
+    expect(await settingsWindowId(app)).toBe(windowId);
+    expect(await settingsWindowCount(app)).toBe(1);
+    expect(await selectedTab(settings)).toBe("automation");
+  } finally {
+    await launched.close();
+  }
+});
+
+test("an open whose section is not yet offered stays waiting across two language remounts and ends drawn once its gate answers", async () => {
+  const launched = await launchApp({ userDataDir: scratchDir("settings-window-held-remount-") });
+  try {
+    const { app, page } = launched;
+    await page.evaluate(() =>
+      window.infinitary.settingsWindow.open({ settingsSection: "automation" }),
+    );
+    const settings = await settingsWindowOf(app);
+    await expect.poll(() => selectedTab(settings)).toBe("automation");
+    const saved = await page.evaluate(() => window.infinitary.settings.getAppearance());
+    const setLanguage = (language: string) =>
+      page.evaluate((next) => window.infinitary.settings.setAppearance(next as never), {
+        ...saved,
+        language,
+      });
+    const languageIs = (language: string) =>
+      expect
+        .poll(() => settings.evaluate(() => document.documentElement.lang), { timeout: 20_000 })
+        .toBe(language);
+    const receipts = await watchHost(app, "inf:settings-window:applied");
+    const opens = await watchHost(app, "inf:settings-window:open");
+    // Devices is offered only once these two reads answer, and a remounted page asks them again.
+    const thisMac = await watchHost(app, "inf:devices:this-mac", false, true);
+    const shown = await watchHost(app, "inf:devices:shown", false, true);
+
+    await setLanguage("de");
+    await languageIs("de");
+    await expect.poll(async () => (await thisMac()) ?? 0).toBeGreaterThan(0);
+    await page.evaluate(() => {
+      (window as unknown as { held: Promise<string> }).held = window.infinitary.settingsWindow
+        .open({ settingsSection: "devices" })
+        .then(
+          () => "fulfilled",
+          () => "rejected",
+        );
+    });
+    await expect.poll(opens).toBe(1);
+    // The gate has not answered, so the section is not offered: nothing is drawn and the open waits.
+    await expect(settingsSection(settings, "devices")).toHaveCount(0);
+    expect(((await opens.results()) ?? []).at(-1)?.settled).toBe(false);
+
+    // The page remounts while the arrival is waiting, and asks the gate again.
+    const asked = (await thisMac()) ?? 0;
+    await setLanguage("ar");
+    await languageIs("ar");
+    await expect.poll(async () => (await thisMac()) ?? 0).toBeGreaterThan(asked);
+    await expect(settingsSection(settings, "devices")).toHaveCount(0);
+    expect(((await opens.results()) ?? []).at(-1)?.settled).toBe(false);
+    const drawnBefore = ((await receipts.args()) as Array<[number, string]>).filter(
+      ([, how]) => how === "drawn",
+    );
+    expect(drawnBefore).toEqual([]);
+
+    await thisMac.release();
+    await shown.release();
+    await expect(settingsSection(settings, "devices")).toBeVisible({ timeout: 30_000 });
+    expect(await page.evaluate(() => (window as unknown as { held: Promise<string> }).held)).toBe(
+      "fulfilled",
+    );
+    const drawn = ((await receipts.args()) as Array<[number, string]>).filter(
+      ([, how]) => how === "drawn",
+    );
+    expect(drawn.length).toBe(1);
+    expect(await selectedTab(settings)).toBe("devices");
+    expect(await settingsWindowCount(app)).toBe(1);
+    await setLanguage(saved.language ?? "en");
+  } finally {
+    await launched.close();
+  }
+});
+
+test("a click queued on the warm Settings window runs once for its own open, and never for one a newer open replaced", async () => {
+  const launched = await launchApp({ userDataDir: scratchDir("settings-window-warm-click-") });
+  try {
+    const { app, page } = launched;
+    await page.evaluate(() =>
+      window.infinitary.settingsWindow.open({ settingsSection: "automation" }),
+    );
+    const settings = await settingsWindowOf(app);
+    await expect.poll(() => selectedTab(settings)).toBe("automation");
+    const opens = await watchHost(app, "inf:settings-window:open");
+    const clicks = () =>
+      settings.evaluate(() => (window as unknown as { lateClicks?: number }).lateClicks ?? 0);
+    // The page's frames wait, so a click on a control that is not drawn yet is still queued when the
+    // control arrives and the frames run again: the order a slow warm page puts them in.
+    const freeze = () =>
+      settings.evaluate(() => {
+        const w = window as unknown as {
+          queuedFrames: FrameRequestCallback[];
+          realFrame: typeof requestAnimationFrame;
+          lateClicks: number;
+        };
+        w.queuedFrames = [];
+        w.lateClicks = 0;
+        w.realFrame = window.requestAnimationFrame.bind(window);
+        window.requestAnimationFrame = (callback) => w.queuedFrames.push(callback);
+      });
+    const drawControlAndRelease = () =>
+      settings.evaluate(() => {
+        const w = window as unknown as {
+          queuedFrames: FrameRequestCallback[];
+          realFrame: typeof requestAnimationFrame;
+          lateClicks: number;
+        };
+        const late = document.createElement("button");
+        late.setAttribute("data-late-control", "");
+        late.addEventListener("click", () => {
+          w.lateClicks += 1;
+        });
+        document.body.append(late);
+        window.requestAnimationFrame = w.realFrame;
+        for (let round = 0; round < 40 && w.queuedFrames.length > 0; round += 1)
+          for (const callback of w.queuedFrames.splice(0)) callback(performance.now());
+        late.remove();
+      });
+    const press = (section: string, clickLate: boolean) =>
+      page.evaluate(
+        ([next, click]) => {
+          const held = window as unknown as { answers: Array<Promise<string>> };
+          held.answers ??= [];
+          held.answers.push(
+            window.infinitary.settingsWindow
+              .open({
+                settingsSection: next as string,
+                ...(click
+                  ? { focus: { place: "[data-late-control]", mode: "click" as const } }
+                  : {}),
+              })
+              .then(
+                () => "fulfilled",
+                () => "rejected",
+              ),
+          );
+        },
+        [section, clickLate] as const,
+      );
+    const answers = () =>
+      page.evaluate(() =>
+        Promise.all((window as unknown as { answers: Array<Promise<string>> }).answers),
+      );
+
+    await test.step("an open that queues a click has it run once when its control is drawn", async () => {
+      await freeze();
+      await press("runbooks", true);
+      await expect.poll(opens).toBe(1);
+      expect(((await opens.results()) ?? []).at(-1)?.settled).toBe(false);
+      await drawControlAndRelease();
+      expect(await answers()).toEqual(["fulfilled"]);
+      await expect.poll(() => selectedTab(settings)).toBe("runbooks");
+      expect(await clicks()).toBe(1);
+    });
+
+    await test.step("an open that queues a click is replaced by a newer one before its control is drawn: the click never runs", async () => {
+      await page.evaluate(() => {
+        (window as unknown as { answers: Array<Promise<string>> }).answers = [];
+      });
+      await freeze();
+      await press("runbooks", true);
+      await expect.poll(opens).toBe(2);
+      await press("usage", false);
+      await expect.poll(opens).toBe(3);
+      await drawControlAndRelease();
+      expect(await answers()).toEqual(["fulfilled", "fulfilled"]);
+      await expect.poll(() => selectedTab(settings)).toBe("usage");
+      expect(await clicks()).toBe(0);
     });
   } finally {
     await launched.close();

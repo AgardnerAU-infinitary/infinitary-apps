@@ -56,6 +56,7 @@ import { heroShot, regionShot } from "./pictures";
 import { readyAddressRoutes } from "./scenarios/readyAddressRoutes";
 import { launchSecrets, type SecretsJourneyGlobal, secretsArea } from "./secretsHarness";
 import { settingsSection } from "./settings";
+import { settingsWindowCount } from "./settingsWindow";
 import { shownCard } from "./stack";
 import { pressKey, runFromSearch } from "./windowKeys";
 import { writeWorkServiceManager } from "./workFixtures";
@@ -252,6 +253,26 @@ test("the captain moves the live first mate to a computer that runs work: the ol
     await expect(window.page.locator('[data-device-row="this-mac"]')).toContainText(
       m.settingsDevicesLivesThere(),
     );
+
+    // Can control off there takes the window's Settings with the rest of the first mate it shows
+    // (docs/view.md, "A computer that cannot control"): the Settings window of its own closes.
+    await test.step("the new home turns Can control off for the old one and the old one's Settings window closes", async () => {
+      if (!mini) throw new Error("The work mode never started the first mate.");
+      const home = await mini;
+      const left = (await home.page.evaluate(() => window.infinitary.devices.list())).find(
+        (device) => device.name === MACBOOK.INFINITARY_DEVICE_NAME,
+      );
+      if (!left) throw new Error("The new home does not list the old one.");
+      await window.page.evaluate(() =>
+        window.infinitary.settingsWindow.open({ settingsSection: "devices" }),
+      );
+      await expect.poll(() => settingsWindowCount(window.app)).toBe(1);
+      await home.page.evaluate(
+        (id) => window.infinitary.devices.setAbility(id, "control", false),
+        left.id,
+      );
+      await expect.poll(() => settingsWindowCount(window.app), { timeout: 60_000 }).toBe(0);
+    });
   });
 });
 
