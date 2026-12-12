@@ -173,7 +173,7 @@ export async function releaseSave(app: ElectronApplication) {
  */
 export async function controlOffClosesSettings(
   joined: { app: ElectronApplication; page: Page },
-  home: { page: Page } | undefined,
+  home: { page: Page } | null | undefined,
   deviceName: string,
 ): Promise<void> {
   if (!home) throw new Error("The first mate was never started.");
