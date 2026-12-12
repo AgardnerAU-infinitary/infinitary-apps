@@ -35,12 +35,14 @@ import {
   isPanelCard,
   isTaskTab,
   LIST_LEAST,
+  type ListLit,
   listNewIndex,
   listNewWalkAfter,
   listRests,
   type NewPass,
   NO_NEW_PASS,
   newCardIndex,
+  newKey,
   newPassAfter,
   newPassDrawn,
   type OpenRecord,
@@ -289,6 +291,8 @@ export type StackSlice = {
   newPass: NewPass;
   /** The rows a press on "N new" already lit in the list view (`listNewIndex`). Window memory only. */
   listNewWalk: string[];
+  /** The row the list lit last, at the version it held then (`listNewWalkAfter`). */
+  listLit: ListLit | null;
   /** The list's "N new": lights the next new row in list order, opening and marking nothing. */
   walkListNew: () => void;
   /** The shown entry's body drew at rest, so "N new" never comes back to it (`newCardIndex`). */
@@ -613,8 +617,11 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     },
     lightListRow: (index) =>
       set((s) => {
-        const count = stackOf(s).length;
-        return count === 0 ? {} : { cardIndex: Math.min(Math.max(0, index), count - 1) };
+        const shown = stackOf(s);
+        if (shown.length === 0) return {};
+        const cardIndex = Math.min(Math.max(0, index), shown.length - 1);
+        const lit = shown[cardIndex];
+        return { cardIndex, listLit: lit ? { id: lit.id, key: newKey(lit) } : null };
       }),
     openListRow: (index) =>
       set((s) => {
@@ -637,6 +644,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     ownedCards: [],
     newPass: NO_NEW_PASS,
     listNewWalk: [],
+    listLit: null,
     walkListNew: () =>
       set((s) => {
         const shown = stackOf(s);
@@ -646,7 +654,15 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         if (!entry) return {};
         return {
           cardIndex: to,
-          listNewWalk: listNewWalkAfter(shown, shown[at], entry, s.unreadCardIds, s.listNewWalk),
+          listLit: { id: entry.id, key: newKey(entry) },
+          listNewWalk: listNewWalkAfter(
+            shown,
+            shown[at],
+            s.listLit,
+            entry,
+            s.unreadCardIds,
+            s.listNewWalk,
+          ),
         };
       }),
     noteNewDrawn: (entry) =>

@@ -485,24 +485,27 @@ export function listNewIndex(
   return after >= 0 ? after : shown.findIndex(eligible);
 }
 
+/** The version of a row when it was lit: what the walk remembers of the row it leaves. */
+export type ListLit = { id: string; key: string };
+
 /**
  * The list's walk memory after a press lit `to` from `from`, kept to rows
- * still new. A pass starts at the row already lit, which counts as visited so
- * the walk never ends by returning to it. After that only destinations are
- * recorded: the row a press leaves may hold an update that arrived while it
- * was lit, which no press has shown.
+ * still new. The row left counts as visited at the version it was lit at
+ * (`lit`), not the version it holds now, so an update that arrived while it
+ * was lit stays eligible; a row lit without that record counts at its
+ * current version.
  */
 export function listNewWalkAfter(
   shown: readonly StackEntry[],
   from: StackEntry | undefined,
+  lit: ListLit | null,
   to: StackEntry,
   unread: readonly string[],
   walked: readonly string[],
 ): string[] {
   const still = new Set(shown.filter((entry) => unread.includes(entry.id)).map(newKey));
-  const kept = walked.filter((key) => still.has(key));
-  const start = kept.length === 0 && from ? [newKey(from)] : [];
-  return [...new Set([...kept, ...start, newKey(to)])];
+  const left = from === undefined ? [] : [lit?.id === from.id ? lit.key : newKey(from)];
+  return [...new Set([...walked, ...left, newKey(to)].filter((key) => still.has(key)))];
 }
 
 /** `pass` with `entry`'s body noted as drawn at rest while shown. */
