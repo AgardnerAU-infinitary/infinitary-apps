@@ -95,7 +95,8 @@ When no address can be read yet, the aside says "Could not find this computer's 
 
 ### Following along
 
-While the welcome is open on this computer's own first mate and no sign-in is under way, the window asks `inf:devices:follow-added` every few seconds, whichever choice is showing or before one is picked.
+While the welcome is open on this computer's own first mate and no sign-in is under way, the window asks `inf:devices:follow-added` whichever choice is showing or before one is picked: every second while the answer promises nothing, so the join chips follow a command the window started within a second of its welcome, and every five seconds once it does (`useFollowAdded`).
+Asks overlap when one answers slowly, and an answer to an earlier ask that arrives after a later ask's answer is dropped, so the chips follow the shell's newest answer (`newestAnswers`).
 The shell itself decides (`ShellJoins.followAdded`, `src/main/shellJoin.ts`).
 When nothing was done on this computer - the gate is still up, with no turn, no saved sign-in or connection, and no ask, task, card or project (`inf:app:first-run`'s `untouched`, `FirstRunService`) - and the work folder holds a grant an address add left there (`windowFromWork`), the window becomes a view of that home with no relaunch: the empty first mate beside it stops, as a pasted link's join stops it, and every window starts over as the other computer's.
 A window opened beside a command's first mate follows the same way, and joins at all (`joinable`), only beside the run its starter owns (`ownedRun`): one the window's own run agent started, as that run's own note says.
@@ -135,7 +136,7 @@ A run with no window never adopts a waiting grant itself (`ShellOptions.headless
 A switch that has saved the grant opens as the home's view even when its own first mate does not stop cleanly (`Shell.switchToView`).
 Each answer of `inf:devices:follow-added` says what the window would do (`followsAdded`), all four read from one reading of the command beside it: `follows` when it would follow along, `joins` when Join by its address works here, which beside a command means one its starter owns, `pastes` when Paste its link works, which also holds while no command runs, and `outside` only while the records say a command started outside this window runs, never one it started that is still starting, nor records that cannot be read.
 The status line promises only that: the switch where it follows; where something was done, that it keeps its own first mate, naming Paste its link and Join by its address to join after it; and beside a command started outside it (`outside`), that it stays beside that command, with Paste its link and Join by its address unavailable and a line asking to stop that first mate first.
-Until the shell first answers, or while it cannot be asked, the status line promises nothing and Paste its link and Join by its address stay unavailable, and the window keeps asking, so they become available once that command stops or the answer changes.
+Until the shell first answers, or while it cannot be asked, the status line promises nothing and Paste its link and Join by its address stay unavailable, and the window keeps asking, so they become available once that command stops or the answer changes: within a second where the answer promised nothing, and by the next five-second ask beside a command started outside it.
 While a command the window started is still starting, it promises nothing either, with both unavailable and no line naming a first mate started outside it.
 A computer whose own first mate has a sign-in, a connection, a project or a turn stays as it is, even while its gate is up.
 
