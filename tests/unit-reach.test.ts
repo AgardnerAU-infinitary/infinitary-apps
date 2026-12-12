@@ -550,6 +550,38 @@ describe("local direct unit reach", () => {
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });
 
+  // docs/testing.md, "What a task branch requests": CardStore is a hub over TWO_HOP_IMPORTER_CAP,
+  // so its thread and evidence owners select the tests that drive their tables through it by their
+  // rows.
+  it.each([
+    [
+      "src/core/storage/cardThreadStore.ts",
+      [
+        "src/core/orchestrator/cardThreads.test.ts",
+        "src/core/orchestrator/firstmateAgent.turns.test.ts",
+        "src/core/storage/cardOriginalMessages.test.ts",
+        "src/core/storage/cardStore.test.ts",
+        "src/core/storage/cardThreadMigrations.test.ts",
+      ],
+    ],
+    [
+      "src/core/storage/cardEvidenceStore.ts",
+      [
+        "src/core/orchestrator/cardCaptainInput.test.ts",
+        "src/core/orchestrator/cardEvidence.quiet.test.ts",
+        "src/core/orchestrator/cardEvidence.test.ts",
+        "src/core/storage/cardStore.test.ts",
+      ],
+    ],
+  ])("keeps the readers of %s selected through cardStore.ts", (owner, readers) => {
+    expect(directUnitReach([owner], readers, root)).toEqual(readers);
+    const reach = selectLinuxReach([owner], root);
+    expect([...reach.run, ...reach.elsewhere.map(({ file }) => file)]).toEqual(
+      expect.arrayContaining(readers),
+    );
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
   // docs/testing.md, "What a task branch requests": most shell tests reach the shell's owners
   // only through tests/helpers/viewShell.ts or besideShell.ts and Shell, three hops away.
   it("keeps the shell tests selected for the shell's owners", () => {
