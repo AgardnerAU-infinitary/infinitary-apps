@@ -100,7 +100,7 @@ The approved TypeSafe input rate remains $0.042 per million as model configurati
 A shared bounded metadata observer retains served-model attribution and reported cost/count presence without parsing answers itself.
 Missing usage remains missing, not measured zero.
 **The Gemini model** (`GeminiDecisionModel`, `src/core/decisions/gemini/geminiClient.ts`) is the second native row: Google's Gemini Decision 1 on the person's own Gemini API key.
-Gemini Decision 1 is not integrated with Pi as a provider: Pi 1.8.0 lists no Google classifier and has no Google decisions call, so the key is not an account under Subscriptions, it serves no crew chat, and this client builds the request and reads the reply itself, under the same four rules as Jev's.
+Gemini Decision 1 is not integrated with Pi as a provider: Pi 1.10.0 lists no Google classifier and has no Google decisions call, so the key is not an account under Subscriptions, it serves no crew chat, and this client builds the request and reads the reply itself, under the same four rules as Jev's.
 The client is deleted the day Pi ships a Google decisions provider; a Gemini account would then answer decisions through the adapter.
 It posts `{ model, input, questions }` to `https://generativelanguage.googleapis.com/v1beta/decisions` with the key in `x-goog-api-key`; `input` is the question's non-empty facts serialized as one JSON string, because the API takes text rather than an object, and each question is a `choice` with the abstention withheld.
 Question ids must match `[A-Za-z0-9_-]{1,64}` and options are 1 to 128 characters, at most 255 a question; anything else fails the call as `invalid-question` or `too-many-options` before a request is made, and a question that is not a choice fails as `unsupported-question`.
@@ -432,14 +432,14 @@ Hermetic tests use a stand-in System One server and fake account credentials, ne
 ### OpenRouter
 
 The address is `https://openrouter.ai/api/v1/systemone`, OpenRouter's System One equivalent of its alpha Decisions API.
-The Pi 1.8.0 catalog lists 48 decision models there from 18 makers, LiquidAI's d1 family and Respan's yes/no-only Span models among them, and Decisions offers all of them.
+The Pi 1.10.0 catalog lists 48 decision models there from 18 makers, LiquidAI's d1 family and Respan's yes/no-only Span models among them, and Decisions offers all of them.
 `INFINITARY_OPENROUTER_DECISIONS_BASE_URL` redirects only this classifier's request address inside Pi's request callback in unpackaged dev/e2e runs; packaged builds ignore it.
 
 ### OpenCode Go
 
 OpenCode Go serves decision models at `https://opencode.ai/inference/go/systemone/v1` under the same Go key as its chat models, and each call counts against the Go allowance at list price.
-Pi 1.8.0's opencode-go provider lists Jev 1.14 ($0.042 per million input tokens), GPT-6 Luna Decision and Gemini Decision 1 (each $0.10) and makes the System One call itself.
-Pi 1.8.0 names them without their maker, so Decisions takes each one's maker from a table of the three ids (`TypeSafe` for Jev 1.14).
+Pi 1.10.0's opencode-go provider lists Jev 1.14 ($0.042 per million input tokens), GPT-6 Luna Decision and Gemini Decision 1 (each $0.10) and makes the System One call itself.
+Pi 1.10.0 names them without their maker, so Decisions takes each one's maker from a table of the three ids (`TypeSafe` for Jev 1.14).
 Decisions offers all three.
 `INFINITARY_OPENCODE_GO_DECISIONS_BASE_URL` redirects Go's decision address in unpackaged dev/e2e runs, and the e2e launcher points it at a closed port so no journey reaches OpenCode.
 

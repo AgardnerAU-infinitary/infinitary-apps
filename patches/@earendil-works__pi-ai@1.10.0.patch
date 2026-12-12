@@ -1,7 +1,7 @@
 diff --git a/dist/api/bedrock-converse-stream.js b/dist/api/bedrock-converse-stream.js
-index 127be2f783b1ef1c0e7e655e451bb9809f3c1fe9..7c6a7649d8ea4585a72647b8f805f8bfec0d0035 100644
+index 9834c67..fa749ec 100644
 --- a/dist/api/bedrock-converse-stream.js
-+++ b/dist/api/bedrock-converse-stream.js	
++++ b/dist/api/bedrock-converse-stream.js
 @@ -51,9 +51,11 @@ export const stream = (model, context, options = {}) => {
          // over ambient AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY. The SDK default
          // chain already prefers a configured profile over env keys, but only when
@@ -71,12 +71,16 @@ index 127be2f783b1ef1c0e7e655e451bb9809f3c1fe9..7c6a7649d8ea4585a72647b8f805f8bf
                  // Some custom endpoints require HTTP/1.1 instead of HTTP/2
                  config.requestHandler = new NodeHttpHandler();
              }
-@@ -137,9 +152,26 @@ export const stream = (model, context, options = {}) => {
+@@ -137,6 +152,7 @@ export const stream = (model, context, options = {}) => {
          // Kept outside the try so the catch can still correlate a mid-stream failure:
          // exceptions delivered as stream events carry no HTTP metadata of their own.
          let responseRequestId;
 +        let streamErrorCode;
          try {
+             // The AWS SDK sends through its own request handler and has no fetch hook.
+             if (options.fetch && options.fetch !== globalThis.fetch) {
+@@ -144,6 +160,22 @@ export const stream = (model, context, options = {}) => {
+             }
              const supportsStrictMode = model.compat?.supportsStrictMode ?? false;
              const client = new BedrockRuntimeClient(config);
 +            // The SDK has its own ambient bearer provider; a preference alone permits fallback.
@@ -98,7 +102,7 @@ index 127be2f783b1ef1c0e7e655e451bb9809f3c1fe9..7c6a7649d8ea4585a72647b8f805f8bf
              let observedRawResponse = false;
              if (options.onResponse) {
                  addResponseHeadersMiddleware(client, options.onResponse, model, () => {
-@@ -235,18 +267,23 @@ export const stream = (model, context, options = {}) => {
+@@ -239,18 +271,23 @@ export const stream = (model, context, options = {}) => {
                      handleMetadata(item.metadata, model, output);
                  }
                  else if (item.internalServerException) {
@@ -122,7 +126,7 @@ index 127be2f783b1ef1c0e7e655e451bb9809f3c1fe9..7c6a7649d8ea4585a72647b8f805f8bf
                      throw item.serviceUnavailableException;
                  }
              }
-@@ -269,7 +306,7 @@ export const stream = (model, context, options = {}) => {
+@@ -273,7 +310,7 @@ export const stream = (model, context, options = {}) => {
              output.stopReason = options.signal?.aborted ? "aborted" : "error";
              output.errorMessage = formatBedrockError(error);
              if (output.stopReason === "error") {
@@ -131,7 +135,7 @@ index 127be2f783b1ef1c0e7e655e451bb9809f3c1fe9..7c6a7649d8ea4585a72647b8f805f8bf
              }
              stream.push({ type: "error", reason: output.stopReason, error: output });
              stream.end();
-@@ -342,15 +379,21 @@ function extractBedrockErrorCode(error) {
+@@ -346,15 +383,21 @@ function extractBedrockErrorCode(error) {
  }
  /**
   * Structured metadata alongside `errorMessage`, which stays byte-identical because `isRetryableAssistantError`
@@ -157,7 +161,7 @@ index 127be2f783b1ef1c0e7e655e451bb9809f3c1fe9..7c6a7649d8ea4585a72647b8f805f8bf
      if (errorCode !== undefined)
          details.errorCode = errorCode;
      const requestId = normalizeDiagnosticValue(metadata?.requestId) ?? fallbackRequestId;
-@@ -436,6 +479,10 @@ export const streamSimple = (model, context, options) => {
+@@ -440,6 +483,10 @@ export const streamSimple = (model, context, options) => {
      const base = {
          ...buildBaseOptions(model, context, options, undefined),
          toolChoice: options?.toolChoice,
@@ -169,9 +173,9 @@ index 127be2f783b1ef1c0e7e655e451bb9809f3c1fe9..7c6a7649d8ea4585a72647b8f805f8bf
      if (!options?.reasoning) {
          return stream(model, context, { ...base, reasoning: undefined });
 diff --git a/dist/api/openai-completions-reasoning.d.ts b/dist/api/openai-completions-reasoning.d.ts
-index f3a8b0a33c4847b3f5da51236eae1433a2e70078..3bc1529bb8535c41ca08f8d741ec11d9ef467458 100644
+index f3a8b0a..3bc1529 100644
 --- a/dist/api/openai-completions-reasoning.d.ts
-+++ b/dist/api/openai-completions-reasoning.d.ts	
++++ b/dist/api/openai-completions-reasoning.d.ts
 @@ -29,6 +29,8 @@ export type OpenAIReasoningDetail = OpenAIReasoningSummaryDetail | OpenAIEncrypt
   * - `details`: a JSON array of OpenRouter `reasoning_details`, replayed as is.
   * - `opaque`: a JSON object `{ field?, reasoning_opaque }` with GitHub Copilot's opaque reasoning state, replayed
@@ -210,9 +214,9 @@ index f3a8b0a33c4847b3f5da51236eae1433a2e70078..3bc1529bb8535c41ca08f8d741ec11d9
  export declare function decodeThinkingSignature(signature: string | undefined): CompletionsThinkingSignature | undefined;
  /** Encodes replay data for `thinkingSignature`, in the format `decodeThinkingSignature` reads. */
 diff --git a/dist/api/openai-completions-reasoning.js b/dist/api/openai-completions-reasoning.js
-index 9892987cfbb88b6a7a94d3d13ee2bb372cee8d49..b94665033c205a7a7c8065e8dc645d824610a239 100644
+index 9892987..b946650 100644
 --- a/dist/api/openai-completions-reasoning.js
-+++ b/dist/api/openai-completions-reasoning.js	
++++ b/dist/api/openai-completions-reasoning.js
 @@ -26,6 +26,8 @@ export function encodeThinkingSignature(signature) {
              return JSON.stringify(signature.details);
          case "opaque":
@@ -281,9 +285,9 @@ index 9892987cfbb88b6a7a94d3d13ee2bb372cee8d49..b94665033c205a7a7c8065e8dc645d82
      try {
          return JSON.parse(text);
 diff --git a/dist/api/openai-completions.js b/dist/api/openai-completions.js
-index add29251fd9bef7ff0b15d151328905548f24f40..886e72769bd346386e1fa71551a454f7082d3ec2 100644
+index add2925..886e727 100644
 --- a/dist/api/openai-completions.js
-+++ b/dist/api/openai-completions.js	
++++ b/dist/api/openai-completions.js
 @@ -15,7 +15,7 @@ import { getSystemMessageText, renderSystemMessageUpdate } from "../utils/text.j
  import { getDeclaredTools, resolveTranscript, resolveTranscriptTools, } from "../utils/transcript.js";
  import { appendGrammarToolInputJsonDelta, closeGrammarToolInputJson, createGrammarToolInputProperties, getGrammarToolInput, getJsonSchemaToolParameters, resolveGrammarConstrainedSampling, resolveJsonSchemaStrictSampling, } from "./constrained-sampling.js";
