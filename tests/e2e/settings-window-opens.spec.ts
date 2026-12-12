@@ -15,7 +15,7 @@ import {
   settingsWindowOf,
 } from "./settingsWindow";
 import { showCard, shownCard } from "./stack";
-import { pressWindowKey } from "./windowKeys";
+import { focusOn, pressWindowKey } from "./windowKeys";
 
 /**
  * Opens of the Settings window that overlap or meet a failure (docs/settings-window.md, "A reload
@@ -498,7 +498,22 @@ test("a key the Settings window forwards to a main window that refuses it leaves
       });
     });
     const prompt = promptInput(page);
-    const mainFocusBefore = await page.evaluate(() => document.activeElement?.outerHTML ?? "");
+    // A control that is not the message box holds the main window's focus, so a refusal that moves
+    // focus anywhere, the message box included, shows.
+    const gear = page.locator('[data-key-command="settings.open"]');
+    await focusOn(gear);
+    await expect(gear).toBeFocused();
+    const mainState = () =>
+      page.evaluate(() => ({
+        view: document.querySelector("[data-screen-label]")?.getAttribute("data-screen-label"),
+        focus: document.activeElement?.outerHTML ?? "",
+      }));
+    const settingsState = async () => ({
+      tab: await selectedTab(settings),
+      focus: await focusOf(),
+    });
+    const mainBefore = await mainState();
+    const settingsBefore = await settingsState();
 
     // No card is on the stack, so the main window refuses the reply key; the forwarded key is
     // still handed to it, since only the main window knows what it holds.
@@ -508,11 +523,11 @@ test("a key the Settings window forwards to a main window that refuses it leaves
       command: "focus.card-reply",
     });
     await expect.poll(async () => (await handled()).length).toBe(1);
-    // The refused key left the main window as it was: not in front, focus where it was.
+    // Read at once after the main window finished the refused key: neither window moved.
     expect(await foreground()).toBe(0);
-    expect(await page.evaluate(() => document.activeElement?.outerHTML ?? "")).toBe(
-      mainFocusBefore,
-    );
+    expect(await mainState()).toEqual(mainBefore);
+    expect(await settingsState()).toEqual(settingsBefore);
+    await expect(prompt).not.toBeFocused();
 
     // A key the main window accepts follows it and is the positive control: it comes forward
     // and takes the message box.
@@ -535,7 +550,7 @@ test("a key the Settings window forwards to a main window that refuses it leaves
   }
 });
 
-test("an open whose section is not yet offered stays waiting across two language remounts and ends drawn once its gate answers", async () => {
+test("an open whose section is not yet offered stays waiting across a language remount and ends drawn once its gate answers", async () => {
   const launched = await launchApp({
     userDataDir: scratchDir("settings-window-held-remount-"),
   });
@@ -577,7 +592,7 @@ test("an open whose section is not yet offered stays waiting across two language
     const asks = async () =>
       ((await thisMac.senders()) ?? []).filter((id) => id === settingsId).length;
 
-    // The first remount puts the gate on hold, so the open below meets a section that is not offered.
+    // The first language change puts the gate on hold, so the open below meets a section that is not offered.
     await setLanguage("de");
     await languageIs("de");
     await expect.poll(asks).toBeGreaterThan(0);
@@ -590,11 +605,17 @@ test("an open whose section is not yet offered stays waiting across two language
         );
     });
     await expect.poll(opens).toBe(1);
+    // The Settings page has taken the delivery before it is remounted again.
+    await expect
+      .poll(() =>
+        settings.evaluate(() => (window as unknown as { arrivals: unknown[] }).arrivals.length),
+      )
+      .toBe(1);
     // The gate has not answered, so the section is not offered: nothing is drawn and the open waits.
     await expect(settingsSection(settings, "devices")).toHaveCount(0);
     expect(((await opens.results()) ?? []).at(-1)?.settled).toBe(false);
 
-    // Each remount while the arrival waits asks the held gate again from the Settings page itself.
+    // The remount while the arrival waits asks the held gate again from the Settings page itself.
     let asked = await asks();
     for (const language of ["ar"]) {
       await setLanguage(language);
@@ -680,12 +701,26 @@ test("a click queued on the warm Settings window runs once for its own open, and
         w.realFrame = window.requestAnimationFrame.bind(window);
         window.requestAnimationFrame = (callback) => w.queuedFrames.push(callback);
       });
+    // An arrival queues its receipt check first and then the frame that waits for its click's
+    // control, in one task: the last queued frame is that click's, held apart from the rest.
+    const holdTheClickFrame = () =>
+      settings.evaluate(() => {
+        const w = window as unknown as {
+          queuedFrames: FrameRequestCallback[];
+          heldClick?: FrameRequestCallback;
+        };
+        w.heldClick = w.queuedFrames.pop();
+        return w.heldClick !== undefined;
+      });
+    // The control is drawn first, then the held click frame runs, then every other frame; the control
+    // stays until the last of them has run, so a click that was not retired would land on it.
     const drawControlAndRelease = () =>
       settings.evaluate(() => {
         const w = window as unknown as {
           queuedFrames: FrameRequestCallback[];
           realFrame: typeof requestAnimationFrame;
           lateClicks: number;
+          heldClick?: FrameRequestCallback;
         };
         const late = document.createElement("button");
         late.setAttribute("data-late-control", "");
@@ -694,6 +729,9 @@ test("a click queued on the warm Settings window runs once for its own open, and
         });
         document.body.append(late);
         window.requestAnimationFrame = w.realFrame;
+        const held = w.heldClick;
+        w.heldClick = undefined;
+        held?.(performance.now());
         // The control stays until every frame the page queued, and any they queue in turn, has run.
         let rounds = 0;
         for (; rounds < 40 && w.queuedFrames.length > 0; rounds += 1)
@@ -737,6 +775,10 @@ test("a click queued on the warm Settings window runs once for its own open, and
       await press("runbooks", true);
       await expect.poll(opens).toBe(1);
       expect(((await opens.results()) ?? []).at(-1)?.settled).toBe(false);
+      await expect.poll(queued).toBeGreaterThanOrEqual(2);
+      expect(await holdTheClickFrame()).toBe(true);
+      // The held frame is the click's: with its control drawn it clicks, which the next step needs
+      // the replaced open not to do.
       expect(await drawControlAndRelease()).toBe(0);
       expect(await answers()).toEqual(["fulfilled"]);
       await expect.poll(() => selectedTab(settings)).toBe("runbooks");
@@ -755,7 +797,8 @@ test("a click queued on the warm Settings window runs once for its own open, and
       await expect.poll(async () => (await arrivals()).length).toBe(taken + 1);
       const older = (await arrivals()).at(-1);
       expect(older).toBeDefined();
-      await expect.poll(queued).toBeGreaterThan(0);
+      await expect.poll(queued).toBeGreaterThanOrEqual(2);
+      expect(await holdTheClickFrame()).toBe(true);
       await press("usage", false);
       await expect.poll(opens).toBe(3);
       await expect.poll(async () => (await arrivals()).length).toBe(taken + 2);
@@ -767,7 +810,7 @@ test("a click queued on the warm Settings window runs once for its own open, and
           ),
         )
         .toBe(true);
-      // The old click's frame runs now, with its control present, and the queue ends empty.
+      // The old click's own frame runs now, with its control present, and the queue ends empty.
       expect(await drawControlAndRelease()).toBe(0);
       expect(await answers()).toEqual(["fulfilled", "fulfilled"]);
       await expect.poll(() => selectedTab(settings)).toBe("usage");
