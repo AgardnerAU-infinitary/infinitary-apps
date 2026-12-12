@@ -392,7 +392,8 @@ Esc on the resting list closes nothing, a lit held view included.
 The head's minus is a Tab stop before the listbox; the resting list's listbox is the window's card part (`data-window-region`), so F6 and the part commands still land on its lit row.
 Choosing Stack lets `listOpen` go and today's rules apply.
 The stage stays mounted under the resting list, inert and hidden, preparing and drawing as it does in the stack view; the seen report and "N new"'s drawn mark wait until an entry opens, and a lit row that was new stays new.
-On the resting list "N new" is a button and ⌥⇧⌘] does what a press does (`walkListNew`, `listNewIndex`): it lights the next new row in list order besides the lit one and scrolls it into view, opens nothing and marks nothing seen, and keeps its own walk memory (`listNewWalk`) apart from the stack's `newPass`; once it has lit each new row it goes away and the rows' dots stay. The conversation's "N new" stays a plain count.
+On the resting list "N new" is a button and ⌥⇧⌘] does what a press does (`walkListNew`, `listNewIndex`): it lights the next new row in list order besides the lit one and scrolls it into view, opens nothing and marks nothing seen, and keeps its own walk memory (`listNewWalk`) apart from the stack's `newPass`; once it has lit each new row it goes away and the rows' dots stay.
+The conversation's "N new" stays a plain count.
 The resting list is never maximized and folds no rail, and a card opened from it draws no peeks.
 Opening a row and Esc back to the list are Depth: the list and the presentation shell trade `--scale-stack` and opacity over `--dur-page`, the shell held at its own width and centre so the card comes forward where it was; nothing waits for a move.
 The switch and its keys slide instead ("The center views").
