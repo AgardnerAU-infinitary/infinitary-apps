@@ -233,3 +233,29 @@ describe('"N new" over generated stacks with no seen mark landing', () => {
     }
   });
 });
+
+// INA-131, the captain's ask: pressing "N new" in the list view should take you to the new cards.
+describe('"N new" in the list view', () => {
+  const row = (id: string, seen: boolean) =>
+    card({ id, status: "ready", body: id, createdAt: 1_000_000_000_000, actions: DECIDE, seen });
+  beforeEach(resetShell);
+  afterEach(resetShell);
+
+  it("lights each new row in list order, opens and marks nothing, then has none left", () => {
+    useShellStore
+      .getState()
+      .applyCards([row("a", true), row("b", false), row("c", true), row("d", false)]);
+    useShellStore.setState({ cardView: "list", listOpen: false, cardIndex: 0 });
+    const unread = [...useShellStore.getState().unreadCardIds];
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(1);
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(3);
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(3);
+    const s = useShellStore.getState();
+    expect(s.listOpen).toBe(false);
+    expect(s.unreadCardIds).toEqual(unread);
+    expect(s.newPass).toEqual(NO_NEW_PASS);
+  });
+});

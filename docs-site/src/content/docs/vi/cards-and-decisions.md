@@ -86,6 +86,7 @@ Khi bạn trả lời hoặc đặt thẻ sang một bên, danh sách trở lạ
 Khi con trỏ chuột nằm trên một hàng, hàng đó có **Đặt sang một bên**, và một ghi chú còn có dấu kiểm riêng của nó, để bạn xử lý mà không cần mở ra.
 Dấu trừ ở góc trên bên phải thanh tiêu đề của danh sách đặt mọi thẻ sang một bên cùng lúc, như ⌥⇧⌘M (Ctrl+Alt+Shift+M trên Linux và Windows), để dọn trống phần giữa cửa sổ.
 Các thẻ bạn đã đặt sang một bên được gấp lại ở cuối danh sách.
+Khi còn thẻ mới, **N mới** cạnh số thẻ ở đầu danh sách đưa bạn qua từng dòng mới: mỗi lần bấm, hoặc ⌥⇧⌘] (Ctrl+Alt+Shift+] trên Linux và Windows), chọn dòng mới kế tiếp theo thứ tự danh sách và cuộn nó vào tầm nhìn, không mở và không đánh dấu đã đọc. Sau dòng cuối, huy hiệu biến mất và các chấm vẫn còn.
 Nhấn **Xếp chồng** để quay lại xem từng thẻ một; ứng dụng ghi nhớ lựa chọn của bạn.
 
 ## Cạnh nhau trên cửa sổ rộng {#side-by-side-on-a-wide-window}

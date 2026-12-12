@@ -86,6 +86,7 @@ Cuando respondes o apartas la tarjeta, vuelve la lista con la siguiente tarjeta 
 Bajo el puntero, una fila ofrece **Apartar**, y una nota ofrece además su propia marca, para resolverla sin abrirla.
 El signo menos en la esquina superior derecha de la barra de título de la lista aparta todas las tarjetas a la vez, como hace ⌥⇧⌘M (Ctrl+Alt+Shift+M en Linux y Windows), para despejar el centro de la ventana.
 Las tarjetas que apartas quedan plegadas al pie de la lista.
+Mientras una tarjeta es nueva, **N nuevas** junto al número de tarjetas en la cabecera de la lista recorre las filas nuevas: cada pulsación, o ⌥⇧⌘] (Ctrl+Alt+Mayús+] en Linux y Windows), selecciona la siguiente fila nueva en el orden de la lista y la desplaza a la vista, sin abrirla ni marcarla como leída. Tras la última, el aviso desaparece y los puntos se quedan.
 Pulsa **Pila** para volver a ver una tarjeta cada vez; la app recuerda tu elección.
 
 ## Lado a lado en una ventana ancha {#side-by-side-on-a-wide-window}

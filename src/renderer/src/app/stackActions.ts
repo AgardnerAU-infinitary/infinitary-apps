@@ -39,6 +39,8 @@ import {
   type NewPass,
   NO_NEW_PASS,
   newCardIndex,
+  listNewIndex,
+  listNewWalkAfter,
   newPassAfter,
   newPassDrawn,
   type OpenRecord,
@@ -285,6 +287,10 @@ export type StackSlice = {
   showNewCard: (visibleId?: string) => void;
   /** What "N new" remembers of the cards still new (`newCardIndex`). Window memory only. */
   newPass: NewPass;
+  /** The rows a press on "N new" already lit in the list view (`listNewIndex`). Window memory only. */
+  listNewWalk: string[];
+  /** The list's "N new": lights the next new row in list order, opening and marking nothing. */
+  walkListNew: () => void;
   /** The shown entry's body drew at rest, so "N new" never comes back to it (`newCardIndex`). */
   noteNewDrawn: (entry: StackEntry) => void;
 };
@@ -630,6 +636,19 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     seenIntents: [],
     ownedCards: [],
     newPass: NO_NEW_PASS,
+    listNewWalk: [],
+    walkListNew: () =>
+      set((s) => {
+        const shown = stackOf(s);
+        const at = Math.min(Math.max(0, s.cardIndex), shown.length - 1);
+        const to = listNewIndex(shown, at, s.unreadCardIds, s.listNewWalk);
+        const entry = shown[to];
+        if (!entry) return {};
+        return {
+          cardIndex: to,
+          listNewWalk: listNewWalkAfter(shown, shown[at], entry, s.unreadCardIds, s.listNewWalk),
+        };
+      }),
     noteNewDrawn: (entry) =>
       set((s) => {
         if (!s.unreadCardIds.includes(entry.id)) return s;

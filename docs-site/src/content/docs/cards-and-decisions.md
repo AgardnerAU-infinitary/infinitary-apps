@@ -45,6 +45,7 @@ Once you answer or put the card aside, the list comes back with the next card se
 Under the pointer, a row offers **Put aside**, and a note also offers its own check, so you can handle it without opening it.
 The minus at the top right of the list's title bar puts every card aside at once, as ⌥⇧⌘M (Ctrl+Alt+Shift+M on Linux and Windows) does, to clear the middle of the window.
 Cards you put aside are folded at the foot of the list.
+While a card is new, **N new** beside the card count in the list's head takes you through the new rows: each press, or ⌥⇧⌘] (Ctrl+Alt+Shift+] on Linux and Windows), selects the next new row in list order and scrolls it into view, without opening it or marking it read. Once it has gone through them all, it goes away and the dots stay.
 Press **Stack** to go back to one card at a time; the app remembers your choice.
 
 ## Side by side on a wide window
