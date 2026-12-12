@@ -69,12 +69,12 @@ The first arrival waits in the host until the page asks for it as it starts (`in
     The open ends without a failure and the newer open carries the window.
   - `stalled`: the section never came up (one Settings does not offer).
     The open is rejected.
-  A language change that remounts the page while a section is still coming up asks again for it (`resumeArrival`).
-  A page that does not load, whose renderer stops, that is reloaded over or whose window closes first rejects every open waiting on it, and each caller reports it: a live card's button on its error line, the gear, keys, commands and pointings by drawing Settings in place (a pointing only while it is still the newest, and then once, without a second send).
-  A first mate's start-over of a page still loading settles only the opens made to the page it replaced; the window stays, and only a load that really fails (not one a newer load cut short) closes a window that never loaded.
-  The host bounds every open: a page that loads but neither reads nor answers within twenty seconds is told to drop the delivery (`inf:settings-window:cancel`), and the open is rejected, so the card's button is usable again.
-  Each arrival carries the time the host stops waiting (`expiresAt`); a page that reads it later ignores it.
-  A draft sent to the main window is bounded the same way: the page that registered (`:listening`, by its document) must claim it (`:accepted` answers whether the host still waits) within five seconds, else the press answers `unreached`; the page starts nothing without that claim, and once it is granted a folder picker has no limit.
+    A language change that remounts the page while a section is still coming up asks again for it (`resumeArrival`).
+    A page that does not load, whose renderer stops, that is reloaded over or whose window closes first rejects every open waiting on it, and each caller reports it: a live card's button on its error line, the gear, keys, commands and pointings by drawing Settings in place (a pointing only while it is still the newest, and then once, without a second send).
+    A first mate's start-over of a page still loading settles only the opens made to the page it replaced; the window stays, and only a load that really fails (not one a newer load cut short) closes a window that never loaded.
+    The host bounds every open: a page that loads but neither reads nor answers within twenty seconds is told to drop the delivery (`inf:settings-window:cancel`), and the open is rejected, so the card's button is usable again.
+    Each arrival carries the time the host stops waiting (`expiresAt`); a page that reads it later ignores it.
+    A draft sent to the main window is bounded the same way: the page that registered (`:listening`, by its document) must claim it (`:accepted` answers whether the host still waits) within five seconds, else the press answers `unreached`; the page starts nothing without that claim, and once it is granted a folder picker has no limit.
 - **Keys.**
   Cmd+W and Ctrl+W close it, like any window; an Escape nothing else used closes it, except where a field or control is using it (a text field, a recorder, a dictation key pick); focus lands on the first tab; the tabs pattern and F6 regions work as in the main window (`docs/keyboard.md`).
   Its close control stands where Back does in the main window.

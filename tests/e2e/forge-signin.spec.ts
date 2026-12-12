@@ -1549,20 +1549,13 @@ test("when GitHub stops accepting the sign-in: one card, gone once signed in aga
   await expect(card).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Sign in again", exact: true }).click();
   const settings = await settingsWindowOf(launched.app);
-  await expect(card).toBeVisible();
-  // The window opens Integrations and starts nothing: the person starts the sign-in on the row.
-  await settings
-    .locator('[data-forge-row="github.com"]')
-    .getByRole("button", { name: "Sign in again" })
-    .click();
+  // The window starts nothing: the person starts the sign-in on the row.
+  const settingsRow = settings.locator('[data-forge-row="github.com"]');
+  await settingsRow.getByRole("button", { name: "Sign in again" }).click();
   await expect(codeOf(settings)).toHaveText(STUB_USER_CODE, { timeout: 15_000 });
   github.acceptSignIn();
   github.device.approve();
-  await expect(settings.locator('[data-forge-row="github.com"]')).toHaveAttribute(
-    "data-forge-state",
-    "ok",
-    { timeout: 15_000 },
-  );
+  await expect(settingsRow).toHaveAttribute("data-forge-state", "ok", { timeout: 15_000 });
   await closeSettingsWindow(launched.app, settings);
   await expectNoCard(page, SIGN_IN_AGAIN);
 

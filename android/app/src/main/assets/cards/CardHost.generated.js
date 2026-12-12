@@ -94409,6 +94409,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Secrets`;
   }
+  function refuseSettingsHasAnEditInProgress() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `احفظ ما تعدّله أو ألغِه أولًا. نقل الإعدادات سيُسقطه.`;
+      case "de":
+        return `Speichern oder verwerfen Sie zuerst, was Sie bearbeiten. Beim Verschieben der Einstellungen ginge es verloren.`;
+      case "es":
+        return `Guarda o cancela primero lo que estás editando. Mover Ajustes lo descartaría.`;
+      case "fr":
+        return `Enregistrez ou annulez d'abord ce que vous modifiez. Déplacer les réglages le perdrait.`;
+      case "ja":
+        return `編集中の内容を先に保存または取り消してください。設定を移すと失われます。`;
+      case "ko":
+        return `편집 중인 내용을 먼저 저장하거나 취소하세요. 설정을 옮기면 사라집니다.`;
+      case "pt-BR":
+        return `Salve ou cancele primeiro o que você está editando. Mover os Ajustes o descartaria.`;
+      case "ru":
+        return `Сначала сохраните или отмените то, что вы редактируете. При переносе настроек это будет потеряно.`;
+      case "vi":
+        return `Hãy lưu hoặc hủy phần bạn đang sửa trước. Chuyển Cài đặt sẽ làm mất phần đó.`;
+      case "zh-Hans":
+        return `请先保存或取消正在编辑的内容。移动设置会丢失它。`;
+      case "zh-Hant":
+        return `請先儲存或取消正在編輯的內容。移動設定會遺失它。`;
+      case "en-XA":
+        return `[Šáṽé öŕ çáñçéļ ŵĥáţ ýöû áŕé éðîţîñĝ ƒîŕšţ. Ṁöṽîñĝ Šéţţîñĝš ŵöûļð ðŕöþ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Save or cancel what you are editing first. Moving Settings would drop it.‬`;
+    }
+    return `Save or cancel what you are editing first. Moving Settings would drop it.`;
+  }
   function refuseSettingsIsAlreadyOpen() {
     switch (currentLanguage()) {
       case "ar":
@@ -199851,6 +199882,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseRunbooksFolderOn,
     refuseSecretsIsNotInThisBuild,
     refuseSecretsTab,
+    refuseSettingsHasAnEditInProgress,
     refuseSettingsIsAlreadyOpen,
     refuseSettingsIsInItsOwnWindow,
     refuseSettingsIsOpen,
@@ -205510,6 +205542,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseRunbooksFolderOn": ["computer"],
     "refuseSecretsIsNotInThisBuild": [],
     "refuseSecretsTab": [],
+    "refuseSettingsHasAnEditInProgress": [],
     "refuseSettingsIsAlreadyOpen": [],
     "refuseSettingsIsInItsOwnWindow": [],
     "refuseSettingsIsOpen": [],

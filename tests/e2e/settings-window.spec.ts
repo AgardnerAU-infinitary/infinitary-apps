@@ -29,7 +29,7 @@ const ANSWERABLE_TITLE = "Look over the projects";
 const OPEN_PROJECTS_LABEL = "Open projects";
 const ANSWER_LABEL = "Not now";
 const SECOND_TITLE = "Pair the spare laptop";
-const SIGN_IN_TITLE = "Sign in to GitHub";
+const SIGN_IN_TITLE = "Start the hosting sign-in";
 const OPEN_SIGN_IN_LABEL = "Sign in";
 // The words a section opens with (its heading and first line): live lists below them differ between windows.
 const READ_PREFIX = 60;
