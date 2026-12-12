@@ -125,10 +125,11 @@ async function clickFront(win: DeskWindow, pid: number): Promise<void> {
   );
   let point: { x: number; y: number } | undefined;
   search: for (const down of [16, 12, 24, 32]) {
-    // Every 8 pixels across the strip, centre first, so a narrow exposed part is still found.
-    for (const x of Array.from({ length: Math.max(0, Math.floor((width - 16) / 8)) }, (_, i) =>
-      Math.round(win.left + 8 + i * 8),
-    ).sort((a, b) => Math.abs(a - (win.left + width / 2)) - Math.abs(b - (win.left + width / 2)))) {
+    // Every other pixel across the whole width, centre first, so a narrow exposed part is still found.
+    const xs = Array.from({ length: Math.max(0, Math.floor((width - 2) / 2)) }, (_, i) =>
+      Math.round(win.left + 1 + i * 2),
+    ).sort((a, b) => Math.abs(a - (win.left + width / 2)) - Math.abs(b - (win.left + width / 2)));
+    for (const x of xs) {
       const y = win.top + down;
       const covered = above.some(
         (other) => x >= other.left && x < other.right && y >= other.top && y < other.bottom,
@@ -387,9 +388,22 @@ test("on Windows the Settings window comes forward on a second open, closes by C
       const options = (start: number, size: number, from: number, to: number, min: number) => {
         const room = to - from - size;
         const spare = size - min;
+        const before = start - from;
+        const after = to - start - size;
         const amounts = [
           ...new Set(
-            [80 * ratio, 60 * ratio, 40 * ratio, room, room / 2, spare, spare / 2]
+            [
+              80 * ratio,
+              60 * ratio,
+              40 * ratio,
+              EDGE + 1,
+              room,
+              room / 2,
+              spare,
+              spare / 2,
+              before,
+              after,
+            ]
               .map(Math.floor)
               .filter((amount) => amount > EDGE),
           ),

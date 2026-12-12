@@ -77,9 +77,9 @@ function mainWebContentsId(app: ElectronApplication): Promise<number> {
  * answers them without running the real handler, for a channel whose effect (a folder opened in
  * the system's file manager) a test must not perform.
  */
-async function watchHost(app: ElectronApplication, channel: string, stub = false) {
+async function watchHost(app: ElectronApplication, channel: string, stub = false, hold = false) {
   await app.evaluate(
-    ({ ipcMain }, { channel, stub }) => {
+    ({ ipcMain }, { channel, stub, hold }) => {
       const handlers = (
         ipcMain as typeof ipcMain & {
           _invokeHandlers: Map<string, Parameters<typeof ipcMain.handle>[1]>;
@@ -91,6 +91,7 @@ async function watchHost(app: ElectronApplication, channel: string, stub = false
         __args?: Record<string, unknown[]>;
         __senders?: Record<string, number[]>;
         __results?: Record<string, Array<{ settled: boolean; error?: string; value?: unknown }>>;
+        __holds?: Record<string, { gate: Promise<void>; release: () => void }>;
       };
       // A channel watched again wraps the host's own handler, not the earlier watch, so each call is recorded once.
       g.__originals ??= {};
@@ -105,6 +106,14 @@ async function watchHost(app: ElectronApplication, channel: string, stub = false
       const argsOf = g.__args;
       const sendersOf = g.__senders;
       const resultsOf = g.__results;
+      if (hold) {
+        let release = () => {};
+        const gate = new Promise<void>((resolve) => {
+          release = resolve;
+        });
+        g.__holds ??= {};
+        g.__holds[channel] = { gate, release };
+      } else if (g.__holds) delete g.__holds[channel];
       calls[channel] = 0;
       argsOf[channel] = [];
       sendersOf[channel] = [];
@@ -117,7 +126,13 @@ async function watchHost(app: ElectronApplication, channel: string, stub = false
         // The host's answer to this very call, in call order: nothing recorded yet means unsettled.
         const slot: { settled: boolean; error?: string; value?: unknown } = { settled: false };
         resultsOf[channel]?.push(slot);
-        const answer = stub ? undefined : original(event, ...args);
+        // A held channel answers only after `release`, so the host's own handler runs after the test has looked.
+        const held = g.__holds?.[channel];
+        const answer = stub
+          ? undefined
+          : held
+            ? held.gate.then(() => original(event, ...args))
+            : original(event, ...args);
         Promise.resolve(answer).then(
           (value: unknown) => {
             slot.settled = true;
@@ -135,7 +150,7 @@ async function watchHost(app: ElectronApplication, channel: string, stub = false
         return answer;
       });
     },
-    { channel, stub },
+    { channel, stub, hold },
   );
   const calls = () =>
     app.evaluate(
@@ -149,6 +164,12 @@ async function watchHost(app: ElectronApplication, channel: string, stub = false
         (globalThis as unknown as { __args: Record<string, unknown[]> }).__args[name],
       channel,
     );
+  calls.release = () =>
+    app.evaluate((_electron, name) => {
+      (globalThis as unknown as { __holds?: Record<string, { release: () => void }> }).__holds?.[
+        name
+      ]?.release();
+    }, channel);
   calls.senders = () =>
     app.evaluate(
       (_electron, name) =>
@@ -312,7 +333,7 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
       const card = shownCard(page, DEVICES_TITLE);
       const acts = await watchHost(app, "inf:cards:act");
       const opens = await watchHost(app, "inf:settings-window:open");
-      const receipts = await watchHost(app, "inf:settings-window:applied");
+      const receipts = await watchHost(app, "inf:settings-window:applied", false, true);
       const states = await watchHost(app, "inf:settings-window:state");
       const windowId = await settingsWindowId(app);
       // The Settings page's web contents before it reloads: a receipt's sender is compared with it.
@@ -344,6 +365,13 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
       expect(((await opens.results()) ?? []).at(-1)?.settled).toBe(false);
       expect((await receipts()) ?? 0).toBe(0);
       await gate.release();
+      // The held page reads its place and sends its receipt; the host holds that call before its own
+      // handler, so the open must still be waiting for it, however long the state read took.
+      await expect
+        .poll(async () => (await receipts()) ?? 0, { timeout: 30_000 })
+        .toBeGreaterThan(0);
+      expect(((await opens.results()) ?? []).at(-1)?.settled).toBe(false);
+      await receipts.release();
       const failed = card.getByText(m.cardSettingsWindowFailed());
       // Receipts the Settings page itself sent, as drawn: another sender's cannot stand in for it.
       const drawnReceipts = async () => {
