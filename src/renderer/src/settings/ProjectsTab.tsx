@@ -2,7 +2,7 @@ import * as m from "@shared/i18n/messages.generated";
 import type { RepoPolicyPatch, RepoView } from "@shared/repos";
 import type { ProjectView } from "@shared/tasks";
 import type { KeyboardEvent } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useShellStore } from "../app/store";
 import { Button, Input } from "../design";
 import { useCutWords } from "../design/core/overflowTitle";
@@ -154,6 +154,21 @@ export function ProjectsTab() {
   // A policy edit shows at once but is saved after a short wait, and the host may refuse it; until
   // it is acknowledged (or refused and the list read again) it is an edit Settings must not move.
   const [unsaved, setUnsaved] = useState(false);
+  // The edits a host snapshot has not caught up with: those being written, then those waiting.
+  // Every list read or answer is laid under them, so a snapshot never wipes a newer edit.
+  const inflight = useRef(new Map<string, RepoPolicyPatch[]>());
+  const lay = useCallback(
+    (list: RepoView[]) =>
+      list.map((repo) => {
+        const edits = Object.assign(
+          {},
+          ...(inflight.current.get(repo.id) ?? []),
+          pending.current.get(repo.id),
+        );
+        return Object.keys(edits).length > 0 ? applyPatch(repo, edits) : repo;
+      }),
+    [],
+  );
   const noteUnsaved = () =>
     setUnsaved(pending.current.size > 0 || timers.current.size > 0 || writing.current.size > 0);
   // Eligible projects expose Automatic even before another computer is added.
@@ -170,14 +185,19 @@ export function ProjectsTab() {
         window.infinitary.repos.list(),
         window.infinitary.projects.list().catch(() => undefined),
       ]).then(([nextRepos, nextProjects]) => {
-        setRepos(nextRepos);
+        setRepos(lay(nextRepos));
         if (nextProjects) setProjects(nextProjects);
       });
     };
     refresh();
     const off = window.infinitary.events.on((event) => {
       if (event.type === "repo_setup" || event.type === "repo_unregistered") refresh();
-      if (event.type === "repo_configured" && !writing.current.has(event.repoId)) refresh();
+      if (
+        event.type === "repo_configured" &&
+        !writing.current.has(event.repoId) &&
+        !pending.current.has(event.repoId)
+      )
+        refresh();
       if (event.type === "repo_runs_on" || event.type === "repo_batch") refresh();
     });
     return () => {
@@ -189,7 +209,7 @@ export function ProjectsTab() {
         window.infinitary.repos.configure(id, changes),
       );
     };
-  }, []);
+  }, [lay]);
 
   const flush = (id: string) => {
     timers.current.delete(id);
@@ -198,24 +218,26 @@ export function ProjectsTab() {
     const slice = new Map<string, RepoPolicyPatch>([[id, changes]]);
     pending.current.delete(id);
     writing.current.set(id, (writing.current.get(id) ?? 0) + 1);
+    inflight.current.set(id, [...(inflight.current.get(id) ?? []), changes]);
+    const done = () => {
+      const rest = (inflight.current.get(id) ?? []).filter((one) => one !== changes);
+      if (rest.length > 0) inflight.current.set(id, rest);
+      else inflight.current.delete(id);
+    };
     noteUnsaved();
     void drainPendingPolicy(slice, (repoId, patch) =>
       window.infinitary.repos.configure(repoId, patch).then(
         (updated) => {
-          setRepos((current) => current.map((repo) => (repo.id === updated.id ? updated : repo)));
+          done();
+          setRepos((current) =>
+            lay(current.map((repo) => (repo.id === updated.id ? updated : repo))),
+          );
           return updated;
         },
+        // Returned, so the edit stays held until the saved list has been read back.
         () => {
-          // The read-back must not wipe an edit made since: what is still waiting to be saved is
-          // laid over the saved list again.
-          void window.infinitary.repos.list().then((list) =>
-            setRepos(
-              list.map((repo) => {
-                const waiting = pending.current.get(repo.id);
-                return waiting ? applyPatch(repo, waiting) : repo;
-              }),
-            ),
-          );
+          done();
+          return window.infinitary.repos.list().then((list) => setRepos(lay(list)));
         },
       ),
     ).finally(() => {
@@ -456,6 +478,7 @@ export function ProjectsTab() {
       </div>
       <div
         ref={list}
+        data-settings-draft={unsaved ? "dirty" : "clean"}
         style={{
           background: "var(--bg-1)",
           border: "1px solid var(--line-1)",

@@ -1,5 +1,5 @@
 import { realpathSync } from "node:fs";
-import { type ElectronApplication, expect, type Page, test } from "@playwright/test";
+import { type ElectronApplication, expect, type Locator, type Page, test } from "@playwright/test";
 import { HOST_CARD_PRIORITY, PROVIDER_SIGN_IN_TITLE } from "../../src/core/orchestrator/hostCards";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
@@ -12,6 +12,7 @@ import { normalizePrivateSite, PRIVATE_SITES_WORDS } from "../../src/shared/priv
 import { scratchDir } from "../helpers/scratchDirs";
 import { bodyIn, frameIn } from "./frames";
 import { launchApp } from "./launch";
+import { seedRunbookCopy } from "./personalFixtures";
 import { heroShot } from "./pictures";
 import { seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
@@ -47,6 +48,16 @@ const READ_PREFIX = 60;
 const FIXTURE_SITE = "wiki.fixture-zq.example";
 const FIXTURE_CREW = { id: "crew-zq", title: "Crew record zq" };
 const FIXTURE_PROJECT = "zq-ledger";
+const FIXTURE_RULE = "Fixture daily rule zq";
+const FIXTURE_RUNBOOK = "Zq workflows";
+// What each section reads from this home that no static text could: asserted, retrying, in each window.
+const FIXTURE_READS: Record<string, string> = {
+  Integrations: FIXTURE_SITE,
+  Projects: FIXTURE_PROJECT,
+  Observe: FIXTURE_CREW.title,
+  Automation: FIXTURE_RULE,
+  Runbooks: FIXTURE_RUNBOOK,
+};
 const BOX_KEYS = ["x", "y", "width", "height"] as const;
 type Bounds = { x: number; y: number; width: number; height: number };
 
@@ -78,6 +89,14 @@ async function windowBoxes(app: ElectronApplication): Promise<{
   return { main: read.main, settings: read.settings, area: read.area };
 }
 
+/** The value this home seeded for a section, read in its page or, for a panel, inside its frame. */
+async function fixtureRead(scope: Locator, name: string): Promise<void> {
+  const want = FIXTURE_READS[name];
+  if (!want) return;
+  const target = (await frameIn(scope).count()) > 0 ? bodyIn(scope).locator("body") : scope;
+  await expect(target, name).toContainText(want);
+}
+
 /** The tab Settings shows selected on a page. */
 async function selectedTab(page: Page): Promise<string | null> {
   return page.locator("[data-settings-section]").first().getAttribute("data-settings-section");
@@ -85,6 +104,7 @@ async function selectedTab(page: Page): Promise<string | null> {
 
 test("a card's Settings button opens one Settings window beside the card, which stays answerable; the window follows every way in and closes by its own rules", async () => {
   const userDataDir = scratchDir("infinitary-settings-window-");
+  seedRunbookCopy(userDataDir, "sequences", "zq-workflows", FIXTURE_RUNBOOK);
   const db = openDatabase(userDataDir);
   try {
     seedTask(new TaskService({ db, strict: true }), {
@@ -189,6 +209,16 @@ test("a card's Settings button opens one Settings window beside the card, which 
     const press = card.getByRole("button", { name: OPEN_SETTINGS_LABEL, exact: true });
     // A value only this home holds, so a section's read cannot pass on static words.
     await page.evaluate((site) => window.infinitary.browser.addPrivateSite(site), FIXTURE_SITE);
+    const ruleProject = (await page.evaluate(() => window.infinitary.tasks.board())).projects.find(
+      (entry) => entry.repo?.name === FIXTURE_PROJECT,
+    )?.id;
+    if (!ruleProject) throw new Error("the board lists the fixture project");
+    const rule = await page.evaluate((draft) => window.infinitary.automation.save(draft), {
+      name: FIXTURE_RULE,
+      prompt: "Check the fixture.",
+      projectId: ruleProject,
+      spec: { kind: "daily" as const, hour: 9, minute: 0, alsoAt: [] },
+    });
     let placed: Bounds | undefined;
     let firstPlace: Bounds | undefined;
     let windowTabs: string[] = [];
@@ -293,6 +323,7 @@ test("a card's Settings button opens one Settings window beside the card, which 
         // Its reads came back: nothing still loads, and the section shows a control or words of
         // its own, in the page or, for a panel's section, in its frame.
         await expect(section.locator('[aria-busy="true"]')).toHaveCount(0);
+        await fixtureRead(section, name);
         await expect
           .poll(
             async () =>
@@ -306,11 +337,6 @@ test("a card's Settings button opens one Settings window beside the card, which 
         if ((await frameIn(section).count()) > 0) {
           framed += 1;
           await expect(bodyIn(section).locator("body")).not.toBeEmpty();
-          // Observe lists the crew record this home was seeded with, which static words cannot.
-          if (name === "Observe")
-            await expect(
-              bodyIn(section).locator(`[data-observe-session="${FIXTURE_CREW.id}"]`),
-            ).toContainText(FIXTURE_CREW.title);
           // A panel's own words, read from inside its frame, compared with the main window's below.
           windowReads.set(
             name,
@@ -323,8 +349,6 @@ test("a card's Settings button opens one Settings window beside the card, which 
           ).toBeVisible();
           await expect(section).not.toHaveText("");
           const read = (await section.innerText()).replace(/\s+/g, " ").trim();
-          if (name === "Integrations") expect(read).toContain(FIXTURE_SITE);
-          if (name === "Projects") expect(read).toContain(FIXTURE_PROJECT);
           windowReads.set(name, read);
         }
         await expect(settings.locator("[data-settings-error], [data-section-error]")).toHaveCount(
@@ -460,16 +484,7 @@ test("a card's Settings button opens one Settings window beside the card, which 
       for (const [name, read] of windowReads) {
         await page.getByRole("tab", { name, exact: true }).click();
         // The seeded value is asserted on its own here, not only by the two windows agreeing.
-        if (name === "Integrations")
-          await expect(page.getByRole("tabpanel")).toContainText(FIXTURE_SITE);
-        if (name === "Projects")
-          await expect(page.getByRole("tabpanel")).toContainText(FIXTURE_PROJECT);
-        if (name === "Observe")
-          await expect(
-            bodyIn(page.getByRole("tabpanel")).locator(
-              `[data-observe-session="${FIXTURE_CREW.id}"]`,
-            ),
-          ).toContainText(FIXTURE_CREW.title);
+        await fixtureRead(page.getByRole("tabpanel"), name);
         await expect
           .poll(
             async () =>
@@ -618,11 +633,19 @@ test("a card's Settings button opens one Settings window beside the card, which 
       await expect(amount).toHaveValue("77");
       await commandRefused(null);
 
-      // An Automation edit made only by a button (Add a time) holds it too, and Discard lets go.
+      // Saved, the cost limit lets Settings move.
+      await detach.click();
+      await settingsWindowOf(app);
+      await expect(mainSettings).toHaveCount(0);
+
+      // A saved daily rule edited only by a button (Add a time) holds it too; Discard lets go.
+      await closeSettingsWindow(app, await settingsWindowOf(app));
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await expect(mainSettings).toBeVisible();
       await page.getByRole("tab", { name: "Automation", exact: true }).click();
       const automation = settingsSection(page, "automation");
-      await automation.locator("[data-automation-new]").click();
-      const sheet = automation.locator('[data-automation-sheet="new"]');
+      await automation.locator(`[data-automation-row="${rule.id}"]`).click();
+      const sheet = automation.locator(`[data-automation-sheet="${rule.id}"]`);
       await sheet.locator("[data-automation-add-time]").click();
       await held();
       await sheet.locator("[data-automation-discard]").click();

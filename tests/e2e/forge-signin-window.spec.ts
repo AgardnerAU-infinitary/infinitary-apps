@@ -98,9 +98,8 @@ test("a first mate's sign-in card pressed on the desktop starts no sign-in; the 
     timeout: 15_000,
   });
   expect(starts()).toHaveLength(1);
-  // Pressing the card's button again while the code is open only brings the window forward.
-  await card.getByRole("button", { name: label, exact: true }).click();
-  await expect(settings.locator("[data-code-step-code]")).toHaveText(STUB_USER_CODE);
+  // While this code is open the window's own sign-in chip is disabled: no second flow can start.
+  await expect(settings.getByRole("button", { name: label, exact: true })).toBeDisabled();
   expect(starts()).toHaveLength(1);
   expect(wakes()).toHaveLength(0);
   stub.device.approve();
@@ -117,8 +116,10 @@ test("a first mate's sign-in card pressed on the desktop starts no sign-in; the 
     )
     .toEqual([["github.com", "ok"]]);
   await expect.poll(() => wakes().length, { timeout: 30_000 }).toBe(1);
-  // No later turn repeats it.
-  await expect.poll(() => wakes().length).toBe(1);
+  // Settled: the first mate's turn after the wake has ended, and nothing later repeats it.
+  await waitForFirstmateIdle(page);
+  await page.waitForTimeout(1_000);
+  expect(wakes()).toHaveLength(1);
   expect(starts()).toHaveLength(1);
   await closeSettingsWindow(app.app, settings);
 });

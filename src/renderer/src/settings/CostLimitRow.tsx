@@ -39,7 +39,7 @@ export function CostLimitRow() {
       control={
         <div
           // The switch's own save counts too: the amount field is absent while one is pending.
-          data-settings-draft={(on && draft !== String(saved)) || save.saving ? "dirty" : "clean"}
+          data-settings-draft={(on && Number(draft) !== saved) || save.saving ? "dirty" : "clean"}
           style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}
         >
           {on ? (

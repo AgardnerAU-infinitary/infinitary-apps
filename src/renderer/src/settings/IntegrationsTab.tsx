@@ -1614,7 +1614,6 @@ function IntegrationKeys({
               </span>
               <form
                 className="fm-integrations-key-entry"
-                data-settings-draft={draft.trim() ? "dirty" : "clean"}
                 onSubmit={(event) => {
                   event.preventDefault();
                   save();

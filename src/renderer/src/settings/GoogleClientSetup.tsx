@@ -38,6 +38,7 @@ export function GoogleClientSetup({
   const [filled, setFilled] = useState(false);
   const [chosen, setChosen] = useState<string | null>(null);
   const [keeping, setKeeping] = useState(false);
+  const [reading, setReading] = useState(false);
   const [problem, setProblem] = useState("");
   useEffect(() => {
     box.current?.focus();
@@ -51,7 +52,8 @@ export function GoogleClientSetup({
       setProblem(m.integrationsGoogleClientFileNotJson());
       return;
     }
-    const text = await file.text();
+    setReading(true);
+    const text = await file.text().finally(() => setReading(false));
     if (field.current) field.current.value = text;
     setFilled(text.trim().length > 0);
     setChosen(file.name);
@@ -93,7 +95,7 @@ export function GoogleClientSetup({
         tabIndex={-1}
         className="fm-integrations-notice"
         data-integration-setup="google"
-        data-settings-draft={filled || keeping ? "dirty" : "clean"}
+        data-settings-draft={filled || keeping || reading ? "dirty" : "clean"}
         aria-labelledby={`${ids}-title`}
         onSubmit={(event) => void keep(event)}
       >
