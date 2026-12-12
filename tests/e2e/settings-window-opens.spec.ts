@@ -5,6 +5,7 @@ import { openDatabase } from "../../src/core/storage/db";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
+import { promptInput } from "./prompt";
 import { settingsSection } from "./settings";
 import {
   closeSettingsWindow,
@@ -126,7 +127,9 @@ async function watchHost(app: ElectronApplication, channel: string, stub = false
         argsOf[channel]?.push(args);
         sendersOf[channel]?.push(event.sender.id);
         // The host's answer to this very call, in call order: nothing recorded yet means unsettled.
-        const slot: { settled: boolean; error?: string; value?: unknown } = { settled: false };
+        const slot: { settled: boolean; error?: string; value?: unknown } = {
+          settled: false,
+        };
         resultsOf[channel]?.push(slot);
         // A held channel answers only after `release`, so the host's own handler runs after the test has looked.
         const held = g.__holds?.[channel];
@@ -168,9 +171,11 @@ async function watchHost(app: ElectronApplication, channel: string, stub = false
     );
   calls.release = () =>
     app.evaluate((_electron, name) => {
-      (globalThis as unknown as { __holds?: Record<string, { release: () => void }> }).__holds?.[
-        name
-      ]?.release();
+      (
+        globalThis as unknown as {
+          __holds?: Record<string, { release: () => void }>;
+        }
+      ).__holds?.[name]?.release();
     }, channel);
   calls.senders = () =>
     app.evaluate(
@@ -262,7 +267,9 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
             settingsSection: "runbooks",
             focus: { place: "[data-runbooks-open-folder]", mode: "click" },
           }),
-          window.infinitary.settingsWindow.open({ settingsSection: "automation" }),
+          window.infinitary.settingsWindow.open({
+            settingsSection: "automation",
+          }),
         ]).then((all) => all.map((one) => one.status)),
       );
       // The host has taken both opens while the page they go to has not loaded.
@@ -284,7 +291,9 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
       await expect(settings.locator("[data-runbooks-open-folder]")).toBeVisible();
       expect(await folderClicks()).toBe(0);
       await page.evaluate(() =>
-        window.infinitary.settingsWindow.open({ settingsSection: "automation" }),
+        window.infinitary.settingsWindow.open({
+          settingsSection: "automation",
+        }),
       );
       await expect.poll(() => selectedTab(settings)).toBe("automation");
     });
@@ -313,7 +322,10 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
       // A delivered open is the section drawn; a rejected one claims nothing, and the window still loads.
       if (settled === "fulfilled")
         await expect.poll(() => selectedTab(settings), { timeout: 20_000 }).toBe("devices");
-      else await expect(settings.getByRole("tab").first()).toBeVisible({ timeout: 20_000 });
+      else
+        await expect(settings.getByRole("tab").first()).toBeVisible({
+          timeout: 20_000,
+        });
       // Which outcome the race produced, and how long after the reload it came, is recorded with the run.
       test.info().annotations.push({
         type: "reload-open",
@@ -327,7 +339,9 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
 
     await test.step("a card's open pressed while the window's page is held mid-reload draws its section or visibly refuses, and the card stays ready", async () => {
       await page.evaluate(() =>
-        window.infinitary.settingsWindow.open({ settingsSection: "automation" }),
+        window.infinitary.settingsWindow.open({
+          settingsSection: "automation",
+        }),
       );
       const settings = await settingsWindowOf(app);
       await expect.poll(() => selectedTab(settings)).toBe("automation");
@@ -432,7 +446,9 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
       await showCard(page, REFUSED_TITLE);
       const card = shownCard(page, REFUSED_TITLE);
       await card.getByRole("button", { name: "Open secrets", exact: true }).click();
-      await expect(card.getByText(m.cardSettingsWindowFailed())).toBeVisible({ timeout: 30_000 });
+      await expect(card.getByText(m.cardSettingsWindowFailed())).toBeVisible({
+        timeout: 30_000,
+      });
       await expect(card).toBeVisible();
       const cards = await page.evaluate(() => window.infinitary.cards.list());
       expect(cards.find((each) => each.id === "secrets-refused")?.status).toBe("ready");
@@ -470,6 +486,20 @@ test("a key the Settings window forwards to a main window that refuses it leaves
     const showMain = await watchHost(app, "inf:settings-window:show-main");
     const foreground = await watchHost(app, "inf:settings-window:foreground");
 
+    // The main window's own listener ran before this one (listeners run in the order they were
+    // added), so a count here means the main window finished handling that destination.
+    const handled = () =>
+      page.evaluate(() => (window as unknown as { handledKeys: string[] }).handledKeys);
+    await page.evaluate(() => {
+      const held = window as unknown as { handledKeys: string[] };
+      held.handledKeys = [];
+      window.infinitary.settingsWindow.onDestination((destination) => {
+        held.handledKeys.push(JSON.stringify(destination));
+      });
+    });
+    const prompt = promptInput(page);
+    const mainFocusBefore = await page.evaluate(() => document.activeElement?.outerHTML ?? "");
+
     // No card is on the stack, so the main window refuses the reply key; the forwarded key is
     // still handed to it, since only the main window knows what it holds.
     await pressWindowKey(app, "l", ["meta", "shift"], { into: "settings" });
@@ -477,15 +507,23 @@ test("a key the Settings window forwards to a main window that refuses it leaves
     expect(((await showMain.args()) as Array<[unknown]>)[0]?.[0]).toEqual({
       command: "focus.card-reply",
     });
+    await expect.poll(async () => (await handled()).length).toBe(1);
+    // The refused key left the main window as it was: not in front, focus where it was.
+    expect(await foreground()).toBe(0);
+    expect(await page.evaluate(() => document.activeElement?.outerHTML ?? "")).toBe(
+      mainFocusBefore,
+    );
 
-    // A key the main window accepts follows it. Keys reach the main window in the order they were
-    // pressed, so one foreground call after both means the refused key did not make it.
+    // A key the main window accepts follows it and is the positive control: it comes forward
+    // and takes the message box.
     await pressWindowKey(app, "l", ["meta"], { into: "settings" });
     await expect.poll(showMain).toBe(2);
-    await expect.poll(foreground).toBe(1);
     expect(((await showMain.args()) as Array<[unknown]>)[1]?.[0]).toEqual({
       command: "focus.main-message",
     });
+    await expect.poll(async () => (await handled()).length).toBe(2);
+    await expect.poll(foreground).toBe(1);
+    await expect(prompt).toBeFocused();
 
     // Settings stayed where it was: the same window, the same section, no extra window.
     expect(await settingsWindowId(app)).toBe(windowId);
@@ -498,7 +536,9 @@ test("a key the Settings window forwards to a main window that refuses it leaves
 });
 
 test("an open whose section is not yet offered stays waiting across two language remounts and ends drawn once its gate answers", async () => {
-  const launched = await launchApp({ userDataDir: scratchDir("settings-window-held-remount-") });
+  const launched = await launchApp({
+    userDataDir: scratchDir("settings-window-held-remount-"),
+  });
   try {
     const { app, page } = launched;
     await page.evaluate(() =>
@@ -514,7 +554,9 @@ test("an open whose section is not yet offered stays waiting across two language
       });
     const languageIs = (language: string) =>
       expect
-        .poll(() => settings.evaluate(() => document.documentElement.lang), { timeout: 20_000 })
+        .poll(() => settings.evaluate(() => document.documentElement.lang), {
+          timeout: 20_000,
+        })
         .toBe(language);
     const receipts = await watchHost(app, "inf:settings-window:applied");
     const opens = await watchHost(app, "inf:settings-window:open");
@@ -522,9 +564,23 @@ test("an open whose section is not yet offered stays waiting across two language
     const thisMac = await watchHost(app, "inf:devices:this-mac", false, true);
     const shown = await watchHost(app, "inf:devices:shown", false, true);
 
+    // The deliveries the Settings page is handed, so the drawn receipt can be matched to this open.
+    await settings.evaluate(() => {
+      const held = window as unknown as { arrivals: Array<number | undefined> };
+      held.arrivals = [];
+      window.infinitary.settingsWindow.onArrive((arrival) => {
+        held.arrivals.push(arrival.delivery);
+      });
+    });
+    const settingsId = await settingsWebContentsId(app);
+    // Only the Settings page's own asks count: the main window reads the same gate.
+    const asks = async () =>
+      ((await thisMac.senders()) ?? []).filter((id) => id === settingsId).length;
+
+    // The first remount puts the gate on hold, so the open below meets a section that is not offered.
     await setLanguage("de");
     await languageIs("de");
-    await expect.poll(async () => (await thisMac()) ?? 0).toBeGreaterThan(0);
+    await expect.poll(asks).toBeGreaterThan(0);
     await page.evaluate(() => {
       (window as unknown as { held: Promise<string> }).held = window.infinitary.settingsWindow
         .open({ settingsSection: "devices" })
@@ -538,13 +594,16 @@ test("an open whose section is not yet offered stays waiting across two language
     await expect(settingsSection(settings, "devices")).toHaveCount(0);
     expect(((await opens.results()) ?? []).at(-1)?.settled).toBe(false);
 
-    // The page remounts while the arrival is waiting, and asks the gate again.
-    const asked = (await thisMac()) ?? 0;
-    await setLanguage("ar");
-    await languageIs("ar");
-    await expect.poll(async () => (await thisMac()) ?? 0).toBeGreaterThan(asked);
-    await expect(settingsSection(settings, "devices")).toHaveCount(0);
-    expect(((await opens.results()) ?? []).at(-1)?.settled).toBe(false);
+    // Each remount while the arrival waits asks the held gate again from the Settings page itself.
+    let asked = await asks();
+    for (const language of ["ar"]) {
+      await setLanguage(language);
+      await languageIs(language);
+      await expect.poll(asks).toBeGreaterThan(asked);
+      asked = await asks();
+      await expect(settingsSection(settings, "devices")).toHaveCount(0);
+      expect(((await opens.results()) ?? []).at(-1)?.settled).toBe(false);
+    }
     const drawnBefore = ((await receipts.args()) as Array<[number, string]>).filter(
       ([, how]) => how === "drawn",
     );
@@ -552,7 +611,9 @@ test("an open whose section is not yet offered stays waiting across two language
 
     await thisMac.release();
     await shown.release();
-    await expect(settingsSection(settings, "devices")).toBeVisible({ timeout: 30_000 });
+    await expect(settingsSection(settings, "devices")).toBeVisible({
+      timeout: 30_000,
+    });
     expect(await page.evaluate(() => (window as unknown as { held: Promise<string> }).held)).toBe(
       "fulfilled",
     );
@@ -560,6 +621,12 @@ test("an open whose section is not yet offered stays waiting across two language
       ([, how]) => how === "drawn",
     );
     expect(drawn.length).toBe(1);
+    // The drawn receipt is for the delivery this very open was handed, the only one the page took.
+    const arrivals = await settings.evaluate(
+      () => (window as unknown as { arrivals: Array<number | undefined> }).arrivals,
+    );
+    expect(arrivals).toHaveLength(1);
+    expect(drawn[0]?.[0]).toBe(arrivals[0]);
     expect(await selectedTab(settings)).toBe("devices");
     expect(await settingsWindowCount(app)).toBe(1);
     await setLanguage(saved.language ?? "en");
@@ -569,7 +636,9 @@ test("an open whose section is not yet offered stays waiting across two language
 });
 
 test("a click queued on the warm Settings window runs once for its own open, and never for one a newer open replaced", async () => {
-  const launched = await launchApp({ userDataDir: scratchDir("settings-window-warm-click-") });
+  const launched = await launchApp({
+    userDataDir: scratchDir("settings-window-warm-click-"),
+  });
   try {
     const { app, page } = launched;
     await page.evaluate(() =>
@@ -579,6 +648,22 @@ test("a click queued on the warm Settings window runs once for its own open, and
     await expect.poll(() => selectedTab(settings)).toBe("automation");
     const opens = await watchHost(app, "inf:settings-window:open");
     const receipts = await watchHost(app, "inf:settings-window:applied");
+    // The deliveries the page is handed, in order: the page's own listener ran before this one.
+    await settings.evaluate(() => {
+      const held = window as unknown as { arrivals: Array<number | undefined> };
+      held.arrivals = [];
+      window.infinitary.settingsWindow.onArrive((arrival) => {
+        held.arrivals.push(arrival.delivery);
+      });
+    });
+    const arrivals = () =>
+      settings.evaluate(
+        () => (window as unknown as { arrivals: Array<number | undefined> }).arrivals,
+      );
+    const queued = () =>
+      settings.evaluate(
+        () => (window as unknown as { queuedFrames: FrameRequestCallback[] }).queuedFrames.length,
+      );
     const clicks = () =>
       settings.evaluate(() => (window as unknown as { lateClicks?: number }).lateClicks ?? 0);
     // The page's frames wait, so a click on a control that is not drawn yet is still queued when the
@@ -609,9 +694,12 @@ test("a click queued on the warm Settings window runs once for its own open, and
         });
         document.body.append(late);
         window.requestAnimationFrame = w.realFrame;
-        for (let round = 0; round < 40 && w.queuedFrames.length > 0; round += 1)
+        // The control stays until every frame the page queued, and any they queue in turn, has run.
+        let rounds = 0;
+        for (; rounds < 40 && w.queuedFrames.length > 0; rounds += 1)
           for (const callback of w.queuedFrames.splice(0)) callback(performance.now());
         late.remove();
+        return w.queuedFrames.length;
       });
     const press = (section: string, clickLate: boolean) =>
       page.evaluate(
@@ -623,7 +711,12 @@ test("a click queued on the warm Settings window runs once for its own open, and
               .open({
                 settingsSection: next as string,
                 ...(click
-                  ? { focus: { place: "[data-late-control]", mode: "click" as const } }
+                  ? {
+                      focus: {
+                        place: "[data-late-control]",
+                        mode: "click" as const,
+                      },
+                    }
                   : {}),
               })
               .then(
@@ -644,7 +737,7 @@ test("a click queued on the warm Settings window runs once for its own open, and
       await press("runbooks", true);
       await expect.poll(opens).toBe(1);
       expect(((await opens.results()) ?? []).at(-1)?.settled).toBe(false);
-      await drawControlAndRelease();
+      expect(await drawControlAndRelease()).toBe(0);
       expect(await answers()).toEqual(["fulfilled"]);
       await expect.poll(() => selectedTab(settings)).toBe("runbooks");
       expect(await clicks()).toBe(1);
@@ -655,19 +748,27 @@ test("a click queued on the warm Settings window runs once for its own open, and
         (window as unknown as { answers: Array<Promise<string>> }).answers = [];
       });
       await freeze();
+      const taken = (await arrivals()).length;
       await press("runbooks", true);
       await expect.poll(opens).toBe(2);
+      // The page took the older arrival and queued its click behind the frozen frames.
+      await expect.poll(async () => (await arrivals()).length).toBe(taken + 1);
+      const older = (await arrivals()).at(-1);
+      expect(older).toBeDefined();
+      await expect.poll(queued).toBeGreaterThan(0);
       await press("usage", false);
       await expect.poll(opens).toBe(3);
-      // The page has read the newer arrival, and so retired the older one's work, once it says so.
+      await expect.poll(async () => (await arrivals()).length).toBe(taken + 2);
+      // The page says the older delivery, by its number, was replaced once it read the newer one.
       await expect
         .poll(async () =>
           ((await receipts.args()) as Array<[number, string]>).some(
-            ([, how]) => how === "replaced",
+            ([delivery, how]) => delivery === older && how === "replaced",
           ),
         )
         .toBe(true);
-      await drawControlAndRelease();
+      // The old click's frame runs now, with its control present, and the queue ends empty.
+      expect(await drawControlAndRelease()).toBe(0);
       expect(await answers()).toEqual(["fulfilled", "fulfilled"]);
       await expect.poll(() => selectedTab(settings)).toBe("usage");
       expect(await clicks()).toBe(0);

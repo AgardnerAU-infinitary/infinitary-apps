@@ -1,6 +1,6 @@
 import { type ElectronApplication, expect, type Locator, type Page, test } from "@playwright/test";
 import { overflows, settled, within } from "./layout";
-import { settingsWindowCount } from "./settingsWindow";
+import { settingsWindowCount, settingsWindowId } from "./settingsWindow";
 
 /** The shared Settings shell must fit, including both of its side gutters. */
 export async function assertSettingsFits(page: Page) {
@@ -186,10 +186,36 @@ export async function controlOffClosesSettings(
       window.infinitary.settingsWindow.open({ settingsSection: "devices" }),
     );
     await expect.poll(() => settingsWindowCount(joined.app)).toBe(1);
-    await home.page.evaluate(
+    // The native window that must go, by its own id, so a page that reloads or fails a read
+    // cannot pass for a closed one.
+    const windowId = await settingsWindowId(joined.app);
+    if (windowId === null) throw new Error("The Settings window has no native id.");
+    const answer = await home.page.evaluate(
       (id) => window.infinitary.devices.setAbility(id, "control", false),
       left.id,
     );
-    await expect.poll(() => settingsWindowCount(joined.app), { timeout: 60_000 }).toBe(0);
+    expect(answer, "the home accepted Can control off for the window's computer").toEqual({
+      ok: true,
+    });
+    await expect
+      .poll(
+        () =>
+          joined.page.evaluate(async () => {
+            const mac = await window.infinitary.devices.thisMac();
+            return mac?.role === "view" && mac.controlOff === true;
+          }),
+        { timeout: 60_000 },
+      )
+      .toBe(true);
+    await expect
+      .poll(
+        () =>
+          joined.app.evaluate(
+            ({ BrowserWindow }, id) => BrowserWindow.fromId(id)?.isDestroyed() ?? true,
+            windowId,
+          ),
+        { timeout: 60_000 },
+      )
+      .toBe(true);
   });
 }
