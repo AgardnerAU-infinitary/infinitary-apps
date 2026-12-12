@@ -144,7 +144,15 @@ export function afterMove(
   if (into) {
     const held = into.repos ?? [];
     return left.map((one) =>
-      one === into ? { ...one, repo: held[0] ?? shape, repos: [...held, shape] } : one,
+      one === into
+        ? {
+            ...one,
+            ...moved.project,
+            archived: false,
+            repo: held[0] ?? shape,
+            repos: [...held, shape],
+          }
+        : one,
     );
   }
   return [
@@ -432,7 +440,6 @@ export function ProjectsTab() {
     setPage(next);
     setAdding(false);
     setNotice(null);
-    setRunsOnErrors({});
   };
 
   // A project or repository just added. Its project is read first, so the
@@ -600,7 +607,6 @@ export function ProjectsTab() {
         focusHold.current = null;
         setPage((current) => (current ? { ...current, repo: repoId } : current));
         setNotice(null);
-        setRunsOnErrors({});
       },
       onAdding: (next) => {
         setAdding(next);

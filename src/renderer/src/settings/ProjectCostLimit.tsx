@@ -47,6 +47,7 @@ export function ProjectCostLimit({
             type="number"
             min={0.01}
             step={1}
+            data-settings-draft={Number(draft) === amount ? "clean" : "dirty"}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onBlur={commit}

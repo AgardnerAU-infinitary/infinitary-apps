@@ -132,6 +132,19 @@ describe("afterMove", () => {
     ]);
   });
 
+  it("revives a cached archived destination with the move's live identity, so its page has a project key", () => {
+    const archived = { ...proj("own", []), archived: true, key: "OLD", name: "old name" };
+    const next = afterMove([proj("site", ["website", "api"]), archived], site, {
+      project: { id: "own", key: "OWN", name: "website" },
+      repos: [{ id: "r-site", name: "website" }],
+      tasks: 0,
+    });
+    const revived = next.find((one) => one.id === "own");
+    expect([revived?.archived, revived?.key, revived?.name]).toEqual([false, "OWN", "website"]);
+    const shown = pageEntry(projectEntries([site], next), { project: "own", repo: "r-site" });
+    expect(shown?.entry.project?.key).toBe("OWN");
+  });
+
   it("adds a destination project the list does not hold yet", () => {
     const next = afterMove([proj("site", ["website", "api"])], site, {
       project: { id: "own", key: "OWN", name: "website" },
