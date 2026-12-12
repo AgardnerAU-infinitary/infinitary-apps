@@ -4663,6 +4663,7 @@
     <string name="refuseRunbooksFolderOn">Папка ваших руководств находится на компьютере %1$s</string>
     <string name="refuseSecretsIsNotInThisBuild">Раздела «Секреты» нет в этой сборке</string>
     <string name="refuseSecretsTab">Секреты</string>
+    <string name="refuseSettingsHasAnEditInProgress">Сначала сохраните или отмените то, что вы редактируете. При переносе настроек это будет потеряно.</string>
     <string name="refuseSettingsIsAlreadyOpen">Настройки уже открыты</string>
     <string name="refuseSettingsIsInItsOwnWindow">Настройки уже открыты в отдельном окне</string>
     <string name="refuseSettingsIsOpen">Настройки открыты</string>

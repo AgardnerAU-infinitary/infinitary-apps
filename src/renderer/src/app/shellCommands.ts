@@ -7,7 +7,6 @@ import {
   type ShellCommandId,
   type WindowCommandId,
 } from "@shared/keyboard";
-import type { SettingsArrival } from "@shared/settingsWindow";
 import { openStyleList } from "../ambient/styleList";
 import { openCardFind, stepCardFind, useCardFind } from "../cards/cardFind";
 import { cardTaskOf } from "../cards/cardTask";
@@ -50,6 +49,7 @@ import { checkModels, offersModelCheck } from "../settings/modelChecks";
 import { moveSecrets } from "../settings/secretsMove";
 import {
   moveSettingsToOwnWindow,
+  type SettingsPlace,
   settingsGoesToWindow,
   showSettings,
   whenReady,
@@ -732,8 +732,8 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
 function openSettingsAt(
   section: string,
   place: string,
-  mode: NonNullable<SettingsArrival["focus"]>["mode"] = "ring",
-  also: SettingsArrival = {},
+  mode: NonNullable<SettingsPlace["focus"]>["mode"] = "ring",
+  also: SettingsPlace = {},
 ): void {
   showSettings({ ...also, settingsSection: section, focus: { place, mode } });
 }

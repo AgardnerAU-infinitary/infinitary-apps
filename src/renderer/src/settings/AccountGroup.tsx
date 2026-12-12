@@ -37,14 +37,6 @@ import {
   arrivalNext,
 } from "./accountArrival";
 import { offersKeepGoing } from "./accountRows";
-import {
-  type ArrivalWork,
-  acknowledgeArrival,
-  arrivalAcknowledged,
-  beginArrivalWork,
-  liveArrival,
-  useArrivalSerial,
-} from "./arrivalMissed";
 import type { ModelCheckLine } from "./modelChecks";
 import { OneActiveConfirm } from "./OneActiveStop";
 import { oneActiveSeats, railUnder } from "./oneActiveGroup";
@@ -227,32 +219,23 @@ export function AccountGroup({
       (caught: unknown) => refused(account.id, caught),
     );
   };
-  /** A launch's outcome: true when it was accepted (or ran), false when refused, the refusal shown. */
-  const launch = (id: string, run: () => Promise<unknown>) =>
-    run().then(
-      () => true,
-      (caught: unknown) => {
-        refused(id, caught);
-        return false;
-      },
-    );
   const signIn = (account: AccountView, options?: { another: true }) => {
     setRefusal(null);
-    return launch(account.id, () => actions.signIn(account, options));
+    void actions.signIn(account, options).catch((caught: unknown) => refused(account.id, caught));
   };
   const add = (provider: ProviderView, type: "oauth" | "api_key") => {
     setChoice(null);
     setRefusal(null);
-    return launch(provider.id, () => actions.add(provider, type));
+    void actions.add(provider, type).catch((caught: unknown) => refused(provider.id, caught));
   };
   // A provider that signs in either way asks which first (the same choice
   // the first-launch gate offers); one way goes at once.
   const connect = (provider: ProviderView) => {
     if (asksFirst(provider)) {
       setChoice(provider);
-      return undefined;
+      return;
     }
-    return add(provider, connectMethods(provider)[0] ?? "api_key");
+    add(provider, connectMethods(provider)[0] ?? "api_key");
   };
   const rename = (account: AccountView, label: string) => {
     const trimmed = label.trim();
@@ -269,11 +252,9 @@ export function AccountGroup({
     who: place?.who ?? "",
     accounts: listed,
     providers,
-    scope: (target) => (target.account ? undefined : groupRef.current),
     start: (target) => {
-      if (target.account) return signIn(target.account);
-      if (target.provider) return connect(target.provider);
-      return undefined;
+      if (target.account) signIn(target.account);
+      else if (target.provider) connect(target.provider);
     },
   });
 
@@ -485,21 +466,6 @@ export function AccountGroup({
   );
 }
 
-/** What a started sign-in draws next, in the row. */
-const NEXT_STEP = ".fm-sign-in-step, .fm-subs-flow, .fm-subs-menu, [data-connect-method]";
-
-/** Requests already launched: a list that changes never starts one a second time. */
-const launched = new WeakSet<AccountArrival>();
-
-interface Landing {
-  at: string;
-  account?: AccountView;
-  provider?: ProviderView;
-  arrival: AccountArrival;
-  work: ArrivalWork | null;
-  serial: number;
-}
-
 /** The Add account foot, as the landing's place. */
 const FOOT = "\u0000foot";
 
@@ -517,7 +483,6 @@ function useLanding({
   who,
   accounts,
   providers,
-  scope,
   start,
 }: {
   group: string;
@@ -526,16 +491,7 @@ function useLanding({
   who: string;
   accounts: readonly AccountView[];
   providers: readonly ProviderView[];
-  /** Where its next step may draw: the row for an account, the group for the foot (its choice and flows sit beside the chips). */
-  scope: (target: {
-    account?: AccountView;
-    provider?: ProviderView;
-  }) => HTMLElement | null | undefined;
-  /** Starts the sign-in; its promise says whether it was accepted, and none means a choice is drawn first. */
-  start: (target: {
-    account?: AccountView;
-    provider?: ProviderView;
-  }) => Promise<boolean> | undefined;
+  start: (target: { account?: AccountView; provider?: ProviderView }) => void;
 }): {
   at: string | null;
   marked: boolean;
@@ -543,119 +499,36 @@ function useLanding({
   line: React.ReactNode;
 } {
   const arrival = useShellStore((s) => s.accountArrival);
-  // One landing keeps its target, request and delivery work together, and a phase that belongs to
-  // it alone, so a second request for the same computer is never started with the first's target.
-  const [landed, setLanded] = useState<Landing | null>(null);
+  const [landed, setLanded] = useState<{
+    at: string;
+    account?: AccountView;
+    provider?: ProviderView;
+  } | null>(null);
   const [marked, setMarked] = useState(false);
   const [phase, setPhase] = useState<ArrivalPhase>("dropped");
-  const phaseNow = useRef<{ landing: Landing | null; phase: ArrivalPhase }>({
-    landing: null,
-    phase: "dropped",
-  });
+  // The phase the last start read, so a second run of an effect never starts twice.
+  const phaseNow = useRef<ArrivalPhase>("dropped");
   const ref = useRef<HTMLDivElement | null>(null);
   const startRef = useRef(start);
   startRef.current = start;
-  const scopeRef = useRef(scope);
-  scopeRef.current = scope;
-  const serial = useArrivalSerial((state) => state.serial);
-  const unwatch = useRef<(() => void) | null>(null);
-  useEffect(() => () => unwatch.current?.(), []);
 
   useEffect(() => {
     if (!arrival || arrival.group !== group) return;
-    // The request this landing already holds, or one already launched, is not landed again by a list that changed.
-    if (phaseNow.current.landing?.arrival === arrival || launched.has(arrival)) return;
-    // A different request for this group replaces the one still kept here before its own target is looked up.
-    if (phaseNow.current.phase === "kept" && phaseNow.current.landing) {
-      phaseNow.current.phase = "dropped";
-      setPhase("dropped");
-    }
     const target = targetOf(arrival, accounts, providers);
     if (!target) return;
-    // A wait the page already drew (the computer had no list yet) keeps its request past the
-    // delivery's deadline; any other request lands only while its delivery is current.
-    const kept = arrivalAcknowledged("accountArrival", arrival);
-    const taken = kept ? null : liveArrival() ? beginArrivalWork("accountArrival", arrival) : null;
-    if (!kept && !taken) return;
-    const next: Landing = {
-      ...target,
-      arrival,
-      work: taken,
-      serial: useArrivalSerial.getState().serial,
-    };
-    phaseNow.current = { landing: next, phase: "kept" };
+    useShellStore.getState().clearAccountArrival();
+    phaseNow.current = "kept";
     setPhase("kept");
-    setLanded(next);
+    setLanded(target);
     setMarked(true);
   }, [arrival, group, accounts, providers]);
 
-  // A newer arrival that does not name this group replaces the request kept here.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `serial` is the trigger
   useEffect(() => {
-    const now = phaseNow.current;
-    if (now.phase !== "kept" || !now.landing || serial === now.landing.serial) return;
-    if (useShellStore.getState().accountArrival === now.landing.arrival) return;
-    now.phase = "dropped";
-    setPhase("dropped");
-  }, [serial, group]);
-
-  useEffect(() => {
-    const now = phaseNow.current;
-    if (!landed || now.landing !== landed) return;
-    const next = arrivalNext(now.phase, reach);
-    now.phase = next.phase;
+    if (!landed) return;
+    const next = arrivalNext(phaseNow.current, reach);
+    phaseNow.current = next.phase;
     setPhase(next.phase);
-    if (!next.start) {
-      // The wait is on screen: that is this arrival's result, and the request stays until it starts.
-      if (next.phase === "kept") acknowledgeArrival("accountArrival", landed.arrival);
-      return;
-    }
-    // The exact request must still be the store's, and live or kept, at the moment of launch.
-    if (
-      useShellStore.getState().accountArrival !== landed.arrival ||
-      launched.has(landed.arrival) ||
-      !(landed.work?.live() || arrivalAcknowledged("accountArrival", landed.arrival))
-    ) {
-      now.phase = "dropped";
-      setPhase("dropped");
-      return;
-    }
-    launched.add(landed.arrival);
-    let done = false;
-    const stop = () => observer?.disconnect();
-    const settle = (failed: boolean) => {
-      if (done) return;
-      done = true;
-      stop();
-      if (unwatch.current === stop) unwatch.current = null;
-      landed.work?.finish(failed);
-      // A request kept past its delivery's deadline is not cleared by its work.
-      if (useShellStore.getState().accountArrival === landed.arrival)
-        useShellStore.getState().clearAccountArrival();
-    };
-    const element = scopeRef.current(landed) ?? ref.current;
-    // Steps already drawn there belong to earlier work; only a new one is this launch's result.
-    const before = new Set(element ? element.querySelectorAll(NEXT_STEP) : []);
-    const drawnNew = () =>
-      Boolean(element) &&
-      Array.from(element?.querySelectorAll(NEXT_STEP) ?? []).some((node) => !before.has(node));
-    const accepted = startRef.current(landed);
-    // The result is the sign-in accepted or refused, or the step it draws next (its flow or the
-    // choice of how), never the person finishing it.
-    let observer: MutationObserver | null = null;
-    if (element) {
-      observer = new MutationObserver(() => {
-        if (drawnNew()) settle(false);
-      });
-      observer.observe(element, { childList: true, subtree: true });
-    }
-    unwatch.current = stop;
-    void accepted?.then((ok) => {
-      if (!ok) settle(true);
-      else if (drawnNew() || !element) settle(false);
-    });
-    if (drawnNew()) settle(false);
-    if (!accepted && !element) settle(false);
+    if (next.start) startRef.current(landed);
   }, [landed, reach]);
 
   // The landing ends once the mark is gone and nothing is kept to start.
@@ -733,10 +606,8 @@ function useLanding({
           reach={reach}
           who={who}
           onCancel={() => {
-            phaseNow.current.phase = arrivalNext(phaseNow.current.phase, "cancel").phase;
-            setPhase(phaseNow.current.phase);
-            if (landed && useShellStore.getState().accountArrival === landed.arrival)
-              useShellStore.getState().clearAccountArrival();
+            phaseNow.current = arrivalNext(phaseNow.current, "cancel").phase;
+            setPhase(phaseNow.current);
           }}
         />
       ) : null,

@@ -3,7 +3,7 @@ source:
   start:
     "7c080db9059e33bf"
   "#settings-in-its-own-window":
-    "c01752fe1540eeb0"
+    "56ceed98a0191b14"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -33,7 +33,7 @@ Você também pode pedir ao seu imediato para mudar um ajuste por você, como �
 
 ## Ajustes na própria janela {#settings-in-its-own-window}
 
-No Mac, no PC com Windows e no computador com Linux, um botão de cartão que só mostra um lugar nos Ajustes abre os Ajustes numa segunda janela, no lugar que o cartão indica.
+No Mac, no PC com Windows e no computador com Linux, um botão de cartão que só mostra um lugar nos Ajustes abre os Ajustes numa segunda janela, na seção que o cartão indica.
 O cartão continua à vista ao lado, e você ainda pode respondê-lo.
 Tocar num botão assim não responde ao cartão.
 Já uma resposta que você digita no cartão e um botão que faz uma mudança nele, como permitir um site, continuam respondendo a ele.

@@ -108,10 +108,10 @@ test("a Mac added by its address is reached over this Mac's own SSH: it comes ba
     const card = await handoverCard(app.page, offer);
     await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
     const settings = await settingsWindowOf(app.app);
-    await expect(settings.locator(`[data-device-row="${device.id}"]`)).toHaveAttribute(
-      "data-device-acts",
-      /\baddress\b/,
-    );
+    await expect(card).toBeVisible();
+    // The window opens Devices and chooses no row: the person picks the computer there.
+    const chosen = await selectDevice(settings, device.id);
+    await expect(chosen).toHaveAttribute("data-device-acts", /\baddress\b/);
     expect((await app.page.evaluate(() => window.infinitary.devices.list()))[0]?.remoteLogin).toBe(
       sshd.address,
     );

@@ -1,5 +1,4 @@
 import { z } from "zod";
-import type { DeviceArrival } from "./deviceArrival";
 
 /**
  * Settings in a window of its own (docs/settings-window.md): the arguments
@@ -21,52 +20,17 @@ export function isSettingsWindowArgv(argv: readonly string[]): boolean {
 }
 
 /**
- * Where a person lands in Settings and what the section does on arrival: the
- * store fields a card's open effect, the first mate's show-settings or a
- * panel's point.openSettings sets in place, carried to the window instead.
- * Every field is optional. A section or place left out stays as it is; a one-shot action field
- * left out clears any such action an earlier arrival left unfinished (`applyArrival`).
+ * Where the Settings window opens: the section a card, command or pointing names, and no row in
+ * it. What a section does on arrival (a sign-in started, a reader's sheet, a device's link) stays
+ * with Settings drawn in place; the window opens the section and the person does that work there.
  */
 export const settingsArrivalSchema = z.strictObject({
   /** The number the host gives an arrival it hands the window, which the page says back once drawn (`inf:settings-window:applied`). */
   delivery: z.number().int().positive().optional(),
-  /** When the host stops waiting for the receipt (milliseconds since the epoch): a page that reads the arrival later does not carry it out. */
+  /** When the host stops waiting for the receipt (milliseconds since the epoch): a page that reads the arrival later does not show it. */
   expiresAt: z.number().int().positive().optional(),
-  settingsSection: z.string().nullable().optional(),
-  settingsItem: z.strictObject({ section: z.string(), item: z.string() }).nullable().optional(),
-  accountArrival: z
-    .strictObject({
-      group: z.string(),
-      accountId: z.string().optional(),
-      providerId: z.string().optional(),
-    })
-    .nullable()
-    .optional(),
-  pendingUseSavedReset: z.string().nullable().optional(),
-  pendingUseSavedResets: z.string().nullable().optional(),
-  pendingForgeSignIn: z.string().nullable().optional(),
-  pendingDeviceArrival: z
-    .custom<DeviceArrival>((value) => typeof value === "object" && value !== null)
-    .nullable()
-    .optional(),
-  pendingPrivateSite: z.string().nullable().optional(),
-  pendingDeviceForgeSignIn: z
-    .strictObject({ deviceId: z.string(), host: z.string() })
-    .nullable()
-    .optional(),
-  /** A crewmate's reader opens its sheet filled in for review. */
-  readerSheet: z.strictObject({ account: z.string(), draft: z.string().optional() }).optional(),
-  /** A crewmate's budget sheet opens on this account. */
-  budgetSheet: z.strictObject({ account: z.string() }).optional(),
-  /** Usage's Wrapped view, asked before the tab draws; "door" when the top bar's door asked. */
-  wrapped: z.enum(["elsewhere", "door"]).optional(),
-  /** What takes focus once the section draws `place`, and how (`focusSettingsPlace`). */
-  focus: z
-    .strictObject({
-      place: z.string(),
-      mode: z.enum(["ring", "focus", "click", "checked", "section"]),
-    })
-    .optional(),
+  /** The section to show; left out, the window keeps the section it shows. */
+  settingsSection: z.string().optional(),
 });
 export type SettingsArrival = z.infer<typeof settingsArrivalSchema>;
 
@@ -95,9 +59,8 @@ export const homeDestinationSchema = z.union([
 export type HomeDestination = z.infer<typeof homeDestinationSchema>;
 
 /**
- * How the page answers for a delivery: it drew the place and ran the work the arrival named,
- * a newer arrival replaced it first, or its place never came up (a section not offered, a row
- * that did not appear).
+ * How the page answers for a delivery: it drew the section the arrival named, a newer arrival
+ * replaced it first, or the section never came up (one not offered).
  */
 export const placeReceiptSchema = z.enum(["drawn", "replaced", "stalled"]);
 export type PlaceReceipt = z.infer<typeof placeReceiptSchema>;
@@ -111,19 +74,6 @@ export const draftOutcomeSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("refused"), text: z.string() }),
 ]);
 export type DraftOutcome = z.infer<typeof draftOutcomeSchema>;
-
-/** The store fields an arrival sets, which the window that hands one over also clears. */
-export const ARRIVAL_STORE_FIELDS = [
-  "settingsSection",
-  "settingsItem",
-  "accountArrival",
-  "pendingUseSavedReset",
-  "pendingUseSavedResets",
-  "pendingForgeSignIn",
-  "pendingDeviceArrival",
-  "pendingPrivateSite",
-  "pendingDeviceForgeSignIn",
-] as const satisfies readonly (keyof SettingsArrival)[];
 
 /**
  * Whether Settings is open in its window of its own now, pushed to every app

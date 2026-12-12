@@ -29,6 +29,7 @@
   "refuseRunbooksFolderOn": "Votre dossier de procédures est sur {computer}",
   "refuseSecretsIsNotInThisBuild": "Secrets n’est pas inclus dans cette version",
   "refuseSecretsTab": "Secrets",
+  "refuseSettingsHasAnEditInProgress": "Enregistrez ou annulez d'abord ce que vous modifiez. Déplacer les réglages le perdrait.",
   "refuseSettingsIsAlreadyOpen": "Les Réglages sont déjà ouverts",
   "refuseSettingsIsInItsOwnWindow": "Les réglages sont déjà dans leur propre fenêtre",
   "refuseSettingsIsOpen": "Les Réglages sont ouverts",

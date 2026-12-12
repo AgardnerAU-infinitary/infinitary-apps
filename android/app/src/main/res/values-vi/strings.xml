@@ -4174,6 +4174,7 @@
     <string name="refuseRunbooksFolderOn">Thư mục quy trình của bạn nằm trên %1$s</string>
     <string name="refuseSecretsIsNotInThisBuild">Bí mật không có trong bản dựng này</string>
     <string name="refuseSecretsTab">Bí mật</string>
+    <string name="refuseSettingsHasAnEditInProgress">Hãy lưu hoặc hủy phần bạn đang sửa trước. Chuyển Cài đặt sẽ làm mất phần đó.</string>
     <string name="refuseSettingsIsAlreadyOpen">Cài đặt đã mở rồi</string>
     <string name="refuseSettingsIsInItsOwnWindow">Cài đặt đã ở trong cửa sổ riêng</string>
     <string name="refuseSettingsIsOpen">Cài đặt đang mở</string>

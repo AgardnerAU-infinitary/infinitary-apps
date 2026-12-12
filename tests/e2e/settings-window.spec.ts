@@ -5,13 +5,14 @@ import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { SETTINGS_WINDOW_WIDTH } from "../../src/main/settingsWindowRules";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { PRIVATE_SITES_WORDS } from "../../src/shared/privateSites";
 import { scratchDir } from "../helpers/scratchDirs";
 import { bodyIn, frameIn } from "./frames";
 import { launchApp } from "./launch";
 import { heroShot } from "./pictures";
 import { promptInput } from "./prompt";
 import { settingsSection } from "./settings";
-import { settingsWindowCount, settingsWindowOf } from "./settingsWindow";
+import { closeSettingsWindow, settingsWindowCount, settingsWindowOf } from "./settingsWindow";
 import { showCard, shownCard } from "./stack";
 import { focusOn, pressKey, typeInto } from "./windowKeys";
 
@@ -20,7 +21,7 @@ import { focusOn, pressKey, typeInto } from "./windowKeys";
  * for opening Settings in its own window, answer "a card's Settings button
  * opens the window; the gear and the keys stay as today"): a person sent to
  * Settings by a card keeps the card's words in view on the main window while
- * Settings opens at the place the card names, once, and goes away on Escape.
+ * Settings opens at the section the card names (and starts nothing there), once, and goes away on Escape.
  */
 const OPEN_SETTINGS_LABEL = "Open settings";
 const OPEN_DEVICES_LABEL = "Open devices";
@@ -28,8 +29,8 @@ const ANSWERABLE_TITLE = "Look over the projects";
 const OPEN_PROJECTS_LABEL = "Open projects";
 const ANSWER_LABEL = "Not now";
 const SECOND_TITLE = "Pair the spare laptop";
-const GHOST_TITLE = "Check the retired laptop";
-const OPEN_GHOST_LABEL = "Open the retired laptop";
+const SIGN_IN_TITLE = "Sign in to GitHub";
+const OPEN_SIGN_IN_LABEL = "Sign in";
 // The words a section opens with (its heading and first line): live lists below them differ between windows.
 const READ_PREFIX = 60;
 const BOX_KEYS = ["x", "y", "width", "height"] as const;
@@ -110,18 +111,18 @@ test("a card's Settings button opens one Settings window beside the card, which 
       createdAt: Date.now(),
     });
     store.upsert({
-      id: "retired-laptop",
+      id: "github-sign-in",
       author: "host",
       priority: HOST_CARD_PRIORITY - 3,
-      title: GHOST_TITLE,
-      meta: "Devices",
-      body: "<p>This computer is no longer in the list.</p>",
+      title: SIGN_IN_TITLE,
+      meta: "Integrations",
+      body: "<p>Sign in to GitHub in Settings, on the Integrations tab.</p>",
       actions: [
         {
-          id: "open-ghost",
-          label: OPEN_GHOST_LABEL,
+          id: "open-sign-in",
+          label: OPEN_SIGN_IN_LABEL,
           variant: "primary",
-          effect: { kind: "open", target: "devices", item: "no-such-computer" },
+          effect: { kind: "open", target: "projects", signIn: "github" },
         },
       ],
       status: "ready",
@@ -348,15 +349,18 @@ test("a card's Settings button opens one Settings window beside the card, which 
         .toBe(true);
     });
 
-    await test.step("a card whose row is gone says so on its own line, and the window and card stay as they were", async () => {
-      await showCard(page, GHOST_TITLE);
-      const ghost = shownCard(page, GHOST_TITLE);
-      const ghostPress = ghost.getByRole("button", { name: OPEN_GHOST_LABEL, exact: true });
-      await ghostPress.click();
-      await expect(ghost.getByText(m.cardSettingsWindowFailed())).toBeVisible({ timeout: 20_000 });
-      // The press is usable again, nothing answered the card, and still one window.
-      await expect(ghostPress).toBeEnabled();
-      await expect(ghost).toBeVisible();
+    await test.step("a card that names a sign-in opens the section and starts nothing: the person starts it", async () => {
+      await showCard(page, SIGN_IN_TITLE);
+      const signIn = shownCard(page, SIGN_IN_TITLE);
+      await signIn.getByRole("button", { name: OPEN_SIGN_IN_LABEL, exact: true }).click();
+      const settings = await settingsWindowOf(app);
+      await expect(settingsSection(settings, "integrations")).toBeVisible();
+      await expect(
+        settings.getByRole("tab", { name: "Integrations", exact: true }),
+      ).toHaveAttribute("aria-selected", "true");
+      // Settled before looking: the window has drawn its tab, and no sign-in step came up.
+      await expect(settings.locator("[data-sign-in-step], [data-code-step]")).toHaveCount(0);
+      await expect(signIn).toBeVisible();
       expect(await settingsWindowCount(app)).toBe(1);
       await expect(mainSettings).toHaveCount(0);
     });
@@ -430,6 +434,29 @@ test("a card's Settings button opens one Settings window beside the card, which 
       expect(await selectedTab(settings)).toBe(tab);
       // With no row to land on, focus starts on the tabs for a keyboard user.
       await expect(settings.getByRole("tab").first()).toBeFocused();
+    });
+
+    await test.step("moving Settings waits for an edit in progress, and goes once it is cleared", async () => {
+      // The window the step before left open goes first, so the gear opens Settings here.
+      await closeSettingsWindow(app, await settingsWindowOf(app));
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await expect(mainSettings).toBeVisible();
+      await page.getByRole("tab", { name: "Integrations", exact: true }).click();
+      const field = settingsSection(page, "integrations")
+        .locator("[data-private-sites]")
+        .getByRole("textbox", { name: PRIVATE_SITES_WORDS.field, exact: true });
+      await expect(field).toBeVisible();
+      await typeInto(field, "an unsaved word");
+      const detach = page.getByRole("button", { name: "Open in its own window", exact: true });
+      await detach.click();
+      await expect(page.getByRole("status")).toHaveText(m.refuseSettingsHasAnEditInProgress());
+      expect(await settingsWindowCount(app)).toBe(0);
+      await expect(mainSettings).toBeVisible();
+      await expect(field).toHaveValue("an unsaved word");
+      await field.fill("");
+      await detach.click();
+      await settingsWindowOf(app);
+      await expect(mainSettings).toHaveCount(0);
     });
 
     await test.step("closing the window natively leaves the main window as it was", async () => {

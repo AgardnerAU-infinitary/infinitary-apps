@@ -35,7 +35,6 @@ import { useShellStore } from "../app/store";
 import { Badge, Button, Input, SecretField } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { isView } from "../devices/viewWords";
-import { arrivalMissed, liveArrival } from "./arrivalMissed";
 import { goHome } from "./homeDestination";
 import { KeyringPasswordForm } from "./KeyringPasswordForm";
 import { SecretQuestion } from "./SecretQuestion";
@@ -297,37 +296,27 @@ function SecretsPage() {
   // A secret's row the first mate's offer named (`secret:` and its name or
   // reference) opens once the list is read; a name that matches nothing
   // leaves Secrets as it is.
-  // The row's name waits in the store, not here, until the list is read: the arrival is spent
-  // only once its row is found or known to be missing, and a window that gives up on it retires it.
-  const rowArrival = arrival?.startsWith(SECRET_ROW_ITEM)
-    ? arrival.slice(SECRET_ROW_ITEM.length).trim()
-    : null;
+  const [rowArrival, setRowArrival] = useState<string | null>(null);
   useEffect(() => {
-    if (arrival === null || rowArrival !== null) return;
-    // A delivery past its deadline, cancelled or replaced starts nothing.
-    if (!liveArrival()) return;
+    if (arrival === null) return;
     useShellStore.getState().clearSettingsItem();
-    const area = SECRETS_AREAS.find((option) => option.value === arrival)?.value;
-    if (!area) {
-      arrivalMissed("settingsItem");
+    if (arrival.startsWith(SECRET_ROW_ITEM)) {
+      setRowArrival(arrival.slice(SECRET_ROW_ITEM.length).trim());
       return;
     }
+    const area = SECRETS_AREAS.find((option) => option.value === arrival)?.value;
+    if (!area) return;
     setOpened(new Set([area]));
     setManaging(true);
-  }, [arrival, rowArrival]);
+  }, [arrival]);
   useEffect(() => {
     if (rowArrival === null || !view) return;
-    // A delivery past its deadline, cancelled or replaced starts nothing.
-    if (!liveArrival()) return;
-    useShellStore.getState().clearSettingsItem();
+    setRowArrival(null);
     const named = rowArrival.toLocaleLowerCase();
     const entry =
       view.entries.find((candidate) => candidate.ref === rowArrival) ??
       view.entries.find((candidate) => candidate.label.toLocaleLowerCase() === named);
-    if (!entry) {
-      arrivalMissed("settingsItem");
-      return;
-    }
+    if (!entry) return;
     setSearch("");
     setManaging(false);
     // The row exists once Manage has closed and the search no longer hides it.
@@ -565,6 +554,7 @@ function SecretsPage() {
                   <span className="fm-secrets-visually-hidden">{SECRETS_WORDS.search}</span>
                   <Input
                     id={searchId}
+                    data-settings-filter=""
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder={SECRETS_WORDS.search}

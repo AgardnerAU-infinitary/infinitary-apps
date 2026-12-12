@@ -4337,6 +4337,7 @@
     <string name="refuseRunbooksFolderOn">Dein Leitfäden-Ordner ist auf %1$s</string>
     <string name="refuseSecretsIsNotInThisBuild">Geheimnisse ist in diesem Build nicht enthalten</string>
     <string name="refuseSecretsTab">Geheimnisse</string>
+    <string name="refuseSettingsHasAnEditInProgress">Speichern oder verwerfen Sie zuerst, was Sie bearbeiten. Beim Verschieben der Einstellungen ginge es verloren.</string>
     <string name="refuseSettingsIsAlreadyOpen">Die Einstellungen sind schon offen</string>
     <string name="refuseSettingsIsInItsOwnWindow">Die Einstellungen sind schon in einem eigenen Fenster</string>
     <string name="refuseSettingsIsOpen">Die Einstellungen sind offen</string>

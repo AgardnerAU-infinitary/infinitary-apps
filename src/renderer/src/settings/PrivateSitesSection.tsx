@@ -3,7 +3,6 @@ import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from 
 import { useShellStore } from "../app/store";
 import { Button, Input } from "../design";
 import { useFirstMatePlace, useHereAs } from "../devices/useFirstMatePlace";
-import { type ArrivalWork, beginArrivalWork, useArrivalSerial } from "./arrivalMissed";
 import { plusIcon } from "./ForgeSection";
 import "../accounts/connectChips.css";
 import "./forges.css";
@@ -203,38 +202,26 @@ export function PrivateSitesSection() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [arrived, setArrived] = useState(0);
-  const busyBy = useRef<object | null>(null);
-  const serial = useArrivalSerial((state) => state.serial);
   const load = useCallback(async () => {
     setView(await window.infinitary.browser.privateSites().catch(() => null));
   }, []);
-  // A site a delivery adds reports only to that delivery's work: a result that arrives after a
-  // newer place came shows nothing of its own, so another site's busy, error and list stay.
   const add = useCallback(
-    async (site: string, work?: ArrivalWork): Promise<boolean> => {
-      const shown = () => work === undefined || work.live();
-      // Busy belongs to this call: another site's, or the same site's from a newer delivery, is
-      // not cleared by this one finishing.
-      const mine = {};
-      busyBy.current = mine;
+    async (site: string): Promise<boolean> => {
       setBusy(site);
       setError(null);
       try {
         const result = await window.infinitary.browser.addPrivateSite(site);
         if (!result.ok) {
-          if (shown()) setError(result.text);
+          setError(result.text);
           return false;
         }
-        if (shown()) setView({ available: true, sites: result.sites });
+        setView({ available: true, sites: result.sites });
         return true;
       } catch {
-        if (shown()) setError(`${place.This} could not add that site right now. Try again.`);
+        setError(`${place.This} could not add that site right now. Try again.`);
         return false;
       } finally {
-        if (busyBy.current === mine) {
-          busyBy.current = null;
-          setBusy(null);
-        }
+        setBusy(null);
       }
     },
     [place.This],
@@ -244,25 +231,11 @@ export function PrivateSitesSection() {
   }, [load]);
   // The captain's Allow click on the app's card: the site it names is added once,
   // and the box comes into view with the focus on it.
-  // The field stays until the add has answered, so the window's receipt reads what happened. The
-  // work, its result and its screen belong to the delivery that set the site, even when a newer
-  // delivery names the same one (`beginArrivalWork`).
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `serial` reruns this for a second arrival naming the same value
   useEffect(() => {
     if (!arriving) return;
-    if (disabled) {
-      const work = beginArrivalWork("pendingPrivateSite", arriving);
-      work?.finish(true);
-      return;
-    }
-    const work = beginArrivalWork("pendingPrivateSite", arriving);
-    if (!work) return;
-    void add(arriving, work).then((added) => {
-      const shown = work.live();
-      work.finish(!added);
-      if (added && shown) setArrived((count) => count + 1);
-    });
-  }, [arriving, add, disabled, serial]);
+    useShellStore.setState({ pendingPrivateSite: null });
+    if (!disabled) void add(arriving).then(() => setArrived((count) => count + 1));
+  }, [arriving, add, disabled]);
   const remove = async (site: string) => {
     setBusy(site);
     setError(null);

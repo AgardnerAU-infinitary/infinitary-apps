@@ -4989,6 +4989,7 @@
     <string name="refuseRunbooksFolderOn">مجلد أدلة التشغيل على %1$s</string>
     <string name="refuseSecretsIsNotInThisBuild">الأسرار غير موجودة في هذا الإصدار</string>
     <string name="refuseSecretsTab">الأسرار</string>
+    <string name="refuseSettingsHasAnEditInProgress">احفظ ما تعدّله أو ألغِه أولًا. نقل الإعدادات سيُسقطه.</string>
     <string name="refuseSettingsIsAlreadyOpen">الإعدادات مفتوحة بالفعل</string>
     <string name="refuseSettingsIsInItsOwnWindow">الإعدادات مفتوحة بالفعل في نافذة مستقلة</string>
     <string name="refuseSettingsIsOpen">الإعدادات مفتوحة</string>

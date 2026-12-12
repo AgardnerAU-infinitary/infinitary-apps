@@ -4174,6 +4174,7 @@
     <string name="refuseRunbooksFolderOn">런북 폴더는 %1$s에 있어요</string>
     <string name="refuseSecretsIsNotInThisBuild">이 빌드에는 비밀 정보가 없어요</string>
     <string name="refuseSecretsTab">비밀 정보</string>
+    <string name="refuseSettingsHasAnEditInProgress">편집 중인 내용을 먼저 저장하거나 취소하세요. 설정을 옮기면 사라집니다.</string>
     <string name="refuseSettingsIsAlreadyOpen">설정이 이미 열려 있어요</string>
     <string name="refuseSettingsIsInItsOwnWindow">설정이 이미 별도 창에서 열려 있습니다</string>
     <string name="refuseSettingsIsOpen">설정이 열려 있어요</string>

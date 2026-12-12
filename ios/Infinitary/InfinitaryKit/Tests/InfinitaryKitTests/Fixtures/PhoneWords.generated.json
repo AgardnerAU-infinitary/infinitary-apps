@@ -2837,6 +2837,7 @@
   {"said":{"m":"refuseRunbooksFolderOn","a":{"computer":"‹computer›"}},"words":"Your runbooks folder is on ‹computer›"},
   {"said":{"m":"refuseSecretsIsNotInThisBuild"},"words":"Secrets is not in this build"},
   {"said":{"m":"refuseSecretsTab"},"words":"Secrets"},
+  {"said":{"m":"refuseSettingsHasAnEditInProgress"},"words":"Save or cancel what you are editing first. Moving Settings would drop it."},
   {"said":{"m":"refuseSettingsIsAlreadyOpen"},"words":"Settings is already open"},
   {"said":{"m":"refuseSettingsIsInItsOwnWindow"},"words":"Settings is already in its own window"},
   {"said":{"m":"refuseSettingsIsOpen"},"words":"Settings is open"},

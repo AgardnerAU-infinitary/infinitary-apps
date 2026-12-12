@@ -3851,6 +3851,7 @@ object PhoneMessages {
     fun `refuseRunbooksFolderOn`(`computer`: String): String = PhoneWords.format("refuseRunbooksFolderOn", listOf(`computer`))
     fun `refuseSecretsIsNotInThisBuild`(): String = PhoneWords.format("refuseSecretsIsNotInThisBuild", listOf())
     fun `refuseSecretsTab`(): String = PhoneWords.format("refuseSecretsTab", listOf())
+    fun `refuseSettingsHasAnEditInProgress`(): String = PhoneWords.format("refuseSettingsHasAnEditInProgress", listOf())
     fun `refuseSettingsIsAlreadyOpen`(): String = PhoneWords.format("refuseSettingsIsAlreadyOpen", listOf())
     fun `refuseSettingsIsInItsOwnWindow`(): String = PhoneWords.format("refuseSettingsIsInItsOwnWindow", listOf())
     fun `refuseSettingsIsOpen`(): String = PhoneWords.format("refuseSettingsIsOpen", listOf())

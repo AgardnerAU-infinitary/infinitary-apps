@@ -29,6 +29,7 @@
   "refuseRunbooksFolderOn": "مجلد أدلة التشغيل على {computer}",
   "refuseSecretsIsNotInThisBuild": "الأسرار غير موجودة في هذا الإصدار",
   "refuseSecretsTab": "الأسرار",
+  "refuseSettingsHasAnEditInProgress": "احفظ ما تعدّله أو ألغِه أولًا. نقل الإعدادات سيُسقطه.",
   "refuseSettingsIsAlreadyOpen": "الإعدادات مفتوحة بالفعل",
   "refuseSettingsIsInItsOwnWindow": "الإعدادات مفتوحة بالفعل في نافذة مستقلة",
   "refuseSettingsIsOpen": "الإعدادات مفتوحة",

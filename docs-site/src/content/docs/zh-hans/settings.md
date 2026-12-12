@@ -3,7 +3,7 @@ source:
   start:
     "7c080db9059e33bf"
   "#settings-in-its-own-window":
-    "c01752fe1540eeb0"
+    "56ceed98a0191b14"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -33,7 +33,7 @@ description: 设置的每个分区里有什么，其中“通用”和“外观�
 
 ## 设置在单独的窗口中 {#settings-in-its-own-window}
 
-在 Mac、Windows 电脑和 Linux 电脑上，卡片上只带你查看设置中某处的按钮会在第二个窗口中打开设置，并定位到卡片指明的位置。
+在 Mac、Windows 电脑和 Linux 电脑上，卡片上只带你查看设置中某处的按钮会在第二个窗口中打开设置，并打开卡片指明的部分。
 卡片仍显示在旁边，你还可以回答它。
 点按这样的按钮不会回答这张卡片。
 而你在卡片里输入的回复，以及在卡片上做出更改的按钮（例如允许某个网站），仍会回答这张卡片。

@@ -50,6 +50,7 @@ import {
 } from "../devices/viewWords";
 import { isCardOverlayPage } from "../overlay/overlayPage";
 import {
+  applyArrival,
   arrivalForOpenEffect,
   arrivalForWrapped,
   openSettingsFromLiveCard,
@@ -634,15 +635,15 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
               });
           }
         } else if (effect?.kind === "open" && !folderButton) {
-          // A choice that answered the card and still lands in Settings (a sign-in restored, a
-          // device made): Settings opens in a window of its own, and the answered card stays in
-          // view as the card closed beside it (docs/settings-window.md).
-          if (
-            (await showSettingsFromCard(
-              effect.target === "wrapped" ? arrivalForWrapped() : arrivalForOpenEffect(effect),
-              set,
-            )) === "window"
-          )
+          // A choice that answered the card and only shows Settings (a press from the card's body):
+          // Settings opens in a window of its own at the section, and the answered card stays in
+          // view as the card closed beside it. A choice that changes something on arrival (a device
+          // made, a site allowed, a sign-in restored) does that work here, where its row draws
+          // (docs/settings-window.md).
+          const place =
+            effect.target === "wrapped" ? arrivalForWrapped() : arrivalForOpenEffect(effect);
+          if (!opensSettingsOnly(effect)) applyArrival(place, set);
+          else if ((await showSettingsFromCard(place, set)) === "window")
             get().openPastCard(cardId);
         }
       } catch (caught) {

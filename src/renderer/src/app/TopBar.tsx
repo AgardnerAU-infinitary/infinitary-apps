@@ -152,6 +152,8 @@ export function TopBar({ ownWindow, view, onSettings, onBack, backButtonRef }: T
   const noDrag = { WebkitAppRegion: "no-drag" } as React.CSSProperties;
   const settingsKeys = useCommandKeys("settings.open");
   const windowKeys = useCommandKeys("settings.window");
+  // Why Settings stayed here when the person asked to move it: an edit they have not saved or cancelled.
+  const [windowRefusal, setWindowRefusal] = useState<string | null>(null);
   // A Mac's own buttons sit inset at the left; where the app draws them,
   // they take the right (design skill readme, "Linux desktop conventions").
   const appControls = thisDesktop().windowControls === "app";
@@ -221,10 +223,15 @@ export function TopBar({ ownWindow, view, onSettings, onBack, backButtonRef }: T
         <WrappedDoor style={noDrag} hidden={view === "settings"} />
         <UpdateIndicator />
         {/* Settings here moves to a window of its own, which keeps the cards in view (docs/settings-window.md). */}
+        {view === "settings" && !ownWindow && windowRefusal !== null && (
+          <span role="status" style={{ ...noDrag, color: "var(--fg-2)", fontSize: 12 }}>
+            {windowRefusal}
+          </span>
+        )}
         {view === "settings" && !ownWindow && (
           <IconButton
             label={m.shellTopBarOpenSettingsWindow()}
-            onClick={() => void moveSettingsToOwnWindow()}
+            onClick={() => void moveSettingsToOwnWindow().then(setWindowRefusal)}
             style={noDrag}
             {...windowKeys}
           >

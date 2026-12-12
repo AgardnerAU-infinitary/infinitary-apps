@@ -1,10 +1,10 @@
 import { shellEffectSchema } from "@shared/cards";
 import { settingsArrivalSchema } from "@shared/settingsWindow";
 import { describe, expect, it } from "vitest";
-import { arrivalForOpenEffect, arrivalForWrapped } from "./settingsArrival";
+import { arrivalForOpenEffect, arrivalForWrapped, windowArrival } from "./settingsArrival";
 
 // The captain asked for a card's Settings button to open Settings beside the card
-// (INA-118): the arrival is what that window needs to land where the card says.
+// (INA-118) and, on review, for the window to open the section and not the row.
 const effect = (value: Record<string, unknown>) =>
   shellEffectSchema.parse({ kind: "open", ...value });
 
@@ -47,13 +47,33 @@ describe("the arrival a card's open effect names", () => {
     expect(arrivalForWrapped()).toEqual({ settingsSection: "usage", wrapped: "elsewhere" });
   });
 
-  it("is always something the host's channel accepts", () => {
-    const arrivals = [
-      arrivalForOpenEffect(effect({ target: "subscriptions", addAccount: "openai" })),
-      arrivalForOpenEffect(effect({ target: "devices", addressForm: true })),
+  it("hands the Settings window the section alone, never the row or its work", () => {
+    const places = [
+      arrivalForOpenEffect(
+        effect({ target: "subscriptions", restoreAccountId: "claude-1@mac-mini" }),
+      ),
+      arrivalForOpenEffect(effect({ target: "projects", signIn: "github" })),
+      arrivalForOpenEffect(effect({ target: "settings", section: "automation", item: "rule-7" })),
+      arrivalForOpenEffect(effect({ target: "devices", make: "link" })),
       arrivalForWrapped(),
     ];
-    for (const arrival of arrivals)
-      expect(settingsArrivalSchema.safeParse(arrival).success).toBe(true);
+    expect(places.map(windowArrival)).toEqual([
+      { settingsSection: "subscriptions" },
+      { settingsSection: "integrations" },
+      { settingsSection: "automation" },
+      { settingsSection: "devices" },
+      { settingsSection: "usage" },
+    ]);
+    for (const place of places)
+      expect(settingsArrivalSchema.safeParse(windowArrival(place)).success).toBe(true);
+  });
+
+  it("refuses a row or a one-shot action in the window's arrival", () => {
+    expect(
+      settingsArrivalSchema.safeParse({
+        settingsSection: "integrations",
+        pendingForgeSignIn: "github.com",
+      }).success,
+    ).toBe(false);
   });
 });

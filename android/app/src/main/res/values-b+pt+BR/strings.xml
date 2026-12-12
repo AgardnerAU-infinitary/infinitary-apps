@@ -4500,6 +4500,7 @@
     <string name="refuseRunbooksFolderOn">Sua pasta de manuais está em %1$s</string>
     <string name="refuseSecretsIsNotInThisBuild">Segredos não está nesta versão</string>
     <string name="refuseSecretsTab">Segredos</string>
+    <string name="refuseSettingsHasAnEditInProgress">Salve ou cancele primeiro o que você está editando. Mover os Ajustes o descartaria.</string>
     <string name="refuseSettingsIsAlreadyOpen">Ajustes já está aberto</string>
     <string name="refuseSettingsIsInItsOwnWindow">As Configurações já estão na própria janela</string>
     <string name="refuseSettingsIsOpen">Ajustes está aberto</string>

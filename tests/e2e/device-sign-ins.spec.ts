@@ -47,6 +47,7 @@ import {
   saveCustomApi,
 } from "./customApi";
 import { startCustomApiFixture } from "./customApiFixture";
+import { selectDevice } from "./deviceFixtures";
 import { type GitHubStub, STUB_USER_CODE, seedGitHubSignIn, startGitHubStub } from "./githubStub";
 import { handoverCard, leaveSettings, offeredCard } from "./handoverCards";
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
@@ -555,6 +556,8 @@ test("a computer signs in to its own subscriptions from Settings here, and nothi
     "true",
   );
   const grokGroup = settings.locator(`[data-device-sign-ins="${deviceId}"]`);
+  // The window opens the section only and starts nothing: the person starts Grok's sign-in.
+  await grokGroup.locator('[data-connect-provider="xai"]').click();
   // Grok signs in either way, so it asks which first, as it does for this Mac.
   await grokGroup.getByRole("button", { name: "Sign in with your browser", exact: true }).click();
   const grok = grokGroup.locator('[data-sign-in-step="xai"]');
@@ -751,12 +754,23 @@ test("a computer's Claude account still on its Terminal login is asked once, nam
   await test.step("its Sign in starts that computer's own sign-in, and one left on the Terminal login asks again", async () => {
     await card.getByRole("button", { name: m.cardClaudeOwnFolderSignIn(), exact: true }).click();
     const settings = await settingsWindowOf(app.app);
-    const aside = settings
-      .locator(`[data-device-sign-ins="${deviceId}"]`)
-      .locator('[data-sign-in-step="anthropic-claude"]');
+    const group = settings.locator(`[data-device-sign-ins="${deviceId}"]`);
+    // The window opens Intelligence and starts nothing: the person starts the sign-in on the row.
+    await group
+      .locator("[data-account-row]")
+      .getByRole("button", { name: "Sign in", exact: true })
+      .click();
+    const aside = group.locator('[data-sign-in-step="anthropic-claude"]');
     await expect(aside.getByLabel(`The code for ${PLACE.who}`)).toBeVisible();
-    // The card stays up beside Settings until its need is met.
-    await expect(card).toBeVisible();
+    // The press answered the card, so no live card of this title is left.
+    await expect
+      .poll(() =>
+        page.evaluate(
+          async (words) => (await window.infinitary.cards.list()).some((c) => c.title === words),
+          title,
+        ),
+      )
+      .toBe(false);
     await aside.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(aside).toHaveCount(0);
     await leaveSettings(settings);
@@ -780,9 +794,12 @@ test("a computer's Claude account still on its Terminal login is asked once, nam
       .toBe(true);
     await signInAgain.click();
     const settings = await settingsWindowOf(app.app);
-    const aside = settings
-      .locator(`[data-device-sign-ins="${deviceId}"]`)
-      .locator('[data-sign-in-step="anthropic-claude"]');
+    const group = settings.locator(`[data-device-sign-ins="${deviceId}"]`);
+    await group
+      .locator("[data-account-row]")
+      .getByRole("button", { name: "Sign in", exact: true })
+      .click();
+    const aside = group.locator('[data-sign-in-step="anthropic-claude"]');
     await aside.getByLabel(`The code for ${PLACE.who}`).fill(CLAUDE_CODE);
     await aside.getByRole("button", { name: `Send to ${PLACE.who}`, exact: true }).click();
     await expect(aside).toHaveCount(0);
@@ -978,7 +995,9 @@ test("the first mate's cards for a computer open its row or its GitHub sign-in, 
       const card = await handoverCard(page, offer);
       await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
       const settings = await settingsWindowOf(app.app);
-      const row = settings.locator(`[data-device-row="${deviceId}"]`);
+      await expect(card).toBeVisible();
+      // The window opens Devices and chooses no row: the person picks the computer there.
+      const row = await selectDevice(settings, deviceId);
       // The captain's own choice is that row's switch: Runs your first mate for a move, Can run your first mate for a copy.
       await expect(
         row
@@ -995,7 +1014,7 @@ test("the first mate's cards for a computer open its row or its GitHub sign-in, 
       await leaveSettings(settings);
     });
 
-  await test.step("the GitHub card opens Integrations with that computer's code started", async () => {
+  await test.step("the GitHub card opens Integrations, where the computer's sign-in starts on its own Sign in", async () => {
     const signIns = async () =>
       (await page.evaluate(() => window.infinitary.devices.signIns())) as DeviceSignIns[];
     // The computer says it can sign in to GitHub once its sign-ins answer.
@@ -1013,6 +1032,12 @@ test("the first mate's cards for a computer open its row or its GitHub sign-in, 
     const card = await handoverCard(page, offer);
     await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
     const settings = await settingsWindowOf(app.app);
+    await expect(card).toBeVisible();
+    // The window opens Integrations and starts nothing: the person starts the sign-in.
+    await settings
+      .locator(`[data-device-forge-row="${deviceId}"]`)
+      .getByRole("button", { name: "Sign in", exact: true })
+      .click();
     const aside = settings.locator('[data-sign-in-step="github.com"]');
     await expect(aside.locator("[data-code-step-code]")).toHaveText(STUB_USER_CODE);
   });

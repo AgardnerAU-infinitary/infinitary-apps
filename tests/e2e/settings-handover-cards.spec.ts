@@ -104,7 +104,7 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
   try {
     const { page } = launched;
 
-    await test.step("INF-5348: the Inbox card focuses the Infinitary command's switch, with no key form or sign-in", async () => {
+    await test.step("INF-5348: the Inbox card opens Integrations beside the Infinitary command's switch, with no key form or sign-in", async () => {
       await ask(page, "integration-add", { kind: "inbox" });
       const offer = offeredCard(
         "integration-add",
@@ -120,7 +120,8 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
       const toggle = integrations
         .locator("[data-inbox-section]")
         .getByRole("switch", { name: INBOX_WORDS.toggle });
-      await expect(toggle).toBeFocused();
+      // The window opens Integrations only and focuses nothing: the switch is there to be used.
+      await expect(toggle).toBeVisible();
       // Turning it on stays the captain's own switch.
       await expect(toggle).not.toBeChecked();
       await expect(
@@ -130,8 +131,8 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
     });
 
     const pageName = SECRETS_AREAS[2].value;
-    const onlyOpen = async (open: string, on: Page = page) => {
-      const secrets = settingsSection(on, "secrets");
+    const onlyOpen = async (open: string) => {
+      const secrets = settingsSection(page, "secrets");
       await expect(secrets.locator(`details[data-secrets-area="${open}"]`)).toHaveAttribute(
         "open",
         "",
@@ -148,7 +149,13 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
       const card = await handoverCard(page, offer);
       await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
       const settings = await settingsWindowOf(launched.app);
-      await onlyOpen(pageName, settings);
+      await expect(card).toBeVisible();
+      // The window opens Secrets only and opens no page: the person opens the page there.
+      const secrets = settingsSection(settings, "secrets");
+      await expect(secrets).toBeVisible();
+      const area = secrets.locator(`details[data-secrets-area="${pageName}"]`);
+      await area.locator(":scope > summary").click();
+      await expect(area).toHaveAttribute("open", "");
       await leaveSettings(settings);
     });
 
@@ -223,10 +230,11 @@ test("the phone and kept-job cards, a panel's calls and the asked lines point at
         await ask(page, "device-invite", { how: "phone" });
         card = await handoverCard(page, offer);
         await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
-        const settingsPage = await settingsWindowOf(launched.app);
+        // The phone's invitation is made on arrival, so this button is a choice: it answers its
+        // card and draws Settings here with the work.
         // The card follows + A phone's rule, so a first phone gets the app
         // before any link exists.
-        const getApp = settingsPage.locator('[data-panel-state="app"]');
+        const getApp = page.locator('[data-panel-state="app"]');
         await expect(
           getApp.getByRole("img", { name: m.settingsDevicesPhoneAppCodeLabel(), exact: true }),
         ).toBeVisible();
@@ -235,16 +243,14 @@ test("the phone and kept-job cards, a panel's calls and the asked lines point at
           getApp.getByRole("button", { name: m.settingsDevicesPanelPhoneHaveApp(), exact: true }),
           "Enter",
         );
-        const panel = settingsPage.locator('[data-panel-state="open"]');
+        const panel = page.locator('[data-panel-state="open"]');
         await expect(panel.locator("[data-phone-code]")).toBeVisible();
         // The one link the first mate's own computer made is the captain's click's.
         expect(await linksMade()).toBe(1);
         const link = await panel.locator("[data-device-link]").innerText();
         const joined = await claimLink(link, { kind: "mac", name: "Test iPhone", system: "ios" });
-        await expect(settingsPage.locator('[data-panel-state="joined"]')).toContainText(
-          "Test iPhone",
-        );
-        await leaveSettings(settingsPage);
+        await expect(page.locator('[data-panel-state="joined"]')).toContainText("Test iPhone");
+        await leaveSettings(page);
         return joined;
       });
 
@@ -257,8 +263,9 @@ test("the phone and kept-job cards, a panel's calls and the asked lines point at
       await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
       const settingsPage = await settingsWindowOf(launched.app);
       const row = settingsSection(settingsPage, "automation").locator(`[data-kept-job="${id}"]`);
-      // It arrives on the row's Check, the first of its own buttons, with Forget beside it.
-      await expect(row.locator("[data-kept-check]")).toBeFocused();
+      // The window opens Automation and focuses no button: the row's Forget is there for the person.
+      await expect(card).toBeVisible();
+      await expect(row.locator("[data-kept-check]")).toBeVisible();
       await expect(row.locator("[data-kept-forget]")).toBeVisible();
       // Still kept: the card only opened the row. A reader of its own sees
       // what the app wrote, since a `KeptJobs` answers from memory once read.

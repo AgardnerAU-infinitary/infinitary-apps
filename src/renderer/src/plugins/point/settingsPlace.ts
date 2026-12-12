@@ -1,6 +1,6 @@
 import type { ThisMac } from "@shared/devices";
-import type { SettingsArrival } from "@shared/settingsWindow";
 import type { SettingsShow } from "@shared/showActions";
+import type { SettingsPlace } from "../../settings/settingsArrival";
 import { showsSection } from "../../devices/viewWords";
 import { pluginHost } from "../host";
 
@@ -43,7 +43,7 @@ export function beginPointing(): () => boolean {
  * The same place as an arrival, for `showSettings`: the open Settings window takes it and comes
  * forward, or this page draws it. An item the pointing does not name clears the last one.
  */
-export function settingsPlaceArrival(place: SettingsShow): SettingsArrival {
+export function settingsPlaceArrival(place: SettingsShow): SettingsPlace {
   return {
     settingsSection: place.section,
     settingsItem: place.item === undefined ? null : { section: place.section, item: place.item },

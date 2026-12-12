@@ -29,6 +29,7 @@
   "refuseRunbooksFolderOn": "Dein Leitfäden-Ordner ist auf {computer}",
   "refuseSecretsIsNotInThisBuild": "Geheimnisse ist in diesem Build nicht enthalten",
   "refuseSecretsTab": "Geheimnisse",
+  "refuseSettingsHasAnEditInProgress": "Speichern oder verwerfen Sie zuerst, was Sie bearbeiten. Beim Verschieben der Einstellungen ginge es verloren.",
   "refuseSettingsIsAlreadyOpen": "Die Einstellungen sind schon offen",
   "refuseSettingsIsInItsOwnWindow": "Die Einstellungen sind schon in einem eigenen Fenster",
   "refuseSettingsIsOpen": "Die Einstellungen sind offen",

@@ -21,7 +21,6 @@ import {
   useReaderSheet,
 } from "./AllowanceReaderSheet";
 import { ownFolderSignIn, rowView } from "./accountRows";
-import { arrivalMissed } from "./arrivalMissed";
 import { BudgetLine, BudgetSheet, budgetItem, useBudgetSheet } from "./BudgetSheet";
 import type { ModelCheckLine } from "./modelChecks";
 import { OneActiveStop } from "./OneActiveStop";
@@ -367,11 +366,6 @@ export function AccountRow({
     state.open === account.id ? state.draft : undefined,
   );
   const readerFill = useReaderSheet((state) => state.fill);
-  // A sheet asked for under a row that has no reader to show (none here, or switched off) is a
-  // place the arrival could not draw; the window's receipt says so instead of waiting it out.
-  useEffect(() => {
-    if (readerOpen && (!reader || off.reader)) arrivalMissed("settingsItem");
-  }, [readerOpen, reader, off.reader]);
   const budgetOpen = useBudgetSheet((state) => state.open === account.id);
   // On a computer that runs work, its terminal is not the person's: a row
   // there names that computer's sign-in instead (below).

@@ -25,7 +25,6 @@ import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { AutomationHistory } from "./AutomationHistory";
 import { AutomationNotes } from "./AutomationNotes";
 import { AutomationSetup } from "./AutomationSetup";
-import { arrivalMissed, liveArrival } from "./arrivalMissed";
 import { messageOf } from "./automationParts";
 import { AUTOMATION_SHEET_WORDS, blankForm, formOf } from "./automationWords";
 import { KEPT_ITEM_PREFIX, KeptRunning } from "./KeptRunning";
@@ -101,13 +100,8 @@ export function AutomationTab() {
   useEffect(() => {
     // A kept job's row is Kept running's to open.
     if (arrival === null || rules === null || arrival.startsWith(KEPT_ITEM_PREFIX)) return;
-    // A delivery past its deadline, cancelled or replaced starts nothing.
-    if (!liveArrival()) return;
     useShellStore.getState().clearSettingsItem();
-    if (!rules.some((rule) => rule.id === arrival)) {
-      arrivalMissed("settingsItem");
-      return;
-    }
+    if (!rules.some((rule) => rule.id === arrival)) return;
     setSearch("");
     setError(null);
     setPart("setup");
@@ -164,6 +158,7 @@ export function AutomationTab() {
       <div style={{ display: "grid", gridTemplateColumns: "300px minmax(0, 1fr)", gap: 20 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: LABEL_GAP, minWidth: 0 }}>
           <Input
+            data-settings-filter=""
             aria-label={m.settingsAutomationSearch()}
             placeholder={m.settingsAutomationSearch()}
             value={search}

@@ -30,6 +30,7 @@ import {
 } from "../devices/viewWords";
 import { secretsMoveRefusal } from "../settings/secretsMove";
 import { settingsGoesToWindow } from "../settings/settingsArrival";
+import { settingsEditing } from "../settings/settingsEdits";
 import { isSettingsWindowPage } from "../settings/settingsWindowPage";
 import { searchableCard } from "./cardSearchRows";
 import { cardStage } from "./cardStage";
@@ -516,7 +517,13 @@ const REFUSALS: Readonly<
   "settings.open": (s) =>
     s.view === "settings" && !settingsGoesToWindow() ? m.refuseSettingsIsAlreadyOpen() : null,
   // From the main window only: the Settings window already is its own.
-  "settings.window": () => (isSettingsWindowPage() ? m.refuseSettingsIsInItsOwnWindow() : null),
+  // A field a person typed into and has not saved or cancelled keeps Settings here.
+  "settings.window": () =>
+    isSettingsWindowPage()
+      ? m.refuseSettingsIsInItsOwnWindow()
+      : settingsEditing()
+        ? m.refuseSettingsHasAnEditInProgress()
+        : null,
   // From anywhere, Settings included: it goes to the Keyboard tab.
   "settings.keyboard": () => null,
   // On a Mac that controls another, its own arrangement (docs/view.md).

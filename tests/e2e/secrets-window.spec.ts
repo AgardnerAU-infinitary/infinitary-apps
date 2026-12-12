@@ -183,7 +183,7 @@ test("Secrets opens in a window on another computer: add, forget and the row car
       ).toBeVisible();
     });
 
-    await test.step("the first mate's card for a secret opens its row in the window it was pressed in", async () => {
+    await test.step("the first mate's card for a secret opens Secrets in a window of its own, where the person opens the row", async () => {
       await page.keyboard.press("Escape");
       await expect(page.locator("[data-settings-column]")).toHaveCount(0);
       await askFirstmate(
@@ -196,9 +196,13 @@ test("Secrets opens in a window on another computer: add, forget and the row car
       await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
       if (!air) throw new Error("The other computer's window is not open");
       const own = settingsSection(await settingsWindowOf(air.app), "secrets");
-      await expect(
-        own.locator("li[data-secret-row]", { hasText: ADDED }).locator(":scope > details"),
-      ).toHaveAttribute("open", "");
+      await expect(card).toBeVisible();
+      // The window opens Secrets only, with no row opened: the person opens the row there.
+      const added = own
+        .locator("li[data-secret-row]", { hasText: ADDED })
+        .locator(":scope > details");
+      await added.locator(":scope > summary").click();
+      await expect(added).toHaveAttribute("open", "");
       await expect(pro.page.locator("[data-settings-column]")).toHaveCount(0);
     });
   } finally {

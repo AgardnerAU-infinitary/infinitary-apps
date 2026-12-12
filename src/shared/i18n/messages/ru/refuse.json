@@ -29,6 +29,7 @@
   "refuseRunbooksFolderOn": "Папка ваших руководств находится на компьютере {computer}",
   "refuseSecretsIsNotInThisBuild": "Раздела «Секреты» нет в этой сборке",
   "refuseSecretsTab": "Секреты",
+  "refuseSettingsHasAnEditInProgress": "Сначала сохраните или отмените то, что вы редактируете. При переносе настроек это будет потеряно.",
   "refuseSettingsIsAlreadyOpen": "Настройки уже открыты",
   "refuseSettingsIsInItsOwnWindow": "Настройки уже открыты в отдельном окне",
   "refuseSettingsIsOpen": "Настройки открыты",

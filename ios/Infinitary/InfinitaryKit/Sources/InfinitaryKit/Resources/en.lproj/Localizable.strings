@@ -3683,6 +3683,7 @@
 "refuseRunbooksFolderOn" = "Your runbooks folder is on %1$@";
 "refuseSecretsIsNotInThisBuild" = "Secrets is not in this build";
 "refuseSecretsTab" = "Secrets";
+"refuseSettingsHasAnEditInProgress" = "Save or cancel what you are editing first. Moving Settings would drop it.";
 "refuseSettingsIsAlreadyOpen" = "Settings is already open";
 "refuseSettingsIsInItsOwnWindow" = "Settings is already in its own window";
 "refuseSettingsIsOpen" = "Settings is open";

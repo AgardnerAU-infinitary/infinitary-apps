@@ -916,9 +916,14 @@ test("Slack connects through the team's own app from its setup by keys, and the 
       const settings = await settingsWindowOf(app);
       const harbourTab = settingsSection(settings, "integrations");
       const harbourSetup = harbourTab.locator("[data-integration-slack-setup]");
-      await expect(
-        harbourSetup.getByLabel(m.integrationsSlackSetupName(), { exact: true }),
-      ).toHaveValue("Slack Harbour");
+      await expect(card).toBeVisible();
+      // The window opens Integrations only: no setup is opened or named from the card, so the person
+      // opens Slack's setup and types the name (the card's name is not carried to the window).
+      await expect(harbourSetup).toHaveCount(0);
+      await harbourTab.locator("[data-integration-slack]").click();
+      const harbourName = harbourSetup.getByLabel(m.integrationsSlackSetupName(), { exact: true });
+      await harbourName.fill("Slack Harbour");
+      await expect(harbourName).toHaveValue("Slack Harbour");
       await expect(harbourTab.locator("[data-integration-mcp-form]")).toHaveCount(0);
       await expect(harbourTab.locator("[data-integration-mcp-signing-in]")).toHaveCount(0);
       expect((await opened()).length).toBe(before);

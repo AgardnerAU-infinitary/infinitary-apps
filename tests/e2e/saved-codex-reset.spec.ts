@@ -193,7 +193,7 @@ test("Use a saved reset on a spent Codex seat's card signs Codex in on the accou
 
     const title = firstmatePauseTitle("no_headroom", "Codex");
     await expect(shownCard(page, title)).toBeVisible({ timeout: 45_000 });
-    // Codex keeps no sign-in for the account yet, so Enter lands on its row, which starts the use there.
+    // Codex keeps no sign-in for the account yet, so the use waits on a sign-in the person starts in the window.
     await pressKey(
       shownCard(page, title).getByRole("button", { name: m.cardUseSavedReset(), exact: true }),
       "Enter",
@@ -203,6 +203,14 @@ test("Use a saved reset on a spent Codex seat's card signs Codex in on the accou
       "aria-selected",
       "true",
     );
+    // The window opens Intelligence and starts nothing from the card: the person starts the use
+    // from the account's own row menu, which signs Codex in first.
+    expect(await opened(launched)).toEqual([]);
+    await settings
+      .locator(`[data-account-row="${CODEX_SEAT_ACCOUNT}"]`)
+      .getByRole("button", { name: /actions$/ })
+      .click();
+    await settings.locator('[data-menu-item="use-saved-reset"]').click();
     await expect
       .poll(async () => (await opened(launched as LaunchedApp)).at(-1) ?? "")
       .toMatch(/^https:\/\/auth\.openai\.com\//);

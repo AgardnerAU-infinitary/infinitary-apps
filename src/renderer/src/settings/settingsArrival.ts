@@ -1,32 +1,71 @@
 import { readerSheetAccount } from "@shared/allowanceReader";
 import type { ShellEffect } from "@shared/cards";
+import type { DeviceArrival } from "@shared/deviceArrival";
 import { deviceArrival } from "@shared/deviceArrival";
 import * as m from "@shared/i18n/messages.generated";
 import { integrationSignIn, openedSection } from "@shared/integrations";
-import {
-  ARRIVAL_STORE_FIELDS,
-  type SettingsArrival,
-  type SettingsWindowState,
-} from "@shared/settingsWindow";
+import type { SettingsArrival, SettingsWindowState } from "@shared/settingsWindow";
 import { create } from "zustand";
-import type { ShellState } from "../app/store";
-import { useShellStore } from "../app/store";
+import { type ShellState, useShellStore } from "../app/store";
 import { focusWithRing } from "../design/focus";
 import { openReaderSheet } from "./AllowanceReaderSheet";
 import { arrivalOf } from "./accountArrival";
-import { beginDelivery, deliveryRetired } from "./arrivalMissed";
 import { openBudgetSheet } from "./BudgetSheet";
+import { followSettingsEdits, settingsEditing } from "./settingsEdits";
 import { isSettingsWindowPage } from "./settingsWindowPage";
 import { askWrapped } from "./wrappedAsk";
 
 /**
  * Where a person lands in Settings when something sends them there
  * (docs/settings-window.md): a card's open effect, named here once, then
- * either drawn in place or handed to the Settings window.
+ * drawn in place with all its work, or, where Settings opens apart, handed to
+ * the Settings window as its section alone (`windowArrival`).
  */
 
+/**
+ * A place in Settings drawn on the page that asks: the section, the row and what the section does
+ * on arrival (a sign-in started, a reader's sheet, a device's link, a private site, a saved reset,
+ * a forge sign-in), as store fields and one-shot sheets.
+ */
+export interface SettingsPlace {
+  settingsSection?: string | null;
+  settingsItem?: { section: string; item: string } | null;
+  accountArrival?: { group: string; accountId?: string; providerId?: string } | null;
+  pendingUseSavedReset?: string | null;
+  pendingUseSavedResets?: string | null;
+  pendingForgeSignIn?: string | null;
+  pendingDeviceArrival?: DeviceArrival | null;
+  pendingPrivateSite?: string | null;
+  pendingDeviceForgeSignIn?: { deviceId: string; host: string } | null;
+  /** A crewmate's reader opens its sheet filled in for review. */
+  readerSheet?: { account: string; draft?: string };
+  /** A crewmate's budget sheet opens on this account. */
+  budgetSheet?: { account: string };
+  /** Usage's Wrapped view, asked before the tab draws; "door" when the top bar's door asked. */
+  wrapped?: "elsewhere" | "door";
+  /** What takes focus once the section draws `place`, and how (`focusSettingsPlace`). */
+  focus?: { place: string; mode: "ring" | "focus" | "click" | "checked" | "section" };
+}
+
+/** The store fields a place sets, which a window that hands the place on also clears. */
+const PLACE_STORE_FIELDS = [
+  "settingsItem",
+  "accountArrival",
+  "pendingUseSavedReset",
+  "pendingUseSavedResets",
+  "pendingForgeSignIn",
+  "pendingDeviceArrival",
+  "pendingPrivateSite",
+  "pendingDeviceForgeSignIn",
+] as const satisfies readonly (keyof SettingsPlace & keyof ShellState)[];
+
+/** What the Settings window takes of a place: its section, and no row or work in it. */
+export function windowArrival(place: SettingsPlace): SettingsArrival {
+  return place.settingsSection ? { settingsSection: place.settingsSection } : {};
+}
+
 /** Usage's Wrapped view, which the Wrapped card's open effect asks for. */
-export function arrivalForWrapped(): SettingsArrival {
+export function arrivalForWrapped(): SettingsPlace {
   return { settingsSection: "usage", wrapped: "elsewhere" };
 }
 
@@ -35,7 +74,7 @@ export function arrivalForWrapped(): SettingsArrival {
  * section does on arrival (a sign-in started, a reader's sheet, a device's
  * link, a private site, a saved reset, a forge sign-in).
  */
-export function arrivalForOpenEffect(effect: ShellEffect): SettingsArrival {
+export function arrivalForOpenEffect(effect: ShellEffect): SettingsPlace {
   const readerAccount =
     effect.target === "subscriptions" ? readerSheetAccount(effect.item) : undefined;
   const account = arrivalOf(effect);
@@ -100,16 +139,12 @@ export function whenReady(ready: () => boolean, then: () => void, frames = 30): 
  */
 function focusSettingsPlace(
   section: string,
-  focus: NonNullable<SettingsArrival["focus"]>,
+  focus: NonNullable<SettingsPlace["focus"]>,
   from: Element | null,
-  delivery: number | undefined,
 ): void {
   whenReady(
     () => document.querySelector(focus.place) !== null,
     () => {
-      // An arrival the host gave up on or a newer one replaced does not act late (a click would
-      // run, such as Runbooks' folder pick).
-      if (deliveryRetired(delivery)) return;
       const now = document.activeElement;
       if (now !== from && now?.closest(`[data-settings-section="${CSS.escape(section)}"]`)) return;
       const found = document.querySelector<HTMLElement>(focus.place);
@@ -126,24 +161,23 @@ function focusSettingsPlace(
 }
 
 /** Draws the arrival where this page is: Settings open at the place it names. */
-export function applyArrival(arrival: SettingsArrival, set: SetShell): void {
+export function applyArrival(arrival: SettingsPlace, set: SetShell): void {
   // Read where no page draws too, such as a card action's unit test.
   const from = typeof document === "undefined" ? null : document.activeElement;
-  beginDelivery(arrival.delivery, arrival.expiresAt);
   if (arrival.readerSheet) openReaderSheet(arrival.readerSheet.account, arrival.readerSheet.draft);
   if (arrival.budgetSheet) openBudgetSheet(arrival.budgetSheet.account);
   if (arrival.wrapped) askWrapped(arrival.wrapped);
   const fields: Partial<ShellState> = { view: "settings" };
   const idle = useShellStore.getInitialState();
-  for (const field of ARRIVAL_STORE_FIELDS) {
-    if (arrival[field] !== undefined) Object.assign(fields, { [field]: arrival[field] });
-    // A one-shot value an older arrival left unfinished is not this one's: it is dropped, never
+  if (arrival.settingsSection !== undefined) fields.settingsSection = arrival.settingsSection;
+  for (const field of PLACE_STORE_FIELDS) {
+    // A one-shot value an older place left unfinished is not this one's: it is dropped, never
     // adopted, so a section-only entry cannot start the old sign-in again.
-    else if (field !== "settingsSection") Object.assign(fields, { [field]: idle[field] });
+    Object.assign(fields, { [field]: arrival[field] !== undefined ? arrival[field] : idle[field] });
   }
   set(fields);
   if (arrival.focus && arrival.settingsSection)
-    focusSettingsPlace(arrival.settingsSection, arrival.focus, from, arrival.delivery);
+    focusSettingsPlace(arrival.settingsSection, arrival.focus, from);
 }
 
 /** Whether this page's windows open Settings apart: a desktop's main window, never the Settings window itself or the card overlay. */
@@ -160,12 +194,12 @@ export function opensApart(): boolean {
  * the main window's stack; in this window where no window of its own can open.
  */
 export async function showSettingsFromCard(
-  arrival: SettingsArrival,
+  arrival: SettingsPlace,
   set: SetShell,
 ): Promise<"window" | "here"> {
   if (opensApart()) {
     try {
-      await window.infinitary.settingsWindow.open(arrival);
+      await window.infinitary.settingsWindow.open(windowArrival(arrival));
       return "window";
     } catch {
       // A window that would not open leaves the person where the card sent them before this window existed.
@@ -182,7 +216,7 @@ export async function showSettingsFromCard(
  * answering from. Where no window of its own can open (a test's page), Settings draws here.
  */
 export async function openSettingsFromLiveCard(
-  arrival: SettingsArrival,
+  arrival: SettingsPlace,
   set: SetShell,
 ): Promise<void> {
   if (!opensApart()) {
@@ -190,25 +224,25 @@ export async function openSettingsFromLiveCard(
     return;
   }
   try {
-    await window.infinitary.settingsWindow.open(arrival);
+    await window.infinitary.settingsWindow.open(windowArrival(arrival));
   } catch {
     throw new Error(m.cardSettingsWindowFailed());
   }
 }
 
 /**
- * Settings at the arrival from a command or the top bar: handed whole to the
- * open Settings window, sheets and focus included, else drawn on this page.
+ * Settings at the place from a command or the top bar: its section handed to the open Settings
+ * window, else drawn on this page with all the place's work.
  */
 export function showSettings(
-  arrival: SettingsArrival,
+  arrival: SettingsPlace,
   stillNewest: () => boolean = () => true,
 ): void {
   if (opensApart() && useSettingsWindowState.getState().open) {
     // A window that cannot take the arrival leaves the person where the command put them, unless
     // a newer pointing has moved them since (`stillNewest`); drawn here, it is final, so the view
     // watcher does not send it to the window a second time.
-    void window.infinitary.settingsWindow.open(arrival).catch(() => {
+    void window.infinitary.settingsWindow.open(windowArrival(arrival)).catch(() => {
       if (!stillNewest()) return;
       drawHere(arrival);
     });
@@ -224,7 +258,7 @@ export function settingsGoesToWindow(): boolean {
 
 /** The place drawn on this page after the open window could not take it, which is no new way in. */
 let fallingBack = false;
-function drawHere(arrival: SettingsArrival): void {
+function drawHere(arrival: SettingsPlace): void {
   fallingBack = true;
   try {
     applyArrival(arrival, useShellStore.setState);
@@ -253,12 +287,14 @@ export function followSettingsWindow(): () => void {
     })
     .catch(() => {});
   const stopState = api.onState((state) => useSettingsWindowState.setState({ open: state.open }));
+  const stopEdits = followSettingsEdits();
   const stopView = useShellStore.subscribe((state, previous) => {
     if (state.view !== "settings" || previous.view === "settings") return;
     if (fallingBack || !useSettingsWindowState.getState().open) return;
-    const arrival: SettingsArrival = {};
-    const cleared: Partial<ShellState> = { view: previous.view };
-    for (const field of ARRIVAL_STORE_FIELDS) {
+    const arrival: SettingsPlace = {};
+    const cleared: Partial<ShellState> = { view: previous.view, settingsSection: null };
+    if (state.settingsSection) arrival.settingsSection = state.settingsSection;
+    for (const field of PLACE_STORE_FIELDS) {
       if (state[field] !== null && state[field] !== undefined)
         Object.assign(arrival, { [field]: state[field] });
       Object.assign(cleared, { [field]: null });
@@ -266,7 +302,7 @@ export function followSettingsWindow(): () => void {
     useShellStore.setState(cleared);
     // A window that cannot take the place (its page reloading, gone or closed) leaves the person
     // at Settings here, at the place they asked for, never at the board with nothing shown.
-    void api.open(arrival).catch(() => {
+    void api.open(windowArrival(arrival)).catch(() => {
       drawHere(arrival);
     });
   });
@@ -274,6 +310,7 @@ export function followSettingsWindow(): () => void {
     live = false;
     stopState();
     stopView();
+    stopEdits();
   };
 }
 
@@ -281,15 +318,19 @@ export function followSettingsWindow(): () => void {
  * Settings in its own window from the main window's Settings (its button, the
  * `settings.window` command): the open Settings tab moves there and this
  * window goes home, so the board and its cards are back where they were.
+ * An edit in progress stays here (`settingsEditing`): the person saves or
+ * cancels it first, and the refusal says so.
  */
-export async function moveSettingsToOwnWindow(): Promise<void> {
-  if (!opensApart()) return;
+export async function moveSettingsToOwnWindow(): Promise<string | null> {
+  if (!opensApart()) return null;
+  if (settingsEditing()) return m.refuseSettingsHasAnEditInProgress();
   const section =
     document.querySelector<HTMLElement>("[data-settings-section]")?.dataset.settingsSection;
   try {
     await window.infinitary.settingsWindow.open(section ? { settingsSection: section } : {});
   } catch {
-    return;
+    return m.cardSettingsWindowFailed();
   }
   if (useShellStore.getState().view === "settings") useShellStore.getState().setView("home");
+  return null;
 }

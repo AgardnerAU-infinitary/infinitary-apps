@@ -3,7 +3,7 @@ source:
   start:
     "7c080db9059e33bf"
   "#settings-in-its-own-window":
-    "c01752fe1540eeb0"
+    "56ceed98a0191b14"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -33,7 +33,7 @@ También puedes pedirle a tu primer oficial que cambie una opción por ti, como 
 
 ## Configuración en su propia ventana {#settings-in-its-own-window}
 
-En un Mac, un PC con Windows y un ordenador con Linux, un botón de una tarjeta que solo te muestra un lugar de Configuración abre Configuración en una segunda ventana, en el lugar que nombra la tarjeta.
+En un Mac, un PC con Windows y un ordenador con Linux, un botón de una tarjeta que solo te muestra un lugar de Configuración abre Configuración en una segunda ventana, en la sección que nombra la tarjeta.
 Así la tarjeta sigue a la vista a su lado y puedes seguir respondiéndola.
 Pulsar un botón así no responde a la tarjeta.
 En cambio, una respuesta que escribes en la tarjeta y un botón que hace un cambio en ella, como permitir un sitio, sí la responden.

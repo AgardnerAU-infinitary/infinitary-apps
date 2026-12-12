@@ -361,6 +361,7 @@ export function KeyboardTab() {
       >
         <div data-keyboard-search="" style={{ flex: 1, minWidth: 0 }}>
           <Input
+            data-settings-filter=""
             aria-label={m.settingsKeyboardSearch()}
             placeholder={m.settingsKeyboardSearch()}
             autoComplete="off"

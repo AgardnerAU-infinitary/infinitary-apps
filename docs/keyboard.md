@@ -373,7 +373,7 @@ The main process's own commands, the size keys, are never refused by the page.
   It refuses on a card that takes no reply or has no thread yet, and while a recording runs; a focused reply field keeps the focus, and otherwise focus lands, ringed, on what undoes it.
 - `cards.thread-new`, Go to the thread's new messages, presses the shown card's jump down in its thread (`docs/card-threads.md`, "Keeping your place"); it is refused while the thread shows its foot.
 - `cards.sound`, Play or pause the card's sound, presses the shown card's sound strip's Play, Pause or Replay; it is refused until a clip's Listen draws the strip ("This card is not playing a sound").
-- `settings.window`, Open Settings in its own window, moves the open Settings tab to the Settings window and takes the main window home (`docs/settings-window.md`); it refuses in the Settings window itself.
+- `settings.window`, Open Settings in its own window, moves the open Settings tab to the Settings window and takes the main window home (`docs/settings-window.md`); it refuses in the Settings window itself and while a field in the open tab holds text a person typed and has not saved or cancelled.
 - `settings.open`, Open Settings, is the gear's own step; it refuses in Settings.
   The app menu's Settings… item shows its key and tells the page the same command when clicked.
 - `settings.keyboard`, Open Keyboard settings, opens Settings at its Keyboard tab, with the caret in the tab's search; it works from Settings too.

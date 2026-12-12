@@ -4500,6 +4500,7 @@
     <string name="refuseRunbooksFolderOn">Votre dossier de procédures est sur %1$s</string>
     <string name="refuseSecretsIsNotInThisBuild">Secrets n’est pas inclus dans cette version</string>
     <string name="refuseSecretsTab">Secrets</string>
+    <string name="refuseSettingsHasAnEditInProgress">Enregistrez ou annulez d\'abord ce que vous modifiez. Déplacer les réglages le perdrait.</string>
     <string name="refuseSettingsIsAlreadyOpen">Les Réglages sont déjà ouverts</string>
     <string name="refuseSettingsIsInItsOwnWindow">Les réglages sont déjà dans leur propre fenêtre</string>
     <string name="refuseSettingsIsOpen">Les Réglages sont ouverts</string>

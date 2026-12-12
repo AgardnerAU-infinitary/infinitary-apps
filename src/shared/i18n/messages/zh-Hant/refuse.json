@@ -29,6 +29,7 @@
   "refuseRunbooksFolderOn": "你的作業手冊資料夾在 {computer} 上",
   "refuseSecretsIsNotInThisBuild": "這個版本沒有機密功能",
   "refuseSecretsTab": "機密",
+  "refuseSettingsHasAnEditInProgress": "請先儲存或取消正在編輯的內容。移動設定會遺失它。",
   "refuseSettingsIsAlreadyOpen": "設定已經開啟",
   "refuseSettingsIsInItsOwnWindow": "設定已在獨立視窗中",
   "refuseSettingsIsOpen": "設定已開啟",

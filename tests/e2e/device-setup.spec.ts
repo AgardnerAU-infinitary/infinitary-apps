@@ -207,6 +207,7 @@ test("a computer that joins gets its setup card, whose buttons open each step, r
       "aria-selected",
       "true",
     );
+    await expect(shownCard(page, CARD)).toBeVisible();
     const group = settings.locator(`[data-device-sign-ins="${deviceId}"]`);
     await group.locator('[data-connect-provider="openrouter"]').click();
     await group.getByRole("button", { name: "API key", exact: true }).click();
@@ -233,6 +234,8 @@ test("a computer that joins gets its setup card, whose buttons open each step, r
       settings.getByRole("tab", { name: INTEGRATIONS_WORDS.title, exact: true }),
     ).toHaveAttribute("aria-selected", "true");
     const forgeRow = settings.locator(`[data-device-forge-row="${deviceId}"]`);
+    // The window opens the section only and starts nothing: the person starts the sign-in.
+    await forgeRow.getByRole("button", { name: "Sign in", exact: true }).click();
     const aside = settings.locator('[data-sign-in-step="github.com"]');
     await expect(aside.locator("[data-code-step-code]")).toHaveText(STUB_USER_CODE);
     github?.device.approve("gho_e2e_computer_1350");
@@ -307,13 +310,13 @@ test("Not now takes the setup card down for good, and a GitHub project set to ru
   await expect(
     settings.getByRole("tab", { name: INTEGRATIONS_WORDS.title, exact: true }),
   ).toHaveAttribute("aria-selected", "true");
+  // The window opens the section only and starts nothing: the person starts the sign-in.
+  const forgeRow = settings.locator(`[data-device-forge-row="${deviceId}"]`);
+  await forgeRow.getByRole("button", { name: "Sign in", exact: true }).click();
   const aside = settings.locator('[data-sign-in-step="github.com"]');
   await expect(aside.locator("[data-code-step-code]")).toHaveText(STUB_USER_CODE);
   github?.device.approve("gho_e2e_computer_1350");
-  await expect(settings.locator(`[data-device-forge-row="${deviceId}"]`)).toHaveAttribute(
-    "data-forge-state",
-    "ok",
-  );
+  await expect(forgeRow).toHaveAttribute("data-forge-state", "ok");
   await closeSettingsWindow(app.app, settings);
   await expectNoCard(page, forgeCard);
   await expectNoCard(page, CARD);

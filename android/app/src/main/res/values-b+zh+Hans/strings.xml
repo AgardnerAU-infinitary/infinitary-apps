@@ -4174,6 +4174,7 @@
     <string name="refuseRunbooksFolderOn">你的操作手册文件夹在 %1$s 上</string>
     <string name="refuseSecretsIsNotInThisBuild">此版本不包含机密功能</string>
     <string name="refuseSecretsTab">机密</string>
+    <string name="refuseSettingsHasAnEditInProgress">请先保存或取消正在编辑的内容。移动设置会丢失它。</string>
     <string name="refuseSettingsIsAlreadyOpen">设置已经打开</string>
     <string name="refuseSettingsIsInItsOwnWindow">设置已在单独的窗口中</string>
     <string name="refuseSettingsIsOpen">设置已打开</string>

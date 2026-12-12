@@ -31,7 +31,6 @@ import { type AccountActions, AccountGroup, LABEL_STYLE } from "./AccountGroup";
 import { openReaderSheet, useReaderSheet } from "./AllowanceReaderSheet";
 import { HOME_GROUP } from "./accountArrival";
 import { clockOf, rowView } from "./accountRows";
-import { arrivalMissed, beginArrivalWork, liveArrival } from "./arrivalMissed";
 import { CostLimitRow } from "./CostLimitRow";
 import { ComputerAccountGroups } from "./DeviceSignIns";
 import { FIRSTMATE_SELECT_STYLE, FirstmateModelRow, SettingRow } from "./GeneralTab";
@@ -465,15 +464,9 @@ export function SubscriptionsTab() {
       setSignInEnded(null);
       cancelled.current = false;
       forgetSignInNotice(account.providerId);
-      return window.infinitary.accounts
+      void window.infinitary.accounts
         .redeemSavedReset(account.id, { signIn: true })
-        .then(
-          () => true,
-          (caught) => {
-            ended(account.providerId, account.id, caught);
-            return false;
-          },
-        )
+        .catch((caught) => ended(account.providerId, account.id, caught))
         .finally(() => {
           setBusyAccount(null);
           clearAuthFlow(account.providerId);
@@ -491,30 +484,19 @@ export function SubscriptionsTab() {
   const toggleAutoResets = useCallback(
     (account: AccountView) => {
       if (account.useSavedResets) {
-        return window.infinitary.accounts
+        void window.infinitary.accounts
           .setUseSavedResets(account.id, false)
-          .then(
-            () => true,
-            (caught) => {
-              ended(account.providerId, account.id, caught);
-              return false;
-            },
-          )
+          .catch((caught) => ended(account.providerId, account.id, caught))
           .finally(() => void refresh());
+        return;
       }
       setBusyAccount(account.id);
       setSignInEnded(null);
       cancelled.current = false;
       forgetSignInNotice(account.providerId);
-      return window.infinitary.accounts
+      void window.infinitary.accounts
         .setUseSavedResets(account.id, true, { signIn: true })
-        .then(
-          () => true,
-          (caught) => {
-            ended(account.providerId, account.id, caught);
-            return false;
-          },
-        )
+        .catch((caught) => ended(account.providerId, account.id, caught))
         .finally(() => {
           setBusyAccount(null);
           clearAuthFlow(account.providerId);
@@ -530,14 +512,8 @@ export function SubscriptionsTab() {
     if (!pendingUseSavedResets || pendingUseSavedResets.includes("@")) return;
     const account = accounts.find((row) => row.id === pendingUseSavedResets);
     if (!account) return;
-    // The work ends with what the launch came to; a setting already on is already drawn.
-    const work = beginArrivalWork("pendingUseSavedResets", pendingUseSavedResets);
-    if (!work) return;
-    if (account.useSavedResets) {
-      work.finish(false);
-      return;
-    }
-    void toggleAutoResets(account).then((ok) => work.finish(!ok));
+    useShellStore.getState().clearPendingUseSavedResets();
+    if (!account.useSavedResets) toggleAutoResets(account);
   }, [pendingUseSavedResets, accounts, toggleAutoResets]);
 
   // A card's Use a saved reset lands here with this Mac's account to use.
@@ -546,9 +522,8 @@ export function SubscriptionsTab() {
     if (!pendingUseSavedReset || pendingUseSavedReset.includes("@")) return;
     const account = accounts.find((row) => row.id === pendingUseSavedReset);
     if (!account) return;
-    const work = beginArrivalWork("pendingUseSavedReset", pendingUseSavedReset);
-    if (!work) return;
-    void applySavedReset(account).then((ok) => work.finish(!ok));
+    useShellStore.getState().clearPendingUseSavedReset();
+    applySavedReset(account);
   }, [pendingUseSavedReset, accounts, applySavedReset]);
 
   // An account's reader sheet a card or the first mate named (`reader:<id>`):
@@ -561,19 +536,9 @@ export function SubscriptionsTab() {
   );
   useEffect(() => {
     if (readerArrival === undefined) return;
-    // An account of this Mac that the list does not hold has no row to open the sheet under;
-    // the list is read first, and one still unread waits.
-    const here = !readerArrival.includes("@");
-    if (here && accountsSave.value === undefined) return;
-    // A delivery past its deadline, cancelled or replaced starts nothing.
-    if (!liveArrival()) return;
     useShellStore.getState().clearSettingsItem();
-    if (here && !accounts.some((row) => row.id === readerArrival)) {
-      arrivalMissed("settingsItem");
-      return;
-    }
     if (useReaderSheet.getState().open !== readerArrival) openReaderSheet(readerArrival);
-  }, [readerArrival, accounts, accountsSave.value]);
+  }, [readerArrival]);
 
   /**
    * One edit of an account, then the list as saved: the row shows what is

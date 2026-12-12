@@ -3683,6 +3683,7 @@
 "refuseRunbooksFolderOn" = "Sua pasta de manuais está em %1$@";
 "refuseSecretsIsNotInThisBuild" = "Segredos não está nesta versão";
 "refuseSecretsTab" = "Segredos";
+"refuseSettingsHasAnEditInProgress" = "Salve ou cancele primeiro o que você está editando. Mover os Ajustes o descartaria.";
 "refuseSettingsIsAlreadyOpen" = "Ajustes já está aberto";
 "refuseSettingsIsInItsOwnWindow" = "As Configurações já estão na própria janela";
 "refuseSettingsIsOpen" = "Ajustes está aberto";

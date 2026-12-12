@@ -29,6 +29,7 @@
   "refuseRunbooksFolderOn": "Thư mục quy trình của bạn nằm trên {computer}",
   "refuseSecretsIsNotInThisBuild": "Bí mật không có trong bản dựng này",
   "refuseSecretsTab": "Bí mật",
+  "refuseSettingsHasAnEditInProgress": "Hãy lưu hoặc hủy phần bạn đang sửa trước. Chuyển Cài đặt sẽ làm mất phần đó.",
   "refuseSettingsIsAlreadyOpen": "Cài đặt đã mở rồi",
   "refuseSettingsIsInItsOwnWindow": "Cài đặt đã ở trong cửa sổ riêng",
   "refuseSettingsIsOpen": "Cài đặt đang mở",

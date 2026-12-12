@@ -3,7 +3,7 @@ source:
   start:
     "7c080db9059e33bf"
   "#settings-in-its-own-window":
-    "c01752fe1540eeb0"
+    "56ceed98a0191b14"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -33,7 +33,7 @@ Bạn cũng có thể nhờ thuyền phó thay đổi một cài đặt cho bạ
 
 ## Cài đặt trong cửa sổ riêng {#settings-in-its-own-window}
 
-Trên Mac, PC Windows và máy tính Linux, một nút trên thẻ chỉ để cho bạn xem một chỗ trong Cài đặt sẽ mở Cài đặt trong cửa sổ thứ hai, ở đúng chỗ thẻ nêu.
+Trên Mac, PC Windows và máy tính Linux, một nút trên thẻ chỉ để cho bạn xem một chỗ trong Cài đặt sẽ mở Cài đặt trong cửa sổ thứ hai, ở đúng mục thẻ nêu.
 Thẻ vẫn hiện bên cạnh, và bạn vẫn trả lời được.
 Bấm một nút như vậy không trả lời thẻ.
 Còn câu trả lời bạn gõ trong thẻ và nút thực hiện một thay đổi trên thẻ, như cho phép một trang web, vẫn trả lời thẻ đó.

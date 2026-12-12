@@ -3,7 +3,7 @@ source:
   start:
     "7c080db9059e33bf"
   "#settings-in-its-own-window":
-    "c01752fe1540eeb0"
+    "56ceed98a0191b14"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -33,7 +33,7 @@ description: 設定的每個部分裡有什麼；這裡說明「一般」和「�
 
 ## 設定在獨立視窗中 {#settings-in-its-own-window}
 
-在 Mac、Windows 電腦和 Linux 電腦上，卡片上只帶你查看設定中某處的按鈕會在第二個視窗中開啟設定，並停在卡片指明的位置。
+在 Mac、Windows 電腦和 Linux 電腦上，卡片上只帶你查看設定中某處的按鈕會在第二個視窗中開啟設定，並開啟卡片指明的部分。
 卡片仍顯示在旁邊，你還可以回答它。
 按下這樣的按鈕不會回答這張卡片。
 而你在卡片裡輸入的回覆，以及在卡片上做出變更的按鈕（例如允許某個網站），仍會回答這張卡片。

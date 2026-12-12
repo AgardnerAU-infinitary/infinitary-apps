@@ -3,7 +3,7 @@ source:
   start:
     "7c080db9059e33bf"
   "#settings-in-its-own-window":
-    "c01752fe1540eeb0"
+    "56ceed98a0191b14"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -33,7 +33,7 @@ description: 설정의 각 항목에 무엇이 있는지 알려 주고, 일반�
 
 ## 설정을 별도 창에서 열기 {#settings-in-its-own-window}
 
-Mac, Windows PC, Linux 컴퓨터에서는 설정의 한 곳을 보여 주기만 하는 카드 버튼이 카드가 가리키는 곳에서 설정을 두 번째 창으로 열어요.
+Mac, Windows PC, Linux 컴퓨터에서는 설정의 한 곳을 보여 주기만 하는 카드 버튼이 카드가 가리키는 섹션에서 설정을 두 번째 창으로 열어요.
 카드는 그 옆에 그대로 보이니 계속 답할 수 있어요.
 이런 버튼을 눌러도 카드에 답한 것은 아니에요.
 반면 카드에 입력한 답장이나 사이트 허용처럼 카드에서 변경을 만드는 버튼은 예전처럼 카드에 답해요.

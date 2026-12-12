@@ -4337,6 +4337,7 @@
     <string name="refuseRunbooksFolderOn">Your runbooks folder is on %1$s</string>
     <string name="refuseSecretsIsNotInThisBuild">Secrets is not in this build</string>
     <string name="refuseSecretsTab">Secrets</string>
+    <string name="refuseSettingsHasAnEditInProgress">Save or cancel what you are editing first. Moving Settings would drop it.</string>
     <string name="refuseSettingsIsAlreadyOpen">Settings is already open</string>
     <string name="refuseSettingsIsInItsOwnWindow">Settings is already in its own window</string>
     <string name="refuseSettingsIsOpen">Settings is open</string>

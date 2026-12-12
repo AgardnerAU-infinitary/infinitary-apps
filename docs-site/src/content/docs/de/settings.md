@@ -3,7 +3,7 @@ source:
   start:
     "7c080db9059e33bf"
   "#settings-in-its-own-window":
-    "c01752fe1540eeb0"
+    "56ceed98a0191b14"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -33,7 +33,7 @@ Du kannst deinen ersten Offizier auch bitten, eine Einstellung für dich zu änd
 
 ## Die Einstellungen in einem eigenen Fenster {#settings-in-its-own-window}
 
-Auf einem Mac, einem Windows-PC und einem Linux-Computer öffnet eine Schaltfläche auf einer Karte, die dir nur einen Ort in den Einstellungen zeigt, die Einstellungen in einem zweiten Fenster an der Stelle, die die Karte nennt.
+Auf einem Mac, einem Windows-PC und einem Linux-Computer öffnet eine Schaltfläche auf einer Karte, die dir nur einen Ort in den Einstellungen zeigt, die Einstellungen in einem zweiten Fenster im Bereich, den die Karte nennt.
 So bleibt die Karte daneben stehen, und du kannst sie weiter beantworten.
 Ein Druck auf eine solche Schaltfläche beantwortet die Karte nicht.
 Eine Antwort, die du in die Karte tippst, und eine Schaltfläche, die auf ihr etwas ändert, etwa eine Website erlaubt, beantworten sie dagegen weiterhin.

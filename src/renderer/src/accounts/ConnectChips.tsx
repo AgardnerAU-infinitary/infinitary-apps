@@ -426,14 +426,12 @@ export function AuthMethodChoice({
       : catalogWarning;
   const methods = connectMethods(provider);
   const body = warning ? (
-    <div data-connect-method={provider.id} style={{ display: "contents" }}>
-      <SignInWarningStep
-        providerId={provider.id}
-        warning={warning}
-        onGo={() => onPick(methods[0] ?? "oauth")}
-        onCancel={onCancel}
-      />
-    </div>
+    <SignInWarningStep
+      providerId={provider.id}
+      warning={warning}
+      onGo={() => onPick(methods[0] ?? "oauth")}
+      onCancel={onCancel}
+    />
   ) : (
     <div
       className="fm-connect-aside"

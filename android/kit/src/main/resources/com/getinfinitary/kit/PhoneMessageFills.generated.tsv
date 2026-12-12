@@ -3845,6 +3845,7 @@ refuseOnlyOneFirstMate
 refuseRunbooksFolderOn	computer	
 refuseSecretsIsNotInThisBuild		
 refuseSecretsTab		
+refuseSettingsHasAnEditInProgress		
 refuseSettingsIsAlreadyOpen		
 refuseSettingsIsInItsOwnWindow		
 refuseSettingsIsOpen		

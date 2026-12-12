@@ -5,7 +5,7 @@
       "kind": "feature",
       "area": "settings",
       "title": "A card's Settings button opens Settings in a window of its own",
-      "body": "On a Mac, a Windows PC and a Linux computer, the Settings button on a card now opens Settings in a second window at the place the card names. The card, which often says what to change, stays up and answerable beside it. Settings in the main window has an Open in its own window button and a command of the same name for Keyboard settings and command search. One Settings window opens at a time: Escape (when no field or control is using it), Ctrl or Cmd+W or the close button closes it, and every other way into Settings brings it forward.",
+      "body": "On a Mac, a Windows PC and a Linux computer, the Settings button on a card now opens Settings in a second window at the section the card names. The card, which often says what to change, stays up and answerable beside it. Settings in the main window has an Open in its own window button and a command of the same name for Keyboard settings and command search; it waits while you have an unsaved edit in a field. One Settings window opens at a time: Escape (when no field or control is using it), Ctrl or Cmd+W or the close button closes it, and every other way into Settings brings it forward.",
       "provenance": {
         "origin": "change"
       },

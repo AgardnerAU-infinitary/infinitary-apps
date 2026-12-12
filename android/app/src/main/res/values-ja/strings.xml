@@ -4174,6 +4174,7 @@
     <string name="refuseRunbooksFolderOn">ランブックのフォルダは %1$s にあります</string>
     <string name="refuseSecretsIsNotInThisBuild">このビルドにはシークレットがありません</string>
     <string name="refuseSecretsTab">シークレット</string>
+    <string name="refuseSettingsHasAnEditInProgress">編集中の内容を先に保存または取り消してください。設定を移すと失われます。</string>
     <string name="refuseSettingsIsAlreadyOpen">設定はすでに開いています</string>
     <string name="refuseSettingsIsInItsOwnWindow">設定はすでに専用のウインドウで開いています</string>
     <string name="refuseSettingsIsOpen">設定が開いています</string>

@@ -3851,6 +3851,7 @@ public enum PhoneMessages {
     public static func `refuseRunbooksFolderOn`(`computer`: String) -> String { PhoneWords.format("refuseRunbooksFolderOn", [`computer`]) }
     public static func `refuseSecretsIsNotInThisBuild`() -> String { PhoneWords.format("refuseSecretsIsNotInThisBuild", []) }
     public static func `refuseSecretsTab`() -> String { PhoneWords.format("refuseSecretsTab", []) }
+    public static func `refuseSettingsHasAnEditInProgress`() -> String { PhoneWords.format("refuseSettingsHasAnEditInProgress", []) }
     public static func `refuseSettingsIsAlreadyOpen`() -> String { PhoneWords.format("refuseSettingsIsAlreadyOpen", []) }
     public static func `refuseSettingsIsInItsOwnWindow`() -> String { PhoneWords.format("refuseSettingsIsInItsOwnWindow", []) }
     public static func `refuseSettingsIsOpen`() -> String { PhoneWords.format("refuseSettingsIsOpen", []) }
@@ -10798,6 +10799,7 @@ extension PhoneWords {
         "refuseRunbooksFolderOn": ["computer"],
         "refuseSecretsIsNotInThisBuild": [],
         "refuseSecretsTab": [],
+        "refuseSettingsHasAnEditInProgress": [],
         "refuseSettingsIsAlreadyOpen": [],
         "refuseSettingsIsInItsOwnWindow": [],
         "refuseSettingsIsOpen": [],
