@@ -321,4 +321,37 @@ describe('"N new" in the list view', () => {
     useShellStore.getState().walkListNew();
     expect(useShellStore.getState().cardIndex).toBe(0);
   });
+
+  // The captain's pick on the starting row: the row the list opens with, lit by no one's input.
+  it("revisits an automatically lit starting row exactly once, and only if it got an update", () => {
+    const own = (id: string, update = `${id}-1`) =>
+      card({
+        id,
+        status: "ready",
+        body: id,
+        createdAt: 1_000_000_000_000,
+        actions: DECIDE,
+        lifecycleId: `${id}-life`,
+        currentUpdateId: update,
+        currentUpdateSeen: false,
+      });
+    const open = () => {
+      resetShell();
+      useShellStore.getState().applyCards([own("a"), own("b"), own("c")]);
+      useShellStore.setState({ cardView: "list", listOpen: false });
+    };
+    const presses = () => {
+      const at: number[] = [];
+      for (let i = 0; i < 4; i++) {
+        useShellStore.getState().walkListNew();
+        at.push(useShellStore.getState().cardIndex);
+      }
+      return at;
+    };
+    open();
+    useShellStore.getState().applyCards([own("a", "a-2"), own("b"), own("c")]);
+    expect(presses()).toEqual([1, 2, 0, 0]);
+    open();
+    expect(presses()).toEqual([1, 2, 2, 2]);
+  });
 });
