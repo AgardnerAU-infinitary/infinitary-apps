@@ -983,6 +983,14 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
     CHOSEN_FILES_MAX: physical("files past twenty are silently not read; choose them again"),
   },
+  "src/shared/linkify.ts": {
+    FRAME_LINK_HREF_MAX: physical(
+      "2,048 characters, the longest address browsers keep, bounds a frame's link message; a card body keeps a longer address as words to select and copy",
+    ),
+    OPEN_EXTERNAL_HREF_MAX: physical(
+      "bounds the open-external request a window may send; a thread keeps a longer address as words to select and copy",
+    ),
+  },
   "src/shared/cardNotes.ts": {
     NOTE_LINE_POINTS_MAX: physical("a longer line is thinned evenly as it is drawn; its start and end are kept"),
     NOTE_PLACE_LINES_MAX: physical("refused as an invalid note; the window writes one line to a note"),

@@ -124,7 +124,7 @@ try {
   const { workingLightOf } = await runner.import<typeof import("../src/shared/nowPanel.ts")>(join(REPO_ROOT, "src/shared/nowPanel.ts"));
   const { focusedKeyOf, linesInFocus } = await runner.import<typeof import("../src/panels/activity/feedRows.ts")>(join(REPO_ROOT, "src/panels/activity/feedRows.ts"));
   const { arrangePanels, RAIL_SLOTS } = await runner.import<typeof import("../src/shared/panelArrangement.ts")>(join(REPO_ROOT, "src/shared/panelArrangement.ts"));
-  const { splitCardBodyUrls } = await runner.import<typeof import("../src/shared/linkify.ts")>(join(REPO_ROOT, "src/shared/linkify.ts"));
+  const { OPEN_EXTERNAL_HREF_MAX, splitCardBodyUrls } = await runner.import<typeof import("../src/shared/linkify.ts")>(join(REPO_ROOT, "src/shared/linkify.ts"));
   const outputs = {
     "ios/Infinitary/InfinitaryApp/PhoneSceneData.generated.json": {
       orbit: DEFAULT_ORBIT, remoteTrip: REMOTE_TRIP, program: Object.fromEntries(Object.entries(CONSTELLATION).filter(([, value]) => typeof value === "number")),
@@ -165,6 +165,10 @@ try {
    * INF-7045's plan, part 2: thread replies as the computer splits them at the addresses the opener takes
    * (src/shared/linkify.ts), for the phone's twin of that split to replay.
    */
+  function address(total: number): string {
+    const head = "https://example.com/long?q=";
+    return head + "a".repeat(total - head.length);
+  }
   function addressReadings() {
     return [
       "Open https://openrouter.ai/settings/keys and sign in.",
@@ -178,6 +182,9 @@ try {
       "Two lines\nhttps://openrouter.ai/activity\nend",
       "HTTPS://OpenRouter.ai/Keys in capitals 🚢 then https://openrouter.ai/models?order=top&q=neon#list!",
       "Done, thanks.",
+      // Issue #699: an address the thread's opener can carry stays a link; one character past that cap stays words.
+      address(OPEN_EXTERNAL_HREF_MAX),
+      address(OPEN_EXTERNAL_HREF_MAX + 1),
     ].map((text) => ({ text, parts: splitCardBodyUrls(text) }));
   }
   /** INF-3830 piece 2: the computer's rails read as one column, left top to right bottom, for the phone's panel order to replay. */

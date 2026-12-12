@@ -31,7 +31,7 @@ source:
   "#finding-words-in-a-card":
     "b8d71a7e044ef381"
   "#links-in-a-card":
-    "258c94a7e72b5fe8"
+    "385e226415cbfc72"
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#critique-a-plan":
@@ -255,6 +255,7 @@ Une adresse web dans une carte s’ouvre dans votre navigateur par défaut quand
 Cela vaut aussi pour une adresse qu’un membre d’équipage a écrite en texte simple, comme une étape qui dit d’ouvrir une page de connexion, sur votre ordinateur et sur votre iPhone ou iPad.
 Cela concerne les adresses qui commencent par https://, et les adresses http:// de votre propre ordinateur.
 Une longue adresse passe à la ligne dans la carte.
+Une adresse que l’app ne peut pas ouvrir reste du texte, dans la carte et dans son fil, pour ne jamais ressembler à un lien qui ne fait rien.
 Une adresse dans le fil d’une carte, dans vos réponses comme dans celles de l’équipage, s’ouvre de la même façon.
 
 ## Cartes de fusion {#merge-cards}

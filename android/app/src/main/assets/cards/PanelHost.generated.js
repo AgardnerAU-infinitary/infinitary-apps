@@ -226542,6 +226542,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }),
     unavailableSchema$1
   ]);
+  const FRAME_LINK_HREF_MAX = 2048;
   const URL_IN_TEXT = "https?:\\/\\/[^\\s<>\"'`\\u3000-\\u303f\\uff01-\\uff0f\\uff1a-\\uff20\\uff3b-\\uff40\\uff5b-\\uff65]+";
   const URL_TRAILING_PUNCTUATION = ".,;:!?'";
   const URL_CLOSERS = { ")": "(", "]": "[", "}": "{" };
@@ -226881,7 +226882,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       /** A held page's drawing: its scripts and animations wait for `activate`. */
       held: boolean().optional()
     }),
-    object({ fm: fmMarker, type: literal("link"), href: string().min(1).max(2048) }),
+    object({
+      fm: fmMarker,
+      type: literal("link"),
+      href: string().min(1).max(FRAME_LINK_HREF_MAX)
+    }),
     /** A press on a `data-inf-draft` control: the start of an ask, for the message box. */
     object({
       fm: fmMarker,
@@ -228554,8 +228559,9 @@ ${FRAME_TAG_SCRIPT}
     }
     return depth < 0;
   }
-  // The safe opener's rule (linkify's isSafeCardHref): an address it would refuse stays words.
+  // The safe opener's rule (linkify's isSafeCardHref), and the bridge's length cap: an address either would refuse stays words.
   function opens(address) {
+    if (address.length > ADDRESS_MAX) return false;
     var url;
     try { url = new URL(address); } catch (e) { return false; }
     if (url.protocol === "https:") return true;
@@ -228696,7 +228702,26 @@ ${FRAME_TAG_SCRIPT}
     keyWatch.takeRecords();
     resize();
   }
+  // An author link longer than the bridge can carry becomes its own words, so it never looks openable.
+  function flattenLongLinks() {
+    if (!document.body) return false;
+    var changed = false;
+    document.querySelectorAll("a[href]").forEach(function (link) {
+      var href = link.getAttribute("href") || "";
+      if (href.length <= ADDRESS_MAX) return;
+      var parent = link.parentNode;
+      if (!parent) return;
+      while (link.firstChild) parent.insertBefore(link.firstChild, link);
+      parent.removeChild(link);
+      changed = true;
+    });
+    return changed;
+  }
   var keyWatch = new MutationObserver(function () {
+    if (flattenLongLinks()) {
+      keyWatch.takeRecords();
+      sizeWatch.takeRecords();
+    }
     if (keys.known || entries.known || addresses.on) linkWords();
     tagPictures();
     if (decorateDemos()) {
@@ -228704,9 +228729,13 @@ ${FRAME_TAG_SCRIPT}
       keyWatch.takeRecords();
     }
   });
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", decorateDemos, { once: true });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () {
+    flattenLongLinks();
+    decorateDemos();
+  }, { once: true });
   else decorateDemos();
   keyWatch.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  flattenLongLinks();
   function keyOf(link) {
     return link.getAttribute("data-inf-task");
   }
@@ -230104,6 +230133,7 @@ ${FRAME_TAG_SCRIPT}
   var ADDRESS_CLOSERS = ${JSON.stringify(URL_CLOSERS)};
   var LOOPBACK_HOSTS = ${JSON.stringify(LOOPBACK_HOSTS)};
   var LOCALHOST_SUFFIX = ${JSON.stringify(LOCALHOST_SUFFIX)};
+  var ADDRESS_MAX = ${FRAME_LINK_HREF_MAX};
   var keys = { known: null, rested: null, quiet: null, lit: null };
   var entries = { known: null };
   var addresses = { on: false };
@@ -230696,7 +230726,10 @@ ${FRAME_PRESS_SCRIPT}
     var link = target && target.closest ? target.closest("a[href]") : null;
     if (link) {
       event.preventDefault();
-      post({ type: "link", href: link.getAttribute("href") });
+      var href = link.getAttribute("href") || "";
+      // Longer than the bridge's link message: the window would drop it, so the press does nothing here too.
+      if (href.length > ADDRESS_MAX) return;
+      post({ type: "link", href: href });
       return;
     }
     if (event.defaultPrevented || !target || !target.closest) return;
@@ -230846,7 +230879,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-H4Cr2pxy1WxS/ALS2+baYQil5JKS7Db4r3qcMqxsc78=";
+  const FRAME_BRIDGE_SHA256 = "sha256-ppc/nDl7iefRTBetII/JX/CsJk46oXev4tSRttxAQEM=";
   const APP_FRAME_SCHEME = "app-frame";
   const FILE_VIEW_KEYS = [
     "Escape",

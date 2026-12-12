@@ -538,6 +538,7 @@ object PhoneAddressRule {
     val closers: Map<Char, Char> = mapOf(')' to '(', ']' to '[', '}' to '{')
     val loopbackHosts = listOf("localhost", "127.0.0.1", "::1", "[::1]")
     const val localhostSuffix = ".localhost"
+    const val openMax = 4096
 }
 
 enum class PhoneDiagnosticEvent(val raw: String) {

@@ -439,6 +439,7 @@ Inside, a drag moves the map, a pinch zooms, a tap chooses a box, a tap on the c
 The cover's map tells its host each place it reaches, and Done hands the last one back to the card's map, which goes there.
 Both web views disable system link previews as well as refusing navigation.
 A body's link leaves only on the captain's own press, when the parent's `isSafeCardHref` admits it, and native code checks its scheme again before the system opens it.
+An address longer than the frame's link message can carry stays words, as on the computer.
 MP4 recordings use the native player, whose resource loader serves only bounded bytes read through the pinned connection and writes nothing to disk.
 The asset refuses all external references, and the player disables external playback and picture-in-picture.
 A card that can still be answered draws its sound clips' Listen buttons, as the Mac's shown card does (`docs/card-authoring.md`, "Sound clips"); a past card and a part's cover draw the caption alone.
