@@ -131,7 +131,7 @@ async function clickFront(win: DeskWindow, pid: number, page?: Page): Promise<vo
     const boxes = await page.evaluate(() =>
       [
         ...document.querySelectorAll(
-          'button, a, input, select, textarea, [role="button"], [role="tab"], [tabindex]',
+          'button, a, input, select, textarea, [role="button"], [role="tab"], [tabindex]:not([tabindex="-1"])',
         ),
       ]
         .map((el) => el.getBoundingClientRect())
@@ -200,32 +200,47 @@ async function startInstalled() {
   };
 }
 
-/** Moves and sizes a page's window in Windows' pixels and waits until Windows reports it there. */
+/**
+ * Moves and sizes a page's window in Windows' pixels and waits until Windows reports it there.
+ * With `from`, the same native sample must also show the move and the resize each past the
+ * tolerance, so a window that has barely changed is not taken for placed.
+ */
 async function placeWindow(
   page: Page,
   pid: number,
   scale: number,
   to: { left: number; top: number; width: number; height: number },
+  from?: DeskWindow,
 ): Promise<DeskWindow> {
-  await page.evaluate(
-    ([x = 0, y = 0, w = 0, h = 0]) => {
-      window.resizeTo(w, h);
-      window.moveTo(x, y);
-    },
-    [to.left / scale, to.top / scale, to.width / scale, to.height / scale],
-  );
+  // The window API takes whole page pixels; the wait targets what those arguments really mean.
+  const args = [to.left, to.top, to.width, to.height].map((value) => Math.round(value / scale));
+  const [left = 0, top = 0, width = 0, height = 0] = args.map((value) => value * scale);
+  await page.evaluate(([x = 0, y = 0, w = 0, h = 0]) => {
+    window.resizeTo(w, h);
+    window.moveTo(x, y);
+  }, args);
+  let placed: DeskWindow | undefined;
   await expect
     .poll(async () => {
       const win = await windowOf(page, pid);
-      return Math.max(
-        Math.abs(win.left - to.left),
-        Math.abs(win.top - to.top),
-        Math.abs(win.right - win.left - to.width),
-        Math.abs(win.bottom - win.top - to.height),
+      const off = Math.max(
+        Math.abs(win.left - left),
+        Math.abs(win.top - top),
+        Math.abs(win.right - win.left - width),
+        Math.abs(win.bottom - win.top - height),
       );
+      const changed =
+        !from ||
+        (Math.max(Math.abs(win.left - from.left), Math.abs(win.top - from.top)) > EDGE &&
+          Math.max(
+            Math.abs(win.right - win.left - (from.right - from.left)),
+            Math.abs(win.bottom - win.top - (from.bottom - from.top)),
+          ) > EDGE);
+      if (off <= EDGE && changed) placed = win;
+      return placed !== undefined;
     })
-    .toBeLessThanOrEqual(EDGE);
-  return windowOf(page, pid);
+    .toBe(true);
+  return placed as DeskWindow;
 }
 
 /** A window's visible edges, in the same Windows pixels as the display's work area. */
@@ -479,12 +494,18 @@ test("on Windows the Settings window comes forward on a second open, closes by C
           "The work area leaves no room to move and resize the window past the tolerance",
         );
       const { across, down } = choice;
-      const moved = await placeWindow(settings, pid, ratio, {
-        left: across.next,
-        top: down.next,
-        width: across.length,
-        height: down.length,
-      });
+      const moved = await placeWindow(
+        settings,
+        pid,
+        ratio,
+        {
+          left: across.next,
+          top: down.next,
+          width: across.length,
+          height: down.length,
+        },
+        original,
+      );
       const shifted = (a: DeskWindow, b: DeskWindow) =>
         Math.max(Math.abs(a.left - b.left), Math.abs(a.top - b.top));
       const resized = (a: DeskWindow, b: DeskWindow) =>
