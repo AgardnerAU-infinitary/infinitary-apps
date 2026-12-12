@@ -182,6 +182,54 @@ test("the card list opens a card, goes back, and returns once the card is handle
   }
 });
 
+// The captain's ask (INA-131): "if you press new, the new ones are brought to the top of the list",
+// agreed as a walk: ⌥⇧⌘] lights each new row in list order, scrolling it into view, and opens or
+// reads none; after the last one the badge is gone and the chord does nothing.
+// biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
+test("the New chord walks the new rows of a long list without opening or reading them", async ({}) => {
+  const userDataDir = scratchDir("infinitary-card-list-new-");
+  const many: SeedRow[] = Array.from({ length: 14 }, (_, i) => ({
+    id: `walk-${i + 1}`,
+    task: `Walk task ${i + 1}`,
+    title: `Walk card ${i + 1}`,
+  }));
+  seed(userDataDir, many);
+  const { app, page, close } = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    await expect(shownCard(page, many[0]?.title ?? "")).toBeVisible();
+    await viewSwitch(page, "list").click();
+    await expect(rows(page)).toHaveCount(many.length);
+    const unread = list(page).locator('[data-list-row-dot="unread"]');
+    await expect(unread).toHaveCount(many.length);
+    const listbox = list(page).getByRole("listbox");
+    const litInView = () =>
+      page.evaluate(() => {
+        const box = document
+          .querySelector('[data-card-list-resting] [role="listbox"]')
+          ?.getBoundingClientRect();
+        const row = document
+          .querySelector('[data-card-list-resting] [aria-selected="true"]')
+          ?.getBoundingClientRect();
+        return !!box && !!row && row.top >= box.top - 0.5 && row.bottom <= box.bottom + 0.5;
+      });
+    await expect(listbox).toBeFocused();
+    for (const row of many.slice(1)) {
+      await pressWindowKey(app, "]", ["meta", "alt", "shift"]);
+      await expect(litRow(page)).toContainText(row.title);
+      await expect.poll(litInView).toBe(true);
+    }
+    // Nothing opened, nothing read, and the badge went away with the last row.
+    await expect(list(page)).toBeVisible();
+    await expect(unread).toHaveCount(many.length);
+    await expect(page.locator("[data-card-new]")).toHaveCount(0);
+    await pressWindowKey(app, "]", ["meta", "alt", "shift"]);
+    await expect(litRow(page)).toContainText(many.at(-1)?.title ?? "");
+    await expect(list(page)).toBeVisible();
+  } finally {
+    await close();
+  }
+});
+
 // The captain's report (INF-9431/INF-9432): using a row's hover button to put
 // aside or close a row shifts the next row under the stationary pointer, and
 // its hover buttons must appear immediately without leaving and re-entering.
