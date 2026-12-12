@@ -601,16 +601,22 @@ test("a card's Settings button opens one Settings window beside the card, which 
     await test.step("the arrow keys move between the window's tabs and select them", async () => {
       const settings = await settingsWindowOf(app);
       const tabs = settings.getByRole("tab");
-      await focusOn(tabs.first());
-      const first = await selectedTab(settings);
+      const names = (await tabs.allTextContents()).map((name) => name.trim());
+      const start = await tabs.evaluateAll((all) =>
+        all.findIndex((tab) => tab.getAttribute("aria-selected") === "true"),
+      );
+      // Start on a known tab with the focus on it, and one with a neighbour on each side.
+      expect(start).toBeGreaterThanOrEqual(0);
+      expect(names.length).toBeGreaterThan(start + 1);
+      const at = (index: number) => settings.getByRole("tab", { name: names[index], exact: true });
+      await focusOn(at(start));
       await settings.keyboard.press("ArrowDown");
-      await expect.poll(() => selectedTab(settings)).not.toBe(first);
-      const second = await selectedTab(settings);
-      // Focus travels with the selection: the new tab holds it, so the next arrow acts from there.
-      await expect(settings.getByRole("tab", { selected: true })).toBeFocused();
+      await expect(at(start + 1)).toHaveAttribute("aria-selected", "true");
+      await expect(at(start + 1)).toBeFocused();
+      await expect(at(start)).toHaveAttribute("aria-selected", "false");
       await settings.keyboard.press("ArrowUp");
-      await expect.poll(() => selectedTab(settings)).toBe(first);
-      expect(second).not.toBe(first);
+      await expect(at(start)).toHaveAttribute("aria-selected", "true");
+      await expect(at(start)).toBeFocused();
     });
 
     await test.step("arrows with the focus elsewhere select nothing", async () => {

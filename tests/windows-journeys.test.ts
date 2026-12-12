@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { checkJobs, checkJourneys, chosenJourneys } from "../scripts/windows-journeys.ts";
+import {
+  checkJobs,
+  checkJourneys,
+  chosenJourneys,
+  DIAGNOSTIC_JOURNEYS,
+} from "../scripts/windows-journeys.ts";
 import { loadYamlFile, workflowValue } from "./helpers/releaseWorkflows";
 
 // The captain's pick on INF-7512's velocity review: "Let a Windows check
@@ -62,12 +67,20 @@ describe("windows.yml's check job", () => {
     guard === undefined ? true : workflowValue(guard, { matrix: { journey, round: 1 } });
 
   it("runs a job for each journey the request names, or for every one when it names none", () => {
-    expect(checkJobs([], known)).toEqual(known);
+    expect(checkJobs([], known)).toEqual(
+      known.filter((name) => !DIAGNOSTIC_JOURNEYS.includes(name)),
+    );
     expect(checkJobs(["card-overlay-windows"], known)).toEqual(["card-overlay-windows"]);
     expect(checkJobs(["installed-windows", "card-overlay-windows"], known)).toEqual([
       "installed-windows",
       "card-overlay-windows",
     ]);
+  });
+
+  it("leaves the Settings window's diagnostic out of a batch's whole check and runs it when named", () => {
+    expect(known).toContain("settings-window-windows");
+    expect(checkJobs([], known)).not.toContain("settings-window-windows");
+    expect(checkJobs(["settings-window-windows"], known)).toEqual(["settings-window-windows"]);
   });
 
   it.each(known)("runs %s only in its own job", (journey) => {

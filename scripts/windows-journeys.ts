@@ -22,6 +22,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 /** The update check's journey, which its own job runs on its own installers. */
 const UPDATE_JOURNEY = "windows-update";
 
+/**
+ * Journeys that run only when a request names them: a diagnostic of a window no source journey can
+ * see, which a batch's whole check leaves out.
+ */
+export const DIAGNOSTIC_JOURNEYS: readonly string[] = ["settings-window-windows"];
+
 /** The journeys the check job runs, by name, from the files under tests/windows. */
 export function checkJourneys(root = ROOT): string[] {
   return readdirSync(join(root, "tests/windows"))
@@ -52,7 +58,9 @@ export function chosenJourneys(asked: string, known: readonly string[]): string[
 
 /** The check job's matrix: each journey `chosen` names, or every one when it names none. */
 export function checkJobs(chosen: readonly string[], known: readonly string[]): string[] {
-  return chosen.length === 0 ? [...known] : [...chosen];
+  return chosen.length === 0
+    ? known.filter((name) => !DIAGNOSTIC_JOURNEYS.includes(name))
+    : [...chosen];
 }
 
 function main(): void {

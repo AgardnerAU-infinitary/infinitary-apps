@@ -32,6 +32,12 @@ test("the Settings window closes when this Mac's control of the shown first mate
   await expect.poll(() => document.querySelector("[data-settings-tabs]") !== null).toBe(true);
   expect(bridge.requests("inf:settings-window:close")).toHaveLength(0);
 
+  // Losing contact alone is a dropped link, not a revoked control: the window stays.
+  bridge.push("inf:devices:this-mac", { ...VIEW, contact: "lost" });
+  await new Promise((done) => setTimeout(done, 300));
+  expect(document.querySelector("[data-settings-tabs]")).not.toBeNull();
+  expect(bridge.requests("inf:settings-window:close")).toHaveLength(0);
+
   bridge.push("inf:devices:this-mac", { ...VIEW, contact: "lost", controlOff: true });
   await expect.poll(() => bridge.requests("inf:settings-window:close").length).toBe(1);
 });

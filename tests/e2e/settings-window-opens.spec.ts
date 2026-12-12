@@ -1,11 +1,16 @@
-import { expect, test } from "@playwright/test";
+import { type ElectronApplication, expect, test } from "@playwright/test";
 import { HOST_CARD_PRIORITY } from "../../src/core/orchestrator/hostCards";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
-import { selectedTab, settingsWindowCount, settingsWindowOf } from "./settingsWindow";
+import {
+  closeSettingsWindow,
+  selectedTab,
+  settingsWindowCount,
+  settingsWindowOf,
+} from "./settingsWindow";
 import { showCard, shownCard } from "./stack";
 
 /**
@@ -15,6 +20,56 @@ import { showCard, shownCard } from "./stack";
  * own error line and leaves the card ready.
  */
 const REFUSED_TITLE = "Open a section this home does not offer";
+const DEVICES_TITLE = "Open the devices section";
+
+/**
+ * Holds the Settings window's next document load at the network layer, so an open made while the
+ * window is loading meets a page that has not read its place yet. `release` lets the load go.
+ */
+async function holdSettingsLoads(app: ElectronApplication, mainId: number) {
+  await app.evaluate(({ session }, main) => {
+    const g = globalThis as unknown as {
+      __held: Array<(answer: object) => void>;
+      __holding: boolean;
+    };
+    g.__held = [];
+    g.__holding = true;
+    session.defaultSession.webRequest.onBeforeRequest(
+      { urls: ["file://*/*"] },
+      (details, callback) => {
+        if (g.__holding && details.resourceType === "mainFrame" && details.webContentsId !== main)
+          g.__held.push(callback);
+        else callback({});
+      },
+    );
+  }, mainId);
+  return {
+    held: () => app.evaluate(() => (globalThis as unknown as { __held: unknown[] }).__held.length),
+    release: () =>
+      app.evaluate(({ session }) => {
+        const g = globalThis as unknown as {
+          __held: Array<(answer: object) => void>;
+          __holding: boolean;
+        };
+        g.__holding = false;
+        for (const callback of g.__held.splice(0)) callback({});
+        session.defaultSession.webRequest.onBeforeRequest(null);
+      }),
+  };
+}
+
+/** The main window's web contents id, which a held load must leave alone. */
+function mainWebContentsId(app: ElectronApplication): Promise<number> {
+  return app.evaluate(async ({ BrowserWindow }) => {
+    for (const win of BrowserWindow.getAllWindows()) {
+      const own = await win.webContents
+        .executeJavaScript('document.documentElement.hasAttribute("data-settings-window")')
+        .catch(() => true);
+      if (!own) return win.webContents.id;
+    }
+    return -1;
+  });
+}
 
 test("overlapping opens end at the newer place, an open that meets a reload settles, and a refused card open keeps its card ready", async () => {
   const userDataDir = scratchDir("settings-window-opens-");
@@ -38,6 +93,24 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
       status: "ready",
       createdAt: Date.now(),
     });
+    new CardStore(db).upsert({
+      id: "devices-open",
+      author: "host",
+      priority: HOST_CARD_PRIORITY,
+      title: DEVICES_TITLE,
+      meta: "Devices",
+      body: "<p>Open Devices in Settings.</p>",
+      actions: [
+        {
+          id: "open-devices",
+          label: "Open devices",
+          variant: "primary",
+          effect: { kind: "open", target: "settings", section: "devices" },
+        },
+      ],
+      status: "ready",
+      createdAt: Date.now() + 1,
+    });
   } finally {
     db.close();
   }
@@ -45,14 +118,19 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
   try {
     const { app, page } = launched;
 
-    await test.step("two opens made before the first read leave one window at the newer place, and neither fails", async () => {
-      const answers = await page.evaluate(() =>
+    await test.step("two opens made while the window is still loading leave one window at the newer place, and neither fails", async () => {
+      const gate = await holdSettingsLoads(app, await mainWebContentsId(app));
+      const answers = page.evaluate(() =>
         Promise.allSettled([
           window.infinitary.settingsWindow.open({ settingsSection: "devices" }),
           window.infinitary.settingsWindow.open({ settingsSection: "automation" }),
         ]).then((all) => all.map((one) => one.status)),
       );
-      expect(answers).toEqual(["fulfilled", "fulfilled"]);
+      // Both opens are made against a page that has not loaded, so neither has been read.
+      await expect.poll(() => gate.held()).toBeGreaterThan(0);
+      expect(await settingsWindowCount(app)).toBe(0);
+      await gate.release();
+      expect(await answers).toEqual(["fulfilled", "fulfilled"]);
       const settings = await settingsWindowOf(app);
       await expect.poll(() => selectedTab(settings)).toBe("automation");
       expect(await settingsWindowCount(app)).toBe(1);
@@ -92,6 +170,50 @@ test("overlapping opens end at the newer place, an open that meets a reload sett
         .evaluate(() => window.infinitary.settingsWindow.close())
         .catch(() => undefined);
       await expect.poll(() => settingsWindowCount(app)).toBe(0);
+    });
+
+    await test.step("a card's open pressed while the window's page is held mid-reload draws its section or visibly refuses, and the card stays ready", async () => {
+      await page.evaluate(() =>
+        window.infinitary.settingsWindow.open({ settingsSection: "automation" }),
+      );
+      const settings = await settingsWindowOf(app);
+      await expect.poll(() => selectedTab(settings)).toBe("automation");
+      await showCard(page, DEVICES_TITLE);
+      const card = shownCard(page, DEVICES_TITLE);
+      const gate = await holdSettingsLoads(app, await mainWebContentsId(app));
+      const issued = Date.now();
+      await app.evaluate(async ({ BrowserWindow }) => {
+        for (const win of BrowserWindow.getAllWindows()) {
+          const own = await win.webContents
+            .executeJavaScript('document.documentElement.hasAttribute("data-settings-window")')
+            .catch(() => false);
+          if (own) win.webContents.reload();
+        }
+      });
+      await expect.poll(() => gate.held()).toBeGreaterThan(0);
+      await card.getByRole("button", { name: "Open devices", exact: true }).click();
+      await gate.release();
+      const failed = card.getByText(m.cardSettingsWindowFailed());
+      await expect
+        .poll(
+          async () => {
+            if (await failed.isVisible()) return "refused";
+            if ((await settingsWindowCount(app)) !== 1) return "pending";
+            return (await selectedTab(await settingsWindowOf(app))) === "devices"
+              ? "drawn"
+              : "pending";
+          },
+          { timeout: 30_000 },
+        )
+        .not.toBe("pending");
+      const outcome = (await failed.isVisible()) ? "refused" : "drawn";
+      test.info().annotations.push({
+        type: "card-press-held-reload",
+        description: `outcome=${outcome} settledAfterMs=${Date.now() - issued}`,
+      });
+      const cards = await page.evaluate(() => window.infinitary.cards.list());
+      expect(cards.find((each) => each.id === "devices-open")?.status).toBe("ready");
+      await closeSettingsWindow(app, await settingsWindowOf(app));
     });
 
     await test.step("a card's open the window refuses while the page reloads still says so on the card", async () => {

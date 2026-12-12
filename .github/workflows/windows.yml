@@ -714,15 +714,24 @@ jobs:
         env:
           INFINITARY_INSTALLED_EVIDENCE: ${{ runner.temp }}/windows-overlay-evidence
         run: pnpm exec playwright test --config playwright.windows.config.ts tests/windows/card-overlay-windows.spec.ts
+      # The Settings window's own native checks (docs/settings-window.md;
+      # tests/windows/settings-window-windows.spec.ts): a diagnostic a request
+      # names, never part of a batch's whole check (scripts/windows-journeys.ts).
+      - name: Check the Settings window
+        if: ${{ matrix.journey == 'settings-window-windows' }}
+        env:
+          INFINITARY_INSTALLED_EVIDENCE: ${{ runner.temp }}/windows-settings-evidence
+        run: pnpm exec playwright test --config playwright.windows.config.ts tests/windows/settings-window-windows.spec.ts
       # Kept even when the job's timeout cancels it, so a hang leaves its
       # pictures and trace.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ always() }}
         with:
-          name: ${{ format('windows-evidence-{0}round-{1}', matrix.journey == 'card-overlay-windows' && 'card-overlay-' || '', matrix.round) }}
+          name: ${{ format('windows-evidence-{0}round-{1}', matrix.journey == 'card-overlay-windows' && 'card-overlay-' || matrix.journey == 'settings-window-windows' && 'settings-window-' || '', matrix.round) }}
           path: |
             ${{ runner.temp }}/windows-evidence
             ${{ runner.temp }}/windows-overlay-evidence
+            ${{ runner.temp }}/windows-settings-evidence
             test-results/windows
           if-no-files-found: ignore
           retention-days: 7

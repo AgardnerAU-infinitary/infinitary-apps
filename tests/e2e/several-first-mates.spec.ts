@@ -11,7 +11,14 @@ import { say } from "./claudeSeat";
 import { openDevices } from "./deviceFixtures";
 import { launchApp } from "./launch";
 import { ANSWER_PROMPT_MARKER, MOCK_ANSWER_TITLE, startMockProvider } from "./mockProvider";
-import { settingsWindowCount, settingsWindowOf } from "./settingsWindow";
+import {
+  holdsDocumentStamp,
+  selectedTab,
+  settingsWindowCount,
+  settingsWindowId,
+  settingsWindowOf,
+  stampSettingsDocument,
+} from "./settingsWindow";
 import { shownCard } from "./stack";
 import { pressWindowKey, untilWindowCommands } from "./windowKeys";
 
@@ -166,6 +173,8 @@ test("keeps its own first mate beside another computer's, switches by the top li
         "aria-selected",
         "true",
       );
+      const windowBefore = await settingsWindowId(mini.app);
+      await stampSettingsDocument(before);
       // The switch is made from the window's own first-mate row, as a person there would.
       await before
         .getByRole("button", { name: m.settingsFirstMatesSwitchNamed({ name: "Mac mini" }) })
@@ -175,10 +184,11 @@ test("keeps its own first mate beside another computer's, switches by the top li
       // replay the Devices place it was left at.
       await expect.poll(() => settingsWindowCount(mini.app), { timeout: 30_000 }).toBe(1);
       const after = await settingsWindowOf(mini.app);
-      await expect(after.getByRole("tab", { name: "Devices", exact: true })).not.toHaveAttribute(
-        "aria-selected",
-        "true",
-      );
+      // The same native window holds a new document, and it is at the start section.
+      expect(await settingsWindowId(mini.app)).toBe(windowBefore);
+      await expect.poll(() => holdsDocumentStamp(after)).toBe(false);
+      await expect.poll(() => selectedTab(after)).not.toBe("devices");
+      await expect(after.getByRole("tab", { selected: true })).toBeVisible();
       await after.evaluate(() => window.infinitary.settingsWindow.close()).catch(() => undefined);
       await expect.poll(() => settingsWindowCount(mini.app)).toBe(0);
       await pick(mini.app, page, "MacBook Pro");
@@ -264,17 +274,19 @@ test("keeps its own first mate beside another computer's, switches by the top li
       await page.evaluate(() =>
         window.infinitary.settingsWindow.open({ settingsSection: "devices" }),
       );
-      await settingsWindowOf(mini.app);
+      const beforeRemoval = await settingsWindowOf(mini.app);
+      await expect.poll(() => selectedTab(beforeRemoval)).toBe("devices");
+      const removedWindow = await settingsWindowId(mini.app);
+      await stampSettingsDocument(beforeRemoval);
       const [device] = await pro.page.evaluate(() => window.infinitary.devices.list());
       await pro.page.evaluate((id) => window.infinitary.devices.remove(id), device?.id ?? "");
       await expect(page.locator("[data-first-mate-switcher]")).toHaveCount(0, { timeout: 30_000 });
       await expect(shownCard(page, "Paint the boathouse")).toBeVisible({ timeout: 30_000 });
       await expect.poll(() => settingsWindowCount(mini.app), { timeout: 30_000 }).toBe(1);
       const after = await settingsWindowOf(mini.app);
-      await expect(after.getByRole("tab", { name: "Devices", exact: true })).not.toHaveAttribute(
-        "aria-selected",
-        "true",
-      );
+      expect(await settingsWindowId(mini.app)).toBe(removedWindow);
+      await expect.poll(() => holdsDocumentStamp(after)).toBe(false);
+      await expect.poll(() => selectedTab(after)).not.toBe("devices");
       await after.evaluate(() => window.infinitary.settingsWindow.close()).catch(() => undefined);
       await expect.poll(() => settingsWindowCount(mini.app)).toBe(0);
     });

@@ -40,3 +40,33 @@ export async function closeSettingsWindow(app: ElectronApplication, page: Page):
 export async function selectedTab(page: Page): Promise<string | null> {
   return page.locator("[data-settings-section]").first().getAttribute("data-settings-section");
 }
+
+/** The native id of the Settings window's BrowserWindow, or null when none is open. */
+export function settingsWindowId(app: ElectronApplication): Promise<number | null> {
+  return app.evaluate(async ({ BrowserWindow }) => {
+    for (const win of BrowserWindow.getAllWindows()) {
+      const own = await win.webContents
+        .executeJavaScript('document.documentElement.hasAttribute("data-settings-window")')
+        .catch(() => false);
+      if (own) return win.id;
+    }
+    return null;
+  });
+}
+
+/**
+ * Marks the Settings page's current document. A page that starts over (a first-mate switch or
+ * removal) is a new document, so the mark is gone from it while the native window stays.
+ */
+export async function stampSettingsDocument(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    (window as unknown as { __documentStamp?: boolean }).__documentStamp = true;
+  });
+}
+
+/** Whether the page still holds the mark `stampSettingsDocument` set, so it is the same document. */
+export function holdsDocumentStamp(page: Page): Promise<boolean> {
+  return page
+    .evaluate(() => (window as unknown as { __documentStamp?: boolean }).__documentStamp === true)
+    .catch(() => false);
+}
