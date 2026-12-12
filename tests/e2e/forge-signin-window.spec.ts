@@ -51,7 +51,7 @@ test("a first mate's sign-in card pressed on the desktop starts no sign-in; the 
               id: "sign-in",
               label,
               default: true,
-              effect: { kind: "open", target: "projects", signIn: "github.com" },
+              effect: { kind: "open", target: "projects", sign_in: "github.com" },
             },
           ],
         },

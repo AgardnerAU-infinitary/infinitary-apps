@@ -17,7 +17,7 @@ import { heroShot } from "./pictures";
 import { seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
 import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
-import { REFUSAL, refuseNext, settingRow, settingsSection } from "./settings";
+import { refuseNext, settingRow, settingsSection } from "./settings";
 import { closeSettingsWindow, settingsWindowCount, settingsWindowOf } from "./settingsWindow";
 import { showCard, shownCard } from "./stack";
 import {
@@ -187,7 +187,8 @@ test("a card's Settings button opens one Settings window beside the card, which 
       id: FIXTURE_CREW.id,
       title: FIXTURE_CREW.title,
       status: "cancelled",
-      createdAt: 1_790_000_000_000,
+      // Newer than every task the run itself records, so the list draws its row at the top.
+      createdAt: Date.now() + 86_400_000,
       prompt: "Kept brief zq",
     });
     seedProject(db, {
@@ -717,7 +718,7 @@ test("a card's Settings button opens one Settings window beside the card, which 
       await refuseNext(app, "inf:browser:private-sites:add");
       await field.fill("*.refused.example.com");
       await pressKey(field, "Enter");
-      await expect(sites.getByText(REFUSAL)).toBeVisible();
+      await expect(sites.locator("[data-private-sites-error]").first()).toBeVisible();
       await held();
       await expect(field).toHaveValue("*.refused.example.com");
       await expect(sites.locator('[data-private-site*="refused.example.com"]')).toHaveCount(0);
