@@ -265,7 +265,6 @@ test("the list's N new badge walks the new rows by click, scrolling each into vi
     await expect(unread).toHaveCount(many.length);
     await expect(badge).toHaveCount(0);
 
-    // The stack's badge still walks to a card in turn.
     await viewSwitch(page, "stack").click();
     await expect(shownCard(page, many.at(-1)?.title ?? "")).toBeVisible();
     await expect(badge).toBeVisible();
