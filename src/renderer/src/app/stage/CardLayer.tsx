@@ -1245,10 +1245,10 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     if (dir === 1) nextCard();
     else prevCard();
   };
-  // "N new" is a jump: the stage crossfades and the number changes at once.
   const showNew = () => {
     // The resting list walks its own new rows: it lights each, opens none.
     if (listing) return walkListNew();
+    // In the stack "N new" is a jump: the stage crossfades and the number changes at once.
     const to = newCardIndex(shown, unreadIndex, unreadCardIds, newPass);
     const entry = shown[to];
     if (!entry) return;
