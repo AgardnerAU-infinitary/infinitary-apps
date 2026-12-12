@@ -15119,6 +15119,29 @@
                                     "warning",
                                     "critical"
                                   ]
+                                },
+                                "wslMachine": {
+                                  "type": "object",
+                                  "properties": {
+                                    "residentBytes": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "totalBytes": {
+                                      "type": "integer",
+                                      "exclusiveMinimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "availableBytes": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "required": [
+                                    "residentBytes"
+                                  ]
                                 }
                               },
                               "required": [
@@ -80333,6 +80356,29 @@
                                         "normal",
                                         "warning",
                                         "critical"
+                                      ]
+                                    },
+                                    "wslMachine": {
+                                      "type": "object",
+                                      "properties": {
+                                        "residentBytes": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "totalBytes": {
+                                          "type": "integer",
+                                          "exclusiveMinimum": 0,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "availableBytes": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991
+                                        }
+                                      },
+                                      "required": [
+                                        "residentBytes"
                                       ]
                                     }
                                   },
@@ -169418,6 +169464,29 @@
                                     "warning",
                                     "critical"
                                   ]
+                                },
+                                "wslMachine": {
+                                  "type": "object",
+                                  "properties": {
+                                    "residentBytes": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "totalBytes": {
+                                      "type": "integer",
+                                      "exclusiveMinimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "availableBytes": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "required": [
+                                    "residentBytes"
+                                  ]
                                 }
                               },
                               "required": [
@@ -191459,6 +191528,29 @@
                         "normal",
                         "warning",
                         "critical"
+                      ]
+                    },
+                    "wslMachine": {
+                      "type": "object",
+                      "properties": {
+                        "residentBytes": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "totalBytes": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "availableBytes": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "residentBytes"
                       ]
                     }
                   },

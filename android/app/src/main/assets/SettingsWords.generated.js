@@ -22290,7 +22290,20 @@ ${events}` : prompt;
     inactiveBytes: bytes.optional(),
     speculativeBytes: bytes.optional(),
     /** Absent when macOS did not report a pressure level with this sample. */
-    memoryPressure: macMemoryPressureSchema.optional()
+    memoryPressure: macMemoryPressureSchema.optional(),
+    /**
+     * The one WSL 2 machine on a Windows reading. Absent when the table lists
+     * none or more than one, and its Linux figures are absent until this sample
+     * read them. An older home drops the field.
+     */
+    wslMachine: object({
+      /** Working set of the one `vmmemWSL` program, read in this sample. */
+      residentBytes: bytes,
+      /** Linux MemTotal. Present only together with `availableBytes`, and only from this sample. */
+      totalBytes: bytes.positive().optional(),
+      /** Linux MemAvailable. Present only together with `totalBytes`, and only from this sample. */
+      availableBytes: bytes.optional()
+    }).optional()
   });
   const pidSchema = number().int().min(2).max(2 ** 31 - 1);
   const fseventsdAutomaticSchema = object({

@@ -299,7 +299,9 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     runs: () => loadLine.snapshot().runs,
   });
   const resources = new ResourceSampler({
-    memory: options.resourceMemory,
+    ...(options.resourceMemory
+      ? { memory: () => options.resourceMemory?.({ lineHoldsRun: () => loadLine.active }) ?? null }
+      : {}),
     fseventsd: fileEventsFixture
       ? fseventsdFixture(fileEventsFixture)
       : isolatedResources

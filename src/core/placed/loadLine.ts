@@ -33,7 +33,7 @@ import { hostPlatform } from "../platform";
 import { ENDED_FILE, EndedRuns, type LineEnded, lineEndedOf } from "./loadEnded";
 import { type LoadJobs, loadGroupExists, stopLoadGroup } from "./loadGroup";
 import { addReading, compareInLine, type InLine, taskHoldings } from "./loadOrder";
-import { memoryUsedBytes } from "./memoryUsed";
+import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses, readReceiptProcess } from "./processResources";
 import { processRoots } from "./processRoots";
 import { nextQuietStretch, type QuietStretch } from "./quietStretch";
@@ -1232,7 +1232,8 @@ export class LoadLine {
    */
   private outsideUsed(): number | undefined {
     const current = this.observation();
-    if (!current || !this.memoryMeasured) return undefined;
+    // A baseline taken before Linux's figures arrive would keep the WSL machine's cache as used.
+    if (!current || !this.memoryMeasured || awaitsLinux(current.value.memory)) return undefined;
     const used = memoryUsedBytes(current.value.memory);
     if (used === undefined) return undefined;
     let resident = 0;

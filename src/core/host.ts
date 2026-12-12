@@ -1,6 +1,6 @@
 import type { KeymapSnapshot } from "@shared/keymap";
 import type { FrameLibPins } from "@shared/plugins/frameLib";
-import type { ResourceMemory } from "@shared/resources";
+import type { ResourceMemory, ResourceMemoryGate } from "@shared/resources";
 import type { TaskBrowserInput } from "@shared/taskBrowser";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import type { VoiceDownloadProgress } from "@shared/voice";
@@ -796,8 +796,12 @@ export type HostCapabilities = {
    * is refused.
    */
   readonly typefaceProbe?: TypefaceProbe;
-  /** Physical memory facts in bytes; absent or unreadable is unknown, never zero. A Mac read awaits the system. */
-  readonly resourceMemory?: () => Promise<ResourceMemory | null>;
+  /**
+   * Physical memory facts in bytes; absent or unreadable is unknown, never zero.
+   * A Mac read awaits the system. On Windows, `gate` is this computer's heavy-run
+   * line: the WSL 2 machine is read inside only while it holds a run.
+   */
+  readonly resourceMemory?: (gate?: ResourceMemoryGate) => Promise<ResourceMemory | null>;
   /**
    * This process's physical footprint in bytes, compressed and swapped memory
    * included (docs/freeze-recorder.md, "The memory reading"); absent or null

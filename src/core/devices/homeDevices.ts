@@ -250,7 +250,9 @@ export async function startHomeDevices(options: {
   const computerResources = new ComputerResources({
     work: workDevices,
     local: new ResourceSampler({
-      memory: host.resourceMemory,
+      ...(host.resourceMemory
+        ? { memory: () => host.resourceMemory?.({ lineHoldsRun: () => loadLine.active }) ?? null }
+        : {}),
       fseventsd: standIns.fseventsdFixture
         ? fseventsdFixture(standIns.fseventsdFixture)
         : standIns.isolatedResources

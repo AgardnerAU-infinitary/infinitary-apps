@@ -124,6 +124,9 @@ So the line remembers, when it first sees each run running with a readable proce
 Runs take that credit newest first, each only from growth since its own start that newer runs did not take, so no growth is credited twice; without a process table there is no credit.
 Growth from programs outside the line can be taken for a run's declared memory, but never beyond the declarations of the runs running.
 This memory starts again at a restart: a restored run's credit counts from its first reading after it.
+On Windows, a WSL 2 machine's file cache sits in its `vmmemWSL` program's working set, which Windows' available memory counts as used, so a run working inside WSL would count its memory once in that figure and again in its declaration.
+So while the line holds a run, the one memory figure (`memoryUsedBytes`) counts as available the part of that working set beyond what Linux inside uses, up to Linux's own available memory and never past installed memory; a run's real use then shows up as growth in Linux's used memory, which the growth credit above counts once.
+A reading that has the machine's working set but not yet Linux's figures, such as the first one after the line fills, takes no baseline and gives no credit, so a baseline never keeps the machine's cache as used; growth before the first reading with Linux's figures is not credited.
 This is admission accounting, not a prediction or a promise of physical isolation.
 Waiting runs start by their task's priority, then the run whose task holds the least memory, then in arrival order (INF-10591, INF-11418): 0 urgent, 1 high, 2 normal, 3 low, as the task record keeps it ([Task graph](task-graph.md)).
 A task holds, for each of its running runs, the larger of the run's declaration and the 90th percentile of the resident memory readings the line took since the run started, and nothing for a run whose program exited (INF-11418, the captain's "P90 of all memory usage reads so far").
@@ -379,6 +382,11 @@ The process table, birth stamps (`win:` and the creation time in 100-nanosecond 
 Windows keeps a program's parent number after the parent ends and may give that number to a newer program, so a parent missing from the table or born after its child reads as no parent.
 The leader is started by an exec that Git Bash makes a new Windows program, so it reads as having no parent; the wrapper names its caller instead, the outer wrapper's Windows number from `/proc/$PPID/winpid`, as `claim --caller`.
 The app takes a named caller only for a leader with no parent it can read, records it with its birth stamp, and takes the waiting run out of the line when that program ends, as it does on Mac and Linux.
+
+The memory reading (`readResourceMemory` in `src/main/host/resourceMemory.ts`) finds the WSL 2 machine by name in the same system process table, as the one program called `vmmemWSL`; none or more than one, such as another account's machine, gives no machine figures, and the older inbox WSL's shared `vmmem` is left as it was.
+Only while this computer's line holds a run, waiting or running, does it read Linux's `MemTotal` and `MemAvailable` inside the machine: `wsl.exe --list --running --quiet`, then `wsl.exe --distribution <first listed> --exec cat /proc/meminfo`, each within one second, started with the sample so it adds no time.
+It never calls `wsl.exe` while the line is empty, so an idle machine stops after WSL's own idle timeout as it would without the app, and it reads only a distribution that is already running, so it never starts WSL.
+A failed or slow read, or a `MemTotal` not below installed memory (a WSL 1 distribution reads Windows' own memory), leaves Linux's figures out and the reading counts as before.
 
 ## The journal
 

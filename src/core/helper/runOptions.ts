@@ -4,7 +4,7 @@ import type { MachineLoginOutcome } from "@shared/accounts";
 import type { BuildIdentity } from "@shared/buildIdentity";
 import type { DeviceGrant, HomeFirewall } from "@shared/devices";
 import type { WorkInvokeChannel } from "@shared/ipc";
-import type { ResourceMemory } from "@shared/resources";
+import type { ResourceMemory, ResourceMemoryGate } from "@shared/resources";
 import type { CopyOrderChannel } from "@shared/standbyPeers";
 import type { SystemPackageKind } from "@shared/workUpdate";
 import type { WebSocket } from "ws";
@@ -89,7 +89,7 @@ export type StartHelperOptions = {
   /** This computer's loader for a preview's project font; absent, a card naming one is refused here. */
   typefaceProbe?: TypefaceProbe;
   /** Host memory observations, independent of accounts and conversations. */
-  resourceMemory?: () => Promise<ResourceMemory | null>;
+  resourceMemory?: (gate?: ResourceMemoryGate) => Promise<ResourceMemory | null>;
   /**
    * This computer's browser engine and command process, which its tasks'
    * own browsers run on (docs/task-browser.md, "On another computer");
