@@ -421,6 +421,18 @@ describe("why a window command cannot run now", () => {
     expect(commandRefusal("cards.next-new", undrawn, CLEAR)).toBeNull();
   });
 
+  // INA-131: on the resting list the key and command search follow the list's own walk, as its badge does.
+  it("offers the next new card on the resting list by the list's own walk, not the stack's pass", () => {
+    const keys = HOME.cards.map(newKey);
+    const list = { ...HOME, cardView: "list" as const, listOpen: false, unreadCardIds: ["a", "b"] };
+    const stackSpent = { ...list, newPass: { passed: keys, drawn: keys, returned: [] } };
+    expect(commandRefusal("cards.next-new", { ...stackSpent, listNewWalk: [] }, CLEAR)).toBeNull();
+    const walked = { ...list, listNewWalk: keys };
+    expect(commandRefusal("cards.next-new", walked, CLEAR)).toBe(
+      m.refuseEachNewCardWasAlreadyShown(),
+    );
+  });
+
   it("holds every shell command while the dictation key is picked, and all but its own while search is open", () => {
     const picking = { ...HOME, pickingDictationKey: true, view: "settings" as const };
     expect(commandRefusal("commands.search", picking, CLEAR)).toBe(

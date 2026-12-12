@@ -7,7 +7,7 @@ source:
   "#which-project-a-card-is-about":
     "18593b55bd1241fb"
   "#the-list":
-    "6e8cdc38b880b6d7"
+    "6bac26281732bcc1"
   "#side-by-side-on-a-wide-window":
     "2de24cc20d9b6468"
   "#notes-and-decisions":
@@ -86,7 +86,7 @@ Sobald du die Karte beantwortest oder beiseitelegst, kommt die Liste zurück, mi
 Unter dem Mauszeiger bietet eine Zeile **Beiseitelegen** an, und eine Notiz zusätzlich ihr eigenes Häkchen, sodass du sie erledigen kannst, ohne sie zu öffnen.
 Das Minus oben rechts in der Titelleiste der Liste legt alle Karten auf einmal beiseite, wie ⌥⇧⌘M (Ctrl+Alt+Shift+M unter Linux und Windows), und macht die Fenstermitte frei.
 Karten, die du beiseitegelegt hast, liegen zusammengeklappt am Ende der Liste.
-Solange eine Karte neu ist, führt **N neu** neben der Kartenzahl im Listenkopf durch die neuen Zeilen: Jeder Druck oder ⌥⇧⌘] (Strg+Alt+Umschalt+] unter Linux und Windows) wählt die nächste neue Zeile in Listenreihenfolge und scrollt sie ins Bild, ohne sie zu öffnen oder als gelesen zu markieren. Nach der letzten verschwindet die Anzeige, die Punkte bleiben.
+Solange eine Karte neu ist, führt **N neu** neben der Kartenzahl unter der Liste durch die neuen Zeilen: Jeder Druck oder ⌥⇧⌘] (Strg+Alt+Umschalt+] unter Linux und Windows) wählt die nächste neue Zeile in Listenreihenfolge und scrollt sie ins Bild, ohne sie zu öffnen oder als gelesen zu markieren. Nach der letzten verschwindet die Anzeige, die Punkte bleiben.
 Drücke **Stapel**, um wieder eine Karte nach der anderen zu sehen; die App merkt sich deine Wahl.
 
 ## Nebeneinander in einem breiten Fenster {#side-by-side-on-a-wide-window}

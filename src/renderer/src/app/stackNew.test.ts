@@ -258,4 +258,15 @@ describe('"N new" in the list view', () => {
     expect(s.unreadCardIds).toEqual(unread);
     expect(s.newPass).toEqual(NO_NEW_PASS);
   });
+
+  it("starts after the lit row, then comes back to earlier new rows", () => {
+    useShellStore
+      .getState()
+      .applyCards([row("a", true), row("b", false), row("c", true), row("d", false)]);
+    useShellStore.setState({ cardView: "list", listOpen: false, cardIndex: 2 });
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(3);
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(1);
+  });
 });

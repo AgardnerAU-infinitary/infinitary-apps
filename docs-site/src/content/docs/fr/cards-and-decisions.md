@@ -7,7 +7,7 @@ source:
   "#which-project-a-card-is-about":
     "18593b55bd1241fb"
   "#the-list":
-    "6e8cdc38b880b6d7"
+    "6bac26281732bcc1"
   "#side-by-side-on-a-wide-window":
     "2de24cc20d9b6468"
   "#notes-and-decisions":
@@ -86,7 +86,7 @@ Une fois la carte répondue ou mise de côté, la liste revient avec la carte su
 Sous le pointeur, une ligne propose **Mettre de côté**, et une note propose aussi sa propre coche, pour la traiter sans l’ouvrir.
 Le moins en haut à droite de la barre de titre de la liste met toutes les cartes de côté d’un coup, comme ⌥⇧⌘M (Ctrl+Alt+Shift+M sous Linux et Windows), pour libérer le milieu de la fenêtre.
 Les cartes mises de côté sont repliées en bas de la liste.
-Tant qu'une carte est nouvelle, **N nouvelles** à côté du nombre de cartes dans l'en-tête de la liste parcourt les lignes nouvelles : chaque appui, ou ⌥⇧⌘] (Ctrl+Alt+Maj+] sous Linux et Windows), sélectionne la ligne nouvelle suivante dans l'ordre de la liste et la fait défiler dans la vue, sans l'ouvrir ni la marquer comme lue. Après la dernière, le badge disparaît et les points restent.
+Tant qu'une carte est nouvelle, **N nouvelles** à côté du nombre de cartes sous la liste parcourt les lignes nouvelles : chaque appui, ou ⌥⇧⌘] (Ctrl+Alt+Maj+] sous Linux et Windows), sélectionne la ligne nouvelle suivante dans l'ordre de la liste et la fait défiler dans la vue, sans l'ouvrir ni la marquer comme lue. Après la dernière, le badge disparaît et les points restent.
 Appuie sur **Pile** pour revenir à une carte à la fois ; l’app retient ton choix.
 
 ## Côte à côte dans une fenêtre large {#side-by-side-on-a-wide-window}
