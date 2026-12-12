@@ -13,6 +13,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { bodyIn, frameIn } from "./frames";
 import { launchApp } from "./launch";
 import { heroShot } from "./pictures";
+import { seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
 import { settingRow, settingsSection } from "./settings";
 import { closeSettingsWindow, settingsWindowCount, settingsWindowOf } from "./settingsWindow";
@@ -45,6 +46,7 @@ const OPEN_SIGN_IN_LABEL = "Sign in";
 const READ_PREFIX = 60;
 const FIXTURE_SITE = "wiki.fixture-zq.example";
 const FIXTURE_CREW = { id: "crew-zq", title: "Crew record zq" };
+const FIXTURE_PROJECT = "zq-ledger";
 const BOX_KEYS = ["x", "y", "width", "height"] as const;
 type Bounds = { x: number; y: number; width: number; height: number };
 
@@ -91,6 +93,15 @@ test("a card's Settings button opens one Settings window beside the card, which 
       status: "cancelled",
       createdAt: 1_790_000_000_000,
       prompt: "Kept brief zq",
+    });
+    seedProject(db, {
+      id: "repo-zq",
+      path: scratchDir("infinitary-settings-zq-"),
+      name: FIXTURE_PROJECT,
+      setupKind: "clone",
+      delivery: "local-only",
+      rigor: "quick",
+      addedAt: 1,
     });
     const store = new CardStore(db);
     store.upsert({
@@ -313,6 +324,7 @@ test("a card's Settings button opens one Settings window beside the card, which 
           await expect(section).not.toHaveText("");
           const read = (await section.innerText()).replace(/\s+/g, " ").trim();
           if (name === "Integrations") expect(read).toContain(FIXTURE_SITE);
+          if (name === "Projects") expect(read).toContain(FIXTURE_PROJECT);
           windowReads.set(name, read);
         }
         await expect(settings.locator("[data-settings-error], [data-section-error]")).toHaveCount(
@@ -450,6 +462,8 @@ test("a card's Settings button opens one Settings window beside the card, which 
         // The seeded value is asserted on its own here, not only by the two windows agreeing.
         if (name === "Integrations")
           await expect(page.getByRole("tabpanel")).toContainText(FIXTURE_SITE);
+        if (name === "Projects")
+          await expect(page.getByRole("tabpanel")).toContainText(FIXTURE_PROJECT);
         if (name === "Observe")
           await expect(
             bodyIn(page.getByRole("tabpanel")).locator(
@@ -603,7 +617,19 @@ test("a card's Settings button opens one Settings window beside the card, which 
       await expect(amount).toBeEnabled();
       await expect(amount).toHaveValue("77");
       await commandRefused(null);
-      await page.getByRole("tab", { name: "Integrations", exact: true }).click();
+
+      // An Automation edit made only by a button (Add a time) holds it too, and Discard lets go.
+      await page.getByRole("tab", { name: "Automation", exact: true }).click();
+      const automation = settingsSection(page, "automation");
+      await automation.locator("[data-automation-new]").click();
+      const sheet = automation.locator('[data-automation-sheet="new"]');
+      await sheet.locator("[data-automation-add-time]").click();
+      await held();
+      await sheet.locator("[data-automation-discard]").click();
+      await commandRefused(null);
+      await detach.click();
+      await settingsWindowOf(app);
+      await expect(mainSettings).toHaveCount(0);
 
       // Cancelling releases the same way, through the command.
       await closeSettingsWindow(app, await settingsWindowOf(app));

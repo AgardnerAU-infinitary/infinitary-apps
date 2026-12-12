@@ -37,13 +37,16 @@ export function CostLimitRow() {
       title={COST_LIMIT_WORDS.title}
       description={costLimitDescription(view)}
       control={
-        <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
+        <div
+          // The switch's own save counts too: the amount field is absent while one is pending.
+          data-settings-draft={(on && draft !== String(saved)) || save.saving ? "dirty" : "clean"}
+          style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}
+        >
           {on ? (
             <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <span style={{ color: "var(--fg-3)", fontSize: "var(--text-sm)" }}>$</span>
               <Input
                 aria-label={COST_LIMIT_WORDS.amountLabel}
-                data-settings-draft={draft !== String(saved) || save.saving ? "dirty" : "clean"}
                 type="number"
                 min={1}
                 step={1}

@@ -149,7 +149,8 @@ export function ProjectsTab() {
   const list = useRef<HTMLDivElement>(null);
   const pending = useRef(new Map<string, RepoPolicyPatch>());
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
-  const writing = useRef(new Set<string>());
+  // Writes in flight per project: a second save can start before the first is answered.
+  const writing = useRef(new Map<string, number>());
   // A policy edit shows at once but is saved after a short wait, and the host may refuse it; until
   // it is acknowledged (or refused and the list read again) it is an edit Settings must not move.
   const [unsaved, setUnsaved] = useState(false);
@@ -196,7 +197,7 @@ export function ProjectsTab() {
     if (!changes) return;
     const slice = new Map<string, RepoPolicyPatch>([[id, changes]]);
     pending.current.delete(id);
-    writing.current.add(id);
+    writing.current.set(id, (writing.current.get(id) ?? 0) + 1);
     noteUnsaved();
     void drainPendingPolicy(slice, (repoId, patch) =>
       window.infinitary.repos.configure(repoId, patch).then(
@@ -205,11 +206,22 @@ export function ProjectsTab() {
           return updated;
         },
         () => {
-          void window.infinitary.repos.list().then(setRepos);
+          // The read-back must not wipe an edit made since: what is still waiting to be saved is
+          // laid over the saved list again.
+          void window.infinitary.repos.list().then((list) =>
+            setRepos(
+              list.map((repo) => {
+                const waiting = pending.current.get(repo.id);
+                return waiting ? applyPatch(repo, waiting) : repo;
+              }),
+            ),
+          );
         },
       ),
     ).finally(() => {
-      writing.current.delete(id);
+      const left = (writing.current.get(id) ?? 1) - 1;
+      if (left > 0) writing.current.set(id, left);
+      else writing.current.delete(id);
       noteUnsaved();
     });
   };

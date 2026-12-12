@@ -93,6 +93,7 @@ export function GoogleClientSetup({
         tabIndex={-1}
         className="fm-integrations-notice"
         data-integration-setup="google"
+        data-settings-draft={filled || keeping ? "dirty" : "clean"}
         aria-labelledby={`${ids}-title`}
         onSubmit={(event) => void keep(event)}
       >

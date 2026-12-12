@@ -7,7 +7,7 @@ import { waitForFirstmateIdle } from "./crew";
 import { type GitHubStub, STUB_USER_CODE, startGitHubStub } from "./githubStub";
 import { type LaunchedApp, launchApp } from "./launch";
 import { promptInput } from "./prompt";
-import { served } from "./providerRequest";
+import { latestServedTurn, served } from "./providerRequest";
 import { closeSettingsWindow, settingsWindowOf } from "./settingsWindow";
 import { shownCard } from "./stack";
 
@@ -63,10 +63,21 @@ test("a first mate's sign-in card pressed on the desktop starts no sign-in; the 
   await expect.poll(answer.outcome, { timeout: 30_000 }).toMatchObject({ state: "closed" });
 
   const starts = () => stub.requests().filter((entry) => entry === "POST /login/device/code");
+  // A wake is a new first-mate turn: the first request of a turn, before any tool result, whose
+  // decoded input names the host and the card. Later requests of the same turn repeat its text.
   const wakes = () =>
-    mockProvider
-      .requestBodies()
-      .filter((raw) => raw.includes("the captain finished signing in to GitHub (github.com)"));
+    mockProvider.requestBodies().filter((raw) => {
+      const turn = latestServedTurn(raw);
+      return (
+        turn !== undefined &&
+        turn.toolResults.length === 0 &&
+        turn.segments.some(
+          (segment) =>
+            segment.body.includes("finished signing in to GitHub (github.com)") &&
+            segment.body.includes(`card "${title}"`),
+        )
+      );
+    });
   const card = shownCard(page, title);
   await expect(card).toBeVisible({ timeout: 30_000 });
   expect(starts()).toHaveLength(0);
@@ -87,6 +98,11 @@ test("a first mate's sign-in card pressed on the desktop starts no sign-in; the 
     timeout: 15_000,
   });
   expect(starts()).toHaveLength(1);
+  // Pressing the card's button again while the code is open only brings the window forward.
+  await card.getByRole("button", { name: label, exact: true }).click();
+  await expect(settings.locator("[data-code-step-code]")).toHaveText(STUB_USER_CODE);
+  expect(starts()).toHaveLength(1);
+  expect(wakes()).toHaveLength(0);
   stub.device.approve();
   await expect
     .poll(
@@ -101,7 +117,8 @@ test("a first mate's sign-in card pressed on the desktop starts no sign-in; the 
     )
     .toEqual([["github.com", "ok"]]);
   await expect.poll(() => wakes().length, { timeout: 30_000 }).toBe(1);
-  expect(wakes()[0]).toContain(`after choosing ${label} on card "${title}"`);
+  // No later turn repeats it.
+  await expect.poll(() => wakes().length).toBe(1);
   expect(starts()).toHaveLength(1);
   await closeSettingsWindow(app.app, settings);
 });
