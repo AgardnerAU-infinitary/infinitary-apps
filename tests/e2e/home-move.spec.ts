@@ -238,19 +238,19 @@ test("the captain moves the live first mate to a computer that runs work: the ol
   });
 
   await test.step("the old home opens as a window of the new home, and the work computer follows it", async () => {
-    const window = await launchApp({
+    const oldHome = await launchApp({
       userDataDir: proDir,
       env: MACBOOK,
     });
-    apps.push(window);
-    await expect(window.page.locator("[data-remote-control]")).toHaveAttribute(
+    apps.push(oldHome);
+    await expect(oldHome.page.locator("[data-remote-control]")).toHaveAttribute(
       "data-remote-control",
       "in-reach",
       { timeout: 90_000 },
     );
     await expect.poll(() => started.run.state().contact, { timeout: 90_000 }).toBe("in-reach");
-    await openDevices(window.page);
-    await expect(window.page.locator('[data-device-row="this-mac"]')).toContainText(
+    await openDevices(oldHome.page);
+    await expect(oldHome.page.locator('[data-device-row="this-mac"]')).toContainText(
       m.settingsDevicesLivesThere(),
     );
 
@@ -263,15 +263,15 @@ test("the captain moves the live first mate to a computer that runs work: the ol
         (device) => device.name === MACBOOK.INFINITARY_DEVICE_NAME,
       );
       if (!left) throw new Error("The new home does not list the old one.");
-      await window.page.evaluate(() =>
+      await oldHome.page.evaluate(() =>
         window.infinitary.settingsWindow.open({ settingsSection: "devices" }),
       );
-      await expect.poll(() => settingsWindowCount(window.app)).toBe(1);
+      await expect.poll(() => settingsWindowCount(oldHome.app)).toBe(1);
       await home.page.evaluate(
         (id) => window.infinitary.devices.setAbility(id, "control", false),
         left.id,
       );
-      await expect.poll(() => settingsWindowCount(window.app), { timeout: 60_000 }).toBe(0);
+      await expect.poll(() => settingsWindowCount(oldHome.app), { timeout: 60_000 }).toBe(0);
     });
   });
 });

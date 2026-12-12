@@ -5,6 +5,7 @@ import { openDatabase } from "../../src/core/storage/db";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
+import { settingsSection } from "./settings";
 import {
   closeSettingsWindow,
   selectedTab,
@@ -12,7 +13,6 @@ import {
   settingsWindowId,
   settingsWindowOf,
 } from "./settingsWindow";
-import { settingsSection } from "./settings";
 import { showCard, shownCard } from "./stack";
 import { pressWindowKey } from "./windowKeys";
 
