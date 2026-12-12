@@ -1,5 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
-import type { RepoPolicyPatch, RepoView } from "@shared/repos";
+import type { RepoMoveResult, RepoPolicyPatch, RepoView } from "@shared/repos";
 import type { ProjectView } from "@shared/tasks";
 import type { KeyboardEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -122,6 +122,41 @@ type OpenPage = { project: string | null; repo: string };
 
 function membersOf(entry: ProjectEntry): RepoView[] {
   return entry.kind === "several" ? entry.repos : [entry.repo];
+}
+
+/**
+ * The project list as a move leaves it, from the move's own answer, for when the lists cannot be
+ * read after it: the repository leaves every project holding it and joins the one it moved into
+ * (a project the list does not hold yet is added with just that repository).
+ */
+export function afterMove(
+  projects: readonly ProjectView[],
+  repo: RepoView,
+  moved: RepoMoveResult,
+): ProjectView[] {
+  const shape = { id: repo.id, name: repo.name, delivery: repo.delivery, autonomy: repo.autonomy };
+  const without = (one: ProjectView): ProjectView => {
+    const rest = (one.repos ?? (one.repo ? [one.repo] : [])).filter((r) => r.name !== repo.name);
+    return { ...one, repo: rest[0] ?? null, repos: rest };
+  };
+  const left = projects.map(without);
+  const into = left.find((one) => one.id === moved.project.id);
+  if (into) {
+    const held = into.repos ?? [];
+    return left.map((one) =>
+      one === into ? { ...one, repo: held[0] ?? shape, repos: [...held, shape] } : one,
+    );
+  }
+  return [
+    ...left,
+    {
+      ...moved.project,
+      repo: shape,
+      repos: [shape],
+      archived: false,
+      counts: { needsYou: 0, waitingOnYou: 0, open: 0, active: 0, doneRecent: 0 },
+    },
+  ];
 }
 
 /** The entry an open page shows, or null once it is gone (its last repository removed). */
@@ -270,7 +305,8 @@ export function ProjectsTab() {
   );
   // Eligible projects expose Automatic even before another computer is added.
   const computers = useWorkComputers();
-  const [runsOnError, setRunsOnError] = useState<{ id: string; message: string } | null>(null);
+  // Each repository's own refusal, so one repository's late answer never replaces another's.
+  const [runsOnErrors, setRunsOnErrors] = useState<Record<string, string>>({});
   const runsOnLatest = useRef(new Map<string, number>());
   const folder = useProjectsFolder();
   const folderPath = folder.value?.path ?? null;
@@ -396,7 +432,7 @@ export function ProjectsTab() {
     setPage(next);
     setAdding(false);
     setNotice(null);
-    setRunsOnError(null);
+    setRunsOnErrors({});
   };
 
   // A project or repository just added. Its project is read first, so the
@@ -436,7 +472,7 @@ export function ProjectsTab() {
   };
 
   const chooseRunsOn = (id: string, deviceId: string | null) => {
-    setRunsOnError(null);
+    setRunsOnErrors(({ [id]: _gone, ...rest }) => rest);
     const token = ++runsOnTokens.current;
     runsOnLatest.current.set(id, token);
     runsOnPending.current.set(id, [
@@ -461,10 +497,10 @@ export function ProjectsTab() {
         settle();
         // Only the newest choice for this repository says why it was refused.
         if (runsOnLatest.current.get(id) === token)
-          setRunsOnError({
-            id,
-            message: caught instanceof Error ? caught.message : String(caught),
-          });
+          setRunsOnErrors((current) => ({
+            ...current,
+            [id]: caught instanceof Error ? caught.message : String(caught),
+          }));
         show();
         void readAll().catch(() => undefined);
       },
@@ -564,7 +600,7 @@ export function ProjectsTab() {
         focusHold.current = null;
         setPage((current) => (current ? { ...current, repo: repoId } : current));
         setNotice(null);
-        setRunsOnError(null);
+        setRunsOnErrors({});
       },
       onAdding: (next) => {
         setAdding(next);
@@ -595,7 +631,14 @@ export function ProjectsTab() {
         };
         const settle = async () => {
           // A read a newer one took over reads again, so the page opens on lists read after the move.
-          for (let tries = 0; tries < 3; tries++) if (await readAll()) return;
+          for (let tries = 0; tries < 3; tries++) {
+            const read = await readAll().catch(() => null);
+            if (read?.projects) return;
+          }
+          // Unread, the move's own answer places the repository, so the page's heading, accounts and
+          // tags are the destination's.
+          const moving = acked.current.find((one) => one.id === repoId);
+          if (moving) setProjects((current) => afterMove(current, moving, moved));
         };
         void settle().then(arrive, arrive);
       },
@@ -617,7 +660,7 @@ export function ProjectsTab() {
           repos={repos}
           moveTargets={moveTargets(projects, repos, shown.entry.project?.id ?? null)}
           computersFor={computersFor}
-          runsOnError={runsOnError?.id === shown.chosen.id ? runsOnError.message : null}
+          runsOnError={runsOnErrors[shown.chosen.id] ?? null}
           actions={actions}
         />
       </div>

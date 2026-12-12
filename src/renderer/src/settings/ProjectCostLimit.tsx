@@ -15,7 +15,7 @@ export function ProjectCostLimit({
   onChange: (limit: CostLimit | null) => void;
 }) {
   const amount = limit && "usd" in limit ? limit.usd : COST_LIMIT_DEFAULT_USD;
-  const [draft, setDraft] = useSavedDraft(String(amount));
+  const [draft, setDraft] = useSavedDraft(String(amount), (d, v) => Number(d) === Number(v));
   const mode = !limit ? "follow" : "usd" in limit ? "amount" : "none";
   const commit = () => {
     const usd = Number(draft);

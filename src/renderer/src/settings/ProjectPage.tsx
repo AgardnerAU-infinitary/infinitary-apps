@@ -1124,7 +1124,7 @@ function WorkingBranchField({
 }) {
   const saved = repo.workingBranch ?? "";
   const branchFromFile = fromFile(repo, "workingBranch");
-  const [draft, setDraft] = useSavedDraft(saved);
+  const [draft, setDraft] = useSavedDraft(saved, (d, v) => d.trim() === v);
   const [invalid, setInvalid] = useState(false);
   const next = draft.trim();
   const changed = next !== saved;
@@ -1202,7 +1202,10 @@ function ContributorDisclosure({
   onPatch: (changes: RepoPolicyPatch) => void;
 }) {
   const line = contributorDisclosureLine(repo);
-  const [draft, setDraft] = useSavedDraft(line ?? DEFAULT_CONTRIBUTOR_DISCLOSURE);
+  const [draft, setDraft] = useSavedDraft(
+    line ?? DEFAULT_CONTRIBUTOR_DISCLOSURE,
+    (d, v) => d.trim() === v,
+  );
   const next = draft.trim();
   const changed = line !== undefined && next !== "" && next !== line;
   return (

@@ -1,8 +1,9 @@
 import { repoViewSchema } from "@shared/repos";
 import { projectViewSchema } from "@shared/tasks";
 import { describe, expect, it } from "vitest";
-import { drainPendingPolicy, pageEntry } from "./ProjectsTab";
+import { afterMove, drainPendingPolicy, pageEntry } from "./ProjectsTab";
 import { projectEntries } from "./projectGroups";
+import { draftAfterSaved } from "./useSavedDraft";
 
 describe("drainPendingPolicy", () => {
   it("sends every queued patch and empties the map", async () => {
@@ -90,5 +91,65 @@ describe("pageEntry after a repository move", () => {
     );
     const shown = pageEntry(fresh, { project: "proj-app", repo: "r-site" });
     expect([shown?.entry.project?.id, shown?.chosen.id]).toEqual(["proj-app", "r-site"]);
+  });
+});
+
+describe("afterMove", () => {
+  const view = (name: string) => ({ name, delivery: "direct-pr" as const, autonomy: false });
+  const proj = (id: string, names: string[]) =>
+    projectViewSchema.parse({
+      id,
+      key: id.toUpperCase(),
+      name: id,
+      repo: names[0] ? view(names[0]) : null,
+      repos: names.map(view),
+      archived: false,
+      counts: { needsYou: 0, waitingOnYou: 0, open: 0, active: 0, doneRecent: 0 },
+    });
+  const site = repoViewSchema.parse({
+    id: "r-site",
+    name: "website",
+    path: "/Users/sam/Projects/website",
+    setupKind: "clone",
+    kind: "project",
+    origin: "https://github.com/sam/website.git",
+    host: { kind: "github", name: null },
+    delivery: "direct-pr",
+    autonomy: false,
+    rigor: null,
+    runsOn: null,
+  });
+
+  it("moves the repository between the projects the list holds, so the page's project is the destination's", () => {
+    const next = afterMove([proj("site", ["website"]), proj("app", ["harbor"])], site, {
+      project: { id: "app", key: "APP", name: "app" },
+      repos: [{ id: "r-site", name: "website" }],
+      tasks: 0,
+    });
+    expect(next.map((one) => [one.id, one.repos?.map((r) => r.name)])).toEqual([
+      ["site", []],
+      ["app", ["harbor", "website"]],
+    ]);
+  });
+
+  it("adds a destination project the list does not hold yet", () => {
+    const next = afterMove([proj("site", ["website", "api"])], site, {
+      project: { id: "own", key: "OWN", name: "website" },
+      repos: [{ id: "r-site", name: "website" }],
+      tasks: 0,
+    });
+    expect(next.map((one) => [one.id, one.repos?.map((r) => r.name)])).toEqual([
+      ["site", ["api"]],
+      ["own", ["website"]],
+    ]);
+  });
+});
+
+describe("draftAfterSaved", () => {
+  it("follows a saved value the draft only differed from by trimming, keeps newer text", () => {
+    const trimmed = (draft: string, saved: string) => draft.trim() === saved;
+    expect(draftAfterSaved("  topic ", "topic", "", trimmed)).toBe("");
+    expect(draftAfterSaved("topic-2", "topic", "", trimmed)).toBe("topic-2");
+    expect(draftAfterSaved("50.0", "50", "20", (d, v) => Number(d) === Number(v))).toBe("20");
   });
 });
