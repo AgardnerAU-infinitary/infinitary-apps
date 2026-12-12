@@ -63,7 +63,9 @@ The crewmate relays the captain's words verbatim and declares it: `report`'s top
 Row 0a wakes the first mate on any backend, above an open decision card, a declared wait and every moving witness, because each of those would otherwise hold the report quiet; a relay whose card was withdrawn also wakes at row 6, but without the request on the wake.
 A relay is sorted when the report is made, not when the crewmate's turn ends (INF-3926's finding 2: a relay of the captain's decision waited an hour for its crewmate's turn to end, while another task built the opposite change; `CrewTurns.relayNow`).
 The report call records the row 0a sort and sends the same wake the turn's end would, while the turn goes on.
-That wake says the crewmate's turn goes on, and when no card of the crewmate's is on the captain's screen yet, that its card is still coming unless it declared a wait with no card up (`midTurn` on the facts; INF-7157: a relay made 20 seconds before its crewmate's card woke the first mate, which put the crewmate's finding on its own card ahead of the crewmate's).
+The `needs_firstmate` wake excludes a held self-merge story note from its on-screen card line.
+Its held-merge facts, including the way to ask first, also accompany a reminder of an unanswered request.
+That wake says the crewmate's turn goes on, and when no card of the crewmate's is on the captain's screen yet, that its card is still coming unless it declared a wait with no card up or the wake names a held merge note (`midTurn` on the facts; INF-7157: a relay made 20 seconds before its crewmate's card woke the first mate, which put the crewmate's finding on its own card ahead of the crewmate's).
 That wake carries the report's work wait, recovery ways and the stall they make, bounded by the same owner the record uses (`boundedRecoveryOf`), so a blocker report reaches the first mate once (INF-4497's finding 5: the relay went out without them and the turn's end sent the report again with them, a second turn with nothing new to do).
 The turn's end sends no second wake for that relay when nothing came after it: the same report, request, work wait and recovery ways, and no filing, withdrawal or check-back since; anything new wakes it again with the whole report.
 Wait or recovery facts too long for their band wake again at the turn's end, which names the file holding their full text.
@@ -113,6 +115,7 @@ So a builder's wait may name its reviewer's question card, by its full id or the
 The put-off witness and the report wake's list of the crewmate's cards still read only cards kept on the task.
 A wait that names a card of the crewmate's own that is already closed, while no card of its is open, drops the card and names none, and the receipt says so (INF-3060, `ReportIntake.ownOpenCard`); with a card of its open, or a name that is no card of its own, it is refused with the full id of each card it has open.
 Only a ready card lists the task under "waiting on you"; without one, its record shows the latest report as the reason it is paused (FI3-702, `docs/task-record.md`).
+The idle-stall wake names a held self-merge story separately, never as its note on screen.
 An undeclared note still holds nothing.
 The ladder still climbs past it, but what it sends names the newest note up on the task rather than claim no card is up (FI3-438): the nudge (`idleNoteNudgeText`) asks a crewmate whose outcome it is to declare its wait instead of posting it again, and the stall wake (`idle-stall` with `note`) tells the first mate the note is up and to steer it that way.
 The wait lasts until the crewmate's next turn starts (`TaskService.turns.clearDeclaration` in `beginTurn`): a choice, reply or steer starts one, and that turn's report declares it again if it still holds.

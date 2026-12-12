@@ -17,6 +17,7 @@ import {
   standingAuthorization,
   wakesFirstmate,
 } from "./mergeAuthorization";
+import { approvalOwner } from "./mergeIssuerWords";
 import { pinnedRequestRepo } from "./publicationRepo";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
 import type { SettleLocks } from "./settleLocks";
@@ -101,11 +102,11 @@ export class KeptMerge {
         const outcome = kept
           ? {
               ...result,
-              text: `${result.text}\n\n${keptNote(kept.wait, kept.head, placeOf(this.host.repos, record), currentCheckStatus(this.host.tasks.get(taskId)?.delivery), this.approvals.batchWarning(taskId, kept.wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(this.host.tasks.get(taskId)?.delivery)))}`,
+              text: `${result.text}\n\n${keptNote(kept.issuer, kept.wait, kept.head, placeOf(this.host.repos, record), currentCheckStatus(this.host.tasks.get(taskId)?.delivery), this.approvals.batchWarning(taskId, kept.wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(this.host.tasks.get(taskId)?.delivery)))}`,
             }
           : result;
         if (kept?.changed && unattended)
-          this.noteWait(taskId, record.title, kept.head, result, kept.wait);
+          this.noteWait(taskId, record.title, kept.head, result, kept.wait, kept.issuer);
         else if (kept?.changed) {
           this.settle.settleLine(
             taskId,
@@ -221,6 +222,7 @@ export class KeptMerge {
             ),
           },
           checked.wait,
+          authorization.issuer,
         );
       }
       return true;
@@ -260,7 +262,14 @@ export class KeptMerge {
     }
     if (result.contention) return false;
     if (result.ok) {
-      this.settle.reportOutcome(taskId, title, "merge-pr", undefined, result, undefined);
+      this.settle.reportOutcome(
+        taskId,
+        title,
+        "merge-pr",
+        undefined,
+        { ...result, issuer: authorization.issuer },
+        undefined,
+      );
       return true;
     }
     const kept = this.approvals.afterAttempt(taskId, authorization, result);
@@ -268,7 +277,7 @@ export class KeptMerge {
       if (result.stop !== "withdrawn") this.reportEnded(taskId, title, result);
       return true;
     }
-    if (kept.changed) this.noteWait(taskId, title, kept.head, result, kept.wait);
+    if (kept.changed) this.noteWait(taskId, title, kept.head, result, kept.wait, kept.issuer);
     return true;
   }
 
@@ -283,6 +292,7 @@ export class KeptMerge {
     head: string,
     result: SettleOutcome,
     wait: MergeWait,
+    issuer: MergeAuthorization["issuer"],
   ): void {
     this.host.tasks.note(taskId, `The kept merge did not run yet: ${result.text}`, {
       news: true,
@@ -298,7 +308,7 @@ export class KeptMerge {
     const sent = isRepairStop(wait) && this.host.keptStopped !== undefined;
     if (sent)
       this.host.keptStopped?.(taskId, {
-        facts: { kind: "kept-merge-stopped", wait, head, place, text: result.text },
+        facts: { kind: "kept-merge-stopped", issuer, wait, head, place, text: result.text },
         once: `kept-merge-stopped:${wait}:${head}`,
       });
     this.settle.settleLine(
@@ -316,10 +326,11 @@ export class KeptMerge {
       "merge-pr (kept)",
       {
         ...result,
-        text: `${result.text}\n\n${sent ? keptStopSentNote(head) : keptNote(wait, head, place, currentCheckStatus(record?.delivery), this.approvals.batchWarning(taskId, wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(this.host.tasks.get(taskId)?.delivery)))}`,
+        issuer,
+        text: `${result.text}\n\n${sent ? keptStopSentNote(head, issuer) : keptNote(issuer, wait, head, place, currentCheckStatus(record?.delivery), this.approvals.batchWarning(taskId, wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(record?.delivery)))}`,
       },
       [],
-      standingAuthorization(record?.delivery)?.issuer !== "autonomy",
+      issuer === "captain",
     );
   }
 
@@ -331,15 +342,15 @@ export class KeptMerge {
     const ended = this.host.tasks.get(taskId)?.delivery?.mergeAuthorization;
     if (ended?.status === "superseded") return;
     const reason = ended?.reason;
-    const whose = ended?.issuer === "autonomy" ? "The app's" : "The captain's";
+    const whose = approvalOwner(ended?.issuer, true);
     const text = `${whose} kept merge approval for "${title}" ended: ${reason ?? "it no longer stands"}. A new merge card is the way to merge it.`;
     this.settle.wakeOnSettle(
       taskId,
       title,
       "merge-pr (kept)",
-      { ok: false, text: result ? `${result.text}\n\n${text}` : text },
+      { ok: false, issuer: ended?.issuer, text: result ? `${result.text}\n\n${text}` : text },
       [],
-      ended?.issuer !== "autonomy",
+      ended?.issuer === "captain",
     );
   }
 
@@ -466,7 +477,14 @@ export class KeptMerge {
           authorization.issuer === "autonomy" ? "app" : "captain",
         );
         if (!result.continued)
-          this.settle.reportOutcome(taskId, title, "merge-pr", undefined, result, undefined);
+          this.settle.reportOutcome(
+            taskId,
+            title,
+            "merge-pr",
+            undefined,
+            { ...result, issuer: authorization.issuer },
+            undefined,
+          );
         return;
       }
       this.approvals.consumeStanding(taskId, mergedReceipt(pull));
@@ -485,7 +503,14 @@ export class KeptMerge {
         });
         const continued = { ok: true, text, continued: true, stillOpen };
         this.settle.finishContinued(taskId, undefined, continued);
-        this.settle.reportOutcome(taskId, title, "merge-pr", undefined, continued, undefined);
+        this.settle.reportOutcome(
+          taskId,
+          title,
+          "merge-pr",
+          undefined,
+          { ...continued, issuer: authorization?.issuer },
+          undefined,
+        );
         return;
       }
       await this.closing.closeTask(taskId, {
@@ -501,7 +526,7 @@ export class KeptMerge {
         title,
         "merge-pr",
         undefined,
-        { ok: true, text },
+        { ok: true, text, issuer: authorization?.issuer },
         undefined,
       );
     } finally {

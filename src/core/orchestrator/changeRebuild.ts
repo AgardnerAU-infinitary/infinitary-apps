@@ -10,6 +10,7 @@ import { currentCarefulApproval } from "./carefulRepair";
 import { type ChangeContext, numberLabel } from "./changeContext";
 import { checkedOutBranch } from "./changePublication";
 import { standingAuthorization } from "./mergeAuthorization";
+import { approvalOwner, type MergeIssuer } from "./mergeIssuerWords";
 
 // i18n-exempt: every answer below is served to the crewmate in check_change's answer, never shown to a person
 export const REBUILD_WORDS = {
@@ -34,8 +35,8 @@ export const REBUILD_WORDS = {
   /** Replaces a refusal's closing "Nothing moved." when the working copy's marks could not go back. */
   notRestored: (own: string, branch: string, why: string) =>
     `The task's record still names ${own}, but its working copy could not put the task's mark and remote back on ${own} from ${branch}: ${why} Until they are back, that working copy reads ${branch} as the task's branch: declare the rebuild again once the working copy can be reached, or report this to the first mate.`,
-  approved: (branch: string) =>
-    `Rebuild declaration refused: the captain's merge approval stands on ${branch}, and the move would leave it naming a branch that is no longer the task's. Deliver the approved version, or report the rebuild to the first mate, who can end the approval. Nothing moved.`,
+  approved: (branch: string, issuer: MergeIssuer | undefined) =>
+    `Rebuild declaration refused: ${approvalOwner(issuer)} merge approval stands on ${branch}, and the move would leave it naming a branch that is no longer the task's. Deliver the approved version, or report the rebuild to the first mate, who can end the approval. Nothing moved.`,
   moved: (from: string, head: string | undefined, to: string) =>
     `Moved this task's change from ${from} to ${to}. ${from} is not deleted${head ? `, and its tip ${head.slice(0, 12)} is kept on the task's record` : ""}. Readings, the merge card, the batch and the review now follow ${to}; its reading follows.`,
   timeline: (from: string, head: string | undefined, to: string) =>
@@ -106,8 +107,9 @@ export async function declareRebuild(
         : openOwn;
     if (ownRequest !== undefined)
       return REBUILD_WORDS.ownRequest(numberLabel(forge, ownRequest), own);
-    if (standingAuthorization(record.delivery) || currentCarefulApproval(record))
-      return REBUILD_WORDS.approved(own);
+    const approval = standingAuthorization(record.delivery);
+    if (approval || currentCarefulApproval(record))
+      return REBUILD_WORDS.approved(own, approval?.issuer);
     return undefined;
   };
   const before = refusal();

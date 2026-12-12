@@ -32,6 +32,7 @@ import {
   standingAuthorization,
   taskPull,
 } from "./mergeAuthorization";
+import { approvalOwner } from "./mergeIssuerWords";
 import { publicationRepo } from "./publicationRepo";
 import { readingBasesOf } from "./reviewCarry";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
@@ -691,7 +692,7 @@ export class KeptApproval {
     if (this.host.tasks.get(taskId)?.delivery?.mergeAuthorization?.queued?.length)
       this.locks.retryWhenFree(taskId);
     if (!TaskService.isClosed(record)) {
-      const whose = authorization.issuer === "autonomy" ? "The app's" : "The captain's";
+      const whose = approvalOwner(authorization.issuer, true);
       this.host.tasks.note(taskId, `${whose} kept merge approval ended: ${why}.`, {
         news: true,
         feed: options.feed ?? false,
@@ -879,6 +880,7 @@ export class KeptApproval {
     const guard: MergeGuard = {
       head,
       approval: authorization.id,
+      issuer: authorization.issuer,
       prNumber: authorization.target.prNumber,
       unattended,
       approvedAt: authorization.at,
@@ -920,7 +922,7 @@ export class KeptApproval {
         const now = standingAuthorization(record?.delivery);
         if (!record || TaskService.isClosed(record)) return "the task closed";
         if (now?.id !== authorization.id || now.generation !== authorization.generation) {
-          return "the captain's merge approval ended";
+          return `${approvalOwner(authorization.issuer)} merge approval ended`;
         }
         const identity = this.authorizationIdentity(record, now);
         if (identity) {
@@ -1017,7 +1019,9 @@ export class KeptApproval {
     taskId: string,
     authorization: MergeAuthorization,
     result: SettleOutcome,
-  ): { wait: MergeWait; head: string; changed: boolean } | undefined {
+  ):
+    | { wait: MergeWait; head: string; changed: boolean; issuer: MergeAuthorization["issuer"] }
+    | undefined {
     const record = this.host.tasks.get(taskId);
     const current = standingAuthorization(record?.delivery);
     if (
@@ -1081,7 +1085,7 @@ export class KeptApproval {
             : {}),
       },
     });
-    return { wait, head, changed };
+    return { wait, head, changed, issuer: authorization.issuer };
   }
 
   /**

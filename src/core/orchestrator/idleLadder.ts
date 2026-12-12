@@ -20,6 +20,7 @@ import {
   type UnstartedReview,
 } from "./carefulReview";
 import type { TaskRuntime } from "./crewRuntime";
+import type { HeldMergeFact } from "./heldMergeWake";
 import { crewHoldWays, idleStallWays } from "./holds";
 import { AccountHolds, type AccountServeability, type TaskAccount } from "./idleAccountHolds";
 import { idleCardFacts } from "./idleCardFacts";
@@ -152,6 +153,7 @@ export type IdleLadderHost = Pick<
   oldestBoundJob?: (taskId: string, now: number) => BoundJob | undefined;
   openCards(): Iterable<Card>;
   stackHold?(id: string): StackHold | undefined;
+  heldMerge?(record: TaskRecord): HeldMergeFact | undefined;
   /** A saved marked answer waits for explicit Done even after it was read. */
   answerNoteForTask?(taskId: string): Card | undefined;
   /** The task's open cards whose captain reply waits on their author, oldest first. */
@@ -280,6 +282,10 @@ export class IdleLadder {
     this.nextMove = new NextMove(host, STALL_WAKE_MS);
     this.steers = new DependencySteers(host, (record) => this.liveWaits(record));
     this.accountHolds = new AccountHolds(host);
+  }
+
+  heldMerge(record: TaskRecord | undefined): HeldMergeFact | undefined {
+    return record && this.host.heldMerge?.(record);
   }
 
   /**
@@ -1301,8 +1307,10 @@ export class IdleLadder {
     unstartedReview: UnstartedReview | undefined,
   ): TypedWake {
     const last = this.lastWords(record);
+    const heldMerge = this.heldMerge(record);
     const facts: WakeFacts = {
       kind: "idle-stall",
+      ...(heldMerge ? { heldMerge } : {}),
       task: { id: record.id, title: record.title },
       ...(runtime ? { crewmate: runtime.crewmate } : {}),
       key: record.key || record.id,
@@ -1313,7 +1321,7 @@ export class IdleLadder {
       ...(wait ? { wait } : {}),
       wakes,
       ...(last ? { last } : {}),
-      ...(note ? { note } : {}),
+      ...(note && note.id !== heldMerge?.heldNote ? { note } : {}),
       ...(unstartedReview ? { unstartedReview } : {}),
     };
     return { facts, ways: idleStallWays(record.id) };
@@ -1332,8 +1340,10 @@ export class IdleLadder {
     const ask = this.askOf(record);
     const last = this.lastWords(record);
     const builtOn = wakeBuiltOn(builtOnRows(this.host.tasks, record.id));
+    const heldMerge = ask && "request" in ask ? this.heldMerge(record) : undefined;
     const facts: WakeFacts = {
       kind: "idle-asked",
+      ...(heldMerge ? { heldMerge } : {}),
       task: { id: record.id, title: record.title },
       ...(runtime ? { crewmate: runtime.crewmate } : {}),
       key: record.key || record.id,

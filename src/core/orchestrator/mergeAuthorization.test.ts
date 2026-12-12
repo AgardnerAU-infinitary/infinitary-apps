@@ -169,7 +169,7 @@ describe("kept merge check words", () => {
     expect(keptFeedLine("queue", "GitHub")).toBe(
       "Waiting for the batch check: this version merges with your other approved changes, as one batch pull request. Your merge is kept. The app merges the batch after its checks pass.",
     );
-    expect(keptNote("queue", "feedbeef", "GitHub")).toContain(
+    expect(keptNote("captain", "queue", "feedbeef", "GitHub")).toContain(
       "feedbeef is in line for one batch pull request, as one commit of its own, and the host merges that pull request once its checks pass",
     );
   });
@@ -179,17 +179,19 @@ describe("kept merge check words", () => {
     expect(keptFeedLine("checks", "GitHub", "red")).toBe(
       "Your merge waits for a fix: its checks failed. A fix brings a new version with fresh checks: when it changed the work, its crewmate asks you again on a new card, unless the task merges on its own; otherwise your merge runs once they pass.",
     );
-    expect(keptNote("checks", "feedbeef", "GitHub", "red")).toContain(
+    expect(keptNote("captain", "checks", "feedbeef", "GitHub", "red")).toContain(
       "the checks failed and the merge waits for a fix",
     );
-    expect(keptNote("checks", "feedbeef", "GitHub", "red")).not.toContain("Merge anyway");
+    expect(keptNote("captain", "checks", "feedbeef", "GitHub", "red")).not.toContain(
+      "Merge anyway",
+    );
   });
 
   // INF-3208: a failed batch is what holds the kept approval, and no checks
   // override passes a batch, so the first mate offers no Merge anyway and
   // hears what clears it before the ordinary repair words.
   it("tells the first mate a failed batch takes a fix in a new version, never Merge anyway", () => {
-    const note = keptNote("checks", "feedbeef", "GitHub", "red", FAILED_BATCH_NOTE);
+    const note = keptNote("captain", "checks", "feedbeef", "GitHub", "red", FAILED_BATCH_NOTE);
     expect(note).toContain("the checks failed and the merge waits for a fix");
     expect(note).toContain(FAILED_BATCH_NOTE);
     expect(note.indexOf(FAILED_BATCH_NOTE)).toBeLessThan(note.indexOf("conflictRepair"));
@@ -199,7 +201,7 @@ describe("kept merge check words", () => {
     expect(keptFeedLine("checks", "GitHub")).toBe(
       "Your merge waits: the checks have not all passed. Your approval is kept. If a fix changes the work, its crewmate asks you again, unless the task merges on its own; otherwise the merge runs when its checks pass.",
     );
-    const note = keptNote("checks", "feedbeef", "GitHub");
+    const note = keptNote("captain", "checks", "feedbeef", "GitHub");
     expect(note).toContain("the host merges by itself once the gates pass");
     expect(note).toContain(
       "The crewmate reads missing results; the merge runs when its checks pass",
@@ -208,7 +210,9 @@ describe("kept merge check words", () => {
     expect(keptFeedLine("conflict", "GitHub")).toContain(
       "brought it up to date and its checks pass",
     );
-    expect(keptNote("conflict", "feedbeef", "GitHub")).toContain("read the current check facts");
+    expect(keptNote("captain", "conflict", "feedbeef", "GitHub")).toContain(
+      "read the current check facts",
+    );
   });
 });
 

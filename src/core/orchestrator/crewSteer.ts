@@ -912,9 +912,8 @@ export class CrewSteer {
     const recordMessage = (): number => {
       const mark = guidance ? this.core.settling.approvals.holdForGuidance(taskId) : undefined;
       if (mark !== undefined) {
-        const scope =
-          this.core.options.tasks.get(taskId)?.delivery?.mergeAuthorization?.guidance?.scope;
-        const marked = withGuidanceMark(body, mark, scope);
+        const approval = this.core.options.tasks.get(taskId)?.delivery?.mergeAuthorization;
+        const marked = withGuidanceMark(body, mark, approval?.guidance?.scope, approval?.issuer);
         message = renderWake(marked);
         durable = withPictures(marked);
       }

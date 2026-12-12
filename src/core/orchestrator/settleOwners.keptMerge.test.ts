@@ -344,6 +344,7 @@ describe("CrewSupervisor", () => {
       );
       expect(guidanceHold(approval)).toEqual({ setAside: 1 });
       const note = keptNote(
+        "captain",
         "guidance",
         APPROVED,
         "GitHub",

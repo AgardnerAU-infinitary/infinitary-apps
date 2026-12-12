@@ -54,8 +54,9 @@ import { armWatch, type WatchedCheck, type WatchedReading } from "./checkWatch";
 import { manualHoldWords } from "./deliveryWakes";
 import type { DraftReadiness } from "./draftReadiness";
 import type { MainBranchReading } from "./mainCheckWake";
-import { approvalClosesOn } from "./mergeAuthorization";
+import { closingApprovalOn } from "./mergeAuthorization";
 import { type MergedStory, mergedStoryOf } from "./mergedStory";
+import { approvalOwner, type MergeIssuer } from "./mergeIssuerWords";
 import { told as toldOfComments } from "./pullComments";
 import { observePullReview } from "./pullReviews";
 
@@ -537,7 +538,8 @@ export class ChangeChecks {
                   forge,
                   pull,
                   audience,
-                  approvalClosesOn(this.options.tasks.get(record.id)?.delivery, pull.number),
+                  closingApprovalOn(this.options.tasks.get(record.id)?.delivery, pull.number)
+                    ?.issuer,
                   mergedStoryOf(this.options.tasks, record.id, forge, branch, pull),
                 ),
             recorded: true,
@@ -1194,14 +1196,14 @@ function mergedWords(
   forge: Forge,
   pull: ForgePull,
   audience: Audience,
-  closes: boolean,
+  closes: MergeIssuer | undefined,
   story: MergedStory | undefined,
 ): string {
   const next =
     audience !== "crewmate"
       ? "Nothing is left to merge. Read the task's remaining work before closing it; a merged PR alone does not mean its work is complete."
       : closes
-        ? "Nothing is left to merge, and the captain's kept merge approval already says this merge closes the task: put up no merge card. Finish any remaining work; once your turn ends with nothing else open on the task, the app closes it as merged."
+        ? `Nothing is left to merge, and ${approvalOwner(closes)} kept merge approval already says this merge closes the task: put up no merge card. Finish any remaining work; once your turn ends with nothing else open on the task, the app closes it as merged.`
         : story && "refused" in story
           ? `Nothing is left to merge. ${story.refused}`
           : "Nothing is left to merge. Continue any remaining work; when this merge finished all of it, put up your merge card for this pull request with after close, and the app closes the task as merged without merging again.";

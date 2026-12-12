@@ -38,6 +38,7 @@ import {
   type ThinkingLevel,
 } from "../session/session";
 import { type BoundTool, bindTools, type CrewmateToolDelegate } from "../session/tools";
+import { approvalOwner, type MergeIssuer, mergeApprover } from "./mergeIssuerWords";
 
 export { type CrewmateComputers, type CrewmateProcedureFacts, crewmateProcedureFor };
 
@@ -247,7 +248,14 @@ export type CrewmateRestart =
    * `head` is the version the captain approved, when one approval stands;
    * `at` tells one repair from another on the same conversation.
    */
-  | { from: string; changed: "repair"; level: "normal" | "builder"; head?: string; at: number }
+  | {
+      from: string;
+      changed: "repair";
+      issuer?: MergeIssuer;
+      level: "normal" | "builder";
+      head?: string;
+      at: number;
+    }
   | { from: string; changed: "moved"; to: string }
   /**
    * The task moved to another computer (docs/helper.md, "Moving a started
@@ -299,7 +307,7 @@ export function crewmateRestartText(input: {
           ? "the provider refused your earlier conversation's requests the same way several times in a row, so the first mate restarted you in a new one."
           : restart.changed === "repair"
             ? // i18n-exempt: served to the crewmate, never shown to a person
-              "the captain approved your change, and while it waited to merge your earlier conversation ended. Something now needs the approved change repaired, so you continue in a new conversation that repairs it."
+              `${mergeApprover(restart.issuer)} approved your change, and while it waited to merge your earlier conversation ended. Something now needs the approved change repaired, so you continue in a new conversation that repairs it.`
             : restart.changed === "crashed"
               ? // i18n-exempt: served to the crewmate, never shown to a person
                 "the app stopped unexpectedly twice in a row while your earlier conversation's turn ran, so the first mate restarted you in a new one. That turn may have started what brought it down, such as a build or test that used up the computer's memory: check what it ran before you run it again."
@@ -315,7 +323,7 @@ export function crewmateRestartText(input: {
   return [
     `Your conversation has restarted: ${why} Your earlier conversation is not in this one.`,
     `You are continuing your task, not starting it. What you committed and changed is in your working copy, and your reports, your last card and your brief are on your task's record: read it with ${appTool("tasks")} (key ${input.taskKey}) before you act, and do not redo work it shows done.${input.earlier ? ` If you need more, the transcript of your earlier conversation is saved at ${input.earlier}; read only the parts you need.` : ""}`,
-    ...(restart.changed === "repair" ? [repairRules(restart.head)] : []),
+    ...(restart.changed === "repair" ? [repairRules(restart.head, restart.issuer)] : []),
     ...(input.brief
       ? [
           input.reviewRest
@@ -332,11 +340,11 @@ export function crewmateRestartText(input: {
  * part 2): the version the captain approved, where the change's saved story
  * is, and the rules that keep or end that approval.
  */
-function repairRules(head: string | undefined): string {
+function repairRules(head: string | undefined, issuer: MergeIssuer | undefined): string {
   // i18n-exempt: served to the crewmate, never shown to a person
   return [
-    `The captain's merge approval ${head ? `covers version ${head}` : "covers the version your task's record names"}, and the change's story is saved on your task's record as it was approved: keep its title and What changed unless the repair changes the work.`,
-    `Repair only what the message below asks: bring the branch up to date, fix what failed, or answer what the host reports. Never redo the approved work. When you push a new version, declare it with ${appTool("check_change")} conflictRepair from the approved version (or the last accepted repair): impact none keeps the captain's approval, and the app merges once checks pass, with no new merge card; changed-work ends the approval and you put up a new merge card for the captain; unknown holds the merge until an independent crewmate assesses it. Compare behavior, never only the files or the line count.`,
+    `${approvalOwner(issuer, true)} merge approval ${head ? `covers version ${head}` : "covers the version your task's record names"}, and the change's story is saved on your task's record as it was approved: keep its title and What changed unless the repair changes the work.`,
+    `Repair only what the message below asks: bring the branch up to date, fix what failed, or answer what the host reports. Never redo the approved work. When you push a new version, declare it with ${appTool("check_change")} conflictRepair from the approved version (or the last accepted repair): impact none keeps ${approvalOwner(issuer)} approval, and the app merges once checks pass, with no new merge card; changed-work ends the approval and you put up a new merge card under the task's current policy; unknown holds the merge until an independent crewmate assesses it. Compare behavior, never only the files or the line count.`,
     "Once the version waits to merge again, this conversation ends; the captain's words bring back the conversation that built the change.",
   ].join("\n\n");
 }

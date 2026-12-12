@@ -563,6 +563,11 @@ Three rows take no autonomy at all, for the reason they take no care - there is 
 **A kept merge approval (FI3-304).**
 The captain's merge click on a merge card is an approval of that change, and a refusal that is not a verdict on the work does not spend it.
 `src/core/orchestrator/mergeAuthorization.ts` holds its closed facts; `KeptApproval` (`keptApproval.ts`) keeps its state on the task and `KeptMerge` (`keptMerge.ts`) runs it.
+The crew reads who approved the version: the captain or autonomy.
+Autonomy is not a captain click.
+When checks fail under autonomy, the crewmate diagnoses them and fixes failures in its change.
+If only the captain can pass what remains, the crewmate reports `needs_firstmate` with the failed checks and diagnoses and asks for the task to ask first.
+A failed batch still needs a repair.
 
 - **The baseline.**
   When a crewmate offers a merge, that offer itself expresses the crew's judgment that the work is ready; no separate ready/red declaration is required or recorded.
@@ -730,7 +735,9 @@ The captain's merge click on a merge card is an approval of that change, and a r
   The approval keeps its generation, the change keeps its place in line, and nothing is posted on the pull request.
   An approval waiting its turn behind another covers its version the same way (`standingApprovals`).
   The version is the one the card offers: the committed version `show_merge_card` verified pushed, or the saved story's on `emit_card`, never a record a check reading has not caught up with.
-  What the refusal says to do comes from one place (`coveredNextStep`): while the captain's newer words hold that approval, declare them with `check_change captainGuidance`; while its batch failed that version alone or left it out, which no checks override passes, fix the cause in a new version declared with `conflictRepair`, which joins the project's next batch (`docs/forge.md` "Batches of your own"); while the pull request's own checks failed there, push a fix and declare it with `conflictRepair`, record a rerun, or report a Merge anyway case so the first mate records the captain's override; otherwise end the turn, since the app runs the merge once nothing holds it.
+  What the refusal says to do comes from one place (`coveredNextStep`): while the captain's newer words hold that approval, declare them with `check_change captainGuidance`; while its batch failed that version alone or left it out, which no checks override passes, fix the cause in a new version declared with `conflictRepair`, which joins the project's next batch (`docs/forge.md` "Batches of your own"); while the pull request's own checks failed there, push a fix and declare it with `conflictRepair`, record a rerun, or, under a captain approval, report a Merge anyway case so the first mate records the captain's override.
+  Under autonomy, the crewmate fixes its own failures and reports `needs_firstmate` with the checks and diagnoses when only the captain can pass what remains, asking for the task to ask first.
+  With none of these holds, end the turn, since the app runs the merge once nothing holds it.
   A card after a choice other than Merge under the same id still goes up with a new id, its answer naming the earlier choice; a card after the approval ended, or for a pull request merged outside the app, goes up as before.
   The check watch sends no wake for a version the approval covers once every check passed there, and runs the approval in its place, since that wake's turn was what ran it (`CheckWatcher.withApproval`, `runKept`); any other check-watch wake at that version carries the approval's line and the refusal's next step.
   Once the approval's own pull request reads merged outside the app, neither the crewmate's `check_change` reading nor a check-watch wake carries the approval's line: nothing is left for it to merge or repair, and the reading's merged words say what follows (INF-4161).

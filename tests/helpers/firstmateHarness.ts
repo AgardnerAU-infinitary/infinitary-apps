@@ -329,6 +329,10 @@ export function setup(
     scheduler?: ConstructorParameters<typeof FirstmateAgent>[0]["scheduler"];
     selfSourceFacts?: ConstructorParameters<typeof FirstmateAgent>[0]["selfSourceFacts"];
     selfSourceFactsAsync?: ConstructorParameters<typeof FirstmateAgent>[0]["selfSourceFactsAsync"];
+    checkCi?: ConstructorParameters<typeof CrewSupervisor>[0]["checkCi"];
+    completionPresentation?: ConstructorParameters<
+      typeof CrewSupervisor
+    >[0]["completionPresentation"];
     crewSource?: ConstructorParameters<typeof CrewSupervisor>[0]["source"];
     captainPlaces?: ConstructorParameters<typeof CrewSupervisor>[0]["captainPlaces"];
     failCreate?: string;
@@ -417,6 +421,8 @@ export function setup(
       : undefined;
   const supervisor = new CrewSupervisor({
     sessions: { pi: crew },
+    checkCi: options.checkCi,
+    completionPresentation: options.completionPresentation,
     ...(options.crewSource ? { source: options.crewSource } : {}),
     ...(options.captainPlaces ? { captainPlaces: options.captainPlaces } : {}),
     bind: async (accountId) => fakeBinding(accountId),

@@ -57,6 +57,7 @@ import {
   standingAuthorization,
 } from "./mergeAuthorization";
 import { type MergedStory, mergedStoryOf } from "./mergedStory";
+import { approvalOwner, mergeApprover } from "./mergeIssuerWords";
 import type { MergeBoundary, MergeGuard, MergeStop, PrOutcome } from "./mergeOutcome";
 import { approveOnce } from "./outsideApproval";
 import {
@@ -304,7 +305,7 @@ export class ChangeMerge {
       if (checked.change.number !== guard.prNumber) {
         return {
           ok: false,
-          text: `Cannot merge: the branch's open pull request is ${checked.forge.label(checked.change)}, not the ${guard.prNumber === undefined ? "pushed branch" : numberLabel(checked.forge, guard.prNumber)} the captain approved.`,
+          text: `Cannot merge: the branch's open pull request is ${checked.forge.label(checked.change)}, not the ${guard.prNumber === undefined ? "pushed branch" : numberLabel(checked.forge, guard.prNumber)} ${mergeApprover(guard.issuer)} approved.`,
           plain: "its pull request is not the one you approved",
           stop: "identity",
         };
@@ -312,7 +313,7 @@ export class ChangeMerge {
       if (checked.change.headSha !== guard.head) {
         return {
           ok: false,
-          text: `Cannot merge yet: the pull request is at ${checked.change.headSha}, and the captain's approval covers ${guard.head}. A repair of the approved change is declared with ${appTool("check_change")} conflictRepair.`,
+          text: `Cannot merge yet: the pull request is at ${checked.change.headSha}, and ${approvalOwner(guard.issuer)} approval covers ${guard.head}. A repair of the approved change is declared with ${appTool("check_change")} conflictRepair.`,
           plain: "it changed after the version you approved",
           stop: "moved",
         };
@@ -320,8 +321,7 @@ export class ChangeMerge {
     }
     // Every merge reads it, an unapproved one sent on the captain's words included.
     const unpushed =
-      checked &&
-      (await this.unpushedPast(taskId, guard?.head ?? checked.change.headSha, guard !== undefined));
+      checked && (await this.unpushedPast(taskId, guard?.head ?? checked.change.headSha, guard));
     if (unpushed) return unpushed;
     // The host's own merge queue took this version: its place there is read
     // before any gate, since the checks and the branch's rules are the
@@ -585,7 +585,7 @@ export class ChangeMerge {
   private async unpushedPast(
     taskId: string,
     head: string,
-    approved: boolean,
+    guard: MergeGuard | undefined,
   ): Promise<MergeAttempt | undefined> {
     const record = this.options.tasks.get(taskId);
     const unpushed = record
@@ -601,11 +601,11 @@ export class ChangeMerge {
     return {
       ok: false,
       // i18n-exempt: served to the crewmate in the merge answer, stays English
-      text: approved
-        ? `Cannot merge yet: the task's branch holds ${commits} past ${head}, the version the captain approved, up to ${unpushed.head}, that were never pushed. Push them; a repair of the approved change is declared with ${appTool("check_change")} conflictRepair.`
+      text: guard
+        ? `Cannot merge yet: the task's branch holds ${commits} past ${head}, the version ${mergeApprover(guard.issuer)} approved, up to ${unpushed.head}, that were never pushed. Push them; a repair of the approved change is declared with ${appTool("check_change")} conflictRepair.`
         : `Cannot merge yet: the task's branch holds ${commits} past ${head}, the version the pull request is at, up to ${unpushed.head}, that were never pushed. Its crewmate pushes them first, and the merge is of the version that push makes.`,
       plain: "its branch has newer commits that were not pushed",
-      ...(approved ? { stop: "moved" as const } : {}),
+      ...(guard ? { stop: "moved" as const } : {}),
     };
   }
 
@@ -651,18 +651,18 @@ export class ChangeMerge {
     if (checked && checked.change.number !== guard.prNumber)
       return {
         ok: false,
-        text: `Cannot merge: the branch's change is ${checked.forge.label(checked.change)}, not the ${guard.prNumber === undefined ? "pushed branch" : numberLabel(checked.forge, guard.prNumber)} the captain approved.`,
+        text: `Cannot merge: the branch's change is ${checked.forge.label(checked.change)}, not the ${guard.prNumber === undefined ? "pushed branch" : numberLabel(checked.forge, guard.prNumber)} ${mergeApprover(guard.issuer)} approved.`,
         plain: "its change is not the one you approved",
         stop: "identity",
       };
     if (checked && checked.change.headSha !== guard.head)
       return {
         ok: false,
-        text: `Cannot merge yet: the branch is at ${checked.change.headSha}, and the captain's approval covers ${guard.head}. A repair of the approved change is declared with ${appTool("check_change")} conflictRepair.`,
+        text: `Cannot merge yet: the branch is at ${checked.change.headSha}, and ${approvalOwner(guard.issuer)} approval covers ${guard.head}. A repair of the approved change is declared with ${appTool("check_change")} conflictRepair.`,
         plain: "it changed after the version you approved",
         stop: "moved",
       };
-    const unpushed = await this.unpushedPast(taskId, guard.head, true);
+    const unpushed = await this.unpushedPast(taskId, guard.head, guard);
     if (unpushed) return unpushed;
     const unfinished = reading?.overall === "red" || reading?.overall === "pending";
     const passed =

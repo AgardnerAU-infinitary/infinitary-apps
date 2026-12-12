@@ -59,6 +59,7 @@ import {
 import type { HoldWay } from "./holds";
 import { IDLE_WORDS, type IdleFacts } from "./idleWakes";
 import { JOB_WORDS, type JobFacts } from "./jobWakes";
+import { approvalOwner, type MergeIssuer } from "./mergeIssuerWords";
 import { NOTICE_WORDS, type NoticeFacts } from "./noticeWakes";
 import { OUTAGE_WORDS, type OutageFacts } from "./outageWakes";
 import { QUIET_LOOK_WORDS, type QuietLookFactsKind } from "./quietLook";
@@ -89,8 +90,9 @@ export const CAPTAIN_WORDS_FROM_THE_COMMAND = `Sent ${FROM_THE_COMMAND}.`;
 export const FEEDBACK_REQUEST_NOTE =
   "[feedback request] The captain's message starts with /feedback: a report of a problem or an idea for Infinitary's maker, to become an issue on Infinitary's own public project after the captain reviews it. Follow the Feedback runbook now. Where they typed it is the visible card or open task in your context; with neither, it came from the message box.";
 
-function guidanceMarkNote(mark: number): string {
-  return `[kept merge] The captain's merge approval on this task stands, so these words of theirs hold its merge until you declare their impact: ${guidanceMarkWords()} ${mark} - none if they leave the approved work as it was, changed-work if they change it (then put up a new merge card when the work is ready).`;
+function guidanceMarkNote(mark: number, issuer: MergeIssuer | undefined): string {
+  // i18n-exempt: guidance attached to a crewmate’s wake
+  return `[kept merge] ${approvalOwner(issuer, true)} merge approval on this task stands, so ${issuer === "captain" ? "these words of theirs" : "the captain's words"} hold its merge until you declare their impact: ${guidanceMarkWords()} ${mark} - none if they leave the approved work as it was, changed-work if they change it (then put up a new merge card when the work is ready).`;
 }
 
 /** The task a hold-shaped wake is about, as its ways block names it. */
@@ -175,6 +177,7 @@ type CarrierFacts =
        * declares the guidance's impact.
        */
       kind: "kept-merge-guidance";
+      issuer?: MergeIssuer;
       guidance: string | WakeFacts;
       mark: number;
       /** The approval scope the mark was numbered under (`MergeAuthorization.guidance.scope`). */
@@ -384,7 +387,7 @@ const CARRIER_WORDS: KindWords<CarrierFacts> = {
       typeof facts.guidance === "string"
         ? facts.guidance
         : renderWake({ facts: facts.guidance, ...(wake.ways ? { ways: wake.ways } : {}) }, options)
-    }\n\n${guidanceMarkNote(facts.mark)}`,
+    }\n\n${guidanceMarkNote(facts.mark, facts.issuer)}`,
   "attachments-dropped": (facts, wake, options) =>
     `${ATTACHMENTS_DROPPED_NOTE}\n\n${
       typeof facts.guidance === "string"
@@ -608,8 +611,13 @@ export function withHandedNamed(
  * the mark rides the message itself, so its crewmate can declare only
  * guidance it read. Pictures wrap outside it (`withAttachmentsKept`).
  */
-export function withGuidanceMark(body: WakeBody, mark: number, scope?: string): TypedWake {
-  const scoped = scope !== undefined ? { scope } : {};
+export function withGuidanceMark(
+  body: WakeBody,
+  mark: number,
+  scope?: string,
+  issuer?: MergeIssuer,
+): TypedWake {
+  const scoped = { ...(scope !== undefined ? { scope } : {}), ...(issuer ? { issuer } : {}) };
   if (typeof body === "string") {
     return { facts: { kind: "kept-merge-guidance", guidance: body, mark, ...scoped } };
   }

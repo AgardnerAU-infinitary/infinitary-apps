@@ -376,7 +376,7 @@ describe("the batches of a person's own, wired to the task record", () => {
       kind: "batch-sent-back",
       head: PARSER.head,
       past: true,
-      approval: BATCH_SENT_BACK_WORDS.past(repaired),
+      approval: BATCH_SENT_BACK_WORDS.past(repaired, "captain"),
     });
     const words = facts ? renderWake({ facts }) : "";
     expect(words).toContain(

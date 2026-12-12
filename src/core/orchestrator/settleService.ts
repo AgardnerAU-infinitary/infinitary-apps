@@ -26,12 +26,13 @@ import { type MergeGuard, mergedReceipt, type PrOutcome } from "./changeMerge";
 import { afterMergeWords } from "./deliveryWakes";
 import type { KeptApproval } from "./keptApproval";
 import {
-  approvalClosesOn,
   candidateHead,
+  closingApprovalOn,
   keptFeedSaid,
   keptNote,
   standingAuthorization,
 } from "./mergeAuthorization";
+import type { MergeIssuer } from "./mergeIssuerWords";
 import { asksAbout, openReviewQuestions } from "./reviewCard";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
 import type { SettleLease, SettleLocks } from "./settleLocks";
@@ -579,7 +580,11 @@ export class SettleService {
               head: pull.headSha,
               // What already declared this merge closes the task (INF-3799):
               // the wake asks for no merge card, as check_change does.
-              ...(closes ? { closes } : {}),
+              ...(closes
+                ? closes === "card"
+                  ? { closes }
+                  : { closes: "approval", issuer: closes }
+                : {}),
               ...(story && "refused" in story ? { refused: story.refused } : {}),
               ...(other
                 ? {
@@ -606,7 +611,7 @@ export class SettleService {
    * approval, which a merge card the app approved on its own reads through.
    * Undefined when nothing declared it.
    */
-  private closeDeclaredBy(record: TaskRecord, pull: ForgePull): "card" | "approval" | undefined {
+  private closeDeclaredBy(record: TaskRecord, pull: ForgePull): "card" | MergeIssuer | undefined {
     if (
       taskContributesUpstream(
         record,
@@ -643,7 +648,7 @@ export class SettleService {
       if ((offer?.shownFor ?? offer?.prNumber) === pull.number && offer?.headSha === pull.headSha)
         return "card";
     }
-    return approvalClosesOn(record.delivery, pull.number) ? "approval" : undefined;
+    return closingApprovalOn(record.delivery, pull.number)?.issuer;
   }
 
   /**
@@ -1347,7 +1352,16 @@ export class SettleService {
     );
     // Only the captain's own click leaves them with no card to read (INF-2913).
     const clicked = actor === "captain" && authorization?.issuer !== "autonomy";
-    this.reportOutcome(taskId, title, mode, confirm, result, kept?.wait, clicked, actor);
+    this.reportOutcome(
+      taskId,
+      title,
+      mode,
+      confirm,
+      { ...result, issuer: authorization?.issuer ?? (actor === "app" ? "autonomy" : "captain") },
+      kept?.wait,
+      clicked,
+      actor,
+    );
     return result;
   }
 
@@ -1401,7 +1415,7 @@ export class SettleService {
       const place = placeOf(this.host.repos, this.host.tasks.get(taskId));
       result = {
         ...result,
-        text: `${result.text}\n\n${keptNote(kept.wait, kept.head, place, currentCheckStatus(this.host.tasks.get(taskId)?.delivery), this.approvals.batchWarning(taskId, kept.wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(this.host.tasks.get(taskId)?.delivery)))}`,
+        text: `${result.text}\n\n${keptNote(kept.issuer, kept.wait, kept.head, place, currentCheckStatus(this.host.tasks.get(taskId)?.delivery), this.approvals.batchWarning(taskId, kept.wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(this.host.tasks.get(taskId)?.delivery)))}`,
       };
     }
     return { result, kept, authorization };
@@ -1428,7 +1442,7 @@ export class SettleService {
     title: string,
     mode: "merge-pr" | "land" | "discard",
     confirm: boolean | undefined,
-    result: SettleOutcome,
+    result: SettleOutcome & { issuer?: MergeIssuer },
     kept: MergeWait | undefined,
     clicked = true,
     actor?: MergeActor,
@@ -1603,7 +1617,7 @@ export class SettleService {
     taskId: string,
     title: string,
     chose: string,
-    result: SettleOutcome,
+    result: SettleOutcome & { issuer?: MergeIssuer },
     afterMerge: FiledAfterMergeStep[] = [],
     clicked = true,
     firstmateSteps: FirstmateAfterMergeStep[] = [],
@@ -1614,6 +1628,7 @@ export class SettleService {
       {
         facts: {
           kind: "settled",
+          issuer: result.issuer,
           task: { id: taskId, title },
           chose,
           outcome: result.text,

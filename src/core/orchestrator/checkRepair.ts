@@ -4,6 +4,7 @@ import { type ForgeCheck, isRedCheckState } from "../forge";
 import type { TaskDelivery, TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { liveWaitCycle, waitCycleWords } from "../tasks/waitCycles";
+import { approvalOwner } from "./mergeIssuerWords";
 
 export const BASELINE_OBSERVATIONS_NEXT =
   "changed default-branch check observations and the named task closing wake you to judge whether the wait is cleared.";
@@ -172,7 +173,7 @@ export function declareCheckAction(
     text: input.diagnosis
       ? `Diagnosis recorded with evidence.${input.diagnosis.dependencyTask && tasks.resolve(input.diagnosis.dependencyTask) ? dependencyWords(tasks, tasks.resolve(input.diagnosis.dependencyTask)!) : ""}`
       : input.declaration?.verdict === "answered"
-        ? `Answer to the merge queue's removal recorded with evidence. The captain's kept merge approval sends ${input.declaration.headSha} to that queue once more, when your turn ends. Put up no card for it.`
+        ? `Answer to the merge queue's removal recorded with evidence. ${approvalOwner(task.delivery?.mergeAuthorization?.issuer, true)} kept merge approval sends ${input.declaration.headSha} to that queue once more, when your turn ends. Put up no card for it.`
         : "Crew check declaration recorded with evidence. No merge was authorized.",
   };
 }

@@ -29,6 +29,7 @@ import {
   standingAuthorization,
   taskPull,
 } from "./mergeAuthorization";
+import { approvalOwner } from "./mergeIssuerWords";
 import type { PullComments } from "./pullComments";
 import { approvedWhere, stackReplayFor } from "./stackApproval";
 import { TICK_PERIOD_MS, type Ticker } from "./ticker";
@@ -249,10 +250,13 @@ export function createOwnBatches(owners: {
           earlier: earlier.map((entry) => named(repo, entry)),
           ...(front && change.fork === undefined
             ? {
-                approval: `The captain's merge approval is kept and covers ${candidateHead(front)}. ${coveredNextStep(front, "batch")}`,
+                approval: `${approvalOwner(front.issuer, true)} merge approval is kept and covers ${candidateHead(front)}. ${coveredNextStep(front, "batch")}`,
               }
             : past && change.fork === undefined
-              ? { approval: BATCH_SENT_BACK_WORDS.past(candidateHead(past)), past: true as const }
+              ? {
+                  approval: BATCH_SENT_BACK_WORDS.past(candidateHead(past), past.issuer),
+                  past: true as const,
+                }
               : {}),
         },
       });
@@ -296,7 +300,7 @@ export function createOwnBatches(owners: {
           ...(front ? {} : { unapproved: true as const }),
           approval: front
             ? // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
-              `The captain's merge approval is kept and covers ${candidateHead(front)}: impact none keeps it, with no new card.`
+              `${approvalOwner(front.issuer, true)} merge approval is kept and covers ${candidateHead(front)}: impact none keeps it, with no new card.`
             : // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
               "No merge approval of the captain's covers this version any more: once the new version's own checks pass, show a new merge card.",
         },
