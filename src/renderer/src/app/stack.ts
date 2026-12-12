@@ -467,8 +467,8 @@ export function newPassAfter(
 }
 
 /**
- * The row a press on "N new" lights in the list view: the first new row in
- * list order besides the lit one that no earlier press walked to, or -1 when
+ * The row a press on "N new" lights in the list view: the first new row
+ * after the lit one (else from the top) that no earlier press walked to, or -1 when
  * none is left. The list keeps its own `walked` memory (`listNewWalk`) apart
  * from the stack's `NewPass`, and never goes round, so after one pass the
  * badge goes away and only the row dots stay (INF-7399).
@@ -479,9 +479,10 @@ export function listNewIndex(
   unread: readonly string[],
   walked: readonly string[],
 ): number {
-  return shown.findIndex(
-    (entry, i) => i !== index && unread.includes(entry.id) && !walked.includes(newKey(entry)),
-  );
+  const eligible = (entry: StackEntry, i: number) =>
+    i !== index && unread.includes(entry.id) && !walked.includes(newKey(entry));
+  const after = shown.findIndex((entry, i) => i > index && eligible(entry, i));
+  return after >= 0 ? after : shown.findIndex(eligible);
 }
 
 /** The list's walk memory after a press lit `to` from `from`, kept to rows still new. */

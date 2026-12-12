@@ -7,7 +7,7 @@ source:
   "#which-project-a-card-is-about":
     "18593b55bd1241fb"
   "#the-list":
-    "6e8cdc38b880b6d7"
+    "6bac26281732bcc1"
   "#side-by-side-on-a-wide-window":
     "2de24cc20d9b6468"
   "#notes-and-decisions":
@@ -86,7 +86,7 @@ Depois que você responde ou deixa o cartão de lado, a lista volta com o próxi
 Sob o ponteiro, uma linha oferece **Deixar de lado**, e uma nota oferece também a própria marca, para você resolvê-la sem abrir.
 O sinal de menos no canto superior direito da barra de título da lista deixa todos os cartões de lado de uma vez, como faz ⌥⇧⌘M (Ctrl+Alt+Shift+M no Linux e no Windows), para liberar o meio da janela.
 Os cartões deixados de lado ficam recolhidos no fim da lista.
-Enquanto um cartão é novo, **N novos** ao lado da contagem de cartões no cabeçalho da lista percorre as linhas novas: cada toque, ou ⌥⇧⌘] (Ctrl+Alt+Shift+] no Linux e no Windows), seleciona a próxima linha nova na ordem da lista e a rola para a vista, sem abri-la nem marcá-la como lida. Depois da última, o aviso some e os pontos ficam.
+Enquanto um cartão é novo, **N novos** ao lado da contagem de cartões abaixo da lista percorre as linhas novas: cada toque, ou ⌥⇧⌘] (Ctrl+Alt+Shift+] no Linux e no Windows), seleciona a próxima linha nova na ordem da lista e a rola para a vista, sem abri-la nem marcá-la como lida. Depois da última, o aviso some e os pontos ficam.
 Pressione **Pilha** para voltar a ver um cartão por vez; o app lembra a sua escolha.
 
 ## Lado a lado em uma janela larga {#side-by-side-on-a-wide-window}

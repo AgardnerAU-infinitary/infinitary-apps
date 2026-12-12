@@ -254,7 +254,9 @@ export function CardStack({
   // Once "N new" has shown each new card besides the shown one it goes away,
   // as on the phone, rather than going round (INF-7399); the arrows' dots
   // still mark the cards that stay new.
-  const badge = unread > 0 && (newLeft || unreadBefore + unreadAfter === 0);
+  // The resting list has no passive count to fall back on: its badge is a button or gone.
+  const badge =
+    unread > 0 && (newLeft || (!(listing && !newPlain) && unreadBefore + unreadAfter === 0));
   return (
     <div
       data-card-envelope={envelopeHeight ? "" : undefined}

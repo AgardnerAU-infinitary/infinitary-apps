@@ -819,7 +819,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // drawing a person can still read until the stage starts its reveal.
   const heldIndex = heldPagerIndex(stage.revealed, outgoingIndex);
   const pendingPage = heldIndex !== null;
-  const unreadIndex = heldIndex ?? index;
+  // The resting list shows no outgoing card, so its lit row is the reference.
+  const unreadIndex = listing ? index : (heldIndex ?? index);
   const unread = unreadAround(shown, unreadIndex, unreadCardIds);
   const unreadEntry = shown[unreadIndex];
   const newLeft =

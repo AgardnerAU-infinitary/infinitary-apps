@@ -35,6 +35,8 @@ import { mainMessageRefusal } from "./composer";
 import {
   cardFindable,
   isHeldEntry,
+  listNewIndex,
+  listRests,
   newCardIndex,
   type StackEntry,
   shownEntry,
@@ -81,6 +83,9 @@ export type RefusalState = Pick<
       | "goingAsideCardIds"
       | "cardAnswers"
       | "newPass"
+      | "listNewWalk"
+      | "cardView"
+      | "listOpen"
       | "firstMates"
     >
   >;
@@ -381,6 +386,14 @@ const REFUSALS: Readonly<
     if (refused) return refused;
     const shown = stackOf(s);
     const index = Math.min(Math.max(0, s.cardIndex), shown.length - 1);
+    // The resting list walks its own new rows (`listNewIndex`), as its badge does.
+    if (listRests(s)) {
+      if (!shown.some((entry, i) => i !== index && s.unreadCardIds.includes(entry.id)))
+        return m.refuseNoOtherCardIsNew();
+      return listNewIndex(shown, index, s.unreadCardIds, s.listNewWalk ?? []) < 0
+        ? m.refuseEachNewCardWasAlreadyShown()
+        : null;
+    }
     const stage = cardStage();
     const visible =
       stage?.shownId === shown[index]?.id
