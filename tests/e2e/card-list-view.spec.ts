@@ -230,6 +230,46 @@ test("the New chord walks the new rows of a long list without opening or reading
   }
 });
 
+// biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
+test("the list's N new badge walks the new rows by click and leaves the stack's own pass alone", async ({}) => {
+  const userDataDir = scratchDir("infinitary-card-list-new-click-");
+  const many: SeedRow[] = Array.from({ length: 14 }, (_, i) => ({
+    id: `click-${i + 1}`,
+    task: `Click task ${i + 1}`,
+    title: `Click card ${i + 1}`,
+  }));
+  seed(userDataDir, many);
+  const db = openDatabase(userDataDir);
+  const settings = new SettingsStore(db);
+  settings.setAppearance({ ...settings.getAppearance(), cardView: "list" });
+  db.close();
+  const { page, close } = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    await expect(rows(page)).toHaveCount(many.length);
+    const unread = list(page).locator('[data-list-row-dot="unread"]');
+    await expect(unread).toHaveCount(many.length);
+    const badge = page.locator("[data-card-new]");
+    for (const row of many.slice(1)) {
+      await badge.click();
+      await expect(litRow(page)).toContainText(row.title);
+    }
+    await expect(list(page)).toBeVisible();
+    await expect(unread).toHaveCount(many.length);
+    await expect(badge).toHaveCount(0);
+
+    // The stack keeps its own pass: its badge still walks to a card in turn.
+    await viewSwitch(page, "stack").click();
+    await expect(shownCard(page, many.at(-1)?.title ?? "")).toBeVisible();
+    await expect(badge).toBeVisible();
+    await badge.click();
+    await expect(shownCard(page, "Click card 1")).toBeVisible();
+    await badge.click();
+    await expect(shownCard(page, "Click card 2")).toBeVisible();
+  } finally {
+    await close();
+  }
+});
+
 // The captain's report (INF-9431/INF-9432): using a row's hover button to put
 // aside or close a row shifts the next row under the stationary pointer, and
 // its hover buttons must appear immediately without leaving and re-entering.
