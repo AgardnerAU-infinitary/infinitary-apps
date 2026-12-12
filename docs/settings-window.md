@@ -7,13 +7,14 @@ A phone draws no second window: its card buttons name the computer and send no a
 ## What opens it
 
 - A card's Settings button (any card whose action has an `open` effect that only goes to Settings, and the Wrapped door's card) opens the window at the card's section (`windowArrival` in `src/renderer/src/settings/settingsArrival.ts`).
-  The row, the sign-in, the reader's sheet, the device's link, the saved reset and the forge sign-in the effect names are not carried to the window.
+  The row, the sign-in, the reader's sheet, the device's link, the saved reset and the forge sign-in the effect names are not carried to the window; the Wrapped button's read-only Usage view is.
+  The core still records a first mate's forge sign-in card on a navigation press (`CardForgeSignIns.record`), so a sign-in the person starts by hand on the Integrations row wakes the first mate; the press starts none.
   The press goes through the core as a navigation: `cards.act` carries `{ navigate: true }`, and `act` in `src/core/orchestrator/cardActions.ts` returns the open effect without resolving the card (`opensSettingsOnly` in `src/shared/cardEffects.ts` says which effects qualify).
   The card stays up and answerable beside the window, and its own choice buttons still answer it.
   Only a chrome press of an open effect is a navigation; any other action refuses it, and a home that does not know the value answers the card as before.
   The core refuses a navigation unless it names the card's mounted offer and opening (`pressApart` in `src/core/orchestrator/cardOpenEffect.ts`), and both sends refuse one against a home that does not list the change: the paired dispatch (`ViewBackend`) and the local window's dispatch to a first mate an older version started (`LocalWindow`), each only for a chrome press, so an ordinary body reply is never refused.
   A reply typed in the card's own message box is an ordinary body reply: it answers the card whatever Settings does.
-- A button whose effect makes a change on arrival (a device made, removed, added, updated or switched, a site allowed, Tailscale turned on, a phone's invitation made) or picks a folder is a choice, never a navigation: it answers its card, and its Settings draws in the main window with the row and the work, as it did before the window existed.
+- A button whose effect makes a change on arrival (a device made, removed, added, updated or switched, a site allowed, Tailscale turned on, a phone's invitation made, a saved reset used) or picks a folder is a choice, never a navigation: it answers its card, and its Settings draws in the main window with the row and the work, as it did before the window existed, even while the window is open (`drawHere`); the open window never takes a choice's work.
   `openPastCard` shows the answered card in the main window beside a window that took a body press.
 - A phone sends no navigation; its card buttons name the computer.
 - A paired desktop sends the press only to a home that lists the change `card-settings-press-apart` (`settingsPress` in `ThisMac`, `homeCardReads`); against an older home, which would answer the card with the value, nothing is sent and the card says where to open Settings there.
@@ -23,13 +24,17 @@ A phone draws no second window: its card buttons name the computer and send no a
   Every other way in (the gear, a key, a command, a pointing) draws Settings in place when the window fails.
 - Every other way into Settings (the gear, ⌘, / Ctrl+,, a command, the first mate's show-settings, a panel's `point.openSettings`) draws Settings in the main window with its row and work, as before.
   While the window is open they bring it forward at the section instead (`followSettingsWindow`), the row and work left out the same way.
+  A command, the Wrapped door and a pointing also hand over what they name that only reads or moves focus: Usage's Wrapped view, the control to focus (the Runbooks folder, a Keyboard search), an allowance reader's or a budget sheet (`windowArrival`, run by `applyWindowWork`).
 
 ## Moving Settings
 
 Settings in the main window has an "Open in its own window" button in the top bar and the command `settings.window`: the open tab moves to the window and the main window goes home.
-Moving drops what the tab holds, so it waits for an edit in progress: a field the person typed into (`followSettingsEdits`) that still holds their text keeps Settings where it is, and the button and the command say so (`refuseSettingsHasAnEditInProgress`).
-A search box and a read-only field are not edits.
-Saving or cancelling the edit, which removes or empties the field, ends the wait.
+Moving drops what the tab holds, so it waits for an edit in progress (`settingsEditing`, noted by `followSettingsEdits`).
+A form in Settings holds an edit from the first thing the person changes in it (typed text, a chosen day, a cleared command) until it is submitted, cancelled or goes away.
+A field outside a form saves when focus leaves it or on Enter, so it holds an edit only while it is focused and differs from what it held when focus arrived or Enter was last pressed.
+A search or filter box and a read-only field are not edits.
+The button and the command say why they wait (`refuseSettingsHasAnEditInProgress`), and a move that finds an edit begun while the window opened leaves Settings in place beside the window.
+Saving or cancelling the edit ends the wait.
 No value of an edit is carried to the window.
 
 ## How it is made

@@ -21,8 +21,9 @@ export function isSettingsWindowArgv(argv: readonly string[]): boolean {
 
 /**
  * Where the Settings window opens: the section a card, command or pointing names, and no row in
- * it. What a section does on arrival (a sign-in started, a reader's sheet, a device's link) stays
- * with Settings drawn in place; the window opens the section and the person does that work there.
+ * it. A card's arrival is the section alone, and what a section does on arrival (a sign-in
+ * started, a device's link) stays with Settings drawn in place. A command or Usage's Wrapped view
+ * also names the read-only view or control it opens at (`wrapped`, `focus`, the sheets).
  */
 export const settingsArrivalSchema = z.strictObject({
   /** The number the host gives an arrival it hands the window, which the page says back once drawn (`inf:settings-window:applied`). */
@@ -31,6 +32,18 @@ export const settingsArrivalSchema = z.strictObject({
   expiresAt: z.number().int().positive().optional(),
   /** The section to show; left out, the window keeps the section it shows. */
   settingsSection: z.string().optional(),
+  /** Usage's Wrapped view, which the Wrapped door, its command and a card's Wrapped button ask for. */
+  wrapped: z.enum(["elsewhere", "door"]).optional(),
+  /** What takes focus once the section draws, for a command that names a control (`openSettingsAt`). */
+  focus: z
+    .strictObject({
+      place: z.string(),
+      mode: z.enum(["ring", "focus", "click", "checked", "section"]),
+    })
+    .optional(),
+  /** A command's allowance reader or budget sheet, opened on the account it names. Never a card's. */
+  readerSheet: z.strictObject({ account: z.string(), draft: z.string().optional() }).optional(),
+  budgetSheet: z.strictObject({ account: z.string() }).optional(),
 });
 export type SettingsArrival = z.infer<typeof settingsArrivalSchema>;
 

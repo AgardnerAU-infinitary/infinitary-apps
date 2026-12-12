@@ -224,7 +224,11 @@ export function TopBar({ ownWindow, view, onSettings, onBack, backButtonRef }: T
         <UpdateIndicator />
         {/* Settings here moves to a window of its own, which keeps the cards in view (docs/settings-window.md). */}
         {view === "settings" && !ownWindow && windowRefusal !== null && (
-          <span role="status" style={{ ...noDrag, color: "var(--fg-2)", fontSize: 12 }}>
+          <span
+            role="status"
+            data-settings-window-refusal=""
+            style={{ ...noDrag, color: "var(--fg-2)", fontSize: 12 }}
+          >
             {windowRefusal}
           </span>
         )}

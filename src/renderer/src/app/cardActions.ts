@@ -50,9 +50,9 @@ import {
 } from "../devices/viewWords";
 import { isCardOverlayPage } from "../overlay/overlayPage";
 import {
-  applyArrival,
   arrivalForOpenEffect,
   arrivalForWrapped,
+  drawHere,
   openSettingsFromLiveCard,
   showSettingsFromCard,
 } from "../settings/settingsArrival";
@@ -642,7 +642,10 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
           // (docs/settings-window.md).
           const place =
             effect.target === "wrapped" ? arrivalForWrapped() : arrivalForOpenEffect(effect);
-          if (!opensSettingsOnly(effect)) applyArrival(place, set);
+          // The host's answer to a saved-reset choice carries its work on the open effect too.
+          const worksOnArrival =
+            effect.useSavedReset !== undefined || effect.useSavedResets !== undefined;
+          if (worksOnArrival || !opensSettingsOnly(effect)) drawHere(place);
           else if ((await showSettingsFromCard(place, set)) === "window")
             get().openPastCard(cardId);
         }

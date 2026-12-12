@@ -57,15 +57,32 @@ describe("the arrival a card's open effect names", () => {
       arrivalForOpenEffect(effect({ target: "devices", make: "link" })),
       arrivalForWrapped(),
     ];
-    expect(places.map(windowArrival)).toEqual([
+    expect(places.map((place) => windowArrival(place))).toEqual([
       { settingsSection: "subscriptions" },
       { settingsSection: "integrations" },
       { settingsSection: "automation" },
       { settingsSection: "devices" },
-      { settingsSection: "usage" },
+      // Wrapped only reads, so a card's Wrapped button still opens that view in the window.
+      { settingsSection: "usage", wrapped: "elsewhere" },
     ]);
     for (const place of places)
       expect(settingsArrivalSchema.safeParse(windowArrival(place)).success).toBe(true);
+  });
+
+  it("hands the window what a command or the Wrapped door names, which a card's press does not", () => {
+    const runbooks = {
+      settingsSection: "runbooks",
+      focus: { place: "[data-runbooks-open-folder]", mode: "click" as const },
+    };
+    expect(windowArrival(runbooks)).toEqual(runbooks);
+    expect(windowArrival({ settingsSection: "usage", wrapped: "door" })).toEqual({
+      settingsSection: "usage",
+      wrapped: "door",
+    });
+    const sheet = { settingsSection: "subscriptions", readerSheet: { account: "codex-1" } };
+    expect(windowArrival(sheet)).toEqual(sheet);
+    expect(windowArrival(sheet, true)).toEqual({ settingsSection: "subscriptions" });
+    expect(settingsArrivalSchema.safeParse(windowArrival(runbooks)).success).toBe(true);
   });
 
   it("refuses a row or a one-shot action in the window's arrival", () => {

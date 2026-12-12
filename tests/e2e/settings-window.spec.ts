@@ -442,18 +442,22 @@ test("a card's Settings button opens one Settings window beside the card, which 
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await expect(mainSettings).toBeVisible();
       await page.getByRole("tab", { name: "Integrations", exact: true }).click();
-      const field = settingsSection(page, "integrations")
-        .locator("[data-private-sites]")
-        .getByRole("textbox", { name: PRIVATE_SITES_WORDS.field, exact: true });
+      const sites = settingsSection(page, "integrations").locator("[data-private-sites]");
+      await sites.locator("[data-private-sites-open]").click();
+      const field = sites.getByRole("textbox", { name: PRIVATE_SITES_WORDS.field, exact: true });
       await expect(field).toBeVisible();
       await typeInto(field, "an unsaved word");
       const detach = page.getByRole("button", { name: "Open in its own window", exact: true });
       await detach.click();
-      await expect(page.getByRole("status")).toHaveText(m.refuseSettingsHasAnEditInProgress());
+      await expect(page.locator("[data-settings-window-refusal]")).toHaveText(
+        m.refuseSettingsHasAnEditInProgress(),
+      );
       expect(await settingsWindowCount(app)).toBe(0);
       await expect(mainSettings).toBeVisible();
       await expect(field).toHaveValue("an unsaved word");
-      await field.fill("");
+      // Cancelling the form is what releases the move; the typed value goes with it.
+      await sites.getByRole("button", { name: PRIVATE_SITES_WORDS.cancel, exact: true }).click();
+      await expect(field).toHaveCount(0);
       await detach.click();
       await settingsWindowOf(app);
       await expect(mainSettings).toHaveCount(0);

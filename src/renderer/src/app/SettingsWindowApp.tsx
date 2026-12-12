@@ -7,6 +7,7 @@ import { guardFrameFocus } from "../plugins/frames/frameFocus";
 import { PeekSummary } from "../plugins/point/PeekSummary";
 import { cancelArrival, drawArrival, resumeArrival } from "../settings/arrivalReceipt";
 import { SettingsScreen } from "../settings/SettingsScreen";
+import { applyWindowWork } from "../settings/settingsArrival";
 import { CommandSearch } from "./CommandSearch";
 import { followDictationKey } from "./dictationKey";
 import { guardHeldPresses } from "./heldKeys";
@@ -56,7 +57,9 @@ export function SettingsWindowApp() {
     let live = true;
     const answer = (delivery: number, how: PlaceReceipt) =>
       void api.applied(delivery, how).catch(() => {});
-    const draw = (arrival: SettingsArrival) => drawArrival(arrival, useShellStore.setState, answer);
+    const draw = (arrival: SettingsArrival) => {
+      if (drawArrival(arrival, useShellStore.setState, answer)) applyWindowWork(arrival);
+    };
     resumeArrival(useShellStore.setState);
     void api
       .state()

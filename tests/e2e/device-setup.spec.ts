@@ -256,7 +256,7 @@ test("a computer that joins gets its setup card, whose buttons open each step, r
 
 // INF-4843: only a changed setup need, not a connection change, returns an answered card.
 test("an answered setup card stays closed across reconnect until a setup need changes", async () => {
-  const { page, deviceId, work, startWork } = await homeAndComputer();
+  const { app, page, deviceId, work, startWork } = await homeAndComputer();
   const signIns = () =>
     page.evaluate(
       async (id) =>
@@ -273,8 +273,13 @@ test("an answered setup card stays closed across reconnect until a setup need ch
   await expectRows(page, ["subscription:false", "github:false", "project:false"]);
   const before = await signIns();
   if (before?.asOf === undefined) throw new Error("The computer has not reported its sign-ins");
-  // A button in the card's own window opens Settings and leaves the card up; the host's answer
-  // to the same action, as another surface sends it, is what closes the card.
+  // The card's button opens Settings in its own window and leaves the card up.
+  const { label } = await setupAction(page, deviceId, DEVICE_SETUP_ACTIONS.subscription);
+  await shownCard(page, CARD).getByRole("button", { name: label, exact: true }).click();
+  await closeSettingsWindow(app.app, await settingsWindowOf(app.app));
+  await expect(shownCard(page, CARD)).toBeVisible();
+  // Only another surface's answer (a phone's press of the same action) closes it; no button on
+  // this computer answers a setup card that opens Settings.
   await page.evaluate(([id, action]) => window.infinitary.cards.act(id, action, "chrome"), [
     cardId,
     DEVICE_SETUP_ACTIONS.subscription,

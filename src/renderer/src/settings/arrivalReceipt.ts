@@ -33,7 +33,7 @@ export function resumeArrival(set: (fields: { settingsSection: string }) => void
 }
 
 /**
- * Shows the section an arrival the host delivered names and answers for it once the page draws it:
+ * Shows the section an arrival the host delivered names (true when it did) and answers for it once the page draws it:
  * a newer arrival shown first makes this one `replaced`, and a section that never comes up is
  * `stalled`, so an open reports only what the person can see.
  */
@@ -41,21 +41,21 @@ export function drawArrival(
   arrival: SettingsArrival,
   set: (fields: { view: "settings"; settingsSection?: string }) => void,
   answer: (delivery: number, how: PlaceReceipt) => void,
-): void {
+): boolean {
   const { delivery, settingsSection: section } = arrival;
   // An arrival already shown (the page started over and read it again) is not shown twice.
-  if (delivery !== undefined && seen.has(delivery)) return;
+  if (delivery !== undefined && seen.has(delivery)) return false;
   if (delivery !== undefined) seen.add(delivery);
   // The host stamped when it stops waiting for this arrival. A page too busy to read it before then
   // must not move a person who was already refused.
   if (arrival.expiresAt !== undefined && Date.now() >= arrival.expiresAt) {
     if (delivery !== undefined) stopped.add(delivery);
-    return;
+    return false;
   }
   if (waiting !== undefined) answer(waiting.delivery, "replaced");
   waiting = undefined;
   set(section ? { view: "settings", settingsSection: section } : { view: "settings" });
-  if (delivery === undefined) return;
+  if (delivery === undefined) return true;
   waiting = { delivery, section };
   const started = performance.now();
   const check = () => {
@@ -69,4 +69,5 @@ export function drawArrival(
     requestAnimationFrame(check);
   };
   requestAnimationFrame(check);
+  return true;
 }

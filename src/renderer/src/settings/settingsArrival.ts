@@ -59,9 +59,31 @@ const PLACE_STORE_FIELDS = [
   "pendingDeviceForgeSignIn",
 ] as const satisfies readonly (keyof SettingsPlace & keyof ShellState)[];
 
-/** What the Settings window takes of a place: its section, and no row or work in it. */
-export function windowArrival(place: SettingsPlace): SettingsArrival {
-  return place.settingsSection ? { settingsSection: place.settingsSection } : {};
+/**
+ * What the Settings window takes of a place: its section, and no row or sign-in. A command or a
+ * pointing also hands over the read-only view and the control it names (Wrapped, the focus, its
+ * sheets); a card's Settings button hands over the section alone, and Wrapped, which only reads.
+ */
+export function windowArrival(place: SettingsPlace, fromCard = false): SettingsArrival {
+  const arrival: SettingsArrival = place.settingsSection
+    ? { settingsSection: place.settingsSection }
+    : {};
+  if (place.wrapped) arrival.wrapped = place.wrapped;
+  if (fromCard) return arrival;
+  if (place.focus) arrival.focus = place.focus;
+  if (place.readerSheet) arrival.readerSheet = place.readerSheet;
+  if (place.budgetSheet) arrival.budgetSheet = place.budgetSheet;
+  return arrival;
+}
+
+/** The sheets, Wrapped view and focus an arrival names, run in the Settings window once its section is shown. */
+export function applyWindowWork(arrival: SettingsArrival): void {
+  const from = document.activeElement;
+  if (arrival.readerSheet) openReaderSheet(arrival.readerSheet.account, arrival.readerSheet.draft);
+  if (arrival.budgetSheet) openBudgetSheet(arrival.budgetSheet.account);
+  if (arrival.wrapped) askWrapped(arrival.wrapped);
+  if (arrival.focus && arrival.settingsSection)
+    focusSettingsPlace(arrival.settingsSection, arrival.focus, from);
 }
 
 /** Usage's Wrapped view, which the Wrapped card's open effect asks for. */
@@ -199,7 +221,7 @@ export async function showSettingsFromCard(
 ): Promise<"window" | "here"> {
   if (opensApart()) {
     try {
-      await window.infinitary.settingsWindow.open(windowArrival(arrival));
+      await window.infinitary.settingsWindow.open(windowArrival(arrival, true));
       return "window";
     } catch {
       // A window that would not open leaves the person where the card sent them before this window existed.
@@ -224,7 +246,7 @@ export async function openSettingsFromLiveCard(
     return;
   }
   try {
-    await window.infinitary.settingsWindow.open(windowArrival(arrival));
+    await window.infinitary.settingsWindow.open(windowArrival(arrival, true));
   } catch {
     throw new Error(m.cardSettingsWindowFailed());
   }
@@ -256,9 +278,9 @@ export function settingsGoesToWindow(): boolean {
   return opensApart() && useSettingsWindowState.getState().open;
 }
 
-/** The place drawn on this page after the open window could not take it, which is no new way in. */
+/** The place drawn on this page without handing it to an open window: after that window could not take it, or for a choice whose work is done where its row draws. */
 let fallingBack = false;
-function drawHere(arrival: SettingsPlace): void {
+export function drawHere(arrival: SettingsPlace): void {
   fallingBack = true;
   try {
     applyArrival(arrival, useShellStore.setState);
@@ -331,6 +353,8 @@ export async function moveSettingsToOwnWindow(): Promise<string | null> {
   } catch {
     return m.cardSettingsWindowFailed();
   }
-  if (useShellStore.getState().view === "settings") useShellStore.getState().setView("home");
+  // An edit begun while the window opened stays where it was typed, beside the new window.
+  if (!settingsEditing() && useShellStore.getState().view === "settings")
+    useShellStore.getState().setView("home");
   return null;
 }
