@@ -359,7 +359,6 @@ describe('"N new" in the list view', () => {
     useShellStore.getState().applyCards([own("a", "a-2"), own("b"), own("c")]);
     useShellStore.setState({ listOpen: false });
     expect(presses()).toEqual([1, 2, 2, 2]);
-    // The same through Settings and back.
     open();
     useShellStore.setState({ view: "settings" });
     useShellStore.getState().applyCards([own("a", "a-2"), own("b"), own("c")]);
