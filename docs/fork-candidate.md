@@ -3,7 +3,8 @@
 The fork, `AgardnerAU-infinitary/infinitary-apps`, runs its own fixes on top of the maintainers' code.
 Its default branch is never a build input: it lags upstream main and holds no commit of its own.
 `scripts/fork/candidate.ts` builds and checks a candidate from the maintainers' main, and `fork/patch-register.json` lists what to replay onto it.
-The script needs only Node and git, so it runs from any checkout, however far behind.
+The script needs only Node and git.
+A clean checkout gets the exact contribution and repair commits with `retrieve` before it builds.
 
 ## The register
 
@@ -26,32 +27,37 @@ The register never changes a contribution branch.
 
 ## Building and the gate
 
-Every command first reads upstream main from the maintainers' repository into `refs/fork/upstream-main`.
-A base, a recheck or a removal claim counts only when it is that history; a base on any other history is refused.
-`build` starts a scratch worktree on the exact upstream SHA and cherry-picks each candidate's commits.
-A blocked patch, a stale repair or a conflict stops the build, names the patch, its owner and the conflicting files, and writes no branch.
+Every command except `retrieve` first reads upstream main from the maintainers' repository into `refs/fork/upstream-main`.
+`retrieve` fetches each contribution's `refs/pull/N/head` from upstream and each repair branch from the fork, then checks that every range resolves.
+A new candidate starts on exactly the fetched upstream main tip; an older ancestor is refused.
+Only the checks that replay an approved candidate name an older base, and they say so.
+`build` starts a scratch worktree on that SHA and cherry-picks each candidate's commits one at a time, recording the tree after each.
+A blocked patch, a stale repair, a patch labelled `upstreamed` that upstream does not hold, or a conflict stops the build, names the patch, its owner and the reason, and writes no branch.
 `--publish true` stores the result as a new local branch; an existing name is refused and nothing is pushed.
-The record holds the upstream SHA, the upstream main tip it was read from, the source SHA, the tree and a digest of the register.
+The record holds the upstream SHA, the upstream main tip it was read from, the source SHA, the tree, the omitted patches and a digest of the register.
 
 `verify` rejects a candidate when:
 
 - its source SHA is not the one the approval names;
 - its base is not on upstream main, or is the fork default branch or older;
 - it does not descend from the pinned upstream commit;
-- the commits above upstream are not the register's approved commits, counted and compared by subject in order from the register's own ranges, never from the record;
 - the register changed after the build;
-- rebuilding the approved list on that base gives a different tree.
+- replaying the approved commits on that base gives a different tree after any single commit, or a different final tree, or a different omitted list.
 
-`recheck` reports how far upstream main moved since the pinned base and holds when the new commits touch a file a patch changes.
+## Rechecking before promotion
+
+`recheck` reports how far upstream main moved since the pinned base.
+It holds when a repair's base is no longer the tip, or when the new commits touch a file a patch changes or one its behaviour tests name.
+Any other movement reads as `lagging`, and the candidate is rebuilt on the new tip.
 
 ## Dropping an upstreamed patch
 
-`removal` classifies each patch against a pinned upstream.
-`merged` means its head is an ancestor of upstream.
-`equivalent` means every commit has a commit upstream with the same patch, as `git cherry` reads it.
-A squashed or heavily rewritten adoption has no such match and reads as `retain`, for its owner to settle by hand.
-`partial` leaves the commits upstream lacks as the residual; the register then replays them as the patch's `commits`.
-A merged or equivalent patch is omitted from the next build only after `behaviour` passes its tests in a clean checkout of a verified candidate that does not carry it; the run names the candidate, its base and the patch.
-`behaviour` refuses a candidate that fails the gate or still carries the patch, and a patch the removal proof does not clear.
+`removal` classifies the patch's original commits one by one against upstream.
+A commit is adopted when it is an ancestor of upstream or `git cherry` finds a commit with the same patch.
+`merged` and `equivalent` mean every commit is adopted, `partial` leaves the rest as the residual in series order, and `retain` means none is.
+A squashed or heavily rewritten adoption has no match and reads as `retain`, for its owner to settle by hand.
+`build` omits an `upstreamed` patch only when the removal proof clears it.
+`behaviour` then runs its tests in a clean checkout of a verified candidate that does not carry it, and writes a run bound to the candidate source, the upstream SHA, the patch and the test files.
+`handoff` accepts a candidate only with one passing bound run for each omitted patch.
 A closed or approved pull request alone is not proof.
 Earlier releases stay as they are.
