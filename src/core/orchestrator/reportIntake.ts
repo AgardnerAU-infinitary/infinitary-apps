@@ -380,9 +380,10 @@ export class ReportIntake {
     // A takeover at the very commit an earlier task's review passed carries
     // that pass and its accepted proof first (INF-6536 finding 3): proof
     // that came with it is not run or recorded again at this commit. A plan
-    // is not proof: it records first, so a task that starts on a reviewed
-    // commit plans its own scenarios before its first edit, and the carry
-    // then leaves the earlier proof behind.
+    // is not proof and starts no carry: recorded before anything carried, it
+    // is the task's first plan, so a task that starts on a reviewed commit
+    // plans its own scenarios before its first edit and the earlier proof
+    // stays behind. After a carry it builds on the carried plans.
     const carried =
       builder || input.kind === "plan"
         ? undefined
@@ -392,10 +393,15 @@ export class ReportIntake {
             head,
             proofDir: (taskId) => crewmateCardPicturesDir(this.options.paths, taskId),
           });
-    if (carried?.proof)
+    if (carried?.proof) {
+      // The carry copied the earlier task's plans, so a plan of this task's
+      // own now names their revision.
+      const revision =
+        this.options.tasks.get(owner.id)?.delivery?.liveValidation?.scenarioRevision ?? 0;
       throw new Error(
-        `Nothing was recorded: this task now carries the review ${carried.key} passed at this same commit and the proof accepted there, so this version needs no proof of its own. Show the merge card; record proof again only for a new commit, or after a plan of this task's own scenarios.`,
+        `Nothing was recorded: this task now carries the review ${carried.key} passed at this same commit and the proof accepted there, so this version needs no proof of its own: deliver it as your brief says. To prove scenarios of this task's own at this commit, first record a plan with previousRevision ${revision}; otherwise record proof again only for a new commit.`,
       );
+    }
     if (
       currentHead !== undefined &&
       (input.kind === "run" ||
