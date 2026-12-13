@@ -591,13 +591,39 @@ test("a card's Settings button opens one Settings window beside the card, which 
         }
       });
       // The Linux lane runs with no window manager (docs/testing.md, "The Linux source desktop"),
-      // which minimizes nothing, so there the gear is checked for the window it reaches alone.
+      // which minimizes nothing, so there the window reads as minimized through a stand-in until
+      // the gear restores it: the gear's own restore call is the observable, and a gear that does
+      // nothing leaves the count at zero.
       const minimizes = process.platform !== "linux";
       if (minimizes) await expect.poll(async () => (await settingsState())?.minimized).toBe(true);
+      else
+        await app.evaluate(async ({ BrowserWindow }) => {
+          for (const win of BrowserWindow.getAllWindows()) {
+            const own = await win.webContents.executeJavaScript(
+              'document.documentElement.hasAttribute("data-settings-window")',
+            );
+            if (!own) continue;
+            const probe = { away: true, restores: 0 };
+            (globalThis as { __gearProbe?: typeof probe }).__gearProbe = probe;
+            win.isMinimized = () => probe.away;
+            win.restore = () => {
+              probe.restores += 1;
+              probe.away = false;
+            };
+          }
+        });
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await expect.poll(() => settingsWindowCount(app)).toBe(1);
       // Every journey's windows stay hidden, so the restore is the observable: showing and focusing are not.
       if (minimizes) await expect.poll(async () => (await settingsState())?.minimized).toBe(false);
+      else
+        await expect
+          .poll(() =>
+            app.evaluate(
+              () => (globalThis as { __gearProbe?: { restores: number } }).__gearProbe?.restores,
+            ),
+          )
+          .toBe(1);
       expect(await settingsWindowId()).toBe(before);
       await expect(mainSettings).toHaveCount(0);
     });
