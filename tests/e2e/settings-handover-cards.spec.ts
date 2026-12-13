@@ -28,7 +28,7 @@ import {
   ASKED_WITHOUT_EVIDENCE_MARKER,
   askedWithoutEvidence,
 } from "./scenarios/askedWithoutEvidence";
-import { launchSecrets, secretsArea } from "./secretsHarness";
+import { launchSecrets, type SecretsJourneyGlobal, secretsArea } from "./secretsHarness";
 import { settingsSection } from "./settings";
 import { settingsWindowCount, settingsWindowOf, trackSettingsOpens } from "./settingsWindow";
 import { expectNoCard, showCard, shownCard } from "./stack";
@@ -422,6 +422,80 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
       await onlyOpen(other);
       await leaveSettings(page);
     });
+  } finally {
+    await launched.close();
+  }
+});
+
+// Intent: the captain's narrow-arrival decision (INA-121): a card's press opens the section alone,
+// so a row an earlier pointing named and the Secrets list had not yet drawn is not opened, focused
+// or ringed once a section-only open has replaced it.
+// Data: the hermetic launcher's disposable Secrets custody and one invented token added through the
+// core; the actual view response is held, then released.
+// Completion: the row is drawn, closed and unfocused after the release.
+test("a Secrets row a pointing named before the list was read stays closed after a section-only open", async () => {
+  const userDataDir = scratchDir("handover-secrets-row-");
+  seedPersonalWorkspace(userDataDir, POINTER_FIXTURE, POINTER);
+  const launched = await launchSecrets({ userDataDir });
+  try {
+    const { app, page } = launched;
+    const label = "Staging deploy token";
+    await app.evaluate(async (_electron, name) => {
+      await (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets.put({
+        label: name,
+        value: "ghp_invented0PendingRow7Q2xV9mK4tR8wL1nB6cZ3",
+        expectedVersion: 0,
+        expectedRevision: null,
+        environment: "",
+      });
+    }, label);
+    await page.evaluate(() =>
+      window.infinitary.settingsWindow.open({ settingsSection: "devices" }),
+    );
+    const settings = await settingsWindowOf(app);
+    const opens = await trackSettingsOpens(app, settings);
+    // The list's read is held, so a pointing's row waits for it.
+    await app.evaluate(() => {
+      const fixture = (globalThis as SecretsJourneyGlobal).secretsJourney;
+      const secrets = fixture.core.services.secrets;
+      const read = secrets.view.bind(secrets);
+      const pending = new Promise<void>((resolve) => {
+        fixture.finishViewRead = () => {
+          secrets.view = read;
+          resolve();
+        };
+      });
+      secrets.view = async () => {
+        await pending;
+        return read();
+      };
+    });
+    try {
+      await pointAt(page, "secrets", `secret:${label.toLowerCase()}`, false);
+      await opens.settled(1);
+      await expect(settingsSection(settings, "secrets").getByRole("status")).toBeVisible();
+      // A section-only open replaces the pointing before the list is read.
+      await page.evaluate(() =>
+        window.infinitary.settingsWindow.open({ settingsSection: "secrets" }),
+      );
+      await opens.settled(2);
+    } finally {
+      await app.evaluate(() =>
+        (globalThis as SecretsJourneyGlobal).secretsJourney.finishViewRead?.(),
+      );
+    }
+    const row = settingsSection(settings, "secrets").locator("li[data-secret-row]", {
+      hasText: label,
+    });
+    await expect(row).toBeVisible();
+    await settings.evaluate(
+      () =>
+        new Promise<void>((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => done())),
+        ),
+    );
+    await expect(row.locator(":scope > details")).not.toHaveAttribute("open", "");
+    await expect(row.locator(":scope > details > summary")).not.toBeFocused();
   } finally {
     await launched.close();
   }
