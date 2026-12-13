@@ -534,11 +534,12 @@ export function ProjectsTab() {
   const shown = page ? pageEntry(entries, page) : null;
   // A project a card or a panel named (`settingsItem`): its page opens, by
   // the project's id or key or a repository's id, once the list is read.
-  const arrival = useShellStore((s) =>
-    s.settingsItem?.section === "projects" ? s.settingsItem.item : null,
+  const request = useShellStore((s) =>
+    s.settingsItem?.section === "projects" ? s.settingsItem : null,
   );
   useEffect(() => {
-    if (arrival === null || repos.length === 0) return;
+    if (request === null || repos.length === 0) return;
+    const arrival = request.item;
     // `batch:<repository>` opens that repository's page at its held batch (the Batches panel).
     const heldBatch = arrival.startsWith(HELD_BATCH_ITEM)
       ? arrival.slice(HELD_BATCH_ITEM.length)
@@ -548,7 +549,7 @@ export function ProjectsTab() {
     const target = pageEntry(entries, { project: project?.id ?? null, repo: named });
     // The projects may still be unread: a project's id waits for them.
     if (!target && projects.length === 0) return;
-    if (!useShellStore.getState().claimSettingsItem("projects", (item) => item === arrival)) return;
+    if (!useShellStore.getState().claimSettingsItem(request)) return;
     if (!target) return;
     open({ project: target.entry.project?.id ?? null, repo: target.chosen.id }, heldBatch);
   });

@@ -432,36 +432,32 @@ export function IntegrationsTab() {
 
   // A card's MCP server (`settingsItem` "mcp?name=…&runs=…") opens the form
   // filled in; connecting stays the captain's press.
-  const mcpArrival = useShellStore((s) =>
+  const mcpRequest = useShellStore((s) =>
     s.settingsItem?.section === "integrations" && /^mcp(\?|$)/.test(s.settingsItem.item)
-      ? s.settingsItem.item
+      ? s.settingsItem
       : null,
   );
   useEffect(() => {
-    if (!mcpArrival || !loaded) return;
-    if (!useShellStore.getState().claimSettingsItem("integrations", (item) => item === mcpArrival))
-      return;
-    const asked = new URLSearchParams(mcpArrival.slice("mcp".length));
+    if (!mcpRequest || !loaded) return;
+    if (!useShellStore.getState().claimSettingsItem(mcpRequest)) return;
+    const asked = new URLSearchParams(mcpRequest.item.slice("mcp".length));
     openMcpForm({
       server: { name: asked.get("name") ?? "", runs: asked.get("runs") ?? "" },
       go: false,
     });
-  }, [mcpArrival, loaded, openMcpForm]);
+  }, [mcpRequest, loaded, openMcpForm]);
   // A card's Slack (`settingsItem` "slack?name=…") opens Slack's setup; nothing starts before Connect.
-  const slackArrival = useShellStore((s) =>
+  const slackRequest = useShellStore((s) =>
     s.settingsItem?.section === "integrations" && /^slack(\?|$)/.test(s.settingsItem.item)
-      ? s.settingsItem.item
+      ? s.settingsItem
       : null,
   );
   useEffect(() => {
-    if (!slackArrival || !loaded) return;
-    if (
-      !useShellStore.getState().claimSettingsItem("integrations", (item) => item === slackArrival)
-    )
-      return;
-    const name = new URLSearchParams(slackArrival.slice("slack".length)).get("name");
+    if (!slackRequest || !loaded) return;
+    if (!useShellStore.getState().claimSettingsItem(slackRequest)) return;
+    const name = new URLSearchParams(slackRequest.item.slice("slack".length)).get("name");
     openSlackSetup(name ? { name } : {});
-  }, [slackArrival, loaded, openSlackSetup]);
+  }, [slackRequest, loaded, openSlackSetup]);
 
   // A card's "Sign in to GitHub" lands here with the sign-in to start, so
   // the code is on screen when the tab opens; a card's Google sign-in opens
@@ -1407,13 +1403,14 @@ function InboxSection({
   const box = useRef<HTMLDivElement>(null);
   // A card or a panel that named the Inbox (`settingsItem` "inbox"): its
   // switch takes the keyboard, and turning it on stays the captain's click.
-  const arrival = useShellStore(
-    (s) => s.settingsItem?.section === "integrations" && s.settingsItem.item === "inbox",
+  const arrival = useShellStore((s) =>
+    s.settingsItem?.section === "integrations" && s.settingsItem.item === "inbox"
+      ? s.settingsItem
+      : null,
   );
   useEffect(() => {
     if (!arrival || !loaded) return;
-    if (!useShellStore.getState().claimSettingsItem("integrations", (item) => item === "inbox"))
-      return;
+    if (!useShellStore.getState().claimSettingsItem(arrival)) return;
     const toggle = box.current?.querySelector<HTMLElement>('[role="switch"]');
     if (!toggle) return;
     toggle.scrollIntoView?.({ block: "nearest" });

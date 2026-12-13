@@ -17,6 +17,7 @@ describe("the arrival a card's open effect names", () => {
     ).toEqual({
       settingsSection: "subscriptions",
       accountArrival: { group: "mac-mini", accountId: "claude-1" },
+      settingsLanding: null,
     });
   });
 
@@ -24,6 +25,7 @@ describe("the arrival a card's open effect names", () => {
     expect(arrivalForOpenEffect(effect({ target: "projects", signIn: "github" }))).toEqual({
       settingsSection: "integrations",
       pendingForgeSignIn: "github.com",
+      settingsLanding: null,
     });
   });
 
@@ -33,6 +35,7 @@ describe("the arrival a card's open effect names", () => {
     ).toEqual({
       settingsSection: "automation",
       settingsItem: { section: "automation", item: "rule-7" },
+      settingsLanding: null,
     });
   });
 
@@ -40,6 +43,7 @@ describe("the arrival a card's open effect names", () => {
     expect(arrivalForOpenEffect(effect({ target: "devices", make: "link" }))).toEqual({
       settingsSection: "devices",
       pendingDeviceArrival: { make: "link" },
+      settingsLanding: null,
     });
   });
 
@@ -57,7 +61,7 @@ describe("the arrival a card's open effect names", () => {
       arrivalForOpenEffect(effect({ target: "devices", make: "link" })),
       arrivalForWrapped(),
     ];
-    expect(places.map((place) => windowArrival(place))).toEqual([
+    expect(places.map((place) => windowArrival(place, true))).toEqual([
       { settingsSection: "subscriptions" },
       { settingsSection: "integrations" },
       { settingsSection: "automation" },

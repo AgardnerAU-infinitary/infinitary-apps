@@ -1080,15 +1080,14 @@ function HomeDevicesTab({
 
   // A computer a card or a panel named (`settingsItem`): its row is chosen,
   // and every control there stays the captain's own.
-  const itemArrival = useShellStore((s) =>
-    s.settingsItem?.section === "devices" ? s.settingsItem.item : null,
+  const itemRequest = useShellStore((s) =>
+    s.settingsItem?.section === "devices" ? s.settingsItem : null,
   );
   useEffect(() => {
-    if (itemArrival === null || devices.length === 0) return;
-    if (!useShellStore.getState().claimSettingsItem("devices", (item) => item === itemArrival))
-      return;
-    if (devices.some((device) => device.id === itemArrival)) setSelected(itemArrival);
-  }, [itemArrival, devices]);
+    if (itemRequest === null || devices.length === 0) return;
+    if (!useShellStore.getState().claimSettingsItem(itemRequest)) return;
+    if (devices.some((device) => device.id === itemRequest.item)) setSelected(itemRequest.item);
+  }, [itemRequest, devices]);
 
   const stop = async () => {
     const open = usePanel.getState().panel;

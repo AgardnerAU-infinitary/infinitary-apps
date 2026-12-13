@@ -546,21 +546,19 @@ export function SubscriptionsTab() {
   // An account's reader sheet a card or the first mate named (`reader:<id>`):
   // it opens under that account's row, here or on a computer that runs work,
   // keeping a draft a card's button already put in it.
-  const readerArrival = useShellStore((s) =>
-    s.settingsItem?.section === "subscriptions"
-      ? readerSheetAccount(s.settingsItem.item)
-      : undefined,
+  const readerRequest = useShellStore((s) =>
+    s.settingsItem?.section === "subscriptions" &&
+    readerSheetAccount(s.settingsItem.item) !== undefined
+      ? s.settingsItem
+      : null,
   );
   useEffect(() => {
+    if (readerRequest === null) return;
+    const readerArrival = readerSheetAccount(readerRequest.item);
     if (readerArrival === undefined) return;
-    if (
-      !useShellStore
-        .getState()
-        .claimSettingsItem("subscriptions", (item) => readerSheetAccount(item) === readerArrival)
-    )
-      return;
+    if (!useShellStore.getState().claimSettingsItem(readerRequest)) return;
     if (useReaderSheet.getState().open !== readerArrival) openReaderSheet(readerArrival);
-  }, [readerArrival]);
+  }, [readerRequest]);
 
   /**
    * One edit of an account, then the list as saved: the row shows what is

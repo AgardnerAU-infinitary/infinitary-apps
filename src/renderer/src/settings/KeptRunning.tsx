@@ -70,11 +70,12 @@ export function KeptRunning() {
   const [confirming, setConfirming] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  const arrival = useShellStore((s) =>
+  const request = useShellStore((s) =>
     s.settingsItem?.section === "automation" && s.settingsItem.item.startsWith(KEPT_ITEM_PREFIX)
-      ? s.settingsItem.item.slice(KEPT_ITEM_PREFIX.length)
+      ? s.settingsItem
       : null,
   );
+  const arrival = request ? request.item.slice(KEPT_ITEM_PREFIX.length) : null;
 
   useEffect(
     () =>
@@ -95,18 +96,13 @@ export function KeptRunning() {
 
   // A job a panel row opened: the keyboard lands on its Check.
   useEffect(() => {
-    if (arrival === null || jobs === null) return;
-    if (
-      !useShellStore
-        .getState()
-        .claimSettingsItem("automation", (item) => item === KEPT_ITEM_PREFIX + arrival)
-    )
-      return;
+    if (request === null || arrival === null || jobs === null) return;
+    if (!useShellStore.getState().claimSettingsItem(request)) return;
     const button = listRef.current?.querySelector<HTMLElement>(
       `[data-kept-job="${CSS.escape(arrival)}"] [data-kept-check]`,
     );
     if (button) focusWithRing(button);
-  }, [arrival, jobs]);
+  }, [request, arrival, jobs]);
 
   // Remove asks once: Remove for good takes the keyboard.
   useEffect(() => {

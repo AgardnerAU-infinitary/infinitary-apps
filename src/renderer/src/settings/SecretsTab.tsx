@@ -302,16 +302,17 @@ function SecretsPage() {
   };
   // A page a card or a panel named (`settingsItem`): Manage opens on that
   // page, as its own row's click opens it.
-  const arrival = useShellStore((s) =>
-    s.settingsItem?.section === "secrets" ? s.settingsItem.item : null,
+  const request = useShellStore((s) =>
+    s.settingsItem?.section === "secrets" ? s.settingsItem : null,
   );
   // A secret's row the first mate's offer named (`secret:` and its name or
   // reference) opens once the list is read; a name that matches nothing
   // leaves Secrets as it is.
   const [rowArrival, setRowArrival] = useState<{ name: string; owner: number } | null>(null);
   useEffect(() => {
-    if (arrival === null) return;
-    if (!useShellStore.getState().claimSettingsItem("secrets", (item) => item === arrival)) return;
+    if (request === null) return;
+    if (!useShellStore.getState().claimSettingsItem(request)) return;
+    const arrival = request.item;
     if (arrival.startsWith(SECRET_ROW_ITEM)) {
       setRowArrival({ name: arrival.slice(SECRET_ROW_ITEM.length).trim(), owner: placeOwner() });
       return;
@@ -320,7 +321,7 @@ function SecretsPage() {
     if (!area) return;
     setOpened(new Set([area]));
     setManaging(true);
-  }, [arrival]);
+  }, [request]);
   // A newer arrival at the window ends the row or page it had not yet opened.
   const frame = useRef<number | null>(null);
   useEffect(

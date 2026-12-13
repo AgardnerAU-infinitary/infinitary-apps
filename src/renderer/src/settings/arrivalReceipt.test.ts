@@ -37,7 +37,12 @@ describe("a section still coming up when the page starts over", () => {
     const answers: Array<[number, string]> = [];
     const answer = (delivery: number, how: string) => answers.push([delivery, how]);
     expect(drawArrival({ delivery: 7, settingsSection: "devices" }, set, answer)).toBe(true);
-    expect(set).toHaveBeenLastCalledWith({ view: "settings", settingsSection: "devices" });
+    expect(set).toHaveBeenLastCalledWith({
+      view: "settings",
+      settingsSection: "devices",
+      settingsItem: null,
+      settingsLanding: null,
+    });
     runFrames();
     expect(answers).toEqual([]);
 
