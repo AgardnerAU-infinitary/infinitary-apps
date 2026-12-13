@@ -222,8 +222,7 @@ function SearchPanel({
       void showFirstMate(row.firstMateId, { menu: true });
     } else if ("setting" in row) {
       closeCommandSearch();
-      beginPointing();
-      showSettings(settingsPlaceArrival(row.setting));
+      showSettings(settingsPlaceArrival(row.setting), beginPointing());
     } else if ("cardId" in row) {
       const now = useShellStore.getState();
       const card = now.cards.find((candidate) => candidate.id === row.cardId);

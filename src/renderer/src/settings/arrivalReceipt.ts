@@ -1,4 +1,7 @@
 import type { PlaceReceipt, SettingsArrival } from "@shared/settingsWindow";
+import { landingOf } from "./settingsLanding";
+
+type Landing = { section: string; item: string } | null;
 
 /** How long a section may take to come up before the page says it never did. */
 const STALL_MS = 8_000;
@@ -39,7 +42,12 @@ export function resumeArrival(set: (fields: { settingsSection: string }) => void
  */
 export function drawArrival(
   arrival: SettingsArrival,
-  set: (fields: { view: "settings"; settingsSection?: string }) => void,
+  set: (fields: {
+    view: "settings";
+    settingsSection?: string;
+    settingsItem?: Landing;
+    settingsLanding?: Landing;
+  }) => void,
   answer: (delivery: number, how: PlaceReceipt) => void,
 ): boolean {
   const { delivery, settingsSection: section } = arrival;
@@ -54,7 +62,18 @@ export function drawArrival(
   }
   if (waiting !== undefined) answer(waiting.delivery, "replaced");
   waiting = undefined;
-  set(section ? { view: "settings", settingsSection: section } : { view: "settings" });
+  // A section arrival also clears the row an earlier one named, so it never lands later; a row
+  // the shared list names is landed on (the same path Settings drawn in place uses).
+  set(
+    section
+      ? {
+          view: "settings",
+          settingsSection: section,
+          settingsItem: arrival.item ? { section, item: arrival.item } : null,
+          ...landingOf(section, arrival.item),
+        }
+      : { view: "settings" },
+  );
   if (delivery === undefined) return true;
   waiting = { delivery, section };
   const started = performance.now();

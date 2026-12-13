@@ -32,6 +32,8 @@ export const settingsArrivalSchema = z.strictObject({
   expiresAt: z.number().int().positive().optional(),
   /** The section to show; left out, the window keeps the section it shows. */
   settingsSection: z.string().optional(),
+  /** The row of that section a command or pointing names (Find a setting, show-settings), which the window lands on. Never a card's. */
+  item: z.string().optional(),
   /** Usage's Wrapped view, which the Wrapped door, its command and a card's Wrapped button ask for. */
   wrapped: z.enum(["elsewhere", "door"]).optional(),
   /** What takes focus once the section draws, for a command that names a control (`openSettingsAt`). */

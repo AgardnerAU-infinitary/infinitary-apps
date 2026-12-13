@@ -430,6 +430,28 @@ test("a card's Settings button opens one Settings window beside the card, which 
       await expect(page.locator("[data-prompt-input], textarea").first()).toBeVisible();
     });
 
+    await test.step("Find a setting picked on the main window lands on that row in the open Settings window", async () => {
+      const settings = await settingsWindowOf(app);
+      // The key's own path: the main process names the command to the main window's page.
+      await app.evaluate(async ({ BrowserWindow }) => {
+        for (const win of BrowserWindow.getAllWindows()) {
+          const own = await win.webContents.executeJavaScript(
+            'document.documentElement.hasAttribute("data-settings-window")',
+          );
+          if (!own) win.webContents.send("inf:keyboard:command", { command: "settings.find" });
+        }
+      });
+      const dialog = page.getByRole("dialog", { name: m.shellSettingSearchLabel(), exact: true });
+      await typeInto(dialog.getByRole("combobox"), "theme");
+      await expect(dialog.getByRole("option")).toHaveCount(1);
+      await page.keyboard.press("Enter");
+      await expect(dialog).toHaveCount(0);
+      // The row the search named is landed on in the window, not only its section shown.
+      await expect(settingRow(settings, "theme")).toHaveAttribute("data-setting-landed", "on");
+      await expect(settingsSection(settings, "appearance")).toBeVisible();
+      expect(await settingsWindowCount(app)).toBe(1);
+    });
+
     await test.step("every section the window offers draws with its reads and no page error", async () => {
       const settings = await settingsWindowOf(app);
       const failures: string[] = [];

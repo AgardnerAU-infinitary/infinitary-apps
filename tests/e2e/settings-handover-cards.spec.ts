@@ -142,8 +142,6 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
   const launched = await launchSecrets({ userDataDir });
   try {
     const { page } = launched;
-    const inbox = () => settingsSection(page, "integrations").locator('[data-setting="inbox"]');
-
     await test.step("#385: a crewmate's card names the Infinitary command's place, then lands on its switch, marked and still off", async () => {
       const card = shownCard(page, INBOX_ASK.title);
       const open = card.getByRole("button", { name: INBOX_ASK.label, exact: true });
@@ -151,11 +149,16 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
       await expect(page.locator("[data-icon-label]")).toContainText(INBOX_ASK.place);
       await expect(open).toHaveAttribute("aria-description", INBOX_ASK.place);
       await pressKey(open, "Enter");
-      const toggle = inbox().getByRole("switch", { name: INBOX_WORDS.toggle });
-      await expect(toggle).toBeFocused();
-      await expect(inbox()).toHaveAttribute("data-setting-landed", "on");
+      // The card's Settings button opens the window at the section only and leaves the card up:
+      // the switch is there to be used, not focused (the captain's narrow-arrival decision).
+      const settings = await settingsWindowOf(launched.app);
+      await expect(card).toBeVisible();
+      const toggle = settingsSection(settings, "integrations")
+        .locator('[data-setting="inbox"]')
+        .getByRole("switch", { name: INBOX_WORDS.toggle });
+      await expect(toggle).toBeVisible();
       await expect(toggle).not.toBeChecked();
-      await leaveSettings(page);
+      await leaveSettings(settings);
     });
 
     await test.step("INF-5348: the Inbox card opens Integrations beside the Infinitary command's switch, with no key form or sign-in", async () => {
@@ -198,9 +201,11 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
     };
 
     await test.step("show-settings lands on the Infinitary command's switch by its row", async () => {
+      // No Settings window is open, so the pointing draws Settings in place with its row.
       await ask(page, "show-settings", { section: "integrations", item: "inbox" });
-      await expect(inbox().getByRole("switch", { name: INBOX_WORDS.toggle })).toBeFocused();
-      await expect(inbox()).toHaveAttribute("data-setting-landed", "on");
+      const row = settingsSection(page, "integrations").locator('[data-setting="inbox"]');
+      await expect(row.getByRole("switch", { name: INBOX_WORDS.toggle })).toBeFocused();
+      await expect(row).toHaveAttribute("data-setting-landed", "on");
       await leaveSettings(page);
     });
 

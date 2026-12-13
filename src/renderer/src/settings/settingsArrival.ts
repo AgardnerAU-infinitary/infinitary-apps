@@ -73,6 +73,8 @@ export function windowArrival(place: SettingsPlace, fromCard = false): SettingsA
     : {};
   if (place.wrapped) arrival.wrapped = place.wrapped;
   if (fromCard) return arrival;
+  if (place.settingsItem && place.settingsItem.section === place.settingsSection)
+    arrival.item = place.settingsItem.item;
   if (place.focus) arrival.focus = place.focus;
   if (place.readerSheet) arrival.readerSheet = place.readerSheet;
   if (place.budgetSheet) arrival.budgetSheet = place.budgetSheet;

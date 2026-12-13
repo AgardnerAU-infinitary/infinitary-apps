@@ -23,7 +23,7 @@ A phone draws no second window: its card buttons name the computer and send no a
   A live card's press whose window does not open writes `cardSettingsWindowFailed` on the card's own error line; the main window never draws Settings over a card still waiting to be answered.
   Every other way in (the gear, a key, a command, a pointing) draws Settings in place when the window fails.
 - Every other way into Settings (the gear, ⌘, / Ctrl+,, a command, the first mate's show-settings, a panel's `point.openSettings`) draws Settings in the main window with its row and work, as before.
-  While the window is open they bring it forward at the section instead (`followSettingsWindow`), the row and work left out the same way.
+  While the window is open they bring it forward at the section instead (`followSettingsWindow`), carrying the row a command, Find a setting, `show-settings` or a pointing names (`arrival.item`, landed on by `landingOf`); the sign-in and other work are left out.
   A command, the Wrapped door and a pointing also hand over what they name that only reads or moves focus: Usage's Wrapped view, the control to focus (the Runbooks folder, a Keyboard search), an allowance reader's or a budget sheet (`windowArrival`, run by `applyWindowWork`).
 
 ## Moving Settings
