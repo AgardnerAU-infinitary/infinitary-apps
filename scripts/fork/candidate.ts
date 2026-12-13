@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-/** `blocked` waits on its owner (a conflict against the pinned upstream); `held` has no published range. */
+/** `blocked` waits on its owner (a conflict against the pinned upstream) and stops every build; `held` has no published range. */
 export type PatchStatus = "candidate" | "blocked" | "held" | "upstreamed";
 export type Patch = {
   id: string;
@@ -20,6 +20,13 @@ export type Patch = {
   /** The contribution's own commits are `base..head`; absent while a held patch has no published range. */
   base?: string;
   head?: string;
+  /** An explicit ordered replay list that replaces `base..head`, for the commits that remain after a partial adoption. */
+  commits?: string[];
+  /**
+   * A fork-only repair of a contribution that conflicts with upstream: `base..head` is then the repaired range,
+   * valid only on `upstreamSha`, and `from` names the contribution head it repairs. The contribution itself is untouched.
+   */
+  repair?: { upstreamSha: string; from: string; branch: string };
   upstreamLink: string;
   dependencies: string[];
   behaviourTest: { owns: string; paths: string[] };
@@ -32,17 +39,28 @@ export type CandidateRecord = {
   schema: 1;
   name: string;
   upstreamSha: string;
+  /** The tip of upstream main the base was read from; the base is reachable from it. */
+  upstreamMainSha: string;
   sourceSha: string;
   tree: string;
   registerDigest: string;
   patches: AppliedPatch[];
 };
 
-export type BuildResult =
-  | { ok: true; record: CandidateRecord }
-  | { ok: false; blocked: { patch: string; owner: string; reason: "conflict" | "failed"; files: string[]; detail: string } };
+export type Blocked = {
+  patch: string;
+  owner: string;
+  reason: "conflict" | "failed" | "blocked-in-register" | "repair-stale";
+  files: string[];
+  detail: string;
+};
+export type BuildResult = { ok: true; record: CandidateRecord } | { ok: false; blocked: Blocked };
+
+export const UPSTREAM_URL = "https://github.com/infinitary-labs/infinitary-apps.git";
+export const UPSTREAM_MAIN_REF = "refs/fork/upstream-main";
 
 const SHA = /^[0-9a-f]{40}$/;
+const ZERO = "0000000000000000000000000000000000000000";
 
 function git(repo: string, args: string[], env?: NodeJS.ProcessEnv): string {
   return execFileSync("git", args, {
@@ -76,6 +94,10 @@ export function parseRegister(text: string): Register {
     if (p.status !== "held" && p.status !== "blocked" && !(p.base && SHA.test(p.base) && p.head && SHA.test(p.head))) {
       throw new Error(`register: ${p.id} needs a full base and head commit`);
     }
+    if (p.commits && !p.commits.every((c) => SHA.test(c))) throw new Error(`register: ${p.id} lists a commit that is not a full SHA`);
+    if (p.repair && !(SHA.test(p.repair.upstreamSha) && SHA.test(p.repair.from) && p.repair.branch)) {
+      throw new Error(`register: ${p.id} needs a full upstream SHA, source head and branch for its repair`);
+    }
     for (const d of p.dependencies) {
       if (!seen.has(d)) throw new Error(`register: ${p.id} depends on ${d}, which must be listed before it`);
     }
@@ -101,6 +123,29 @@ export function resolveCommit(repo: string, ref: string): string {
   return git(repo, ["rev-parse", "--verify", `${ref}^{commit}`]);
 }
 
+/** Reads upstream main from the maintainers' repository into a ref of its own and returns the ref. */
+export function fetchUpstreamMain(repo: string, url = UPSTREAM_URL): string {
+  git(repo, ["fetch", "--quiet", "--no-tags", url, `+refs/heads/main:${UPSTREAM_MAIN_REF}`]);
+  return UPSTREAM_MAIN_REF;
+}
+
+/** A base, a baseline or a removal claim counts only if it is upstream main's own history. */
+export function assertOnUpstreamMain(repo: string, sha: string, upstreamMain: string): string {
+  const full = resolveCommit(repo, sha);
+  if (!gitOk(repo, ["merge-base", "--is-ancestor", full, resolveCommit(repo, upstreamMain)])) {
+    throw new Error(`${full} is not on upstream main (${upstreamMain}); a candidate starts only on the maintainers' own history`);
+  }
+  return full;
+}
+
+/** The commits a patch replays, oldest first: its explicit list when it has one, otherwise `base..head`. */
+export function replayCommits(repo: string, patch: Patch): string[] {
+  if (patch.commits) return patch.commits.map((c) => resolveCommit(repo, c));
+  const base = resolveCommit(repo, patch.base as string);
+  const head = resolveCommit(repo, patch.head as string);
+  return git(repo, ["rev-list", "--reverse", `${base}..${head}`]).split("\n").filter(Boolean);
+}
+
 function withWorktree<T>(repo: string, at: string, use: (dir: string) => T): T {
   const dir = mkdtempSync(join(tmpdir(), "fork-candidate-"));
   git(repo, ["worktree", "add", "--detach", "--quiet", dir, at]);
@@ -117,29 +162,40 @@ function withWorktree<T>(repo: string, at: string, use: (dir: string) => T): T {
 }
 
 /**
- * Starts at `upstream` exactly, replays each candidate's commits in register order and returns the
- * record. A conflict stops the build and names the patch and its owner; no branch is written then.
- * With `name` set and `publish` true, the result is stored as `refs/heads/<name>`; it is never pushed.
+ * Starts at `upstream` exactly (which must be upstream main's own history), replays each candidate's commits
+ * in register order and returns the record. A patch the register marks `blocked`, a repair meant for another
+ * base and a conflict each stop the build, name the patch and its owner, and write no branch: a blocked patch
+ * is never skipped. With `publish` true the result is stored as the new local branch `name`; it is never pushed.
  */
 export function buildCandidate(opts: {
   repo: string;
   register: Register;
   upstream: string;
+  upstreamMain: string;
   name: string;
   publish?: boolean;
   env?: NodeJS.ProcessEnv;
 }): BuildResult {
   const { repo, register, name } = opts;
-  const upstreamSha = resolveCommit(repo, opts.upstream);
+  const upstreamSha = assertOnUpstreamMain(repo, opts.upstream, opts.upstreamMain);
+  const stop = (patch: Patch, reason: Blocked["reason"], files: string[], detail: string): BuildResult => ({
+    ok: false,
+    blocked: { patch: patch.id, owner: patch.owner, reason, files, detail },
+  });
+  const waiting = register.patches.find((p) => p.status === "blocked");
+  if (waiting) return stop(waiting, "blocked-in-register", [], "its owner has not repaired it against the pinned upstream");
+  for (const patch of buildable(register)) {
+    if (patch.repair && patch.repair.upstreamSha !== upstreamSha) {
+      return stop(patch, "repair-stale", [], `the repair applies on ${patch.repair.upstreamSha}, not ${upstreamSha}`);
+    }
+  }
   if (opts.publish && gitOk(repo, ["rev-parse", "--verify", "--quiet", `refs/heads/${name}`])) {
     throw new Error(`branch ${name} already exists; a candidate gets a new unique name and is never rewritten`);
   }
   return withWorktree(repo, upstreamSha, (dir): BuildResult => {
     const applied: AppliedPatch[] = [];
     for (const patch of buildable(register)) {
-      const base = resolveCommit(repo, patch.base as string);
-      const head = resolveCommit(repo, patch.head as string);
-      const commits = git(repo, ["rev-list", "--reverse", `${base}..${head}`]).split("\n").filter(Boolean);
+      const commits = replayCommits(repo, patch);
       try {
         git(dir, ["cherry-pick", ...commits], opts.env);
       } catch (error) {
@@ -147,31 +203,35 @@ export function buildCandidate(opts: {
           ? git(dir, ["diff", "--name-only", "--diff-filter=U"]).split("\n").filter(Boolean)
           : [];
         gitOk(dir, ["cherry-pick", "--abort"]);
-        const detail = String((error as { stderr?: string }).stderr ?? error).slice(0, 400);
-        return { ok: false, blocked: { patch: patch.id, owner: patch.owner, reason: files.length ? "conflict" : "failed", files, detail } };
+        return stop(patch, files.length ? "conflict" : "failed", files, String((error as { stderr?: string }).stderr ?? error).slice(0, 400));
       }
-      applied.push({ id: patch.id, base, head, commits: commits.length });
+      applied.push({ id: patch.id, base: patch.base ?? "", head: patch.head ?? "", commits: commits.length });
     }
     const sourceSha = git(dir, ["rev-parse", "HEAD"]);
     const record: CandidateRecord = {
       schema: 1,
       name,
       upstreamSha,
+      upstreamMainSha: resolveCommit(repo, opts.upstreamMain),
       sourceSha,
       tree: git(dir, ["rev-parse", "HEAD^{tree}"]),
       registerDigest: registerDigest(register),
       patches: applied,
     };
-    if (opts.publish) git(repo, ["update-ref", `refs/heads/${name}`, sourceSha, "0000000000000000000000000000000000000000"]);
+    if (opts.publish) git(repo, ["update-ref", `refs/heads/${name}`, sourceSha, ZERO]);
     return { ok: true, record };
   });
 }
 
 export type Verdict = { ok: boolean; failures: string[] };
 
+const subjects = (repo: string, commits: string[]): string[] =>
+  commits.map((c) => git(repo, ["log", "-1", "--format=%s", c]));
+
 /**
- * The gate. `approvedSource` is the source SHA the captain's approval named; `forkDefault` is the fork's
- * default-branch tip. Every failure is reported, not just the first.
+ * The gate. `approvedSource` is the source SHA the approval named; `forkDefault` is the fork's default-branch
+ * tip. What a candidate must hold is derived from the register's own ranges, never from the record being judged.
+ * Every failure is reported, not just the first.
  */
 export function verifyCandidate(opts: {
   repo: string;
@@ -179,6 +239,7 @@ export function verifyCandidate(opts: {
   register: Register;
   approvedSource: string;
   forkDefault: string;
+  upstreamMain: string;
   env?: NodeJS.ProcessEnv;
 }): Verdict {
   const { repo, record, register } = opts;
@@ -189,22 +250,28 @@ export function verifyCandidate(opts: {
     failures.push(`unapproved source SHA: the record names ${record.sourceSha}, the approval names ${opts.approvedSource}`);
   }
   if (record.registerDigest !== registerDigest(register)) failures.push("the register changed after the candidate was built");
-
-  const exists = gitOk(repo, ["cat-file", "-e", `${record.sourceSha}^{commit}`]);
-  if (!exists) {
-    failures.push(`source ${record.sourceSha} is not in this repository`);
+  if (!gitOk(repo, ["cat-file", "-e", `${record.sourceSha}^{commit}`]) || !gitOk(repo, ["cat-file", "-e", `${record.upstreamSha}^{commit}`])) {
+    failures.push(`source ${record.sourceSha} or base ${record.upstreamSha} is not in this repository`);
     return { ok: false, failures };
   }
-  // The fork default is an ancestor of upstream main, so a base that is reachable from it is not newer than it.
+  try {
+    assertOnUpstreamMain(repo, record.upstreamSha, opts.upstreamMain);
+  } catch (error) {
+    failures.push(String((error as Error).message));
+  }
+  // The fork default is an ancestor of upstream main, so a base reachable from it is not newer than it.
   if (record.upstreamSha === forkDefault || gitOk(repo, ["merge-base", "--is-ancestor", record.upstreamSha, forkDefault])) {
     failures.push(`stale fork default: base ${record.upstreamSha} is the fork default branch or older`);
   }
   if (!gitOk(repo, ["merge-base", "--is-ancestor", record.upstreamSha, record.sourceSha])) {
     failures.push(`the source does not descend from the pinned upstream commit ${record.upstreamSha}`);
   } else {
+    const approved = buildable(register).flatMap((p) => replayCommits(repo, p));
     const own = git(repo, ["rev-list", "--reverse", `${record.upstreamSha}..${record.sourceSha}`]).split("\n").filter(Boolean);
-    const expected = record.patches.reduce((n, p) => n + p.commits, 0);
-    if (own.length !== expected) failures.push(`${own.length} commits sit above upstream, the register accounts for ${expected}`);
+    if (own.length !== approved.length) failures.push(`${own.length} commits sit above upstream, the register's ranges hold ${approved.length}`);
+    else if (JSON.stringify(subjects(repo, own)) !== JSON.stringify(subjects(repo, approved))) {
+      failures.push("the commits above upstream are not the register's approved commits in order");
+    }
     if (own.length && git(repo, ["rev-parse", `${own[0]}^`]) !== record.upstreamSha) {
       failures.push("the first replayed commit does not sit directly on the pinned upstream commit");
     }
@@ -215,7 +282,14 @@ export function verifyCandidate(opts: {
   }
 
   if (!failures.length) {
-    const rebuilt = buildCandidate({ repo, register, upstream: record.upstreamSha, name: record.name, env: opts.env });
+    const rebuilt = buildCandidate({
+      repo,
+      register,
+      upstream: record.upstreamSha,
+      upstreamMain: opts.upstreamMain,
+      name: record.name,
+      env: opts.env,
+    });
     if (!rebuilt.ok) failures.push(`rebuilding the approved list is blocked by ${rebuilt.blocked.patch}`);
     else if (rebuilt.record.tree !== record.tree || git(repo, ["rev-parse", `${record.sourceSha}^{tree}`]) !== rebuilt.record.tree) {
       failures.push("the source tree differs from the tree the approved patch list produces on that base");
@@ -226,16 +300,19 @@ export function verifyCandidate(opts: {
 
 export type Recheck = { lag: number; overlap: string[]; verdict: "fresh" | "lagging" | "hold" };
 
-/** Reports upstream commits newer than the pinned base; holds when they touch a file a patch changes. */
-export function recheckUpstream(opts: { repo: string; upstreamSha: string; live: string; register: Register }): Recheck {
+/** Reports upstream main commits newer than the pinned base; holds when they touch a file a patch changes. */
+export function recheckUpstream(opts: { repo: string; upstreamSha: string; upstreamMain: string; register: Register }): Recheck {
   const { repo } = opts;
-  const live = resolveCommit(repo, opts.live);
-  const lag = Number(git(repo, ["rev-list", "--count", `${opts.upstreamSha}..${live}`]));
+  const base = assertOnUpstreamMain(repo, opts.upstreamSha, opts.upstreamMain);
+  const live = resolveCommit(repo, opts.upstreamMain);
+  const lag = Number(git(repo, ["rev-list", "--count", `${base}..${live}`]));
   if (lag === 0) return { lag, overlap: [], verdict: "fresh" };
-  const moved = new Set(git(repo, ["diff", "--name-only", opts.upstreamSha, live]).split("\n").filter(Boolean));
+  const moved = new Set(git(repo, ["diff", "--name-only", base, live]).split("\n").filter(Boolean));
   const touched = new Set<string>();
   for (const p of buildable(opts.register)) {
-    for (const f of git(repo, ["diff", "--name-only", p.base as string, p.head as string]).split("\n").filter(Boolean)) touched.add(f);
+    for (const c of replayCommits(repo, p)) {
+      for (const f of git(repo, ["diff-tree", "--no-commit-id", "--name-only", "-r", c]).split("\n").filter(Boolean)) touched.add(f);
+    }
   }
   const overlap = [...touched].filter((f) => moved.has(f)).sort();
   return { lag, overlap, verdict: overlap.length ? "hold" : "lagging" };
@@ -244,49 +321,84 @@ export function recheckUpstream(opts: { repo: string; upstreamSha: string; live:
 export type Removal = {
   id: string;
   state: "merged" | "equivalent" | "partial" | "retain";
-  /** Our commits the pinned upstream lacks; empty when the patch is redundant. */
+  /** Our commits the pinned upstream lacks; empty when the patch is redundant. A partial patch replays these as its `commits`. */
   residual: string[];
+  /** Eligible to omit: only a candidate built without the patch whose behaviour test passes (`runBehaviour`) completes the proof. */
   omit: boolean;
-  /** What must still pass in a candidate built without this patch before it may be omitted. */
   behaviourPaths: string[];
 };
 
 /**
- * Ancestry first, then patch equivalence (`git cherry`), which also covers a rewritten or squashed
- * adoption. Equivalence alone is a hint: a patch is omitted only when the behaviour test then passes
- * without it, so `omit` marks eligibility and the caller runs `behaviourPaths`.
+ * Ancestry first, then per-commit patch equivalence (`git cherry`): a commit counts only when upstream holds a
+ * commit with the same patch. A squashed or heavily rewritten adoption has no such match and reads as retained,
+ * for its owner to settle by hand; this never claims it.
  */
-export function removalProof(opts: { repo: string; patch: Patch; upstream: string }): Removal {
+export function removalProof(opts: { repo: string; patch: Patch; upstream: string; upstreamMain: string }): Removal {
   const { repo, patch } = opts;
-  const upstream = resolveCommit(repo, opts.upstream);
-  const none = { residual: [], behaviourPaths: patch.behaviourTest.paths };
-  if (!patch.base || !patch.head) return { id: patch.id, state: "retain", omit: false, ...none, residual: [] };
+  const upstream = assertOnUpstreamMain(repo, opts.upstream, opts.upstreamMain);
+  const keep = { omit: false, behaviourPaths: patch.behaviourTest.paths };
+  if (!patch.base || !patch.head) return { id: patch.id, state: "retain", residual: [], ...keep };
   const head = resolveCommit(repo, patch.head);
-  if (gitOk(repo, ["merge-base", "--is-ancestor", head, upstream])) return { id: patch.id, state: "merged", omit: true, ...none };
+  if (gitOk(repo, ["merge-base", "--is-ancestor", head, upstream])) {
+    return { id: patch.id, state: "merged", residual: [], omit: true, behaviourPaths: patch.behaviourTest.paths };
+  }
   const lines = git(repo, ["cherry", upstream, head, patch.base]).split("\n").filter(Boolean);
   const residual = lines.filter((l) => l.startsWith("+")).map((l) => l.slice(2));
-  if (lines.length && !residual.length) return { id: patch.id, state: "equivalent", omit: true, ...none };
-  if (residual.length && residual.length < lines.length) {
-    return { id: patch.id, state: "partial", omit: false, residual, behaviourPaths: patch.behaviourTest.paths };
+  if (lines.length && !residual.length) {
+    return { id: patch.id, state: "equivalent", residual: [], omit: true, behaviourPaths: patch.behaviourTest.paths };
   }
-  return { id: patch.id, state: "retain", omit: false, residual, behaviourPaths: patch.behaviourTest.paths };
+  if (residual.length && residual.length < lines.length) return { id: patch.id, state: "partial", residual, ...keep };
+  return { id: patch.id, state: "retain", residual, ...keep };
 }
 
+export type BehaviourResult = {
+  ok: boolean;
+  /** What the run is bound to: the exact candidate, its base, the omitted patch and the command's paths. */
+  bound: { sourceSha: string; upstreamSha: string; patch: string; paths: string[] } | null;
+  output: string;
+};
+
 /**
- * Runs a patch's behaviour test in a clean checkout of a candidate that does not carry that patch, so a
- * pass shows upstream's own code does the job. Installs from the frozen lockfile, as a build does.
+ * Runs an omitted patch's behaviour test in a clean checkout of a verified candidate that does not carry it, so a
+ * pass shows upstream's own code does the job. It refuses a candidate that fails the gate, one that still carries
+ * the patch, and a patch the removal proof does not clear. `command` defaults to the frozen install and vitest.
  */
-export function runBehaviour(opts: { repo: string; source: string; paths: string[]; install?: boolean }): { ok: boolean; output: string } {
-  if (!opts.paths.length) return { ok: false, output: "no behaviour test is registered for this patch" };
-  return withWorktree(opts.repo, resolveCommit(opts.repo, opts.source), (dir) => {
+export function runBehaviour(opts: {
+  repo: string;
+  record: CandidateRecord;
+  register: Register;
+  patchId: string;
+  approvedSource: string;
+  forkDefault: string;
+  upstreamMain: string;
+  command?: { install?: string[]; run: (paths: string[]) => string[] };
+  env?: NodeJS.ProcessEnv;
+}): BehaviourResult {
+  const refuse = (output: string): BehaviourResult => ({ ok: false, bound: null, output });
+  const patch = opts.register.patches.find((p) => p.id === opts.patchId);
+  if (!patch) return refuse(`${opts.patchId} is not in the register`);
+  if (!patch.behaviourTest.paths.length) return refuse("no behaviour test is registered for this patch");
+  const gate = verifyCandidate(opts);
+  if (!gate.ok) return refuse(`the candidate fails the gate: ${gate.failures.join("; ")}`);
+  if (opts.record.patches.some((p) => p.id === patch.id)) return refuse(`the candidate still carries ${patch.id}`);
+  const removal = removalProof({ repo: opts.repo, patch, upstream: opts.record.upstreamSha, upstreamMain: opts.upstreamMain });
+  if (!removal.omit) return refuse(`upstream does not hold ${patch.id} (${removal.state}); it stays in the build`);
+  const bound = { sourceSha: opts.record.sourceSha, upstreamSha: opts.record.upstreamSha, patch: patch.id, paths: patch.behaviourTest.paths };
+  const command = opts.command ?? {
+    install: ["pnpm", "install", "--frozen-lockfile"],
+    run: (paths: string[]) => ["pnpm", "exec", "vitest", "run", ...paths],
+  };
+  return withWorktree(opts.repo, opts.record.sourceSha, (dir) => {
+    const exec = (argv: string[]) =>
+      execFileSync(argv[0] as string, argv.slice(1), { cwd: dir, encoding: "utf8", env: { ...process.env, ...opts.env }, stdio: ["ignore", "pipe", "pipe"] });
     try {
       let output = "";
-      if (opts.install !== false) output += execFileSync("pnpm", ["install", "--frozen-lockfile"], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
-      output += execFileSync("pnpm", ["exec", "vitest", "run", ...opts.paths], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
-      return { ok: true, output };
+      if (command.install) output += exec(command.install);
+      output += exec(command.run(patch.behaviourTest.paths));
+      return { ok: true, bound, output };
     } catch (error) {
       const e = error as { stdout?: string; stderr?: string };
-      return { ok: false, output: `${e.stdout ?? ""}${e.stderr ?? ""}` };
+      return { ok: false, bound, output: `${e.stdout ?? ""}${e.stderr ?? ""}` };
     }
   });
 }
@@ -304,36 +416,54 @@ function flags(argv: string[]): { get(name: string): string | undefined; need(na
   };
 }
 
+/** Every command reads upstream main from the maintainers' repository first; `--upstream-url` points tests elsewhere. */
 function main(argv: string[]): number {
   const [cmd, ...rest] = argv;
   const f = flags(rest);
   const repo = f.get("repo") ?? process.cwd();
   const register = loadRegister(f.get("register") ?? "fork/patch-register.json");
+  const upstreamMain = fetchUpstreamMain(repo, f.get("upstream-url") ?? UPSTREAM_URL);
+  const readRecord = () => JSON.parse(readFileSync(f.need("record"), "utf8")) as CandidateRecord;
   if (cmd === "build") {
-    const r = buildCandidate({ repo, register, upstream: f.need("upstream"), name: f.need("name"), publish: f.get("publish") === "true" });
+    const r = buildCandidate({
+      repo,
+      register,
+      upstream: f.get("upstream") ?? upstreamMain,
+      upstreamMain,
+      name: f.need("name"),
+      publish: f.get("publish") === "true",
+    });
     console.log(JSON.stringify(r, null, 2));
     const out = f.get("record");
     if (r.ok && out) writeFileSync(out, `${JSON.stringify(r.record, null, 2)}\n`);
     return r.ok ? 0 : 2;
   }
   if (cmd === "verify") {
-    const record = JSON.parse(readFileSync(f.need("record"), "utf8")) as CandidateRecord;
-    const v = verifyCandidate({ repo, record, register, approvedSource: f.need("approved"), forkDefault: f.need("fork-default") });
+    const v = verifyCandidate({ repo, record: readRecord(), register, approvedSource: f.need("approved"), forkDefault: f.need("fork-default"), upstreamMain });
     console.log(JSON.stringify(v, null, 2));
     return v.ok ? 0 : 1;
   }
   if (cmd === "recheck") {
-    const r = recheckUpstream({ repo, upstreamSha: f.need("upstream"), live: f.need("live"), register });
+    const r = recheckUpstream({ repo, upstreamSha: f.need("upstream"), upstreamMain, register });
     console.log(JSON.stringify(r, null, 2));
     return r.verdict === "hold" ? 3 : 0;
   }
   if (cmd === "removal") {
-    const all = register.patches.map((patch) => removalProof({ repo, patch, upstream: f.need("upstream") }));
-    console.log(JSON.stringify(all, null, 2));
+    const upstream = f.get("upstream") ?? upstreamMain;
+    console.log(JSON.stringify(register.patches.map((patch) => removalProof({ repo, patch, upstream, upstreamMain })), null, 2));
     return 0;
   }
   if (cmd === "behaviour") {
-    const r = runBehaviour({ repo, source: f.need("source"), paths: f.need("paths").split(",") });
+    const r = runBehaviour({
+      repo,
+      record: readRecord(),
+      register,
+      patchId: f.need("patch"),
+      approvedSource: f.need("approved"),
+      forkDefault: f.need("fork-default"),
+      upstreamMain,
+    });
+    console.log(JSON.stringify({ ok: r.ok, bound: r.bound }, null, 2));
     console.log(r.output);
     return r.ok ? 0 : 1;
   }

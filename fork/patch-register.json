@@ -24,7 +24,7 @@
       "id": "pr-477-waiting-tasks",
       "title": "Fold tasks waiting on others into their own Tasks group",
       "owner": "INA-102",
-      "status": "blocked",
+      "status": "candidate",
       "upstreamLink": "https://github.com/infinitary-labs/infinitary-apps/pull/477",
       "dependencies": [],
       "behaviourTest": {
@@ -35,9 +35,14 @@
           "src/panels/now/rows.test.ts"
         ]
       },
-      "base": "53709a3c5319b32689d519a593836db5f8b6ba0b",
-      "head": "d75872894e4787b50eaa387d077a30ac00b104f3",
-      "note": "Conflicts with upstream main cffdf5459 in docs/ios.md and src/panels/now (group.tsx, rows.ts and two tests). INA-102 repairs the contribution; the build omits it until then and the register returns it to candidate once the repair applies cleanly."
+      "base": "cffdf54592a659472330b5abe3573ae26af443fa",
+      "head": "8731982044abf1fe7a22c732c044e630987dc41d",
+      "note": "Fork-only repair of INA-102's contribution for upstream main cffdf5459: one commit that carries the waiting-on-others group onto upstream's gathered groups (tags and priority) and splits rows.test.ts to stay under the size line. INA-102's pull request and branch are untouched. The repair is valid on that exact base only; on any other base the build stops. Product call for INA-102 to confirm: waiting-on-others tasks list in By tag and By priority between working and queued.",
+      "repair": {
+        "upstreamSha": "cffdf54592a659472330b5abe3573ae26af443fa",
+        "from": "d75872894e4787b50eaa387d077a30ac00b104f3",
+        "branch": "fleet-repair/pr-477-on-cffdf5459"
+      }
     },
     {
       "id": "pr-594-select-sent-text",
