@@ -1,5 +1,4 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
-import type { ApprovalMode } from "@shared/approvalMode";
 import type { CrewSpeed } from "@shared/crewSpeed";
 import { isCustomApiProvider } from "@shared/customApi";
 import { modelDisplayName } from "@shared/modelDisplayName";
@@ -19,7 +18,7 @@ import {
   starterMap,
   starterSlots,
 } from "@shared/modelSlots";
-import { backendForProvider, catalogEntry } from "@shared/providers";
+import { catalogEntry, providerServesRole } from "@shared/providers";
 import type { ModelsCatalogView } from "@shared/quota";
 import { servedModelKey } from "@shared/quota";
 import { levelDefaultReasoning } from "@shared/routingPolicy";
@@ -106,12 +105,6 @@ export type ModelSlotsOptions = {
    */
   speeds?: () => (accountId: string, ref: PiModelRef) => readonly CrewSpeed[] | undefined;
   reasoningCapabilities?: (ref: PiModelRef) => ReasoningCapabilities | undefined;
-  /**
-   * The crew's approval mode on the first mate's computer (docs/managed-policy.md,
-   * "Approval modes"): outside Full access the board marks each model only a
-   * backend other than Claude's serves as left out of the crew's routing.
-   */
-  crewMode?: () => ApprovalMode;
   accounts: () => AccountModels[];
   quotaModels: () => ModelsCatalogView | undefined;
   /**
@@ -195,6 +188,18 @@ export class ModelSlots {
     }
     if (changed) this.write(state);
     return notices;
+  }
+
+  /**
+   * `routable`'s ladder over the providers that can answer the first mate: a
+   * provider that runs crewmates only (Antigravity) keeps its starter rows,
+   * and over the whole pool those rows alone would hide every other
+   * subscription from the first mate, such as an OpenRouter key with none.
+   */
+  firstmateRoutable(available: PiModelRef[]): ReturnType<ModelSlots["routable"]> {
+    return this.routable(
+      available.filter((model) => providerServesRole(model.provider, "firstmate")),
+    );
   }
 
   /**
@@ -324,6 +329,16 @@ export class ModelSlots {
    */
   state(): string {
     return JSON.stringify(this.read());
+  }
+
+  /**
+   * Every offering a person placed at a level, with its levels, whichever
+   * computer serves it: the record, not a pool.
+   */
+  placements(): { ref: PiModelRef; slots: Slot[] }[] {
+    return Object.entries(this.read().assignments)
+      .filter(([, slots]) => slots.length > 0)
+      .map(([key, slots]) => ({ ref: parseOfferingKey(key), slots: [...slots] }));
   }
 
   /** The slots one offering sits in, empty when it is off. */
@@ -495,7 +510,6 @@ export class ModelSlots {
     const accounts = this.options.accounts();
     const listed = this.listedKeysOf(accounts, state);
     const speedsOf = this.options.speeds?.();
-    const crewMode = this.options.crewMode?.() ?? "full";
     const byKey = new Map<string, SlotModelView>();
     for (const account of accounts) {
       for (const model of account.models) {
@@ -553,9 +567,6 @@ export class ModelSlots {
           ...(reasoning ? { reasoning } : {}),
           ...(isMarked(state, key, now) ? { isNew: true as const } : {}),
           ...(account.place ? { place: account.place } : {}),
-          ...(crewMode !== "full" && backendForProvider(model.provider) !== "claude"
-            ? { crewActions: crewMode }
-            : {}),
         });
       }
     }

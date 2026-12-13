@@ -7,6 +7,7 @@ import {
   placeBases,
   placeBranchesIn,
   placeNamesIn,
+  storeReadsIn,
   treeOf,
 } from "../scripts/second-copies";
 
@@ -406,6 +407,104 @@ describe("the second-copies ledger", () => {
       const found = treeOf(Object.keys(files), (path) => files[path]);
       expect(ledgerProblems(found, silent, baseline(3, 1, 1))).toEqual([
         `scripts/second-copies-ledger.ts: flags ${STARTS} slice 1 stands for owns without saying why`,
+      ]);
+    });
+  });
+
+  describe("the reads of an area's stores", () => {
+    // INF-11366's plan, part 9: a rule reads an area's shape through the computer port, never its store.
+    const ROUTER = "src/core/routing/accountRouter.ts";
+    const SETTINGS = "src/core/dispatcher.ts";
+    const COPY_RULE = "src/core/orchestrator/taskClose.ts";
+    const PLACED_COPIES = "src/core/placed/placedCopies.ts";
+    const stores = {
+      "account vault": String.raw`\b(?:vault|accountVault)\.(?:views|customViews|availableModelsByAccount)\(`,
+      "allowance reading": String.raw`\bquota\.latest\(`,
+    };
+    const files: Record<string, string> = {
+      [ROUTER]: [
+        "  const rows = this.options.quota.latest()?.providers ?? [];",
+        "  // vault.views() in a comment, and 'quota.latest(' in a string, count for nothing",
+        '  const note = "read quota.latest() here";',
+      ].join("\n"),
+      [SETTINGS]: '    "inf:accounts:list": () => services.vault.views(),',
+      [COPY_RULE]: "  const folder = record.worktreeDir;",
+      // An adapter folder reads its own store: that is how the shape is built.
+      [PLACED_COPIES]: "  const rows = vault.views();\n  const folder = record.worktreeDir;",
+    };
+    const held = (reads: Record<string, Ledger["branches"][string]>): Ledger => ({
+      branches: {},
+      pairs: {},
+      nameOnly: {},
+      flags: {},
+      shapes: {
+        accounts: { shape: "ComputerSignIns through the port's signIns side", stores, reads },
+        copies: {
+          shape: "CopyShape through the port's copies side",
+          stores: { "worktree folder": String.raw`\b(?:worktreeDir|worktreePath)\b` },
+          reads: {
+            [COPY_RULE]: [{ stands: "one record", why: "the record keeps the folder", count: 1 }],
+          },
+        },
+      },
+    });
+    const tree = (changed: Record<string, string> = {}) =>
+      treeOf(Object.keys(files), (path) => changed[path] ?? files[path]);
+    const stand = (count: number) => [
+      { stands: "owns" as const, why: "Settings draws the home's own rows", count },
+    ];
+
+    it("finds a line that reads a store, never a comment or a sentence", () => {
+      expect(storeReadsIn(files[ROUTER] as string, stores)).toEqual([
+        { line: 1, store: "allowance reading" },
+      ]);
+      expect(storeReadsIn(files[SETTINGS] as string, stores)).toEqual([
+        { line: 1, store: "account vault" },
+      ]);
+    });
+
+    it("refuses a read the ledger does not hold, outside the adapter folders only", () => {
+      const problems = ledgerProblems(
+        tree(),
+        held({ [SETTINGS]: stand(1) }),
+        held({ [SETTINGS]: stand(1) }),
+      );
+      expect(problems).toHaveLength(1);
+      expect(problems[0]).toContain(
+        `${ROUTER}:1: 1 direct reads of the accounts stores (allowance reading), 0 in the ledger's shapes.accounts`,
+      );
+      expect(problems[0]).toContain("ComputerSignIns through the port's signIns side");
+      expect(problems[0]).toContain(`shapes.accounts.reads["${ROUTER}"]`);
+      expect(problems[0]).toContain('{ stands: "<reason>", why: "<why>", count: 1 }');
+    });
+
+    it("passes the reads it holds, lets a count fall, and refuses a rise", () => {
+      const both = held({ [ROUTER]: stand(1), [SETTINGS]: stand(1) });
+      expect(ledgerProblems(tree(), both, both)).toEqual([]);
+      expect(
+        ledgerProblems(tree(), held({ [ROUTER]: stand(3), [SETTINGS]: stand(1) }), both),
+      ).toEqual([]);
+      const grown = tree({
+        [SETTINGS]: `${files[SETTINGS]}\n    const again = vault.customViews();`,
+      });
+      expect(ledgerProblems(grown, both, both)[0]).toContain(
+        `${SETTINGS}:1,2: 2 direct reads of the accounts stores (account vault), 1 in the ledger's`,
+      );
+    });
+
+    it("asks a held read to stand with a reason that says why, and a part's reads to only fall", () => {
+      const silent = held({
+        [ROUTER]: [{ stands: "owns", why: " ", count: 1 }],
+        [SETTINGS]: stand(1),
+      });
+      expect(ledgerProblems(tree(), silent, silent)).toEqual([
+        "scripts/second-copies-ledger.ts: shapes.accounts.reads src/core/routing/accountRouter.ts slice 1 stands for owns without saying why",
+      ]);
+      const merging = (count: number) =>
+        held({ [ROUTER]: [{ merges: "accounts-readers", count }], [SETTINGS]: stand(1) });
+      expect(ledgerProblems(tree(), merging(1), merging(1))).toEqual([]);
+      expect(ledgerProblems(tree(), merging(2), merging(1))).toEqual([
+        `scripts/second-copies-ledger.ts: slices accounts-readers merges hold 2 branches, 1 on the base; they only fall, so a new branch stands with a listed reason (${POINTER})`,
       ]);
     });
   });

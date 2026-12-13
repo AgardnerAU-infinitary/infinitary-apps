@@ -1,13 +1,13 @@
 ---
 source:
   start:
-    "7c080db9059e33bf"
+    "fbd0ab74252b686a"
   "#settings-in-its-own-window":
     "56ceed98a0191b14"
   "#the-sections":
     "acc8f324980df860"
   "#general":
-    "dc60d6e31ea377f5"
+    "29a5c99d0d2bd918"
   "#appearance":
     "edcfa9907ae23156"
   "#fonts":
@@ -28,8 +28,17 @@ description: 設定的每個部分裡有什麼；這裡說明「一般」和「�
 
 你也可以請大副幫你更改設定，例如「切換到淺色主題」或「開啟環境音樂」。
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="打開在「一般」的設定：左側從「一般」到「裝置」的部分，下方是「觀察」，以及登入時啟動、在 Dock 中顯示、通知、聽寫、你的面板、保留已關閉任務的工作檔案、清除任務資料和重設 Infinitary 這幾列。" width="1100" height="764" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="打開在「一般」的設定：左側從「一般」到「裝置」的部分，下方是「觀察」，以及登入時啟動、在 Dock 中顯示、通知、聽寫、你的面板、保留已關閉任務的工作檔案、清除任務資料和重設 Infinitary 這幾列。" width="1100" height="764" />
+當卡片請你變更某項設定時，指標停在它的按鈕上或用 Tab 移到按鈕上，按鈕會說出這項設定所在的位置，例如 **設定 › 整合 › Infinitary 指令**。
+按下按鈕會開啟那個部分，顯示這項設定並讓它的控制項就緒，改不改仍由你決定。
+
+要依詞語尋找設定項，可以在部分清單頂端的**尋找設定項**中輸入，或者按 ⌘K（Linux 和 Windows 上為 Ctrl+K）後在那裡輸入。
+收件匣、主題、花費等詞語即使不在名稱裡也能找到對應的設定項；用方向鍵選中一項後按 Enter，會像卡片的按鈕一樣開啟它。
+
+<img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="輸入 inbox 之後的指令搜尋：「設定」群組列出「Infinitary 指令」，下一行是它所在的部分「整合」。 它上方列出一條詞語含有 inbox 的視窗指令。" width="600" height="300" />
+<img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="輸入 inbox 之後的指令搜尋：「設定」群組列出「Infinitary 指令」，下一行是它所在的部分「整合」。 它上方列出一條詞語含有 inbox 的視窗指令。" width="600" height="300" />
+
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="打開在「一般」的設定：左側從「一般」到「裝置」的部分，下方是「觀察」，以及登入時啟動、在 Dock 中顯示、通知、聽寫、你的面板、保留已關閉任務的工作檔案、清除任務資料和重設 Infinitary 這幾列。 部分上方是「尋找設定項」輸入框，通知那一列下面是船員動作那一列。" width="1280" height="866" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="打開在「一般」的設定：左側從「一般」到「裝置」的部分，下方是「觀察」，以及登入時啟動、在 Dock 中顯示、通知、聽寫、你的面板、保留已關閉任務的工作檔案、清除任務資料和重設 Infinitary 這幾列。 部分上方是「尋找設定項」輸入框，通知那一列下面是船員動作那一列。" width="1280" height="866" />
 
 ## 設定在獨立視窗中 {#settings-in-its-own-window}
 
@@ -67,6 +76,14 @@ description: 設定的每個部分裡有什麼；這裡說明「一般」和「�
 - **登入時啟動** 會在你登入電腦時打開 Infinitary。
 - **在 Dock 中顯示**（在 Mac 上）關閉時會隱藏 Dock 圖示，視窗則會保留。
 - **大副需要我時通知我** 會在視窗位於背景時，為決定和回報傳送安靜的通知。
+- **Hook** 會在每次船員呼叫前後執行你自己的 Claude Code Hook，在 Claude、Pi 和 Antigravity 模型上都一樣。
+  它一開始是關閉的；開啟後，它會列出你的 Claude Code 使用者設定、專案的 `.claude` 設定中的每個 Hook，以及你在這裡新增的 Hook，並附上確切的指令和它執行的檔案。
+  在你按下某個 Hook 的 **開啟** 之前，它都不會執行；Hook 可以停止一次呼叫，或把它的結果判為失敗。
+  如果之後 Hook 的指令或檔案有變更，它會顯示 **已變更**，你開啟時的版本會繼續執行，直到你按下 **重新開啟**。
+  指令執行的每個檔案都有一個 **查看** 按鈕，可顯示其內容；該列也會說明 Hook 在執行船員的電腦上、在其工作副本中執行。
+  在你的組織管理的電腦上，組織的 Hook 會先列在 **由你的組織設定** 下，並註明每個 Hook 的設定位置；無論 Hook 是否開啟，它們都會在每個模型上先於你的 Hook 執行，你無法變更它們。
+  在 Claude 船員上，Claude Code 自己的受管設定中也有的 Hook 交給 Claude Code，由它依自己的規則回應，並與你的 Hook 並行執行。
+  如果你的組織只執行它自己的 Hook，Hook 會顯示 **關閉** 並註明設定位置，你的 Hook 保持關閉。
 - **聽寫** 讓你按一下或按住某個鍵來用說的代替打字，聲音會在你的電腦上轉成文字。
   關閉時，那個鍵和麥克風就留給其他 App 使用。
   請看 [大副](/zh-hant/the-first-mate/#talk-instead-of-typing)。
@@ -91,6 +108,9 @@ description: 設定的每個部分裡有什麼；這裡說明「一般」和「�
 - **版本** 會寫出你執行的版本，並能再次打開你看過的每一份版本說明。
   在它底下，Infinitary 會說明你是否已經是最新版本，並附上像 **檢查更新** 這樣的按鈕。
   請看 [更新與移除 Infinitary](/zh-hant/update-and-remove/)。
+
+在你的組織管理的電腦上，「一般」還會顯示 **由你的組織設定**：組織的原則關閉了什麼，以及每項設定來自哪裡。
+這些內容無法在 App 中更改；請看 [在你的組織中管理 Infinitary](/zh-hant/manage-in-your-organization/)。
 
 在從別處控制大副的電腦上，「一般」還會列出 **網站登入**：你在那台電腦上的 [任務瀏覽器](/zh-hant/the-crews-browser/#signed-in-sites) 裡登入過的網站。
 在大副所在的電腦上，它們在 **機密** 的 **已登入的網站** 底下。

@@ -6,18 +6,22 @@ source:
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
     "656d04118487165f"
+  "#pictures-your-crew-makes":
+    "1927d8d00f5b0645"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
     "e58b76ef31690fec"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
+  "#decision-models-you-turn-on":
+    "5207ca13856898d0"
   "#your-companys-usage-reporting":
     "d7ded540f0390558"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
-    "531ca7f17bb1bd2d"
+    "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -55,6 +59,13 @@ description: ما يرسله Infinitary، وإلى أين يذهب، والمف�
 أوقف مصدرًا ولن يذهب إليه أي بحث.
 راجع [البحث على الويب](/ar/subscriptions-and-quota/#web-search).
 
+## الصور التي يصنعها طاقمك {#pictures-your-crew-makes}
+
+عندما يصنع فرد الطاقم صورة، يغادر طلبه والصور المرجعية التي يسمّيها إلى OpenAI عبر باقتك في Codex أو إلى xAI عبر اشتراكك في Grok، وتعود الصورة.
+لا يذهب معها أي شيء آخر من مشروعك.
+أوقف **إنشاء الصور** في الإعدادات ← **الذكاء** فلا يذهب شيء.
+راجع [إنشاء الصور](/ar/subscriptions-and-quota/#image-generation).
+
 ## تذهب مشاريعك إلى حيث تُستضاف {#your-projects-go-where-they-live}
 
 يعمل فرد الطاقم في نسخة عمل من مشروعك على حاسوبك.
@@ -78,6 +89,19 @@ description: ما يرسله Infinitary، وإلى أين يذهب، والمف�
 التكامل الذي توصله في الإعدادات ← **التكاملات**، مثل Google، يُوصَل إليه بتسجيل الدخول الخاص به، والذي يبقى على الحاسوب الذي سجّلت الدخول منه.
 لا يقرؤه نائب القبطان وطاقمك إلا بعد أن توصله.
 راجع [التكاملات](/ar/integrations/).
+
+## النماذج التي تشغّلها لاتخاذ القرارات {#decision-models-you-turn-on}
+
+الإعدادات ← **الذكاء** ← **النماذج** ← **القرارات** تتيح لنموذج تشغّله بنفسك أن يجيب عن أسئلة القرارات في Infinitary، مثل Jev من TypeSafe أو Gemini Decision 1 من Google.
+كل نموذج منها متوقف حتى تلصق مفتاحك الخاص وتقبل شاشة الموافقة الخاصة به.
+قد يتضمن السؤال تفاصيل المهام وردودك والمحادثة المجاورة والشيفرة.
+وينتقل من حاسوبك إلى خدمة الجهة المصنّعة بمفتاحك: Jev إلى TypeSafe، وGemini Decision 1 إلى واجهة Gemini من Google على `generativelanguage.googleapis.com`.
+يبقى المفتاح على حاسوبك في [الأسرار](/ar/secrets/)، ولا يحصل عليه نائب القبطان ولا طاقمك.
+يرسله Infinitary إلى خدمة ذلك النموذج وحدها مع كل سؤال دون أن يسألك: فتشغيلك النموذج بمفتاحك كان موافقتك.
+مع مفتاح المستوى المجاني من Google AI Studio قد تستخدم Google ما يُرسل لتحسين منتجاتها، وقد يقرؤه أشخاص.
+أما شروط Google للمفتاح المدفوع فتختلف.
+إذا لم يستطع النموذج الإجابة، تجيب نماذجك الأخرى بدلًا منه.
+أوقفه أو أزله من المكان نفسه.
 
 ## تقارير الاستخدام في شركتك {#your-companys-usage-reporting}
 
@@ -117,6 +141,7 @@ description: ما يرسله Infinitary، وإلى أين يذهب، والمف�
 لا يحمل الطلب إلا إصدار التطبيق، ولا شيء عنك أو عن هذا الجهاز أو عن عملك.
 لا يطبّق Infinitary إلا سياسة موقّعة بمفتاح حدّده المسؤول على هذا الجهاز، ويحتفظ بآخر سياسة طبّقها لتبقى سارية ما دام العنوان لا يمكن الوصول إليه.
 تذكر الإعدادات ← **عام** العنوان تحت **مضبوط من مؤسستك**، مع وقت آخر رد منه.
+يضبطه المسؤولون كما تصف [إدارة Infinitary في مؤسستك](/ar/manage-in-your-organization/#serve-the-policy-from-your-own-address).
 
 ## التحقق من التحديثات {#update-checks}
 

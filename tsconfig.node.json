@@ -49,6 +49,7 @@
     "src/panels/activity/feedRows.ts",
     "src/renderer/src/cards/recordFooter.ts",
     "src/renderer/src/cards/cardFileWords.ts",
+    "src/renderer/src/cards/taskTimeWords.ts",
     "src/renderer/src/plugins/reads/executor.ts",
     "src/renderer/src/cards/cardGeometry.ts",
     "src/renderer/src/cards/cardKeys.ts",

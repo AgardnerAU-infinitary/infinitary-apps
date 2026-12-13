@@ -4,7 +4,9 @@ import {
   POLICY_KEY_RULES,
   type PolicySource,
   policyOf,
+  remoteRefusal,
 } from "@shared/managedPolicy";
+import { REMOTE_KINDS, type RemoteKind, someRemoteAllowed } from "@shared/remoteAccess";
 import { hostPlatform } from "../platform";
 import type { StandIns } from "../standIns";
 import {
@@ -39,7 +41,7 @@ type Listener = (policy: ManagedPolicy) => void;
 export type PolicyAddressOptions = {
   /** The app data folder where each address's last good copy is kept; none keeps nothing. */
   folder?: string;
-  /** Loads each kept copy from `folder` and never writes it, for a reader beside its one writer. */
+  /** Starts without keeping copies; a work run can enable writes via `startKeepingAddressCopies`. */
   loadOnly?: boolean;
   /** The User-Agent each read sends: the app and its version. */
   userAgent: string;
@@ -58,6 +60,8 @@ export class ManagedPolicyOwner {
   private policy: ManagedPolicy;
   private local: PolicySource[] = [];
   private readers: PolicyAddressReader[] = [];
+  /** One per set of kinds asked for, aborted while the policy leaves none of them open. */
+  private readonly remote = new Map<string, { kinds: readonly RemoteKind[]; c: AbortController }>();
   private readonly listeners = new Set<Listener>();
   private readonly watchers = new Map<string, FSWatcher>();
   private poll: NodeJS.Timeout | undefined;
@@ -65,6 +69,8 @@ export class ManagedPolicyOwner {
   private reading: Promise<void> | undefined;
   private again = false;
   private stopped = false;
+  private keeping: boolean;
+  private readonly pendingCopies = new Set<Promise<void>>();
 
   constructor(
     private readonly places: PolicyPlaces,
@@ -73,6 +79,7 @@ export class ManagedPolicyOwner {
     private readonly addressOptions: PolicyAddressOptions = { userAgent: "Infinitary" },
   ) {
     this.policy = first;
+    this.keeping = !addressOptions.loadOnly;
   }
 
   /**
@@ -92,6 +99,16 @@ export class ManagedPolicyOwner {
         const reader = new PolicyAddressReader({
           config,
           ...this.addressOptions,
+          keepWith: async (write) => {
+            if (!this.keeping || this.stopped) return;
+            const pending = write();
+            this.pendingCopies.add(pending);
+            try {
+              await pending;
+            } finally {
+              this.pendingCopies.delete(pending);
+            }
+          },
           changed: () => this.recompute(),
         });
         opened.push(reader);
@@ -100,6 +117,18 @@ export class ManagedPolicyOwner {
     for (const reader of this.readers) if (!kept.includes(reader)) reader.stop();
     this.readers = [...kept, ...opened];
     await Promise.all(opened.map((reader) => openReader(reader)));
+  }
+
+  /** The work run may publish only after it takes the worker folder. */
+  startKeepingAddressCopies(): void {
+    this.keeping = true;
+    void this.readAddresses();
+  }
+
+  /** Drain any publication that started while the worker still held the folder. */
+  async stopKeepingAddressCopies(): Promise<void> {
+    this.keeping = false;
+    await Promise.all(this.pendingCopies);
   }
 
   /** Reads every policy address again now, as its refresh would. */
@@ -125,11 +154,33 @@ export class ManagedPolicyOwner {
   private publish(next: ManagedPolicy): void {
     if (JSON.stringify(next) === JSON.stringify(this.policy)) return;
     this.policy = next;
+    for (const held of this.remote.values()) {
+      const open = someRemoteAllowed(next.effective, held.kinds);
+      if (!open) held.c.abort(new Error(remoteRefusal(next.effective)));
+      else if (held.c.signal.aborted) held.c = new AbortController();
+    }
     for (const listener of [...this.listeners]) listener(next);
   }
 
   current(): ManagedPolicy {
     return this.policy;
+  }
+
+  /**
+   * Aborted while the policy leaves none of `kinds` open (src/shared/remoteAccess.ts);
+   * a run that started before stays cancelled after the policy lifts, and a
+   * later ask gets a fresh signal.
+   */
+  remoteAccessSignal(kinds: readonly RemoteKind[] = REMOTE_KINDS): AbortSignal {
+    const key = [...kinds].sort().join(" ");
+    let held = this.remote.get(key);
+    if (!held) {
+      held = { kinds: [...kinds], c: new AbortController() };
+      this.remote.set(key, held);
+      if (!someRemoteAllowed(this.policy.effective, kinds))
+        held.c.abort(new Error(remoteRefusal(this.policy.effective)));
+    }
+    return held.c.signal;
   }
 
   /** Told each time the policy comes to something new, never for a read that found it as it was. */
@@ -252,15 +303,26 @@ export type ManagedPolicyOptions = {
  * is known; a policy address with no good copy holds the answer up to ten
  * seconds. The watches start with it.
  */
-export async function createManagedPolicy(
-  options: ManagedPolicyOptions,
-): Promise<ManagedPolicyOwner> {
+function readers(options: ManagedPolicyOptions) {
   const places = policyPlacesFor(
     options.platform ?? hostPlatform(),
     options.env ?? process.env,
     options.standIns.policyDir,
   );
-  const io = options.io ?? systemPolicyIo();
+  return { places, io: options.io ?? systemPolicyIo() };
+}
+
+export async function readManagedPolicy(options: ManagedPolicyOptions): Promise<ManagedPolicy> {
+  const owner = await createManagedPolicy(options);
+  const policy = owner.current();
+  owner.stop();
+  return policy;
+}
+
+export async function createManagedPolicy(
+  options: ManagedPolicyOptions,
+): Promise<ManagedPolicyOwner> {
+  const { places, io } = readers(options);
   const { sources, addresses } = await readLocalPolicy(places, io);
   const owner = new ManagedPolicyOwner(places, io, policyOf(sources), options.address);
   await owner.take(sources, addresses);

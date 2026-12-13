@@ -1147,6 +1147,7 @@ describe("taking over from a copy", () => {
     const started: { addresses: string[]; homeNumber: number }[] = [];
     const recovered: string[] = [];
     let recovers: { addresses: string[]; homeNumber: number } | null = null;
+    const policy = new AbortController();
     const takeOverHere = () => {
       const here = new TakeOverHere({
         workDir: one.workDir,
@@ -1157,8 +1158,10 @@ describe("taking over from a copy", () => {
         firstMateHere: async () => false,
         filesOf: (move) => join(filesDir, move, "files"),
         arrive: async () => ({ addresses: [] }),
+        remoteAccessSignal: () => policy.signal,
         recover: async (move) => {
           recovered.push(move);
+          if (recovers) policy.abort(new Error("Remote access turned off"));
           return recovers;
         },
         started: (addresses, homeNumber) => started.push({ addresses, homeNumber }),

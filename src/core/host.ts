@@ -1,6 +1,6 @@
 import type { KeymapSnapshot } from "@shared/keymap";
 import type { FrameLibPins } from "@shared/plugins/frameLib";
-import type { ResourceMemory } from "@shared/resources";
+import type { ResourceMemory, ResourceMemoryGate } from "@shared/resources";
 import type { TaskBrowserInput } from "@shared/taskBrowser";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import type { VoiceDownloadProgress } from "@shared/voice";
@@ -81,6 +81,20 @@ export type HostNotifications = {
     cardId?: string;
     opening?: () => Promise<boolean>;
   }) => void;
+  /**
+   * Shows one that asks the person here a question with two buttons, such
+   * as Allow and Not now (docs/managed-policy.md, "A yes on this
+   * computer"): `onAction` hears the index of the button pressed, and a
+   * click on the notification itself opens the window, where the same
+   * question waits. Answers null where this computer's notifications draw
+   * no buttons; `close` takes it down once the question is answered elsewhere.
+   */
+  ask?: (notification: {
+    title: string;
+    body: string;
+    actions: readonly [string, string];
+    onAction: (index: number) => void;
+  }) => { close: () => void } | null;
 };
 
 /** Login item and dock: presence the shell owns and the core only toggles. */
@@ -782,8 +796,12 @@ export type HostCapabilities = {
    * is refused.
    */
   readonly typefaceProbe?: TypefaceProbe;
-  /** Physical memory facts in bytes; absent or unreadable is unknown, never zero. A Mac read awaits the system. */
-  readonly resourceMemory?: () => Promise<ResourceMemory | null>;
+  /**
+   * Physical memory facts in bytes; absent or unreadable is unknown, never zero.
+   * A Mac read awaits the system. On Windows, `gate` is this computer's heavy-run
+   * line: the WSL 2 machine is read inside only while it holds a run.
+   */
+  readonly resourceMemory?: (gate?: ResourceMemoryGate) => Promise<ResourceMemory | null>;
   /**
    * This process's physical footprint in bytes, compressed and swapped memory
    * included (docs/freeze-recorder.md, "The memory reading"); absent or null

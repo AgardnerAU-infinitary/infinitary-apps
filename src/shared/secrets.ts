@@ -36,7 +36,7 @@ export const SECRET_STATE_WORDS: Record<z.infer<typeof secretStateSchema>, strin
   unknown: "Outcome unknown",
 };
 /** An app service that keeps hidden entries of its own outside Integrations (docs/secrets.md, "App sign-ins"). */
-export const secretConsumerSchema = z.enum(["usage-report", "web-search"]);
+export const secretConsumerSchema = z.enum(["usage-report", "web-search", "decision-models"]);
 export type SecretConsumer = z.infer<typeof secretConsumerSchema>;
 
 export const secretMetadataSchema = z.strictObject({
@@ -133,6 +133,18 @@ export const secretHistorySchema = z.strictObject({
   /** Historical metadata imported from a recovery archive, never live authority. */
   recoveredFrom: z.string().optional(),
   recoveredAt: z.number().optional(),
+  /**
+   * The line counts an app sign-in's uses on one day (docs/secrets.md,
+   * "History"): how many, when the first was asked, and how many ended each
+   * way; `requestedAt` and `state` are the newest one's.
+   */
+  counted: z
+    .strictObject({
+      uses: z.number().int().positive(),
+      first: z.number(),
+      states: z.partialRecord(secretStateSchema, z.number().int().positive()),
+    })
+    .optional(),
 });
 export const SECRET_APPROVAL_WORDS: Record<
   NonNullable<z.infer<typeof secretHistorySchema>["approval"]>,

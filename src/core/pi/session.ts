@@ -36,7 +36,7 @@ import { COPILOT_PROVIDER_ID } from "@shared/providers";
 import type { Reasoning } from "@shared/reasoning";
 import type { BashOutcome } from "../jobs/jobManager";
 import type { ServedInstructions, ServedMessage, ServedState } from "../orchestrator/seat";
-import { modelTurnsErrorMessage } from "../session/bounds";
+import { modelTurnsErrorMessage, requestTimeoutErrorMessage } from "../session/bounds";
 import { compactionNow } from "../session/compaction";
 import { personalPluginSource, personalResources } from "../session/personalResources";
 import { projectSkillFolders } from "../session/projectResources";
@@ -64,7 +64,7 @@ import { claimStagingFolder } from "../session/stagingFolders";
 import { createWebSearchTool, runCodexSearch, servesCodexSearch } from "./codexSearch";
 import { PI_CONTROL_PROFILE } from "./controlProfile";
 import { speedRuntime } from "./crewSpeed";
-import { customCacheRetention, customCompaction } from "./customCompaction";
+import { customCompaction } from "./customCompaction";
 import { customPictureContext } from "./customPictureContext";
 import { typedWordsBlocks } from "./typedWordsBlocks";
 
@@ -72,11 +72,11 @@ export { PI_CONTROL_PROFILE } from "./controlProfile";
 
 import { createEventBashTool, type EventBashInput } from "./bashTool";
 import {
+  cutShortTurn,
   eventType,
   holdingRecoverableAttempt,
   isFailedTurnEnd,
   rewriteTimedOutTurn,
-  roomCutTurn,
   stripFailedThinking,
 } from "./failedTurns";
 import { fencedPiReadTools } from "./fencedTools";
@@ -88,8 +88,16 @@ import {
   piSessionEvents,
   REQUEST_END_ENTRY,
 } from "./piEvents";
+import { gatePiCalls } from "./piGate";
 import { createCrewmateResourceLoader } from "./piResourceLoader";
 import { observeRequests, retentionLifetimeMs, sentRetention } from "./requestObserver";
+import { type QueuedMessage, steeringQueue } from "./steeringQueue";
+import {
+  guardSummaries,
+  SUMMARY_FAILED_TEXT,
+  type SummaryGuard,
+  summaryAtLimit,
+} from "./summaryLimit";
 import { summaryCrowded } from "./summaryRoom";
 import { piToolsOf } from "./toolSpec";
 import type { ModelRuntime } from "./types";
@@ -99,7 +107,6 @@ export {
   holdingRecoverableAttempt,
   ROOM_CUT_TEXT,
   rewriteTimedOutTurn,
-  roomCutTurn,
   stripFailedThinking,
 } from "./failedTurns";
 
@@ -150,6 +157,8 @@ export type PiSessionDeps = {
     /** The job the command became exited (`JobManager.run`). */
     jobEnded?: (end: { jobId: string; exitCode: number | null; durationMs: number }) => void;
   }) => Promise<BashOutcome>;
+  /** A summary request's provider timeout; `SUMMARY_TIMEOUT_MS` unless a test shortens it. */
+  summaryTimeoutMs?: number;
 };
 
 /** Pi's coding set: the full toolset a crewmate gets - its worktree is the isolation. */
@@ -182,7 +191,8 @@ export const FIRSTMATE_CONTRACT_ENTRY = "fm-contract";
  * request timeout of a rolling session. On a continuously streaming
  * reasoning loop this may be idle-based (the 2026-09-03 hang ran 60 minutes
  * against Pi's 5-minute httpIdleTimeoutMs default) - the spec's watched
- * request bound, on the host's clock, is the one that actually fires.
+ * request bound, on the host's clock, is the one that actually fires. A
+ * summary request is sent with its own (`SUMMARY_TIMEOUT_MS`).
  */
 export const PI_PROVIDER_TIMEOUT_MS = 180_000;
 
@@ -192,19 +202,6 @@ export const PI_PROVIDER_TIMEOUT_MS = 180_000;
  * model can take minutes to answer at all.
  */
 const LOCAL_PROVIDER_TIMEOUT_MS = 300_000;
-
-type QueuedMessage = Parameters<AgentSession["agent"]["steer"]>[0];
-
-/**
- * Pi's steering queue, oldest first, which its agent keeps private; undefined
- * when that agent keeps it elsewhere, and then every steer keeps Pi's order.
- */
-function steeringQueue(agent: AgentSession["agent"]): { messages: QueuedMessage[] } | undefined {
-  const queue = (agent as unknown as { steeringQueue?: { messages?: unknown } }).steeringQueue;
-  return queue && Array.isArray(queue.messages)
-    ? (queue as { messages: QueuedMessage[] })
-    : undefined;
-}
 
 /**
  * Pi carries user-turn images in PromptOptions.images / steer's second
@@ -342,10 +339,12 @@ class PiOneShotSession implements ModelSession {
     return this.session.subscribe((event) => deliver(event));
   }
 
-  prompt(text: string): Promise<void> {
-    if (this.disposed || this.asked) return Promise.reject(new Error(ONE_QUESTION_TEXT));
+  async prompt(text: string, images?: SessionImage[]): Promise<void> {
+    if (this.disposed || this.asked) throw new Error(ONE_QUESTION_TEXT);
     this.asked = true;
-    return this.session.prompt(text, { source: "rpc" });
+    refuseUnreadablePictures(this.session.model, images);
+    const parts = toImageContents(images);
+    return this.session.prompt(text, parts ? { source: "rpc", images: parts } : { source: "rpc" });
   }
 
   steer(): Promise<void> {
@@ -408,6 +407,12 @@ class PiRollingSession implements ModelSession {
   readonly controlProfile = PI_CONTROL_PROFILE;
   /** The failure an `abort(failure)` asked the cut turn to report. */
   private failure: string | undefined;
+  /** The first request of the summary Pi is writing now, while it writes one. */
+  private summaryFrom: number | undefined;
+  /** The summary before the last prompt failed at the limit (`SummaryGuard.early`). */
+  private endsNext = false;
+  /** The summary before the prompt (`SummaryGuard.early`) is being written; the prompt is not sent yet. */
+  private earlySummary = false;
   private promptOpen = false;
   /** The prompt's model turns that answered, for the model-turn cap. */
   private modelTurns = 0;
@@ -458,6 +463,7 @@ class PiRollingSession implements ModelSession {
       local: boolean;
       perTurn: boolean;
       compaction: SessionSpec["compaction"];
+      summaryBudget: { maxTokens: number | undefined };
       /** Drop a failed turn's thinking from the live state (the runaway hardening). */
       stripFailed: boolean;
       stamp: ContractStamp | undefined;
@@ -466,6 +472,10 @@ class PiRollingSession implements ModelSession {
       reasoning?: Reasoning;
       /** A coding session's shell commands, which its bash runner shares (`openCoding`). */
       shellCalls?: ShellCalls;
+      /** The runtime's summary guard; a local session has none (`guardSummaries`). */
+      summaries?: SummaryGuard;
+      /** The failure the watched request bound cuts a turn with (`requestTimeoutErrorMessage`). */
+      requestCut?: string;
     },
   ) {
     if (options.stripFailed) stripFailedThinking(session.messages);
@@ -559,7 +569,7 @@ class PiRollingSession implements ModelSession {
       if (!(this.options.local && isFailedTurnEnd(event))) {
         // A local session keeps its own path: prompt() reads a length stop as unfinished.
         deliver(
-          this.options.local ? event : roomCutTurn(event, sentRequests.get(this.session) ?? []),
+          this.options.local ? event : cutShortTurn(event, sentRequests.get(this.session) ?? []),
         );
       }
       if (this.options.stripFailed && (this.failure !== undefined || isFailedTurnEnd(event))) {
@@ -599,6 +609,8 @@ class PiRollingSession implements ModelSession {
     this.given = [text];
     this.keptSteers = [];
     this.failure = undefined;
+    if (this.endsNext) this.options.summaries?.stop();
+    this.endsNext = false;
     this.modelTurns = 0;
     this.lastAssistant = undefined;
     this.served = [];
@@ -613,6 +625,7 @@ class PiRollingSession implements ModelSession {
       const reserve = budgetCustomCompaction(
         this.session,
         compactionNow(this.options.compaction),
+        this.options.summaryBudget,
         this.options.local ? LOCAL_CONTEXT_RESERVE : DEFAULT_COMPACTION_SETTINGS.reserveTokens,
       );
       if (this.options.local) {
@@ -709,9 +722,11 @@ class PiRollingSession implements ModelSession {
    * not measured. A prompt that fits is still preceded by a summary when
    * Pi's next summary would no longer have `reserve` tokens to be
    * written in (`summaryCrowded`); that summary failing fails nothing, since
-   * the prompt fits without it. True when it fits; otherwise the turn's
-   * failure: the context limit, or the summary request's own error when the
-   * provider failed it, which says nothing about the window.
+   * the prompt fits without it, and one failing at the limit ends the
+   * conversation at the next prompt instead (`SummaryGuard.early`). True when it fits; otherwise the turn's
+   * failure: the context limit, also when the summary could not be written
+   * at it (`summaryAtLimit`), or the summary request's own error when the
+   * provider failed it otherwise, which says nothing about the window.
    */
   private async fitsWindow(
     text: string,
@@ -731,12 +746,19 @@ class PiRollingSession implements ModelSession {
     const first = await measure();
     if (first.total <= room) {
       if (await summaryCrowded(this.session, reserve)) {
-        try {
-          await this.session.compact();
-        } catch {
-          // The prompt fits as it is. A summary that could not be written is met
-          // again at the window, where a cut one is the context limit.
-        }
+        // The prompt fits as it is, so a summary failing here fails nothing. One that failed
+        // at the limit, or that the request bound cuts (`cutSummary`), would only fail again before
+        // every later prompt: the next prompt ends the conversation instead (`summaryAtLimit`).
+        const compact = () => this.session.compact();
+        const summaries = this.options.summaries;
+        if (summaries) {
+          this.earlySummary = true;
+          try {
+            this.endsNext = await summaries.early(compact);
+          } finally {
+            this.earlySummary = false;
+          }
+        } else await compact().catch(() => {});
       }
       return true;
     }
@@ -759,18 +781,9 @@ class PiRollingSession implements ModelSession {
         provider: this.session.model?.provider,
       } as AssistantMessage;
       if (isContextOverflow(refused) || isMessageTooBig(error)) return pastWindow;
-      // A summary Pi's clamp trimmed for room and that stopped there had no room to be written:
-      // another try sends the same request again, so it is the context limit too.
-      const cut = sentRequests
-        .get(this.session)
-        ?.some(
-          (sent) =>
-            sent.seq > sentBefore &&
-            sent.summary === true &&
-            sent.trimmed === true &&
-            (sent.message as { stopReason?: unknown } | undefined)?.stopReason === "length",
-        );
-      if (cut) return pastWindow;
+      // A summary cut for room or out of time had no way to be written either.
+      const sent = sentRequests.get(this.session) ?? [];
+      if (sent.some((call) => call.seq > sentBefore && summaryAtLimit(call))) return pastWindow;
       return { error };
     }
     return (await measure()).total <= room ? true : pastWindow;
@@ -873,10 +886,27 @@ class PiRollingSession implements ModelSession {
     return { sessionFile: this.session.sessionFile ?? null, prompt, steers };
   }
 
+  cutSummary(failure: string): boolean {
+    if (!this.earlySummary || !this.promptOpen || this.failure !== undefined) return false;
+    if (this.summaryFrom === undefined || failure !== this.options.requestCut) return false;
+    const summaries = this.options.summaries;
+    if (!summaries) return false;
+    // The prompt fits without the summary written before it, so only that summary is cut:
+    // the prompt is sent and answered, and the next one ends the conversation (`early`).
+    summaries.stop();
+    this.session.abortCompaction();
+    return true;
+  }
+
   /** With a failure, the cut turn reports it as a failed turn: a bound's, or the owner's own. */
   abort(failure?: string): Promise<void> {
     if (failure !== undefined && this.promptOpen && this.failure === undefined) {
-      this.failure = failure;
+      // The request bound cutting a summary is that summary out of time (`summaryAtLimit`);
+      // the whole-turn bound or the owner's own cut says nothing about the summary.
+      const timedOut = this.summaryFrom !== undefined && failure === this.options.requestCut;
+      const summaries = timedOut ? this.options.summaries : undefined;
+      summaries?.stop();
+      this.failure = summaries ? SUMMARY_FAILED_TEXT : failure;
     }
     if (this.options.local) this.session.abortCompaction();
     return this.session.abort();
@@ -970,6 +1000,9 @@ class PiRollingSession implements ModelSession {
     if (this.stop?.cut && (type === "agent_start" || type === "turn_start"))
       void this.session.abort().catch(() => {});
     if (type === "tool_execution_start") this.inToolBatch = true;
+    if (type === "compaction_start")
+      this.summaryFrom = (sentRequests.get(this.session)?.at(-1)?.seq ?? -1) + 1;
+    if (type === "compaction_end") this.summaryEnded(event);
     if (type === "message_end") {
       const message = (event as { message?: { role?: unknown; toolCallId?: unknown } }).message;
       if (message?.role === "toolResult" && typeof message.toolCallId === "string") {
@@ -988,6 +1021,16 @@ class PiRollingSession implements ModelSession {
     if (this.promptOpen && this.failure === undefined && type === "turn_end") {
       this.countModelTurn(event);
     }
+  }
+
+  /** A failed summary with a try at the limit (`summaryAtLimit`) ends the conversation. */
+  private summaryEnded(event: unknown): void {
+    const from = this.summaryFrom;
+    this.summaryFrom = undefined;
+    if (from === undefined || !(event as { errorMessage?: unknown }).errorMessage) return;
+    const sent = sentRequests.get(this.session) ?? [];
+    if (sent.some((call) => call.seq >= from && summaryAtLimit(call)))
+      this.options.summaries?.stop();
   }
 
   /**
@@ -1106,6 +1149,11 @@ class PiRollingSession implements ModelSession {
 
 function sha256(text: string): string {
   return createHash("sha256").update(text).digest("hex");
+}
+
+function requestCutOf(spec: Pick<SessionSpec, "bounds">): { requestCut?: string } {
+  const ms = spec.bounds?.watched?.requestTimeoutMs ?? 0;
+  return ms > 0 ? { requestCut: requestTimeoutErrorMessage(ms) } : {};
 }
 
 function userText(content: unknown): string {
@@ -1243,8 +1291,10 @@ async function openOneShot(
 function budgetCustomCompaction(
   session: AgentSession,
   compaction: SessionCompaction | undefined,
+  summaryBudget: { maxTokens: number | undefined },
   defaultReserve = DEFAULT_COMPACTION_SETTINGS.reserveTokens,
 ): number {
+  summaryBudget.maxTokens = undefined;
   const model = session.model;
   if (!model) return defaultReserve;
   const custom = isCustomApiProvider(model.provider);
@@ -1255,10 +1305,11 @@ function budgetCustomCompaction(
   const quarter = Math.max(1, Math.floor(historyRoom / 4));
   const stated = custom ? customCompaction(model.provider, model.id) : undefined;
   const within = (tokens: number) => Math.max(1, Math.min(tokens, historyRoom));
+  const summaryShare = 0.8;
   const reserve = custom
     ? stated?.reserveTokens
       ? within(stated.reserveTokens)
-      : Math.min(DEFAULT_COMPACTION_SETTINGS.reserveTokens, Math.ceil(quarter / 0.8))
+      : Math.min(DEFAULT_COMPACTION_SETTINGS.reserveTokens, Math.ceil(quarter / summaryShare))
     : defaultReserve;
   const ceiling = compactionCeiling(session, model, compaction, reserve);
   // Pi triggers above window - reserve. Recompute rather than retaining a
@@ -1281,6 +1332,9 @@ function budgetCustomCompaction(
       reserveTokens,
     },
   });
+  // Size the first summary attempt from the history reserve, not from an
+  // earlier trigger for price. The request observer handles a failed attempt.
+  summaryBudget.maxTokens = custom ? Math.max(1, Math.floor(reserve * summaryShare)) : undefined;
   return reserve;
 }
 
@@ -1368,11 +1422,14 @@ async function openRolling(
   );
   await resourceLoader.reload();
 
-  const observed = observeRequests(binding.runtime);
+  const summaryBudget: { maxTokens: number | undefined } = { maxTokens: undefined };
+  const observed = observeRequests(binding.runtime, () => summaryBudget.maxTokens);
+  // A local model keeps its own bounded summaries and terminal failures.
+  const summaries = local ? undefined : guardSummaries(observed.runtime, deps.summaryTimeoutMs);
   const { session } = await createAgentSession({
     cwd: spec.cwd,
     agentDir: deps.agentDir,
-    modelRuntime: observed.runtime,
+    modelRuntime: summaries?.runtime ?? observed.runtime,
     model: modelOf(spec, binding.runtime),
     thinkingLevel: spec.thinking.level,
     resourceLoader,
@@ -1396,9 +1453,12 @@ async function openRolling(
     local,
     perTurn: spec.thinking.perTurn === true,
     compaction: spec.compaction,
+    summaryBudget,
     stripFailed: spec.bounds?.watched !== undefined,
     stamp: record.stamp,
     instructions,
+    ...(summaries ? { summaries } : {}),
+    ...requestCutOf(spec),
   });
 }
 
@@ -1500,7 +1560,7 @@ async function openCoding(
               outcome.kind === "done" ? { exitCode: outcome.exitCode } : { jobId: outcome.jobId },
             );
             return outcome;
-          }),
+          }, spec.load),
         ]
       : []),
   ];
@@ -1519,11 +1579,13 @@ async function openCoding(
   // bash shadows Pi's blocking bash), so the builtin never competes.
   const customNames = new Set(customTools.map((tool) => tool.name));
   const builtins = spec.fenced ? [] : PI_CODING_BUILTINS.filter((name) => !customNames.has(name));
-  const observed = observeRequests(runtime);
+  const summaryBudget: { maxTokens: number | undefined } = { maxTokens: undefined };
+  const observed = observeRequests(runtime, () => summaryBudget.maxTokens);
+  const summaries = guardSummaries(observed.runtime, deps.summaryTimeoutMs);
   const { session } = await createAgentSession({
     cwd: spec.cwd,
     agentDir: deps.agentDir,
-    modelRuntime: observed.runtime,
+    modelRuntime: summaries.runtime,
     ...(routedModel ? { model: routedModel } : {}),
     // Model's own sends no level, as off does for a model Pi marks non-reasoning.
     ...(reasoning
@@ -1538,6 +1600,7 @@ async function openCoding(
     customTools,
   });
   sentRequests.set(session, observed.requests);
+  gatePiCalls(session, spec);
 
   if (personal) sessionManager.appendCustomEntry("personal-resources", personal.digests);
   return new PiRollingSession(session, {
@@ -1546,6 +1609,9 @@ async function openCoding(
     local: false,
     perTurn: spec.thinking.perTurn === true,
     compaction: spec.compaction,
+    summaries,
+    ...requestCutOf(spec),
+    summaryBudget,
     stripFailed: spec.bounds?.watched !== undefined,
     stamp: record.stamp,
     instructions: { current: undefined },

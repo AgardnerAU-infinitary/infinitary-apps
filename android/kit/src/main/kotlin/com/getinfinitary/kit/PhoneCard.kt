@@ -19,6 +19,8 @@ class PhoneCard private constructor(val value: JsonObject) {
         }
     val author: String get() = value["author"].text!!
     val meta: String? get() = value["meta"].text
+    /** INF-2714: the first mate's own answer, whose head says first mate and names no task, as the Mac's `firstmateOwnCard`. */
+    val isFirstmateOwn: Boolean get() = author == "firstmate" && meta == "firstmate"
     val body: String get() = value["body"].text!!
     val taskId: String? get() = value["taskId"].text
     val reviewTaskId: String? get() = value["reviewTaskId"].text
@@ -31,6 +33,9 @@ class PhoneCard private constructor(val value: JsonObject) {
     val actions: List<JsonElement> get() = value["actions"].list
     val isPast: Boolean get() = !value["ending"].isNull
     val minimized: Boolean get() = value["minimized"].flag
+
+    /** The panel card this row entry stands for, or null for one of the computer's cards. */
+    val panelEntryId: String? get() = if (value["panelCard"] is JsonObject) id else null
 
     /** A copy with one field the intent layer folded in, never one the computer sent. */
     fun with(key: String, field: JsonElement): PhoneCard = PhoneCard(JsonObject(value + (key to field)))
@@ -75,7 +80,23 @@ class PhoneCard private constructor(val value: JsonObject) {
 
         fun list(value: JsonElement): List<PhoneCard> = (value as? JsonArray ?: throw PhoneError.InvalidReply).map(::read)
 
+        /**
+         * A panel's card in Home's row (docs/android.md, "Panels"), held on this phone (`PhonePanelCards`), never one of the
+         * computer's cards: it has no body, choices or thread of its own, and its panel's card view draws it.
+         */
+        fun panelCard(entry: PhonePanelCardEntry): PhoneCard = PhoneCard(PhoneJson.obj(
+            "id" to JsonPrimitive(entry.entryId), "title" to JsonPrimitive(entry.title), "author" to JsonPrimitive("panel"),
+            "body" to JsonPrimitive(""), "actions" to JsonArray(emptyList()),
+            "panelCard" to PhoneJson.obj("panel" to JsonPrimitive(entry.panel), "id" to JsonPrimitive(entry.id), "revision" to JsonPrimitive(entry.revision)),
+        ))
+
         fun canSendReply(text: String): Boolean = text.isNotBlank() && text.length <= PhoneLimits.reply
+
+        /**
+         * A plan card's Critique (#426): its press starts a critique and leaves the card up for its choice, so it is
+         * never the card's answer and the card stays on the stage (`PhoneSession.pressInPlace`), as the Mac keeps it.
+         */
+        fun isCritique(action: JsonElement): Boolean = action["critique"].flag
     }
 }
 

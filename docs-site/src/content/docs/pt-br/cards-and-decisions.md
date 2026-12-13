@@ -14,10 +14,12 @@ source:
     "bf6b3aee1900440d"
   "#answering-a-decision":
     "bcfa5ef78ceec0be"
+  "#old-and-new-wording":
+    "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
-    "f631f5ce0887530a"
+    "8861058583725f9d"
   "#pointing-at-part-of-a-card":
-    "e8a0fea915178768"
+    "59a116f170d01d5d"
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
@@ -29,11 +31,13 @@ source:
   "#finding-words-in-a-card":
     "b8d71a7e044ef381"
   "#links-in-a-card":
-    "258c94a7e72b5fe8"
+    "385e226415cbfc72"
   "#merge-cards":
     "2d88f0eeb6edcf79"
+  "#critique-a-plan":
+    "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "3394ebb4aa65ec32"
+    "025ed1270e1337c3"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Cartões e decisões
@@ -127,6 +131,13 @@ Para enviar suas respostas sem escolher, pressione ⌘Enter (Ctrl+Enter no Linux
 - Cada pergunta com opções termina com **Outra coisa**.
   Escolha essa opção e escreva sua própria resposta no campo que se abre.
 
+## Redação antiga e nova {#old-and-new-wording}
+
+Quando um cartão pede que você confirme uma nova redação para algo que já está em vigor, como uma diretriz, o pedido de uma automação, um manual ou o arquivo de instruções de um projeto, ele mostra a redação atual ao lado da redação proposta.
+As palavras que a nova redação remove aparecem riscadas, e as que ela acrescenta aparecem destacadas.
+Em um cartão estreito, a redação proposta fica abaixo da atual.
+Uma redação muito longa, ou que quase não tem nada em comum com a atual, aparece inteira e sem marcas.
+
 ## O campo de resposta e a conversa {#the-reply-field-and-the-thread}
 
 Todo cartão tem, embaixo do corpo, um campo que diz “algo a acrescentar?”, exceto o de boas-vindas.
@@ -144,6 +155,10 @@ Para recolher a conversa de volta para dentro do cartão, pressione ⌘\ (Ctrl+\
 
 O cartão fica no lugar enquanto o autor trabalha na sua resposta.
 Um tripulante redesenha o cartão uma única vez, quando termina.
+
+Quando suas palavras na conversa decidem o que um cartão de decisão pergunta, o autor pode marcar a resposta dele como a que resolve o cartão.
+As opções do cartão somem, e ele fica na sua frente marcado como "Resolvido pela sua resposta", com o que foi decidido e um único **Fechar**.
+Suas palavras ficam como a resposta do cartão, então a mesma pergunta não é feita de novo.
 
 ## Apontar para uma parte de um cartão {#pointing-at-part-of-a-card}
 
@@ -169,7 +184,9 @@ Uma faixa no pé da janela lista as teclas ativas de cada modo.
 Cada nota espera na conversa do cartão, marcada **Não enviada**, com **Editar** e **Remover**.
 **Apontar para** se desliga depois de cada nota, então pressione de novo para a próxima parte.
 Com duas notas esperando, **Chat** mostra **Enviar 2 notas**, e as envia juntas como uma única resposta.
-O autor do cartão lê cada nota com a parte para a qual ela aponta.
+O autor do cartão lê cada nota com a parte para a qual ela aponta, e com onde ela está em palavras: a opção ou a linha que contém as palavras escolhidas, a pergunta ou o título acima delas e, no cartão de uma automação, a tarefa em cuja linha elas estão.
+Assim, uma nota sobre uma palavra que o cartão repete muitas vezes ainda chega à única pergunta que você quis dizer.
+Seu imediato passa uma nota só para a tarefa ou o item que esse lugar nomeia; quando o lugar pode indicar vários, ele pergunta na conversa do cartão qual você quis dizer antes de passar a nota.
 
 ### Apontar para um lugar em uma imagem {#pointing-at-a-picture}
 
@@ -238,6 +255,7 @@ Um endereço da web em um cartão abre no seu navegador padrão quando você cli
 Isso inclui um endereço que um tripulante escreveu como texto comum, como um passo que diz para abrir uma página de login, no seu computador e no seu iPhone ou iPad.
 Vale para endereços que começam com https:// e para endereços http:// do seu próprio computador.
 Um endereço longo quebra a linha dentro do cartão.
+Um endereço que o app não consegue abrir fica como texto, no cartão e na conversa, para nunca parecer um link que não faz nada.
 Um endereço na conversa de um cartão, nas suas respostas e nas da tripulação, abre do mesmo jeito.
 
 ## Cartões de mesclagem {#merge-cards}
@@ -271,6 +289,15 @@ Quando o servidor do projeto ainda precisa da revisão de uma pessoa, o botão d
 Quando as mesclagens de um projeto precisam de revisão, a solicitação de pull abre como um rascunho, e o botão diz **Enviar para revisão**: seu clique a marca como pronta para quem o cartão nomeia, ou o cartão diz quem pode aprovar quando o serviço não chama ninguém, e a mudança é mesclada quando aprovada.
 Veja [Sua primeira tarefa](/pt-br/your-first-task/) para saber o que cada botão faz enquanto as verificações rodam ou depois que elas falham.
 
+## Pedir uma crítica de um plano {#critique-a-plan}
+
+Um cartão de plano pronto para aprovar tem um botão **Criticar** à esquerda do botão principal.
+Aperte para que um revisor independente leia o plano antes de você aprovar: ele lê o cartão, suas palavras e o relatório do planejador, nunca a conversa do planejador, e vê se a direção e a forma do plano estão certas.
+Nada é aprovado nem fechado, e o cartão continua aberto com uma linha de crítica que diz qual modelo está lendo.
+Quando a crítica termina, a linha conta os apontamentos por gravidade, e o planejador revisa o mesmo cartão: muda o plano onde concorda, pergunta a você onde só sua escolha decide e recolhe os apontamentos no cartão.
+Depois que o plano muda, o botão passa a ser **Criticar de novo**.
+Decidir automaticamente e deslizar nunca apertam esse botão.
+
 ## Coisas que só você pode fazer {#things-only-you-can-do}
 
 Às vezes uma mudança precisa, depois de mesclada, de algo que só você pode fazer, como atualizar um app em outro computador.
@@ -283,6 +310,8 @@ Todas as barras têm o mesmo tamanho: o app sabe a ordem em que as partes começ
 Uma legenda abaixo do gráfico nomeia cada marca que ele desenha, e uma parte que entrega uma mudança tem sua caixa de revisão cuidadosa na linha dela; uma parte que só encontra uma resposta diz que não altera nada e não tem caixa.
 Quando cada parte e etapa começa assim que você aprova o plano, o cartão as lista sem o gráfico, cada uma com seu início, sua condição e sua caixa de revisão cuidadosa.
 O cartão de uma etapa só chega depois que a tripulação termina o trabalho de que a etapa precisa.
+Uma etapa também pode esperar uma versão publicada: o cartão dela volta assim que uma das tags do seu projeto contém esse trabalho, e diz o nome da tag.
+Um plano pode dizer isso no próprio cartão, para uma etapa ou para uma parte que só deve começar quando uma versão publicada contiver o trabalho de que precisa, e o gráfico mostra essa espera na linha dela.
 
 O cartão que anuncia a etapa e o cartão da própria etapa explicam por que a tripulação não pode realizá-la por você.
 Depois que você mescla a mudança ou aprova o plano, cada um desses itens volta como um cartão próprio.
@@ -291,6 +320,12 @@ Se não deu certo, cole o que você viu no campo dele e escolha **Falhou**, e o 
 Uma etapa feita num site também pode oferecer **Fazer no navegador da tripulação**: o seu imediato inicia uma tarefa que faz a etapa no navegador da tripulação, e lá você só entra na conta, digita um código, paga ou escolhe.
 **Agora não** deixa o cartão em Aguardando você, em Tarefas.
 **Recusar** diz que você não vai fazer: o cartão fecha, a etapa é descartada e o seu imediato recebe a sua recusa com o que você escreveu.
+
+Uma etapa que precisa de permissões de administrador, como reconstruir o sistema de um Mac, mostra o comando exato por inteiro, com **Copiar**.
+Na janela do Infinitary em um computador que a etapa indica, **Executar no Terminal** abre o comando no seu próprio terminal lá.
+Seu terminal mostra o comando de novo e só o executa quando você pressiona Return; fechar a janela não executa nada.
+Como terminou volta para a conversa do cartão com o final da saída, e uma etapa concluída pelo sucesso do comando se conclui sozinha.
+Em uma janela em outro computador, ou no seu celular, o cartão diz onde tocar em **Executar no Terminal**.
 
 ## Cartões anteriores {#past-cards}
 

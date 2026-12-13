@@ -43,7 +43,7 @@ export type LaunchedApp = {
   connectionPort: number;
   mockProvider?: MockProviderServer;
   diagnosticsDir: string;
-  close: () => Promise<void>;
+  close: () => Promise<Closed>;
 };
 
 /**
@@ -296,8 +296,25 @@ export function defaultClaudeStubDir(userDataDir: string): string {
  */
 const CLOSE_GRACE_MS = 20_000;
 
+/**
+ * How long Playwright's close gets to finish once the app's process has
+ * ended, in load time (`budgetTimer`). That close also waits for every pipe
+ * to the process to close and for the app's debugging connection to drop. On
+ * Linux a program the app started inherits the app's own descriptors, those
+ * pipes and that connection among them, so a program left running, such as
+ * an approved Secrets run (docs/secrets.md, "Journal and reconciliation"),
+ * would hold the close until it ended by itself.
+ */
+const AFTER_EXIT_MS = 2_000;
+
+/**
+ * How a close ended: `quit` when the app's process ended within the grace,
+ * `killed` when it had not and the harness killed it.
+ */
+export type Closed = "quit" | "killed";
+
 /** A launched app's process, read while Playwright still holds the app, and its one close. */
-type Watched = { child: ChildProcess; closing?: Promise<void> };
+type Watched = { child: ChildProcess; closing?: Promise<Closed> };
 
 const watchedApps = new WeakMap<ElectronApplication, Watched>();
 
@@ -339,15 +356,17 @@ const SHELL_READY_MS = 30_000;
  * step's own failure is the one reported. An app that already quit by
  * itself has nothing left to close.
  */
-export function closeApp(app: ElectronApplication): Promise<void> {
+export function closeApp(app: ElectronApplication): Promise<Closed> {
   const watched = watch(app);
   watched.closing ??= quit(app, watched.child);
   return watched.closing;
 }
 
-async function quit(app: ElectronApplication, child: ChildProcess): Promise<void> {
-  if (ended(child)) return;
+async function quit(app: ElectronApplication, child: ChildProcess): Promise<Closed> {
+  if (ended(child)) return "quit";
   let settled = false;
+  // Playwright's close waits for more than the process (`AFTER_EXIT_MS`), so
+  // the process's own exit is watched beside it.
   const graceful = app.close().then(
     () => {
       settled = true;
@@ -356,20 +375,41 @@ async function quit(app: ElectronApplication, child: ChildProcess): Promise<void
       settled = true;
     },
   );
-  await Promise.race([
-    graceful,
-    new Promise<void>((resolve) => {
-      const timer = budgetTimer(resolve, CLOSE_GRACE_MS).unref();
-      void graceful.finally(() => timer.cancel());
-    }),
-  ]);
-  if (settled) return;
-  console.warn(`[e2e] the app did not quit within ${CLOSE_GRACE_MS}ms; killing it`);
-  child.kill("SIGKILL");
-  await new Promise<void>((resolve) => {
+  const exited = new Promise<void>((resolve) => {
     if (ended(child)) resolve();
     else child.once("exit", () => resolve());
   });
+  await within(Promise.race([graceful, exited]), CLOSE_GRACE_MS);
+  if (settled) return "quit";
+  if (ended(child)) {
+    await within(graceful, AFTER_EXIT_MS);
+    if (!settled) {
+      console.warn(
+        `[e2e] the app quit, but another process still held its pipes or connection ${AFTER_EXIT_MS}ms later; going on without them`,
+      );
+      // Closing the harness's ends of the pipes fires the process's close
+      // event, so Playwright stops counting the app as running and does not
+      // close it again as the worker exits. The debugging connection stays
+      // held until that other process ends, and Playwright's close finishes then.
+      for (const pipe of child.stdio) pipe?.destroy();
+    }
+    return "quit";
+  }
+  console.warn(`[e2e] the app did not quit within ${CLOSE_GRACE_MS}ms; killing it`);
+  child.kill("SIGKILL");
+  await exited;
+  return "killed";
+}
+
+/** Waits for `work`, or for `ms` of load time, whichever comes first. */
+function within(work: Promise<unknown>, ms: number): Promise<void> {
+  return Promise.race([
+    work.then(() => undefined),
+    new Promise<void>((resolve) => {
+      const timer = budgetTimer(resolve, ms).unref();
+      void work.finally(() => timer.cancel());
+    }),
+  ]);
 }
 
 /**
@@ -478,6 +518,9 @@ export function hermeticEnv(input: {
     INFINITARY_CLAUDE_USAGE_URL: "http://127.0.0.1:9/api/oauth/usage",
     // An OpenCode Go key's allowance read goes there too, never to OpenCode.
     INFINITARY_OPENCODE_GO_USAGE_URL: "http://127.0.0.1:9/inference/go/v1/usage",
+    // A decision asked of Gemini Decision 1 goes there too, never to Google
+    // with a made-up key; a spec that serves it names its own stub in `env`.
+    INFINITARY_GEMINI_DECISIONS_URL: "http://127.0.0.1:9/gemini-decisions",
     // So does a decision asked of OpenCode Go's decision models.
     INFINITARY_OPENCODE_GO_DECISIONS_BASE_URL: "http://127.0.0.1:9/inference/go/systemone/v1",
     // The served starter list is asked of the same unused port, so every
@@ -515,6 +558,11 @@ export function hermeticEnv(input: {
     // the first mate, which with no signed-in model puts up a sign-in card
     // the journey never asked for. A spec names another level in `env`.
     INFINITARY_MEMORY_PRESSURE: "normal",
+    // The computer's size is the common 16 GB, eight-processor one's, never
+    // the runner's own (src/core/browser/browserLimit.ts): it runs four task
+    // browsers, where a small runner would run one or two. A spec names
+    // another size in `env`.
+    INFINITARY_COMPUTER_SIZE: "16gb/8",
     // No GitHub CLI unless the spec names its own stand-in, so no test finds
     // or asks the one installed on this Mac (docs/forge.md, "GitHub CLI's sign-in").
     INFINITARY_GITHUB_CLI: "none",
@@ -705,7 +753,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
     throw error;
   }
   const readyAt = performance.now();
-  let closing: Promise<void> | undefined;
+  let closing: Promise<Closed> | undefined;
   return {
     app,
     page,
@@ -720,7 +768,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
         const closingAt = performance.now();
         diagnostics.threads(watch(app).child.pid, "before closing");
         diagnostics.snapshot();
-        await closeApp(app);
+        const closed = await closeApp(app);
         diagnostics.snapshot();
         diagnostics.stop();
         if (ownsMockProvider) {
@@ -738,6 +786,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
             }),
           );
         }
+        return closed;
       })();
       return closing;
     },

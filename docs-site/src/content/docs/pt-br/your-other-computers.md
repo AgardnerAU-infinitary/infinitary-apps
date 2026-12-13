@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "f7e8a7ed6ca46fe3"
+    "1f791b6a915fd394"
   "#the-computer-where-your-first-mate-lives":
     "4b2f3b5445024d6a"
   "#add-a-computer":
@@ -9,7 +9,7 @@ source:
   "#control-your-first-mate-from-another-computer":
     "ad2a81c593365b72"
   "#keep-several-first-mates":
-    "decff17a7e449bcd"
+    "c68466f31df2f3f3"
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
@@ -25,7 +25,7 @@ source:
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "a472a0b6c57ac207"
+    "1135aea5a1ce72de"
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
@@ -41,6 +41,8 @@ source:
 title: Seus outros computadores
 description: Adicione seus outros computadores para controlar seu imediato de qualquer um deles, deixar que eles rodem o trabalho dos seus projetos e manter uma cópia que possa assumir.
 ---
+
+Se sua organização desativar o acesso remoto em um computador gerenciado, apenas a janela e a linha de comando dele podem acessar o imediato e a tripulação. Os dispositivos emparelhados continuam na lista e podem se reconectar quando a restrição for removida.
 
 Seu imediato mora em um computador.
 As tarefas, os cartões e a conversa dele ficam lá.
@@ -126,7 +128,8 @@ Com mais de um, o canto superior esquerdo da janela mostra o nome do imediato ex
 Clique nele, ou use ⌘I (Ctrl+I no Linux e no Windows), para trocar: o menu lista cada imediato e se ele responde daqui, depois **Adicionar outro imediato** e **Gerenciar imediatos**.
 Cada imediato que você mantém e não está exibido envia seus cartões para cá como notificações, cada uma com o nome dele; clique em uma para exibir esse imediato e o cartão.
 
-**Sair** age sobre o imediato exibido, e a janela então mostra o que você exibia antes.
+A linha de cada imediato em Ajustes → **Dispositivos** oferece **Sair**, esteja ele exibido ou não.
+Ao sair do exibido, a janela mostra o que você exibia antes.
 
 ## Renomear um computador {#rename-a-computer}
 
@@ -231,7 +234,7 @@ Quando nenhum responde, a lista nomeia cada endereço e o motivo, e **Mudar agor
 Se você souber outro endereço para esse computador, como uma porta encaminhada, escolha **Informar outro endereço**, digite-o e selecione **Verificar**.
 Se o novo computador responder nesse endereço, seus dispositivos o tentam primeiro após a mudança.
 Num Mac em que o macOS não deixou o Infinitary usar sua rede local, a lista diz isso e nomeia onde permitir: Ajustes do Sistema › Privacidade e Segurança › Rede Local.
-Seus outros computadores e janelas conectados também o chamam, cada um pelo próprio Tailscale integrado quando ligado, e a lista nomeia os que chegaram; um que não conseguiu aparece como aviso com cada endereço que tentou, e **Mudar agora** continua disponível, já que você talvez alcance seu imediato de outro jeito depois da mudança.
+Seus outros computadores, janelas e celulares conectados também o chamam, cada um pelo próprio Tailscale integrado quando ligado, e a lista nomeia os que chegaram; um que não conseguiu aparece como aviso com cada endereço que tentou, e **Mudar agora** continua disponível, já que você talvez alcance seu imediato de outro jeito depois da mudança.
 Quando ele roda lá, esse computador pode controlar e executar seu imediato.
 O computador que ele deixou continua aceitando trabalho, e mantém **Pode controlar seu imediato** e **Pode executar seu imediato** ativados, a menos que você tenha desativado um deles para começar a mudança.
 Seus [Segredos](/pt-br/secrets/#when-your-first-mate-moves) vão junto quando você confirma no computador que ele deixa, e você faz login de novo nas suas assinaturas lá.

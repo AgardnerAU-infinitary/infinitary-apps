@@ -74,6 +74,7 @@ export type TaskBrowsersOptions = {
    * control").
    */
   onReturned?: (taskId: string, returned: BrowserReturned) => void;
+  /** Task browsers this computer runs at once: its own limit (`browserLimit.ts`) when none is given. */
   max?: number;
   idleMs?: number;
   /** Runs `fn` after `ms` and answers its cancel; injected so a test drives the clock. */

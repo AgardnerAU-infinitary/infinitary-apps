@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -59,12 +60,14 @@ class CardBody(
     context: Context,
     private val card: PhoneCard,
     private val dark: Boolean,
+    /** A built-in theme's id, an own theme's tokens, or null for the plain look (`colorTheme` on the card page). */
+    private val colorTheme: JsonElement,
     private var fill: JsonElement,
     private val events: Events,
     private val scope: CoroutineScope,
     private val assets: PhoneCardAssets,
     private val covering: PhoneCardPlace? = null,
-) : WebView(context) {
+) : PressWebView(context) {
     /** What the body tells the card around it. */
     interface Events {
         fun drawn(height: Int)
@@ -100,6 +103,8 @@ class CardBody(
         settings.builtInZoomControls = false
         settings.setGeolocationEnabled(false)
         settings.mediaPlaybackRequiresUserGesture = true
+        // The page sizes its text from textScale alone; WebView would otherwise multiply it by the font scale again.
+        settings.textZoom = 100
         setBackgroundColor(android.graphics.Color.TRANSPARENT)
         // The card's own scroller is the only one: the view is always as tall as its body, or a cover's frame fills it.
         isVerticalScrollBarEnabled = false
@@ -144,7 +149,8 @@ class CardBody(
         val fields = mutableMapOf<String, JsonElement>(
             "body" to JsonPrimitive(card.body),
             "theme" to JsonPrimitive(if (dark) "dark" else "light"),
-            "textScale" to JsonPrimitive(resources.configuration.fontScale.toDouble()),
+            "colorTheme" to colorTheme,
+            "textScale" to JsonPrimitive(PhoneTextSize.scale(resources.configuration.fontScale)),
             "language" to JsonPrimitive(resources.configuration.locales[0].toLanguageTag()),
             // A cover answers nothing, but its part's own buttons, Fit among them, stay pressable: read-only locks them all.
             "readOnly" to JsonPrimitive(covering == null && card.isPast),
@@ -262,6 +268,11 @@ class CardBody(
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = true
 
         override fun onPageFinished(view: WebView, url: String) { if (!closed) mount() }
+
+        override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            main.post { WebRenderer.gone() }
+            return true
+        }
     }
 
     companion object {

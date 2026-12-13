@@ -109,11 +109,11 @@ test("Administrator policy: read-only rows on a managed computer, the strictest 
       writePolicy(dropIn, "20-team.json", {
         disableBrowser: false,
         allowTelemetry: true,
-        allowRemoteAccess: ["phones"],
+        allowExtensions: ["pdf-viewer"],
       });
       const unknown = settingRow(page, "policy-unknown");
       await expect(unknown).toContainText(
-        m.settingsPolicyUnknownDescription({ keys: "allowTelemetry, allowRemoteAccess" }),
+        m.settingsPolicyUnknownDescription({ keys: "allowTelemetry, allowExtensions" }),
       );
       await expect(settingRow(page, "policy-unreadable")).toHaveCount(0);
       await expect(unknown.locator("[data-policy-source]")).toHaveText(

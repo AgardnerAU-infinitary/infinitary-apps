@@ -6,7 +6,7 @@ It also provides native custody and fresh system authentication for macOS, Linux
 The app supplies that custody and confirmation as its Secrets host capability on the person's own data folder on macOS, Linux and Windows ("In the app"), so the core builds the protected owner, Settings → Secrets and the task command.
 A run on an isolated or chosen data folder, and every other platform, gets no capability and offers no Secrets.
 The explicit host seam lets disposable checks exercise the real controller, trusted cards, secure entry and sealed files without opening a native credential store.
-The Google integration's sign-in, the keys and sign-ins of MCP servers a person adds in Integrations, the headers of the reporting connection and the keys of the search services a person adds to Web search are the consumers migrated so far ("App services"); every other consumer in the register keeps its own store.
+The Google integration's sign-in, the keys and sign-ins of MCP servers a person adds in Integrations, the headers of the reporting connection, the keys of the search services a person adds to Web search and the keys a person gives native decision models are the consumers migrated so far ("App services"); every other consumer in the register keeps its own store.
 
 ## Threat model and the accepted boundary
 
@@ -580,7 +580,7 @@ With `forProgram` it marks a key the service hands a program it starts ("Program
 It forgets one only after reading every saved setting whole: a damaged file, or one a newer build wrote, names nothing the service can see, so it forgets nothing.
 `forgetHidden` forgets only a hidden entry.
 `use` runs through the service's own registered broker and waits for the use to end with the broker's private result.
-The Google integration's sign-in, MCP servers' keys, the sign-ins of MCP servers at an address ([Integrations](integrations.md#keys)) the reporting connection's headers ([The usage report](usage-report.md#the-persons-reporting-connection)) and the keys of the search services a person adds ([Web search](web-search.md#services-you-add)) are such services today.
+The Google integration's sign-in, MCP servers' keys, the sign-ins of MCP servers at an address ([Integrations](integrations.md#keys)) the reporting connection's headers ([The usage report](usage-report.md#the-persons-reporting-connection)), the keys of the search services a person adds ([Web search](web-search.md#services-you-add)) and the keys a person gives native decision models ([Decision models](decision-models.md#egress-and-opt-in)) are such services today.
 
 ### App sign-ins
 
@@ -597,6 +597,8 @@ The broker also names which entries the connection still uses (`keeps`); a marke
 When the protected owner opens, or the broker joins an open one, `SecretAppServices` forgets each such leftover; a connection file that cannot be read names nothing for certain, so nothing is forgotten until it reads again.
 A search service's key the person adds to Web search is the same consent: its `web-search` broker declares `signIn`, sends only to that service's own address, and the service's Remove forgets the entry.
 Its hidden entry carries the typed `consumer` `web-search`, so its row says Infinitary keeps it for a search service and offers Manage in Intelligence, and the broker's `keeps` names the entries the saved list still uses.
+A key the person gives a native decision model, Jev or Gemini Decision 1, when turning it on in Settings → Intelligence is the same consent: its `decision-models` broker declares `signIn`, sends only to that model's own address, and the model's Remove forgets the entry, so each decision asks nothing, and Use history counts it ("History").
+Its hidden entry carries the typed `consumer` `decision-models`, so its row says Infinitary keeps it for a decision model and offers Manage in Intelligence, which opens the Decisions row's menu, and the broker's `keeps` names the entries the saved `decision-keys` setting still uses.
 
 ### Programs that keep running
 
@@ -694,6 +696,7 @@ A computer without the change hears no `inPlace` and keeps today's card.
 The journal (`<userData>/secrets/history.jsonl`) records each use's request, approval, consumption and end, one line per event, synced before the call returns.
 Each line carries a check chained to the line before it, so a forged or edited line ends what is read.
 Consumption is written before the recipient starts; a journal that cannot be written refuses the launch.
+Quitting Infinitary neither waits for a running recipient nor stops it: the program goes on with its values until it ends by itself, so the quit ends as promptly as one with nothing running (the restart journey in `tests/e2e/secrets.spec.ts` quits during a run and asserts it).
 At the next start, a use consumed with no recorded end is `unknown`, because its effect may have happened, and a use still waiting is `invalidated`.
 The app opens Secrets once as it starts (`SecretsSettings.resumeUses`), as the Settings page does, which reads custody without any dialog; the uses that opening ended (`UseJournal.cutOff`) are told to their tasks then, each once, rather than at the task's next Secrets read.
 A Settings refresh reads the journal history once and uses that snapshot to supply details for restored receipts.
@@ -701,6 +704,12 @@ Where custody is locked at start, they are told when it next opens.
 The same intent ID then answers its earlier receipt instead of running again, so a restart never replays a use.
 Private folders a previous process left are removed at start.
 Truncating the journal's last lines is not detected.
+A fold (`UseJournal.foldIfDue`) runs in the journal's writer turn, at open and after a line that ends a use, once `FOLD_SIGN_IN_USES_AT` uses wait to be counted ("History").
+It replaces the counted uses' lines with one `counted` line for each service, secrets, reason and day, adding up any such line already there, keeps every other line as written, and chains the checks again from the first line.
+It writes the result to `history.jsonl.folding`, syncs it and renames it over the journal, so a stop at any point leaves either the old journal or the new one whole, and the next open removes a left-over `history.jsonl.folding`.
+A fold that cannot be written leaves the journal as it was and is not tried again until the journal next opens, while uses go on being journaled.
+A counted use no longer answers its intent ID after a restart, and none needs to: an app service names each use with a new ID.
+A `counted` line names no request, so a build that predates it reads past it and lists only the whole uses; the counts come back when a build with them opens the journal again.
 
 ## Trusted approvals
 
@@ -832,6 +841,7 @@ The phone names each secret by the `name` the computer sends with it, the one it
 When the title holds that exact phrase, the foot above the choices names no secret again, rather than saying them twice beside a title that runs to three lines on an iPhone.
 Otherwise, with three or more secrets or an older computer's title, the foot names each requested secret, one line each: its name, then its environment label, and its reference only when another secret of the use shares its name and environment.
 The system's confirmation names the same secrets and the task (`task`), or the recipient when no task is named.
+On Android the confirmation names a recipient that is a program's path by its file name, since on a phone 320 dp wide a long sentence leaves the system's confirmation without its PIN field; the card names the whole path.
 The shared approval body names each secret the same way, describes confirmation without assigning it to a particular device, except that a computer that cannot confirm names the enrolled devices that can, and labels temporary read access as available only on the computer.
 Like every card's choices, these take a press only once the card's body is revealed at its drawn height (`docs/ios.md`, INF-1574).
 The simulator has no Secure Enclave, so there the key is a software key behind the simulator's own Face ID.
@@ -867,7 +877,12 @@ History is the journal read as metadata: what was asked, which secrets, the boun
 A run a task's allowance covered (`forTask`) says so in place of an approval.
 A copy (`copied`) is the person's own and carries no program or reason.
 It never holds a value, an environment or a full request body.
-It stays until the captain deletes it, and the owner reports its storage use and exports it; deleting it refuses while a use is running.
+A use an app service makes on an app sign-in ("App sign-ins") is counted rather than listed once it is older than the newest ten of its kind: history keeps the newest `WHOLE_SIGN_IN_USES` (10) settled uses of each service, secrets and reason whole, and counts the older ones on one line per day in the home computer's time zone (`counted`, `historyCounts.ts`), saying how many ended each way and when the first and the newest were asked.
+Such uses run many times a day with no question - a decision, a search, a report batch, a renewal - so a line for each one would bury the uses the person decided on.
+Every other use stays whole: the crew's uses, copies, brings, and the starts of a program with the keys given with it ("Programs that keep running"), which are rarer and run a program the person added.
+A use still waiting or running is never counted, and a count never drops a use: the whole uses and the counts add up to every use asked, by how each ended; a recovery archive holds the whole uses alone ("Recovery boundary").
+The journal folds counted uses on disk once `FOLD_SIGN_IN_USES_AT` (100) wait ("Journal and reconciliation"); history counts them the same way meanwhile, so a fold changes nothing a person reads.
+It stays until the captain deletes it, counted lines included, and the owner reports its storage use and exports it, with each counted line's count by end; deleting it refuses while a use is running.
 It is local evidence, not an immutable audit log.
 
 ## Not yet proven
@@ -889,7 +904,7 @@ No real keychain or signing access occurs in a check without the captain's separ
 Rollout is staged: finish each migrated owner together with all readers and tests before the next cutover.
 Existing lock behavior stays unchanged; an approval request becomes a card waiting for the captain to return.
 The first protected rollout covers macOS and Linux together; Windows follows with the same owner.
-History stays until the captain deletes it, with export and a clear storage-use display, never an arbitrary record-count cutoff.
+History stays until the captain deletes it, with export and a clear storage-use display, never an arbitrary record-count cutoff; an app sign-in's uses past the newest ten of each service are counted by day, never dropped ("History").
 History records metadata, not values or full request bodies, and is not immutable audit evidence.
 Shell support includes exact one-off commands/scripts and reusable reviewed scripts, never implicit evaluation of an arbitrary command string.
 New secret policy is Ask; Never overrides Ask, then Allow, with all required secrets evaluated conjunctively.
@@ -906,7 +921,7 @@ Copy value is the only way a value comes back out ("Copying a value"): there is 
 
 ## Consumer register
 
-Every row but Google's sign-in, MCP server sign-ins, connected programs and the reporting connection remains unmigrated; this is the maintained source-to-owner contract, not an assertion that direct readers are retired.
+Every row not marked migrated remains unmigrated; this is the maintained source-to-owner contract, not an assertion that direct readers are retired.
 A migration includes writers, every reader, replacement/renewal, interruption, rollback and old-app compatibility, without permanent dual writes or plaintext backups.
 The current owner retains protocol and lifecycle decisions; Secrets supplies custody, scoped use and atomic versioned replacement.
 Public certificates, host pins, fingerprints, token counts and non-secret metadata do not become vault values.
@@ -921,12 +936,12 @@ Public certificates, host pins, fingerprints, token counts and non-secret metada
 | Pi accounts | `src/core/pi/{accountVault,piAccountBackend,piAuth,modelRuntime}.ts` | Inject a Secrets-backed CredentialStore for account and base auth stores; retain serialized refresh and account lifecycle. |
 | Usage, Copilot and models | `src/core/quota/{auth,fetchQuota,http}.ts`; `src/core/pi/copilotMeter.ts`; model/account readers | Use the same account adapter; remove direct-file routes without confusing unavailable with signed out or adding renewal. |
 | Custom APIs | `src/core/pi/{customApiAccounts,customApiTransport,customApiPi}.ts` | Keys and secret headers in custody; credential-free Pi configuration and existing destination policy; Settings-approved Custom connection shell token commands retain their renewal and output isolation, outside the protected-recipient boundary. |
-| Decision models | `src/core/decisions/jev/jevKeyStore.ts`; `providerDecisionModel.ts`; `src/core/pi/decisionModels.ts` | Scoped service access instead of per-model key files; preserve model routing. |
+| Decision model keys (migrated) | `src/core/decisions/{decisionKeys,decisionModel}.ts`; `jev/jevKeyStore.ts` | Each native decision model's key is a hidden entry the saved `decision-keys` setting names by reference, sent with each decision through the `decision-models` broker ("App sign-ins"); a key an earlier version kept in its 0600 file moves once at launch and answers from that file until Secrets takes it, a replaced or removed key forgets its entry, and a computer without Secrets keeps the key in that file. A provider's decision model answers on the person's Pi account (`providerDecisionModel.ts`), which the Pi accounts row covers. |
 | Claude | `src/core/claude/{claudeAuth,claudeQuota,claudeStoreLease,session}.ts`; `src/main/host/{darwinKeychain,claudeKeychainTool}.ts` | Delegated vendor custody through one access adapter; installed client and renewal remain vendor-owned, with no copied permanent token store. |
 | Forge and Git | `src/core/forge/signIns.ts`; `providers/`; `src/core/workspace/forgeAuth.ts`; `resources/git-askpass` | One per-host credential route for APIs, attachments and exact Git use; retire askpass's direct file read. |
 | Remembered websites | `src/core/browser/{webSignIns,taskBrowsers,savedSignInGrants}.ts`; `src/core/placed/placedBrowsers.ts`; `src/main/host/taskBrowser.ts` | Each computer's kept browser profile, its explicit grants and per-site rules, with no sign-in copied to a file or between computers. |
 | Desktop identity | `src/core/devices/{identity,ownKey,joinedHome,dial,ssh}.ts` | System-only keys/signing/connection adapters, preserving bootstrap and pairing; no agent discovery. |
-| Phone card pushes | `src/core/devices/pairing.ts` (`devices/pushes.json`); `src/core/phonePush.ts`; `src/core/homeMove/record.ts` | Each paired phone's sealing key and relay grant, kept in plain text in the record beside its device entry, so a home move and standby copies carry it as they carry the record (`docs/phone-push.md`); a migration keeps `DevicePairing` as the one writer, forgets the entry with its device and on the relay's refusal, never writes over an unreadable file, and keeps both values off logs and the relay's view of the card. |
+| Phone card pushes | `src/core/devices/pairing.ts` (`devices/pushes.json`, `devices/push-fcm.json`); `src/core/phonePush.ts`; `src/core/homeMove/record.ts` | Each paired phone's sealing key and relay grant, kept in plain text in the record beside its device entry, so a home move and standby copies carry it as they carry the record (`docs/phone-push.md`); a migration keeps `DevicePairing` as the one writer, forgets the entry with its device and on the relay's refusal, never writes over an unreadable file, and keeps both values off logs and the relay's view of the card. |
 | iPhone/iPad identity | `PhoneIdentity.swift`; `JoinLink.swift`; `PinnedTransport.swift` | Device-only native custody; separate fresh-authenticated exact-approval capability, not ordinary paired-view authority. |
 | Temporary capabilities | `src/core/axi/channel.ts`; `src/core/devices/pairing.ts`; `src/core/browser/connectionGuard.ts`; OAuth state/proof keys | Explicit ephemeral lifetime and recipient, not generic durable vault entries or protected task identity. |
 | One-use passwords | `src/core/devices/sshPassword.ts`; remote login and system installer authentication | No persistence; exact recipient or delegated system authentication, not reusable captured passwords. |
@@ -940,6 +955,7 @@ The private archive codec in `src/core/secrets/recoveryArchive.ts` encrypts valu
 An archive an earlier version wrote with discovery links still opens; its links are dropped after authentication, and a new archive never carries them.
 The file header is authenticated, and both authentication and strict schema validation precede any restore staging.
 The archive contains no native root, rules, enrolled devices or live approvals.
+Its history holds the whole uses alone: a build that predates counted lines reads an archive strictly, and a computer that keeps a copy may run one, so the counts stay with this home's own journal, which a restore here keeps, while a restore, a copy or a move on another computer recovers the whole uses without them.
 Its separate key has no reset, and possession of both files permits reading every archived value.
 The owner seals this archive in `RecoverySealing` (`recoverySealing.ts`), for a backup and for a copy or a move below.
 `ProtectedSecrets.backupRecovery` asks for fresh native confirmation and delivers the archive and key only to a trusted native writer callback, never through a general IPC, agent command, card or return value.

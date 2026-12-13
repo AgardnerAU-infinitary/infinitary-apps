@@ -84,7 +84,7 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
         return PhoneSceneMotion.Frame(glyphs, frame.marks, frame.packets, frame.links, frame.starJoins, frame.dust) to moving
     }
 
-    private companion object {
+    companion object {
         /** The first mate's drawing, in points, as the iPhone's scene draws it. */
         const val FIRSTMATE = 280.0
     }

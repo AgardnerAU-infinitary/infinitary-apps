@@ -539,6 +539,11 @@ export function helpWords(
   words: readonly string[],
   launcher: Launcher,
   platform: string,
+  /**
+   * The line that lets a deb's or rpm's updates install with no password
+   * (docs/linux-packages.md, "Updates with no password"), for a package that ships its updater.
+   */
+  passwordFreeLine?: string,
 ): { code: number; lines: string[] } {
   const own = [launcher.executable, ...launcher.args];
   // On Windows the lines are for PowerShell, which reads a quoted first word
@@ -560,6 +565,9 @@ export function helpWords(
         `    ${app} start-at-boot`,
         "",
         `It ends with ${RUN_UPDATED_EXIT} after an update, so a starter that starts it again after a failure runs the new version, and with ${RUN_SETTINGS_EXIT} when its settings file needs fixing.`,
+        ...(passwordFreeLine
+          ? ["", `  ${m.updatePasswordFreeHelp()}`, `    ${passwordFreeLine}`]
+          : []),
       ],
     };
   const usage = [

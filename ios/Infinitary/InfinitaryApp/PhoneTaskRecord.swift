@@ -4,8 +4,8 @@ import SwiftUI
 
 /// INF-2935 (INF-2928 piece 2, the captain's direction A): the task record as the Mac's record card draws it
 /// (src/renderer/src/cards/RecordCard.tsx, RecordPaneChrome.tsx, RecordHead.tsx and CrewmateView.tsx). The status pill,
-/// its reason and the key share the top row over the title; the tabs follow the Mac's (Info, Cards and Files with their
-/// counts, Activity, Crewmate), and a task with only Info has none. Info, Cards and Activity end with the Mac's record bar; the
+/// its reason and the key share the top row over the title; the tabs follow the Mac's (Info, Timeline, Cards and Files
+/// with their counts, Activity, Crewmate), and a task with only Info has none. Info, Cards and Activity end with the Mac's record bar; the
 /// Crewmate tab ends with its status line and Stop, then the message box, which a closed task does not have.
 /// What the record says and offers is `PhoneRecord`'s, replayed against the Mac's own readings.
 struct PhoneTaskRecord: View {
@@ -67,6 +67,7 @@ struct PhoneTaskRecord: View {
                     if let words = session.changesOffLine { Text(words).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary) }
                     if let readProblem { Text(readProblem).foregroundStyle(PhoneTheme.warning) }
                     switch shown {
+                    case "timeline": if let time = task.timeRead { PhoneTaskTimelineView(time: time) }
                     case "cards": cardsContent
                     case "files": PhoneTaskFilesView(task: task, session: session, thumbnails: $fileThumbnails) { id in
                         if let card = task.cards?.first(where: { $0.id == id }) { show(card) }
@@ -134,7 +135,7 @@ struct PhoneTaskRecord: View {
         }
     }
 
-    // Up to five tabs with their counts outgrow a phone's width: the strip scrolls sideways and keeps the shown
+    // Up to six tabs with their counts outgrow a phone's width: the strip scrolls sideways and keeps the shown
     // tab in view, so no label breaks inside a word.
     private func tabStrip(_ tabs: [PhoneRecord.Tab], shown: String) -> some View {
         ScrollViewReader { strip in

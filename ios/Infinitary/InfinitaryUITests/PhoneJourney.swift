@@ -435,16 +435,16 @@ import XCTest
         app.staticTexts.matching(identifier: "card-title").matching(NSPredicate(format: "label == %@", title)).firstMatch
     }
 
-    /// INF-5406, INF-6648: a swipe left on the card row is a press near the title's far end and a drag from rest across
-    /// 55% of it. When a busy runner holds the app's main thread through a swipe, its touches reach the app together and
-    /// the row decides from them at once: a first touch move past the row's first 10 points, as XCTest's own swipe makes,
-    /// leaves the row no travel to read, and a drag whose last move comes half a second or more after it lands reads as
-    /// the rest that selects text, as a drag across the iPhone card's full-width title does. This press first moves under
-    /// 10 points, its drag passes the row's 35% slide-on point, and its last move comes a third of a second after it lands.
+    /// INF-12059: a swipe left on the card row is a press near the title's far end, a fast drag across 55% of it, past the
+    /// row's 35% slide-on point, and a hold before the lift. UIKit sends the row's pan no action until SpringBoard has
+    /// decided the touch is no system gesture, which a busy simulator did 0.65 seconds after the press; a swipe lifted
+    /// before then, as one lifted while still moving is a third of a second in, does nothing. Held 1.2 seconds, the finger
+    /// is still down when SpringBoard decides, and the row slides on by the distance it reads from the finger's own
+    /// samples, which also keeps a swipe the busy app hears all at once from reading as a rest (INF-5408).
     func swipeRowLeft(from title: XCUIElement) {
         title.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5))
             .press(forDuration: 0.05, thenDragTo: title.coordinate(withNormalizedOffset: CGVector(dx: 0.40, dy: 0.5)),
-                   withVelocity: .fast, thenHoldForDuration: 0)
+                   withVelocity: .fast, thenHoldForDuration: 1.2)
     }
 
     func showCard(_ title: String) {

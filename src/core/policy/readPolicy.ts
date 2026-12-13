@@ -7,6 +7,9 @@ import { join, posix, win32 } from "node:path";
 import {
   POLICY_ADDRESS_KEY,
   POLICY_ADDRESS_LENGTH_MAX,
+  POLICY_HOOK_EVENT_MAX,
+  POLICY_HOOK_MATCHER_MAX,
+  POLICY_HOOKS_MAX,
   POLICY_KEY_LENGTH_MAX,
   POLICY_KEY_RULES,
   POLICY_LIST_ITEM_LENGTH_MAX,
@@ -20,11 +23,15 @@ import {
   POLICY_SIGNING_KEYS_MAX,
   POLICY_UNKNOWN_KEYS_MAX,
   POLICY_UNKNOWN_VALUES_MAX,
+  type PolicyHook,
+  type PolicyHookGroup,
+  type PolicyHooks,
   type PolicyLocks,
   type PolicyRules,
   type PolicySourceKind,
   type PolicySourceOf,
   type PolicyUnknownValue,
+  policyHookSchema,
 } from "@shared/managedPolicy";
 import { z } from "zod";
 import { hostEnv } from "../hostEnv";
@@ -279,10 +286,14 @@ function addressConfigOf(
   )
     return "unreadable";
   let pinned: KeyObject[] | undefined;
-  if (keys !== undefined) {
+  // An empty list pins no key, as a list left out does: the Windows
+  // template's Disabled deletes the address and empties the keys' own
+  // subkey, which Group Policy leaves in place, and that must read as no
+  // address rather than turn the whole key unreadable. An address beside
+  // it still has no key to verify it, so it stays unreadable below.
+  if (keys !== undefined && !(Array.isArray(keys) && keys.length === 0)) {
     if (
       !Array.isArray(keys) ||
-      keys.length < 1 ||
       keys.length > POLICY_SIGNING_KEYS_MAX ||
       !keys.every((key) => typeof key === "string")
     )
@@ -352,7 +363,7 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return unreadable;
   const values: Record<
     string,
-    boolean | string | string[] | Record<string, string[]> | PolicyLocks
+    boolean | string | string[] | Record<string, string[]> | PolicyLocks | PolicyHooks
   > = {};
   const unknownKeys: string[] = [];
   const unknownValues: PolicyUnknownValue[] = [];
@@ -380,6 +391,18 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
     if (rule.kind === "switch") {
       if (typeof value !== "boolean") return unreadable;
       values[key] = value;
+      continue;
+    }
+    if (rule.kind === "hooks") {
+      // A Windows value holds the same object as JSON text in a string, as
+      // Claude Code's own Windows policy holds its settings.
+      const hooks = policyHooksOf(
+        typeof value === "string" && (kind === "windows-machine" || kind === "windows-user")
+          ? jsonText(value)
+          : value,
+      );
+      if (!hooks) return unreadable;
+      values[key] = hooks;
       continue;
     }
     if (rule.kind === "lists") {
@@ -438,6 +461,65 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
   };
   if (address) namedAddresses.set(source, address);
   return source;
+}
+
+function jsonText(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * An organization's hooks in Claude Code's shape, or null when the value is
+ * not that shape within the caps: no hook is cut out, since that would
+ * loosen what the source holds, so its source is unreadable. A hook's own
+ * keys beyond its type, command, time limit and arguments say nothing
+ * about what runs, so they are left out.
+ */
+export function policyHooksOf(value: unknown): PolicyHooks | null {
+  const object = (item: unknown): item is Record<string, unknown> =>
+    typeof item === "object" && item !== null && !Array.isArray(item);
+  if (!object(value)) return null;
+  const hooks: PolicyHooks = {};
+  let count = 0;
+  if (Object.keys(value).length > POLICY_HOOKS_MAX) return null;
+  for (const [event, groups] of Object.entries(value)) {
+    if (event.length > POLICY_HOOK_EVENT_MAX || !Array.isArray(groups)) return null;
+    if (groups.length > POLICY_HOOKS_MAX) return null;
+    const read: PolicyHookGroup[] = [];
+    for (const group of groups) {
+      if (!object(group) || !Array.isArray(group.hooks)) return null;
+      const { matcher } = group;
+      if (
+        matcher !== undefined &&
+        (typeof matcher !== "string" || matcher.length > POLICY_HOOK_MATCHER_MAX)
+      )
+        return null;
+      const entries: PolicyHook[] = [];
+      for (const hook of group.hooks) {
+        count += 1;
+        if (count > POLICY_HOOKS_MAX || !object(hook)) return null;
+        const parsed = policyHookSchema.safeParse({
+          type: hook.type,
+          command: hook.command,
+          timeout: hook.timeout,
+          args: hook.args,
+          if: hook.if,
+        });
+        if (!parsed.success) return null;
+        entries.push(
+          Object.fromEntries(
+            Object.entries(parsed.data).filter(([, field]) => field !== undefined),
+          ) as PolicyHook,
+        );
+      }
+      read.push({ ...(matcher !== undefined ? { matcher } : {}), hooks: entries });
+    }
+    hooks[event] = read;
+  }
+  return hooks;
 }
 
 /**
@@ -538,13 +620,25 @@ type RegistryKeyRead = {
 const LIST_ENTRY = /^[1-9][0-9]*$/;
 
 /**
+ * The allow list the Group Policy template writes as a list policy, whose key
+ * the editor empties rather than removes (docs-site/public/policy/Infinitary.admx).
+ * The template's other list, `policyKeys`, reads its emptied key as no keys
+ * where the address is read (`addressConfigOf`).
+ */
+const TEMPLATE_LIST_KEYS: ReadonlySet<string> = new Set([
+  "allowRemoteAccess" satisfies keyof typeof POLICY_KEY_RULES,
+]);
+
+/**
  * A registry key's values as the policy reads them: a REG_DWORD of 0 or 1
  * is a switch, a REG_SZ or REG_EXPAND_SZ a choice, a REG_MULTI_SZ a list, a
  * subkey named for a key whose values are all REG_SZ or REG_EXPAND_SZ named
  * 1, 2, 3... is a list in their order, as Chrome's policies write one, a
  * subkey whose values are all REG_MULTI_SZ is named lists (`autoReview`),
  * each value one list by its name, and a subkey whose values are all
- * REG_DWORD of 0 or 1 is a map of locks by value name. Each item is
+ * REG_DWORD of 0 or 1 is a map of locks by value name. A template list's
+ * subkey with no value sets nothing, as Chrome's policies read an empty list
+ * key. Each item is
  * trimmed, as `reg`
  * prints it, so both readers give the same list; PowerShell reports an
  * expandable string as a string, and Constrained Language Mode cannot tell
@@ -583,6 +677,10 @@ export function registryPolicyObject(read: RegistryKeyRead): Record<string, unkn
             );
       continue;
     }
+    // The Local Group Policy Editor's Disabled, and an Enabled list with no
+    // line, both save a lone delete-every-value entry, which empties the key
+    // a list applied earlier left; that key sets nothing, as no key does.
+    if (entries.size === 0 && TEMPLATE_LIST_KEYS.has(name)) continue;
     const items: [number, string][] = [];
     const locks: Record<string, boolean> = {};
     for (const [entry, value] of entries)

@@ -15,6 +15,7 @@ import { pastePictures } from "./prompt";
 import { feedLineOf, taskKey } from "./rails";
 import { settingsWindowOf } from "./settingsWindow";
 import { cardReply, expectNoCard, expectUpdateSeen, shownCard } from "./stack";
+import { withoutReadClock } from "./taskDetailReads";
 
 const REQUEST_REASON = "The request could not be completed.";
 
@@ -497,16 +498,18 @@ test("an undeclared choice leaves its card and answer task open, then a declared
     await expect(title).toBeVisible();
     await expect(open).toBeEnabled();
     await expect(page.getByRole("tab", { name: "General", exact: true })).toBeHidden();
-    expect(after.task).toEqual(before.task);
+    expect(withoutReadClock(after.task)).toEqual(withoutReadClock(before.task));
     expect(after.cards).toEqual(before.cards);
     expect(existsSync(worktreeDir)).toBe(true);
 
     // Refusal is not a resolution in persistence either.
     await page.reload();
     await expect(title).toBeVisible();
-    expect(await page.evaluate(() => window.infinitary.tasks.detail("undeclared-answer"))).toEqual(
-      before.task,
-    );
+    expect(
+      withoutReadClock(
+        await page.evaluate(() => window.infinitary.tasks.detail("undeclared-answer")),
+      ),
+    ).toEqual(withoutReadClock(before.task));
     // A Settings button only opens the section in the Settings window and answers nothing; the
     // card stays up and its own answer closes it.
     await open.click();

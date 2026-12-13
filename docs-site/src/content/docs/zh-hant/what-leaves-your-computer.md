@@ -6,18 +6,22 @@ source:
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
     "656d04118487165f"
+  "#pictures-your-crew-makes":
+    "1927d8d00f5b0645"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
     "e58b76ef31690fec"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
+  "#decision-models-you-turn-on":
+    "5207ca13856898d0"
   "#your-companys-usage-reporting":
     "d7ded540f0390558"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
-    "531ca7f17bb1bd2d"
+    "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -55,6 +59,13 @@ Infinitary 在你的電腦上執行，透過你已經有的訂閱方案運作。
 關閉一個來源，就不會有搜尋傳送給它。
 請看 [網頁搜尋](/zh-hant/subscriptions-and-quota/#web-search)。
 
+## 你的船員生成的圖片 {#pictures-your-crew-makes}
+
+船員生成圖片時，其提示詞和它指定的參考圖片會透過你的 Codex 方案傳送給 OpenAI，或透過你的 Grok 訂閱傳送給 xAI，圖片隨後傳回。
+你的專案中沒有其他內容隨之傳送。
+在設定 → **智慧等級** 中關閉 **圖像生成**，就不會傳送任何內容。
+請看 [圖像生成](/zh-hant/subscriptions-and-quota/#image-generation)。
+
 ## 你的專案會送到它所在的地方 {#your-projects-go-where-they-live}
 
 船員在你電腦上的專案工作副本裡工作。
@@ -78,6 +89,19 @@ Infinitary 在你的電腦上執行，透過你已經有的訂閱方案運作。
 你在設定 → **整合** 連接的整合（例如 Google），會用它自己的登入資訊連線，而這份登入資訊留在你登入的那台電腦上。
 只有在你連接之後，大副和船員才會讀取它。
 請看 [整合](/zh-hant/integrations/)。
+
+## 你自己開啟的決定模型 {#decision-models-you-turn-on}
+
+在設定 → **智慧** → **模型** → **決定** 中，你可以讓自己開啟的模型來回答 Infinitary 的決定問題，例如 TypeSafe 的 Jev 或 Google 的 Gemini Decision 1。
+每一個在你貼上自己的金鑰並接受它的核准畫面之前都是關閉的。
+問題可能包含任務詳情、你的回覆、附近的對話和程式碼。
+問題會帶著你的金鑰，從你的電腦傳送到製造商的服務：Jev 傳送到 TypeSafe，Gemini Decision 1 傳送到 `generativelanguage.googleapis.com` 上的 Google Gemini API。
+金鑰留在你電腦上的[機密](/zh-hant/secrets/)中，大副和船員都拿不到它。
+Infinitary 每次提問時只把它傳送到該模型的服務，不會詢問你：你用自己的金鑰開啟這個模型，就已經是同意。
+使用 Google AI Studio 免費層級的金鑰時，Google 可能會用所傳送的內容改進其產品，也可能有人閱讀。
+付費金鑰適用的 Google 條款則不同。
+如果該模型無法回答，就由你自己的模型代為回答。
+要關閉或移除它，也在同一個地方。
 
 ## 你公司的用量回報 {#your-companys-usage-reporting}
 
@@ -117,6 +141,7 @@ Infinitary 會在啟動時向這個位址要求原則，之後依管理員設定
 要求只帶有 App 的版本，不含關於你、這台電腦或你的工作的任何資訊。
 Infinitary 只套用由管理員在這台電腦上設定的金鑰簽署的原則，並保留最近一次套用的原則，在位址無法連線時繼續生效。
 設定 → **一般** 在 **由你的組織設定** 下列出這個位址，以及它最近一次回應的時間。
+管理員依照 [在你的組織中管理 Infinitary](/zh-hant/manage-in-your-organization/#serve-the-policy-from-your-own-address) 的說明來設定。
 
 ## 更新檢查 {#update-checks}
 

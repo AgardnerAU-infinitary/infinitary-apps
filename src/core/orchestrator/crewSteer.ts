@@ -29,7 +29,7 @@ import type {
   TaskRuntime,
   UnreadSteer,
 } from "./crewRuntime";
-import { inTaskWords } from "./crewRuntime";
+import { type InterruptSource, inTaskWords } from "./crewRuntime";
 import { retiredResumeText } from "./crewSessions";
 import { laneOrder } from "./crewTurns";
 import {
@@ -61,6 +61,7 @@ import {
   remarkGuidance,
   renderWake,
   replyWordsSpan,
+  type TypedWake,
   type WakeBody,
   withAttachmentsDropped,
   withAttachmentsKept,
@@ -161,6 +162,24 @@ export class CrewSteer {
       cardId: null,
     }).catch(() => {
       console.warn("[crew] Secrets ask's steer not delivered.");
+    });
+  }
+
+  /**
+   * A task's running heavy run stayed quiet while others waited in its line
+   * (docs/heavy-runs.md, "A quiet run"): its crewmate hears once per run,
+   * through the task's durable lane.
+   */
+  heavyRunQuiet(taskId: string, wake: TypedWake): void {
+    if (wake.once && this.core.options.inbox.woken(taskId, wake.once)) return;
+    this.core.options.tasks.turns.endIdle(taskId);
+    void this.steerInternal(taskId, wake, {
+      actor: "supervisor",
+      via: "supervision",
+      decision: null,
+      cardId: null,
+    }).catch(() => {
+      console.warn("[crew] A quiet heavy run's steer not delivered.");
     });
   }
 
@@ -893,9 +912,8 @@ export class CrewSteer {
     const recordMessage = (): number => {
       const mark = guidance ? this.core.settling.approvals.holdForGuidance(taskId) : undefined;
       if (mark !== undefined) {
-        const scope =
-          this.core.options.tasks.get(taskId)?.delivery?.mergeAuthorization?.guidance?.scope;
-        const marked = withGuidanceMark(body, mark, scope);
+        const approval = this.core.options.tasks.get(taskId)?.delivery?.mergeAuthorization;
+        const marked = withGuidanceMark(body, mark, approval?.guidance?.scope, approval?.issuer);
         message = renderWake(marked);
         durable = withPictures(marked);
       }
@@ -1330,6 +1348,10 @@ export class CrewSteer {
     outcome: SteerDelivery,
     inboxId: number,
   ): void {
+    // A quiet look leaves the task as it was (docs/report-sort.md, "The quiet
+    // look"): a steered event would show on its timeline, touch its record's
+    // time and count as the first mate acting for the idle ladder.
+    if (this.core.options.inbox.get(inboxId)?.facts?.kind === "quiet-look") return;
     // The files block sits after the captain's words, so their span stands without it.
     const filesAt = source.filesBlock ? message.indexOf(`\n${source.filesBlock}`) : -1;
     const text =
@@ -1575,7 +1597,10 @@ export class CrewSteer {
    * the crewmate's running turn, on the path Firstmate's interrupt takes;
    * the task stays steerable. With no turn running it refuses in words.
    */
-  async interruptFromCrewmateTab(taskId: string): Promise<CrewSendResult> {
+  async interruptFromCrewmateTab(
+    taskId: string,
+    also: Pick<InterruptSource, "switching"> = {},
+  ): Promise<CrewSendResult> {
     const task = this.core.tasks.get(taskId);
     if (!task || !task.turn.busy) {
       return { ok: false, text: "Its turn is not running." };
@@ -1585,6 +1610,7 @@ export class CrewSteer {
         actor: "captain",
         via: CREWMATE_TAB_VIA,
         decision: null,
+        ...also,
       });
       return { ok: true };
     } catch (caught) {

@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "9a7984d01b26bcd3"
+    "0a5175a6617a3ed8"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -17,7 +17,7 @@ source:
   "#amazon-bedrock-through-your-organization":
     "7018e53e6dc805ec"
   "#choose-which-account-does-what":
-    "8049cabb52c45143"
+    "6a1e6a723f6a7bfc"
   "#new-models":
     "b1f2cf4c64080fe7"
   "#when-an-allowance-runs-out":
@@ -44,6 +44,8 @@ source:
     "b5ee4ecde9b11381"
   "#web-search":
     "10c7499e6c2c21a0"
+  "#image-generation":
+    "c71828a1d99f3fb1"
   "#long-conversations":
     "f756a03c1df3f4c5"
 title: Abonnements et allocation
@@ -111,12 +113,10 @@ Les conditions d’Anthropic n’autorisent pas le partage d’une connexion, et
 
 ## Votre forfait Google AI via Antigravity {#your-google-ai-plan-through-antigravity}
 
-Infinitary a désactivé Antigravity pour l’instant ; il reviendra bientôt.
-D’ici là, la puce **Antigravity** sous **Ajouter un compte** et sur le premier écran est grisée avec **bientôt disponible**, et rien ne tourne sur votre forfait Google AI.
-Si vous avez connecté Antigravity, une carte vous demande de connecter un autre abonnement, et son bouton **Ouvrir les Réglages** ouvre **Intelligence** dans les Réglages.
-Votre second et votre équipage passent à vos autres abonnements ; une tâche qui tournait sur Antigravity ne peut pas reprendre là où elle s’était arrêtée, donc votre second lance un nouvel équipier pour elle.
-Votre connexion Antigravity reste enregistrée, si bien qu’à son retour Antigravity fonctionnera comme vous l’avez laissé.
-La suite de cette section décrit Antigravity tel qu’il fonctionne quand il est activé.
+Antigravity ne fait tourner que vos équipiers, jamais votre second.
+Infinitary exécute Antigravity CLI tel que Google le distribue et confie à chaque équipier une tâche entière, l’usage que permettent les conditions de Google et [la réponse de Google dans le suivi des tickets d’Antigravity CLI](https://github.com/google-antigravity/antigravity-cli/issues/2065).
+Sa puce figure parmi les abonnements marqués **équipage seulement**, et votre second tourne sur un autre abonnement.
+Si votre second était sur un modèle Antigravity, Infinitary le passe à son prochain démarrage au choix automatique parmi vos autres abonnements, et une carte nomme le nouveau modèle ; sans autre abonnement connecté, le premier écran vous demande d’en connecter un.
 
 Si Antigravity CLI (`agy`) de Google est installé sur votre ordinateur, **Ajouter un compte** propose aussi **Antigravity**, pour que vos équipiers travaillent avec les modèles Gemini de votre forfait Google AI.
 Infinitary lance Antigravity CLI, que Google installe à part de son app et de son IDE Antigravity.
@@ -125,21 +125,17 @@ Sur un Mac doté de l’app ou de l’IDE Antigravity sans Antigravity CLI, la p
 
 Un ordinateur de travail jumelé peut aussi utiliser sa propre installation d’Antigravity et sa propre connexion Google.
 Mettez les deux ordinateurs à jour, puis choisissez **Antigravity** dans les commandes d’ajout de compte de cet ordinateur.
-Ouvrez le lien Google sur l'ordinateur principal et collez le code dans les réglages pour connecter ce compte dans son propre dossier sur l'ordinateur de travail.
-Pour changer le compte Google de l’ordinateur de travail, choisissez **Se connecter avec un autre compte Google** dans le menu de son compte ; cela connecte le dossier propre à ce compte et laisse inchangé l’Antigravity du terminal de cet ordinateur.
-Votre second peut aussi l’utiliser : choisissez un modèle Gemini sous **Modèle du second**.
-Tant qu’il fonctionne avec Antigravity, votre second ne lit pas lui-même Gmail, Agenda ni d’autres contenus Google, car Antigravity garde sa propre copie de la conversation, que **Supprimer le contenu Google** n’atteint pas ; vos équipiers continuent de les lire.
-Avant la connexion, Infinitary affiche ce que disent les conditions de Google : elles permettent à une autre app d’exécuter Antigravity sans modification, et si Google estime qu’un usage enfreint ses conditions, il peut suspendre votre accès à Antigravity, ce dont vous pouvez faire appel.
-La propre connexion Google d'Antigravity connecte chaque compte dans son propre dossier dans Infinitary, séparé de la connexion Antigravity de votre terminal, de sorte qu'Infinitary ne voit jamais votre mot de passe ni vos jetons.
-Vous pouvez connecter plusieurs comptes Antigravity — chacun doit être votre propre forfait Google AI — et chaque ligne affiche le niveau du forfait et le nom que vous lui donnez, jamais votre adresse Google.
-Un seul compte Antigravity est actif à la fois sur chaque ordinateur, et Infinitary ne bascule jamais tout seul d’un compte à l’autre.
-Dès qu’un ordinateur en a deux ou plus, **Intelligence** dans les Réglages les affiche en un seul groupe marqué **un à la fois**, avec un point allumé à côté du compte utilisé et **inactif** sur les autres.
-Pour changer, appuyez sur le point d’un autre compte ou choisissez **Définir comme actif** dans son menu et confirmez, ou cliquez sur la carte de changement lorsque le compte actif est épuisé.
-Les comptes Antigravity existants continuent d'utiliser la connexion de votre terminal jusqu'à ce que vous vous reconnectiez une fois sur la carte affichée par Infinitary.
-Infinitary demande à Antigravity quels modèles Gemini votre forfait actif propose au démarrage, toutes les quelques heures et quand vous ouvrez **Intelligence** dans les Réglages, sans envoyer de message, donc un modèle que Google ajoute à votre forfait actif apparaît tout seul ; les autres lignes Antigravity ne sont vérifiées que lorsque vous choisissez **Rechercher de nouveaux modèles** dans leur menu.
+Avant la connexion, Infinitary affiche ce que disent les conditions de Google : elles permettent à une autre app d’exécuter Antigravity sans modification, seuls vos équipiers tournent dessus, et si Google estime qu’un usage enfreint ses conditions, il peut suspendre votre accès à Antigravity, ce dont vous pouvez faire appel.
+Quand le travail d’un équipier revient avec le refus d’un fournisseur, comme cette suspension, votre second déplace la tâche vers un autre fournisseur et retient ce compte, si bien qu’aucun nouveau travail de l’équipage n’y démarre et que celui qui y tourne déjà attend ; une carte cite les mots du fournisseur, et **Reprendre le travail de l’équipage là-bas** sur cette carte lève cette retenue. Le compte sur lequel tourne votre second lui-même n’est jamais retenu ainsi.
+Infinitary utilise le compte Google auquel Antigravity CLI est connecté sur chaque ordinateur et n'enregistre aucune connexion à lui, il ne voit donc jamais votre mot de passe ni vos jetons.
+Si Antigravity CLI n'est pas encore connecté, **Se connecter avec Google** lance sa propre connexion : ouvrez le lien Google et collez le code dans les Réglages, sur l'ordinateur principal pour un ordinateur de travail.
+Chaque ordinateur connecte un seul compte Antigravity, qui doit être votre propre forfait Google AI, et sa ligne affiche le niveau de votre forfait et le nom que vous lui donnez, jamais votre adresse Google.
+Pour utiliser un autre compte Google, connectez Antigravity CLI à ce compte sur l'ordinateur ; Infinitary le suit.
+Arrêtez d’abord tout travail Antigravity sur cet ordinateur, car un Antigravity CLI en cours peut réécrire le compte précédent.
+Si vous aviez connecté plus d'un compte Antigravity sur un ordinateur, Infinitary garde le compte actif, retire les autres, supprime les connexions Antigravity qu'il avait enregistrées, et une carte vous le dit.
+Infinitary demande à Antigravity quels modèles Gemini votre forfait propose au démarrage, toutes les quelques heures et quand vous ouvrez **Intelligence** dans les Réglages, sans envoyer de message, donc un modèle que Google ajoute à votre forfait apparaît tout seul.
 Les modèles Orchestrator d’Antigravity sont écartés car ils ne fonctionnent que dans Antigravity.
-Pour utiliser un autre compte Google sur une ligne existante, choisissez **Se connecter avec un autre compte Google** dans le menu du compte ; cela se connecte dans le dossier propre à cette ligne et laisse l'Antigravity de votre terminal inchangé.
-L’allocation du compte actif est lue toutes les cinq minutes pendant que votre équipage ou votre second y travaille ; les autres comptes Antigravity ne sont lus que lorsque vous ouvrez **Intelligence** ou appuyez sur **Actualiser**, et une fois lorsque le compte actif est épuisé afin que la carte de changement puisse en proposer un qui a de la marge.
+Son quota est lu toutes les cinq minutes pendant que votre équipage travaille dessus, et quand vous ouvrez **Intelligence** ou appuyez sur **Actualiser**.
 
 ## Lire l’allocation de votre forfait {#read-your-plans-allowance}
 
@@ -209,6 +205,7 @@ Ses réglages viennent en premier, chacun avec un interrupteur qui montre s’il
 - **En pause** arrête tout travail sur ce compte tant que son interrupteur est activé.
 - **Utiliser pour** fixe les projets qui peuvent utiliser ce compte : **Tous les projets**, par défaut, ou **Projets choisis**, que vous cochez dans une liste qui s’ouvre sous la ligne.
   Un compte limité indique combien, par exemple **2 projets**.
+  Cherchez par le nom ou la clé d’un projet, ou utilisez **Choisir tous ceux affichés**.
 - **Déconnecter** retire le compte d’Infinitary.
 
 Le travail d’un projet n’utilise que les comptes réglés sur **Tous les projets** ou qui le nomment, sur cet ordinateur et sur vos autres ordinateurs.
@@ -401,6 +398,23 @@ Infinitary garde la clé dans [Secrets](/fr/secrets/) et ne l’envoie qu’à c
 Le service apparaît alors dans la liste après vos forfaits et avant Exa Free, avec son propre interrupteur.
 Si le service refuse votre clé, sa ligne le dit : retirez le service, puis ajoutez-le de nouveau avec une clé qui fonctionne.
 Pour retirer un service, choisissez **Retirer** sur sa ligne, puis **Retirer le service** ; Infinitary oublie sa clé.
+
+## Génération d’images {#image-generation}
+
+Sous **Intelligence**, après **Recherche web**, **Génération d’images** liste ce avec quoi votre équipage peut créer des images, chacun avec un interrupteur.
+
+- **Codex** crée des images avec le modèle d’images d’OpenAI grâce à votre forfait Codex et compte sur son allocation ; la consigne de l’équipier et les images qu’il nomme vont à OpenAI. Il s’affiche tant qu’un abonnement Codex à un forfait payant est connecté, sur cet ordinateur ou sur un ordinateur qui exécute votre travail.
+- **Grok** crée des images avec Grok Imagine de xAI grâce à votre abonnement Grok et compte sur son allocation ; la consigne de l’équipier et les images qu’il nomme vont à xAI. Il s’affiche tant qu’un abonnement Grok est connecté, sur cet ordinateur ou sur un ordinateur qui exécute votre travail ; une clé d’API Grok ne crée jamais d’images.
+
+Chacun est activé au départ.
+Un équipier crée une image quand son travail en demande une, comme une icône, un sprite ou une illustration, et l’enregistre comme un nouveau PNG ou JPEG dans sa copie de travail ou le dossier de sa tâche, jamais par-dessus un fichier.
+Il regarde chaque image avant de l’utiliser.
+Votre équipage essaie d’abord Codex, puis Grok. Grok ne crée que des images JPEG sans fond transparent, donc un PNG ou une image transparente vient de Codex seul.
+Un équipier qui travaille sur un autre de vos ordinateurs y crée ses images, avec les abonnements connectés sur cet ordinateur.
+Les forfaits Free de Codex ne créent pas d’images, et une fois l’allocation d’un forfait épuisée, votre équipage n’en crée plus avec lui, sauf si **Continuer avec les crédits** est activé pour ce compte.
+Votre équipage ne crée des images Grok que tant que la jauge Grok affiche des crédits partagés restants.
+Désactivez un interrupteur et votre équipage ne crée plus d’images avec lui.
+Tab atteint chaque interrupteur, et Espace l’active ou le désactive.
 
 ## Longues conversations {#long-conversations}
 

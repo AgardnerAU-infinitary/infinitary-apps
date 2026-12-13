@@ -37,6 +37,7 @@ function app(
     nobody?: boolean;
     locked?: boolean;
     hearsPolicy?: boolean;
+    hearsHomeFirst?: boolean;
   } = {},
 ) {
   // Someone at it: a window in front, or words typed there and not sent.
@@ -75,6 +76,9 @@ function app(
     ...(options.hearsPolicy === undefined
       ? {}
       : { hearsPolicy: () => options.hearsPolicy === true }),
+    ...(options.hearsHomeFirst === undefined
+      ? {}
+      : { hearsHomeFirst: () => options.hearsHomeFirst === true }),
     every: () => () => {},
   });
   const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -372,6 +376,31 @@ describe("an app following the version of the computer it controls", () => {
       reason: "package-manager",
     });
     expect(a.install).not.toHaveBeenCalled();
+  });
+
+  // The captain's rule: the home updates first on a click, and the other computers then catch up.
+  it("asks the home to update first when its package manager would install past the home", async () => {
+    const a = app({ hearsHomeFirst: true });
+    a.follows.connected();
+    await a.settle();
+    await a.ready({ ok: false, reason: "home-first" });
+    expect(a.told.at(-1)).toEqual({
+      version: "0.8.4-alpha.649",
+      step: "cannot",
+      reason: "home-first",
+    });
+  });
+
+  it("tells an older home the package-manager reason in place of home-first", async () => {
+    const a = app({ hearsHomeFirst: false });
+    a.follows.connected();
+    await a.settle();
+    await a.ready({ ok: false, reason: "home-first" });
+    expect(a.told.at(-1)).toEqual({
+      version: "0.8.4-alpha.649",
+      step: "cannot",
+      reason: "package-manager",
+    });
   });
 
   it("waits again when the install answers Update later", async () => {

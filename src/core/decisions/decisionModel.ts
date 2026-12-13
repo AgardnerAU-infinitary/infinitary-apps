@@ -146,6 +146,99 @@ export function failedAnswer(
   };
 }
 
+export type ServedChoice = {
+  type: "choice";
+  instructions: string;
+  criteria: Record<string, string>;
+};
+
+/**
+ * What a key-based native model serves for a question set, and the way each
+ * of its calls fails: every question as a choice with the abstention withheld
+ * (the model's own distribution is over the real options), each stamped with
+ * the version of the bytes served, and one failure builder for the whole set.
+ */
+export function nativeServing(
+  questions: Record<string, DecisionQuestion>,
+  source: string,
+): {
+  served: Record<string, ServedChoice>;
+  versions: Record<string, string>;
+  fail: (reason: string) => DecisionRun;
+} {
+  const served = Object.fromEntries(
+    Object.entries(questions).map(([id, question]) => [
+      id,
+      {
+        type: "choice" as const,
+        instructions: question.instructions,
+        criteria: Object.fromEntries(
+          Object.entries(question.criteria).filter(([option]) => option !== question.abstain),
+        ),
+      },
+    ]),
+  );
+  const versions = Object.fromEntries(
+    Object.entries(questions).map(([id, question]) => [
+      id,
+      questionVersion(question, JSON.stringify(served[id] ?? {})),
+    ]),
+  );
+  const fail = (reason: string): DecisionRun => ({
+    answers: Object.fromEntries(
+      Object.entries(questions).map(([id, question]) => [
+        id,
+        failedAnswer(question, reason, versions[id] ?? question.version, source),
+      ]),
+    ),
+    usage: [],
+  });
+  return { served, versions, fail };
+}
+
+/** Why a call ended on the bound: the caller's own cancel, else the transport's deadline. */
+export function endedBy(signal: AbortSignal): "aborted" | "timeout" {
+  return signal.aborted && signal.reason?.name !== "TimeoutError" ? "aborted" : "timeout";
+}
+
+/**
+ * One native choice answer, read against the options that were served. A
+ * choice that was not served or a confidence outside [0, 1] is `schema`, never
+ * an answer; a confidence under the floor is the question's abstention. The
+ * certainty is written to `detail` only and never crosses the interface.
+ */
+export function nativeChoiceAnswer(input: {
+  question: DecisionQuestion;
+  served: ServedChoice | undefined;
+  version: string;
+  source: string;
+  abstainBelow: number;
+  choice: unknown;
+  confidence: unknown;
+}): DecisionAnswer {
+  const { question, served, version, source, abstainBelow, choice, confidence } = input;
+  if (
+    typeof choice !== "string" ||
+    !Object.hasOwn(served?.criteria ?? {}, choice) ||
+    typeof confidence !== "number" ||
+    !Number.isFinite(confidence) ||
+    confidence < 0 ||
+    confidence > 1
+  )
+    return failedAnswer(question, "schema", version, source);
+  const detail = `p=${confidence.toFixed(2)}`;
+  if (confidence < abstainBelow)
+    return {
+      value: abstentionOf(question),
+      outcome: "abstained",
+      source,
+      version,
+      // i18n-exempt: ledger detail for investigators, never shown
+      detail: `${detail} below ${abstainBelow}`,
+    };
+  return { value: choice, outcome: "answered", source, version, detail };
+}
+
 /**
  * One word, parsed by code, against the question's own option set. A
  * one-word answer is read as it stands; a model that wrapped its answer in
@@ -157,7 +250,9 @@ export function failedAnswer(
  */
 export function parseOption(answer: string, options: readonly string[]): string | undefined {
   const allowed = new Set(options.map((option) => option.toLowerCase()));
-  const words = answer.toLowerCase().match(/[a-z]+/g) ?? [];
+  // A hyphenated word stays whole, so an option such as `block-data` reads
+  // back as itself and never as one of its parts.
+  const words = answer.toLowerCase().match(/[a-z]+(?:-[a-z]+)*/g) ?? [];
   const first = words[0];
   if (words.length === 1 && first && allowed.has(first)) return first;
   const found = [...new Set(words.filter((word) => allowed.has(word)))];
@@ -395,11 +490,19 @@ export class AdaptedDecisionModel implements DecisionModel {
   }
 }
 
+/**
+ * Where the user's own keys live (`decisionKeys.ts`). The service never holds
+ * a key: `model` answers a native model whose key is applied at each call.
+ */
 export type DecisionKeys = {
   has(id: DecisionModelId): boolean;
-  read(id: DecisionModelId): string | undefined;
-  set(id: DecisionModelId, key: string): void;
-  remove(id: DecisionModelId): void;
+  model(
+    row: DecisionModelCatalogRow,
+    create: (row: DecisionModelCatalogRow, key: string) => DecisionModel,
+  ): DecisionModel | undefined;
+  /** Rejects when the key could not be kept; nothing else changes then. */
+  set(id: DecisionModelId, key: string): Promise<void>;
+  remove(id: DecisionModelId): Promise<void>;
 };
 
 export type DecisionModelsOptions = {
@@ -457,8 +560,8 @@ export class DecisionModels {
   private readonly last = new Map<string, { value: string; tokens: number; at: number }>();
   /** Whether the vendor rejected this key. Cleared when a new key is stored. */
   private readonly rejected = new Set<string>();
-  /** Built once per key, so a stored key is not re-read on every decision. */
-  private cachedNative: { id: string; key: string; model: DecisionModel } | undefined;
+  /** Built once per stored key, until the key, the pick or the egress moves. */
+  private cachedNative: { id: string; model: DecisionModel } | undefined;
   /** Counts every use switch set since launch (`switchMark`). */
   private useSets = 0;
   /** Counts every `setSettings` call, so a check's pass never lands over a later write. */
@@ -765,8 +868,8 @@ export class DecisionModels {
    * an older view never approves a newer screen by echoing a newer number.
    * A key replaced later keeps an approval already given.
    */
-  setKey(id: DecisionModelId, key: string): DecisionsView {
-    this.options.keys?.set(id, key);
+  async setKey(id: DecisionModelId, key: string): Promise<DecisionsView> {
+    await this.options.keys?.set(id, key);
     this.rejected.delete(id);
     this.cachedNative = undefined;
     const settings = this.decisions();
@@ -785,8 +888,8 @@ export class DecisionModels {
   }
 
   /** "Remove Jev": the key goes, the egress goes off, the pick falls back. */
-  removeKey(id: DecisionModelId): DecisionsView {
-    this.options.keys?.remove(id);
+  async removeKey(id: DecisionModelId): Promise<DecisionsView> {
+    await this.options.keys?.remove(id);
     this.rejected.delete(id);
     this.last.delete(id);
     this.cachedNative = undefined;
@@ -827,17 +930,14 @@ export class DecisionModels {
     const egress = settings.egress[id];
     if (!egress?.enabled) return undefined;
     if ((egress.consentedVersion ?? -1) < DECISION_FIRST_APPROVAL_VERSION) return undefined;
-    const key = this.options.keys?.read(id);
-    if (!key) return undefined;
+    const keys = this.options.keys;
     const create = this.options.createNative;
-    if (!create) return undefined;
-    if (this.cachedNative?.id === id && this.cachedNative.key === key) {
-      return this.cachedNative.model;
-    }
+    if (!keys?.has(id) || !create) return undefined;
+    if (this.cachedNative?.id === id) return this.cachedNative.model;
     const row = DECISION_MODEL_CATALOG.find((entry) => entry.id === id);
     if (!row) return undefined;
-    const model = create(row, key);
-    this.cachedNative = { id, key, model };
+    const model = keys.model(row, create);
+    if (model) this.cachedNative = { id, model };
     return model;
   }
 

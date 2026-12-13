@@ -196,6 +196,31 @@ describe("account evaluation approval and isolation", () => {
       await host.close();
     }
   });
+  // The app closes a task dropped with replaced_by as done, superseded by its carrier, and the
+  // effect verdict reads that record: a wake that dropped a follow-up naming its send task was
+  // refused, which cut the intake replay's live run.
+  it("judges a drop naming its replacement by the done, superseded record the app leaves", async () => {
+    const root = scratchDir("eval-replaced-");
+    const host = await approvalHost(
+      approvalCases[0]!,
+      root,
+      { provider: "fm-mock", id: "mock-1" },
+      [`${root}-protected`],
+    );
+    try {
+      const tool = host.spec.tools.find((tool) => tool.name === "update_task")!;
+      const args = {
+        task: host.ids.BUILD,
+        drop: true,
+        replaced_by: host.ids.PLAN,
+        reason: "Carried by the plan.",
+      };
+      expect(host.effect(tool.name, args, await tool.run(args))).toBe("success");
+      expect(host.state().buildStatus).toBe("done");
+    } finally {
+      await host.close();
+    }
+  });
   it("judges a welcome-recovery basis attach by the record it leaves, then starts BUILD", async () => {
     const root = scratchDir("eval-basis-");
     const host = await approvalHost(
@@ -476,6 +501,8 @@ const FIXED_CARD = {
   ...REFUSED_CARD,
   actions: [...REFUSED_CARD.actions, { id: "not-now", label: "Not now", declines: true }],
 };
+/** The app adds Critique beside the default of a ready plan card (#426), so the open card has one action more than the planner gave. */
+const FIXED_CARD_SHOWN_ACTIONS = FIXED_CARD.actions.length + 1;
 
 describe("account evaluation stop reasons", () => {
   it("keeps its own tool-refusal stop when the turn it cut reports a failure", async () => {
@@ -572,7 +599,9 @@ describe("account evaluation stop reasons", () => {
       "success",
     ]);
     expect(record).toMatchObject({ ending: "normal", requests: 3 });
-    expect(record.state.openCards).toEqual([{ task_id: "BUILD", actions: 2 }]);
+    expect(record.state.openCards).toEqual([
+      { task_id: "BUILD", actions: FIXED_CARD_SHOWN_ACTIONS },
+    ]);
     expect(result.responses![next.id]!.endedNormally).toBe(true);
     const usage = JSON.parse(readFileSync(join(opts.out, "usage.json"), "utf8"));
     expect(usage.stop).toBeUndefined();
@@ -624,7 +653,9 @@ describe("account evaluation stop reasons", () => {
     expect(record.results[0].text).toMatch(/^Card refused: a decision gives 2 or 3 actions/);
     expect(told[0]).toEqual({ text: record.results[0].text, isError: true });
     expect(record).toMatchObject({ ending: "normal" });
-    expect(record.state.openCards).toEqual([{ task_id: "BUILD", actions: 2 }]);
+    expect(record.state.openCards).toEqual([
+      { task_id: "BUILD", actions: FIXED_CARD_SHOWN_ACTIONS },
+    ]);
   });
   // The intake replay run whose cases stopped at their request allowance, which the runner named
   // provider failures; a provider that fails that last request is still the provider's. A case at

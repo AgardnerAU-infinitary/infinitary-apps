@@ -31,6 +31,13 @@ class CrewSceneHost(context: Context, private val session: PhoneSession) {
 
     val painter = CrewScenePainter()
 
+    /**
+     * Where the captain panned and pinched the scene. The stage leaves composition while a card holds it, so the place is
+     * kept here, with the host that lives as long as Home, and the stage comes back to it rather than to the center.
+     */
+    val pan = PanReading()
+    val scale = mutableStateOf(1.0)
+
     val renderer = SceneRenderer(context, painter, PreferencesLevelStore(context)) { level ->
         main.post { session.noteSceneLevel(level.wire, device) }
     }
@@ -43,6 +50,9 @@ class CrewSceneHost(context: Context, private val session: PhoneSession) {
     init {
         renderer.onKept = { level -> main.post { kept.value = level } }
     }
+
+    /** The keys of the surfaces the scene frosts under now. */
+    val frosting: Set<String> get() = regions.keys.toSet()
 
     /** Places or removes one frosted surface over the scene, in window pixels. */
     fun frost(key: String, region: FrostRegion?) {

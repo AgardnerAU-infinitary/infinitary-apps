@@ -4,16 +4,18 @@ import type { LiveValidation } from "@shared/liveValidation";
 import type { PlanPart } from "@shared/planParts";
 import type { CaptainAction } from "@shared/requiredActions";
 import { foldForSearch } from "@shared/searchText";
+import { tagExpressionRefusal } from "@shared/tagExpression";
 import { taskChangeOf } from "@shared/taskFacts";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
+import type { TaskTime } from "@shared/taskTime";
 import { attachmentPath } from "../attachments";
 import { readerResolvedEvent, readerTimeline, servedTaskTitle } from "../orchestrator/readerData";
 import type { CardResolution } from "../storage/cardStore";
 import type { TaskEventActor } from "../storage/taskEventStore";
 import type { TaskDelivery, TaskRecord, TaskStatus } from "../storage/taskRecords";
 import type { TaskSelection, TaskSelectionInput } from "../storage/taskSelection";
+import type { TagReader } from "../workspace/tagReader";
 import { alreadyAllowed } from "./alreadyAllowed";
-import { firstTag } from "./firstTag";
 import { crewFilingStateOf, queueWaitOf } from "./queueWait";
 import type { ReportEntry } from "./reportEntry";
 import { TaskService } from "./taskService";
@@ -97,12 +99,16 @@ export type TaskQueryReach = {
   timeline?: Pick<TaskTimeline, "sources">;
   /** A project's folder on the computer where the first mate lives. */
   projectFolder?: (repoId: string) => string | undefined;
+  /** The tag waits' reader of the project's tags, which a merged task's `first_tag` shares. */
+  tags?: Pick<TagReader, "firstTag">;
   /** Where the task's crewmate ran, once one did. */
   placeOf?: (record: TaskRecord) => TaskQueryPlace | undefined;
   /** This computer's retained files, including copies from another computer. */
   sessionFolderOf?: (record: TaskRecord) => { dir: string; computer: string };
   /** The words of a task's newest card, served as its body is (`servedNewestWords`). */
   cardWords?: (taskId: string) => string | undefined;
+  /** Where a task's time went, as its record's Timeline tab reads it (`taskTimeFrom`). */
+  time?: (record: TaskRecord) => TaskTime;
 };
 
 /** Closing metadata keeps distinct bodies; a body equal to the newest card is not repeated. */
@@ -155,10 +161,13 @@ export type TaskQueryRow = {
   merge_commit?: string;
   /**
    * A merged or landed task's earliest tag holding its merge commit, read
-   * from the project folder's git when the record is read, never stored;
-   * null when no tag holds it or the folder cannot say.
+   * from the project's origin when the record is read, never stored, as a
+   * tag wait reads it; null when no tag holds it or the task names no merge
+   * commit. Absent when `first_tag_unread` says why the tags could not be read.
    */
   first_tag?: string | null;
+  /** Why the project's tags could not be read, so no first tag is known either way. */
+  first_tag_unread?: string;
   kind: string;
   status: string;
   title: string;
@@ -282,6 +291,12 @@ export type TaskQueryRow = {
    */
   pictures?: { name: string; path: string }[];
   live_validation?: LiveValidation;
+  /**
+   * Where the task's time went, from created to closed or to now, as its
+   * record's Timeline tab reads it (docs/task-record.md, "Where a task's
+   * time went"). By-key only.
+   */
+  time?: TaskTime;
   validation_assignment?: TaskDelivery["validationAssignment"];
   /** The computer the task's crewmate ran on (INF-1217). By-key only. */
   computer?: string;
@@ -369,25 +384,30 @@ export async function queryTasksAsync(
   const result = await selectAndQuery(...args);
   // Only a key read shows first_tag: a list row is compact, so a list's git reads would be thrown away.
   const row = input.key ? result.rows[0] : undefined;
-  if (!row || !reach?.projectFolder) return result;
-  return { ...result, rows: [await withFirstTag(tasks, row, reach.projectFolder, input.tag)] };
+  if (!row || !reach?.projectFolder || !reach.tags) return result;
+  return {
+    ...result,
+    rows: [await withFirstTag(tasks, row, reach.projectFolder, reach.tags, input.tag)],
+  };
 }
 
 async function withFirstTag(
   tasks: TaskService,
   row: TaskQueryRow,
   projectFolder: (repoId: string) => string | undefined,
+  tags: Pick<TagReader, "firstTag">,
   tag: string | undefined,
 ): Promise<TaskQueryRow> {
   const record = tasks.get(row.task_id);
   if (!record || !isMergedOrLanded(record)) return row;
+  const refusal = tagExpressionRefusal(tag);
+  if (refusal) throw new Error(refusal);
   const folder = record.repoId ? projectFolder(record.repoId) : undefined;
-  const pattern = tag ? new RegExp(tag) : undefined;
-  return {
-    ...row,
-    first_tag:
-      folder && row.merge_commit ? await firstTag(folder, row.merge_commit, pattern) : null,
-  };
+  if (!folder || !row.merge_commit) return { ...row, first_tag: null };
+  const answer = await tags.firstTag(folder, row.merge_commit, tag?.trim() ?? "");
+  return "unread" in answer
+    ? { ...row, first_tag_unread: answer.unread }
+    : { ...row, first_tag: answer.tag };
 }
 
 function isMergedOrLanded(record: TaskRecord): boolean {
@@ -520,6 +540,7 @@ export function queryTasks(
                     ? { response_requests: reach.pendingResponses(record.id) }
                     : {}),
                   ...cardWordsOf(row.card, reach.cardWords?.(record.id)),
+                  ...(reach.time ? { time: reach.time(record) } : {}),
                   sessions: tasks.archive.sessions(record.id, reach.sessionFolderOf?.(record)),
                   ...(record.shape?.escalate_from
                     ? {

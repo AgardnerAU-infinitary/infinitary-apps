@@ -6,18 +6,22 @@ source:
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
     "656d04118487165f"
+  "#pictures-your-crew-makes":
+    "1927d8d00f5b0645"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
     "e58b76ef31690fec"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
+  "#decision-models-you-turn-on":
+    "5207ca13856898d0"
   "#your-companys-usage-reporting":
     "d7ded540f0390558"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
-    "531ca7f17bb1bd2d"
+    "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -55,6 +59,13 @@ Một lần tìm kiếm bằng dịch vụ bạn đã thêm, **Brave Search** ho
 Tắt một nguồn thì không có lần tìm kiếm nào được gửi tới nguồn đó.
 Xem [Tìm kiếm trên web](/vi/subscriptions-and-quota/#web-search).
 
+## Hình ảnh thủy thủ đoàn tạo ra {#pictures-your-crew-makes}
+
+Khi một thủy thủ tạo hình ảnh, câu lệnh của nó và các hình ảnh tham chiếu nó chỉ định được gửi tới OpenAI qua gói Codex của bạn hoặc tới xAI qua gói đăng ký Grok của bạn, và hình ảnh được gửi về.
+Không có gì khác từ dự án của bạn đi kèm.
+Tắt **Tạo hình ảnh** trong Cài đặt → **Trí tuệ** thì không có gì được gửi đi.
+Xem [Tạo hình ảnh](/vi/subscriptions-and-quota/#image-generation).
+
 ## Dự án của bạn đến nơi lưu trữ dự án {#your-projects-go-where-they-live}
 
 Thủy thủ làm việc trong một bản sao làm việc của dự án trên máy tính của bạn.
@@ -78,6 +89,19 @@ Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
 Một tích hợp bạn kết nối trong Cài đặt → **Tích hợp**, chẳng hạn Google, được truy cập bằng thông tin đăng nhập riêng của nó, và thông tin đó ở lại trên máy tính bạn đã đăng nhập.
 Thuyền phó và thủy thủ đoàn của bạn chỉ đọc tích hợp đó khi bạn đã kết nối nó.
 Xem [Tích hợp](/vi/integrations/).
+
+## Các mô hình quyết định bạn bật {#decision-models-you-turn-on}
+
+Trong Cài đặt → **Trí tuệ** → **Mô hình** → **Quyết định**, một mô hình do chính bạn bật có thể trả lời các câu hỏi quyết định của Infinitary, chẳng hạn Jev của TypeSafe hoặc Gemini Decision 1 của Google.
+Mỗi mô hình tắt cho đến khi bạn dán khóa của riêng mình và chấp nhận màn hình phê duyệt của nó.
+Một câu hỏi có thể bao gồm chi tiết tác vụ, phản hồi của bạn, cuộc trò chuyện gần đó và mã nguồn.
+Câu hỏi đi từ máy tính của bạn đến dịch vụ của nhà sản xuất bằng khóa của bạn: Jev đến TypeSafe, còn Gemini Decision 1 đến API Gemini của Google tại `generativelanguage.googleapis.com`.
+Khóa ở lại trên máy tính của bạn, trong [Bí mật](/vi/secrets/), và cả thuyền phó lẫn thủy thủ đoàn của bạn đều không nhận được khóa.
+Infinitary chỉ gửi khóa đến dịch vụ của mô hình đó, kèm mỗi câu hỏi, mà không hỏi bạn: việc bạn bật mô hình bằng khóa của mình đã là sự đồng ý.
+Với khóa Google AI Studio gói miễn phí, Google có thể dùng nội dung được gửi để cải thiện sản phẩm của họ, và con người có thể đọc nó.
+Điều khoản của Google cho khóa trả phí thì khác.
+Nếu mô hình không trả lời được, các mô hình của chính bạn sẽ trả lời thay.
+Tắt hoặc gỡ nó ngay tại cùng chỗ đó.
 
 ## Báo cáo mức sử dụng của công ty bạn {#your-companys-usage-reporting}
 
@@ -117,6 +141,7 @@ Khi đó Infinitary hỏi địa chỉ ấy để lấy chính sách lúc khởi
 Yêu cầu chỉ mang phiên bản của ứng dụng, không có gì về bạn, máy tính này hay công việc của bạn.
 Infinitary chỉ áp dụng chính sách được ký bằng khóa mà quản trị viên đã đặt trên máy tính này, và giữ chính sách áp dụng gần nhất để nó vẫn có hiệu lực khi không kết nối được tới địa chỉ.
 Cài đặt → **Chung** ghi địa chỉ trong **Do tổ chức của bạn đặt**, kèm lúc nó trả lời lần gần nhất.
+Quản trị viên thiết lập nó như [Quản lý Infinitary trong tổ chức của bạn](/vi/manage-in-your-organization/#serve-the-policy-from-your-own-address) mô tả.
 
 ## Kiểm tra bản cập nhật {#update-checks}
 

@@ -14,7 +14,7 @@ import { streamSimple as streamMessages } from "@earendil-works/pi-ai/api/anthro
 import { streamSimple as streamCompletions } from "@earendil-works/pi-ai/api/openai-completions";
 import { streamSimple as streamResponses } from "@earendil-works/pi-ai/api/openai-responses";
 import { calculateContextTokens } from "@earendil-works/pi-ai/utils/estimate";
-import { customDefaultCacheRetention } from "@shared/customApi";
+import { CUSTOM_REMOVED_REQUEST_KEYS, customDefaultCacheRetention } from "@shared/customApi";
 import { CUSTOM_PI_BASE, CUSTOM_PI_MESSAGES_BASE, customPiModel } from "./customApiModels";
 import { CustomApiError } from "./customApiPolicy";
 import {
@@ -174,7 +174,12 @@ function sendsReasoning(
 ): boolean {
   const budget = (model.compat as { thinkingTokenBudgetField?: string } | undefined)
     ?.thinkingTokenBudgetField;
-  return [...REASONING_FIELDS, ...(budget ? [budget] : [])].some((key) => body[key] !== undefined);
+  const perLevel = Object.values(model.samplingParamsByThinkingLevel ?? {}).flatMap((params) =>
+    Object.keys(params),
+  );
+  return [...REASONING_FIELDS, ...(budget ? [budget] : []), ...perLevel].some(
+    (key) => body[key] !== undefined,
+  );
 }
 
 /** Narrow transport/storage policy, not a second request serializer. */
@@ -213,6 +218,9 @@ function enforcePolicy(input: CustomGeneration, payload: unknown): Record<string
     delete body.metadata;
     delete body.service_tier;
   }
+  // The connection's compat never lets Pi send these, so only a file's
+  // sampling fields could; they would choose a cache the person did not.
+  for (const key of CUSTOM_REMOVED_REQUEST_KEYS) delete body[key];
   if ((input.cacheRetention ?? customDefaultCacheRetention(input.protocol)) === "none") {
     delete body.prompt_cache_key;
     delete body.prompt_cache_retention;
@@ -242,8 +250,11 @@ function validateReply(message: AssistantMessage, input: CustomGeneration): void
   const said = message.content.some(
     (block) => (block.type === "text" && block.text.trim()) || block.type === "thinking",
   );
+  // A model may end its turn with nothing to add once its tool results are
+  // answered; a LiteLLM proxy in front of Vertex AI sends that as blank text.
+  const answered = input.context.messages.at(-1)?.role === "toolResult";
   if (
-    (message.stopReason !== "length" && !said && calls.length === 0) ||
+    (message.stopReason !== "length" && !said && !answered && calls.length === 0) ||
     new Set(calls.map((call) => call.id)).size !== calls.length
   )
     throw new CustomApiError("incompatible");

@@ -90,6 +90,7 @@ type Arriving = {
 };
 
 export type IncomingHomeMoveOptions = {
+  remoteAccessSignal?: () => AbortSignal;
   /** The data folder the first mate's record lands in: the app's own, beside the work folder. */
   homeData: string;
   /**
@@ -111,12 +112,12 @@ export type IncomingHomeMoveOptions = {
    * Listens at `addresses` for the old home's reach check
    * (`home-move-reach`), and stops before an arrive places anything.
    */
-  reach: { answer: () => Promise<HomeReachAnswer>; close: () => void };
+  reach: { answer: (signal?: AbortSignal) => Promise<HomeReachAnswer>; close: () => void };
   /**
    * This computer's side of your devices' check of another computer a first
    * mate moves to (`inf:home:dial`, `answerDial`); absent where it cannot dial.
    */
-  dial?: (ask: HomeDialAsk) => Promise<HomeDialAnswer>;
+  dial?: (ask: HomeDialAsk, signal?: AbortSignal) => Promise<HomeDialAnswer>;
   /** Reads a disk's free space; `statfsFree` unless a test stands in a disk of known room. */
   free?: FreeBytes;
   /** Starts the first mate here in the background; answers whether it started. */
@@ -174,18 +175,20 @@ export class IncomingHomeMove {
   constructor(private readonly options: IncomingHomeMoveOptions) {}
 
   answer(channel: HomeMoveOrderChannel, args: unknown): Promise<unknown> {
+    const signal = this.options.remoteAccessSignal?.();
+    signal?.throwIfAborted();
     switch (channel) {
       case HOME_READY_ORDER:
         homeMoveOrders[HOME_READY_ORDER].request.parse(args);
         return this.facts();
       case HOME_REACH_ORDER:
         homeMoveOrders[HOME_REACH_ORDER].request.parse(args);
-        return this.options.reach.answer();
+        return this.options.reach.answer(signal);
       case HOME_DIAL_ORDER: {
         const [ask] = homeMoveOrders[HOME_DIAL_ORDER].request.parse(args);
         if (!this.options.dial)
           return Promise.reject(new Error("This computer cannot dial for a move's check."));
-        return this.options.dial(ask);
+        return this.options.dial(ask, signal);
       }
       case HOME_RECEIVE_ORDER:
         return this.receive(homeMoveOrders[HOME_RECEIVE_ORDER].request.parse(args)[0]);
@@ -194,16 +197,23 @@ export class IncomingHomeMove {
       case HOME_HOLDS_ORDER:
         return this.holds(homeMoveOrders[HOME_HOLDS_ORDER].request.parse(args)[0]);
       case HOME_ARRIVE_ORDER:
-        return this.arrive(homeMoveOrders[HOME_ARRIVE_ORDER].request.parse(args)[0]);
+        return this.arrive({
+          ...homeMoveOrders[HOME_ARRIVE_ORDER].request.parse(args)[0],
+          ...(signal ? { signal } : {}),
+        });
       case HOME_ABANDON_ORDER: {
         const [{ move, cancelled }] = homeMoveOrders[HOME_ABANDON_ORDER].request.parse(args);
-        return this.abandon(move, cancelled === true);
+        return this.abandon(move, cancelled === true, signal);
       }
       case HOME_LOCK_ORDER: {
         const [{ move, hybrid }] = homeMoveOrders[HOME_LOCK_ORDER].request.parse(args);
         return this.lock(move, hybrid === true);
       }
     }
+  }
+
+  async drain(): Promise<void> {
+    await Promise.allSettled([...this.arriving.values(), ...this.abandoning.values()]);
   }
 
   /**
@@ -263,7 +273,12 @@ export class IncomingHomeMove {
    * folder, whose projects carry no bundle and are cloned again from where
    * they live. As for a move, anything that fails is undone before it answers.
    */
-  takeOver(order: { move: string; homeNumber: number; manifestSha256: string }): Promise<Arrived> {
+  takeOver(order: {
+    move: string;
+    homeNumber: number;
+    manifestSha256: string;
+    signal?: AbortSignal;
+  }): Promise<Arrived> {
     this.fromCopy.add(order.move);
     return this.arrive(order).finally(() => {
       this.fromCopy.delete(order.move);
@@ -282,17 +297,22 @@ export class IncomingHomeMove {
    * addresses and the home number it took; any other is undone, its set-aside folders put back and its
    * files dropped, and answers null.
    */
-  async recover(move: string): Promise<{ addresses: string[]; homeNumber: number } | null> {
+  async recover(
+    move: string,
+    signal?: AbortSignal,
+  ): Promise<{ addresses: string[]; homeNumber: number } | null> {
+    signal?.throwIfAborted();
     const dir = this.dirOf(move);
     const arrivedFile = join(dir, ARRIVED_FILE);
     const settled = existsSync(arrivedFile)
       ? (JSON.parse(readFileSync(arrivedFile, "utf8")) as Arrived)
-      : await this.settleStarting(move);
+      : await this.settleStarting(move, signal);
     if (settled)
       return {
         addresses: settled.addresses,
         homeNumber: readHomeNumber(join(this.options.homeData, "devices")),
       };
+    signal?.throwIfAborted();
     this.undo(move);
     this.closeReceived(move);
     rmSync(dir, { recursive: true, force: true });
@@ -315,13 +335,17 @@ export class IncomingHomeMove {
    * An arrive cut short while the first mate started is settled first: a
    * first mate running here keeps the move.
    */
-  private abandon(move: string, cancelled = false): Promise<{ dropped: boolean }> {
+  private abandon(
+    move: string,
+    cancelled = false,
+    signal?: AbortSignal,
+  ): Promise<{ dropped: boolean }> {
     const running = this.abandoning.get(move);
     if (running) return running;
-    const abandoned = this.abandonOnce(move)
+    const abandoned = this.abandonOnce(move, signal)
       .then((answer) => {
         // The captain cancelled: what earlier unfinished moves left goes too.
-        if (answer.dropped && cancelled) void this.dropUnfinished(move);
+        if (!signal?.aborted && answer.dropped && cancelled) void this.dropUnfinished(move);
         return answer;
       })
       .finally(() => this.abandoning.delete(move));
@@ -329,10 +353,11 @@ export class IncomingHomeMove {
     return abandoned;
   }
 
-  private async abandonOnce(move: string): Promise<{ dropped: boolean }> {
+  private async abandonOnce(move: string, signal?: AbortSignal): Promise<{ dropped: boolean }> {
     const dir = this.dirOf(move);
     if (this.arriving.has(move) || existsSync(join(dir, ARRIVED_FILE))) return { dropped: false };
-    if (await this.settleStarting(move)) return { dropped: false };
+    if (await this.settleStarting(move, signal)) return { dropped: false };
+    signal?.throwIfAborted();
     this.undo(move);
     await this.dropLockMade(move);
     this.closeReceived(move);
@@ -348,7 +373,8 @@ export class IncomingHomeMove {
    * arrived; one that cannot start is left for the undo. Answers the
    * arrival, or null.
    */
-  private async settleStarting(move: string): Promise<Arrived | null> {
+  private async settleStarting(move: string, signal?: AbortSignal): Promise<Arrived | null> {
+    signal?.throwIfAborted();
     const dir = this.dirOf(move);
     const arrivingFile = join(dir, ARRIVING_FILE);
     if (!existsSync(arrivingFile)) return null;
@@ -691,6 +717,7 @@ export class IncomingHomeMove {
     move: string;
     homeNumber: number;
     manifestSha256: string;
+    signal?: AbortSignal;
   }): Promise<Arrived> {
     const running = this.arriving.get(order.move);
     if (running) return running;
@@ -715,13 +742,17 @@ export class IncomingHomeMove {
     move: string;
     homeNumber: number;
     manifestSha256: string;
+    signal?: AbortSignal;
   }): Promise<Arrived> {
+    const signal = order.signal;
+    signal?.throwIfAborted();
     const dir = this.dirOf(order.move);
     const arrivedFile = join(dir, ARRIVED_FILE);
     if (existsSync(arrivedFile)) return JSON.parse(readFileSync(arrivedFile, "utf8")) as Arrived;
     if (existsSync(join(dir, ARRIVING_FILE))) {
-      const settled = await this.settleStarting(order.move);
+      const settled = await this.settleStarting(order.move, signal);
       if (settled) return settled;
+      signal?.throwIfAborted();
       this.undo(order.move);
       throw new Error("The move was cut short here and is undone. Move your first mate again.");
     }
@@ -739,6 +770,7 @@ export class IncomingHomeMove {
       if (!(await this.whole(order.move, files, file)))
         throw new Error(`${file.path} did not arrive whole.`);
       await turn();
+      signal?.throwIfAborted();
     }
     const { homeData, homeDir, claudeDir } = this.options;
     const ownAddresses = this.options.addresses();
@@ -757,6 +789,8 @@ export class IncomingHomeMove {
       addresses,
     };
     const keep = () => writePrivate(join(dir, ARRIVING_FILE), `${JSON.stringify(state)}\n`);
+    // From the arrival mark onward, finish or undo this local install even if reach closes.
+    signal?.throwIfAborted();
     keep();
     let started = false;
     try {

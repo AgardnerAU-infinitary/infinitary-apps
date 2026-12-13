@@ -9,8 +9,10 @@ import { colorThemeSchema } from "@shared/colorThemes";
 import { type CostLimit, costLimitSchema, DEFAULT_COST_LIMIT } from "@shared/costLimit";
 import {
   DEFAULT_DECISIONS,
+  type DecisionModelId,
   type DecisionRefusals,
   type DecisionsSettings,
+  decisionModelIdSchema,
   decisionRefusalsSchema,
   decisionsSettingsSchema,
 } from "@shared/decisions";
@@ -23,6 +25,13 @@ import {
 } from "@shared/dictation";
 import { EMPTY_FIRST_RUN, type FirstRunRecord, firstRunRecordSchema } from "@shared/firstRun";
 import { fontChoicesSchema } from "@shared/fonts";
+import {
+  approvedHookSchema,
+  type SavedHooks,
+  savedHooksSchema,
+  writtenHookSchema,
+} from "@shared/hooks";
+import type { ImageGenerationChoice, ImageGenerationRow } from "@shared/imageGeneration";
 import {
   DEFAULT_KEPT_FILES_LENGTH,
   type KeptFilesLength,
@@ -64,6 +73,7 @@ import {
   layoutSchema,
   type PersonalPanels,
   panelArrangementSchema,
+  panelProjectsSchema,
   personalPanelsSchema,
   splitSize,
   themeSchema,
@@ -142,6 +152,9 @@ const panelArrangementRowSchema = z.strictObject({
   morePick: z.string().min(1).max(64).optional(),
 });
 
+/** The `panel-projects` row: the projects each panel shows in (`src/shared/panelProjects.ts`). */
+const panelProjectsRowSchema = z.strictObject({ panels: panelProjectsSchema });
+
 /** The `card-maximize` row: whether Keep cards maximized is on, and whether cards are maximized now. */
 const cardMaximizeRowSchema = z.strictObject({
   keep: z.boolean(),
@@ -188,6 +201,12 @@ const savedWebSearchSchema = z.looseObject({
 });
 type SavedWebSearch = z.infer<typeof savedWebSearchSchema>;
 
+/** The `image-generation` row: each row's switch, kept loose so a newer build's rows stay. */
+const savedImageGenerationSchema = z.looseObject({
+  codex: z.boolean().optional(),
+  grok: z.boolean().optional(),
+});
+
 /**
  * An added search service as saved under `web-search-services`: its key's
  * Secrets reference (never the key), its switch when turned off and whether
@@ -208,6 +227,13 @@ const readService = (entry: unknown): SavedService | undefined => {
   return parsed.success ? parsed.data : undefined;
 };
 export type SavedSearchService = { service: SearchService; ref: string; refused?: true };
+
+/**
+ * The `decision-keys` row: each native decision model's key as its Secrets
+ * reference, never the key (docs/decision-models.md, "Egress and opt-in").
+ * A model a newer build added keeps its reference here as written.
+ */
+const savedDecisionKeysSchema = z.looseObject({ keys: z.record(z.string(), z.unknown()) });
 
 /** The `own-color-themes` row: the person's own color themes (docs/themes.md, "Your own themes"). */
 const ownColorThemesRowSchema = z.strictObject({ themes: ownColorThemesSchema });
@@ -451,6 +477,56 @@ export class SettingsStore {
     this.decisionsChanged();
   }
 
+  /**
+   * The Secrets reference of each native decision model's key this build
+   * knows; a value it cannot read names none.
+   */
+  getDecisionKeys(): Partial<Record<DecisionModelId, string>> {
+    const keys = this.savedDecisionKeys() ?? {};
+    return Object.fromEntries(
+      Object.entries(keys).filter(
+        ([id, ref]) =>
+          decisionModelIdSchema.safeParse(id).success && typeof ref === "string" && ref.length > 0,
+      ),
+    );
+  }
+
+  /**
+   * Every reference the row names, a newer build's models included, or
+   * undefined when the row or any entry in it cannot be read, so Secrets
+   * forgets no key it may name.
+   */
+  readDecisionKeys(): string[] | undefined {
+    const keys = this.savedDecisionKeys();
+    if (!keys) return undefined;
+    const refs = Object.values(keys);
+    return refs.every((ref): ref is string => typeof ref === "string" && ref.length > 0)
+      ? refs
+      : undefined;
+  }
+
+  /**
+   * Names `ref` as the model's key, or none. A row it cannot read is never
+   * written over, since it may name keys in Secrets.
+   */
+  setDecisionKey(id: DecisionModelId, ref: string | undefined): void {
+    const keys = this.savedDecisionKeys();
+    if (!keys) throw new Error("The saved decision model keys cannot be read.");
+    const parsed = savedDecisionKeysSchema.safeParse(this.get("decision-keys"));
+    const { [id]: _was, ...others } = keys;
+    this.set("decision-keys", {
+      ...(parsed.success ? parsed.data : {}),
+      keys: ref ? { ...others, [id]: ref } : others,
+    });
+  }
+
+  /** The saved references as written, or undefined when the row cannot be read. */
+  private savedDecisionKeys(): Record<string, unknown> | undefined {
+    if (!this.has("decision-keys")) return {};
+    const parsed = savedDecisionKeysSchema.safeParse(this.get("decision-keys"));
+    return parsed.success ? parsed.data.keys : undefined;
+  }
+
   private decisionsChanged(): void {
     for (const listener of this.decisionListeners) {
       try {
@@ -678,12 +754,17 @@ export class SettingsStore {
     const {
       arrangement: _row,
       morePick: _pick,
+      panelProjects: _projects,
       ...layout
     } = parsed.success ? parsed.data : DEFAULT_LAYOUT;
+    const projects = panelProjectsRowSchema.safeParse(this.get("panel-projects"));
+    const withProjects: Layout = projects.success
+      ? { ...layout, panelProjects: projects.data.panels }
+      : layout;
     const arranged = panelArrangementRowSchema.safeParse(this.get("panel-arrangement"));
-    if (!arranged.success) return layout;
+    if (!arranged.success) return withProjects;
     return {
-      ...layout,
+      ...withProjects,
       arrangement: arranged.data.arrangement,
       ...(arranged.data.morePick ? { morePick: arranged.data.morePick } : {}),
     };
@@ -692,12 +773,17 @@ export class SettingsStore {
   /**
    * Saves the layout. One without an arrangement keeps the saved
    * arrangement and More pick; one with an arrangement saves both as given.
+   * Each panel's projects follow the same rule: a layout without them keeps
+   * the saved ones, and an empty record removes the row.
    */
   setLayout(layout: Layout): void {
-    const { arrangement, morePick, ...rest } = layout;
+    const { arrangement, morePick, panelProjects, ...rest } = layout;
     this.set("layout", rest);
     if (arrangement)
       this.set("panel-arrangement", { arrangement, ...(morePick ? { morePick } : {}) });
+    if (panelProjects === undefined) return;
+    if (Object.keys(panelProjects).length === 0) this.remove("panel-projects");
+    else this.set("panel-projects", { panels: panelProjects });
   }
 
   /**
@@ -845,6 +931,31 @@ export class SettingsStore {
   }
 
   /**
+   * The person's hooks for crew work (docs/hooks.md): off with none approved
+   * until they turn Hooks on. Each entry is read on its own, so one this
+   * build cannot read is left out, and never runs.
+   */
+  getHooks(): SavedHooks {
+    const parsed = savedHooksSchema.safeParse(this.get("crew-hooks"));
+    if (!parsed.success) return { enabled: false, approved: [], written: [] };
+    return {
+      enabled: parsed.data.enabled,
+      approved: parsed.data.approved.flatMap((entry) => {
+        const hook = approvedHookSchema.safeParse(entry);
+        return hook.success ? [hook.data] : [];
+      }),
+      written: parsed.data.written.flatMap((entry) => {
+        const hook = writtenHookSchema.safeParse(entry);
+        return hook.success ? [hook.data] : [];
+      }),
+    };
+  }
+
+  setHooks(hooks: SavedHooks): void {
+    this.set("crew-hooks", hooks);
+  }
+
+  /**
    * Where long conversations summarize (Settings → Intelligence; INF-6693),
    * Automatic until the person picks another point. A value this build does
    * not offer reads as Automatic.
@@ -856,6 +967,27 @@ export class SettingsStore {
 
   setSummaryPoint(point: SummaryPoint): void {
     this.set("summary-point", summaryPointSchema.parse(point));
+  }
+
+  /**
+   * The Image generation list's switches (Settings → Intelligence;
+   * docs/image-generation.md), the one writer of the choice under the key
+   * `image-generation`: a row never switched is absent, which reads as on.
+   * A saved value this build cannot read reads as none switched.
+   */
+  getImageGeneration(): ImageGenerationChoice {
+    const parsed = savedImageGenerationSchema.safeParse(this.get("image-generation"));
+    const saved = parsed.success ? parsed.data : {};
+    return {
+      ...(saved.codex !== undefined ? { codex: saved.codex } : {}),
+      ...(saved.grok !== undefined ? { grok: saved.grok } : {}),
+    };
+  }
+
+  setImageGenerationRow(row: ImageGenerationRow, allowed: boolean): ImageGenerationChoice {
+    const parsed = savedImageGenerationSchema.safeParse(this.get("image-generation"));
+    this.set("image-generation", { ...(parsed.success ? parsed.data : {}), [row]: allowed });
+    return this.getImageGeneration();
   }
 
   /**

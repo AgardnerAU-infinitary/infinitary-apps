@@ -34,6 +34,15 @@ android {
     buildFeatures { compose = true }
 
     signingConfigs {
+        // Every debug build, on any computer or runner, signs with this one public debug key, so the Firebase API key's
+        // restriction to the app's signing certificates names one debug certificate (docs/android.md, "Card alerts").
+        // It signs nothing released: Play App Signing holds the release key.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (uploadKeystore.isPresent) {
             create("upload") {
                 storeFile = file(uploadKeystore.get())
@@ -52,7 +61,7 @@ android {
             // libraries ship, such as Compose's, and the app's own under src/main/generated/baselineProfiles.
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("upload")
         }
     }
@@ -84,6 +93,28 @@ tasks.register("fetchJourneyInputs") {
     doLast { logger.lifecycle("Fetched ${journeyInputs.files.size} files the emulator journeys read") }
 }
 
+// The Tailscale device (android/tailscale) is a Go library the NDK links for each ABI; the script keeps a folder already
+// built from the same sources, so a build with android.yml's restored copy needs neither Go nor the NDK
+// (docs/android-build.md, "Tailscale").
+val tailscaleLibs = rootDir.resolve("tailscale/build/jniLibs")
+val tailscaleLibrary = tasks.register<Exec>("tailscaleLibrary") {
+    description = "Builds the Tailscale library for every ABI the app ships, or keeps the one already built."
+    val sdk = androidComponents.sdkComponents.sdkDirectory
+    inputs.files(fileTree(rootDir.resolve("tailscale")) { exclude("build/**") })
+    inputs.file(rootDir.resolve("../scripts/build-android-tailscale.sh"))
+    outputs.dir(tailscaleLibs)
+    executable("bash")
+    argumentProviders.add(CommandLineArgumentProvider {
+        listOf(rootDir.resolve("../scripts/build-android-tailscale.sh").path, "--out", tailscaleLibs.path, "--sdk", sdk.get().asFile.path)
+    })
+}
+androidComponents.onVariants { variant ->
+    variant.sources.jniLibs?.addStaticSourceDirectory(tailscaleLibs.path)
+}
+tasks.configureEach {
+    if (name.startsWith("merge") && name.endsWith("JniLibFolders")) dependsOn(tailscaleLibrary)
+}
+
 // Credentials come from ANDROID_PUBLISHER_CREDENTIALS, which only android-release.yml's Play jobs set.
 play {
     track.set("internal")
@@ -109,10 +140,15 @@ dependencies {
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.view)
     implementation(libs.zxing.core)
+    // Tailscale's sign-in opens in a Custom Tab, the system browser's own page over the app.
+    implementation(libs.browser)
     implementation(libs.haze)
     implementation(libs.haze.blur)
+    implementation(libs.biometric)
     // Installs the Baseline Profile on phones whose store did not, so the scene and Home start compiled.
     implementation(libs.profileinstaller)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
     baselineProfile(project(":benchmark"))
     testImplementation(testFixtures(project(":kit")))
     testImplementation(libs.junit)
@@ -127,4 +163,11 @@ dependencies {
     debugImplementation(libs.compose.ui.test.manifest)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
+    // The journeys drive the installed app from outside, since a card's body is a WebView Compose's own test rule cannot read.
+    androidTestImplementation(libs.uiautomator)
+    // The Tailscale journey's stand-in device and its loopback SOCKS5 port, which the kit's own tests use too.
+    androidTestImplementation(testFixtures(project(":kit")))
+    // The journeys that drive the app's screens, such as the sample's.
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.ui.test.junit4)
 }

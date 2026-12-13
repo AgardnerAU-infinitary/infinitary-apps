@@ -110,6 +110,13 @@ export type BrowserAnswer = {
   text: string;
   image?: { data: string; mimeType: "image/png" };
   refused?: "refused" | "invalid";
+  /**
+   * A refusal only because the captain holds the browser or was asked to
+   * (`BrowserControl.held`): the command did nothing, so a kept one is run
+   * again rather than served once control may have come back
+   * (docs/axi-commands.md, "A shell's limit").
+   */
+  held?: "waiting" | "captain";
   page?: BrowserPageFacts;
   body?: string;
   next?: string[];
@@ -124,6 +131,11 @@ export type BrowserAnswer = {
 /** A refusal: the words say why nothing was done, and what to do instead. */
 export function refused(text: string): BrowserAnswer {
   return { text, refused: "refused" };
+}
+
+/** A refusal because of who holds the browser, typed so nothing reads its words. */
+export function heldRefusal(text: string, held: "waiting" | "captain"): BrowserAnswer {
+  return { text, refused: "refused", held };
 }
 
 /** An ask that cannot be carried out as given: the words say how to ask. */
@@ -490,7 +502,10 @@ export class CrewmateCommands {
       if (this.core.full()) {
         this.core.waiting.add(taskId);
         return refused(
-          `${NUMBER_WORDS[this.core.max] ?? this.core.max} task browsers are already open on ${HERE.this}, the most it runs at once. This task's opens once one of them closes: try again later, or carry on without it.`,
+          // i18n-exempt: a command answer served to the crewmate, not shown to a person
+          this.core.max === 1
+            ? `One task browser is already open on ${HERE.this}, the most it runs at once. This task's opens once it closes: try again later, or carry on without it.`
+            : `${NUMBER_WORDS[this.core.max] ?? this.core.max} task browsers are already open on ${HERE.this}, the most it runs at once. This task's opens once one of them closes: try again later, or carry on without it.`,
         );
       }
       const why = this.core.stopped.get(taskId);

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { type PlanEvent, planEventSchema } from "./planEvent";
 import { isAnswerKind, KINDS_BY_DELIVERABLE } from "./routingPolicy";
 import { TASK_TITLE_MAX } from "./taskTitle";
 
@@ -35,20 +36,22 @@ export const planNeedSchema = z.object({
 });
 export type PlanNeed = z.infer<typeof planNeedSchema>;
 
-/**
- * An outside event a part's start waits for, named as an Automation event
- * rule names one (docs/automation.md, "Events"), such as another project's
- * release; `why` says in a few words what it is, for the part's wait line.
- */
-export const planEventSchema = z.object({
-  integration: z.string().trim().min(1).max(100),
-  event: z.string().trim().min(1).max(100),
-  filter: z.record(z.string(), z.string().max(500)).optional(),
-  why: z.string().trim().min(1).max(120),
-});
-export type PlanEvent = z.infer<typeof planEventSchema>;
+export { type PlanEvent, planEventSchema };
 
 export const PLAN_PART_GOAL_MAX = 2000;
+
+/**
+ * The tag wait a part or step names on a plan card (docs/task-graph.md, "A
+ * part or step that waits for a tag"): the fields update_task sets on filed
+ * work, `moment` tag and the optional `moment_tag` expression, which
+ * start_plan files as the side-effect task's tag moment, so it is the one
+ * tag wait every task takes, never a kind of its own.
+ */
+export const planTagWaitShape = {
+  moment: z.literal("tag").optional(),
+  moment_tag: z.string().trim().min(1).max(200).optional(),
+};
+export type PlanTagWait = { moment?: "tag" | undefined; moment_tag?: string | undefined };
 
 /**
  * What a part delivers, read from the routing kinds (docs/task-graph.md, "An
@@ -109,6 +112,7 @@ export const planPartSchema = z.object({
   review: z.string().trim().min(1).max(300).optional(),
   /** The part starts only once this event came, and its needs are met. */
   waits_for: planEventSchema.optional(),
+  ...planTagWaitShape,
 });
 export type PlanPart = z.infer<typeof planPartSchema>;
 

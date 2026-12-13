@@ -5,12 +5,15 @@ import { cardAnswersSchema, cardPressInputSchema, cardQuestionsSchema } from "./
 import {
   cardEffectSchema,
   forgeSignInOnSchema,
-  type MergeEffect,
+  mergeEffectOf,
   type RequestWriteEffect,
   type SettleEffect,
   settingsPlaceShape,
   signInOnSchema,
 } from "./cardEffects.ts";
+
+export { isMergeDecision, mergeEffectOf } from "./cardEffects.ts";
+
 import { cardFileSchema } from "./cardFiles.ts";
 import { cardCornerSchema, noteDoneSchema } from "./cardLeave.ts";
 import { cardNotesSchema, pointedAtLines } from "./cardNotes.ts";
@@ -157,6 +160,13 @@ export const cardActionSchema = z.object({
    * press it.
    */
   passes: z.literal("checks").optional(),
+  /**
+   * Critique on a ready plan card (#426, docs/delivery-rigor.md "Critiquing
+   * a plan"): the press starts a critique of the plan shown and resolves
+   * nothing, so no automatic choice or swipe presses it. Only the host adds
+   * it, and a body's script cannot press it.
+   */
+  critique: z.literal(true).optional(),
   /** The choice says no to every other one (INF-3108); a decision with none gets `withAppDecline`'s. */
   declines: z.literal(true).optional(),
   /** A put-off ("Not until…", INF-3846 piece 3): the host keeps the card and raises it again (`./putOff`). */
@@ -1113,33 +1123,6 @@ export function settleEffectOf(action: Pick<CardAction, "effect">): SettleEffect
 }
 
 /**
- * The merge a card action asks for, if any (INF-2744). A card saved before
- * the one merge effect reads as it: its settle merge as a merge of the
- * task's current change that closes it, its `request_merge` as a merge of
- * that review that continues it, as each one meant then.
- */
-export function mergeEffectOf(action: Pick<CardAction, "effect">): MergeEffect | undefined {
-  const effect = action.effect as
-    | { kind?: string; mode?: string; review?: unknown; proceedWithOpen?: true }
-    | undefined;
-  if (effect?.kind === "merge") return effect as MergeEffect;
-  if (effect?.kind === "settle" && effect.mode === "merge")
-    return {
-      kind: "merge",
-      after: "close",
-      ...(effect.proceedWithOpen ? { proceedWithOpen: true as const } : {}),
-    };
-  if (effect?.kind === "request_merge" && typeof effect.review === "string")
-    return { kind: "merge", review: effect.review, after: "continue" };
-  return undefined;
-}
-
-/** Whether a card's actions hold a merge, and so make it a merge decision. */
-export function isMergeDecision(actions: Pick<CardAction, "effect">[]): boolean {
-  return actions.some((action) => mergeEffectOf(action) !== undefined);
-}
-
-/**
  * A card's actions with every merge in the one merge effect (INF-2744): a
  * card saved with the older `settle merge` or `request_merge` reads as the
  * merge it was, so a past card's history and a view's strict read agree.
@@ -1218,7 +1201,7 @@ export const shellEffectSchema = z.object({
   ability: z
     .strictObject({ deviceId: z.string(), ability: deviceAbilitySchema, on: z.boolean() })
     .optional(),
-  updateNow: z.string().optional(), // Update now; an older view only opens Devices.
+  updateNow: z.string().optional(), // From a card saved before the limit cut; read as `update`.
   /** Settings -> Devices turns built-in Tailscale on or off on arrival; an older view only opens Devices. */
   tailscale: z.boolean().optional(),
   /** Settings -> General adds this private site for task browsers on arrival; the add checks it again. */

@@ -55,6 +55,7 @@ import {
   UNDECIDED_REREAD_MS,
 } from "./changeMerge";
 import { MERGE_CHECKS_HOLD_REASON, standingAuthorization } from "./mergeAuthorization";
+import { approvalOwner } from "./mergeIssuerWords";
 import { mergesInOwnBatch, taskContributesUpstream } from "./workShape";
 
 /**
@@ -902,8 +903,8 @@ export class MergeReviews {
           guard && fresh.stop === "moved"
             ? isForkReview(review)
               ? // i18n-exempt: served to the crewmate as check_change's answer
-                `Cannot merge: the pull request moved past the approved version. If the crew brought it up to date on the contributor's branch, declare that update with ${appTool("check_change")} conflictRepair; the captain's approval is kept. A contributor's own later version needs a new review and a new click.`
-              : `Cannot merge: the pull request moved past the approved version. Declare its repair with ${appTool("check_change")} conflictRepair; the captain's approval is kept.`
+                `Cannot merge: the pull request moved past the approved version. If the crew brought it up to date on the contributor's branch, declare that update with ${appTool("check_change")} conflictRepair; ${approvalOwner(guard.issuer)} approval is kept. A contributor's own later version needs a new review and a new click.`
+              : `Cannot merge: the pull request moved past the approved version. Declare its repair with ${appTool("check_change")} conflictRepair; ${approvalOwner(guard.issuer)} approval is kept.`
             : `Cannot merge: ${fresh.text}`,
         ...(fresh.stop ? { stop: fresh.stop } : {}),
         ...(fresh.stop === "checks" ? { notGreen: true } : {}),

@@ -3,7 +3,7 @@ import type { WorkPosture } from "@shared/workPosture";
 import { describe, expect, it, vi } from "vitest";
 import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "./seedTask";
-import { TaskProtocol } from "./taskProtocol";
+import { BOARD_PUSH_COALESCE_MS, TaskProtocol } from "./taskProtocol";
 import { TaskService } from "./taskService";
 import { PRESENTATION_WAIT_MS, WorkPresentation } from "./workPresentation";
 
@@ -256,6 +256,63 @@ describe("the presentation pass (INF-1073)", () => {
         { type: "crew_counts", working: 3, idle: 0, queued: 2 },
       ]);
       f.close();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  // INF-11967: on 0.8.18-alpha.161 the board went out 48 times a minute against 33 on alpha.152
+  // at the same crew load. The pass, now PRESENTATION_WAIT_MS after the write that asked for it,
+  // published again the row that write's own push had already carried, and sent a second push.
+  it("sends one board push for a write that moves its own row, and still counts the crew", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setImmediate", "clearImmediate"] });
+    try {
+      const db = openInMemoryDatabase();
+      const tasks = new TaskService({ db, now: () => 10_000 });
+      for (const id of ["crew-1", "crew-2", "crew-3"])
+        seedTask(tasks, { id, title: `Inspect the input preparation ${id}`, status: "idle" });
+      for (const id of ["planned-1", "planned-2"])
+        seedTask(tasks, { id, title: `Review ${id}`, status: "queued", startPolicy: "on-request" });
+      const postures = new Map<string, WorkPosture>();
+      const events: FmEvent[] = [];
+      const pushes: string[] = [];
+      const protocol = new TaskProtocol({
+        tasks,
+        workPosture: (record) => postures.get(record.id) ?? { state: "idle", reason: "inactive" },
+        repos: { get: () => undefined },
+        cards: { listOpen: () => [], snapshot: () => [] },
+        broadcastEvent: (event) => broadcast(event),
+        emit: (channel) => pushes.push(channel),
+      });
+      const broadcast = (event: FmEvent) => {
+        events.push(event);
+        presentation.heard(event);
+      };
+      const presentation = new WorkPresentation({ tasks, protocol, broadcastEvent: broadcast });
+      // The board and the pass a running app has already sent.
+      protocol.board();
+      presentation.schedule();
+      await vi.advanceTimersByTimeAsync(PRESENTATION_WAIT_MS + BOARD_PUSH_COALESCE_MS);
+      pushes.length = 0;
+      events.length = 0;
+
+      postures.set("crew-1", { state: "active", reason: "turn" });
+      tasks.turns.setActivity("crew-1", "running");
+      await vi.advanceTimersByTimeAsync(BOARD_PUSH_COALESCE_MS);
+      expect(pushes).toEqual(["inf:tasks:delta"]);
+      await vi.advanceTimersByTimeAsync(PRESENTATION_WAIT_MS + BOARD_PUSH_COALESCE_MS);
+      expect(pushes).toEqual(["inf:tasks:delta"]);
+      expect(
+        changedEvents(events).map((event) =>
+          event.type === "task_changed" ? [event.taskId, event.workPosture] : [],
+        ),
+      ).toEqual([["crew-1", { state: "active", reason: "turn" }]]);
+      expect(events.filter((e) => e.type === "crew_counts")).toEqual([
+        { type: "crew_counts", working: 1, idle: 2, queued: 2 },
+      ]);
+      presentation.dispose();
+      protocol.dispose();
+      db.close();
     } finally {
       vi.useRealTimers();
     }

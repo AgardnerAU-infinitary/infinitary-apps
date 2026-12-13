@@ -12,6 +12,7 @@ import { openReaderSheet } from "./AllowanceReaderSheet";
 import { arrivalOf } from "./accountArrival";
 import { openBudgetSheet } from "./BudgetSheet";
 import { followSettingsEdits, settingsEditing } from "./settingsEdits";
+import { landingOf } from "./settingsLanding";
 import { isSettingsWindowPage } from "./settingsWindowPage";
 import { askWrapped } from "./wrappedAsk";
 
@@ -30,6 +31,7 @@ import { askWrapped } from "./wrappedAsk";
 export interface SettingsPlace {
   settingsSection?: string | null;
   settingsItem?: { section: string; item: string } | null;
+  settingsLanding?: { section: string; item: string } | null;
   accountArrival?: { group: string; accountId?: string; providerId?: string } | null;
   pendingUseSavedReset?: string | null;
   pendingUseSavedResets?: string | null;
@@ -50,6 +52,7 @@ export interface SettingsPlace {
 /** The store fields a place sets, which a window that hands the place on also clears. */
 const PLACE_STORE_FIELDS = [
   "settingsItem",
+  "settingsLanding",
   "accountArrival",
   "pendingUseSavedReset",
   "pendingUseSavedResets",
@@ -166,6 +169,8 @@ export function arrivalForOpenEffect(effect: ShellEffect): SettingsPlace {
           },
         }
       : {}),
+    // A row the shared list names is landed on: in view, ringed and marked.
+    ...landingOf(place ?? openedSection(effect), effect.item),
   };
 }
 

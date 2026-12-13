@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { antigravityAvailableModels } from "../../src/core/antigravity/antigravityModels";
-import { ANTIGRAVITY_CREW_PROFILE } from "../../src/core/antigravity/antigravitySession";
+import { ANTIGRAVITY_CONTROL_PROFILE } from "../../src/core/antigravity/antigravitySession";
 import { readUsageReport } from "../../src/core/antigravity/antigravityUsage";
 import { DevicePairing } from "../../src/core/devices/pairing";
 import { startComputerAccounts } from "../../src/core/helper/accounts";
@@ -14,7 +14,7 @@ import { seedTask } from "../../src/core/tasks/seedTask";
 import { ANTIGRAVITY_PROVIDER_ID } from "../../src/shared/antigravity";
 import { deviceSetupTitle } from "../../src/shared/deviceSetup";
 import * as m from "../../src/shared/i18n/messages.generated";
-import { runComingSoonProviders } from "../../src/shared/providers";
+import { runAntigravityMultiAccount, runComingSoonProviders } from "../../src/shared/providers";
 import { signInPlace } from "../../src/shared/signIns";
 import { claimedPort } from "../helpers/claimedPort";
 import { startPlacedHome } from "../helpers/placedHome";
@@ -38,6 +38,7 @@ test.afterEach(endRunWork);
 // Antigravity, which is off for now for everyone, as the launched app and the
 // `work` processes do through ANTIGRAVITY_ON.
 runComingSoonProviders(true);
+runAntigravityMultiAccount(true);
 
 // Approved Antigravity work-computer plan + INF-9071 part 2 (per-account folders):
 // a new Antigravity account on a paired computer signs into its own folder by
@@ -221,7 +222,7 @@ test("a Gemini crewmate resumes on the work computer and its signed-out account 
     pairing: () => pairing,
     now: Date.now,
     binding: { backend: "antigravity", accountId: "home-google-ai" },
-    profiles: { pi: PI_CONTROL_PROFILE, antigravity: ANTIGRAVITY_CREW_PROFILE },
+    profiles: { pi: PI_CONTROL_PROFILE, antigravity: ANTIGRAVITY_CONTROL_PROFILE },
   });
   homes.push(home);
   await home.listen();

@@ -1,5 +1,11 @@
 package com.getinfinitary.app
 
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -11,6 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -86,12 +94,23 @@ fun PhoneField(
     singleLine: Boolean = false,
     enabled: Boolean = true,
     shape: Shape = RoundedCornerShape(PhoneTheme.controlRadius),
+    keyboard: KeyboardOptions = KeyboardOptions.Default,
+    /** A password: drawn as dots, and the keyboard learns nothing from it. */
+    secret: Boolean = false,
+    onDone: (() -> Unit)? = null,
+    actions: KeyboardActions = KeyboardActions.Default,
+    /** What a screen reader names the field by, where its placeholder alone does not say it. */
+    label: String? = null,
 ) {
     val palette = LocalPalette.current
     BasicTextField(
         value = value, onValueChange = onValue, enabled = enabled, singleLine = singleLine,
+        keyboardOptions = if (secret) keyboard.copy(keyboardType = KeyboardType.Password, autoCorrectEnabled = false) else keyboard,
+        keyboardActions = if (onDone != null) KeyboardActions(onAny = { onDone() }) else actions,
+        visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
         textStyle = PhoneFonts.callout.copy(color = palette.text), cursorBrush = SolidColor(palette.accent),
-        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).then(if (tag != null) Modifier.testTag(tag) else Modifier),
+        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).then(if (tag != null) Modifier.testTag(tag) else Modifier)
+            .then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier),
         decorationBox = { inner ->
             Box(
                 Modifier.fillMaxWidth().background(palette.panel, shape).border(1.dp, palette.line, shape)

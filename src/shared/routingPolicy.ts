@@ -6,6 +6,7 @@ import {
   intelligenceBucketSchema,
   reasoningChoiceSchema,
 } from "./modelSlots";
+import { modelSwitchSchema } from "./modelSwitch";
 import {
   awayCopySchema,
   computerMoveSchema,
@@ -172,6 +173,13 @@ export const workShapeSchema = z.object({
   /** The captain named a specific model (bare id or provider-qualified key). */
   override_model_id: z.string().optional(),
   /**
+   * The Difficulty level a switch of the started task chose, with the app's
+   * pick in it (docs/task-record.md, "Switching a started task to another
+   * model"); Premium is `premium_ask` instead. A repair or reopen routes at
+   * it as rule R11 does, so the task keeps the level it was switched to.
+   */
+  level_ask: intelligenceBucketSchema.exclude(["premium"]).optional(),
+  /**
    * A review's model the decision model picked from the person's standing
    * directions (`provider/model`, docs/delivery-rigor.md, "Which model
    * reviews"): a preference, never a pin. Routing tries it first while it
@@ -245,6 +253,8 @@ export const workShapeSchema = z.object({
     .optional(),
   /** A started task's move to another computer, written only by the host (`computerMoveSchema`). */
   computer_move: computerMoveSchema.optional(),
+  /** A switch to another model waiting for its crewmate's turn to end, written only by the host (`modelSwitchSchema`). */
+  model_switch: modelSwitchSchema.optional(),
   /** A cancelled move the computer it waited on has not confirmed yet, written only by the host (`moveCancelSchema`). */
   move_cancel: moveCancelSchema.optional(),
   /** The commit this Mac last brought home of its branch on a computer that runs work, written only by the host (`homeCopySchema`). */
@@ -535,6 +545,7 @@ export const CAPTAIN_OWNED_SHAPE_FIELDS = [
   "basis",
   "premium_ask",
   "override_model_id",
+  "level_ask",
   "override_speed",
   "override_reasoning",
   "escalate_from",
@@ -581,6 +592,7 @@ export const HOST_KEPT_SHAPE_FIELDS = [
   "placement_wait",
   "start_wait_since",
   "computer_move",
+  "model_switch",
   "move_cancel",
   "home_copy",
   "away_copies",

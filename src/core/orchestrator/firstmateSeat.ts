@@ -23,6 +23,7 @@ import type { FirstmatePaused } from "../storage/settingsStore";
 import { QUIT_SETTLE_MS } from "./crewRuntime";
 import type { FirstmateAgentOptions } from "./firstmateAgent";
 import {
+  crewOnlyFirstmate,
   deriveModelForProvider,
   otherModelFor,
   pictureReaderFor,
@@ -37,6 +38,7 @@ import {
   FIRSTMATE_PICTURES_CARD_ID,
   FIRSTMATE_SIGN_IN_CARD_ID,
   type FirstmatePauseCard,
+  firstmateCrewOnlyCard,
   savedResetsWords,
   spentAttemptOf,
 } from "./hostCards";
@@ -334,10 +336,12 @@ export class FirstmateSeat {
   sessionFailure: string | undefined;
 
   private async doCreateSession(): Promise<ModelSession> {
+    const left = this.localSeat ? undefined : crewOnlyFirstmate(this.options);
     const model = resolveModel(this.options, this.localSeat);
     if (!model) {
       throw new Error("No signed-in model is available for your first mate.");
     }
+    if (left) this.leaveCrewOnly(left, model);
     // The flagship binding is a property of this ATTACHMENT: resolved here
     // (app start and every rebind), never mid-transcript.
     const local = this.localSeat;
@@ -420,6 +424,36 @@ export class FirstmateSeat {
   }
 
   /**
+   * The saved model's provider runs crewmates only now, and `model` is the
+   * Auto pick saved in its place: the ledger says why, one card names the
+   * new model, and the attachment's first turn gets the `seat-moved` wake
+   * with the digest of the turns the new conversation has not seen. Moving
+   * across backends, the new conversation starts from that digest
+   * (`fromIdentity` names the old backend).
+   */
+  private leaveCrewOnly(
+    left: { provider: string; id: string },
+    model: { provider: string; id: string },
+  ): void {
+    const backend = backendForProvider(left.provider);
+    const resume = this.recordedResume(backend);
+    const fromId = resume ? ("sessionId" in resume ? resume.sessionId : resume.sessionFile) : "";
+    const name = (ref: { provider: string; id: string }) => this.options.modelName?.(ref) ?? ref.id;
+    this.options.flagship?.record("moved", null, [
+      // i18n-exempt: a routing record's reason, read in the decision record, never on a card
+      `${this.providerNameOf(left.provider)} runs crewmates only, so the first mate moved from ${left.id} to the Auto pick, ${this.providerNameOf(model.provider)} (${model.id})`,
+    ]);
+    this.pendingMove = {
+      from: { provider: this.providerNameOf(left.provider), model: left.id },
+      fromIdentity: seatIdentity(backend, fromId),
+      reason: "unavailable",
+    };
+    this.options.supervisor.cards.hostCards.raiseHostCard(
+      firstmateCrewOnlyCard({ provider: this.providerNameOf(left.provider), model: name(model) }),
+    );
+  }
+
+  /**
    * An idle boundary before a turn's batch is read: a changed sequences
    * file is re-served here, never inside a turn already running. A session
    * that starts over for it under a new id (a Claude client resumes a
@@ -481,10 +515,6 @@ export class FirstmateSeat {
     this.pendingMove = undefined;
     const carried = move.fromIdentity === seat.identity;
     const to: WakeSeat = { provider: this.providerNameOf(seat.provider), model: seat.model };
-    // Read once the seat names its new model, which decides what is withheld
-    // from it; a renewal keeps the model, so it has nothing new to name.
-    const unserved =
-      move.reason === "instructions" ? [] : (this.options.scheduler?.unservedByFirstmate() ?? []);
     this.options.inbox.enqueueWake(
       FIRSTMATE_RECIPIENT,
       {
@@ -497,7 +527,6 @@ export class FirstmateSeat {
           recent: carried
             ? []
             : digestFor(this.options.settings.getFirstmateSeatDigest(), seat.identity),
-          ...(unserved.length > 0 ? { unserved } : {}),
         },
       },
       "agent",
@@ -1338,8 +1367,12 @@ export class FirstmateSeat {
           this.options.settings.getFirstmateModel()?.provider,
           account ? flagship?.providerOf(account) : undefined,
         ];
+    // A provider whose catalog roles leave out the first mate, as
+    // Antigravity's do, is never named: signing in again there cannot help.
     const provider = candidates.find(
-      (id) => id !== undefined && (isCustomApiProvider(id) || catalogEntry(id) !== undefined),
+      (id) =>
+        id !== undefined &&
+        (isCustomApiProvider(id) || catalogEntry(id)?.roles.includes("firstmate") === true),
     );
     if (provider && isCustomApiProvider(provider)) {
       const label =

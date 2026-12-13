@@ -6,18 +6,22 @@ source:
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
     "656d04118487165f"
+  "#pictures-your-crew-makes":
+    "1927d8d00f5b0645"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
     "e58b76ef31690fec"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
+  "#decision-models-you-turn-on":
+    "5207ca13856898d0"
   "#your-companys-usage-reporting":
     "d7ded540f0390558"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
-    "531ca7f17bb1bd2d"
+    "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -55,6 +59,13 @@ Codex나 Claude로 하는 검색은 내 요금제를 통해 OpenAI나 Anthropic�
 소스를 끄면 그 소스로는 어떤 검색도 가지 않아요.
 [웹 검색](/ko/subscriptions-and-quota/#web-search)을 보세요.
 
+## 선원이 만드는 그림 {#pictures-your-crew-makes}
+
+선원이 그림을 만들 때, 그 프롬프트와 선원이 지정한 참고 그림이 내 Codex 요금제를 통해 OpenAI로, 또는 내 Grok 구독을 통해 xAI로 가고, 그림이 돌아와요.
+프로젝트의 다른 것은 함께 가지 않아요.
+설정 → **지능**에서 **이미지 생성**을 끄면 아무것도 가지 않아요.
+[이미지 생성](/ko/subscriptions-and-quota/#image-generation)을 보세요.
+
 ## 프로젝트는 프로젝트가 있는 곳으로 가요 {#your-projects-go-where-they-live}
 
 선원은 컴퓨터에 있는 프로젝트의 작업 사본에서 일해요.
@@ -78,6 +89,19 @@ Codex나 Claude로 하는 검색은 내 요금제를 통해 OpenAI나 Anthropic�
 설정 → **연동**에서 연결한 Google 같은 연동은 자체 로그인으로 닿고, 그 로그인은 로그인한 컴퓨터에 남아요.
 일등항해사와 선원들은 연결한 뒤에만 그것을 읽어요.
 [연동](/ko/integrations/)을 보세요.
+
+## 직접 켜는 결정 모델 {#decision-models-you-turn-on}
+
+설정 → **지능** → **모델** → **결정**에서, 직접 켠 모델이 Infinitary의 결정 질문에 답하게 할 수 있어요. TypeSafe의 Jev나 Google의 Gemini Decision 1 같은 모델이에요.
+어느 것이든 자신의 키를 붙여 넣고 승인 화면을 수락하기 전까지는 꺼져 있어요.
+질문에는 작업 세부 사항, 선장님의 답장, 주변 대화와 코드가 들어갈 수 있어요.
+질문은 선장님의 키와 함께 컴퓨터에서 만든 곳의 서비스로 가요. Jev는 TypeSafe로, Gemini Decision 1은 `generativelanguage.googleapis.com`의 Google Gemini API로 가요.
+키는 컴퓨터의 [비밀 정보](/ko/secrets/)에 남고, 일등항해사도 선원들도 키를 받지 못해요.
+Infinitary는 질문할 때마다 묻지 않고 그 모델의 서비스로만 키를 보내요. 키를 넣고 모델을 켠 것이 선장님의 동의이기 때문이에요.
+Google AI Studio 무료 등급 키라면 Google이 보낸 내용을 제품 개선에 쓸 수 있고, 사람이 읽을 수도 있어요.
+결제되는 키에 대한 Google의 약관은 달라요.
+모델이 답하지 못하면 대신 직접 쓰는 모델이 답해요.
+끄거나 삭제하는 것도 같은 곳에서 해요.
 
 ## 회사의 사용량 보고 {#your-companys-usage-reporting}
 
@@ -123,6 +147,7 @@ OTLP/HTTP로 보내고, **프로토콜**에서 고르면 OTLP/gRPC로 보내요.
 요청에는 앱 버전만 담기고, 당신이나 이 컴퓨터, 당신의 작업에 관한 내용은 담기지 않습니다.
 Infinitary는 관리자가 이 컴퓨터에 설정한 키로 서명된 정책만 적용하며, 마지막으로 적용한 정책을 보관해 주소에 연결할 수 없는 동안에도 유지합니다.
 설정 → **일반**의 **조직에서 설정함** 아래에 주소와 마지막으로 응답한 시각이 표시됩니다.
+관리자는 [조직에서 Infinitary 관리하기](/ko/manage-in-your-organization/#serve-the-policy-from-your-own-address)에 설명된 대로 설정해요.
 
 ## 업데이트 확인 {#update-checks}
 

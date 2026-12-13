@@ -16,6 +16,7 @@ import { app } from "electron";
 import { hostPlatform } from "../core/platform";
 import { readSelfSourceAsync, readSelfSourceIdentity } from "../core/selfSource/resolve";
 import { registerFrameScheme } from "./frames/frameScheme";
+import { askNotification } from "./host/askNotification";
 import { createAxiProcessSpawner } from "./host/axiProcess";
 import { diskDiscovery } from "./host/diskDiscovery";
 import { hostProbes } from "./host/hostProbes";
@@ -225,8 +226,11 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
         flavor: place.flavor,
       });
 
+  // The yes at this computer asks its person with a notification while the work runs here.
+  const ask = askNotification({ isolated, packaged: app.isPackaged });
   void runCli(args, {
     version: app.getVersion(),
+    ...(ask ? { notifications: { ask } } : {}),
     processesGone: (hear) => {
       followProcessesGone(app, hear);
     },

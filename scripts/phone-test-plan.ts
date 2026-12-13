@@ -179,6 +179,9 @@ export const PHONE_PARTS = [
   // INF-4207 piece 9: Take over from the phone, against a computer that keeps a copy beside the test home
   // (tests/helpers/phoneTakeOver.ts); it confirms with Face ID and then follows the home at number 2.
   { name: "take-over", test: "testTakeOverFromThePhone", photos: false },
+  // Outside request #386: the phone answers a move's reach check through the test home's real core, and while out of
+  // reach takes another address, kept only where the computer's own key answered (tests/helpers/phoneMoveReach.ts).
+  { name: "move-reach", test: "testMoveReachFromThePhone", photos: false, keys: true, devices: ["ipad"], why: "Your computer opens as the iPad's own sheet, where Reach it at another address opens its field in the computer's row and is driven by keys" },
   // INF-4794: card pushes, from the one-sentence ask through a sealed card push the test home's real sender posts
   // to its stand-in relay, which the simulator delivers with the relay's words (a simulated push runs no
   // notification part), to the tap that brings Infinitary back.
@@ -421,6 +424,30 @@ export function phoneTestsStarted(part: string, output: string, tests: readonly 
     return output.includes(`Test Case '-[${target}.${suite} ${method}]' started.`);
   };
   return (tests.length ? tests.every(started) : partTestStarted(part, output)) && tools.every(started);
+}
+
+/** INF-12060: the XCTest cases a selection runs, each as xcodebuild's "Test Case" lines name it
+ * (`-[InfinitaryUITests.PhoneJourney testPanelFiles]`), when each of its entries names one test method. A selection of
+ * a class, or of everything but what it skips, has none: which cases it runs is known only as they start. */
+export function phoneSelectedCases(selection: readonly string[]): string[] | undefined {
+  const methods = selection.map((arg) => /^-only-testing:(\w+)\/(\w+)\/(test\w+)$/.exec(arg));
+  if (!methods.length || methods.some((method) => !method)) return undefined;
+  return methods.map((method) => `-[${method![1]}.${method![2]} ${method![3]}]`);
+}
+
+/** Hears xcodebuild's lines, and `ended` settles once each of `cases` has printed that it passed, failed or was
+ * skipped; until then a selected test may still be running, or about to run in a test program started again. */
+export function phoneCasesEnded(cases: readonly string[]): { receive: (line: string) => void; ended: Promise<void> } {
+  const left = new Set(cases);
+  let end!: () => void;
+  const ended = new Promise<void>((resolve) => { end = resolve; });
+  return {
+    ended,
+    receive: (line) => {
+      const finished = /^Test Case '(-\[\w+\.\w+ \w+\])' (?:passed|failed|skipped) \(/.exec(line);
+      if (finished && left.delete(finished[1]!) && !left.size) end();
+    },
+  };
 }
 
 /** Every device's parts in start order: each part on the slower iPad first, then on the iPhone, and each only on the

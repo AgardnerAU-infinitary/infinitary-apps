@@ -42,6 +42,7 @@ import {
   isTransientForgeFailure,
   requestLinkAtRepo,
 } from "../forge";
+import type { MergeWait } from "../storage/taskRecordTypes";
 import { gitFailure } from "../workspace/git";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import {
@@ -102,7 +103,8 @@ import {
   withBases,
   withdraw,
 } from "./line";
-import { BatchMerges } from "./merge";
+import { behindNoteWords } from "./lineBehind";
+import { BatchMerges, memberName } from "./merge";
 import { BATCH_NO_CHECKS_WAKE_MS, batchRunsNoChecks, noneStartedOn } from "./noChecks";
 import { BatchPractice, type BatchPracticeSnapshot } from "./practice";
 import { BatchRebuilds, untoldStack } from "./rebuild";
@@ -160,6 +162,19 @@ export type BatchesOptions = {
   naming: () => NamingRule | null;
   /** Whether a task's approval still stands at this version: only approved work merges. */
   approved: (taskId: string, head: string, repo: RepoView) => boolean | "former-address";
+  /**
+   * Whether the approval covering a task's version holds the captain's newer words its crewmate
+   * has not yet answered (FI3-662): the batch keeps it, and its last look sends no merge while
+   * one does (docs/forge.md, "Words to a change's crewmate"). Absent, no words hold a batch.
+   */
+  guidanceHolds?: (taskId: string, head: string, repo: RepoView) => boolean;
+  /** A task as the batch's words name it, its key; absent or unknown, its change's title. */
+  name?: (taskId: string) => string | undefined;
+  /**
+   * What a task's standing kept merge waits on, where one stands: the words for a change
+   * waiting behind that task out of the line name it (`LineBehind.wait`). Absent, none is.
+   */
+  mergeWait?: (taskId: string) => MergeWait | undefined;
   /** The exact own approval for a queued candidate, including its current generation. */
   rebuildApproval?: (
     change: BatchChange,
@@ -449,9 +464,32 @@ export class Batches {
     return this.options.repos.get(repoId)?.batch ?? EMPTY_BATCH_RECORD;
   }
 
-  /** What a change's own merge reads of its place; undefined when it has none at that version. */
+  /**
+   * What a change's own merge reads of its place; undefined when it has none at that version.
+   * A loop's changes are named by key here, so every word built from it names them alike.
+   */
   standing(repoId: string, taskId: string, head: string): Standing | undefined {
-    return standing(this.record(repoId), taskId, head);
+    const place = standing(this.record(repoId), taskId, head, (id) => !this.options.live(id));
+    if (place?.state !== "waiting") return place;
+    const name = (id: string) => this.options.name?.(id) ?? id;
+    if (place.behind) {
+      const { taskId: base, via } = place.behind;
+      const wait = this.options.mergeWait?.(base);
+      return {
+        ...place,
+        behind: {
+          taskId: name(base),
+          ...(via ? { via: via.map(name) } : {}),
+          ...(wait ? { wait } : {}),
+        },
+      };
+    }
+    if (!place.loop) return place;
+    const { path, returnsTo } = place.loop;
+    return {
+      ...place,
+      loop: { path: path.map(name), ...(returnsTo ? { returnsTo: name(returnsTo) } : {}) },
+    };
   }
 
   /** Every send-back of a task's change, at any version, oldest first. */
@@ -464,6 +502,9 @@ export class Batches {
     const place = this.standing(repoId, taskId, head);
     // No batch carries an outside pull request that merges alone, so it has no batch check.
     if (!place || (place.state === "left-out" && place.alone)) return undefined;
+    // A loop of waits, or a task out of the line it waits behind, is why it cannot go, ahead
+    // of a gap or a pause, which would hide it.
+    if (place.state === "waiting" && (place.loop || place.behind)) return batchStatus(place);
     // In line while the project's batch gap runs: it says when the next batch starts.
     const record = this.record(repoId);
     const inLine = place.state === "waiting" && place.place === "line";
@@ -474,9 +515,20 @@ export class Batches {
       inLine && !record.open
         ? nextBatchAt(record, this.options.repos.get(repoId)?.batchGap)
         : undefined;
-    return next !== undefined && next > this.options.now()
-      ? { kind: "waiting", words: BATCH_STATUS_WORDS.waitingUntil(formatTime(next, TIME_OF_DAY)) }
-      : batchStatus(place);
+    if (next !== undefined && next > this.options.now())
+      return {
+        kind: "waiting",
+        words: BATCH_STATUS_WORDS.waitingUntil(formatTime(next, TIME_OF_DAY)),
+      };
+    const status = batchStatus(place);
+    // Its batch is ready to merge and waits for a member's answer to the captain's newer words.
+    const wait = record.open?.waits?.[0];
+    return status.kind === "in-batch" && wait
+      ? {
+          ...status,
+          words: BATCH_STATUS_WORDS.waitsFor(memberName(this.options, record, wait.taskId)),
+        }
+      : status;
   }
 
   /**
@@ -1402,6 +1454,17 @@ export class Batches {
       );
     }
     next = this.record(repo.id);
+    // A new batch formed without a change held behind a task out of the line: its task's
+    // record says so once for each such batch, naming that task.
+    if (!record.open && next.open)
+      for (const change of next.line) {
+        const place = this.standing(repo.id, change.taskId, change.head);
+        if (place?.state === "waiting" && place.behind)
+          this.options.taskNote(
+            change.taskId,
+            BATCH_WORDS.formedWithout(behindNoteWords(place.behind)),
+          );
+      }
     if (result.leftOut.length)
       this.options.settle(result.leftOut.map((left) => left.change.taskId));
     if (!next.open) {

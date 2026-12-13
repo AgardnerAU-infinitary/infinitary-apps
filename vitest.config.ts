@@ -71,6 +71,7 @@ const isolatedUnit = [
   // the SDK writes a process environment variable.
   "src/core/claude/claudeAccess.test.ts",
   "src/core/claude/claudeAuth.test.ts",
+  "src/core/usageReport/reportingSamples.test.ts",
   "src/core/claude/claudeClassifierSession.test.ts",
   "src/core/claude/claudeFirstmateSession.test.ts",
   // Importing the Claude SDK writes a process environment variable.
@@ -98,6 +99,7 @@ const isolatedUnit = [
   "src/core/helper/sessionHostAppCommands.test.ts",
   "src/core/helper/sessionHostCardFiles.test.ts",
   "src/core/helper/sessionHostDeadlines.test.ts",
+  "src/core/helper/sessionHostImages.test.ts",
   "src/core/helper/sessionHost.idleLetGo.test.ts",
   "src/core/helper/sessionHostJobs.test.ts",
   "src/core/helper/sessionHostPersonal.test.ts",
@@ -125,6 +127,7 @@ const isolatedUnit = [
   // It counts card bodies read through a module mock of the card words reader (INF-3909).
   "src/core/tasks/taskTimeline.test.ts",
   "src/core/pi/accountVault.test.ts",
+  "src/core/pi/accountVault.cutOff.test.ts",
   "src/core/pi/classifierSession.realSession.test.ts",
   // Its account store's Claude list reader loads the Claude SDK, whose import
   // writes a process environment variable.
@@ -191,6 +194,10 @@ const isolatedUnit = [
   "src/renderer/src/plugins/panelActions.test.ts",
   "src/renderer/src/plugins/panelCards.test.ts",
   "src/renderer/src/plugins/panelPoint.test.ts",
+  // Each mocks ../app/projectFocus, which any file loading the window store has
+  // already loaded unmocked in a shared worker.
+  "src/renderer/src/plugins/panelMounts.test.ts",
+  "src/renderer/src/plugins/Rail.test.tsx",
   "src/renderer/src/plugins/point/openTask.test.ts",
   "src/renderer/src/plugins/point/linePeek.test.ts",
   "src/renderer/src/plugins/railStore.test.ts",
@@ -295,6 +302,7 @@ export default defineConfig({
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/comingSoonRuns.ts",
+            "./tests/helpers/antigravityMultiAccountRuns.ts",
             "./tests/helpers/pureProject.ts",
             "./tests/helpers/scratchDirCleanup.ts",
             "./tests/helpers/waitWindow.ts",
@@ -312,6 +320,7 @@ export default defineConfig({
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/comingSoonRuns.ts",
+            "./tests/helpers/antigravityMultiAccountRuns.ts",
             "./tests/helpers/pureProject.ts",
             "./tests/helpers/statementCheck.ts",
             "./tests/helpers/scratchDirCleanup.ts",
@@ -329,6 +338,7 @@ export default defineConfig({
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/comingSoonRuns.ts",
+            "./tests/helpers/antigravityMultiAccountRuns.ts",
             "./tests/helpers/statementCheck.ts",
             "./tests/helpers/scratchDirCleanup.ts",
             "./tests/helpers/waitWindow.ts",
@@ -348,6 +358,7 @@ export default defineConfig({
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/comingSoonRuns.ts",
+            "./tests/helpers/antigravityMultiAccountRuns.ts",
             "./tests/helpers/statementCheck.ts",
             "./tests/helpers/scratchDirCleanup.ts",
             "./tests/helpers/waitWindow.ts",
@@ -388,6 +399,7 @@ export default defineConfig({
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/comingSoonRuns.ts",
+            "./tests/helpers/antigravityMultiAccountRuns.ts",
             "./tests/browser/loadClock.ts",
             "./tests/browser/freshPageSetup.ts",
           ],
@@ -424,6 +436,7 @@ export default defineConfig({
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
             "./tests/helpers/comingSoonRuns.ts",
+            "./tests/helpers/antigravityMultiAccountRuns.ts",
             "./tests/helpers/statementCheck.ts",
             "./tests/helpers/scratchDirCleanup.ts",
             "./tests/helpers/waitWindow.ts",

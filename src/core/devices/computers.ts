@@ -14,12 +14,14 @@ import {
   deviceFoldedLine,
   deviceFoldText,
   deviceLabel,
+  deviceLabelSaid,
   deviceRunsWork,
   deviceTakesWork,
   installedThere,
   installItThereWords,
   ownNameOf,
   servedAwayWord,
+  wordedDeviceLabel,
 } from "@shared/devices";
 import { refusalLines } from "@shared/deviceUpdateNudge";
 import * as m from "@shared/i18n/messages.generated";
@@ -304,6 +306,7 @@ export class Computers {
       return {
         ...device,
         inReach,
+        ...(device.id === this.options.homeWorkId ? { homeWork: true as const } : {}),
         ...(otherVersion ? { otherVersion } : {}),
         // On this computer's version, its work's version is said as it is.
         ...(version?.app && !otherVersion ? { workVersion: version.app } : {}),
@@ -333,10 +336,7 @@ export class Computers {
           ? { carriesOn: movable }
           : {}),
         ...(carrying ? { carrying } : {}),
-        ...this.workSaves.workOf(device.id, resuming, {
-          behind: !!otherVersion,
-          target: this.homeTarget(),
-        }),
+        ...this.workSaves.workOf(device.id, resuming),
         ...(ssh ? { ssh } : {}),
         // A Mac that also controls this Firstmate says so while Firstmate is open there.
         ...(deviceControls(device.kind) ? { controlling: work.controlling(device.id) } : {}),
@@ -412,7 +412,7 @@ export class Computers {
     if (this.failedHere(deviceId))
       throw new Error(
         sourceCommitOf(this.options.home?.build)
-          ? m.devicesSourceFailedHere({ device: deviceLabel(device) })
+          ? m.devicesSourceFailedHere({ device: wordedDeviceLabel(device) })
           : remoteLoginWords.failedHere(device, this.options.home?.app ?? "").join(" "),
       );
     // A joined computer that reached this Mac's release while its package route's
@@ -425,17 +425,13 @@ export class Computers {
     const doing = this.restarts.has(deviceId) ? "restarted" : "updated";
     if (this.updating.has(deviceId) || this.restarts.has(deviceId))
       throw new Error(`${deviceLabel(device)} is being ${doing} already.`);
-    // Update now: its save, past every question this update asks first, cuts the
-    // running turns only for the target whose save its limit let go (`ComputerWorkSaves.save`).
-    const target = this.homeTarget();
-    const now = options?.now === true;
     // This Mac's commit, built there from its source over the connection (docs/devices.md,
     // "Matching the home's build"), whichever way it was added: a home run from source has
     // no release for Remote Login. Only an address the order names takes that route.
     if (!options?.address) {
       const version = this.options.work.version(deviceId);
       const other = version ? compareOtherVersion(device, version, this.options) : undefined;
-      if (other?.source) return this.updates.matchSource(device, other.source.commit, now);
+      if (other?.source) return this.updates.matchSource(device, other.source.commit);
     }
     if (device.remoteLogin || options?.address) {
       const update = this.options.updateOverRemoteLogin;
@@ -456,14 +452,11 @@ export class Computers {
         needed();
         paused = true;
         this.follow(deviceId);
-        const saved = await this.workSaves.save(device, lost, { caughtUp: onRelease, now, target });
+        const saved = await this.workSaves.save(device, lost, { caughtUp: onRelease });
         if (saved !== "saved") throw new UpdateLetGo(saved);
         needed();
       };
-      // A save that cut its turns from here holds nothing there to ask again.
-      const stillSaving = () => {
-        if (!this.workSaves.cutTurns(deviceId)) askSaveAgain(this.options.work, deviceId);
-      };
+      const stillSaving = () => askSaveAgain(this.options.work, deviceId);
       const back = oneTime ? this.updates.backOnThisVersion(device, true) : null;
       this.updating.add(deviceId);
       try {
@@ -481,7 +474,7 @@ export class Computers {
             return this.updates.ranThisVersion(device);
           if (!(caught instanceof UpdateLetGo)) throw caught;
           if (caught.why === "caught-up") return this.updates.ranThisVersion(device);
-          this.workSaves.sayLetGo(device, caught.why);
+          this.workSaves.sayLetGo(device);
           return this.viewOf(deviceId) ?? device;
         }
         if ("asks" in updated) return updated;
@@ -501,18 +494,17 @@ export class Computers {
       options?.connection &&
       takesPackageOrder(device, this.options.work.version(deviceId), !!options.password)
     )
-      return this.packageOverConnection(device, options.password, now, options.continues);
+      return this.packageOverConnection(device, options.password);
     const packageWorker = mayKeepNoCopy(device, this.options.work.version(deviceId));
     const fallback = options?.packageFallback === true && packageWorker;
     const answer = await this.updates.updateOverConnection(device, {
       fallback,
       packageWorker,
-      now,
     });
     if (answer !== "package-address") return answer;
     // The probe can change after the hello. Only an explicit update can ask for a password.
     if (options?.connection && takesPackageOrder(device, this.options.work.version(deviceId), true))
-      return this.packageOverConnection(device, options.password, now, options.continues);
+      return this.packageOverConnection(device, options.password);
     const peer = this.options.pairing.packageUpdatePeer(deviceId);
     const address =
       device.packageUpdateAt ??
@@ -523,7 +515,7 @@ export class Computers {
     const line = known ? { line: known.line, ...(known.ubuntu ? { lineUbuntu: true } : {}) } : {};
     if (!address) return { asks: "package-address", ...line };
     try {
-      return await this.update(deviceId, { address, ...(now ? { now: true } : {}) });
+      return await this.update(deviceId, { address });
     } catch (error) {
       // Any refusal of the address tried on its own - unreachable, or another
       // account, worker or package there - opens it prefilled with why, to correct.
@@ -540,12 +532,7 @@ export class Computers {
   }
 
   /** The package route over the connection, on this list's own steps (`installPackageOverConnection`). */
-  private packageOverConnection(
-    device: DeviceView,
-    password: string | undefined,
-    now: boolean,
-    continues: string | undefined,
-  ) {
+  private packageOverConnection(device: DeviceView, password: string | undefined) {
     const current = () => this.updates.runsThisVersion(device);
     return installPackageOverConnection(
       {
@@ -568,15 +555,8 @@ export class Computers {
           this.updating.add(device.id);
           this.follow(device.id);
         },
-        saveWork: (lost) =>
-          this.workSaves.save(device, lost, {
-            caughtUp: current,
-            now,
-            target: this.homeTarget(),
-            answering: continues,
-          }),
-        sayLetGo: (why) => this.workSaves.sayLetGo(device, why),
-        askAgain: () => this.workSaves.askAgain(device.id),
+        saveWork: (lost) => this.workSaves.save(device, lost, { caughtUp: current }),
+        sayLetGo: () => this.workSaves.sayLetGo(device),
         end: (paused) => {
           this.updating.delete(device.id);
           this.unfollow(device.id);
@@ -743,8 +723,8 @@ export class Computers {
       if (repo.runsOn === from) repos.setRunsOn(repo.id, to === RUNS_ON_THIS_MAC ? null : to);
     // Saved as a fact beside its English, so it follows the language it is shown in.
     const carried = said("devicesCarryRunsOn", {
-      to: target ? toName : PLACE_SAID.this,
-      from: label,
+      to: target ? deviceLabelSaid(target) : PLACE_SAID.this,
+      from: deviceLabelSaid(source),
     });
     for (const taskId of tasks.placement.moveRunsOn(from, to, toName, carried))
       this.options.runsOnMoved?.(taskId);
@@ -795,10 +775,10 @@ export class Computers {
       if (!device) continue;
       const target = this.options.pairing.list().find((entry) => entry.id === to);
       const toName = target ? deviceLabel(target) : HERE.this;
-      const toSaid = target ? toName : PLACE_SAID.this;
+      const toSaid = target ? deviceLabelSaid(target) : PLACE_SAID.this;
       if (left > 0) {
         this.options.onProblem(
-          said("devicesCarryStayed", { count: left, from: deviceLabel(device) }),
+          said("devicesCarryStayed", { count: left, from: deviceLabelSaid(device) }),
         );
         continue;
       }
@@ -817,7 +797,7 @@ export class Computers {
         .catch((caught: unknown) =>
           this.options.onProblem(
             said("devicesCarryNotRemoved", {
-              from: deviceLabel(device),
+              from: deviceLabelSaid(device),
               why: caught instanceof Error ? caught.message : String(caught),
             }),
           ),
@@ -947,7 +927,7 @@ export class Computers {
     const device = pairing.list().find((entry) => entry.id === deviceId);
     if (!device) return;
     const lines = COMMIT.test(failed)
-      ? [m.devicesSourceWentBack({ device: deviceLabel(device) })]
+      ? [m.devicesSourceWentBack({ device: wordedDeviceLabel(device) })]
       : remoteLoginWords.wentBack(device, failed);
     for (const line of lines) this.sayDone(device, line, "warn");
   }
@@ -999,7 +979,7 @@ export class Computers {
     this.workSetups.set(deviceId, { report, at: this.options.now() });
     // The copy its background started was gone, so it starts the app there now: said once.
     if (report.copyGone)
-      this.sayDone(device, m.devicesWorkCopyGone({ device: deviceLabel(device) }));
+      this.sayDone(device, m.devicesWorkCopyGone({ device: wordedDeviceLabel(device) }));
     this.graceTimers.get(deviceId)?.();
     this.graceTimers.delete(deviceId);
     // A run found, or one asked for and not there yet, has its moment to

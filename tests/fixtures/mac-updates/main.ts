@@ -34,10 +34,8 @@ export function install(
     fail: (_: string) => {},
     /**
      * The crew's work as an update saves it (`CrewWorkForUpdate`): with
-     * `holdSave`, the save waits on `waitingFor` until `saved()`, `letGo()`
-     * passes its limit, and Update later withdraws it; otherwise there is no
-     * running work to wait for. Update now's save cuts that work at once;
-     * `nows` is what each save was asked.
+     * `holdSave`, the save waits on `waitingFor` until `saved()`, and
+     * Update later withdraws it; otherwise there is no running work to wait for.
      */
     holdSave: false,
     waitingFor: [] as string[],
@@ -45,8 +43,6 @@ export function install(
     releases: 0,
     resuming: [] as string[],
     saved: () => {},
-    letGo: () => {},
-    nows: [] as (boolean | undefined)[],
   };
   const installation = parseMacInstallation(receipt);
   const checker = createInstalledUpdateChecker({
@@ -86,10 +82,9 @@ export function install(
       state.opened.push(url);
     },
     work: {
-      save: ({ signal, waiting, now }) => {
+      save: ({ signal, waiting }) => {
         state.saves++;
-        state.nows.push(now);
-        if (!state.holdSave || now) return Promise.resolve("saved");
+        if (!state.holdSave) return Promise.resolve("saved");
         waiting(state.waitingFor);
         return new Promise((resolve) => {
           signal.addEventListener("abort", () => resolve("withdrawn"), { once: true });
@@ -97,7 +92,6 @@ export function install(
             waiting([]);
             resolve("saved");
           };
-          state.letGo = () => resolve("let-go");
         });
       },
       release: () => {
@@ -147,7 +141,7 @@ export function install(
   ipcMain.handle("inf:update:status", () => checker.getStatus());
   ipcMain.handle("inf:update:check", () => checker.checkNow());
   ipcMain.handle("inf:update:channel", (_, channel) => checker.setChannel?.(channel));
-  ipcMain.handle("inf:update:install", (_, options) => checker.install(options));
+  ipcMain.handle("inf:update:install", () => checker.install());
   ipcMain.handle("inf:update:later", () => checker.later?.() ?? checker.getStatus());
   ipcMain.handle("inf:update:open-release", () => checker.openReleasePage());
   return state;

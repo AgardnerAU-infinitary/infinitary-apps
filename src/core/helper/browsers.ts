@@ -11,6 +11,7 @@ import {
   isBrowserOrderChannel,
 } from "@shared/workBrowsers";
 import { AxiChannel, type TaskShell } from "../axi/channel";
+import { type ComputerSize, taskBrowserLimit, thisComputerSize } from "../browser/browserLimit";
 import { browserPolicyResult } from "../browser/browserPolicy";
 import type { GuardLookup } from "../browser/connectionGuard";
 import { keptPagesIn } from "../browser/keptPages";
@@ -22,7 +23,8 @@ import { writePrivate } from "../devices/identity";
 import type { TaskFiles } from "../files/taskFiles";
 import type { HostBrowserFrame, HostChildSpawner, HostTaskBrowser } from "../host";
 import type { TaskIntegrations } from "../integrations";
-import type { LoadLine } from "../placed/loadLine";
+import type { JobStop } from "../jobs/jobManager";
+import type { LoadLine, TaskLoad } from "../placed/loadLine";
 import type { SecretsCatalog, SecretsCommand } from "../secrets/requests";
 import type { BoundTool } from "../session/tools";
 import type { LeftBehindHere } from "../tasks/leftBehind";
@@ -78,8 +80,12 @@ export type ComputerBrowsersOptions = {
   /** This computer's folder for the tasks' keys, emptied when the channel opens and closes. */
   keysDir: string;
   load?: LoadLine;
+  /** Stops one of a task's own background jobs here by its id, through its load command's cancel (`JobManager.stopOwned`). */
+  stopJob?: (task: string, jobId: string) => Promise<JobStop | undefined>;
   /** Told the shell a command came from once it reached this computer (`AxiChannelOptions.answering`). */
   answering?: (shell: string) => void;
+  /** Where a crewmate's shell that names itself is kept (`AxiChannelOptions.shellGroups`). */
+  shellGroups?: Pick<import("../placed/shellGroups").ShellGroups, "add">;
   /** Where a task's pictures go: its evidence folder here. */
   evidenceDir: (task: string) => string;
   /** What this computer's finished tasks left, which a cleanup look acts on (docs/leftover-programs.md). */
@@ -118,6 +124,8 @@ export type ComputerBrowsersOptions = {
    * for the home's (docs/audit-stream.md).
    */
   audit?: ComputerAudit;
+  /** This computer's size, which sets how many task browsers it runs at once; read from it when absent. */
+  size?: ComputerSize;
   log: (line: string) => void;
 };
 
@@ -170,6 +178,7 @@ export class ComputerBrowsers {
           throw new Error("No browser engine.");
         },
       },
+      max: taskBrowserLimit(options.size ?? thisComputerSize()),
       disabled,
       installedOnly: (task) => this.installedOnly(task),
       evidenceDir: options.evidenceDir,
@@ -339,10 +348,20 @@ export class ComputerBrowsers {
       version: options.version,
       keysDir: options.keysDir,
       ...(options.answering ? { answering: options.answering } : {}),
+      ...(options.shellGroups ? { shellGroups: options.shellGroups } : {}),
     });
     return new ComputerBrowsers(options, channel, disabled, (value) => {
       homeDisabled = value;
     });
+  }
+
+  /** A task's load command here, whose cancel also stops its own background jobs here. */
+  private loadFor(task: string, line: LoadLine): TaskLoad {
+    const stopJob = this.options.stopJob;
+    return {
+      ...line.forTask(task),
+      ...(stopJob ? { stopJob: (jobId: string) => stopJob(task, jobId) } : {}),
+    };
   }
 
   /**
@@ -370,7 +389,7 @@ export class ComputerBrowsers {
     const browser =
       this.keepsBrowserEngine() && tools.browser ? this.browsers.forTask(task) : undefined;
     const shell = this.channel.grant(task, {
-      ...(tools.load && this.options.load ? { load: this.options.load.forTask(task) } : {}),
+      ...(tools.load && this.options.load ? { load: this.loadFor(task, this.options.load) } : {}),
       ...(browser ? { browser } : {}),
       ...(tools.integrations ? { integrations: tools.integrations } : {}),
       ...(tools.files ? { files: tools.files } : {}),
@@ -396,8 +415,12 @@ export class ComputerBrowsers {
    * and `serveAnswerFiles`) to the task's channel here, keeping any existing
    * grants on that task (INF-9584 part 1).
    */
-  grantAppTools(task: string, appTools: readonly BoundTool[]): TaskShell {
-    return this.channel.grantAppTools(task, appTools);
+  grantAppTools(
+    task: string,
+    appTools: readonly BoundTool[],
+    appHome?: (command: string) => Promise<Record<string, unknown>>,
+  ): TaskShell {
+    return this.channel.grantAppTools(task, appTools, appHome);
   }
 
   /** The task's conversation closed for good here: its browser goes, and its command answers nothing more. */

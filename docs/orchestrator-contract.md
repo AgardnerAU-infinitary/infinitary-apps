@@ -26,6 +26,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   The first mate has no CI tool: `ChangeChecks` (`orchestrator/changeChecks.ts`) computes the PR-8 green rule in code and records per-task readings (the crewmate's `check_change`, the check watch and the merge card's gate take them), the host's settle-facts line renders them, and the first mate reads the latest in `crew_status`'s `ci` and at the end of a crewmate's report wake (`orchestrator/ciFact.ts`); a merge rechecks fresh whoever asks, and the first mate authors no merge card; `locate_project` (`workspace/projectLocator.ts`) replaces bash lookups.
   `spawn_crewmate` carries a structured intent (goal, verbatim user_words, typed constraints, delivery_note), with its work-shape facts in `shape` and its waits in `start_after`; the HOST renders the fixed brief template (`orchestrator/intentBrief.ts`) and the crewmate self-briefs on turn 1.
   Builder and reviewer briefs put the captain's verbatim words before the goal so their precedence over every elaboration below includes the goal.
+  A check the project requires before a push holds the push, never the reviewer's code clearance: a code round names it owed and the read before the push confirms it at that exact head (`docs/delivery-rigor.md`, "The review").
   `user_words` holds only the captain's words for that task or the ask it is a step of: a step the first mate started on its own omits it, and its brief opens with the plain fact that the captain gave no words for it and its goal stands in (`NO_WORDS_FOR_THIS_TASK`), never with another task's words (INF-1939 friction 5).
   A brief with the captain's words also says when its task was filed, in the captain's time zone (`renderFiledAtLine`), since a resumed crewmate's wakes carry no times and a card resuming the captain's ask names when it was made.
   A program's parts carry no words either: each part's own goal is its ask.
@@ -96,9 +97,10 @@ Piece 1 covers projects folder (own-words), notifications, window wash, crew mod
 Folder paths expand `~`; existing projects never move and missing folders are refused, not created.
 Each applied catalog change leaves a feed line and an operation attributed to whoever acted, never a card: one per change the first mate makes, and one per run of the captain's own steps on one setting ("Settled runs" below); unchanged values and refusals leave no success trail (usage refresh records each successful refresh even when unchanged).
 A captain choice can request asked settings, but is not own words for the projects folder.
-Scheduled authority is persisted when a captain turn creates the schedule and travels as a typed wake fact.
-A turn a captain-set schedule began is stamped `scheduled`, and one an autonomous or legacy schedule began is stamped `other`; neither refuses an asked change, and the first mate never quotes a schedule it set itself as the captain's ask.
-A recurring schedule made outside a captain's own turn is saved as a draft that runs only once the captain turns it on, and `schedule_prompt`'s `draft` keeps an underspecified ask for the captain to finish (`docs/automation.md`, "Drafts").
+Scheduled authority is persisted when an action naming the captain's authority creates the schedule and travels as a typed wake fact.
+An action on a captain-set schedule's run is stamped `scheduled`, and one on an autonomous or legacy schedule's run is stamped `other`; neither refuses an asked change, and the first mate never quotes a schedule it set itself as the captain's ask.
+The stamp is each action's, from the source it names (`docs/task-capture.md`, "Mechanics"): a turn that holds a run beside the captain's message stamps the action naming the message `captain` and the one naming the run `scheduled`.
+A recurring schedule made by an action that names no message of the captain's is saved as a draft that runs only once the captain turns it on, and `schedule_prompt`'s `draft` keeps an underspecified ask for the captain to finish (`docs/automation.md`, "Drafts").
 Catalog writes are ordered so overlapping Settings calls cannot duplicate a change or attribute the next value to the previous call.
 Before piece 3, other changing channels remained named in the shrinking parity inventory.
 Piece 2 removes ten channels, bringing the ceiling to 18; its initial ceiling was 28 after the new dictation setter joined main before piece 1 shipped; dictation migration remains in piece 3.
@@ -194,10 +196,10 @@ A rule that the core, a tool description and a parameter each stated is said onc
   A Claude seat was served no nested description until INF-744, so each nested rule rides its top-level parameter's description, such as `actions` or `asks_again`, or `CARD_MECHANICS`; `claudeToolSurface.test.ts` holds that no app tool describes a nested parameter.
 
 The first mate's budget is derived: the 65,536-token floor, minus the 12,288 reserve, minus a promised 31,428-token conversation, is 21,820: the 19,772 its situational guides' move behind a read reached, raised by 2,048 until the AXI change brings the prompt back down.
-A crewmate's budget, for each runtime and kind of work, is derived from the same floor and reserve: the conversation is promised at least as much room as the fixed part takes, so the budget is half of what the floor leaves after the reserve, 26,624, and the captain raised that by 4,096 to 30,720 when the trim after the per-task notes were counted stopped at moves of conditional text the captain did not pick, which leaves the conversation 22,528.
+A crewmate's budget, for each runtime and kind of work, is derived from the same floor and reserve: the conversation is promised at least as much room as the fixed part takes, so the budget is half of what the floor leaves after the reserve, 26,624, and the captain raised that by 4,096 to 30,720 after per-task notes were counted and by a further 3,072 to 33,792 when the next trim stopped short of 90%, which leaves the conversation 19,456.
 `tests/helpers/promptBudget.ts` is the one measurement both read.
 Each budget has two lines (`docs/testing.md`, "The prompt budget's two lines").
-`tests/firstmate-fixed-context.test.ts` and `tests/crewmate-fixed-context.test.ts` fail a change only past the hard line: a quarter over the first mate's budget, 24,715, and one and a half times a crewmate's raised budget, 46,080.
+`tests/firstmate-fixed-context.test.ts` and `tests/crewmate-fixed-context.test.ts` fail a change only past the hard line: a quarter over the first mate's budget, 24,715, and one and a half times a crewmate's raised budget, 50,688.
 The prompt-budget check on main fails past the budget itself, and a red run files one trim task, which works as "How a trim works" says.
 A change that would cross the budget trims first where it can.
 A revision never raises a budget on its own.

@@ -16,4 +16,13 @@ val PICTURED_SCREENS: List<PicturedScreen> = listOf(
     PicturedScreen("theme-sheet") { ThemeSheet() },
     PicturedScreen("card-log-reader") { CardLogPicture() },
     PicturedScreen("card-sound-strip") { CardSoundPicture() },
+    PicturedScreen("task-timeline") { TaskTimelinePicture() },
+    PicturedScreen("record-tabs") { RecordTabsPicture() },
+    PicturedScreen("card-files") { CardFilesPicture() },
+    PicturedScreen("task-files") { TaskFilesPicture() },
+    PicturedScreen("sent-files") { SentFilesPicture() },
+    PicturedScreen("address-typing") { AddressTypingPicture() },
+    PicturedScreen("address-trust") { AddressTrustPicture() },
+    PicturedScreen("address-password") { AddressPasswordPicture() },
+    PicturedScreen("settings-notifications") { CardAlertsPicture() },
 )

@@ -72,6 +72,12 @@ export type ChangeDeliveryOptions = {
    * read late, since it is built after the owners that use it.
    */
   batches?: () => Batches | undefined;
+  /**
+   * Its crewmate declared that the captain's words change the approved work, which ended the
+   * approval: its change leaves the line and the batch at once (`KeptApproval.guidanceChangedWork`).
+   * Read late, since the kept approval is built after the owners that use it.
+   */
+  guidanceChangedWork?: (taskId: string) => void;
   /** The forge for a task's repository (`createForgeResolver` in `src/core/forge/`). */
   forgeFor: (repo: ForgeRepo | undefined, fallbackDir?: string) => Forge;
   now?: () => number;
@@ -120,6 +126,12 @@ export type ChangeDeliveryOptions = {
    * commit; null when that computer is out of reach or cannot say.
    */
   checkedOut?: (taskId: string) => Promise<CheckedOut | null>;
+  /**
+   * Moves the task's branch mark and own remote to `to` in its working copy
+   * on another computer (`PlacedCopies.adoptBranchThere`); throws in words.
+   * Absent, a placed task's rebuild is refused.
+   */
+  adoptBranch?: (taskId: string, from: string, to: string, restore?: boolean) => Promise<void>;
   /**
    * The commits the task's working copy on another computer holds past
    * `pushed` (`CrewMachines.unpushed`); absent, none are read there.

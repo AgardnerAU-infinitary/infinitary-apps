@@ -19,6 +19,7 @@ import {
   type TaskPolicyEdits,
 } from "@shared/taskPolicies";
 import type { DropEffects } from "@shared/tasks";
+import type { TaskTime } from "@shared/taskTime";
 import { savedTaskTitle } from "@shared/taskTitle";
 import type { RepetitionNotice, ToolObservation } from "@shared/toolCompletion";
 import type { BriefPart, SpawnIntent } from "../orchestrator/intentBrief";
@@ -57,6 +58,8 @@ import {
 import { compactBrief, expandBrief, reportHash } from "./briefReceipt";
 import { admitUnderParent, type ContainerLoop, reopenHeldContainers } from "./containerParents";
 import { CrewFilings, type FileFollowupInput, type FileFollowupResult } from "./crewFilings";
+import { GateAllowances } from "./gateAllowances";
+import { type KeptLoadRun, keepLoadRuns } from "./keptLoadRuns";
 import { ListedTasks } from "./listedTasks";
 import {
   joinWithRepositories,
@@ -321,6 +324,8 @@ export class TaskService {
   readonly placement: TaskPlacement;
   /** The change, its validation, write asks and required actions (taskDeliveries.ts). */
   readonly delivery: TaskDeliveries;
+  /** The captain's yes that lets one stopped call run once (gateAllowances.ts). */
+  readonly gateAllowances: GateAllowances;
   /** A crewmate's turns: activity, reports, steers and replies (taskTurns.ts). */
   readonly turns: TaskTurns;
   /** Recorded sessions and specifications, import, discards and the purge (taskArchive.ts). */
@@ -343,6 +348,7 @@ export class TaskService {
     this.capture = new TaskCapture(this.writer, this);
     this.placement = new TaskPlacement(this.writer);
     this.delivery = new TaskDeliveries(this.writer, this);
+    this.gateAllowances = new GateAllowances(this.writer);
     this.turns = new TaskTurns(this.writer, this);
     this.archive = new TaskArchive(this.writer, this);
     this.closes = new RecordCloses(this.writer, this);
@@ -417,6 +423,8 @@ export class TaskService {
       blocksIn: new Map(),
       activeWaiters: new Map(),
       facts: new Map(),
+      attributions: new Map(),
+      originEvents: new Map(),
     };
     try {
       return run();
@@ -1217,6 +1225,11 @@ export class TaskService {
     this.filings.noteProgress(...args);
   }
 
+  /** One action gate verdict onto the task's timeline (`crewFilings.ts`). */
+  noteActionVerdict(...args: Parameters<CrewFilings["noteActionVerdict"]>): void {
+    this.filings.noteActionVerdict(...args);
+  }
+
   /** A follow-up the crewmate found (`crewFilings.ts`). */
   fileFollowup(input: FileFollowupInput): FileFollowupResult {
     return this.filings.fileFollowup(input);
@@ -1353,6 +1366,23 @@ export class TaskService {
       );
     });
     run();
+  }
+
+  /**
+   * Keeps declared heavy runs that left their lines on their tasks, each
+   * once (`keptLoadRuns.ts`); answers the ids its sender may stop sending.
+   */
+  keepLoadRuns(runs: readonly { taskId: string; run: KeptLoadRun }[]): string[] {
+    return keepLoadRuns(this.writer, runs);
+  }
+
+  /**
+   * How a close reads the task's time to keep its totals (docs/task-record.md,
+   * "A finished task's time, kept"): the read its Timeline tab draws, which
+   * needs owners built after this service.
+   */
+  keepTimeAtClose(read: (record: TaskRecord) => TaskTime): void {
+    this.writer.timeAtClose = read;
   }
 
   /** Close the record (`recordCloses.ts`). */

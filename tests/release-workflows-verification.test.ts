@@ -52,6 +52,11 @@ vi.setConfig({ testTimeout: 10_000 });
 
 /** Which verification a release waits for and inherits (release.yml, verify.yml). */
 
+// The Mac unit lane's command, keeping its log for an outside pull request's
+// confirm (docs/testing.md, "An outside contributor's pull request").
+const MAC_UNIT_RUN =
+  'set -o pipefail\nmac_tests="$(node scripts/mac-unit-tests.ts)"\npnpm test $mac_tests 2>&1 | tee "$RUNNER_TEMP/lane-tests.log"\n';
+
 describe("the signed channel workflow", () => {
   const release = loadYamlFile(".github/workflows/release.yml") as Workflow;
   const verify = loadYamlFile(".github/workflows/verify.yml") as Workflow;
@@ -218,7 +223,7 @@ describe("the signed channel workflow", () => {
       [...new Set(mainGate)].toSorted(),
     );
     expect(runsIn("linux-checks").filter((run) => run?.startsWith("pnpm test"))).toEqual([]);
-    const macUnit = 'mac_tests="$(node scripts/mac-unit-tests.ts)"\npnpm test $mac_tests\n';
+    const macUnit = MAC_UNIT_RUN;
     // INF-10880: the Mac's unit files in a job of their own, from source, so
     // neither they nor the replay gate and package wait for the other.
     expect(runsIn("mac")).toEqual(expect.arrayContaining(["pnpm build", "pnpm replay:gate"]));
@@ -449,7 +454,7 @@ describe("the signed channel workflow", () => {
   // never imports a test or enables the opt-in Keychain probes.
   it("keeps the complete Linux suite and selects only the reviewed Mac files", () => {
     const unit = (lane.steps ?? []).find((candidate) => candidate.id === "unit");
-    expect(unit?.run).toBe('mac_tests="$(node scripts/mac-unit-tests.ts)"\npnpm test $mac_tests\n');
+    expect(unit?.run).toBe(MAC_UNIT_RUN);
     // Linux runs its tests in groups that name projects and shards alone,
     // never a file (INF-2646; their coverage is held above).
     const linuxTests = verifyLinuxTests({}).flatMap(({ runs }) =>

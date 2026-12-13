@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "f7e8a7ed6ca46fe3"
+    "1f791b6a915fd394"
   "#the-computer-where-your-first-mate-lives":
     "4b2f3b5445024d6a"
   "#add-a-computer":
@@ -9,7 +9,7 @@ source:
   "#control-your-first-mate-from-another-computer":
     "ad2a81c593365b72"
   "#keep-several-first-mates":
-    "decff17a7e449bcd"
+    "c68466f31df2f3f3"
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
@@ -25,7 +25,7 @@ source:
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "a472a0b6c57ac207"
+    "1135aea5a1ce72de"
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
@@ -41,6 +41,8 @@ source:
 title: Các máy tính khác của bạn
 description: Thêm các máy tính khác của bạn để điều khiển thuyền phó từ bất kỳ máy nào trong số đó, để chúng chạy công việc của các dự án, và giữ một bản sao có thể tiếp quản.
 ---
+
+Nếu tổ chức tắt quyền truy cập từ xa trên máy tính được quản lý, chỉ cửa sổ và dòng lệnh trên máy đó mới truy cập được thuyền phó và thủy thủ đoàn. Các thiết bị đã ghép đôi vẫn nằm trong danh sách và có thể kết nối lại khi hạn chế được gỡ bỏ.
 
 Thuyền phó của bạn sống trên một máy tính.
 Các tác vụ, thẻ và cuộc trò chuyện của thuyền phó được giữ ở đó.
@@ -126,7 +128,8 @@ Khi có nhiều hơn một thuyền phó, góc trên bên trái của cửa sổ
 Nhấn vào đó, hoặc ⌘I (Ctrl+I trên Linux và Windows), để chuyển: menu liệt kê từng thuyền phó và liệu thuyền phó đó có trả lời từ đây hay không, rồi đến **Thêm một thuyền phó khác** và **Quản lý thuyền phó**.
 Mỗi thuyền phó bạn giữ mà đang không hiển thị sẽ gửi các thẻ của nó đến đây dưới dạng thông báo, mỗi thông báo mang tên thuyền phó của nó; nhấp vào một thông báo để hiển thị thuyền phó đó và thẻ của nó.
 
-**Rời khỏi** tác động lên thuyền phó đang hiển thị, và sau đó cửa sổ hiển thị thuyền phó bạn đã hiển thị trước nó.
+Hàng của mỗi thuyền phó trong Cài đặt → **Thiết bị** đều có **Rời khỏi**, dù nó có đang hiển thị hay không.
+Rời khỏi thuyền phó đang hiển thị thì cửa sổ hiển thị thuyền phó bạn đã hiển thị trước nó.
 
 ## Đổi tên một máy tính {#rename-a-computer}
 
@@ -231,7 +234,7 @@ Khi không địa chỉ nào phản hồi, danh sách nêu từng địa chỉ v
 Nếu bạn biết một địa chỉ khác của máy tính đó, chẳng hạn như một cổng được chuyển tiếp, hãy chọn **Nhập địa chỉ khác**, nhập địa chỉ rồi chọn **Kiểm tra**.
 Nếu máy tính mới phản hồi tại địa chỉ đó, các thiết bị của bạn sẽ thử địa chỉ này trước sau khi chuyển.
 Trên máy Mac mà macOS chưa cho phép Infinitary dùng mạng cục bộ của bạn, danh sách nói điều đó và chỉ nơi cho phép: Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Mạng cục bộ.
-Các máy tính và cửa sổ khác đang kết nối của bạn cũng gọi tới đó, mỗi thiết bị qua Tailscale tích hợp của chính nó khi đang bật, và danh sách nêu tên những thiết bị đã tới được; thiết bị không tới được hiện dưới dạng cảnh báo kèm từng địa chỉ nó đã thử, và **Chuyển ngay** vẫn dùng được, vì sau khi chuyển bạn có thể tới thuyền phó bằng đường khác.
+Các máy tính, cửa sổ và điện thoại khác đang kết nối của bạn cũng gọi tới đó, mỗi thiết bị qua Tailscale tích hợp của chính nó khi đang bật, và danh sách nêu tên những thiết bị đã tới được; thiết bị không tới được hiện dưới dạng cảnh báo kèm từng địa chỉ nó đã thử, và **Chuyển ngay** vẫn dùng được, vì sau khi chuyển bạn có thể tới thuyền phó bằng đường khác.
 Khi thuyền phó đã chạy ở đó, máy tính đó có thể điều khiển và chạy thuyền phó của bạn.
 Máy tính mà thuyền phó rời đi vẫn tiếp tục nhận công việc, và vẫn bật **Có thể điều khiển thuyền phó của bạn** và **Có thể chạy thuyền phó của bạn**, trừ khi bạn đã tắt một trong hai để bắt đầu việc chuyển.
 [Bí mật](/vi/secrets/#when-your-first-mate-moves) của bạn đi theo khi bạn xác nhận trên máy tính mà thuyền phó rời đi, và bạn đăng nhập lại vào các gói đăng ký của mình ở đó.

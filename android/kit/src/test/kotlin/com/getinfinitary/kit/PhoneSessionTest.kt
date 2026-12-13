@@ -31,6 +31,11 @@ private typealias Computer = StandInComputer
 
 class PhoneSessionTest {
     private val home = StandInComputer.home
+    /** A card that arrives after the first read: the fixture's buoy card about its next step. */
+    private val lights = JsonObject(home.list.single { it["id"].text == "c-buoys" } as JsonObject + mapOf(
+        "id" to JsonPrimitive("c-lights"), "title" to JsonPrimitive("Three buoys need new lights"),
+        "lifecycleId" to JsonPrimitive("life-lights-1"), "offerId" to JsonPrimitive("offer-lights-1"), "currentUpdateId" to JsonPrimitive("update-lights-1"),
+    ))
     private val mac = JoinedMac(listOf("192.168.1.20:47623"), "a".repeat(43), "phone-1", "Studio")
 
     @Before fun words() = EnglishWords.use()
@@ -49,6 +54,10 @@ class PhoneSessionTest {
         )
 
         fun computer(): Computer = Computer().also { computers += it; dials += { it } }
+
+        /** A computer whose Settings has its Notifications switch `on` or off. */
+        fun switched(on: Boolean): Computer =
+            Computer(mapOf(PhoneRequest.`notifications`.raw to JsonPrimitive(on))).also { computers += it; dials += { it } }
 
         fun answer(computer: Computer, cards: JsonElement = home) { computer.answer(cards); test.runCurrent() }
 
@@ -193,6 +202,45 @@ class PhoneSessionTest {
     }
 
     /**
+     * #426, "Critique on plan cards": Critique answers nothing, so its press goes as the card's `act` and the card stays on
+     * the stage before and after the computer accepts it; a refusal says why at the card, which never left.
+     */
+    @Test fun aCritiquePressSendsItsActionAndLeavesTheCardOnTheStage() = runTest {
+        val h = harness()
+        val computer = h.computer()
+        h.session.start()
+        runCurrent()
+        h.welcome(computer, 0, "reload")
+        h.answer(computer)
+        val critique = PhoneJson.obj("id" to JsonPrimitive("critique"), "label" to JsonPrimitive("Critique"), "critique" to JsonPrimitive(true))
+        assertTrue(PhoneCard.isCritique(critique))
+        assertFalse(PhoneCard.isCritique(PhoneJson.obj("id" to JsonPrimitive("approve"), "default" to JsonPrimitive(true))))
+
+        fun press() = backgroundScope.async {
+            runCatching { h.session.pressInPlace(PhoneCardRequest.`act`, listOf(JsonPrimitive("c-chart"), JsonPrimitive("critique")), "c-chart") }
+        }
+        val accepted = press()
+        runCurrent()
+        assertEquals("The card stays at the tap", listOf("c-chart", "c-buoys", "c-tide"), h.session.cards.value.map { it.id })
+        val sent = computer.invokes.last()
+        assertEquals(PhoneCardRequest.`act`.raw, sent["channel"].text)
+        assertEquals(JsonArray(listOf(JsonPrimitive("c-chart"), JsonPrimitive("critique"))), sent["args"])
+        computer.frame("t" to "result", "id" to sent["id"].whole, "ok" to true, "value" to null)
+        runCurrent()
+        assertTrue(accepted.await().isSuccess)
+        assertEquals("The card stays once accepted", listOf("c-chart", "c-buoys", "c-tide"), h.session.cards.value.map { it.id })
+
+        val refused = press()
+        runCurrent()
+        computer.frame("t" to "result", "id" to computer.invokes.last()["id"].whole, "ok" to false, "error" to mapOf("message" to "The card changed."))
+        runCurrent()
+        assertTrue(refused.await().isFailure)
+        assertEquals(listOf("c-chart", "c-buoys", "c-tide"), h.session.cards.value.map { it.id })
+        assertEquals("The card changed.", h.session.changeNotice.value?.words)
+        assertEquals("c-chart", h.session.changeNotice.value?.place)
+    }
+
+    /**
      * The design skill's Android section: the soft tap plays on the iPhone's moments only, a footer choice or reply the
      * computer accepted; a refused choice and a seen update play none.
      */
@@ -268,6 +316,46 @@ class PhoneSessionTest {
     }
 
     /**
+     * INF-11856, the iPhone's new-card notice (`docs/ios.md`, "Notifications"): the cards of the first read are learned,
+     * not announced; a card that arrives later is named by the notice once the computer's Notifications switch reads on,
+     * and reading that card takes the notice down.
+     */
+    @Test fun aCardThatArrivesAfterTheFirstReadRaisesTheNoticeUntilItIsRead() = runTest {
+        val h = harness()
+        val computer = h.switched(on = true)
+        h.session.start()
+        runCurrent()
+        h.welcome(computer, 0, "reload")
+        h.answer(computer)
+        assertNull("The first read's cards are learned, not announced", h.session.notice.value)
+
+        computer.frame("t" to "push", "seq" to 1, "channel" to "inf:cards", "payload" to JsonArray(home.list + lights))
+        runCurrent()
+        assertTrue("The arrival reads the Notifications switch", computer.invokes.any { it["channel"].text == PhoneRequest.`notifications`.raw })
+        h.answer(computer)
+        assertEquals(PhoneNotice("c-lights", "Three buoys need new lights"), h.session.notice.value)
+
+        h.session.markSeen(h.session.cards.value.first { it.id == "c-lights" })
+        assertNull("Reading the card takes its notice down", h.session.notice.value)
+    }
+
+    /** The iPhone's rule: with the computer's Notifications switch off, a card that arrives raises no notice. */
+    @Test fun aCardThatArrivesWhileNotificationsAreOffRaisesNoNotice() = runTest {
+        val h = harness()
+        val computer = h.switched(on = false)
+        h.session.start()
+        runCurrent()
+        h.welcome(computer, 0, "reload")
+        h.answer(computer)
+
+        computer.frame("t" to "push", "seq" to 1, "channel" to "inf:cards", "payload" to JsonArray(home.list + lights))
+        runCurrent()
+        h.answer(computer)
+        assertTrue("The arrival reads the Notifications switch", computer.invokes.any { it["channel"].text == PhoneRequest.`notifications`.raw })
+        assertNull(h.session.notice.value)
+    }
+
+    /**
      * A card's picture asked while the first reads are still out waits for In reach instead of failing for good, and
      * one a reconnect fails is asked again on the next reach, as the iPhone's card files are (`docs/ios.md`, "Cards").
      */
@@ -302,6 +390,40 @@ class PhoneSessionTest {
         assertEquals(file, picture.await().getOrThrow())
     }
 
+    /**
+     * A sent picture's read cut by a quick reconnect is asked again on the next reach, though the words never left In
+     * reach: the iPhone's rows read again on its contact, not its words (`PhoneSentRows.swift`).
+     */
+    @Test fun aSentPictureCutByAQuickReconnectIsAskedAgain() = runTest {
+        val h = harness()
+        val first = h.computer()
+        h.session.start()
+        runCurrent()
+        h.welcome(first, 0, "reload")
+        h.answer(first)
+        val sent = PhoneSentPictures(JsonPrimitive("ask-1"), listOf(PhoneSentPictures.Picture("p1", "buoy-survey.png", "image/png", 8)))
+        val picture = backgroundScope.async { h.session.sentPicture(sent, 1) }
+        runCurrent()
+        fun asked(computer: Computer) = computer.invokes.filter { it["channel"].text == PhoneRequest.`sentPicture`.raw }
+        assertEquals(JsonArray(listOf(JsonPrimitive("ask-1"), JsonPrimitive(1))), asked(first).single()["args"])
+        val reachedBefore = h.session.reachCount.value
+
+        val second = h.computer()
+        first.cancel(1001)
+        runCurrent()
+        h.welcome(second, 0, "reload")
+        h.answer(second)
+        assertEquals(PhoneReach.InReach, h.session.reach.value)
+        // The count a row keys its reads again on rises though the words never left In reach.
+        assertEquals(reachedBefore + 1, h.session.reachCount.value)
+        assertFalse(picture.isCompleted)
+        val again = asked(second).single()
+        val ready = PhoneJson.obj("state" to JsonPrimitive("ready"), "mimeType" to JsonPrimitive("image/png"), "data" to JsonPrimitive("iVBORw0KGgo="))
+        second.frame("t" to "result", "id" to again["id"].whole, "ok" to true, "value" to ready)
+        runCurrent()
+        assertEquals(PhoneSentPictureRead("ready", "image/png", "iVBORw0KGgo="), picture.await())
+    }
+
     @Test fun aRemovedPhoneEndsACardFilesWait() = runTest {
         val h = harness()
         val computer = h.computer()
@@ -314,6 +436,30 @@ class PhoneSessionTest {
         runCurrent()
         assertEquals(PhoneReach.Removed, h.session.reach.value)
         assertEquals(PhoneError.Unavailable, picture.await().exceptionOrNull())
+    }
+
+    /**
+     * The captain's cap on Android's photo set: a message longer than OkHttp sends would close the connection and be
+     * lost, so it is refused before anything is sent, the box gets its message back and the connection stays up.
+     */
+    @Test fun aMessageTooLongToSendIsRefusedBeforeSendingAndPutBack() = runTest {
+        val h = harness()
+        val computer = h.computer()
+        h.session.start()
+        runCurrent()
+        h.welcome(computer, 0, "reload")
+        h.answer(computer)
+        val sentBefore = computer.invokes.size
+        var restored = false
+        val words = "a".repeat(16 * 1024 * 1024)
+        val refused = runCatching {
+            h.session.change(PhoneIntent.Kind.Send(words, null), PhoneRequest.`converse`, listOf(JsonPrimitive(words)), restore = { restored = true })
+        }.exceptionOrNull()
+        assertTrue(refused is PhoneError.Refused)
+        assertEquals(sentBefore, computer.invokes.size)
+        assertTrue("The box gets its message back", restored)
+        assertEquals(PhoneMessages.`phoneComposerTooLong`(), h.session.changeNotice.value?.words)
+        assertEquals(PhoneReach.InReach, h.session.reach.value)
     }
 
     @Test fun aChangeWhileOutOfReachIsRefusedWithTheReachWords() = runTest {

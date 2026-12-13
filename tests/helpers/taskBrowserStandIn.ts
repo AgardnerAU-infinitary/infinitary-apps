@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { taskBrowserLimit } from "../../src/core/browser/browserLimit";
 import type { ConnectionGuardOptions } from "../../src/core/browser/connectionGuard";
 import type { BrowserNode } from "../../src/core/browser/outline";
 import {
@@ -23,6 +24,7 @@ import type {
   HostPageStorage,
   HostTaskBrowser,
 } from "../../src/core/host";
+import { MAC_16GB } from "./computerSizes";
 import { scratchDir } from "./scratchDirs";
 
 /**
@@ -351,6 +353,8 @@ export function harness(
     privateSites?: TaskBrowsersOptions["privateSites"];
     /** Set when the host should open no page, as one that cannot start a browser. */
     refuseOpen?: () => boolean;
+    /** Awaited as each open the host was asked for begins: a test then decides when it finishes, or makes it fail. */
+    holdOpen?: () => Promise<void>;
     /** Whether the organization's policy keeps the browser in an installed Chrome or Edge. */
     installedOnly?: TaskBrowsersOptions["installedOnly"];
     /** Why no installed browser opens, as the host refuses an open that may use only one; one opens when absent. */
@@ -399,6 +403,7 @@ export function harness(
     open: async (input) => {
       unsignedAtOpen.push(guards.some((guard) => guard.unsigned.some((window) => window.open)));
       if (options.refuseOpen?.()) throw new Error("no browser could start");
+      await options.holdOpen?.();
       if (input.installedOnly && options.installedRefusal) throw options.installedRefusal;
       const page = input.kept ? new FakePage(input, kept.cookies, kept.store) : new FakePage(input);
       pages.push(page);
@@ -434,7 +439,8 @@ export function harness(
     ...(options.keptPages ? { kept: options.keptPages } : {}),
     ...(options.starts ? { starts: options.starts } : {}),
     ...(options.session ? { session: options.session } : {}),
-    ...(options.max !== undefined ? { max: options.max } : {}),
+    // The common 16 GB computer's limit, whatever computer runs the test.
+    max: options.max ?? taskBrowserLimit(MAC_16GB),
     ...(options.signIns ? { signIns: options.signIns } : {}),
     ...(options.now ? { now: options.now } : {}),
     ...(options.serve ? { serve: options.serve } : {}),

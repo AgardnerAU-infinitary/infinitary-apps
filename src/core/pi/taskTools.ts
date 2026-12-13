@@ -118,6 +118,8 @@ export type TaskToolsDelegate = {
     model?: string;
     /** The answer to a task stuck at its provider: a fresh conversation, or the app's pick of another model. */
     unstick?: "restart" | "move";
+    /** With `unstick` move: the provider's words refusing the account, quoted from the crewmate's report. */
+    refusal?: string;
     speed?: import("@shared/crewSpeed").CrewSpeed | null;
     /** The reasoning effort the user named (override_reasoning); null inherits Models. */
     reasoning?: ReasoningChoice | null;
@@ -137,7 +139,7 @@ export type TaskToolsDelegate = {
   hold?(input: {
     task: string;
     hold: {
-      until: number;
+      until?: number;
       reason: string;
       onEvent?: { integration: string; event: string; filter?: Record<string, string> };
       onUpdate?: { version?: string };
@@ -396,6 +398,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       "Drop with drop true and reason; confirm true also supersedes open children. Use replaced_by for replacement, settle_task for started work.",
       "start_now applies edits first, stops on refusals, and starts queued work on an available model despite allowance waits.",
       "When the user names a model, pass override_model_id (start_now starts it): it keeps its key and links; never drop it to spawn a replacement.",
+      "When their words keep started work going on another model, named or described (stronger, cheaper, another provider), override_model_id switches it in place, keeping its cards; with none named, pick from models_by_intelligence_bucket. A rejected result is the escalation guide's.",
       "Explicit captain requests alone authorize delivery/autonomy/rigor/decision_cards edits; don't re-ask. Project resets overrides, omission keeps them. Policy edits never start/restart work.",
       "Local Careful = Default; keep request. No silent PR close or fallback without access. Ask only unclear task/scope/consent; refusals name blockers.",
     ].join(" "),
@@ -488,13 +491,20 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       override_model_id: Type.Optional(
         Type.String({
           description:
-            "As spawn_crewmate.shape.override_model_id. Routes at start, moves started work between turns; empty clears.",
+            "As spawn_crewmate.shape.override_model_id. Routes at start, moves started work between turns; empty clears, or ends a switch still waiting for its turn and keeps the model.",
         }),
       ),
       unstick: Type.Optional(
         stringEnum(["restart", "move"], {
           description:
             "Provider-stuck or crash-held tasks, or restart for one whose conversation is full: restart continues in a fresh conversation; move takes the app's pick on another provider.",
+        }),
+      ),
+      refusal: Type.Optional(
+        Type.String({
+          maxLength: 2000,
+          description:
+            "With unstick move, on any started task whose report you read as its provider refusing the account (a suspension, a disabled service): the provider's words, quoted. Holds that account, so no new crew work starts there and crew work already on it waits, until the captain resumes it on the card that quotes them, except the account you run on; never pauses a sign-in.",
         }),
       ),
       reasoning: Type.Optional(
@@ -648,7 +658,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       reason: Type.Optional(
         Type.String({
           description:
-            "Why it drops (if another task did or holds the work, covered by its key) or why on-request parks started work.",
+            "Why it drops (if another task did or holds the work, covered by its key), why on-request parks started work, or, when policies end the captain's merge click on a card, why, written in that card's thread as your line.",
         }),
       ),
       confirm: Type.Optional(
@@ -709,8 +719,13 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         if (!delegate.hold) return { text: "Holds are not available here." };
         if (params.hold === null)
           return { text: await delegate.hold({ task: params.task, hold: null }) };
-        const until = Date.parse(params.hold.until);
-        if (!Number.isFinite(until))
+        // An unstarted part or a step waiting for its outside event holds on on_event alone;
+        // `HoldRules.place` refuses any other hold that names no time.
+        const until =
+          params.hold.until === undefined && params.hold.on_event
+            ? undefined
+            : Date.parse(params.hold.until ?? "");
+        if (until !== undefined && !Number.isFinite(until))
           return { text: "hold.until takes an ISO time, such as 2026-11-20T09:00:00-08:00." };
         if (typeof params.hold.reason !== "string" || !params.hold.reason.trim())
           return { text: "hold.reason takes a one-line wait." };
@@ -725,7 +740,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           text: await delegate.hold({
             task: params.task,
             hold: {
-              until,
+              ...(until === undefined ? {} : { until }),
               reason: params.hold.reason,
               ...(onEvent
                 ? {
@@ -881,6 +896,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.crew_speed !== undefined ? { speed: params.crew_speed } : {}),
         ...(params.override_model_id !== undefined ? { model: params.override_model_id } : {}),
         ...(params.unstick !== undefined ? { unstick: params.unstick } : {}),
+        ...(params.refusal !== undefined ? { refusal: params.refusal } : {}),
         ...(params.reasoning !== undefined ? { reasoning: params.reasoning } : {}),
         ...(params.placement_requirements !== undefined
           ? { placementRequirements: params.placement_requirements }
@@ -895,7 +911,9 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.project !== undefined ? { project: params.project } : {}),
         ...(params.repository !== undefined ? { repository: params.repository } : {}),
         ...(params.start_policy ? { startPolicy: params.start_policy } : {}),
-        ...(params.start_policy && params.reason?.trim() ? { reason: params.reason.trim() } : {}),
+        ...((params.start_policy || Object.keys(policies).length) && params.reason?.trim()
+          ? { reason: params.reason.trim() }
+          : {}),
         ...(params.captain_stop ? { captainStop: true } : {}),
         ...(params.blocked_by !== undefined ? { declaredBlockers: params.blocked_by } : {}),
         ...(params.verdict !== undefined ? { verdict: params.verdict } : {}),
@@ -961,7 +979,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
 }
 
 type HoldParam = {
-  until: string;
+  until?: string;
   reason: string;
   on_event?: { integration: string; event: string; filter?: Record<string, string> };
   on_update?: { version?: string };

@@ -80,6 +80,12 @@ on:
         description: With suite full, a JSON array of the full suite's groups to run alone, each as its matrix entry; empty runs all sixteen
         type: string
         default: ""
+      # Only verify.yml's call takes it, from contributors.yml's call
+      # (docs/testing.md, "An outside contributor's pull request").
+      confirm_in_group:
+        description: With suite full, confirm a failed group's failed journey files, three rounds, in the group's own job, which passes when they pass
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -272,9 +278,13 @@ jobs:
         # Affected journeys end at 75 minutes and their command at 90
         # (INF-1083, the captain's check limits, as journeys.yml).
         timeout-minutes: ${{ inputs.suite == 'affected' && 90 || 360 }}
+        continue-on-error: ${{ inputs.confirm_in_group == true && inputs.suite == 'full' }}
+        # pipefail: the step fails when the journeys do, not when the tee
+        # that keeps the log for the confirm below does.
         run: |
+          set -o pipefail
           echo "TIMING_TEST_START=$(date +%s)" >> "$GITHUB_ENV"
-          on_screen() { scripts/on-screen.sh "$@"; }
+          on_screen() { scripts/on-screen.sh "$@" 2>&1 | tee "$RUNNER_TEMP/journeys.log"; }
           if [ "$SUITE" = affected ]; then
             test -n "$FILES"
             if [ "$LANE" = desktop ]; then
@@ -303,6 +313,31 @@ jobs:
           SHARD: ${{ matrix.shard }}
           GROUP_COUNT: ${{ matrix.groups }}
           SCREEN: 2560x1600x24
+      # An outside pull request's confirm of this group (inputs.confirm_in_group;
+      # docs/testing.md, "An outside contributor's pull request"): once its
+      # journeys failed, the journey files the log names as failed
+      # (scripts/group-confirm.mjs) run three more rounds on the same machine
+      # and version on the virtual screen, as the swept batch's confirm runs
+      # a failed Linux journey's files (scripts/batch-confirm.ts), so the
+      # group passes only when every round passes. A run that never printed
+      # its closing summary, left journeys unrun, or named no failed file
+      # failed for something no rerun answers, so the group stays failed.
+      - id: confirm-read
+        name: Read the failed journey files
+        if: ${{ !cancelled() && inputs.confirm_in_group && inputs.suite == 'full' && steps.journeys.outcome == 'failure' }}
+        env:
+          LOG: ${{ runner.temp }}/journeys.log
+        run: node scripts/group-confirm.mjs
+      - name: Confirm the failed journey files, three rounds
+        if: ${{ !cancelled() && inputs.confirm_in_group && inputs.suite == 'full' && steps.journeys.outcome == 'failure' && steps.confirm-read.outcome == 'success' }}
+        timeout-minutes: 60
+        env:
+          FILES: ${{ steps.confirm-read.outputs.files }}
+          SCREEN: 2560x1600x24
+        run: |
+          scripts/on-screen.sh node scripts/batch-confirm.ts --files "$FILES"
+          echo "::warning title=Passed on its confirm::$FILES failed once and passed three more rounds on the same version."
+          printf '### Passed on its confirm\n\n%s failed once and passed three more rounds on the same version.\n' "$FILES" >> "$GITHUB_STEP_SUMMARY"
       # Linux runs every test it can (docs/testing.md, "Tests that need a
       # Mac"): a test that skipped here without MAC_ONLY_TAG runs on no Mac
       # either, so the job fails on it, whether its journeys passed or failed.

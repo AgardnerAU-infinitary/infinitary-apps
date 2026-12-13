@@ -9,7 +9,7 @@ import { STARTER_SLOTS } from "@shared/modelSlots";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { ComputerForges } from "@shared/signIns";
 import { type PlacedSpec, placedTaskFolders } from "@shared/work";
-import { afterAll, afterEach, beforeAll, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, TestRunner, vi } from "vitest";
 import { DevicePairing } from "../../src/core/devices/pairing";
 import { createForgeResolver, type Forge } from "../../src/core/forge";
 import type { ComputerAccounts } from "../../src/core/helper/accounts";
@@ -50,6 +50,7 @@ import { type PlacedHome, startPlacedHome } from "./placedHome";
 import { stopPlacedWorld, stops } from "./placedWorldStops";
 import { scratchDir } from "./scratchDirs";
 import type { ContractWorld } from "./sessionContract";
+import { untilHolds } from "./traceWait";
 import { moveWorkFolder, olderWorkFolder } from "./workFolderMove";
 
 /**
@@ -121,15 +122,18 @@ export async function stopPlacedModel(): Promise<void> {
 }
 
 /**
- * Waits until `holds`, with no vitest wait, so a browser test's trace can
- * build this world in its Node process; as long as `expect.poll` waits.
+ * Waits until `holds` as long as `expect.poll` waits. In a test, `vi.waitFor`
+ * gives it the test's budget on the worker's load clock (`waitWindow.ts`), so
+ * a runner too busy to schedule the worker never ends the wait. A browser
+ * test's trace builds this world in its command process, outside any test,
+ * where `expect.poll` refuses to run: there vitest's one second counts on that
+ * process's load clock (`traceWait.ts`).
  */
-async function until(holds: () => boolean, what: string, ms = 1_000): Promise<void> {
-  const by = Date.now() + ms;
-  while (!holds()) {
-    if (Date.now() > by) throw new Error(`Timed out waiting for ${what}`);
-    await new Promise((resolve) => setTimeout(resolve, 50));
-  }
+function until(holds: () => boolean, what: string): Promise<void> {
+  if (!TestRunner.getCurrentTest()) return untilHolds(holds, what, 1_000, 50);
+  return vi.waitFor(() => {
+    if (!holds()) throw new Error(`Timed out waiting for ${what}`);
+  });
 }
 
 /** What the model does on one request: call tools, answer, or answer once a test lets it. */
@@ -255,6 +259,7 @@ export function startHome(
     | "secrets"
     | "runbooks"
     | "policyOf"
+    | "workingBranch"
     | "crewApproval"
     | "personal"
     | "build"
@@ -295,6 +300,7 @@ export function startHome(
     ...(extra.secrets ? { secrets: extra.secrets } : {}),
     ...(extra.runbooks ? { runbooks: extra.runbooks } : {}),
     ...(extra.policyOf ? { policyOf: extra.policyOf } : {}),
+    ...(extra.workingBranch ? { workingBranch: extra.workingBranch } : {}),
     ...(extra.crewApproval ? { crewApproval: extra.crewApproval } : {}),
     ...(extra.personal ? { personal: extra.personal } : {}),
     ...(extra.build ? { build: extra.build } : {}),
@@ -345,6 +351,7 @@ export function signedInTo(
     setKeepGoingOnCredits: () => {},
     // Its conversations record cut-offs through their own stand-in below.
     noteCutOff: () => {},
+    recordClaudeRateLimit: () => {},
     close: () => {},
   } satisfies ComputerAccounts;
   const forges = {
@@ -421,6 +428,8 @@ export async function world(
     runbooks?: Parameters<typeof startPlacedHome>[0]["runbooks"];
     /** The administrator's policy each task's crew reads for its computer (`CrewSupervisorOptions.policyOf`). */
     policyOf?: Parameters<typeof startPlacedHome>[0]["policyOf"];
+    /** A project's working branch, where its new work starts; absent, none. */
+    workingBranch?: Parameters<typeof startPlacedHome>[0]["workingBranch"];
     /** The crew's approval where a task runs; absent, Full access. */
     crewApproval?: Parameters<typeof startPlacedHome>[0]["crewApproval"];
     /** Google's stand-in, which the home's integrations reach. */

@@ -1051,6 +1051,23 @@ describe("CrewSupervisor", () => {
       expect(harness.reviewer.promptCalls).toHaveLength(1);
     });
 
+    // INF-11899's plan, part b, reaches only a review's brief: an assessment's
+    // brief carries no builder's report, so its basis keeps the builder's own.
+    it("keeps the builder's report in a repair assessment's basis", async () => {
+      const harness = await kept();
+      const report = "Intent: ship the meter. Committed the rounding fix with its test.";
+      harness.tasks.turns.recordReport(harness.taskId, { text: report });
+      await repairTurn(harness, async () => {
+        harness.forge.headSha = REPAIRED;
+        await harness.declare(repair("unknown"));
+      });
+      await vi.waitFor(() => expect(harness.reviewer.promptCalls).toHaveLength(1));
+      const brief = harness.reviewer.promptCalls[0] ?? "";
+      expect(brief).toContain(`Its report - the final answer it recorded:\n${report}`);
+      expect(brief).not.toContain("your review assignment carries the newest");
+      await harness.supervisor.disposeAll();
+    });
+
     it("ends the kept approval with a hold when the assessment finds the work changed, and tells the builder once", async () => {
       const harness = await assessed();
       const builderPrompts = harness.crewmate.promptCalls.length;
@@ -1289,9 +1306,9 @@ describe("CrewSupervisor", () => {
           .join("\n")
           .split(`removed ${APPROVED} from the merge queue of its branch without merging it`);
       await vi.waitFor(() => expect(heard()).toHaveLength(2));
-      expect(harness.ops.filter((line) => line.includes(keptStopSentNote(APPROVED)))).toHaveLength(
-        1,
-      );
+      expect(
+        harness.ops.filter((line) => line.includes(keptStopSentNote(APPROVED, "captain"))),
+      ).toHaveLength(1);
       await repairTurn(harness, async () => {});
       expect(harness.forge.sends).toBe(1);
       expect(harness.authorization()?.waiting).toMatchObject({ on: "host-removed" });
@@ -1523,11 +1540,13 @@ describe("CrewSupervisor", () => {
       );
       expect(h.authorization()?.guidance).toMatchObject({ latest: 1, declared: 0 });
       expect(h.forge.merges).toEqual([]);
-      expect(h.events).toContainEqual({
-        type: "firstmate_note",
-        taskId: h.taskId,
-        text: 'Your merge of "Ship the meter" is kept and waits until its crewmate says whether your newer words change the work you approved.',
-      });
+      expect(h.events).toContainEqual(
+        expect.objectContaining({
+          type: "firstmate_note",
+          taskId: h.taskId,
+          said: { m: "feedGuidanceKeepsPlace", a: { task: "Ship the meter" } },
+        }),
+      );
       // The Firstmate's own steer outside his turn is not his guidance, and
       // a mark no message of his named cannot be declared.
       let said: string | undefined;

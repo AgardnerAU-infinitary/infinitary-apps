@@ -3,7 +3,7 @@ source:
   start:
     "97a4321c6dc93ec5"
   "#a-tasks-own-browser":
-    "3eddf9eae476bf9b"
+    "d4cc7135831250fe"
   "#how-it-finds-pages":
     "07592330cd06580f"
   "#watch-it-work":
@@ -63,7 +63,8 @@ Eine Website, die einen Passkey verlangt, erfährt, dass es keinen gibt, und bie
 Braucht eine Seite eine Anmeldung, einen Code oder eine Zahlung, fragt das Crewmitglied dich ([weiter unten](#when-a-page-needs-you)).
 
 Der Browser stoppt, wenn das Crewmitglied ihn schließt, wenn du **Browser stoppen** drückst, wenn seine Aufgabe geschlossen wird, nach 30 Minuten ohne Nutzung, solange niemand zusieht, oder wenn Infinitary beendet wird.
-Ein Computer führt höchstens vier Aufgabenbrowser gleichzeitig aus.
+Jeder Computer führt so viele Aufgabenbrowser gleichzeitig aus, wie sein Arbeitsspeicher zulässt: einen pro 4 GB, höchstens einen pro Prozessor und nie mehr als 16.
+Ein Computer mit 16 GB führt vier aus, einer mit 8 GB zwei.
 
 ## Wie es Seiten findet {#how-it-finds-pages}
 

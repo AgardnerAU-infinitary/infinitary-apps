@@ -23,7 +23,7 @@ source:
   "#keys-for-your-integrations":
     "c72fde7454e5ffb9"
   "#use-history-and-backups":
-    "b44ee82ee559b556"
+    "027ef3c0cb929478"
   "#when-your-computer-cannot-confirm-you":
     "c6c1c74fbcc32720"
   "#when-secrets-cannot-open":
@@ -218,6 +218,7 @@ Infinitary 使用它们时不会询问，因为登录或添加带密钥的服务
 ## 使用历史记录和备份 {#use-history-and-backups}
 
 **使用历史记录**列出每一次使用：用了哪些机密、理由、程序、以何种方式被允许以及结果如何，绝不包含值。
+应用用你给它的密钥或登录自行进行的使用，例如**网页搜索**或决策模型，会逐条列出最近十次，更早的按天计为一行，并注明结果如何。
 它会一直保留，直到你删除它，并提供**导出历史记录**和**删除历史记录**。
 
 **备份与恢复**中有**保存加密备份**，它会保存一份加密副本和一个单独的恢复密钥。

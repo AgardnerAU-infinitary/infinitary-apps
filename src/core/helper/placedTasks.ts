@@ -129,6 +129,8 @@ const placedJobSchema = z.object({
       durationMs: z.number().nonnegative(),
       tail: z.string(),
       interrupted: z.literal("client").optional(),
+      /** Its owner stopped it by its id (`JobExit.stopped`). */
+      stopped: z.literal("owner").optional(),
     })
     .optional(),
 });
@@ -217,6 +219,16 @@ export class PlacedTasks {
   /** The task's folders, by the layout the home writes instructions with. */
   folders(task: string) {
     return placedTaskFolders(this.tasksDir, this.checked(task), this.worktreesDir);
+  }
+
+  /**
+   * The task's folders the resource sample reads (docs/helper.md, "Running
+   * tasks' resource use"): its working copy only while one is there, as the
+   * home's sample names a task's working copy only while it holds one.
+   */
+  sampledFolders(task: string) {
+    const { work, ...folders } = this.folders(task);
+    return { taskId: task, ...folders, ...(existsSync(work) ? { work } : {}) };
   }
 
   /** Discard staging copies after their consumer has received them, never source evidence. */

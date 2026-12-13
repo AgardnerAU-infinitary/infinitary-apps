@@ -85,7 +85,7 @@ The effects an agent may declare:
 |---|---|
 | `{ kind: "settle", mode: "merge" }` | Settles the card's task by the repository's delivery posture: on a direct-pr repository it re-checks every check on the proposed change's head, puts the change in where the project lives - merges the pull request on GitHub, fast-forwards the default branch onto the sent-up working copy on a plain Git host, never forced (`docs/forge.md`) - and only then removes the task worktree; on a local-only repository it merges the task branch into the current checkout and removes the worktree. The agent never learns which - one effect, one button, labelled "Merge the pull request" or "Merge the branch" by the posture the brief named ("Merge in the next batch" on batched pull requests, whose click puts the change in line for its next batch), and, where a click keeps the captain's approval (`docs/delivery-rigor.md`, "A kept merge approval"), "Merge when checks pass" while checks are pending or unreadable, and "Merge after fixing errors" when checks fail, unless the captain's override passes the checks at the card's version. |
 | `{ kind: "settle", mode: "discard" }` | Removes the worktree without merging. Unlanded work is refused unless `confirm: true` is set, which an author sets only when the body already says the branch holds unlanded commits or uncommitted edits. |
-| `{ kind: "open", target: "settings" \| "subscriptions" \| "projects", sign_in? }` | The shell opens Settings on that section. `sign_in` names the host whose sign-in Settings -> Projects starts on arrival (github.com's lands on Settings -> Integrations, which owns it, `docs/integrations.md`), exactly as a "Not signed in to <host>" refusal's way names it (contract v4.9), so the code is already on screen. |
+| `{ kind: "open", target: "settings" \| "subscriptions" \| "projects", sign_in?, section?, item? }` | The shell opens Settings on that section. `sign_in` names the host whose sign-in Settings -> Projects starts on arrival (github.com's lands on Settings -> Integrations, which owns it, `docs/integrations.md`), exactly as a "Not signed in to <host>" refusal's way names it (contract v4.9), so the code is already on screen. `section` and `item`, with target `settings`, name one row from the shared list of places (`src/shared/settingsPlaces.ts`), such as `integrations` and `inbox` for the Infinitary command switch: the button's label on rest and focus names it ("Settings › Integrations › Infinitary command"), and its press opens that section with the row in view, its control focused with the ring and the row marked until focus or a press leaves it. The host refuses a section or row the list lacks and names the ones it holds; a listed row this window does not draw, such as Show in dock away from a Mac, opens its section with one line saying this computer has no such setting. |
 
 A settle effect needs the card's `task_id`.
 A crewmate whose task has its own browser may also give the card one door to it, `browser_button`, which is not an action: the host draws it as chrome between the body and the buttons, and its click opens the task's browser view without answering the card (`docs/task-browser.md`, "From a card").
@@ -498,8 +498,9 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
   A click on a group's `+N` tile opens the set at the first picture the strip does not show.
   A diagram opens in the same viewer (INF-3107): a click, or `Enter` or `Space` after Tab reaches it, on the outermost inline drawing in a figure, or on one drawn the width of what holds it, posts the same message with one picture - the drawing as it stands, each element's look read off the card and written on it, with the card's faces for the families it uses, at its own size, as an SVG picture with no script or handler.
   The viewer fits it to the window, larger than its own size where there is room, and toggles its own size; a small mark beside words, a drawing in a control or a caption, and a playable preview's drawings open nothing from a press.
-  A drag selecting words in a diagram keeps them selected and opens nothing, even when the mouse ends on the box past the last letter.
-  A deliberate click, including after words were selected earlier, opens the diagram at once (`frameScript.ts`).
+  A drag selecting words in a diagram keeps exactly those words selected and opens nothing, even when the mouse ends on the box past the last letter: the bridge keeps the range the drag made over words and puts it back at a release on a shape, where Chromium may have cleared it or moved it to other words in the box.
+  A double- or triple-click on a diagram's words selects them and opens nothing, so a mouse click on its words (`text` or a `foreignObject` text box) opens it only after `DIAGRAM_WORDS_WAIT_MS`, half a second, the Mac's double-click time, which a frame cannot read; a press, the frame losing focus or words selected in that time cancel it.
+  A click on the rest of the diagram, a keyboard press and a finger's tap open it at once, and every one of them opens it even right after words were selected in it or elsewhere (`frameScript.ts`).
   A body's own script may ask for one of its drawings with `inf.picture(svg)`, which posts the same message marked `asked`; a playable preview's drawing opens then, as the map part's Full screen does where the app opens no part full screen.
   A picture inside a link, a button, a `summary`, a `label` or a `data-inf-action` element is that control's, and a body script that handles the click first (`preventDefault`) keeps it.
   The host shows only its own `images` copies, `data:` raster pictures and the bridge's own diagrams (`isDrawingSource`); any other source opens nothing.
@@ -628,6 +629,20 @@ A saved card whose table the check now refuses, such as one whose rows name no o
 A question need not offer what the project does now: a table in a question with no option marked `data-inf-current` is sound, whatever kind of card holds it.
 A view or phone too old to know the chart shows the table as written.
 
+### Old and new wording
+
+A card that asks the captain to confirm a change to wording already in force - a standing direction, an automation rule's prompt, a runbook, a project's instructions file - shows that wording in one element any card may carry (INF-11387's plan, outside request #406).
+One sentence in the shared card rules (`CARD_AUTHORING`, `src/core/prompts/cardContract.ts`) tells every author when to use it, and the Keep card the core draws for a correction that rewords a direction writes the same element (`docs/decision-models.md`).
+The author writes a `<figure data-inf-wording>` holding the wording in force in a `<blockquote data-inf-before>` and the proposed wording in a `<blockquote data-inf-after>`, each plain text: the whole wording when it is short, and each changed paragraph in a figure of its own otherwise.
+The app reads no word of it and decides nothing about it: it compares the two quotes word by word and marks what changed.
+
+Every reader - the window, a view of another computer and the phone - draws the figure when it builds the body's markup (`withWordings`, `src/shared/wordingMarks.ts`, from `cardBodyMarkup`, beside `withTradeoffCharts`), so all of them draw the same marks and the core measures the drawn size.
+Each quote takes its label from the catalog, Current wording and Proposed wording, in the reader's language, and the edge spaces of each quote are dropped.
+Words the proposed wording removes are a `del` struck through on `--danger-dim`, and words it adds an `ins` on `--ok-dim`, both `--fg-1`; punctuation is compared apart from words and an emoji is marked whole (`markWordings`).
+Two wordings past 600 pieces on either side, or sharing fewer than a quarter of the longer one's words, show whole and unmarked.
+The two sides stand side by side while each keeps 20rem and stack on a narrower card, and a body holding the figure is wide (`src/core/pi/cardWidth.ts`).
+A figure the app cannot draw - one missing a quote, holding two of one kind, or left unclosed, or whose quote holds markup or is left unclosed - stays as written, as does the figure in a view or phone too old to know it: the two quotes still read whole, one above the other.
+
 ### Style
 
 Prefer the design system, so a card looks like the app: design-token CSS variables (`--fg-1`, `--accent`, `--line-2`, `--font-mono`, ...) and the helper classes `inf-mono`, `inf-muted`, `inf-row`, `inf-grid`, `inf-panel`.
@@ -653,6 +668,7 @@ The vocabulary beyond plain text:
 - Data: a `<script type="application/json" src>` naming a JSON file in the working copy or the evidence folder, which the host checks and keeps and the body's script reads through the bridge (Data by reference, above).
 - Parts: an empty `<script data-inf-part="map"></script>` naming one of the app's own parts, whose code every reader puts in its place (Parts by reference, above).
 - A tradeoff: a `<table data-inf-tradeoff>` under a question's options, which every reader draws as a chart (The tradeoff chart, below).
+- Old and new wording: a `<figure data-inf-wording>` holding a `<blockquote data-inf-before>` and a `<blockquote data-inf-after>`, which every reader draws marked (Old and new wording, above).
 - Sizing: whatever units the body needs; relative ones follow the card.
 
 Links open through the app's safe external opener: https anywhere, plus http to loopback (`localhost`, `127.0.0.1`, `[::1]`) and to genuine `.localhost` subdomains, single-level or nested (`http://app.localhost:1355`, `http://task-1.soapbox.localhost:1355`).
@@ -1078,6 +1094,9 @@ Nothing in a draft is sent to anyone until the captain presses a button or sends
   A part changed here and not yet sent is never overwritten by another window's change; it goes next and is the later change.
   The answer to a change names each part it passed over because another window changed it after `since` (`passed`), so the window never reads another window's equal value as its own change having gone.
   A part changed while the first mate's computer is out of reach instead keeps the revision the window had then, through any answer that comes back meanwhile, unless that answer took this window's own value of the part; the window saves each part not yet sent, with the revision it goes against, the revision it last took and the card's opening, in its own storage beside its saved picks, so that pick goes on return, or after this window's restart, unless another window changed the same question meanwhile.
+- A reply sent from a window or the phone takes the field whole and empties it, so the request that records the reply also empties the draft's words and notes at a new revision, and the picks stay (`CardDrafts.replied`, INF-12482).
+  The window's own change emptying them goes only after its pause, so an app that quits within that pause would otherwise bring the sent words back into the field after its restart, where the card's next choice carries them again.
+  A reply through the captain's command, or from a view whose hello does not list `card-drafts`, sends words typed elsewhere, so the draft keeps its words and notes.
 - Every accepted change goes to every window as a live frame on `inf:cards:draft`, outside the journal (`docs/connection.md`, "Live pushes"), only to a window whose hello lists the `card-drafts` change.
 - Another window's picks reach a body already on screen through the bridge's `fill` message, which sets each choice by name at once, even one that holds focus; a body born later takes them from the shell's draft, as a revision does.
   A change to a question being typed in - a text field or a Something else field holding focus in a focused window - waits until focus leaves it, and then shows only if the captain typed nothing there since it arrived; a later change replaces the one waiting, even one back to what the question shows.
@@ -1109,8 +1128,8 @@ So the card carries the answer itself rather than a pointer to it: a builder spa
 ## Replying to a card
 
 Every card is the head of a thread with its AUTHOR (`docs/card-threads.md`).
-`CARD_REPLY` is the third constant in `cardContract.ts` and the third thing every persona includes exactly once: revise the card when the captain's words change what it should say (same id), answer in prose when nothing on it changes, and a reply is prose only and resolves nothing but its author's signed-off line, a crewmate's or the first mate's on its own card (`docs/card-threads.md`, "Signing off").
-A crewmate's `reply(card_id, text)` is the prose half; `emit_card` under the same id is the other, and the host puts one "revised: …" line in the thread when it lands.
+`CARD_REPLY` is the third constant in `cardContract.ts` and the third thing every persona includes exactly once: revise the card when the captain's words change what it should say (same id), answer in prose when nothing on it changes, and a reply is prose only and resolves nothing but its author's signed-off or settling line, a crewmate's or the first mate's on its own card (`docs/card-threads.md`, "Signing off" and "Settled by your reply").
+A crewmate's `reply(card_id, text)` is the prose half; `emit_card` under the same id is the other, and the host puts one line in the thread when it lands, saying what the revision changed (`docs/card-threads.md`, "A revision's line").
 Any first mate or crewmate may also write on a card it did not author, as itself (`docs/card-threads.md`, "Shared cards"): it reads the card with `tasks card`, revises it with `emit_card` and `expected_revision` or writes a reply alone, and its line ends a captain question only when `answers_message` names it, as the answerer's own line does.
 
 ## Closing a card
@@ -1135,6 +1154,7 @@ Its author answers it as under an open card: the first mate's turn names the car
 The ended card keeps no answer hold, since its row is resolved, so the captain's newest line under it, written after it ended and still unanswered, is what it waits on (`CardThreads.endedQuestion`).
 A crewmate's wake for a reply typed under an ended card says it has ended, so the crewmate answers in the thread instead of showing the card again.
 A crewmate's sign-off (`reply` with `signs_off`, `docs/card-threads.md` "Signing off") ends its answering card the same way, with no reason: `CardThreads.signOff` hands `CardService.resolve` its `ends`, so the crewmate's last line stays readable in the thread above the ended line.
+A decision its author marked as settled by the captain's reply (`settles`, `docs/card-threads.md` "Settled by your reply") ends the same way, its ended line "Settled by your reply" with the author's words in place of the withdrawal's (`settledLineWords`).
 `close_card`'s reason is the line the captain reads, so its parameter asks for one plain line written for them, and its answer says when the card stays up.
 
 ## A card places the gate
@@ -1358,7 +1378,7 @@ The visual rules are the design skill's (`components/cards/ResponseCard.prompt.m
   `cardParts` (`src/core/orchestrator/cardChanges.ts`) reads a body through htmlparser2, the shape lint's parser: a part is the outermost paragraph (`p`, `pre`, `blockquote`), list item (`li`, `dt`, `dd`), table row, figure (`figure`, or a lone `img`, `svg`, `canvas`, `picture`) or question (`fieldset`, `label`, a `role="group"` or `radiogroup` container).
   Headings, containers and bare text only hold parts.
   Two parts match when their markup does - tag names, attributes in any order, text with whitespace collapsed - as a multiset, so a part that only moved is not new.
-  The name of a host picture copy (a fresh random name on every call) and the host's fact strip and follow-up rows are ignored.
+  The name of a host picture copy (a fresh random name on every call), the host's fact strip and follow-up rows, and a plan card's Critique line and button (`docs/delivery-rigor.md`, "Critiquing a plan") are ignored.
 - **What the captain sees.**
   The snapshot carries `Card.changes`: when the shown version was written, how many parts are new and how many of the seen version's parts are gone, and where each new part starts in the body.
   The card's head draws "Revised 14:02 · 2 parts new · 1 removed" under the title; the body's frame draws a 2 px accent bar beside each new part, in a gutter it borrows from the card's padding so the text does not move (`cardBodyMarkup`, `CARD_CHANGES_STYLE`).

@@ -30,6 +30,7 @@ import { JOB_BOUND_MS } from "./idleLadder";
 import { retireLeftoverBranches } from "./leftoverBranches";
 import { MainCheckWatcher } from "./mainCheckWake";
 import { refusedKind } from "./promptContext";
+import { sendQuietLooks } from "./quietLook";
 import { RunWatcher } from "./runWatch";
 import { TAG_LOOK_MS } from "./tagWaits";
 import { ModelWaitError, NotAcceptedError } from "./taskMoves";
@@ -391,6 +392,7 @@ export class CrewWatch {
         this.core.hooks().checkQuiet?.(now),
       ),
       ticker.register("gate-sweep", WATCHDOG_TICK_MS, (now) => this.sweepGates(now)),
+      ticker.register("quiet-looks", WATCHDOG_TICK_MS, () => this.sendQuietLooks()),
       ticker.register("idle-clients", WATCHDOG_TICK_MS, (now) =>
         this.core.sessions.letGoIdleClients(now),
       ),
@@ -498,6 +500,9 @@ export class CrewWatch {
     const backlog = this.core.facts.inBacklog(taskId);
     const admitted = backlog ? this.core.facts.admitted(taskId) : undefined;
     if (backlog && admitted === undefined) return;
+    // Words that wait for a yes at its computer go again at this sweep;
+    // after Not now they wait for a Start.
+    this.core.facts.sweptYesWait(taskId);
     if (
       this.core.restarts.observing(taskId) &&
       this.core.facts.laneHeld(taskId) &&
@@ -506,13 +511,14 @@ export class CrewWatch {
       this.core.restarts.recordRestartOutcome(
         taskId,
         "waiting",
-        this.core.facts.outOfReach(taskId)
-          ? "its computer is out of reach or still catching up"
-          : this.core.updates.waitsForUpdateThere(taskId)
-            ? "its computer must be updated first"
-            : this.core.moves.waitsForModel(taskId)
-              ? this.core.moves.modelWaitWords(taskId)
-              : "its subscription is waiting for its sign-in or allowance",
+        this.core.updates.updateWait(taskId) ??
+          (this.core.facts.outOfReach(taskId)
+            ? "its computer is out of reach or still catching up"
+            : this.core.updates.waitsForUpdateThere(taskId)
+              ? "its computer must be updated first"
+              : this.core.moves.waitsForModel(taskId)
+                ? this.core.moves.modelWaitWords(taskId)
+                : "its subscription is waiting for its sign-in or allowance"),
       );
     const due = this.core.facts.deliverableRows(taskId, now, admitted);
     if (due.length === 0) return;
@@ -1057,6 +1063,27 @@ export class CrewWatch {
       task.quietLevel = 1;
       this.core.options.tasks.note(task.id, `quiet for ${minutes} minutes`, { news: true });
     }
+  }
+
+  /**
+   * The quiet looks' pass (`quietLook.ts`): a waiting Claude crewmate whose
+   * cache's hour is nearly over gets one look. Without the ledger's readings
+   * no look goes.
+   */
+  sendQuietLooks(): void {
+    const readings = this.core.options.cacheReadings;
+    if (!readings || this.core.disposed()) return;
+    sendQuietLooks({
+      now: () => this.core.now(),
+      activeTasks: () => this.core.options.tasks.listActive(),
+      readings,
+      inbox: this.core.options.inbox,
+      runtime: (taskId) => this.core.tasks.get(taskId),
+      laneHeld: (taskId) => this.core.facts.laneHeld(taskId),
+      rests: (taskId) => this.core.facts.laneRest(taskId)?.rest.rests === true,
+      bypassesSupervision: (taskId) => this.core.bypassesSupervision(taskId),
+      steer: (taskId, wake) => this.core.steer.steerInternal(taskId, wake, SUPERVISOR_STEER),
+    });
   }
 
   /** The idle reconciler over every live idle record (docs/report-sort.md; idleLadder.ts). */

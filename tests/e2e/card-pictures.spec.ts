@@ -23,6 +23,7 @@ import {
   WORKING_COPY_PICTURES,
 } from "./pictureFixtures";
 import { promptInput } from "./prompt";
+import { taskKey } from "./rails";
 import {
   CARD_DIAGRAM,
   CARD_PICTURES_PROMPT_MARKER,
@@ -116,6 +117,12 @@ test.beforeAll(async () => {
     await input.click();
     await input.fill(`${SPAWN_PROMPT_MARKER} ${marker}`);
     await input.press("Enter");
+    // The first mate's turn takes every captain message waiting once its
+    // session is set up, which on a fresh profile can outlast the next
+    // prompt's typing, and the mock first mate commissions one crewmate per
+    // turn. The task on the board says the turn that read this prompt has
+    // begun, so the next prompt gets a turn of its own.
+    await taskKey(page, marker);
   }
   // The four picture cards and the story card.
   await expect(pager(page, 5)).toBeVisible({ timeout: 30_000 });

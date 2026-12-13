@@ -4225,13 +4225,13 @@ ${content.join("\n")}
       external: params?.external ?? void 0
     };
   }
-  function handleUnrepresentable(schema, ctx, json, params, message) {
+  function handleUnrepresentable(schema, ctx, json2, params, message) {
     const result = typeof ctx.unrepresentable === "function" ? ctx.unrepresentable({ zodSchema: schema, path: params.path, message }) : ctx.unrepresentable;
     if (result === "any")
       return false;
     if (result === void 0 || result === "throw")
       throw new Error(message);
-    Object.assign(json, result);
+    Object.assign(json2, result);
     return true;
   }
   function processSchema(schema, ctx, _params = { path: [], schemaPath: [] }) {
@@ -4467,12 +4467,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return folded;
   }
-  function foldIntersection(json) {
-    const allOf = json.allOf;
+  function foldIntersection(json2) {
+    const allOf = json2.allOf;
     if (!Array.isArray(allOf) || allOf.length < 2)
       return;
     for (const key of FOLDABLE_KEYS)
-      if (key in json)
+      if (key in json2)
         return;
     const unions = allOf.filter((m) => UNION_KEYS.some((k) => Array.isArray(m[k])));
     let folded = null;
@@ -4491,8 +4491,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     if (!folded)
       return;
-    delete json.allOf;
-    assignProps(json, folded);
+    delete json2.allOf;
+    assignProps(json2, folded);
   }
   function finalize(ctx, schema) {
     const root2 = ctx.seen.get(schema);
@@ -4574,20 +4574,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       if (ctx.intersections.length) {
         const carriers = /* @__PURE__ */ new Map();
         for (const seen of ctx.seen.values()) {
-          for (const json of [seen.schema, seen.def]) {
-            const allOf = json?.allOf;
+          for (const json2 of [seen.schema, seen.def]) {
+            const allOf = json2?.allOf;
             if (!Array.isArray(allOf))
               continue;
             const existing = carriers.get(allOf);
             if (existing)
-              existing.push(json);
+              existing.push(json2);
             else
-              carriers.set(allOf, [json]);
+              carriers.set(allOf, [json2]);
           }
         }
         for (const allOf of ctx.intersections) {
-          for (const json of carriers.get(allOf) ?? [])
-            foldIntersection(json);
+          for (const json2 of carriers.get(allOf) ?? [])
+            foldIntersection(json2);
         }
       }
     }
@@ -4819,29 +4819,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   ]);
   const exactPattern = (p) => exactPatterns.get(p) ?? p;
   const stringProcessor = (schema, ctx, _json, _params) => {
-    const json = _json;
-    json.type = "string";
+    const json2 = _json;
+    json2.type = "string";
     const { minimum, maximum, format, patterns, contentEncoding, laxFormat } = aggregateChecks(schema);
     if (typeof minimum === "number")
-      json.minLength = minimum;
+      json2.minLength = minimum;
     if (typeof maximum === "number")
-      json.maxLength = maximum;
+      json2.maxLength = maximum;
     if (format) {
-      json.format = formatMap[format] ?? format;
-      if (json.format === "")
-        delete json.format;
+      json2.format = formatMap[format] ?? format;
+      if (json2.format === "")
+        delete json2.format;
       if (format === "time" || laxFormat) {
-        delete json.format;
+        delete json2.format;
       }
     }
     if (contentEncoding)
-      json.contentEncoding = contentEncoding;
+      json2.contentEncoding = contentEncoding;
     if (patterns && patterns.size > 0) {
       const patternList = [...patterns].map(exactPattern);
       if (patternList.length === 1)
-        json.pattern = patternList[0].source;
+        json2.pattern = patternList[0].source;
       else if (patternList.length > 1) {
-        json.allOf = [
+        json2.allOf = [
           ...patternList.map((regex) => ({
             ...ctx.target === "draft-07" || ctx.target === "draft-04" || ctx.target === "openapi-3.0" ? { type: "string" } : {},
             pattern: regex.source
@@ -4851,31 +4851,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
   };
   const numberProcessor = (schema, ctx, _json, params) => {
-    const json = _json;
+    const json2 = _json;
     const { minimum, maximum, multipleOf, exclusiveMaximum, exclusiveMinimum, isInt } = aggregateChecks(schema);
-    json.type = isInt ? "integer" : "number";
+    json2.type = isInt ? "integer" : "number";
     const exMin = typeof exclusiveMinimum === "number" && exclusiveMinimum >= (minimum ?? Number.NEGATIVE_INFINITY);
     const exMax = typeof exclusiveMaximum === "number" && exclusiveMaximum <= (maximum ?? Number.POSITIVE_INFINITY);
     const legacy = ctx.target === "draft-04" || ctx.target === "openapi-3.0";
     if (exMin) {
       if (legacy) {
-        json.minimum = exclusiveMinimum;
-        json.exclusiveMinimum = true;
+        json2.minimum = exclusiveMinimum;
+        json2.exclusiveMinimum = true;
       } else {
-        json.exclusiveMinimum = exclusiveMinimum;
+        json2.exclusiveMinimum = exclusiveMinimum;
       }
     } else if (typeof minimum === "number") {
-      json.minimum = minimum;
+      json2.minimum = minimum;
     }
     if (exMax) {
       if (legacy) {
-        json.maximum = exclusiveMaximum;
-        json.exclusiveMaximum = true;
+        json2.maximum = exclusiveMaximum;
+        json2.exclusiveMaximum = true;
       } else {
-        json.exclusiveMaximum = exclusiveMaximum;
+        json2.exclusiveMaximum = exclusiveMaximum;
       }
     } else if (typeof maximum === "number") {
-      json.maximum = maximum;
+      json2.maximum = maximum;
     }
     if (multipleOf) {
       const divisors = /* @__PURE__ */ new Set();
@@ -4883,61 +4883,61 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         if (Number.isFinite(divisor) && divisor !== 0)
           divisors.add(Math.abs(divisor));
         else
-          handleUnrepresentable(schema, ctx, json, params, `A multipleOf divisor of ${divisor} cannot be represented in JSON Schema`);
+          handleUnrepresentable(schema, ctx, json2, params, `A multipleOf divisor of ${divisor} cannot be represented in JSON Schema`);
       }
       const [first, ...rest] = divisors;
       if (first !== void 0)
-        json.multipleOf = first;
+        json2.multipleOf = first;
       if (rest.length)
-        json.allOf = [...json.allOf ?? [], ...rest.map((m) => ({ multipleOf: m }))];
+        json2.allOf = [...json2.allOf ?? [], ...rest.map((m) => ({ multipleOf: m }))];
     }
   };
-  const booleanProcessor = (_schema, _ctx, json, _params) => {
-    json.type = "boolean";
+  const booleanProcessor = (_schema, _ctx, json2, _params) => {
+    json2.type = "boolean";
   };
-  const nullProcessor = (_schema, ctx, json, _params) => {
+  const nullProcessor = (_schema, ctx, json2, _params) => {
     if (ctx.target === "openapi-3.0") {
-      json.type = "string";
-      json.nullable = true;
-      json.enum = [null];
+      json2.type = "string";
+      json2.nullable = true;
+      json2.enum = [null];
     } else {
-      json.type = "null";
+      json2.type = "null";
     }
   };
-  const undefinedProcessor = (schema, ctx, json, params) => {
-    handleUnrepresentable(schema, ctx, json, params, "Undefined cannot be represented in JSON Schema");
+  const undefinedProcessor = (schema, ctx, json2, params) => {
+    handleUnrepresentable(schema, ctx, json2, params, "Undefined cannot be represented in JSON Schema");
   };
-  const neverProcessor = (_schema, _ctx, json, _params) => {
-    json.not = {};
+  const neverProcessor = (_schema, _ctx, json2, _params) => {
+    json2.not = {};
   };
   const unknownProcessor = (_schema, _ctx, _json, _params) => {
   };
-  const enumProcessor = (schema, _ctx, json, _params) => {
+  const enumProcessor = (schema, _ctx, json2, _params) => {
     const def = schema._zod.def;
     const values = getEnumValues(def.entries);
     if (values.length === 0) {
-      json.not = {};
+      json2.not = {};
       return;
     }
     if (values.every((v) => typeof v === "number"))
-      json.type = "number";
+      json2.type = "number";
     if (values.every((v) => typeof v === "string"))
-      json.type = "string";
-    json.enum = values;
+      json2.type = "string";
+    json2.enum = values;
   };
-  const literalProcessor = (schema, ctx, json, params) => {
+  const literalProcessor = (schema, ctx, json2, params) => {
     const def = schema._zod.def;
     if (def.values.length === 0) {
-      json.not = {};
+      json2.not = {};
       return;
     }
     const vals = [];
     for (const val of def.values) {
       if (val === void 0) {
-        if (handleUnrepresentable(schema, ctx, json, params, "Literal `undefined` cannot be represented in JSON Schema"))
+        if (handleUnrepresentable(schema, ctx, json2, params, "Literal `undefined` cannot be represented in JSON Schema"))
           return;
       } else if (typeof val === "bigint") {
-        if (handleUnrepresentable(schema, ctx, json, params, "BigInt literals cannot be represented in JSON Schema"))
+        if (handleUnrepresentable(schema, ctx, json2, params, "BigInt literals cannot be represented in JSON Schema"))
           return;
         vals.push(Number(val));
       } else {
@@ -4947,40 +4947,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (vals.length === 0) ;
     else if (vals.length === 1) {
       const val = vals[0];
-      json.type = val === null ? "null" : typeof val;
+      json2.type = val === null ? "null" : typeof val;
       if (ctx.target === "draft-04" || ctx.target === "openapi-3.0") {
-        json.enum = [val];
+        json2.enum = [val];
       } else {
-        json.const = val;
+        json2.const = val;
       }
     } else {
       if (vals.every((v) => typeof v === "number"))
-        json.type = "number";
+        json2.type = "number";
       if (vals.every((v) => typeof v === "string"))
-        json.type = "string";
+        json2.type = "string";
       if (vals.every((v) => typeof v === "boolean"))
-        json.type = "boolean";
+        json2.type = "boolean";
       if (vals.every((v) => v === null))
-        json.type = "null";
-      json.enum = vals;
+        json2.type = "null";
+      json2.enum = vals;
     }
   };
-  const customProcessor = (schema, ctx, json, params) => {
-    handleUnrepresentable(schema, ctx, json, params, "Custom types cannot be represented in JSON Schema");
+  const customProcessor = (schema, ctx, json2, params) => {
+    handleUnrepresentable(schema, ctx, json2, params, "Custom types cannot be represented in JSON Schema");
   };
-  const transformProcessor = (schema, ctx, json, params) => {
-    handleUnrepresentable(schema, ctx, json, params, "Transforms cannot be represented in JSON Schema");
+  const transformProcessor = (schema, ctx, json2, params) => {
+    handleUnrepresentable(schema, ctx, json2, params, "Transforms cannot be represented in JSON Schema");
   };
   const arrayProcessor = (schema, ctx, _json, params) => {
-    const json = _json;
+    const json2 = _json;
     const def = schema._zod.def;
     const { minimum, maximum } = aggregateChecks(schema);
     if (typeof minimum === "number")
-      json.minItems = minimum;
+      json2.minItems = minimum;
     if (typeof maximum === "number")
-      json.maxItems = maximum;
-    json.type = "array";
-    json.items = processSchema(def.element, ctx, {
+      json2.maxItems = maximum;
+    json2.type = "array";
+    json2.items = processSchema(def.element, ctx, {
       ...params,
       path: [...params.path, "items"]
     });
@@ -4996,17 +4996,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return schema._zod.optin;
   }
   const objectProcessor = (schema, ctx, _json, params) => {
-    const json = _json;
+    const json2 = _json;
     const def = schema._zod.def;
     const shape = def.shape;
     const symbolKeys = Object.getOwnPropertySymbols(shape);
-    if (symbolKeys.length && handleUnrepresentable(schema, ctx, json, params, "Symbol keys cannot be represented in JSON Schema")) {
+    if (symbolKeys.length && handleUnrepresentable(schema, ctx, json2, params, "Symbol keys cannot be represented in JSON Schema")) {
       return;
     }
-    json.type = "object";
-    json.properties = {};
+    json2.type = "object";
+    json2.properties = {};
     for (const key in shape) {
-      assignProp(json.properties, key, processSchema(shape[key], ctx, {
+      assignProp(json2.properties, key, processSchema(shape[key], ctx, {
         ...params,
         path: [...params.path, "properties", key]
       }));
@@ -5019,21 +5019,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       }
     }
     if (requiredKeys.length > 0) {
-      json.required = requiredKeys;
+      json2.required = requiredKeys;
     }
     if (def.catchall?._zod.def.type === "never") {
-      json.additionalProperties = false;
+      json2.additionalProperties = false;
     } else if (!def.catchall) {
       if (ctx.io === "output")
-        json.additionalProperties = false;
+        json2.additionalProperties = false;
     } else if (def.catchall) {
-      json.additionalProperties = processSchema(def.catchall, ctx, {
+      json2.additionalProperties = processSchema(def.catchall, ctx, {
         ...params,
         path: [...params.path, "additionalProperties"]
       });
     }
   };
-  const unionProcessor = (schema, ctx, json, params) => {
+  const unionProcessor = (schema, ctx, json2, params) => {
     const def = schema._zod.def;
     const isExclusive = def.inclusive === false;
     const options = def.options.map((x, i) => processSchema(x, ctx, {
@@ -5041,12 +5041,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       path: [...params.path, isExclusive ? "oneOf" : "anyOf", i]
     }));
     if (isExclusive) {
-      json.oneOf = options;
+      json2.oneOf = options;
     } else {
-      json.anyOf = options;
+      json2.anyOf = options;
     }
   };
-  const intersectionProcessor = (schema, ctx, json, params) => {
+  const intersectionProcessor = (schema, ctx, json2, params) => {
     const def = schema._zod.def;
     const a = processSchema(def.left, ctx, {
       ...params,
@@ -5061,13 +5061,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       ...isSimpleIntersection(a) ? a.allOf : [a],
       ...isSimpleIntersection(b) ? b.allOf : [b]
     ];
-    json.allOf = allOf;
+    json2.allOf = allOf;
     ctx.intersections.push(allOf);
   };
   const tupleProcessor = (schema, ctx, _json, params) => {
-    const json = _json;
+    const json2 = _json;
     const def = schema._zod.def;
-    json.type = "array";
+    json2.type = "array";
     const prefixPath = ctx.target === "draft-2020-12" ? "prefixItems" : "items";
     const restPath = ctx.target === "draft-2020-12" ? "items" : ctx.target === "openapi-3.0" ? "items" : "additionalItems";
     const prefixItems = def.items.map((x, i) => processSchema(x, ctx, {
@@ -5089,70 +5089,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const maxItems = def.items.length;
     const isClosed = !def.rest;
     if (ctx.target === "draft-2020-12") {
-      json.prefixItems = prefixItems;
+      json2.prefixItems = prefixItems;
       if (isClosed) {
-        json.items = false;
+        json2.items = false;
       } else if (rest) {
-        json.items = rest;
+        json2.items = rest;
       }
       if (minItems > 0)
-        json.minItems = minItems;
+        json2.minItems = minItems;
       if (isClosed)
-        json.maxItems = maxItems;
+        json2.maxItems = maxItems;
     } else if (ctx.target === "openapi-3.0") {
-      json.items = {
+      json2.items = {
         anyOf: prefixItems
       };
       if (rest) {
-        json.items.anyOf.push(rest);
+        json2.items.anyOf.push(rest);
       }
       if (minItems > 0)
-        json.minItems = minItems;
+        json2.minItems = minItems;
       if (isClosed)
-        json.maxItems = maxItems;
+        json2.maxItems = maxItems;
     } else {
-      json.items = prefixItems;
+      json2.items = prefixItems;
       if (isClosed) {
-        json.additionalItems = false;
+        json2.additionalItems = false;
       } else if (rest) {
-        json.additionalItems = rest;
+        json2.additionalItems = rest;
       }
       if (minItems > 0)
-        json.minItems = minItems;
+        json2.minItems = minItems;
       if (isClosed)
-        json.maxItems = maxItems;
+        json2.maxItems = maxItems;
     }
     const { minimum, maximum } = aggregateChecks(schema);
     if (typeof minimum === "number")
-      json.minItems = minimum;
+      json2.minItems = minimum;
     if (typeof maximum === "number")
-      json.maxItems = maximum;
+      json2.maxItems = maximum;
   };
-  function stringifyKeyNames(bySchema, json, visited) {
-    if (json.$ref) {
-      if (visited.has(json))
-        return json;
-      visited.add(json);
-      const def = bySchema.get(json)?.def;
+  function stringifyKeyNames(bySchema, json2, visited) {
+    if (json2.$ref) {
+      if (visited.has(json2))
+        return json2;
+      visited.add(json2);
+      const def = bySchema.get(json2)?.def;
       if (!def)
-        return json;
+        return json2;
       const inlined = stringifyKeyNames(bySchema, def, visited);
-      return inlined === def ? json : inlined;
+      return inlined === def ? json2 : inlined;
     }
     for (const keyword of ["anyOf", "oneOf"]) {
-      const branches = json[keyword];
+      const branches = json2[keyword];
       if (!Array.isArray(branches))
         continue;
       const mapped = branches.map((branch) => stringifyKeyNames(bySchema, branch, visited));
       if (mapped.some((branch, i) => branch !== branches[i]))
-        json = { ...json, [keyword]: mapped };
+        json2 = { ...json2, [keyword]: mapped };
     }
-    const types = Array.isArray(json.type) ? json.type : [json.type];
+    const types = Array.isArray(json2.type) ? json2.type : [json2.type];
     const numericType = !types.includes("string") && types.some((t) => t === "number" || t === "integer");
-    const values = json.enum ?? (json.const !== void 0 ? [json.const] : void 0);
+    const values = json2.enum ?? (json2.const !== void 0 ? [json2.const] : void 0);
     if (!numericType && !values?.some((v) => typeof v === "number"))
-      return json;
-    const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id: id2, ...rest } = json;
+      return json2;
+    const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id: id2, ...rest } = json2;
     if (rest.enum)
       rest.enum = rest.enum.map((v) => typeof v === "number" ? String(v) : v);
     else if (typeof rest.const === "number")
@@ -5192,9 +5192,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
   }
   const recordProcessor = (schema, ctx, _json, params) => {
-    const json = _json;
+    const json2 = _json;
     const def = schema._zod.def;
-    json.type = "object";
+    json2.type = "object";
     const keyType = def.keyType;
     const patterns = aggregateChecks(keyType).patterns;
     if (def.mode === "loose" && patterns && patterns.size > 0) {
@@ -5202,13 +5202,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         ...params,
         path: [...params.path, "patternProperties", "*"]
       });
-      json.patternProperties = {};
+      json2.patternProperties = {};
       for (const pattern of patterns) {
-        assignProp(json.patternProperties, exactPattern(pattern).source, valueSchema);
+        assignProp(json2.patternProperties, exactPattern(pattern).source, valueSchema);
       }
     } else {
       if (ctx.target === "draft-07" || ctx.target === "draft-2020-12") {
-        json.propertyNames = processSchema(def.keyType, ctx, {
+        json2.propertyNames = processSchema(def.keyType, ctx, {
           ...params,
           path: [...params.path, "propertyNames"]
         });
@@ -5220,7 +5220,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         }
         pending.push(schema);
       }
-      json.additionalProperties = processSchema(def.valueType, ctx, {
+      json2.additionalProperties = processSchema(def.valueType, ctx, {
         ...params,
         path: [...params.path, "additionalProperties"]
       });
@@ -5230,19 +5230,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (keyValues && !def.partial && !omittableOnInput) {
       const validKeyValues = [...keyValues].filter((v) => typeof v === "string" || typeof v === "number");
       if (validKeyValues.length > 0) {
-        json.required = validKeyValues.map(String);
+        json2.required = validKeyValues.map(String);
       }
     }
   };
-  const nullableProcessor = (schema, ctx, json, params) => {
+  const nullableProcessor = (schema, ctx, json2, params) => {
     const def = schema._zod.def;
     const inner = processSchema(def.innerType, ctx, params);
     const seen = ctx.seen.get(schema);
     if (ctx.target === "openapi-3.0") {
       seen.ref = def.innerType;
-      json.nullable = true;
+      json2.nullable = true;
     } else {
-      json.anyOf = [inner, { type: "null" }];
+      json2.anyOf = [inner, { type: "null" }];
     }
   };
   const nonoptionalProcessor = (schema, ctx, _json, params) => {
@@ -5252,7 +5252,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     seen.ref = def.innerType;
   };
   const UNREPRESENTABLE_DEFAULT = /* @__PURE__ */ Symbol();
-  function serializeDefaultValue(value, schema, ctx, json, params) {
+  function serializeDefaultValue(value, schema, ctx, json2, params) {
     let unrepresentable = false;
     const serialized = JSON.stringify(value, (_, val) => {
       if (typeof val !== "bigint")
@@ -5262,30 +5262,30 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     });
     if (!unrepresentable)
       return JSON.parse(serialized);
-    handleUnrepresentable(schema, ctx, json, params, "BigInt defaults cannot be represented in JSON Schema");
+    handleUnrepresentable(schema, ctx, json2, params, "BigInt defaults cannot be represented in JSON Schema");
     return UNREPRESENTABLE_DEFAULT;
   }
-  const defaultProcessor = (schema, ctx, json, params) => {
+  const defaultProcessor = (schema, ctx, json2, params) => {
     const def = schema._zod.def;
     processSchema(def.innerType, ctx, params);
     const seen = ctx.seen.get(schema);
     seen.ref = def.innerType;
-    const value = serializeDefaultValue(def.defaultValue, schema, ctx, json, params);
+    const value = serializeDefaultValue(def.defaultValue, schema, ctx, json2, params);
     if (value !== UNREPRESENTABLE_DEFAULT)
-      json.default = value;
+      json2.default = value;
   };
-  const prefaultProcessor = (schema, ctx, json, params) => {
+  const prefaultProcessor = (schema, ctx, json2, params) => {
     const def = schema._zod.def;
     processSchema(def.innerType, ctx, params);
     const seen = ctx.seen.get(schema);
     seen.ref = def.innerType;
     if (ctx.io !== "input")
       return;
-    const value = serializeDefaultValue(def.defaultValue, schema, ctx, json, params);
+    const value = serializeDefaultValue(def.defaultValue, schema, ctx, json2, params);
     if (value !== UNREPRESENTABLE_DEFAULT)
-      json._prefault = value;
+      json2._prefault = value;
   };
-  const catchProcessor = (schema, ctx, json, params) => {
+  const catchProcessor = (schema, ctx, json2, params) => {
     const def = schema._zod.def;
     processSchema(def.innerType, ctx, params);
     const seen = ctx.seen.get(schema);
@@ -5294,10 +5294,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     try {
       catchValue = def.catchValue(void 0);
     } catch {
-      handleUnrepresentable(schema, ctx, json, params, "Dynamic catch values are not supported in JSON Schema");
+      handleUnrepresentable(schema, ctx, json2, params, "Dynamic catch values are not supported in JSON Schema");
       return;
     }
-    json.default = catchValue;
+    json2.default = catchValue;
   };
   const pipeProcessor = (schema, ctx, _json, params) => {
     const def = schema._zod.def;
@@ -5307,12 +5307,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const seen = ctx.seen.get(schema);
     seen.ref = innerType;
   };
-  const readonlyProcessor = (schema, ctx, json, params) => {
+  const readonlyProcessor = (schema, ctx, json2, params) => {
     const def = schema._zod.def;
     processSchema(def.innerType, ctx, params);
     const seen = ctx.seen.get(schema);
     seen.ref = def.innerType;
-    json.readOnly = true;
+    json2.readOnly = true;
   };
   const optionalProcessor = (schema, ctx, _json, params) => {
     const def = schema._zod.def;
@@ -5569,7 +5569,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     (inst, def) => {
       $ZodString.init(inst, def);
       ZodType.init(inst, def);
-      inst._zod.processJSONSchema = (ctx, json, params) => stringProcessor(inst, ctx, json);
+      inst._zod.processJSONSchema = (ctx, json2, params) => stringProcessor(inst, ctx, json2);
     },
     /* @__PURE__ */ derived({
       format: (inst) => aggregateChecks(inst).format ?? null,
@@ -5813,7 +5813,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     (inst, def) => {
       $ZodNumber.init(inst, def);
       ZodType.init(inst, def);
-      inst._zod.processJSONSchema = (ctx, json, params) => numberProcessor(inst, ctx, json, params);
+      inst._zod.processJSONSchema = (ctx, json2, params) => numberProcessor(inst, ctx, json2, params);
       inst.isFinite = true;
     },
     /* @__PURE__ */ derived({
@@ -5891,7 +5891,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodBoolean = /* @__PURE__ */ $constructor("ZodBoolean", (inst, def) => {
     $ZodBoolean.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => booleanProcessor(inst, ctx, json);
+    inst._zod.processJSONSchema = (ctx, json2, params) => booleanProcessor(inst, ctx, json2);
   });
   function boolean(params) {
     return /* @__PURE__ */ _boolean(ZodBoolean, params);
@@ -5899,7 +5899,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodUndefined = /* @__PURE__ */ $constructor("ZodUndefined", (inst, def) => {
     $ZodUndefined.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => undefinedProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => undefinedProcessor(inst, ctx, json2, params);
   });
   function _undefined(params) {
     return /* @__PURE__ */ _undefined$1(ZodUndefined, params);
@@ -5907,7 +5907,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodNull = /* @__PURE__ */ $constructor("ZodNull", (inst, def) => {
     $ZodNull.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => nullProcessor(inst, ctx, json);
+    inst._zod.processJSONSchema = (ctx, json2, params) => nullProcessor(inst, ctx, json2);
   });
   function _null(params) {
     return /* @__PURE__ */ _null$1(ZodNull, params);
@@ -5915,7 +5915,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodUnknown = /* @__PURE__ */ $constructor("ZodUnknown", (inst, def) => {
     $ZodUnknown.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => unknownProcessor();
+    inst._zod.processJSONSchema = (ctx, json2, params) => unknownProcessor();
   });
   function unknown() {
     return /* @__PURE__ */ _unknown(ZodUnknown);
@@ -5923,7 +5923,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodNever = /* @__PURE__ */ $constructor("ZodNever", (inst, def) => {
     $ZodNever.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => neverProcessor(inst, ctx, json);
+    inst._zod.processJSONSchema = (ctx, json2, params) => neverProcessor(inst, ctx, json2);
   });
   function never(params) {
     return /* @__PURE__ */ _never(ZodNever, params);
@@ -5932,7 +5932,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     _ensureDefaultMemoizer();
     $ZodArray.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => arrayProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => arrayProcessor(inst, ctx, json2, params);
     inst.element = def.element;
   }, {
     min(n, params) {
@@ -5958,7 +5958,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     _ensureDefaultMemoizer();
     $ZodObjectJIT.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => objectProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => objectProcessor(inst, ctx, json2, params);
     installLazyProp(inst, "shape", (self) => self._zod.def.shape, false);
   }, {
     keyof() {
@@ -6023,7 +6023,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodUnion = /* @__PURE__ */ $constructor("ZodUnion", (inst, def) => {
     $ZodUnion.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => unionProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => unionProcessor(inst, ctx, json2, params);
     inst.options = def.options;
   });
   function union(options, params) {
@@ -6048,7 +6048,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodIntersection = /* @__PURE__ */ $constructor("ZodIntersection", (inst, def) => {
     $ZodIntersection.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => intersectionProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => intersectionProcessor(inst, ctx, json2, params);
   });
   function intersection(left, right) {
     return new ZodIntersection({
@@ -6061,7 +6061,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     _ensureDefaultMemoizer();
     $ZodTuple.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => tupleProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => tupleProcessor(inst, ctx, json2, params);
   }, {
     rest(rest) {
       return this.clone({
@@ -6094,7 +6094,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     _ensureDefaultMemoizer();
     $ZodRecord.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => recordProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => recordProcessor(inst, ctx, json2, params);
     inst.keyType = def.keyType;
     inst.valueType = def.valueType;
   });
@@ -6126,7 +6126,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodEnum = /* @__PURE__ */ $constructor("ZodEnum", (inst, def) => {
     $ZodEnum.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => enumProcessor(inst, ctx, json);
+    inst._zod.processJSONSchema = (ctx, json2, params) => enumProcessor(inst, ctx, json2);
     inst.enum = def.entries;
     inst.options = [...inst._zod.values];
     const keys = new Set(Object.keys(def.entries));
@@ -6172,7 +6172,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodLiteral = /* @__PURE__ */ $constructor("ZodLiteral", (inst, def) => {
     $ZodLiteral.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => literalProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => literalProcessor(inst, ctx, json2, params);
     inst.values = new Set(def.values);
     Object.defineProperty(inst, "value", {
       get() {
@@ -6194,7 +6194,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     _ensureDefaultMemoizer();
     $ZodTransform.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => transformProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => transformProcessor(inst, ctx, json2, params);
     inst._zod.parse = (payload, _ctx) => {
       if (_ctx.direction === "backward") {
         throw new $ZodEncodeError(inst.constructor.name);
@@ -6233,7 +6233,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodOptional = /* @__PURE__ */ $constructor("ZodOptional", (inst, def) => {
     $ZodOptional.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => optionalProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => optionalProcessor(inst, ctx, json2, params);
     inst.unwrap = () => inst._zod.def.innerType;
   });
   function optional(innerType) {
@@ -6245,7 +6245,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodExactOptional = /* @__PURE__ */ $constructor("ZodExactOptional", (inst, def) => {
     $ZodExactOptional.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => optionalProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => optionalProcessor(inst, ctx, json2, params);
     inst.unwrap = () => inst._zod.def.innerType;
   });
   function exactOptional(innerType) {
@@ -6257,7 +6257,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodNullable = /* @__PURE__ */ $constructor("ZodNullable", (inst, def) => {
     $ZodNullable.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => nullableProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => nullableProcessor(inst, ctx, json2, params);
     inst.unwrap = () => inst._zod.def.innerType;
   });
   function nullable(innerType) {
@@ -6269,7 +6269,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodDefault = /* @__PURE__ */ $constructor("ZodDefault", (inst, def) => {
     $ZodDefault.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => defaultProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => defaultProcessor(inst, ctx, json2, params);
     inst.unwrap = () => inst._zod.def.innerType;
     inst.removeDefault = inst.unwrap;
   });
@@ -6285,7 +6285,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodPrefault = /* @__PURE__ */ $constructor("ZodPrefault", (inst, def) => {
     $ZodPrefault.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => prefaultProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => prefaultProcessor(inst, ctx, json2, params);
     inst.unwrap = () => inst._zod.def.innerType;
   });
   function prefault(innerType, defaultValue) {
@@ -6300,7 +6300,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodNonOptional = /* @__PURE__ */ $constructor("ZodNonOptional", (inst, def) => {
     $ZodNonOptional.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => nonoptionalProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => nonoptionalProcessor(inst, ctx, json2, params);
     inst.unwrap = () => inst._zod.def.innerType;
   });
   function nonoptional(innerType, params) {
@@ -6313,7 +6313,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodCatch = /* @__PURE__ */ $constructor("ZodCatch", (inst, def) => {
     $ZodCatch.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => catchProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => catchProcessor(inst, ctx, json2, params);
     inst.unwrap = () => inst._zod.def.innerType;
     inst.removeCatch = inst.unwrap;
   });
@@ -6327,7 +6327,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodPipe = /* @__PURE__ */ $constructor("ZodPipe", (inst, def) => {
     $ZodPipe.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => pipeProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => pipeProcessor(inst, ctx, json2, params);
     inst.in = def.in;
     inst.out = def.out;
   });
@@ -6342,7 +6342,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodReadonly = /* @__PURE__ */ $constructor("ZodReadonly", (inst, def) => {
     $ZodReadonly.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => readonlyProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => readonlyProcessor(inst, ctx, json2, params);
     inst.unwrap = () => inst._zod.def.innerType;
   });
   function readonly(innerType) {
@@ -6354,7 +6354,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodLazy = /* @__PURE__ */ $constructor("ZodLazy", (inst, def) => {
     $ZodLazy.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => lazyProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => lazyProcessor(inst, ctx, json2, params);
     inst.unwrap = () => inst._zod.def.getter();
   });
   function lazy(getter) {
@@ -6366,7 +6366,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const ZodCustom = /* @__PURE__ */ $constructor("ZodCustom", (inst, def) => {
     $ZodCustom.init(inst, def);
     ZodType.init(inst, def);
-    inst._zod.processJSONSchema = (ctx, json, params) => customProcessor(inst, ctx, json, params);
+    inst._zod.processJSONSchema = (ctx, json2, params) => customProcessor(inst, ctx, json2, params);
   });
   function refine(fn, _params = {}) {
     return /* @__PURE__ */ _refine(ZodCustom, fn, _params);
@@ -6402,6 +6402,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       }
     };
     return inst;
+  }
+  function json(params) {
+    const jsonSchema = lazy(() => {
+      return union([string(params), number(), boolean(), _null(), array(jsonSchema), record(string(), jsonSchema)]);
+    });
+    return jsonSchema;
   }
   function datetime(params) {
     return /* @__PURE__ */ _isoDateTime(ZodISODateTime, params);
@@ -6470,6 +6476,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "delete-outside": ["destructive", "Deletes saved Google content"],
     "integration-settings": true,
     "integration-action-rule": ["consent", "An action's allowance is the captain's consent"],
+    hooks: ["consent", "Only the captain's click in Settings turns a hook on"],
     "integration-key": ["credential", "An integration's key"],
     "integration-check": true,
     "forge-commit-identity": [
@@ -6599,7 +6606,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "v_routing_v1",
     "v_placements_v1",
     "v_projects_v1",
-    "v_repos_v1"
+    "v_repos_v1",
+    "v_task_time_v1"
   ];
   const SQL_VIEW_NAME_PATTERN = /^v_[a-z][a-z0-9_]*_v[1-9][0-9]*$/;
   const sqlViewNameSchema = string().regex(SQL_VIEW_NAME_PATTERN, {
@@ -6888,6 +6896,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Google's FAQ‬`;
     }
     return `Google's FAQ`;
+  }
+  function accountsAntigravityLinkReply() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ردّ Google على المشكلة 2065`;
+      case "de":
+        return `Googles Antwort auf Issue 2065`;
+      case "es":
+        return `La respuesta de Google en la incidencia 2065`;
+      case "fr":
+        return `La réponse de Google au ticket 2065`;
+      case "ja":
+        return `課題 2065 への Google の返答`;
+      case "ko":
+        return `이슈 2065에 대한 Google의 답변`;
+      case "pt-BR":
+        return `A resposta do Google no problema 2065`;
+      case "ru":
+        return `Ответ Google в задаче 2065`;
+      case "vi":
+        return `Câu trả lời của Google ở vấn đề 2065`;
+      case "zh-Hans":
+        return `Google 对问题 2065 的回复`;
+      case "zh-Hant":
+        return `Google 對問題 2065 的回覆`;
+      case "en-XA":
+        return `[Ĝööĝļé'š ŕéþļý öñ îššûé 2065 ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Google's reply on issue 2065‬`;
+    }
+    return `Google's reply on issue 2065`;
   }
   function accountsAntigravityLinkTerms() {
     switch (currentLanguage()) {
@@ -7391,33 +7430,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function accountsAntigravityNoOneShot() {
     switch (currentLanguage()) {
       case "ar":
-        return `يشغّل Antigravity أفراد الطاقم ونائب القبطان، لا أسئلة التطبيق المنفردة.`;
+        return `يشغّل Antigravity أفراد الطاقم فقط، لا نائب القبطان ولا أسئلة التطبيق المنفردة.`;
       case "de":
-        return `Antigravity führt Crewmitglieder und den ersten Offizier aus, aber nicht die einzelnen Fragen der App.`;
+        return `Antigravity führt nur Crewmitglieder aus, nicht den ersten Offizier und nicht die einzelnen Fragen der App.`;
       case "es":
-        return `Antigravity ejecuta a los tripulantes y al primer oficial, no las preguntas sueltas de la app.`;
+        return `Antigravity solo ejecuta a los tripulantes, no al primer oficial ni las preguntas sueltas de la app.`;
       case "fr":
-        return `Antigravity fait tourner les équipiers et le second, pas les questions ponctuelles de l’app.`;
+        return `Antigravity ne fait tourner que les équipiers, ni le second ni les questions ponctuelles de l’app.`;
       case "ja":
-        return `Antigravity は乗組員と一等航海士を動かしますが、アプリの単発の質問は扱いません。`;
+        return `Antigravity は乗組員だけを動かします。一等航海士やアプリの単発の質問は扱いません。`;
       case "ko":
-        return `Antigravity는 선원과 일등항해사를 실행하지만, 앱의 단발성 질문은 실행하지 않아요.`;
+        return `Antigravity는 선원만 실행하고, 일등항해사나 앱의 단발성 질문은 실행하지 않아요.`;
       case "pt-BR":
-        return `O Antigravity executa os tripulantes e o imediato, não as perguntas avulsas do app.`;
+        return `O Antigravity executa só os tripulantes, não o imediato nem as perguntas avulsas do app.`;
       case "ru":
-        return `Antigravity запускает членов экипажа и старпома, но не разовые вопросы приложения.`;
+        return `Antigravity запускает только членов экипажа, но не старпома и не разовые вопросы приложения.`;
       case "vi":
-        return `Antigravity chạy các thủy thủ và thuyền phó, không chạy các câu hỏi đơn lẻ của ứng dụng.`;
+        return `Antigravity chỉ chạy các thủy thủ, không chạy thuyền phó hay các câu hỏi đơn lẻ của ứng dụng.`;
       case "zh-Hans":
-        return `Antigravity 运行船员和大副，不运行应用的单次提问。`;
+        return `Antigravity 只运行船员，不运行大副，也不运行应用的单次提问。`;
       case "zh-Hant":
-        return `Antigravity 執行船員和大副，不執行 App 的單次提問。`;
+        return `Antigravity 只執行船員，不執行大副，也不執行 App 的單次提問。`;
       case "en-XA":
-        return `[Åñţîĝŕáṽîţý ŕûñš çŕéŵɱáţéš áñð ţĥé ƒîŕšţ ɱáţé, ñöţ ţĥé áþþ'š öñé-öƒƒ ǫûéšţîöñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Åñţîĝŕáṽîţý ŕûñš çŕéŵɱáţéš öñļý, ñöţ ţĥé ƒîŕšţ ɱáţé öŕ ţĥé áþþ'š öñé-öƒƒ ǫûéšţîöñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Antigravity runs crewmates and the first mate, not the app's one-off questions.‬`;
+        return `‮Antigravity runs crewmates only, not the first mate or the app's one-off questions.‬`;
     }
-    return `Antigravity runs crewmates and the first mate, not the app's one-off questions.`;
+    return `Antigravity runs crewmates only, not the first mate or the app's one-off questions.`;
   }
   function accountsAntigravityNoReader() {
     switch (currentLanguage()) {
@@ -7608,38 +7647,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your organization turned off project skills, and Antigravity loads a project's own skills itself, so it starts no crewmate on ‬${here}‮. Claude models and the other providers' models still run.‬`;
     }
     return `Your organization turned off project skills, and Antigravity loads a project's own skills itself, so it starts no crewmate on ${here}. Claude models and the other providers' models still run.`;
-  }
-  function accountsAntigravitySeatNotIsolated(input2) {
-    const here = input2.here;
-    switch (currentLanguage()) {
-      case "ar":
-        return `قدّم Antigravity على ${here} لنائب القبطان أدوات لم يعطه إياها Infinitary، لذلك أوقف Infinitary الدور. حدّث Antigravity ثم حاول مرة أخرى.`;
-      case "de":
-        return `Antigravity auf ${here} hat deinem ersten Offizier Werkzeuge angeboten, die Infinitary ihm nicht gegeben hat, deshalb hat Infinitary den Durchgang beendet. Aktualisiere Antigravity und versuche es dann erneut.`;
-      case "es":
-        return `El Antigravity de ${here} ofreció a tu primer oficial herramientas que Infinitary no le dio, así que Infinitary detuvo el turno. Actualiza Antigravity y vuelve a intentarlo.`;
-      case "fr":
-        return `L’Antigravity de ${here} a proposé à votre second des outils qu’Infinitary ne lui a pas donnés, alors Infinitary a arrêté le tour. Mettez à jour Antigravity, puis réessayez.`;
-      case "ja":
-        return `${here} の Antigravity が、Infinitary が渡していないツールを一等航海士に提供したため、Infinitary はこのターンを止めました。Antigravity を更新してから、もう一度お試しください。`;
-      case "ko":
-        return `${here}의 Antigravity가 Infinitary가 주지 않은 도구를 일등항해사에게 제공해서 Infinitary가 이번 턴을 멈췄어요. Antigravity를 업데이트한 뒤 다시 시도하세요.`;
-      case "pt-BR":
-        return `O Antigravity em ${here} ofereceu ao seu imediato ferramentas que o Infinitary não deu a ele, então o Infinitary parou o turno. Atualize o Antigravity e tente de novo.`;
-      case "ru":
-        return `Antigravity на ${here} предложил вашему старпому инструменты, которых Infinitary ему не давал, поэтому Infinitary остановил ход. Обновите Antigravity и попробуйте снова.`;
-      case "vi":
-        return `Antigravity trên ${here} đã cấp cho thuyền phó của bạn những công cụ mà Infinitary không cấp, nên Infinitary đã dừng lượt chạy. Hãy cập nhật Antigravity, rồi thử lại.`;
-      case "zh-Hans":
-        return `${here} 上的 Antigravity 向你的大副提供了 Infinitary 没有给它的工具，所以 Infinitary 停止了这一轮。请更新 Antigravity，然后重试。`;
-      case "zh-Hant":
-        return `${here} 上的 Antigravity 向你的大副提供了 Infinitary 沒有給它的工具，所以 Infinitary 停止了這一輪。請更新 Antigravity，然後再試一次。`;
-      case "en-XA":
-        return `[Ţĥé Åñţîĝŕáṽîţý öñ ${here} öƒƒéŕéð ýöûŕ ƒîŕšţ ɱáţé ţööļš Îñƒîñîţáŕý ðîð ñöţ ĝîṽé îţ, šö Îñƒîñîţáŕý šţöþþéð ţĥé ţûŕñ. Ûþðáţé Åñţîĝŕáṽîţý, ţĥéñ ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The Antigravity on ‬${here}‮ offered your first mate tools Infinitary did not give it, so Infinitary stopped the turn. Update Antigravity, then try again.‬`;
-    }
-    return `The Antigravity on ${here} offered your first mate tools Infinitary did not give it, so Infinitary stopped the turn. Update Antigravity, then try again.`;
   }
   function accountsAntigravitySignInGo() {
     switch (currentLanguage()) {
@@ -7990,6 +7997,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Google's terms allow other apps to run Antigravity unchanged, for example as a subagent, which is how Infinitary uses it.`;
   }
+  function accountsAntigravityWarningCrewOnly() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل على Antigravity أفراد الطاقم فقط، ويُسلَّم كل منهم مهمة كاملة، كما يسمح ردّ Google على متتبّع المشكلات الخاص به. يعمل نائب القبطان على اشتراك آخر.`;
+      case "de":
+        return `Auf Antigravity laufen nur Crewmitglieder, jedes mit einer ganzen Aufgabe, wie es Googles Antwort in seinem Issue-Tracker erlaubt. Dein erster Offizier läuft auf einem anderen Abo.`;
+      case "es":
+        return `En Antigravity solo trabajan los tripulantes, cada uno con una tarea completa, como permite la respuesta de Google en su gestor de incidencias. Tu primer oficial trabaja en otra suscripción.`;
+      case "fr":
+        return `Seuls les équipiers tournent sur Antigravity, chacun avec une tâche entière, comme le permet la réponse de Google dans son suivi des tickets. Votre second tourne sur un autre abonnement.`;
+      case "ja":
+        return `Antigravity で動くのは乗組員だけで、それぞれにタスク全体を渡します。これは Google が課題トラッカーでの返答で認めている使い方です。一等航海士は別のサブスクリプションで動きます。`;
+      case "ko":
+        return `Antigravity에서는 선원만 실행되고, 각 선원에게 작업 전체를 맡겨요. Google이 이슈 트래커 답변에서 허용한 방식이에요. 일등항해사는 다른 구독에서 실행돼요.`;
+      case "pt-BR":
+        return `Só os tripulantes rodam no Antigravity, cada um com uma tarefa inteira, como a resposta do Google no rastreador de problemas dele permite. Seu imediato roda em outra assinatura.`;
+      case "ru":
+        return `На Antigravity работают только члены экипажа, каждый получает задачу целиком, как разрешает ответ Google в его трекере задач. Старпом работает на другой подписке.`;
+      case "vi":
+        return `Chỉ các thủy thủ chạy trên Antigravity, mỗi người nhận trọn một nhiệm vụ, đúng như câu trả lời của Google trên trình theo dõi vấn đề của họ cho phép. Thuyền phó của bạn chạy trên một gói đăng ký khác.`;
+      case "zh-Hans":
+        return `Antigravity 上只运行船员，每位船员接手一整项任务，这是 Google 在其问题跟踪器中的回复所允许的。你的大副在另一个订阅上运行。`;
+      case "zh-Hant":
+        return `Antigravity 上只執行船員，每位船員接手一整項任務，這是 Google 在其問題追蹤器中的回覆所允許的。你的大副在另一個訂閱方案上執行。`;
+      case "en-XA":
+        return `[Öñļý çŕéŵɱáţéš ŕûñ öñ Åñţîĝŕáṽîţý, éáçĥ ĥáñðéð á ŵĥöļé ţášķ, áš Ĝööĝļé'š ŕéþļý öñ îţš îššûé ţŕáçķéŕ áļļöŵš. Ýöûŕ ƒîŕšţ ɱáţé ŕûñš öñ áñöţĥéŕ šûƀšçŕîþţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only crewmates run on Antigravity, each handed a whole task, as Google's reply on its issue tracker allows. Your first mate runs on another subscription.‬`;
+    }
+    return `Only crewmates run on Antigravity, each handed a whole task, as Google's reply on its issue tracker allows. Your first mate runs on another subscription.`;
+  }
   function accountsAntigravityWarningFaq() {
     switch (currentLanguage()) {
       case "ar":
@@ -8056,33 +8094,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function accountsAntigravityWarningSignIn() {
     switch (currentLanguage()) {
       case "ar":
-        return `يسجّل برنامج Google نفسه دخولك، ولا يرى Infinitary كلمة مرورك أو رموزك أبدًا.`;
+        return `يستخدم Infinitary حساب Google المسجَّل دخوله في Antigravity CLI ولا يحفظ أي تسجيل دخول خاص به، لذا لا يرى كلمة مرورك أو رموزك أبدًا.`;
       case "de":
-        return `Googles eigenes Programm meldet dich an, und Infinitary sieht nie dein Passwort oder deine Tokens.`;
+        return `Infinitary nutzt das Google-Konto, mit dem Antigravity CLI angemeldet ist, und speichert keine eigene Anmeldung, sieht also nie dein Passwort oder deine Tokens.`;
       case "es":
-        return `El propio programa de Google inicia tu sesión, e Infinitary nunca ve tu contraseña ni tus tokens.`;
+        return `Infinitary usa la cuenta de Google con la que Antigravity CLI ha iniciado sesión y no guarda ningún inicio de sesión propio, así que nunca ve tu contraseña ni tus tokens.`;
       case "fr":
-        return `C’est le programme de Google qui vous connecte, et Infinitary ne voit jamais votre mot de passe ni vos jetons.`;
+        return `Infinitary utilise le compte Google auquel Antigravity CLI est connecté et n’enregistre aucune connexion à lui, il ne voit donc jamais votre mot de passe ni vos jetons.`;
       case "ja":
-        return `サインインは Google 自身のプログラムが行い、Infinitary がパスワードやトークンを見ることはありません。`;
+        return `Infinitary は Antigravity CLI がサインインしている Google アカウントを使い、独自のサインインは保存しないため、パスワードやトークンを見ることはありません。`;
       case "ko":
-        return `로그인은 Google의 프로그램이 직접 처리하고, Infinitary는 비밀번호나 토큰을 절대 보지 않아요.`;
+        return `Infinitary는 Antigravity CLI가 로그인한 Google 계정을 사용하고 자체 로그인을 저장하지 않으므로, 비밀번호나 토큰을 절대 보지 않아요.`;
       case "pt-BR":
-        return `O próprio programa do Google faz o seu login, e o Infinitary nunca vê sua senha nem seus tokens.`;
+        return `O Infinitary usa a conta do Google em que o Antigravity CLI fez login e não salva nenhum login próprio, então nunca vê sua senha nem seus tokens.`;
       case "ru":
-        return `Вход выполняет собственная программа Google, и Infinitary никогда не видит ваш пароль или токены.`;
+        return `Infinitary использует аккаунт Google, в который выполнен вход в Antigravity CLI, и не сохраняет собственного входа, поэтому никогда не видит ваш пароль или токены.`;
       case "vi":
-        return `Chương trình của chính Google thực hiện việc đăng nhập, và Infinitary không bao giờ thấy mật khẩu hay mã thông báo của bạn.`;
+        return `Infinitary dùng tài khoản Google mà Antigravity CLI đang đăng nhập và không lưu đăng nhập riêng nào, nên không bao giờ thấy mật khẩu hay mã thông báo của bạn.`;
       case "zh-Hans":
-        return `由 Google 自己的程序为你登录，Infinitary 永远看不到你的密码或令牌。`;
+        return `Infinitary 使用 Antigravity CLI 已登录的 Google 账户，不保存自己的登录，因此永远看不到你的密码或令牌。`;
       case "zh-Hant":
-        return `由 Google 自己的程式為你登入，Infinitary 永遠看不到你的密碼或權杖。`;
+        return `Infinitary 使用 Antigravity CLI 已登入的 Google 帳號，不儲存自己的登入，因此永遠看不到你的密碼或權杖。`;
       case "en-XA":
-        return `[Ĝööĝļé'š öŵñ þŕöĝŕáɱ šîĝñš ýöû îñ, áñð Îñƒîñîţáŕý ñéṽéŕ šééš ýöûŕ þáššŵöŕð öŕ ţöķéñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îñƒîñîţáŕý ûšéš ţĥé Ĝööĝļé áççöûñţ Åñţîĝŕáṽîţý ÇĻÎ îš šîĝñéð îñ ţö áñð šáṽéš ñö šîĝñ-îñ öƒ îţš öŵñ, šö îţ ñéṽéŕ šééš ýöûŕ þáššŵöŕð öŕ ţöķéñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Google's own program signs you in, and Infinitary never sees your password or tokens.‬`;
+        return `‮Infinitary uses the Google account Antigravity CLI is signed in to and saves no sign-in of its own, so it never sees your password or tokens.‬`;
     }
-    return `Google's own program signs you in, and Infinitary never sees your password or tokens.`;
+    return `Infinitary uses the Google account Antigravity CLI is signed in to and saves no sign-in of its own, so it never sees your password or tokens.`;
   }
   function accountsAntigravityWarningSuspend() {
     switch (currentLanguage()) {
@@ -8620,6 +8658,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Address copied.‬`;
     }
     return `Address copied.`;
+  }
+  function accountsConnectAntigravityAgySignIn(input2) {
+    const here = input2.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يستخدم Antigravity تسجيل دخول Antigravity CLI على ${here}`;
+      case "de":
+        return `Antigravity nutzt die Anmeldung von Antigravity CLI auf ${here}`;
+      case "es":
+        return `Antigravity usa el inicio de sesión de Antigravity CLI en ${here}`;
+      case "fr":
+        return `Antigravity utilise la connexion d’Antigravity CLI sur ${here}`;
+      case "ja":
+        return `Antigravity は ${here} の Antigravity CLI のサインインを使います`;
+      case "ko":
+        return `Antigravity는 ${here}의 Antigravity CLI 로그인을 사용해요`;
+      case "pt-BR":
+        return `O Antigravity usa o login do Antigravity CLI em ${here}`;
+      case "ru":
+        return `Antigravity использует вход Antigravity CLI на ${here}`;
+      case "vi":
+        return `Antigravity dùng đăng nhập của Antigravity CLI trên ${here}`;
+      case "zh-Hans":
+        return `Antigravity 使用 ${here} 上 Antigravity CLI 的登录`;
+      case "zh-Hant":
+        return `Antigravity 使用 ${here} 上 Antigravity CLI 的登入`;
+      case "en-XA":
+        return `[Åñţîĝŕáṽîţý ûšéš Åñţîĝŕáṽîţý ÇĻÎ'š šîĝñ-îñ öñ ${here} ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Antigravity uses Antigravity CLI's sign-in on ‬${here}`;
+    }
+    return `Antigravity uses Antigravity CLI's sign-in on ${here}`;
   }
   function accountsConnectAntigravityLoginThere() {
     switch (currentLanguage()) {
@@ -18746,6 +18816,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Use ${name} ${on}`;
   }
+  function accountsPanelPlace(input2) {
+    const number2 = input2.number;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحساب ${number2}`;
+      case "de":
+        return `Konto ${number2}`;
+      case "es":
+        return `Cuenta ${number2}`;
+      case "fr":
+        return `Compte ${number2}`;
+      case "ja":
+        return `アカウント ${number2}`;
+      case "ko":
+        return `계정 ${number2}`;
+      case "pt-BR":
+        return `Conta ${number2}`;
+      case "ru":
+        return `Аккаунт ${number2}`;
+      case "vi":
+        return `Tài khoản ${number2}`;
+      case "zh-Hans":
+        return `账户 ${number2}`;
+      case "zh-Hant":
+        return `帳號 ${number2}`;
+      case "en-XA":
+        return `[Åççöûñţ ${number2} ~~~]`;
+      case "ar-XB":
+        return `‮Account ‬${number2}`;
+    }
+    return `Account ${number2}`;
+  }
   function accountsQuotaOpenCodeGoNoPlan() {
     switch (currentLanguage()) {
       case "ar":
@@ -19604,6 +19706,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Codex is not signed in to ‬${account}‮ yet, so Use saved resets on their own stays off. Turn it on from the account's row in Settings to sign Codex in.‬`;
     }
     return `Codex is not signed in to ${account} yet, so Use saved resets on their own stays off. Turn it on from the account's row in Settings to sign Codex in.`;
+  }
+  function activityMadeAPicture() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صنع صورة`;
+      case "de":
+        return `Bild erstellt`;
+      case "es":
+        return `Creó una imagen`;
+      case "fr":
+        return `A créé une image`;
+      case "ja":
+        return `画像を作成`;
+      case "ko":
+        return `그림을 만듦`;
+      case "pt-BR":
+        return `Criou uma imagem`;
+      case "ru":
+        return `Создал изображение`;
+      case "vi":
+        return `Đã tạo hình ảnh`;
+      case "zh-Hans":
+        return `生成了图片`;
+      case "zh-Hant":
+        return `生成了圖片`;
+      case "en-XA":
+        return `[Ṁáðé á þîçţûŕé ~~~~~]`;
+      case "ar-XB":
+        return `‮Made a picture‬`;
+    }
+    return `Made a picture`;
+  }
+  function activityMadePicture(input2) {
+    const path = input2.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `صنع صورة: ${path}`;
+      case "de":
+        return `Bild erstellt: ${path}`;
+      case "es":
+        return `Creó una imagen: ${path}`;
+      case "fr":
+        return `A créé une image : ${path}`;
+      case "ja":
+        return `画像を作成：${path}`;
+      case "ko":
+        return `그림을 만듦: ${path}`;
+      case "pt-BR":
+        return `Criou uma imagem: ${path}`;
+      case "ru":
+        return `Создал изображение: ${path}`;
+      case "vi":
+        return `Đã tạo hình ảnh: ${path}`;
+      case "zh-Hans":
+        return `生成了图片：${path}`;
+      case "zh-Hant":
+        return `生成了圖片：${path}`;
+      case "en-XA":
+        return `[Ṁáðé á þîçţûŕé: ${path} ~~~~~~]`;
+      case "ar-XB":
+        return `‮Made a picture: ‬${path}`;
+    }
+    return `Made a picture: ${path}`;
   }
   function activitySearchedWebWith(input2) {
     const query = input2.query;
@@ -22143,6 +22308,226 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} to answer`;
     }
   }
+  function cardAntigravityAgySignInBody(input2) {
+    const account = input2.account;
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلبت Google أن يستخدم Infinitary تسجيل الدخول الذي يحتفظ به Antigravity CLI لنفسه. يعمل ${account} الآن بهذا التسجيل، وحذف Infinitary تسجيلات دخول Antigravity التي كان قد حفظها.`;
+      case "de":
+        return `Google hat gebeten, dass Infinitary die Anmeldung nutzt, die Antigravity CLI für sich selbst speichert. ${account} läuft jetzt mit dieser Anmeldung, und Infinitary hat die Antigravity-Anmeldungen gelöscht, die es gespeichert hatte.`;
+      case "es":
+        return `Google pidió que Infinitary use el inicio de sesión que Antigravity CLI guarda para sí mismo. ${account} ahora funciona con ese inicio de sesión, e Infinitary borró los inicios de sesión de Antigravity que había guardado.`;
+      case "fr":
+        return `Google a demandé qu’Infinitary utilise la connexion qu’Antigravity CLI garde pour lui-même. ${account} fonctionne désormais avec cette connexion, et Infinitary a supprimé les connexions Antigravity qu’il avait enregistrées.`;
+      case "ja":
+        return `Google から、Infinitary は Antigravity CLI が自分で保持するサインインを使うよう求められました。${account} はそのサインインで動くようになり、Infinitary は保存していた Antigravity のサインインを削除しました。`;
+      case "ko":
+        return `Google이 Infinitary가 Antigravity CLI가 직접 보관하는 로그인을 사용하도록 요청했어요. 이제 ${account}은(는) 그 로그인으로 실행되고, Infinitary는 저장해 두었던 Antigravity 로그인을 삭제했어요.`;
+      case "pt-BR":
+        return `O Google pediu que o Infinitary use o login que o Antigravity CLI guarda para si. ${account} agora funciona com esse login, e o Infinitary apagou os logins do Antigravity que tinha salvado.`;
+      case "ru":
+        return `Google попросил, чтобы Infinitary использовал вход, который Antigravity CLI хранит сам. Аккаунт ${account} теперь работает на этом входе, а Infinitary удалил сохранённые им входы в Antigravity.`;
+      case "vi":
+        return `Google đã yêu cầu Infinitary dùng đăng nhập mà Antigravity CLI tự giữ. ${account} giờ chạy trên đăng nhập đó, và Infinitary đã xóa các đăng nhập Antigravity mà nó từng lưu.`;
+      case "zh-Hans":
+        return `Google 要求 Infinitary 使用 Antigravity CLI 自己保存的登录。${account} 现在使用该登录运行，Infinitary 已删除它之前保存的 Antigravity 登录。`;
+      case "zh-Hant":
+        return `Google 要求 Infinitary 使用 Antigravity CLI 自己保存的登入。${account} 現在使用該登入執行，Infinitary 已刪除它先前儲存的 Antigravity 登入。`;
+      case "en-XA":
+        return `[Ĝööĝļé ášķéð ţĥáţ Îñƒîñîţáŕý ûšé ţĥé šîĝñ-îñ Åñţîĝŕáṽîţý ÇĻÎ ķééþš ƒöŕ îţšéļƒ. ${account} ñöŵ ŕûñš öñ ţĥáţ šîĝñ-îñ, áñð Îñƒîñîţáŕý ðéļéţéð ţĥé Åñţîĝŕáṽîţý šîĝñ-îñš îţ ĥáð šáṽéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Google asked that Infinitary use the sign-in Antigravity CLI keeps for itself. ‬${account}‮ now runs on that sign-in, and Infinitary deleted the Antigravity sign-ins it had saved.‬`;
+    }
+    return `Google asked that Infinitary use the sign-in Antigravity CLI keeps for itself. ${account} now runs on that sign-in, and Infinitary deleted the Antigravity sign-ins it had saved.`;
+  }
+  function cardAntigravityAgySignInBodyThere(input2) {
+    const account = input2.account;
+    const where = input2.where;
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلبت Google أن يستخدم Infinitary تسجيل الدخول الذي يحتفظ به Antigravity CLI لنفسه. يعمل ${account} ${where} الآن بتسجيل دخول Antigravity CLI على ذلك الحاسوب، وحذف Infinitary تسجيلات دخول Antigravity التي كان قد حفظها هناك.`;
+      case "de":
+        return `Google hat gebeten, dass Infinitary die Anmeldung nutzt, die Antigravity CLI für sich selbst speichert. ${account} ${where} läuft jetzt mit der Antigravity-CLI-Anmeldung dieses Computers, und Infinitary hat die Antigravity-Anmeldungen gelöscht, die es dort gespeichert hatte.`;
+      case "es":
+        return `Google pidió que Infinitary use el inicio de sesión que Antigravity CLI guarda para sí mismo. ${account} ${where} ahora funciona con el inicio de sesión de Antigravity CLI de esa computadora, e Infinitary borró los inicios de sesión de Antigravity que había guardado allí.`;
+      case "fr":
+        return `Google a demandé qu’Infinitary utilise la connexion qu’Antigravity CLI garde pour lui-même. ${account} ${where} fonctionne désormais avec la connexion Antigravity CLI de cet ordinateur, et Infinitary a supprimé les connexions Antigravity qu’il y avait enregistrées.`;
+      case "ja":
+        return `Google から、Infinitary は Antigravity CLI が自分で保持するサインインを使うよう求められました。${where}の ${account} はそのコンピュータの Antigravity CLI のサインインで動くようになり、Infinitary はそこに保存していた Antigravity のサインインを削除しました。`;
+      case "ko":
+        return `Google이 Infinitary가 Antigravity CLI가 직접 보관하는 로그인을 사용하도록 요청했어요. 이제 ${where}의 ${account}은(는) 그 컴퓨터의 Antigravity CLI 로그인으로 실행되고, Infinitary는 그곳에 저장해 두었던 Antigravity 로그인을 삭제했어요.`;
+      case "pt-BR":
+        return `O Google pediu que o Infinitary use o login que o Antigravity CLI guarda para si. ${account} ${where} agora funciona com o login do Antigravity CLI desse computador, e o Infinitary apagou os logins do Antigravity que tinha salvado lá.`;
+      case "ru":
+        return `Google попросил, чтобы Infinitary использовал вход, который Antigravity CLI хранит сам. Аккаунт ${account} ${where} теперь работает на входе Antigravity CLI того компьютера, а Infinitary удалил сохранённые там входы в Antigravity.`;
+      case "vi":
+        return `Google đã yêu cầu Infinitary dùng đăng nhập mà Antigravity CLI tự giữ. ${account} ${where} giờ chạy trên đăng nhập Antigravity CLI của máy tính đó, và Infinitary đã xóa các đăng nhập Antigravity mà nó từng lưu ở đó.`;
+      case "zh-Hans":
+        return `Google 要求 Infinitary 使用 Antigravity CLI 自己保存的登录。${where}的 ${account} 现在使用那台电脑上 Antigravity CLI 的登录运行，Infinitary 已删除之前在那里保存的 Antigravity 登录。`;
+      case "zh-Hant":
+        return `Google 要求 Infinitary 使用 Antigravity CLI 自己保存的登入。${where}的 ${account} 現在使用那台電腦上 Antigravity CLI 的登入執行，Infinitary 已刪除先前在那裡儲存的 Antigravity 登入。`;
+      case "en-XA":
+        return `[Ĝööĝļé ášķéð ţĥáţ Îñƒîñîţáŕý ûšé ţĥé šîĝñ-îñ Åñţîĝŕáṽîţý ÇĻÎ ķééþš ƒöŕ îţšéļƒ. ${account} ${where} ñöŵ ŕûñš öñ ţĥáţ çöɱþûţéŕ'š Åñţîĝŕáṽîţý ÇĻÎ šîĝñ-îñ, áñð Îñƒîñîţáŕý ðéļéţéð ţĥé Åñţîĝŕáṽîţý šîĝñ-îñš îţ ĥáð šáṽéð ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Google asked that Infinitary use the sign-in Antigravity CLI keeps for itself. ‬${account}‮ ‬${where}‮ now runs on that computer's Antigravity CLI sign-in, and Infinitary deleted the Antigravity sign-ins it had saved there.‬`;
+    }
+    return `Google asked that Infinitary use the sign-in Antigravity CLI keeps for itself. ${account} ${where} now runs on that computer's Antigravity CLI sign-in, and Infinitary deleted the Antigravity sign-ins it had saved there.`;
+  }
+  function cardAntigravityAgySignInCheck() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إذا لم يكن Antigravity CLI مسجَّل الدخول، فإن زر تسجيل الدخول في صف الحساب في الإعدادات يبدأ تسجيل دخوله الخاص.`;
+      case "de":
+        return `Ist Antigravity CLI nicht angemeldet, startet Anmelden in der Zeile des Kontos in den Einstellungen dessen eigene Anmeldung.`;
+      case "es":
+        return `Si Antigravity CLI no ha iniciado sesión, Iniciar sesión en la fila de la cuenta en Ajustes inicia su propio inicio de sesión.`;
+      case "fr":
+        return `Si Antigravity CLI n’est pas connecté, Se connecter sur la ligne du compte dans les Réglages lance sa propre connexion.`;
+      case "ja":
+        return `Antigravity CLI がサインインしていない場合は、設定のアカウントの行にあるサインインで Antigravity CLI 自身のサインインが始まります。`;
+      case "ko":
+        return `Antigravity CLI가 로그인되어 있지 않으면, 설정의 계정 행에서 로그인을 누르면 Antigravity CLI 자체 로그인이 시작돼요.`;
+      case "pt-BR":
+        return `Se o Antigravity CLI não estiver com login, Fazer login na linha da conta nas Configurações inicia o próprio login dele.`;
+      case "ru":
+        return `Если в Antigravity CLI не выполнен вход, кнопка «Войти» в строке аккаунта в Настройках запускает его собственный вход.`;
+      case "vi":
+        return `Nếu Antigravity CLI chưa đăng nhập, nút Đăng nhập trên hàng của tài khoản trong Cài đặt sẽ bắt đầu đăng nhập riêng của nó.`;
+      case "zh-Hans":
+        return `如果 Antigravity CLI 未登录，在设置中该账户那一行点登录，会启动它自己的登录。`;
+      case "zh-Hant":
+        return `如果 Antigravity CLI 未登入，在設定中該帳號那一列點登入，會啟動它自己的登入。`;
+      case "en-XA":
+        return `[Îƒ Åñţîĝŕáṽîţý ÇĻÎ îš ñöţ šîĝñéð îñ, Šîĝñ îñ öñ ţĥé áççöûñţ'š ŕöŵ îñ Šéţţîñĝš šţáŕţš îţš öŵñ šîĝñ-îñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮If Antigravity CLI is not signed in, Sign in on the account's row in Settings starts its own sign-in.‬`;
+    }
+    return `If Antigravity CLI is not signed in, Sign in on the account's row in Settings starts its own sign-in.`;
+  }
+  function cardAntigravityAgySignInOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح الإعدادات`;
+      case "de":
+        return `Einstellungen öffnen`;
+      case "es":
+        return `Abrir ajustes`;
+      case "fr":
+        return `Ouvrir les réglages`;
+      case "ja":
+        return `設定を開く`;
+      case "ko":
+        return `설정 열기`;
+      case "pt-BR":
+        return `Abrir configurações`;
+      case "ru":
+        return `Открыть настройки`;
+      case "vi":
+        return `Mở Cài đặt`;
+      case "zh-Hans":
+        return `打开设置`;
+      case "zh-Hant":
+        return `開啟設定`;
+      case "en-XA":
+        return `[Öþéñ šéţţîñĝš ~~~~~]`;
+      case "ar-XB":
+        return `‮Open settings‬`;
+    }
+    return `Open settings`;
+  }
+  function cardAntigravityAgySignInRemoved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أصبح كل حاسوب يشغّل حساب Antigravity واحدًا، لذا أزال Infinitary الحسابات الأخرى على هذا الحاسوب.`;
+      case "de":
+        return `Jeder Computer nutzt jetzt ein Antigravity-Konto, daher hat Infinitary die anderen auf diesem Computer entfernt.`;
+      case "es":
+        return `Ahora cada computadora usa una sola cuenta de Antigravity, así que Infinitary quitó las demás en esta computadora.`;
+      case "fr":
+        return `Chaque ordinateur utilise désormais un seul compte Antigravity, donc Infinitary a retiré les autres sur cet ordinateur.`;
+      case "ja":
+        return `各コンピュータで使う Antigravity アカウントは 1 つになったため、Infinitary はこのコンピュータのほかのアカウントを削除しました。`;
+      case "ko":
+        return `이제 컴퓨터마다 Antigravity 계정 하나만 사용하므로, Infinitary가 이 컴퓨터의 다른 계정을 제거했어요.`;
+      case "pt-BR":
+        return `Agora cada computador usa uma única conta do Antigravity, então o Infinitary removeu as outras neste computador.`;
+      case "ru":
+        return `Теперь на каждом компьютере работает один аккаунт Antigravity, поэтому Infinitary удалил остальные на этом компьютере.`;
+      case "vi":
+        return `Giờ mỗi máy tính chỉ chạy một tài khoản Antigravity, nên Infinitary đã gỡ các tài khoản khác trên máy tính này.`;
+      case "zh-Hans":
+        return `现在每台电脑只运行一个 Antigravity 账户，所以 Infinitary 移除了这台电脑上的其他账户。`;
+      case "zh-Hant":
+        return `現在每台電腦只執行一個 Antigravity 帳號，所以 Infinitary 移除了這台電腦上的其他帳號。`;
+      case "en-XA":
+        return `[Éáçĥ çöɱþûţéŕ ñöŵ ŕûñš öñé Åñţîĝŕáṽîţý áççöûñţ, šö Îñƒîñîţáŕý ŕéɱöṽéð ţĥé öţĥéŕš öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each computer now runs one Antigravity account, so Infinitary removed the others on this computer.‬`;
+    }
+    return `Each computer now runs one Antigravity account, so Infinitary removed the others on this computer.`;
+  }
+  function cardAntigravityAgySignInRemovedThere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أصبح كل حاسوب يشغّل حساب Antigravity واحدًا، لذا أزال Infinitary الحسابات الأخرى على ذلك الحاسوب.`;
+      case "de":
+        return `Jeder Computer nutzt jetzt ein Antigravity-Konto, daher hat Infinitary die anderen auf diesem Computer entfernt.`;
+      case "es":
+        return `Ahora cada computadora usa una sola cuenta de Antigravity, así que Infinitary quitó las demás en esa computadora.`;
+      case "fr":
+        return `Chaque ordinateur utilise désormais un seul compte Antigravity, donc Infinitary a retiré les autres sur cet ordinateur-là.`;
+      case "ja":
+        return `各コンピュータで使う Antigravity アカウントは 1 つになったため、Infinitary はそのコンピュータのほかのアカウントを削除しました。`;
+      case "ko":
+        return `이제 컴퓨터마다 Antigravity 계정 하나만 사용하므로, Infinitary가 그 컴퓨터의 다른 계정을 제거했어요.`;
+      case "pt-BR":
+        return `Agora cada computador usa uma única conta do Antigravity, então o Infinitary removeu as outras nesse computador.`;
+      case "ru":
+        return `Теперь на каждом компьютере работает один аккаунт Antigravity, поэтому Infinitary удалил остальные на том компьютере.`;
+      case "vi":
+        return `Giờ mỗi máy tính chỉ chạy một tài khoản Antigravity, nên Infinitary đã gỡ các tài khoản khác trên máy tính đó.`;
+      case "zh-Hans":
+        return `现在每台电脑只运行一个 Antigravity 账户，所以 Infinitary 移除了那台电脑上的其他账户。`;
+      case "zh-Hant":
+        return `現在每台電腦只執行一個 Antigravity 帳號，所以 Infinitary 移除了那台電腦上的其他帳號。`;
+      case "en-XA":
+        return `[Éáçĥ çöɱþûţéŕ ñöŵ ŕûñš öñé Åñţîĝŕáṽîţý áççöûñţ, šö Îñƒîñîţáŕý ŕéɱöṽéð ţĥé öţĥéŕš öñ ţĥáţ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each computer now runs one Antigravity account, so Infinitary removed the others on that computer.‬`;
+    }
+    return `Each computer now runs one Antigravity account, so Infinitary removed the others on that computer.`;
+  }
+  function cardAntigravityAgySignInTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أصبح Antigravity يستخدم تسجيل الدخول الخاص بـ Antigravity CLI`;
+      case "de":
+        return `Antigravity nutzt jetzt die eigene Anmeldung von Antigravity CLI`;
+      case "es":
+        return `Antigravity ahora usa el propio inicio de sesión de Antigravity CLI`;
+      case "fr":
+        return `Antigravity utilise désormais la connexion propre d’Antigravity CLI`;
+      case "ja":
+        return `Antigravity は Antigravity CLI 自身のサインインを使うようになりました`;
+      case "ko":
+        return `이제 Antigravity는 Antigravity CLI 자체 로그인을 사용해요`;
+      case "pt-BR":
+        return `O Antigravity agora usa o próprio login do Antigravity CLI`;
+      case "ru":
+        return `Теперь Antigravity использует собственный вход Antigravity CLI`;
+      case "vi":
+        return `Antigravity giờ dùng đăng nhập riêng của Antigravity CLI`;
+      case "zh-Hans":
+        return `Antigravity 现在使用 Antigravity CLI 自己的登录`;
+      case "zh-Hant":
+        return `Antigravity 現在使用 Antigravity CLI 自己的登入`;
+      case "en-XA":
+        return `[Åñţîĝŕáṽîţý ñöŵ ûšéš Åñţîĝŕáṽîţý ÇĻÎ'š öŵñ šîĝñ-îñ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Antigravity now uses Antigravity CLI's own sign-in‬`;
+    }
+    return `Antigravity now uses Antigravity CLI's own sign-in`;
+  }
   function cardAntigravityOwnFolderBody(input2) {
     const account = input2.account;
     switch (currentLanguage()) {
@@ -24125,6 +24510,228 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Forward`;
   }
+  function cardBrowserFullOpen(input2) {
+    formatNumber(input2.count);
+    const number2 = input2.number;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.`;
+          case "one":
+            return `يوجد بالفعل متصفح مهمة واحد مفتوح على الحاسوب الذي يشغّل هذه المهمة. أوقفه ثم افتح هذا المتصفح مرة أخرى.`;
+          case "two":
+            return `يوجد بالفعل متصفحا مهام مفتوحان على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدهما ثم افتح هذا المتصفح مرة أخرى.`;
+          case "few":
+            return `يوجد بالفعل ${number2} متصفحات مهام مفتوحة على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.`;
+          case "many":
+            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.`;
+          default:
+            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Ein Aufgabenbrowser ist bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe ihn und öffne diesen dann erneut.`;
+          default:
+            return `${number2} Aufgabenbrowser sind bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe einen und öffne diesen dann erneut.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Ya hay un navegador de tarea abierto en la computadora que ejecuta esta tarea. Detenlo y vuelve a abrir este.`;
+          case "many":
+            return `Ya hay ${number2} navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a abrir este.`;
+          default:
+            return `Ya hay ${number2} navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a abrir este.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Un navigateur de tâche est déjà ouvert sur l’ordinateur qui exécute cette tâche. Arrêtez-le, puis rouvrez celui-ci.`;
+          case "many":
+            return `${number2} navigateurs de tâche sont déjà ouverts sur l’ordinateur qui exécute cette tâche. Arrêtez-en un, puis rouvrez celui-ci.`;
+          default:
+            return `${number2} navigateurs de tâche sont déjà ouverts sur l’ordinateur qui exécute cette tâche. Arrêtez-en un, puis rouvrez celui-ci.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `このタスクを実行しているコンピューターでは、タスクのブラウザーがすでに${number2}個開いています。1つを停止してから、もう一度開いてください。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `이 작업을 실행하는 컴퓨터에 작업 브라우저가 이미 ${number2}개 열려 있어요. 하나를 중지한 뒤 다시 열어 주세요.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Já há um navegador de tarefa aberto no computador que executa esta tarefa. Pare-o e abra este de novo.`;
+          case "many":
+            return `Já há ${number2} navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e abra este de novo.`;
+          default:
+            return `Já há ${number2} navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e abra este de novo.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${number2} браузер задачи уже открыт на компьютере, где выполняется эта задача. Остановите его и снова откройте этот.`;
+          case "few":
+            return `${number2} браузера задач уже открыты на компьютере, где выполняется эта задача. Остановите один и снова откройте этот.`;
+          case "many":
+            return `${number2} браузеров задач уже открыто на компьютере, где выполняется эта задача. Остановите один и снова откройте этот.`;
+          default:
+            return `${number2} браузеров задач уже открыто на компьютере, где выполняется эта задача. Остановите один и снова откройте этот.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Đã có ${number2} trình duyệt tác vụ đang mở trên máy tính chạy tác vụ này. Hãy dừng một trình duyệt rồi mở lại trình duyệt này.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `运行此任务的电脑上已经打开了 ${number2} 个任务浏览器。请先停止一个，再重新打开。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `執行這項任務的電腦上已經開啟了 ${number2} 個任務瀏覽器。請先停止一個，再重新開啟。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Öñé ţášķ ƀŕöŵšéŕ îš áļŕéáðý öþéñ öñ ţĥîš çöɱþûţéŕ. Šţöþ îţ, ţĥéñ öþéñ ţĥîš áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[${number2} ţášķ ƀŕöŵšéŕš áŕé áļŕéáðý öþéñ öñ ţĥîš çöɱþûţéŕ. Šţöþ öñé, ţĥéñ öþéñ ţĥîš áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮One task browser is already open on this computer. Stop it, then open this again.‬`;
+          default:
+            return `${number2}‮ task browsers are already open on this computer. Stop one, then open this again.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `One task browser is already open on this computer. Stop it, then open this again.`;
+      default:
+        return `${number2} task browsers are already open on this computer. Stop one, then open this again.`;
+    }
+  }
+  function cardBrowserFullPress(input2) {
+    formatNumber(input2.count);
+    const number2 = input2.number;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم اضغط الزر مرة أخرى.`;
+          case "one":
+            return `يوجد بالفعل متصفح مهمة واحد مفتوح على الحاسوب الذي يشغّل هذه المهمة. أوقفه ثم اضغط الزر مرة أخرى.`;
+          case "two":
+            return `يوجد بالفعل متصفحا مهام مفتوحان على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدهما ثم اضغط الزر مرة أخرى.`;
+          case "few":
+            return `يوجد بالفعل ${number2} متصفحات مهام مفتوحة على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم اضغط الزر مرة أخرى.`;
+          case "many":
+            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم اضغط الزر مرة أخرى.`;
+          default:
+            return `يوجد بالفعل ${number2} متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم اضغط الزر مرة أخرى.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Ein Aufgabenbrowser ist bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe ihn und drücke dann die Schaltfläche erneut.`;
+          default:
+            return `${number2} Aufgabenbrowser sind bereits auf dem Computer geöffnet, auf dem diese Aufgabe läuft. Stoppe einen und drücke dann die Schaltfläche erneut.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Ya hay un navegador de tarea abierto en la computadora que ejecuta esta tarea. Detenlo y vuelve a pulsar el botón.`;
+          case "many":
+            return `Ya hay ${number2} navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a pulsar el botón.`;
+          default:
+            return `Ya hay ${number2} navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a pulsar el botón.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Un navigateur de tâche est déjà ouvert sur l’ordinateur qui exécute cette tâche. Arrêtez-le, puis appuyez de nouveau sur le bouton.`;
+          case "many":
+            return `${number2} navigateurs de tâche sont déjà ouverts sur l’ordinateur qui exécute cette tâche. Arrêtez-en un, puis appuyez de nouveau sur le bouton.`;
+          default:
+            return `${number2} navigateurs de tâche sont déjà ouverts sur l’ordinateur qui exécute cette tâche. Arrêtez-en un, puis appuyez de nouveau sur le bouton.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `このタスクを実行しているコンピューターでは、タスクのブラウザーがすでに${number2}個開いています。1つを停止してから、もう一度ボタンを押してください。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `이 작업을 실행하는 컴퓨터에 작업 브라우저가 이미 ${number2}개 열려 있어요. 하나를 중지한 뒤 버튼을 다시 눌러 주세요.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Já há um navegador de tarefa aberto no computador que executa esta tarefa. Pare-o e pressione o botão de novo.`;
+          case "many":
+            return `Já há ${number2} navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e pressione o botão de novo.`;
+          default:
+            return `Já há ${number2} navegadores de tarefa abertos no computador que executa esta tarefa. Pare um e pressione o botão de novo.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${number2} браузер задачи уже открыт на компьютере, где выполняется эта задача. Остановите его и снова нажмите кнопку.`;
+          case "few":
+            return `${number2} браузера задач уже открыты на компьютере, где выполняется эта задача. Остановите один и снова нажмите кнопку.`;
+          case "many":
+            return `${number2} браузеров задач уже открыто на компьютере, где выполняется эта задача. Остановите один и снова нажмите кнопку.`;
+          default:
+            return `${number2} браузеров задач уже открыто на компьютере, где выполняется эта задача. Остановите один и снова нажмите кнопку.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Đã có ${number2} trình duyệt tác vụ đang mở trên máy tính chạy tác vụ này. Hãy dừng một trình duyệt rồi bấm nút lại.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `运行此任务的电脑上已经打开了 ${number2} 个任务浏览器。请先停止一个，再按一次按钮。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `執行這項任務的電腦上已經開啟了 ${number2} 個任務瀏覽器。請先停止一個，再按一次按鈕。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Öñé ţášķ ƀŕöŵšéŕ îš áļŕéáðý öþéñ öñ ţĥîš çöɱþûţéŕ. Šţöþ îţ, ţĥéñ þŕéšš ţĥé ƀûţţöñ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[${number2} ţášķ ƀŕöŵšéŕš áŕé áļŕéáðý öþéñ öñ ţĥîš çöɱþûţéŕ. Šţöþ öñé, ţĥéñ þŕéšš ţĥé ƀûţţöñ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮One task browser is already open on this computer. Stop it, then press the button again.‬`;
+          default:
+            return `${number2}‮ task browsers are already open on this computer. Stop one, then press the button again.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `One task browser is already open on this computer. Stop it, then press the button again.`;
+      default:
+        return `${number2} task browsers are already open on this computer. Stop one, then press the button again.`;
+    }
+  }
   function cardBrowserHandFailed(input2) {
     const place = input2.place;
     switch (currentLanguage()) {
@@ -24312,6 +24919,502 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Not secure‬`;
     }
     return `Not secure`;
+  }
+  function cardBrowserNumber1() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `واحد`;
+      case "de":
+        return `Ein`;
+      case "es":
+        return `uno`;
+      case "fr":
+        return `Un`;
+      case "ja":
+        return `1`;
+      case "ko":
+        return `1`;
+      case "pt-BR":
+        return `um`;
+      case "ru":
+        return `Один`;
+      case "vi":
+        return `một`;
+      case "zh-Hans":
+        return `1`;
+      case "zh-Hant":
+        return `1`;
+      case "en-XA":
+        return `[Öñé ~]`;
+      case "ar-XB":
+        return `‮One‬`;
+    }
+    return `One`;
+  }
+  function cardBrowserNumber10() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عشرة`;
+      case "de":
+        return `Zehn`;
+      case "es":
+        return `diez`;
+      case "fr":
+        return `Dix`;
+      case "ja":
+        return `10`;
+      case "ko":
+        return `10`;
+      case "pt-BR":
+        return `dez`;
+      case "ru":
+        return `Десять`;
+      case "vi":
+        return `mười`;
+      case "zh-Hans":
+        return `10`;
+      case "zh-Hant":
+        return `10`;
+      case "en-XA":
+        return `[Ţéñ ~]`;
+      case "ar-XB":
+        return `‮Ten‬`;
+    }
+    return `Ten`;
+  }
+  function cardBrowserNumber11() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أحد عشر`;
+      case "de":
+        return `Elf`;
+      case "es":
+        return `once`;
+      case "fr":
+        return `Onze`;
+      case "ja":
+        return `11`;
+      case "ko":
+        return `11`;
+      case "pt-BR":
+        return `onze`;
+      case "ru":
+        return `Одиннадцать`;
+      case "vi":
+        return `mười một`;
+      case "zh-Hans":
+        return `11`;
+      case "zh-Hant":
+        return `11`;
+      case "en-XA":
+        return `[Éļéṽéñ ~~]`;
+      case "ar-XB":
+        return `‮Eleven‬`;
+    }
+    return `Eleven`;
+  }
+  function cardBrowserNumber12() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اثنا عشر`;
+      case "de":
+        return `Zwölf`;
+      case "es":
+        return `doce`;
+      case "fr":
+        return `Douze`;
+      case "ja":
+        return `12`;
+      case "ko":
+        return `12`;
+      case "pt-BR":
+        return `doze`;
+      case "ru":
+        return `Двенадцать`;
+      case "vi":
+        return `mười hai`;
+      case "zh-Hans":
+        return `12`;
+      case "zh-Hant":
+        return `12`;
+      case "en-XA":
+        return `[Ţŵéļṽé ~~]`;
+      case "ar-XB":
+        return `‮Twelve‬`;
+    }
+    return `Twelve`;
+  }
+  function cardBrowserNumber13() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ثلاثة عشر`;
+      case "de":
+        return `Dreizehn`;
+      case "es":
+        return `trece`;
+      case "fr":
+        return `Treize`;
+      case "ja":
+        return `13`;
+      case "ko":
+        return `13`;
+      case "pt-BR":
+        return `treze`;
+      case "ru":
+        return `Тринадцать`;
+      case "vi":
+        return `mười ba`;
+      case "zh-Hans":
+        return `13`;
+      case "zh-Hant":
+        return `13`;
+      case "en-XA":
+        return `[Ţĥîŕţééñ ~~~]`;
+      case "ar-XB":
+        return `‮Thirteen‬`;
+    }
+    return `Thirteen`;
+  }
+  function cardBrowserNumber14() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أربعة عشر`;
+      case "de":
+        return `Vierzehn`;
+      case "es":
+        return `catorce`;
+      case "fr":
+        return `Quatorze`;
+      case "ja":
+        return `14`;
+      case "ko":
+        return `14`;
+      case "pt-BR":
+        return `catorze`;
+      case "ru":
+        return `Четырнадцать`;
+      case "vi":
+        return `mười bốn`;
+      case "zh-Hans":
+        return `14`;
+      case "zh-Hant":
+        return `14`;
+      case "en-XA":
+        return `[Ƒöûŕţééñ ~~~]`;
+      case "ar-XB":
+        return `‮Fourteen‬`;
+    }
+    return `Fourteen`;
+  }
+  function cardBrowserNumber15() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خمسة عشر`;
+      case "de":
+        return `Fünfzehn`;
+      case "es":
+        return `quince`;
+      case "fr":
+        return `Quinze`;
+      case "ja":
+        return `15`;
+      case "ko":
+        return `15`;
+      case "pt-BR":
+        return `quinze`;
+      case "ru":
+        return `Пятнадцать`;
+      case "vi":
+        return `mười lăm`;
+      case "zh-Hans":
+        return `15`;
+      case "zh-Hant":
+        return `15`;
+      case "en-XA":
+        return `[Ƒîƒţééñ ~~~]`;
+      case "ar-XB":
+        return `‮Fifteen‬`;
+    }
+    return `Fifteen`;
+  }
+  function cardBrowserNumber16() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ستة عشر`;
+      case "de":
+        return `Sechzehn`;
+      case "es":
+        return `dieciséis`;
+      case "fr":
+        return `Seize`;
+      case "ja":
+        return `16`;
+      case "ko":
+        return `16`;
+      case "pt-BR":
+        return `dezesseis`;
+      case "ru":
+        return `Шестнадцать`;
+      case "vi":
+        return `mười sáu`;
+      case "zh-Hans":
+        return `16`;
+      case "zh-Hant":
+        return `16`;
+      case "en-XA":
+        return `[Šîẋţééñ ~~~]`;
+      case "ar-XB":
+        return `‮Sixteen‬`;
+    }
+    return `Sixteen`;
+  }
+  function cardBrowserNumber2() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اثنان`;
+      case "de":
+        return `Zwei`;
+      case "es":
+        return `dos`;
+      case "fr":
+        return `Deux`;
+      case "ja":
+        return `2`;
+      case "ko":
+        return `2`;
+      case "pt-BR":
+        return `dois`;
+      case "ru":
+        return `Два`;
+      case "vi":
+        return `hai`;
+      case "zh-Hans":
+        return `2`;
+      case "zh-Hant":
+        return `2`;
+      case "en-XA":
+        return `[Ţŵö ~]`;
+      case "ar-XB":
+        return `‮Two‬`;
+    }
+    return `Two`;
+  }
+  function cardBrowserNumber3() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ثلاثة`;
+      case "de":
+        return `Drei`;
+      case "es":
+        return `tres`;
+      case "fr":
+        return `Trois`;
+      case "ja":
+        return `3`;
+      case "ko":
+        return `3`;
+      case "pt-BR":
+        return `três`;
+      case "ru":
+        return `Три`;
+      case "vi":
+        return `ba`;
+      case "zh-Hans":
+        return `3`;
+      case "zh-Hant":
+        return `3`;
+      case "en-XA":
+        return `[Ţĥŕéé ~~]`;
+      case "ar-XB":
+        return `‮Three‬`;
+    }
+    return `Three`;
+  }
+  function cardBrowserNumber4() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أربعة`;
+      case "de":
+        return `Vier`;
+      case "es":
+        return `cuatro`;
+      case "fr":
+        return `Quatre`;
+      case "ja":
+        return `4`;
+      case "ko":
+        return `4`;
+      case "pt-BR":
+        return `quatro`;
+      case "ru":
+        return `Четыре`;
+      case "vi":
+        return `bốn`;
+      case "zh-Hans":
+        return `4`;
+      case "zh-Hant":
+        return `4`;
+      case "en-XA":
+        return `[Ƒöûŕ ~~]`;
+      case "ar-XB":
+        return `‮Four‬`;
+    }
+    return `Four`;
+  }
+  function cardBrowserNumber5() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خمسة`;
+      case "de":
+        return `Fünf`;
+      case "es":
+        return `cinco`;
+      case "fr":
+        return `Cinq`;
+      case "ja":
+        return `5`;
+      case "ko":
+        return `5`;
+      case "pt-BR":
+        return `cinco`;
+      case "ru":
+        return `Пять`;
+      case "vi":
+        return `năm`;
+      case "zh-Hans":
+        return `5`;
+      case "zh-Hant":
+        return `5`;
+      case "en-XA":
+        return `[Ƒîṽé ~~]`;
+      case "ar-XB":
+        return `‮Five‬`;
+    }
+    return `Five`;
+  }
+  function cardBrowserNumber6() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ستة`;
+      case "de":
+        return `Sechs`;
+      case "es":
+        return `seis`;
+      case "fr":
+        return `Six`;
+      case "ja":
+        return `6`;
+      case "ko":
+        return `6`;
+      case "pt-BR":
+        return `seis`;
+      case "ru":
+        return `Шесть`;
+      case "vi":
+        return `sáu`;
+      case "zh-Hans":
+        return `6`;
+      case "zh-Hant":
+        return `6`;
+      case "en-XA":
+        return `[Šîẋ ~]`;
+      case "ar-XB":
+        return `‮Six‬`;
+    }
+    return `Six`;
+  }
+  function cardBrowserNumber7() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سبعة`;
+      case "de":
+        return `Sieben`;
+      case "es":
+        return `siete`;
+      case "fr":
+        return `Sept`;
+      case "ja":
+        return `7`;
+      case "ko":
+        return `7`;
+      case "pt-BR":
+        return `sete`;
+      case "ru":
+        return `Семь`;
+      case "vi":
+        return `bảy`;
+      case "zh-Hans":
+        return `7`;
+      case "zh-Hant":
+        return `7`;
+      case "en-XA":
+        return `[Šéṽéñ ~~]`;
+      case "ar-XB":
+        return `‮Seven‬`;
+    }
+    return `Seven`;
+  }
+  function cardBrowserNumber8() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ثمانية`;
+      case "de":
+        return `Acht`;
+      case "es":
+        return `ocho`;
+      case "fr":
+        return `Huit`;
+      case "ja":
+        return `8`;
+      case "ko":
+        return `8`;
+      case "pt-BR":
+        return `oito`;
+      case "ru":
+        return `Восемь`;
+      case "vi":
+        return `tám`;
+      case "zh-Hans":
+        return `8`;
+      case "zh-Hant":
+        return `8`;
+      case "en-XA":
+        return `[Éîĝĥţ ~~]`;
+      case "ar-XB":
+        return `‮Eight‬`;
+    }
+    return `Eight`;
+  }
+  function cardBrowserNumber9() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسعة`;
+      case "de":
+        return `Neun`;
+      case "es":
+        return `nueve`;
+      case "fr":
+        return `Neuf`;
+      case "ja":
+        return `9`;
+      case "ko":
+        return `9`;
+      case "pt-BR":
+        return `nove`;
+      case "ru":
+        return `Девять`;
+      case "vi":
+        return `chín`;
+      case "zh-Hans":
+        return `9`;
+      case "zh-Hant":
+        return `9`;
+      case "en-XA":
+        return `[Ñîñé ~~]`;
+      case "ar-XB":
+        return `‮Nine‬`;
+    }
+    return `Nine`;
   }
   function cardBrowserOpenAgainCaption() {
     switch (currentLanguage()) {
@@ -28035,6 +29138,198 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Keep waiting`;
   }
+  function cardCrewRefusedHeld() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لن يبدأ أي عمل جديد للطاقم على هذا الحساب، وسينتظر عمل الطاقم الجاري عليه، حتى تستأنفه. يبقى إيقاف الحساب مؤقتًا أو إزالته في الإعدادات.`;
+      case "de":
+        return `Auf diesem Konto startet keine neue Crew-Arbeit, und Crew-Arbeit, die schon darauf läuft, wartet, bis du es fortsetzt. Pausieren oder Entfernen des Kontos bleibt in den Einstellungen.`;
+      case "es":
+        return `No empieza trabajo nuevo de la tripulación en esta cuenta, y el que ya está en ella espera, hasta que la reanudes. Pausar o quitar la cuenta sigue en Ajustes.`;
+      case "fr":
+        return `Aucun nouveau travail de l’équipage ne démarre sur ce compte, et celui qui y tourne déjà attend, tant que vous ne le reprenez pas. Mettre en pause ou retirer le compte reste dans les Réglages.`;
+      case "ja":
+        return `再開するまで、このアカウントでは新しい乗組員の作業は始まらず、すでに動いている乗組員の作業も待機します。アカウントの一時停止や削除は引き続き設定で行います。`;
+      case "ko":
+        return `다시 시작할 때까지 이 계정에서는 새 크루 작업이 시작되지 않고, 이미 이 계정에서 진행 중인 크루 작업도 기다립니다. 계정 일시 중지나 제거는 계속 설정에서 합니다.`;
+      case "pt-BR":
+        return `Nenhum trabalho novo da tripulação começa nesta conta, e o que já está nela espera, até você retomá-la. Pausar ou remover a conta continua nos Ajustes.`;
+      case "ru":
+        return `Пока вы не возобновите этот аккаунт, новая работа команды на нём не начнётся, а уже идущая работа команды будет ждать. Приостановить или удалить аккаунт по-прежнему можно в Настройках.`;
+      case "vi":
+        return `Không có công việc mới nào của thủy thủ đoàn bắt đầu trên tài khoản này, và công việc đang có trên đó sẽ chờ, cho đến khi bạn tiếp tục nó. Tạm dừng hoặc gỡ tài khoản vẫn ở trong Cài đặt.`;
+      case "zh-Hans":
+        return `在你恢复之前，这个账户不会开始新的乘组工作，已在其上的乘组工作也会等待。暂停或移除账户仍在设置中进行。`;
+      case "zh-Hant":
+        return `在你恢復之前，這個帳戶不會開始新的乘組工作，已在其上的乘組工作也會等待。暫停或移除帳戶仍在設定中進行。`;
+      case "en-XA":
+        return `[Ñö ñéŵ çŕéŵ ŵöŕķ šţáŕţš öñ ţĥîš áççöûñţ, áñð çŕéŵ ŵöŕķ áļŕéáðý öñ îţ ŵáîţš, ûñţîļ ýöû ŕéšûɱé îţ. Þáûšîñĝ öŕ ŕéɱöṽîñĝ ţĥé áççöûñţ šţáýš îñ Šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No new crew work starts on this account, and crew work already on it waits, until you resume it. Pausing or removing the account stays in Settings.‬`;
+    }
+    return `No new crew work starts on this account, and crew work already on it waits, until you resume it. Pausing or removing the account stays in Settings.`;
+  }
+  function cardCrewRefusedKeep() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إبقاؤه محتجزًا`;
+      case "de":
+        return `Zurückgehalten lassen`;
+      case "es":
+        return `Mantenerla retenida`;
+      case "fr":
+        return `Le garder en attente`;
+      case "ja":
+        return `保留のままにする`;
+      case "ko":
+        return `보류 유지`;
+      case "pt-BR":
+        return `Manter retida`;
+      case "ru":
+        return `Оставить удержанным`;
+      case "vi":
+        return `Tiếp tục giữ lại`;
+      case "zh-Hans":
+        return `继续保留`;
+      case "zh-Hant":
+        return `繼續保留`;
+      case "en-XA":
+        return `[Ķééþ îţ ĥéļð ~~~~]`;
+      case "ar-XB":
+        return `‮Keep it held‬`;
+    }
+    return `Keep it held`;
+  }
+  function cardCrewRefusedMoved(input2) {
+    const provider = input2.provider;
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `قرأ نائب القبطان تقرير ${task} على أنه رفض من ${provider} لهذا الحساب، ونقل المهمة إلى مزوّد آخر. قال التقرير:`;
+      case "de":
+        return `Dein erster Offizier hat den Bericht von ${task} als Ablehnung dieses Kontos durch ${provider} gelesen und die Aufgabe zu einem anderen Anbieter verschoben. Der Bericht lautete:`;
+      case "es":
+        return `Tu primer oficial interpretó el informe de ${task} como un rechazo de esta cuenta por parte de ${provider} y movió la tarea a otro proveedor. El informe decía:`;
+      case "fr":
+        return `Votre second a lu le rapport de ${task} comme un refus de ce compte par ${provider} et a déplacé la tâche vers un autre fournisseur. Le rapport disait :`;
+      case "ja":
+        return `一等航海士は ${task} の報告を ${provider} によるこのアカウントの拒否と読み取り、タスクを別のプロバイダーに移しました。報告の内容：`;
+      case "ko":
+        return `일등항해사가 ${task}의 보고를 ${provider}의 이 계정 거부로 읽고 작업을 다른 제공자로 옮겼습니다. 보고 내용:`;
+      case "pt-BR":
+        return `Seu imediato leu o relatório de ${task} como uma recusa desta conta pelo ${provider} e moveu a tarefa para outro provedor. O relatório dizia:`;
+      case "ru":
+        return `Ваш старпом прочитал отчёт ${task} как отказ ${provider} этому аккаунту и перенёс задачу к другому провайдеру. В отчёте сказано:`;
+      case "vi":
+        return `Thuyền phó của bạn đọc báo cáo của ${task} là ${provider} từ chối tài khoản này, và đã chuyển tác vụ sang nhà cung cấp khác. Báo cáo viết:`;
+      case "zh-Hans":
+        return `你的大副把 ${task} 的报告理解为 ${provider} 拒绝了这个账户，并把该任务移到了另一家提供方。报告原文：`;
+      case "zh-Hant":
+        return `你的大副把 ${task} 的報告理解為 ${provider} 拒絕了這個帳戶，並把該任務移到了另一家提供方。報告原文：`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ŕéáð ${task}'š ŕéþöŕţ áš ${provider} ŕéƒûšîñĝ ţĥîš áççöûñţ, áñð ɱöṽéð ţĥé ţášķ ţö áñöţĥéŕ þŕöṽîðéŕ. Ţĥé ŕéþöŕţ šáîð: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate read ‬${task}‮'s report as ‬${provider}‮ refusing this account, and moved the task to another provider. The report said:‬`;
+    }
+    return `Your first mate read ${task}'s report as ${provider} refusing this account, and moved the task to another provider. The report said:`;
+  }
+  function cardCrewRefusedResume() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استئناف عمل الطاقم هناك`;
+      case "de":
+        return `Crew-Arbeit dort fortsetzen`;
+      case "es":
+        return `Reanudar ahí el trabajo de la tripulación`;
+      case "fr":
+        return `Reprendre le travail de l’équipage là-bas`;
+      case "ja":
+        return `そこで乗組員の作業を再開`;
+      case "ko":
+        return `그곳의 크루 작업 다시 시작`;
+      case "pt-BR":
+        return `Retomar o trabalho da tripulação lá`;
+      case "ru":
+        return `Возобновить там работу команды`;
+      case "vi":
+        return `Tiếp tục công việc của thủy thủ đoàn ở đó`;
+      case "zh-Hans":
+        return `恢复那里的乘组工作`;
+      case "zh-Hant":
+        return `恢復那裡的乘組工作`;
+      case "en-XA":
+        return `[Ŕéšûɱé çŕéŵ ŵöŕķ ţĥéŕé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Resume crew work there‬`;
+    }
+    return `Resume crew work there`;
+  }
+  function cardCrewRefusedStayed(input2) {
+    const provider = input2.provider;
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `قرأ نائب القبطان تقرير ${task} على أنه رفض من ${provider} لهذا الحساب. لم يتمكن من نقل المهمة إلى مزوّد آخر بعد. قال التقرير:`;
+      case "de":
+        return `Dein erster Offizier hat den Bericht von ${task} als Ablehnung dieses Kontos durch ${provider} gelesen. Die Aufgabe konnte noch nicht zu einem anderen Anbieter wechseln. Der Bericht lautete:`;
+      case "es":
+        return `Tu primer oficial interpretó el informe de ${task} como un rechazo de esta cuenta por parte de ${provider}. La tarea todavía no pudo pasar a otro proveedor. El informe decía:`;
+      case "fr":
+        return `Votre second a lu le rapport de ${task} comme un refus de ce compte par ${provider}. La tâche n’a pas encore pu passer à un autre fournisseur. Le rapport disait :`;
+      case "ja":
+        return `一等航海士は ${task} の報告を ${provider} によるこのアカウントの拒否と読み取りました。タスクはまだ別のプロバイダーに移せていません。報告の内容：`;
+      case "ko":
+        return `일등항해사가 ${task}의 보고를 ${provider}의 이 계정 거부로 읽었습니다. 작업은 아직 다른 제공자로 옮기지 못했습니다. 보고 내용:`;
+      case "pt-BR":
+        return `Seu imediato leu o relatório de ${task} como uma recusa desta conta pelo ${provider}. A tarefa ainda não pôde ir para outro provedor. O relatório dizia:`;
+      case "ru":
+        return `Ваш старпом прочитал отчёт ${task} как отказ ${provider} этому аккаунту. Задачу пока не удалось перенести к другому провайдеру. В отчёте сказано:`;
+      case "vi":
+        return `Thuyền phó của bạn đọc báo cáo của ${task} là ${provider} từ chối tài khoản này. Tác vụ chưa thể chuyển sang nhà cung cấp khác. Báo cáo viết:`;
+      case "zh-Hans":
+        return `你的大副把 ${task} 的报告理解为 ${provider} 拒绝了这个账户。该任务暂时还没能移到另一家提供方。报告原文：`;
+      case "zh-Hant":
+        return `你的大副把 ${task} 的報告理解為 ${provider} 拒絕了這個帳戶。該任務暫時還沒能移到另一家提供方。報告原文：`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ŕéáð ${task}'š ŕéþöŕţ áš ${provider} ŕéƒûšîñĝ ţĥîš áççöûñţ. Ţĥé ţášķ çöûļð ñöţ ɱöṽé ţö áñöţĥéŕ þŕöṽîðéŕ ýéţ. Ţĥé ŕéþöŕţ šáîð: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate read ‬${task}‮'s report as ‬${provider}‮ refusing this account. The task could not move to another provider yet. The report said:‬`;
+    }
+    return `Your first mate read ${task}'s report as ${provider} refusing this account. The task could not move to another provider yet. The report said:`;
+  }
+  function cardCrewRefusedTitle(input2) {
+    const account = input2.account;
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض ${provider} عمل الطاقم على ${account}`;
+      case "de":
+        return `${provider} hat Crew-Arbeit auf ${account} abgelehnt`;
+      case "es":
+        return `${provider} rechazó el trabajo de la tripulación en ${account}`;
+      case "fr":
+        return `${provider} a refusé le travail de l’équipage sur ${account}`;
+      case "ja":
+        return `${provider} が ${account} での乗組員の作業を拒否しました`;
+      case "ko":
+        return `${provider}에서 ${account}의 크루 작업을 거부했습니다`;
+      case "pt-BR":
+        return `${provider} recusou o trabalho da tripulação em ${account}`;
+      case "ru":
+        return `${provider} отклонил работу команды на ${account}`;
+      case "vi":
+        return `${provider} đã từ chối công việc của thủy thủ đoàn trên ${account}`;
+      case "zh-Hans":
+        return `${provider} 拒绝了 ${account} 上的乘组工作`;
+      case "zh-Hant":
+        return `${provider} 拒絕了 ${account} 上的乘組工作`;
+      case "en-XA":
+        return `[${provider} ŕéƒûšéð çŕéŵ ŵöŕķ öñ ${account} ~~~~~~~~]`;
+      case "ar-XB":
+        return `${provider}‮ refused crew work on ‬${account}`;
+    }
+    return `${provider} refused crew work on ${account}`;
+  }
   function cardCrewmateAddFiles() {
     switch (currentLanguage()) {
       case "ar":
@@ -28189,6 +29484,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Decline‬`;
     }
     return `Decline`;
+  }
+  function cardEndedSettledLine(input2) {
+    const reason = input2.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حسمه ردّك: ${reason}. لا شيء فيها بانتظارك.`;
+      case "de":
+        return `Durch deine Antwort entschieden: ${reason}. Nichts darauf wartet auf dich.`;
+      case "es":
+        return `Resuelta por tu respuesta: ${reason}. Nada en ella te espera.`;
+      case "fr":
+        return `Réglée par votre réponse : ${reason}. Rien n’y attend plus de vous.`;
+      case "ja":
+        return `あなたの返信で決まりました: ${reason}。このカードであなたを待っているものはありません。`;
+      case "ko":
+        return `선장님의 답장으로 정해졌어요: ${reason}. 이 카드에서 선장님을 기다리는 것이 없어요.`;
+      case "pt-BR":
+        return `Resolvido pela sua resposta: ${reason}. Nada nele aguarda você.`;
+      case "ru":
+        return `Решено вашим ответом: ${reason}. Здесь вас ничего не ждёт.`;
+      case "vi":
+        return `Đã chốt theo trả lời của bạn: ${reason}. Không có gì trên thẻ này đang chờ bạn.`;
+      case "zh-Hans":
+        return `已按你的回复定下：${reason}。这张卡片上没有等你处理的事。`;
+      case "zh-Hant":
+        return `已按你的回覆定下：${reason}。這張卡片上沒有等你處理的事。`;
+      case "en-XA":
+        return `[Šéţţļéð ƀý ýöûŕ ŕéþļý: ${reason}. Ñöţĥîñĝ öñ îţ ŵáîţš öñ ýöû. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Settled by your reply: ‬${reason}‮. Nothing on it waits on you.‬`;
+    }
+    return `Settled by your reply: ${reason}. Nothing on it waits on you.`;
   }
   function cardFileInChange() {
     switch (currentLanguage()) {
@@ -29040,6 +30367,196 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Show fewer‬`;
     }
     return `Show fewer`;
+  }
+  function cardFirstmateCrewOnlyBody(input2) {
+    const model = input2.model;
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `صار ${provider} يشغّل طاقمك فقط، لذلك نقل Infinitary نائب القبطان إلى ${model} على اشتراك آخر من اشتراكاتك. يكمل من محادثتك الأخيرة.`;
+      case "de":
+        return `${provider} führt jetzt nur noch deine Crew aus, deshalb hat Infinitary deinen ersten Offizier zu ${model} auf einem deiner anderen Abos verlegt. Er macht bei deinem letzten Gespräch weiter.`;
+      case "es":
+        return `${provider} ahora solo ejecuta a tu tripulación, así que Infinitary pasó a tu primer oficial a ${model}, en otra de tus suscripciones. Sigue desde tu conversación reciente.`;
+      case "fr":
+        return `${provider} ne fait plus travailler que votre équipage, alors Infinitary a passé votre second à ${model}, sur un autre de vos abonnements. Il reprend là où votre conversation récente s’est arrêtée.`;
+      case "ja":
+        return `${provider} は乗組員だけを動かすようになったため、Infinitary は一等航海士を別のサブスクリプションの ${model} に移しました。最近の会話の続きから再開します。`;
+      case "ko":
+        return `이제 ${provider}은(는) 선원만 실행해서, Infinitary가 일등항해사를 다른 구독의 ${model}(으)로 옮겼어요. 최근 대화에서 이어서 진행해요.`;
+      case "pt-BR":
+        return `O ${provider} agora roda só a sua tripulação, então o Infinitary passou seu imediato para ${model}, em outra das suas assinaturas. Ele continua de onde parou a sua conversa recente.`;
+      case "ru":
+        return `${provider} теперь запускает только экипаж, поэтому Infinitary перевёл старпома на ${model} в другой вашей подписке. Он продолжит с вашего недавнего разговора.`;
+      case "vi":
+        return `${provider} giờ chỉ chạy thủy thủ đoàn, nên Infinitary đã chuyển thuyền phó của bạn sang ${model} trên một gói đăng ký khác của bạn. Thuyền phó tiếp tục từ cuộc trò chuyện gần đây của bạn.`;
+      case "zh-Hans":
+        return `${provider} 现在只运行船员们，因此 Infinitary 把你的大副换到了你另一个订阅上的 ${model}。它会接着你最近的对话继续。`;
+      case "zh-Hant":
+        return `${provider} 現在只執行船員，因此 Infinitary 把你的大副換到了你另一個訂閱方案上的 ${model}。它會接著你最近的對話繼續。`;
+      case "en-XA":
+        return `[${provider} ñöŵ ŕûñš öñļý ýöûŕ çŕéŵ, šö Îñƒîñîţáŕý ɱöṽéð ýöûŕ ƒîŕšţ ɱáţé ţö ${model}, öñ áñöţĥéŕ öƒ ýöûŕ šûƀšçŕîþţîöñš. Îţ çáŕŕîéš öñ ƒŕöɱ ýöûŕ ŕéçéñţ çöñṽéŕšáţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${provider}‮ now runs only your crew, so Infinitary moved your first mate to ‬${model}‮, on another of your subscriptions. It carries on from your recent conversation.‬`;
+    }
+    return `${provider} now runs only your crew, so Infinitary moved your first mate to ${model}, on another of your subscriptions. It carries on from your recent conversation.`;
+  }
+  function cardFirstmateCrewOnlyChoose() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لاختيار نموذج آخر لنائب القبطان، افتح الإعدادات ← الذكاء.`;
+      case "de":
+        return `Um ein anderes Modell für deinen ersten Offizier zu wählen, öffne Einstellungen → Intelligenz.`;
+      case "es":
+        return `Para elegir otro modelo para tu primer oficial, abre Configuración → Inteligencia.`;
+      case "fr":
+        return `Pour choisir un autre modèle pour votre second, ouvrez Réglages → Intelligence.`;
+      case "ja":
+        return `一等航海士の別のモデルを選ぶには、設定 → インテリジェンス を開いてください。`;
+      case "ko":
+        return `일등항해사의 다른 모델을 고르려면 설정 → 지능을 여세요.`;
+      case "pt-BR":
+        return `Para escolher outro modelo para o seu imediato, abra Ajustes → Inteligência.`;
+      case "ru":
+        return `Чтобы выбрать для старпома другую модель, откройте Настройки → Интеллект.`;
+      case "vi":
+        return `Để chọn mô hình khác cho thuyền phó, hãy mở Cài đặt → Trí tuệ.`;
+      case "zh-Hans":
+        return `要为大副选择其他模型，请打开 设置 → 智能。`;
+      case "zh-Hant":
+        return `要為大副選擇其他模型，請打開 設定 → 智慧等級。`;
+      case "en-XA":
+        return `[Ţö çĥööšé áñöţĥéŕ ɱöðéļ ƒöŕ ýöûŕ ƒîŕšţ ɱáţé, öþéñ Šéţţîñĝš → Îñţéļļîĝéñçé. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮To choose another model for your first mate, open Settings → Intelligence.‬`;
+    }
+    return `To choose another model for your first mate, open Settings → Intelligence.`;
+  }
+  function cardFirstmateCrewOnlyOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `افتح الإعدادات`;
+      case "de":
+        return `Einstellungen öffnen`;
+      case "es":
+        return `Abrir Configuración`;
+      case "fr":
+        return `Ouvrir les Réglages`;
+      case "ja":
+        return `設定を開く`;
+      case "ko":
+        return `설정 열기`;
+      case "pt-BR":
+        return `Abrir Ajustes`;
+      case "ru":
+        return `Открыть настройки`;
+      case "vi":
+        return `Mở Cài đặt`;
+      case "zh-Hans":
+        return `打开设置`;
+      case "zh-Hant":
+        return `打開設定`;
+      case "en-XA":
+        return `[Öþéñ šéţţîñĝš ~~~~~]`;
+      case "ar-XB":
+        return `‮Open settings‬`;
+    }
+    return `Open settings`;
+  }
+  function cardFirstmateCrewOnlyTitle(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتقل نائب القبطان إلى ${model}`;
+      case "de":
+        return `Dein erster Offizier ist zu ${model} gewechselt`;
+      case "es":
+        return `Tu primer oficial pasó a ${model}`;
+      case "fr":
+        return `Votre second est passé à ${model}`;
+      case "ja":
+        return `一等航海士が ${model} に移りました`;
+      case "ko":
+        return `일등항해사가 ${model}(으)로 옮겼어요`;
+      case "pt-BR":
+        return `Seu imediato passou para ${model}`;
+      case "ru":
+        return `Старпом перешёл на ${model}`;
+      case "vi":
+        return `Thuyền phó của bạn đã chuyển sang ${model}`;
+      case "zh-Hans":
+        return `你的大副已换到 ${model}`;
+      case "zh-Hant":
+        return `你的大副已換到 ${model}`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ɱöṽéð ţö ${model} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate moved to ‬${model}`;
+    }
+    return `Your first mate moved to ${model}`;
+  }
+  function cardGateStripHeading(input2) {
+    const label = input2.label;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${label} يسمح بتشغيل هذا الاستدعاء الموقوف مرة واحدة`;
+      case "de":
+        return `${label} lässt diesen gestoppten Aufruf einmal laufen`;
+      case "es":
+        return `${label} deja que esta llamada detenida se ejecute una vez`;
+      case "fr":
+        return `${label} laisse cet appel arrêté s’exécuter une fois`;
+      case "ja":
+        return `${label} で、止められたこの呼び出しを一度だけ実行します`;
+      case "ko":
+        return `${label}을(를) 누르면 멈춘 이 호출이 한 번 실행됩니다`;
+      case "pt-BR":
+        return `${label} deixa esta chamada interrompida rodar uma vez`;
+      case "ru":
+        return `«${label}» разрешает один раз выполнить этот остановленный вызов`;
+      case "vi":
+        return `${label} cho lệnh gọi bị dừng này chạy một lần`;
+      case "zh-Hans":
+        return `“${label}”让这个被拦下的调用运行一次`;
+      case "zh-Hant":
+        return `「${label}」讓這個被攔下的呼叫執行一次`;
+      case "en-XA":
+        return `[${label} ļéţš ţĥîš šţöþþéð çáļļ ŕûñ öñçé ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${label}‮ lets this stopped call run once‬`;
+    }
+    return `${label} lets this stopped call run once`;
+  }
+  function cardGateStripNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يعمل شيء قبل نقرتك. ويحتاج الاستدعاء نفسه مرة أخرى إلى موافقة أخرى.`;
+      case "de":
+        return `Vor deinem Klick läuft nichts. Derselbe Aufruf braucht beim nächsten Mal erneut ein Ja.`;
+      case "es":
+        return `Nada se ejecuta antes de tu clic. La misma llamada otra vez necesita otro sí.`;
+      case "fr":
+        return `Rien ne s’exécute avant votre clic. Le même appel une autre fois demande un autre oui.`;
+      case "ja":
+        return `クリックするまで何も実行されません。同じ呼び出しをもう一度行うには、改めて許可が必要です。`;
+      case "ko":
+        return `클릭하기 전에는 아무것도 실행되지 않습니다. 같은 호출을 다시 하려면 다시 허락해야 합니다.`;
+      case "pt-BR":
+        return `Nada roda antes do seu clique. A mesma chamada de novo precisa de outro sim.`;
+      case "ru":
+        return `До вашего нажатия ничего не выполняется. Для повторного такого же вызова нужно новое согласие.`;
+      case "vi":
+        return `Không có gì chạy trước khi bạn nhấp. Cùng lệnh gọi đó lần sau cần một lần đồng ý khác.`;
+      case "zh-Hans":
+        return `点击之前不会运行任何内容。同一调用再次运行需要再次同意。`;
+      case "zh-Hant":
+        return `點擊之前不會執行任何內容。同一呼叫再次執行需要再次同意。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŕûñš ƀéƒöŕé ýöûŕ çļîçķ. Ţĥé šáɱé çáļļ áĝáîñ ñééðš áñöţĥéŕ ýéš. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing runs before your click. The same call again needs another yes.‬`;
+    }
+    return `Nothing runs before your click. The same call again needs another yes.`;
   }
   function cardHeadMoreProjects(input2) {
     const count = input2.count;
@@ -32210,6 +33727,322 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your message with a picture is saved and waits, because your first mate answers on ${model}, which reads words only. Messages without pictures still reach it.`;
   }
+  function cardPlanCritique() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتقاد`;
+      case "de":
+        return `Kritik`;
+      case "es":
+        return `Criticar`;
+      case "fr":
+        return `Critiquer`;
+      case "ja":
+        return `批評`;
+      case "ko":
+        return `비평`;
+      case "pt-BR":
+        return `Criticar`;
+      case "ru":
+        return `Критика`;
+      case "vi":
+        return `Phản biện`;
+      case "zh-Hans":
+        return `评审`;
+      case "zh-Hant":
+        return `評審`;
+      case "en-XA":
+        return `[Çŕîţîǫûé ~~~]`;
+      case "ar-XB":
+        return `‮Critique‬`;
+    }
+    return `Critique`;
+  }
+  function cardPlanCritiqueAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتقاد مرة أخرى`;
+      case "de":
+        return `Erneut kritisieren`;
+      case "es":
+        return `Criticar de nuevo`;
+      case "fr":
+        return `Critiquer à nouveau`;
+      case "ja":
+        return `もう一度批評`;
+      case "ko":
+        return `다시 비평`;
+      case "pt-BR":
+        return `Criticar de novo`;
+      case "ru":
+        return `Критиковать снова`;
+      case "vi":
+        return `Phản biện lại`;
+      case "zh-Hans":
+        return `再次评审`;
+      case "zh-Hant":
+        return `再次評審`;
+      case "en-XA":
+        return `[Çŕîţîǫûé áĝáîñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Critique again‬`;
+    }
+    return `Critique again`;
+  }
+  function cardPlanCritiqueBlocked(input2) {
+    const reason = input2.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقاد: لم يجرِ، لأن الناقد لم يستطع قراءة الخطة: ${reason}`;
+      case "de":
+        return `Kritik: nicht gelaufen, weil der Kritiker den Plan nicht lesen konnte: ${reason}`;
+      case "es":
+        return `Crítica: no se hizo, porque el crítico no pudo leer el plan: ${reason}`;
+      case "fr":
+        return `Critique : pas faite, car le critique n’a pas pu lire le plan : ${reason}`;
+      case "ja":
+        return `批評：未実行。批評役がプランを読めませんでした：${reason}`;
+      case "ko":
+        return `비평: 실행 안 됨. 비평자가 계획을 읽지 못했습니다: ${reason}`;
+      case "pt-BR":
+        return `Crítica: não feita, porque o crítico não conseguiu ler o plano: ${reason}`;
+      case "ru":
+        return `Критика: не выполнена, потому что критик не смог прочитать план: ${reason}`;
+      case "vi":
+        return `Phản biện: chưa chạy, vì người phản biện không đọc được kế hoạch: ${reason}`;
+      case "zh-Hans":
+        return `评审：未进行，因为评审者无法读取计划：${reason}`;
+      case "zh-Hant":
+        return `評審：未進行，因為評審者無法讀取計畫：${reason}`;
+      case "en-XA":
+        return `[Çŕîţîǫûé: ñöţ ŕûñ, ƀéçáûšé ţĥé çŕîţîç çöûļð ñöţ ŕéáð ţĥé þļáñ: ${reason} ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Critique: not run, because the critic could not read the plan: ‬${reason}`;
+    }
+    return `Critique: not run, because the critic could not read the plan: ${reason}`;
+  }
+  function cardPlanCritiqueDone(input2) {
+    const model = input2.model;
+    const serious = input2.serious;
+    const worthRaising = input2.worthRaising;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقاد: انتهى على ${model}. جدية: ${serious}. تستحق الطرح: ${worthRaising}.`;
+      case "de":
+        return `Kritik: fertig auf ${model}. Ernst: ${serious}. Erwähnenswert: ${worthRaising}.`;
+      case "es":
+        return `Crítica: hecha con ${model}. Graves: ${serious}. Para considerar: ${worthRaising}.`;
+      case "fr":
+        return `Critique : faite sur ${model}. Graves : ${serious}. À considérer : ${worthRaising}.`;
+      case "ja":
+        return `批評：${model}で完了。重大：${serious}。検討の価値あり：${worthRaising}。`;
+      case "ko":
+        return `비평: ${model}에서 완료. 심각: ${serious}. 검토할 만함: ${worthRaising}.`;
+      case "pt-BR":
+        return `Crítica: feita no ${model}. Graves: ${serious}. A considerar: ${worthRaising}.`;
+      case "ru":
+        return `Критика: готова на ${model}. Серьёзных: ${serious}. Стоит обсудить: ${worthRaising}.`;
+      case "vi":
+        return `Phản biện: xong trên ${model}. Nghiêm trọng: ${serious}. Nên cân nhắc: ${worthRaising}.`;
+      case "zh-Hans":
+        return `评审：已在 ${model} 上完成。严重：${serious}。值得提出：${worthRaising}。`;
+      case "zh-Hant":
+        return `評審：已在 ${model} 上完成。嚴重：${serious}。值得提出：${worthRaising}。`;
+      case "en-XA":
+        return `[Çŕîţîǫûé: ðöñé öñ ${model}. Šéŕîöûš: ${serious}. Ŵöŕţĥ ŕáîšîñĝ: ${worthRaising}. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Critique: done on ‬${model}‮. Serious: ‬${serious}‮. Worth raising: ‬${worthRaising}‮.‬`;
+    }
+    return `Critique: done on ${model}. Serious: ${serious}. Worth raising: ${worthRaising}.`;
+  }
+  function cardPlanCritiqueEarlier(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقاد: انتهى على ${model}، على إصدار سابق من هذه الخطة.`;
+      case "de":
+        return `Kritik: fertig auf ${model}, für eine frühere Fassung dieses Plans.`;
+      case "es":
+        return `Crítica: hecha con ${model}, sobre una versión anterior de este plan.`;
+      case "fr":
+        return `Critique : faite sur ${model}, sur une version antérieure de ce plan.`;
+      case "ja":
+        return `批評：${model}で完了（このプランの以前の版に対して）。`;
+      case "ko":
+        return `비평: ${model}에서 완료, 이 계획의 이전 버전에 대해.`;
+      case "pt-BR":
+        return `Crítica: feita no ${model}, sobre uma versão anterior deste plano.`;
+      case "ru":
+        return `Критика: готова на ${model}, для более ранней версии этого плана.`;
+      case "vi":
+        return `Phản biện: xong trên ${model}, cho một phiên bản trước của kế hoạch này.`;
+      case "zh-Hans":
+        return `评审：已在 ${model} 上完成，针对此计划的较早版本。`;
+      case "zh-Hant":
+        return `評審：已在 ${model} 上完成，針對此計畫的較早版本。`;
+      case "en-XA":
+        return `[Çŕîţîǫûé: ðöñé öñ ${model}, öñ áñ éáŕļîéŕ ṽéŕšîöñ öƒ ţĥîš þļáñ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Critique: done on ‬${model}‮, on an earlier version of this plan.‬`;
+    }
+    return `Critique: done on ${model}, on an earlier version of this plan.`;
+  }
+  function cardPlanCritiqueFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقاد: لم يجرِ، لأن التطبيق لم يستطع بدءه.`;
+      case "de":
+        return `Kritik: nicht gelaufen, weil die App sie nicht starten konnte.`;
+      case "es":
+        return `Crítica: no se hizo, porque la app no pudo iniciarla.`;
+      case "fr":
+        return `Critique : pas faite, car l’app n’a pas pu la démarrer.`;
+      case "ja":
+        return `批評：未実行。アプリが開始できませんでした。`;
+      case "ko":
+        return `비평: 실행 안 됨. 앱이 시작하지 못했습니다.`;
+      case "pt-BR":
+        return `Crítica: não feita, porque o app não conseguiu iniciá-la.`;
+      case "ru":
+        return `Критика: не выполнена, потому что приложение не смогло её запустить.`;
+      case "vi":
+        return `Phản biện: chưa chạy, vì ứng dụng không khởi động được.`;
+      case "zh-Hans":
+        return `评审：未进行，因为应用无法启动它。`;
+      case "zh-Hant":
+        return `評審：未進行，因為應用程式無法啟動它。`;
+      case "en-XA":
+        return `[Çŕîţîǫûé: ñöţ ŕûñ, ƀéçáûšé ţĥé áþþ çöûļð ñöţ šţáŕţ îţ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Critique: not run, because the app could not start it.‬`;
+    }
+    return `Critique: not run, because the app could not start it.`;
+  }
+  function cardPlanCritiqueNoModel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقاد: لم يجرِ، لأنه لا يوجد نموذج يمكنه تولّيه الآن.`;
+      case "de":
+        return `Kritik: nicht gelaufen, weil gerade kein Modell sie übernehmen kann.`;
+      case "es":
+        return `Crítica: no se hizo, porque ningún modelo puede encargarse ahora.`;
+      case "fr":
+        return `Critique : pas faite, car aucun modèle ne peut la prendre maintenant.`;
+      case "ja":
+        return `批評：未実行。今は引き受けられるモデルがありません。`;
+      case "ko":
+        return `비평: 실행 안 됨. 지금 맡을 수 있는 모델이 없습니다.`;
+      case "pt-BR":
+        return `Crítica: não feita, porque nenhum modelo pode assumi-la agora.`;
+      case "ru":
+        return `Критика: не выполнена, потому что сейчас ни одна модель не может её взять.`;
+      case "vi":
+        return `Phản biện: chưa chạy, vì hiện không mô hình nào nhận được.`;
+      case "zh-Hans":
+        return `评审：未进行，因为现在没有模型能接手。`;
+      case "zh-Hant":
+        return `評審：未進行，因為現在沒有模型能接手。`;
+      case "en-XA":
+        return `[Çŕîţîǫûé: ñöţ ŕûñ, ƀéçáûšé ñö ɱöðéļ çáñ ţáķé îţ ñöŵ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Critique: not run, because no model can take it now.‬`;
+    }
+    return `Critique: not run, because no model can take it now.`;
+  }
+  function cardPlanCritiqueRunning(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقاد: يجري على ${model}.`;
+      case "de":
+        return `Kritik: läuft auf ${model}.`;
+      case "es":
+        return `Crítica: en curso con ${model}.`;
+      case "fr":
+        return `Critique : en cours sur ${model}.`;
+      case "ja":
+        return `批評：${model}で実行中。`;
+      case "ko":
+        return `비평: ${model}에서 진행 중.`;
+      case "pt-BR":
+        return `Crítica: em andamento no ${model}.`;
+      case "ru":
+        return `Критика: идёт на ${model}.`;
+      case "vi":
+        return `Phản biện: đang chạy trên ${model}.`;
+      case "zh-Hans":
+        return `评审：正在 ${model} 上进行。`;
+      case "zh-Hant":
+        return `評審：正在 ${model} 上進行。`;
+      case "en-XA":
+        return `[Çŕîţîǫûé: ŕûññîñĝ öñ ${model}. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Critique: running on ‬${model}‮.‬`;
+    }
+    return `Critique: running on ${model}.`;
+  }
+  function cardPlanCritiqueStarting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقاد: يبدأ.`;
+      case "de":
+        return `Kritik: startet.`;
+      case "es":
+        return `Crítica: empezando.`;
+      case "fr":
+        return `Critique : en démarrage.`;
+      case "ja":
+        return `批評：開始中。`;
+      case "ko":
+        return `비평: 시작하는 중.`;
+      case "pt-BR":
+        return `Crítica: começando.`;
+      case "ru":
+        return `Критика: запускается.`;
+      case "vi":
+        return `Phản biện: đang bắt đầu.`;
+      case "zh-Hans":
+        return `评审：正在开始。`;
+      case "zh-Hant":
+        return `評審：正在開始。`;
+      case "en-XA":
+        return `[Çŕîţîǫûé: šţáŕţîñĝ. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Critique: starting.‬`;
+    }
+    return `Critique: starting.`;
+  }
+  function cardPlanCritiqueStopped() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقاد: لم يجرِ، لأنه توقف قبل أن يقدّم تقريره.`;
+      case "de":
+        return `Kritik: nicht gelaufen, weil sie vor ihrem Bericht anhielt.`;
+      case "es":
+        return `Crítica: no se hizo, porque se detuvo antes de informar.`;
+      case "fr":
+        return `Critique : pas faite, car elle s’est arrêtée avant son rapport.`;
+      case "ja":
+        return `批評：未実行。報告の前に止まりました。`;
+      case "ko":
+        return `비평: 실행 안 됨. 보고 전에 멈췄습니다.`;
+      case "pt-BR":
+        return `Crítica: não feita, porque parou antes de relatar.`;
+      case "ru":
+        return `Критика: не выполнена, потому что остановилась до отчёта.`;
+      case "vi":
+        return `Phản biện: chưa chạy, vì nó đã dừng trước khi báo cáo.`;
+      case "zh-Hans":
+        return `评审：未进行，因为它在报告前停止了。`;
+      case "zh-Hant":
+        return `評審：未進行，因為它在報告前停止了。`;
+      case "en-XA":
+        return `[Çŕîţîǫûé: ñöţ ŕûñ, ƀéçáûšé îţ šţöþþéð ƀéƒöŕé îţ ŕéþöŕţéð. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Critique: not run, because it stopped before it reported.‬`;
+    }
+    return `Critique: not run, because it stopped before it reported.`;
+  }
   function cardQuickAnswer() {
     switch (currentLanguage()) {
       case "ar":
@@ -34011,6 +35844,608 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Do it in the crew's browser`;
   }
+  function cardRequiredActionNothingMerged(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُغلقت ${task} دون دمج، لذا لن يتضمن أي وسم عملها.`;
+      case "de":
+        return `${task} wurde ohne Merge geschlossen, daher wird kein Tag ihre Arbeit enthalten.`;
+      case "es":
+        return `${task} se cerró sin fusionarse, así que ningún tag contendrá su trabajo.`;
+      case "fr":
+        return `${task} s'est fermée sans fusion, donc aucun tag ne contiendra son travail.`;
+      case "ja":
+        return `${task} はマージされずに閉じたため、その作業を含むタグはできません。`;
+      case "ko":
+        return `${task} 작업이 병합되지 않고 닫혀서 그 작업을 포함할 태그는 없어요.`;
+      case "pt-BR":
+        return `${task} foi fechada sem merge, então nenhuma tag vai conter o trabalho dela.`;
+      case "ru":
+        return `Задача «${task}» закрыта без слияния, поэтому её работа не войдёт ни в один тег.`;
+      case "vi":
+        return `${task} đã đóng mà không được hợp nhất, nên sẽ không có tag nào chứa công việc của nó.`;
+      case "zh-Hans":
+        return `${task} 未合并就已关闭，因此不会有标签包含它的工作。`;
+      case "zh-Hant":
+        return `${task} 未合併就已關閉，因此不會有標籤包含它的工作。`;
+      case "en-XA":
+        return `[${task} çļöšéð ŵîţĥöûţ ɱéŕĝîñĝ, šö ñö ţáĝ ŵîļļ ĥöļð îţš ŵöŕķ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${task}‮ closed without merging, so no tag will hold its work.‬`;
+    }
+    return `${task} closed without merging, so no tag will hold its work.`;
+  }
+  function cardRequiredActionTagFound(input2) {
+    const tag = input2.tag;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتضمن الوسم ${tag} العمل الذي انتظرته هذه الخطوة.`;
+      case "de":
+        return `Das Tag ${tag} enthält die Arbeit, auf die dieser Schritt gewartet hat.`;
+      case "es":
+        return `El tag ${tag} contiene el trabajo que esperaba este paso.`;
+      case "fr":
+        return `Le tag ${tag} contient le travail qu'attendait cette étape.`;
+      case "ja":
+        return `タグ ${tag} に、このステップが待っていた作業が含まれています。`;
+      case "ko":
+        return `태그 ${tag}에 이 단계가 기다리던 작업이 포함되어 있어요.`;
+      case "pt-BR":
+        return `A tag ${tag} contém o trabalho que esta etapa esperava.`;
+      case "ru":
+        return `Тег ${tag} содержит работу, которой ждал этот шаг.`;
+      case "vi":
+        return `Tag ${tag} đã chứa công việc mà bước này chờ.`;
+      case "zh-Hans":
+        return `标签 ${tag} 已包含此步骤等待的工作。`;
+      case "zh-Hant":
+        return `標籤 ${tag} 已包含此步驟等待的工作。`;
+      case "en-XA":
+        return `[${tag} ĥöļðš ţĥé ŵöŕķ ţĥîš šţéþ ŵáîţéð ƒöŕ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${tag}‮ holds the work this step waited for.‬`;
+    }
+    return `${tag} holds the work this step waited for.`;
+  }
+  function cardRequiredActionTerminalClosed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعمل شيء: أُغلقت الطرفية قبل أن تضغط Return.`;
+      case "de":
+        return `Nichts lief: Das Terminal wurde geschlossen, bevor du Return gedrückt hast.`;
+      case "es":
+        return `No se ejecutó nada: la terminal se cerró antes de que pulsaras Return.`;
+      case "fr":
+        return `Rien ne s’est exécuté : le terminal s’est fermé avant que vous appuyiez sur Retour.`;
+      case "ja":
+        return `何も実行されませんでした。Return キーを押す前にターミナルが閉じられました。`;
+      case "ko":
+        return `아무것도 실행되지 않았어요. Return 키를 누르기 전에 터미널이 닫혔어요.`;
+      case "pt-BR":
+        return `Nada foi executado: o terminal foi fechado antes de você pressionar Return.`;
+      case "ru":
+        return `Ничего не выполнено: терминал закрылся до того, как вы нажали Return.`;
+      case "vi":
+        return `Không có gì chạy: terminal đã đóng trước khi bạn nhấn Return.`;
+      case "zh-Hans":
+        return `什么都没有运行：在你按下 Return 键之前终端已关闭。`;
+      case "zh-Hant":
+        return `什麼都沒有執行：在你按下 Return 鍵之前終端機已關閉。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŕáñ: ţĥé ţéŕɱîñáļ çļöšéð ƀéƒöŕé ýöû þŕéššéð Ŕéţûŕñ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing ran: the terminal closed before you pressed Return.‬`;
+    }
+    return `Nothing ran: the terminal closed before you pressed Return.`;
+  }
+  function cardRequiredActionTerminalCompletes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تكتمل الخطوة عندما ينتهي الأمر بالحالة 0.`;
+      case "de":
+        return `Der Schritt ist erledigt, wenn der Befehl mit Status 0 endet.`;
+      case "es":
+        return `El paso se completa cuando el comando termina con estado 0.`;
+      case "fr":
+        return `L’étape est terminée quand la commande se termine avec le statut 0.`;
+      case "ja":
+        return `コマンドが終了ステータス 0 で終わると、このステップは完了します。`;
+      case "ko":
+        return `명령이 상태 0으로 끝나면 이 단계가 완료돼요.`;
+      case "pt-BR":
+        return `A etapa é concluída quando o comando termina com status 0.`;
+      case "ru":
+        return `Шаг выполнен, когда команда завершится с кодом 0.`;
+      case "vi":
+        return `Bước này hoàn tất khi lệnh kết thúc với mã trạng thái 0.`;
+      case "zh-Hans":
+        return `命令以状态 0 退出时，此步骤即完成。`;
+      case "zh-Hant":
+        return `指令以狀態 0 結束時，此步驟即完成。`;
+      case "en-XA":
+        return `[Ţĥé šţéþ çöɱþļéţéš ŵĥéñ ţĥé çöɱɱáñð éẋîţš ŵîţĥ šţáţûš 0. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The step completes when the command exits with status 0.‬`;
+    }
+    return `The step completes when the command exits with status 0.`;
+  }
+  function cardRequiredActionTerminalDeclined() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعمل شيء: كُتب شيء آخر غير Return أولًا.`;
+      case "de":
+        return `Nichts lief: Vor Return wurde etwas anderes eingegeben.`;
+      case "es":
+        return `No se ejecutó nada: se escribió otra cosa antes de Return.`;
+      case "fr":
+        return `Rien ne s’est exécuté : autre chose que Retour a été tapé d’abord.`;
+      case "ja":
+        return `何も実行されませんでした。Return キーの前に別の文字が入力されました。`;
+      case "ko":
+        return `아무것도 실행되지 않았어요. Return 키 대신 다른 입력이 먼저 들어왔어요.`;
+      case "pt-BR":
+        return `Nada foi executado: algo diferente de Return foi digitado antes.`;
+      case "ru":
+        return `Ничего не выполнено: сначала было введено что-то кроме Return.`;
+      case "vi":
+        return `Không có gì chạy: đã gõ thứ khác trước khi nhấn Return.`;
+      case "zh-Hans":
+        return `什么都没有运行：先输入了 Return 键以外的内容。`;
+      case "zh-Hant":
+        return `什麼都沒有執行：先輸入了 Return 鍵以外的內容。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŕáñ: šöɱéţĥîñĝ öţĥéŕ ţĥáñ Ŕéţûŕñ ŵáš ţýþéð ƒîŕšţ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing ran: something other than Return was typed first.‬`;
+    }
+    return `Nothing ran: something other than Return was typed first.`;
+  }
+  function cardRequiredActionTerminalFolder(input2) {
+    const folder = input2.folder;
+    switch (currentLanguage()) {
+      case "ar":
+        return `في المجلد ${folder}`;
+      case "de":
+        return `Im Ordner ${folder}`;
+      case "es":
+        return `En la carpeta ${folder}`;
+      case "fr":
+        return `Dans le dossier ${folder}`;
+      case "ja":
+        return `フォルダー ${folder} で`;
+      case "ko":
+        return `${folder} 폴더에서`;
+      case "pt-BR":
+        return `Na pasta ${folder}`;
+      case "ru":
+        return `В папке ${folder}`;
+      case "vi":
+        return `Trong thư mục ${folder}`;
+      case "zh-Hans":
+        return `在文件夹 ${folder} 中`;
+      case "zh-Hant":
+        return `在資料夾 ${folder} 中`;
+      case "en-XA":
+        return `[Îñ ţĥé ƒöļðéŕ ${folder} ~~~~~]`;
+      case "ar-XB":
+        return `‮In the folder ‬${folder}`;
+    }
+    return `In the folder ${folder}`;
+  }
+  function cardRequiredActionTerminalFolderEdits() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعمل شيء: في مجلد الخطوة تعديلات غير محفوظة.`;
+      case "de":
+        return `Nichts lief: Der Ordner des Schritts hat nicht übernommene Änderungen.`;
+      case "es":
+        return `No se ejecutó nada: la carpeta del paso tiene cambios sin confirmar.`;
+      case "fr":
+        return `Rien ne s’est exécuté : le dossier de l’étape contient des modifications non validées.`;
+      case "ja":
+        return `何も実行されませんでした。このステップのフォルダーに未コミットの変更があります。`;
+      case "ko":
+        return `아무것도 실행되지 않았어요. 이 단계의 폴더에 커밋하지 않은 변경이 있어요.`;
+      case "pt-BR":
+        return `Nada foi executado: a pasta da etapa tem alterações não confirmadas.`;
+      case "ru":
+        return `Ничего не выполнено: в папке шага есть незафиксированные правки.`;
+      case "vi":
+        return `Không có gì chạy: thư mục của bước này có thay đổi chưa commit.`;
+      case "zh-Hans":
+        return `什么都没有运行：此步骤的文件夹有未提交的改动。`;
+      case "zh-Hant":
+        return `什麼都沒有執行：此步驟的資料夾有未提交的變更。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŕáñ: ţĥé šţéþ'š ƒöļðéŕ ĥáš ûñçöɱɱîţţéð éðîţš. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing ran: the step's folder has uncommitted edits.‬`;
+    }
+    return `Nothing ran: the step's folder has uncommitted edits.`;
+  }
+  function cardRequiredActionTerminalFolderMissing(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعمل شيء: مجلد الخطوة غير موجود على ${computer}.`;
+      case "de":
+        return `Nichts lief: Der Ordner des Schritts ist nicht auf ${computer}.`;
+      case "es":
+        return `No se ejecutó nada: la carpeta del paso no está en ${computer}.`;
+      case "fr":
+        return `Rien ne s’est exécuté : le dossier de l’étape n’est pas sur ${computer}.`;
+      case "ja":
+        return `何も実行されませんでした。このステップのフォルダーが ${computer} にありません。`;
+      case "ko":
+        return `아무것도 실행되지 않았어요. 이 단계의 폴더가 ${computer}에 없어요.`;
+      case "pt-BR":
+        return `Nada foi executado: a pasta da etapa não está em ${computer}.`;
+      case "ru":
+        return `Ничего не выполнено: папки шага нет на компьютере ${computer}.`;
+      case "vi":
+        return `Không có gì chạy: thư mục của bước này không có trên ${computer}.`;
+      case "zh-Hans":
+        return `什么都没有运行：${computer} 上没有此步骤的文件夹。`;
+      case "zh-Hant":
+        return `什麼都沒有執行：${computer} 上沒有此步驟的資料夾。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŕáñ: ţĥé šţéþ'š ƒöļðéŕ îš ñöţ öñ ${computer}. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing ran: the step's folder is not on ‬${computer}‮.‬`;
+    }
+    return `Nothing ran: the step's folder is not on ${computer}.`;
+  }
+  function cardRequiredActionTerminalFolderVersion() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعمل شيء: مجلد الخطوة على إصدار غير الذي تذكره الخطوة.`;
+      case "de":
+        return `Nichts lief: Der Ordner des Schritts ist auf einer anderen Version als der, die der Schritt nennt.`;
+      case "es":
+        return `No se ejecutó nada: la carpeta del paso está en otra versión distinta de la que indica el paso.`;
+      case "fr":
+        return `Rien ne s’est exécuté : le dossier de l’étape est à une autre version que celle qu’elle indique.`;
+      case "ja":
+        return `何も実行されませんでした。このステップのフォルダーが、ステップの指定とは別のバージョンです。`;
+      case "ko":
+        return `아무것도 실행되지 않았어요. 이 단계의 폴더가 단계에 적힌 것과 다른 버전이에요.`;
+      case "pt-BR":
+        return `Nada foi executado: a pasta da etapa está em outra versão que não a indicada pela etapa.`;
+      case "ru":
+        return `Ничего не выполнено: папка шага на другой версии, чем указана в шаге.`;
+      case "vi":
+        return `Không có gì chạy: thư mục của bước này ở phiên bản khác với phiên bản bước đã nêu.`;
+      case "zh-Hans":
+        return `什么都没有运行：此步骤的文件夹不在步骤指定的版本上。`;
+      case "zh-Hant":
+        return `什麼都沒有執行：此步驟的資料夾不在步驟指定的版本上。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŕáñ: ţĥé šţéþ'š ƒöļðéŕ îš áţ áñöţĥéŕ ṽéŕšîöñ ţĥáñ ţĥé šţéþ ñáɱéš. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing ran: the step's folder is at another version than the step names.‬`;
+    }
+    return `Nothing ran: the step's folder is at another version than the step names.`;
+  }
+  function cardRequiredActionTerminalIRanIt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شغّلته`;
+      case "de":
+        return `Ich habe ihn ausgeführt`;
+      case "es":
+        return `Lo ejecuté`;
+      case "fr":
+        return `Je l’ai exécutée`;
+      case "ja":
+        return `実行しました`;
+      case "ko":
+        return `실행했어요`;
+      case "pt-BR":
+        return `Eu executei`;
+      case "ru":
+        return `Команда выполнена`;
+      case "vi":
+        return `Tôi đã chạy`;
+      case "zh-Hans":
+        return `我已运行`;
+      case "zh-Hant":
+        return `我已執行`;
+      case "en-XA":
+        return `[Î ŕáñ îţ ~~~]`;
+      case "ar-XB":
+        return `‮I ran it‬`;
+    }
+    return `I ran it`;
+  }
+  function cardRequiredActionTerminalNoTerminal(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تُفتح طرفية على ${computer}. انسخ الأمر وشغّله هناك بنفسك.`;
+      case "de":
+        return `Auf ${computer} hat sich kein Terminal geöffnet. Kopiere den Befehl und führe ihn dort selbst aus.`;
+      case "es":
+        return `No se abrió ninguna terminal en ${computer}. Copia el comando y ejecútalo allí tú mismo.`;
+      case "fr":
+        return `Aucun terminal ne s’est ouvert sur ${computer}. Copiez la commande et exécutez-la vous-même là-bas.`;
+      case "ja":
+        return `${computer} でターミナルが開きませんでした。コマンドをコピーして、そこで自分で実行してください。`;
+      case "ko":
+        return `${computer}에서 터미널이 열리지 않았어요. 명령을 복사해서 거기서 직접 실행하세요.`;
+      case "pt-BR":
+        return `Nenhum terminal foi aberto em ${computer}. Copie o comando e execute-o lá você mesmo.`;
+      case "ru":
+        return `На компьютере ${computer} не открылся терминал. Скопируйте команду и выполните её там сами.`;
+      case "vi":
+        return `Không có terminal nào mở trên ${computer}. Hãy sao chép lệnh và tự chạy ở đó.`;
+      case "zh-Hans":
+        return `${computer} 上没有打开终端。请复制这条命令，自己在那里运行。`;
+      case "zh-Hant":
+        return `${computer} 上沒有開啟終端機。請複製這行指令，自己在那裡執行。`;
+      case "en-XA":
+        return `[Ñö ţéŕɱîñáļ öþéñéð öñ ${computer}. Çöþý ţĥé çöɱɱáñð áñð ŕûñ îţ ţĥéŕé ýöûŕšéļƒ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No terminal opened on ‬${computer}‮. Copy the command and run it there yourself.‬`;
+    }
+    return `No terminal opened on ${computer}. Copy the command and run it there yourself.`;
+  }
+  function cardRequiredActionTerminalOlder(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل على ${computer} إصدار أقدم من Infinitary لا يستطيع فتح هذه الخطوة. حدّثه، أو انسخ الأمر وشغّله هناك.`;
+      case "de":
+        return `Auf ${computer} läuft ein älteres Infinitary, das diesen Schritt nicht öffnen kann. Aktualisiere es oder kopiere den Befehl und führe ihn dort aus.`;
+      case "es":
+        return `${computer} tiene una versión anterior de Infinitary que no puede abrir este paso. Actualízala, o copia el comando y ejecútalo allí.`;
+      case "fr":
+        return `${computer} utilise une version plus ancienne d’Infinitary qui ne peut pas ouvrir cette étape. Mettez-la à jour, ou copiez la commande et exécutez-la là-bas.`;
+      case "ja":
+        return `${computer} の Infinitary は古く、このステップを開けません。アップデートするか、コマンドをコピーしてそこで実行してください。`;
+      case "ko":
+        return `${computer}의 Infinitary는 이전 버전이라 이 단계를 열 수 없어요. 업데이트하거나 명령을 복사해서 거기서 실행하세요.`;
+      case "pt-BR":
+        return `${computer} usa uma versão mais antiga do Infinitary que não consegue abrir esta etapa. Atualize-a, ou copie o comando e execute-o lá.`;
+      case "ru":
+        return `На компьютере ${computer} стоит старая версия Infinitary, которая не может открыть этот шаг. Обновите её или скопируйте команду и выполните её там.`;
+      case "vi":
+        return `${computer} đang chạy Infinitary bản cũ, không mở được bước này. Hãy cập nhật, hoặc sao chép lệnh và chạy ở đó.`;
+      case "zh-Hans":
+        return `${computer} 上的 Infinitary 版本较旧，无法打开此步骤。请更新它，或复制这条命令在那里运行。`;
+      case "zh-Hant":
+        return `${computer} 上的 Infinitary 版本較舊，無法開啟此步驟。請更新它，或複製這行指令在那裡執行。`;
+      case "en-XA":
+        return `[${computer} ŕûñš áñ öļðéŕ Îñƒîñîţáŕý ţĥáţ çáññöţ öþéñ ţĥîš šţéþ. Ûþðáţé îţ, öŕ çöþý ţĥé çöɱɱáñð áñð ŕûñ îţ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ runs an older Infinitary that cannot open this step. Update it, or copy the command and run it there.‬`;
+    }
+    return `${computer} runs an older Infinitary that cannot open this step. Update it, or copy the command and run it there.`;
+  }
+  function cardRequiredActionTerminalOpen(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذه الخطوة مفتوحة بالفعل في الطرفية على ${computer}.`;
+      case "de":
+        return `Dieser Schritt ist bereits in deinem Terminal auf ${computer} geöffnet.`;
+      case "es":
+        return `Este paso ya está abierto en tu terminal en ${computer}.`;
+      case "fr":
+        return `Cette étape est déjà ouverte dans votre terminal sur ${computer}.`;
+      case "ja":
+        return `このステップはすでに ${computer} のターミナルで開いています。`;
+      case "ko":
+        return `이 단계는 이미 ${computer}의 터미널에서 열려 있어요.`;
+      case "pt-BR":
+        return `Esta etapa já está aberta no seu terminal em ${computer}.`;
+      case "ru":
+        return `Этот шаг уже открыт в вашем терминале на компьютере ${computer}.`;
+      case "vi":
+        return `Bước này đã được mở trong terminal của bạn trên ${computer}.`;
+      case "zh-Hans":
+        return `此步骤已在 ${computer} 上的终端中打开。`;
+      case "zh-Hant":
+        return `此步驟已在 ${computer} 上的終端機中開啟。`;
+      case "en-XA":
+        return `[Ţĥîš šţéþ îš áļŕéáðý öþéñ îñ ýöûŕ ţéŕɱîñáļ öñ ${computer}. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This step is already open in your terminal on ‬${computer}‮.‬`;
+    }
+    return `This step is already open in your terminal on ${computer}.`;
+  }
+  function cardRequiredActionTerminalOpened(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `فُتحت في الطرفية على ${computer}. لن يعمل شيء حتى تضغط Return هناك.`;
+      case "de":
+        return `In deinem Terminal auf ${computer} geöffnet. Nichts läuft, bevor du dort Return drückst.`;
+      case "es":
+        return `Abierto en tu terminal en ${computer}. No se ejecuta nada hasta que pulses Return allí.`;
+      case "fr":
+        return `Ouvert dans votre terminal sur ${computer}. Rien ne s’exécute avant que vous y appuyiez sur Retour.`;
+      case "ja":
+        return `${computer} のターミナルで開きました。そこで Return キーを押すまで何も実行されません。`;
+      case "ko":
+        return `${computer}의 터미널에서 열었어요. 거기서 Return 키를 누르기 전에는 아무것도 실행되지 않아요.`;
+      case "pt-BR":
+        return `Aberto no seu terminal em ${computer}. Nada é executado até você pressionar Return lá.`;
+      case "ru":
+        return `Открыто в вашем терминале на компьютере ${computer}. Ничего не выполнится, пока вы не нажмёте там Return.`;
+      case "vi":
+        return `Đã mở trong terminal của bạn trên ${computer}. Không có gì chạy cho đến khi bạn nhấn Return ở đó.`;
+      case "zh-Hans":
+        return `已在 ${computer} 上的终端中打开。在那里按下 Return 键之前，什么都不会运行。`;
+      case "zh-Hant":
+        return `已在 ${computer} 上的終端機中開啟。在那裡按下 Return 鍵之前，什麼都不會執行。`;
+      case "en-XA":
+        return `[Öþéñéð îñ ýöûŕ ţéŕɱîñáļ öñ ${computer}. Ñöţĥîñĝ ŕûñš ûñţîļ ýöû þŕéšš Ŕéţûŕñ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Opened in your terminal on ‬${computer}‮. Nothing runs until you press Return there.‬`;
+    }
+    return `Opened in your terminal on ${computer}. Nothing runs until you press Return there.`;
+  }
+  function cardRequiredActionTerminalRan(input2) {
+    const computer = input2.computer;
+    const exit = input2.exit;
+    switch (currentLanguage()) {
+      case "ar":
+        return `عمل الأمر في الطرفية على ${computer} وانتهى بالحالة ${exit}.`;
+      case "de":
+        return `Er lief in deinem Terminal auf ${computer} und endete mit Status ${exit}.`;
+      case "es":
+        return `Se ejecutó en tu terminal en ${computer} y terminó con estado ${exit}.`;
+      case "fr":
+        return `Elle s’est exécutée dans votre terminal sur ${computer} et s’est terminée avec le statut ${exit}.`;
+      case "ja":
+        return `${computer} のターミナルで実行され、終了ステータス ${exit} で終わりました。`;
+      case "ko":
+        return `${computer}의 터미널에서 실행됐고 상태 ${exit}(으)로 끝났어요.`;
+      case "pt-BR":
+        return `Foi executado no seu terminal em ${computer} e terminou com status ${exit}.`;
+      case "ru":
+        return `Команда выполнилась в вашем терминале на компьютере ${computer} и завершилась с кодом ${exit}.`;
+      case "vi":
+        return `Lệnh đã chạy trong terminal của bạn trên ${computer} và kết thúc với mã trạng thái ${exit}.`;
+      case "zh-Hans":
+        return `已在 ${computer} 上的终端中运行，退出状态为 ${exit}。`;
+      case "zh-Hant":
+        return `已在 ${computer} 上的終端機中執行，結束狀態為 ${exit}。`;
+      case "en-XA":
+        return `[Îţ ŕáñ îñ ýöûŕ ţéŕɱîñáļ öñ ${computer} áñð éẋîţéð ŵîţĥ šţáţûš ${exit}. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It ran in your terminal on ‬${computer}‮ and exited with status ‬${exit}‮.‬`;
+    }
+    return `It ran in your terminal on ${computer} and exited with status ${exit}.`;
+  }
+  function cardRequiredActionTerminalRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تشغيل في الطرفية`;
+      case "de":
+        return `Im Terminal ausführen`;
+      case "es":
+        return `Ejecutar en Terminal`;
+      case "fr":
+        return `Exécuter dans Terminal`;
+      case "ja":
+        return `ターミナルで実行`;
+      case "ko":
+        return `터미널에서 실행`;
+      case "pt-BR":
+        return `Executar no Terminal`;
+      case "ru":
+        return `Выполнить в Терминале`;
+      case "vi":
+        return `Chạy trong Terminal`;
+      case "zh-Hans":
+        return `在终端中运行`;
+      case "zh-Hant":
+        return `在終端機中執行`;
+      case "en-XA":
+        return `[Ŕûñ îñ Ţéŕɱîñáļ ~~~~~]`;
+      case "ar-XB":
+        return `‮Run in Terminal‬`;
+    }
+    return `Run in Terminal`;
+  }
+  function cardRequiredActionTerminalUnknown(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تعد النتيجة من ${computer}، لذا ما زالت الخطوة تنتظر.`;
+      case "de":
+        return `Das Ergebnis kam nicht von ${computer} zurück, also wartet der Schritt weiter.`;
+      case "es":
+        return `El resultado no volvió desde ${computer}, así que el paso sigue esperando.`;
+      case "fr":
+        return `Le résultat n’est pas revenu de ${computer}, donc l’étape attend toujours.`;
+      case "ja":
+        return `${computer} から結果が戻らなかったため、このステップはまだ待っています。`;
+      case "ko":
+        return `${computer}에서 결과가 돌아오지 않아 이 단계는 아직 기다리고 있어요.`;
+      case "pt-BR":
+        return `O resultado não voltou de ${computer}, então a etapa continua esperando.`;
+      case "ru":
+        return `Результат не пришёл с компьютера ${computer}, поэтому шаг всё ещё ждёт.`;
+      case "vi":
+        return `Kết quả không gửi về từ ${computer}, nên bước này vẫn đang chờ.`;
+      case "zh-Hans":
+        return `${computer} 没有返回结果，所以此步骤仍在等待。`;
+      case "zh-Hant":
+        return `${computer} 沒有傳回結果，所以此步驟仍在等待。`;
+      case "en-XA":
+        return `[Ţĥé ŕéšûļţ ðîð ñöţ çöɱé ƀáçķ ƒŕöɱ ${computer}, šö ţĥé šţéþ šţîļļ ŵáîţš. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The result did not come back from ‬${computer}‮, so the step still waits.‬`;
+    }
+    return `The result did not come back from ${computer}, so the step still waits.`;
+  }
+  function cardRequiredActionTerminalVersion(input2) {
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `على الإصدار ${version2}، دون أي تعديلات غير محفوظة`;
+      case "de":
+        return `Auf Version ${version2}, ohne nicht übernommene Änderungen`;
+      case "es":
+        return `En la versión ${version2}, sin nada sin confirmar`;
+      case "fr":
+        return `À la version ${version2}, sans rien de non validé`;
+      case "ja":
+        return `バージョン ${version2}、未コミットの変更なし`;
+      case "ko":
+        return `버전 ${version2}, 커밋하지 않은 변경 없음`;
+      case "pt-BR":
+        return `Na versão ${version2}, sem nada por confirmar`;
+      case "ru":
+        return `На версии ${version2}, без незафиксированных правок`;
+      case "vi":
+        return `Ở phiên bản ${version2}, không có thay đổi chưa commit`;
+      case "zh-Hans":
+        return `位于版本 ${version2}，没有未提交的改动`;
+      case "zh-Hant":
+        return `位於版本 ${version2}，沒有未提交的變更`;
+      case "en-XA":
+        return `[Åţ ṽéŕšîöñ ${version2}, ŵîţĥ ñöţĥîñĝ ûñçöɱɱîţţéð ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮At version ‬${version2}‮, with nothing uncommitted‬`;
+    }
+    return `At version ${version2}, with nothing uncommitted`;
+  }
+  function cardRequiredActionTerminalWhere(input2) {
+    const computers = input2.computers;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اضغط ‏«تشغيل في الطرفية» في نافذة Infinitary على ${computers}. تعرض الطرفية هذا الأمر مرة أخرى ولا تشغّله إلا عندما تضغط Return.`;
+      case "de":
+        return `Wähle „Im Terminal ausführen“ im Infinitary-Fenster auf ${computers}. Dein Terminal zeigt diesen Befehl noch einmal und führt ihn erst aus, wenn du Return drückst.`;
+      case "es":
+        return `Pulsa Ejecutar en Terminal en la ventana de Infinitary en ${computers}. Tu terminal vuelve a mostrar este comando y solo lo ejecuta cuando pulsas Return.`;
+      case "fr":
+        return `Choisissez Exécuter dans Terminal dans la fenêtre d’Infinitary sur ${computers}. Votre terminal affiche à nouveau cette commande et ne l’exécute que lorsque vous appuyez sur Retour.`;
+      case "ja":
+        return `${computers} の Infinitary のウインドウで「ターミナルで実行」を押してください。ターミナルにこのコマンドがもう一度表示され、Return キーを押したときだけ実行されます。`;
+      case "ko":
+        return `${computers}의 Infinitary 창에서 터미널에서 실행을 누르세요. 터미널에 이 명령이 다시 표시되고, Return 키를 눌러야만 실행돼요.`;
+      case "pt-BR":
+        return `Toque em Executar no Terminal na janela do Infinitary em ${computers}. Seu terminal mostra este comando de novo e só o executa quando você pressiona Return.`;
+      case "ru":
+        return `Нажмите «Выполнить в Терминале» в окне Infinitary на компьютере ${computers}. Терминал ещё раз покажет эту команду и выполнит её, только когда вы нажмёте Return.`;
+      case "vi":
+        return `Nhấn Chạy trong Terminal trong cửa sổ Infinitary trên ${computers}. Terminal sẽ hiện lại lệnh này và chỉ chạy khi bạn nhấn Return.`;
+      case "zh-Hans":
+        return `在 ${computers} 上的 Infinitary 窗口中按“在终端中运行”。终端会再次显示这条命令，只有在你按下 Return 键后才会运行。`;
+      case "zh-Hant":
+        return `在 ${computers} 上的 Infinitary 視窗中按「在終端機中執行」。終端機會再次顯示這行指令，只有在你按下 Return 鍵後才會執行。`;
+      case "en-XA":
+        return `[Þŕéšš Ŕûñ îñ Ţéŕɱîñáļ îñ Îñƒîñîţáŕý'š ŵîñðöŵ öñ ${computers}. Ýöûŕ ţéŕɱîñáļ šĥöŵš ţĥîš çöɱɱáñð áĝáîñ áñð ŕûñš îţ öñļý ŵĥéñ ýöû þŕéšš Ŕéţûŕñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Press Run in Terminal in Infinitary's window on ‬${computers}‮. Your terminal shows this command again and runs it only when you press Return.‬`;
+    }
+    return `Press Run in Terminal in Infinitary's window on ${computers}. Your terminal shows this command again and runs it only when you press Return.`;
+  }
   function cardRequiredActionWaits(input2) {
     const task = input2.task;
     switch (currentLanguage()) {
@@ -34451,6 +36886,398 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮This area is no longer available in the current card.‬`;
     }
     return `This area is no longer available in the current card.`;
+  }
+  function cardRevisionLineCard() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البطاقة`;
+      case "de":
+        return `Karte`;
+      case "es":
+        return `la tarjeta`;
+      case "fr":
+        return `la carte`;
+      case "ja":
+        return `カード`;
+      case "ko":
+        return `카드`;
+      case "pt-BR":
+        return `o cartão`;
+      case "ru":
+        return `карточка`;
+      case "vi":
+        return `thẻ`;
+      case "zh-Hans":
+        return `卡片`;
+      case "zh-Hant":
+        return `卡片`;
+      case "en-XA":
+        return `[ţĥé çáŕð ~~~]`;
+      case "ar-XB":
+        return `‮the card‬`;
+    }
+    return `the card`;
+  }
+  function cardRevisionLineChanged(input2) {
+    const parts = input2.parts;
+    switch (currentLanguage()) {
+      case "ar":
+        return `عُدِّل: ${parts}`;
+      case "de":
+        return `${parts} geändert`;
+      case "es":
+        return `Cambios en ${parts}`;
+      case "fr":
+        return `Modifications : ${parts}`;
+      case "ja":
+        return `${parts}を変更`;
+      case "ko":
+        return `변경: ${parts}`;
+      case "pt-BR":
+        return `Alterações: ${parts}`;
+      case "ru":
+        return `Изменено: ${parts}`;
+      case "vi":
+        return `Đã sửa ${parts}`;
+      case "zh-Hans":
+        return `修改了${parts}`;
+      case "zh-Hant":
+        return `修改了${parts}`;
+      case "en-XA":
+        return `[Çĥáñĝéð ${parts} ~~~]`;
+      case "ar-XB":
+        return `‮Changed ‬${parts}`;
+    }
+    return `Changed ${parts}`;
+  }
+  function cardRevisionLineChoices() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الخيارات`;
+      case "de":
+        return `Auswahl`;
+      case "es":
+        return `las opciones`;
+      case "fr":
+        return `les choix`;
+      case "ja":
+        return `選択肢`;
+      case "ko":
+        return `선택지`;
+      case "pt-BR":
+        return `as opções`;
+      case "ru":
+        return `варианты ответа`;
+      case "vi":
+        return `các lựa chọn`;
+      case "zh-Hans":
+        return `选项`;
+      case "zh-Hant":
+        return `選項`;
+      case "en-XA":
+        return `[ţĥé çĥöîçéš ~~~~]`;
+      case "ar-XB":
+        return `‮the choices‬`;
+    }
+    return `the choices`;
+  }
+  function cardRevisionLineMoreSections(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} قسم آخر`;
+          case "one":
+            return `${count} قسم آخر`;
+          case "two":
+            return `${count} قسمان آخران`;
+          case "few":
+            return `${count} أقسام أخرى`;
+          case "many":
+            return `${count} قسمًا آخر`;
+          default:
+            return `${count} قسم آخر`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} weiterer Abschnitt`;
+          default:
+            return `${count} weitere Abschnitte`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} sección más`;
+          case "many":
+            return `${count} de secciones más`;
+          default:
+            return `${count} secciones más`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} autre section`;
+          case "many":
+            return `${count} autres sections`;
+          default:
+            return `${count} autres sections`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `ほか${count}セクション`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `그 밖의 섹션 ${count}개`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `mais ${count} seção`;
+          case "many":
+            return `mais ${count} seções`;
+          default:
+            return `mais ${count} seções`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `ещё ${count} раздел`;
+          case "few":
+            return `ещё ${count} раздела`;
+          case "many":
+            return `ещё ${count} разделов`;
+          default:
+            return `ещё ${count} раздела`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} mục khác`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `另外 ${count} 个小节`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `另外 ${count} 個小節`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ɱöŕé šéçţîöñ ~~~~~]`;
+          default:
+            return `[${count} ɱöŕé šéçţîöñš ~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ more section‬`;
+          default:
+            return `${count}‮ more sections‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} more section`;
+      default:
+        return `${count} more sections`;
+    }
+  }
+  function cardRevisionLineNamed(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `«${name}»`;
+      case "de":
+        return `„${name}“`;
+      case "es":
+        return `«${name}»`;
+      case "fr":
+        return `« ${name} »`;
+      case "ja":
+        return `「${name}」`;
+      case "ko":
+        return `‘${name}’`;
+      case "pt-BR":
+        return `“${name}”`;
+      case "ru":
+        return `«${name}»`;
+      case "vi":
+        return `“${name}”`;
+      case "zh-Hans":
+        return `“${name}”`;
+      case "zh-Hant":
+        return `「${name}」`;
+      case "en-XA":
+        return `[“${name}” ~]`;
+      case "ar-XB":
+        return `‮“‬${name}‮”‬`;
+    }
+    return `“${name}”`;
+  }
+  function cardRevisionLinePreview() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المعاينة`;
+      case "de":
+        return `Vorschau`;
+      case "es":
+        return `la vista previa`;
+      case "fr":
+        return `l’aperçu`;
+      case "ja":
+        return `プレビュー`;
+      case "ko":
+        return `미리 보기`;
+      case "pt-BR":
+        return `a prévia`;
+      case "ru":
+        return `предпросмотр`;
+      case "vi":
+        return `bản xem trước`;
+      case "zh-Hans":
+        return `预览`;
+      case "zh-Hant":
+        return `預覽`;
+      case "en-XA":
+        return `[ţĥé þŕéṽîéŵ ~~~~]`;
+      case "ar-XB":
+        return `‮the preview‬`;
+    }
+    return `the preview`;
+  }
+  function cardRevisionLineQuestion() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السؤال`;
+      case "de":
+        return `Frage`;
+      case "es":
+        return `la pregunta`;
+      case "fr":
+        return `la question`;
+      case "ja":
+        return `質問`;
+      case "ko":
+        return `질문`;
+      case "pt-BR":
+        return `a pergunta`;
+      case "ru":
+        return `вопрос`;
+      case "vi":
+        return `câu hỏi`;
+      case "zh-Hans":
+        return `问题`;
+      case "zh-Hant":
+        return `問題`;
+      case "en-XA":
+        return `[ţĥé ǫûéšţîöñ ~~~~]`;
+      case "ar-XB":
+        return `‮the question‬`;
+    }
+    return `the question`;
+  }
+  function cardRevisionLineQuiet(input2) {
+    const parts = input2.parts;
+    switch (currentLanguage()) {
+      case "ar":
+        return `عُدِّل: ${parts}؛ السؤال وخياراته لم تتغيّر`;
+      case "de":
+        return `${parts} geändert; Frage und Auswahl unverändert`;
+      case "es":
+        return `Cambios en ${parts}; la pregunta y sus opciones no cambiaron`;
+      case "fr":
+        return `Modifications : ${parts} ; la question et ses choix sont inchangés`;
+      case "ja":
+        return `${parts}を変更。質問と選択肢は変わっていません`;
+      case "ko":
+        return `변경: ${parts}; 질문과 선택지는 그대로임`;
+      case "pt-BR":
+        return `Alterações: ${parts}; a pergunta e as opções não mudaram`;
+      case "ru":
+        return `Изменено: ${parts}; вопрос и варианты ответа не изменились`;
+      case "vi":
+        return `Đã sửa ${parts}; câu hỏi và các lựa chọn không đổi`;
+      case "zh-Hans":
+        return `修改了${parts}；问题和选项没有变化`;
+      case "zh-Hant":
+        return `修改了${parts}；問題和選項沒有變化`;
+      case "en-XA":
+        return `[Çĥáñĝéð ${parts}; ţĥé ǫûéšţîöñ áñð îţš çĥöîçéš áŕé ûñçĥáñĝéð ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Changed ‬${parts}‮; the question and its choices are unchanged‬`;
+    }
+    return `Changed ${parts}; the question and its choices are unchanged`;
+  }
+  function cardRevisionLineText() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النص`;
+      case "de":
+        return `Text`;
+      case "es":
+        return `el texto`;
+      case "fr":
+        return `le texte`;
+      case "ja":
+        return `本文`;
+      case "ko":
+        return `본문`;
+      case "pt-BR":
+        return `o texto`;
+      case "ru":
+        return `текст`;
+      case "vi":
+        return `văn bản`;
+      case "zh-Hans":
+        return `正文`;
+      case "zh-Hant":
+        return `內文`;
+      case "en-XA":
+        return `[ţĥé ţéẋţ ~~~]`;
+      case "ar-XB":
+        return `‮the text‬`;
+    }
+    return `the text`;
+  }
+  function cardRevisionLineTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العنوان`;
+      case "de":
+        return `Titel`;
+      case "es":
+        return `el título`;
+      case "fr":
+        return `le titre`;
+      case "ja":
+        return `タイトル`;
+      case "ko":
+        return `제목`;
+      case "pt-BR":
+        return `o título`;
+      case "ru":
+        return `заголовок`;
+      case "vi":
+        return `tiêu đề`;
+      case "zh-Hans":
+        return `标题`;
+      case "zh-Hant":
+        return `標題`;
+      case "en-XA":
+        return `[ţĥé ţîţļé ~~~]`;
+      case "ar-XB":
+        return `‮the title‬`;
+    }
+    return `the title`;
   }
   function cardRevisionLinksUnavailable() {
     switch (currentLanguage()) {
@@ -38155,6 +40982,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Why only you: ${reason}`;
   }
+  function cardWordingAfter() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصياغة المقترحة`;
+      case "de":
+        return `Vorgeschlagene Formulierung`;
+      case "es":
+        return `Redacción propuesta`;
+      case "fr":
+        return `Formulation proposée`;
+      case "ja":
+        return `提案する文言`;
+      case "ko":
+        return `제안하는 문구`;
+      case "pt-BR":
+        return `Redação proposta`;
+      case "ru":
+        return `Предлагаемая формулировка`;
+      case "vi":
+        return `Cách viết đề xuất`;
+      case "zh-Hans":
+        return `建议措辞`;
+      case "zh-Hant":
+        return `建議措辭`;
+      case "en-XA":
+        return `[Þŕöþöšéð ŵöŕðîñĝ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Proposed wording‬`;
+    }
+    return `Proposed wording`;
+  }
+  function cardWordingBefore() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصياغة الحالية`;
+      case "de":
+        return `Aktuelle Formulierung`;
+      case "es":
+        return `Redacción actual`;
+      case "fr":
+        return `Formulation actuelle`;
+      case "ja":
+        return `現在の文言`;
+      case "ko":
+        return `현재 문구`;
+      case "pt-BR":
+        return `Redação atual`;
+      case "ru":
+        return `Текущая формулировка`;
+      case "vi":
+        return `Cách viết hiện tại`;
+      case "zh-Hans":
+        return `当前措辞`;
+      case "zh-Hant":
+        return `目前措辭`;
+      case "en-XA":
+        return `[Çûŕŕéñţ ŵöŕðîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `‮Current wording‬`;
+    }
+    return `Current wording`;
+  }
   function closeYourFirstMate(input2) {
     const sentence = input2.sentence;
     switch (currentLanguage()) {
@@ -40702,6 +43591,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `task, record, tab, open`;
   }
+  function commandCardsShowTimeline() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الخط الزمني`;
+      case "de":
+        return `Zeitleiste anzeigen`;
+      case "es":
+        return `Mostrar cronología`;
+      case "fr":
+        return `Afficher la chronologie`;
+      case "ja":
+        return `タイムラインを表示`;
+      case "ko":
+        return `타임라인 보기`;
+      case "pt-BR":
+        return `Mostrar linha do tempo`;
+      case "ru":
+        return `Показать хронологию`;
+      case "vi":
+        return `Hiện dòng thời gian`;
+      case "zh-Hans":
+        return `显示时间线`;
+      case "zh-Hant":
+        return `顯示時間軸`;
+      case "en-XA":
+        return `[Šĥöŵ Ţîɱéļîñé ~~~~~]`;
+      case "ar-XB":
+        return `‮Show Timeline‬`;
+    }
+    return `Show Timeline`;
+  }
+  function commandCardsShowTimelineWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مهمة, سجل, علامة تبويب, الوقت, المسارات, الانتظار, المدة`;
+      case "de":
+        return `Aufgabe, Protokoll, Tab, Zeit, Bahnen, Wartezeiten, Dauer`;
+      case "es":
+        return `tarea, registro, pestaña, tiempo, carriles, esperas, duración`;
+      case "fr":
+        return `tâche, fiche, onglet, temps, couloirs, attentes, durée`;
+      case "ja":
+        return `タスク, 記録, タブ, 時間, レーン, 待ち, 所要時間`;
+      case "ko":
+        return `작업, 기록, 탭, 시간, 레인, 대기, 걸린 시간`;
+      case "pt-BR":
+        return `tarefa, registro, aba, tempo, faixas, esperas, duração`;
+      case "ru":
+        return `задача, журнал, вкладка, время, дорожки, ожидания, длительность`;
+      case "vi":
+        return `tác vụ, hồ sơ, tab, thời gian, làn, chờ, bao lâu`;
+      case "zh-Hans":
+        return `任务, 记录, 标签页, 时间, 泳道, 等待, 多久`;
+      case "zh-Hant":
+        return `任務, 紀錄, 分頁, 時間, 泳道, 等待, 多久`;
+      case "en-XA":
+        return `[ţášķ, ŕéçöŕð, ţáƀ, ţîɱé, ļáñéš, ŵáîţš, ĥöŵ ļöñĝ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮task, record, tab, time, lanes, waits, how long‬`;
+    }
+    return `task, record, tab, time, lanes, waits, how long`;
+  }
   function commandCardsSound() {
     switch (currentLanguage()) {
       case "ar":
@@ -41228,68 +44179,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮devices, ssh, reconnect, connect, macs‬`;
     }
     return `devices, ssh, reconnect, connect, macs`;
-  }
-  function commandDevicesUpdateNow() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تحديث حاسوب تُرك تحديثه الآن`;
-      case "de":
-        return `Einen zurückgestellten Computer jetzt aktualisieren`;
-      case "es":
-        return `Actualizar ahora una computadora con la actualización dejada`;
-      case "fr":
-        return `Mettre à jour maintenant un ordinateur dont la mise à jour a été laissée`;
-      case "ja":
-        return `見送られたコンピューターを今すぐアップデート`;
-      case "ko":
-        return `미룬 컴퓨터 지금 업데이트`;
-      case "pt-BR":
-        return `Atualizar agora um computador com a atualização deixada`;
-      case "ru":
-        return `Обновить сейчас компьютер с отменённым обновлением`;
-      case "vi":
-        return `Cập nhật ngay một máy tính đã hoãn cập nhật`;
-      case "zh-Hans":
-        return `立即更新一台已放弃更新的电脑`;
-      case "zh-Hant":
-        return `立即更新一台已放棄更新的電腦`;
-      case "en-XA":
-        return `[Ûþðáţé á ļéţ-ĝö çöɱþûţéŕ ñöŵ ~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Update a let-go computer now‬`;
-    }
-    return `Update a let-go computer now`;
-  }
-  function commandDevicesUpdateNowWords() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `أجهزة, تحديث, الآن, حواسيب`;
-      case "de":
-        return `Geräte, Update, jetzt, Computer`;
-      case "es":
-        return `dispositivos, actualizar, ahora, computadoras`;
-      case "fr":
-        return `appareils, mise à jour, maintenant, ordinateurs`;
-      case "ja":
-        return `デバイス, アップデート, 今すぐ, コンピューター`;
-      case "ko":
-        return `기기, 업데이트, 지금, 컴퓨터`;
-      case "pt-BR":
-        return `dispositivos, atualização, agora, computadores`;
-      case "ru":
-        return `устройства, обновить, сейчас, прервано, компьютеры`;
-      case "vi":
-        return `thiết bị, cập nhật, ngay, hoãn, máy tính`;
-      case "zh-Hans":
-        return `设备, 更新, 立即, 电脑`;
-      case "zh-Hant":
-        return `裝置, 更新, 立即, 電腦`;
-      case "en-XA":
-        return `[ðéṽîçéš, ûþðáţé, ñöŵ, ļéţ ĝö, çöɱþûţéŕš ~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮devices, update, now, let go, computers‬`;
-    }
-    return `devices, update, now, let go, computers`;
   }
   function commandFeedbackStart() {
     switch (currentLanguage()) {
@@ -44796,6 +47685,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `schedule, scheduled, recurring, reminder, pause`;
   }
+  function commandSettingsFind() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العثور على إعداد`;
+      case "de":
+        return `Eine Einstellung finden`;
+      case "es":
+        return `Buscar un ajuste`;
+      case "fr":
+        return `Trouver un réglage`;
+      case "ja":
+        return `設定項目を探す`;
+      case "ko":
+        return `설정 항목 찾기`;
+      case "pt-BR":
+        return `Encontrar um ajuste`;
+      case "ru":
+        return `Найти настройку`;
+      case "vi":
+        return `Tìm một cài đặt`;
+      case "zh-Hans":
+        return `查找设置项`;
+      case "zh-Hant":
+        return `尋找設定項`;
+      case "en-XA":
+        return `[Ƒîñð á šéţţîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `‮Find a setting‬`;
+    }
+    return `Find a setting`;
+  }
+  function commandSettingsFindWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بحث, الإعدادات, التفضيلات, خيارات`;
+      case "de":
+        return `suchen, Einstellungen, Optionen`;
+      case "es":
+        return `buscar, configuración, preferencias, opciones`;
+      case "fr":
+        return `rechercher, réglages, préférences, options`;
+      case "ja":
+        return `検索, 設定, 環境設定, オプション`;
+      case "ko":
+        return `검색, 설정, 환경설정, 옵션`;
+      case "pt-BR":
+        return `buscar, ajustes, preferências, opções`;
+      case "ru":
+        return `поиск, настройки, параметры, опции`;
+      case "vi":
+        return `tìm, cài đặt, tùy chọn`;
+      case "zh-Hans":
+        return `搜索, 设置, 偏好设置, 选项`;
+      case "zh-Hant":
+        return `搜尋, 設定, 偏好設定, 選項`;
+      case "en-XA":
+        return `[šéáŕçĥ, šéţţîñĝš, þŕéƒéŕéñçéš, öþţîöñš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮search, settings, preferences, options‬`;
+    }
+    return `search, settings, preferences, options`;
+  }
   function commandSettingsIntegrations() {
     switch (currentLanguage()) {
       case "ar":
@@ -45509,6 +48460,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `computer, mac, machine, move, device, record`;
   }
+  function commandTaskSwitchModel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبديل نموذج المهمة`;
+      case "de":
+        return `Modell der Aufgabe wechseln`;
+      case "es":
+        return `Cambiar el modelo de la tarea`;
+      case "fr":
+        return `Changer le modèle de la tâche`;
+      case "ja":
+        return `タスクのモデルを切り替える`;
+      case "ko":
+        return `작업의 모델 전환`;
+      case "pt-BR":
+        return `Trocar o modelo da tarefa`;
+      case "ru":
+        return `Сменить модель задачи`;
+      case "vi":
+        return `Chuyển mô hình của tác vụ`;
+      case "zh-Hans":
+        return `切换任务的模型`;
+      case "zh-Hant":
+        return `切換任務的模型`;
+      case "en-XA":
+        return `[Šŵîţçĥ ţĥé ţášķ'š ɱöðéļ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Switch the task's model‬`;
+    }
+    return `Switch the task's model`;
+  }
+  function commandTaskSwitchModelWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نموذج, تبديل, تغيير, مستوى, صعوبة, سجل`;
+      case "de":
+        return `Modell, wechseln, ändern, Stufe, Schwierigkeit, Protokoll`;
+      case "es":
+        return `modelo, cambiar, nivel, dificultad, registro`;
+      case "fr":
+        return `modèle, changer, passer, niveau, difficulté, fiche`;
+      case "ja":
+        return `モデル, 切り替え, 変更, レベル, 難易度, 記録`;
+      case "ko":
+        return `모델, 전환, 변경, 수준, 난이도, 기록`;
+      case "pt-BR":
+        return `modelo, trocar, mudar, nível, dificuldade, registro`;
+      case "ru":
+        return `модель, сменить, переключить, уровень, сложность, журнал`;
+      case "vi":
+        return `mô hình, chuyển, đổi, mức, độ khó, hồ sơ`;
+      case "zh-Hans":
+        return `模型, 切换, 更改, 级别, 难度, 记录`;
+      case "zh-Hant":
+        return `模型, 切換, 更改, 等級, 難度, 紀錄`;
+      case "en-XA":
+        return `[ɱöðéļ, šŵîţçĥ, çĥáñĝé, ļéṽéļ, ðîƒƒîçûļţý, ŕéçöŕð ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮model, switch, change, level, difficulty, record‬`;
+    }
+    return `model, switch, change, level, difficulty, record`;
+  }
   function commandUpdatesCheck() {
     switch (currentLanguage()) {
       case "ar":
@@ -45632,68 +48645,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮update, later, cancel, saving, work‬`;
     }
     return `update, later, cancel, saving, work`;
-  }
-  function commandUpdatesNow() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `التحديث الآن`;
-      case "de":
-        return `Jetzt aktualisieren`;
-      case "es":
-        return `Actualizar ahora`;
-      case "fr":
-        return `Mettre à jour maintenant`;
-      case "ja":
-        return `今すぐアップデート`;
-      case "ko":
-        return `지금 업데이트`;
-      case "pt-BR":
-        return `Atualizar agora`;
-      case "ru":
-        return `Обновить сейчас`;
-      case "vi":
-        return `Cập nhật ngay`;
-      case "zh-Hans":
-        return `立即更新`;
-      case "zh-Hant":
-        return `立即更新`;
-      case "en-XA":
-        return `[Ûþðáţé ñöŵ ~~~~]`;
-      case "ar-XB":
-        return `‮Update now‬`;
-    }
-    return `Update now`;
-  }
-  function commandUpdatesNowWords() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تحديث, الآن, إعادة تشغيل, تثبيت`;
-      case "de":
-        return `Update, jetzt, Neustart, installieren`;
-      case "es":
-        return `actualizar, ahora, reiniciar, instalar`;
-      case "fr":
-        return `mise à jour, maintenant, redémarrer, installer`;
-      case "ja":
-        return `アップデート, 今すぐ, 再起動, インストール`;
-      case "ko":
-        return `업데이트, 지금, 다시 시작, 설치`;
-      case "pt-BR":
-        return `atualização, agora, reiniciar, instalar`;
-      case "ru":
-        return `обновление, сейчас, перезапуск, установить, прервано`;
-      case "vi":
-        return `cập nhật, ngay, khởi động lại, cài đặt, hoãn`;
-      case "zh-Hans":
-        return `更新, 立即, 重启, 安装`;
-      case "zh-Hant":
-        return `更新, 立即, 重新啟動, 安裝`;
-      case "en-XA":
-        return `[ûþðáţé, ñöŵ, ŕéšţáŕţ, îñšţáļļ, ļéţ ĝö ~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮update, now, restart, install, let go‬`;
-    }
-    return `update, now, restart, install, let go`;
   }
   function commandUpdatesShow() {
     switch (currentLanguage()) {
@@ -46708,6 +49659,699 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Only words can go until Infinitary is updated. Remove the pictures and files to send this.‬`;
     }
     return `Only words can go until Infinitary is updated. Remove the pictures and files to send this.`;
+  }
+  function correctionEndedNoProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشروع المذكور لم يعد متاحًا.`;
+      case "de":
+        return `Das genannte Projekt ist nicht mehr verfügbar.`;
+      case "es":
+        return `El proyecto indicado ya no está disponible.`;
+      case "fr":
+        return `Le projet indiqué n'est plus disponible.`;
+      case "ja":
+        return `指定されたプロジェクトはもう利用できません。`;
+      case "ko":
+        return `지정한 프로젝트를 더 이상 사용할 수 없습니다.`;
+      case "pt-BR":
+        return `O projeto indicado não está mais disponível.`;
+      case "ru":
+        return `Указанный проект больше недоступен.`;
+      case "vi":
+        return `Dự án được nêu không còn khả dụng.`;
+      case "zh-Hans":
+        return `所指的项目已不可用。`;
+      case "zh-Hant":
+        return `所指的專案已無法使用。`;
+      case "en-XA":
+        return `[Ţĥé ñáɱéð þŕöĵéçţ îš ñö ļöñĝéŕ áṽáîļáƀļé. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The named project is no longer available.‬`;
+    }
+    return `The named project is no longer available.`;
+  }
+  function correctionEndedNotNeeded() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا التصحيح لا يحتاج إلى تعليمة دائمة جديدة.`;
+      case "de":
+        return `Diese Korrektur braucht keine neue dauerhafte Anweisung.`;
+      case "es":
+        return `Esta corrección no necesita una nueva instrucción permanente.`;
+      case "fr":
+        return `Cette correction ne demande pas de nouvelle consigne permanente.`;
+      case "ja":
+        return `この訂正には新しい常設の指示は必要ありません。`;
+      case "ko":
+        return `이 정정에는 새 상시 지시가 필요하지 않습니다.`;
+      case "pt-BR":
+        return `Esta correção não precisa de uma nova instrução permanente.`;
+      case "ru":
+        return `Этому исправлению не нужна новая постоянная инструкция.`;
+      case "vi":
+        return `Lần sửa này không cần chỉ thị thường trực mới.`;
+      case "zh-Hans":
+        return `这次更正不需要新的常设指示。`;
+      case "zh-Hant":
+        return `這次更正不需要新的常設指示。`;
+      case "en-XA":
+        return `[Ţĥîš çöŕŕéçţîöñ ñééðš ñö ñéŵ šţáñðîñĝ îñšţŕûçţîöñ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This correction needs no new standing instruction.‬`;
+    }
+    return `This correction needs no new standing instruction.`;
+  }
+  function correctionEndedNotSaved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر حفظ التعليمة المختارة.`;
+      case "de":
+        return `Die gewählte Anweisung konnte nicht gespeichert werden.`;
+      case "es":
+        return `No se pudo guardar la instrucción elegida.`;
+      case "fr":
+        return `La consigne choisie n'a pas pu être enregistrée.`;
+      case "ja":
+        return `選んだ指示を保存できませんでした。`;
+      case "ko":
+        return `선택한 지시를 저장하지 못했습니다.`;
+      case "pt-BR":
+        return `Não foi possível salvar a instrução escolhida.`;
+      case "ru":
+        return `Не удалось сохранить выбранную инструкцию.`;
+      case "vi":
+        return `Không thể lưu chỉ thị đã chọn.`;
+      case "zh-Hans":
+        return `无法保存所选的指示。`;
+      case "zh-Hant":
+        return `無法保存所選的指示。`;
+      case "en-XA":
+        return `[Ţĥé çĥöšéñ îñšţŕûçţîöñ çöûļð ñöţ ƀé šáṽéð. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The chosen instruction could not be saved.‬`;
+    }
+    return `The chosen instruction could not be saved.`;
+  }
+  function correctionKept(input2) {
+    const project = input2.project;
+    const text = input2.text;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حُفظ لـ ${project}: ${text}`;
+      case "de":
+        return `Für ${project} behalten: ${text}`;
+      case "es":
+        return `Guardada para ${project}: ${text}`;
+      case "fr":
+        return `Gardée pour ${project} : ${text}`;
+      case "ja":
+        return `${project} 用に保存しました: ${text}`;
+      case "ko":
+        return `${project}에 보관했어요: ${text}`;
+      case "pt-BR":
+        return `Guardada para ${project}: ${text}`;
+      case "ru":
+        return `Сохранено для ${project}: ${text}`;
+      case "vi":
+        return `Đã giữ cho ${project}: ${text}`;
+      case "zh-Hans":
+        return `已为 ${project} 保存：${text}`;
+      case "zh-Hant":
+        return `已為 ${project} 保存：${text}`;
+      case "en-XA":
+        return `[Ķéþţ ƒöŕ ${project}: ${text} ~~~~]`;
+      case "ar-XB":
+        return `‮Kept for ‬${project}‮: ‬${text}`;
+    }
+    return `Kept for ${project}: ${text}`;
+  }
+  function correctionKeptEverywhere(input2) {
+    const text = input2.text;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حُفظ في كل مكان: ${text}`;
+      case "de":
+        return `Überall behalten: ${text}`;
+      case "es":
+        return `Guardada en todas partes: ${text}`;
+      case "fr":
+        return `Gardée partout : ${text}`;
+      case "ja":
+        return `すべての場所で保存しました: ${text}`;
+      case "ko":
+        return `모든 곳에 보관했어요: ${text}`;
+      case "pt-BR":
+        return `Guardada em todo lugar: ${text}`;
+      case "ru":
+        return `Сохранено везде: ${text}`;
+      case "vi":
+        return `Đã giữ ở mọi nơi: ${text}`;
+      case "zh-Hans":
+        return `已在所有地方保存：${text}`;
+      case "zh-Hant":
+        return `已在所有地方保存：${text}`;
+      case "en-XA":
+        return `[Ķéþţ éṽéŕýŵĥéŕé: ${text} ~~~~~~]`;
+      case "ar-XB":
+        return `‮Kept everywhere: ‬${text}`;
+    }
+    return `Kept everywhere: ${text}`;
+  }
+  function correctionKeptFirstMate(input2) {
+    const text = input2.text;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حُفظ لنائب القبطان فقط: ${text}`;
+      case "de":
+        return `Nur für deinen ersten Offizier behalten: ${text}`;
+      case "es":
+        return `Guardada solo para tu primer oficial: ${text}`;
+      case "fr":
+        return `Gardée pour ton second uniquement : ${text}`;
+      case "ja":
+        return `一等航海士のみに保存しました: ${text}`;
+      case "ko":
+        return `일등항해사만 보도록 보관했어요: ${text}`;
+      case "pt-BR":
+        return `Guardada só para o seu imediato: ${text}`;
+      case "ru":
+        return `Сохранено только для старпома: ${text}`;
+      case "vi":
+        return `Đã giữ chỉ cho thuyền phó: ${text}`;
+      case "zh-Hans":
+        return `已仅为大副保存：${text}`;
+      case "zh-Hant":
+        return `已僅為大副保存：${text}`;
+      case "en-XA":
+        return `[Ķéþţ ƒöŕ ýöûŕ ƒîŕšţ ɱáţé öñļý: ${text} ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Kept for your first mate only: ‬${text}`;
+    }
+    return `Kept for your first mate only: ${text}`;
+  }
+  function correctionKeptHere(input2) {
+    const text = input2.text;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حُفظ لهذا المشروع: ${text}`;
+      case "de":
+        return `Für dieses Projekt behalten: ${text}`;
+      case "es":
+        return `Guardada para este proyecto: ${text}`;
+      case "fr":
+        return `Gardée pour ce projet : ${text}`;
+      case "ja":
+        return `このプロジェクト用に保存しました: ${text}`;
+      case "ko":
+        return `이 프로젝트에 보관했어요: ${text}`;
+      case "pt-BR":
+        return `Guardada para este projeto: ${text}`;
+      case "ru":
+        return `Сохранено для этого проекта: ${text}`;
+      case "vi":
+        return `Đã giữ cho dự án này: ${text}`;
+      case "zh-Hans":
+        return `已为此项目保存：${text}`;
+      case "zh-Hant":
+        return `已為此專案保存：${text}`;
+      case "en-XA":
+        return `[Ķéþţ ƒöŕ ţĥîš þŕöĵéçţ: ${text} ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Kept for this project: ‬${text}`;
+    }
+    return `Kept for this project: ${text}`;
+  }
+  function correctionOfferDecline() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذه المرة فقط`;
+      case "de":
+        return `Nur dieses Mal`;
+      case "es":
+        return `Solo esta vez`;
+      case "fr":
+        return `Juste cette fois`;
+      case "ja":
+        return `今回だけ`;
+      case "ko":
+        return `이번만`;
+      case "pt-BR":
+        return `Só desta vez`;
+      case "ru":
+        return `Только в этот раз`;
+      case "vi":
+        return `Chỉ lần này`;
+      case "zh-Hans":
+        return `仅此一次`;
+      case "zh-Hant":
+        return `僅此一次`;
+      case "en-XA":
+        return `[Ĵûšţ ţĥîš ţîɱé ~~~~~]`;
+      case "ar-XB":
+        return `‮Just this time‬`;
+    }
+    return `Just this time`;
+  }
+  function correctionOfferFromConversation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `من تصحيحك في المحادثة الرئيسية.`;
+      case "de":
+        return `Aus deiner Korrektur in der Hauptunterhaltung.`;
+      case "es":
+        return `De tu corrección en la conversación principal.`;
+      case "fr":
+        return `D’après votre correction dans la conversation principale.`;
+      case "ja":
+        return `メインの会話でのあなたの訂正から。`;
+      case "ko":
+        return `메인 대화에서 하신 수정에서 왔어요.`;
+      case "pt-BR":
+        return `Da sua correção na conversa principal.`;
+      case "ru":
+        return `Из вашей поправки в основном разговоре.`;
+      case "vi":
+        return `Từ chỉnh sửa của bạn trong cuộc trò chuyện chính.`;
+      case "zh-Hans":
+        return `来自你在主对话中的纠正。`;
+      case "zh-Hant":
+        return `來自你在主要對話中的修正。`;
+      case "en-XA":
+        return `[Ƒŕöɱ ýöûŕ çöŕŕéçţîöñ îñ ţĥé ɱáîñ çöñṽéŕšáţîöñ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮From your correction in the main conversation.‬`;
+    }
+    return `From your correction in the main conversation.`;
+  }
+  function correctionOfferFromTask(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `من تصحيحك في ${task}.`;
+      case "de":
+        return `Aus deiner Korrektur zu ${task}.`;
+      case "es":
+        return `De tu corrección en ${task}.`;
+      case "fr":
+        return `D’après votre correction sur ${task}.`;
+      case "ja":
+        return `${task} でのあなたの訂正から。`;
+      case "ko":
+        return `${task}에서 하신 수정에서 왔어요.`;
+      case "pt-BR":
+        return `Da sua correção em ${task}.`;
+      case "ru":
+        return `Из вашей поправки в ${task}.`;
+      case "vi":
+        return `Từ chỉnh sửa của bạn trên ${task}.`;
+      case "zh-Hans":
+        return `来自你在 ${task} 上的纠正。`;
+      case "zh-Hant":
+        return `來自你在 ${task} 上的修正。`;
+      case "en-XA":
+        return `[Ƒŕöɱ ýöûŕ çöŕŕéçţîöñ öñ ${task}. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮From your correction on ‬${task}‮.‬`;
+    }
+    return `From your correction on ${task}.`;
+  }
+  function correctionOfferKeepEverywhere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `احفظه في كل مكان`;
+      case "de":
+        return `Überall behalten`;
+      case "es":
+        return `Guardar en todas partes`;
+      case "fr":
+        return `Garder partout`;
+      case "ja":
+        return `すべての場所で保存`;
+      case "ko":
+        return `모든 곳에 보관`;
+      case "pt-BR":
+        return `Guardar em todo lugar`;
+      case "ru":
+        return `Сохранить везде`;
+      case "vi":
+        return `Giữ ở mọi nơi`;
+      case "zh-Hans":
+        return `在所有地方保存`;
+      case "zh-Hant":
+        return `在所有地方保存`;
+      case "en-XA":
+        return `[Ķééþ éṽéŕýŵĥéŕé ~~~~~]`;
+      case "ar-XB":
+        return `‮Keep everywhere‬`;
+    }
+    return `Keep everywhere`;
+  }
+  function correctionOfferKeepFirstMate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `احفظه لنائب القبطان فقط`;
+      case "de":
+        return `Nur für deinen ersten Offizier behalten`;
+      case "es":
+        return `Guardar solo para tu primer oficial`;
+      case "fr":
+        return `Garder pour ton second uniquement`;
+      case "ja":
+        return `一等航海士のみに保存`;
+      case "ko":
+        return `일등항해사만 보도록 보관`;
+      case "pt-BR":
+        return `Guardar só para o seu imediato`;
+      case "ru":
+        return `Сохранить только для старпома`;
+      case "vi":
+        return `Chỉ giữ cho thuyền phó`;
+      case "zh-Hans":
+        return `仅为大副保存`;
+      case "zh-Hant":
+        return `僅為大副保存`;
+      case "en-XA":
+        return `[Ķééþ ƒöŕ ýöûŕ ƒîŕšţ ɱáţé öñļý ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Keep for your first mate only‬`;
+    }
+    return `Keep for your first mate only`;
+  }
+  function correctionOfferKeepFor(input2) {
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `احفظه لـ ${project}`;
+      case "de":
+        return `Für ${project} behalten`;
+      case "es":
+        return `Guardar para ${project}`;
+      case "fr":
+        return `Garder pour ${project}`;
+      case "ja":
+        return `${project} 用に保存`;
+      case "ko":
+        return `${project}에 보관`;
+      case "pt-BR":
+        return `Guardar para ${project}`;
+      case "ru":
+        return `Сохранить для ${project}`;
+      case "vi":
+        return `Giữ cho ${project}`;
+      case "zh-Hans":
+        return `为 ${project} 保存`;
+      case "zh-Hant":
+        return `為 ${project} 保存`;
+      case "en-XA":
+        return `[Ķééþ ƒöŕ ${project} ~~~]`;
+      case "ar-XB":
+        return `‮Keep for ‬${project}`;
+    }
+    return `Keep for ${project}`;
+  }
+  function correctionOfferKeepWording() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اعتمد الصياغة الجديدة`;
+      case "de":
+        return `Neue Formulierung behalten`;
+      case "es":
+        return `Conservar la nueva redacción`;
+      case "fr":
+        return `Garder la nouvelle formulation`;
+      case "ja":
+        return `新しい文言にする`;
+      case "ko":
+        return `새 문구로 바꾸기`;
+      case "pt-BR":
+        return `Manter a nova redação`;
+      case "ru":
+        return `Сохранить новую формулировку`;
+      case "vi":
+        return `Giữ cách diễn đạt mới`;
+      case "zh-Hans":
+        return `采用新措辞`;
+      case "zh-Hant":
+        return `採用新措辭`;
+      case "en-XA":
+        return `[Ķééþ ñéŵ ŵöŕðîñĝ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Keep new wording‬`;
+    }
+    return `Keep new wording`;
+  }
+  function correctionOfferQuestion(input2) {
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تحفظ هذه التعليمة لـ ${project}؟`;
+      case "de":
+        return `Diese Anweisung für ${project} behalten?`;
+      case "es":
+        return `¿Guardar esta instrucción para ${project}?`;
+      case "fr":
+        return `Garder cette consigne pour ${project} ?`;
+      case "ja":
+        return `この指示を ${project} 用に保存しますか？`;
+      case "ko":
+        return `이 지시를 ${project}에 보관할까요?`;
+      case "pt-BR":
+        return `Guardar esta instrução para ${project}?`;
+      case "ru":
+        return `Сохранить эту инструкцию для ${project}?`;
+      case "vi":
+        return `Giữ chỉ thị này cho ${project}?`;
+      case "zh-Hans":
+        return `要为 ${project} 保存这条指示吗？`;
+      case "zh-Hant":
+        return `要為 ${project} 保存這條指示嗎？`;
+      case "en-XA":
+        return `[Ķééþ ţĥîš îñšţŕûçţîöñ ƒöŕ ${project}? ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Keep this instruction for ‬${project}‮?‬`;
+    }
+    return `Keep this instruction for ${project}?`;
+  }
+  function correctionOfferQuestionEverywhere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تحفظ هذه التعليمة في كل مكان، في كل مشروع؟`;
+      case "de":
+        return `Diese Anweisung überall behalten, in jedem Projekt?`;
+      case "es":
+        return `¿Guardar esta instrucción en todas partes, en cada proyecto?`;
+      case "fr":
+        return `Garder cette consigne partout, dans chaque projet ?`;
+      case "ja":
+        return `この指示をすべての場所、すべてのプロジェクトで保存しますか？`;
+      case "ko":
+        return `이 지시를 모든 곳, 모든 프로젝트에 보관할까요?`;
+      case "pt-BR":
+        return `Guardar esta instrução em todo lugar, em cada projeto?`;
+      case "ru":
+        return `Сохранить эту инструкцию везде, в каждом проекте?`;
+      case "vi":
+        return `Giữ chỉ thị này ở mọi nơi, trong mọi dự án?`;
+      case "zh-Hans":
+        return `要在所有地方、每个项目中保存这条指示吗？`;
+      case "zh-Hant":
+        return `要在所有地方、每個專案中保存這條指示嗎？`;
+      case "en-XA":
+        return `[Ķééþ ţĥîš îñšţŕûçţîöñ éṽéŕýŵĥéŕé, îñ éṽéŕý þŕöĵéçţ? ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Keep this instruction everywhere, in every project?‬`;
+    }
+    return `Keep this instruction everywhere, in every project?`;
+  }
+  function correctionOfferQuestionFirstMate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تحفظ هذه التعليمة لنائب القبطان فقط؟`;
+      case "de":
+        return `Diese Anweisung nur für deinen ersten Offizier behalten?`;
+      case "es":
+        return `¿Guardar esta instrucción solo para tu primer oficial?`;
+      case "fr":
+        return `Garder cette consigne pour ton second uniquement ?`;
+      case "ja":
+        return `この指示を一等航海士のみに保存しますか？`;
+      case "ko":
+        return `이 지시를 일등항해사만 보도록 보관할까요?`;
+      case "pt-BR":
+        return `Guardar esta instrução só para o seu imediato?`;
+      case "ru":
+        return `Сохранить эту инструкцию только для старпома?`;
+      case "vi":
+        return `Chỉ giữ chỉ thị này cho thuyền phó?`;
+      case "zh-Hans":
+        return `要仅为大副保存这条指示吗？`;
+      case "zh-Hant":
+        return `要僅為大副保存這條指示嗎？`;
+      case "en-XA":
+        return `[Ķééþ ţĥîš îñšţŕûçţîöñ ƒöŕ ýöûŕ ƒîŕšţ ɱáţé öñļý? ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Keep this instruction for your first mate only?‬`;
+    }
+    return `Keep this instruction for your first mate only?`;
+  }
+  function correctionOfferReword() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ردّ لتغيير الصياغة قبل حفظها.`;
+      case "de":
+        return `Antworte, um die Formulierung vor dem Behalten zu ändern.`;
+      case "es":
+        return `Responde para cambiar la redacción antes de guardarla.`;
+      case "fr":
+        return `Répondez pour changer la formulation avant de la garder.`;
+      case "ja":
+        return `保存する前に文言を変えるには、返信してください。`;
+      case "ko":
+        return `보관하기 전에 문구를 바꾸려면 답장하세요.`;
+      case "pt-BR":
+        return `Responda para mudar a redação antes de guardá-la.`;
+      case "ru":
+        return `Ответьте, чтобы изменить формулировку перед сохранением.`;
+      case "vi":
+        return `Trả lời để đổi cách viết trước khi giữ.`;
+      case "zh-Hans":
+        return `如需在保存前修改措辞，请回复。`;
+      case "zh-Hant":
+        return `如需在保存前修改措辭，請回覆。`;
+      case "en-XA":
+        return `[Ŕéþļý ţö çĥáñĝé ţĥé ŵöŕðîñĝ ƀéƒöŕé ķééþîñĝ îţ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Reply to change the wording before keeping it.‬`;
+    }
+    return `Reply to change the wording before keeping it.`;
+  }
+  function correctionOfferTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تحفظ هذا للعمل القادم؟`;
+      case "de":
+        return `Für künftige Arbeit behalten?`;
+      case "es":
+        return `¿Guardar esto para trabajos futuros?`;
+      case "fr":
+        return `Garder ceci pour le travail à venir ?`;
+      case "ja":
+        return `今後の作業のために保存しますか？`;
+      case "ko":
+        return `앞으로의 작업을 위해 보관할까요?`;
+      case "pt-BR":
+        return `Guardar isto para trabalhos futuros?`;
+      case "ru":
+        return `Сохранить это для будущей работы?`;
+      case "vi":
+        return `Giữ điều này cho công việc sau này?`;
+      case "zh-Hans":
+        return `保存下来供以后的工作使用吗？`;
+      case "zh-Hant":
+        return `保存下來供日後的工作使用嗎？`;
+      case "en-XA":
+        return `[Ķééþ ţĥîš ƒöŕ ƒûţûŕé ŵöŕķ? ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Keep this for future work?‬`;
+    }
+    return `Keep this for future work?`;
+  }
+  function correctionOfferUntilDone(input2) {
+    const task = input2.task;
+    const title = input2.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسري هذه التعليمة الآن وتبقى حتى اكتمال ${task} (${title})، ثم يوقفها التطبيق.`;
+      case "de":
+        return `Sie gilt ab sofort und bleibt, bis ${task} erledigt ist (${title}); dann beendet die App sie.`;
+      case "es":
+        return `Se aplica desde ahora y se mantiene hasta que ${task} esté hecha (${title}); entonces la app la retira.`;
+      case "fr":
+        return `Elle s’applique dès maintenant et reste jusqu’à ce que ${task} soit terminée (${title}), puis l’app la retire.`;
+      case "ja":
+        return `この指示はすぐに適用され、${task} が完了するまで保持されます（${title}）。完了すると、アプリがこの指示を終了します。`;
+      case "ko":
+        return `이 지시는 지금부터 적용되고 ${task}이(가) 완료될 때까지 유지돼요(${title}). 완료되면 앱이 이 지시를 종료해요.`;
+      case "pt-BR":
+        return `Ela vale a partir de agora e fica até ${task} ser concluída (${title}); então o app a encerra.`;
+      case "ru":
+        return `Указание действует сразу и сохраняется, пока ${task} не будет выполнена (${title}); тогда приложение его снимет.`;
+      case "vi":
+        return `Chỉ dẫn áp dụng ngay và được giữ đến khi ${task} hoàn tất (${title}), lúc đó ứng dụng sẽ ngừng dùng nó.`;
+      case "zh-Hans":
+        return `这条指示现在就生效，保留到 ${task} 完成为止（${title}），届时应用会将其停用。`;
+      case "zh-Hant":
+        return `這條指示現在就生效，保留到 ${task} 完成為止（${title}），屆時應用程式會將其停用。`;
+      case "en-XA":
+        return `[Îţ áþþļîéš ñöŵ áñð îš ķéþţ ûñţîļ ${task} îš ðöñé (${title}), ŵĥéñ ţĥé áþþ ŕéţîŕéš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It applies now and is kept until ‬${task}‮ is done (‬${title}‮), when the app retires it.‬`;
+    }
+    return `It applies now and is kept until ${task} is done (${title}), when the app retires it.`;
+  }
+  function correctionOfferUntilMerges(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسري هذه التعليمة الآن وتبقى حتى دمج ${task}، ثم يوقفها التطبيق.`;
+      case "de":
+        return `Sie gilt ab sofort und bleibt, bis ${task} zusammengeführt ist; dann beendet die App sie.`;
+      case "es":
+        return `Se aplica desde ahora y se mantiene hasta que ${task} se fusione; entonces la app la retira.`;
+      case "fr":
+        return `Elle s’applique dès maintenant et reste jusqu’à la fusion de ${task}, puis l’app la retire.`;
+      case "ja":
+        return `この指示はすぐに適用され、${task} がマージされるまで保持されます。マージされると、アプリがこの指示を終了します。`;
+      case "ko":
+        return `이 지시는 지금부터 적용되고 ${task}이(가) 병합될 때까지 유지돼요. 병합되면 앱이 이 지시를 종료해요.`;
+      case "pt-BR":
+        return `Ela vale a partir de agora e fica até ${task} ser mesclada; então o app a encerra.`;
+      case "ru":
+        return `Указание действует сразу и сохраняется, пока ${task} не будет слита; тогда приложение его снимет.`;
+      case "vi":
+        return `Chỉ dẫn áp dụng ngay và được giữ đến khi ${task} được gộp, lúc đó ứng dụng sẽ ngừng dùng nó.`;
+      case "zh-Hans":
+        return `这条指示现在就生效，保留到 ${task} 合并为止，届时应用会将其停用。`;
+      case "zh-Hant":
+        return `這條指示現在就生效，保留到 ${task} 合併為止，屆時應用程式會將其停用。`;
+      case "en-XA":
+        return `[Îţ áþþļîéš ñöŵ áñð îš ķéþţ ûñţîļ ${task} ɱéŕĝéš, ŵĥéñ ţĥé áþþ ŕéţîŕéš îţ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It applies now and is kept until ‬${task}‮ merges, when the app retires it.‬`;
+    }
+    return `It applies now and is kept until ${task} merges, when the app retires it.`;
+  }
+  function correctionOfferYourCorrection() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تصحيحك`;
+      case "de":
+        return `Deine Korrektur`;
+      case "es":
+        return `Tu corrección`;
+      case "fr":
+        return `Votre correction`;
+      case "ja":
+        return `あなたの訂正`;
+      case "ko":
+        return `내가 한 수정`;
+      case "pt-BR":
+        return `Sua correção`;
+      case "ru":
+        return `Ваша поправка`;
+      case "vi":
+        return `Chỉnh sửa của bạn`;
+      case "zh-Hans":
+        return `你的纠正`;
+      case "zh-Hant":
+        return `你的修正`;
+      case "en-XA":
+        return `[Ýöûŕ çöŕŕéçţîöñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Your correction‬`;
+    }
+    return `Your correction`;
   }
   function crewAPart() {
     switch (currentLanguage()) {
@@ -48213,6 +51857,368 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮to interrupt‬`;
     }
     return `to interrupt`;
+  }
+  function crewmateModelChoiceKeptCaptain(input2) {
+    const choice = input2.choice;
+    const running = input2.running;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اخترت ${choice}، فتبقى المهمة على ${running}`;
+      case "de":
+        return `du hast ${choice} gewählt, damit bleibt sie bei ${running}`;
+      case "es":
+        return `elegiste ${choice}, que la mantiene en ${running}`;
+      case "fr":
+        return `vous avez choisi ${choice}, ce qui la garde sur ${running}`;
+      case "ja":
+        return `あなたが ${choice} を選び、${running} のままです`;
+      case "ko":
+        return `${choice}을(를) 선택해 ${running}에 그대로 있습니다`;
+      case "pt-BR":
+        return `você escolheu ${choice}, que a mantém em ${running}`;
+      case "ru":
+        return `вы выбрали ${choice}, и задача остаётся на ${running}`;
+      case "vi":
+        return `bạn đã chọn ${choice}, nên tác vụ vẫn ở ${running}`;
+      case "zh-Hans":
+        return `你选择了 ${choice}，任务仍在 ${running} 上`;
+      case "zh-Hant":
+        return `你選擇了 ${choice}，任務仍在 ${running} 上`;
+      case "en-XA":
+        return `[ýöû çĥöšé ${choice}, ŵĥîçĥ ķééþš îţ öñ ${running} ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮you chose ‬${choice}‮, which keeps it on ‬${running}`;
+    }
+    return `you chose ${choice}, which keeps it on ${running}`;
+  }
+  function crewmateModelChoiceKeptEndedCaptain(input2) {
+    const choice = input2.choice;
+    const running = input2.running;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اخترت ${choice}، فتبقى المهمة على ${running}؛ وانتهى التبديل إلى ${to}`;
+      case "de":
+        return `du hast ${choice} gewählt, damit bleibt sie bei ${running}; der Wechsel zu ${to} ist beendet`;
+      case "es":
+        return `elegiste ${choice}, que la mantiene en ${running}; el cambio a ${to} terminó`;
+      case "fr":
+        return `vous avez choisi ${choice}, ce qui la garde sur ${running} ; le passage à ${to} est terminé`;
+      case "ja":
+        return `あなたが ${choice} を選び、${running} のままです。${to} への切り替えは終わりました`;
+      case "ko":
+        return `${choice}을(를) 선택해 ${running}에 그대로 있습니다. ${to}(으)로의 전환은 끝났습니다`;
+      case "pt-BR":
+        return `você escolheu ${choice}, que a mantém em ${running}; a troca para ${to} terminou`;
+      case "ru":
+        return `вы выбрали ${choice}, и задача остаётся на ${running}; смена на ${to} отменена`;
+      case "vi":
+        return `bạn đã chọn ${choice}, nên tác vụ vẫn ở ${running}; việc chuyển sang ${to} đã kết thúc`;
+      case "zh-Hans":
+        return `你选择了 ${choice}，任务仍在 ${running} 上；切换到 ${to} 已结束`;
+      case "zh-Hant":
+        return `你選擇了 ${choice}，任務仍在 ${running} 上；切換到 ${to} 已結束`;
+      case "en-XA":
+        return `[ýöû çĥöšé ${choice}, ŵĥîçĥ ķééþš îţ öñ ${running}; ţĥé šŵîţçĥ ţö ${to} éñðéð ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮you chose ‬${choice}‮, which keeps it on ‬${running}‮; the switch to ‬${to}‮ ended‬`;
+    }
+    return `you chose ${choice}, which keeps it on ${running}; the switch to ${to} ended`;
+  }
+  function crewmateModelSwitchAnother() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نموذج آخر`;
+      case "de":
+        return `ein anderes Modell`;
+      case "es":
+        return `otro modelo`;
+      case "fr":
+        return `un autre modèle`;
+      case "ja":
+        return `別のモデル`;
+      case "ko":
+        return `다른 모델`;
+      case "pt-BR":
+        return `outro modelo`;
+      case "ru":
+        return `другую модель`;
+      case "vi":
+        return `một mô hình khác`;
+      case "zh-Hans":
+        return `另一个模型`;
+      case "zh-Hant":
+        return `另一個模型`;
+      case "en-XA":
+        return `[áñöţĥéŕ ɱöðéļ ~~~~~]`;
+      case "ar-XB":
+        return `‮another model‬`;
+    }
+    return `another model`;
+  }
+  function crewmateModelSwitchAskedCaptain(input2) {
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلبتَ تبديله إلى ${to} عند انتهاء دوره`;
+      case "de":
+        return `du hast gebeten, es zu ${to} zu wechseln, sobald sein Durchgang endet`;
+      case "es":
+        return `pediste cambiarlo a ${to} cuando termine su turno`;
+      case "fr":
+        return `vous avez demandé de le passer à ${to} à la fin de son tour`;
+      case "ja":
+        return `あなたがターン終了後に ${to} への切り替えを頼みました`;
+      case "ko":
+        return `내가 차례가 끝나면 ${to}(으)로 전환하도록 요청했어요`;
+      case "pt-BR":
+        return `você pediu para trocá-lo para ${to} quando o turno dele terminar`;
+      case "ru":
+        return `вы попросили переключить его на ${to}, когда закончится его ход`;
+      case "vi":
+        return `bạn đã yêu cầu chuyển nó sang ${to} khi lượt của nó kết thúc`;
+      case "zh-Hans":
+        return `你要求在它这一轮结束后切换到 ${to}`;
+      case "zh-Hant":
+        return `你要求在它這一輪結束後切換到 ${to}`;
+      case "en-XA":
+        return `[ýöû ášķéð ţö šŵîţçĥ îţ ţö ${to} ŵĥéñ îţš ţûŕñ éñðš ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮you asked to switch it to ‬${to}‮ when its turn ends‬`;
+    }
+    return `you asked to switch it to ${to} when its turn ends`;
+  }
+  function crewmateModelSwitchAskedFirstmate(input2) {
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلب نائب القبطان تبديله إلى ${to} عند انتهاء دوره`;
+      case "de":
+        return `dein erster Offizier hat gebeten, es zu ${to} zu wechseln, sobald sein Durchgang endet`;
+      case "es":
+        return `tu primer oficial pidió cambiarlo a ${to} cuando termine su turno`;
+      case "fr":
+        return `votre second a demandé de le passer à ${to} à la fin de son tour`;
+      case "ja":
+        return `一等航海士がターン終了後に ${to} への切り替えを頼みました`;
+      case "ko":
+        return `일등항해사가 차례가 끝나면 ${to}(으)로 전환하도록 요청했어요`;
+      case "pt-BR":
+        return `seu imediato pediu para trocá-lo para ${to} quando o turno dele terminar`;
+      case "ru":
+        return `ваш старпом попросил переключить его на ${to}, когда закончится его ход`;
+      case "vi":
+        return `thuyền phó của bạn đã yêu cầu chuyển nó sang ${to} khi lượt của nó kết thúc`;
+      case "zh-Hans":
+        return `你的大副要求在它这一轮结束后切换到 ${to}`;
+      case "zh-Hant":
+        return `你的大副要求在它這一輪結束後切換到 ${to}`;
+      case "en-XA":
+        return `[ýöûŕ ƒîŕšţ ɱáţé ášķéð ţö šŵîţçĥ îţ ţö ${to} ŵĥéñ îţš ţûŕñ éñðš ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your first mate asked to switch it to ‬${to}‮ when its turn ends‬`;
+    }
+    return `your first mate asked to switch it to ${to} when its turn ends`;
+  }
+  function crewmateModelSwitchKeptCaptain(input2) {
+    const running = input2.running;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أبقيتَ ${running}؛ انتهى التبديل إلى ${to}`;
+      case "de":
+        return `du hast ${running} behalten; der Wechsel zu ${to} ist beendet`;
+      case "es":
+        return `mantuviste ${running}; el cambio a ${to} terminó`;
+      case "fr":
+        return `vous avez gardé ${running} ; le passage à ${to} est annulé`;
+      case "ja":
+        return `あなたが ${running} を維持し、${to} への切り替えは終わりました`;
+      case "ko":
+        return `내가 ${running}을(를) 유지했어요. ${to}(으)로의 전환은 끝났어요`;
+      case "pt-BR":
+        return `você manteve ${running}; a troca para ${to} terminou`;
+      case "ru":
+        return `вы оставили ${running}; переключение на ${to} отменено`;
+      case "vi":
+        return `bạn đã giữ ${running}; việc chuyển sang ${to} đã kết thúc`;
+      case "zh-Hans":
+        return `你保留了 ${running}；切换到 ${to} 已结束`;
+      case "zh-Hant":
+        return `你保留了 ${running}；切換到 ${to} 已結束`;
+      case "en-XA":
+        return `[ýöû ķéþţ ${running}; ţĥé šŵîţçĥ ţö ${to} éñðéð ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮you kept ‬${running}‮; the switch to ‬${to}‮ ended‬`;
+    }
+    return `you kept ${running}; the switch to ${to} ended`;
+  }
+  function crewmateModelSwitchKeptFirstmate(input2) {
+    const running = input2.running;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أبقى نائب القبطان ${running}؛ انتهى التبديل إلى ${to}`;
+      case "de":
+        return `dein erster Offizier hat ${running} behalten; der Wechsel zu ${to} ist beendet`;
+      case "es":
+        return `tu primer oficial mantuvo ${running}; el cambio a ${to} terminó`;
+      case "fr":
+        return `votre second a gardé ${running} ; le passage à ${to} est annulé`;
+      case "ja":
+        return `一等航海士が ${running} を維持し、${to} への切り替えは終わりました`;
+      case "ko":
+        return `일등항해사가 ${running}을(를) 유지했어요. ${to}(으)로의 전환은 끝났어요`;
+      case "pt-BR":
+        return `seu imediato manteve ${running}; a troca para ${to} terminou`;
+      case "ru":
+        return `ваш старпом оставил ${running}; переключение на ${to} отменено`;
+      case "vi":
+        return `thuyền phó của bạn đã giữ ${running}; việc chuyển sang ${to} đã kết thúc`;
+      case "zh-Hans":
+        return `你的大副保留了 ${running}；切换到 ${to} 已结束`;
+      case "zh-Hant":
+        return `你的大副保留了 ${running}；切換到 ${to} 已結束`;
+      case "en-XA":
+        return `[ýöûŕ ƒîŕšţ ɱáţé ķéþţ ${running}; ţĥé šŵîţçĥ ţö ${to} éñðéð ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your first mate kept ‬${running}‮; the switch to ‬${to}‮ ended‬`;
+    }
+    return `your first mate kept ${running}; the switch to ${to} ended`;
+  }
+  function crewmateModelSwitchedCaptain(input2) {
+    const from = input2.from;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدّلته من ${from} إلى ${to}`;
+      case "de":
+        return `du hast es von ${from} zu ${to} gewechselt`;
+      case "es":
+        return `lo cambiaste de ${from} a ${to}`;
+      case "fr":
+        return `vous l'avez passé de ${from} à ${to}`;
+      case "ja":
+        return `あなたが ${from} から ${to} に切り替えました`;
+      case "ko":
+        return `내가 ${from}에서 ${to}(으)로 전환했어요`;
+      case "pt-BR":
+        return `você o trocou de ${from} para ${to}`;
+      case "ru":
+        return `вы переключили его с ${from} на ${to}`;
+      case "vi":
+        return `bạn đã chuyển nó từ ${from} sang ${to}`;
+      case "zh-Hans":
+        return `你把它从 ${from} 切换到 ${to}`;
+      case "zh-Hant":
+        return `你把它從 ${from} 切換到 ${to}`;
+      case "en-XA":
+        return `[ýöû šŵîţçĥéð îţ ƒŕöɱ ${from} ţö ${to} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮you switched it from ‬${from}‮ to ‬${to}`;
+    }
+    return `you switched it from ${from} to ${to}`;
+  }
+  function crewmateModelSwitchedFirstmate(input2) {
+    const from = input2.from;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدّله نائب القبطان من ${from} إلى ${to}`;
+      case "de":
+        return `dein erster Offizier hat es von ${from} zu ${to} gewechselt`;
+      case "es":
+        return `tu primer oficial lo cambió de ${from} a ${to}`;
+      case "fr":
+        return `votre second l'a passé de ${from} à ${to}`;
+      case "ja":
+        return `一等航海士が ${from} から ${to} に切り替えました`;
+      case "ko":
+        return `일등항해사가 ${from}에서 ${to}(으)로 전환했어요`;
+      case "pt-BR":
+        return `seu imediato o trocou de ${from} para ${to}`;
+      case "ru":
+        return `ваш старпом переключил его с ${from} на ${to}`;
+      case "vi":
+        return `thuyền phó của bạn đã chuyển nó từ ${from} sang ${to}`;
+      case "zh-Hans":
+        return `你的大副把它从 ${from} 切换到 ${to}`;
+      case "zh-Hant":
+        return `你的大副把它從 ${from} 切換到 ${to}`;
+      case "en-XA":
+        return `[ýöûŕ ƒîŕšţ ɱáţé šŵîţçĥéð îţ ƒŕöɱ ${from} ţö ${to} ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your first mate switched it from ‬${from}‮ to ‬${to}`;
+    }
+    return `your first mate switched it from ${from} to ${to}`;
+  }
+  function crewmateModelSwitchedProviderCaptain(input2) {
+    const from = input2.from;
+    const provider = input2.provider;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدّلته من ${from} إلى ${to} على ${provider}`;
+      case "de":
+        return `du hast es von ${from} zu ${to} bei ${provider} gewechselt`;
+      case "es":
+        return `lo cambiaste de ${from} a ${to} en ${provider}`;
+      case "fr":
+        return `vous l'avez passé de ${from} à ${to} chez ${provider}`;
+      case "ja":
+        return `あなたが ${from} から ${provider} の ${to} に切り替えました`;
+      case "ko":
+        return `내가 ${from}에서 ${provider}의 ${to}(으)로 전환했어요`;
+      case "pt-BR":
+        return `você o trocou de ${from} para ${to} em ${provider}`;
+      case "ru":
+        return `вы переключили его с ${from} на ${to} в ${provider}`;
+      case "vi":
+        return `bạn đã chuyển nó từ ${from} sang ${to} trên ${provider}`;
+      case "zh-Hans":
+        return `你把它从 ${from} 切换到 ${provider} 上的 ${to}`;
+      case "zh-Hant":
+        return `你把它從 ${from} 切換到 ${provider} 上的 ${to}`;
+      case "en-XA":
+        return `[ýöû šŵîţçĥéð îţ ƒŕöɱ ${from} ţö ${to} öñ ${provider} ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮you switched it from ‬${from}‮ to ‬${to}‮ on ‬${provider}`;
+    }
+    return `you switched it from ${from} to ${to} on ${provider}`;
+  }
+  function crewmateModelSwitchedProviderFirstmate(input2) {
+    const from = input2.from;
+    const provider = input2.provider;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدّله نائب القبطان من ${from} إلى ${to} على ${provider}`;
+      case "de":
+        return `dein erster Offizier hat es von ${from} zu ${to} bei ${provider} gewechselt`;
+      case "es":
+        return `tu primer oficial lo cambió de ${from} a ${to} en ${provider}`;
+      case "fr":
+        return `votre second l'a passé de ${from} à ${to} chez ${provider}`;
+      case "ja":
+        return `一等航海士が ${from} から ${provider} の ${to} に切り替えました`;
+      case "ko":
+        return `일등항해사가 ${from}에서 ${provider}의 ${to}(으)로 전환했어요`;
+      case "pt-BR":
+        return `seu imediato o trocou de ${from} para ${to} em ${provider}`;
+      case "ru":
+        return `ваш старпом переключил его с ${from} на ${to} в ${provider}`;
+      case "vi":
+        return `thuyền phó của bạn đã chuyển nó từ ${from} sang ${to} trên ${provider}`;
+      case "zh-Hans":
+        return `你的大副把它从 ${from} 切换到 ${provider} 上的 ${to}`;
+      case "zh-Hant":
+        return `你的大副把它從 ${from} 切換到 ${provider} 上的 ${to}`;
+      case "en-XA":
+        return `[ýöûŕ ƒîŕšţ ɱáţé šŵîţçĥéð îţ ƒŕöɱ ${from} ţö ${to} öñ ${provider} ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your first mate switched it from ‬${from}‮ to ‬${to}‮ on ‬${provider}`;
+    }
+    return `your first mate switched it from ${from} to ${to} on ${provider}`;
   }
   function crewmateMoreLines(input2) {
     const count = formatNumber(input2.count);
@@ -51210,6 +55216,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Its app has Infinitary ${version2} ready and starts again on it once the words typed there are sent or cleared.`;
   }
+  function devicesAppWhyHomeFirst() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعرض مدير الحزم هناك بالفعل إصدارًا أحدث مما يعمل على هذا الكمبيوتر، لذا حدِّث هذا الكمبيوتر أولًا، ثم يلحق به ذلك الكمبيوتر من تلقاء نفسه.`;
+      case "de":
+        return `Sein Paketmanager bietet schon eine neuere Version an, als dieser Computer ausführt – aktualisiere also zuerst diesen Computer, dann zieht der andere Computer von selbst nach.`;
+      case "es":
+        return `Su gestor de paquetes ya ofrece una versión más nueva que la que ejecuta este equipo, así que actualiza primero este equipo y ese equipo lo seguirá por sí solo.`;
+      case "fr":
+        return `Son gestionnaire de paquets propose déjà une version plus récente que celle de cet ordinateur : mets donc d’abord à jour cet ordinateur, et l’autre suivra de lui-même.`;
+      case "ja":
+        return `そこのパッケージマネージャーはこのコンピュータより新しいバージョンをすでに提供しているため、先にこのコンピュータをアップデートしてください。その後、あちらのコンピュータは自動で追従します。`;
+      case "ko":
+        return `그곳의 패키지 관리자가 이 컴퓨터보다 새 버전을 이미 제공하고 있으니, 먼저 이 컴퓨터를 업데이트하세요. 그러면 그 컴퓨터가 알아서 따라와요.`;
+      case "pt-BR":
+        return `O gerenciador de pacotes dele já oferece uma versão mais nova do que a deste computador, então atualize este computador primeiro, e aquele computador acompanha sozinho.`;
+      case "ru":
+        return `Его менеджер пакетов уже предлагает версию новее, чем на этом компьютере, поэтому сначала обновите этот компьютер, а тот компьютер подтянется сам.`;
+      case "vi":
+        return `Trình quản lý gói ở đó đã có bản mới hơn bản máy này đang chạy, vì vậy hãy cập nhật máy này trước, rồi máy kia sẽ tự cập nhật theo.`;
+      case "zh-Hans":
+        return `那里的软件包管理器已提供比这台电脑更新的版本，请先更新这台电脑，那台电脑随后会自动跟上。`;
+      case "zh-Hant":
+        return `那裡的套件管理工具已提供比這台電腦更新的版本，請先更新這台電腦，那台電腦之後會自動跟上。`;
+      case "en-XA":
+        return `[Îţš þáçķáĝé ɱáñáĝéŕ áļŕéáðý öƒƒéŕš á ñéŵéŕ ṽéŕšîöñ ţĥáñ ţĥîš çöɱþûţéŕ ŕûñš, šö ûþðáţé ţĥîš çöɱþûţéŕ ƒîŕšţ, áñð ţĥáţ çöɱþûţéŕ ţĥéñ ƒöļļöŵš ƀý îţšéļƒ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its package manager already offers a newer version than this computer runs, so update this computer first, and that computer then follows by itself.‬`;
+    }
+    return `Its package manager already offers a newer version than this computer runs, so update this computer first, and that computer then follows by itself.`;
+  }
   function devicesAppWhyInstallation(input2) {
     const version2 = input2.version;
     switch (currentLanguage()) {
@@ -51917,6 +55954,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Not answering from here‬`;
     }
     return `Not answering from here`;
+  }
+  function devicesFirstMatesRefusedBusy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتم التبديل: هناك تبديل أو انضمام آخر قيد التنفيذ. حاول مرة أخرى بعد قليل.`;
+      case "de":
+        return `Nicht gewechselt: Ein anderer Wechsel oder Beitritt läuft gerade. Versuche es gleich noch einmal.`;
+      case "es":
+        return `No se cambió: hay otro cambio o una unión en curso. Inténtalo de nuevo en un momento.`;
+      case "fr":
+        return `Pas de changement : un autre changement ou une connexion est en cours. Réessaie dans un instant.`;
+      case "ja":
+        return `切り替えませんでした：別の切り替えか参加が進行中です。少ししてからもう一度お試しください。`;
+      case "ko":
+        return `전환하지 않았어요: 다른 전환이나 참여가 진행 중이에요. 잠시 후 다시 시도하세요.`;
+      case "pt-BR":
+        return `Não trocado: outra troca ou entrada está em andamento. Tente de novo em instantes.`;
+      case "ru":
+        return `Не переключено: уже идёт другое переключение или подключение. Повторите через минуту.`;
+      case "vi":
+        return `Chưa chuyển: một lần chuyển hoặc tham gia khác đang diễn ra. Hãy thử lại sau giây lát.`;
+      case "zh-Hans":
+        return `未切换：另一次切换或加入正在进行中。请稍后再试。`;
+      case "zh-Hant":
+        return `未切換：另一次切換或加入正在進行中。請稍後再試。`;
+      case "en-XA":
+        return `[Ñöţ šŵîţçĥéð: áñöţĥéŕ šŵîţçĥ öŕ ĵöîñ îš ûñðéŕ ŵáý. Ţŕý áĝáîñ îñ á ɱöɱéñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not switched: another switch or join is under way. Try again in a moment.‬`;
+    }
+    return `Not switched: another switch or join is under way. Try again in a moment.`;
+  }
+  function devicesFirstMatesRefusedNotKept() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتم التبديل: لم يعد هذا الكمبيوتر يحتفظ بنائب القبطان هذا.`;
+      case "de":
+        return `Nicht gewechselt: Dieser Computer behält diesen Ersten Offizier nicht mehr.`;
+      case "es":
+        return `No se cambió: este ordenador ya no conserva a este primer oficial.`;
+      case "fr":
+        return `Pas de changement : cet ordinateur ne garde plus ce second.`;
+      case "ja":
+        return `切り替えませんでした：このコンピュータはこの一等航海士をもう保持していません。`;
+      case "ko":
+        return `전환하지 않았어요: 이 컴퓨터는 더 이상 이 일등항해사를 두고 있지 않아요.`;
+      case "pt-BR":
+        return `Não trocado: este computador não mantém mais este imediato.`;
+      case "ru":
+        return `Не переключено: этот компьютер больше не хранит этого старпома.`;
+      case "vi":
+        return `Chưa chuyển: máy tính này không còn giữ thuyền phó này nữa.`;
+      case "zh-Hans":
+        return `未切换：这台电脑已不再保留这位大副。`;
+      case "zh-Hant":
+        return `未切換：這台電腦已不再保留這位大副。`;
+      case "en-XA":
+        return `[Ñöţ šŵîţçĥéð: ţĥîš çöɱþûţéŕ ñö ļöñĝéŕ ķééþš ţĥîš ƒîŕšţ ɱáţé. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not switched: this computer no longer keeps this first mate.‬`;
+    }
+    return `Not switched: this computer no longer keeps this first mate.`;
   }
   function devicesFirstMatesShownNow() {
     switch (currentLanguage()) {
@@ -54997,6 +59096,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Check`;
   }
+  function devicesMoveDestinationSsh(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يستخدم ${computer} اتصال SSH الآن. بعد النقل، ستتصل مهامه الحالية محليًا من دون اتصال SSH هذا.`;
+      case "de":
+        return `${computer} verwendet jetzt SSH. Nach dem Umzug verbinden sich die vorhandenen Aufgaben lokal, ohne diese SSH-Verbindung.`;
+      case "es":
+        return `${computer} usa SSH ahora. Después de la mudanza, sus tareas existentes se conectarán localmente sin esa conexión SSH.`;
+      case "fr":
+        return `${computer} utilise actuellement SSH. Après le déplacement, ses tâches existantes se connecteront localement, sans cette connexion SSH.`;
+      case "ja":
+        return `現在、${computer} は SSH を使用しています。移動後、既存のタスクはこの SSH 接続を使わず、ローカルで接続します。`;
+      case "ko":
+        return `지금은 ${computer}에서 SSH를 사용해요. 이동 후에는 기존 작업이 이 SSH 연결 없이 로컬에서 연결돼요.`;
+      case "pt-BR":
+        return `${computer} usa SSH agora. Depois da mudança, as tarefas existentes se conectarão localmente, sem essa conexão SSH.`;
+      case "ru":
+        return `Сейчас ${computer} использует SSH. После переноса существующие задачи будут подключаться локально, без этого SSH-соединения.`;
+      case "vi":
+        return `Hiện ${computer} dùng SSH. Sau khi chuyển, các tác vụ hiện có sẽ kết nối ngay trên máy mà không cần kết nối SSH này.`;
+      case "zh-Hans":
+        return `${computer} 目前使用 SSH。迁移后，已有任务会在本机连接，不再使用这条 SSH 连接。`;
+      case "zh-Hant":
+        return `${computer} 目前使用 SSH。移動後，現有任務會在本機連線，不再使用這條 SSH 連線。`;
+      case "en-XA":
+        return `[${computer} ûšéš ŠŠĤ ñöŵ. Åƒţéŕ ţĥé ɱöṽé, îţš éẋîšţîñĝ ţášķš çöññéçţ ļöçáļļý ŵîţĥöûţ ţĥáţ ŠŠĤ çöññéçţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ uses SSH now. After the move, its existing tasks connect locally without that SSH connection.‬`;
+    }
+    return `${computer} uses SSH now. After the move, its existing tasks connect locally without that SSH connection.`;
+  }
   function devicesMoveGiveAddress() {
     switch (currentLanguage()) {
       case "ar":
@@ -56363,6 +60494,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮It runs Infinitary's Ubuntu package. Match asks for the password of its account there, then installs the new package over this connection, with no Remote Login.‬`;
     }
     return `It runs Infinitary's Ubuntu package. Match asks for the password of its account there, then installs the new package over this connection, with no Remote Login.`;
+  }
+  function devicesPasswordFreeLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليحدّثه Infinitary بنفسه دون كلمة مرور من الآن، شغّل هذا مرة واحدة هناك:`;
+      case "de":
+        return `Damit Infinitary ihn ab jetzt selbst ohne Passwort aktualisiert, führe dies dort einmal aus:`;
+      case "es":
+        return `Para que Infinitary la actualice por sí solo y sin contraseña desde ahora, ejecuta esto una vez allí:`;
+      case "fr":
+        return `Pour qu’Infinitary le mette à jour tout seul et sans mot de passe désormais, exécutez ceci une fois là-bas :`;
+      case "ja":
+        return `今後 Infinitary がパスワードなしで自動的にアップデートできるよう、そのコンピューターでこれを一度実行してください:`;
+      case "ko":
+        return `이제부터 Infinitary가 암호 없이 직접 업데이트하게 하려면, 그 컴퓨터에서 이것을 한 번 실행하세요:`;
+      case "pt-BR":
+        return `Para que o Infinitary o atualize sozinho e sem senha a partir de agora, execute isto uma vez lá:`;
+      case "ru":
+        return `Чтобы Infinitary отныне обновлял его сам и без пароля, выполните там это один раз:`;
+      case "vi":
+        return `Để từ nay Infinitary tự cập nhật máy đó mà không cần mật khẩu, hãy chạy lệnh này một lần ở đó:`;
+      case "zh-Hans":
+        return `要让 Infinitary 从现在起无需密码自动更新那台电脑，请在那里运行一次以下命令：`;
+      case "zh-Hant":
+        return `要讓 Infinitary 從現在起無需密碼自動更新那台電腦，請在那裡執行一次以下命令：`;
+      case "en-XA":
+        return `[Ƒŕöɱ ñöŵ öñ, ţö ĥáṽé Îñƒîñîţáŕý ûþðáţé îţ ƀý îţšéļƒ ŵîţĥ ñö þáššŵöŕð, ŕûñ ţĥîš öñçé ţĥéŕé: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮From now on, to have Infinitary update it by itself with no password, run this once there:‬`;
+    }
+    return `From now on, to have Infinitary update it by itself with no password, run this once there:`;
   }
   function devicesPhoneTailscaleOnlyPhone() {
     switch (currentLanguage()) {
@@ -59090,201 +63252,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${device} was not updated, since you chose Update later. Its work carries on.`;
   }
-  function devicesUpdateLetGoLimit(input2) {
-    const device = input2.device;
-    const minutes = input2.minutes;
-    const tasks = input2.tasks;
-    switch (currentLanguage()) {
-      case "ar":
-        return `لم يُحدَّث ${device}: كانت ${tasks} لا تزال تعمل بعد ${minutes} دقيقة. يستمر عمله، ويحدّثه «التحديث الآن» في صفه ضمن الأجهزة دون انتظار.`;
-      case "de":
-        return `${device} wurde nicht aktualisiert: ${tasks} lief nach ${minutes} Minuten noch. Die Arbeit dort läuft weiter, und „Jetzt aktualisieren“ in seiner Zeile unter Geräte aktualisiert ohne zu warten.`;
-      case "es":
-        return `${device} no se actualizó: ${tasks} seguía ejecutándose después de ${minutes} minutos. Su trabajo continúa, y Actualizar ahora en su fila de Dispositivos lo actualiza sin esperar.`;
-      case "fr":
-        return `${device} n’a pas été mis à jour : ${tasks} tournait encore après ${minutes} minutes. Son travail continue, et Mettre à jour maintenant sur sa ligne dans Appareils le met à jour sans attendre.`;
-      case "ja":
-        return `${device} はアップデートされませんでした。${minutes} 分たっても ${tasks} が実行中でした。作業はそのまま続きます。デバイスの行にある「今すぐアップデート」で、待たずにアップデートできます。`;
-      case "ko":
-        return `${device}은 업데이트되지 않았어요. ${minutes}분이 지나도 ${tasks}이 실행 중이었어요. 작업은 계속되고, 기기의 해당 행에 있는 지금 업데이트로 기다리지 않고 업데이트할 수 있어요.`;
-      case "pt-BR":
-        return `${device} não foi atualizado: ${tasks} ainda rodava depois de ${minutes} minutos. O trabalho nele continua, e Atualizar agora na linha dele em Dispositivos atualiza sem esperar.`;
-      case "ru":
-        return `Компьютер ${device} не обновлён: через ${minutes} мин ещё выполнялись задачи ${tasks}. Его работа продолжается, а кнопка «Обновить сейчас» в его строке в разделе «Устройства» обновит его без ожидания.`;
-      case "vi":
-        return `${device} chưa được cập nhật: ${tasks} vẫn đang chạy sau ${minutes} phút. Công việc ở đó vẫn tiếp tục, và chọn Cập nhật ngay ở dòng của máy trong Thiết bị sẽ cập nhật mà không chờ đợi.`;
-      case "zh-Hans":
-        return `${device} 没有更新：${minutes} 分钟后 ${tasks} 仍在运行。它的工作会继续，在“设备”中它那一行的“立即更新”可以不等待直接更新。`;
-      case "zh-Hant":
-        return `${device} 沒有更新：${minutes} 分鐘後 ${tasks} 仍在執行。它的工作會繼續，在「裝置」中它那一列的「立即更新」可以不等待直接更新。`;
-      case "en-XA":
-        return `[${device} ŵáš ñöţ ûþðáţéð: ${tasks} šţîļļ ŕáñ áƒţéŕ ${minutes} ɱîñûţéš. Îţš ŵöŕķ çáŕŕîéš öñ, áñð Ûþðáţé ñöŵ öñ îţš ŕöŵ îñ Ðéṽîçéš ûþðáţéš îţ ŵîţĥöûţ ŵáîţîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `${device}‮ was not updated: ‬${tasks}‮ still ran after ‬${minutes}‮ minutes. Its work carries on, and Update now on its row in Devices updates it without waiting.‬`;
-    }
-    return `${device} was not updated: ${tasks} still ran after ${minutes} minutes. Its work carries on, and Update now on its row in Devices updates it without waiting.`;
-  }
-  function devicesUpdateLetGoLimitUnnamed(input2) {
-    const device = input2.device;
-    const minutes = input2.minutes;
-    switch (currentLanguage()) {
-      case "ar":
-        return `لم يُحدَّث ${device}: لم ينتهِ حفظ عمله بعد ${minutes} دقيقة. يستمر عمله، ويحدّثه «التحديث الآن» في صفه ضمن الأجهزة دون انتظار.`;
-      case "de":
-        return `${device} wurde nicht aktualisiert: Das Sichern der Arbeit dort war nach ${minutes} Minuten noch nicht fertig. Sie läuft weiter, und „Jetzt aktualisieren“ in seiner Zeile unter Geräte aktualisiert ohne zu warten.`;
-      case "es":
-        return `${device} no se actualizó: el guardado de su trabajo no había terminado después de ${minutes} minutos. Su trabajo continúa, y Actualizar ahora en su fila de Dispositivos lo actualiza sin esperar.`;
-      case "fr":
-        return `${device} n’a pas été mis à jour : l’enregistrement de son travail n’était pas terminé après ${minutes} minutes. Son travail continue, et Mettre à jour maintenant sur sa ligne dans Appareils le met à jour sans attendre.`;
-      case "ja":
-        return `${device} はアップデートされませんでした。${minutes} 分たっても作業の保存が終わっていませんでした。作業はそのまま続きます。デバイスの行にある「今すぐアップデート」で、待たずにアップデートできます。`;
-      case "ko":
-        return `${device}은 업데이트되지 않았어요. ${minutes}분이 지나도 작업 저장이 끝나지 않았어요. 작업은 계속되고, 기기의 해당 행에 있는 지금 업데이트로 기다리지 않고 업데이트할 수 있어요.`;
-      case "pt-BR":
-        return `${device} não foi atualizado: o salvamento do trabalho nele não tinha terminado depois de ${minutes} minutos. Ele continua, e Atualizar agora na linha dele em Dispositivos atualiza sem esperar.`;
-      case "ru":
-        return `Компьютер ${device} не обновлён: через ${minutes} мин сохранение его работы ещё не закончилось. Его работа продолжается, а кнопка «Обновить сейчас» в его строке в разделе «Устройства» обновит его без ожидания.`;
-      case "vi":
-        return `${device} chưa được cập nhật: việc lưu công việc ở đó vẫn chưa xong sau ${minutes} phút. Công việc ở đó vẫn tiếp tục, và chọn Cập nhật ngay ở dòng của máy trong Thiết bị sẽ cập nhật mà không chờ đợi.`;
-      case "zh-Hans":
-        return `${device} 没有更新：${minutes} 分钟后它的工作仍未保存完。工作会继续，在“设备”中它那一行的“立即更新”可以不等待直接更新。`;
-      case "zh-Hant":
-        return `${device} 沒有更新：${minutes} 分鐘後它的工作仍未儲存完。工作會繼續，在「裝置」中它那一列的「立即更新」可以不等待直接更新。`;
-      case "en-XA":
-        return `[${device} ŵáš ñöţ ûþðáţéð: šáṽîñĝ îţš ŵöŕķ ĥáð ñöţ ƒîñîšĥéð áƒţéŕ ${minutes} ɱîñûţéš. Îţš ŵöŕķ çáŕŕîéš öñ, áñð Ûþðáţé ñöŵ öñ îţš ŕöŵ îñ Ðéṽîçéš ûþðáţéš îţ ŵîţĥöûţ ŵáîţîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `${device}‮ was not updated: saving its work had not finished after ‬${minutes}‮ minutes. Its work carries on, and Update now on its row in Devices updates it without waiting.‬`;
-    }
-    return `${device} was not updated: saving its work had not finished after ${minutes} minutes. Its work carries on, and Update now on its row in Devices updates it without waiting.`;
-  }
-  function devicesUpdateLetGoRow(input2) {
-    const minutes = input2.minutes;
-    const tasks = input2.tasks;
-    switch (currentLanguage()) {
-      case "ar":
-        return `تُرك التحديث: كانت ${tasks} لا تزال تعمل بعد ${minutes} دقيقة. يوقف «التحديث الآن» هذا العمل ويحدّث، ثم يستمر العمل بعده.`;
-      case "de":
-        return `Das Update wurde zurückgestellt: ${tasks} lief nach ${minutes} Minuten noch. „Jetzt aktualisieren“ hält diese Arbeit an und aktualisiert; danach geht sie weiter.`;
-      case "es":
-        return `La actualización se dejó pasar: ${tasks} seguía ejecutándose después de ${minutes} minutos. Actualizar ahora detiene ese trabajo y actualiza; después continúa.`;
-      case "fr":
-        return `La mise à jour a été abandonnée : ${tasks} tournait encore après ${minutes} minutes. Mettre à jour maintenant arrête ce travail et met à jour ; il reprend ensuite.`;
-      case "ja":
-        return `アップデートを見送りました。${minutes} 分たっても ${tasks} が実行中でした。「今すぐアップデート」はその作業を止めてアップデートし、作業はその後で続きます。`;
-      case "ko":
-        return `업데이트를 미뤘어요. ${minutes}분이 지나도 ${tasks}이 실행 중이었어요. 지금 업데이트는 그 작업을 멈추고 업데이트하며, 작업은 그 뒤에 이어져요.`;
-      case "pt-BR":
-        return `A atualização foi deixada de lado: ${tasks} ainda rodava depois de ${minutes} minutos. Atualizar agora para esse trabalho e atualiza; ele continua depois.`;
-      case "ru":
-        return `Обновление прервано: через ${minutes} мин ещё выполнялись задачи ${tasks}. «Обновить сейчас» остановит эту работу и обновит компьютер; потом работа продолжится.`;
-      case "vi":
-        return `Đã hoãn cập nhật: ${tasks} vẫn đang chạy sau ${minutes} phút. Chọn Cập nhật ngay sẽ dừng công việc đó để cập nhật; công việc sẽ tiếp tục sau đó.`;
-      case "zh-Hans":
-        return `已放弃这次更新：${minutes} 分钟后 ${tasks} 仍在运行。“立即更新”会停下这些工作并更新，之后工作会继续。`;
-      case "zh-Hant":
-        return `已放棄這次更新：${minutes} 分鐘後 ${tasks} 仍在執行。「立即更新」會停下這些工作並更新，之後工作會繼續。`;
-      case "en-XA":
-        return `[Ţĥé ûþðáţé ŵáš ļéţ ĝö: ${tasks} šţîļļ ŕáñ áƒţéŕ ${minutes} ɱîñûţéš. Ûþðáţé ñöŵ šţöþš ţĥáţ ŵöŕķ áñð ûþðáţéš; îţ çáŕŕîéš öñ áƒţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The update was let go: ‬${tasks}‮ still ran after ‬${minutes}‮ minutes. Update now stops that work and updates; it carries on after.‬`;
-    }
-    return `The update was let go: ${tasks} still ran after ${minutes} minutes. Update now stops that work and updates; it carries on after.`;
-  }
-  function devicesUpdateLetGoRowUnnamed(input2) {
-    const minutes = input2.minutes;
-    switch (currentLanguage()) {
-      case "ar":
-        return `تُرك التحديث: لم ينتهِ حفظ العمل هناك بعد ${minutes} دقيقة. يوقف «التحديث الآن» أي عمل هناك ويحدّث، ثم يستمر العمل بعده.`;
-      case "de":
-        return `Das Update wurde zurückgestellt: Das Sichern der Arbeit dort war nach ${minutes} Minuten noch nicht fertig. „Jetzt aktualisieren“ hält jede Arbeit dort an und aktualisiert; danach geht sie weiter.`;
-      case "es":
-        return `La actualización se dejó pasar: el guardado del trabajo allí no había terminado después de ${minutes} minutos. Actualizar ahora detiene cualquier trabajo allí y actualiza; después continúa.`;
-      case "fr":
-        return `La mise à jour a été abandonnée : l’enregistrement du travail n’y était pas terminé après ${minutes} minutes. Mettre à jour maintenant arrête tout travail en cours et met à jour ; il reprend ensuite.`;
-      case "ja":
-        return `アップデートを見送りました。${minutes} 分たってもそこでの作業の保存が終わっていませんでした。「今すぐアップデート」はそこでの作業を止めてアップデートし、作業はその後で続きます。`;
-      case "ko":
-        return `업데이트를 미뤘어요. ${minutes}분이 지나도 그곳의 작업 저장이 끝나지 않았어요. 지금 업데이트는 그곳의 작업을 멈추고 업데이트하며, 작업은 그 뒤에 이어져요.`;
-      case "pt-BR":
-        return `A atualização foi deixada de lado: o salvamento do trabalho ali não tinha terminado depois de ${minutes} minutos. Atualizar agora para qualquer trabalho ali e atualiza; ele continua depois.`;
-      case "ru":
-        return `Обновление прервано: через ${minutes} мин сохранение работы там ещё не закончилось. «Обновить сейчас» остановит всю работу там и обновит компьютер; потом работа продолжится.`;
-      case "vi":
-        return `Đã hoãn cập nhật: việc lưu công việc ở đó vẫn chưa xong sau ${minutes} phút. Chọn Cập nhật ngay sẽ dừng mọi công việc ở đó để cập nhật; công việc sẽ tiếp tục sau đó.`;
-      case "zh-Hans":
-        return `已放弃这次更新：${minutes} 分钟后那里的工作仍未保存完。“立即更新”会停下那里的工作并更新，之后工作会继续。`;
-      case "zh-Hant":
-        return `已放棄這次更新：${minutes} 分鐘後那裡的工作仍未儲存完。「立即更新」會停下那裡的工作並更新，之後工作會繼續。`;
-      case "en-XA":
-        return `[Ţĥé ûþðáţé ŵáš ļéţ ĝö: šáṽîñĝ ţĥé ŵöŕķ ţĥéŕé ĥáð ñöţ ƒîñîšĥéð áƒţéŕ ${minutes} ɱîñûţéš. Ûþðáţé ñöŵ šţöþš áñý ŵöŕķ ţĥéŕé áñð ûþðáţéš; îţ çáŕŕîéš öñ áƒţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The update was let go: saving the work there had not finished after ‬${minutes}‮ minutes. Update now stops any work there and updates; it carries on after.‬`;
-    }
-    return `The update was let go: saving the work there had not finished after ${minutes} minutes. Update now stops any work there and updates; it carries on after.`;
-  }
-  function devicesUpdateNow() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `التحديث الآن`;
-      case "de":
-        return `Jetzt aktualisieren`;
-      case "es":
-        return `Actualizar ahora`;
-      case "fr":
-        return `Mettre à jour maintenant`;
-      case "ja":
-        return `今すぐアップデート`;
-      case "ko":
-        return `지금 업데이트`;
-      case "pt-BR":
-        return `Atualizar agora`;
-      case "ru":
-        return `Обновить сейчас`;
-      case "vi":
-        return `Cập nhật ngay`;
-      case "zh-Hans":
-        return `立即更新`;
-      case "zh-Hant":
-        return `立即更新`;
-      case "en-XA":
-        return `[Ûþðáţé ñöŵ ~~~~]`;
-      case "ar-XB":
-        return `‮Update now‬`;
-    }
-    return `Update now`;
-  }
-  function devicesUpdateNowNamed(input2) {
-    const device = input2.device;
-    switch (currentLanguage()) {
-      case "ar":
-        return `تحديث ${device} الآن`;
-      case "de":
-        return `${device} jetzt aktualisieren`;
-      case "es":
-        return `Actualizar ${device} ahora`;
-      case "fr":
-        return `Mettre à jour ${device} maintenant`;
-      case "ja":
-        return `${device} を今すぐアップデート`;
-      case "ko":
-        return `${device} 지금 업데이트`;
-      case "pt-BR":
-        return `Atualizar ${device} agora`;
-      case "ru":
-        return `Обновить компьютер ${device} сейчас`;
-      case "vi":
-        return `Cập nhật ${device} ngay`;
-      case "zh-Hans":
-        return `立即更新 ${device}`;
-      case "zh-Hant":
-        return `立即更新 ${device}`;
-      case "en-XA":
-        return `[Ûþðáţé ${device} ñöŵ ~~~~]`;
-      case "ar-XB":
-        return `‮Update ‬${device}‮ now‬`;
-    }
-    return `Update ${device} now`;
-  }
   function devicesUpdateResuming(input2) {
     const device = input2.device;
     switch (currentLanguage()) {
@@ -59353,33 +63320,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const time2 = input2.time;
     switch (currentLanguage()) {
       case "ar":
-        return `إن بقي عمل يعمل عند ${time2}، يُترك التحديث.`;
+        return `إن بقي عمل يعمل عند ${time2}، يُوقَف حينها ويُكمل بعد التحديث.`;
       case "de":
-        return `Läuft um ${time2} noch Arbeit, wird das Update zurückgestellt.`;
+        return `Läuft um ${time2} noch Arbeit, wird sie dann gestoppt und nach dem Update fortgesetzt.`;
       case "es":
-        return `Si a las ${time2} sigue habiendo trabajo en curso, la actualización se deja pasar.`;
+        return `Si a las ${time2} sigue habiendo trabajo en curso, se detiene entonces y continúa después de la actualización.`;
       case "fr":
-        return `Si du travail tourne encore à ${time2}, la mise à jour est abandonnée.`;
+        return `Si du travail tourne encore à ${time2}, il est alors arrêté et reprend après la mise à jour.`;
       case "ja":
-        return `${time2} になっても作業が実行中なら、アップデートは見送られます。`;
+        return `${time2} になっても作業が実行中なら、その時点で止められ、アップデート後に続きます。`;
       case "ko":
-        return `${time2}에도 작업이 실행 중이면 업데이트는 미뤄져요.`;
+        return `${time2}에도 작업이 실행 중이면 그때 멈추고 업데이트 후에 이어서 진행돼요.`;
       case "pt-BR":
-        return `Se ainda houver trabalho rodando às ${time2}, a atualização é deixada de lado.`;
+        return `Se ainda houver trabalho rodando às ${time2}, ele é interrompido e continua depois da atualização.`;
       case "ru":
-        return `Если в ${time2} работа ещё будет идти, обновление прервётся.`;
+        return `Если в ${time2} работа ещё будет идти, она будет остановлена и продолжится после обновления.`;
       case "vi":
-        return `Nếu công việc vẫn đang chạy vào lúc ${time2}, đợt cập nhật sẽ được bỏ qua.`;
+        return `Nếu công việc vẫn đang chạy vào lúc ${time2}, nó sẽ được dừng lúc đó và tiếp tục sau đợt cập nhật.`;
       case "zh-Hans":
-        return `如果到 ${time2} 仍有工作在运行，这次更新会被放弃。`;
+        return `如果到 ${time2} 仍有工作在运行，届时会停下，并在更新后继续。`;
       case "zh-Hant":
-        return `如果到 ${time2} 仍有工作在執行，這次更新會被放棄。`;
+        return `如果到 ${time2} 仍有工作在執行，屆時會停下，並在更新後繼續。`;
       case "en-XA":
-        return `[Îƒ ŵöŕķ šţîļļ ŕûñš áţ ${time2}, ţĥé ûþðáţé îš ļéţ ĝö. ~~~~~~~~~~~~~~~]`;
+        return `[Îƒ ŵöŕķ šţîļļ ŕûñš áţ ${time2}, îţ îš šţöþþéð ţĥéñ áñð çáŕŕîéš öñ áƒţéŕ ţĥé ûþðáţé. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮If work still runs at ‬${time2}‮, the update is let go.‬`;
+        return `‮If work still runs at ‬${time2}‮, it is stopped then and carries on after the update.‬`;
     }
-    return `If work still runs at ${time2}, the update is let go.`;
+    return `If work still runs at ${time2}, it is stopped then and carries on after the update.`;
   }
   function devicesUpdateWaitingFor(input2) {
     const tasks = input2.tasks;
@@ -60786,6 +64753,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${project}: ${label} is held because its checks failed. Changes approved meanwhile wait for it.`;
   }
+  function feedBatchLeftForWords(input2) {
+    const label = input2.label;
+    const project = input2.project;
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${project}: خرج ${task} من الدفعة ${label} لأن فرد طاقمه لم يُجب عن كلماتك الأحدث بعد 30 دقيقة من نجاح الفحوصات. تمضي التغييرات الأخرى من دونه، ويعود ${task} إلى الصف حالما يُجيب فرد طاقمه.`;
+      case "de":
+        return `${project}: ${task} hat ${label} verlassen, weil sein Crewmitglied deine neueren Worte 30 Minuten nach den bestandenen Überprüfungen noch nicht beantwortet hatte. Die anderen Änderungen gehen ohne es weiter, und ${task} kommt wieder in die Reihe, sobald sein Crewmitglied antwortet.`;
+      case "es":
+        return `${project}: ${task} salió de ${label} porque su tripulante no había respondido a tus palabras más recientes 30 minutos después de superar las comprobaciones. Los demás cambios siguen sin él, y ${task} vuelve a la fila en cuanto su tripulante responda.`;
+      case "fr":
+        return `${project} : ${task} a quitté ${label}, car son équipier n’avait pas répondu à tes nouveaux mots 30 minutes après la réussite des vérifications. Les autres modifications continuent sans elle, et ${task} reprend sa place dans la file dès que son équipier répond.`;
+      case "ja":
+        return `${project}：チェックの合格から 30 分たっても担当の乗組員があなたの新しい言葉に答えなかったため、${task} は ${label} から外れました。ほかの変更はそのまま進み、${task} は担当の乗組員が答えると順番待ちに戻ります。`;
+      case "ko":
+        return `${project}: 검사를 통과하고 30분이 지나도 선원이 선장님의 새 말에 답하지 않아 ${task}이(가) ${label}에서 빠졌어요. 다른 변경은 그대로 진행되고, ${task}은(는) 선원이 답하면 다시 줄에 들어가요.`;
+      case "pt-BR":
+        return `${project}: ${task} saiu de ${label} porque o tripulante não tinha respondido às suas palavras mais recentes 30 minutos depois que as verificações passaram. As outras alterações seguem sem ela, e ${task} volta para a fila assim que o tripulante responder.`;
+      case "ru":
+        return `${project}: задача ${task} вышла из пакета ${label}: через 30 минут после прохождения проверок её член экипажа так и не ответил на ваши новые слова. Остальные изменения идут дальше без неё, а ${task} вернётся в очередь, как только член экипажа ответит.`;
+      case "vi":
+        return `${project}: ${task} đã rời ${label} vì thủy thủ của nó chưa trả lời lời mới của bạn sau 30 phút kể từ khi các kiểm tra đạt. Các thay đổi khác tiếp tục mà không có nó, và ${task} quay lại hàng chờ khi thủy thủ trả lời.`;
+      case "zh-Hans":
+        return `${project}：检查通过 30 分钟后，${task} 的船员仍未回答你的新话，所以 ${task} 已离开 ${label}。其他改动不带它继续，等船员回答后 ${task} 会重新排队。`;
+      case "zh-Hant":
+        return `${project}：檢查通過 30 分鐘後，${task} 的船員仍未回答你的新話，所以 ${task} 已離開 ${label}。其他變更不帶它繼續，等船員回答後 ${task} 會重新排隊。`;
+      case "en-XA":
+        return `[${project}: ${task} ļéƒţ ${label} ƀéçáûšé îţš çŕéŵɱáţé ĥáð ñöţ áñšŵéŕéð ýöûŕ ñéŵéŕ ŵöŕðš 30 ɱîñûţéš áƒţéŕ ţĥé çĥéçķš þáššéð. Ţĥé öţĥéŕ çĥáñĝéš ĝö öñ ŵîţĥöûţ îţ, áñð ${task} ĝöéš ƀáçķ îñ ļîñé öñçé îţš çŕéŵɱáţé áñšŵéŕš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${project}‮: ‬${task}‮ left ‬${label}‮ because its crewmate had not answered your newer words 30 minutes after the checks passed. The other changes go on without it, and ‬${task}‮ goes back in line once its crewmate answers.‬`;
+    }
+    return `${project}: ${task} left ${label} because its crewmate had not answered your newer words 30 minutes after the checks passed. The other changes go on without it, and ${task} goes back in line once its crewmate answers.`;
+  }
   function feedBatchMergeRunning(input2) {
     const label = input2.label;
     const place = input2.place;
@@ -61265,6 +65266,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${project}‮: ‬${label}‮ stays held because its checks failed with its declared fix. The fix's crewmate repairs it in a new version.‬`;
     }
     return `${project}: ${label} stays held because its checks failed with its declared fix. The fix's crewmate repairs it in a new version.`;
+  }
+  function feedBatchWaitsForWords(input2) {
+    const label = input2.label;
+    const project = input2.project;
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${project}: نجحت فحوصات الدفعة ${label}، وهي تنتظر ${task} الذي لم يُجب فرد طاقمه بعد عن كلماتك الأحدث. تُدمج حالما يُجيب، أو تمضي من دون ${task} بعد 30 دقيقة.`;
+      case "de":
+        return `${project}: ${label} hat seine Überprüfungen bestanden und wartet auf ${task}, dessen Crewmitglied deine neueren Worte noch nicht beantwortet hat. Es wird zusammengeführt, sobald es antwortet, oder geht nach 30 Minuten ohne ${task} weiter.`;
+      case "es":
+        return `${project}: ${label} superó sus comprobaciones y espera a ${task}, cuyo tripulante aún no ha respondido a tus palabras más recientes. Se fusiona en cuanto responda, o sigue sin ${task} pasados 30 minutos.`;
+      case "fr":
+        return `${project} : ${label} a réussi ses vérifications et attend ${task}, dont l’équipier n’a pas encore répondu à tes nouveaux mots. Il sera fusionné dès sa réponse, ou continuera sans ${task} après 30 minutes.`;
+      case "ja":
+        return `${project}：${label} はチェックに合格し、${task} を待っています。その担当の乗組員はまだあなたの新しい言葉に答えていません。答えがあればマージされ、30 分たつと ${task} を外して進みます。`;
+      case "ko":
+        return `${project}: ${label}은(는) 검사를 통과했고 ${task}을(를) 기다려요. 그 선원이 아직 선장님의 새 말에 답하지 않았어요. 답하면 병합되고, 30분이 지나면 ${task} 없이 진행돼요.`;
+      case "pt-BR":
+        return `${project}: ${label} passou nas verificações e espera ${task}, cujo tripulante ainda não respondeu às suas palavras mais recentes. Ele é mesclado assim que o tripulante responder, ou segue sem ${task} depois de 30 minutos.`;
+      case "ru":
+        return `${project}: пакет ${label} прошёл проверки и ждёт задачу ${task}, член экипажа которой ещё не ответил на ваши новые слова. Пакет будет слит, как только он ответит, или через 30 минут пойдёт дальше без ${task}.`;
+      case "vi":
+        return `${project}: ${label} đã đạt các kiểm tra và đang chờ ${task}, thủy thủ của nó chưa trả lời lời mới của bạn. Lô sẽ được gộp khi thủy thủ trả lời, hoặc tiếp tục mà không có ${task} sau 30 phút.`;
+      case "zh-Hans":
+        return `${project}：${label} 已通过检查，正在等 ${task}，它的船员还没回答你的新话。船员回答后就会合并，30 分钟后则不带 ${task} 继续。`;
+      case "zh-Hant":
+        return `${project}：${label} 已通過檢查，正在等 ${task}，它的船員還沒回答你的新話。船員回答後就會合併，30 分鐘後則不帶 ${task} 繼續。`;
+      case "en-XA":
+        return `[${project}: ${label} þáššéð îţš çĥéçķš áñð ŵáîţš ƒöŕ ${task}, ŵĥöšé çŕéŵɱáţé ĥáš ñöţ ýéţ áñšŵéŕéð ýöûŕ ñéŵéŕ ŵöŕðš. Îţ ɱéŕĝéš öñçé ţĥéý áñšŵéŕ, öŕ ĝöéš öñ ŵîţĥöûţ ${task} áƒţéŕ 30 ɱîñûţéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${project}‮: ‬${label}‮ passed its checks and waits for ‬${task}‮, whose crewmate has not yet answered your newer words. It merges once they answer, or goes on without ‬${task}‮ after 30 minutes.‬`;
+    }
+    return `${project}: ${label} passed its checks and waits for ${task}, whose crewmate has not yet answered your newer words. It merges once they answer, or goes on without ${task} after 30 minutes.`;
   }
   function feedBranchPushed() {
     switch (currentLanguage()) {
@@ -62088,6 +66123,118 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${name} can control your first mate now.${where}`;
   }
+  function feedComputerCopiesKept(input2) {
+    const count = formatNumber(input2.count);
+    const name = input2.name;
+    const titles = input2.titles;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${name}: ${count} مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: ${titles}.`;
+          case "one":
+            return `${name}: مهمة مغلقة واحدة تحتفظ بنسخة عملها لأن عملها تعذّر حفظه أولًا: ${titles}.`;
+          case "two":
+            return `${name}: مهمتان مغلقتان تحتفظان بنسختي عملهما لأن عملهما تعذّر حفظه أولًا: ${titles}.`;
+          case "few":
+            return `${name}: ${count} مهام مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: ${titles}.`;
+          case "many":
+            return `${name}: ${count} مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: ${titles}.`;
+          default:
+            return `${name}: ${count} مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: ${titles}.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${name}: ${count} geschlossene Aufgabe behält ihre Arbeitskopie, weil ihre Arbeit nicht zuerst gesichert werden konnte: ${titles}.`;
+          default:
+            return `${name}: ${count} geschlossene Aufgaben behalten ihre Arbeitskopien, weil ihre Arbeit nicht zuerst gesichert werden konnte: ${titles}.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${name}: ${count} tarea cerrada conserva su copia de trabajo porque su trabajo no se pudo guardar antes: ${titles}.`;
+          case "many":
+            return `${name}: ${count} de tareas cerradas conservan sus copias de trabajo porque su trabajo no se pudo guardar antes: ${titles}.`;
+          default:
+            return `${name}: ${count} tareas cerradas conservan sus copias de trabajo porque su trabajo no se pudo guardar antes: ${titles}.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${name} : ${count} tâche fermée garde sa copie de travail, car son travail n’a pas pu être enregistré d’abord : ${titles}.`;
+          case "many":
+            return `${name} : ${count} de tâches fermées gardent leurs copies de travail, car leur travail n’a pas pu être enregistré d’abord : ${titles}.`;
+          default:
+            return `${name} : ${count} tâches fermées gardent leurs copies de travail, car leur travail n’a pas pu être enregistré d’abord : ${titles}.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${name}: 閉じたタスク ${count} 件は、作業を先に保存できなかったため作業コピーを残しています: ${titles}。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${name}: 닫힌 작업 ${count}개는 작업을 먼저 저장할 수 없어서 작업 사본을 그대로 두고 있어요: ${titles}.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${name}: ${count} tarefa fechada mantém sua cópia de trabalho porque o trabalho dela não pôde ser salvo antes: ${titles}.`;
+          case "many":
+            return `${name}: ${count} de tarefas fechadas mantêm suas cópias de trabalho porque o trabalho delas não pôde ser salvo antes: ${titles}.`;
+          default:
+            return `${name}: ${count} tarefas fechadas mantêm suas cópias de trabalho porque o trabalho delas não pôde ser salvo antes: ${titles}.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${name}: ${count} закрытая задача сохраняет рабочую копию, потому что её работу не удалось сначала сохранить: ${titles}.`;
+          case "few":
+            return `${name}: ${count} закрытые задачи сохраняют рабочие копии, потому что их работу не удалось сначала сохранить: ${titles}.`;
+          case "many":
+            return `${name}: ${count} закрытых задач сохраняют рабочие копии, потому что их работу не удалось сначала сохранить: ${titles}.`;
+          default:
+            return `${name}: ${count} закрытой задачи сохраняют рабочие копии, потому что их работу не удалось сначала сохранить: ${titles}.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${name}: ${count} tác vụ đã đóng giữ lại bản sao làm việc vì công việc của chúng chưa lưu được trước: ${titles}.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${name}：${count} 个已关闭的任务因工作未能先保存而保留了工作副本：${titles}。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${name}：${count} 個已關閉的任務因工作未能先儲存而保留了工作副本：${titles}。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${name}: ${count} çļöšéð ţášķ ķééþš îţš ŵöŕķîñĝ çöþý ƀéçáûšé îţš ŵöŕķ çöûļð ñöţ ƀé šáṽéð ƒîŕšţ: ${titles}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[${name}: ${count} çļöšéð ţášķš ķééþ ţĥéîŕ ŵöŕķîñĝ çöþîéš ƀéçáûšé ţĥéîŕ ŵöŕķ çöûļð ñöţ ƀé šáṽéð ƒîŕšţ: ${titles}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${name}‮: ‬${count}‮ closed task keeps its working copy because its work could not be saved first: ‬${titles}‮.‬`;
+          default:
+            return `${name}‮: ‬${count}‮ closed tasks keep their working copies because their work could not be saved first: ‬${titles}‮.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${name}: ${count} closed task keeps its working copy because its work could not be saved first: ${titles}.`;
+      default:
+        return `${name}: ${count} closed tasks keep their working copies because their work could not be saved first: ${titles}.`;
+    }
+  }
   function feedComputerJoinedControlOnly(input2) {
     const computer = input2.computer;
     const name = input2.name;
@@ -62546,37 +66693,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Stopped: nothing under it went ahead`;
   }
-  function feedCrewActionsAskFirst() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `«إجراءات الطاقم» مضبوطة على «السؤال أولًا»، لذا لا يستطيع فرد الطاقم هذا تشغيل الأوامر أو تعديل الملفات حتى تُضبط «إجراءات الطاقم» على «وصول كامل» أو «مراجعة تلقائية»`;
-      case "de":
-        return `„Crew-Aktionen“ steht auf „Vorher fragen“, daher kann dieses Crewmitglied keine Befehle ausführen und keine Dateien bearbeiten, bis „Crew-Aktionen“ auf „Voller Zugriff“ oder „Automatisches Review“ steht`;
-      case "es":
-        return `«Acciones de la tripulación» está en «Preguntar antes», así que este tripulante no puede ejecutar comandos ni editar archivos hasta que «Acciones de la tripulación» esté en «Acceso total» o «Revisión automática»`;
-      case "fr":
-        return `« Actions de l’équipage » est réglé sur « Demander d’abord » : cet équipier ne peut ni exécuter de commandes ni modifier de fichiers tant que « Actions de l’équipage » n’est pas réglé sur « Accès complet » ou « Revue automatique »`;
-      case "ja":
-        return `「乗組員の操作」が「先に確認」のため、「乗組員の操作」を「フルアクセス」か「自動レビュー」にするまで、この乗組員はコマンドの実行もファイルの編集もできません`;
-      case "ko":
-        return `‘선원들의 동작’이 ‘먼저 묻기’라서, ‘선원들의 동작’을 ‘전체 권한’이나 ‘자동 검토’로 바꿀 때까지 이 선원은 명령을 실행하거나 파일을 편집할 수 없어요`;
-      case "pt-BR":
-        return `“Ações da tripulação” está em “Perguntar antes”, então este tripulante não pode rodar comandos nem editar arquivos até que “Ações da tripulação” esteja em “Acesso total” ou “Revisão automática”`;
-      case "ru":
-        return `Для «Действия экипажа» выбрано «Сначала спрашивать», поэтому этот член экипажа не может выполнять команды и изменять файлы, пока для «Действия экипажа» не выбрано «Полный доступ» или «Автоматическое ревью»`;
-      case "vi":
-        return `“Thao tác của thủy thủ đoàn” đang là “Hỏi trước”, nên thủy thủ này không thể chạy lệnh hay sửa tệp cho đến khi “Thao tác của thủy thủ đoàn” là “Toàn quyền” hoặc “Rà soát tự động”`;
-      case "zh-Hans":
-        return `“船员操作”为“先询问”，所以在“船员操作”改为“完全访问”或“自动审查”之前，这位船员无法运行命令或编辑文件`;
-      case "zh-Hant":
-        return `「船員操作」為「先問過你」，所以在「船員操作」改為「完整存取」或「自動審查」之前，這位船員無法執行指令或編輯檔案`;
-      case "en-XA":
-        return `[Çŕéŵ áçţîöñš îš Åšķ ƒîŕšţ, šö ţĥîš çŕéŵɱáţé çáññöţ ŕûñ çöɱɱáñðš öŕ éðîţ ƒîļéš ûñţîļ Çŕéŵ áçţîöñš îš Ƒûļļ áççéšš öŕ Åûţöɱáţîç ŕéṽîéŵ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Crew actions is Ask first, so this crewmate cannot run commands or edit files until Crew actions is Full access or Automatic review‬`;
-    }
-    return `Crew actions is Ask first, so this crewmate cannot run commands or edit files until Crew actions is Full access or Automatic review`;
-  }
   function feedDeliveryBatched() {
     switch (currentLanguage()) {
       case "ar":
@@ -62700,6 +66816,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮pull request‬`;
     }
     return `pull request`;
+  }
+  function feedDirectionRetiredAtClose(input2) {
+    const text = input2.text;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُوقف التوجيه الذي بقي حتى اكتمال هذه المهمة: ${text}`;
+      case "de":
+        return `Die Vorgabe, die galt, bis diese Aufgabe erledigt war, ist beendet: ${text}`;
+      case "es":
+        return `La directriz que regía hasta terminar esta tarea queda retirada: ${text}`;
+      case "fr":
+        return `La consigne qui valait jusqu’à la fin de cette tâche est retirée : ${text}`;
+      case "ja":
+        return `このタスクの完了まで保っていた方針を終了しました：${text}`;
+      case "ko":
+        return `이 작업이 끝날 때까지 유지한 지침을 종료했어요: ${text}`;
+      case "pt-BR":
+        return `A diretriz mantida até esta tarefa terminar foi retirada: ${text}`;
+      case "ru":
+        return `Указание, действовавшее до завершения этой задачи, отозвано: ${text}`;
+      case "vi":
+        return `Đã ngừng dùng chỉ dẫn được giữ đến khi việc này xong: ${text}`;
+      case "zh-Hans":
+        return `保留到本任务完成的指引已停用：${text}`;
+      case "zh-Hant":
+        return `保留到本任務完成的指引已停用：${text}`;
+      case "en-XA":
+        return `[Ţĥé ðîŕéçţîöñ ķéþţ ûñţîļ ţĥîš ţášķ ŵáš ðöñé îš ŕéţîŕéð: ${text} ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The direction kept until this task was done is retired: ‬${text}`;
+    }
+    return `The direction kept until this task was done is retired: ${text}`;
   }
   function feedDiscarded() {
     switch (currentLanguage()) {
@@ -63182,6 +67330,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Filed for your first mate when ‬${change}‮ merged, as its merge card listed: ‬${why}`;
     }
     return `Filed for your first mate when ${change} merged, as its merge card listed: ${why}`;
+  }
+  function feedGuidanceKeepsPlace(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `دمجك لـ"${task}" محفوظ، ويبقى تغييره في مكانه. يُدمج حالما يقول فرد الطاقم إن كلماتك الأحدث تُبقي العمل الذي وافقت عليه كما هو.`;
+      case "de":
+        return `Dein Zusammenführen von „${task}“ bleibt bestehen, und seine Änderung behält ihren Platz. Sie wird zusammengeführt, sobald sein Crewmitglied sagt, dass deine neueren Worte die genehmigte Arbeit unverändert lassen.`;
+      case "es":
+        return `Tu fusión de «${task}» queda pendiente, y su cambio conserva su lugar. Se fusiona en cuanto su tripulante diga que tus palabras más recientes dejan el trabajo que aprobaste como estaba.`;
+      case "fr":
+        return `Ta fusion de « ${task} » est conservée, et sa modification garde sa place. Elle sera fusionnée dès que son équipier dira que tes nouveaux mots laissent le travail approuvé tel quel.`;
+      case "ja":
+        return `「${task}」のマージは保たれ、その変更は順番を失いません。担当の乗組員があなたの新しい言葉で承認済みの作業は変わらないと答えると、マージされます。`;
+      case "ko":
+        return `"${task}" 병합은 유지되고, 그 변경은 자리를 지켜요. 선원이 선장님의 새 말이 승인한 작업을 바꾸지 않는다고 답하면 병합돼요.`;
+      case "pt-BR":
+        return `Sua mesclagem de "${task}" continua mantida, e a alteração mantém seu lugar. Ela é mesclada assim que o tripulante disser que suas palavras mais recentes deixam o trabalho aprovado como estava.`;
+      case "ru":
+        return `Ваше слияние «${task}» сохранено, и его изменение остаётся на своём месте. Оно будет слито, как только член экипажа скажет, что ваши новые слова оставляют одобренную работу как есть.`;
+      case "vi":
+        return `Lệnh gộp "${task}" của bạn vẫn được giữ, và thay đổi của nó giữ nguyên chỗ. Nó được gộp khi thủy thủ nói rằng lời mới của bạn để nguyên công việc bạn đã duyệt.`;
+      case "zh-Hans":
+        return `你对“${task}”的合并仍然保留，它的改动也保留原位。等船员说你的新话不改变你批准的工作后，它就会合并。`;
+      case "zh-Hant":
+        return `你對「${task}」的合併仍然保留，它的變更也留在原位。等船員說你的新話不改變你核准的工作後，它就會合併。`;
+      case "en-XA":
+        return `[Ýöûŕ ɱéŕĝé öƒ "${task}" îš ķéþţ, áñð îţš çĥáñĝé ķééþš îţš þļáçé. Îţ ɱéŕĝéš öñçé îţš çŕéŵɱáţé šáýš ýöûŕ ñéŵéŕ ŵöŕðš ļéáṽé ţĥé ŵöŕķ ýöû áþþŕöṽéð áš îţ ŵáš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your merge of "‬${task}‮" is kept, and its change keeps its place. It merges once its crewmate says your newer words leave the work you approved as it was.‬`;
+    }
+    return `Your merge of "${task}" is kept, and its change keeps its place. It merges once its crewmate says your newer words leave the work you approved as it was.`;
   }
   function feedHandedToFirstmate() {
     switch (currentLanguage()) {
@@ -65360,6 +69540,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Submit feedback‬`;
     }
     return `Submit feedback`;
+  }
+  function feedbackTaskTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ملاحظات لصانع Infinitary`;
+      case "de":
+        return `Feedback an den Macher von Infinitary`;
+      case "es":
+        return `Comentarios para el creador de Infinitary`;
+      case "fr":
+        return `Avis pour le créateur d’Infinitary`;
+      case "ja":
+        return `Infinitary の開発者へのフィードバック`;
+      case "ko":
+        return `Infinitary 제작자에게 보내는 피드백`;
+      case "pt-BR":
+        return `Feedback para o criador do Infinitary`;
+      case "ru":
+        return `Отзыв для создателя Infinitary`;
+      case "vi":
+        return `Phản hồi gửi người tạo Infinitary`;
+      case "zh-Hans":
+        return `给 Infinitary 开发者的反馈`;
+      case "zh-Hant":
+        return `給 Infinitary 開發者的意見回饋`;
+      case "en-XA":
+        return `[Ƒééðƀáçķ ƒöŕ Îñƒîñîţáŕý'š ɱáķéŕ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Feedback for Infinitary's maker‬`;
+    }
+    return `Feedback for Infinitary's maker`;
   }
   function fileAdd() {
     switch (currentLanguage()) {
@@ -75444,6 +79655,1031 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `now heard from you`;
   }
+  function localYesAllow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سماح`;
+      case "de":
+        return `Erlauben`;
+      case "es":
+        return `Permitir`;
+      case "fr":
+        return `Autoriser`;
+      case "ja":
+        return `許可`;
+      case "ko":
+        return `허용`;
+      case "pt-BR":
+        return `Permitir`;
+      case "ru":
+        return `Разрешить`;
+      case "vi":
+        return `Cho phép`;
+      case "zh-Hans":
+        return `允许`;
+      case "zh-Hant":
+        return `允許`;
+      case "en-XA":
+        return `[Åļļöŵ ~~]`;
+      case "ar-XB":
+        return `‮Allow‬`;
+    }
+    return `Allow`;
+  }
+  function localYesAsksTo() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب`;
+      case "de":
+        return `Möchte`;
+      case "es":
+        return `Pide`;
+      case "fr":
+        return `Demande`;
+      case "ja":
+        return `依頼内容`;
+      case "ko":
+        return `요청`;
+      case "pt-BR":
+        return `Pede`;
+      case "ru":
+        return `Просит`;
+      case "vi":
+        return `Muốn`;
+      case "zh-Hans":
+        return `请求`;
+      case "zh-Hant":
+        return `請求`;
+      case "en-XA":
+        return `[Åšķš ţö ~~~]`;
+      case "ar-XB":
+        return `‮Asks to‬`;
+    }
+    return `Asks to`;
+  }
+  function localYesCliAllowed(input2) {
+    const devices = input2.devices;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سُمح لـ ${devices}. تدوم الموافقة 8 ساعات، أو حتى تنهيها؛ ويسأل التحديث من جديد في كل مرة.`;
+      case "de":
+        return `${devices} erlaubt. Eine Zustimmung gilt 8 Stunden oder bis du sie beendest; ein Update fragt jedes Mal erneut.`;
+      case "es":
+        return `Permitido a ${devices}. Un permiso dura 8 horas, o hasta que lo retires; una actualización vuelve a preguntar cada vez.`;
+      case "fr":
+        return `${devices} autorisé. Un accord dure 8 heures, ou jusqu’à ce que vous y mettiez fin ; une mise à jour redemande à chaque fois.`;
+      case "ja":
+        return `${devices} を許可しました。許可は 8 時間、または終了するまで続きます。アップデートは毎回あらためて確認します。`;
+      case "ko":
+        return `${devices} 허용됨. 허용은 8시간 동안, 또는 끝낼 때까지 유지돼요. 업데이트는 매번 다시 물어요.`;
+      case "pt-BR":
+        return `Permitido para ${devices}. Uma permissão dura 8 horas, ou até você encerrá-la; uma atualização pergunta de novo toda vez.`;
+      case "ru":
+        return `Разрешено: ${devices}. Согласие действует 8 часов или пока вы его не отзовёте; обновление каждый раз спрашивает снова.`;
+      case "vi":
+        return `Đã cho phép ${devices}. Sự đồng ý kéo dài 8 giờ, hoặc đến khi bạn kết thúc; bản cập nhật lần nào cũng hỏi lại.`;
+      case "zh-Hans":
+        return `已允许 ${devices}。许可持续 8 小时，或直到你结束它；更新每次都会重新询问。`;
+      case "zh-Hant":
+        return `已允許 ${devices}。許可持續 8 小時，或直到你結束它；更新每次都會重新詢問。`;
+      case "en-XA":
+        return `[Åļļöŵéð ${devices}. Å ýéš ļášţš 8 ĥöûŕš, öŕ ûñţîļ ýöû éñð îţ; áñ ûþðáţé ášķš áĝáîñ éáçĥ ţîɱé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Allowed ‬${devices}‮. A yes lasts 8 hours, or until you end it; an update asks again each time.‬`;
+    }
+    return `Allowed ${devices}. A yes lasts 8 hours, or until you end it; an update asks again each time.`;
+  }
+  function localYesCliAsks(input2) {
+    const asksTo = input2.asksTo;
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب ${device} موافقة هنا: ${asksTo}. شغّل allow للسماح له، أو أجب في نافذة Infinitary.`;
+      case "de":
+        return `${device} bittet hier um Zustimmung: ${asksTo}. Führe allow aus, um es zu erlauben, oder antworte im Fenster von Infinitary.`;
+      case "es":
+        return `${device} pide permiso aquí: ${asksTo}. Ejecuta allow para permitirlo, o responde en la ventana de Infinitary.`;
+      case "fr":
+        return `${device} demande un accord ici : ${asksTo}. Lancez allow pour l’autoriser, ou répondez dans la fenêtre d’Infinitary.`;
+      case "ja":
+        return `${device} がここで許可を求めています：${asksTo}。許可するには allow を実行するか、Infinitary のウインドウで答えてください。`;
+      case "ko":
+        return `${device}에서 여기서 허용을 요청해요: ${asksTo}. 허용하려면 allow를 실행하거나 Infinitary 창에서 답하세요.`;
+      case "pt-BR":
+        return `${device} pede permissão aqui: ${asksTo}. Execute allow para permitir, ou responda na janela do Infinitary.`;
+      case "ru":
+        return `${device} просит здесь согласия: ${asksTo}. Выполните allow, чтобы разрешить, или ответьте в окне Infinitary.`;
+      case "vi":
+        return `${device} xin sự đồng ý ở đây: ${asksTo}. Chạy allow để cho phép, hoặc trả lời trong cửa sổ Infinitary.`;
+      case "zh-Hans":
+        return `${device} 在这里请求许可：${asksTo}。运行 allow 来允许，或在 Infinitary 窗口中回答。`;
+      case "zh-Hant":
+        return `${device} 在這裡請求許可：${asksTo}。執行 allow 來允許，或在 Infinitary 視窗中回答。`;
+      case "en-XA":
+        return `[${device} ášķš ƒöŕ á ýéš ĥéŕé: ${asksTo}. Ŕûñ áļļöŵ ţö ļéţ îţ, öŕ áñšŵéŕ îñ Îñƒîñîţáŕý’š ŵîñðöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ asks for a yes here: ‬${asksTo}‮. Run allow to let it, or answer in Infinitary’s window.‬`;
+    }
+    return `${device} asks for a yes here: ${asksTo}. Run allow to let it, or answer in Infinitary’s window.`;
+  }
+  function localYesCliEnded(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `لم تُنهَ أي موافقة.`;
+          case "one":
+            return `أُنهيت موافقة واحدة.`;
+          case "two":
+            return `أُنهيت موافقتان.`;
+          case "few":
+            return `أُنهيت ${count} موافقات.`;
+          case "many":
+            return `أُنهيت ${count} موافقة.`;
+          default:
+            return `أُنهيت ${count} موافقة.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Zustimmung beendet.`;
+          default:
+            return `${count} Zustimmungen beendet.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Se retiró ${count} permiso.`;
+          case "many":
+            return `Se retiraron ${count} permisos.`;
+          default:
+            return `Se retiraron ${count} permisos.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} accord retiré.`;
+          case "many":
+            return `${count} accords retirés.`;
+          default:
+            return `${count} accords retirés.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 件の許可を終了しました。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `허용 ${count}개를 끝냈어요.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} permissão encerrada.`;
+          case "many":
+            return `${count} permissões encerradas.`;
+          default:
+            return `${count} permissões encerradas.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Отозвано ${count} согласие.`;
+          case "few":
+            return `Отозвано ${count} согласия.`;
+          case "many":
+            return `Отозвано ${count} согласий.`;
+          default:
+            return `Отозвано ${count} согласия.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Đã kết thúc ${count} sự đồng ý.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `已结束 ${count} 个许可。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `已結束 ${count} 個許可。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Éñðéð ${count} ýéš. ~~~~]`;
+          default:
+            return `[Éñðéð ${count} ýéšéš. ~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Ended ‬${count}‮ yes.‬`;
+          default:
+            return `‮Ended ‬${count}‮ yeses.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Ended ${count} yes.`;
+      default:
+        return `Ended ${count} yeses.`;
+    }
+  }
+  function localYesCliNameOne() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شغّل allow متبوعًا باسم الجهاز الذي تريد السماح له.`;
+      case "de":
+        return `Führe allow aus, gefolgt vom Namen des Geräts, das du erlauben willst.`;
+      case "es":
+        return `Ejecuta allow seguido del nombre del dispositivo que quieres permitir.`;
+      case "fr":
+        return `Lancez allow suivi du nom de l’appareil à autoriser.`;
+      case "ja":
+        return `allow に続けて、許可するデバイスの名前を入力して実行してください。`;
+      case "ko":
+        return `allow 다음에 허용할 기기의 이름을 붙여 실행하세요.`;
+      case "pt-BR":
+        return `Execute allow seguido do nome do dispositivo que você quer permitir.`;
+      case "ru":
+        return `Выполните allow и укажите имя устройства, которое нужно разрешить.`;
+      case "vi":
+        return `Chạy allow kèm theo tên thiết bị cần cho phép.`;
+      case "zh-Hans":
+        return `运行 allow，后面加上要允许的设备名称。`;
+      case "zh-Hant":
+        return `執行 allow，後面加上要允許的裝置名稱。`;
+      case "en-XA":
+        return `[Ŕûñ áļļöŵ ƒöļļöŵéð ƀý ţĥé ñáɱé öƒ ţĥé öñé ţö áļļöŵ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Run allow followed by the name of the one to allow.‬`;
+    }
+    return `Run allow followed by the name of the one to allow.`;
+  }
+  function localYesCliNoRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يشغّل Infinitary عملًا على هذا الحاسوب، لذا لا شيء يطلب موافقة هنا.`;
+      case "de":
+        return `Infinitary führt auf diesem Computer keine Arbeit aus, also bittet hier nichts um Zustimmung.`;
+      case "es":
+        return `Infinitary no está ejecutando trabajo en esta computadora, así que nada pide permiso aquí.`;
+      case "fr":
+        return `Infinitary ne fait tourner aucun travail sur cet ordinateur, donc rien ne demande d’accord ici.`;
+      case "ja":
+        return `このコンピューターでは Infinitary が作業を実行していないため、ここで許可を求めるものはありません。`;
+      case "ko":
+        return `이 컴퓨터에서 Infinitary가 작업을 실행하고 있지 않아서, 여기서 허용을 요청하는 것이 없어요.`;
+      case "pt-BR":
+        return `O Infinitary não está executando trabalho neste computador, então nada pede permissão aqui.`;
+      case "ru":
+        return `Infinitary не выполняет работу на этом компьютере, поэтому здесь никто не просит согласия.`;
+      case "vi":
+        return `Infinitary không chạy công việc trên máy tính này, nên không có gì xin sự đồng ý ở đây.`;
+      case "zh-Hans":
+        return `Infinitary 没有在这台电脑上运行工作，所以这里没有任何请求许可。`;
+      case "zh-Hant":
+        return `Infinitary 沒有在這台電腦上執行工作，所以這裡沒有任何請求許可。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý îš ñöţ ŕûññîñĝ ŵöŕķ öñ ţĥîš çöɱþûţéŕ, šö ñöţĥîñĝ ášķš ƒöŕ á ýéš ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary is not running work on this computer, so nothing asks for a yes here.‬`;
+    }
+    return `Infinitary is not running work on this computer, so nothing asks for a yes here.`;
+  }
+  function localYesCliNoneStanding() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا توجد الآن موافقة سارية مُنحت هنا.`;
+      case "de":
+        return `Hier gilt gerade keine erteilte Zustimmung.`;
+      case "es":
+        return `Ningún permiso dado aquí sigue vigente ahora.`;
+      case "fr":
+        return `Aucun accord donné ici n’est en cours.`;
+      case "ja":
+        return `ここで出した許可で、いま有効なものはありません。`;
+      case "ko":
+        return `여기서 준 허용 중 지금 유효한 것은 없어요.`;
+      case "pt-BR":
+        return `Nenhuma permissão dada aqui está em vigor agora.`;
+      case "ru":
+        return `Сейчас здесь нет действующих согласий.`;
+      case "vi":
+        return `Hiện không có sự đồng ý nào đã cho ở đây còn hiệu lực.`;
+      case "zh-Hans":
+        return `这里目前没有仍然有效的许可。`;
+      case "zh-Hant":
+        return `這裡目前沒有仍然有效的許可。`;
+      case "en-XA":
+        return `[Ñö ýéš ĝîṽéñ ĥéŕé îš šţáñðîñĝ ñöŵ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No yes given here is standing now.‬`;
+    }
+    return `No yes given here is standing now.`;
+  }
+  function localYesCliNothingAsks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يطلب أي جهاز موافقة هنا الآن.`;
+      case "de":
+        return `Gerade bittet hier kein Gerät um Zustimmung.`;
+      case "es":
+        return `Ningún dispositivo pide permiso aquí ahora.`;
+      case "fr":
+        return `Aucun appareil ne demande d’accord ici pour l’instant.`;
+      case "ja":
+        return `いま、ここで許可を求めているデバイスはありません。`;
+      case "ko":
+        return `지금 여기서 허용을 요청하는 기기가 없어요.`;
+      case "pt-BR":
+        return `Nenhum dispositivo pede permissão aqui agora.`;
+      case "ru":
+        return `Сейчас ни одно устройство не просит здесь согласия.`;
+      case "vi":
+        return `Hiện không có thiết bị nào xin sự đồng ý ở đây.`;
+      case "zh-Hans":
+        return `目前没有设备在这里请求许可。`;
+      case "zh-Hant":
+        return `目前沒有裝置在這裡請求許可。`;
+      case "en-XA":
+        return `[Ñö ðéṽîçé ášķš ƒöŕ á ýéš ĥéŕé ñöŵ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No device asks for a yes here now.‬`;
+    }
+    return `No device asks for a yes here now.`;
+  }
+  function localYesCliStanding(input2) {
+    const device = input2.device;
+    const until = input2.until;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لـ ${device} التحكم في هذا الحاسوب حتى ${until}.`;
+      case "de":
+        return `${device} darf diesen Computer bis ${until} steuern.`;
+      case "es":
+        return `${device} puede controlar esta computadora hasta ${until}.`;
+      case "fr":
+        return `${device} peut piloter cet ordinateur jusqu’à ${until}.`;
+      case "ja":
+        return `${device} は ${until} までこのコンピューターを操作できます。`;
+      case "ko":
+        return `${device}에서 ${until}까지 이 컴퓨터를 조작할 수 있어요.`;
+      case "pt-BR":
+        return `${device} pode controlar este computador até ${until}.`;
+      case "ru":
+        return `${device} может управлять этим компьютером до ${until}.`;
+      case "vi":
+        return `${device} có thể điều khiển máy tính này đến ${until}.`;
+      case "zh-Hans":
+        return `${device} 可以操作这台电脑，直到 ${until}。`;
+      case "zh-Hant":
+        return `${device} 可以操作這台電腦，直到 ${until}。`;
+      case "en-XA":
+        return `[${device} ɱáý ðŕîṽé ţĥîš çöɱþûţéŕ ûñţîļ ${until}. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ may drive this computer until ‬${until}‮.‬`;
+    }
+    return `${device} may drive this computer until ${until}.`;
+  }
+  function localYesCliUpdateAllowed(input2) {
+    const device = input2.device;
+    const from = input2.from;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سُمح لـ ${device} بتحديث Infinitary هنا من ${from} إلى ${to}، لهذه المرة فقط.`;
+      case "de":
+        return `${device} darf Infinitary hier einmalig von ${from} auf ${to} aktualisieren.`;
+      case "es":
+        return `Se permitió a ${device} actualizar Infinitary aquí de ${from} a ${to}, solo esta vez.`;
+      case "fr":
+        return `${device} peut mettre à jour Infinitary ici de ${from} à ${to}, cette fois seulement.`;
+      case "ja":
+        return `${device} がここで Infinitary を ${from} から ${to} に更新することを、今回に限り許可しました。`;
+      case "ko":
+        return `${device}이(가) 이곳의 Infinitary를 ${from}에서 ${to}(으)로 업데이트하도록 이번 한 번 허용했습니다.`;
+      case "pt-BR":
+        return `${device} pode atualizar o Infinitary aqui de ${from} para ${to}, só desta vez.`;
+      case "ru":
+        return `${device} разрешено один раз обновить Infinitary здесь с ${from} до ${to}.`;
+      case "vi":
+        return `Đã cho phép ${device} cập nhật Infinitary tại đây từ ${from} lên ${to}, chỉ lần này.`;
+      case "zh-Hans":
+        return `已允许 ${device} 在此将 Infinitary 从 ${from} 更新到 ${to}，仅限这一次。`;
+      case "zh-Hant":
+        return `已允許 ${device} 在此將 Infinitary 從 ${from} 更新到 ${to}，僅限這一次。`;
+      case "en-XA":
+        return `[Åļļöŵéð ${device} ţö ûþðáţé Îñƒîñîţáŕý ĥéŕé ƒŕöɱ ${from} ţö ${to}, ţĥîš öñçé. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Allowed ‬${device}‮ to update Infinitary here from ‬${from}‮ to ‬${to}‮, this once.‬`;
+    }
+    return `Allowed ${device} to update Infinitary here from ${from} to ${to}, this once.`;
+  }
+  function localYesCliUpdateHow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شغّل allow --update متبوعًا باسم الجهاز للسماح بهذا التحديث وحده.`;
+      case "de":
+        return `Führe allow --update gefolgt vom Namen des Geräts aus, um genau dieses eine Update zuzulassen.`;
+      case "es":
+        return `Ejecuta allow --update seguido del nombre del dispositivo para permitir solo esa actualización.`;
+      case "fr":
+        return `Lancez allow --update suivi du nom de l’appareil pour autoriser cette seule mise à jour.`;
+      case "ja":
+        return `その1回の更新だけを許可するには、allow --update に続けてデバイス名を指定して実行してください。`;
+      case "ko":
+        return `그 한 번의 업데이트만 허용하려면 allow --update 뒤에 기기 이름을 붙여 실행하세요.`;
+      case "pt-BR":
+        return `Execute allow --update seguido do nome do dispositivo para permitir só essa atualização.`;
+      case "ru":
+        return `Выполните allow --update и имя устройства, чтобы разрешить только это обновление.`;
+      case "vi":
+        return `Chạy allow --update kèm tên thiết bị để cho phép riêng lần cập nhật đó.`;
+      case "zh-Hans":
+        return `运行 allow --update 并加上设备名称，只允许这一次更新。`;
+      case "zh-Hant":
+        return `執行 allow --update 並加上裝置名稱，只允許這一次更新。`;
+      case "en-XA":
+        return `[Ŕûñ áļļöŵ --ûþðáţé ƒöļļöŵéð ƀý ţĥé ðéṽîçé’š ñáɱé ţö ļéţ ţĥáţ öñé ûþðáţé ŕûñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Run allow --update followed by the device’s name to let that one update run.‬`;
+    }
+    return `Run allow --update followed by the device’s name to let that one update run.`;
+  }
+  function localYesCliWhich(input2) {
+    const devices = input2.devices;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تطلب عدة أجهزة موافقة هنا: ${devices}.`;
+      case "de":
+        return `Mehrere Geräte bitten hier um Zustimmung: ${devices}.`;
+      case "es":
+        return `Varios dispositivos piden permiso aquí: ${devices}.`;
+      case "fr":
+        return `Plusieurs appareils demandent un accord ici : ${devices}.`;
+      case "ja":
+        return `複数のデバイスがここで許可を求めています：${devices}。`;
+      case "ko":
+        return `여러 기기가 여기서 허용을 요청해요: ${devices}.`;
+      case "pt-BR":
+        return `Vários dispositivos pedem permissão aqui: ${devices}.`;
+      case "ru":
+        return `Здесь просят согласия несколько устройств: ${devices}.`;
+      case "vi":
+        return `Nhiều thiết bị đang xin sự đồng ý ở đây: ${devices}.`;
+      case "zh-Hans":
+        return `有多台设备在这里请求许可：${devices}。`;
+      case "zh-Hant":
+        return `有多台裝置在這裡請求許可：${devices}。`;
+      case "en-XA":
+        return `[Šéṽéŕáļ ðéṽîçéš ášķ ƒöŕ á ýéš ĥéŕé: ${devices}. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Several devices ask for a yes here: ‬${devices}‮.‬`;
+    }
+    return `Several devices ask for a yes here: ${devices}.`;
+  }
+  function localYesControl() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحكم في نائب القبطان على هذا الحاسوب`;
+      case "de":
+        return `Den ersten Offizier dieses Computers steuern`;
+      case "es":
+        return `Controlar al primer oficial de esta computadora`;
+      case "fr":
+        return `Piloter le second de cet ordinateur`;
+      case "ja":
+        return `このコンピューターの一等航海士を操作する`;
+      case "ko":
+        return `이 컴퓨터의 일등항해사 조작`;
+      case "pt-BR":
+        return `Controlar o imediato deste computador`;
+      case "ru":
+        return `Управлять старпомом этого компьютера`;
+      case "vi":
+        return `Điều khiển thuyền phó của máy tính này`;
+      case "zh-Hans":
+        return `操作这台电脑的大副`;
+      case "zh-Hant":
+        return `操作這台電腦的大副`;
+      case "en-XA":
+        return `[Çöñţŕöļ ţĥîš çöɱþûţéŕ’š ƒîŕšţ ɱáţé ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Control this computer’s first mate‬`;
+    }
+    return `Control this computer’s first mate`;
+  }
+  function localYesDevice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الجهاز`;
+      case "de":
+        return `Gerät`;
+      case "es":
+        return `Dispositivo`;
+      case "fr":
+        return `Appareil`;
+      case "ja":
+        return `デバイス`;
+      case "ko":
+        return `기기`;
+      case "pt-BR":
+        return `Dispositivo`;
+      case "ru":
+        return `Устройство`;
+      case "vi":
+        return `Thiết bị`;
+      case "zh-Hans":
+        return `设备`;
+      case "zh-Hant":
+        return `裝置`;
+      case "en-XA":
+        return `[Ðéṽîçé ~~]`;
+      case "ar-XB":
+        return `‮Device‬`;
+    }
+    return `Device`;
+  }
+  function localYesFiles() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نسخ ملفات من هذا الحاسوب`;
+      case "de":
+        return `Dateien von diesem Computer kopieren`;
+      case "es":
+        return `Copiar archivos desde esta computadora`;
+      case "fr":
+        return `Copier des fichiers depuis cet ordinateur`;
+      case "ja":
+        return `このコンピューターからファイルをコピーする`;
+      case "ko":
+        return `이 컴퓨터에서 파일 복사`;
+      case "pt-BR":
+        return `Copiar arquivos deste computador`;
+      case "ru":
+        return `Копировать файлы с этого компьютера`;
+      case "vi":
+        return `Sao chép tệp từ máy tính này`;
+      case "zh-Hans":
+        return `从这台电脑复制文件`;
+      case "zh-Hant":
+        return `從這台電腦複製檔案`;
+      case "en-XA":
+        return `[Çöþý ƒîļéš ƒŕöɱ ţĥîš çöɱþûţéŕ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Copy files from this computer‬`;
+    }
+    return `Copy files from this computer`;
+  }
+  function localYesFor() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المدة`;
+      case "de":
+        return `Dauer`;
+      case "es":
+        return `Durante`;
+      case "fr":
+        return `Durée`;
+      case "ja":
+        return `期間`;
+      case "ko":
+        return `기간`;
+      case "pt-BR":
+        return `Por`;
+      case "ru":
+        return `Срок`;
+      case "vi":
+        return `Thời hạn`;
+      case "zh-Hans":
+        return `期限`;
+      case "zh-Hant":
+        return `期限`;
+      case "en-XA":
+        return `[Ƒöŕ ~]`;
+      case "ar-XB":
+        return `‮For‬`;
+    }
+    return `For`;
+  }
+  function localYesForHours() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `8 ساعات، أو حتى تنهيها في الإعدادات`;
+      case "de":
+        return `8 Stunden oder bis du sie in den Einstellungen beendest`;
+      case "es":
+        return `8 horas, o hasta que lo retires en Configuración`;
+      case "fr":
+        return `8 heures, ou jusqu’à ce que vous y mettiez fin dans les Réglages`;
+      case "ja":
+        return `8 時間、または設定で終了するまで`;
+      case "ko":
+        return `8시간, 또는 설정에서 끝낼 때까지`;
+      case "pt-BR":
+        return `8 horas, ou até você encerrar nos Ajustes`;
+      case "ru":
+        return `8 часов или пока вы не отзовёте его в Настройках`;
+      case "vi":
+        return `8 giờ, hoặc đến khi bạn kết thúc trong Cài đặt`;
+      case "zh-Hans":
+        return `8 小时，或直到你在设置中结束`;
+      case "zh-Hant":
+        return `8 小時，或直到你在設定中結束`;
+      case "en-XA":
+        return `[8 ĥöûŕš, öŕ ûñţîļ ýöû éñð îţ îñ Šéţţîñĝš ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮8 hours, or until you end it in Settings‬`;
+    }
+    return `8 hours, or until you end it in Settings`;
+  }
+  function localYesForUpdate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا التحديث فقط`;
+      case "de":
+        return `Nur dieses Update`;
+      case "es":
+        return `Solo esta actualización`;
+      case "fr":
+        return `Cette mise à jour seulement`;
+      case "ja":
+        return `このアップデートのみ`;
+      case "ko":
+        return `이번 업데이트만`;
+      case "pt-BR":
+        return `Só esta atualização`;
+      case "ru":
+        return `Только это обновление`;
+      case "vi":
+        return `Chỉ lần cập nhật này`;
+      case "zh-Hans":
+        return `仅限这次更新`;
+      case "zh-Hant":
+        return `僅限這次更新`;
+      case "en-XA":
+        return `[Ţĥîš ûþðáţé öñļý ~~~~~~]`;
+      case "ar-XB":
+        return `‮This update only‬`;
+    }
+    return `This update only`;
+  }
+  function localYesHeldOn(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `قال الشخص عند ${computer}: «ليس الآن». تنتظر هذه المهمة في المهام المؤجلة حتى تبدأها.`;
+      case "de":
+        return `„Nicht jetzt“, sagte die Person an ${computer}. Diese Aufgabe wartet im Backlog, bis du sie startest.`;
+      case "es":
+        return `“Ahora no”, dijo la persona frente a ${computer}. Esta tarea espera en Pendientes hasta que la inicies.`;
+      case "fr":
+        return `« Pas maintenant », a dit la personne devant ${computer}. Cette tâche attend dans Réserve jusqu’à ce que tu la démarres.`;
+      case "ja":
+        return `${computer} の前にいる人が「今はしない」を選びました。このタスクは、あなたが開始するまでバックログで待ちます。`;
+      case "ko":
+        return `${computer} 앞에 있는 사람이 “나중에”를 골랐어요. 이 작업은 직접 시작할 때까지 백로그에서 기다려요.`;
+      case "pt-BR":
+        return `“Agora não”, disse a pessoa diante de ${computer}. Esta tarefa espera no Backlog até você iniciá-la.`;
+      case "ru":
+        return `«Не сейчас», — ответил человек за компьютером ${computer}. Эта задача ждёт в бэклоге, пока вы её не запустите.`;
+      case "vi":
+        return `Người ngồi trước ${computer} đã chọn «Để sau». Việc này chờ trong Kho chờ cho đến khi bạn bắt đầu nó.`;
+      case "zh-Hans":
+        return `${computer} 前的人选择了“暂不”。这个任务会在待办列表中等待，直到你开始它。`;
+      case "zh-Hant":
+        return `${computer} 前的人選擇了「暫時不要」。這個任務會在待辦清單中等待，直到你開始它。`;
+      case "en-XA":
+        return `[Ñöţ ñöŵ, šáîð ţĥé þéŕšöñ áţ ${computer}. Ţĥîš ţášķ ŵáîţš îñ ţĥé ƀáçķļöĝ ûñţîļ ýöû šţáŕţ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not now, said the person at ‬${computer}‮. This task waits in the backlog until you start it.‬`;
+    }
+    return `Not now, said the person at ${computer}. This task waits in the backlog until you start it.`;
+  }
+  function localYesNoAnswer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتلقَّ Infinitary على هذا الحاسوب الإجابة. حاول مرة أخرى.`;
+      case "de":
+        return `Infinitary auf diesem Computer hat die Antwort nicht angenommen. Versuche es erneut.`;
+      case "es":
+        return `Infinitary en esta computadora no recibió la respuesta. Inténtalo de nuevo.`;
+      case "fr":
+        return `Infinitary sur cet ordinateur n’a pas reçu la réponse. Réessayez.`;
+      case "ja":
+        return `このコンピューターの Infinitary が応答を受け取りませんでした。もう一度お試しください。`;
+      case "ko":
+        return `이 컴퓨터의 Infinitary가 답을 받지 못했어요. 다시 시도하세요.`;
+      case "pt-BR":
+        return `O Infinitary neste computador não recebeu a resposta. Tente novamente.`;
+      case "ru":
+        return `Infinitary на этом компьютере не принял ответ. Попробуйте снова.`;
+      case "vi":
+        return `Infinitary trên máy tính này chưa nhận được câu trả lời. Hãy thử lại.`;
+      case "zh-Hans":
+        return `这台电脑上的 Infinitary 没有收到回答。请重试。`;
+      case "zh-Hant":
+        return `這台電腦上的 Infinitary 沒有收到回答。請重試。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý öñ ţĥîš çöɱþûţéŕ ðîð ñöţ ţáķé ţĥé áñšŵéŕ. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary on this computer did not take the answer. Try again.‬`;
+    }
+    return `Infinitary on this computer did not take the answer. Try again.`;
+  }
+  function localYesNoRunOn(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يعمل Infinitary على ${computer}، لذا لا شيء هناك يستطيع أن يطلب موافقة الشخص. شغّل Infinitary هناك، ثم حدّث مرة أخرى.`;
+      case "de":
+        return `Infinitary läuft nicht auf ${computer}, also kann dort nichts die Person um Zustimmung bitten. Starte Infinitary dort und aktualisiere dann erneut.`;
+      case "es":
+        return `Infinitary no se está ejecutando en ${computer}, así que nada allí puede pedirle permiso a la persona. Abre Infinitary allí y vuelve a actualizar.`;
+      case "fr":
+        return `Infinitary ne tourne pas sur ${computer}, donc rien là-bas ne peut demander son accord à la personne. Lancez Infinitary là-bas, puis relancez la mise à jour.`;
+      case "ja":
+        return `${computer} で Infinitary が動いていないため、そこの人に許可を求められません。そこで Infinitary を起動してから、もう一度アップデートしてください。`;
+      case "ko":
+        return `${computer}에서 Infinitary가 실행 중이 아니어서 그곳의 사람에게 허용을 물을 수 없어요. 그곳에서 Infinitary를 시작한 뒤 다시 업데이트하세요.`;
+      case "pt-BR":
+        return `O Infinitary não está rodando em ${computer}, então nada lá pode pedir permissão à pessoa. Abra o Infinitary lá e atualize de novo.`;
+      case "ru":
+        return `Infinitary не запущен на ${computer}, поэтому там некому спросить согласия человека. Запустите там Infinitary и обновите снова.`;
+      case "vi":
+        return `Infinitary không chạy trên ${computer}, nên không có gì ở đó hỏi được người ở đó để xin đồng ý. Hãy mở Infinitary ở đó rồi cập nhật lại.`;
+      case "zh-Hans":
+        return `${computer} 上没有运行 Infinitary，所以那里无法向那里的人请求许可。请在那里启动 Infinitary，然后再次更新。`;
+      case "zh-Hant":
+        return `${computer} 上沒有執行 Infinitary，所以那裡無法向那裡的人請求許可。請在那裡啟動 Infinitary，然後再次更新。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý îš ñöţ ŕûññîñĝ öñ ${computer}, šö ñöţĥîñĝ ţĥéŕé çáñ ášķ îţš þéŕšöñ ƒöŕ á ýéš. Šţáŕţ Îñƒîñîţáŕý ţĥéŕé, ţĥéñ ûþðáţé áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary is not running on ‬${computer}‮, so nothing there can ask its person for a yes. Start Infinitary there, then update again.‬`;
+    }
+    return `Infinitary is not running on ${computer}, so nothing there can ask its person for a yes. Start Infinitary there, then update again.`;
+  }
+  function localYesNotNow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس الآن`;
+      case "de":
+        return `Nicht jetzt`;
+      case "es":
+        return `Ahora no`;
+      case "fr":
+        return `Pas maintenant`;
+      case "ja":
+        return `今はしない`;
+      case "ko":
+        return `나중에`;
+      case "pt-BR":
+        return `Agora não`;
+      case "ru":
+        return `Не сейчас`;
+      case "vi":
+        return `Để sau`;
+      case "zh-Hans":
+        return `暂不`;
+      case "zh-Hant":
+        return `暫時不要`;
+      case "en-XA":
+        return `[Ñöţ ñöŵ ~~~]`;
+      case "ar-XB":
+        return `‮Not now‬`;
+    }
+    return `Not now`;
+  }
+  function localYesRefusedOn(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `قال الشخص عند ${computer}: «ليس الآن».`;
+      case "de":
+        return `„Nicht jetzt“, sagte die Person an ${computer}.`;
+      case "es":
+        return `“Ahora no”, dijo la persona frente a ${computer}.`;
+      case "fr":
+        return `« Pas maintenant », a dit la personne devant ${computer}.`;
+      case "ja":
+        return `${computer} の前にいる人が「今はしない」を選びました。`;
+      case "ko":
+        return `${computer} 앞에 있는 사람이 “나중에”를 골랐어요.`;
+      case "pt-BR":
+        return `“Agora não”, disse a pessoa diante de ${computer}.`;
+      case "ru":
+        return `«Не сейчас», — ответил человек за компьютером ${computer}.`;
+      case "vi":
+        return `Người ngồi trước ${computer} đã chọn «Để sau».`;
+      case "zh-Hans":
+        return `${computer} 前的人选择了“暂不”。`;
+      case "zh-Hant":
+        return `${computer} 前的人選擇了「暫時不要」。`;
+      case "en-XA":
+        return `[Ñöţ ñöŵ, šáîð ţĥé þéŕšöñ áţ ${computer}. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not now, said the person at ‬${computer}‮.‬`;
+    }
+    return `Not now, said the person at ${computer}.`;
+  }
+  function localYesSession() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح محادثات الطاقم هنا وإرسال رسائل إليها`;
+      case "de":
+        return `Hier Unterhaltungen der Crew öffnen und ihnen Nachrichten schicken`;
+      case "es":
+        return `Abrir aquí conversaciones de la tripulación y enviarles mensajes`;
+      case "fr":
+        return `Ouvrir ici des conversations de l’équipage et leur envoyer des messages`;
+      case "ja":
+        return `ここで乗組員の会話を開き、メッセージを送る`;
+      case "ko":
+        return `여기서 선원 대화를 열고 메시지 보내기`;
+      case "pt-BR":
+        return `Abrir conversas da tripulação aqui e enviar mensagens a elas`;
+      case "ru":
+        return `Открывать здесь разговоры экипажа и отправлять им сообщения`;
+      case "vi":
+        return `Mở các cuộc trò chuyện của thủy thủ đoàn ở đây và gửi tin nhắn cho chúng`;
+      case "zh-Hans":
+        return `在这里打开船员对话并给它们发消息`;
+      case "zh-Hant":
+        return `在這裡開啟船員對話並傳訊息給它們`;
+      case "en-XA":
+        return `[Öþéñ çŕéŵ çöñṽéŕšáţîöñš ĥéŕé áñð ĝîṽé ţĥéɱ ŵöŕðš ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open crew conversations here and give them words‬`;
+    }
+    return `Open crew conversations here and give them words`;
+  }
+  function localYesTitle(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب ${device} استخدام هذا الحاسوب`;
+      case "de":
+        return `${device} möchte diesen Computer nutzen`;
+      case "es":
+        return `${device} pide usar esta computadora`;
+      case "fr":
+        return `${device} demande à utiliser cet ordinateur`;
+      case "ja":
+        return `${device} がこのコンピューターの使用を求めています`;
+      case "ko":
+        return `${device}에서 이 컴퓨터를 사용하려고 해요`;
+      case "pt-BR":
+        return `${device} pede para usar este computador`;
+      case "ru":
+        return `${device} просит доступ к этому компьютеру`;
+      case "vi":
+        return `${device} muốn dùng máy tính này`;
+      case "zh-Hans":
+        return `${device} 请求使用这台电脑`;
+      case "zh-Hant":
+        return `${device} 請求使用這台電腦`;
+      case "en-XA":
+        return `[${device} ášķš ţö ûšé ţĥîš çöɱþûţéŕ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ asks to use this computer‬`;
+    }
+    return `${device} asks to use this computer`;
+  }
+  function localYesUpdate(input2) {
+    const from = input2.from;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحديث Infinitary هنا من ${from} إلى ${to}`;
+      case "de":
+        return `Infinitary hier von ${from} auf ${to} aktualisieren`;
+      case "es":
+        return `Actualizar Infinitary aquí de ${from} a ${to}`;
+      case "fr":
+        return `Mettre à jour Infinitary ici de ${from} vers ${to}`;
+      case "ja":
+        return `ここの Infinitary を ${from} から ${to} にアップデートする`;
+      case "ko":
+        return `여기 Infinitary를 ${from}에서 ${to} 버전으로 업데이트`;
+      case "pt-BR":
+        return `Atualizar o Infinitary aqui de ${from} para ${to}`;
+      case "ru":
+        return `Обновить Infinitary здесь с ${from} до ${to}`;
+      case "vi":
+        return `Cập nhật Infinitary ở đây từ ${from} lên ${to}`;
+      case "zh-Hans":
+        return `把这里的 Infinitary 从 ${from} 更新到 ${to}`;
+      case "zh-Hant":
+        return `把這裡的 Infinitary 從 ${from} 更新到 ${to}`;
+      case "en-XA":
+        return `[Ûþðáţé Îñƒîñîţáŕý ĥéŕé ƒŕöɱ ${from} ţö ${to} ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Update Infinitary here from ‬${from}‮ to ‬${to}`;
+    }
+    return `Update Infinitary here from ${from} to ${to}`;
+  }
+  function localYesUpdateThere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبقى Infinitary هناك كما هو حتى يسمح الشخص عند ذلك الكمبيوتر بهذا التحديث.`;
+      case "de":
+        return `Infinitary bleibt dort, wie es ist, bis die Person an diesem Computer dieses Update zulässt.`;
+      case "es":
+        return `Infinitary sigue igual allí hasta que la persona en esa computadora permita esta actualización.`;
+      case "fr":
+        return `Infinitary reste tel quel là-bas jusqu’à ce que la personne devant cet ordinateur autorise cette mise à jour.`;
+      case "ja":
+        return `そのコンピュータの前にいる人がこの更新を許可するまで、そこの Infinitary はそのままです。`;
+      case "ko":
+        return `그 컴퓨터 앞의 사람이 이 업데이트를 허용할 때까지 그곳의 Infinitary는 그대로입니다.`;
+      case "pt-BR":
+        return `O Infinitary lá fica como está até a pessoa nesse computador permitir esta atualização.`;
+      case "ru":
+        return `Infinitary там остаётся прежним, пока человек за этим компьютером не разрешит это обновление.`;
+      case "vi":
+        return `Infinitary ở đó giữ nguyên cho đến khi người ở máy tính đó cho phép bản cập nhật này.`;
+      case "zh-Hans":
+        return `在那台电脑前的人允许这次更新之前，那里的 Infinitary 保持不变。`;
+      case "zh-Hant":
+        return `在那台電腦前的人允許這次更新之前，那裡的 Infinitary 保持不變。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ţĥéŕé šţáýš áš îţ îš ûñţîļ ţĥé þéŕšöñ áţ ţĥáţ çöɱþûţéŕ áļļöŵš ţĥîš ûþðáţé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary there stays as it is until the person at that computer allows this update.‬`;
+    }
+    return `Infinitary there stays as it is until the person at that computer allows this update.`;
+  }
+  function localYesWaitingOn(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار موافقة على ${computer}.`;
+      case "de":
+        return `Wartet auf Zustimmung an ${computer}.`;
+      case "es":
+        return `Esperando permiso en ${computer}.`;
+      case "fr":
+        return `En attente d’un accord sur ${computer}.`;
+      case "ja":
+        return `${computer} で許可待ち。`;
+      case "ko":
+        return `${computer}에서 허용 대기 중.`;
+      case "pt-BR":
+        return `Aguardando permissão em ${computer}.`;
+      case "ru":
+        return `Ждёт согласия на ${computer}.`;
+      case "vi":
+        return `Đang chờ đồng ý trên ${computer}.`;
+      case "zh-Hans":
+        return `正在等待 ${computer} 上的许可。`;
+      case "zh-Hant":
+        return `正在等待 ${computer} 上的許可。`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ýéš öñ ${computer}. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a yes on ‬${computer}‮.‬`;
+    }
+    return `Waiting for a yes on ${computer}.`;
+  }
+  function localYesWhy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تطلب مؤسستك موافقة على هذا الحاسوب قبل أن يتحكم فيه جهاز آخر.`;
+      case "de":
+        return `Deine Organisation verlangt eine Zustimmung an diesem Computer, bevor ein anderes Gerät ihn steuert.`;
+      case "es":
+        return `Tu organización pide un permiso en esta computadora antes de que otro dispositivo la controle.`;
+      case "fr":
+        return `Votre organisation demande un accord sur cet ordinateur avant qu’un autre appareil le pilote.`;
+      case "ja":
+        return `組織の設定により、ほかのデバイスがこのコンピューターを操作する前に、このコンピューターでの許可が必要です。`;
+      case "ko":
+        return `조직에서 다른 기기가 이 컴퓨터를 조작하기 전에 이 컴퓨터에서 허용을 받도록 하고 있어요.`;
+      case "pt-BR":
+        return `Sua organização pede uma permissão neste computador antes que outro dispositivo o controle.`;
+      case "ru":
+        return `Ваша организация требует согласия на этом компьютере, прежде чем им будет управлять другое устройство.`;
+      case "vi":
+        return `Tổ chức của bạn yêu cầu sự đồng ý trên máy tính này trước khi thiết bị khác điều khiển nó.`;
+      case "zh-Hans":
+        return `你的组织要求在其他设备操作这台电脑之前，先在这台电脑上获得许可。`;
+      case "zh-Hant":
+        return `你的組織要求其他裝置操作這台電腦之前，先在這台電腦上取得許可。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ ášķš ƒöŕ á ýéš öñ ţĥîš çöɱþûţéŕ ƀéƒöŕé áñöţĥéŕ ðéṽîçé ðŕîṽéš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization asks for a yes on this computer before another device drives it.‬`;
+    }
+    return `Your organization asks for a yes on this computer before another device drives it.`;
+  }
   function menuBrowserCopy() {
     switch (currentLanguage()) {
       case "ar":
@@ -76218,6 +81454,103 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮This task's branch has newer commits that were not pushed, so I did not merge. The crewmate must push them and show the card again.‬`;
     }
     return `This task's branch has newer commits that were not pushed, so I did not merge. The crewmate must push them and show the card again.`;
+  }
+  function mergeRepairValidationEarlier(input2) {
+    const result = input2.result;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الدليل السابق: ${result}`;
+      case "de":
+        return `Früherer Nachweis: ${result}`;
+      case "es":
+        return `Prueba anterior: ${result}`;
+      case "fr":
+        return `Preuve antérieure : ${result}`;
+      case "ja":
+        return `以前の検証結果：${result}`;
+      case "ko":
+        return `이전 검증: ${result}`;
+      case "pt-BR":
+        return `Prova anterior: ${result}`;
+      case "ru":
+        return `Предыдущая проверка: ${result}`;
+      case "vi":
+        return `Kiểm chứng trước đó: ${result}`;
+      case "zh-Hans":
+        return `先前的验证：${result}`;
+      case "zh-Hant":
+        return `先前的驗證：${result}`;
+      case "en-XA":
+        return `[Éáŕļîéŕ þŕööƒ: ${result} ~~~~~]`;
+      case "ar-XB":
+        return `‮Earlier proof: ‬${result}`;
+    }
+    return `Earlier proof: ${result}`;
+  }
+  function mergeRepairValidationLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحقق من الإصلاح`;
+      case "de":
+        return `Validierung der Korrektur`;
+      case "es":
+        return `Validación de la reparación`;
+      case "fr":
+        return `Validation de la réparation`;
+      case "ja":
+        return `修復の検証`;
+      case "ko":
+        return `수정 검증`;
+      case "pt-BR":
+        return `Validação do reparo`;
+      case "ru":
+        return `Проверка исправления`;
+      case "vi":
+        return `Xác thực bản sửa`;
+      case "zh-Hans":
+        return `修复验证`;
+      case "zh-Hant":
+        return `修復驗證`;
+      case "en-XA":
+        return `[Ŕéþáîŕ ṽáļîðáţîöñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Repair validation‬`;
+    }
+    return `Repair validation`;
+  }
+  function mergeRepairValidationLine(input2) {
+    const proof = input2.proof;
+    const repair = input2.repair;
+    const review = input2.review;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحقّق عضو الطاقم من ${repair}؛ وراجعت جهة مستقلة ${review}، وسجل التحقق السابق يخص ${proof}.`;
+      case "de":
+        return `Das Crewmitglied prüfte ${repair}; die unabhängige Prüfung betraf ${review}, der frühere Validierungsnachweis ${proof}.`;
+      case "es":
+        return `El miembro de la tripulación comprobó ${repair}; la revisión independiente examinó ${review} y el registro anterior de validación corresponde a ${proof}.`;
+      case "fr":
+        return `Le membre d’équipage a vérifié ${repair} ; la revue indépendante a examiné ${review} et le relevé de validation précédent concerne ${proof}.`;
+      case "ja":
+        return `クルーは ${repair} を確認しました。独立レビューの対象は ${review}、以前の検証記録の対象は ${proof} です。`;
+      case "ko":
+        return `크루가 ${repair}을(를) 확인했습니다. 독립 검토는 ${review}에, 이전 검증 기록은 ${proof}에 해당합니다.`;
+      case "pt-BR":
+        return `O tripulante verificou ${repair}; a revisão independente analisou ${review} e o registro de validação anterior corresponde a ${proof}.`;
+      case "ru":
+        return `Участник команды проверил ${repair}; независимое ревью относится к ${review}, а прежняя запись о проверке — к ${proof}.`;
+      case "vi":
+        return `Thành viên phi hành đoàn đã kiểm tra ${repair}; đánh giá độc lập xem xét ${review} và hồ sơ kiểm chứng trước đó thuộc về ${proof}.`;
+      case "zh-Hans":
+        return `船员检查了 ${repair}；独立审查针对 ${review}，先前的验证记录对应 ${proof}。`;
+      case "zh-Hant":
+        return `船員檢查了 ${repair}；獨立審查針對 ${review}，先前的驗證記錄對應 ${proof}。`;
+      case "en-XA":
+        return `[Ţĥé ƀûîļðéŕ çĥéçķéð ${repair}; îñðéþéñðéñţ ŕéṽîéŵ ŕéáð ${review}, áñð ţĥé éáŕļîéŕ ṽáļîðáţîöñ ŕéçöŕð îš ƒöŕ ${proof}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The builder checked ‬${repair}‮; independent review read ‬${review}‮, and the earlier validation record is for ‬${proof}‮.‬`;
+    }
+    return `The builder checked ${repair}; independent review read ${review}, and the earlier validation record is for ${proof}.`;
   }
   function mergeReviewChangesRunbook(input2) {
     const who = input2.who;
@@ -77181,6 +82514,1680 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Reviewing on the builder's provider‬`;
     }
     return `Reviewing on the builder's provider`;
+  }
+  function modelWhyKindBuild() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تنفيذ`;
+      case "de":
+        return `Umsetzung`;
+      case "es":
+        return `Implementación`;
+      case "fr":
+        return `Réalisation`;
+      case "ja":
+        return `実装`;
+      case "ko":
+        return `구현`;
+      case "pt-BR":
+        return `Implementação`;
+      case "ru":
+        return `Реализация`;
+      case "vi":
+        return `Triển khai`;
+      case "zh-Hans":
+        return `实现`;
+      case "zh-Hant":
+        return `實作`;
+      case "en-XA":
+        return `[Ɓûîļð ~~]`;
+      case "ar-XB":
+        return `‮Build‬`;
+    }
+    return `Build`;
+  }
+  function modelWhyKindFix() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إصلاح`;
+      case "de":
+        return `Korrektur`;
+      case "es":
+        return `Corrección`;
+      case "fr":
+        return `Correction`;
+      case "ja":
+        return `修正`;
+      case "ko":
+        return `수정`;
+      case "pt-BR":
+        return `Correção`;
+      case "ru":
+        return `Исправление`;
+      case "vi":
+        return `Sửa chữa`;
+      case "zh-Hans":
+        return `修复`;
+      case "zh-Hant":
+        return `修正`;
+      case "en-XA":
+        return `[Ƒîẋ ~]`;
+      case "ar-XB":
+        return `‮Fix‬`;
+    }
+    return `Fix`;
+  }
+  function modelWhyKindFromPlan() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `من خطة تم التحقق منها`;
+      case "de":
+        return `Aus einem geprüften Plan`;
+      case "es":
+        return `A partir de un plan verificado`;
+      case "fr":
+        return `D’après un plan vérifié`;
+      case "ja":
+        return `検証済みの計画から`;
+      case "ko":
+        return `검증된 계획에서`;
+      case "pt-BR":
+        return `De um plano verificado`;
+      case "ru":
+        return `По проверенному плану`;
+      case "vi":
+        return `Từ một kế hoạch đã kiểm chứng`;
+      case "zh-Hans":
+        return `来自已验证的计划`;
+      case "zh-Hant":
+        return `來自已驗證的計畫`;
+      case "en-XA":
+        return `[Ƒŕöɱ á ṽéŕîƒîéð þļáñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮From a verified plan‬`;
+    }
+    return `From a verified plan`;
+  }
+  function modelWhyKindFromPlanIn(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `من الخطة في ${task}`;
+      case "de":
+        return `Aus dem Plan in ${task}`;
+      case "es":
+        return `A partir del plan de ${task}`;
+      case "fr":
+        return `D’après le plan de ${task}`;
+      case "ja":
+        return `${task} の計画から`;
+      case "ko":
+        return `${task}의 계획에서`;
+      case "pt-BR":
+        return `Do plano em ${task}`;
+      case "ru":
+        return `По плану из задачи ${task}`;
+      case "vi":
+        return `Từ kế hoạch trong ${task}`;
+      case "zh-Hans":
+        return `来自 ${task} 中的计划`;
+      case "zh-Hant":
+        return `來自 ${task} 中的計畫`;
+      case "en-XA":
+        return `[Ƒŕöɱ ţĥé þļáñ îñ ${task} ~~~~~~]`;
+      case "ar-XB":
+        return `‮From the plan in ‬${task}`;
+    }
+    return `From the plan in ${task}`;
+  }
+  function modelWhyKindLookup() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استعلام`;
+      case "de":
+        return `Nachschlagen`;
+      case "es":
+        return `Consulta`;
+      case "fr":
+        return `Consultation`;
+      case "ja":
+        return `調べもの`;
+      case "ko":
+        return `찾아보기`;
+      case "pt-BR":
+        return `Consulta`;
+      case "ru":
+        return `Справка`;
+      case "vi":
+        return `Tra cứu`;
+      case "zh-Hans":
+        return `查询`;
+      case "zh-Hant":
+        return `查詢`;
+      case "en-XA":
+        return `[Ļööķûþ ~~]`;
+      case "ar-XB":
+        return `‮Lookup‬`;
+    }
+    return `Lookup`;
+  }
+  function modelWhyKindMaintenance() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صيانة`;
+      case "de":
+        return `Wartung`;
+      case "es":
+        return `Mantenimiento`;
+      case "fr":
+        return `Entretien`;
+      case "ja":
+        return `メンテナンス`;
+      case "ko":
+        return `유지 관리`;
+      case "pt-BR":
+        return `Manutenção`;
+      case "ru":
+        return `Обслуживание`;
+      case "vi":
+        return `Bảo trì`;
+      case "zh-Hans":
+        return `维护`;
+      case "zh-Hant":
+        return `維護`;
+      case "en-XA":
+        return `[Ṁáîñţéñáñçé ~~~~]`;
+      case "ar-XB":
+        return `‮Maintenance‬`;
+    }
+    return `Maintenance`;
+  }
+  function modelWhyKindNoPlan() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا خطة بعد`;
+      case "de":
+        return `Noch kein Plan`;
+      case "es":
+        return `Aún sin plan`;
+      case "fr":
+        return `Pas encore de plan`;
+      case "ja":
+        return `計画はまだありません`;
+      case "ko":
+        return `아직 계획 없음`;
+      case "pt-BR":
+        return `Ainda sem plano`;
+      case "ru":
+        return `Плана пока нет`;
+      case "vi":
+        return `Chưa có kế hoạch`;
+      case "zh-Hans":
+        return `还没有计划`;
+      case "zh-Hant":
+        return `還沒有計畫`;
+      case "en-XA":
+        return `[Ñö þļáñ ýéţ ~~~~]`;
+      case "ar-XB":
+        return `‮No plan yet‬`;
+    }
+    return `No plan yet`;
+  }
+  function modelWhyKindNotReproduced() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تتم إعادة الإنتاج بعد`;
+      case "de":
+        return `Noch nicht nachgestellt`;
+      case "es":
+        return `Aún sin reproducir`;
+      case "fr":
+        return `Pas encore reproduit`;
+      case "ja":
+        return `まだ再現していません`;
+      case "ko":
+        return `아직 재현 안 됨`;
+      case "pt-BR":
+        return `Ainda não reproduzido`;
+      case "ru":
+        return `Пока не воспроизведено`;
+      case "vi":
+        return `Chưa tái hiện được`;
+      case "zh-Hans":
+        return `尚未复现`;
+      case "zh-Hant":
+        return `尚未重現`;
+      case "en-XA":
+        return `[Ñöţ ŕéþŕöðûçéð ýéţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Not reproduced yet‬`;
+    }
+    return `Not reproduced yet`;
+  }
+  function modelWhyKindOperation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عملية`;
+      case "de":
+        return `Betrieb`;
+      case "es":
+        return `Operación`;
+      case "fr":
+        return `Opération`;
+      case "ja":
+        return `運用`;
+      case "ko":
+        return `운영`;
+      case "pt-BR":
+        return `Operação`;
+      case "ru":
+        return `Операция`;
+      case "vi":
+        return `Vận hành`;
+      case "zh-Hans":
+        return `运维`;
+      case "zh-Hant":
+        return `維運`;
+      case "en-XA":
+        return `[Öþéŕáţîöñ ~~~]`;
+      case "ar-XB":
+        return `‮Operation‬`;
+    }
+    return `Operation`;
+  }
+  function modelWhyKindPlan() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خطة`;
+      case "de":
+        return `Plan`;
+      case "es":
+        return `Plan`;
+      case "fr":
+        return `Plan`;
+      case "ja":
+        return `計画`;
+      case "ko":
+        return `계획`;
+      case "pt-BR":
+        return `Plano`;
+      case "ru":
+        return `План`;
+      case "vi":
+        return `Kế hoạch`;
+      case "zh-Hans":
+        return `计划`;
+      case "zh-Hant":
+        return `計畫`;
+      case "en-XA":
+        return `[Þļáñ ~~]`;
+      case "ar-XB":
+        return `‮Plan‬`;
+    }
+    return `Plan`;
+  }
+  function modelWhyKindReproduce() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة إنتاج`;
+      case "de":
+        return `Nachstellen`;
+      case "es":
+        return `Reproducción`;
+      case "fr":
+        return `Reproduction`;
+      case "ja":
+        return `再現`;
+      case "ko":
+        return `재현`;
+      case "pt-BR":
+        return `Reprodução`;
+      case "ru":
+        return `Воспроизведение`;
+      case "vi":
+        return `Tái hiện`;
+      case "zh-Hans":
+        return `复现`;
+      case "zh-Hant":
+        return `重現`;
+      case "en-XA":
+        return `[Ŕéþŕöðûçé ~~~]`;
+      case "ar-XB":
+        return `‮Reproduce‬`;
+    }
+    return `Reproduce`;
+  }
+  function modelWhyKindReproduced() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تمت إعادة الإنتاج`;
+      case "de":
+        return `Nachgestellt`;
+      case "es":
+        return `Reproducido`;
+      case "fr":
+        return `Reproduit`;
+      case "ja":
+        return `再現済み`;
+      case "ko":
+        return `재현됨`;
+      case "pt-BR":
+        return `Reproduzido`;
+      case "ru":
+        return `Воспроизведено`;
+      case "vi":
+        return `Đã tái hiện`;
+      case "zh-Hans":
+        return `已复现`;
+      case "zh-Hant":
+        return `已重現`;
+      case "en-XA":
+        return `[Ŕéþŕöðûçéð ~~~~]`;
+      case "ar-XB":
+        return `‮Reproduced‬`;
+    }
+    return `Reproduced`;
+  }
+  function modelWhyKindReproducedIn(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تمت إعادة الإنتاج في ${task}`;
+      case "de":
+        return `Nachgestellt in ${task}`;
+      case "es":
+        return `Reproducido en ${task}`;
+      case "fr":
+        return `Reproduit dans ${task}`;
+      case "ja":
+        return `${task} で再現済み`;
+      case "ko":
+        return `${task}에서 재현됨`;
+      case "pt-BR":
+        return `Reproduzido em ${task}`;
+      case "ru":
+        return `Воспроизведено в задаче ${task}`;
+      case "vi":
+        return `Đã tái hiện trong ${task}`;
+      case "zh-Hans":
+        return `已在 ${task} 中复现`;
+      case "zh-Hant":
+        return `已在 ${task} 中重現`;
+      case "en-XA":
+        return `[Ŕéþŕöðûçéð îñ ${task} ~~~~~]`;
+      case "ar-XB":
+        return `‮Reproduced in ‬${task}`;
+    }
+    return `Reproduced in ${task}`;
+  }
+  function modelWhyKindResearch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بحث`;
+      case "de":
+        return `Recherche`;
+      case "es":
+        return `Investigación`;
+      case "fr":
+        return `Recherche`;
+      case "ja":
+        return `調査`;
+      case "ko":
+        return `조사`;
+      case "pt-BR":
+        return `Pesquisa`;
+      case "ru":
+        return `Исследование`;
+      case "vi":
+        return `Nghiên cứu`;
+      case "zh-Hans":
+        return `调研`;
+      case "zh-Hant":
+        return `研究`;
+      case "en-XA":
+        return `[Ŕéšéáŕçĥ ~~~]`;
+      case "ar-XB":
+        return `‮Research‬`;
+    }
+    return `Research`;
+  }
+  function modelWhyKindReview() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مراجعة`;
+      case "de":
+        return `Review`;
+      case "es":
+        return `Revisión`;
+      case "fr":
+        return `Revue`;
+      case "ja":
+        return `レビュー`;
+      case "ko":
+        return `검토`;
+      case "pt-BR":
+        return `Revisão`;
+      case "ru":
+        return `Ревью`;
+      case "vi":
+        return `Rà soát`;
+      case "zh-Hans":
+        return `审查`;
+      case "zh-Hant":
+        return `審查`;
+      case "en-XA":
+        return `[Ŕéṽîéŵ ~~]`;
+      case "ar-XB":
+        return `‮Review‬`;
+    }
+    return `Review`;
+  }
+  function modelWhyKindReviewOf(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مراجعة ${task}`;
+      case "de":
+        return `Review von ${task}`;
+      case "es":
+        return `Revisa ${task}`;
+      case "fr":
+        return `Revue de ${task}`;
+      case "ja":
+        return `${task} をレビュー`;
+      case "ko":
+        return `${task} 검토`;
+      case "pt-BR":
+        return `Revisa ${task}`;
+      case "ru":
+        return `Ревью задачи ${task}`;
+      case "vi":
+        return `Rà soát ${task}`;
+      case "zh-Hans":
+        return `审查 ${task}`;
+      case "zh-Hant":
+        return `審查 ${task}`;
+      case "en-XA":
+        return `[Ŕéṽîéŵš ${task} ~~~]`;
+      case "ar-XB":
+        return `‮Reviews ‬${task}`;
+    }
+    return `Reviews ${task}`;
+  }
+  function modelWhyKindStronger(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة محاولة ${task} على نموذج أقوى`;
+      case "de":
+        return `Neuer Versuch von ${task} mit einem stärkeren Modell`;
+      case "es":
+        return `Un reintento de ${task} con un modelo más potente`;
+      case "fr":
+        return `Nouvel essai de ${task} sur un modèle plus puissant`;
+      case "ja":
+        return `${task} をより強力なモデルで再試行`;
+      case "ko":
+        return `더 강력한 모델로 ${task} 재시도`;
+      case "pt-BR":
+        return `Nova tentativa de ${task} em um modelo mais forte`;
+      case "ru":
+        return `Повтор задачи ${task} на более сильной модели`;
+      case "vi":
+        return `Thử lại ${task} trên mô hình mạnh hơn`;
+      case "zh-Hans":
+        return `在更强的模型上重试 ${task}`;
+      case "zh-Hant":
+        return `以更強的模型重試 ${task}`;
+      case "en-XA":
+        return `[Å ŕéţŕý öƒ ${task} öñ á šţŕöñĝéŕ ɱöðéļ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A retry of ‬${task}‮ on a stronger model‬`;
+    }
+    return `A retry of ${task} on a stronger model`;
+  }
+  function modelWhyKindStrongerUnnamed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة محاولة على نموذج أقوى`;
+      case "de":
+        return `Neuer Versuch mit einem stärkeren Modell`;
+      case "es":
+        return `Un reintento con un modelo más potente`;
+      case "fr":
+        return `Nouvel essai sur un modèle plus puissant`;
+      case "ja":
+        return `より強力なモデルで再試行`;
+      case "ko":
+        return `더 강력한 모델로 재시도`;
+      case "pt-BR":
+        return `Nova tentativa em um modelo mais forte`;
+      case "ru":
+        return `Повтор на более сильной модели`;
+      case "vi":
+        return `Thử lại trên mô hình mạnh hơn`;
+      case "zh-Hans":
+        return `在更强的模型上重试`;
+      case "zh-Hant":
+        return `以更強的模型重試`;
+      case "en-XA":
+        return `[Å ŕéţŕý öñ á šţŕöñĝéŕ ɱöðéļ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A retry on a stronger model‬`;
+    }
+    return `A retry on a stronger model`;
+  }
+  function modelWhyKindUnclear() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير واضح`;
+      case "de":
+        return `Unklar`;
+      case "es":
+        return `Sin definir`;
+      case "fr":
+        return `Indéterminé`;
+      case "ja":
+        return `不明`;
+      case "ko":
+        return `불분명`;
+      case "pt-BR":
+        return `Indefinido`;
+      case "ru":
+        return `Неясно`;
+      case "vi":
+        return `Chưa rõ`;
+      case "zh-Hans":
+        return `不明确`;
+      case "zh-Hant":
+        return `不明確`;
+      case "en-XA":
+        return `[Ûñçļéáŕ ~~~]`;
+      case "ar-XB":
+        return `‮Unclear‬`;
+    }
+    return `Unclear`;
+  }
+  function modelWhyLevelByKind(input2) {
+    const level = input2.level;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا النوع من العمل يتطلب المستوى ${level}`;
+      case "de":
+        return `Diese Art Arbeit verlangt die Stufe ${level}`;
+      case "es":
+        return `Este tipo de trabajo pide el nivel ${level}`;
+      case "fr":
+        return `Ce type de travail demande le niveau ${level}`;
+      case "ja":
+        return `この種類の作業には ${level} が必要です`;
+      case "ko":
+        return `이런 작업에는 ${level} 수준이 필요해요`;
+      case "pt-BR":
+        return `Este tipo de trabalho pede o nível ${level}`;
+      case "ru":
+        return `Такая работа требует уровня ${level}`;
+      case "vi":
+        return `Loại công việc này cần mức ${level}`;
+      case "zh-Hans":
+        return `这类工作需要 ${level} 级别`;
+      case "zh-Hant":
+        return `這類工作需要 ${level} 等級`;
+      case "en-XA":
+        return `[Ţĥîš ķîñð öƒ ŵöŕķ ášķš ƒöŕ ${level} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This kind of work asks for ‬${level}`;
+    }
+    return `This kind of work asks for ${level}`;
+  }
+  function modelWhyLevelCannotServe(input2) {
+    const level = input2.level;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتمكن أي نموذج في المستوى ${level} من خدمة هذه الجولة`;
+      case "de":
+        return `Kein Modell auf Stufe ${level} konnte diesen Durchgang übernehmen`;
+      case "es":
+        return `Ningún modelo del nivel ${level} pudo atender este turno`;
+      case "fr":
+        return `Aucun modèle de niveau ${level} ne pouvait servir ce tour`;
+      case "ja":
+        return `${level} のモデルはどれもこのターンを担当できませんでした`;
+      case "ko":
+        return `${level} 수준의 어떤 모델도 이번 차례를 맡을 수 없었어요`;
+      case "pt-BR":
+        return `Nenhum modelo do nível ${level} pôde atender este turno`;
+      case "ru":
+        return `Ни одна модель уровня ${level} не смогла выполнить этот ход`;
+      case "vi":
+        return `Không mô hình nào ở mức ${level} phục vụ được lượt này`;
+      case "zh-Hans":
+        return `${level} 级别没有模型能处理这一轮`;
+      case "zh-Hant":
+        return `${level} 等級沒有模型能處理這一輪`;
+      case "en-XA":
+        return `[Ñö ɱöðéļ áţ ${level} çöûļð šéŕṽé ţĥîš ţûŕñ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No model at ‬${level}‮ could serve this turn‬`;
+    }
+    return `No model at ${level} could serve this turn`;
+  }
+  function modelWhyLevelEmpty(input2) {
+    const level = input2.level;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد نموذج في المستوى ${level}`;
+      case "de":
+        return `Kein Modell auf Stufe ${level}`;
+      case "es":
+        return `No hay ningún modelo en el nivel ${level}`;
+      case "fr":
+        return `Aucun modèle au niveau ${level}`;
+      case "ja":
+        return `${level} のモデルはありません`;
+      case "ko":
+        return `${level} 수준에 모델이 없어요`;
+      case "pt-BR":
+        return `Nenhum modelo no nível ${level}`;
+      case "ru":
+        return `На уровне ${level} нет моделей`;
+      case "vi":
+        return `Không có mô hình nào ở mức ${level}`;
+      case "zh-Hans":
+        return `${level} 级别没有模型`;
+      case "zh-Hant":
+        return `${level} 等級沒有模型`;
+      case "en-XA":
+        return `[Ñö ɱöðéļ šîţš áţ ${level} ~~~~~~]`;
+      case "ar-XB":
+        return `‮No model sits at ‬${level}`;
+    }
+    return `No model sits at ${level}`;
+  }
+  function modelWhyLevelNoneCould(input2) {
+    const level = input2.level;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتمكن أي نموذج في المستوى ${level} من تولّي العمل`;
+      case "de":
+        return `Kein Modell auf Stufe ${level} konnte die Arbeit übernehmen`;
+      case "es":
+        return `Ningún modelo del nivel ${level} pudo encargarse`;
+      case "fr":
+        return `Aucun modèle de niveau ${level} ne pouvait le prendre`;
+      case "ja":
+        return `${level} のモデルはどれも引き受けられませんでした`;
+      case "ko":
+        return `${level} 수준의 어떤 모델도 맡을 수 없었어요`;
+      case "pt-BR":
+        return `Nenhum modelo do nível ${level} pôde assumir`;
+      case "ru":
+        return `Ни одна модель уровня ${level} не смогла взять эту работу`;
+      case "vi":
+        return `Không mô hình nào ở mức ${level} nhận được việc này`;
+      case "zh-Hans":
+        return `${level} 级别没有模型能接手`;
+      case "zh-Hant":
+        return `${level} 等級沒有模型能接手`;
+      case "en-XA":
+        return `[Ñö ɱöðéļ áţ ${level} çöûļð ţáķé îţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No model at ‬${level}‮ could take it‬`;
+    }
+    return `No model at ${level} could take it`;
+  }
+  function modelWhyLevelPremium() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا العمل يتطلب أقوى نموذج`;
+      case "de":
+        return `Diese Arbeit verlangt das stärkste Modell`;
+      case "es":
+        return `Este trabajo pide el modelo más potente`;
+      case "fr":
+        return `Ce travail demande le modèle le plus puissant`;
+      case "ja":
+        return `この作業には最も強力なモデルが必要です`;
+      case "ko":
+        return `이 작업에는 가장 강력한 모델이 필요해요`;
+      case "pt-BR":
+        return `Este trabalho pede o modelo mais forte`;
+      case "ru":
+        return `Эта работа требует самой сильной модели`;
+      case "vi":
+        return `Công việc này cần mô hình mạnh nhất`;
+      case "zh-Hans":
+        return `这项工作需要最强的模型`;
+      case "zh-Hant":
+        return `這項工作需要最強的模型`;
+      case "en-XA":
+        return `[Ţĥîš ŵöŕķ ášķš ƒöŕ ţĥé šţŕöñĝéšţ ɱöðéļ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This work asks for the strongest model‬`;
+    }
+    return `This work asks for the strongest model`;
+  }
+  function modelWhyLevelStronger() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة المحاولة تتطلب مستوى أعلى`;
+      case "de":
+        return `Ein neuer Versuch verlangt eine höhere Stufe`;
+      case "es":
+        return `Un reintento pide un nivel más alto`;
+      case "fr":
+        return `Un nouvel essai demande un niveau plus élevé`;
+      case "ja":
+        return `再試行にはより高いレベルが必要です`;
+      case "ko":
+        return `재시도에는 더 높은 수준이 필요해요`;
+      case "pt-BR":
+        return `Uma nova tentativa pede um nível mais alto`;
+      case "ru":
+        return `Повтор требует более высокого уровня`;
+      case "vi":
+        return `Lần thử lại cần mức cao hơn`;
+      case "zh-Hans":
+        return `重试需要更高的级别`;
+      case "zh-Hant":
+        return `重試需要更高的等級`;
+      case "en-XA":
+        return `[Å ŕéţŕý ášķš ƒöŕ á šţŕöñĝéŕ ļéṽéļ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A retry asks for a stronger level‬`;
+    }
+    return `A retry asks for a stronger level`;
+  }
+  function modelWhyLevelUsedUp(input2) {
+    const level = input2.level;
+    switch (currentLanguage()) {
+      case "ar":
+        return `استنفد كل نموذج في المستوى ${level} رصيده`;
+      case "de":
+        return `Jedes Modell auf Stufe ${level} hatte sein Kontingent aufgebraucht`;
+      case "es":
+        return `Todos los modelos del nivel ${level} habían agotado su asignación`;
+      case "fr":
+        return `Chaque modèle de niveau ${level} avait épuisé son allocation`;
+      case "ja":
+        return `${level} のモデルはすべて利用枠を使い切っていました`;
+      case "ko":
+        return `${level} 수준의 모든 모델이 한도를 다 썼어요`;
+      case "pt-BR":
+        return `Todos os modelos do nível ${level} tinham esgotado a franquia`;
+      case "ru":
+        return `Все модели уровня ${level} исчерпали лимит`;
+      case "vi":
+        return `Mọi mô hình ở mức ${level} đều đã dùng hết hạn mức`;
+      case "zh-Hans":
+        return `${level} 级别的每个模型都已用完额度`;
+      case "zh-Hant":
+        return `${level} 等級的每個模型都已用完額度`;
+      case "en-XA":
+        return `[Éṽéŕý ɱöðéļ áţ ${level} ĥáð ûšéð ûþ îţš áļļöŵáñçé ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Every model at ‬${level}‮ had used up its allowance‬`;
+    }
+    return `Every model at ${level} had used up its allowance`;
+  }
+  function modelWhyModelBand(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `رصيد متبقٍّ أكبر من ${model}`;
+      case "de":
+        return `Mehr Kontingent übrig als ${model}`;
+      case "es":
+        return `Más asignación de sobra que ${model}`;
+      case "fr":
+        return `Plus d’allocation disponible que ${model}`;
+      case "ja":
+        return `${model} より利用枠に余裕があります`;
+      case "ko":
+        return `${model}보다 남은 한도가 많아요`;
+      case "pt-BR":
+        return `Mais franquia sobrando que ${model}`;
+      case "ru":
+        return `Свободного лимита больше, чем у модели ${model}`;
+      case "vi":
+        return `Còn nhiều hạn mức hơn ${model}`;
+      case "zh-Hans":
+        return `剩余额度比 ${model} 多`;
+      case "zh-Hant":
+        return `剩餘額度比 ${model} 多`;
+      case "en-XA":
+        return `[Ṁöŕé áļļöŵáñçé ţö šþáŕé ţĥáñ ${model} ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮More allowance to spare than ‬${model}`;
+    }
+    return `More allowance to spare than ${model}`;
+  }
+  function modelWhyModelBandOthers() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رصيد متبقٍّ أكبر من غيره`;
+      case "de":
+        return `Mehr Kontingent übrig als die anderen`;
+      case "es":
+        return `Más asignación de sobra que los demás`;
+      case "fr":
+        return `Plus d’allocation disponible que les autres`;
+      case "ja":
+        return `ほかのモデルより利用枠に余裕があります`;
+      case "ko":
+        return `다른 모델보다 남은 한도가 많아요`;
+      case "pt-BR":
+        return `Mais franquia sobrando que os outros`;
+      case "ru":
+        return `Свободного лимита больше, чем у остальных`;
+      case "vi":
+        return `Còn nhiều hạn mức hơn các mô hình khác`;
+      case "zh-Hans":
+        return `剩余额度比其他模型多`;
+      case "zh-Hant":
+        return `剩餘額度比其他模型多`;
+      case "en-XA":
+        return `[Ṁöŕé áļļöŵáñçé ţö šþáŕé ţĥáñ ţĥé öţĥéŕš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮More allowance to spare than the others‬`;
+    }
+    return `More allowance to spare than the others`;
+  }
+  function modelWhyModelCredits() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استُنفد رصيده، لذا يعمل على الاعتمادات`;
+      case "de":
+        return `Kontingent aufgebraucht, daher läuft es mit Guthaben`;
+      case "es":
+        return `Agotó su asignación, así que usa créditos`;
+      case "fr":
+        return `Allocation épuisée, il consomme donc des crédits`;
+      case "ja":
+        return `利用枠を使い切ったため、クレジットで動きます`;
+      case "ko":
+        return `한도를 다 써서 크레딧으로 실행해요`;
+      case "pt-BR":
+        return `A franquia esgotou, então ele usa créditos`;
+      case "ru":
+        return `Лимит исчерпан, поэтому она работает на кредитах`;
+      case "vi":
+        return `Đã dùng hết hạn mức nên chạy bằng tín dụng`;
+      case "zh-Hans":
+        return `额度已用完，所以改用点数运行`;
+      case "zh-Hant":
+        return `額度已用完，所以改用點數執行`;
+      case "en-XA":
+        return `[Îţš áļļöŵáñçé ŵáš ûšéð ûþ, šö îţ ŕûñš öñ çŕéðîţš ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its allowance was used up, so it runs on credits‬`;
+    }
+    return `Its allowance was used up, so it runs on credits`;
+  }
+  function modelWhyModelNamed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أنت حددت هذا النموذج`;
+      case "de":
+        return `Du hast dieses Modell genannt`;
+      case "es":
+        return `Elegiste este modelo`;
+      case "fr":
+        return `Vous avez choisi ce modèle`;
+      case "ja":
+        return `あなたがこのモデルを指定しました`;
+      case "ko":
+        return `선장님이 이 모델을 지정했어요`;
+      case "pt-BR":
+        return `Você indicou este modelo`;
+      case "ru":
+        return `Вы указали эту модель`;
+      case "vi":
+        return `Bạn đã chỉ định mô hình này`;
+      case "zh-Hans":
+        return `你指定了这个模型`;
+      case "zh-Hant":
+        return `你指定了這個模型`;
+      case "en-XA":
+        return `[Ýöû ñáɱéð ţĥîš ɱöðéļ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮You named this model‬`;
+    }
+    return `You named this model`;
+  }
+  function modelWhyModelOnly(input2) {
+    const level = input2.level;
+    switch (currentLanguage()) {
+      case "ar":
+        return `النموذج الوحيد في المستوى ${level} الذي أمكنه تولّي العمل`;
+      case "de":
+        return `Das einzige Modell auf Stufe ${level}, das die Arbeit übernehmen konnte`;
+      case "es":
+        return `El único modelo del nivel ${level} que podía encargarse`;
+      case "fr":
+        return `Le seul modèle de niveau ${level} qui pouvait le prendre`;
+      case "ja":
+        return `${level} で引き受けられる唯一のモデル`;
+      case "ko":
+        return `${level} 수준에서 맡을 수 있는 유일한 모델`;
+      case "pt-BR":
+        return `O único modelo do nível ${level} que podia assumir`;
+      case "ru":
+        return `Единственная модель уровня ${level}, которая могла взять эту работу`;
+      case "vi":
+        return `Mô hình duy nhất ở mức ${level} nhận được việc này`;
+      case "zh-Hans":
+        return `${level} 级别中唯一能接手的模型`;
+      case "zh-Hant":
+        return `${level} 等級中唯一能接手的模型`;
+      case "en-XA":
+        return `[Ţĥé öñļý ɱöðéļ áţ ${level} ţĥáţ çöûļð ţáķé îţ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The only model at ‬${level}‮ that could take it‬`;
+    }
+    return `The only model at ${level} that could take it`;
+  }
+  function modelWhyModelOnlyUnleveled() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النموذج الوحيد الذي أمكنه تولّي العمل`;
+      case "de":
+        return `Das einzige Modell, das die Arbeit übernehmen konnte`;
+      case "es":
+        return `El único modelo que podía encargarse`;
+      case "fr":
+        return `Le seul modèle qui pouvait le prendre`;
+      case "ja":
+        return `引き受けられる唯一のモデル`;
+      case "ko":
+        return `맡을 수 있는 유일한 모델`;
+      case "pt-BR":
+        return `O único modelo que podia assumir`;
+      case "ru":
+        return `Единственная модель, которая могла взять эту работу`;
+      case "vi":
+        return `Mô hình duy nhất nhận được việc này`;
+      case "zh-Hans":
+        return `唯一能接手的模型`;
+      case "zh-Hant":
+        return `唯一能接手的模型`;
+      case "en-XA":
+        return `[Ţĥé öñļý ɱöðéļ ţĥáţ çöûļð ţáķé îţ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The only model that could take it‬`;
+    }
+    return `The only model that could take it`;
+  }
+  function modelWhyModelPinned() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مثبّت في الإعدادات`;
+      case "de":
+        return `In den Einstellungen angeheftet`;
+      case "es":
+        return `Fijado en Configuración`;
+      case "fr":
+        return `Épinglé dans les Réglages`;
+      case "ja":
+        return `設定で固定`;
+      case "ko":
+        return `설정에서 고정됨`;
+      case "pt-BR":
+        return `Fixado nos Ajustes`;
+      case "ru":
+        return `Закреплена в Настройках`;
+      case "vi":
+        return `Đã ghim trong Cài đặt`;
+      case "zh-Hans":
+        return `已在设置中固定`;
+      case "zh-Hant":
+        return `已在設定中釘選`;
+      case "en-XA":
+        return `[Þîññéð îñ Šéţţîñĝš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Pinned in Settings‬`;
+    }
+    return `Pinned in Settings`;
+  }
+  function modelWhyModelRecency() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أحدث نموذج في سلسلته`;
+      case "de":
+        return `Das neueste Modell seiner Reihe`;
+      case "es":
+        return `El modelo más nuevo de su línea`;
+      case "fr":
+        return `Le modèle le plus récent de sa gamme`;
+      case "ja":
+        return `同じ系列で最新のモデル`;
+      case "ko":
+        return `같은 계열의 최신 모델`;
+      case "pt-BR":
+        return `O modelo mais novo da sua linha`;
+      case "ru":
+        return `Самая новая модель своей линейки`;
+      case "vi":
+        return `Mô hình mới nhất trong dòng của nó`;
+      case "zh-Hans":
+        return `同系列中最新的模型`;
+      case "zh-Hant":
+        return `同系列中最新的模型`;
+      case "en-XA":
+        return `[Ţĥé ñéŵéšţ ɱöðéļ öƒ îţš ļîñé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The newest model of its line‬`;
+    }
+    return `The newest model of its line`;
+  }
+  function modelWhyModelSpend() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التوقع نفسه؛ ورصيده أرجح أن يبقى دون استخدام`;
+      case "de":
+        return `Gleiche Aussicht – sein Kontingent bliebe eher ungenutzt`;
+      case "es":
+        return `Misma previsión; es más probable que su asignación quede sin usar`;
+      case "fr":
+        return `Même perspective ; son allocation risque davantage de rester inutilisée`;
+      case "ja":
+        return `見通しは同じで、利用枠が使われずに残りやすいモデル`;
+      case "ko":
+        return `전망은 같고, 한도가 쓰이지 않고 남을 가능성이 더 커요`;
+      case "pt-BR":
+        return `Mesma previsão; a franquia dele tem mais chance de ficar sem uso`;
+      case "ru":
+        return `Прогноз тот же, но её лимит скорее останется неиспользованным`;
+      case "vi":
+        return `Triển vọng như nhau; hạn mức của nó dễ bị bỏ phí hơn`;
+      case "zh-Hans":
+        return `前景相同；它的额度更可能用不完`;
+      case "zh-Hant":
+        return `前景相同；它的額度更可能用不完`;
+      case "en-XA":
+        return `[Šáɱé öûţļööķ; îţš áļļöŵáñçé îš ļîķéļîéŕ ţö ĝö ûñûšéð ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Same outlook; its allowance is likelier to go unused‬`;
+    }
+    return `Same outlook; its allowance is likelier to go unused`;
+  }
+  function modelWhyModelTurns() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا قراءة، لذا تناوبت النماذج`;
+      case "de":
+        return `Kein Kontingent gelesen, daher kamen die Modelle abwechselnd dran`;
+      case "es":
+        return `Sin lectura, así que los modelos se turnaron`;
+      case "fr":
+        return `Aucune mesure, donc les modèles ont alterné`;
+      case "ja":
+        return `読み取りがないため、モデルを順番に使いました`;
+      case "ko":
+        return `한도 정보가 없어 모델이 번갈아 맡았어요`;
+      case "pt-BR":
+        return `Sem leitura, então os modelos se revezaram`;
+      case "ru":
+        return `Лимит не прочитан, поэтому модели работали по очереди`;
+      case "vi":
+        return `Chưa đọc được hạn mức nên các mô hình lần lượt nhận việc`;
+      case "zh-Hans":
+        return `没有读数，所以模型轮流接手`;
+      case "zh-Hant":
+        return `沒有讀數，所以模型輪流接手`;
+      case "en-XA":
+        return `[Ñö ŕéáðîñĝ, šö ɱöðéļš ţööķ ţûŕñš ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No reading, so models took turns‬`;
+    }
+    return `No reading, so models took turns`;
+  }
+  function modelWhyModelUsual() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا قراءة، لذا حسم الترتيب المعتاد`;
+      case "de":
+        return `Kein Kontingent gelesen, daher entschied die übliche Reihenfolge`;
+      case "es":
+        return `Sin lectura, así que decidió el orden habitual`;
+      case "fr":
+        return `Aucune mesure, donc l’ordre habituel a décidé`;
+      case "ja":
+        return `読み取りがないため、通常の順番で決めました`;
+      case "ko":
+        return `한도 정보가 없어 평소 순서로 정했어요`;
+      case "pt-BR":
+        return `Sem leitura, então a ordem de sempre decidiu`;
+      case "ru":
+        return `Лимит не прочитан, поэтому решил обычный порядок`;
+      case "vi":
+        return `Chưa đọc được hạn mức nên theo thứ tự thường lệ`;
+      case "zh-Hans":
+        return `没有读数，所以按通常顺序决定`;
+      case "zh-Hant":
+        return `沒有讀數，所以依一般順序決定`;
+      case "en-XA":
+        return `[Ñö ŕéáðîñĝ, šö ţĥé ûšûáļ öŕðéŕ ðéçîðéð ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No reading, so the usual order decided‬`;
+    }
+    return `No reading, so the usual order decided`;
+  }
+  function modelWhyNamedSkips() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أنت حددت النموذج`;
+      case "de":
+        return `Du hast das Modell genannt`;
+      case "es":
+        return `Elegiste el modelo`;
+      case "fr":
+        return `Vous avez choisi le modèle`;
+      case "ja":
+        return `モデルが指定されています`;
+      case "ko":
+        return `모델이 지정됨`;
+      case "pt-BR":
+        return `Você indicou o modelo`;
+      case "ru":
+        return `Вы указали модель`;
+      case "vi":
+        return `Bạn đã chỉ định mô hình`;
+      case "zh-Hans":
+        return `你指定了模型`;
+      case "zh-Hant":
+        return `你指定了模型`;
+      case "en-XA":
+        return `[Ýöû ñáɱéð ţĥé ɱöðéļ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮You named the model‬`;
+    }
+    return `You named the model`;
+  }
+  function modelWhyNoReading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا قراءة`;
+      case "de":
+        return `Kein Kontingent gelesen`;
+      case "es":
+        return `Sin lectura`;
+      case "fr":
+        return `Aucune mesure`;
+      case "ja":
+        return `読み取りなし`;
+      case "ko":
+        return `한도 정보 없음`;
+      case "pt-BR":
+        return `Sem leitura`;
+      case "ru":
+        return `Лимит не прочитан`;
+      case "vi":
+        return `Chưa đọc hạn mức`;
+      case "zh-Hans":
+        return `没有读数`;
+      case "zh-Hant":
+        return `沒有讀數`;
+      case "en-XA":
+        return `[Ñö ŕéáðîñĝ ~~~~]`;
+      case "ar-XB":
+        return `‮No reading‬`;
+    }
+    return `No reading`;
+  }
+  function modelWhyNotUsed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير مستخدم`;
+      case "de":
+        return `Nicht verwendet`;
+      case "es":
+        return `No usado`;
+      case "fr":
+        return `Non utilisé`;
+      case "ja":
+        return `未使用`;
+      case "ko":
+        return `사용 안 함`;
+      case "pt-BR":
+        return `Não usado`;
+      case "ru":
+        return `Не использована`;
+      case "vi":
+        return `Không dùng`;
+      case "zh-Hans":
+        return `未使用`;
+      case "zh-Hant":
+        return `未使用`;
+      case "en-XA":
+        return `[Ñöţ ûšéð ~~~]`;
+      case "ar-XB":
+        return `‮Not used‬`;
+    }
+    return `Not used`;
+  }
+  function modelWhyOutcomeAllowance(input2) {
+    const floor = input2.floor;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بقي ${floor}% أو أقل`;
+      case "de":
+        return `Noch ${floor} % oder weniger`;
+      case "es":
+        return `Queda un ${floor} % o menos`;
+      case "fr":
+        return `${floor} % ou moins restant`;
+      case "ja":
+        return `残り${floor}%以下`;
+      case "ko":
+        return `남은 한도 ${floor}% 이하`;
+      case "pt-BR":
+        return `${floor}% ou menos restante`;
+      case "ru":
+        return `Осталось ${floor} % или меньше`;
+      case "vi":
+        return `Còn ${floor}% hoặc ít hơn`;
+      case "zh-Hans":
+        return `剩余 ${floor}% 或更少`;
+      case "zh-Hant":
+        return `剩餘 ${floor}% 或更少`;
+      case "en-XA":
+        return `[${floor}% öŕ ļéšš ļéƒţ ~~~~~]`;
+      case "ar-XB":
+        return `${floor}‮% or less left‬`;
+    }
+    return `${floor}% or less left`;
+  }
+  function modelWhyOutcomeCannotServe() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكنه خدمة هذه الجولة`;
+      case "de":
+        return `Kann diesen Durchgang nicht übernehmen`;
+      case "es":
+        return `No puede atender este turno`;
+      case "fr":
+        return `Ne peut pas servir ce tour`;
+      case "ja":
+        return `このターンを担当できません`;
+      case "ko":
+        return `이번 차례를 맡을 수 없음`;
+      case "pt-BR":
+        return `Não pode atender este turno`;
+      case "ru":
+        return `Не может выполнить этот ход`;
+      case "vi":
+        return `Không phục vụ được lượt này`;
+      case "zh-Hans":
+        return `无法处理这一轮`;
+      case "zh-Hant":
+        return `無法處理這一輪`;
+      case "en-XA":
+        return `[Çáññöţ šéŕṽé ţĥîš ţûŕñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot serve this turn‬`;
+    }
+    return `Cannot serve this turn`;
+  }
+  function modelWhyOutcomeReviewer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مستبعد: مزوّد من بنى التغيير`;
+      case "de":
+        return `Ausgelassen: Anbieter des Erstellers`;
+      case "es":
+        return `Dejado de lado: proveedor de quien construyó`;
+      case "fr":
+        return `Écarté : fournisseur du constructeur`;
+      case "ja":
+        return `除外：ビルダーと同じプロバイダー`;
+      case "ko":
+        return `제외: 빌더와 같은 제공자`;
+      case "pt-BR":
+        return `Deixado de lado: provedor de quem construiu`;
+      case "ru":
+        return `Исключена: провайдер автора изменения`;
+      case "vi":
+        return `Bỏ qua: nhà cung cấp của người xây dựng`;
+      case "zh-Hans":
+        return `未选：与构建者同一服务商`;
+      case "zh-Hant":
+        return `未選：與建置者同一供應商`;
+      case "en-XA":
+        return `[Ļéƒţ öûţ: ţĥé ƀûîļðéŕ'š þŕöṽîðéŕ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Left out: the builder's provider‬`;
+    }
+    return `Left out: the builder's provider`;
+  }
+  function modelWhyOutcomeTurns() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بالتناوب`;
+      case "de":
+        return `Abwechselnd dran`;
+      case "es":
+        return `Se turnó`;
+      case "fr":
+        return `A alterné`;
+      case "ja":
+        return `順番に使用`;
+      case "ko":
+        return `번갈아 맡음`;
+      case "pt-BR":
+        return `Revezou`;
+      case "ru":
+        return `По очереди`;
+      case "vi":
+        return `Lần lượt nhận việc`;
+      case "zh-Hans":
+        return `轮流接手`;
+      case "zh-Hant":
+        return `輪流接手`;
+      case "en-XA":
+        return `[Ţööķ ţûŕñš ~~~~]`;
+      case "ar-XB":
+        return `‮Took turns‬`;
+    }
+    return `Took turns`;
+  }
+  function modelWhyOutcomeUsedUp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مستنفد`;
+      case "de":
+        return `Aufgebraucht`;
+      case "es":
+        return `Agotada`;
+      case "fr":
+        return `Allocation épuisée`;
+      case "ja":
+        return `使い切り`;
+      case "ko":
+        return `다 씀`;
+      case "pt-BR":
+        return `Esgotada`;
+      case "ru":
+        return `Лимит исчерпан`;
+      case "vi":
+        return `Đã dùng hết`;
+      case "zh-Hans":
+        return `已用完`;
+      case "zh-Hant":
+        return `已用完`;
+      case "en-XA":
+        return `[Ûšéð ûþ ~~~]`;
+      case "ar-XB":
+        return `‮Used up‬`;
+    }
+    return `Used up`;
+  }
+  function modelWhyOutcomeUsedUpUntil(input2) {
+    const when = input2.when;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مستنفد حتى ${when}`;
+      case "de":
+        return `Aufgebraucht bis ${when}`;
+      case "es":
+        return `Agotada hasta ${when}`;
+      case "fr":
+        return `Allocation épuisée jusqu’à ${when}`;
+      case "ja":
+        return `${when} まで使い切り`;
+      case "ko":
+        return `${when}까지 다 씀`;
+      case "pt-BR":
+        return `Esgotada até ${when}`;
+      case "ru":
+        return `Лимит исчерпан до ${when}`;
+      case "vi":
+        return `Đã dùng hết đến ${when}`;
+      case "zh-Hans":
+        return `${when} 前已用完`;
+      case "zh-Hant":
+        return `${when} 前已用完`;
+      case "en-XA":
+        return `[Ûšéð ûþ ûñţîļ ${when} ~~~~~]`;
+      case "ar-XB":
+        return `‮Used up until ‬${when}`;
+    }
+    return `Used up until ${when}`;
+  }
+  function modelWhyPlacedWork(input2) {
+    const points = input2.points;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقاط العمل الموزعة بالفعل: ${points}`;
+      case "de":
+        return `${points} Arbeitspunkte bereits verteilt`;
+      case "es":
+        return `${points} puntos de trabajo ya asignados`;
+      case "fr":
+        return `${points} points de travail déjà placés`;
+      case "ja":
+        return `割り当て済みの作業：${points}ポイント`;
+      case "ko":
+        return `이미 배정된 작업 ${points}점`;
+      case "pt-BR":
+        return `${points} pontos de trabalho já distribuídos`;
+      case "ru":
+        return `Уже распределено очков работы: ${points}`;
+      case "vi":
+        return `Đã phân bổ ${points} điểm công việc`;
+      case "zh-Hans":
+        return `已分配的工作量：${points} 分`;
+      case "zh-Hant":
+        return `已分配的工作量：${points} 分`;
+      case "en-XA":
+        return `[${points} þöîñţš öƒ ŵöŕķ áļŕéáðý þļáçéð ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${points}‮ points of work already placed‬`;
+    }
+    return `${points} points of work already placed`;
+  }
+  function modelWhyStepDifficulty() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `2 الصعوبة`;
+      case "de":
+        return `2 Schwierigkeit`;
+      case "es":
+        return `2 Dificultad`;
+      case "fr":
+        return `2 Difficulté`;
+      case "ja":
+        return `2 難易度`;
+      case "ko":
+        return `2 난이도`;
+      case "pt-BR":
+        return `2 Dificuldade`;
+      case "ru":
+        return `2 Сложность`;
+      case "vi":
+        return `2 Độ khó`;
+      case "zh-Hans":
+        return `2 难度`;
+      case "zh-Hant":
+        return `2 難度`;
+      case "en-XA":
+        return `[2 Ðîƒƒîçûļţý ~~~~]`;
+      case "ar-XB":
+        return `‮2 Difficulty‬`;
+    }
+    return `2 Difficulty`;
+  }
+  function modelWhyStepKind() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `1 النوع`;
+      case "de":
+        return `1 Art`;
+      case "es":
+        return `1 Tipo`;
+      case "fr":
+        return `1 Type`;
+      case "ja":
+        return `1 種類`;
+      case "ko":
+        return `1 종류`;
+      case "pt-BR":
+        return `1 Tipo`;
+      case "ru":
+        return `1 Вид`;
+      case "vi":
+        return `1 Loại`;
+      case "zh-Hans":
+        return `1 类型`;
+      case "zh-Hant":
+        return `1 類型`;
+      case "en-XA":
+        return `[1 Ķîñð ~~]`;
+      case "ar-XB":
+        return `‮1 Kind‬`;
+    }
+    return `1 Kind`;
+  }
+  function modelWhyStepModel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `3 النموذج`;
+      case "de":
+        return `3 Modell`;
+      case "es":
+        return `3 Modelo`;
+      case "fr":
+        return `3 Modèle`;
+      case "ja":
+        return `3 モデル`;
+      case "ko":
+        return `3 모델`;
+      case "pt-BR":
+        return `3 Modelo`;
+      case "ru":
+        return `3 Модель`;
+      case "vi":
+        return `3 Mô hình`;
+      case "zh-Hans":
+        return `3 模型`;
+      case "zh-Hant":
+        return `3 模型`;
+      case "en-XA":
+        return `[3 Ṁöðéļ ~~~]`;
+      case "ar-XB":
+        return `‮3 Model‬`;
+    }
+    return `3 Model`;
+  }
+  function modelWhyUnplaced(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} نموذج معروض إضافي بلا مستوى`;
+          case "one":
+            return `${count} نموذج معروض إضافي بلا مستوى`;
+          case "two":
+            return `${count} نموذجان معروضان إضافيان بلا مستوى`;
+          case "few":
+            return `${count} نماذج معروضة إضافية بلا مستوى`;
+          case "many":
+            return `${count} نموذجًا معروضًا إضافيًا بلا مستوى`;
+          default:
+            return `${count} نموذج معروض إضافي بلا مستوى`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} weiteres angebotenes Modell hat keine Stufe`;
+          default:
+            return `${count} weitere angebotene Modelle haben keine Stufe`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} modelo ofrecido más no tiene nivel`;
+          case "many":
+            return `${count} de modelos ofrecidos más no tienen nivel`;
+          default:
+            return `${count} modelos ofrecidos más no tienen nivel`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} autre modèle proposé n’a aucun niveau`;
+          case "many":
+            return `${count} autres modèles proposés n’ont aucun niveau`;
+          default:
+            return `${count} autres modèles proposés n’ont aucun niveau`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `ほかに提供されたモデル${count}個にはレベルがありません`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `제공된 다른 모델 ${count}개는 수준이 없어요`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Mais ${count} modelo oferecido não tem nível`;
+          case "many":
+            return `Mais ${count} modelos oferecidos não têm nível`;
+          default:
+            return `Mais ${count} modelos oferecidos não têm nível`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Ещё ${count} предложенная модель без уровня`;
+          case "few":
+            return `Ещё ${count} предложенные модели без уровня`;
+          case "many":
+            return `Ещё ${count} предложенных моделей без уровня`;
+          default:
+            return `Ещё ${count} предложенные модели без уровня`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Thêm ${count} mô hình được cung cấp không thuộc mức nào`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `另有 ${count} 个提供的模型没有级别`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `另有 ${count} 個提供的模型沒有等級`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ɱöŕé öƒƒéŕéð ɱöðéļ šîţš áţ ñö ļéṽéļ ~~~~~~~~~~~~]`;
+          default:
+            return `[${count} ɱöŕé öƒƒéŕéð ɱöðéļš šîţ áţ ñö ļéṽéļ ~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ more offered model sits at no level‬`;
+          default:
+            return `${count}‮ more offered models sit at no level‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} more offered model sits at no level`;
+      default:
+        return `${count} more offered models sit at no level`;
+    }
   }
   function noticeAskInProject(input2) {
     const ask2 = input2.ask;
@@ -79794,6 +86801,71 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${title} has nothing to show`;
   }
+  function panelCommandOffInFilter(input2) {
+    const title = input2.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${title} متوقفة بسبب عامل تصفية المشاريع`;
+      case "de":
+        return `${title} ist durch den Projektfilter aus`;
+      case "es":
+        return `${title} está apagado por el filtro de proyecto`;
+      case "fr":
+        return `${title} est masqué par le filtre de projet`;
+      case "ja":
+        return `${title} はプロジェクトの絞り込みで非表示です`;
+      case "ko":
+        return `${title}이(가) 프로젝트 필터로 꺼져 있어요`;
+      case "pt-BR":
+        return `${title} está desligado pelo filtro de projeto`;
+      case "ru":
+        return `Панель ${title} скрыта фильтром проектов`;
+      case "vi":
+        return `${title} đang tắt do bộ lọc dự án`;
+      case "zh-Hans":
+        return `${title} 因项目筛选已关闭`;
+      case "zh-Hant":
+        return `「${title}」因專案篩選已關閉`;
+      case "en-XA":
+        return `[${title} îš öƒƒ ƒöŕ ţĥé þŕöĵéçţ ƒîļţéŕ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${title}‮ is off for the project filter‬`;
+    }
+    return `${title} is off for the project filter`;
+  }
+  function panelCommandOffInProject(input2) {
+    const project = input2.project;
+    const title = input2.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${title} متوقفة في ${project}`;
+      case "de":
+        return `${title} ist in ${project} aus`;
+      case "es":
+        return `${title} está apagado en ${project}`;
+      case "fr":
+        return `${title} est masqué dans ${project}`;
+      case "ja":
+        return `${title} は ${project} では非表示です`;
+      case "ko":
+        return `${title}이(가) ${project}에서 꺼져 있어요`;
+      case "pt-BR":
+        return `${title} está desligado em ${project}`;
+      case "ru":
+        return `Панель ${title} скрыта в проекте ${project}`;
+      case "vi":
+        return `${title} đang tắt trong ${project}`;
+      case "zh-Hans":
+        return `${title} 在 ${project} 中已关闭`;
+      case "zh-Hant":
+        return `「${title}」在 ${project} 中已關閉`;
+      case "en-XA":
+        return `[${title} îš öƒƒ îñ ${project} ~~~~]`;
+      case "ar-XB":
+        return `${title}‮ is off in ‬${project}`;
+    }
+    return `${title} is off in ${project}`;
+  }
   function panelCommandRecording() {
     switch (currentLanguage()) {
       case "ar":
@@ -82277,6 +89349,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Taken down by the app`;
   }
+  function pastEndingSettledByReply() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حسمه ردّك`;
+      case "de":
+        return `Durch deine Antwort entschieden`;
+      case "es":
+        return `Resuelta por tu respuesta`;
+      case "fr":
+        return `Réglée par votre réponse`;
+      case "ja":
+        return `あなたの返信で決まりました`;
+      case "ko":
+        return `선장님의 답장으로 정해졌어요`;
+      case "pt-BR":
+        return `Resolvido pela sua resposta`;
+      case "ru":
+        return `Решено вашим ответом`;
+      case "vi":
+        return `Đã chốt theo trả lời của bạn`;
+      case "zh-Hans":
+        return `已按你的回复定下`;
+      case "zh-Hant":
+        return `已按你的回覆定下`;
+      case "en-XA":
+        return `[Šéţţļéð ƀý ýöûŕ ŕéþļý ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Settled by your reply‬`;
+    }
+    return `Settled by your reply`;
+  }
   function pastEndingTaskRetired() {
     switch (currentLanguage()) {
       case "ar":
@@ -82500,37 +89603,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `as ${user}`;
   }
-  function placeCrewActionsWait() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `في الانتظار: لا يستطيع تشغيل فرد الطاقم إلا Claude ما دامت «إجراءات الطاقم» ليست «وصول كامل»، ولا يستطيع أي نموذج من Claude تولّي هذه المهمة. سجّل الدخول إلى Claude من الإعدادات ← الذكاء، أو اختر «وصول كامل» لـ«إجراءات الطاقم» من الإعدادات ← عام إن كانت مؤسستك تسمح بذلك.`;
-      case "de":
-        return `Wartet: Solange „Crew-Aktionen“ nicht auf „Voller Zugriff“ steht, kann nur Claude ein Crewmitglied ausführen, und kein Claude-Modell kann diese Aufgabe übernehmen. Melde dich unter Einstellungen → Intelligenz bei Claude an oder wähl unter Einstellungen → Allgemein „Voller Zugriff“ für „Crew-Aktionen“, wenn deine Organisation es erlaubt.`;
-      case "es":
-        return `Esperando: solo Claude puede ejecutar un tripulante mientras «Acciones de la tripulación» no esté en «Acceso total», y ningún modelo de Claude puede tomar esta tarea. Inicia sesión en Claude en Configuración → Inteligencia, o elige «Acceso total» en «Acciones de la tripulación» en Configuración → General si tu organización lo permite.`;
-      case "fr":
-        return `En attente : seul Claude peut faire tourner un équipier tant que « Actions de l’équipage » n’est pas réglé sur « Accès complet », et aucun modèle Claude ne peut prendre cette tâche. Connectez-vous à Claude dans Réglages → Intelligence, ou choisissez « Accès complet » pour « Actions de l’équipage » dans Réglages → Général si votre organisation le permet.`;
-      case "ja":
-        return `待機中: 「乗組員の操作」が「フルアクセス」でない間は Claude しか乗組員を動かせず、このタスクを引き受けられる Claude のモデルがありません。設定 → インテリジェンス で Claude にサインインするか、組織が許可していれば 設定 → 一般 で「乗組員の操作」を「フルアクセス」にしてください。`;
-      case "ko":
-        return `대기 중: ‘선원들의 동작’이 ‘전체 권한’이 아닌 동안에는 Claude만 선원을 실행할 수 있는데, 이 작업을 맡을 수 있는 Claude 모델이 없어요. 설정 → 지능에서 Claude에 로그인하거나, 조직에서 허용한다면 설정 → 일반에서 ‘선원들의 동작’을 ‘전체 권한’으로 선택하세요.`;
-      case "pt-BR":
-        return `Aguardando: só o Claude pode rodar um tripulante enquanto “Ações da tripulação” não estiver em “Acesso total”, e nenhum modelo do Claude pode assumir esta tarefa. Faça login no Claude em Ajustes → Inteligência, ou escolha “Acesso total” em “Ações da tripulação” em Ajustes → Geral se a sua organização permitir.`;
-      case "ru":
-        return `Ожидание: пока для «Действия экипажа» не выбрано «Полный доступ», члена экипажа может запускать только Claude, а ни одна модель Claude не может взять эту задачу. Войдите в Claude в разделе Настройки → Интеллект или выберите «Полный доступ» для «Действия экипажа» в разделе Настройки → Основные, если ваша организация это разрешает.`;
-      case "vi":
-        return `Đang chờ: chỉ Claude mới chạy được thủy thủ khi “Thao tác của thủy thủ đoàn” không phải là “Toàn quyền”, và không mô hình Claude nào nhận được tác vụ này. Hãy đăng nhập Claude trong Cài đặt → Trí tuệ, hoặc chọn “Toàn quyền” cho “Thao tác của thủy thủ đoàn” trong Cài đặt → Chung nếu tổ chức của bạn cho phép.`;
-      case "zh-Hans":
-        return `等待中：“船员操作”不是“完全访问”时，只有 Claude 能运行船员，而没有 Claude 模型能接手这个任务。在 设置 → 智能 中登录 Claude，或者在组织允许时，在 设置 → 通用 中把“船员操作”设为“完全访问”。`;
-      case "zh-Hant":
-        return `等待中：「船員操作」不是「完整存取」時，只有 Claude 能執行船員，而沒有 Claude 模型能接手這項任務。在 設定 → 智慧等級 中登入 Claude，或在組織允許時，於 設定 → 一般 中把「船員操作」設為「完整存取」。`;
-      case "en-XA":
-        return `[Ŵáîţîñĝ: öñļý Çļáûðé çáñ ŕûñ á çŕéŵɱáţé ŵĥîļé Çŕéŵ áçţîöñš îš ñöţ Ƒûļļ áççéšš, áñð ñö Çļáûðé ɱöðéļ çáñ ţáķé ţĥîš ţášķ. Šîĝñ îñ ţö Çļáûðé îñ Šéţţîñĝš → Îñţéļļîĝéñçé, öŕ çĥööšé Ƒûļļ áççéšš ƒöŕ Çŕéŵ áçţîöñš îñ Šéţţîñĝš → Ĝéñéŕáļ îƒ ýöûŕ öŕĝáñîžáţîöñ áļļöŵš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Waiting: only Claude can run a crewmate while Crew actions is not Full access, and no Claude model can take this task. Sign in to Claude in Settings → Intelligence, or choose Full access for Crew actions in Settings → General if your organization allows it.‬`;
-    }
-    return `Waiting: only Claude can run a crewmate while Crew actions is not Full access, and no Claude model can take this task. Sign in to Claude in Settings → Intelligence, or choose Full access for Crew actions in Settings → General if your organization allows it.`;
-  }
   function placeHere() {
     switch (currentLanguage()) {
       case "ar":
@@ -82719,6 +89791,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Running as ‬${user}`;
     }
     return `Running as ${user}`;
+  }
+  function placeSignInWait(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `في الانتظار: تسجيل الدخول إلى ${provider} على هذا الحاسوب لم يعد يعمل. تبدأ تلقائيًا عندما يعمل مجددًا.`;
+      case "de":
+        return `Wartet auf die ${provider}-Anmeldung auf diesem Computer, die nicht mehr funktioniert. Sie startet von selbst, sobald die Anmeldung wieder funktioniert.`;
+      case "es":
+        return `Esperando el inicio de sesión de ${provider} en esta computadora, que ya no funciona. Empieza sola en cuanto vuelva a funcionar.`;
+      case "fr":
+        return `En attente de la connexion ${provider} sur cet ordinateur, qui ne fonctionne plus. Elle démarre d’elle-même dès que la connexion fonctionne à nouveau.`;
+      case "ja":
+        return `このコンピューターの ${provider} のサインインが使えなくなったため待機中です。再び使えるようになると自動で始まります。`;
+      case "ko":
+        return `이 컴퓨터의 ${provider} 로그인이 더 이상 작동하지 않아 대기 중입니다. 다시 작동하면 저절로 시작됩니다.`;
+      case "pt-BR":
+        return `Aguardando o login do ${provider} neste computador, que não funciona mais. Ela começa sozinha assim que o login voltar a funcionar.`;
+      case "ru":
+        return `Ожидание: вход в ${provider} на этом компьютере больше не работает. Задача начнётся сама, как только он снова заработает.`;
+      case "vi":
+        return `Đang chờ: đăng nhập ${provider} trên máy tính này không còn hoạt động. Việc sẽ tự bắt đầu khi đăng nhập hoạt động lại.`;
+      case "zh-Hans":
+        return `等待中：这台电脑上的 ${provider} 登录已不再可用。恢复可用后会自动开始。`;
+      case "zh-Hant":
+        return `等待中：這台電腦上的 ${provider} 登入已無法使用。恢復可用後會自動開始。`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ ţĥé ${provider} šîĝñ-îñ öñ ţĥîš çöɱþûţéŕ, ŵĥîçĥ ñö ļöñĝéŕ šéŕṽéš. Îţ šţáŕţš ƀý îţšéļƒ öñçé îţ šéŕṽéš áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for the ‬${provider}‮ sign-in on this computer, which no longer serves. It starts by itself once it serves again.‬`;
+    }
+    return `Waiting for the ${provider} sign-in on this computer, which no longer serves. It starts by itself once it serves again.`;
   }
   function placeSourceHomeWait(input2) {
     const computer = input2.computer;
@@ -83072,6 +90176,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮you finish “‬${title}‮”‬`;
     }
     return `you finish “${title}”`;
+  }
+  function planNeedTag() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتضمن وسمٌ ذلك العمل`;
+      case "de":
+        return `ein Tag diese Arbeit enthält`;
+      case "es":
+        return `un tag contenga ese trabajo`;
+      case "fr":
+        return `un tag contient ce travail`;
+      case "ja":
+        return `タグにその作業が含まれる`;
+      case "ko":
+        return `태그에 그 작업이 포함되면`;
+      case "pt-BR":
+        return `uma tag contiver esse trabalho`;
+      case "ru":
+        return `тег содержит эту работу`;
+      case "vi":
+        return `một tag chứa công việc đó`;
+      case "zh-Hans":
+        return `某个标签包含该工作`;
+      case "zh-Hant":
+        return `某個標籤包含該工作`;
+      case "en-XA":
+        return `[á ţáĝ ĥöļðš ţĥáţ ŵöŕķ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮a tag holds that work‬`;
+    }
+    return `a tag holds that work`;
+  }
+  function planNeedTagMatching(input2) {
+    const expression = input2.expression;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتضمن وسمٌ يطابق ${expression} ذلك العمل`;
+      case "de":
+        return `ein Tag, der zu ${expression} passt, diese Arbeit enthält`;
+      case "es":
+        return `un tag que coincida con ${expression} contenga ese trabajo`;
+      case "fr":
+        return `un tag correspondant à ${expression} contient ce travail`;
+      case "ja":
+        return `${expression} に一致するタグにその作業が含まれる`;
+      case "ko":
+        return `${expression}에 맞는 태그에 그 작업이 포함되면`;
+      case "pt-BR":
+        return `uma tag que corresponda a ${expression} contiver esse trabalho`;
+      case "ru":
+        return `тег, подходящий под ${expression}, содержит эту работу`;
+      case "vi":
+        return `một tag khớp với ${expression} chứa công việc đó`;
+      case "zh-Hans":
+        return `某个匹配 ${expression} 的标签包含该工作`;
+      case "zh-Hant":
+        return `某個符合 ${expression} 的標籤包含該工作`;
+      case "en-XA":
+        return `[á ţáĝ ɱáţçĥîñĝ ${expression} ĥöļðš ţĥáţ ŵöŕķ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮a tag matching ‬${expression}‮ holds that work‬`;
+    }
+    return `a tag matching ${expression} holds that work`;
   }
   function planNeedTaskApproved(input2) {
     const key = input2.key;
@@ -85260,70 +92427,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return `The files were removed at ${commit} in a change you did not merge. Apply deletes the automation.`;
   }
   function projectFilesRuleDelete(input2) {
-    const json = input2.json;
+    const json2 = input2.json;
     const md = input2.md;
     switch (currentLanguage()) {
       case "ar":
-        return `تأتي هذه الأتمتة من ${json} و${md} في مستودع المشروع. لحذفها، أزل هذين الملفين من فرعه الافتراضي.`;
+        return `تأتي هذه الأتمتة من ${json2} و${md} في مستودع المشروع. لحذفها، أزل هذين الملفين من فرعه الافتراضي.`;
       case "de":
-        return `Diese Automatisierung stammt aus ${json} und ${md} im Repository des Projekts. Entferne diese Dateien vom Standardbranch, um sie zu löschen.`;
+        return `Diese Automatisierung stammt aus ${json2} und ${md} im Repository des Projekts. Entferne diese Dateien vom Standardbranch, um sie zu löschen.`;
       case "es":
-        return `Esta automatización viene de ${json} y ${md} en el repositorio del proyecto. Para eliminarla, quita esos archivos de su rama predeterminada.`;
+        return `Esta automatización viene de ${json2} y ${md} en el repositorio del proyecto. Para eliminarla, quita esos archivos de su rama predeterminada.`;
       case "fr":
-        return `Cette automatisation vient de ${json} et ${md} dans le dépôt du projet. Pour la supprimer, retirez ces fichiers de sa branche par défaut.`;
+        return `Cette automatisation vient de ${json2} et ${md} dans le dépôt du projet. Pour la supprimer, retirez ces fichiers de sa branche par défaut.`;
       case "ja":
-        return `この自動化はプロジェクトのリポジトリにある ${json} と ${md} から来ています。削除するには、デフォルトブランチからこれらのファイルを削除してください。`;
+        return `この自動化はプロジェクトのリポジトリにある ${json2} と ${md} から来ています。削除するには、デフォルトブランチからこれらのファイルを削除してください。`;
       case "ko":
-        return `이 자동화는 프로젝트 저장소의 ${json} 및 ${md}에서 와요. 삭제하려면 기본 브랜치에서 이 파일들을 제거하세요.`;
+        return `이 자동화는 프로젝트 저장소의 ${json2} 및 ${md}에서 와요. 삭제하려면 기본 브랜치에서 이 파일들을 제거하세요.`;
       case "pt-BR":
-        return `Esta automação vem de ${json} e ${md} no repositório do projeto. Para excluí-la, remova esses arquivos do branch padrão.`;
+        return `Esta automação vem de ${json2} e ${md} no repositório do projeto. Para excluí-la, remova esses arquivos do branch padrão.`;
       case "ru":
-        return `Эта автоматизация задана файлами ${json} и ${md} в репозитории проекта. Чтобы удалить её, уберите эти файлы из его основной ветки.`;
+        return `Эта автоматизация задана файлами ${json2} и ${md} в репозитории проекта. Чтобы удалить её, уберите эти файлы из его основной ветки.`;
       case "vi":
-        return `Tự động hóa này đến từ ${json} và ${md} trong kho lưu trữ của dự án. Hãy xóa các tệp đó trên nhánh mặc định để xóa tự động hóa.`;
+        return `Tự động hóa này đến từ ${json2} và ${md} trong kho lưu trữ của dự án. Hãy xóa các tệp đó trên nhánh mặc định để xóa tự động hóa.`;
       case "zh-Hans":
-        return `此自动化来自项目仓库中的 ${json} 和 ${md}。请从默认分支中移除这些文件来删除它。`;
+        return `此自动化来自项目仓库中的 ${json2} 和 ${md}。请从默认分支中移除这些文件来删除它。`;
       case "zh-Hant":
-        return `此自動化來自專案儲存庫中的 ${json} 和 ${md}。請從預設分支移除這些檔案來刪除它。`;
+        return `此自動化來自專案儲存庫中的 ${json2} 和 ${md}。請從預設分支移除這些檔案來刪除它。`;
       case "en-XA":
-        return `[Ţĥîš áûţöɱáţîöñ çöɱéš ƒŕöɱ ${json} áñð ${md} îñ ţĥé þŕöĵéçţ'š ŕéþöšîţöŕý. Ŕéɱöṽé ţĥöšé ƒîļéš ƒŕöɱ îţš ðéƒáûļţ ƀŕáñçĥ ţö ðéļéţé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥîš áûţöɱáţîöñ çöɱéš ƒŕöɱ ${json2} áñð ${md} îñ ţĥé þŕöĵéçţ'š ŕéþöšîţöŕý. Ŕéɱöṽé ţĥöšé ƒîļéš ƒŕöɱ îţš ðéƒáûļţ ƀŕáñçĥ ţö ðéļéţé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮This automation comes from ‬${json}‮ and ‬${md}‮ in the project's repository. Remove those files from its default branch to delete it.‬`;
+        return `‮This automation comes from ‬${json2}‮ and ‬${md}‮ in the project's repository. Remove those files from its default branch to delete it.‬`;
     }
-    return `This automation comes from ${json} and ${md} in the project's repository. Remove those files from its default branch to delete it.`;
+    return `This automation comes from ${json2} and ${md} in the project's repository. Remove those files from its default branch to delete it.`;
   }
   function projectFilesRuleRefused(input2) {
-    const json = input2.json;
+    const json2 = input2.json;
     const md = input2.md;
     switch (currentLanguage()) {
       case "ar":
-        return `تأتي هذه الأتمتة من ${json} و${md} في مستودع المشروع. لتغييرها، غيّر هذين الملفين في فرعه الافتراضي.`;
+        return `تأتي هذه الأتمتة من ${json2} و${md} في مستودع المشروع. لتغييرها، غيّر هذين الملفين في فرعه الافتراضي.`;
       case "de":
-        return `Diese Automatisierung stammt aus ${json} und ${md} im Repository des Projekts. Ändere diese Dateien auf dem Standardbranch, um sie zu ändern.`;
+        return `Diese Automatisierung stammt aus ${json2} und ${md} im Repository des Projekts. Ändere diese Dateien auf dem Standardbranch, um sie zu ändern.`;
       case "es":
-        return `Esta automatización viene de ${json} y ${md} en el repositorio del proyecto. Para cambiarla, cambia esos archivos en su rama predeterminada.`;
+        return `Esta automatización viene de ${json2} y ${md} en el repositorio del proyecto. Para cambiarla, cambia esos archivos en su rama predeterminada.`;
       case "fr":
-        return `Cette automatisation vient de ${json} et ${md} dans le dépôt du projet. Pour la modifier, modifiez ces fichiers sur sa branche par défaut.`;
+        return `Cette automatisation vient de ${json2} et ${md} dans le dépôt du projet. Pour la modifier, modifiez ces fichiers sur sa branche par défaut.`;
       case "ja":
-        return `この自動化はプロジェクトのリポジトリにある ${json} と ${md} から来ています。変更するには、デフォルトブランチのこれらのファイルを変更してください。`;
+        return `この自動化はプロジェクトのリポジトリにある ${json2} と ${md} から来ています。変更するには、デフォルトブランチのこれらのファイルを変更してください。`;
       case "ko":
-        return `이 자동화는 프로젝트 저장소의 ${json} 및 ${md}에서 와요. 바꾸려면 기본 브랜치에서 이 파일들을 바꾸세요.`;
+        return `이 자동화는 프로젝트 저장소의 ${json2} 및 ${md}에서 와요. 바꾸려면 기본 브랜치에서 이 파일들을 바꾸세요.`;
       case "pt-BR":
-        return `Esta automação vem de ${json} e ${md} no repositório do projeto. Para alterá-la, altere esses arquivos no branch padrão.`;
+        return `Esta automação vem de ${json2} e ${md} no repositório do projeto. Para alterá-la, altere esses arquivos no branch padrão.`;
       case "ru":
-        return `Эта автоматизация задана файлами ${json} и ${md} в репозитории проекта. Чтобы изменить её, измените эти файлы в его основной ветке.`;
+        return `Эта автоматизация задана файлами ${json2} и ${md} в репозитории проекта. Чтобы изменить её, измените эти файлы в его основной ветке.`;
       case "vi":
-        return `Tự động hóa này đến từ ${json} và ${md} trong kho lưu trữ của dự án. Hãy sửa các tệp đó trên nhánh mặc định để thay đổi.`;
+        return `Tự động hóa này đến từ ${json2} và ${md} trong kho lưu trữ của dự án. Hãy sửa các tệp đó trên nhánh mặc định để thay đổi.`;
       case "zh-Hans":
-        return `此自动化来自项目仓库中的 ${json} 和 ${md}。请在默认分支上修改这些文件来更改它。`;
+        return `此自动化来自项目仓库中的 ${json2} 和 ${md}。请在默认分支上修改这些文件来更改它。`;
       case "zh-Hant":
-        return `此自動化來自專案儲存庫中的 ${json} 和 ${md}。請在預設分支上修改這些檔案來變更它。`;
+        return `此自動化來自專案儲存庫中的 ${json2} 和 ${md}。請在預設分支上修改這些檔案來變更它。`;
       case "en-XA":
-        return `[Ţĥîš áûţöɱáţîöñ çöɱéš ƒŕöɱ ${json} áñð ${md} îñ ţĥé þŕöĵéçţ'š ŕéþöšîţöŕý. Çĥáñĝé ţĥöšé ƒîļéš öñ îţš ðéƒáûļţ ƀŕáñçĥ ţö çĥáñĝé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥîš áûţöɱáţîöñ çöɱéš ƒŕöɱ ${json2} áñð ${md} îñ ţĥé þŕöĵéçţ'š ŕéþöšîţöŕý. Çĥáñĝé ţĥöšé ƒîļéš öñ îţš ðéƒáûļţ ƀŕáñçĥ ţö çĥáñĝé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮This automation comes from ‬${json}‮ and ‬${md}‮ in the project's repository. Change those files on its default branch to change it.‬`;
+        return `‮This automation comes from ‬${json2}‮ and ‬${md}‮ in the project's repository. Change those files on its default branch to change it.‬`;
     }
-    return `This automation comes from ${json} and ${md} in the project's repository. Change those files on its default branch to change it.`;
+    return `This automation comes from ${json2} and ${md} in the project's repository. Change those files on its default branch to change it.`;
   }
   function projectFilesSettingAppValue() {
     switch (currentLanguage()) {
@@ -85581,37 +92748,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return `Settings file change waiting`;
   }
   function projectFilesSetup(input2) {
-    const json = input2.json;
+    const json2 = input2.json;
     const md = input2.md;
     switch (currentLanguage()) {
       case "ar":
-        return `تأتي هذه الأتمتة من ملفات المستودع. لتغيير اسمها أو أوقاتها أو موجّهها، غيّر ${json} و${md} في الفرع الافتراضي.`;
+        return `تأتي هذه الأتمتة من ملفات المستودع. لتغيير اسمها أو أوقاتها أو موجّهها، غيّر ${json2} و${md} في الفرع الافتراضي.`;
       case "de":
-        return `Diese Automatisierung stammt aus den Dateien des Repositorys. Um Namen, Zeiten oder Prompt zu ändern, ändere ${json} und ${md} auf dem Standardbranch.`;
+        return `Diese Automatisierung stammt aus den Dateien des Repositorys. Um Namen, Zeiten oder Prompt zu ändern, ändere ${json2} und ${md} auf dem Standardbranch.`;
       case "es":
-        return `Esta automatización viene de los archivos del repositorio. Para cambiar su nombre, horarios o instrucción, cambia ${json} y ${md} en la rama predeterminada.`;
+        return `Esta automatización viene de los archivos del repositorio. Para cambiar su nombre, horarios o instrucción, cambia ${json2} y ${md} en la rama predeterminada.`;
       case "fr":
-        return `Cette automatisation vient des fichiers du dépôt. Pour modifier son nom, ses horaires ou sa consigne, modifiez ${json} et ${md} sur la branche par défaut.`;
+        return `Cette automatisation vient des fichiers du dépôt. Pour modifier son nom, ses horaires ou sa consigne, modifiez ${json2} et ${md} sur la branche par défaut.`;
       case "ja":
-        return `この自動化はリポジトリのファイルから来ています。名前、時刻、プロンプトを変更するには、デフォルトブランチの ${json} と ${md} を変更してください。`;
+        return `この自動化はリポジトリのファイルから来ています。名前、時刻、プロンプトを変更するには、デフォルトブランチの ${json2} と ${md} を変更してください。`;
       case "ko":
-        return `이 자동화는 저장소의 파일에서 와요. 이름, 시간, 프롬프트를 바꾸려면 기본 브랜치에서 ${json} 및 ${md}을(를) 바꾸세요.`;
+        return `이 자동화는 저장소의 파일에서 와요. 이름, 시간, 프롬프트를 바꾸려면 기본 브랜치에서 ${json2} 및 ${md}을(를) 바꾸세요.`;
       case "pt-BR":
-        return `Esta automação vem dos arquivos do repositório. Para alterar o nome, os horários ou o prompt, altere ${json} e ${md} no branch padrão.`;
+        return `Esta automação vem dos arquivos do repositório. Para alterar o nome, os horários ou o prompt, altere ${json2} e ${md} no branch padrão.`;
       case "ru":
-        return `Эта автоматизация взята из файлов репозитория. Чтобы изменить её название, время запуска или сообщение, измените ${json} и ${md} в основной ветке.`;
+        return `Эта автоматизация взята из файлов репозитория. Чтобы изменить её название, время запуска или сообщение, измените ${json2} и ${md} в основной ветке.`;
       case "vi":
-        return `Tự động hóa này đến từ các tệp của kho lưu trữ. Để đổi tên, thời gian hoặc yêu cầu, hãy sửa ${json} và ${md} trên nhánh mặc định.`;
+        return `Tự động hóa này đến từ các tệp của kho lưu trữ. Để đổi tên, thời gian hoặc yêu cầu, hãy sửa ${json2} và ${md} trên nhánh mặc định.`;
       case "zh-Hans":
-        return `此自动化来自仓库的文件。要更改其名称、时间或提示词，请在默认分支上修改 ${json} 和 ${md}。`;
+        return `此自动化来自仓库的文件。要更改其名称、时间或提示词，请在默认分支上修改 ${json2} 和 ${md}。`;
       case "zh-Hant":
-        return `此自動化來自儲存庫的檔案。若要變更它的名稱、時間或提示詞，請在預設分支上修改 ${json} 和 ${md}。`;
+        return `此自動化來自儲存庫的檔案。若要變更它的名稱、時間或提示詞，請在預設分支上修改 ${json2} 和 ${md}。`;
       case "en-XA":
-        return `[Ţĥîš áûţöɱáţîöñ çöɱéš ƒŕöɱ ţĥé ŕéþöšîţöŕý'š ƒîļéš. Ţö çĥáñĝé îţš ñáɱé, ţîɱéš öŕ þŕöɱþţ, çĥáñĝé ${json} áñð ${md} öñ ţĥé ðéƒáûļţ ƀŕáñçĥ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥîš áûţöɱáţîöñ çöɱéš ƒŕöɱ ţĥé ŕéþöšîţöŕý'š ƒîļéš. Ţö çĥáñĝé îţš ñáɱé, ţîɱéš öŕ þŕöɱþţ, çĥáñĝé ${json2} áñð ${md} öñ ţĥé ðéƒáûļţ ƀŕáñçĥ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮This automation comes from the repository's files. To change its name, times or prompt, change ‬${json}‮ and ‬${md}‮ on the default branch.‬`;
+        return `‮This automation comes from the repository's files. To change its name, times or prompt, change ‬${json2}‮ and ‬${md}‮ on the default branch.‬`;
     }
-    return `This automation comes from the repository's files. To change its name, times or prompt, change ${json} and ${md} on the default branch.`;
+    return `This automation comes from the repository's files. To change its name, times or prompt, change ${json2} and ${md} on the default branch.`;
   }
   function projectFilesSource(input2) {
     const commit = input2.commit;
@@ -87427,6 +94594,427 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Move ${repositories} into a project of its own?`;
   }
+  function projectsPickerAll() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل المشاريع`;
+      case "de":
+        return `Alle Projekte`;
+      case "es":
+        return `Todos los proyectos`;
+      case "fr":
+        return `Tous les projets`;
+      case "ja":
+        return `すべてのプロジェクト`;
+      case "ko":
+        return `모든 프로젝트`;
+      case "pt-BR":
+        return `Todos os projetos`;
+      case "ru":
+        return `Все проекты`;
+      case "vi":
+        return `Tất cả dự án`;
+      case "zh-Hans":
+        return `所有项目`;
+      case "zh-Hant":
+        return `所有專案`;
+      case "en-XA":
+        return `[Åļļ þŕöĵéçţš ~~~~]`;
+      case "ar-XB":
+        return `‮All projects‬`;
+    }
+    return `All projects`;
+  }
+  function projectsPickerCancel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء`;
+      case "de":
+        return `Abbrechen`;
+      case "es":
+        return `Cancelar`;
+      case "fr":
+        return `Annuler`;
+      case "ja":
+        return `キャンセル`;
+      case "ko":
+        return `취소`;
+      case "pt-BR":
+        return `Cancelar`;
+      case "ru":
+        return `Отменить`;
+      case "vi":
+        return `Hủy`;
+      case "zh-Hans":
+        return `取消`;
+      case "zh-Hant":
+        return `取消`;
+      case "en-XA":
+        return `[Çáñçéļ ~~]`;
+      case "ar-XB":
+        return `‮Cancel‬`;
+    }
+    return `Cancel`;
+  }
+  function projectsPickerClear() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسح`;
+      case "de":
+        return `Leeren`;
+      case "es":
+        return `Borrar`;
+      case "fr":
+        return `Effacer`;
+      case "ja":
+        return `クリア`;
+      case "ko":
+        return `지우기`;
+      case "pt-BR":
+        return `Limpar`;
+      case "ru":
+        return `Очистить`;
+      case "vi":
+        return `Xóa chọn`;
+      case "zh-Hans":
+        return `清除`;
+      case "zh-Hant":
+        return `清除`;
+      case "en-XA":
+        return `[Çļéáŕ ~~]`;
+      case "ar-XB":
+        return `‮Clear‬`;
+    }
+    return `Clear`;
+  }
+  function projectsPickerCount(input2) {
+    const count = formatNumber(input2.count);
+    const total = input2.total;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} من ${total} مختارة`;
+          case "one":
+            return `${count} من ${total} مختار`;
+          case "two":
+            return `${count} من ${total} مختاران`;
+          case "few":
+            return `${count} من ${total} مختارة`;
+          case "many":
+            return `${count} من ${total} مختارًا`;
+          default:
+            return `${count} من ${total} مختارة`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} von ${total} ausgewählt`;
+          default:
+            return `${count} von ${total} ausgewählt`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} de ${total} elegido`;
+          case "many":
+            return `${count} de ${total} elegidos`;
+          default:
+            return `${count} de ${total} elegidos`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} sur ${total} choisi`;
+          case "many":
+            return `${count} sur ${total} choisis`;
+          default:
+            return `${count} sur ${total} choisis`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${total} 件中 ${count} 件を選択`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${total}개 중 ${count}개 선택`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} de ${total} escolhido`;
+          case "many":
+            return `${count} de ${total} escolhidos`;
+          default:
+            return `${count} de ${total} escolhidos`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Выбран ${count} из ${total}`;
+          case "few":
+            return `Выбрано ${count} из ${total}`;
+          case "many":
+            return `Выбрано ${count} из ${total}`;
+          default:
+            return `Выбрано ${count} из ${total}`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Đã chọn ${count}/${total}`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `已选 ${count}/${total}`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `已選 ${count}/${total}`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} öƒ ${total} šéļéçţéð ~~~~~]`;
+          default:
+            return `[${count} öƒ ${total} šéļéçţéð ~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ of ‬${total}‮ selected‬`;
+          default:
+            return `${count}‮ of ‬${total}‮ selected‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} of ${total} selected`;
+      default:
+        return `${count} of ${total} selected`;
+    }
+  }
+  function projectsPickerList() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشاريع`;
+      case "de":
+        return `Projekte`;
+      case "es":
+        return `Proyectos`;
+      case "fr":
+        return `Projets`;
+      case "ja":
+        return `プロジェクト`;
+      case "ko":
+        return `프로젝트`;
+      case "pt-BR":
+        return `Projetos`;
+      case "ru":
+        return `Проекты`;
+      case "vi":
+        return `Dự án`;
+      case "zh-Hans":
+        return `项目`;
+      case "zh-Hant":
+        return `專案`;
+      case "en-XA":
+        return `[Þŕöĵéçţš ~~~]`;
+      case "ar-XB":
+        return `‮Projects‬`;
+    }
+    return `Projects`;
+  }
+  function projectsPickerNoMatch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يطابق أي مشروع`;
+      case "de":
+        return `Kein Projekt passt`;
+      case "es":
+        return `Ningún proyecto coincide`;
+      case "fr":
+        return `Aucun projet ne correspond`;
+      case "ja":
+        return `一致するプロジェクトはありません`;
+      case "ko":
+        return `일치하는 프로젝트가 없어요`;
+      case "pt-BR":
+        return `Nenhum projeto corresponde`;
+      case "ru":
+        return `Нет подходящих проектов`;
+      case "vi":
+        return `Không có dự án nào khớp`;
+      case "zh-Hans":
+        return `没有匹配的项目`;
+      case "zh-Hant":
+        return `沒有相符的專案`;
+      case "en-XA":
+        return `[Ñö þŕöĵéçţ ɱáţçĥéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮No project matches‬`;
+    }
+    return `No project matches`;
+  }
+  function projectsPickerNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختر مشروعًا واحدًا على الأقل`;
+      case "de":
+        return `Mindestens ein Projekt auswählen`;
+      case "es":
+        return `Elige al menos un proyecto`;
+      case "fr":
+        return `Choisissez au moins un projet`;
+      case "ja":
+        return `プロジェクトを 1 つ以上選んでください`;
+      case "ko":
+        return `프로젝트를 하나 이상 고르세요`;
+      case "pt-BR":
+        return `Escolha pelo menos um projeto`;
+      case "ru":
+        return `Выберите хотя бы один проект`;
+      case "vi":
+        return `Chọn ít nhất một dự án`;
+      case "zh-Hans":
+        return `至少选择一个项目`;
+      case "zh-Hant":
+        return `至少選擇一個專案`;
+      case "en-XA":
+        return `[Çĥööšé áţ ļéášţ öñé þŕöĵéçţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Choose at least one project‬`;
+    }
+    return `Choose at least one project`;
+  }
+  function projectsPickerSave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ`;
+      case "de":
+        return `Speichern`;
+      case "es":
+        return `Guardar`;
+      case "fr":
+        return `Enregistrer`;
+      case "ja":
+        return `保存`;
+      case "ko":
+        return `저장`;
+      case "pt-BR":
+        return `Salvar`;
+      case "ru":
+        return `Сохранить`;
+      case "vi":
+        return `Lưu`;
+      case "zh-Hans":
+        return `保存`;
+      case "zh-Hant":
+        return `儲存`;
+      case "en-XA":
+        return `[Šáṽé ~~]`;
+      case "ar-XB":
+        return `‮Save‬`;
+    }
+    return `Save`;
+  }
+  function projectsPickerSearch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث بالاسم أو المفتاح`;
+      case "de":
+        return `Nach Name oder Schlüssel suchen`;
+      case "es":
+        return `Buscar por nombre o clave`;
+      case "fr":
+        return `Chercher par nom ou clé`;
+      case "ja":
+        return `名前またはキーで検索`;
+      case "ko":
+        return `이름이나 키로 검색`;
+      case "pt-BR":
+        return `Buscar por nome ou chave`;
+      case "ru":
+        return `Искать по названию или ключу`;
+      case "vi":
+        return `Tìm theo tên hoặc mã`;
+      case "zh-Hans":
+        return `按名称或键搜索`;
+      case "zh-Hant":
+        return `依名稱或鍵搜尋`;
+      case "en-XA":
+        return `[Šéáŕçĥ ƀý ñáɱé öŕ ķéý ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Search by name or key‬`;
+    }
+    return `Search by name or key`;
+  }
+  function projectsPickerSelectShown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختيار كل المعروض`;
+      case "de":
+        return `Alle angezeigten auswählen`;
+      case "es":
+        return `Elegir todos los mostrados`;
+      case "fr":
+        return `Choisir tous ceux affichés`;
+      case "ja":
+        return `表示中をすべて選択`;
+      case "ko":
+        return `보이는 항목 모두 선택`;
+      case "pt-BR":
+        return `Escolher todos os mostrados`;
+      case "ru":
+        return `Выбрать все показанные`;
+      case "vi":
+        return `Chọn tất cả đang hiện`;
+      case "zh-Hans":
+        return `全选显示的项目`;
+      case "zh-Hant":
+        return `全選顯示的專案`;
+      case "en-XA":
+        return `[Šéļéçţ áļļ šĥöŵñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Select all shown‬`;
+    }
+    return `Select all shown`;
+  }
+  function projectsPickerSelected() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشاريع مختارة`;
+      case "de":
+        return `Ausgewählte Projekte`;
+      case "es":
+        return `Proyectos elegidos`;
+      case "fr":
+        return `Projets choisis`;
+      case "ja":
+        return `選んだプロジェクト`;
+      case "ko":
+        return `선택한 프로젝트`;
+      case "pt-BR":
+        return `Projetos escolhidos`;
+      case "ru":
+        return `Выбранные проекты`;
+      case "vi":
+        return `Dự án đã chọn`;
+      case "zh-Hans":
+        return `选定的项目`;
+      case "zh-Hant":
+        return `選定的專案`;
+      case "en-XA":
+        return `[Šéļéçţéð þŕöĵéçţš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Selected projects‬`;
+    }
+    return `Selected projects`;
+  }
   function projectsSetupBatchAdd() {
     switch (currentLanguage()) {
       case "ar":
@@ -88045,6 +95633,148 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${work}‮ in a new project?‬`;
     }
     return `${work} in a new project?`;
+  }
+  function projectsTagCount(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} مشروع`;
+          case "one":
+            return `مشروع واحد`;
+          case "two":
+            return `مشروعان`;
+          case "few":
+            return `${count} مشاريع`;
+          case "many":
+            return `${count} مشروعًا`;
+          default:
+            return `${count} مشروع`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Projekt`;
+          default:
+            return `${count} Projekte`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} proyecto`;
+          case "many":
+            return `${count} de proyectos`;
+          default:
+            return `${count} proyectos`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} projet`;
+          case "many":
+            return `${count} de projets`;
+          default:
+            return `${count} projets`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 件のプロジェクト`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `프로젝트 ${count}개`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} projeto`;
+          case "many":
+            return `${count} de projetos`;
+          default:
+            return `${count} projetos`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} проект`;
+          case "few":
+            return `${count} проекта`;
+          case "many":
+            return `${count} проектов`;
+          default:
+            return `${count} проекта`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} dự án`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 个项目`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 個專案`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} þŕöĵéçţ ~~~]`;
+          default:
+            return `[${count} þŕöĵéçţš ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ project‬`;
+          default:
+            return `${count}‮ projects‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} project`;
+      default:
+        return `${count} projects`;
+    }
+  }
+  function projectsTagTitle(input2) {
+    const projects = input2.projects;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تظهر فقط في ${projects}`;
+      case "de":
+        return `Nur in ${projects} angezeigt`;
+      case "es":
+        return `Solo se muestra en ${projects}`;
+      case "fr":
+        return `Affiché seulement dans ${projects}`;
+      case "ja":
+        return `${projects} でのみ表示`;
+      case "ko":
+        return `${projects}에서만 표시`;
+      case "pt-BR":
+        return `Mostrado só em ${projects}`;
+      case "ru":
+        return `Показывается только в проектах: ${projects}`;
+      case "vi":
+        return `Chỉ hiện trong ${projects}`;
+      case "zh-Hans":
+        return `仅在 ${projects} 中显示`;
+      case "zh-Hant":
+        return `僅在 ${projects} 中顯示`;
+      case "en-XA":
+        return `[Šĥöŵñ öñļý îñ ${projects} ~~~~~]`;
+      case "ar-XB":
+        return `‮Shown only in ‬${projects}`;
+    }
+    return `Shown only in ${projects}`;
   }
   function projectsWorkingBranchMissing(input2) {
     const branch = input2.branch;
@@ -90721,6 +98451,603 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `As a batched pull request with your other approved changes`;
   }
+  function recordModelMenuAuto() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تلقائي`;
+      case "de":
+        return `Auto`;
+      case "es":
+        return `Auto`;
+      case "fr":
+        return `Auto`;
+      case "ja":
+        return `自動`;
+      case "ko":
+        return `자동`;
+      case "pt-BR":
+        return `Auto`;
+      case "ru":
+        return `Авто`;
+      case "vi":
+        return `Tự động`;
+      case "zh-Hans":
+        return `自动`;
+      case "zh-Hant":
+        return `自動`;
+      case "en-XA":
+        return `[Åûţö ~~]`;
+      case "ar-XB":
+        return `‮Auto‬`;
+    }
+    return `Auto`;
+  }
+  function recordModelMenuAutoNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع أي نموذج في هذا المستوى تولي هذه المهمة الآن`;
+      case "de":
+        return `Kein Modell dieser Stufe kann diese Aufgabe gerade übernehmen`;
+      case "es":
+        return `Ningún modelo de este nivel puede tomar esta tarea ahora`;
+      case "fr":
+        return `Aucun modèle de ce niveau ne peut prendre cette tâche pour l’instant`;
+      case "ja":
+        return `このレベルのモデルは今このタスクを引き受けられません`;
+      case "ko":
+        return `이 수준의 모델 중 지금 이 작업을 맡을 수 있는 모델이 없습니다`;
+      case "pt-BR":
+        return `Nenhum modelo deste nível pode assumir esta tarefa agora`;
+      case "ru":
+        return `Ни одна модель этого уровня сейчас не может взять эту задачу`;
+      case "vi":
+        return `Không mô hình nào ở mức này nhận được tác vụ này lúc này`;
+      case "zh-Hans":
+        return `此级别没有模型现在能接手这个任务`;
+      case "zh-Hant":
+        return `這個等級沒有模型現在能接手這項任務`;
+      case "en-XA":
+        return `[Ñö ɱöðéļ áţ ţĥîš ļéṽéļ çáñ ţáķé ţĥîš ţášķ ñöŵ ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No model at this level can take this task now‬`;
+    }
+    return `No model at this level can take this task now`;
+  }
+  function recordModelMenuAutoPick(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختيار التطبيق: ${model}`;
+      case "de":
+        return `Die Wahl der App: ${model}`;
+      case "es":
+        return `La elección de la app: ${model}`;
+      case "fr":
+        return `Le choix de l’app : ${model}`;
+      case "ja":
+        return `アプリの選択: ${model}`;
+      case "ko":
+        return `앱의 선택: ${model}`;
+      case "pt-BR":
+        return `A escolha do app: ${model}`;
+      case "ru":
+        return `Выбор приложения: ${model}`;
+      case "vi":
+        return `Lựa chọn của ứng dụng: ${model}`;
+      case "zh-Hans":
+        return `应用的选择：${model}`;
+      case "zh-Hant":
+        return `App 的選擇：${model}`;
+      case "en-XA":
+        return `[Ţĥé áþþ'š þîçķ: ${model} ~~~~~~]`;
+      case "ar-XB":
+        return `‮The app's pick: ‬${model}`;
+    }
+    return `The app's pick: ${model}`;
+  }
+  function recordModelMenuLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبديل النموذج`;
+      case "de":
+        return `Modell wechseln`;
+      case "es":
+        return `Cambiar el modelo`;
+      case "fr":
+        return `Changer de modèle`;
+      case "ja":
+        return `モデルを切り替える`;
+      case "ko":
+        return `모델 전환`;
+      case "pt-BR":
+        return `Trocar o modelo`;
+      case "ru":
+        return `Сменить модель`;
+      case "vi":
+        return `Chuyển mô hình`;
+      case "zh-Hans":
+        return `切换模型`;
+      case "zh-Hant":
+        return `切換模型`;
+      case "en-XA":
+        return `[Šŵîţçĥ ţĥé ɱöðéļ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Switch the model‬`;
+    }
+    return `Switch the model`;
+  }
+  function recordModelMenuLevel(input2) {
+    const level = input2.level;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نماذج ${level}`;
+      case "de":
+        return `${level}-Modelle`;
+      case "es":
+        return `Modelos ${level}`;
+      case "fr":
+        return `Modèles ${level}`;
+      case "ja":
+        return `${level}のモデル`;
+      case "ko":
+        return `${level} 모델`;
+      case "pt-BR":
+        return `Modelos ${level}`;
+      case "ru":
+        return `Модели уровня ${level}`;
+      case "vi":
+        return `Mô hình ${level}`;
+      case "zh-Hans":
+        return `${level}模型`;
+      case "zh-Hant":
+        return `${level}模型`;
+      case "en-XA":
+        return `[${level} ɱöðéļš ~~~]`;
+      case "ar-XB":
+        return `${level}‮ models‬`;
+    }
+    return `${level} models`;
+  }
+  function recordModelMenuMissContext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `موجز هذه المهمة لا يتسع في نافذة سياقه`;
+      case "de":
+        return `Das Briefing dieser Aufgabe passt nicht in sein Kontextfenster`;
+      case "es":
+        return `El brief de esta tarea no cabe en su ventana de contexto`;
+      case "fr":
+        return `Le brief de cette tâche ne tient pas dans sa fenêtre de contexte`;
+      case "ja":
+        return `このタスクのブリーフがコンテキストウィンドウに収まりません`;
+      case "ko":
+        return `이 작업의 브리프가 컨텍스트 창에 맞지 않습니다`;
+      case "pt-BR":
+        return `O briefing desta tarefa não cabe na janela de contexto dele`;
+      case "ru":
+        return `Бриф этой задачи не помещается в её контекстное окно`;
+      case "vi":
+        return `Bản tóm tắt của tác vụ này không vừa cửa sổ ngữ cảnh của nó`;
+      case "zh-Hans":
+        return `这个任务的简报超出了它的上下文窗口`;
+      case "zh-Hant":
+        return `這項任務的簡報超出它的上下文視窗`;
+      case "en-XA":
+        return `[Ţĥîš ţášķ'š ƀŕîéƒ ðöéš ñöţ ƒîţ îţš çöñţéẋţ ŵîñðöŵ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This task's brief does not fit its context window‬`;
+    }
+    return `This task's brief does not fit its context window`;
+  }
+  function recordModelMenuMissKept() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعداداتك تُبقيه بعيدًا عن هذه المهمة`;
+      case "de":
+        return `Deine Einstellungen halten es von dieser Aufgabe fern`;
+      case "es":
+        return `Tus ajustes lo dejan fuera de esta tarea`;
+      case "fr":
+        return `Vos réglages le tiennent à l’écart de cette tâche`;
+      case "ja":
+        return `設定によりこのタスクには使われません`;
+      case "ko":
+        return `설정 때문에 이 작업에는 쓰이지 않습니다`;
+      case "pt-BR":
+        return `Seus ajustes o deixam fora desta tarefa`;
+      case "ru":
+        return `Ваши настройки не допускают её к этой задаче`;
+      case "vi":
+        return `Cài đặt của bạn không cho nó nhận tác vụ này`;
+      case "zh-Hans":
+        return `你的设置让它不用于这个任务`;
+      case "zh-Hant":
+        return `你的設定讓它不用於這項任務`;
+      case "en-XA":
+        return `[Ýöûŕ šéţţîñĝš ķééþ îţ öƒƒ ţĥîš ţášķ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your settings keep it off this task‬`;
+    }
+    return `Your settings keep it off this task`;
+  }
+  function recordModelMenuMissPictures() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع قراءة الصور في موجز هذه المهمة`;
+      case "de":
+        return `Kann die Bilder im Briefing dieser Aufgabe nicht lesen`;
+      case "es":
+        return `No puede leer las imágenes del brief de esta tarea`;
+      case "fr":
+        return `Ne peut pas lire les images du brief de cette tâche`;
+      case "ja":
+        return `このタスクのブリーフの画像を読めません`;
+      case "ko":
+        return `이 작업 브리프의 그림을 읽을 수 없습니다`;
+      case "pt-BR":
+        return `Não consegue ler as imagens do briefing desta tarefa`;
+      case "ru":
+        return `Не может прочитать изображения в брифе этой задачи`;
+      case "vi":
+        return `Không đọc được ảnh trong bản tóm tắt của tác vụ này`;
+      case "zh-Hans":
+        return `无法读取这个任务简报中的图片`;
+      case "zh-Hant":
+        return `無法讀取這項任務簡報中的圖片`;
+      case "en-XA":
+        return `[Çáññöţ ŕéáð ţĥé þîçţûŕéš îñ ţĥîš ţášķ'š ƀŕîéƒ ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot read the pictures in this task's brief‬`;
+    }
+    return `Cannot read the pictures in this task's brief`;
+  }
+  function recordModelMenuMissProvider() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مزوّده غير متاح`;
+      case "de":
+        return `Sein Anbieter wird nicht angeboten`;
+      case "es":
+        return `Su proveedor no se ofrece`;
+      case "fr":
+        return `Son fournisseur n’est pas proposé`;
+      case "ja":
+        return `プロバイダーが提供されていません`;
+      case "ko":
+        return `제공자가 제공되지 않습니다`;
+      case "pt-BR":
+        return `O provedor dele não é oferecido`;
+      case "ru":
+        return `Её провайдер не предлагается`;
+      case "vi":
+        return `Nhà cung cấp của nó không được hỗ trợ`;
+      case "zh-Hans":
+        return `它的提供方未开放`;
+      case "zh-Hant":
+        return `它的供應商未開放`;
+      case "en-XA":
+        return `[Îţš þŕöṽîðéŕ îš ñöţ öƒƒéŕéð ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its provider is not offered‬`;
+    }
+    return `Its provider is not offered`;
+  }
+  function recordModelMenuMissSpent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نفدت حصته`;
+      case "de":
+        return `Sein Kontingent ist aufgebraucht`;
+      case "es":
+        return `Su cuota está agotada`;
+      case "fr":
+        return `Son quota est épuisé`;
+      case "ja":
+        return `利用枠を使い切りました`;
+      case "ko":
+        return `사용 한도를 다 썼습니다`;
+      case "pt-BR":
+        return `A cota dele acabou`;
+      case "ru":
+        return `Её лимит исчерпан`;
+      case "vi":
+        return `Hạn mức của nó đã dùng hết`;
+      case "zh-Hans":
+        return `它的额度已用完`;
+      case "zh-Hant":
+        return `它的額度已用完`;
+      case "en-XA":
+        return `[Îţš áļļöŵáñçé îš ûšéð ûþ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its allowance is used up‬`;
+    }
+    return `Its allowance is used up`;
+  }
+  function recordModelMenuMissUnplaced() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير موضوع في أي مستوى في الإعدادات`;
+      case "de":
+        return `In den Einstellungen keiner Stufe zugeordnet`;
+      case "es":
+        return `Sin nivel asignado en Configuración`;
+      case "fr":
+        return `Placé à aucun niveau dans les Réglages`;
+      case "ja":
+        return `設定でどのレベルにも置かれていません`;
+      case "ko":
+        return `설정에서 어떤 수준에도 놓이지 않았습니다`;
+      case "pt-BR":
+        return `Sem nível nos Ajustes`;
+      case "ru":
+        return `Не назначена ни на один уровень в Настройках`;
+      case "vi":
+        return `Chưa được xếp vào mức nào trong Cài đặt`;
+      case "zh-Hans":
+        return `未在设置中放入任何级别`;
+      case "zh-Hant":
+        return `未在設定中放入任何等級`;
+      case "en-XA":
+        return `[Ñöţ þļáçéð áţ á ļéṽéļ îñ Šéţţîñĝš ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not placed at a level in Settings‬`;
+    }
+    return `Not placed at a level in Settings`;
+  }
+  function recordModelMenuMissUnserved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد تسجيل دخول يخدمه حيث تعمل هذه المهمة`;
+      case "de":
+        return `Keine Anmeldung bedient es dort, wo diese Aufgabe läuft`;
+      case "es":
+        return `Ningún inicio de sesión lo ofrece donde corre esta tarea`;
+      case "fr":
+        return `Aucune connexion ne le sert là où cette tâche tourne`;
+      case "ja":
+        return `このタスクが動く場所で提供するサインインがありません`;
+      case "ko":
+        return `이 작업이 실행되는 곳에서 제공하는 로그인이 없습니다`;
+      case "pt-BR":
+        return `Nenhum login o oferece onde esta tarefa roda`;
+      case "ru":
+        return `Ни один вход не обслуживает её там, где выполняется задача`;
+      case "vi":
+        return `Không có đăng nhập nào phục vụ nó nơi tác vụ này chạy`;
+      case "zh-Hans":
+        return `在这个任务运行的地方没有登录提供它`;
+      case "zh-Hant":
+        return `在這項任務執行的地方沒有登入提供它`;
+      case "en-XA":
+        return `[Ñö šîĝñ-îñ šéŕṽéš îţ ŵĥéŕé ţĥîš ţášķ ŕûñš ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No sign-in serves it where this task runs‬`;
+    }
+    return `No sign-in serves it where this task runs`;
+  }
+  function recordModelMenuReading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ قراءة النماذج`;
+      case "de":
+        return `Modelle werden gelesen`;
+      case "es":
+        return `Leyendo los modelos`;
+      case "fr":
+        return `Lecture des modèles`;
+      case "ja":
+        return `モデルを読み込み中`;
+      case "ko":
+        return `모델을 읽는 중`;
+      case "pt-BR":
+        return `Lendo os modelos`;
+      case "ru":
+        return `Чтение моделей`;
+      case "vi":
+        return `Đang đọc các mô hình`;
+      case "zh-Hans":
+        return `正在读取模型`;
+      case "zh-Hant":
+        return `正在讀取模型`;
+      case "en-XA":
+        return `[Ŕéáðîñĝ ţĥé ɱöðéļš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Reading the models‬`;
+    }
+    return `Reading the models`;
+  }
+  function recordModelMenuRunning() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قيد التشغيل`;
+      case "de":
+        return `Läuft`;
+      case "es":
+        return `En uso`;
+      case "fr":
+        return `En cours`;
+      case "ja":
+        return `実行中`;
+      case "ko":
+        return `실행 중`;
+      case "pt-BR":
+        return `Em uso`;
+      case "ru":
+        return `Работает`;
+      case "vi":
+        return `Đang chạy`;
+      case "zh-Hans":
+        return `运行中`;
+      case "zh-Hant":
+        return `執行中`;
+      case "en-XA":
+        return `[Ŕûññîñĝ ~~~]`;
+      case "ar-XB":
+        return `‮Running‬`;
+    }
+    return `Running`;
+  }
+  function recordModelMenuTierWaiting(input2) {
+    const running = input2.running;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصعوبة ${running}، التبديل إلى ${to} عند انتهاء هذا الدور`;
+      case "de":
+        return `Schwierigkeit ${running}, Wechsel zu ${to}, sobald dieser Durchgang endet`;
+      case "es":
+        return `Dificultad ${running}, cambio a ${to} al terminar este turno`;
+      case "fr":
+        return `Difficulté ${running}, passage à ${to} à la fin de ce tour`;
+      case "ja":
+        return `難易度 ${running}、このターンが終わったら ${to} に切り替え`;
+      case "ko":
+        return `난이도 ${running}, 이 차례가 끝나면 ${to}(으)로 전환`;
+      case "pt-BR":
+        return `Dificuldade ${running}, trocando para ${to} quando este turno terminar`;
+      case "ru":
+        return `Сложность ${running}, смена на ${to}, когда закончится этот ход`;
+      case "vi":
+        return `Độ khó ${running}, chuyển sang ${to} khi lượt này kết thúc`;
+      case "zh-Hans":
+        return `难度 ${running}，这一轮结束后切换到 ${to}`;
+      case "zh-Hant":
+        return `難度 ${running}，這一輪結束後切換到 ${to}`;
+      case "en-XA":
+        return `[Ðîƒƒîçûļţý ${running}, šŵîţçĥîñĝ ţö ${to} ŵĥéñ ţĥîš ţûŕñ éñðš ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Difficulty ‬${running}‮, switching to ‬${to}‮ when this turn ends‬`;
+    }
+    return `Difficulty ${running}, switching to ${to} when this turn ends`;
+  }
+  function recordModelMenuTrigger(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `النموذج ${model}. التبديل إلى نموذج آخر`;
+      case "de":
+        return `Modell ${model}. Zu einem anderen Modell wechseln`;
+      case "es":
+        return `Modelo ${model}. Cambiar a otro modelo`;
+      case "fr":
+        return `Modèle ${model}. Passer à un autre modèle`;
+      case "ja":
+        return `モデル ${model}。別のモデルに切り替える`;
+      case "ko":
+        return `모델 ${model}. 다른 모델로 전환`;
+      case "pt-BR":
+        return `Modelo ${model}. Trocar para outro modelo`;
+      case "ru":
+        return `Модель ${model}. Сменить на другую модель`;
+      case "vi":
+        return `Mô hình ${model}. Chuyển sang mô hình khác`;
+      case "zh-Hans":
+        return `模型 ${model}。切换到另一个模型`;
+      case "zh-Hant":
+        return `模型 ${model}。切換到另一個模型`;
+      case "en-XA":
+        return `[Ṁöðéļ ${model}. Šŵîţçĥ ţö áñöţĥéŕ ɱöðéļ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Model ‬${model}‮. Switch to another model‬`;
+    }
+    return `Model ${model}. Switch to another model`;
+  }
+  function recordModelMenuTriggerSwitching(input2) {
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `النموذج: جارٍ التبديل إلى ${to} الآن`;
+      case "de":
+        return `Modell: Wechsel zu ${to} jetzt`;
+      case "es":
+        return `Modelo: cambiando a ${to} ahora`;
+      case "fr":
+        return `Modèle : passage à ${to} maintenant`;
+      case "ja":
+        return `モデル: 今 ${to} に切り替え中`;
+      case "ko":
+        return `모델: 지금 ${to}(으)로 전환 중`;
+      case "pt-BR":
+        return `Modelo: trocando para ${to} agora`;
+      case "ru":
+        return `Модель: смена на ${to} сейчас`;
+      case "vi":
+        return `Mô hình: đang chuyển sang ${to}`;
+      case "zh-Hans":
+        return `模型：正在切换到 ${to}`;
+      case "zh-Hant":
+        return `模型：正在切換到 ${to}`;
+      case "en-XA":
+        return `[Ṁöðéļ: šŵîţçĥîñĝ ţö ${to} ñöŵ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Model: switching to ‬${to}‮ now‬`;
+    }
+    return `Model: switching to ${to} now`;
+  }
+  function recordModelMenuTriggerWaiting(input2) {
+    const running = input2.running;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `النموذج ${running}، التبديل إلى ${to} عند انتهاء هذا الدور. التبديل إلى نموذج آخر`;
+      case "de":
+        return `Modell ${running}, Wechsel zu ${to}, sobald dieser Durchgang endet. Zu einem anderen Modell wechseln`;
+      case "es":
+        return `Modelo ${running}, cambio a ${to} al terminar este turno. Cambiar a otro modelo`;
+      case "fr":
+        return `Modèle ${running}, passage à ${to} à la fin de ce tour. Passer à un autre modèle`;
+      case "ja":
+        return `モデル ${running}、このターンが終わったら ${to} に切り替え。別のモデルに切り替える`;
+      case "ko":
+        return `모델 ${running}, 이 차례가 끝나면 ${to}(으)로 전환. 다른 모델로 전환`;
+      case "pt-BR":
+        return `Modelo ${running}, trocando para ${to} quando este turno terminar. Trocar para outro modelo`;
+      case "ru":
+        return `Модель ${running}, смена на ${to}, когда закончится этот ход. Сменить на другую модель`;
+      case "vi":
+        return `Mô hình ${running}, chuyển sang ${to} khi lượt này kết thúc. Chuyển sang mô hình khác`;
+      case "zh-Hans":
+        return `模型 ${running}，这一轮结束后切换到 ${to}。切换到另一个模型`;
+      case "zh-Hant":
+        return `模型 ${running}，這一輪結束後切換到 ${to}。切換到另一個模型`;
+      case "en-XA":
+        return `[Ṁöðéļ ${running}, šŵîţçĥîñĝ ţö ${to} ŵĥéñ ţĥîš ţûŕñ éñðš. Šŵîţçĥ ţö áñöţĥéŕ ɱöðéļ ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Model ‬${running}‮, switching to ‬${to}‮ when this turn ends. Switch to another model‬`;
+    }
+    return `Model ${running}, switching to ${to} when this turn ends. Switch to another model`;
+  }
+  function recordModelMenuUnread() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءة النماذج`;
+      case "de":
+        return `Die Modelle konnten nicht gelesen werden`;
+      case "es":
+        return `No se pudieron leer los modelos`;
+      case "fr":
+        return `Les modèles n’ont pas pu être lus`;
+      case "ja":
+        return `モデルを読み込めませんでした`;
+      case "ko":
+        return `모델을 읽지 못했습니다`;
+      case "pt-BR":
+        return `Não foi possível ler os modelos`;
+      case "ru":
+        return `Не удалось прочитать модели`;
+      case "vi":
+        return `Không đọc được các mô hình`;
+      case "zh-Hans":
+        return `无法读取模型`;
+      case "zh-Hant":
+        return `無法讀取模型`;
+      case "en-XA":
+        return `[Ţĥé ɱöðéļš çöûļð ñöţ ƀé ŕéáð ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The models could not be read‬`;
+    }
+    return `The models could not be read`;
+  }
   function recordMoreBranch() {
     switch (currentLanguage()) {
       case "ar":
@@ -93098,6 +101425,134 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Starting`;
   }
+  function recordSwitchKeep(input2) {
+    const running = input2.running;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإبقاء على ${running}`;
+      case "de":
+        return `${running} behalten`;
+      case "es":
+        return `Mantener ${running}`;
+      case "fr":
+        return `Garder ${running}`;
+      case "ja":
+        return `${running} のままにする`;
+      case "ko":
+        return `${running} 유지`;
+      case "pt-BR":
+        return `Manter ${running}`;
+      case "ru":
+        return `Оставить ${running}`;
+      case "vi":
+        return `Giữ ${running}`;
+      case "zh-Hans":
+        return `保留 ${running}`;
+      case "zh-Hant":
+        return `保留 ${running}`;
+      case "en-XA":
+        return `[Ķééþ ${running} ~~]`;
+      case "ar-XB":
+        return `‮Keep ‬${running}`;
+    }
+    return `Keep ${running}`;
+  }
+  function recordSwitchNow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التبديل الآن`;
+      case "de":
+        return `Jetzt wechseln`;
+      case "es":
+        return `Cambiar ahora`;
+      case "fr":
+        return `Changer maintenant`;
+      case "ja":
+        return `今すぐ切り替える`;
+      case "ko":
+        return `지금 전환`;
+      case "pt-BR":
+        return `Trocar agora`;
+      case "ru":
+        return `Переключить сейчас`;
+      case "vi":
+        return `Chuyển ngay`;
+      case "zh-Hans":
+        return `立即切换`;
+      case "zh-Hant":
+        return `立即切換`;
+      case "en-XA":
+        return `[Šŵîţçĥ ñöŵ ~~~~]`;
+      case "ar-XB":
+        return `‮Switch now‬`;
+    }
+    return `Switch now`;
+  }
+  function recordSwitchRunning(input2) {
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ التبديل إلى ${to} الآن. يتابع من حيث توقف الدور الأخير.`;
+      case "de":
+        return `Wechselt jetzt zu ${to}. Es macht dort weiter, wo der letzte Durchgang aufgehört hat.`;
+      case "es":
+        return `Cambiando a ${to} ahora. Sigue donde se detuvo el último turno.`;
+      case "fr":
+        return `Passage à ${to} maintenant. Il reprend là où le dernier tour s'est arrêté.`;
+      case "ja":
+        return `今 ${to} に切り替えています。前のターンが止まったところから続けます。`;
+      case "ko":
+        return `지금 ${to}(으)로 전환하는 중입니다. 지난 차례가 멈춘 곳부터 이어갑니다.`;
+      case "pt-BR":
+        return `Trocando para ${to} agora. Continua de onde o último turno parou.`;
+      case "ru":
+        return `Переключается на ${to}. Продолжит с того места, где остановился последний ход.`;
+      case "vi":
+        return `Đang chuyển sang ${to}. Nó tiếp tục từ chỗ lượt trước dừng lại.`;
+      case "zh-Hans":
+        return `正在切换到 ${to}。它会从上一轮停下的地方继续。`;
+      case "zh-Hant":
+        return `正在切換到 ${to}。它會從上一輪停下的地方繼續。`;
+      case "en-XA":
+        return `[Šŵîţçĥîñĝ ţö ${to} ñöŵ. Îţ þîçķš ûþ ŵĥéŕé ţĥé ļášţ ţûŕñ šţöþþéð. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Switching to ‬${to}‮ now. It picks up where the last turn stopped.‬`;
+    }
+    return `Switching to ${to} now. It picks up where the last turn stopped.`;
+  }
+  function recordSwitchWaiting(input2) {
+    const running = input2.running;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سيتم التبديل إلى ${to} عند انتهاء هذا الدور. يواصل ${running} العمل حتى ذلك الحين.`;
+      case "de":
+        return `Wechselt zu ${to}, sobald dieser Durchgang endet. Bis dahin arbeitet ${running} weiter.`;
+      case "es":
+        return `Cambiará a ${to} cuando termine este turno. ${running} sigue trabajando hasta entonces.`;
+      case "fr":
+        return `Passage à ${to} à la fin de ce tour. ${running} continue de travailler d'ici là.`;
+      case "ja":
+        return `このターンが終わったら ${to} に切り替えます。それまでは ${running} が作業を続けます。`;
+      case "ko":
+        return `이 차례가 끝나면 ${to}(으)로 전환합니다. 그때까지 ${running}이(가) 계속 작업합니다.`;
+      case "pt-BR":
+        return `Vai trocar para ${to} quando este turno terminar. ${running} continua trabalhando até lá.`;
+      case "ru":
+        return `Переключится на ${to}, когда закончится этот ход. До тех пор работает ${running}.`;
+      case "vi":
+        return `Sẽ chuyển sang ${to} khi lượt này kết thúc. ${running} vẫn làm việc đến lúc đó.`;
+      case "zh-Hans":
+        return `这一轮结束后切换到 ${to}。在此之前 ${running} 继续工作。`;
+      case "zh-Hant":
+        return `這一輪結束後切換到 ${to}。在此之前 ${running} 繼續工作。`;
+      case "en-XA":
+        return `[Šŵîţçĥîñĝ ţö ${to} ŵĥéñ ţĥîš ţûŕñ éñðš. ${running} ķééþš ŵöŕķîñĝ ûñţîļ ţĥéñ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Switching to ‬${to}‮ when this turn ends. ‬${running}‮ keeps working until then.‬`;
+    }
+    return `Switching to ${to} when this turn ends. ${running} keeps working until then.`;
+  }
   function recordTagsEdit() {
     switch (currentLanguage()) {
       case "ar":
@@ -94455,37 +102910,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `No update is saving work now`;
   }
-  function refuseNoUpdateWasLetGo() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لم يُترك أي تحديث`;
-      case "de":
-        return `Kein Update wurde zurückgestellt`;
-      case "es":
-        return `No se dejó pasar ninguna actualización`;
-      case "fr":
-        return `Aucune mise à jour n’a été abandonnée`;
-      case "ja":
-        return `見送られたアップデートはありません`;
-      case "ko":
-        return `미뤄진 업데이트가 없어요`;
-      case "pt-BR":
-        return `Nenhuma atualização foi deixada de lado`;
-      case "ru":
-        return `Нет прерванного обновления`;
-      case "vi":
-        return `Không có bản cập nhật nào bị bỏ qua`;
-      case "zh-Hans":
-        return `没有被放弃的更新`;
-      case "zh-Hant":
-        return `沒有被放棄的更新`;
-      case "en-XA":
-        return `[Ñö ûþðáţé ŵáš ļéţ ĝö ~~~~~~~]`;
-      case "ar-XB":
-        return `‮No update was let go‬`;
-    }
-    return `No update was let go`;
-  }
   function refuseNothingIsBeingFound() {
     switch (currentLanguage()) {
       case "ar":
@@ -94951,6 +103375,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Show a started task that can move to another computer first‬`;
     }
     return `Show a started task that can move to another computer first`;
+  }
+  function refuseShowAStartedTaskThatCanSwitchModel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اعرض أولًا معلومات مهمة بدأت ويمكنها تبديل نموذجها`;
+      case "de":
+        return `Zeig zuerst die Info einer gestarteten Aufgabe, die ihr Modell wechseln kann`;
+      case "es":
+        return `Primero muestra la Info de una tarea iniciada que pueda cambiar de modelo`;
+      case "fr":
+        return `Affichez d’abord l’onglet Infos d’une tâche démarrée qui peut changer de modèle`;
+      case "ja":
+        return `先に、モデルを切り替えられる開始済みタスクの情報を表示してください`;
+      case "ko":
+        return `모델을 전환할 수 있는 시작된 작업의 정보를 먼저 표시하세요`;
+      case "pt-BR":
+        return `Mostre primeiro a Info de uma tarefa iniciada que possa trocar de modelo`;
+      case "ru":
+        return `Сначала покажите сведения запущенной задачи, которая может сменить модель`;
+      case "vi":
+        return `Hãy mở phần Thông tin của một tác vụ đã khởi chạy có thể chuyển mô hình trước`;
+      case "zh-Hans":
+        return `请先显示一个已开始且可以切换模型的任务的信息`;
+      case "zh-Hant":
+        return `請先顯示一項已開始且可以切換模型的任務資訊`;
+      case "en-XA":
+        return `[Šĥöŵ ţĥé Îñƒö öƒ á šţáŕţéð ţášķ ţĥáţ çáñ šŵîţçĥ îţš ɱöðéļ ƒîŕšţ ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show the Info of a started task that can switch its model first‬`;
+    }
+    return `Show the Info of a started task that can switch its model first`;
   }
   function refuseShowAStartedTasksRecordFirst() {
     switch (currentLanguage()) {
@@ -112543,6 +120998,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Budget`;
   }
+  function settingsClaudePolicyAskFirstMode() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `وضع السؤال أولًا`;
+      case "de":
+        return `Vorher-fragen-Modus`;
+      case "es":
+        return `Modo preguntar antes`;
+      case "fr":
+        return `Mode demander d’abord`;
+      case "ja":
+        return `先に確認モード`;
+      case "ko":
+        return `먼저 묻기 모드`;
+      case "pt-BR":
+        return `Modo perguntar antes`;
+      case "ru":
+        return `Режим «сначала спрашивать»`;
+      case "vi":
+        return `Chế độ hỏi trước`;
+      case "zh-Hans":
+        return `先询问模式`;
+      case "zh-Hant":
+        return `先問過你模式`;
+      case "en-XA":
+        return `[Åšķ-ƒîŕšţ ɱöðé ~~~~~]`;
+      case "ar-XB":
+        return `‮Ask-first mode‬`;
+    }
+    return `Ask-first mode`;
+  }
   function settingsClaudePolicyAutoMode() {
     switch (currentLanguage()) {
       case "ar":
@@ -112605,67 +121091,67 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Claude crewmates`;
   }
+  function settingsClaudePolicyCrewAskFirst() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعملون في وضع السؤال أولًا لـ Claude Code، لأن السياسة توقف تجاوز الأذونات والوضع التلقائي معًا. تعمل القراءات والتعديلات داخل نسخة العمل، ولا يعمل أي إجراء آخر إلا بعد موافقتك على بطاقة، مهما كان إعداد إجراءات الطاقم لديك.`;
+      case "de":
+        return `Sie arbeiten im Vorher-fragen-Modus von Claude Code, weil die Richtlinie sowohl das Umgehen von Berechtigungen als auch den automatischen Modus ausschaltet. Lesen und Bearbeitungen in der Arbeitskopie laufen; jede andere Aktion läuft erst nach deinem Ja auf einer Karte, egal wie deine Einstellung für Crew-Aktionen ist.`;
+      case "es":
+        return `Trabajan en el modo de preguntar antes de Claude Code, porque la política desactiva tanto la omisión de permisos como el modo automático. Las lecturas y las ediciones dentro de la copia de trabajo se ejecutan; cualquier otra acción se ejecuta solo después de tu sí en una tarjeta, sea cual sea tu ajuste de Acciones de la tripulación.`;
+      case "fr":
+        return `Ils travaillent dans le mode « demander d’abord » de Claude Code, car la politique désactive à la fois le contournement des autorisations et le mode automatique. Les lectures et les modifications dans la copie de travail s’exécutent ; toute autre action ne s’exécute qu’après votre oui sur une carte, quel que soit votre réglage Actions de l’équipage.`;
+      case "ja":
+        return `ポリシーが権限のバイパスと自動モードの両方をオフにしているため、Claude Code の先に確認モードで作業します。読み取りと作業コピー内の編集は実行されます。それ以外の操作は、「乗組員の操作」の設定にかかわらず、カードであなたが承認してから実行されます。`;
+      case "ko":
+        return `정책이 권한 우회와 자동 모드를 모두 꺼 두었기 때문에 Claude Code의 먼저 묻기 모드에서 작업합니다. 읽기와 작업 사본 안의 편집은 실행됩니다. 그 밖의 작업은 ‘선원들의 동작’ 설정과 관계없이 카드에서 내가 허락한 뒤에만 실행됩니다.`;
+      case "pt-BR":
+        return `Eles trabalham no modo de perguntar antes do Claude Code, porque a política desativa tanto o bypass de permissões quanto o modo automático. Leituras e edições dentro da cópia de trabalho são executadas; qualquer outra ação só é executada depois do seu sim em um cartão, seja qual for a sua configuração de Ações da tripulação.`;
+      case "ru":
+        return `Они работают в режиме «сначала спрашивать» Claude Code, потому что политика отключает и обход разрешений, и автоматический режим. Чтение и правки внутри рабочей копии выполняются; любое другое действие выполняется только после вашего согласия на карточке, какой бы ни была ваша настройка действий экипажа.`;
+      case "vi":
+        return `Họ làm việc ở chế độ hỏi trước của Claude Code, vì chính sách tắt cả chế độ bỏ qua xác nhận quyền lẫn chế độ tự động. Việc đọc và chỉnh sửa bên trong bản làm việc vẫn chạy; mọi thao tác khác chỉ chạy sau khi bạn đồng ý trên một thẻ, dù cài đặt thao tác của thủy thủ đoàn của bạn là gì.`;
+      case "zh-Hans":
+        return `由于该策略同时关闭了权限绕过和自动模式，它们在 Claude Code 的先询问模式下工作。读取和工作副本内的编辑会执行；其他每个操作都要在你于卡片上同意后才会执行，无论你的船员操作设置如何。`;
+      case "zh-Hant":
+        return `由於該政策同時關閉了權限繞過和自動模式，它們在 Claude Code 的先問過你模式下工作。讀取和工作副本內的編輯會執行；其他每個操作都要在你於卡片上同意後才會執行，無論你的船員操作設定如何。`;
+      case "en-XA":
+        return `[Ţĥéý ŵöŕķ îñ Çļáûðé Çöðé'š ášķ-ƒîŕšţ ɱöðé, ƀéçáûšé ţĥé þöļîçý ţûŕñš öƒƒ ƀöţĥ þéŕɱîššîöñ ƀýþášš áñð áûţö ɱöðé. Ŕéáðš áñð éðîţš îñšîðé ţĥé ŵöŕķîñĝ çöþý ŕûñ; éṽéŕý öţĥéŕ áçţîöñ ŕûñš öñļý áƒţéŕ ýöûŕ ýéš öñ á çáŕð, ŵĥáţéṽéŕ ýöûŕ Çŕéŵ áçţîöñš šéţţîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮They work in Claude Code's ask-first mode, because the policy turns off both permission bypass and auto mode. Reads and edits inside the working copy run; every other action runs only after your yes on a card, whatever your Crew actions setting.‬`;
+    }
+    return `They work in Claude Code's ask-first mode, because the policy turns off both permission bypass and auto mode. Reads and edits inside the working copy run; every other action runs only after your yes on a card, whatever your Crew actions setting.`;
+  }
   function settingsClaudePolicyCrewAuto() {
     switch (currentLanguage()) {
       case "ar":
-        return `يعملون في الوضع التلقائي لـ Claude Code، لأن السياسة توقف تجاوز الأذونات. يتحقق مراجع Claude Code نفسه من كل إجراء، ولا يُنفَّذ الإجراء الذي يوقفه بانتظار الموافقة.`;
+        return `يعملون في الوضع التلقائي لـ Claude Code، لأن السياسة توقف تجاوز الأذونات. يتحقق مراجع Claude Code نفسه من كل إجراء بدلًا من مراجع Infinitary، ولا يُنفَّذ الإجراء الذي يوقفه إلا بعد موافقتك على بطاقة.`;
       case "de":
-        return `Sie arbeiten im automatischen Modus von Claude Code, weil die Richtlinie das Umgehen von Berechtigungen ausschaltet. Der eigene Prüfer von Claude Code prüft jede Aktion, und eine Aktion, die er für ein Ja zurückhält, wird nicht ausgeführt.`;
+        return `Sie arbeiten im automatischen Modus von Claude Code, weil die Richtlinie das Umgehen von Berechtigungen ausschaltet. Der eigene Prüfer von Claude Code prüft jede Aktion anstelle des Prüfers von Infinitary, und eine Aktion, die er zurückhält, läuft erst nach deinem Ja auf einer Karte.`;
       case "es":
-        return `Trabajan en el modo automático de Claude Code, porque la política desactiva la omisión de permisos. El propio revisor de Claude Code comprueba cada acción, y una acción que retiene a la espera de un sí no se ejecuta.`;
+        return `Trabajan en el modo automático de Claude Code, porque la política desactiva la omisión de permisos. El propio revisor de Claude Code comprueba cada acción en lugar del de Infinitary, y una acción que retiene se ejecuta solo después de tu sí en una tarjeta.`;
       case "fr":
-        return `Ils travaillent dans le mode automatique de Claude Code, car la politique désactive le contournement des autorisations. Le propre vérificateur de Claude Code contrôle chaque action, et une action qu’il retient en attente d’un oui ne s’exécute pas.`;
+        return `Ils travaillent dans le mode automatique de Claude Code, car la politique désactive le contournement des autorisations. Le propre vérificateur de Claude Code contrôle chaque action à la place de celui d’Infinitary, et une action qu’il retient ne s’exécute qu’après votre oui sur une carte.`;
       case "ja":
-        return `ポリシーが権限のバイパスをオフにしているため、Claude Code の自動モードで作業します。Claude Code 自身のレビュアーが各操作を確認し、承認待ちで保留された操作は実行されません。`;
+        return `ポリシーが権限のバイパスをオフにしているため、Claude Code の自動モードで作業します。Infinitary のレビュアーに代わって Claude Code 自身のレビュアーが各操作を確認し、保留された操作はカードであなたが承認してから実行されます。`;
       case "ko":
-        return `정책이 권한 우회를 꺼 두었기 때문에 Claude Code의 자동 모드에서 작업합니다. Claude Code 자체 검토자가 각 작업을 확인하며, 승인을 기다리며 보류된 작업은 실행되지 않습니다.`;
+        return `정책이 권한 우회를 꺼 두었기 때문에 Claude Code의 자동 모드에서 작업합니다. Infinitary의 검토자 대신 Claude Code 자체 검토자가 각 작업을 확인하며, 보류된 작업은 카드에서 내가 허락한 뒤에만 실행됩니다.`;
       case "pt-BR":
-        return `Eles trabalham no modo automático do Claude Code, porque a política desativa o bypass de permissões. O próprio revisor do Claude Code verifica cada ação, e uma ação que ele retém à espera de um sim não é executada.`;
+        return `Eles trabalham no modo automático do Claude Code, porque a política desativa o bypass de permissões. O próprio revisor do Claude Code verifica cada ação no lugar do revisor do Infinitary, e uma ação que ele retém só é executada depois do seu sim em um cartão.`;
       case "ru":
-        return `Они работают в автоматическом режиме Claude Code, потому что политика отключает обход разрешений. Собственный проверяющий Claude Code оценивает каждое действие, а действие, которое он задерживает до согласия, не выполняется.`;
+        return `Они работают в автоматическом режиме Claude Code, потому что политика отключает обход разрешений. Собственный проверяющий Claude Code оценивает каждое действие вместо проверяющего Infinitary, а задержанное им действие выполняется только после вашего согласия на карточке.`;
       case "vi":
-        return `Họ làm việc ở chế độ tự động của Claude Code, vì chính sách tắt chế độ bỏ qua xác nhận quyền. Trình duyệt xét riêng của Claude Code kiểm tra từng thao tác, và thao tác nào bị giữ lại để chờ đồng ý thì không chạy.`;
+        return `Họ làm việc ở chế độ tự động của Claude Code, vì chính sách tắt chế độ bỏ qua xác nhận quyền. Trình duyệt xét riêng của Claude Code kiểm tra từng thao tác thay cho trình của Infinitary, và thao tác nào bị giữ lại chỉ chạy sau khi bạn đồng ý trên một thẻ.`;
       case "zh-Hans":
-        return `由于该策略关闭了权限绕过，它们在 Claude Code 的自动模式下工作。Claude Code 自己的审查器会检查每个操作，被它扣下等待同意的操作不会运行。`;
+        return `由于该策略关闭了权限绕过，它们在 Claude Code 的自动模式下工作。Claude Code 自己的审查器代替 Infinitary 的审查器检查每个操作，被它扣下的操作要在你于卡片上同意后才会运行。`;
       case "zh-Hant":
-        return `由於該政策關閉了權限繞過，它們在 Claude Code 的自動模式下工作。Claude Code 自己的審查器會檢查每個操作，被它扣下等待同意的操作不會執行。`;
+        return `由於該政策關閉了權限繞過，它們在 Claude Code 的自動模式下工作。Claude Code 自己的審查器代替 Infinitary 的審查器檢查每個操作，被它扣下的操作要在你於卡片上同意後才會執行。`;
       case "en-XA":
-        return `[Ţĥéý ŵöŕķ îñ Çļáûðé Çöðé'š áûţö ɱöðé, ƀéçáûšé ţĥé þöļîçý ţûŕñš öƒƒ þéŕɱîššîöñ ƀýþášš. Çļáûðé Çöðé'š öŵñ ŕéṽîéŵéŕ çĥéçķš éáçĥ áçţîöñ, áñð áñ áçţîöñ îţ ĥöļðš ƒöŕ á ýéš ðöéš ñöţ ŕûñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥéý ŵöŕķ îñ Çļáûðé Çöðé'š áûţö ɱöðé, ƀéçáûšé ţĥé þöļîçý ţûŕñš öƒƒ þéŕɱîššîöñ ƀýþášš. Çļáûðé Çöðé'š öŵñ ŕéṽîéŵéŕ çĥéçķš éáçĥ áçţîöñ îñ þļáçé öƒ Îñƒîñîţáŕý'š, áñð áñ áçţîöñ îţ ĥöļðš ŕûñš öñļý áƒţéŕ ýöûŕ ýéš öñ á çáŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮They work in Claude Code's auto mode, because the policy turns off permission bypass. Claude Code's own reviewer checks each action, and an action it holds for a yes does not run.‬`;
+        return `‮They work in Claude Code's auto mode, because the policy turns off permission bypass. Claude Code's own reviewer checks each action in place of Infinitary's, and an action it holds runs only after your yes on a card.‬`;
     }
-    return `They work in Claude Code's auto mode, because the policy turns off permission bypass. Claude Code's own reviewer checks each action, and an action it holds for a yes does not run.`;
-  }
-  function settingsClaudePolicyCrewStopped() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا يمكنهم تشغيل الأوامر أو تعديل الملفات، لأن السياسة توقف تجاوز الأذونات والوضع التلقائي معًا. اطلب من مسؤولها السماح بأحدهما، أو اختر نموذجًا غير Claude.`;
-      case "de":
-        return `Sie können keine Befehle ausführen und keine Dateien bearbeiten, weil die Richtlinie sowohl das Umgehen von Berechtigungen als auch den automatischen Modus ausschaltet. Bitte ihren Administrator, eines davon zu erlauben, oder wähle ein Modell, das nicht Claude ist.`;
-      case "es":
-        return `No pueden ejecutar comandos ni editar archivos, porque la política desactiva tanto la omisión de permisos como el modo automático. Pide a su administrador que permita uno de ellos, o elige un modelo que no sea Claude.`;
-      case "fr":
-        return `Ils ne peuvent ni exécuter de commandes ni modifier de fichiers, car la politique désactive à la fois le contournement des autorisations et le mode automatique. Demandez à son administrateur d’autoriser l’un des deux, ou choisissez un modèle qui n’est pas Claude.`;
-      case "ja":
-        return `ポリシーが権限のバイパスと自動モードの両方をオフにしているため、コマンドの実行もファイルの編集もできません。管理者にどちらかを許可してもらうか、Claude 以外のモデルを選んでください。`;
-      case "ko":
-        return `정책이 권한 우회와 자동 모드를 모두 꺼 두었기 때문에 명령을 실행하거나 파일을 편집할 수 없습니다. 관리자에게 둘 중 하나를 허용해 달라고 요청하거나 Claude가 아닌 모델을 선택하세요.`;
-      case "pt-BR":
-        return `Eles não conseguem executar comandos nem editar arquivos, porque a política desativa tanto o bypass de permissões quanto o modo automático. Peça ao administrador dela para permitir um dos dois, ou escolha um modelo que não seja o Claude.`;
-      case "ru":
-        return `Они не могут выполнять команды и редактировать файлы, потому что политика отключает и обход разрешений, и автоматический режим. Попросите её администратора разрешить одно из них или выберите модель, отличную от Claude.`;
-      case "vi":
-        return `Họ không thể chạy lệnh hay sửa tệp, vì chính sách tắt cả chế độ bỏ qua xác nhận quyền lẫn chế độ tự động. Hãy nhờ quản trị viên của chính sách cho phép một trong hai, hoặc chọn một mô hình không phải Claude.`;
-      case "zh-Hans":
-        return `由于该策略同时关闭了权限绕过和自动模式，它们无法运行命令或编辑文件。请让该策略的管理员允许其中之一，或选择非 Claude 的模型。`;
-      case "zh-Hant":
-        return `由於該政策同時關閉了權限繞過和自動模式，它們無法執行指令或編輯檔案。請讓該政策的管理員允許其中之一，或選擇非 Claude 的模型。`;
-      case "en-XA":
-        return `[Ţĥéý çáññöţ ŕûñ çöɱɱáñðš öŕ éðîţ ƒîļéš, ƀéçáûšé ţĥé þöļîçý ţûŕñš öƒƒ ƀöţĥ þéŕɱîššîöñ ƀýþášš áñð áûţö ɱöðé. Åšķ îţš áðɱîñîšţŕáţöŕ ţö áļļöŵ öñé öƒ ţĥéɱ, öŕ çĥööšé á ɱöðéļ ţĥáţ îš ñöţ Çļáûðé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮They cannot run commands or edit files, because the policy turns off both permission bypass and auto mode. Ask its administrator to allow one of them, or choose a model that is not Claude.‬`;
-    }
-    return `They cannot run commands or edit files, because the policy turns off both permission bypass and auto mode. Ask its administrator to allow one of them, or choose a model that is not Claude.`;
+    return `They work in Claude Code's auto mode, because the policy turns off permission bypass. Claude Code's own reviewer checks each action in place of Infinitary's, and an action it holds runs only after your yes on a card.`;
   }
   function settingsClaudePolicyFirstMate() {
     switch (currentLanguage()) {
@@ -114151,33 +122637,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsCrewActionsDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `مقدار ما يفعله طاقمك دون موافقتك. «وصول كامل» يشغّل كل أمر وكل تعديل. وفي «مراجعة تلقائية» يتحقق مراجِع Claude من كل واحد منها وفق قواعد مؤسستك. و«السؤال أولًا» يتوقف قبل أي أمر أو تعديل. وخارج «وصول كامل» لا يشغّل أفراد الطاقم إلا Claude.`;
+        return `مقدار ما يفعله طاقمك دون موافقتك. «وصول كامل» يشغّل كل أمر وكل تعديل. وفي «مراجعة تلقائية» يتحقق مراجِع أولًا من كل واحد منها وفق قواعد مؤسستك. و«السؤال أولًا» لا يشغّل أمرًا أو تعديلًا خارج نسخة العمل إلا بعد موافقتك على بطاقة.`;
       case "de":
-        return `Wie viel deine Crew ohne dein Ja tut. „Voller Zugriff“ führt jeden Befehl und jede Bearbeitung aus. Bei „Automatisches Review“ prüft Claudes Reviewer jeden Schritt anhand der Regeln deiner Organisation. „Vorher fragen“ hält vor jedem Befehl und jeder Bearbeitung an. Außerhalb von „Voller Zugriff“ führt nur Claude Crewmitglieder aus.`;
+        return `Wie viel deine Crew ohne dein Ja tut. „Voller Zugriff“ führt jeden Befehl und jede Bearbeitung aus. Bei „Automatisches Review“ prüft vorher ein Reviewer jeden Schritt anhand der Regeln deiner Organisation. „Vorher fragen“ führt einen Befehl oder eine Bearbeitung außerhalb der Arbeitskopie erst nach deinem Ja auf einer Karte aus.`;
       case "es":
-        return `Cuánto hace tu tripulación sin tu sí. «Acceso total» ejecuta cada comando y cada edición. Con «Revisión automática», el revisor de Claude comprueba cada uno según las reglas de tu organización. «Preguntar antes» se detiene antes de cualquier comando o edición. Fuera de «Acceso total», solo Claude ejecuta a los tripulantes.`;
+        return `Cuánto hace tu tripulación sin tu sí. «Acceso total» ejecuta cada comando y cada edición. Con «Revisión automática», un revisor comprueba antes cada uno según las reglas de tu organización. «Preguntar antes» ejecuta un comando, o una edición fuera de la copia de trabajo, solo después de tu sí en una tarjeta.`;
       case "fr":
-        return `Ce que votre équipage fait sans votre accord. « Accès complet » exécute chaque commande et chaque modification. Avec « Revue automatique », le relecteur de Claude vérifie chacune selon les règles de votre organisation. « Demander d’abord » s’arrête avant toute commande ou modification. Hors « Accès complet », seul Claude fait tourner les équipiers.`;
+        return `Ce que votre équipage fait sans votre accord. « Accès complet » exécute chaque commande et chaque modification. Avec « Revue automatique », un relecteur vérifie d’abord chacune selon les règles de votre organisation. « Demander d’abord » n’exécute une commande, ou une modification hors de la copie de travail, qu’après votre oui sur une carte.`;
       case "ja":
-        return `あなたの承認なしに乗組員がどこまで行うかを決めます。「フルアクセス」はすべてのコマンドと編集を実行します。「自動レビュー」では、Claude のレビュー担当が組織のルールに照らして一つずつ確認します。「先に確認」はコマンドや編集の前に必ず止まります。「フルアクセス」以外では、乗組員を動かすのは Claude だけです。`;
+        return `あなたの承認なしに乗組員がどこまで行うかを決めます。「フルアクセス」はすべてのコマンドと編集を実行します。「自動レビュー」では、レビュー担当が組織のルールに照らして一つずつ先に確認します。「先に確認」は、コマンドや作業コピー外の編集を、カードであなたが承認してから実行します。`;
       case "ko":
-        return `선원들이 허락 없이 얼마나 할 수 있는지 정해요. ‘전체 권한’은 모든 명령과 편집을 실행해요. ‘자동 검토’에서는 Claude의 검토자가 조직의 규칙에 맞춰 하나씩 확인해요. ‘먼저 묻기’는 명령이나 편집 전에 항상 멈춰요. ‘전체 권한’이 아니면 Claude만 선원을 실행해요.`;
+        return `선원들이 허락 없이 얼마나 할 수 있는지 정해요. ‘전체 권한’은 모든 명령과 편집을 실행해요. ‘자동 검토’에서는 검토자가 조직의 규칙에 맞춰 하나씩 먼저 확인해요. ‘먼저 묻기’는 명령이나 작업 사본 밖의 편집을 카드에서 내가 허락한 뒤에만 실행해요.`;
       case "pt-BR":
-        return `Quanto a sua tripulação faz sem o seu sim. “Acesso total” executa todo comando e toda edição. Em “Revisão automática”, o revisor do Claude confere cada um com as regras da sua organização. “Perguntar antes” para antes de qualquer comando ou edição. Fora de “Acesso total”, só o Claude roda tripulantes.`;
+        return `Quanto a sua tripulação faz sem o seu sim. “Acesso total” executa todo comando e toda edição. Em “Revisão automática”, um revisor confere antes cada um com as regras da sua organização. “Perguntar antes” executa um comando, ou uma edição fora da cópia de trabalho, só depois do seu sim em um cartão.`;
       case "ru":
-        return `Сколько ваш экипаж делает без вашего согласия. «Полный доступ» выполняет каждую команду и каждую правку. В режиме «Автоматическое ревью» ревьюер Claude проверяет каждую из них по правилам вашей организации. «Сначала спрашивать» останавливается перед любой командой или правкой. Если выбран не «Полный доступ», членов экипажа запускает только Claude.`;
+        return `Сколько ваш экипаж делает без вашего согласия. «Полный доступ» выполняет каждую команду и каждую правку. В режиме «Автоматическое ревью» ревьюер сначала проверяет каждую из них по правилам вашей организации. «Сначала спрашивать» выполняет команду или правку вне рабочей копии только после вашего согласия на карточке.`;
       case "vi":
-        return `Thủy thủ đoàn của bạn được làm đến đâu khi chưa có sự đồng ý của bạn. “Toàn quyền” chạy mọi lệnh và mọi chỉnh sửa. Với “Rà soát tự động”, trình rà soát của Claude kiểm tra từng lệnh và chỉnh sửa theo quy tắc của tổ chức bạn. “Hỏi trước” dừng lại trước mọi lệnh hay chỉnh sửa. Ngoài “Toàn quyền”, chỉ Claude chạy thủy thủ.`;
+        return `Thủy thủ đoàn của bạn được làm đến đâu khi chưa có sự đồng ý của bạn. “Toàn quyền” chạy mọi lệnh và mọi chỉnh sửa. Với “Rà soát tự động”, một trình rà soát kiểm tra trước từng lệnh và chỉnh sửa theo quy tắc của tổ chức bạn. “Hỏi trước” chỉ chạy một lệnh, hay một chỉnh sửa ngoài bản làm việc, sau khi bạn đồng ý trên một thẻ.`;
       case "zh-Hans":
-        return `你的船员在没有你同意时能做多少。“完全访问”会执行每条命令和每次编辑。“自动审查”会让 Claude 的审查者按你组织的规则逐一检查。“先询问”会在任何命令或编辑之前停下。除“完全访问”外，只有 Claude 运行船员。`;
+        return `你的船员在没有你同意时能做多少。“完全访问”会执行每条命令和每次编辑。“自动审查”会先让审查者按你组织的规则逐一检查。“先询问”只有在你于卡片上同意后，才会执行命令或工作副本之外的编辑。`;
       case "zh-Hant":
-        return `你的船員在沒有你同意時能做多少。「完整存取」會執行每個指令和每次編輯。「自動審查」會讓 Claude 的審查者依你組織的規則逐一檢查。「先問過你」會在任何指令或編輯之前停下。除了「完整存取」，只有 Claude 執行船員。`;
+        return `你的船員在沒有你同意時能做多少。「完整存取」會執行每個指令和每次編輯。「自動審查」會先讓審查者依你組織的規則逐一檢查。「先問過你」只有在你於卡片上同意後，才會執行指令或工作副本之外的編輯。`;
       case "en-XA":
-        return `[Ĥöŵ ɱûçĥ ýöûŕ çŕéŵ ðöéš ŵîţĥöûţ ýöûŕ ýéš. Ƒûļļ áççéšš ŕûñš éṽéŕý çöɱɱáñð áñð éðîţ. Åûţöɱáţîç ŕéṽîéŵ ĥáš Çļáûðé'š ŕéṽîéŵéŕ çĥéçķ éáçĥ öñé áĝáîñšţ ýöûŕ öŕĝáñîžáţîöñ'š ŕûļéš. Åšķ ƒîŕšţ šţöþš ƀéƒöŕé áñý çöɱɱáñð öŕ éðîţ. Öûţšîðé Ƒûļļ áççéšš öñļý Çļáûðé ŕûñš çŕéŵɱáţéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ĥöŵ ɱûçĥ ýöûŕ çŕéŵ ðöéš ŵîţĥöûţ ýöûŕ ýéš. Ƒûļļ áççéšš ŕûñš éṽéŕý çöɱɱáñð áñð éðîţ. Åûţöɱáţîç ŕéṽîéŵ ĥáš á ŕéṽîéŵéŕ çĥéçķ éáçĥ öñé áĝáîñšţ ýöûŕ öŕĝáñîžáţîöñ'š ŕûļéš ƒîŕšţ. Åšķ ƒîŕšţ ŕûñš á çöɱɱáñð, öŕ áñ éðîţ öûţšîðé ţĥé ŵöŕķîñĝ çöþý, öñļý áƒţéŕ ýöûŕ ýéš öñ á çáŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮How much your crew does without your yes. Full access runs every command and edit. Automatic review has Claude's reviewer check each one against your organization's rules. Ask first stops before any command or edit. Outside Full access only Claude runs crewmates.‬`;
+        return `‮How much your crew does without your yes. Full access runs every command and edit. Automatic review has a reviewer check each one against your organization's rules first. Ask first runs a command, or an edit outside the working copy, only after your yes on a card.‬`;
     }
-    return `How much your crew does without your yes. Full access runs every command and edit. Automatic review has Claude's reviewer check each one against your organization's rules. Ask first stops before any command or edit. Outside Full access only Claude runs crewmates.`;
+    return `How much your crew does without your yes. Full access runs every command and edit. Automatic review has a reviewer check each one against your organization's rules first. Ask first runs a command, or an edit outside the working copy, only after your yes on a card.`;
   }
   function settingsCrewActionsFull() {
     switch (currentLanguage()) {
@@ -114241,6 +122727,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your crew runs under ‬${mode}‮, the nearest mode your organization allows.‬`;
     }
     return `Your crew runs under ${mode}, the nearest mode your organization allows.`;
+  }
+  function settingsDecisionUseActionReviewName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مراجعة إجراءات الطاقم`;
+      case "de":
+        return `Crew-Aktionen prüfen`;
+      case "es":
+        return `Revisar las acciones de la tripulación`;
+      case "fr":
+        return `Vérifier les actions de l’équipage`;
+      case "ja":
+        return `乗組員の操作をレビュー`;
+      case "ko":
+        return `선원들의 동작 검토`;
+      case "pt-BR":
+        return `Revisar ações da tripulação`;
+      case "ru":
+        return `Проверять действия экипажа`;
+      case "vi":
+        return `Rà soát thao tác của thủy thủ đoàn`;
+      case "zh-Hans":
+        return `审查船员操作`;
+      case "zh-Hant":
+        return `審查船員操作`;
+      case "en-XA":
+        return `[Ŕéṽîéŵ çŕéŵ áçţîöñš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Review crew actions‬`;
+    }
+    return `Review crew actions`;
+  }
+  function settingsDecisionUseActionReviewReads() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في المراجعة التلقائية، يُفحص كل أمر أو طلب ويب أو تعديل خارج نسخة العمل يوشك فرد الطاقم على تنفيذه قبل أن يعمل، ويُوقَف الخطِر منها. ويقرأ لذلك الإجراء وهدف المهمة وكلماتك وعمل فرد الطاقم الأخير وقواعد المراجعة في مؤسستك.`;
+      case "de":
+        return `Beim Automatischen Review wird jeder Befehl, jede Webanfrage und jede Änderung außerhalb der Arbeitskopie eines Crewmitglieds geprüft, bevor sie läuft, und eine riskante wird gestoppt. Gelesen werden die Aktion, das Ziel der Aufgabe, deine Worte, die letzte Arbeit des Crewmitglieds und die Review-Regeln deiner Organisation.`;
+      case "es":
+        return `Con Revisión automática, cada comando, solicitud web o edición fuera de la copia de trabajo que un tripulante va a hacer se comprueba antes de ejecutarse, y se detiene si es arriesgado. Lee la acción, el objetivo de la tarea, tus palabras, el trabajo reciente del tripulante y las reglas de revisión de tu organización.`;
+      case "fr":
+        return `En Revue automatique, chaque commande, requête web ou modification hors de la copie de travail qu’un équipier s’apprête à faire est vérifiée avant de s’exécuter, et une action risquée est arrêtée. Elle lit l’action, l’objectif de la tâche, vos mots, le travail récent de l’équipier et les règles de revue de votre organisation.`;
+      case "ja":
+        return `自動レビューでは、乗組員が実行しようとするコマンド、ウェブリクエスト、作業コピー外の編集を実行前に一つずつ確かめ、危険なものを止めます。その操作、タスクの目標、あなたの言葉、乗組員の最近の作業、組織のレビュールールを読み取ります。`;
+      case "ko":
+        return `자동 검토에서는 선원이 실행하려는 명령, 웹 요청, 작업 사본 밖의 편집을 실행 전에 하나씩 확인하고 위험한 것은 멈춰요. 그 작업, 작업의 목표, 내 말, 선원의 최근 작업, 조직의 검토 규칙을 읽어요.`;
+      case "pt-BR":
+        return `Na Revisão automática, cada comando, requisição web ou edição fora da cópia de trabalho que um tripulante vai fazer é verificado antes de rodar, e um arriscado é interrompido. Lê a ação, o objetivo da tarefa, suas palavras, o trabalho recente do tripulante e as regras de revisão da sua organização.`;
+      case "ru":
+        return `При автоматическом ревью каждая команда, веб-запрос или правка вне рабочей копии, которую собирается сделать член экипажа, проверяется до запуска, а рискованная останавливается. Читает действие, цель задачи, ваши слова, недавнюю работу члена экипажа и правила ревью вашей организации.`;
+      case "vi":
+        return `Khi bật Rà soát tự động, mỗi lệnh, yêu cầu web hay chỉnh sửa ngoài bản làm việc mà một thủy thủ sắp thực hiện đều được kiểm tra trước khi chạy, và thao tác rủi ro sẽ bị chặn. Nó đọc thao tác, mục tiêu của tác vụ, lời của bạn, công việc gần đây của thủy thủ và quy tắc rà soát của tổ chức bạn.`;
+      case "zh-Hans":
+        return `在自动审查下，船员即将执行的每条命令、网络请求或工作副本之外的编辑都会在运行前检查，有风险的会被拦下。它读取该操作、任务目标、你的原话、船员最近的工作以及你所在组织的审查规则。`;
+      case "zh-Hant":
+        return `在自動審查下，船員即將執行的每個命令、網路請求或工作副本之外的編輯都會在執行前檢查，有風險的會被攔下。它讀取該操作、任務目標、你的原話、船員最近的工作以及你所屬組織的審查規則。`;
+      case "en-XA":
+        return `[Ûñðéŕ Åûţöɱáţîç ŕéṽîéŵ, éáçĥ çöɱɱáñð, ŵéƀ ŕéǫûéšţ öŕ öûţšîðé éðîţ á çŕéŵɱáţé îš áƀöûţ ţö ɱáķé îš çĥéçķéð ƀéƒöŕé îţ ŕûñš, áñð á ŕîšķý öñé îš šţöþþéð. Îţ ŕéáðš ţĥé áçţîöñ, ţĥé ţášķ'š ĝöáļ, ýöûŕ ŵöŕðš, ţĥé çŕéŵɱáţé'š ŕéçéñţ ŵöŕķ áñð ýöûŕ öŕĝáñîžáţîöñ'š ŕéṽîéŵ ŕûļéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Under Automatic review, each command, web request or outside edit a crewmate is about to make is checked before it runs, and a risky one is stopped. It reads the action, the task's goal, your words, the crewmate's recent work and your organization's review rules.‬`;
+    }
+    return `Under Automatic review, each command, web request or outside edit a crewmate is about to make is checked before it runs, and a risky one is stopped. It reads the action, the task's goal, your words, the crewmate's recent work and your organization's review rules.`;
   }
   function settingsDecisionUseCardReaderChoice() {
     switch (currentLanguage()) {
@@ -115615,6 +124163,104 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Shared`;
   }
+  function settingsDecisionsGoogleChoice(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقف أي استخدام في قائمة القرارات، أو أزل ${model}.`;
+      case "de":
+        return `Schalte jede Verwendung in der Liste unter Entscheidungen aus oder entferne ${model}.`;
+      case "es":
+        return `Desactiva cualquier uso en la lista de Decisiones o quita ${model}.`;
+      case "fr":
+        return `Désactivez n’importe quel usage dans la liste Décisions, ou retirez ${model}.`;
+      case "ja":
+        return `判断の一覧で用途をオフにするか、${model} を削除してください。`;
+      case "ko":
+        return `결정 목록에서 원하는 용도를 끄거나 ${model}을 제거하세요.`;
+      case "pt-BR":
+        return `Desative qualquer uso na lista de Decisões ou remova ${model}.`;
+      case "ru":
+        return `Выключите любое применение в списке «Решения» или удалите ${model}.`;
+      case "vi":
+        return `Tắt bất kỳ mục dùng nào trong danh sách Quyết định, hoặc gỡ bỏ ${model}.`;
+      case "zh-Hans":
+        return `在决定列表中关闭任一用途，或移除 ${model}。`;
+      case "zh-Hant":
+        return `在決定清單中關閉任一用途，或移除 ${model}。`;
+      case "en-XA":
+        return `[Ţûŕñ öƒƒ áñý ûšé îñ ţĥé Ðéçîšîöñš ļîšţ, öŕ ŕéɱöṽé ${model}. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn off any use in the Decisions list, or remove ‬${model}‮.‬`;
+    }
+    return `Turn off any use in the Decisions list, or remove ${model}.`;
+  }
+  function settingsDecisionsGoogleCost(input2) {
+    const model = input2.model;
+    const price = input2.price;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المفتاح المجاني لا يكلّف شيئًا وتضع Google حدًّا له. أما المفتاح المفوتر فيدفع $${price} لكل مليون رمز إدخال. إذا لم يستطع ${model} الإجابة، تجيب نماذجك بدلًا منه.`;
+      case "de":
+        return `Ein Schlüssel im kostenlosen Kontingent kostet nichts, und Google begrenzt ihn. Ein abgerechneter Schlüssel zahlt $${price} pro Million Eingabe-Tokens. Wenn ${model} nicht antworten kann, antworten stattdessen deine eigenen Modelle.`;
+      case "es":
+        return `Una clave del nivel gratuito no cuesta nada y Google la limita. Una clave con facturación paga $${price} por millón de tokens de entrada. Si ${model} no puede responder, responden tus propios modelos.`;
+      case "fr":
+        return `Une clé de l’offre gratuite ne coûte rien et Google la plafonne. Une clé facturée paie $${price} par million de jetons en entrée. Si ${model} ne peut pas répondre, vos propres modèles répondent à sa place.`;
+      case "ja":
+        return `無料枠のキーは無料で、Google が上限を設けています。課金設定のあるキーは入力100万トークンあたり $${price} です。${model} が答えられないときは、自分のモデルが代わりに答えます。`;
+      case "ko":
+        return `무료 등급 키는 비용이 없고 Google이 한도를 둬요. 결제가 설정된 키는 입력 토큰 100만 개당 $${price}를 내요. ${model}이 답하지 못하면 선장님의 모델이 대신 답해요.`;
+      case "pt-BR":
+        return `Uma chave do nível gratuito não custa nada e o Google a limita. Uma chave com cobrança paga $${price} por milhão de tokens de entrada. Se ${model} não puder responder, seus próprios modelos respondem no lugar.`;
+      case "ru":
+        return `Ключ бесплатного уровня ничего не стоит, и Google ограничивает его. За платный ключ списывается $${price} за миллион входных токенов. Если ${model} не может ответить, отвечают ваши собственные модели.`;
+      case "vi":
+        return `Khóa gói miễn phí không tốn phí và Google đặt giới hạn cho nó. Khóa có tính phí trả $${price} cho mỗi triệu token đầu vào. Nếu ${model} không thể trả lời, các mô hình của bạn sẽ trả lời thay.`;
+      case "zh-Hans":
+        return `免费层级的密钥不收费，Google 设有上限。计费密钥按每百万输入 token $${price} 付费。如果 ${model} 无法回答，由你自己的模型回答。`;
+      case "zh-Hant":
+        return `免費層級的金鑰不收費，Google 設有上限。計費金鑰按每百萬輸入 token $${price} 付費。如果 ${model} 無法回答，由你自己的模型回答。`;
+      case "en-XA":
+        return `[Å ƒŕéé-ţîéŕ ķéý çöšţš ñöţĥîñĝ áñð Ĝööĝļé çáþš îţ. Å ƀîļļéð ķéý þáýš $${price} þéŕ ɱîļļîöñ îñþûţ ţöķéñš. Îƒ ${model} çáññöţ áñšŵéŕ, ýöûŕ öŵñ ɱöðéļš áñšŵéŕ îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A free-tier key costs nothing and Google caps it. A billed key pays $‬${price}‮ per million input tokens. If ‬${model}‮ cannot answer, your own models answer instead.‬`;
+    }
+    return `A free-tier key costs nothing and Google caps it. A billed key pays $${price} per million input tokens. If ${model} cannot answer, your own models answer instead.`;
+  }
+  function settingsDecisionsGoogleShared(input2) {
+    const model = input2.model;
+    const vendor = input2.vendor;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجيب ${model} (${vendor}) عن أسئلة القرارات في Infinitary، مثل نماذجك الأخرى. قد تتضمن الأسئلة تفاصيل المهام وردودك والمحادثة المجاورة والشيفرة. مع مفتاح المستوى المجاني قد تستخدم Google ما يُرسل لتحسين منتجاتها، وقد يقرؤه أشخاص.`;
+      case "de":
+        return `${model} (${vendor}) beantwortet die Entscheidungsfragen von Infinitary, wie deine anderen Modelle. Fragen können Aufgabendetails, deine Antworten, das Gespräch drumherum und Code enthalten. Bei einem Schlüssel im kostenlosen Kontingent darf Google das Gesendete zur Verbesserung seiner Produkte nutzen, und Menschen können es lesen.`;
+      case "es":
+        return `${model} (${vendor}) responde las preguntas de decisión de Infinitary, como tus otros modelos. Las preguntas pueden incluir detalles de tareas, tus respuestas, la conversación cercana y código. Con una clave del nivel gratuito, Google puede usar lo que se envía para mejorar sus productos, y personas pueden leerlo.`;
+      case "fr":
+        return `${model} (${vendor}) répond aux questions de décision d’Infinitary, comme vos autres modèles. Les questions peuvent inclure les détails des tâches, vos réponses, la conversation autour et du code. Avec une clé de l’offre gratuite, Google peut utiliser ce qui est envoyé pour améliorer ses produits, et des personnes peuvent le lire.`;
+      case "ja":
+        return `${model}（${vendor}）は、ほかのモデルと同じように Infinitary の判断の質問に答えます。質問にはタスクの詳細、あなたの返信、周辺の会話、コードが含まれることがあります。無料枠のキーでは、Google が送られた内容を製品の改善に使うことがあり、人が読むこともあります。`;
+      case "ko":
+        return `${model}(${vendor})은 다른 모델처럼 Infinitary의 결정 질문에 답해요. 질문에는 작업 세부 사항, 선장님의 답장, 주변 대화와 코드가 들어갈 수 있어요. 무료 등급 키라면 Google이 보낸 내용을 제품 개선에 쓸 수 있고, 사람이 읽을 수도 있어요.`;
+      case "pt-BR":
+        return `${model} (${vendor}) responde às perguntas de decisão do Infinitary, como seus outros modelos. As perguntas podem incluir detalhes de tarefas, suas respostas, a conversa ao redor e código. Com uma chave do nível gratuito, o Google pode usar o que é enviado para melhorar seus produtos, e pessoas podem lê-lo.`;
+      case "ru":
+        return `${model} (${vendor}) отвечает на вопросы Infinitary о решениях, как и ваши другие модели. Вопросы могут включать детали задач, ваши ответы, соседнюю переписку и код. С ключом бесплатного уровня Google может использовать отправленное для улучшения своих продуктов, и люди могут это читать.`;
+      case "vi":
+        return `${model} (${vendor}) trả lời các câu hỏi quyết định của Infinitary, giống như các mô hình khác của bạn. Câu hỏi có thể bao gồm chi tiết tác vụ, phản hồi của bạn, cuộc trò chuyện gần đó và mã nguồn. Với khóa gói miễn phí, Google có thể dùng nội dung được gửi để cải thiện sản phẩm của họ, và con người có thể đọc nó.`;
+      case "zh-Hans":
+        return `${model}（${vendor}）像你的其他模型一样回答 Infinitary 的决定问题。问题可能包含任务详情、你的回复、附近的对话和代码。使用免费层级的密钥时，Google 可能会用所发送的内容改进其产品，也可能有人阅读。`;
+      case "zh-Hant":
+        return `${model}（${vendor}）像你的其他模型一樣回答 Infinitary 的決定問題。問題可能包含任務詳情、你的回覆、附近的對話和程式碼。使用免費層級的金鑰時，Google 可能會用所傳送的內容改進其產品，也可能有人閱讀。`;
+      case "en-XA":
+        return `[${model} (${vendor}) áñšŵéŕš Îñƒîñîţáŕý'š ðéçîšîöñ ǫûéšţîöñš, ļîķé ýöûŕ öţĥéŕ ɱöðéļš. Ǫûéšţîöñš çáñ îñçļûðé ţášķ ðéţáîļš, ýöûŕ ŕéþļîéš, ñéáŕƀý çöñṽéŕšáţîöñ áñð çöðé. Öñ á ƒŕéé-ţîéŕ ķéý, Ĝööĝļé ɱáý ûšé ŵĥáţ îš šéñţ ţö îɱþŕöṽé îţš þŕöðûçţš, áñð þéöþļé ɱáý ŕéáð îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${model}‮ (‬${vendor}‮) answers Infinitary's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code. On a free-tier key, Google may use what is sent to improve its products, and people may read it.‬`;
+    }
+    return `${model} (${vendor}) answers Infinitary's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code. On a free-tier key, Google may use what is sent to improve its products, and people may read it.`;
+  }
   function settingsDecisionsHeading() {
     switch (currentLanguage()) {
       case "ar":
@@ -115677,6 +124323,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${model}‮ key‬`;
     }
     return `${model} key`;
+  }
+  function settingsDecisionsKeyNotKept() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على الأسرار حفظ المفتاح الآن. افتح الإعدادات ← الأسرار، ثم أضف المفتاح مرة أخرى.`;
+      case "de":
+        return `Geheimnisse konnte den Schlüssel gerade nicht aufbewahren. Öffne Einstellungen → Geheimnisse und füge den Schlüssel dann erneut hinzu.`;
+      case "es":
+        return `Secretos no pudo guardar la clave ahora. Abre Configuración → Secretos y vuelve a agregar la clave.`;
+      case "fr":
+        return `Secrets n’a pas pu garder la clé pour l’instant. Ouvrez Réglages → Secrets, puis ajoutez de nouveau la clé.`;
+      case "ja":
+        return `シークレットが今キーを保管できませんでした。設定 → シークレットを開いてから、もう一度キーを追加してください。`;
+      case "ko":
+        return `비밀 정보가 지금 키를 보관하지 못했어요. 설정 → 비밀 정보를 연 다음 키를 다시 추가하세요.`;
+      case "pt-BR":
+        return `Segredos não conseguiu guardar a chave agora. Abra Ajustes → Segredos e adicione a chave de novo.`;
+      case "ru":
+        return `Сейчас не удалось сохранить ключ в Секретах. Откройте Настройки → Секреты, затем добавьте ключ снова.`;
+      case "vi":
+        return `Bí mật hiện không thể lưu khóa. Mở Cài đặt → Bí mật, rồi thêm lại khóa.`;
+      case "zh-Hans":
+        return `机密暂时无法保存密钥。请打开设置 → 机密，然后重新添加密钥。`;
+      case "zh-Hant":
+        return `機密暫時無法保存金鑰。請開啟設定 → 機密，然後重新新增金鑰。`;
+      case "en-XA":
+        return `[Šéçŕéţš çöûļð ñöţ ķééþ ţĥé ķéý ĵûšţ ñöŵ. Öþéñ Šéţţîñĝš → Šéçŕéţš, ţĥéñ áðð ţĥé ķéý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Secrets could not keep the key just now. Open Settings → Secrets, then add the key again.‬`;
+    }
+    return `Secrets could not keep the key just now. Open Settings → Secrets, then add the key again.`;
   }
   function settingsDecisionsKeyPlaceholder(input2) {
     const vendor = input2.vendor;
@@ -116324,6 +125001,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Use ${model} (${vendor})`;
   }
+  function settingsDecisionsUseOperation(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `طرح أسئلة القرارات من Infinitary على ${model}`;
+      case "de":
+        return `${model} die Entscheidungsfragen von Infinitary stellen`;
+      case "es":
+        return `Hacer a ${model} las preguntas de decisión de Infinitary`;
+      case "fr":
+        return `Poser à ${model} les questions de décision d’Infinitary`;
+      case "ja":
+        return `Infinitary の判断の質問を ${model} にたずねる`;
+      case "ko":
+        return `${model}에 Infinitary의 결정 질문하기`;
+      case "pt-BR":
+        return `Fazer ao ${model} as perguntas de decisão do Infinitary`;
+      case "ru":
+        return `Задать модели ${model} вопросы решений Infinitary`;
+      case "vi":
+        return `Hỏi ${model} các câu hỏi quyết định của Infinitary`;
+      case "zh-Hans":
+        return `向 ${model} 提出 Infinitary 的决定问题`;
+      case "zh-Hant":
+        return `向 ${model} 提出 Infinitary 的決定問題`;
+      case "en-XA":
+        return `[Åšķ ${model} Îñƒîñîţáŕý'š ðéçîšîöñ ǫûéšţîöñš ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Ask ‬${model}‮ Infinitary's decision questions‬`;
+    }
+    return `Ask ${model} Infinitary's decision questions`;
+  }
   function settingsDecisionsUseProvider(input2) {
     const provider = input2.provider;
     switch (currentLanguage()) {
@@ -116355,6 +125064,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Use a decision model from ‬${provider}`;
     }
     return `Use a decision model from ${provider}`;
+  }
+  function settingsDecisionsUseReason(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطرح Infinitary سؤال قرار على ${model} بمفتاحك، كما شغّلته في الإعدادات ← الذكاء.`;
+      case "de":
+        return `Infinitary stellt ${model} mit deinem Schlüssel eine Entscheidungsfrage, wie du es in Einstellungen → Intelligenz eingeschaltet hast.`;
+      case "es":
+        return `Infinitary hace a ${model} una pregunta de decisión con tu clave, como lo activaste en Configuración → Inteligencia.`;
+      case "fr":
+        return `Infinitary pose à ${model} une question de décision avec votre clé, comme vous l’avez activé dans Réglages → Intelligence.`;
+      case "ja":
+        return `設定 → インテリジェンス でオンにしたとおり、Infinitary はあなたのキーで ${model} に判断の質問をたずねます。`;
+      case "ko":
+        return `설정 → 지능에서 켠 대로 Infinitary가 내 키로 ${model}에 결정 질문을 해요.`;
+      case "pt-BR":
+        return `O Infinitary faz ao ${model} uma pergunta de decisão com sua chave, como você ativou em Ajustes → Inteligência.`;
+      case "ru":
+        return `Infinitary задаёт модели ${model} вопрос решения с вашим ключом, как вы включили в разделе Настройки → Интеллект.`;
+      case "vi":
+        return `Infinitary hỏi ${model} một câu hỏi quyết định bằng khóa của bạn, như bạn đã bật trong Cài đặt → Trí tuệ.`;
+      case "zh-Hans":
+        return `按你在设置 → 智能中开启的，Infinitary 用你的密钥向 ${model} 提出一个决定问题。`;
+      case "zh-Hant":
+        return `依你在設定 → 智慧等級 中開啟的，Infinitary 用你的金鑰向 ${model} 提出一個決定問題。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ášķš ${model} á ðéçîšîöñ ǫûéšţîöñ ŵîţĥ ýöûŕ ķéý, áš ýöû ţûŕñéð îţ öñ îñ Šéţţîñĝš → Îñţéļļîĝéñçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary asks ‬${model}‮ a decision question with your key, as you turned it on in Settings → Intelligence.‬`;
+    }
+    return `Infinitary asks ${model} a decision question with your key, as you turned it on in Settings → Intelligence.`;
+  }
+  function settingsDecisionsUseResult() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإجابات عن أسئلة Infinitary`;
+      case "de":
+        return `Die Antworten auf die Fragen von Infinitary`;
+      case "es":
+        return `Las respuestas a las preguntas de Infinitary`;
+      case "fr":
+        return `Les réponses aux questions d’Infinitary`;
+      case "ja":
+        return `Infinitary の質問への回答`;
+      case "ko":
+        return `Infinitary의 질문에 대한 답`;
+      case "pt-BR":
+        return `As respostas às perguntas do Infinitary`;
+      case "ru":
+        return `Ответы на вопросы Infinitary`;
+      case "vi":
+        return `Các câu trả lời cho câu hỏi của Infinitary`;
+      case "zh-Hans":
+        return `对 Infinitary 问题的回答`;
+      case "zh-Hant":
+        return `對 Infinitary 問題的回覆`;
+      case "en-XA":
+        return `[Ţĥé áñšŵéŕš ţö Îñƒîñîţáŕý'š ǫûéšţîöñš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The answers to Infinitary's questions‬`;
+    }
+    return `The answers to Infinitary's questions`;
   }
   function settingsDecisionsUseSpecific() {
     switch (currentLanguage()) {
@@ -116888,6 +125660,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮A phone only controls.‬`;
     }
     return `A phone only controls.`;
+  }
+  function settingsDevicesAbilityFixedPolicy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مؤسستك لا تسمح بذلك.`;
+      case "de":
+        return `Deine Organisation erlaubt das nicht.`;
+      case "es":
+        return `Tu organización no lo permite.`;
+      case "fr":
+        return `Votre organisation ne l’autorise pas.`;
+      case "ja":
+        return `組織がこれを許可していません。`;
+      case "ko":
+        return `조직에서 허용하지 않아요.`;
+      case "pt-BR":
+        return `Sua organização não permite isso.`;
+      case "ru":
+        return `Ваша организация это не разрешает.`;
+      case "vi":
+        return `Tổ chức của bạn không cho phép điều này.`;
+      case "zh-Hans":
+        return `你的组织不允许这样做。`;
+      case "zh-Hant":
+        return `你的組織不允許這樣做。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ ðöéš ñöţ áļļöŵ ţĥîš. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization does not allow this.‬`;
+    }
+    return `Your organization does not allow this.`;
   }
   function settingsDevicesAbilityFixedRemoving() {
     switch (currentLanguage()) {
@@ -126954,6 +135757,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Turn it on in Infinitary on ${device}, under Settings, Devices.`;
   }
+  function settingsDevicesTailscalePhoneTurnOnAndroid(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `شغّله في Infinitary على ${device}، ضمن الإعدادات، حاسوبك.`;
+      case "de":
+        return `Schalte es in Infinitary auf ${device} ein, unter Einstellungen, Dein Computer.`;
+      case "es":
+        return `Actívalo en Infinitary en ${device}, en Configuración, Tu computadora.`;
+      case "fr":
+        return `Activez-le dans Infinitary sur ${device}, dans Réglages, Votre ordinateur.`;
+      case "ja":
+        return `${device}のInfinitaryで、設定のコンピューターからオンにしてください。`;
+      case "ko":
+        return `${device}의 Infinitary에서 설정, 내 컴퓨터에서 켜세요.`;
+      case "pt-BR":
+        return `Ative no Infinitary em ${device}, em Ajustes, Seu computador.`;
+      case "ru":
+        return `Включите его в Infinitary на устройстве ${device}: Настройки, Ваш компьютер.`;
+      case "vi":
+        return `Hãy bật trong Infinitary trên ${device}, ở Cài đặt, Máy tính của bạn.`;
+      case "zh-Hans":
+        return `请在 ${device} 上的 Infinitary 中打开它：设置，你的电脑。`;
+      case "zh-Hant":
+        return `請在 ${device} 上的 Infinitary 中開啟它：設定，你的電腦。`;
+      case "en-XA":
+        return `[Ţûŕñ îţ öñ îñ Îñƒîñîţáŕý öñ ${device}, ûñðéŕ Šéţţîñĝš, Ýöûŕ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn it on in Infinitary on ‬${device}‮, under Settings, Your computer.‬`;
+    }
+    return `Turn it on in Infinitary on ${device}, under Settings, Your computer.`;
+  }
   function settingsDevicesTailscaleSignIn() {
     switch (currentLanguage()) {
       case "ar":
@@ -133164,6 +141999,2468 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Turned off after the app closed twice just after starting. Turn them back on when you are ready.`;
   }
+  function settingsHooks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الخطافات`;
+      case "de":
+        return `Hooks`;
+      case "es":
+        return `Hooks`;
+      case "fr":
+        return `Hooks`;
+      case "ja":
+        return `フック`;
+      case "ko":
+        return `훅`;
+      case "pt-BR":
+        return `Hooks`;
+      case "ru":
+        return `Хуки`;
+      case "vi":
+        return `Hook`;
+      case "zh-Hans":
+        return `钩子`;
+      case "zh-Hant":
+        return `Hook`;
+      case "en-XA":
+        return `[Ĥööķš ~~]`;
+      case "ar-XB":
+        return `‮Hooks‬`;
+    }
+    return `Hooks`;
+  }
+  function settingsHooksAfter() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بعد الاستدعاء`;
+      case "de":
+        return `Nach einem Aufruf`;
+      case "es":
+        return `Después de una llamada`;
+      case "fr":
+        return `Après un appel`;
+      case "ja":
+        return `呼び出しの後`;
+      case "ko":
+        return `호출 후`;
+      case "pt-BR":
+        return `Depois de uma chamada`;
+      case "ru":
+        return `После вызова`;
+      case "vi":
+        return `Sau lệnh gọi`;
+      case "zh-Hans":
+        return `调用后`;
+      case "zh-Hant":
+        return `呼叫後`;
+      case "en-XA":
+        return `[Åƒţéŕ á çáļļ ~~~~]`;
+      case "ar-XB":
+        return `‮After a call‬`;
+    }
+    return `After a call`;
+  }
+  function settingsHooksBefore() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قبل الاستدعاء`;
+      case "de":
+        return `Vor einem Aufruf`;
+      case "es":
+        return `Antes de una llamada`;
+      case "fr":
+        return `Avant un appel`;
+      case "ja":
+        return `呼び出しの前`;
+      case "ko":
+        return `호출 전`;
+      case "pt-BR":
+        return `Antes de uma chamada`;
+      case "ru":
+        return `Перед вызовом`;
+      case "vi":
+        return `Trước lệnh gọi`;
+      case "zh-Hans":
+        return `调用前`;
+      case "zh-Hant":
+        return `呼叫前`;
+      case "en-XA":
+        return `[Ɓéƒöŕé á çáļļ ~~~~~]`;
+      case "ar-XB":
+        return `‮Before a call‬`;
+    }
+    return `Before a call`;
+  }
+  function settingsHooksCallsApp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أدوات Infinitary الخاصة`;
+      case "de":
+        return `die eigenen Werkzeuge von Infinitary`;
+      case "es":
+        return `las herramientas propias de Infinitary`;
+      case "fr":
+        return `les outils propres à Infinitary`;
+      case "ja":
+        return `Infinitary 独自のツール`;
+      case "ko":
+        return `Infinitary 자체 도구`;
+      case "pt-BR":
+        return `as ferramentas do próprio Infinitary`;
+      case "ru":
+        return `собственные инструменты Infinitary`;
+      case "vi":
+        return `công cụ riêng của Infinitary`;
+      case "zh-Hans":
+        return `Infinitary 自己的工具`;
+      case "zh-Hant":
+        return `Infinitary 自己的工具`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý'š öŵñ ţööļš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary's own tools‬`;
+    }
+    return `Infinitary's own tools`;
+  }
+  function settingsHooksCallsEdit() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعديل الملفات`;
+      case "de":
+        return `Dateien bearbeiten`;
+      case "es":
+        return `ediciones de archivos`;
+      case "fr":
+        return `modifications de fichiers`;
+      case "ja":
+        return `ファイルの編集`;
+      case "ko":
+        return `파일 편집`;
+      case "pt-BR":
+        return `edições de arquivos`;
+      case "ru":
+        return `правка файлов`;
+      case "vi":
+        return `sửa tệp`;
+      case "zh-Hans":
+        return `编辑文件`;
+      case "zh-Hant":
+        return `編輯檔案`;
+      case "en-XA":
+        return `[ƒîļé éðîţš ~~~~]`;
+      case "ar-XB":
+        return `‮file edits‬`;
+    }
+    return `file edits`;
+  }
+  function settingsHooksCallsEvery() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل استدعاء`;
+      case "de":
+        return `jeder Aufruf`;
+      case "es":
+        return `cada llamada`;
+      case "fr":
+        return `chaque appel`;
+      case "ja":
+        return `すべての呼び出し`;
+      case "ko":
+        return `모든 호출`;
+      case "pt-BR":
+        return `toda chamada`;
+      case "ru":
+        return `каждый вызов`;
+      case "vi":
+        return `mọi lệnh gọi`;
+      case "zh-Hans":
+        return `每次调用`;
+      case "zh-Hant":
+        return `每次呼叫`;
+      case "en-XA":
+        return `[éṽéŕý çáļļ ~~~~]`;
+      case "ar-XB":
+        return `‮every call‬`;
+    }
+    return `every call`;
+  }
+  function settingsHooksCallsPattern(input2) {
+    const pattern = input2.pattern;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاستدعاءات التي يطابق اسمها ${pattern}`;
+      case "de":
+        return `Aufrufe, deren Name zu ${pattern} passt`;
+      case "es":
+        return `llamadas cuyo nombre coincide con ${pattern}`;
+      case "fr":
+        return `appels dont le nom correspond à ${pattern}`;
+      case "ja":
+        return `名前が ${pattern} に一致する呼び出し`;
+      case "ko":
+        return `이름이 ${pattern} 패턴과 일치하는 호출`;
+      case "pt-BR":
+        return `chamadas cujo nome corresponde a ${pattern}`;
+      case "ru":
+        return `вызовы, имя которых соответствует шаблону ${pattern}`;
+      case "vi":
+        return `lệnh gọi có tên khớp với ${pattern}`;
+      case "zh-Hans":
+        return `名称匹配 ${pattern} 的调用`;
+      case "zh-Hant":
+        return `名稱符合 ${pattern} 的呼叫`;
+      case "en-XA":
+        return `[çáļļš ŵĥöšé ñáɱé ɱáţçĥéš ${pattern} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮calls whose name matches ‬${pattern}`;
+    }
+    return `calls whose name matches ${pattern}`;
+  }
+  function settingsHooksCallsRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة الملفات`;
+      case "de":
+        return `Dateien lesen`;
+      case "es":
+        return `lecturas de archivos`;
+      case "fr":
+        return `lectures de fichiers`;
+      case "ja":
+        return `ファイルの読み取り`;
+      case "ko":
+        return `파일 읽기`;
+      case "pt-BR":
+        return `leituras de arquivos`;
+      case "ru":
+        return `чтение файлов`;
+      case "vi":
+        return `đọc tệp`;
+      case "zh-Hans":
+        return `读取文件`;
+      case "zh-Hant":
+        return `讀取檔案`;
+      case "en-XA":
+        return `[ƒîļé ŕéáðš ~~~~]`;
+      case "ar-XB":
+        return `‮file reads‬`;
+    }
+    return `file reads`;
+  }
+  function settingsHooksCallsSearch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث في الملفات`;
+      case "de":
+        return `Dateien durchsuchen`;
+      case "es":
+        return `búsquedas de archivos`;
+      case "fr":
+        return `recherches de fichiers`;
+      case "ja":
+        return `ファイルの検索`;
+      case "ko":
+        return `파일 검색`;
+      case "pt-BR":
+        return `buscas em arquivos`;
+      case "ru":
+        return `поиск по файлам`;
+      case "vi":
+        return `tìm tệp`;
+      case "zh-Hans":
+        return `搜索文件`;
+      case "zh-Hant":
+        return `搜尋檔案`;
+      case "en-XA":
+        return `[ƒîļé šéáŕçĥéš ~~~~~]`;
+      case "ar-XB":
+        return `‮file searches‬`;
+    }
+    return `file searches`;
+  }
+  function settingsHooksCallsShell() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوامر shell`;
+      case "de":
+        return `Shell-Befehle`;
+      case "es":
+        return `comandos de shell`;
+      case "fr":
+        return `commandes shell`;
+      case "ja":
+        return `シェルコマンド`;
+      case "ko":
+        return `셸 명령`;
+      case "pt-BR":
+        return `comandos de shell`;
+      case "ru":
+        return `команды оболочки`;
+      case "vi":
+        return `lệnh shell`;
+      case "zh-Hans":
+        return `shell 命令`;
+      case "zh-Hant":
+        return `Shell 指令`;
+      case "en-XA":
+        return `[šĥéļļ çöɱɱáñðš ~~~~~]`;
+      case "ar-XB":
+        return `‮shell commands‬`;
+    }
+    return `shell commands`;
+  }
+  function settingsHooksCallsWeb() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة الويب`;
+      case "de":
+        return `Webseiten lesen`;
+      case "es":
+        return `lecturas web`;
+      case "fr":
+        return `lectures web`;
+      case "ja":
+        return `Web の読み取り`;
+      case "ko":
+        return `웹 읽기`;
+      case "pt-BR":
+        return `leituras da web`;
+      case "ru":
+        return `чтение веб-страниц`;
+      case "vi":
+        return `đọc web`;
+      case "zh-Hans":
+        return `读取网页`;
+      case "zh-Hant":
+        return `讀取網頁`;
+      case "en-XA":
+        return `[ŵéƀ ŕéáðš ~~~]`;
+      case "ar-XB":
+        return `‮web reads‬`;
+    }
+    return `web reads`;
+  }
+  function settingsHooksCallsWrite() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الملفات الجديدة`;
+      case "de":
+        return `neue Dateien`;
+      case "es":
+        return `archivos nuevos`;
+      case "fr":
+        return `nouveaux fichiers`;
+      case "ja":
+        return `新しいファイル`;
+      case "ko":
+        return `새 파일`;
+      case "pt-BR":
+        return `arquivos novos`;
+      case "ru":
+        return `новые файлы`;
+      case "vi":
+        return `tệp mới`;
+      case "zh-Hans":
+        return `新建文件`;
+      case "zh-Hant":
+        return `新增檔案`;
+      case "en-XA":
+        return `[ñéŵ ƒîļéš ~~~]`;
+      case "ar-XB":
+        return `‮new files‬`;
+    }
+    return `new files`;
+  }
+  function settingsHooksChangedNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيّر هذا الخطاف منذ أن شغّلته. تبقى النسخة التي وافقت عليها، أدناه، تعمل حتى تشغّله مجددًا.`;
+      case "de":
+        return `Dieser Hook hat sich geändert, seit du ihn eingeschaltet hast. Die Fassung, die du freigegeben hast, unten, läuft weiter, bis du ihn wieder einschaltest.`;
+      case "es":
+        return `Este hook cambió desde que lo activaste. La copia que aprobaste, abajo, se sigue ejecutando hasta que lo vuelvas a activar.`;
+      case "fr":
+        return `Ce hook a changé depuis que vous l’avez activé. La copie que vous avez approuvée, ci-dessous, continue de s’exécuter jusqu’à ce que vous le réactiviez.`;
+      case "ja":
+        return `このフックは、オンにした後で変更されました。もう一度オンにするまでは、下に示す承認済みのコピーが引き続き実行されます。`;
+      case "ko":
+        return `이 훅은 켠 뒤로 변경되었어요. 다시 켜기 전까지는 아래에 있는 승인한 사본이 계속 실행돼요.`;
+      case "pt-BR":
+        return `Este hook mudou desde que você o ativou. A cópia que você aprovou, abaixo, continua sendo executada até você ativá-lo de novo.`;
+      case "ru":
+        return `Этот хук изменился с тех пор, как вы его включили. Одобренная вами копия, показанная ниже, продолжает работать, пока вы не включите его снова.`;
+      case "vi":
+        return `Hook này đã thay đổi từ khi bạn bật nó. Bản sao bạn đã duyệt, ở bên dưới, vẫn tiếp tục chạy cho đến khi bạn bật lại.`;
+      case "zh-Hans":
+        return `这个钩子在你打开后已更改。在你重新打开之前，下方你批准的副本会继续运行。`;
+      case "zh-Hant":
+        return `這個 Hook 在你開啟後已變更。在你重新開啟之前，下方你核准的副本會繼續執行。`;
+      case "en-XA":
+        return `[Ţĥîš ĥööķ çĥáñĝéð šîñçé ýöû ţûŕñéð îţ öñ. Ţĥé çöþý ýöû áþþŕöṽéð, ƀéļöŵ, ķééþš ŕûññîñĝ ûñţîļ ýöû ţûŕñ îţ öñ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This hook changed since you turned it on. The copy you approved, below, keeps running until you turn it on again.‬`;
+    }
+    return `This hook changed since you turned it on. The copy you approved, below, keeps running until you turn it on again.`;
+  }
+  function settingsHooksDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شغّل خطافات Claude Code الخاصة بك قبل كل استدعاء من أفراد الطاقم وبعده، على كل نموذج. يمكن للخطاف أن يوقف الاستدعاء أو أن يجعل نتيجته فاشلة. لا يعمل شيء حتى تشغّل خطافًا أدناه.`;
+      case "de":
+        return `Führ deine eigenen Claude-Code-Hooks vor und nach jedem Aufruf eines Crewmitglieds aus, auf jedem Modell. Ein Hook kann einen Aufruf stoppen oder sein Ergebnis als fehlgeschlagen werten. Nichts läuft, bis du unten einen Hook einschaltest.`;
+      case "es":
+        return `Ejecuta tus propios hooks de Claude Code antes y después de cada llamada de un tripulante, en cualquier modelo. Un hook puede detener una llamada o dar su resultado por fallido. No se ejecuta nada hasta que actives un hook abajo.`;
+      case "fr":
+        return `Exécutez vos propres hooks Claude Code avant et après chaque appel d’un équipier, sur tous les modèles. Un hook peut arrêter un appel ou faire échouer son résultat. Rien ne s’exécute tant que vous n’activez pas un hook ci-dessous.`;
+      case "ja":
+        return `乗組員の呼び出しの前後に、自分の Claude Code フックをどのモデルでも実行します。フックは呼び出しを止めたり、その結果を失敗にしたりできます。下でフックをオンにするまで、何も実行されません。`;
+      case "ko":
+        return `모든 모델에서 선원의 각 호출 전후에 직접 만든 Claude Code 훅을 실행해요. 훅은 호출을 멈추거나 결과를 실패로 처리할 수 있어요. 아래에서 훅을 켜기 전에는 아무것도 실행되지 않아요.`;
+      case "pt-BR":
+        return `Execute seus próprios hooks do Claude Code antes e depois de cada chamada de um tripulante, em qualquer modelo. Um hook pode parar uma chamada ou marcar o resultado dela como falha. Nada é executado até você ativar um hook abaixo.`;
+      case "ru":
+        return `Запускайте собственные хуки Claude Code до и после каждого вызова члена экипажа, на любой модели. Хук может остановить вызов или признать его результат неудачным. Ничего не запускается, пока вы не включите хук ниже.`;
+      case "vi":
+        return `Chạy hook Claude Code của riêng bạn trước và sau mỗi lệnh gọi của thủy thủ, trên mọi mô hình. Một hook có thể dừng lệnh gọi hoặc đánh dấu kết quả của nó là thất bại. Không có gì chạy cho đến khi bạn bật một hook bên dưới.`;
+      case "zh-Hans":
+        return `在每个模型上，于每次船员调用前后运行你自己的 Claude Code 钩子。钩子可以停止一次调用，或把它的结果判为失败。在你于下方打开某个钩子之前，什么都不会运行。`;
+      case "zh-Hant":
+        return `在每個模型上，於每次船員呼叫前後執行你自己的 Claude Code Hook。Hook 可以停止一次呼叫，或把它的結果判為失敗。在你於下方開啟某個 Hook 之前，什麼都不會執行。`;
+      case "en-XA":
+        return `[Ŕûñ ýöûŕ öŵñ Çļáûðé Çöðé ĥööķš ƀéƒöŕé áñð áƒţéŕ éáçĥ çŕéŵɱáţé çáļļ, öñ éṽéŕý ɱöðéļ. Å ĥööķ çáñ šţöþ á çáļļ öŕ ƒáîļ îţš ŕéšûļţ. Ñöţĥîñĝ ŕûñš ûñţîļ ýöû ţûŕñ öñ á ĥööķ ƀéļöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Run your own Claude Code hooks before and after each crewmate call, on every model. A hook can stop a call or fail its result. Nothing runs until you turn on a hook below.‬`;
+    }
+    return `Run your own Claude Code hooks before and after each crewmate call, on every model. A hook can stop a call or fail its result. Nothing runs until you turn on a hook below.`;
+  }
+  function settingsHooksFile(input2) {
+    const fingerprint2 = input2.fingerprint;
+    const path = input2.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${path} · ${fingerprint2}`;
+      case "de":
+        return `${path} · ${fingerprint2}`;
+      case "es":
+        return `${path} · ${fingerprint2}`;
+      case "fr":
+        return `${path} · ${fingerprint2}`;
+      case "ja":
+        return `${path} · ${fingerprint2}`;
+      case "ko":
+        return `${path} · ${fingerprint2}`;
+      case "pt-BR":
+        return `${path} · ${fingerprint2}`;
+      case "ru":
+        return `${path} · ${fingerprint2}`;
+      case "vi":
+        return `${path} · ${fingerprint2}`;
+      case "zh-Hans":
+        return `${path} · ${fingerprint2}`;
+      case "zh-Hant":
+        return `${path} · ${fingerprint2}`;
+      case "en-XA":
+        return `[${path} · ${fingerprint2} ~]`;
+      case "ar-XB":
+        return `${path}‮ · ‬${fingerprint2}`;
+    }
+    return `${path} · ${fingerprint2}`;
+  }
+  function settingsHooksFileNotText() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا الملف ليس نصًا.`;
+      case "de":
+        return `Diese Datei ist kein Text.`;
+      case "es":
+        return `Este archivo no es texto.`;
+      case "fr":
+        return `Ce fichier n'est pas du texte.`;
+      case "ja":
+        return `このファイルはテキストではありません。`;
+      case "ko":
+        return `이 파일은 텍스트가 아니에요.`;
+      case "pt-BR":
+        return `Este arquivo não é texto.`;
+      case "ru":
+        return `Этот файл не текстовый.`;
+      case "vi":
+        return `Tệp này không phải văn bản.`;
+      case "zh-Hans":
+        return `此文件不是文本。`;
+      case "zh-Hant":
+        return `此檔案不是文字。`;
+      case "en-XA":
+        return `[Ţĥîš ƒîļé îš ñöţ ţéẋţ. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This file is not text.‬`;
+    }
+    return `This file is not text.`;
+  }
+  function settingsHooksFileUnreadable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءة هذا الملف.`;
+      case "de":
+        return `Diese Datei konnte nicht gelesen werden.`;
+      case "es":
+        return `No se pudo leer este archivo.`;
+      case "fr":
+        return `Ce fichier n'a pas pu être lu.`;
+      case "ja":
+        return `このファイルを読めませんでした。`;
+      case "ko":
+        return `이 파일을 읽을 수 없었어요.`;
+      case "pt-BR":
+        return `Não foi possível ler este arquivo.`;
+      case "ru":
+        return `Не удалось прочитать этот файл.`;
+      case "vi":
+        return `Không đọc được tệp này.`;
+      case "zh-Hans":
+        return `无法读取此文件。`;
+      case "zh-Hant":
+        return `無法讀取此檔案。`;
+      case "en-XA":
+        return `[Ţĥîš ƒîļé çöûļð ñöţ ƀé ŕéáð. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This file could not be read.‬`;
+    }
+    return `This file could not be read.`;
+  }
+  function settingsHooksFoundIn(input2) {
+    const file = input2.file;
+    const source = input2.source;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${source}، في ${file}`;
+      case "de":
+        return `${source}, in ${file}`;
+      case "es":
+        return `${source}, en ${file}`;
+      case "fr":
+        return `${source}, dans ${file}`;
+      case "ja":
+        return `${source}（${file}）`;
+      case "ko":
+        return `${source} (${file})`;
+      case "pt-BR":
+        return `${source}, em ${file}`;
+      case "ru":
+        return `${source}, в файле ${file}`;
+      case "vi":
+        return `${source}, trong ${file}`;
+      case "zh-Hans":
+        return `${source}，位于 ${file}`;
+      case "zh-Hant":
+        return `${source}，位於 ${file}`;
+      case "en-XA":
+        return `[${source}, îñ ${file} ~~]`;
+      case "ar-XB":
+        return `${source}‮, in ‬${file}`;
+    }
+    return `${source}, in ${file}`;
+  }
+  function settingsHooksHideFile() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إخفاء`;
+      case "de":
+        return `Ausblenden`;
+      case "es":
+        return `Ocultar`;
+      case "fr":
+        return `Masquer`;
+      case "ja":
+        return `隠す`;
+      case "ko":
+        return `숨기기`;
+      case "pt-BR":
+        return `Ocultar`;
+      case "ru":
+        return `Скрыть`;
+      case "vi":
+        return `Ẩn`;
+      case "zh-Hans":
+        return `隐藏`;
+      case "zh-Hant":
+        return `隱藏`;
+      case "en-XA":
+        return `[Ĥîðé ~~]`;
+      case "ar-XB":
+        return `‮Hide‬`;
+    }
+    return `Hide`;
+  }
+  function settingsHooksIfIgnored(input2) {
+    const rule = input2.rule;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يقرأ Infinitary قاعدة if الخاصة به، ${rule}، لذا يعمل عند كل استدعاء يغطيه الـ matcher الخاص به.`;
+      case "de":
+        return `Infinitary liest seine if-Regel ${rule} nicht, deshalb läuft er bei jedem Aufruf, den sein Matcher abdeckt.`;
+      case "es":
+        return `Infinitary no lee su regla if, ${rule}, así que se ejecuta en cada llamada que cubre su matcher.`;
+      case "fr":
+        return `Infinitary ne lit pas sa règle if, ${rule} : il s’exécute donc à chaque appel que couvre son matcher.`;
+      case "ja":
+        return `Infinitary はこのフックの if ルール（${rule}）を読まないため、matcher が対象とするすべての呼び出しで実行されます。`;
+      case "ko":
+        return `Infinitary는 이 훅의 if 규칙(${rule})을 읽지 않으므로 matcher가 다루는 모든 호출에서 실행됩니다.`;
+      case "pt-BR":
+        return `O Infinitary não lê a regra if dele, ${rule}, então ele roda em cada chamada que o matcher cobre.`;
+      case "ru":
+        return `Infinitary не читает его правило if (${rule}), поэтому он запускается при каждом вызове, который охватывает его matcher.`;
+      case "vi":
+        return `Infinitary không đọc quy tắc if của nó, ${rule}, nên nó chạy ở mọi lệnh gọi mà matcher của nó bao gồm.`;
+      case "zh-Hans":
+        return `Infinitary 不读取它的 if 规则（${rule}），因此它会在其 matcher 覆盖的每次调用时运行。`;
+      case "zh-Hant":
+        return `Infinitary 不讀取它的 if 規則（${rule}），因此它會在其 matcher 涵蓋的每次呼叫時執行。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ðöéš ñöţ ŕéáð îţš îƒ ŕûļé, ${rule}, šö îţ ŕûñš öñ éṽéŕý çáļļ îţš ɱáţçĥéŕ çöṽéŕš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary does not read its if rule, ‬${rule}‮, so it runs on every call its matcher covers.‬`;
+    }
+    return `Infinitary does not read its if rule, ${rule}, so it runs on every call its matcher covers.`;
+  }
+  function settingsHooksManagedOnly() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تشغّل مؤسستك إلا خطافاتها الخاصة، لذا خطافاتك وخطافات مشاريعك متوقفة.`;
+      case "de":
+        return `Deine Organisation führt nur ihre eigenen Hooks aus, deshalb sind deine Hooks und die deiner Projekte aus.`;
+      case "es":
+        return `Tu organización solo ejecuta sus propios hooks, así que los tuyos y los de tus proyectos están desactivados.`;
+      case "fr":
+        return `Votre organisation n’exécute que ses propres hooks, les vôtres et ceux de vos projets sont donc désactivés.`;
+      case "ja":
+        return `組織は自身のフックだけを実行するため、自分のフックとプロジェクトのフックはオフです。`;
+      case "ko":
+        return `조직이 자체 훅만 실행해서 내 훅과 프로젝트의 훅은 꺼져 있어요.`;
+      case "pt-BR":
+        return `Sua organização executa só os próprios hooks, então os seus e os dos seus projetos estão desativados.`;
+      case "ru":
+        return `Ваша организация запускает только свои хуки, поэтому ваши хуки и хуки ваших проектов выключены.`;
+      case "vi":
+        return `Tổ chức của bạn chỉ chạy hook của chính họ, nên hook của bạn và của các dự án đều tắt.`;
+      case "zh-Hans":
+        return `你的组织只运行它自己的钩子，所以你的钩子和你的项目的钩子都已关闭。`;
+      case "zh-Hant":
+        return `你的組織只執行它自己的 Hook，所以你的 Hook 和你的專案的 Hook 都已關閉。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ ŕûñš öñļý îţš öŵñ ĥööķš, šö ýöûŕš áñð ýöûŕ þŕöĵéçţš' ĥööķš áŕé öƒƒ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization runs only its own hooks, so yours and your projects' hooks are off.‬`;
+    }
+    return `Your organization runs only its own hooks, so yours and your projects' hooks are off.`;
+  }
+  function settingsHooksNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُعثر على خطافات في إعدادات المستخدم في Claude Code ولا في إعدادات .claude لمشاريعك.`;
+      case "de":
+        return `Keine Hooks in deinen Claude-Code-Benutzereinstellungen oder den .claude-Einstellungen deiner Projekte gefunden.`;
+      case "es":
+        return `No se encontraron hooks en tu configuración de usuario de Claude Code ni en la configuración .claude de tus proyectos.`;
+      case "fr":
+        return `Aucun hook trouvé dans vos réglages utilisateur Claude Code ni dans les réglages .claude de vos projets.`;
+      case "ja":
+        return `Claude Code のユーザー設定にも、プロジェクトの .claude の設定にもフックが見つかりません。`;
+      case "ko":
+        return `Claude Code 사용자 설정이나 프로젝트의 .claude 설정에서 훅을 찾지 못했어요.`;
+      case "pt-BR":
+        return `Nenhum hook encontrado nas suas configurações de usuário do Claude Code nem nas configurações .claude dos seus projetos.`;
+      case "ru":
+        return `В ваших пользовательских настройках Claude Code и в настройках .claude ваших проектов хуков не найдено.`;
+      case "vi":
+        return `Không tìm thấy hook nào trong cài đặt người dùng Claude Code của bạn hoặc trong cài đặt .claude của các dự án.`;
+      case "zh-Hans":
+        return `在你的 Claude Code 用户设置和项目的 .claude 设置中都没有找到钩子。`;
+      case "zh-Hant":
+        return `在你的 Claude Code 使用者設定和專案的 .claude 設定中都沒有找到 Hook。`;
+      case "en-XA":
+        return `[Ñö ĥööķš ƒöûñð îñ ýöûŕ Çļáûðé Çöðé ûšéŕ šéţţîñĝš öŕ ýöûŕ þŕöĵéçţš' .çļáûðé šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No hooks found in your Claude Code user settings or your projects' .claude settings.‬`;
+    }
+    return `No hooks found in your Claude Code user settings or your projects' .claude settings.`;
+  }
+  function settingsHooksNotRunEvent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يشغّل Infinitary إلا الخطافات التي تأتي قبل الاستدعاء وبعده.`;
+      case "de":
+        return `Infinitary führt nur Hooks vor und nach einem Aufruf aus.`;
+      case "es":
+        return `Infinitary solo ejecuta hooks antes y después de una llamada.`;
+      case "fr":
+        return `Infinitary n’exécute que les hooks placés avant et après un appel.`;
+      case "ja":
+        return `Infinitary が実行するのは、呼び出しの前後のフックだけです。`;
+      case "ko":
+        return `Infinitary는 호출 전후의 훅만 실행해요.`;
+      case "pt-BR":
+        return `O Infinitary só executa hooks antes e depois de uma chamada.`;
+      case "ru":
+        return `Infinitary запускает только хуки до и после вызова.`;
+      case "vi":
+        return `Infinitary chỉ chạy hook trước và sau lệnh gọi.`;
+      case "zh-Hans":
+        return `Infinitary 只运行调用前后的钩子。`;
+      case "zh-Hant":
+        return `Infinitary 只執行呼叫前後的 Hook。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ŕûñš öñļý ĥööķš ƀéƒöŕé áñð áƒţéŕ á çáļļ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary runs only hooks before and after a call.‬`;
+    }
+    return `Infinitary runs only hooks before and after a call.`;
+  }
+  function settingsHooksNotRunLargeFile() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يذكر أمره ملفًا أكبر من 1 ميبيبايت، ولا يحتفظ Infinitary بنسخة منه.`;
+      case "de":
+        return `Sein Befehl nennt eine Datei über 1 MiB, von der Infinitary keine Kopie behält.`;
+      case "es":
+        return `Su comando indica un archivo de más de 1 MiB, del que Infinitary no guarda copia.`;
+      case "fr":
+        return `Sa commande nomme un fichier de plus de 1 Mio, dont Infinitary ne garde pas de copie.`;
+      case "ja":
+        return `コマンドが 1 MiB を超えるファイルを指定しています。Infinitary はそのコピーを保持しません。`;
+      case "ko":
+        return `명령이 1MiB가 넘는 파일을 지정해요. Infinitary는 그 파일의 사본을 보관하지 않아요.`;
+      case "pt-BR":
+        return `O comando dele indica um arquivo com mais de 1 MiB, do qual o Infinitary não guarda cópia.`;
+      case "ru":
+        return `Его команда называет файл больше 1 МиБ, копию которого Infinitary не хранит.`;
+      case "vi":
+        return `Lệnh của nó nêu một tệp lớn hơn 1 MiB, mà Infinitary không giữ bản sao.`;
+      case "zh-Hans":
+        return `它的命令指定了一个超过 1 MiB 的文件，Infinitary 不会保留其副本。`;
+      case "zh-Hant":
+        return `它的指令指定了一個超過 1 MiB 的檔案，Infinitary 不會保留其副本。`;
+      case "en-XA":
+        return `[Îţš çöɱɱáñð ñáɱéš á ƒîļé öṽéŕ 1 ṀîƁ, ŵĥîçĥ Îñƒîñîţáŕý ðöéš ñöţ ķééþ á çöþý öƒ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its command names a file over 1 MiB, which Infinitary does not keep a copy of.‬`;
+    }
+    return `Its command names a file over 1 MiB, which Infinitary does not keep a copy of.`;
+  }
+  function settingsHooksNotRunLongCommand() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أمره أطول من أن يُشغَّل.`;
+      case "de":
+        return `Sein Befehl ist zu lang, um ihn auszuführen.`;
+      case "es":
+        return `Su comando es demasiado largo para ejecutarse.`;
+      case "fr":
+        return `Sa commande est trop longue pour être exécutée.`;
+      case "ja":
+        return `コマンドが長すぎて実行できません。`;
+      case "ko":
+        return `명령이 너무 길어서 실행할 수 없어요.`;
+      case "pt-BR":
+        return `O comando dele é longo demais para ser executado.`;
+      case "ru":
+        return `Его команда слишком длинная для запуска.`;
+      case "vi":
+        return `Lệnh của nó quá dài để chạy.`;
+      case "zh-Hans":
+        return `它的命令太长，无法运行。`;
+      case "zh-Hant":
+        return `它的指令太長，無法執行。`;
+      case "en-XA":
+        return `[Îţš çöɱɱáñð îš ţöö ļöñĝ ţö ŕûñ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its command is too long to run.‬`;
+    }
+    return `Its command is too long to run.`;
+  }
+  function settingsHooksNotRunMatcher() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مُطابِقه ليس نمطًا يستطيع Infinitary قراءته.`;
+      case "de":
+        return `Sein Matcher ist kein Muster, das Infinitary lesen kann.`;
+      case "es":
+        return `Su matcher no es un patrón que Infinitary pueda leer.`;
+      case "fr":
+        return `Son matcher n’est pas un motif qu’Infinitary sait lire.`;
+      case "ja":
+        return `マッチャーが、Infinitary の読み取れるパターンではありません。`;
+      case "ko":
+        return `매처가 Infinitary가 읽을 수 있는 패턴이 아니에요.`;
+      case "pt-BR":
+        return `O matcher dele não é um padrão que o Infinitary consiga ler.`;
+      case "ru":
+        return `Его матчер — не шаблон, который Infinitary умеет читать.`;
+      case "vi":
+        return `Matcher của nó không phải là mẫu mà Infinitary đọc được.`;
+      case "zh-Hans":
+        return `它的匹配器不是 Infinitary 能读懂的模式。`;
+      case "zh-Hant":
+        return `它的比對器不是 Infinitary 能讀懂的模式。`;
+      case "en-XA":
+        return `[Îţš ɱáţçĥéŕ îš ñöţ á þáţţéŕñ Îñƒîñîţáŕý çáñ ŕéáð. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its matcher is not a pattern Infinitary can read.‬`;
+    }
+    return `Its matcher is not a pattern Infinitary can read.`;
+  }
+  function settingsHooksNotRunNoCommand() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يحدد أي أمر.`;
+      case "de":
+        return `Er nennt keinen Befehl.`;
+      case "es":
+        return `No indica ningún comando.`;
+      case "fr":
+        return `Il ne nomme aucune commande.`;
+      case "ja":
+        return `コマンドが指定されていません。`;
+      case "ko":
+        return `명령이 지정되지 않았어요.`;
+      case "pt-BR":
+        return `Ele não indica nenhum comando.`;
+      case "ru":
+        return `В нём не указана команда.`;
+      case "vi":
+        return `Nó không nêu lệnh nào.`;
+      case "zh-Hans":
+        return `它没有指定命令。`;
+      case "zh-Hant":
+        return `它沒有指定指令。`;
+      case "en-XA":
+        return `[Îţ ñáɱéš ñö çöɱɱáñð. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮It names no command.‬`;
+    }
+    return `It names no command.`;
+  }
+  function settingsHooksNotRunTimeout() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مهلته ليست بين ثانية واحدة و10 دقائق.`;
+      case "de":
+        return `Sein Zeitlimit liegt nicht zwischen 1 Sekunde und 10 Minuten.`;
+      case "es":
+        return `Su límite de tiempo no está entre 1 segundo y 10 minutos.`;
+      case "fr":
+        return `Son délai maximal n’est pas compris entre 1 seconde et 10 minutes.`;
+      case "ja":
+        return `制限時間が1秒から10分の範囲にありません。`;
+      case "ko":
+        return `제한 시간이 1초에서 10분 사이가 아니에요.`;
+      case "pt-BR":
+        return `O limite de tempo dele não está entre 1 segundo e 10 minutos.`;
+      case "ru":
+        return `Его лимит времени выходит за пределы от 1 секунды до 10 минут.`;
+      case "vi":
+        return `Giới hạn thời gian của nó không nằm trong khoảng 1 giây đến 10 phút.`;
+      case "zh-Hans":
+        return `它的时间限制不在 1 秒到 10 分钟之间。`;
+      case "zh-Hant":
+        return `它的時間限制不在 1 秒到 10 分鐘之間。`;
+      case "en-XA":
+        return `[Îţš ţîɱé ļîɱîţ îš ñöţ ƀéţŵééñ 1 šéçöñð áñð 10 ɱîñûţéš. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its time limit is not between 1 second and 10 minutes.‬`;
+    }
+    return `Its time limit is not between 1 second and 10 minutes.`;
+  }
+  function settingsHooksNotRunTooMany() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يشغّل Infinitary أكثر من 64 خطافًا.`;
+      case "de":
+        return `Infinitary führt höchstens 64 Hooks aus.`;
+      case "es":
+        return `Infinitary ejecuta como máximo 64 hooks.`;
+      case "fr":
+        return `Infinitary exécute au plus 64 hooks.`;
+      case "ja":
+        return `Infinitary が実行するフックは最大64個です。`;
+      case "ko":
+        return `Infinitary는 훅을 최대 64개까지 실행해요.`;
+      case "pt-BR":
+        return `O Infinitary executa no máximo 64 hooks.`;
+      case "ru":
+        return `Infinitary запускает не больше 64 хуков.`;
+      case "vi":
+        return `Infinitary chạy tối đa 64 hook.`;
+      case "zh-Hans":
+        return `Infinitary 最多运行 64 个钩子。`;
+      case "zh-Hant":
+        return `Infinitary 最多執行 64 個 Hook。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ŕûñš áţ ɱöšţ 64 ĥööķš. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary runs at most 64 hooks.‬`;
+    }
+    return `Infinitary runs at most 64 hooks.`;
+  }
+  function settingsHooksNotRunType() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يشغّل Infinitary إلا خطافات الأوامر.`;
+      case "de":
+        return `Infinitary führt nur Befehls-Hooks aus.`;
+      case "es":
+        return `Infinitary solo ejecuta hooks de comando.`;
+      case "fr":
+        return `Infinitary n’exécute que les hooks de commande.`;
+      case "ja":
+        return `Infinitary が実行するのはコマンドフックだけです。`;
+      case "ko":
+        return `Infinitary는 명령 훅만 실행해요.`;
+      case "pt-BR":
+        return `O Infinitary só executa hooks de comando.`;
+      case "ru":
+        return `Infinitary запускает только командные хуки.`;
+      case "vi":
+        return `Infinitary chỉ chạy hook dạng lệnh.`;
+      case "zh-Hans":
+        return `Infinitary 只运行命令钩子。`;
+      case "zh-Hant":
+        return `Infinitary 只執行指令 Hook。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ŕûñš öñļý çöɱɱáñð ĥööķš. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary runs only command hooks.‬`;
+    }
+    return `Infinitary runs only command hooks.`;
+  }
+  function settingsHooksNotRunWorkingCopyFile() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يذكر أمره ملفًا في المشروع لا يستطيع Infinitary الاحتفاظ بنسخة منه، فتحدد نسخة العمل لدى أحد أفراد الطاقم ما يعمل.`;
+      case "de":
+        return `Sein Befehl nennt eine Projektdatei, von der Infinitary keine Kopie behalten kann, also würde die Arbeitskopie eines Crewmitglieds bestimmen, was läuft.`;
+      case "es":
+        return `Su comando indica un archivo del proyecto del que Infinitary no puede guardar copia, así que la copia de trabajo de un tripulante decidiría qué se ejecuta.`;
+      case "fr":
+        return `Sa commande nomme un fichier du projet dont Infinitary ne peut pas garder de copie, donc la copie de travail d'un membre d'équipage déciderait de ce qui s'exécute.`;
+      case "ja":
+        return `コマンドが Infinitary がコピーを保持できないプロジェクトのファイルを指定しているため、クルーの作業コピーが実行内容を決めてしまいます。`;
+      case "ko":
+        return `명령이 Infinitary가 사본을 보관할 수 없는 프로젝트 파일을 지정해서, 크루원의 작업 사본이 무엇을 실행할지 정하게 돼요.`;
+      case "pt-BR":
+        return `O comando dele indica um arquivo do projeto do qual o Infinitary não pode guardar cópia, então a cópia de trabalho de um tripulante decidiria o que roda.`;
+      case "ru":
+        return `Его команда называет файл проекта, копию которого Infinitary не может сохранить, поэтому то, что запустится, решала бы рабочая копия члена экипажа.`;
+      case "vi":
+        return `Lệnh của nó nêu một tệp dự án mà Infinitary không thể giữ bản sao, nên bản sao làm việc của một thuyền viên sẽ quyết định thứ được chạy.`;
+      case "zh-Hans":
+        return `它的命令指定了一个 Infinitary 无法保留副本的项目文件，因此船员的工作副本会决定运行什么。`;
+      case "zh-Hant":
+        return `它的指令指定了一個 Infinitary 無法保留副本的專案檔案，因此船員的工作副本會決定執行什麼。`;
+      case "en-XA":
+        return `[Îţš çöɱɱáñð ñáɱéš á þŕöĵéçţ ƒîļé Îñƒîñîţáŕý çáññöţ ķééþ á çöþý öƒ, šö á çŕéŵɱáţé'š ŵöŕķîñĝ çöþý ŵöûļð ðéçîðé ŵĥáţ ŕûñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its command names a project file Infinitary cannot keep a copy of, so a crewmate's working copy would decide what runs.‬`;
+    }
+    return `Its command names a project file Infinitary cannot keep a copy of, so a crewmate's working copy would decide what runs.`;
+  }
+  function settingsHooksOrganization() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مضبوطة من مؤسستك`;
+      case "de":
+        return `Von deiner Organisation festgelegt`;
+      case "es":
+        return `Establecidos por tu organización`;
+      case "fr":
+        return `Définis par votre organisation`;
+      case "ja":
+        return `組織による設定`;
+      case "ko":
+        return `조직에서 설정함`;
+      case "pt-BR":
+        return `Definidos pela sua organização`;
+      case "ru":
+        return `Задано вашей организацией`;
+      case "vi":
+        return `Do tổ chức của bạn đặt`;
+      case "zh-Hans":
+        return `由你的组织设置`;
+      case "zh-Hant":
+        return `由你的組織設定`;
+      case "en-XA":
+        return `[Šéţ ƀý ýöûŕ öŕĝáñîžáţîöñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set by your organization‬`;
+    }
+    return `Set by your organization`;
+  }
+  function settingsHooksOrganizationClaudeNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عند فرد طاقم يعمل على Claude، يُترك الخطاف الذي تحمله أيضًا إعدادات Claude Code المُدارة إلى Claude Code: فهو يجيب عنه بقواعده الخاصة، ويشغّله بجانب خطافاتك، ولا يكتب أي سطر في المخطط الزمني للمهمة.`;
+      case "de":
+        return `Bei einem Claude-Crewmitglied bleibt ein Hook, den auch die verwalteten Einstellungen von Claude Code enthalten, Claude Code überlassen: Es beantwortet ihn nach seinen eigenen Regeln, führt ihn neben deinen Hooks aus und schreibt keine Zeile in den Verlauf der Aufgabe.`;
+      case "es":
+        return `En un tripulante de Claude, un hook que también tienen los ajustes administrados de Claude Code queda en manos de Claude Code: lo responde según sus propias reglas, lo ejecuta junto a tus hooks y no escribe ninguna línea en la cronología de la tarea.`;
+      case "fr":
+        return `Sur un équipier Claude, un hook que les réglages gérés de Claude Code contiennent aussi est laissé à Claude Code : il y répond selon ses propres règles, l’exécute à côté de vos hooks et n’écrit aucune ligne dans la chronologie de la tâche.`;
+      case "ja":
+        return `Claude の乗組員では、Claude Code 自身の管理設定にも含まれるフックは Claude Code に任されます。Claude Code は独自のルールでそのフックに応答し、自分のフックと並行して実行し、タスクのタイムラインには何も書きません。`;
+      case "ko":
+        return `Claude 선원에서는 Claude Code 자체의 관리 설정에도 있는 훅을 Claude Code에 맡겨요. Claude Code는 자체 규칙으로 그 훅에 답하고, 내 훅과 나란히 실행하며, 작업 타임라인에는 아무 줄도 남기지 않아요.`;
+      case "pt-BR":
+        return `Em um tripulante do Claude, um hook que as configurações gerenciadas do próprio Claude Code também têm fica a cargo do Claude Code: ele responde a esse hook pelas próprias regras, executa-o junto com os seus hooks e não escreve nenhuma linha na linha do tempo da tarefa.`;
+      case "ru":
+        return `У члена экипажа на Claude хук, который есть и в управляемых настройках самого Claude Code, остаётся за Claude Code: он отвечает на него по своим правилам, запускает его рядом с вашими хуками и не пишет ни строки в хронологию задачи.`;
+      case "vi":
+        return `Với thủy thủ chạy Claude, hook mà cài đặt được quản lý của chính Claude Code cũng có sẽ được để cho Claude Code: nó trả lời hook đó theo quy tắc riêng, chạy hook song song với hook của bạn và không ghi dòng nào vào dòng thời gian của nhiệm vụ.`;
+      case "zh-Hans":
+        return `在 Claude 船员上，Claude Code 自己的托管设置中也有的钩子交给 Claude Code：它按自己的规则答复该钩子，与你的钩子并行运行，并且不在任务时间线上写任何一行。`;
+      case "zh-Hant":
+        return `在 Claude 船員上，Claude Code 自己的受管設定中也有的 Hook 交給 Claude Code：它依自己的規則回應該 Hook，與你的 Hook 並行執行，且不在任務時間軸上寫任何一行。`;
+      case "en-XA":
+        return `[Öñ á Çļáûðé çŕéŵɱáţé, á ĥööķ ţĥáţ Çļáûðé Çöðé'š öŵñ ɱáñáĝéð šéţţîñĝš áļšö ĥöļð îš ļéƒţ ţö Çļáûðé Çöðé: îţ áñšŵéŕš ţĥáţ ĥööķ ƀý îţš öŵñ ŕûļéš, ŕûñš îţ ƀéšîðé ýöûŕ ĥööķš áñð ŵŕîţéš ñö ļîñé öñ ţĥé ţášķ'š ţîɱéļîñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On a Claude crewmate, a hook that Claude Code's own managed settings also hold is left to Claude Code: it answers that hook by its own rules, runs it beside your hooks and writes no line on the task's timeline.‬`;
+    }
+    return `On a Claude crewmate, a hook that Claude Code's own managed settings also hold is left to Claude Code: it answers that hook by its own rules, runs it beside your hooks and writes no line on the task's timeline.`;
+  }
+  function settingsHooksOrganizationNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعمل هذه قبل خطافاتك الخاصة في كل استدعاء من أفراد الطاقم، سواء كانت الخطافات مشغّلة أم لا. لا يستطيع تغييرها إلا مؤسستك.`;
+      case "de":
+        return `Diese laufen bei jedem Aufruf eines Crewmitglieds vor deinen eigenen Hooks, ob Hooks eingeschaltet ist oder nicht. Nur deine Organisation kann sie ändern.`;
+      case "es":
+        return `Se ejecutan antes que tus propios hooks en cada llamada de un tripulante, esté Hooks activado o no. Solo tu organización puede cambiarlos.`;
+      case "fr":
+        return `Ils s’exécutent avant vos propres hooks à chaque appel d’un équipier, que Hooks soit activé ou non. Seule votre organisation peut les modifier.`;
+      case "ja":
+        return `フックがオンかどうかにかかわらず、乗組員の呼び出しのたびに自分のフックより先に実行されます。変更できるのは組織だけです。`;
+      case "ko":
+        return `훅이 켜져 있든 아니든, 선원의 모든 호출에서 내 훅보다 먼저 실행돼요. 조직만 바꿀 수 있어요.`;
+      case "pt-BR":
+        return `Eles são executados antes dos seus próprios hooks em cada chamada de um tripulante, com Hooks ativado ou não. Só a sua organização pode alterá-los.`;
+      case "ru":
+        return `Они запускаются раньше ваших собственных хуков при каждом вызове члена экипажа, включены хуки или нет. Изменить их может только ваша организация.`;
+      case "vi":
+        return `Các hook này chạy trước hook của riêng bạn ở mọi lệnh gọi của thủy thủ, dù Hook có bật hay không. Chỉ tổ chức của bạn mới thay đổi được chúng.`;
+      case "zh-Hans":
+        return `无论钩子是否打开，它们都会在每次船员调用时先于你自己的钩子运行。只有你的组织能更改它们。`;
+      case "zh-Hant":
+        return `無論 Hook 是否開啟，它們都會在每次船員呼叫時先於你自己的 Hook 執行。只有你的組織能變更它們。`;
+      case "en-XA":
+        return `[Ţĥéšé ŕûñ ƀéƒöŕé ýöûŕ öŵñ ĥööķš öñ éṽéŕý çŕéŵɱáţé çáļļ, ŵĥéţĥéŕ öŕ ñöţ Ĥööķš îš öñ. Öñļý ýöûŕ öŕĝáñîžáţîöñ çáñ çĥáñĝé ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮These run before your own hooks on every crewmate call, whether or not Hooks is on. Only your organization can change them.‬`;
+    }
+    return `These run before your own hooks on every crewmate call, whether or not Hooks is on. Only your organization can change them.`;
+  }
+  function settingsHooksOrganizationRuns() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل`;
+      case "de":
+        return `Läuft`;
+      case "es":
+        return `Se ejecuta`;
+      case "fr":
+        return `S’exécute`;
+      case "ja":
+        return `実行`;
+      case "ko":
+        return `실행`;
+      case "pt-BR":
+        return `Executa`;
+      case "ru":
+        return `Запускается`;
+      case "vi":
+        return `Chạy`;
+      case "zh-Hans":
+        return `运行`;
+      case "zh-Hant":
+        return `執行`;
+      case "en-XA":
+        return `[Ŕûñš ~~]`;
+      case "ar-XB":
+        return `‮Runs‬`;
+    }
+    return `Runs`;
+  }
+  function settingsHooksOrganizationStops() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يوقف كل استدعاء`;
+      case "de":
+        return `Stoppt jeden Aufruf`;
+      case "es":
+        return `Detiene cada llamada`;
+      case "fr":
+        return `Arrête chaque appel`;
+      case "ja":
+        return `すべての呼び出しを停止`;
+      case "ko":
+        return `모든 호출을 멈춤`;
+      case "pt-BR":
+        return `Para toda chamada`;
+      case "ru":
+        return `Останавливает каждый вызов`;
+      case "vi":
+        return `Dừng mọi lệnh gọi`;
+      case "zh-Hans":
+        return `停止每次调用`;
+      case "zh-Hant":
+        return `停止每次呼叫`;
+      case "en-XA":
+        return `[Šţöþš éṽéŕý çáļļ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Stops every call‬`;
+    }
+    return `Stops every call`;
+  }
+  function settingsHooksProblemArgs() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يذكر وسائط منفصلة عن أمره، لذا يوقف كل استدعاء يشمله.`;
+      case "de":
+        return `Er nennt Argumente getrennt von seinem Befehl, deshalb stoppt er jeden Aufruf, den er abdeckt.`;
+      case "es":
+        return `Indica argumentos aparte de su comando, así que detiene cada llamada que cubre.`;
+      case "fr":
+        return `Il indique des arguments à part de sa commande, il arrête donc chaque appel qu’il couvre.`;
+      case "ja":
+        return `コマンドとは別に引数が指定されているため、対象のすべての呼び出しを停止します。`;
+      case "ko":
+        return `명령과 따로 인수를 지정해서 해당하는 모든 호출을 멈춰요.`;
+      case "pt-BR":
+        return `Ele indica argumentos separados do comando, então para toda chamada que cobre.`;
+      case "ru":
+        return `В нём указаны аргументы отдельно от команды, поэтому он останавливает каждый вызов, который охватывает.`;
+      case "vi":
+        return `Nó nêu đối số tách riêng khỏi lệnh, nên nó dừng mọi lệnh gọi mà nó áp dụng.`;
+      case "zh-Hans":
+        return `它在命令之外另行指定了参数，所以会停止它涵盖的每次调用。`;
+      case "zh-Hant":
+        return `它在命令之外另行指定了引數，所以會停止它涵蓋的每次呼叫。`;
+      case "en-XA":
+        return `[Îţ ñáɱéš áŕĝûɱéñţš áþáŕţ ƒŕöɱ îţš çöɱɱáñð, šö îţ šţöþš éṽéŕý çáļļ îţ çöṽéŕš. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It names arguments apart from its command, so it stops every call it covers.‬`;
+    }
+    return `It names arguments apart from its command, so it stops every call it covers.`;
+  }
+  function settingsHooksProblemMatcher() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مُطابِقه ليس نمطًا يستطيع Infinitary قراءته، لذا يوقف كل استدعاء.`;
+      case "de":
+        return `Sein Matcher ist kein Muster, das Infinitary lesen kann, deshalb stoppt er jeden Aufruf.`;
+      case "es":
+        return `Su matcher no es un patrón que Infinitary pueda leer, así que detiene cada llamada.`;
+      case "fr":
+        return `Son matcher n’est pas un motif qu’Infinitary sait lire, il arrête donc chaque appel.`;
+      case "ja":
+        return `マッチャーが Infinitary の読み取れるパターンではないため、すべての呼び出しを停止します。`;
+      case "ko":
+        return `매처가 Infinitary가 읽을 수 있는 패턴이 아니어서 모든 호출을 멈춰요.`;
+      case "pt-BR":
+        return `O matcher dele não é um padrão que o Infinitary consiga ler, então ele para toda chamada.`;
+      case "ru":
+        return `Его матчер — не шаблон, который Infinitary умеет читать, поэтому он останавливает каждый вызов.`;
+      case "vi":
+        return `Matcher của nó không phải là mẫu mà Infinitary đọc được, nên nó dừng mọi lệnh gọi.`;
+      case "zh-Hans":
+        return `它的匹配器不是 Infinitary 能读懂的模式，所以会停止每次调用。`;
+      case "zh-Hant":
+        return `它的比對器不是 Infinitary 能讀懂的模式，所以會停止每次呼叫。`;
+      case "en-XA":
+        return `[Îţš ɱáţçĥéŕ îš ñöţ á þáţţéŕñ Îñƒîñîţáŕý çáñ ŕéáð, šö îţ šţöþš éṽéŕý çáļļ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its matcher is not a pattern Infinitary can read, so it stops every call.‬`;
+    }
+    return `Its matcher is not a pattern Infinitary can read, so it stops every call.`;
+  }
+  function settingsHooksProblemNoCommand() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يذكر أي أمر، لذا يوقف كل استدعاء يشمله.`;
+      case "de":
+        return `Er nennt keinen Befehl, deshalb stoppt er jeden Aufruf, den er abdeckt.`;
+      case "es":
+        return `No indica ningún comando, así que detiene cada llamada que cubre.`;
+      case "fr":
+        return `Il n’indique aucune commande, il arrête donc chaque appel qu’il couvre.`;
+      case "ja":
+        return `コマンドが指定されていないため、対象のすべての呼び出しを停止します。`;
+      case "ko":
+        return `명령이 없어서 해당하는 모든 호출을 멈춰요.`;
+      case "pt-BR":
+        return `Ele não indica nenhum comando, então para toda chamada que cobre.`;
+      case "ru":
+        return `В нём не указана команда, поэтому он останавливает каждый вызов, который охватывает.`;
+      case "vi":
+        return `Nó không nêu lệnh nào, nên nó dừng mọi lệnh gọi mà nó áp dụng.`;
+      case "zh-Hans":
+        return `它没有指定命令，所以会停止它涵盖的每次调用。`;
+      case "zh-Hant":
+        return `它沒有指定命令，所以會停止它涵蓋的每次呼叫。`;
+      case "en-XA":
+        return `[Îţ ñáɱéš ñö çöɱɱáñð, šö îţ šţöþš éṽéŕý çáļļ îţ çöṽéŕš. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It names no command, so it stops every call it covers.‬`;
+    }
+    return `It names no command, so it stops every call it covers.`;
+  }
+  function settingsHooksProblemNotAbsolute() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `برنامج أو نص برمجي يشغّله ليس مسارًا مطلقًا، لذا يوقف كل استدعاء يشمله.`;
+      case "de":
+        return `Ein Programm oder Skript, das er ausführt, ist kein absoluter Pfad, deshalb stoppt er jeden Aufruf, den er abdeckt.`;
+      case "es":
+        return `Un programa o script que ejecuta no es una ruta absoluta, así que detiene cada llamada que cubre.`;
+      case "fr":
+        return `Un programme ou un script qu’il exécute n’est pas un chemin absolu, il arrête donc chaque appel qu’il couvre.`;
+      case "ja":
+        return `実行するプログラムかスクリプトが絶対パスではないため、対象のすべての呼び出しを停止します。`;
+      case "ko":
+        return `실행하는 프로그램이나 스크립트가 절대 경로가 아니어서 해당하는 모든 호출을 멈춰요.`;
+      case "pt-BR":
+        return `Um programa ou script que ele executa não é um caminho absoluto, então ele para toda chamada que cobre.`;
+      case "ru":
+        return `Программа или скрипт, который он запускает, указаны не абсолютным путём, поэтому он останавливает каждый вызов, который охватывает.`;
+      case "vi":
+        return `Một chương trình hoặc tập lệnh mà nó chạy không phải là đường dẫn tuyệt đối, nên nó dừng mọi lệnh gọi mà nó áp dụng.`;
+      case "zh-Hans":
+        return `它运行的程序或脚本不是绝对路径，所以会停止它涵盖的每次调用。`;
+      case "zh-Hant":
+        return `它執行的程式或指令碼不是絕對路徑，所以會停止它涵蓋的每次呼叫。`;
+      case "en-XA":
+        return `[Å þŕöĝŕáɱ öŕ šçŕîþţ îţ ŕûñš îš ñöţ áñ áƀšöļûţé þáţĥ, šö îţ šţöþš éṽéŕý çáļļ îţ çöṽéŕš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A program or script it runs is not an absolute path, so it stops every call it covers.‬`;
+    }
+    return `A program or script it runs is not an absolute path, so it stops every call it covers.`;
+  }
+  function settingsHooksProblemTimeout() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مهلته ليست بين ثانية واحدة و10 دقائق، لذا يوقف كل استدعاء يشمله.`;
+      case "de":
+        return `Sein Zeitlimit liegt nicht zwischen 1 Sekunde und 10 Minuten, deshalb stoppt er jeden Aufruf, den er abdeckt.`;
+      case "es":
+        return `Su límite de tiempo no está entre 1 segundo y 10 minutos, así que detiene cada llamada que cubre.`;
+      case "fr":
+        return `Son délai n’est pas compris entre 1 seconde et 10 minutes, il arrête donc chaque appel qu’il couvre.`;
+      case "ja":
+        return `制限時間が 1 秒から 10 分の範囲にないため、対象のすべての呼び出しを停止します。`;
+      case "ko":
+        return `제한 시간이 1초에서 10분 사이가 아니어서 해당하는 모든 호출을 멈춰요.`;
+      case "pt-BR":
+        return `O limite de tempo dele não está entre 1 segundo e 10 minutos, então ele para toda chamada que cobre.`;
+      case "ru":
+        return `Его ограничение по времени не от 1 секунды до 10 минут, поэтому он останавливает каждый вызов, который охватывает.`;
+      case "vi":
+        return `Giới hạn thời gian của nó không nằm trong khoảng 1 giây đến 10 phút, nên nó dừng mọi lệnh gọi mà nó áp dụng.`;
+      case "zh-Hans":
+        return `它的时限不在 1 秒到 10 分钟之间，所以会停止它涵盖的每次调用。`;
+      case "zh-Hant":
+        return `它的時限不在 1 秒到 10 分鐘之間，所以會停止它涵蓋的每次呼叫。`;
+      case "en-XA":
+        return `[Îţš ţîɱé ļîɱîţ îš ñöţ ƀéţŵééñ 1 šéçöñð áñð 10 ɱîñûţéš, šö îţ šţöþš éṽéŕý çáļļ îţ çöṽéŕš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its time limit is not between 1 second and 10 minutes, so it stops every call it covers.‬`;
+    }
+    return `Its time limit is not between 1 second and 10 minutes, so it stops every call it covers.`;
+  }
+  function settingsHooksProblemWorkingCopy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغّل ملفًا من مجلد المشروع، لذا يوقف كل استدعاء يشمله.`;
+      case "de":
+        return `Er führt eine Datei aus dem Projektordner aus, deshalb stoppt er jeden Aufruf, den er abdeckt.`;
+      case "es":
+        return `Ejecuta un archivo de la carpeta del proyecto, así que detiene cada llamada que cubre.`;
+      case "fr":
+        return `Il exécute un fichier du dossier du projet, il arrête donc chaque appel qu’il couvre.`;
+      case "ja":
+        return `プロジェクトのフォルダにあるファイルを実行するため、対象のすべての呼び出しを停止します。`;
+      case "ko":
+        return `프로젝트 폴더의 파일을 실행해서 해당하는 모든 호출을 멈춰요.`;
+      case "pt-BR":
+        return `Ele executa um arquivo da pasta do projeto, então para toda chamada que cobre.`;
+      case "ru":
+        return `Он запускает файл из папки проекта, поэтому останавливает каждый вызов, который охватывает.`;
+      case "vi":
+        return `Nó chạy một tệp trong thư mục của dự án, nên nó dừng mọi lệnh gọi mà nó áp dụng.`;
+      case "zh-Hans":
+        return `它运行项目文件夹中的文件，所以会停止它涵盖的每次调用。`;
+      case "zh-Hant":
+        return `它執行專案資料夾中的檔案，所以會停止它涵蓋的每次呼叫。`;
+      case "en-XA":
+        return `[Îţ ŕûñš á ƒîļé ƒŕöɱ ţĥé þŕöĵéçţ'š ƒöļðéŕ, šö îţ šţöþš éṽéŕý çáļļ îţ çöṽéŕš. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It runs a file from the project's folder, so it stops every call it covers.‬`;
+    }
+    return `It runs a file from the project's folder, so it stops every call it covers.`;
+  }
+  function settingsHooksReadFile() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة`;
+      case "de":
+        return `Lesen`;
+      case "es":
+        return `Leer`;
+      case "fr":
+        return `Lire`;
+      case "ja":
+        return `読む`;
+      case "ko":
+        return `읽기`;
+      case "pt-BR":
+        return `Ler`;
+      case "ru":
+        return `Прочитать`;
+      case "vi":
+        return `Đọc`;
+      case "zh-Hans":
+        return `查看`;
+      case "zh-Hant":
+        return `查看`;
+      case "en-XA":
+        return `[Ŕéáð ~~]`;
+      case "ar-XB":
+        return `‮Read‬`;
+    }
+    return `Read`;
+  }
+  function settingsHooksRefusedCannotRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن تشغيل ذلك الخطاف.`;
+      case "de":
+        return `Dieser Hook kann nicht laufen.`;
+      case "es":
+        return `Ese hook no se puede ejecutar.`;
+      case "fr":
+        return `Ce hook ne peut pas s’exécuter.`;
+      case "ja":
+        return `そのフックは実行できません。`;
+      case "ko":
+        return `그 훅은 실행할 수 없어요.`;
+      case "pt-BR":
+        return `Esse hook não pode ser executado.`;
+      case "ru":
+        return `Этот хук не может работать.`;
+      case "vi":
+        return `Hook đó không thể chạy.`;
+      case "zh-Hans":
+        return `那个钩子无法运行。`;
+      case "zh-Hant":
+        return `那個 Hook 無法執行。`;
+      case "en-XA":
+        return `[Ţĥáţ ĥööķ çáññöţ ŕûñ. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮That hook cannot run.‬`;
+    }
+    return `That hook cannot run.`;
+  }
+  function settingsHooksRefusedChanged() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيّر ذلك الخطاف منذ قراءة القائمة. اقرأها مجددًا، ثم شغّله.`;
+      case "de":
+        return `Dieser Hook hat sich geändert, seit die Liste gelesen wurde. Lies sie erneut und schalte ihn dann ein.`;
+      case "es":
+        return `Ese hook cambió desde que se leyó la lista. Vuelve a leerla y luego actívalo.`;
+      case "fr":
+        return `Ce hook a changé depuis la lecture de la liste. Relisez-la, puis activez-le.`;
+      case "ja":
+        return `一覧を読み込んだ後で、そのフックが変更されました。もう一度読み込んでから、オンにしてください。`;
+      case "ko":
+        return `목록을 읽은 뒤 그 훅이 변경되었어요. 다시 읽은 다음 켜세요.`;
+      case "pt-BR":
+        return `Esse hook mudou desde que a lista foi lida. Leia-a de novo e depois ative-o.`;
+      case "ru":
+        return `Этот хук изменился после того, как был прочитан список. Прочитайте его снова, затем включите хук.`;
+      case "vi":
+        return `Hook đó đã thay đổi từ khi danh sách được đọc. Hãy đọc lại, rồi bật nó.`;
+      case "zh-Hans":
+        return `读取列表后，那个钩子已更改。请重新读取，然后再打开它。`;
+      case "zh-Hant":
+        return `讀取清單後，那個 Hook 已變更。請重新讀取，然後再開啟它。`;
+      case "en-XA":
+        return `[Ţĥáţ ĥööķ çĥáñĝéð šîñçé ţĥé ļîšţ ŵáš ŕéáð. Ŕéáð îţ áĝáîñ, ţĥéñ ţûŕñ îţ öñ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That hook changed since the list was read. Read it again, then turn it on.‬`;
+    }
+    return `That hook changed since the list was read. Read it again, then turn it on.`;
+  }
+  function settingsHooksRefusedGone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد ذلك الخطاف حيث وُجد.`;
+      case "de":
+        return `Dieser Hook ist nicht mehr dort, wo er gefunden wurde.`;
+      case "es":
+        return `Ese hook ya no está donde se encontró.`;
+      case "fr":
+        return `Ce hook n’est plus là où il a été trouvé.`;
+      case "ja":
+        return `そのフックは、見つかった場所にもうありません。`;
+      case "ko":
+        return `그 훅이 원래 있던 곳에 더 이상 없어요.`;
+      case "pt-BR":
+        return `Esse hook não está mais onde foi encontrado.`;
+      case "ru":
+        return `Этого хука больше нет там, где он был найден.`;
+      case "vi":
+        return `Hook đó không còn ở nơi đã tìm thấy nó.`;
+      case "zh-Hans":
+        return `那个钩子已不在原先找到它的位置。`;
+      case "zh-Hant":
+        return `那個 Hook 已不在原先找到它的位置。`;
+      case "en-XA":
+        return `[Ţĥáţ ĥööķ îš ñö ļöñĝéŕ ŵĥéŕé îţ ŵáš ƒöûñð. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That hook is no longer where it was found.‬`;
+    }
+    return `That hook is no longer where it was found.`;
+  }
+  function settingsHooksRefusedOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شغّل «الخطافات» أولًا.`;
+      case "de":
+        return `Schalte zuerst „Hooks“ ein.`;
+      case "es":
+        return `Activa «Hooks» primero.`;
+      case "fr":
+        return `Activez d’abord « Hooks ».`;
+      case "ja":
+        return `先に「フック」をオンにしてください。`;
+      case "ko":
+        return `먼저 훅을 켜세요.`;
+      case "pt-BR":
+        return `Ative “Hooks” primeiro.`;
+      case "ru":
+        return `Сначала включите «Хуки».`;
+      case "vi":
+        return `Hãy bật “Hook” trước.`;
+      case "zh-Hans":
+        return `请先打开“钩子”。`;
+      case "zh-Hant":
+        return `請先開啟「Hook」。`;
+      case "en-XA":
+        return `[Ţûŕñ Ĥööķš öñ ƒîŕšţ. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn Hooks on first.‬`;
+    }
+    return `Turn Hooks on first.`;
+  }
+  function settingsHooksRefusedUnreadable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءة ملف يذكره ذلك الخطاف.`;
+      case "de":
+        return `Eine Datei, die dieser Hook nennt, konnte nicht gelesen werden.`;
+      case "es":
+        return `No se pudo leer un archivo que nombra ese hook.`;
+      case "fr":
+        return `Un fichier nommé par ce hook n’a pas pu être lu.`;
+      case "ja":
+        return `そのフックが指定するファイルを読み取れませんでした。`;
+      case "ko":
+        return `그 훅이 지정한 파일을 읽을 수 없었어요.`;
+      case "pt-BR":
+        return `Não foi possível ler um arquivo que esse hook indica.`;
+      case "ru":
+        return `Не удалось прочитать файл, который указан в этом хуке.`;
+      case "vi":
+        return `Không đọc được một tệp mà hook đó nêu.`;
+      case "zh-Hans":
+        return `无法读取那个钩子指定的一个文件。`;
+      case "zh-Hant":
+        return `無法讀取那個 Hook 指定的一個檔案。`;
+      case "en-XA":
+        return `[Å ƒîļé ţĥáţ ĥööķ ñáɱéš çöûļð ñöţ ƀé ŕéáð. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A file that hook names could not be read.‬`;
+    }
+    return `A file that hook names could not be read.`;
+  }
+  function settingsHooksRemove() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة`;
+      case "de":
+        return `Entfernen`;
+      case "es":
+        return `Quitar`;
+      case "fr":
+        return `Retirer`;
+      case "ja":
+        return `削除`;
+      case "ko":
+        return `제거`;
+      case "pt-BR":
+        return `Remover`;
+      case "ru":
+        return `Удалить`;
+      case "vi":
+        return `Gỡ bỏ`;
+      case "zh-Hans":
+        return `移除`;
+      case "zh-Hant":
+        return `移除`;
+      case "en-XA":
+        return `[Ŕéɱöṽé ~~]`;
+      case "ar-XB":
+        return `‮Remove‬`;
+    }
+    return `Remove`;
+  }
+  function settingsHooksRemovedNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد هذا الخطاف حيث وُجد. تبقى النسخة التي وافقت عليها تعمل حتى توقفه.`;
+      case "de":
+        return `Dieser Hook ist nicht mehr dort, wo er gefunden wurde. Die Fassung, die du freigegeben hast, läuft weiter, bis du ihn ausschaltest.`;
+      case "es":
+        return `Este hook ya no está donde se encontró. La copia que aprobaste se sigue ejecutando hasta que lo desactives.`;
+      case "fr":
+        return `Ce hook n’est plus là où il a été trouvé. La copie que vous avez approuvée continue de s’exécuter jusqu’à ce que vous le désactiviez.`;
+      case "ja":
+        return `このフックは、見つかった場所にもうありません。オフにするまでは、承認済みのコピーが引き続き実行されます。`;
+      case "ko":
+        return `이 훅이 원래 있던 곳에 더 이상 없어요. 끄기 전까지는 승인한 사본이 계속 실행돼요.`;
+      case "pt-BR":
+        return `Este hook não está mais onde foi encontrado. A cópia que você aprovou continua sendo executada até você desativá-lo.`;
+      case "ru":
+        return `Этого хука больше нет там, где он был найден. Одобренная вами копия продолжает работать, пока вы его не выключите.`;
+      case "vi":
+        return `Hook này không còn ở nơi đã tìm thấy nó. Bản sao bạn đã duyệt vẫn tiếp tục chạy cho đến khi bạn tắt nó.`;
+      case "zh-Hans":
+        return `这个钩子已不在原先找到它的位置。在你关闭之前，你批准的副本会继续运行。`;
+      case "zh-Hant":
+        return `這個 Hook 已不在原先找到它的位置。在你關閉之前，你核准的副本會繼續執行。`;
+      case "en-XA":
+        return `[Ţĥîš ĥööķ îš ñö ļöñĝéŕ ŵĥéŕé îţ ŵáš ƒöûñð. Ţĥé çöþý ýöû áþþŕöṽéð ķééþš ŕûññîñĝ ûñţîļ ýöû ţûŕñ îţ öƒƒ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This hook is no longer where it was found. The copy you approved keeps running until you turn it off.‬`;
+    }
+    return `This hook is no longer where it was found. The copy you approved keeps running until you turn it off.`;
+  }
+  function settingsHooksSourceProject(input2) {
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشروع ${project}، الإعدادات المشتركة`;
+      case "de":
+        return `Projekt ${project}, gemeinsame Einstellungen`;
+      case "es":
+        return `Proyecto ${project}, configuración compartida`;
+      case "fr":
+        return `Projet ${project}, réglages partagés`;
+      case "ja":
+        return `プロジェクト ${project} の共有設定`;
+      case "ko":
+        return `${project} 프로젝트, 공유 설정`;
+      case "pt-BR":
+        return `Projeto ${project}, configurações compartilhadas`;
+      case "ru":
+        return `Проект ${project}, общие настройки`;
+      case "vi":
+        return `Dự án ${project}, cài đặt dùng chung`;
+      case "zh-Hans":
+        return `项目 ${project}，共享设置`;
+      case "zh-Hant":
+        return `專案 ${project}，共用設定`;
+      case "en-XA":
+        return `[Þŕöĵéçţ ${project}, šĥáŕéð šéţţîñĝš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Project ‬${project}‮, shared settings‬`;
+    }
+    return `Project ${project}, shared settings`;
+  }
+  function settingsHooksSourceProjectLocal(input2) {
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشروع ${project}، الإعدادات المحلية`;
+      case "de":
+        return `Projekt ${project}, lokale Einstellungen`;
+      case "es":
+        return `Proyecto ${project}, configuración local`;
+      case "fr":
+        return `Projet ${project}, réglages locaux`;
+      case "ja":
+        return `プロジェクト ${project} のローカル設定`;
+      case "ko":
+        return `${project} 프로젝트, 로컬 설정`;
+      case "pt-BR":
+        return `Projeto ${project}, configurações locais`;
+      case "ru":
+        return `Проект ${project}, локальные настройки`;
+      case "vi":
+        return `Dự án ${project}, cài đặt cục bộ`;
+      case "zh-Hans":
+        return `项目 ${project}，本地设置`;
+      case "zh-Hant":
+        return `專案 ${project}，本機設定`;
+      case "en-XA":
+        return `[Þŕöĵéçţ ${project}, ļöçáļ šéţţîñĝš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Project ‬${project}‮, local settings‬`;
+    }
+    return `Project ${project}, local settings`;
+  }
+  function settingsHooksSourceSettings() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مكتوب هنا`;
+      case "de":
+        return `Hier geschrieben`;
+      case "es":
+        return `Escrito aquí`;
+      case "fr":
+        return `Écrit ici`;
+      case "ja":
+        return `ここで作成`;
+      case "ko":
+        return `여기에서 작성함`;
+      case "pt-BR":
+        return `Escrito aqui`;
+      case "ru":
+        return `Написан здесь`;
+      case "vi":
+        return `Viết tại đây`;
+      case "zh-Hans":
+        return `在此编写`;
+      case "zh-Hant":
+        return `在此撰寫`;
+      case "en-XA":
+        return `[Ŵŕîţţéñ ĥéŕé ~~~~]`;
+      case "ar-XB":
+        return `‮Written here‬`;
+    }
+    return `Written here`;
+  }
+  function settingsHooksSourceUser() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعدادات المستخدم في Claude Code`;
+      case "de":
+        return `Deine Claude-Code-Benutzereinstellungen`;
+      case "es":
+        return `Tu configuración de usuario de Claude Code`;
+      case "fr":
+        return `Vos réglages utilisateur Claude Code`;
+      case "ja":
+        return `Claude Code のユーザー設定`;
+      case "ko":
+        return `Claude Code 사용자 설정`;
+      case "pt-BR":
+        return `Suas configurações de usuário do Claude Code`;
+      case "ru":
+        return `Ваши пользовательские настройки Claude Code`;
+      case "vi":
+        return `Cài đặt người dùng Claude Code của bạn`;
+      case "zh-Hans":
+        return `你的 Claude Code 用户设置`;
+      case "zh-Hant":
+        return `你的 Claude Code 使用者設定`;
+      case "en-XA":
+        return `[Ýöûŕ Çļáûðé Çöðé ûšéŕ šéţţîñĝš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your Claude Code user settings‬`;
+    }
+    return `Your Claude Code user settings`;
+  }
+  function settingsHooksStateChanged() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيّر`;
+      case "de":
+        return `Geändert`;
+      case "es":
+        return `Cambiado`;
+      case "fr":
+        return `Modifié`;
+      case "ja":
+        return `変更あり`;
+      case "ko":
+        return `변경됨`;
+      case "pt-BR":
+        return `Alterado`;
+      case "ru":
+        return `Изменён`;
+      case "vi":
+        return `Đã thay đổi`;
+      case "zh-Hans":
+        return `已更改`;
+      case "zh-Hant":
+        return `已變更`;
+      case "en-XA":
+        return `[Çĥáñĝéð ~~~]`;
+      case "ar-XB":
+        return `‮Changed‬`;
+    }
+    return `Changed`;
+  }
+  function settingsHooksStateNotRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يعمل`;
+      case "de":
+        return `Nicht ausgeführt`;
+      case "es":
+        return `Sin ejecutar`;
+      case "fr":
+        return `Non exécuté`;
+      case "ja":
+        return `実行対象外`;
+      case "ko":
+        return `실행 안 함`;
+      case "pt-BR":
+        return `Não executado`;
+      case "ru":
+        return `Не запускается`;
+      case "vi":
+        return `Không chạy`;
+      case "zh-Hans":
+        return `未运行`;
+      case "zh-Hant":
+        return `未執行`;
+      case "en-XA":
+        return `[Ñöţ ŕûñ ~~~]`;
+      case "ar-XB":
+        return `‮Not run‬`;
+    }
+    return `Not run`;
+  }
+  function settingsHooksStateOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقف`;
+      case "de":
+        return `Aus`;
+      case "es":
+        return `Desactivado`;
+      case "fr":
+        return `Désactivé`;
+      case "ja":
+        return `オフ`;
+      case "ko":
+        return `꺼짐`;
+      case "pt-BR":
+        return `Desativado`;
+      case "ru":
+        return `Выкл.`;
+      case "vi":
+        return `Tắt`;
+      case "zh-Hans":
+        return `关`;
+      case "zh-Hant":
+        return `關`;
+      case "en-XA":
+        return `[Öƒƒ ~]`;
+      case "ar-XB":
+        return `‮Off‬`;
+    }
+    return `Off`;
+  }
+  function settingsHooksStateOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفعّل`;
+      case "de":
+        return `An`;
+      case "es":
+        return `Activado`;
+      case "fr":
+        return `Activé`;
+      case "ja":
+        return `オン`;
+      case "ko":
+        return `켜짐`;
+      case "pt-BR":
+        return `Ativado`;
+      case "ru":
+        return `Вкл.`;
+      case "vi":
+        return `Bật`;
+      case "zh-Hans":
+        return `开`;
+      case "zh-Hant":
+        return `開`;
+      case "en-XA":
+        return `[Öñ ~]`;
+      case "ar-XB":
+        return `‮On‬`;
+    }
+    return `On`;
+  }
+  function settingsHooksStateRemoved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُزيل`;
+      case "de":
+        return `Entfernt`;
+      case "es":
+        return `Quitado`;
+      case "fr":
+        return `Retiré`;
+      case "ja":
+        return `削除済み`;
+      case "ko":
+        return `제거됨`;
+      case "pt-BR":
+        return `Removido`;
+      case "ru":
+        return `Удалён`;
+      case "vi":
+        return `Đã gỡ bỏ`;
+      case "zh-Hans":
+        return `已移除`;
+      case "zh-Hant":
+        return `已移除`;
+      case "en-XA":
+        return `[Ŕéɱöṽéð ~~~]`;
+      case "ar-XB":
+        return `‮Removed‬`;
+    }
+    return `Removed`;
+  }
+  function settingsHooksTimeLimit(input2) {
+    const seconds = input2.seconds;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المهلة: ${seconds} ث`;
+      case "de":
+        return `Zeitlimit: ${seconds} Sek.`;
+      case "es":
+        return `Límite de tiempo: ${seconds} s`;
+      case "fr":
+        return `Délai maximal : ${seconds} s`;
+      case "ja":
+        return `制限時間：${seconds}秒`;
+      case "ko":
+        return `제한 시간: ${seconds}초`;
+      case "pt-BR":
+        return `Limite de tempo: ${seconds} s`;
+      case "ru":
+        return `Лимит времени: ${seconds} с`;
+      case "vi":
+        return `Giới hạn thời gian: ${seconds} giây`;
+      case "zh-Hans":
+        return `时间限制：${seconds} 秒`;
+      case "zh-Hant":
+        return `時間限制：${seconds} 秒`;
+      case "en-XA":
+        return `[Ţîɱé ļîɱîţ: ${seconds} š ~~~~~]`;
+      case "ar-XB":
+        return `‮Time limit: ‬${seconds}‮ s‬`;
+    }
+    return `Time limit: ${seconds} s`;
+  }
+  function settingsHooksTurnOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف`;
+      case "de":
+        return `Ausschalten`;
+      case "es":
+        return `Desactivar`;
+      case "fr":
+        return `Désactiver`;
+      case "ja":
+        return `オフにする`;
+      case "ko":
+        return `끄기`;
+      case "pt-BR":
+        return `Desativar`;
+      case "ru":
+        return `Выключить`;
+      case "vi":
+        return `Tắt`;
+      case "zh-Hans":
+        return `关闭`;
+      case "zh-Hant":
+        return `關閉`;
+      case "en-XA":
+        return `[Ţûŕñ öƒƒ ~~~]`;
+      case "ar-XB":
+        return `‮Turn off‬`;
+    }
+    return `Turn off`;
+  }
+  function settingsHooksTurnOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تشغيل`;
+      case "de":
+        return `Einschalten`;
+      case "es":
+        return `Activar`;
+      case "fr":
+        return `Activer`;
+      case "ja":
+        return `オンにする`;
+      case "ko":
+        return `켜기`;
+      case "pt-BR":
+        return `Ativar`;
+      case "ru":
+        return `Включить`;
+      case "vi":
+        return `Bật`;
+      case "zh-Hans":
+        return `打开`;
+      case "zh-Hant":
+        return `開啟`;
+      case "en-XA":
+        return `[Ţûŕñ öñ ~~~]`;
+      case "ar-XB":
+        return `‮Turn on‬`;
+    }
+    return `Turn on`;
+  }
+  function settingsHooksTurnOnAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التشغيل مجددًا`;
+      case "de":
+        return `Wieder einschalten`;
+      case "es":
+        return `Volver a activar`;
+      case "fr":
+        return `Réactiver`;
+      case "ja":
+        return `もう一度オンにする`;
+      case "ko":
+        return `다시 켜기`;
+      case "pt-BR":
+        return `Ativar de novo`;
+      case "ru":
+        return `Включить снова`;
+      case "vi":
+        return `Bật lại`;
+      case "zh-Hans":
+        return `重新打开`;
+      case "zh-Hant":
+        return `重新開啟`;
+      case "en-XA":
+        return `[Ţûŕñ öñ áĝáîñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Turn on again‬`;
+    }
+    return `Turn on again`;
+  }
+  function settingsHooksWhenCalls(input2) {
+    const calls = input2.calls;
+    const when = input2.when;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${when}: ${calls}، على كل نموذج`;
+      case "de":
+        return `${when}: ${calls}, auf jedem Modell`;
+      case "es":
+        return `${when}: ${calls}, en cualquier modelo`;
+      case "fr":
+        return `${when} : ${calls}, sur tous les modèles`;
+      case "ja":
+        return `${when}：${calls}（すべてのモデル）`;
+      case "ko":
+        return `${when}: ${calls}, 모든 모델`;
+      case "pt-BR":
+        return `${when}: ${calls}, em qualquer modelo`;
+      case "ru":
+        return `${when}: ${calls}, на любой модели`;
+      case "vi":
+        return `${when}: ${calls}, trên mọi mô hình`;
+      case "zh-Hans":
+        return `${when}：${calls}，适用于每个模型`;
+      case "zh-Hant":
+        return `${when}：${calls}，適用於每個模型`;
+      case "en-XA":
+        return `[${when}: ${calls}, öñ éṽéŕý ɱöðéļ ~~~~~~]`;
+      case "ar-XB":
+        return `${when}‮: ‬${calls}‮, on every model‬`;
+    }
+    return `${when}: ${calls}, on every model`;
+  }
+  function settingsHooksWhere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعمل الخطافات على الكمبيوتر الذي يشغّل فرد الطاقم، داخل نسخة عمله. يحتفظ Infinitary بنسخة من كل أمر ومن الملفات التي يذكرها؛ أما ما تفعله البرامج التي يبدؤها فلا يُحتفظ به.`;
+      case "de":
+        return `Hooks laufen auf dem Computer, der das Crewmitglied ausführt, in seiner Arbeitskopie. Infinitary behält eine Kopie jedes Befehls und der Dateien, die er nennt; was die gestarteten Programme tun, wird nicht festgehalten.`;
+      case "es":
+        return `Los hooks se ejecutan en el ordenador que ejecuta al tripulante, en su copia de trabajo. Infinitary guarda una copia de cada comando y de los archivos que indica; lo que hacen los programas que inician no se guarda.`;
+      case "fr":
+        return `Les hooks s'exécutent sur l'ordinateur qui fait tourner le membre d'équipage, dans sa copie de travail. Infinitary garde une copie de chaque commande et des fichiers qu'elle nomme ; ce que font les programmes lancés n'est pas conservé.`;
+      case "ja":
+        return `フックはクルーを動かすコンピュータ上の、その作業コピーで実行されます。Infinitary は各コマンドと指定されたファイルのコピーを保持しますが、起動されるプログラムの動作は保持しません。`;
+      case "ko":
+        return `후크는 크루원을 실행하는 컴퓨터에서, 그 작업 사본 안에서 실행돼요. Infinitary는 각 명령과 명령이 지정한 파일의 사본을 보관하지만, 명령이 시작하는 프로그램의 동작은 보관하지 않아요.`;
+      case "pt-BR":
+        return `Os hooks rodam no computador que roda o tripulante, na cópia de trabalho dele. O Infinitary guarda uma cópia de cada comando e dos arquivos que ele indica; o que os programas iniciados fazem não é guardado.`;
+      case "ru":
+        return `Хуки выполняются на компьютере, где работает член экипажа, в его рабочей копии. Infinitary хранит копию каждой команды и названных ею файлов; что делают запускаемые программы, не сохраняется.`;
+      case "vi":
+        return `Hook chạy trên máy tính chạy thuyền viên, trong bản sao làm việc của nó. Infinitary giữ bản sao của từng lệnh và các tệp nó nêu; những gì chương trình được khởi chạy làm thì không được giữ.`;
+      case "zh-Hans":
+        return `钩子在运行船员的电脑上、在其工作副本中运行。Infinitary 会保留每条命令及其指定文件的副本；命令启动的程序做什么不会被保留。`;
+      case "zh-Hant":
+        return `鉤子在執行船員的電腦上、在其工作副本中執行。Infinitary 會保留每條指令及其指定檔案的副本；指令啟動的程式做什麼不會被保留。`;
+      case "en-XA":
+        return `[Ĥööķš ŕûñ öñ ţĥé çöɱþûţéŕ ţĥáţ ŕûñš ţĥé çŕéŵɱáţé, îñ îţš ŵöŕķîñĝ çöþý. Îñƒîñîţáŕý ķééþš á çöþý öƒ éáçĥ çöɱɱáñð áñð ţĥé ƒîļéš îţ ñáɱéš; ŵĥáţ ţĥé þŕöĝŕáɱš ţĥéý šţáŕţ ðö îš ñöţ ķéþţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Hooks run on the computer that runs the crewmate, in its working copy. Infinitary keeps a copy of each command and the files it names; what the programs they start do is not kept.‬`;
+    }
+    return `Hooks run on the computer that runs the crewmate, in its working copy. Infinitary keeps a copy of each command and the files it names; what the programs they start do is not kept.`;
+  }
+  function settingsHooksWrite() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة خطاف`;
+      case "de":
+        return `Hook hinzufügen`;
+      case "es":
+        return `Agregar un hook`;
+      case "fr":
+        return `Ajouter un hook`;
+      case "ja":
+        return `フックを追加`;
+      case "ko":
+        return `훅 추가`;
+      case "pt-BR":
+        return `Adicionar um hook`;
+      case "ru":
+        return `Добавить хук`;
+      case "vi":
+        return `Thêm hook`;
+      case "zh-Hans":
+        return `添加钩子`;
+      case "zh-Hant":
+        return `新增 Hook`;
+      case "en-XA":
+        return `[Åðð á ĥööķ ~~~~]`;
+      case "ar-XB":
+        return `‮Add a hook‬`;
+    }
+    return `Add a hook`;
+  }
+  function settingsHooksWriteAdd() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة`;
+      case "de":
+        return `Hinzufügen`;
+      case "es":
+        return `Agregar`;
+      case "fr":
+        return `Ajouter`;
+      case "ja":
+        return `追加`;
+      case "ko":
+        return `추가`;
+      case "pt-BR":
+        return `Adicionar`;
+      case "ru":
+        return `Добавить`;
+      case "vi":
+        return `Thêm`;
+      case "zh-Hans":
+        return `添加`;
+      case "zh-Hant":
+        return `加入`;
+      case "en-XA":
+        return `[Åðð ~]`;
+      case "ar-XB":
+        return `‮Add‬`;
+    }
+    return `Add`;
+  }
+  function settingsHooksWriteCommand() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأمر`;
+      case "de":
+        return `Befehl`;
+      case "es":
+        return `Comando`;
+      case "fr":
+        return `Commande`;
+      case "ja":
+        return `コマンド`;
+      case "ko":
+        return `명령`;
+      case "pt-BR":
+        return `Comando`;
+      case "ru":
+        return `Команда`;
+      case "vi":
+        return `Lệnh`;
+      case "zh-Hans":
+        return `命令`;
+      case "zh-Hant":
+        return `指令`;
+      case "en-XA":
+        return `[Çöɱɱáñð ~~~]`;
+      case "ar-XB":
+        return `‮Command‬`;
+    }
+    return `Command`;
+  }
+  function settingsHooksWriteMatcher() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاستدعاءات، بصيغة مُطابِق Claude Code مثل Bash أو Edit|Write؛ اتركه فارغًا لكل استدعاء`;
+      case "de":
+        return `Aufrufe, als Claude-Code-Matcher wie Bash oder Edit|Write; leer für jeden Aufruf`;
+      case "es":
+        return `Llamadas, como matcher de Claude Code, por ejemplo Bash o Edit|Write; vacío para cada llamada`;
+      case "fr":
+        return `Appels, sous forme de matcher Claude Code comme Bash ou Edit|Write ; vide pour chaque appel`;
+      case "ja":
+        return `呼び出し（Bash や Edit|Write などの Claude Code のマッチャーで指定。空欄ならすべての呼び出し）`;
+      case "ko":
+        return `호출: Bash나 Edit|Write 같은 Claude Code 매처, 비워 두면 모든 호출`;
+      case "pt-BR":
+        return `Chamadas, como um matcher do Claude Code, por exemplo Bash ou Edit|Write; vazio para toda chamada`;
+      case "ru":
+        return `Вызовы в виде матчера Claude Code, например Bash или Edit|Write; пусто — каждый вызов`;
+      case "vi":
+        return `Lệnh gọi, dưới dạng matcher của Claude Code như Bash hoặc Edit|Write; để trống cho mọi lệnh gọi`;
+      case "zh-Hans":
+        return `调用，写成 Claude Code 匹配器，例如 Bash 或 Edit|Write；留空表示每次调用`;
+      case "zh-Hant":
+        return `呼叫，寫成 Claude Code 比對器，例如 Bash 或 Edit|Write；留空表示每次呼叫`;
+      case "en-XA":
+        return `[Çáļļš, áš á Çļáûðé Çöðé ɱáţçĥéŕ šûçĥ áš Ɓášĥ öŕ Éðîţ|Ŵŕîţé; éɱþţý ƒöŕ éṽéŕý çáļļ ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Calls, as a Claude Code matcher such as Bash or Edit|Write; empty for every call‬`;
+    }
+    return `Calls, as a Claude Code matcher such as Bash or Edit|Write; empty for every call`;
+  }
+  function settingsHooksWriteTimeout(input2) {
+    const seconds = input2.seconds;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المهلة بالثواني؛ اتركها فارغة لتكون ${seconds}`;
+      case "de":
+        return `Zeitlimit in Sekunden; leer für ${seconds}`;
+      case "es":
+        return `Límite de tiempo en segundos; vacío para ${seconds}`;
+      case "fr":
+        return `Délai maximal en secondes ; vide pour ${seconds}`;
+      case "ja":
+        return `制限時間（秒）。空欄なら${seconds}秒`;
+      case "ko":
+        return `제한 시간(초), 비워 두면 ${seconds}초`;
+      case "pt-BR":
+        return `Limite de tempo em segundos; vazio para ${seconds}`;
+      case "ru":
+        return `Лимит времени в секундах; пусто — ${seconds}`;
+      case "vi":
+        return `Giới hạn thời gian tính bằng giây; để trống là ${seconds}`;
+      case "zh-Hans":
+        return `时间限制（秒）；留空则为 ${seconds}`;
+      case "zh-Hant":
+        return `時間限制（秒）；留空則為 ${seconds}`;
+      case "en-XA":
+        return `[Ţîɱé ļîɱîţ îñ šéçöñðš; éɱþţý ƒöŕ ${seconds} ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Time limit in seconds; empty for ‬${seconds}`;
+    }
+    return `Time limit in seconds; empty for ${seconds}`;
+  }
+  function settingsHooksWriteWhen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التوقيت`;
+      case "de":
+        return `Wann`;
+      case "es":
+        return `Cuándo`;
+      case "fr":
+        return `Quand`;
+      case "ja":
+        return `タイミング`;
+      case "ko":
+        return `시점`;
+      case "pt-BR":
+        return `Quando`;
+      case "ru":
+        return `Когда`;
+      case "vi":
+        return `Khi nào`;
+      case "zh-Hans":
+        return `时机`;
+      case "zh-Hant":
+        return `時機`;
+      case "en-XA":
+        return `[Ŵĥéñ ~~]`;
+      case "ar-XB":
+        return `‮When‬`;
+    }
+    return `When`;
+  }
+  function settingsImageGenerationAllow(input2) {
+    const source = input2.source;
+    switch (currentLanguage()) {
+      case "ar":
+        return `السماح بـ ${source} لإنشاء الصور`;
+      case "de":
+        return `${source} für die Bilderzeugung erlauben`;
+      case "es":
+        return `Permitir ${source} para la generación de imágenes`;
+      case "fr":
+        return `Autoriser ${source} pour la génération d’images`;
+      case "ja":
+        return `${source} を画像生成に許可`;
+      case "ko":
+        return `이미지 생성에 ${source} 허용`;
+      case "pt-BR":
+        return `Permitir ${source} para geração de imagens`;
+      case "ru":
+        return `Разрешить ${source} для создания изображений`;
+      case "vi":
+        return `Cho phép ${source} tạo hình ảnh`;
+      case "zh-Hans":
+        return `允许 ${source} 用于图像生成`;
+      case "zh-Hant":
+        return `允許 ${source} 用於圖像生成`;
+      case "en-XA":
+        return `[Åļļöŵ ${source} ƒöŕ îɱáĝé ĝéñéŕáţîöñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Allow ‬${source}‮ for image generation‬`;
+    }
+    return `Allow ${source} for image generation`;
+  }
+  function settingsImageGenerationCodexUses() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خطتك في Codex، تُحتسب من حصتها`;
+      case "de":
+        return `Dein Codex-Tarif, zählt auf sein Kontingent`;
+      case "es":
+        return `Tu plan de Codex, cuenta para su asignación`;
+      case "fr":
+        return `Votre forfait Codex, compte sur son allocation`;
+      case "ja":
+        return `Codex のプラン、その利用枠に数えます`;
+      case "ko":
+        return `내 Codex 요금제, 그 한도에 포함돼요`;
+      case "pt-BR":
+        return `Seu plano do Codex, conta na franquia dele`;
+      case "ru":
+        return `Ваш тариф Codex, расходует его лимит`;
+      case "vi":
+        return `Gói Codex của bạn, tính vào hạn mức của gói`;
+      case "zh-Hans":
+        return `你的 Codex 套餐，计入其额度`;
+      case "zh-Hant":
+        return `你的 Codex 方案，計入其額度`;
+      case "en-XA":
+        return `[Ýöûŕ Çöðéẋ þļáñ, çöûñţš öñ îţš áļļöŵáñçé ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your Codex plan, counts on its allowance‬`;
+    }
+    return `Your Codex plan, counts on its allowance`;
+  }
+  function settingsImageGenerationCodexWhere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تذهب الطلبات والصور إلى OpenAI`;
+      case "de":
+        return `Prompts und Bilder gehen an OpenAI`;
+      case "es":
+        return `Las indicaciones y las imágenes van a OpenAI`;
+      case "fr":
+        return `Les consignes et les images vont à OpenAI`;
+      case "ja":
+        return `プロンプトと画像は OpenAI に送られます`;
+      case "ko":
+        return `프롬프트와 그림은 OpenAI로 가요`;
+      case "pt-BR":
+        return `Os prompts e as imagens vão para a OpenAI`;
+      case "ru":
+        return `Запросы и изображения уходят в OpenAI`;
+      case "vi":
+        return `Câu lệnh và hình ảnh được gửi tới OpenAI`;
+      case "zh-Hans":
+        return `提示词和图片发送给 OpenAI`;
+      case "zh-Hant":
+        return `提示詞和圖片傳送給 OpenAI`;
+      case "en-XA":
+        return `[Þŕöɱþţš áñð þîçţûŕéš ĝö ţö ÖþéñÅÎ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Prompts and pictures go to OpenAI‬`;
+    }
+    return `Prompts and pictures go to OpenAI`;
+  }
+  function settingsImageGenerationGrokUses() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اشتراكك في Grok، يُحتسب من حصته`;
+      case "de":
+        return `Dein Grok-Abo, zählt auf sein Kontingent`;
+      case "es":
+        return `Tu suscripción de Grok, cuenta para su asignación`;
+      case "fr":
+        return `Votre abonnement Grok, compte sur son allocation`;
+      case "ja":
+        return `Grok のサブスクリプション、その利用枠に数えます`;
+      case "ko":
+        return `내 Grok 구독, 그 한도에 포함돼요`;
+      case "pt-BR":
+        return `Sua assinatura do Grok, conta na franquia dela`;
+      case "ru":
+        return `Ваша подписка Grok, расходует её лимит`;
+      case "vi":
+        return `Gói đăng ký Grok của bạn, tính vào hạn mức của gói`;
+      case "zh-Hans":
+        return `你的 Grok 订阅，计入其额度`;
+      case "zh-Hant":
+        return `你的 Grok 訂閱，計入其額度`;
+      case "en-XA":
+        return `[Ýöûŕ Ĝŕöķ šûƀšçŕîþţîöñ, çöûñţš öñ îţš áļļöŵáñçé ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your Grok subscription, counts on its allowance‬`;
+    }
+    return `Your Grok subscription, counts on its allowance`;
+  }
+  function settingsImageGenerationGrokWhere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تذهب الطلبات والصور إلى xAI`;
+      case "de":
+        return `Prompts und Bilder gehen an xAI`;
+      case "es":
+        return `Las indicaciones y las imágenes van a xAI`;
+      case "fr":
+        return `Les consignes et les images vont à xAI`;
+      case "ja":
+        return `プロンプトと画像は xAI に送られます`;
+      case "ko":
+        return `프롬프트와 그림은 xAI로 가요`;
+      case "pt-BR":
+        return `Os prompts e as imagens vão para a xAI`;
+      case "ru":
+        return `Запросы и изображения уходят в xAI`;
+      case "vi":
+        return `Câu lệnh và hình ảnh được gửi tới xAI`;
+      case "zh-Hans":
+        return `提示词和图片发送给 xAI`;
+      case "zh-Hant":
+        return `提示詞和圖片傳送給 xAI`;
+      case "en-XA":
+        return `[Þŕöɱþţš áñð þîçţûŕéš ĝö ţö ẋÅÎ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Prompts and pictures go to xAI‬`;
+    }
+    return `Prompts and pictures go to xAI`;
+  }
+  function settingsImageGenerationHeading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء الصور`;
+      case "de":
+        return `Bilderzeugung`;
+      case "es":
+        return `Generación de imágenes`;
+      case "fr":
+        return `Génération d’images`;
+      case "ja":
+        return `画像生成`;
+      case "ko":
+        return `이미지 생성`;
+      case "pt-BR":
+        return `Geração de imagens`;
+      case "ru":
+        return `Создание изображений`;
+      case "vi":
+        return `Tạo hình ảnh`;
+      case "zh-Hans":
+        return `图像生成`;
+      case "zh-Hant":
+        return `圖像生成`;
+      case "en-XA":
+        return `[Îɱáĝé ĝéñéŕáţîöñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Image generation‬`;
+    }
+    return `Image generation`;
+  }
+  function settingsImageGenerationIntro() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يصنع أفراد الطاقم الصور بهذه المصادر عندما يحتاج عملهم إلى صورة، مثل أيقونة أو رسم لشخصية أو رسم توضيحي.`;
+      case "de":
+        return `Crewmitglieder erstellen hiermit Bilder, wenn ihre Arbeit eines braucht, etwa ein Symbol, ein Sprite oder eine Illustration.`;
+      case "es":
+        return `Los tripulantes crean imágenes con estas fuentes cuando su trabajo necesita una, como un icono, un sprite o una ilustración.`;
+      case "fr":
+        return `Les équipiers créent des images avec ces sources quand leur travail en demande une, comme une icône, un sprite ou une illustration.`;
+      case "ja":
+        return `乗組員は、アイコンやスプライト、イラストなど、作業に画像が必要なときにこれらで画像を作ります。`;
+      case "ko":
+        return `선원은 아이콘, 스프라이트, 일러스트처럼 작업에 그림이 필요할 때 이 목록으로 그림을 만들어요.`;
+      case "pt-BR":
+        return `Os tripulantes criam imagens com estas fontes quando o trabalho precisa de uma, como um ícone, um sprite ou uma ilustração.`;
+      case "ru":
+        return `Члены экипажа создают с их помощью изображения, когда работе нужно, например, значок, спрайт или иллюстрация.`;
+      case "vi":
+        return `Thủy thủ tạo hình ảnh bằng các nguồn này khi công việc cần, chẳng hạn một biểu tượng, một sprite hay một hình minh họa.`;
+      case "zh-Hans":
+        return `当工作需要图片时，例如图标、精灵图或插图，船员用这些来源生成图片。`;
+      case "zh-Hant":
+        return `當工作需要圖片時，例如圖示、精靈圖或插圖，船員用這些來源生成圖片。`;
+      case "en-XA":
+        return `[Çŕéŵɱáţéš ɱáķé þîçţûŕéš ŵîţĥ ţĥéšé ŵĥéñ ţĥéîŕ ŵöŕķ ñééðš öñé, šûçĥ áš áñ îçöñ, á šþŕîţé öŕ áñ îļļûšţŕáţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Crewmates make pictures with these when their work needs one, such as an icon, a sprite or an illustration.‬`;
+    }
+    return `Crewmates make pictures with these when their work needs one, such as an icon, a sprite or an illustration.`;
+  }
+  function settingsImageGenerationSaveFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر حفظ قائمة إنشاء الصور. حاول مرة أخرى.`;
+      case "de":
+        return `Die Liste für die Bilderzeugung konnte nicht gespeichert werden. Versuch es noch einmal.`;
+      case "es":
+        return `No se pudo guardar la lista de generación de imágenes. Inténtalo de nuevo.`;
+      case "fr":
+        return `La liste de génération d’images n’a pas pu être enregistrée. Réessayez.`;
+      case "ja":
+        return `画像生成のリストを保存できませんでした。もう一度お試しください。`;
+      case "ko":
+        return `이미지 생성 목록을 저장하지 못했어요. 다시 시도해 주세요.`;
+      case "pt-BR":
+        return `Não foi possível salvar a lista de geração de imagens. Tente de novo.`;
+      case "ru":
+        return `Не удалось сохранить список создания изображений. Попробуйте ещё раз.`;
+      case "vi":
+        return `Không lưu được danh sách tạo hình ảnh. Hãy thử lại.`;
+      case "zh-Hans":
+        return `无法保存图像生成列表。请重试。`;
+      case "zh-Hant":
+        return `無法儲存圖像生成清單。請再試一次。`;
+      case "en-XA":
+        return `[Ţĥé Îɱáĝé ĝéñéŕáţîöñ ļîšţ çöûļð ñöţ ƀé šáṽéð. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The Image generation list could not be saved. Try again.‬`;
+    }
+    return `The Image generation list could not be saved. Try again.`;
+  }
   function settingsIntegrationsActionCount(input2) {
     const count = formatNumber(input2.count);
     switch (currentLanguage()) {
@@ -137395,70 +148692,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Drag a model to another level to move it. Hold ${key} as you drop to use it at both. Or choose it to pick its levels.`;
   }
-  function settingsLevelsCrewActionsHint(input2) {
-    const mode = input2.mode;
-    switch (currentLanguage()) {
-      case "ar":
-        return `«إجراءات الطاقم» مضبوطة على «${mode}»، لذا لا تتولى عمل الطاقم إلا نماذج Claude. تبقى النماذج ذات الإطار المتقطع في أماكنها لكنها لا تُستخدم.`;
-      case "de":
-        return `„Crew-Aktionen“ steht auf „${mode}“, daher übernehmen nur Claude-Modelle Crew-Arbeit. Die gestrichelten Modelle bleiben eingeordnet, werden aber nicht genutzt.`;
-      case "es":
-        return `«Acciones de la tripulación» está en «${mode}», así que solo los modelos de Claude toman el trabajo de la tripulación. Los modelos con línea discontinua siguen ubicados, pero no se usan.`;
-      case "fr":
-        return `« Actions de l’équipage » est réglé sur « ${mode} » : seuls les modèles Claude prennent le travail de l’équipage. Les modèles en pointillés restent placés mais ne sont pas utilisés.`;
-      case "ja":
-        return `「乗組員の操作」が「${mode}」のため、乗組員の作業は Claude のモデルだけが引き受けます。破線のモデルは配置されたままですが、使われません。`;
-      case "ko":
-        return `‘선원들의 동작’이 ‘${mode}’라서 Claude 모델만 선원들의 작업을 맡아요. 점선으로 표시된 모델은 자리에 남아 있지만 쓰이지 않아요.`;
-      case "pt-BR":
-        return `“Ações da tripulação” está em “${mode}”, então só modelos do Claude assumem o trabalho da tripulação. Os modelos tracejados continuam posicionados, mas não são usados.`;
-      case "ru":
-        return `Для «Действия экипажа» выбрано «${mode}», поэтому работу экипажа берут только модели Claude. Модели с пунктирной рамкой остаются на своих местах, но не используются.`;
-      case "vi":
-        return `“Thao tác của thủy thủ đoàn” đang là “${mode}”, nên chỉ mô hình Claude nhận việc của thủy thủ đoàn. Các mô hình viền nét đứt vẫn nằm trong mức nhưng không được dùng.`;
-      case "zh-Hans":
-        return `“船员操作”为“${mode}”，所以只有 Claude 模型接手船员的工作。虚线框的模型仍在原位，但不会被使用。`;
-      case "zh-Hant":
-        return `「船員操作」為「${mode}」，所以只有 Claude 模型接手船員的工作。虛線框的模型仍在原位，但不會被使用。`;
-      case "en-XA":
-        return `[Çŕéŵ áçţîöñš îš ${mode}, šö öñļý Çļáûðé ɱöðéļš ţáķé çŕéŵ ŵöŕķ. Ţĥé ðášĥéð ɱöðéļš šţáý þļáçéð ƀûţ áŕé ñöţ ûšéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Crew actions is ‬${mode}‮, so only Claude models take crew work. The dashed models stay placed but are not used.‬`;
-    }
-    return `Crew actions is ${mode}, so only Claude models take crew work. The dashed models stay placed but are not used.`;
-  }
-  function settingsLevelsCrewActionsLeftOut(input2) {
-    const mode = input2.mode;
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا يُستخدم لعمل الطاقم ما دامت «إجراءات الطاقم» مضبوطة على «${mode}»: خارج «وصول كامل» لا يشغّل أفراد الطاقم إلا Claude.`;
-      case "de":
-        return `Nicht für Crew-Arbeit genutzt, solange „Crew-Aktionen“ auf „${mode}“ steht: Außerhalb von „Voller Zugriff“ führt nur Claude Crewmitglieder aus.`;
-      case "es":
-        return `No se usa para el trabajo de la tripulación mientras «Acciones de la tripulación» esté en «${mode}»: fuera de «Acceso total», solo Claude ejecuta a los tripulantes.`;
-      case "fr":
-        return `Pas utilisé pour le travail de l’équipage tant que « Actions de l’équipage » est réglé sur « ${mode} » : hors « Accès complet », seul Claude fait tourner les équipiers.`;
-      case "ja":
-        return `「乗組員の操作」が「${mode}」の間は乗組員の作業に使われません。「フルアクセス」以外では Claude だけが乗組員を動かします。`;
-      case "ko":
-        return `‘선원들의 동작’이 ‘${mode}’인 동안 선원들의 작업에 쓰이지 않아요. ‘전체 권한’이 아니면 Claude만 선원을 실행해요.`;
-      case "pt-BR":
-        return `Não usado no trabalho da tripulação enquanto “Ações da tripulação” estiver em “${mode}”: fora de “Acesso total”, só o Claude roda tripulantes.`;
-      case "ru":
-        return `Не используется для работы экипажа, пока для «Действия экипажа» выбрано «${mode}»: если выбран не «Полный доступ», членов экипажа запускает только Claude.`;
-      case "vi":
-        return `Không dùng cho việc của thủy thủ đoàn khi “Thao tác của thủy thủ đoàn” là “${mode}”: ngoài “Toàn quyền”, chỉ Claude chạy thủy thủ.`;
-      case "zh-Hans":
-        return `“船员操作”为“${mode}”时不用于船员的工作：除“完全访问”外，只有 Claude 运行船员。`;
-      case "zh-Hant":
-        return `「船員操作」為「${mode}」時不用於船員的工作：除了「完整存取」，只有 Claude 執行船員。`;
-      case "en-XA":
-        return `[Ñöţ ûšéð ƒöŕ çŕéŵ ŵöŕķ ŵĥîļé Çŕéŵ áçţîöñš îš ${mode}: öñļý Çļáûðé ŕûñš çŕéŵɱáţéš öûţšîðé Ƒûļļ áççéšš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Not used for crew work while Crew actions is ‬${mode}‮: only Claude runs crewmates outside Full access.‬`;
-    }
-    return `Not used for crew work while Crew actions is ${mode}: only Claude runs crewmates outside Full access.`;
-  }
   function settingsLevelsDefaultReasoning(input2) {
     const reasoning = input2.reasoning;
     switch (currentLanguage()) {
@@ -140035,6 +151268,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `other rail ·`;
   }
+  function settingsPanelsKeysProjects() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشاريع ·`;
+      case "de":
+        return `Projekte ·`;
+      case "es":
+        return `proyectos ·`;
+      case "fr":
+        return `projets ·`;
+      case "ja":
+        return `プロジェクト ·`;
+      case "ko":
+        return `프로젝트 ·`;
+      case "pt-BR":
+        return `projetos ·`;
+      case "ru":
+        return `проекты ·`;
+      case "vi":
+        return `dự án ·`;
+      case "zh-Hans":
+        return `项目 ·`;
+      case "zh-Hant":
+        return `專案 ·`;
+      case "en-XA":
+        return `[þŕöĵéçţš · ~~~~]`;
+      case "ar-XB":
+        return `‮projects ·‬`;
+    }
+    return `projects ·`;
+  }
   function settingsPanelsKeysRemove() {
     switch (currentLanguage()) {
       case "ar":
@@ -140282,6 +151546,164 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Nothing to show right now‬`;
     }
     return `Nothing to show right now`;
+  }
+  function settingsPanelsOffIn(input2) {
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقفة في ${project}`;
+      case "de":
+        return `Aus in ${project}`;
+      case "es":
+        return `Apagado en ${project}`;
+      case "fr":
+        return `Masqué dans ${project}`;
+      case "ja":
+        return `${project} では非表示`;
+      case "ko":
+        return `${project}에서 꺼짐`;
+      case "pt-BR":
+        return `Desligado em ${project}`;
+      case "ru":
+        return `Скрыта в проекте ${project}`;
+      case "vi":
+        return `Tắt trong ${project}`;
+      case "zh-Hans":
+        return `在 ${project} 中关闭`;
+      case "zh-Hant":
+        return `在 ${project} 中關閉`;
+      case "en-XA":
+        return `[Öƒƒ îñ ${project} ~~~]`;
+      case "ar-XB":
+        return `‮Off in ‬${project}`;
+    }
+    return `Off in ${project}`;
+  }
+  function settingsPanelsOffInFilter() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقفة بسبب عامل تصفية المشاريع`;
+      case "de":
+        return `Aus durch den Projektfilter`;
+      case "es":
+        return `Apagado por el filtro de proyecto`;
+      case "fr":
+        return `Masqué par le filtre de projet`;
+      case "ja":
+        return `プロジェクトの絞り込みで非表示`;
+      case "ko":
+        return `프로젝트 필터로 꺼짐`;
+      case "pt-BR":
+        return `Desligado pelo filtro de projeto`;
+      case "ru":
+        return `Скрыта фильтром проектов`;
+      case "vi":
+        return `Tắt do bộ lọc dự án`;
+      case "zh-Hans":
+        return `因项目筛选关闭`;
+      case "zh-Hant":
+        return `因專案篩選關閉`;
+      case "en-XA":
+        return `[Öƒƒ ƒöŕ ţĥé þŕöĵéçţ ƒîļţéŕ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Off for the project filter‬`;
+    }
+    return `Off for the project filter`;
+  }
+  function settingsPanelsProjects() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشاريع`;
+      case "de":
+        return `Projekte`;
+      case "es":
+        return `Proyectos`;
+      case "fr":
+        return `Projets`;
+      case "ja":
+        return `プロジェクト`;
+      case "ko":
+        return `프로젝트`;
+      case "pt-BR":
+        return `Projetos`;
+      case "ru":
+        return `Проекты`;
+      case "vi":
+        return `Dự án`;
+      case "zh-Hans":
+        return `项目`;
+      case "zh-Hant":
+        return `專案`;
+      case "en-XA":
+        return `[Þŕöĵéçţš ~~~]`;
+      case "ar-XB":
+        return `‮Projects‬`;
+    }
+    return `Projects`;
+  }
+  function settingsPanelsProjectsLegend(input2) {
+    const title = input2.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إظهار ${title} في`;
+      case "de":
+        return `${title} anzeigen in`;
+      case "es":
+        return `Mostrar ${title} en`;
+      case "fr":
+        return `Afficher ${title} dans`;
+      case "ja":
+        return `${title} を表示するプロジェクト`;
+      case "ko":
+        return `${title} 표시 범위`;
+      case "pt-BR":
+        return `Mostrar ${title} em`;
+      case "ru":
+        return `Где показывать панель «${title}»`;
+      case "vi":
+        return `Hiện ${title} trong`;
+      case "zh-Hans":
+        return `在以下项目显示 ${title}`;
+      case "zh-Hant":
+        return `在以下專案顯示「${title}」`;
+      case "en-XA":
+        return `[Šĥöŵ ${title} îñ ~~~]`;
+      case "ar-XB":
+        return `‮Show ‬${title}‮ in‬`;
+    }
+    return `Show ${title} in`;
+  }
+  function settingsPanelsProjectsOf(input2) {
+    const title = input2.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشاريع التي تظهر فيها ${title}`;
+      case "de":
+        return `Projekte, in denen ${title} erscheint`;
+      case "es":
+        return `Proyectos en los que se muestra ${title}`;
+      case "fr":
+        return `Projets où ${title} s’affiche`;
+      case "ja":
+        return `${title} を表示するプロジェクト`;
+      case "ko":
+        return `${title}이(가) 표시되는 프로젝트`;
+      case "pt-BR":
+        return `Projetos em que ${title} aparece`;
+      case "ru":
+        return `Проекты, где видна панель «${title}»`;
+      case "vi":
+        return `Các dự án hiện ${title}`;
+      case "zh-Hans":
+        return `显示 ${title} 的项目`;
+      case "zh-Hant":
+        return `顯示「${title}」的專案`;
+      case "en-XA":
+        return `[Þŕöĵéçţš ${title} šĥöŵš îñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Projects ‬${title}‮ shows in‬`;
+    }
+    return `Projects ${title} shows in`;
   }
   function settingsPanelsReset() {
     switch (currentLanguage()) {
@@ -141334,6 +152756,537 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Recent tasks and each model's detail are in Settings → Usage on ${home}.`;
   }
+  function settingsPlaceMissing(input2) {
+    const setting = input2.setting;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد في هذا الحاسوب إعداد «${setting}».`;
+      case "de":
+        return `Auf diesem Computer gibt es die Einstellung „${setting}“ nicht.`;
+      case "es":
+        return `Esta computadora no tiene el ajuste «${setting}».`;
+      case "fr":
+        return `Cet ordinateur n’a pas le réglage « ${setting} ».`;
+      case "ja":
+        return `このコンピューターには「${setting}」の設定はありません。`;
+      case "ko":
+        return `이 컴퓨터에는 ‘${setting}’ 설정이 없습니다.`;
+      case "pt-BR":
+        return `Este computador não tem o ajuste “${setting}”.`;
+      case "ru":
+        return `На этом компьютере нет настройки «${setting}».`;
+      case "vi":
+        return `Máy tính này không có cài đặt “${setting}”.`;
+      case "zh-Hans":
+        return `这台电脑没有“${setting}”设置。`;
+      case "zh-Hant":
+        return `這台電腦沒有「${setting}」設定。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ĥáš ñö “${setting}” šéţţîñĝ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer has no “‬${setting}‮” setting.‬`;
+    }
+    return `This computer has no “${setting}” setting.`;
+  }
+  function settingsPlacePath(input2) {
+    const section = input2.section;
+    const setting = input2.setting;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإعدادات ‹ ${section} ‹ ${setting}`;
+      case "de":
+        return `Einstellungen › ${section} › ${setting}`;
+      case "es":
+        return `Configuración › ${section} › ${setting}`;
+      case "fr":
+        return `Réglages › ${section} › ${setting}`;
+      case "ja":
+        return `設定 › ${section} › ${setting}`;
+      case "ko":
+        return `설정 › ${section} › ${setting}`;
+      case "pt-BR":
+        return `Ajustes › ${section} › ${setting}`;
+      case "ru":
+        return `Настройки › ${section} › ${setting}`;
+      case "vi":
+        return `Cài đặt › ${section} › ${setting}`;
+      case "zh-Hans":
+        return `设置 › ${section} › ${setting}`;
+      case "zh-Hant":
+        return `設定 › ${section} › ${setting}`;
+      case "en-XA":
+        return `[Šéţţîñĝš › ${section} › ${setting} ~~~~~]`;
+      case "ar-XB":
+        return `‮Settings › ‬${section}‮ › ‬${setting}`;
+    }
+    return `Settings › ${section} › ${setting}`;
+  }
+  function settingsPlaceSection(input2) {
+    const section = input2.section;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإعدادات ‹ ${section}`;
+      case "de":
+        return `Einstellungen › ${section}`;
+      case "es":
+        return `Configuración › ${section}`;
+      case "fr":
+        return `Réglages › ${section}`;
+      case "ja":
+        return `設定 › ${section}`;
+      case "ko":
+        return `설정 › ${section}`;
+      case "pt-BR":
+        return `Ajustes › ${section}`;
+      case "ru":
+        return `Настройки › ${section}`;
+      case "vi":
+        return `Cài đặt › ${section}`;
+      case "zh-Hans":
+        return `设置 › ${section}`;
+      case "zh-Hant":
+        return `設定 › ${section}`;
+      case "en-XA":
+        return `[Šéţţîñĝš › ${section} ~~~~]`;
+      case "ar-XB":
+        return `‮Settings › ‬${section}`;
+    }
+    return `Settings › ${section}`;
+  }
+  function settingsPlaceWordsCostLimit() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإنفاق, ميزانية, مال, تكلفة, دولارات`;
+      case "de":
+        return `Ausgaben, Budget, Geld, Kosten, Dollar`;
+      case "es":
+        return `gasto, presupuesto, dinero, coste, dólares`;
+      case "fr":
+        return `dépenses, budget, argent, coût, dollars`;
+      case "ja":
+        return `支出, 予算, お金, コスト, ドル`;
+      case "ko":
+        return `지출, 예산, 돈, 비용, 달러`;
+      case "pt-BR":
+        return `gastos, orçamento, dinheiro, custo, dólares`;
+      case "ru":
+        return `расходы, бюджет, деньги, стоимость, доллары`;
+      case "vi":
+        return `chi tiêu, ngân sách, tiền, chi phí, đô la`;
+      case "zh-Hans":
+        return `花费, 预算, 钱, 费用, 美元`;
+      case "zh-Hant":
+        return `花費, 預算, 錢, 費用, 美元`;
+      case "en-XA":
+        return `[šþéñðîñĝ, ƀûðĝéţ, ɱöñéý, çöšţ, ðöļļáŕš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮spending, budget, money, cost, dollars‬`;
+    }
+    return `spending, budget, money, cost, dollars`;
+  }
+  function settingsPlaceWordsDiagnostics() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تقارير الأعطال, سجلات, الخصوصية, مشاركة`;
+      case "de":
+        return `Absturzberichte, Protokolle, Datenschutz, Teilen`;
+      case "es":
+        return `informes de fallos, registros, privacidad, compartir`;
+      case "fr":
+        return `rapports de plantage, journaux, confidentialité, partage`;
+      case "ja":
+        return `クラッシュレポート, ログ, プライバシー, 共有`;
+      case "ko":
+        return `충돌 보고서, 로그, 개인정보, 공유`;
+      case "pt-BR":
+        return `relatórios de falhas, registros, privacidade, compartilhar`;
+      case "ru":
+        return `отчёты о сбоях, журналы, конфиденциальность, отправка`;
+      case "vi":
+        return `báo cáo sự cố, nhật ký, quyền riêng tư, chia sẻ`;
+      case "zh-Hans":
+        return `崩溃报告, 日志, 隐私, 共享`;
+      case "zh-Hant":
+        return `當機報告, 記錄, 隱私, 分享`;
+      case "en-XA":
+        return `[çŕášĥ ŕéþöŕţš, ļöĝš, þŕîṽáçý, šĥáŕîñĝ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮crash reports, logs, privacy, sharing‬`;
+    }
+    return `crash reports, logs, privacy, sharing`;
+  }
+  function settingsPlaceWordsDictation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صوت, كلام, ميكروفون, تحدث`;
+      case "de":
+        return `Stimme, Sprache, Mikrofon, sprechen`;
+      case "es":
+        return `voz, habla, micrófono, hablar`;
+      case "fr":
+        return `voix, parole, micro, parler`;
+      case "ja":
+        return `音声, 声, マイク, 話す`;
+      case "ko":
+        return `음성, 말하기, 마이크, 받아쓰기`;
+      case "pt-BR":
+        return `voz, fala, microfone, falar`;
+      case "ru":
+        return `голос, речь, микрофон, говорить`;
+      case "vi":
+        return `giọng nói, lời nói, micrô, nói`;
+      case "zh-Hans":
+        return `语音, 说话, 麦克风, 听写`;
+      case "zh-Hant":
+        return `語音, 說話, 麥克風, 聽寫`;
+      case "en-XA":
+        return `[ṽöîçé, šþééçĥ, ɱîçŕöþĥöñé, ţáļķ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮voice, speech, microphone, talk‬`;
+    }
+    return `voice, speech, microphone, talk`;
+  }
+  function settingsPlaceWordsInbox() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صندوق الوارد, ملاحظات, سطر الأوامر, الطرفية`;
+      case "de":
+        return `Posteingang, Notizen, Befehlszeile, Terminal`;
+      case "es":
+        return `bandeja de entrada, notas, línea de comandos, terminal`;
+      case "fr":
+        return `boîte de réception, notes, ligne de commande, terminal`;
+      case "ja":
+        return `受信箱, メモ, コマンドライン, ターミナル`;
+      case "ko":
+        return `받은편지함, 메모, 명령줄, 터미널`;
+      case "pt-BR":
+        return `caixa de entrada, notas, linha de comando, terminal`;
+      case "ru":
+        return `входящие, заметки, командная строка, терминал`;
+      case "vi":
+        return `hộp thư đến, ghi chú, dòng lệnh, terminal`;
+      case "zh-Hans":
+        return `收件箱, 笔记, 命令行, 终端`;
+      case "zh-Hant":
+        return `收件匣, 筆記, 命令列, 終端機`;
+      case "en-XA":
+        return `[îñƀöẋ, ñöţéš, çöɱɱáñð ļîñé, ţéŕɱîñáļ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮inbox, notes, command line, terminal‬`;
+    }
+    return `inbox, notes, command line, terminal`;
+  }
+  function settingsPlaceWordsKeyboardPreset() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `vim, emacs, tmux, اختصارات, مفاتيح`;
+      case "de":
+        return `vim, emacs, tmux, Tastenkürzel, Tasten`;
+      case "es":
+        return `vim, emacs, tmux, atajos, teclas`;
+      case "fr":
+        return `vim, emacs, tmux, raccourcis, touches`;
+      case "ja":
+        return `vim, emacs, tmux, ショートカット, キー`;
+      case "ko":
+        return `vim, emacs, tmux, 단축키, 키`;
+      case "pt-BR":
+        return `vim, emacs, tmux, atalhos, teclas`;
+      case "ru":
+        return `vim, emacs, tmux, сочетания, клавиши`;
+      case "vi":
+        return `vim, emacs, tmux, phím tắt, phím`;
+      case "zh-Hans":
+        return `vim, emacs, tmux, 快捷键, 按键`;
+      case "zh-Hant":
+        return `vim, emacs, tmux, 快捷鍵, 按鍵`;
+      case "en-XA":
+        return `[ṽîɱ, éɱáçš, ţɱûẋ, šĥöŕţçûţš, ķéýš ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮vim, emacs, tmux, shortcuts, keys‬`;
+    }
+    return `vim, emacs, tmux, shortcuts, keys`;
+  }
+  function settingsPlaceWordsNotifications() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إشعارات, تنبيهات, لافتات`;
+      case "de":
+        return `Mitteilungen, Benachrichtigungen, Hinweise`;
+      case "es":
+        return `notificaciones, alertas, avisos`;
+      case "fr":
+        return `notifications, alertes, bannières`;
+      case "ja":
+        return `通知, アラート, バナー`;
+      case "ko":
+        return `알림, 경고, 배너`;
+      case "pt-BR":
+        return `notificações, alertas, avisos`;
+      case "ru":
+        return `уведомления, оповещения, баннеры`;
+      case "vi":
+        return `thông báo, cảnh báo, biểu ngữ`;
+      case "zh-Hans":
+        return `通知, 提醒, 横幅`;
+      case "zh-Hant":
+        return `通知, 提醒, 橫幅`;
+      case "en-XA":
+        return `[ñöţîƒîçáţîöñš, áļéŕţš, ƀáññéŕš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮notifications, alerts, banners‬`;
+    }
+    return `notifications, alerts, banners`;
+  }
+  function settingsPlaceWordsPurge() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف, مسح, تنظيف, مساحة القرص`;
+      case "de":
+        return `löschen, entfernen, aufräumen, Speicherplatz`;
+      case "es":
+        return `eliminar, borrar, limpiar, espacio en disco`;
+      case "fr":
+        return `supprimer, effacer, nettoyer, espace disque`;
+      case "ja":
+        return `削除, 消去, 片付け, ディスク容量`;
+      case "ko":
+        return `삭제, 지우기, 정리, 디스크 공간`;
+      case "pt-BR":
+        return `apagar, excluir, limpar, espaço em disco`;
+      case "ru":
+        return `удалить, стереть, очистить, место на диске`;
+      case "vi":
+        return `xóa, xóa sạch, dọn dẹp, dung lượng ổ đĩa`;
+      case "zh-Hans":
+        return `删除, 清除, 清理, 磁盘空间`;
+      case "zh-Hant":
+        return `刪除, 清除, 清理, 磁碟空間`;
+      case "en-XA":
+        return `[ðéļéţé, éŕášé, çļéáñ ûþ, ðîšķ šþáçé ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮delete, erase, clean up, disk space‬`;
+    }
+    return `delete, erase, clean up, disk space`;
+  }
+  function settingsPlaceWordsReset() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البدء من جديد, مسح, ضبط المصنع`;
+      case "de":
+        return `neu beginnen, löschen, Werkseinstellungen`;
+      case "es":
+        return `empezar de nuevo, borrar, fábrica`;
+      case "fr":
+        return `recommencer, effacer, usine`;
+      case "ja":
+        return `やり直す, 消去, 初期化`;
+      case "ko":
+        return `처음부터, 지우기, 초기화`;
+      case "pt-BR":
+        return `começar de novo, apagar, fábrica`;
+      case "ru":
+        return `начать заново, стереть, заводские`;
+      case "vi":
+        return `bắt đầu lại, xóa, khôi phục gốc`;
+      case "zh-Hans":
+        return `重新开始, 清除, 恢复出厂`;
+      case "zh-Hant":
+        return `重新開始, 清除, 回復原廠`;
+      case "en-XA":
+        return `[šţáŕţ öṽéŕ, éŕášé, ƒáçţöŕý ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮start over, erase, factory‬`;
+    }
+    return `start over, erase, factory`;
+  }
+  function settingsPlaceWordsSize() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تكبير, مقياس, حجم النص, أكبر, أصغر`;
+      case "de":
+        return `Zoom, Skalierung, Schriftgröße, größer, kleiner`;
+      case "es":
+        return `zoom, escala, tamaño del texto, más grande, más pequeño`;
+      case "fr":
+        return `zoom, échelle, taille du texte, plus grand, plus petit`;
+      case "ja":
+        return `ズーム, 拡大縮小, 文字サイズ, 大きく, 小さく`;
+      case "ko":
+        return `확대, 배율, 글자 크기, 크게, 작게`;
+      case "pt-BR":
+        return `zoom, escala, tamanho do texto, maior, menor`;
+      case "ru":
+        return `масштаб, увеличение, размер текста, больше, меньше`;
+      case "vi":
+        return `thu phóng, tỉ lệ, cỡ chữ, to hơn, nhỏ hơn`;
+      case "zh-Hans":
+        return `缩放, 比例, 文字大小, 放大, 缩小`;
+      case "zh-Hant":
+        return `縮放, 比例, 文字大小, 放大, 縮小`;
+      case "en-XA":
+        return `[žööɱ, šçáļé, ţéẋţ šîžé, ƀîĝĝéŕ, šɱáļļéŕ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮zoom, scale, text size, bigger, smaller‬`;
+    }
+    return `zoom, scale, text size, bigger, smaller`;
+  }
+  function settingsPlaceWordsSound() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صوت, صوتيات, موسيقى`;
+      case "de":
+        return `Ton, Audio, Musik`;
+      case "es":
+        return `sonido, audio, música`;
+      case "fr":
+        return `son, audio, musique`;
+      case "ja":
+        return `サウンド, 音, 音楽`;
+      case "ko":
+        return `소리, 오디오, 음악`;
+      case "pt-BR":
+        return `som, áudio, música`;
+      case "ru":
+        return `звук, аудио, музыка`;
+      case "vi":
+        return `âm thanh, nhạc`;
+      case "zh-Hans":
+        return `声音, 音频, 音乐`;
+      case "zh-Hant":
+        return `聲音, 音訊, 音樂`;
+      case "en-XA":
+        return `[šöûñð, áûðîö, ɱûšîç ~~~~~~~]`;
+      case "ar-XB":
+        return `‮sound, audio, music‬`;
+    }
+    return `sound, audio, music`;
+  }
+  function settingsPlaceWordsStartAtLogin() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدء التشغيل, تشغيل, فتح, إقلاع`;
+      case "de":
+        return `Systemstart, starten, öffnen, Anmeldung`;
+      case "es":
+        return `inicio, arrancar, abrir, encender`;
+      case "fr":
+        return `démarrage, lancer, ouvrir, allumer`;
+      case "ja":
+        return `起動, 開始, 開く, スタートアップ`;
+      case "ko":
+        return `시작, 실행, 열기, 부팅`;
+      case "pt-BR":
+        return `inicialização, iniciar, abrir, ligar`;
+      case "ru":
+        return `автозапуск, запуск, открыть, загрузка`;
+      case "vi":
+        return `khởi động, mở, chạy, bật máy`;
+      case "zh-Hans":
+        return `开机, 启动, 打开, 自启动`;
+      case "zh-Hant":
+        return `開機, 啟動, 開啟, 自動啟動`;
+      case "en-XA":
+        return `[šţáŕţûþ, ļáûñçĥ, öþéñ, ƀööţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮startup, launch, open, boot‬`;
+    }
+    return `startup, launch, open, boot`;
+  }
+  function settingsPlaceWordsStopCommand() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خروج, إنهاء, إيقاف, الخلفية`;
+      case "de":
+        return `beenden, stoppen, herunterfahren, Hintergrund`;
+      case "es":
+        return `salir, terminar, apagar, segundo plano`;
+      case "fr":
+        return `quitter, arrêter, éteindre, arrière-plan`;
+      case "ja":
+        return `終了, 停止, シャットダウン, バックグラウンド`;
+      case "ko":
+        return `종료, 중지, 끄기, 백그라운드`;
+      case "pt-BR":
+        return `sair, encerrar, desligar, segundo plano`;
+      case "ru":
+        return `выйти, завершить, выключить, фон`;
+      case "vi":
+        return `thoát, kết thúc, tắt, chạy nền`;
+      case "zh-Hans":
+        return `退出, 结束, 关闭, 后台`;
+      case "zh-Hant":
+        return `結束, 停止, 關閉, 背景`;
+      case "en-XA":
+        return `[ǫûîţ, éñð, šĥûţ ðöŵñ, ƀáçķĝŕöûñð ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮quit, end, shut down, background‬`;
+    }
+    return `quit, end, shut down, background`;
+  }
+  function settingsPlaceWordsTheme() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `داكن, فاتح, وضع, ألوان`;
+      case "de":
+        return `dunkel, hell, Modus, Farben`;
+      case "es":
+        return `oscuro, claro, modo, colores`;
+      case "fr":
+        return `sombre, clair, mode, couleurs`;
+      case "ja":
+        return `ダーク, ライト, モード, 色`;
+      case "ko":
+        return `다크, 라이트, 모드, 색상`;
+      case "pt-BR":
+        return `escuro, claro, modo, cores`;
+      case "ru":
+        return `тёмная, светлая, режим, цвета`;
+      case "vi":
+        return `tối, sáng, chế độ, màu sắc`;
+      case "zh-Hans":
+        return `深色, 浅色, 模式, 颜色`;
+      case "zh-Hant":
+        return `深色, 淺色, 模式, 顏色`;
+      case "en-XA":
+        return `[ðáŕķ, ļîĝĥţ, ɱöðé, çöļöŕš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮dark, light, mode, colors‬`;
+    }
+    return `dark, light, mode, colors`;
+  }
+  function settingsPlaceWordsUpdateChannel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ألفا, مستقر, بيتا, تحديثات`;
+      case "de":
+        return `Alpha, Stable, Beta, Updates`;
+      case "es":
+        return `alpha, estable, beta, actualizaciones`;
+      case "fr":
+        return `alpha, stable, bêta, mises à jour`;
+      case "ja":
+        return `アルファ, 安定版, ベータ, アップデート`;
+      case "ko":
+        return `알파, 안정판, 베타, 업데이트`;
+      case "pt-BR":
+        return `alpha, estável, beta, atualizações`;
+      case "ru":
+        return `альфа, стабильная, бета, обновления`;
+      case "vi":
+        return `alpha, ổn định, beta, cập nhật`;
+      case "zh-Hans":
+        return `Alpha, 稳定版, 测试版, 更新`;
+      case "zh-Hant":
+        return `Alpha, 穩定版, 測試版, 更新`;
+      case "en-XA":
+        return `[áļþĥá, šţáƀļé, ƀéţá, ûþðáţéš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮alpha, stable, beta, updates‬`;
+    }
+    return `alpha, stable, beta, updates`;
+  }
   function settingsPolicyAddress() {
     switch (currentLanguage()) {
       case "ar":
@@ -142147,6 +154100,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Set by your organization`;
   }
+  function settingsPolicyHooks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خطافات المؤسسة`;
+      case "de":
+        return `Hooks der Organisation`;
+      case "es":
+        return `Hooks de la organización`;
+      case "fr":
+        return `Hooks de l’organisation`;
+      case "ja":
+        return `組織のフック`;
+      case "ko":
+        return `조직 훅`;
+      case "pt-BR":
+        return `Hooks da organização`;
+      case "ru":
+        return `Хуки организации`;
+      case "vi":
+        return `Hook của tổ chức`;
+      case "zh-Hans":
+        return `组织的钩子`;
+      case "zh-Hant":
+        return `組織的 Hook`;
+      case "en-XA":
+        return `[Öŕĝáñîžáţîöñ ĥööķš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Organization hooks‬`;
+    }
+    return `Organization hooks`;
+  }
+  function settingsPolicyHooksRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعمل قبل كل استدعاء من أفراد الطاقم أو بعده، قبل خطافاتك الخاصة. تسرد الإعدادات، عام كل واحد منها. على Claude، يعمل الخطاف الذي تحمله أيضًا إعدادات Claude Code المُدارة وفق قواعد Claude Code بدلًا من ذلك.`;
+      case "de":
+        return `Sie laufen vor oder nach jedem Aufruf eines Crewmitglieds, vor deinen eigenen Hooks. Einstellungen, Allgemein listet jeden auf. Auf Claude läuft ein Hook, den auch die verwalteten Einstellungen von Claude Code enthalten, stattdessen nach den Regeln von Claude Code.`;
+      case "es":
+        return `Se ejecutan antes o después de cada llamada de un tripulante, antes que tus propios hooks. Ajustes, General enumera cada uno. En Claude, uno que también tienen los ajustes administrados de Claude Code se ejecuta en cambio según las reglas de Claude Code.`;
+      case "fr":
+        return `Ils s’exécutent avant ou après chaque appel d’un équipier, avant vos propres hooks. Réglages, Général les liste un par un. Sur Claude, un hook que les réglages gérés de Claude Code contiennent aussi s’exécute plutôt selon les règles de Claude Code.`;
+      case "ja":
+        return `乗組員の呼び出しの前後に、自分のフックより先に実行されます。設定の「一般」にそれぞれが表示されます。 Claude では、Claude Code 自身の管理設定にも含まれるフックは、代わりに Claude Code のルールで実行されます。`;
+      case "ko":
+        return `선원의 각 호출 전이나 후에, 내 훅보다 먼저 실행돼요. 설정의 일반에서 하나씩 볼 수 있어요. Claude에서는 Claude Code 자체의 관리 설정에도 있는 훅이 대신 Claude Code의 규칙대로 실행돼요.`;
+      case "pt-BR":
+        return `Eles são executados antes ou depois de cada chamada de um tripulante, antes dos seus próprios hooks. Ajustes, Geral lista cada um. No Claude, um que as configurações gerenciadas do próprio Claude Code também têm é executado pelas regras do Claude Code.`;
+      case "ru":
+        return `Они запускаются до или после каждого вызова члена экипажа, раньше ваших собственных хуков. Каждый указан в разделе «Настройки», «Общие». На Claude хук, который есть и в управляемых настройках самого Claude Code, запускается по правилам Claude Code.`;
+      case "vi":
+        return `Chúng chạy trước hoặc sau mỗi lệnh gọi của thủy thủ, trước hook của riêng bạn. Cài đặt, Chung liệt kê từng hook. Trên Claude, hook mà cài đặt được quản lý của chính Claude Code cũng có sẽ chạy theo quy tắc của Claude Code thay vào đó.`;
+      case "zh-Hans":
+        return `它们在每次船员调用之前或之后运行，先于你自己的钩子。设置的“通用”中逐个列出。在 Claude 上，Claude Code 自己的托管设置中也有的钩子改为按 Claude Code 的规则运行。`;
+      case "zh-Hant":
+        return `它們在每次船員呼叫之前或之後執行，先於你自己的 Hook。設定的「一般」中逐一列出。在 Claude 上，Claude Code 自己的受管設定中也有的 Hook 改為依 Claude Code 的規則執行。`;
+      case "en-XA":
+        return `[Ţĥéý ŕûñ ƀéƒöŕé öŕ áƒţéŕ éáçĥ çŕéŵɱáţé çáļļ, áĥéáð öƒ ýöûŕ öŵñ ĥööķš. Šéţţîñĝš, Ĝéñéŕáļ ļîšţš éáçĥ öñé. Öñ Çļáûðé, öñé ţĥáţ Çļáûðé Çöðé'š öŵñ ɱáñáĝéð šéţţîñĝš áļšö ĥöļð ŕûñš ûñðéŕ Çļáûðé Çöðé'š ŕûļéš îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮They run before or after each crewmate call, ahead of your own hooks. Settings, General lists each one. On Claude, one that Claude Code's own managed settings also hold runs under Claude Code's rules instead.‬`;
+    }
+    return `They run before or after each crewmate call, ahead of your own hooks. Settings, General lists each one. On Claude, one that Claude Code's own managed settings also hold runs under Claude Code's rules instead.`;
+  }
   function settingsPolicyIntro() {
     switch (currentLanguage()) {
       case "ar":
@@ -142335,6 +154350,163 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Nothing is blocked.`;
   }
+  function settingsPolicyLocalApproval() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `موافقة على هذا الحاسوب`;
+      case "de":
+        return `Zustimmung an diesem Computer`;
+      case "es":
+        return `Permiso en esta computadora`;
+      case "fr":
+        return `Accord sur cet ordinateur`;
+      case "ja":
+        return `このコンピューターでの許可`;
+      case "ko":
+        return `이 컴퓨터에서의 허용`;
+      case "pt-BR":
+        return `Permissão neste computador`;
+      case "ru":
+        return `Согласие на этом компьютере`;
+      case "vi":
+        return `Sự đồng ý trên máy tính này`;
+      case "zh-Hans":
+        return `这台电脑上的许可`;
+      case "zh-Hant":
+        return `這台電腦上的許可`;
+      case "en-XA":
+        return `[Å ýéš öñ ţĥîš çöɱþûţéŕ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A yes on this computer‬`;
+    }
+    return `A yes on this computer`;
+  }
+  function settingsPolicyLocalApprovalOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مطلوبة. لا يتحكم جهاز آخر في أي شيء هنا حتى يوافق شخص عند هذا الحاسوب.`;
+      case "de":
+        return `Erforderlich. Ein anderes Gerät steuert hier nichts, bis jemand an diesem Computer zustimmt.`;
+      case "es":
+        return `Obligatorio. Otro dispositivo no controla nada aquí hasta que alguien frente a esta computadora lo permita.`;
+      case "fr":
+        return `Obligatoire. Un autre appareil ne pilote rien ici tant que quelqu’un devant cet ordinateur n’a pas donné son accord.`;
+      case "ja":
+        return `必須。このコンピューターの前にいる人が許可するまで、ほかのデバイスはここで何も操作しません。`;
+      case "ko":
+        return `필수. 이 컴퓨터 앞에 있는 사람이 허용할 때까지 다른 기기는 여기서 아무것도 조작하지 않아요.`;
+      case "pt-BR":
+        return `Obrigatória. Outro dispositivo não controla nada aqui até alguém diante deste computador permitir.`;
+      case "ru":
+        return `Обязательно. Другое устройство ничем здесь не управляет, пока кто-то за этим компьютером не даст согласие.`;
+      case "vi":
+        return `Bắt buộc. Thiết bị khác không điều khiển được gì ở đây cho đến khi người ngồi trước máy tính này đồng ý.`;
+      case "zh-Hans":
+        return `必需。在这台电脑前的人同意之前，其他设备无法在这里进行任何操作。`;
+      case "zh-Hant":
+        return `必要。在這台電腦前的人同意之前，其他裝置無法在這裡進行任何操作。`;
+      case "en-XA":
+        return `[Ŕéǫûîŕéð. Åñöţĥéŕ ðéṽîçé ðŕîṽéš ñöţĥîñĝ ĥéŕé ûñţîļ šöɱéöñé áţ ţĥîš çöɱþûţéŕ šáýš ýéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Required. Another device drives nothing here until someone at this computer says yes.‬`;
+    }
+    return `Required. Another device drives nothing here until someone at this computer says yes.`;
+  }
+  function settingsPolicyLocalYesEnd() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنهاء كل موافقة`;
+      case "de":
+        return `Jede Zustimmung beenden`;
+      case "es":
+        return `Retirar todos los permisos`;
+      case "fr":
+        return `Retirer tous les accords`;
+      case "ja":
+        return `すべての許可を終了`;
+      case "ko":
+        return `모든 허용 끝내기`;
+      case "pt-BR":
+        return `Encerrar todas as permissões`;
+      case "ru":
+        return `Отозвать все согласия`;
+      case "vi":
+        return `Kết thúc mọi sự đồng ý`;
+      case "zh-Hans":
+        return `结束全部许可`;
+      case "zh-Hant":
+        return `結束全部許可`;
+      case "en-XA":
+        return `[Éñð éṽéŕý ýéš ~~~~~]`;
+      case "ar-XB":
+        return `‮End every yes‬`;
+    }
+    return `End every yes`;
+  }
+  function settingsPolicyLocalYesStanding(input2) {
+    const device = input2.device;
+    const time2 = input2.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لـ ${device} التحكم في هذا الحاسوب حتى ${time2}.`;
+      case "de":
+        return `${device} darf diesen Computer bis ${time2} steuern.`;
+      case "es":
+        return `${device} puede controlar esta computadora hasta ${time2}.`;
+      case "fr":
+        return `${device} peut piloter cet ordinateur jusqu’à ${time2}.`;
+      case "ja":
+        return `${device} は ${time2} までこのコンピューターを操作できます。`;
+      case "ko":
+        return `${device}에서 ${time2}까지 이 컴퓨터를 조작할 수 있어요.`;
+      case "pt-BR":
+        return `${device} pode controlar este computador até ${time2}.`;
+      case "ru":
+        return `${device} может управлять этим компьютером до ${time2}.`;
+      case "vi":
+        return `${device} có thể điều khiển máy tính này đến ${time2}.`;
+      case "zh-Hans":
+        return `${device} 可以操作这台电脑，直到 ${time2}。`;
+      case "zh-Hant":
+        return `${device} 可以操作這台電腦，直到 ${time2}。`;
+      case "en-XA":
+        return `[${device} ɱáý ðŕîṽé ţĥîš çöɱþûţéŕ ûñţîļ ${time2}. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ may drive this computer until ‬${time2}‮.‬`;
+    }
+    return `${device} may drive this computer until ${time2}.`;
+  }
+  function settingsPolicyLocalYeses() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الموافقات الممنوحة على هذا الحاسوب`;
+      case "de":
+        return `An diesem Computer erteilte Zustimmungen`;
+      case "es":
+        return `Permisos dados en esta computadora`;
+      case "fr":
+        return `Accords donnés sur cet ordinateur`;
+      case "ja":
+        return `このコンピューターで出した許可`;
+      case "ko":
+        return `이 컴퓨터에서 준 허용`;
+      case "pt-BR":
+        return `Permissões dadas neste computador`;
+      case "ru":
+        return `Согласия, данные на этом компьютере`;
+      case "vi":
+        return `Các sự đồng ý đã cho trên máy tính này`;
+      case "zh-Hans":
+        return `在这台电脑上给出的许可`;
+      case "zh-Hant":
+        return `在這台電腦上給的許可`;
+      case "en-XA":
+        return `[Ýéšéš ĝîṽéñ öñ ţĥîš çöɱþûţéŕ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Yeses given on this computer‬`;
+    }
+    return `Yeses given on this computer`;
+  }
   function settingsPolicyLockedFrom(input2) {
     const sources = input2.sources;
     switch (currentLanguage()) {
@@ -142459,6 +154631,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Limited. An MCP server on this computer is reached only at localhost or 127.0.0.1, with a port from 1024 to 65535.‬`;
     }
     return `Limited. An MCP server on this computer is reached only at localhost or 127.0.0.1, with a port from 1024 to 65535.`;
+  }
+  function settingsPolicyManagedHooksOnly() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خطافاتك الخاصة`;
+      case "de":
+        return `Deine eigenen Hooks`;
+      case "es":
+        return `Tus propios hooks`;
+      case "fr":
+        return `Vos propres hooks`;
+      case "ja":
+        return `自分のフック`;
+      case "ko":
+        return `내 훅`;
+      case "pt-BR":
+        return `Seus próprios hooks`;
+      case "ru":
+        return `Ваши собственные хуки`;
+      case "vi":
+        return `Hook của riêng bạn`;
+      case "zh-Hans":
+        return `你自己的钩子`;
+      case "zh-Hant":
+        return `你自己的 Hook`;
+      case "en-XA":
+        return `[Ýöûŕ öŵñ ĥööķš ~~~~~]`;
+      case "ar-XB":
+        return `‮Your own hooks‬`;
+    }
+    return `Your own hooks`;
+  }
+  function settingsPolicyManagedHooksOnlyOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تعمل إلا خطافات مؤسستك. خطافاتك الخاصة وخطافات مشاريعك متوقفة.`;
+      case "de":
+        return `Nur die Hooks deiner Organisation laufen. Deine eigenen Hooks und die deiner Projekte sind aus.`;
+      case "es":
+        return `Solo se ejecutan los hooks de tu organización. Tus propios hooks y los de tus proyectos están desactivados.`;
+      case "fr":
+        return `Seuls les hooks de votre organisation s’exécutent. Vos propres hooks et ceux de vos projets sont désactivés.`;
+      case "ja":
+        return `組織のフックだけが実行されます。自分のフックとプロジェクトのフックはオフです。`;
+      case "ko":
+        return `조직의 훅만 실행돼요. 내 훅과 프로젝트의 훅은 꺼져 있어요.`;
+      case "pt-BR":
+        return `Só os hooks da sua organização são executados. Seus próprios hooks e os dos seus projetos estão desativados.`;
+      case "ru":
+        return `Запускаются только хуки вашей организации. Ваши собственные хуки и хуки ваших проектов выключены.`;
+      case "vi":
+        return `Chỉ hook của tổ chức bạn được chạy. Hook của riêng bạn và hook của các dự án đều tắt.`;
+      case "zh-Hans":
+        return `只运行你的组织的钩子。你自己的钩子和你的项目的钩子都已关闭。`;
+      case "zh-Hant":
+        return `只執行你的組織的 Hook。你自己的 Hook 和你的專案的 Hook 都已關閉。`;
+      case "en-XA":
+        return `[Öñļý ýöûŕ öŕĝáñîžáţîöñ'š ĥööķš ŕûñ. Ýöûŕ öŵñ ĥööķš áñð ýöûŕ þŕöĵéçţš' ĥööķš áŕé öƒƒ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only your organization's hooks run. Your own hooks and your projects' hooks are off.‬`;
+    }
+    return `Only your organization's hooks run. Your own hooks and your projects' hooks are off.`;
   }
   function settingsPolicyOff() {
     switch (currentLanguage()) {
@@ -142708,6 +154942,161 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Connections from other devices‬`;
     }
     return `Connections from other devices`;
+  }
+  function settingsPolicyRemoteAllow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أنواع الاتصالات المسموح بها`;
+      case "de":
+        return `Erlaubte Verbindungsarten`;
+      case "es":
+        return `Tipos de conexión permitidos`;
+      case "fr":
+        return `Types de connexions autorisés`;
+      case "ja":
+        return `許可されている接続の種類`;
+      case "ko":
+        return `허용된 연결 종류`;
+      case "pt-BR":
+        return `Tipos de conexão permitidos`;
+      case "ru":
+        return `Разрешённые виды подключений`;
+      case "vi":
+        return `Các loại kết nối được phép`;
+      case "zh-Hans":
+        return `允许的连接类型`;
+      case "zh-Hant":
+        return `允許的連線類型`;
+      case "en-XA":
+        return `[Ķîñðš öƒ çöññéçţîöñš áļļöŵéð ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Kinds of connections allowed‬`;
+    }
+    return `Kinds of connections allowed`;
+  }
+  function settingsPolicyRemoteKindPhones() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الهواتف`;
+      case "de":
+        return `Telefone`;
+      case "es":
+        return `teléfonos`;
+      case "fr":
+        return `téléphones`;
+      case "ja":
+        return `スマートフォン`;
+      case "ko":
+        return `휴대폰`;
+      case "pt-BR":
+        return `celulares`;
+      case "ru":
+        return `телефоны`;
+      case "vi":
+        return `điện thoại`;
+      case "zh-Hans":
+        return `手机`;
+      case "zh-Hant":
+        return `手機`;
+      case "en-XA":
+        return `[þĥöñéš ~~]`;
+      case "ar-XB":
+        return `‮phones‬`;
+    }
+    return `phones`;
+  }
+  function settingsPolicyRemoteKindUsers() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المستخدمون الآخرون على هذا الحاسوب`;
+      case "de":
+        return `andere Benutzer auf diesem Computer`;
+      case "es":
+        return `otros usuarios de esta computadora`;
+      case "fr":
+        return `autres utilisateurs de cet ordinateur`;
+      case "ja":
+        return `このコンピューターのほかのユーザー`;
+      case "ko":
+        return `이 컴퓨터의 다른 사용자`;
+      case "pt-BR":
+        return `outros usuários deste computador`;
+      case "ru":
+        return `другие пользователи этого компьютера`;
+      case "vi":
+        return `người dùng khác trên máy tính này`;
+      case "zh-Hans":
+        return `这台电脑上的其他用户`;
+      case "zh-Hant":
+        return `這台電腦上的其他使用者`;
+      case "en-XA":
+        return `[öţĥéŕ ûšéŕš öñ ţĥîš çöɱþûţéŕ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮other users on this computer‬`;
+    }
+    return `other users on this computer`;
+  }
+  function settingsPolicyRemoteKindWindows() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نوافذ الحواسيب الأخرى`;
+      case "de":
+        return `Fenster anderer Computer`;
+      case "es":
+        return `ventanas de otras computadoras`;
+      case "fr":
+        return `fenêtres d’autres ordinateurs`;
+      case "ja":
+        return `ほかのコンピューターのウインドウ`;
+      case "ko":
+        return `다른 컴퓨터의 창`;
+      case "pt-BR":
+        return `janelas de outros computadores`;
+      case "ru":
+        return `окна других компьютеров`;
+      case "vi":
+        return `cửa sổ của máy tính khác`;
+      case "zh-Hans":
+        return `其他电脑的窗口`;
+      case "zh-Hant":
+        return `其他電腦的視窗`;
+      case "en-XA":
+        return `[öţĥéŕ çöɱþûţéŕš' ŵîñðöŵš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮other computers' windows‬`;
+    }
+    return `other computers' windows`;
+  }
+  function settingsPolicyRemoteKindWork() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العمل على الحواسيب الأخرى`;
+      case "de":
+        return `Arbeit auf anderen Computern`;
+      case "es":
+        return `trabajo en otras computadoras`;
+      case "fr":
+        return `travail sur d’autres ordinateurs`;
+      case "ja":
+        return `ほかのコンピューターでの作業`;
+      case "ko":
+        return `다른 컴퓨터에서의 작업`;
+      case "pt-BR":
+        return `trabalho em outros computadores`;
+      case "ru":
+        return `работа на других компьютерах`;
+      case "vi":
+        return `công việc trên máy tính khác`;
+      case "zh-Hans":
+        return `其他电脑上的工作`;
+      case "zh-Hant":
+        return `其他電腦上的工作`;
+      case "en-XA":
+        return `[ŵöŕķ öñ öţĥéŕ çöɱþûţéŕš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮work on other computers‬`;
+    }
+    return `work on other computers`;
   }
   function settingsPolicyRemoteOff() {
     switch (currentLanguage()) {
@@ -155403,6 +167792,150 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Copy value`;
   }
+  function settingsSecretsCountedEnded(input2) {
+    const state2 = input2.state;
+    const uses = input2.uses;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${state2}: ${uses}`;
+      case "de":
+        return `${state2}: ${uses}`;
+      case "es":
+        return `${state2}: ${uses}`;
+      case "fr":
+        return `${state2} : ${uses}`;
+      case "ja":
+        return `${state2}：${uses}`;
+      case "ko":
+        return `${state2}: ${uses}`;
+      case "pt-BR":
+        return `${state2}: ${uses}`;
+      case "ru":
+        return `${state2}: ${uses}`;
+      case "vi":
+        return `${state2}: ${uses}`;
+      case "zh-Hans":
+        return `${state2}：${uses}`;
+      case "zh-Hant":
+        return `${state2}：${uses}`;
+      case "en-XA":
+        return `[${state2}: ${uses} ~]`;
+      case "ar-XB":
+        return `${state2}‮: ‬${uses}`;
+    }
+    return `${state2}: ${uses}`;
+  }
+  function settingsSecretsCountedUses(input2) {
+    const count = formatNumber(input2.count);
+    const day = input2.day;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} استخدام في ${day}`;
+          case "one":
+            return `${count} استخدام في ${day}`;
+          case "two":
+            return `${count} استخدامان في ${day}`;
+          case "few":
+            return `${count} استخدامات في ${day}`;
+          case "many":
+            return `${count} استخدامًا في ${day}`;
+          default:
+            return `${count} استخدام في ${day}`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Nutzung am ${day}`;
+          default:
+            return `${count} Nutzungen am ${day}`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} uso el ${day}`;
+          case "many":
+            return `${count} de usos el ${day}`;
+          default:
+            return `${count} usos el ${day}`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} utilisation le ${day}`;
+          case "many":
+            return `${count} utilisations le ${day}`;
+          default:
+            return `${count} utilisations le ${day}`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${day}に${count}回の使用`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${day}에 ${count}회 사용`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} uso em ${day}`;
+          case "many":
+            return `${count} usos em ${day}`;
+          default:
+            return `${count} usos em ${day}`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} использование за ${day}`;
+          case "few":
+            return `${count} использования за ${day}`;
+          case "many":
+            return `${count} использований за ${day}`;
+          default:
+            return `${count} использования за ${day}`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} lượt dùng vào ${day}`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${day} 使用 ${count} 次`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${day} 使用 ${count} 次`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ûšé öñ ${day} ~~~]`;
+          default:
+            return `[${count} ûšéš öñ ${day} ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ use on ‬${day}`;
+          default:
+            return `${count}‮ uses on ‬${day}`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} use on ${day}`;
+      default:
+        return `${count} uses on ${day}`;
+    }
+  }
   function settingsSecretsCrewElsewhere(input2) {
     const devices = input2.devices;
     switch (currentLanguage()) {
@@ -156121,6 +168654,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮History exported.‬`;
     }
     return `History exported.`;
+  }
+  function settingsSecretsKeptDecisionModels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتفظ Infinitary بهذا المفتاح لنموذج قرارات شغّلته ويرسله دون أن يسألك: تشغيل النموذج بمفتاحه كان موافقتك. استبدله أو أزله في الإعدادات ← الذكاء.`;
+      case "de":
+        return `Infinitary bewahrt diesen Schlüssel für ein Entscheidungsmodell auf, das du eingeschaltet hast, und sendet ihn ohne Rückfrage: Das Einschalten des Modells mit seinem Schlüssel war deine Zustimmung. Ersetze oder entferne ihn in Einstellungen → Intelligenz.`;
+      case "es":
+        return `Infinitary guarda esta clave para un modelo de decisiones que activaste y la envía sin preguntar: activar el modelo con su clave fue tu consentimiento. Reemplázala o quítala en Configuración → Inteligencia.`;
+      case "fr":
+        return `Infinitary garde cette clé pour un modèle de décision que vous avez activé et l’envoie sans demander : activer le modèle avec sa clé valait accord. Remplacez-la ou retirez-la dans Réglages → Intelligence.`;
+      case "ja":
+        return `Infinitary はオンにした判断用モデルのためにこのキーを保管し、確認せずに送信します。キーを入れてモデルをオンにしたことが同意です。置き換えや削除は 設定 → インテリジェンス で行ってください。`;
+      case "ko":
+        return `Infinitary는 켠 결정 모델을 위해 이 키를 보관하고 묻지 않고 보냅니다. 키와 함께 모델을 켠 것이 동의입니다. 설정 → 지능에서 바꾸거나 지우세요.`;
+      case "pt-BR":
+        return `O Infinitary guarda esta chave para um modelo de decisão que você ativou e a envia sem perguntar: ativar o modelo com a chave foi o seu consentimento. Substitua ou remova em Ajustes → Inteligência.`;
+      case "ru":
+        return `Infinitary хранит этот ключ для включённой вами модели решений и отправляет его, не спрашивая: включив модель с её ключом, вы дали согласие. Заменить или удалить его можно в разделе Настройки → Интеллект.`;
+      case "vi":
+        return `Infinitary giữ khóa này cho một mô hình quyết định bạn đã bật và gửi đi mà không hỏi lại: việc bật mô hình cùng khóa của nó là sự đồng ý của bạn. Thay hoặc gỡ bỏ trong Cài đặt → Trí tuệ.`;
+      case "zh-Hans":
+        return `Infinitary 为你开启的决定模型保存此密钥，并在发送时不再询问：用密钥开启该模型即表示你已同意。在设置 → 智能中替换或移除。`;
+      case "zh-Hant":
+        return `Infinitary 為你開啟的決定模型保存此金鑰，並在傳送時不再詢問：用金鑰開啟該模型即表示你已同意。在設定 → 智慧等級 中更換或移除。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ķééþš ţĥîš ķéý ƒöŕ á ðéçîšîöñ ɱöðéļ ýöû ţûŕñéð öñ áñð šéñðš îţ ŵîţĥöûţ ášķîñĝ: ţûŕñîñĝ ţĥé ɱöðéļ öñ ŵîţĥ îţš ķéý ŵáš ýöûŕ çöñšéñţ. Ŕéþļáçé öŕ ŕéɱöṽé îţ îñ Šéţţîñĝš → Îñţéļļîĝéñçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary keeps this key for a decision model you turned on and sends it without asking: turning the model on with its key was your consent. Replace or remove it in Settings → Intelligence.‬`;
+    }
+    return `Infinitary keeps this key for a decision model you turned on and sends it without asking: turning the model on with its key was your consent. Replace or remove it in Settings → Intelligence.`;
   }
   function settingsSecretsKeptForProgram() {
     switch (currentLanguage()) {
@@ -165128,37 +177692,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `All projects`;
   }
-  function settingsSubscriptionsUseOnCancel() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `إلغاء`;
-      case "de":
-        return `Abbrechen`;
-      case "es":
-        return `Cancelar`;
-      case "fr":
-        return `Annuler`;
-      case "ja":
-        return `キャンセル`;
-      case "ko":
-        return `취소`;
-      case "pt-BR":
-        return `Cancelar`;
-      case "ru":
-        return `Отменить`;
-      case "vi":
-        return `Hủy`;
-      case "zh-Hans":
-        return `取消`;
-      case "zh-Hant":
-        return `取消`;
-      case "en-XA":
-        return `[Çáñçéļ ~~]`;
-      case "ar-XB":
-        return `‮Cancel‬`;
-    }
-    return `Cancel`;
-  }
   function settingsSubscriptionsUseOnCount(input2) {
     const count = formatNumber(input2.count);
     switch (currentLanguage()) {
@@ -165300,130 +177833,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Use ‬${account}‮ on‬`;
     }
     return `Use ${account} on`;
-  }
-  function settingsSubscriptionsUseOnNone() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `اختر مشروعًا واحدًا على الأقل`;
-      case "de":
-        return `Mindestens ein Projekt auswählen`;
-      case "es":
-        return `Elige al menos un proyecto`;
-      case "fr":
-        return `Choisissez au moins un projet`;
-      case "ja":
-        return `プロジェクトを 1 つ以上選んでください`;
-      case "ko":
-        return `프로젝트를 하나 이상 고르세요`;
-      case "pt-BR":
-        return `Escolha pelo menos um projeto`;
-      case "ru":
-        return `Выберите хотя бы один проект`;
-      case "vi":
-        return `Chọn ít nhất một dự án`;
-      case "zh-Hans":
-        return `至少选择一个项目`;
-      case "zh-Hant":
-        return `至少選擇一個專案`;
-      case "en-XA":
-        return `[Çĥööšé áţ ļéášţ öñé þŕöĵéçţ ~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Choose at least one project‬`;
-    }
-    return `Choose at least one project`;
-  }
-  function settingsSubscriptionsUseOnProjects() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `المشاريع`;
-      case "de":
-        return `Projekte`;
-      case "es":
-        return `Proyectos`;
-      case "fr":
-        return `Projets`;
-      case "ja":
-        return `プロジェクト`;
-      case "ko":
-        return `프로젝트`;
-      case "pt-BR":
-        return `Projetos`;
-      case "ru":
-        return `Проекты`;
-      case "vi":
-        return `Dự án`;
-      case "zh-Hans":
-        return `项目`;
-      case "zh-Hant":
-        return `專案`;
-      case "en-XA":
-        return `[Þŕöĵéçţš ~~~]`;
-      case "ar-XB":
-        return `‮Projects‬`;
-    }
-    return `Projects`;
-  }
-  function settingsSubscriptionsUseOnSave() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `حفظ`;
-      case "de":
-        return `Speichern`;
-      case "es":
-        return `Guardar`;
-      case "fr":
-        return `Enregistrer`;
-      case "ja":
-        return `保存`;
-      case "ko":
-        return `저장`;
-      case "pt-BR":
-        return `Salvar`;
-      case "ru":
-        return `Сохранить`;
-      case "vi":
-        return `Lưu`;
-      case "zh-Hans":
-        return `保存`;
-      case "zh-Hant":
-        return `儲存`;
-      case "en-XA":
-        return `[Šáṽé ~~]`;
-      case "ar-XB":
-        return `‮Save‬`;
-    }
-    return `Save`;
-  }
-  function settingsSubscriptionsUseOnSelected() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `مشاريع مختارة`;
-      case "de":
-        return `Ausgewählte Projekte`;
-      case "es":
-        return `Proyectos elegidos`;
-      case "fr":
-        return `Projets choisis`;
-      case "ja":
-        return `選んだプロジェクト`;
-      case "ko":
-        return `선택한 프로젝트`;
-      case "pt-BR":
-        return `Projetos escolhidos`;
-      case "ru":
-        return `Выбранные проекты`;
-      case "vi":
-        return `Dự án đã chọn`;
-      case "zh-Hans":
-        return `选定的项目`;
-      case "zh-Hant":
-        return `選定的專案`;
-      case "en-XA":
-        return `[Šéļéçţéð þŕöĵéçţš ~~~~~~]`;
-      case "ar-XB":
-        return `‮Selected projects‬`;
-    }
-    return `Selected projects`;
   }
   function settingsSubscriptionsUseOnTagTitle(input2) {
     const projects = input2.projects;
@@ -173644,6 +186053,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Today`;
   }
+  function settingsUsageTokensRecorded(input2) {
+    const tokens = input2.tokens;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سُجّل ${tokens} من الرموز، بلا سعر`;
+      case "de":
+        return `${tokens} Tokens erfasst, kein Preis`;
+      case "es":
+        return `${tokens} tokens registrados, sin precio`;
+      case "fr":
+        return `${tokens} jetons enregistrés, sans prix`;
+      case "ja":
+        return `${tokens}トークンを記録、価格なし`;
+      case "ko":
+        return `${tokens} 토큰 기록, 가격 없음`;
+      case "pt-BR":
+        return `${tokens} tokens registrados, sem preço`;
+      case "ru":
+        return `Записано токенов: ${tokens}, цены нет`;
+      case "vi":
+        return `Đã ghi ${tokens} token, không có giá`;
+      case "zh-Hans":
+        return `已记录 ${tokens} 个 token，无价格`;
+      case "zh-Hant":
+        return `已記錄 ${tokens} 個 token，無價格`;
+      case "en-XA":
+        return `[${tokens} ţöķéñš ŕéçöŕðéð, ñö þŕîçé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${tokens}‮ tokens recorded, no price‬`;
+    }
+    return `${tokens} tokens recorded, no price`;
+  }
   function settingsUsageTryAgain() {
     switch (currentLanguage()) {
       case "ar":
@@ -178753,64 +191194,64 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function shellCommandSearchLabel() {
     switch (currentLanguage()) {
       case "ar":
-        return `البحث عن الأوامر والبطاقات`;
+        return `البحث عن الأوامر والبطاقات والإعدادات`;
       case "de":
-        return `Befehle und Karten suchen`;
+        return `Befehle, Karten und Einstellungen suchen`;
       case "es":
-        return `Buscar comandos y tarjetas`;
+        return `Buscar comandos, tarjetas y ajustes`;
       case "fr":
-        return `Rechercher des commandes et des cartes`;
+        return `Rechercher des commandes, des cartes et des réglages`;
       case "ja":
-        return `コマンドとカードを検索`;
+        return `コマンド、カード、設定を検索`;
       case "ko":
-        return `명령과 카드 검색`;
+        return `명령, 카드, 설정 검색`;
       case "pt-BR":
-        return `Buscar comandos e cartões`;
+        return `Buscar comandos, cartões e ajustes`;
       case "ru":
-        return `Поиск команд и карточек`;
+        return `Поиск команд, карточек и настроек`;
       case "vi":
-        return `Tìm lệnh và thẻ`;
+        return `Tìm lệnh, thẻ và cài đặt`;
       case "zh-Hans":
-        return `搜索命令和卡片`;
+        return `搜索命令、卡片和设置`;
       case "zh-Hant":
-        return `搜尋指令和卡片`;
+        return `搜尋指令、卡片和設定`;
       case "en-XA":
-        return `[Šéáŕçĥ çöɱɱáñðš áñð çáŕðš ~~~~~~~~~]`;
+        return `[Šéáŕçĥ çöɱɱáñðš, çáŕðš áñð šéţţîñĝš ~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Search commands and cards‬`;
+        return `‮Search commands, cards and settings‬`;
     }
-    return `Search commands and cards`;
+    return `Search commands, cards and settings`;
   }
   function shellCommandSearchList() {
     switch (currentLanguage()) {
       case "ar":
-        return `الأوامر والبطاقات`;
+        return `الأوامر والبطاقات والإعدادات`;
       case "de":
-        return `Befehle und Karten`;
+        return `Befehle, Karten und Einstellungen`;
       case "es":
-        return `Comandos y tarjetas`;
+        return `Comandos, tarjetas y ajustes`;
       case "fr":
-        return `Commandes et cartes`;
+        return `Commandes, cartes et réglages`;
       case "ja":
-        return `コマンドとカード`;
+        return `コマンド、カード、設定`;
       case "ko":
-        return `명령과 카드`;
+        return `명령, 카드, 설정`;
       case "pt-BR":
-        return `Comandos e cartões`;
+        return `Comandos, cartões e ajustes`;
       case "ru":
-        return `Команды и карточки`;
+        return `Команды, карточки и настройки`;
       case "vi":
-        return `Lệnh và thẻ`;
+        return `Lệnh, thẻ và cài đặt`;
       case "zh-Hans":
-        return `命令和卡片`;
+        return `命令、卡片和设置`;
       case "zh-Hant":
-        return `指令和卡片`;
+        return `指令、卡片和設定`;
       case "en-XA":
-        return `[Çöɱɱáñðš áñð çáŕðš ~~~~~~]`;
+        return `[Çöɱɱáñðš, çáŕðš áñð šéţţîñĝš ~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Commands and cards‬`;
+        return `‮Commands, cards and settings‬`;
     }
-    return `Commands and cards`;
+    return `Commands, cards and settings`;
   }
   function shellCommandSearchNoMatch() {
     switch (currentLanguage()) {
@@ -181992,6 +194433,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `holds still while you talk.`;
   }
+  function shellSettingSearchGroup() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإعدادات`;
+      case "de":
+        return `Einstellungen`;
+      case "es":
+        return `Configuración`;
+      case "fr":
+        return `Réglages`;
+      case "ja":
+        return `設定`;
+      case "ko":
+        return `설정`;
+      case "pt-BR":
+        return `Ajustes`;
+      case "ru":
+        return `Настройки`;
+      case "vi":
+        return `Cài đặt`;
+      case "zh-Hans":
+        return `设置`;
+      case "zh-Hant":
+        return `設定`;
+      case "en-XA":
+        return `[Šéţţîñĝš ~~~]`;
+      case "ar-XB":
+        return `‮Settings‬`;
+    }
+    return `Settings`;
+  }
+  function shellSettingSearchHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفاتيح الأسهم للاختيار · Enter للفتح · Escape للرجوع`;
+      case "de":
+        return `Pfeiltasten wählen · Enter öffnet · Esc geht zurück`;
+      case "es":
+        return `Las flechas eligen · Enter abre · Escape vuelve`;
+      case "fr":
+        return `Flèches pour choisir · Enter pour ouvrir · Esc pour revenir`;
+      case "ja":
+        return `矢印キーで選択 · Enter で開く · Escape で戻る`;
+      case "ko":
+        return `화살표 키로 고르기 · Enter로 열기 · Escape로 돌아가기`;
+      case "pt-BR":
+        return `Setas escolhem · Enter abre · Esc volta`;
+      case "ru":
+        return `Стрелки — выбор · Enter — открыть · Escape — назад`;
+      case "vi":
+        return `Phím mũi tên chọn · Enter mở · Escape quay lại`;
+      case "zh-Hans":
+        return `方向键选择 · Enter 打开 · Escape 返回`;
+      case "zh-Hant":
+        return `方向鍵選擇 · Enter 開啟 · Escape 返回`;
+      case "en-XA":
+        return `[Åŕŕöŵ ķéýš çĥööšé · Éñţéŕ öþéñš · Éšçáþé ĝöéš ƀáçķ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Arrow keys choose · Enter opens · Escape goes back‬`;
+    }
+    return `Arrow keys choose · Enter opens · Escape goes back`;
+  }
+  function shellSettingSearchLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث في الإعدادات`;
+      case "de":
+        return `Einstellungen suchen`;
+      case "es":
+        return `Buscar en Configuración`;
+      case "fr":
+        return `Rechercher dans les Réglages`;
+      case "ja":
+        return `設定を検索`;
+      case "ko":
+        return `설정 검색`;
+      case "pt-BR":
+        return `Buscar nos Ajustes`;
+      case "ru":
+        return `Поиск настроек`;
+      case "vi":
+        return `Tìm trong Cài đặt`;
+      case "zh-Hans":
+        return `搜索设置`;
+      case "zh-Hant":
+        return `搜尋設定`;
+      case "en-XA":
+        return `[Šéáŕçĥ šéţţîñĝš ~~~~~]`;
+      case "ar-XB":
+        return `‮Search settings‬`;
+    }
+    return `Search settings`;
+  }
   function shellTopBarBack() {
     switch (currentLanguage()) {
       case "ar":
@@ -183020,6 +195554,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Downloading voice model`;
   }
+  function shellVoiceLimitReached(input2) {
+    const minutes = input2.minutes;
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقّف الإملاء بعد ${minutes} دقيقة. كل ما قلته محفوظ.`;
+      case "de":
+        return `Das Diktat hat nach ${minutes} Minuten aufgehört. Alles, was du gesagt hast, bleibt erhalten.`;
+      case "es":
+        return `El dictado se detuvo tras ${minutes} minutos. Todo lo que dijiste se conserva.`;
+      case "fr":
+        return `La dictée s'est arrêtée après ${minutes} minutes. Tout ce que vous avez dit est conservé.`;
+      case "ja":
+        return `${minutes} 分で音声入力を止めました。話した内容はすべて残ります。`;
+      case "ko":
+        return `${minutes}분이 지나 받아쓰기를 멈췄어요. 말한 내용은 모두 남아 있어요.`;
+      case "pt-BR":
+        return `O ditado parou depois de ${minutes} minutos. Tudo o que você disse foi mantido.`;
+      case "ru":
+        return `Диктовка остановилась через ${minutes} минут. Всё сказанное сохранено.`;
+      case "vi":
+        return `Đọc chính tả đã dừng sau ${minutes} phút. Mọi điều bạn nói đều được giữ lại.`;
+      case "zh-Hans":
+        return `听写在 ${minutes} 分钟后停止了。你说的话都会保留。`;
+      case "zh-Hant":
+        return `聽寫在 ${minutes} 分鐘後停止了。你說的話都會保留。`;
+      case "en-XA":
+        return `[Ðîçţáţîöñ šţöþþéð áƒţéŕ ${minutes} ɱîñûţéš. Éṽéŕýţĥîñĝ ýöû šáîð îš ķéþţ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Dictation stopped after ‬${minutes}‮ minutes. Everything you said is kept.‬`;
+    }
+    return `Dictation stopped after ${minutes} minutes. Everything you said is kept.`;
+  }
   function shellVoiceManaged() {
     switch (currentLanguage()) {
       case "ar":
@@ -183958,6 +196524,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮stopped when the task closed‬`;
     }
     return `stopped when the task closed`;
+  }
+  function taskChecksWaitingForBatch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار دفعتها`;
+      case "de":
+        return `wartet auf sein Bündel`;
+      case "es":
+        return `esperando su lote`;
+      case "fr":
+        return `en attente de son lot`;
+      case "ja":
+        return `一括プルリクエスト待ち`;
+      case "ko":
+        return `일괄 끌어오기 요청 대기 중`;
+      case "pt-BR":
+        return `aguardando seu lote`;
+      case "ru":
+        return `ждёт своего пакета`;
+      case "vi":
+        return `đang chờ lô gộp`;
+      case "zh-Hans":
+        return `等待这批改动`;
+      case "zh-Hant":
+        return `等待批次`;
+      case "en-XA":
+        return `[ŵáîţîñĝ ƒöŕ îţš ƀáţçĥ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮waiting for its batch‬`;
+    }
+    return `waiting for its batch`;
   }
   function taskFilesListen() {
     switch (currentLanguage()) {
@@ -186207,6 +198804,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Held, not carried on, because the app stopped unexpectedly twice during its turn.`;
   }
+  function taskRecordCrewRefusedNote(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `قرأ نائب القبطان تقرير هذه المهمة على أنه رفض من ${provider} لحسابها. لن يبدأ أي عمل جديد للطاقم على ذلك الحساب، وسينتظر عمل الطاقم الجاري عليه، حتى تستأنفه.`;
+      case "de":
+        return `Dein erster Offizier hat den Bericht dieser Aufgabe als Ablehnung ihres Kontos durch ${provider} gelesen. Dieses Konto übernimmt keine neue Crew-Arbeit, und Crew-Arbeit, die schon darauf läuft, wartet, bis du es fortsetzt.`;
+      case "es":
+        return `Tu primer oficial interpretó el informe de esta tarea como un rechazo de su cuenta por parte de ${provider}. Esa cuenta no recibe trabajo nuevo de la tripulación, y el que ya está en ella espera, hasta que la reanudes.`;
+      case "fr":
+        return `Votre second a lu le rapport de cette tâche comme un refus de son compte par ${provider}. Ce compte ne prend aucun nouveau travail de l’équipage, et celui qui y tourne déjà attend, tant que vous ne le reprenez pas.`;
+      case "ja":
+        return `一等航海士はこのタスクの報告を ${provider} によるアカウントの拒否と読み取りました。再開するまで、そのアカウントでは新しい乗組員の作業は始まらず、すでに動いている乗組員の作業も待機します。`;
+      case "ko":
+        return `일등항해사가 이 작업의 보고를 ${provider}의 계정 거부로 읽었습니다. 다시 시작할 때까지 그 계정에서는 새 크루 작업이 시작되지 않고, 이미 진행 중인 크루 작업도 기다립니다.`;
+      case "pt-BR":
+        return `Seu imediato leu o relatório desta tarefa como uma recusa da conta pelo ${provider}. Essa conta não recebe trabalho novo da tripulação, e o que já está nela espera, até você retomá-la.`;
+      case "ru":
+        return `Ваш старпом прочитал отчёт этой задачи как отказ ${provider} её аккаунту. Пока вы его не возобновите, этот аккаунт не берёт новую работу команды, а уже идущая работа команды ждёт.`;
+      case "vi":
+        return `Thuyền phó của bạn đọc báo cáo của tác vụ này là ${provider} từ chối tài khoản của nó. Tài khoản đó không nhận công việc mới của thủy thủ đoàn, và công việc đang có trên đó sẽ chờ, cho đến khi bạn tiếp tục nó.`;
+      case "zh-Hans":
+        return `你的大副把这个任务的报告理解为 ${provider} 拒绝了它的账户。在你恢复之前，这个账户不会开始新的乘组工作，已在其上的乘组工作也会等待。`;
+      case "zh-Hant":
+        return `你的大副把這個任務的報告理解為 ${provider} 拒絕了它的帳戶。在你恢復之前，這個帳戶不會開始新的乘組工作，已在其上的乘組工作也會等待。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ŕéáð ţĥîš ţášķ'š ŕéþöŕţ áš ${provider} ŕéƒûšîñĝ îţš áççöûñţ. Ţĥáţ áççöûñţ ţáķéš ñö ñéŵ çŕéŵ ŵöŕķ, áñð çŕéŵ ŵöŕķ áļŕéáðý öñ îţ ŵáîţš, ûñţîļ ýöû ŕéšûɱé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate read this task's report as ‬${provider}‮ refusing its account. That account takes no new crew work, and crew work already on it waits, until you resume it.‬`;
+    }
+    return `Your first mate read this task's report as ${provider} refusing its account. That account takes no new crew work, and crew work already on it waits, until you resume it.`;
+  }
   function taskRecordLeftBacklogHeldFirstmate() {
     switch (currentLanguage()) {
       case "ar":
@@ -186333,31 +198962,160 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${task} is with your first mate already: it does the work with its own tools, so no crewmate starts it.`;
   }
+  function taskStatusComputerCatchingUp(input2) {
+    const computer = input2.computer;
+    const time2 = input2.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اللحاق بما فات منذ ${time2}: ${computer}`;
+      case "de":
+        return `Holt Verpasstes seit ${time2} nach: ${computer}`;
+      case "es":
+        return `Poniéndose al día desde ${time2}: ${computer}`;
+      case "fr":
+        return `Rattrapage depuis ${time2} : ${computer}`;
+      case "ja":
+        return `見逃した変更を ${time2} から取り込み中：${computer}`;
+      case "ko":
+        return `${time2}부터 따라잡는 중: ${computer}`;
+      case "pt-BR":
+        return `Recuperando o atraso desde ${time2}: ${computer}`;
+      case "ru":
+        return `Загрузка пропущенного с ${time2}: ${computer}`;
+      case "vi":
+        return `Đang cập nhật phần đã lỡ từ ${time2}: ${computer}`;
+      case "zh-Hans":
+        return `自 ${time2} 起正在补上错过的更改：${computer}`;
+      case "zh-Hant":
+        return `從 ${time2} 起正在補上錯過的變更：${computer}`;
+      case "en-XA":
+        return `[Çáţçĥîñĝ ûþ ŵîţĥ ${computer} šîñçé ${time2} ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Catching up with ‬${computer}‮ since ‬${time2}`;
+    }
+    return `Catching up with ${computer} since ${time2}`;
+  }
+  function taskStatusComputerConnecting(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${computer} قيد الاتصال`;
+      case "de":
+        return `Verbindet sich: ${computer}`;
+      case "es":
+        return `Se está conectando: ${computer}`;
+      case "fr":
+        return `Connexion en cours : ${computer}`;
+      case "ja":
+        return `接続中：${computer}`;
+      case "ko":
+        return `연결하는 중: ${computer}`;
+      case "pt-BR":
+        return `${computer} está se conectando`;
+      case "ru":
+        return `Подключается: ${computer}`;
+      case "vi":
+        return `Đang kết nối: ${computer}`;
+      case "zh-Hans":
+        return `正在连接：${computer}`;
+      case "zh-Hant":
+        return `正在連線：${computer}`;
+      case "en-XA":
+        return `[${computer} îš çöññéçţîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ is connecting‬`;
+    }
+    return `${computer} is connecting`;
+  }
+  function taskStatusComputerNoNewWork(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${computer} لا يقبل عملًا جديدًا`;
+      case "de":
+        return `Nimmt keine neue Arbeit an: ${computer}`;
+      case "es":
+        return `No acepta trabajo nuevo: ${computer}`;
+      case "fr":
+        return `N’accepte pas de nouveau travail : ${computer}`;
+      case "ja":
+        return `新しい作業を受け付けていません：${computer}`;
+      case "ko":
+        return `새 작업을 받지 않음: ${computer}`;
+      case "pt-BR":
+        return `${computer} não aceita trabalho novo`;
+      case "ru":
+        return `Не берёт новую работу: ${computer}`;
+      case "vi":
+        return `Không nhận công việc mới: ${computer}`;
+      case "zh-Hans":
+        return `不接受新工作：${computer}`;
+      case "zh-Hant":
+        return `不接受新工作：${computer}`;
+      case "en-XA":
+        return `[${computer} ţáķéš ñö ñéŵ ŵöŕķ ~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ takes no new work‬`;
+    }
+    return `${computer} takes no new work`;
+  }
+  function taskStatusComputerOutOfReach(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${computer} خارج المتناول`;
+      case "de":
+        return `Außer Reichweite: ${computer}`;
+      case "es":
+        return `Fuera de alcance: ${computer}`;
+      case "fr":
+        return `Hors de portée : ${computer}`;
+      case "ja":
+        return `連絡がつきません：${computer}`;
+      case "ko":
+        return `연락 닿지 않음: ${computer}`;
+      case "pt-BR":
+        return `${computer} está fora de alcance`;
+      case "ru":
+        return `Вне досягаемости: ${computer}`;
+      case "vi":
+        return `Ngoài tầm với: ${computer}`;
+      case "zh-Hans":
+        return `无法联系：${computer}`;
+      case "zh-Hant":
+        return `連絡不上：${computer}`;
+      case "en-XA":
+        return `[${computer} îš öûţ öƒ ŕéáçĥ ~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ is out of reach‬`;
+    }
+    return `${computer} is out of reach`;
+  }
   function taskStatusComputerRestarting(input2) {
     const computer = input2.computer;
     switch (currentLanguage()) {
       case "ar":
         return `${computer} قيد إعادة التشغيل`;
       case "de":
-        return `${computer} wird neu gestartet`;
+        return `Wird neu gestartet: ${computer}`;
       case "es":
-        return `${computer} se está reiniciando`;
+        return `Se está reiniciando: ${computer}`;
       case "fr":
-        return `${computer} redémarre`;
+        return `Redémarrage en cours : ${computer}`;
       case "ja":
-        return `${computer} は再起動中`;
+        return `再起動中：${computer}`;
       case "ko":
-        return `${computer} 다시 시작하는 중`;
+        return `다시 시작하는 중: ${computer}`;
       case "pt-BR":
         return `${computer} está reiniciando`;
       case "ru":
-        return `Компьютер ${computer} перезапускается`;
+        return `Перезапускается: ${computer}`;
       case "vi":
-        return `${computer} đang khởi động lại`;
+        return `Đang khởi động lại: ${computer}`;
       case "zh-Hans":
-        return `${computer} 正在重启`;
+        return `正在重启：${computer}`;
       case "zh-Hant":
-        return `${computer} 正在重新啟動`;
+        return `正在重新啟動：${computer}`;
       case "en-XA":
         return `[${computer} îš ŕéšţáŕţîñĝ ~~~~~]`;
       case "ar-XB":
@@ -186371,25 +199129,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `${computer} قيد التحديث`;
       case "de":
-        return `${computer} wird aktualisiert`;
+        return `Wird aktualisiert: ${computer}`;
       case "es":
-        return `${computer} se está actualizando`;
+        return `Se está actualizando: ${computer}`;
       case "fr":
-        return `${computer} se met à jour`;
+        return `Mise à jour en cours : ${computer}`;
       case "ja":
-        return `${computer} は更新中`;
+        return `更新中：${computer}`;
       case "ko":
-        return `${computer} 업데이트 중`;
+        return `업데이트 중: ${computer}`;
       case "pt-BR":
         return `${computer} está atualizando`;
       case "ru":
-        return `Компьютер ${computer} обновляется`;
+        return `Обновляется: ${computer}`;
       case "vi":
-        return `${computer} đang cập nhật`;
+        return `Đang cập nhật: ${computer}`;
       case "zh-Hans":
-        return `${computer} 正在更新`;
+        return `正在更新：${computer}`;
       case "zh-Hant":
-        return `${computer} 正在更新`;
+        return `正在更新：${computer}`;
       case "en-XA":
         return `[${computer} îš ûþðáţîñĝ ~~~~]`;
       case "ar-XB":
@@ -186492,6 +199250,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Stopped by its review ‬${review}‮ · ‬${why}`;
     }
     return `Stopped by its review ${review} · ${why}`;
+  }
+  function taskStatusSwitchingModel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ تبديل النموذج`;
+      case "de":
+        return `Modell wird gewechselt`;
+      case "es":
+        return `Cambiando de modelo`;
+      case "fr":
+        return `Changement de modèle`;
+      case "ja":
+        return `モデルを切り替え中`;
+      case "ko":
+        return `모델 전환 중`;
+      case "pt-BR":
+        return `Trocando de modelo`;
+      case "ru":
+        return `Смена модели`;
+      case "vi":
+        return `Đang chuyển mô hình`;
+      case "zh-Hans":
+        return `正在切换模型`;
+      case "zh-Hant":
+        return `正在切換模型`;
+      case "en-XA":
+        return `[Šŵîţçĥîñĝ ɱöðéļ ~~~~~]`;
+      case "ar-XB":
+        return `‮Switching model‬`;
+    }
+    return `Switching model`;
   }
   function taskStatusWithFirstmate() {
     switch (currentLanguage()) {
@@ -186678,6 +199467,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Info‬`;
     }
     return `Info`;
+  }
+  function taskTabTimeline() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الخط الزمني`;
+      case "de":
+        return `Zeitleiste`;
+      case "es":
+        return `Cronología`;
+      case "fr":
+        return `Chronologie`;
+      case "ja":
+        return `タイムライン`;
+      case "ko":
+        return `타임라인`;
+      case "pt-BR":
+        return `Linha do tempo`;
+      case "ru":
+        return `Хронология`;
+      case "vi":
+        return `Dòng thời gian`;
+      case "zh-Hans":
+        return `时间线`;
+      case "zh-Hant":
+        return `時間軸`;
+      case "en-XA":
+        return `[Ţîɱéļîñé ~~~]`;
+      case "ar-XB":
+        return `‮Timeline‬`;
+    }
+    return `Timeline`;
   }
   function taskTagsAddedByDecision(input2) {
     const tags = input2.tags;
@@ -186902,6 +199722,576 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮The tag ‬${tag}‮ was removed from this project, so this task no longer carries it.‬`;
     }
     return `The tag ${tag} was removed from this project, so this task no longer carries it.`;
+  }
+  function taskTimeDaysHours(input2) {
+    const days = input2.days;
+    const hours = input2.hours;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${days} ي ${hours} س`;
+      case "de":
+        return `${days} T ${hours} Std`;
+      case "es":
+        return `${days} d ${hours} h`;
+      case "fr":
+        return `${days} j ${hours} h`;
+      case "ja":
+        return `${days}日 ${hours}時間`;
+      case "ko":
+        return `${days}일 ${hours}시간`;
+      case "pt-BR":
+        return `${days} d ${hours} h`;
+      case "ru":
+        return `${days} д ${hours} ч`;
+      case "vi":
+        return `${days} ngày ${hours} giờ`;
+      case "zh-Hans":
+        return `${days}天 ${hours}小时`;
+      case "zh-Hant":
+        return `${days}天 ${hours}小時`;
+      case "en-XA":
+        return `[${days}ð ${hours}ĥ ~]`;
+      case "ar-XB":
+        return `${days}‮d ‬${hours}‮h‬`;
+    }
+    return `${days}d ${hours}h`;
+  }
+  function taskTimeHoursMinutes(input2) {
+    const hours = input2.hours;
+    const minutes = input2.minutes;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${hours} س ${minutes} د`;
+      case "de":
+        return `${hours} Std ${minutes} Min`;
+      case "es":
+        return `${hours} h ${minutes} min`;
+      case "fr":
+        return `${hours} h ${minutes} min`;
+      case "ja":
+        return `${hours}時間 ${minutes}分`;
+      case "ko":
+        return `${hours}시간 ${minutes}분`;
+      case "pt-BR":
+        return `${hours} h ${minutes} min`;
+      case "ru":
+        return `${hours} ч ${minutes} мин`;
+      case "vi":
+        return `${hours} giờ ${minutes} phút`;
+      case "zh-Hans":
+        return `${hours}小时 ${minutes}分`;
+      case "zh-Hant":
+        return `${hours}小時 ${minutes}分`;
+      case "en-XA":
+        return `[${hours}ĥ ${minutes}ɱ ~]`;
+      case "ar-XB":
+        return `${hours}‮h ‬${minutes}‮m‬`;
+    }
+    return `${hours}h ${minutes}m`;
+  }
+  function taskTimeLaneChecks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الفحوصات`;
+      case "de":
+        return `Überprüfungen`;
+      case "es":
+        return `Comprobaciones`;
+      case "fr":
+        return `Vérifications`;
+      case "ja":
+        return `チェック`;
+      case "ko":
+        return `검사`;
+      case "pt-BR":
+        return `Verificações`;
+      case "ru":
+        return `Проверки`;
+      case "vi":
+        return `Các kiểm tra`;
+      case "zh-Hans":
+        return `检查`;
+      case "zh-Hant":
+        return `檢查`;
+      case "en-XA":
+        return `[Çĥéçķš ~~]`;
+      case "ar-XB":
+        return `‮Checks‬`;
+    }
+    return `Checks`;
+  }
+  function taskTimeLaneMerging() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الدمج`;
+      case "de":
+        return `Zusammenführen`;
+      case "es":
+        return `Fusión`;
+      case "fr":
+        return `Fusion`;
+      case "ja":
+        return `マージ`;
+      case "ko":
+        return `병합`;
+      case "pt-BR":
+        return `Mesclagem`;
+      case "ru":
+        return `Слияние`;
+      case "vi":
+        return `Gộp`;
+      case "zh-Hans":
+        return `合并`;
+      case "zh-Hant":
+        return `合併`;
+      case "en-XA":
+        return `[Ṁéŕĝîñĝ ~~~]`;
+      case "ar-XB":
+        return `‮Merging‬`;
+    }
+    return `Merging`;
+  }
+  function taskTimeLaneNothingRecorded() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا شيء مسجل`;
+      case "de":
+        return `Nichts aufgezeichnet`;
+      case "es":
+        return `Nada registrado`;
+      case "fr":
+        return `Rien d’enregistré`;
+      case "ja":
+        return `記録なし`;
+      case "ko":
+        return `기록 없음`;
+      case "pt-BR":
+        return `Nada registrado`;
+      case "ru":
+        return `Ничего не записано`;
+      case "vi":
+        return `Không có ghi nhận`;
+      case "zh-Hans":
+        return `无记录`;
+      case "zh-Hant":
+        return `無記錄`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŕéçöŕðéð ~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing recorded‬`;
+    }
+    return `Nothing recorded`;
+  }
+  function taskTimeLaneRead(input2) {
+    const duration2 = input2.duration;
+    const lane = input2.lane;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${lane}: ${duration2}`;
+      case "de":
+        return `${lane}: ${duration2}`;
+      case "es":
+        return `${lane}: ${duration2}`;
+      case "fr":
+        return `${lane} : ${duration2}`;
+      case "ja":
+        return `${lane}、${duration2}`;
+      case "ko":
+        return `${lane}, ${duration2}`;
+      case "pt-BR":
+        return `${lane}: ${duration2}`;
+      case "ru":
+        return `${lane}: ${duration2}`;
+      case "vi":
+        return `${lane}: ${duration2}`;
+      case "zh-Hans":
+        return `${lane}，${duration2}`;
+      case "zh-Hant":
+        return `${lane}，${duration2}`;
+      case "en-XA":
+        return `[${lane}, ${duration2} ~]`;
+      case "ar-XB":
+        return `${lane}‮, ‬${duration2}`;
+    }
+    return `${lane}, ${duration2}`;
+  }
+  function taskTimeLaneReview() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المراجعة`;
+      case "de":
+        return `Review`;
+      case "es":
+        return `Revisión`;
+      case "fr":
+        return `Revue`;
+      case "ja":
+        return `レビュー`;
+      case "ko":
+        return `검토`;
+      case "pt-BR":
+        return `Revisão`;
+      case "ru":
+        return `Ревью`;
+      case "vi":
+        return `Rà soát`;
+      case "zh-Hans":
+        return `审查`;
+      case "zh-Hant":
+        return `審查`;
+      case "en-XA":
+        return `[Ŕéṽîéŵ ~~]`;
+      case "ar-XB":
+        return `‮Review‬`;
+    }
+    return `Review`;
+  }
+  function taskTimeLaneWaitingInLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينتظر دوره`;
+      case "de":
+        return `Wartet in der Schlange`;
+      case "es":
+        return `Esperando turno`;
+      case "fr":
+        return `En file d’attente`;
+      case "ja":
+        return `順番待ち`;
+      case "ko":
+        return `줄 서서 대기`;
+      case "pt-BR":
+        return `Esperando na fila`;
+      case "ru":
+        return `Ждёт в очереди`;
+      case "vi":
+        return `Đang xếp hàng`;
+      case "zh-Hans":
+        return `排队等候`;
+      case "zh-Hant":
+        return `排隊等候`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ îñ ļîñé ~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting in line‬`;
+    }
+    return `Waiting in line`;
+  }
+  function taskTimeLaneWaitingOnYou() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظارك`;
+      case "de":
+        return `Wartet auf dich`;
+      case "es":
+        return `Esperándote`;
+      case "fr":
+        return `En attente de vous`;
+      case "ja":
+        return `あなた待ち`;
+      case "ko":
+        return `선장님을 기다림`;
+      case "pt-BR":
+        return `Aguardando você`;
+      case "ru":
+        return `Ждёт вас`;
+      case "vi":
+        return `Đang chờ bạn`;
+      case "zh-Hans":
+        return `等你处理`;
+      case "zh-Hant":
+        return `等你處理`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ öñ ýöû ~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting on you‬`;
+    }
+    return `Waiting on you`;
+  }
+  function taskTimeLaneWorking() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل`;
+      case "de":
+        return `Arbeitet`;
+      case "es":
+        return `Trabajando`;
+      case "fr":
+        return `Au travail`;
+      case "ja":
+        return `作業中`;
+      case "ko":
+        return `작업 중`;
+      case "pt-BR":
+        return `Trabalhando`;
+      case "ru":
+        return `Работает`;
+      case "vi":
+        return `Đang làm`;
+      case "zh-Hans":
+        return `工作中`;
+      case "zh-Hant":
+        return `工作中`;
+      case "en-XA":
+        return `[Ŵöŕķîñĝ ~~~]`;
+      case "ar-XB":
+        return `‮Working‬`;
+    }
+    return `Working`;
+  }
+  function taskTimeMinutes(input2) {
+    const minutes = input2.minutes;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${minutes} د`;
+      case "de":
+        return `${minutes} Min`;
+      case "es":
+        return `${minutes} min`;
+      case "fr":
+        return `${minutes} min`;
+      case "ja":
+        return `${minutes}分`;
+      case "ko":
+        return `${minutes}분`;
+      case "pt-BR":
+        return `${minutes} min`;
+      case "ru":
+        return `${minutes} мин`;
+      case "vi":
+        return `${minutes} phút`;
+      case "zh-Hans":
+        return `${minutes}分`;
+      case "zh-Hant":
+        return `${minutes}分`;
+      case "en-XA":
+        return `[${minutes}ɱ ~]`;
+      case "ar-XB":
+        return `${minutes}‮m‬`;
+    }
+    return `${minutes}m`;
+  }
+  function taskTimeNow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الآن`;
+      case "de":
+        return `Jetzt`;
+      case "es":
+        return `Ahora`;
+      case "fr":
+        return `Maintenant`;
+      case "ja":
+        return `現在`;
+      case "ko":
+        return `지금`;
+      case "pt-BR":
+        return `Agora`;
+      case "ru":
+        return `Сейчас`;
+      case "vi":
+        return `Bây giờ`;
+      case "zh-Hans":
+        return `现在`;
+      case "zh-Hant":
+        return `現在`;
+      case "en-XA":
+        return `[Ñöŵ ~]`;
+      case "ar-XB":
+        return `‮Now‬`;
+    }
+    return `Now`;
+  }
+  function taskTimeOverlap() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قد تتداخل المسارات، لذا قد تزيد مجاميعها على المدة الكاملة.`;
+      case "de":
+        return `Bahnen können sich überschneiden, daher können ihre Summen mehr als die Gesamtzeit ergeben.`;
+      case "es":
+        return `Los carriles pueden solaparse, así que sus totales pueden sumar más que el total.`;
+      case "fr":
+        return `Les couloirs peuvent se chevaucher, donc leurs totaux peuvent dépasser la durée totale.`;
+      case "ja":
+        return `レーンは重なることがあるため、合計が全体より長くなることがあります。`;
+      case "ko":
+        return `레인은 겹칠 수 있어 합계가 전체보다 길 수 있습니다.`;
+      case "pt-BR":
+        return `As faixas podem se sobrepor, então os totais podem somar mais que o todo.`;
+      case "ru":
+        return `Дорожки могут перекрываться, поэтому их суммы могут превышать общее время.`;
+      case "vi":
+        return `Các làn có thể chồng lên nhau nên tổng của chúng có thể dài hơn toàn bộ.`;
+      case "zh-Hans":
+        return `各泳道可以重叠，所以合计可能多于总时长。`;
+      case "zh-Hant":
+        return `各泳道可以重疊，所以合計可能多於總時長。`;
+      case "en-XA":
+        return `[Ļáñéš çáñ öṽéŕļáþ, šö ţĥéîŕ ţöţáļš çáñ áðð ûþ ţö ɱöŕé ţĥáñ ţĥé ŵĥöļé. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Lanes can overlap, so their totals can add up to more than the whole.‬`;
+    }
+    return `Lanes can overlap, so their totals can add up to more than the whole.`;
+  }
+  function taskTimeSpanRead(input2) {
+    const duration2 = input2.duration;
+    const from = input2.from;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `من ${from} إلى ${to}، ${duration2}`;
+      case "de":
+        return `${from} bis ${to}, ${duration2}`;
+      case "es":
+        return `De ${from} a ${to}, ${duration2}`;
+      case "fr":
+        return `De ${from} à ${to}, ${duration2}`;
+      case "ja":
+        return `${from}〜${to}、${duration2}`;
+      case "ko":
+        return `${from}~${to}, ${duration2}`;
+      case "pt-BR":
+        return `De ${from} a ${to}, ${duration2}`;
+      case "ru":
+        return `С ${from} до ${to}, ${duration2}`;
+      case "vi":
+        return `Từ ${from} đến ${to}, ${duration2}`;
+      case "zh-Hans":
+        return `${from} 至 ${to}，${duration2}`;
+      case "zh-Hant":
+        return `${from} 至 ${to}，${duration2}`;
+      case "en-XA":
+        return `[${from} ţö ${to}, ${duration2} ~~]`;
+      case "ar-XB":
+        return `${from}‮ to ‬${to}‮, ‬${duration2}`;
+    }
+    return `${from} to ${to}, ${duration2}`;
+  }
+  function taskTimeTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أين ذهب وقت هذه المهمة`;
+      case "de":
+        return `Wohin die Zeit dieser Aufgabe ging`;
+      case "es":
+        return `En qué se fue el tiempo de esta tarea`;
+      case "fr":
+        return `Où est passé le temps de cette tâche`;
+      case "ja":
+        return `このタスクの時間の使われ方`;
+      case "ko":
+        return `이 작업의 시간이 쓰인 곳`;
+      case "pt-BR":
+        return `Para onde foi o tempo desta tarefa`;
+      case "ru":
+        return `Куда ушло время этой задачи`;
+      case "vi":
+        return `Thời gian của việc này đã đi đâu`;
+      case "zh-Hans":
+        return `这个任务的时间花在哪里`;
+      case "zh-Hant":
+        return `這個任務的時間花在哪裡`;
+      case "en-XA":
+        return `[Ŵĥéŕé ţĥîš ţášķ'š ţîɱé ŵéñţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Where this task's time went‬`;
+    }
+    return `Where this task's time went`;
+  }
+  function taskTimeUnderMinute() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أقل من دقيقة`;
+      case "de":
+        return `unter 1 Min`;
+      case "es":
+        return `menos de 1 min`;
+      case "fr":
+        return `moins d’1 min`;
+      case "ja":
+        return `1分未満`;
+      case "ko":
+        return `1분 미만`;
+      case "pt-BR":
+        return `menos de 1 min`;
+      case "ru":
+        return `меньше 1 мин`;
+      case "vi":
+        return `dưới 1 phút`;
+      case "zh-Hans":
+        return `不到 1 分`;
+      case "zh-Hant":
+        return `不到 1 分`;
+      case "en-XA":
+        return `[ûñðéŕ 1ɱ ~~~]`;
+      case "ar-XB":
+        return `‮under 1m‬`;
+    }
+    return `under 1m`;
+  }
+  function taskTimeWholeClosed(input2) {
+    const duration2 = input2.duration;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${duration2} من الإنشاء إلى الإغلاق`;
+      case "de":
+        return `${duration2} von der Erstellung bis zum Abschluss`;
+      case "es":
+        return `${duration2} desde la creación hasta el cierre`;
+      case "fr":
+        return `${duration2} de la création à la clôture`;
+      case "ja":
+        return `作成から終了まで ${duration2}`;
+      case "ko":
+        return `생성부터 종료까지 ${duration2}`;
+      case "pt-BR":
+        return `${duration2} da criação ao encerramento`;
+      case "ru":
+        return `${duration2} от создания до закрытия`;
+      case "vi":
+        return `${duration2} từ lúc tạo đến lúc đóng`;
+      case "zh-Hans":
+        return `从创建到关闭共 ${duration2}`;
+      case "zh-Hant":
+        return `從建立到關閉共 ${duration2}`;
+      case "en-XA":
+        return `[${duration2} ƒŕöɱ çŕéáţéð ţö çļöšéð ~~~~~~~~]`;
+      case "ar-XB":
+        return `${duration2}‮ from created to closed‬`;
+    }
+    return `${duration2} from created to closed`;
+  }
+  function taskTimeWholeOpen(input2) {
+    const duration2 = input2.duration;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${duration2} من الإنشاء حتى الآن، وما زالت مفتوحة`;
+      case "de":
+        return `${duration2} von der Erstellung bis jetzt, noch offen`;
+      case "es":
+        return `${duration2} desde la creación hasta ahora, aún abierta`;
+      case "fr":
+        return `${duration2} de la création à maintenant, toujours ouverte`;
+      case "ja":
+        return `作成から現在まで ${duration2}（まだ終了していません）`;
+      case "ko":
+        return `생성부터 지금까지 ${duration2}, 아직 열려 있음`;
+      case "pt-BR":
+        return `${duration2} da criação até agora, ainda aberta`;
+      case "ru":
+        return `${duration2} от создания до сейчас, ещё открыта`;
+      case "vi":
+        return `${duration2} từ lúc tạo đến giờ, vẫn đang mở`;
+      case "zh-Hans":
+        return `从创建到现在共 ${duration2}，仍未关闭`;
+      case "zh-Hant":
+        return `從建立到現在共 ${duration2}，仍未關閉`;
+      case "en-XA":
+        return `[${duration2} ƒŕöɱ çŕéáţéð ţö ñöŵ, šţîļļ öþéñ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${duration2}‮ from created to now, still open‬`;
+    }
+    return `${duration2} from created to now, still open`;
   }
   function taskWaitBackgroundRunningSince(input2) {
     const time2 = input2.time;
@@ -187163,6 +200553,350 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Waiting on ‬${on}‮ · it waits for an app update‬`;
     }
     return `Waiting on ${on} · it waits for an app update`;
+  }
+  function terminalStepClose() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ذهبت النتيجة إلى بطاقة الخطوة. اضغط Return لإغلاق هذه النافذة.`;
+      case "de":
+        return `Das Ergebnis ging an die Karte des Schritts. Drücke Return, um dieses Fenster zu schließen.`;
+      case "es":
+        return `Su resultado se envió a la tarjeta del paso. Pulsa Return para cerrar esta ventana.`;
+      case "fr":
+        return `Son résultat est allé sur la carte de l’étape. Appuyez sur Retour pour fermer cette fenêtre.`;
+      case "ja":
+        return `結果はステップのカードに送られました。このウインドウを閉じるには Return キーを押してください。`;
+      case "ko":
+        return `결과는 단계 카드로 보냈어요. 이 창을 닫으려면 Return 키를 누르세요.`;
+      case "pt-BR":
+        return `O resultado foi para o cartão da etapa. Pressione Return para fechar esta janela.`;
+      case "ru":
+        return `Результат отправлен на карточку шага. Нажмите Return, чтобы закрыть это окно.`;
+      case "vi":
+        return `Kết quả đã gửi tới thẻ của bước. Nhấn Return để đóng cửa sổ này.`;
+      case "zh-Hans":
+        return `结果已发送到步骤的卡片。按 Return 键关闭此窗口。`;
+      case "zh-Hant":
+        return `結果已傳送到步驟的卡片。按 Return 鍵關閉此視窗。`;
+      case "en-XA":
+        return `[Îţš ŕéšûļţ ŵéñţ ţö ţĥé šţéþ'š çáŕð. Þŕéšš Ŕéţûŕñ ţö çļöšé ţĥîš ŵîñðöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its result went to the step's card. Press Return to close this window.‬`;
+    }
+    return `Its result went to the step's card. Press Return to close this window.`;
+  }
+  function terminalStepCommand() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأمر، تمامًا كما سيعمل:`;
+      case "de":
+        return `Der Befehl, genau so, wie er ausgeführt wird:`;
+      case "es":
+        return `El comando, exactamente como se ejecutará:`;
+      case "fr":
+        return `La commande, exactement telle qu’elle s’exécutera :`;
+      case "ja":
+        return `実行されるとおりのコマンド:`;
+      case "ko":
+        return `실행될 명령 그대로:`;
+      case "pt-BR":
+        return `O comando, exatamente como será executado:`;
+      case "ru":
+        return `Команда — ровно так, как она выполнится:`;
+      case "vi":
+        return `Lệnh, đúng như sẽ chạy:`;
+      case "zh-Hans":
+        return `命令，与将要运行的完全一致：`;
+      case "zh-Hant":
+        return `指令，與將要執行的完全一致：`;
+      case "en-XA":
+        return `[Ţĥé çöɱɱáñð, éẋáçţļý áš îţ ŵîļļ ŕûñ: ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The command, exactly as it will run:‬`;
+    }
+    return `The command, exactly as it will run:`;
+  }
+  function terminalStepExited() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم. حالة الخروج:`;
+      case "de":
+        return `Fertig. Exit-Status:`;
+      case "es":
+        return `Listo. Estado de salida:`;
+      case "fr":
+        return `Terminé. Statut de sortie :`;
+      case "ja":
+        return `完了。終了ステータス:`;
+      case "ko":
+        return `완료. 종료 상태:`;
+      case "pt-BR":
+        return `Pronto. Status de saída:`;
+      case "ru":
+        return `Готово. Код завершения:`;
+      case "vi":
+        return `Xong. Mã trạng thái thoát:`;
+      case "zh-Hans":
+        return `完成。退出状态：`;
+      case "zh-Hant":
+        return `完成。結束狀態：`;
+      case "en-XA":
+        return `[Ðöñé. Éẋîţ šţáţûš: ~~~~~~]`;
+      case "ar-XB":
+        return `‮Done. Exit status:‬`;
+    }
+    return `Done. Exit status:`;
+  }
+  function terminalStepFolder(input2) {
+    const folder = input2.folder;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المجلد: ${folder}`;
+      case "de":
+        return `Ordner: ${folder}`;
+      case "es":
+        return `Carpeta: ${folder}`;
+      case "fr":
+        return `Dossier : ${folder}`;
+      case "ja":
+        return `フォルダー: ${folder}`;
+      case "ko":
+        return `폴더: ${folder}`;
+      case "pt-BR":
+        return `Pasta: ${folder}`;
+      case "ru":
+        return `Папка: ${folder}`;
+      case "vi":
+        return `Thư mục: ${folder}`;
+      case "zh-Hans":
+        return `文件夹：${folder}`;
+      case "zh-Hant":
+        return `資料夾：${folder}`;
+      case "en-XA":
+        return `[Ƒöļðéŕ: ${folder} ~~~]`;
+      case "ar-XB":
+        return `‮Folder: ‬${folder}`;
+    }
+    return `Folder: ${folder}`;
+  }
+  function terminalStepFolderEdits() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في هذا المجلد تعديلات غير محفوظة، لذا لم يعمل شيء.`;
+      case "de":
+        return `Dieser Ordner hat nicht übernommene Änderungen, also lief nichts.`;
+      case "es":
+        return `Esa carpeta tiene cambios sin confirmar, así que no se ejecutó nada.`;
+      case "fr":
+        return `Ce dossier contient des modifications non validées, donc rien ne s’est exécuté.`;
+      case "ja":
+        return `そのフォルダーに未コミットの変更があるため、何も実行されませんでした。`;
+      case "ko":
+        return `그 폴더에 커밋하지 않은 변경이 있어서 아무것도 실행되지 않았어요.`;
+      case "pt-BR":
+        return `Essa pasta tem alterações não confirmadas, então nada foi executado.`;
+      case "ru":
+        return `В этой папке есть незафиксированные правки, поэтому ничего не выполнено.`;
+      case "vi":
+        return `Thư mục đó có thay đổi chưa commit, nên không có gì chạy.`;
+      case "zh-Hans":
+        return `那个文件夹有未提交的改动，所以什么都没有运行。`;
+      case "zh-Hant":
+        return `那個資料夾有未提交的變更，所以什麼都沒有執行。`;
+      case "en-XA":
+        return `[Ţĥáţ ƒöļðéŕ ĥáš ûñçöɱɱîţţéð éðîţš, šö ñöţĥîñĝ ŕáñ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That folder has uncommitted edits, so nothing ran.‬`;
+    }
+    return `That folder has uncommitted edits, so nothing ran.`;
+  }
+  function terminalStepFolderMissing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا المجلد غير موجود هنا، لذا لم يعمل شيء.`;
+      case "de":
+        return `Dieser Ordner ist hier nicht vorhanden, also lief nichts.`;
+      case "es":
+        return `Esa carpeta no está aquí, así que no se ejecutó nada.`;
+      case "fr":
+        return `Ce dossier n’est pas ici, donc rien ne s’est exécuté.`;
+      case "ja":
+        return `そのフォルダーがここにないため、何も実行されませんでした。`;
+      case "ko":
+        return `그 폴더가 여기 없어서 아무것도 실행되지 않았어요.`;
+      case "pt-BR":
+        return `Essa pasta não está aqui, então nada foi executado.`;
+      case "ru":
+        return `Этой папки здесь нет, поэтому ничего не выполнено.`;
+      case "vi":
+        return `Thư mục đó không có ở đây, nên không có gì chạy.`;
+      case "zh-Hans":
+        return `这里没有那个文件夹，所以什么都没有运行。`;
+      case "zh-Hant":
+        return `這裡沒有那個資料夾，所以什麼都沒有執行。`;
+      case "en-XA":
+        return `[Ţĥáţ ƒöļðéŕ îš ñöţ ĥéŕé, šö ñöţĥîñĝ ŕáñ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That folder is not here, so nothing ran.‬`;
+    }
+    return `That folder is not here, so nothing ran.`;
+  }
+  function terminalStepFolderVersion() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا المجلد على إصدار آخر، لذا لم يعمل شيء. هو على:`;
+      case "de":
+        return `Dieser Ordner ist auf einer anderen Version, also lief nichts. Er ist auf:`;
+      case "es":
+        return `Esa carpeta está en otra versión, así que no se ejecutó nada. Está en:`;
+      case "fr":
+        return `Ce dossier est à une autre version, donc rien ne s’est exécuté. Il est à :`;
+      case "ja":
+        return `そのフォルダーは別のバージョンのため、何も実行されませんでした。現在のバージョン:`;
+      case "ko":
+        return `그 폴더가 다른 버전이라 아무것도 실행되지 않았어요. 현재 버전:`;
+      case "pt-BR":
+        return `Essa pasta está em outra versão, então nada foi executado. Ela está em:`;
+      case "ru":
+        return `Эта папка на другой версии, поэтому ничего не выполнено. Сейчас она на:`;
+      case "vi":
+        return `Thư mục đó ở phiên bản khác, nên không có gì chạy. Phiên bản hiện tại:`;
+      case "zh-Hans":
+        return `那个文件夹在另一个版本上，所以什么都没有运行。它当前位于：`;
+      case "zh-Hant":
+        return `那個資料夾在另一個版本上，所以什麼都沒有執行。它目前位於：`;
+      case "en-XA":
+        return `[Ţĥáţ ƒöļðéŕ îš áţ áñöţĥéŕ ṽéŕšîöñ, šö ñöţĥîñĝ ŕáñ. Îţ îš áţ: ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That folder is at another version, so nothing ran. It is at:‬`;
+    }
+    return `That folder is at another version, so nothing ran. It is at:`;
+  }
+  function terminalStepFrom(input2) {
+    const title = input2.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `من خطوتك: ${title}`;
+      case "de":
+        return `Aus deinem Schritt: ${title}`;
+      case "es":
+        return `De tu paso: ${title}`;
+      case "fr":
+        return `Depuis votre étape : ${title}`;
+      case "ja":
+        return `ステップ: ${title}`;
+      case "ko":
+        return `단계: ${title}`;
+      case "pt-BR":
+        return `Da sua etapa: ${title}`;
+      case "ru":
+        return `Из вашего шага: ${title}`;
+      case "vi":
+        return `Từ bước của bạn: ${title}`;
+      case "zh-Hans":
+        return `来自你的步骤：${title}`;
+      case "zh-Hant":
+        return `來自你的步驟：${title}`;
+      case "en-XA":
+        return `[Ƒŕöɱ ýöûŕ šţéþ: ${title} ~~~~~~]`;
+      case "ar-XB":
+        return `‮From your step: ‬${title}`;
+    }
+    return `From your step: ${title}`;
+  }
+  function terminalStepNotRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كتبت شيئًا قبل Return، لذا لم يعمل شيء.`;
+      case "de":
+        return `Du hast vor Return etwas eingegeben, also lief nichts.`;
+      case "es":
+        return `Escribiste algo antes de Return, así que no se ejecutó nada.`;
+      case "fr":
+        return `Vous avez tapé quelque chose avant Retour, donc rien ne s’est exécuté.`;
+      case "ja":
+        return `Return キーの前に何か入力されたため、何も実行されませんでした。`;
+      case "ko":
+        return `Return 키 전에 무언가를 입력해서 아무것도 실행되지 않았어요.`;
+      case "pt-BR":
+        return `Você digitou algo antes de Return, então nada foi executado.`;
+      case "ru":
+        return `Вы ввели что-то перед Return, поэтому ничего не выполнено.`;
+      case "vi":
+        return `Bạn đã gõ gì đó trước khi nhấn Return, nên không có gì chạy.`;
+      case "zh-Hans":
+        return `你在按 Return 键之前输入了内容，所以什么都没有运行。`;
+      case "zh-Hant":
+        return `你在按 Return 鍵之前輸入了內容，所以什麼都沒有執行。`;
+      case "en-XA":
+        return `[Ýöû ţýþéð šöɱéţĥîñĝ ƀéƒöŕé Ŕéţûŕñ, šö ñöţĥîñĝ ŕáñ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮You typed something before Return, so nothing ran.‬`;
+    }
+    return `You typed something before Return, so nothing ran.`;
+  }
+  function terminalStepPress() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اضغط Return لتشغيله، أو أغلق هذه النافذة للإلغاء.`;
+      case "de":
+        return `Drücke Return, um ihn auszuführen, oder schließe dieses Fenster, um abzubrechen.`;
+      case "es":
+        return `Pulsa Return para ejecutarlo, o cierra esta ventana para cancelar.`;
+      case "fr":
+        return `Appuyez sur Retour pour l’exécuter, ou fermez cette fenêtre pour annuler.`;
+      case "ja":
+        return `実行するには Return キーを押してください。キャンセルするにはこのウインドウを閉じてください。`;
+      case "ko":
+        return `실행하려면 Return 키를 누르고, 취소하려면 이 창을 닫으세요.`;
+      case "pt-BR":
+        return `Pressione Return para executar, ou feche esta janela para cancelar.`;
+      case "ru":
+        return `Нажмите Return, чтобы выполнить, или закройте это окно, чтобы отменить.`;
+      case "vi":
+        return `Nhấn Return để chạy, hoặc đóng cửa sổ này để hủy.`;
+      case "zh-Hans":
+        return `按 Return 键运行，或关闭此窗口以取消。`;
+      case "zh-Hant":
+        return `按 Return 鍵執行，或關閉此視窗以取消。`;
+      case "en-XA":
+        return `[Þŕéšš Ŕéţûŕñ ţö ŕûñ îţ, öŕ çļöšé ţĥîš ŵîñðöŵ ţö çáñçéļ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Press Return to run it, or close this window to cancel.‬`;
+    }
+    return `Press Return to run it, or close this window to cancel.`;
+  }
+  function terminalStepVersion(input2) {
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `على الإصدار ${version2}، دون أي تعديلات غير محفوظة.`;
+      case "de":
+        return `Auf Version ${version2}, ohne nicht übernommene Änderungen.`;
+      case "es":
+        return `En la versión ${version2}, sin nada sin confirmar.`;
+      case "fr":
+        return `À la version ${version2}, sans rien de non validé.`;
+      case "ja":
+        return `バージョン ${version2}、未コミットの変更はありません。`;
+      case "ko":
+        return `버전 ${version2}, 커밋하지 않은 변경이 없어요.`;
+      case "pt-BR":
+        return `Na versão ${version2}, sem nada por confirmar.`;
+      case "ru":
+        return `На версии ${version2}, незафиксированных правок нет.`;
+      case "vi":
+        return `Ở phiên bản ${version2}, không có thay đổi chưa commit.`;
+      case "zh-Hans":
+        return `位于版本 ${version2}，没有未提交的改动。`;
+      case "zh-Hant":
+        return `位於版本 ${version2}，沒有未提交的變更。`;
+      case "en-XA":
+        return `[Åţ ṽéŕšîöñ ${version2}, ŵîţĥ ñöţĥîñĝ ûñçöɱɱîţţéð. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮At version ‬${version2}‮, with nothing uncommitted.‬`;
+    }
+    return `At version ${version2}, with nothing uncommitted.`;
   }
   function trayOpen() {
     switch (currentLanguage()) {
@@ -192140,6 +205874,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Task prompt`;
   }
+  function updateAlreadyInstalling() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحديث قيد التثبيت بالفعل.`;
+      case "de":
+        return `Das Update wird bereits installiert.`;
+      case "es":
+        return `La actualización ya se está instalando.`;
+      case "fr":
+        return `La mise à jour est déjà en cours d’installation.`;
+      case "ja":
+        return `アップデートはすでにインストール中です。`;
+      case "ko":
+        return `업데이트를 이미 설치하고 있어요.`;
+      case "pt-BR":
+        return `A atualização já está sendo instalada.`;
+      case "ru":
+        return `Обновление уже устанавливается.`;
+      case "vi":
+        return `Bản cập nhật đang được cài đặt.`;
+      case "zh-Hans":
+        return `更新已在安装中。`;
+      case "zh-Hant":
+        return `更新已在安裝中。`;
+      case "en-XA":
+        return `[Ţĥé ûþðáţé îš áļŕéáðý îñšţáļļîñĝ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The update is already installing.‬`;
+    }
+    return `The update is already installing.`;
+  }
+  function updateCaskFailed(input2) {
+    const command = input2.command;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Homebrew ترقية Infinitary، لذا لم يتغير شيء. شغّل ${command} في Terminal لمعرفة السبب.`;
+      case "de":
+        return `Homebrew konnte Infinitary nicht aktualisieren, daher hat sich nichts geändert. Führe ${command} im Terminal aus, um den Grund zu sehen.`;
+      case "es":
+        return `Homebrew no pudo actualizar Infinitary, así que no cambió nada. Ejecuta ${command} en Terminal para ver por qué.`;
+      case "fr":
+        return `Homebrew n’a pas pu mettre à jour Infinitary : rien n’a changé. Lancez ${command} dans le Terminal pour voir pourquoi.`;
+      case "ja":
+        return `Homebrew が Infinitary をアップグレードできなかったため、何も変わっていません。理由を確認するには、ターミナルで ${command} を実行してください。`;
+      case "ko":
+        return `Homebrew가 Infinitary를 업그레이드하지 못해 아무것도 바뀌지 않았어요. 이유를 보려면 터미널에서 ${command}을 실행하세요.`;
+      case "pt-BR":
+        return `O Homebrew não conseguiu atualizar o Infinitary, então nada mudou. Execute ${command} no Terminal para ver o motivo.`;
+      case "ru":
+        return `Homebrew не смог обновить Infinitary, поэтому ничего не изменилось. Чтобы узнать причину, выполните ${command} в Терминале.`;
+      case "vi":
+        return `Homebrew không nâng cấp được Infinitary, nên không có gì thay đổi. Chạy ${command} trong Terminal để xem lý do.`;
+      case "zh-Hans":
+        return `Homebrew 无法升级 Infinitary，所以没有任何变化。在终端中运行 ${command} 查看原因。`;
+      case "zh-Hant":
+        return `Homebrew 無法升級 Infinitary，所以沒有任何變化。在終端機中執行 ${command} 查看原因。`;
+      case "en-XA":
+        return `[Ĥöɱéƀŕéŵ çöûļð ñöţ ûþĝŕáðé Îñƒîñîţáŕý, šö ñöţĥîñĝ çĥáñĝéð. Ŕûñ ${command} îñ Ţéŕɱîñáļ ţö šéé ŵĥý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Homebrew could not upgrade Infinitary, so nothing changed. Run ‬${command}‮ in Terminal to see why.‬`;
+    }
+    return `Homebrew could not upgrade Infinitary, so nothing changed. Run ${command} in Terminal to see why.`;
+  }
   function updateChannelNotRecorded() {
     switch (currentLanguage()) {
       case "ar":
@@ -192359,136 +206156,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The installer could not start, so nothing was installed.`;
   }
-  function updateLetGoFeed(input2) {
-    const minutes = input2.minutes;
-    const tasks = input2.tasks;
-    switch (currentLanguage()) {
-      case "ar":
-        return `لم يُحدَّث Infinitary: كانت ${tasks} لا تزال تعمل بعد ${minutes} دقيقة. يستمر عملك، ويحدّث «التحديث الآن» في لوحة التحديث دون انتظار.`;
-      case "de":
-        return `Infinitary wurde nicht aktualisiert: ${tasks} lief nach ${minutes} Minuten noch. Deine Arbeit läuft weiter, und „Jetzt aktualisieren“ im Update-Bereich aktualisiert ohne zu warten.`;
-      case "es":
-        return `Infinitary no se actualizó: ${tasks} seguía ejecutándose después de ${minutes} minutos. Tu trabajo continúa, y Actualizar ahora en el panel de actualización actualiza sin esperar.`;
-      case "fr":
-        return `Infinitary n’a pas été mis à jour : ${tasks} tournait encore après ${minutes} minutes. Votre travail continue, et Mettre à jour maintenant dans le panneau de mise à jour met à jour sans attendre.`;
-      case "ja":
-        return `Infinitary はアップデートされませんでした。${minutes} 分たっても ${tasks} が実行中でした。作業はそのまま続きます。アップデートパネルの「今すぐアップデート」で、待たずにアップデートできます。`;
-      case "ko":
-        return `Infinitary는 업데이트되지 않았어요. ${minutes}분이 지나도 ${tasks}이 실행 중이었어요. 작업은 계속되고, 업데이트 패널의 지금 업데이트로 기다리지 않고 업데이트할 수 있어요.`;
-      case "pt-BR":
-        return `O Infinitary não foi atualizado: ${tasks} ainda rodava depois de ${minutes} minutos. Seu trabalho continua, e Atualizar agora no painel de atualização atualiza sem esperar.`;
-      case "ru":
-        return `Обновление Infinitary не выполнено: спустя ${minutes} мин всё ещё шла работа (${tasks}). Ваша работа продолжается, а «Обновить сейчас» в панели обновления обновит приложение без ожидания.`;
-      case "vi":
-        return `Infinitary chưa được cập nhật: ${tasks} vẫn đang chạy sau ${minutes} phút. Công việc của bạn vẫn tiếp tục, và nút Cập nhật ngay trong bảng cập nhật sẽ cập nhật mà không chờ.`;
-      case "zh-Hans":
-        return `Infinitary 没有更新：${minutes} 分钟后 ${tasks} 仍在运行。你的工作会继续，更新面板里的“立即更新”可以不等待直接更新。`;
-      case "zh-Hant":
-        return `Infinitary 沒有更新：${minutes} 分鐘後 ${tasks} 仍在執行。你的工作會繼續，更新面板裡的「立即更新」可以不等待直接更新。`;
-      case "en-XA":
-        return `[Îñƒîñîţáŕý ŵáš ñöţ ûþðáţéð: ${tasks} šţîļļ ŕáñ áƒţéŕ ${minutes} ɱîñûţéš. Ýöûŕ ŵöŕķ çáŕŕîéš öñ, áñð Ûþðáţé ñöŵ îñ ţĥé ûþðáţé þáñéļ ûþðáţéš ŵîţĥöûţ ŵáîţîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Infinitary was not updated: ‬${tasks}‮ still ran after ‬${minutes}‮ minutes. Your work carries on, and Update now in the update panel updates without waiting.‬`;
-    }
-    return `Infinitary was not updated: ${tasks} still ran after ${minutes} minutes. Your work carries on, and Update now in the update panel updates without waiting.`;
-  }
-  function updateLetGoFeedUnnamed(input2) {
-    const minutes = input2.minutes;
-    switch (currentLanguage()) {
-      case "ar":
-        return `لم يُحدَّث Infinitary: كان عمل لا يزال يعمل بعد ${minutes} دقيقة. يستمر عملك، ويحدّث «التحديث الآن» في لوحة التحديث دون انتظار.`;
-      case "de":
-        return `Infinitary wurde nicht aktualisiert: Nach ${minutes} Minuten lief noch Arbeit. Deine Arbeit läuft weiter, und „Jetzt aktualisieren“ im Update-Bereich aktualisiert ohne zu warten.`;
-      case "es":
-        return `Infinitary no se actualizó: había trabajo en curso después de ${minutes} minutos. Tu trabajo continúa, y Actualizar ahora en el panel de actualización actualiza sin esperar.`;
-      case "fr":
-        return `Infinitary n’a pas été mis à jour : du travail tournait encore après ${minutes} minutes. Votre travail continue, et Mettre à jour maintenant dans le panneau de mise à jour met à jour sans attendre.`;
-      case "ja":
-        return `Infinitary はアップデートされませんでした。${minutes} 分たっても作業が実行中でした。作業はそのまま続きます。アップデートパネルの「今すぐアップデート」で、待たずにアップデートできます。`;
-      case "ko":
-        return `Infinitary는 업데이트되지 않았어요. ${minutes}분이 지나도 작업이 실행 중이었어요. 작업은 계속되고, 업데이트 패널의 지금 업데이트로 기다리지 않고 업데이트할 수 있어요.`;
-      case "pt-BR":
-        return `O Infinitary não foi atualizado: havia trabalho rodando depois de ${minutes} minutos. Seu trabalho continua, e Atualizar agora no painel de atualização atualiza sem esperar.`;
-      case "ru":
-        return `Обновление Infinitary не выполнено: спустя ${minutes} мин всё ещё шла работа. Ваша работа продолжается, а «Обновить сейчас» в панели обновления обновит приложение без ожидания.`;
-      case "vi":
-        return `Infinitary chưa được cập nhật: công việc vẫn đang chạy sau ${minutes} phút. Công việc của bạn vẫn tiếp tục, và nút Cập nhật ngay trong bảng cập nhật sẽ cập nhật mà không chờ.`;
-      case "zh-Hans":
-        return `Infinitary 没有更新：${minutes} 分钟后仍有工作在运行。你的工作会继续，更新面板里的“立即更新”可以不等待直接更新。`;
-      case "zh-Hant":
-        return `Infinitary 沒有更新：${minutes} 分鐘後仍有工作在執行。你的工作會繼續，更新面板裡的「立即更新」可以不等待直接更新。`;
-      case "en-XA":
-        return `[Îñƒîñîţáŕý ŵáš ñöţ ûþðáţéð: ŵöŕķ šţîļļ ŕáñ áƒţéŕ ${minutes} ɱîñûţéš. Ýöûŕ ŵöŕķ çáŕŕîéš öñ, áñð Ûþðáţé ñöŵ îñ ţĥé ûþðáţé þáñéļ ûþðáţéš ŵîţĥöûţ ŵáîţîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Infinitary was not updated: work still ran after ‬${minutes}‮ minutes. Your work carries on, and Update now in the update panel updates without waiting.‬`;
-    }
-    return `Infinitary was not updated: work still ran after ${minutes} minutes. Your work carries on, and Update now in the update panel updates without waiting.`;
-  }
-  function updateLetGoLimit(input2) {
-    const minutes = input2.minutes;
-    const tasks = input2.tasks;
-    switch (currentLanguage()) {
-      case "ar":
-        return `تُرك التحديث: كانت ${tasks} لا تزال تعمل بعد ${minutes} دقيقة، ويستمر عملك. يوقف «التحديث الآن» هذا العمل ويحدّث، ثم يستمر بعد إعادة التشغيل.`;
-      case "de":
-        return `Das Update wurde zurückgestellt: ${tasks} lief nach ${minutes} Minuten noch, und deine Arbeit läuft weiter. „Jetzt aktualisieren“ hält diese Arbeit an und aktualisiert; nach dem Neustart geht sie weiter.`;
-      case "es":
-        return `La actualización se dejó pasar: ${tasks} seguía ejecutándose después de ${minutes} minutos, y tu trabajo continúa. Actualizar ahora detiene ese trabajo y actualiza; continúa después del reinicio.`;
-      case "fr":
-        return `La mise à jour a été abandonnée : ${tasks} tournait encore après ${minutes} minutes, et votre travail continue. Mettre à jour maintenant arrête ce travail et met à jour ; il reprend après le redémarrage.`;
-      case "ja":
-        return `アップデートを見送りました。${minutes} 分たっても ${tasks} が実行中で、作業はそのまま続いています。「今すぐアップデート」はその作業を止めてアップデートし、作業は再起動後に続きます。`;
-      case "ko":
-        return `업데이트를 미뤘어요. ${minutes}분이 지나도 ${tasks}이 실행 중이었고, 작업은 계속되고 있어요. 지금 업데이트는 그 작업을 멈추고 업데이트하며, 작업은 다시 시작한 뒤에 이어져요.`;
-      case "pt-BR":
-        return `A atualização foi deixada de lado: ${tasks} ainda rodava depois de ${minutes} minutos, e seu trabalho continua. Atualizar agora para esse trabalho e atualiza; ele continua depois do reinício.`;
-      case "ru":
-        return `Обновление прервано: спустя ${minutes} мин всё ещё шла работа (${tasks}), и она продолжается. «Обновить сейчас» остановит эту работу и обновит приложение; после перезапуска работа продолжится.`;
-      case "vi":
-        return `Bản cập nhật đã được tạm gác: ${tasks} vẫn đang chạy sau ${minutes} phút, và công việc của bạn vẫn tiếp tục. Cập nhật ngay sẽ dừng công việc đó để cập nhật; công việc sẽ tiếp tục sau khi khởi động lại.`;
-      case "zh-Hans":
-        return `已放弃这次更新：${minutes} 分钟后 ${tasks} 仍在运行，你的工作会继续。“立即更新”会停下这些工作并更新，重启后工作会继续。`;
-      case "zh-Hant":
-        return `已放棄這次更新：${minutes} 分鐘後 ${tasks} 仍在執行，你的工作會繼續。「立即更新」會停下這些工作並更新，重新啟動後工作會繼續。`;
-      case "en-XA":
-        return `[Ţĥé ûþðáţé ŵáš ļéţ ĝö: ${tasks} šţîļļ ŕáñ áƒţéŕ ${minutes} ɱîñûţéš, áñð ýöûŕ ŵöŕķ çáŕŕîéš öñ. Ûþðáţé ñöŵ šţöþš ţĥáţ ŵöŕķ áñð ûþðáţéš; îţ çáŕŕîéš öñ áƒţéŕ ţĥé ŕéšţáŕţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The update was let go: ‬${tasks}‮ still ran after ‬${minutes}‮ minutes, and your work carries on. Update now stops that work and updates; it carries on after the restart.‬`;
-    }
-    return `The update was let go: ${tasks} still ran after ${minutes} minutes, and your work carries on. Update now stops that work and updates; it carries on after the restart.`;
-  }
-  function updateLetGoLimitUnnamed(input2) {
-    const minutes = input2.minutes;
-    switch (currentLanguage()) {
-      case "ar":
-        return `تُرك التحديث: كان عمل لا يزال يعمل بعد ${minutes} دقيقة، ويستمر. يوقف «التحديث الآن» هذا العمل ويحدّث، ثم يستمر بعد إعادة التشغيل.`;
-      case "de":
-        return `Das Update wurde zurückgestellt: Nach ${minutes} Minuten lief noch Arbeit, und sie läuft weiter. „Jetzt aktualisieren“ hält diese Arbeit an und aktualisiert; nach dem Neustart geht sie weiter.`;
-      case "es":
-        return `La actualización se dejó pasar: había trabajo en curso después de ${minutes} minutos, y continúa. Actualizar ahora detiene ese trabajo y actualiza; continúa después del reinicio.`;
-      case "fr":
-        return `La mise à jour a été abandonnée : du travail tournait encore après ${minutes} minutes, et il continue. Mettre à jour maintenant arrête ce travail et met à jour ; il reprend après le redémarrage.`;
-      case "ja":
-        return `アップデートを見送りました。${minutes} 分たっても作業が実行中で、そのまま続いています。「今すぐアップデート」はその作業を止めてアップデートし、作業は再起動後に続きます。`;
-      case "ko":
-        return `업데이트를 미뤘어요. ${minutes}분이 지나도 작업이 실행 중이었고, 계속되고 있어요. 지금 업데이트는 그 작업을 멈추고 업데이트하며, 작업은 다시 시작한 뒤에 이어져요.`;
-      case "pt-BR":
-        return `A atualização foi deixada de lado: havia trabalho rodando depois de ${minutes} minutos, e ele continua. Atualizar agora para esse trabalho e atualiza; ele continua depois do reinício.`;
-      case "ru":
-        return `Обновление прервано: спустя ${minutes} мин всё ещё шла работа, и она продолжается. «Обновить сейчас» остановит эту работу и обновит приложение; после перезапуска работа продолжится.`;
-      case "vi":
-        return `Bản cập nhật đã được tạm gác: công việc vẫn đang chạy sau ${minutes} phút và vẫn tiếp tục. Cập nhật ngay sẽ dừng công việc đó để cập nhật; công việc sẽ tiếp tục sau khi khởi động lại.`;
-      case "zh-Hans":
-        return `已放弃这次更新：${minutes} 分钟后仍有工作在运行，工作会继续。“立即更新”会停下这些工作并更新，重启后工作会继续。`;
-      case "zh-Hant":
-        return `已放棄這次更新：${minutes} 分鐘後仍有工作在執行，工作會繼續。「立即更新」會停下這些工作並更新，重新啟動後工作會繼續。`;
-      case "en-XA":
-        return `[Ţĥé ûþðáţé ŵáš ļéţ ĝö: ŵöŕķ šţîļļ ŕáñ áƒţéŕ ${minutes} ɱîñûţéš, áñð îţ çáŕŕîéš öñ. Ûþðáţé ñöŵ šţöþš ţĥáţ ŵöŕķ áñð ûþðáţéš; îţ çáŕŕîéš öñ áƒţéŕ ţĥé ŕéšţáŕţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The update was let go: work still ran after ‬${minutes}‮ minutes, and it carries on. Update now stops that work and updates; it carries on after the restart.‬`;
-    }
-    return `The update was let go: work still ran after ${minutes} minutes, and it carries on. Update now stops that work and updates; it carries on after the restart.`;
-  }
   function updateLinuxInstallerNeeds(input2) {
     const needs = input2.needs;
     switch (currentLanguage()) {
@@ -192521,68 +206188,690 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The system's installer stopped, so nothing changed. It could not install what this version needs: ${needs}.`;
   }
-  function updateNow() {
+  function updateNotFollowed() {
     switch (currentLanguage()) {
       case "ar":
-        return `التحديث الآن`;
+        return `لم يعد هذا التطبيق يتبع ذلك الإصدار، لذا لم يُثبَّت شيء.`;
       case "de":
-        return `Jetzt aktualisieren`;
+        return `Diese App folgt dieser Version nicht mehr, daher wurde nichts installiert.`;
       case "es":
-        return `Actualizar ahora`;
+        return `Esta app ya no sigue esa versión, así que no se instaló nada.`;
       case "fr":
-        return `Mettre à jour maintenant`;
+        return `Cette app ne suit plus cette version : rien n’a été installé.`;
       case "ja":
-        return `今すぐアップデート`;
+        return `このアプリはそのバージョンに追従しなくなったため、何もインストールされませんでした。`;
       case "ko":
-        return `지금 업데이트`;
+        return `이 앱은 더 이상 그 버전을 따르지 않아서 아무것도 설치하지 않았어요.`;
       case "pt-BR":
-        return `Atualizar agora`;
+        return `Este app não segue mais essa versão, então nada foi instalado.`;
       case "ru":
-        return `Обновить сейчас`;
+        return `Это приложение больше не следует за этой версией, поэтому ничего не установлено.`;
       case "vi":
-        return `Cập nhật ngay`;
+        return `Ứng dụng này không còn theo phiên bản đó nữa, nên không có gì được cài đặt.`;
       case "zh-Hans":
-        return `立即更新`;
+        return `此应用不再跟随该版本，所以没有安装任何内容。`;
       case "zh-Hant":
-        return `立即更新`;
+        return `此 App 不再跟隨該版本，所以沒有安裝任何內容。`;
       case "en-XA":
-        return `[Ûþðáţé ñöŵ ~~~~]`;
+        return `[Ţĥîš áþþ ñö ļöñĝéŕ ƒöļļöŵš ţĥáţ ṽéŕšîöñ, šö ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Update now‬`;
+        return `‮This app no longer follows that version, so nothing was installed.‬`;
     }
-    return `Update now`;
+    return `This app no longer follows that version, so nothing was installed.`;
+  }
+  function updateNotInstalled() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تثبيت التحديث، لذا لم يتغير شيء.`;
+      case "de":
+        return `Das Update konnte nicht installiert werden, daher hat sich nichts geändert.`;
+      case "es":
+        return `No se pudo instalar la actualización, así que no cambió nada.`;
+      case "fr":
+        return `La mise à jour n’a pas pu être installée : rien n’a changé.`;
+      case "ja":
+        return `アップデートをインストールできなかったため、何も変わっていません。`;
+      case "ko":
+        return `업데이트를 설치하지 못해 아무것도 바뀌지 않았어요.`;
+      case "pt-BR":
+        return `Não foi possível instalar a atualização, então nada mudou.`;
+      case "ru":
+        return `Не удалось установить обновление, поэтому ничего не изменилось.`;
+      case "vi":
+        return `Không cài được bản cập nhật, nên không có gì thay đổi.`;
+      case "zh-Hans":
+        return `无法安装更新，所以没有任何变化。`;
+      case "zh-Hant":
+        return `無法安裝更新，所以沒有任何變化。`;
+      case "en-XA":
+        return `[Ţĥé ûþðáţé çöûļð ñöţ ƀé îñšţáļļéð, šö ñöţĥîñĝ çĥáñĝéð. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The update could not be installed, so nothing changed.‬`;
+    }
+    return `The update could not be installed, so nothing changed.`;
+  }
+  function updatePasswordFreeAsk() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `من الآن، ثبّت التحديثات دون كلمة مرور`;
+      case "de":
+        return `Updates ab jetzt ohne Passwort installieren`;
+      case "es":
+        return `Desde ahora, instalar las actualizaciones sin contraseña`;
+      case "fr":
+        return `Désormais, installer les mises à jour sans mot de passe`;
+      case "ja":
+        return `今後、アップデートをパスワードなしでインストールする`;
+      case "ko":
+        return `이제부터 암호 없이 업데이트 설치`;
+      case "pt-BR":
+        return `A partir de agora, instalar atualizações sem senha`;
+      case "ru":
+        return `Отныне устанавливать обновления без пароля`;
+      case "vi":
+        return `Từ nay, cài đặt bản cập nhật không cần mật khẩu`;
+      case "zh-Hans":
+        return `从现在起，安装更新时不再需要密码`;
+      case "zh-Hant":
+        return `從現在起，安裝更新時不再需要密碼`;
+      case "en-XA":
+        return `[Ƒŕöɱ ñöŵ öñ, îñšţáļļ ûþðáţéš ŵîţĥ ñö þáššŵöŕð ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮From now on, install updates with no password‬`;
+    }
+    return `From now on, install updates with no password`;
+  }
+  function updatePasswordFreeAskHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تُطلب كلمة مرورك هذه المرة فقط. يسمح ذلك لهذا الحساب بتشغيل برنامج التحديث الخاص بـ Infinitary، الذي لا يثبّت إلا حزمة أحدث نشرتها Infinitary.`;
+      case "de":
+        return `Dein Passwort wird dieses eine Mal abgefragt. Danach darf dieses Konto Infinitarys eigenen Updater ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.`;
+      case "es":
+        return `Se pide tu contraseña esta única vez. Permite que esta cuenta ejecute el actualizador propio de Infinitary, que solo instala un paquete más nuevo publicado por Infinitary.`;
+      case "fr":
+        return `Votre mot de passe est demandé cette seule fois. Ce compte peut alors lancer le programme de mise à jour d’Infinitary, qui n’installe qu’un paquet plus récent publié par Infinitary.`;
+      case "ja":
+        return `パスワードを求めるのは今回だけです。このアカウントが Infinitary 自身のアップデーターを実行できるようになります。アップデーターはInfinitary が公開した、より新しいパッケージだけをインストールします。`;
+      case "ko":
+        return `암호는 이번 한 번만 물어봐요. 이 계정이 Infinitary 자체 업데이터를 실행할 수 있게 되며, 업데이터는 Infinitary가 공개한 더 새로운 패키지만 설치해요.`;
+      case "pt-BR":
+        return `Sua senha é pedida só desta vez. Isso permite que esta conta execute o atualizador do próprio Infinitary, que instala apenas um pacote mais novo publicado pelo Infinitary.`;
+      case "ru":
+        return `Пароль запрашивается только в этот раз. После этого учётная запись может запускать собственную программу обновления Infinitary, которая устанавливает только более новый пакет, опубликованный Infinitary.`;
+      case "vi":
+        return `Mật khẩu chỉ được hỏi lần này. Tài khoản này sẽ được chạy trình cập nhật riêng của Infinitary, vốn chỉ cài gói mới hơn do Infinitary công bố.`;
+      case "zh-Hans":
+        return `只在这一次需要你的密码。之后这个账户可以运行 Infinitary 自带的更新程序，它只会安装 Infinitary 发布的更新版本的包。`;
+      case "zh-Hant":
+        return `只有這一次需要你的密碼。之後這個帳號可以執行 Infinitary 自帶的更新程式，它只會安裝 Infinitary 發布的較新版本套件。`;
+      case "en-XA":
+        return `[Ýöûŕ þáššŵöŕð îš ášķéð ţĥîš öñçé. Îţ ļéţš ţĥîš áççöûñţ ŕûñ Îñƒîñîţáŕý'š öŵñ ûþðáţéŕ, ŵĥîçĥ îñšţáļļš öñļý á ñéŵéŕ þáçķáĝé Îñƒîñîţáŕý þûƀļîšĥéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your password is asked this once. It lets this account run Infinitary's own updater, which installs only a newer package Infinitary published.‬`;
+    }
+    return `Your password is asked this once. It lets this account run Infinitary's own updater, which installs only a newer package Infinitary published.`;
+  }
+  function updatePasswordFreeHelp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لتُثبَّت التحديثات دون كلمة مرور، شغّل هذا مرة واحدة. تُطلب كلمة مرورك هذه المرة فقط:`;
+      case "de":
+        return `Damit Updates ohne Passwort installiert werden, führe dies einmal aus. Es fragt dieses eine Mal nach deinem Passwort:`;
+      case "es":
+        return `Para que las actualizaciones se instalen sin contraseña, ejecuta esto una vez. Pide tu contraseña esta única vez:`;
+      case "fr":
+        return `Pour que les mises à jour s’installent sans mot de passe, exécutez ceci une fois. Votre mot de passe est demandé cette seule fois :`;
+      case "ja":
+        return `アップデートをパスワードなしでインストールするには、これを一度実行します。パスワードを求めるのは今回だけです:`;
+      case "ko":
+        return `업데이트를 암호 없이 설치하려면 이것을 한 번 실행하세요. 암호는 이번 한 번만 물어봐요:`;
+      case "pt-BR":
+        return `Para que as atualizações sejam instaladas sem senha, execute isto uma vez. Sua senha é pedida só desta vez:`;
+      case "ru":
+        return `Чтобы обновления устанавливались без пароля, выполните это один раз. Пароль запрашивается только в этот раз:`;
+      case "vi":
+        return `Để bản cập nhật được cài không cần mật khẩu, hãy chạy lệnh này một lần. Mật khẩu chỉ được hỏi lần này:`;
+      case "zh-Hans":
+        return `要让更新无需密码即可安装，请运行一次以下命令。只在这一次需要你的密码：`;
+      case "zh-Hant":
+        return `要讓更新無需密碼即可安裝，請執行一次以下命令。只有這一次需要你的密碼：`;
+      case "en-XA":
+        return `[Šö îţš ûþðáţéš îñšţáļļ ŵîţĥ ñö þáššŵöŕð, ŕûñ ţĥîš öñçé. Îţ ášķš ýöûŕ þáššŵöŕð ţĥîš öñçé: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮So its updates install with no password, run this once. It asks your password this once:‬`;
+    }
+    return `So its updates install with no password, run this once. It asks your password this once:`;
+  }
+  function updatePasswordFreeLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `على حاسوب بلا شاشة، شغّل هذا مرة واحدة لتحدّث دون كلمة مرور:`;
+      case "de":
+        return `Auf einem Computer ohne Bildschirm führe dies einmal aus, um ohne Passwort zu aktualisieren:`;
+      case "es":
+        return `En una computadora sin pantalla, ejecuta esto una vez para actualizar sin contraseña:`;
+      case "fr":
+        return `Sur un ordinateur sans écran, exécutez ceci une fois pour mettre à jour sans mot de passe :`;
+      case "ja":
+        return `画面のないコンピューターでは、これを一度実行するとパスワードなしでアップデートできます:`;
+      case "ko":
+        return `화면이 없는 컴퓨터에서는 이것을 한 번 실행하면 암호 없이 업데이트할 수 있어요:`;
+      case "pt-BR":
+        return `Em um computador sem tela, execute isto uma vez para atualizar sem senha:`;
+      case "ru":
+        return `На компьютере без экрана выполните это один раз, чтобы обновляться без пароля:`;
+      case "vi":
+        return `Trên máy tính không có màn hình, hãy chạy lệnh này một lần để cập nhật không cần mật khẩu:`;
+      case "zh-Hans":
+        return `在没有屏幕的电脑上，运行一次以下命令即可免密码更新：`;
+      case "zh-Hant":
+        return `在沒有螢幕的電腦上，執行一次以下命令即可免密碼更新：`;
+      case "en-XA":
+        return `[Öñ á çöɱþûţéŕ ŵîţĥ ñö šçŕééñ, ŕûñ ţĥîš öñçé ţö ûþðáţé ŵîţĥ ñö þáššŵöŕð: ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On a computer with no screen, run this once to update with no password:‬`;
+    }
+    return `On a computer with no screen, run this once to update with no password:`;
+  }
+  function updatePasswordFreeOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تُثبَّت التحديثات دون كلمة مرور. يستطيع هذا الحساب تشغيل برنامج التحديث الخاص بـ Infinitary، الذي لا يثبّت إلا حزمة أحدث نشرتها Infinitary.`;
+      case "de":
+        return `Updates werden ohne Passwort installiert. Dieses Konto darf Infinitarys eigenen Updater ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.`;
+      case "es":
+        return `Las actualizaciones se instalan sin contraseña. Esta cuenta puede ejecutar el actualizador propio de Infinitary, que solo instala un paquete más nuevo publicado por Infinitary.`;
+      case "fr":
+        return `Les mises à jour s’installent sans mot de passe. Ce compte peut lancer le programme de mise à jour d’Infinitary, qui n’installe qu’un paquet plus récent publié par Infinitary.`;
+      case "ja":
+        return `アップデートはパスワードなしでインストールされます。このアカウントは Infinitary 自身のアップデーターを実行でき、アップデーターはInfinitary が公開した、より新しいパッケージだけをインストールします。`;
+      case "ko":
+        return `업데이트를 암호 없이 설치해요. 이 계정은 Infinitary 자체 업데이터를 실행할 수 있고, 업데이터는 Infinitary가 공개한 더 새로운 패키지만 설치해요.`;
+      case "pt-BR":
+        return `As atualizações são instaladas sem senha. Esta conta pode executar o atualizador do próprio Infinitary, que instala apenas um pacote mais novo publicado pelo Infinitary.`;
+      case "ru":
+        return `Обновления устанавливаются без пароля. Эта учётная запись может запускать собственную программу обновления Infinitary, которая устанавливает только более новый пакет, опубликованный Infinitary.`;
+      case "vi":
+        return `Bản cập nhật được cài không cần mật khẩu. Tài khoản này được chạy trình cập nhật riêng của Infinitary, vốn chỉ cài gói mới hơn do Infinitary công bố.`;
+      case "zh-Hans":
+        return `更新安装时无需密码。这个账户可以运行 Infinitary 自带的更新程序，它只会安装 Infinitary 发布的更新版本的包。`;
+      case "zh-Hant":
+        return `更新安裝時無需密碼。這個帳號可以執行 Infinitary 自帶的更新程式，它只會安裝 Infinitary 發布的較新版本套件。`;
+      case "en-XA":
+        return `[Ûþðáţéš îñšţáļļ ŵîţĥ ñö þáššŵöŕð. Ţĥîš áççöûñţ ɱáý ŕûñ Îñƒîñîţáŕý'š öŵñ ûþðáţéŕ, ŵĥîçĥ îñšţáļļš öñļý á ñéŵéŕ þáçķáĝé Îñƒîñîţáŕý þûƀļîšĥéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Updates install with no password. This account may run Infinitary's own updater, which installs only a newer package Infinitary published.‬`;
+    }
+    return `Updates install with no password. This account may run Infinitary's own updater, which installs only a newer package Infinitary published.`;
+  }
+  function updatePasswordFreeTurnOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف`;
+      case "de":
+        return `Ausschalten`;
+      case "es":
+        return `Desactivar`;
+      case "fr":
+        return `Désactiver`;
+      case "ja":
+        return `オフにする`;
+      case "ko":
+        return `끄기`;
+      case "pt-BR":
+        return `Desativar`;
+      case "ru":
+        return `Выключить`;
+      case "vi":
+        return `Tắt`;
+      case "zh-Hans":
+        return `关闭`;
+      case "zh-Hant":
+        return `關閉`;
+      case "en-XA":
+        return `[Ţûŕñ öƒƒ ~~~]`;
+      case "ar-XB":
+        return `‮Turn off‬`;
+    }
+    return `Turn off`;
+  }
+  function updateRootAllowFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Infinitary تشغيل التحديثات دون كلمة مرور، لذا لم يُثبَّت شيء.`;
+      case "de":
+        return `Infinitary konnte Updates ohne Passwort nicht einschalten, daher wurde nichts installiert.`;
+      case "es":
+        return `Infinitary no pudo activar las actualizaciones sin contraseña, así que no se instaló nada.`;
+      case "fr":
+        return `Infinitary n’a pas pu activer les mises à jour sans mot de passe ; rien n’a donc été installé.`;
+      case "ja":
+        return `パスワードなしのアップデートをオンにできなかったため、何もインストールしませんでした。`;
+      case "ko":
+        return `암호 없는 업데이트를 켜지 못해서 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `O Infinitary não conseguiu ativar as atualizações sem senha, então nada foi instalado.`;
+      case "ru":
+        return `Infinitary не удалось включить обновления без пароля, поэтому ничего не установлено.`;
+      case "vi":
+        return `Infinitary không bật được cập nhật không cần mật khẩu, nên chưa có gì được cài đặt.`;
+      case "zh-Hans":
+        return `Infinitary 未能开启免密码更新，因此未安装任何内容。`;
+      case "zh-Hant":
+        return `Infinitary 無法開啟免密碼更新，因此未安裝任何內容。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çöûļð ñöţ ţûŕñ öñ ûþðáţéš ŵîţĥ ñö þáššŵöŕð, šö ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary could not turn on updates with no password, so nothing was installed.‬`;
+    }
+    return `Infinitary could not turn on updates with no password, so nothing was installed.`;
+  }
+  function updateRootAsksAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب هذا الحاسوب كلمة مرورك للتحديثات مرة أخرى، لذا لم يُثبَّت شيء. ثبّت مرة أخرى لتُسأل عنها.`;
+      case "de":
+        return `Dieser Computer fragt bei Updates wieder nach deinem Passwort, daher wurde nichts installiert. Installiere erneut, um gefragt zu werden.`;
+      case "es":
+        return `Esta computadora vuelve a pedir tu contraseña para las actualizaciones, así que no se instaló nada. Instala de nuevo para que te la pida.`;
+      case "fr":
+        return `Cet ordinateur demande de nouveau votre mot de passe pour les mises à jour ; rien n’a donc été installé. Installez de nouveau pour qu’il vous soit demandé.`;
+      case "ja":
+        return `このコンピューターはアップデートに再びパスワードを求めるようになったため、何もインストールしませんでした。もう一度インストールするとパスワードを求められます。`;
+      case "ko":
+        return `이 컴퓨터가 업데이트할 때 다시 암호를 요청해서 아무것도 설치하지 않았어요. 다시 설치하면 암호를 물어봐요.`;
+      case "pt-BR":
+        return `Este computador voltou a pedir sua senha para as atualizações, então nada foi instalado. Instale de novo para que ela seja pedida.`;
+      case "ru":
+        return `Этот компьютер снова запрашивает пароль для обновлений, поэтому ничего не установлено. Установите ещё раз, чтобы ввести пароль.`;
+      case "vi":
+        return `Máy tính này lại yêu cầu mật khẩu khi cập nhật, nên chưa có gì được cài đặt. Hãy cài đặt lại để được hỏi mật khẩu.`;
+      case "zh-Hans":
+        return `这台电脑更新时又需要你的密码了，因此未安装任何内容。再次安装即可输入密码。`;
+      case "zh-Hant":
+        return `這台電腦更新時又需要你的密碼了，因此未安裝任何內容。再次安裝即可輸入密碼。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ášķš ƒöŕ ýöûŕ þáššŵöŕð ƒöŕ ûþðáţéš áĝáîñ, šö ñöţĥîñĝ ŵáš îñšţáļļéð. Îñšţáļļ áĝáîñ ţö ƀé ášķéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer asks for your password for updates again, so nothing was installed. Install again to be asked.‬`;
+    }
+    return `This computer asks for your password for updates again, so nothing was installed. Install again to be asked.`;
+  }
+  function updateRootForeignRule() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توجد قاعدة sudo أخرى بالاسم الذي يعطيه Infinitary لقاعدته، لذا تركها Infinitary كما هي ولم يُثبَّت شيء.`;
+      case "de":
+        return `Eine andere sudo-Regel trägt schon den Namen, den Infinitary seiner eigenen gibt. Infinitary hat sie gelassen, wie sie ist, und nichts installiert.`;
+      case "es":
+        return `Otra regla de sudo ya tiene el nombre que Infinitary da a la suya, así que Infinitary la dejó como está y no instaló nada.`;
+      case "fr":
+        return `Une autre règle sudo porte déjà le nom qu’Infinitary donne à la sienne ; Infinitary l’a laissée telle quelle et n’a rien installé.`;
+      case "ja":
+        return `Infinitary が自分のルールに付ける名前の sudo ルールがすでにあるため、そのままにして何もインストールしませんでした。`;
+      case "ko":
+        return `Infinitary가 자기 규칙에 붙이는 이름의 sudo 규칙이 이미 있어서, 그대로 두고 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `Outra regra do sudo já tem o nome que o Infinitary dá à sua, então o Infinitary a deixou como está e nada foi instalado.`;
+      case "ru":
+        return `Правило sudo с именем, которое Infinitary даёт своему, уже есть, поэтому Infinitary оставило его как есть и ничего не установило.`;
+      case "vi":
+        return `Đã có một quy tắc sudo khác mang tên mà Infinitary đặt cho quy tắc của mình, nên Infinitary giữ nguyên nó và chưa cài đặt gì.`;
+      case "zh-Hans":
+        return `已有一条 sudo 规则使用了 Infinitary 给自己规则起的名字，Infinitary 未改动它，也未安装任何内容。`;
+      case "zh-Hant":
+        return `已有一條 sudo 規則使用了 Infinitary 為自己規則取的名稱，Infinitary 未改動它，也未安裝任何內容。`;
+      case "en-XA":
+        return `[Åñöţĥéŕ šûðö ŕûļé áļŕéáðý ĥáš ţĥé ñáɱé Îñƒîñîţáŕý ĝîṽéš îţš öŵñ, šö Îñƒîñîţáŕý ļéƒţ îţ áš îţ îš áñð ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Another sudo rule already has the name Infinitary gives its own, so Infinitary left it as it is and nothing was installed.‬`;
+    }
+    return `Another sudo rule already has the name Infinitary gives its own, so Infinitary left it as it is and nothing was installed.`;
+  }
+  function updateRootNoBuild() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يذكر مصدر الإصدارات أي حزمة يستطيع هذا الحاسوب تثبيتها، لذا لم يُثبَّت شيء.`;
+      case "de":
+        return `Die Release-Quelle nennt kein Paket, das dieser Computer installieren kann, daher wurde nichts installiert.`;
+      case "es":
+        return `La fuente de versiones no indica ningún paquete que esta computadora pueda instalar, así que no se instaló nada.`;
+      case "fr":
+        return `La source des versions n’indique aucun paquet que cet ordinateur peut installer ; rien n’a donc été installé.`;
+      case "ja":
+        return `リリース元に、このコンピューターでインストールできるパッケージがないため、何もインストールしませんでした。`;
+      case "ko":
+        return `릴리스 출처에 이 컴퓨터가 설치할 수 있는 패키지가 없어서 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `A fonte de versões não indica nenhum pacote que este computador possa instalar, então nada foi instalado.`;
+      case "ru":
+        return `Источник выпусков не называет пакета, который можно установить на этот компьютер, поэтому ничего не установлено.`;
+      case "vi":
+        return `Nguồn phát hành không có gói nào máy tính này cài được, nên chưa có gì được cài đặt.`;
+      case "zh-Hans":
+        return `发布源中没有这台电脑能安装的包，因此未安装任何内容。`;
+      case "zh-Hant":
+        return `發布來源中沒有這台電腦能安裝的套件，因此未安裝任何內容。`;
+      case "en-XA":
+        return `[Ţĥé ŕéļéášé šöûŕçé ñáɱéš ñö þáçķáĝé ţĥîš çöɱþûţéŕ çáñ îñšţáļļ, šö ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The release source names no package this computer can install, so nothing was installed.‬`;
+    }
+    return `The release source names no package this computer can install, so nothing was installed.`;
+  }
+  function updateRootNoPrompt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على هذا الحاسوب أن يطلب كلمة مرورك، لذا لم يُثبَّت شيء.`;
+      case "de":
+        return `Dieser Computer konnte nicht nach deinem Passwort fragen, daher wurde nichts installiert.`;
+      case "es":
+        return `Esta computadora no pudo pedir tu contraseña, así que no se instaló nada.`;
+      case "fr":
+        return `Cet ordinateur n’a pas pu demander votre mot de passe ; rien n’a donc été installé.`;
+      case "ja":
+        return `このコンピューターはパスワードを求められなかったため、何もインストールしませんでした。`;
+      case "ko":
+        return `이 컴퓨터가 암호를 요청하지 못해서 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `Este computador não conseguiu pedir sua senha, então nada foi instalado.`;
+      case "ru":
+        return `Этот компьютер не смог запросить пароль, поэтому ничего не установлено.`;
+      case "vi":
+        return `Máy tính này không hỏi được mật khẩu, nên chưa có gì được cài đặt.`;
+      case "zh-Hans":
+        return `这台电脑无法请求你的密码，因此未安装任何内容。`;
+      case "zh-Hant":
+        return `這台電腦無法要求你的密碼，因此未安裝任何內容。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çöûļð ñöţ ášķ ƒöŕ ýöûŕ þáššŵöŕð, šö ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer could not ask for your password, so nothing was installed.‬`;
+    }
+    return `This computer could not ask for your password, so nothing was installed.`;
+  }
+  function updateRootNoSudo() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد sudo على هذا الحاسوب، لذا تظل التحديثات تطلب كلمة مرورك. لم يُثبَّت شيء.`;
+      case "de":
+        return `Dieser Computer hat kein sudo, daher fragen Updates weiter nach deinem Passwort. Es wurde nichts installiert.`;
+      case "es":
+        return `Esta computadora no tiene sudo, así que las actualizaciones siguen pidiendo tu contraseña. No se instaló nada.`;
+      case "fr":
+        return `Cet ordinateur n’a pas sudo : les mises à jour continuent de demander votre mot de passe. Rien n’a été installé.`;
+      case "ja":
+        return `このコンピューターには sudo がないため、アップデートでは引き続きパスワードを求めます。何もインストールしませんでした。`;
+      case "ko":
+        return `이 컴퓨터에는 sudo가 없어서 업데이트할 때 계속 암호를 요청해요. 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `Este computador não tem sudo, então as atualizações continuam pedindo sua senha. Nada foi instalado.`;
+      case "ru":
+        return `На этом компьютере нет sudo, поэтому обновления по-прежнему запрашивают пароль. Ничего не установлено.`;
+      case "vi":
+        return `Máy tính này không có sudo, nên các bản cập nhật vẫn yêu cầu mật khẩu. Chưa có gì được cài đặt.`;
+      case "zh-Hans":
+        return `这台电脑没有 sudo，因此更新仍需要你的密码。未安装任何内容。`;
+      case "zh-Hant":
+        return `這台電腦沒有 sudo，因此更新仍需要你的密碼。未安裝任何內容。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ĥáš ñö šûðö, šö ûþðáţéš ķééþ ášķîñĝ ƒöŕ ýöûŕ þáššŵöŕð. Ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer has no sudo, so updates keep asking for your password. Nothing was installed.‬`;
+    }
+    return `This computer has no sudo, so updates keep asking for your password. Nothing was installed.`;
+  }
+  function updateRootNothingNewer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا ينشر مصدر الإصدارات شيئًا أحدث على هذه القناة الآن، لذا لم يُثبَّت شيء.`;
+      case "de":
+        return `Die Release-Quelle veröffentlicht auf diesem Kanal gerade nichts Neueres, daher wurde nichts installiert.`;
+      case "es":
+        return `La fuente de versiones no publica nada más nuevo en este canal ahora, así que no se instaló nada.`;
+      case "fr":
+        return `La source des versions ne publie rien de plus récent sur ce canal pour l’instant ; rien n’a donc été installé.`;
+      case "ja":
+        return `このチャンネルでは今、リリース元に新しいものがないため、何もインストールしませんでした。`;
+      case "ko":
+        return `지금 이 채널의 릴리스 출처에 더 새로운 버전이 없어서 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `A fonte de versões não publica nada mais novo neste canal agora, então nada foi instalado.`;
+      case "ru":
+        return `Сейчас в этом канале источник выпусков не публикует ничего новее, поэтому ничего не установлено.`;
+      case "vi":
+        return `Hiện nguồn phát hành không có bản nào mới hơn trên kênh này, nên chưa có gì được cài đặt.`;
+      case "zh-Hans":
+        return `目前发布源在此频道上没有更新的版本，因此未安装任何内容。`;
+      case "zh-Hant":
+        return `目前發布來源在此頻道上沒有更新的版本，因此未安裝任何內容。`;
+      case "en-XA":
+        return `[Ţĥé ŕéļéášé šöûŕçé þûƀļîšĥéš ñöţĥîñĝ ñéŵéŕ öñ ţĥîš çĥáññéļ ñöŵ, šö ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The release source publishes nothing newer on this channel now, so nothing was installed.‬`;
+    }
+    return `The release source publishes nothing newer on this channel now, so nothing was installed.`;
+  }
+  function updateRootPromptClosed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُغلقت نافذة كلمة المرور، لذا لم يُثبَّت شيء.`;
+      case "de":
+        return `Die Passwortabfrage wurde geschlossen, daher wurde nichts installiert.`;
+      case "es":
+        return `Se cerró la solicitud de contraseña, así que no se instaló nada.`;
+      case "fr":
+        return `La demande de mot de passe a été fermée ; rien n’a donc été installé.`;
+      case "ja":
+        return `パスワードの入力画面が閉じられたため、何もインストールしませんでした。`;
+      case "ko":
+        return `암호 요청 창이 닫혀서 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `O pedido de senha foi fechado, então nada foi instalado.`;
+      case "ru":
+        return `Окно ввода пароля закрыли, поэтому ничего не установлено.`;
+      case "vi":
+        return `Hộp nhập mật khẩu đã bị đóng, nên chưa có gì được cài đặt.`;
+      case "zh-Hans":
+        return `密码提示已关闭，因此未安装任何内容。`;
+      case "zh-Hant":
+        return `密碼提示已關閉，因此未安裝任何內容。`;
+      case "en-XA":
+        return `[Ţĥé þáššŵöŕð þŕöɱþţ ŵáš çļöšéð, šö ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The password prompt was closed, so nothing was installed.‬`;
+    }
+    return `The password prompt was closed, so nothing was installed.`;
+  }
+  function updateRootRuleRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض sudo على هذا الحاسوب القاعدة، لذا تظل التحديثات تطلب كلمة مرورك. لم يُثبَّت شيء.`;
+      case "de":
+        return `sudo auf diesem Computer hat die Regel abgelehnt, daher fragen Updates weiter nach deinem Passwort. Es wurde nichts installiert.`;
+      case "es":
+        return `El sudo de esta computadora rechazó la regla, así que las actualizaciones siguen pidiendo tu contraseña. No se instaló nada.`;
+      case "fr":
+        return `Le sudo de cet ordinateur a refusé la règle : les mises à jour continuent de demander votre mot de passe. Rien n’a été installé.`;
+      case "ja":
+        return `このコンピューターの sudo がルールを受け付けなかったため、アップデートでは引き続きパスワードを求めます。何もインストールしませんでした。`;
+      case "ko":
+        return `이 컴퓨터의 sudo가 규칙을 거부해서 업데이트할 때 계속 암호를 요청해요. 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `O sudo deste computador recusou a regra, então as atualizações continuam pedindo sua senha. Nada foi instalado.`;
+      case "ru":
+        return `sudo на этом компьютере отклонил правило, поэтому обновления по-прежнему запрашивают пароль. Ничего не установлено.`;
+      case "vi":
+        return `sudo của máy tính này đã từ chối quy tắc, nên các bản cập nhật vẫn yêu cầu mật khẩu. Chưa có gì được cài đặt.`;
+      case "zh-Hans":
+        return `这台电脑的 sudo 拒绝了该规则，因此更新仍需要你的密码。未安装任何内容。`;
+      case "zh-Hant":
+        return `這台電腦的 sudo 拒絕了該規則，因此更新仍需要你的密碼。未安裝任何內容。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ'š šûðö ŕéƒûšéð ţĥé ŕûļé, šö ûþðáţéš ķééþ ášķîñĝ ƒöŕ ýöûŕ þáššŵöŕð. Ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer's sudo refused the rule, so updates keep asking for your password. Nothing was installed.‬`;
+    }
+    return `This computer's sudo refused the rule, so updates keep asking for your password. Nothing was installed.`;
+  }
+  function updateRootSourceUnreadable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على برنامج التحديث في Infinitary قراءة مصدر الإصدارات. تحقّق من اتصالك وحاول مرة أخرى.`;
+      case "de":
+        return `Infinitarys Updater konnte die Release-Quelle nicht lesen. Prüfe deine Verbindung und versuche es erneut.`;
+      case "es":
+        return `El actualizador de Infinitary no pudo leer la fuente de versiones. Revisa tu conexión e inténtalo de nuevo.`;
+      case "fr":
+        return `Le programme de mise à jour d’Infinitary n’a pas pu lire la source des versions. Vérifiez votre connexion et réessayez.`;
+      case "ja":
+        return `Infinitary のアップデーターがリリース元を読めませんでした。接続を確認して、もう一度お試しください。`;
+      case "ko":
+        return `Infinitary 업데이터가 릴리스 출처를 읽지 못했어요. 연결을 확인하고 다시 시도하세요.`;
+      case "pt-BR":
+        return `O atualizador do Infinitary não conseguiu ler a fonte de versões. Verifique sua conexão e tente de novo.`;
+      case "ru":
+        return `Программа обновления Infinitary не смогла прочитать источник выпусков. Проверьте подключение и попробуйте снова.`;
+      case "vi":
+        return `Trình cập nhật của Infinitary không đọc được nguồn phát hành. Hãy kiểm tra kết nối rồi thử lại.`;
+      case "zh-Hans":
+        return `Infinitary 的更新程序无法读取发布源。请检查网络连接后重试。`;
+      case "zh-Hant":
+        return `Infinitary 的更新程式無法讀取發布來源。請檢查網路連線後再試一次。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý'š ûþðáţéŕ çöûļð ñöţ ŕéáð ţĥé ŕéļéášé šöûŕçé. Çĥéçķ ýöûŕ çöññéçţîöñ áñð ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary's updater could not read the release source. Check your connection and try again.‬`;
+    }
+    return `Infinitary's updater could not read the release source. Check your connection and try again.`;
+  }
+  function updateRootStopped(input2) {
+    const said = input2.said;
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقّف التحديث، لذا لم يتغيّر شيء. قال: ${said}`;
+      case "de":
+        return `Das Update hat angehalten, daher hat sich nichts geändert. Es meldete: ${said}`;
+      case "es":
+        return `La actualización se detuvo, así que nada cambió. Dijo: ${said}`;
+      case "fr":
+        return `La mise à jour s’est arrêtée ; rien n’a donc changé. Elle a indiqué : ${said}`;
+      case "ja":
+        return `アップデートが止まったため、何も変わっていません。メッセージ: ${said}`;
+      case "ko":
+        return `업데이트가 멈춰서 아무것도 바뀌지 않았어요. 메시지: ${said}`;
+      case "pt-BR":
+        return `A atualização parou, então nada mudou. Ela disse: ${said}`;
+      case "ru":
+        return `Обновление остановилось, поэтому ничего не изменилось. Сообщение: ${said}`;
+      case "vi":
+        return `Bản cập nhật đã dừng, nên không có gì thay đổi. Thông báo: ${said}`;
+      case "zh-Hans":
+        return `更新已停止，因此没有任何改变。它的信息：${said}`;
+      case "zh-Hant":
+        return `更新已停止，因此沒有任何改變。它的訊息：${said}`;
+      case "en-XA":
+        return `[Ţĥé ûþðáţé šţöþþéð, šö ñöţĥîñĝ çĥáñĝéð. Îţ šáîð: ${said} ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The update stopped, so nothing changed. It said: ‬${said}`;
+    }
+    return `The update stopped, so nothing changed. It said: ${said}`;
+  }
+  function updateRootStoppedSilent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقّف التحديث، لذا لم يتغيّر شيء.`;
+      case "de":
+        return `Das Update hat angehalten, daher hat sich nichts geändert.`;
+      case "es":
+        return `La actualización se detuvo, así que nada cambió.`;
+      case "fr":
+        return `La mise à jour s’est arrêtée ; rien n’a donc changé.`;
+      case "ja":
+        return `アップデートが止まったため、何も変わっていません。`;
+      case "ko":
+        return `업데이트가 멈춰서 아무것도 바뀌지 않았어요.`;
+      case "pt-BR":
+        return `A atualização parou, então nada mudou.`;
+      case "ru":
+        return `Обновление остановилось, поэтому ничего не изменилось.`;
+      case "vi":
+        return `Bản cập nhật đã dừng, nên không có gì thay đổi.`;
+      case "zh-Hans":
+        return `更新已停止，因此没有任何改变。`;
+      case "zh-Hant":
+        return `更新已停止，因此沒有任何改變。`;
+      case "en-XA":
+        return `[Ţĥé ûþðáţé šţöþþéð, šö ñöţĥîñĝ çĥáñĝéð. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The update stopped, so nothing changed.‬`;
+    }
+    return `The update stopped, so nothing changed.`;
+  }
+  function updateRootTurnOffFailed(input2) {
+    const command = input2.command;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Infinitary إيقاف التحديثات دون كلمة مرور. شغّل هذا في الطرفية لإيقافها: ${command}`;
+      case "de":
+        return `Infinitary konnte Updates ohne Passwort nicht ausschalten. Führe dies in einem Terminal aus, um sie auszuschalten: ${command}`;
+      case "es":
+        return `Infinitary no pudo desactivar las actualizaciones sin contraseña. Ejecuta esto en una terminal para desactivarlas: ${command}`;
+      case "fr":
+        return `Infinitary n’a pas pu désactiver les mises à jour sans mot de passe. Exécutez ceci dans un terminal pour les désactiver : ${command}`;
+      case "ja":
+        return `パスワードなしのアップデートをオフにできませんでした。ターミナルでこれを実行してオフにしてください: ${command}`;
+      case "ko":
+        return `암호 없는 업데이트를 끄지 못했어요. 끄려면 터미널에서 이것을 실행하세요: ${command}`;
+      case "pt-BR":
+        return `O Infinitary não conseguiu desativar as atualizações sem senha. Execute isto em um terminal para desativá-las: ${command}`;
+      case "ru":
+        return `Infinitary не удалось выключить обновления без пароля. Чтобы выключить их, выполните в терминале: ${command}`;
+      case "vi":
+        return `Infinitary không tắt được cập nhật không cần mật khẩu. Hãy chạy lệnh này trong terminal để tắt: ${command}`;
+      case "zh-Hans":
+        return `Infinitary 未能关闭免密码更新。请在终端中运行以下命令将其关闭：${command}`;
+      case "zh-Hant":
+        return `Infinitary 無法關閉免密碼更新。請在終端機中執行以下命令將其關閉：${command}`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çöûļð ñöţ ţûŕñ öƒƒ ûþðáţéš ŵîţĥ ñö þáššŵöŕð. Ŕûñ ţĥîš îñ á ţéŕɱîñáļ ţö ţûŕñ îţ öƒƒ: ${command} ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary could not turn off updates with no password. Run this in a terminal to turn it off: ‬${command}`;
+    }
+    return `Infinitary could not turn off updates with no password. Run this in a terminal to turn it off: ${command}`;
   }
   function updateSavingUntil(input2) {
     const time2 = input2.time;
     switch (currentLanguage()) {
       case "ar":
-        return `إن بقي عمل يعمل عند ${time2}، يُترك التحديث وينتظرك.`;
+        return `إن بقي عمل يعمل عند ${time2}، يُوقَف حينها ويُكمل بعد التحديث.`;
       case "de":
-        return `Läuft um ${time2} noch Arbeit, wird das Update zurückgestellt und wartet auf dich.`;
+        return `Läuft um ${time2} noch Arbeit, wird sie dann gestoppt und nach dem Update fortgesetzt.`;
       case "es":
-        return `Si a las ${time2} sigue habiendo trabajo en curso, la actualización se deja pasar y te espera.`;
+        return `Si a las ${time2} sigue habiendo trabajo en curso, se detiene entonces y continúa después de la actualización.`;
       case "fr":
-        return `Si du travail tourne encore à ${time2}, la mise à jour est abandonnée et vous attend.`;
+        return `Si du travail tourne encore à ${time2}, il est alors arrêté et reprend après la mise à jour.`;
       case "ja":
-        return `${time2} になっても作業が実行中なら、アップデートは見送られ、あなたの操作を待ちます。`;
+        return `${time2} になっても作業が実行中なら、その時点で止められ、アップデート後に続きます。`;
       case "ko":
-        return `${time2}에도 작업이 실행 중이면 업데이트는 미뤄지고 당신을 기다려요.`;
+        return `${time2}에도 작업이 실행 중이면 그때 멈추고 업데이트 후에 이어서 진행돼요.`;
       case "pt-BR":
-        return `Se ainda houver trabalho rodando às ${time2}, a atualização é deixada de lado e espera por você.`;
+        return `Se ainda houver trabalho rodando às ${time2}, ele é interrompido e continua depois da atualização.`;
       case "ru":
-        return `Если в ${time2} работа ещё будет идти, обновление прервётся и будет ждать вас.`;
+        return `Если в ${time2} работа ещё будет идти, она будет остановлена и продолжится после обновления.`;
       case "vi":
-        return `Nếu công việc vẫn đang chạy lúc ${time2}, bản cập nhật sẽ được tạm gác và chờ bạn.`;
+        return `Nếu công việc vẫn đang chạy lúc ${time2}, nó sẽ được dừng lúc đó và tiếp tục sau bản cập nhật.`;
       case "zh-Hans":
-        return `如果到 ${time2} 仍有工作在运行，这次更新会被放弃，等你再选择。`;
+        return `如果到 ${time2} 仍有工作在运行，届时会停下，并在更新后继续。`;
       case "zh-Hant":
-        return `如果到 ${time2} 仍有工作在執行，這次更新會被放棄，等你再選擇。`;
+        return `如果到 ${time2} 仍有工作在執行，屆時會停下，並在更新後繼續。`;
       case "en-XA":
-        return `[Îƒ ŵöŕķ šţîļļ ŕûñš áţ ${time2}, ţĥé ûþðáţé îš ļéţ ĝö áñð ŵáîţš ƒöŕ ýöû. ~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îƒ ŵöŕķ šţîļļ ŕûñš áţ ${time2}, îţ îš šţöþþéð ţĥéñ áñð çáŕŕîéš öñ áƒţéŕ ţĥé ûþðáţé. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮If work still runs at ‬${time2}‮, the update is let go and waits for you.‬`;
+        return `‮If work still runs at ‬${time2}‮, it is stopped then and carries on after the update.‬`;
     }
-    return `If work still runs at ${time2}, the update is let go and waits for you.`;
+    return `If work still runs at ${time2}, it is stopped then and carries on after the update.`;
   }
   function updateSourceAhead(input2) {
     const branch = input2.branch;
@@ -193157,6 +207446,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Up to date with ‬${branch}‮.‬`;
     }
     return `Up to date with ${branch}.`;
+  }
+  function updateStartReturned(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `عادت إلى قائمة الانتظار - يجب تحديث Infinitary على ${name} قبل أن تبدأ؛ وستبدأ من تلقاء نفسها حين يُحدَّث`;
+      case "de":
+        return `zurück in die Warteschlange - Infinitary auf ${name} muss aktualisiert werden, bevor sie starten kann; sie startet von selbst, sobald es aktualisiert ist`;
+      case "es":
+        return `volvió a la cola: Infinitary en ${name} debe actualizarse antes de que pueda empezar; empieza por sí sola cuando se actualice`;
+      case "fr":
+        return `remise dans la file - Infinitary sur ${name} doit être mis à jour avant qu’elle puisse démarrer ; elle démarre d’elle-même dès qu’il l’est`;
+      case "ja":
+        return `キューに戻りました - 開始する前に ${name} の Infinitary をアップデートする必要があります。アップデートされると自動で開始します`;
+      case "ko":
+        return `대기열로 돌아갔어요 - 시작하기 전에 ${name}의 Infinitary를 업데이트해야 해요. 업데이트되면 알아서 시작해요`;
+      case "pt-BR":
+        return `voltou para a fila - o Infinitary em ${name} precisa ser atualizado antes que ela possa começar; ela começa sozinha assim que ele for atualizado`;
+      case "ru":
+        return `вернулась в очередь — Infinitary на ${name} нужно обновить, прежде чем она сможет начаться; она начнётся сама, как только он обновится`;
+      case "vi":
+        return `đã trở lại hàng đợi - cần cập nhật Infinitary trên ${name} trước khi tác vụ có thể bắt đầu; tác vụ tự bắt đầu khi đã cập nhật`;
+      case "zh-Hans":
+        return `已回到队列 - ${name} 上的 Infinitary 需要先更新才能开始；更新后它会自己开始`;
+      case "zh-Hant":
+        return `已回到佇列 - ${name} 上的 Infinitary 需要先更新才能開始；更新後它會自動開始`;
+      case "en-XA":
+        return `[ŕéţûŕñéð ţö ţĥé ǫûéûé - Îñƒîñîţáŕý öñ ${name} ɱûšţ ƀé ûþðáţéð ƀéƒöŕé îţ çáñ šţáŕţ; îţ šţáŕţš ƀý îţšéļƒ öñçé îţ îš ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮returned to the queue - Infinitary on ‬${name}‮ must be updated before it can start; it starts by itself once it is‬`;
+    }
+    return `returned to the queue - Infinitary on ${name} must be updated before it can start; it starts by itself once it is`;
+  }
+  function updateStartWaits(input2) {
+    const handle = input2.handle;
+    const here = input2.here;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تنتظر ${handle} تحديث Infinitary على ${name}. ستبدأ من تلقاء نفسها حين يُحدَّث، ولن تعمل على ${here} بدلًا من ذلك أبدًا.`;
+      case "de":
+        return `${handle} wartet darauf, dass Infinitary auf ${name} aktualisiert wird. Sie startet von selbst, sobald es aktualisiert ist, und läuft nie stattdessen auf ${here}.`;
+      case "es":
+        return `${handle} espera a que Infinitary en ${name} se actualice. Empieza por sí sola cuando se actualice y nunca se ejecuta en ${here} en su lugar.`;
+      case "fr":
+        return `${handle} attend que Infinitary sur ${name} soit mis à jour. Elle démarre d’elle-même dès qu’il l’est, et ne s’exécute jamais sur ${here} à la place.`;
+      case "ja":
+        return `${handle} は ${name} の Infinitary がアップデートされるのを待っています。アップデートされると自動で開始し、代わりに ${here} で実行されることはありません。`;
+      case "ko":
+        return `${handle}은(는) ${name}의 Infinitary가 업데이트되기를 기다려요. 업데이트되면 알아서 시작하고, 대신 ${here}에서 실행되지는 않아요.`;
+      case "pt-BR":
+        return `${handle} espera o Infinitary em ${name} ser atualizado. Ela começa sozinha assim que ele for atualizado e nunca roda em ${here} no lugar.`;
+      case "ru":
+        return `${handle} ждёт, пока Infinitary на ${name} обновится. Она начнётся сама, как только он обновится, и никогда не запустится вместо этого на ${here}.`;
+      case "vi":
+        return `${handle} chờ Infinitary trên ${name} được cập nhật. Tác vụ tự bắt đầu khi đã cập nhật, và không bao giờ chạy trên ${here} thay vào đó.`;
+      case "zh-Hans":
+        return `${handle} 在等 ${name} 上的 Infinitary 更新。更新后它会自己开始，绝不会改在${here}上运行。`;
+      case "zh-Hant":
+        return `${handle} 在等 ${name} 上的 Infinitary 更新。更新後它會自動開始，絕不會改在${here}上執行。`;
+      case "en-XA":
+        return `[${handle} ŵáîţš ƒöŕ Îñƒîñîţáŕý öñ ${name} ţö ƀé ûþðáţéð. Îţ šţáŕţš ƀý îţšéļƒ öñçé îţ îš, áñð ñéṽéŕ ŕûñš öñ ${here} îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${handle}‮ waits for Infinitary on ‬${name}‮ to be updated. It starts by itself once it is, and never runs on ‬${here}‮ instead.‬`;
+    }
+    return `${handle} waits for Infinitary on ${name} to be updated. It starts by itself once it is, and never runs on ${here} instead.`;
   }
   function updateWindowsChannelNotPutBack() {
     switch (currentLanguage()) {
@@ -193759,38 +208114,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Running work finishes first, then carries on after the restart: ${tasks}.`;
   }
-  function viewHomeUpdateConfirmTasksNow(input2) {
-    const tasks = input2.tasks;
-    switch (currentLanguage()) {
-      case "ar":
-        return `يتوقف العمل الجاري الآن، ثم يستمر بعد إعادة التشغيل: ${tasks}.`;
-      case "de":
-        return `Laufende Arbeit wird jetzt angehalten und nach dem Neustart fortgesetzt: ${tasks}.`;
-      case "es":
-        return `El trabajo en curso se detiene ahora y sigue después del reinicio: ${tasks}.`;
-      case "fr":
-        return `Le travail en cours s’arrête maintenant, puis reprend après le redémarrage : ${tasks}.`;
-      case "ja":
-        return `実行中の作業はいま止まり、再起動後に続きから再開します：${tasks}。`;
-      case "ko":
-        return `실행 중인 작업이 지금 멈추고, 다시 시작한 뒤 이어서 진행돼요: ${tasks}.`;
-      case "pt-BR":
-        return `O trabalho em andamento para agora e continua depois do reinício: ${tasks}.`;
-      case "ru":
-        return `Текущая работа остановится сейчас, а после перезапуска продолжится: ${tasks}.`;
-      case "vi":
-        return `Công việc đang chạy sẽ dừng ngay lúc này, rồi tiếp tục sau khi khởi động lại: ${tasks}.`;
-      case "zh-Hans":
-        return `正在运行的工作会立即停下，并在重启后继续：${tasks}。`;
-      case "zh-Hant":
-        return `正在執行的工作會立即停下，並在重新啟動後繼續：${tasks}。`;
-      case "en-XA":
-        return `[Ŕûññîñĝ ŵöŕķ šţöþš ñöŵ, ţĥéñ çáŕŕîéš öñ áƒţéŕ ţĥé ŕéšţáŕţ: ${tasks}. ~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Running work stops now, then carries on after the restart: ‬${tasks}‮.‬`;
-    }
-    return `Running work stops now, then carries on after the restart: ${tasks}.`;
-  }
   function viewHomeUpdateConfirmTitle(input2) {
     const name = input2.name;
     const version2 = input2.version;
@@ -194111,6 +208434,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name}‮ has ‬${version2}‮ ready.‬`;
     }
     return `${name} has ${version2} ready.`;
+  }
+  function viewHomeUpdatePasswordLine(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `شغّل هذا مرة واحدة على ${name}، فتُثبَّت تحديثاته دون كلمة مرور ويعمل «تحديث» من هنا:`;
+      case "de":
+        return `Führe dies einmal auf ${name} aus. Dann werden seine Updates ohne Passwort installiert, und Aktualisieren funktioniert von hier:`;
+      case "es":
+        return `Ejecuta esto una vez en ${name}: sus actualizaciones se instalarán sin contraseña y Actualizar funcionará desde aquí:`;
+      case "fr":
+        return `Exécutez ceci une fois sur ${name} : ses mises à jour s’installeront sans mot de passe, et Mettre à jour fonctionnera d’ici :`;
+      case "ja":
+        return `${name} でこれを一度実行すると、アップデートがパスワードなしでインストールされ、ここからアップデートできるようになります:`;
+      case "ko":
+        return `${name}에서 이것을 한 번 실행하면 업데이트가 암호 없이 설치되고, 여기서 업데이트할 수 있어요:`;
+      case "pt-BR":
+        return `Execute isto uma vez em ${name}: as atualizações dele serão instaladas sem senha, e Atualizar funcionará daqui:`;
+      case "ru":
+        return `Выполните это один раз на ${name}: обновления будут устанавливаться без пароля, и «Обновить» заработает отсюда:`;
+      case "vi":
+        return `Chạy lệnh này một lần trên ${name}: bản cập nhật sẽ được cài không cần mật khẩu, và Cập nhật sẽ dùng được từ đây:`;
+      case "zh-Hans":
+        return `在 ${name} 上运行一次以下命令，之后它的更新无需密码即可安装，也可以从这里更新：`;
+      case "zh-Hant":
+        return `在 ${name} 上執行一次以下命令，之後它的更新無需密碼即可安裝，也可以從這裡更新：`;
+      case "en-XA":
+        return `[Ŕûñ ţĥîš öñçé öñ ${name}, áñð îţš ûþðáţéš îñšţáļļ ŵîţĥ ñö þáššŵöŕð, šö Ûþðáţé ŵöŕķš ƒŕöɱ ĥéŕé: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Run this once on ‬${name}‮, and its updates install with no password, so Update works from here:‬`;
+    }
+    return `Run this once on ${name}, and its updates install with no password, so Update works from here:`;
   }
   function viewHomeUpdateRestarting(input2) {
     const name = input2.name;
@@ -197558,6 +211913,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsAntigravityInstallFirst,
     accountsAntigravityInstallLink,
     accountsAntigravityLinkFaq,
+    accountsAntigravityLinkReply,
     accountsAntigravityLinkTerms,
     accountsAntigravityLoginChecking,
     accountsAntigravityLoginCode,
@@ -197581,7 +211937,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsAntigravityNotNow,
     accountsAntigravityOrchestrator,
     accountsAntigravityRepositorySkillsOff,
-    accountsAntigravitySeatNotIsolated,
     accountsAntigravitySignInGo,
     accountsAntigravitySignedOut,
     accountsAntigravitySpent,
@@ -197593,6 +211948,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsAntigravityTurnLimit,
     accountsAntigravityTurnLimitUnknown,
     accountsAntigravityWarningAllowed,
+    accountsAntigravityWarningCrewOnly,
     accountsAntigravityWarningFaq,
     accountsAntigravityWarningRuns,
     accountsAntigravityWarningSignIn,
@@ -197613,6 +211969,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsComingSoonNote,
     accountsConnectAddAnother,
     accountsConnectAddressCopied,
+    accountsConnectAntigravityAgySignIn,
     accountsConnectAntigravityLoginThere,
     accountsConnectBrowser,
     accountsConnectCancel,
@@ -197921,6 +212278,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiUseProfileSizes,
     accountsCustomApiUseProfileSizesFor,
     accountsCustomApiUseTitle,
+    accountsPanelPlace,
     accountsQuotaOpenCodeGoNoPlan,
     accountsSavedResetBusy,
     accountsSavedResetCodexStopped,
@@ -197943,6 +212301,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsSavedResetUsedAutoChecking,
     accountsSavedResetUsedChecking,
     accountsUseSavedResetsSignInFirst,
+    activityMadeAPicture,
+    activityMadePicture,
     activitySearchedWebWith,
     attachCancelled,
     automationEventsSkipped,
@@ -198013,6 +212373,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardAnswersDefaults,
     cardAnswersPicked,
     cardAnswersToAnswer,
+    cardAntigravityAgySignInBody,
+    cardAntigravityAgySignInBodyThere,
+    cardAntigravityAgySignInCheck,
+    cardAntigravityAgySignInOpen,
+    cardAntigravityAgySignInRemoved,
+    cardAntigravityAgySignInRemovedThere,
+    cardAntigravityAgySignInTitle,
     cardAntigravityOwnFolderBody,
     cardAntigravityOwnFolderBodyThere,
     cardAntigravityOwnFolderKeeps,
@@ -198071,12 +212438,30 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardBrowserEngineWouldNotStart,
     cardBrowserFit,
     cardBrowserForward,
+    cardBrowserFullOpen,
+    cardBrowserFullPress,
     cardBrowserHandFailed,
     cardBrowserHttpUpdate,
     cardBrowserManage,
     cardBrowserMore,
     cardBrowserNone,
     cardBrowserNotSecure,
+    cardBrowserNumber1,
+    cardBrowserNumber10,
+    cardBrowserNumber11,
+    cardBrowserNumber12,
+    cardBrowserNumber13,
+    cardBrowserNumber14,
+    cardBrowserNumber15,
+    cardBrowserNumber16,
+    cardBrowserNumber2,
+    cardBrowserNumber3,
+    cardBrowserNumber4,
+    cardBrowserNumber5,
+    cardBrowserNumber6,
+    cardBrowserNumber7,
+    cardBrowserNumber8,
+    cardBrowserNumber9,
     cardBrowserOpenAgainCaption,
     cardBrowserOpenFailed,
     cardBrowserOpenOverHttp,
@@ -198170,11 +212555,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardConsentUsesLine,
     cardConsentUsesWhy,
     cardCreditsKeepWaiting,
+    cardCrewRefusedHeld,
+    cardCrewRefusedKeep,
+    cardCrewRefusedMoved,
+    cardCrewRefusedResume,
+    cardCrewRefusedStayed,
+    cardCrewRefusedTitle,
     cardCrewmateAddFiles,
     cardCrewmateLog,
     cardCrewmateSendFailed,
     cardCrewmateSurface,
     cardDecline,
+    cardEndedSettledLine,
     cardFileInChange,
     cardFileInFolder,
     cardFileLabel,
@@ -198197,6 +212589,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardFilesSavedAll,
     cardFilesShowAll,
     cardFilesShowFewer,
+    cardFirstmateCrewOnlyBody,
+    cardFirstmateCrewOnlyChoose,
+    cardFirstmateCrewOnlyOpen,
+    cardFirstmateCrewOnlyTitle,
+    cardGateStripHeading,
+    cardGateStripNote,
     cardHeadMoreProjects,
     cardHeadMoreProjectsLabel,
     cardHeadProject,
@@ -198283,6 +212681,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardPicturesUnreadSettings,
     cardPicturesUnreadTitle,
     cardPicturesUnreadWaits,
+    cardPlanCritique,
+    cardPlanCritiqueAgain,
+    cardPlanCritiqueBlocked,
+    cardPlanCritiqueDone,
+    cardPlanCritiqueEarlier,
+    cardPlanCritiqueFailed,
+    cardPlanCritiqueNoModel,
+    cardPlanCritiqueRunning,
+    cardPlanCritiqueStarting,
+    cardPlanCritiqueStopped,
     cardQuickAnswer,
     cardReaderAsksTitle,
     cardReaderCallChanges,
@@ -198338,6 +212746,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardRecordYouSaid,
     cardReplyHint,
     cardRequiredActionCrewBrowser,
+    cardRequiredActionNothingMerged,
+    cardRequiredActionTagFound,
+    cardRequiredActionTerminalClosed,
+    cardRequiredActionTerminalCompletes,
+    cardRequiredActionTerminalDeclined,
+    cardRequiredActionTerminalFolder,
+    cardRequiredActionTerminalFolderEdits,
+    cardRequiredActionTerminalFolderMissing,
+    cardRequiredActionTerminalFolderVersion,
+    cardRequiredActionTerminalIRanIt,
+    cardRequiredActionTerminalNoTerminal,
+    cardRequiredActionTerminalOlder,
+    cardRequiredActionTerminalOpen,
+    cardRequiredActionTerminalOpened,
+    cardRequiredActionTerminalRan,
+    cardRequiredActionTerminalRun,
+    cardRequiredActionTerminalUnknown,
+    cardRequiredActionTerminalVersion,
+    cardRequiredActionTerminalWhere,
     cardRequiredActionWaits,
     cardRequiredActionsLead,
     cardReviewFinding,
@@ -198347,6 +212774,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardRevisedRevised,
     cardRevisedRewritten,
     cardRevisionAreaGone,
+    cardRevisionLineCard,
+    cardRevisionLineChanged,
+    cardRevisionLineChoices,
+    cardRevisionLineMoreSections,
+    cardRevisionLineNamed,
+    cardRevisionLinePreview,
+    cardRevisionLineQuestion,
+    cardRevisionLineQuiet,
+    cardRevisionLineText,
+    cardRevisionLineTitle,
     cardRevisionLinksUnavailable,
     cardRevisionMore,
     cardRevisionShowFewer,
@@ -198447,6 +212884,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardUseSavedReset,
     cardUseSavedResets,
     cardWhyOnlyYou,
+    cardWordingAfter,
+    cardWordingBefore,
     closeYourFirstMate,
     closedDropped,
     closedFinished,
@@ -198529,6 +212968,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandCardsShowFilesWords,
     commandCardsShowInfo,
     commandCardsShowInfoWords,
+    commandCardsShowTimeline,
+    commandCardsShowTimelineWords,
     commandCardsSound,
     commandCardsSoundWords,
     commandCardsThread,
@@ -198546,8 +212987,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandCrewGroupingToggleWords,
     commandDevicesTryAgain,
     commandDevicesTryAgainWords,
-    commandDevicesUpdateNow,
-    commandDevicesUpdateNowWords,
     commandFeedbackStart,
     commandFeedbackStartWords,
     commandFirstMatesGroup,
@@ -198661,6 +213100,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandSecretsMoveWords,
     commandSettingsAutomation,
     commandSettingsAutomationWords,
+    commandSettingsFind,
+    commandSettingsFindWords,
     commandSettingsIntegrations,
     commandSettingsIntegrationsWords,
     commandSettingsKeyboard,
@@ -198684,12 +213125,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandTaskEditTagsWords,
     commandTaskMoveComputer,
     commandTaskMoveComputerWords,
+    commandTaskSwitchModel,
+    commandTaskSwitchModelWords,
     commandUpdatesCheck,
     commandUpdatesCheckWords,
     commandUpdatesLater,
     commandUpdatesLaterWords,
-    commandUpdatesNow,
-    commandUpdatesNowWords,
     commandUpdatesShow,
     commandUpdatesShowWords,
     commandUsageUnit,
@@ -198720,6 +213161,28 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     composerTooLargeForHome,
     composerTooLongShorten,
     composerWordsOnly,
+    correctionEndedNoProject,
+    correctionEndedNotNeeded,
+    correctionEndedNotSaved,
+    correctionKept,
+    correctionKeptEverywhere,
+    correctionKeptFirstMate,
+    correctionKeptHere,
+    correctionOfferDecline,
+    correctionOfferFromConversation,
+    correctionOfferFromTask,
+    correctionOfferKeepEverywhere,
+    correctionOfferKeepFirstMate,
+    correctionOfferKeepFor,
+    correctionOfferKeepWording,
+    correctionOfferQuestion,
+    correctionOfferQuestionEverywhere,
+    correctionOfferQuestionFirstMate,
+    correctionOfferReword,
+    correctionOfferTitle,
+    correctionOfferUntilDone,
+    correctionOfferUntilMerges,
+    correctionOfferYourCorrection,
     crewAPart,
     crewFirstmateLabel,
     crewModelNames,
@@ -198763,6 +213226,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmateFold,
     crewmateIdle,
     crewmateInterruptHint,
+    crewmateModelChoiceKeptCaptain,
+    crewmateModelChoiceKeptEndedCaptain,
+    crewmateModelSwitchAnother,
+    crewmateModelSwitchAskedCaptain,
+    crewmateModelSwitchAskedFirstmate,
+    crewmateModelSwitchKeptCaptain,
+    crewmateModelSwitchKeptFirstmate,
+    crewmateModelSwitchedCaptain,
+    crewmateModelSwitchedFirstmate,
+    crewmateModelSwitchedProviderCaptain,
+    crewmateModelSwitchedProviderFirstmate,
     crewmateMoreLines,
     crewmateMoveCancelAsked,
     crewmateMoveCancelConfirmed,
@@ -198853,6 +213327,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesAppRestarting,
     devicesAppWaiting,
     devicesAppWaitingWords,
+    devicesAppWhyHomeFirst,
     devicesAppWhyInstallation,
     devicesAppWhyOwnWindow,
     devicesAppWhyPackageManager,
@@ -198873,6 +213348,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesFirstMatesManage,
     devicesFirstMatesMenu,
     devicesFirstMatesNotAnswering,
+    devicesFirstMatesRefusedBusy,
+    devicesFirstMatesRefusedNotKept,
     devicesFirstMatesShownNow,
     devicesFirstMatesSwitch,
     devicesFirstMatesSwitchNamed,
@@ -198966,6 +213443,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesJoinYourAccount,
     devicesKeepsOwnCopy,
     devicesMoveCheckAddress,
+    devicesMoveDestinationSsh,
     devicesMoveGiveAddress,
     devicesMoveGivenAddressReached,
     devicesMoveLookOff,
@@ -199009,6 +213487,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesPackageOnlyUpdate,
     devicesPackageOrderCard,
     devicesPackageOrderMatch,
+    devicesPasswordFreeLine,
     devicesPhoneTailscaleOnlyPhone,
     devicesPolicyStable,
     devicesPolicyStableNext,
@@ -199095,12 +213574,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesUpdateLaterFailed,
     devicesUpdateLaterNamed,
     devicesUpdateLetGo,
-    devicesUpdateLetGoLimit,
-    devicesUpdateLetGoLimitUnnamed,
-    devicesUpdateLetGoRow,
-    devicesUpdateLetGoRowUnnamed,
-    devicesUpdateNow,
-    devicesUpdateNowNamed,
     devicesUpdateResuming,
     devicesUpdateSaving,
     devicesUpdateSavingUntil,
@@ -199145,6 +213618,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedBatchHeldUnanswered,
     feedBatchHeldUnansweredHost,
     feedBatchHeldUnnamed,
+    feedBatchLeftForWords,
     feedBatchMergeRunning,
     feedBatchMergeRunningHost,
     feedBatchMergedMany,
@@ -199157,6 +213631,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedBatchTrial,
     feedBatchTrialFailed,
     feedBatchTrialFailedUnnamed,
+    feedBatchWaitsForWords,
     feedBranchPushed,
     feedBuildRowKept,
     feedBuildRowNotFiled,
@@ -199183,6 +213658,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedClaudeBypassWithheld,
     feedComputerControlOff,
     feedComputerControlOn,
+    feedComputerCopiesKept,
     feedComputerJoinedControlOnly,
     feedComputerJoinedControlOnlyLocal,
     feedComputerJoinedControlOnlyPrivate,
@@ -199197,11 +213673,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedComputerWorkOn,
     feedContainerFinished,
     feedContainerStopped,
-    feedCrewActionsAskFirst,
     feedDeliveryBatched,
     feedDeliveryInPlace,
     feedDeliveryLocal,
     feedDeliveryPull,
+    feedDirectionRetiredAtClose,
     feedDiscarded,
     feedDiskFilling,
     feedDiskLow,
@@ -199217,6 +213693,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedFirstMateSet,
     feedFirstmateStepFiled,
     feedFirstmateStepFiledWhy,
+    feedGuidanceKeepsPlace,
     feedHandedToFirstmate,
     feedMerged,
     feedMergesOnItsOwn,
@@ -199277,6 +213754,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedbackStripIdea,
     feedbackStripNoAccount,
     feedbackSubmitButton,
+    feedbackTaskTitle,
     fileAdd,
     fileCancel,
     fileDropHere,
@@ -199585,6 +214063,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     knowledgeDirectionActivityNoLongerHeard,
     knowledgeDirectionActivityNotHeard,
     knowledgeDirectionActivityNowHeard,
+    localYesAllow,
+    localYesAsksTo,
+    localYesCliAllowed,
+    localYesCliAsks,
+    localYesCliEnded,
+    localYesCliNameOne,
+    localYesCliNoRun,
+    localYesCliNoneStanding,
+    localYesCliNothingAsks,
+    localYesCliStanding,
+    localYesCliUpdateAllowed,
+    localYesCliUpdateHow,
+    localYesCliWhich,
+    localYesControl,
+    localYesDevice,
+    localYesFiles,
+    localYesFor,
+    localYesForHours,
+    localYesForUpdate,
+    localYesHeldOn,
+    localYesNoAnswer,
+    localYesNoRunOn,
+    localYesNotNow,
+    localYesRefusedOn,
+    localYesSession,
+    localYesTitle,
+    localYesUpdate,
+    localYesUpdateThere,
+    localYesWaitingOn,
+    localYesWhy,
     menuBrowserCopy,
     menuBrowserPaste,
     menuBrowserSelectAll,
@@ -199610,6 +214118,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergeHeldUnpushed,
     mergeRefusedEarlier,
     mergeRefusedUnpushed,
+    mergeRepairValidationEarlier,
+    mergeRepairValidationLabel,
+    mergeRepairValidationLine,
     mergeReviewChangesRunbook,
     mergeReviewChangesRunbookUnnamed,
     mergeSentForReview,
@@ -199640,6 +214151,57 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     modelChoiceReviewKeptCredits,
     modelReasonReviewKept,
     modelReasonReviewKeptUnnamed,
+    modelWhyKindBuild,
+    modelWhyKindFix,
+    modelWhyKindFromPlan,
+    modelWhyKindFromPlanIn,
+    modelWhyKindLookup,
+    modelWhyKindMaintenance,
+    modelWhyKindNoPlan,
+    modelWhyKindNotReproduced,
+    modelWhyKindOperation,
+    modelWhyKindPlan,
+    modelWhyKindReproduce,
+    modelWhyKindReproduced,
+    modelWhyKindReproducedIn,
+    modelWhyKindResearch,
+    modelWhyKindReview,
+    modelWhyKindReviewOf,
+    modelWhyKindStronger,
+    modelWhyKindStrongerUnnamed,
+    modelWhyKindUnclear,
+    modelWhyLevelByKind,
+    modelWhyLevelCannotServe,
+    modelWhyLevelEmpty,
+    modelWhyLevelNoneCould,
+    modelWhyLevelPremium,
+    modelWhyLevelStronger,
+    modelWhyLevelUsedUp,
+    modelWhyModelBand,
+    modelWhyModelBandOthers,
+    modelWhyModelCredits,
+    modelWhyModelNamed,
+    modelWhyModelOnly,
+    modelWhyModelOnlyUnleveled,
+    modelWhyModelPinned,
+    modelWhyModelRecency,
+    modelWhyModelSpend,
+    modelWhyModelTurns,
+    modelWhyModelUsual,
+    modelWhyNamedSkips,
+    modelWhyNoReading,
+    modelWhyNotUsed,
+    modelWhyOutcomeAllowance,
+    modelWhyOutcomeCannotServe,
+    modelWhyOutcomeReviewer,
+    modelWhyOutcomeTurns,
+    modelWhyOutcomeUsedUp,
+    modelWhyOutcomeUsedUpUntil,
+    modelWhyPlacedWork,
+    modelWhyStepDifficulty,
+    modelWhyStepKind,
+    modelWhyStepModel,
+    modelWhyUnplaced,
     noticeAskInProject,
     noticeReadyToMerge,
     noticeReply,
@@ -199724,6 +214286,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelCommandGone,
     panelCommandHidden,
     panelCommandNothingToShow,
+    panelCommandOffInFilter,
+    panelCommandOffInProject,
     panelCommandRecording,
     panelCouldNotOpen,
     panelExpand,
@@ -199798,6 +214362,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     pastEndingDuplicate,
     pastEndingFirstmateChose,
     pastEndingHostWithdrawal,
+    pastEndingSettledByReply,
     pastEndingTaskRetired,
     pastEndingUnknown,
     pastEndingYouChose,
@@ -199805,13 +214370,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     pastedFileRemove,
     pastedFileRemoveNamed,
     placeAs,
-    placeCrewActionsWait,
     placeHere,
     placeOn,
     placeOnOther,
     placeOther,
     placePremiumModelWait,
     placeRunningAs,
+    placeSignInWait,
     placeSourceHomeWait,
     placeTaskWait,
     placeThisComputer,
@@ -199823,6 +214388,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     planNeedPartMerged,
     planNeedPartMergedFor,
     planNeedStepDone,
+    planNeedTag,
+    planNeedTagMatching,
     planNeedTaskApproved,
     planNeedTaskDone,
     planNeedTaskMerged,
@@ -199933,6 +214500,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     projectsMoveOpenTasks,
     projectsMoveTitleInto,
     projectsMoveTitleOwn,
+    projectsPickerAll,
+    projectsPickerCancel,
+    projectsPickerClear,
+    projectsPickerCount,
+    projectsPickerList,
+    projectsPickerNoMatch,
+    projectsPickerNone,
+    projectsPickerSave,
+    projectsPickerSearch,
+    projectsPickerSelectShown,
+    projectsPickerSelected,
     projectsSetupBatchAdd,
     projectsSetupBatchLead,
     projectsSetupBatchListLegend,
@@ -199950,6 +214528,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     projectsSetupWorkTitleClone,
     projectsSetupWorkTitleFolder,
     projectsSetupWorkTitleNew,
+    projectsTagCount,
+    projectsTagTitle,
     projectsWorkingBranchMissing,
     projectsWorkingBranchUpdate,
     recordAgeDays,
@@ -200020,6 +214600,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordModeInPlace,
     recordModeLocalOnly,
     recordModeQueuePr,
+    recordModelMenuAuto,
+    recordModelMenuAutoNone,
+    recordModelMenuAutoPick,
+    recordModelMenuLabel,
+    recordModelMenuLevel,
+    recordModelMenuMissContext,
+    recordModelMenuMissKept,
+    recordModelMenuMissPictures,
+    recordModelMenuMissProvider,
+    recordModelMenuMissSpent,
+    recordModelMenuMissUnplaced,
+    recordModelMenuMissUnserved,
+    recordModelMenuReading,
+    recordModelMenuRunning,
+    recordModelMenuTierWaiting,
+    recordModelMenuTrigger,
+    recordModelMenuTriggerSwitching,
+    recordModelMenuTriggerWaiting,
+    recordModelMenuUnread,
     recordMoreBranch,
     recordMoreComputerChoice,
     recordMoreDelivery,
@@ -200068,6 +214667,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordStart,
     recordStartAgain,
     recordStarting,
+    recordSwitchKeep,
+    recordSwitchNow,
+    recordSwitchRunning,
+    recordSwitchWaiting,
     recordTagsEdit,
     recordTagsFailed,
     recordTagsNone,
@@ -200109,7 +214712,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseNoReleaseNotesYet,
     refuseNoUpdateIsAvailable,
     refuseNoUpdateIsSavingWorkNow,
-    refuseNoUpdateWasLetGo,
     refuseNothingIsBeingFound,
     refuseOnlyOneFirstMate,
     refuseRunbooksFolderOn,
@@ -200125,6 +214727,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseShowABrowserWithControlAvailableFirst,
     refuseShowACardBesideABrowserPageFirst,
     refuseShowAStartedTaskThatCanMove,
+    refuseShowAStartedTaskThatCanSwitchModel,
     refuseShowAStartedTasksRecordFirst,
     refuseShowATaggableTasksRecordFirst,
     refuseTabIsOnComputer,
@@ -200644,10 +215247,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsBudgetTitle,
     settingsBudgetWeek,
     settingsBudgetWindow,
+    settingsClaudePolicyAskFirstMode,
     settingsClaudePolicyAutoMode,
     settingsClaudePolicyCrew,
+    settingsClaudePolicyCrewAskFirst,
     settingsClaudePolicyCrewAuto,
-    settingsClaudePolicyCrewStopped,
     settingsClaudePolicyFirstMate,
     settingsClaudePolicyFirstMateStopped,
     settingsClaudePolicyHeading,
@@ -200698,6 +215302,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsCrewActionsDescription,
     settingsCrewActionsFull,
     settingsCrewActionsRunsAs,
+    settingsDecisionUseActionReviewName,
+    settingsDecisionUseActionReviewReads,
     settingsDecisionUseCardReaderChoice,
     settingsDecisionUseCardReaderCost,
     settingsDecisionUseCardReaderName,
@@ -200742,8 +215348,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDecisionsDisclosureChoice,
     settingsDecisionsDisclosureCost,
     settingsDecisionsDisclosureShared,
+    settingsDecisionsGoogleChoice,
+    settingsDecisionsGoogleCost,
+    settingsDecisionsGoogleShared,
     settingsDecisionsHeading,
     settingsDecisionsKeyLabel,
+    settingsDecisionsKeyNotKept,
     settingsDecisionsKeyPlaceholder,
     settingsDecisionsKeyRejected,
     settingsDecisionsKeysFrom,
@@ -200764,7 +215374,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDecisionsTurnOnThrough,
     settingsDecisionsUseAuto,
     settingsDecisionsUseNative,
+    settingsDecisionsUseOperation,
     settingsDecisionsUseProvider,
+    settingsDecisionsUseReason,
+    settingsDecisionsUseResult,
     settingsDecisionsUseSpecific,
     settingsDecisionsUses,
     settingsDecisionsUsesAllow,
@@ -200782,6 +215395,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesAbilityFixedNoOtherComputer,
     settingsDevicesAbilityFixedOwnFirstMate,
     settingsDevicesAbilityFixedPhone,
+    settingsDevicesAbilityFixedPolicy,
     settingsDevicesAbilityFixedRemoving,
     settingsDevicesAbilityFixedRunnerWork,
     settingsDevicesAbilityFixedRunsFirstMate,
@@ -201087,6 +215701,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesTailscaleOtherTailnet,
     settingsDevicesTailscalePhoneInApp,
     settingsDevicesTailscalePhoneTurnOn,
+    settingsDevicesTailscalePhoneTurnOnAndroid,
     settingsDevicesTailscaleSignIn,
     settingsDevicesTailscaleSignOut,
     settingsDevicesTailscaleStarting,
@@ -201265,6 +215880,85 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralYourPanels,
     settingsGeneralYourPanelsOn,
     settingsGeneralYourPanelsSafeMode,
+    settingsHooks,
+    settingsHooksAfter,
+    settingsHooksBefore,
+    settingsHooksCallsApp,
+    settingsHooksCallsEdit,
+    settingsHooksCallsEvery,
+    settingsHooksCallsPattern,
+    settingsHooksCallsRead,
+    settingsHooksCallsSearch,
+    settingsHooksCallsShell,
+    settingsHooksCallsWeb,
+    settingsHooksCallsWrite,
+    settingsHooksChangedNote,
+    settingsHooksDescription,
+    settingsHooksFile,
+    settingsHooksFileNotText,
+    settingsHooksFileUnreadable,
+    settingsHooksFoundIn,
+    settingsHooksHideFile,
+    settingsHooksIfIgnored,
+    settingsHooksManagedOnly,
+    settingsHooksNone,
+    settingsHooksNotRunEvent,
+    settingsHooksNotRunLargeFile,
+    settingsHooksNotRunLongCommand,
+    settingsHooksNotRunMatcher,
+    settingsHooksNotRunNoCommand,
+    settingsHooksNotRunTimeout,
+    settingsHooksNotRunTooMany,
+    settingsHooksNotRunType,
+    settingsHooksNotRunWorkingCopyFile,
+    settingsHooksOrganization,
+    settingsHooksOrganizationClaudeNote,
+    settingsHooksOrganizationNote,
+    settingsHooksOrganizationRuns,
+    settingsHooksOrganizationStops,
+    settingsHooksProblemArgs,
+    settingsHooksProblemMatcher,
+    settingsHooksProblemNoCommand,
+    settingsHooksProblemNotAbsolute,
+    settingsHooksProblemTimeout,
+    settingsHooksProblemWorkingCopy,
+    settingsHooksReadFile,
+    settingsHooksRefusedCannotRun,
+    settingsHooksRefusedChanged,
+    settingsHooksRefusedGone,
+    settingsHooksRefusedOff,
+    settingsHooksRefusedUnreadable,
+    settingsHooksRemove,
+    settingsHooksRemovedNote,
+    settingsHooksSourceProject,
+    settingsHooksSourceProjectLocal,
+    settingsHooksSourceSettings,
+    settingsHooksSourceUser,
+    settingsHooksStateChanged,
+    settingsHooksStateNotRun,
+    settingsHooksStateOff,
+    settingsHooksStateOn,
+    settingsHooksStateRemoved,
+    settingsHooksTimeLimit,
+    settingsHooksTurnOff,
+    settingsHooksTurnOn,
+    settingsHooksTurnOnAgain,
+    settingsHooksWhenCalls,
+    settingsHooksWhere,
+    settingsHooksWrite,
+    settingsHooksWriteAdd,
+    settingsHooksWriteCommand,
+    settingsHooksWriteMatcher,
+    settingsHooksWriteTimeout,
+    settingsHooksWriteWhen,
+    settingsImageGenerationAllow,
+    settingsImageGenerationCodexUses,
+    settingsImageGenerationCodexWhere,
+    settingsImageGenerationGrokUses,
+    settingsImageGenerationGrokWhere,
+    settingsImageGenerationHeading,
+    settingsImageGenerationIntro,
+    settingsImageGenerationSaveFailed,
     settingsIntegrationsActionCount,
     settingsIntegrationsActionsLabel,
     settingsIntegrationsAs,
@@ -201397,8 +216091,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsLevelsAlwaysUseLabel,
     settingsLevelsAlwaysUseNote,
     settingsLevelsBoardHint,
-    settingsLevelsCrewActionsHint,
-    settingsLevelsCrewActionsLeftOut,
     settingsLevelsDefaultReasoning,
     settingsLevelsDropAlready,
     settingsLevelsDropAlso,
@@ -201481,6 +216173,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPanelsKeysMove,
     settingsPanelsKeysOpenOrCollapse,
     settingsPanelsKeysOtherRail,
+    settingsPanelsKeysProjects,
     settingsPanelsKeysRemove,
     settingsPanelsKeysShowOrHide,
     settingsPanelsLeftBottom,
@@ -201489,6 +216182,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPanelsMore,
     settingsPanelsNone,
     settingsPanelsNothing,
+    settingsPanelsOffIn,
+    settingsPanelsOffInFilter,
+    settingsPanelsProjects,
+    settingsPanelsProjectsLegend,
+    settingsPanelsProjectsOf,
     settingsPanelsReset,
     settingsPanelsResetConfirm,
     settingsPanelsRightBottom,
@@ -201520,6 +216218,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPhoneStoppedThere,
     settingsPhoneTodayPartial,
     settingsPhoneUsageThere,
+    settingsPlaceMissing,
+    settingsPlacePath,
+    settingsPlaceSection,
+    settingsPlaceWordsCostLimit,
+    settingsPlaceWordsDiagnostics,
+    settingsPlaceWordsDictation,
+    settingsPlaceWordsInbox,
+    settingsPlaceWordsKeyboardPreset,
+    settingsPlaceWordsNotifications,
+    settingsPlaceWordsPurge,
+    settingsPlaceWordsReset,
+    settingsPlaceWordsSize,
+    settingsPlaceWordsSound,
+    settingsPlaceWordsStartAtLogin,
+    settingsPlaceWordsStopCommand,
+    settingsPlaceWordsTheme,
+    settingsPlaceWordsUpdateChannel,
     settingsPolicyAddress,
     settingsPolicyAddressAnswered,
     settingsPolicyAddressApplied,
@@ -201546,16 +216261,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyDiagnosticsOff,
     settingsPolicyFrom,
     settingsPolicyHeading,
+    settingsPolicyHooks,
+    settingsPolicyHooksRun,
     settingsPolicyIntro,
     settingsPolicyLimited,
     settingsPolicyListAllowedNone,
     settingsPolicyListAllowedOnly,
     settingsPolicyListBlocked,
     settingsPolicyListBlockedNone,
+    settingsPolicyLocalApproval,
+    settingsPolicyLocalApprovalOn,
+    settingsPolicyLocalYesEnd,
+    settingsPolicyLocalYesStanding,
+    settingsPolicyLocalYeses,
     settingsPolicyLockedFrom,
     settingsPolicyLockedOn,
     settingsPolicyLoopbackMcp,
     settingsPolicyLoopbackMcpLimited,
+    settingsPolicyManagedHooksOnly,
+    settingsPolicyManagedHooksOnlyOff,
     settingsPolicyOff,
     settingsPolicyOn,
     settingsPolicyPersonal,
@@ -201564,6 +216288,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyPluginSkillsOff,
     settingsPolicyRefused,
     settingsPolicyRemote,
+    settingsPolicyRemoteAllow,
+    settingsPolicyRemoteKindPhones,
+    settingsPolicyRemoteKindUsers,
+    settingsPolicyRemoteKindWindows,
+    settingsPolicyRemoteKindWork,
     settingsPolicyRemoteOff,
     settingsPolicyReporting,
     settingsPolicyReportingTo,
@@ -201937,6 +216666,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsCopyUnavailable,
     settingsSecretsCopyUnknown,
     settingsSecretsCopyValue,
+    settingsSecretsCountedEnded,
+    settingsSecretsCountedUses,
     settingsSecretsCrewElsewhere,
     settingsSecretsCrewOffAppImage,
     settingsSecretsCrewOffBody,
@@ -201960,6 +216691,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsForgetRemovesThere,
     settingsSecretsForgottenThere,
     settingsSecretsHistoryExported,
+    settingsSecretsKeptDecisionModels,
     settingsSecretsKeptForProgram,
     settingsSecretsKeptLeftOver,
     settingsSecretsKeptSignIn,
@@ -202238,13 +216970,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSubscriptionsSwitchMoves,
     settingsSubscriptionsSwitchNoneActive,
     settingsSubscriptionsUseOnAll,
-    settingsSubscriptionsUseOnCancel,
     settingsSubscriptionsUseOnCount,
     settingsSubscriptionsUseOnLegend,
-    settingsSubscriptionsUseOnNone,
-    settingsSubscriptionsUseOnProjects,
-    settingsSubscriptionsUseOnSave,
-    settingsSubscriptionsUseOnSelected,
     settingsSubscriptionsUseOnTagTitle,
     settingsSummaryPointAutomatic,
     settingsSummaryPointDescriptionAutomatic,
@@ -202492,6 +217219,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsUsageTaskUnpriced,
     settingsUsageTitle,
     settingsUsageToday,
+    settingsUsageTokensRecorded,
     settingsUsageTryAgain,
     settingsUsageUnitTokens,
     settingsUsageUnitUsd,
@@ -202749,6 +217477,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellReducedMotionMateText,
     shellReducedMotionWaveformSubject,
     shellReducedMotionWaveformText,
+    shellSettingSearchGroup,
+    shellSettingSearchHint,
+    shellSettingSearchLabel,
     shellTopBarBack,
     shellTopBarCloseWindow,
     shellTopBarMaximize,
@@ -202782,6 +217513,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellVoiceDownload,
     shellVoiceDownloadFailed,
     shellVoiceDownloading,
+    shellVoiceLimitReached,
     shellVoiceManaged,
     shellVoiceMicOffDesktop,
     shellVoiceMicOffMac,
@@ -202812,6 +217544,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskBrowserStoppedIdle,
     taskBrowserStoppedQuit,
     taskBrowserStoppedTaskClosed,
+    taskChecksWaitingForBatch,
     taskFilesListen,
     taskFilesNone,
     taskFilesOpenPicture,
@@ -202878,21 +217611,28 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskQueueWaitTag,
     taskRecordCrashHeldGuidance,
     taskRecordCrashHeldNote,
+    taskRecordCrewRefusedNote,
     taskRecordLeftBacklogHeldFirstmate,
     taskRecordLeftBacklogHeldYou,
     taskStartWaitsTag,
     taskStartWithFirstmate,
+    taskStatusComputerCatchingUp,
+    taskStatusComputerConnecting,
+    taskStatusComputerNoNewWork,
+    taskStatusComputerOutOfReach,
     taskStatusComputerRestarting,
     taskStatusComputerUpdating,
     taskStatusFirstmateOnStart,
     taskStatusStoppedByCrewmate,
     taskStatusStoppedByReview,
+    taskStatusSwitchingModel,
     taskStatusWithFirstmate,
     taskTabActivity,
     taskTabCards,
     taskTabCrewmate,
     taskTabFiles,
     taskTabInfo,
+    taskTabTimeline,
     taskTagsAddedByDecision,
     taskTagsAddedByFirstMate,
     taskTagsAddedByYou,
@@ -202900,6 +217640,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskTagsRemovedByFirstMate,
     taskTagsRemovedByYou,
     taskTagsTagRemoved,
+    taskTimeDaysHours,
+    taskTimeHoursMinutes,
+    taskTimeLaneChecks,
+    taskTimeLaneMerging,
+    taskTimeLaneNothingRecorded,
+    taskTimeLaneRead,
+    taskTimeLaneReview,
+    taskTimeLaneWaitingInLine,
+    taskTimeLaneWaitingOnYou,
+    taskTimeLaneWorking,
+    taskTimeMinutes,
+    taskTimeNow,
+    taskTimeOverlap,
+    taskTimeSpanRead,
+    taskTimeTitle,
+    taskTimeUnderMinute,
+    taskTimeWholeClosed,
+    taskTimeWholeOpen,
     taskWaitBackgroundRunningSince,
     taskWaitChainUntil,
     taskWaitChainUpdate,
@@ -202908,6 +217666,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskWaitOn,
     taskWaitOnUntil,
     taskWaitOnUpdate,
+    terminalStepClose,
+    terminalStepCommand,
+    terminalStepExited,
+    terminalStepFolder,
+    terminalStepFolderEdits,
+    terminalStepFolderMissing,
+    terminalStepFolderVersion,
+    terminalStepFrom,
+    terminalStepNotRun,
+    terminalStepPress,
+    terminalStepVersion,
     trayOpen,
     trayQuit,
     uiButtonPending,
@@ -203047,6 +217816,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiVoiceRemove,
     uiVoiceSubmit,
     uiVoiceTaskPrompt,
+    updateAlreadyInstalling,
+    updateCaskFailed,
     updateChannelNotRecorded,
     updateDownloadChecksum,
     updateDownloadNoWrite,
@@ -203054,12 +217825,28 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateDownloadStopped,
     updateDownloadUnreachable,
     updateInstallerNoStart,
-    updateLetGoFeed,
-    updateLetGoFeedUnnamed,
-    updateLetGoLimit,
-    updateLetGoLimitUnnamed,
     updateLinuxInstallerNeeds,
-    updateNow,
+    updateNotFollowed,
+    updateNotInstalled,
+    updatePasswordFreeAsk,
+    updatePasswordFreeAskHint,
+    updatePasswordFreeHelp,
+    updatePasswordFreeLine,
+    updatePasswordFreeOn,
+    updatePasswordFreeTurnOff,
+    updateRootAllowFailed,
+    updateRootAsksAgain,
+    updateRootForeignRule,
+    updateRootNoBuild,
+    updateRootNoPrompt,
+    updateRootNoSudo,
+    updateRootNothingNewer,
+    updateRootPromptClosed,
+    updateRootRuleRefused,
+    updateRootSourceUnreadable,
+    updateRootStopped,
+    updateRootStoppedSilent,
+    updateRootTurnOffFailed,
     updateSavingUntil,
     updateSourceAhead,
     updateSourceAlreadyUpdating,
@@ -203074,6 +217861,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateSourceNothingToTake,
     updateSourceStillAvailable,
     updateSourceUpToDate,
+    updateStartReturned,
+    updateStartWaits,
     updateWindowsChannelNotPutBack,
     updateWindowsInstallFailed,
     updateWindowsNoCopy,
@@ -203093,7 +217882,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     viewHomeUpdateConfirmNoTasks,
     viewHomeUpdateConfirmNoUndo,
     viewHomeUpdateConfirmTasks,
-    viewHomeUpdateConfirmTasksNow,
     viewHomeUpdateConfirmTitle,
     viewHomeUpdateCurrent,
     viewHomeUpdateDownloading,
@@ -203104,6 +217892,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     viewHomeUpdateNotBack,
     viewHomeUpdateNotNow,
     viewHomeUpdateOffered,
+    viewHomeUpdatePasswordLine,
     viewHomeUpdateRestarting,
     viewHomeUpdateResuming,
     viewHomeUpdateRow,
@@ -203218,6 +218007,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsAntigravityInstallFirst": [],
     "accountsAntigravityInstallLink": [],
     "accountsAntigravityLinkFaq": [],
+    "accountsAntigravityLinkReply": [],
     "accountsAntigravityLinkTerms": [],
     "accountsAntigravityLoginChecking": [],
     "accountsAntigravityLoginCode": [],
@@ -203241,7 +218031,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsAntigravityNotNow": [],
     "accountsAntigravityOrchestrator": ["model"],
     "accountsAntigravityRepositorySkillsOff": ["here"],
-    "accountsAntigravitySeatNotIsolated": ["here"],
     "accountsAntigravitySignInGo": [],
     "accountsAntigravitySignedOut": ["here"],
     "accountsAntigravitySpent": [],
@@ -203253,6 +218042,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsAntigravityTurnLimit": ["reason"],
     "accountsAntigravityTurnLimitUnknown": [],
     "accountsAntigravityWarningAllowed": [],
+    "accountsAntigravityWarningCrewOnly": [],
     "accountsAntigravityWarningFaq": [],
     "accountsAntigravityWarningRuns": ["here"],
     "accountsAntigravityWarningSignIn": [],
@@ -203273,6 +218063,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsComingSoonNote": [],
     "accountsConnectAddAnother": ["provider"],
     "accountsConnectAddressCopied": [],
+    "accountsConnectAntigravityAgySignIn": ["here"],
     "accountsConnectAntigravityLoginThere": [],
     "accountsConnectBrowser": [],
     "accountsConnectCancel": [],
@@ -203581,6 +218372,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiUseProfileSizes": [],
     "accountsCustomApiUseProfileSizesFor": ["name"],
     "accountsCustomApiUseTitle": ["name", "on"],
+    "accountsPanelPlace": ["number"],
     "accountsQuotaOpenCodeGoNoPlan": [],
     "accountsSavedResetBusy": ["account"],
     "accountsSavedResetCodexStopped": [],
@@ -203603,6 +218395,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsSavedResetUsedAutoChecking": ["account"],
     "accountsSavedResetUsedChecking": ["account"],
     "accountsUseSavedResetsSignInFirst": ["account"],
+    "activityMadeAPicture": [],
+    "activityMadePicture": ["path"],
     "activitySearchedWebWith": ["query", "source"],
     "attachCancelled": ["name"],
     "automationEventsSkipped": [],
@@ -203673,6 +218467,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardAnswersDefaults": ["count", "counted"],
     "cardAnswersPicked": ["answered", "total"],
     "cardAnswersToAnswer": ["count"],
+    "cardAntigravityAgySignInBody": ["account"],
+    "cardAntigravityAgySignInBodyThere": ["account", "where"],
+    "cardAntigravityAgySignInCheck": [],
+    "cardAntigravityAgySignInOpen": [],
+    "cardAntigravityAgySignInRemoved": [],
+    "cardAntigravityAgySignInRemovedThere": [],
+    "cardAntigravityAgySignInTitle": [],
     "cardAntigravityOwnFolderBody": ["account"],
     "cardAntigravityOwnFolderBodyThere": ["account", "where"],
     "cardAntigravityOwnFolderKeeps": ["account"],
@@ -203731,12 +218532,30 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardBrowserEngineWouldNotStart": ["browser"],
     "cardBrowserFit": [],
     "cardBrowserForward": [],
+    "cardBrowserFullOpen": ["count", "number"],
+    "cardBrowserFullPress": ["count", "number"],
     "cardBrowserHandFailed": ["place"],
     "cardBrowserHttpUpdate": [],
     "cardBrowserManage": [],
     "cardBrowserMore": [],
     "cardBrowserNone": ["place"],
     "cardBrowserNotSecure": [],
+    "cardBrowserNumber1": [],
+    "cardBrowserNumber10": [],
+    "cardBrowserNumber11": [],
+    "cardBrowserNumber12": [],
+    "cardBrowserNumber13": [],
+    "cardBrowserNumber14": [],
+    "cardBrowserNumber15": [],
+    "cardBrowserNumber16": [],
+    "cardBrowserNumber2": [],
+    "cardBrowserNumber3": [],
+    "cardBrowserNumber4": [],
+    "cardBrowserNumber5": [],
+    "cardBrowserNumber6": [],
+    "cardBrowserNumber7": [],
+    "cardBrowserNumber8": [],
+    "cardBrowserNumber9": [],
     "cardBrowserOpenAgainCaption": [],
     "cardBrowserOpenFailed": ["place"],
     "cardBrowserOpenOverHttp": [],
@@ -203830,11 +218649,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardConsentUsesLine": ["integration", "names"],
     "cardConsentUsesWhy": ["why"],
     "cardCreditsKeepWaiting": [],
+    "cardCrewRefusedHeld": [],
+    "cardCrewRefusedKeep": [],
+    "cardCrewRefusedMoved": ["provider", "task"],
+    "cardCrewRefusedResume": [],
+    "cardCrewRefusedStayed": ["provider", "task"],
+    "cardCrewRefusedTitle": ["account", "provider"],
     "cardCrewmateAddFiles": [],
     "cardCrewmateLog": [],
     "cardCrewmateSendFailed": [],
     "cardCrewmateSurface": [],
     "cardDecline": [],
+    "cardEndedSettledLine": ["reason"],
     "cardFileInChange": [],
     "cardFileInFolder": ["folder"],
     "cardFileLabel": [],
@@ -203857,6 +218683,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardFilesSavedAll": ["folder"],
     "cardFilesShowAll": [],
     "cardFilesShowFewer": [],
+    "cardFirstmateCrewOnlyBody": ["model", "provider"],
+    "cardFirstmateCrewOnlyChoose": [],
+    "cardFirstmateCrewOnlyOpen": [],
+    "cardFirstmateCrewOnlyTitle": ["model"],
+    "cardGateStripHeading": ["label"],
+    "cardGateStripNote": [],
     "cardHeadMoreProjects": ["count"],
     "cardHeadMoreProjectsLabel": ["count"],
     "cardHeadProject": ["key"],
@@ -203943,6 +218775,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardPicturesUnreadSettings": [],
     "cardPicturesUnreadTitle": [],
     "cardPicturesUnreadWaits": ["model"],
+    "cardPlanCritique": [],
+    "cardPlanCritiqueAgain": [],
+    "cardPlanCritiqueBlocked": ["reason"],
+    "cardPlanCritiqueDone": ["model", "serious", "worthRaising"],
+    "cardPlanCritiqueEarlier": ["model"],
+    "cardPlanCritiqueFailed": [],
+    "cardPlanCritiqueNoModel": [],
+    "cardPlanCritiqueRunning": ["model"],
+    "cardPlanCritiqueStarting": [],
+    "cardPlanCritiqueStopped": [],
     "cardQuickAnswer": [],
     "cardReaderAsksTitle": ["place"],
     "cardReaderCallChanges": [],
@@ -203998,6 +218840,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardRecordYouSaid": [],
     "cardReplyHint": [],
     "cardRequiredActionCrewBrowser": [],
+    "cardRequiredActionNothingMerged": ["task"],
+    "cardRequiredActionTagFound": ["tag"],
+    "cardRequiredActionTerminalClosed": [],
+    "cardRequiredActionTerminalCompletes": [],
+    "cardRequiredActionTerminalDeclined": [],
+    "cardRequiredActionTerminalFolder": ["folder"],
+    "cardRequiredActionTerminalFolderEdits": [],
+    "cardRequiredActionTerminalFolderMissing": ["computer"],
+    "cardRequiredActionTerminalFolderVersion": [],
+    "cardRequiredActionTerminalIRanIt": [],
+    "cardRequiredActionTerminalNoTerminal": ["computer"],
+    "cardRequiredActionTerminalOlder": ["computer"],
+    "cardRequiredActionTerminalOpen": ["computer"],
+    "cardRequiredActionTerminalOpened": ["computer"],
+    "cardRequiredActionTerminalRan": ["computer", "exit"],
+    "cardRequiredActionTerminalRun": [],
+    "cardRequiredActionTerminalUnknown": ["computer"],
+    "cardRequiredActionTerminalVersion": ["version"],
+    "cardRequiredActionTerminalWhere": ["computers"],
     "cardRequiredActionWaits": ["task"],
     "cardRequiredActionsLead": [],
     "cardReviewFinding": [],
@@ -204007,6 +218868,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardRevisedRevised": ["time"],
     "cardRevisedRewritten": ["time"],
     "cardRevisionAreaGone": [],
+    "cardRevisionLineCard": [],
+    "cardRevisionLineChanged": ["parts"],
+    "cardRevisionLineChoices": [],
+    "cardRevisionLineMoreSections": ["count"],
+    "cardRevisionLineNamed": ["name"],
+    "cardRevisionLinePreview": [],
+    "cardRevisionLineQuestion": [],
+    "cardRevisionLineQuiet": ["parts"],
+    "cardRevisionLineText": [],
+    "cardRevisionLineTitle": [],
     "cardRevisionLinksUnavailable": [],
     "cardRevisionMore": ["count"],
     "cardRevisionShowFewer": [],
@@ -204107,6 +218978,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardUseSavedReset": [],
     "cardUseSavedResets": [],
     "cardWhyOnlyYou": ["reason"],
+    "cardWordingAfter": [],
+    "cardWordingBefore": [],
     "closeYourFirstMate": ["sentence"],
     "closedDropped": ["key"],
     "closedFinished": ["key"],
@@ -204189,6 +219062,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandCardsShowFilesWords": [],
     "commandCardsShowInfo": [],
     "commandCardsShowInfoWords": [],
+    "commandCardsShowTimeline": [],
+    "commandCardsShowTimelineWords": [],
     "commandCardsSound": [],
     "commandCardsSoundWords": [],
     "commandCardsThread": [],
@@ -204206,8 +219081,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandCrewGroupingToggleWords": [],
     "commandDevicesTryAgain": [],
     "commandDevicesTryAgainWords": [],
-    "commandDevicesUpdateNow": [],
-    "commandDevicesUpdateNowWords": [],
     "commandFeedbackStart": [],
     "commandFeedbackStartWords": [],
     "commandFirstMatesGroup": [],
@@ -204321,6 +219194,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandSecretsMoveWords": [],
     "commandSettingsAutomation": [],
     "commandSettingsAutomationWords": [],
+    "commandSettingsFind": [],
+    "commandSettingsFindWords": [],
     "commandSettingsIntegrations": [],
     "commandSettingsIntegrationsWords": [],
     "commandSettingsKeyboard": [],
@@ -204344,12 +219219,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandTaskEditTagsWords": [],
     "commandTaskMoveComputer": [],
     "commandTaskMoveComputerWords": [],
+    "commandTaskSwitchModel": [],
+    "commandTaskSwitchModelWords": [],
     "commandUpdatesCheck": [],
     "commandUpdatesCheckWords": [],
     "commandUpdatesLater": [],
     "commandUpdatesLaterWords": [],
-    "commandUpdatesNow": [],
-    "commandUpdatesNowWords": [],
     "commandUpdatesShow": [],
     "commandUpdatesShowWords": [],
     "commandUsageUnit": [],
@@ -204380,6 +219255,28 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "composerTooLargeForHome": [],
     "composerTooLongShorten": [],
     "composerWordsOnly": [],
+    "correctionEndedNoProject": [],
+    "correctionEndedNotNeeded": [],
+    "correctionEndedNotSaved": [],
+    "correctionKept": ["project", "text"],
+    "correctionKeptEverywhere": ["text"],
+    "correctionKeptFirstMate": ["text"],
+    "correctionKeptHere": ["text"],
+    "correctionOfferDecline": [],
+    "correctionOfferFromConversation": [],
+    "correctionOfferFromTask": ["task"],
+    "correctionOfferKeepEverywhere": [],
+    "correctionOfferKeepFirstMate": [],
+    "correctionOfferKeepFor": ["project"],
+    "correctionOfferKeepWording": [],
+    "correctionOfferQuestion": ["project"],
+    "correctionOfferQuestionEverywhere": [],
+    "correctionOfferQuestionFirstMate": [],
+    "correctionOfferReword": [],
+    "correctionOfferTitle": [],
+    "correctionOfferUntilDone": ["task", "title"],
+    "correctionOfferUntilMerges": ["task"],
+    "correctionOfferYourCorrection": [],
     "crewAPart": [],
     "crewFirstmateLabel": ["state"],
     "crewModelNames": [],
@@ -204423,6 +219320,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmateFold": [],
     "crewmateIdle": [],
     "crewmateInterruptHint": [],
+    "crewmateModelChoiceKeptCaptain": ["choice", "running"],
+    "crewmateModelChoiceKeptEndedCaptain": ["choice", "running", "to"],
+    "crewmateModelSwitchAnother": [],
+    "crewmateModelSwitchAskedCaptain": ["to"],
+    "crewmateModelSwitchAskedFirstmate": ["to"],
+    "crewmateModelSwitchKeptCaptain": ["running", "to"],
+    "crewmateModelSwitchKeptFirstmate": ["running", "to"],
+    "crewmateModelSwitchedCaptain": ["from", "to"],
+    "crewmateModelSwitchedFirstmate": ["from", "to"],
+    "crewmateModelSwitchedProviderCaptain": ["from", "provider", "to"],
+    "crewmateModelSwitchedProviderFirstmate": ["from", "provider", "to"],
     "crewmateMoreLines": ["count"],
     "crewmateMoveCancelAsked": ["from", "to"],
     "crewmateMoveCancelConfirmed": ["computer"],
@@ -204513,6 +219421,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesAppRestarting": ["version"],
     "devicesAppWaiting": ["version"],
     "devicesAppWaitingWords": ["version"],
+    "devicesAppWhyHomeFirst": [],
     "devicesAppWhyInstallation": ["version"],
     "devicesAppWhyOwnWindow": [],
     "devicesAppWhyPackageManager": [],
@@ -204533,6 +219442,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesFirstMatesManage": [],
     "devicesFirstMatesMenu": [],
     "devicesFirstMatesNotAnswering": [],
+    "devicesFirstMatesRefusedBusy": [],
+    "devicesFirstMatesRefusedNotKept": [],
     "devicesFirstMatesShownNow": [],
     "devicesFirstMatesSwitch": [],
     "devicesFirstMatesSwitchNamed": ["name"],
@@ -204626,6 +219537,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesJoinYourAccount": [],
     "devicesKeepsOwnCopy": [],
     "devicesMoveCheckAddress": [],
+    "devicesMoveDestinationSsh": ["computer"],
     "devicesMoveGiveAddress": [],
     "devicesMoveGivenAddressReached": ["address", "name"],
     "devicesMoveLookOff": [],
@@ -204669,6 +219581,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesPackageOnlyUpdate": [],
     "devicesPackageOrderCard": [],
     "devicesPackageOrderMatch": [],
+    "devicesPasswordFreeLine": [],
     "devicesPhoneTailscaleOnlyPhone": [],
     "devicesPolicyStable": ["device", "version"],
     "devicesPolicyStableNext": [],
@@ -204755,12 +219668,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesUpdateLaterFailed": [],
     "devicesUpdateLaterNamed": ["device"],
     "devicesUpdateLetGo": ["device"],
-    "devicesUpdateLetGoLimit": ["device", "minutes", "tasks"],
-    "devicesUpdateLetGoLimitUnnamed": ["device", "minutes"],
-    "devicesUpdateLetGoRow": ["minutes", "tasks"],
-    "devicesUpdateLetGoRowUnnamed": ["minutes"],
-    "devicesUpdateNow": [],
-    "devicesUpdateNowNamed": ["device"],
     "devicesUpdateResuming": ["device"],
     "devicesUpdateSaving": ["device"],
     "devicesUpdateSavingUntil": ["time"],
@@ -204805,6 +219712,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedBatchHeldUnanswered": ["label", "place", "project"],
     "feedBatchHeldUnansweredHost": ["label", "project"],
     "feedBatchHeldUnnamed": ["label", "project"],
+    "feedBatchLeftForWords": ["label", "project", "task"],
     "feedBatchMergeRunning": ["label", "place", "project"],
     "feedBatchMergeRunningHost": ["label", "project"],
     "feedBatchMergedMany": ["count", "label", "project"],
@@ -204817,6 +219725,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedBatchTrial": ["label", "project"],
     "feedBatchTrialFailed": ["checks", "label", "project"],
     "feedBatchTrialFailedUnnamed": ["label", "project"],
+    "feedBatchWaitsForWords": ["label", "project", "task"],
     "feedBranchPushed": [],
     "feedBuildRowKept": ["task", "title"],
     "feedBuildRowNotFiled": ["title"],
@@ -204843,6 +219752,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedClaudeBypassWithheld": [],
     "feedComputerControlOff": ["name", "where"],
     "feedComputerControlOn": ["name", "where"],
+    "feedComputerCopiesKept": ["count", "name", "titles"],
     "feedComputerJoinedControlOnly": ["computer", "name"],
     "feedComputerJoinedControlOnlyLocal": ["computer", "name"],
     "feedComputerJoinedControlOnlyPrivate": ["computer", "name"],
@@ -204857,11 +219767,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedComputerWorkOn": ["name", "where"],
     "feedContainerFinished": [],
     "feedContainerStopped": [],
-    "feedCrewActionsAskFirst": [],
     "feedDeliveryBatched": [],
     "feedDeliveryInPlace": [],
     "feedDeliveryLocal": [],
     "feedDeliveryPull": [],
+    "feedDirectionRetiredAtClose": ["text"],
     "feedDiscarded": [],
     "feedDiskFilling": ["computer"],
     "feedDiskLow": ["computer"],
@@ -204877,6 +219787,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedFirstMateSet": ["text"],
     "feedFirstmateStepFiled": ["change"],
     "feedFirstmateStepFiledWhy": ["change", "why"],
+    "feedGuidanceKeepsPlace": ["task"],
     "feedHandedToFirstmate": [],
     "feedMerged": [],
     "feedMergesOnItsOwn": [],
@@ -204937,6 +219848,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedbackStripIdea": [],
     "feedbackStripNoAccount": [],
     "feedbackSubmitButton": [],
+    "feedbackTaskTitle": [],
     "fileAdd": [],
     "fileCancel": ["name"],
     "fileDropHere": [],
@@ -205245,6 +220157,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "knowledgeDirectionActivityNoLongerHeard": [],
     "knowledgeDirectionActivityNotHeard": [],
     "knowledgeDirectionActivityNowHeard": [],
+    "localYesAllow": [],
+    "localYesAsksTo": [],
+    "localYesCliAllowed": ["devices"],
+    "localYesCliAsks": ["asksTo", "device"],
+    "localYesCliEnded": ["count"],
+    "localYesCliNameOne": [],
+    "localYesCliNoRun": [],
+    "localYesCliNoneStanding": [],
+    "localYesCliNothingAsks": [],
+    "localYesCliStanding": ["device", "until"],
+    "localYesCliUpdateAllowed": ["device", "from", "to"],
+    "localYesCliUpdateHow": [],
+    "localYesCliWhich": ["devices"],
+    "localYesControl": [],
+    "localYesDevice": [],
+    "localYesFiles": [],
+    "localYesFor": [],
+    "localYesForHours": [],
+    "localYesForUpdate": [],
+    "localYesHeldOn": ["computer"],
+    "localYesNoAnswer": [],
+    "localYesNoRunOn": ["computer"],
+    "localYesNotNow": [],
+    "localYesRefusedOn": ["computer"],
+    "localYesSession": [],
+    "localYesTitle": ["device"],
+    "localYesUpdate": ["from", "to"],
+    "localYesUpdateThere": [],
+    "localYesWaitingOn": ["computer"],
+    "localYesWhy": [],
     "menuBrowserCopy": [],
     "menuBrowserPaste": [],
     "menuBrowserSelectAll": [],
@@ -205270,6 +220212,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergeHeldUnpushed": [],
     "mergeRefusedEarlier": [],
     "mergeRefusedUnpushed": [],
+    "mergeRepairValidationEarlier": ["result"],
+    "mergeRepairValidationLabel": [],
+    "mergeRepairValidationLine": ["proof", "repair", "review"],
     "mergeReviewChangesRunbook": ["who"],
     "mergeReviewChangesRunbookUnnamed": [],
     "mergeSentForReview": ["change", "place", "who"],
@@ -205300,6 +220245,57 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "modelChoiceReviewKeptCredits": ["model"],
     "modelReasonReviewKept": ["task"],
     "modelReasonReviewKeptUnnamed": [],
+    "modelWhyKindBuild": [],
+    "modelWhyKindFix": [],
+    "modelWhyKindFromPlan": [],
+    "modelWhyKindFromPlanIn": ["task"],
+    "modelWhyKindLookup": [],
+    "modelWhyKindMaintenance": [],
+    "modelWhyKindNoPlan": [],
+    "modelWhyKindNotReproduced": [],
+    "modelWhyKindOperation": [],
+    "modelWhyKindPlan": [],
+    "modelWhyKindReproduce": [],
+    "modelWhyKindReproduced": [],
+    "modelWhyKindReproducedIn": ["task"],
+    "modelWhyKindResearch": [],
+    "modelWhyKindReview": [],
+    "modelWhyKindReviewOf": ["task"],
+    "modelWhyKindStronger": ["task"],
+    "modelWhyKindStrongerUnnamed": [],
+    "modelWhyKindUnclear": [],
+    "modelWhyLevelByKind": ["level"],
+    "modelWhyLevelCannotServe": ["level"],
+    "modelWhyLevelEmpty": ["level"],
+    "modelWhyLevelNoneCould": ["level"],
+    "modelWhyLevelPremium": [],
+    "modelWhyLevelStronger": [],
+    "modelWhyLevelUsedUp": ["level"],
+    "modelWhyModelBand": ["model"],
+    "modelWhyModelBandOthers": [],
+    "modelWhyModelCredits": [],
+    "modelWhyModelNamed": [],
+    "modelWhyModelOnly": ["level"],
+    "modelWhyModelOnlyUnleveled": [],
+    "modelWhyModelPinned": [],
+    "modelWhyModelRecency": [],
+    "modelWhyModelSpend": [],
+    "modelWhyModelTurns": [],
+    "modelWhyModelUsual": [],
+    "modelWhyNamedSkips": [],
+    "modelWhyNoReading": [],
+    "modelWhyNotUsed": [],
+    "modelWhyOutcomeAllowance": ["floor"],
+    "modelWhyOutcomeCannotServe": [],
+    "modelWhyOutcomeReviewer": [],
+    "modelWhyOutcomeTurns": [],
+    "modelWhyOutcomeUsedUp": [],
+    "modelWhyOutcomeUsedUpUntil": ["when"],
+    "modelWhyPlacedWork": ["points"],
+    "modelWhyStepDifficulty": [],
+    "modelWhyStepKind": [],
+    "modelWhyStepModel": [],
+    "modelWhyUnplaced": ["count"],
     "noticeAskInProject": ["ask", "project"],
     "noticeReadyToMerge": [],
     "noticeReply": [],
@@ -205384,6 +220380,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelCommandGone": [],
     "panelCommandHidden": ["title"],
     "panelCommandNothingToShow": ["title"],
+    "panelCommandOffInFilter": ["title"],
+    "panelCommandOffInProject": ["project", "title"],
     "panelCommandRecording": [],
     "panelCouldNotOpen": ["failure"],
     "panelExpand": ["title"],
@@ -205458,6 +220456,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "pastEndingDuplicate": [],
     "pastEndingFirstmateChose": ["label"],
     "pastEndingHostWithdrawal": [],
+    "pastEndingSettledByReply": [],
     "pastEndingTaskRetired": [],
     "pastEndingUnknown": [],
     "pastEndingYouChose": ["label"],
@@ -205465,13 +220464,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "pastedFileRemove": ["lines"],
     "pastedFileRemoveNamed": ["name"],
     "placeAs": ["user"],
-    "placeCrewActionsWait": [],
     "placeHere": [],
     "placeOn": ["computer"],
     "placeOnOther": [],
     "placeOther": [],
     "placePremiumModelWait": ["model"],
     "placeRunningAs": ["user"],
+    "placeSignInWait": ["provider"],
     "placeSourceHomeWait": ["computer", "task"],
     "placeTaskWait": ["title", "wait"],
     "placeThisComputer": [],
@@ -205483,6 +220482,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "planNeedPartMerged": ["part"],
     "planNeedPartMergedFor": ["part", "why"],
     "planNeedStepDone": ["title"],
+    "planNeedTag": [],
+    "planNeedTagMatching": ["expression"],
     "planNeedTaskApproved": ["key", "title"],
     "planNeedTaskDone": ["key", "title"],
     "planNeedTaskMerged": ["key", "title"],
@@ -205593,6 +220594,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "projectsMoveOpenTasks": ["count", "project"],
     "projectsMoveTitleInto": ["project", "repositories"],
     "projectsMoveTitleOwn": ["repositories"],
+    "projectsPickerAll": [],
+    "projectsPickerCancel": [],
+    "projectsPickerClear": [],
+    "projectsPickerCount": ["count", "total"],
+    "projectsPickerList": [],
+    "projectsPickerNoMatch": [],
+    "projectsPickerNone": [],
+    "projectsPickerSave": [],
+    "projectsPickerSearch": [],
+    "projectsPickerSelectShown": [],
+    "projectsPickerSelected": [],
     "projectsSetupBatchAdd": [],
     "projectsSetupBatchLead": [],
     "projectsSetupBatchListLegend": [],
@@ -205610,6 +220622,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "projectsSetupWorkTitleClone": ["name", "work"],
     "projectsSetupWorkTitleFolder": ["name", "work"],
     "projectsSetupWorkTitleNew": ["work"],
+    "projectsTagCount": ["count"],
+    "projectsTagTitle": ["projects"],
     "projectsWorkingBranchMissing": ["branch"],
     "projectsWorkingBranchUpdate": ["branch", "name"],
     "recordAgeDays": ["count"],
@@ -205680,6 +220694,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordModeInPlace": [],
     "recordModeLocalOnly": [],
     "recordModeQueuePr": [],
+    "recordModelMenuAuto": [],
+    "recordModelMenuAutoNone": [],
+    "recordModelMenuAutoPick": ["model"],
+    "recordModelMenuLabel": [],
+    "recordModelMenuLevel": ["level"],
+    "recordModelMenuMissContext": [],
+    "recordModelMenuMissKept": [],
+    "recordModelMenuMissPictures": [],
+    "recordModelMenuMissProvider": [],
+    "recordModelMenuMissSpent": [],
+    "recordModelMenuMissUnplaced": [],
+    "recordModelMenuMissUnserved": [],
+    "recordModelMenuReading": [],
+    "recordModelMenuRunning": [],
+    "recordModelMenuTierWaiting": ["running", "to"],
+    "recordModelMenuTrigger": ["model"],
+    "recordModelMenuTriggerSwitching": ["to"],
+    "recordModelMenuTriggerWaiting": ["running", "to"],
+    "recordModelMenuUnread": [],
     "recordMoreBranch": [],
     "recordMoreComputerChoice": [],
     "recordMoreDelivery": [],
@@ -205728,6 +220761,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordStart": [],
     "recordStartAgain": [],
     "recordStarting": [],
+    "recordSwitchKeep": ["running"],
+    "recordSwitchNow": [],
+    "recordSwitchRunning": ["to"],
+    "recordSwitchWaiting": ["running", "to"],
     "recordTagsEdit": [],
     "recordTagsFailed": [],
     "recordTagsNone": [],
@@ -205769,7 +220806,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseNoReleaseNotesYet": [],
     "refuseNoUpdateIsAvailable": [],
     "refuseNoUpdateIsSavingWorkNow": [],
-    "refuseNoUpdateWasLetGo": [],
     "refuseNothingIsBeingFound": [],
     "refuseOnlyOneFirstMate": [],
     "refuseRunbooksFolderOn": ["computer"],
@@ -205785,6 +220821,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseShowABrowserWithControlAvailableFirst": [],
     "refuseShowACardBesideABrowserPageFirst": [],
     "refuseShowAStartedTaskThatCanMove": [],
+    "refuseShowAStartedTaskThatCanSwitchModel": [],
     "refuseShowAStartedTasksRecordFirst": [],
     "refuseShowATaggableTasksRecordFirst": [],
     "refuseTabIsOnComputer": ["computer", "tab"],
@@ -206304,10 +221341,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsBudgetTitle": ["account"],
     "settingsBudgetWeek": [],
     "settingsBudgetWindow": [],
+    "settingsClaudePolicyAskFirstMode": [],
     "settingsClaudePolicyAutoMode": [],
     "settingsClaudePolicyCrew": [],
+    "settingsClaudePolicyCrewAskFirst": [],
     "settingsClaudePolicyCrewAuto": [],
-    "settingsClaudePolicyCrewStopped": [],
     "settingsClaudePolicyFirstMate": [],
     "settingsClaudePolicyFirstMateStopped": [],
     "settingsClaudePolicyHeading": [],
@@ -206358,6 +221396,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsCrewActionsDescription": [],
     "settingsCrewActionsFull": [],
     "settingsCrewActionsRunsAs": ["mode"],
+    "settingsDecisionUseActionReviewName": [],
+    "settingsDecisionUseActionReviewReads": [],
     "settingsDecisionUseCardReaderChoice": [],
     "settingsDecisionUseCardReaderCost": [],
     "settingsDecisionUseCardReaderName": [],
@@ -206402,8 +221442,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDecisionsDisclosureChoice": [],
     "settingsDecisionsDisclosureCost": [],
     "settingsDecisionsDisclosureShared": [],
+    "settingsDecisionsGoogleChoice": ["model"],
+    "settingsDecisionsGoogleCost": ["model", "price"],
+    "settingsDecisionsGoogleShared": ["model", "vendor"],
     "settingsDecisionsHeading": [],
     "settingsDecisionsKeyLabel": ["model"],
+    "settingsDecisionsKeyNotKept": [],
     "settingsDecisionsKeyPlaceholder": ["vendor"],
     "settingsDecisionsKeyRejected": [],
     "settingsDecisionsKeysFrom": ["url"],
@@ -206424,7 +221468,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDecisionsTurnOnThrough": ["model", "provider"],
     "settingsDecisionsUseAuto": [],
     "settingsDecisionsUseNative": ["model", "vendor"],
+    "settingsDecisionsUseOperation": ["model"],
     "settingsDecisionsUseProvider": ["provider"],
+    "settingsDecisionsUseReason": ["model"],
+    "settingsDecisionsUseResult": [],
     "settingsDecisionsUseSpecific": [],
     "settingsDecisionsUses": [],
     "settingsDecisionsUsesAllow": [],
@@ -206442,6 +221489,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesAbilityFixedNoOtherComputer": [],
     "settingsDevicesAbilityFixedOwnFirstMate": [],
     "settingsDevicesAbilityFixedPhone": [],
+    "settingsDevicesAbilityFixedPolicy": [],
     "settingsDevicesAbilityFixedRemoving": [],
     "settingsDevicesAbilityFixedRunnerWork": [],
     "settingsDevicesAbilityFixedRunsFirstMate": [],
@@ -206747,6 +221795,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesTailscaleOtherTailnet": ["device", "home", "tailnet"],
     "settingsDevicesTailscalePhoneInApp": [],
     "settingsDevicesTailscalePhoneTurnOn": ["device"],
+    "settingsDevicesTailscalePhoneTurnOnAndroid": ["device"],
     "settingsDevicesTailscaleSignIn": [],
     "settingsDevicesTailscaleSignOut": [],
     "settingsDevicesTailscaleStarting": [],
@@ -206925,6 +221974,85 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralYourPanels": [],
     "settingsGeneralYourPanelsOn": [],
     "settingsGeneralYourPanelsSafeMode": [],
+    "settingsHooks": [],
+    "settingsHooksAfter": [],
+    "settingsHooksBefore": [],
+    "settingsHooksCallsApp": [],
+    "settingsHooksCallsEdit": [],
+    "settingsHooksCallsEvery": [],
+    "settingsHooksCallsPattern": ["pattern"],
+    "settingsHooksCallsRead": [],
+    "settingsHooksCallsSearch": [],
+    "settingsHooksCallsShell": [],
+    "settingsHooksCallsWeb": [],
+    "settingsHooksCallsWrite": [],
+    "settingsHooksChangedNote": [],
+    "settingsHooksDescription": [],
+    "settingsHooksFile": ["fingerprint", "path"],
+    "settingsHooksFileNotText": [],
+    "settingsHooksFileUnreadable": [],
+    "settingsHooksFoundIn": ["file", "source"],
+    "settingsHooksHideFile": [],
+    "settingsHooksIfIgnored": ["rule"],
+    "settingsHooksManagedOnly": [],
+    "settingsHooksNone": [],
+    "settingsHooksNotRunEvent": [],
+    "settingsHooksNotRunLargeFile": [],
+    "settingsHooksNotRunLongCommand": [],
+    "settingsHooksNotRunMatcher": [],
+    "settingsHooksNotRunNoCommand": [],
+    "settingsHooksNotRunTimeout": [],
+    "settingsHooksNotRunTooMany": [],
+    "settingsHooksNotRunType": [],
+    "settingsHooksNotRunWorkingCopyFile": [],
+    "settingsHooksOrganization": [],
+    "settingsHooksOrganizationClaudeNote": [],
+    "settingsHooksOrganizationNote": [],
+    "settingsHooksOrganizationRuns": [],
+    "settingsHooksOrganizationStops": [],
+    "settingsHooksProblemArgs": [],
+    "settingsHooksProblemMatcher": [],
+    "settingsHooksProblemNoCommand": [],
+    "settingsHooksProblemNotAbsolute": [],
+    "settingsHooksProblemTimeout": [],
+    "settingsHooksProblemWorkingCopy": [],
+    "settingsHooksReadFile": [],
+    "settingsHooksRefusedCannotRun": [],
+    "settingsHooksRefusedChanged": [],
+    "settingsHooksRefusedGone": [],
+    "settingsHooksRefusedOff": [],
+    "settingsHooksRefusedUnreadable": [],
+    "settingsHooksRemove": [],
+    "settingsHooksRemovedNote": [],
+    "settingsHooksSourceProject": ["project"],
+    "settingsHooksSourceProjectLocal": ["project"],
+    "settingsHooksSourceSettings": [],
+    "settingsHooksSourceUser": [],
+    "settingsHooksStateChanged": [],
+    "settingsHooksStateNotRun": [],
+    "settingsHooksStateOff": [],
+    "settingsHooksStateOn": [],
+    "settingsHooksStateRemoved": [],
+    "settingsHooksTimeLimit": ["seconds"],
+    "settingsHooksTurnOff": [],
+    "settingsHooksTurnOn": [],
+    "settingsHooksTurnOnAgain": [],
+    "settingsHooksWhenCalls": ["calls", "when"],
+    "settingsHooksWhere": [],
+    "settingsHooksWrite": [],
+    "settingsHooksWriteAdd": [],
+    "settingsHooksWriteCommand": [],
+    "settingsHooksWriteMatcher": [],
+    "settingsHooksWriteTimeout": ["seconds"],
+    "settingsHooksWriteWhen": [],
+    "settingsImageGenerationAllow": ["source"],
+    "settingsImageGenerationCodexUses": [],
+    "settingsImageGenerationCodexWhere": [],
+    "settingsImageGenerationGrokUses": [],
+    "settingsImageGenerationGrokWhere": [],
+    "settingsImageGenerationHeading": [],
+    "settingsImageGenerationIntro": [],
+    "settingsImageGenerationSaveFailed": [],
     "settingsIntegrationsActionCount": ["count"],
     "settingsIntegrationsActionsLabel": ["name"],
     "settingsIntegrationsAs": ["account"],
@@ -207057,8 +222185,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsLevelsAlwaysUseLabel": ["model"],
     "settingsLevelsAlwaysUseNote": [],
     "settingsLevelsBoardHint": ["key"],
-    "settingsLevelsCrewActionsHint": ["mode"],
-    "settingsLevelsCrewActionsLeftOut": ["mode"],
     "settingsLevelsDefaultReasoning": ["reasoning"],
     "settingsLevelsDropAlready": ["level"],
     "settingsLevelsDropAlso": ["level"],
@@ -207141,6 +222267,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPanelsKeysMove": [],
     "settingsPanelsKeysOpenOrCollapse": [],
     "settingsPanelsKeysOtherRail": [],
+    "settingsPanelsKeysProjects": [],
     "settingsPanelsKeysRemove": [],
     "settingsPanelsKeysShowOrHide": [],
     "settingsPanelsLeftBottom": [],
@@ -207149,6 +222276,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPanelsMore": [],
     "settingsPanelsNone": [],
     "settingsPanelsNothing": [],
+    "settingsPanelsOffIn": ["project"],
+    "settingsPanelsOffInFilter": [],
+    "settingsPanelsProjects": [],
+    "settingsPanelsProjectsLegend": ["title"],
+    "settingsPanelsProjectsOf": ["title"],
     "settingsPanelsReset": [],
     "settingsPanelsResetConfirm": [],
     "settingsPanelsRightBottom": [],
@@ -207180,6 +222312,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPhoneStoppedThere": ["home", "reason"],
     "settingsPhoneTodayPartial": [],
     "settingsPhoneUsageThere": ["home"],
+    "settingsPlaceMissing": ["setting"],
+    "settingsPlacePath": ["section", "setting"],
+    "settingsPlaceSection": ["section"],
+    "settingsPlaceWordsCostLimit": [],
+    "settingsPlaceWordsDiagnostics": [],
+    "settingsPlaceWordsDictation": [],
+    "settingsPlaceWordsInbox": [],
+    "settingsPlaceWordsKeyboardPreset": [],
+    "settingsPlaceWordsNotifications": [],
+    "settingsPlaceWordsPurge": [],
+    "settingsPlaceWordsReset": [],
+    "settingsPlaceWordsSize": [],
+    "settingsPlaceWordsSound": [],
+    "settingsPlaceWordsStartAtLogin": [],
+    "settingsPlaceWordsStopCommand": [],
+    "settingsPlaceWordsTheme": [],
+    "settingsPlaceWordsUpdateChannel": [],
     "settingsPolicyAddress": [],
     "settingsPolicyAddressAnswered": ["when"],
     "settingsPolicyAddressApplied": [],
@@ -207206,16 +222355,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyDiagnosticsOff": [],
     "settingsPolicyFrom": ["sources"],
     "settingsPolicyHeading": [],
+    "settingsPolicyHooks": [],
+    "settingsPolicyHooksRun": [],
     "settingsPolicyIntro": [],
     "settingsPolicyLimited": [],
     "settingsPolicyListAllowedNone": [],
     "settingsPolicyListAllowedOnly": ["items"],
     "settingsPolicyListBlocked": ["items"],
     "settingsPolicyListBlockedNone": [],
+    "settingsPolicyLocalApproval": [],
+    "settingsPolicyLocalApprovalOn": [],
+    "settingsPolicyLocalYesEnd": [],
+    "settingsPolicyLocalYesStanding": ["device", "time"],
+    "settingsPolicyLocalYeses": [],
     "settingsPolicyLockedFrom": ["sources"],
     "settingsPolicyLockedOn": [],
     "settingsPolicyLoopbackMcp": [],
     "settingsPolicyLoopbackMcpLimited": [],
+    "settingsPolicyManagedHooksOnly": [],
+    "settingsPolicyManagedHooksOnlyOff": [],
     "settingsPolicyOff": [],
     "settingsPolicyOn": [],
     "settingsPolicyPersonal": [],
@@ -207224,6 +222382,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyPluginSkillsOff": [],
     "settingsPolicyRefused": ["setting"],
     "settingsPolicyRemote": [],
+    "settingsPolicyRemoteAllow": [],
+    "settingsPolicyRemoteKindPhones": [],
+    "settingsPolicyRemoteKindUsers": [],
+    "settingsPolicyRemoteKindWindows": [],
+    "settingsPolicyRemoteKindWork": [],
     "settingsPolicyRemoteOff": [],
     "settingsPolicyReporting": [],
     "settingsPolicyReportingTo": ["host"],
@@ -207597,6 +222760,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsCopyUnavailable": [],
     "settingsSecretsCopyUnknown": [],
     "settingsSecretsCopyValue": [],
+    "settingsSecretsCountedEnded": ["state", "uses"],
+    "settingsSecretsCountedUses": ["count", "day"],
     "settingsSecretsCrewElsewhere": ["devices"],
     "settingsSecretsCrewOffAppImage": [],
     "settingsSecretsCrewOffBody": [],
@@ -207620,6 +222785,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsForgetRemovesThere": ["mac"],
     "settingsSecretsForgottenThere": ["mac"],
     "settingsSecretsHistoryExported": [],
+    "settingsSecretsKeptDecisionModels": [],
     "settingsSecretsKeptForProgram": [],
     "settingsSecretsKeptLeftOver": [],
     "settingsSecretsKeptSignIn": [],
@@ -207898,13 +223064,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsSwitchMoves": ["from", "to"],
     "settingsSubscriptionsSwitchNoneActive": ["provider"],
     "settingsSubscriptionsUseOnAll": [],
-    "settingsSubscriptionsUseOnCancel": [],
     "settingsSubscriptionsUseOnCount": ["count"],
     "settingsSubscriptionsUseOnLegend": ["account"],
-    "settingsSubscriptionsUseOnNone": [],
-    "settingsSubscriptionsUseOnProjects": [],
-    "settingsSubscriptionsUseOnSave": [],
-    "settingsSubscriptionsUseOnSelected": [],
     "settingsSubscriptionsUseOnTagTitle": ["projects"],
     "settingsSummaryPointAutomatic": [],
     "settingsSummaryPointDescriptionAutomatic": ["tokens"],
@@ -208152,6 +223313,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsUsageTaskUnpriced": [],
     "settingsUsageTitle": [],
     "settingsUsageToday": [],
+    "settingsUsageTokensRecorded": ["tokens"],
     "settingsUsageTryAgain": [],
     "settingsUsageUnitTokens": [],
     "settingsUsageUnitUsd": [],
@@ -208409,6 +223571,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellReducedMotionMateText": [],
     "shellReducedMotionWaveformSubject": [],
     "shellReducedMotionWaveformText": [],
+    "shellSettingSearchGroup": [],
+    "shellSettingSearchHint": [],
+    "shellSettingSearchLabel": [],
     "shellTopBarBack": [],
     "shellTopBarCloseWindow": [],
     "shellTopBarMaximize": [],
@@ -208442,6 +223607,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellVoiceDownload": [],
     "shellVoiceDownloadFailed": [],
     "shellVoiceDownloading": [],
+    "shellVoiceLimitReached": ["minutes"],
     "shellVoiceManaged": [],
     "shellVoiceMicOffDesktop": [],
     "shellVoiceMicOffMac": [],
@@ -208472,6 +223638,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskBrowserStoppedIdle": [],
     "taskBrowserStoppedQuit": [],
     "taskBrowserStoppedTaskClosed": [],
+    "taskChecksWaitingForBatch": [],
     "taskFilesListen": [],
     "taskFilesNone": [],
     "taskFilesOpenPicture": ["alt"],
@@ -208538,21 +223705,28 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskQueueWaitTag": ["tasks"],
     "taskRecordCrashHeldGuidance": [],
     "taskRecordCrashHeldNote": [],
+    "taskRecordCrewRefusedNote": ["provider"],
     "taskRecordLeftBacklogHeldFirstmate": [],
     "taskRecordLeftBacklogHeldYou": [],
     "taskStartWaitsTag": ["task"],
     "taskStartWithFirstmate": ["task"],
+    "taskStatusComputerCatchingUp": ["computer", "time"],
+    "taskStatusComputerConnecting": ["computer"],
+    "taskStatusComputerNoNewWork": ["computer"],
+    "taskStatusComputerOutOfReach": ["computer"],
     "taskStatusComputerRestarting": ["computer"],
     "taskStatusComputerUpdating": ["computer"],
     "taskStatusFirstmateOnStart": [],
     "taskStatusStoppedByCrewmate": ["why"],
     "taskStatusStoppedByReview": ["review", "why"],
+    "taskStatusSwitchingModel": [],
     "taskStatusWithFirstmate": [],
     "taskTabActivity": [],
     "taskTabCards": [],
     "taskTabCrewmate": [],
     "taskTabFiles": [],
     "taskTabInfo": [],
+    "taskTabTimeline": [],
     "taskTagsAddedByDecision": ["tags"],
     "taskTagsAddedByFirstMate": ["tags"],
     "taskTagsAddedByYou": ["tags"],
@@ -208560,6 +223734,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskTagsRemovedByFirstMate": ["tags"],
     "taskTagsRemovedByYou": ["tags"],
     "taskTagsTagRemoved": ["tag"],
+    "taskTimeDaysHours": ["days", "hours"],
+    "taskTimeHoursMinutes": ["hours", "minutes"],
+    "taskTimeLaneChecks": [],
+    "taskTimeLaneMerging": [],
+    "taskTimeLaneNothingRecorded": [],
+    "taskTimeLaneRead": ["duration", "lane"],
+    "taskTimeLaneReview": [],
+    "taskTimeLaneWaitingInLine": [],
+    "taskTimeLaneWaitingOnYou": [],
+    "taskTimeLaneWorking": [],
+    "taskTimeMinutes": ["minutes"],
+    "taskTimeNow": [],
+    "taskTimeOverlap": [],
+    "taskTimeSpanRead": ["duration", "from", "to"],
+    "taskTimeTitle": [],
+    "taskTimeUnderMinute": [],
+    "taskTimeWholeClosed": ["duration"],
+    "taskTimeWholeOpen": ["duration"],
     "taskWaitBackgroundRunningSince": ["time"],
     "taskWaitChainUntil": ["end", "on", "time"],
     "taskWaitChainUpdate": ["end", "on"],
@@ -208568,6 +223760,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskWaitOn": ["on"],
     "taskWaitOnUntil": ["on", "time"],
     "taskWaitOnUpdate": ["on"],
+    "terminalStepClose": [],
+    "terminalStepCommand": [],
+    "terminalStepExited": [],
+    "terminalStepFolder": ["folder"],
+    "terminalStepFolderEdits": [],
+    "terminalStepFolderMissing": [],
+    "terminalStepFolderVersion": [],
+    "terminalStepFrom": ["title"],
+    "terminalStepNotRun": [],
+    "terminalStepPress": [],
+    "terminalStepVersion": ["version"],
     "trayOpen": [],
     "trayQuit": [],
     "uiButtonPending": [],
@@ -208707,6 +223910,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiVoiceRemove": ["name"],
     "uiVoiceSubmit": [],
     "uiVoiceTaskPrompt": [],
+    "updateAlreadyInstalling": [],
+    "updateCaskFailed": ["command"],
     "updateChannelNotRecorded": [],
     "updateDownloadChecksum": [],
     "updateDownloadNoWrite": ["folder"],
@@ -208714,12 +223919,28 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateDownloadStopped": [],
     "updateDownloadUnreachable": [],
     "updateInstallerNoStart": [],
-    "updateLetGoFeed": ["minutes", "tasks"],
-    "updateLetGoFeedUnnamed": ["minutes"],
-    "updateLetGoLimit": ["minutes", "tasks"],
-    "updateLetGoLimitUnnamed": ["minutes"],
     "updateLinuxInstallerNeeds": ["needs"],
-    "updateNow": [],
+    "updateNotFollowed": [],
+    "updateNotInstalled": [],
+    "updatePasswordFreeAsk": [],
+    "updatePasswordFreeAskHint": [],
+    "updatePasswordFreeHelp": [],
+    "updatePasswordFreeLine": [],
+    "updatePasswordFreeOn": [],
+    "updatePasswordFreeTurnOff": [],
+    "updateRootAllowFailed": [],
+    "updateRootAsksAgain": [],
+    "updateRootForeignRule": [],
+    "updateRootNoBuild": [],
+    "updateRootNoPrompt": [],
+    "updateRootNoSudo": [],
+    "updateRootNothingNewer": [],
+    "updateRootPromptClosed": [],
+    "updateRootRuleRefused": [],
+    "updateRootSourceUnreadable": [],
+    "updateRootStopped": ["said"],
+    "updateRootStoppedSilent": [],
+    "updateRootTurnOffFailed": ["command"],
     "updateSavingUntil": ["time"],
     "updateSourceAhead": ["branch"],
     "updateSourceAlreadyUpdating": [],
@@ -208734,6 +223955,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateSourceNothingToTake": [],
     "updateSourceStillAvailable": ["branch", "commit", "count"],
     "updateSourceUpToDate": ["branch"],
+    "updateStartReturned": ["name"],
+    "updateStartWaits": ["handle", "here", "name"],
     "updateWindowsChannelNotPutBack": [],
     "updateWindowsInstallFailed": [],
     "updateWindowsNoCopy": ["page"],
@@ -208753,7 +223976,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "viewHomeUpdateConfirmNoTasks": [],
     "viewHomeUpdateConfirmNoUndo": ["name"],
     "viewHomeUpdateConfirmTasks": ["tasks"],
-    "viewHomeUpdateConfirmTasksNow": ["tasks"],
     "viewHomeUpdateConfirmTitle": ["name", "version"],
     "viewHomeUpdateCurrent": ["version"],
     "viewHomeUpdateDownloading": ["name", "version"],
@@ -208764,6 +223986,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "viewHomeUpdateNotBack": ["name"],
     "viewHomeUpdateNotNow": [],
     "viewHomeUpdateOffered": ["name", "version"],
+    "viewHomeUpdatePasswordLine": ["name"],
     "viewHomeUpdateRestarting": ["name"],
     "viewHomeUpdateResuming": ["name"],
     "viewHomeUpdateRow": ["name"],
@@ -209654,6 +224877,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return searchWords(commandCardsShowInfoWords());
       }
     },
+    "cards.show-timeline": {
+      get label() {
+        return commandCardsShowTimeline();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowTimelineWords());
+      }
+    },
     "cards.show-cards": {
       get label() {
         return commandCardsShowCards();
@@ -209780,6 +225016,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       keys: [],
       get searchWords() {
         return searchWords(commandTaskMoveComputerWords());
+      }
+    },
+    // The shown task record's model menu (docs/task-record.md, "The model
+    // menu"): opens it, which switches nothing until a pick.
+    "task.switch-model": {
+      get label() {
+        return commandTaskSwitchModel();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandTaskSwitchModelWords());
       }
     },
     // The shown task record's Close as done (INF-3169's plan, piece 3): opens
@@ -209928,22 +225179,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       keys: [],
       get searchWords() {
         return searchWords(commandUpdatesLaterWords());
-      }
-    },
-    // The update notice's Update now, chosen by name once an update's save
-    // passed its limit and let it go, and only then (docs/alpha.md,
-    // "Saving work before an update"); a person may give it a key.
-    "updates.now": {
-      get label() {
-        return commandUpdatesNow();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandUpdatesNowWords());
       }
     },
     // INF-2073: Settings → General's Check for updates, chosen by name; a person may give it a key.
@@ -210307,23 +225542,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return searchWords(commandModelsCheckWords());
       }
     },
-    // Devices, with the first computer whose update's save passed its limit and
-    // let it go chosen and focus on its Update now (docs/devices.md, "Saving work before an
-    // update"); chosen by name, and only where Devices shows.
-    "devices.update-now": {
-      get label() {
-        return commandDevicesUpdateNow();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandDevicesUpdateNowWords());
-      },
-      section: "devices"
-    },
     // This Mac's own SSH connections to the Macs it added by their address,
     // each it stopped trying tried once more (docs/devices.md, "Through the
     // home's SSH"); chosen by name, and only where Devices shows.
@@ -210389,6 +225607,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       },
       get searchWords() {
         return searchWords(commandCardsGoToWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // Chosen by name, with no default key, as Go to a card is.
+    "settings.find": {
+      get label() {
+        return commandSettingsFind();
+      },
+      get searchWords() {
+        return searchWords(commandSettingsFindWords());
       },
       scope: "window",
       runs: "shell",
@@ -210873,7 +226105,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     message: string()
   });
   const PANEL_FAILING_ANSWER_MAX = 300;
-  const panelReadSchema = discriminatedUnion("kind", [
+  const panelReadSchema$1 = discriminatedUnion("kind", [
     object({ kind: literal("background"), task: string().min(1).max(200) }),
     object({
       kind: literal("call"),
@@ -210888,7 +226120,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     })
   ]);
   const panelFailingReadSchema = object({
-    read: panelReadSchema,
+    read: panelReadSchema$1,
     /** The first failure in the row, ISO wall time. */
     since: string(),
     tries: number().int().min(1),
@@ -211107,6 +226339,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     object({ ok: literal(true), result: unknown() }),
     object({ ok: literal(false), error: string() })
   ]);
+  const BUILTIN_PLUGIN_ID = "firstmate";
+  const GATED_PLUGIN_ID = "firstmate-gated";
+  function isAppPlugin(pluginId) {
+    return pluginId === BUILTIN_PLUGIN_ID || pluginId.startsWith(`${GATED_PLUGIN_ID}-`);
+  }
   const AFTER_MERGE_TITLE_PREFIX = "Continue: ";
   const AFTER_MERGE_TITLE_ROOM = 64 - AFTER_MERGE_TITLE_PREFIX.length;
   const taskRef = string().trim().min(1).max(64);
@@ -211393,6 +226630,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** What pressed the button, on an action or a note's own button (`card-press-input.md`). */
     input: cardPressInputSchema.optional()
   });
+  const REMOTE_KINDS = [
+    "phones",
+    "computer-windows",
+    "work-computers",
+    "this-computer-users"
+  ];
+  _enum(REMOTE_KINDS);
   const deviceAbilitySchema = _enum(["control", "work"]);
   const abilityFixedSchema = _enum([
     "phone",
@@ -211401,7 +226645,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "same-computer",
     "joined-before",
     "runs-first-mate",
-    "runner-work"
+    "runner-work",
+    "policy"
   ]);
   const abilitySwitchSchema = strictObject({
     on: boolean(),
@@ -211418,6 +226663,119 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     strictObject({ ok: literal(false), refused: abilityRefusalSchema })
   ]);
   const deviceMakeSchema = _enum(["link", "command", "user-command"]);
+  const TERMINAL_OUTPUT_CHARS = 16e3;
+  const INVISIBLE = new RegExp("^\\p{Default_Ignorable_Code_Point}$", "u");
+  function refusedCharacter(code, allowLines) {
+    if ((code === 10 || code === 9) && allowLines) return void 0;
+    if (code < 32 || code === 127 || code >= 128 && code <= 159) return "a control character";
+    if (code === 8206 || code === 8207 || code === 1564 || code >= 8234 && code <= 8238 || code >= 8294 && code <= 8297)
+      return "a direction-changing character";
+    if (code >= 55296 && code <= 57343) return "a lone surrogate";
+    if (INVISIBLE.test(String.fromCodePoint(code))) return "an invisible character";
+    return void 0;
+  }
+  function firstRefusedCharacter(text, allowLines) {
+    let position = 0;
+    for (let index = 0; index < text.length; ) {
+      const code = text.codePointAt(index);
+      position += 1;
+      const paired = code > 65535;
+      const why = refusedCharacter(code, allowLines);
+      if (why) return { position, code, why };
+      index += paired ? 2 : 1;
+    }
+    return void 0;
+  }
+  function hex(code) {
+    return `U+${code.toString(16).toUpperCase().padStart(4, "0")}`;
+  }
+  function refuseCharacters(text, allowLines, path, ctx) {
+    const found = firstRefusedCharacter(text, allowLines);
+    if (!found) return;
+    ctx.addIssue({
+      code: "custom",
+      path,
+      message: `character ${found.position} (${hex(found.code)}) is ${found.why}; ${allowLines ? "a command may hold newlines and tabs, but no other control, invisible or direction-changing character" : "it may hold no control, invisible or direction-changing character"}, so the terminal shows exactly what runs`
+    });
+  }
+  const computerId = string().min(1).max(128);
+  const requiredActionTerminalSchema = object({
+    command: string().min(1),
+    on: array(computerId).min(1),
+    folder: string().min(1).max(1024).optional(),
+    version: string().optional()
+  }).strict().superRefine((terminal, ctx) => {
+    refuseCharacters(terminal.command, true, ["command"], ctx);
+    if (terminal.command.trim() === "")
+      ctx.addIssue({ code: "custom", path: ["command"], message: "the command is blank" });
+    if (terminal.folder !== void 0) {
+      refuseCharacters(terminal.folder, false, ["folder"], ctx);
+      if (!isAbsoluteFolder(terminal.folder))
+        ctx.addIssue({
+          code: "custom",
+          path: ["folder"],
+          message: "the folder must be absolute, such as /Users/sam/project or C:\\Users\\sam\\project, never relative"
+          // i18n-exempt: a refusal served to the model stays English
+        });
+    }
+    if (terminal.version !== void 0) {
+      if (terminal.folder === void 0)
+        ctx.addIssue({
+          code: "custom",
+          path: ["version"],
+          message: "a version pins a folder: name the folder it must be at, or leave version out"
+          // i18n-exempt: a refusal served to the model stays English
+        });
+      if (!/^[0-9a-f]{40}$/.test(terminal.version))
+        ctx.addIssue({
+          code: "custom",
+          path: ["version"],
+          message: "the version is a full 40-character commit id from git rev-parse"
+        });
+    }
+    if (new Set(terminal.on).size !== terminal.on.length)
+      ctx.addIssue({ code: "custom", path: ["on"], message: "a computer is named twice" });
+  });
+  function isAbsoluteFolder(folder) {
+    return /^\//.test(folder) || /^[A-Za-z]:[\\/]/.test(folder) || /^\\\\[^\\]/.test(folder);
+  }
+  const TERMINAL_STEP_OP = "run-terminal-step";
+  object({
+    task: string().min(1),
+    generation: number().int().positive(),
+    /** The computers the button may show on, so each window can drop it elsewhere. */
+    on: array(computerId).min(1)
+  });
+  const TERMINAL_STEP_ORDER = "inf:computer:terminal-step";
+  const terminalStepRunSchema = object({
+    runId: string().min(1).max(64),
+    task: string().min(1).max(128),
+    generation: number().int().positive(),
+    title: string().min(1).max(200),
+    command: string().min(1),
+    folder: string().min(1).max(1024).optional(),
+    version: string().optional()
+  });
+  discriminatedUnion("status", [
+    object({
+      status: literal("ran"),
+      exit: number().int(),
+      output: string().max(TERMINAL_OUTPUT_CHARS)
+    }),
+    object({
+      status: literal("not-run"),
+      reason: _enum(["declined", "closed", "folder-missing", "folder-version", "folder-edits"]),
+      /** What the folder was at, for a folder off its version. */
+      head: string().max(64).optional()
+    }),
+    object({ status: literal("no-terminal") }),
+    object({ status: literal("unknown") })
+  ]);
+  ({
+    [TERMINAL_STEP_ORDER]: {
+      request: tuple([terminalStepRunSchema])
+    }
+  });
   const FSEVENTSD_RESTART_OP = "restart-fseventsd";
   const FSEVENTSD_AUTO_RESTART_OP = "restart-fseventsd-automatic";
   const FSEVENTSD_AUTO_OFF_OP = "turn-off-fseventsd-automatic";
@@ -211459,7 +226817,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secrets-keep",
     "turn-on-event-screen",
     "secrets-bring",
-    "answer-run-card"
+    "answer-run-card",
+    // Run in Terminal on a step's card (`arg` = `TerminalStepPress` as JSON; docs/required-actions.md).
+    TERMINAL_STEP_OP
   ];
   const settleEffectSchema = object({
     kind: literal("settle"),
@@ -211540,8 +226900,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       ability: deviceAbilitySchema,
       on: boolean()
     }).optional(),
-    // Update now on the card the host raises when a computer's update by itself
-    // was let go at its save's limit (docs/devices.md, "Saving work before an update").
+    // Only on a card saved while a let-go update offered Update now, before the
+    // save's limit cut what still ran; Devices reads it as `update`.
     updateNow: string().min(1).max(64).optional(),
     // Settings -> Devices turns built-in Tailscale on or off on arrival; older views ignore it.
     tailscale: boolean().optional(),
@@ -211572,8 +226932,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "unqueue-task",
     "show-card"
   ];
-  _enum(TASK_LIFECYCLE_OPS);
-  object({
+  const taskLifecycleOpSchema = _enum(TASK_LIFECYCLE_OPS);
+  const dropTaskReviewSchema = object({
     parts: array(string().min(1).max(64)).max(64),
     waiting: array(string().min(1).max(64)).max(64),
     underway: array(string().min(1).max(64)).max(64)
@@ -211597,6 +226957,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     requestWriteEffectSchema,
     openEffectSchema
   ]);
+  function mergeEffectOf(action) {
+    const effect = action.effect;
+    if (effect?.kind === "merge") return effect;
+    if (effect?.kind === "settle" && effect.mode === "merge")
+      return {
+        kind: "merge",
+        after: "close",
+        ...effect.proceedWithOpen ? { proceedWithOpen: true } : {}
+      };
+    if (effect?.kind === "request_merge" && typeof effect.review === "string")
+      return { kind: "merge", review: effect.review, after: "continue" };
+    return void 0;
+  }
   const VIEWABLE_KINDS = ["pdf", "video", "picture", "sound"];
   const CARD_FILE_KINDS = [...VIEWABLE_KINDS, "other"];
   const CARD_FILE_ID = /^([A-Za-z0-9_-]{1,64})-([0-9a-f]{32})$/;
@@ -211704,6 +227077,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     title: string().max(240),
     under: object({ role: string().max(64), name: string().max(240) }).optional()
   });
+  const wherePhrase = string().min(1).max(160);
+  const noteWhereSchema = discriminatedUnion("found", [
+    object({
+      found: literal(true),
+      line: wherePhrase.optional(),
+      question: wherePhrase.optional(),
+      heading: wherePhrase.optional(),
+      row: object({ task: wherePhrase, title: wherePhrase, card: wherePhrase }).optional()
+    }),
+    object({ found: literal(false), why: _enum(["gone", "moved"]) })
+  ]);
   const cardNoteSchema = object({
     start: number().int().nonnegative(),
     key: string().max(65536),
@@ -211721,7 +227105,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** Where in the part's picture the note points (`card-note-places.md`). */
     place: notePlaceSchema.optional(),
     /** The running page the note marks, in place of a part of a card. */
-    page: notePageSchema.optional()
+    page: notePageSchema.optional(),
+    /** Where the note sits in words, stamped by the host when it is sent (`noteWhereSchema`). */
+    where: noteWhereSchema.optional()
   });
   const cardNotesSchema = array(cardNoteSchema);
   const cardReadsSchema = array(string().min(1).max(64)).max(64);
@@ -211795,6 +227181,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      */
     moved: number().int().nonnegative().optional()
   });
+  const planEventSchema = object({
+    integration: string().trim().min(1).max(100),
+    event: string().trim().min(1).max(100),
+    filter: record(string(), string().max(500)).optional(),
+    why: string().trim().min(1).max(120)
+  });
   const whyOnlyYou = string().trim().min(1).max(100).regex(/^[^\r\n\u2028\u2029]+$/);
   const requiredActionWhenSchema = object({
     question: string().min(1).max(64),
@@ -211808,7 +227200,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         kind: literal("device-version"),
         deviceId: string().min(1).max(64),
         minVersion: string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/)
-      })
+      }),
+      object({ kind: literal("terminal") })
     ]
   );
   const requiredActionSchema = object({
@@ -211827,11 +227220,30 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * The host of the website the step is done on, such as play.google.com: its card then offers
      * to hand the step to a task's browser (docs/required-actions.md, "A step on a website").
      */
-    site: string().max(253).regex(/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/).optional()
+    site: string().max(253).regex(/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/).optional(),
+    /**
+     * A plan card's step whose card waits for this outside event too, as a part's start can
+     * (docs/required-actions.md, "A step's waits"); start_plan watches for it.
+     */
+    waits_for: planEventSchema.optional(),
+    /**
+     * The exact command the step runs in the captain's own terminal, on their
+     * press and Return (docs/required-actions.md, "A step that runs in your terminal").
+     */
+    terminal: requiredActionTerminalSchema.optional(),
+    /**
+     * A plan card's step whose card waits for a tag holding the work it waits on, as a part's
+     * start can: start_plan sets it as update_task's moment tag and moment_tag on the filed step
+     * (docs/required-actions.md, "A step's waits").
+     */
+    moment: literal("tag").optional(),
+    moment_tag: string().trim().min(1).max(200).optional()
   });
   const requiredActionsSchema = array(requiredActionSchema).max(20);
   const newRequiredActionSchema = requiredActionSchema.extend({ whyOnlyYou });
-  array(newRequiredActionSchema.omit({ when: true })).max(20);
+  array(
+    newRequiredActionSchema.omit({ when: true, waits_for: true, moment: true, moment_tag: true })
+  ).max(20);
   const declarationPrerequisites = requiredActionSchema.shape.prerequisites.default([]);
   array(newRequiredActionSchema.extend({ prerequisites: declarationPrerequisites })).max(20);
   array(requiredActionSchema.extend({ prerequisites: declarationPrerequisites })).max(20);
@@ -211875,7 +227287,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     presentedGeneration: number().int().nonnegative(),
     activatedAt: number(),
     completedAt: number().optional(),
-    cancelledReason: string().optional()
+    cancelledReason: string().optional(),
+    /**
+     * The tag found holding the work a step waited for, kept when its card went up, with the
+     * expression and merges it answered for (`TaskGraph.tagInputs`; docs/required-actions.md,
+     * "A step's waits").
+     */
+    tag: object({ name: string(), inputs: string() }).optional(),
+    /** A terminal step the captain ran: which run exited 0, and on which computer. */
+    ran: object({ runId: string(), computer: string() }).optional(),
+    /**
+     * A Run in Terminal whose result the home still waits for. One left at a
+     * start can no longer arrive, so that start offers the step again.
+     */
+    opened: object({ runId: string(), computer: string() }).optional()
   });
   const requiredActionStatusSchema = object({
     cardId: string(),
@@ -211937,6 +227362,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * press it.
      */
     passes: literal("checks").optional(),
+    /**
+     * Critique on a ready plan card (#426, docs/delivery-rigor.md "Critiquing
+     * a plan"): the press starts a critique of the plan shown and resolves
+     * nothing, so no automatic choice or swipe presses it. Only the host adds
+     * it, and a body's script cannot press it.
+     */
+    critique: literal(true).optional(),
     /** The choice says no to every other one (INF-3108); a decision with none gets `withAppDecline`'s. */
     declines: literal(true).optional(),
     /** A put-off ("Not until…", INF-3846 piece 3): the host keeps the card and raises it again (`./putOff`). */
@@ -212381,19 +227813,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** The file's display name, when the picture came from a file; text, never markup. */
     name: string().max(120).optional()
   });
-  function mergeEffectOf(action) {
-    const effect = action.effect;
-    if (effect?.kind === "merge") return effect;
-    if (effect?.kind === "settle" && effect.mode === "merge")
-      return {
-        kind: "merge",
-        after: "close",
-        ...effect.proceedWithOpen ? { proceedWithOpen: true } : {}
-      };
-    if (effect?.kind === "request_merge" && typeof effect.review === "string")
-      return { kind: "merge", review: effect.review, after: "continue" };
-    return void 0;
-  }
   object({
     kind: literal("open"),
     target: _enum(["settings", "subscriptions", "projects", "devices", "browser", "wrapped"]),
@@ -212443,7 +227862,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** Settings -> Devices opens this computer's row to turn one of its switches on arrival. */
     ability: strictObject({ deviceId: string(), ability: deviceAbilitySchema, on: boolean() }).optional(),
     updateNow: string().optional(),
-    // Update now; an older view only opens Devices.
+    // From a card saved before the limit cut; read as `update`.
     /** Settings -> Devices turns built-in Tailscale on or off on arrival; an older view only opens Devices. */
     tailscale: boolean().optional(),
     /** Settings -> General adds this private site for task browsers on arrival; the add checks it again. */
@@ -212755,6 +228174,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** The task's key, for `crewmate-tab` and `standing`. */
     task: string().min(1).max(64).optional()
   });
+  const knowledgeDirectionUntilSchema = object({
+    taskId: string().min(1),
+    key: string().min(1)
+  });
   const knowledgeDirectionRowSchema = object({
     id: string(),
     kind: literal("direction"),
@@ -212766,7 +228189,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     revision: number().int().positive(),
     updatedAt: number(),
     /** Where the captain's words for the current revision were heard; absent when they were not. */
-    heard: knowledgeDirectionHeardSchema.optional()
+    heard: knowledgeDirectionHeardSchema.optional(),
+    /** The task whose finish retires the direction; absent when nothing but a change retires it. */
+    until: knowledgeDirectionUntilSchema.optional()
   });
   const knowledgeDirectionsArgsSchema = knowledgeConceptsArgsSchema;
   discriminatedUnion("state", [
@@ -212795,7 +228220,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         scope: scopeSchema,
         evidence: string(),
         at: number(),
-        heard: knowledgeDirectionHeardSchema.optional()
+        heard: knowledgeDirectionHeardSchema.optional(),
+        until: knowledgeDirectionUntilSchema.optional()
       })
     ),
     page: number().int().nonnegative(),
@@ -212810,6 +228236,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const directionChangeTextSchema = string().min(1).max(4e3);
   const directionChangeReasonSchema = string().min(1).max(400);
   const directionChangeRevisionSchema = number().int().positive().optional();
+  const directionChangeUntilSchema = strictObject({ task: string().trim().min(1).max(64), key: string().min(1).optional() }).nullable().optional();
   discriminatedUnion("op", [
     strictObject({
       op: literal("add"),
@@ -212822,6 +228249,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
        * project's id, read by its crewmates too.
        */
       scope: scopeSchema.optional(),
+      until: directionChangeUntilSchema,
       reason: directionChangeReasonSchema,
       heard: knowledgeDirectionHeardSchema.optional()
     }),
@@ -212831,6 +228259,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       text: directionChangeTextSchema,
       /** A new scope, as add takes it; the id and history stay. Absent keeps the current one. */
       scope: scopeSchema.optional(),
+      until: directionChangeUntilSchema,
       expectedRevision: directionChangeRevisionSchema,
       reason: directionChangeReasonSchema,
       heard: knowledgeDirectionHeardSchema.optional()
@@ -213036,6 +228465,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }),
     unavailableSchema$1
   ]);
+  const FRAME_LINK_HREF_MAX = 2048;
   const URL_IN_TEXT = "https?:\\/\\/[^\\s<>\"'`\\u3000-\\u303f\\uff01-\\uff0f\\uff1a-\\uff20\\uff3b-\\uff40\\uff5b-\\uff65]+";
   const URL_TRAILING_PUNCTUATION = ".,;:!?'";
   const URL_CLOSERS = { ")": "(", "]": "[", "}": "{" };
@@ -213375,7 +228805,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       /** A held page's drawing: its scripts and animations wait for `activate`. */
       held: boolean().optional()
     }),
-    object({ fm: fmMarker, type: literal("link"), href: string().min(1).max(2048) }),
+    object({
+      fm: fmMarker,
+      type: literal("link"),
+      href: string().min(1).max(FRAME_LINK_HREF_MAX)
+    }),
     /** A press on a `data-inf-draft` control: the start of an ask, for the message box. */
     object({
       fm: fmMarker,
@@ -215048,8 +230482,9 @@ ${FRAME_TAG_SCRIPT}
     }
     return depth < 0;
   }
-  // The safe opener's rule (linkify's isSafeCardHref): an address it would refuse stays words.
+  // The safe opener's rule (linkify's isSafeCardHref), and the bridge's length cap: an address either would refuse stays words.
   function opens(address) {
+    if (address.length > ADDRESS_MAX) return false;
     var url;
     try { url = new URL(address); } catch (e) { return false; }
     if (url.protocol === "https:") return true;
@@ -215190,7 +230625,26 @@ ${FRAME_TAG_SCRIPT}
     keyWatch.takeRecords();
     resize();
   }
+  // An author link longer than the bridge can carry becomes its own words, so it never looks openable.
+  function flattenLongLinks() {
+    if (!document.body) return false;
+    var changed = false;
+    document.querySelectorAll("a[href]").forEach(function (link) {
+      var href = link.getAttribute("href") || "";
+      if (href.length <= ADDRESS_MAX) return;
+      var parent = link.parentNode;
+      if (!parent) return;
+      while (link.firstChild) parent.insertBefore(link.firstChild, link);
+      parent.removeChild(link);
+      changed = true;
+    });
+    return changed;
+  }
   var keyWatch = new MutationObserver(function () {
+    if (flattenLongLinks()) {
+      keyWatch.takeRecords();
+      sizeWatch.takeRecords();
+    }
     if (keys.known || entries.known || addresses.on) linkWords();
     tagPictures();
     if (decorateDemos()) {
@@ -215198,9 +230652,13 @@ ${FRAME_TAG_SCRIPT}
       keyWatch.takeRecords();
     }
   });
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", decorateDemos, { once: true });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () {
+    flattenLongLinks();
+    decorateDemos();
+  }, { once: true });
   else decorateDemos();
   keyWatch.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  flattenLongLinks();
   function keyOf(link) {
     return link.getAttribute("data-inf-task");
   }
@@ -215269,6 +230727,7 @@ ${FRAME_TAG_SCRIPT}
       openEntry(reference);
     }
   }, true);`;
+  const DIAGRAM_WORDS_WAIT_MS = 500;
   const FRAME_PICTURE_SCRIPT = `  var STRIP_SHOWN = ${PICTURE_STRIP_SHOWN};
   function groupPictures(group) {
     var pictures = [];
@@ -215463,6 +230922,8 @@ ${FRAME_TAG_SCRIPT}
   // drawn the width of what holds it. A small mark beside words, a drawing
   // inside a control and one in a caption are not diagrams.
   var DRAWING_CONTROL = PICTURE_CONTROL + ", input, select, textarea, figcaption, [data-inf-tradeoff-pick]";
+  // A diagram's words: its drawn text, or an HTML text box inside it.
+  var DRAWING_WORDS = "text, foreignObject";
   function outermostDrawing(element) {
     var drawing = element && element.closest ? element.closest("svg") : null;
     while (drawing && drawing.parentElement && drawing.parentElement.closest("svg")) {
@@ -215562,6 +231023,31 @@ ${FRAME_TAG_SCRIPT}
   function openDrawing(drawing) {
     post({ type: "image", index: 0, pictures: [drawingPicture(drawing)] });
   }
+  // A mouse click on a diagram's words opens it only once a second click,
+  // which would select them, has had its time (outside issue #466): a press,
+  // the frame's focus leaving, or words selected meanwhile keep it shut.
+  var wordsWait = null;
+  function stopWaitingOnWords() {
+    clearTimeout(wordsWait);
+    wordsWait = null;
+  }
+  function openAfterWords(drawing) {
+    stopWaitingOnWords();
+    var was = getSelection();
+    var ends = [was.anchorNode, was.anchorOffset, was.focusNode, was.focusOffset];
+    wordsWait = setTimeout(function () {
+      wordsWait = null;
+      var now = getSelection();
+      var moved = [now.anchorNode, now.anchorOffset, now.focusNode, now.focusOffset].some(function (end, at) {
+        return end !== ends[at];
+      });
+      if (moved && String(now)) return;
+      if (drawing.isConnected) openDrawing(drawing);
+    }, ${DIAGRAM_WORDS_WAIT_MS});
+  }
+  window.addEventListener("blur", function (event) {
+    if (event.target === window) stopWaitingOnWords();
+  });
   function tagPictures() {
     decorateSounds();
     if (!caps.pictures || !document.body) return;
@@ -216570,6 +232056,7 @@ ${FRAME_TAG_SCRIPT}
   var ADDRESS_CLOSERS = ${JSON.stringify(URL_CLOSERS)};
   var LOOPBACK_HOSTS = ${JSON.stringify(LOOPBACK_HOSTS)};
   var LOCALHOST_SUFFIX = ${JSON.stringify(LOCALHOST_SUFFIX)};
+  var ADDRESS_MAX = ${FRAME_LINK_HREF_MAX};
   var keys = { known: null, rested: null, quiet: null, lit: null };
   var entries = { known: null };
   var addresses = { on: false };
@@ -217072,19 +232559,27 @@ ${FRAME_PRESS_SCRIPT}
     return ends.some(function (end, at) { return end !== pressed.ends[at]; });
   }
   document.addEventListener("pointerdown", function (event) {
+    stopWaitingOnWords();
     var mouse = event.pointerType === "mouse";
     var drawing = mouse && event.isTrusted && event.button === 0 && caps.pictures && !event.target.closest?.(DRAWING_CONTROL)
       ? outermostDrawing(event.target) : null;
     pressed = {
       ends: selectionEnds(getSelection()), x: event.clientX, y: event.clientY, mouse: mouse,
-      drag: isDiagram(drawing) ? { drawing: drawing, pointer: event.pointerId, range: null, backward: false } : null
+      drag: isDiagram(drawing)
+        ? { drawing: drawing, pointer: event.pointerId, range: null, backward: false, overWords: !!event.target.closest(DRAWING_WORDS) }
+        : null
     };
   }, true);
-  // Chromium can clear an SVG text selection when the mouse reaches a shape past the label.
-  // Keep the range while it is visible, and restore it before annotation reads the release.
+  // Past the label, on a shape, Chromium may clear an SVG text selection or move its moving end to
+  // other words in the box, such as the heading above. It extends the selection only after a move's
+  // event, so the range an event reads is the last move's: keep it when that move was over words,
+  // and put it back at a release on a shape, before annotation reads the release.
   document.addEventListener("pointermove", function (event) {
     var drag = pressed.drag;
     if (!drag || !event.isTrusted || event.pointerId !== drag.pointer || event.buttons !== 1) return;
+    var overWords = drag.overWords;
+    drag.overWords = !!(event.target.closest && event.target.closest(DRAWING_WORDS));
+    if (!overWords) return;
     var selection = getSelection();
     if (selection.isCollapsed || !selectionMoved(selectionEnds(selection))) return;
     var range = selection.getRangeAt(0);
@@ -217104,10 +232599,10 @@ ${FRAME_PRESS_SCRIPT}
     pressed.drag = null;
     var range = drag.range;
     if (!range || range.collapsed || !movedFromPress(event) || !event.target.closest
-      || event.target.closest("text, foreignObject, " + DRAWING_CONTROL)
+      || event.target.closest(DRAWING_WORDS + ", " + DRAWING_CONTROL)
       || outermostDrawing(event.target) !== drag.drawing) return;
     var selection = getSelection();
-    if (!selection.isCollapsed || !drag.drawing.contains(range.startContainer) || !drag.drawing.contains(range.endContainer)) return;
+    if (!drag.drawing.contains(range.startContainer) || !drag.drawing.contains(range.endContainer)) return;
     var start = [range.startContainer, range.startOffset], end = [range.endContainer, range.endOffset];
     selection.setBaseAndExtent(...(drag.backward ? end.concat(start) : start.concat(end)));
   }, true);
@@ -217154,7 +232649,10 @@ ${FRAME_PRESS_SCRIPT}
     var link = target && target.closest ? target.closest("a[href]") : null;
     if (link) {
       event.preventDefault();
-      post({ type: "link", href: link.getAttribute("href") });
+      var href = link.getAttribute("href") || "";
+      // Longer than the bridge's link message: the window would drop it, so the press does nothing here too.
+      if (href.length > ADDRESS_MAX) return;
+      post({ type: "link", href: href });
       return;
     }
     if (event.defaultPrevented || !target || !target.closest) return;
@@ -217176,6 +232674,12 @@ ${FRAME_PRESS_SCRIPT}
         // The browser sends a drag's release to the drawing both ends sit in as a click: words that press selected stay, and nothing opens.
         // Words selected before it do not count.
         if (selecting && String(getSelection())) return;
+        // A mouse click on its words may be the first of a double- or triple-click that selects them.
+        // A finger's tap and a script's click, which counts no clicks, open it at once.
+        if (pressed.mouse && event.detail > 0 && target.closest(DRAWING_WORDS)) {
+          if (event.detail === 1) openAfterWords(drawing);
+          return;
+        }
         openDrawing(drawing);
         return;
       }
@@ -217298,7 +232802,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-WUIM32dPnQeY/mxQwQRv3zm+TkvmA0O8iAxb9F82M0A=";
+  const FRAME_BRIDGE_SHA256 = "sha256-ppc/nDl7iefRTBetII/JX/CsJk46oXev4tSRttxAQEM=";
   const APP_FRAME_SCHEME = "app-frame";
   const FILE_VIEW_KEYS = [
     "Escape",
@@ -217614,7 +233118,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       value: strictObject({ task: string().trim().min(1).max(64) })
     },
     "show-settings": {
-      line: `Open Settings in the captain's window on a section when they ask to see it: section is one of ${Object.keys(SETTINGS_SECTION_NAMES).join(", ")} (subscriptions is Intelligence; observe only on a build that has it). A window that does not offer that section opens nothing. item opens one thing there: a project's or repository's id in projects, a computer's id in devices, a page in secrets (decisions, phone, history, copy), an automation's id, or kept:<id> for a kept job, in automation, or reader:<account id> in subscriptions for that account's allowance reader sheet. It changes nothing; every control there stays the captain's.`
+      line: `Open Settings in the captain's window on a section when they ask to see it: section is one of ${Object.keys(SETTINGS_SECTION_NAMES).join(", ")} (subscriptions is Intelligence; observe only on a build that has it). A window that does not offer that section opens nothing. item opens one thing there: a project's or repository's id in projects, a computer's id in devices, a page in secrets (decisions, phone, history, copy), an automation's id, or kept:<id> for a kept job, in automation, or reader:<account id> in subscriptions for that account's allowance reader sheet, or a row an open effect's item names, such as inbox in integrations, with its control ringed. It changes nothing; every control there stays the captain's.`
     }
   });
   const CARD_DATA_HOST = "data";
@@ -217622,9 +233126,9 @@ ${FRAME_KEYBOARD_SCRIPT}
   function parseCardDataFileName(name) {
     const match = DATA_FILE_NAME.exec(name);
     if (!match) return void 0;
-    const [, taskId2, hex] = match;
-    if (!taskId2 || !hex) return void 0;
-    return { taskId: taskId2, id: `${taskId2}-${hex}`, fileName: name };
+    const [, taskId2, hex2] = match;
+    if (!taskId2 || !hex2) return void 0;
+    return { taskId: taskId2, id: `${taskId2}-${hex2}`, fileName: name };
   }
   function cardDataName(src) {
     const prefix = `${APP_FRAME_SCHEME}://${CARD_DATA_HOST}/`;
@@ -217914,7 +233418,15 @@ ${FRAME_KEYBOARD_SCRIPT}
     unavailable: unavailableSchema.optional(),
     connected: boolean(),
     activeAuthType: _enum(["oauth", "api_key"]).optional(),
-    billedPerToken: boolean()
+    billedPerToken: boolean(),
+    /**
+     * The provider keeps one account on this computer, on the sign-in its own
+     * program keeps (Antigravity while `antigravityMultiAccount` is off): once
+     * a row is there the chip adds no other, and rows offer no Make active and
+     * no sign-in with another account. A computer built before it
+     * (`provider-one-account.md`) sends none.
+     */
+    oneAccount: literal(true).optional()
   });
   const authPromptSchema = object({
     promptId: string(),
@@ -218119,7 +233631,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     "own-window",
     "installation",
     "unpublished",
-    "policy"
+    "policy",
+    "home-first"
   ]);
   const appFollowReportSchema = strictObject({
     version: string().min(1).max(64),
@@ -218222,7 +233735,17 @@ ${FRAME_KEYBOARD_SCRIPT}
     until: number().optional()
   });
   const updateLetGoSchema = object({ tasks: array(string()) });
-  strictObject({ now: literal(true).optional() });
+  strictObject({
+    now: literal(true).optional(),
+    /**
+     * The person ticked "From now on, install updates with no password" beside
+     * Install on this computer's own Version row (`linux-password-free-updates.md`):
+     * the system asks the password once to allow Infinitary's own updater,
+     * then this install and every later one runs it with none. Only this
+     * computer's own window sends it; a view's install never does.
+     */
+    allowPasswordFree: literal(true).optional()
+  });
   object({
     currentVersion: string(),
     /** The subscription the status was read for. */
@@ -218247,6 +233770,14 @@ ${FRAME_KEYBOARD_SCRIPT}
       /** A Mac update downloads, verifies and restarts only after consent. */
       restarts: boolean().optional()
     }).optional(),
+    /**
+     * A deb or rpm whose package ships Infinitary's own updater
+     * (docs/linux-packages.md, "Updates with no password";
+     * `linux-password-free-updates.md`): `on` when this account may run it
+     * with no password now, and `line`, the one command that allows it at
+     * the computer, with no screen too. Absent for every other copy.
+     */
+    passwordFree: object({ on: boolean(), line: string() }).optional(),
     /** The local app owns a persistent choice, independently of the installed version. */
     channelChoice: boolean().optional(),
     phase: _enum(["idle", "checking", "downloading", "installing", "ready", "error"]).optional(),
@@ -218261,7 +233792,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     checkedAt: number().optional(),
     /** The crew's work around this update, while there is any to save or resume. */
     work: updateWorkSchema.optional(),
-    /** The last update's save passed its limit and let it go, until the next install. */
+    /** Sent only by an older core (`updateLetGoSchema`). */
     letGo: updateLetGoSchema.optional(),
     /**
      * A copy run from source by `pnpm dev`'s starter (docs/alpha.md, "Updates
@@ -218831,6 +234362,8 @@ ${FRAME_KEYBOARD_SCRIPT}
      * a device that joined before the home recorded it.
      */
     onThisMac: boolean().optional(),
+    /** This paired work service runs beside its own home, which represents it in the map. */
+    homeWork: literal(true).optional(),
     /**
      * The address its person added it at over Remote Login, such as
      * `sam@mini.local` (docs/devices.md, "Adding a computer by its address"): the
@@ -218887,11 +234420,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * go; `resuming` after it, until each turn it stopped has started again.
      */
     updateWork: updateWorkSchema.optional(),
-    /**
-     * Its last update's save passed its limit and the update was let go
-     * (docs/devices.md, "Saving work before an update"), naming the tasks still
-     * running there then: its row offers Update now, until it is updated again.
-     */
+    /** Sent only by an older home (`updateLetGoSchema`); nothing reads it. */
     updateLetGo: updateLetGoSchema.optional(),
     /**
      * The home follows its update now (docs/devices.md, "Updating"): from its
@@ -219241,13 +234770,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     isNew: boolean().optional(),
     /** The computer the model runs on, when it is not this Mac's. */
-    place: string().min(1).max(64).optional(),
-    /**
-     * The crew's approval mode on the first mate's computer, when it leaves
-     * this model out of the crew's routing: outside Full access only Claude
-     * runs crewmates (docs/managed-policy.md, "Approval modes").
-     */
-    crewActions: _enum(["auto", "ask"]).optional()
+    place: string().min(1).max(64).optional()
   });
   object({
     /** The listed rows (docs/model-lists.md): what the board shows. */
@@ -219341,6 +234864,11 @@ ${FRAME_KEYBOARD_SCRIPT}
       }).optional()
     }),
     strictObject({ firstmate: literal("updated"), background: backgroundStateSchema }),
+    /**
+     * The person here allows the update the home asked about before it installs
+     * anything (`work update --from-home --ask`); nothing changed yet.
+     */
+    strictObject({ firstmate: literal("allowed") }),
     /** Its background's run stopped and started again, with nothing changed (`work restart`). */
     strictObject({ firstmate: literal("restarted") }),
     strictObject({
@@ -219388,9 +234916,8 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     connection: literal(true).optional(),
     /**
-     * A password asked again past the update's save: its answer sends this
-     * back (`continues`), and cuts again with no wait only past a save Update
-     * now cut, never for an Update now the row offers since.
+     * Sent only by an older home, asking a password again past an update's
+     * save; this view's answer leaves it out.
      */
     continues: string().min(1).max(64).optional()
   });
@@ -219446,12 +234973,10 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     connection: literal(true).optional(),
     /**
-     * Update now (docs/devices.md, "Saving work before an update"): its crew's
-     * running turns are cut from here, as for a computer that does not save its
-     * own work, instead of waiting for them.
+     * Sent only by an older view, as its Update now; read as a plain update.
      */
     now: literal(true).optional(),
-    /** The answer to the password question asked again that named it (`continues` on that question). */
+    /** Sent only by an older view, answering an older home's `continues`; read as a plain answer. */
     continues: string().min(1).max(64).optional()
   });
   const remoteLoginDoingSchema = _enum(["add", "update", "remove", "address"]);
@@ -219698,7 +235223,14 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     generated: string().optional(),
     /** Legacy read-only field mapped into `BatchRecord.repairSet.fixes[].trial` on read. */
-    trial: batchTrialSchema.optional()
+    trial: batchTrialSchema.optional(),
+    /**
+     * Its members whose crewmates had not yet answered the captain's newer words when the batch
+     * was ready to merge at this version, each since the first pass that found it so (docs/forge.md,
+     * "Words to a change's crewmate"): nothing is sent while one stands, and one still standing
+     * `WORDS_WAIT_MS` later leaves the batch. A combine starts without it.
+     */
+    waits: array(object({ taskId: string(), since: number() })).optional()
   });
   const batchReceiptSchema = object({
     taskId: string(),
@@ -219965,6 +235497,11 @@ ${FRAME_KEYBOARD_SCRIPT}
         paused: number().nullable().optional(),
         /** Waiting-line practice ran against a verified snapshot of the currently held batch. */
         practiceOnHeld: boolean().optional(),
+        /**
+         * Waiting-line practice ran against the early run's commit of the stale held batch ahead,
+         * which tells no rebuild until that commit is the batch's version.
+         */
+        practiceOnTrial: boolean().optional(),
         line: array(
           batchTaskSchema.extend({
             at: number(),
@@ -219975,7 +235512,19 @@ ${FRAME_KEYBOARD_SCRIPT}
             /** Latest waiting-line practice result for this version, when known. */
             practice: _enum(["fits", "rebuilding", "waiting-repair"]).optional(),
             /** Key of the change ahead it clashed with or waits on in practice, when known. */
-            practiceAheadKey: string().nullable().optional()
+            practiceAheadKey: string().nullable().optional(),
+            /**
+             * Key of the unmerged change it is built on, or that its rebuilt version carries, that
+             * practice skipped it for, with no `practice` result of its own.
+             */
+            practiceWaitsKey: string().optional(),
+            /** It clashes on the early run's commit (`practiceOnTrial`), with no `practice` result of its own. */
+            practiceClashes: boolean().optional(),
+            /**
+             * Practice has no reading for it because the open batch ahead is stale with no early run
+             * to count on: it waits for that batch's repair, or for it to combine again.
+             */
+            practiceWaitsBatch: boolean().optional()
           })
         ),
         open: object({
@@ -219997,6 +235546,11 @@ ${FRAME_KEYBOARD_SCRIPT}
           stale: boolean(),
           /** The declared fixes for its hold, by key. */
           fixKeys: array(string()),
+          /**
+           * The members it waits for, ready to merge, whose crewmates have not yet answered the
+           * captain's newer words (`OpenBatch.waits`); absent with none, and from an older home.
+           */
+          waits: array(batchTaskSchema.extend({ since: number() })).optional(),
           /** Its checks as last read at its version; null before the first reading. */
           checks: batchChecksReadingSchema.nullable(),
           /**
@@ -220246,11 +235800,36 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     ageMs: number().int().nonnegative().optional(),
     /** Time since admission, absent when a running hold has no recorded admission time. */
-    runningMs: number().int().nonnegative().optional()
+    runningMs: number().int().nonnegative().optional(),
+    /**
+     * A running run's quiet stretch: milliseconds over which its processes used
+     * almost no processor (`QUIET_CPU`), read on the computer that owns the line;
+     * absent until its processes have been seen working, when their processor time
+     * could not be read, and from an older computer.
+     */
+    quietMs: number().int().nonnegative().optional()
   });
   const loadSnapshotSchema = object({ runs: array(loadRunSchema) });
   const computerLoadReadingSchema = loadSnapshotSchema.extend({
     status: _enum(["fresh", "unknown"])
+  });
+  const LOAD_ENDINGS = ["released", "cancelled", "left", "lapsed", "refused"];
+  const wholeSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const loadEndedRunSchema = object({
+    id: string().uuid(),
+    taskId: string().min(1),
+    how: _enum(LOAD_ENDINGS),
+    demand: loadDemandSchema,
+    /** The highest summed resident memory its readings measured while it ran; absent when none did. */
+    peakBytes: wholeSchema.optional(),
+    /** How many readings measured it running; 0 when none did. */
+    readings: number().int().nonnegative(),
+    /** Milliseconds since it left the line. */
+    endedAgoMs: wholeSchema,
+    /** From joining the line to its admission or, when its wrapper was never told to start it, to its end; absent when its join time was never saved. */
+    waitedMs: wholeSchema.optional(),
+    /** From its admission to its end; absent when its wrapper was never told to start it or its admission time was never saved. */
+    ranMs: wholeSchema.optional()
   });
   const LOAD_ORDER = "inf:computer:load";
   ({
@@ -220259,9 +235838,21 @@ ${FRAME_KEYBOARD_SCRIPT}
         object({
           overrides: array(string().min(1)),
           moving: array(string().min(1)).optional(),
-          priorities: record(string().min(1), loadPrioritySchema).optional()
+          priorities: record(string().min(1), loadPrioritySchema).optional(),
+          /**
+           * The ended runs the home kept from that computer's earlier answers
+           * (`load-ended-runs.md`), which it then stops answering.
+           */
+          endedKept: array(string().uuid()).optional()
         })
-      ])
+      ]),
+      response: loadSnapshotSchema.extend({
+        /**
+         * Runs that left this computer's line and that no order has named kept
+         * yet; an older home reads past them, and an older computer sends none.
+         */
+        ended: array(loadEndedRunSchema).optional()
+      })
     }
   });
   const stopLabelSchema = string().trim().min(1).max(120);
@@ -220470,7 +236061,20 @@ ${FRAME_KEYBOARD_SCRIPT}
     inactiveBytes: bytes.optional(),
     speculativeBytes: bytes.optional(),
     /** Absent when macOS did not report a pressure level with this sample. */
-    memoryPressure: macMemoryPressureSchema.optional()
+    memoryPressure: macMemoryPressureSchema.optional(),
+    /**
+     * The one WSL 2 machine on a Windows reading. Absent when the table lists
+     * none or more than one, and its Linux figures are absent until this sample
+     * read them. An older home drops the field.
+     */
+    wslMachine: object({
+      /** Working set of the one `vmmemWSL` program, read in this sample. */
+      residentBytes: bytes,
+      /** Linux MemTotal. Present only together with `availableBytes`, and only from this sample. */
+      totalBytes: bytes.positive().optional(),
+      /** Linux MemAvailable. Present only together with `totalBytes`, and only from this sample. */
+      availableBytes: bytes.optional()
+    }).optional()
   });
   const pidSchema = number().int().min(2).max(2 ** 31 - 1);
   const fseventsdAutomaticSchema = object({
@@ -220636,6 +236240,11 @@ ${FRAME_KEYBOARD_SCRIPT}
       }
     };
   }
+  const panelSignInNameSchema = object({
+    signIn: string().min(1),
+    name: string().min(1)
+  });
+  const panelReadSchema = object({ panel: literal(true) });
   const quotaWindowViewSchema = object({
     id: string(),
     label: string(),
@@ -220683,8 +236292,19 @@ ${FRAME_KEYBOARD_SCRIPT}
      * in legacy fixtures/snapshots, which render as a single unnamed account.
      */
     accountId: string().optional(),
-    /** The account's user label ("Personal", "Work #2"). */
+    /**
+     * The account's label as Settings shows it: the name the person gave it
+     * ("Personal", "Work #2"), or for a Claude account the email its client
+     * reports, which the vault renames it to on every read.
+     */
     accountLabel: string().optional(),
+    /**
+     * What a panel, a card and the published views call the account, laid on
+     * by the home (`stampPanelAccountLabels`): `accountLabel`, or for a Claude
+     * account its place among the Claude accounts ("Account 2"), never its
+     * sign-in email. Absent on a reading an older home took.
+     */
+    panelAccountLabel: string().optional(),
     plan: string().optional(),
     /** Provider-reported identity (an email or org), when the fetch knows it. */
     account: string().optional(),
@@ -220769,7 +236389,15 @@ ${FRAME_KEYBOARD_SCRIPT}
      * turn's usage, a computer's placed turns included; a computer's own
      * snapshot leaves it out. Absent from an older home.
      */
-    spend: array(accountSpendSchema).optional()
+    spend: array(accountSpendSchema).optional(),
+    /**
+     * The name each Claude sign-in email the home knows goes by in the
+     * published views' lines, laid on by the home with `panelAccountLabel`
+     * (`panelSignInNames`, src/core/quota/panelAccountLabels.ts). It holds
+     * those emails, so it never reaches a panel. Absent from an older home and
+     * from a computer's own snapshot.
+     */
+    panelSignInNames: array(panelSignInNameSchema).optional()
   });
   function panelQuotaSnapshot(view) {
     if (!view) return null;
@@ -220779,7 +236407,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     return {
       provider: row.provider,
       label: row.label,
-      ...row.accountLabel === void 0 ? {} : { accountLabel: row.accountLabel },
+      ...row.panelAccountLabel === void 0 ? {} : { accountLabel: row.panelAccountLabel },
       ...row.plan === void 0 ? {} : { plan: row.plan },
       status: row.status,
       stale: row.stale,
@@ -220959,6 +236587,38 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     unseen: literal(true).optional()
   });
+  const CUSTOM_RESERVED_REQUEST_KEYS = [
+    "model",
+    "stream",
+    "stream_options",
+    "messages",
+    "input",
+    "instructions",
+    "prompt",
+    "tools",
+    "tool_choice",
+    "max_tokens",
+    "max_completion_tokens",
+    "max_output_tokens",
+    "store",
+    "previous_response_id",
+    "conversation",
+    "background",
+    "service_tier",
+    "metadata",
+    "prompt_cache_key",
+    "prompt_cache_retention"
+  ];
+  const customRequestParamsSchema = record(string().min(1).max(64), json()).refine(
+    (params) => !Object.keys(params).some(
+      (key) => CUSTOM_RESERVED_REQUEST_KEYS.includes(key)
+    )
+  );
+  const customRequestFieldsSchema = object({
+    maxTokensField: _enum(["max_tokens", "max_completion_tokens"]).optional(),
+    samplingParams: customRequestParamsSchema.optional(),
+    samplingParamsByThinkingLevel: partialRecord(_enum(CUSTOM_THINKING_LEVELS), customRequestParamsSchema).optional()
+  });
   const customModelInputSchema = object({
     id: string().min(1).max(256),
     context: number().int().nonnegative(),
@@ -220981,6 +236641,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     input: array(_enum(["text", "image"])).max(2).optional(),
     /** A connection file's own reasoning for a model with no profile. */
     statedReasoning: customStatedReasoningSchema.optional(),
+    /** A connection file's `compat.maxTokensField` and sampling parameters, as Pi sends them. */
+    requestFields: customRequestFieldsSchema.optional(),
     /** Wins over the connection's, one value at a time. */
     compaction: customCompactionSchema.optional()
   });
@@ -221484,7 +237146,25 @@ ${FRAME_KEYBOARD_SCRIPT}
      * models the captain kept (`narrowServedThere`). Absent before a read,
      * after a failed one, and from a computer older than protocol 8.7.
      */
-    accountList: array(string().min(1).max(ACCOUNT_LIST_ID_MAX)).max(SERVED_MODELS_MAX).optional()
+    accountList: array(string().min(1).max(ACCOUNT_LIST_ID_MAX)).max(SERVED_MODELS_MAX).optional(),
+    /**
+     * Whether `models` is the account's own list from a successful read there,
+     * or the list of a provider whose accounts have no list of their own to
+     * read (`listRead`): only such a list says a model left (docs/model-lists.md).
+     * Absent from a computer older than `reported-list-reads`, whose lists
+     * never say a model left.
+     */
+    read: boolean().optional()
+  });
+  const LIMIT_REFUSALS_MAX = 64;
+  const limitRefusalSchema = object({
+    accountId: string().min(1).max(256),
+    at: number().int().nonnegative()
+  });
+  const antigravityMovedSchema = object({
+    label: string().min(1).max(256),
+    removed: array(string().min(1).max(256)).max(64),
+    at: number().int().nonnegative()
   });
   const computerSignInsSchema$1 = object({
     /** Every provider it offers, with why one cannot sign in there (Claude Code not installed). */
@@ -221507,7 +237187,21 @@ ${FRAME_KEYBOARD_SCRIPT}
      * from this list. Absent from a computer older
      * than `CUSTOM_API_SIGN_INS_SINCE`.
      */
-    served: array(computerServedAccountSchema).max(64).optional()
+    served: array(computerServedAccountSchema).max(64).optional(),
+    /**
+     * Each of its accounts a turn there was refused for its limit on while
+     * that computer's run lasts, with when (`OwnAllowance.refusedForLimit`),
+     * for the first mate's allowance line. Absent from a computer older than
+     * `reported-limit-refusals`, and when none was refused.
+     */
+    limitRefused: array(limitRefusalSchema).max(LIMIT_REFUSALS_MAX).optional(),
+    /**
+     * That this run's start moved the computer's saved Antigravity setup onto
+     * one account on agy's own sign-in, for the home's one card about it.
+     * Absent when nothing moved, and from a computer or to a home older than
+     * `antigravity-moved-on-sign-ins`.
+     */
+    antigravityMoved: antigravityMovedSchema.optional()
   });
   const signInStepSchema = discriminatedUnion("kind", [
     /** It waits for the captain: a choice, a code to paste back, or a key. */
@@ -221709,6 +237403,20 @@ ${FRAME_KEYBOARD_SCRIPT}
       request: tuple([
         object({ accountId: string().min(1).max(256), projects: useOnSchema.nullable() })
       ])
+    },
+    /**
+     * Records that the provider refused one of that computer's own accounts
+     * (`AccountVault.noteCutOff` with `refused`), saved only there, from the
+     * contract change `computer-account-refusal`: the first mate read a
+     * crewmate's report as its provider's refusal. Its rows reach the home as
+     * that computer's sign-ins, whole, so the home routes no crew work there.
+     */
+    "inf:sign-ins:hold-refused": {
+      request: tuple([object({ accountId: string().min(1).max(256) })])
+    },
+    /** Ends a refusal on one of that computer's own accounts on the captain's word (`AccountVault.tryAgain`). */
+    "inf:sign-ins:try-again": {
+      request: tuple([object({ accountId: string().min(1).max(256) })])
     },
     /**
      * Check now in the allowance reader's sheet for one of that computer's
@@ -222061,7 +237769,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     away: object({ head: string().min(1), at: number().optional() }).optional(),
     problem: string().optional(),
     unconfirmed: literal(true).optional(),
-    listed: literal(true).optional()
+    listed: literal(true).optional(),
+    card: string().min(1).optional()
   });
   const moveCancelSchema = object({
     from: string().min(1),
@@ -222583,9 +238292,16 @@ ${FRAME_KEYBOARD_SCRIPT}
     }),
     object({ kind: _enum(["summary", "warm"]), measured: usageMeasuredSchema })
   ]);
+  const CACHE_LIFETIMES = ["1h", "5m"];
   const usageSchema = usageCountsSchema.extend({
     /** Set by the Pi session for each of its requests; Claude's usage leaves it out. */
     request: usageRequestSchema.optional(),
+    /**
+     * The lifetime of the conversation's newest cache write as of this
+     * reading's newest main request (`CACHE_LIFETIMES`), where the session
+     * read the split; absent when nothing said it. Claude's usage sets it.
+     */
+    cacheLifetime: _enum(CACHE_LIFETIMES).optional(),
     /**
      * Each model that served the turn, with its own share, when the session
      * names them (Claude does: a turn can call several). The counts above are
@@ -222639,12 +238355,6 @@ ${FRAME_KEYBOARD_SCRIPT}
      * policy that turns bypass off"). Absent on an older side.
      */
     bypassWithheld: literal(true).optional(),
-    /**
-     * With `bypassWithheld`: it was the crew's own Crew actions, Ask first, not
-     * a Claude Code policy, that left the client in ask-first mode
-     * (docs/managed-policy.md, "Approval modes"). Absent on an older side.
-     */
-    askFirst: literal(true).optional(),
     /**
      * The computer that ran the turn stopped or crashed before it ended, as
      * the home's own quit cuts one: no provider failed it, so its messages go
@@ -223709,7 +239419,13 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     resources: words$1.optional(),
     /** What one run of this check costs; an approval covers runs that fit it. */
-    cost: words$1.optional()
+    cost: words$1.optional(),
+    /**
+     * The test, journey or manual step that observes this scenario, named at
+     * plan time. Absent when no check the task can run reaches it: its gap
+     * goes to the captain with the plan, before code (a planned gap).
+     */
+    observedBy: words$1.optional()
   });
   const validationObservationSchema = object({
     scenario: id,
@@ -223722,6 +239438,10 @@ ${FRAME_KEYBOARD_SCRIPT}
     attempted: array(words$1).max(20),
     missingCapability: words$1.optional(),
     reason: words$1.optional()
+  });
+  const carriedObservationSchema = object({ scenario: id, carriedFrom: revision.min(1) }).strict();
+  const keptObservationSchema = validationObservationSchema.extend({
+    carriedFrom: revision.min(1).optional()
   });
   const validationEvidenceSourceSchema = object({
     id,
@@ -223752,7 +239472,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     completion: _enum(["complete", "interrupted", "unknown"]),
     verdict: validationVerdictSchema,
     reason: words$1,
-    observations: array(validationObservationSchema).max(100)
+    observations: array(union([validationObservationSchema, carriedObservationSchema])).max(100)
   };
   const validationRunInputSchema = object({
     ...runFields,
@@ -223760,6 +239480,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const validationRunSchema = object({
     ...runFields,
+    observations: array(keptObservationSchema).max(100),
     evidence: array(validationEvidenceSchema).max(32),
     revision,
     deviceId: string().nullable(),
@@ -223829,7 +239550,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     missingCapability: words$1,
     reason: words$1,
     alternatives: array(object({ attempted: words$1, result: words$1 })).min(1).max(20),
-    remedies: array(words$1).min(1).max(20)
+    remedies: array(words$1).min(1).max(20),
+    /**
+     * INF-11899 part F: asked with the plan, before any run, for a required
+     * scenario that names no `observedBy`. Not bound to a run or a version.
+     */
+    planned: boolean().optional()
   });
   const validationCheckSchema = object({
     kind: literal("check"),
@@ -223969,6 +239695,16 @@ ${FRAME_KEYBOARD_SCRIPT}
     "only-candidate"
   ]);
   const reviewerOutcomeSchema = _enum(["kept", "away"]);
+  const candidateOutcomeSchema = _enum([
+    "chosen",
+    "could-take",
+    "used-up",
+    "cannot-serve",
+    "not-reached",
+    "reviewer",
+    "allowance",
+    "turns"
+  ]);
   const modelChoiceCandidateSchema = object({
     /** The model as `provider/id`, named through the one model-name lookup. */
     model: string(),
@@ -223994,7 +239730,14 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     budget: quotaBudgetSchema.optional(),
     /** The model the reviewer placement passed over (`ModelChoice.reviewer`). */
-    passedOver: literal(true).optional()
+    passedOver: literal(true).optional(),
+    /**
+     * What became of it; on a decision saved before INF-11730, read from its
+     * saved status, and absent when that status names none.
+     */
+    outcome: candidateOutcomeSchema.optional(),
+    /** The levels it was placed at then; absent on a decision saved before INF-11730. */
+    levels: array(slotSchema).optional()
   });
   const modelChoiceSchema = object({
     decidedBy: crewDecidedBySchema,
@@ -224010,7 +239753,16 @@ ${FRAME_KEYBOARD_SCRIPT}
      * Set when the reviewer placement changed which model a review got
      * (INF-9161); the candidate it passed over carries `passedOver`.
      */
-    reviewer: reviewerOutcomeSchema.optional()
+    reviewer: reviewerOutcomeSchema.optional(),
+    /**
+     * The models weighed at a level the ladder tried that could not take the
+     * work - used up, or unable to serve this turn - each with its outcome
+     * (INF-11730, the captain's "show them dimmed, with why"); on a decision
+     * saved before it, those its saved status marks; absent when there are none.
+     */
+    dropped: array(modelChoiceCandidateSchema).optional(),
+    /** How many offered models sat at no level; absent on a decision saved before INF-11730. */
+    unplaced: number().int().nonnegative().optional()
   });
   const folderRefreshCauseSchema = _enum([
     "missing",
@@ -224027,6 +239779,57 @@ ${FRAME_KEYBOARD_SCRIPT}
     "unreadable"
   ]);
   const folderNoticedSchema = _enum(["merge", "start", "branch-home", "land", "app-start"]);
+  const modelSwitchSchema = object({
+    at: number(),
+    by: _enum(["captain", "firstmate"]),
+    model: string().min(1).optional(),
+    level: slotSchema.optional(),
+    to: string().min(1).optional(),
+    running: string().min(1).optional(),
+    from: string().min(1).optional(),
+    offered: string().min(1).optional(),
+    keepCrashHold: literal(true).optional()
+  });
+  const modelSwitchViewSchema = object({
+    to: string().optional(),
+    /**
+     * The Difficulty level it goes to, for the badge's arrow: the level asked
+     * for, or the strongest a named model is placed at, as routing records a
+     * named model's tier. Absent when neither is known.
+     */
+    level: slotSchema.optional(),
+    running: string(),
+    state: _enum(["waiting", "switching"])
+  });
+  const switchMissSchema = _enum([
+    "provider",
+    "unserved",
+    "kept",
+    "unplaced",
+    "spent",
+    "pictures",
+    "context"
+  ]);
+  const switchModelSchema = object({
+    key: string().min(1),
+    name: string(),
+    provider: string(),
+    miss: switchMissSchema.optional()
+  });
+  const switchLevelSchema = object({
+    level: slotSchema,
+    auto: object({ key: string().min(1), name: string() }).optional(),
+    models: array(switchModelSchema)
+  });
+  discriminatedUnion("ok", [
+    object({
+      ok: literal(true),
+      running: string().optional(),
+      chosen: object({ model: string().optional(), level: slotSchema.optional() }),
+      levels: array(switchLevelSchema)
+    }),
+    object({ ok: literal(false), text: string().min(1) })
+  ]);
   const taskPolicyEditsSchema = object({
     delivery: repoDeliverySchema.nullable().optional(),
     autonomy: boolean().nullable().optional(),
@@ -224096,6 +239899,13 @@ ${FRAME_KEYBOARD_SCRIPT}
     premium_ask: boolean().optional(),
     /** The captain named a specific model (bare id or provider-qualified key). */
     override_model_id: string().optional(),
+    /**
+     * The Difficulty level a switch of the started task chose, with the app's
+     * pick in it (docs/task-record.md, "Switching a started task to another
+     * model"); Premium is `premium_ask` instead. A repair or reopen routes at
+     * it as rule R11 does, so the task keeps the level it was switched to.
+     */
+    level_ask: intelligenceBucketSchema.exclude(["premium"]).optional(),
     /**
      * A review's model the decision model picked from the person's standing
      * directions (`provider/model`, docs/delivery-rigor.md, "Which model
@@ -224168,6 +239978,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     }).optional(),
     /** A started task's move to another computer, written only by the host (`computerMoveSchema`). */
     computer_move: computerMoveSchema.optional(),
+    /** A switch to another model waiting for its crewmate's turn to end, written only by the host (`modelSwitchSchema`). */
+    model_switch: modelSwitchSchema.optional(),
     /** A cancelled move the computer it waited on has not confirmed yet, written only by the host (`moveCancelSchema`). */
     move_cancel: moveCancelSchema.optional(),
     /** The commit this Mac last brought home of its branch on a computer that runs work, written only by the host (`homeCopySchema`). */
@@ -224541,7 +240353,23 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** R0: the served model is the one the captain named. */
     named: boolean().optional(),
     /** The served model is pinned in Settings, which outranks every slot. */
-    pinned: boolean().optional()
+    pinned: boolean().optional(),
+    /**
+     * The kind of work as its shape saved it, for every rule (INF-11730): the
+     * Why this model drawing's first step names it in words.
+     */
+    work: workKindSchema.optional(),
+    /** The work is an operation (R12's deliverable), whatever its kind. */
+    operation: literal(true).optional(),
+    /**
+     * Why the level asked for could not serve, read from the outcomes the
+     * decision saved for the models placed there (INF-11730): none was
+     * offered there (`empty`), each had used up its allowance (`used-up`),
+     * each could not serve the turn (`cannot-serve`), or some of each
+     * (`mixed`). Absent when it served as asked, or on a decision saved before
+     * those outcomes, which says only that none could take it.
+     */
+    fell: _enum(["empty", "used-up", "cannot-serve", "mixed"]).optional()
   });
   const personalVersionSchema = object({
     version: string().regex(/^[0-9a-f]{64}$/),
@@ -224597,6 +240425,78 @@ ${FRAME_KEYBOARD_SCRIPT}
       /** Tasks a removal took it off. */
       tasks: number().optional()
     })
+  });
+  const localYesKindSchema = _enum(["session", "files", "update", "control"]);
+  const LOCAL_YES_ASKS_MAX = 32;
+  const nameSchema = string().min(1).max(256);
+  const localYesVersionsSchema = object({
+    from: string().min(1).max(64),
+    to: string().min(1).max(64)
+  });
+  const localYesAskSchema = object({
+    id: string().uuid(),
+    deviceId: string().min(1).max(256),
+    /** The asking device's name, as this computer knows it. */
+    device: nameSchema,
+    kind: localYesKindSchema,
+    /** An update's two versions; absent for every other kind. */
+    versions: localYesVersionsSchema.optional(),
+    /** When it was first asked, in ms since the epoch. */
+    at: number()
+  });
+  const localYesGrantSchema = object({
+    deviceId: string().min(1).max(256),
+    device: nameSchema,
+    at: number(),
+    until: number()
+  });
+  const localYesStateSchema = object({
+    version: literal(1),
+    required: boolean(),
+    asks: array(localYesAskSchema).max(LOCAL_YES_ASKS_MAX),
+    yeses: array(localYesGrantSchema).max(256)
+  });
+  const localYesRefusalSchema = object({
+    kind: literal("local-yes"),
+    state: _enum(["waiting", "refused"]),
+    computer: nameSchema
+  });
+  const localYesAnswerSchema = _enum(["allow", "not-now"]);
+  discriminatedUnion("verb", [
+    object({
+      verb: literal("answer"),
+      ask: string().uuid().optional(),
+      /** Answers every ask of the device so named, when no ask id is given. */
+      device: nameSchema.optional(),
+      answer: localYesAnswerSchema
+    }),
+    object({ verb: literal("end"), device: nameSchema.optional() }),
+    object({ verb: literal("state") }),
+    /**
+     * The home's update over Remote Login, to `to`, asks the yes here as its
+     * order over the connection does; the run names the home and this
+     * computer's own version.
+     */
+    object({ verb: literal("update"), to: string().min(1).max(64) })
+  ]);
+  union([
+    object({
+      ok: literal(true),
+      state: localYesStateSchema,
+      answered: number().int(),
+      /** An update's wait or refusal (`update`); absent when it may run. */
+      refusal: localYesRefusalSchema.optional()
+    }),
+    object({ ok: literal(false), refused: string() })
+  ]);
+  object({
+    port: number().int().min(1).max(65535),
+    key: string().regex(/^[a-f0-9]{64}$/),
+    pid: number().int().positive()
+  });
+  object({
+    state: localYesStateSchema.nullable(),
+    failed: boolean()
   });
   const phoneStandbySchema = object({
     deviceId: string().min(1).max(64),
@@ -224791,7 +240691,9 @@ ${FRAME_KEYBOARD_SCRIPT}
       t: literal("result"),
       id: requestIdSchema,
       ok: literal(false),
-      error: string()
+      error: string(),
+      /** The order waits for, or was refused by, the person at the computer that answered (`local-yes`). */
+      refusal: localYesRefusalSchema.optional()
     })
   ];
   union([
@@ -224941,6 +240843,12 @@ ${FRAME_KEYBOARD_SCRIPT}
        * docs/helper.md). Absent for a view.
        */
       takesWork: boolean().optional(),
+      /**
+       * For a computer that runs work: the home's own app version, which an
+       * update that waits for a yes there names beside its own (`local-yes`).
+       * Absent for a view, and on a home from before.
+       */
+      appVersion: string().min(1).max(64).optional(),
       /**
        * For a computer that runs work: whether it runs on the home's own Mac,
        * as the home found where it joined from (`onThisMac` on its list), which
@@ -225357,6 +241265,36 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** Its latest version's sound clips in body order. */
     sounds: array(taskCardSoundSchema).min(1).optional()
   };
+  const TASK_TIME_LANES = [
+    "working",
+    "checks",
+    "review",
+    "waiting-on-you",
+    "waiting-in-line",
+    "merging",
+    "nothing-recorded"
+  ];
+  const taskTimeSpanSchema = strictObject({
+    from: number(),
+    to: number()
+  });
+  const taskTimeLaneSchema = strictObject({
+    lane: _enum(TASK_TIME_LANES),
+    /** Its spans, oldest first, each overlap within the lane joined into one. */
+    spans: array(taskTimeSpanSchema),
+    /** The sum of its spans, in milliseconds. */
+    totalMs: number().nonnegative()
+  });
+  const taskTimeSchema = strictObject({
+    /** When the task was created. */
+    from: number(),
+    /** When it closed, or when the read was taken while it is open. */
+    to: number(),
+    /** Whether `to` is now: the task is still open. */
+    open: boolean(),
+    /** Every lane, in `TASK_TIME_LANES` order, empty ones included. */
+    lanes: array(taskTimeLaneSchema)
+  });
   const STARTED_BACKLOG_REASON = "Started · its work waits for your Start";
   const words = {
     backlog: "Backlog",
@@ -225379,7 +241317,10 @@ ${FRAME_KEYBOARD_SCRIPT}
     const updating = task.place?.reach !== void 0 && task.place.updating === true;
     const catchingUpSince = task.place?.reach === "in-reach" && !updating ? task.place.catchingUpSince : void 0;
     const away = task.place?.reach !== void 0 && (task.place.reach !== "in-reach" || catchingUpSince !== void 0 || updating) ? task.place.name : null;
-    const awayWords = updating ? task.place?.restarting ? taskStatusComputerRestarting({ computer: away ?? "" }) : taskStatusComputerUpdating({ computer: away ?? "" }) : catchingUpSince !== void 0 ? `Catching up with ${away} since ${waitRecordedTime(catchingUpSince, now)}` : connecting ? `${away} is connecting` : task.place?.noNewWork ? `${away} takes no new work` : `${away} is out of reach`;
+    const awayWords = updating ? task.place?.restarting ? taskStatusComputerRestarting({ computer: away ?? "" }) : taskStatusComputerUpdating({ computer: away ?? "" }) : catchingUpSince !== void 0 ? taskStatusComputerCatchingUp({
+      computer: away ?? "",
+      time: waitRecordedTime(catchingUpSince, now)
+    }) : connecting ? taskStatusComputerConnecting({ computer: away ?? "" }) : task.place?.noNewWork ? taskStatusComputerNoNewWork({ computer: away ?? "" }) : taskStatusComputerOutOfReach({ computer: away ?? "" });
     const awayReading = (mark, reason2) => ({
       ...reading(mark, reason2 ?? awayWords),
       ...updating || connecting || catchingUpSince !== void 0 ? {} : { outOfReach: true }
@@ -225418,6 +241359,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     if (task.startAttempt?.phase === "preparing" || task.startAttempt?.phase === "checking" || task.status === "active" && task.activity === "starting") {
       return reading("starting", "");
     }
+    if (task.status === "active" && task.modelSwitch?.state === "switching")
+      return reading("working", taskStatusSwitchingModel());
     if (task.status === "active" && task.backlogSince !== void 0) {
       const stop = task.backlogStop;
       const reason2 = !stop ? STARTED_BACKLOG_REASON : stop.by === "review" ? taskStatusStoppedByReview({ review: stop.review ?? "", why: stop.why }) : taskStatusStoppedByCrewmate({ why: stop.why });
@@ -225788,6 +241731,11 @@ ${FRAME_KEYBOARD_SCRIPT}
   const taskPlaceSchema = object({
     name: string(),
     where: string(),
+    said: object({
+      /** A computer's own name stays as it is; another user of this one is a message. */
+      name: union([string(), saidPartSchema]),
+      where: saidPartSchema
+    }).optional(),
     /** The core's one reach reading; absent on a historical task place. */
     reach: computerReachSchema.optional(),
     /** Connected on an older app, so it takes no new work until updated. */
@@ -225892,6 +241840,17 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     movable: literal(true).optional(),
     computerMove: computerMoveViewSchema.optional(),
+    /**
+     * A switch of started work to another model that waits for its
+     * crewmate's turn to end or runs now (docs/task-record.md, "Switching a
+     * started task to another model"). Absent otherwise, and on an older home.
+     */
+    modelSwitch: modelSwitchViewSchema.optional(),
+    /**
+     * Started work the record's model menu may switch (docs/task-record.md,
+     * "The model menu"): it runs on a model, and where it runs is in reach.
+     */
+    modelSwitchable: literal(true).optional(),
     kind: taskKindSchema,
     title: string(),
     goal: string().nullable(),
@@ -226313,6 +242272,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** Every retained source, including evidence, opened read-only from its exact reference. */
     timeline: array(timelineReadingSchema).optional(),
     /**
+     * Where the task's time went, worked out at this read from the records the
+     * app keeps (the Timeline tab, docs/task-record.md "Where a task's time
+     * went"). Absent from an older home.
+     */
+    time: taskTimeSchema.optional(),
+    /**
      * The last sentence the crewmate wrote in its session, with its time
      * (`CrewActions.said`): its Now line between its notes (INF-557). Absent
      * or null when it wrote none, or nothing reads its sessions.
@@ -226555,8 +242520,10 @@ ${FRAME_KEYBOARD_SCRIPT}
   object({ ok: literal(true) });
   const TASK_KEYS_PER_READ = 500;
   ({
+    // `{ panel: true }` reads it as a panel or a card is handed it, each
+    // Claude sign-in email written as its account's name (`panel-read-names.md`).
     "inf:feed:recent": {
-      request: tuple([])
+      request: tuple([panelReadSchema.optional()])
     },
     "inf:crew:counts": {
       request: tuple([])
@@ -226579,8 +242546,10 @@ ${FRAME_KEYBOARD_SCRIPT}
       request: tuple([string().trim().min(1).max(64)]),
       response: object({ id: string(), key: string(), title: string() })
     },
+    // `{ panel: true }` reads the record as a panel or a card is handed it, as
+    // `inf:feed:recent` does.
     "inf:tasks:detail": {
-      request: tuple([string().min(1).max(64)])
+      request: tuple([string().min(1).max(64), panelReadSchema.optional()])
     },
     // The task card's Crewmate tab (docs/task-card-tabs.md, "The Crewmate
     // tab"): the crewmate's sessions read as a transcript, its running turn's
@@ -227203,7 +243172,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "feed.recent": entry({
       channel: "inf:feed:recent",
       args: noArgs,
-      toRequest: () => [],
+      toRequest: (_args, grant) => grant.panel ? [{ panel: true }] : [],
       invalidate: { events: changesFeed },
       description: "The persisted activity feed, oldest first."
     }),
@@ -227270,7 +243239,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "tasks.detail": entry({
       channel: "inf:tasks:detail",
       args: taskArgs,
-      toRequest: (args) => [args.id],
+      toRequest: (args, grant) => grant.panel ? [args.id, { panel: true }] : [args.id],
       invalidate: {
         presentation: true,
         // A card closing or leaving changes the record's Cards row too.
@@ -227562,7 +243531,7 @@ ${FRAME_KEYBOARD_SCRIPT}
         epoch += 1;
         current = value;
         hasValue = true;
-        const shown = this.api.present?.(readName, value) ?? value;
+        const shown = this.api.present?.(readName, value, grant) ?? value;
         each((listener) => listener.onValue(shown));
       };
       const { sameValue } = entry2.invalidate;
@@ -227624,7 +243593,7 @@ ${FRAME_KEYBOARD_SCRIPT}
           this.api.onPresentation(() => {
             if (disposed || !hasValue) return;
             epoch += 1;
-            const shown = this.api.present?.(readName, current) ?? current;
+            const shown = this.api.present?.(readName, current, grant) ?? current;
             each((listener) => listener.onValue(shown));
           })
         );
@@ -227693,7 +243662,7 @@ ${FRAME_KEYBOARD_SCRIPT}
             const joined = epoch;
             queueMicrotask(() => {
               if (disposed || !listeners.has(listener) || epoch !== joined) return;
-              listener.onValue(this.api.present?.(readName, current) ?? current);
+              listener.onValue(this.api.present?.(readName, current, grant) ?? current);
             });
           } else if (!inFlight) {
             schedule();
@@ -227765,7 +243734,7 @@ ${FRAME_KEYBOARD_SCRIPT}
                 this.post({ fm: FRAME_BRIDGE_VERSION, type: "data", sub, error: error2 });
             }
           },
-          declaration.grant
+          isAppPlugin(declaration.pluginId) ? declaration.grant : { ...declaration.grant, panel: true }
         );
       } catch (caught) {
         if (caught instanceof ReadSubscriptionError)
@@ -229269,6 +245238,141 @@ a:hover {
     return `${cachedPanel}
 ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
   }
+  const PANEL_SETTINGS_ACTION = "settings.change";
+  const changeSchema = strictObject({
+    action: actionNameSchema,
+    value: record(string(), unknown())
+  });
+  function pageSettings(panel, gate, change) {
+    return {
+      change: async (action, value) => {
+        const parsed = changeSchema.safeParse({ action, value });
+        if (!parsed.success) {
+          const issue2 = parsed.error.issues[0];
+          throw new Error(`settings.change: ${issue2?.path.join(".") || "change"}: ${issue2?.message}`);
+        }
+        if (!await gate()) return { ok: false, text: panelChangeNotAsked() };
+        try {
+          return await change(panel.id, parsed.data.action, parsed.data.value);
+        } catch (caught) {
+          return { ok: false, text: caught instanceof Error ? caught.message : String(caught) };
+        }
+      }
+    };
+  }
+  function frameSettingsAction(settings) {
+    return (value) => {
+      const arg = value ?? {};
+      return settings.change(arg.action, arg.value);
+    };
+  }
+  const PANEL_TASKS_ACTIONS = ["tasks.run", "tasks.pin"];
+  const pinSchema = strictObject({
+    taskId: string().min(1).max(64),
+    pinned: boolean()
+  });
+  const pinForReal = (taskId2, pinned, from) => window.infinitary.task.pin(taskId2, pinned, from);
+  const runSchema = strictObject({
+    taskId: string().min(1).max(64),
+    move: taskLifecycleOpSchema,
+    review: dropTaskReviewSchema.optional()
+  });
+  const runForReal = (taskId2, op, review, from) => window.infinitary.task.run(taskId2, op, review, from);
+  function panelTasks(panel, gate, run = runForReal, pin = pinForReal) {
+    return {
+      // A pin is checked and gated as a move is (INF-3127): only the captain's
+      // own click or key in this page writes it, naming the panel.
+      pin: async (taskId2, pinned) => {
+        const parsed = pinSchema.safeParse({ taskId: taskId2, pinned });
+        if (!parsed.success) {
+          const issue2 = parsed.error.issues[0];
+          throw new Error(`tasks.pin: ${issue2?.path.join(".") || "pin"}: ${issue2?.message}`);
+        }
+        if (!await gate()) return { ok: false, text: panelMoveNotAsked() };
+        try {
+          return await pin(
+            parsed.data.taskId,
+            parsed.data.pinned,
+            panel.own ? void 0 : { panel: panel.title }
+          );
+        } catch (caught) {
+          return { ok: false, text: caught instanceof Error ? caught.message : String(caught) };
+        }
+      },
+      run: async (taskId2, move, review) => {
+        const parsed = runSchema.safeParse({
+          taskId: taskId2,
+          move,
+          ...review === void 0 ? {} : { review }
+        });
+        if (!parsed.success) {
+          const issue2 = parsed.error.issues[0];
+          throw new Error(`tasks.run: ${issue2?.path.join(".") || "move"}: ${issue2?.message}`);
+        }
+        if (!await gate()) return { ok: false, text: panelMoveNotAsked() };
+        try {
+          return await run(
+            parsed.data.taskId,
+            parsed.data.move,
+            parsed.data.review,
+            panel.own ? void 0 : { panel: panel.title }
+          );
+        } catch (caught) {
+          return { ok: false, text: caught instanceof Error ? caught.message : String(caught) };
+        }
+      }
+    };
+  }
+  function frameTasksAction(tasks) {
+    return async (id2, value) => {
+      if (id2 === "tasks.pin") {
+        const arg2 = value ?? {};
+        return tasks.pin(arg2.taskId, arg2.pinned);
+      }
+      if (id2 !== "tasks.run") throw new Error(`"${id2}" is not a panel's move`);
+      const arg = value ?? {};
+      return tasks.run(arg.taskId, arg.move, arg.review);
+    };
+  }
+  const changesSettings = (panel) => (panel.settings?.length ?? 0) > 0;
+  function panelPageActions(value) {
+    const { panel, card } = value;
+    return [
+      ...card ? PANEL_CARD_VIEW_ACTIONS : PANEL_CARD_ACTIONS,
+      ...panel.reads.includes("tasks.board") ? PANEL_POINT_ACTIONS : [],
+      ...panel.reads.includes("feed.recent") ? [PANEL_LINE_PEEK_ACTION] : [],
+      PANEL_DRAFT_ACTION,
+      PANEL_OPEN_SETTINGS_ACTION,
+      ...panel.moves ? PANEL_TASKS_ACTIONS : [],
+      ...changesSettings(panel) ? [PANEL_SETTINGS_ACTION] : [],
+      ...card ? [] : ["rail.summarize", "rail.show"],
+      ...panel.server ? [PANEL_SERVER_ACTION] : [],
+      // Only the captain's own panel keeps files, as on the desktop (`FramedPanelBody`).
+      ...panel.server && panel.source === "yours" ? [PANEL_FILES_SHOW_ACTION] : [],
+      // The app's own panels call no integrations, as on the desktop (`FramedPanelBody`).
+      ...panel.source === "app" ? [] : [PANEL_INTEGRATIONS_ACTION]
+    ];
+  }
+  function phonePanelChanges(panel, tapped2, send) {
+    const tasks = frameTasksAction(panelTasks(
+      { id: panel.id, title: panel.title, own: panel.source === "app" },
+      tapped2,
+      // An empty review crosses the connection as null before the panel's name (`inf:task:run`).
+      (taskId2, op, review, from) => send("inf:task:run", [taskId2, op, review ?? null, ...from ? [from] : []]),
+      (taskId2, pinned, from) => send("inf:task:pin", [taskId2, pinned, ...from ? [from] : []])
+    ));
+    const settings = frameSettingsAction(pageSettings(
+      { id: panel.id },
+      tapped2,
+      (extensionId, action, to) => send("inf:plugins:settings:change", [extensionId, action, to])
+    ));
+    const changes2 = changesSettings(panel);
+    return (id2, value) => {
+      if (panel.moves && PANEL_TASKS_ACTIONS.includes(id2)) return tasks(id2, value);
+      if (changes2 && id2 === PANEL_SETTINGS_ACTION) return settings(value);
+      return void 0;
+    };
+  }
   function recordBarOf(task) {
     if (task.status === "done") return null;
     if (task.status === "dropped") {
@@ -229361,7 +245465,23 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
   function cardMerges(card) {
     return card?.actions.some((action) => mergeEffectOf(action) !== void 0) ?? false;
   }
+  const wordedPlaces = /* @__PURE__ */ new WeakMap();
+  function wordedTaskPlace(task) {
+    if (!task.place?.said) return task;
+    const language2 = currentLanguage();
+    const held = wordedPlaces.get(task);
+    if (held?.language === language2) return held.row;
+    const { said, ...place } = task.place;
+    const name = typeof said.name === "string" ? said.name : wordSaid(said.name);
+    const row = {
+      ...task,
+      place: { ...place, name: name ?? place.name, where: wordSaid(said.where) ?? place.where }
+    };
+    wordedPlaces.set(task, { language: language2, row });
+    return row;
+  }
   function presentTask(task, cards) {
+    task = wordedTaskPlace(task);
     const associated = (card) => card.taskId === task.id || card.id === task.waitingCardId;
     const authorWorking = task.status === "active" && (task.workPosture?.state === "active" || !task.workPosture && task.activity === "running" || cards.some((card) => associated(card) && card.awaiting === "answer"));
     const minimized = authorWorking ? void 0 : cards.find((card) => card.minimized && associated(card));
@@ -229481,6 +245601,10 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
       read: async (name, args, grant) => {
         const entry2 = readCatalog[name];
         if (name === "tasks.board" || name === "tasks.detail") needCards();
+        if (grant.panel && (name === "feed.recent" || name === "tasks.detail")) {
+          const { panel: _named, ...recorded } = grant;
+          return ask2(entry2.channel, entry2.toRequest(args, grant)).catch(() => ask2(entry2.channel, entry2.toRequest(args, recorded)));
+        }
         if (name === "tasks.board" && args.closed === false) {
           return ask2(entry2.channel, entry2.toRequest(args, grant)).catch(() => ask2(entry2.channel, entry2.toRequest({}, grant)));
         }
@@ -229763,8 +245887,8 @@ svg { ${pinned} }
   };
   const APART = { accentHot: 0.12, accentDanger: 0.12, hotDanger: 0.06 };
   const SHIPPED_ON_ACCENT = "#05070d";
-  const hexToRgb = (hex) => {
-    const h = hex.replace("#", "");
+  const hexToRgb = (hex2) => {
+    const h = hex2.replace("#", "");
     return [0, 2, 4].map((i) => Number.parseInt(h.slice(i, i + 2), 16) / 255);
   };
   const rgbToHex = (rgb) => `#${rgb.map(
@@ -229795,8 +245919,8 @@ svg { ${pinned} }
       gamma(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)
     ];
   }
-  function toLch(hex) {
-    const [L, a, b] = rgbToOklab(hexToRgb(hex));
+  function toLch(hex2) {
+    const [L, a, b] = rgbToOklab(hexToRgb(hex2));
     return { L, C: Math.hypot(a, b), H: (Math.atan2(b, a) * 180 / Math.PI + 360) % 360 };
   }
   const inGamut = (rgb) => rgb.every((v) => v >= -5e-4 && v <= 1.0005);
@@ -229813,8 +245937,8 @@ svg { ${pinned} }
     }
     return rgbToHex(at(lo));
   }
-  function luminance(hex) {
-    const [r, g, b] = hexToRgb(hex).map(linear);
+  function luminance(hex2) {
+    const [r, g, b] = hexToRgb(hex2).map(linear);
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   }
   function contrast(a, b) {
@@ -229826,8 +245950,8 @@ svg { ${pinned} }
     const q = rgbToOklab(hexToRgb(b));
     return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
   }
-  const rgba = (hex, alpha) => {
-    const [r, g, b] = hexToRgb(hex).map((v) => Math.round(v * 255));
+  const rgba = (hex2, alpha) => {
+    const [r, g, b] = hexToRgb(hex2).map((v) => Math.round(v * 255));
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
   };
   function lift(color, ground, floor, dark) {
@@ -229999,17 +246123,23 @@ svg { ${pinned} }
   function phoneThemeRule(base, theme) {
     return theme && typeof theme === "object" ? themeRule(theme) : frameThemeRule(base, theme);
   }
+  function onSite(text, site) {
+    return site ? text.replace(/app-frame:\/\/([a-z0-9-]+)\//g, (_match, host) => `https://${host}.${site}/`) : text;
+  }
+  function cspOnSite(csp, site) {
+    return site ? onSite(csp, site).replace(/app-frame:(?=[\s;]|$)/g, `https://*.${site}`) : csp;
+  }
   function pluginIdOf(panel) {
-    if (panel.source === "app") return APP_PLUGIN_ID;
+    if (panel.source === "app") return BUILTIN_PLUGIN_ID;
     return `${panel.source === "installed" ? INSTALLED_PLUGIN_PREFIX : PERSONAL_PLUGIN_PREFIX}${panel.id}`;
   }
-  const APP_PLUGIN_ID = "firstmate";
   const native = (message) => window.webkit.messageHandlers.panelHost.postMessage(message);
   const ask = (channel, args) => native({ type: "ask", channel, args });
   const reads = phoneReads(ask);
   let frame;
   let controller;
   let input;
+  let changes;
   let scale = 1;
   const sendScale = () => frame?.contentWindow?.postMessage({ fm: FRAME_BRIDGE_VERSION, type: "text-scale", scale }, "*");
   let state = { collapsed: false, shown: true, asks: {} };
@@ -230034,22 +246164,7 @@ svg { ${pinned} }
     return void 0;
   }
   const pressed = () => document.hasFocus() && navigator.userActivation.isActive;
-  function actionsOf(value) {
-    const { panel, card } = value;
-    return [
-      ...card ? PANEL_CARD_VIEW_ACTIONS : PANEL_CARD_ACTIONS,
-      ...panel.reads.includes("tasks.board") ? PANEL_POINT_ACTIONS : [],
-      ...panel.reads.includes("feed.recent") ? [PANEL_LINE_PEEK_ACTION] : [],
-      PANEL_DRAFT_ACTION,
-      PANEL_OPEN_SETTINGS_ACTION,
-      ...card ? [] : ["rail.summarize", "rail.show"],
-      ...panel.server ? [PANEL_SERVER_ACTION] : [],
-      // Only the captain's own panel keeps files, as on the desktop (`FramedPanelBody`).
-      ...panel.server && panel.source === "yours" ? [PANEL_FILES_SHOW_ACTION] : [],
-      // The app's own panels call no integrations, as on the desktop (`FramedPanelBody`).
-      ...panel.source === "app" ? [] : [PANEL_INTEGRATIONS_ACTION]
-    ];
-  }
+  const tapped = async () => pressed();
   function emitRefusal(error2) {
     const issue2 = error2.issues[0];
     const where = issue2 && issue2.path.length > 0 ? `${issue2.path.join(".")}: ` : "";
@@ -230117,6 +246232,8 @@ svg { ${pinned} }
   }
   async function onAction(id2, value) {
     const { panel } = input;
+    const changed = changes?.(id2, value);
+    if (changed) return changed;
     if (id2 === PANEL_SERVER_ACTION && panel.server) {
       const call = value;
       if (typeof call?.action !== "string" || call.action.length === 0 || call.action.length > 64) throw new Error("server.invoke: an action name");
@@ -230151,6 +246268,7 @@ svg { ${pinned} }
   window.phonePanel = {
     async mount(value) {
       input = value;
+      changes = phonePanelChanges(value.panel, tapped, ask);
       focusedProjectId = value.focusedProjectId ?? null;
       scale = textScale(value.textScale);
       const { panel, mount, card } = value;
@@ -230158,30 +246276,40 @@ svg { ${pinned} }
       if (!boot) throw new Error("The panel library has no boot module.");
       const entry2 = card ? `cards/${card.view}.mjs` : "panel.mjs";
       if (!value.files[entry2]) throw new Error(`This panel's code has no entry: ${entry2}`);
+      const site = value.site;
+      const at = (url) => onSite(url, site);
       const integrity = {};
-      for (const [path, pin] of Object.entries(value.lib)) integrity[frameLibUrl(path)] = pin;
-      for (const [path, pin] of Object.entries(value.files)) integrity[`${panelMountUrl(mount)}${path}`] = pin;
-      const importMap = scriptSafeJson({ imports: {}, integrity });
+      for (const [path, pin] of Object.entries(value.lib)) integrity[at(frameLibUrl(path))] = pin;
+      for (const [path, pin] of Object.entries(value.files)) integrity[at(`${panelMountUrl(mount)}${path}`)] = pin;
+      const imports = {};
+      if (site) {
+        for (const path of Object.keys(value.lib)) imports[frameLibUrl(path)] = at(frameLibUrl(path));
+        for (const path of Object.keys(value.files)) imports[`${panelMountUrl(mount)}${path}`] = at(`${panelMountUrl(mount)}${path}`);
+      }
+      const importMap = scriptSafeJson({ imports, integrity });
       const [hash] = await native({ type: "hash", scripts: [importMap] });
-      const csp = panelFrameCsp([hash], panelMountHost(mount));
+      const csp = cspOnSite(panelFrameCsp([hash], panelMountHost(mount)), site);
       const config2 = {
         id: panel.id,
         reads: panel.reads,
         sql: panel.sql,
         ...card ? { card: { id: card.id } } : {},
         ...panel.moves ? { moves: true } : {},
-        ...panel.server ? { server: true } : {}
+        ...panel.server ? { server: true } : {},
+        ...changesSettings(panel) ? { settings: true } : {}
       };
       const fill = card ? card.height === "fill" : panel.size === "fill";
-      const body = buildPanelDocument({
+      const built = buildPanelDocument({
         csp,
         theme: value.theme,
         title: card ? card.title : panel.title,
-        style: `${panelStylesheet(!fill)}${phoneTextRule(scale)}${phonePressRule()}${phoneThemeRule(value.theme, value.colorTheme)}`,
+        style: `${onSite(panelStylesheet(!fill), site)}${phoneTextRule(scale)}${phonePressRule()}${phoneThemeRule(value.theme, value.colorTheme)}`,
         importMap,
-        config: { ...config2, module: `${panelMountUrl(mount)}${entry2}` },
+        config: { ...config2, module: at(`${panelMountUrl(mount)}${entry2}`) },
         bootIntegrity: boot
       });
+      const boots = `src="${frameLibUrl(FRAME_LIB_BOOT)}"`;
+      const body = site ? built.replace(boots, `src="${at(frameLibUrl(FRAME_LIB_BOOT))}"`) : built;
       await native({ type: "document", body, csp });
       state = { collapsed: value.collapsed, shown: true, asks: {} };
       document.documentElement.style.colorScheme = value.theme;
@@ -230195,7 +246323,7 @@ svg { ${pinned} }
           pluginId: pluginIdOf(panel),
           reads: [...panel.reads, ...panel.sql.length ? ["sql"] : []],
           grant: { sql: panel.sql },
-          actions: actionsOf(value),
+          actions: panelPageActions(value),
           onAction: (id2, actionValue) => onAction(id2, actionValue),
           onResize: (height) => {
             if (fill || !frame) return;
@@ -230231,7 +246359,7 @@ svg { ${pinned} }
       );
       controller.setTheme(value.theme, phoneThemeRule(value.theme, value.colorTheme));
       controller.expectDocument();
-      frame.src = panelMountUrl(mount);
+      frame.src = at(panelMountUrl(mount));
       document.body.replaceChildren(frame);
     },
     theme(value, colorTheme) {

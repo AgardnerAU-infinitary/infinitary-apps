@@ -46,7 +46,7 @@ const CASES: WordsCases<CrewmateForgeWakeKind> = {
         },
       },
       words:
-        'INF-5187 "Bitbucket 1: the forge" is now approved to merge at 9d3a6e2b7c1f9d3a6e2b7c1f9d3a6e2b7c1f9d3a, a newer version than 4be7c1d90a2f4be7c1d90a2f4be7c1d90a2f4be7, the one your branch builds on. Bring your branch onto 9d3a6e2b7c1f9d3a6e2b7c1f9d3a6e2b7c1f9d3a with only your own commits (git fetch origin inf/bitbucket-forge-5187, then git rebase --onto 9d3a6e2b7c1f9d3a6e2b7c1f9d3a6e2b7c1f9d3a 4be7c1d90a2f4be7c1d90a2f4be7c1d90a2f4be7), check your change again and push. If the captain\'s merge approval of your change stands, declare that push with check_change conflictRepair, giving 9d3a6e2b7c1f9d3a6e2b7c1f9d3a6e2b7c1f9d3a as newBase; otherwise show your merge card again at the new version. A merge card at a version that does not hold 9d3a6e2b7c1f9d3a6e2b7c1f9d3a6e2b7c1f9d3a is refused, and the batch would leave such a version out.',
+        'INF-5187 "Bitbucket 1: the forge" is now approved to merge at 9d3a6e2b7c1f9d3a6e2b7c1f9d3a6e2b7c1f9d3a, a newer version than 4be7c1d90a2f4be7c1d90a2f4be7c1d90a2f4be7, the one your branch builds on. Bring your branch onto 9d3a6e2b7c1f9d3a6e2b7c1f9d3a6e2b7c1f9d3a with only your own commits (git fetch origin inf/bitbucket-forge-5187, then git rebase --onto 9d3a6e2b7c1f9d3a6e2b7c1f9d3a6e2b7c1f9d3a 4be7c1d90a2f4be7c1d90a2f4be7c1d90a2f4be7), check your change again and push. If a merge approval of your change stands, declare that push with check_change conflictRepair, giving 9d3a6e2b7c1f9d3a6e2b7c1f9d3a6e2b7c1f9d3a as newBase; otherwise show your merge card again at the new version. A merge card at a version that does not hold 9d3a6e2b7c1f9d3a6e2b7c1f9d3a6e2b7c1f9d3a is refused, and the batch would leave such a version out.',
     },
   ],
   "base-closed-unmerged": [
@@ -400,6 +400,7 @@ const CASES: WordsCases<CrewmateForgeWakeKind> = {
           change: "PR #1061",
           head: "4be7c1d90a2f",
           closes: "approval",
+          issuer: "captain",
         },
       },
       words:

@@ -13,7 +13,17 @@ export type AndroidPartRow = {
   test: string;
   iphone?: string;
   owns?: readonly string[];
+  /** The part joins a second computer too (`tests/helpers/phoneSecondHome.ts`), whose ports the runner forwards first. */
+  secondHome?: boolean;
+  /**
+   * The part starts a computer that keeps a copy (`tests/helpers/phoneTakeOver.ts`), whose port is known only once the
+   * journey starts it, so the runner forwards each port `standby-state` names while the class runs.
+   */
+  standby?: boolean;
 };
+
+const TASK_LIST_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/TaskListJourney.kt";
+const TALK_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/TalkJourney.kt";
 
 export const ANDROID_PARTS = [
   // The words a count is told in on Android's own ICU, and Arabic's direction: an Android-only device check.
@@ -24,6 +34,56 @@ export const ANDROID_PARTS = [
   // The scene's renderer keeps drawing on its own thread through a stalled main thread: the device's Choreographer and
   // EGL are what it proves.
   { name: "scene-thread", test: "com.getinfinitary.app.scene.SceneRendererThreadTest", owns: ["android/app/src/main/kotlin/com/getinfinitary/app/scene/"] },
+  // The iPhone's join parts (docs/android.md, "The parity ledger"): each joins its own disposable test home through the
+  // shared harness `Journey` (android/app/src/androidTest/.../journeys/Journey.kt), so a change to the harness reaches
+  // every part and a change to the app reaches them all.
+  { name: "join-read", test: "com.getinfinitary.app.journeys.JoinAndReadJourney", iphone: "join-read" },
+  { name: "join-activity", test: "com.getinfinitary.app.journeys.JoinActivityJourney", iphone: "join-activity" },
+  { name: "join-away", test: "com.getinfinitary.app.journeys.JoinAwayJourney", iphone: "join-away" },
+  { name: "homes", test: "com.getinfinitary.app.journeys.HomesJourney", iphone: "homes", secondHome: true },
+  { name: "address", test: "com.getinfinitary.app.journeys.AddressJourney", iphone: "address" },
+  { name: "tailscale", test: "com.getinfinitary.app.journeys.TailscaleJourney", iphone: "tailscale" },
+  // Card alerts: the app is handed the stand-in relay's FCM messages as FCM's service would hand them.
+  { name: "push", test: "com.getinfinitary.app.journeys.PushJourney", iphone: "push" },
+  // The iPhone's task-list parts (issue #46): each sizes its own board through `TaskListJourney`, which only they read.
+  { name: "task-updates-bottom", test: "com.getinfinitary.app.journeys.TaskListStartAtBottomJourney", iphone: "task-updates-bottom", owns: [TASK_LIST_JOURNEY] },
+  { name: "task-updates-middle", test: "com.getinfinitary.app.journeys.TaskListStartInMiddleJourney", iphone: "task-updates-middle", owns: [TASK_LIST_JOURNEY] },
+  { name: "task-updates-finish", test: "com.getinfinitary.app.journeys.TaskListFamilyFinishesJourney", iphone: "task-updates-finish", owns: [TASK_LIST_JOURNEY] },
+  { name: "task-updates-start", test: "com.getinfinitary.app.journeys.TaskListFamilyStartsJourney", iphone: "task-updates-start", owns: [TASK_LIST_JOURNEY] },
+  { name: "task-updates-finish-middle", test: "com.getinfinitary.app.journeys.TaskListFamilyFinishesInMiddleJourney", iphone: "task-updates-finish-middle", owns: [TASK_LIST_JOURNEY] },
+  { name: "task-updates-open-done", test: "com.getinfinitary.app.journeys.TaskListOpensDoneAtBottomJourney", iphone: "task-updates-open-done", owns: [TASK_LIST_JOURNEY] },
+  { name: "task-updates-short", test: "com.getinfinitary.app.journeys.TaskListShortListKeepsPositionJourney", iphone: "task-updates-short", owns: [TASK_LIST_JOURNEY] },
+  { name: "task-updates-finish-short", test: "com.getinfinitary.app.journeys.TaskListFamilyFinishesToFitJourney", iphone: "task-updates-finish-short", owns: [TASK_LIST_JOURNEY] },
+  { name: "pick", test: "com.getinfinitary.app.journeys.PickJourney", iphone: "pick" },
+  { name: "cards-revised-scroll", test: "com.getinfinitary.app.journeys.CardsRevisedScrollJourney", iphone: "cards-revised-scroll" },
+  { name: "cards-reader", test: "com.getinfinitary.app.journeys.CardsReaderJourney", iphone: "cards-reader" },
+  { name: "cards-edges", test: "com.getinfinitary.app.journeys.CardsEdgesJourney", iphone: "cards-edges" },
+  // The iPhone's card parts on the diagram's cover and a run's card: each joins its own
+  // home through `Journey` and reads a card body's page through `CardNodes`, beside them.
+  { name: "cards-diagram", test: "com.getinfinitary.app.journeys.CardsDiagramJourney", iphone: "cards-diagram" },
+  { name: "cards-run", test: "com.getinfinitary.app.journeys.CardsRunJourney", iphone: "cards-run" },
+  // The iPhone's file parts: they share `TalkJourney`, which stands the emulator's night mode, rotation and app language
+  // in for the simulator controls, so a change to it reaches these parts alone.
+  { name: "cards-files", test: "com.getinfinitary.app.journeys.CardsFilesJourney", iphone: "cards-files", owns: [TALK_JOURNEY] },
+  { name: "task-files", test: "com.getinfinitary.app.journeys.TaskFilesJourney", iphone: "task-files", owns: [TALK_JOURNEY] },
+  { name: "sent-rows", test: "com.getinfinitary.app.journeys.SentRowsJourney", iphone: "sent-rows", owns: [TALK_JOURNEY] },
+  { name: "panels", test: "com.getinfinitary.app.journeys.PanelsTabJourney", iphone: "panels", owns: [TALK_JOURNEY] },
+  { name: "panels-files", test: "com.getinfinitary.app.journeys.PanelFilesJourney", iphone: "panels-files", owns: [TALK_JOURNEY] },
+  { name: "project-filter", test: "com.getinfinitary.app.journeys.ProjectFilterJourney", iphone: "project-filter" },
+  { name: "tasks-rest", test: "com.getinfinitary.app.journeys.TasksRestJourney", iphone: "tasks-rest" },
+  // Google in Settings (docs/android.md, "Google in Settings"): the sign-in's setup, notice, caught and pasted returns,
+  // Google Cloud's return checks and Sign out, against the test home's stand-in Google; then the computer's own update
+  // under the message box, which the iPhone checks in talk-drafts.
+  { name: "google", test: "com.getinfinitary.app.journeys.GoogleJourney", iphone: "google" },
+  // The iPhone's Secrets and take over parts (docs/android.md, "Secrets approvals"): the emulator's screen lock PIN
+  // answers the system's question where the simulator's Face ID does. The iPhone checks approvals in its rest part;
+  // here they have a part of their own.
+  { name: "cards-secret", test: "com.getinfinitary.app.journeys.CardsSecretJourney", iphone: "cards-secret" },
+  { name: "cards-secret-bring", test: "com.getinfinitary.app.journeys.CardsSecretBringJourney", iphone: "cards-secret-bring" },
+  { name: "secrets-approvals", test: "com.getinfinitary.app.journeys.SecretsApprovalsJourney" },
+  { name: "take-over", test: "com.getinfinitary.app.journeys.TakeOverJourney", iphone: "take-over", standby: true },
+  // The first screen's sample (docs/android.md, "The sample"): its made-up cards, tasks and Activity, and both ways out.
+  { name: "sample", test: "com.getinfinitary.app.journeys.SampleJourney", iphone: "sample" },
 ] as const satisfies readonly AndroidPartRow[];
 
 export type AndroidPart = (typeof ANDROID_PARTS)[number]["name"];
@@ -50,6 +110,10 @@ export const ANDROID_LANE_FILES = [
   "scripts/android-test-plan.ts",
   "scripts/affected-android.ts",
   "scripts/android-part-times.json",
+  "scripts/android-journeys.ts",
+  "scripts/android-alignment.ts",
+  "scripts/build-android-tailscale.sh",
+  ".github/actions/android-tailscale/action.yml",
 ] as const;
 
 /** A path whose change the Android check reads: the app, a phone generator, or the check itself. */

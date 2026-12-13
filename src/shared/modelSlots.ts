@@ -256,13 +256,13 @@ export const TRACKED_FAMILIES: Readonly<
 export const HELD_BACK: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   "openai-codex": {
     "gpt-6.1-sol":
-      "Pi 1.8.0 bundles gpt-6.2-sol, but moving the high starter to it is a captain call, not part of a Pi update",
+      "Pi 1.10.0 bundles gpt-6.2-sol, but moving the high starter to it is a captain call, not part of a Pi update",
     "gpt-6-astra":
-      "Pi 1.8.0 bundles gpt-6.2-astra, but moving the premium starter to it is a captain call, not part of a Pi update",
+      "Pi 1.10.0 bundles gpt-6.3-astra, but moving the premium starter to it is a captain call, not part of a Pi update",
   },
   "github-copilot": {
     "claude-fable-5.1":
-      "Pi 1.8.0 bundles claude-fable-5.2 for Copilot, but moving the premium starter to it is a captain call, not part of a Pi update",
+      "Pi 1.10.0 bundles claude-fable-5.2 for Copilot, but moving the premium starter to it is a captain call, not part of a Pi update",
   },
 };
 
@@ -436,12 +436,6 @@ export const slotModelViewSchema = z.object({
   isNew: z.boolean().optional(),
   /** The computer the model runs on, when it is not this Mac's. */
   place: z.string().min(1).max(64).optional(),
-  /**
-   * The crew's approval mode on the first mate's computer, when it leaves
-   * this model out of the crew's routing: outside Full access only Claude
-   * runs crewmates (docs/managed-policy.md, "Approval modes").
-   */
-  crewActions: z.enum(["auto", "ask"]).optional(),
 });
 export type SlotModelView = z.infer<typeof slotModelViewSchema>;
 

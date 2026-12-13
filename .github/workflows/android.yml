@@ -10,10 +10,10 @@ name: android
 # of about 20 recorded minutes (scripts/affected-android.ts). A call, the swept batch's or a release's, names its
 # version and whether journeys run; the batch's runs none (batch-checks.yml).
 #
-# Gradle's cache and Robolectric's framework are saved only by android-cache.yml's fill on main, which calls the checks
-# job with fill set, so a branch, a batch or a release reads main's and never fills its own. Without them every job
-# downloads its plugins and libraries from public repositories, any of which can answer a burst with 429 Too Many
-# Requests.
+# Gradle's cache, Robolectric's framework and the Tailscale library are saved only by android-cache.yml's fill on main,
+# which calls the checks job with fill set, so a branch, a batch or a release reads main's and never fills its own.
+# Without them every job downloads its plugins and libraries from public repositories, any of which can answer a burst
+# with 429 Too Many Requests.
 run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.affected && inputs.parts == '' && 'android · affected request' || 'android' }}
 on:
   workflow_dispatch:
@@ -49,7 +49,7 @@ on:
         type: boolean
         default: false
       fill:
-        description: Save Gradle's cache and Robolectric's framework from the checks job on main; android-cache.yml alone sets it
+        description: Save Gradle's cache, Robolectric's framework and the Tailscale library from the checks job on main; android-cache.yml alone sets it
         type: boolean
         default: false
 
@@ -92,6 +92,11 @@ jobs:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ runner.os }}-${{ hashFiles('android/gradle/libs.versions.toml', 'android/app/build.gradle.kts') }}
           restore-keys: robolectric-${{ runner.os }}-
+      # The app links the Tailscale library (android/tailscale), which this restores from main or builds with Go and
+      # the NDK; only the fill on main saves a build.
+      - uses: ./.github/actions/android-tailscale
+        with:
+          save: ${{ inputs.fill && github.ref == 'refs/heads/main' }}
       # The hosted image carries the Android SDK and its licenses; the build adds the platform it compiles against.
       - id: build
         name: Build, JVM tests and pictures
@@ -101,6 +106,12 @@ jobs:
         run: |
           if [ "$RERUN_TESTS" = true ]; then set -- --rerun; fi
           ./gradlew --stacktrace :kit:build :app:assembleDebug :app:testDebugUnitTest "$@"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      # Play requires 16 KB pages of an app targeting Android 15 or later; this reads every native library in the APK.
+      - name: Check every native library loads on 16 KB pages
+        run: node scripts/android-alignment.ts android/app/build/outputs/apk/debug/app-debug.apk
       # The emulator jobs never write a cache and restore main's, written by this job, so the fill also builds and
       # downloads what connectedDebugAndroidTest reads beyond the build: the instrumented test APK's libraries and AGP's
       # test platform. Without them each emulator job fetches those from Maven Central, which can answer 429. A fill
@@ -198,6 +209,23 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # Every journey joins a disposable test home, which runs the desktop's real core (scripts/phone-test-home.ts).
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - uses: ./.github/actions/pnpm
+      - uses: ./.github/actions/electron-download
+      - uses: ./.github/actions/android-tailscale
+      - name: Install the test home's packages
+        run: |
+          home="$RUNNER_TEMP/android-install-home"
+          mkdir -p "$home"
+          HOME="$home" pnpm install --frozen-lockfile --store-dir "$(pnpm store path --silent)"
+      # The address part signs in to the test home's own OpenSSH server (tests/helpers/sshServer.ts).
+      - name: Install the SSH server the address part signs in to
+        if: ${{ contains(matrix.classes, 'AddressJourney') }}
+        run: |
+          [ -x /usr/sbin/sshd ] || { sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends openssh-server; }
       - name: Run the dealt parts on an emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         env:
@@ -207,15 +235,12 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          working-directory: android
-          script: ./gradlew --stacktrace :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=$CLASSES"
+          script: node scripts/android-journeys.ts "$CLASSES"
       - name: Keep the failed journeys' reports
         if: ${{ failure() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ${{ format('android-journeys-job-{0}', matrix.number) }}
-          path: |
-            android/app/build/reports/androidTests/
-            android/app/build/outputs/androidTest-results/
+          path: android/app/build/journey-results/
           retention-days: 3
           if-no-files-found: ignore

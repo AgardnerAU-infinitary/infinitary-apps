@@ -4,11 +4,15 @@ import { COMPUTER } from "@shared/deviceNames";
 import { type DeviceChip, type DeviceView, deviceLabel, KEY_TEXT_PATTERN } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import type { HomeAtAnswer, HomeAtOptions } from "@shared/homeAt";
+import * as m from "@shared/i18n/messages.generated";
 import type { JoinAtOptions, LinkAtAnswer } from "@shared/joinByAddress";
+import { REMOTE_ACCESS_DISABLED, REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
 import {
   LINUX_INSTALLERS,
   type LinuxInstaller,
   type LinuxInstalls,
+  type LocalYesUpdateState,
+  localYesUpdateState,
   POLICY_STABLE,
   parseRemoteLoginAddress,
   REMOTE_LOGIN_TIME_LIMIT_MS,
@@ -121,6 +125,7 @@ import { PACKAGE_SETUP, type SudoRight, ubuntuPackageRelease } from "./ubuntuPac
 export type DeviceSetupEvent = Extract<FmEvent, { type: "device_setup" }>;
 
 export type RemoteLoginOptions = {
+  remoteAccessDisabled?: () => boolean;
   pairing: DevicePairing;
   ssh: SshProgram;
   /** This app's flavor, which names the data folder its copy keeps on the other Mac. */
@@ -296,6 +301,7 @@ export class RemoteLogin {
     text: string,
     options: Partial<RemoteLoginAddOptions> = {},
   ): Promise<RemoteLoginAddAnswer> {
+    if (this.options.remoteAccessDisabled?.()) throw new Error(REMOTE_ACCESS_DISABLED);
     const address = parseRemoteLoginAddress(text);
     if (!address)
       throw new Error(
@@ -424,6 +430,7 @@ export class RemoteLogin {
    * join dials first; a link this app made for itself is refused.
    */
   async linkAt(text: string, options: JoinAtOptions = {}): Promise<LinkAtAnswer> {
+    if (this.options.remoteAccessDisabled?.()) throw new Error(REMOTE_ACCESS_DISABLED);
     const address = parseRemoteLoginAddress(text);
     if (!address) return { refused: "not-an-address" };
     return this.once(address, address, () =>
@@ -436,7 +443,8 @@ export class RemoteLogin {
    * screen's Another computer (`homeAt`, ./homeAt.ts): one step each call,
    * as Join by its address asks, the first five of seven.
    */
-  homeAt(text: string, options: HomeAtOptions = {}): Promise<HomeAtAnswer> {
+  async homeAt(text: string, options: HomeAtOptions = {}): Promise<HomeAtAnswer> {
+    if (this.options.remoteAccessDisabled?.()) throw new Error(REMOTE_ACCESS_DISABLED);
     return homeAt(this.homeReach(), text, options);
   }
 
@@ -493,6 +501,7 @@ export class RemoteLogin {
     deviceId: string,
     options: RemoteLoginUpdateOptions & BeforeUpdateSteps = {},
   ): Promise<DeviceView | RemoteLoginPasswordQuestion | RemoteLoginConfirmQuestion> {
+    if (this.options.remoteAccessDisabled?.()) throw new Error(REMOTE_ACCESS_DISABLED);
     const device = this.device(deviceId);
     const oneTime = !device.remoteLogin && options.address !== undefined;
     const address = device.remoteLogin ?? parseRemoteLoginAddress(options.address ?? "");
@@ -740,8 +749,15 @@ export class RemoteLogin {
                 step.caution(remoteLoginWords.notInBackground(device, "update"), { deviceId });
               return this.device(deviceId);
             }
+            if (
+              outcome?.firstmate === "refused" &&
+              outcome.reason === REMOTE_ACCESS_DISABLED_REASON
+            )
+              return step.policyRefused();
             if (outcome?.firstmate === "refused" && outcome.reason === POLICY_STABLE)
               return step.policyStable(name, this.options.version ?? "");
+            const yes = localYesUpdateState(outcome);
+            if (yes) return step.localYes(name, yes);
             if (outcome?.firstmate === "refused")
               return step.refuse(
                 outcome.reason === "not-joined"
@@ -800,7 +816,8 @@ export class RemoteLogin {
       step.say("done", remoteLoginWords.removedThere(device, outcome), { deviceId: device.id });
       return true;
     }
-    step.warn("failed");
+    if (outcome === REMOTE_ACCESS_DISABLED_REASON) step.policyWarning();
+    else step.warn("failed");
     return false;
   }
 
@@ -813,7 +830,7 @@ export class RemoteLogin {
    */
   async cleanUpThere(cleanup: SshCleanup): Promise<"done" | "failed"> {
     const outcome = await this.removeOver(cleanup.address, cleanup.deviceId);
-    if (outcome === "failed") return "failed";
+    if (outcome === "failed" || outcome === REMOTE_ACCESS_DISABLED_REASON) return "failed";
     const named = { name: cleanup.name };
     const say = (text: string, tone: "info" | "warn") =>
       this.options.emit({
@@ -1152,6 +1169,7 @@ export class RemoteLogin {
             return device;
           }
           if (outcome?.firstmate === "refused") {
+            if (outcome.reason === REMOTE_ACCESS_DISABLED_REASON) return step.policyRefused(name);
             const refusal = joinRefusal(outcome.reason);
             // The other Firstmate answered there after all, so it stays.
             return step.refuse(
@@ -1207,6 +1225,7 @@ export class RemoteLogin {
     const outcome = readWorkOutcome(ran.stdout);
     if (outcome?.firstmate === "restarted") return "restarted";
     if (outcome?.firstmate === "refused") {
+      if (outcome.reason === REMOTE_ACCESS_DISABLED_REASON) return REMOTE_ACCESS_DISABLED_REASON;
       if (outcome.reason === "not-logged-in") return "not-logged-in";
       if (outcome.reason === "not-joined" || outcome.reason === "other-home") return "out-of-reach";
       return "failed";
@@ -1225,7 +1244,7 @@ export class RemoteLogin {
   private async removeOver(
     address: string,
     deviceId: string,
-  ): Promise<number | "unremoved" | "nothing" | "failed"> {
+  ): Promise<number | "unremoved" | "nothing" | "failed" | typeof REMOTE_ACCESS_DISABLED_REASON> {
     const changed = await this.changedKey(address);
     if (changed) return "failed";
     const ran = await runSsh({
@@ -1234,6 +1253,8 @@ export class RemoteLogin {
       timeoutMs: this.options.lookTimeoutMs ?? LOOK_TIMEOUT_MS,
     });
     const outcome = readWorkOutcome(ran.stdout);
+    if (outcome?.firstmate === "refused" && outcome.reason === REMOTE_ACCESS_DISABLED_REASON)
+      return REMOTE_ACCESS_DISABLED_REASON;
     if (outcome?.firstmate === "removed")
       return outcome.unremoved?.length ? "unremoved" : outcome.kept.length;
     if (
@@ -1451,6 +1472,15 @@ export class RemoteLogin {
         installs: at.installs,
         reach: at.reach,
       });
+    const policyWarning = (name?: string) => {
+      unneeded();
+      const said = [
+        `${m.settingsPolicyHeading()} · ${m.settingsPolicyRemote()}`,
+        m.settingsPolicyRemoteOff(),
+      ] as const;
+      for (const line of said) emit("refused", line, "warn", name ? { name } : {});
+      return said;
+    };
     return {
       say: (stage: RemoteLoginStage, text: string, extra: StepFacts = {}) =>
         emit(stage, text, "info", extra),
@@ -1467,11 +1497,22 @@ export class RemoteLogin {
         for (const line of said) emit("refused", line, "warn", { name });
         throw new RemoteLoginRefusedError("failed", said);
       },
+      /** The person at that computer has not allowed this update (docs/managed-policy.md). */
+      localYes: (name: string, state: LocalYesUpdateState): never => {
+        unneeded();
+        const said = remoteLoginWords.localYes(name, state);
+        for (const line of said) emit("refused", line, "warn", { name });
+        throw new RemoteLoginRefusedError("failed", said);
+      },
       packageAddressRefused: (): never => {
         unneeded();
         const said = remoteLoginWords.packageAddressRefused(device ? deviceLabel(device) : address);
         for (const line of said) emit("refused", line, "warn");
         throw new RemoteLoginRefusedError("failed", said);
+      },
+      policyWarning,
+      policyRefused: (name?: string): never => {
+        throw new RemoteLoginRefusedError("failed", policyWarning(name));
       },
       uncertain: (name: string): never => {
         const said = remoteLoginWords.uncertain(name);

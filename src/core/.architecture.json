@@ -321,7 +321,7 @@
     {
       "name": "policy",
       "path": "src/core/policy",
-      "about": "Reads the administrator's policy on each computer and at the address it names, keeps it current and says it to the home",
+      "about": "Reads the administrator's policy on each computer and at the address it names, keeps it current, says it to the home, and keeps the yes a computer's own policy asks for before another device drives it",
       "group": "The app's upkeep"
     },
     {
@@ -696,7 +696,7 @@
     {
       "from": "devices",
       "to": "tasks",
-      "why": "names the tasks on a computer"
+      "why": "names the tasks on a computer and keeps the heavy runs that ended there on their tasks"
     },
     {
       "from": "devices",
@@ -2251,12 +2251,37 @@
     {
       "from": "helper",
       "to": "policy",
-      "why": "reads its own policy and says it to its home"
+      "why": "reads and follows its own policy before reaching its home, says its policy to the home, and holds its home's orders for its person's yes"
+    },
+    {
+      "from": "connection",
+      "to": "policy",
+      "why": "keeps the local door open, closes remote listeners and sockets when restricted, and admits another device's window only with a yes here"
+    },
+    {
+      "from": "devices",
+      "to": "policy",
+      "why": "suspends pairing, discovery and Remote Login on a managed computer"
+    },
+    {
+      "from": "standby",
+      "to": "policy",
+      "why": "refuses standby copies and take-over when remote access is restricted"
+    },
+    {
+      "from": "homeMove",
+      "to": "policy",
+      "why": "refuses moving the first mate when remote access is restricted"
     },
     {
       "from": "dispatcher",
       "to": "policy",
-      "why": "answers the policy read and hears a computer's policy"
+      "why": "answers the policy read, hears a computer's policy, and answers the yes at this computer"
+    },
+    {
+      "from": "orchestrator",
+      "to": "policy",
+      "why": "puts a start back in line while the computer it runs on waits for its person's yes"
     }
   ],
   "machines": [
@@ -2631,6 +2656,88 @@
           "from": "standing",
           "to": "superseded",
           "why": "a new merge card or click",
+          "by": "orchestrator"
+        }
+      ]
+    },
+    {
+      "name": "Careful review of an approved change",
+      "in": "orchestrator",
+      "about": "Keeps the initial review and proof separate from permission to merge a repair",
+      "states": [
+        "initial review",
+        "approved change",
+        "impact assessment",
+        "identified repair",
+        "history only"
+      ],
+      "moves": [
+        {
+          "from": "initial review",
+          "to": "approved change",
+          "why": "the captain approves merging this change after review and proof",
+          "by": "orchestrator"
+        },
+        {
+          "from": "approved change",
+          "to": "impact assessment",
+          "why": "the builder cannot tell whether the repair changed the work",
+          "by": "orchestrator"
+        },
+        {
+          "from": "identified repair",
+          "to": "impact assessment",
+          "why": "a later repair leaves the builder unsure",
+          "by": "orchestrator"
+        },
+        {
+          "from": "approved change",
+          "to": "identified repair",
+          "why": "the host verifies the repair belongs to the approved change",
+          "by": "orchestrator"
+        },
+        {
+          "from": "impact assessment",
+          "to": "identified repair",
+          "why": "the independent assessor determines the impact",
+          "by": "orchestrator"
+        },
+        {
+          "from": "impact assessment",
+          "to": "history only",
+          "why": "the assessment does not settle the impact within its bound",
+          "by": "orchestrator"
+        },
+        {
+          "from": "approved change",
+          "to": "history only",
+          "why": "approval is withdrawn or the scope or destination changes",
+          "by": "orchestrator"
+        },
+        {
+          "from": "identified repair",
+          "to": "history only",
+          "why": "the captain withdraws approval or changes the scope",
+          "by": "orchestrator"
+        }
+      ]
+    },
+    {
+      "name": "a plan's critique",
+      "in": "orchestrator",
+      "about": "A second model's read of a ready plan card, started by the captain's Critique press",
+      "states": ["running", "done", "not run"],
+      "moves": [
+        {
+          "from": "running",
+          "to": "done",
+          "why": "its verdict arrives and goes to the planner once",
+          "by": "orchestrator"
+        },
+        {
+          "from": "running",
+          "to": "not run",
+          "why": "no model takes it, its start fails, or it closes without a verdict",
           "by": "orchestrator"
         }
       ]
@@ -3054,6 +3161,44 @@
           "to": "outside",
           "why": "the renamed folder and its older copies are deleted",
           "by": "reset"
+        }
+      ]
+    },
+    {
+      "name": "a yes at this computer",
+      "in": "policy",
+      "about": "Another device's ask to drive a computer whose own policy asks its person first",
+      "states": ["asked", "allowed", "not now", "ended"],
+      "moves": [
+        {
+          "from": "asked",
+          "to": "allowed",
+          "why": "the person here allows it in the window, a notification or work allow",
+          "by": "policy"
+        },
+        {
+          "from": "asked",
+          "to": "not now",
+          "why": "the person here says Not now",
+          "by": "policy"
+        },
+        {
+          "from": "allowed",
+          "to": "ended",
+          "why": "8 hours pass, or the person ends it in Settings or with work end",
+          "by": "policy"
+        },
+        {
+          "from": "not now",
+          "to": "asked",
+          "why": "10 minutes pass and the device asks again",
+          "by": "policy"
+        },
+        {
+          "from": "ended",
+          "to": "asked",
+          "why": "the device asks again",
+          "by": "policy"
         }
       ]
     }

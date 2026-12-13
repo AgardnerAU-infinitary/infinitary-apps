@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "9a7984d01b26bcd3"
+    "0a5175a6617a3ed8"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -17,7 +17,7 @@ source:
   "#amazon-bedrock-through-your-organization":
     "7018e53e6dc805ec"
   "#choose-which-account-does-what":
-    "8049cabb52c45143"
+    "6a1e6a723f6a7bfc"
   "#new-models":
     "b1f2cf4c64080fe7"
   "#when-an-allowance-runs-out":
@@ -44,6 +44,8 @@ source:
     "b5ee4ecde9b11381"
   "#web-search":
     "10c7499e6c2c21a0"
+  "#image-generation":
+    "c71828a1d99f3fb1"
   "#long-conversations":
     "f756a03c1df3f4c5"
 title: Gói đăng ký và hạn mức
@@ -111,12 +113,10 @@ Mỗi tài khoản Claude phải là gói đăng ký của chính bạn.
 
 ## Gói Google AI của bạn qua Antigravity {#your-google-ai-plan-through-antigravity}
 
-Infinitary đã tạm tắt Antigravity; Antigravity sẽ sớm quay lại.
-Cho đến lúc đó, nút **Antigravity** trong **Thêm tài khoản** và trên màn hình đầu tiên sẽ mờ đi với **sắp có**, và không có gì chạy trên gói Google AI của bạn.
-Nếu bạn đã kết nối Antigravity, một thẻ sẽ đề nghị bạn kết nối một gói đăng ký khác, và nút **Mở Cài đặt** trên thẻ mở **Trí tuệ** trong Cài đặt.
-Thuyền phó và thủy thủ đoàn của bạn chuyển sang các gói đăng ký khác; một tác vụ đang chạy trên Antigravity không thể tiếp tục từ chỗ đã dừng, nên thuyền phó bắt đầu một thủy thủ mới cho tác vụ đó.
-Đăng nhập Antigravity của bạn vẫn được lưu, nên khi Antigravity quay lại, nó hoạt động như lúc bạn để lại.
-Phần còn lại của mục này mô tả Antigravity khi được bật.
+Antigravity chỉ chạy các thủy thủ của bạn, không bao giờ chạy thuyền phó.
+Infinitary chạy Antigravity CLI đúng như Google phát hành và giao cho mỗi thủy thủ trọn một tác vụ, đúng cách dùng mà điều khoản của Google và [câu trả lời của Google trên trình theo dõi vấn đề của Antigravity CLI](https://github.com/google-antigravity/antigravity-cli/issues/2065) cho phép.
+Nút của nó nằm cùng các gói đăng ký được đánh dấu **chỉ dành cho thủy thủ đoàn**, và thuyền phó của bạn chạy trên một gói đăng ký khác.
+Nếu thuyền phó đang dùng một mô hình Antigravity, Infinitary chuyển nó sang lựa chọn tự động trong các gói đăng ký khác của bạn ở lần khởi động tiếp theo, và một thẻ nêu tên mô hình mới; nếu chưa kết nối gói đăng ký nào khác, màn hình đầu tiên sẽ đề nghị bạn kết nối một gói.
 
 Nếu Antigravity CLI (`agy`) của Google đã được cài trên máy tính của bạn, **Thêm tài khoản** cũng có **Antigravity**, để các thủy thủ có thể làm việc trên các mô hình Gemini trong gói Google AI của bạn.
 Infinitary chạy Antigravity CLI, thứ Google cài riêng với ứng dụng và IDE Antigravity.
@@ -125,21 +125,17 @@ Trên máy Mac có ứng dụng hoặc IDE Antigravity nhưng chưa có Antigrav
 
 Một máy tính đã ghép nối chạy công việc cũng có thể dùng bản cài Antigravity và đăng nhập Google của chính nó.
 Chọn **Antigravity** dưới các nút **Thêm tài khoản** của máy tính đó sau khi cập nhật cả hai máy tính.
-Mở liên kết Google trên máy tính chính và dán mã trở lại trong Cài đặt để đăng nhập tài khoản đó vào thư mục riêng của nó trên máy tính làm việc.
-Để đổi tài khoản Google của máy tính làm việc, hãy chọn **Đăng nhập bằng tài khoản Google khác** trong menu của tài khoản đó ở đó; thao tác này đăng nhập vào thư mục riêng của tài khoản đó và giữ nguyên Antigravity trong terminal của máy tính đó.
-Thuyền phó của bạn cũng có thể chạy trên đó: chọn một mô hình Gemini dưới **Mô hình của thuyền phó**.
-Trong lúc chạy trên Antigravity, thuyền phó không tự đọc Gmail, Lịch hay nội dung Google khác, vì Antigravity giữ bản sao cuộc trò chuyện của riêng nó, mà **Xóa nội dung Google** không thể chạm tới; các thủy thủ vẫn đọc nội dung đó.
-Trước khi bạn đăng nhập, Infinitary cho thấy điều khoản của Google nói gì: điều khoản cho phép một ứng dụng khác chạy Antigravity mà không sửa đổi, và nếu Google cho rằng một cách sử dụng vi phạm điều khoản, Google có thể tạm ngưng quyền truy cập Antigravity của bạn, và bạn có thể khiếu nại.
-Đăng nhập Google của chính Antigravity đăng nhập mỗi tài khoản vào thư mục riêng bên trong Infinitary, tách biệt với đăng nhập Antigravity mà terminal của bạn sử dụng, nên Infinitary không bao giờ thấy mật khẩu hay token của bạn.
-Bạn có thể kết nối nhiều tài khoản Antigravity (mỗi tài khoản phải là gói Google AI của chính bạn), và mỗi hàng hiển thị hạng gói của bạn cùng tên bạn đặt cho tài khoản đó, không bao giờ hiển thị địa chỉ Google của bạn.
-Trên mỗi máy tính, mỗi lúc chỉ có một tài khoản Antigravity đang dùng, và Infinitary không bao giờ tự xoay vòng giữa các tài khoản.
-Khi một máy tính có từ hai tài khoản trở lên, **Trí tuệ** trong Cài đặt vẽ chúng thành một nhóm ghi **mỗi lần một**, với một chấm sáng cạnh tài khoản đang dùng và **không dùng** ở các tài khoản còn lại.
-Để chuyển, nhấn vào chấm của một tài khoản khác hoặc chọn **Đặt làm đang dùng** trong menu của nó rồi xác nhận, hoặc nhấn vào thẻ chuyển tài khoản khi tài khoản đang dùng hết hạn mức.
-Các tài khoản Antigravity hiện có vẫn dùng đăng nhập của terminal cho đến khi bạn đăng nhập lại một lần trên thẻ Infinitary đưa ra.
-Infinitary hỏi Antigravity xem gói đang dùng của bạn có những mô hình Gemini nào khi khởi động, vài giờ một lần và khi bạn mở **Trí tuệ** trong Cài đặt, mà không gửi tin nhắn nào, nên một mô hình Google thêm vào gói đang dùng của bạn sẽ tự xuất hiện; các hàng Antigravity khác kiểm tra khi bạn chọn **Kiểm tra mô hình mới** trong menu của chúng.
+Trước khi bạn đăng nhập, Infinitary cho thấy điều khoản của Google nói gì: điều khoản cho phép một ứng dụng khác chạy Antigravity mà không sửa đổi, chỉ các thủy thủ của bạn chạy trên đó, và nếu Google cho rằng một cách sử dụng vi phạm điều khoản, Google có thể tạm ngưng quyền truy cập Antigravity của bạn, và bạn có thể khiếu nại.
+Khi công việc của một thủy thủ quay về kèm lời từ chối của nhà cung cấp, như việc tạm ngưng đó, thuyền phó của bạn chuyển tác vụ sang nhà cung cấp khác và giữ tài khoản đó, nên không có công việc mới nào của thủy thủ đoàn bắt đầu ở đó và công việc đang có trên đó sẽ chờ; một thẻ trích lời nhà cung cấp, và **Tiếp tục công việc của thủy thủ đoàn ở đó** trên thẻ đó kết thúc việc giữ lại. Tài khoản mà chính thuyền phó của bạn đang chạy trên đó không bao giờ bị giữ theo cách này.
+Infinitary dùng tài khoản Google mà Antigravity CLI đang đăng nhập trên mỗi máy tính và không lưu đăng nhập riêng nào, nên không bao giờ thấy mật khẩu hay mã thông báo của bạn.
+Nếu Antigravity CLI chưa đăng nhập, **Đăng nhập bằng Google** sẽ bắt đầu đăng nhập riêng của nó: mở liên kết Google và dán mã vào Cài đặt, trên máy chính nếu đó là máy tính chạy công việc.
+Mỗi máy tính kết nối một tài khoản Antigravity, tài khoản này phải là gói Google AI của chính bạn, và hàng của nó hiển thị cấp gói và tên bạn đặt, không bao giờ hiển thị địa chỉ Google của bạn.
+Để dùng một tài khoản Google khác, hãy đăng nhập Antigravity CLI bằng tài khoản đó trên máy tính; Infinitary sẽ theo nó.
+Hãy dừng mọi công việc trên Antigravity ở máy tính đó trước, vì Antigravity CLI đang chạy có thể ghi lại tài khoản cũ.
+Nếu bạn đã kết nối nhiều hơn một tài khoản Antigravity trên một máy tính, Infinitary giữ tài khoản đang hoạt động, gỡ các tài khoản khác, xóa các đăng nhập Antigravity mà nó từng lưu và một thẻ sẽ báo điều đó.
+Infinitary hỏi Antigravity xem gói của bạn cung cấp những mô hình Gemini nào khi khởi động, vài giờ một lần và khi bạn mở **Trí tuệ** trong Cài đặt, mà không gửi tin nhắn nào, nên mô hình Google thêm vào gói của bạn sẽ tự xuất hiện.
 Các mô hình Orchestrator của Antigravity không được đưa vào vì chúng chỉ hoạt động bên trong Antigravity.
-Để dùng một tài khoản Google khác trên một hàng hiện có, chọn **Đăng nhập bằng tài khoản Google khác** trong menu của tài khoản; tài khoản đó đăng nhập vào thư mục riêng của hàng đó và không động đến Antigravity trong terminal của bạn.
-Hạn mức của tài khoản đang dùng được đọc mỗi năm phút trong lúc thủy thủ đoàn hoặc thuyền phó làm việc trên đó; các tài khoản Antigravity khác chỉ được đọc khi bạn mở **Trí tuệ** hoặc nhấn **Làm mới**, và một lần khi tài khoản đang dùng hết hạn mức để thẻ chuyển tài khoản có thể nêu tên một tài khoản còn hạn mức.
+Hạn mức của nó được đọc mỗi năm phút khi đội của bạn làm việc trên đó, và khi bạn mở **Trí tuệ** hoặc nhấn **Làm mới**.
 
 ## Xem hạn mức gói của bạn {#read-your-plans-allowance}
 
@@ -209,6 +205,7 @@ Các cài đặt của tài khoản nằm đầu tiên, mỗi cài đặt có m�
 - **Đang tạm dừng** dừng mọi công việc trên tài khoản này trong lúc công tắc của nó bật.
 - **Dùng cho** đặt những dự án nào được dùng tài khoản này: **Tất cả dự án**, mặc định, hoặc **Dự án đã chọn**, được đánh dấu trong một danh sách mở ra dưới hàng.
   Một tài khoản bị giới hạn cho biết số dự án, chẳng hạn **2 dự án**.
+  Tìm theo tên hoặc mã của dự án, hoặc dùng **Chọn tất cả đang hiện**.
 - **Ngắt kết nối** gỡ tài khoản khỏi Infinitary.
 
 Công việc của một dự án chỉ dùng những tài khoản được đặt **Tất cả dự án** hoặc có liệt kê dự án đó, trên máy tính này và trên các máy tính khác của bạn.
@@ -401,6 +398,23 @@ Infinitary giữ khóa trong [Bí mật](/vi/secrets/) và chỉ gửi nó tới
 Dịch vụ khi đó hiện trong danh sách sau các gói của bạn và trước Exa Free, với công tắc riêng.
 Nếu dịch vụ từ chối khóa của bạn, hàng của nó sẽ báo: gỡ bỏ dịch vụ, rồi thêm lại với một khóa dùng được.
 Để gỡ bỏ một dịch vụ, chọn **Gỡ bỏ** trên hàng của nó, rồi **Gỡ bỏ dịch vụ**; Infinitary quên khóa của nó.
+
+## Tạo hình ảnh {#image-generation}
+
+Dưới **Trí tuệ**, sau **Tìm kiếm trên web**, **Tạo hình ảnh** liệt kê những gì thủy thủ đoàn của bạn có thể dùng để tạo hình ảnh, mỗi mục có một công tắc.
+
+- **Codex** tạo hình ảnh bằng mô hình hình ảnh của OpenAI qua gói Codex của bạn và tính vào hạn mức của gói; câu lệnh của thủy thủ và các hình ảnh nó chỉ định được gửi tới OpenAI. Mục này hiện khi có một gói đăng ký Codex trả phí được kết nối, trên máy tính này hoặc trên một máy tính chạy công việc của bạn.
+- **Grok** tạo hình ảnh bằng Grok Imagine của xAI qua gói đăng ký Grok của bạn và tính vào hạn mức của gói; câu lệnh của thủy thủ và các hình ảnh nó chỉ định được gửi tới xAI. Mục này hiện khi có một gói đăng ký Grok được kết nối, trên máy tính này hoặc trên một máy tính chạy công việc của bạn; một khóa API Grok không bao giờ tạo hình ảnh.
+
+Ban đầu mỗi mục đều được bật.
+Thủy thủ tạo một hình ảnh khi công việc cần, chẳng hạn một biểu tượng, một sprite hay một hình minh họa, và lưu nó thành một tệp PNG hoặc JPEG mới trong bản sao làm việc hoặc thư mục tác vụ, không bao giờ ghi đè lên một tệp.
+Nó xem từng hình ảnh trước khi dùng.
+Thủy thủ đoàn thử Codex trước, rồi đến Grok. Grok chỉ tạo hình ảnh JPEG không có nền trong suốt, nên một tệp PNG hay một hình ảnh trong suốt chỉ đến từ Codex.
+Thủy thủ làm việc trên một máy tính khác của bạn tạo hình ảnh ở đó, bằng các gói đăng ký được kết nối trên máy tính đó.
+Gói Codex Free không tạo hình ảnh, và khi hạn mức của một gói đã dùng hết, thủy thủ đoàn không tạo thêm bằng gói đó trừ khi **Tiếp tục dùng tín dụng** được bật cho tài khoản đó.
+Thủy thủ đoàn chỉ tạo hình ảnh bằng Grok khi đồng hồ Grok còn hiển thị tín dụng dùng chung.
+Tắt một công tắc thì thủy thủ đoàn không tạo hình ảnh bằng mục đó nữa.
+Tab tới từng công tắc, và Space bật hoặc tắt nó.
 
 ## Cuộc trò chuyện dài {#long-conversations}
 

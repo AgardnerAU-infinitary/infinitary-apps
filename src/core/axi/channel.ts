@@ -31,14 +31,10 @@ import {
   isIntegrationAnswer,
   type TaskIntegrations,
 } from "../integrations";
+import { JOB_ID } from "../jobs/jobManager";
 import { windowsBash } from "../pi/windowsBash";
-import {
-  type LoadClaim,
-  type LoadReceipt,
-  loadLargeWords,
-  loadWaitWords,
-  type TaskLoad,
-} from "../placed/loadLine";
+import type { LoadClaim, LoadReceipt, TaskLoad } from "../placed/loadLine";
+import { loadLargeWords, loadWaitWords } from "../placed/loadWords";
 import { claimShellGroup, type ShellGroups } from "../placed/shellGroups";
 import { hostPlatform } from "../platform";
 import type { SecretAskInput } from "../secrets/asks";
@@ -826,7 +822,12 @@ export class AxiChannel {
       const settled = await within(parked.work, deadline);
       if (settled === TIMEOUT) return { kind: "busy", command: parked.command };
       if (grant.parked.get(parkedKey) === parked) grant.parked.delete(parkedKey);
-      return { kind: "earlier", command: parked.command, answer: settled };
+      // A browser command refused only because the captain held the browser
+      // did nothing, and its words go stale once he returns control: this
+      // command runs in its place and reads who holds the browser now.
+      if (!(tool === BROWSER_COMMAND && "held" in settled && settled.held)) {
+        return { kind: "earlier", command: parked.command, answer: settled };
+      }
     }
     // Every answer and refusal speaks in the words the task's conversation names the app's tools in.
     const work: Promise<OpAnswer> = withAppToolWords(grant.appToolWords, () =>
@@ -887,6 +888,16 @@ export class AxiChannel {
         if (typeof hold !== "string" || !hold)
           // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
           return { text: "Name the run to cancel by its id.", refused: "invalid" };
+        if (load.stopJob && JOB_ID.test(hold)) {
+          const stop = await load.stopJob(hold);
+          if (!stop)
+            // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
+            return {
+              text: `This task has no running background job ${hold}; nothing was stopped.`,
+              refused: "refused",
+            };
+          return { data: { job: stop } };
+        }
         return { data: await load.cancel(hold) };
       }
       if (message.op === "load.peak") {

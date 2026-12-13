@@ -1,5 +1,12 @@
 import { z } from "zod";
+import { HOOK_COMMAND_MAX } from "./hooks";
 import * as m from "./i18n/messages.generated";
+import {
+  type RemoteKind,
+  type RemotePolicy,
+  remoteKindSchema,
+  someRemoteAllowed,
+} from "./remoteAccess";
 import { runbookIdSchema } from "./runbooks";
 
 /**
@@ -23,6 +30,9 @@ import { runbookIdSchema } from "./runbooks";
  *   source turns it off and locked on while sources only turn it on; an
  *   unreadable source locks no item, since locking one either way could
  *   loosen what its own setting holds.
+ * - `hooks`: an organization's hooks in Claude Code's `hooks` shape, holding
+ *   every hook any source names, each once, as a block list does; an
+ *   unreadable source adds none.
  * `item` is what this version knows a list's or a map's item as; an item it
  * refuses is listed on its source and allows, blocks or locks nothing. A
  * `lists` key's list name this version does not know is listed the same
@@ -37,7 +47,8 @@ export type PolicyKeyRule =
       readonly lists: readonly string[];
       readonly item: z.ZodType<string>;
     }
-  | { readonly kind: "choice"; readonly choices: readonly [string, ...string[]] };
+  | { readonly kind: "choice"; readonly choices: readonly [string, ...string[]] }
+  | { readonly kind: "hooks" };
 export type PolicyRules = Readonly<Record<string, PolicyKeyRule>>;
 
 /**
@@ -48,6 +59,7 @@ export type PolicyRules = Readonly<Record<string, PolicyKeyRule>>;
 export const POLICY_KEY_RULES = {
   disableBrowser: { kind: "switch" },
   disableRemoteAccess: { kind: "switch" },
+  requireLocalApproval: { kind: "switch" },
   restrictLoopbackMcp: { kind: "switch" },
   disableDiagnostics: { kind: "switch" },
   disableUsageConnection: { kind: "switch" },
@@ -56,6 +68,7 @@ export const POLICY_KEY_RULES = {
   disableRepositorySkills: { kind: "switch" },
   disableBuiltInBrowserEngine: { kind: "switch" },
   allowedApprovalModes: { kind: "allow", item: z.enum(["full", "auto", "ask"]) },
+  allowRemoteAccess: { kind: "allow", item: remoteKindSchema },
   autoReview: {
     kind: "lists",
     lists: ["environment", "allow", "soft_deny", "hard_deny"],
@@ -63,6 +76,8 @@ export const POLICY_KEY_RULES = {
   },
   updateChannel: { kind: "choice", choices: ["stable", "alpha"] },
   runbooks: { kind: "locks", item: runbookIdSchema },
+  hooks: { kind: "hooks" },
+  allowManagedHooksOnly: { kind: "switch" },
 } as const satisfies PolicyRules;
 export type ManagedPolicyKey = keyof typeof POLICY_KEY_RULES;
 
@@ -85,29 +100,81 @@ export const POLICY_LIST_ITEM_LENGTH_MAX = 2048;
 /** An item locked on (true) or off (false), as a `locks` key holds them. */
 export type PolicyLocks = Record<string, boolean>;
 
+/**
+ * The most hooks one source may name, and the longest event name, matcher
+ * and argument it may hold. A source past them is unreadable, since cutting
+ * a hook out would loosen what it holds.
+ */
+export const POLICY_HOOKS_MAX = 256;
+export const POLICY_HOOK_EVENT_MAX = 64;
+export const POLICY_HOOK_MATCHER_MAX = 1024;
+
+/**
+ * One hook as Claude Code's settings write it: its type, its command for
+ * a `command` hook, its time limit in seconds, and the arguments Claude
+ * Code adds to the command, which Infinitary does not run (docs/hooks.md,
+ * "An organization's hooks").
+ */
+export const policyHookSchema = z.object({
+  type: z.string().max(POLICY_HOOK_EVENT_MAX),
+  command: z.string().max(HOOK_COMMAND_MAX).optional(),
+  timeout: z.number().optional(),
+  args: z.array(z.string().max(HOOK_COMMAND_MAX)).max(POLICY_HOOKS_MAX).optional(),
+  /** Claude Code's permission-rule filter, kept to be shown: Infinitary does not read it. */
+  if: z.string().max(HOOK_COMMAND_MAX).optional(),
+});
+export type PolicyHook = z.infer<typeof policyHookSchema>;
+/** One matcher's hooks, as Claude Code's settings write them. */
+export type PolicyHookGroup = { matcher?: string; hooks: PolicyHook[] };
+/** An organization's hooks by event, in Claude Code's `hooks` shape. */
+export type PolicyHooks = Record<string, PolicyHookGroup[]>;
+
+/**
+ * Hooks as a report carries them: one source's within its caps, or what
+ * every source comes to, which may hold each source's.
+ */
+const policyHooksSchemaOf = (max: number) =>
+  z
+    .record(
+      z.string().max(POLICY_HOOK_EVENT_MAX),
+      z
+        .array(
+          z.object({
+            matcher: z.string().max(POLICY_HOOK_MATCHER_MAX).optional(),
+            hooks: z.array(policyHookSchema).max(max),
+          }),
+        )
+        .max(max),
+    )
+    .refine((hooks) => Object.keys(hooks).length <= max);
+
 type ListsOf<R> = R extends { kind: "lists"; lists: readonly (infer N extends string)[] }
   ? N
   : never;
 type ValueOf<R extends PolicyKeyRule> = R extends { kind: "switch" }
   ? boolean
-  : R extends { kind: "lists" }
-    ? { [N in ListsOf<R>]?: string[] }
-    : R extends { kind: "choice"; choices: readonly (infer C)[] }
-      ? C
-      : R extends { kind: "locks" }
-        ? PolicyLocks
-        : string[];
-type EffectiveValueOf<R extends PolicyKeyRule> = R extends { kind: "switch" }
-  ? boolean
-  : R extends { kind: "allow" }
-    ? string[] | null
+  : R extends { kind: "hooks" }
+    ? PolicyHooks
     : R extends { kind: "lists" }
-      ? { [N in ListsOf<R>]: string[] }
+      ? { [N in ListsOf<R>]?: string[] }
       : R extends { kind: "choice"; choices: readonly (infer C)[] }
-        ? C | null
+        ? C
         : R extends { kind: "locks" }
           ? PolicyLocks
           : string[];
+type EffectiveValueOf<R extends PolicyKeyRule> = R extends { kind: "switch" }
+  ? boolean
+  : R extends { kind: "hooks" }
+    ? PolicyHooks
+    : R extends { kind: "allow" }
+      ? string[] | null
+      : R extends { kind: "lists" }
+        ? { [N in ListsOf<R>]: string[] }
+        : R extends { kind: "choice"; choices: readonly (infer C)[] }
+          ? C | null
+          : R extends { kind: "locks" }
+            ? PolicyLocks
+            : string[];
 
 /** A key's value as one source sets it; a key a source leaves out is absent. */
 export type PolicyValuesOf<T extends PolicyRules> = { -readonly [K in keyof T]?: ValueOf<T[K]> };
@@ -118,6 +185,28 @@ export type PolicyValuesOf<T extends PolicyRules> = { -readonly [K in keyof T]?:
 export type EffectiveOf<T extends PolicyRules> = {
   -readonly [K in keyof T]: EffectiveValueOf<T[K]>;
 };
+
+// i18n-exempt: refusal for command output and the first mate; Settings uses the catalog.
+export const REMOTE_ACCESS_DISABLED =
+  "Your organization turned off remote access on this computer.";
+// i18n-exempt: refusal for command output and the first mate; Settings uses the catalog.
+export const REMOTE_KIND_NOT_ALLOWED =
+  "Your organization does not allow this kind of remote connection on this computer.";
+
+/** The refusal for a remote path the policy keeps closed: every kind, or only this one. */
+export function remoteRefusal(policy: RemotePolicy): string {
+  return someRemoteAllowed(policy) ? REMOTE_KIND_NOT_ALLOWED : REMOTE_ACCESS_DISABLED;
+}
+
+/** The refusal for a step that needs one of these kinds, or null while one is allowed. */
+export function refusalUnless(policy: RemotePolicy, kinds: readonly RemoteKind[]): string | null {
+  return someRemoteAllowed(policy, kinds) ? null : remoteRefusal(policy);
+}
+
+export function refuseUnless(policy: RemotePolicy, kinds: readonly RemoteKind[]): void {
+  const refused = refusalUnless(policy, kinds);
+  if (refused) throw new Error(refused);
+}
 
 /**
  * Where a source lives: a Mac configuration profile for the whole computer
@@ -245,6 +334,9 @@ export function policySchemasFor<T extends PolicyRules>(rules: T) {
     if (rule.kind === "switch") {
       values[key] = z.boolean().optional();
       effective[key] = z.boolean().default(false);
+    } else if (rule.kind === "hooks") {
+      values[key] = policyHooksSchemaOf(POLICY_HOOKS_MAX).optional();
+      effective[key] = policyHooksSchemaOf(POLICY_HOOKS_MAX * POLICY_SOURCES_MAX).default({});
     } else if (rule.kind === "lists") {
       // A list name a newer side knows and this one does not is left out.
       const list = z.array(listItem).max(POLICY_LIST_ITEMS_MAX);
@@ -340,14 +432,21 @@ export function noPolicyFor<T extends PolicyRules>(rules: T): EffectiveOf<T> {
           ? null
           : rule.kind === "lists"
             ? Object.fromEntries(rule.lists.map((name) => [name, []]))
-            : rule.kind === "locks"
+            : rule.kind === "locks" || rule.kind === "hooks"
               ? {}
               : [];
   return effective as EffectiveOf<T>;
 }
 
 /** Any key's value, as a source sets it or as the merge gives it. */
-type Value = boolean | string | string[] | PolicyLocks | Record<string, string[]> | null;
+type Value =
+  | boolean
+  | string
+  | string[]
+  | PolicyLocks
+  | Record<string, string[]>
+  | PolicyHooks
+  | null;
 
 export const NO_POLICY: EffectivePolicy = noPolicyFor(POLICY_KEY_RULES);
 
@@ -359,6 +458,41 @@ const UNREADABLE = Symbol("unreadable");
 
 const isLocks = (value: unknown): value is PolicyLocks =>
   typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * Every hook of several values joined, each once: one group per hook in
+ * one order whatever order the values came in, so no source - and no
+ * order of sources - drops a hook another named.
+ */
+export function joinedHooks(values: readonly unknown[]): PolicyHooks {
+  const seen = new Map<string, [string, string, PolicyHook]>();
+  for (const value of values) {
+    if (!isLocks(value)) continue;
+    for (const [event, groups] of Object.entries(value as Record<string, unknown>)) {
+      if (!Array.isArray(groups)) continue;
+      for (const group of groups as PolicyHookGroup[])
+        for (const hook of group?.hooks ?? []) {
+          const matcher = group.matcher ?? "";
+          const kept: PolicyHook = {
+            type: hook.type,
+            ...(hook.command !== undefined ? { command: hook.command } : {}),
+            ...(hook.timeout !== undefined ? { timeout: hook.timeout } : {}),
+            ...(hook.args !== undefined ? { args: [...hook.args] } : {}),
+            ...(hook.if !== undefined ? { if: hook.if } : {}),
+          };
+          seen.set(JSON.stringify([event, matcher, kept]), [event, matcher, kept]);
+        }
+    }
+  }
+  const joined: PolicyHooks = {};
+  for (const key of [...seen.keys()].sort()) {
+    const [event, matcher, hook] = seen.get(key) as [string, string, PolicyHook];
+    const groups = joined[event] ?? [];
+    groups.push({ matcher, hooks: [hook] });
+    joined[event] = groups;
+  }
+  return joined;
+}
 
 /** A choice's place among its rule's, strictest first; one this version does not know is the strictest. */
 const choiceRank = (choices: readonly string[], value: string) =>
@@ -388,6 +522,7 @@ function strictestValue(
       ]),
     );
   if (rule.kind === "switch") return values.some((value) => value === UNREADABLE || value === true);
+  if (rule.kind === "hooks") return joinedHooks(values);
   if (rule.kind === "choice") {
     if (values.includes(UNREADABLE)) return rule.choices[0];
     const named = values.filter((value): value is string => typeof value === "string");
@@ -558,6 +693,8 @@ export function policyKeyTitle(key: ManagedPolicyKey): string {
       return m.settingsPolicyBrowser();
     case "disableRemoteAccess":
       return m.settingsPolicyRemote();
+    case "requireLocalApproval":
+      return m.settingsPolicyLocalApproval();
     case "restrictLoopbackMcp":
       return m.settingsPolicyLoopbackMcp();
     case "disableDiagnostics":
@@ -574,12 +711,18 @@ export function policyKeyTitle(key: ManagedPolicyKey): string {
       return m.settingsPolicyBrowserEngine();
     case "allowedApprovalModes":
       return m.settingsCrewActions();
+    case "allowRemoteAccess":
+      return m.settingsPolicyRemoteAllow();
     case "autoReview":
       return m.settingsPolicyAutoReview();
     case "updateChannel":
       return m.settingsPolicyUpdateChannel();
     case "runbooks":
       return m.settingsPolicyRunbooks();
+    case "hooks":
+      return m.settingsPolicyHooks();
+    case "allowManagedHooksOnly":
+      return m.settingsPolicyManagedHooksOnly();
   }
 }
 
@@ -600,3 +743,5 @@ export class PolicyLocked extends Error {
     this.name = "PolicyLocked";
   }
 }
+
+export const REMOTE_ACCESS_DISABLED_REASON = "remote-access-disabled";

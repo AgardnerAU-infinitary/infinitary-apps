@@ -6,18 +6,22 @@ source:
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
     "656d04118487165f"
+  "#pictures-your-crew-makes":
+    "1927d8d00f5b0645"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
     "e58b76ef31690fec"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
+  "#decision-models-you-turn-on":
+    "5207ca13856898d0"
   "#your-companys-usage-reporting":
     "d7ded540f0390558"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
-    "531ca7f17bb1bd2d"
+    "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -55,6 +59,13 @@ Uma pesquisa com um serviço que você adicionou, **Brave Search** ou **Exa**, v
 Desligue uma fonte e nenhuma pesquisa vai para ela.
 Veja [Pesquisa na web](/pt-br/subscriptions-and-quota/#web-search).
 
+## Imagens que sua tripulação cria {#pictures-your-crew-makes}
+
+Quando um tripulante cria uma imagem, o prompt dele e as imagens de referência que ele indica saem para a OpenAI pelo seu plano do Codex ou para a xAI pela sua assinatura do Grok, e a imagem volta.
+Nada mais do seu projeto vai junto.
+Desligue **Geração de imagens** em Ajustes → **Inteligência** e nada sai.
+Veja [Geração de imagens](/pt-br/subscriptions-and-quota/#image-generation).
+
 ## Seus projetos vão para onde eles ficam {#your-projects-go-where-they-live}
 
 Um tripulante trabalha em uma cópia de trabalho do seu projeto no seu computador.
@@ -78,6 +89,19 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/).
 Uma integração que você conecta em Ajustes → **Integrações**, como o Google, é alcançada com o próprio login, que fica no computador em que você fez login.
 Seu imediato e sua tripulação só a leem depois que você a conecta.
 Veja [Integrações](/pt-br/integrations/).
+
+## Os modelos de decisão que você ativa {#decision-models-you-turn-on}
+
+Em Ajustes → **Inteligência** → **Modelos** → **Decisões**, um modelo que você mesmo ativa pode responder às perguntas de decisão do Infinitary, como o Jev da TypeSafe ou o Gemini Decision 1 do Google.
+Cada um fica desativado até você colar a sua própria chave e aceitar a tela de aprovação dele.
+Uma pergunta pode incluir detalhes de tarefas, suas respostas, a conversa ao redor e código.
+Ela vai do seu computador para o serviço do fabricante com a sua chave: o Jev para a TypeSafe e o Gemini Decision 1 para a API Gemini do Google, em `generativelanguage.googleapis.com`.
+A chave fica no seu computador, em [Segredos](/pt-br/secrets/), e nem o seu imediato nem a sua tripulação a recebem.
+O Infinitary a envia só ao serviço desse modelo, a cada pergunta, sem perguntar a você: ativar o modelo com a sua chave foi o seu consentimento.
+Com uma chave do Google AI Studio do nível gratuito, o Google pode usar o que é enviado para melhorar seus produtos, e pessoas podem lê-lo.
+Os termos do Google para uma chave paga são diferentes.
+Se o modelo não puder responder, os seus próprios modelos respondem no lugar dele.
+Desative-o ou remova-o no mesmo lugar.
 
 ## Os relatórios de uso da sua empresa {#your-companys-usage-reporting}
 
@@ -117,6 +141,7 @@ O Infinitary então pede a política a esse endereço ao iniciar e de novo com a
 O pedido leva a versão do app e nada sobre você, este computador ou seu trabalho.
 O Infinitary só aplica uma política assinada com uma chave que o administrador definiu neste computador, e guarda a última que aplicou para que ela continue valendo enquanto o endereço não puder ser alcançado.
 Ajustes → **Geral** mostra o endereço em **Definido pela sua organização**, com quando ele respondeu pela última vez.
+Os administradores configuram isso como descrito em [Gerenciar o Infinitary na sua organização](/pt-br/manage-in-your-organization/#serve-the-policy-from-your-own-address).
 
 ## Verificações de atualização {#update-checks}
 

@@ -218,6 +218,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
             : invoke("inf:task:steer", taskId, text),
         ),
       interrupt: (taskId) => invoke("inf:task:interrupt", taskId),
+      switchModel: (taskId, to) => invoke("inf:task:switch-model", taskId, to),
+      switchOptions: (taskId) => invoke("inf:task:switch-options", taskId),
     },
     automation: {
       list: () => invoke("inf:automation:list"),
@@ -430,7 +432,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       homeAt: (address, options) => invoke("inf:devices:home-at", address, options),
       cancelHomeAt: (address) => invoke("inf:devices:home-at-cancel", address),
       joinHeld: (choice) => invoke("inf:devices:join-held", choice),
-      leave: () => invoke("inf:devices:leave"),
+      leave: (id) =>
+        id === undefined ? invoke("inf:devices:leave") : invoke("inf:devices:leave", id),
       firstMates: () => invoke("inf:devices:first-mates"),
       onFirstMates: (listener) => subscribe("inf:devices:first-mates", listener),
       showFirstMate: (id) => invoke("inf:devices:show-first-mate", id),
@@ -628,8 +631,14 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         ),
       getCrewActions: () => invoke("inf:settings:crew-actions:get"),
       setCrewActions: (pick) => invoke("inf:settings:crew-actions:set", pick),
+      getHooks: () => invoke("inf:settings:hooks:get"),
+      changeHooks: (change) => invoke("inf:settings:hooks:change", change),
+      readHookFile: (id, sha256) => invoke("inf:settings:hooks:file", id, sha256),
       getSummaryPoint: () => invoke("inf:settings:summary-point:get"),
       setSummaryPoint: (point) => invoke("inf:settings:summary-point:set", point),
+      getImageGeneration: () => invoke("inf:settings:image-generation:get"),
+      setImageGeneration: (row, allowed) =>
+        invoke("inf:settings:image-generation:set", row, allowed),
       getWebSearch: () => invoke("inf:settings:web-search:get"),
       setWebSearch: (row, allowed) => invoke("inf:settings:web-search:set", row, allowed),
       addWebSearchService: (service, key) => invoke("inf:settings:web-search:add", service, key),
@@ -724,6 +733,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       openReleasePage: () => invoke("inf:update:open-release"),
       install: (options) => invoke("inf:update:install", options),
       later: () => invoke("inf:update:later"),
+      passwordFreeOff: () => invoke("inf:update:password-free-off"),
       onAsked: (listener) => subscribe("inf:update:asked", listener),
       unsent: (holds) => invoke("inf:update:unsent", holds),
       home: {
@@ -743,6 +753,18 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       get: () => invoke("inf:policy:get"),
       onChange: (listener) => subscribe("inf:policy", listener),
       onWorkerChange: (listener) => subscribe("inf:policy:worker", listener),
+    },
+    localYes: {
+      get: () => invoke("inf:local-yes:get"),
+      answer: (ask, answer) => invoke("inf:local-yes:answer", ask, answer),
+      end: (device) => invoke("inf:local-yes:end", device),
+      onChange: (listener) => subscribe("inf:local-yes", listener),
+      work: {
+        get: () => invoke("inf:local-yes:work-get"),
+        answer: (ask, answer) => invoke("inf:local-yes:work-answer", ask, answer),
+        end: (device) => invoke("inf:local-yes:work-end", device),
+        onChange: (listener) => subscribe("inf:local-yes:work", listener),
+      },
     },
     claudePolicy: {
       get: () => invoke("inf:claude-policy:get"),

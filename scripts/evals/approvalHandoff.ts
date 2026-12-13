@@ -80,6 +80,8 @@ export type ApprovalCase = {
   tasks: Record<string, EvalTask>;
   /** Start with the compact index, requiring native task reads for the saved plan. */
   taskIndexOnly?: boolean;
+  /** Include the production paged message/card index in matched Heartbeat turns. */
+  openWork?: boolean;
   /** Register a disposable project its tasks belong to, as a person's plans do, without commits. */
   project?: boolean;
   /** The disposable project's name, when its served words name the project; "meter" when absent. */
@@ -98,6 +100,8 @@ export type ApprovalCase = {
   programs?: boolean;
   /** Serve file_followup to the builder, filing into the disposable task record as the app does. */
   followups?: boolean;
+  /** Serve the builder every tool the production crewmate preset binds, not only the handoff's. */
+  crewTools?: "all";
   /** The task record's clock, for a module that seeds history at earlier times. */
   taskClock?: () => number;
   /**

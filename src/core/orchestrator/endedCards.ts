@@ -1,5 +1,5 @@
 import { type Card, compareStack, onStage, withoutMergeClosesLine } from "@shared/cards";
-import { ENDED_CLOSE, ENDED_CORNER, endedLineWords } from "@shared/endedCard";
+import { ENDED_CLOSE, ENDED_CORNER, endedLineWords, settledLineWords } from "@shared/endedCard";
 import { withoutPlanStepsPanel } from "@shared/planStepsInBody";
 import type { CardStore } from "../storage/cardStore";
 import type { StackOrder } from "./stackRanks";
@@ -57,20 +57,20 @@ export class EndedCards {
    * The card as its author ends it: kept, ended, when the stage shows it and
    * the captain has seen it in this lifecycle; undefined for one they never
    * saw or put aside, which leaves as before. Saved in the caller's write.
+   * A card the captain's reply settled (`settled`, #454) says so in its line.
    */
   end(
     shown: Card | undefined,
     by: "crewmate" | "firstmate",
     reason: string | undefined,
     at: number,
+    settled = false,
   ): Card | undefined {
     const why = reason?.trim();
+    const line = settled && why ? settledLineWords(why) : endedLineWords(by, why);
     const kept =
       shown?.seen && onStage(shown) && !shown.minimized
-        ? {
-            ...shown,
-            ended: { by, ...(why ? { reason: why } : {}), at, line: endedLineWords(by, why) },
-          }
+        ? { ...shown, ended: { by, ...(why ? { reason: why } : {}), at, line } }
         : undefined;
     if (shown) this.store.markEnded(shown.id, kept?.ended);
     return kept;

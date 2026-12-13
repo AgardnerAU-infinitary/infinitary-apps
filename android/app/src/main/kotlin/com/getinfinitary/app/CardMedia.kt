@@ -12,6 +12,7 @@ import android.view.TextureView
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewConfiguration
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -63,6 +64,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -161,7 +164,7 @@ internal fun ViewerHead(title: String, onDone: () -> Unit, done: String = PhoneM
  * turns, and Done, Back, Escape or a swipe down while fitted to close. Several pictures page with Previous and Next.
  */
 @Composable
-fun CardPictureViewer(presentation: JsonElement, assets: PhoneCardAssets, onClose: () -> Unit) {
+fun CardPictureViewer(presentation: JsonElement, assets: PhoneCardAssets, onClose: () -> Unit, title: String? = null) {
     val palette = LocalPalette.current
     val dark = LocalDark.current
     val pictures = presentation["pictures"].list
@@ -169,11 +172,13 @@ fun CardPictureViewer(presentation: JsonElement, assets: PhoneCardAssets, onClos
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
         SideEffect { window?.let { WindowCompat.getInsetsController(it, it.decorView).isAppearanceLightStatusBars = !dark } }
-        Column(Modifier.fillMaxSize().background(palette.background).safeDrawingPadding().then(escapeOrBackCloses(onClose)).testTag("card-picture-viewer")) {
+        // A dialog is a window of its own, which takes the app's tags as resource ids only when told again.
+        Column(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }.background(palette.background).safeDrawingPadding()
+            .then(escapeOrBackCloses(onClose)).testTag("card-picture-viewer")) {
             val picture = pictures.getOrNull(index)
             val source = picture["src"].text
             val drawing = source?.startsWith(PhoneCardAssets.DRAWING_PREFIX) == true
-            ViewerHead(if (drawing) PhoneMessages.`phoneMediaTitleDiagram`() else PhoneMessages.`phoneMediaTitlePicture`(), onClose)
+            ViewerHead(title ?: if (drawing) PhoneMessages.`phoneMediaTitleDiagram`() else PhoneMessages.`phoneMediaTitlePicture`(), onClose)
             if (source == null) return@Column
             val alt = picture["alt"].text.orEmpty()
             // A picture's own key, where its caller gives one, keeps its view, and so its zoom, when pages join before it.
@@ -232,14 +237,14 @@ data class CardMediaZoom(val width: Double, val height: Double, val drawing: Boo
 @Composable
 private fun PassiveCardMedia(source: String, alt: String, assets: PhoneCardAssets, zoom: CardMediaZoom?, close: () -> Unit, modifier: Modifier) {
     val background = LocalPalette.current.background
-    AndroidView(
+    key(WebRenderer.generation) { AndroidView(
         modifier = modifier,
         // A web view laid out to wrap its content sizes its page to that content, so a page's 100% height reads 0 and a
         // picture fitted to it draws nothing; this one fills the room Compose gives it.
         factory = { PassiveMediaView(it, assets, zoom).apply { layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT) } },
         update = { it.close = close; it.show(source, alt, css(background)) },
         onRelease = { it.release() },
-    )
+    ) }
 }
 
 private fun css(color: Color) = "rgb(${(color.red * 255).roundToInt()},${(color.green * 255).roundToInt()},${(color.blue * 255).roundToInt()})"
@@ -341,6 +346,11 @@ private class PassiveMediaView(context: Context, private val assets: PhoneCardAs
 
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = true
 
+        override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            view.post { WebRenderer.gone() }
+            return true
+        }
+
         override fun onScaleChanged(view: WebView, oldScale: Float, newScale: Float) {
             scale = newScale
             anchor?.let { (x, y) -> anchor = null; view.post { view.scrollBy(x, y) } }
@@ -375,7 +385,8 @@ fun CardRecordingSheet(presentation: JsonElement, assets: PhoneCardAssets, onClo
     }
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberBottomSheetState(SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)), containerColor = palette.background) {
         Column(
-            Modifier.fillMaxWidth().padding(bottom = PhoneTheme.space4).then(escapeOrBackCloses(onClose)).testTag("card-recording-sheet"),
+            Modifier.fillMaxWidth().semantics { testTagsAsResourceId = true }.padding(bottom = PhoneTheme.space4).then(escapeOrBackCloses(onClose))
+                .testTag("card-recording-sheet"),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(PhoneTheme.space3),
         ) {

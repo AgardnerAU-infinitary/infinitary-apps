@@ -29,7 +29,7 @@ export function crewmateToolDelegate(): Required<
     contributionNotes: false,
     requestedSpeed: () => "standard",
     providerSearch: () => true,
-    webSearchChoice: () => ({ choice: {}, models: {} }),
+    webSearchChoice: async () => ({ choice: {}, models: {} }),
     onWebSearchUsage: (input) => {
       calls.push({ callback: "onWebSearchUsage", input });
     },
@@ -37,8 +37,20 @@ export function crewmateToolDelegate(): Required<
       calls.push({ callback: "onWebSearchService", input: { service, query } });
       return { searched: true, sources: [] };
     },
+    onGenerateImage: async (input) => {
+      calls.push({ callback: "onGenerateImage", input });
+      return { text: "made" };
+    },
+    imageChoice: () => ({ choice: {} }),
+    onImageUsage: (input) => {
+      calls.push({ callback: "onImageUsage", input });
+    },
     onSpeed: (model, selection) => {
       calls.push({ callback: "onSpeed", input: { model, selection } });
+    },
+    actionGate: async (action) => {
+      calls.push({ callback: "actionGate", input: action });
+      return { run: true, step: "full", key: "action-gate" };
     },
     taskId: "task-1",
     cwd: "/nowhere",

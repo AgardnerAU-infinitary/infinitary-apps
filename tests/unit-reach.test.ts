@@ -386,6 +386,15 @@ describe("local direct unit reach", () => {
     expect(directUnitReach([owner, ...broke], broke, root)).toEqual([]);
   });
 
+  // The card actions split keeps the automatic decisions that the crew harness drives in reach.
+  it("selects the automatic decision tests for changes to their owner", () => {
+    const readers = ["src/core/orchestrator/cardActions.automatic.test.ts"];
+    expect(
+      directUnitReach(["src/core/orchestrator/cardDecisionActions.ts"], readers, root),
+    ).toEqual(readers);
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
   // docs/testing.md, "What a task branch requests": the owners the task service keeps behind its
   // own methods select the tests that drive them, which reach them only through that hub.
   it("keeps the task service's readers selected for the owners behind its methods", () => {
@@ -428,7 +437,9 @@ describe("local direct unit reach", () => {
       ],
       "src/core/connection/homeApp.ts": [
         "src/core/devices/computerUpdate.test.ts",
+        "src/core/devices/computerUpdateDownload.test.ts",
         "src/core/devices/computerUpdateLimit.test.ts",
+        "src/core/devices/computerUpdateTrial.test.ts",
         "src/core/devices/joinCommand.test.ts",
         "src/core/devices/packageConnectionUpdate.test.ts",
         "src/core/devices/packageKeptCopy.test.ts",
@@ -541,6 +552,38 @@ describe("local direct unit reach", () => {
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });
 
+  // docs/testing.md, "What a task branch requests": CardStore is a hub over TWO_HOP_IMPORTER_CAP,
+  // so its thread and evidence owners select the tests that drive their tables through it by their
+  // rows.
+  it.each([
+    [
+      "src/core/storage/cardThreadStore.ts",
+      [
+        "src/core/orchestrator/cardThreads.test.ts",
+        "src/core/orchestrator/firstmateAgent.turns.test.ts",
+        "src/core/storage/cardOriginalMessages.test.ts",
+        "src/core/storage/cardStore.test.ts",
+        "src/core/storage/cardThreadMigrations.test.ts",
+      ],
+    ],
+    [
+      "src/core/storage/cardEvidenceStore.ts",
+      [
+        "src/core/orchestrator/cardCaptainInput.test.ts",
+        "src/core/orchestrator/cardEvidence.quiet.test.ts",
+        "src/core/orchestrator/cardEvidence.test.ts",
+        "src/core/storage/cardStore.test.ts",
+      ],
+    ],
+  ])("keeps the readers of %s selected through cardStore.ts", (owner, readers) => {
+    expect(directUnitReach([owner], readers, root)).toEqual(readers);
+    const reach = selectLinuxReach([owner], root);
+    expect([...reach.run, ...reach.elsewhere.map(({ file }) => file)]).toEqual(
+      expect.arrayContaining(readers),
+    );
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
   // docs/testing.md, "What a task branch requests": most shell tests reach the shell's owners
   // only through tests/helpers/viewShell.ts or besideShell.ts and Shell, three hops away.
   it("keeps the shell tests selected for the shell's owners", () => {
@@ -593,15 +636,43 @@ describe("local direct unit reach", () => {
     expect(readers).toContain("src/core/core.boot.test.ts");
     const owners = [
       "src/core/accounts/homeAccountCards.ts",
+      "src/core/accounts/homeAccountUpkeep.ts",
       "src/core/browser/homeBrowsers.ts",
+      "src/core/computers/homeComputerPort.ts",
       "src/core/decisions/homeQuestions.ts",
+      "src/core/observe/homeObserve.ts",
       "src/core/personal/homeLaunchWatch.ts",
+      "src/core/placed/homeAutomaticPlacement.ts",
       "src/core/placed/homePlacedCrew.ts",
+      "src/core/runbooks/homeRunbooks.ts",
       "src/core/secrets/homeSecrets.ts",
       "src/core/sharing/homeSharing.ts",
+      "src/core/tailscale/homeTailscale.ts",
+      "src/core/tasks/homeWorkPresentation.ts",
+      "src/core/update/homeUpdateChecker.ts",
     ];
     for (const owner of owners) expect(directUnitReach([owner], readers, root)).toEqual(readers);
     const { run, elsewhere } = selectLinuxReach(owners, root);
+    expect([...run, ...elsewhere.map(({ file }) => file)]).toEqual(expect.arrayContaining(readers));
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
+  // docs/testing.md, "What a task branch requests": the work-mode update owner split out of
+  // src/core/helper/run.ts keeps its update, restart and package tests selected through run.ts.
+  it("keeps the work-mode update tests selected for runUpdates.ts", () => {
+    const readers = [
+      "src/core/devices/computerRestart.test.ts",
+      "src/core/devices/computerUpdate.test.ts",
+      "src/core/devices/computerUpdateDownload.test.ts",
+      "src/core/devices/computerUpdateLimit.test.ts",
+      "src/core/devices/computerUpdateTrial.test.ts",
+      "src/core/devices/packageConnectionUpdate.test.ts",
+      "src/core/devices/packageKeptCopy.test.ts",
+      "src/core/devices/packageWorkerUpdate.test.ts",
+    ];
+    const owner = "src/core/helper/runUpdates.ts";
+    expect(directUnitReach([owner], readers, root)).toEqual(readers);
+    const { run, elsewhere } = selectLinuxReach([owner], root);
     expect([...run, ...elsewhere.map(({ file }) => file)]).toEqual(expect.arrayContaining(readers));
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });

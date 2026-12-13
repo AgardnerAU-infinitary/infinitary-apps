@@ -7,6 +7,7 @@ import type { Spelling } from "@shared/codeNames";
 import {
   type DecisionsView,
   decisionsViewBeforeChecks,
+  decisionsViewBeforeGemini,
   decisionsViewBeforeProviders,
 } from "@shared/decisions";
 import { type DeviceAbilities, narrowedKind } from "@shared/deviceAbilities";
@@ -69,6 +70,8 @@ export const DEVICE_ADDS_BY_ADDRESS = contractChange("device-adds-by-address");
 export const COMPUTER_UPDATING = contractChange("computer-updating");
 /** A computer the home follows the restart of reads restarting (`computer-restarting.md`). */
 export const COMPUTER_RESTARTING = contractChange("computer-restarting");
+/** Only views listing this change can read `homeWork` on the strict device list. */
+export const HOME_MOVE_WORK = contractChange("home-move-work");
 /** A device's own name beside the name the person chose for it (`device-saved-names.md`). */
 export const DEVICE_SAVED_NAMES = contractChange("device-saved-names");
 /** Built-in Tailscale device support (`computer-tailnet.md`). */
@@ -92,11 +95,13 @@ export const MCP_OWN_APPS = contractChange("mcp-own-app");
 
 /** A computer that runs work saves its own crew's work before its update (`work-update-saving.md`). */
 export const WORK_UPDATE_SAVING = contractChange("work-update-saving");
+/** A computer's save before its update answers past closed conversations it let go of (`work-update-save-past-let-go.md`). */
+export const WORK_UPDATE_SAVE_PAST_LET_GO = contractChange("work-update-save-past-let-go");
 /** A Linux computer on its system package says so, and the device list carries it (`system-package-hello.md`). */
 export const SYSTEM_PACKAGE_HELLO = contractChange("system-package-hello");
 /** A computer's package install order, and its line by hand, on the device list (`package-install-order.md`). */
 export const PACKAGE_INSTALL_ORDER = contractChange("package-install-order");
-/** A computer's update its save's limit let go, with Update now (`update-save-limit.md`). */
+/** A computer's update its save's limit let go, from an older home (`update-save-limit.md`). */
 export const UPDATE_LET_GO_CHANGE = contractChange("update-save-limit");
 /** A device's fields an older view's strict device list cannot read, by their names in its unread list. */
 export const PACKAGE_KEPT_COPY = contractChange(PACKAGE_KEPT_COPY_CHANGE);
@@ -109,6 +114,15 @@ export const PACKAGE_KEPT_COPY = contractChange(PACKAGE_KEPT_COPY_CHANGE);
 export const ANDROID_SYSTEM = contractChange("android-system");
 const ANDROID_UNREAD = "androidSystem";
 
+/**
+ * A switch the organization's policy keeps closed reads fixed for `policy`
+ * (`remote-allow-list.md`). An older view's strict device list cannot read
+ * that reason, so `unreadLook` names it and the switch reaches it off with no
+ * reason, as one the captain turned off.
+ */
+export const REMOTE_ALLOW_LIST = contractChange("remote-allow-list");
+const POLICY_FIXED_UNREAD = "abilityFixedPolicy";
+
 const DEVICE_FIELDS = [
   "keepsOwnCopy",
   "updateWork",
@@ -120,6 +134,7 @@ const DEVICE_FIELDS = [
   "packageLineUbuntu",
   "updateLetGo",
   "ownName",
+  "homeWork",
   "tailscaleCaller",
   "abilities",
   "phoneTailscale",
@@ -356,7 +371,8 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
         ...fields,
         ...asked,
       ]);
-      return unread.includes(ANDROID_UNREAD) ? androidAsIos(kept) : kept;
+      const told = unread.includes(POLICY_FIXED_UNREAD) ? withoutPolicyReason(kept) : kept;
+      return unread.includes(ANDROID_UNREAD) ? androidAsIos(told) : told;
     };
     return Array.isArray(value) ? value.map(drop) : drop(value);
   }
@@ -398,6 +414,18 @@ function panelsWithoutSettingsRead(value: object): unknown {
   };
 }
 
+function withoutPolicyReason(device: unknown): unknown {
+  if (!device || typeof device !== "object" || !("abilities" in device)) return device;
+  const { abilities } = device as { abilities?: DeviceAbilities };
+  if (!abilities) return device;
+  const plain = (one: DeviceAbilities["control"]) =>
+    one.fixed === "policy" ? { on: one.on } : one;
+  return {
+    ...device,
+    abilities: { control: plain(abilities.control), work: plain(abilities.work) },
+  };
+}
+
 function androidAsIos(device: unknown): unknown {
   if (!device || typeof device !== "object") return device;
   return (device as { system?: unknown }).system === "android"
@@ -425,7 +453,9 @@ function withNarrowedKind(device: unknown): unknown {
 function devicesRead(channel: string, unread: readonly string[]): boolean {
   return (
     channel.startsWith("inf:devices") &&
-    (unread.includes(ANDROID_UNREAD) || DEVICE_FIELDS.some((field) => unread.includes(field)))
+    (unread.includes(ANDROID_UNREAD) ||
+      unread.includes(POLICY_FIXED_UNREAD) ||
+      DEVICE_FIELDS.some((field) => unread.includes(field)))
   );
 }
 
@@ -706,6 +736,8 @@ function lookPushFor(entry: JournalEntry, spelling: Spelling, unread: readonly s
 export const DECISION_PROVIDERS = contractChange("decision-providers");
 /** A provider's decision model asked one test question on a pick (`decision-checks.md`). */
 export const DECISION_CHECKS = contractChange("decision-checks");
+/** A Gemini decision model beside Jev (`gemini-decision-model.md`). */
+export const DECISION_GEMINI = contractChange("gemini-decision-model");
 /** The answers that carry the Decisions view, which an older view reads strictly. */
 const DECISIONS_CHANNELS = new Set([
   "inf:settings:decisions",
@@ -721,7 +753,11 @@ export function decisionsFor(
   value: unknown,
   changes: readonly string[] | null | undefined,
 ): unknown {
-  if (listsChange(changes, DECISION_CHECKS) || !DECISIONS_CHANNELS.has(channel)) return value;
-  const checked = decisionsViewBeforeChecks(value as DecisionsView);
+  if (!DECISIONS_CHANNELS.has(channel)) return value;
+  const known = listsChange(changes, DECISION_GEMINI)
+    ? (value as DecisionsView)
+    : decisionsViewBeforeGemini(value as DecisionsView);
+  if (listsChange(changes, DECISION_CHECKS)) return known;
+  const checked = decisionsViewBeforeChecks(known);
   return listsChange(changes, DECISION_PROVIDERS) ? checked : decisionsViewBeforeProviders(checked);
 }

@@ -47,6 +47,7 @@ export const DECISION_USE_IDS = [
   "saved-reset",
   "tags",
   "inside-job",
+  "action-review",
 ] as const;
 export type DecisionUseId = (typeof DECISION_USE_IDS)[number];
 
@@ -171,6 +172,20 @@ export const DECISION_USES: readonly DecisionUse[] = [
         englishOf(said("settingsDecisionUseInsideJobCost")),
       ],
     },
+  },
+  {
+    id: "action-review",
+    // The window shows the catalog's words in the person's language (DecisionsGroup).
+    name: englishOf(said("settingsDecisionUseActionReviewName")),
+    reads: englishOf(said("settingsDecisionUseActionReviewReads")),
+    // It asks only under Automatic review, which the person or their
+    // administrator chose, and that mode means this review: off, every call
+    // it would read is blocked (docs/action-gate.md, "The reviewer").
+    kind: "default-on",
+    // It is asked on the picked answerer like every use, so a Jev or
+    // OpenRouter answerer reviews only once its current screen, which names
+    // task details, replies, conversation and code, was approved.
+    approval: DECISION_APPROVAL_VERSION,
   },
 ];
 

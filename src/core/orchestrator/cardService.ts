@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { appDeclineOf, withAppDecline } from "@shared/cardDecline";
 import {
+  ANSWER_DONE_ACTION_ID,
   ANSWER_DONE_LABEL,
   cardCornerOf,
   NOTE_DONE_ACTION_ID,
@@ -404,14 +405,15 @@ export class CardService {
     by: "captain" | "firstmate" | "crewmate" | "host" = "captain",
     evidence?: CardInteractionEvidence,
     alongside?: () => void,
-    ends?: { by: "crewmate" | "firstmate" },
+    ends?: { by: "crewmate" | "firstmate"; settled?: { reason: string } },
   ): boolean {
     // The row and the action it records commit together, before the stack
     // moves: a choice that could not be kept is never shown as made. What
     // the choice grants (`alongside`: a merge approval, FI3-304) commits in
     // the same transaction. A card its author's mark resolves (`ends`, a
-    // crewmate's sign-off) stays in front of a captain who had seen it,
-    // ended, with one Close, as `close` keeps one (INF-3071).
+    // crewmate's sign-off, or a settles mark, #454) stays in front of a
+    // captain who had seen it, ended, with one Close, as `close` keeps one
+    // (INF-3071).
     let observation: string | undefined;
     const shown = ends ? this.snapshot().find((entry) => entry.id === card.id) : undefined;
     let kept: Card | undefined;
@@ -428,7 +430,10 @@ export class CardService {
       observation = this.evidence.noteAction(card, action, { closes: true, answers, by, evidence });
       alongside?.();
       if (by === "captain") this.host.captainResponded?.(card, "choice", action);
-      if (ends) kept = this.ended.end(shown, ends.by, undefined, this.host.now());
+      if (ends) {
+        const reason = ends.settled?.reason;
+        kept = this.ended.end(shown, ends.by, reason, this.host.now(), ends.settled !== undefined);
+      }
     });
     this.drop(card.id);
     if (ends) this.ended.hold(card.id, kept);
@@ -493,7 +498,7 @@ export class CardService {
     if (!card) return false;
     if (this.cards.has(card.id)) this.readNote(card, ANSWER_DONE_LABEL, submission, false);
     this.host.captainResponded?.(card, "close");
-    return this.resolutions.record(card, "answer-done", "captain");
+    return this.resolutions.record(card, ANSWER_DONE_ACTION_ID, "captain");
   }
 
   /** The shown task-less question a decision row waits on, for the record's Decline (INF-3108). */
@@ -1113,6 +1118,24 @@ export class CardService {
 
   setDirectionRetention(...args: Parameters<CardResolutions["setDirectionRetention"]>): void {
     this.resolutions.setDirectionRetention(...args);
+  }
+
+  private keepReachOf:
+    | ((cardId: string, actionId: string) => string | null | undefined)
+    | undefined;
+
+  /** The correction offers' owner answers which reach a Keep click on its card saves at. */
+  setKeepReach(reachOf?: (cardId: string, actionId: string) => string | null | undefined): void {
+    this.keepReachOf = reachOf;
+  }
+
+  /**
+   * The reach a click on an open correction offer card lets a saved direction
+   * cite as heard: the pressed Keep's, null for any other click, undefined
+   * for a card no open offer holds.
+   */
+  keepReach(cardId: string, actionId: string): string | null | undefined {
+    return this.keepReachOf?.(cardId, actionId);
   }
 
   refreshRequiredActionWaiters(taskId: string): void {

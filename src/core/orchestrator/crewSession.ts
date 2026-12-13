@@ -38,6 +38,7 @@ import {
   type ThinkingLevel,
 } from "../session/session";
 import { type BoundTool, bindTools, type CrewmateToolDelegate } from "../session/tools";
+import { approvalOwner, type MergeIssuer, mergeApprover } from "./mergeIssuerWords";
 
 export { type CrewmateComputers, type CrewmateProcedureFacts, crewmateProcedureFor };
 
@@ -55,6 +56,8 @@ export type CrewmateSpec = CrewmateToolDelegate & {
   runbookText?: string;
   /** The crew's approval mode where it runs as it opens, which its instructions name (docs/managed-policy.md, "Approval modes"). */
   approvalMode?: ApprovalMode;
+  /** The person's turned-on hooks for this task, run at its gate (docs/hooks.md). */
+  hooks?: import("../session/session").SessionSpec["hooks"];
   source?: SelfSourceFacts;
   taskId: string;
   /** The machine it runs on (D-11): "local", or the computer that runs work its task names. */
@@ -127,6 +130,12 @@ export type CrewmateSpec = CrewmateToolDelegate & {
    * the provider's own search as the catalog names it.
    */
   search?: CrewSearch | null;
+  /**
+   * It is served `generate_image` and its line (docs/image-generation.md):
+   * set only while the Image generation switch is on and its computer has a
+   * Codex account that may make pictures when the session opens.
+   */
+  images?: true;
   /** What its shell carries: its task's commands (docs/axi-commands.md). */
   shell?: TaskShell;
   /**
@@ -239,7 +248,14 @@ export type CrewmateRestart =
    * `head` is the version the captain approved, when one approval stands;
    * `at` tells one repair from another on the same conversation.
    */
-  | { from: string; changed: "repair"; level: "normal" | "builder"; head?: string; at: number }
+  | {
+      from: string;
+      changed: "repair";
+      issuer?: MergeIssuer;
+      level: "normal" | "builder";
+      head?: string;
+      at: number;
+    }
   | { from: string; changed: "moved"; to: string }
   /**
    * The task moved to another computer (docs/helper.md, "Moving a started
@@ -291,7 +307,7 @@ export function crewmateRestartText(input: {
           ? "the provider refused your earlier conversation's requests the same way several times in a row, so the first mate restarted you in a new one."
           : restart.changed === "repair"
             ? // i18n-exempt: served to the crewmate, never shown to a person
-              "the captain approved your change, and while it waited to merge your earlier conversation ended. Something now needs the approved change repaired, so you continue in a new conversation that repairs it."
+              `${mergeApprover(restart.issuer)} approved your change, and while it waited to merge your earlier conversation ended. Something now needs the approved change repaired, so you continue in a new conversation that repairs it.`
             : restart.changed === "crashed"
               ? // i18n-exempt: served to the crewmate, never shown to a person
                 "the app stopped unexpectedly twice in a row while your earlier conversation's turn ran, so the first mate restarted you in a new one. That turn may have started what brought it down, such as a build or test that used up the computer's memory: check what it ran before you run it again."
@@ -307,7 +323,7 @@ export function crewmateRestartText(input: {
   return [
     `Your conversation has restarted: ${why} Your earlier conversation is not in this one.`,
     `You are continuing your task, not starting it. What you committed and changed is in your working copy, and your reports, your last card and your brief are on your task's record: read it with ${appTool("tasks")} (key ${input.taskKey}) before you act, and do not redo work it shows done.${input.earlier ? ` If you need more, the transcript of your earlier conversation is saved at ${input.earlier}; read only the parts you need.` : ""}`,
-    ...(restart.changed === "repair" ? [repairRules(restart.head)] : []),
+    ...(restart.changed === "repair" ? [repairRules(restart.head, restart.issuer)] : []),
     ...(input.brief
       ? [
           input.reviewRest
@@ -324,11 +340,11 @@ export function crewmateRestartText(input: {
  * part 2): the version the captain approved, where the change's saved story
  * is, and the rules that keep or end that approval.
  */
-function repairRules(head: string | undefined): string {
+function repairRules(head: string | undefined, issuer: MergeIssuer | undefined): string {
   // i18n-exempt: served to the crewmate, never shown to a person
   return [
-    `The captain's merge approval ${head ? `covers version ${head}` : "covers the version your task's record names"}, and the change's story is saved on your task's record as it was approved: keep its title and What changed unless the repair changes the work.`,
-    `Repair only what the message below asks: bring the branch up to date, fix what failed, or answer what the host reports. Never redo the approved work. When you push a new version, declare it with ${appTool("check_change")} conflictRepair from the approved version (or the last accepted repair): impact none keeps the captain's approval, and the app merges once checks pass, with no new merge card; changed-work ends the approval and you put up a new merge card for the captain; unknown holds the merge until an independent crewmate assesses it. Compare behavior, never only the files or the line count.`,
+    `${approvalOwner(issuer, true)} merge approval ${head ? `covers version ${head}` : "covers the version your task's record names"}, and the change's story is saved on your task's record as it was approved: keep its title and What changed unless the repair changes the work.`,
+    `Repair only what the message below asks: bring the branch up to date, fix what failed, or answer what the host reports. Never redo the approved work. When you push a new version, declare it with ${appTool("check_change")} conflictRepair from the approved version (or the last accepted repair): impact none keeps ${approvalOwner(issuer)} approval, and the app merges once checks pass, with no new merge card; changed-work ends the approval and you put up a new merge card under the task's current policy; unknown holds the merge until an independent crewmate assesses it. Compare behavior, never only the files or the line count.`,
     "Once the version waits to merge again, this conversation ends; the captain's words bring back the conversation that built the change.",
   ].join("\n\n");
 }
@@ -338,6 +354,11 @@ function crewmateLanguage(): CrewmateLanguage {
   const headings = captainCompletionHeadings();
   return { name: captainLanguageFact(), ...(headings ? { headings } : {}) };
 }
+
+/** The one line a crewmate served `generate_image` reads (docs/image-generation.md). */
+// i18n-exempt: served to a crewmate model
+export const CREWMATE_PICTURES_LINE =
+  "You can make pictures with your `generate_image` tool, through the person's Codex plan or Grok subscription and counted on its allowance: use it when your work needs a picture, and look at each one before you use it.";
 
 export function crewmateSessionSpec(
   paths: AppPaths,
@@ -362,10 +383,13 @@ function servedCrewmateSpec(
   // the commands it holds; the words mode names them in each description.
   // The routed `web_search` is bound only where its words name it, so the
   // tool and the words a session is served always agree (docs/web-search.md).
+  // `generate_image` likewise, only where its line is served (docs/image-generation.md).
   const { onWebSearch: _routed, ...unrouted } = spec;
+  const { onGenerateImage: _pictures, ...searched } =
+    spec.search?.tool === ROUTED_SEARCH.tool ? spec : unrouted;
   const bound = bindTools(
     crewmateToolsFor(),
-    spec.search?.tool === ROUTED_SEARCH.tool ? spec : unrouted,
+    spec.images ? { ...searched, onGenerateImage: spec.onGenerateImage } : searched,
   );
   const served = spec.openReads ? spec.openReads.serve(bound) : bound;
   // An answer too long to read whole goes to a file beside the crewmate's
@@ -431,6 +455,7 @@ function servedCrewmateSpec(
       spec.fenced ? undefined : spec.approvalMode,
     ) +
     (commandsNote ? `\n\n${commandsNote}` : "") +
+    (spec.images && spec.onGenerateImage ? `\n\n${CREWMATE_PICTURES_LINE}` : "") +
     (spec.machineId === LOCAL_MACHINE_ID
       ? `\n${sourceContext(spec.source, spec.source && sourceIdentity(spec.source))}`
       : "\nThe executing computer supplies its own Infinitary source facts separately. If absent, its source is unknown; never reuse a path from another computer.");
@@ -465,6 +490,8 @@ function servedCrewmateSpec(
     ...(spec.load ? { load: true } : {}),
     ...(spec.stops ? { stops: true } : {}),
     callbacks: spec,
+    ...(spec.actionGate ? { actionGate: spec.actionGate } : {}),
+    ...(spec.hooks ? { hooks: spec.hooks } : {}),
     shape: {
       turns: "rolling",
       record: {

@@ -3,7 +3,7 @@ source:
   start:
     "97a4321c6dc93ec5"
   "#a-tasks-own-browser":
-    "3eddf9eae476bf9b"
+    "d4cc7135831250fe"
   "#how-it-finds-pages":
     "07592330cd06580f"
   "#watch-it-work":
@@ -63,7 +63,8 @@ A un sitio que pide una llave de acceso se le dice que no hay ninguna, así que 
 Cuando una página necesita un inicio de sesión, un código o un pago, el tripulante te pregunta ([más abajo](#when-a-page-needs-you)).
 
 El navegador se detiene cuando el tripulante lo cierra, cuando presionas **Detener el navegador**, cuando se cierra su tarea, tras 30 minutos sin uso mientras nadie lo mira, o cuando se cierra Infinitary.
-Una computadora ejecuta como máximo cuatro navegadores de tareas a la vez.
+Cada computadora ejecuta a la vez tantos navegadores de tareas como permite su memoria: uno por cada 4 GB, como máximo uno por procesador y nunca más de 16.
+Una computadora de 16 GB ejecuta cuatro y una de 8 GB, dos.
 
 ## Cómo encuentra páginas {#how-it-finds-pages}
 

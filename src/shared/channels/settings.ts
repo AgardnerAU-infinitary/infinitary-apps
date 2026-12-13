@@ -3,6 +3,8 @@ import { approvalModeSchema, crewActionsViewSchema } from "../approvalMode";
 import { claudeCrewModeSchema } from "../claudeCrewMode";
 import { appCostLimitViewSchema, costLimitSchema } from "../costLimit";
 import { dictationSettingsSchema } from "../dictation";
+import { hookFileTextSchema, hooksChangeSchema, hooksViewSchema } from "../hooks";
+import { imageGenerationRowSchema, imageGenerationViewSchema } from "../imageGeneration";
 import { managedPolicySchema } from "../managedPolicy";
 import { workedOwnThemeSchema } from "../ownColorThemes";
 import {
@@ -352,6 +354,33 @@ export const settingsChannels = {
     request: z.tuple([approvalModeSchema]),
     response: crewActionsViewSchema,
   },
+  /**
+   * Settings, General's Hooks row (docs/hooks.md): the switch, every hook
+   * found with its state, and the hooks written in Settings.
+   */
+  "inf:settings:hooks:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: hooksViewSchema,
+  },
+  /** A file a listed hook names, by the hook's id and the file's fingerprint, for the person to read. */
+  "inf:settings:hooks:file": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(128), z.string().regex(/^[0-9a-f]{64}$/)]),
+    response: hookFileTextSchema,
+  },
+  /** The person's change to the Hooks row, answered with the row as it stands after; a refused one says why. */
+  "inf:settings:hooks:change": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([hooksChangeSchema]),
+    response: hooksViewSchema,
+  },
   "inf:settings:summary-point:get": {
     effect: "read",
     surface: "core",
@@ -380,6 +409,21 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([webSearchRowSchema, z.boolean()]),
     response: webSearchViewSchema,
+  },
+  /** The Image generation list (docs/image-generation.md): its rows and their switches. */
+  "inf:settings:image-generation:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: imageGenerationViewSchema,
+  },
+  "inf:settings:image-generation:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([imageGenerationRowSchema, z.boolean()]),
+    response: imageGenerationViewSchema,
   },
   /**
    * Adds a search service with the person's key, kept in Secrets and never

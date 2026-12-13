@@ -25,32 +25,25 @@ describe("a computer that runs work tells its home its policy", () => {
       disableRemoteAccess: false,
     });
 
+    writeFileSync(join(policyDir, "managed-policy.json"), '{"disableBrowser": false}');
+    await expect.poll(heard, { timeout: 5_000 }).toEqual(NO_POLICY);
     mkdirSync(join(policyDir, "managed-policy.d"));
     writeFileSync(
-      join(policyDir, "managed-policy.d", "20-remote.json"),
-      '{"disableRemoteAccess": true}',
+      join(policyDir, "managed-policy.d", "20-browser.json"),
+      '{"disableBrowser": true}',
     );
-    await expect.poll(heard, { timeout: 5_000 }).toEqual({
-      ...NO_POLICY,
-      disableBrowser: true,
-      disableRemoteAccess: true,
-    });
-
-    // Back on, without a restart on either side.
-    writeFileSync(join(policyDir, "managed-policy.json"), '{"disableBrowser": false}');
-    await expect.poll(heard, { timeout: 5_000 }).toEqual({
-      ...NO_POLICY,
-      disableBrowser: false,
-      disableRemoteAccess: true,
-    });
+    await expect.poll(heard, { timeout: 5_000 }).toEqual({ ...NO_POLICY, disableBrowser: true });
 
     // A home that restarted heard nothing yet; the computer says it whole on reaching it again.
     await world.restartHome();
     expect(world.policies().of(world.deviceId)).toBeNull();
-    await expect.poll(heard, { timeout: 5_000 }).toEqual({
-      ...NO_POLICY,
-      disableBrowser: false,
-      disableRemoteAccess: true,
-    });
-  });
+    await expect.poll(heard, { timeout: 5_000 }).toEqual({ ...NO_POLICY, disableBrowser: true });
+
+    writeFileSync(
+      join(policyDir, "managed-policy.d", "20-remote.json"),
+      '{"disableRemoteAccess": true}',
+    );
+    await expect.poll(() => world.work.inReach(world.deviceId), { timeout: 5_000 }).toBe(false);
+    expect(heard()).toEqual({ ...NO_POLICY, disableBrowser: true });
+  }, 20_000);
 });

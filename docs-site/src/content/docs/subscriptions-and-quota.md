@@ -64,12 +64,10 @@ Anthropic's terms don't allow sharing a sign-in, and its plan limits assume ordi
 
 ## Your Google AI plan through Antigravity
 
-Infinitary has turned Antigravity off for now; it is coming back soon.
-Until then, the **Antigravity** chip under **Add account** and on the first screen is greyed out with **coming soon**, and nothing runs on your Google AI plan.
-If you connected Antigravity, a card asks you to connect another subscription, and its **Open settings** button opens **Intelligence** in Settings.
-Your first mate and crew move to your other subscriptions; a task that was running on Antigravity cannot pick up where it left off, so the first mate starts a new crewmate for it.
-Your Antigravity sign-in stays saved, so when Antigravity comes back it works as you left it.
-The rest of this section describes Antigravity as it works when it is on.
+Antigravity runs your crewmates only, never your first mate.
+Infinitary runs Antigravity CLI as Google ships it and hands each crewmate a whole task, the use Google's terms and [Google's reply on the Antigravity CLI issue tracker](https://github.com/google-antigravity/antigravity-cli/issues/2065) allow.
+Its chip sits with the subscriptions marked **crew only**, and your first mate runs on another subscription.
+If your first mate was on an Antigravity model, Infinitary moves it to the automatic pick among your other subscriptions when it next starts, and a card names the new model; with no other subscription connected, the first screen asks you to connect one.
 
 If Google's Antigravity CLI (`agy`) is installed on your computer, **Add account** also offers **Antigravity**, so your crewmates can work on the Gemini models in your Google AI plan.
 Infinitary runs Antigravity CLI, which Google installs separately from its Antigravity app and IDE.
@@ -78,21 +76,17 @@ On a Mac with the Antigravity app or IDE but no Antigravity CLI, resting on the 
 
 A paired computer that runs work can also use its own Antigravity installation and Google sign-in.
 Choose **Antigravity** under that computer’s **Add account** controls after updating both computers.
-Open the Google link at the home and paste the code back in Settings to sign that account into its own folder on the work computer.
-To switch the work computer's Google account, choose **Sign in with another Google account** in its account's menu there; it signs into that account's own folder and leaves that computer's terminal Antigravity as it is.
-Your first mate can run on it too: pick a Gemini model under **First mate model**.
-While it runs on Antigravity, your first mate does not read Gmail, Calendar or other Google content itself, because Antigravity keeps its own copy of the conversation, which **Delete Google content** cannot reach; your crewmates still read it.
-Before you sign in, Infinitary shows what Google's terms say: they let another app run Antigravity unchanged, and if Google decides a use breaks its terms, it can suspend your Antigravity access, which you can appeal.
-Antigravity's own Google sign-in signs each account into its own folder inside Infinitary, separate from the Antigravity sign-in your terminal uses, so Infinitary never sees your password or tokens.
-You can connect more than one Antigravity account—each must be your own Google AI plan—and each row shows your plan tier and the name you give it, never your Google address.
-Only one Antigravity account is active at a time on each computer, and Infinitary never rotates between accounts by itself.
-Once a computer has two or more, **Intelligence** in Settings draws them as one group marked **one at a time**, with a lit dot beside the account in use and **not active** on the others.
-To switch, press another account's dot or choose **Make active** in its menu and confirm, or click the switch card when the active account runs out.
-Existing Antigravity accounts keep using your terminal's sign-in until you sign in once more on the card Infinitary raises.
-Infinitary asks Antigravity which Gemini models your active plan offers when it starts, every few hours and when you open **Intelligence** in Settings, without sending a message, so a model Google adds to your active plan shows up on its own; other Antigravity rows check when you choose **Check for new models** in their menu.
+Before you sign in, Infinitary shows what Google's terms say: they let another app run Antigravity unchanged, only your crewmates run on it, and if Google decides a use breaks its terms, it can suspend your Antigravity access, which you can appeal.
+When a crewmate's work comes back with a provider's refusal, such as that suspension, your first mate moves the task to another provider and holds that account, so no new crew work starts there and crew work already on it waits; a card quotes the provider's words, and **Resume crew work there** on it ends the hold. The account your first mate itself runs on is never held this way.
+Infinitary uses the Google account Antigravity CLI is signed in to on each computer and saves no sign-in of its own, so it never sees your password or tokens.
+If Antigravity CLI is not signed in yet, **Sign in with Google** starts its own sign-in: open the Google link and paste the code back in Settings, at the home for a computer that runs work.
+Each computer connects one Antigravity account, which must be your own Google AI plan, and its row shows your plan tier and the name you give it, never your Google address.
+To use another Google account, sign Antigravity CLI in to that account on the computer; Infinitary follows it.
+Stop any Antigravity work on that computer first, since a running Antigravity CLI can write the earlier account back.
+If you had connected more than one Antigravity account on a computer, Infinitary keeps the active one, removes the others, deletes the Antigravity sign-ins it had saved, and a card says so.
+Infinitary asks Antigravity which Gemini models your plan offers when it starts, every few hours and when you open **Intelligence** in Settings, without sending a message, so a model Google adds to your plan shows up on its own.
 Antigravity's Orchestrator models are left out because they work only inside Antigravity.
-To use another Google account on an existing row, choose **Sign in with another Google account** in the account's menu; it signs into that row's own folder and leaves your terminal's Antigravity untouched.
-The active account's allowance is read every five minutes while your crew or first mate works on it; other Antigravity accounts are read only when you open **Intelligence** or press **Refresh**, and once when the active account runs out so the switch card can name one with room.
+Its allowance is read every five minutes while your crew works on it, and when you open **Intelligence** or press **Refresh**.
 
 ## Read your plan's allowance
 
@@ -162,6 +156,7 @@ Its settings come first, each with a switch that shows whether it is on; picking
 - **Paused** stops all work on this account while its switch is on.
 - **Use on** sets which projects may use this account: **All projects**, the default, or **Selected projects**, ticked in a list that opens under the row.
   A limited account shows how many, such as **2 projects**.
+  Search by a project's name or key, or use **Select all shown**.
 - **Disconnect** removes the account from Infinitary.
 
 A project's work uses only accounts set to **All projects** or that list it, on this computer and on your other computers.
@@ -354,6 +349,23 @@ Infinitary keeps the key in [Secrets](/secrets/) and sends it only to that servi
 The service then shows in the list after your plans and before Exa Free, with its own switch.
 If the service refuses your key, its row says so: remove the service, then add it again with a working key.
 To remove a service, choose **Remove** on its row, then **Remove service**; Infinitary forgets its key.
+
+## Image generation
+
+Under **Intelligence**, after **Web search**, **Image generation** lists what your crew may make pictures with, each with a switch.
+
+- **Codex** makes pictures with OpenAI's image model through your Codex plan and counts on its allowance; the crewmate's prompt and the pictures it names go to OpenAI. It shows while a Codex subscription on a paid plan is connected, on this computer or on one that runs your work.
+- **Grok** makes pictures with xAI's Grok Imagine through your Grok subscription and counts on its allowance; the crewmate's prompt and the pictures it names go to xAI. It shows while a Grok subscription is connected, on this computer or on one that runs your work; a Grok API key never makes pictures.
+
+Each starts on.
+A crewmate makes a picture when its work needs one, such as an icon, a sprite or an illustration, and saves it as a new PNG or JPEG in its working copy or task folder, never over a file.
+It looks at each picture before it uses it.
+Your crew tries Codex first, then Grok. Grok makes only JPEG pictures with no transparent background, so a PNG or a transparent picture comes from Codex alone.
+A crewmate working on another of your computers makes its pictures there, with the subscriptions connected on that computer.
+Codex Free plans make no pictures, and once a plan's allowance is spent your crew makes none on it unless **Keep going on credits** is on for that account.
+Your crew makes Grok pictures only while the Grok meter shows shared credits left.
+Turn a switch off and your crew makes no pictures with it.
+Tab reaches each switch, and Space turns it on or off.
 
 ## Long conversations
 

@@ -6,18 +6,22 @@ source:
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
     "656d04118487165f"
+  "#pictures-your-crew-makes":
+    "1927d8d00f5b0645"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
     "e58b76ef31690fec"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
+  "#decision-models-you-turn-on":
+    "5207ca13856898d0"
   "#your-companys-usage-reporting":
     "d7ded540f0390558"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
-    "531ca7f17bb1bd2d"
+    "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -55,6 +59,13 @@ Codex や Claude での検索は、プランを通じて OpenAI や Anthropic �
 ソースをオフにすると、そこへ検索が送られることはありません。
 [ウェブ検索](/ja/subscriptions-and-quota/#web-search)を参照してください。
 
+## 乗組員が作る画像 {#pictures-your-crew-makes}
+
+乗組員が画像を作るとき、そのプロンプトと指定した参照画像が Codex のプランを通じて OpenAI に、または Grok のサブスクリプションを通じて xAI に送られ、画像が返ってきます。
+プロジェクトのほかのものは一緒に送られません。
+設定 → **インテリジェンス** で **画像生成** をオフにすると、何も送られません。
+[画像生成](/ja/subscriptions-and-quota/#image-generation)を参照してください。
+
 ## プロジェクトは保管先へ送られる {#your-projects-go-where-they-live}
 
 乗組員は、コンピューター上にあるプロジェクトの作業コピーで作業します。
@@ -78,6 +89,19 @@ Codex や Claude での検索は、プランを通じて OpenAI や Anthropic �
 設定 → **連携** で接続した Google などの連携には、その連携自身のサインインでアクセスします。そのサインインは、サインインしたコンピューターに残ります。
 一等航海士と乗組員がそれを読むのは、接続したあとだけです。
 [連携](/ja/integrations/)を参照してください。
+
+## 自分でオンにする判断モデル {#decision-models-you-turn-on}
+
+設定 → **インテリジェンス** → **モデル** → **判断** では、TypeSafe の Jev や Google の Gemini Decision 1 など、自分でオンにしたモデルに Infinitary の判断の質問へ答えさせることができます。
+どれも、自分のキーを貼り付けて承認画面を受け入れるまでオフです。
+質問には、タスクの詳細、あなたの返信、周辺の会話、コードが含まれることがあります。
+質問は、あなたのキーを使って、あなたのコンピューターから提供元のサービスへ送られます。Jev は TypeSafe へ、Gemini Decision 1 は `generativelanguage.googleapis.com` にある Google の Gemini API へ送られます。
+キーはあなたのコンピューターの[シークレット](/ja/secrets/)に残り、一等航海士にも乗組員にも渡りません。
+Infinitary はキーをそのモデルのサービスにだけ、質問のたびに確認なしで送ります。キーを入れてモデルをオンにしたことが、あなたの同意だからです。
+Google AI Studio の無料枠のキーでは、Google が送られた内容を製品の改善に使うことがあり、人が読むこともあります。
+課金されるキーについての Google の条件は異なります。
+モデルが答えられないときは、代わりにあなた自身のモデルが答えます。
+オフにする操作も削除も、同じ場所でできます。
 
 ## 会社の使用量レポート {#your-companys-usage-reporting}
 
@@ -124,6 +148,7 @@ Infinitary は起動時にそのアドレスにポリシーを問い合わせ、
 この問い合わせに含まれるのはアプリのバージョンだけで、あなたやこのコンピュータ、あなたの作業についての情報は含まれません。
 Infinitary は、管理者がこのコンピュータに設定した鍵で署名されたポリシーだけを適用し、最後に適用したものを保持して、アドレスに届かない間もそれを有効にします。
 設定 → **一般** の **組織による設定** に、アドレスと最後に応答があった時刻が表示されます。
+管理者は、[組織で Infinitary を管理する](/ja/manage-in-your-organization/#serve-the-policy-from-your-own-address)の説明に従って設定します。
 
 ## アップデートの確認 {#update-checks}
 

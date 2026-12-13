@@ -11,6 +11,7 @@ import {
 } from "node:fs";
 import { createServer, type Socket } from "node:net";
 import { join } from "node:path";
+import { setWorkDisplay } from "@core/helper/workDisplay";
 import { hostEnv } from "@core/hostEnv";
 import { findOnPath } from "@core/userBin";
 import * as m from "@shared/i18n/messages.generated";
@@ -177,8 +178,13 @@ export async function startOwnDisplay(options: {
   (errors as Socket | null)?.unref();
   keeper.unref();
   const display = `:${number}`;
+  const session = {
+    ...(env.DISPLAY ? { DISPLAY: env.DISPLAY } : {}),
+    ...(env.XAUTHORITY ? { XAUTHORITY: env.XAUTHORITY } : {}),
+  };
   env.DISPLAY = display;
   env.XAUTHORITY = auth;
+  setWorkDisplay({ display, session });
   return { kind: "started", display, stop };
 }
 

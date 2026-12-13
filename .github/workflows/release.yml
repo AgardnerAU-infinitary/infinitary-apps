@@ -878,8 +878,9 @@ jobs:
   # source commit and checked on a fresh Windows 11 virtual machine before
   # anything publishes, so a failed check holds the whole release. It
   # publishes nothing itself: the upload job publishes the installer this
-  # check tested, unsigned until Windows signing joins the release, and the
-  # builds file names it under windows/x64. It waits for the phone check, as
+  # check tested and the zip of the same app folder, unsigned until Windows
+  # signing joins the release, and the builds file names both under
+  # windows/x64. It waits for the phone check, as
   # the Linux packages do, so a failed one spends no Windows place.
   windows:
     needs: [resolve, notes, phone]
@@ -999,8 +1000,9 @@ jobs:
       RELEASE_REPOSITORY: ${{ needs.resolve.outputs.release_repository }}
       DMG_NAME: Infinitary-${{ needs.resolve.outputs.version }}-mac-universal.dmg
       ZIP_NAME: ${{ needs.resolve.outputs.zip_name }}
-      # The release's Windows installer, on both channels (docs/windows.md).
+      # The release's Windows installer and the zip of the same app, on both channels (docs/windows.md).
       WINDOWS_NAME: Infinitary-${{ needs.resolve.outputs.version }}-windows-x64-setup.exe
+      WINDOWS_ZIP_NAME: Infinitary-${{ needs.resolve.outputs.version }}-windows-x64.zip
       DOWNLOAD_URL: ${{ needs.resolve.outputs.download_base }}releases/${{ needs.resolve.outputs.tag_name }}/${{ needs.resolve.outputs.zip_name }}
       CASK_TOKEN: ${{ needs.resolve.outputs.cask_token }}
       PRERELEASE: ${{ needs.resolve.outputs.prerelease }}
@@ -1916,8 +1918,9 @@ jobs:
       TAG_NAME: ${{ needs.resolve.outputs.tag_name }}
       DMG_NAME: Infinitary-${{ needs.resolve.outputs.version }}-mac-universal.dmg
       ZIP_NAME: ${{ needs.resolve.outputs.zip_name }}
-      # The release's Windows installer, on both channels (docs/windows.md).
+      # The release's Windows installer and the zip of the same app, on both channels (docs/windows.md).
       WINDOWS_NAME: Infinitary-${{ needs.resolve.outputs.version }}-windows-x64-setup.exe
+      WINDOWS_ZIP_NAME: Infinitary-${{ needs.resolve.outputs.version }}-windows-x64.zip
       CASK_TOKEN: ${{ needs.resolve.outputs.cask_token }}
       PRERELEASE: ${{ needs.resolve.outputs.prerelease }}
       PROMOTED_FROM: ${{ needs.resolve.outputs.promoted_from }}
@@ -2102,11 +2105,11 @@ jobs:
         uses: ./.release-tooling/.github/actions/linux-packages
         with: *upload-packages-arm64
 
-      # The release's Windows installer, the one the windows job built and its
-      # fresh Windows 11 check installed and ran (docs/windows.md): checked
-      # against the build's own line of SHA256SUMS, carried as a job output so
-      # it never trusts a list from the same download, before anything
-      # publishes it.
+      # The release's Windows installer and the zip of the same app, the ones
+      # the windows job built and its fresh Windows 11 check installed and ran
+      # (docs/windows.md): checked against the build's own SHA256SUMS, carried
+      # as a job output so it never trusts a list from the same download,
+      # before anything publishes either file.
       - name: Fetch the Windows installer
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
@@ -2124,24 +2127,37 @@ jobs:
           const env = process.env;
           const fail = (message) => { throw new Error(`Refusing the Windows installer: ${message}`); };
           // sha256sum's line, in text or binary mode: "<sha256>  <name>" or "<sha256> *<name>".
-          const line = /^([0-9a-f]{64}) [ *](.+)$/.exec((env.SUMS ?? '').trim());
-          if (!line) fail(`the windows job's sums ${JSON.stringify(env.SUMS)} name no installer`);
-          const [, sha256, name] = line;
-          if (name !== env.WINDOWS_NAME) fail(`the windows job built ${name}, not ${env.WINDOWS_NAME}`);
+          const lines = (env.SUMS ?? '').trim().split(/\r?\n/).map((text) => {
+            const match = /^([0-9a-f]{64}) [ *](.+)$/.exec(text.trim());
+            if (!match) fail(`the windows job's sums ${JSON.stringify(env.SUMS)} name no file`);
+            return { sha256: match[1], name: match[2] };
+          });
+          const byName = Object.fromEntries(lines.map((line) => [line.name, line.sha256]));
+          const name = env.WINDOWS_NAME;
+          const zipName = env.WINDOWS_ZIP_NAME;
+          if (!name || !zipName || lines.length !== 2 || !byName[name] || !byName[zipName]) {
+            fail(`the windows job built ${lines.map((line) => line.name).join(', ')}, not ${name} and ${zipName}`);
+          }
           const from = join(env.RUNNER_TEMP, 'windows-download');
           const found = readdirSync(from).sort();
-          if (JSON.stringify(found) !== JSON.stringify(['SHA256SUMS', name].sort())) fail(`the artifact holds ${JSON.stringify(found)}`);
-          if (!lstatSync(join(from, name)).isFile()) fail(`${name} is not a regular file`);
+          if (JSON.stringify(found) !== JSON.stringify(['SHA256SUMS', name, zipName].sort())) fail(`the artifact holds ${JSON.stringify(found)}`);
+          for (const file of [name, zipName]) {
+            if (!lstatSync(join(from, file)).isFile()) fail(`${file} is not a regular file`);
+          }
           if (readFileSync(join(from, 'SHA256SUMS'), 'utf8').trim() !== env.SUMS.trim()) fail('its SHA256SUMS is not the one the windows job reported');
-          const actual = createHash('sha256').update(readFileSync(join(from, name))).digest('hex');
-          if (actual !== sha256) fail(`${name} has sha256 ${actual}, not the ${sha256} the windows job built and checked`);
+          for (const file of [name, zipName]) {
+            const actual = createHash('sha256').update(readFileSync(join(from, file))).digest('hex');
+            if (actual !== byName[file]) fail(`${file} has sha256 ${actual}, not the ${byName[file]} the windows job built and checked`);
+          }
           const out = join(env.RUNNER_TEMP, 'windows-release');
           rmSync(out, { recursive: true, force: true });
           mkdirSync(out, { recursive: true });
           renameSync(join(from, name), join(out, name));
+          renameSync(join(from, zipName), join(out, zipName));
           rmSync(from, { recursive: true, force: true });
-          appendFileSync(env.GITHUB_OUTPUT, `path=${join(out, name)}\nsha256=${sha256}\n`);
-          console.log(`${sha256}  ${name}`);
+          appendFileSync(env.GITHUB_OUTPUT, `path=${join(out, name)}\nsha256=${byName[name]}\nzip=${join(out, zipName)}\nzip_sha256=${byName[zipName]}\n`);
+          console.log(`${byName[name]}  ${name}`);
+          console.log(`${byName[zipName]}  ${zipName}`);
           JS
 
       # The release's Linux files as they publish (docs/alpha.md "Builds by
@@ -2192,6 +2208,8 @@ jobs:
           DMG: ${{ steps.handoff-check.outputs.dmg }}
           WINDOWS: ${{ steps.windows-file.outputs.path }}
           WINDOWS_SHA256: ${{ steps.windows-file.outputs.sha256 }}
+          WINDOWS_ZIP: ${{ steps.windows-file.outputs.zip }}
+          WINDOWS_ZIP_SHA256: ${{ steps.windows-file.outputs.zip_sha256 }}
           RECIPE_HOST: ${{ needs.release.outputs.direct == 'true' && 'downloads' || 'tap' }}
         run: |
           set -euo pipefail
@@ -2202,6 +2220,7 @@ jobs:
           # This attempt's disk image, Windows installer and packages, until a place holds others.
           [[ "$DIRECT" != true ]] || cp "$DMG" "$CHOSEN/"
           [[ -z "$WINDOWS_NAME" ]] || cp "$WINDOWS" "$CHOSEN/"
+          [[ -z "$WINDOWS_ZIP_NAME" ]] || cp "$WINDOWS_ZIP" "$CHOSEN/"
           for ENDING in .deb .rpm .AppImage; do
             cp "$LINUX"/*"$ENDING" "$CHOSEN/"
           done
@@ -2271,13 +2290,21 @@ jobs:
           JS
             settle cloudflare
           fi
-          # A Windows installer a place already holds publishes only when it
-          # is the one this run's Windows check built and checked: testers get
-          # only checked bytes, so a retry whose rebuild differs stops here.
+          # A Windows installer or zip a place already holds publishes only
+          # when it is the one this run's Windows check built and checked:
+          # testers get only checked bytes, so a retry whose rebuild differs
+          # stops here.
           if [[ -n "$WINDOWS_NAME" && -f "$HELD/$WINDOWS_NAME.kept" ]]; then
             read -r kept_sha kept_place < "$HELD/$WINDOWS_NAME.kept"
             if [[ "$kept_sha" != "$WINDOWS_SHA256" ]]; then
               echo "::error title=A held Windows installer is not the checked one::$kept_place holds $WINDOWS_NAME with sha256 $kept_sha, not the $WINDOWS_SHA256 this run's Windows check built and checked. Published bytes never change, so nothing was uploaded." >&2
+              DISAGREE=true
+            fi
+          fi
+          if [[ -n "$WINDOWS_ZIP_NAME" && -f "$HELD/$WINDOWS_ZIP_NAME.kept" ]]; then
+            read -r kept_sha kept_place < "$HELD/$WINDOWS_ZIP_NAME.kept"
+            if [[ "$kept_sha" != "$WINDOWS_ZIP_SHA256" ]]; then
+              echo "::error title=A held Windows zip is not the checked one::$kept_place holds $WINDOWS_ZIP_NAME with sha256 $kept_sha, not the $WINDOWS_ZIP_SHA256 this run's Windows check built and checked. Published bytes never change, so nothing was uploaded." >&2
               DISAGREE=true
             fi
           fi
@@ -2294,6 +2321,9 @@ jobs:
           CHOSEN_WINDOWS=""
           [[ -z "$WINDOWS_NAME" ]] || CHOSEN_WINDOWS="$CHOSEN/$WINDOWS_NAME"
           echo "windows=$CHOSEN_WINDOWS" >> "$GITHUB_OUTPUT"
+          CHOSEN_WINDOWS_ZIP=""
+          [[ -z "$WINDOWS_ZIP_NAME" ]] || CHOSEN_WINDOWS_ZIP="$CHOSEN/$WINDOWS_ZIP_NAME"
+          echo "windows_zip=$CHOSEN_WINDOWS_ZIP" >> "$GITHUB_OUTPUT"
 
       # The record, the first effect, and only the zip. The private release
       # is the record: its tag must name the source commit, and its zip, if
@@ -2342,9 +2372,9 @@ jobs:
           cat "$WORK/zip.out" >> "$GITHUB_OUTPUT"
 
       # Every place at once, each with its own key: the disk image, the
-      # Windows installer and the Linux files beside the record's
-      # zip; all of them on Cloudflare (scripts/publish-downloads.ts); and
-      # the zip and Linux files as a release on each tap, where the casks fetch them,
+      # Windows installer and zip and the Linux files beside the record's
+      # Mac zip; all of them on Cloudflare (scripts/publish-downloads.ts); and
+      # the Mac zip and Linux files as a release on each tap, where the casks fetch them,
       # since the product repository is private through the beta gate. Every
       # copy must be byte-identical to any already there
       # (scripts/publish-release-asset.sh match, and Cloudflare's
@@ -2370,6 +2400,7 @@ jobs:
           ZIP_SHA256: ${{ steps.private.outputs.sha256 }}
           DMG: ${{ steps.adopt.outputs.dmg }}
           WINDOWS: ${{ steps.adopt.outputs.windows }}
+          WINDOWS_ZIP: ${{ steps.adopt.outputs.windows_zip }}
           TAP_TITLE: Infinitary ${{ needs.resolve.outputs.version }} (private alpha${{ needs.resolve.outputs.channel == 'alpha' && ', alpha channel' || '' }})
           OLD_TAP_TITLE: Infinitary ${{ needs.resolve.outputs.version }} for Firstmate 3000's ${{ needs.resolve.outputs.channel }} cask
         run: |
@@ -2387,10 +2418,11 @@ jobs:
             export GH_TOKEN="$RECORD_TOKEN"
             [[ -z "$DMG" ]] || put record "$GITHUB_REPOSITORY" "$TAG_NAME" "$DMG"
             [[ -z "$WINDOWS" ]] || put record "$GITHUB_REPOSITORY" "$TAG_NAME" "$WINDOWS"
+            [[ -z "$WINDOWS_ZIP" ]] || put record "$GITHUB_REPOSITORY" "$TAG_NAME" "$WINDOWS_ZIP"
             while IFS= read -r NAME; do put record "$GITHUB_REPOSITORY" "$TAG_NAME" "$LINUX/$NAME"; done < "$LINUX/assets.txt"
           }
           cloudflare() {
-            DIST_ZIP="$ZIP" DIST_DMG="$DMG" DIST_WINDOWS="$WINDOWS" LINUX_DIRECTORY="$LINUX" node .release-tooling/scripts/publish-downloads.ts
+            DIST_ZIP="$ZIP" DIST_DMG="$DMG" DIST_WINDOWS="$WINDOWS" DIST_WINDOWS_ZIP="$WINDOWS_ZIP" LINUX_DIRECTORY="$LINUX" node .release-tooling/scripts/publish-downloads.ts
           }
           tap() {
             export GH_TOKEN="$TAP_TOKEN" TITLE="$TAP_TITLE" TARGET=main LATEST=false NOTES_FILE="$WORK/tap-notes.md"
@@ -2445,14 +2477,15 @@ jobs:
 
       # What every place now holds - in a dry run, what each would - for the
       # virtual Mac to check each copy against: every file's name and sha256,
-      # the zip, disk image and Windows installer first, then the Linux files
-      # in publishing order.
+      # the zip, disk image, Windows installer and Windows app zip first, then
+      # the Linux files in publishing order.
       - name: List what every place holds
         id: files
         env:
           ZIP: ${{ steps.private.outputs.zip || steps.handoff-check.outputs.zip }}
           DMG: ${{ steps.adopt.outputs.dmg || steps.handoff-check.outputs.dmg }}
           WINDOWS: ${{ steps.adopt.outputs.windows || steps.windows-file.outputs.path }}
+          WINDOWS_ZIP: ${{ steps.adopt.outputs.windows_zip || steps.windows-file.outputs.zip }}
         run: |
           node --input-type=module <<'JS' >> "$GITHUB_OUTPUT"
           import { createHash } from 'node:crypto';
@@ -2461,7 +2494,7 @@ jobs:
           const env = process.env;
           const linux = join(env.RUNNER_TEMP, 'linux-release');
           const names = readFileSync(join(linux, 'assets.txt'), 'utf8').trim().split('\n');
-          const paths = [env.ZIP, ...(env.DMG ? [env.DMG] : []), ...(env.WINDOWS ? [env.WINDOWS] : []), ...names.map((name) => join(linux, name))];
+          const paths = [env.ZIP, ...(env.DMG ? [env.DMG] : []), ...(env.WINDOWS ? [env.WINDOWS] : []), ...(env.WINDOWS_ZIP ? [env.WINDOWS_ZIP] : []), ...names.map((name) => join(linux, name))];
           const files = {};
           for (const path of paths) {
             const hash = createHash('sha256');
@@ -2537,8 +2570,9 @@ jobs:
       RELEASE_REPOSITORY: ${{ needs.resolve.outputs.release_repository }}
       DMG_NAME: Infinitary-${{ needs.resolve.outputs.version }}-mac-universal.dmg
       ZIP_NAME: ${{ needs.resolve.outputs.zip_name }}
-      # The release's Windows installer, on both channels (docs/windows.md).
+      # The release's Windows installer and the zip of the same app, on both channels (docs/windows.md).
       WINDOWS_NAME: Infinitary-${{ needs.resolve.outputs.version }}-windows-x64-setup.exe
+      WINDOWS_ZIP_NAME: Infinitary-${{ needs.resolve.outputs.version }}-windows-x64.zip
       DOWNLOAD_URL: ${{ needs.resolve.outputs.download_base }}releases/${{ needs.resolve.outputs.tag_name }}/${{ needs.resolve.outputs.zip_name }}
       CASK_TOKEN: ${{ needs.resolve.outputs.cask_token }}
       PRERELEASE: ${{ needs.resolve.outputs.prerelease }}
@@ -2571,7 +2605,7 @@ jobs:
       # fetcher, which waits out a host that is not answering (INF-3224). The
       # feeds are written by the workflow's own feed writer, live and in a
       # rehearsal, so a release from an older commit names every file the
-      # workflow published, the Windows installer included. Each feed
+      # workflow published, the Windows installer and zip included. Each feed
       # step lays the source's release-source.json beside that writer first:
       # the destination is the source's, the one its app reads, the upload
       # wrote to and the fetch-back checked.
@@ -2653,9 +2687,10 @@ jobs:
           if (files[env.ZIP_NAME] !== env.ZIP_SHA256) fail(`its ${env.ZIP_NAME} is ${files[env.ZIP_NAME]}, not the ${env.ZIP_SHA256} the signing job checked`);
           const wantsDmg = env.DRY_RUN === 'true' || env.DIRECT === 'true';
           if ((env.DMG_NAME in files) !== wantsDmg) fail(`it ${wantsDmg ? 'lacks' : 'holds'} ${env.DMG_NAME}`);
-          const windows = Object.keys(files).filter((name) => name.endsWith('.exe'));
-          if (JSON.stringify(windows) !== JSON.stringify(env.WINDOWS_NAME ? [env.WINDOWS_NAME] : [])) fail(`it holds Windows installers ${JSON.stringify(windows)}`);
-          const linux = Object.keys(files).filter((name) => name !== env.ZIP_NAME && name !== env.DMG_NAME && name !== env.WINDOWS_NAME);
+          const windows = Object.keys(files).filter((name) => name.endsWith('.exe') || name === env.WINDOWS_ZIP_NAME).sort();
+          const wanted = [env.WINDOWS_NAME, env.WINDOWS_ZIP_NAME].filter(Boolean).sort();
+          if (JSON.stringify(windows) !== JSON.stringify(wanted)) fail(`it holds Windows files ${JSON.stringify(windows)}`);
+          const linux = Object.keys(files).filter((name) => name !== env.ZIP_NAME && name !== env.DMG_NAME && name !== env.WINDOWS_NAME && name !== env.WINDOWS_ZIP_NAME);
           if (!linux.includes('SHA256SUMS')) fail('it holds no Linux files');
           const dir = join(env.RUNNER_TEMP, 'expected');
           mkdirSync(dir, { recursive: true });
@@ -2743,6 +2778,7 @@ jobs:
           cp packaging/release-source.json .release-tooling/packaging/
           DIST_ZIP="$RUNNER_TEMP/public-verify/$ZIP_NAME" DIST_DMG="$RUNNER_TEMP/public-verify/$DMG_NAME" \
           DIST_WINDOWS="${WINDOWS_NAME:+$RUNNER_TEMP/public-verify/$WINDOWS_NAME}" \
+          DIST_WINDOWS_ZIP="${WINDOWS_ZIP_NAME:+$RUNNER_TEMP/public-verify/$WINDOWS_ZIP_NAME}" \
           LINUX_MANIFEST="$RUNNER_TEMP/linux-release/manifest.json" WORK="$RUNNER_TEMP/release-feeds" \
             .release-tooling/scripts/publish-feeds.sh live
 
@@ -2806,6 +2842,7 @@ jobs:
           rm -rf "$DIR" && mkdir -p "$DIR"
           cp "$RUNNER_TEMP/handoff-download/zip/$ZIP_NAME" "$RUNNER_TEMP/handoff-download/dmg/$DMG_NAME" "$DIR/"
           [[ -z "$WINDOWS_NAME" ]] || cp "$RUNNER_TEMP/windows-download/$WINDOWS_NAME" "$DIR/"
+          [[ -z "$WINDOWS_ZIP_NAME" ]] || cp "$RUNNER_TEMP/windows-download/$WINDOWS_ZIP_NAME" "$DIR/"
           LINUX="$RUNNER_TEMP/linux-release"
           rm -rf "$LINUX"
           node scripts/linux-recipes.ts release --version "$VERSION" \
@@ -2819,6 +2856,7 @@ jobs:
             echo "zip=$DIR/$ZIP_NAME"
             echo "dmg=$DIR/$DMG_NAME"
             echo "windows=${WINDOWS_NAME:+$DIR/$WINDOWS_NAME}"
+            echo "windows_zip=${WINDOWS_ZIP_NAME:+$DIR/$WINDOWS_ZIP_NAME}"
           } >> "$GITHUB_OUTPUT"
 
       # The tap commit a real release would make, from the live tap's
@@ -2868,6 +2906,7 @@ jobs:
           DIST_ZIP: ${{ steps.rehearsal-files.outputs.zip }}
           DIST_DMG: ${{ steps.rehearsal-files.outputs.dmg }}
           DIST_WINDOWS: ${{ steps.rehearsal-files.outputs.windows }}
+          DIST_WINDOWS_ZIP: ${{ steps.rehearsal-files.outputs.windows_zip }}
         run: |
           set -euo pipefail
           cp packaging/release-source.json .release-tooling/packaging/

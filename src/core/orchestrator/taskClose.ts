@@ -5,20 +5,23 @@ import {
 } from "@shared/cardHeadings";
 import type { Card, ChoiceCarriedRecord } from "@shared/cards";
 import { plainProblem, type TypedFailure } from "@shared/plainProblem";
+import { isPlanCritique } from "@shared/planCritique";
 import { opensPullRequest } from "@shared/repos";
 import type { TaskDeliveryMode } from "@shared/tasks";
-import { retireClosedCopy } from "../computers/copyClose";
+import { recordsCopy, retireClosedCopy } from "../computers/copyClose";
 import { mergingClose } from "../storage/changeProjection";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import type { TaskWorkspace } from "../workspace/workspaceService";
 import { answersByShape, type ClosingPlace } from "./askEnding";
+import { clickedMergeCards, writeCancelledLines } from "./cancelledOnCard";
 import type { AnswerTaskClosedPayload } from "./captainWakes";
 import { escapeCardText } from "./cardText";
 import type { PrOutcome } from "./changeMerge";
 import type { KeptApproval } from "./keptApproval";
 import { endedAuthorization, standingAuthorization } from "./mergeAuthorization";
+import { refreshPlanCard } from "./planCritiques";
 import type { SettleServiceHost } from "./settleHost";
 import type { SettleLocks } from "./settleLocks";
 import {
@@ -401,6 +404,7 @@ export class TaskClosing {
     // clears the worktree it kept (WI-7).
     let answerHandoffQueued = false;
     let sentence: string | undefined;
+    let clicked: string[] = [];
     step("close-record", () => {
       if (!record || record.status === "done" || record.status === "dropped") {
         this.host.inbox.purgeTask(taskId);
@@ -419,7 +423,7 @@ export class TaskClosing {
       this.closeAndPurge(
         [taskId],
         () => {
-          this.endApprovals(open, close.reason);
+          clicked = this.endApprovals(open, close.reason);
           this.host.tasks.close(taskId, {
             status: close.status,
             reason: close.reason,
@@ -463,6 +467,7 @@ export class TaskClosing {
     // poking here cannot race the lane purge that precedes its insertion.
     if (answerHandoffQueued) this.host.pokeInbox();
     step("close-cards", () => {
+      if (close.actor === "firstmate") writeCancelledLines(this.host.cards, clicked, sentence);
       this.host.cards.retireTaskCards(taskId, close.reason, {
         keepNotes: close.status === "done",
       });
@@ -474,28 +479,38 @@ export class TaskClosing {
       // change's receipt (INF-2533, INF-2678).
       this.host.cards.releaseNotes(taskId);
     });
+    // A plan critique that closed without its verdict says so on the plan card (#426).
+    const planner = record && isPlanCritique(record.shape) ? record.parentId : undefined;
+    if (planner)
+      step("close-critique", () => refreshPlanCard(this.host.tasks, this.host.cards, planner));
     step("close-asks", () => this.host.asksMoved?.());
     step("close-broadcast", () => {
       this.host.cards.scheduleBroadcast();
       this.host.broadcastCrewCounts();
     });
-    // Its stops run and the programs holding its folders end before they go.
-    await this.host.leftovers?.settled(taskId);
     const closed = record;
-    if (closed?.worktreeDir && closed.workspaceState !== "removed") {
-      // Every close keeps a copy whose work cannot be saved (INF-3169's one
-      // drop); only dropping the closed task again removes it.
-      const { retiring } = step("close-worktree", () => ({
-        retiring: this.retireClosedCopyOf(closed, { force: close.removeKept === true }),
-      }));
-      await retiring;
-    }
     // Delivery machinery follows its parent out, whatever the direction
-    // the parent closed in - a review must never outlive its builder.
+    // the parent closed in - a review must never outlive its builder. It
+    // goes as the parent's record closes, beside the parent's folder
+    // cleanup below, which reads every program and saves the working copy
+    // and so can take many seconds on a busy computer.
     const { children } = step("close-children", () => ({
       children: this.retireDeliveryChildren(taskId, closed?.title),
     }));
-    await children;
+    try {
+      // Its stops run and the programs holding its folders end before they go.
+      await this.host.leftovers?.settled(taskId);
+      if (closed && recordsCopy(closed) && closed.workspaceState !== "removed") {
+        // Every close keeps a copy whose work cannot be saved (INF-3169's one
+        // drop); only dropping the closed task again removes it.
+        const { retiring } = step("close-worktree", () => ({
+          retiring: this.retireClosedCopyOf(closed, { force: close.removeKept === true }),
+        }));
+        await retiring;
+      }
+    } finally {
+      await children;
+    }
     // Any close may release a row waiting on this task, or leave one
     // waiting forever (the ready query and the dead-blocker card, P2).
     void step("close-gates", () => this.host.sweepGates(this.host.now()));
@@ -524,10 +539,13 @@ export class TaskClosing {
    * A standing approval ends with its task, whichever way it closes: spent
    * by a merge, revoked by any other close (FI3-304), a cancelled or failed
    * turn's included. Approvals of its other pull requests waiting behind it
-   * end too (INF-2746). Runs inside the close's own transaction.
+   * end too (INF-2746). Runs inside the close's own transaction. Answers
+   * the cards of the captain's clicks a close other than a merge ended, so
+   * a close of the first mate's says its sentence there.
    */
-  private endApprovals(open: TaskRecord, reason: ClosingReason): void {
+  private endApprovals(open: TaskRecord, reason: ClosingReason): string[] {
     const standing = standingAuthorization(open.delivery);
+    const clicked = reason === "merged" ? [] : clickedMergeCards(standing);
     const ended = open.delivery?.mergeAuthorization;
     if (standing) {
       this.host.tasks.delivery.recordPermissionRecords(open.id, {
@@ -546,6 +564,7 @@ export class TaskClosing {
         mergeAuthorization: { ...ended, queued: undefined },
       });
     }
+    return clicked;
   }
 
   /**
@@ -597,9 +616,10 @@ export class TaskClosing {
     this.host.endLiveTask(taskId);
     const sentence = status === "cancelled" ? this.takeClosingSentence(taskId, actor) : undefined;
     this.leaveLine(taskId, record, status);
+    let clicked: string[] = [];
     this.closeAndPurge([taskId], () => {
       const open = this.host.tasks.get(taskId);
-      if (open && !TaskService.isClosed(open)) this.endApprovals(open, status);
+      if (open && !TaskService.isClosed(open)) clicked = this.endApprovals(open, status);
       if (status === "cancelled") {
         this.host.tasks.close(taskId, {
           status: "dropped",
@@ -625,6 +645,7 @@ export class TaskClosing {
       }
     });
     if (status === "cancelled") void this.closeOpenPullRequest(taskId);
+    if (actor === "firstmate") writeCancelledLines(this.host.cards, clicked, sentence);
     this.host.cards.retireTaskCards(taskId, status);
     if (record && status === "cancelled") this.placeOutcome(record, "cancelled", actor, sentence);
     this.host.asksMoved?.();
@@ -661,7 +682,7 @@ export class TaskClosing {
     options: { keepAlways?: boolean; noteKept?: boolean },
   ): Promise<"removed" | "kept" | "none"> {
     const record = this.host.tasks.get(taskId);
-    if (!record?.worktreeDir || record.workspaceState !== "present") return "none";
+    if (!record || !recordsCopy(record) || record.workspaceState !== "present") return "none";
     if (record.status !== "done" && record.status !== "dropped") return "none";
     if (this.host.runtimeState(taskId) !== undefined) return "none";
     // A close's sweep of what the task left running goes first (docs/leftover-programs.md).
@@ -689,7 +710,13 @@ export class TaskClosing {
     // PlacedSessions observes the closed record and PlacedCopies saves and
     // retires its copy there, at reconnect if necessary. A remote path must
     // never be inspected here or marked removed before that owner confirms it.
-    if (record.deviceId) return record.workspaceState === "present" ? "kept" : "none";
+    // A retry waits for its predecessor's save there, and a discard for its removal.
+    if (record.deviceId) {
+      if (record.workspaceState !== "present") return "none";
+      if (!this.host.placed?.retireClosedCopy || !(options.keepAlways || options.force))
+        return "kept";
+      return this.host.placed.retireClosedCopy(record.id, options.force ? { discard: true } : {});
+    }
     const workspace = workspaceOf(record);
     const closed = await retireClosedCopy(
       this.host.tasks,

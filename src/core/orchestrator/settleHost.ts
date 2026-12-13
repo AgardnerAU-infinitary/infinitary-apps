@@ -1,5 +1,5 @@
 import type { AfterMergeShown } from "@shared/afterMerge";
-import { type Card, mergeEffectOf } from "@shared/cards";
+import { type Card, type CardThread, mergeEffectOf } from "@shared/cards";
 import type { FmEvent } from "@shared/events";
 import type { FolderNoticed, FolderRefreshRefusal } from "@shared/folderRefresh";
 import { mergeActionsOf } from "@shared/mergeHeld";
@@ -8,6 +8,7 @@ import type { RepoDelivery } from "@shared/repos";
 import type { Deliverable } from "@shared/routingPolicy";
 import type { NamingRule } from "@shared/runbooks";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
+import type { ComputerCopiesSide } from "../computers/copies";
 import type { ForgePull } from "../forge";
 import type { EmittedCardInput } from "../session/tools";
 import type { InboxStore } from "../storage/inboxStore";
@@ -17,6 +18,7 @@ import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
 import type { AskEnding } from "./askEnding";
+import type { CardService } from "./cardService";
 import type { MergeBoundary, MergeGuard, PrOutcome } from "./changeMerge";
 import type { MergedStory } from "./mergedStory";
 import type { GuidanceUnfit, TypedWake } from "./wakes";
@@ -69,7 +71,12 @@ export type SettleCards = {
     withdrawHostCard(id: string, reason: string): void;
   };
   addFirstmateCard(input: EmittedCardInput): string;
+  /** The first mate's thread line on a card that is not its question's answer (`writeCancelledLine`). */
+  stored(id: string): Card | undefined;
+  replyAs: CardService["replyAs"];
   closedByCaptain(taskId: string): Card[];
+  /** A card's thread, oldest line first. */
+  thread(cardId: string): CardThread;
   openMergeAction(taskId: string, scope?: { review?: string }): OpenMergeAction | undefined;
   releaseNotes(taskId: string): void;
   retireTaskCards(taskId: string, reason: string, options?: { keepNotes?: boolean }): void;
@@ -176,7 +183,17 @@ export type SettleServiceHost = {
   placed?: {
     workStatus(taskId: string): Promise<{ dirty: boolean; unlandedCommits: number } | null>;
     bringBranchHome(taskId: string): Promise<string | undefined>;
+    retireClosedCopy?(
+      taskId: string,
+      options?: { discard?: boolean },
+    ): Promise<"removed" | "kept" | "none">;
   };
+  /**
+   * The working copies on a computer, the home's own for null, through the
+   * computer port (`../computers/copies.ts`); absent, a task's work is read
+   * from its record's working copy here or `placed`.
+   */
+  copiesOf?: (deviceId: string | null) => ComputerCopiesSide;
   /** The personal workspace's running dot ends with the task. */
   endLiveTask(taskId: string): void;
   /**

@@ -172,6 +172,14 @@ export class HomeWebSearch extends WebSearchService {
       choice(): WebSearchChoice;
       /** The model each plan row searches with where the crewmate does not own it. */
       models(): Partial<Record<WebSearchPlanRow, { provider: string; id: string }>>;
+      /**
+       * The same for a task on a computer that runs work, from that
+       * computer's own sign-ins (`homeWebSearch`).
+       */
+      modelsThere?(
+        deviceId: string,
+        taskId: string,
+      ): Promise<Partial<Record<WebSearchPlanRow, { provider: string; id: string }>>>;
     },
   ) {
     super(home);
@@ -221,12 +229,22 @@ export class HomeWebSearch extends WebSearchService {
     return this.home.choice()[row] !== false;
   }
 
-  /** What a computer that runs work is answered before each search and each row (`inf:work:web-search-choice`). */
-  answer(): {
+  /**
+   * What a computer that runs work is answered before each search and each
+   * row (`inf:work:web-search-choice`) for a task there: the list as it
+   * stands, and each plan row's model as that computer's sign-ins serve it.
+   */
+  async answer(
+    deviceId: string,
+    taskId: string,
+  ): Promise<{
     choice: WebSearchChoice;
     models: Partial<Record<WebSearchPlanRow, { provider: string; id: string }>>;
-  } {
-    return { choice: this.home.choice(), models: this.home.models() };
+  }> {
+    const models = this.home.modelsThere
+      ? await this.home.modelsThere(deviceId, taskId)
+      : this.home.models();
+    return { choice: this.home.choice(), models };
   }
 
   /** A search a computer that runs work ran, booked here on the account it ran on there. */

@@ -4,6 +4,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -44,20 +46,20 @@ import com.getinfinitary.kit.PhoneSession
  * up with this frame, so nothing cuts it at the stage's edge.
  */
 @Composable
-fun CrewStage(session: PhoneSession, host: CrewSceneHost, modifier: Modifier = Modifier) {
+fun CrewStage(session: PhoneSession, host: CrewSceneHost, focus: String?, modifier: Modifier = Modifier) {
     val palette = LocalPalette.current
     val dark = LocalDark.current
     val density = LocalDensity.current
-    val board by session.board.collectAsState()
+    val board by session.taskBoard.collectAsState()
     val computers by session.computers.collectAsState()
     val mac by session.mac.collectAsState()
     val reach by session.reach.collectAsState()
     val busy by session.firstmateBusy.collectAsState()
     val cache = remember(host) { PhoneSceneRoster.Cache() }
-    val read = remember(board) { SceneBoard.read(board) }
-    val roster = cache.read(read, computers, mac.name, reach == PhoneReach.InReach, generation = 0, revision = System.identityHashCode(board))
-    val pan = remember(host) { PanReading() }
-    var scale by remember(host) { mutableStateOf(1.0) }
+    val read = remember(board) { SceneBoard.of(board) }
+    val roster = cache.read(read, computers, mac.name, reach == PhoneReach.InReach, generation = 0, revision = System.identityHashCode(board), focus = focus)
+    val pan = host.pan
+    var scale by host.scale
     var size by remember { mutableStateOf(PenSize(0.0, 0.0)) }
     var corner by remember { mutableStateOf(Offset.Zero) }
     var point by remember { mutableStateOf(Pt.ZERO) }
@@ -93,6 +95,8 @@ fun CrewStage(session: PhoneSession, host: CrewSceneHost, modifier: Modifier = M
         offsetY = viewport.offset.height + with(density) { corner.y.toDp().value } - point.y,
         scale = viewport.scale,
         palette = characterPalette,
+        // The phone's project focus lights its project's crew and dims the rest, as on the iPhone.
+        lit = PhoneFocusLight.project(held = focus, rested = null),
     )
     LaunchedEffect(input) { host.painter.input = input; host.renderer.wake() }
 
@@ -135,7 +139,15 @@ fun CrewStage(session: PhoneSession, host: CrewSceneHost, modifier: Modifier = M
             .border(1.5.dp, if (focused) palette.accent else Color.Transparent, RoundedCornerShape(PhoneTheme.controlRadius))
             .semantics { contentDescription = PhoneMessages.`phoneSceneLabel`() }
             .testTag("crew-scene"),
-    )
+    ) {
+        // The first mate's square where the scene draws it, as the iPhone's `phone-character` marks it, so a journey
+        // reads its place on the stage; it draws nothing and takes no touch.
+        val side = CrewScenePainter.FIRSTMATE * viewport.scale
+        Box(
+            Modifier.offset((viewport.home.x - point.x - side / 2).dp, (viewport.home.y - point.y - side / 2).dp)
+                .size(side.dp).testTag("phone-character"),
+        )
+    }
 }
 
 /** One arrow key's pan, in points, as on the iPhone. */

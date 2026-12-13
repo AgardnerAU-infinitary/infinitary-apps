@@ -120,7 +120,7 @@ Existing ids and folders are never overwritten, and a linked personal runbooks r
 
 Edit the copy's files in the personal workspace, directly or through a crewmate working there.
 The global reader validates these plain folders through the same guidance-only boundary used for installed runbooks.
-Every read walks them afresh, except the offers and the naming rule, which are asked on the core's main thread for every project list and every child's git environment: those answer from the last walk, which is dropped when the added runbooks differ, after an added runbook's files are replaced (`Runbooks.reread`), and when the watch of the personal folder hears a change.
+Every read walks them afresh, except the offers, the naming rule and the merge card's fact strip, which are asked on the core's main thread for every project list, every child's git environment and every open card each time the strip is drawn again: those answer from the last walk, which is dropped when the added runbooks differ, after an added runbook's files are replaced (`Runbooks.reread`), and when the watch of the personal folder hears a change.
 Unlike an installer snapshot, the personal folder is the served source: edits reach the next idle boundary or new crew conversation without reinstalling.
 The app never rewrites personal copies on startup or update.
 
@@ -145,6 +145,7 @@ The reader checks every file when it reads the runbook (`readCardSections`, `src
 A crew section may ask every story it is served to for a section (`asks`, each a section id or a list of ids any one of which answers it).
 The host records what a task's conversation was served as `servedSectionAsks`, as it does `servedWakes`; a story without an asked section is refused at prepare only for such a task, so one opened before the switch is never refused, and an ask none of whose ids a runbook that is on declares at prepare is skipped, since no story could answer it, and a conversation on a computer whose app predates sections (`story-sections`) is recorded with none, since its `prepare_change` could not give one.
 The home looks a section up by id among the runbooks that are on for the task's project, first in runbook order, and reads its files then, so an edit to a personal runbook fills the next story and a copy turned on fills it in the built-in's place.
+The fact strip, which counts a host-drawn section for each open card each time it is drawn again, finds the runbook in the last walk ("Making a built-in yours") and still reads the section's files then.
 A section may say `from`, naming what the host draws it from in place of data the crewmate gives: `live-validation`, the validation record, or `checked` and `verification`, the story's own checked facts and How it was checked lines; its id must be the same name (`docs/forge.md`, "A section").
 The app's own Live validation, Checked facts and How it was checked sections are such files (`resources/card-sections/`), so a runbook redraws one by declaring its id with the same `from` and its own schema and templates, which the host fills each time it draws the card and the pull request; the crewmate keeps giving the story's `checked` and `verification` either way.
 

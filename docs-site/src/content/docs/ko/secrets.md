@@ -23,7 +23,7 @@ source:
   "#keys-for-your-integrations":
     "c72fde7454e5ffb9"
   "#use-history-and-backups":
-    "b44ee82ee559b556"
+    "027ef3c0cb929478"
   "#when-your-computer-cannot-confirm-you":
     "c6c1c74fbcc32720"
   "#when-secrets-cannot-open":
@@ -218,6 +218,7 @@ Automic Vault, .env 파일, Mac의 키체인 같은 다른 도구에 비밀 정�
 ## 사용 기록과 백업 {#use-history-and-backups}
 
 **사용 기록**은 사용마다 어떤 비밀 정보였는지, 이유, 프로그램, 어떻게 허용되었고 어떻게 끝났는지를 보여 주며, 값은 절대 보여 주지 않아요.
+**웹 검색**이나 결정 모델처럼 내가 준 키나 로그인으로 앱이 스스로 하는 사용은 최근 10개를 하나씩 보여 주고, 더 오래된 사용은 하루에 한 줄로 세어 어떻게 끝났는지와 함께 보여 줘요.
 지울 때까지 남아 있고, **기록 내보내기**와 **기록 삭제**가 있어요.
 
 **백업 및 복원**에는 암호화된 사본과 별도의 복구 키를 저장하는 **암호화된 백업 저장**이 있어요.

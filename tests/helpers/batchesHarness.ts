@@ -21,6 +21,7 @@ import {
   presentationCommentLimit,
 } from "../../src/core/forge";
 import { openInMemoryDatabase } from "../../src/core/storage/db";
+import type { MergeWait } from "../../src/core/storage/taskRecordTypes";
 import { RepoRegistry } from "../../src/core/workspace/repoRegistry";
 import { seedProject } from "../../src/core/workspace/seedProject";
 import type {
@@ -442,6 +443,10 @@ export function setup(
     hostWithoutChecks?: boolean;
     /** An interruption here tests delivery persistence after receipt lookup but before completion. */
     beforeCreditRead?: () => void;
+    /** A task as the batch's words name it, as the app names it by key. */
+    name?: (taskId: string) => string | undefined;
+    /** What a task's standing kept merge waits on, as the app reads it from its approval. */
+    mergeWait?: (taskId: string) => MergeWait | undefined;
   } = {},
 ) {
   const db = openInMemoryDatabase();
@@ -605,6 +610,8 @@ export function setup(
       // As git reads it (combine.test.ts): the open batch version a change's branch builds on.
       builtOnVersion: async (input) =>
         input.versions.find((version) => builtOn.get(input.head) === version),
+      ...(opts.name ? { name: opts.name } : {}),
+      ...(opts.mergeWait ? { mergeWait: opts.mergeWait } : {}),
       ...(opts.rebuilding
         ? {
             rebuild: ({ change, reason, told }) =>
