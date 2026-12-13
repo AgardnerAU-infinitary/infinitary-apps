@@ -997,6 +997,76 @@ test("a card's Settings button opens one Settings window beside the card, which 
       });
       expect(reopened).toEqual(placed);
       expect(reopened).not.toEqual(firstPlace);
+      // Position and size are kept independently: a move alone, then a resize alone, each survive
+      // a close and a reopen without the other falling back to where the window first opened.
+      const settingsBounds = () =>
+        app.evaluate(async ({ BrowserWindow }) => {
+          for (const win of BrowserWindow.getAllWindows()) {
+            const marked = await win.webContents.executeJavaScript(
+              'document.documentElement.hasAttribute("data-settings-window")',
+            );
+            if (marked) return win.getBounds();
+          }
+          return null;
+        });
+      const change = (how: "move" | "resize") =>
+        app.evaluate(async ({ BrowserWindow, screen }, kind) => {
+          for (const win of BrowserWindow.getAllWindows()) {
+            const marked = await win.webContents.executeJavaScript(
+              'document.documentElement.hasAttribute("data-settings-window")',
+            );
+            if (!marked) continue;
+            const here = win.getBounds();
+            const area = screen.getDisplayMatching(here).workArea;
+            const [minWidth, minHeight] = win.getMinimumSize();
+            if (kind === "move") {
+              const dx = here.x + 40 + here.width <= area.x + area.width ? 40 : -40;
+              const dy = here.y + 30 + here.height <= area.y + area.height ? 30 : -30;
+              win.setBounds({ ...here, x: here.x + dx, y: here.y + dy });
+            } else {
+              const grow = here.width + 30 <= area.x + area.width - here.x;
+              win.setBounds({
+                ...here,
+                width: Math.max(minWidth ?? 0, here.width + (grow ? 30 : -30)),
+                height: Math.max(minHeight ?? 0, here.height - 20),
+              });
+            }
+            return win.getBounds();
+          }
+          return null;
+        }, how);
+      const closeAndReopen = async () => {
+        await app.evaluate(async ({ BrowserWindow }) => {
+          for (const win of BrowserWindow.getAllWindows()) {
+            const own = await win.webContents.executeJavaScript(
+              'document.documentElement.hasAttribute("data-settings-window")',
+            );
+            if (own) win.close();
+          }
+        });
+        await expect.poll(() => settingsWindowCount(app)).toBe(0);
+        await showCard(page, PROVIDER_SIGN_IN_TITLE);
+        await press.click();
+        await settingsWindowOf(app);
+        return settingsBounds();
+      };
+      const beforeMove = await settingsBounds();
+      const moved = await change("move");
+      expect(moved).not.toBeNull();
+      expect({ width: moved?.width, height: moved?.height }).toEqual({
+        width: beforeMove?.width,
+        height: beforeMove?.height,
+      });
+      expect({ x: moved?.x, y: moved?.y }).not.toEqual({ x: beforeMove?.x, y: beforeMove?.y });
+      expect(await closeAndReopen()).toEqual(moved);
+      const resized = await change("resize");
+      expect(resized).not.toBeNull();
+      expect({ x: resized?.x, y: resized?.y }).toEqual({ x: moved?.x, y: moved?.y });
+      expect({ width: resized?.width, height: resized?.height }).not.toEqual({
+        width: moved?.width,
+        height: moved?.height,
+      });
+      expect(await closeAndReopen()).toEqual(resized);
       // Only the main window is closed: the Settings window goes with it.
       await app
         .evaluate(async ({ BrowserWindow }) => {

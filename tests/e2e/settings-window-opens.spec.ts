@@ -656,6 +656,124 @@ test("an open whose section is not yet offered stays waiting across a language r
   }
 });
 
+test("a card's Settings press whose section is not yet offered stays waiting across a language remount and ends drawn once its gate answers", async () => {
+  // The card press is the captain's route (a card's Settings button); the test above holds a direct
+  // open. This one holds the press the card sends, from its own button, across the page starting over.
+  const userDataDir = scratchDir("settings-window-card-remount-");
+  const db = openDatabase(userDataDir);
+  try {
+    new CardStore(db).upsert({
+      id: "devices-open",
+      author: "host",
+      priority: HOST_CARD_PRIORITY,
+      title: DEVICES_TITLE,
+      meta: "Devices",
+      body: "<p>Open Devices in Settings.</p>",
+      actions: [
+        {
+          id: "open-devices",
+          label: "Open devices",
+          variant: "primary",
+          effect: { kind: "open", target: "settings", section: "devices" },
+        },
+      ],
+      status: "ready",
+      createdAt: Date.now(),
+    });
+  } finally {
+    db.close();
+  }
+  const launched = await launchApp({ userDataDir });
+  try {
+    const { app, page } = launched;
+    await page.evaluate(() =>
+      window.infinitary.settingsWindow.open({ settingsSection: "automation" }),
+    );
+    const settings = await settingsWindowOf(app);
+    await expect.poll(() => selectedTab(settings)).toBe("automation");
+    const saved = await page.evaluate(() => window.infinitary.settings.getAppearance());
+    const setLanguage = (language: string) =>
+      page.evaluate((next) => window.infinitary.settings.setAppearance(next as never), {
+        ...saved,
+        language,
+      });
+    const languageIs = (language: string) =>
+      expect
+        .poll(() => settings.evaluate(() => document.documentElement.lang), { timeout: 20_000 })
+        .toBe(language);
+    const receipts = await watchHost(app, "inf:settings-window:applied");
+    const opens = await watchHost(app, "inf:settings-window:open");
+    const acts = await watchHost(app, "inf:cards:act");
+    const thisMac = await watchHost(app, "inf:devices:this-mac", false, true);
+    const shown = await watchHost(app, "inf:devices:shown", false, true);
+    await settings.evaluate(() => {
+      const held = window as unknown as { arrivals: Array<number | undefined> };
+      held.arrivals = [];
+      window.infinitary.settingsWindow.onArrive((arrival) => {
+        held.arrivals.push(arrival.delivery);
+      });
+    });
+    const settingsId = await settingsWebContentsId(app);
+    const asks = async () =>
+      ((await thisMac.senders()) ?? []).filter((id) => id === settingsId).length;
+
+    await setLanguage("de");
+    await languageIs("de");
+    await expect.poll(asks).toBeGreaterThan(0);
+    await showCard(page, DEVICES_TITLE);
+    await shownCard(page, DEVICES_TITLE)
+      .getByRole("button", { name: "Open devices", exact: true })
+      .click();
+    // The press is the card's own navigation-only action, and the host's open for it waits.
+    await expect.poll(acts).toBe(1);
+    const pressed = (await acts.args()) as Array<[string, string, string, unknown]>;
+    expect(pressed[0]?.slice(0, 2)).toEqual(["devices-open", "open-devices"]);
+    expect(pressed[0]?.[3]).toEqual({ navigate: true });
+    await expect.poll(opens).toBe(1);
+    await expect
+      .poll(() =>
+        settings.evaluate(() => (window as unknown as { arrivals: unknown[] }).arrivals.length),
+      )
+      .toBe(1);
+    await expect(settingsSection(settings, "devices")).toHaveCount(0);
+    expect(((await opens.results()) ?? []).at(-1)?.settled).toBe(false);
+
+    const asked = await asks();
+    await setLanguage("ar");
+    await languageIs("ar");
+    await expect.poll(asks).toBeGreaterThan(asked);
+    await expect(settingsSection(settings, "devices")).toHaveCount(0);
+    expect(((await opens.results()) ?? []).at(-1)?.settled).toBe(false);
+    expect(
+      ((await receipts.args()) as Array<[number, string]>).filter(([, how]) => how === "drawn"),
+    ).toEqual([]);
+
+    await thisMac.release();
+    await shown.release();
+    await expect(settingsSection(settings, "devices")).toBeVisible({ timeout: 30_000 });
+    await expect
+      .poll(async () => ((await opens.results()) ?? []).at(-1)?.settled, { timeout: 30_000 })
+      .toBe(true);
+    expect(((await opens.results()) ?? []).at(-1)?.error).toBeUndefined();
+    const drawn = ((await receipts.args()) as Array<[number, string]>).filter(
+      ([, how]) => how === "drawn",
+    );
+    expect(drawn.length).toBe(1);
+    const arrivals = await settings.evaluate(
+      () => (window as unknown as { arrivals: Array<number | undefined> }).arrivals,
+    );
+    expect(arrivals).toHaveLength(1);
+    expect(drawn[0]?.[0]).toBe(arrivals[0]);
+    expect(await selectedTab(settings)).toBe("devices");
+    expect(await settingsWindowCount(app)).toBe(1);
+    // The card stays ready: the press navigated and answered nothing.
+    await expect(shownCard(page, DEVICES_TITLE)).toBeVisible();
+    await setLanguage(saved.language ?? "en");
+  } finally {
+    await launched.close();
+  }
+});
+
 test("a click queued on the warm Settings window runs once for its own open, and never for one a newer open replaced", async () => {
   const launched = await launchApp({
     userDataDir: scratchDir("settings-window-warm-click-"),
