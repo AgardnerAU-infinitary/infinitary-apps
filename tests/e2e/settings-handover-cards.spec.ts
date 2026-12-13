@@ -340,10 +340,17 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
       await pressKey(inboxButton, "Enter");
       await expect.poll(async () => (await opens.host()).opens.length).toBe(reloaded + 1);
       const fresh = await settingsWindowOf(launched.app);
+      // The open is still waiting for its receipt when the page starts over, and it ends because of
+      // that (not at its own deadline): the host's answer names the page starting over.
+      expect((await opens.host()).opens[reloaded]?.settled).toBe(false);
       await fresh.reload();
+      await expect
+        .poll(async () => (await opens.host()).opens[reloaded]?.error ?? "", { timeout: 15_000 })
+        .toContain("started over before it drew");
       await expect(
         shownCard(page, INBOX_ASK.title).getByText(m.cardSettingsWindowFailed()),
       ).toBeVisible({ timeout: 30_000 });
+      await expect(inboxButton).toBeEnabled();
       await opens.holdReceipts(false);
       await leaveSettings(await settingsWindowOf(launched.app));
     });
