@@ -701,7 +701,8 @@ test("a card's Settings press whose section is not yet offered stays waiting acr
       expect
         .poll(() => settings.evaluate(() => document.documentElement.lang), { timeout: 20_000 })
         .toBe(language);
-    const receipts = await watchHost(app, "inf:settings-window:applied");
+    // Held before the host's handler, so the open can settle only on the page's own drawn receipt.
+    const receipts = await watchHost(app, "inf:settings-window:applied", false, true);
     const opens = await watchHost(app, "inf:settings-window:open");
     const acts = await watchHost(app, "inf:cards:act");
     const thisMac = await watchHost(app, "inf:devices:this-mac", false, true);
@@ -751,10 +752,24 @@ test("a card's Settings press whose section is not yet offered stays waiting acr
     await thisMac.release();
     await shown.release();
     await expect(settingsSection(settings, "devices")).toBeVisible({ timeout: 30_000 });
+    // The page has drawn the section and sent its receipt, which the host holds: the open is
+    // still pending, so an open that settled without the receipt would show here.
+    await expect
+      .poll(async () => ((await receipts.args()) ?? []).length, { timeout: 30_000 })
+      .toBeGreaterThan(0);
+    expect(((await opens.results()) ?? []).at(-1)?.settled).toBe(false);
+    const card = shownCard(page, DEVICES_TITLE);
+    await receipts.release();
     await expect
       .poll(async () => ((await opens.results()) ?? []).at(-1)?.settled, { timeout: 30_000 })
       .toBe(true);
     expect(((await opens.results()) ?? []).at(-1)?.error).toBeUndefined();
+    // The same card finished its press: ready again, button usable, no error line, answered once.
+    await expect(card.getByRole("button", { name: "Open devices", exact: true })).toBeEnabled();
+    await expect(card.getByText(m.cardSettingsWindowFailed())).toHaveCount(0);
+    const cards = await page.evaluate(() => window.infinitary.cards.list());
+    expect(cards.find((each) => each.id === "devices-open")?.status).toBe("ready");
+    expect(await acts()).toBe(1);
     const drawn = ((await receipts.args()) as Array<[number, string]>).filter(
       ([, how]) => how === "drawn",
     );
@@ -766,8 +781,6 @@ test("a card's Settings press whose section is not yet offered stays waiting acr
     expect(drawn[0]?.[0]).toBe(arrivals[0]);
     expect(await selectedTab(settings)).toBe("devices");
     expect(await settingsWindowCount(app)).toBe(1);
-    // The card stays ready: the press navigated and answered nothing.
-    await expect(shownCard(page, DEVICES_TITLE)).toBeVisible();
     await setLanguage(saved.language ?? "en");
   } finally {
     await launched.close();

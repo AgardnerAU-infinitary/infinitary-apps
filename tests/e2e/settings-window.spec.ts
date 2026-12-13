@@ -1009,6 +1009,8 @@ test("a card's Settings button opens one Settings window beside the card, which 
           }
           return null;
         });
+      // The change is chosen from the margins the work area leaves on each side, so the window
+      // stays inside it and a clamped reopen cannot differ from what was kept.
       const change = (how: "move" | "resize") =>
         app.evaluate(async ({ BrowserWindow, screen }, kind) => {
           for (const win of BrowserWindow.getAllWindows()) {
@@ -1018,23 +1020,34 @@ test("a card's Settings button opens one Settings window beside the card, which 
             if (!marked) continue;
             const here = win.getBounds();
             const area = screen.getDisplayMatching(here).workArea;
-            const [minWidth, minHeight] = win.getMinimumSize();
+            const [minWidth = 0, minHeight = 0] = win.getMinimumSize();
+            const roomLeft = here.x - area.x;
+            const roomRight = area.x + area.width - (here.x + here.width);
+            const roomTop = here.y - area.y;
+            const roomBottom = area.y + area.height - (here.y + here.height);
+            // A step toward the side with more room, as far as 40 px.
+            const step = (more: number, less: number) =>
+              more >= less ? Math.min(40, more) : -Math.min(40, less);
             if (kind === "move") {
-              const dx = here.x + 40 + here.width <= area.x + area.width ? 40 : -40;
-              const dy = here.y + 30 + here.height <= area.y + area.height ? 30 : -30;
-              win.setBounds({ ...here, x: here.x + dx, y: here.y + dy });
-            } else {
-              const grow = here.width + 30 <= area.x + area.width - here.x;
               win.setBounds({
                 ...here,
-                width: Math.max(minWidth ?? 0, here.width + (grow ? 30 : -30)),
-                height: Math.max(minHeight ?? 0, here.height - 20),
+                x: here.x + step(roomRight, roomLeft),
+                y: here.y + step(roomBottom, roomTop),
               });
+            } else {
+              const width = Math.max(minWidth, here.width + Math.min(30, roomRight));
+              const height = Math.max(minHeight, here.height - 20);
+              win.setBounds({ ...here, width: width === here.width ? width - 30 : width, height });
             }
-            return win.getBounds();
+            return { bounds: win.getBounds(), area };
           }
           return null;
         }, how);
+      const inside = (box: Bounds, area: Bounds) =>
+        box.x >= area.x &&
+        box.y >= area.y &&
+        box.x + box.width <= area.x + area.width &&
+        box.y + box.height <= area.y + area.height;
       const closeAndReopen = async () => {
         await app.evaluate(async ({ BrowserWindow }) => {
           for (const win of BrowserWindow.getAllWindows()) {
@@ -1051,16 +1064,20 @@ test("a card's Settings button opens one Settings window beside the card, which 
         return settingsBounds();
       };
       const beforeMove = await settingsBounds();
-      const moved = await change("move");
-      expect(moved).not.toBeNull();
+      const movedRead = await change("move");
+      expect(movedRead).not.toBeNull();
+      const moved = movedRead?.bounds;
+      expect(inside(moved as Bounds, movedRead?.area as Bounds)).toBe(true);
       expect({ width: moved?.width, height: moved?.height }).toEqual({
         width: beforeMove?.width,
         height: beforeMove?.height,
       });
       expect({ x: moved?.x, y: moved?.y }).not.toEqual({ x: beforeMove?.x, y: beforeMove?.y });
       expect(await closeAndReopen()).toEqual(moved);
-      const resized = await change("resize");
-      expect(resized).not.toBeNull();
+      const resizedRead = await change("resize");
+      expect(resizedRead).not.toBeNull();
+      const resized = resizedRead?.bounds;
+      expect(inside(resized as Bounds, resizedRead?.area as Bounds)).toBe(true);
       expect({ x: resized?.x, y: resized?.y }).toEqual({ x: moved?.x, y: moved?.y });
       expect({ width: resized?.width, height: resized?.height }).not.toEqual({
         width: moved?.width,
