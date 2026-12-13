@@ -590,11 +590,14 @@ test("a card's Settings button opens one Settings window beside the card, which 
           if (own) win.minimize();
         }
       });
-      await expect.poll(async () => (await settingsState())?.minimized).toBe(true);
+      // The Linux lane runs with no window manager (docs/testing.md, "The Linux source desktop"),
+      // which minimizes nothing, so there the gear is checked for the window it reaches alone.
+      const minimizes = process.platform !== "linux";
+      if (minimizes) await expect.poll(async () => (await settingsState())?.minimized).toBe(true);
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await expect.poll(() => settingsWindowCount(app)).toBe(1);
       // Every journey's windows stay hidden, so the restore is the observable: showing and focusing are not.
-      await expect.poll(async () => (await settingsState())?.minimized).toBe(false);
+      if (minimizes) await expect.poll(async () => (await settingsState())?.minimized).toBe(false);
       expect(await settingsWindowId()).toBe(before);
       await expect(mainSettings).toHaveCount(0);
     });
