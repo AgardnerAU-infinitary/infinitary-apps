@@ -1,11 +1,11 @@
 The now panel: what IS, as the `Now` panel of the right side rail (the activity feed on the left says what happened).
 When expanded, it has no waiting/working counts line: the host title row carries the panel's three header buttons, a dim search icon, the Group tasks list icon and the Open task board icon, beside the title and collapse button (`components/panel/Panel.prompt.md`, "Header buttons").
 Their accessible names and tooltips are "Search tasks", "Group tasks" and "Open task board".
-The list starts below that row with rows for "waiting on you", "working" and "queued", and two collapsed groups that show only their count until clicked: "backlog", "done · 7d".
-The order is nearest to happening first: waiting on you, working, queued, backlog, done · 7d.
+The list starts below that row with rows for "waiting on you", "working" and "queued", and three collapsed groups that show only their count until clicked: "waiting on others" (present while a task is in it), "backlog", "done · 7d".
+The order is nearest to happening first: waiting on you, working, queued, waiting on others, backlog, done · 7d.
 Queued is open work that starts by itself when nothing holds it (start policy when ready), and a task that is starting until its crewmate begins; backlog is open work that waits for the captain's word (start policy on request).
 A blocker or a hold never moves a row between them: it is the row's one dim word and its status reason.
-The task board opened from the panel (`TaskBoard.prompt.md`) names its row and columns with the same five words.
+The task board opened from the panel (`TaskBoard.prompt.md`) names its row and columns with the same five words; the panel alone adds a sixth listed group, Waiting on others, between Queued and Backlog.
 Empty groups are absent.
 When collapsed, the host header draws what the panel says it holds, in order of who moves next, `N waiting · N could not start · N working`, the middle part only while a task could not start and `0 waiting` then said only on rest, so "1 could not start" shows whole on the narrowest rail (`Panel.prompt.md`, "The collapsed summary"), and Open task board beside the chevron; Search tasks and Group tasks are drawn only while the panel is expanded.
 
@@ -16,8 +16,9 @@ Count each task once.
 A waiting child separates into Waiting on you while its nonwaiting parent and siblings keep their existing working grouping; do not duplicate parent context or add row decoration.
 Working lists a working task's live tree beside it: its parent and the parent's other open parts.
 A finished part - a done review, plan or piece of work - stays under done · 7d, never in Working, and finished work does not hold a tree together.
-Working lists last the started tasks that rest: those only someone outside can move under a "waiting on others" sub-line, then the captain's own put-offs under "put off by you", each sub-line in `--text-xs`, `--tracking-label`, `--fg-3`, lowercase, unlike the uppercase group titles, above its first row.
-A resting row's one dim word names who holds it: "maintainers", the declared owner's own words, or "put off"; a tree rests only when every live row in it rests the same way, and resting rows leave the `N working` count; the board's Working column still counts every tile it shows.
+Started tasks only someone outside can move leave Working for the panel's own WAITING ON OTHERS group between Queued and Backlog: folded at each launch with its count and chevron like Backlog, a keyboard stop (→ opens, ← folds), opened by search words, and listing an unstarted parent with its held parts indented; a tree with any moving part, or a requested-changes wait, stays in Working, and the group joins tag groups after Working.
+Working lists last the captain's own put-offs under a "put off by you" sub-line, in `--text-xs`, `--tracking-label`, `--fg-3`, lowercase, unlike the uppercase group titles, above its first row.
+A resting row's one dim word names who holds it: "maintainers", a reviewer's name for a required approval, an event source, the declared owner's own words, or "put off"; a tree rests only when every live row in it rests the same way, and resting rows leave the `N working` count; the board's Working column still counts every tile it shows.
 
 A row is a shared task status mark, the task key in dim mono at the start of the title, and the title (one line, ellipsized); the row names neither its project nor the computer that runs it, so the title has the row's width (the captain: the right side was noisy, and the computer's name is not important there).
 The key's prefix says the project, and the row's summary names both.
@@ -119,7 +120,7 @@ Where no tags apply (the tag row would not show), By tag stays listed, dim, with
 
 **By tag.**
 With By tag picked, the order is Pinned, one group per tag alphabetically, No tag, then Done · 7d; a tag no listed task carries has no group, and there is no Waiting on you group.
-A tag group lists the tasks waiting on you, working, queued and in the backlog carrying it, by priority first, then in that order, oldest first (INF-11097's plan, the captain's words: "even in other grouping, we should use priority to rank within each group"), each as a flat row reading exactly as in its own group (no indentation, no parts count button), a waiting row's title in `--fg-1` as in Waiting on you; a task with two tags lists under both.
+A tag group lists the tasks waiting on you, working, waiting on others, queued and in the backlog carrying it, by priority first, then in that order, oldest first (INF-11097's plan, the captain's words: "even in other grouping, we should use priority to rank within each group"), each as a flat row reading exactly as in its own group (no indentation, no parts count button), a waiting row's title in `--fg-1` as in Waiting on you; a task with two tags lists under both.
 An untagged task waiting on you, or a put-away card with no task, lists under No tag, and a pinned task stays in Pinned.
 The captain's words: "fold "waiting on you" into the tag groups as well. color of the segments in the preview line can already differentiate them".
 A tag group's header names its tag in the chip's mono type, `--fg-2`, never uppercase; No tag is a tag group's header too.

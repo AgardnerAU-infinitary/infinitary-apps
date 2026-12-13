@@ -16,6 +16,7 @@ import {
   type TaskPriorityGroup,
   taskPriorityGroupOf,
   taskStatusOf,
+  WORKING_REST_TITLES,
   WORKING_RESTS,
   type WorkingRest,
   workingCountsOf,
@@ -37,7 +38,9 @@ import {
  * section 10, P4; the design skill's NowPanel). Pure, so the panel
  * (./panel.tsx) renders it and a unit test reads it. Which group a row is
  * in is the app's shared rule, from the panel library (`nowGroupsOf`): the
- * same one the task board names its lanes by.
+ * same one the task board names its lanes by. The panel alone then lists
+ * work only someone outside can move in its own `others` group, which the
+ * board and the phone do not have.
  */
 
 export { NOW_GROUPS, type NowGroup };
@@ -46,12 +49,27 @@ export { NOW_GROUPS, type NowGroup };
  * `earlier` is the search's own group (FI3-579 piece 3): closed work the
  * board does not list, found only by typed words. `pinned` is the panel's
  * own group at its top (INF-3127): every task the captain pinned, whatever
- * its state, with its parts under it. Neither is a board group, so the
+ * its state, with its parts under it. `others` (waiting on others) is the
+ * panel's third. None of them is a board group, so the
  * shared rule the board and the phone read (`nowGroupOf`) keeps its five.
  */
-export type PanelGroup = "pinned" | NowGroup | "earlier";
+export type PanelGroup = "pinned" | NowGroup | "others" | "earlier";
 
-export const PANEL_GROUPS: readonly PanelGroup[] = ["pinned", ...NOW_GROUPS, "earlier"];
+/**
+ * `others` is the panel's own group too: started work only someone outside
+ * can move (`workingRestOf`), folded below Queued. It lists between Queued
+ * and Backlog, so it is placed by hand, not by `NOW_GROUPS`.
+ */
+export const PANEL_GROUPS: readonly PanelGroup[] = [
+  "pinned",
+  "waiting",
+  "working",
+  "queued",
+  "others",
+  "backlog",
+  "landed",
+  "earlier",
+];
 
 export const PANEL_GROUP_LABELS: Readonly<Record<PanelGroup, string>> = {
   get pinned() {
@@ -65,6 +83,9 @@ export const PANEL_GROUP_LABELS: Readonly<Record<PanelGroup, string>> = {
   },
   get queued() {
     return NOW_GROUP_TITLES.queued;
+  },
+  get others() {
+    return WORKING_REST_TITLES.others;
   },
   get backlog() {
     return NOW_GROUP_TITLES.backlog;
@@ -94,7 +115,12 @@ export type NowRow = {
   depth: number;
   /** Where a row in Pinned would list otherwise (INF-3127): its Start and wait line follow it. */
   home?: NowGroup | null;
-  /** A Working row resting at the group's end (`workingRestOf`), under that rest's sub-line. */
+  /**
+   * A row resting (`workingRestOf`) in Working, at the group's end under that
+   * rest's sub-line; or one in the panel's `others` group, which draws no
+   * sub-line. Read without that group (`othersGroup: false`, as the phone
+   * scene does), `others` rests list in Working with their sub-line again.
+   */
   rest?: WorkingRest;
 };
 
@@ -173,7 +199,9 @@ export function wordOf(task: PanelTaskRow): string {
 }
 
 /** What a resting row's posture says of who holds its next move. */
-type RestPosture = { workPosture?: { maintainers?: boolean; outside?: string } };
+type RestPosture = {
+  workPosture?: { maintainers?: boolean; outside?: string; review?: { state: string } };
+};
 
 /** A resting row's word: the maintainers, the outside owner's own words, or "put off". */
 function restWordOf(task: PanelTaskRow): string {
@@ -337,8 +365,32 @@ export function rowControlsOf(
  * its parts move there with it, under it (INF-3512, `pinnedRowsOf`); each
  * task lists once.
  */
-export function rowsOf(board: PanelTaskBoard, filter: NowFilter): Map<PanelGroup, NowRow[]> {
+export function rowsOf(
+  board: PanelTaskBoard,
+  filter: NowFilter,
+  { othersGroup = true }: { othersGroup?: boolean } = {},
+): Map<PanelGroup, NowRow[]> {
   const taskGroups = groupsOf(board);
+  // The desktop panel alone gives waiting on others its own group; the phone
+  // reads it as a Working sub-line and the board lists it at Working's end.
+  const parts = openPartsOf(board);
+  const byId = new Map(board.tasks.map((task) => [task.id, task]));
+  const isLive = (task: PanelTaskRow | undefined): task is PanelTaskRow =>
+    task !== undefined && task.status !== "done" && task.status !== "dropped";
+  const top = (task: PanelTaskRow) => {
+    const seen = new Set([task.id]);
+    let at = task;
+    for (
+      let up = byId.get(at.parentId ?? "");
+      isLive(up) && !seen.has(up.id);
+      up = byId.get(at.parentId ?? "")
+    ) {
+      seen.add(up.id);
+      at = up;
+    }
+    return at;
+  };
+  const live: LiveTrees = { parts, top };
   const pinned = pinnedRowsOf(board, taskGroups, filter);
   const byGroup = new Map<NowGroup, PanelTaskRow[]>();
   const groupById = new Map<string, NowGroup>();
@@ -377,9 +429,26 @@ export function rowsOf(board: PanelTaskBoard, filter: NowFilter): Map<PanelGroup
       ordered.push({ task, group, depth: Math.min(depth, MAX_DEPTH), ...(rest ? { rest } : {}) });
       for (const child of childrenOf.get(task.id) ?? []) place(child, depth + 1, rest);
     };
-    for (const { root, rest } of restingLast(roots, childrenOf, group === "working"))
+    for (const { root, rest } of restingLast(
+      roots,
+      childrenOf,
+      group === "working",
+      othersGroup ? live : undefined,
+    ))
       place(root, 0, rest ?? undefined);
-    rows.set(group, ordered);
+    if (group !== "working" || !othersGroup) {
+      rows.set(group, ordered);
+      continue;
+    }
+    // A tree only someone outside can move leaves Working for its own group.
+    const held = ordered.filter((row) => row.rest === "others");
+    const staying = ordered.filter((row) => row.rest !== "others");
+    if (staying.length > 0) rows.set("working", staying);
+    if (held.length > 0)
+      rows.set(
+        "others",
+        held.map((row) => ({ ...row, group: "others" as const })),
+      );
   }
   return rows;
 }
@@ -390,19 +459,72 @@ export function rowsOf(board: PanelTaskBoard, filter: NowFilter): Map<PanelGroup
  * order. A part stays under its parent, so a tree rests only when every live
  * row in it rests the same way (INF-7344).
  */
+/** The whole live tree of a board: each task's live parts, and a task's topmost live ancestor. */
+type LiveTrees = {
+  parts: ReadonlyMap<string, readonly PanelTaskRow[]>;
+  top: (task: PanelTaskRow) => PanelTaskRow;
+};
+
 export function restingLast(
   roots: readonly PanelTaskRow[],
   childrenOf: ReadonlyMap<string, readonly PanelTaskRow[]>,
   rests: boolean,
+  live?: LiveTrees,
 ): { root: PanelTaskRow; rest: WorkingRest | null }[] {
   if (!rests) return roots.map((root) => ({ root, rest: null }));
+  // The rest as Working has always read it: only the parts this group lists count.
   const restOfTree = (task: PanelTaskRow): WorkingRest | null => {
     const own = workingRestOf(task);
     if (own === null) return null;
     for (const child of childrenOf.get(task.id) ?? []) if (restOfTree(child) !== own) return null;
     return own;
   };
-  const marked = roots.map((root) => ({ root, rest: restOfTree(root) }));
+  // Whether only someone outside can move the whole live tree, for the Tasks
+  // panel's Waiting on others group: a part that moves, or one its own state
+  // lists elsewhere, keeps a tree in Working; a part a search hides does not.
+  // An unstarted parent has no wait of its own and moves with its parts,
+  // unless a start is under way.
+  const verdicts = new Map<string, boolean>();
+  const outsideOnly = (task: PanelTaskRow): boolean => {
+    const known = verdicts.get(task.id);
+    if (known !== undefined) return known;
+    const verdict = outsideOnlyUncached(task);
+    verdicts.set(task.id, verdict);
+    return verdict;
+  };
+  const outsideOnlyUncached = (task: PanelTaskRow): boolean => {
+    const parts = live?.parts.get(task.id) ?? [];
+    const own = workingRestOf(task);
+    if (own !== null) {
+      // A decision for the captain outranks any posture, and a task the shared
+      // rule lists outside Working (a backlogged part keeping its report) still
+      // needs its start: only a task listed in Working rests outside.
+      // A changes request can need the crew or the captain's word, so unlike a
+      // required approval it keeps its task in Working.
+      return (
+        nowGroupOf(task) === "working" &&
+        own === "others" &&
+        (task as PanelTaskRow & RestPosture).workPosture?.review?.state !== "changes" &&
+        parts.every(outsideOnly)
+      );
+    }
+    if (nowGroupOf(task) === "waiting") return false;
+    const marks = task as PanelTaskRow & StartMarks;
+    const unstarted =
+      task.status === "open" &&
+      task.firstmate !== "handed" &&
+      task.activity !== "starting" &&
+      marks.startAttempt?.phase !== "preparing" &&
+      marks.startAttempt?.phase !== "checking";
+    return unstarted && parts.length > 0 && parts.every(outsideOnly);
+  };
+  const marked = roots.map((root) => {
+    // A part listed on its own, its parent being hidden or elsewhere, goes with its whole tree.
+    if (live && outsideOnly(live.top(root))) return { root, rest: "others" as WorkingRest };
+    const rest = restOfTree(root);
+    // Waiting on others leaves Working only through the whole-tree rule above.
+    return { root, rest: live && rest === "others" ? null : rest };
+  });
   return [
     ...marked.filter((one) => one.rest === null),
     ...WORKING_RESTS.flatMap((rest) => marked.filter((one) => one.rest === rest)),
@@ -670,11 +792,17 @@ export type TagGroup = GatheredGroup<TagGroupKey>;
 export type PriorityGroup = GatheredGroup<PriorityGroupKey>;
 
 /** The status groups a gathered group takes its rows from, in the order it lists them. */
-const GATHERED_SOURCES: readonly NowGroup[] = ["waiting", "working", "queued", "backlog"];
+const GATHERED_SOURCES: readonly PanelGroup[] = [
+  "waiting",
+  "working",
+  "others",
+  "queued",
+  "backlog",
+];
 
 /**
- * Every task waiting on you, working, queued or in the backlog, once, flat,
- * nearest first - waiting on you, working, queued, then backlog, each in its
+ * Every task waiting on you, working, waiting on others, queued or in the backlog, once, flat,
+ * nearest first - waiting on you, working, waiting on others, queued, then backlog, each in its
  * status group's own order - each row keeping the group it would list in by
  * status, so it reads as it does there. Pinned and Done keep their rows, so
  * a pinned task lists there alone.
@@ -698,8 +826,8 @@ export function gatheredRowsOf(rows: ReadonlyMap<PanelGroup, NowRow[]>): NowRow[
  * alphabetically, then No tag; a task with two tags lists under both. Each
  * group ranks its rows by priority first (INF-11097's plan, the captain's
  * words "even in other grouping, we should use priority to rank within each
- * group"), then in the gathered order: waiting on you, working, queued,
- * backlog, oldest first.
+ * group"), then in the gathered order: waiting on you, working, waiting on others,
+ * queued, backlog, oldest first.
  */
 export function tagGroupsOf(
   rows: ReadonlyMap<PanelGroup, NowRow[]>,
