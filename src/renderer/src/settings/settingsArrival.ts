@@ -63,9 +63,10 @@ const PLACE_STORE_FIELDS = [
 ] as const satisfies readonly (keyof SettingsPlace & keyof ShellState)[];
 
 /**
- * What the Settings window takes of a place: its section, and no row or sign-in. A command or a
- * pointing also hands over the read-only view and the control it names (Wrapped, the focus, its
- * sheets); a card's Settings button hands over the section alone, and Wrapped, which only reads.
+ * What the Settings window takes of a place. A card's Settings button hands over the section
+ * alone, and Wrapped, which only reads. A command or a pointing (Find a setting, show-settings, a
+ * panel's point.openSettings) also hands over the row it names and the control and sheets it asks
+ * for; the sign-in and the other work of an arrival stay with Settings drawn in place.
  */
 export function windowArrival(place: SettingsPlace, fromCard = false): SettingsArrival {
   const arrival: SettingsArrival = place.settingsSection

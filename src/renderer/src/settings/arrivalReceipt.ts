@@ -1,4 +1,5 @@
 import type { PlaceReceipt, SettingsArrival } from "@shared/settingsWindow";
+import { retirePlaceWork } from "./placeWork";
 import { landingOf } from "./settingsLanding";
 
 type Landing = { section: string; item: string } | null;
@@ -60,6 +61,8 @@ export function drawArrival(
     if (delivery !== undefined) stopped.add(delivery);
     return false;
   }
+  // Row work an earlier arrival left waiting is not this one's.
+  retirePlaceWork();
   if (waiting !== undefined) answer(waiting.delivery, "replaced");
   waiting = undefined;
   // A section arrival also clears the row an earlier one named, so it never lands later; a row

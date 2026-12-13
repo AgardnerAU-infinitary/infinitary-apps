@@ -96,7 +96,7 @@ The first arrival waits in the host until the page asks for it as it starts (`in
   Beside the main window on first open and where it was left for the rest of the run; nothing is saved to a file.
   Its smallest size shrinks to fit a display smaller than the app's usual minimum (`settingsMinimum`).
 
-Settings search, several iPad windows, a row or sign-in carried into the window and a task record in its own window are not part of this.
+Several iPad windows, a sign-in or a card's row carried into the window and a task record in its own window are not part of this.
 
 ## Work an arrival queues
 

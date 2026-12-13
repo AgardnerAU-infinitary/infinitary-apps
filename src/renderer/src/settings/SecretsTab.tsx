@@ -48,6 +48,7 @@ import { thisDesktop } from "../design/core/desktop";
 import { isView } from "../devices/viewWords";
 import { goHome } from "./homeDestination";
 import { KeyringPasswordForm } from "./KeyringPasswordForm";
+import { onPlaceWorkRetired } from "./placeWork";
 import { SecretQuestion } from "./SecretQuestion";
 import { moveSecrets } from "./secretsMove";
 import { LABEL_GAP, ROW_GAP, SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
@@ -320,6 +321,17 @@ function SecretsPage() {
     setOpened(new Set([area]));
     setManaging(true);
   }, [arrival]);
+  // A newer arrival at the window ends the row or page it had not yet opened.
+  const frame = useRef<number | null>(null);
+  useEffect(
+    () =>
+      onPlaceWorkRetired(() => {
+        setRowArrival(null);
+        if (frame.current !== null) cancelAnimationFrame(frame.current);
+        frame.current = null;
+      }),
+    [],
+  );
   useEffect(() => {
     if (rowArrival === null || !view) return;
     setRowArrival(null);
@@ -331,7 +343,8 @@ function SecretsPage() {
     setSearch("");
     setManaging(false);
     // The row exists once Manage has closed and the search no longer hides it.
-    requestAnimationFrame(() => {
+    frame.current = requestAnimationFrame(() => {
+      frame.current = null;
       const row = root.current?.querySelector<HTMLDetailsElement>(
         `[data-secret-row="${CSS.escape(entry.ref)}"] > details`,
       );

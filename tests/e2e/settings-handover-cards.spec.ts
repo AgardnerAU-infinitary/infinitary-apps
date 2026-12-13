@@ -142,7 +142,7 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
   const launched = await launchSecrets({ userDataDir });
   try {
     const { page } = launched;
-    await test.step("#385: a crewmate's card names the Infinitary command's place, then lands on its switch, marked and still off", async () => {
+    await test.step("#385: a crewmate's card names the Infinitary command's place and opens the window at its section only, with the switch unmarked, unfocused and still off", async () => {
       const card = shownCard(page, INBOX_ASK.title);
       const open = card.getByRole("button", { name: INBOX_ASK.label, exact: true });
       await focusOn(open);
@@ -150,14 +150,29 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
       await expect(open).toHaveAttribute("aria-description", INBOX_ASK.place);
       await pressKey(open, "Enter");
       // The card's Settings button opens the window at the section only and leaves the card up:
-      // the switch is there to be used, not focused (the captain's narrow-arrival decision).
+      // the row is left alone (the captain's narrow-arrival decision), where a pointing reaches it.
       const settings = await settingsWindowOf(launched.app);
       await expect(card).toBeVisible();
-      const toggle = settingsSection(settings, "integrations")
-        .locator('[data-setting="inbox"]')
-        .getByRole("switch", { name: INBOX_WORDS.toggle });
+      const row = settingsSection(settings, "integrations").locator('[data-setting="inbox"]');
+      const toggle = row.getByRole("switch", { name: INBOX_WORDS.toggle });
       await expect(toggle).toBeVisible();
       await expect(toggle).not.toBeChecked();
+      await expect(toggle).not.toBeFocused();
+      await expect(row).not.toHaveAttribute("data-setting-landed", "on");
+
+      // A pointing's row waits for a control that is not enabled yet; a later card press at the
+      // same section ends that wait, so the control enabling afterwards takes no focus.
+      await toggle.evaluate((control) => control.setAttribute("disabled", ""));
+      await ask(page, "show-settings", { section: "integrations", item: "inbox" });
+      await expect(row).toHaveAttribute("data-setting-landed", "on");
+      await pressKey(open, "Enter");
+      await toggle.evaluate((control) => {
+        control.removeAttribute("disabled");
+        return new Promise<void>((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => done())),
+        );
+      });
+      await expect(toggle).not.toBeFocused();
       await leaveSettings(settings);
     });
 
@@ -374,13 +389,14 @@ test("the phone and kept-job cards, a panel's calls and the asked lines point at
       await expect(settingsSection(detached, "automation")).toBeVisible();
 
       await ask(page, "show-settings", { section: "devices", item: phone.deviceId });
-      // The window takes the section, as a command's place is narrowed to it: no row is chosen.
+      // A pointing carries its row to the open window: the computer's row is there.
       await expect(settingsSection(detached, "devices")).toBeVisible();
+      await expect(detached.locator(`[data-device-row="${phone.deviceId}"]`)).toBeVisible();
       await expect(settings).toHaveCount(0);
 
       // The panel's key press reaches the window at once, so the main page keeps its frame.
       await pointAt(page, "projects", "HAR", false);
-      await expect(settingsSection(detached, "projects")).toBeVisible();
+      await expect(projectSettings(detached, repo.id)).toBeVisible();
       await expect(settings).toHaveCount(0);
       expect(await settingsWindowCount(launched.app)).toBe(1);
       await leaveSettings(detached);

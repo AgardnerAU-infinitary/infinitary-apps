@@ -3,6 +3,7 @@ import { type RefObject, useEffect, useState } from "react";
 import { useShellStore } from "../app/store";
 import { focusWithRing } from "../design/focus";
 import { motionToken } from "../design/motion";
+import { onPlaceWorkRetired } from "./placeWork";
 
 /**
  * Landing on one Settings row (docs/card-authoring.md, "Actions and effects";
@@ -58,19 +59,27 @@ export function landOn(row: HTMLElement): void {
     focusWithRing(control);
     return true;
   };
+  let unregister = () => {};
   const enabling = new MutationObserver(() => {
-    if (ring()) enabling.disconnect();
+    if (ring()) {
+      enabling.disconnect();
+      unregister();
+    }
   });
-  if (!ring())
+  if (!ring()) {
     enabling.observe(row, {
       childList: true,
       subtree: true,
       attributes: true,
       attributeFilter: ["disabled", "tabindex"],
     });
+    // A newer arrival at the window ends the wait: the control that enables later is not its to focus.
+    unregister = onPlaceWorkRetired(() => enabling.disconnect());
+  }
   const leave = (event: Event) => {
     if (event.target instanceof Node && row.contains(event.target)) return;
     enabling.disconnect();
+    unregister();
     doc.removeEventListener("focusin", leave, true);
     doc.removeEventListener("pointerdown", leave, true);
     // The mark fades over --dur-quick, which reduced motion reads as 0: a cut.
@@ -105,6 +114,15 @@ export function useSettingsLanding(
   const [missing, setMissing] = useState<SettingsPlace | null>(null);
   // A landing on a section this window never showed does not wait for the next visit.
   useEffect(() => () => useShellStore.getState().clearSettingsLanding(), []);
+  // A newer arrival at the window ends a landing still waiting for its row or its line.
+  useEffect(
+    () =>
+      onPlaceWorkRetired(() => {
+        setActive(null);
+        setMissing(null);
+      }),
+    [],
+  );
   useEffect(() => {
     if (!landing || landing.section !== section) return;
     useShellStore.getState().clearSettingsLanding();
