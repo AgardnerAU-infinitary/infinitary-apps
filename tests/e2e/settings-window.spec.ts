@@ -994,24 +994,28 @@ for (const side of ["left", "right", "none"] as const) {
     const launched = await launchApp({ userDataDir, withMockProvider: true });
     try {
       const { app, page } = launched;
-      const area = await app.evaluate(({ BrowserWindow, screen }, side) => {
-        const win = BrowserWindow.getAllWindows()[0];
-        if (!win) throw new Error("the main window is open");
-        const work = screen.getDisplayMatching(win.getBounds()).workArea;
-        const here = win.getBounds();
-        const width = Math.min(here.width, work.width);
-        const box =
-          side === "none"
-            ? { x: work.x, y: work.y, width: work.width, height: work.height }
-            : {
-                x: side === "left" ? work.x : work.x + work.width - width,
-                y: work.y,
-                width,
-                height: Math.min(here.height, work.height),
-              };
-        win.setBounds(box);
-        return work;
-      }, side);
+      const area = await app.evaluate(
+        ({ BrowserWindow, screen }, { side, minimum }) => {
+          const win = BrowserWindow.getAllWindows()[0];
+          if (!win) throw new Error("the main window is open");
+          const work = screen.getDisplayMatching(win.getBounds()).workArea;
+          const here = win.getBounds();
+          // The narrowest the window can be, so a display twice that wide has room beside it.
+          const width = Math.min(minimum, work.width);
+          const box =
+            side === "none"
+              ? { x: work.x, y: work.y, width: work.width, height: work.height }
+              : {
+                  x: side === "left" ? work.x : work.x + work.width - width,
+                  y: work.y,
+                  width,
+                  height: Math.min(here.height, work.height),
+                };
+          win.setBounds(box);
+          return work;
+        },
+        { side, minimum: SETTINGS_WINDOW_WIDTH },
+      );
       const room = await app.evaluate(({ BrowserWindow }) => {
         const main = BrowserWindow.getAllWindows()[0]?.getBounds();
         if (!main) throw new Error("the main window is open");
