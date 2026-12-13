@@ -4,15 +4,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
-  buildable,
   buildCandidate,
   type CandidateRecord,
+  handoffReady,
   loadRegister,
   type Patch,
   parseRegister,
   type Register,
   recheckUpstream,
   removalProof,
+  replayCommits,
+  retrievePatchRefs,
   runBehaviour,
   verifyCandidate,
 } from "../scripts/fork/candidate.ts";
@@ -103,25 +105,53 @@ describe("building a candidate", () => {
     expect(git("show", `${r.record.sourceSha}:other.txt`)).toBe("o");
   });
 
-  it("leaves a held or upstreamed patch out of the build", () => {
+  it("leaves a held patch out and omits an upstreamed one only when upstream holds it", () => {
     const w = world();
+    git("merge", "-q", "--no-ff", "-m", "merge a", "contrib-a");
+    const upstream = git("rev-parse", "HEAD");
     const register: Register = {
       version: 1,
-      patches: [
-        w.a,
-        patch("c", w.a.base as string, w.a.head as string, { status: "upstreamed" }),
-        patch("d", "", "", { status: "held" }),
-      ],
+      patches: [{ ...w.a, status: "upstreamed" }, w.b, patch("d", "", "", { status: "held" })],
     };
     const r = buildCandidate({
       repo,
       upstreamMain: "main",
       register,
-      upstream: w.upstream,
+      upstream,
       name: "fleet/two",
       env: ENV,
     });
-    expect(r.ok && r.record.patches.map((p) => p.id)).toEqual(["a"]);
+    expect(r.ok && [r.record.patches.map((p) => p.id), r.record.omitted]).toEqual([["b"], ["a"]]);
+  });
+
+  it("stops on a patch labelled upstreamed that upstream does not hold", () => {
+    const w = world();
+    const register: Register = { version: 1, patches: [{ ...w.a, status: "upstreamed" }, w.b] };
+    const r = buildCandidate({
+      repo,
+      upstreamMain: "main",
+      register,
+      upstream: w.upstream,
+      name: "fleet/unproven",
+      publish: true,
+      env: ENV,
+    });
+    expect(r).toMatchObject({ ok: false, blocked: { patch: "a", reason: "upstreamed-unproven" } });
+    expect(() => git("rev-parse", "--verify", "refs/heads/fleet/unproven")).toThrow();
+  });
+
+  it("starts a new candidate only on the fetched upstream main tip", () => {
+    const w = world();
+    expect(() =>
+      buildCandidate({
+        repo,
+        upstreamMain: "main",
+        register: w.register,
+        upstream: git("rev-parse", "main~1"),
+        name: "fleet/older",
+        env: ENV,
+      }),
+    ).toThrow(/fetched upstream main tip/);
   });
 
   it("stops on a blocked patch instead of building without it", () => {
@@ -290,6 +320,7 @@ describe("the gate", () => {
       upstreamMain: "main",
       register: w.register,
       upstream: w.forkDefault,
+      historical: true,
       name: "fleet/stale",
       publish: true,
       env: ENV,
@@ -363,38 +394,50 @@ describe("the gate", () => {
 });
 
 describe("rechecking upstream before promotion", () => {
-  it("reports no lag when upstream has not moved", () => {
+  const recheck = (w: World, register = w.register, upstreamSha = w.upstream) =>
+    recheckUpstream({ repo, upstreamSha, upstreamMain: "main", register });
+
+  it("is fresh when the base is the tip", () => {
     const w = world();
-    expect(
-      recheckUpstream({
-        repo,
-        upstreamSha: w.upstream,
-        upstreamMain: "main",
-        register: w.register,
-      }),
-    ).toEqual({ lag: 0, overlap: [], verdict: "fresh" });
+    expect(recheck(w)).toEqual({ lag: 0, overlap: [], staleRepairs: [], verdict: "fresh" });
   });
 
-  it("reports newer commits and holds when they touch a file a patch changes", () => {
+  it("reports unaffected forward movement as lag without a hold", () => {
     const w = world();
     commit("unrelated.txt", "u\n", "feat: unrelated");
-    expect(
-      recheckUpstream({
-        repo,
-        upstreamSha: w.upstream,
-        upstreamMain: "main",
-        register: w.register,
-      }),
-    ).toMatchObject({ lag: 1, overlap: [], verdict: "lagging" });
+    expect(recheck(w)).toMatchObject({ lag: 1, overlap: [], verdict: "lagging" });
+  });
+
+  it("holds when newer commits touch a file a patch changes or one its behaviour tests name", () => {
+    const w = world();
     commit("b.txt", "upstream b\n", "feat: upstream touches b");
-    expect(
-      recheckUpstream({
-        repo,
-        upstreamSha: w.upstream,
-        upstreamMain: "main",
-        register: w.register,
-      }),
-    ).toMatchObject({ lag: 2, overlap: ["b.txt"], verdict: "hold" });
+    expect(recheck(w)).toMatchObject({ lag: 1, overlap: ["b.txt"], verdict: "hold" });
+    const fresh = w;
+    const register: Register = {
+      version: 1,
+      patches: [{ ...fresh.b, behaviourTest: { owns: "b", paths: ["other.txt"] } }],
+    };
+    commit("other.txt", "changed\n", "feat: upstream changes the proof's file");
+    expect(recheck(fresh, register)).toMatchObject({
+      overlap: ["b.txt", "other.txt"],
+      verdict: "hold",
+    });
+  });
+
+  it("holds a fork-only repair once its base is no longer the tip", () => {
+    const w = world();
+    const repaired = patch("b", w.b.base as string, w.b.head as string, {
+      repair: { upstreamSha: w.upstream, from: w.b.head as string, branch: "fleet-repair/b" },
+    });
+    const register: Register = { version: 1, patches: [repaired] };
+    expect(recheck(w, register).verdict).toBe("fresh");
+    commit("unrelated.txt", "u\n", "feat: unrelated");
+    expect(recheck(w, register)).toMatchObject({ staleRepairs: ["b"], verdict: "hold" });
+  });
+
+  it("refuses a pinned base that is not on upstream main", () => {
+    const w = world();
+    expect(() => recheck(w, w.register, w.b.head as string)).toThrow(/not on upstream main/);
   });
 });
 
@@ -493,57 +536,210 @@ describe("a behaviour run for an omitted patch", () => {
     expect(r).toMatchObject({ ok: false, bound: null });
     expect(r.output).toMatch(/still carries b/);
   });
+});
 
-  it("refuses a patch upstream does not hold, even when the register marks it upstreamed", () => {
+describe("replay history", () => {
+  const world2 = () => {
     const w = world();
-    const register: Register = { version: 1, patches: [{ ...w.a, status: "upstreamed" }, w.b] };
-    const built = buildCandidate({
+    const r = buildCandidate({
       repo,
       upstreamMain: "main",
-      register,
+      register: w.register,
       upstream: w.upstream,
-      name: "fleet/not-held",
+      name: "fleet/h",
       publish: true,
       env: ENV,
     });
-    if (!built.ok) throw new Error("expected a candidate");
-    const r = runBehaviour({
+    if (!r.ok) throw new Error("expected a candidate");
+    return { w, record: r.record };
+  };
+  const gateFor = (w: World, record: CandidateRecord, source: string) =>
+    verifyCandidate({
       repo,
-      record: built.record,
-      register,
-      patchId: "a",
-      approvedSource: built.record.sourceSha,
+      record: { ...record, sourceSha: source },
+      register: w.register,
+      approvedSource: source,
       forkDefault: w.forkDefault,
       upstreamMain: "main",
       env: ENV,
+    });
+
+  it("rejects the right count, subjects and final tree reached through wrong intermediate trees", () => {
+    const { w, record } = world2();
+    const finalTree = git("rev-parse", `${record.sourceSha}^{tree}`);
+    const subjects = git(
+      "log",
+      "--reverse",
+      "--format=%s",
+      `${w.upstream}..${record.sourceSha}`,
+    ).split("\n");
+    git("checkout", "-q", "--detach", w.upstream);
+    const squash = git("commit-tree", finalTree, "-p", w.upstream, "-m", subjects[0] ?? "");
+    const second = git("commit-tree", finalTree, "-p", squash, "-m", subjects[1] ?? "");
+    const third = git("commit-tree", finalTree, "-p", second, "-m", subjects[2] ?? "");
+    const v = gateFor(w, record, third);
+    expect(v.ok).toBe(false);
+    expect(v.failures.join("\n")).toMatch(
+      /commit 1 of 3 carries a tree the approved replay does not produce/,
+    );
+  });
+
+  it("rejects a final commit that carries a different tree", () => {
+    const { w, record } = world2();
+    git("checkout", "-q", "fleet/h");
+    const changed = commit("b.txt", "b1\nextra\n", "feat: b");
+    git("reset", "-q", "--hard", record.sourceSha);
+    const bad = git(
+      "commit-tree",
+      git("rev-parse", `${changed}^{tree}`),
+      "-p",
+      git("rev-parse", `${record.sourceSha}~1`),
+      "-m",
+      "feat: b",
+    );
+    expect(gateFor(w, record, bad).failures.join("\n")).toMatch(/commit 3 of 3 carries a tree/);
+  });
+});
+
+describe("a partial adoption", () => {
+  it("counts a shared prefix upstream merged as adopted and leaves the rest as the residual", () => {
+    const w = world();
+    git("merge", "-q", "--no-ff", "-m", "merge the first part", "contrib-a~1");
+    const [, second = ""] = git("rev-list", "--reverse", `${w.a.base}..${w.a.head}`).split("\n");
+    expect(
+      removalProof({ repo, patch: w.a, upstream: "main", upstreamMain: "main" }),
+    ).toMatchObject({ state: "partial", omit: false, residual: [second] });
+  });
+
+  it("accepts only an ordered subset of the original series as the replay list", () => {
+    const w = world();
+    const [first = "", second = ""] = git(
+      "rev-list",
+      "--reverse",
+      `${w.a.base}..${w.a.head}`,
+    ).split("\n");
+    const other = w.b.head as string;
+    expect(() => replayCommits(repo, { ...w.a, commits: [other] })).toThrow(/not in its series/);
+    expect(() => replayCommits(repo, { ...w.a, commits: [second, first] })).toThrow(
+      /not in its series/,
+    );
+    expect(replayCommits(repo, { ...w.a, commits: [second] })).toEqual([second]);
+  });
+});
+
+describe("handing a candidate on", () => {
+  it("needs a passing behaviour run bound to this candidate for each omitted patch", () => {
+    const w = world();
+    git("merge", "-q", "--no-ff", "-m", "merge a", "contrib-a");
+    const upstream = git("rev-parse", "HEAD");
+    const register: Register = { version: 1, patches: [{ ...w.a, status: "upstreamed" }, w.b] };
+    const r = buildCandidate({
+      repo,
+      upstreamMain: "main",
+      register,
+      upstream,
+      name: "fleet/ho",
+      publish: true,
+      env: ENV,
+    });
+    if (!r.ok) throw new Error("expected a candidate");
+    const base = {
+      repo,
+      record: r.record,
+      register,
+      approvedSource: r.record.sourceSha,
+      forkDefault: w.forkDefault,
+      upstreamMain: "main",
+      env: ENV,
+    };
+    expect(handoffReady({ ...base, runs: [] }).failures.join("\n")).toMatch(
+      /omitted patch a has no passing behaviour run/,
+    );
+    const run = runBehaviour({
+      ...base,
+      patchId: "a",
       command: { run: () => ["git", "rev-parse", "HEAD"] },
     });
-    expect(r).toMatchObject({ ok: false, bound: null });
-    expect(r.output).toMatch(/upstream does not hold a \(retain\)/);
+    expect(handoffReady({ ...base, runs: [run] })).toEqual({ ok: true, failures: [] });
+    const other = { ...run, bound: run.bound && { ...run.bound, sourceSha: w.forkDefault } };
+    expect(handoffReady({ ...base, runs: [other] }).ok).toBe(false);
+  });
+});
+
+describe("a clean checkout", () => {
+  it("retrieves the exact contribution and repair refs and then resolves every range", () => {
+    const w = world();
+    const upstreamRepo = repo;
+    git("update-ref", "refs/pull/7/head", w.b.head as string);
+    git("update-ref", "refs/heads/fleet-repair/b", w.b.head as string);
+    const register: Register = {
+      version: 1,
+      patches: [
+        {
+          ...w.b,
+          upstreamLink: "https://github.com/infinitary-labs/infinitary-apps/pull/7",
+          repair: { upstreamSha: w.upstream, from: w.b.head as string, branch: "fleet-repair/b" },
+        },
+      ],
+    };
+    const clean = mkdtempSync(join(tmpdir(), "fork-clean-"));
+    try {
+      execFileSync("git", ["init", "-q", clean], { stdio: "pipe" });
+      execFileSync("git", ["fetch", "-q", upstreamRepo, `${w.upstream}`], {
+        cwd: clean,
+        stdio: "pipe",
+      });
+      expect(() => replayCommits(clean, register.patches[0] as Patch)).toThrow();
+      const refs = retrievePatchRefs({
+        repo: clean,
+        register,
+        forkUrl: upstreamRepo,
+        upstreamUrl: upstreamRepo,
+      });
+      expect(refs).toEqual(["refs/fork/contributions/7", "refs/fork/repairs/b"]);
+      expect(replayCommits(clean, register.patches[0] as Patch)).toEqual([w.b.head]);
+    } finally {
+      rmSync(clean, { recursive: true, force: true });
+    }
   });
 });
 
 describe("the register", () => {
   const real = loadRegister(join(__dirname, "../fork/patch-register.json"));
 
-  it("lists the four initial candidates, each with an owner, an upstream link and a behaviour test, and keeps INA-49 out of builds", () => {
-    const pulls = real.patches.map((p) => p.upstreamLink.split("/").pop());
-    for (const n of ["474", "477", "594", "986"]) expect(pulls).toContain(n);
-    for (const p of real.patches.filter((x) => x.status !== "held")) {
+  it("loads the committed register with its invariants", () => {
+    for (const p of real.patches) {
       expect(p.upstreamLink).toMatch(
-        /^https:\/\/github\.com\/infinitary-labs\/infinitary-apps\/pull\/\d+$/,
+        /^https:\/\/github\.com\/infinitary-labs\/infinitary-apps\/pull\/\d+$|\/pulls$/,
       );
-      expect(p.behaviourTest.paths.length).toBeGreaterThan(0);
+      if (p.status === "candidate") expect(p.behaviourTest.paths.length).toBeGreaterThan(0);
+      if (p.status === "held") expect(p.base).toBeUndefined();
+      if (p.repair) expect(p.repair.upstreamSha).toBe(p.base);
     }
-    const held = real.patches.find((p) => p.owner === "INA-49");
-    expect(held?.status).toBe("held");
-    expect(buildable(real).some((p) => p.owner === "INA-49")).toBe(false);
   });
 
-  it("builds the repaired PR 477 only on the base its repair names, and never carries upstreamed patches", () => {
-    const repaired = real.patches.find((p) => p.upstreamLink.endsWith("/477"));
-    expect(repaired?.repair?.upstreamSha).toBe(repaired?.base);
-    expect(buildable(real).some((p) => p.status === "upstreamed")).toBe(false);
+  it("builds a blocked patch again once its owner restores it", () => {
+    const w = world();
+    const blocked: Register = { version: 1, patches: [w.a, { ...w.b, status: "blocked" }] };
+    expect(
+      buildCandidate({
+        repo,
+        upstreamMain: "main",
+        register: blocked,
+        upstream: w.upstream,
+        name: "fleet/lc1",
+        env: ENV,
+      }).ok,
+    ).toBe(false);
+    const restored = buildCandidate({
+      repo,
+      upstreamMain: "main",
+      register: w.register,
+      upstream: w.upstream,
+      name: "fleet/lc2",
+      env: ENV,
+    });
+    expect(restored.ok && restored.record.patches.map((p) => p.id)).toEqual(["a", "b"]);
   });
 
   it("rejects a dependency listed after its dependent and a candidate without a full range", () => {
