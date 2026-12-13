@@ -15,6 +15,7 @@ import {
   removalProof,
   replayCommits,
   retrievePatchRefs,
+  retrieveSource,
   runBehaviour,
   verifyCandidate,
 } from "../scripts/fork/candidate.ts";
@@ -517,7 +518,7 @@ describe("a behaviour run for an omitted patch", () => {
       forkDefault: x.w.forkDefault,
       upstreamMain: "main",
       env: ENV,
-      command: { run: () => ["git", "rev-parse", "HEAD"] },
+      command: { run: () => ["git", "rev-parse", "HEAD"], passed: () => ["tests/a.test.ts"] },
     });
 
   it("runs in a checkout of the exact candidate and says which candidate and patch it is bound to", () => {
@@ -658,11 +659,182 @@ describe("handing a candidate on", () => {
     const run = runBehaviour({
       ...base,
       patchId: "a",
-      command: { run: () => ["git", "rev-parse", "HEAD"] },
+      command: { run: () => ["git", "rev-parse", "HEAD"], passed: () => ["tests/a.test.ts"] },
     });
     expect(handoffReady({ ...base, runs: [run] })).toEqual({ ok: true, failures: [] });
     const other = { ...run, bound: run.bound && { ...run.bound, sourceSha: w.forkDefault } };
     expect(handoffReady({ ...base, runs: [other] }).ok).toBe(false);
+    const partial = runBehaviour({
+      ...base,
+      patchId: "a",
+      command: { run: () => ["git", "rev-parse", "HEAD"], passed: () => [] },
+    });
+    expect(partial.ok).toBe(false);
+    const wrongFiles = {
+      ...run,
+      bound: run.bound && { ...run.bound, paths: ["tests/other.test.ts"] },
+    };
+    expect(handoffReady({ ...base, runs: [wrongFiles] }).failures.join("\n")).toMatch(
+      /every registered test file/,
+    );
+  });
+
+  it("refuses a candidate once upstream main has moved past its base", () => {
+    const w = world();
+    const r = buildCandidate({
+      repo,
+      upstreamMain: "main",
+      register: w.register,
+      upstream: w.upstream,
+      name: "fleet/old",
+      publish: true,
+      env: ENV,
+    });
+    if (!r.ok) throw new Error("expected a candidate");
+    commit("unrelated.txt", "u\n", "feat: unrelated");
+    const v = handoffReady({
+      repo,
+      record: r.record,
+      register: w.register,
+      approvedSource: r.record.sourceSha,
+      forkDefault: w.forkDefault,
+      upstreamMain: "main",
+      runs: [],
+      env: ENV,
+    });
+    expect(v.failures.join("\n")).toMatch(/moved 1 commit\(s\) past the candidate's base/);
+  });
+});
+
+describe("a candidate's inputs", () => {
+  it("refuses a dependent patch whose prerequisite is held or neither replayed nor proved upstream", () => {
+    const w = world();
+    const held = patch("a", "", "", { status: "held" });
+    const dependent = { ...w.b, dependencies: ["a"] };
+    const r = buildCandidate({
+      repo,
+      upstreamMain: "main",
+      register: { version: 1, patches: [held, dependent] },
+      upstream: w.upstream,
+      name: "fleet/dep",
+      env: ENV,
+    });
+    expect(r).toMatchObject({ ok: false, blocked: { patch: "b", reason: "dependency-missing" } });
+  });
+
+  it("refuses an explicit commits list that leaves out a commit upstream lacks", () => {
+    const w = world();
+    const [, second = ""] = git("rev-list", "--reverse", `${w.a.base}..${w.a.head}`).split("\n");
+    const r = buildCandidate({
+      repo,
+      upstreamMain: "main",
+      register: { version: 1, patches: [{ ...w.a, commits: [second] }] },
+      upstream: w.upstream,
+      name: "fleet/res",
+      env: ENV,
+    });
+    expect(r).toMatchObject({ ok: false, blocked: { patch: "a", reason: "residual-incomplete" } });
+    const none = buildCandidate({
+      repo,
+      upstreamMain: "main",
+      register: { version: 1, patches: [{ ...w.a, commits: [] }] },
+      upstream: w.upstream,
+      name: "fleet/res2",
+      env: ENV,
+    });
+    expect(none).toMatchObject({ ok: false, blocked: { reason: "residual-incomplete" } });
+  });
+
+  it("refuses a record whose tree or patch ranges do not match the rebuilt candidate", () => {
+    const w = world();
+    const r = buildCandidate({
+      repo,
+      upstreamMain: "main",
+      register: w.register,
+      upstream: w.upstream,
+      name: "fleet/rec",
+      publish: true,
+      env: ENV,
+    });
+    if (!r.ok) throw new Error("expected a candidate");
+    const gate = (record: CandidateRecord) =>
+      verifyCandidate({
+        repo,
+        record,
+        register: w.register,
+        approvedSource: record.sourceSha,
+        forkDefault: w.forkDefault,
+        upstreamMain: "main",
+        env: ENV,
+      });
+    expect(gate(r.record).ok).toBe(true);
+    expect(gate({ ...r.record, tree: w.forkDefault }).failures.join("\n")).toMatch(/record's tree/);
+    expect(
+      gate({
+        ...r.record,
+        patches: r.record.patches.map((p) => ({ ...p, commits: p.commits + 1 })),
+      }).failures.join("\n"),
+    ).toMatch(/ranges and commit counts/);
+  });
+
+  it("refuses a replayed commit that carries a second parent", () => {
+    const w = world();
+    const r = buildCandidate({
+      repo,
+      upstreamMain: "main",
+      register: w.register,
+      upstream: w.upstream,
+      name: "fleet/par",
+      publish: true,
+      env: ENV,
+    });
+    if (!r.ok) throw new Error("expected a candidate");
+    const forged = git(
+      "commit-tree",
+      `${r.record.sourceSha}^{tree}`,
+      "-p",
+      `${r.record.sourceSha}~1`,
+      "-p",
+      w.forkDefault,
+      "-m",
+      "feat: b",
+    );
+    const record = { ...r.record, sourceSha: forged };
+    const v = verifyCandidate({
+      repo,
+      record,
+      register: w.register,
+      approvedSource: forged,
+      forkDefault: w.forkDefault,
+      upstreamMain: "main",
+      env: ENV,
+    });
+    expect(v.failures.join("\n")).toMatch(/directly on the one before it, alone/);
+  });
+
+  it("fetches the approved source from a branch of its own and refuses another SHA or a default branch", () => {
+    const w = world();
+    const r = buildCandidate({
+      repo,
+      upstreamMain: "main",
+      register: w.register,
+      upstream: w.upstream,
+      name: "fleet/src",
+      publish: true,
+      env: ENV,
+    });
+    if (!r.ok) throw new Error("expected a candidate");
+    const clean = mkdtempSync(join(tmpdir(), "fork-src-"));
+    try {
+      execFileSync("git", ["init", "-q", clean], { stdio: "pipe" });
+      const fetch = (ref: string, approved: string) =>
+        retrieveSource({ repo: clean, forkUrl: repo, ref, approvedSource: approved });
+      expect(fetch("refs/heads/fleet/src", r.record.sourceSha)).toBe(r.record.sourceSha);
+      expect(() => fetch("refs/heads/fleet/src", w.upstream)).toThrow(/not the approved source/);
+      expect(() => fetch("refs/heads/main", r.record.sourceSha)).toThrow(/default branch/);
+    } finally {
+      rmSync(clean, { recursive: true, force: true });
+    }
   });
 });
 

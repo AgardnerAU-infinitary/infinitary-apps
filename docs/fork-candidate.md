@@ -33,6 +33,8 @@ A new candidate starts on exactly the fetched upstream main tip; an older ancest
 Only the checks that replay an approved candidate name an older base, and they say so.
 `build` starts a scratch worktree on that SHA and cherry-picks each candidate's commits one at a time, recording the tree after each.
 A blocked patch, a stale repair, a patch labelled `upstreamed` that upstream does not hold, or a conflict stops the build, names the patch, its owner and the reason, and writes no branch.
+A patch's dependency must be replayed in the same build or proved upstream; a held or blocked prerequisite stops the dependent (`dependency-missing`).
+A patch with an explicit `commits` list must list the whole residual upstream lacks, in series order; a shorter list stops the build (`residual-incomplete`).
 `--publish true` stores the result as a new local branch; an existing name is refused and nothing is pushed.
 The record holds the upstream SHA, the upstream main tip it was read from, the source SHA, the tree, the omitted patches and a digest of the register.
 
@@ -42,9 +44,13 @@ The record holds the upstream SHA, the upstream main tip it was read from, the s
 - its base is not on upstream main, or is the fork default branch or older;
 - it does not descend from the pinned upstream commit;
 - the register changed after the build;
+- the record's tree, patch ranges and commit counts differ from the source's tree or the rebuilt candidate's;
+- a commit above upstream has more than one parent;
 - replaying the approved commits on that base gives a different tree after any single commit, or a different final tree, or a different omitted list.
 
 ## Rechecking before promotion
+
+The fetched tip is read once and its SHA is passed through the whole command.
 
 `recheck` reports how far upstream main moved since the pinned base.
 It holds when a repair's base is no longer the tip, or when the new commits touch a file a patch changes or one its behaviour tests name.
@@ -58,6 +64,18 @@ A commit is adopted when it is an ancestor of upstream or `git cherry` finds a c
 A squashed or heavily rewritten adoption has no match and reads as `retain`, for its owner to settle by hand.
 `build` omits an `upstreamed` patch only when the removal proof clears it.
 `behaviour` then runs its tests in a clean checkout of a verified candidate that does not carry it, and writes a run bound to the candidate source, the upstream SHA, the patch and the test files.
-`handoff` accepts a candidate only with one passing bound run for each omitted patch.
+`behaviour` runs every registered test file and keeps vitest's own list of the files that passed.
+`handoff` accepts a candidate only when it still passes the gate, upstream main has not moved past its base, and each omitted patch has a passing bound run that covers exactly its registered test files.
 A closed or approved pull request alone is not proof.
 Earlier releases stay as they are.
+
+## Handing the approved source on
+
+A rehearsal tests the approved source itself, because a fresh replay need not give the same SHA.
+After approval the source is pushed to a branch of the fork that is not a default branch, and `retrieve-source --ref refs/heads/<branch> --approved <sha>` fetches it into a clean checkout and refuses a ref that names another commit or a default branch.
+Its inputs come separately: `retrieve` fetches the contribution and repair commits, and `build` replays them only for a new candidate.
+
+## What proves a repair
+
+A fork-only repair is proved by the register's behaviour test files, the project's check on the repaired tree, and the journeys its change adds, which the branch requests by file as `docs/testing.md` describes ("What a task branch requests").
+A single local journey pass shows the repair works; it does not replace that request.

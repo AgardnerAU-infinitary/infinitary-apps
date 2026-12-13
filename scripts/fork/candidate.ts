@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
 /** `blocked` waits on its owner (a conflict against the pinned upstream) and stops every build; `held` has no published range. */
@@ -52,7 +52,7 @@ export type CandidateRecord = {
 export type Blocked = {
   patch: string;
   owner: string;
-  reason: "conflict" | "failed" | "blocked-in-register" | "repair-stale" | "upstreamed-unproven";
+  reason: "conflict" | "failed" | "blocked-in-register" | "repair-stale" | "upstreamed-unproven" | "residual-incomplete" | "dependency-missing";
   files: string[];
   detail: string;
 };
@@ -126,10 +126,13 @@ export function resolveCommit(repo: string, ref: string): string {
   return git(repo, ["rev-parse", "--verify", `${ref}^{commit}`]);
 }
 
-/** Reads upstream main from the maintainers' repository into a ref of its own and returns the ref. */
+/**
+ * Reads upstream main from the maintainers' repository into a ref of its own and returns the tip's SHA. The caller
+ * passes that one SHA through the whole operation, so the pin cannot move between the steps that use it.
+ */
 export function fetchUpstreamMain(repo: string, url = UPSTREAM_URL): string {
   git(repo, ["fetch", "--quiet", "--no-tags", url, `+refs/heads/main:${UPSTREAM_MAIN_REF}`]);
-  return UPSTREAM_MAIN_REF;
+  return resolveCommit(repo, UPSTREAM_MAIN_REF);
 }
 
 /** A base, a baseline or a removal claim counts only if it is upstream main's own history. */
@@ -220,6 +223,18 @@ export function buildCandidate(opts: {
     const proof = removalProof({ repo, patch, upstream: upstreamSha, upstreamMain: opts.upstreamMain });
     if (!proof.omit) return stop(patch, "upstreamed-unproven", [], `upstream does not hold ${patch.id} (${proof.state})`);
     omitted.push(patch.id);
+  }
+  const carried = new Set(buildable(register).map((p) => p.id));
+  for (const patch of buildable(register)) {
+    const missing = patch.dependencies.filter((d) => !carried.has(d) && !omitted.includes(d));
+    if (missing.length) return stop(patch, "dependency-missing", [], `${missing.join(", ")} is neither replayed nor proved upstream`);
+    if (patch.commits && patch.base && patch.head) {
+      const residual = removalProof({ repo, patch, upstream: upstreamSha, upstreamMain: opts.upstreamMain }).residual;
+      const listed = replayCommits(repo, patch);
+      if (JSON.stringify(residual) !== JSON.stringify(listed)) {
+        return stop(patch, "residual-incomplete", [], `its commits list is not the whole residual upstream lacks (${residual.length} missing, ${listed.length} listed)`);
+      }
+    }
   }
   if (opts.publish && gitOk(repo, ["rev-parse", "--verify", "--quiet", `refs/heads/${name}`])) {
     throw new Error(`branch ${name} already exists; a candidate gets a new unique name and is never rewritten`);
@@ -323,15 +338,22 @@ export function verifyCandidate(opts: {
     } else {
       let before = record.upstreamSha;
       own.forEach((commit, i) => {
-        if (git(repo, ["rev-parse", `${commit}^`]) !== before) failures.push(`commit ${i + 1} does not sit directly on the one before it`);
+        const parents = git(repo, ["rev-list", "--parents", "-n", "1", commit]).split(" ").slice(1);
+        if (parents.length !== 1 || parents[0] !== before) failures.push(`commit ${i + 1} does not sit directly on the one before it, alone`);
         else if (git(repo, ["rev-parse", `${commit}^{tree}`]) !== rebuilt.steps[i]) {
           failures.push(`commit ${i + 1} of ${own.length} carries a tree the approved replay does not produce`);
         }
         before = commit;
       });
     }
-    if (!failures.length && git(repo, ["rev-parse", `${record.sourceSha}^{tree}`]) !== rebuilt.record.tree) {
-      failures.push("the source tree differs from the tree the approved patch list produces on that base");
+    if (record.tree !== git(repo, ["rev-parse", `${record.sourceSha}^{tree}`]) || record.tree !== rebuilt.record.tree) {
+      failures.push("the record's tree is not the source's tree or the tree the approved patch list produces on that base");
+    }
+    if (JSON.stringify(record.patches) !== JSON.stringify(rebuilt.record.patches)) {
+      failures.push("the record's patch ranges and commit counts differ from the register's");
+    }
+    if (!gitOk(repo, ["merge-base", "--is-ancestor", record.upstreamMainSha, resolveCommit(repo, opts.upstreamMain)])) {
+      failures.push("the record's upstream main tip is not on the fetched upstream main's history");
     }
     if (JSON.stringify(rebuilt.record.omitted) !== JSON.stringify(record.omitted)) failures.push("the omitted patches differ from what the register and upstream hold");
   }
@@ -403,9 +425,17 @@ export function removalProof(opts: { repo: string; patch: Patch; upstream: strin
 export type BehaviourResult = {
   ok: boolean;
   /** What the run is bound to: the exact candidate, its base, the omitted patch and the command's paths. */
-  bound: { sourceSha: string; upstreamSha: string; patch: string; paths: string[] } | null;
+  bound: { sourceSha: string; upstreamSha: string; patch: string; paths: string[]; passedFiles: string[] } | null;
   output: string;
 };
+
+const REPORT = ".behaviour-report.json";
+
+/** The registered test files vitest's own report lists as passed, relative to the checkout the run used. */
+function passedFiles(dir: string): string[] {
+  const report = JSON.parse(readFileSync(join(dir, REPORT), "utf8")) as { testResults: { name: string; status: string }[] };
+  return report.testResults.filter((r) => r.status === "passed").map((r) => relative(dir, r.name));
+}
 
 /**
  * Runs an omitted patch's behaviour test in a clean checkout of a verified candidate that does not carry it, so a
@@ -420,7 +450,7 @@ export function runBehaviour(opts: {
   approvedSource: string;
   forkDefault: string;
   upstreamMain: string;
-  command?: { install?: string[]; run: (paths: string[]) => string[] };
+  command?: { install?: string[]; run: (paths: string[]) => string[]; passed?: (dir: string) => string[] };
   env?: NodeJS.ProcessEnv;
 }): BehaviourResult {
   const refuse = (output: string): BehaviourResult => ({ ok: false, bound: null, output });
@@ -432,10 +462,11 @@ export function runBehaviour(opts: {
   if (opts.record.patches.some((p) => p.id === patch.id)) return refuse(`the candidate still carries ${patch.id}`);
   const removal = removalProof({ repo: opts.repo, patch, upstream: opts.record.upstreamSha, upstreamMain: opts.upstreamMain });
   if (!removal.omit) return refuse(`upstream does not hold ${patch.id} (${removal.state}); it stays in the build`);
-  const bound = { sourceSha: opts.record.sourceSha, upstreamSha: opts.record.upstreamSha, patch: patch.id, paths: patch.behaviourTest.paths };
+  const paths = patch.behaviourTest.paths;
   const command = opts.command ?? {
     install: ["pnpm", "install", "--frozen-lockfile"],
-    run: (paths: string[]) => ["pnpm", "exec", "vitest", "run", ...paths],
+    run: (files: string[]) => ["pnpm", "exec", "vitest", "run", "--reporter=json", `--outputFile=${REPORT}`, ...files],
+    passed: (dir: string) => passedFiles(dir),
   };
   return withWorktree(opts.repo, opts.record.sourceSha, (dir) => {
     const exec = (argv: string[]) =>
@@ -443,10 +474,13 @@ export function runBehaviour(opts: {
     try {
       let output = "";
       if (command.install) output += exec(command.install);
-      output += exec(command.run(patch.behaviourTest.paths));
-      return { ok: true, bound, output };
+      output += exec(command.run(paths));
+      const passed = command.passed?.(dir) ?? [];
+      const bound = { sourceSha: opts.record.sourceSha, upstreamSha: opts.record.upstreamSha, patch: patch.id, paths, passedFiles: passed };
+      return { ok: paths.every((f) => passed.includes(f)), bound, output };
     } catch (error) {
       const e = error as { stdout?: string; stderr?: string };
+      const bound = { sourceSha: opts.record.sourceSha, upstreamSha: opts.record.upstreamSha, patch: patch.id, paths, passedFiles: [] };
       return { ok: false, bound, output: `${e.stdout ?? ""}${e.stderr ?? ""}` };
     }
   });
@@ -468,11 +502,18 @@ export function handoffReady(opts: {
 }): Verdict {
   const gate = verifyCandidate(opts);
   const failures = [...gate.failures];
+  if (!failures.length) {
+    // Only a candidate on the tip is current: newer commits may change a proof input no overlap check names.
+    const fresh = recheckUpstream({ repo: opts.repo, upstreamSha: opts.record.upstreamSha, upstreamMain: opts.upstreamMain, register: opts.register });
+    if (fresh.verdict !== "fresh") failures.push(`upstream main moved ${fresh.lag} commit(s) past the candidate's base (${fresh.verdict}); rebuild on the tip`);
+  }
   for (const id of opts.record.omitted) {
     const run = opts.runs.find((r) => r.bound?.patch === id);
     const b = run?.bound;
-    if (!run?.ok || !b || b.sourceSha !== opts.record.sourceSha || b.upstreamSha !== opts.record.upstreamSha) {
-      failures.push(`omitted patch ${id} has no passing behaviour run bound to this candidate`);
+    const registered = opts.register.patches.find((p) => p.id === id)?.behaviourTest.paths ?? [];
+    const exact = !!b && JSON.stringify([...b.paths].sort()) === JSON.stringify([...registered].sort()) && registered.every((f) => b.passedFiles.includes(f));
+    if (!run?.ok || !b || b.sourceSha !== opts.record.sourceSha || b.upstreamSha !== opts.record.upstreamSha || !exact) {
+      failures.push(`omitted patch ${id} has no passing behaviour run of every registered test file bound to this candidate`);
     }
   }
   return { ok: failures.length === 0, failures };
@@ -505,6 +546,18 @@ export function retrievePatchRefs(opts: { repo: string; register: Register; fork
   return written;
 }
 
+/**
+ * Fetches the exact source a candidate was approved as from a durable non-default ref of the fork, and refuses a ref
+ * that does not name that SHA. Rehearsal tests this source itself; a fresh replay need not reproduce its SHA.
+ */
+export function retrieveSource(opts: { repo: string; forkUrl: string; ref: string; approvedSource: string }): string {
+  if (/^refs\/heads\/(main|master)$/.test(opts.ref)) throw new Error(`${opts.ref} is a default branch; a candidate lives on a branch of its own`);
+  git(opts.repo, ["fetch", "--quiet", "--no-tags", opts.forkUrl, `+${opts.ref}:refs/fork/sources/${opts.approvedSource}`]);
+  const got = resolveCommit(opts.repo, `refs/fork/sources/${opts.approvedSource}`);
+  if (got !== opts.approvedSource) throw new Error(`${opts.ref} names ${got}, not the approved source ${opts.approvedSource}`);
+  return got;
+}
+
 function flags(argv: string[]): { get(name: string): string | undefined; need(name: string): string } {
   const out = new Map<string, string>();
   for (let i = 0; i + 1 < argv.length; i += 2) out.set((argv[i] as string).replace(/^--/, ""), argv[i + 1] as string);
@@ -528,6 +581,10 @@ function main(argv: string[]): number {
   const register = loadRegister(f.get("register") ?? "fork/patch-register.json");
   if (cmd === "retrieve") {
     console.log(JSON.stringify(retrievePatchRefs({ repo, register, forkUrl: f.get("fork-url") ?? FORK_URL }), null, 2));
+    return 0;
+  }
+  if (cmd === "retrieve-source") {
+    console.log(retrieveSource({ repo, forkUrl: f.get("fork-url") ?? FORK_URL, ref: f.need("ref"), approvedSource: f.need("approved") }));
     return 0;
   }
   const upstreamMain = fetchUpstreamMain(repo);
@@ -569,7 +626,7 @@ function main(argv: string[]): number {
     console.log(JSON.stringify(v, null, 2));
     return v.ok ? 0 : 1;
   }
-  console.error("usage: candidate.ts retrieve|build|verify|recheck|removal|behaviour|handoff --repo . --register fork/patch-register.json ...");
+  console.error("usage: candidate.ts retrieve|retrieve-source|build|verify|recheck|removal|behaviour|handoff --repo . --register fork/patch-register.json ...");
   return 64;
 }
 
