@@ -75,7 +75,7 @@ export function drawArrival(
           settingsItem: arrival.item ? { section, item: arrival.item } : null,
           ...landingOf(section, arrival.item),
         }
-      : { view: "settings" },
+      : { view: "settings", settingsItem: null, settingsLanding: null },
   );
   if (delivery === undefined) return true;
   waiting = { delivery, section };

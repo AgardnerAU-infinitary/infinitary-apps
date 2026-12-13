@@ -15,6 +15,7 @@ import { focusWithRing } from "../design/focus";
 import { openReaderSheet } from "./AllowanceReaderSheet";
 import { arrivalOf } from "./accountArrival";
 import { openBudgetSheet } from "./BudgetSheet";
+import { retirePlaceWork } from "./placeWork";
 import { followSettingsEdits, settingsEditing } from "./settingsEdits";
 import { landingOf } from "./settingsLanding";
 import { isSettingsWindowPage } from "./settingsWindowPage";
@@ -227,6 +228,8 @@ function focusSettingsPlace(
 
 /** Draws the arrival where this page is: Settings open at the place it names. */
 export function applyArrival(arrival: SettingsPlace, set: SetShell): void {
+  // Row work an earlier place left waiting is not this one's, here as in the Settings window.
+  retirePlaceWork();
   // Read where no page draws too, such as a card action's unit test.
   const from = typeof document === "undefined" ? null : document.activeElement;
   if (arrival.readerSheet) openReaderSheet(arrival.readerSheet.account, arrival.readerSheet.draft);
@@ -267,7 +270,7 @@ export async function showSettingsFromCard(
       await window.infinitary.settingsWindow.open(windowArrival(arrival, true));
       return "window";
     } catch (error) {
-      // A window the person closed after it drew is not one that would not open.
+      // A window the person closed while it opened is not one that would not open.
       if (closedByPerson(error)) return "window";
       // A window that would not open leaves the person where the card sent them before this window existed.
     }
@@ -311,7 +314,7 @@ export function showSettings(
     // a newer pointing has moved them since (`stillNewest`); drawn here, it is final, so the view
     // watcher does not send it to the window a second time.
     void window.infinitary.settingsWindow.open(windowArrival(arrival)).catch((error: unknown) => {
-      // The person closed the window after it drew: Settings stays closed, not drawn here.
+      // The person closed the window while it opened: Settings stays closed, not drawn here.
       if (closedByPerson(error) || !stillNewest()) return;
       drawHere(arrival);
     });

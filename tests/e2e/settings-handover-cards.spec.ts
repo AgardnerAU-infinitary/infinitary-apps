@@ -223,9 +223,27 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
             (window as unknown as { __heldLandingTimers: Array<() => void> }).__heldLandingTimers
               .length,
         );
-      const heldBefore = await heldTimers();
+      const release = (from: number) =>
+        settings.evaluate((start) => {
+          const held = (window as unknown as { __heldLandingTimers: Array<() => void> })
+            .__heldLandingTimers;
+          for (const run of held.slice(start)) run();
+          return new Promise<void>((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => done())),
+          );
+        }, from);
+      // Positive control: with nothing replacing it, the held work of this very pointing says the
+      // row is missing, so what is held below is that pointing's own callback.
+      const controlFrom = await heldTimers();
       await ask(page, "show-settings", { section: "keyboard", item: "keyboard-prefix" });
       await opens.settled(3);
+      await expect.poll(heldTimers).toBeGreaterThan(controlFrom);
+      await release(controlFrom);
+      await expect(settings.locator("[data-setting-missing]")).toHaveCount(1);
+
+      const heldBefore = await heldTimers();
+      await ask(page, "show-settings", { section: "keyboard", item: "keyboard-prefix" });
+      await opens.settled(4);
       await expect.poll(heldTimers).toBeGreaterThan(heldBefore);
       await showCard(page, KEYBOARD_ASK.title);
       await pressKey(
@@ -235,16 +253,28 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
         }),
         "Enter",
       );
-      await opens.settled(4);
-      await settings.evaluate((from) => {
-        const held = (window as unknown as { __heldLandingTimers: Array<() => void> })
-          .__heldLandingTimers;
-        for (const run of held.slice(from)) run();
+      await opens.settled(5);
+      await release(heldBefore);
+      await expect(settings.locator("[data-setting-missing]")).toHaveCount(0);
+
+      // An open with no place named (the gear's) is a newer arrival too: it ends the wait of a
+      // pointing's row, so the control that enables afterwards takes no focus.
+      await ask(page, "show-settings", { section: "integrations", item: "inbox" });
+      await opens.settled(6);
+      await expect(toggle).toBeVisible();
+      await toggle.evaluate((control) => control.setAttribute("disabled", ""));
+      await ask(page, "show-settings", { section: "integrations", item: "inbox" });
+      await opens.settled(7);
+      await expect(row).toHaveAttribute("data-setting-landed", "on");
+      await page.evaluate(() => window.infinitary.settingsWindow.open({}));
+      await opens.settled(8);
+      await toggle.evaluate((control) => {
+        control.removeAttribute("disabled");
         return new Promise<void>((done) =>
           requestAnimationFrame(() => requestAnimationFrame(() => done())),
         );
-      }, heldBefore);
-      await expect(settings.locator("[data-setting-missing]")).toHaveCount(0);
+      });
+      await expect(toggle).not.toBeFocused();
 
       // Closing the window while a pointing's receipt is still in flight is the person's choice:
       // the pointing is not drawn in the main window afterwards.
@@ -287,11 +317,35 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
           return slot?.settled === true && slot.error !== undefined;
         })
         .toBe(true);
+      // The card has finished its press (its button is usable again) before its error line is judged.
+      const inboxButton = shownCard(page, INBOX_ASK.title).getByRole("button", {
+        name: INBOX_ASK.label,
+        exact: true,
+      });
+      await expect(inboxButton).toBeEnabled();
+      await page.evaluate(
+        () =>
+          new Promise<void>((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => done())),
+          ),
+      );
       await expect(page.locator("[data-settings-column]")).toHaveCount(0);
       await expect(
         shownCard(page, INBOX_ASK.title).getByText(m.cardSettingsWindowFailed()),
       ).toHaveCount(0);
+
+      // Contrast: the same press whose window starts over (a reload) before it answers is a real
+      // failure, and the card says so on its own error line.
+      const reloaded = (await opens.host()).opens.length;
+      await pressKey(inboxButton, "Enter");
+      await expect.poll(async () => (await opens.host()).opens.length).toBe(reloaded + 1);
+      const fresh = await settingsWindowOf(launched.app);
+      await fresh.reload();
+      await expect(
+        shownCard(page, INBOX_ASK.title).getByText(m.cardSettingsWindowFailed()),
+      ).toBeVisible({ timeout: 30_000 });
       await opens.holdReceipts(false);
+      await leaveSettings(await settingsWindowOf(launched.app));
     });
 
     await test.step("INF-5348: the Inbox card opens Integrations beside the Infinitary command's switch, with no key form or sign-in", async () => {
