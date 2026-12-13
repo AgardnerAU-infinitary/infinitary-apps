@@ -752,11 +752,22 @@ test("a card's Settings press whose section is not yet offered stays waiting acr
     await thisMac.release();
     await shown.release();
     await expect(settingsSection(settings, "devices")).toBeVisible({ timeout: 30_000 });
-    // The page has drawn the section and sent its receipt, which the host holds: the open is
-    // still pending, so an open that settled without the receipt would show here.
+    // The page has drawn the section and sent its receipt, which the host holds. The held receipt
+    // is the Settings page's own, for the delivery this press was handed, and the open is still
+    // pending: an open that settled without it would show here.
     await expect
       .poll(async () => ((await receipts.args()) ?? []).length, { timeout: 30_000 })
       .toBeGreaterThan(0);
+    const arrivals = await settings.evaluate(
+      () => (window as unknown as { arrivals: Array<number | undefined> }).arrivals,
+    );
+    expect(arrivals).toHaveLength(1);
+    const held = (await receipts.args()) as Array<[number, string]>;
+    const heldFrom = (await receipts.senders()) ?? [];
+    const drawnHeld = held.filter(
+      ([, how], index) => how === "drawn" && heldFrom[index] === settingsId,
+    );
+    expect(drawnHeld.map(([delivery]) => delivery)).toEqual([arrivals[0]]);
     expect(((await opens.results()) ?? []).at(-1)?.settled).toBe(false);
     const card = shownCard(page, DEVICES_TITLE);
     await receipts.release();
@@ -766,19 +777,11 @@ test("a card's Settings press whose section is not yet offered stays waiting acr
     expect(((await opens.results()) ?? []).at(-1)?.error).toBeUndefined();
     // The same card finished its press: ready again, button usable, no error line, answered once.
     await expect(card.getByRole("button", { name: "Open devices", exact: true })).toBeEnabled();
-    await expect(card.getByText(m.cardSettingsWindowFailed())).toHaveCount(0);
+    // Any alert, not the English wording: the page is in Arabic by now.
+    await expect(card.getByRole("alert")).toHaveCount(0);
     const cards = await page.evaluate(() => window.infinitary.cards.list());
     expect(cards.find((each) => each.id === "devices-open")?.status).toBe("ready");
     expect(await acts()).toBe(1);
-    const drawn = ((await receipts.args()) as Array<[number, string]>).filter(
-      ([, how]) => how === "drawn",
-    );
-    expect(drawn.length).toBe(1);
-    const arrivals = await settings.evaluate(
-      () => (window as unknown as { arrivals: Array<number | undefined> }).arrivals,
-    );
-    expect(arrivals).toHaveLength(1);
-    expect(drawn[0]?.[0]).toBe(arrivals[0]);
     expect(await selectedTab(settings)).toBe("devices");
     expect(await settingsWindowCount(app)).toBe(1);
     await setLanguage(saved.language ?? "en");

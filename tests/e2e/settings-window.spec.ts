@@ -1035,9 +1035,16 @@ test("a card's Settings button opens one Settings window beside the card, which 
                 y: here.y + step(roomBottom, roomTop),
               });
             } else {
-              const width = Math.max(minWidth, here.width + Math.min(30, roomRight));
-              const height = Math.max(minHeight, here.height - 20);
-              win.setBounds({ ...here, width: width === here.width ? width - 30 : width, height });
+              // Size alone, position untouched: shrink where the window is above its minimum,
+              // else grow into the room right of or below it, on each axis.
+              const widthBy = here.width - 30 >= minWidth ? -30 : roomRight >= 30 ? 30 : 0;
+              const heightBy = here.height - 20 >= minHeight ? -20 : roomBottom >= 20 ? 20 : 0;
+              if (widthBy === 0 && heightBy === 0) return { unavailable: true as const, area };
+              win.setBounds({
+                ...here,
+                width: here.width + widthBy,
+                height: here.height + heightBy,
+              });
             }
             return { bounds: win.getBounds(), area };
           }
@@ -1076,14 +1083,23 @@ test("a card's Settings button opens one Settings window beside the card, which 
       expect(await closeAndReopen()).toEqual(moved);
       const resizedRead = await change("resize");
       expect(resizedRead).not.toBeNull();
-      const resized = resizedRead?.bounds;
-      expect(inside(resized as Bounds, resizedRead?.area as Bounds)).toBe(true);
-      expect({ x: resized?.x, y: resized?.y }).toEqual({ x: moved?.x, y: moved?.y });
-      expect({ width: resized?.width, height: resized?.height }).not.toEqual({
-        width: moved?.width,
-        height: moved?.height,
-      });
-      expect(await closeAndReopen()).toEqual(resized);
+      // A window at its minimum with no room to grow cannot be resized: that is this display, not
+      // the product, so the resize-only check is recorded as unavailable.
+      if (resizedRead && "unavailable" in resizedRead) {
+        test.info().annotations.push({
+          type: "resize-only-unavailable",
+          description: JSON.stringify(resizedRead.area),
+        });
+      } else {
+        const resized = resizedRead?.bounds;
+        expect(inside(resized as Bounds, resizedRead?.area as Bounds)).toBe(true);
+        expect({ x: resized?.x, y: resized?.y }).toEqual({ x: moved?.x, y: moved?.y });
+        expect({ width: resized?.width, height: resized?.height }).not.toEqual({
+          width: moved?.width,
+          height: moved?.height,
+        });
+        expect(await closeAndReopen()).toEqual(resized);
+      }
       // Only the main window is closed: the Settings window goes with it.
       await app
         .evaluate(async ({ BrowserWindow }) => {
