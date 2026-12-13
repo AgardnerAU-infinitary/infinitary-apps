@@ -1037,8 +1037,11 @@ test("a card's Settings button opens one Settings window beside the card, which 
             } else {
               // Size alone, position untouched: shrink where the window is above its minimum,
               // else grow into the room right of or below it, on each axis.
-              const widthBy = here.width - 30 >= minWidth ? -30 : roomRight >= 30 ? 30 : 0;
-              const heightBy = here.height - 20 >= minHeight ? -20 : roomBottom >= 20 ? 20 : 0;
+              // Each change is capped at the room the axis really has.
+              const along = (size: number, least: number, grow: number, by: number) =>
+                size > least ? -Math.min(by, size - least) : grow > 0 ? Math.min(by, grow) : 0;
+              const widthBy = along(here.width, minWidth, roomRight, 30);
+              const heightBy = along(here.height, minHeight, roomBottom, 20);
               if (widthBy === 0 && heightBy === 0) return { unavailable: true as const, area };
               win.setBounds({
                 ...here,

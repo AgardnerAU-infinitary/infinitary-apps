@@ -775,7 +775,7 @@ test("a card's Settings press whose section is not yet offered stays waiting acr
       .poll(async () => ((await opens.results()) ?? []).at(-1)?.settled, { timeout: 30_000 })
       .toBe(true);
     expect(((await opens.results()) ?? []).at(-1)?.error).toBeUndefined();
-    // The same card finished its press: ready again, button usable, no error line, answered once.
+    // The same card finished its press: ready again, button usable, no error line.
     await expect(card.getByRole("button", { name: "Open devices", exact: true })).toBeEnabled();
     // Any alert, not the English wording: the page is in Arabic by now.
     await expect(card.getByRole("alert")).toHaveCount(0);
