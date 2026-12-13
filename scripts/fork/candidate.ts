@@ -291,41 +291,49 @@ export function runBehaviour(opts: { repo: string; source: string; paths: string
   });
 }
 
-function flags(argv: string[]): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (let i = 0; i < argv.length; i += 2) out[argv[i].replace(/^--/, "")] = argv[i + 1];
-  return out;
+function flags(argv: string[]): { get(name: string): string | undefined; need(name: string): string } {
+  const out = new Map<string, string>();
+  for (let i = 0; i + 1 < argv.length; i += 2) out.set((argv[i] as string).replace(/^--/, ""), argv[i + 1] as string);
+  return {
+    get: (name) => out.get(name),
+    need: (name) => {
+      const v = out.get(name);
+      if (v === undefined) throw new Error(`missing --${name}`);
+      return v;
+    },
+  };
 }
 
 function main(argv: string[]): number {
   const [cmd, ...rest] = argv;
   const f = flags(rest);
-  const repo = f.repo ?? process.cwd();
-  const register = loadRegister(f.register ?? "fork/patch-register.json");
+  const repo = f.get("repo") ?? process.cwd();
+  const register = loadRegister(f.get("register") ?? "fork/patch-register.json");
   if (cmd === "build") {
-    const r = buildCandidate({ repo, register, upstream: f.upstream, name: f.name, publish: f.publish === "true" });
+    const r = buildCandidate({ repo, register, upstream: f.need("upstream"), name: f.need("name"), publish: f.get("publish") === "true" });
     console.log(JSON.stringify(r, null, 2));
-    if (r.ok && f.record) writeFileSync(f.record, `${JSON.stringify(r.record, null, 2)}\n`);
+    const out = f.get("record");
+    if (r.ok && out) writeFileSync(out, `${JSON.stringify(r.record, null, 2)}\n`);
     return r.ok ? 0 : 2;
   }
   if (cmd === "verify") {
-    const record = JSON.parse(readFileSync(f.record, "utf8")) as CandidateRecord;
-    const v = verifyCandidate({ repo, record, register, approvedSource: f.approved, forkDefault: f["fork-default"] });
+    const record = JSON.parse(readFileSync(f.need("record"), "utf8")) as CandidateRecord;
+    const v = verifyCandidate({ repo, record, register, approvedSource: f.need("approved"), forkDefault: f.need("fork-default") });
     console.log(JSON.stringify(v, null, 2));
     return v.ok ? 0 : 1;
   }
   if (cmd === "recheck") {
-    const r = recheckUpstream({ repo, upstreamSha: f.upstream, live: f.live, register });
+    const r = recheckUpstream({ repo, upstreamSha: f.need("upstream"), live: f.need("live"), register });
     console.log(JSON.stringify(r, null, 2));
     return r.verdict === "hold" ? 3 : 0;
   }
   if (cmd === "removal") {
-    const all = register.patches.map((patch) => removalProof({ repo, patch, upstream: f.upstream }));
+    const all = register.patches.map((patch) => removalProof({ repo, patch, upstream: f.need("upstream") }));
     console.log(JSON.stringify(all, null, 2));
     return 0;
   }
   if (cmd === "behaviour") {
-    const r = runBehaviour({ repo, source: f.source, paths: f.paths.split(",") });
+    const r = runBehaviour({ repo, source: f.need("source"), paths: f.need("paths").split(",") });
     console.log(r.output);
     return r.ok ? 0 : 1;
   }

@@ -282,7 +282,11 @@ describe("removing an upstreamed patch", () => {
 
   it("keeps only the missing part when upstream took half", () => {
     const w = world();
-    const [first, second] = git("rev-list", "--reverse", `${w.a.base}..${w.a.head}`).split("\n");
+    const [first = "", second = ""] = git(
+      "rev-list",
+      "--reverse",
+      `${w.a.base}..${w.a.head}`,
+    ).split("\n");
     git("cherry-pick", first);
     const r = removalProof({ repo, patch: w.a, upstream: "main" });
     expect(r).toMatchObject({ state: "partial", omit: false, residual: [second] });
