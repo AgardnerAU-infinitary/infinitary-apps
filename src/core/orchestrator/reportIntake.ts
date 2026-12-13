@@ -383,7 +383,9 @@ export class ReportIntake {
     // is not proof and starts no carry: recorded before anything carried, it
     // is the task's first plan, so a task that starts on a reviewed commit
     // plans its own scenarios before its first edit and the earlier proof
-    // stays behind. After a carry it builds on the carried plans.
+    // stays behind. Plans carry only with the proof: after a carry of proof
+    // a plan builds on the carried plans, and a carry of the pass alone
+    // copies none.
     const carried =
       builder || input.kind === "plan"
         ? undefined
@@ -394,8 +396,8 @@ export class ReportIntake {
             proofDir: (taskId) => crewmateCardPicturesDir(this.options.paths, taskId),
           });
     if (carried?.proof) {
-      // The carry copied the earlier task's plans, so a plan of this task's
-      // own now names their revision.
+      // This carry brought the proof and its plans, so a plan of this
+      // task's own now names their revision.
       const revision =
         this.options.tasks.get(owner.id)?.delivery?.liveValidation?.scenarioRevision ?? 0;
       throw new Error(

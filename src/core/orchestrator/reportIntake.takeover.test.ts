@@ -14,12 +14,12 @@ import { seedProject } from "../workspace/seedProject";
 fakeCrewTimersEachTest();
 
 // INF-6536 finding 3: a takeover at the very commit an earlier task's review
-// passed carries that pass and its accepted proof, so its crewmate's proof
-// at that commit is neither needed nor recorded; at a new commit it records
-// its own, as now. A plan recorded first, before anything carried, records
-// at that commit as the takeover's first plan, so a task built on a reviewed
-// commit plans before its first edit (filed from a task whose pre-edit plan
-// was refused there); after a carry, a plan names the carried revision.
+// passed carries that pass, and with it the accepted proof and its plans
+// while the takeover has no plan of its own; a run recorded then is refused,
+// because the carried proof stands. A plan recorded first starts no carry,
+// so the takeover plans and proves its own scenarios at that commit before
+// any edit; after a carry of proof, its plan names the carried revision. At
+// a new commit nothing carries.
 describe("a takeover recording proof at the reviewed commit", () => {
   const REVIEWED = "4f1c2b9e8d7a6c5b4a39281706f5e4d3c2b1a098";
   const NEXT = "9e2d1c0b8a7f6e5d4c3b2a1908f7e6d5c4b3a291";
