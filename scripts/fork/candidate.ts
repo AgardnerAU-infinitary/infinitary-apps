@@ -5,7 +5,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -431,10 +431,10 @@ export type BehaviourResult = {
 
 const REPORT = ".behaviour-report.json";
 
-/** The registered test files vitest's own report lists as passed, relative to the checkout the run used. */
-function passedFiles(dir: string): string[] {
+/** The test files vitest's own report lists as passed, relative to the checkout; real paths, as a temporary folder may sit behind a symbolic link (macOS /var). */
+export function passedFiles(dir: string): string[] {
   const report = JSON.parse(readFileSync(join(dir, REPORT), "utf8")) as { testResults: { name: string; status: string }[] };
-  return report.testResults.filter((r) => r.status === "passed").map((r) => relative(dir, r.name));
+  return report.testResults.filter((r) => r.status === "passed").map((r) => relative(realpathSync(dir), realpathSync(r.name)));
 }
 
 /**

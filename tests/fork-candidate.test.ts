@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -10,6 +10,7 @@ import {
   loadRegister,
   type Patch,
   parseRegister,
+  passedFiles,
   type Register,
   recheckUpstream,
   removalProof,
@@ -703,6 +704,28 @@ describe("handing a candidate on", () => {
       env: ENV,
     });
     expect(v.failures.join("\n")).toMatch(/moved 1 commit\(s\) past the candidate's base/);
+  });
+});
+
+describe("reading vitest's report", () => {
+  it("names the passed files relative to the checkout even when it is reached through a symbolic link", () => {
+    const real = mkdtempSync(join(tmpdir(), "fork-report-"));
+    const link = `${real}-link`;
+    try {
+      mkdirSync(join(real, "tests"));
+      writeFileSync(join(real, "tests/a.test.ts"), "");
+      writeFileSync(join(real, "tests/b.test.ts"), "");
+      symlinkSync(real, link);
+      const results = [
+        { name: join(real, "tests/a.test.ts"), status: "passed" },
+        { name: join(real, "tests/b.test.ts"), status: "failed" },
+      ];
+      writeFileSync(join(real, ".behaviour-report.json"), JSON.stringify({ testResults: results }));
+      expect(passedFiles(link)).toEqual(["tests/a.test.ts"]);
+    } finally {
+      rmSync(link, { force: true });
+      rmSync(real, { recursive: true, force: true });
+    }
   });
 });
 
