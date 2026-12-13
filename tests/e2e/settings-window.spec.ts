@@ -613,7 +613,17 @@ test("a card's Settings button opens one Settings window beside the card, which 
           }
         });
       // The gear's own open: what the host answers it, and what the Settings page sends back as
-      // drawn. Restoring the window comes first in the host, so only these show the open settled.
+      // drawn for the delivery the gear's press handed it. A receipt still pending from an earlier
+      // open carries another delivery, so it cannot stand in. Restoring the window comes first in
+      // the host, so only these show the open settled.
+      const settingsPage = await settingsWindowOf(app);
+      await settingsPage.evaluate(() => {
+        const held = window as unknown as { gearArrivals: Array<number | undefined> };
+        held.gearArrivals = [];
+        window.infinitary.settingsWindow.onArrive((arrival) => {
+          held.gearArrivals.push(arrival.delivery);
+        });
+      });
       await app.evaluate(({ ipcMain }) => {
         const handlers = (
           ipcMain as typeof ipcMain & {
@@ -622,7 +632,7 @@ test("a card's Settings button opens one Settings window beside the card, which 
         )._invokeHandlers;
         const seen: {
           opens: Array<{ settled: boolean; error?: string }>;
-          drawn: Array<{ delivery: number; sender: number }>;
+          drawn: number[];
         } = { opens: [], drawn: [] };
         (globalThis as { __gearOpen?: typeof seen }).__gearOpen = seen;
         const open = handlers.get("inf:settings-window:open");
@@ -646,25 +656,37 @@ test("a card's Settings button opens one Settings window beside the card, which 
         });
         ipcMain.removeHandler("inf:settings-window:applied");
         ipcMain.handle("inf:settings-window:applied", (event, delivery: number, how: string) => {
-          if (how === "drawn") seen.drawn.push({ delivery, sender: event.sender.id });
+          if (how === "drawn") seen.drawn.push(delivery);
           return applied(event, delivery, how);
         });
       });
       await page.getByRole("button", { name: "Settings", exact: true }).click();
+      const gearArrivals = () =>
+        settingsPage.evaluate(
+          () => (window as unknown as { gearArrivals: Array<number | undefined> }).gearArrivals,
+        );
+      const hostSaw = () =>
+        app.evaluate(() => {
+          const seen = (
+            globalThis as {
+              __gearOpen?: { opens: Array<{ settled: boolean; error?: string }>; drawn: number[] };
+            }
+          ).__gearOpen;
+          return { opens: seen?.opens ?? [], drawn: seen?.drawn ?? [] };
+        });
+      // One delivery reached the Settings page from the press, and the host answered exactly that
+      // delivery as drawn, once.
+      await expect.poll(async () => (await gearArrivals()).length).toBe(1);
+      const [delivery] = await gearArrivals();
+      expect(delivery).toBeDefined();
       await expect
-        .poll(() =>
-          app.evaluate(() => {
-            const seen = (
-              globalThis as {
-                __gearOpen?: {
-                  opens: Array<{ settled: boolean; error?: string }>;
-                  drawn: unknown[];
-                };
-              }
-            ).__gearOpen;
-            return JSON.stringify({ opens: seen?.opens, drawn: seen?.drawn.length });
-          }),
-        )
+        .poll(async () => {
+          const seen = await hostSaw();
+          return JSON.stringify({
+            opens: seen.opens,
+            drawn: seen.drawn.filter((one) => one === delivery).length,
+          });
+        })
         .toBe(JSON.stringify({ opens: [{ settled: true }], drawn: 1 }));
       await expect.poll(() => settingsWindowCount(app)).toBe(1);
       // Every journey's windows stay hidden, so the restore is the observable: showing and focusing are not.
