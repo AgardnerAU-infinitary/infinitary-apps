@@ -39,7 +39,7 @@ export type CandidateRecord = {
   schema: 1;
   name: string;
   upstreamSha: string;
-  /** The upstream main tip the candidate was built on: equal to `upstreamSha`, and reachable from today's tip. */
+  /** The upstream main tip read when the record was made. The gate requires it to equal `upstreamSha` and be reachable from today's tip; the temporary historical rebuild records today's tip even when it replays an older base. */
   upstreamMainSha: string;
   sourceSha: string;
   tree: string;
