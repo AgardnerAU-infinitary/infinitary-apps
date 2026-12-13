@@ -9,6 +9,7 @@ import {
 } from "@shared/settingsWindow";
 import { app, BrowserWindow, screen, type WebContents, type WebFrameMain } from "electron";
 import { hostDesktop, hostPlatform } from "../core/platform";
+import { SETTINGS_WINDOW_CLOSED_AFTER_DRAW } from "../shared/settingsWindow";
 import { broadcast } from "./ipc";
 import { followWindowCommands, moveCommands, shellCommands } from "./keyboard";
 import type { KeyReminderStore } from "./keyReminders";
@@ -154,12 +155,17 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
     pending.resolve(outcome);
   };
   let deliveries = 0;
+  // Whether the window now open has drawn a place, so a close that follows is the person's own.
+  let drew = false;
   const settle = (delivery: number | undefined, error?: Error) => {
     const receipt = delivery === undefined ? undefined : receipts.get(delivery);
     if (!receipt || delivery === undefined) return;
     receipts.delete(delivery);
     if (error) receipt.reject(error);
-    else receipt.resolve();
+    else {
+      drew = true;
+      receipt.resolve();
+    }
   };
   const settleAll = (error: Error) => {
     for (const delivery of [...receipts.keys()]) settle(delivery, error);
@@ -237,6 +243,7 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
   };
 
   const create = (arrival: SettingsArrival): BrowserWindow => {
+    drew = false;
     const { mainDir, shell, hideWindow, isDev, isRelease, rendererSource } = options;
     const material = windowMaterialOptions(
       mainWindowMaterial({ platform: hostPlatform(), hidden: hideWindow }),
@@ -339,7 +346,11 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
     });
     win.on("closed", () => {
       // i18n-exempt: a failure the caller replaces with its own words, never shown
-      settleAll(new Error("The Settings window closed before it drew."));
+      settleAll(
+        new Error(
+          drew ? SETTINGS_WINDOW_CLOSED_AFTER_DRAW : "The Settings window closed before it drew.",
+        ),
+      );
       slot.gone(win);
       shell.windowFront(
         BrowserWindow.getAllWindows().some((other) => !other.isDestroyed() && other.isFocused()),

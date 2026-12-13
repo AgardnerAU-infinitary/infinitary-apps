@@ -48,7 +48,7 @@ import { thisDesktop } from "../design/core/desktop";
 import { isView } from "../devices/viewWords";
 import { goHome } from "./homeDestination";
 import { KeyringPasswordForm } from "./KeyringPasswordForm";
-import { onPlaceWorkRetired } from "./placeWork";
+import { onPlaceWorkRetired, placeOwner, stillOwns } from "./placeWork";
 import { SecretQuestion } from "./SecretQuestion";
 import { moveSecrets } from "./secretsMove";
 import { LABEL_GAP, ROW_GAP, SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
@@ -308,12 +308,12 @@ function SecretsPage() {
   // A secret's row the first mate's offer named (`secret:` and its name or
   // reference) opens once the list is read; a name that matches nothing
   // leaves Secrets as it is.
-  const [rowArrival, setRowArrival] = useState<string | null>(null);
+  const [rowArrival, setRowArrival] = useState<{ name: string; owner: number } | null>(null);
   useEffect(() => {
     if (arrival === null) return;
     useShellStore.getState().clearSettingsItem();
     if (arrival.startsWith(SECRET_ROW_ITEM)) {
-      setRowArrival(arrival.slice(SECRET_ROW_ITEM.length).trim());
+      setRowArrival({ name: arrival.slice(SECRET_ROW_ITEM.length).trim(), owner: placeOwner() });
       return;
     }
     const area = SECRETS_AREAS.find((option) => option.value === arrival)?.value;
@@ -335,9 +335,11 @@ function SecretsPage() {
   useEffect(() => {
     if (rowArrival === null || !view) return;
     setRowArrival(null);
-    const named = rowArrival.toLocaleLowerCase();
+    // A newer arrival took the window over while the list was read: its row is not this one's.
+    if (!stillOwns(rowArrival.owner)) return;
+    const named = rowArrival.name.toLocaleLowerCase();
     const entry =
-      view.entries.find((candidate) => candidate.ref === rowArrival) ??
+      view.entries.find((candidate) => candidate.ref === rowArrival.name) ??
       view.entries.find((candidate) => candidate.label.toLocaleLowerCase() === named);
     if (!entry) return;
     setSearch("");
@@ -345,6 +347,7 @@ function SecretsPage() {
     // The row exists once Manage has closed and the search no longer hides it.
     frame.current = requestAnimationFrame(() => {
       frame.current = null;
+      if (!stillOwns(rowArrival.owner)) return;
       const row = root.current?.querySelector<HTMLDetailsElement>(
         `[data-secret-row="${CSS.escape(entry.ref)}"] > details`,
       );

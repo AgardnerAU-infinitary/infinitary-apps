@@ -3,12 +3,14 @@ import { type RefObject, useEffect, useState } from "react";
 import { useShellStore } from "../app/store";
 import { focusWithRing } from "../design/focus";
 import { motionToken } from "../design/motion";
-import { onPlaceWorkRetired } from "./placeWork";
+import { onPlaceWorkRetired, placeOwner, stillOwns } from "./placeWork";
 
 /**
  * Landing on one Settings row (docs/card-authoring.md, "Actions and effects";
- * primitives/app-actions.md, "Pointing"): a card's button, the first mate's
- * `show-settings` or a panel's `point.openSettings` names a section and a row
+ * primitives/app-actions.md, "Pointing"): Settings drawn in place for a card's
+ * button, the first mate's `show-settings`, a panel's `point.openSettings` or
+ * Find a setting (an open Settings window takes the last three's row; a live
+ * desktop card's press opens that window at the section alone) names a section and a row
  * the shared list holds (`src/shared/settingsPlaces.ts`), and Settings opens
  * that section, scrolls the row into view, rings its control and marks the
  * row. Pressing the control stays the person's own act.
@@ -110,7 +112,7 @@ export function useSettingsLanding(
 ): SettingsPlace | null {
   const landing = useShellStore((s) => s.settingsLanding);
   // A new object for each landing, so landing on the same row again lands again.
-  const [active, setActive] = useState<{ place: SettingsPlace } | null>(null);
+  const [active, setActive] = useState<{ place: SettingsPlace; owner: number } | null>(null);
   const [missing, setMissing] = useState<SettingsPlace | null>(null);
   // A landing on a section this window never showed does not wait for the next visit.
   useEffect(() => () => useShellStore.getState().clearSettingsLanding(), []);
@@ -127,12 +129,17 @@ export function useSettingsLanding(
     if (!landing || landing.section !== section) return;
     useShellStore.getState().clearSettingsLanding();
     const place = settingsPlaceOf(landing.section, landing.item);
-    setActive(place ? { place } : null);
+    setActive(place ? { place, owner: placeOwner() } : null);
   }, [landing, section]);
   useEffect(() => {
     setMissing(null);
     const root = region.current;
     if (!active || !root) return;
+    // A newer arrival took the window over after this landing began: it is not this row's to land.
+    if (!stillOwns(active.owner)) {
+      setActive(null);
+      return;
+    }
     // A landing lands once: leaving its section, or landing, ends it, so a
     // later visit to the section in the same Settings leaves focus where it is.
     if (active.place.section !== section) {
@@ -147,8 +154,17 @@ export function useSettingsLanding(
       return;
     }
     const view = root.ownerDocument.defaultView ?? window;
-    let settle = view.setTimeout(() => setMissing(active.place), LANDING_SETTLE_MS);
+    const missingLater = () =>
+      view.setTimeout(() => {
+        if (stillOwns(active.owner)) setMissing(active.place);
+      }, LANDING_SETTLE_MS);
+    let settle = missingLater();
     const observer = new MutationObserver(() => {
+      if (!stillOwns(active.owner)) {
+        observer.disconnect();
+        view.clearTimeout(settle);
+        return;
+      }
       const row = root.querySelector<HTMLElement>(selector);
       if (row) {
         observer.disconnect();
@@ -158,7 +174,7 @@ export function useSettingsLanding(
         return;
       }
       view.clearTimeout(settle);
-      settle = view.setTimeout(() => setMissing(active.place), LANDING_SETTLE_MS);
+      settle = missingLater();
     });
     observer.observe(root, { childList: true, subtree: true });
     return () => {

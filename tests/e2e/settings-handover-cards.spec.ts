@@ -30,8 +30,8 @@ import {
 } from "./scenarios/askedWithoutEvidence";
 import { launchSecrets, secretsArea } from "./secretsHarness";
 import { settingsSection } from "./settings";
-import { settingsWindowCount, settingsWindowOf } from "./settingsWindow";
-import { expectNoCard, shownCard } from "./stack";
+import { settingsWindowCount, settingsWindowOf, trackSettingsOpens } from "./settingsWindow";
+import { expectNoCard, showCard, shownCard } from "./stack";
 import { focusOn, pressKey, pressKeyTakingFrame } from "./windowKeys";
 
 /**
@@ -105,6 +105,11 @@ const INBOX_ASK = {
   place: "Settings › Integrations › Infinitary command",
 };
 
+/** A second crewmate card, at Keyboard, whose section-only press follows a pointing at a row that section does not draw here. */
+/** How long the page waits before it says a pointed-at row is not drawn, in the one step that holds it back. */
+const MISSING_LINE_WAIT_MS = 3000;
+const KEYBOARD_ASK = { title: "Look at the keyboard preset", label: "Open keyboard settings" };
+
 function seedInboxAsk(userDataDir: string): void {
   const db = openDatabase(userDataDir);
   seedTask(new TaskService({ db, strict: true }), {
@@ -128,6 +133,26 @@ function seedInboxAsk(userDataDir: string): void {
         label: INBOX_ASK.label,
         default: true,
         effect: { kind: "open", target: "settings", section: "integrations", item: "inbox" },
+      },
+      { id: "not-now", label: "Not now", declines: true },
+    ],
+  });
+  new CardStore(db).upsert({
+    id: "card-keyboard-ask",
+    taskId: "inbox-ask",
+    author: "crewmate",
+    priority: 30,
+    title: KEYBOARD_ASK.title,
+    meta: "crewmate 1",
+    body: "<p>Take a look at the keyboard preset when you can.</p>",
+    status: "ready",
+    createdAt: Date.now() + 1,
+    actions: [
+      {
+        id: "open",
+        label: KEYBOARD_ASK.label,
+        default: true,
+        effect: { kind: "open", target: "settings", section: "keyboard" },
       },
       { id: "not-now", label: "Not now", declines: true },
     ],
@@ -161,11 +186,16 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
       await expect(row).not.toHaveAttribute("data-setting-landed", "on");
 
       // A pointing's row waits for a control that is not enabled yet; a later card press at the
-      // same section ends that wait, so the control enabling afterwards takes no focus.
+      // same section ends that wait, so the control enabling afterwards takes no focus. Each press
+      // is waited on until the host answered it and the page drew its own delivery.
+      const opens = await trackSettingsOpens(launched.app, settings);
       await toggle.evaluate((control) => control.setAttribute("disabled", ""));
       await ask(page, "show-settings", { section: "integrations", item: "inbox" });
+      await opens.settled(1);
       await expect(row).toHaveAttribute("data-setting-landed", "on");
+      await showCard(page, INBOX_ASK.title);
       await pressKey(open, "Enter");
+      await opens.settled(2);
       await toggle.evaluate((control) => {
         control.removeAttribute("disabled");
         return new Promise<void>((done) =>
@@ -173,7 +203,52 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
         );
       });
       await expect(toggle).not.toBeFocused();
+
+      // A pointing at a row Keyboard does not draw here waits to say so; a card press at Keyboard
+      // ends that wait, so the line never appears. The wait is stretched so the press lands first.
+      await settings.evaluate((settle) => {
+        const original = window.setTimeout.bind(window);
+        window.setTimeout = ((handler: TimerHandler, ms?: number, ...args: unknown[]) =>
+          original(handler, ms === 1000 ? settle : ms, ...args)) as typeof window.setTimeout;
+      }, MISSING_LINE_WAIT_MS);
+      await ask(page, "show-settings", { section: "keyboard", item: "keyboard-prefix" });
+      await opens.settled(3);
+      await showCard(page, KEYBOARD_ASK.title);
+      await pressKey(
+        shownCard(page, KEYBOARD_ASK.title).getByRole("button", {
+          name: KEYBOARD_ASK.label,
+          exact: true,
+        }),
+        "Enter",
+      );
+      await opens.settled(4);
+      await settings.evaluate(
+        (wait) => new Promise<void>((done) => window.setTimeout(done, wait)),
+        MISSING_LINE_WAIT_MS + 500,
+      );
+      await expect(settings.locator("[data-setting-missing]")).toHaveCount(0);
+
+      // Closing the window while a pointing's receipt is still in flight is the person's choice:
+      // the pointing is not drawn in the main window afterwards.
+      await opens.holdReceipts(true);
+      const inFlight = (await opens.host()).opens.length;
+      await ask(page, "show-settings", { section: "integrations", item: "inbox" });
+      await expect.poll(async () => (await opens.host()).opens.length).toBe(inFlight + 1);
       await leaveSettings(settings);
+      await expect
+        .poll(async () => {
+          const slot = (await opens.host()).opens[inFlight];
+          return slot?.settled === true && slot.error !== undefined;
+        })
+        .toBe(true);
+      await page.evaluate(
+        () =>
+          new Promise<void>((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => done())),
+          ),
+      );
+      await expect(page.locator("[data-settings-column]")).toHaveCount(0);
+      await opens.holdReceipts(false);
     });
 
     await test.step("INF-5348: the Inbox card opens Integrations beside the Infinitary command's switch, with no key form or sign-in", async () => {

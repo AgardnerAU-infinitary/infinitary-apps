@@ -6,6 +6,17 @@ import { z } from "zod";
  * card's Settings button hands to it.
  */
 
+/**
+ * What a refused open says when the person closed a window that had already drawn a place: it was
+ * not a failure of the window, so no caller draws Settings in the main window or writes an error.
+ */
+export const SETTINGS_WINDOW_CLOSED_AFTER_DRAW = "settings-window-closed-after-draw";
+
+/** Whether an open was refused only because the person closed the window after it had drawn. */
+export function closedAfterDraw(error: unknown): boolean {
+  return error instanceof Error && error.message.includes(SETTINGS_WINDOW_CLOSED_AFTER_DRAW);
+}
+
 /** The preload's argument that makes a window's page the Settings window's. */
 const SETTINGS_WINDOW_ARG = "--inf-settings-window";
 /** The `<html data-settings-window>` mark the preload sets on that page before its first paint. */

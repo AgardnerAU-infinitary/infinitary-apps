@@ -23,6 +23,7 @@ import {
   selectedTab,
   settingsWindowCount,
   settingsWindowOf,
+  trackSettingsOpens,
 } from "./settingsWindow";
 import { showCard, shownCard } from "./stack";
 import {
@@ -639,77 +640,11 @@ test("a card's Settings button opens one Settings window beside the card, which 
       // open carries another delivery, so it cannot stand in. Restoring the window comes first in
       // the host, so only these show the open settled.
       const settingsPage = await settingsWindowOf(app);
-      await settingsPage.evaluate(() => {
-        const held = window as unknown as { gearArrivals: Array<number | undefined> };
-        held.gearArrivals = [];
-        window.infinitary.settingsWindow.onArrive((arrival) => {
-          held.gearArrivals.push(arrival.delivery);
-        });
-      });
-      await app.evaluate(({ ipcMain }) => {
-        const handlers = (
-          ipcMain as typeof ipcMain & {
-            _invokeHandlers: Map<string, Parameters<typeof ipcMain.handle>[1]>;
-          }
-        )._invokeHandlers;
-        const seen: {
-          opens: Array<{ settled: boolean; error?: string }>;
-          drawn: number[];
-        } = { opens: [], drawn: [] };
-        (globalThis as { __gearOpen?: typeof seen }).__gearOpen = seen;
-        const open = handlers.get("inf:settings-window:open");
-        const applied = handlers.get("inf:settings-window:applied");
-        if (!open || !applied) throw new Error("Missing Settings window handler");
-        ipcMain.removeHandler("inf:settings-window:open");
-        ipcMain.handle("inf:settings-window:open", (event, ...args) => {
-          const slot: { settled: boolean; error?: string } = { settled: false };
-          seen.opens.push(slot);
-          const answer = open(event, ...args);
-          Promise.resolve(answer).then(
-            () => {
-              slot.settled = true;
-            },
-            (error: unknown) => {
-              slot.settled = true;
-              slot.error = String(error);
-            },
-          );
-          return answer;
-        });
-        ipcMain.removeHandler("inf:settings-window:applied");
-        ipcMain.handle("inf:settings-window:applied", (event, delivery: number, how: string) => {
-          if (how === "drawn") seen.drawn.push(delivery);
-          return applied(event, delivery, how);
-        });
-      });
+      const opens = await trackSettingsOpens(app, settingsPage);
       await page.getByRole("button", { name: "Settings", exact: true }).click();
-      const gearArrivals = () =>
-        settingsPage.evaluate(
-          () => (window as unknown as { gearArrivals: Array<number | undefined> }).gearArrivals,
-        );
-      const hostSaw = () =>
-        app.evaluate(() => {
-          const seen = (
-            globalThis as {
-              __gearOpen?: { opens: Array<{ settled: boolean; error?: string }>; drawn: number[] };
-            }
-          ).__gearOpen;
-          return { opens: seen?.opens ?? [], drawn: seen?.drawn ?? [] };
-        });
       // One delivery reached the Settings page from the press, and the host answered exactly that
       // delivery as drawn, once.
-      await expect.poll(async () => (await gearArrivals()).length).toBe(1);
-      const [delivery] = await gearArrivals();
-      expect(delivery).toBeDefined();
-      await expect
-        .poll(async () => {
-          const seen = await hostSaw();
-          return JSON.stringify({
-            opens: seen.opens,
-            drawn: seen.drawn.filter((one) => one === delivery).length,
-          });
-        })
-        .toBe(JSON.stringify({ opens: [{ settled: true }], drawn: 1 }));
+      await opens.settled(1);
       await expect.poll(() => settingsWindowCount(app)).toBe(1);
       // Every journey's windows stay hidden, so the restore is the observable: showing and focusing are not.
       if (minimizes) await expect.poll(async () => (await settingsState())?.minimized).toBe(false);

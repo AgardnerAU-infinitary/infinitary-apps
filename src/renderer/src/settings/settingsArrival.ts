@@ -4,7 +4,11 @@ import type { DeviceArrival } from "@shared/deviceArrival";
 import { deviceArrival } from "@shared/deviceArrival";
 import * as m from "@shared/i18n/messages.generated";
 import { integrationSignIn, openedSection } from "@shared/integrations";
-import type { SettingsArrival, SettingsWindowState } from "@shared/settingsWindow";
+import {
+  closedAfterDraw,
+  type SettingsArrival,
+  type SettingsWindowState,
+} from "@shared/settingsWindow";
 import { create } from "zustand";
 import { type ShellState, useShellStore } from "../app/store";
 import { focusWithRing } from "../design/focus";
@@ -262,7 +266,9 @@ export async function showSettingsFromCard(
     try {
       await window.infinitary.settingsWindow.open(windowArrival(arrival, true));
       return "window";
-    } catch {
+    } catch (error) {
+      // A window the person closed after it drew is not one that would not open.
+      if (closedAfterDraw(error)) return "window";
       // A window that would not open leaves the person where the card sent them before this window existed.
     }
   }
@@ -286,7 +292,8 @@ export async function openSettingsFromLiveCard(
   }
   try {
     await window.infinitary.settingsWindow.open(windowArrival(arrival, true));
-  } catch {
+  } catch (error) {
+    if (closedAfterDraw(error)) return;
     throw new Error(m.cardSettingsWindowFailed());
   }
 }
@@ -303,8 +310,9 @@ export function showSettings(
     // A window that cannot take the arrival leaves the person where the command put them, unless
     // a newer pointing has moved them since (`stillNewest`); drawn here, it is final, so the view
     // watcher does not send it to the window a second time.
-    void window.infinitary.settingsWindow.open(windowArrival(arrival)).catch(() => {
-      if (!stillNewest()) return;
+    void window.infinitary.settingsWindow.open(windowArrival(arrival)).catch((error: unknown) => {
+      // The person closed the window after it drew: Settings stays closed, not drawn here.
+      if (closedAfterDraw(error) || !stillNewest()) return;
       drawHere(arrival);
     });
     return;
@@ -363,7 +371,8 @@ export function followSettingsWindow(): () => void {
     useShellStore.setState(cleared);
     // A window that cannot take the place (its page reloading, gone or closed) leaves the person
     // at Settings here, at the place they asked for, never at the board with nothing shown.
-    void api.open(windowArrival(arrival)).catch(() => {
+    void api.open(windowArrival(arrival)).catch((error: unknown) => {
+      if (closedAfterDraw(error)) return;
       drawHere(arrival);
     });
   });
