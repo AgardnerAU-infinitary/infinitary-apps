@@ -32,6 +32,7 @@
         "paths": [
           "src/panels/now/headerFocus.test.ts",
           "src/panels/now/panel.test.tsx",
+          "src/panels/now/rows.rest.test.ts",
           "src/panels/now/rows.test.ts"
         ]
       },
