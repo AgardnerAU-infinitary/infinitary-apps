@@ -363,8 +363,8 @@ export function verifyCandidate(opts: {
         before = commit;
       });
     }
-    if (record.tree !== git(repo, ["rev-parse", `${record.sourceSha}^{tree}`]) || record.tree !== rebuilt.record.tree) {
-      failures.push("the record's tree is not the source's tree or the tree the approved patch list produces on that base");
+    if (record.tree !== rebuilt.record.tree) {
+      failures.push("the record's tree is not the tree the approved patch list produces on that base");
     }
     if (JSON.stringify(record.patches) !== JSON.stringify(rebuilt.record.patches)) {
       failures.push("the record's patch ranges and commit counts differ from the register's");

@@ -45,7 +45,7 @@ The record holds the upstream SHA, the upstream main tip it was read from, the s
 - it does not descend from the pinned upstream commit;
 - the register changed after the build;
 - the record's upstream tip is not the base it was built on;
-- the record's tree, patch ranges and commit counts differ from the source's tree or the rebuilt candidate's;
+- the record's tree, patch ranges and commit counts differ from the rebuilt candidate's;
 - a commit above upstream has more than one parent;
 - replaying the approved commits on that base gives a different tree after any single commit, or a different final tree, or a different omitted list.
 
