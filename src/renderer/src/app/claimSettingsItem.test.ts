@@ -1,9 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { useShellStore } from "./store";
 
-// Intent: the captain's choice on the review of INA-121, "Track and test each request separately":
-// an effect that rendered with an earlier request for a row cannot spend a newer request for the
-// same row, so each request is acted on once, by the effect that read it.
 describe("claimSettingsItem", () => {
   afterEach(() => useShellStore.setState(useShellStore.getInitialState(), true));
 

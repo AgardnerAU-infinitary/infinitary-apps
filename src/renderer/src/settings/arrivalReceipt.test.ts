@@ -55,6 +55,17 @@ describe("a section still coming up when the page starts over", () => {
     expect(answers).toEqual([[7, "drawn"]]);
   });
 
+  it("clears the row an earlier arrival named when a card names no section", async () => {
+    const { drawArrival } = await load();
+    const set = vi.fn();
+    expect(drawArrival({ delivery: 9 }, set, vi.fn())).toBe(true);
+    expect(set).toHaveBeenLastCalledWith({
+      view: "settings",
+      settingsItem: null,
+      settingsLanding: null,
+    });
+  });
+
   it("asks for nothing once the section was drawn, so a later remount keeps the person's tab", async () => {
     const { drawArrival, resumeArrival } = await load();
     shown.add('[data-settings-section="devices"]');
