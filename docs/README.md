@@ -105,6 +105,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 
 - `fleet.md`: how projects are set up, configured and removed, and how delivery and autonomy are enforced.
 - `forge.md`: where a project lives, pull requests, saved change stories, batches and verification requests.
+- `fork-candidate.md`: how the fork builds a fleet candidate on an exact upstream commit from an approved patch register, the gate that rejects the stale fork default, and how an upstreamed patch is dropped.
 - `public-ci.md`: public CI admission and release credential boundaries.
 - `outside-intake.md`: the daily intake rounds that answer outside issues and pull requests, the method each round's reader follows, and how an accepted pull request's review starts.
 

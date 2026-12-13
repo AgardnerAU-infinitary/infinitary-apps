@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "patches": [
+    {
+      "id": "pr-474-label-warning",
+      "title": "Warn when an SVG label runs past its box",
+      "owner": "INA-51",
+      "status": "candidate",
+      "upstreamLink": "https://github.com/infinitary-labs/infinitary-apps/pull/474",
+      "dependencies": [],
+      "behaviourTest": {
+        "owns": "A label that crosses a drawing edge gets a receipt and a warning on every accepted write.",
+        "paths": [
+          "src/core/orchestrator/cardLabelFit.send.test.ts",
+          "src/core/orchestrator/cardLabelFit.send.firstmate.test.ts",
+          "src/core/pi/cardFigureFit.test.ts",
+          "tests/dispatch-corpus-card-receipt.test.ts"
+        ]
+      },
+      "base": "587e1cf968c3c353c9e6836419e75c9508b162a3",
+      "head": "234b06e78362d639b6ea768d48d8a20a8a745012"
+    },
+    {
+      "id": "pr-477-waiting-tasks",
+      "title": "Fold tasks waiting on others into their own Tasks group",
+      "owner": "INA-102",
+      "status": "blocked",
+      "upstreamLink": "https://github.com/infinitary-labs/infinitary-apps/pull/477",
+      "dependencies": [],
+      "behaviourTest": {
+        "owns": "Tasks waiting on others sit in a separate group; a requested-changes wait stays in Working.",
+        "paths": [
+          "src/panels/now/headerFocus.test.ts",
+          "src/panels/now/panel.test.tsx",
+          "src/panels/now/rows.test.ts"
+        ]
+      },
+      "base": "53709a3c5319b32689d519a593836db5f8b6ba0b",
+      "head": "d75872894e4787b50eaa387d077a30ac00b104f3",
+      "note": "Conflicts with upstream main cffdf5459 in docs/ios.md and src/panels/now (group.tsx, rows.ts and two tests). INA-102 repairs the contribution; the build omits it until then and the register returns it to candidate once the repair applies cleanly."
+    },
+    {
+      "id": "pr-594-select-sent-text",
+      "title": "Select and copy sent text in the You asked bubble",
+      "owner": "INA-110",
+      "status": "candidate",
+      "upstreamLink": "https://github.com/infinitary-labs/infinitary-apps/pull/594",
+      "dependencies": [],
+      "behaviourTest": {
+        "owns": "The words in a card's You asked bubble can be selected and copied.",
+        "paths": [
+          "tests/browser/card-asked-line.test.tsx"
+        ]
+      },
+      "base": "10d8941f5728c09b2de7e1e8ccb26f5ba86fc39d",
+      "head": "dc2ed6dcede04378b01644d40cf69a7bc1b7bed5"
+    },
+    {
+      "id": "pr-986-card-restore",
+      "title": "Restore a minimised card without a full-stack read",
+      "owner": "INA-116",
+      "status": "candidate",
+      "upstreamLink": "https://github.com/infinitary-labs/infinitary-apps/pull/986",
+      "dependencies": [],
+      "behaviourTest": {
+        "owns": "A minimised card restores from the owner's push without reading the whole stack.",
+        "paths": [
+          "src/renderer/src/app/store.minimize.test.ts"
+        ]
+      },
+      "base": "a5f147b703289436ce0fd2aae39e38e61bd94b64",
+      "head": "16a62e1bebdccb6f0ef809d755c96b4fa7732388"
+    },
+    {
+      "id": "pr-184-diagram-drag",
+      "title": "Retain diagram text when a mouse drag overshoots",
+      "owner": "INA-124 removal example",
+      "status": "upstreamed",
+      "upstreamLink": "https://github.com/infinitary-labs/infinitary-apps/pull/184",
+      "dependencies": [],
+      "behaviourTest": {
+        "owns": "A diagram stays closed when a mouse drag overshoots its words.",
+        "paths": [
+          "tests/browser/card-diagram-open.test.ts"
+        ]
+      },
+      "base": "28847a8f4a4dfb3dc6a1b4d0148aead659109ea8",
+      "head": "4d685a922133b99a4e1c5e1b91fa4dfcd0cdf3c4"
+    },
+    {
+      "id": "ina-49-held",
+      "title": "Held change, no published range",
+      "owner": "INA-49",
+      "status": "held",
+      "upstreamLink": "https://github.com/infinitary-labs/infinitary-apps/pulls",
+      "dependencies": [],
+      "behaviourTest": {
+        "owns": "Held while the no-push hold stands; the first mate's slot check owns its wake.",
+        "paths": []
+      },
+      "note": "Commit cbff81dfc. Never in a published build while held."
+    }
+  ]
+}
