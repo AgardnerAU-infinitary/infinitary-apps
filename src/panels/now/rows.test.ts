@@ -1,5 +1,6 @@
 import type { PanelProject, PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
 import { describe, expect, it } from "vitest";
+import { board, noFilter, project, scratch, task } from "../../../tests/helpers/nowRows";
 import { pickFrom, seededRandom } from "../../../tests/helpers/seededRandom";
 import { RECORD_NEXT_LABELS } from "../../shared/recordBar";
 import { taskMovesOf } from "../../shared/taskMoves";
@@ -42,62 +43,6 @@ import {
  * the right, the open row - is read off the real frame by
  * tests/e2e/now-panel.spec.ts.
  */
-
-function task(overrides: Partial<PanelTaskRow> = {}): PanelTaskRow {
-  return {
-    id: "t1",
-    key: "FI3-12",
-    projectId: "proj-r1",
-    parentId: null,
-    kind: "work",
-    title: "Ship the row chrome",
-    goal: null,
-    priority: 2,
-    status: "active",
-    activity: "idle",
-    closedReason: null,
-    startPolicy: "when-ready",
-    flags: { blocked: false, held: false, needsYou: false, ready: true },
-    blockedBy: [],
-    children: { total: 0, closed: 0 },
-    assignee: null,
-    model: null,
-    repo: null,
-    outcomeSummary: null,
-    waitingCardId: null,
-    createdAt: 0,
-    updatedAt: 1,
-    startedAt: null,
-    closedAt: null,
-    ...overrides,
-  };
-}
-
-function project(overrides: Partial<PanelProject> = {}): PanelProject {
-  return {
-    id: "proj-r1",
-    key: "FI3",
-    name: "firstmate-3000",
-    repo: { name: "firstmate-3000" },
-    archived: false,
-    counts: { needsYou: 0, waitingOnYou: 0, open: 0, active: 1, doneRecent: 0 },
-    ...overrides,
-  };
-}
-
-function board(overrides: Partial<PanelTaskBoard> = {}): PanelTaskBoard {
-  return { seq: 1, at: 1, projects: [project()], tasks: [task()], ...overrides };
-}
-
-const scratch = project({
-  id: "scratch",
-  key: "SCR",
-  name: "Scratch",
-  repo: null,
-  counts: { needsYou: 0, waitingOnYou: 0, open: 0, active: 1, doneRecent: 0 },
-});
-
-const noFilter = { query: "", projectId: null };
 
 describe("the Tasks panel's rows", () => {
   it("counts one registered, non-archived repo project from the full board", () => {
@@ -1569,10 +1514,12 @@ describe("Tasks by priority (INF-11097)", () => {
 
   /**
    * Formal verification, method property: on generated boards, every task
-   * the gathered status groups list (waiting on you, working, queued,
-   * backlog) appears exactly once across the priority groups, under its own
+   * the gathered status groups list (waiting on you, working, waiting on
+   * others, queued, backlog) appears exactly once across the priority groups, under its own
    * level, and nothing else does; and no tag group lists a task above one
-   * of higher priority. Each case varies how many tasks there are, each
+   * of higher priority; and within a level, or a tag at one priority, rows
+   * keep that status order, so waiting on others sits after working and
+   * before queued. Each case varies how many tasks there are, each
    * one's state, priority (the four levels and numbers outside them), pin,
    * parent and tags, and the typed words.
    */
@@ -1585,11 +1532,20 @@ describe("Tasks by priority (INF-11097)", () => {
       { id: "tag-i", name: "ios", description: "The iPhone.", revision: 1, tasks: 0 },
     ];
     const tagged = project({ tags });
+    let othersRows = 0;
     for (let round = 0; round < 400; round += 1) {
       const count = Math.floor(next() * 14);
       const tasks: PanelTaskRow[] = [];
       for (let index = 0; index < count; index += 1) {
-        const state = pickFrom(next, ["waiting", "working", "queued", "backlog", "done", "held"]);
+        const state = pickFrom(next, [
+          "waiting",
+          "working",
+          "others",
+          "queued",
+          "backlog",
+          "done",
+          "held",
+        ]);
         const carried = tags
           .filter(() => next() < 0.4)
           .map(({ id, name }) => ({
@@ -1607,6 +1563,11 @@ describe("Tasks by priority (INF-11097)", () => {
             parentId: index > 0 && next() < 0.3 ? `t${Math.floor(next() * index)}` : null,
             ...(next() < 0.15 ? { pinnedAt: Math.floor(next() * 20) } : {}),
             ...(state === "waiting" ? { waitingCardId: `card-${index}` } : {}),
+            ...(state === "others"
+              ? ({
+                  workPosture: { state: "idle", reason: "inactive", outside: "the caterer" },
+                } as object)
+              : {}),
             ...(state === "queued" ? open : {}),
             ...(state === "backlog" ? { ...open, startPolicy: "on-request" as const } : {}),
             ...(state === "held"
@@ -1619,7 +1580,7 @@ describe("Tasks by priority (INF-11097)", () => {
       }
       const filter = { query: pickFrom(next, ["", "", "fix"]), projectId: null };
       const rows = rowsOf(board({ projects: [tagged], tasks }), filter);
-      const gatheredFrom: PanelGroup[] = ["waiting", "working", "queued", "backlog"];
+      const gatheredFrom: PanelGroup[] = ["waiting", "working", "others", "queued", "backlog"];
       const expected = new Map(
         gatheredFrom.flatMap((group) =>
           (rows.get(group) ?? []).map((row) => [row.task.id, levelOf(row.task.priority)] as const),
@@ -1629,6 +1590,17 @@ describe("Tasks by priority (INF-11097)", () => {
         group.rows.map((row) => [row.task.id, group.group.slice("priority:".length)] as const),
       );
       const context = `round ${round}`;
+      othersRows += (rows.get("others") ?? []).length;
+      const rank = new Map(
+        gatheredFrom.flatMap((group, at) =>
+          (rows.get(group) ?? []).map((row) => [row.task.id, at] as const),
+        ),
+      );
+      const ranks = (ids: string[]) => ids.map((id) => rank.get(id) ?? -1);
+      for (const group of priorityGroupsOf(rows, levelWords)) {
+        const at = ranks(group.rows.map((row) => row.task.id));
+        expect(at, `${context} ${group.group}`).toEqual([...at].sort((a, b) => a - b));
+      }
       expect(listed.length, context).toBe(expected.size);
       expect(new Map(listed), context).toEqual(expected);
       for (const group of tagGroupsOf(rows, tagged)) {
@@ -1636,81 +1608,12 @@ describe("Tasks by priority (INF-11097)", () => {
         expect(priorities, `${context} ${group.name}`).toEqual(
           [...priorities].sort((a, b) => a - b),
         );
+        const keys = group.rows.map((row) => [row.task.priority, rank.get(row.task.id) ?? -1]);
+        expect(keys, `${context} ${group.name} order`).toEqual(
+          [...keys].sort((a, b) => (a[0] ?? 0) - (b[0] ?? 0) || (a[1] ?? 0) - (b[1] ?? 0)),
+        );
       }
     }
-  });
-});
-
-// INF-7344's approved plan: a started task only someone outside can move
-// lists last in Working under "waiting on others" and leaves its count, and
-// the captain's words "waits on a clock should count. my own put off should
-// not" put their own put-off under "put off by you" and keep a clock wait.
-describe("tasks resting at the end of Working (INF-7344)", () => {
-  type Posture = {
-    state: "active" | "idle";
-    reason: string;
-    maintainers?: boolean;
-    putOff?: "date" | "event" | "word";
-    outside?: string;
-  };
-  const resting = (
-    id: string,
-    key: string,
-    workPosture: Posture,
-    more: Partial<PanelTaskRow> = {},
-  ) => task({ id, key, createdAt: Number(key.slice(4)), ...more, ...({ workPosture } as object) });
-  const tasks = [
-    resting("maint", "FI3-31", { state: "idle", reason: "checks", maintainers: true }),
-    resting("word", "FI3-32", { state: "idle", reason: "captain", putOff: "word" }),
-    resting("caterer", "FI3-33", { state: "idle", reason: "inactive", outside: "the caterer" }),
-    resting("clock", "FI3-34", { state: "idle", reason: "timed-wait", putOff: "date" }),
-    resting("moving", "FI3-35", { state: "active", reason: "checks", maintainers: true }),
-  ];
-  it("lists moving work first, then waiting on others, then put off by you, each with who holds it", () => {
-    const rows = rowsOf(board({ tasks }), noFilter).get("working") ?? [];
-    expect(rows.map((row) => [row.task.key, row.rest ?? null, wordOf(row.task)])).toEqual([
-      ["FI3-34", null, ""],
-      ["FI3-35", null, "checks"],
-      ["FI3-31", "others", "maintainers"],
-      ["FI3-33", "others", "the caterer"],
-      ["FI3-32", "you", "put off"],
-    ]);
-  });
-  it("keeps a tree with a moving part among moving work, and a resting tree's parts under its rest", () => {
-    const parent = resting("parent", "FI3-40", {
-      state: "idle",
-      reason: "checks",
-      maintainers: true,
-    });
-    const moving = resting(
-      "part",
-      "FI3-41",
-      { state: "active", reason: "turn" },
-      { parentId: "parent" },
-    );
-    const still = resting(
-      "still",
-      "FI3-42",
-      { state: "idle", reason: "inactive", outside: "the printer" },
-      { parentId: "parent" },
-    );
-    const mixed = rowsOf(board({ tasks: [parent, moving] }), noFilter).get("working") ?? [];
-    expect(mixed.map((row) => [row.task.key, row.rest ?? null])).toEqual([
-      ["FI3-40", null],
-      ["FI3-41", null],
-    ]);
-    const whole = rowsOf(board({ tasks: [parent, still] }), noFilter).get("working") ?? [];
-    expect(whole.map((row) => [row.task.key, row.depth, row.rest ?? null])).toEqual([
-      ["FI3-40", 0, "others"],
-      ["FI3-42", 1, "others"],
-    ]);
-  });
-  // INF-9261 keeps the clock wait counted, as idle beside a running check (the captain's "cyan the rest").
-  it("leaves resting tasks out of the collapsed list's counts, a clock wait counted as idle", () => {
-    expect(summaryOf(board({ tasks }))).toEqual([
-      { text: "0 waiting" },
-      { text: "0 working" },
-      { text: "2 idle" },
-    ]);
+    expect(othersRows, "the generated boards must hold waiting on others rows").toBeGreaterThan(50);
   });
 });

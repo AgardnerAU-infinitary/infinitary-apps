@@ -10,8 +10,9 @@ import type { TaskView } from "./tasks";
  * tasks may; the record card's meta line names a row's state in the same
  * words.
  *
- * Five groups, in the order the panel lists them - nearest to happening
- * first. The kanban board (FI3-979) names its row and columns with the same
+ * Five shared groups, in the order the panel lists them - nearest to happening
+ * first (the Tasks panel alone adds a sixth, Waiting on others, between Queued and
+ * Backlog). The kanban board (FI3-979) names its row and columns with the same
  * five words.
  *
  * - `waiting` - a live task with a reachable ready decision. Rows shown by default.
@@ -126,14 +127,16 @@ export function nowGroupOf(task: NowGroupInput): NowGroup | null {
 }
 
 /**
- * Where a started task rests at the end of Working (INF-7344's plan, the
+ * Where a started task rests (INF-7344's plan, the
  * captain's choices "At the end of Working, under 'waiting on others', out
  * of its count" and "waits on a clock should count. my own put off should
- * not"): `others` while only someone outside the captain and crew can move
+ * not"; INA-101 moved `others` into the Tasks panel's own group, Working's
+ * end on the phone and the board): `others` while only someone outside the captain and crew can move
  * it - another project's maintainers, an event something connected tells,
- * or a person its crewmate declared - and `you` while a card of it waits
+ * a reviewer a required approval waits on, or a person its crewmate declared - and `you` while a card of it waits
  * for the captain's own word. Null for every other task, a timed wait
- * included. The host's posture already ranks a running turn, a job, queued
+ * included. The Tasks panel's own group leaves out a changes request, which
+ * can need the crew or the captain. The host's posture already ranks a running turn, a job, queued
  * guidance and a check still running above these, so a rest is never
  * moving work; nowGroupOf does not change.
  */
