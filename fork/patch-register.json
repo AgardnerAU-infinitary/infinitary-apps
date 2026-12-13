@@ -36,13 +36,13 @@
           "src/panels/now/rows.test.ts"
         ]
       },
-      "base": "cffdf54592a659472330b5abe3573ae26af443fa",
-      "head": "8731982044abf1fe7a22c732c044e630987dc41d",
-      "note": "Fork-only repair of INA-102's contribution for upstream main cffdf5459: one commit that carries the waiting-on-others group onto upstream's gathered groups (tags and priority) and splits rows.test.ts to stay under the size line. INA-102's pull request and branch are untouched. The repair is valid on that exact base only; on any other base the build stops. INA-102 confirmed this ordering matches its intent: in By tag and By priority, waiting on others sits after working and before queued (TAG_GROUP_SOURCES); the By status view differs on purpose.",
+      "base": "e217a3e235516410828695c22c60920b1a7140ae",
+      "head": "81793cc2c2bc95180ab15720b32c89c6316b261c",
+      "note": "Fork-only repair of INA-102's contribution for upstream main e217a3e23: one commit that carries the waiting-on-others group onto upstream's gathered groups (tags and priority) splits rows.test.ts to stay under the size line, and extends the generated-board test to waiting-on-others rows in both gathered views. Its four desktop journeys pass. INA-102's pull request and branch are untouched. The repair is valid on that exact base only; on any other base the build stops. INA-102 confirmed this ordering matches its intent: in By tag and By priority, waiting on others sits after working and before queued (TAG_GROUP_SOURCES); the By status view differs on purpose.",
       "repair": {
-        "upstreamSha": "cffdf54592a659472330b5abe3573ae26af443fa",
+        "upstreamSha": "e217a3e235516410828695c22c60920b1a7140ae",
         "from": "d75872894e4787b50eaa387d077a30ac00b104f3",
-        "branch": "fleet-repair/pr-477-on-cffdf5459"
+        "branch": "fleet-repair/pr-477-on-e217a3e2"
       }
     },
     {
