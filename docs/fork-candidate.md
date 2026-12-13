@@ -27,14 +27,14 @@ The register never changes a contribution branch.
 
 ## Building and the gate
 
-Every command except `retrieve` first reads upstream main from the maintainers' repository into `refs/fork/upstream-main`.
+Every command except `retrieve` and `retrieve-source` first fetches upstream main from the maintainers' repository into a ref of its own, reads its SHA once, deletes the ref and passes that SHA through the whole command; no shared ref is left behind.
 `retrieve` fetches each contribution's `refs/pull/N/head` from upstream and each repair branch from the fork, then checks that every range resolves.
 A new candidate starts on exactly the fetched upstream main tip; an older ancestor is refused.
 Only the checks that replay an approved candidate name an older base, and they say so.
 `build` starts a scratch worktree on that SHA and cherry-picks each candidate's commits one at a time, recording the tree after each.
 A blocked patch, a stale repair, a patch labelled `upstreamed` that upstream does not hold, or a conflict stops the build, names the patch, its owner and the reason, and writes no branch.
 A patch's dependency must be replayed in the same build or proved upstream; a held or blocked prerequisite stops the dependent (`dependency-missing`).
-A patch with an explicit `commits` list must list the whole residual upstream lacks, in series order; a shorter or empty list stops the build (`residual-incomplete`), and a patch upstream holds entirely is labelled `upstreamed` so its proof runs.
+A patch with an explicit `commits` list must list the whole residual upstream lacks, in series order; a shorter or empty list, or a `base..head` range with no commits, stops the build (`residual-incomplete`), and a patch upstream holds entirely is labelled `upstreamed` so its proof runs.
 `--publish true` stores the result as a new local branch; an existing name is refused and nothing is pushed.
 The record holds the upstream SHA, the upstream main tip it was read from, the source SHA, the tree, the omitted patches and a digest of the register.
 
@@ -65,7 +65,7 @@ A commit is adopted when it is an ancestor of upstream or `git cherry` finds a c
 A squashed or heavily rewritten adoption has no match and reads as `retain`, for its owner to settle by hand.
 `build` omits an `upstreamed` patch only when the removal proof clears it.
 `behaviour` then runs its tests in a clean checkout of a verified candidate that does not carry it, and writes a run bound to the candidate source, the upstream SHA, the patch and the test files.
-`behaviour` runs every registered test file and keeps the files in vitest's report that ran at least one case and failed none; a file whose cases were all skipped is not a pass.
+`behaviour` runs every registered test file and keeps the files vitest reports as passed that ran at least one case and failed none; a file whose cases were all skipped is not a pass.
 `handoff` accepts a candidate only when it still passes the gate, upstream main has not moved past its base, and each omitted patch has a passing bound run that covers exactly its registered test files.
 A closed or approved pull request alone is not proof.
 Earlier releases stay as they are.
@@ -73,7 +73,7 @@ Earlier releases stay as they are.
 ## Handing the approved source on
 
 A rehearsal tests the approved source itself, because a fresh replay need not give the same SHA.
-After approval the source is pushed to a branch of the fork that is not a default branch, and `retrieve-source --ref refs/heads/<branch> --approved <sha>` fetches it into a clean checkout and takes only a full `refs/heads/` branch ref, keeps its local pin only after the fetched SHA matches, and refuses a ref that names another commit or a default branch.
+After approval the source is pushed to a branch of the fork that is not a default branch, and `retrieve-source --ref refs/heads/<branch> --approved <sha>` needs no register and fetches it into a clean checkout and takes only a full `refs/heads/` branch ref, keeps its local pin only after the fetched SHA matches, and refuses a ref that names another commit or a default branch.
 Its inputs come separately: `retrieve` fetches the contribution and repair commits, and `build` replays them only for a new candidate.
 
 ## What proves a repair

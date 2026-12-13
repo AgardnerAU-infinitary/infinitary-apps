@@ -39,7 +39,7 @@ export type CandidateRecord = {
   schema: 1;
   name: string;
   upstreamSha: string;
-  /** The tip of upstream main the base was read from; the base is reachable from it. */
+  /** The upstream main tip the candidate was built on: equal to `upstreamSha`, and reachable from today's tip. */
   upstreamMainSha: string;
   sourceSha: string;
   tree: string;
@@ -172,7 +172,10 @@ export function replayCommits(repo: string, patch: Patch): string[] {
 function seriesOf(repo: string, patch: Patch): string[] {
   const base = resolveCommit(repo, patch.base as string);
   const head = resolveCommit(repo, patch.head as string);
-  return git(repo, ["rev-list", "--reverse", `${base}..${head}`]).split("\n").filter(Boolean);
+  const series = git(repo, ["rev-list", "--reverse", `${base}..${head}`]).split("\n").filter(Boolean);
+  // An empty range replays nothing and would read as carried; a patch upstream holds is labelled upstreamed instead.
+  if (!series.length) throw new Error(`register: ${patch.id}'s range holds no commits; label it upstreamed only when upstream holds it`);
+  return series;
 }
 
 function withWorktree<T>(repo: string, at: string, use: (dir: string) => T): T {
@@ -232,6 +235,13 @@ export function buildCandidate(opts: {
   }
   const carried = new Set(buildable(register).map((p) => p.id));
   for (const patch of buildable(register)) {
+    if (patch.base && patch.head) {
+      try {
+        seriesOf(repo, patch);
+      } catch (error) {
+        return stop(patch, "residual-incomplete", [], (error as Error).message);
+      }
+    }
     const missing = patch.dependencies.filter((d) => !carried.has(d) && !omitted.includes(d));
     if (missing.length) return stop(patch, "dependency-missing", [], `${missing.join(", ")} is neither replayed nor proved upstream`);
     if (patch.commits && patch.base && patch.head) {
@@ -441,12 +451,12 @@ const REPORT = ".behaviour-report.json";
 
 /** The test files vitest's own report lists as passed, relative to the checkout; real paths, as a temporary folder may sit behind a symbolic link (macOS /var). */
 export function passedFiles(dir: string): string[] {
-  type Report = { testResults: { name: string; assertionResults?: { status: string }[] }[] };
+  type Report = { testResults: { name: string; status: string; assertionResults?: { status: string }[] }[] };
   const report = JSON.parse(readFileSync(join(dir, REPORT), "utf8")) as Report;
   // vitest labels a file passed when no case failed, even if every case was skipped; a pass needs a case that ran and passed.
   const ran = (r: Report["testResults"][number]) => {
     const states = (r.assertionResults ?? []).map((a) => a.status);
-    return states.includes("passed") && !states.includes("failed");
+    return r.status === "passed" && states.includes("passed") && !states.includes("failed");
   };
   return report.testResults.filter(ran).map((r) => relative(realpathSync(dir), realpathSync(r.name)));
 }
@@ -599,13 +609,13 @@ function main(argv: string[]): number {
   const [cmd, ...rest] = argv;
   const f = flags(rest);
   const repo = f.get("repo") ?? process.cwd();
+  if (cmd === "retrieve-source") {
+    console.log(retrieveSource({ repo, forkUrl: f.get("fork-url") ?? FORK_URL, ref: f.need("ref"), approvedSource: f.need("approved") }));
+    return 0;
+  }
   const register = loadRegister(f.get("register") ?? "fork/patch-register.json");
   if (cmd === "retrieve") {
     console.log(JSON.stringify(retrievePatchRefs({ repo, register, forkUrl: f.get("fork-url") ?? FORK_URL }), null, 2));
-    return 0;
-  }
-  if (cmd === "retrieve-source") {
-    console.log(retrieveSource({ repo, forkUrl: f.get("fork-url") ?? FORK_URL, ref: f.need("ref"), approvedSource: f.need("approved") }));
     return 0;
   }
   const upstreamMain = fetchUpstreamMain(repo);

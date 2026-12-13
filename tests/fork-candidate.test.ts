@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   buildCandidate,
   type CandidateRecord,
+  fetchUpstreamMain,
   handoffReady,
   loadRegister,
   type Patch,
@@ -717,6 +718,7 @@ describe("reading vitest's report", () => {
       writeFileSync(join(real, "tests/b.test.ts"), "");
       symlinkSync(real, link);
       writeFileSync(join(real, "tests/c.test.ts"), "");
+      writeFileSync(join(real, "tests/d.test.ts"), "");
       const results = [
         {
           name: join(real, "tests/a.test.ts"),
@@ -733,6 +735,11 @@ describe("reading vitest's report", () => {
           status: "passed",
           assertionResults: [{ status: "skipped" }],
         },
+        {
+          name: join(real, "tests/d.test.ts"),
+          status: "failed",
+          assertionResults: [{ status: "passed" }],
+        },
       ];
       writeFileSync(join(real, ".behaviour-report.json"), JSON.stringify({ testResults: results }));
       expect(passedFiles(link)).toEqual(["tests/a.test.ts"]);
@@ -743,7 +750,69 @@ describe("reading vitest's report", () => {
   });
 });
 
+describe("reading the fetched tip", () => {
+  it("returns the fetched SHA and leaves a shared ref another worktree set untouched", () => {
+    const w = world();
+    const checkout = mkdtempSync(join(tmpdir(), "fork-fetch-"));
+    const inCheckout = (...args: string[]) =>
+      execFileSync("git", args, { cwd: checkout, encoding: "utf8" }).trim();
+    try {
+      inCheckout("init", "-q");
+      inCheckout("fetch", "-q", "--no-tags", repo, w.forkDefault);
+      inCheckout("update-ref", "refs/fork/upstream-main", w.forkDefault);
+      expect(fetchUpstreamMain(checkout, repo)).toBe(w.upstream);
+      expect(inCheckout("rev-parse", "refs/fork/upstream-main")).toBe(w.forkDefault);
+      expect(inCheckout("for-each-ref", "--format=%(refname)", "refs/fork")).toBe(
+        "refs/fork/upstream-main",
+      );
+    } finally {
+      rmSync(checkout, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("a candidate's inputs", () => {
+  it("refuses a candidate whose range holds no commits", () => {
+    const w = world();
+    const empty = patch("e", w.upstream, w.upstream);
+    const r = buildCandidate({
+      repo,
+      upstreamMain: "main",
+      register: { version: 1, patches: [empty] },
+      upstream: w.upstream,
+      name: "fleet/empty",
+      env: ENV,
+    });
+    expect(r).toMatchObject({ ok: false, blocked: { patch: "e", reason: "residual-incomplete" } });
+  });
+
+  it("runs retrieve-source from a checkout with no register", () => {
+    const w = world();
+    const clean = mkdtempSync(join(tmpdir(), "fork-noreg-"));
+    try {
+      execFileSync("git", ["init", "-q", clean], { stdio: "pipe" });
+      const out = execFileSync(
+        "node",
+        [
+          join(process.cwd(), "scripts/fork/candidate.ts"),
+          "retrieve-source",
+          "--repo",
+          clean,
+          "--fork-url",
+          repo,
+          "--ref",
+          "refs/heads/contrib-a",
+          "--approved",
+          w.a.head as string,
+        ],
+        { cwd: clean, encoding: "utf8" },
+      );
+      expect(out.trim()).toBe(w.a.head);
+    } finally {
+      rmSync(clean, { recursive: true, force: true });
+    }
+  });
+
   it("refuses a dependent patch whose prerequisite is held or neither replayed nor proved upstream", () => {
     const w = world();
     const held = patch("a", "", "", { status: "held" });
@@ -942,6 +1011,7 @@ describe("a clean checkout", () => {
     git("update-ref", "refs/pull/7/head", w.b.head as string);
     const fork = mkdtempSync(join(tmpdir(), "fork-remote-"));
     const clean = mkdtempSync(join(tmpdir(), "fork-clean-"));
+    const pullOnly = mkdtempSync(join(tmpdir(), "fork-pull-"));
     try {
       execFileSync("git", ["clone", "-q", repo, fork], { stdio: "pipe" });
       const sh = (...args: string[]) =>
@@ -968,16 +1038,24 @@ describe("a clean checkout", () => {
         ],
       };
       execFileSync("git", ["init", "-q", clean], { stdio: "pipe" });
+      execFileSync("git", ["init", "-q", pullOnly], { stdio: "pipe" });
       execFileSync(
         "git",
         ["fetch", "-q", "--no-tags", repo, "+refs/pull/7/head:refs/fork/contributions/7"],
-        { cwd: clean, stdio: "pipe" },
+        { cwd: pullOnly, stdio: "pipe" },
       );
-      expect(() => replayCommits(clean, register.patches[0] as Patch)).toThrow();
+      expect(() => replayCommits(pullOnly, register.patches[0] as Patch)).toThrow();
       const refs = retrievePatchRefs({ repo: clean, register, forkUrl: fork, upstreamUrl: repo });
       expect(refs).toEqual(["refs/fork/contributions/7", "refs/fork/repairs/b"]);
+      const at = (ref: string) =>
+        execFileSync("git", ["rev-parse", ref], { cwd: clean, encoding: "utf8" }).trim();
+      expect([at("refs/fork/contributions/7"), at("refs/fork/repairs/b")]).toEqual([
+        w.b.head,
+        repair,
+      ]);
       expect(replayCommits(clean, register.patches[0] as Patch)).toEqual([repair]);
     } finally {
+      rmSync(pullOnly, { recursive: true, force: true });
       rmSync(clean, { recursive: true, force: true });
       rmSync(fork, { recursive: true, force: true });
     }
