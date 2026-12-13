@@ -76,7 +76,10 @@ export function landOn(row: HTMLElement): void {
       attributeFilter: ["disabled", "tabindex"],
     });
     // A newer arrival at the window ends the wait: the control that enables later is not its to focus.
-    unregister = onPlaceWorkRetired(() => enabling.disconnect());
+    unregister = onPlaceWorkRetired(() => {
+      enabling.disconnect();
+      unregister();
+    });
   }
   const leave = (event: Event) => {
     if (event.target instanceof Node && row.contains(event.target)) return;
@@ -127,6 +130,8 @@ export function useSettingsLanding(
   );
   useEffect(() => {
     if (!landing || landing.section !== section) return;
+    // A newer arrival replaced this landing before this effect ran: the newer one is not this one's to clear.
+    if (useShellStore.getState().settingsLanding !== landing) return;
     useShellStore.getState().clearSettingsLanding();
     const place = settingsPlaceOf(landing.section, landing.item);
     setActive(place ? { place, owner: placeOwner() } : null);

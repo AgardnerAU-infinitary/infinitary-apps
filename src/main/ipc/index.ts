@@ -282,8 +282,8 @@ export function registerIpc(options: IpcOptions): void {
     settingsWindow.applied(event.sender, delivery, how);
     return { ok: true as const };
   });
-  handleInvoke("inf:settings-window:close", rendererSource, (event) => {
-    settingsWindow.close(event.sender);
+  handleInvoke("inf:settings-window:close", rendererSource, (event, why) => {
+    settingsWindow.close(event.sender, why);
     return { ok: true as const };
   });
   handleInvoke("inf:settings-window:show-main", rendererSource, async (_event, destination) => {

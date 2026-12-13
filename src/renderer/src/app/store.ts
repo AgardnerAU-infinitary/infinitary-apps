@@ -263,6 +263,12 @@ type ShellCore = {
   setCommandSearchOpen: (open: boolean, only?: CommandSearchOnly, words?: string) => void;
   clearSettingsSection: () => void;
   clearSettingsItem: () => void;
+  /**
+   * Takes the named item for the effect that acts on it: true, and the item is cleared, only while
+   * the store still holds that item. A newer arrival that replaced it before the effect ran leaves
+   * the newer one alone, and the effect does nothing.
+   */
+  claimSettingsItem: (section: string, accepts: (item: string) => boolean) => boolean;
   clearSettingsLanding: () => void;
   clearAccountArrival: () => void;
   clearPendingUseSavedReset: () => void;
@@ -679,6 +685,12 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     }),
   clearSettingsSection: () => set({ settingsSection: null }),
   clearSettingsItem: () => set({ settingsItem: null }),
+  claimSettingsItem: (section, accepts) => {
+    const held = get().settingsItem;
+    if (!held || held.section !== section || !accepts(held.item)) return false;
+    set({ settingsItem: null });
+    return true;
+  },
   clearSettingsLanding: () => set({ settingsLanding: null }),
   clearAccountArrival: () => set({ accountArrival: null }),
   clearPendingUseSavedReset: () => set({ pendingUseSavedReset: null }),

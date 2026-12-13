@@ -439,7 +439,8 @@ export function IntegrationsTab() {
   );
   useEffect(() => {
     if (!mcpArrival || !loaded) return;
-    useShellStore.getState().clearSettingsItem();
+    if (!useShellStore.getState().claimSettingsItem("integrations", (item) => item === mcpArrival))
+      return;
     const asked = new URLSearchParams(mcpArrival.slice("mcp".length));
     openMcpForm({
       server: { name: asked.get("name") ?? "", runs: asked.get("runs") ?? "" },
@@ -454,7 +455,10 @@ export function IntegrationsTab() {
   );
   useEffect(() => {
     if (!slackArrival || !loaded) return;
-    useShellStore.getState().clearSettingsItem();
+    if (
+      !useShellStore.getState().claimSettingsItem("integrations", (item) => item === slackArrival)
+    )
+      return;
     const name = new URLSearchParams(slackArrival.slice("slack".length)).get("name");
     openSlackSetup(name ? { name } : {});
   }, [slackArrival, loaded, openSlackSetup]);
@@ -1408,7 +1412,8 @@ function InboxSection({
   );
   useEffect(() => {
     if (!arrival || !loaded) return;
-    useShellStore.getState().clearSettingsItem();
+    if (!useShellStore.getState().claimSettingsItem("integrations", (item) => item === "inbox"))
+      return;
     const toggle = box.current?.querySelector<HTMLElement>('[role="switch"]');
     if (!toggle) return;
     toggle.scrollIntoView?.({ block: "nearest" });

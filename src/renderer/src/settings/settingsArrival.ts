@@ -5,7 +5,7 @@ import { deviceArrival } from "@shared/deviceArrival";
 import * as m from "@shared/i18n/messages.generated";
 import { integrationSignIn, openedSection } from "@shared/integrations";
 import {
-  closedAfterDraw,
+  closedByPerson,
   type SettingsArrival,
   type SettingsWindowState,
 } from "@shared/settingsWindow";
@@ -268,7 +268,7 @@ export async function showSettingsFromCard(
       return "window";
     } catch (error) {
       // A window the person closed after it drew is not one that would not open.
-      if (closedAfterDraw(error)) return "window";
+      if (closedByPerson(error)) return "window";
       // A window that would not open leaves the person where the card sent them before this window existed.
     }
   }
@@ -293,7 +293,7 @@ export async function openSettingsFromLiveCard(
   try {
     await window.infinitary.settingsWindow.open(windowArrival(arrival, true));
   } catch (error) {
-    if (closedAfterDraw(error)) return;
+    if (closedByPerson(error)) return;
     throw new Error(m.cardSettingsWindowFailed());
   }
 }
@@ -312,7 +312,7 @@ export function showSettings(
     // watcher does not send it to the window a second time.
     void window.infinitary.settingsWindow.open(windowArrival(arrival)).catch((error: unknown) => {
       // The person closed the window after it drew: Settings stays closed, not drawn here.
-      if (closedAfterDraw(error) || !stillNewest()) return;
+      if (closedByPerson(error) || !stillNewest()) return;
       drawHere(arrival);
     });
     return;
@@ -372,7 +372,7 @@ export function followSettingsWindow(): () => void {
     // A window that cannot take the place (its page reloading, gone or closed) leaves the person
     // at Settings here, at the place they asked for, never at the board with nothing shown.
     void api.open(windowArrival(arrival)).catch((error: unknown) => {
-      if (closedAfterDraw(error)) return;
+      if (closedByPerson(error)) return;
       drawHere(arrival);
     });
   });
@@ -398,8 +398,9 @@ export async function moveSettingsToOwnWindow(): Promise<string | null> {
     document.querySelector<HTMLElement>("[data-settings-section]")?.dataset.settingsSection;
   try {
     await window.infinitary.settingsWindow.open(section ? { settingsSection: section } : {});
-  } catch {
-    return m.cardSettingsWindowFailed();
+  } catch (error) {
+    // A window the person closed while it opened leaves Settings here, as it was.
+    return closedByPerson(error) ? null : m.cardSettingsWindowFailed();
   }
   // An edit begun while the window opened stays where it was typed, beside the new window.
   if (!settingsEditing() && useShellStore.getState().view === "settings")

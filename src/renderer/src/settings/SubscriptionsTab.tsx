@@ -553,7 +553,12 @@ export function SubscriptionsTab() {
   );
   useEffect(() => {
     if (readerArrival === undefined) return;
-    useShellStore.getState().clearSettingsItem();
+    if (
+      !useShellStore
+        .getState()
+        .claimSettingsItem("subscriptions", (item) => readerSheetAccount(item) === readerArrival)
+    )
+      return;
     if (useReaderSheet.getState().open !== readerArrival) openReaderSheet(readerArrival);
   }, [readerArrival]);
 

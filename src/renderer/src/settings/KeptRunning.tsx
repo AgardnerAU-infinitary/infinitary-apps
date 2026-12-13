@@ -96,7 +96,12 @@ export function KeptRunning() {
   // A job a panel row opened: the keyboard lands on its Check.
   useEffect(() => {
     if (arrival === null || jobs === null) return;
-    useShellStore.getState().clearSettingsItem();
+    if (
+      !useShellStore
+        .getState()
+        .claimSettingsItem("automation", (item) => item === KEPT_ITEM_PREFIX + arrival)
+    )
+      return;
     const button = listRef.current?.querySelector<HTMLElement>(
       `[data-kept-job="${CSS.escape(arrival)}"] [data-kept-check]`,
     );

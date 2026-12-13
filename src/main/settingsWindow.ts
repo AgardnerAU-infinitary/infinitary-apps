@@ -9,7 +9,7 @@ import {
 } from "@shared/settingsWindow";
 import { app, BrowserWindow, screen, type WebContents, type WebFrameMain } from "electron";
 import { hostDesktop, hostPlatform } from "../core/platform";
-import { SETTINGS_WINDOW_CLOSED_AFTER_DRAW } from "../shared/settingsWindow";
+import { SETTINGS_WINDOW_CLOSED_BY_PERSON } from "../shared/settingsWindow";
 import { broadcast } from "./ipc";
 import { followWindowCommands, moveCommands, shellCommands } from "./keyboard";
 import type { KeyReminderStore } from "./keyReminders";
@@ -99,7 +99,7 @@ export type SettingsWindowHost = {
     outcome: DraftOutcome,
   ): void;
   /** The window `sender` is the page of, closed; any other sender closes nothing. */
-  close(sender: WebContents): void;
+  close(sender: WebContents, why?: "control-lost"): void;
   /** Whether Settings is open in its window now. */
   state(): SettingsWindowState;
   /**
@@ -155,17 +155,15 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
     pending.resolve(outcome);
   };
   let deliveries = 0;
-  // Whether the window now open has drawn a place, so a close that follows is the person's own.
-  let drew = false;
+  // Set when the page closes its window because this computer lost control: that close is no
+  // person's choice, so an open still waiting on the window fails with its own error.
+  let controlLost = false;
   const settle = (delivery: number | undefined, error?: Error) => {
     const receipt = delivery === undefined ? undefined : receipts.get(delivery);
     if (!receipt || delivery === undefined) return;
     receipts.delete(delivery);
     if (error) receipt.reject(error);
-    else {
-      drew = true;
-      receipt.resolve();
-    }
+    else receipt.resolve();
   };
   const settleAll = (error: Error) => {
     for (const delivery of [...receipts.keys()]) settle(delivery, error);
@@ -243,7 +241,7 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
   };
 
   const create = (arrival: SettingsArrival): BrowserWindow => {
-    drew = false;
+    controlLost = false;
     const { mainDir, shell, hideWindow, isDev, isRelease, rendererSource } = options;
     const material = windowMaterialOptions(
       mainWindowMaterial({ platform: hostPlatform(), hidden: hideWindow }),
@@ -348,7 +346,9 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
       // i18n-exempt: a failure the caller replaces with its own words, never shown
       settleAll(
         new Error(
-          drew ? SETTINGS_WINDOW_CLOSED_AFTER_DRAW : "The Settings window closed before it drew.",
+          controlLost
+            ? "The Settings window closed because this computer lost control."
+            : SETTINGS_WINDOW_CLOSED_BY_PERSON,
         ),
       );
       slot.gone(win);
@@ -459,9 +459,11 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
     drafted(sender, frame, reply, outcome) {
       settleDraft(reply, outcome, { page: sender, frame });
     },
-    close(sender) {
+    close(sender, why) {
       const win = slot.window();
-      if (win && !win.isDestroyed() && win.webContents === sender) win.close();
+      if (!win || win.isDestroyed() || win.webContents !== sender) return;
+      controlLost = why === "control-lost";
+      win.close();
     },
     state,
     applied(sender, delivery, how) {

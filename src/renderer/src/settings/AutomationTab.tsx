@@ -100,7 +100,8 @@ export function AutomationTab() {
   useEffect(() => {
     // A kept job's row is Kept running's to open.
     if (arrival === null || rules === null || arrival.startsWith(KEPT_ITEM_PREFIX)) return;
-    useShellStore.getState().clearSettingsItem();
+    if (!useShellStore.getState().claimSettingsItem("automation", (item) => item === arrival))
+      return;
     if (!rules.some((rule) => rule.id === arrival)) return;
     setSearch("");
     setError(null);

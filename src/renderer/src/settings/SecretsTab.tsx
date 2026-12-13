@@ -311,7 +311,7 @@ function SecretsPage() {
   const [rowArrival, setRowArrival] = useState<{ name: string; owner: number } | null>(null);
   useEffect(() => {
     if (arrival === null) return;
-    useShellStore.getState().clearSettingsItem();
+    if (!useShellStore.getState().claimSettingsItem("secrets", (item) => item === arrival)) return;
     if (arrival.startsWith(SECRET_ROW_ITEM)) {
       setRowArrival({ name: arrival.slice(SECRET_ROW_ITEM.length).trim(), owner: placeOwner() });
       return;

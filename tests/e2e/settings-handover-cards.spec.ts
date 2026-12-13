@@ -107,7 +107,6 @@ const INBOX_ASK = {
 
 /** A second crewmate card, at Keyboard, whose section-only press follows a pointing at a row that section does not draw here. */
 /** How long the page waits before it says a pointed-at row is not drawn, in the one step that holds it back. */
-const MISSING_LINE_WAIT_MS = 3000;
 const KEYBOARD_ASK = { title: "Look at the keyboard preset", label: "Open keyboard settings" };
 
 function seedInboxAsk(userDataDir: string): void {
@@ -204,15 +203,30 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
       });
       await expect(toggle).not.toBeFocused();
 
-      // A pointing at a row Keyboard does not draw here waits to say so; a card press at Keyboard
-      // ends that wait, so the line never appears. The wait is stretched so the press lands first.
-      await settings.evaluate((settle) => {
+      // A pointing at a row Keyboard does not draw here queues the callback that says so; a card
+      // press at Keyboard ends that wait. The callbacks are held, not run, so the check sees the
+      // pointing queue its own and then releases it after the press: the line must not appear.
+      await settings.evaluate(() => {
+        const held: Array<() => void> = [];
         const original = window.setTimeout.bind(window);
-        window.setTimeout = ((handler: TimerHandler, ms?: number, ...args: unknown[]) =>
-          original(handler, ms === 1000 ? settle : ms, ...args)) as typeof window.setTimeout;
-      }, MISSING_LINE_WAIT_MS);
+        (window as unknown as { __heldLandingTimers: Array<() => void> }).__heldLandingTimers =
+          held;
+        window.setTimeout = ((handler: TimerHandler, ms?: number, ...args: unknown[]) => {
+          if (ms !== 1000 || typeof handler !== "function") return original(handler, ms, ...args);
+          held.push(handler as () => void);
+          return original(() => {}, 2 ** 30);
+        }) as typeof window.setTimeout;
+      });
+      const heldTimers = () =>
+        settings.evaluate(
+          () =>
+            (window as unknown as { __heldLandingTimers: Array<() => void> }).__heldLandingTimers
+              .length,
+        );
+      const heldBefore = await heldTimers();
       await ask(page, "show-settings", { section: "keyboard", item: "keyboard-prefix" });
       await opens.settled(3);
+      await expect.poll(heldTimers).toBeGreaterThan(heldBefore);
       await showCard(page, KEYBOARD_ASK.title);
       await pressKey(
         shownCard(page, KEYBOARD_ASK.title).getByRole("button", {
@@ -222,10 +236,14 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
         "Enter",
       );
       await opens.settled(4);
-      await settings.evaluate(
-        (wait) => new Promise<void>((done) => window.setTimeout(done, wait)),
-        MISSING_LINE_WAIT_MS + 500,
-      );
+      await settings.evaluate((from) => {
+        const held = (window as unknown as { __heldLandingTimers: Array<() => void> })
+          .__heldLandingTimers;
+        for (const run of held.slice(from)) run();
+        return new Promise<void>((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => done())),
+        );
+      }, heldBefore);
       await expect(settings.locator("[data-setting-missing]")).toHaveCount(0);
 
       // Closing the window while a pointing's receipt is still in flight is the person's choice:
@@ -248,6 +266,31 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
           ),
       );
       await expect(page.locator("[data-settings-column]")).toHaveCount(0);
+
+      // The same close before the window's first receipt: a card's press opens a fresh window,
+      // the person closes it before it answers, and the card neither draws Settings in the main
+      // window nor writes an error on its own line.
+      const first = (await opens.host()).opens.length;
+      await showCard(page, INBOX_ASK.title);
+      await pressKey(
+        shownCard(page, INBOX_ASK.title).getByRole("button", {
+          name: INBOX_ASK.label,
+          exact: true,
+        }),
+        "Enter",
+      );
+      await expect.poll(async () => (await opens.host()).opens.length).toBe(first + 1);
+      await leaveSettings(await settingsWindowOf(launched.app));
+      await expect
+        .poll(async () => {
+          const slot = (await opens.host()).opens[first];
+          return slot?.settled === true && slot.error !== undefined;
+        })
+        .toBe(true);
+      await expect(page.locator("[data-settings-column]")).toHaveCount(0);
+      await expect(
+        shownCard(page, INBOX_ASK.title).getByText(m.cardSettingsWindowFailed()),
+      ).toHaveCount(0);
       await opens.holdReceipts(false);
     });
 
@@ -462,16 +505,21 @@ test("the phone and kept-job cards, a panel's calls and the asked lines point at
       await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
       const detached = await settingsWindowOf(launched.app);
       await expect(settingsSection(detached, "automation")).toBeVisible();
+      const opens = await trackSettingsOpens(launched.app, detached);
 
       await ask(page, "show-settings", { section: "devices", item: phone.deviceId });
       // A pointing carries its row to the open window: the computer's row is there.
       await expect(settingsSection(detached, "devices")).toBeVisible();
       await expect(detached.locator(`[data-device-row="${phone.deviceId}"]`)).toBeVisible();
+      await opens.settled(1);
       await expect(settings).toHaveCount(0);
 
       // The panel's key press reaches the window at once, so the main page keeps its frame.
       await pointAt(page, "projects", "HAR", false);
       await expect(projectSettings(detached, repo.id)).toBeVisible();
+      // The window closes only after both pointings were answered and drawn there, so closing is
+      // not what settles them.
+      await opens.settled(2);
       await expect(settings).toHaveCount(0);
       expect(await settingsWindowCount(launched.app)).toBe(1);
       await leaveSettings(detached);

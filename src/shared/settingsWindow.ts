@@ -7,14 +7,16 @@ import { z } from "zod";
  */
 
 /**
- * What a refused open says when the person closed a window that had already drawn a place: it was
- * not a failure of the window, so no caller draws Settings in the main window or writes an error.
+ * What a refused open says when the window was closed on purpose while the open waited for its
+ * page to draw: the person (or Escape, Cmd/Ctrl+W, the window's close control) ended it, so no
+ * caller draws Settings in the main window or writes an error. A page that reloads, fails to load
+ * or stops, or a close made because this computer lost control, refuse with their own errors.
  */
-export const SETTINGS_WINDOW_CLOSED_AFTER_DRAW = "settings-window-closed-after-draw";
+export const SETTINGS_WINDOW_CLOSED_BY_PERSON = "settings-window-closed-by-person";
 
-/** Whether an open was refused only because the person closed the window after it had drawn. */
-export function closedAfterDraw(error: unknown): boolean {
-  return error instanceof Error && error.message.includes(SETTINGS_WINDOW_CLOSED_AFTER_DRAW);
+/** Whether an open ended only because the window was closed on purpose. */
+export function closedByPerson(error: unknown): boolean {
+  return error instanceof Error && error.message.includes(SETTINGS_WINDOW_CLOSED_BY_PERSON);
 }
 
 /** The preload's argument that makes a window's page the Settings window's. */

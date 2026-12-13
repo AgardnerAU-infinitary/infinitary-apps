@@ -1085,7 +1085,8 @@ function HomeDevicesTab({
   );
   useEffect(() => {
     if (itemArrival === null || devices.length === 0) return;
-    useShellStore.getState().clearSettingsItem();
+    if (!useShellStore.getState().claimSettingsItem("devices", (item) => item === itemArrival))
+      return;
     if (devices.some((device) => device.id === itemArrival)) setSelected(itemArrival);
   }, [itemArrival, devices]);
 

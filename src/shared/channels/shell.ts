@@ -285,7 +285,7 @@ export const shellChannels = {
   "inf:settings-window:close": {
     effect: "change",
     surface: "host",
-    request: z.tuple([]),
+    request: z.tuple([z.literal("control-lost").optional()]),
     response: okSchema,
   },
   // The Settings window's page says it has drawn the place it read, so an open answers only

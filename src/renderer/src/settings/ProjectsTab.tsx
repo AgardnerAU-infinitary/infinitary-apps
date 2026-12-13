@@ -548,7 +548,7 @@ export function ProjectsTab() {
     const target = pageEntry(entries, { project: project?.id ?? null, repo: named });
     // The projects may still be unread: a project's id waits for them.
     if (!target && projects.length === 0) return;
-    useShellStore.getState().clearSettingsItem();
+    if (!useShellStore.getState().claimSettingsItem("projects", (item) => item === arrival)) return;
     if (!target) return;
     open({ project: target.entry.project?.id ?? null, repo: target.chosen.id }, heldBatch);
   });

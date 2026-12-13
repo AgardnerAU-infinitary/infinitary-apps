@@ -536,7 +536,7 @@ export type FirstmateApi = {
       delivery: number,
       how: import("./settingsWindow").PlaceReceipt,
     ) => Promise<{ ok: true }>;
-    close: () => Promise<{ ok: true }>;
+    close: (why?: "control-lost") => Promise<{ ok: true }>;
     /** The main window comes forward at a card or task, for a press in the Settings window. */
     showMain: (
       destination: import("./settingsWindow").HomeDestination,

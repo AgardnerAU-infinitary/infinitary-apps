@@ -146,15 +146,6 @@ export async function trackSettingsOpens(app: ElectronApplication, settingsPage:
         (globalThis as { __holdReceipts?: boolean }).__holdReceipts = hold;
       }, on);
     },
-    /** Waits until an open after the first `before` the host has seen has settled, and none is in flight. */
-    async settledSince(before: number): Promise<void> {
-      await expect
-        .poll(async () => {
-          const { opens } = await host();
-          return opens.length > before && opens.every((open) => open.settled);
-        })
-        .toBe(true);
-    },
     /** Waits until exactly `count` opens reached the page, each answered by the host without error and drawn once. */
     async settled(count: number): Promise<void> {
       await expect

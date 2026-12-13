@@ -92,7 +92,7 @@ export function SettingsWindowApp() {
   );
 
   useEffect(() => {
-    if (controlOff) void window.infinitary.settingsWindow.close();
+    if (controlOff) void window.infinitary.settingsWindow.close("control-lost");
   }, [controlOff]);
 
   // An Escape nothing else used closes the window.
