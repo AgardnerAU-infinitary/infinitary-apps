@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "plan-proof-on-inherited-commit",
+      "reason": "A crewmate's validation plan now records at an inherited, already reviewed commit instead of being refused; this changes only what the host accepts from a crewmate before its first edit, with no result a person sees."
+    }
+  ]
+}

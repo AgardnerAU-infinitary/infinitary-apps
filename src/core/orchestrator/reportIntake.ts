@@ -379,18 +379,22 @@ export class ReportIntake {
       );
     // A takeover at the very commit an earlier task's review passed carries
     // that pass and its accepted proof first (INF-6536 finding 3): proof
-    // that came with it is not run or recorded again at this commit.
-    const carried = builder
-      ? undefined
-      : carryTakenOverReview({
-          tasks: this.options.tasks,
-          taskId: owner.id,
-          head,
-          proofDir: (taskId) => crewmateCardPicturesDir(this.options.paths, taskId),
-        });
+    // that came with it is not run or recorded again at this commit. A plan
+    // is not proof: it records first, so a task that starts on a reviewed
+    // commit plans its own scenarios before its first edit, and the carry
+    // then leaves the earlier proof behind.
+    const carried =
+      builder || input.kind === "plan"
+        ? undefined
+        : carryTakenOverReview({
+            tasks: this.options.tasks,
+            taskId: owner.id,
+            head,
+            proofDir: (taskId) => crewmateCardPicturesDir(this.options.paths, taskId),
+          });
     if (carried?.proof)
       throw new Error(
-        `Nothing was recorded: this task now carries the review ${carried.key} passed at this same commit and the proof accepted there, so this version needs no proof of its own. Show the merge card; record proof again only for a new commit.`,
+        `Nothing was recorded: this task now carries the review ${carried.key} passed at this same commit and the proof accepted there, so this version needs no proof of its own. Show the merge card; record proof again only for a new commit, or after a plan of this task's own scenarios.`,
       );
     if (
       currentHead !== undefined &&
