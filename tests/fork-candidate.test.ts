@@ -716,9 +716,23 @@ describe("reading vitest's report", () => {
       writeFileSync(join(real, "tests/a.test.ts"), "");
       writeFileSync(join(real, "tests/b.test.ts"), "");
       symlinkSync(real, link);
+      writeFileSync(join(real, "tests/c.test.ts"), "");
       const results = [
-        { name: join(real, "tests/a.test.ts"), status: "passed" },
-        { name: join(real, "tests/b.test.ts"), status: "failed" },
+        {
+          name: join(real, "tests/a.test.ts"),
+          status: "passed",
+          assertionResults: [{ status: "passed" }, { status: "skipped" }],
+        },
+        {
+          name: join(real, "tests/b.test.ts"),
+          status: "failed",
+          assertionResults: [{ status: "passed" }, { status: "failed" }],
+        },
+        {
+          name: join(real, "tests/c.test.ts"),
+          status: "passed",
+          assertionResults: [{ status: "skipped" }],
+        },
       ];
       writeFileSync(join(real, ".behaviour-report.json"), JSON.stringify({ testResults: results }));
       expect(passedFiles(link)).toEqual(["tests/a.test.ts"]);
@@ -835,6 +849,67 @@ describe("a candidate's inputs", () => {
     expect(v.failures.join("\n")).toMatch(/directly on the one before it, alone/);
   });
 
+  it("refuses an empty commits list once upstream holds the whole series", () => {
+    const w = world();
+    git("merge", "-q", "--no-ff", "-m", "merge a", "contrib-a");
+    const upstream = git("rev-parse", "HEAD");
+    const r = buildCandidate({
+      repo,
+      upstreamMain: "main",
+      register: { version: 1, patches: [{ ...w.a, commits: [] }, w.b] },
+      upstream,
+      name: "fleet/zero",
+      env: ENV,
+    });
+    expect(r).toMatchObject({ ok: false, blocked: { patch: "a", reason: "residual-incomplete" } });
+    expect(r.ok === false && r.blocked.detail).toMatch(/label the patch upstreamed/);
+  });
+
+  it("refuses a record whose upstream tip is not the base the candidate was built on", () => {
+    const w = world();
+    const r = buildCandidate({
+      repo,
+      upstreamMain: "main",
+      register: w.register,
+      upstream: w.upstream,
+      name: "fleet/pin",
+      publish: true,
+      env: ENV,
+    });
+    if (!r.ok) throw new Error("expected a candidate");
+    const record = { ...r.record, upstreamMainSha: git("rev-parse", "main~1") };
+    const v = verifyCandidate({
+      repo,
+      record,
+      register: w.register,
+      approvedSource: record.sourceSha,
+      forkDefault: w.forkDefault,
+      upstreamMain: "main",
+      env: ENV,
+    });
+    expect(v.failures.join("\n")).toMatch(/not the base the candidate was built on/);
+  });
+
+  it("keeps no pin when the branch names another commit, and takes only a full branch ref", () => {
+    const w = world();
+    const clean = mkdtempSync(join(tmpdir(), "fork-src-"));
+    try {
+      execFileSync("git", ["init", "-q", clean], { stdio: "pipe" });
+      const fetch = (ref: string) =>
+        retrieveSource({ repo: clean, forkUrl: repo, ref, approvedSource: w.upstream });
+      expect(() => fetch("refs/heads/contrib-a")).toThrow(/not the approved source/);
+      expect(() =>
+        execFileSync("git", ["rev-parse", "--verify", `refs/fork/sources/${w.upstream}`], {
+          cwd: clean,
+          stdio: "pipe",
+        }),
+      ).toThrow();
+      expect(() => fetch("contrib-a")).toThrow(/not a full branch ref/);
+    } finally {
+      rmSync(clean, { recursive: true, force: true });
+    }
+  });
+
   it("fetches the approved source from a branch of its own and refuses another SHA or a default branch", () => {
     const w = world();
     const r = buildCandidate({
@@ -862,39 +937,49 @@ describe("a candidate's inputs", () => {
 });
 
 describe("a clean checkout", () => {
-  it("retrieves the exact contribution and repair refs and then resolves every range", () => {
+  it("retrieves the pull head from upstream and the repair-only commit from the fork, from separate remotes", () => {
     const w = world();
-    const upstreamRepo = repo;
     git("update-ref", "refs/pull/7/head", w.b.head as string);
-    git("update-ref", "refs/heads/fleet-repair/b", w.b.head as string);
-    const register: Register = {
-      version: 1,
-      patches: [
-        {
-          ...w.b,
-          upstreamLink: "https://github.com/infinitary-labs/infinitary-apps/pull/7",
-          repair: { upstreamSha: w.upstream, from: w.b.head as string, branch: "fleet-repair/b" },
-        },
-      ],
-    };
+    const fork = mkdtempSync(join(tmpdir(), "fork-remote-"));
     const clean = mkdtempSync(join(tmpdir(), "fork-clean-"));
     try {
+      execFileSync("git", ["clone", "-q", repo, fork], { stdio: "pipe" });
+      const sh = (...args: string[]) =>
+        execFileSync("git", args, {
+          cwd: fork,
+          encoding: "utf8",
+          env: { ...process.env, ...ENV },
+        }).trim();
+      sh("checkout", "-q", "-b", "fleet-repair/b", w.upstream);
+      writeFileSync(join(fork, "repair.txt"), "repaired\n");
+      sh("add", "repair.txt");
+      sh("commit", "-q", "-m", "fix: repair b");
+      const repair = sh("rev-parse", "HEAD");
+      const register: Register = {
+        version: 1,
+        patches: [
+          {
+            ...w.b,
+            base: w.upstream,
+            head: repair,
+            upstreamLink: "https://github.com/infinitary-labs/infinitary-apps/pull/7",
+            repair: { upstreamSha: w.upstream, from: w.b.head as string, branch: "fleet-repair/b" },
+          },
+        ],
+      };
       execFileSync("git", ["init", "-q", clean], { stdio: "pipe" });
-      execFileSync("git", ["fetch", "-q", upstreamRepo, `${w.upstream}`], {
-        cwd: clean,
-        stdio: "pipe",
-      });
+      execFileSync(
+        "git",
+        ["fetch", "-q", "--no-tags", repo, "+refs/pull/7/head:refs/fork/contributions/7"],
+        { cwd: clean, stdio: "pipe" },
+      );
       expect(() => replayCommits(clean, register.patches[0] as Patch)).toThrow();
-      const refs = retrievePatchRefs({
-        repo: clean,
-        register,
-        forkUrl: upstreamRepo,
-        upstreamUrl: upstreamRepo,
-      });
+      const refs = retrievePatchRefs({ repo: clean, register, forkUrl: fork, upstreamUrl: repo });
       expect(refs).toEqual(["refs/fork/contributions/7", "refs/fork/repairs/b"]);
-      expect(replayCommits(clean, register.patches[0] as Patch)).toEqual([w.b.head]);
+      expect(replayCommits(clean, register.patches[0] as Patch)).toEqual([repair]);
     } finally {
       rmSync(clean, { recursive: true, force: true });
+      rmSync(fork, { recursive: true, force: true });
     }
   });
 });
