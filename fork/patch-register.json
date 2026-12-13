@@ -38,7 +38,7 @@
       },
       "base": "cffdf54592a659472330b5abe3573ae26af443fa",
       "head": "8731982044abf1fe7a22c732c044e630987dc41d",
-      "note": "Fork-only repair of INA-102's contribution for upstream main cffdf5459: one commit that carries the waiting-on-others group onto upstream's gathered groups (tags and priority) and splits rows.test.ts to stay under the size line. INA-102's pull request and branch are untouched. The repair is valid on that exact base only; on any other base the build stops. Product call for INA-102 to confirm: waiting-on-others tasks list in By tag and By priority between working and queued.",
+      "note": "Fork-only repair of INA-102's contribution for upstream main cffdf5459: one commit that carries the waiting-on-others group onto upstream's gathered groups (tags and priority) and splits rows.test.ts to stay under the size line. INA-102's pull request and branch are untouched. The repair is valid on that exact base only; on any other base the build stops. INA-102 confirmed this ordering matches its intent: in By tag and By priority, waiting on others sits after working and before queued (TAG_GROUP_SOURCES); the By status view differs on purpose.",
       "repair": {
         "upstreamSha": "cffdf54592a659472330b5abe3573ae26af443fa",
         "from": "d75872894e4787b50eaa387d077a30ac00b104f3",
