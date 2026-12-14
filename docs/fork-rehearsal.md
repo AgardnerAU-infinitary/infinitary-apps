@@ -71,10 +71,10 @@ A run killed before its cleanup leaves its labelled resources behind; remove the
 It runs on x64 only (`--chips x64` on `verify` and `probe`; an unknown chip is refused, so a gate never selects zero packages); arm64 packages are not built or installed there.
 
 The work folder holds: `approved.json` (the approved `source`/`upstream` pairs), `fork-default.txt` (the fork default branch tip), `clean/s1` and `clean/s2` (clean checkouts of the first and second release's source), `node/` (a Node install the guest uses), `src/r1` (a checkout with its dependencies installed, from which the guest runs the stand-in home), and `tls/`, `keys/`, `staged/` and `pkg/`, which the commands make.
-The images are `localhost/inf4-ubuntu:1` and `localhost/inf4-fedora:1` (built from `scripts/fork/native/Containerfile.*`, which add systemd, `sudo` and a user `worker`) and `localhost/inf4-build:1` (a Node and pnpm image the build runs in, with a package cache folder `cache/`).
+The images are `localhost/inf4-ubuntu:1` and `localhost/inf4-fedora:1` (built from `scripts/fork/native/Containerfile.*`, which add systemd, `sudo` and a user `worker`) and `localhost/inf4-build:1` (built from `scripts/fork/native/Containerfile.build`: the Node, Go and pnpm image the build runs in, with a package cache folder `cache/`).
 The commands run in this order:
 
-1. `build` makes a fresh checkout of each release's approved source, writes the exact fork-origin overlay into `packaging/release-source.json` and builds the x64 `.deb` and `.rpm` in the build image (`scripts/fork/native/build.sh`) into a fresh `pkg/<version>/`.
+1. `build` makes a fresh checkout of each release's approved source, with Git metadata of its own that reads the shared history through a read-only object store (nothing the container runs can write to the repository the checkouts share), writes the exact fork-origin overlay into `packaging/release-source.json` and builds the x64 `.deb` and `.rpm` in the build image (`scripts/fork/native/build.sh`) into a fresh `pkg/<version>/`.
    It refuses an existing folder.
    It then writes a receipt of that build: the commit, the base, the overlay's digest, which must be the only tracked change, and each package's digest.
    Release 3 is release 1's source built again under a higher version.
@@ -82,7 +82,8 @@ The commands run in this order:
    Staging and `verify` compare each Linux package's own reading, on the one evidence row of that file, digest and target, with the release's version and origin; build evidence naming one file twice is refused.
    The Mac archive carries no such reading.
 3. `stage` signs and stages the three releases.
-4. `run --distro ubuntu|fedora` serves the staged releases from a fresh folder at the fork origin's name over a private CA, to a guest with systemd as PID 1.
+4. `run --distro ubuntu|fedora` first copies the staged releases once, and the gate, the installer and the origin all read that copy; the copy the origin serves passes the gate again before anything alters it.
+   It serves the releases from a fresh folder at the fork origin's name over a private CA, to a guest with systemd as PID 1.
    The guest adds that CA to its own trust store alongside the distribution's, and the origin is the only name the run points at it.
 
 The stand-in home runs in the guest as a system unit, so it is up at every boot; the package's own program joins it and the user's service is read through the user manager.

@@ -218,13 +218,21 @@ function sample(c: string): Record<string, string> {
 
 async function execute(o: Run): Promise<Observation[]> {
   const obs: Observation[] = [];
-  const staged = join(o.work, "staged");
   const keys = join(o.work, "keys");
   const tls = join(o.work, "tls");
   // Every container, the network and the served folder of this run carry this run's own id; the cleanup removes
   // those and nothing else, and no earlier run's release is ever served.
   const runId = randomBytes(4).toString("hex");
   const originRoot = join(o.work, "origins", `${o.distro}-${runId}`);
+  // The run reads every release from its own copy, taken once: what the gate checks, the installer installs and the
+  // origin serves is that one copy, never the staged folder as it is later.
+  const staged = join(o.work, "snapshots", `${o.distro}-${runId}`);
+  try {
+    cpSync(join(o.work, "staged"), staged, { recursive: true });
+  } catch (error) {
+    rmSync(staged, { recursive: true, force: true });
+    throw error;
+  }
   const c = `inf4-${o.distro}-${runId}`;
   const originName = `inf4-origin-${o.distro}-${runId}`;
   const network = `inf4-net-${runId}`;
@@ -487,6 +495,9 @@ async function execute(o: Run): Promise<Observation[]> {
       rmSync(to, { recursive: true, force: true });
       mkdirSync(dirname(to), { recursive: true });
       cpSync(dirOf(n), to, { recursive: true });
+      // The copy the origin serves passes the same gate as the one that was checked, before anything alters it.
+      const served = verifyRelease({ ...verifyFor(n, to), allowStandIn: false, linkOnly: false });
+      if (!served.ok) throw new Error(`the served copy of release ${n} fails the gate: ${served.failures.map((f) => f.code).join(",")}`);
       mutate?.(join(to, nameOf(n)));
     };
     const update = (n: 1 | 2 | 3) => inside(c, "root", `${updater} alpha ${RELEASES[n - 1]?.version}`);
@@ -550,6 +561,7 @@ async function execute(o: Run): Promise<Observation[]> {
       for (const id of made.reverse()) if (id) podman(["rm", "-f", id]);
       if (madeNetwork) podman(["network", "rm", network]);
       rmSync(originRoot, { recursive: true, force: true });
+      rmSync(staged, { recursive: true, force: true });
     }
   }
   return obs;
@@ -578,9 +590,12 @@ async function main(argv: string[]): Promise<number> {
       if (existsSync(out)) throw new Error(`${out} exists; a build never writes into an earlier result`);
       const tree = join(work, "builds", `${r.version}-${randomBytes(3).toString("hex")}`);
       mkdirSync(dirname(tree), { recursive: true });
-      execFileSync("git", ["worktree", "add", "--detach", tree, source], { cwd: clean, stdio: "pipe" });
+      // The build gets a checkout with Git metadata of its own. It reads the shared history through an alternate object
+      // store mounted read-only, so nothing the container runs can write to the repository the checkouts share.
       const guard = execFileSync("git", ["rev-parse", "--git-common-dir"], { cwd: clean, encoding: "utf8" }).trim();
-      const gitDir = resolve(clean, guard);
+      const objects = join(resolve(clean, guard), "objects");
+      execFileSync("git", ["clone", "--quiet", "--shared", "--no-checkout", clean, tree], { stdio: "pipe" });
+      execFileSync("git", ["checkout", "--quiet", "--detach", source], { cwd: tree, stdio: "pipe" });
       writeFileSync(join(tree, "packaging/release-source.json"), overlayOf(tree, source));
       mkdirSync(out, { recursive: true });
       mkdirSync(join(work, "cache"), { recursive: true });
@@ -588,7 +603,7 @@ async function main(argv: string[]): Promise<number> {
         "podman",
         [
           "run", "--rm", "--label", "inf4.owner=build", "-e", "CI=1",
-          "-v", `${tree}:/src`, "-v", `${gitDir}:${gitDir}`, "-v", `${join(work, "cache")}:/cache`, "-v", `${out}:/out`,
+          "-v", `${tree}:/src`, "-v", `${objects}:${objects}:ro`, "-v", `${join(work, "cache")}:/cache`, "-v", `${out}:/out`,
           "-v", `${join(HERE, "native", "build.sh")}:/build.sh:ro`, "localhost/inf4-build:1", "bash", "/build.sh", r.version,
         ],
         { stdio: "inherit" },
