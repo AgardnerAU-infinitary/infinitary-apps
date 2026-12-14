@@ -7,21 +7,33 @@ import type { NearbyText } from "./darwinSpelling";
  */
 const NEARBY_REACH = 200;
 
+/**
+ * The longest word the spelling menu checks, Hunspell's own longest word
+ * (`MAXWORDLEN`): a longer run of letters is no word to correct.
+ */
+const LONGEST_WORD = 100;
+
 /** How long a frame may take to answer before the menu opens without its answer. */
 const FRAME_WAIT_MS = 500;
 
 /**
  * Runs `script` in `frame`, answering null when the frame is gone, throws or
- * takes longer than `FRAME_WAIT_MS`. A card's frame runs its own author's
- * script, so its answer is only words to read, never trusted.
+ * takes longer than `wait` milliseconds, if given. A card's frame runs its
+ * own author's script, so its answer is only words to read, never trusted.
  */
-async function askFrame(frame: WebFrameMain, script: string): Promise<unknown> {
+async function askFrame(
+  frame: WebFrameMain,
+  script: string,
+  wait: number | null = FRAME_WAIT_MS,
+): Promise<unknown> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
+    const answer = frame.executeJavaScript(script);
+    if (wait === null) return await answer;
     return await Promise.race([
-      frame.executeJavaScript(script),
+      answer,
       new Promise<null>((resolve) => {
-        timer = setTimeout(() => resolve(null), FRAME_WAIT_MS);
+        timer = setTimeout(() => resolve(null), wait);
       }),
     ]);
   } catch {
@@ -63,7 +75,9 @@ const FOCUSED_TEXT = `
 /**
  * The whole word the selection or caret is in, as `from` and `to` in the
  * focused field's `value`, as a page script that follows `FOCUSED_TEXT`: a
- * selection already holding just a word keeps it.
+ * selection already holding just a word keeps it. `oneWord` says whether
+ * that is one word of at most `LONGEST_WORD` units: a selection over several
+ * words, such as Select All's, is no word to check.
  */
 const SELECTION_WORD = `
   const inWord = (character) => /[\\p{L}\\p{M}\\p{N}'’]/u.test(character ?? "");
@@ -71,6 +85,8 @@ const SELECTION_WORD = `
   let to = Math.max(start, end);
   while (from > 0 && inWord(value[from - 1])) from -= 1;
   while (to < value.length && inWord(value[to])) to += 1;
+  const oneWord =
+    to > from && to - from <= ${LONGEST_WORD} && Array.from(value.slice(from, to)).every(inWord);
 `;
 
 /**
@@ -128,17 +144,25 @@ const WORD_BOX = `
 /**
  * As a page script that follows `WORD_BOX`: keeps the word as the menu's
  * target (`MENU_TARGET`) and answers it with the words around it and where it
- * is drawn.
+ * is drawn, or an empty word and no words around it where the selection is
+ * not one word. Also whether the field takes edits, whether its page lets
+ * the spell checker check it (`spellcheck`, which a field inherits), and
+ * whether anything is selected.
  */
 const KEEP_WORD = `
   ${MENU_TARGET} = { target: node ?? field, from, to };
   const around = Math.max(0, from - ${NEARBY_REACH});
+  const selection = getSelection();
   return {
-    word: value.slice(from, to),
-    text: value.slice(around, to + ${NEARBY_REACH}),
-    at: from - around,
+    word: oneWord ? value.slice(from, to) : "",
+    text: oneWord ? value.slice(around, to + ${NEARBY_REACH}) : "",
+    at: oneWord ? from - around : 0,
     box: wordBox(),
     editable: !!node || !(field.readOnly || field.disabled),
+    spellcheck: (node ? (node.parentElement ?? field) : field).spellcheck === true,
+    selected: node
+      ? !!selection && !selection.isCollapsed
+      : field.selectionStart !== field.selectionEnd,
   };
 `;
 
@@ -146,14 +170,28 @@ const KEEP_WORD = `
 type Box = { left: number; top: number; width: number; height: number };
 
 /** A frame's answer to `KEEP_WORD`, checked for shape and size. */
-type KeptWord = { word: string; nearby: NearbyText; box: Box | null; editable: boolean };
+type KeptWord = {
+  word: string;
+  nearby: NearbyText;
+  box: Box | null;
+  editable: boolean;
+  spellcheck: boolean;
+  selected: boolean;
+};
 
 function asKeptWord(answer: unknown): KeptWord | null {
   if (typeof answer !== "object" || answer === null) return null;
-  const { word, text, at, box, editable } = answer as Record<string, unknown>;
+  const { word, text, at, box, editable, spellcheck, selected } = answer as Record<string, unknown>;
   if (typeof word !== "string" || typeof text !== "string" || typeof at !== "number") return null;
-  if (text.length > word.length + 2 * NEARBY_REACH) return null;
-  return { word, nearby: { text, at }, box: asBox(box), editable: editable === true };
+  if (word.length > LONGEST_WORD || text.length > word.length + 2 * NEARBY_REACH) return null;
+  return {
+    word,
+    nearby: { text, at },
+    box: asBox(box),
+    editable: editable === true,
+    spellcheck: spellcheck === true,
+    selected: selected === true,
+  };
 }
 
 function asBox(answer: unknown): Box | null {
@@ -229,8 +267,27 @@ export async function onMenuWord(frame: WebFrameMain | null, word: string): Prom
       return !!kept && kept.target === (node ?? field) && kept.from === from && kept.to === to &&
         value.slice(from, to) === ${JSON.stringify(word)};
     })()`,
+    // A pick waits however long the page is busy, as only its answer can confirm the word; a
+    // limit would drop a pick the person made while the page was still drawing.
+    null,
   );
   return answer === true;
+}
+
+/**
+ * Whether a text field holds focus in the window's focused frame, and focus
+ * stayed in that frame while it answered.
+ */
+export async function fieldFocused(contents: WebContents): Promise<boolean> {
+  if (contents.isDestroyed()) return false;
+  const frame = contents.focusedFrame ?? contents.mainFrame;
+  // i18n-exempt: a page script, read by no person
+  const answer = await askFrame(frame, `(() => {${FOCUSED_TEXT} return true; })()`);
+  return (
+    answer === true &&
+    !contents.isDestroyed() &&
+    (contents.focusedFrame ?? contents.mainFrame) === frame
+  );
 }
 
 /** A point in a page's own viewport, in CSS pixels. */
@@ -308,18 +365,15 @@ async function inWindow(frame: WebFrameMain, box: Box): Promise<Box | null> {
  * The word the caret touches in the field that holds focus anywhere in the
  * window, a card's or a panel's frame included, selected, as a Mac's right
  * click on it selects it, and kept as the menu's target (`onMenuWord`): with
- * the frame, the words around it, whether the field takes edits, and the
- * window point at the word's middle to open the menu at, or null where it is
- * drawn outside a frame. Null with no text field focused, or with focus moved
- * to another frame meanwhile.
+ * the frame, the words around it (`KEEP_WORD`), and the window point at the
+ * word's middle to open the menu at, or null where it is drawn outside a
+ * frame. A selection over several words is left as it is, with an empty
+ * word. Null with no text field focused, or with focus moved to another
+ * frame meanwhile.
  */
-export async function caretWord(contents: WebContents): Promise<{
-  frame: WebFrameMain;
-  word: string;
-  nearby: NearbyText;
-  editable: boolean;
-  at: Point | null;
-} | null> {
+export async function caretWord(
+  contents: WebContents,
+): Promise<(Omit<KeptWord, "box"> & { frame: WebFrameMain; at: Point | null }) | null> {
   if (contents.isDestroyed()) return null;
   const frame = contents.focusedFrame ?? contents.mainFrame;
   const kept = asKeptWord(
@@ -327,7 +381,7 @@ export async function caretWord(contents: WebContents): Promise<{
       frame,
       // i18n-exempt: a page script, read by no person
       `(() => {${FOCUSED_TEXT}${SELECTION_WORD}${WORD_BOX}
-        if (to > from) {
+        if (oneWord) {
           if (node) getSelection().setBaseAndExtent(node, from, node, to);
           else field.setSelectionRange(from, to);
         }
@@ -346,5 +400,6 @@ export async function caretWord(contents: WebContents): Promise<{
     x: Math.round((drawn.left + drawn.width / 2) * zoom),
     y: Math.round((drawn.top + drawn.height / 2) * zoom),
   };
-  return { frame, word: kept.word, nearby: kept.nearby, editable: kept.editable, at };
+  const { box: _box, ...word } = kept;
+  return { ...word, frame, at };
 }

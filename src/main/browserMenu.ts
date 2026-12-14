@@ -11,7 +11,7 @@ import {
 } from "electron";
 import { hostPlatform } from "../core/platform";
 import { darwinMisspelled, darwinSpellingGuesses } from "./darwinSpelling";
-import { caretWord, nearbyText, onMenuWord } from "./fieldCaret";
+import { caretWord, fieldFocused, nearbyText, onMenuWord } from "./fieldCaret";
 
 /**
  * How long after the menu closes its pick may still arrive: macOS runs a
@@ -250,13 +250,15 @@ export function followWindowMenu(win: BrowserWindow): void {
  * misspelled word's suggestions and Add to Dictionary from the keyboard. On a
  * Mac the word is selected, as a right click on it selects it, macOS says
  * whether it is misspelled, and the menu opens at the word, with no click
- * sent to the page. Windows and Linux open their own menu at the selection
- * for Shift+F10, so the command presses it in the focused field. With no text
- * field focused it does nothing.
+ * sent to the page; spelling rows show only where the window and the field
+ * let the spell checker check it, as a right click's do. Windows and Linux
+ * open their own menu at the selection for Shift+F10, so the command presses
+ * it in the focused field. With no text field focused it does nothing.
  */
 export async function openWindowMenuAtCaret(contents: WebContents): Promise<void> {
   if (contents.isDestroyed()) return;
   if (hostPlatform() !== "darwin") {
+    if (!(await fieldFocused(contents))) return;
     contents.sendInputEvent({ type: "keyDown", keyCode: "F10", modifiers: ["shift"] });
     contents.sendInputEvent({ type: "keyUp", keyCode: "F10", modifiers: ["shift"] });
     return;
@@ -266,7 +268,9 @@ export async function openWindowMenuAtCaret(contents: WebContents): Promise<void
   const current = menuRequest(contents);
   const read = await caretWord(contents);
   if (!read || !current()) return;
-  const confirmed = read.word && darwinMisspelled(read.word, read.nearby) ? read.word : "";
+  const checked = read.editable && read.spellcheck && contents.session.isSpellCheckerEnabled();
+  const confirmed =
+    checked && read.word && darwinMisspelled(read.word, read.nearby) ? read.word : "";
   showWindowMenu(
     win,
     read.frame,
@@ -274,8 +278,8 @@ export async function openWindowMenuAtCaret(contents: WebContents): Promise<void
       selectionText: read.word,
       isEditable: true,
       editFlags: {
-        canCut: read.editable && read.word !== "",
-        canCopy: read.word !== "",
+        canCut: read.editable && read.selected,
+        canCopy: read.selected,
         canPaste: read.editable,
         canSelectAll: true,
       },
