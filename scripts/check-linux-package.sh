@@ -128,6 +128,9 @@ done'
 # shellcheck disable=SC2016 # the shell in the box expands it
 COMMAND='to="$(readlink -e /usr/bin/infinitary || true)"
 [ "$to" = /opt/infinitary/resources/launcher/infinitary ] || { echo "/usr/bin/infinitary leads to ${to:-nothing}, not /opt/infinitary/resources/launcher/infinitary" >&2; exit 1; }'
+# A removal takes the command and its alternatives entry away; both
+# update-alternatives builds exit non-zero for a name they do not know.
+COMMAND_GONE='! test -e /usr/bin/infinitary && ! test -L /usr/bin/infinitary && ! update-alternatives --display infinitary >/dev/null 2>&1'
 
 # The menu entry starts the package's launcher, as /usr/bin/infinitary
 # does, so a start from the menu turns the sandbox off only where it cannot
@@ -419,6 +422,8 @@ password_free() {
   package_in_box "$remove" >/dev/null || fail "the package did not remove"
   in_box '[ ! -e /etc/sudoers.d/infinitary-tester ]' || fail "removing the package left the rule"
   echo "removal took the rule: passed" | tee -a "$out"
+  in_box "$COMMAND_GONE" || fail "removing the package left its command or its alternatives entry"
+  echo "removal took the command: passed" | tee -a "$out"
   package_in_box "$reinstall" >/dev/null || fail "the package did not install again"
   in_box "export VERSION='$VERSION'; $UPDATER_RUN" | tee -a "$out" || fail "the updater did not run with no password: $(tail -n 1 "$out")"
 }
@@ -482,14 +487,16 @@ case "$SYSTEM" in
     in_box "$MENU_ICON" | tee "$EVIDENCE/menu-icon.txt" || fail "a desktop finds no picture of the menu entry's icon"
     in_box "command -v git"
     journey_in_box /usr/bin/infinitary
-    package_in_box "dnf install -y sudo shadow-utils util-linux"
-    password_free "dnf remove -y infinitary" "dnf install -y '$RPM'" "rpm -U --replacepkgs --nosignature '$RPM'"
     # On the first upgrade from a copy whose removal script takes the command
     # away, rpm runs that script after this copy's install script, so only
     # this copy's own %posttrans, run as rpm runs it, brings the command back.
+    # This runs before password_free, whose updater may put a published
+    # package in this one's place.
     in_box "update-alternatives --remove infinitary /opt/infinitary/resources/launcher/infinitary && ! test -e /usr/bin/infinitary"
     in_box "rpm -q --queryformat '%{POSTTRANS}' infinitary > /tmp/posttrans.sh && sh /tmp/posttrans.sh"
     in_box "$COMMAND" || fail "the package's %posttrans did not register its command again"
+    package_in_box "dnf install -y sudo shadow-utils util-linux"
+    password_free "dnf remove -y infinitary" "dnf install -y '$RPM'" "rpm -U --replacepkgs --nosignature '$RPM'"
     ;;
   opensuse)
     start_box
