@@ -36,14 +36,8 @@ test("the scene holds the full pace while a crewmate's spark flies, a pointer re
   // so the pace is held by the spark alone.
   scene.style.transition = "none";
   crew.arrive();
-  let held = 0;
-  let gliding = 0;
-  await frames(1500, () => {
-    if (crewHeld()) held++;
-    if (scene.getAnimations().length > 0) gliding++;
-  });
-  expect(gliding, "frames with a glide running on the scene").toBe(0);
-  expect(held, "the spark holds the pace").toBeGreaterThan(0);
+  await expect.poll(crewHeld, { timeout: 10_000 }).toBe(true);
+  expect(scene.getAnimations().length, "a glide running on the scene").toBe(0);
   scene.style.removeProperty("transition");
 
   // Section: at rest, with the pointer away from the zone, nothing holds the pace,

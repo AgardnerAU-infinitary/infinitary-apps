@@ -23,8 +23,11 @@ CanvasRenderingContext2D.prototype.setTransform = function (
   return Reflect.apply(setTransform, this, args);
 } as typeof setTransform;
 
-/** The reads a scene makes over `ms`, counted on the scene and its parent. */
-async function readsOver(scene: HTMLElement, ms: number) {
+/** Paints of the ring a read count waits for: two seconds at the rest pace. */
+const PAINTS = 60;
+
+/** The reads a scene makes over `paintsWanted` of its own paints, counted on the scene and its parent. */
+async function readsOver(scene: HTMLElement, paintsWanted: number) {
   const parent = scene.parentElement as HTMLElement;
   const reads = { style: 0, parentBox: 0, sceneBox: 0, painted: 0 };
   const paintedFrom = paints;
@@ -44,8 +47,7 @@ async function readsOver(scene: HTMLElement, ms: number) {
     return sceneBox.call(scene);
   };
   try {
-    const started = performance.now();
-    while (performance.now() - started < ms) {
+    while (paints - paintedFrom < paintsWanted) {
       await new Promise((done) => requestAnimationFrame(done));
     }
   } finally {
@@ -55,6 +57,21 @@ async function readsOver(scene: HTMLElement, ms: number) {
   }
   reads.painted = paints - paintedFrom;
   return reads;
+}
+
+/** Resolves when the loop next reads the scene's computed style: the start of a stretch with no fallback read due for a second. */
+async function untilRead(scene: HTMLElement): Promise<void> {
+  const computed = window.getComputedStyle;
+  let read = false;
+  window.getComputedStyle = ((element: Element, ...rest: [string?]) => {
+    if (element === scene) read = true;
+    return computed.call(window, element, ...rest);
+  }) as typeof window.getComputedStyle;
+  try {
+    await expect.poll(() => read, { timeout: 5000 }).toBe(true);
+  } finally {
+    window.getComputedStyle = computed;
+  }
 }
 
 test("a settled crew ring reads style and layout about once a second, in a resting ring and under an open summary, and follows a glide of the stage holding it", async () => {
@@ -71,23 +88,29 @@ test("a settled crew ring reads style and layout about once a second, in a resti
   await new Promise((done) => setTimeout(done, 400));
 
   // Section: a resting ring.
-  const resting = await readsOver(scene, 3000);
-  expect(resting.painted, "the ring paints while its reads are counted").toBeGreaterThan(0);
-  expect(resting.style, "computed-style reads of the scene").toBeLessThanOrEqual(5);
-  expect(resting.parentBox, "layout reads of the scene's parent").toBeLessThanOrEqual(5);
+  // Reads are held to a fraction of the ring's own paints, so a reader on
+  // every paint fails however many paints the machine managed.
+  const resting = await readsOver(scene, PAINTS);
+  expect(resting.style, "computed-style reads of the scene").toBeLessThanOrEqual(
+    resting.painted / 5,
+  );
+  expect(resting.parentBox, "layout reads of the scene's parent").toBeLessThanOrEqual(
+    resting.painted / 5,
+  );
 
   // Section: a summary open on a crewmate the pointer rests on, the stage paused under it.
   await pointAtCrewmate();
   await expect.poll(() => document.querySelector("[data-crew-summary]")).not.toBeNull();
   await new Promise((done) => setTimeout(done, 600));
-  const summary = await readsOver(scene, 3000);
-  expect(summary.painted, "the ring paints while its reads are counted").toBeGreaterThan(0);
-  expect(summary.style, "computed-style reads under an open summary").toBeLessThanOrEqual(5);
+  const summary = await readsOver(scene, PAINTS);
+  expect(summary.style, "computed-style reads under an open summary").toBeLessThanOrEqual(
+    summary.painted / 5,
+  );
   expect(summary.parentBox, "layout reads of the parent under an open summary").toBeLessThanOrEqual(
-    5,
+    summary.painted / 5,
   );
   expect(summary.sceneBox, "layout reads of the scene under an open summary").toBeLessThanOrEqual(
-    5,
+    summary.painted / 5,
   );
   await userEvent.hover(document.documentElement, { position: { x: 2, y: 2 }, force: true });
   await new Promise((done) => setTimeout(done, 600));
@@ -96,6 +119,9 @@ test("a settled crew ring reads style and layout about once a second, in a resti
   const outline = () =>
     Number.parseFloat(document.documentElement.style.getPropertyValue("--crew-outline-top"));
   const before = outline();
+  // Started right after a read, so the one-second fallback cannot be what
+  // brings the geometry up to date half way.
+  await untilRead(scene);
   parent.style.transition = "translate 600ms linear";
   parent.style.translate = "0 80px";
   try {

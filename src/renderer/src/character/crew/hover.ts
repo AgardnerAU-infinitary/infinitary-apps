@@ -90,8 +90,27 @@ export function crewHit(
 
 export type Box = { left: number; top: number; right: number; bottom: number };
 
+/** Widens `into` to hold `box` moved by `dx`, `dy`. */
+export function coverMoved(into: Box, box: Box, dx: number, dy: number): void {
+  into.left = Math.min(into.left, box.left + dx);
+  into.top = Math.min(into.top, box.top + dy);
+  into.right = Math.max(into.right, box.right + dx);
+  into.bottom = Math.max(into.bottom, box.bottom + dy);
+}
+
 /** Where a summary may sit: inside `within`, and over none of `avoid`. */
 export type SummaryRoom = { within: Box; avoid: readonly Box[] };
+
+/** What a summary's placement reuses while the page it read stands. */
+export type SummaryLayout = {
+  revision: number;
+  cx: number;
+  cy: number;
+  room: SummaryRoom;
+  size: { width: number; height: number };
+  /** The crewmate's name box, as it stood when read, and where its anchor was then. */
+  label?: { id: string; shown: boolean; anchor: { x: number; y: number }; box: Box | null };
+};
 
 export type SummaryPlacement = {
   /** The panel's top-left corner. */

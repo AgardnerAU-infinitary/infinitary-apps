@@ -83,7 +83,7 @@ import { prefersReducedMotion } from "./reducedMotion";
 import { drawReplyGarnish, isReplyEmote, type ReplyFrame, replyFrame } from "./replies";
 import { drawSaturnOver, drawSaturnUnder, placeSaturnVertices, type SaturnLayout } from "./saturn";
 import { type SkyDots, skyEnvelope } from "./sky";
-import { stageNow } from "./stageClock";
+import { MAX_STEP_SECONDS, stageNow } from "./stageClock";
 import {
   drawSupernovaRemnant,
   drawSupernovaTrails,
@@ -654,9 +654,9 @@ export function drawFrame(
     sim.bgRgb = fmRgb(sim.bg || "#05070d");
     sim.lastRead = real;
   }
-  const dt = Math.min((now - sim.last) / 1000, 0.05);
+  const dt = Math.min((now - sim.last) / 1000, MAX_STEP_SECONDS);
   sim.last = now;
-  const eyeDt = Math.min(Math.max(0, real - sim.lastReal) / 1000, 0.05);
+  const eyeDt = Math.min(Math.max(0, real - sim.lastReal) / 1000, MAX_STEP_SECONDS);
   sim.lastReal = real;
   const tSec = now / 1000;
   const state = snap.state;

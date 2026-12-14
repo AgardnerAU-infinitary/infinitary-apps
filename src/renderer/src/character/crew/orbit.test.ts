@@ -453,4 +453,28 @@ describe("CrewOrbit's waits, reviews and constellations", () => {
     );
     expect(m.update(232 + DEFAULT_ORBIT.packetMs * 0.3).packets).toEqual([]);
   });
+
+  // INA-167's pace: a display whose refreshes fall just past the 30 fps
+  // deadline paints about 55 ms apart, and a skipped refresh must not cost
+  // the crew its turn (a stall longer than that still is not caught up).
+  it("turns a crewmate as far over a 56 ms paced gap as over two 28 ms frames, and does not catch up a stall", () => {
+    const spin = (times: number[]) => {
+      const m = orbit();
+      m.spawn("a", "working", 0);
+      run(m, 0, DEFAULT_ORBIT.spawnMs + 400);
+      let t = DEFAULT_ORBIT.spawnMs + 400;
+      const from = m.update(t).crew[0]?.spin ?? 0;
+      let last = from;
+      for (const gap of times) {
+        t += gap;
+        last = m.update(t).crew[0]?.spin ?? 0;
+      }
+      return last - from;
+    };
+    const paced = spin([56, 56, 56, 56]);
+    const smooth = spin([28, 28, 28, 28, 28, 28, 28, 28]);
+    expect(paced / smooth).toBeGreaterThan(0.95);
+    expect(paced / smooth).toBeLessThan(1.05);
+    expect(spin([2000]) / spin([70])).toBeLessThan(1.05);
+  });
 });

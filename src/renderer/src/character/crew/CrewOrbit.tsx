@@ -51,9 +51,11 @@ import { type FocusLightInput, type FocusLightState, lightFrame, restedLight } f
 import {
   type Box,
   CREW_HOVER,
+  coverMoved,
   crewHit,
   inCrewZone,
   placeCrewSummary,
+  type SummaryLayout,
   type SummaryRoom,
 } from "./hover";
 import { markOf, programMarks, stageMarks } from "./marks";
@@ -638,13 +640,7 @@ export function CrewOrbit({
 
   // The summary, its brackets and its hairline follow the painted crewmate.
   // Every write compares first, so unchanged geometry touches no DOM.
-  const layoutRef = useRef<{
-    revision: number;
-    cx: number;
-    cy: number;
-    room: SummaryRoom;
-    size: { width: number; height: number };
-  } | null>(null);
+  const layoutRef = useRef<SummaryLayout | null>(null);
   const placeSummary = useCallback(() => {
     const view = viewRef.current;
     const wrap = wrapRef.current;
@@ -682,21 +678,28 @@ export function CrewOrbit({
     });
     const reach = (cm.size * view.scale) / 2 + CREW_HOVER.bracketPadPx;
     const anchor = { x: cm.x * view.scale, y: cm.y * view.scale };
-    // The summary covers neither the brackets nor the crewmate's own name.
     const clear: Box = {
       left: anchor.x - reach,
       top: anchor.y - reach,
       right: anchor.x + reach,
       bottom: anchor.y + reach,
     };
+    // The summary clears the name too; it moves with its crewmate, so read once.
     const name = nameRefs.current.get(cm.id);
-    if (name && name.getClientRects().length > 0) {
-      const label = local(name.getBoundingClientRect(), 0);
-      clear.left = Math.min(clear.left, label.left);
-      clear.top = Math.min(clear.top, label.top);
-      clear.right = Math.max(clear.right, label.right);
-      clear.bottom = Math.max(clear.bottom, label.bottom);
+    const shown = name !== undefined && !name.hidden;
+    if (layout.label?.id !== cm.id || layout.label.shown !== shown) {
+      layout.label = {
+        id: cm.id,
+        shown,
+        anchor,
+        box:
+          name && shown && name.getClientRects().length > 0
+            ? local(name.getBoundingClientRect(), 0)
+            : null,
+      };
     }
+    const held = layout.label;
+    if (held.box) coverMoved(clear, held.box, anchor.x - held.anchor.x, anchor.y - held.anchor.y);
     const localRoom = {
       within: local(room.within, -SUMMARY_MARGIN_PX),
       avoid: room.avoid.map((box) => local(box, SUMMARY_MARGIN_PX)),

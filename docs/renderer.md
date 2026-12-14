@@ -322,7 +322,7 @@ After the fade the figures' animation loops stop until the character is shown ag
 ## When the figures can be seen
 
 The first mate and the crew draw while they can be seen and run no frames while they cannot (the captain's answer on INF-10069's plan: "keep 60fps but when window is not visible then we should pause the work").
-They draw at 30 frames a second at rest and at the display's own rate, up to 60, while something holds the full pace ("The scene's pace", below).
+They aim for 30 frames a second at rest and 60 while something holds the full pace, as often as the display's refreshes allow ("The scene's pace", below).
 Both loops run through `useAnimationLoop` (`character/motion.ts`), which stops a loop while any of three facts holds:
 
 - **The page is hidden.**
@@ -342,7 +342,7 @@ The two scene loops pass `paced: true` to `useAnimationLoop`; a loop that does n
 A paced loop draws on a deadline that moves by `REST_FRAME_MS` (1000/30 ms) at rest and by `FULL_FRAME_MS` (1000/60 ms) while a holder named through `holdFullPace` (`character/motion.ts`) holds the full pace, and draws the first display frame that comes no more than 2 ms before it or any time after it (a display below the target rate, or one whose refresh falls just after, draws later than its deadline), so a 60, 75, 104, 120 or 144 Hz display averages 30 frames a second at rest and 60 held, and a display below 60 Hz draws at its own rate.
 A frame that comes late draws once and starts the schedule again.
 Three things hold it, the captain's pick on INA-167's plan: the pointer over the crew zone (`CrewOrbit`, even resting there, measured from where the stage is painted now), a playing fidget (the first mate's, and the crew's warp, supernova or meteor sky), and motion of the crew itself (a spark in flight, or the scene gliding), each renewed every frame for 250 ms.
-The stage clock reads the real frame time (`stageClock.ts`), so a skipped frame changes no speed: orbits, spins and fidgets keep their rates, and the model's 50 ms step cap leaves a 33 ms frame whole.
+The stage clock reads the real frame time (`stageClock.ts`), so a skipped frame changes no speed: orbits, spins and fidgets keep their rates, and the 70 ms step cap (`MAX_STEP_SECONDS`, two rest frames) leaves a frame a slow display delivers just past a deadline whole, where a longer gap is a stall that is not caught up.
 
 The crew painter (`crew/crewmate.ts`) draws a frame in few calls.
 Only the crew ring draws batched (`drawCrewmate`'s `batched` argument); the card stage draws its crewmate wire by wire with gradient glows, as it always did.
