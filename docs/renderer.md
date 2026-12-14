@@ -321,7 +321,7 @@ After the fade the figures' animation loops stop until the character is shown ag
 
 ## When the figures can be seen
 
-The first mate and the crew draw 60 frames a second while they can be seen, and run no frames while they cannot (the captain's answer on INF-10069's plan: "keep 60fps but when window is not visible then we should pause the work").
+The first mate and the crew draw while they can be seen and run no frames while they cannot (the captain's answer on INF-10069's plan: "keep 60fps but when window is not visible then we should pause the work"). They draw at 30 frames a second at rest and at the display's own rate, up to 60, while something holds the full pace ("The scene's pace", below).
 Both loops run through `useAnimationLoop` (`character/motion.ts`), which stops a loop while any of three facts holds:
 
 - **The page is hidden.**
@@ -334,6 +334,21 @@ Both loops run through `useAnimationLoop` (`character/motion.ts`), which stops a
 
 A stopped loop draws nothing once its canvas holds a picture; a canvas that mounted or was resized while unseen, coming back from Settings with a card up, say, draws once, so it is never blank when shown or read.
 The state name on the first mate's canvas and the crew's working and idle count stay current, because they are the signal, not the paint.
+
+### The scene's pace
+
+The two scene loops pass `paced: true` to `useAnimationLoop`; a loop that does not (the voice meter, the card stage) draws every display frame.
+A paced loop skips a display frame that falls less than `REST_FRAME_MS` (28 ms, under a 30 fps period so 60, 104 and 120 Hz displays each land on their nearest whole number of refreshes) after the last one it drew, unless a holder named through `holdFullPace` (`character/motion.ts`) holds the full pace.
+Two things hold it, the captain's pick on INA-167's plan: the pointer moving over the crew scene (`CrewOrbit`, held 1.5 s past its last move) and a playing fidget (the first mate's, and the crew's reading of its warp, supernova or meteor sky, renewed every frame for 250 ms).
+The stage clock reads the real frame time (`stageClock.ts`), so a skipped frame changes no speed: orbits, spins and fidgets keep their rates, and the model's 50 ms step cap leaves a 33 ms frame whole.
+
+The crew painter (`crew/crewmate.ts`) draws a frame in few calls.
+A solid's wires are one stroke for each of 32 alpha steps and its nodes one fill; a flickering solid keeps a stroke for each wire, since each wavers on its own.
+Every glow (a working crewmate's halo, the beacon's, a fixed star's, a spark's, a packet's, a program's mark) is a sprite drawn once per color in 4-level steps and stamped at its alpha, and the galaxy's dust fills once for each tint and alpha step.
+Color strings are kept by channels and thousandths of alpha.
+One path blends where its shapes overlap once, where a call each blended twice, so crossings differ from the older painter by design.
+`CrewOrbit` reads the scene's computed style and its parent's box only while a glide runs (`transitionrun`, `transitionend`), when its own writes or the room changed, and at least once a second; it moves the name buttons only while they can be seen, which is when the formation names its crew (`modelLabels.ts`) or several computers are shown.
+`tests/browser/crew-painter.test.ts` holds the painter to its predecessor's pixels (`tests/browser/legacyCrewPainter.ts`, frozen) and reads its per-frame cost on a seeded 75-crew fleet with one galaxy.
 Each changes only on an event, so the loop's `step` runs one frame that draws nothing when one comes: a prop of the first mate, a request on its channel (`character/emoteSignal.ts`, `character/flicker.ts`), or a change to the crew model.
 A state that ends on its own time, an emote or a submit's grace, steps again when it ends (`FirstmateMachine.nextChangeAt`).
 Shown again, a loop draws at once; the stage clock has run on meanwhile, and on that first frame the crew model first runs the last 2.5 s it missed in 50 ms steps (`crew/catchUp.ts`), so its springs stand where a loop that never stopped would have them and the first frame shown does not jump.

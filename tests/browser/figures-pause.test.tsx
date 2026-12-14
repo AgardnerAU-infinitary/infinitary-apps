@@ -1,6 +1,7 @@
 import type { Card } from "@shared/cards";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { holdFullPace } from "../../src/renderer/src/character/motion";
 import { fakeBridge } from "./bridge";
 import { characters, firstmateIdle, nearCrew } from "./crew";
 import { seededHome, subscribed } from "./freshHome";
@@ -65,6 +66,9 @@ function pageFrames(count: number): Promise<void> {
  * draws on each one it runs.
  */
 async function bothDraw(when: string): Promise<void> {
+  // At rest the scene draws every other frame (docs/renderer.md, "The scene's
+  // pace"); this file reads whether it draws while it can be seen, at the full pace.
+  holdFullPace("figures-pause", 60_000);
   const from = { ...frames };
   await pageFrames(30);
   expect(frames.firstmate - from.firstmate, `first mate's frames ${when}`).toBeGreaterThan(15);

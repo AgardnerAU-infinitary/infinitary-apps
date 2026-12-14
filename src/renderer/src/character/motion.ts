@@ -6,6 +6,8 @@ import { onReducedMotionChange, prefersReducedMotion } from "./reducedMotion";
 export type AnimationLoopOptions = {
   /** The home character's loops, which also stop once it has faded behind the card stack. */
   followsCards?: boolean;
+  /** Draws at the scene's pace (`REST_FRAME_MS`) unless something holds the full one; default off. */
+  paced?: boolean;
 };
 
 /**
@@ -35,6 +37,38 @@ export function onFiguresSeenChange(followsCards: boolean, listener: () => void)
 }
 
 /**
+ * The scene's pace (the captain's "30 fps at rest, 60 while you point at the
+ * scene or a fidget plays"). A running loop draws at most every
+ * `REST_FRAME_MS` while no one holds the full pace. The threshold sits under
+ * a 30 fps period so a 60, 104 or 120 Hz display lands on its nearest whole
+ * number of refreshes instead of skipping one more. Stage time is read from
+ * the real frame time (./stageClock.ts), so a skipped frame changes no speed.
+ */
+export const REST_FRAME_MS = 28;
+/** A pointer's hold outlasts its last move, so a sweep does not flip the pace. */
+export const POINTER_HOLD_MS = 1500;
+
+/** A fidget's hold, renewed on every frame it plays, so it lapses a few frames after it ends. */
+export const FIDGET_HOLD_MS = 250;
+
+const paceHolds = new Map<string, number>();
+
+/** Holds the full pace for `ms` from `now` (0 lets go). Holders are named, so one's let-go keeps another's. */
+export function holdFullPace(holder: string, ms: number, now = performance.now()): void {
+  if (ms <= 0) paceHolds.delete(holder);
+  else paceHolds.set(holder, now + ms);
+}
+
+/** Whether anything holds the full pace at `now`. */
+export function fullPaceHeld(now = performance.now()): boolean {
+  for (const [holder, until] of paceHolds) {
+    if (until > now) return true;
+    paceHolds.delete(holder);
+  }
+  return false;
+}
+
+/**
  * Drives a canvas animation loop that runs only while its drawing can be
  * seen, and collapses to a single static frame under prefers-reduced-motion.
  * Each running frame calls `frame(now, true, resumed)`, `resumed` true on
@@ -55,6 +89,7 @@ export function useAnimationLoop(
   const frameRef = useRef(frame);
   frameRef.current = frame;
   const followsCards = options.followsCards ?? false;
+  const paced = options.paced ?? false;
   const loop = useRef({ running: false, mounted: false, stepQueued: false, stood: false });
 
   const step = useCallback(() => {
@@ -73,8 +108,15 @@ export function useAnimationLoop(
     const state = loop.current;
     state.mounted = true;
     let raf = 0;
+    /** The frame time of the last frame drawn, null after a start. */
+    let drawn: number | null = null;
 
     const tick = (now: number) => {
+      if (paced && drawn !== null && now - drawn < REST_FRAME_MS && !fullPaceHeld(now)) {
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+      drawn = now;
       const resumed = state.stood;
       state.stood = false;
       frameRef.current(now, true, resumed);
@@ -86,6 +128,7 @@ export function useAnimationLoop(
     const start = () => {
       if (state.running) return;
       state.running = true;
+      drawn = null;
       raf = requestAnimationFrame(tick);
     };
 
@@ -124,7 +167,7 @@ export function useAnimationLoop(
       unbindSeen();
       unbindMotion();
     };
-  }, [resetKey, followsCards]);
+  }, [resetKey, followsCards, paced]);
 
   return step;
 }

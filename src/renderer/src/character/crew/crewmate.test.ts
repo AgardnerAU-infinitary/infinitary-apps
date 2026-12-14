@@ -286,8 +286,8 @@ describe("a crewmate's solid follows the slot it is served on", () => {
   it("draws a richer solid for a stronger slot: tetrahedron, octahedron, icosahedron, geodesic", () => {
     const counts = Object.fromEntries(
       TIERS.map((tier) => {
-        const { strokes, fills } = paint({ ...settled, tier });
-        return [tier, [strokes.length, fills.length]];
+        const { log, arcs } = paint({ ...settled, tier });
+        return [tier, [log.filter((line) => line.startsWith("L")).length, arcs.length]];
       }),
     );
     // Wires, then nodes: the geodesic sphere keeps a node only on the
@@ -300,10 +300,20 @@ describe("a crewmate's solid follows the slot it is served on", () => {
     });
   });
 
+  it("strokes a solid's wires once for each alpha step and fills its nodes once", () => {
+    for (const tier of TIERS) {
+      const { strokes, fills } = paint({ ...settled, tier });
+      expect(strokes.length, tier).toBeLessThanOrEqual(TIER_SOLIDS[tier].e.length);
+      expect(strokes.length, tier).toBeLessThanOrEqual(64);
+      expect(fills, tier).toHaveLength(1);
+    }
+    // The geodesic sphere's 120 wires fall into a few alpha steps.
+    expect(paint({ ...settled, tier: "premium" }).strokes.length).toBeLessThanOrEqual(16);
+  });
+
   it("paints a crewmate whose slot is unknown exactly as a low one: today's tetrahedron", () => {
     const unknown = paint(settled);
     expect(unknown.log).toEqual(paint({ ...settled, tier: "low" }).log);
-    expect(unknown.strokes).toHaveLength(6);
     expect(solidFor(undefined)).toBe(TIER_SOLIDS.low);
   });
 

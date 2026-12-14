@@ -19,7 +19,14 @@ import { useCommandKeys } from "../../app/keyHints";
 import { motionToken } from "../../design/motion";
 import { litTask, useLitTaskId } from "../../plugins/point/litTask";
 import { requestCharacterReceive, requestCharacterSendoff } from "../emoteSignal";
-import { figuresSeen, onFiguresSeenChange, useAnimationLoop } from "../motion";
+import {
+  FIDGET_HOLD_MS,
+  figuresSeen,
+  holdFullPace,
+  onFiguresSeenChange,
+  POINTER_HOLD_MS,
+  useAnimationLoop,
+} from "../motion";
 import { onPixelRatioChange } from "../pixelRatio";
 import { prefersReducedMotion } from "../reducedMotion";
 import { stageClock, stageRateTarget } from "../stageClock";
@@ -326,6 +333,20 @@ export function sceneHeightFitCss(
   const height = Math.round(2 * Math.max(1, need.halfHeight));
   return `max(${CLUSTER_LAYOUT.minFit}, min(1, ${room} / ${extent}px, ${room} / ${height}px))`;
 }
+
+/** The scene's style and layout reads between frames. */
+type SceneReads = {
+  gliding: Set<string>;
+  dirty: boolean;
+  key: string;
+  at: number;
+  glide: { rails: SceneReach; reach: SceneReach };
+  parent: DOMRect | null;
+  written: string;
+};
+
+/** The longest a read of the glide and the parent's box stands with no glide, write or resize to end it. */
+const SCENE_READ_EVERY_MS = 1000;
 
 /**
  * The room and the reach as the scene's own glide has reached them
@@ -888,6 +909,7 @@ export function CrewOrbit({
       const x = e.clientX - (center?.x ?? rect.left + rect.width / 2);
       const y = e.clientY - (center?.y ?? rect.top + rect.height / 2);
       pointerRef.current = { x, y, movedAt: real };
+      holdFullPace("crew-pointer", POINTER_HOLD_MS, real);
       const view = viewRef.current;
       // A name is part of its crewmate: pointing at it points at the crewmate.
       // A glyph target is only the keyboard's way to a crewmate: it keeps at
@@ -1039,6 +1061,47 @@ export function CrewOrbit({
     duration: null,
   });
 
+  // What the scene's stylesheet glide and its parent's box read as, kept
+  // between frames: both are style or layout reads, so a frame takes them
+  // anew only while a glide runs, when its own writes or the room changed, and
+  // at least once a second for a move nothing here hears.
+  const glideRef = useRef<SceneReads>({
+    gliding: new Set<string>(),
+    dirty: true,
+    key: "",
+    at: 0,
+    glide: { rails: { left: 0, right: 0 }, reach: { left: 0, right: 0 } },
+    parent: null,
+    written: "",
+  });
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const reads = glideRef.current;
+    const begin = (e: Event) => {
+      if (e.target !== wrap) return;
+      reads.gliding.add((e as TransitionEvent).propertyName);
+      reads.dirty = true;
+    };
+    const end = (e: Event) => {
+      if (e.target !== wrap) return;
+      reads.gliding.delete((e as TransitionEvent).propertyName);
+      reads.dirty = true;
+    };
+    wrap.addEventListener("transitionrun", begin);
+    wrap.addEventListener("transitionend", end);
+    wrap.addEventListener("transitioncancel", end);
+    const parent = wrap.parentElement;
+    const observer = parent ? new ResizeObserver(() => (reads.dirty = true)) : null;
+    if (parent) observer?.observe(parent);
+    return () => {
+      wrap.removeEventListener("transitionrun", begin);
+      wrap.removeEventListener("transitionend", end);
+      wrap.removeEventListener("transitioncancel", end);
+      observer?.disconnect();
+    };
+  }, []);
+
   const step = useAnimationLoop(
     (real, paint, resumed) => {
       const reducedMotion = prefersReducedMotion();
@@ -1065,6 +1128,8 @@ export function CrewOrbit({
         reducedMotion ? 0 : light.duration,
       );
       light.at = real;
+      // A fidget's warp, blast or sky is motion in use: it draws at the full pace (../motion.ts).
+      holdFullPace("crew-fidget", warp || supernova || meteors ? FIDGET_HOLD_MS : 0, real);
       // Stopped while nothing can be seen, a step keeps the model, its cues
       // to the character and the label current, and draws nothing once the
       // layers hold a frame.
@@ -1138,7 +1203,28 @@ export function CrewOrbit({
           frameSceneScaleCss(sceneHeightFitCss(frame.scene, extent)),
         );
       }
-      const glide = sceneGlide(wrapNow);
+      const reads = glideRef.current;
+      const readKey = `${viewportWidth}:${viewportHeight}:${roomKey}:${extent}`;
+      // The reach and the scale glide once written, so a changed write is a read.
+      const written = wrapNow
+        ? `${wrapNow.style.getPropertyValue("--crew-reach-left")}:${wrapNow.style.getPropertyValue("--crew-reach-right")}:${wrapNow.style.getPropertyValue("--crew-rest-scale")}`
+        : "";
+      if (
+        wrapNow &&
+        (reads.dirty ||
+          reads.gliding.size > 0 ||
+          reads.key !== readKey ||
+          reads.written !== written ||
+          real - reads.at > SCENE_READ_EVERY_MS)
+      ) {
+        reads.glide = sceneGlide(wrapNow);
+        reads.parent = wrapNow.parentElement?.getBoundingClientRect() ?? null;
+        reads.dirty = false;
+        reads.key = readKey;
+        reads.written = written;
+        reads.at = real;
+      }
+      const glide = reads.glide;
       // The first reach lands before the glide is switched on (./scene.css).
       if (wrapNow && !wrapNow.hasAttribute("data-crew-reach-glides"))
         wrapNow.setAttribute("data-crew-reach-glides", "");
@@ -1149,7 +1235,7 @@ export function CrewOrbit({
         heightFit: sceneHeightFit(frame, viewportHeight, extent),
       });
       if (wrapNow) {
-        const parent = wrapNow.parentElement?.getBoundingClientRect();
+        const parent = reads.parent;
         const intent = cameraIntent.current;
         const halfHeight = Math.max(extent / 2, frame.scene?.halfHeight ?? 0);
         const roomHeight = Math.max(0, viewportHeight - CREW_FIT.reservePx);
@@ -1236,7 +1322,11 @@ export function CrewOrbit({
       if (shownRef.current) placeSummary();
       placeLit();
       const present = new Set<string>();
-      for (const cm of frame.crew) {
+      // Names that nobody can see or focus stay where they were: a crowded
+      // fleet hides its names (./modelLabels.ts), and one that comes back
+      // is placed on the frame that shows it.
+      const namesShown = labelsVisible || computers !== null;
+      for (const cm of namesShown ? frame.crew : []) {
         const element = nameRefs.current.get(cm.id);
         if (!element) continue;
         if (element.parentElement && !element.parentElement.hasAttribute("data-painted"))
@@ -1265,7 +1355,8 @@ export function CrewOrbit({
         if (element.parentElement?.style.opacity !== opacity)
           element.parentElement?.style.setProperty("opacity", opacity);
       }
-      for (const [id, element] of nameRefs.current) if (!present.has(id)) element.hidden = true;
+      if (namesShown)
+        for (const [id, element] of nameRefs.current) if (!present.has(id)) element.hidden = true;
       const others = programMarks(frame).filter((mark) => mark.phase !== "leaving");
       const markKey = others.map((mark) => mark.id).join(" ");
       if (markKeyRef.current !== markKey) {
@@ -1411,7 +1502,7 @@ export function CrewOrbit({
       );
     },
     `${extent}:${version}:${viewportWidth}:${viewportHeight}:${roomKey}:${nameKey}:${shownColors}:${lit.project ?? ""}`,
-    { followsCards: true },
+    { followsCards: true, paced: true },
   );
   // While the loop is stopped, each change to the crew steps it once, so the
   // label and the character's cues stay current.

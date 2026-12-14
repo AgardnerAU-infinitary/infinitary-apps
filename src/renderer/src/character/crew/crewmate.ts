@@ -223,8 +223,106 @@ function mix(a: Rgb, b: Rgb, t: number): Rgb {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
 
+/** Alpha steps a color string is kept at: finer than the canvas's own 8 bits can show. */
+const ALPHA_STEPS = 1000;
+const STYLE_CACHE_MAX = 4096;
+const styles = new Map<number, string>();
+
+/**
+ * A color string as the canvas reads it. A frame asks for the same few
+ * colors again and again, so each string is made once and kept by its
+ * rounded channels and its alpha to a thousandth.
+ */
 function rgba(c: Rgb, alpha: number): string {
-  return `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${Math.max(0, Math.min(1, alpha))})`;
+  const r = Math.round(c[0]);
+  const g = Math.round(c[1]);
+  const b = Math.round(c[2]);
+  const a = Math.round(Math.max(0, Math.min(1, alpha)) * ALPHA_STEPS);
+  const key = (((r & 255) * 256 + (g & 255)) * 256 + (b & 255)) * (ALPHA_STEPS + 1) + a;
+  let style = styles.get(key);
+  if (style === undefined) {
+    if (styles.size >= STYLE_CACHE_MAX) styles.clear();
+    style = `rgba(${r},${g},${b},${a / ALPHA_STEPS})`;
+    styles.set(key, style);
+  }
+  return style;
+}
+
+/** The sprite's side, px: a smooth ramp scales up from it without a visible step. */
+const SPRITE_PX = 128;
+/** A glow's color is kept to this many channel levels, so a heating crewmate shares sprites. */
+const SPRITE_STEP = 4;
+const SPRITE_CACHE_MAX = 256;
+const sprites = new Map<number, CanvasImageSource | null>();
+
+function spriteCanvas(): HTMLCanvasElement | OffscreenCanvas | null {
+  if (typeof OffscreenCanvas !== "undefined") return new OffscreenCanvas(SPRITE_PX, SPRITE_PX);
+  if (typeof document === "undefined") return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = SPRITE_PX;
+  canvas.height = SPRITE_PX;
+  return canvas;
+}
+
+/**
+ * The glow's picture for a color: its radial ramp from the color at full
+ * alpha at the centre to the same color at none at the rim, drawn once.
+ * Null where no canvas can be made, and the glow falls back to its gradient.
+ */
+function glowSprite(c: Rgb): CanvasImageSource | null {
+  const q = (v: number) => Math.max(0, Math.min(255, Math.round(v / SPRITE_STEP) * SPRITE_STEP));
+  const r = q(c[0]);
+  const g = q(c[1]);
+  const b = q(c[2]);
+  const key = (r * 256 + g) * 256 + b;
+  const known = sprites.get(key);
+  if (known !== undefined) return known;
+  if (sprites.size >= SPRITE_CACHE_MAX) sprites.clear();
+  let sprite: CanvasImageSource | null = null;
+  const canvas = spriteCanvas();
+  const pen = canvas?.getContext("2d") as CanvasRenderingContext2D | null | undefined;
+  if (canvas && pen) {
+    const half = SPRITE_PX / 2;
+    const ramp = pen.createRadialGradient(half, half, 0, half, half, half);
+    ramp.addColorStop(0, `rgba(${r},${g},${b},1)`);
+    ramp.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    pen.fillStyle = ramp;
+    pen.fillRect(0, 0, SPRITE_PX, SPRITE_PX);
+    sprite = canvas;
+  }
+  sprites.set(key, sprite);
+  return sprite;
+}
+
+/**
+ * A soft round glow of `color`, strongest at its centre and gone at `radius`:
+ * the sprite stamped at `alpha`, which paints what a gradient filled in a
+ * circle would, without making a gradient each frame.
+ */
+function drawGlow(
+  ctx: CanvasRenderingContext2D,
+  color: Rgb,
+  x: number,
+  y: number,
+  radius: number,
+  alpha: number,
+): void {
+  const sprite = typeof ctx.drawImage === "function" ? glowSprite(color) : null;
+  if (sprite) {
+    // The stamp multiplies the alpha the caller holds, as a gradient fill did.
+    const held = ctx.globalAlpha;
+    ctx.globalAlpha = held * Math.max(0, Math.min(1, alpha));
+    ctx.drawImage(sprite, x - radius, y - radius, radius * 2, radius * 2);
+    ctx.globalAlpha = held;
+    return;
+  }
+  const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  g.addColorStop(0, rgba(color, alpha));
+  g.addColorStop(1, rgba(color, 0));
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, TAU);
+  ctx.fill();
 }
 
 /**
@@ -299,15 +397,7 @@ function drawCaptainRing(
   const b = f.captainBreath ?? 0.5;
   const haloR = f.size * CAPTAIN_LIGHT.haloReach;
   const haloA = CAPTAIN_LIGHT.halo * (0.4 + 0.6 * b) * k;
-  if (haloA > 0.005) {
-    const g = ctx.createRadialGradient(px, py, 0, px, py, haloR);
-    g.addColorStop(0, rgba(colors.accent, haloA));
-    g.addColorStop(1, rgba(colors.accent, 0));
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(px, py, haloR, 0, TAU);
-    ctx.fill();
-  }
+  if (haloA > 0.005) drawGlow(ctx, colors.accent, px, py, haloR, haloA);
   const r = f.size * CAPTAIN_LIGHT.ring * (1 + CAPTAIN_LIGHT.swell * (b - 0.5));
   ctx.globalAlpha = 1;
   ctx.lineCap = "round";
@@ -398,13 +488,7 @@ function drawGlint(
   const s = f.size;
   const long = FIXED_STARS.rays * s * (1 + FIXED_STARS.twinkleLength * tw);
   ctx.globalAlpha = 1;
-  const glow = ctx.createRadialGradient(px, py, 0, px, py, s);
-  glow.addColorStop(0, rgba(color, FIXED_STARS.glow * a));
-  glow.addColorStop(1, rgba(color, 0));
-  ctx.fillStyle = glow;
-  ctx.beginPath();
-  ctx.arc(px, py, s, 0, TAU);
-  ctx.fill();
+  drawGlow(ctx, color, px, py, s, FIXED_STARS.glow * a);
   const w = FIXED_STARS.rayWidth;
   for (const [dx, dy, share] of [
     [0, -1, 1],
@@ -441,14 +525,43 @@ export function drawGalaxyDust(
   colors: CrewColors,
 ): void {
   const quiet = colors.quiet ?? colors.accent;
+  // Motes of one tint and one alpha step are one fill: 520 motes make a few
+  // dozen paths. A step is a thirtieth of alpha, a mote's faintness.
   for (const mote of dust) {
     if (mote.alpha <= 0.005) continue;
-    ctx.fillStyle = rgba(mix(colors.accent, quiet, mote.tint), mote.alpha * colors.boost);
+    const alpha = Math.round(Math.min(1, mote.alpha * colors.boost) * DUST_ALPHA_STEPS);
+    const tint = Math.round(Math.max(0, Math.min(1, mote.tint)) * DUST_TINT_STEPS);
+    const key = tint * (DUST_ALPHA_STEPS + 1) + alpha;
+    let group = dustGroups.get(key);
+    if (!group) {
+      group = [];
+      dustGroups.set(key, group);
+    }
+    group.push(cx + mote.x, cy + mote.y, mote.size);
+  }
+  for (const [key, group] of dustGroups) {
+    const alpha = key % (DUST_ALPHA_STEPS + 1);
+    const tint = (key - alpha) / (DUST_ALPHA_STEPS + 1);
+    ctx.fillStyle = rgba(
+      mix(colors.accent, quiet, tint / DUST_TINT_STEPS),
+      alpha / DUST_ALPHA_STEPS,
+    );
     ctx.beginPath();
-    ctx.arc(cx + mote.x, cy + mote.y, mote.size, 0, TAU);
+    for (let i = 0; i < group.length; i += 3) {
+      const x = group[i] as number;
+      const r = group[i + 2] as number;
+      ctx.moveTo(x + r, group[i + 1] as number);
+      ctx.arc(x, group[i + 1] as number, r, 0, TAU);
+    }
     ctx.fill();
+    group.length = 0;
   }
 }
+
+const DUST_ALPHA_STEPS = 32;
+const DUST_TINT_STEPS = 4;
+/** The motes of the frame being drawn, by tint and alpha step; each group is emptied as it is filled. */
+const dustGroups = new Map<number, number[]>();
 
 /**
  * The hairline between two fixed stars (INF-3634), in the later star's
@@ -514,6 +627,61 @@ function drawStreak(
   }
 }
 
+/** A wire's alpha: nearer wires read stronger, within a floor and a ceiling. */
+function wireAlpha(
+  P: readonly [number, number, number],
+  Q: readonly [number, number, number],
+  base: number,
+  inkAlpha: number,
+): number {
+  return Math.max(0.35, Math.min(0.9, 0.4 + ((P[2] + Q[2]) / 2 - 0.85) * 0.9)) * base * inkAlpha;
+}
+
+/** A node's alpha, by its own depth. */
+function nodeAlpha(P: readonly [number, number, number], base: number, inkAlpha: number): number {
+  return Math.max(0.5, Math.min(1, 0.5 + (P[2] - 0.85) * 0.8)) * base * inkAlpha;
+}
+
+/** Alpha steps a batch of wires is grouped by: a wire drawn within half a step of its own. */
+const WIRE_ALPHA_STEPS = 32;
+
+/**
+ * Line segments grouped by alpha, so a solid's wires draw as one stroke
+ * for each alpha step instead of one each. Reused by every crewmate: it
+ * holds coordinates only between `add` and `stroke`.
+ */
+class AlphaBatch {
+  private readonly lines: number[][] = Array.from({ length: WIRE_ALPHA_STEPS + 1 }, () => []);
+  private used: number[] = [];
+
+  clear(): void {
+    for (const step of this.used) (this.lines[step] as number[]).length = 0;
+    this.used.length = 0;
+  }
+
+  add(alpha: number, x0: number, y0: number, x1: number, y1: number): void {
+    const step = Math.round(Math.max(0, Math.min(1, alpha)) * WIRE_ALPHA_STEPS);
+    const line = this.lines[step] as number[];
+    if (line.length === 0) this.used.push(step);
+    line.push(x0, y0, x1, y1);
+  }
+
+  stroke(ctx: CanvasRenderingContext2D): void {
+    for (const step of this.used) {
+      const line = this.lines[step] as number[];
+      ctx.globalAlpha = step / WIRE_ALPHA_STEPS;
+      ctx.beginPath();
+      for (let i = 0; i < line.length; i += 4) {
+        ctx.moveTo(line[i] as number, line[i + 1] as number);
+        ctx.lineTo(line[i + 2] as number, line[i + 3] as number);
+      }
+      ctx.stroke();
+    }
+    this.clear();
+  }
+}
+const wireBuckets = new AlphaBatch();
+
 /**
  * Paint one crewmate at its frame position, relative to (cx, cy) - the
  * Firstmate's center on this canvas.
@@ -546,13 +714,7 @@ export function drawCrewmate(
       ctx.fill();
     }
     const sr = 2.8 * f.spark * (s / 30) + 0.6;
-    const halo = ctx.createRadialGradient(px, py, 0, px, py, sr * 4);
-    halo.addColorStop(0, rgba(colors.accent, 0.35 * f.spark * f.alpha));
-    halo.addColorStop(1, rgba(colors.accent, 0));
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(px, py, sr * 4, 0, TAU);
-    ctx.fill();
+    drawGlow(ctx, colors.accent, px, py, sr * 4, 0.35 * f.spark * f.alpha);
     ctx.fillStyle = rgba(bright, 0.95 * f.spark * f.alpha);
     ctx.beginPath();
     ctx.arc(px, py, sr, 0, TAU);
@@ -572,15 +734,7 @@ export function drawCrewmate(
   const spill = flick * FLICKER_TUNING.glowSpill;
   const haloA = (0.14 * work + 0.5 * spill) * f.alpha * f.unfold;
   const haloR = s * (0.95 + 0.2 * spill);
-  if (haloA > 0.005) {
-    const g = ctx.createRadialGradient(px, py, 0, px, py, haloR);
-    g.addColorStop(0, rgba(light.color, haloA));
-    g.addColorStop(1, rgba(light.color, 0));
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(px, py, haloR, 0, TAU);
-    ctx.fill();
-  }
+  if (haloA > 0.005) drawGlow(ctx, light.color, px, py, haloR, haloA);
 
   const col = mix(light.color, WHITE_HOT, Math.min(1, f.flash * 0.5 + spill * 0.4));
   // Double rotation; the spin rate already carries the
@@ -607,25 +761,32 @@ export function drawCrewmate(
   ctx.lineCap = "round";
   ctx.strokeStyle = rgba(col, 1);
   const seedOff = Math.floor(f.seed * 8);
-  for (let ei = 0; ei < solid.e.length; ei++) {
-    const [p, q] = solid.e[ei] as Edge;
-    const P = pts[p];
-    const Q = pts[q];
-    if (!P || !Q) continue;
-    let alpha =
-      Math.max(0.35, Math.min(0.9, 0.4 + ((P[2] + Q[2]) / 2 - 0.85) * 0.9)) * base * inkAlpha;
-    if (flick > 0) {
-      // The flicker is the filament: each edge wavers on its own phase, and
-      // only the edge that's actually hot runs white - never the whole glyph.
+  if (flick > 0) {
+    // The flicker is the filament: each edge wavers on its own color and
+    // alpha, so a flickering solid keeps a stroke for every wire.
+    for (let ei = 0; ei < solid.e.length; ei++) {
+      const [p, q] = solid.e[ei] as Edge;
+      const P = pts[p];
+      const Q = pts[q];
+      if (!P || !Q) continue;
       const fw = flick * filamentWaver(ei + seedOff, now);
       ctx.strokeStyle = rgba(mix(col, WHITE_HOT, Math.min(1, fw * 0.7)), 1);
-      alpha *= 1 + 0.9 * fw;
+      ctx.globalAlpha = Math.min(1, wireAlpha(P, Q, base, inkAlpha) * (1 + 0.9 * fw));
+      ctx.beginPath();
+      ctx.moveTo(P[0], P[1]);
+      ctx.lineTo(Q[0], Q[1]);
+      ctx.stroke();
     }
-    ctx.globalAlpha = Math.min(1, alpha);
-    ctx.beginPath();
-    ctx.moveTo(P[0], P[1]);
-    ctx.lineTo(Q[0], Q[1]);
-    ctx.stroke();
+  } else {
+    // Wires of one alpha share a color, so each alpha step is one stroke.
+    for (let ei = 0; ei < solid.e.length; ei++) {
+      const [p, q] = solid.e[ei] as Edge;
+      const P = pts[p];
+      const Q = pts[q];
+      if (!P || !Q) continue;
+      wireBuckets.add(wireAlpha(P, Q, base, inkAlpha), P[0], P[1], Q[0], Q[1]);
+    }
+    wireBuckets.stroke(ctx);
   }
   // The filament tick: one edge at a time lights white-hot, walking the
   // solid - the working crewmate's "hands busy" cue, the rig's own filament.
@@ -651,23 +812,45 @@ export function drawCrewmate(
   }
   ctx.fillStyle = rgba(col, 1);
   const nodeCount = solid.nodes ?? pts.length;
-  for (let i = 0; i < nodeCount; i++) {
-    const P = pts[i];
-    if (!P) continue;
-    // Nodes pulse in sequence while working, as the Firstmate's do.
-    let pulseK = 1 + 0.5 * work * Math.max(0, Math.sin(now / 300 + i * 1.3 + f.seed));
-    let alpha = Math.max(0.5, Math.min(1, 0.5 + (P[2] - 0.85) * 0.8)) * base * inkAlpha;
-    if (flick > 0) {
-      // Inside a flicker each node wavers white-hot on its own phase too.
+  if (flick > 0) {
+    // Inside a flicker each node wavers white-hot on its own phase too.
+    for (let i = 0; i < nodeCount; i++) {
+      const P = pts[i];
+      if (!P) continue;
+      const pulseK = 1 + 0.5 * work * Math.max(0, Math.sin(now / 300 + i * 1.3 + f.seed));
       const nw = flick * filamentWaver(i + seedOff + 20, now);
       ctx.fillStyle = rgba(mix(col, WHITE_HOT, Math.min(1, nw * 0.6)), 1);
-      pulseK += 0.15 * flick;
-      alpha *= 1 + 0.45 * nw;
+      ctx.globalAlpha = Math.min(1, nodeAlpha(P, base, inkAlpha) * (1 + 0.45 * nw));
+      ctx.beginPath();
+      ctx.arc(
+        P[0],
+        P[1],
+        1.2 * (s / 28) * (pulseK + 0.15 * flick) * (0.4 + 0.6 * u) * inkNode,
+        0,
+        TAU,
+      );
+      ctx.fill();
     }
-    ctx.globalAlpha = Math.min(1, alpha);
+  } else {
+    // Nodes are the same color and a depth's difference of alpha, so they
+    // are filled together at their mean alpha.
+    let sum = 0;
+    let counted = 0;
     ctx.beginPath();
-    ctx.arc(P[0], P[1], 1.2 * (s / 28) * pulseK * (0.4 + 0.6 * u) * inkNode, 0, TAU);
-    ctx.fill();
+    for (let i = 0; i < nodeCount; i++) {
+      const P = pts[i];
+      if (!P) continue;
+      const pulseK = 1 + 0.5 * work * Math.max(0, Math.sin(now / 300 + i * 1.3 + f.seed));
+      sum += nodeAlpha(P, base, inkAlpha);
+      counted++;
+      const r = 1.2 * (s / 28) * pulseK * (0.4 + 0.6 * u) * inkNode;
+      ctx.moveTo(P[0] + r, P[1]);
+      ctx.arc(P[0], P[1], r, 0, TAU);
+    }
+    if (counted > 0) {
+      ctx.globalAlpha = Math.min(1, sum / counted);
+      ctx.fill();
+    }
   }
   ctx.globalAlpha = 1;
 }
@@ -738,13 +921,7 @@ export function drawPacket(
 ): void {
   const x = cx + p.x;
   const y = cy + p.y;
-  const halo = ctx.createRadialGradient(x, y, 0, x, y, 9);
-  halo.addColorStop(0, rgba(colors.accent, 0.3 * p.alpha));
-  halo.addColorStop(1, rgba(colors.accent, 0));
-  ctx.fillStyle = halo;
-  ctx.beginPath();
-  ctx.arc(x, y, 9, 0, TAU);
-  ctx.fill();
+  drawGlow(ctx, colors.accent, x, y, 9, 0.3 * p.alpha);
   ctx.fillStyle = rgba(sparkColor(colors), 0.95 * p.alpha);
   ctx.beginPath();
   ctx.arc(x, y, 2.4, 0, TAU);
@@ -792,13 +969,7 @@ export function drawConstellation(
   const gem = program.gem > 0;
   if (program.lit > 0.01) {
     const reach = gem ? CONSTELLATION.gemPx * 2.6 : r * 3;
-    const glow = ctx.createRadialGradient(x, y, 0, x, y, reach);
-    glow.addColorStop(0, rgba(colors.accent, 0.3 * program.lit));
-    glow.addColorStop(1, rgba(colors.accent, 0));
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(x, y, reach, 0, TAU);
-    ctx.fill();
+    drawGlow(ctx, colors.accent, x, y, reach, 0.3 * program.lit);
   }
   ctx.strokeStyle = rgba(
     mix(quiet, colors.accent, program.lit),
