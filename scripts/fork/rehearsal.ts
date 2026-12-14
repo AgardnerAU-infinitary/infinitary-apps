@@ -229,12 +229,9 @@ const rowMismatch = (listed: BuildEvidence["artifacts"][number] | undefined, nam
     ? null
     : `${name}: its own updater reads ${read?.downloadBase} for ${read?.version}, not the release's origin and version`;
 };
-const packagedMismatch = (e: BuildEvidence, a: Target & { name: string; sha256: string }, version: string, downloadBase: string): string | null =>
-  rowMismatch(listedRow(e, a), a.name, version, downloadBase);
 /** The one evidence row for exactly this file, digest and target: the row both the listing and the origin check read. */
 const listedRow = (e: BuildEvidence, a: Target & { name: string; sha256: string }) =>
   e.artifacts.find((x) => x.name === a.name && x.sha256 === a.sha256 && x.platform === a.platform && x.arch === a.arch && x.kind === a.kind);
-const listsArtifact = (e: BuildEvidence, a: Target & { name: string; sha256: string }): boolean => listedRow(e, a) !== undefined;
 
 function git(repo: string, args: string[]): string {
   return execFileSync("git", args, { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
@@ -468,10 +465,13 @@ export function verifyRelease(opts: VerifyOptions): Verdict {
         else if (!evidence) fail("build-unbound", `${a.name}: the build evidence cannot be read`);
         else if (evidence.sourceSha !== record.sourceSha || evidence.upstreamSha !== record.upstreamSha)
           fail("build-unbound", `${a.name}: the build evidence names another source or base`);
-        else if (!listsArtifact(evidence, a)) fail("build-unbound", `${a.name}: the build evidence does not list this file's digest and target`);
         else {
-          const mismatch = packagedMismatch(evidence, a, record.version, record.downloadBase);
-          if (mismatch) fail("build-unbound", `the packaged updater reads another origin or version: ${mismatch}`);
+          const row = listedRow(evidence, a);
+          if (!row) fail("build-unbound", `${a.name}: the build evidence does not list this file's digest and target`);
+          else {
+            const mismatch = rowMismatch(row, a.name, record.version, record.downloadBase);
+            if (mismatch) fail("build-unbound", `the packaged updater reads another origin or version: ${mismatch}`);
+          }
         }
       }
     }

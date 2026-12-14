@@ -84,8 +84,10 @@ The commands run in this order:
    The Mac archive carries no such reading.
 3. `stage` signs and stages the three releases.
 4. `run --distro ubuntu|fedora` first copies the staged releases once, and the gate, the installer and the origin all read that copy; the copy the origin serves passes the gate again before anything alters it.
-   It serves the releases from a fresh folder at the fork origin's name over a private CA, to a guest with systemd as PID 1.
-   The guest adds that CA to its own trust store alongside the distribution's, and the origin is the only name the run points at it.
+   It serves the releases from a fresh folder at the fork origin's name, and the official-origin package of release 1's source (checked once against its build receipt for the approved source and base, then copied and used from one private copy) from a second fresh folder at the official name, each in its own disposable container on a per-run internal network that has no route out.
+   Both servers use one certificate for the two names, made for the run and removed with it; the guest adds that CA to its own trust store alongside the distribution's.
+   A run's folders are claimed exclusively and an existing one stops the run.
+   Before either updater runs, the guest must read each name's own marker from its own server and fail to reach a public address.
 
 The stand-in home runs in the guest as a system unit, so it is up at every boot; the package's own program joins it and the user's service is read through the user manager.
 Release 1 goes through `installVerified` and the real root installer; the run stops before it unless the guest has no install.
@@ -93,17 +95,20 @@ It checks, in this order:
 
 - after the install the package manager reports the exact version and kind, the root installer has enabled linger, and the command on the path leads into the package and answers with the installed release;
 - the installed updater reads the fork origin, a tampered release never reaches the installer, and the join reports the work running in the background;
-- after a container restart with no login session opened, the service starts on its own and reconnects to the home; with linger turned off the same restart brings up no user manager and no service;
+- after a container restart with no login session opened, the service starts on its own and reconnects to the home, and a failed `loginctl` query counts as a failed reading, not as zero sessions; with linger turned off the same restart brings up no user manager, no service and no session.
+  The app writes its startup classification once, when the work joins, and cannot be asked again, so the report carries that setup-time classification beside the linger-off readings;
 - a restart of the user service, with the packaged program and the sandbox read as service descendants in their own namespaces before and after;
-- a failed start, read as systemd's exec failure (status 203, result exit-code) and a new failure line in the unit's journal.
+- a failed start, caused by making the packaged executable unreadable (`chmod 000`) and read as systemd's exec failure (status 203, result exit-code) with a new failure line in the unit's journal; the observation keeps the reading and journal lines that matched.
   The package's restart policy retries the start, so systemd shows the unit as activating between tries and never rests in `failed`; recovery in place follows;
 - an unpublished release is refused (exit 6); release 2 passes the whole real-release gate against the version the guest reports before it is published; the update installs, the same or an older release is refused (exit 3), a changed package is refused (exit 65);
 - after release 2 is made unstartable, release 3 (a rollback as a forward release) passes the same gate, installs and runs.
 
 It writes `native-<distro>.json` and the container journal as evidence.
 Only the Linux part of the handoff comes from it.
-The run also shows the cross-refusal natively: the fork build's updater never reads a release only the official name holds, and an official-origin build of release 1's source (`build --official true`, version 0.8.18-alpha.900, no overlay) installed last by a package-manager downgrade never takes the fork's release 2.
-The guest resolves the official name to a disposable server of its own, so nothing reaches the real origin.
+The run also shows the cross-refusal natively, in both directions, from the origins' request logs (a log that cannot be read fails the run).
+The fork build's updater is asked for the official-origin build's release (`build --official true`, version 0.8.18-alpha.900, no overlay), whose real package and checksum line only the official name serves: it exits 6, the fork origin logs a 404 for it and the official server logs no request.
+The official-origin build is then installed by a package-manager downgrade, and the package manager's version and the installed updater's own origin and version are read before and after the refusal; asked for the fork's newest release, which only the fork origin serves, it exits 6, the official server logs a 404 and the fork server logs no request.
+The only names reachable from the guest are the two disposable servers.
 Mac and mixed-version results remain with the parent rehearsal.
 
 ## Required before the rehearsal closes
@@ -112,7 +117,7 @@ A stand-in package binds the exact source to the bytes the updater sees; it is n
 The tooling above proves the verification and the updater's answers, not a package's life on a computer.
 The rehearsal does not close, and the fork rollout does not start, until all of these results are handed over with the exact release they ran against:
 
-- Native package results: real `.deb` and `.rpm` packages installed through `installVerified` and the existing root installer on disposable Ubuntu and Fedora targets, boot without a login, the sandboxed service restart, recovery after a failed start, and the update and the rollback as a forward release (the native rehearsal above), with the official and fork builds each refusing the other's release (shown by `probe`; a package built for the official origin is not installed natively).
+- Native package results: real `.deb` and `.rpm` packages installed through `installVerified` and the existing root installer on disposable Ubuntu and Fedora targets, boot without a login, the sandboxed service restart, recovery after a failed start, and the update and the rollback as a forward release (the native rehearsal above), with the official and fork builds each refusing the other's release (the native run above, shown beside the stand-in `probe`).
   A signing or privileged step needs the person's separate approval.
 - Mixed-version results: an older window and worker connected to a newer home in isolated profiles, with the offered update, the reconnection or the documented refusal recorded.
 - Mac install results: the checked universal archive installed on a disposable Mac target (a scratch install location and launchd domain, never the person's own app, keychain or sign-in), then restarted, with the installed launchd worker and the window verified, and the update to the next release.

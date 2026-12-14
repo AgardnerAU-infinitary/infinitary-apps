@@ -45,7 +45,7 @@ case "${1:-}" in
     fi
     echo "user manager: $(systemctl is-active "user@$uid.service")"
     echo "linger: $(loginctl show-user "$WORKER" -p Linger --value)"
-    echo "sessions: $(loginctl list-sessions --no-legend | grep -c " $WORKER " || true)"
+    q=$(loginctl list-sessions --no-legend 2>&1) && echo "sessions: $(echo "$q" | grep -c " $WORKER " || true)" || echo "sessions: query-failed"
     ;;
   join)
     user_session
