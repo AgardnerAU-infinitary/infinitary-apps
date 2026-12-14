@@ -251,11 +251,12 @@ test("a crewmate drawn without the batched mode is painted exactly as before, as
 });
 
 // INA-167: no phone change. The card stage makes its first mate with createSim
-// as it always did and draws it across any gap; the desktop's paced first mate
-// (createSim's last argument) takes two rest frames in one step, so only it
-// keeps its speed across a skipped refresh. The crystal's ease advances by the
-// step, so how far it moved over a 56 ms gap shows which cap each used.
-test("a card's first mate takes at most 50 ms of a gap, the desktop's paced one 70 ms", () => {
+// as it always did and draws it across any gap at most 50 ms; the desktop's
+// paced loop sets the sim's step cap to a scheduled gap (pacedStepSeconds in
+// motion.ts), so only it keeps its speed across a skipped refresh. The
+// crystal's ease advances by the step, so how far it moved over a 56 ms gap
+// shows which cap was used.
+test("a first mate takes at most 50 ms of a gap unless the paced loop sets its cap to a scheduled one", () => {
   const snap: MachineSnapshot = {
     state: "working",
     busy: true,
@@ -267,16 +268,16 @@ test("a card's first mate takes at most 50 ms of a gap, the desktop's paced one 
     crystalActive: true,
     folding: false,
   };
-  const crystalAfter = (gap: number, paced: boolean) => {
+  const crystalAfter = (gap: number, cap?: number) => {
     const canvas = document.createElement("canvas");
-    const sim = createSim(100, canvas, 0, 0, paced);
+    const sim = createSim(100, canvas, 0, 0);
+    if (cap) sim.maxStep = cap;
     sim.last = 0;
     sim.lastReal = 0;
     drawFrame(sim, canvas, gap, gap, snap, 0, 0, resolvePointerSetup(false));
     return sim.crystal;
   };
-  expect(crystalAfter(56, false)).toBeCloseTo(crystalAfter(50, false), 12);
-  expect(crystalAfter(2000, false)).toBeCloseTo(crystalAfter(50, false), 12);
-  expect(crystalAfter(56, true)).toBeGreaterThan(crystalAfter(50, false) + 0.01);
-  expect(crystalAfter(2000, true)).toBeCloseTo(crystalAfter(70, true), 12);
+  expect(crystalAfter(56)).toBeCloseTo(crystalAfter(50), 12);
+  expect(crystalAfter(2000)).toBeCloseTo(crystalAfter(50), 12);
+  expect(crystalAfter(56, 0.056)).toBeGreaterThan(crystalAfter(50) + 0.005);
 });

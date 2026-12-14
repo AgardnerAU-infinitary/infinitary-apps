@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_STEP_SECONDS, PACED_STEP_SECONDS } from "../stageClock";
+import { MAX_STEP_SECONDS } from "../stageClock";
 import {
   CrewOrbit,
   DEFAULT_ORBIT,
@@ -456,12 +456,12 @@ describe("CrewOrbit's waits, reviews and constellations", () => {
   });
 
   // INA-167's pace: a display whose refreshes fall just past the 30 fps
-  // deadline paints about 55 ms apart, and a skipped refresh must not cost
-  // the crew its turn (a stall longer than that still is not caught up).
-  it("turns a crewmate as far over a 56 ms paced gap as over two 28 ms frames, and does not catch up a stall", () => {
-    const spin = (times: number[], paced = true) => {
+  // deadline paints about 55 ms apart, and the loop hands the orbit that gap
+  // as its step (pacedStepSeconds in ./motion.ts). A stall keeps the 50 ms cap.
+  it("turns a crewmate as far over a 56 ms scheduled gap as over two 28 ms frames, and does not catch up a stall", () => {
+    const spin = (times: number[], step = MAX_STEP_SECONDS) => {
       const m = orbit();
-      if (paced) m.maxStep = PACED_STEP_SECONDS;
+      m.maxStep = step;
       m.spawn("a", "working", 0);
       run(m, 0, DEFAULT_ORBIT.spawnMs + 400);
       let t = DEFAULT_ORBIT.spawnMs + 400;
@@ -473,11 +473,11 @@ describe("CrewOrbit's waits, reviews and constellations", () => {
       }
       return last - from;
     };
-    const paced = spin([56, 56, 56, 56]);
+    const paced = spin([56, 56, 56, 56], 0.056);
     const smooth = spin([28, 28, 28, 28, 28, 28, 28, 28]);
     expect(paced / smooth).toBeGreaterThan(0.95);
     expect(paced / smooth).toBeLessThan(1.05);
-    expect(spin([2000]) / spin([70])).toBeLessThan(1.05);
+    expect(spin([2000]) / spin([50])).toBeLessThan(1.001);
   });
 
   // The card stage's orbit is unpaced and keeps its 50 ms cap, so a phone's

@@ -83,7 +83,7 @@ import { prefersReducedMotion } from "./reducedMotion";
 import { drawReplyGarnish, isReplyEmote, type ReplyFrame, replyFrame } from "./replies";
 import { drawSaturnOver, drawSaturnUnder, placeSaturnVertices, type SaturnLayout } from "./saturn";
 import { type SkyDots, skyEnvelope } from "./sky";
-import { MAX_STEP_SECONDS, PACED_STEP_SECONDS, stageNow } from "./stageClock";
+import { MAX_STEP_SECONDS, stageNow } from "./stageClock";
 import {
   drawSupernovaRemnant,
   drawSupernovaTrails,
@@ -441,8 +441,6 @@ export function createSim(
   canvas: HTMLCanvasElement,
   _kick: number,
   foldStarts: number,
-  /** The desktop scene draws on a pace (./motion.ts) and takes its longer step. */
-  paced = false,
 ): Sim {
   const dpr = window.devicePixelRatio || 1;
   canvas.width = size * dpr;
@@ -464,7 +462,7 @@ export function createSim(
     b: 0.9,
     last: stageNow(),
     lastReal: performance.now(),
-    maxStep: paced ? PACED_STEP_SECONDS : MAX_STEP_SECONDS,
+    maxStep: MAX_STEP_SECONDS,
     cur: { ...(FM_STATES.idle as StateTargets) },
     heat: 0,
     blink: new Blinker(),

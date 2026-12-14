@@ -1,12 +1,14 @@
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, it, test, vi } from "vitest";
 import {
   fullPaceHeld,
   holdFullPace,
+  pacedStepSeconds,
   REST_FRAME_MS,
   useAnimationLoop,
 } from "../../src/renderer/src/character/motion";
+import { MAX_STEP_SECONDS } from "../../src/renderer/src/character/stageClock";
 
 /**
  * The captain's pace for the fleet scene (INA-167: "30 fps at rest, 60 while
@@ -18,8 +20,18 @@ import {
  * scene's real triggers are driven in crew-pace.test.ts.
  */
 
+/** What each painter would take as its step cap in the frame it is called in. */
+const steps: number[] = [];
+
 function Loop({ frames, paced }: { frames: number[]; paced: boolean }) {
-  useAnimationLoop((now) => frames.push(now), "k", { paced });
+  useAnimationLoop(
+    (now) => {
+      steps.push(pacedStepSeconds(MAX_STEP_SECONDS));
+      frames.push(now);
+    },
+    "k",
+    { paced },
+  );
   return null;
 }
 
@@ -69,6 +81,7 @@ function mount(paced: boolean) {
 }
 
 afterEach(() => {
+  steps.length = 0;
   holdFullPace("test", 0);
   vi.unstubAllGlobals();
 });
@@ -149,4 +162,61 @@ test("a hold lapses on its own and one holder's let-go keeps another's hold", ()
   holdFullPace("fidget", 0);
   expect(fullPaceHeld(1050)).toBe(true);
   expect(fullPaceHeld(1200)).toBe(false);
+});
+
+// INA-167: "Only the number of drawn frames changes". A gap made of refreshes
+// the pace skipped keeps the scene's speed; a delayed callback or a stall is
+// not caught up (the card stage, never paced, always takes 50 ms).
+describe("the step a paced frame may take", () => {
+  it("takes a scheduled 56 ms gap, two 28 ms refreshes with one paint skipped, whole", () => {
+    const screen = display(36);
+    const loop = mount(true);
+    try {
+      screen.run(2000);
+      expect(Math.max(...steps)).toBeGreaterThan(0.055);
+      expect(Math.max(...steps)).toBeLessThan(0.0575);
+      expect(Math.min(...steps)).toBeGreaterThanOrEqual(MAX_STEP_SECONDS);
+    } finally {
+      loop.unmount();
+    }
+  });
+
+  it("keeps 50 ms for one callback delivered 56 ms after the last one", () => {
+    const screen = display(60);
+    const loop = mount(true);
+    try {
+      screen.run(500);
+      steps.length = 0;
+      screen.stall(56 - 1000 / 60);
+      screen.run(1);
+      expect(steps).toEqual([MAX_STEP_SECONDS]);
+    } finally {
+      loop.unmount();
+    }
+  });
+
+  it("keeps 50 ms after a 2 s stall", () => {
+    const screen = display(60);
+    const loop = mount(true);
+    try {
+      screen.run(500);
+      steps.length = 0;
+      screen.stall(2000);
+      screen.run(1);
+      expect(steps).toEqual([MAX_STEP_SECONDS]);
+    } finally {
+      loop.unmount();
+    }
+  });
+
+  it("keeps 50 ms in a loop that is not paced", () => {
+    const screen = display(36);
+    const loop = mount(false);
+    try {
+      screen.run(1000);
+      expect(Math.max(...steps)).toBe(MAX_STEP_SECONDS);
+    } finally {
+      loop.unmount();
+    }
+  });
 });

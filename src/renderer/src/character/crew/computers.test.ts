@@ -6,6 +6,7 @@ import {
 } from "@shared/dependencyVisual";
 import type { DeviceView } from "@shared/devices";
 import { describe, expect, it } from "vitest";
+import { MAX_STEP_SECONDS } from "../stageClock";
 import { CLUSTER_LAYOUT, ComputerOrbits, HOME_COMPUTER } from "./computers";
 import { lightFrame, OUT_OF_FOCUS_LIGHT, restedLight } from "./focusLight";
 import { crewHit } from "./hover";
@@ -30,11 +31,13 @@ function seed(model: ComputerOrbits, id: string, computer: string | null) {
   model.spawn(id, "working", 0, true, "high");
 }
 describe("computer constellations", () => {
-  // INA-167: the home stage is paced, so a 56 ms gap between two paints (a
-  // skipped 30 fps refresh) turns the home crew as far as two 28 ms frames.
+  // INA-167: the paced loop hands the home stage a scheduled 56 ms gap whole
+  // (pacedStepSeconds, ./motion.ts), so it turns the home crew as far as two
+  // 28 ms frames; a stall keeps the 50 ms cap.
   it("turns the home crew over a skipped refresh as far as over two frames", () => {
-    const spin = (gaps: number[]) => {
+    const spin = (gaps: number[], step = MAX_STEP_SECONDS) => {
       const model = new ComputerOrbits(0, () => 0.5);
+      model.maxStep = step;
       model.spawn("a", "working", 0, true);
       let t = 0;
       for (; t < 3000; t += 20) model.update(t);
@@ -46,12 +49,12 @@ describe("computer constellations", () => {
       }
       return last - from;
     };
-    const skipped = spin([56, 56, 56, 56]);
+    const skipped = spin([56, 56, 56, 56], 0.056);
     const smooth = spin([28, 28, 28, 28, 28, 28, 28, 28]);
     expect(skipped / smooth).toBeGreaterThan(0.95);
     expect(skipped / smooth).toBeLessThan(1.05);
-    // A true stall (beyond two rest frames) is still not caught up.
-    expect(spin([2000]) / spin([70])).toBeLessThan(1.05);
+    // A stall is not caught up.
+    expect(spin([2000]) / spin([50])).toBeLessThan(1.001);
   });
 
   it("notifies the existing painter when only remote membership or state changes", () => {

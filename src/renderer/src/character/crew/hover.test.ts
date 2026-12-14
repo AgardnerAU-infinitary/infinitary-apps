@@ -591,7 +591,7 @@ describe("clearLabel", () => {
     expect(next).toEqual({ left: 120, top: 50, right: 180, bottom: 70 });
   });
 
-  it("centres a glyph target on its anchor as its side changes", () => {
+  it("lifts a glyph target by half its side change, about its bottom edge", () => {
     const l = layout();
     const measure = () => ({ left: 100, top: 100, right: 124, bottom: 124 });
     clearLabel(l, "a", true, pose(0, 0, 24, 1, true), empty(), measure);

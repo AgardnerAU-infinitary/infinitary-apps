@@ -32,11 +32,11 @@ import {
   type MachineSnapshot,
 } from "./machine";
 import { isMeteor } from "./meteors";
-import { FRAME_HOLD_MS, holdFullPace, useAnimationLoop } from "./motion";
+import { FRAME_HOLD_MS, holdFullPace, pacedStepSeconds, useAnimationLoop } from "./motion";
 import { onPixelRatioChange } from "./pixelRatio";
 import { prefersReducedMotion } from "./reducedMotion";
 import { onCharacterRequest } from "./requests";
-import { stageClock, stageNow } from "./stageClock";
+import { MAX_STEP_SECONDS, stageClock, stageNow } from "./stageClock";
 import { isWarp } from "./warp";
 
 // The Firstmate on the home stage: the painter (./firstmatePainter) draws it,
@@ -209,8 +209,9 @@ export function Firstmate({
       const machine = machineRef.current;
       if (fitBacking(canvas, size)) pictureRef.current = false;
       if (!simRef.current || simRef.current.size !== size) {
-        simRef.current = createSim(size, canvas, readKick(), foldStartsRef.current, true);
+        simRef.current = createSim(size, canvas, readKick(), foldStartsRef.current);
       }
+      simRef.current.maxStep = pacedStepSeconds(MAX_STEP_SECONDS);
       if (submitRef.current !== lastSubmit.current) {
         lastSubmit.current = submitRef.current;
         machine.noteSubmit(now);

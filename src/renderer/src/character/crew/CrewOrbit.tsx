@@ -24,11 +24,12 @@ import {
   figuresSeen,
   holdFullPace,
   onFiguresSeenChange,
+  pacedStepSeconds,
   useAnimationLoop,
 } from "../motion";
 import { onPixelRatioChange } from "../pixelRatio";
 import { prefersReducedMotion } from "../reducedMotion";
-import { stageClock, stageRateTarget } from "../stageClock";
+import { MAX_STEP_SECONDS, stageClock, stageRateTarget } from "../stageClock";
 import { catchUp } from "./catchUp";
 import { CLUSTER_LAYOUT, ComputerOrbits, HOME_COMPUTER } from "./computers";
 import "./computers.css";
@@ -1051,6 +1052,7 @@ export function CrewOrbit({
       const warp = reducedMotion ? null : crewWarp.frame(now);
       const supernova = reducedMotion ? null : crewSupernova.frame(now);
       const meteors = reducedMotion ? null : crewMeteors.frame(now);
+      model.maxStep = pacedStepSeconds(MAX_STEP_SECONDS);
       const frame = lightFrame(
         model.update(now, reducedMotion, crewRush.level(now), warp, supernova, meteors),
         focusRef.current,
@@ -1250,21 +1252,6 @@ export function CrewOrbit({
         if (sky) near.canvas.dataset.crewMeteors = sky;
         else delete near.canvas.dataset.crewMeteors;
       }
-      // An open summary is placed from layout reads (the formation's box, the
-      // rails' room, its name and its own size), so a frame places it again
-      // only when its crewmate moved, the camera or the scale changed, or the
-      // page was read anew (./sceneReads.ts).
-      if (shownRef.current) {
-        // The same mark placeSummary resolves: a program's ring, or the copy
-        // of a crewmate nearest the pointer on another computer.
-        const seat = markOf(marks, shownRef.current, pointerRef.current);
-        const where = camera.current ?? paintedCenter.current;
-        const placed = `${shownRef.current}:${seat?.x}:${seat?.y}:${seat?.size}:${scale}:${JSON.stringify(where)}:${sceneReads.current.revision}`;
-        if (summaryPlacedRef.current !== placed) {
-          summaryPlacedRef.current = placed;
-          placeSummary();
-        }
-      }
       placeLit();
       const present = new Set<string>();
       // Names that nobody can see or focus stay where they were: a crowded
@@ -1304,6 +1291,21 @@ export function CrewOrbit({
       }
       if (namesShown)
         for (const [id, element] of nameRefs.current) if (!present.has(id)) element.hidden = true;
+      // An open summary is placed after the names above wrote this paint's poses, from layout reads (the formation's box, the
+      // rails' room, its name and its own size), so a frame places it again
+      // only when its crewmate moved, the camera or the scale changed, or the
+      // page was read anew (./sceneReads.ts).
+      if (shownRef.current) {
+        // The same mark placeSummary resolves: a program's ring, or the copy
+        // of a crewmate nearest the pointer on another computer.
+        const seat = markOf(marks, shownRef.current, pointerRef.current);
+        const where = camera.current ?? paintedCenter.current;
+        const placed = `${shownRef.current}:${seat?.x}:${seat?.y}:${seat?.size}:${scale}:${JSON.stringify(where)}:${sceneReads.current.revision}`;
+        if (summaryPlacedRef.current !== placed) {
+          summaryPlacedRef.current = placed;
+          placeSummary();
+        }
+      }
       const others = programMarks(frame).filter((mark) => mark.phase !== "leaving");
       const markKey = others.map((mark) => mark.id).join(" ");
       if (markKeyRef.current !== markKey) {

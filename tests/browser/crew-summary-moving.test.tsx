@@ -134,6 +134,39 @@ async function checkGeometryChanges() {
     .toBe(true);
   added.remove();
   await settled();
+  // A rail panel that glides in over the seat while the pointer rests and the
+  // summary stays open: the summary keeps clear of it at an intermediate width,
+  // long before the page is read anew by the one-second fallback.
+  const gliding = document.createElement("div");
+  gliding.setAttribute("data-side-panel", "");
+  const full = at.width + 16;
+  gliding.style.cssText = `position:fixed;left:${at.left - 8}px;top:${at.top - 8}px;width:0;height:${at.height + 16}px !important;min-height:${at.height + 16}px;transition:width 400ms linear`;
+  rail?.append(gliding);
+  const started = performance.now();
+  await new Promise((done) => requestAnimationFrame(done));
+  gliding.style.width = `${full}px`;
+  const seen = await new Promise<{ width: number; clear: boolean; after: number } | null>(
+    (resolve) => {
+      const look = () => {
+        const g = gliding.getBoundingClientRect();
+        if (g.width > full * 0.3 && g.width < full * 0.6) {
+          const p = panel().getBoundingClientRect();
+          const clear =
+            p.right <= g.left || p.left >= g.right || p.bottom <= g.top || p.top >= g.bottom;
+          resolve({ width: g.width, clear, after: performance.now() - started });
+        } else if (performance.now() - started > 700) resolve(null);
+        else requestAnimationFrame(look);
+      };
+      look();
+    },
+  );
+  expect(seen, "the rail panel passed an intermediate width").not.toBeNull();
+  expect(
+    seen?.clear,
+    `the summary is clear of the rail panel at ${seen?.width}px of ${full}px`,
+  ).toBe(true);
+  gliding.remove();
+  await settled();
   // A top bar that grows over the seat: the room moves, nothing else does.
   const bar = document.querySelector<HTMLElement>("[data-topbar]");
   const before = panel().getBoundingClientRect();

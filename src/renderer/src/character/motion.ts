@@ -54,6 +54,25 @@ const FRAME_SLACK_MS = 2;
 /** A hold the holder renews on every frame it draws, so it lapses a few frames after its reason ends. */
 export const FRAME_HOLD_MS = 250;
 
+/**
+ * A refresh that comes later than this after the one before it is a stall (a
+ * hidden window, a long task), not a skip the pace chose.
+ */
+export const STALL_MS = 50;
+
+/** The real time the loop's last paint covered with refreshes it chose to skip; 0 if none or a stall came between. */
+let skippedMs = 0;
+
+/**
+ * How far a painter may step on the frame being drawn: the default step
+ * (`MAX_STEP_SECONDS`, which a stall and every unpaced caller keep), or the
+ * whole gap when it is made only of refreshes the pace skipped, so a skipped
+ * refresh costs the scene no speed. Read inside a paced loop's frame callback.
+ */
+export function pacedStepSeconds(stepSeconds: number): number {
+  return Math.max(stepSeconds, Math.min(skippedMs, 2 * REST_FRAME_MS) / 1000);
+}
+
 const paceHolds = new Map<string, number>();
 
 /** Holds the full pace for `ms` from `now` (0 lets go). Holders are named, so one's let-go keeps another's. */
@@ -118,8 +137,14 @@ export function useAnimationLoop(
     let raf = 0;
     /** When the next frame is due, null after a start. */
     let due: number | null = null;
+    /** The last refresh's time, and the last paint's, while each refresh since came within `STALL_MS` of the one before. */
+    let lastRefresh: number | null = null;
+    let lastPaint: number | null = null;
+    let unbroken = true;
 
     const tick = (now: number) => {
+      if (lastRefresh === null || now - lastRefresh > STALL_MS) unbroken = false;
+      lastRefresh = now;
       if (paced && due !== null && now < due - FRAME_SLACK_MS) {
         raf = requestAnimationFrame(tick);
         return;
@@ -131,7 +156,11 @@ export function useAnimationLoop(
       }
       const resumed = state.stood;
       state.stood = false;
+      skippedMs = paced && unbroken && lastPaint !== null ? now - lastPaint : 0;
+      lastPaint = now;
+      unbroken = true;
       frameRef.current(now, true, resumed);
+      skippedMs = 0;
       if (state.running && !prefersReducedMotion()) {
         raf = requestAnimationFrame(tick);
       }
@@ -141,6 +170,9 @@ export function useAnimationLoop(
       if (state.running) return;
       state.running = true;
       due = null;
+      lastRefresh = null;
+      lastPaint = null;
+      unbroken = false;
       raf = requestAnimationFrame(tick);
     };
 

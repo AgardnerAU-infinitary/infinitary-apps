@@ -139,7 +139,7 @@ export function labelPose(
  * placement of it, so a moving crewmate costs no layout read per paint. The
  * name is centred on its anchor and counter-scaled, so a move shifts it by
  * the anchor's move in window px and a new width grows it about its centre;
- * a text name hangs from its anchor, a glyph target is centred on it.
+ * both scale about their bottom centre.
  */
 export function clearLabel(
   layout: SummaryLayout,
@@ -166,14 +166,15 @@ export function clearLabel(
   const wide = read.width > 0 ? pose.width / read.width : 1;
   const tall = read.glyph && read.height > 0 ? pose.height / read.height : 1;
   const cx = (box.left + box.right) / 2 + dx;
-  const cy = (box.top + box.bottom) / 2 + dy;
   const halfW = ((box.right - box.left) * wide) / 2;
-  const halfH = ((box.bottom - box.top) * tall) / 2;
   clear.left = Math.min(clear.left, cx - halfW);
   clear.right = Math.max(clear.right, cx + halfW);
-  // A text name hangs from its anchor; a glyph target is centred on it.
-  const bottom = read.glyph ? cy + halfH : box.bottom + dy;
-  const top = read.glyph ? cy - halfH : box.top + dy;
+  // Both names scale about their bottom centre. A text name's bottom follows
+  // its anchor; a glyph target is also lifted by half its layout height, which
+  // is why a taller one rises with its bottom edge, not about its middle.
+  const lift = read.glyph ? ((pose.height - read.height) / 2) * pose.scale : 0;
+  const bottom = box.bottom + dy + lift;
+  const top = bottom - (box.bottom - box.top) * tall;
   clear.top = Math.min(clear.top, top);
   clear.bottom = Math.max(clear.bottom, bottom);
 }

@@ -5,7 +5,6 @@ import type { Slot } from "@shared/modelSlots";
 import { HERE } from "../../../../shared/deviceNames";
 import { Spring } from "../face";
 import type { MeteorFrame } from "../meteors";
-import { PACED_STEP_SECONDS } from "../stageClock";
 import type { SupernovaFrame } from "../supernova";
 import type { WarpFrame } from "../warp";
 import { type Program, programShare } from "./constellation";
@@ -101,8 +100,6 @@ type LocalOrbit = {
 /** The original orbit always owns home. Remote computers add independent
  * adaptive orbits without changing home's geometry or lifecycle. */
 export class ComputerOrbits extends CrewOrbit {
-  /** The home stage is the paced scene: a skipped refresh keeps its speed, as for each cluster's orbit. */
-  override maxStep = PACED_STEP_SECONDS;
   private devices: readonly DeviceView[] = [];
   private placement = new Map<string, string | null>();
   /** Each task's project as its own change says, ahead of the board (`setProject`). */
@@ -519,7 +516,6 @@ export class ComputerOrbits extends CrewOrbit {
         },
       ),
     };
-    local.model.maxStep = PACED_STEP_SECONDS;
     local.model.subscribe(() => this.bump());
     this.locals.set(id, local);
     for (const [reviewer, builder] of this.reviewEdges) local.model.setReview(reviewer, builder);
@@ -747,6 +743,7 @@ export class ComputerOrbits extends CrewOrbit {
           : CLUSTER_LAYOUT.crewGlyphPx;
       // The galaxy's arms read their room against the cluster's own glyph on screen.
       local.model.fleet.glyph = { px: glyph, share: CLUSTER_LAYOUT.sizeShare };
+      local.model.maxStep = this.maxStep;
       const delta = Math.max(0, now - local.last);
       local.last = now;
       if (computer.reachable) {
