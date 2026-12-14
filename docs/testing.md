@@ -750,7 +750,7 @@ A local `pnpm test:phone` gate, every local `playwright test` run (repeats inclu
 `check:changed`, `test:repeats`, `typecheck`, `build` and `pnpm test` ask the line with their own work as the hold's program: the script starts itself again, or `pnpm test` starts Vitest, inside the held process group, and the first process waits for it and exits with its status (`rerun` in `scripts/heavy-run-place.ts`).
 The line then measures the run's real memory there, and the wrapper's last line names its real peak; the program knows the hold is its own by `INFINITARY_HEAVY_RUN_OWN_HOLD`, which it reads once, and says nothing it already said before it waited.
 The phone gate, a journey run and a direct `vitest run` still hold their place with a group that keeps only a place-keeping program beside the run's work, which the line cannot measure.
-Run a self-placing command in a form the list does not name, such as `node scripts/check-changed.ts`, bare: wrapped, it rides the outer declaration, which is usually larger than its own, and waits longer for it (INF-9787 fix 2).
+Run this repository's self-placing commands bare, such as `pnpm check:changed` or `node scripts/check-changed.ts`: wrapped, they ride the outer declaration, which is usually larger than their own, and wait longer for it (INF-9787 fix 2).
 The rule above to reserve for a chained or selecting command applies to a command that takes no place of its own.
 Inside CI the job already holds its runner's place and asks for none.
 With `BORROWED_PLACE` set, the run says it rides that borrowed place and does not ask the load line; the virtual Mac's measured load is not declared again.
