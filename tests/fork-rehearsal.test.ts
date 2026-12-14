@@ -7,6 +7,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -181,7 +182,9 @@ function realInput(sha: string, version: string, id: number, previous: SignedRec
   };
   const evidencePath = join(root, `${id}-evidence.json`);
   writeFileSync(evidencePath, JSON.stringify(evidence));
-  return { ...base, artifacts, evidencePath, evidence };
+  const evidenceSha256 = () =>
+    createHash("sha256").update(readFileSync(evidencePath)).digest("hex");
+  return { ...base, artifacts, evidencePath, evidence, evidenceSha256: evidenceSha256() };
 }
 
 describe("a staged fork release", () => {
@@ -255,7 +258,7 @@ describe("a staged fork release", () => {
       }),
     ).toThrow(/not the name/);
     expect(() => stageRelease({ ...one, artifacts: [{ ...a, standIn: undefined }] })).toThrow(
-      /no build evidence/,
+      /not the result the build pinned/,
     );
     expect(() => stageRelease({ ...one, releaseId: 2 })).toThrow(/only release 1/);
     expect(existsSync(outDir) ? readdirSync(outDir) : []).toEqual([]);
@@ -274,15 +277,23 @@ describe("a staged fork release", () => {
   it("stages a real package only with build evidence on the approved source, base and digest", () => {
     const ok = realInput(sourceOne, "0.9.0-alpha.1", 1, null);
     const wrongSource = { ...ok.evidence, sourceSha: sourceTwo };
-    writeFileSync(ok.evidencePath, JSON.stringify(wrongSource));
-    expect(() => stageRelease(ok)).toThrow(/no build evidence/);
-    writeFileSync(
-      ok.evidencePath,
-      JSON.stringify({ ...ok.evidence, artifacts: ok.evidence.artifacts.slice(1) }),
+    const pin = (e: unknown) => {
+      writeFileSync(ok.evidencePath, JSON.stringify(e));
+      return createHash("sha256").update(JSON.stringify(e)).digest("hex");
+    };
+    expect(() => stageRelease({ ...ok, evidenceSha256: pin(wrongSource) })).toThrow(
+      /no build evidence/,
     );
-    expect(() => stageRelease(ok)).toThrow(/no build evidence/);
-    writeFileSync(ok.evidencePath, JSON.stringify(ok.evidence));
-    const { signed, dir } = stageRelease(ok);
+    const short = { ...ok.evidence, artifacts: ok.evidence.artifacts.slice(1) };
+    expect(() => stageRelease({ ...ok, evidenceSha256: pin(short) })).toThrow(/no build evidence/);
+    pin(ok.evidence);
+    expect(() => stageRelease({ ...ok, evidenceSha256: "0".repeat(64) })).toThrow(
+      /not the result the build pinned/,
+    );
+    expect(() => stageRelease({ ...ok, evidenceSha256: undefined })).toThrow(
+      /not the result the build pinned/,
+    );
+    const { signed, dir } = stageRelease({ ...ok, evidenceSha256: pin(ok.evidence) });
     expect(readFileSync(join(dir, BUILD_EVIDENCE_FILE), "utf8")).toBe(JSON.stringify(ok.evidence));
     expect(check(signed, { artifactDir: dir, allowStandIn: false })).toEqual({
       ok: true,
@@ -305,30 +316,33 @@ describe("a staged fork release", () => {
     const one = first();
     const two = stage(sourceTwo, "0.9.0-alpha.2", 2, one.signed);
     const recovery = stageRelease(
-      input(sourceOne, "0.9.0-alpha.3", 3, one.signed, { installed: two.signed.record }),
+      input(sourceOne, "0.9.0-alpha.3", 3, one.signed, { installed: two.signed }),
     );
     expect(recovery.signed.record.previousGood?.releaseId).toBe(1);
     const opts = {
       artifactDir: recovery.dir,
       previous: one.signed,
-      installed: two.signed.record,
+      installed: two.signed,
     };
     expect(check(recovery.signed, opts).ok).toBe(true);
     expect(
-      codes(check(recovery.signed, { ...opts, installed: { ...two.signed.record, releaseId: 3 } })),
+      codes(
+        check(recovery.signed, {
+          ...opts,
+          installed: resign({ ...two.signed.record, releaseId: 3 }),
+        }),
+      ),
     ).toContain("release-not-monotonic");
     expect(
       codes(
         check(recovery.signed, {
           ...opts,
-          installed: { ...two.signed.record, version: "0.9.0-alpha.3" },
+          installed: resign({ ...two.signed.record, version: "0.9.0-alpha.3" }),
         }),
       ),
     ).toContain("version-not-newer");
     expect(() =>
-      stageRelease(
-        input(sourceOne, "0.9.0-alpha.2", 3, one.signed, { installed: two.signed.record }),
-      ),
+      stageRelease(input(sourceOne, "0.9.0-alpha.2", 3, one.signed, { installed: two.signed })),
     ).toThrow(/does not outrank/);
   });
 
@@ -582,7 +596,11 @@ describe("a release record the fork rejects", () => {
 
   it("stops when the project's harness no longer serves a package the way the probe patches it", () => {
     mkdirSync(join(root, "tree/tests/fixtures"), { recursive: true });
-    writeFileSync(join(root, "tree/tests/fixtures/updater-harness.py"), "print('changed')\n");
+    // Only the first of the harness lines the probe patches is present.
+    writeFileSync(
+      join(root, "tree/tests/fixtures/updater-harness.py"),
+      'program = sys.argv[1]\nreturn Answer(bytes.fromhex(case["served"]))\n',
+    );
     expect(() =>
       runUpdater({
         tree: join(root, "tree"),
@@ -593,13 +611,16 @@ describe("a release record the fork rejects", () => {
     ).toThrow(/no longer serves/);
   });
 
-  it("hands the installer the verified bytes and digest, and never a package that fails its check", () => {
-    const { signed, dir } = first();
+  it("hands the installer the verified bytes and digest, and fails closed on anything else", () => {
+    const real = realInput(sourceOne, "0.9.0-alpha.1", 1, null);
+    const { signed, dir } = stageRelease(real);
     const art = only(signed.record.artifacts.filter((a) => a.arch === "x64" && a.kind === "deb"));
     const seen: { file: string; sha256: string; kind: string; bytes: string }[] = [];
-    const install = (file: string, sha256: string, kind: string) =>
+    const install = (file: string, sha256: string, kind: string) => {
       seen.push({ file, sha256, kind, bytes: readFileSync(file, "utf8") });
-    const opts = {
+      return true;
+    };
+    const verify = {
       signed,
       trustedKeys: [trusted],
       approved,
@@ -609,18 +630,115 @@ describe("a release record the fork rejects", () => {
       previous: null,
       targets: LINUX_TARGETS,
       endings: ENDINGS,
-      allowStandIn: true,
       artifactDir: dir,
     };
-    expect(installVerified({ verify: opts, target: art, install }).ok).toBe(true);
+    expect(installVerified({ verify, target: art, install }).ok).toBe(true);
     const got = only(seen);
     expect(got.sha256).toBe(art.sha256);
     expect(got.kind).toBe("deb");
     expect(got.bytes).toBe(readFileSync(join(dir, art.name), "utf8"));
     expect(got.file).not.toBe(join(dir, art.name));
+    // The installer must confirm: no confirmation, or a throw, is no install.
+    expect(codes(installVerified({ verify, target: art, install: () => false }))).toEqual([
+      "install-unconfirmed",
+    ]);
+    expect(
+      codes(
+        installVerified({
+          verify,
+          target: art,
+          install: () => {
+            throw new Error("root refused");
+          },
+        }),
+      ),
+    ).toEqual(["install-unconfirmed"]);
+    // A target the release does not require is not installed, and a stand-in release never is.
+    expect(
+      codes(installVerified({ verify: { ...verify, targets: [] }, target: art, install })),
+    ).toEqual(["target-missing"]);
+    const standIn = stage(sourceTwo, "0.9.0-alpha.2", 1, null);
+    const standInArt = only(standIn.signed.record.artifacts);
+    const before = seen.length;
+    expect(
+      codes(
+        installVerified({
+          verify: { ...verify, signed: standIn.signed, artifactDir: standIn.dir },
+          target: standInArt,
+          install,
+        }),
+      ),
+    ).toContain("stand-in-artifact");
     writeFileSync(join(dir, art.name), "changed\n");
-    expect(installVerified({ verify: opts, target: art, install }).ok).toBe(false);
-    expect(seen).toHaveLength(1);
+    expect(installVerified({ verify, target: art, install }).ok).toBe(false);
+    expect(seen).toHaveLength(before);
+  });
+
+  it("refuses a malformed, foreign or unverifiable installed record instead of dropping the recovery floor", () => {
+    const one = first();
+    const two = stage(sourceTwo, "0.9.0-alpha.2", 2, one.signed);
+    const recovery = stageRelease(
+      input(sourceOne, "0.9.0-alpha.3", 3, one.signed, { installed: two.signed }),
+    );
+    const opts = { artifactDir: recovery.dir, previous: one.signed };
+    expect(codes(check(recovery.signed, { ...opts, installed: {} as SignedRecord }))).toEqual([
+      "installed-unverified",
+    ]);
+    const other = join(root, "other");
+    generateKey(other);
+    const foreign = resign(two.signed.record, other);
+    expect(codes(check(recovery.signed, { ...opts, installed: foreign }))).toEqual([
+      "installed-unverified",
+    ]);
+    expect(() =>
+      stageRelease(
+        input(sourceOne, "0.9.0-alpha.3", 3, one.signed, { installed: {} as SignedRecord }),
+      ),
+    ).toThrow(/installed record is malformed/);
+    expect(() =>
+      stageRelease(input(sourceOne, "0.9.0-alpha.3", 3, one.signed, { installed: foreign })),
+    ).toThrow(/not signed by this release key/);
+  });
+
+  it("refuses unreadable or malformed evidence, and a record with a null build, without throwing", () => {
+    const { signed, dir } = stageRelease(
+      (() => {
+        const r = realInput(sourceOne, "0.9.0-alpha.1", 1, null);
+        return r;
+      })(),
+    );
+    const real = { artifactDir: dir, allowStandIn: false };
+    writeFileSync(join(dir, BUILD_EVIDENCE_FILE), "{not json");
+    expect(codes(check(signed, real))).toContain("build-unbound");
+    const nulled = {
+      ...signed,
+      record: {
+        ...signed.record,
+        artifacts: signed.record.artifacts.map((a) => ({ ...a, build: null })),
+      },
+    };
+    expect(codes(check(nulled as unknown as SignedRecord, real))).toEqual(["malformed"]);
+    const art = only(signed.record.artifacts);
+    rmSync(join(dir, art.name));
+    symlinkSync(join(root, "nowhere"), join(dir, art.name));
+    expect(codes(check(signed, real))).toContain("artifact-missing");
+  });
+
+  it("checks the last good record without the package names of the release under test", () => {
+    const alt: Endings = { ...ENDINGS, x64: { deb: "-x64.deb", rpm: "-x64.rpm" } };
+    const one = first();
+    const base = input(sourceTwo, "0.9.0-alpha.2", 2, one.signed);
+    const renamed = base.artifacts.map((a) => {
+      const name = `infinitary-0.9.0-alpha.2-linux${alt[a.arch as "x64" | "arm64"][a.kind as "deb" | "rpm"]}`;
+      return { ...a, name };
+    });
+    const two = stageRelease({ ...base, artifacts: renamed, endings: alt });
+    expect(check(two.signed, { previous: one.signed, endings: alt, artifactDir: two.dir })).toEqual(
+      {
+        ok: true,
+        failures: [],
+      },
+    );
   });
 
   it("rejects a version that is not an alpha one", () => {

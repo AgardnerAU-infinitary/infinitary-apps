@@ -15,7 +15,8 @@ It does not check who published the release or which source built it.
 
 So the supervised path is this order: `verify` the signed record and the staged files first, and only then publish them to the fork origin.
 An approved install does not let the updater download the package again.
-`installVerified` runs `verify` with the release's own staged file pair, copies the package into a private folder, hashes the copy against the recorded digest, and hands that copy, that digest and the package kind to the existing root installer.
+`installVerified` runs the whole real-release `verify` (never a stand-in, never the link-only check) with the release's own staged file pair, for a target the release requires, copies the package into a private folder, hashes the copy against the recorded digest, and hands that copy, that digest and the package kind to the existing root installer.
+It reports success only when the installer confirms the install; a refusal or a throw is a failure.
 A package that fails any check never reaches the installer.
 Wiring the real root installer to it is the real Linux part (below).
 
@@ -29,7 +30,8 @@ The approved source and base come from the candidate handoff as exact `source:up
 The candidate handoff names the later source; the earlier source of a two-release rehearsal is that source's parent, and its pair is approved separately for the rehearsal.
 
 `stage` checks every input before it writes: an alpha version, an HTTPS fork origin, unique release-file names that match the candidate's package naming, an approved pair, a source checkout with no change, and, past release 1, a release id and version that rise past the last good record.
-A real package also needs a build evidence file (`--build-evidence`) that names the approved source and base and lists the digest and target of every real package; the stage copies it into the release and the record pins its digest.
+A real package also needs the build's result file (`--build-evidence`), which names the approved source and base and lists the digest and target of every real package, and its digest (`--build-evidence-sha256`) taken from the build job's own output, not from the folder that holds the file; the stage matches each staged copy to that result before signing, copies the result into the release, and the record pins its digest; `verify` rereads it and checks its source, base, digests and targets.
+`stage` also refuses a last good or installed record that is malformed or not signed by the release key.
 Nothing is loaded from the checkout until it is proved clean and at an approved source, and the release folder is claimed by one call that never touches an existing one.
 It then copies each artifact beside its `.sha256` line in `releases/v<version>/`, hashes the staged copy, writes `release.json`, and never overwrites a release.
 A failure removes what it began.
@@ -39,7 +41,7 @@ A failure removes what it began.
 - it is malformed (a checkpoint too), the signature does not match, or the key is not trusted;
 - the source and base are not an approved pair, the source or base is the fork default branch tip, or the source does not descend from its pinned upstream commit;
 - the origin is the official one, or is not the fork's, or the version is not an alpha version;
-- release 1 is missing its genesis, or a later release drops its last good link, does not rise in id or version, or names another record, or that record fails its own check, or the release does not outrank the release now installed;
+- release 1 is missing its genesis, or a later release drops its last good link, does not rise in id or version, or names another record, or that record fails its own check, or the installed record (`--installed`) is malformed, foreign or unverifiable, or the release does not outrank it; a checkpoint is checked for its signature, key, source and origin, with the names it was verified under, not those of the release under test;
 - a required target has no artifact: the four Linux packages (x64 and arm64, deb and rpm), plus any target asked for with `--require`; the only other target is the Mac universal archive `Infinitary-<version>-universal.zip`, and no other chip or kind is accepted;
 - an artifact is not a regular file, differs in size or digest, carries another name than the release gives that package, or has a published `.sha256` line the record does not give;
 - a real package has no build evidence, in the release, with the recorded digest, naming the approved source and base and listing that package's digest and target, or an artifact only stands in for a package and the check does not allow it.
@@ -47,8 +49,11 @@ A failure removes what it began.
 ## Updater answers and recovery
 
 `probe` first runs `verify` on both releases and refuses to go on if either fails.
-It verifies each release with the package names of its own checkout, renders each release's own updater from that checkout, and serves each staged package to the project's harness by file, so a native package's size is no limit.
-The harness is patched in a scratch copy to read the file, and the probe stops if the harness no longer has the line it patches.
+It verifies each release with the package names of its own checkout, renders each release's own updater from that checkout, and serves each staged package to the project's harness by file.
+The harness copy answers only the exact package address the case names (any other address is a 404, so a same-origin wrong path fails), and its install recorder hashes in chunks.
+The updater's own download is upstream's code and is not changed here.
+The harness is patched in a scratch copy, and the probe stops if the harness no longer has a line it patches.
+The CLI refuses a checkout that is not the source of the release it is given.
 For each Ubuntu and Fedora package, x64 and arm64, it checks that the newer fork release installs the package the fork published, that a changed package stops at exit 65, that a release published only on the official origin is not read (exit 6), that a redirect is an unreadable source (exit 5), that a checksum line for another file is no package (exit 6), that an updater built for the official origin does not take the fork's release (exit 6), and that an older or the same release is never installed (exit 3).
 The updater never goes back, so a rollback is a new release: the older source is staged again under a higher release id and version, then updated to like any other.
 Its last good link names the release that was independently verified as good, never the failed one; `--installed` names the failed release it must still outrank in id and version, so the updater accepts it.
