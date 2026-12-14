@@ -71,12 +71,7 @@ import {
   sameRoom,
 } from "./sceneCamera";
 import { followSceneBrowsing, followSceneCamera } from "./sceneCameraInput";
-import {
-  FRAME_SCENE_OFFSET_CSS,
-  frameScene,
-  frameSceneScaleCss,
-  sceneReach,
-} from "./sceneFrame";
+import { FRAME_SCENE_OFFSET_CSS, frameScene, frameSceneScaleCss, sceneReach } from "./sceneFrame";
 import { SceneReads } from "./sceneReads";
 import {
   CREW_STATE_WORD,
