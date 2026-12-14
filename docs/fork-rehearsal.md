@@ -44,7 +44,7 @@ A failure removes what it began.
 - release 1 is missing its genesis, or a later release drops its last good link, does not rise in id or version, or names another record, or that record fails its own check, or the installed record (`--installed`) is malformed, foreign or unverifiable, or the release does not outrank it; a checkpoint is checked for its signature, key, source and origin, with the names it was verified under, not those of the release under test;
 - a required target has no artifact: the four Linux packages (x64 and arm64, deb and rpm), plus any target asked for with `--require`; the only other target is the Mac universal archive `Infinitary-<version>-universal.zip`, and no other chip or kind is accepted;
 - an artifact is not a regular file, differs in size or digest, carries another name than the release gives that package, or has a published `.sha256` line the record does not give;
-- a real package has no build evidence, in the release, with the recorded digest, naming the approved source and base and listing that package's digest and target, or an artifact only stands in for a package and the check does not allow it.
+- a real package has no build evidence, in the release, with the recorded digest, naming the approved source and base, listing that package's digest and target, and recording the version and download origin the packaged updater reads (they must be the release's own), or an artifact only stands in for a package and the check does not allow it.
 
 A record file the command line is told to read (`--previous`, `--installed`, `--previous-1`, `--previous-2`) that is missing, unreadable, broken or `null` is a refusal, never the same as leaving the flag out.
 An origin the URL parser rejects is a malformed record, not a crash.
@@ -61,13 +61,31 @@ For each Ubuntu and Fedora package, x64 and arm64, it checks that the newer fork
 The updater never goes back, so a rollback is a new release: the older source is staged again under a higher release id and version, then updated to like any other.
 Its last good link names the release that was independently verified as good, never the failed one; `--installed` names the failed release it must still outrank in id and version, so the updater accepts it.
 
+## The native rehearsal
+
+`scripts/fork/native.ts` runs real packages in disposable systemd containers on a Linux computer with rootless podman: `evidence` writes each release's build evidence from the built packages (reading the packaged updater out of the `.deb`), `stage` signs and stages the releases, and `run --distro ubuntu|fedora` drives the scenarios.
+The targets are x64 only (`--chips x64` on `verify` and `probe`); arm64 packages are not built or installed there.
+A private CA and a fork origin container serve the staged releases at the fork origin's name; the guest trusts only that CA.
+A stand-in home runs as a system unit so it is up at every boot; the package's own program joins it and the user's service is read through the user manager.
+The run installs release 1 through `installVerified` and the real root installer, and checks, in this order:
+
+- the root installer enables linger and the installed updater reads the fork origin;
+- a tampered release never reaches the installer;
+- after a container restart with no session opened, the service starts on its own and reconnects to the home;
+- a restart of the user service, and a start that fails and then recovers once the fault is removed, both come back with the sandbox on, read as descendants of the service in their own namespaces;
+- an unpublished release is refused (exit 6), the update to the next release installs, the same or an older release is refused (exit 3), a changed package is refused (exit 65);
+- after the second release is made unstartable, a third release staged from the first source (a rollback as a forward release) installs and runs.
+
+It writes `native-<distro>.json` and the container journal as evidence.
+The run never touches containers it did not create, and it removes its own on exit.
+
 ## Required before the rehearsal closes
 
 A stand-in package binds the exact source to the bytes the updater sees; it is not installable, and `verify` refuses it unless `--allow-stand-in true`.
 The tooling above proves the verification and the updater's answers, not a package's life on a computer.
 The rehearsal does not close, and the fork rollout does not start, until all of these results are handed over with the exact release they ran against:
 
-- Native package results: real `.deb` and `.rpm` packages installed through `installVerified` and the existing root installer on disposable Ubuntu and Fedora targets, the official and fork builds each refusing the other's release, boot without a login, the sandboxed service restart, and recovery after a failed start.
+- Native package results: real `.deb` and `.rpm` packages installed through `installVerified` and the existing root installer on disposable Ubuntu and Fedora targets, boot without a login, the sandboxed service restart, recovery after a failed start, and the update and the rollback as a forward release (the native rehearsal above), with the official and fork builds each refusing the other's release (shown by `probe`; a package built for the official origin is not installed natively).
   A signing or privileged step needs the person's separate approval.
 - Mixed-version results: an older window and worker connected to a newer home in isolated profiles, with the offered update, the reconnection or the documented refusal recorded.
 - Mac install results: the checked universal archive installed on a disposable Mac target (a scratch install location and launchd domain, never the person's own app, keychain or sign-in), then restarted, with the installed launchd worker and the window verified, and the update to the next release.
