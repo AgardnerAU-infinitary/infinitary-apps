@@ -23,8 +23,11 @@ CrewOrbit.prototype.update = function (this: CrewOrbit, ...args: Parameters<type
   return Reflect.apply(update, this, args);
 };
 
-// The first mate's eyes step in real time by the cap its loop sets (Firstmate.tsx
-// takes it from the same paced loop), and its pointer gaze is the eyes' one reader.
+// The first mate's eyes step in real time by the cap its loop sets with
+// `paceSteps` (Firstmate.tsx), which sets its stage cap in the same call; the
+// pointer gaze is the one eye reader a class method lets this test see. The
+// stage cap's use is read in crew-painter.test.ts, since nothing of the stage
+// motion is reachable from the window.
 const eyeSteps: number[] = [];
 const gazeUpdate = PointerGaze.prototype.update;
 PointerGaze.prototype.update = function (this: PointerGaze, dt: number) {
