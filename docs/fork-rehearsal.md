@@ -66,8 +66,9 @@ Its last good link names the release that was independently verified as good, ne
 `scripts/fork/native.ts` runs real packages in disposable systemd containers on a Linux computer with rootless podman.
 The Linux part of the handoff below comes from it; it is not the whole rehearsal.
 Before it loads any checkout's code or opens a container runtime, it checks that every checkout is an approved source, and `podman info` must report a local rootless runtime.
-Every container and network a run makes carries a label with a run id of its own; the cleanup removes exactly the ones this run made, by their ids, and the run's served folder.
-A run killed before its cleanup leaves its labelled resources behind; remove them with `podman rm -f $(podman ps -aq --filter label=inf4.owner)` and the matching networks.
+Every container and network a run makes carries a label with a run id of its own; the cleanup finds them by that label, so a container created but never started goes too, reports any removal that fails and removes the run's served folders, certificate and release copy.
+A run prints its run id first.
+A run killed before its cleanup leaves its labelled resources behind; remove that run's with `podman rm -f $(podman ps -aq --filter label=inf4.owner=<run id>)` and `podman network rm inf4-net-<run id>`, never the label alone, which would take another rehearsal's.
 It runs on x64 only (`--chips x64` on `verify` and `probe`; an unknown chip is refused, so a gate never selects zero packages); arm64 packages are not built or installed there.
 
 The work folder holds: `approved.json` (the approved `source`/`upstream` pairs), `fork-default.txt` (the fork default branch tip), `clean/s1` and `clean/s2` (clean checkouts of the first and second release's source), `node/` (a Node install the guest uses), `src/r1` (a checkout with its dependencies installed, from which the guest runs the stand-in home), and `tls/`, `keys/`, `staged/` and `pkg/`, which the commands make.
@@ -101,7 +102,9 @@ It checks, in this order:
 
 It writes `native-<distro>.json` and the container journal as evidence.
 Only the Linux part of the handoff comes from it.
-Cross-refusal of a package built for the official origin is shown by `probe`, not installed natively; Mac and mixed-version results remain with the parent rehearsal.
+The run also shows the cross-refusal natively: the fork build's updater never reads a release only the official name holds, and an official-origin build of release 1's source (`build --official true`, version 0.8.18-alpha.900, no overlay) installed last by a package-manager downgrade never takes the fork's release 2.
+The guest resolves the official name to a disposable server of its own, so nothing reaches the real origin.
+Mac and mixed-version results remain with the parent rehearsal.
 
 ## Required before the rehearsal closes
 

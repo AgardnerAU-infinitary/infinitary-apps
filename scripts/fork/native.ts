@@ -12,13 +12,14 @@
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { closeSync, cpSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, rmSync, writeFileSync, writeSync } from "node:fs";
+import { closeSync, cpSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, renameSync, rmSync, writeFileSync, writeSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   type ApprovedPair,
   BUILD_EVIDENCE_FILE,
   type BuildEvidence,
+  OFFICIAL_BASE,
   type SignedRecord,
   installVerified,
   loadEndings,
@@ -34,6 +35,10 @@ import {
 export const NATIVE_TARGETS = targetsOf(undefined, "x64");
 export const ORIGIN_HOST = "fork-origin.test";
 export const ORIGIN = `https://${ORIGIN_HOST}/`;
+/** The official origin's name, which the guest resolves to a disposable server of its own; nothing reaches the real one. */
+export const OFFICIAL_HOST = new URL(OFFICIAL_BASE).host;
+/** The official-origin build of release 1's source, lower than every fork release, installed last to show it ignores the fork's. */
+export const OFFICIAL_RELEASE = { id: 0, version: "0.8.18-alpha.900", tree: "s1" } as const;
 const BUILD_RECEIPT_FILE = "build-receipt.json";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REHEARSAL = join(HERE, "rehearsal.ts");
@@ -114,16 +119,31 @@ export function overlayOf(tree: string, sourceSha: string): string {
   return `${JSON.stringify({ ...original, downloadBase: ORIGIN }, null, 2)}\n`;
 }
 
+/** Releases 1 and 3 are the first approved pair and release 2 the second; a checkout must be exactly its slot's source. */
+export function slotPair(checkout: string, treeName: string, approved: ApprovedPair[]): ApprovedPair {
+  const pair = approved[treeName === "s1" ? 0 : 1];
+  if (!pair) throw new Error("approved.json has no pair for this release slot");
+  const head = trustedTree(checkout, approved);
+  if (head !== pair.source) throw new Error(`${checkout} is at ${head}, not its release slot's approved source ${pair.source}`);
+  return pair;
+}
+
 /** What the build of one release says it built, from the build itself. `evidence` checks it again. */
 export type BuildReceipt = { version: string; sourceSha: string; upstreamSha: string; overlaySha256: string; packages: Record<string, string> };
 
 /** The receipt of a build that has just finished in `tree`, whose packages are in the fresh folder `out`. */
-export function makeReceipt(tree: string, out: string, version: string, upstreamSha: string, endings: Awaited<ReturnType<typeof loadEndings>>): BuildReceipt {
+export function makeReceipt(tree: string, out: string, version: string, upstreamSha: string, endings: Awaited<ReturnType<typeof loadEndings>>, official = false): BuildReceipt {
   const git = (...args: string[]) => execFileSync("git", args, { cwd: tree, encoding: "utf8" }).trim();
   const sourceSha = git("rev-parse", "HEAD");
-  if (git("status", "--porcelain", "--untracked-files=no") !== "M packaging/release-source.json") throw new Error("the build changed more than the origin overlay");
   const overlay = readFileSync(join(tree, "packaging/release-source.json"), "utf8");
-  if (overlay !== overlayOf(tree, sourceSha)) throw new Error("the build's overlay is not exactly the fork origin");
+  if (official) {
+    // An official-origin build changes nothing: its updater keeps the origin the approved source names.
+    const changed = git("status", "--porcelain", "--untracked-files=no");
+    if (changed !== "") throw new Error(`an official-origin build changed the checkout: ${changed}`);
+  } else {
+    if (git("status", "--porcelain", "--untracked-files=no") !== "M packaging/release-source.json") throw new Error("the build changed more than the origin overlay");
+    if (overlay !== overlayOf(tree, sourceSha)) throw new Error("the build's overlay is not exactly the fork origin");
+  }
   const packages: Record<string, string> = {};
   for (const t of NATIVE_TARGETS) {
     const name = targetName(t, version, endings) as string;
@@ -184,11 +204,12 @@ server.serve_forever()
 
 /** A private CA and a server certificate for the fork origin's name, with the key-usage extensions that strict verifiers (Python 3.13 and later) require; the containers trust only this CA. */
 function makeTls(dir: string): void {
+  rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   const ssl = (args: string[], cwd = dir) => execFileSync("openssl", args, { cwd, stdio: "pipe" });
   ssl(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", "ca.key", "-out", "ca.crt", "-days", "2", "-subj", "/CN=inf4 rehearsal CA", "-addext", "basicConstraints=critical,CA:true", "-addext", "keyUsage=critical,keyCertSign,cRLSign", "-addext", "subjectKeyIdentifier=hash"]);
   ssl(["req", "-newkey", "rsa:2048", "-nodes", "-keyout", "server.key", "-out", "server.csr", "-subj", `/CN=${ORIGIN_HOST}`]);
-  writeFileSync(join(dir, "san.cnf"), `subjectAltName=DNS:${ORIGIN_HOST}\nauthorityKeyIdentifier=keyid\nkeyUsage=digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\n`);
+  writeFileSync(join(dir, "san.cnf"), `subjectAltName=DNS:${ORIGIN_HOST},DNS:${OFFICIAL_HOST}\nauthorityKeyIdentifier=keyid\nkeyUsage=digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\n`);
   ssl(["x509", "-req", "-in", "server.csr", "-CA", "ca.crt", "-CAkey", "ca.key", "-CAcreateserial", "-out", "server.crt", "-days", "2", "-extfile", "san.cnf"]);
   writeFileSync(join(dir, "origin.py"), ORIGIN_SERVER);
 }
@@ -219,20 +240,16 @@ function sample(c: string): Record<string, string> {
 async function execute(o: Run): Promise<Observation[]> {
   const obs: Observation[] = [];
   const keys = join(o.work, "keys");
-  const tls = join(o.work, "tls");
   // Every container, the network and the served folder of this run carry this run's own id; the cleanup removes
   // those and nothing else, and no earlier run's release is ever served.
   const runId = randomBytes(4).toString("hex");
   const originRoot = join(o.work, "origins", `${o.distro}-${runId}`);
+  const officialRoot = join(o.work, "origins", `${o.distro}-${runId}-official`);
+  // A certificate for both origin names, made for this run and removed with it.
+  const tls = join(o.work, `tls-${o.distro}-${runId}`);
   // The run reads every release from its own copy, taken once: what the gate checks, the installer installs and the
   // origin serves is that one copy, never the staged folder as it is later.
   const staged = join(o.work, "snapshots", `${o.distro}-${runId}`);
-  try {
-    cpSync(join(o.work, "staged"), staged, { recursive: true });
-  } catch (error) {
-    rmSync(staged, { recursive: true, force: true });
-    throw error;
-  }
   const c = `inf4-${o.distro}-${runId}`;
   const originName = `inf4-origin-${o.distro}-${runId}`;
   const network = `inf4-net-${runId}`;
@@ -247,12 +264,27 @@ async function execute(o: Run): Promise<Observation[]> {
   const target = { platform: "linux" as const, arch: "x64" as const, kind: kindOf };
   const endingsByRelease: Record<number, Awaited<ReturnType<typeof loadEndings>>> = {};
   // No checkout's code is loaded, and no container runtime opened, before every checkout is an approved source.
-  for (const n of [1, 2, 3] as const) trustedTree(treeOf(n), approved);
+  const slots = [1, 2, 3].map((n) => slotPair(treeOf(n as 1 | 2 | 3), RELEASES[n - 1]?.tree ?? "", approved));
   requireLocalRootless();
+  // Each staged release is the one its slot names: the signed record carries that slot's approved source and base.
+  for (const n of [1, 2, 3] as const) {
+    const { sourceSha, upstreamSha } = rec(n).record;
+    if (sourceSha !== slots[n - 1]?.source || upstreamSha !== slots[n - 1]?.upstream) throw new Error(`staged release ${n} is not built from its slot's approved source and base`);
+  }
   for (const n of [1, 2, 3] as const) endingsByRelease[n] = await loadEndings(treeOf(n));
+  // The official-origin build is the one `build --official true` made of release 1's source, and its own updater says so.
+  const officialName = targetName(target, OFFICIAL_RELEASE.version, endingsByRelease[1] as never) as string;
+  const officialFile = join(o.work, "pkg", OFFICIAL_RELEASE.version, officialName);
+  {
+    const receipt = JSON.parse(readFileSync(join(o.work, "pkg", OFFICIAL_RELEASE.version, BUILD_RECEIPT_FILE), "utf8")) as BuildReceipt;
+    if (receipt.version !== OFFICIAL_RELEASE.version || receipt.sourceSha !== slots[0]?.source || receipt.packages[officialName] !== sha256Of(officialFile))
+      throw new Error("the official-origin package is not the build of release 1's approved source that its receipt names");
+    const read = packagedReading(officialFile, kindOf);
+    if (read.downloadBase !== OFFICIAL_BASE || read.version !== OFFICIAL_RELEASE.version) throw new Error(`the official-origin package's updater reads ${read.downloadBase} for ${read.version}`);
+  }
   const nameOf = (n: 1 | 2 | 3) => targetName(target, RELEASES[n - 1]?.version ?? "", endingsByRelease[n] as never) as string;
-  const verifyFor = (n: 1 | 2 | 3, artifactDir = dirOf(n)) => ({
-    signed: rec(n),
+  const verifyFor = (n: 1 | 2 | 3, artifactDir = dirOf(n), signed: SignedRecord = rec(n)) => ({
+    signed,
     trustedKeys: [trusted],
     approved,
     forkDefaultSha: forkDefault,
@@ -265,20 +297,27 @@ async function execute(o: Run): Promise<Observation[]> {
     artifactDir,
   });
 
-  const made: string[] = [];
-  let madeNetwork = false;
+  // The run id names everything this run makes. The cleanup below finds it by that label, so a container that was
+  // created but never started is removed too, and `podman rm -f $(podman ps -aq --filter label=inf4.owner=<run id>)` removes exactly this run's.
+  console.log(`run ${runId}`);
   try {
-  if (!existsSync(join(tls, "ca.crt"))) makeTls(tls);
+  cpSync(join(o.work, "staged"), staged, { recursive: true });
+  makeTls(tls);
   mkdirSync(originRoot, { recursive: true });
+  mkdirSync(officialRoot, { recursive: true });
   const net = podman(["network", "create", ...owner, network]);
   if (net.code !== 0) throw new Error(`the network did not start: ${net.out}`);
-  madeNetwork = true;
   const started = podman([
     "run", "-d", ...owner, "--name", originName, "--network", network, "--network-alias", ORIGIN_HOST,
     "-v", `${tls}:/tls:ro`, "-v", `${originRoot}:/srv/origin:ro`, "localhost/inf4-ubuntu:1", "python3", "/tls/origin.py",
   ]);
   if (started.code !== 0) throw new Error(`the origin did not start: ${started.out}`);
-  made.push(started.out.trim().split("\n").pop() ?? "");
+  const officialOrigin = `inf4-official-${o.distro}-${runId}`;
+  const officialStart = podman([
+    "run", "-d", ...owner, "--name", officialOrigin, "--network", network, "--network-alias", OFFICIAL_HOST,
+    "-v", `${tls}:/tls:ro`, "-v", `${officialRoot}:/srv/origin:ro`, "localhost/inf4-ubuntu:1", "python3", "/tls/origin.py",
+  ]);
+  if (officialStart.code !== 0) throw new Error(`the official-name origin did not start: ${officialStart.out}`);
   const up = podman([
     "run", "-d", ...owner, "--name", c, "--systemd=always", "--network", network, "--security-opt", "label=disable",
     "-v", `${tls}/ca.crt:/ca/ca.crt:ro`, "-v", `${join(o.work, "node")}:/opt/node:ro`,
@@ -286,7 +325,6 @@ async function execute(o: Run): Promise<Observation[]> {
     `localhost/inf4-${o.distro}:1`,
   ]);
   if (up.code !== 0) throw new Error(`the container did not start: ${up.out}`);
-  made.push(up.out.trim().split("\n").pop() ?? "");
   const label = "com.getinfinitary.infinitary.work.service";
   const reachedCount = () => {
     const text = inside(c, "root", "cat /run/inf4/home.json").out;
@@ -438,7 +476,12 @@ async function execute(o: Run): Promise<Observation[]> {
     const back = inside(c, "root", "bash /opt/inf4/inside.sh boot");
     const connected = await until(() => sample(c).active === "active" && reachedCount() > 0, 180);
     s = sample(c);
-    const sessions = inside(c, "root", "for id in $(loginctl list-sessions --no-legend | awk '{ print $1 }'); do loginctl show-session $id -p Class --value; done | grep -c '^user$' || true").out.trim();
+    // A query that fails is not zero sessions: it reads "query-failed", which no pass accepts.
+    const sessions = inside(
+      c,
+      "root",
+      "q=$(loginctl list-sessions --no-legend 2>&1) || { echo query-failed; exit 0; }; n=0; for id in $(echo \"$q\" | awk '{ print $1 }'); do k=$(loginctl show-session $id -p Class --value 2>&1) || { echo query-failed; exit 0; }; [ \"$k\" = user ] && n=$((n+1)); done; echo $n",
+    ).out.trim();
     const initStart = inside(c, "root", "awk '{ print $22 }' /proc/1/stat").out.trim();
     fact(obs, "boot-without-login", connected && sessions === "0" && initStart !== initStartBefore && s.runs === "package" && s.pid !== before.pid && Number(s.sandboxed) > 0 && /user manager: active/.test(back.out) && /linger: yes/.test(back.out), {
       reachedBeforeBoot: reachedBefore, reachedAfterBoot: reachedCount(), sessions, pidBefore: before.pid, initStart, initStartBefore, boot: back.out.trim(), ...pick(s),
@@ -492,17 +535,39 @@ async function execute(o: Run): Promise<Observation[]> {
     const publish = (n: 1 | 2 | 3, mutate?: (file: string) => void) => {
       const version = RELEASES[n - 1]?.version ?? "";
       const to = join(originRoot, "releases", `v${version}`);
-      rmSync(to, { recursive: true, force: true });
-      mkdirSync(dirname(to), { recursive: true });
-      cpSync(dirOf(n), to, { recursive: true });
-      // The copy the origin serves passes the same gate as the one that was checked, before anything alters it.
-      const served = verifyRelease({ ...verifyFor(n, to), allowStandIn: false, linkOnly: false });
-      if (!served.ok) throw new Error(`the served copy of release ${n} fails the gate: ${served.failures.map((f) => f.code).join(",")}`);
-      mutate?.(join(to, nameOf(n)));
+      // The release is copied to a private folder and checked there, by its own record and files, and that same folder
+      // is moved into the served tree: the served bytes are the checked bytes. Only the negative controls alter a
+      // checked copy, and they say so by passing `mutate`.
+      const candidate = join(o.work, "candidates", `${o.distro}-${runId}-${version}`);
+      rmSync(candidate, { recursive: true, force: true });
+      mkdirSync(dirname(candidate), { recursive: true });
+      try {
+        cpSync(dirOf(n), candidate, { recursive: true });
+        const served = verifyRelease({ ...verifyFor(n, candidate, readRecord(join(candidate, "release.json"))), allowStandIn: false, linkOnly: false });
+        if (!served.ok) throw new Error(`the copy to publish for release ${n} fails the gate: ${served.failures.map((f) => f.code).join(",")}`);
+        mutate?.(join(candidate, nameOf(n)));
+        rmSync(to, { recursive: true, force: true });
+        mkdirSync(dirname(to), { recursive: true });
+        renameSync(candidate, to);
+      } finally {
+        rmSync(candidate, { recursive: true, force: true });
+      }
     };
     const update = (n: 1 | 2 | 3) => inside(c, "root", `${updater} alpha ${RELEASES[n - 1]?.version}`);
     const none = update(2);
     fact(obs, "update-unpublished-refused", none.code === 6 && isInstalled(1, sample(c)), { exit: none.code, said: none.out.trim().split("\n").pop() });
+
+    // A release published only on the official origin is never read by the fork build's updater.
+    const hits = (name: string) => podman(["logs", name]).out.split("\n").filter((l) => /"GET \/releases/.test(l)).length;
+    const officialDir = join(officialRoot, "releases", `v${RELEASES[1].version}`);
+    mkdirSync(dirname(officialDir), { recursive: true });
+    cpSync(dirOf(2), officialDir, { recursive: true });
+    const officialHitsBefore = hits(officialOrigin);
+    const offOrigin = update(2);
+    fact(obs, "fork-updater-ignores-official-only-release", offOrigin.code === 6 && isInstalled(1, sample(c)) && hits(officialOrigin) === officialHitsBefore, {
+      exit: offOrigin.code, officialRequests: hits(officialOrigin) - officialHitsBefore, ...pick(sample(c)),
+    });
+    rmSync(officialDir, { recursive: true, force: true });
 
     // The release is published only after the gate has accepted it; a refusal stops the run here.
     gateFor(2);
@@ -549,19 +614,46 @@ async function execute(o: Run): Promise<Observation[]> {
       brokenFor && took3.code === 0 && s.active === "active" && s.runs === "package" && Number(s.sandboxed) > 0 && isInstalled(3, s),
       { gate: true, brokenFor, journaledBeforeRollback, journaledAfter: journaledFailures(), whileBroken: broken, exit: took3.code, version: installedVersion(), ...pick(s) },
     );
+
+    // The official-origin build replaces the fork's by a package-manager downgrade and is offered the fork's release 2,
+    // which only the fork origin holds: its updater reads the official name only and takes nothing from the fork.
+    inside(c, "root", "mkdir -p /var/tmp/inf4-pkg && chmod 755 /var/tmp/inf4-pkg");
+    podman(["cp", officialFile, `${c}:/var/tmp/inf4-pkg/official.${kindOf}`]);
+    inside(c, "root", `chmod 644 /var/tmp/inf4-pkg/official.${kindOf}`);
+    const downgrade = inside(c, "root", kindOf === "deb" ? "apt-get install -y --allow-downgrades /var/tmp/inf4-pkg/official.deb" : "rpm -U --oldpackage /var/tmp/inf4-pkg/official.rpm");
+    const readOfficial = parseUpdater(inside(c, "root", "cat /opt/infinitary/resources/updater/infinitary-update").out);
+    const forkHitsBefore = hits(originName);
+    const officialBefore = hits(officialOrigin);
+    const crossed = inside(c, "root", `${updater} alpha ${RELEASES[1].version}`);
+    fact(
+      obs,
+      "official-updater-ignores-fork-release",
+      downgrade.code === 0 && readOfficial?.downloadBase === OFFICIAL_BASE && installedVersion().includes(OFFICIAL_RELEASE.version) && crossed.code === 6 && hits(originName) === forkHitsBefore && hits(officialOrigin) > officialBefore,
+      { downgradeExit: downgrade.code, reads: readOfficial, exit: crossed.code, version: installedVersion(), forkRequests: hits(originName) - forkHitsBefore, officialRequests: hits(officialOrigin) - officialBefore },
+    );
   } finally {
-    // Only what this run made is removed, by its id, and a failure to save the logs never skips the removal.
+    // Only what carries this run's id is removed, whether or not it started, and a removal that fails is reported.
+    const removals: string[] = [];
     try {
-      if (made.length === 2) {
-        writeFileSync(join(o.evidence, `container-${o.distro}.log`), podman(["logs", made[1] as string]).out.slice(-200000));
-        inside(made[1] as string, "root", "journalctl --no-pager -o short-iso 2>&1 | tail -n 30000 > /var/tmp/journal.txt");
-        podman(["cp", `${made[1]}:/var/tmp/journal.txt`, join(o.evidence, `journal-${o.distro}.txt`)]);
+      if (podman(["container", "exists", c]).code === 0) {
+        writeFileSync(join(o.evidence, `container-${o.distro}.log`), podman(["logs", c]).out.slice(-200000));
+        inside(c, "root", "journalctl --no-pager -o short-iso 2>&1 | tail -n 30000 > /var/tmp/journal.txt");
+        podman(["cp", `${c}:/var/tmp/journal.txt`, join(o.evidence, `journal-${o.distro}.txt`)]);
       }
     } finally {
-      for (const id of made.reverse()) if (id) podman(["rm", "-f", id]);
-      if (madeNetwork) podman(["network", "rm", network]);
+      for (const id of podman(["ps", "-aq", "--filter", `label=inf4.owner=${runId}`]).out.split(/\s+/).filter(Boolean)) {
+        const r = podman(["rm", "-f", id]);
+        if (r.code !== 0) removals.push(`container ${id}: ${r.out.trim()}`);
+      }
+      if (podman(["network", "exists", network]).code === 0) {
+        const r = podman(["network", "rm", network]);
+        if (r.code !== 0) removals.push(`network ${network}: ${r.out.trim()}`);
+      }
       rmSync(originRoot, { recursive: true, force: true });
+      rmSync(officialRoot, { recursive: true, force: true });
+      rmSync(tls, { recursive: true, force: true });
       rmSync(staged, { recursive: true, force: true });
+      if (removals.length > 0) fact(obs, "cleanup", false, { removals });
     }
   }
   return obs;
@@ -581,40 +673,47 @@ async function main(argv: string[]): Promise<number> {
     requireLocalRootless();
     const approved = JSON.parse(readFileSync(join(work, "approved.json"), "utf8")) as ApprovedPair[];
     const only = f.get("release")?.[0];
-    for (const r of RELEASES) {
-      if (only && String(r.id) !== only) continue;
+    const official = f.get("official")?.[0] === "true";
+    for (const r of official ? [OFFICIAL_RELEASE] : RELEASES) {
+      if (!official && only && String(r.id) !== only) continue;
       const clean = join(work, "clean", r.tree);
-      const source = trustedTree(clean, approved);
-      const pair = approved.find((p) => p.source === source) as ApprovedPair;
+      const pair = slotPair(clean, r.tree, approved);
+      const source = pair.source;
       const out = join(work, "pkg", r.version);
-      if (existsSync(out)) throw new Error(`${out} exists; a build never writes into an earlier result`);
+      // Creating the folder is the claim: it fails if another build or an earlier result holds it.
+      mkdirSync(dirname(out), { recursive: true });
+      mkdirSync(out);
       const tree = join(work, "builds", `${r.version}-${randomBytes(3).toString("hex")}`);
       mkdirSync(dirname(tree), { recursive: true });
       // The build gets a checkout with Git metadata of its own. It reads the shared history through an alternate object
       // store mounted read-only, so nothing the container runs can write to the repository the checkouts share.
       const guard = execFileSync("git", ["rev-parse", "--git-common-dir"], { cwd: clean, encoding: "utf8" }).trim();
       const objects = join(resolve(clean, guard), "objects");
-      execFileSync("git", ["clone", "--quiet", "--shared", "--no-checkout", clean, tree], { stdio: "pipe" });
-      execFileSync("git", ["checkout", "--quiet", "--detach", source], { cwd: tree, stdio: "pipe" });
-      writeFileSync(join(tree, "packaging/release-source.json"), overlayOf(tree, source));
-      mkdirSync(out, { recursive: true });
-      mkdirSync(join(work, "cache"), { recursive: true });
-      const built = spawnSync(
-        "podman",
-        [
-          "run", "--rm", "--label", "inf4.owner=build", "-e", "CI=1",
-          "-v", `${tree}:/src`, "-v", `${objects}:${objects}:ro`, "-v", `${join(work, "cache")}:/cache`, "-v", `${out}:/out`,
-          "-v", `${join(HERE, "native", "build.sh")}:/build.sh:ro`, "localhost/inf4-build:1", "bash", "/build.sh", r.version,
-        ],
-        { stdio: "inherit" },
-      );
-      if (built.status !== 0) {
+      // The checkout is disposable, and a build that fails leaves no half-made result for another build to trust.
+      try {
+        execFileSync("git", ["clone", "--quiet", "--shared", "--no-checkout", clean, tree], { stdio: "pipe" });
+        execFileSync("git", ["checkout", "--quiet", "--detach", source], { cwd: tree, stdio: "pipe" });
+        if (!official) writeFileSync(join(tree, "packaging/release-source.json"), overlayOf(tree, source));
+        mkdirSync(join(work, "cache"), { recursive: true });
+        const built = spawnSync(
+          "podman",
+          [
+            "run", "--rm", "--label", "inf4.owner=build", "-e", "CI=1",
+            "-v", `${tree}:/src`, "-v", `${objects}:${objects}:ro`, "-v", `${join(work, "cache")}:/cache`, "-v", `${out}:/out`,
+            "-v", `${join(HERE, "native", "build.sh")}:/build.sh:ro`, "localhost/inf4-build:1", "bash", "/build.sh", r.version,
+          ],
+          { stdio: "inherit" },
+        );
+        if (built.status !== 0) throw new Error(`the build of ${r.version} failed`);
+        const receipt = makeReceipt(tree, out, r.version, pair.upstream, await loadEndings(clean), official);
+        writeFileSync(join(out, BUILD_RECEIPT_FILE), `${JSON.stringify(receipt, null, 2)}\n`);
+        console.log(r.version, receipt.sourceSha);
+      } catch (error) {
         rmSync(out, { recursive: true, force: true });
-        throw new Error(`the build of ${r.version} failed`);
+        throw error;
+      } finally {
+        rmSync(tree, { recursive: true, force: true });
       }
-      const receipt = makeReceipt(tree, out, r.version, pair.upstream, await loadEndings(clean));
-      writeFileSync(join(out, BUILD_RECEIPT_FILE), `${JSON.stringify(receipt, null, 2)}\n`);
-      console.log(r.version, receipt.sourceSha);
     }
     return 0;
   }
@@ -622,8 +721,8 @@ async function main(argv: string[]): Promise<number> {
     const approved = JSON.parse(readFileSync(join(work, "approved.json"), "utf8")) as ApprovedPair[];
     for (const r of RELEASES) {
       const tree = join(work, "clean", r.tree);
-      const source = trustedTree(tree, approved);
-      const pair = approved.find((p) => p.source === source) as ApprovedPair;
+      const pair = slotPair(tree, r.tree, approved);
+      const source = pair.source;
       const dir = join(work, "pkg", r.version);
       const endings = await loadEndings(tree);
       // The packages must be those of a build of the approved source and base whose only change is the fork origin.
@@ -640,6 +739,8 @@ async function main(argv: string[]): Promise<number> {
       ];
       if (built.includes(false)) throw new Error(`${r.version}: the build receipt does not bind these packages to the approved source, base and origin overlay (${built.join(",")})`);
       const e = buildEvidence(dir, r.version, pair.source, pair.upstream, endings);
+      // The rows written are the ones the build receipt names, whatever the files held when they were checked above.
+      for (const a of e.artifacts) if (receipt.packages[a.name] !== a.sha256) throw new Error(`${r.version}: ${a.name} changed after the build receipt`);
       const text = `${JSON.stringify(e, null, 2)}\n`;
       writeFileSync(join(dir, BUILD_EVIDENCE_FILE), text);
       writeFileSync(join(dir, "build-evidence.sha256"), `${createHash("sha256").update(text).digest("hex")}\n`);
@@ -658,8 +759,8 @@ async function main(argv: string[]): Promise<number> {
     const out = join(work, "staged");
     for (const r of RELEASES) {
       const tree = join(work, "clean", r.tree);
-      const source = trustedTree(tree, approved);
-      const pair = approved.find((p) => p.source === source) as ApprovedPair;
+      const pair = slotPair(tree, r.tree, approved);
+      const source = pair.source;
       const dir = join(work, "pkg", r.version);
       const endings = await loadEndings(tree);
       const args = [

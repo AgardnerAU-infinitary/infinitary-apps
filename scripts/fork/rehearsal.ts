@@ -222,14 +222,15 @@ export function decodeEvidence(text: string | null): BuildEvidence | null {
   return ok && new Set(e.artifacts.map((a) => a.name)).size === e.artifacts.length ? e : null;
 }
 /** What a listed Linux package's own updater reads when it is not the release's version and origin, or null. */
-const packagedMismatch = (e: BuildEvidence, a: Target & { name: string; sha256: string }, version: string, downloadBase: string): string | null => {
-  const listed = listedRow(e, a);
+const rowMismatch = (listed: BuildEvidence["artifacts"][number] | undefined, name: string, version: string, downloadBase: string): string | null => {
   if (!listed || listed.platform !== "linux") return null;
   const read = listed.packaged;
   return read && read.version === version && read.downloadBase === downloadBase
     ? null
-    : `${a.name}: its own updater reads ${read?.downloadBase} for ${read?.version}, not the release's origin and version`;
+    : `${name}: its own updater reads ${read?.downloadBase} for ${read?.version}, not the release's origin and version`;
 };
+const packagedMismatch = (e: BuildEvidence, a: Target & { name: string; sha256: string }, version: string, downloadBase: string): string | null =>
+  rowMismatch(listedRow(e, a), a.name, version, downloadBase);
 /** The one evidence row for exactly this file, digest and target: the row both the listing and the origin check read. */
 const listedRow = (e: BuildEvidence, a: Target & { name: string; sha256: string }) =>
   e.artifacts.find((x) => x.name === a.name && x.sha256 === a.sha256 && x.platform === a.platform && x.arch === a.arch && x.kind === a.kind);
@@ -569,10 +570,11 @@ export function stageRelease(input: StageInput): { signed: SignedRecord; dir: st
       throw new Error(`${a.name} is not the name that release gives that package`);
     if (regularSize(a.path) === null) throw new Error(`${a.path} is not a file`);
     if (!a.standIn) {
-      const listed = evidence !== null && listsArtifact(evidence, { ...a, sha256: sha256Of(a.path) });
-      if (!evidence || evidence.sourceSha !== input.sourceSha || evidence.upstreamSha !== input.upstreamSha || !listed)
+      // One digest and one evidence row for this file serve both the listing and the origin check.
+      const row = evidence ? listedRow(evidence, { ...a, sha256: sha256Of(a.path) }) : undefined;
+      if (!evidence || evidence.sourceSha !== input.sourceSha || evidence.upstreamSha !== input.upstreamSha || !row)
         throw new Error(`${a.name} has no build evidence on the approved source and base that lists its digest and target`);
-      const mismatch = packagedMismatch(evidence, { ...a, sha256: sha256Of(a.path) }, input.version, input.downloadBase);
+      const mismatch = rowMismatch(row, a.name, input.version, input.downloadBase);
       if (mismatch) throw new Error(`the packaged updater reads another origin or version: ${mismatch}`);
     }
   }
@@ -589,9 +591,9 @@ export function stageRelease(input: StageInput): { signed: SignedRecord; dir: st
       copyFileSync(a.path, staged);
       // The digest is of the staged copy, so the record, the sidecar and the bytes served cannot differ.
       const sha256 = sha256Of(staged);
-      if (!a.standIn && !(evidence && listsArtifact(evidence, { ...a, sha256 })))
-        throw new Error(`${a.name}: the staged copy is not the package the build result lists`);
-      const stagedMismatch = !a.standIn && evidence ? packagedMismatch(evidence, { ...a, sha256 }, input.version, input.downloadBase) : null;
+      const stagedRow = !a.standIn && evidence ? listedRow(evidence, { ...a, sha256 }) : undefined;
+      if (!a.standIn && !stagedRow) throw new Error(`${a.name}: the staged copy is not the package the build result lists`);
+      const stagedMismatch = stagedRow ? rowMismatch(stagedRow, a.name, input.version, input.downloadBase) : null;
       if (stagedMismatch) throw new Error(`the packaged updater reads another origin or version: ${stagedMismatch}`);
       writeFileSync(join(dir, `${a.name}.sha256`), `${sha256}  ${a.name}\n`, { flag: "wx" });
       return {
