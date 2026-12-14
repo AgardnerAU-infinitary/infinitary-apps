@@ -1088,7 +1088,26 @@ describe("a clean checkout", () => {
       expect(refs).toEqual(["refs/fork/own/own"]);
       expect(replayCommits(clean, register.patches[0] as Patch)).toEqual([own]);
       const pinned = register.patches[0] as Patch;
-      const elsewhere = { ...register, patches: [{ ...pinned, head: w.a.head as string }] };
+      // Both stale pins are already in the clean checkout under refs of their own, so only the ancestry guard can
+      // refuse them, not a missing object.
+      sh("checkout", "-q", "-b", "other", w.upstream);
+      writeFileSync(join(fork, "other.txt"), "other\n");
+      sh("add", "other.txt");
+      sh("commit", "-q", "-m", "fix: not on the fork branch");
+      const other = sh("rev-parse", "HEAD");
+      execFileSync(
+        "git",
+        [
+          "fetch",
+          "-q",
+          "--no-tags",
+          fork,
+          "+refs/heads/other:refs/test/other",
+          `+${w.b.head}:refs/test/side`,
+        ],
+        { cwd: clean, stdio: "pipe" },
+      );
+      const elsewhere = { ...register, patches: [{ ...pinned, head: other }] };
       expect(() =>
         retrievePatchRefs({ repo: clean, register: elsewhere, forkUrl: fork, upstreamUrl: repo }),
       ).toThrow(/does not hold its pinned head/);

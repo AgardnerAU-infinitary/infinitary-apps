@@ -66,7 +66,7 @@ Any other movement reads as `lagging`, and the candidate is rebuilt on the new t
 A commit is adopted when it is an ancestor of upstream or `git cherry` finds a commit with the same patch.
 `merged` and `equivalent` mean every commit is adopted, `partial` leaves the rest as the residual in series order, and `retain` means none is.
 A squashed or heavily rewritten adoption has no match and reads as `retain`, for its owner to settle by hand.
-A patch whose behaviour test is a package check rather than a vitest file, such as `fork-fedora-upgrade-command`'s `scripts/check-linux-package.sh`, leaves the candidate only when `handoff` accepts a passing bound run of that check; no such run exists yet, so `handoff` refuses to omit it, and labelling it `upstreamed` by hand overrides nothing.
+A patch whose behaviour test is a package check rather than a vitest file, such as `fork-fedora-upgrade-command`'s `scripts/check-linux-package.sh`, stays in every candidate until the gate can bind package proof: `behaviour` writes only vitest proof and `handoff` omits a patch only with a bound pass of every registered test file, so `handoff` refuses to omit it, and labelling it `upstreamed` by hand overrides nothing.
 `build` omits an `upstreamed` patch only when the removal proof clears it.
 `behaviour` then runs its tests in a clean checkout of a verified candidate that does not carry it, and writes a run bound to the candidate source, the upstream SHA, the patch and the test files.
 `behaviour` runs every registered test file and keeps the files vitest reports as passed that ran at least one case and failed none; a file whose cases were all skipped is not a pass.
