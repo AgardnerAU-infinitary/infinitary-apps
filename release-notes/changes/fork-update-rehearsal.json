@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-update-rehearsal",
+      "reason": "Fork-only tooling that stages and checks signed test releases and drives the package updater against the fork's origin; it ships in no app build and changes nothing a person sees."
+    }
+  ]
+}
