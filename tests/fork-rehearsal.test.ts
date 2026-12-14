@@ -825,6 +825,53 @@ describe("a release record the fork rejects", () => {
     expect(codes(verdict)).toContain("build-unbound");
   });
 
+  it("refuses a digest wrapped in an array or object instead of coercing it to a string", () => {
+    const real = realInput(sourceOne, "0.9.0-alpha.1", 1, null);
+    const { signed, dir } = stageRelease({ ...real, out: join(root, "out-wrapped") });
+    const wrap = (v: string) => [v] as unknown as string;
+    const art = only(signed.record.artifacts);
+    const unsigned = (record: object) => ({ ...signed, record }) as unknown as SignedRecord;
+    for (const record of [
+      { ...signed.record, sourceSha: wrap(sourceOne) },
+      { ...signed.record, upstreamSha: wrap(upstream) },
+      {
+        ...signed.record,
+        artifacts: [{ ...art, build: { ...art.build, sourceSha: wrap(sourceOne) } }],
+      },
+      {
+        ...signed.record,
+        artifacts: [{ ...art, build: { ...art.build, evidenceDigest: wrap(art.sha256) } }],
+      },
+      {
+        ...signed.record,
+        previousGood: { releaseId: 1, version: "0.9.0-alpha.0", recordDigest: wrap(art.sha256) },
+      },
+    ])
+      expect(codes(check(unsigned(record)))).toEqual(["malformed"]);
+    // The same through the build evidence file the release carries.
+    const evidence: BuildEvidence = JSON.parse(
+      readFileSync(join(dir, BUILD_EVIDENCE_FILE), "utf8"),
+    );
+    for (const bad of [
+      { ...evidence, sourceSha: wrap(sourceOne) },
+      { ...evidence, artifacts: [{ ...only(evidence.artifacts), sha256: wrap(art.sha256) }] },
+    ]) {
+      const text = JSON.stringify(bad);
+      writeFileSync(join(dir, BUILD_EVIDENCE_FILE), text);
+      const digest = createHash("sha256").update(text).digest("hex");
+      const pinned = resign({
+        ...signed.record,
+        artifacts: signed.record.artifacts.map((a) => ({
+          ...a,
+          build: a.build && { ...a.build, evidenceDigest: digest },
+        })),
+      });
+      const verdict = check(pinned, { artifactDir: dir, allowStandIn: false });
+      expect(codes(verdict)).toContain("build-unbound");
+      expect(verdict.failures.some((f) => /cannot be read/.test(f.detail))).toBe(true);
+    }
+  });
+
   it("reads an absent, unreadable or null record as a refusal, never as an omitted one", () => {
     const one = first();
     const file = join(root, "installed.json");

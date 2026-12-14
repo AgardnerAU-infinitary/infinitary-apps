@@ -94,6 +94,9 @@ function hostOf(origin: string): string | null {
     return null;
   }
 }
+/** A JSON value is a hex digest only when it is a string of the right length; nothing is coerced to one. */
+const isSha = (v: unknown): v is string => typeof v === "string" && SHA.test(v);
+const isSha256 = (v: unknown): v is string => typeof v === "string" && SHA256.test(v);
 const ASSET_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 /**
@@ -200,10 +203,10 @@ export function decodeEvidence(text: string | null): BuildEvidence | null {
     return null;
   }
   const e = value as BuildEvidence | null;
-  if (!e || typeof e !== "object" || !SHA.test(String(e.sourceSha)) || !SHA.test(String(e.upstreamSha))) return null;
+  if (!e || typeof e !== "object" || !isSha(e.sourceSha) || !isSha(e.upstreamSha)) return null;
   if (!Array.isArray(e.artifacts)) return null;
   const ok = e.artifacts.every(
-    (a) => !!a && typeof a === "object" && supported(a) && typeof a.name === "string" && SHA256.test(String(a.sha256)),
+    (a) => !!a && typeof a === "object" && supported(a) && typeof a.name === "string" && isSha256(a.sha256),
   );
   return ok ? e : null;
 }
@@ -294,7 +297,7 @@ const isArtifact = (a: unknown): a is Artifact => {
     (x.build === undefined ||
       (typeof x.build === "object" &&
         x.build !== null &&
-        SHA.test(String(x.build.sourceSha)) && SHA.test(String(x.build.upstreamSha)) && SHA256.test(String(x.build.evidenceDigest))))
+        isSha(x.build.sourceSha) && isSha(x.build.upstreamSha) && isSha256(x.build.evidenceDigest)))
   );
 };
 
@@ -307,14 +310,14 @@ export function malformed(signed: unknown): string | null {
   if (r.schema !== 1) return "schema";
   if (!Number.isInteger(r.releaseId) || r.releaseId < 1) return "release id";
   if (typeof r.version !== "string") return "version";
-  if (!SHA.test(String(r.sourceSha)) || !SHA.test(String(r.upstreamSha))) return "source or upstream sha";
+  if (!isSha(r.sourceSha) || !isSha(r.upstreamSha)) return "source or upstream sha";
   if (typeof r.downloadBase !== "string" || hostOf(r.downloadBase) === null) return "download base";
   if (!Array.isArray(r.artifacts) || r.artifacts.length === 0 || !r.artifacts.every(isArtifact)) return "artifacts";
   if (new Set(r.artifacts.map((a) => a.name)).size !== r.artifacts.length) return "duplicate artifact names";
   const p = r.previousGood;
   if (
     p !== null &&
-    (!p || !Number.isInteger(p.releaseId) || typeof p.version !== "string" || !SHA256.test(String(p.recordDigest)))
+    (!p || !Number.isInteger(p.releaseId) || typeof p.version !== "string" || !isSha256(p.recordDigest))
   )
     return "previous good";
   return null;
