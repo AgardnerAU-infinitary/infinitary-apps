@@ -66,28 +66,32 @@ Its last good link names the release that was independently verified as good, ne
 `scripts/fork/native.ts` runs real packages in disposable systemd containers on a Linux computer with rootless podman.
 The Linux part of the handoff below comes from it; it is not the whole rehearsal.
 Before it loads any checkout's code or opens a container runtime, it checks that every checkout is an approved source, and `podman info` must report a local rootless runtime.
-Every container and network a run makes carries a label with a run id of its own; the cleanup finds them by that label, so a container created but never started goes too, reports any removal that fails and removes the run's served folders, certificate and release copy.
+Every container and network a run makes carries a label with a run id of its own; the cleanup finds them by that label, so a container created but never started goes too, reports any listing, copy or removal that fails, never touches Podman when the local rootless check did not pass, and removes the one folder the run claimed for its served folders, certificate and copies.
 A run prints its run id first.
 A run killed before its cleanup leaves its labelled resources behind; remove that run's with `podman rm -f $(podman ps -aq --filter label=inf4.owner=<run id>)` and `podman network rm inf4-net-<run id>`, never the label alone, which would take another rehearsal's.
 It runs on x64 only (`--chips x64` on `verify` and `probe`; an unknown chip is refused, so a gate never selects zero packages); arm64 packages are not built or installed there.
 
 The work folder holds: `approved.json` (the approved `source`/`upstream` pairs), `fork-default.txt` (the fork default branch tip), `clean/s1` and `clean/s2` (clean checkouts of the first and second release's source), `node/` (a Node install the guest uses), `src/r1` (a checkout with its dependencies installed, from which the guest runs the stand-in home), and `tls/`, `keys/`, `staged/` and `pkg/`, which the commands make.
-The images are `localhost/inf4-ubuntu:1` and `localhost/inf4-fedora:1` (built from `scripts/fork/native/Containerfile.*`, which add systemd, `sudo` and a user `worker`) and `localhost/inf4-build:1` (built from `scripts/fork/native/Containerfile.build`: the Node, Go and pnpm image the build runs in, with a package cache folder `cache/`).
+The images are `localhost/inf4-ubuntu:1` and `localhost/inf4-fedora:1` (built from `scripts/fork/native/Containerfile.*`, which add systemd, `sudo` and a user `worker`) and `localhost/inf4-<distro>-ready:1` (made by `prepare`, below) and `localhost/inf4-build:1` (built from `scripts/fork/native/Containerfile.build`: the Node, Go and pnpm image the build runs in, with a package cache folder `cache/`).
 The commands run in this order:
 
 1. `build` makes a fresh checkout of each release's approved source, with Git metadata of its own that reads the shared history through a read-only object store (nothing the container runs can write to the repository the checkouts share), writes the exact fork-origin overlay into `packaging/release-source.json` and builds the x64 `.deb` and `.rpm` in the build image (`scripts/fork/native/build.sh`) into a fresh `pkg/<version>/`.
    It refuses an existing folder.
    It then writes a receipt of that build: the commit, the base, the overlay's digest, which must be the only tracked change, and each package's digest.
    Release 3 is release 1's source built again under a higher version.
+   `build --official true` builds release 1's source twice with its own origin and no overlay: version 0.8.18-alpha.900, which the guest later installs, and 0.8.18-alpha.905, higher than every fork release, which only the official name serves.
+   Each takes `--release 0` or `--release 4`.
 2. `evidence` checks each receipt against the approved pair and the files, reads each package's own updater, the `.deb` directly and the `.rpm` through `rpm2cpio` in the Fedora image, and writes the build evidence with each package's reading beside its digest.
    Staging and `verify` compare each Linux package's own reading, on the one evidence row of that file, digest and target, with the release's version and origin; build evidence naming one file twice is refused.
    The Mac archive carries no such reading.
 3. `stage` signs and stages the three releases.
+   `prepare --distro ubuntu|fedora` makes each distribution's offline guest image `localhost/inf4-<distro>-ready:1`: the base image with `git` and Xvfb installed and the package's dependencies, weak ones too, downloaded into the package manager's cache but not installed (and Infinitary itself not installed).
+   The rehearsal guests have no route out, so the run installs and downgrades from that cache and never refreshes a package index.
 4. `run --distro ubuntu|fedora` first copies the staged releases once, and the gate, the installer and the origin all read that copy; the copy the origin serves passes the gate again before anything alters it.
    It serves the releases from a fresh folder at the fork origin's name, and the official-origin package of release 1's source (checked once against its build receipt for the approved source and base, then copied and used from one private copy) from a second fresh folder at the official name, each in its own disposable container on a per-run internal network that has no route out.
    Both servers use one certificate for the two names, made for the run and removed with it; the guest adds that CA to its own trust store alongside the distribution's.
    A run's folders are claimed exclusively and an existing one stops the run.
-   Before either updater runs, the guest must read each name's own marker from its own server and fail to reach a public address.
+   Before either updater runs, the guest must read each name's own marker from its own server, be attached to this run's internal network alone, and have no default route; nothing outside is contacted to prove it.
 
 The stand-in home runs in the guest as a system unit, so it is up at every boot; the package's own program joins it and the user's service is read through the user manager.
 Release 1 goes through `installVerified` and the real root installer; the run stops before it unless the guest has no install.
@@ -106,8 +110,8 @@ It checks, in this order:
 It writes `native-<distro>.json` and the container journal as evidence.
 Only the Linux part of the handoff comes from it.
 The run also shows the cross-refusal natively, in both directions, from the origins' request logs (a log that cannot be read fails the run).
-The fork build's updater is asked for the official-origin build's release (`build --official true`, version 0.8.18-alpha.900, no overlay), whose real package and checksum line only the official name serves: it exits 6, the fork origin logs a 404 for it and the official server logs no request.
-The official-origin build is then installed by a package-manager downgrade, and the package manager's version and the installed updater's own origin and version are read before and after the refusal; asked for the fork's newest release, which only the fork origin serves, it exits 6, the official server logs a 404 and the fork server logs no request.
+The fork build's updater is asked for the official-origin build's release (`build --official true`, version 0.8.18-alpha.905, higher than the installed release 1 and than every fork release, no overlay), whose real package and checksum line only the official name serves: it exits 6, the fork origin logs a 404 for it and the official server logs no request.
+The official-origin build (version 0.8.18-alpha.900) is then installed by a package-manager downgrade, and the package manager's version and the installed updater's own origin and version are read before and after the refusal; asked for the fork's newest release (higher than 900), which only the fork origin serves, it exits 6, the official server logs a 404 and the fork server logs no request.
 The only names reachable from the guest are the two disposable servers.
 Mac and mixed-version results remain with the parent rehearsal.
 

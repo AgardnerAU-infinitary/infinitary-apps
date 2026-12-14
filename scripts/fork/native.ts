@@ -5,6 +5,7 @@
  *   build     builds each release from a fresh checkout of its approved source and records a receipt of that build
  *   evidence  checks that receipt, then writes each release's build-result file from the packages and prints its digest
  *   stage     keygen, then `rehearsal.ts stage` for the three releases (first, second, forward recovery)
+ *   prepare   makes each distribution's offline guest image: the package's dependencies, none of Infinitary
  *   run       drives one distribution's container through the scenarios and writes what it saw as JSON
  *
  * Every container, network and file this makes starts with `inf4-`. It never lists, enters or changes a container
@@ -12,7 +13,7 @@
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { closeSync, cpSync, existsSync, fstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmSync, writeFileSync, writeSync } from "node:fs";
+import { closeSync, cpSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, renameSync, rmSync, writeFileSync, writeSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -39,6 +40,9 @@ export const ORIGIN = `https://${ORIGIN_HOST}/`;
 export const OFFICIAL_HOST = new URL(OFFICIAL_BASE).host;
 /** The official-origin build of release 1's source, lower than every fork release, installed last to show it ignores the fork's. */
 export const OFFICIAL_RELEASE = { id: 0, version: "0.8.18-alpha.900", tree: "s1" } as const;
+/** The official-origin build the fork build's updater is offered: higher than every fork release, so the updater would take it if it read the official origin. */
+export const OFFICIAL_OFFER = { id: 4, version: "0.8.18-alpha.905", tree: "s1" } as const;
+export const OFFICIAL_RELEASES = [OFFICIAL_RELEASE, OFFICIAL_OFFER] as const;
 const BUILD_RECEIPT_FILE = "build-receipt.json";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REHEARSAL = join(HERE, "rehearsal.ts");
@@ -137,6 +141,15 @@ export function snapshotMismatch(rec: (n: 1 | 2 | 3) => SignedRecord, slots: App
     if (signed.version !== RELEASES[n - 1]?.version || signed.releaseId !== RELEASES[n - 1]?.id) return `staged release ${n} is not release ${RELEASES[n - 1]?.id} at ${RELEASES[n - 1]?.version}`;
   }
   return null;
+}
+
+/** Takes the run's one copy of the staged releases, then checks that each record in that copy is its slot's release. */
+export function snapshotRun(source: string, staged: string, slots: ApprovedPair[]): void {
+  claim(staged);
+  cpSync(source, staged, { recursive: true });
+  const rec = (n: 1 | 2 | 3): SignedRecord => readRecord(join(staged, "releases", `v${RELEASES[n - 1]?.version}`, "release.json"));
+  const unbound = snapshotMismatch(rec, slots);
+  if (unbound) throw new Error(unbound);
 }
 
 /** What the build of one release says it built, from the build itself. `evidence` checks it again. */
@@ -259,20 +272,23 @@ async function execute(o: Run): Promise<Observation[]> {
   // Every container, the network and the served folder of this run carry this run's own id; the cleanup removes
   // those and nothing else, and no earlier run's release is ever served.
   const runId = randomBytes(4).toString("hex");
-  const originRoot = join(o.work, "origins", `${o.distro}-${runId}`);
-  const officialRoot = join(o.work, "origins", `${o.distro}-${runId}-official`);
+  // Everything the run writes lives in one folder it claims first; only a claimed folder is removed afterwards.
+  const runRoot = join(o.work, "runs", `${o.distro}-${runId}`);
+  const originRoot = join(runRoot, "origin");
+  const officialRoot = join(runRoot, "official-origin");
   // A certificate for both origin names, made for this run and removed with it.
-  const tls = join(o.work, `tls-${o.distro}-${runId}`);
+  const tls = join(runRoot, "tls");
   // The run reads every release from its own copy, taken once: what the gate checks, the installer installs and the
   // origin serves is that one copy, never the staged folder as it is later.
-  const staged = join(o.work, "snapshots", `${o.distro}-${runId}`);
+  const staged = join(runRoot, "staged");
   const c = `inf4-${o.distro}-${runId}`;
   const originName = `inf4-origin-${o.distro}-${runId}`;
   const officialOrigin = `inf4-official-${o.distro}-${runId}`;
   // The official-origin package this run offers and installs is one private copy, checked once against its build receipt.
-  const officialCopy = join(o.work, "snapshots", `${o.distro}-${runId}-official`);
-  const tamperedDir = join(o.work, "tampered", `${o.distro}-${runId}`);
+  const officialCopy = join(runRoot, "official-package");
+  const tamperedDir = join(runRoot, "tampered");
   const network = `inf4-net-${runId}`;
+  const readyImage = `localhost/inf4-${o.distro}-ready:1`;
   const owner = ["--label", `inf4.owner=${runId}`];
   const approved = JSON.parse(readFileSync(join(o.work, "approved.json"), "utf8")) as ApprovedPair[];
   const trusted = JSON.parse(readFileSync(join(keys, "fingerprint.json"), "utf8")).fingerprint as string;
@@ -284,34 +300,45 @@ async function execute(o: Run): Promise<Observation[]> {
   const target = { platform: "linux" as const, arch: "x64" as const, kind: kindOf };
   const endingsByRelease: Record<number, Awaited<ReturnType<typeof loadEndings>>> = {};
   let networkMade = false;
+  let runRootClaimed = false;
+  let runtimeChecked = false;
   console.log(`run ${runId}`);
   try {
   // The snapshot is taken first, under the cleanup below, and each of its records must be its slot's release before
   // any checkout's code is loaded or any container is made.
-  claim(staged);
-  cpSync(join(o.work, "staged"), staged, { recursive: true });
+  claim(runRoot);
+  runRootClaimed = true;
   const slots = [1, 2, 3].map((n) => slotPair(treeOf(n as 1 | 2 | 3), RELEASES[n - 1]?.tree ?? "", approved));
+  snapshotRun(join(o.work, "staged"), staged, slots);
   requireLocalRootless();
-  // Each staged release is the one its slot names: the signed record carries that slot's approved source and base.
-  const unbound = snapshotMismatch(rec, slots);
-  if (unbound) throw new Error(unbound);
+  runtimeChecked = true;
   for (const n of [1, 2, 3] as const) endingsByRelease[n] = await loadEndings(treeOf(n));
-  // The official-origin build is the one `build --official true` made of release 1's source, and its own updater says so.
-  const officialName = targetName(target, OFFICIAL_RELEASE.version, endingsByRelease[1] as never) as string;
-  const officialFile = join(o.work, "pkg", OFFICIAL_RELEASE.version, officialName);
-  // One private copy of the package is checked against the build receipt of release 1's approved source and base, and
-  // is the copy that is installed and served: the mutable build folder is not read again.
-  claim(officialCopy);
-  {
-    const receipt = JSON.parse(readFileSync(join(o.work, "pkg", OFFICIAL_RELEASE.version, BUILD_RECEIPT_FILE), "utf8")) as BuildReceipt;
-    cpSync(officialFile, join(officialCopy, officialName));
-    const digest = sha256Of(join(officialCopy, officialName));
-    if (receipt.version !== OFFICIAL_RELEASE.version || receipt.sourceSha !== slots[0]?.source || receipt.upstreamSha !== slots[0]?.upstream || receipt.packages[officialName] !== digest)
-      throw new Error("the official-origin package is not the build of release 1's approved source and base that its receipt names");
-    const read = packagedReading(join(officialCopy, officialName), kindOf);
-    if (read.downloadBase !== OFFICIAL_BASE || read.version !== OFFICIAL_RELEASE.version) throw new Error(`the official-origin package's updater reads ${read.downloadBase} for ${read.version}`);
-    writeFileSync(join(officialCopy, `${officialName}.sha256`), `${digest}  ${officialName}\n`);
-  }
+  // Each official-origin build is the one `build --official true` made of release 1's source, and its own updater says so.
+  // One private copy of each package is checked against its build receipt (source, base, the approved release-source file
+  // digest and the package digest) and is the copy that is installed or served: the build folder is not read again.
+  const approvedSourceFile = createHash("sha256")
+    .update(execFileSync("git", ["show", `${slots[0]?.source}:packaging/release-source.json`], { cwd: treeOf(1), encoding: "utf8" }))
+    .digest("hex");
+  const officialInput = (release: { version: string }, into: string) => {
+    const name = targetName(target, release.version, endingsByRelease[1] as never) as string;
+    const from = join(o.work, "pkg", release.version);
+    claim(into);
+    const receipt = JSON.parse(readFileSync(join(from, BUILD_RECEIPT_FILE), "utf8")) as BuildReceipt;
+    cpSync(join(from, name), join(into, name));
+    const digest = sha256Of(join(into, name));
+    if (
+      receipt.version !== release.version || receipt.sourceSha !== slots[0]?.source || receipt.upstreamSha !== slots[0]?.upstream ||
+      receipt.overlaySha256 !== approvedSourceFile || receipt.packages[name] !== digest
+    )
+      throw new Error(`the official-origin package ${release.version} is not the build of release 1's approved source and base that its receipt names`);
+    const read = packagedReading(join(into, name), kindOf);
+    if (read.downloadBase !== OFFICIAL_BASE || read.version !== release.version) throw new Error(`the official-origin package's updater reads ${read.downloadBase} for ${read.version}`);
+    writeFileSync(join(into, `${name}.sha256`), `${digest}  ${name}\n`);
+    return name;
+  };
+  const officialName = officialInput(OFFICIAL_RELEASE, officialCopy);
+  const offerCopy = join(runRoot, "official-offer");
+  officialInput(OFFICIAL_OFFER, offerCopy);
   const nameOf = (n: 1 | 2 | 3) => targetName(target, RELEASES[n - 1]?.version ?? "", endingsByRelease[n] as never) as string;
   const verifyFor = (n: 1 | 2 | 3, artifactDir = dirOf(n), signed: SignedRecord = rec(n)) => ({
     signed,
@@ -331,6 +358,7 @@ async function execute(o: Run): Promise<Observation[]> {
   // created but never started is removed too, and `podman rm -f $(podman ps -aq --filter label=inf4.owner=<run id>)` removes exactly this run's.
   // Every guest-facing server is on an internal network: no route leaves this computer, so a name that did not
   // resolve to its own disposable server could reach nothing, and the check below proves the route is closed.
+  if (podman(["image", "exists", readyImage]).code !== 0) throw new Error(`${readyImage} is missing: run \`prepare --distro ${o.distro}\` first`);
   claim(originRoot);
   claim(officialRoot);
   makeTls(tls);
@@ -353,7 +381,7 @@ async function execute(o: Run): Promise<Observation[]> {
     "run", "-d", ...owner, "--name", c, "--systemd=always", "--network", network, "--security-opt", "label=disable",
     "-v", `${tls}/ca.crt:/ca/ca.crt:ro`, "-v", `${join(o.work, "node")}:/opt/node:ro`,
     "-v", `${join(o.work, "src", "r1")}:/opt/home-src:O`, "-v", `${join(HERE, "native")}:/opt/inf4:ro`,
-    `localhost/inf4-${o.distro}:1`,
+    readyImage,
   ]);
   if (up.code !== 0) throw new Error(`the container did not start: ${up.out}`);
   const label = "com.getinfinitary.infinitary.work.service";
@@ -393,16 +421,25 @@ async function execute(o: Run): Promise<Observation[]> {
   };
   // The unit's own journal records the failure. Its restart policy retries the start, so systemd shows it as
   // activating (auto-restart) between tries and never rests in `failed`; the policy is the package's and is left as it is.
-  const journalLines = () =>
-    inside(c, "root", `journalctl --no-pager -o cat 2>/dev/null | grep "${label}: Failed with result 'exit-code'"`).out.split("\n").filter(Boolean);
+  // A fault's lines are those after a cursor taken, successfully, just before it; a failed reading is never "no lines".
+  const journalCursor = (): string => {
+    const r = inside(c, "root", "journalctl --no-pager -n 0 --show-cursor");
+    const m = /-- cursor: (\S+)/.exec(r.out);
+    if (r.code !== 0 || !m) throw new Error(`the journal's cursor could not be read: ${r.out.trim()}`);
+    return m[1] as string;
+  };
+  const journalAfter = (cursor: string): string[] | null => {
+    const r = inside(c, "root", `journalctl --no-pager -o cat --after-cursor=${shellQuote(cursor)}`);
+    return r.code === 0 ? r.out.split("\n").filter((l) => l.includes(`${label}: Failed with result 'exit-code'`)) : null;
+  };
   // The first reading in which a start has failed for real and the journal holds a line it did not hold before the fault;
   // that reading, and not a later one, is what is kept.
-  const awaitFailedStart = async (journalBefore: number) => {
+  const awaitFailedStart = async (cursor: string) => {
     let seen: { sample: ReturnType<typeof failedStart>; journal: string[] } | null = null;
     await until(() => {
       const f = failedStart();
-      const lines = journalLines();
-      if (f.active !== "active" && f.exec === "203" && f.result === "exit-code" && lines.length > journalBefore) seen = { sample: f, journal: lines.slice(journalBefore) };
+      const lines = journalAfter(cursor);
+      if (f.active !== "active" && f.exec === "203" && f.result === "exit-code" && lines && lines.length > 0) seen = { sample: f, journal: lines };
       return seen !== null;
     }, 60);
     return seen as { sample: ReturnType<typeof failedStart>; journal: string[] } | null;
@@ -418,7 +455,7 @@ async function execute(o: Run): Promise<Observation[]> {
     const boot = inside(c, "root", "bash /opt/inf4/inside.sh boot");
     const trust =
       o.distro === "ubuntu"
-        ? "cp /ca/ca.crt /usr/local/share/ca-certificates/inf4.crt && update-ca-certificates >/dev/null && apt-get update -q >/dev/null 2>&1"
+        ? "cp /ca/ca.crt /usr/local/share/ca-certificates/inf4.crt && update-ca-certificates >/dev/null"
         : "cp /ca/ca.crt /etc/pki/ca-trust/source/anchors/inf4.crt && update-ca-trust";
     const trusted0 = inside(c, "root", trust);
     fact(obs, "container-ready", /systemd: (running|degraded)/.test(boot.out) && trusted0.code === 0, {
@@ -439,15 +476,21 @@ async function execute(o: Run): Promise<Observation[]> {
     const homeUp = await until(() => inside(c, "root", "test -f /run/inf4/home-ready").code === 0, 240);
     fact(obs, "home-ready", homeUp, { unit: inside(c, "root", "systemctl is-active inf4-home.service").out.trim() });
 
-    // Before either updater runs: each origin name reaches its own disposable server, and nothing else is reachable.
-    const whoami = (host: string) => inside(c, "root", `curl -sS -m 15 https://${host}/whoami`).out.trim();
-    const egress = inside(c, "root", "curl -sS -m 8 -o /dev/null https://1.1.1.1/");
+    // Before either updater runs: each origin name reaches its own disposable server, and the guest is attached to
+    // this run's internal network alone with no default route. Nothing outside is contacted to prove it.
+    const whoami = (host: string) => inside(c, "root", `curl -sS -m 15 https://${host}/whoami`);
     const forkWho = whoami(ORIGIN_HOST);
     const officialWho = whoami(OFFICIAL_HOST);
-    fact(obs, "origins-local-only", forkWho === "fork-origin" && officialWho === "official-origin" && egress.code !== 0, {
-      forkName: forkWho, officialName: officialWho, publicAddressExit: egress.code,
+    const internal = podman(["network", "inspect", "--format", "{{.Internal}}", network]).out.trim();
+    const attached = podman(["inspect", "--format", "{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}", c]).out.trim();
+    const routes = inside(c, "root", "ip -o route show default; echo status=$?");
+    const defaultRoutes = routes.out.split("\n").filter((l) => l.startsWith("default")).length;
+    const isolated = internal === "true" && attached === network && routes.code === 0 && defaultRoutes === 0;
+    const reached = forkWho.code === 0 && forkWho.out.trim() === "fork-origin" && officialWho.code === 0 && officialWho.out.trim() === "official-origin";
+    fact(obs, "origins-local-only", isolated && reached, {
+      forkName: forkWho.out.trim(), officialName: officialWho.out.trim(), internalNetwork: internal, attachedTo: attached, defaultRoutes,
     });
-    if (forkWho !== "fork-origin" || officialWho !== "official-origin" || egress.code === 0) throw new Error("the origins are not local-only; no updater is run");
+    if (!isolated || !reached) throw new Error("the origins are not local-only; no updater is run");
 
     // The first release goes through the verified path: the gate, then the real root installer under sudo.
     const installScript = (await import(join(treeOf(1), "src/core/update/rootInstall.ts"))).rootInstallScript({ work: true }) as string;
@@ -542,18 +585,21 @@ async function execute(o: Run): Promise<Observation[]> {
     // and in the next boot a low process number can match it, so the app then believes it is already running.
     asWorker(`systemctl --user stop ${label}`);
     inside(c, "root", "loginctl disable-linger worker");
+    const initBeforeOff = inside(c, "root", "awk '{ print $22 }' /proc/1/stat").out.trim();
     podman(["restart", "-t", "30", c]);
     await wait(25000);
+    // Every linger-off reading is taken here, before linger is turned back on.
     const lingerOff = inside(c, "root", "bash /opt/inf4/inside.sh boot");
     const lingerOffSample = sample(c);
+    const lingerOffSessions = userSessions();
+    const initAfterOff = inside(c, "root", "awk '{ print $22 }' /proc/1/stat").out.trim();
     inside(c, "root", "loginctl enable-linger worker");
     const lingerBack = await until(() => sample(c).active === "active" && Number(sample(c).sandboxed) > 0 && reachedCount() > 0, 180);
     // The same checked readings as the first boot. The app writes its startup classification once, when the work joins
     // (`background`, read above with linger on); it has no way to be asked again, so the linger-off boot is judged by
     // what it observes (no user manager, no service, no session) and the setup-time classification is reported beside it.
-    const lingerOffSessions = userSessions();
-    fact(obs, "boot-needs-linger", /user manager: inactive/.test(lingerOff.out) && lingerOffSample.active !== "active" && lingerOffSessions === "0" && lingerBack, {
-      lingerOff: lingerOff.out.trim(), sessionsWithoutLinger: lingerOffSessions, serviceWithoutLinger: lingerOffSample.active, serviceAfterLinger: sample(c).active,
+    fact(obs, "boot-needs-linger", initAfterOff !== initBeforeOff && /user manager: inactive/.test(lingerOff.out) && lingerOffSample.active !== "active" && lingerOffSessions === "0" && lingerBack, {
+      restarted: initAfterOff !== initBeforeOff, lingerOff: lingerOff.out.trim(), sessionsWithoutLinger: lingerOffSessions, serviceWithoutLinger: lingerOffSample.active, serviceAfterLinger: sample(c).active,
       setupTimeClassification: background,
     });
 
@@ -572,7 +618,7 @@ async function execute(o: Run): Promise<Observation[]> {
     );
 
     // A failed start and its recovery in place: the program cannot run, then it can.
-    const journaledBefore = journalLines().length;
+    const journaledBefore = journalCursor();
     inside(c, "root", "chmod 000 /opt/infinitary/infinitary");
     asWorker(`systemctl --user restart ${label}`);
     const failedStartSeen = await awaitFailedStart(journaledBefore);
@@ -593,7 +639,7 @@ async function execute(o: Run): Promise<Observation[]> {
       // The release is copied to a private folder and checked there, by its own record and files, and that same folder
       // is moved into the served tree: the served bytes are the checked bytes. Only the negative controls alter a
       // checked copy, and they say so by passing `mutate`.
-      const candidate = join(o.work, "candidates", `${o.distro}-${runId}-${version}`);
+      const candidate = join(runRoot, "candidates", version);
       rmSync(candidate, { recursive: true, force: true });
       mkdirSync(dirname(candidate), { recursive: true });
       try {
@@ -621,20 +667,25 @@ async function execute(o: Run): Promise<Observation[]> {
       const lines = logs.out.split("\n").filter((l) => l.includes(`"GET /releases/v${version}`));
       return { all: lines.length, notFound: lines.filter((l) => /" 404 /.test(l)).length };
     };
-    const officialDir = join(officialRoot, "releases", `v${OFFICIAL_RELEASE.version}`);
+    const offerVersion = OFFICIAL_OFFER.version;
+    const officialDir = join(officialRoot, "releases", `v${offerVersion}`);
     mkdirSync(dirname(officialDir), { recursive: true });
-    cpSync(officialCopy, officialDir, { recursive: true });
-    const officialVersionBefore = installedVersion();
-    const forkSeesBefore = releaseRequests(originName, OFFICIAL_RELEASE.version);
-    const officialSeesBefore = releaseRequests(officialOrigin, OFFICIAL_RELEASE.version);
-    const offOrigin = update(OFFICIAL_RELEASE.version);
-    const forkSees = releaseRequests(originName, OFFICIAL_RELEASE.version);
-    const officialSees = releaseRequests(officialOrigin, OFFICIAL_RELEASE.version);
+    cpSync(offerCopy, officialDir, { recursive: true });
+    const readUpdater = () => parseUpdater(inside(c, "root", "cat /opt/infinitary/resources/updater/infinitary-update").out);
+    const identity = () => ({ package: sample(c).package, version: installedVersion(), updater: readUpdater() });
+    const identityBefore = identity();
+    const forkSeesBefore = releaseRequests(originName, offerVersion);
+    const officialSeesBefore = releaseRequests(officialOrigin, offerVersion);
+    const offOrigin = update(offerVersion);
+    const forkSees = releaseRequests(originName, offerVersion);
+    const officialSees = releaseRequests(officialOrigin, offerVersion);
+    const identityAfter = identity();
     fact(
       obs,
       "fork-updater-ignores-official-only-release",
-      offOrigin.code === 6 && isInstalled(1, sample(c)) && installedVersion() === officialVersionBefore && forkSees.notFound > forkSeesBefore.notFound && officialSees.all === officialSeesBefore.all,
-      { exit: offOrigin.code, forkNotFound: forkSees.notFound - forkSeesBefore.notFound, officialRequests: officialSees.all - officialSeesBefore.all, ...pick(sample(c)) },
+      offOrigin.code === 6 && isInstalled(1, sample(c)) && JSON.stringify(identityBefore) === JSON.stringify(identityAfter) && identityAfter.updater?.downloadBase === ORIGIN &&
+        forkSees.notFound > forkSeesBefore.notFound && officialSees.all === officialSeesBefore.all,
+      { offered: offerVersion, exit: offOrigin.code, forkNotFound: forkSees.notFound - forkSeesBefore.notFound, officialRequests: officialSees.all - officialSeesBefore.all, identityBefore, identityAfter },
     );
     rmSync(officialDir, { recursive: true, force: true });
 
@@ -666,7 +717,7 @@ async function execute(o: Run): Promise<Observation[]> {
     // Release 2 will not start; the forward recovery release (release 1's source, a higher version) replaces it.
     // Checked while the guest can still report its release, and published only after the fault is in place.
     gateFor(3);
-    const journaledBeforeRollback = journalLines().length;
+    const journaledBeforeRollback = journalCursor();
     inside(c, "root", "chmod 000 /opt/infinitary/infinitary");
     asWorker(`systemctl --user restart ${label}`);
     const brokenSeen = await awaitFailedStart(journaledBeforeRollback);
@@ -692,9 +743,9 @@ async function execute(o: Run): Promise<Observation[]> {
     inside(c, "root", `chmod 644 /var/tmp/inf4-pkg/official.${kindOf}`);
     const downgrade = inside(c, "root", kindOf === "deb" ? "apt-get install -y --allow-downgrades /var/tmp/inf4-pkg/official.deb" : "rpm -U --oldpackage /var/tmp/inf4-pkg/official.rpm");
     const officialPackage = `${OFFICIAL_RELEASE.version.replace("-alpha.", "~alpha.")}${kindOf === "rpm" ? "-1" : ""}`;
-    const readUpdater = () => parseUpdater(inside(c, "root", "cat /opt/infinitary/resources/updater/infinitary-update").out);
     const officialIs = () => sample(c).package === officialPackage && installedVersion().includes(OFFICIAL_RELEASE.version) && readUpdater()?.downloadBase === OFFICIAL_BASE && readUpdater()?.version === OFFICIAL_RELEASE.version;
     const officialInstalled = downgrade.code === 0 && officialIs();
+    const officialBefore = identity();
     const forkRelease = RELEASES[2].version;
     const forkSeen0 = releaseRequests(originName, forkRelease);
     const officialSeen0 = releaseRequests(officialOrigin, forkRelease);
@@ -706,46 +757,50 @@ async function execute(o: Run): Promise<Observation[]> {
       "official-updater-ignores-fork-release",
       officialInstalled && crossed.code === 6 && officialIs() && officialSeen.notFound > officialSeen0.notFound && forkSeen.all === forkSeen0.all,
       {
-        downgradeExit: downgrade.code, package: sample(c).package, reads: readUpdater(), exit: crossed.code, version: installedVersion(),
+        downgradeExit: downgrade.code, identityBefore: officialBefore, identityAfter: identity(), exit: crossed.code, version: installedVersion(),
         officialNotFound: officialSeen.notFound - officialSeen0.notFound, forkRequests: forkSeen.all - forkSeen0.all,
       },
     );
   } finally {
-    // Only what carries this run's id is removed, whether or not it started. A listing that fails, a removal that
-    // fails and a network this run did not make are each reported, also when the run itself threw.
+    // Only what carries this run's id is removed, whether or not it started. Nothing touches Podman unless the
+    // runtime check passed, and only a folder this run claimed is removed. A listing, copy or removal that fails is
+    // reported, also when the run itself threw.
     const removals: string[] = [];
-    try {
-      if (podman(["container", "exists", c]).code === 0) {
-        writeFileSync(join(o.evidence, `container-${o.distro}.log`), podman(["logs", c]).out.slice(-200000));
-        inside(c, "root", "journalctl --no-pager -o short-iso 2>&1 | tail -n 30000 > /var/tmp/journal.txt");
-        podman(["cp", `${c}:/var/tmp/journal.txt`, join(o.evidence, `journal-${o.distro}.txt`)]);
-      }
-    } catch (error) {
-      removals.push(`journal copy: ${String(error)}`);
-    }
-    const owned = podman(["ps", "-aq", "--filter", `label=inf4.owner=${runId}`]);
-    if (owned.code !== 0) removals.push(`listing containers: ${owned.out.trim()}`);
-    else
-      for (const id of owned.out.split(/\s+/).filter(Boolean)) {
-        const r = podman(["rm", "-f", id]);
-        if (r.code !== 0) removals.push(`container ${id}: ${r.out.trim()}`);
-      }
-    // The network is removed when this run made it, or when its own label says it is this run's.
-    const label = podman(["network", "inspect", "--format", '{{index .Labels "inf4.owner"}}', network]);
-    if (networkMade || (label.code === 0 && label.out.trim() === runId)) {
-      const r = podman(["network", "rm", network]);
-      if (r.code !== 0 && podman(["network", "exists", network]).code === 0) removals.push(`network ${network}: ${r.out.trim()}`);
-    }
-    for (const dir of [originRoot, officialRoot, tls, staged, officialCopy, tamperedDir, join(o.work, "candidates")]) {
+    if (runtimeChecked) {
       try {
-        if (dir.endsWith("candidates")) for (const f of readdirSync(dir)) f.includes(runId) && rmSync(join(dir, f), { recursive: true, force: true });
-        else rmSync(dir, { recursive: true, force: true });
+        if (podman(["container", "exists", c]).code === 0) {
+          writeFileSync(join(o.evidence, `container-${o.distro}.log`), podman(["logs", c]).out.slice(-200000));
+          const j = inside(c, "root", "journalctl --no-pager -o short-iso 2>&1 | tail -n 30000 > /var/tmp/journal.txt");
+          const k = podman(["cp", `${c}:/var/tmp/journal.txt`, join(o.evidence, `journal-${o.distro}.txt`)]);
+          if (j.code !== 0 || k.code !== 0) removals.push(`journal copy: ${j.out.trim()} ${k.out.trim()}`);
+        }
       } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "ENOENT") removals.push(`${dir}: ${String(error)}`);
+        removals.push(`journal copy: ${String(error)}`);
+      }
+      const owned = podman(["ps", "-aq", "--filter", `label=inf4.owner=${runId}`]);
+      if (owned.code !== 0) removals.push(`listing containers: ${owned.out.trim()}`);
+      else
+        for (const id of owned.out.split(/\s+/).filter(Boolean)) {
+          const r = podman(["rm", "-f", id]);
+          if (r.code !== 0) removals.push(`container ${id}: ${r.out.trim()}`);
+        }
+      // The network is removed when this run made it, or when its own label says it is this run's.
+      const mark = podman(["network", "inspect", "--format", '{{index .Labels "inf4.owner"}}', network]);
+      if (networkMade || (mark.code === 0 && mark.out.trim() === runId)) {
+        const r = podman(["network", "rm", network]);
+        if (r.code !== 0) removals.push(`network ${network}: ${r.out.trim()}`);
+      }
+    }
+    if (runRootClaimed) {
+      try {
+        rmSync(runRoot, { recursive: true, force: true });
+      } catch (error) {
+        removals.push(`${runRoot}: ${String(error)}`);
       }
     }
     if (removals.length > 0) {
       console.error(`cleanup of run ${runId} left: ${removals.join("; ")}`);
+      mkdirSync(o.evidence, { recursive: true });
       writeFileSync(join(o.evidence, `cleanup-${o.distro}-${runId}.json`), `${JSON.stringify(removals, null, 2)}\n`);
       fact(obs, "cleanup", false, { removals });
     }
@@ -768,7 +823,7 @@ async function main(argv: string[]): Promise<number> {
     const approved = JSON.parse(readFileSync(join(work, "approved.json"), "utf8")) as ApprovedPair[];
     const only = f.get("release")?.[0];
     const official = f.get("official")?.[0] === "true";
-    for (const r of official ? [OFFICIAL_RELEASE] : RELEASES) {
+    for (const r of official ? OFFICIAL_RELEASES : RELEASES) {
       if (!official && only && String(r.id) !== only) continue;
       const clean = join(work, "clean", r.tree);
       const pair = slotPair(clean, r.tree, approved);
@@ -869,6 +924,41 @@ async function main(argv: string[]): Promise<number> {
     }
     return 0;
   }
+  if (command === "prepare") {
+    // Makes the offline guest image of one distribution: the base image plus the packages the Infinitary package depends
+    // on (read from release 1's package) and the stand-in home's tools, and nothing of Infinitary itself. The rehearsal run
+    // has no route out, so it installs from what this image holds.
+    requireLocalRootless();
+    const distro = (f.get("distro")?.[0] ?? "ubuntu") as "ubuntu" | "fedora";
+    const approved = JSON.parse(readFileSync(join(work, "approved.json"), "utf8")) as ApprovedPair[];
+    const tree = join(work, "clean", RELEASES[0].tree);
+    slotPair(tree, RELEASES[0].tree, approved);
+    const kind = distro === "ubuntu" ? "deb" : "rpm";
+    const name = targetName({ platform: "linux", arch: "x64", kind }, RELEASES[0].version, (await loadEndings(tree)) as never) as string;
+    const id = randomBytes(4).toString("hex");
+    const prep = `inf4-prep-${distro}-${id}`;
+    // The dependencies are installed, and the package with all of its own dependencies and weak dependencies is
+    // downloaded into the package manager's cache without being installed, so the offline run needs no network.
+    const install =
+      distro === "ubuntu"
+        ? "apt-get update -q && apt-get install -y --no-install-recommends git xvfb && cp /p/package.deb /tmp/package.deb && apt-get install -y --download-only /tmp/package.deb && ! dpkg-query -W infinitary 2>/dev/null"
+        : "dnf -y install --setopt=keepcache=1 git xorg-x11-server-Xvfb && cp /p/package.rpm /tmp/package.rpm && dnf -y install --downloadonly --setopt=keepcache=1 /tmp/package.rpm && printf 'keepcache=1\\nskip_if_unavailable=True\\nmetadata_expire=never\\n' >> /etc/dnf/dnf.conf && ! rpm -q infinitary >/dev/null";
+    let code = 1;
+    try {
+      const up = podman(["run", "-d", "--label", `inf4.owner=${id}`, "--name", prep, "-v", `${join(work, "pkg", RELEASES[0].version, name)}:/p/package.${kind}:ro`, `localhost/inf4-${distro}:1`, "sleep", "3600"]);
+      if (up.code !== 0) throw new Error(`the prepare container did not start: ${up.out}`);
+      const done = podman(["exec", prep, "bash", "-c", install]);
+      console.log(done.out.slice(-600));
+      if (done.code !== 0) throw new Error("the guest's dependencies did not install");
+      const commit = podman(["commit", "--quiet", prep, `localhost/inf4-${distro}-ready:1`]);
+      if (commit.code !== 0) throw new Error(`commit failed: ${commit.out}`);
+      code = 0;
+    } finally {
+      const owned = podman(["ps", "-aq", "--filter", `label=inf4.owner=${id}`]);
+      for (const cid of owned.out.split(/\s+/).filter(Boolean)) podman(["rm", "-f", cid]);
+    }
+    return code;
+  }
   if (command === "run") {
     const distro = (f.get("distro")?.[0] ?? "ubuntu") as "ubuntu" | "fedora";
     const evidence = resolve(f.get("evidence")?.[0] ?? join(work, "evidence"));
@@ -877,7 +967,7 @@ async function main(argv: string[]): Promise<number> {
     writeFileSync(join(evidence, `native-${distro}.json`), `${JSON.stringify(obs, null, 2)}\n`);
     return obs.every((o) => o.ok) ? 0 : 1;
   }
-  console.error("usage: native.ts build|evidence|stage|run --work <folder> [--distro ubuntu|fedora] [--evidence <folder>]");
+  console.error("usage: native.ts build|evidence|stage|prepare|run --work <folder> [--distro ubuntu|fedora] [--evidence <folder>]");
   return 2;
 }
 
