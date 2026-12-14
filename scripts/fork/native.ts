@@ -252,7 +252,7 @@ const fact = (obs: Observation[], id: string, ok: boolean, facts: Record<string,
 
 function sample(c: string): Record<string, string> {
   const r = inside(c, "worker", "bash /opt/inf4/inside.sh sample", { HOME: "/home/worker" });
-  const out: Record<string, string> = { raw: r.out.trim() };
+  const out: Record<string, string> = { raw: r.out.trim(), code: String(r.code) };
   for (const line of r.out.split("\n")) {
     const m = /^service (\S+) active=(\S+) runs=(\S+) no-sandbox=(\S+) pid=(\d+) sandboxed=(\d+)/.exec(line);
     if (m) Object.assign(out, { label: m[1], active: m[2], runs: m[3], noSandbox: m[4], pid: m[5], sandboxed: m[6] });
@@ -384,6 +384,13 @@ async function execute(o: Run): Promise<Observation[]> {
     readyImage,
   ]);
   if (up.code !== 0) throw new Error(`the container did not start: ${up.out}`);
+  const pidOne = podman(["exec", c, "cat", "/proc/1/comm"]);
+  if (pidOne.code !== 0 || pidOne.out.trim() !== "systemd") throw new Error(`the guest's first process is ${pidOne.out.trim() || "unreadable"}, not systemd: rebuild the ready image with \`prepare\``);
+  // The start time of the guest's first process: a new value shows a real reboot of the guest.
+  const initId = () => {
+    const r = inside(c, "root", "awk '{ print $22 }' /proc/1/stat");
+    return r.code === 0 && /^\d+$/.test(r.out.trim()) ? r.out.trim() : "";
+  };
   const label = "com.getinfinitary.infinitary.work.service";
   const reachedCount = () => {
     const text = inside(c, "root", "cat /run/inf4/home.json").out;
@@ -470,27 +477,33 @@ async function execute(o: Run): Promise<Observation[]> {
       "ExecStart=/opt/node/bin/node node_modules/@playwright/test/cli.js test --config playwright.wsl.config.ts --timeout 21600000 tests/wsl/inf4-home.spec.ts",
       "ExecStartPre=/bin/cp /opt/inf4/home.spec.ts /opt/home-src/tests/wsl/inf4-home.spec.ts", "Restart=on-failure", "[Install]", "WantedBy=multi-user.target", "",
     ].join("\n");
-    writeFileSync(join(o.work, "inf4-home.service"), homeUnit);
-    podman(["cp", join(o.work, "inf4-home.service"), `${c}:/etc/systemd/system/inf4-home.service`]);
+    writeFileSync(join(runRoot, "inf4-home.service"), homeUnit);
+    podman(["cp", join(runRoot, "inf4-home.service"), `${c}:/etc/systemd/system/inf4-home.service`]);
     inside(c, "root", "mkdir -p /run/inf4 && systemctl daemon-reload && systemctl enable --now inf4-home.service");
     const homeUp = await until(() => inside(c, "root", "test -f /run/inf4/home-ready").code === 0, 240);
     fact(obs, "home-ready", homeUp, { unit: inside(c, "root", "systemctl is-active inf4-home.service").out.trim() });
 
     // Before either updater runs: each origin name reaches its own disposable server, and the guest is attached to
     // this run's internal network alone with no default route. Nothing outside is contacted to prove it.
+    const internal = podman(["network", "inspect", "--format", "{{.Internal}}", network]).out.trim();
+    const attached = podman(["inspect", "--format", "{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}", c]).out.trim();
+    const route4 = inside(c, "root", "ip -4 route show default");
+    const route6 = inside(c, "root", "ip -6 route show default");
+    const defaultRoutes = [route4, route6].reduce((n, r) => n + r.out.split("\n").filter((l) => l.startsWith("default")).length, 0);
+    const isolated = internal === "true" && attached === network && route4.code === 0 && route6.code === 0 && defaultRoutes === 0;
+    // No name is looked up or contacted until the isolation is proved.
+    if (!isolated) {
+      fact(obs, "origins-local-only", false, { internalNetwork: internal, attachedTo: attached, defaultRoutes, ipv4Read: route4.code, ipv6Read: route6.code });
+      throw new Error("the guest is not isolated on the run's internal network; no name is contacted");
+    }
     const whoami = (host: string) => inside(c, "root", `curl -sS -m 15 https://${host}/whoami`);
     const forkWho = whoami(ORIGIN_HOST);
     const officialWho = whoami(OFFICIAL_HOST);
-    const internal = podman(["network", "inspect", "--format", "{{.Internal}}", network]).out.trim();
-    const attached = podman(["inspect", "--format", "{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}", c]).out.trim();
-    const routes = inside(c, "root", "ip -o route show default; echo status=$?");
-    const defaultRoutes = routes.out.split("\n").filter((l) => l.startsWith("default")).length;
-    const isolated = internal === "true" && attached === network && routes.code === 0 && defaultRoutes === 0;
     const reached = forkWho.code === 0 && forkWho.out.trim() === "fork-origin" && officialWho.code === 0 && officialWho.out.trim() === "official-origin";
     fact(obs, "origins-local-only", isolated && reached, {
       forkName: forkWho.out.trim(), officialName: officialWho.out.trim(), internalNetwork: internal, attachedTo: attached, defaultRoutes,
     });
-    if (!isolated || !reached) throw new Error("the origins are not local-only; no updater is run");
+    if (!reached) throw new Error("the origins are not local-only; no updater is run");
 
     // The first release goes through the verified path: the gate, then the real root installer under sudo.
     const installScript = (await import(join(treeOf(1), "src/core/update/rootInstall.ts"))).rootInstallScript({ work: true }) as string;
@@ -569,14 +582,14 @@ async function execute(o: Run): Promise<Observation[]> {
     // connect to the home, which is also started at boot, with no session of the worker's ever opened.
     const before = sample(c);
     const reachedBefore = reachedCount();
-    const initStartBefore = inside(c, "root", "awk '{ print $22 }' /proc/1/stat").out.trim();
-    podman(["restart", "-t", "30", c]);
+    const initStartBefore = initId();
+    const restart1 = podman(["restart", "-t", "30", c]);
     const back = inside(c, "root", "bash /opt/inf4/inside.sh boot");
     const connected = await until(() => sample(c).active === "active" && reachedCount() > 0, 180);
     s = sample(c);
     const sessions = userSessions();
-    const initStart = inside(c, "root", "awk '{ print $22 }' /proc/1/stat").out.trim();
-    fact(obs, "boot-without-login", connected && sessions === "0" && initStart !== initStartBefore && s.runs === "package" && s.pid !== before.pid && Number(s.sandboxed) > 0 && /user manager: active/.test(back.out) && /linger: yes/.test(back.out), {
+    const initStart = initId();
+    fact(obs, "boot-without-login", restart1.code === 0 && initStartBefore !== "" && initStart !== "" && connected && sessions === "0" && initStart !== initStartBefore && s.runs === "package" && s.pid !== before.pid && Number(s.sandboxed) > 0 && /user manager: active/.test(back.out) && /linger: yes/.test(back.out), {
       reachedBeforeBoot: reachedBefore, reachedAfterBoot: reachedCount(), sessions, pidBefore: before.pid, initStart, initStartBefore, boot: back.out.trim(), ...pick(s),
     });
 
@@ -585,21 +598,22 @@ async function execute(o: Run): Promise<Observation[]> {
     // and in the next boot a low process number can match it, so the app then believes it is already running.
     asWorker(`systemctl --user stop ${label}`);
     inside(c, "root", "loginctl disable-linger worker");
-    const initBeforeOff = inside(c, "root", "awk '{ print $22 }' /proc/1/stat").out.trim();
-    podman(["restart", "-t", "30", c]);
+    const initBeforeOff = initId();
+    const restart2 = podman(["restart", "-t", "30", c]);
     await wait(25000);
     // Every linger-off reading is taken here, before linger is turned back on.
     const lingerOff = inside(c, "root", "bash /opt/inf4/inside.sh boot");
     const lingerOffSample = sample(c);
     const lingerOffSessions = userSessions();
-    const initAfterOff = inside(c, "root", "awk '{ print $22 }' /proc/1/stat").out.trim();
+    const initAfterOff = initId();
     inside(c, "root", "loginctl enable-linger worker");
     const lingerBack = await until(() => sample(c).active === "active" && Number(sample(c).sandboxed) > 0 && reachedCount() > 0, 180);
     // The same checked readings as the first boot. The app writes its startup classification once, when the work joins
     // (`background`, read above with linger on); it has no way to be asked again, so the linger-off boot is judged by
     // what it observes (no user manager, no service, no session) and the setup-time classification is reported beside it.
-    fact(obs, "boot-needs-linger", initAfterOff !== initBeforeOff && /user manager: inactive/.test(lingerOff.out) && lingerOffSample.active !== "active" && lingerOffSessions === "0" && lingerBack, {
-      restarted: initAfterOff !== initBeforeOff, lingerOff: lingerOff.out.trim(), sessionsWithoutLinger: lingerOffSessions, serviceWithoutLinger: lingerOffSample.active, serviceAfterLinger: sample(c).active,
+    const lingerOffProbed = lingerOffSample.code === "0" && lingerOffSample.active === "none" && lingerOff.code === 0;
+    fact(obs, "boot-needs-linger", restart2.code === 0 && initBeforeOff !== "" && initAfterOff !== "" && lingerOffProbed && initAfterOff !== initBeforeOff && /user manager: inactive/.test(lingerOff.out) && lingerOffSessions === "0" && lingerBack, {
+      restarted: initAfterOff !== initBeforeOff, lingerOff: lingerOff.out.trim(), sessionsWithoutLinger: lingerOffSessions, serviceWithoutLinger: lingerOffSample.active, probeExit: lingerOffSample.code, restartExit: restart2.code, serviceAfterLinger: sample(c).active,
       setupTimeClassification: background,
     });
 
@@ -660,32 +674,42 @@ async function execute(o: Run): Promise<Observation[]> {
 
     // The official-origin release (its real package and checksum line) is on the official origin only. The fork build's
     // updater is asked for it: it reads its own origin, finds nothing there (a local 404) and never calls the official one.
-    // Log reads must succeed; a missing log is no evidence.
-    const releaseRequests = (name: string, version: string) => {
+    // The evidence is the requests each origin logged during the one updater call: the asked origin answered the exact
+    // checksum request with a 404 and the other origin was not asked at all. A log that cannot be read is no evidence.
+    const requestLines = (name: string) => {
       const logs = podman(["logs", name]);
       if (logs.code !== 0) throw new Error(`the log of ${name} could not be read: ${logs.out.trim()}`);
-      const lines = logs.out.split("\n").filter((l) => l.includes(`"GET /releases/v${version}`));
-      return { all: lines.length, notFound: lines.filter((l) => /" 404 /.test(l)).length };
+      return logs.out.split("\n").filter((l) => /"(GET|HEAD|POST|PUT) \//.test(l));
     };
+    const window = (name: string, from: number) => requestLines(name).slice(from);
+    const askedSidecar404 = (lines: string[], version: string, sidecar: string) =>
+      lines.filter((l) => l.includes(`"GET /releases/v${version}/${sidecar} `) && /" 404 /.test(l)).length === 1 && !lines.some((l) => /" 200 /.test(l));
     const offerVersion = OFFICIAL_OFFER.version;
     const officialDir = join(officialRoot, "releases", `v${offerVersion}`);
     mkdirSync(dirname(officialDir), { recursive: true });
     cpSync(offerCopy, officialDir, { recursive: true });
     const readUpdater = () => parseUpdater(inside(c, "root", "cat /opt/infinitary/resources/updater/infinitary-update").out);
-    const identity = () => ({ package: sample(c).package, version: installedVersion(), updater: readUpdater() });
+    // One reading of what is installed; any failed part makes the whole reading null, which no check accepts.
+    const identity = () => {
+      const read = sample(c);
+      const updater = readUpdater();
+      const version = installedVersion();
+      return read.code === "0" && read.package && version && updater ? { package: read.package, version, updater } : null;
+    };
     const identityBefore = identity();
-    const forkSeesBefore = releaseRequests(originName, offerVersion);
-    const officialSeesBefore = releaseRequests(officialOrigin, offerVersion);
+    const offerSidecar = `${targetName(target, offerVersion, endingsByRelease[1] as never) as string}.sha256`;
+    const forkMark = requestLines(originName).length;
+    const officialMark = requestLines(officialOrigin).length;
     const offOrigin = update(offerVersion);
-    const forkSees = releaseRequests(originName, offerVersion);
-    const officialSees = releaseRequests(officialOrigin, offerVersion);
+    const forkWindow = window(originName, forkMark);
+    const officialWindow = window(officialOrigin, officialMark);
     const identityAfter = identity();
     fact(
       obs,
       "fork-updater-ignores-official-only-release",
-      offOrigin.code === 6 && isInstalled(1, sample(c)) && JSON.stringify(identityBefore) === JSON.stringify(identityAfter) && identityAfter.updater?.downloadBase === ORIGIN &&
-        forkSees.notFound > forkSeesBefore.notFound && officialSees.all === officialSeesBefore.all,
-      { offered: offerVersion, exit: offOrigin.code, forkNotFound: forkSees.notFound - forkSeesBefore.notFound, officialRequests: officialSees.all - officialSeesBefore.all, identityBefore, identityAfter },
+      offOrigin.code === 6 && isInstalled(1, sample(c)) && identityBefore !== null && JSON.stringify(identityBefore) === JSON.stringify(identityAfter) && identityAfter?.updater?.downloadBase === ORIGIN &&
+        askedSidecar404(forkWindow, offerVersion, offerSidecar) && officialWindow.length === 0,
+      { offered: offerVersion, exit: offOrigin.code, sidecar: offerSidecar, forkRequests: forkWindow, officialRequests: officialWindow, identityBefore, identityAfter },
     );
     rmSync(officialDir, { recursive: true, force: true });
 
@@ -747,18 +771,21 @@ async function execute(o: Run): Promise<Observation[]> {
     const officialInstalled = downgrade.code === 0 && officialIs();
     const officialBefore = identity();
     const forkRelease = RELEASES[2].version;
-    const forkSeen0 = releaseRequests(originName, forkRelease);
-    const officialSeen0 = releaseRequests(officialOrigin, forkRelease);
+    const forkSidecar = `${nameOf(3)}.sha256`;
+    const forkMark2 = requestLines(originName).length;
+    const officialMark2 = requestLines(officialOrigin).length;
     const crossed = update(forkRelease);
-    const forkSeen = releaseRequests(originName, forkRelease);
-    const officialSeen = releaseRequests(officialOrigin, forkRelease);
+    const forkWindow2 = window(originName, forkMark2);
+    const officialWindow2 = window(officialOrigin, officialMark2);
+    const officialAfter = identity();
     fact(
       obs,
       "official-updater-ignores-fork-release",
-      officialInstalled && crossed.code === 6 && officialIs() && officialSeen.notFound > officialSeen0.notFound && forkSeen.all === forkSeen0.all,
+      officialInstalled && crossed.code === 6 && officialIs() && officialBefore !== null && JSON.stringify(officialBefore) === JSON.stringify(officialAfter) &&
+        askedSidecar404(officialWindow2, forkRelease, forkSidecar) && forkWindow2.length === 0,
       {
-        downgradeExit: downgrade.code, identityBefore: officialBefore, identityAfter: identity(), exit: crossed.code, version: installedVersion(),
-        officialNotFound: officialSeen.notFound - officialSeen0.notFound, forkRequests: forkSeen.all - forkSeen0.all,
+        downgradeExit: downgrade.code, identityBefore: officialBefore, identityAfter: officialAfter, exit: crossed.code, version: installedVersion(),
+        sidecar: forkSidecar, officialRequests: officialWindow2, forkRequests: forkWindow2,
       },
     );
   } finally {
@@ -768,9 +795,10 @@ async function execute(o: Run): Promise<Observation[]> {
     const removals: string[] = [];
     if (runtimeChecked) {
       try {
-        if (podman(["container", "exists", c]).code === 0) {
+        const mine = podman(["inspect", "--format", '{{index .Config.Labels "inf4.owner"}}', c]);
+        if (mine.code === 0 && mine.out.trim() === runId) {
           writeFileSync(join(o.evidence, `container-${o.distro}.log`), podman(["logs", c]).out.slice(-200000));
-          const j = inside(c, "root", "journalctl --no-pager -o short-iso 2>&1 | tail -n 30000 > /var/tmp/journal.txt");
+          const j = inside(c, "root", "set -o pipefail; journalctl --no-pager -o short-iso 2>&1 | tail -n 30000 > /var/tmp/journal.txt");
           const k = podman(["cp", `${c}:/var/tmp/journal.txt`, join(o.evidence, `journal-${o.distro}.txt`)]);
           if (j.code !== 0 || k.code !== 0) removals.push(`journal copy: ${j.out.trim()} ${k.out.trim()}`);
         }
@@ -950,12 +978,25 @@ async function main(argv: string[]): Promise<number> {
       const done = podman(["exec", prep, "bash", "-c", install]);
       console.log(done.out.slice(-600));
       if (done.code !== 0) throw new Error("the guest's dependencies did not install");
-      const commit = podman(["commit", "--quiet", prep, `localhost/inf4-${distro}-ready:1`]);
+      // The prepare container ran `sleep`, which a plain commit would keep as the image's command: the guest must boot systemd.
+      const commit = podman(["commit", "--quiet", "--change", 'CMD ["/sbin/init"]', "--change", "STOPSIGNAL SIGRTMIN+3", prep, `localhost/inf4-${distro}-ready:1`]);
       if (commit.code !== 0) throw new Error(`commit failed: ${commit.out}`);
+      const cmd = podman(["image", "inspect", "--format", "{{json .Config.Cmd}}", `localhost/inf4-${distro}-ready:1`]);
+      if (cmd.code !== 0 || cmd.out.trim() !== '["/sbin/init"]') throw new Error(`the ready image's command is ${cmd.out.trim()}, not /sbin/init`);
       code = 0;
     } finally {
       const owned = podman(["ps", "-aq", "--filter", `label=inf4.owner=${id}`]);
-      for (const cid of owned.out.split(/\s+/).filter(Boolean)) podman(["rm", "-f", cid]);
+      if (owned.code !== 0) {
+        console.error(`listing the prepare containers failed: ${owned.out.trim()}`);
+        code = 1;
+      } else
+        for (const cid of owned.out.split(/\s+/).filter(Boolean)) {
+          const r = podman(["rm", "-f", cid]);
+          if (r.code !== 0) {
+            console.error(`removing ${cid} failed: ${r.out.trim()}`);
+            code = 1;
+          }
+        }
     }
     return code;
   }

@@ -79,12 +79,20 @@ describe("the native rehearsal's snapshot setup", () => {
     ).toBe(true);
   });
 
-  it("refuses a copy whose release 2 is another release, and a folder that already exists", () => {
+  it("refuses a copy whose release 2 is another release", () => {
     const root = scratchDir("fork-native-");
     stageIn(join(root, "staged"), { releaseId: 7 });
     expect(() => snapshotRun(join(root, "staged"), join(root, "run", "staged"), slots)).toThrow(
       "not release 2",
     );
-    expect(() => snapshotRun(join(root, "staged"), join(root, "run", "staged"), slots)).toThrow();
+  });
+
+  it("refuses a folder that already exists, though every record in it is valid", () => {
+    const root = scratchDir("fork-native-");
+    stageIn(join(root, "staged"));
+    mkdirSync(join(root, "run", "staged"), { recursive: true });
+    expect(() => snapshotRun(join(root, "staged"), join(root, "run", "staged"), slots)).toThrow(
+      "EEXIST",
+    );
   });
 });

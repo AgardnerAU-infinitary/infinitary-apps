@@ -86,12 +86,13 @@ The commands run in this order:
    The Mac archive carries no such reading.
 3. `stage` signs and stages the three releases.
    `prepare --distro ubuntu|fedora` makes each distribution's offline guest image `localhost/inf4-<distro>-ready:1`: the base image with `git` and Xvfb installed and the package's dependencies, weak ones too, downloaded into the package manager's cache but not installed (and Infinitary itself not installed).
+   The image keeps `/sbin/init` as its command, which the command checks, and the run refuses a guest whose first process is not systemd.
    The rehearsal guests have no route out, so the run installs and downgrades from that cache and never refreshes a package index.
 4. `run --distro ubuntu|fedora` first copies the staged releases once, and the gate, the installer and the origin all read that copy; the copy the origin serves passes the gate again before anything alters it.
    It serves the releases from a fresh folder at the fork origin's name, and the official-origin package of release 1's source (checked once against its build receipt for the approved source and base, then copied and used from one private copy) from a second fresh folder at the official name, each in its own disposable container on a per-run internal network that has no route out.
    Both servers use one certificate for the two names, made for the run and removed with it; the guest adds that CA to its own trust store alongside the distribution's.
    A run's folders are claimed exclusively and an existing one stops the run.
-   Before either updater runs, the guest must read each name's own marker from its own server, be attached to this run's internal network alone, and have no default route; nothing outside is contacted to prove it.
+   Before either updater runs, the guest must read each name's own marker from its own server, be attached to this run's internal network alone, and have no IPv4 or IPv6 default route, all read before any name is looked up; nothing outside is contacted to prove it.
 
 The stand-in home runs in the guest as a system unit, so it is up at every boot; the package's own program joins it and the user's service is read through the user manager.
 Release 1 goes through `installVerified` and the real root installer; the run stops before it unless the guest has no install.
@@ -100,6 +101,7 @@ It checks, in this order:
 - after the install the package manager reports the exact version and kind, the root installer has enabled linger, and the command on the path leads into the package and answers with the installed release;
 - the installed updater reads the fork origin, a tampered release never reaches the installer, and the join reports the work running in the background;
 - after a container restart with no login session opened, the service starts on its own and reconnects to the home, and a failed `loginctl` query counts as a failed reading, not as zero sessions; with linger turned off the same restart brings up no user manager, no service and no session.
+  Each restart must succeed and change the guest's init, and the linger-off probe must itself succeed.
   The app writes its startup classification once, when the work joins, and cannot be asked again, so the report carries that setup-time classification beside the linger-off readings;
 - a restart of the user service, with the packaged program and the sandbox read as service descendants in their own namespaces before and after;
 - a failed start, caused by making the packaged executable unreadable (`chmod 000`) and read as systemd's exec failure (status 203, result exit-code) with a new failure line in the unit's journal; the observation keeps the reading and journal lines that matched.
@@ -109,7 +111,7 @@ It checks, in this order:
 
 It writes `native-<distro>.json` and the container journal as evidence.
 Only the Linux part of the handoff comes from it.
-The run also shows the cross-refusal natively, in both directions, from the origins' request logs (a log that cannot be read fails the run).
+The run also shows the cross-refusal natively, in both directions, from the requests each origin logged during the one updater call (a log that cannot be read fails the run; the asked origin must log the exact checksum request with a 404 and no success, and the other origin no request at all).
 The fork build's updater is asked for the official-origin build's release (`build --official true`, version 0.8.18-alpha.905, higher than the installed release 1 and than every fork release, no overlay), whose real package and checksum line only the official name serves: it exits 6, the fork origin logs a 404 for it and the official server logs no request.
 The official-origin build (version 0.8.18-alpha.900) is then installed by a package-manager downgrade, and the package manager's version and the installed updater's own origin and version are read before and after the refusal; asked for the fork's newest release (higher than 900), which only the fork origin serves, it exits 6, the official server logs a 404 and the fork server logs no request.
 The only names reachable from the guest are the two disposable servers.
