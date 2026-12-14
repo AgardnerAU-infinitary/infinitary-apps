@@ -147,7 +147,7 @@ export async function pickNextMenuByKeys(app: ElectronApplication, id: string): 
     const koffi = load(`${electronApp.getAppPath()}/package.json`)("koffi");
     const objc = koffi.load("/usr/lib/libobjc.A.dylib");
     koffi.load("/System/Library/Frameworks/AppKit.framework/AppKit");
-    const keys = globalThis as { menuKeyPoint?: unknown };
+    const keys = globalThis as { menuKeyPoint?: unknown; menuPopup?: Electron.Menu["popup"] };
     keys.menuKeyPoint ??= koffi.struct("InfinitaryMenuKeyPoint", { x: "double", y: "double" });
     const getClass = objc.func("objc_getClass", "void *", ["str"]);
     const selector = objc.func("sel_registerName", "void *", ["str"]);
@@ -196,7 +196,10 @@ export async function pickNextMenuByKeys(app: ElectronApplication, id: string): 
           false,
         );
     };
-    const popup = Menu.prototype.popup;
+    // A try whose command opened no menu leaves its wrapper in place; wrapping that one too
+    // would press the keys twice, so each wrapper wraps the real popup.
+    keys.menuPopup ??= Menu.prototype.popup;
+    const popup = keys.menuPopup;
     Menu.prototype.popup = function (this: Electron.Menu, options?: Electron.PopupOptions) {
       Menu.prototype.popup = popup;
       const stops = this.items.filter((item) => item.type !== "separator" && item.enabled);

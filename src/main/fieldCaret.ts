@@ -75,9 +75,10 @@ const SELECTION_WORD = `
 
 /**
  * Where a frame's page keeps the field, or an editable element's text node,
- * whose word the window's menu last opened for, so a pick in that menu acts
- * only on the field it was opened for. The page can read and change it, as it
- * can its own field, so it says only which of the page's own fields that was.
+ * whose word the window's menu last opened for, and where the word starts
+ * and ends in it, so a pick in that menu acts only on that occurrence. The
+ * page can read and change it, as it can its own field, so it says only
+ * which of the page's own words that was.
  */
 const MENU_TARGET = `globalThis[Symbol.for("infinitary.spellingMenuTarget")]`;
 
@@ -99,7 +100,7 @@ export async function nearbyText(
     `(() => {
       const read = (() => {${FOCUSED_TEXT}${SELECTION_WORD}
         if (value.slice(from, to) !== ${JSON.stringify(word)}) return null;
-        ${MENU_TARGET} = node ?? field;
+        ${MENU_TARGET} = { target: node ?? field, from, to };
         const around = Math.max(0, from - ${NEARBY_REACH});
         return { text: value.slice(around, to + ${NEARBY_REACH}), at: from - around };
       })();
@@ -116,8 +117,10 @@ export async function nearbyText(
 
 /**
  * Whether the field `nearbyText` kept as the menu's target still holds focus
- * in `frame` and its selection or caret is still on `word`, read when a
- * spelling pick arrives; false when the frame gives no answer in time.
+ * in `frame` and its selection or caret is still on the same occurrence of
+ * `word`, at the same place in the field, read when a spelling pick arrives:
+ * the picked suggestion is for that occurrence, not for the same typo
+ * elsewhere. False when the frame gives no answer in time.
  */
 export async function onMenuWord(frame: WebFrameMain | null, word: string): Promise<boolean> {
   if (!frame || frame.isDestroyed()) return false;
@@ -125,7 +128,9 @@ export async function onMenuWord(frame: WebFrameMain | null, word: string): Prom
     frame,
     // i18n-exempt: a page script, read by no person
     `(() => {${FOCUSED_TEXT}${SELECTION_WORD}
-      return ${MENU_TARGET} === (node ?? field) && value.slice(from, to) === ${JSON.stringify(word)};
+      const kept = ${MENU_TARGET};
+      return !!kept && kept.target === (node ?? field) && kept.from === from && kept.to === to &&
+        value.slice(from, to) === ${JSON.stringify(word)};
     })()`,
   );
   return answer === true;
@@ -234,44 +239,66 @@ async function intoParent(frame: WebFrameMain, point: Point): Promise<Point | nu
 }
 
 /**
+ * One frame's part of where a click at `at` in its page goes: the point in
+ * `next`'s page when this page finds `next`'s iframe uncovered there and the
+ * point inside its content box, true when `next` is null and this page finds
+ * its focused field there, and null otherwise.
+ */
+async function landsIn(
+  frame: WebFrameMain,
+  next: WebFrameMain | undefined,
+  at: Point,
+): Promise<Point | true | null> {
+  const where = JSON.stringify(at);
+  if (!next) {
+    const onField = await askFrame(
+      frame,
+      // i18n-exempt: a page script, read by no person
+      `(() => {${FOCUSED_TEXT}
+        const point = ${where};
+        const hit = document.elementFromPoint(point.x, point.y);
+        return !!hit && (hit === field || field.contains(hit));
+      })()`,
+    );
+    return onField === true ? true : null;
+  }
+  return asPoint(
+    await askFrame(
+      frame,
+      `(() => {${FRAME_BOX}
+        const point = ${where};
+        const box = frameBox(${JSON.stringify(next.name)});
+        if (!box || document.elementFromPoint(point.x, point.y) !== box.element) return null;
+        const inner = { x: point.x - box.x, y: point.y - box.y };
+        return inBox(inner, box) ? inner : null;
+      })()`,
+    ),
+  );
+}
+
+/**
  * Whether a click at `point` in the window's page reaches the focused field
- * through `frames`, the window's page first and the focused frame last: each
- * page finds the next frame's iframe uncovered at the point, inside its
- * content box, and the focused frame's page finds its focused field there.
+ * through `frames`, the window's page first and the focused frame last
+ * (`landsIn`). Each frame learns its point only from its parent's answer, so
+ * the frames answer one after another, and a scroll or resize meanwhile can
+ * move a frame already passed; every frame is then asked again at once with
+ * the same points, and each must give the same answer.
  */
 async function landsOnField(frames: WebFrameMain[], point: Point): Promise<boolean> {
-  let at: Point | null = point;
+  const points = [point];
   for (const [index, frame] of frames.entries()) {
-    const next = frames[index + 1];
-    if (!at) return false;
-    const where = JSON.stringify(at);
-    if (!next) {
-      return (
-        (await askFrame(
-          frame,
-          // i18n-exempt: a page script, read by no person
-          `(() => {${FOCUSED_TEXT}
-            const point = ${where};
-            const hit = document.elementFromPoint(point.x, point.y);
-            return !!hit && (hit === field || field.contains(hit));
-          })()`,
-        )) === true
-      );
-    }
-    at = asPoint(
-      await askFrame(
-        frame,
-        `(() => {${FRAME_BOX}
-          const point = ${where};
-          const box = frameBox(${JSON.stringify(next.name)});
-          if (!box || document.elementFromPoint(point.x, point.y) !== box.element) return null;
-          const inner = { x: point.x - box.x, y: point.y - box.y };
-          return inBox(inner, box) ? inner : null;
-        })()`,
-      ),
-    );
+    const answer = await landsIn(frame, frames[index + 1], points[index] as Point);
+    if (answer === null) return false;
+    if (answer !== true) points.push(answer);
   }
-  return false;
+  const again = await Promise.all(
+    frames.map((frame, index) => landsIn(frame, frames[index + 1], points[index] as Point)),
+  );
+  return again.every((answer, index) =>
+    answer === true
+      ? index === frames.length - 1
+      : answer !== null && JSON.stringify(answer) === JSON.stringify(points[index + 1]),
+  );
 }
 
 /**
@@ -300,7 +327,7 @@ export async function caretWordPoint(contents: WebContents): Promise<Point | nul
   const sent = { x: Math.round(point.x * zoom), y: Math.round(point.y * zoom) };
   if (!(await landsOnField(frames, { x: sent.x / zoom, y: sent.y / zoom }))) return null;
   // Focus that moved while the frames answered leaves the point on another field.
-  if (contents.isDestroyed()) return null;
+  if (contents.isDestroyed() || contents.getZoomFactor() !== zoom) return null;
   if ((contents.focusedFrame ?? contents.mainFrame) !== focused) return null;
   return sent;
 }

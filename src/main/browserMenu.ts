@@ -162,25 +162,28 @@ export function followWindowMenu(win: BrowserWindow): void {
       const word = params.misspelledWord;
       const read = word ? await nearbyText(params.frame, word) : undefined;
       if (read && !read.onWord) return;
+      // Spelling rows act on a word only once its field confirmed it is on that word, so a
+      // frame that gave no answer gets the edit rows alone.
+      const nearby = read?.onWord === true ? read.nearby : undefined;
+      const confirmed = nearby ? word : "";
       const guesses =
-        word && hostPlatform() === "darwin"
-          ? darwinSpellingGuesses(word, { nearby: read?.nearby })
+        confirmed && hostPlatform() === "darwin"
+          ? darwinSpellingGuesses(confirmed, { nearby })
           : [];
       const rows = windowMenuRows({
         selectionText: params.selectionText,
         isEditable: params.isEditable,
         editFlags: params.editFlags,
-        misspelledWord: word,
+        misspelledWord: confirmed,
         dictionarySuggestions: guesses.length > 0 ? guesses : params.dictionarySuggestions,
       });
       const run = async (pick: WindowPick) => {
         if (typeof pick !== "object" && pick !== "add-to-dictionary") return edits[pick]();
-        // A spelling pick acts on the word only while the field the menu opened for
-        // still holds it; a frame that gave no answer then kept no field to check.
-        if (read && !(await onMenuWord(params.frame, word))) return;
+        // A spelling pick acts only while the field still holds the occurrence the menu opened for.
+        if (!(await onMenuWord(params.frame, confirmed))) return;
         if (!current()) return;
         if (typeof pick === "object") contents.replaceMisspelling(pick.replaceWith);
-        else contents.session.addWordToSpellCheckerDictionary(word);
+        else contents.session.addWordToSpellCheckerDictionary(confirmed);
       };
       if (rows.length === 0 || win.isDestroyed() || !current()) return;
       // Shift+F10 or the menu key on Windows and Linux, and the spelling command's click at
