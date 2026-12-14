@@ -3,12 +3,15 @@ import { describe, expect, it } from "vitest";
 import { CLUSTER_LAYOUT, ComputerOrbits } from "./computers";
 import {
   CREW_HOVER,
+  clearLabel,
   crewHit,
   crewHitRadius,
   inCrewZone,
+  type LabelPose,
   placeCrewSummary,
   placeKeySummary,
   placeRowSummary,
+  type SummaryLayout,
   type SummaryRoom,
 } from "./hover";
 import { CrewOrbit, DEFAULT_ORBIT, type OrbitFrame } from "./orbit";
@@ -536,5 +539,60 @@ describe("where a task key's summary sits (FI3-594)", () => {
     const over = placeKeySummary(key, wide, panel, { within: narrow, avoid: [input] });
     expect(over).toMatchObject({ x: 430, y: 300 - lead - 110 });
     expect(over.line).toMatchObject({ x: 550, y: 300, length: lead });
+  });
+});
+
+// INA-167: a summary clears the visible name of a moving crewmate without a
+// layout read per paint, and follows the width a frame gives the name.
+describe("clearLabel", () => {
+  const layout = (): SummaryLayout => ({
+    revision: 0,
+    cx: 0,
+    cy: 0,
+    room: { within: { left: 0, top: 0, right: 1, bottom: 1 }, avoid: [] },
+    size: { width: 10, height: 10 },
+  });
+  const pose = (x: number, y: number, width: number, glyph = false): LabelPose => ({
+    x,
+    y,
+    width,
+    height: glyph ? 24 : 0,
+    glyph,
+  });
+  const box = () => ({ left: 100, top: 50, right: 160, bottom: 70 });
+
+  it("reads the name once, then moves and widens its box with the frame's pose", () => {
+    const l = layout();
+    let reads = 0;
+    const measure = () => {
+      reads++;
+      return box();
+    };
+    const first = { left: 0, top: 0, right: 0, bottom: 0 };
+    clearLabel(l, "a", true, pose(10, 20, 60), first, measure);
+    expect(first).toEqual({ left: 0, top: 0, right: 160, bottom: 70 });
+    // The crewmate moved 30 right and 5 up near the window's edge, which narrowed its name to 40.
+    const next = { left: 500, top: 500, right: 500, bottom: 500 };
+    clearLabel(l, "a", true, pose(40, 15, 40), next, measure);
+    expect(next).toEqual({ left: 130, top: 45, right: 500, bottom: 500 });
+    const wide = { left: 0, top: 0, right: 0, bottom: 0 };
+    clearLabel(l, "a", true, pose(40, 15, 40), wide, measure);
+    expect(wide.right).toBe(160 + 30 - 20);
+    expect(reads).toBe(1);
+  });
+
+  it("measures again when the name turns into a glyph target or another crewmate's", () => {
+    const l = layout();
+    let reads = 0;
+    const measure = () => {
+      reads++;
+      return box();
+    };
+    const into = { left: 0, top: 0, right: 0, bottom: 0 };
+    clearLabel(l, "a", true, pose(0, 0, 60), into, measure);
+    clearLabel(l, "a", true, pose(0, 0, 24, true), into, measure);
+    clearLabel(l, "b", true, pose(0, 0, 24, true), into, measure);
+    clearLabel(l, "b", false, undefined, into, measure);
+    expect(reads).toBe(3);
   });
 });

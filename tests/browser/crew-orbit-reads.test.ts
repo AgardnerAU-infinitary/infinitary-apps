@@ -122,6 +122,7 @@ test("a settled crew ring reads style and layout about once a second, in a resti
   // Started right after a read, so the one-second fallback cannot be what
   // brings the geometry up to date half way.
   await untilRead(scene);
+  const readAt = performance.now();
   parent.style.transition = "translate 600ms linear";
   parent.style.translate = "0 80px";
   try {
@@ -131,8 +132,12 @@ test("a settled crew ring reads style and layout about once a second, in a resti
     const glide = parent.getAnimations()[0] as Animation;
     glide.pause();
     glide.currentTime = 300;
-    // A few frames, far short of the one-second fallback read.
     for (let i = 0; i < 4; i++) await new Promise((done) => requestAnimationFrame(done));
+    // The fallback read is due a second after that read; the measurement
+    // counts only if it was taken before then, whatever the runner's speed.
+    expect(performance.now() - readAt, "ms from the last read to the half way check").toBeLessThan(
+      900,
+    );
     expect(outline() - before, "half way through an 80 px glide").toBeGreaterThan(30);
     expect(outline() - before, "half way through an 80 px glide").toBeLessThan(50);
     glide.finish();

@@ -389,6 +389,8 @@ export type Sim = {
   last: number;
   /** The last frame's real time: the eyes' own clock. */
   lastReal: number;
+  /** The longest step a frame takes; a paced scene raises it (./stageClock.ts). */
+  maxStep: number;
   cur: StateTargets;
   /** Busy-driven ember, blended separately from the state targets. */
   heat: number;
@@ -460,6 +462,7 @@ export function createSim(
     b: 0.9,
     last: stageNow(),
     lastReal: performance.now(),
+    maxStep: MAX_STEP_SECONDS,
     cur: { ...(FM_STATES.idle as StateTargets) },
     heat: 0,
     blink: new Blinker(),
@@ -654,9 +657,9 @@ export function drawFrame(
     sim.bgRgb = fmRgb(sim.bg || "#05070d");
     sim.lastRead = real;
   }
-  const dt = Math.min((now - sim.last) / 1000, MAX_STEP_SECONDS);
+  const dt = Math.min((now - sim.last) / 1000, sim.maxStep);
   sim.last = now;
-  const eyeDt = Math.min(Math.max(0, real - sim.lastReal) / 1000, MAX_STEP_SECONDS);
+  const eyeDt = Math.min(Math.max(0, real - sim.lastReal) / 1000, sim.maxStep);
   sim.lastReal = real;
   const tSec = now / 1000;
   const state = snap.state;

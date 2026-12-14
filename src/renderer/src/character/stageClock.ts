@@ -86,10 +86,16 @@ export const stageClock = new StageClock();
 /**
  * The longest step, in seconds, a painter or the crew model takes in one
  * frame; longer is a stall (a hidden window, a long task) and is not caught
- * up. It holds two rest frames of the paced scene (./motion.ts), so a display
- * whose refreshes fall just past a 30 fps deadline still turns at its rate.
+ * up. The card stage and every other unpaced caller keep this one.
  */
-export const MAX_STEP_SECONDS = 0.07;
+export const MAX_STEP_SECONDS = 0.05;
+
+/**
+ * The same limit for the desktop's paced scenes (./motion.ts): it holds two
+ * rest frames, so a display whose refreshes fall just past a 30 fps deadline
+ * still turns at its rate. Each paced owner sets it as its `maxStep`.
+ */
+export const PACED_STEP_SECONDS = 0.07;
 
 /** Stage time now: the stamp for anything the stage will animate. */
 export function stageNow(): number {

@@ -51,9 +51,11 @@ import { type FocusLightInput, type FocusLightState, lightFrame, restedLight } f
 import {
   type Box,
   CREW_HOVER,
-  coverMoved,
+  clearLabel,
   crewHit,
   inCrewZone,
+  type LabelPose,
+  labelPose,
   placeCrewSummary,
   type SummaryLayout,
   type SummaryRoom,
@@ -429,6 +431,8 @@ export function CrewOrbit({
   const farRef = useRef<HTMLCanvasElement>(null);
   const nearRef = useRef<HTMLCanvasElement>(null);
   const nameRefs = useRef(new Map<string, HTMLButtonElement>());
+  /** Where the last frame put each name: the frame's own placement, read back by `placeSummary`. */
+  const labelPoses = useRef(new Map<string, LabelPose>());
   // A program's root and its finished or unstarted parts, each a button of
   // its own for the keyboard, placed on its painted mark (./marks.ts).
   const markRefs = useRef(new Map<string, HTMLDivElement>());
@@ -684,22 +688,14 @@ export function CrewOrbit({
       right: anchor.x + reach,
       bottom: anchor.y + reach,
     };
-    // The summary clears the name too; it moves with its crewmate, so read once.
+    // The summary clears the name too. Its box is read once per pose kind and
+    // moved by how far the frame's own placement of it has moved since.
     const name = nameRefs.current.get(cm.id);
-    const shown = name !== undefined && !name.hidden;
-    if (layout.label?.id !== cm.id || layout.label.shown !== shown) {
-      layout.label = {
-        id: cm.id,
-        shown,
-        anchor,
-        box:
-          name && shown && name.getClientRects().length > 0
-            ? local(name.getBoundingClientRect(), 0)
-            : null,
-      };
-    }
-    const held = layout.label;
-    if (held.box) coverMoved(clear, held.box, anchor.x - held.anchor.x, anchor.y - held.anchor.y);
+    const pose = labelPoses.current.get(cm.id);
+    const shown = name !== undefined && !name.hidden && pose !== undefined;
+    clearLabel(layout, cm.id, shown, pose, clear, () =>
+      name && name.getClientRects().length > 0 ? local(name.getBoundingClientRect(), 0) : null,
+    );
     const localRoom = {
       within: local(room.within, -SUMMARY_MARGIN_PX),
       avoid: room.avoid.map((box) => local(box, SUMMARY_MARGIN_PX)),
@@ -1288,9 +1284,11 @@ export function CrewOrbit({
         const glyphTarget = Boolean(
           computers && (!namedClusters.has(cm.computerId ?? HOME_COMPUTER) || !names?.[cm.id]),
         );
-        const width = `${glyphTarget ? Math.max(24, cm.size) : placement.width}px`;
+        const pose = labelPose(placement, glyphTarget, cm.size);
+        labelPoses.current.set(cm.id, pose);
+        const width = `${pose.width}px`;
         if (element.style.width !== width) element.style.width = width;
-        const height = glyphTarget ? `${Math.max(24, cm.size)}px` : "";
+        const height = glyphTarget ? `${pose.height}px` : "";
         if (element.style.height !== height) element.style.height = height;
         if (element.classList.contains(GLYPH_TARGET_CLASS) !== glyphTarget)
           element.classList.toggle(GLYPH_TARGET_CLASS, glyphTarget);

@@ -1,6 +1,10 @@
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
+import { crewMeteors } from "../../src/renderer/src/character/crew/meteors";
+import { crewSupernova } from "../../src/renderer/src/character/crew/supernova";
+import { crewWarp } from "../../src/renderer/src/character/crew/warp";
 import { paceHeldBy } from "../../src/renderer/src/character/motion";
+import { stageNow } from "../../src/renderer/src/character/stageClock";
 import { characters, pointAtCrewmate } from "./crew";
 import { openCrewWindow, ringSize } from "./crewOrbit";
 
@@ -25,6 +29,24 @@ async function frames(ms: number, each: () => void): Promise<void> {
   }
 }
 
+/**
+ * Plays one fidget effect the way the first mate does, on every page frame
+ * from its start, until the scene holds the pace; then lets go the way a
+ * cut-short effect does. The effect is at its first frame (a few seconds long)
+ * the whole while the hold is read, so no wall time decides what is checked.
+ */
+async function holdsWhilePlaying(play: (startAt: number) => void, stop: (now: number) => void) {
+  const startAt = stageNow();
+  let held = false;
+  for (let i = 0; i < 120 && !held; i++) {
+    play(startAt);
+    await new Promise((done) => requestAnimationFrame(done));
+    held = crewHeld();
+  }
+  stop(stageNow());
+  return held;
+}
+
 test("the scene holds the full pace while a crewmate's spark flies, a pointer rests on a crewmate or the stage glides, and lets go otherwise", async () => {
   const crew = await openCrewWindow();
   await expect.poll(ringSize).toBe(0);
@@ -36,7 +58,13 @@ test("the scene holds the full pace while a crewmate's spark flies, a pointer re
   // so the pace is held by the spark alone.
   scene.style.transition = "none";
   crew.arrive();
-  await expect.poll(crewHeld, { timeout: 10_000 }).toBe(true);
+  // Read on every page frame from the arrival, so the spark's own span, not a poll's interval, is what is read.
+  let held = false;
+  for (let i = 0; i < 600 && !held; i++) {
+    await new Promise((done) => requestAnimationFrame(done));
+    held = crewHeld();
+  }
+  expect(held, "the spark holds the pace").toBe(true);
   expect(scene.getAnimations().length, "a glide running on the scene").toBe(0);
   scene.style.removeProperty("transition");
 
@@ -94,6 +122,31 @@ test("the scene holds the full pace while a crewmate's spark flies, a pointer re
   } finally {
     parent.style.removeProperty("transition");
     parent.style.removeProperty("opacity");
+  }
+
+  // Section: the crew's warp, supernova and meteors each hold it alone, with the
+  // pointer out of the zone and nothing gliding, and let go once they stop.
+  await userEvent.hover(document.documentElement, nowhere);
+  await expect.poll(crewHeld, { timeout: 5_000 }).toBe(false);
+  for (const [name, play, stop] of [
+    [
+      "a warp",
+      (at: number) => crewWarp.playing("tunnel", at, 81, 0),
+      (now: number) => crewWarp.stopped(now),
+    ],
+    [
+      "a supernova",
+      (at: number) => crewSupernova.playing(at, 81, 0),
+      (now: number) => crewSupernova.stopped(now),
+    ],
+    [
+      "a meteor shower",
+      (at: number) => crewMeteors.playing("shower", at, 81, 0, new Float64Array(32), []),
+      (now: number) => crewMeteors.stopped(now),
+    ],
+  ] as const) {
+    expect(await holdsWhilePlaying(play, stop), `${name} holds the full pace`).toBe(true);
+    await expect.poll(crewHeld, { timeout: 8_000, message: `${name} lets go` }).toBe(false);
   }
 
   // Section: the first mate's fidget holds it under the first mate's own name.

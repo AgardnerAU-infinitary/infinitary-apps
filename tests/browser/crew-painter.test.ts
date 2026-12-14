@@ -11,6 +11,8 @@ import {
   DEFAULT_ORBIT,
   type OrbitFrame,
 } from "../../src/renderer/src/character/crew/orbit";
+import { createSim } from "../../src/renderer/src/character/firstmatePainter";
+import { MAX_STEP_SECONDS } from "../../src/renderer/src/character/stageClock";
 import * as before from "./legacyCrewPainter";
 
 /**
@@ -242,4 +244,12 @@ test("a crewmate drawn without the batched mode is painted exactly as before, as
   let differing = 0;
   for (let p = 0; p < x.length; p++) if (x[p] !== y[p]) differing++;
   expect(differing).toBe(0);
+});
+
+// INA-167: no phone change. The card stage makes its first mate with createSim
+// and never sets a pace, so its frames keep the 50 ms step cap.
+test("a first mate painter made without a pace takes steps of at most 50 ms", () => {
+  const sim = createSim(100, document.createElement("canvas"), 0, 0);
+  expect(sim.maxStep).toBe(MAX_STEP_SECONDS);
+  expect(MAX_STEP_SECONDS).toBe(0.05);
 });

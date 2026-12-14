@@ -90,16 +90,11 @@ export function crewHit(
 
 export type Box = { left: number; top: number; right: number; bottom: number };
 
-/** Widens `into` to hold `box` moved by `dx`, `dy`. */
-export function coverMoved(into: Box, box: Box, dx: number, dy: number): void {
-  into.left = Math.min(into.left, box.left + dx);
-  into.top = Math.min(into.top, box.top + dy);
-  into.right = Math.max(into.right, box.right + dx);
-  into.bottom = Math.max(into.bottom, box.bottom + dy);
-}
-
 /** Where a summary may sit: inside `within`, and over none of `avoid`. */
 export type SummaryRoom = { within: Box; avoid: readonly Box[] };
+
+/** Where a frame put a crewmate's name: its translate, width and (for a glyph target) height. */
+export type LabelPose = { x: number; y: number; width: number; height: number; glyph: boolean };
 
 /** What a summary's placement reuses while the page it read stands. */
 export type SummaryLayout = {
@@ -108,9 +103,49 @@ export type SummaryLayout = {
   cy: number;
   room: SummaryRoom;
   size: { width: number; height: number };
-  /** The crewmate's name box, as it stood when read, and where its anchor was then. */
-  label?: { id: string; shown: boolean; anchor: { x: number; y: number }; box: Box | null };
+  /** The crewmate's name box as read, with the pose the frame had given it. */
+  label?: { id: string; shown: boolean; pose: LabelPose | undefined; box: Box | null };
 };
+
+/** The pose a frame gives a name: a glyph target is a square of at least 24 px, a text name as wide as its placement. */
+export function labelPose(
+  placement: { x: number; y: number; width: number },
+  glyph: boolean,
+  size: number,
+): LabelPose {
+  const side = Math.max(24, size);
+  return {
+    x: placement.x,
+    y: placement.y,
+    width: glyph ? side : placement.width,
+    height: glyph ? side : 0,
+    glyph,
+  };
+}
+
+/**
+ * Widens `clear` to hold the crewmate's name. The name's box is read once, by
+ * `measure`, per crewmate and pose kind, and then follows the frame's own
+ * placement of it, so a moving crewmate costs no layout read per paint.
+ */
+export function clearLabel(
+  layout: SummaryLayout,
+  id: string,
+  shown: boolean,
+  pose: LabelPose | undefined,
+  clear: Box,
+  measure: () => Box | null,
+): void {
+  const held = layout.label;
+  if (held?.id !== id || held.shown !== shown || held.pose?.glyph !== pose?.glyph)
+    layout.label = { id, shown, pose, box: shown ? measure() : null };
+  const { box, pose: read } = layout.label;
+  if (!box || !read || !pose) return;
+  clear.left = Math.min(clear.left, box.left + pose.x - read.x);
+  clear.top = Math.min(clear.top, box.top + pose.y - read.y);
+  clear.right = Math.max(clear.right, box.right + pose.x - read.x + pose.width - read.width);
+  clear.bottom = Math.max(clear.bottom, box.bottom + pose.y - read.y + pose.height - read.height);
+}
 
 export type SummaryPlacement = {
   /** The panel's top-left corner. */

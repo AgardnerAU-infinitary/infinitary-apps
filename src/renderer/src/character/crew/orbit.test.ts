@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MAX_STEP_SECONDS, PACED_STEP_SECONDS } from "../stageClock";
 import {
   CrewOrbit,
   DEFAULT_ORBIT,
@@ -458,8 +459,9 @@ describe("CrewOrbit's waits, reviews and constellations", () => {
   // deadline paints about 55 ms apart, and a skipped refresh must not cost
   // the crew its turn (a stall longer than that still is not caught up).
   it("turns a crewmate as far over a 56 ms paced gap as over two 28 ms frames, and does not catch up a stall", () => {
-    const spin = (times: number[]) => {
+    const spin = (times: number[], paced = true) => {
       const m = orbit();
+      if (paced) m.maxStep = PACED_STEP_SECONDS;
       m.spawn("a", "working", 0);
       run(m, 0, DEFAULT_ORBIT.spawnMs + 400);
       let t = DEFAULT_ORBIT.spawnMs + 400;
@@ -476,5 +478,20 @@ describe("CrewOrbit's waits, reviews and constellations", () => {
     expect(paced / smooth).toBeGreaterThan(0.95);
     expect(paced / smooth).toBeLessThan(1.05);
     expect(spin([2000]) / spin([70])).toBeLessThan(1.05);
+  });
+
+  // The card stage's orbit is unpaced and keeps its 50 ms cap, so a phone's
+  // card motion does not change (INA-167: no phone change).
+  it("keeps an unpaced orbit's 50 ms step cap and its stall rule", () => {
+    const turn = (gap: number) => {
+      const m = orbit();
+      m.spawn("a", "working", 0);
+      run(m, 0, DEFAULT_ORBIT.spawnMs + 400);
+      const t = DEFAULT_ORBIT.spawnMs + 400;
+      const from = m.update(t).crew[0]?.spin ?? 0;
+      return (m.update(t + gap).crew[0]?.spin ?? 0) - from;
+    };
+    expect(orbit().maxStep).toBe(MAX_STEP_SECONDS);
+    expect(turn(56) / turn(50)).toBeLessThan(1.001);
   });
 });

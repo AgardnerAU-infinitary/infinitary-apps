@@ -78,6 +78,61 @@ async function readsWhileOpen() {
   return { reads, paints: paints - from, seats: seats.size };
 }
 
+const seat = () => document.querySelector<HTMLElement>("[data-crew-target]");
+const panel = () => seat()?.parentElement?.lastElementChild as HTMLElement;
+/** The panel sits inside the window clear of the brackets round its crewmate. */
+const aligned = () => {
+  const p = panel().getBoundingClientRect();
+  const t = seat()?.getBoundingClientRect() as DOMRect;
+  const apart = p.right <= t.left || p.left >= t.right || p.bottom <= t.top || p.top >= t.bottom;
+  return apart && p.left >= -0.5 && p.right <= window.innerWidth + 0.5;
+};
+const settled = async () => {
+  let last = "";
+  await expect
+    .poll(async () => {
+      await new Promise((done) => requestAnimationFrame(done));
+      const now = panel().style.transform + seat()?.style.transform;
+      const same = now === last;
+      last = now;
+      return same;
+    })
+    .toBe(true);
+};
+
+/**
+ * The summary's cached layout is dropped by each cause on its own: the panel's
+ * own size, the room's top bar and the window; the checks read where the
+ * panel really stands against the brackets, the window and the bar.
+ */
+async function checkGeometryChanges() {
+  await settled();
+  expect(aligned(), "aligned before any change").toBe(true);
+  // A panel too wide for the seat it had: the seat's size is the panel's own.
+  panel().style.width = `${window.innerWidth - 40}px`;
+  await expect.poll(aligned, { message: "re-seated for the panel's new size" }).toBe(true);
+  panel().style.removeProperty("width");
+  await settled();
+  // A top bar that grows over the seat: the room moves, nothing else does.
+  const bar = document.querySelector<HTMLElement>("[data-topbar]");
+  const before = panel().getBoundingClientRect();
+  if (bar) bar.style.height = `${before.top + 30}px`;
+  await expect
+    .poll(
+      () => panel().getBoundingClientRect().top >= (bar?.getBoundingClientRect().bottom ?? 0) - 0.5,
+      {
+        message: "re-seated below the grown top bar",
+      },
+    )
+    .toBe(true);
+  bar?.style.removeProperty("height");
+  await settled();
+  // A narrower window.
+  await page.viewport(900, 640);
+  await expect.poll(aligned, { message: "re-seated in the narrower window" }).toBe(true);
+  await openSize();
+}
+
 test("an open summary on a moving named crewmate or program mark measures the scene and its name a fraction of the paints", async () => {
   const bridge = fakeBridge(subscribed(await seededHome({ crew: CREW })));
   bridge.answer("inf:devices:list", () => [PEER]);
@@ -104,19 +159,7 @@ test("an open summary on a moving named crewmate or program mark measures the sc
     expect(open.seats, `${what}'s summary seats while it moves`).toBeGreaterThan(1);
     expect(open.reads, `layout reads under ${what}'s summary`).toBeLessThanOrEqual(open.paints / 5);
     if (what === "a program mark") {
-      // The cached layout is dropped by a resize: the summary re-seats at once.
-      const seat = () => document.querySelector<HTMLElement>("[data-crew-target]")?.style.transform;
-      await expect
-        .poll(async () => {
-          const first = seat();
-          await new Promise((done) => requestAnimationFrame(done));
-          return seat() === first;
-        })
-        .toBe(true);
-      const settled = seat();
-      await page.viewport(900, 640);
-      await expect.poll(seat, { message: "the summary re-seats after a resize" }).not.toBe(settled);
-      await openSize();
+      await checkGeometryChanges();
     }
     (document.activeElement as HTMLElement | null)?.blur();
     await expect.poll(summary).toBeNull();

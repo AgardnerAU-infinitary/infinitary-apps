@@ -5,6 +5,7 @@ import type { Slot } from "@shared/modelSlots";
 import { HERE } from "../../../../shared/deviceNames";
 import { Spring } from "../face";
 import type { MeteorFrame } from "../meteors";
+import { PACED_STEP_SECONDS } from "../stageClock";
 import type { SupernovaFrame } from "../supernova";
 import type { WarpFrame } from "../warp";
 import { type Program, programShare } from "./constellation";
@@ -516,6 +517,7 @@ export class ComputerOrbits extends CrewOrbit {
         },
       ),
     };
+    local.model.maxStep = PACED_STEP_SECONDS;
     local.model.subscribe(() => this.bump());
     this.locals.set(id, local);
     for (const [reviewer, builder] of this.reviewEdges) local.model.setReview(reviewer, builder);
