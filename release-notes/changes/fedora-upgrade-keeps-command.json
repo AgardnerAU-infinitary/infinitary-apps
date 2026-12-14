@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "fedora-upgrade-keeps-command",
+      "kind": "fix",
+      "area": "updates",
+      "title": "The infinitary command stays after an update on Fedora",
+      "body": "Updating Infinitary's Fedora package no longer takes away the infinitary command, so you can still start the app from a terminal or a script after an update. Before, the update left Infinitary installed but the command missing.",
+      "noPicture": "This changes what an update leaves on the system, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
