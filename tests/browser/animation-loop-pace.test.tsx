@@ -97,6 +97,24 @@ test.each(REFRESH_RATES)(
   },
 );
 
+test("a paced loop on a 36 Hz display keeps 30 frames a second at rest and draws every frame held", () => {
+  const screen = display(36);
+  const loop = mount(true);
+  try {
+    screen.run(10_000);
+    // Deadlines advance by their period, so frames 27.8 ms apart still average the target.
+    expect(loop.frames.length / 10, "frames a second at rest").toBeGreaterThan(29);
+    expect(loop.frames.length / 10, "frames a second at rest").toBeLessThan(31);
+    holdFullPace("test", 60_000, screen.now());
+    loop.frames.length = 0;
+    screen.run(10_000);
+    expect(loop.frames.length / 10, "frames a second held").toBeGreaterThan(35);
+    expect(loop.frames.length / 10, "frames a second held").toBeLessThan(37);
+  } finally {
+    loop.unmount();
+  }
+});
+
 test("a loop that is not paced draws on every display frame", () => {
   const screen = display(144);
   const loop = mount(false);
