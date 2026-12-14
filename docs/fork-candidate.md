@@ -8,12 +8,14 @@ A clean checkout gets the exact contribution and repair commits with `retrieve` 
 
 ## The register
 
-Each patch has an id, a title, an owner, a status, an upstream pull request link, dependencies, and the tests that own its behaviour.
+Each patch has an id, a title, an owner, a status, an upstream pull request link (or, for a change of the fork's own, its fork branch), dependencies, and the tests that own its behaviour.
 A patch's commits are the range `base..head`, both full SHAs, and are replayed in register order.
 A partial adoption lists the commits that remain as an explicit `commits` list instead.
 A contribution that conflicts with upstream main gets a fork-only `repair`: the repaired range, the one upstream commit it applies on, the contribution head it repairs and a branch name.
 A build on any other base stops with `repair-stale`.
 The contribution's own pull request and branch stay as they are.
+A change of the fork's own, which has no contribution upstream, names the fork branch that holds it as `fork` instead of an upstream link; that branch's name is `fleet-fix/` and one more step of letters, digits, dots, dashes and underscores, its patch id holds only lowercase letters, digits and dashes, and a patch with `fork` has no `repair`.
+Unlike a repair it is valid on any base it replays onto without a conflict.
 A dependency is listed before the patch that needs it.
 
 | Status | Meaning |
@@ -28,7 +30,8 @@ The register never changes a contribution branch.
 ## Building and the gate
 
 Every command except `retrieve` and `retrieve-source` first fetches upstream main from the maintainers' repository into a ref of its own, reads its SHA once, deletes the ref and passes that SHA through the whole command; no shared ref is left behind.
-`retrieve` fetches each contribution's `refs/pull/N/head` from upstream and each repair branch from the fork, then checks that every range resolves.
+`retrieve` fetches each contribution's `refs/pull/N/head` from upstream, and each repair branch and each branch of the fork's own changes from the fork, then checks that every range resolves.
+A fork branch must still hold its patch's pinned head, and the pinned base must be an ancestor of that head, or `retrieve` stops.
 A new candidate starts on exactly the fetched upstream main tip; an older ancestor is refused.
 Only the checks that replay an approved candidate name an older base, and they say so.
 `build` starts a scratch worktree on that SHA and cherry-picks each candidate's commits one at a time, recording the tree after each.
@@ -63,6 +66,7 @@ Any other movement reads as `lagging`, and the candidate is rebuilt on the new t
 A commit is adopted when it is an ancestor of upstream or `git cherry` finds a commit with the same patch.
 `merged` and `equivalent` mean every commit is adopted, `partial` leaves the rest as the residual in series order, and `retain` means none is.
 A squashed or heavily rewritten adoption has no match and reads as `retain`, for its owner to settle by hand.
+A patch whose behaviour test is a package check rather than a vitest file, such as `fork-fedora-upgrade-command`'s `scripts/check-linux-package.sh`, stays in every candidate until the gate can bind package proof: `behaviour` writes only vitest proof and `handoff` omits a patch only with a bound pass of every registered test file, so `handoff` refuses to omit it, and labelling it `upstreamed` by hand overrides nothing.
 `build` omits an `upstreamed` patch only when the removal proof clears it.
 `behaviour` then runs its tests in a clean checkout of a verified candidate that does not carry it, and writes a run bound to the candidate source, the upstream SHA, the patch and the test files.
 `behaviour` runs every registered test file and keeps the files vitest reports as passed that ran at least one case and failed none; a file whose cases were all skipped is not a pass.
@@ -74,9 +78,9 @@ Earlier releases stay as they are.
 
 A rehearsal tests the approved source itself, because a fresh replay need not give the same SHA.
 After approval the source is pushed to a branch of the fork that is not a default branch, and `retrieve-source --ref refs/heads/<branch> --approved <sha>` needs no register and fetches it into a clean checkout and takes only a full `refs/heads/` branch ref, keeps its local pin only after the fetched SHA matches, and refuses a ref that names another commit or a default branch.
-Its inputs come separately: `retrieve` fetches the contribution and repair commits, and `build` replays them only for a new candidate.
+Its inputs come separately: `retrieve` fetches the contribution, repair and fork commits, and `build` replays them only for a new candidate.
 
 ## What proves a repair
 
-A fork-only repair is proved by the register's behaviour test files, the project's check on the repaired tree, and the journeys its change adds, which the branch requests by file as `docs/testing.md` describes ("What a task branch requests").
+A fork-only repair or a change of the fork's own is proved by the register's behaviour test files, the project's check on the repaired tree, and the journeys its change adds, which the branch requests by file as `docs/testing.md` describes ("What a task branch requests").
 A single local journey pass shows the repair works; it does not replace that request.

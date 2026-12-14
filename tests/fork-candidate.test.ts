@@ -1060,6 +1060,66 @@ describe("a clean checkout", () => {
       rmSync(fork, { recursive: true, force: true });
     }
   });
+  // The Fedora command fix carried in the register: the fork's own change has no contribution upstream, so a clean
+  // checkout gets it from the fork branch that holds it.
+  it("retrieves the fork's own change from its fork branch, with no pull request upstream", () => {
+    const w = world();
+    const fork = mkdtempSync(join(tmpdir(), "fork-remote-"));
+    const clean = mkdtempSync(join(tmpdir(), "fork-clean-"));
+    try {
+      execFileSync("git", ["clone", "-q", repo, fork], { stdio: "pipe" });
+      const sh = (...args: string[]) =>
+        execFileSync("git", args, {
+          cwd: fork,
+          encoding: "utf8",
+          env: { ...process.env, ...ENV },
+        }).trim();
+      sh("checkout", "-q", "-b", "fleet-fix/own", w.upstream);
+      writeFileSync(join(fork, "own.txt"), "own\n");
+      sh("add", "own.txt");
+      sh("commit", "-q", "-m", "fix: the fork's own");
+      const own = sh("rev-parse", "HEAD");
+      const { upstreamLink: _, ...rest } = patch("own", w.upstream, own);
+      const register = parseRegister(
+        JSON.stringify({ version: 1, patches: [{ ...rest, fork: { branch: "fleet-fix/own" } }] }),
+      );
+      execFileSync("git", ["init", "-q", clean], { stdio: "pipe" });
+      const refs = retrievePatchRefs({ repo: clean, register, forkUrl: fork, upstreamUrl: repo });
+      expect(refs).toEqual(["refs/fork/own/own"]);
+      expect(replayCommits(clean, register.patches[0] as Patch)).toEqual([own]);
+      const pinned = register.patches[0] as Patch;
+      // Both stale pins are already in the clean checkout under refs of their own, so only the ancestry guard can
+      // refuse them, not a missing object.
+      sh("checkout", "-q", "-b", "other", w.upstream);
+      writeFileSync(join(fork, "other.txt"), "other\n");
+      sh("add", "other.txt");
+      sh("commit", "-q", "-m", "fix: not on the fork branch");
+      const other = sh("rev-parse", "HEAD");
+      execFileSync(
+        "git",
+        [
+          "fetch",
+          "-q",
+          "--no-tags",
+          fork,
+          "+refs/heads/other:refs/test/other",
+          `+${w.b.head}:refs/test/side`,
+        ],
+        { cwd: clean, stdio: "pipe" },
+      );
+      const elsewhere = { ...register, patches: [{ ...pinned, head: other }] };
+      expect(() =>
+        retrievePatchRefs({ repo: clean, register: elsewhere, forkUrl: fork, upstreamUrl: repo }),
+      ).toThrow(/does not hold its pinned head/);
+      const sideBase = { ...register, patches: [{ ...pinned, base: w.b.head as string }] };
+      expect(() =>
+        retrievePatchRefs({ repo: clean, register: sideBase, forkUrl: fork, upstreamUrl: repo }),
+      ).toThrow(/is not an ancestor of its head/);
+    } finally {
+      rmSync(clean, { recursive: true, force: true });
+      rmSync(fork, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("the register", () => {
@@ -1067,9 +1127,11 @@ describe("the register", () => {
 
   it("loads the committed register with its invariants", () => {
     for (const p of real.patches) {
-      expect(p.upstreamLink).toMatch(
-        /^https:\/\/github\.com\/infinitary-labs\/infinitary-apps\/pull\/\d+$|\/pulls$/,
-      );
+      if (p.fork) expect(p.fork.branch).toMatch(/^fleet-fix\//);
+      else
+        expect(p.upstreamLink).toMatch(
+          /^https:\/\/github\.com\/infinitary-labs\/infinitary-apps\/pull\/\d+$|\/pulls$/,
+        );
       if (p.status === "candidate") expect(p.behaviourTest.paths.length).toBeGreaterThan(0);
       if (p.status === "held") expect(p.base).toBeUndefined();
       if (p.repair) expect(p.repair.upstreamSha).toBe(p.base);
@@ -1100,13 +1162,40 @@ describe("the register", () => {
     expect(restored.ok && restored.record.patches.map((p) => p.id)).toEqual(["a", "b"]);
   });
 
-  it("rejects a dependency listed after its dependent and a candidate without a full range", () => {
+  it("rejects a dependency listed after its dependent, a candidate without a full range, a mislabelled link and an unsafe fork branch", () => {
     const w = world();
     const bad = JSON.stringify({ version: 1, patches: [{ ...w.a, dependencies: ["b"] }, w.b] });
     expect(() => parseRegister(bad)).toThrow(/depends on b/);
     expect(() =>
       parseRegister(JSON.stringify({ version: 1, patches: [{ ...w.a, head: "abc" }] })),
     ).toThrow(/full base and head/);
+    const { upstreamLink: _, ...own } = w.a;
+    expect(() => parseRegister(JSON.stringify({ version: 1, patches: [own] }))).toThrow(
+      /needs upstreamLink/,
+    );
+    expect(() =>
+      parseRegister(
+        JSON.stringify({ version: 1, patches: [{ ...w.a, fork: { branch: "fleet-fix/a" } }] }),
+      ),
+    ).toThrow(/no upstream link or repair/);
+    for (const branch of [
+      "main",
+      "fleet-fix/../main",
+      "fleet-fix/a:refs/heads/main",
+      "fleet-fix/*",
+    ]) {
+      expect(() =>
+        parseRegister(JSON.stringify({ version: 1, patches: [{ ...own, fork: { branch } }] })),
+      ).toThrow(/fleet-fix\/<name>/);
+    }
+    expect(() =>
+      parseRegister(
+        JSON.stringify({
+          version: 1,
+          patches: [{ ...own, id: "a/../b", fork: { branch: "fleet-fix/a" } }],
+        }),
+      ),
+    ).toThrow(/names a local ref/);
     expect(readFileSync(join(__dirname, "../fork/patch-register.json"), "utf8")).not.toMatch(
       /ghp_|sk-/,
     );

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-own-patch",
+      "reason": "Let the fork's patch register carry a change of the fork's own from a fork branch, and register the Fedora command fix there; the fix's own release note travels with its commits, and this changes only how the fork's build is assembled."
+    }
+  ]
+}
