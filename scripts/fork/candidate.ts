@@ -27,7 +27,13 @@ export type Patch = {
    * valid only on `upstreamSha`, and `from` names the contribution head it repairs. The contribution itself is untouched.
    */
   repair?: { upstreamSha: string; from: string; branch: string };
-  upstreamLink: string;
+  /**
+   * The fork's own change, which has no contribution upstream: `base..head` lives on this branch of the fork, and
+   * the patch then has no `upstreamLink`. Unlike a repair it is valid on any base it replays onto without a conflict.
+   */
+  fork?: { branch: string };
+  /** The contribution's pull request upstream; absent only on the fork's own change (`fork`). */
+  upstreamLink?: string;
   dependencies: string[];
   behaviourTest: { owns: string; paths: string[] };
   note?: string;
@@ -90,8 +96,14 @@ export function parseRegister(text: string): Register {
   for (const p of raw.patches) {
     if (!p.id || seen.has(p.id)) throw new Error(`register: patch id missing or repeated: ${p.id}`);
     if (!["candidate", "blocked", "held", "upstreamed"].includes(p.status)) throw new Error(`register: ${p.id} has an unknown status`);
-    for (const k of ["owner", "upstreamLink", "title"] as const) {
+    for (const k of ["owner", "title"] as const) {
       if (!p[k]) throw new Error(`register: ${p.id} needs ${k}`);
+    }
+    if (p.fork) {
+      if (!p.fork.branch) throw new Error(`register: ${p.id} needs the fork branch that holds its change`);
+      if (p.upstreamLink || p.repair) throw new Error(`register: ${p.id} is the fork's own change, so it has no upstream link or repair`);
+    } else if (!p.upstreamLink) {
+      throw new Error(`register: ${p.id} needs upstreamLink`);
     }
     if (!p.behaviourTest?.owns || !Array.isArray(p.behaviourTest.paths)) throw new Error(`register: ${p.id} needs a behaviour test`);
     if (p.status !== "held" && p.status !== "blocked" && !(p.base && SHA.test(p.base) && p.head && SHA.test(p.head))) {
@@ -547,7 +559,8 @@ const PULL = /\/pull\/(\d+)$/;
 
 /**
  * What a clean checkout needs before it can build: each contribution's pull request head from the maintainers'
- * repository and each fork-only repair's branch from the fork, then proof that every registered range resolves.
+ * repository, and each fork-only repair's branch and the branch of each change of the fork's own from the fork,
+ * then proof that every registered range resolves.
  * Returns the refs it wrote.
  */
 export function retrievePatchRefs(opts: { repo: string; register: Register; forkUrl: string; upstreamUrl?: string }): string[] {
@@ -555,7 +568,7 @@ export function retrievePatchRefs(opts: { repo: string; register: Register; fork
   const written: string[] = [];
   for (const patch of opts.register.patches) {
     if (!patch.base || !patch.head) continue;
-    const pull = PULL.exec(patch.upstreamLink)?.[1];
+    const pull = patch.upstreamLink ? PULL.exec(patch.upstreamLink)?.[1] : undefined;
     if (pull) {
       git(repo, ["fetch", "--quiet", "--no-tags", opts.upstreamUrl ?? UPSTREAM_URL, `+refs/pull/${pull}/head:refs/fork/contributions/${pull}`]);
       written.push(`refs/fork/contributions/${pull}`);
@@ -563,6 +576,10 @@ export function retrievePatchRefs(opts: { repo: string; register: Register; fork
     if (patch.repair) {
       git(repo, ["fetch", "--quiet", "--no-tags", opts.forkUrl, `+refs/heads/${patch.repair.branch}:refs/fork/repairs/${patch.id}`]);
       written.push(`refs/fork/repairs/${patch.id}`);
+    }
+    if (patch.fork) {
+      git(repo, ["fetch", "--quiet", "--no-tags", opts.forkUrl, `+refs/heads/${patch.fork.branch}:refs/fork/own/${patch.id}`]);
+      written.push(`refs/fork/own/${patch.id}`);
     }
     replayCommits(repo, patch);
     resolveCommit(repo, patch.head);

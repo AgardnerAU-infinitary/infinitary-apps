@@ -78,6 +78,25 @@
       "head": "16a62e1bebdccb6f0ef809d755c96b4fa7732388"
     },
     {
+      "id": "fork-fedora-upgrade-command",
+      "title": "Keep the infinitary command through a Fedora package upgrade",
+      "owner": "INF-15",
+      "status": "candidate",
+      "fork": {
+        "branch": "fleet-fix/fedora-upgrade-command"
+      },
+      "dependencies": [],
+      "behaviourTest": {
+        "owns": "After a Fedora package upgrade, including the first from a package without the fix, /usr/bin/infinitary still leads to the launcher; a removal still takes it away.",
+        "paths": [
+          "scripts/check-linux-package.sh"
+        ]
+      },
+      "base": "0ed6210d7c1212c3fd4e55a6ff9d82990414d284",
+      "head": "772f030443dddd9bc7ce2626e4c703ed6fec50cc",
+      "note": "The fork's own fix; upstream main 0ed6210d7 has the same Fedora fault and no contribution for it is open. The removal script's alternative removal runs on a removal alone, and the Fedora package's %posttrans registers the launcher again after an older package's removal script took it. Its behaviour test is the Linux package check, which runs in Ubuntu and Fedora containers rather than under vitest, so dropping this patch once upstream fixes the fault is settled by hand."
+    },
+    {
       "id": "pr-184-diagram-drag",
       "title": "Retain diagram text when a mouse drag overshoots",
       "owner": "INA-124 removal example",
