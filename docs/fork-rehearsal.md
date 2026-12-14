@@ -61,12 +61,14 @@ For each Ubuntu and Fedora package, x64 and arm64, it checks that the newer fork
 The updater never goes back, so a rollback is a new release: the older source is staged again under a higher release id and version, then updated to like any other.
 Its last good link names the release that was independently verified as good, never the failed one; `--installed` names the failed release it must still outrank in id and version, so the updater accepts it.
 
-## Not covered by the stand-in rehearsal
+## Required before the rehearsal closes
 
 A stand-in package binds the exact source to the bytes the updater sees; it is not installable, and `verify` refuses it unless `--allow-stand-in true`.
-This rehearsal proves the verification and the updater's answers, not a package's life on a computer.
-It does not claim the following; they need disposable targets, and a signing or privileged step needs the person's separate approval:
+The tooling above proves the verification and the updater's answers, not a package's life on a computer.
+The rehearsal does not close, and the fork rollout does not start, until both of these results are handed over with the exact release they ran against:
 
-- building and installing real `.deb` and `.rpm` packages, a package's boot without a login, its sandboxed service restart, and recovery after a failed start: the real Linux part, in disposable Ubuntu and Fedora containers, which also wires the real root installer to `installVerified`;
-- a signed Mac archive, which needs the fork's own team in `packaging/release-identity.json`, and launchd on a Mac;
-- an older window or worker connected to a newer home, with the offered update or the documented refusal recorded: it waits for the Mac and Linux builds and the captain's answer on the fork's Mac signing.
+- Native package results: real `.deb` and `.rpm` packages installed through `installVerified` and the existing root installer on disposable Ubuntu and Fedora targets, the official and fork builds each refusing the other's release, boot without a login, the sandboxed service restart, and recovery after a failed start.
+  A signing or privileged step needs the person's separate approval.
+- Mixed-version results: an older window and worker connected to a newer home in isolated profiles, with the offered update, the reconnection or the documented refusal recorded.
+
+The Mac archive is rehearsed with a stand-in signature check; real signing with the fork's own team (`packaging/release-identity.json`) is left to the rollout.
