@@ -17193,6 +17193,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Output`;
   }
+  function accountsCustomApiPriceProvider() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اسم المزوّد`;
+      case "de":
+        return `Anbietername`;
+      case "es":
+        return `Nombre del proveedor`;
+      case "fr":
+        return `Nom du fournisseur`;
+      case "ja":
+        return `プロバイダー名`;
+      case "ko":
+        return `제공자 이름`;
+      case "pt-BR":
+        return `Nome do provedor`;
+      case "ru":
+        return `Название провайдера`;
+      case "vi":
+        return `Tên nhà cung cấp`;
+      case "zh-Hans":
+        return `服务商名称`;
+      case "zh-Hant":
+        return `供應商名稱`;
+      case "en-XA":
+        return `[Þŕöṽîðéŕ ñáɱé ~~~~~]`;
+      case "ar-XB":
+        return `‮Provider name‬`;
+    }
+    return `Provider name`;
+  }
+  function accountsCustomApiPriceProviderHint(input2) {
+    const protocol = input2.protocol;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المزوّد الذي تذكره تقارير الاستخدام لهذا النموذج، مثل الشركة التي تستضيفه. إذا تُرك فارغًا، تذكر ${protocol} حسب بروتوكول API. تغييره لا يعيد فحص النموذج أبدًا.`;
+      case "de":
+        return `Der Anbieter, den Nutzungsberichte für dieses Modell nennen, etwa das Unternehmen, das es hostet. Leer gelassen nennen sie ${protocol}, nach dem API-Protokoll. Eine Änderung prüft das Modell nie erneut.`;
+      case "es":
+        return `El proveedor que los informes de uso indican para este modelo, como la empresa que lo aloja. Si lo dejas vacío, indican ${protocol}, según el protocolo de API. Cambiarlo nunca vuelve a comprobar el modelo.`;
+      case "fr":
+        return `Le fournisseur que les rapports d’utilisation indiquent pour ce modèle, comme l’entreprise qui l’héberge. Laissé vide, ils indiquent ${protocol}, d’après le protocole d’API. Le modifier ne revérifie jamais le modèle.`;
+      case "ja":
+        return `使用量の報告がこのモデルに付けるプロバイダー名です。たとえば、モデルをホストしている会社です。空欄なら、API プロトコルから ${protocol} と報告します。変えてもモデルを再確認することはありません。`;
+      case "ko":
+        return `사용량 보고에서 이 모델에 붙이는 제공자 이름입니다. 예를 들어 모델을 호스팅하는 회사입니다. 비워 두면 API 프로토콜에 따라 ${protocol}(으)로 보고합니다. 바꿔도 모델을 다시 확인하지 않습니다.`;
+      case "pt-BR":
+        return `O provedor que os relatórios de uso indicam para este modelo, como a empresa que o hospeda. Em branco, eles indicam ${protocol}, conforme o protocolo de API. Mudá-lo nunca verifica o modelo de novo.`;
+      case "ru":
+        return `Провайдер, которого отчёты об использовании указывают для этой модели, например компания, где она размещена. Если оставить поле пустым, они укажут ${protocol} по протоколу API. Изменение не запускает повторную проверку модели.`;
+      case "vi":
+        return `Nhà cung cấp mà báo cáo sử dụng ghi cho mô hình này, chẳng hạn công ty lưu trữ mô hình. Để trống, báo cáo sẽ ghi ${protocol} theo giao thức API. Đổi tên này sẽ không kiểm tra lại mô hình.`;
+      case "zh-Hans":
+        return `用量报告为该模型标注的服务商，例如托管它的公司。留空时，报告按 API 协议标注为 ${protocol}。修改它不会重新检查模型。`;
+      case "zh-Hant":
+        return `用量回報為該模型標示的供應商，例如代管它的公司。留空時，回報會依 API 通訊協定標示為 ${protocol}。修改它不會重新檢查模型。`;
+      case "en-XA":
+        return `[Ûšáĝé ŕéþöŕţš ñáɱé ţĥîš áš ţĥé ɱöðéļ'š þŕöṽîðéŕ, šûçĥ áš ţĥé çöɱþáñý ţĥáţ ĥöšţš îţ. Ļéƒţ ƀļáñķ, ţĥéý ñáɱé ${protocol}, ƒŕöɱ ţĥé ÅÞÎ þŕöţöçöļ. Çĥáñĝîñĝ îţ ñéṽéŕ çĥéçķš ţĥé ɱöðéļ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Usage reports name this as the model's provider, such as the company that hosts it. Left blank, they name ‬${protocol}‮, from the API protocol. Changing it never checks the model again.‬`;
+    }
+    return `Usage reports name this as the model's provider, such as the company that hosts it. Left blank, they name ${protocol}, from the API protocol. Changing it never checks the model again.`;
+  }
   function accountsCustomApiPriceTitle() {
     switch (currentLanguage()) {
       case "ar":
@@ -288019,6 +288082,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiPriceInvalid,
     accountsCustomApiPriceName,
     accountsCustomApiPriceOutput,
+    accountsCustomApiPriceProvider,
+    accountsCustomApiPriceProviderHint,
     accountsCustomApiPriceTitle,
     accountsCustomApiProfileRefused,
     accountsCustomApiProfileRefusedSaid,
@@ -295330,6 +295395,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiPriceInvalid": [],
     "accountsCustomApiPriceName": [],
     "accountsCustomApiPriceOutput": [],
+    "accountsCustomApiPriceProvider": [],
+    "accountsCustomApiPriceProviderHint": ["protocol"],
     "accountsCustomApiPriceTitle": [],
     "accountsCustomApiProfileRefused": ["profile"],
     "accountsCustomApiProfileRefusedSaid": ["profile", "reason"],
@@ -315495,6 +315562,11 @@ ${FRAME_KEYBOARD_SCRIPT}
     name: string().trim().min(1).max(128).optional(),
     cost: customModelCostSchema.optional(),
     /**
+     * Who serves the model, as the usage report names its provider
+     * (`reportedProviderName`); like the name, never part of its check.
+     */
+    providerName: string().trim().min(1).max(64).optional(),
+    /**
      * What a connection file says the model reads. Absent (a typed line), the
      * check tries a picture; without `image`, it sends none and the model stays text-only.
      */
@@ -317610,6 +317682,19 @@ ${FRAME_KEYBOARD_SCRIPT}
      * read the split; absent when nothing said it. Claude's usage sets it.
      */
     cacheLifetime: _enum(CACHE_LIFETIMES).optional(),
+    /**
+     * The reasoning level the request ran at, as a card's model chip reads it
+     * (`replyEffort`): the level the provider adapter sent, `off` where it
+     * switched thinking off or the model has none, `default` where the model
+     * keeps its own. Absent where the session cannot tell; Pi and Claude sessions set it.
+     */
+    effort: reasoningSchema.shape.level.optional(),
+    /**
+     * The provider the usage report names for a custom connection's model
+     * (`reportedProviderName`): the name the person stated, else its protocol's.
+     * Absent for every other provider, which the report names by its own id.
+     */
+    providerName: string().max(64).optional(),
     /**
      * Each model that served the turn, with its own share, when the session
      * names them (Claude does: a turn can call several). The counts above are
