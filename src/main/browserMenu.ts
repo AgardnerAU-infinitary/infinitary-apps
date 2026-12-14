@@ -148,15 +148,25 @@ export function followWindowMenu(win: BrowserWindow): void {
     paste: () => contents.paste(),
     "select-all": () => contents.selectAll(),
   };
+  let latest = 0;
   contents.on("context-menu", (_event, params) => {
     // Read before the first wait, so a later right click cannot take this one's place.
     const atCaret = takeCaretClick(contents);
+    const request = ++latest;
+    const focused = contents.focusedFrame;
+    // A newer right click, or focus moved to another frame, leaves this menu's
+    // word behind: it opens and acts only while it is still the latest.
+    const current = () =>
+      request === latest && !contents.isDestroyed() && contents.focusedFrame === focused;
     void (async () => {
       const word = params.misspelledWord;
+      const nearby =
+        word && hostPlatform() === "darwin" ? await nearbyText(params.frame, word) : undefined;
+      // A Mac's right click selects the word; a selection that moved on while the frame
+      // answered means the person went on typing or to another field.
+      if (nearby && !nearby.selected) return;
       const guesses =
-        word && hostPlatform() === "darwin"
-          ? darwinSpellingGuesses(word, { nearby: await nearbyText(params.frame, word) })
-          : [];
+        word && hostPlatform() === "darwin" ? darwinSpellingGuesses(word, { nearby }) : [];
       const rows = windowMenuRows({
         selectionText: params.selectionText,
         isEditable: params.isEditable,
@@ -170,7 +180,7 @@ export function followWindowMenu(win: BrowserWindow): void {
           contents.session.addWordToSpellCheckerDictionary(word);
         else edits[pick]();
       };
-      if (rows.length === 0 || win.isDestroyed()) return;
+      if (rows.length === 0 || win.isDestroyed() || !current()) return;
       // Shift+F10 or the menu key on Windows and Linux, and the spelling command's click at
       // the caret, open it at the selection, not the pointer.
       const keyboard = params.menuSourceType === "keyboard" || atCaret;
@@ -178,7 +188,7 @@ export function followWindowMenu(win: BrowserWindow): void {
         win,
         rows,
         (pick) => {
-          if (!contents.isDestroyed()) run(pick);
+          if (current()) run(pick);
         },
         {
           ...(keyboard ? { x: params.x, y: params.y } : {}),

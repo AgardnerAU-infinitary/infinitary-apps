@@ -145,8 +145,9 @@ export const shellChannels = {
     request: z.tuple([]),
     response: resetAnswerSchema,
   },
-  // A window command the main process runs (the size keys), chosen by name
-  // in command search (docs/keyboard.md): the same handler its key runs.
+  // A window command the main process runs (the size keys, and Show spelling
+  // suggestions at the focused field), chosen by name in command search
+  // (docs/keyboard.md): the same handler its key runs.
   "inf:keyboard:run": {
     effect: "change",
     surface: "host",

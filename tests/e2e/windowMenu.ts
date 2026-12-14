@@ -132,3 +132,86 @@ export async function holdOnClipboard(app: ElectronApplication, words: string): 
 export async function rightClickAt(page: Page, point: { x: number; y: number }): Promise<void> {
   await page.mouse.click(point.x, point.y, { button: "right" });
 }
+
+/**
+ * Arms the next menu the window pops, shown for real rather than watched, to be picked by keys
+ * on a Mac: as the native menu opens, the app's own event queue gets Down once for each item
+ * the arrows stop on up to `id`, then Return, the key events the keyboard sends the open menu.
+ * The events are posted to this app alone, so no other app on the desktop receives them. A menu
+ * without the item closes at once, and one the keys miss after a few seconds, so neither holds
+ * the main process.
+ */
+export async function pickNextMenuByKeys(app: ElectronApplication, id: string): Promise<void> {
+  await app.evaluate(({ app: electronApp, Menu }, id) => {
+    const load = process.getBuiltinModule("node:module").createRequire;
+    const koffi = load(`${electronApp.getAppPath()}/package.json`)("koffi");
+    const objc = koffi.load("/usr/lib/libobjc.A.dylib");
+    koffi.load("/System/Library/Frameworks/AppKit.framework/AppKit");
+    const keys = globalThis as { menuKeyPoint?: unknown };
+    keys.menuKeyPoint ??= koffi.struct("InfinitaryMenuKeyPoint", { x: "double", y: "double" });
+    const getClass = objc.func("objc_getClass", "void *", ["str"]);
+    const selector = objc.func("sel_registerName", "void *", ["str"]);
+    const send = objc.func("objc_msgSend", "void *", ["void *", "void *"]);
+    const sendString = objc.func("objc_msgSend", "void *", ["void *", "void *", "str"]);
+    // keyEventWithType:location:modifierFlags:timestamp:windowNumber:context:characters:charactersIgnoringModifiers:isARepeat:keyCode:
+    const keyEvent = objc.func("objc_msgSend", "void *", [
+      "void *",
+      "void *",
+      "ulong",
+      keys.menuKeyPoint,
+      "ulong",
+      "double",
+      "long",
+      "void *",
+      "void *",
+      "void *",
+      "bool",
+      "ushort",
+    ]);
+    const post = objc.func("objc_msgSend", "void", ["void *", "void *", "void *", "bool"]);
+    const application = send(getClass("NSApplication"), selector("sharedApplication"));
+    const press = (characters: string, keyCode: number) => {
+      const text = sendString(getClass("NSString"), selector("stringWithUTF8String:"), characters);
+      // NSEventTypeKeyDown and NSEventTypeKeyUp.
+      for (const type of [10, 11])
+        post(
+          application,
+          selector("postEvent:atStart:"),
+          keyEvent(
+            getClass("NSEvent"),
+            selector(
+              "keyEventWithType:location:modifierFlags:timestamp:windowNumber:context:characters:charactersIgnoringModifiers:isARepeat:keyCode:",
+            ),
+            type,
+            { x: 0, y: 0 },
+            0,
+            0,
+            0,
+            null,
+            text,
+            text,
+            false,
+            keyCode,
+          ),
+          false,
+        );
+    };
+    const popup = Menu.prototype.popup;
+    Menu.prototype.popup = function (this: Electron.Menu, options?: Electron.PopupOptions) {
+      Menu.prototype.popup = popup;
+      const stops = this.items.filter((item) => item.type !== "separator" && item.enabled);
+      const downs = stops.findIndex((item) => item.id === id) + 1;
+      this.once("menu-will-show", () => {
+        if (downs === 0) {
+          this.closePopup();
+          return;
+        }
+        // NSDownArrowFunctionKey and the Down key's code, then Return's.
+        for (let down = 0; down < downs; down++) press("\uF701", 125);
+        press("\r", 36);
+        setTimeout(() => this.closePopup(), 3000);
+      });
+      popup.call(this, options);
+    };
+  }, id);
+}

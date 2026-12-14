@@ -818,7 +818,7 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
   ],
   "inf:keyboard:run": [
     "window",
-    "A window command, such as the size keys, run in the window that asked; window-size sets the size itself",
+    "A window command, such as the size keys or Show spelling suggestions at the focused field, run in the window that asked; window-size sets the size itself",
   ],
   "inf:keyboard:save": [
     "window",

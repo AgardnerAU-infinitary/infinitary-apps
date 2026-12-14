@@ -306,7 +306,7 @@ A person never sees the mark and nothing in the app reads it: the end-to-end tes
 
 `commandRefusal` (`commandRefusals.ts`) says why a command cannot run, in the words command search shows beside it, from the store and the window's facts (another modal dialog is open; a panel's command asks its panel, `panelCommandRefusal`).
 What holds every key comes first: Settings picking the dictation key, then command search itself (only its own key closes it), then another open modal dialog (the picture viewer, the file viewer, the custom API form; Escape closes it first).
-The main process's own commands, the size keys, are never refused by the page.
+The main process's own commands, the size keys and Show spelling suggestions, are never refused by the page.
 
 - `focus.main-message`, Go to the main message, is the way back from wherever focus is.
   It focuses the main message through the store's `focusMainMessage`, the same focus request a closing card uses, so the words, pictures, pastes and caret wait as they were.
@@ -806,7 +806,7 @@ Closing gives focus back at once to what had it (`closeCommandSearch`), and only
 When focus was inside a card's or a panel's frame, the field inside it gets it back with its caret, as when the picture viewer closes ("Cards and frames"), unless the chosen command moves focus on.
 When nothing had focus, focus lands by the rule in "Where focus lands": the main message while the person was typing, unless the chosen command puts focus somewhere itself in the same render (`focusMainMessage`'s `yields`, `focusTakenElsewhere`), and otherwise the shown card, or the main message when no card is left.
 Each opening starts with an empty field and the first row chosen, also when search opens again while its last closing still fades out; only the search field over Settings' section list opens it with words, the ones typed there.
-A main-process command chosen there (a size step) is asked of the main process by its id on `inf:keyboard:run`, which runs the same handler its key runs.
+A main-process command chosen there (a size step, or Show spelling suggestions for the field that had focus) is asked of the main process by its id on `inf:keyboard:run`, which runs the same handler its key runs.
 
 ## Two-key shortcuts
 
@@ -945,11 +945,13 @@ A right click on a word a text field underlines as misspelled leads the window's
 A suggestion replaces the misspelled word in the field, as typing it would (`replaceMisspelling`), and Add to Dictionary adds the word to the window's spelling dictionary, which on a Mac also writes it to the system's own, so the word stops being underlined.
 On a Mac the menu asks macOS's spell checker for its guesses itself (`darwinSpellingGuesses`, `src/main/darwinSpelling.ts`) and uses Electron's suggestions only when macOS gives none: set to spell in Automatic by Language, the system's default, Electron names the misspelled word but often gives no suggestions, because Chromium asks macOS about the lone word without its language, and where it gives some they are for the lone word, so a German word in an English draft gets English ones.
 It hands macOS the words around the misspelled one, up to 200 characters on each side, read from the focused field of the frame the right click landed in (`nearbyText`, `src/main/fieldCaret.ts`), so macOS reads the word in the language of its own sentence, as the underline did: a German word in a German sentence of an English draft gets German guesses.
-A frame that does not answer within half a second, or a word the field no longer holds, gets the guesses for the lone word in the spell checker's own language.
+A frame that does not answer within half a second, or a word the field no longer holds, gets the guesses for the lone word in the spell checker's own language, as does text macOS cannot copy whole, such as text holding a NUL.
+A menu whose word the person left while the frame answered (the selection no longer holds the word), or that a newer right click or a move to another frame replaced, opens nothing, and a pick in it that arrives after either does nothing.
 
 Show spelling suggestions (`spelling.suggest`, ⌘;) opens the same menu from the keyboard, for the word the caret touches in the focused text field, in the window's page or a card's or a panel's frame (`openWindowMenuAtCaret`, `src/main/browserMenu.ts`).
 The main process selects that word, as a Mac's right click on it does, reads where it is drawn (`caretWordPoint`, `src/main/fieldCaret.ts`), clicks on it with the right button and opens the menu there instead of at the pointer; the arrows and Enter then pick in it, as in any native menu.
-With no text field focused it does nothing.
+The click lands only inside the focused field: the frame's own page must find the field at the point, each frame's parent page must find that frame's iframe uncovered at the point inside its content box, so a card's script never directs a click outside its own frame, and focus must still be in the same frame once the frames answered.
+With no text field focused, or a point that fails those checks, it does nothing.
 A message field puts its caret back after it grows only when the caret moved (`ComposerField`), because Chromium marks a word misspelled as it is typed only while no script sets the selection after the edit.
 
 ## Key hints

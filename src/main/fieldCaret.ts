@@ -64,11 +64,13 @@ const FOCUSED_TEXT = `
  * The words around `word` in the field focused in `frame`, for macOS to tell
  * the word's language from: the occurrence the selection holds, which a Mac's
  * right click on the word selects, or else the one nearest the caret.
+ * `selected` says whether the selection still holds just the word, which it
+ * no longer does once the person moved on to other words or another field.
  */
 export async function nearbyText(
   frame: WebFrameMain | null,
   word: string,
-): Promise<NearbyText | undefined> {
+): Promise<(NearbyText & { selected: boolean }) | undefined> {
   if (!frame || frame.isDestroyed()) return undefined;
   const answer = await askFrame(
     frame,
@@ -82,14 +84,19 @@ export async function nearbyText(
       }
       if (at < 0) return null;
       const from = Math.max(0, at - ${NEARBY_REACH});
-      return { text: value.slice(from, at + word.length + ${NEARBY_REACH}), at: at - from };
+      return {
+        text: value.slice(from, at + word.length + ${NEARBY_REACH}),
+        at: at - from,
+        selected: value.slice(start, end) === word,
+      };
     })()`,
   );
   if (typeof answer !== "object" || answer === null) return undefined;
-  const { text, at } = answer as { text?: unknown; at?: unknown };
-  if (typeof text !== "string" || typeof at !== "number" || !Number.isInteger(at)) return undefined;
+  const { text, at, selected } = answer as { text?: unknown; at?: unknown; selected?: unknown };
+  if (typeof text !== "string" || typeof at !== "number" || typeof selected !== "boolean")
+    return undefined;
   if (text.length > word.length + 2 * NEARBY_REACH) return undefined;
-  return { text, at };
+  return { text, at, selected };
 }
 
 /** A point in a page's own viewport, in CSS pixels. */
@@ -109,7 +116,8 @@ const asPoint = (answer: unknown): Point | null => {
  * selected first and the click lands inside the selection, which keeps it.
  * A text field draws no box per character, so its words are laid out again
  * in a hidden copy of the field with the same computed style, scrolled as
- * the field is.
+ * the field is. A point the field itself is not drawn at, covered or
+ * scrolled out of view, answers null.
  */
 const CARET_WORD_POINT = `(() => {${FOCUSED_TEXT}
   const inWord = (character) => /[\\p{L}\\p{M}\\p{N}'’]/u.test(character ?? "");
@@ -118,13 +126,17 @@ const CARET_WORD_POINT = `(() => {${FOCUSED_TEXT}
   while (from > 0 && inWord(value[from - 1])) from -= 1;
   while (to < value.length && inWord(value[to])) to += 1;
   const middle = (box) => ({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
+  const onField = (point) => {
+    const hit = document.elementFromPoint(point.x, point.y);
+    return hit && (hit === field || field.contains(hit)) ? point : null;
+  };
   if (node) {
     if (to > from) getSelection().setBaseAndExtent(node, from, node, to);
     const range = document.createRange();
     range.setStart(node, from);
     range.setEnd(node, to);
     const box = range.getBoundingClientRect();
-    return box.height > 0 ? middle(box) : null;
+    return box.height > 0 ? onField(middle(box)) : null;
   }
   if (to > from) field.setSelectionRange(from, to);
   const style = getComputedStyle(field);
@@ -149,14 +161,16 @@ const CARET_WORD_POINT = `(() => {${FOCUSED_TEXT}
   copy.scrollLeft = field.scrollLeft;
   const point = middle(word.getBoundingClientRect());
   copy.remove();
-  return point;
+  return onField(point);
 })()`;
 
 /**
- * Where in `frame`'s parent page the frame's own viewport starts: the
- * iframe's box, past its border and padding, found by the frame's name.
+ * `point` in `frame`'s own viewport as a point in its parent's page, found
+ * by the frame's name: null unless the parent draws the frame's iframe there,
+ * inside its content box and uncovered. The parent places the point, so a
+ * frame's script never directs a click outside its own frame.
  */
-async function frameOrigin(frame: WebFrameMain): Promise<Point | null> {
+async function intoParent(frame: WebFrameMain, point: Point): Promise<Point | null> {
   const parent = frame.parent;
   if (!parent || !frame.name) return null;
   return asPoint(
@@ -164,14 +178,17 @@ async function frameOrigin(frame: WebFrameMain): Promise<Point | null> {
       parent,
       `(() => {
         const name = ${JSON.stringify(frame.name)};
+        const point = ${JSON.stringify(point)};
         const element = Array.from(document.querySelectorAll("iframe")).find((f) => f.name === name);
         if (!element) return null;
         const box = element.getBoundingClientRect();
         const style = getComputedStyle(element);
-        return {
-          x: box.left + element.clientLeft + parseFloat(style.paddingLeft),
-          y: box.top + element.clientTop + parseFloat(style.paddingTop),
-        };
+        const width = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        const height = element.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+        if (point.x < 0 || point.y < 0 || point.x > width || point.y > height) return null;
+        const x = box.left + element.clientLeft + parseFloat(style.paddingLeft) + point.x;
+        const y = box.top + element.clientTop + parseFloat(style.paddingTop) + point.y;
+        return document.elementFromPoint(x, y) === element ? { x, y } : null;
       })()`,
     ),
   );
@@ -180,21 +197,22 @@ async function frameOrigin(frame: WebFrameMain): Promise<Point | null> {
 /**
  * The window point, in the coordinates `sendInputEvent` takes, of the word
  * the caret touches in the field that holds focus anywhere in the window, a
- * card's or a panel's frame included; null with no text field focused.
+ * card's or a panel's frame included; null with no text field focused, with
+ * the word not drawn where each frame's parent places it, or with focus
+ * moved to another frame meanwhile.
  */
 export async function caretWordPoint(contents: WebContents): Promise<Point | null> {
   if (contents.isDestroyed()) return null;
-  let frame: WebFrameMain | null = contents.focusedFrame ?? contents.mainFrame;
-  const point = asPoint(await askFrame(frame, CARET_WORD_POINT));
-  if (!point) return null;
-  while (frame && frame !== contents.mainFrame) {
-    const origin = await frameOrigin(frame);
-    if (!origin) return null;
-    point.x += origin.x;
-    point.y += origin.y;
+  const focused = contents.focusedFrame ?? contents.mainFrame;
+  let frame: WebFrameMain | null = focused;
+  let point = asPoint(await askFrame(focused, CARET_WORD_POINT));
+  while (point && frame && frame !== contents.mainFrame) {
+    point = await intoParent(frame, point);
     frame = frame.parent;
   }
-  if (contents.isDestroyed()) return null;
+  // Focus that moved while the frames answered leaves the point on another field.
+  if (!point || contents.isDestroyed()) return null;
+  if ((contents.focusedFrame ?? contents.mainFrame) !== focused) return null;
   // The page lays out in CSS pixels, which the window's size setting zooms.
   const zoom = contents.getZoomFactor();
   return { x: Math.round(point.x * zoom), y: Math.round(point.y * zoom) };

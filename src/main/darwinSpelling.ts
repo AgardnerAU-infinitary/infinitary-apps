@@ -30,13 +30,20 @@ export function darwinSpellingGuesses(
   { nearby, language }: { nearby?: NearbyText; language?: string } = {},
 ): string[] {
   if (hostPlatform() !== "darwin" || !word) return [];
-  const around =
-    nearby && nearby.text.slice(nearby.at, nearby.at + word.length) === word
-      ? nearby
-      : { text: word, at: 0 };
+  const fits =
+    nearby !== undefined &&
+    Number.isSafeInteger(nearby.at) &&
+    nearby.at >= 0 &&
+    nearby.at + word.length <= nearby.text.length &&
+    nearby.text.slice(nearby.at, nearby.at + word.length) === word;
   try {
     binding ??= bindSpellChecker();
-    return binding(word, around, language);
+    const guess = binding;
+    return (
+      (fits ? guess(word, nearby, language) : null) ??
+      guess(word, { text: word, at: 0 }, language) ??
+      []
+    );
   } catch {
     return [];
   }
@@ -45,7 +52,8 @@ export function darwinSpellingGuesses(
 /** `NSTextCheckingTypeSpelling`. */
 const SPELLING_CHECK = 2;
 
-type Binding = (word: string, around: NearbyText, language?: string) => string[];
+/** The guesses, or null where AppKit's copy of `around.text` is not the same text. */
+type Binding = (word: string, around: NearbyText, language?: string) => string[] | null;
 
 /** One binding per process: koffi declares each signature and struct once. */
 let binding: Binding | undefined;
@@ -128,9 +136,12 @@ function bindSpellChecker(): Binding {
 
   return (word, around, language) => {
     const text = nsString(around.text);
-    if (text == null) return [];
+    if (text == null) return null;
     const named = language ? nsString(language) : null;
     try {
+      // The C string AppKit reads ends at a NUL and loses an unpaired
+      // surrogate, so a range is only sent where its NSString kept every unit.
+      if (Number(sendLong(text, selector("length"))) !== around.text.length) return null;
       // NSString counts UTF-16 units, as a JavaScript string's length and offsets do.
       const wordRange = { location: around.at, length: word.length };
       const read =
