@@ -137,6 +137,12 @@ case "$SYSTEM" in
     journey_in_box /usr/bin/infinitary
     in_box "dnf reinstall -y '$(one '*.rpm')'"
     in_box "$COMMAND" || fail "reinstalling the package in place took its command away"
+    # On the first upgrade from a copy whose removal script takes the command
+    # away, rpm runs that script after this copy's install script, so only
+    # this copy's own %posttrans, run as rpm runs it, brings the command back.
+    in_box "update-alternatives --remove infinitary /opt/infinitary/infinitary && ! test -e /usr/bin/infinitary"
+    in_box "rpm -q --queryformat '%{POSTTRANS}' infinitary > /tmp/posttrans.sh && sh /tmp/posttrans.sh"
+    in_box "$COMMAND" || fail "the package's %posttrans did not register its command again"
     ;;
   arch)
     start_box

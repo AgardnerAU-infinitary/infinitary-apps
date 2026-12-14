@@ -34,7 +34,7 @@ The Ubuntu and Fedora install script registers `/usr/bin/infinitary` as an alter
 The removal script takes that alternative away on a removal alone, the Ubuntu package's `remove` or `purge` and the Fedora package's `0`, never on an upgrade.
 Fedora's rpm runs the old package's removal script after the new package's install script, so a removal script that took the alternative away on every call left a Fedora upgrade with no command while dpkg, which runs them the other way round, kept it.
 An installed Fedora package from before that fix still takes the alternative away when it is upgraded, so the Fedora package registers it again in `%posttrans`, once its whole transaction is done (`packaging/linux/scripts/rpm-posttrans.sh`).
-`scripts/check-linux-package.sh` reinstalls the Ubuntu and Fedora packages in place in their clean containers once the journey has run on the fresh install, and checks that `/usr/bin/infinitary` still leads to the installed program; on Fedora the reinstall runs both scripts in an upgrade's order.
+`scripts/check-linux-package.sh` reinstalls the Ubuntu and Fedora packages in place in their clean containers once the journey has run on the fresh install, and checks that `/usr/bin/infinitary` still leads to the installed program; on Fedora the reinstall runs both scripts in an upgrade's order, and the check then takes the alternative away as an older removal script does and runs the installed package's own `%posttrans`, which must register it again.
 
 ## The old program path
 
