@@ -218,8 +218,11 @@ export function followWindowMenu(win: BrowserWindow): void {
         : undefined;
       if (read && !read.onWord) return;
       // Spelling rows act on a word only once its field confirmed it is on that word, where the
-      // menu opened, so a frame that gave no answer gets the edit rows alone.
-      const nearby = read?.onWord === true ? read.nearby : undefined;
+      // menu opened, and is still there after its frame was placed in the window, so a frame that
+      // gave no answer gets the edit rows alone, and a field that moved on meanwhile no menu.
+      const still = read?.onWord ? await onMenuTarget(params.frame, word) : undefined;
+      if (still === "moved") return;
+      const nearby = read?.onWord && still?.on === "word" ? read.nearby : undefined;
       const confirmed = nearby ? word : "";
       const guesses =
         confirmed && hostPlatform() === "darwin"
@@ -233,7 +236,13 @@ export function followWindowMenu(win: BrowserWindow): void {
         {
           selectionText: params.selectionText,
           isEditable: params.isEditable,
-          editFlags: params.editFlags,
+          editFlags: still
+            ? {
+                ...params.editFlags,
+                canCut: params.editFlags.canCut && still.editable,
+                canPaste: params.editFlags.canPaste && still.editable,
+              }
+            : params.editFlags,
           misspelledWord: confirmed,
           dictionarySuggestions: guesses.length > 0 ? guesses : params.dictionarySuggestions,
         },
@@ -291,13 +300,13 @@ async function windowSpelling(
  * which no key the window presses reaches on Windows and Linux, reach a
  * misspelled word's suggestions and Add to Dictionary from the keyboard. The
  * system's spell checker says whether the word is misspelled (macOS's own on
- * a Mac, the window's elsewhere), and the menu opens at the word, selected
- * then, as a right click on it selects it, with no input sent to the page;
- * spelling rows show only where the window and the field let the spell
- * checker check it, as a right click's do. With no text field focused it
- * does nothing, and it opens no menu, and selects nothing, once focus or the
- * selection moved while it read the field and the word, as the person went
- * on meanwhile, or when the field does not answer in time.
+ * a Mac, the window's elsewhere), and the menu opens at the word, with no
+ * input sent to the page and the selection left as it is; spelling rows show
+ * only where the window and the field let the spell checker check it, as a
+ * right click's do. With no text field focused it does nothing, and it opens
+ * no menu once focus or the selection moved while it read the field and the
+ * word, as the person went on meanwhile, or when the field does not answer in
+ * time.
  */
 export async function openWindowMenuAtCaret(contents: WebContents): Promise<void> {
   if (contents.isDestroyed()) return;
@@ -323,8 +332,8 @@ export async function openWindowMenuAtCaret(contents: WebContents): Promise<void
       suggestions = spelling.suggestions;
     }
   }
-  const still = await onMenuTarget(read.frame, confirmed, "open");
-  if (!still || !current()) return;
+  const still = await onMenuTarget(read.frame, confirmed);
+  if (!still || still === "moved" || !current()) return;
   if (still.on !== "word" || !contents.session.isSpellCheckerEnabled()) {
     confirmed = "";
     suggestions = [];

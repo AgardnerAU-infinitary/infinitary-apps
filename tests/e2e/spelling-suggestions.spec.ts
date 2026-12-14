@@ -410,7 +410,14 @@ test.describe("spelling suggestions from the keyboard on Linux", () => {
       const late = await pressHeld(4, null);
       await releaseSpelling(a.app);
       expect(late).toHaveLength(1);
-      expect(late[0]?.[0]).toEqual({ id: "cut", enabled: true });
+      // The command leaves the caret as it was, with nothing selected to cut.
+      expect(late[0]?.[0]).toEqual({ id: "cut", enabled: false });
+      expect(await prompt.evaluate((field: HTMLTextAreaElement) => field.selectionStart)).toBe(
+        "In para".length,
+      );
+      expect(await prompt.evaluate((field: HTMLTextAreaElement) => field.selectionEnd)).toBe(
+        "In para".length,
+      );
       expect(late[0]).not.toContainEqual({ id: "add-to-dictionary", enabled: true });
 
       // Outside a text field the command opens nothing: with a button holding focus and words
