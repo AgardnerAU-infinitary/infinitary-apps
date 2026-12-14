@@ -1237,7 +1237,7 @@ export function CrewOrbit({
         // of a crewmate nearest the pointer on another computer.
         const seat = markOf(marks, shownRef.current, pointerRef.current);
         const where = camera.current ?? paintedCenter.current;
-        const placed = `${shownRef.current}:${seat?.computerId}:${seat?.x}:${seat?.y}:${seat?.size}:${scale}:${JSON.stringify(where)}:${sceneReads.current.revision}`;
+        const placed = `${shownRef.current}:${seat?.x}:${seat?.y}:${seat?.size}:${scale}:${JSON.stringify(where)}:${sceneReads.current.revision}`;
         if (summaryPlacedRef.current !== placed) {
           summaryPlacedRef.current = placed;
           placeSummary();
