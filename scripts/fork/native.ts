@@ -485,18 +485,20 @@ async function execute(o: Run): Promise<Observation[]> {
 
     // Before either updater runs: each origin name reaches its own disposable server, and the guest is attached to
     // this run's internal network alone with no default route. Nothing outside is contacted to prove it.
-    const internal = podman(["network", "inspect", "--format", "{{.Internal}}", network]).out.trim();
-    const attached = podman(["inspect", "--format", "{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}", c]).out.trim();
+    const internalRead = podman(["network", "inspect", "--format", "{{.Internal}}", network]);
+    const attachedRead = podman(["inspect", "--format", "{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}", c]);
+    const internal = internalRead.out.trim();
+    const attached = attachedRead.out.trim();
     const route4 = inside(c, "root", "ip -4 route show default");
     const route6 = inside(c, "root", "ip -6 route show default");
     const defaultRoutes = [route4, route6].reduce((n, r) => n + r.out.split("\n").filter((l) => l.startsWith("default")).length, 0);
-    const isolated = internal === "true" && attached === network && route4.code === 0 && route6.code === 0 && defaultRoutes === 0;
+    const isolated = internalRead.code === 0 && attachedRead.code === 0 && internal === "true" && attached === network && route4.code === 0 && route6.code === 0 && defaultRoutes === 0;
     // No name is looked up or contacted until the isolation is proved.
     if (!isolated) {
       fact(obs, "origins-local-only", false, { internalNetwork: internal, attachedTo: attached, defaultRoutes, ipv4Read: route4.code, ipv6Read: route6.code });
       throw new Error("the guest is not isolated on the run's internal network; no name is contacted");
     }
-    const whoami = (host: string) => inside(c, "root", `curl -sS -m 15 https://${host}/whoami`);
+    const whoami = (host: string) => inside(c, "root", `curl -sS --noproxy "*" -m 15 https://${host}/whoami`);
     const forkWho = whoami(ORIGIN_HOST);
     const officialWho = whoami(OFFICIAL_HOST);
     const reached = forkWho.code === 0 && forkWho.out.trim() === "fork-origin" && officialWho.code === 0 && officialWho.out.trim() === "official-origin";
@@ -605,15 +607,19 @@ async function execute(o: Run): Promise<Observation[]> {
     const lingerOff = inside(c, "root", "bash /opt/inf4/inside.sh boot");
     const lingerOffSample = sample(c);
     const lingerOffSessions = userSessions();
+    // A failed query is not an absence: the user manager must read "inactive" with a successful query, and the
+    // package's program must be confirmed not running (pgrep exits 1 for no match, 2 or more for a failure).
+    const managerOff = inside(c, "root", "systemctl show -p ActiveState --value user@1000.service");
+    const programOff = inside(c, "root", "pgrep -u worker -f /opt/infinitary/infinitary");
     const initAfterOff = initId();
     inside(c, "root", "loginctl enable-linger worker");
     const lingerBack = await until(() => sample(c).active === "active" && Number(sample(c).sandboxed) > 0 && reachedCount() > 0, 180);
     // The same checked readings as the first boot. The app writes its startup classification once, when the work joins
     // (`background`, read above with linger on); it has no way to be asked again, so the linger-off boot is judged by
     // what it observes (no user manager, no service, no session) and the setup-time classification is reported beside it.
-    const lingerOffProbed = lingerOffSample.code === "0" && lingerOffSample.active === "none" && lingerOff.code === 0;
+    const lingerOffProbed = lingerOffSample.code === "0" && lingerOffSample.active === "none" && lingerOff.code === 0 && managerOff.code === 0 && managerOff.out.trim() === "inactive" && programOff.code === 1;
     fact(obs, "boot-needs-linger", restart2.code === 0 && initBeforeOff !== "" && initAfterOff !== "" && lingerOffProbed && initAfterOff !== initBeforeOff && /user manager: inactive/.test(lingerOff.out) && lingerOffSessions === "0" && lingerBack, {
-      restarted: initAfterOff !== initBeforeOff, lingerOff: lingerOff.out.trim(), sessionsWithoutLinger: lingerOffSessions, serviceWithoutLinger: lingerOffSample.active, probeExit: lingerOffSample.code, restartExit: restart2.code, serviceAfterLinger: sample(c).active,
+      restarted: initAfterOff !== initBeforeOff, lingerOff: lingerOff.out.trim(), sessionsWithoutLinger: lingerOffSessions, serviceWithoutLinger: lingerOffSample.active, probeExit: lingerOffSample.code, managerState: managerOff.out.trim(), programProbeExit: programOff.code, restartExit: restart2.code, serviceAfterLinger: sample(c).active,
       setupTimeClassification: background,
     });
 
@@ -693,8 +699,12 @@ async function execute(o: Run): Promise<Observation[]> {
     const identity = () => {
       const read = sample(c);
       const updater = readUpdater();
-      const version = installedVersion();
-      return read.code === "0" && read.package && version && updater ? { package: read.package, version, updater } : null;
+      const versionRead = inside(c, "worker", "/opt/infinitary/infinitary work version 2>&1 | head -n 1", { HOME: "/home/worker" });
+      const version = versionRead.out.trim();
+      // Exact readings only: the package manager's version string, the program's own "Infinitary <version>" line and
+      // both fields of the installed updater.
+      const exact = read.code === "0" && /^[0-9][\w.~+-]*$/.test(read.package ?? "") && versionRead.code === 0 && /^Infinitary \S+/.test(version) && !!updater?.downloadBase && !!updater?.version;
+      return exact && updater ? { package: read.package as string, version, updater } : null;
     };
     const identityBefore = identity();
     const offerSidecar = `${targetName(target, offerVersion, endingsByRelease[1] as never) as string}.sha256`;
