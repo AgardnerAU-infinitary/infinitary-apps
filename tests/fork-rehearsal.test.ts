@@ -14,20 +14,28 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   type ApprovedPair,
+  BUILD_EVIDENCE_FILE,
+  type BuildEvidence,
   type Endings,
   type Failure,
   fingerprint,
   generateKey,
+  installVerified,
   LINUX_TARGETS,
+  MAC_TARGET,
   malformed,
   OFFICIAL_BASE,
   type ReleaseRecord,
+  runUpdater,
   type SignedRecord,
   type StageInput,
+  sha256Of,
   signRecord,
   stageRelease,
   standInPackage,
   type Target,
+  targetName,
+  trustedTree,
   verifyRelease,
 } from "../scripts/fork/rehearsal.ts";
 
@@ -94,7 +102,7 @@ const only = <T>(list: T[]): T => {
 };
 const pem = (dir = keyDir) => readFileSync(join(dir, "release-key.pem"), "utf8");
 const nameOf = (t: Target, version: string) =>
-  `infinitary-${version}-linux${ENDINGS[t.arch][t.kind as "deb" | "rpm"]}`;
+  `infinitary-${version}-linux${ENDINGS[t.arch as "x64" | "arm64"][t.kind as "deb" | "rpm"]}`;
 
 function input(
   sha: string,
@@ -153,6 +161,29 @@ const resign = (record: ReleaseRecord, dir = keyDir) =>
   signRecord(record, createPrivateKey(pem(dir)));
 const first = () => stage(sourceOne, "0.9.0-alpha.1", 1, null);
 
+/** Real-looking packages and the build evidence for them, as a build step writes it beside the packages. */
+function realInput(sha: string, version: string, id: number, previous: SignedRecord | null) {
+  const base = input(sha, version, id, previous);
+  const artifacts = base.artifacts.map(({ standIn: _s, ...a }) => {
+    writeFileSync(a.path, `package bytes of ${a.name}\n`);
+    return a;
+  });
+  const evidence: BuildEvidence = {
+    sourceSha: sha,
+    upstreamSha: upstream,
+    artifacts: artifacts.map((a) => ({
+      platform: a.platform,
+      arch: a.arch,
+      kind: a.kind,
+      name: a.name,
+      sha256: createHash("sha256").update(readFileSync(a.path)).digest("hex"),
+    })),
+  };
+  const evidencePath = join(root, `${id}-evidence.json`);
+  writeFileSync(evidencePath, JSON.stringify(evidence));
+  return { ...base, artifacts, evidencePath, evidence };
+}
+
 describe("a staged fork release", () => {
   it("carries a chain of two releases whose second names the first as previous good", () => {
     const one = first();
@@ -180,8 +211,9 @@ describe("a staged fork release", () => {
     expect(() =>
       standInPackage(repo, sourceTwo, only(LINUX_TARGETS), "0.9.0-alpha.1", join(root, "p")),
     ).toThrow(/not the approved/);
-    first();
-    expect(() => first()).toThrow(/never overwritten/);
+    const kept = first();
+    expect(() => first()).toThrow(/EEXIST/);
+    expect(existsSync(join(kept.dir, "release.json"))).toBe(true);
   });
 
   it("refuses a source that is approved only on another base, or does not descend from its upstream", () => {
@@ -223,7 +255,7 @@ describe("a staged fork release", () => {
       }),
     ).toThrow(/not the name/);
     expect(() => stageRelease({ ...one, artifacts: [{ ...a, standIn: undefined }] })).toThrow(
-      /names no build/,
+      /no build evidence/,
     );
     expect(() => stageRelease({ ...one, releaseId: 2 })).toThrow(/only release 1/);
     expect(existsSync(outDir) ? readdirSync(outDir) : []).toEqual([]);
@@ -236,6 +268,78 @@ describe("a staged fork release", () => {
     );
     expect(() => stageRelease(input(sourceTwo, "0.9.0-alpha.1", 2, one.signed))).toThrow(
       /not newer/,
+    );
+  });
+
+  it("stages a real package only with build evidence on the approved source, base and digest", () => {
+    const ok = realInput(sourceOne, "0.9.0-alpha.1", 1, null);
+    const wrongSource = { ...ok.evidence, sourceSha: sourceTwo };
+    writeFileSync(ok.evidencePath, JSON.stringify(wrongSource));
+    expect(() => stageRelease(ok)).toThrow(/no build evidence/);
+    writeFileSync(
+      ok.evidencePath,
+      JSON.stringify({ ...ok.evidence, artifacts: ok.evidence.artifacts.slice(1) }),
+    );
+    expect(() => stageRelease(ok)).toThrow(/no build evidence/);
+    writeFileSync(ok.evidencePath, JSON.stringify(ok.evidence));
+    const { signed, dir } = stageRelease(ok);
+    expect(readFileSync(join(dir, BUILD_EVIDENCE_FILE), "utf8")).toBe(JSON.stringify(ok.evidence));
+    expect(check(signed, { artifactDir: dir, allowStandIn: false })).toEqual({
+      ok: true,
+      failures: [],
+    });
+    writeFileSync(
+      join(dir, BUILD_EVIDENCE_FILE),
+      JSON.stringify({ ...ok.evidence, sourceSha: sourceTwo }),
+    );
+    expect(codes(check(signed, { artifactDir: dir, allowStandIn: false }))).toContain(
+      "build-unbound",
+    );
+    rmSync(join(dir, BUILD_EVIDENCE_FILE));
+    expect(codes(check(signed, { artifactDir: dir, allowStandIn: false }))).toContain(
+      "build-unbound",
+    );
+  });
+
+  it("lets a recovery release name the last good release while it outranks the failed installed one", () => {
+    const one = first();
+    const two = stage(sourceTwo, "0.9.0-alpha.2", 2, one.signed);
+    const recovery = stageRelease(
+      input(sourceOne, "0.9.0-alpha.3", 3, one.signed, { installed: two.signed.record }),
+    );
+    expect(recovery.signed.record.previousGood?.releaseId).toBe(1);
+    const opts = {
+      artifactDir: recovery.dir,
+      previous: one.signed,
+      installed: two.signed.record,
+    };
+    expect(check(recovery.signed, opts).ok).toBe(true);
+    expect(
+      codes(check(recovery.signed, { ...opts, installed: { ...two.signed.record, releaseId: 3 } })),
+    ).toContain("release-not-monotonic");
+    expect(
+      codes(
+        check(recovery.signed, {
+          ...opts,
+          installed: { ...two.signed.record, version: "0.9.0-alpha.3" },
+        }),
+      ),
+    ).toContain("version-not-newer");
+    expect(() =>
+      stageRelease(
+        input(sourceOne, "0.9.0-alpha.2", 3, one.signed, { installed: two.signed.record }),
+      ),
+    ).toThrow(/does not outrank/);
+  });
+
+  it("checks the checkout is clean and approved before any of its code is imported", () => {
+    git("checkout", "-q", "--detach", sourceOne);
+    expect(trustedTree(repo, approved)).toBe(sourceOne);
+    writeFileSync(join(repo, "stray.txt"), "x");
+    expect(() => trustedTree(repo, approved)).toThrow(/not clean/);
+    rmSync(join(repo, "stray.txt"));
+    expect(() => trustedTree(repo, [{ source: sourceTwo, upstream }])).toThrow(
+      /not an approved source/,
     );
   });
 
@@ -400,6 +504,123 @@ describe("a release record the fork rejects", () => {
         }),
       ),
     ).toEqual(["target-missing"]);
+  });
+
+  it("refuses a malformed last good record and unreadable release files without throwing", () => {
+    const one = first();
+    const two = stage(sourceTwo, "0.9.0-alpha.2", 2, one.signed);
+    expect(codes(check(two.signed, { previous: {} as SignedRecord }))).toEqual([
+      "previous-unverified",
+    ]);
+    const art = only(one.signed.record.artifacts);
+    rmSync(join(one.dir, art.name));
+    mkdirSync(join(one.dir, art.name));
+    rmSync(join(one.dir, `${art.name}.sha256`));
+    expect(codes(check(one.signed, { artifactDir: one.dir }))).toContain("artifact-missing");
+  });
+
+  it("verifies each release with the package names of its own checkout", () => {
+    const one = first();
+    const other: Endings = { ...ENDINGS, x64: { deb: "-x64.deb", rpm: "-x86_64.rpm" } };
+    expect(codes(check(one.signed, { endings: other }))).toEqual(["artifact-name"]);
+  });
+
+  it("names exactly the Linux packages and the Mac universal archive, and no other target", () => {
+    expect(targetName(MAC_TARGET, "0.9.0-alpha.1", ENDINGS)).toBe(
+      "Infinitary-0.9.0-alpha.1-universal.zip",
+    );
+    expect(
+      targetName({ platform: "macos", arch: "arm64", kind: "zip" }, "0.9.0-alpha.1", ENDINGS),
+    ).toBeNull();
+    expect(
+      targetName({ platform: "linux", arch: "universal", kind: "zip" }, "0.9.0-alpha.1", ENDINGS),
+    ).toBeNull();
+    expect(
+      targetName({ platform: "linux", arch: "x64", kind: "zip" }, "0.9.0-alpha.1", ENDINGS),
+    ).toBeNull();
+  });
+
+  it("does not let a Mac archive of another version or target satisfy the required Mac archive", () => {
+    const base = input(sourceOne, "0.9.0-alpha.1", 1, null);
+    const mac = (name: string, over: Partial<Target> = {}) => {
+      const path = join(root, name);
+      writeFileSync(path, "mac stand-in\n");
+      return { ...MAC_TARGET, ...over, name, path, standIn: "stand-in" };
+    };
+    const good = stageRelease({
+      ...base,
+      artifacts: [...base.artifacts, mac("Infinitary-0.9.0-alpha.1-universal.zip")],
+    });
+    expect(
+      check(good.signed, { artifactDir: good.dir, targets: [...LINUX_TARGETS, MAC_TARGET] }).ok,
+    ).toBe(true);
+    expect(() =>
+      stageRelease({
+        ...base,
+        artifacts: [...base.artifacts, mac("Infinitary-0.9.0-alpha.2-universal.zip")],
+      }),
+    ).toThrow(/not the name/);
+    expect(() =>
+      stageRelease({
+        ...base,
+        artifacts: [
+          ...base.artifacts,
+          mac("Infinitary-0.9.0-alpha.1-universal.zip", { arch: "arm64" }),
+        ],
+      }),
+    ).toThrow(/not the name/);
+  });
+
+  it("hashes a package larger than a read chunk without holding it whole", () => {
+    const big = join(root, "big.bin");
+    const chunk = Buffer.alloc(1024 * 1024, 7);
+    writeFileSync(big, Buffer.concat([chunk, chunk, Buffer.from("tail")]));
+    expect(sha256Of(big)).toBe(
+      createHash("sha256").update(chunk).update(chunk).update("tail").digest("hex"),
+    );
+  });
+
+  it("stops when the project's harness no longer serves a package the way the probe patches it", () => {
+    mkdirSync(join(root, "tree/tests/fixtures"), { recursive: true });
+    writeFileSync(join(root, "tree/tests/fixtures/updater-harness.py"), "print('changed')\n");
+    expect(() =>
+      runUpdater({
+        tree: join(root, "tree"),
+        installed: "0.9.0-alpha.1",
+        downloadBase: FORK_BASE,
+        cases: [],
+      }),
+    ).toThrow(/no longer serves/);
+  });
+
+  it("hands the installer the verified bytes and digest, and never a package that fails its check", () => {
+    const { signed, dir } = first();
+    const art = only(signed.record.artifacts.filter((a) => a.arch === "x64" && a.kind === "deb"));
+    const seen: { file: string; sha256: string; kind: string; bytes: string }[] = [];
+    const install = (file: string, sha256: string, kind: string) =>
+      seen.push({ file, sha256, kind, bytes: readFileSync(file, "utf8") });
+    const opts = {
+      signed,
+      trustedKeys: [trusted],
+      approved,
+      forkDefaultSha: forkDefault,
+      forkBase: FORK_BASE,
+      repo,
+      previous: null,
+      targets: LINUX_TARGETS,
+      endings: ENDINGS,
+      allowStandIn: true,
+      artifactDir: dir,
+    };
+    expect(installVerified({ verify: opts, target: art, install }).ok).toBe(true);
+    const got = only(seen);
+    expect(got.sha256).toBe(art.sha256);
+    expect(got.kind).toBe("deb");
+    expect(got.bytes).toBe(readFileSync(join(dir, art.name), "utf8"));
+    expect(got.file).not.toBe(join(dir, art.name));
+    writeFileSync(join(dir, art.name), "changed\n");
+    expect(installVerified({ verify: opts, target: art, install }).ok).toBe(false);
+    expect(seen).toHaveLength(1);
   });
 
   it("rejects a version that is not an alpha one", () => {

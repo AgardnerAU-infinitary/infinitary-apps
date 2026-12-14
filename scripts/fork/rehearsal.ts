@@ -2,7 +2,8 @@
  * Fork-only release rehearsal: stages a signed release record for fork test builds, checks it, and drives the
  * package updater of an approved source against the fork's download origin. It pushes nothing, holds no
  * upstream credential and uses only Node, git and python3. The updater verifies an origin and a checksum, not
- * this record, so the supervised path is: `verify` the record and the staged file pair, then run the updater
+ * this record, so the supervised path is: `verify` the record and the staged file pair, then hand those exact
+ * bytes to the installer (`installVerified`); the updater's own download never chooses them
  * (docs/fork-rehearsal.md).
  */
 import { execFileSync, spawnSync } from "node:child_process";
@@ -16,13 +17,16 @@ import {
   verify,
 } from "node:crypto";
 import {
+  closeSync,
   copyFileSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
+  openSync,
   readFileSync,
+  readSync,
   rmSync,
-  statSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -34,15 +38,16 @@ import { isAlphaVersion, isNewerVersion } from "../../src/shared/semver.ts";
 export const OFFICIAL_BASE = "https://downloads.getinfinitary.com/";
 
 export type Platform = "linux" | "macos";
-export type Chip = "x64" | "arm64";
+export type Chip = "x64" | "arm64" | "universal";
 export type Kind = "deb" | "rpm" | "zip";
 export type Target = { platform: Platform; arch: Chip; kind: Kind };
+/** What binds a real package to its approved build: the source and base it was built on, and the evidence file's digest. */
+export type Build = { sourceSha: string; upstreamSha: string; evidenceDigest: string };
 export type Artifact = Target & {
   name: string;
   sha256: string;
   size: number;
-  /** The source commit this file was built from, for a real package. */
-  builtFrom?: string;
+  build?: Build;
   /** Set while the file only stands in for a real package; a handoff of a real release accepts none. */
   standIn?: string;
 };
@@ -61,20 +66,40 @@ export type ReleaseRecord = {
 export type SignedRecord = { record: ReleaseRecord; publicKey: string; signature: string };
 /** The candidate handoff's exact pair: the approved source and the upstream commit it is built on. */
 export type ApprovedPair = { source: string; upstream: string };
-/** How a release names a Linux package, read from the approved checkout's scripts/linux-recipes.ts (PACKAGE_ENDINGS). */
-export type Endings = Record<Chip, Record<"deb" | "rpm", string>>;
+/** How a release names a Linux package, read from the release's own approved checkout (scripts/linux-recipes.ts, PACKAGE_ENDINGS). */
+export type Endings = Record<"x64" | "arm64", Record<"deb" | "rpm", string>>;
+/** What a build's evidence file lists: each artifact's digest and target, and the source and base it came from. */
+export type BuildEvidence = {
+  sourceSha: string;
+  upstreamSha: string;
+  artifacts: (Target & { name: string; sha256: string })[];
+};
+export const BUILD_EVIDENCE_FILE = "build-evidence.json";
 
 /** The four Linux packages the Ubuntu and Fedora updater can pick, one per chip and kind. */
 export const LINUX_TARGETS: Target[] = (["x64", "arm64"] as const).flatMap((arch) =>
   (["deb", "rpm"] as const).map((kind) => ({ platform: "linux" as const, arch, kind })),
 );
+/** The one archive Mac updates read: the universal ZIP, which the builds file lists under both chips. */
+export const MAC_TARGET: Target = { platform: "macos", arch: "universal", kind: "zip" };
 
 const SHA = /^[0-9a-f]{40}$/;
 const SHA256 = /^[0-9a-f]{64}$/;
 const ORIGIN = /^https:\/\/[A-Za-z0-9.-]+(:[0-9]+)?\/$/;
-/** What upstream accepts as one release file's name (src/core/update/releaseBuilds.ts, ASSET_NAME). */
 const ASSET_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
-const EXTENSION: Record<Kind, RegExp> = { deb: /\.deb$/, rpm: /\.rpm$/, zip: /\.zip$/ };
+
+/**
+ * The one list of supported targets and the exact file name a release gives each, or null for a target no
+ * release carries: Linux deb and rpm per chip (the checkout's own endings), and the Mac universal ZIP.
+ */
+export function targetName(t: Target, version: string, endings: Endings): string | null {
+  if (t.platform === "linux" && (t.arch === "x64" || t.arch === "arm64") && (t.kind === "deb" || t.kind === "rpm"))
+    return `infinitary-${version}-linux${endings[t.arch][t.kind]}`;
+  if (t.platform === "macos" && t.arch === "universal" && t.kind === "zip") return `Infinitary-${version}-universal.zip`;
+  return null;
+}
+const supported = (t: Target): boolean =>
+  targetName(t, "0.0.0-alpha.0", { x64: { deb: "", rpm: "" }, arm64: { deb: "", rpm: "" } }) !== null;
 
 /** The signed bytes: keys in sorted order, so the same record always signs the same way. */
 export function canonical(value: unknown): string {
@@ -114,7 +139,35 @@ export function signRecord(record: ReleaseRecord, privateKey: KeyObject): Signed
   return { record, publicKey, signature };
 }
 
-export const sha256Of = (file: string): string => createHash("sha256").update(readFileSync(file)).digest("hex");
+/** A package is read in chunks, never whole, so a native package's size is no memory limit. */
+export function sha256Of(file: string): string {
+  const hash = createHash("sha256");
+  const fd = openSync(file, "r");
+  try {
+    const chunk = Buffer.alloc(1024 * 1024);
+    for (;;) {
+      const n = readSync(fd, chunk, 0, chunk.length, null);
+      if (n === 0) break;
+      hash.update(chunk.subarray(0, n));
+    }
+  } finally {
+    closeSync(fd);
+  }
+  return hash.digest("hex");
+}
+
+/** The size of a regular file that is not a link, or null; a folder, a link or a missing file is no package. */
+function regularSize(file: string): number | null {
+  try {
+    const s = lstatSync(file);
+    return s.isFile() ? s.size : null;
+  } catch {
+    return null;
+  }
+}
+function regularText(file: string): string | null {
+  return regularSize(file) === null ? null : readFileSync(file, "utf8");
+}
 
 function git(repo: string, args: string[]): string {
   return execFileSync("git", args, { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
@@ -128,22 +181,32 @@ function gitOk(repo: string, args: string[]): boolean {
   }
 }
 
-/** The package names the approved checkout's own release code gives; no second copy of them lives here. */
-export async function loadEndings(tree: string): Promise<Endings> {
-  const mod = (await import(pathToFileURL(join(tree, "scripts/linux-recipes.ts")).href)) as {
-    PACKAGE_ENDINGS: Record<Chip, Record<string, string>>;
-  };
-  const pick = (chip: Chip) => ({
-    deb: mod.PACKAGE_ENDINGS[chip].deb as string,
-    rpm: mod.PACKAGE_ENDINGS[chip].rpm as string,
-  });
-  return { x64: pick("x64"), arm64: pick("arm64") };
+/** A clean checkout holds exactly the approved commit and nothing else. */
+export function assertCleanTree(tree: string, sourceSha: string): void {
+  const head = git(tree, ["rev-parse", "HEAD"]);
+  if (head !== sourceSha) throw new Error(`the checkout is at ${head}, not the approved ${sourceSha}`);
+  const dirty = git(tree, ["status", "--porcelain", "--ignored=no", "--untracked-files=all"]);
+  if (dirty) throw new Error(`the checkout is not clean:\n${dirty}`);
 }
 
-export function expectedName(target: Target, version: string, endings: Endings): string | null {
-  if (target.platform === "linux" && target.kind !== "zip")
-    return `infinitary-${version}-linux${endings[target.arch][target.kind]}`;
-  return null;
+/** The checkout's commit when it is clean and one of the approved sources; nothing of it is imported before this. */
+export function trustedTree(tree: string, approved: ApprovedPair[]): string {
+  const head = git(tree, ["rev-parse", "HEAD"]);
+  if (!approved.some((p) => p.source === head)) throw new Error(`the checkout at ${head} is not an approved source`);
+  assertCleanTree(tree, head);
+  return head;
+}
+
+/** The package names the approved checkout's own release code gives; call only for a tree `trustedTree` passed. */
+export async function loadEndings(tree: string): Promise<Endings> {
+  const mod = (await import(pathToFileURL(join(tree, "scripts/linux-recipes.ts")).href)) as {
+    PACKAGE_ENDINGS: Record<string, Record<string, string>>;
+  };
+  const pick = (chip: "x64" | "arm64") => ({
+    deb: mod.PACKAGE_ENDINGS[chip]?.deb as string,
+    rpm: mod.PACKAGE_ENDINGS[chip]?.rpm as string,
+  });
+  return { x64: pick("x64"), arm64: pick("arm64") };
 }
 
 export type Failure =
@@ -176,15 +239,16 @@ const isArtifact = (a: unknown): a is Artifact => {
   const x = a as Artifact;
   return (
     !!x &&
-    (x.platform === "linux" || x.platform === "macos") &&
-    (x.arch === "x64" || x.arch === "arm64") &&
-    (x.kind === "deb" || x.kind === "rpm" || x.kind === "zip") &&
+    typeof x === "object" &&
+    supported(x) &&
     typeof x.name === "string" &&
     ASSET_NAME.test(x.name) &&
     typeof x.sha256 === "string" &&
     SHA256.test(x.sha256) &&
     Number.isInteger(x.size) &&
-    x.size >= 0
+    x.size >= 0 &&
+    (x.build === undefined ||
+      (SHA.test(String(x.build.sourceSha)) && SHA.test(String(x.build.upstreamSha)) && SHA256.test(String(x.build.evidenceDigest))))
   );
 };
 
@@ -224,10 +288,16 @@ export type VerifyOptions = {
   repo: string;
   /** The independently verified last good record, or null for the first release. */
   previous: SignedRecord | null;
+  /**
+   * The release now installed when it is not the last good one (a failed start): the record must still outrank
+   * it, or the updater would refuse it.
+   */
+  installed?: ReleaseRecord | null;
   /** Every target the release must carry. */
   targets: Target[];
+  /** This release's own package names, read from its own checkout. */
   endings: Endings;
-  /** The release folder: the package files and their published `.sha256` lines are read from it. */
+  /** The release folder: the package files, their `.sha256` lines and the build evidence are read from it. */
   artifactDir?: string;
   allowStandIn?: boolean;
   /** Set when checking an earlier link of the chain: its own signature, key, source and origin, not the links before it. */
@@ -277,6 +347,8 @@ export function verifyRelease(opts: VerifyOptions): Verdict {
     const link = record.previousGood;
     if (opts.previous === null) {
       if (link !== null || record.releaseId !== 1) fail("previous-missing", "only release 1 has no previous good release");
+    } else if (malformed(opts.previous)) {
+      fail("previous-unverified", `the last good record is malformed: ${malformed(opts.previous)}`);
     } else if (link === null) {
       fail("previous-dropped", "a later release must name the last good release");
     } else {
@@ -287,32 +359,51 @@ export function verifyRelease(opts: VerifyOptions): Verdict {
         fail("release-not-monotonic", "the release id does not rise past the last good release");
       if (!isNewerVersion(record.version, p.version))
         fail("version-not-newer", `${record.version} is not newer than ${p.version}, so the updater would refuse it`);
-      const again = verifyRelease({ ...opts, signed: opts.previous, previous: null, artifactDir: undefined, targets: [], linkOnly: true });
+      const again = verifyRelease({ ...opts, signed: opts.previous, previous: null, installed: null, artifactDir: undefined, targets: [], linkOnly: true });
       if (!again.ok)
         fail("previous-unverified", `the last good record fails its own check: ${again.failures.map((f) => f.code).join(", ")}`);
+    }
+    const now = opts.installed;
+    if (now) {
+      if (record.releaseId <= now.releaseId) fail("release-not-monotonic", "the release id does not rise past the installed release");
+      if (!isNewerVersion(record.version, now.version))
+        fail("version-not-newer", `${record.version} is not newer than the installed ${now.version}, so the updater would refuse it`);
     }
   }
 
   for (const t of opts.targets)
     if (!record.artifacts.some((a) => a.platform === t.platform && a.arch === t.arch && a.kind === t.kind))
       fail("target-missing", `no ${t.platform} ${t.arch} ${t.kind} artifact`);
+  const evidencePath = opts.artifactDir ? join(opts.artifactDir, BUILD_EVIDENCE_FILE) : null;
+  const evidenceText = evidencePath ? regularText(evidencePath) : null;
   for (const a of record.artifacts) {
     if (a.standIn && !opts.allowStandIn) fail("stand-in-artifact", `${a.name} only stands in for a package`);
-    if (!a.standIn && a.builtFrom !== record.sourceSha)
-      fail("build-unbound", `${a.name} names no build from the approved source`);
-    const want = expectedName(a, record.version, opts.endings);
-    if (want ? a.name !== want : !a.name.startsWith(`Infinitary-${record.version}-`) || !EXTENSION[a.kind].test(a.name))
+    if (!a.standIn) {
+      if (!a.build || a.build.sourceSha !== record.sourceSha || a.build.upstreamSha !== record.upstreamSha)
+        fail("build-unbound", `${a.name} names no build on the approved source and base`);
+      else if (opts.artifactDir) {
+        if (evidenceText === null || createHash("sha256").update(evidenceText).digest("hex") !== a.build.evidenceDigest)
+          fail("build-unbound", `${a.name}: the release holds no build evidence with the recorded digest`);
+        else {
+          const listed = (JSON.parse(evidenceText) as BuildEvidence).artifacts?.some(
+            (e) => e.name === a.name && e.sha256 === a.sha256 && e.platform === a.platform && e.arch === a.arch && e.kind === a.kind,
+          );
+          if (!listed) fail("build-unbound", `${a.name}: the build evidence does not list this file's digest and target`);
+        }
+      }
+    }
+    if (targetName(a, record.version, opts.endings) !== a.name)
       fail("artifact-name", `${a.name} is not the name the release gives that package`);
     if (opts.artifactDir) {
       const file = join(opts.artifactDir, a.name);
-      if (!existsSync(file)) {
-        fail("artifact-missing", `${a.name} is not in the release`);
+      const size = regularSize(file);
+      if (size === null) {
+        fail("artifact-missing", `${a.name} is not a file of the release`);
         continue;
       }
-      if (statSync(file).size !== a.size) fail("artifact-size", `${a.name} has another size than the record`);
+      if (size !== a.size) fail("artifact-size", `${a.name} has another size than the record`);
       if (sha256Of(file) !== a.sha256) fail("artifact-digest", `${a.name} differs from its recorded digest`);
-      const sidecar = join(opts.artifactDir, `${a.name}.sha256`);
-      if (!existsSync(sidecar) || readFileSync(sidecar, "utf8") !== `${a.sha256}  ${a.name}\n`)
+      if (regularText(join(opts.artifactDir, `${a.name}.sha256`)) !== `${a.sha256}  ${a.name}\n`)
         fail("sidecar-mismatch", `${a.name}.sha256 is not the line the record's digest gives`);
     }
   }
@@ -329,25 +420,21 @@ export type StageInput = {
   version: string;
   releaseId: number;
   downloadBase: string;
-  artifacts: (Target & { path: string; name: string; builtFrom?: string; standIn?: string })[];
+  artifacts: (Target & { path: string; name: string; standIn?: string })[];
+  /** A real build's evidence file; it lists each real artifact's digest and target and the source and base built from. */
+  evidencePath?: string;
   endings: Endings;
   /** The last good release's record, verified by the caller; null for release 1. */
   previous: SignedRecord | null;
+  /** The release now installed when it is not the last good one; the new release must outrank it. */
+  installed?: ReleaseRecord | null;
   privateKeyPem: string;
   /** Where the release folder is written: `<out>/releases/v<version>/`. */
   out: string;
 };
 
-/** A clean checkout holds exactly the approved commit and nothing else. */
-export function assertCleanTree(tree: string, sourceSha: string): void {
-  const head = git(tree, ["rev-parse", "HEAD"]);
-  if (head !== sourceSha) throw new Error(`the checkout is at ${head}, not the approved ${sourceSha}`);
-  const dirty = git(tree, ["status", "--porcelain", "--ignored=no", "--untracked-files=all"]);
-  if (dirty) throw new Error(`the checkout is not clean:\n${dirty}`);
-}
-
-/** Everything staging reads is checked before anything is written. */
-function assertStageInputs(input: StageInput): void {
+/** Everything staging reads is checked before anything is written or any checkout code is loaded. */
+export function assertStageRequest(input: Omit<StageInput, "endings" | "privateKeyPem">): void {
   if (!isAlphaVersion(input.version)) throw new Error(`${input.version} is not an alpha version`);
   if (!ORIGIN.test(input.downloadBase)) throw new Error(`${input.downloadBase} is not an https origin ending in /`);
   if (new URL(input.downloadBase).host === new URL(OFFICIAL_BASE).host)
@@ -356,49 +443,67 @@ function assertStageInputs(input: StageInput): void {
     throw new Error("the release id is not a positive whole number");
   if (!input.approved.some((p) => p.source === input.sourceSha && p.upstream === input.upstreamSha))
     throw new Error(`${input.sourceSha} on ${input.upstreamSha} is not an approved source and base`);
-  if (input.artifacts.length === 0) throw new Error("a release needs an artifact");
-  const names = new Set<string>();
-  for (const a of input.artifacts) {
-    if (!ASSET_NAME.test(a.name) || a.name.endsWith(".sha256") || a.name === "release.json")
-      throw new Error(`${a.name} is not a release file name`);
-    if (names.has(a.name)) throw new Error(`${a.name} is named twice`);
-    names.add(a.name);
-    if (!a.standIn && a.builtFrom !== input.sourceSha) throw new Error(`${a.name} names no build from the approved source`);
-    const want = expectedName(a, input.version, input.endings);
-    if (want && a.name !== want) throw new Error(`${a.name} is not the name that release gives that package: ${want}`);
-    if (!statSync(a.path).isFile()) throw new Error(`${a.path} is not a file`);
-  }
   if (input.previous) {
+    const bad = malformed(input.previous);
+    if (bad) throw new Error(`the last good record is malformed: ${bad}`);
     const p = input.previous.record;
     if (input.releaseId <= p.releaseId) throw new Error("the release id does not rise past the last good release");
     if (!isNewerVersion(input.version, p.version)) throw new Error(`${input.version} is not newer than ${p.version}`);
   } else if (input.releaseId !== 1) throw new Error("only release 1 has no last good release");
+  const now = input.installed;
+  if (now && (input.releaseId <= now.releaseId || !isNewerVersion(input.version, now.version)))
+    throw new Error("the release does not outrank the installed release, which the updater would refuse");
   assertCleanTree(input.tree, input.sourceSha);
   if (!gitOk(input.repo, ["merge-base", "--is-ancestor", input.upstreamSha, input.sourceSha]))
     throw new Error("the source does not descend from the pinned upstream commit");
 }
 
 export function stageRelease(input: StageInput): { signed: SignedRecord; dir: string } {
-  assertStageInputs(input);
-  const dir = join(input.out, "releases", `v${input.version}`);
-  if (existsSync(dir)) throw new Error(`${dir} exists: a release is never overwritten`);
-  mkdirSync(dir, { recursive: true });
+  assertStageRequest(input);
+  if (input.artifacts.length === 0) throw new Error("a release needs an artifact");
+  const names = new Set<string>();
+  const evidenceText = input.evidencePath ? regularText(input.evidencePath) : null;
+  const evidence = evidenceText ? (JSON.parse(evidenceText) as BuildEvidence) : null;
+  for (const a of input.artifacts) {
+    if (!ASSET_NAME.test(a.name) || a.name.endsWith(".sha256") || a.name === "release.json" || a.name === BUILD_EVIDENCE_FILE)
+      throw new Error(`${a.name} is not a release file name`);
+    if (names.has(a.name)) throw new Error(`${a.name} is named twice`);
+    names.add(a.name);
+    if (targetName(a, input.version, input.endings) !== a.name)
+      throw new Error(`${a.name} is not the name that release gives that package`);
+    if (regularSize(a.path) === null) throw new Error(`${a.path} is not a file`);
+    if (!a.standIn) {
+      const listed = evidence?.artifacts?.some(
+        (e) => e.name === a.name && e.sha256 === sha256Of(a.path) && e.platform === a.platform && e.arch === a.arch && e.kind === a.kind,
+      );
+      if (!evidence || evidence.sourceSha !== input.sourceSha || evidence.upstreamSha !== input.upstreamSha || !listed)
+        throw new Error(`${a.name} has no build evidence on the approved source and base that lists its digest and target`);
+    }
+  }
+  const parent = join(input.out, "releases");
+  const dir = join(parent, `v${input.version}`);
+  mkdirSync(parent, { recursive: true });
+  // Not recursive: the folder is claimed by this call alone, and an existing release is never touched.
+  mkdirSync(dir);
   try {
+    const evidenceDigest = evidenceText ? createHash("sha256").update(evidenceText).digest("hex") : null;
+    if (evidenceText) writeFileSync(join(dir, BUILD_EVIDENCE_FILE), evidenceText, { flag: "wx" });
     const artifacts: Artifact[] = input.artifacts.map((a) => {
       const staged = join(dir, a.name);
       copyFileSync(a.path, staged);
       // The digest is of the staged copy, so the record, the sidecar and the bytes served cannot differ.
       const sha256 = sha256Of(staged);
-      writeFileSync(join(dir, `${a.name}.sha256`), `${sha256}  ${a.name}\n`);
+      writeFileSync(join(dir, `${a.name}.sha256`), `${sha256}  ${a.name}\n`, { flag: "wx" });
       return {
         name: a.name,
         platform: a.platform,
         arch: a.arch,
         kind: a.kind,
         sha256,
-        size: statSync(staged).size,
-        ...(a.builtFrom ? { builtFrom: a.builtFrom } : {}),
-        ...(a.standIn ? { standIn: a.standIn } : {}),
+        size: regularSize(staged) as number,
+        ...(a.standIn || !evidenceDigest
+          ? { standIn: a.standIn }
+          : { build: { sourceSha: input.sourceSha, upstreamSha: input.upstreamSha, evidenceDigest } }),
       };
     });
     const record: ReleaseRecord = {
@@ -418,7 +523,7 @@ export function stageRelease(input: StageInput): { signed: SignedRecord; dir: st
         : null,
     };
     const signed = signRecord(record, createPrivateKey(input.privateKeyPem));
-    writeFileSync(join(dir, "release.json"), `${JSON.stringify(signed, null, 2)}\n`);
+    writeFileSync(join(dir, "release.json"), `${JSON.stringify(signed, null, 2)}\n`, { flag: "wx" });
     return { signed, dir };
   } catch (error) {
     rmSync(dir, { recursive: true, force: true });
@@ -446,9 +551,38 @@ export function standInPackage(tree: string, sourceSha: string, target: Target, 
   return file;
 }
 
+/**
+ * The supervised install: the release passes `verify` with its own staged file pair, the package is copied
+ * into a private folder and checked against the recorded digest again, and the installer is handed that copy
+ * and that digest. The updater's own download never chooses the bytes. `install` is the existing root install
+ * (`rootInstallScript`); a rehearsal without root passes a recorder.
+ */
+export function installVerified(o: {
+  verify: VerifyOptions;
+  target: Target;
+  install: (file: string, sha256: string, kind: Kind) => void;
+}): Verdict {
+  const verdict = verifyRelease(o.verify);
+  const dir = o.verify.artifactDir;
+  if (!verdict.ok || !dir) return verdict;
+  const art = o.verify.signed.record.artifacts.find((a) => a.platform === o.target.platform && a.arch === o.target.arch && a.kind === o.target.kind);
+  if (!art) return { ok: false, failures: [{ code: "target-missing", detail: `no ${o.target.arch} ${o.target.kind} artifact` }] };
+  const scratch = mkdtempSync(join(tmpdir(), "fork-install-"));
+  try {
+    const copy = join(scratch, art.name);
+    copyFileSync(join(dir, art.name), copy);
+    if (sha256Of(copy) !== art.sha256) return { ok: false, failures: [{ code: "artifact-digest", detail: `${art.name} changed after it was verified` }] };
+    o.install(copy, art.sha256, art.kind);
+    return verdict;
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
 export type UpdaterCase = {
   argv: string[];
-  served: string;
+  /** The package the release source serves, by path: it is never read into the case's JSON. */
+  servedPath: string;
   sidecars: Record<string, string | number>;
   /** The package kind and chip the harness stands in for. */
   kind: "deb" | "rpm";
@@ -462,9 +596,14 @@ export type ProbeAnswer = {
   installs: { sha256: string; said: string; kind: string }[];
 };
 
+const SERVED_FROM_HEX = 'return Answer(bytes.fromhex(case["served"]))';
+const SERVED_FROM_PATH = 'return Answer(open(case["served"], "rb").read())';
+
 /**
  * Renders the approved source's own updater with an origin and runs it through the project's harness, which
- * stands in only the network, the root install, the chip and the package kind.
+ * stands in only the network, the root install, the chip and the package kind. The harness takes a package as
+ * hex in its JSON; a copy in the scratch folder reads it from the file instead, and stops if the harness no
+ * longer has the line it patches.
  */
 export function runUpdater(opts: {
   tree: string;
@@ -474,6 +613,10 @@ export function runUpdater(opts: {
 }): ProbeAnswer[] {
   const scratch = mkdtempSync(join(tmpdir(), "fork-updater-"));
   try {
+    const harness = readFileSync(join(opts.tree, "tests/fixtures/updater-harness.py"), "utf8");
+    if (harness.split(SERVED_FROM_HEX).length !== 2) throw new Error("the harness no longer serves a package the way this rehearsal patches");
+    const patched = join(scratch, "updater-harness.py");
+    writeFileSync(patched, harness.replace(SERVED_FROM_HEX, SERVED_FROM_PATH));
     const render = `import { renderUpdater } from ${JSON.stringify(pathToFileURL(join(opts.tree, "packaging/linux/render-updater.mjs")).href)};
 import { readFileSync, writeFileSync } from "node:fs";
 const [tree, out, version, base, script] = process.argv.slice(2);
@@ -491,14 +634,15 @@ writeFileSync(out, renderUpdater(readFileSync(tree + "/packaging/linux/updater/i
       env: {},
       machine: c.machine,
       kind: c.kind,
-      served: c.served,
+      served: c.servedPath,
       sidecars: c.sidecars,
     }));
-    const ran = spawnSync(
-      "python3",
-      ["-I", "-B", join(opts.tree, "tests/fixtures/updater-harness.py"), program, scratch],
-      { input: JSON.stringify(cases), encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: 60_000 },
-    );
+    const ran = spawnSync("python3", ["-I", "-B", patched, program, scratch], {
+      input: JSON.stringify(cases),
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+      timeout: 60_000,
+    });
     if (ran.status !== 0) throw new Error(`the harness stopped: ${ran.stderr}`);
     return JSON.parse(ran.stdout) as ProbeAnswer[];
   } finally {
@@ -515,13 +659,16 @@ export type ProbeResult = {
   opened: string[];
   expected: string;
 };
-export type ReleaseSide = { dir: string; tree: string; signed: SignedRecord };
+/** A release as the probe takes it: its folder, its approved checkout, its record and that checkout's own package names. */
+export type ReleaseSide = { dir: string; tree: string; signed: SignedRecord; endings: Endings };
 
 /**
- * The supervised path, then the updater's own answers: both releases pass `verify` first, and each updater is
- * the one of its installed release's approved checkout. For every Linux package the updater installs the newer
- * fork package whose published checksum line it is served, refuses a changed package, never reads the official
- * origin, an official-origin updater never takes the fork's release, and neither goes back nor reinstalls.
+ * The supervised path, then the updater's own answers: both releases pass `verify` first, each with its own
+ * package names, and each updater is the one of its installed release's approved checkout. The upper release
+ * names `upperPrevious` as last good, which is the lower one except after a failed start. For every Linux
+ * package the updater installs the newer fork package whose published checksum line it is served, refuses a
+ * changed package, never reads the official origin, an official-origin updater never takes the fork's release,
+ * and neither goes back nor reinstalls.
  */
 export function probeUpdater(o: {
   base: string;
@@ -529,20 +676,43 @@ export function probeUpdater(o: {
   /** The record the lower release names as last good; null when it is release 1. */
   lowerPrevious: SignedRecord | null;
   upper: ReleaseSide;
-  verify: Omit<VerifyOptions, "signed" | "previous" | "artifactDir" | "forkBase" | "targets">;
+  /** The upper release's last good record; the lower release's own when omitted. */
+  upperPrevious?: SignedRecord;
+  verify: Omit<VerifyOptions, "signed" | "previous" | "installed" | "artifactDir" | "forkBase" | "targets" | "endings">;
   targets: Target[];
 }): ProbeResult[] {
-  const gate = (side: ReleaseSide, previous: SignedRecord | null) =>
-    verifyRelease({ ...o.verify, signed: side.signed, previous, artifactDir: side.dir, forkBase: o.base, targets: o.targets });
+  const gate = (side: ReleaseSide, previous: SignedRecord | null, installed?: ReleaseRecord) =>
+    verifyRelease({
+      ...o.verify,
+      signed: side.signed,
+      previous,
+      installed,
+      artifactDir: side.dir,
+      forkBase: o.base,
+      targets: o.targets,
+      endings: side.endings,
+    });
   const first = gate(o.lower, o.lowerPrevious);
-  const second = gate(o.upper, o.lower.signed);
+  const second = gate(o.upper, o.upperPrevious ?? o.lower.signed, o.lower.signed.record);
   if (!first.ok || !second.ok)
     throw new Error(`a release fails its check: ${JSON.stringify([first.failures, second.failures])}`);
   for (const side of [o.lower, o.upper]) assertCleanTree(side.tree, side.signed.record.sourceSha);
+  const scratch = mkdtempSync(join(tmpdir(), "fork-probe-"));
+  try {
+    return probeTargets(o, scratch);
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
+function probeTargets(
+  o: { base: string; lower: ReleaseSide; upper: ReleaseSide; targets: Target[] },
+  scratch: string,
+): ProbeResult[] {
   const results: ProbeResult[] = [];
   const lower = o.lower.signed.record;
   const upper = o.upper.signed.record;
-  for (const t of o.targets.filter((x) => x.platform === "linux" && x.kind !== "zip")) {
+  for (const t of o.targets.filter((x) => x.platform === "linux")) {
     const kind = t.kind as "deb" | "rpm";
     const machine = t.arch === "x64" ? "x86_64" : "aarch64";
     const art = (r: ReleaseRecord) => {
@@ -551,17 +721,20 @@ export function probeUpdater(o: {
       return a;
     };
     const release = (base: string, r: ReleaseRecord) => `${base}releases/v${r.version}/${art(r).name}`;
-    const staged = (side: ReleaseSide) => readFileSync(join(side.dir, art(side.signed.record).name));
-    const line = (side: ReleaseSide) => readFileSync(join(side.dir, `${art(side.signed.record).name}.sha256`), "utf8");
-    const mk = (argv: string[], bytes: Buffer, sidecars: Record<string, string | number>): UpdaterCase => ({
+    const stagedPath = (side: ReleaseSide) => join(side.dir, art(side.signed.record).name);
+    const line = (side: ReleaseSide) => regularText(`${stagedPath(side)}.sha256`) ?? "";
+    const tampered = join(scratch, `${t.arch}-${t.kind}-tampered`);
+    copyFileSync(stagedPath(o.upper), tampered);
+    writeFileSync(tampered, "x", { flag: "a" });
+    const mk = (argv: string[], servedPath: string, sidecars: Record<string, string | number>): UpdaterCase => ({
       argv,
-      served: bytes.toString("hex"),
+      servedPath,
       sidecars,
       kind,
       machine,
     });
-    const up = (sidecars: Record<string, string | number>, bytes = staged(o.upper)) =>
-      mk(["alpha", upper.version], bytes, sidecars);
+    const up = (sidecars: Record<string, string | number>, servedPath = stagedPath(o.upper)) =>
+      mk(["alpha", upper.version], servedPath, sidecars);
     const forkSidecar = `${release(o.base, upper)}.sha256`;
     const fromLower = runUpdater({
       tree: o.lower.tree,
@@ -569,7 +742,7 @@ export function probeUpdater(o: {
       downloadBase: o.base,
       cases: [
         up({ [forkSidecar]: line(o.upper) }),
-        up({ [forkSidecar]: line(o.upper) }, Buffer.concat([staged(o.upper), Buffer.from("x")])),
+        up({ [forkSidecar]: line(o.upper) }, tampered),
         up({ [`${release(OFFICIAL_BASE, upper)}.sha256`]: line(o.upper) }),
         up({ [forkSidecar]: 302 }),
         up({ [forkSidecar]: `${"0".repeat(64)}  infinitary-other.deb\n` }),
@@ -586,7 +759,7 @@ export function probeUpdater(o: {
       installed: upper.version,
       downloadBase: o.base,
       cases: [
-        mk(["alpha", lower.version], staged(o.lower), { [`${release(o.base, lower)}.sha256`]: line(o.lower) }),
+        mk(["alpha", lower.version], stagedPath(o.lower), { [`${release(o.base, lower)}.sha256`]: line(o.lower) }),
         up({ [forkSidecar]: line(o.upper) }),
       ],
     });
@@ -638,14 +811,21 @@ function flags(argv: string[]) {
   };
 }
 
-const read = (path: string): SignedRecord => JSON.parse(readFileSync(path, "utf8")) as SignedRecord;
+/** A record file, or something `verify` refuses as malformed when the file cannot be read or parsed. */
+const read = (path: string): SignedRecord => {
+  try {
+    return JSON.parse(regularText(path) ?? "null") as SignedRecord;
+  } catch {
+    return {} as SignedRecord;
+  }
+};
 const pairs = (text: string): ApprovedPair[] =>
   text.split(",").map((p) => {
     const [source, upstream] = p.split(":");
     if (!SHA.test(source ?? "") || !SHA.test(upstream ?? "")) throw new Error(`${p} is not <source>:<upstream> in full SHAs`);
     return { source: source as string, upstream: upstream as string };
   });
-/** `--require macos:arm64:zip,...` adds targets beyond the four Linux packages. */
+/** `--require macos:universal:zip,...` adds targets beyond the four Linux packages. */
 const targetsOf = (extra: string | undefined): Target[] => [
   ...LINUX_TARGETS,
   ...(extra
@@ -663,77 +843,100 @@ async function main(argv: string[]): Promise<number> {
     console.log(JSON.stringify(generateKey(f.need("dir"))));
     return 0;
   }
+  const approved = command === "keygen" ? [] : pairs(f.need("approved"));
   if (command === "stage") {
     const tree = f.need("tree");
     const sourceSha = f.need("source");
     const version = f.need("version");
-    const endings = await loadEndings(tree);
-    const artifacts: StageInput["artifacts"] = f.all("artifact").map((spec) => {
-      const [platform, arch, kind, path] = spec.split(":");
-      const target = { platform, arch, kind } as Target;
-      return { ...target, path: path ?? "", name: expectedName(target, version, endings) ?? basename(path ?? ""), builtFrom: f.get("built-from") };
-    });
-    if (f.get("stand-in") === "linux") {
-      const dir = mkdtempSync(join(tmpdir(), "fork-standin-"));
-      for (const t of LINUX_TARGETS) {
-        const name = expectedName(t, version, endings) as string;
-        artifacts.push({
-          ...t,
-          name,
-          path: standInPackage(tree, sourceSha, t, version, join(dir, name)),
-          standIn: "a source-bound stand-in, not an installable package",
-        });
-      }
-    }
     const previousPath = f.get("previous");
-    const { signed, dir } = stageRelease({
+    const installedPath = f.get("installed");
+    const request = {
       repo: f.get("repo") ?? tree,
       tree,
       sourceSha,
       upstreamSha: f.need("upstream"),
-      approved: pairs(f.need("approved")),
+      approved,
       version,
       releaseId: Number(f.need("release-id")),
       downloadBase: f.need("base"),
-      artifacts,
-      endings,
+      artifacts: [] as StageInput["artifacts"],
       previous: previousPath ? read(previousPath) : null,
-      privateKeyPem: readFileSync(join(f.need("key-dir"), "release-key.pem"), "utf8"),
+      installed: installedPath ? read(installedPath).record : null,
       out: f.need("out"),
+    };
+    // The whole request is checked, and the checkout proved clean and approved, before any of its code is loaded.
+    assertStageRequest(request);
+    const endings = await loadEndings(tree);
+    const artifacts = f.all("artifact").map((spec) => {
+      const [platform, arch, kind, path] = spec.split(":");
+      const target = { platform, arch, kind } as Target;
+      return { ...target, path: path ?? "", name: targetName(target, version, endings) ?? basename(path ?? "") };
     });
-    console.log(JSON.stringify({ dir, releaseId: signed.record.releaseId, version, digest: recordDigest(signed.record) }));
-    return 0;
+    const scratch = mkdtempSync(join(tmpdir(), "fork-standin-"));
+    try {
+      if (f.get("stand-in") === "linux")
+        for (const t of LINUX_TARGETS) {
+          const name = targetName(t, version, endings) as string;
+          artifacts.push({
+            ...t,
+            name,
+            path: standInPackage(tree, sourceSha, t, version, join(scratch, name)),
+            standIn: "a source-bound stand-in, not an installable package",
+          } as (typeof artifacts)[number]);
+        }
+      const { signed, dir } = stageRelease({
+        ...request,
+        artifacts,
+        evidencePath: f.get("build-evidence"),
+        endings,
+        privateKeyPem: readFileSync(join(f.need("key-dir"), "release-key.pem"), "utf8"),
+      });
+      console.log(JSON.stringify({ dir, releaseId: signed.record.releaseId, version, digest: recordDigest(signed.record) }));
+      return 0;
+    } finally {
+      rmSync(scratch, { recursive: true, force: true });
+    }
   }
-  const common = async (tree: string) => ({
+  const common = {
     trustedKeys: f.all("trusted"),
-    approved: pairs(f.need("approved")),
+    approved,
     forkDefaultSha: f.need("fork-default"),
-    repo: tree,
-    endings: await loadEndings(tree),
     allowStandIn: f.get("allow-stand-in") === "true",
-  });
+  };
   if (command === "verify") {
+    const tree = f.need("tree");
+    trustedTree(tree, approved);
     const releaseDir = f.need("release");
     const previousPath = f.get("previous");
+    const installedPath = f.get("installed");
     const verdict = verifyRelease({
-      ...(await common(f.need("tree"))),
+      ...common,
+      repo: tree,
+      endings: await loadEndings(tree),
       signed: read(join(releaseDir, "release.json")),
       forkBase: f.need("base"),
       artifactDir: releaseDir,
       previous: previousPath ? read(previousPath) : null,
+      installed: installedPath ? read(installedPath).record : null,
       targets: targetsOf(f.get("require")),
     });
     console.log(JSON.stringify(verdict, null, 2));
     return verdict.ok ? 0 : 1;
   }
   if (command === "probe") {
-    const side = (dir: string, tree: string): ReleaseSide => ({ dir, tree, signed: read(join(dir, "release.json")) });
+    const side = async (dir: string, tree: string): Promise<ReleaseSide> => {
+      trustedTree(tree, approved);
+      return { dir, tree, signed: read(join(dir, "release.json")), endings: await loadEndings(tree) };
+    };
+    const lower = await side(f.need("release-1"), f.need("tree-1"));
+    const upper = await side(f.need("release-2"), f.need("tree-2"));
     const results = probeUpdater({
       base: f.need("base"),
-      lower: side(f.need("release-1"), f.need("tree-1")),
+      lower,
       lowerPrevious: f.get("previous-1") ? read(f.need("previous-1")) : null,
-      upper: side(f.need("release-2"), f.need("tree-2")),
-      verify: await common(f.need("tree-2")),
+      upper,
+      upperPrevious: f.get("previous-2") ? read(f.need("previous-2")) : undefined,
+      verify: { ...common, repo: f.need("tree-2") },
       targets: targetsOf(f.get("require")),
     });
     console.log(JSON.stringify(results, null, 2));
