@@ -363,6 +363,24 @@ describe("a staged fork release", () => {
     expect(verdict.failures.some((f) => /packaged updater reads/.test(f.detail))).toBe(true);
   });
 
+  it("refuses build evidence that lists one file name twice, so no gate reads an ambiguous row", () => {
+    // INF-13's finding: the digest row and the origin row of a package must be the same row.
+    const ok = realInput(sourceOne, "0.9.0-alpha.1", 1, null);
+    const twice = {
+      ...ok.evidence,
+      artifacts: [
+        ...ok.evidence.artifacts,
+        {
+          ...ok.evidence.artifacts[0],
+          packaged: { version: "0.9.0-alpha.1", downloadBase: OFFICIAL_BASE },
+        },
+      ],
+    };
+    writeFileSync(ok.evidencePath, JSON.stringify(twice));
+    const pinned = createHash("sha256").update(JSON.stringify(twice)).digest("hex");
+    expect(() => stageRelease({ ...ok, evidenceSha256: pinned })).toThrow(/build evidence/);
+  });
+
   it("limits the Linux targets to the chips named, and requires every chip by default", () => {
     // INF-13's finding: an x64 host can build and install only x64 packages, so a native x64 release must be checkable.
     expect(targetsOf(undefined).map((t) => `${t.arch}-${t.kind}`)).toEqual([

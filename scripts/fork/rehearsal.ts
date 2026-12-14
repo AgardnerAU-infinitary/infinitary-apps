@@ -218,19 +218,22 @@ export function decodeEvidence(text: string | null): BuildEvidence | null {
       // A Linux package's own updater reading is required; the Mac archive carries none.
       (a.platform !== "linux" || (!!a.packaged && typeof a.packaged.version === "string" && typeof a.packaged.downloadBase === "string")),
   );
-  return ok ? e : null;
+  // One row for each file name: with two rows of a name, which one a gate read would decide the answer.
+  return ok && new Set(e.artifacts.map((a) => a.name)).size === e.artifacts.length ? e : null;
 }
 /** What a listed Linux package's own updater reads when it is not the release's version and origin, or null. */
-const packagedMismatch = (e: BuildEvidence, a: Target & { name: string }, version: string, downloadBase: string): string | null => {
-  const listed = e.artifacts.find((x) => x.name === a.name);
+const packagedMismatch = (e: BuildEvidence, a: Target & { name: string; sha256: string }, version: string, downloadBase: string): string | null => {
+  const listed = listedRow(e, a);
   if (!listed || listed.platform !== "linux") return null;
   const read = listed.packaged;
   return read && read.version === version && read.downloadBase === downloadBase
     ? null
     : `${a.name}: its own updater reads ${read?.downloadBase} for ${read?.version}, not the release's origin and version`;
 };
-const listsArtifact = (e: BuildEvidence, a: Target & { name: string; sha256: string }): boolean =>
-  e.artifacts.some((x) => x.name === a.name && x.sha256 === a.sha256 && x.platform === a.platform && x.arch === a.arch && x.kind === a.kind);
+/** The one evidence row for exactly this file, digest and target: the row both the listing and the origin check read. */
+const listedRow = (e: BuildEvidence, a: Target & { name: string; sha256: string }) =>
+  e.artifacts.find((x) => x.name === a.name && x.sha256 === a.sha256 && x.platform === a.platform && x.arch === a.arch && x.kind === a.kind);
+const listsArtifact = (e: BuildEvidence, a: Target & { name: string; sha256: string }): boolean => listedRow(e, a) !== undefined;
 
 function git(repo: string, args: string[]): string {
   return execFileSync("git", args, { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
@@ -569,7 +572,7 @@ export function stageRelease(input: StageInput): { signed: SignedRecord; dir: st
       const listed = evidence !== null && listsArtifact(evidence, { ...a, sha256: sha256Of(a.path) });
       if (!evidence || evidence.sourceSha !== input.sourceSha || evidence.upstreamSha !== input.upstreamSha || !listed)
         throw new Error(`${a.name} has no build evidence on the approved source and base that lists its digest and target`);
-      const mismatch = packagedMismatch(evidence, a, input.version, input.downloadBase);
+      const mismatch = packagedMismatch(evidence, { ...a, sha256: sha256Of(a.path) }, input.version, input.downloadBase);
       if (mismatch) throw new Error(`the packaged updater reads another origin or version: ${mismatch}`);
     }
   }
@@ -588,6 +591,8 @@ export function stageRelease(input: StageInput): { signed: SignedRecord; dir: st
       const sha256 = sha256Of(staged);
       if (!a.standIn && !(evidence && listsArtifact(evidence, { ...a, sha256 })))
         throw new Error(`${a.name}: the staged copy is not the package the build result lists`);
+      const stagedMismatch = !a.standIn && evidence ? packagedMismatch(evidence, { ...a, sha256 }, input.version, input.downloadBase) : null;
+      if (stagedMismatch) throw new Error(`the packaged updater reads another origin or version: ${stagedMismatch}`);
       writeFileSync(join(dir, `${a.name}.sha256`), `${sha256}  ${a.name}\n`, { flag: "wx" });
       return {
         name: a.name,

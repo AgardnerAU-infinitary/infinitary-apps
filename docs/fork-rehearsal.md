@@ -65,30 +65,38 @@ Its last good link names the release that was independently verified as good, ne
 
 `scripts/fork/native.ts` runs real packages in disposable systemd containers on a Linux computer with rootless podman.
 The Linux part of the handoff below comes from it; it is not the whole rehearsal.
-The run refuses to start unless `podman info` reports a local rootless runtime.
-Every container and network it makes carries a label with a run id of its own, and the cleanup removes those and nothing else.
+Before it loads any checkout's code or opens a container runtime, it checks that every checkout is an approved source, and `podman info` must report a local rootless runtime.
+Every container and network a run makes carries a label with a run id of its own; the cleanup removes exactly the ones this run made, by their ids, and the run's served folder.
+A run killed before its cleanup leaves its labelled resources behind; remove them with `podman rm -f $(podman ps -aq --filter label=inf4.owner)` and the matching networks.
 It runs on x64 only (`--chips x64` on `verify` and `probe`; an unknown chip is refused, so a gate never selects zero packages); arm64 packages are not built or installed there.
 
-The inputs are made in this order, all in one work folder:
+The work folder holds: `approved.json` (the approved `source`/`upstream` pairs), `fork-default.txt` (the fork default branch tip), `clean/s1` and `clean/s2` (clean checkouts of the first and second release's source), `node/` (a Node install the guest uses), `src/r1` (a checkout with its dependencies installed, from which the guest runs the stand-in home), and `tls/`, `keys/`, `staged/` and `pkg/`, which the commands make.
+The images are `localhost/inf4-ubuntu:1` and `localhost/inf4-fedora:1` (built from `scripts/fork/native/Containerfile.*`, which add systemd, `sudo` and a user `worker`) and `localhost/inf4-build:1` (a Node and pnpm image the build runs in, with a package cache folder `cache/`).
+The commands run in this order:
 
-1. Build the approved source of each release with its fork origin set in `packaging/release-source.json`, so the build tree differs from its commit in that file alone; build the x64 `.deb` and `.rpm` from it.
+1. `build` makes a fresh checkout of each release's approved source, writes the exact fork-origin overlay into `packaging/release-source.json` and builds the x64 `.deb` and `.rpm` in the build image (`scripts/fork/native/build.sh`) into a fresh `pkg/<version>/`.
+   It refuses an existing folder.
+   It then writes a receipt of that build: the commit, the base, the overlay's digest, which must be the only tracked change, and each package's digest.
    Release 3 is release 1's source built again under a higher version.
-2. `receipt` records, right after the build, the tree's commit, its only changed paths and each package's digest.
-3. `evidence` checks the receipt against the approved pair (the commit is the source, the base is its ancestor, the one changed path is the origin overlay, the digests are the files'), then reads each package's own updater, the `.deb` directly and the `.rpm` through `rpm2cpio` in the Fedora image, and writes the build evidence with each package's reading beside its digest.
-   Staging and `verify` compare every Linux package's own reading with the release's version and origin; the Mac archive carries no such reading.
-4. `stage` signs and stages the three releases.
+2. `evidence` checks each receipt against the approved pair and the files, reads each package's own updater, the `.deb` directly and the `.rpm` through `rpm2cpio` in the Fedora image, and writes the build evidence with each package's reading beside its digest.
+   Staging and `verify` compare each Linux package's own reading, on the one evidence row of that file, digest and target, with the release's version and origin; build evidence naming one file twice is refused.
+   The Mac archive carries no such reading.
+3. `stage` signs and stages the three releases.
+4. `run --distro ubuntu|fedora` serves the staged releases from a fresh folder at the fork origin's name over a private CA, to a guest with systemd as PID 1.
+   The guest adds that CA to its own trust store alongside the distribution's, and the origin is the only name the run points at it.
 
-`run --distro ubuntu|fedora` starts an origin container that serves the staged releases at the fork origin's name over a private CA, and a guest container with systemd as PID 1 that trusts only that CA.
 The stand-in home runs in the guest as a system unit, so it is up at every boot; the package's own program joins it and the user's service is read through the user manager.
-Release 1 goes through `installVerified` and the real root installer, and the run checks, in this order:
+Release 1 goes through `installVerified` and the real root installer; the run stops before it unless the guest has no install.
+It checks, in this order:
 
-- the package is absent before the install and, after it, the package manager reports the exact version and kind, the root installer has enabled linger and the command leads into the package;
-- the installed updater reads the fork origin and a tampered release never reaches the installer;
+- after the install the package manager reports the exact version and kind, the root installer has enabled linger, and the command on the path leads into the package and answers with the installed release;
+- the installed updater reads the fork origin, a tampered release never reaches the installer, and the join reports the work running in the background;
 - after a container restart with no login session opened, the service starts on its own and reconnects to the home; with linger turned off the same restart brings up no user manager and no service;
-- a restart of the user service, with the sandbox read as service descendants in their own namespaces before and after;
-- a failed start, read as systemd's exec failure (status 203) rather than as any state but active, then recovery in place;
-- an unpublished release is refused (exit 6), the gate accepts release 2 before it is published, the update installs, the same or an older release is refused (exit 3), a changed package is refused (exit 65);
-- after release 2 is made unstartable, release 3 (a rollback as a forward release) passes the gate, installs and runs.
+- a restart of the user service, with the packaged program and the sandbox read as service descendants in their own namespaces before and after;
+- a failed start, read as systemd's exec failure (status 203, result exit-code) and a new failure line in the unit's journal.
+  The package's restart policy retries the start, so systemd shows the unit as activating between tries and never rests in `failed`; recovery in place follows;
+- an unpublished release is refused (exit 6); release 2 passes the whole real-release gate against the version the guest reports before it is published; the update installs, the same or an older release is refused (exit 3), a changed package is refused (exit 65);
+- after release 2 is made unstartable, release 3 (a rollback as a forward release) passes the same gate, installs and runs.
 
 It writes `native-<distro>.json` and the container journal as evidence.
 Only the Linux part of the handoff comes from it.
