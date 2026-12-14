@@ -1,0 +1,11 @@
+# The image the native fork rehearsal builds its .deb and .rpm packages in (docs/fork-rehearsal.md, "The native rehearsal").
+# Node and pnpm match the approved source's toolchain; Go builds the bundled Tailscale step of sources that have one.
+FROM docker.io/library/ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl git xz-utils rpm build-essential python3 ruby binutils dpkg-dev fakeroot libarchive-tools zstd unzip \
+ && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSL https://nodejs.org/dist/v24.20.0/node-v24.20.0-linux-x64.tar.xz | tar -xJ -C /usr/local --strip-components=1
+RUN curl -fsSL -L https://go.dev/dl/go1.27.4.linux-amd64.tar.gz | tar -xz -C /usr/local && ln -s /usr/local/go/bin/go /usr/local/bin/go
+RUN npm i -g pnpm@11.1.2
+CMD ["/bin/bash"]

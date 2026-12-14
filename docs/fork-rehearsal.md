@@ -1,0 +1,132 @@
+# The fork update rehearsal
+
+The fork rehearses its own releases before any live computer takes one.
+`scripts/fork/rehearsal.ts` stages a signed release record, checks it, and drives the package updater of an approved source against the fork's download origin.
+It needs only Node, git and python3, pushes nothing and holds no upstream credential.
+It runs from a checkout of the approved candidate source (`docs/fork-candidate.md`): that checkout supplies the updater, its test harness and the package names, so the rehearsal keeps no second copy of them.
+
+## What the package updater verifies, and what it does not
+
+The Ubuntu and Fedora updater (`packaging/linux/updater/infinitary-update`, `docs/linux-packages.md`, "Updates with no password") reads from one HTTPS origin written in when the package is built (`packaging/release-source.json`, `downloadBase`).
+It installs only a newer version, only that version's package for the computer's chip and kind, and only bytes that match the SHA-256 the same origin publishes beside the package.
+It never reads a signed release record, the publisher's key or the approved source commit: the packages carry no signature, and the origin is its only trust root.
+A package built with the fork's origin therefore fetches from the fork origin and refuses bytes that differ from the checksum published there, with no change to the updater.
+It does not check who published the release or which source built it.
+
+So the supervised path is this order: `verify` the signed record and the staged files first, and only then publish them to the fork origin.
+An approved install does not let the updater download the package again.
+`installVerified` runs the whole real-release `verify` (never a stand-in, never the link-only check) with the release's own staged file pair, for a target the release requires and over the release the target reports as installed (or an explicit fresh state), since the root installer does not order versions itself, copies the package into a private folder, hashes the copy against the recorded digest, and hands that copy, that digest and the package kind to the existing root installer.
+It reports success only when the installer confirms the install; a refusal or a throw is a failure.
+A package that fails any check never reaches the installer.
+Wiring the real root installer to it is the real Linux part (below).
+
+## The signed release record
+
+A release record pins the release id, version, source commit, pinned upstream commit, the fork's origin, each artifact's name, platform, chip, kind, size and SHA-256, for a real package the source, base and digest of its build evidence, and the previous good release's id, version and record digest.
+It is signed with an ed25519 key held by the fork's publisher, and `verify` trusts only the fingerprints it is given.
+`keygen` makes a key in a folder of its own, outside the repository, and refuses a folder that already holds one.
+
+The approved source and base come from the candidate handoff as exact `source:upstream` pairs, never a loose ancestor.
+The candidate handoff names the later source; the earlier source of a two-release rehearsal is that source's parent, and its pair is approved separately for the rehearsal.
+
+`stage` checks every input before it writes: an alpha version, an HTTPS fork origin, unique release-file names that match the candidate's package naming, an approved pair, a source checkout with no change, and, past release 1, a release id and version that rise past the last good record.
+A real package also needs the build's result file (`--build-evidence`), which names the approved source and base and lists the digest and target of every real package, and its digest (`--build-evidence-sha256`) taken from the build job's own output, not from the folder that holds the file; the stage matches each staged copy to that result before signing, copies the result into the release, and the record pins its digest; `verify` rereads it and checks its source, base, digests and targets.
+`stage` also refuses a last good or installed record that is malformed or not signed by the release key.
+Nothing is loaded from the checkout until it is proved clean and at an approved source, and the release folder is claimed by one call that never touches an existing one.
+It then copies each artifact beside its `.sha256` line in `releases/v<version>/`, hashes the staged copy, writes `release.json`, and never overwrites a release.
+A failure removes what it began.
+
+`verify` rejects a record, without throwing, when:
+
+- it is malformed (a checkpoint too), the signature does not match, or the key is not trusted;
+- the source and base are not an approved pair, the source or base is the fork default branch tip, or the source does not descend from its pinned upstream commit;
+- the origin is the official one, or is not the fork's, or the version is not an alpha version;
+- release 1 is missing its genesis, or a later release drops its last good link, does not rise in id or version, or names another record, or that record fails its own check, or the installed record (`--installed`) is malformed, foreign or unverifiable, or the release does not outrank it; a checkpoint is checked for its signature, key, source and origin, with the names it was verified under, not those of the release under test;
+- a required target has no artifact: the four Linux packages (x64 and arm64, deb and rpm), plus any target asked for with `--require`; the only other target is the Mac universal archive `Infinitary-<version>-universal.zip`, and no other chip or kind is accepted;
+- an artifact is not a regular file, differs in size or digest, carries another name than the release gives that package, or has a published `.sha256` line the record does not give;
+- a real package has no build evidence, in the release, with the recorded digest, naming the approved source and base, listing that package's digest and target, and recording the version and download origin the packaged updater reads (they must be the release's own), or an artifact only stands in for a package and the check does not allow it.
+
+A record file the command line is told to read (`--previous`, `--installed`, `--previous-1`, `--previous-2`) that is missing, unreadable, broken or `null` is a refusal, never the same as leaving the flag out.
+An origin the URL parser rejects is a malformed record, not a crash.
+
+## Updater answers and recovery
+
+`probe` first runs `verify` on both releases and refuses to go on if either fails.
+It verifies each release with the package names of its own checkout, renders each release's own updater from that checkout, and serves each staged package to the project's harness by file.
+The harness copy answers only the exact package address the case names (any other address is a 404, so a same-origin wrong path fails), and its install recorder hashes in chunks.
+The updater's own download is upstream's code and is not changed here.
+The harness is patched in a scratch copy, and the probe stops if the harness no longer has a line it patches.
+The CLI refuses a checkout that is not the source of the release it is given.
+For each Ubuntu and Fedora package, x64 and arm64, it checks that the newer fork release installs the package the fork published, that the root installer is handed the package's own digest and kind, that a changed package stops at exit 65, that a release published only on the official origin is not read (exit 6), that a redirect is an unreadable source (exit 5), that a checksum line for another file is no package (exit 6), that an updater built for the official origin does not take the fork's release (exit 6), and that an older or the same release is never installed (exit 3).
+The updater never goes back, so a rollback is a new release: the older source is staged again under a higher release id and version, then updated to like any other.
+Its last good link names the release that was independently verified as good, never the failed one; `--installed` names the failed release it must still outrank in id and version, so the updater accepts it.
+
+## The native rehearsal
+
+`scripts/fork/native.ts` runs real packages in disposable systemd containers on a Linux computer with rootless podman.
+The Linux part of the handoff below comes from it; it is not the whole rehearsal.
+Before it loads any checkout's code or opens a container runtime, it checks that every checkout is an approved source, and `podman info` must report a local rootless runtime.
+Every container and network a run makes carries a label with a run id of its own; the cleanup finds them by that label, so a container created but never started goes too, reports any listing, copy or removal that fails (a removal error for a container confirmed gone is kept as a diagnostic note, not a leftover), never touches Podman when the local rootless check did not pass, and removes the one folder the run claimed for its served folders, certificate and copies.
+A run prints its run id first.
+A run killed before its cleanup leaves its labelled resources behind; remove that run's with `podman rm -f $(podman ps -aq --filter label=inf4.owner=<run id>)` and `podman network rm inf4-net-<run id>`, never the label alone, which would take another rehearsal's.
+It runs on x64 only (`--chips x64` on `verify` and `probe`; an unknown chip is refused, so a gate never selects zero packages); arm64 packages are not built or installed there.
+
+The work folder holds: `approved.json` (the approved `source`/`upstream` pairs), `fork-default.txt` (the fork default branch tip), `clean/s1` and `clean/s2` (clean checkouts of the first and second release's source), `node/` (a Node install the guest uses), `src/r1` (a checkout with its dependencies installed, from which the guest runs the stand-in home), and `tls/`, `keys/`, `staged/` and `pkg/`, which the commands make.
+The images are `localhost/inf4-ubuntu:1` and `localhost/inf4-fedora:1` (built from `scripts/fork/native/Containerfile.*`, which add systemd, `sudo` and a user `worker`) and `localhost/inf4-<distro>-ready:1` (made by `prepare`, below) and `localhost/inf4-build:1` (built from `scripts/fork/native/Containerfile.build`: the Node, Go and pnpm image the build runs in, with a package cache folder `cache/`).
+The commands run in this order:
+
+1. `build` makes a fresh checkout of each release's approved source, with Git metadata of its own that reads the shared history through a read-only object store (nothing the container runs can write to the repository the checkouts share), writes the exact fork-origin overlay into `packaging/release-source.json` and builds the x64 `.deb` and `.rpm` in the build image (`scripts/fork/native/build.sh`) into a fresh `pkg/<version>/`.
+   It refuses an existing folder.
+   It then writes a receipt of that build: the commit, the base, the overlay's digest, which must be the only tracked change, and each package's digest.
+   Release 3 is release 1's source built again under a higher version.
+   `build --official true` builds release 1's source twice with its own origin and no overlay: version 0.8.18-alpha.900, which the guest later installs, and 0.8.18-alpha.905, higher than every fork release, which only the official name serves.
+   Each takes `--release 0` or `--release 4`.
+2. `evidence` checks each receipt against the approved pair and the files, reads each package's own updater, the `.deb` directly and the `.rpm` through `rpm2cpio` in the Fedora image, and writes the build evidence with each package's reading beside its digest.
+   Staging and `verify` compare each Linux package's own reading, on the one evidence row of that file, digest and target, with the release's version and origin; build evidence naming one file twice is refused.
+   The Mac archive carries no such reading.
+3. `stage` signs and stages the three releases.
+   `prepare --distro ubuntu|fedora` makes each distribution's offline guest image `localhost/inf4-<distro>-ready:1`: the base image with `git` and Xvfb installed and the package's dependencies, weak ones too, downloaded into the package manager's cache but not installed (and Infinitary itself not installed).
+   The image keeps `/sbin/init` as its command, which the command checks, and the run refuses a guest whose first process is not systemd.
+   The rehearsal guests have no route out, so the run installs and downgrades from that cache and never refreshes a package index.
+4. `run --distro ubuntu|fedora` first copies the staged releases once, and the gate, the installer and the origin all read that copy; the copy the origin serves passes the gate again before anything alters it.
+   It serves the releases from a fresh folder at the fork origin's name, and the official-origin package of release 1's source (checked once against its build receipt for the approved source and base, then copied and used from one private copy) from a second fresh folder at the official name, each in its own disposable container on a per-run internal network that has no route out.
+   Both servers use one certificate for the two names, made for the run and removed with it; the guest adds that CA to its own trust store alongside the distribution's.
+   A run's folders are claimed exclusively and an existing one stops the run.
+   Before either updater runs, the guest must read each name's own marker from its own server, be attached to this run's internal network alone, and have no IPv4 or IPv6 default route, all read before any name is looked up; nothing outside is contacted to prove it.
+
+The stand-in home runs in the guest as a system unit, so it is up at every boot; the package's own program joins it and the user's service is read through the user manager.
+Release 1 goes through `installVerified` and the real root installer; the run stops before it unless the guest has no install.
+It checks, in this order:
+
+- after the install the package manager reports the exact version and kind, the root installer has enabled linger, and the command on the path leads into the package and answers with the installed release;
+- the installed updater reads the fork origin, a tampered release never reaches the installer, and the join reports the work running in the background;
+- after a container restart with no login session opened, the service starts on its own and reconnects to the home, and a failed `loginctl` query counts as a failed reading, not as zero sessions; with linger turned off the same restart brings up no user manager, no service and no session.
+  Each restart must succeed and change the guest's init, and the linger-off probe must itself succeed.
+  The app writes its startup classification once, when the work joins, and cannot be asked again, so the report carries that setup-time classification beside the linger-off readings;
+- a restart of the user service, with the packaged program and the sandbox read as service descendants in their own namespaces before and after;
+- a failed start, caused by making the packaged executable unreadable (`chmod 000`) and read as systemd's exec failure (status 203, result exit-code) with a new failure line in the unit's journal; the observation keeps the reading and journal lines that matched.
+  The package's restart policy retries the start, so systemd shows the unit as activating between tries and never rests in `failed`; recovery in place follows;
+- an unpublished release is refused (exit 6); release 2 passes the whole real-release gate against the version the guest reports before it is published; the update installs, the same or an older release is refused (exit 3), a changed package is refused (exit 65);
+- after release 2 is made unstartable, release 3 (a rollback as a forward release) passes the same gate, installs and runs.
+
+It writes `native-<distro>.json` and the container journal as evidence.
+Only the Linux part of the handoff comes from it.
+The run also shows the cross-refusal natively, in both directions, from the requests each origin logged during the one updater call (a log that cannot be read fails the run; the asked origin must log the exact checksum request with a 404 and no success, and the other origin no request at all).
+The fork build's updater is asked for the official-origin build's release (`build --official true`, version 0.8.18-alpha.905, higher than the installed release 1 and than every fork release, no overlay), whose real package and checksum line only the official name serves: it exits 6, the fork origin logs a 404 for it and the official server logs no request.
+The official-origin build (version 0.8.18-alpha.900) is then installed by a package-manager downgrade, and the package manager's version and the installed updater's own origin and version are read before and after the refusal; asked for the fork's newest release (higher than 900), which only the fork origin serves, it exits 6, the official server logs a 404 and the fork server logs no request.
+The only names reachable from the guest are the two disposable servers.
+Mac and mixed-version results remain with the parent rehearsal.
+
+## Required before the rehearsal closes
+
+A stand-in package binds the exact source to the bytes the updater sees; it is not installable, and `verify` refuses it unless `--allow-stand-in true`.
+The tooling above proves the verification and the updater's answers, not a package's life on a computer.
+The rehearsal does not close, and the fork rollout does not start, until all of these results are handed over with the exact release they ran against:
+
+- Native package results: real `.deb` and `.rpm` packages installed through `installVerified` and the existing root installer on disposable Ubuntu and Fedora targets, boot without a login, the sandboxed service restart, recovery after a failed start, and the update and the rollback as a forward release (the native rehearsal above), with the official and fork builds each refusing the other's release (the native run above, shown beside the stand-in `probe`).
+  A signing or privileged step needs the person's separate approval.
+- Mixed-version results: an older window and worker connected to a newer home in isolated profiles, with the offered update, the reconnection or the documented refusal recorded.
+- Mac install results: the checked universal archive installed on a disposable Mac target (a scratch install location and launchd domain, never the person's own app, keychain or sign-in), then restarted, with the installed launchd worker and the window verified, and the update to the next release.
+  Only the signature check is a stand-in; real signing with the fork's own team (`packaging/release-identity.json`) is left to the rollout.
+
+

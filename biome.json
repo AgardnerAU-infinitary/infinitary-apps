@@ -602,7 +602,9 @@
         "!tests/compile-cache.test.ts",
         "!tests/frame-lib.test.ts",
         "!tests/dev-starter.test.ts",
-        "!src/core/update/sourceUpdates.test.ts"
+        "!src/core/update/sourceUpdates.test.ts",
+        "!tests/fork-candidate.test.ts",
+        "!tests/fork-rehearsal.test.ts"
       ],
       "plugins": ["./tests/lint/unit-cohort.grit"]
     }

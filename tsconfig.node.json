@@ -155,6 +155,8 @@
   // (tests/fixtures/personal-lint/) are deliberately wrong and compile
   // nowhere.
   "exclude": [
+    // Runs from inside a release checkout, where its relative imports resolve (docs/fork-rehearsal.md, "The native rehearsal").
+    "scripts/fork/native/home.spec.ts",
     "tests/fixtures/personal/**/*",
     // The phone's Panels journey fixtures (tests/helpers/phonePanels.ts), kept
     // apart from tests/fixtures/personal, which the desktop journeys copy whole.
