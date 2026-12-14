@@ -54,7 +54,11 @@ function bindSpellChecker(): (word: string) => string[] {
   if (checker == null) throw new Error("AppKit gave no spell checker");
 
   return (word) => {
-    const text = sendCString(send(NSString, selector("alloc")), selector("initWithUTF8String:"), word);
+    const text = sendCString(
+      send(NSString, selector("alloc")),
+      selector("initWithUTF8String:"),
+      word,
+    );
     if (text == null) return [];
     try {
       // NSString counts UTF-16 units, as a JavaScript string's length does.

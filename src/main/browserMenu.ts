@@ -101,15 +101,12 @@ function menuItem<P extends WindowPick>(
   if (row === "separator") return { type: "separator" };
   if (row === "no-suggestions")
     return { id: row, label: m.menuSpellingNoSuggestions(), enabled: false };
-  const { pick } = row;
-  return typeof pick === "object"
-    ? {
-        id: `replace:${pick.replaceWith}`,
-        label: pick.replaceWith,
-        enabled: row.enabled,
-        click: () => onPick(pick),
-      }
-    : { id: pick, label: LABELS[pick](), enabled: row.enabled, click: () => onPick(pick) };
+  const { pick, enabled } = row;
+  const click = () => onPick(pick);
+  const item: WindowPick = pick;
+  return typeof item === "object"
+    ? { id: `replace:${item.replaceWith}`, label: item.replaceWith, enabled, click }
+    : { id: item, label: LABELS[item](), enabled, click };
 }
 
 /**

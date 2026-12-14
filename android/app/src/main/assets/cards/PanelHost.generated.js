@@ -84967,6 +84967,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Settings…`;
   }
+  function menuSpellingAddToDictionary() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة إلى القاموس`;
+      case "de":
+        return `Zum Wörterbuch hinzufügen`;
+      case "es":
+        return `Añadir al diccionario`;
+      case "fr":
+        return `Ajouter au dictionnaire`;
+      case "ja":
+        return `辞書に追加`;
+      case "ko":
+        return `사전에 추가`;
+      case "pt-BR":
+        return `Adicionar ao Dicionário`;
+      case "ru":
+        return `Добавить в словарь`;
+      case "vi":
+        return `Thêm vào từ điển`;
+      case "zh-Hans":
+        return `添加到词典`;
+      case "zh-Hant":
+        return `加入字典`;
+      case "en-XA":
+        return `[Åðð ţö Ðîçţîöñáŕý ~~~~~~]`;
+      case "ar-XB":
+        return `‮Add to Dictionary‬`;
+    }
+    return `Add to Dictionary`;
+  }
+  function menuSpellingNoSuggestions() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا توجد اقتراحات إملائية`;
+      case "de":
+        return `Keine Rechtschreibvorschläge`;
+      case "es":
+        return `No hay sugerencias ortográficas`;
+      case "fr":
+        return `Aucune suggestion orthographique`;
+      case "ja":
+        return `スペルの候補なし`;
+      case "ko":
+        return `맞춤법 제안 없음`;
+      case "pt-BR":
+        return `Nenhuma Sugestão de Ortografia`;
+      case "ru":
+        return `Нет вариантов написания`;
+      case "vi":
+        return `Không có gợi ý chính tả`;
+      case "zh-Hans":
+        return `无拼写建议`;
+      case "zh-Hant":
+        return `沒有拼字建議`;
+      case "en-XA":
+        return `[Ñö Šþéļļîñĝ Šûĝĝéšţîöñš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No Spelling Suggestions‬`;
+    }
+    return `No Spelling Suggestions`;
+  }
   function menuWhatsNew() {
     switch (currentLanguage()) {
       case "ar":
@@ -224542,6 +224604,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     menuResetAllKeys,
     menuSendFeedback,
     menuSettings,
+    menuSpellingAddToDictionary,
+    menuSpellingNoSuggestions,
     menuWhatsNew,
     mergeButtonAfterFixing,
     mergeButtonBatch,
@@ -230931,6 +230995,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "menuResetAllKeys": [],
     "menuSendFeedback": [],
     "menuSettings": [],
+    "menuSpellingAddToDictionary": [],
+    "menuSpellingNoSuggestions": [],
     "menuWhatsNew": [],
     "mergeButtonAfterFixing": [],
     "mergeButtonBatch": [],
