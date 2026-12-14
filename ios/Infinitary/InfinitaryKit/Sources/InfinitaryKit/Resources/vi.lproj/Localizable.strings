@@ -2589,6 +2589,8 @@
 "menuResetAllKeys" = "Đặt lại tất cả phím tắt…";
 "menuSendFeedback" = "Gửi phản hồi…";
 "menuSettings" = "Cài đặt…";
+"menuSpellingAddToDictionary" = "Thêm vào từ điển";
+"menuSpellingNoSuggestions" = "Không có gợi ý chính tả";
 "menuWhatsNew" = "Có gì mới trong Infinitary";
 "mergeButtonAfterFixing" = "Gộp sau khi sửa các sự cố";
 "mergeButtonBatch" = "Gộp trong lô tiếp theo";

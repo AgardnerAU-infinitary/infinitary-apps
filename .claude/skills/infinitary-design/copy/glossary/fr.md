@@ -204,6 +204,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Settings | Réglages | As macOS French says it; macOS's own "System Settings" is "Réglages Système". |
 | sign in / sign in again | se connecter / se reconnecter | |
 | sign-in | connexion | "votre connexion GitHub", "la connexion {place} de l’app". |
+| spelling dictionary (a misspelled word's Add to Dictionary) | dictionnaire | The right-click menu's « Ajouter au dictionnaire ». |
 | spending budget (a pay-per-use account's own amount per day, week or month) | budget de dépenses | "Budget" alone on the button, the row and the task's facts; the crew "répartit son travail" (paces) according to it. |
 | standing reply (your words kept on a task, which pass its holds) | réponse permanente | Feminine. |
 | start | démarrer | "Démarrée", "Démarrer un nouveau projet". |

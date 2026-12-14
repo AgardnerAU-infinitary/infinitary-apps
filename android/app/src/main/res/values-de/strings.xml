@@ -3016,6 +3016,8 @@
     <string name="menuResetAllKeys">Alle Tasten zurücksetzen …</string>
     <string name="menuSendFeedback">Feedback senden …</string>
     <string name="menuSettings">Einstellungen …</string>
+    <string name="menuSpellingAddToDictionary">Zum Wörterbuch hinzufügen</string>
+    <string name="menuSpellingNoSuggestions">Keine Rechtschreibvorschläge</string>
     <string name="menuWhatsNew">Neu in Infinitary</string>
     <string name="mergeButtonAfterFixing">Nach dem Beheben der Fehler zusammenführen</string>
     <string name="mergeButtonBatch">Im nächsten Bündel zusammenführen</string>

@@ -3016,6 +3016,8 @@
     <string name="menuResetAllKeys">Reset All Keys…</string>
     <string name="menuSendFeedback">Send Feedback…</string>
     <string name="menuSettings">Settings…</string>
+    <string name="menuSpellingAddToDictionary">Add to Dictionary</string>
+    <string name="menuSpellingNoSuggestions">No Spelling Suggestions</string>
     <string name="menuWhatsNew">What’s New in Infinitary</string>
     <string name="mergeButtonAfterFixing">Merge after fixing errors</string>
     <string name="mergeButtonBatch">Merge in the next batch</string>

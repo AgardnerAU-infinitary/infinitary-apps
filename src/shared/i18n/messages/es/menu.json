@@ -9,5 +9,7 @@
   "menuResetAllKeys": "Restablecer todas las teclas…",
   "menuSendFeedback": "Enviar comentarios…",
   "menuSettings": "Configuración…",
+  "menuSpellingAddToDictionary": "Añadir al diccionario",
+  "menuSpellingNoSuggestions": "No hay sugerencias ortográficas",
   "menuWhatsNew": "Novedades de Infinitary"
 }

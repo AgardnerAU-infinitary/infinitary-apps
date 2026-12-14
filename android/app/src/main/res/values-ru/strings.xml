@@ -3228,6 +3228,8 @@
     <string name="menuResetAllKeys">Сбросить все сочетания…</string>
     <string name="menuSendFeedback">Отправить отзыв…</string>
     <string name="menuSettings">Настройки…</string>
+    <string name="menuSpellingAddToDictionary">Добавить в словарь</string>
+    <string name="menuSpellingNoSuggestions">Нет вариантов написания</string>
     <string name="menuWhatsNew">Что нового в Infinitary</string>
     <string name="mergeButtonAfterFixing">Слить после исправления ошибок</string>
     <string name="mergeButtonBatch">Слить в следующем пакете</string>

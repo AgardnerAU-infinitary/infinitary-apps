@@ -3440,6 +3440,8 @@
     <string name="menuResetAllKeys">إعادة تعيين كل المفاتيح…</string>
     <string name="menuSendFeedback">إرسال ملاحظات…</string>
     <string name="menuSettings">الإعدادات…</string>
+    <string name="menuSpellingAddToDictionary">إضافة إلى القاموس</string>
+    <string name="menuSpellingNoSuggestions">لا توجد اقتراحات إملائية</string>
     <string name="menuWhatsNew">ما الجديد في Infinitary</string>
     <string name="mergeButtonAfterFixing">الدمج بعد إصلاح الأخطاء</string>
     <string name="mergeButtonBatch">الدمج في الدفعة التالية</string>

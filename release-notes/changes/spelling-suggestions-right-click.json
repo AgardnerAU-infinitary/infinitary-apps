@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "spelling-suggestions-right-click",
+      "kind": "feature",
+      "area": "message-box",
+      "title": "Fix a misspelled word from the right-click menu",
+      "body": "A word the message box or another text field underlines as misspelled now has its spelling suggestions in the right-click menu: pick one to replace the word, or choose Add to Dictionary so the word stops being underlined. Before, the menu offered only Cut, Copy, Paste and Select All, so you had to retype the word.",
+      "noPicture": "The suggestions show in the system's own right-click menu, which a picture of the window cannot show; the text field itself looks as before.",
+      "docsSite": ["cards-and-decisions"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

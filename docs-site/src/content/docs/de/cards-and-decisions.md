@@ -171,6 +171,7 @@ Um zu sagen, um welchen Teil einer Karte es dir geht, zeig darauf.
 Du kannst auch Worte in der Karte markieren und darunter **Anmerken** drücken.
 Daneben steht **Kopieren**, das die markierten Worte vollständig kopiert, wie ⌘C (Ctrl+C unter Linux und Windows).
 Ein Rechtsklick auf markierte Worte im Hauptfenster von Infinitary öffnet ein Menü mit **Kopieren**, in einem Textfeld auch mit **Ausschneiden**, **Einsetzen** und **Alles auswählen**.
+Ein Rechtsklick auf ein Wort, das ein Textfeld als falsch geschrieben unterstreicht, zeigt auch seine Rechtschreibvorschläge, die das Wort jeweils ersetzen, und **Zum Wörterbuch hinzufügen**, damit das Wort nicht mehr unterstrichen wird.
 Eine Webseite im Browser-Tab einer Aufgabe, ein geöffnetes Bild und der Wissensgraph behalten ihren eigenen Rechtsklick.
 
 Du kannst auch einen Cursor durch die Worte einer Karte bewegen und mit der Tastatur markieren oder antworten, wie im Normal- und visuellen Modus von Vim.

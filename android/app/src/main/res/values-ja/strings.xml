@@ -2910,6 +2910,8 @@
     <string name="menuResetAllKeys">すべてのキーをリセット…</string>
     <string name="menuSendFeedback">フィードバックを送信…</string>
     <string name="menuSettings">設定…</string>
+    <string name="menuSpellingAddToDictionary">辞書に追加</string>
+    <string name="menuSpellingNoSuggestions">スペルの候補なし</string>
     <string name="menuWhatsNew">Infinitary の新機能</string>
     <string name="mergeButtonAfterFixing">エラーを修正してからマージ</string>
     <string name="mergeButtonBatch">次の一括プルリクエストでマージ</string>

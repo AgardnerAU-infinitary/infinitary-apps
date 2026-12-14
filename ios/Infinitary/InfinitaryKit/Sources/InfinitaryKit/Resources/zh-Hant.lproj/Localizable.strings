@@ -2589,6 +2589,8 @@
 "menuResetAllKeys" = "重設所有按鍵…";
 "menuSendFeedback" = "傳送意見回饋…";
 "menuSettings" = "設定…";
+"menuSpellingAddToDictionary" = "加入字典";
+"menuSpellingNoSuggestions" = "沒有拼字建議";
 "menuWhatsNew" = "Infinitary 的新功能";
 "mergeButtonAfterFixing" = "修正錯誤後合併";
 "mergeButtonBatch" = "隨下一個批次合併";

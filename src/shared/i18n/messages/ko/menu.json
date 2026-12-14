@@ -9,5 +9,7 @@
   "menuResetAllKeys": "모든 키 재설정…",
   "menuSendFeedback": "피드백 보내기…",
   "menuSettings": "설정…",
+  "menuSpellingAddToDictionary": "사전에 추가",
+  "menuSpellingNoSuggestions": "맞춤법 제안 없음",
   "menuWhatsNew": "Infinitary의 새로운 기능"
 }

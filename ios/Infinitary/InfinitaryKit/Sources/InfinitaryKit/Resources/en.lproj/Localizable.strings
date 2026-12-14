@@ -2589,6 +2589,8 @@
 "menuResetAllKeys" = "Reset All Keys…";
 "menuSendFeedback" = "Send Feedback…";
 "menuSettings" = "Settings…";
+"menuSpellingAddToDictionary" = "Add to Dictionary";
+"menuSpellingNoSuggestions" = "No Spelling Suggestions";
 "menuWhatsNew" = "What’s New in Infinitary";
 "mergeButtonAfterFixing" = "Merge after fixing errors";
 "mergeButtonBatch" = "Merge in the next batch";

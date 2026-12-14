@@ -2700,6 +2700,8 @@ object PhoneMessages {
     fun `menuResetAllKeys`(): String = PhoneWords.format("menuResetAllKeys", listOf())
     fun `menuSendFeedback`(): String = PhoneWords.format("menuSendFeedback", listOf())
     fun `menuSettings`(): String = PhoneWords.format("menuSettings", listOf())
+    fun `menuSpellingAddToDictionary`(): String = PhoneWords.format("menuSpellingAddToDictionary", listOf())
+    fun `menuSpellingNoSuggestions`(): String = PhoneWords.format("menuSpellingNoSuggestions", listOf())
     fun `menuWhatsNew`(): String = PhoneWords.format("menuWhatsNew", listOf())
     fun `mergeButtonAfterFixing`(): String = PhoneWords.format("mergeButtonAfterFixing", listOf())
     fun `mergeButtonBatch`(): String = PhoneWords.format("mergeButtonBatch", listOf())

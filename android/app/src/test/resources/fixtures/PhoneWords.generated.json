@@ -2517,6 +2517,8 @@
   {"said":{"m":"menuResetAllKeys"},"words":"Reset All Keys…"},
   {"said":{"m":"menuSendFeedback"},"words":"Send Feedback…"},
   {"said":{"m":"menuSettings"},"words":"Settings…"},
+  {"said":{"m":"menuSpellingAddToDictionary"},"words":"Add to Dictionary"},
+  {"said":{"m":"menuSpellingNoSuggestions"},"words":"No Spelling Suggestions"},
   {"said":{"m":"menuWhatsNew"},"words":"What’s New in Infinitary"},
   {"said":{"m":"mergeButtonAfterFixing"},"words":"Merge after fixing errors"},
   {"said":{"m":"mergeButtonBatch"},"words":"Merge in the next batch"},

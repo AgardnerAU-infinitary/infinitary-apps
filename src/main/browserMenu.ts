@@ -8,6 +8,7 @@ import {
   type PopupOptions,
   type WebContents,
 } from "electron";
+import { darwinSpellingGuesses } from "./darwinSpelling";
 
 /**
  * How long after the menu closes its pick may still arrive: macOS runs a
@@ -18,20 +19,40 @@ const PICK_WAIT_MS = 200;
 /** An item of the window's own edit menu: the task browser's three and the window's Cut. */
 export type EditPick = BrowserMenuPick | "cut";
 
-const LABELS: Record<EditPick, () => string> = {
+/**
+ * An item of the window's own menu: an edit, a spelling suggestion that
+ * replaces the misspelled word, or adding that word to the dictionary.
+ */
+export type WindowPick = EditPick | "add-to-dictionary" | { replaceWith: string };
+
+const LABELS: Record<EditPick | "add-to-dictionary", () => string> = {
   cut: m.menuEditCut,
   copy: m.menuBrowserCopy,
   paste: m.menuBrowserPaste,
   "select-all": m.menuBrowserSelectAll,
+  "add-to-dictionary": m.menuSpellingAddToDictionary,
 };
 
-/** One row of an edit menu: an item that may be greyed out, or the line before Select all. */
-export type WindowMenuRow<P extends EditPick = EditPick> =
+/**
+ * The most spelling suggestions the menu lists, as Chromium's own spelling
+ * menu lists (`spellcheck::kMaxSuggestions`); macOS may guess many more.
+ */
+const MOST_SUGGESTIONS = 5;
+
+/**
+ * One row of an edit menu: an item that may be greyed out, the greyed-out
+ * line saying a misspelled word has no suggestions, or a separator line.
+ */
+export type WindowMenuRow<P extends WindowPick = WindowPick> =
   | { pick: P; enabled: boolean }
+  | "no-suggestions"
   | "separator";
 
 /** What a right click in the window tells of the place it landed (Electron's `context-menu` params). */
-export type RightClickFacts = Pick<ContextMenuParams, "selectionText" | "isEditable"> & {
+export type RightClickFacts = Pick<
+  ContextMenuParams,
+  "selectionText" | "isEditable" | "misspelledWord" | "dictionarySuggestions"
+> & {
   editFlags: Pick<
     ContextMenuParams["editFlags"],
     "canCut" | "canCopy" | "canPaste" | "canSelectAll"
@@ -40,14 +61,17 @@ export type RightClickFacts = Pick<ContextMenuParams, "selectionText" | "isEdita
 
 /**
  * The window's right-click menu for where the click landed (docs/keyboard.md,
- * "Copy with the pointer"): a text field's Cut, Copy, Paste and Select all,
- * each as the field's own edit flags allow; Copy alone over selected words
- * anywhere else; and no menu, an empty list, for a click on nothing selected.
+ * "Copy with the pointer" and "Spelling in a text field"): a text field's
+ * Cut, Copy, Paste and Select all, each as the field's own edit flags allow,
+ * led on a misspelled word by its suggestions, or a greyed-out line saying it
+ * has none, and Add to Dictionary; Copy alone over selected words anywhere
+ * else; and no menu, an empty list, for a click on nothing selected.
  */
 export function windowMenuRows(facts: RightClickFacts): WindowMenuRow[] {
   const flags = facts.editFlags;
   if (facts.isEditable)
     return [
+      ...spellingRows(facts),
       { pick: "cut", enabled: flags.canCut },
       { pick: "copy", enabled: flags.canCopy },
       { pick: "paste", enabled: flags.canPaste },
@@ -58,30 +82,51 @@ export function windowMenuRows(facts: RightClickFacts): WindowMenuRow[] {
   return [];
 }
 
+function spellingRows(facts: RightClickFacts): WindowMenuRow[] {
+  if (!facts.misspelledWord) return [];
+  const suggestions = facts.dictionarySuggestions.slice(0, MOST_SUGGESTIONS);
+  return [
+    ...(suggestions.length > 0
+      ? suggestions.map((word) => ({ pick: { replaceWith: word }, enabled: true }))
+      : ["no-suggestions" as const]),
+    { pick: "add-to-dictionary", enabled: true },
+    "separator",
+  ];
+}
+
+function menuItem<P extends WindowPick>(
+  row: WindowMenuRow<P>,
+  onPick: (pick: P) => void,
+): MenuItemConstructorOptions {
+  if (row === "separator") return { type: "separator" };
+  if (row === "no-suggestions")
+    return { id: row, label: m.menuSpellingNoSuggestions(), enabled: false };
+  const { pick } = row;
+  return typeof pick === "object"
+    ? {
+        id: `replace:${pick.replaceWith}`,
+        label: pick.replaceWith,
+        enabled: row.enabled,
+        click: () => onPick(pick),
+      }
+    : { id: pick, label: LABELS[pick](), enabled: row.enabled, click: () => onPick(pick) };
+}
+
 /**
  * The one native edit menu both right-click menus pop, the window's own and
  * the task browser's: `rows` in the shared words, each picked item handed to
  * `onPick`, popped over `window` with `placement`.
  */
-function popEditMenu<P extends EditPick>(
+function popEditMenu<P extends WindowPick>(
   window: BrowserWindow,
   rows: WindowMenuRow<P>[],
   onPick: (pick: P) => void,
   placement: Omit<PopupOptions, "window"> = {},
 ): void {
-  Menu.buildFromTemplate(
-    rows.map(
-      (row): MenuItemConstructorOptions =>
-        row === "separator"
-          ? { type: "separator" }
-          : {
-              id: row.pick,
-              label: LABELS[row.pick](),
-              enabled: row.enabled,
-              click: () => onPick(row.pick),
-            },
-    ),
-  ).popup({ window, ...placement });
+  Menu.buildFromTemplate(rows.map((row) => menuItem(row, onPick))).popup({
+    window,
+    ...placement,
+  });
 }
 
 /**
@@ -92,17 +137,35 @@ function popEditMenu<P extends EditPick>(
  * tells this one. Each pick runs the window's own edit command in the frame
  * holding focus, which the right click gave the frame it landed in, so the
  * window never reads the clipboard on its own (./security/permissions.ts).
+ * A spelling suggestion replaces the misspelled word in that frame, and Add
+ * to Dictionary adds the word to the window's spelling dictionary, which on a
+ * Mac is the system's own.
  */
 export function followWindowMenu(win: BrowserWindow): void {
   const contents = win.webContents;
-  const run: Record<EditPick, () => void> = {
+  const edits: Record<EditPick, () => void> = {
     cut: () => contents.cut(),
     copy: () => contents.copy(),
     paste: () => contents.paste(),
     "select-all": () => contents.selectAll(),
   };
   contents.on("context-menu", (_event, params) => {
-    const rows = windowMenuRows(params);
+    const word = params.misspelledWord;
+    const rows = windowMenuRows({
+      selectionText: params.selectionText,
+      isEditable: params.isEditable,
+      editFlags: params.editFlags,
+      misspelledWord: word,
+      dictionarySuggestions:
+        word && params.dictionarySuggestions.length === 0
+          ? darwinSpellingGuesses(word)
+          : params.dictionarySuggestions,
+    });
+    const run = (pick: WindowPick) => {
+      if (typeof pick === "object") contents.replaceMisspelling(pick.replaceWith);
+      else if (pick === "add-to-dictionary") contents.session.addWordToSpellCheckerDictionary(word);
+      else edits[pick]();
+    };
     if (rows.length === 0) return;
     // Shift+F10 or the menu key on Windows and Linux opens it at the selection, not the pointer.
     const keyboard = params.menuSourceType === "keyboard";
@@ -110,7 +173,7 @@ export function followWindowMenu(win: BrowserWindow): void {
       win,
       rows,
       (pick) => {
-        if (!contents.isDestroyed()) run[pick]();
+        if (!contents.isDestroyed()) run(pick);
       },
       { ...(keyboard ? { x: params.x, y: params.y } : {}), sourceType: params.menuSourceType },
     );

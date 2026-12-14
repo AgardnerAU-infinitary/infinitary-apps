@@ -14,6 +14,8 @@ describe("the window's right-click menu", () => {
     const words: RightClickFacts = {
       selectionText: "The Windows installer step stopped after the signing tool answered",
       isEditable: false,
+      misspelledWord: "",
+      dictionarySuggestions: [],
       editFlags: { canCut: false, canCopy: true, canPaste: false, canSelectAll: true },
     };
     expect(windowMenuRows(words)).toEqual([{ pick: "copy", enabled: true }]);
@@ -23,6 +25,8 @@ describe("the window's right-click menu", () => {
     const nothing: RightClickFacts = {
       selectionText: "",
       isEditable: false,
+      misspelledWord: "",
+      dictionarySuggestions: [],
       editFlags: { canCut: false, canCopy: false, canPaste: false, canSelectAll: true },
     };
     expect(windowMenuRows(nothing)).toEqual([]);
@@ -32,6 +36,8 @@ describe("the window's right-click menu", () => {
     const field: RightClickFacts = {
       selectionText: "",
       isEditable: true,
+      misspelledWord: "",
+      dictionarySuggestions: [],
       editFlags: { canCut: false, canCopy: false, canPaste: false, canSelectAll: true },
     };
     expect(windowMenuRows(field)).toEqual([
@@ -40,6 +46,54 @@ describe("the window's right-click menu", () => {
       { pick: "paste", enabled: false },
       "separator",
       { pick: "select-all", enabled: true },
+    ]);
+  });
+});
+
+/**
+ * Intent: infinitary-labs/infinitary-apps#1425: a text field underlines a misspelled word but gave
+ * no way to fix it, so a right click on the word offers its spelling suggestions and Add to
+ * Dictionary above the field's edits. Each reading is the `context-menu` facts Electron gave for a
+ * right click on the underlined word in the message box on a Mac, with the suggestions macOS
+ * guessed for it; a Mac's right click selects the word first, so Cut and Copy can be picked.
+ */
+describe("the window's right-click menu on a misspelled word", () => {
+  const onTheWord = {
+    selectionText: "parallell",
+    isEditable: true,
+    misspelledWord: "parallell",
+    editFlags: { canCut: true, canCopy: true, canPaste: false, canSelectAll: true },
+  };
+  const edits = [
+    { pick: "cut", enabled: true },
+    { pick: "copy", enabled: true },
+    { pick: "paste", enabled: false },
+    "separator",
+    { pick: "select-all", enabled: true },
+  ];
+
+  it("leads with the word's suggestions and Add to Dictionary", () => {
+    const misspelled: RightClickFacts = {
+      ...onTheWord,
+      dictionarySuggestions: ["parallel", "parallels", "parallel's"],
+    };
+    expect(windowMenuRows(misspelled)).toEqual([
+      { pick: { replaceWith: "parallel" }, enabled: true },
+      { pick: { replaceWith: "parallels" }, enabled: true },
+      { pick: { replaceWith: "parallel's" }, enabled: true },
+      { pick: "add-to-dictionary", enabled: true },
+      "separator",
+      ...edits,
+    ]);
+  });
+
+  it("says so when the word has no suggestions, and still offers Add to Dictionary", () => {
+    const noGuesses: RightClickFacts = { ...onTheWord, dictionarySuggestions: [] };
+    expect(windowMenuRows(noGuesses)).toEqual([
+      "no-suggestions",
+      { pick: "add-to-dictionary", enabled: true },
+      "separator",
+      ...edits,
     ]);
   });
 });

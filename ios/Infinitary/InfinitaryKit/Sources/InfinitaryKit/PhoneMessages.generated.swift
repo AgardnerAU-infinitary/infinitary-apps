@@ -2700,6 +2700,8 @@ public enum PhoneMessages {
     public static func `menuResetAllKeys`() -> String { PhoneWords.format("menuResetAllKeys", []) }
     public static func `menuSendFeedback`() -> String { PhoneWords.format("menuSendFeedback", []) }
     public static func `menuSettings`() -> String { PhoneWords.format("menuSettings", []) }
+    public static func `menuSpellingAddToDictionary`() -> String { PhoneWords.format("menuSpellingAddToDictionary", []) }
+    public static func `menuSpellingNoSuggestions`() -> String { PhoneWords.format("menuSpellingNoSuggestions", []) }
     public static func `menuWhatsNew`() -> String { PhoneWords.format("menuWhatsNew", []) }
     public static func `mergeButtonAfterFixing`() -> String { PhoneWords.format("mergeButtonAfterFixing", []) }
     public static func `mergeButtonBatch`() -> String { PhoneWords.format("mergeButtonBatch", []) }
@@ -10414,6 +10416,8 @@ extension PhoneWords {
         "menuResetAllKeys": [],
         "menuSendFeedback": [],
         "menuSettings": [],
+        "menuSpellingAddToDictionary": [],
+        "menuSpellingNoSuggestions": [],
         "menuWhatsNew": [],
         "mergeButtonAfterFixing": [],
         "mergeButtonBatch": [],

@@ -2910,6 +2910,8 @@
     <string name="menuResetAllKeys">모든 키 재설정…</string>
     <string name="menuSendFeedback">피드백 보내기…</string>
     <string name="menuSettings">설정…</string>
+    <string name="menuSpellingAddToDictionary">사전에 추가</string>
+    <string name="menuSpellingNoSuggestions">맞춤법 제안 없음</string>
     <string name="menuWhatsNew">Infinitary의 새로운 기능</string>
     <string name="mergeButtonAfterFixing">오류를 고친 뒤 병합</string>
     <string name="mergeButtonBatch">다음 일괄 끌어오기 요청으로 병합</string>

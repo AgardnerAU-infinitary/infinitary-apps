@@ -2910,6 +2910,8 @@
     <string name="menuResetAllKeys">重置所有按键…</string>
     <string name="menuSendFeedback">发送反馈…</string>
     <string name="menuSettings">设置…</string>
+    <string name="menuSpellingAddToDictionary">添加到词典</string>
+    <string name="menuSpellingNoSuggestions">无拼写建议</string>
     <string name="menuWhatsNew">Infinitary 新功能</string>
     <string name="mergeButtonAfterFixing">修复错误后合并</string>
     <string name="mergeButtonBatch">随下一批改动合并</string>

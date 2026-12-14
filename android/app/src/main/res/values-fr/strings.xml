@@ -3122,6 +3122,8 @@
     <string name="menuResetAllKeys">Réinitialiser tous les raccourcis…</string>
     <string name="menuSendFeedback">Envoyer un avis…</string>
     <string name="menuSettings">Réglages…</string>
+    <string name="menuSpellingAddToDictionary">Ajouter au dictionnaire</string>
+    <string name="menuSpellingNoSuggestions">Aucune suggestion orthographique</string>
     <string name="menuWhatsNew">Nouveautés d’Infinitary</string>
     <string name="mergeButtonAfterFixing">Fusionner après correction des erreurs</string>
     <string name="mergeButtonBatch">Fusionner dans le prochain lot</string>

@@ -130,6 +130,7 @@ To say which part of a card your words are about, point at it.
 You can also select words in the card and press **Annotate** under them.
 **Copy** sits beside it and copies the selected words whole, as ⌘C does (Ctrl+C on Linux and Windows).
 A right-click on selected words in Infinitary's main window opens a menu with **Copy**; in a text field it also has **Cut**, **Paste** and **Select All**.
+A right-click on a word a text field underlines as misspelled also lists its spelling suggestions, each replacing the word, and **Add to Dictionary**, so the word stops being underlined.
 A web page on a task's Browser tab, an opened picture and the knowledge graph keep their own right-click.
 
 You can also move a cursor through a card's words and select or answer from the keyboard, like Vim's normal and visual modes.

@@ -2694,6 +2694,8 @@ menuKeyboardSettings
 menuResetAllKeys		
 menuSendFeedback		
 menuSettings		
+menuSpellingAddToDictionary		
+menuSpellingNoSuggestions		
 menuWhatsNew		
 mergeButtonAfterFixing		
 mergeButtonBatch		

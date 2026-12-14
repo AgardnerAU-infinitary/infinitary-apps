@@ -938,6 +938,12 @@ Shift+F10 or the menu key on Windows and Linux opens the same menu at the select
 A view that draws its own menu or keeps the right click for itself cancels the page's right click, and the window's menu stays shut over it: the picture viewer, a task's Browser tab and the knowledge graph.
 Words selected in a card also show Copy beside Annotate (`docs/card-threads.md`, "Pointing at a card").
 
+### Spelling in a text field
+
+A right click on a word a text field underlines as misspelled leads the window's menu with up to five of its spelling suggestions, then Add to Dictionary, above Cut, Copy, Paste and Select All (`windowMenuRows`, `src/main/browserMenu.ts`); a word with no suggestions shows a greyed-out No Spelling Suggestions line in their place.
+A suggestion replaces the misspelled word in the field, as typing it would (`replaceMisspelling`), and Add to Dictionary adds the word to the window's spelling dictionary, which on a Mac also writes it to the system's own, so the word stops being underlined.
+On a Mac set to spell in Automatic by Language, the system's default, Electron names the misspelled word but gives no suggestions, because Chromium asks macOS about the lone word without its language; the menu then asks macOS's spell checker for its guesses itself (`darwinSpellingGuesses`, `src/main/darwinSpelling.ts`).
+
 ## Key hints
 
 A hint shows a command's first key as its system draws it (`keyHint`, `chordLabel`: `⇧⌘L`, `⌘,`, `⇧⌘[` on a Mac, `Ctrl+Shift+L`, `Ctrl+,`, `Ctrl+Shift+[` on Linux).

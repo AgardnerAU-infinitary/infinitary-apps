@@ -9,5 +9,7 @@
   "menuResetAllKeys": "Сбросить все сочетания…",
   "menuSendFeedback": "Отправить отзыв…",
   "menuSettings": "Настройки…",
+  "menuSpellingAddToDictionary": "Добавить в словарь",
+  "menuSpellingNoSuggestions": "Нет вариантов написания",
   "menuWhatsNew": "Что нового в Infinitary"
 }

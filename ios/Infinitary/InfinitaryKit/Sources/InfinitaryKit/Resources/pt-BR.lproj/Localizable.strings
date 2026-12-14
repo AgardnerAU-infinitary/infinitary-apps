@@ -2589,6 +2589,8 @@
 "menuResetAllKeys" = "Redefinir todas as teclas…";
 "menuSendFeedback" = "Enviar feedback…";
 "menuSettings" = "Ajustes…";
+"menuSpellingAddToDictionary" = "Adicionar ao Dicionário";
+"menuSpellingNoSuggestions" = "Nenhuma Sugestão de Ortografia";
 "menuWhatsNew" = "Novidades do Infinitary";
 "mergeButtonAfterFixing" = "Mesclar depois de corrigir os erros";
 "mergeButtonBatch" = "Mesclar no próximo lote";

@@ -2589,6 +2589,8 @@
 "menuResetAllKeys" = "Сбросить все сочетания…";
 "menuSendFeedback" = "Отправить отзыв…";
 "menuSettings" = "Настройки…";
+"menuSpellingAddToDictionary" = "Добавить в словарь";
+"menuSpellingNoSuggestions" = "Нет вариантов написания";
 "menuWhatsNew" = "Что нового в Infinitary";
 "mergeButtonAfterFixing" = "Слить после исправления ошибок";
 "mergeButtonBatch" = "Слить в следующем пакете";

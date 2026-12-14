@@ -2589,6 +2589,8 @@
 "menuResetAllKeys" = "Réinitialiser tous les raccourcis…";
 "menuSendFeedback" = "Envoyer un avis…";
 "menuSettings" = "Réglages…";
+"menuSpellingAddToDictionary" = "Ajouter au dictionnaire";
+"menuSpellingNoSuggestions" = "Aucune suggestion orthographique";
 "menuWhatsNew" = "Nouveautés d’Infinitary";
 "mergeButtonAfterFixing" = "Fusionner après correction des erreurs";
 "mergeButtonBatch" = "Fusionner dans le prochain lot";

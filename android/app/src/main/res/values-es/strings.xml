@@ -3122,6 +3122,8 @@
     <string name="menuResetAllKeys">Restablecer todas las teclas…</string>
     <string name="menuSendFeedback">Enviar comentarios…</string>
     <string name="menuSettings">Configuración…</string>
+    <string name="menuSpellingAddToDictionary">Añadir al diccionario</string>
+    <string name="menuSpellingNoSuggestions">No hay sugerencias ortográficas</string>
     <string name="menuWhatsNew">Novedades de Infinitary</string>
     <string name="mergeButtonAfterFixing">Fusionar tras corregir los errores</string>
     <string name="mergeButtonBatch">Fusionar en el próximo lote</string>
