@@ -543,7 +543,9 @@ describe("where a task key's summary sits (FI3-594)", () => {
 });
 
 // INA-167: a summary clears the visible name of a moving crewmate without a
-// layout read per paint, and follows the width a frame gives the name.
+// layout read per paint. The name is centred on its anchor, so a width the
+// frame changes grows it about its centre, and the layer's px are `scale`
+// window px.
 describe("clearLabel", () => {
   const layout = (): SummaryLayout => ({
     revision: 0,
@@ -552,47 +554,65 @@ describe("clearLabel", () => {
     room: { within: { left: 0, top: 0, right: 1, bottom: 1 }, avoid: [] },
     size: { width: 10, height: 10 },
   });
-  const pose = (x: number, y: number, width: number, glyph = false): LabelPose => ({
+  const pose = (x: number, y: number, width: number, scale = 1, glyph = false): LabelPose => ({
     x,
     y,
     width,
     height: glyph ? 24 : 0,
     glyph,
+    scale,
   });
   const box = () => ({ left: 100, top: 50, right: 160, bottom: 70 });
+  const empty = () => ({ left: 1e9, top: 1e9, right: -1e9, bottom: -1e9 });
 
-  it("reads the name once, then moves and widens its box with the frame's pose", () => {
+  it("reads the name once, then moves it with the anchor and narrows it about its centre", () => {
     const l = layout();
     let reads = 0;
     const measure = () => {
       reads++;
       return box();
     };
-    const first = { left: 0, top: 0, right: 0, bottom: 0 };
+    const first = empty();
     clearLabel(l, "a", true, pose(10, 20, 60), first, measure);
-    expect(first).toEqual({ left: 0, top: 0, right: 160, bottom: 70 });
+    expect(first).toEqual(box());
     // The crewmate moved 30 right and 5 up near the window's edge, which narrowed its name to 40.
-    const next = { left: 500, top: 500, right: 500, bottom: 500 };
+    const next = empty();
     clearLabel(l, "a", true, pose(40, 15, 40), next, measure);
-    expect(next).toEqual({ left: 130, top: 45, right: 500, bottom: 500 });
-    const wide = { left: 0, top: 0, right: 0, bottom: 0 };
-    clearLabel(l, "a", true, pose(40, 15, 40), wide, measure);
-    expect(wide.right).toBe(160 + 30 - 20);
+    expect(next).toEqual({ left: 140, top: 45, right: 180, bottom: 65 });
     expect(reads).toBe(1);
   });
 
-  it("measures again when the name turns into a glyph target or another crewmate's", () => {
+  it("moves by the anchor's move in window px when the formation is scaled", () => {
+    const l = layout();
+    const measure = () => box();
+    clearLabel(l, "a", true, pose(10, 20, 60, 0.5), empty(), measure);
+    const next = empty();
+    clearLabel(l, "a", true, pose(50, 20, 60, 0.5), next, measure);
+    expect(next).toEqual({ left: 120, top: 50, right: 180, bottom: 70 });
+  });
+
+  it("centres a glyph target on its anchor as its side changes", () => {
+    const l = layout();
+    const measure = () => ({ left: 100, top: 100, right: 124, bottom: 124 });
+    clearLabel(l, "a", true, pose(0, 0, 24, 1, true), empty(), measure);
+    const next = empty();
+    clearLabel(l, "a", true, { ...pose(10, 0, 48, 1, true), height: 48 }, next, measure);
+    expect(next).toEqual({ left: 98, top: 88, right: 146, bottom: 136 });
+  });
+
+  it("measures again when the name turns into a glyph target, changes scale or is another crewmate's", () => {
     const l = layout();
     let reads = 0;
     const measure = () => {
       reads++;
       return box();
     };
-    const into = { left: 0, top: 0, right: 0, bottom: 0 };
+    const into = empty();
     clearLabel(l, "a", true, pose(0, 0, 60), into, measure);
-    clearLabel(l, "a", true, pose(0, 0, 24, true), into, measure);
-    clearLabel(l, "b", true, pose(0, 0, 24, true), into, measure);
+    clearLabel(l, "a", true, pose(0, 0, 24, 1, true), into, measure);
+    clearLabel(l, "a", true, pose(0, 0, 24, 0.5, true), into, measure);
+    clearLabel(l, "b", true, pose(0, 0, 24, 0.5, true), into, measure);
     clearLabel(l, "b", false, undefined, into, measure);
-    expect(reads).toBe(3);
+    expect(reads).toBe(4);
   });
 });

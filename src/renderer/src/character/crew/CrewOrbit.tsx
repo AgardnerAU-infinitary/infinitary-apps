@@ -432,7 +432,7 @@ export function CrewOrbit({
   const nearRef = useRef<HTMLCanvasElement>(null);
   const nameRefs = useRef(new Map<string, HTMLButtonElement>());
   /** Where the last frame put each name: the frame's own placement, read back by `placeSummary`. */
-  const labelPoses = useRef(new Map<string, LabelPose>());
+  const labelPoses = useRef(new WeakMap<HTMLElement, LabelPose>());
   // A program's root and its finished or unstarted parts, each a button of
   // its own for the keyboard, placed on its painted mark (./marks.ts).
   const markRefs = useRef(new Map<string, HTMLDivElement>());
@@ -691,7 +691,7 @@ export function CrewOrbit({
     // The summary clears the name too. Its box is read once per pose kind and
     // moved by how far the frame's own placement of it has moved since.
     const name = nameRefs.current.get(cm.id);
-    const pose = labelPoses.current.get(cm.id);
+    const pose = name && labelPoses.current.get(name);
     const shown = name !== undefined && !name.hidden && pose !== undefined;
     clearLabel(layout, cm.id, shown, pose, clear, () =>
       name && name.getClientRects().length > 0 ? local(name.getBoundingClientRect(), 0) : null,
@@ -1284,8 +1284,8 @@ export function CrewOrbit({
         const glyphTarget = Boolean(
           computers && (!namedClusters.has(cm.computerId ?? HOME_COMPUTER) || !names?.[cm.id]),
         );
-        const pose = labelPose(placement, glyphTarget, cm.size);
-        labelPoses.current.set(cm.id, pose);
+        const pose = labelPose(placement, glyphTarget, cm.size, scale);
+        labelPoses.current.set(element, pose);
         const width = `${pose.width}px`;
         if (element.style.width !== width) element.style.width = width;
         const height = glyphTarget ? `${pose.height}px` : "";

@@ -30,6 +30,30 @@ function seed(model: ComputerOrbits, id: string, computer: string | null) {
   model.spawn(id, "working", 0, true, "high");
 }
 describe("computer constellations", () => {
+  // INA-167: the home stage is paced, so a 56 ms gap between two paints (a
+  // skipped 30 fps refresh) turns the home crew as far as two 28 ms frames.
+  it("turns the home crew over a skipped refresh as far as over two frames", () => {
+    const spin = (gaps: number[]) => {
+      const model = new ComputerOrbits(0, () => 0.5);
+      model.spawn("a", "working", 0, true);
+      let t = 0;
+      for (; t < 3000; t += 20) model.update(t);
+      const from = model.update(t).crew[0]?.spin ?? 0;
+      let last = from;
+      for (const gap of gaps) {
+        t += gap;
+        last = model.update(t).crew[0]?.spin ?? 0;
+      }
+      return last - from;
+    };
+    const skipped = spin([56, 56, 56, 56]);
+    const smooth = spin([28, 28, 28, 28, 28, 28, 28, 28]);
+    expect(skipped / smooth).toBeGreaterThan(0.95);
+    expect(skipped / smooth).toBeLessThan(1.05);
+    // A true stall (beyond two rest frames) is still not caught up.
+    expect(spin([2000]) / spin([70])).toBeLessThan(1.05);
+  });
+
   it("notifies the existing painter when only remote membership or state changes", () => {
     const model = new ComputerOrbits(0);
     model.configure([device("peer")]);

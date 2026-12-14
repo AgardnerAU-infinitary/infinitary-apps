@@ -93,8 +93,16 @@ export type Box = { left: number; top: number; right: number; bottom: number };
 /** Where a summary may sit: inside `within`, and over none of `avoid`. */
 export type SummaryRoom = { within: Box; avoid: readonly Box[] };
 
-/** Where a frame put a crewmate's name: its translate, width and (for a glyph target) height. */
-export type LabelPose = { x: number; y: number; width: number; height: number; glyph: boolean };
+/** Where a frame put a crewmate's name, in the names layer's own px: its anchor, width and (for a glyph target) height. */
+export type LabelPose = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  glyph: boolean;
+  /** The formation's scale: the layer's px are this many window px. */
+  scale: number;
+};
 
 /** What a summary's placement reuses while the page it read stands. */
 export type SummaryLayout = {
@@ -112,6 +120,7 @@ export function labelPose(
   placement: { x: number; y: number; width: number },
   glyph: boolean,
   size: number,
+  scale: number,
 ): LabelPose {
   const side = Math.max(24, size);
   return {
@@ -120,13 +129,17 @@ export function labelPose(
     width: glyph ? side : placement.width,
     height: glyph ? side : 0,
     glyph,
+    scale,
   };
 }
 
 /**
- * Widens `clear` to hold the crewmate's name. The name's box is read once, by
- * `measure`, per crewmate and pose kind, and then follows the frame's own
- * placement of it, so a moving crewmate costs no layout read per paint.
+ * Widens `clear` to hold the crewmate's name. Its box is read once, by
+ * `measure`, per crewmate, pose kind and scale, then follows the frame's own
+ * placement of it, so a moving crewmate costs no layout read per paint. The
+ * name is centred on its anchor and counter-scaled, so a move shifts it by
+ * the anchor's move in window px and a new width grows it about its centre;
+ * a text name hangs from its anchor, a glyph target is centred on it.
  */
 export function clearLabel(
   layout: SummaryLayout,
@@ -137,16 +150,32 @@ export function clearLabel(
   measure: () => Box | null,
 ): void {
   let held = layout.label;
-  if (held?.id !== id || held.shown !== shown || held.pose?.glyph !== pose?.glyph) {
+  if (
+    held?.id !== id ||
+    held.shown !== shown ||
+    held.pose?.glyph !== pose?.glyph ||
+    held.pose?.scale !== pose?.scale
+  ) {
     held = { id, shown, pose, box: shown ? measure() : null };
     layout.label = held;
   }
   const { box, pose: read } = held;
   if (!box || !read || !pose) return;
-  clear.left = Math.min(clear.left, box.left + pose.x - read.x);
-  clear.top = Math.min(clear.top, box.top + pose.y - read.y);
-  clear.right = Math.max(clear.right, box.right + pose.x - read.x + pose.width - read.width);
-  clear.bottom = Math.max(clear.bottom, box.bottom + pose.y - read.y + pose.height - read.height);
+  const dx = (pose.x - read.x) * pose.scale;
+  const dy = (pose.y - read.y) * pose.scale;
+  const wide = read.width > 0 ? pose.width / read.width : 1;
+  const tall = read.glyph && read.height > 0 ? pose.height / read.height : 1;
+  const cx = (box.left + box.right) / 2 + dx;
+  const cy = (box.top + box.bottom) / 2 + dy;
+  const halfW = ((box.right - box.left) * wide) / 2;
+  const halfH = ((box.bottom - box.top) * tall) / 2;
+  clear.left = Math.min(clear.left, cx - halfW);
+  clear.right = Math.max(clear.right, cx + halfW);
+  // A text name hangs from its anchor; a glyph target is centred on it.
+  const bottom = read.glyph ? cy + halfH : box.bottom + dy;
+  const top = read.glyph ? cy - halfH : box.top + dy;
+  clear.top = Math.min(clear.top, top);
+  clear.bottom = Math.max(clear.bottom, bottom);
 }
 
 export type SummaryPlacement = {

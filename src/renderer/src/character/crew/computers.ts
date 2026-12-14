@@ -101,6 +101,8 @@ type LocalOrbit = {
 /** The original orbit always owns home. Remote computers add independent
  * adaptive orbits without changing home's geometry or lifecycle. */
 export class ComputerOrbits extends CrewOrbit {
+  /** The home stage is the paced scene: a skipped refresh keeps its speed, as for each cluster's orbit. */
+  override maxStep = PACED_STEP_SECONDS;
   private devices: readonly DeviceView[] = [];
   private placement = new Map<string, string | null>();
   /** Each task's project as its own change says, ahead of the board (`setProject`). */
@@ -719,7 +721,7 @@ export class ComputerOrbits extends CrewOrbit {
     supernova: SupernovaFrame | null = null,
     meteors: MeteorFrame | null = null,
   ): OrbitFrame {
-    const dt = Math.min(Math.max(0, now - this.clock) / 1000, 0.05);
+    const dt = Math.min(Math.max(0, now - this.clock) / 1000, this.maxStep);
     this.clock = now;
     // A crewmate arriving or gone can change the middle project, and with it others' groups.
     if (this.grouping?.grouping === "project" && this.present().join() !== this.rosterKey)

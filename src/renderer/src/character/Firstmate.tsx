@@ -36,7 +36,7 @@ import { FRAME_HOLD_MS, holdFullPace, useAnimationLoop } from "./motion";
 import { onPixelRatioChange } from "./pixelRatio";
 import { prefersReducedMotion } from "./reducedMotion";
 import { onCharacterRequest } from "./requests";
-import { PACED_STEP_SECONDS, stageClock, stageNow } from "./stageClock";
+import { stageClock, stageNow } from "./stageClock";
 import { isWarp } from "./warp";
 
 // The Firstmate on the home stage: the painter (./firstmatePainter) draws it,
@@ -209,8 +209,7 @@ export function Firstmate({
       const machine = machineRef.current;
       if (fitBacking(canvas, size)) pictureRef.current = false;
       if (!simRef.current || simRef.current.size !== size) {
-        simRef.current = createSim(size, canvas, readKick(), foldStartsRef.current);
-        simRef.current.maxStep = PACED_STEP_SECONDS;
+        simRef.current = createSim(size, canvas, readKick(), foldStartsRef.current, true);
       }
       if (submitRef.current !== lastSubmit.current) {
         lastSubmit.current = submitRef.current;

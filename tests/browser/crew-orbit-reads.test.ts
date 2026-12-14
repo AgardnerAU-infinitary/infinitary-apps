@@ -60,18 +60,19 @@ async function readsOver(scene: HTMLElement, paintsWanted: number) {
 }
 
 /** Resolves when the loop next reads the scene's computed style: the start of a stretch with no fallback read due for a second. */
-async function untilRead(scene: HTMLElement): Promise<void> {
+async function untilRead(scene: HTMLElement): Promise<number> {
   const computed = window.getComputedStyle;
-  let read = false;
+  let read = 0;
   window.getComputedStyle = ((element: Element, ...rest: [string?]) => {
-    if (element === scene) read = true;
+    if (element === scene && read === 0) read = performance.now();
     return computed.call(window, element, ...rest);
   }) as typeof window.getComputedStyle;
   try {
-    await expect.poll(() => read, { timeout: 5000 }).toBe(true);
+    await expect.poll(() => read, { timeout: 5000 }).toBeGreaterThan(0);
   } finally {
     window.getComputedStyle = computed;
   }
+  return read;
 }
 
 test("a settled crew ring reads style and layout about once a second, in a resting ring and under an open summary, and follows a glide of the stage holding it", async () => {
@@ -121,8 +122,7 @@ test("a settled crew ring reads style and layout about once a second, in a resti
   const before = outline();
   // Started right after a read, so the one-second fallback cannot be what
   // brings the geometry up to date half way.
-  await untilRead(scene);
-  const readAt = performance.now();
+  const readAt = await untilRead(scene);
   parent.style.transition = "translate 600ms linear";
   parent.style.translate = "0 80px";
   try {

@@ -113,6 +113,27 @@ async function checkGeometryChanges() {
   await expect.poll(aligned, { message: "re-seated for the panel's new size" }).toBe(true);
   panel().style.removeProperty("width");
   await settled();
+  // A panel the rail gains where the summary stands: the room's own observer
+  // hears it, the scene's size and box do not change.
+  const rail = document.querySelector<HTMLElement>("[data-rail]");
+  expect(rail, "the window's rail").not.toBeNull();
+  const at = panel().getBoundingClientRect();
+  const added = document.createElement("div");
+  added.setAttribute("data-side-panel", "");
+  added.style.cssText = `position:fixed;left:${at.left - 8}px;top:${at.top - 8}px;width:${at.width + 16}px;height:${at.height + 16}px`;
+  rail?.append(added);
+  await expect
+    .poll(
+      () => {
+        const p = panel().getBoundingClientRect();
+        const r = added.getBoundingClientRect();
+        return p.right <= r.left || p.left >= r.right || p.bottom <= r.top || p.top >= r.bottom;
+      },
+      { message: "re-seated clear of the rail's new panel" },
+    )
+    .toBe(true);
+  added.remove();
+  await settled();
   // A top bar that grows over the seat: the room moves, nothing else does.
   const bar = document.querySelector<HTMLElement>("[data-topbar]");
   const before = panel().getBoundingClientRect();
