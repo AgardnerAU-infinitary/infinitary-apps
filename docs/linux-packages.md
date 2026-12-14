@@ -37,6 +37,14 @@ So a rebuild would only download Electron's headers to build nothing, and that d
 Its client, node-gyp, gives each of the server's IPv4 addresses a quarter of a second (Node's address-family autoselection), the IPv6 addresses fail at once on a machine with no IPv6 route, such as the PC's virtual machines, and it does not try again after a connection times out.
 `tests/linux-native-modules.test.ts` holds every production dependency with a `binding.gyp` to a Node-API build of its own for Linux x64 and arm64, since one built for a single Node's ABI would load in Node and fail in the packaged app, and checks that `electron-builder.linux.yml` keeps only the target chip's Linux glibc native files.
 
+## The command
+
+The Ubuntu and Fedora install script registers `/usr/bin/infinitary` as an alternative leading to the package's launcher, `/opt/infinitary/resources/launcher/infinitary` ("The sandbox").
+The removal script takes that alternative away on a removal alone, the Ubuntu package's `remove` or `purge` and the Fedora package's `0`, never on an upgrade.
+Fedora's rpm runs the old package's removal script after the new package's install script, so a removal script that took the alternative away on every call left a Fedora upgrade with no command while dpkg, which runs them the other way round, kept it.
+An installed Fedora package from before that fix still takes the alternative away when it is upgraded, so the Fedora package registers it again in `%posttrans`, once its whole transaction is done (`packaging/linux/scripts/rpm-posttrans.sh`).
+`scripts/check-linux-package.sh` checks that `/usr/bin/infinitary` still leads to the launcher after the Ubuntu and Fedora packages install over themselves; on Fedora that runs both scripts in an upgrade's order, and the check then takes the alternative away as an older removal script does and runs the installed package's own `%posttrans`, which must register it again.
+
 ## The old program path
 
 Infinitary's packages take the place of `firstmate-3000`, the package of Firstmate 3000, the app's earlier name.
