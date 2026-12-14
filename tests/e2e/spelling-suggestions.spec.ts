@@ -155,6 +155,80 @@ test.describe("spelling suggestions from the keyboard", { tag: MAC_ONLY_TAG }, (
   });
 });
 
+/** Waits until the main process and the page have handled what the command sent them. */
+async function windowSettled(app: ElectronApplication, page: Page): Promise<void> {
+  await mainProcessSettled(app);
+  await typingChecked(page);
+  await mainProcessSettled(app);
+}
+
+type HeldSpelling = {
+  asked: number;
+  meanwhile: string | null;
+  waiting: (() => void)[];
+  restore: () => void;
+};
+
+/**
+ * Holds the window's own spell checker's answers to Show spelling suggestions on their way back to
+ * the main process, counting each one asked: each waits until the page has run the script last
+ * named by `spellingMeanwhile`, or, with none named, until `releaseSpelling`. So the journey moves
+ * the caret or focus while the command waits for an answer. The spell checker still answers at
+ * once.
+ */
+async function holdSpelling(app: ElectronApplication): Promise<void> {
+  await app.evaluate(({ BrowserWindow }) => {
+    const own = BrowserWindow.getAllWindows().find((win) =>
+      win.webContents.getURL().startsWith("file:"),
+    );
+    if (!own) throw new Error("App window missing");
+    const contents = own.webContents;
+    const original = contents.executeJavaScriptInIsolatedWorld.bind(contents);
+    const held: HeldSpelling = {
+      asked: 0,
+      meanwhile: null,
+      waiting: [],
+      restore: () => {
+        contents.executeJavaScriptInIsolatedWorld = original;
+      },
+    };
+    (globalThis as { heldSpelling?: HeldSpelling }).heldSpelling = held;
+    contents.executeJavaScriptInIsolatedWorld = (world, scripts, userGesture) => {
+      // Electron refuses an undefined gesture.
+      const answer =
+        userGesture === undefined
+          ? original(world, scripts)
+          : original(world, scripts, userGesture);
+      if (!scripts.some((script) => script.code.includes("infinitary.spelling"))) return answer;
+      held.asked += 1;
+      if (held.meanwhile !== null)
+        return contents.mainFrame.executeJavaScript(held.meanwhile).then(() => answer);
+      return new Promise((resolve, reject) =>
+        held.waiting.push(() => void answer.then(resolve, reject)),
+      );
+    };
+  });
+}
+
+async function spellingMeanwhile(app: ElectronApplication, script: string | null): Promise<void> {
+  await app.evaluate((_electron, script) => {
+    const held = (globalThis as { heldSpelling?: HeldSpelling }).heldSpelling;
+    if (held) held.meanwhile = script;
+  }, script);
+}
+
+async function spellingAsked(app: ElectronApplication): Promise<number | undefined> {
+  return app.evaluate(() => (globalThis as { heldSpelling?: HeldSpelling }).heldSpelling?.asked);
+}
+
+async function releaseSpelling(app: ElectronApplication): Promise<void> {
+  await app.evaluate(() => {
+    const held = (globalThis as { heldSpelling?: HeldSpelling }).heldSpelling;
+    for (const go of held?.waiting.splice(0) ?? []) go();
+    held?.restore();
+  });
+}
+
 /**
  * The journey's own en-US dictionary: the words it types, spelled right, and `parallels`, so the
  * misspelled `parallell` gets two suggestions, `parallel` first (one letter too many), then
@@ -299,6 +373,46 @@ test.describe("spelling suggestions from the keyboard on Linux", () => {
         sourceType: "keyboard",
       });
 
+      // The window's spell checker answers late. The menu opens only while the field is still
+      // where the command read it: with the caret moved to the field's end, or focus moved to a
+      // button of the same page, while the command waits, none opens; with nothing moved, it leads
+      // with the suggestions; and with no answer within half a second it offers the edit rows
+      // alone.
+      await holdSpelling(a.app);
+      const pressHeld = async (asked: number, meanwhile: string | null) => {
+        await spellingMeanwhile(a.app, meanwhile);
+        await focusOn(prompt);
+        await caretBack(a.page, 2, 4);
+        const shown = (await shownMenus(a.app)).length;
+        await pressWindowKey(a.app, ";", ["meta"]);
+        await expect.poll(async () => await spellingAsked(a.app)).toBe(asked);
+        if (meanwhile === null)
+          await expect.poll(async () => (await shownMenus(a.app)).length).toBe(shown + 1);
+        await windowSettled(a.app, a.page);
+        return (await shownMenus(a.app)).slice(shown);
+      };
+      expect((await pressHeld(1, "0")).map((menu) => menu[0])).toEqual([
+        { id: "replace:parallel", enabled: true },
+      ]);
+      const toEnd = `(() => {
+        const field = document.activeElement;
+        field.setSelectionRange(field.value.length, field.value.length);
+      })()`;
+      expect(await pressHeld(2, toEnd)).toEqual([]);
+      expect(await prompt.evaluate((field: HTMLTextAreaElement) => field.selectionStart)).toBe(
+        "In parallell what ".length,
+      );
+      const toButton = `[...document.querySelectorAll("button")]
+        .find((button) => !button.disabled && button.checkVisibility())
+        ?.focus()`;
+      expect(await pressHeld(3, toButton)).toEqual([]);
+      expect(await a.page.evaluate(() => document.activeElement?.tagName)).toBe("BUTTON");
+      const late = await pressHeld(4, null);
+      await releaseSpelling(a.app);
+      expect(late).toHaveLength(1);
+      expect(late[0]?.[0]).toEqual({ id: "cut", enabled: true });
+      expect(late[0]).not.toContainEqual({ id: "add-to-dictionary", enabled: true });
+
       // Outside a text field the command opens nothing: with a button holding focus and words
       // selected, a menu would offer Copy. An empty page gives focus back to the message box, so
       // a button holds it.
@@ -327,9 +441,7 @@ test.describe("spelling suggestions from the keyboard on Linux", () => {
       ).toEqual({ focused: "BUTTON", selected: true });
       const opened = (await shownMenus(a.app)).length;
       await pressWindowKey(a.app, ";", ["meta"]);
-      await mainProcessSettled(a.app);
-      await typingChecked(a.page);
-      await mainProcessSettled(a.app);
+      await windowSettled(a.app, a.page);
       expect((await shownMenus(a.app)).length).toBe(opened);
     } finally {
       await a.close();

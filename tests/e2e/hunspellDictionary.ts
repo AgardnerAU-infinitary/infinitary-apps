@@ -10,7 +10,7 @@ import { writeFileSync } from "node:fs";
  */
 export function writeHunspellDictionary(path: string, words: string[], rules: string[]): void {
   const sorted = [...new Set(words)].map((word) => Buffer.from(word, "utf8")).sort(Buffer.compare);
-  const root: TrieNode = { addition: 0, children: [], rest: Buffer.alloc(0), storage: "leaf" };
+  const root: TrieNode = { addition: 0, children: [], rest: Buffer.alloc(0) };
   buildTrie(sorted, 0, sorted.length, 0, root);
   storageSize(root);
   const aff = affSection(HEADER_SIZE, rules);
@@ -36,7 +36,6 @@ type TrieNode = {
   children: TrieNode[];
   /** The letters a leaf adds after its own, where no other word shares them. */
   rest: Buffer;
-  storage: "leaf" | "list8" | "list16" | "lookup16";
 };
 
 /** The affix section: no affix groups, rules or replacements, then `rules` as its other lines. */
@@ -84,78 +83,42 @@ function buildTrie(words: Buffer[], begin: number, end: number, depth: number, n
   }
   let at = begin;
   while (at < begin + matches) {
-    const child: TrieNode = { addition: 0, children: [], rest: Buffer.alloc(0), storage: "leaf" };
+    const child: TrieNode = { addition: 0, children: [], rest: Buffer.alloc(0) };
     at = buildTrie(words, at, begin + matches, depth + 1, child);
     node.children.push(child);
   }
   return begin + matches;
 }
 
-/** The first letter a lookup node's table holds, its size, and whether it has a 0th entry. */
-function lookupTable(node: TrieNode) {
-  const zeroth = node.children[0]?.addition === 0;
-  const lettered = node.children.slice(zeroth ? 1 : 0);
-  const first = lettered[0]?.addition ?? 0;
-  const size = lettered.length > 0 ? (lettered.at(-1)?.addition ?? 0) - first + 1 : 0;
-  return { zeroth, first, size };
-}
-
+/**
+ * The bytes `node` takes as a leaf, or as a list of up to 15 children whose own bytes fit an
+ * 8-bit offset, the one list a small test dictionary needs. A larger dictionary needs Chromium's
+ * wider lists and lookup tables, which this writer does not write.
+ */
 function storageSize(node: TrieNode): number {
   if (node.children.length === 0) {
-    node.storage = "leaf";
     return node.rest.length > 0 ? 3 + node.rest.length : 2;
   }
   const children = node.children.reduce((sum, child) => sum + storageSize(child), 0);
-  if (node.children.length < 16 && children <= 0xff) {
-    node.storage = "list8";
-    return 1 + node.children.length * 2 + children;
-  }
-  if (node.children.length < 16 && children <= 0xffff) {
-    node.storage = "list16";
-    return 1 + node.children.length * 3 + children;
-  }
-  const { zeroth, size } = lookupTable(node);
-  const total = 3 + (zeroth ? 2 : 0) + size * 2 + children;
-  if (total >= 0xffff) throw new Error("dictionary too large for 16-bit lookup tables");
-  node.storage = "lookup16";
-  return total;
+  if (node.children.length >= 16 || children > 0xff)
+    throw new Error("dictionary too large for this writer's 8-bit lists");
+  return 1 + node.children.length * 2 + children;
 }
 
 function serialize(node: TrieNode, out: number[]): void {
-  if (node.storage === "leaf") {
+  if (node.children.length === 0) {
     // Affix group 0, none; bit 0x40 says letters follow, ended by a NUL.
     out.push(node.rest.length > 0 ? 0x40 : 0, 0);
     if (node.rest.length > 0) out.push(...node.rest, 0);
     return;
   }
-  if (node.storage === "list8" || node.storage === "list16") {
-    const wide = node.storage === "list16";
-    out.push(0xe0 | (wide ? 0x10 : 0) | node.children.length);
-    const table = out.length;
-    const entry = wide ? 3 : 2;
-    out.push(...new Array(node.children.length * entry).fill(0));
-    const start = out.length;
-    node.children.forEach((child, index) => {
-      const offset = out.length - start;
-      out[table + index * entry] = child.addition;
-      out[table + index * entry + 1] = offset & 0xff;
-      if (wide) out[table + index * entry + 2] = offset >> 8;
-      serialize(child, out);
-    });
-    return;
-  }
-  const { zeroth, first, size } = lookupTable(node);
-  const begin = out.length;
-  out.push(0xc0 | (zeroth ? 0x01 : 0), first, size);
-  const zerothAt = out.length;
-  if (zeroth) out.push(0, 0);
+  out.push(0xe0 | node.children.length);
   const table = out.length;
-  out.push(...new Array(size * 2).fill(0));
+  out.push(...new Array(node.children.length * 2).fill(0));
+  const start = out.length;
   node.children.forEach((child, index) => {
-    const slot = index === 0 && zeroth ? zerothAt : table + (child.addition - first) * 2;
-    const offset = out.length - begin;
-    out[slot] = offset & 0xff;
-    out[slot + 1] = offset >> 8;
+    out[table + index * 2] = child.addition;
+    out[table + index * 2 + 1] = out.length - start;
     serialize(child, out);
   });
 }

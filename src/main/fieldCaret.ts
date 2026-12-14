@@ -64,8 +64,9 @@ async function askFrame(
  * `crossing` says the selection has no words to read: an editable element's
  * selection that is not inside one of its own editable text nodes, such as
  * one that starts at an element's edge, runs on past its text node or lies
- * outside the element, with `span` that selection; or an input, such as an
- * email field, that tells no page where its selection is.
+ * outside the element, with `span` that selection and `start` and `end` its
+ * offsets; or an input, such as an email field, that tells no page where its
+ * selection is.
  */
 const FOCUSED_TEXT = `
   const field = document.activeElement;
@@ -96,8 +97,8 @@ const FOCUSED_TEXT = `
       !field.contains(node) ||
       !node.parentElement?.isContentEditable;
     value = crossing ? "" : (node.textContent ?? "");
-    start = crossing ? 0 : span.startOffset;
-    end = crossing ? 0 : span.endOffset;
+    start = span.startOffset;
+    end = span.endOffset;
   } else return null;
 `;
 
@@ -124,10 +125,12 @@ const SELECTION_WORD = `
 
 /**
  * Where a frame's page keeps the field the window's menu last opened for,
- * the field or its editable text node the menu's word is in, and where the
- * word starts and ends in it, so a pick in that menu acts only on that occurrence. The
- * page can read and change it, as it can its own field, so it says only
- * which of the page's own words that was.
+ * the field or its editable text node the menu's word is in, where the word
+ * starts and ends in it (`from`, `to`), and where the selection started and
+ * ended (`start`, `end`), so the menu opens and a pick in it acts only on that
+ * occurrence with the selection the menu's edit rows were for. The page can
+ * read and change it, as it can its own field, so it says only which of the
+ * page's own words that was.
  */
 const MENU_TARGET = `globalThis[Symbol.for("infinitary.spellingMenuTarget")]`;
 
@@ -190,26 +193,53 @@ const ELIGIBLE = `
 `;
 
 /**
- * As a page script that follows `WORD_BOX`: keeps the field and the word as
- * the menu's target (`MENU_TARGET`) and answers it with the words around it and where it
- * is drawn, or an empty word and no words around it where the selection is
- * not one word. Also whether the field is `ELIGIBLE` and whether anything is
- * selected.
+ * As a page script that follows `FOCUSED_TEXT`: `isSelected()`, whether the
+ * field's selection holds anything for Cut and Copy, read when called. An
+ * input that tells no page where its selection is counts as holding some.
+ */
+const IS_SELECTED = `
+  const isSelected = () => {
+    const selection = getSelection();
+    return node
+      ? !!selection && !selection.isCollapsed
+      : crossing || field.selectionStart !== field.selectionEnd;
+  };
+`;
+
+/**
+ * As a page script that follows `WORD_BOX`: keeps the field, the word and
+ * the selection as the menu's target (`MENU_TARGET`) and answers it with the
+ * words around it and where it is drawn, or an empty word and no words around
+ * it where the selection is not one word. Also whether the field is
+ * `ELIGIBLE`. In an editable element the words around it run on past the
+ * word's own text node, through the inline elements of its line, such as a
+ * bold word's, up to the nearest element laid out as a block, so a word set in
+ * bold is read in its sentence too.
  */
 const KEEP_WORD = `${ELIGIBLE}
-  ${MENU_TARGET} = { field, target: node ?? field, from, to };
-  const around = Math.max(0, from - ${NEARBY_REACH});
-  const selection = getSelection();
+  ${MENU_TARGET} = { field, target: node ?? field, from, to, start, end };
+  let before = value.slice(Math.max(0, from - ${NEARBY_REACH}), from);
+  let after = value.slice(to, to + ${NEARBY_REACH});
+  if (node && oneWord) {
+    let line = node.parentElement;
+    while (line && line !== field && getComputedStyle(line).display.startsWith("inline"))
+      line = line.parentElement;
+    const head = document.createRange();
+    head.setStart(line, 0);
+    head.setEnd(node, from);
+    const tail = document.createRange();
+    tail.setStart(node, to);
+    tail.setEnd(line, line.childNodes.length);
+    before = head.toString().slice(-${NEARBY_REACH});
+    after = tail.toString().slice(0, ${NEARBY_REACH});
+  }
   return {
     word: oneWord ? value.slice(from, to) : "",
-    text: oneWord ? value.slice(around, to + ${NEARBY_REACH}) : "",
-    at: oneWord ? from - around : 0,
+    text: oneWord ? before + value.slice(from, to) + after : "",
+    at: oneWord ? before.length : 0,
     box: wordBox(),
     editable,
     spellcheck,
-    selected: node
-      ? !!selection && !selection.isCollapsed
-      : crossing || field.selectionStart !== field.selectionEnd,
   };
 `;
 
@@ -223,12 +253,11 @@ type KeptWord = {
   box: Box | null;
   editable: boolean;
   spellcheck: boolean;
-  selected: boolean;
 };
 
 function asKeptWord(answer: unknown): KeptWord | null {
   if (typeof answer !== "object" || answer === null) return null;
-  const { word, text, at, box, editable, spellcheck, selected } = answer as Record<string, unknown>;
+  const { word, text, at, box, editable, spellcheck } = answer as Record<string, unknown>;
   if (typeof word !== "string" || typeof text !== "string" || typeof at !== "number") return null;
   if (word.length > LONGEST_WORD || text.length > word.length + 2 * NEARBY_REACH) return null;
   return {
@@ -237,7 +266,6 @@ function asKeptWord(answer: unknown): KeptWord | null {
     box: asBox(box),
     editable: editable === true,
     spellcheck: spellcheck === true,
-    selected: selected === true,
   };
 }
 
@@ -298,57 +326,94 @@ export async function nearbyText(
 }
 
 /**
+ * What a recheck of the menu's kept target does once the target holds:
+ * "check" changes nothing; "open" selects the kept word whole, as a right
+ * click on a word selects it, where the selection is one word; a
+ * `replaceWith` selects the occurrence and types the suggestion over it, as
+ * typing it would, so it lands in the editor and on the occurrence the
+ * recheck confirmed, in one step of the page's own.
+ */
+export type MenuTargetStep = "check" | "open" | { replaceWith: string };
+
+/** The kept target, rechecked: whether it is still on its word, and what its edit rows may do. */
+export type MenuTarget = { on: "word" | "field"; editable: boolean; selected: boolean };
+
+/**
+ * How long before the window stops waiting a page's recheck must have run for
+ * it to change anything, leaving its answer time to reach the window: a
+ * recheck the page runs later than that changes nothing, as the window opens
+ * no menu for it by then.
+ */
+const ANSWER_TRIP_MS = 100;
+
+/**
  * Whether the field `nearbyText` or `caretWord` kept as the menu's target
- * still holds focus in `frame` with its selection or caret at the same place:
- * "word" when it is still on the same occurrence of `word` and the field is
- * still `ELIGIBLE`, "field" when it is not, and null when focus or the
- * selection moved, or the frame gave no answer within `wait` milliseconds,
- * if given. A picked suggestion is for that occurrence, not for the same
- * typo elsewhere, and a field made read-only or unchecked meanwhile takes no
- * spelling pick. With `select`, an occurrence still on the word is selected
- * whole, for a suggestion to replace.
+ * still holds focus in `frame` with its selection and caret where they were:
+ * `on` is "word" when it is still on the same occurrence of `word` and the
+ * field is still `ELIGIBLE`, "field" when it is not, with whether the field
+ * takes edits and holds a selection now, after `step`; null when focus or the
+ * selection moved, the step did not act, or the frame gave no answer within
+ * `wait` milliseconds, if given. A picked suggestion is for that occurrence,
+ * not for the same typo elsewhere, and a field made read-only or unchecked
+ * meanwhile takes no spelling pick. The page reads the window's own clock, so
+ * a recheck it runs too late to be answered in time changes nothing.
  */
 export async function onMenuTarget(
   frame: WebFrameMain | null,
   word: string,
+  step: MenuTargetStep = "check",
   wait: number | null = FRAME_WAIT_MS,
-  select = false,
-): Promise<"word" | "field" | null> {
+): Promise<MenuTarget | null> {
   if (!frame || frame.isDestroyed()) return null;
+  const until = wait === null ? null : Date.now() + wait - ANSWER_TRIP_MS;
   const answer = await askFrame(
     frame,
     // i18n-exempt: a page script, read by no person
-    `(() => {${FOCUSED_TEXT}${SELECTION_WORD}${ELIGIBLE}
+    `(() => {${FOCUSED_TEXT}${SELECTION_WORD}${ELIGIBLE}${IS_SELECTED}
+      const until = ${JSON.stringify(until)};
+      if (until !== null && Date.now() > until) return null;
       const kept = ${MENU_TARGET};
       if (!kept || kept.field !== field || kept.target !== (node ?? field) || kept.from !== from ||
-        kept.to !== to) return null;
+        kept.to !== to || kept.start !== start || kept.end !== end) return null;
       const word = ${JSON.stringify(word)};
-      if (!word || !oneWord || !editable || !spellcheck || value.slice(from, to) !== word)
-        return "field";
-      if (${select}) {
+      const step = ${JSON.stringify(step)};
+      const on = word && oneWord && editable && spellcheck && value.slice(from, to) === word
+        ? "word" : "field";
+      const select = () => {
         if (node) getSelection().setBaseAndExtent(node, from, node, to);
         else field.setSelectionRange(from, to);
+        kept.start = from;
+        kept.end = to;
+      };
+      if (step === "open" && oneWord) select();
+      if (typeof step === "object") {
+        if (on !== "word") return null;
+        select();
+        if (!document.execCommand("insertText", false, step.replaceWith)) return null;
       }
-      return "word";
+      return { on, editable, selected: isSelected() };
     })()`,
     wait,
   );
-  return answer === "word" || answer === "field" ? answer : null;
+  if (typeof answer !== "object" || answer === null) return null;
+  const { on, editable, selected } = answer as Record<string, unknown>;
+  if (on !== "word" && on !== "field") return null;
+  return { on, editable: editable === true, selected: selected === true };
 }
 
 /**
  * Whether the menu's kept target is still on the same occurrence of `word`
- * (`onMenuTarget`), read when a spelling pick arrives, and with `select` that
- * occurrence selected whole. False when the frame gives no answer.
+ * (`onMenuTarget`), read when a spelling pick arrives, after `step`. False
+ * when the frame gives no answer.
  */
 export async function onMenuWord(
   frame: WebFrameMain | null,
   word: string,
-  select: boolean,
+  step: MenuTargetStep = "check",
 ): Promise<boolean> {
   // A pick waits however long the page is busy, as only its answer can confirm the word; a
   // limit would drop a pick the person made while the page was still drawing.
-  return (await onMenuTarget(frame, word, null, select)) === "word";
+  return (await onMenuTarget(frame, word, step, null))?.on === "word";
 }
 
 /** A point in a page's own viewport, in CSS pixels. */
@@ -424,13 +489,14 @@ async function inWindow(frame: WebFrameMain, box: Box): Promise<Box | null> {
 
 /**
  * The word the caret touches in the field that holds focus anywhere in the
- * window, a card's or a panel's frame included, selected, as a right click
- * on a misspelled word selects it, and kept as the menu's target
- * (`onMenuWord`): with the frame, the words around it (`KEEP_WORD`), and the
- * window point at the word's middle to open the menu at, or null where it is
- * drawn outside a frame. A selection that is not one word (`SELECTION_WORD`)
- * is left as it is, with an empty word. Null with no text field focused, or
- * with focus moved to another frame meanwhile.
+ * window, a card's or a panel's frame included, kept as the menu's target
+ * with the selection as it is (`onMenuTarget` selects the word once the menu
+ * opens): with the frame, the words around it (`KEEP_WORD`), and the window
+ * point at the word's middle to open the menu at, or null where it is drawn
+ * outside a frame. A selection that is not one word (`SELECTION_WORD`) has an
+ * empty word. Null with no text field focused, or with focus moved to another
+ * frame meanwhile. The read changes nothing in the field, so a page that
+ * answers too late for the menu leaves the field as it was.
  */
 export async function caretWord(
   contents: WebContents,
@@ -441,13 +507,7 @@ export async function caretWord(
     await askFrame(
       frame,
       // i18n-exempt: a page script, read by no person
-      `(() => {${FOCUSED_TEXT}${SELECTION_WORD}${WORD_BOX}
-        if (oneWord) {
-          if (node) getSelection().setBaseAndExtent(node, from, node, to);
-          else field.setSelectionRange(from, to);
-        }
-        ${KEEP_WORD}
-      })()`,
+      `(() => {${FOCUSED_TEXT}${SELECTION_WORD}${WORD_BOX}${KEEP_WORD}})()`,
     ),
   );
   if (!kept) return null;

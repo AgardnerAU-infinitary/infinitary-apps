@@ -169,13 +169,14 @@ function showWindowMenu(
   const rows = windowMenuRows(facts);
   const run = async (pick: WindowPick) => {
     if (typeof pick !== "object" && pick !== "add-to-dictionary") return edits[pick]();
-    // A suggestion replaces the occurrence the field confirmed, selected whole, rather than
-    // the word Chromium marked misspelled (`replaceMisspelling`): the keyboard's menu checks
-    // the word itself, and a word typed a moment ago is not marked yet, so its pick would do
-    // nothing.
-    if (!(await onMenuWord(frame, word, typeof pick === "object"))) return;
+    if (!(await onMenuWord(frame, word))) return;
     if (!current() || !contents.session.isSpellCheckerEnabled()) return;
-    if (typeof pick === "object") contents.replace(pick.replaceWith);
+    // A suggestion replaces the occurrence the field confirmed, in the page's own step that
+    // rechecks it, rather than the word Chromium marked misspelled (`replaceMisspelling`) or
+    // the window's selection (`replace`): the keyboard's menu checks the word itself, and a word
+    // typed a moment ago is not marked yet, and the selection may move to another editor of the
+    // frame before a second step lands.
+    if (typeof pick === "object") await onMenuWord(frame, word, pick);
     else contents.session.addWordToSpellCheckerDictionary(word);
   };
   if (rows.length === 0 || win.isDestroyed() || !current()) return;
@@ -289,13 +290,14 @@ async function windowSpelling(
  * no key that opens a right click's menu, and a card's or a panel's frame,
  * which no key the window presses reaches on Windows and Linux, reach a
  * misspelled word's suggestions and Add to Dictionary from the keyboard. The
- * word is selected, as a right click on it selects it, the system's spell
- * checker says whether it is misspelled (macOS's own on a Mac, the window's
- * elsewhere), and the menu opens at the word, with no input sent to the page;
+ * system's spell checker says whether the word is misspelled (macOS's own on
+ * a Mac, the window's elsewhere), and the menu opens at the word, selected
+ * then, as a right click on it selects it, with no input sent to the page;
  * spelling rows show only where the window and the field let the spell
  * checker check it, as a right click's do. With no text field focused it
- * does nothing, and it opens no menu once focus or the selection moved
- * while it read the field and the word, as the person went on meanwhile.
+ * does nothing, and it opens no menu, and selects nothing, once focus or the
+ * selection moved while it read the field and the word, as the person went
+ * on meanwhile, or when the field does not answer in time.
  */
 export async function openWindowMenuAtCaret(contents: WebContents): Promise<void> {
   if (contents.isDestroyed()) return;
@@ -321,9 +323,9 @@ export async function openWindowMenuAtCaret(contents: WebContents): Promise<void
       suggestions = spelling.suggestions;
     }
   }
-  const still = await onMenuTarget(read.frame, confirmed);
+  const still = await onMenuTarget(read.frame, confirmed, "open");
   if (!still || !current()) return;
-  if (still !== "word" || !contents.session.isSpellCheckerEnabled()) {
+  if (still.on !== "word" || !contents.session.isSpellCheckerEnabled()) {
     confirmed = "";
     suggestions = [];
   }
@@ -334,9 +336,9 @@ export async function openWindowMenuAtCaret(contents: WebContents): Promise<void
       selectionText: read.word,
       isEditable: true,
       editFlags: {
-        canCut: read.editable && read.selected,
-        canCopy: read.selected,
-        canPaste: read.editable,
+        canCut: still.editable && still.selected,
+        canCopy: still.selected,
+        canPaste: still.editable,
         canSelectAll: true,
       },
       misspelledWord: confirmed,
