@@ -139,8 +139,12 @@ export async function rightClickAt(page: Page, point: { x: number; y: number }):
  * to `id`, then Return. On a Mac the key events are posted to the app's own event queue, so no
  * other app on the desktop receives them. On Linux they are pressed through XTest, as a keyboard
  * presses them, on the app's own screen (`launchApp`'s `ownScreen`), which no other app shares,
- * and only on `DISPOSABLE_DESKTOP`; an app on the lane's shared screen refuses. A menu opened from
- * the keyboard on Linux opens with its first item already lit, so its arrows start there.
+ * and only on `DISPOSABLE_DESKTOP`; an app on the lane's shared screen refuses. That screen has no
+ * window manager, so the keyboard goes to the window under the pointer, which is parked where no
+ * window is: the app's window is given the keyboard first, as a window manager gives it to the
+ * window a person works in, and the arming waits until the window says it holds it, because a
+ * menu that opens while that hand-over arrives closes at once. A menu opened from the keyboard on
+ * Linux opens with its first item already lit, so its arrows start there.
  * A menu without the item closes at once, and one the keys miss after a few seconds, so neither
  * holds the main process.
  */
@@ -149,7 +153,7 @@ export async function pickNextMenuByKeys(app: ElectronApplication, id: string): 
     throw new Error("keys are pressed on Linux only on the disposable CI desktop");
   const shared = process.env.DISPLAY ?? "";
   await app.evaluate(
-    ({ app: electronApp, Menu }, { id, shared }) => {
+    async ({ app: electronApp, BrowserWindow, Menu }, { id, shared }) => {
       const load = process.getBuiltinModule("node:module").createRequire;
       const koffi = load(`${electronApp.getAppPath()}/package.json`)("koffi");
       const keys = globalThis as {
@@ -157,7 +161,7 @@ export async function pickNextMenuByKeys(app: ElectronApplication, id: string): 
         menuPopup?: Electron.Menu["popup"];
         menuKeyDisplay?: unknown;
       };
-      const press = ((): { down: () => void; enter: () => void } => {
+      const press = await (async (): Promise<{ down: () => void; enter: () => void }> => {
         if (process.platform === "linux") {
           if (!process.env.DISPLAY || process.env.DISPLAY === shared)
             throw new Error(
@@ -169,9 +173,22 @@ export async function pickNextMenuByKeys(app: ElectronApplication, id: string): 
           const keycode = x11.func("XKeysymToKeycode", "uchar", ["void *", "ulong"]);
           const flush = x11.func("XFlush", "int", ["void *"]);
           const fake = xtst.func("XTestFakeKeyEvent", "int", ["void *", "uint", "int", "ulong"]);
+          const setFocus = x11.func("XSetInputFocus", "int", ["void *", "ulong", "int", "ulong"]);
           keys.menuKeyDisplay ??= openDisplay(null);
           const display = keys.menuKeyDisplay;
           if (!display) throw new Error("no X display to press keys on");
+          const own = BrowserWindow.getAllWindows().find((win) =>
+            win.webContents.getURL().startsWith("file:"),
+          );
+          if (!own) throw new Error("App window missing");
+          if (!own.isFocused()) {
+            const focused = new Promise((resolve) => own.once("focus", resolve));
+            const handle = own.getNativeWindowHandle();
+            // The window's X id; RevertToParent and CurrentTime.
+            setFocus(display, handle.readUInt32LE(0), 2, 0);
+            flush(display);
+            await focused;
+          }
           const key = (keysym: number) => () => {
             const code = keycode(display, keysym);
             fake(display, code, 1, 0);

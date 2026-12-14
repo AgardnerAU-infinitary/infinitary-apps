@@ -13,22 +13,19 @@ const NEARBY_REACH = 200;
  */
 const LONGEST_WORD = 100;
 
-/** How long a frame may take to answer before the menu opens without its answer. */
+/** How long a page may take to answer before the menu opens without its answer. */
 const FRAME_WAIT_MS = 500;
 
 /**
- * Runs `script` in `frame`, answering null when the frame is gone, throws or
- * takes longer than `wait` milliseconds, if given. A card's frame runs its
- * own author's script, so its answer is only words to read, never trusted.
+ * `answer`, or null when it is rejected or takes longer than `wait`
+ * milliseconds, if given.
  */
-async function askFrame(
-  frame: WebFrameMain,
-  script: string,
+export async function inTime<T>(
+  answer: Promise<T>,
   wait: number | null = FRAME_WAIT_MS,
-): Promise<unknown> {
+): Promise<T | null> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const answer = frame.executeJavaScript(script);
     if (wait === null) return await answer;
     return await Promise.race([
       answer,
@@ -44,12 +41,31 @@ async function askFrame(
 }
 
 /**
+ * Runs `script` in `frame`, answering null when the frame is gone, throws or
+ * takes longer than `wait` milliseconds, if given. A card's frame runs its
+ * own author's script, so its answer is only words to read, never trusted.
+ */
+async function askFrame(
+  frame: WebFrameMain,
+  script: string,
+  wait: number | null = FRAME_WAIT_MS,
+): Promise<unknown> {
+  try {
+    return await inTime(frame.executeJavaScript(script), wait);
+  } catch {
+    return null;
+  }
+}
+
+/**
  * The text field that holds focus in a frame's page, its words and where its
  * selection starts and ends, as a page script: a field's own value, or the
  * text node an editable element's selection is in; null with none focused.
- * `crossing` says an editable element's selection is not inside one text
- * node, such as one that starts at an element's edge or runs on past its
- * text node: it has no words to read, and `span` is that selection.
+ * `crossing` says the selection has no words to read: an editable element's
+ * selection that is not inside one of its own editable text nodes, such as
+ * one that starts at an element's edge, runs on past its text node or lies
+ * outside the element, with `span` that selection; or an input, such as an
+ * email field, that tells no page where its selection is.
  */
 const FOCUSED_TEXT = `
   const field = document.activeElement;
@@ -63,15 +79,22 @@ const FOCUSED_TEXT = `
     field instanceof HTMLTextAreaElement ||
     (field instanceof HTMLInputElement && ["text", "search", "url", "email"].includes(field.type))
   ) {
-    value = field.value;
-    start = field.selectionStart ?? 0;
-    end = field.selectionEnd ?? start;
+    if (field.selectionStart === null) crossing = true;
+    else {
+      value = field.value;
+      start = field.selectionStart;
+      end = field.selectionEnd ?? start;
+    }
   } else if (field instanceof HTMLElement && field.isContentEditable) {
     const selection = getSelection();
     span = selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
     if (!span) return null;
     node = span.startContainer;
-    crossing = node.nodeType !== Node.TEXT_NODE || span.endContainer !== node;
+    crossing =
+      node.nodeType !== Node.TEXT_NODE ||
+      span.endContainer !== node ||
+      !field.contains(node) ||
+      !node.parentElement?.isContentEditable;
     value = crossing ? "" : (node.textContent ?? "");
     start = crossing ? 0 : span.startOffset;
     end = crossing ? 0 : span.endOffset;
@@ -100,9 +123,9 @@ const SELECTION_WORD = `
 `;
 
 /**
- * Where a frame's page keeps the field, or an editable element's text node,
- * whose word the window's menu last opened for, and where the word starts
- * and ends in it, so a pick in that menu acts only on that occurrence. The
+ * Where a frame's page keeps the field the window's menu last opened for,
+ * the field or its editable text node the menu's word is in, and where the
+ * word starts and ends in it, so a pick in that menu acts only on that occurrence. The
  * page can read and change it, as it can its own field, so it says only
  * which of the page's own words that was.
  */
@@ -167,14 +190,14 @@ const ELIGIBLE = `
 `;
 
 /**
- * As a page script that follows `WORD_BOX`: keeps the word as the menu's
- * target (`MENU_TARGET`) and answers it with the words around it and where it
+ * As a page script that follows `WORD_BOX`: keeps the field and the word as
+ * the menu's target (`MENU_TARGET`) and answers it with the words around it and where it
  * is drawn, or an empty word and no words around it where the selection is
  * not one word. Also whether the field is `ELIGIBLE` and whether anything is
  * selected.
  */
 const KEEP_WORD = `${ELIGIBLE}
-  ${MENU_TARGET} = { target: node ?? field, from, to };
+  ${MENU_TARGET} = { field, target: node ?? field, from, to };
   const around = Math.max(0, from - ${NEARBY_REACH});
   const selection = getSelection();
   return {
@@ -186,7 +209,7 @@ const KEEP_WORD = `${ELIGIBLE}
     spellcheck,
     selected: node
       ? !!selection && !selection.isCollapsed
-      : field.selectionStart !== field.selectionEnd,
+      : crossing || field.selectionStart !== field.selectionEnd,
   };
 `;
 
@@ -275,28 +298,57 @@ export async function nearbyText(
 }
 
 /**
- * Whether the field `nearbyText` kept as the menu's target still holds focus
- * in `frame`, its selection or caret is still on the same occurrence of
- * `word`, at the same place in the field, and the field is still `ELIGIBLE`,
- * read when a spelling pick arrives: the picked suggestion is for that
- * occurrence, not for the same typo elsewhere, and a field made read-only or
- * unchecked meanwhile takes no pick. False when the frame gives no answer.
+ * Whether the field `nearbyText` or `caretWord` kept as the menu's target
+ * still holds focus in `frame` with its selection or caret at the same place:
+ * "word" when it is still on the same occurrence of `word` and the field is
+ * still `ELIGIBLE`, "field" when it is not, and null when focus or the
+ * selection moved, or the frame gave no answer within `wait` milliseconds,
+ * if given. A picked suggestion is for that occurrence, not for the same
+ * typo elsewhere, and a field made read-only or unchecked meanwhile takes no
+ * spelling pick. With `select`, an occurrence still on the word is selected
+ * whole, for a suggestion to replace.
  */
-export async function onMenuWord(frame: WebFrameMain | null, word: string): Promise<boolean> {
-  if (!frame || frame.isDestroyed()) return false;
+export async function onMenuTarget(
+  frame: WebFrameMain | null,
+  word: string,
+  wait: number | null = FRAME_WAIT_MS,
+  select = false,
+): Promise<"word" | "field" | null> {
+  if (!frame || frame.isDestroyed()) return null;
   const answer = await askFrame(
     frame,
     // i18n-exempt: a page script, read by no person
     `(() => {${FOCUSED_TEXT}${SELECTION_WORD}${ELIGIBLE}
       const kept = ${MENU_TARGET};
-      return !!kept && kept.target === (node ?? field) && kept.from === from && kept.to === to &&
-        oneWord && editable && spellcheck && value.slice(from, to) === ${JSON.stringify(word)};
+      if (!kept || kept.field !== field || kept.target !== (node ?? field) || kept.from !== from ||
+        kept.to !== to) return null;
+      const word = ${JSON.stringify(word)};
+      if (!word || !oneWord || !editable || !spellcheck || value.slice(from, to) !== word)
+        return "field";
+      if (${select}) {
+        if (node) getSelection().setBaseAndExtent(node, from, node, to);
+        else field.setSelectionRange(from, to);
+      }
+      return "word";
     })()`,
-    // A pick waits however long the page is busy, as only its answer can confirm the word; a
-    // limit would drop a pick the person made while the page was still drawing.
-    null,
+    wait,
   );
-  return answer === true;
+  return answer === "word" || answer === "field" ? answer : null;
+}
+
+/**
+ * Whether the menu's kept target is still on the same occurrence of `word`
+ * (`onMenuTarget`), read when a spelling pick arrives, and with `select` that
+ * occurrence selected whole. False when the frame gives no answer.
+ */
+export async function onMenuWord(
+  frame: WebFrameMain | null,
+  word: string,
+  select: boolean,
+): Promise<boolean> {
+  // A pick waits however long the page is busy, as only its answer can confirm the word; a
+  // limit would drop a pick the person made while the page was still drawing.
+  return (await onMenuTarget(frame, word, null, select)) === "word";
 }
 
 /** A point in a page's own viewport, in CSS pixels. */

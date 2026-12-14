@@ -11,7 +11,7 @@ import {
 } from "electron";
 import { hostPlatform } from "../core/platform";
 import { darwinMisspelled, darwinSpellingGuesses } from "./darwinSpelling";
-import { caretWord, nearbyText, onMenuWord } from "./fieldCaret";
+import { caretWord, inTime, nearbyText, onMenuTarget, onMenuWord } from "./fieldCaret";
 
 /**
  * How long after the menu closes its pick may still arrive: macOS runs a
@@ -169,9 +169,13 @@ function showWindowMenu(
   const rows = windowMenuRows(facts);
   const run = async (pick: WindowPick) => {
     if (typeof pick !== "object" && pick !== "add-to-dictionary") return edits[pick]();
-    if (!(await onMenuWord(frame, word))) return;
+    // A suggestion replaces the occurrence the field confirmed, selected whole, rather than
+    // the word Chromium marked misspelled (`replaceMisspelling`): the keyboard's menu checks
+    // the word itself, and a word typed a moment ago is not marked yet, so its pick would do
+    // nothing.
+    if (!(await onMenuWord(frame, word, typeof pick === "object"))) return;
     if (!current() || !contents.session.isSpellCheckerEnabled()) return;
-    if (typeof pick === "object") contents.replaceMisspelling(pick.replaceWith);
+    if (typeof pick === "object") contents.replace(pick.replaceWith);
     else contents.session.addWordToSpellCheckerDictionary(word);
   };
   if (rows.length === 0 || win.isDestroyed() || !current()) return;
@@ -252,17 +256,19 @@ const PRELOAD_WORLD = 999;
  * Whether the window's own spell checker marks `word` misspelled, and its
  * suggestions, read from the window's preload: Windows' and Linux's main
  * process has no spell checker of its own. Not misspelled when the preload
- * gives no answer.
+ * gives no answer in time (`inTime`).
  */
 async function windowSpelling(
   contents: WebContents,
   word: string,
 ): Promise<{ misspelled: boolean; suggestions: string[] }> {
   try {
-    const answer: unknown = await contents.executeJavaScriptInIsolatedWorld(PRELOAD_WORLD, [
-      // i18n-exempt: a preload script, read by no person
-      { code: `globalThis[Symbol.for("infinitary.spelling")](${JSON.stringify(word)})` },
-    ]);
+    const answer: unknown = await inTime(
+      contents.executeJavaScriptInIsolatedWorld(PRELOAD_WORLD, [
+        // i18n-exempt: a preload script, read by no person
+        { code: `globalThis[Symbol.for("infinitary.spelling")](${JSON.stringify(word)})` },
+      ]),
+    );
     const { misspelled, suggestions } = (answer ?? {}) as Record<string, unknown>;
     return misspelled === true && Array.isArray(suggestions)
       ? {
@@ -288,7 +294,8 @@ async function windowSpelling(
  * elsewhere), and the menu opens at the word, with no input sent to the page;
  * spelling rows show only where the window and the field let the spell
  * checker check it, as a right click's do. With no text field focused it
- * does nothing.
+ * does nothing, and it opens no menu once focus or the selection moved
+ * while it read the field and the word, as the person went on meanwhile.
  */
 export async function openWindowMenuAtCaret(contents: WebContents): Promise<void> {
   if (contents.isDestroyed()) return;
@@ -313,6 +320,12 @@ export async function openWindowMenuAtCaret(contents: WebContents): Promise<void
       confirmed = read.word;
       suggestions = spelling.suggestions;
     }
+  }
+  const still = await onMenuTarget(read.frame, confirmed);
+  if (!still || !current()) return;
+  if (still !== "word" || !contents.session.isSpellCheckerEnabled()) {
+    confirmed = "";
+    suggestions = [];
   }
   showWindowMenu(
     win,

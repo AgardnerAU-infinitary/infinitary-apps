@@ -1,14 +1,15 @@
-import { copyFileSync, mkdirSync, realpathSync } from "node:fs";
+import { mkdirSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { type ElectronApplication, expect, type Page, test } from "@playwright/test";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { scratchDir } from "../helpers/scratchDirs";
-import { cardBody } from "./frames";
+import { cardBody, cardBodyElement } from "./frames";
+import { writeHunspellDictionary } from "./hunspellDictionary";
 import { launchApp } from "./launch";
 import { mainProcessSettled } from "./mainProcess";
 import { promptInput } from "./prompt";
-import { showCard } from "./stack";
+import { focusFrameAfterStage, showCard } from "./stack";
 import { MAC_ONLY_TAG } from "./tags";
 import { focusOn, pressWindowKey, runFromSearch, typeAtWindow } from "./windowKeys";
 import {
@@ -138,22 +139,53 @@ test.describe("spelling suggestions from the keyboard", { tag: MAC_ONLY_TAG }, (
       });
       await pickInMenu(a.app, "replace:Fehler");
       await expect(prompt).toHaveValue("We worked late. Danach haben wir einen Fehler gefunden ");
+
+      // A bug this journey found: a suggestion picked for a word typed a moment ago, before
+      // Chromium marked it, did nothing. Here the menu opens and its pick lands right after typing.
+      await prompt.fill("");
+      await focusOn(prompt);
+      await typeAtWindow(a.app, "In parallell what ");
+      await caretBack(a.page, 2, 4);
+      expect(await menuByKey(a.app)).toContainEqual({ id: "replace:parallel", enabled: true });
+      await pickInMenu(a.app, "replace:parallel");
+      await expect(prompt).toHaveValue("In parallel what ");
     } finally {
       await a.close();
     }
   });
 });
 
-/** Chromium's own en-US Hunspell dictionary as it downloads it, with SCOWL's license beside it. */
-const DICTIONARY = join(import.meta.dirname, "../fixtures/spelling/en-US-10-1.bdic");
+/**
+ * The journey's own en-US dictionary: the words it types, spelled right, and `parallels`, so the
+ * misspelled `parallell` gets two suggestions, `parallel` first (one letter too many), then
+ * `parallels` (one letter changed), and picking the second takes a Down in the menu.
+ */
+const WORDS = ["in", "parallel", "parallels", "what"];
+const RULES = ["TRY esianrtolcdugmphbyfvkwzESIANRTOLCDUGMPHBYFVKWZ'"];
 
-/** A first mate card whose body holds a text field, a field in a card's own frame. */
+/**
+ * A first mate card whose body holds a text field, a field in a card's own frame, and a second
+ * card behind it, whose page the stage prepares while the first one shows, as with any card that
+ * is not the last one.
+ */
 const CARD_TITLE = "Note the survey's start";
 
-function seedCard(userDataDir: string): void {
+function seedCards(userDataDir: string): void {
   const db = openDatabase(userDataDir);
   try {
-    new CardStore(db).upsert({
+    const cards = new CardStore(db);
+    cards.upsert({
+      id: "survey-questions",
+      author: "firstmate",
+      meta: "firstmate",
+      title: "Survey questions ready",
+      priority: 20,
+      status: "ready",
+      createdAt: Date.now(),
+      body: "<p>The survey asks three questions.</p>",
+      actions: [],
+    });
+    cards.upsert({
       id: "survey-note",
       author: "firstmate",
       meta: "firstmate",
@@ -185,8 +217,9 @@ test.describe("spelling suggestions from the keyboard on Linux", () => {
   test("Show spelling suggestions corrects the word at the caret, in a card too, and does nothing outside a text field", async () => {
     const userDataDir = scratchDir("infinitary-spelling-");
     mkdirSync(join(userDataDir, "Dictionaries"));
-    copyFileSync(DICTIONARY, join(userDataDir, "Dictionaries", "en-US-10-1.bdic"));
-    seedCard(userDataDir);
+    // Chromium names the en-US dictionary it reads by its own version of it.
+    writeHunspellDictionary(join(userDataDir, "Dictionaries", "en-US-10-1.bdic"), WORDS, RULES);
+    seedCards(userDataDir);
     const a = await launchApp({ withMockProvider: true, userDataDir, ownScreen: true });
     try {
       // Chromium reads the seeded folder only where it is the window's own userData.
@@ -203,11 +236,12 @@ test.describe("spelling suggestions from the keyboard on Linux", () => {
       const prompt = promptInput(a.page);
       await expect(prompt).toBeVisible();
       await mainProcessSettled(a.app);
-      const fixed = DISPOSABLE_DESKTOP ? "In parallel what " : "In parallell what ";
+      const fixed = DISPOSABLE_DESKTOP ? "In parallels what " : "In parallell what ";
 
       // Data: the misspelled word of the request's own picture, typed key by key, with the caret
-      // moved back inside it by the keyboard, and the real menu picked by Down and Enter. Each try
-      // opens the menu again until the word is marked.
+      // moved back inside it by the keyboard, and the real menu's second suggestion picked by Down
+      // and Enter, so a menu the arrows never moved in picks the first one instead. Each try opens
+      // the menu again until the word is marked.
       await focusOn(prompt);
       await typeAtWindow(a.app, "In parallell what ");
       await typingChecked(a.page);
@@ -215,7 +249,7 @@ test.describe("spelling suggestions from the keyboard on Linux", () => {
         .poll(async () => {
           const value = await prompt.inputValue();
           if (value !== "In parallell what " || !DISPOSABLE_DESKTOP) return value;
-          await pickNextMenuByKeys(a.app, "replace:parallel");
+          await pickNextMenuByKeys(a.app, "replace:parallels");
           await caretBack(a.page, 2, 4);
           await pressWindowKey(a.app, ";", ["meta"]);
           return prompt.inputValue();
@@ -224,6 +258,7 @@ test.describe("spelling suggestions from the keyboard on Linux", () => {
 
       // The same in the field of a card's own frame, typed there by the keyboard.
       await showCard(a.page, CARD_TITLE);
+      await focusFrameAfterStage(a.page, cardBodyElement(a.page, CARD_TITLE));
       const cardField = cardBody(a.page, CARD_TITLE).getByRole("textbox", {
         name: "Where it starts",
       });
@@ -236,15 +271,15 @@ test.describe("spelling suggestions from the keyboard on Linux", () => {
         .poll(async () => {
           const value = await cardField.inputValue();
           if (value !== "In parallell what " || !DISPOSABLE_DESKTOP) return value;
-          await pickNextMenuByKeys(a.app, "replace:parallel");
+          await pickNextMenuByKeys(a.app, "replace:parallels");
           await caretBack(a.page, 2, 4);
           await pressWindowKey(a.app, ";", ["meta"]);
           return cardField.inputValue();
         }, UNTIL_MARKED)
         .toBe(fixed);
 
-      // The menu leads with the word's suggestions, and opens where the keyboard is, at the word,
-      // not at the pointer.
+      // The menu leads with the word's suggestions, the one picked above second, and opens where
+      // the keyboard is, at the word, not at the pointer.
       await watchWindowMenus(a.app);
       await prompt.fill("");
       await focusOn(prompt);
@@ -254,10 +289,10 @@ test.describe("spelling suggestions from the keyboard on Linux", () => {
       await expect
         .poll(async () => await menuByKey(a.app), UNTIL_MARKED)
         .toContainEqual({ id: "replace:parallel", enabled: true });
-      expect((await shownMenus(a.app)).at(-1)?.[0]).toEqual({
-        id: "replace:parallel",
-        enabled: true,
-      });
+      expect((await shownMenus(a.app)).at(-1)?.slice(0, 2)).toEqual([
+        { id: "replace:parallel", enabled: true },
+        { id: "replace:parallels", enabled: true },
+      ]);
       expect((await shownPlacements(a.app)).at(-1)).toEqual({
         x: expect.any(Number),
         y: expect.any(Number),
