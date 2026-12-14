@@ -36,7 +36,7 @@ import {
 } from "@shared/keymap";
 import type { KeySystem } from "@shared/platform";
 import { isQuestionSendKey } from "@shared/questionSend";
-import type { BrowserWindow, Input, KeyboardInputEvent, WebContents, WebFrameMain } from "electron";
+import type { BrowserWindow, Input, WebContents } from "electron";
 
 /** A key as Electron reports it before the page sees it. */
 export function pressOfInput(input: Input): KeyPress {
@@ -250,41 +250,12 @@ const MOVE_KEY_CODES: Readonly<Record<MoveKey, string>> = {
 };
 
 /**
- * A key the window pressed itself, as `before-input-event` names it, and the
- * frame it is for, or null for wherever focus is.
+ * The keys the window pressed for a movement command and has not yet heard
+ * back: each reaches the page as a key pressed there, and never runs a
+ * command itself, so a key of a person's own on Home or End can never press
+ * another movement in turn.
  */
-type WindowPress = { key: string; frame: WebFrameMain | null };
-
-/**
- * The keys the window pressed itself, for a movement command or to open the
- * spelling menu, and has not yet heard back: each reaches the page as a key
- * pressed there, and never runs a command itself, so a key of a person's own
- * on Home, End or Shift+F10 can never press another command in turn.
- */
-const pressedByWindow = new WeakMap<WebContents, WindowPress[]>();
-
-function pressPastKeymap(
-  contents: WebContents,
-  press: WindowPress,
-  key: Pick<KeyboardInputEvent, "keyCode" | "modifiers">,
-): void {
-  const pressed = pressedByWindow.get(contents) ?? [];
-  pressed.push(press);
-  pressedByWindow.set(contents, pressed);
-  contents.sendInputEvent({ type: "keyDown", ...key });
-  contents.sendInputEvent({ type: "keyUp", ...key });
-}
-
-/**
- * Presses Shift+F10, which opens Windows' and Linux's menu at the selection,
- * for `frame`, past the window's shortcuts: the key is dropped where focus
- * moved to another frame before it arrives, so it never opens a menu there.
- * Focus moved within `frame` is that page's to check (`armMenuKey`).
- */
-export function pressMenuKey(contents: WebContents, frame: WebFrameMain): void {
-  if (contents.isDestroyed()) return;
-  pressPastKeymap(contents, { key: "F10", frame }, { keyCode: "F10", modifiers: ["shift"] });
-}
+const pressedForMoves = new WeakMap<WebContents, MoveKey[]>();
 
 /**
  * A movement command (docs/keyboard.md, "Moving by a key of your own"):
@@ -299,7 +270,11 @@ export function pressMoveKey(contents: WebContents, id: MoveCommandId): void {
   const key = MOVE_KEYS[id];
   const focused = contents.focusedFrame;
   if (!focused || focused === contents.mainFrame) {
-    pressPastKeymap(contents, { key, frame: null }, { keyCode: MOVE_KEY_CODES[key] });
+    const pressed = pressedForMoves.get(contents) ?? [];
+    pressed.push(key);
+    pressedForMoves.set(contents, pressed);
+    contents.sendInputEvent({ type: "keyDown", keyCode: MOVE_KEY_CODES[key] });
+    contents.sendInputEvent({ type: "keyUp", keyCode: MOVE_KEY_CODES[key] });
     return;
   }
   const frame = focusedFrameName(contents);
@@ -440,7 +415,7 @@ export function followWindowCommands(
   });
   win.on("blur", () => {
     stop();
-    pressedByWindow.delete(contents);
+    pressedForMoves.delete(contents);
   });
   contents.on("did-start-navigation", (details) => {
     // The window page's new document replaces every frame, so no witness can
@@ -583,11 +558,10 @@ export function followWindowCommands(
 
   contents.on("before-input-event", (event, input) => {
     if (input.type !== "keyDown") return;
-    // A key the window pressed itself is the page's alone.
-    const pressed = pressedByWindow.get(contents);
-    if (pressed?.[0]?.key === input.key) {
-      const { frame } = pressed.shift() as WindowPress;
-      if (frame && contents.focusedFrame !== frame) event.preventDefault();
+    // A key the window pressed for a movement command is the page's alone.
+    const pressed = pressedForMoves.get(contents);
+    if (pressed?.[0] === input.key) {
+      pressed.shift();
       return;
     }
     const press = pressOfInput(input);

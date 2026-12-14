@@ -11,8 +11,7 @@ import {
 } from "electron";
 import { hostPlatform } from "../core/platform";
 import { darwinMisspelled, darwinSpellingGuesses } from "./darwinSpelling";
-import { armMenuKey, caretWord, nearbyText, onMenuWord } from "./fieldCaret";
-import { pressMenuKey } from "./keyboard";
+import { caretWord, nearbyText, onMenuWord } from "./fieldCaret";
 
 /**
  * How long after the menu closes its pick may still arrive: macOS runs a
@@ -244,34 +243,77 @@ export function followWindowMenu(win: BrowserWindow): void {
 }
 
 /**
+ * The world Electron runs the window's preload in, apart from its page
+ * (`contextIsolation`), where the preload keeps the window's spell checker.
+ */
+const PRELOAD_WORLD = 999;
+
+/**
+ * Whether the window's own spell checker marks `word` misspelled, and its
+ * suggestions, read from the window's preload: Windows' and Linux's main
+ * process has no spell checker of its own. Not misspelled when the preload
+ * gives no answer.
+ */
+async function windowSpelling(
+  contents: WebContents,
+  word: string,
+): Promise<{ misspelled: boolean; suggestions: string[] }> {
+  try {
+    const answer: unknown = await contents.executeJavaScriptInIsolatedWorld(PRELOAD_WORLD, [
+      // i18n-exempt: a preload script, read by no person
+      { code: `globalThis[Symbol.for("infinitary.spelling")](${JSON.stringify(word)})` },
+    ]);
+    const { misspelled, suggestions } = (answer ?? {}) as Record<string, unknown>;
+    return misspelled === true && Array.isArray(suggestions)
+      ? {
+          misspelled,
+          suggestions: suggestions.filter((one): one is string => typeof one === "string"),
+        }
+      : { misspelled: false, suggestions: [] };
+  } catch {
+    return { misspelled: false, suggestions: [] };
+  }
+}
+
+/**
  * Show spelling suggestions (`spelling.suggest`, docs/keyboard.md, "Spelling
  * in a text field"): opens the window's own menu for the word the caret
- * touches in the focused text field, as a right click on that word opens it,
- * so a Mac, which has no key that opens a right click's menu, reaches a
- * misspelled word's suggestions and Add to Dictionary from the keyboard. On a
- * Mac the word is selected, as a right click on it selects it, macOS says
- * whether it is misspelled, and the menu opens at the word, with no click
- * sent to the page; spelling rows show only where the window and the field
- * let the spell checker check it, as a right click's do. Windows and Linux
- * open their own menu at the selection for Shift+F10, so the command presses
- * it in the focused field, past the window's shortcuts. With no text field
- * focused it does nothing.
+ * touches in the focused text field, in the window's page or a card's or a
+ * panel's frame, as a right click on that word opens it, so a Mac, which has
+ * no key that opens a right click's menu, and a card's or a panel's frame,
+ * which no key the window presses reaches on Windows and Linux, reach a
+ * misspelled word's suggestions and Add to Dictionary from the keyboard. The
+ * word is selected, as a right click on it selects it, the system's spell
+ * checker says whether it is misspelled (macOS's own on a Mac, the window's
+ * elsewhere), and the menu opens at the word, with no input sent to the page;
+ * spelling rows show only where the window and the field let the spell
+ * checker check it, as a right click's do. With no text field focused it
+ * does nothing.
  */
 export async function openWindowMenuAtCaret(contents: WebContents): Promise<void> {
   if (contents.isDestroyed()) return;
-  if (hostPlatform() !== "darwin") {
-    const frame = await armMenuKey(contents);
-    if (frame) pressMenuKey(contents, frame);
-    return;
-  }
   const win = BrowserWindow.fromWebContents(contents);
   if (!win) return;
   const current = menuRequest(contents);
   const read = await caretWord(contents);
   if (!read || !current()) return;
-  const checked = read.editable && read.spellcheck && contents.session.isSpellCheckerEnabled();
-  const confirmed =
-    checked && read.word && darwinMisspelled(read.word, read.nearby) ? read.word : "";
+  const checked =
+    read.editable && read.spellcheck && !!read.word && contents.session.isSpellCheckerEnabled();
+  let confirmed = "";
+  let suggestions: string[] = [];
+  if (checked && hostPlatform() === "darwin") {
+    if (darwinMisspelled(read.word, read.nearby)) {
+      confirmed = read.word;
+      suggestions = darwinSpellingGuesses(confirmed, { nearby: read.nearby });
+    }
+  } else if (checked) {
+    const spelling = await windowSpelling(contents, read.word);
+    if (!current()) return;
+    if (spelling.misspelled) {
+      confirmed = read.word;
+      suggestions = spelling.suggestions;
+    }
+  }
   showWindowMenu(
     win,
     read.frame,
@@ -285,9 +327,7 @@ export async function openWindowMenuAtCaret(contents: WebContents): Promise<void
         canSelectAll: true,
       },
       misspelledWord: confirmed,
-      dictionarySuggestions: confirmed
-        ? darwinSpellingGuesses(confirmed, { nearby: read.nearby })
-        : [],
+      dictionarySuggestions: suggestions,
     },
     current,
     { ...(read.at ?? {}), sourceType: "keyboard" },

@@ -1,10 +1,14 @@
 import { copyFileSync, mkdirSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { type ElectronApplication, expect, type Page, test } from "@playwright/test";
+import { CardStore } from "../../src/core/storage/cardStore";
+import { openDatabase } from "../../src/core/storage/db";
 import { scratchDir } from "../helpers/scratchDirs";
+import { cardBody } from "./frames";
 import { launchApp } from "./launch";
 import { mainProcessSettled } from "./mainProcess";
 import { promptInput } from "./prompt";
+import { showCard } from "./stack";
 import { MAC_ONLY_TAG } from "./tags";
 import { focusOn, pressWindowKey, runFromSearch, typeAtWindow } from "./windowKeys";
 import {
@@ -143,23 +147,47 @@ test.describe("spelling suggestions from the keyboard", { tag: MAC_ONLY_TAG }, (
 /** Chromium's own en-US Hunspell dictionary as it downloads it, with SCOWL's license beside it. */
 const DICTIONARY = join(import.meta.dirname, "../fixtures/spelling/en-US-10-1.bdic");
 
+/** A first mate card whose body holds a text field, a field in a card's own frame. */
+const CARD_TITLE = "Note the survey's start";
+
+function seedCard(userDataDir: string): void {
+  const db = openDatabase(userDataDir);
+  try {
+    new CardStore(db).upsert({
+      id: "survey-note",
+      author: "firstmate",
+      meta: "firstmate",
+      title: CARD_TITLE,
+      priority: 20,
+      status: "ready",
+      createdAt: Date.now(),
+      body: '<label>Where it starts <textarea name="start" rows="3"></textarea></label>',
+      actions: [{ id: "go", label: "Start the survey", default: true }],
+    });
+  } finally {
+    db.close();
+  }
+}
+
 /**
  * Intent: infinitary-labs/infinitary-apps#1425 on Linux, where the review asked to see the command
  * open the edit menu with spelling rows and correct a marked word by keys in the real native menu,
- * and open no menu outside a text field or once focus left the field before the press arrived.
- * Chromium checks the words with Hunspell there: it reads the dictionary from the window's
- * `Dictionaries` folder and downloads it only when it is missing, so the journey seeds the
- * dictionary and points downloads at a closed local port, and never reaches the network. The
- * native menu is picked by keys only on `DISPOSABLE_DESKTOP`.
+ * in the message box and in a card's own frame, which no key the window presses reaches, and open
+ * no menu outside a text field. Chromium checks the words with Hunspell there: it reads the
+ * dictionary from the window's `Dictionaries` folder and downloads it only when it is missing, so
+ * the journey seeds the dictionary and points downloads at a closed local port, and never reaches
+ * the network. The app runs on its own screen, where the native menu is picked by keys only on
+ * `DISPOSABLE_DESKTOP`.
  */
 test.describe("spelling suggestions from the keyboard on Linux", () => {
   test.skip(process.platform !== "linux", "Chromium's Hunspell marks the words on Linux");
 
-  test("Show spelling suggestions corrects the word at the caret, and does nothing outside a text field", async () => {
+  test("Show spelling suggestions corrects the word at the caret, in a card too, and does nothing outside a text field", async () => {
     const userDataDir = scratchDir("infinitary-spelling-");
     mkdirSync(join(userDataDir, "Dictionaries"));
     copyFileSync(DICTIONARY, join(userDataDir, "Dictionaries", "en-US-10-1.bdic"));
-    const a = await launchApp({ withMockProvider: true, userDataDir });
+    seedCard(userDataDir);
+    const a = await launchApp({ withMockProvider: true, userDataDir, ownScreen: true });
     try {
       // Chromium reads the seeded folder only where it is the window's own userData.
       const used = await a.app.evaluate(({ app }) => app.getPath("userData"));
@@ -175,6 +203,7 @@ test.describe("spelling suggestions from the keyboard on Linux", () => {
       const prompt = promptInput(a.page);
       await expect(prompt).toBeVisible();
       await mainProcessSettled(a.app);
+      const fixed = DISPOSABLE_DESKTOP ? "In parallel what " : "In parallell what ";
 
       // Data: the misspelled word of the request's own picture, typed key by key, with the caret
       // moved back inside it by the keyboard, and the real menu picked by Down and Enter. Each try
@@ -191,10 +220,31 @@ test.describe("spelling suggestions from the keyboard on Linux", () => {
           await pressWindowKey(a.app, ";", ["meta"]);
           return prompt.inputValue();
         }, UNTIL_MARKED)
-        .toBe(DISPOSABLE_DESKTOP ? "In parallel what " : "In parallell what ");
+        .toBe(fixed);
 
-      // The menu leads with the word's suggestions, and Shift+F10 opens it where the keyboard is,
-      // at the selection, not at the pointer.
+      // The same in the field of a card's own frame, typed there by the keyboard.
+      await showCard(a.page, CARD_TITLE);
+      const cardField = cardBody(a.page, CARD_TITLE).getByRole("textbox", {
+        name: "Where it starts",
+      });
+      await focusOn(cardField);
+      await cardField.pressSequentially("In parallell what ");
+      await cardField.evaluate(
+        () => new Promise<void>((done) => requestIdleCallback(() => done())),
+      );
+      await expect
+        .poll(async () => {
+          const value = await cardField.inputValue();
+          if (value !== "In parallell what " || !DISPOSABLE_DESKTOP) return value;
+          await pickNextMenuByKeys(a.app, "replace:parallel");
+          await caretBack(a.page, 2, 4);
+          await pressWindowKey(a.app, ";", ["meta"]);
+          return cardField.inputValue();
+        }, UNTIL_MARKED)
+        .toBe(fixed);
+
+      // The menu leads with the word's suggestions, and opens where the keyboard is, at the word,
+      // not at the pointer.
       await watchWindowMenus(a.app);
       await prompt.fill("");
       await focusOn(prompt);
@@ -204,63 +254,36 @@ test.describe("spelling suggestions from the keyboard on Linux", () => {
       await expect
         .poll(async () => await menuByKey(a.app), UNTIL_MARKED)
         .toContainEqual({ id: "replace:parallel", enabled: true });
+      expect((await shownMenus(a.app)).at(-1)?.[0]).toEqual({
+        id: "replace:parallel",
+        enabled: true,
+      });
       expect((await shownPlacements(a.app)).at(-1)).toEqual({
         x: expect.any(Number),
         y: expect.any(Number),
         sourceType: "keyboard",
       });
 
-      // With a button holding focus and words outside a field selected, Shift+F10 opens the
-      // window's menu with Copy.
+      // Outside a text field the command opens nothing: with a button holding focus and words
+      // selected, a menu would offer Copy. An empty page gives focus back to the message box, so
+      // a button holds it.
       const button = await a.page
         .getByRole("button")
         .filter({ visible: true })
         .first()
         .elementHandle();
       await a.page.evaluate((button) => {
-        (globalThis as { offField?: () => void }).offField = () => {
-          (button as HTMLElement | null)?.focus();
-          const words = [...document.querySelectorAll("body *")].find(
-            (element) =>
-              element.children.length === 0 &&
-              element.textContent?.trim() &&
-              element.checkVisibility() &&
-              !element.closest("textarea, input, [contenteditable], button"),
-          );
-          if (!words) throw new Error("no words on the page to select");
-          getSelection()?.selectAllChildren(words);
-        };
+        (button as HTMLElement | null)?.focus();
+        const words = [...document.querySelectorAll("body *")].find(
+          (element) =>
+            element.children.length === 0 &&
+            element.textContent?.trim() &&
+            element.checkVisibility() &&
+            !element.closest("textarea, input, [contenteditable], button"),
+        );
+        if (!words) throw new Error("no words on the page to select");
+        getSelection()?.selectAllChildren(words);
       }, button);
-
-      // Focus that leaves the field before the press arrives opens no menu: here the page moves
-      // it off the field as the press reaches it, before the press's own default opens the menu.
-      await caretBack(a.page, 2, 4);
-      await a.page.evaluate(() => {
-        const away = (event: KeyboardEvent) => {
-          if (event.key !== "F10") return;
-          removeEventListener("keydown", away, true);
-          (globalThis as { offField?: () => void }).offField?.();
-        };
-        addEventListener("keydown", away, true);
-      });
-      const beforeMove = (await shownMenus(a.app)).length;
-      await pressWindowKey(a.app, ";", ["meta"]);
-      await expect
-        .poll(() => a.page.evaluate(() => document.activeElement?.tagName))
-        .toBe("BUTTON");
-      await mainProcessSettled(a.app);
-      await typingChecked(a.page);
-      await mainProcessSettled(a.app);
-      expect((await shownMenus(a.app)).length).toBe(beforeMove);
-
-      // Outside a text field the command presses nothing, so the page never sees F10. An empty
-      // page gives focus back to the message box, so a button holds it.
-      await a.page.evaluate(() => {
-        const seen: string[] = [];
-        (globalThis as { keysSeen?: string[] }).keysSeen = seen;
-        document.addEventListener("keydown", (event) => seen.push(event.key), true);
-        (globalThis as { offField?: () => void }).offField?.();
-      });
       expect(
         await a.page.evaluate(() => ({
           focused: document.activeElement?.tagName,
@@ -272,9 +295,6 @@ test.describe("spelling suggestions from the keyboard on Linux", () => {
       await mainProcessSettled(a.app);
       await typingChecked(a.page);
       await mainProcessSettled(a.app);
-      expect(
-        await a.page.evaluate(() => (globalThis as { keysSeen?: string[] }).keysSeen),
-      ).not.toContain("F10");
       expect((await shownMenus(a.app)).length).toBe(opened);
     } finally {
       await a.close();

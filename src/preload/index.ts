@@ -8,7 +8,7 @@ import {
 } from "@shared/i18n/languages";
 import { PLATFORM_ATTRIBUTE, platformFromArgv } from "@shared/platform";
 import { WINDOW_MATERIAL_ATTRIBUTE, windowMaterialFromArgv } from "@shared/windowMaterial";
-import { contextBridge, ipcRenderer, webUtils } from "electron";
+import { contextBridge, ipcRenderer, webFrame, webUtils } from "electron";
 import { createApi } from "./api";
 
 /**
@@ -44,6 +44,17 @@ function deepFreeze<T extends object>(value: T): T {
 const frozen = deepFreeze(api);
 contextBridge.exposeInMainWorld("infinitary", frozen);
 contextBridge.exposeInMainWorld("firstmate", frozen);
+
+// The window's spell checker on one word, for Show spelling suggestions on
+// Windows and Linux (docs/keyboard.md, "Spelling in a text field"): the main
+// process has no spell checker of its own there. It lives in this isolated
+// world, which the main process reaches by its id and the page never does.
+Object.defineProperty(globalThis, Symbol.for("infinitary.spelling"), {
+  value: (word: string) => ({
+    misspelled: webFrame.isWordMisspelled(word),
+    suggestions: webFrame.getWordSuggestions(word),
+  }),
+});
 
 // What the window is made of, on the document before the app's first
 // render (docs/translucent-window.md): a translucent window's body paints
