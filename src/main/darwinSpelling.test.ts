@@ -1,6 +1,6 @@
 import koffi from "koffi";
 import { beforeAll, describe, expect, it } from "vitest";
-import { darwinSpellingGuesses } from "./darwinSpelling";
+import { darwinMisspelled, darwinSpellingGuesses } from "./darwinSpelling";
 
 /**
  * Sets this test process's spelling to Automatic by Language, the system's default, with
@@ -87,5 +87,16 @@ describe.skipIf(process.platform !== "darwin")("macOS spelling guesses", () => {
     const lone = darwinSpellingGuesses("Fehlr");
     expect(lone.length).toBeGreaterThan(0);
     expect(darwinSpellingGuesses("Fehlr", { nearby })).toEqual(lone);
+  });
+
+  // Intent: the review settled that Show spelling suggestions opens the menu with no click sent
+  // to the page, so no right click tells the window the word is misspelled; macOS checks the
+  // words around it whole, as the underline did, and the spelling rows show only for a misspelling.
+  // Data: the German sentence after an English one, with one misspelled and one correct German word.
+  it("finds a word misspelled only where macOS's check of its sentence does", () => {
+    const text = "We checked it together. Danach haben wir in der Rechnung einen Fehlr gefunden.";
+    const at = (word: string) => ({ text, at: text.indexOf(word) });
+    expect(darwinMisspelled("Fehlr", at("Fehlr"))).toBe(true);
+    expect(darwinMisspelled("Rechnung", at("Rechnung"))).toBe(false);
   });
 });

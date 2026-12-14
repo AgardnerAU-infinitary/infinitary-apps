@@ -242060,7 +242060,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     },
     // Opens the window's menu for the word at the caret, as a right click on
     // it does (docs/keyboard.md, "Spelling in a text field"). The main process
-    // runs it, because only it can click in the window's page.
+    // runs it, because only it opens the window's menu and reads every frame.
     "spelling.suggest": {
       get label() {
         return commandSpellingSuggest();

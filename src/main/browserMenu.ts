@@ -7,10 +7,11 @@ import {
   type MenuItemConstructorOptions,
   type PopupOptions,
   type WebContents,
+  type WebFrameMain,
 } from "electron";
 import { hostPlatform } from "../core/platform";
-import { darwinSpellingGuesses } from "./darwinSpelling";
-import { caretWordPoint, nearbyText, onMenuWord } from "./fieldCaret";
+import { darwinMisspelled, darwinSpellingGuesses } from "./darwinSpelling";
+import { caretWord, nearbyText, onMenuWord } from "./fieldCaret";
 
 /**
  * How long after the menu closes its pick may still arrive: macOS runs a
@@ -128,6 +129,62 @@ function popEditMenu<P extends WindowPick>(
   });
 }
 
+/** Each window's newest menu request: a newer one leaves an older one's word behind. */
+const latestMenus = new WeakMap<WebContents, number>();
+
+/**
+ * Starts a menu request in `contents`, answering whether it is still current:
+ * the newest request, with focus still in the frame it started in.
+ */
+function menuRequest(contents: WebContents): () => boolean {
+  const request = (latestMenus.get(contents) ?? 0) + 1;
+  latestMenus.set(contents, request);
+  const focused = contents.focusedFrame;
+  return () =>
+    latestMenus.get(contents) === request &&
+    !contents.isDestroyed() &&
+    contents.focusedFrame === focused;
+}
+
+/**
+ * Pops the window's menu for `facts`, its spelling rows for `facts.misspelledWord`, which the
+ * field in `frame` confirmed it is on, or none when it is empty. Each pick acts only while the
+ * request is `current`; a spelling pick only while that field still holds the same occurrence.
+ */
+function showWindowMenu(
+  win: BrowserWindow,
+  frame: WebFrameMain | null,
+  facts: RightClickFacts,
+  current: () => boolean,
+  placement: Omit<PopupOptions, "window">,
+): void {
+  const contents = win.webContents;
+  const edits: Record<EditPick, () => void> = {
+    cut: () => contents.cut(),
+    copy: () => contents.copy(),
+    paste: () => contents.paste(),
+    "select-all": () => contents.selectAll(),
+  };
+  const word = facts.misspelledWord;
+  const rows = windowMenuRows(facts);
+  const run = async (pick: WindowPick) => {
+    if (typeof pick !== "object" && pick !== "add-to-dictionary") return edits[pick]();
+    if (!(await onMenuWord(frame, word))) return;
+    if (!current()) return;
+    if (typeof pick === "object") contents.replaceMisspelling(pick.replaceWith);
+    else contents.session.addWordToSpellCheckerDictionary(word);
+  };
+  if (rows.length === 0 || win.isDestroyed() || !current()) return;
+  popEditMenu(
+    win,
+    rows,
+    (pick) => {
+      if (current()) void run(pick);
+    },
+    placement,
+  );
+}
+
 /**
  * Shows the window's own menu for a right click the page left to it, which
  * Electron otherwise answers with none. A view that draws its own menu (the
@@ -142,62 +199,43 @@ function popEditMenu<P extends WindowPick>(
  */
 export function followWindowMenu(win: BrowserWindow): void {
   const contents = win.webContents;
-  const edits: Record<EditPick, () => void> = {
-    cut: () => contents.cut(),
-    copy: () => contents.copy(),
-    paste: () => contents.paste(),
-    "select-all": () => contents.selectAll(),
-  };
-  let latest = 0;
   contents.on("context-menu", (_event, params) => {
-    // Read before the first wait, so a later right click cannot take this one's place.
-    const atCaret = takeCaretClick(contents);
-    const request = ++latest;
-    const focused = contents.focusedFrame;
-    // A newer right click, or focus moved to another frame, leaves this menu's
-    // word behind: it opens and acts only while it is still the latest.
-    const current = () =>
-      request === latest && !contents.isDestroyed() && contents.focusedFrame === focused;
+    const current = menuRequest(contents);
     void (async () => {
       const word = params.misspelledWord;
-      const read = word ? await nearbyText(params.frame, word) : undefined;
+      const read = word
+        ? await nearbyText(
+            params.frame,
+            word,
+            { x: params.x, y: params.y },
+            contents.isDestroyed() ? 1 : contents.getZoomFactor(),
+          )
+        : undefined;
       if (read && !read.onWord) return;
-      // Spelling rows act on a word only once its field confirmed it is on that word, so a
-      // frame that gave no answer gets the edit rows alone.
+      // Spelling rows act on a word only once its field confirmed it is on that word, where the
+      // menu opened, so a frame that gave no answer gets the edit rows alone.
       const nearby = read?.onWord === true ? read.nearby : undefined;
       const confirmed = nearby ? word : "";
       const guesses =
         confirmed && hostPlatform() === "darwin"
           ? darwinSpellingGuesses(confirmed, { nearby })
           : [];
-      const rows = windowMenuRows({
-        selectionText: params.selectionText,
-        isEditable: params.isEditable,
-        editFlags: params.editFlags,
-        misspelledWord: confirmed,
-        dictionarySuggestions: guesses.length > 0 ? guesses : params.dictionarySuggestions,
-      });
-      const run = async (pick: WindowPick) => {
-        if (typeof pick !== "object" && pick !== "add-to-dictionary") return edits[pick]();
-        // A spelling pick acts only while the field still holds the occurrence the menu opened for.
-        if (!(await onMenuWord(params.frame, confirmed))) return;
-        if (!current()) return;
-        if (typeof pick === "object") contents.replaceMisspelling(pick.replaceWith);
-        else contents.session.addWordToSpellCheckerDictionary(confirmed);
-      };
-      if (rows.length === 0 || win.isDestroyed() || !current()) return;
-      // Shift+F10 or the menu key on Windows and Linux, and the spelling command's click at
-      // the caret, open it at the selection, not the pointer.
-      const keyboard = params.menuSourceType === "keyboard" || atCaret;
-      popEditMenu(
+      // Shift+F10 or the menu key on Windows and Linux open it at the selection, not the pointer.
+      const keyboard = params.menuSourceType === "keyboard";
+      showWindowMenu(
         win,
-        rows,
-        (pick) => {
-          if (current()) void run(pick);
+        params.frame,
+        {
+          selectionText: params.selectionText,
+          isEditable: params.isEditable,
+          editFlags: params.editFlags,
+          misspelledWord: confirmed,
+          dictionarySuggestions: guesses.length > 0 ? guesses : params.dictionarySuggestions,
         },
+        current,
         {
           ...(keyboard ? { x: params.x, y: params.y } : {}),
-          sourceType: atCaret ? "keyboard" : params.menuSourceType,
+          sourceType: params.menuSourceType,
         },
       );
     })();
@@ -205,38 +243,50 @@ export function followWindowMenu(win: BrowserWindow): void {
 }
 
 /**
- * How long after the spelling command clicks at the caret the right click's
- * menu may still arrive and open there; a page that keeps its right click
- * for itself sends none.
- */
-const CARET_CLICK_MS = 1000;
-
-/** When each window's spelling command last clicked at the caret. */
-const caretClicks = new WeakMap<WebContents, number>();
-
-function takeCaretClick(contents: WebContents): boolean {
-  const clicked = caretClicks.get(contents);
-  caretClicks.delete(contents);
-  return clicked !== undefined && performance.now() - clicked < CARET_CLICK_MS;
-}
-
-/**
  * Show spelling suggestions (`spelling.suggest`, docs/keyboard.md, "Spelling
  * in a text field"): opens the window's own menu for the word the caret
  * touches in the focused text field, as a right click on that word opens it,
  * so a Mac, which has no key that opens a right click's menu, reaches a
- * misspelled word's suggestions and Add to Dictionary from the keyboard. The
- * word is selected, as a Mac's right click on it selects it, the click lands
- * on it, and the menu opens there rather than at the pointer. With no text
+ * misspelled word's suggestions and Add to Dictionary from the keyboard. On a
+ * Mac the word is selected, as a right click on it selects it, macOS says
+ * whether it is misspelled, and the menu opens at the word, with no click
+ * sent to the page. Windows and Linux open their own menu at the selection
+ * for Shift+F10, so the command presses it in the focused field. With no text
  * field focused it does nothing.
  */
 export async function openWindowMenuAtCaret(contents: WebContents): Promise<void> {
-  const point = await caretWordPoint(contents);
-  if (!point || contents.isDestroyed()) return;
-  caretClicks.set(contents, performance.now());
-  const click = { x: point.x, y: point.y, button: "right" as const, clickCount: 1 };
-  contents.sendInputEvent({ type: "mouseDown", ...click });
-  contents.sendInputEvent({ type: "mouseUp", ...click });
+  if (contents.isDestroyed()) return;
+  if (hostPlatform() !== "darwin") {
+    contents.sendInputEvent({ type: "keyDown", keyCode: "F10", modifiers: ["shift"] });
+    contents.sendInputEvent({ type: "keyUp", keyCode: "F10", modifiers: ["shift"] });
+    return;
+  }
+  const win = BrowserWindow.fromWebContents(contents);
+  if (!win) return;
+  const current = menuRequest(contents);
+  const read = await caretWord(contents);
+  if (!read || !current()) return;
+  const confirmed = read.word && darwinMisspelled(read.word, read.nearby) ? read.word : "";
+  showWindowMenu(
+    win,
+    read.frame,
+    {
+      selectionText: read.word,
+      isEditable: true,
+      editFlags: {
+        canCut: read.editable && read.word !== "",
+        canCopy: read.word !== "",
+        canPaste: read.editable,
+        canSelectAll: true,
+      },
+      misspelledWord: confirmed,
+      dictionarySuggestions: confirmed
+        ? darwinSpellingGuesses(confirmed, { nearby: read.nearby })
+        : [],
+    },
+    current,
+    { ...(read.at ?? {}), sourceType: "keyboard" },
+  );
 }
 
 /**

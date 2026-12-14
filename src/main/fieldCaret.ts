@@ -83,36 +83,133 @@ const SELECTION_WORD = `
 const MENU_TARGET = `globalThis[Symbol.for("infinitary.spellingMenuTarget")]`;
 
 /**
- * Whether the field focused in `frame` is on `word`, and if so the words
- * around it, for macOS to tell the word's language from; undefined when the
- * frame gave no answer in time. A right click on a misspelled word selects
- * it, so a selection or caret that left the word, or focus that left the
- * field, means the person went on typing or to another field while the frame
- * answered. A field on the word is kept as the menu's target (`onMenuWord`).
+ * Defines, as a page script that follows `SELECTION_WORD`, `wordBox()`: where
+ * `value.slice(from, to)`, or the caret's own place between words, is drawn in
+ * the page's viewport, or null where it is drawn nowhere. A text field draws
+ * no box per character, so its words are laid out again in a hidden copy of
+ * the field with the same computed style, scrolled as the field is.
+ */
+const WORD_BOX = `
+  const wordBox = () => {
+    const edges = (box) => ({ left: box.left, top: box.top, width: box.width, height: box.height });
+    if (node) {
+      const range = document.createRange();
+      range.setStart(node, from);
+      range.setEnd(node, to);
+      const box = range.getBoundingClientRect();
+      return box.height > 0 ? edges(box) : null;
+    }
+    const style = getComputedStyle(field);
+    const copy = document.createElement("div");
+    for (const name of Array.from(style)) copy.style.setProperty(name, style.getPropertyValue(name));
+    const box = field.getBoundingClientRect();
+    Object.assign(copy.style, {
+      position: "fixed",
+      left: box.left + "px",
+      top: box.top + "px",
+      margin: "0",
+      visibility: "hidden",
+      pointerEvents: "none",
+      overflow: "hidden",
+      whiteSpace: field instanceof HTMLInputElement ? "pre" : "pre-wrap",
+    });
+    const word = document.createElement("span");
+    word.textContent = value.slice(from, to) || "\\u200b";
+    copy.append(value.slice(0, from), word, value.slice(to) || "\\u200b");
+    document.documentElement.append(copy);
+    copy.scrollTop = field.scrollTop;
+    copy.scrollLeft = field.scrollLeft;
+    const drawn = edges(word.getBoundingClientRect());
+    copy.remove();
+    return drawn;
+  };
+`;
+
+/**
+ * As a page script that follows `WORD_BOX`: keeps the word as the menu's
+ * target (`MENU_TARGET`) and answers it with the words around it and where it
+ * is drawn.
+ */
+const KEEP_WORD = `
+  ${MENU_TARGET} = { target: node ?? field, from, to };
+  const around = Math.max(0, from - ${NEARBY_REACH});
+  return {
+    word: value.slice(from, to),
+    text: value.slice(around, to + ${NEARBY_REACH}),
+    at: from - around,
+    box: wordBox(),
+    editable: !!node || !(field.readOnly || field.disabled),
+  };
+`;
+
+/** A box in a page's own viewport, in CSS pixels. */
+type Box = { left: number; top: number; width: number; height: number };
+
+/** A frame's answer to `KEEP_WORD`, checked for shape and size. */
+type KeptWord = { word: string; nearby: NearbyText; box: Box | null; editable: boolean };
+
+function asKeptWord(answer: unknown): KeptWord | null {
+  if (typeof answer !== "object" || answer === null) return null;
+  const { word, text, at, box, editable } = answer as Record<string, unknown>;
+  if (typeof word !== "string" || typeof text !== "string" || typeof at !== "number") return null;
+  if (text.length > word.length + 2 * NEARBY_REACH) return null;
+  return { word, nearby: { text, at }, box: asBox(box), editable: editable === true };
+}
+
+function asBox(answer: unknown): Box | null {
+  if (typeof answer !== "object" || answer === null) return null;
+  const { left, top, width, height } = answer as Record<string, unknown>;
+  const edges = [left, top, width, height];
+  if (!edges.every((edge) => typeof edge === "number" && Number.isFinite(edge))) return null;
+  return { left, top, width, height } as Box;
+}
+
+/**
+ * Whether the field focused in `frame` is on `word`, at the place a right
+ * click at `click` opened the menu for, and if so the words around it, for
+ * macOS to tell the word's language from; undefined when the frame gave no
+ * answer in time or the word it is on is not the one at `click`. A right
+ * click on a misspelled word selects it, so a selection or caret that left
+ * the word, or focus that left the field, means the person went on typing or
+ * to another field while the frame answered. `click` is where the window
+ * says the right click landed, or where Shift+F10 opened the menu, at the
+ * selection's left edge, in window points: the same typo elsewhere in the
+ * field, selected meanwhile, is drawn elsewhere and is not confirmed. A field
+ * on the word is kept as the menu's target (`onMenuWord`).
  */
 export async function nearbyText(
   frame: WebFrameMain | null,
   word: string,
+  click: Point,
+  zoom: number,
 ): Promise<{ onWord: false } | { onWord: true; nearby: NearbyText } | undefined> {
   if (!frame || frame.isDestroyed()) return undefined;
   const answer = await askFrame(
     frame,
+    // i18n-exempt: a page script, read by no person
     `(() => {
-      const read = (() => {${FOCUSED_TEXT}${SELECTION_WORD}
+      const read = (() => {${FOCUSED_TEXT}${SELECTION_WORD}${WORD_BOX}
         if (value.slice(from, to) !== ${JSON.stringify(word)}) return null;
-        ${MENU_TARGET} = { target: node ?? field, from, to };
-        const around = Math.max(0, from - ${NEARBY_REACH});
-        return { text: value.slice(around, to + ${NEARBY_REACH}), at: from - around };
+        ${KEEP_WORD}
       })();
-      return read ? { onWord: true, ...read } : { onWord: false };
+      return read ?? { onWord: false };
     })()`,
   );
-  if (typeof answer !== "object" || answer === null) return undefined;
-  const { onWord, text, at } = answer as { onWord?: unknown; text?: unknown; at?: unknown };
-  if (onWord === false) return { onWord };
-  if (onWord !== true || typeof text !== "string" || typeof at !== "number") return undefined;
-  if (text.length > word.length + 2 * NEARBY_REACH) return undefined;
-  return { onWord, nearby: { text, at } };
+  if (typeof answer === "object" && answer !== null && "onWord" in answer)
+    return (answer as { onWord: unknown }).onWord === false ? { onWord: false } : undefined;
+  const kept = asKeptWord(answer);
+  if (!kept?.box || kept.word !== word) return undefined;
+  const drawn = await inWindow(frame, kept.box);
+  if (!drawn) return undefined;
+  // One CSS pixel each way: the window reports the click in whole points.
+  const x = click.x / zoom;
+  const y = click.y / zoom;
+  const inside =
+    x >= drawn.left - 1 &&
+    x <= drawn.left + drawn.width + 1 &&
+    y >= drawn.top - 1 &&
+    y <= drawn.top + drawn.height + 1;
+  return inside ? { onWord: true, nearby: kept.nearby } : undefined;
 }
 
 /**
@@ -146,52 +243,6 @@ const asPoint = (answer: unknown): Point | null => {
 };
 
 /**
- * Selects the word the caret touches in the field focused in the frame's
- * page and answers the word's middle, or the caret's own between words, in
- * that page's viewport. Chromium leaves a caret where it is when a right
- * click lands on it, as the middle of a short word can, so the word is
- * selected first and the click lands inside the selection, which keeps it.
- * A text field draws no box per character, so its words are laid out again
- * in a hidden copy of the field with the same computed style, scrolled as
- * the field is.
- */
-const CARET_WORD_POINT = `(() => {${FOCUSED_TEXT}${SELECTION_WORD}
-  const middle = (box) => ({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
-  if (node) {
-    if (to > from) getSelection().setBaseAndExtent(node, from, node, to);
-    const range = document.createRange();
-    range.setStart(node, from);
-    range.setEnd(node, to);
-    const box = range.getBoundingClientRect();
-    return box.height > 0 ? middle(box) : null;
-  }
-  if (to > from) field.setSelectionRange(from, to);
-  const style = getComputedStyle(field);
-  const copy = document.createElement("div");
-  for (const name of Array.from(style)) copy.style.setProperty(name, style.getPropertyValue(name));
-  const box = field.getBoundingClientRect();
-  Object.assign(copy.style, {
-    position: "fixed",
-    left: box.left + "px",
-    top: box.top + "px",
-    margin: "0",
-    visibility: "hidden",
-    pointerEvents: "none",
-    overflow: "hidden",
-    whiteSpace: field instanceof HTMLInputElement ? "pre" : "pre-wrap",
-  });
-  const word = document.createElement("span");
-  word.textContent = value.slice(from, to) || "\\u200b";
-  copy.append(value.slice(0, from), word, value.slice(to) || "\\u200b");
-  document.documentElement.append(copy);
-  copy.scrollTop = field.scrollTop;
-  copy.scrollLeft = field.scrollLeft;
-  const point = middle(word.getBoundingClientRect());
-  copy.remove();
-  return point;
-})()`;
-
-/**
  * Defines, as a page script, `frameBox(name)`: where the page's one iframe
  * named `name` draws its own page, as the origin and size of its content box
  * in the page's viewport, or null unless exactly one iframe has that name;
@@ -207,7 +258,6 @@ const FRAME_BOX = `
     const left = parseFloat(style.paddingLeft);
     const top = parseFloat(style.paddingTop);
     return {
-      element,
       x: box.left + element.clientLeft + left,
       y: box.top + element.clientTop + top,
       width: element.clientWidth - left - parseFloat(style.paddingRight),
@@ -221,8 +271,8 @@ const FRAME_BOX = `
 /**
  * `point` in `frame`'s own viewport as a point in its parent's page, found
  * by the frame's name: null unless the point is inside the frame's content
- * box there. The parent places the point, so a frame's script never directs
- * a click outside its own frame.
+ * box there. The parent places the point, so a frame's script never places
+ * its word outside its own frame.
  */
 async function intoParent(frame: WebFrameMain, point: Point): Promise<Point | null> {
   if (!frame.parent || !frame.name) return null;
@@ -239,95 +289,62 @@ async function intoParent(frame: WebFrameMain, point: Point): Promise<Point | nu
 }
 
 /**
- * One frame's part of where a click at `at` in its page goes: the point in
- * `next`'s page when this page finds `next`'s iframe uncovered there and the
- * point inside its content box, true when `next` is null and this page finds
- * its focused field there, and null otherwise.
+ * `box` in `frame`'s own viewport as a box in the window's page, in CSS
+ * pixels, placed by its middle through each parent page in turn
+ * (`intoParent`): null when its middle is outside a frame's content box.
  */
-async function landsIn(
-  frame: WebFrameMain,
-  next: WebFrameMain | undefined,
-  at: Point,
-): Promise<Point | true | null> {
-  const where = JSON.stringify(at);
-  if (!next) {
-    const onField = await askFrame(
-      frame,
-      // i18n-exempt: a page script, read by no person
-      `(() => {${FOCUSED_TEXT}
-        const point = ${where};
-        const hit = document.elementFromPoint(point.x, point.y);
-        return !!hit && (hit === field || field.contains(hit));
-      })()`,
-    );
-    return onField === true ? true : null;
+async function inWindow(frame: WebFrameMain, box: Box): Promise<Box | null> {
+  let point: Point | null = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  let at: WebFrameMain | null = frame;
+  while (point && at?.parent) {
+    point = await intoParent(at, point);
+    at = at.parent;
   }
-  return asPoint(
+  if (!point) return null;
+  return { ...box, left: point.x - box.width / 2, top: point.y - box.height / 2 };
+}
+
+/**
+ * The word the caret touches in the field that holds focus anywhere in the
+ * window, a card's or a panel's frame included, selected, as a Mac's right
+ * click on it selects it, and kept as the menu's target (`onMenuWord`): with
+ * the frame, the words around it, whether the field takes edits, and the
+ * window point at the word's middle to open the menu at, or null where it is
+ * drawn outside a frame. Null with no text field focused, or with focus moved
+ * to another frame meanwhile.
+ */
+export async function caretWord(contents: WebContents): Promise<{
+  frame: WebFrameMain;
+  word: string;
+  nearby: NearbyText;
+  editable: boolean;
+  at: Point | null;
+} | null> {
+  if (contents.isDestroyed()) return null;
+  const frame = contents.focusedFrame ?? contents.mainFrame;
+  const kept = asKeptWord(
     await askFrame(
       frame,
-      `(() => {${FRAME_BOX}
-        const point = ${where};
-        const box = frameBox(${JSON.stringify(next.name)});
-        if (!box || document.elementFromPoint(point.x, point.y) !== box.element) return null;
-        const inner = { x: point.x - box.x, y: point.y - box.y };
-        return inBox(inner, box) ? inner : null;
+      // i18n-exempt: a page script, read by no person
+      `(() => {${FOCUSED_TEXT}${SELECTION_WORD}${WORD_BOX}
+        if (to > from) {
+          if (node) getSelection().setBaseAndExtent(node, from, node, to);
+          else field.setSelectionRange(from, to);
+        }
+        ${KEEP_WORD}
       })()`,
     ),
   );
-}
-
-/**
- * Whether a click at `point` in the window's page reaches the focused field
- * through `frames`, the window's page first and the focused frame last
- * (`landsIn`). Each frame learns its point only from its parent's answer, so
- * the frames answer one after another, and a scroll or resize meanwhile can
- * move a frame already passed; every frame is then asked again at once with
- * the same points, and each must give the same answer.
- */
-async function landsOnField(frames: WebFrameMain[], point: Point): Promise<boolean> {
-  const points = [point];
-  for (const [index, frame] of frames.entries()) {
-    const answer = await landsIn(frame, frames[index + 1], points[index] as Point);
-    if (answer === null) return false;
-    if (answer !== true) points.push(answer);
-  }
-  const again = await Promise.all(
-    frames.map((frame, index) => landsIn(frame, frames[index + 1], points[index] as Point)),
-  );
-  return again.every((answer, index) =>
-    answer === true
-      ? index === frames.length - 1
-      : answer !== null && JSON.stringify(answer) === JSON.stringify(points[index + 1]),
-  );
-}
-
-/**
- * The window point, in the coordinates `sendInputEvent` takes, of the word
- * the caret touches in the field that holds focus anywhere in the window, a
- * card's or a panel's frame included; null with no text field focused, with
- * a click at that point not landing on the field (`landsOnField`), or with
- * focus moved to another frame meanwhile.
- */
-export async function caretWordPoint(contents: WebContents): Promise<Point | null> {
-  if (contents.isDestroyed()) return null;
-  const focused = contents.focusedFrame ?? contents.mainFrame;
-  const frames = [focused];
-  let frame: WebFrameMain | null = focused;
-  let point = asPoint(await askFrame(focused, CARET_WORD_POINT));
-  while (point && frame && frame !== contents.mainFrame) {
-    point = await intoParent(frame, point);
-    frame = frame.parent;
-    if (frame) frames.unshift(frame);
-  }
-  if (!point || contents.isDestroyed()) return null;
-  // The page lays out in CSS pixels, which the window's size setting zooms, and
-  // `sendInputEvent` takes whole window points, which can land beside a point a
-  // page found: the checks run at the point sent.
+  if (!kept) return null;
+  const drawn = kept.box && (await inWindow(frame, kept.box));
+  if (contents.isDestroyed() || (contents.focusedFrame ?? contents.mainFrame) !== frame)
+    return null;
+  // The page lays out in CSS pixels, which the window's size setting zooms; a menu
+  // opens at window points.
   const zoom = contents.getZoomFactor();
-  const sent = { x: Math.round(point.x * zoom), y: Math.round(point.y * zoom) };
-  if (!(await landsOnField(frames, { x: sent.x / zoom, y: sent.y / zoom }))) return null;
-  // Focus that moved while the frames answered leaves the point on another field.
-  if (contents.isDestroyed() || contents.getZoomFactor() !== zoom) return null;
-  if ((contents.focusedFrame ?? contents.mainFrame) !== focused) return null;
-  return sent;
+  const at = drawn && {
+    x: Math.round((drawn.left + drawn.width / 2) * zoom),
+    y: Math.round((drawn.top + drawn.height / 2) * zoom),
+  };
+  return { frame, word: kept.word, nearby: kept.nearby, editable: kept.editable, at };
 }

@@ -38,7 +38,7 @@ export function darwinSpellingGuesses(
     nearby.text.slice(nearby.at, nearby.at + word.length) === word;
   try {
     binding ??= bindSpellChecker();
-    const guess = binding;
+    const { guess } = binding;
     return (
       (fits ? guess(word, nearby, language) : null) ??
       guess(word, { text: word, at: 0 }, language) ??
@@ -49,11 +49,36 @@ export function darwinSpellingGuesses(
   }
 }
 
+/**
+ * Whether macOS finds `word`, at `nearby.at` in `nearby.text`, misspelled when it checks
+ * those words whole, as Chromium's check of a field's text that underlines it does; null
+ * off macOS, where AppKit cannot load or cannot copy the text whole. The keyboard's
+ * spelling menu asks it, since no right click told the window the word is misspelled.
+ */
+export function darwinMisspelled(word: string, nearby: NearbyText): boolean | null {
+  if (hostPlatform() !== "darwin" || !word) return null;
+  if (
+    !Number.isSafeInteger(nearby.at) ||
+    nearby.at < 0 ||
+    nearby.text.slice(nearby.at, nearby.at + word.length) !== word
+  )
+    return null;
+  try {
+    binding ??= bindSpellChecker();
+    return binding.misspelled(word, nearby);
+  } catch {
+    return null;
+  }
+}
+
 /** `NSTextCheckingTypeSpelling`. */
 const SPELLING_CHECK = 2;
 
-/** The guesses, or null where AppKit's copy of `around.text` is not the same text. */
-type Binding = (word: string, around: NearbyText, language?: string) => string[] | null;
+/** Each answers null where AppKit's copy of `around.text` is not the same text. */
+type Binding = {
+  guess: (word: string, around: NearbyText, language?: string) => string[] | null;
+  misspelled: (word: string, around: NearbyText) => boolean | null;
+};
 
 /** One binding per process: koffi declares each signature and struct once. */
 let binding: Binding | undefined;
@@ -69,6 +94,8 @@ function bindSpellChecker(): Binding {
   const sendCString = objc.func("objc_msgSend", "void *", ["void *", "void *", "str"]);
   const sendIndex = objc.func("objc_msgSend", "void *", ["void *", "void *", "ulong"]);
   const utf8 = objc.func("objc_msgSend", "str", ["void *", "void *"]);
+  // A 16-byte struct comes back in registers on both arm64 and x86-64, so no _stret form.
+  const sendRange = objc.func("objc_msgSend", range, ["void *", "void *"]);
   // checkString:range:types:options:inSpellDocumentWithTag:orthography:wordCount:
   const sendCheck = objc.func("objc_msgSend", "void *", [
     "void *",
@@ -107,13 +134,10 @@ function bindSpellChecker(): Binding {
   const nsString = (value: string) =>
     sendCString(send(NSString, selector("alloc")), selector("initWithUTF8String:"), value);
 
-  /**
-   * The language macOS reads the word in among the words around it. It needs
-   * the orthography a check of those words finds, and names none without one.
-   */
-  const languageAround = (text: unknown, wordRange: { location: number; length: number }) => {
+  /** A check of all of `text`: the misspellings it finds and the orthography it reads. */
+  const checkWhole = (text: unknown) => {
     const orthography: unknown[] = [null];
-    sendCheck(
+    const found = sendCheck(
       checker,
       selector("checkString:range:types:options:inSpellDocumentWithTag:orthography:wordCount:"),
       text,
@@ -124,47 +148,88 @@ function bindSpellChecker(): Binding {
       orthography,
       [0],
     );
-    if (orthography[0] == null) return null;
+    return { found, orthography: orthography[0] };
+  };
+
+  /**
+   * The language macOS reads the word in among the words around it. It needs
+   * the orthography a check of those words finds, and names none without one.
+   */
+  const languageAround = (text: unknown, wordRange: { location: number; length: number }) => {
+    const { orthography } = checkWhole(text);
+    if (orthography == null) return null;
     return sendLanguage(
       checker,
       selector("languageForWordRange:inString:orthography:"),
       wordRange,
       text,
-      orthography[0],
+      orthography,
     );
   };
 
-  return (word, around, language) => {
+  /**
+   * `around.text` as an NSString handed to `use`, released after; null where it
+   * cannot be made or lost units. The C string AppKit reads ends at a NUL and
+   * loses an unpaired surrogate, so a range is only sent where its NSString
+   * kept every unit; NSString counts UTF-16 units, as a JavaScript string's
+   * length and offsets do.
+   */
+  const withText = <T>(around: NearbyText, use: (text: unknown) => T): T | null => {
     const text = nsString(around.text);
     if (text == null) return null;
-    const named = language ? nsString(language) : null;
     try {
-      // The C string AppKit reads ends at a NUL and loses an unpaired
-      // surrogate, so a range is only sent where its NSString kept every unit.
       if (Number(sendLong(text, selector("length"))) !== around.text.length) return null;
-      // NSString counts UTF-16 units, as a JavaScript string's length and offsets do.
-      const wordRange = { location: around.at, length: word.length };
-      const read =
-        named ?? (around.text.length > word.length ? languageAround(text, wordRange) : null);
-      const guesses = sendGuesses(
-        checker,
-        selector("guessesForWordRange:inString:language:inSpellDocumentWithTag:"),
-        wordRange,
-        text,
-        read ?? send(checker, selector("language")),
-        0,
-      );
-      if (guesses == null) return [];
-      const count = Number(sendLong(guesses, selector("count")));
-      const found: string[] = [];
-      for (let at = 0; at < count; at++)
-        found.push(
-          String(utf8(sendIndex(guesses, selector("objectAtIndex:"), at), selector("UTF8String"))),
-        );
-      return found;
+      return use(text);
     } finally {
       send(text, selector("release"));
+    }
+  };
+
+  const misspelled: Binding["misspelled"] = (word, around) =>
+    withText(around, (text) => {
+      const { found } = checkWhole(text);
+      if (found == null) return false;
+      const count = Number(sendLong(found, selector("count")));
+      for (let at = 0; at < count; at++) {
+        const { location, length } = sendRange(
+          sendIndex(found, selector("objectAtIndex:"), at),
+          selector("range"),
+        ) as { location: number | bigint; length: number | bigint };
+        if (Number(location) === around.at && Number(length) === word.length) return true;
+      }
+      return false;
+    });
+
+  const guess: Binding["guess"] = (word, around, language) => {
+    const named = language ? nsString(language) : null;
+    try {
+      return withText(around, (text) => {
+        const wordRange = { location: around.at, length: word.length };
+        const read =
+          named ?? (around.text.length > word.length ? languageAround(text, wordRange) : null);
+        const guesses = sendGuesses(
+          checker,
+          selector("guessesForWordRange:inString:language:inSpellDocumentWithTag:"),
+          wordRange,
+          text,
+          read ?? send(checker, selector("language")),
+          0,
+        );
+        if (guesses == null) return [];
+        const count = Number(sendLong(guesses, selector("count")));
+        const found: string[] = [];
+        for (let at = 0; at < count; at++)
+          found.push(
+            String(
+              utf8(sendIndex(guesses, selector("objectAtIndex:"), at), selector("UTF8String")),
+            ),
+          );
+        return found;
+      });
+    } finally {
       if (named != null) send(named, selector("release"));
     }
   };
+
+  return { guess, misspelled };
 }

@@ -123,8 +123,8 @@ export type MoveKey = (typeof MOVE_KEYS)[MoveCommandId];
 export const MOVE_KEY_NAMES = Object.values(MOVE_KEYS) as MoveKey[];
 
 /**
- * Show spelling suggestions, which clicks on the word at the caret
- * (docs/keyboard.md, "Spelling in a text field").
+ * Show spelling suggestions, which opens the window's menu at the word at
+ * the caret (docs/keyboard.md, "Spelling in a text field").
  */
 export type SpellingCommandId = "spelling.suggest";
 
