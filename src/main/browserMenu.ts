@@ -219,9 +219,12 @@ export function followWindowMenu(win: BrowserWindow): void {
       if (read && !read.onWord) return;
       // Spelling rows act on a word only once its field confirmed it is on that word, where the
       // menu opened, and is still there after its frame was placed in the window, so a frame that
-      // gave no answer gets the edit rows alone, and a field that moved on meanwhile no menu.
-      const still = read?.onWord ? await onMenuTarget(params.frame, word) : undefined;
+      // gave no answer gets the edit rows alone, and a field that moved on meanwhile no menu. Focus
+      // may have moved to another field of the frame while it gave no answer, and the window's
+      // edits act on whichever field holds focus, so Cut and Paste stay greyed out then.
+      const still = word ? await onMenuTarget(params.frame, word) : undefined;
       if (still === "moved") return;
+      const answered = !word || !!still;
       const nearby = read?.onWord && still?.on === "word" ? read.nearby : undefined;
       const confirmed = nearby ? word : "";
       const guesses =
@@ -236,13 +239,11 @@ export function followWindowMenu(win: BrowserWindow): void {
         {
           selectionText: params.selectionText,
           isEditable: params.isEditable,
-          editFlags: still
-            ? {
-                ...params.editFlags,
-                canCut: params.editFlags.canCut && still.editable,
-                canPaste: params.editFlags.canPaste && still.editable,
-              }
-            : params.editFlags,
+          editFlags: {
+            ...params.editFlags,
+            canCut: params.editFlags.canCut && answered && still?.editable !== false,
+            canPaste: params.editFlags.canPaste && answered && still?.editable !== false,
+          },
           misspelledWord: confirmed,
           dictionarySuggestions: guesses.length > 0 ? guesses : params.dictionarySuggestions,
         },

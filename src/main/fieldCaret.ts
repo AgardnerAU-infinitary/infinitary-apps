@@ -214,21 +214,34 @@ const IS_SELECTED = `
  * the selection as the menu's target (`MENU_TARGET`) and answers it with the
  * words around it and where it is drawn, or an empty word and no words around
  * it where the selection is not one word. Also whether the field is
- * `ELIGIBLE`. In an editable element the words around it run on from the
- * word's own text node through the text nodes of its line, such as a bold
- * word's neighbours, up to `NEARBY_REACH` characters each way, and stop at a
- * line break, at the nearest element laid out as a block, and at text that is
- * hidden or takes no edits, so they are the visible words of the word's own
- * line, read no further than they are used.
+ * `ELIGIBLE`. The words around it run up to `NEARBY_REACH` characters each
+ * way and stop where the field draws a new line: a newline in its text, and
+ * in an editable element a line break or an element laid out as a block. In
+ * an editable element they run on from the word's own text node through the
+ * text nodes of its line, such as a bold word's neighbours, and stop at text
+ * that is hidden or takes no edits, so they are the visible words of the
+ * word's own line, read no further than they are used.
  */
 const KEEP_WORD = `${ELIGIBLE}
   ${MENU_TARGET} = { field, target: node ?? field, last: endNode ?? field, from, to, start, end };
-  let before = value.slice(Math.max(0, from - ${NEARBY_REACH}), from);
-  let after = value.slice(to, to + ${NEARBY_REACH});
+  const inline = (element) => getComputedStyle(element).display.startsWith("inline");
+  const lineOf = (element) => {
+    while (element && element !== field && inline(element)) element = element.parentElement;
+    return element;
+  };
+  // A field's own value always draws its newlines; an element's text draws them unless its
+  // white space collapses them into spaces.
+  const clip = (piece, forward, holder) => {
+    const drawn = !holder || getComputedStyle(holder).whiteSpaceCollapse !== "collapse";
+    const at = drawn ? (forward ? piece.indexOf("\\n") : piece.lastIndexOf("\\n")) : -1;
+    if (at < 0) return [piece, false];
+    return [forward ? piece.slice(0, at) : piece.slice(at + 1), true];
+  };
+  const holder = node ? node.parentElement : null;
+  let [before, endsBefore] = clip(value.slice(Math.max(0, from - ${NEARBY_REACH}), from), false, holder);
+  let [after, endsAfter] = clip(value.slice(to, to + ${NEARBY_REACH}), true, holder);
   if (node && oneWord) {
-    let line = node.parentElement;
-    while (line && line !== field && getComputedStyle(line).display.startsWith("inline"))
-      line = line.parentElement;
+    const line = lineOf(holder);
     const along = (forward, text) => {
       const walker = document.createTreeWalker(line, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
       walker.currentNode = node;
@@ -236,19 +249,26 @@ const KEEP_WORD = `${ELIGIBLE}
         const next = forward ? walker.nextNode() : walker.previousNode();
         if (!next || next === line) break;
         if (next.nodeType === Node.ELEMENT_NODE) {
-          if (next.tagName === "BR") break;
+          if (next.tagName === "BR" || !inline(next)) break;
           continue;
         }
-        const holder = next.parentElement;
-        if (!holder?.isContentEditable || !holder.checkVisibility({ visibilityProperty: true }))
+        // Walking back meets a block's text before the block itself.
+        const parent = next.parentElement;
+        if (
+          !parent?.isContentEditable ||
+          !parent.checkVisibility({ visibilityProperty: true }) ||
+          lineOf(parent) !== line
+        )
           break;
         const room = ${NEARBY_REACH} - text.length;
-        text = forward ? text + next.data.slice(0, room) : next.data.slice(-room) + text;
+        const [piece, ends] = clip(forward ? next.data.slice(0, room) : next.data.slice(-room), forward, parent);
+        text = forward ? text + piece : piece + text;
+        if (ends) break;
       }
       return text;
     };
-    before = along(false, before);
-    after = along(true, after);
+    if (!endsBefore) before = along(false, before);
+    if (!endsAfter) after = along(true, after);
   }
   return {
     word: oneWord ? value.slice(from, to) : "",
