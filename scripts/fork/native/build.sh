@@ -13,7 +13,8 @@ mkdir -p "$HOME"
 export ELECTRON_BUILDER_CACHE=/cache/eb
 pnpm install --frozen-lockfile
 INFINITARY_RELEASE_VERSION="$1" pnpm build
-node scripts/build-tailscale.ts --target=linux-x64
+# Sources that predate the bundled Tailscale have no such step.
+[ -f scripts/build-tailscale.ts ] && node scripts/build-tailscale.ts --target=linux-x64
 rm -rf dist
 pnpm exec electron-builder --linux deb rpm --x64 --config electron-builder.linux.yml --publish never -c.extraMetadata.version="$1"
 cp dist/infinitary-"$1"-linux-*.deb dist/infinitary-"$1"-linux-*.rpm /out/
