@@ -149,4 +149,48 @@ test("a settled crew ring reads style and layout about once a second, in a resti
     parent.style.removeProperty("transition");
     parent.style.removeProperty("translate");
   }
+
+  // Section: a rail docks beside the scene, which glides the room it draws in
+  // through the stage's own `--crew-room-left` transition, not a box of ours.
+  const left = () =>
+    Number.parseFloat(document.documentElement.style.getPropertyValue("--crew-outline-left"));
+  const roomLeft = () =>
+    Number.parseFloat(getComputedStyle(scene).getPropertyValue("--crew-room-left"));
+  const leftBefore = left();
+  const railRead = await untilRead(scene);
+  const root = document.documentElement;
+  root.style.setProperty("--rail-docked-left", "240px");
+  try {
+    await expect
+      .poll(
+        () =>
+          scene
+            .getAnimations()
+            .some((a) => (a as CSSTransition).transitionProperty === "--crew-room-left"),
+        {
+          timeout: 4000,
+        },
+      )
+      .toBe(true);
+    const slide = scene
+      .getAnimations()
+      .find((a) => (a as CSSTransition).transitionProperty === "--crew-room-left") as Animation;
+    slide.pause();
+    slide.currentTime = Number(slide.effect?.getComputedTiming().duration ?? 0) * 0.15;
+    for (let i = 0; i < 4; i++) await new Promise((done) => requestAnimationFrame(done));
+    expect(
+      performance.now() - railRead,
+      "ms from the last read to the half way check",
+    ).toBeLessThan(900);
+    const mid = roomLeft();
+    expect(mid, "the room half way through the rail's glide").toBeGreaterThan(20);
+    expect(mid, "the room half way through the rail's glide").toBeLessThan(200);
+    expect(left() - leftBefore, "the outline follows the room half way").toBeCloseTo(mid, 0);
+    slide.finish();
+    await expect.poll(() => scene.getAnimations().length, { timeout: 8000 }).toBe(0);
+    for (let i = 0; i < 4; i++) await new Promise((done) => requestAnimationFrame(done));
+    expect(left() - leftBefore, "the outline at the end of the rail's glide").toBeCloseTo(240, 0);
+  } finally {
+    root.style.removeProperty("--rail-docked-left");
+  }
 }, 90_000);

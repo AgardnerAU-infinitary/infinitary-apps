@@ -55,22 +55,24 @@ const FRAME_SLACK_MS = 2;
 export const FRAME_HOLD_MS = 250;
 
 /**
- * A refresh that comes later than this after the one before it is a stall (a
- * hidden window, a long task), not a skip the pace chose.
+ * Of the time between two refreshes, a paint takes at most this much as the
+ * pace's own: the rest is a stall (a hidden window, a long task), which no
+ * painter catches up.
  */
 export const STALL_MS = 50;
 
-/** The real time the loop's last paint covered with refreshes it chose to skip; 0 if none or a stall came between. */
+/** The real time since the last paint that the frame being drawn may step: each gap between refreshes since, at most `STALL_MS`. */
 let skippedMs = 0;
 
 /**
  * How far a painter may step on the frame being drawn: the default step
- * (`MAX_STEP_SECONDS`, which a stall and every unpaced caller keep), or the
- * whole gap when it is made only of refreshes the pace skipped, so a skipped
- * refresh costs the scene no speed. Read inside a paced loop's frame callback.
+ * (`MAX_STEP_SECONDS`, which a stall and every unpaced caller keep), or more
+ * when refreshes the pace skipped came before it, so a skipped refresh costs
+ * the scene no speed. Two 28 ms refreshes give 56 ms; a skipped 28 ms one
+ * then a callback 56 ms late give 28 + 50. Read inside a paced loop's frame callback.
  */
 export function pacedStepSeconds(stepSeconds: number): number {
-  return Math.max(stepSeconds, Math.min(skippedMs, 2 * REST_FRAME_MS) / 1000);
+  return Math.max(stepSeconds, skippedMs / 1000);
 }
 
 const paceHolds = new Map<string, number>();
@@ -137,13 +139,12 @@ export function useAnimationLoop(
     let raf = 0;
     /** When the next frame is due, null after a start. */
     let due: number | null = null;
-    /** The last refresh's time, and the last paint's, while each refresh since came within `STALL_MS` of the one before. */
     let lastRefresh: number | null = null;
-    let lastPaint: number | null = null;
-    let unbroken = true;
+    /** What the refreshes since the last paint add to the next paint's step. */
+    let sinceMs = 0;
 
     const tick = (now: number) => {
-      if (lastRefresh === null || now - lastRefresh > STALL_MS) unbroken = false;
+      if (lastRefresh !== null) sinceMs += Math.min(now - lastRefresh, STALL_MS);
       lastRefresh = now;
       if (paced && due !== null && now < due - FRAME_SLACK_MS) {
         raf = requestAnimationFrame(tick);
@@ -156,9 +157,8 @@ export function useAnimationLoop(
       }
       const resumed = state.stood;
       state.stood = false;
-      skippedMs = paced && unbroken && lastPaint !== null ? now - lastPaint : 0;
-      lastPaint = now;
-      unbroken = true;
+      skippedMs = paced ? sinceMs : 0;
+      sinceMs = 0;
       frameRef.current(now, true, resumed);
       skippedMs = 0;
       if (state.running && !prefersReducedMotion()) {
@@ -171,8 +171,7 @@ export function useAnimationLoop(
       state.running = true;
       due = null;
       lastRefresh = null;
-      lastPaint = null;
-      unbroken = false;
+      sinceMs = 0;
       raf = requestAnimationFrame(tick);
     };
 

@@ -57,6 +57,13 @@ function display(hz: number) {
         cb?.(time);
       }
     },
+    /** One frame `ms` after the last time the display ran. */
+    frame(ms: number) {
+      time += ms;
+      const cb = queued;
+      queued = null;
+      cb?.(time);
+    },
     /** A stall: the display runs no frame for `ms`. */
     stall(ms: number) {
       time += ms;
@@ -181,14 +188,35 @@ describe("the step a paced frame may take", () => {
     }
   });
 
-  it("keeps 50 ms for one callback delivered 56 ms after the last one", () => {
+  // The deadline after a paint at t is t + 33.3 ms, so a refresh 28 ms later
+  // is skipped and the paint comes at the next one.
+  it("takes a skipped 28 ms refresh and a callback 56 ms late as 28 ms plus the 50 ms cap", () => {
     const screen = display(60);
     const loop = mount(true);
     try {
-      screen.run(500);
+      screen.frame(16);
       steps.length = 0;
-      screen.stall(56 - 1000 / 60);
-      screen.run(1);
+      screen.frame(28);
+      screen.frame(56);
+      expect(steps).toHaveLength(1);
+      expect(steps[0]).toBeCloseTo(0.078, 9);
+    } finally {
+      loop.unmount();
+    }
+  });
+
+  it("takes two skipped 28 ms refreshes whole and one callback 56 ms after a paint as 50 ms", () => {
+    const screen = display(60);
+    const loop = mount(true);
+    try {
+      screen.frame(16);
+      steps.length = 0;
+      screen.frame(28);
+      screen.frame(28);
+      expect(steps).toHaveLength(1);
+      expect(steps[0]).toBeCloseTo(0.056, 9);
+      steps.length = 0;
+      screen.frame(56);
       expect(steps).toEqual([MAX_STEP_SECONDS]);
     } finally {
       loop.unmount();
@@ -199,10 +227,9 @@ describe("the step a paced frame may take", () => {
     const screen = display(60);
     const loop = mount(true);
     try {
-      screen.run(500);
+      screen.frame(16);
       steps.length = 0;
-      screen.stall(2000);
-      screen.run(1);
+      screen.frame(2000);
       expect(steps).toEqual([MAX_STEP_SECONDS]);
     } finally {
       loop.unmount();

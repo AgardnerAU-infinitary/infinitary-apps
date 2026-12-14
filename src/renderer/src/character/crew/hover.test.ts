@@ -8,6 +8,7 @@ import {
   crewHitRadius,
   inCrewZone,
   type LabelPose,
+  labelKey,
   placeCrewSummary,
   placeKeySummary,
   placeRowSummary,
@@ -614,5 +615,37 @@ describe("clearLabel", () => {
     clearLabel(l, "b", true, pose(0, 0, 24, 0.5, true), into, measure);
     clearLabel(l, "b", false, undefined, into, measure);
     expect(reads).toBe(4);
+  });
+});
+
+describe("labelKey", () => {
+  const name = (hidden: boolean) => {
+    const element = document.createElement("button");
+    element.hidden = hidden;
+    return element;
+  };
+  const pose = (glyph: boolean, width: number): LabelPose => ({
+    x: 0,
+    y: 0,
+    width,
+    height: glyph ? width : 0,
+    glyph,
+    scale: 1,
+  });
+
+  // A paused crewmate's button turning from glyph to text, or being hidden,
+  // moves nothing the placement key otherwise holds.
+  it("differs when the shown name changes kind, width or visibility, and not when it only moves", () => {
+    const element = name(false);
+    const poses = new WeakMap<HTMLElement, LabelPose>([[element, pose(true, 24)]]);
+    const glyph = labelKey(element, poses);
+    poses.set(element, pose(false, 24));
+    expect(labelKey(element, poses)).not.toBe(glyph);
+    poses.set(element, pose(true, 40));
+    expect(labelKey(element, poses)).not.toBe(glyph);
+    poses.set(element, { ...pose(true, 24), x: 90, y: 90 });
+    expect(labelKey(element, poses)).toBe(glyph);
+    element.hidden = true;
+    expect(labelKey(element, poses)).not.toBe(glyph);
   });
 });

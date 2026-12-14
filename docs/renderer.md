@@ -344,8 +344,9 @@ Both rates are targets the display's refreshes limit: a 36 Hz display still aver
 A frame that comes late draws once and starts the schedule again.
 Three things hold it, the captain's pick on INA-167's plan: the pointer over the crew zone (`CrewOrbit`, even resting there, measured from where the stage is painted now), a playing fidget (the first mate's, and the crew's warp, supernova or meteor sky), and motion of the crew itself (a spark in flight, or the scene gliding), each renewed every frame for 250 ms.
 The stage clock reads the real frame time (`stageClock.ts`), so a skipped frame changes no speed: orbits, spins and fidgets keep their rates, and a painter's step stays capped at `MAX_STEP_SECONDS` (50 ms), so a stall and the unpaced card stage are not caught up.
-A paced loop passes only a gap made of refreshes it skipped itself (each refresh within 50 ms of the last, at most two rest frames) through `pacedStepSeconds` (`motion.ts`), which the first mate and the crew orbit take as their cap for that frame, so a refresh-limited display keeps its speed.
-One callback delivered late is a stall, not a skipped refresh.
+A paced loop adds the refreshes it skipped itself to that cap through `pacedStepSeconds` (`motion.ts`): each gap between refreshes since the last paint counts up to 50 ms.
+Two skipped 28 ms refreshes step 56 ms, a skipped 28 ms refresh then a callback 56 ms late steps 28 + 50 ms, and a lone late callback or a stall steps 50 ms.
+The first mate takes the result as its cap for the frame, and the crew orbit passes it to the home orbit, its seat springs and each computer's orbit, so a refresh-limited display keeps its speed.
 
 The crew painter (`crew/crewmate.ts`) draws a frame in few calls.
 Only the crew ring draws batched (`drawCrewmate`'s `batched` argument); the card stage draws its crewmate wire by wire with gradient glows, as it always did.

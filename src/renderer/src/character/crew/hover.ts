@@ -133,6 +133,15 @@ export function labelPose(
   };
 }
 
+/** What of the shown name, besides where it moved, changes where a summary must sit: its kind, size and whether it is drawn. */
+export function labelKey(
+  name: HTMLElement | undefined,
+  poses: WeakMap<HTMLElement, LabelPose>,
+): string {
+  const pose = name && poses.get(name);
+  return `${name?.hidden}:${pose?.glyph}:${pose?.width}:${pose?.height}`;
+}
+
 /**
  * Widens `clear` to hold the crewmate's name. Its box is read once, by
  * `measure`, per crewmate, pose kind and scale, then follows the frame's own

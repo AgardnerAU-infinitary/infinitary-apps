@@ -56,6 +56,7 @@ import {
   crewHit,
   inCrewZone,
   type LabelPose,
+  labelKey,
   labelPose,
   placeCrewSummary,
   type SummaryLayout,
@@ -1296,11 +1297,10 @@ export function CrewOrbit({
       // only when its crewmate moved, the camera or the scale changed, or the
       // page was read anew (./sceneReads.ts).
       if (shownRef.current) {
-        // The same mark placeSummary resolves: a program's ring, or the copy
-        // of a crewmate nearest the pointer on another computer.
+        // The mark placeSummary resolves: a program's ring or the nearest copy.
         const seat = markOf(marks, shownRef.current, pointerRef.current);
         const where = camera.current ?? paintedCenter.current;
-        const placed = `${shownRef.current}:${seat?.x}:${seat?.y}:${seat?.size}:${scale}:${JSON.stringify(where)}:${sceneReads.current.revision}`;
+        const placed = `${shownRef.current}:${seat?.x}:${seat?.y}:${seat?.size}:${scale}:${JSON.stringify(where)}:${sceneReads.current.revision}:${labelKey(nameRefs.current.get(shownRef.current), labelPoses.current)}`;
         if (summaryPlacedRef.current !== placed) {
           summaryPlacedRef.current = placed;
           placeSummary();
