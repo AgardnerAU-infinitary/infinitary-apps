@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash, createPrivateKey } from "node:crypto";
 import {
   existsSync,
@@ -21,12 +21,15 @@ import {
   type Failure,
   fingerprint,
   generateKey,
+  installArgsMatch,
   installVerified,
   LINUX_TARGETS,
   MAC_TARGET,
   malformed,
   OFFICIAL_BASE,
+  type ProbeAnswer,
   type ReleaseRecord,
+  readRecord,
   runUpdater,
   type SignedRecord,
   type StageInput,
@@ -83,6 +86,11 @@ beforeEach(() => {
   repo = join(root, "repo");
   mkdirSync(repo);
   git("init", "-q", "-b", "main");
+  mkdirSync(join(repo, "scripts"), { recursive: true });
+  writeFileSync(
+    join(repo, "scripts/linux-recipes.ts"),
+    `export const PACKAGE_ENDINGS = ${JSON.stringify(ENDINGS)};\n`,
+  );
   forkDefault = commit("packaging/linux/updater/infinitary-update", "old\n", "old default");
   upstream = commit("packaging/linux/updater/infinitary-update", "upstream\n", "upstream main");
   sourceOne = commit("a.txt", "one\n", "patch one");
@@ -632,21 +640,22 @@ describe("a release record the fork rejects", () => {
       endings: ENDINGS,
       artifactDir: dir,
     };
-    expect(installVerified({ verify, target: art, install }).ok).toBe(true);
+    expect(installVerified({ verify, target: art, observed: "fresh", install }).ok).toBe(true);
     const got = only(seen);
     expect(got.sha256).toBe(art.sha256);
     expect(got.kind).toBe("deb");
     expect(got.bytes).toBe(readFileSync(join(dir, art.name), "utf8"));
     expect(got.file).not.toBe(join(dir, art.name));
     // The installer must confirm: no confirmation, or a throw, is no install.
-    expect(codes(installVerified({ verify, target: art, install: () => false }))).toEqual([
-      "install-unconfirmed",
-    ]);
+    expect(
+      codes(installVerified({ verify, target: art, observed: "fresh", install: () => false })),
+    ).toEqual(["install-unconfirmed"]);
     expect(
       codes(
         installVerified({
           verify,
           target: art,
+          observed: "fresh",
           install: () => {
             throw new Error("root refused");
           },
@@ -655,7 +664,14 @@ describe("a release record the fork rejects", () => {
     ).toEqual(["install-unconfirmed"]);
     // A target the release does not require is not installed, and a stand-in release never is.
     expect(
-      codes(installVerified({ verify: { ...verify, targets: [] }, target: art, install })),
+      codes(
+        installVerified({
+          verify: { ...verify, targets: [] },
+          target: art,
+          observed: "fresh",
+          install,
+        }),
+      ),
     ).toEqual(["target-missing"]);
     const standIn = stage(sourceTwo, "0.9.0-alpha.2", 1, null);
     const standInArt = only(standIn.signed.record.artifacts);
@@ -665,12 +681,13 @@ describe("a release record the fork rejects", () => {
         installVerified({
           verify: { ...verify, signed: standIn.signed, artifactDir: standIn.dir },
           target: standInArt,
+          observed: "fresh",
           install,
         }),
       ),
     ).toContain("stand-in-artifact");
     writeFileSync(join(dir, art.name), "changed\n");
-    expect(installVerified({ verify, target: art, install }).ok).toBe(false);
+    expect(installVerified({ verify, target: art, observed: "fresh", install }).ok).toBe(false);
     expect(seen).toHaveLength(before);
   });
 
@@ -739,6 +756,156 @@ describe("a release record the fork rejects", () => {
         failures: [],
       },
     );
+  });
+
+  it("installs over the release the target reports, and only over a fresh target when none is installed", () => {
+    const one = stageRelease(realInput(sourceOne, "0.9.0-alpha.1", 1, null));
+    const two = stageRelease(realInput(sourceTwo, "0.9.0-alpha.2", 2, one.signed));
+    const art = only(
+      two.signed.record.artifacts.filter((a) => a.arch === "x64" && a.kind === "deb"),
+    );
+    const verify = {
+      signed: two.signed,
+      trustedKeys: [trusted],
+      approved,
+      forkDefaultSha: forkDefault,
+      forkBase: FORK_BASE,
+      repo,
+      previous: one.signed,
+      targets: LINUX_TARGETS,
+      endings: ENDINGS,
+      artifactDir: two.dir,
+    };
+    const calls: string[] = [];
+    const install = (file: string) => {
+      calls.push(file);
+      return true;
+    };
+    const run = (over: object, observed: { version: string } | "fresh") =>
+      installVerified({ verify: { ...verify, ...over }, target: art, observed, install });
+    expect(run({ installed: one.signed }, { version: "0.9.0-alpha.1" }).ok).toBe(true);
+    // The target reports another version than the record names, or a record is omitted: no install.
+    expect(codes(run({ installed: one.signed }, { version: "0.9.0-alpha.5" }))).toEqual([
+      "installed-mismatch",
+    ]);
+    expect(codes(run({}, { version: "0.9.0-alpha.1" }))).toEqual(["installed-mismatch"]);
+    expect(codes(run({ installed: one.signed }, "fresh"))).toEqual(["installed-mismatch"]);
+    expect(calls).toHaveLength(1);
+  });
+
+  it("refuses a parser-invalid origin and matching-digest malformed evidence without throwing", () => {
+    const one = first();
+    const bad = resign({ ...one.signed.record, downloadBase: "https://1.2.3.256/" });
+    expect(codes(check(bad))).toEqual(["malformed"]);
+    const two = stage(sourceTwo, "0.9.0-alpha.2", 2, one.signed);
+    expect(codes(check(two.signed, { previous: bad }))).toEqual(["previous-unverified"]);
+    expect(codes(check(two.signed, { previous: one.signed, installed: bad }))).toEqual([
+      "installed-unverified",
+    ]);
+    expect(() =>
+      stageRelease(
+        input(sourceOne, "0.9.0-alpha.9", 1, null, { downloadBase: "https://1.2.3.256/" }),
+      ),
+    ).toThrow(/https origin/);
+
+    const real = realInput(sourceOne, "0.9.0-alpha.1", 1, null);
+    const { signed, dir } = stageRelease({ ...real, out: join(root, "out3") });
+    const text = '{"bad":1}';
+    writeFileSync(join(dir, BUILD_EVIDENCE_FILE), text);
+    const digest = createHash("sha256").update(text).digest("hex");
+    const pinned = resign({
+      ...signed.record,
+      artifacts: signed.record.artifacts.map((a) => ({
+        ...a,
+        build: a.build && { ...a.build, evidenceDigest: digest },
+      })),
+    });
+    const verdict = check(pinned, { artifactDir: dir, allowStandIn: false });
+    expect(verdict.failures.map((f) => f.detail).every((d) => /cannot be read/.test(d))).toBe(true);
+    expect(codes(verdict)).toContain("build-unbound");
+  });
+
+  it("reads an absent, unreadable or null record as a refusal, never as an omitted one", () => {
+    const one = first();
+    const file = join(root, "installed.json");
+    expect(readRecord(join(root, "missing.json"))).toEqual({});
+    writeFileSync(file, "null");
+    expect(readRecord(file)).toEqual({});
+    writeFileSync(file, "[1");
+    expect(readRecord(file)).toEqual({});
+    writeFileSync(file, JSON.stringify(one.signed));
+    expect(readRecord(file)).toEqual(one.signed);
+  });
+
+  it("refuses through the command line a supplied checkpoint or installed record that cannot be read", () => {
+    const one = first();
+    const two = stage(sourceTwo, "0.9.0-alpha.2", 2, one.signed);
+    git("checkout", "-q", "--detach", sourceTwo);
+    const cli = (args: string[]) =>
+      spawnSync(
+        process.execPath,
+        [join(import.meta.dirname, "../scripts/fork/rehearsal.ts"), ...args],
+        { encoding: "utf8" },
+      );
+    const common = [
+      "--approved",
+      approved.map((p) => `${p.source}:${p.upstream}`).join(","),
+      "--tree",
+      repo,
+      "--trusted",
+      trusted,
+      "--fork-default",
+      forkDefault,
+      "--base",
+      FORK_BASE,
+      "--allow-stand-in",
+      "true",
+    ];
+    const prev = join(root, "one.json");
+    writeFileSync(prev, JSON.stringify(one.signed));
+    const release = ["verify", "--release", two.dir, "--previous", prev];
+    expect(cli([...release, ...common]).status).toBe(0);
+    for (const [name, text] of [
+      ["null.json", "null"],
+      ["broken.json", "{"],
+    ] as const) {
+      const bad = join(root, name);
+      writeFileSync(bad, text);
+      const withInstalled = cli([...release, "--installed", bad, ...common]);
+      expect(withInstalled.status).toBe(1);
+      expect(withInstalled.stdout).toContain("installed-unverified");
+      const withPrevious = cli(["verify", "--release", two.dir, "--previous", bad, ...common]);
+      expect(withPrevious.status).toBe(1);
+      expect(withPrevious.stdout).toContain("previous-unverified");
+    }
+    const gone = cli([
+      "verify",
+      "--release",
+      two.dir,
+      "--previous",
+      prev,
+      "--installed",
+      join(root, "gone.json"),
+      ...common,
+    ]);
+    expect(gone.status).toBe(1);
+    expect(gone.stdout).toContain("installed-unverified");
+  });
+
+  it("accepts a probe install only when the root installer got the package digest and kind", () => {
+    const sha = "a".repeat(64);
+    const ran = (over: Partial<ProbeAnswer["installs"][number]>): ProbeAnswer => ({
+      code: 0,
+      out: "",
+      opened: [],
+      proxies: [],
+      installs: [{ sha256: sha, said: sha, kind: "deb", ...over }],
+    });
+    expect(installArgsMatch(ran({}), sha, "deb")).toBe(true);
+    expect(installArgsMatch(ran({ said: "b".repeat(64) }), sha, "deb")).toBe(false);
+    expect(installArgsMatch(ran({ kind: "rpm" }), sha, "deb")).toBe(false);
+    expect(installArgsMatch(ran({ sha256: "b".repeat(64) }), sha, "deb")).toBe(false);
+    expect(installArgsMatch({ ...ran({}), installs: [] }, sha, "deb")).toBe(false);
   });
 
   it("rejects a version that is not an alpha one", () => {

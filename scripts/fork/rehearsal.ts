@@ -86,6 +86,14 @@ export const MAC_TARGET: Target = { platform: "macos", arch: "universal", kind: 
 const SHA = /^[0-9a-f]{40}$/;
 const SHA256 = /^[0-9a-f]{64}$/;
 const ORIGIN = /^https:\/\/[A-Za-z0-9.-]+(:[0-9]+)?\/$/;
+/** The host of an origin the URL parser accepts, or null: the pattern alone admits hosts such as 1.2.3.256. */
+function hostOf(origin: string): string | null {
+  try {
+    return ORIGIN.test(origin) ? new URL(origin).host : null;
+  } catch {
+    return null;
+  }
+}
 const ASSET_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 /**
@@ -259,6 +267,7 @@ export type Failure =
   | "previous-mismatch"
   | "previous-unverified"
   | "installed-unverified"
+  | "installed-mismatch"
   | "install-unconfirmed"
   | "artifact-missing"
   | "artifact-digest"
@@ -299,7 +308,7 @@ export function malformed(signed: unknown): string | null {
   if (!Number.isInteger(r.releaseId) || r.releaseId < 1) return "release id";
   if (typeof r.version !== "string") return "version";
   if (!SHA.test(String(r.sourceSha)) || !SHA.test(String(r.upstreamSha))) return "source or upstream sha";
-  if (typeof r.downloadBase !== "string" || !ORIGIN.test(r.downloadBase)) return "download base";
+  if (typeof r.downloadBase !== "string" || hostOf(r.downloadBase) === null) return "download base";
   if (!Array.isArray(r.artifacts) || r.artifacts.length === 0 || !r.artifacts.every(isArtifact)) return "artifacts";
   if (new Set(r.artifacts.map((a) => a.name)).size !== r.artifacts.length) return "duplicate artifact names";
   const p = r.previousGood;
@@ -375,7 +384,7 @@ export function verifyRelease(opts: VerifyOptions): Verdict {
   if (!gitOk(opts.repo, ["merge-base", "--is-ancestor", record.upstreamSha, record.sourceSha]))
     fail("source-not-on-upstream", "the source does not descend from the pinned upstream commit");
 
-  if (new URL(record.downloadBase).host === new URL(OFFICIAL_BASE).host)
+  if (hostOf(record.downloadBase) === hostOf(OFFICIAL_BASE))
     fail("official-base", "the release names the official download origin");
   else if (record.downloadBase !== opts.forkBase)
     fail("wrong-base", `the release names ${record.downloadBase}, not the fork origin`);
@@ -482,8 +491,8 @@ export type StageInput = {
 /** Everything staging reads is checked before anything is written or any checkout code is loaded. */
 export function assertStageRequest(input: Omit<StageInput, "endings" | "privateKeyPem">): void {
   if (!isAlphaVersion(input.version)) throw new Error(`${input.version} is not an alpha version`);
-  if (!ORIGIN.test(input.downloadBase)) throw new Error(`${input.downloadBase} is not an https origin ending in /`);
-  if (new URL(input.downloadBase).host === new URL(OFFICIAL_BASE).host)
+  if (hostOf(input.downloadBase) === null) throw new Error(`${input.downloadBase} is not an https origin ending in /`);
+  if (hostOf(input.downloadBase) === hostOf(OFFICIAL_BASE))
     throw new Error("a fork release never names the official origin");
   if (!Number.isInteger(input.releaseId) || input.releaseId < 1)
     throw new Error("the release id is not a positive whole number");
@@ -619,6 +628,11 @@ export function installVerified(o: {
   /** The whole real-release check: a release folder is required, and a stand-in or a link-only check is never accepted. */
   verify: Omit<VerifyOptions, "allowStandIn" | "linkOnly" | "artifactDir"> & { artifactDir: string };
   target: Target;
+  /**
+   * What the target computer reports it has installed: the version, or "fresh" for no install. The installer does
+   * not order versions itself, so the release record named in `verify.installed` must be that very version.
+   */
+  observed: { version: string } | "fresh";
   /** Returns true only when the root installer confirmed the install. */
   install: (file: string, sha256: string, kind: Kind) => boolean;
 }): Verdict {
@@ -626,6 +640,9 @@ export function installVerified(o: {
   const verdict = verifyRelease({ ...o.verify, allowStandIn: false, linkOnly: false });
   if (!verdict.ok) return verdict;
   const same = (t: Target) => t.platform === o.target.platform && t.arch === o.target.arch && t.kind === o.target.kind;
+  const named = o.verify.installed?.record.version;
+  if (o.observed === "fresh" ? !!o.verify.installed : named !== o.observed.version)
+    return refuse("installed-mismatch", "the installed release record is not the release the target reports");
   const art = o.verify.signed.record.artifacts.find(same);
   if (!art || !o.verify.targets.some(same)) return refuse("target-missing", `no ${o.target.arch} ${o.target.kind} artifact is required and present`);
   const scratch = mkdtempSync(join(tmpdir(), "fork-install-"));
@@ -734,6 +751,12 @@ writeFileSync(out, renderUpdater(readFileSync(tree + "/packaging/linux/updater/i
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
+}
+
+/** The one install the updater made handed the root installer the package's own digest as its published checksum, and the right kind. */
+export function installArgsMatch(a: ProbeAnswer, sha256: string, kind: string): boolean {
+  const i = a.installs[0];
+  return a.installs.length === 1 && i?.sha256 === sha256 && i.said === sha256 && i.kind === kind;
 }
 
 export type ProbeResult = {
@@ -865,6 +888,7 @@ function probeTargets(
       return a;
     };
     const upperSha = art(upper).sha256;
+    const installOk = (a: ProbeAnswer) => installArgsMatch(a, upperSha, t.kind);
     const row = (label: string, a: ProbeAnswer, base: string, code: number, installs: number, extra = true): ProbeResult => ({
       label,
       target: `${t.arch} ${t.kind}`,
@@ -875,7 +899,7 @@ function probeTargets(
       expected: `exit ${code}, ${installs} install, reads only ${base}`,
     });
     results.push(
-      row("newer fork release installs the package the fork published", answer(fromLower, 0), o.base, 0, 1, answer(fromLower, 0).installs[0]?.sha256 === upperSha && answer(fromLower, 0).opened.includes(release(o.base, upper)) && answer(fromLower, 0).opened.includes(forkSidecar)),
+      row("newer fork release installs the package the fork published", answer(fromLower, 0), o.base, 0, 1, installOk(answer(fromLower, 0)) && answer(fromLower, 0).opened.includes(release(o.base, upper)) && answer(fromLower, 0).opened.includes(forkSidecar)),
       row("a package that differs from its published digest is refused", answer(fromLower, 1), o.base, 65, 0),
       row("a release published only on the official origin is not read", answer(fromLower, 2), o.base, 6, 0),
       row("a redirect from the fork origin is a source that cannot be read", answer(fromLower, 3), o.base, 5, 0),
@@ -899,6 +923,7 @@ function flags(argv: string[]) {
   }
   return {
     get: (n: string) => map.get(n)?.[0],
+    has: (n: string) => map.has(n),
     all: (n: string) => map.get(n) ?? [],
     need(n: string) {
       const v = map.get(n)?.[0];
@@ -909,13 +934,15 @@ function flags(argv: string[]) {
 }
 
 /** A record file, or something `verify` refuses as malformed when the file cannot be read or parsed. */
-const read = (path: string): SignedRecord => {
+export const readRecord = (path: string): SignedRecord => {
   try {
-    return JSON.parse(regularText(path) ?? "null") as SignedRecord;
+    const value = JSON.parse(regularText(path) ?? "null") as unknown;
+    return value && typeof value === "object" ? (value as SignedRecord) : ({} as SignedRecord);
   } catch {
     return {} as SignedRecord;
   }
 };
+const read = readRecord;
 const pairs = (text: string): ApprovedPair[] =>
   text.split(",").map((p) => {
     const [source, upstream] = p.split(":");
@@ -945,8 +972,6 @@ async function main(argv: string[]): Promise<number> {
     const tree = f.need("tree");
     const sourceSha = f.need("source");
     const version = f.need("version");
-    const previousPath = f.get("previous");
-    const installedPath = f.get("installed");
     const request = {
       repo: f.get("repo") ?? tree,
       tree,
@@ -957,8 +982,8 @@ async function main(argv: string[]): Promise<number> {
       releaseId: Number(f.need("release-id")),
       downloadBase: f.need("base"),
       artifacts: [] as StageInput["artifacts"],
-      previous: previousPath ? read(previousPath) : null,
-      installed: installedPath ? read(installedPath) : null,
+      previous: f.has("previous") ? read(f.get("previous") ?? "") : null,
+      installed: f.has("installed") ? read(f.get("installed") ?? "") : null,
       evidenceSha256: f.get("build-evidence-sha256"),
       out: f.need("out"),
     };
@@ -1006,7 +1031,7 @@ async function main(argv: string[]): Promise<number> {
     const head = trustedTree(tree, approved);
     const releaseDir = f.need("release");
     const signed = read(join(releaseDir, "release.json"));
-    if (signed.record?.sourceSha !== head) {
+    if (!malformed(signed) && signed.record.sourceSha !== head) {
       const refusal: Verdict = {
         ok: false,
         failures: [{ code: "source-unapproved", detail: `the checkout is at ${head}, not the record's source` }],
@@ -1014,8 +1039,6 @@ async function main(argv: string[]): Promise<number> {
       console.log(JSON.stringify(refusal, null, 2));
       return 1;
     }
-    const previousPath = f.get("previous");
-    const installedPath = f.get("installed");
     const verdict = verifyRelease({
       ...common,
       repo: tree,
@@ -1023,8 +1046,8 @@ async function main(argv: string[]): Promise<number> {
       signed,
       forkBase: f.need("base"),
       artifactDir: releaseDir,
-      previous: previousPath ? read(previousPath) : null,
-      installed: installedPath ? read(installedPath) : null,
+      previous: f.has("previous") ? read(f.get("previous") ?? "") : null,
+      installed: f.has("installed") ? read(f.get("installed") ?? "") : null,
       targets: targetsOf(f.get("require")),
     });
     console.log(JSON.stringify(verdict, null, 2));
@@ -1034,7 +1057,7 @@ async function main(argv: string[]): Promise<number> {
     const side = async (dir: string, tree: string): Promise<ReleaseSide> => {
       const head = trustedTree(tree, approved);
       const signed = read(join(dir, "release.json"));
-      if (signed.record?.sourceSha !== head) throw new Error(`the checkout at ${head} is not the source of the release in ${dir}`);
+      if (!malformed(signed) && signed.record.sourceSha !== head) throw new Error(`the checkout at ${head} is not the source of the release in ${dir}`);
       return { dir, tree, signed, endings: await loadEndings(tree) };
     };
     const lower = await side(f.need("release-1"), f.need("tree-1"));
@@ -1042,9 +1065,9 @@ async function main(argv: string[]): Promise<number> {
     const results = probeUpdater({
       base: f.need("base"),
       lower,
-      lowerPrevious: f.get("previous-1") ? read(f.need("previous-1")) : null,
+      lowerPrevious: f.has("previous-1") ? read(f.get("previous-1") ?? "") : null,
       upper,
-      upperPrevious: f.get("previous-2") ? read(f.need("previous-2")) : undefined,
+      upperPrevious: f.has("previous-2") ? read(f.get("previous-2") ?? "") : undefined,
       verify: { ...common, repo: f.need("tree-2") },
       targets: targetsOf(f.get("require")),
     });

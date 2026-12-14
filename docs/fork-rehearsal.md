@@ -15,7 +15,7 @@ It does not check who published the release or which source built it.
 
 So the supervised path is this order: `verify` the signed record and the staged files first, and only then publish them to the fork origin.
 An approved install does not let the updater download the package again.
-`installVerified` runs the whole real-release `verify` (never a stand-in, never the link-only check) with the release's own staged file pair, for a target the release requires, copies the package into a private folder, hashes the copy against the recorded digest, and hands that copy, that digest and the package kind to the existing root installer.
+`installVerified` runs the whole real-release `verify` (never a stand-in, never the link-only check) with the release's own staged file pair, for a target the release requires and over the release the target reports as installed (or an explicit fresh state), since the root installer does not order versions itself, copies the package into a private folder, hashes the copy against the recorded digest, and hands that copy, that digest and the package kind to the existing root installer.
 It reports success only when the installer confirms the install; a refusal or a throw is a failure.
 A package that fails any check never reaches the installer.
 Wiring the real root installer to it is the real Linux part (below).
@@ -46,6 +46,9 @@ A failure removes what it began.
 - an artifact is not a regular file, differs in size or digest, carries another name than the release gives that package, or has a published `.sha256` line the record does not give;
 - a real package has no build evidence, in the release, with the recorded digest, naming the approved source and base and listing that package's digest and target, or an artifact only stands in for a package and the check does not allow it.
 
+A record file the command line is told to read (`--previous`, `--installed`, `--previous-1`, `--previous-2`) that is missing, unreadable, broken or `null` is a refusal, never the same as leaving the flag out.
+An origin the URL parser rejects is a malformed record, not a crash.
+
 ## Updater answers and recovery
 
 `probe` first runs `verify` on both releases and refuses to go on if either fails.
@@ -54,7 +57,7 @@ The harness copy answers only the exact package address the case names (any othe
 The updater's own download is upstream's code and is not changed here.
 The harness is patched in a scratch copy, and the probe stops if the harness no longer has a line it patches.
 The CLI refuses a checkout that is not the source of the release it is given.
-For each Ubuntu and Fedora package, x64 and arm64, it checks that the newer fork release installs the package the fork published, that a changed package stops at exit 65, that a release published only on the official origin is not read (exit 6), that a redirect is an unreadable source (exit 5), that a checksum line for another file is no package (exit 6), that an updater built for the official origin does not take the fork's release (exit 6), and that an older or the same release is never installed (exit 3).
+For each Ubuntu and Fedora package, x64 and arm64, it checks that the newer fork release installs the package the fork published, that the root installer is handed the package's own digest and kind, that a changed package stops at exit 65, that a release published only on the official origin is not read (exit 6), that a redirect is an unreadable source (exit 5), that a checksum line for another file is no package (exit 6), that an updater built for the official origin does not take the fork's release (exit 6), and that an older or the same release is never installed (exit 3).
 The updater never goes back, so a rollback is a new release: the older source is staged again under a higher release id and version, then updated to like any other.
 Its last good link names the release that was independently verified as good, never the failed one; `--installed` names the failed release it must still outrank in id and version, so the updater accepts it.
 
