@@ -75,9 +75,9 @@ import {
   FRAME_SCENE_OFFSET_CSS,
   frameScene,
   frameSceneScaleCss,
-  type SceneReach,
   sceneReach,
 } from "./sceneFrame";
+import { SceneReads } from "./sceneReads";
 import {
   CREW_STATE_WORD,
   crewStateWordPlacement,
@@ -332,39 +332,6 @@ export function sceneHeightFitCss(
   const room = `(100vh - ${CREW_FIT.reservePx}px)`;
   const height = Math.round(2 * Math.max(1, need.halfHeight));
   return `max(${CLUSTER_LAYOUT.minFit}, min(1, ${room} / ${extent}px, ${room} / ${height}px))`;
-}
-
-/** The scene's style and layout reads between frames. */
-type SceneReads = {
-  gliding: Set<string>;
-  dirty: boolean;
-  key: string;
-  at: number;
-  glide: { rails: SceneReach; reach: SceneReach };
-  parent: DOMRect | null;
-  written: string;
-};
-
-/** The longest a read of the glide and the parent's box stands with no glide, write or resize to end it. */
-const SCENE_READ_EVERY_MS = 1000;
-
-/**
- * The room and the reach as the scene's own glide has reached them
- * (./scene.css): the px each rail holding an expanded panel takes, and how
- * far the scene reaches each side. The stylesheet fits and slides the scene
- * from the same values, so the hit tests read what is drawn.
- */
-function sceneGlide(wrap: HTMLElement | null): { rails: SceneReach; reach: SceneReach } {
-  if (!wrap) return { rails: { left: 0, right: 0 }, reach: { left: 0, right: 0 } };
-  const styles = getComputedStyle(wrap);
-  const read = (name: string) => {
-    const value = Number.parseFloat(styles.getPropertyValue(name));
-    return Number.isFinite(value) ? value : 0;
-  };
-  return {
-    rails: { left: read("--crew-room-left"), right: read("--crew-room-right") },
-    reach: { left: read("--crew-reach-left"), right: read("--crew-reach-right") },
-  };
 }
 
 /** The rails' room as the stylesheet sets it, before the scene's glide. */
@@ -1061,46 +1028,9 @@ export function CrewOrbit({
     duration: null,
   });
 
-  // What the scene's stylesheet glide and its parent's box read as, kept
-  // between frames: both are style or layout reads, so a frame takes them
-  // anew only while a glide runs, when its own writes or the room changed, and
-  // at least once a second for a move nothing here hears.
-  const glideRef = useRef<SceneReads>({
-    gliding: new Set<string>(),
-    dirty: true,
-    key: "",
-    at: 0,
-    glide: { rails: { left: 0, right: 0 }, reach: { left: 0, right: 0 } },
-    parent: null,
-    written: "",
-  });
-  useEffect(() => {
-    const wrap = wrapRef.current;
-    if (!wrap) return;
-    const reads = glideRef.current;
-    const begin = (e: Event) => {
-      if (e.target !== wrap) return;
-      reads.gliding.add((e as TransitionEvent).propertyName);
-      reads.dirty = true;
-    };
-    const end = (e: Event) => {
-      if (e.target !== wrap) return;
-      reads.gliding.delete((e as TransitionEvent).propertyName);
-      reads.dirty = true;
-    };
-    wrap.addEventListener("transitionrun", begin);
-    wrap.addEventListener("transitionend", end);
-    wrap.addEventListener("transitioncancel", end);
-    const parent = wrap.parentElement;
-    const observer = parent ? new ResizeObserver(() => (reads.dirty = true)) : null;
-    if (parent) observer?.observe(parent);
-    return () => {
-      wrap.removeEventListener("transitionrun", begin);
-      wrap.removeEventListener("transitionend", end);
-      wrap.removeEventListener("transitioncancel", end);
-      observer?.disconnect();
-    };
-  }, []);
+  // The scene's glide and its parent's box, read only when they can have changed (./sceneReads.ts).
+  const sceneReads = useRef(new SceneReads());
+  useEffect(() => (wrapRef.current ? sceneReads.current.watch(wrapRef.current) : undefined), []);
 
   const step = useAnimationLoop(
     (real, paint, resumed) => {
@@ -1203,27 +1133,9 @@ export function CrewOrbit({
           frameSceneScaleCss(sceneHeightFitCss(frame.scene, extent)),
         );
       }
-      const reads = glideRef.current;
-      const readKey = `${viewportWidth}:${viewportHeight}:${roomKey}:${extent}`;
-      // The reach and the scale glide once written, so a changed write is a read.
-      const written = wrapNow
-        ? `${wrapNow.style.getPropertyValue("--crew-reach-left")}:${wrapNow.style.getPropertyValue("--crew-reach-right")}:${wrapNow.style.getPropertyValue("--crew-rest-scale")}`
-        : "";
-      if (
-        wrapNow &&
-        (reads.dirty ||
-          reads.gliding.size > 0 ||
-          reads.key !== readKey ||
-          reads.written !== written ||
-          real - reads.at > SCENE_READ_EVERY_MS)
-      ) {
-        reads.glide = sceneGlide(wrapNow);
-        reads.parent = wrapNow.parentElement?.getBoundingClientRect() ?? null;
-        reads.dirty = false;
-        reads.key = readKey;
-        reads.written = written;
-        reads.at = real;
-      }
+      const reads = sceneReads.current;
+      if (wrapNow)
+        reads.take(wrapNow, `${viewportWidth}:${viewportHeight}:${roomKey}:${extent}`, real);
       const glide = reads.glide;
       // The first reach lands before the glide is switched on (./scene.css).
       if (wrapNow && !wrapNow.hasAttribute("data-crew-reach-glides"))

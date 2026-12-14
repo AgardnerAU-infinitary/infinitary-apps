@@ -321,7 +321,8 @@ After the fade the figures' animation loops stop until the character is shown ag
 
 ## When the figures can be seen
 
-The first mate and the crew draw while they can be seen and run no frames while they cannot (the captain's answer on INF-10069's plan: "keep 60fps but when window is not visible then we should pause the work"). They draw at 30 frames a second at rest and at the display's own rate, up to 60, while something holds the full pace ("The scene's pace", below).
+The first mate and the crew draw while they can be seen and run no frames while they cannot (the captain's answer on INF-10069's plan: "keep 60fps but when window is not visible then we should pause the work").
+They draw at 30 frames a second at rest and at the display's own rate, up to 60, while something holds the full pace ("The scene's pace", below).
 Both loops run through `useAnimationLoop` (`character/motion.ts`), which stops a loop while any of three facts holds:
 
 - **The page is hidden.**
