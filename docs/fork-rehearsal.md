@@ -65,10 +65,12 @@ Its last good link names the release that was independently verified as good, ne
 
 A stand-in package binds the exact source to the bytes the updater sees; it is not installable, and `verify` refuses it unless `--allow-stand-in true`.
 The tooling above proves the verification and the updater's answers, not a package's life on a computer.
-The rehearsal does not close, and the fork rollout does not start, until both of these results are handed over with the exact release they ran against:
+The rehearsal does not close, and the fork rollout does not start, until all of these results are handed over with the exact release they ran against:
 
 - Native package results: real `.deb` and `.rpm` packages installed through `installVerified` and the existing root installer on disposable Ubuntu and Fedora targets, the official and fork builds each refusing the other's release, boot without a login, the sandboxed service restart, and recovery after a failed start.
   A signing or privileged step needs the person's separate approval.
 - Mixed-version results: an older window and worker connected to a newer home in isolated profiles, with the offered update, the reconnection or the documented refusal recorded.
+- Mac install results: the checked universal archive installed on a disposable Mac target (a scratch install location and launchd domain, never the person's own app, keychain or sign-in), then restarted, with the installed launchd worker and the window verified, and the update to the next release.
+  Only the signature check is a stand-in; real signing with the fork's own team (`packaging/release-identity.json`) is left to the rollout.
 
-The Mac archive is rehearsed with a stand-in signature check; real signing with the fork's own team (`packaging/release-identity.json`) is left to the rollout.
+
