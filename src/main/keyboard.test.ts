@@ -14,6 +14,7 @@ import {
   InstalledKeymap,
   moveCommands,
   offerWindowKey,
+  pressMenuKey,
   recordWindowKeys,
   shellCommands,
   type WindowCommandHandlers,
@@ -815,5 +816,49 @@ describe('movement commands (docs/keyboard.md, "Moving by a key of your own")', 
       ["inf:keyboard:move", { key: "ArrowDown", frame: "6d4f9a52-8c1e-4e7b-9a43-2f1d0c5b7e18" }],
       ["inf:keyboard:move", { key: "ArrowDown", frame: "0b7c2e94-3a5d-4f61-8e2a-9c4d1b6f3a70" }],
     ]);
+  });
+});
+
+/**
+ * Intent: the spelling command's Shift+F10 on Windows and Linux (docs/keyboard.md, "Spelling in a
+ * text field"), from the review of infinitary-labs/infinitary-apps#1425: the press it sends for a
+ * text field opens that field's menu and never runs a shortcut, so Show spelling suggestions set
+ * on Shift+F10 opens the menu once.
+ */
+describe("the spelling command's Shift+F10", () => {
+  function fixture() {
+    const window = windowWithKeys();
+    const recording = recordingHandlers();
+    const bindings = resolveBindings({
+      ...DEFAULT_SAVED_KEYMAP,
+      keys: { "spelling.suggest": [{ key: "F10", shift: true }] },
+    });
+    followWindowCommands(window.win, recording.handlers, {
+      bindings: () => bindings,
+      panels: () => [],
+    });
+    return { ...window, ...recording };
+  }
+  const shiftF10 = { key: "F10", code: "F10", shift: true };
+
+  it("reaches the page past the window's shortcuts, and the person's own press keeps its command", () => {
+    const { contents, type, pressed, ran } = fixture();
+    pressMenuKey(contents, contents.mainFrame);
+    expect(pressed).toEqual([
+      { type: "keyDown", keyCode: "F10", modifiers: ["shift"] },
+      { type: "keyUp", keyCode: "F10", modifiers: ["shift"] },
+    ]);
+    expect(type(shiftF10)).toBe(false);
+    expect(ran).toEqual([]);
+    expect(type(shiftF10)).toBe(true);
+    expect(ran).toEqual(["spelling.suggest"]);
+  });
+
+  it("is dropped where focus moved to another frame before it arrived", () => {
+    const { contents, type, ran, focusFrame } = fixture();
+    pressMenuKey(contents, contents.mainFrame);
+    focusFrame("6d4f9a52-8c1e-4e7b-9a43-2f1d0c5b7e18");
+    expect(type(shiftF10)).toBe(true);
+    expect(ran).toEqual([]);
   });
 });

@@ -8,6 +8,7 @@ import { promptInput } from "./prompt";
 import { MAC_ONLY_TAG } from "./tags";
 import { focusOn, pressWindowKey, runFromSearch, typeAtWindow } from "./windowKeys";
 import {
+  DISPOSABLE_DESKTOP,
   pickInMenu,
   pickNextMenuByKeys,
   type ShownRow,
@@ -144,10 +145,12 @@ const DICTIONARY = join(import.meta.dirname, "../fixtures/spelling/en-US-10-1.bd
 
 /**
  * Intent: infinitary-labs/infinitary-apps#1425 on Linux, where the review asked to see the command
- * open the edit menu with spelling rows and correct a marked word, and do nothing outside a text
- * field. Chromium checks the words with Hunspell there: it reads the dictionary from the window's
+ * open the edit menu with spelling rows and correct a marked word by keys in the real native menu,
+ * and open no menu outside a text field or once focus left the field before the press arrived.
+ * Chromium checks the words with Hunspell there: it reads the dictionary from the window's
  * `Dictionaries` folder and downloads it only when it is missing, so the journey seeds the
- * dictionary and points downloads at a closed local port, and never reaches the network.
+ * dictionary and points downloads at a closed local port, and never reaches the network. The
+ * native menu is picked by keys only on `DISPOSABLE_DESKTOP`.
  */
 test.describe("spelling suggestions from the keyboard on Linux", () => {
   test.skip(process.platform !== "linux", "Chromium's Hunspell marks the words on Linux");
@@ -172,10 +175,28 @@ test.describe("spelling suggestions from the keyboard on Linux", () => {
       const prompt = promptInput(a.page);
       await expect(prompt).toBeVisible();
       await mainProcessSettled(a.app);
-      await watchWindowMenus(a.app);
 
       // Data: the misspelled word of the request's own picture, typed key by key, with the caret
-      // moved back inside it by the keyboard. Each try opens the menu again until it is marked.
+      // moved back inside it by the keyboard, and the real menu picked by Down and Enter. Each try
+      // opens the menu again until the word is marked.
+      await focusOn(prompt);
+      await typeAtWindow(a.app, "In parallell what ");
+      await typingChecked(a.page);
+      await expect
+        .poll(async () => {
+          const value = await prompt.inputValue();
+          if (value !== "In parallell what " || !DISPOSABLE_DESKTOP) return value;
+          await pickNextMenuByKeys(a.app, "replace:parallel");
+          await caretBack(a.page, 2, 4);
+          await pressWindowKey(a.app, ";", ["meta"]);
+          return prompt.inputValue();
+        }, UNTIL_MARKED)
+        .toBe(DISPOSABLE_DESKTOP ? "In parallel what " : "In parallell what ");
+
+      // The menu leads with the word's suggestions, and Shift+F10 opens it where the keyboard is,
+      // at the selection, not at the pointer.
+      await watchWindowMenus(a.app);
+      await prompt.fill("");
       await focusOn(prompt);
       await typeAtWindow(a.app, "In parallell what ");
       await typingChecked(a.page);
@@ -183,32 +204,62 @@ test.describe("spelling suggestions from the keyboard on Linux", () => {
       await expect
         .poll(async () => await menuByKey(a.app), UNTIL_MARKED)
         .toContainEqual({ id: "replace:parallel", enabled: true });
-      // Shift+F10 opens the menu where the keyboard is, at the selection, not at the pointer.
       expect((await shownPlacements(a.app)).at(-1)).toEqual({
         x: expect.any(Number),
         y: expect.any(Number),
         sourceType: "keyboard",
       });
-      await pickInMenu(a.app, "replace:parallel");
-      await expect(prompt).toHaveValue("In parallel what ");
 
-      // Outside a text field the command presses nothing: with a button holding focus and words
-      // selected, Shift+F10 would open the window's menu with Copy, and the page would see F10.
-      // An empty page gives focus back to the message box, so the button holds it.
-      await focusOn(a.page.locator("button:visible").first());
+      // With a button holding focus and words outside a field selected, Shift+F10 opens the
+      // window's menu with Copy.
+      const button = await a.page
+        .getByRole("button")
+        .filter({ visible: true })
+        .first()
+        .elementHandle();
+      await a.page.evaluate((button) => {
+        (globalThis as { offField?: () => void }).offField = () => {
+          (button as HTMLElement | null)?.focus();
+          const words = [...document.querySelectorAll("body *")].find(
+            (element) =>
+              element.children.length === 0 &&
+              element.textContent?.trim() &&
+              element.checkVisibility() &&
+              !element.closest("textarea, input, [contenteditable], button"),
+          );
+          if (!words) throw new Error("no words on the page to select");
+          getSelection()?.selectAllChildren(words);
+        };
+      }, button);
+
+      // Focus that leaves the field before the press arrives opens no menu: here the page moves
+      // it off the field as the press reaches it, before the press's own default opens the menu.
+      await caretBack(a.page, 2, 4);
+      await a.page.evaluate(() => {
+        const away = (event: KeyboardEvent) => {
+          if (event.key !== "F10") return;
+          removeEventListener("keydown", away, true);
+          (globalThis as { offField?: () => void }).offField?.();
+        };
+        addEventListener("keydown", away, true);
+      });
+      const beforeMove = (await shownMenus(a.app)).length;
+      await pressWindowKey(a.app, ";", ["meta"]);
+      await expect
+        .poll(() => a.page.evaluate(() => document.activeElement?.tagName))
+        .toBe("BUTTON");
+      await mainProcessSettled(a.app);
+      await typingChecked(a.page);
+      await mainProcessSettled(a.app);
+      expect((await shownMenus(a.app)).length).toBe(beforeMove);
+
+      // Outside a text field the command presses nothing, so the page never sees F10. An empty
+      // page gives focus back to the message box, so a button holds it.
       await a.page.evaluate(() => {
         const seen: string[] = [];
         (globalThis as { keysSeen?: string[] }).keysSeen = seen;
         document.addEventListener("keydown", (event) => seen.push(event.key), true);
-        const words = [...document.querySelectorAll("body *")].find(
-          (element) =>
-            element.children.length === 0 &&
-            element.textContent?.trim() &&
-            element.checkVisibility() &&
-            !element.closest("textarea, input, [contenteditable], button"),
-        );
-        if (!words) throw new Error("no words on the page to select");
-        getSelection()?.selectAllChildren(words);
+        (globalThis as { offField?: () => void }).offField?.();
       });
       expect(
         await a.page.evaluate(() => ({

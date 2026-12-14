@@ -46,7 +46,9 @@ async function askFrame(
 /**
  * The text field that holds focus in a frame's page, its words and where its
  * selection starts and ends, as a page script: a field's own value, or the
- * text node an editable element's selection is in; null with none focused.
+ * text node an editable element's selection starts in; null with none
+ * focused. `crossing` says the selection goes on past that text node, so
+ * `end` there is only its start.
  */
 const FOCUSED_TEXT = `
   const field = document.activeElement;
@@ -54,6 +56,7 @@ const FOCUSED_TEXT = `
   let start = 0;
   let end = 0;
   let node = null;
+  let crossing = false;
   if (
     field instanceof HTMLTextAreaElement ||
     (field instanceof HTMLInputElement && ["text", "search", "url", "email"].includes(field.type))
@@ -68,7 +71,8 @@ const FOCUSED_TEXT = `
     const range = selection.getRangeAt(0);
     value = node.textContent ?? "";
     start = range.startOffset;
-    end = range.endContainer === node ? range.endOffset : start;
+    crossing = range.endContainer !== node;
+    end = crossing ? start : range.endOffset;
   } else return null;
 `;
 
@@ -77,7 +81,8 @@ const FOCUSED_TEXT = `
  * focused field's `value`, as a page script that follows `FOCUSED_TEXT`: a
  * selection already holding just a word keeps it. `oneWord` says whether
  * that is one word of at most `LONGEST_WORD` units: a selection over several
- * words, such as Select All's, is no word to check.
+ * words, such as Select All's, or over more than one text node of an editable
+ * element, is no word to check.
  */
 const SELECTION_WORD = `
   const inWord = (character) => /[\\p{L}\\p{M}\\p{N}'’]/u.test(character ?? "");
@@ -86,7 +91,10 @@ const SELECTION_WORD = `
   while (from > 0 && inWord(value[from - 1])) from -= 1;
   while (to < value.length && inWord(value[to])) to += 1;
   const oneWord =
-    to > from && to - from <= ${LONGEST_WORD} && Array.from(value.slice(from, to)).every(inWord);
+    !crossing &&
+    to > from &&
+    to - from <= ${LONGEST_WORD} &&
+    Array.from(value.slice(from, to)).every(inWord);
 `;
 
 /**
@@ -142,14 +150,24 @@ const WORD_BOX = `
 `;
 
 /**
+ * As a page script that follows `FOCUSED_TEXT`: `editable`, whether the field
+ * takes edits, and `spellcheck`, whether its page lets the spell checker
+ * check it (`spellcheck`, which a field inherits). Spelling rows act only
+ * where both hold.
+ */
+const ELIGIBLE = `
+  const editable = !!node || !(field.readOnly || field.disabled);
+  const spellcheck = (node ? (node.parentElement ?? field) : field).spellcheck === true;
+`;
+
+/**
  * As a page script that follows `WORD_BOX`: keeps the word as the menu's
  * target (`MENU_TARGET`) and answers it with the words around it and where it
  * is drawn, or an empty word and no words around it where the selection is
- * not one word. Also whether the field takes edits, whether its page lets
- * the spell checker check it (`spellcheck`, which a field inherits), and
- * whether anything is selected.
+ * not one word. Also whether the field is `ELIGIBLE` and whether anything is
+ * selected.
  */
-const KEEP_WORD = `
+const KEEP_WORD = `${ELIGIBLE}
   ${MENU_TARGET} = { target: node ?? field, from, to };
   const around = Math.max(0, from - ${NEARBY_REACH});
   const selection = getSelection();
@@ -158,8 +176,8 @@ const KEEP_WORD = `
     text: oneWord ? value.slice(around, to + ${NEARBY_REACH}) : "",
     at: oneWord ? from - around : 0,
     box: wordBox(),
-    editable: !!node || !(field.readOnly || field.disabled),
-    spellcheck: (node ? (node.parentElement ?? field) : field).spellcheck === true,
+    editable,
+    spellcheck,
     selected: node
       ? !!selection && !selection.isCollapsed
       : field.selectionStart !== field.selectionEnd,
@@ -227,7 +245,7 @@ export async function nearbyText(
     // i18n-exempt: a page script, read by no person
     `(() => {
       const read = (() => {${FOCUSED_TEXT}${SELECTION_WORD}${WORD_BOX}
-        if (value.slice(from, to) !== ${JSON.stringify(word)}) return null;
+        if (!oneWord || value.slice(from, to) !== ${JSON.stringify(word)}) return null;
         ${KEEP_WORD}
       })();
       return read ?? { onWord: false };
@@ -252,20 +270,21 @@ export async function nearbyText(
 
 /**
  * Whether the field `nearbyText` kept as the menu's target still holds focus
- * in `frame` and its selection or caret is still on the same occurrence of
- * `word`, at the same place in the field, read when a spelling pick arrives:
- * the picked suggestion is for that occurrence, not for the same typo
- * elsewhere. False when the frame gives no answer in time.
+ * in `frame`, its selection or caret is still on the same occurrence of
+ * `word`, at the same place in the field, and the field is still `ELIGIBLE`,
+ * read when a spelling pick arrives: the picked suggestion is for that
+ * occurrence, not for the same typo elsewhere, and a field made read-only or
+ * unchecked meanwhile takes no pick. False when the frame gives no answer.
  */
 export async function onMenuWord(frame: WebFrameMain | null, word: string): Promise<boolean> {
   if (!frame || frame.isDestroyed()) return false;
   const answer = await askFrame(
     frame,
     // i18n-exempt: a page script, read by no person
-    `(() => {${FOCUSED_TEXT}${SELECTION_WORD}
+    `(() => {${FOCUSED_TEXT}${SELECTION_WORD}${ELIGIBLE}
       const kept = ${MENU_TARGET};
       return !!kept && kept.target === (node ?? field) && kept.from === from && kept.to === to &&
-        value.slice(from, to) === ${JSON.stringify(word)};
+        oneWord && editable && spellcheck && value.slice(from, to) === ${JSON.stringify(word)};
     })()`,
     // A pick waits however long the page is busy, as only its answer can confirm the word; a
     // limit would drop a pick the person made while the page was still drawing.
@@ -275,19 +294,43 @@ export async function onMenuWord(frame: WebFrameMain | null, word: string): Prom
 }
 
 /**
- * Whether a text field holds focus in the window's focused frame, and focus
- * stayed in that frame while it answered.
+ * How long after `armMenuKey` its frame's page still drops a Shift+F10 that
+ * finds focus off the field: the window presses it as soon as the frame
+ * answers, and a person's own press a moment later is theirs.
  */
-export async function fieldFocused(contents: WebContents): Promise<boolean> {
-  if (contents.isDestroyed()) return false;
+const ARMED_MS = 1000;
+
+/**
+ * The window's focused frame, where a text field holds focus there and focus
+ * stayed in that frame while it answered, or null. Its page then drops the
+ * next Shift+F10 that arrives once focus has left that field, so the press
+ * the window sends for the field never opens a menu on a button or another
+ * field the page or the person moved focus to meanwhile.
+ */
+export async function armMenuKey(contents: WebContents): Promise<WebFrameMain | null> {
+  if (contents.isDestroyed()) return null;
   const frame = contents.focusedFrame ?? contents.mainFrame;
-  // i18n-exempt: a page script, read by no person
-  const answer = await askFrame(frame, `(() => {${FOCUSED_TEXT} return true; })()`);
-  return (
-    answer === true &&
+  const answer = await askFrame(
+    frame,
+    // i18n-exempt: a page script, read by no person
+    `(() => {${FOCUSED_TEXT}
+      // A key event's timeStamp is when the window pressed it, however long the page was busy.
+      const armed = performance.now();
+      const drop = (event) => {
+        if (event.key !== "F10" || !event.shiftKey) return;
+        removeEventListener("keydown", drop, true);
+        if (event.timeStamp - armed < ${ARMED_MS} && document.activeElement !== field)
+          event.preventDefault();
+      };
+      addEventListener("keydown", drop, true);
+      return true;
+    })()`,
+  );
+  return answer === true &&
     !contents.isDestroyed() &&
     (contents.focusedFrame ?? contents.mainFrame) === frame
-  );
+    ? frame
+    : null;
 }
 
 /** A point in a page's own viewport, in CSS pixels. */

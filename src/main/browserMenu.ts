@@ -11,7 +11,8 @@ import {
 } from "electron";
 import { hostPlatform } from "../core/platform";
 import { darwinMisspelled, darwinSpellingGuesses } from "./darwinSpelling";
-import { caretWord, fieldFocused, nearbyText, onMenuWord } from "./fieldCaret";
+import { armMenuKey, caretWord, nearbyText, onMenuWord } from "./fieldCaret";
+import { pressMenuKey } from "./keyboard";
 
 /**
  * How long after the menu closes its pick may still arrive: macOS runs a
@@ -170,7 +171,7 @@ function showWindowMenu(
   const run = async (pick: WindowPick) => {
     if (typeof pick !== "object" && pick !== "add-to-dictionary") return edits[pick]();
     if (!(await onMenuWord(frame, word))) return;
-    if (!current()) return;
+    if (!current() || !contents.session.isSpellCheckerEnabled()) return;
     if (typeof pick === "object") contents.replaceMisspelling(pick.replaceWith);
     else contents.session.addWordToSpellCheckerDictionary(word);
   };
@@ -253,14 +254,14 @@ export function followWindowMenu(win: BrowserWindow): void {
  * sent to the page; spelling rows show only where the window and the field
  * let the spell checker check it, as a right click's do. Windows and Linux
  * open their own menu at the selection for Shift+F10, so the command presses
- * it in the focused field. With no text field focused it does nothing.
+ * it in the focused field, past the window's shortcuts. With no text field
+ * focused it does nothing.
  */
 export async function openWindowMenuAtCaret(contents: WebContents): Promise<void> {
   if (contents.isDestroyed()) return;
   if (hostPlatform() !== "darwin") {
-    if (!(await fieldFocused(contents))) return;
-    contents.sendInputEvent({ type: "keyDown", keyCode: "F10", modifiers: ["shift"] });
-    contents.sendInputEvent({ type: "keyUp", keyCode: "F10", modifiers: ["shift"] });
+    const frame = await armMenuKey(contents);
+    if (frame) pressMenuKey(contents, frame);
     return;
   }
   const win = BrowserWindow.fromWebContents(contents);
