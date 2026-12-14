@@ -136,10 +136,12 @@ export function clearLabel(
   clear: Box,
   measure: () => Box | null,
 ): void {
-  const held = layout.label;
-  if (held?.id !== id || held.shown !== shown || held.pose?.glyph !== pose?.glyph)
-    layout.label = { id, shown, pose, box: shown ? measure() : null };
-  const { box, pose: read } = layout.label;
+  let held = layout.label;
+  if (held?.id !== id || held.shown !== shown || held.pose?.glyph !== pose?.glyph) {
+    held = { id, shown, pose, box: shown ? measure() : null };
+    layout.label = held;
+  }
+  const { box, pose: read } = held;
   if (!box || !read || !pose) return;
   clear.left = Math.min(clear.left, box.left + pose.x - read.x);
   clear.top = Math.min(clear.top, box.top + pose.y - read.y);
