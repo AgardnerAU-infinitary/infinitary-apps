@@ -9,12 +9,20 @@
 # update-alternatives --remove <name> <path>: 'path' must be the registered alternative binary,
 # not the generic symlink — see https://man7.org/linux/man-pages/man1/update-alternatives.1.html
 # Changed: the command's alternative is the package's launcher
-# (after-install.tpl).
-if type update-alternatives >/dev/null 2>&1; then
-    update-alternatives --remove '${executable}' '/opt/${sanitizedProductName}/resources/launcher/${executable}'
-else
-    rm -f '/usr/bin/${executable}'
-fi
+# (after-install.tpl), and it goes on a removal alone - the Ubuntu package's
+# remove or purge, the Fedora package's 0 - never on an upgrade
+# (docs/linux-packages.md, "The command"). rpm runs the old package's
+# removal script with 1 after the new package's install script, so removing
+# it then took away the command the new package had just registered.
+case "$1" in
+    0|remove|purge)
+        if type update-alternatives >/dev/null 2>&1; then
+            update-alternatives --remove '${executable}' '/opt/${sanitizedProductName}/resources/launcher/${executable}'
+        else
+            rm -f '/usr/bin/${executable}'
+        fi
+        ;;
+esac
 
 # Added: the links after-install.tpl left at Firstmate 3000's program path go
 # with this package on a removal alone - the Ubuntu package's remove or
