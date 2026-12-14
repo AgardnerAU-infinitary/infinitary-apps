@@ -1,18 +1,27 @@
 #!/bin/bash
 # The Ubuntu and Fedora packages' removal script (electron-builder.linux.yml):
-# electron-builder 26.15.3's own templates/linux/after-remove.tpl, with one
-# steps added after its command link, marked below. electron-builder fills in
-# each dollar-brace name it knows and refuses any other, so the added step
-# writes its shell variables without braces.
+# electron-builder 26.15.3's own templates/linux/after-remove.tpl, with its
+# command link's removal limited to a removal and steps added after it,
+# marked below. electron-builder fills in each dollar-brace name it knows and
+# refuses any other, so the added steps write their shell variables without
+# braces.
 
-# Delete the link to the binary
+# Changed: the command link goes on a removal alone - the Ubuntu package's
+# remove or purge, the Fedora package's 0 - never on an upgrade
+# (docs/linux-packages.md, "The command"). rpm runs the old package's
+# removal script with 1 after the new package's install script, so removing
+# it then took away the command the new package had just registered.
 # update-alternatives --remove <name> <path>: 'path' must be the registered alternative binary,
 # not the generic symlink — see https://man7.org/linux/man-pages/man1/update-alternatives.1.html
-if type update-alternatives >/dev/null 2>&1; then
-    update-alternatives --remove '${executable}' '/opt/${sanitizedProductName}/${executable}'
-else
-    rm -f '/usr/bin/${executable}'
-fi
+case "$1" in
+    0|remove|purge)
+        if type update-alternatives >/dev/null 2>&1; then
+            update-alternatives --remove '${executable}' '/opt/${sanitizedProductName}/${executable}'
+        else
+            rm -f '/usr/bin/${executable}'
+        fi
+        ;;
+esac
 
 # Added: the links after-install.tpl left at Firstmate 3000's program path go
 # with this package on a removal alone - the Ubuntu package's remove or
