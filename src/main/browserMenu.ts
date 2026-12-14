@@ -10,7 +10,7 @@ import {
 } from "electron";
 import { hostPlatform } from "../core/platform";
 import { darwinSpellingGuesses } from "./darwinSpelling";
-import { caretWordPoint, nearbyText } from "./fieldCaret";
+import { caretWordPoint, nearbyText, onMenuWord } from "./fieldCaret";
 
 /**
  * How long after the menu closes its pick may still arrive: macOS runs a
@@ -160,13 +160,12 @@ export function followWindowMenu(win: BrowserWindow): void {
       request === latest && !contents.isDestroyed() && contents.focusedFrame === focused;
     void (async () => {
       const word = params.misspelledWord;
-      const nearby =
-        word && hostPlatform() === "darwin" ? await nearbyText(params.frame, word) : undefined;
-      // A Mac's right click selects the word; a selection that moved on while the frame
-      // answered means the person went on typing or to another field.
-      if (nearby && !nearby.selected) return;
+      const read = word ? await nearbyText(params.frame, word) : undefined;
+      if (read && !read.onWord) return;
       const guesses =
-        word && hostPlatform() === "darwin" ? darwinSpellingGuesses(word, { nearby }) : [];
+        word && hostPlatform() === "darwin"
+          ? darwinSpellingGuesses(word, { nearby: read?.nearby })
+          : [];
       const rows = windowMenuRows({
         selectionText: params.selectionText,
         isEditable: params.isEditable,
@@ -174,11 +173,14 @@ export function followWindowMenu(win: BrowserWindow): void {
         misspelledWord: word,
         dictionarySuggestions: guesses.length > 0 ? guesses : params.dictionarySuggestions,
       });
-      const run = (pick: WindowPick) => {
+      const run = async (pick: WindowPick) => {
+        if (typeof pick !== "object" && pick !== "add-to-dictionary") return edits[pick]();
+        // A spelling pick acts on the word only while the field the menu opened for
+        // still holds it; a frame that gave no answer then kept no field to check.
+        if (read && !(await onMenuWord(params.frame, word))) return;
+        if (!current()) return;
         if (typeof pick === "object") contents.replaceMisspelling(pick.replaceWith);
-        else if (pick === "add-to-dictionary")
-          contents.session.addWordToSpellCheckerDictionary(word);
-        else edits[pick]();
+        else contents.session.addWordToSpellCheckerDictionary(word);
       };
       if (rows.length === 0 || win.isDestroyed() || !current()) return;
       // Shift+F10 or the menu key on Windows and Linux, and the spelling command's click at
@@ -188,7 +190,7 @@ export function followWindowMenu(win: BrowserWindow): void {
         win,
         rows,
         (pick) => {
-          if (current()) run(pick);
+          if (current()) void run(pick);
         },
         {
           ...(keyboard ? { x: params.x, y: params.y } : {}),

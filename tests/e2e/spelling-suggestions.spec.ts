@@ -32,6 +32,13 @@ async function typingChecked(page: Page): Promise<void> {
 }
 
 /**
+ * How a journey reads the menu until the word is marked. A word the check above missed is marked
+ * when Chromium checks the whole field again, a second after the last edit or selection change,
+ * and each try selects the word, so tries are spaced past that second.
+ */
+const UNTIL_MARKED = { intervals: [2000], timeout: 15_000 };
+
+/**
  * Puts the caret at the end with Command+Down, `words` words back from there with Option+Left,
  * then `into` letters into that word, as a person moves it by the keyboard.
  */
@@ -70,17 +77,14 @@ test.describe("spelling suggestions from the keyboard", { tag: MAC_ONLY_TAG }, (
       await typeAtWindow(a.app, "In parallell what ");
       await typingChecked(a.page);
       await expect
-        .poll(
-          async () => {
-            const value = await prompt.inputValue();
-            if (value !== "In parallell what ") return value;
-            await pickNextMenuByKeys(a.app, "replace:parallel");
-            await caretBack(a.page, 2, 4);
-            await pressWindowKey(a.app, ";", ["meta"]);
-            return prompt.inputValue();
-          },
-          { intervals: [1000] },
-        )
+        .poll(async () => {
+          const value = await prompt.inputValue();
+          if (value !== "In parallell what ") return value;
+          await pickNextMenuByKeys(a.app, "replace:parallel");
+          await caretBack(a.page, 2, 4);
+          await pressWindowKey(a.app, ";", ["meta"]);
+          return prompt.inputValue();
+        }, UNTIL_MARKED)
         .toBe("In parallel what ");
 
       // A German sentence in an English draft gets German guesses, here from command search.
@@ -91,7 +95,7 @@ test.describe("spelling suggestions from the keyboard", { tag: MAC_ONLY_TAG }, (
       await typingChecked(a.page);
       await caretBack(a.page, 2);
       await expect
-        .poll(async () => await menuByKey(a.app))
+        .poll(async () => await menuByKey(a.app), UNTIL_MARKED)
         .toContainEqual({ id: "add-to-dictionary", enabled: true });
       const byKey = (await shownMenus(a.app)).at(-1) ?? [];
       // The window leads its menu with the suggestions and Add to Dictionary, and opens it at the

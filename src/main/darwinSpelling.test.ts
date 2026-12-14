@@ -3,12 +3,14 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { darwinSpellingGuesses } from "./darwinSpelling";
 
 /**
- * Sets this test process's spelling to Automatic by Language, the system's default, in the
- * argument domain of its own defaults, which lives in the process and is never saved, so the
- * cases below do not follow the runner's own spelling settings. AppKit reads the setting when
- * it first makes its spell checker, so it is set before any guess and read back.
+ * Sets this test process's spelling to Automatic by Language, the system's default, with
+ * English then German as its preferred languages, in the argument domain of its own defaults,
+ * which lives in the process and is never saved, so the cases below do not follow the runner's
+ * own spelling settings. AppKit takes its preferred spelling languages from the preferred
+ * languages and reads both when it first makes its spell checker, so they are set before any
+ * guess and read back.
  */
-function spellAutomaticallyInThisProcess(): boolean {
+function spellAutomaticallyInThisProcess(): { automatic: boolean; preferred: string[] } {
   const objc = koffi.load("/usr/lib/libobjc.A.dylib");
   koffi.load("/System/Library/Frameworks/AppKit.framework/AppKit");
   const getClass = objc.func("objc_getClass", "void *", ["str"]);
@@ -17,6 +19,10 @@ function spellAutomaticallyInThisProcess(): boolean {
   const sendBool = objc.func("objc_msgSend", "bool", ["void *", "void *"]);
   const sendString = objc.func("objc_msgSend", "void *", ["void *", "void *", "str"]);
   const sendNumber = objc.func("objc_msgSend", "void *", ["void *", "void *", "bool"]);
+  const sendObject = objc.func("objc_msgSend", "void *", ["void *", "void *", "void *"]);
+  const sendIndex = objc.func("objc_msgSend", "void *", ["void *", "void *", "unsigned long"]);
+  const sendCount = objc.func("objc_msgSend", "unsigned long", ["void *", "void *"]);
+  const sendText = objc.func("objc_msgSend", "str", ["void *", "void *"]);
   const sendTwo = objc.func("objc_msgSend", "void", ["void *", "void *", "void *", "void *"]);
   const string = (value: string) =>
     sendString(getClass("NSString"), selector("stringWithUTF8String:"), value);
@@ -27,6 +33,11 @@ function spellAutomaticallyInThisProcess(): boolean {
     sendNumber(getClass("NSNumber"), selector("numberWithBool:"), true),
     string("NSSpellCheckerAutomaticallyIdentifiesLanguages"),
   );
+  const languages = send(getClass("NSMutableArray"), selector("array"));
+  for (const language of ["en", "de"]) {
+    sendObject(languages, selector("addObject:"), string(language));
+  }
+  sendTwo(settings, selector("setObject:forKey:"), languages, string("AppleLanguages"));
   sendTwo(
     send(getClass("NSUserDefaults"), selector("standardUserDefaults")),
     selector("setVolatileDomain:forName:"),
@@ -34,7 +45,11 @@ function spellAutomaticallyInThisProcess(): boolean {
     string("NSArgumentDomain"),
   );
   const checker = send(getClass("NSSpellChecker"), selector("sharedSpellChecker"));
-  return sendBool(checker, selector("automaticallyIdentifiesLanguages"));
+  const list = send(checker, selector("userPreferredLanguages"));
+  const preferred = Array.from({ length: Number(sendCount(list, selector("count"))) }, (_, i) =>
+    sendText(sendIndex(list, selector("objectAtIndex:"), i), selector("UTF8String")),
+  );
+  return { automatic: sendBool(checker, selector("automaticallyIdentifiesLanguages")), preferred };
 }
 
 // Intent: infinitary-labs/infinitary-apps#1425: an underlined word offers its spelling
@@ -42,7 +57,9 @@ function spellAutomaticallyInThisProcess(): boolean {
 // gives no suggestions, so the menu asks macOS's own spell checker for its guesses.
 describe.skipIf(process.platform !== "darwin")("macOS spelling guesses", () => {
   beforeAll(() => {
-    expect(spellAutomaticallyInThisProcess()).toBe(true);
+    const spelling = spellAutomaticallyInThisProcess();
+    expect(spelling.automatic).toBe(true);
+    expect(spelling.preferred.slice(0, 2)).toEqual([expect.stringMatching(/^en/), "de"]);
   });
 
   // Data: the misspelled word from the request's own message, checked in English so the result
