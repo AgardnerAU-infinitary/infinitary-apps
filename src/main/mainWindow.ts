@@ -6,7 +6,7 @@ import { checksUpdates } from "@shared/update";
 import { app, BrowserWindow } from "electron";
 import { hostDesktop, hostPlatform } from "../core/platform";
 import { installAppMenu, resetAllKeysAfterAsking } from "./appMenu";
-import { followWindowMenu } from "./browserMenu";
+import { followWindowMenu, openWindowMenuAtCaret } from "./browserMenu";
 import type { FrameMountRegistry } from "./frames/frameMounts";
 import { broadcast } from "./ipc";
 import { followWindowCommands, moveCommands, shellCommands } from "./keyboard";
@@ -116,7 +116,12 @@ function createMainWindow(start: MainWindowStart): BrowserWindow {
   const { panel: panelCommand, ...pageCommands } = shellCommands(win);
   followWindowCommands(
     win,
-    { ...shell.size, ...moveCommands(win.webContents), ...pageCommands },
+    {
+      ...shell.size,
+      ...moveCommands(win.webContents),
+      "spelling.suggest": () => void openWindowMenuAtCaret(win.webContents),
+      ...pageCommands,
+    },
     shell.keymap,
     panelCommand,
     {

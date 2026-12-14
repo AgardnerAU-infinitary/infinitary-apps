@@ -400,7 +400,14 @@ export function ComposerField({
     const cap = Math.max(line, Math.min(lineCap * line, room));
     field.style.height = `${Math.max(line, Math.min(content, cap))}px`;
     field.style.overflowY = content > cap + 1 ? "auto" : "hidden";
-    if (document.activeElement === field && start !== null && end !== null)
+    // Only a caret that moved is put back: Chromium marks misspelled words as
+    // they are typed only while no script sets the selection after the edit.
+    if (
+      document.activeElement === field &&
+      start !== null &&
+      end !== null &&
+      (field.selectionStart !== start || field.selectionEnd !== end)
+    )
       field.setSelectionRange(start, end);
     report({
       wrapped: field.value !== "" && !field.value.includes("\n") && content > line * 1.5,

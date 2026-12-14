@@ -8,7 +8,9 @@ import {
   type PopupOptions,
   type WebContents,
 } from "electron";
+import { hostPlatform } from "../core/platform";
 import { darwinSpellingGuesses } from "./darwinSpelling";
+import { caretWordPoint, nearbyText } from "./fieldCaret";
 
 /**
  * How long after the menu closes its pick may still arrive: macOS runs a
@@ -147,34 +149,79 @@ export function followWindowMenu(win: BrowserWindow): void {
     "select-all": () => contents.selectAll(),
   };
   contents.on("context-menu", (_event, params) => {
-    const word = params.misspelledWord;
-    const rows = windowMenuRows({
-      selectionText: params.selectionText,
-      isEditable: params.isEditable,
-      editFlags: params.editFlags,
-      misspelledWord: word,
-      dictionarySuggestions:
-        word && params.dictionarySuggestions.length === 0
-          ? darwinSpellingGuesses(word)
-          : params.dictionarySuggestions,
-    });
-    const run = (pick: WindowPick) => {
-      if (typeof pick === "object") contents.replaceMisspelling(pick.replaceWith);
-      else if (pick === "add-to-dictionary") contents.session.addWordToSpellCheckerDictionary(word);
-      else edits[pick]();
-    };
-    if (rows.length === 0) return;
-    // Shift+F10 or the menu key on Windows and Linux opens it at the selection, not the pointer.
-    const keyboard = params.menuSourceType === "keyboard";
-    popEditMenu(
-      win,
-      rows,
-      (pick) => {
-        if (!contents.isDestroyed()) run(pick);
-      },
-      { ...(keyboard ? { x: params.x, y: params.y } : {}), sourceType: params.menuSourceType },
-    );
+    // Read before the first wait, so a later right click cannot take this one's place.
+    const atCaret = takeCaretClick(contents);
+    void (async () => {
+      const word = params.misspelledWord;
+      const guesses =
+        word && hostPlatform() === "darwin"
+          ? darwinSpellingGuesses(word, { nearby: await nearbyText(params.frame, word) })
+          : [];
+      const rows = windowMenuRows({
+        selectionText: params.selectionText,
+        isEditable: params.isEditable,
+        editFlags: params.editFlags,
+        misspelledWord: word,
+        dictionarySuggestions: guesses.length > 0 ? guesses : params.dictionarySuggestions,
+      });
+      const run = (pick: WindowPick) => {
+        if (typeof pick === "object") contents.replaceMisspelling(pick.replaceWith);
+        else if (pick === "add-to-dictionary")
+          contents.session.addWordToSpellCheckerDictionary(word);
+        else edits[pick]();
+      };
+      if (rows.length === 0 || win.isDestroyed()) return;
+      // Shift+F10 or the menu key on Windows and Linux, and the spelling command's click at
+      // the caret, open it at the selection, not the pointer.
+      const keyboard = params.menuSourceType === "keyboard" || atCaret;
+      popEditMenu(
+        win,
+        rows,
+        (pick) => {
+          if (!contents.isDestroyed()) run(pick);
+        },
+        {
+          ...(keyboard ? { x: params.x, y: params.y } : {}),
+          sourceType: atCaret ? "keyboard" : params.menuSourceType,
+        },
+      );
+    })();
   });
+}
+
+/**
+ * How long after the spelling command clicks at the caret the right click's
+ * menu may still arrive and open there; a page that keeps its right click
+ * for itself sends none.
+ */
+const CARET_CLICK_MS = 1000;
+
+/** When each window's spelling command last clicked at the caret. */
+const caretClicks = new WeakMap<WebContents, number>();
+
+function takeCaretClick(contents: WebContents): boolean {
+  const clicked = caretClicks.get(contents);
+  caretClicks.delete(contents);
+  return clicked !== undefined && performance.now() - clicked < CARET_CLICK_MS;
+}
+
+/**
+ * Show spelling suggestions (`spelling.suggest`, docs/keyboard.md, "Spelling
+ * in a text field"): opens the window's own menu for the word the caret
+ * touches in the focused text field, as a right click on that word opens it,
+ * so a Mac, which has no key that opens a right click's menu, reaches a
+ * misspelled word's suggestions and Add to Dictionary from the keyboard. The
+ * word is selected, as a Mac's right click on it selects it, the click lands
+ * on it, and the menu opens there rather than at the pointer. With no text
+ * field focused it does nothing.
+ */
+export async function openWindowMenuAtCaret(contents: WebContents): Promise<void> {
+  const point = await caretWordPoint(contents);
+  if (!point || contents.isDestroyed()) return;
+  caretClicks.set(contents, performance.now());
+  const click = { x: point.x, y: point.y, button: "right" as const, clickCount: 1 };
+  contents.sendInputEvent({ type: "mouseDown", ...click });
+  contents.sendInputEvent({ type: "mouseUp", ...click });
 }
 
 /**

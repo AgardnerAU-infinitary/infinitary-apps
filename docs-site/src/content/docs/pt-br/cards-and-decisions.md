@@ -19,7 +19,7 @@ source:
   "#the-reply-field-and-the-thread":
     "8861058583725f9d"
   "#pointing-at-part-of-a-card":
-    "4fb9f9f254ae396d"
+    "5a64bdf936a9ef6c"
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
@@ -172,6 +172,7 @@ Você também pode selecionar palavras no cartão e pressionar **Anotar** embaix
 Ao lado, **Copiar** copia as palavras selecionadas por inteiro, como o ⌘C (Ctrl+C no Linux e no Windows).
 Um clique com o botão direito em palavras selecionadas na janela principal do Infinitary abre um menu com **Copiar**; em um campo de texto, ele também tem **Recortar**, **Colar** e **Selecionar Tudo**.
 Um clique com o botão direito em uma palavra que um campo de texto sublinha como escrita errada também mostra as sugestões de ortografia, cada uma substituindo a palavra, e **Adicionar ao Dicionário**, para que a palavra deixe de ser sublinhada.
+**Mostrar sugestões de ortografia** (⌘;, ou Ctrl+; no Linux e no Windows) abre o mesmo menu pelo teclado para a palavra onde está o cursor.
 Uma página da web na aba Navegador de uma tarefa, uma imagem aberta e o grafo de conhecimento mantêm o próprio clique com o botão direito.
 
 Você também pode mover um cursor pelas palavras de um cartão e selecionar ou responder pelo teclado, como nos modos normal e visual do Vim.

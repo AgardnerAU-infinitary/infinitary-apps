@@ -54,6 +54,31 @@ function systemModifiers(modifiers: readonly WindowKeyModifier[]): WindowKeyModi
 let presses = 0;
 
 /**
+ * Types keys through the window's own input path, as the keyboard does: down, the character, up.
+ * A key is a character, a space included, or a key's name such as `Enter`. Typed this way the
+ * page treats the words as typed by a person, so a text field marks a misspelled word as it does
+ * while the person writes, which words typed through Playwright's keyboard never get.
+ */
+export async function typeAtWindow(
+  app: ElectronApplication,
+  keys: Iterable<string>,
+): Promise<void> {
+  for (const key of keys) {
+    await app.evaluate(({ BrowserWindow }, key) => {
+      const windows = BrowserWindow.getAllWindows();
+      const contents = (
+        windows.find((win) => win.webContents.getURL().startsWith("file:")) ?? windows[0]
+      )?.webContents;
+      if (!contents) throw new Error("App window missing");
+      const keyCode = key === " " ? "Space" : key;
+      contents.sendInputEvent({ type: "keyDown", keyCode });
+      if (key.length === 1) contents.sendInputEvent({ type: "char", keyCode: key });
+      contents.sendInputEvent({ type: "keyUp", keyCode });
+    }, key);
+  }
+}
+
+/**
  * Presses a key in the app's window the way Electron delivers one: through
  * `before-input-event` in the main process, then the page. Playwright's own
  * keyboard reaches the page through the debugger and skips the main

@@ -1735,6 +1735,8 @@
     <string name="commandSizeLarger">Увеличить всё</string>
     <string name="commandSizeReset">Вернуть обычный размер</string>
     <string name="commandSizeSmaller">Уменьшить всё</string>
+    <string name="commandSpellingSuggest">Показать варианты написания</string>
+    <string name="commandSpellingSuggestWords">орфография, опечатка, ошибка, исправить, словарь, варианты, правый клик, меню</string>
     <string name="commandTaskCloseDone">Закрыть задачу как выполненную</string>
     <string name="commandTaskCloseDoneWords">готово, завершить, завершена, выполнена, закрыть, журнал, задача</string>
     <string name="commandTaskEditTags">Изменить метки задачи</string>

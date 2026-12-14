@@ -1869,6 +1869,8 @@
     <string name="commandSizeLarger">تكبير كل شيء</string>
     <string name="commandSizeReset">العودة إلى الحجم المعتاد</string>
     <string name="commandSizeSmaller">تصغير كل شيء</string>
+    <string name="commandSpellingSuggest">عرض الاقتراحات الإملائية</string>
+    <string name="commandSpellingSuggestWords">إملاء, تدقيق, خطأ, تصحيح, قاموس, اقتراحات, نقر بزر الماوس الأيمن, قائمة</string>
     <string name="commandTaskCloseDone">إغلاق المهمة كمنجزة</string>
     <string name="commandTaskCloseDoneWords">تم, إنهاء, منتهية, مكتملة, إغلاق, سجل, مهمة</string>
     <string name="commandTaskEditTags">تعديل وسوم المهمة</string>

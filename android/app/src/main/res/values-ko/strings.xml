@@ -1534,6 +1534,8 @@
     <string name="commandSizeLarger">모두 크게</string>
     <string name="commandSizeReset">원래 크기로</string>
     <string name="commandSizeSmaller">모두 작게</string>
+    <string name="commandSpellingSuggest">맞춤법 제안 보기</string>
+    <string name="commandSpellingSuggestWords">맞춤법, 철자, 오타, 수정, 사전, 제안, 오른쪽 클릭, 메뉴</string>
     <string name="commandTaskCloseDone">작업을 완료로 닫기</string>
     <string name="commandTaskCloseDoneWords">완료, 마치기, 끝남, 종료, 닫기, 기록, 작업</string>
     <string name="commandTaskEditTags">작업의 태그 편집</string>

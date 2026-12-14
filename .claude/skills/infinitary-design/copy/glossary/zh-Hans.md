@@ -212,6 +212,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | sign-in / sign in | 登录 | Used instead of token, OAuth or credential. |
 | Signed-in sites (Settings → Secrets) | 已登录的网站 | The sites the crew's browser stays signed in to. |
 | spelling dictionary (a misspelled word's Add to Dictionary) | 词典 | The right-click menu's "添加到词典". |
+| spelling suggestions (a misspelled word's replacements) | 拼写建议 | "显示拼写建议" in command search and the menu's "无拼写建议". |
 | standing direction | 长期指引 | 指引 with 长期 for standing. |
 | standing reply (your words kept on a task, which pass its holds) | 有效回复 | |
 | start | 开始 | |

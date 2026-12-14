@@ -215,6 +215,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Settings | 설정 | |
 | sign-in / sign in | 로그인 / 로그인하다 | Korean software uses 로그인 for both the noun and the verb |
 | spelling dictionary (a misspelled word's Add to Dictionary) | 사전 | The right-click menu's '사전에 추가'. |
+| spelling suggestions (a misspelled word's replacements) | 맞춤법 제안 | '맞춤법 제안 보기' in command search and the menu's '맞춤법 제안 없음'. |
 | standing reply (your words kept on a task, which pass its holds) | 유효한 답장 | |
 | start | 시작 | |
 | starter | 시작 문구 | |

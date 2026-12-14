@@ -286,6 +286,7 @@ describe("the command catalog", () => {
       "move.page-up",
       "move.page-down",
       "cancel",
+      "spelling.suggest",
       "size.larger",
       "size.smaller",
       "size.reset",

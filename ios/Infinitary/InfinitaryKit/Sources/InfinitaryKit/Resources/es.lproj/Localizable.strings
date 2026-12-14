@@ -1330,6 +1330,8 @@
 "commandSizeLarger" = "Agrandar todo";
 "commandSizeReset" = "Volver al tamaño habitual";
 "commandSizeSmaller" = "Achicar todo";
+"commandSpellingSuggest" = "Mostrar sugerencias ortográficas";
+"commandSpellingSuggestWords" = "ortografía, errata, mal escrito, corregir, diccionario, sugerencias, clic derecho, menú";
 "commandTaskCloseDone" = "Cerrar la tarea como hecha";
 "commandTaskCloseDoneWords" = "hecho, terminar, terminada, completar, cerrar, registro, tarea";
 "commandTaskEditTags" = "Editar las etiquetas de la tarea";

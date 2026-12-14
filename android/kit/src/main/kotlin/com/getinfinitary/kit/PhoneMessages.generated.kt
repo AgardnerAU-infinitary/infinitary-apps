@@ -1402,6 +1402,8 @@ object PhoneMessages {
     fun `commandSizeLarger`(): String = PhoneWords.format("commandSizeLarger", listOf())
     fun `commandSizeReset`(): String = PhoneWords.format("commandSizeReset", listOf())
     fun `commandSizeSmaller`(): String = PhoneWords.format("commandSizeSmaller", listOf())
+    fun `commandSpellingSuggest`(): String = PhoneWords.format("commandSpellingSuggest", listOf())
+    fun `commandSpellingSuggestWords`(): String = PhoneWords.format("commandSpellingSuggestWords", listOf())
     fun `commandTaskCloseDone`(): String = PhoneWords.format("commandTaskCloseDone", listOf())
     fun `commandTaskCloseDoneWords`(): String = PhoneWords.format("commandTaskCloseDoneWords", listOf())
     fun `commandTaskEditTags`(): String = PhoneWords.format("commandTaskEditTags", listOf())

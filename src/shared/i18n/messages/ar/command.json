@@ -225,6 +225,8 @@
   "commandSizeLarger": "تكبير كل شيء",
   "commandSizeReset": "العودة إلى الحجم المعتاد",
   "commandSizeSmaller": "تصغير كل شيء",
+  "commandSpellingSuggest": "عرض الاقتراحات الإملائية",
+  "commandSpellingSuggestWords": "إملاء, تدقيق, خطأ, تصحيح, قاموس, اقتراحات, نقر بزر الماوس الأيمن, قائمة",
   "commandTaskCloseDone": "إغلاق المهمة كمنجزة",
   "commandTaskCloseDoneWords": "تم, إنهاء, منتهية, مكتملة, إغلاق, سجل, مهمة",
   "commandTaskEditTags": "تعديل وسوم المهمة",

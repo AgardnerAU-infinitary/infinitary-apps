@@ -1668,6 +1668,8 @@
     <string name="commandSizeLarger">Tout agrandir</string>
     <string name="commandSizeReset">Revenir à la taille habituelle</string>
     <string name="commandSizeSmaller">Tout réduire</string>
+    <string name="commandSpellingSuggest">Afficher les suggestions orthographiques</string>
+    <string name="commandSpellingSuggestWords">orthographe, faute, coquille, corriger, dictionnaire, suggestions, clic droit, menu</string>
     <string name="commandTaskCloseDone">Clore la tâche comme terminée</string>
     <string name="commandTaskCloseDoneWords">terminé, finir, fini, achevé, clore, fermer, fiche, tâche</string>
     <string name="commandTaskEditTags">Modifier les étiquettes de la tâche</string>

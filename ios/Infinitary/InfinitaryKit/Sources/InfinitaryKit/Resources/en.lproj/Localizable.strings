@@ -1330,6 +1330,8 @@
 "commandSizeLarger" = "Make everything larger";
 "commandSizeReset" = "Return to the usual size";
 "commandSizeSmaller" = "Make everything smaller";
+"commandSpellingSuggest" = "Show spelling suggestions";
+"commandSpellingSuggestWords" = "spell, spelling, misspelled, typo, correct, dictionary, suggestions, right click, menu";
 "commandTaskCloseDone" = "Close the task as done";
 "commandTaskCloseDoneWords" = "done, finish, finished, complete, close, record, task";
 "commandTaskEditTags" = "Edit the task's tags";

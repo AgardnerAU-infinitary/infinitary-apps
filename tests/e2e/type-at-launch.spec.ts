@@ -1,9 +1,10 @@
-import { type ElectronApplication, expect, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { scratchDir } from "../helpers/scratchDirs";
 import { bubbleWords, yourBubble } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
 import { promptInput } from "./prompt";
 import { type ServiceManagerStandIn, serviceManagerStandIn } from "./serviceManagerStandIn";
+import { typeAtWindow } from "./windowKeys";
 
 /**
  * The window opens ready to type (docs/keyboard.md, "Where focus lands";
@@ -25,22 +26,6 @@ test.afterEach(async () => {
   standIn?.stopAll();
   standIn = undefined;
 });
-
-/** Types keys through the window's own input path, as the keyboard does: down, the character, up. */
-async function typeAtWindow(app: ElectronApplication, keys: readonly string[]): Promise<void> {
-  for (const keyCode of keys) {
-    await app.evaluate(({ BrowserWindow }, key) => {
-      const windows = BrowserWindow.getAllWindows();
-      const contents = (
-        windows.find((win) => win.webContents.getURL().startsWith("file:")) ?? windows[0]
-      )?.webContents;
-      if (!contents) throw new Error("App window missing");
-      contents.sendInputEvent({ type: "keyDown", keyCode: key });
-      if (key.length === 1) contents.sendInputEvent({ type: "char", keyCode: key });
-      contents.sendInputEvent({ type: "keyUp", keyCode: key });
-    }, keyCode);
-  }
-}
 
 test("a cold launch takes the first letters in the main message, and sends them once the first mate is ready", async () => {
   const homeDir = scratchDir("infinitary-type-at-launch-home-");

@@ -1384,6 +1384,8 @@
   {"said":{"m":"commandSizeLarger"},"words":"Make everything larger"},
   {"said":{"m":"commandSizeReset"},"words":"Return to the usual size"},
   {"said":{"m":"commandSizeSmaller"},"words":"Make everything smaller"},
+  {"said":{"m":"commandSpellingSuggest"},"words":"Show spelling suggestions"},
+  {"said":{"m":"commandSpellingSuggestWords"},"words":"spell, spelling, misspelled, typo, correct, dictionary, suggestions, right click, menu"},
   {"said":{"m":"commandTaskCloseDone"},"words":"Close the task as done"},
   {"said":{"m":"commandTaskCloseDoneWords"},"words":"done, finish, finished, complete, close, record, task"},
   {"said":{"m":"commandTaskEditTags"},"words":"Edit the task's tags"},

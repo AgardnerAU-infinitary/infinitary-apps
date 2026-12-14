@@ -223,6 +223,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | Settings | الإعدادات | |
 | sign-in / sign in | تسجيل الدخول / سجّل الدخول | The usual Arabic interface words. |
 | spelling dictionary (a misspelled word's Add to Dictionary) | قاموس | The right-click menu's «إضافة إلى القاموس». |
+| spelling suggestions (a misspelled word's replacements) | اقتراحات إملائية | «عرض الاقتراحات الإملائية» in command search and the menu's «لا توجد اقتراحات إملائية». |
 | spending budget (a pay-per-use account's own amount per day, week or month) | ميزانية الإنفاق | "الميزانية" alone on the button, the row and the task's facts; the crew "يوزّع عمله" (paces) on it. |
 | standing direction | توجيه دائم | Plural "توجيهات دائمة". |
 | standing reply (your words kept on a task, which pass its holds) | الرد القائم | |

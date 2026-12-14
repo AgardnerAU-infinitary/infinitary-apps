@@ -1330,6 +1330,8 @@
 "commandSizeLarger" = "すべてを大きく表示";
 "commandSizeReset" = "通常のサイズに戻す";
 "commandSizeSmaller" = "すべてを小さく表示";
+"commandSpellingSuggest" = "スペルの候補を表示";
+"commandSpellingSuggestWords" = "スペル, 綴り, 誤字, 修正, 辞書, 候補, 右クリック, メニュー";
 "commandTaskCloseDone" = "タスクを完了として閉じる";
 "commandTaskCloseDoneWords" = "完了, 終了, 済み, 閉じる, 記録, タスク";
 "commandTaskEditTags" = "タスクのタグを編集";

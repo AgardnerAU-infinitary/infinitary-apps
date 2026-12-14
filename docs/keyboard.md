@@ -97,6 +97,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `move.first`, `move.last`, Move to the start or the end | window, run by the main process | none: chosen by name or given a key |
 | `move.page-up`, `move.page-down`, Move up or down a page | window, run by the main process | none: chosen by name or given a key |
 | `cancel`, Cancel | window, run by the main process | none: chosen by name or given a key (escape, close and back find it too) |
+| `spelling.suggest`, Show spelling suggestions | window, run by the main process | ⌘; (Ctrl+; on Linux and Windows; spelling, typo, dictionary and right click find it too); "Spelling in a text field" |
 | `cards.previous`, Show the previous card | window, run by the shell page | ⇧⌘[ (`[` or `{` with Shift) |
 | `cards.next`, Show the next card | window, run by the shell page | ⇧⌘] (`]` or `}` with Shift) |
 | `cards.next-new`, Show the next new card | window, run by the shell page | ⌥⇧⌘] (`]` or `}` with ⌥ and Shift; unread, new and jump find it too) |
@@ -934,7 +935,7 @@ Selected words copy with the pointer as with the copy key, anywhere in the main 
 A right click the page leaves to the window opens the window's own native menu at the pointer (`followWindowMenu`, `src/main/browserMenu.ts`): Copy alone over selected words, in a card's frame or the window's own text; Cut, Copy, Paste and Select All in a text field, each greyed out when the field's own edit flags refuse it, so a field with nothing selected has no Cut or Copy; and no menu over nothing selected.
 On a Mac a right click on a word selects it first, as in any Mac app, so that word's menu offers Copy.
 Each pick runs the window's own edit command in the frame the right click focused, the commands the editing keys run, so the window never reads the clipboard on its own (`src/main/security/permissions.ts`); the task browser's menu is the same native edit menu (`popEditMenu`), with its words (`menuBrowserCopy`, `menuBrowserPaste`, `menuBrowserSelectAll`) and `menuEditCut`.
-Shift+F10 or the menu key on Windows and Linux opens the same menu at the selection, the way the system opens a right click's menu from the keyboard, so no command of the app's own is needed; a Mac has no such key, and every item keeps its own key there.
+Shift+F10 or the menu key on Windows and Linux opens the same menu at the selection, the way the system opens a right click's menu from the keyboard; a Mac has no such key, and every edit keeps its own key there, while a misspelled word's suggestions are reached by Show spelling suggestions ("Spelling in a text field").
 A view that draws its own menu or keeps the right click for itself cancels the page's right click, and the window's menu stays shut over it: the picture viewer, a task's Browser tab and the knowledge graph.
 Words selected in a card also show Copy beside Annotate (`docs/card-threads.md`, "Pointing at a card").
 
@@ -942,7 +943,14 @@ Words selected in a card also show Copy beside Annotate (`docs/card-threads.md`,
 
 A right click on a word a text field underlines as misspelled leads the window's menu with up to five of its spelling suggestions, then Add to Dictionary, above Cut, Copy, Paste and Select All (`windowMenuRows`, `src/main/browserMenu.ts`); a word with no suggestions shows a greyed-out No Spelling Suggestions line in their place.
 A suggestion replaces the misspelled word in the field, as typing it would (`replaceMisspelling`), and Add to Dictionary adds the word to the window's spelling dictionary, which on a Mac also writes it to the system's own, so the word stops being underlined.
-On a Mac set to spell in Automatic by Language, the system's default, Electron names the misspelled word but gives no suggestions, because Chromium asks macOS about the lone word without its language; the menu then asks macOS's spell checker for its guesses itself (`darwinSpellingGuesses`, `src/main/darwinSpelling.ts`).
+On a Mac the menu asks macOS's spell checker for its guesses itself (`darwinSpellingGuesses`, `src/main/darwinSpelling.ts`) and uses Electron's suggestions only when macOS gives none: set to spell in Automatic by Language, the system's default, Electron names the misspelled word but often gives no suggestions, because Chromium asks macOS about the lone word without its language, and where it gives some they are for the lone word, so a German word in an English draft gets English ones.
+It hands macOS the words around the misspelled one, up to 200 characters on each side, read from the focused field of the frame the right click landed in (`nearbyText`, `src/main/fieldCaret.ts`), so macOS reads the word in the language of its own sentence, as the underline did: a German word in a German sentence of an English draft gets German guesses.
+A frame that does not answer within half a second, or a word the field no longer holds, gets the guesses for the lone word in the spell checker's own language.
+
+Show spelling suggestions (`spelling.suggest`, ⌘;) opens the same menu from the keyboard, for the word the caret touches in the focused text field, in the window's page or a card's or a panel's frame (`openWindowMenuAtCaret`, `src/main/browserMenu.ts`).
+The main process selects that word, as a Mac's right click on it does, reads where it is drawn (`caretWordPoint`, `src/main/fieldCaret.ts`), clicks on it with the right button and opens the menu there instead of at the pointer; the arrows and Enter then pick in it, as in any native menu.
+With no text field focused it does nothing.
+A message field puts its caret back after it grows only when the caret moved (`ComposerField`), because Chromium marks a word misspelled as it is typed only while no script sets the selection after the edit.
 
 ## Key hints
 

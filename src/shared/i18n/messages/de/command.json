@@ -225,6 +225,8 @@
   "commandSizeLarger": "Alles größer machen",
   "commandSizeReset": "Zur üblichen Größe zurückkehren",
   "commandSizeSmaller": "Alles kleiner machen",
+  "commandSpellingSuggest": "Rechtschreibvorschläge zeigen",
+  "commandSpellingSuggestWords": "Rechtschreibung, Tippfehler, falsch geschrieben, korrigieren, Wörterbuch, Vorschläge, Rechtsklick, Menü",
   "commandTaskCloseDone": "Aufgabe als erledigt schließen",
   "commandTaskCloseDoneWords": "erledigt, fertig, beenden, abgeschlossen, abschließen, schließen, Protokoll, Aufgabe",
   "commandTaskEditTags": "Tags der Aufgabe bearbeiten",

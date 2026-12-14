@@ -1534,6 +1534,8 @@
     <string name="commandSizeLarger">全部放大</string>
     <string name="commandSizeReset">回到一般大小</string>
     <string name="commandSizeSmaller">全部縮小</string>
+    <string name="commandSpellingSuggest">顯示拼字建議</string>
+    <string name="commandSpellingSuggestWords">拼字, 錯字, 拼錯, 更正, 字典, 建議, 右鍵, 選單</string>
     <string name="commandTaskCloseDone">將任務以完成關閉</string>
     <string name="commandTaskCloseDoneWords">完成, 結束, 已完成, 做完, 關閉, 紀錄, 任務</string>
     <string name="commandTaskEditTags">編輯任務的標籤</string>

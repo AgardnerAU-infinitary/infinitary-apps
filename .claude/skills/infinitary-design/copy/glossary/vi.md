@@ -225,6 +225,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | sign-in | đăng nhập | "tài khoản đăng nhập GitHub của bạn", "đăng nhập {place} của ứng dụng". |
 | Something else (a card question's last option) | Điều khác | |
 | spelling dictionary (a misspelled word's Add to Dictionary) | từ điển | The right-click menu's "Thêm vào từ điển". |
+| spelling suggestions (a misspelled word's replacements) | gợi ý chính tả | "Hiện gợi ý chính tả" in command search and the menu's "Không có gợi ý chính tả". |
 | standing direction | chỉ dẫn cố định | As the card's "Có, và đặt làm chỉ dẫn cố định". |
 | standing reply (your words kept on a task, which pass its holds) | phản hồi cố định | |
 | start | bắt đầu / khởi chạy | "Đã khởi chạy", "Bắt đầu dự án mới". |

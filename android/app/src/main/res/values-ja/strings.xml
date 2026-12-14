@@ -1534,6 +1534,8 @@
     <string name="commandSizeLarger">すべてを大きく表示</string>
     <string name="commandSizeReset">通常のサイズに戻す</string>
     <string name="commandSizeSmaller">すべてを小さく表示</string>
+    <string name="commandSpellingSuggest">スペルの候補を表示</string>
+    <string name="commandSpellingSuggestWords">スペル, 綴り, 誤字, 修正, 辞書, 候補, 右クリック, メニュー</string>
     <string name="commandTaskCloseDone">タスクを完了として閉じる</string>
     <string name="commandTaskCloseDoneWords">完了, 終了, 済み, 閉じる, 記録, タスク</string>
     <string name="commandTaskEditTags">タスクのタグを編集</string>

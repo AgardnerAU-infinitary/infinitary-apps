@@ -429,6 +429,22 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandCancelWords());
     },
   },
+  // Opens the window's menu for the word at the caret, as a right click on
+  // it does (docs/keyboard.md, "Spelling in a text field"). The main process
+  // runs it, because only it can click in the window's page.
+  "spelling.suggest": {
+    get label() {
+      return m.commandSpellingSuggest();
+    },
+    scope: "window",
+    runs: "main",
+    repeat: false,
+    risk: "navigate",
+    keys: [{ key: ";", meta: true }],
+    get searchWords() {
+      return searchWords(m.commandSpellingSuggestWords());
+    },
+  },
   "crew.browse": {
     get label() {
       return m.commandCrewBrowse();

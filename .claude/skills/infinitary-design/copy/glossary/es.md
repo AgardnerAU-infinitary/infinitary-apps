@@ -203,6 +203,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | Settings | Configuración | The app's settings window and menu item; a project's own settings are "los ajustes de este proyecto". |
 | sign-in / sign in | inicio de sesión / iniciar sesión | "tu inicio de sesión", "vuelve a iniciar sesión". |
 | spelling dictionary (a misspelled word's Add to Dictionary) | diccionario | The right-click menu's «Añadir al diccionario». |
+| spelling suggestions (a misspelled word's replacements) | sugerencias ortográficas | «Mostrar sugerencias ortográficas» in command search and the menu's «No hay sugerencias ortográficas». |
 | spending budget (a pay-per-use account's own amount per day, week or month) | presupuesto de gasto | "Presupuesto" alone on the button, the row and the task's facts; the crew "reparte su trabajo" (paces) according to it. |
 | standing reply (your words kept on a task, which pass its holds) | respuesta vigente | Feminine. |
 | start | iniciar, empezar | "Iniciada" for a task; "empezar" for the person beginning something. |

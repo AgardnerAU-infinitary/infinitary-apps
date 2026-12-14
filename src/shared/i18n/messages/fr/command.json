@@ -225,6 +225,8 @@
   "commandSizeLarger": "Tout agrandir",
   "commandSizeReset": "Revenir à la taille habituelle",
   "commandSizeSmaller": "Tout réduire",
+  "commandSpellingSuggest": "Afficher les suggestions orthographiques",
+  "commandSpellingSuggestWords": "orthographe, faute, coquille, corriger, dictionnaire, suggestions, clic droit, menu",
   "commandTaskCloseDone": "Clore la tâche comme terminée",
   "commandTaskCloseDoneWords": "terminé, finir, fini, achevé, clore, fermer, fiche, tâche",
   "commandTaskEditTags": "Modifier les étiquettes de la tâche",

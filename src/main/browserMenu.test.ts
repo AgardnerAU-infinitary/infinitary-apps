@@ -53,9 +53,11 @@ describe("the window's right-click menu", () => {
 /**
  * Intent: infinitary-labs/infinitary-apps#1425: a text field underlines a misspelled word but gave
  * no way to fix it, so a right click on the word offers its spelling suggestions and Add to
- * Dictionary above the field's edits. Each reading is the `context-menu` facts Electron gave for a
- * right click on the underlined word in the message box on a Mac, with the suggestions macOS
- * guessed for it; a Mac's right click selects the word first, so Cut and Copy can be picked.
+ * Dictionary above the field's edits. The facts are row-builder fixtures shaped like the
+ * `context-menu` facts Electron gave on a Mac for a right click on the underlined word in a plain
+ * text field the end-to-end probe added to the main page, with the guesses macOS's spell checker
+ * gave for that word in English; a Mac's right click selects the word first, so Cut and Copy can
+ * be picked.
  */
 describe("the window's right-click menu on a misspelled word", () => {
   const onTheWord = {

@@ -19,7 +19,7 @@ source:
   "#the-reply-field-and-the-thread":
     "8861058583725f9d"
   "#pointing-at-part-of-a-card":
-    "4fb9f9f254ae396d"
+    "5a64bdf936a9ef6c"
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
@@ -172,6 +172,7 @@ Vous pouvez aussi sélectionner des mots dans la carte et appuyer sur **Annoter*
 Juste à côté, **Copier** copie les mots sélectionnés en entier, comme ⌘C (Ctrl+C sous Linux et Windows).
 Un clic droit sur des mots sélectionnés dans la fenêtre principale d’Infinitary ouvre un menu avec **Copier** ; dans un champ de texte, il propose aussi **Couper**, **Coller** et **Tout sélectionner**.
 Un clic droit sur un mot qu’un champ de texte souligne comme mal orthographié propose aussi ses suggestions orthographiques, chacune remplaçant le mot, et **Ajouter au dictionnaire**, pour que le mot ne soit plus souligné.
+**Afficher les suggestions orthographiques** (⌘;, ou Ctrl+; sous Linux et Windows) ouvre le même menu au clavier pour le mot où se trouve le curseur.
 Une page web dans l’onglet Navigateur d’une tâche, une image ouverte et le graphe des connaissances gardent leur propre clic droit.
 
 Vous pouvez aussi déplacer un curseur dans les mots d’une carte et sélectionner ou répondre au clavier, comme dans les modes normal et visuel de Vim.

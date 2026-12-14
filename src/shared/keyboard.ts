@@ -122,8 +122,14 @@ export type MoveKey = (typeof MOVE_KEYS)[MoveCommandId];
 
 export const MOVE_KEY_NAMES = Object.values(MOVE_KEYS) as MoveKey[];
 
+/**
+ * Show spelling suggestions, which clicks on the word at the caret
+ * (docs/keyboard.md, "Spelling in a text field").
+ */
+export type SpellingCommandId = "spelling.suggest";
+
 /** The window's size commands, the other commands the main process runs. */
-export type SizeCommandId = Exclude<MainCommandId, MoveCommandId>;
+export type SizeCommandId = Exclude<MainCommandId, MoveCommandId | SpellingCommandId>;
 
 export function isMoveCommand(id: string): id is MoveCommandId {
   return Object.hasOwn(MOVE_KEYS, id);

@@ -225,6 +225,8 @@
   "commandSizeLarger": "모두 크게",
   "commandSizeReset": "원래 크기로",
   "commandSizeSmaller": "모두 작게",
+  "commandSpellingSuggest": "맞춤법 제안 보기",
+  "commandSpellingSuggestWords": "맞춤법, 철자, 오타, 수정, 사전, 제안, 오른쪽 클릭, 메뉴",
   "commandTaskCloseDone": "작업을 완료로 닫기",
   "commandTaskCloseDoneWords": "완료, 마치기, 끝남, 종료, 닫기, 기록, 작업",
   "commandTaskEditTags": "작업의 태그 편집",

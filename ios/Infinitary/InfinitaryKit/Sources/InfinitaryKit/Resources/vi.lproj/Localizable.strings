@@ -1330,6 +1330,8 @@
 "commandSizeLarger" = "Phóng to mọi thứ";
 "commandSizeReset" = "Trở về kích cỡ bình thường";
 "commandSizeSmaller" = "Thu nhỏ mọi thứ";
+"commandSpellingSuggest" = "Hiện gợi ý chính tả";
+"commandSpellingSuggestWords" = "chính tả, lỗi đánh máy, sai chính tả, sửa, từ điển, gợi ý, nhấp chuột phải, menu";
 "commandTaskCloseDone" = "Đóng tác vụ là đã xong";
 "commandTaskCloseDoneWords" = "xong, hoàn tất, hoàn thành, đóng, hồ sơ, tác vụ";
 "commandTaskEditTags" = "Sửa nhãn của tác vụ";

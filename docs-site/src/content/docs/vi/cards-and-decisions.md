@@ -19,7 +19,7 @@ source:
   "#the-reply-field-and-the-thread":
     "8861058583725f9d"
   "#pointing-at-part-of-a-card":
-    "4fb9f9f254ae396d"
+    "5a64bdf936a9ef6c"
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
@@ -172,6 +172,7 @@ Bạn cũng có thể chọn các từ trong thẻ và nhấn **Ghi chú** bên 
 **Sao chép** nằm bên cạnh và sao chép nguyên vẹn các từ đã chọn, như ⌘C (Ctrl+C trên Linux và Windows).
 Nhấp chuột phải vào các từ đã chọn trong cửa sổ chính của Infinitary sẽ mở một menu có **Sao chép**; trong ô nhập chữ, menu còn có **Cắt**, **Dán** và **Chọn tất cả**.
 Nhấp chuột phải vào một từ mà ô nhập chữ gạch dưới vì sai chính tả cũng hiện các gợi ý chính tả, mỗi gợi ý thay cho từ đó, và **Thêm vào từ điển** để từ đó không còn bị gạch dưới.
+**Hiện gợi ý chính tả** (⌘;, hoặc Ctrl+; trên Linux và Windows) mở cùng menu đó bằng bàn phím cho từ ở vị trí con trỏ.
 Trang web trên thẻ mục Trình duyệt của một tác vụ, ảnh đang mở và đồ thị kiến thức giữ menu chuột phải riêng của chúng.
 
 Bạn cũng có thể di chuyển con trỏ qua các từ của thẻ và chọn hoặc trả lời bằng bàn phím, giống như chế độ normal và visual của Vim.

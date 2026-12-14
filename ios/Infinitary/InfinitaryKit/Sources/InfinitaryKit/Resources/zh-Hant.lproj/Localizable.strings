@@ -1330,6 +1330,8 @@
 "commandSizeLarger" = "全部放大";
 "commandSizeReset" = "回到一般大小";
 "commandSizeSmaller" = "全部縮小";
+"commandSpellingSuggest" = "顯示拼字建議";
+"commandSpellingSuggestWords" = "拼字, 錯字, 拼錯, 更正, 字典, 建議, 右鍵, 選單";
 "commandTaskCloseDone" = "將任務以完成關閉";
 "commandTaskCloseDoneWords" = "完成, 結束, 已完成, 做完, 關閉, 紀錄, 任務";
 "commandTaskEditTags" = "編輯任務的標籤";

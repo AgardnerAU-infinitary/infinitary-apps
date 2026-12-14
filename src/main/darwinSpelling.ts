@@ -1,34 +1,56 @@
 import koffi from "koffi";
 import { hostPlatform } from "../core/platform";
 
+/** The words around a misspelled word: `at` is where the word starts in `text`. */
+export type NearbyText = { text: string; at: number };
+
 /**
- * macOS's own spelling guesses for a misspelled word, in the spell checker's
- * current language, for the window's right-click menu (docs/keyboard.md,
- * "Spelling in a text field"). Empty off macOS or where AppKit cannot load.
+ * macOS's own spelling guesses for a misspelled word, for the window's
+ * right-click menu (docs/keyboard.md, "Spelling in a text field"). Empty off
+ * macOS or where AppKit cannot load.
  *
- * Electron leaves its `dictionarySuggestions` empty on a Mac whose spelling
+ * Electron often leaves its `dictionarySuggestions` empty on a Mac whose spelling
  * is set to Automatic by Language, the system's default: Chromium first asks
  * macOS whether the lone word is misspelled without naming a language, and
  * macOS cannot tell one word's language, so it answers that the word is
  * spelled right and Chromium fetches no guesses. The underline comes from a
  * check of the whole text, which macOS can place, so the word is still
- * underlined and named as misspelled. The guesses here name the spell
- * checker's language, as Chromium's own guess list does.
+ * underlined and named as misspelled. Where Electron does give guesses, it
+ * reads the lone word too, so a German word in an English draft gets English
+ * guesses; the menu asks here on every Mac instead.
+ *
+ * The guesses are in the language macOS reads the word in among `nearby`, the
+ * words around it, as the underline was; without them, or where macOS names
+ * none, in the spell checker's own language, which under Automatic by Language
+ * may be Multilingual. A caller may name the language instead, such as `en`,
+ * without changing the person's preference.
  */
-export function darwinSpellingGuesses(word: string): string[] {
+export function darwinSpellingGuesses(
+  word: string,
+  { nearby, language }: { nearby?: NearbyText; language?: string } = {},
+): string[] {
   if (hostPlatform() !== "darwin" || !word) return [];
+  const around =
+    nearby && nearby.text.slice(nearby.at, nearby.at + word.length) === word
+      ? nearby
+      : { text: word, at: 0 };
   try {
     binding ??= bindSpellChecker();
-    return binding(word);
+    return binding(word, around, language);
   } catch {
     return [];
   }
 }
 
-/** One binding per process: koffi declares each signature and struct once. */
-let binding: ((word: string) => string[]) | undefined;
+/** `NSTextCheckingTypeSpelling`. */
+const SPELLING_CHECK = 2;
 
-function bindSpellChecker(): (word: string) => string[] {
+type Binding = (word: string, around: NearbyText, language?: string) => string[];
+
+/** One binding per process: koffi declares each signature and struct once. */
+let binding: Binding | undefined;
+
+function bindSpellChecker(): Binding {
   const objc = koffi.load("/usr/lib/libobjc.A.dylib");
   koffi.load("/System/Library/Frameworks/AppKit.framework/AppKit");
   const range = koffi.struct("InfinitarySpellingRange", { location: "ulong", length: "ulong" });
@@ -39,6 +61,28 @@ function bindSpellChecker(): (word: string) => string[] {
   const sendCString = objc.func("objc_msgSend", "void *", ["void *", "void *", "str"]);
   const sendIndex = objc.func("objc_msgSend", "void *", ["void *", "void *", "ulong"]);
   const utf8 = objc.func("objc_msgSend", "str", ["void *", "void *"]);
+  // checkString:range:types:options:inSpellDocumentWithTag:orthography:wordCount:
+  const sendCheck = objc.func("objc_msgSend", "void *", [
+    "void *",
+    "void *",
+    "void *",
+    range,
+    "uint64",
+    "void *",
+    "long",
+    // i18n-exempt: a koffi type, read by no person
+    "_Out_ void **",
+    // i18n-exempt: a koffi type, read by no person
+    "_Out_ long *",
+  ]);
+  // languageForWordRange:inString:orthography:
+  const sendLanguage = objc.func("objc_msgSend", "void *", [
+    "void *",
+    "void *",
+    range,
+    "void *",
+    "void *",
+  ]);
   // guessesForWordRange:inString:language:inSpellDocumentWithTag:
   const sendGuesses = objc.func("objc_msgSend", "void *", [
     "void *",
@@ -52,22 +96,51 @@ function bindSpellChecker(): (word: string) => string[] {
   const NSString = getClass("NSString");
   const checker = send(getClass("NSSpellChecker"), selector("sharedSpellChecker"));
   if (checker == null) throw new Error("AppKit gave no spell checker");
+  const nsString = (value: string) =>
+    sendCString(send(NSString, selector("alloc")), selector("initWithUTF8String:"), value);
 
-  return (word) => {
-    const text = sendCString(
-      send(NSString, selector("alloc")),
-      selector("initWithUTF8String:"),
-      word,
+  /**
+   * The language macOS reads the word in among the words around it. It needs
+   * the orthography a check of those words finds, and names none without one.
+   */
+  const languageAround = (text: unknown, wordRange: { location: number; length: number }) => {
+    const orthography: unknown[] = [null];
+    sendCheck(
+      checker,
+      selector("checkString:range:types:options:inSpellDocumentWithTag:orthography:wordCount:"),
+      text,
+      { location: 0, length: Number(sendLong(text, selector("length"))) },
+      SPELLING_CHECK,
+      null,
+      0,
+      orthography,
+      [0],
     );
+    if (orthography[0] == null) return null;
+    return sendLanguage(
+      checker,
+      selector("languageForWordRange:inString:orthography:"),
+      wordRange,
+      text,
+      orthography[0],
+    );
+  };
+
+  return (word, around, language) => {
+    const text = nsString(around.text);
     if (text == null) return [];
+    const named = language ? nsString(language) : null;
     try {
-      // NSString counts UTF-16 units, as a JavaScript string's length does.
+      // NSString counts UTF-16 units, as a JavaScript string's length and offsets do.
+      const wordRange = { location: around.at, length: word.length };
+      const read =
+        named ?? (around.text.length > word.length ? languageAround(text, wordRange) : null);
       const guesses = sendGuesses(
         checker,
         selector("guessesForWordRange:inString:language:inSpellDocumentWithTag:"),
-        { location: 0, length: word.length },
+        wordRange,
         text,
-        send(checker, selector("language")),
+        read ?? send(checker, selector("language")),
         0,
       );
       if (guesses == null) return [];
@@ -80,6 +153,7 @@ function bindSpellChecker(): (word: string) => string[] {
       return found;
     } finally {
       send(text, selector("release"));
+      if (named != null) send(named, selector("release"));
     }
   };
 }

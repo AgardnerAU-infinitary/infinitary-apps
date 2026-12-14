@@ -1330,6 +1330,8 @@
 "commandSizeLarger" = "Увеличить всё";
 "commandSizeReset" = "Вернуть обычный размер";
 "commandSizeSmaller" = "Уменьшить всё";
+"commandSpellingSuggest" = "Показать варианты написания";
+"commandSpellingSuggestWords" = "орфография, опечатка, ошибка, исправить, словарь, варианты, правый клик, меню";
 "commandTaskCloseDone" = "Закрыть задачу как выполненную";
 "commandTaskCloseDoneWords" = "готово, завершить, завершена, выполнена, закрыть, журнал, задача";
 "commandTaskEditTags" = "Изменить метки задачи";

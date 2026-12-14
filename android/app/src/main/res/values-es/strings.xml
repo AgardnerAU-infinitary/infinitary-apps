@@ -1668,6 +1668,8 @@
     <string name="commandSizeLarger">Agrandar todo</string>
     <string name="commandSizeReset">Volver al tamaño habitual</string>
     <string name="commandSizeSmaller">Achicar todo</string>
+    <string name="commandSpellingSuggest">Mostrar sugerencias ortográficas</string>
+    <string name="commandSpellingSuggestWords">ortografía, errata, mal escrito, corregir, diccionario, sugerencias, clic derecho, menú</string>
     <string name="commandTaskCloseDone">Cerrar la tarea como hecha</string>
     <string name="commandTaskCloseDoneWords">hecho, terminar, terminada, completar, cerrar, registro, tarea</string>
     <string name="commandTaskEditTags">Editar las etiquetas de la tarea</string>

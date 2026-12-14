@@ -1601,6 +1601,8 @@
     <string name="commandSizeLarger">Alles größer machen</string>
     <string name="commandSizeReset">Zur üblichen Größe zurückkehren</string>
     <string name="commandSizeSmaller">Alles kleiner machen</string>
+    <string name="commandSpellingSuggest">Rechtschreibvorschläge zeigen</string>
+    <string name="commandSpellingSuggestWords">Rechtschreibung, Tippfehler, falsch geschrieben, korrigieren, Wörterbuch, Vorschläge, Rechtsklick, Menü</string>
     <string name="commandTaskCloseDone">Aufgabe als erledigt schließen</string>
     <string name="commandTaskCloseDoneWords">erledigt, fertig, beenden, abgeschlossen, abschließen, schließen, Protokoll, Aufgabe</string>
     <string name="commandTaskEditTags">Tags der Aufgabe bearbeiten</string>
