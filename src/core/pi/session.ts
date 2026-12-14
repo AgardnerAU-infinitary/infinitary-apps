@@ -32,6 +32,7 @@ import {
 } from "@earendil-works/pi-coding-agent";
 import type { CrewSpeed } from "@shared/crewSpeed";
 import { isCustomApiProvider } from "@shared/customApi";
+import type { FmUsage } from "@shared/events";
 import { isMessageTooBig } from "@shared/plainProblem";
 import { COPILOT_PROVIDER_ID } from "@shared/providers";
 import type { Reasoning } from "@shared/reasoning";
@@ -67,9 +68,9 @@ import { createWebSearchTool, runCodexSearch, servesCodexSearch } from "./codexS
 import { PI_CONTROL_PROFILE } from "./controlProfile";
 import { speedRuntime } from "./crewSpeed";
 import { withoutCompactedThinking } from "./customCompactedThinking";
-import { customCompaction } from "./customCompaction";
+import { customCompaction, customReportedProvider } from "./customCompaction";
 import { customPictureContext } from "./customPictureContext";
-import { piCardWriter, type WireEffort, wireEffort } from "./piCardWriter";
+import { piCardWriter, replyEffort, type WireEffort, wireEffort } from "./piCardWriter";
 import { typedWordsBlocks } from "./typedWordsBlocks";
 
 export { PI_CONTROL_PROFILE } from "./controlProfile";
@@ -278,6 +279,48 @@ function requestClock(session: AgentSession): PiRequestClock {
   };
 }
 
+/** Hands on each request's sent level as the agent's payload hook passes the final payload to its adapter. */
+function keepSentEffort(
+  agent: NonNullable<AgentSession["agent"]>,
+  keep: (sent: WireEffort) => void,
+): void {
+  const payload = agent.onPayload;
+  agent.onPayload = async (body, model) => {
+    const changed = await payload?.call(agent, body, model);
+    keep({ provider: model.provider, model: model.id, level: wireEffort(changed ?? body) });
+    return changed;
+  };
+}
+
+/**
+ * Usage with what the usage report names: the level a reply's request ran at,
+ * and the provider name of the custom connection model the usage is booked
+ * under. Every usage is booked under the session's model (`modelRef`), a
+ * compaction's and a retried attempt's included, so its name comes from there.
+ */
+function withReportFacts(
+  event: SessionEvent,
+  raw: unknown,
+  effortOf: (reply: AssistantMessage) => FmUsage["effort"],
+  model: { provider: string; id: string } | undefined,
+): SessionEvent {
+  if (event.type !== "turn_end" && event.type !== "tool_end") return event;
+  if (!event.usage && !event.observed) return event;
+  const ended = raw as { type?: unknown; message?: { role?: unknown } } | null;
+  const reply =
+    event.type === "turn_end" && ended?.type === "turn_end" && ended.message?.role === "assistant"
+      ? (ended.message as AssistantMessage)
+      : undefined;
+  const effort = reply ? effortOf(reply) : undefined;
+  const providerName = model ? customReportedProvider(model.provider, model.id) : undefined;
+  const facts = { ...(effort ? { effort } : {}), ...(providerName ? { providerName } : {}) };
+  return {
+    ...event,
+    ...(event.usage ? { usage: { ...event.usage, ...facts } } : {}),
+    ...(event.observed ? { observed: { ...event.observed, ...facts } } : {}),
+  };
+}
+
 /** What a second prompt, a steer, or a prompt after dispose is told. */
 const ONE_QUESTION_TEXT = "A one-shot session answers one question.";
 const ENDED_SESSION_TEXT = "This conversation has ended.";
@@ -302,10 +345,14 @@ class PiOneShotSession implements ModelSession {
     this.markClosed = resolve;
   });
 
+  private sent: WireEffort | undefined;
+
   constructor(
     private readonly session: AgentSession,
     private readonly owner: string,
-  ) {}
+  ) {
+    if (session.agent) keepSentEffort(session.agent, (sent) => (this.sent = sent));
+  }
 
   get sessionId(): string {
     return this.session.sessionId;
@@ -340,7 +387,15 @@ class PiOneShotSession implements ModelSession {
     );
     const deliver = holdingRecoverableAttempt((event) => {
       const reported = rewriteTimedOutTurn(event, this.failure !== undefined, this.failure ?? "");
-      for (const sessionEvent of translate(reported)) listener(sessionEvent);
+      for (const sessionEvent of translate(reported))
+        listener(
+          withReportFacts(
+            sessionEvent,
+            reported,
+            (reply) => replyEffort(reply, this.session.modelRuntime, this.sent, false),
+            this.modelRef(),
+          ),
+        );
     });
     return this.session.subscribe((event) => deliver(event));
   }
@@ -441,6 +496,8 @@ class PiRollingSession implements ModelSession {
   private given: string[] = [];
   private lastAssistant: AssistantMessage | undefined;
   private writer: WritingModel | undefined;
+  /** What the newest request's payload sent as its level (`wireEffort`). */
+  private sent: WireEffort | undefined;
   private disposed = false;
   /** Includes host-side prompt preparation before Pi itself becomes busy. */
   private readonly promptFinishes = new Set<Promise<void>>();
@@ -517,19 +574,7 @@ class PiRollingSession implements ModelSession {
     // asked once the stop stands never runs and says why, and a call it
     // lets run is one the stop waits on.
     if (agent) {
-      let request: WireEffort | undefined;
-      if (options.perTurn) {
-        const payload = agent.onPayload;
-        agent.onPayload = async (body, model) => {
-          const changed = await payload?.call(agent, body, model);
-          request = {
-            provider: model.provider,
-            model: model.id,
-            level: wireEffort(changed ?? body),
-          };
-          return changed;
-        };
-      }
+      keepSentEffort(agent, (sent) => (this.sent = sent));
       const before = agent.beforeToolCall;
       agent.beforeToolCall = async (context, signal) => {
         if (this.stop) return { block: true, reason: SAFE_STOP_BLOCKED_TEXT };
@@ -541,7 +586,7 @@ class PiRollingSession implements ModelSession {
           this.writer = piCardWriter(
             context.assistantMessage,
             session.modelRuntime,
-            request,
+            this.sent,
             options.local,
           );
         this.executing.set(id, { callId: id, toolName: name });
@@ -598,7 +643,14 @@ class PiRollingSession implements ModelSession {
     const deliver = holdingRecoverableAttempt((event) => {
       const rewritten = rewriteTimedOutTurn(event, this.failure !== undefined, this.failure ?? "");
       for (const sessionEvent of translate(rewritten)) {
-        listener(sessionEvent);
+        listener(
+          withReportFacts(
+            sessionEvent,
+            rewritten,
+            (reply) => replyEffort(reply, this.session.modelRuntime, this.sent, this.options.local),
+            this.modelRef(),
+          ),
+        );
       }
     });
     this.readListeners.add(listener);

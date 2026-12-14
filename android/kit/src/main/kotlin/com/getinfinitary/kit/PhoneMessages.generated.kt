@@ -291,6 +291,8 @@ object PhoneMessages {
     fun `accountsCustomApiPriceInvalid`(): String = PhoneWords.format("accountsCustomApiPriceInvalid", listOf())
     fun `accountsCustomApiPriceName`(): String = PhoneWords.format("accountsCustomApiPriceName", listOf())
     fun `accountsCustomApiPriceOutput`(): String = PhoneWords.format("accountsCustomApiPriceOutput", listOf())
+    fun `accountsCustomApiPriceProvider`(): String = PhoneWords.format("accountsCustomApiPriceProvider", listOf())
+    fun `accountsCustomApiPriceProviderHint`(`protocol`: String): String = PhoneWords.format("accountsCustomApiPriceProviderHint", listOf(`protocol`))
     fun `accountsCustomApiPriceTitle`(): String = PhoneWords.format("accountsCustomApiPriceTitle", listOf())
     fun `accountsCustomApiProfileRefused`(`profile`: String): String = PhoneWords.format("accountsCustomApiProfileRefused", listOf(`profile`))
     fun `accountsCustomApiProfileRefusedSaid`(`profile`: String, `reason`: String): String = PhoneWords.format("accountsCustomApiProfileRefusedSaid", listOf(`profile`, `reason`))

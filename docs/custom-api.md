@@ -111,7 +111,9 @@ This is a transport lifetime, not the account Pause policy.
    An answer that comes while a pointer press in the form is held is drawn on its release (`useHeldUnderPress`), so a refusal's sentence and its exception never move the pressed control, such as **+ Add by hand**, away before the release lands.
    On Edit at the same address the key field reads "Saved key kept · type to replace", beside **Remove saved key**; an empty key there keeps the saved one.
    Each model row has its check status, ID, context and output tokens, Reasoning profile, Cache retention and a remove button.
-   A folded **Name and price** part under it takes an optional display name, four prices in US dollars per million tokens (input, output, cache read, cache write) and a **Free** switch that sets all four to zero (INF-6581's plan, piece 1); it opens on its own when the line already states one.
+   A folded **Name and price** part under it takes an optional display name, an optional **Provider name**, four prices in US dollars per million tokens (input, output, cache read, cache write) and a **Free** switch that sets all four to zero (INF-6581's plan, piece 1); it opens on its own when the line already states one.
+   The provider name is the `provider` the usage report gives the model's calls (`docs/usage-report.md`), such as the company that hosts it; left blank, the report names `anthropic` for an Anthropic Messages connection and `openai` for either OpenAI protocol (`reportedProviderName`), whose placeholder the field shows.
+   Like the name and prices, it is never part of the model's check, so changing it saves without checking again.
    **Fetch from server** lists the server's models above the lines; picking one adds its line with the limits the server states, and **Add by hand** adds an empty line.
    A listed model already added shows a check mark, and pressing it again removes its line.
    Above the listed models, **Filter models** narrows the list to the IDs that hold the typed words anywhere, ignoring case, beside a count of how many it shows ("12 of 41"); **Add N shown** adds a line for every shown chat model not yet added, each with the limits the server states, and reads **All shown are added**, disabled, when none is left, putting the keyboard on the filter.
@@ -468,7 +470,7 @@ Neither policy prevents implicit server logging/caching.
 
 A team can define its custom connections once, in a file in Pi's `models.json` format that each computer reads (`src/core/pi/customApiFile.ts`).
 Each entry under `providers` is one connection: `name`, `baseUrl`, `api` (`openai-completions`, `openai-responses` or `anthropic-messages`), visible `headers`, `compat`, and `models[]` with `id`, `name`, `contextWindow`, `maxTokens`, `input`, `cost`, `reasoning`, `thinkingLevelMap`, `samplingParams` and `samplingParamsByThinkingLevel`.
-Infinitary's own keys sit in an `infinitary` object: on the provider, `secretHeaders` (header names each computer types a value for) and `compaction`; on a model, `cacheRetention`, `reasoningProfile` and `compaction`.
+Infinitary's own keys sit in an `infinitary` object: on the provider, `secretHeaders` (header names each computer types a value for) and `compaction`; on a model, `cacheRetention`, `reasoningProfile`, `compaction` and `provider`, the model's provider name for the usage report, as the form's **Provider name** takes it (cut at 64 characters; text or nothing, else the file is not valid).
 Pi's own reader ignores that object, so one file serves both.
 Comments and trailing commas are read as Pi reads them.
 A limit the file leaves out is unknown (0), for the server's model list or this computer's own typed number to fill, never Pi's defaults.

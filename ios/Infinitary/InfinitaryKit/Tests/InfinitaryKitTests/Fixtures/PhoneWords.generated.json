@@ -295,6 +295,8 @@
   {"said":{"m":"accountsCustomApiPriceInvalid"},"words":"Write each price as a number of US dollars, such as 3 or 0.25."},
   {"said":{"m":"accountsCustomApiPriceName"},"words":"Display name"},
   {"said":{"m":"accountsCustomApiPriceOutput"},"words":"Output"},
+  {"said":{"m":"accountsCustomApiPriceProvider"},"words":"Provider name"},
+  {"said":{"m":"accountsCustomApiPriceProviderHint","a":{"protocol":"‹protocol›"}},"words":"Usage reports name this as the model's provider, such as the company that hosts it. Left blank, they name ‹protocol›, from the API protocol. Changing it never checks the model again."},
   {"said":{"m":"accountsCustomApiPriceTitle"},"words":"Name and price"},
   {"said":{"m":"accountsCustomApiProfileRefused","a":{"profile":"‹profile›"}},"words":"The server refused the settings ‹profile› sends, and answered without them."},
   {"said":{"m":"accountsCustomApiProfileRefusedSaid","a":{"profile":"‹profile›","reason":"‹reason›"}},"words":"The server refused the settings ‹profile› sends, and answered without them. It said: “‹reason›”"},

@@ -291,6 +291,8 @@ public enum PhoneMessages {
     public static func `accountsCustomApiPriceInvalid`() -> String { PhoneWords.format("accountsCustomApiPriceInvalid", []) }
     public static func `accountsCustomApiPriceName`() -> String { PhoneWords.format("accountsCustomApiPriceName", []) }
     public static func `accountsCustomApiPriceOutput`() -> String { PhoneWords.format("accountsCustomApiPriceOutput", []) }
+    public static func `accountsCustomApiPriceProvider`() -> String { PhoneWords.format("accountsCustomApiPriceProvider", []) }
+    public static func `accountsCustomApiPriceProviderHint`(`protocol`: String) -> String { PhoneWords.format("accountsCustomApiPriceProviderHint", [`protocol`]) }
     public static func `accountsCustomApiPriceTitle`() -> String { PhoneWords.format("accountsCustomApiPriceTitle", []) }
     public static func `accountsCustomApiProfileRefused`(`profile`: String) -> String { PhoneWords.format("accountsCustomApiProfileRefused", [`profile`]) }
     public static func `accountsCustomApiProfileRefusedSaid`(`profile`: String, `reason`: String) -> String { PhoneWords.format("accountsCustomApiProfileRefusedSaid", [`profile`, `reason`]) }
@@ -9002,6 +9004,8 @@ extension PhoneWords {
         "accountsCustomApiPriceInvalid": [],
         "accountsCustomApiPriceName": [],
         "accountsCustomApiPriceOutput": [],
+        "accountsCustomApiPriceProvider": [],
+        "accountsCustomApiPriceProviderHint": ["protocol"],
         "accountsCustomApiPriceTitle": [],
         "accountsCustomApiProfileRefused": ["profile"],
         "accountsCustomApiProfileRefusedSaid": ["profile", "reason"],

@@ -58,6 +58,11 @@ Usage subscribers refresh on these completions as well as ordinary replies.
   That listed zero comes only from a custom model the person stated as free, since a catalog entry listing every rate at zero counts as no price; Pi's normalizer records it only when the turn measured tokens.
   Custom models take a name and price stated on their line, else listed price metadata from an exact model-id match in the local catalog (`docs/custom-api.md`); unpriced ids or unreported counts stay unavailable.
   Nothing is repriced: a record keeps the estimate it was written with.
+- **Reasoning level.**
+  `effort` is the level the request was sent, as a card's model chip reads it (`replyEffort`, `src/core/pi/piCardWriter.ts`): Pi reads it from the request's final payload, where a custom model's stated per-level request fields count as the level they were chosen for.
+  A Claude row carries the level the app runs Claude's client at, only when every share of the call is the turn's own model, never a subagent's.
+  `off` means thinking was off or the model has none, and `default` that the model kept its own level; it stays null where the session could not tell, and on a row written before the column.
+  The usage report sends it (`docs/usage-report.md`); Settings → Usage does not read it.
 
 ## What a request was
 

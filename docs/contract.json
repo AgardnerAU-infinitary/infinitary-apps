@@ -29104,6 +29104,11 @@
                                     }
                                   }
                                 },
+                                "providerName": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
                                 "input": {
                                   "maxItems": 2,
                                   "type": "array",
@@ -30865,6 +30870,11 @@
                         }
                       }
                     },
+                    "providerName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
                     "input": {
                       "maxItems": 2,
                       "type": "array",
@@ -31134,6 +31144,11 @@
                           "maximum": 1000000
                         }
                       }
+                    },
+                    "providerName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
                     },
                     "input": {
                       "maxItems": 2,
@@ -31604,6 +31619,11 @@
                           "maximum": 1000000
                         }
                       }
+                    },
+                    "providerName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
                     },
                     "input": {
                       "maxItems": 2,
@@ -32287,6 +32307,11 @@
                       "maximum": 1000000
                     }
                   }
+                },
+                "providerName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 },
                 "input": {
                   "maxItems": 2,
@@ -32977,6 +33002,11 @@
                     }
                   }
                 },
+                "providerName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
                 "input": {
                   "maxItems": 2,
                   "type": "array",
@@ -33560,6 +33590,11 @@
                       "maximum": 1000000
                     }
                   }
+                },
+                "providerName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 },
                 "input": {
                   "maxItems": 2,
@@ -51733,6 +51768,11 @@
                         }
                       }
                     },
+                    "providerName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
                     "input": {
                       "maxItems": 2,
                       "type": "array",
@@ -52002,6 +52042,11 @@
                           "maximum": 1000000
                         }
                       }
+                    },
+                    "providerName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
                     },
                     "input": {
                       "maxItems": 2,
@@ -52477,6 +52522,11 @@
                           "maximum": 1000000
                         }
                       }
+                    },
+                    "providerName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
                     },
                     "input": {
                       "maxItems": 2,
@@ -53083,6 +53133,11 @@
                         }
                       }
                     },
+                    "providerName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
                     "input": {
                       "maxItems": 2,
                       "type": "array",
@@ -53580,6 +53635,11 @@
                       "maximum": 1000000
                     }
                   }
+                },
+                "providerName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 },
                 "input": {
                   "maxItems": 2,
@@ -54165,6 +54225,11 @@
                       "maximum": 1000000
                     }
                   }
+                },
+                "providerName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 },
                 "input": {
                   "maxItems": 2,
@@ -54849,6 +54914,11 @@
                     }
                   }
                 },
+                "providerName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
                 "input": {
                   "maxItems": 2,
                   "type": "array",
@@ -55431,6 +55501,11 @@
                     }
                   }
                 },
+                "providerName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
                 "input": {
                   "maxItems": 2,
                   "type": "array",
@@ -55954,6 +56029,11 @@
                               }
                             }
                           },
+                          "providerName": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
                           "input": {
                             "maxItems": 2,
                             "type": "array",
@@ -56391,6 +56471,11 @@
                                 "maximum": 1000000
                               }
                             }
+                          },
+                          "providerName": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
                           },
                           "input": {
                             "maxItems": 2,
@@ -56864,6 +56949,11 @@
                         "maximum": 1000000
                       }
                     }
+                  },
+                  "providerName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
                   },
                   "input": {
                     "maxItems": 2,
@@ -140219,6 +140309,23 @@
                         "5m"
                       ]
                     },
+                    "effort": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "minimal",
+                        "low",
+                        "medium",
+                        "high",
+                        "xhigh",
+                        "max",
+                        "default"
+                      ]
+                    },
+                    "providerName": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
                     "models": {
                       "type": "array",
                       "items": {
@@ -161868,6 +161975,23 @@
                       "5m"
                     ]
                   },
+                  "effort": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "minimal",
+                      "low",
+                      "medium",
+                      "high",
+                      "xhigh",
+                      "max",
+                      "default"
+                    ]
+                  },
+                  "providerName": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
                   "models": {
                     "type": "array",
                     "items": {
@@ -162255,6 +162379,23 @@
                       "1h",
                       "5m"
                     ]
+                  },
+                  "effort": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "minimal",
+                      "low",
+                      "medium",
+                      "high",
+                      "xhigh",
+                      "max",
+                      "default"
+                    ]
+                  },
+                  "providerName": {
+                    "type": "string",
+                    "maxLength": 64
                   },
                   "models": {
                     "type": "array",
@@ -165906,6 +166047,23 @@
                                         "5m"
                                       ]
                                     },
+                                    "effort": {
+                                      "type": "string",
+                                      "enum": [
+                                        "off",
+                                        "minimal",
+                                        "low",
+                                        "medium",
+                                        "high",
+                                        "xhigh",
+                                        "max",
+                                        "default"
+                                      ]
+                                    },
+                                    "providerName": {
+                                      "type": "string",
+                                      "maxLength": 64
+                                    },
                                     "models": {
                                       "type": "array",
                                       "items": {
@@ -166162,6 +166320,23 @@
                                         "1h",
                                         "5m"
                                       ]
+                                    },
+                                    "effort": {
+                                      "type": "string",
+                                      "enum": [
+                                        "off",
+                                        "minimal",
+                                        "low",
+                                        "medium",
+                                        "high",
+                                        "xhigh",
+                                        "max",
+                                        "default"
+                                      ]
+                                    },
+                                    "providerName": {
+                                      "type": "string",
+                                      "maxLength": 64
                                     },
                                     "models": {
                                       "type": "array",
@@ -166439,6 +166614,23 @@
                                         "5m"
                                       ]
                                     },
+                                    "effort": {
+                                      "type": "string",
+                                      "enum": [
+                                        "off",
+                                        "minimal",
+                                        "low",
+                                        "medium",
+                                        "high",
+                                        "xhigh",
+                                        "max",
+                                        "default"
+                                      ]
+                                    },
+                                    "providerName": {
+                                      "type": "string",
+                                      "maxLength": 64
+                                    },
                                     "models": {
                                       "type": "array",
                                       "items": {
@@ -166695,6 +166887,23 @@
                                         "1h",
                                         "5m"
                                       ]
+                                    },
+                                    "effort": {
+                                      "type": "string",
+                                      "enum": [
+                                        "off",
+                                        "minimal",
+                                        "low",
+                                        "medium",
+                                        "high",
+                                        "xhigh",
+                                        "max",
+                                        "default"
+                                      ]
+                                    },
+                                    "providerName": {
+                                      "type": "string",
+                                      "maxLength": 64
                                     },
                                     "models": {
                                       "type": "array",
@@ -172351,6 +172560,11 @@
                               }
                             }
                           },
+                          "providerName": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
                           "input": {
                             "maxItems": 2,
                             "type": "array",
@@ -173103,6 +173317,23 @@
                       "5m"
                     ]
                   },
+                  "effort": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "minimal",
+                      "low",
+                      "medium",
+                      "high",
+                      "xhigh",
+                      "max",
+                      "default"
+                    ]
+                  },
+                  "providerName": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
                   "models": {
                     "type": "array",
                     "items": {
@@ -173359,6 +173590,23 @@
                       "1h",
                       "5m"
                     ]
+                  },
+                  "effort": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "minimal",
+                      "low",
+                      "medium",
+                      "high",
+                      "xhigh",
+                      "max",
+                      "default"
+                    ]
+                  },
+                  "providerName": {
+                    "type": "string",
+                    "maxLength": 64
                   },
                   "models": {
                     "type": "array",
@@ -173636,6 +173884,23 @@
                       "5m"
                     ]
                   },
+                  "effort": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "minimal",
+                      "low",
+                      "medium",
+                      "high",
+                      "xhigh",
+                      "max",
+                      "default"
+                    ]
+                  },
+                  "providerName": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
                   "models": {
                     "type": "array",
                     "items": {
@@ -173892,6 +174157,23 @@
                       "1h",
                       "5m"
                     ]
+                  },
+                  "effort": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "minimal",
+                      "low",
+                      "medium",
+                      "high",
+                      "xhigh",
+                      "max",
+                      "default"
+                    ]
+                  },
+                  "providerName": {
+                    "type": "string",
+                    "maxLength": 64
                   },
                   "models": {
                     "type": "array",
@@ -194269,6 +194551,11 @@
                                     }
                                   }
                                 },
+                                "providerName": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
                                 "input": {
                                   "maxItems": 2,
                                   "type": "array",
@@ -197058,6 +197345,11 @@
                                       "maximum": 1000000
                                     }
                                   }
+                                },
+                                "providerName": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
                                 },
                                 "input": {
                                   "maxItems": 2,
@@ -203093,6 +203385,11 @@
                             }
                           }
                         },
+                        "providerName": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
                         "input": {
                           "maxItems": 2,
                           "type": "array",
@@ -204600,6 +204897,11 @@
                           }
                         }
                       },
+                      "providerName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
                       "input": {
                         "maxItems": 2,
                         "type": "array",
@@ -204869,6 +205171,11 @@
                             "maximum": 1000000
                           }
                         }
+                      },
+                      "providerName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
                       },
                       "input": {
                         "maxItems": 2,
@@ -205340,6 +205647,11 @@
                             "maximum": 1000000
                           }
                         }
+                      },
+                      "providerName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
                       },
                       "input": {
                         "maxItems": 2,
@@ -206017,6 +206329,11 @@
                       }
                     }
                   },
+                  "providerName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
                   "input": {
                     "maxItems": 2,
                     "type": "array",
@@ -206687,6 +207004,11 @@
                       }
                     }
                   },
+                  "providerName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
                   "input": {
                     "maxItems": 2,
                     "type": "array",
@@ -207264,6 +207586,11 @@
                       }
                     }
                   },
+                  "providerName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
                   "input": {
                     "maxItems": 2,
                     "type": "array",
@@ -207722,6 +208049,11 @@
                                   "maximum": 1000000
                                 }
                               }
+                            },
+                            "providerName": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
                             },
                             "input": {
                               "maxItems": 2,

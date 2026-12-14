@@ -295,6 +295,8 @@
     <string name="accountsCustomApiPriceInvalid">Viết mỗi mức giá dưới dạng số đô la Mỹ, chẳng hạn 3 hoặc 0,25.</string>
     <string name="accountsCustomApiPriceName">Tên hiển thị</string>
     <string name="accountsCustomApiPriceOutput">Đầu ra</string>
+    <string name="accountsCustomApiPriceProvider">Tên nhà cung cấp</string>
+    <string name="accountsCustomApiPriceProviderHint">Nhà cung cấp mà báo cáo sử dụng ghi cho mô hình này, chẳng hạn công ty lưu trữ mô hình. Để trống, báo cáo sẽ ghi %1$s theo giao thức API. Đổi tên này sẽ không kiểm tra lại mô hình.</string>
     <string name="accountsCustomApiPriceTitle">Tên và giá</string>
     <string name="accountsCustomApiProfileRefused">Máy chủ đã từ chối các cài đặt mà %1$s gửi, và đã phản hồi khi không có chúng.</string>
     <string name="accountsCustomApiProfileRefusedSaid">Máy chủ đã từ chối các cài đặt mà %1$s gửi, và đã phản hồi khi không có chúng. Phản hồi: “%2$s”</string>

@@ -248,6 +248,13 @@ A model saved before has none, reads as having none and keeps its proofs: the ch
 An older app drops the object when it reads the file, so the model's fingerprint no longer matches and it sends nothing until the person checks it again.
 The format revision stays at 1.
 
+## A custom model's provider name
+
+A custom connection's model may carry an optional `providerName` in `custom-auth.json` and in a connection file's definition, the provider the usage report names for it (`docs/custom-api.md`).
+A model saved before has none and reads as having none, so the report names its protocol's provider; the check fingerprint never includes it, so no model is checked again for it.
+An older app drops the field when it reads the file and keeps its proofs.
+The format revision stays at 1.
+
 ## Integration name repairs
 
 An automatic GitHub name repair saves the distinct name in the existing `integrations/settings.json` shape, preserving paused state and disabled actions.
@@ -525,6 +532,14 @@ An older build refuses the profile on its migration history ("Before services st
 Null on every existing row and on every row of a conversation's own requests, so an older question's row reads as the task's conversation, as before.
 `UsageStore.record` is its only writer; no published view reads it.
 Dropping the column reverses it: the quiet look and the possible-repetition wake then read a question asked about the task as the conversation's own request again.
+An older build refuses the profile on its migration history ("Before services start").
+
+## A request's reasoning level
+
+`usage_events.effort` keeps, per recorded request, the reasoning level it ran at (`docs/usage.md`, "What the ledger records").
+Null on every existing row, which the usage report sends with no level.
+`UsageStore.record` is its only writer; no published view, daily total or cost limit reads it.
+Dropping the column reverses it: the report sends no level until a new row names one.
 An older build refuses the profile on its migration history ("Before services start").
 
 ## Grouping the crew animation

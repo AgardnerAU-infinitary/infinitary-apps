@@ -19,9 +19,9 @@ source:
   "#decision-models-you-turn-on":
     "5207ca13856898d0"
   "#your-companys-usage-reporting":
-    "d7ded540f0390558"
+    "12caa052f9bbc3d6"
   "#your-own-usage-reporting":
-    "20c54be22b1f0804"
+    "b0a6836101e19163"
   "#your-organizations-policy-address":
     "7ce905f7ff0efbf8"
   "#update-checks":
@@ -124,7 +124,8 @@ Desative-o ou remova-o no mesmo lugar.
 
 Se o seu arquivo de ajustes do Claude Code ou o seu shell configura relatórios de uso para a sua empresa, como o guia do Claude Code descreve, o Infinitary envia o uso de todo o trabalho feito aqui para o mesmo lugar.
 O trabalho do Claude vai como os registros que o próprio Claude Code enviaria para lá.
-O trabalho de qualquer outro modelo vai com os mesmos nomes, com o modelo, o provedor, os tokens, o custo estimado, se o seu imediato ou um tripulante o fez, o tipo de trabalho e o e-mail do seu login do Claude Code, nunca as suas palavras, os títulos das tarefas nem os nomes dos projetos.
+O trabalho de qualquer outro modelo vai com os mesmos nomes, com o modelo, o provedor, o nível de raciocínio, os tokens, o custo estimado, se o seu imediato ou um tripulante o fez, o tipo de trabalho e o e-mail do seu login do Claude Code, nunca as suas palavras, os títulos das tarefas nem os nomes dos projetos.
+Para o modelo de uma API personalizada, o provedor é o que estiver em **Nome do provedor**, dentro de **Nome e preço**, ou então `anthropic` ou `openai`, conforme o protocolo de API.
 Ajustes → **Uso** diz para onde ele vai.
 Se esse lugar continuar recusando o uso da sua tripulação, ou não puder ser alcançado, essa linha diz isso no lugar.
 Uma configuração que o administrador da sua empresa gerencia para o computador inteiro chega ao Claude Code diretamente, como sempre, e o Infinitary também envia para lá o trabalho de qualquer outro modelo, do mesmo jeito.
@@ -141,7 +142,7 @@ Ajustes → **Geral** mostra esse lugar em **Definido pela sua organização**, 
 ## Seus próprios relatórios de uso {#your-own-usage-reporting}
 
 Uma conexão de relatórios que você adiciona em Ajustes → **Inteligência** envia o uso da sua tripulação para a ferramenta de monitoramento ou rastreamento que você indicar, como Grafana, Datadog ou Langfuse, assim que você salva.
-Ela envia os mesmos registros: tempos, modelos, tokens e custo estimado, se o trabalho foi do seu imediato ou de um tripulante e o tipo de trabalho, nunca títulos de tarefas ou nomes de projetos.
+Ela envia os mesmos registros: tempos, modelos, níveis de raciocínio, tokens e custo estimado, se o trabalho foi do seu imediato ou de um tripulante e o tipo de trabalho, nunca títulos de tarefas ou nomes de projetos.
 Cada registro leva também o e-mail do seu login no Claude Code, quando o computador onde seu imediato mora tem um, para que a ferramenta conte o seu trabalho por pessoa.
 Suas palavras só vão junto se você ligar **Enviar também prompts e respostas**: os prompts que sua tripulação recebe, as respostas dela e o que ela passa às ferramentas, com as chaves e senhas que o Infinitary reconhece ocultadas antes.
 A configuração de relatórios de uma empresa nunca recebe suas palavras.

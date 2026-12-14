@@ -298,6 +298,8 @@
     <string name="accountsCustomApiPriceInvalid">Write each price as a number of US dollars, such as 3 or 0.25.</string>
     <string name="accountsCustomApiPriceName">Display name</string>
     <string name="accountsCustomApiPriceOutput">Output</string>
+    <string name="accountsCustomApiPriceProvider">Provider name</string>
+    <string name="accountsCustomApiPriceProviderHint">Usage reports name this as the model\'s provider, such as the company that hosts it. Left blank, they name %1$s, from the API protocol. Changing it never checks the model again.</string>
     <string name="accountsCustomApiPriceTitle">Name and price</string>
     <string name="accountsCustomApiProfileRefused">The server refused the settings %1$s sends, and answered without them.</string>
     <string name="accountsCustomApiProfileRefusedSaid">The server refused the settings %1$s sends, and answered without them. It said: “%2$s”</string>

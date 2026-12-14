@@ -19,9 +19,9 @@ source:
   "#decision-models-you-turn-on":
     "5207ca13856898d0"
   "#your-companys-usage-reporting":
-    "d7ded540f0390558"
+    "12caa052f9bbc3d6"
   "#your-own-usage-reporting":
-    "20c54be22b1f0804"
+    "b0a6836101e19163"
   "#your-organizations-policy-address":
     "7ce905f7ff0efbf8"
   "#update-checks":
@@ -124,7 +124,8 @@ Désactivez-le ou retirez-le au même endroit.
 
 Si votre fichier de réglages Claude Code ou votre shell configure des rapports d’utilisation pour votre entreprise, comme le décrit le guide de Claude Code, Infinitary envoie au même endroit l’utilisation de tout le travail fait ici.
 Le travail de Claude part sous la forme des relevés que Claude Code lui-même y enverrait.
-Le travail de tout autre modèle part sous les mêmes noms, avec son modèle, son fournisseur, ses tokens, son coût estimé, le fait que votre second ou un membre d’équipage l’a fait, le type de travail et l’adresse e-mail de votre connexion Claude Code, jamais vos mots, les titres des tâches ni les noms des projets.
+Le travail de tout autre modèle part sous les mêmes noms, avec son modèle, son fournisseur, son niveau de raisonnement, ses tokens, son coût estimé, le fait que votre second ou un membre d’équipage l’a fait, le type de travail et l’adresse e-mail de votre connexion Claude Code, jamais vos mots, les titres des tâches ni les noms des projets.
+Pour le modèle d’une API personnalisée, le fournisseur est celui saisi dans **Nom du fournisseur** sous **Nom et prix**, sinon `anthropic` ou `openai`, selon le protocole d’API.
 Réglages → **Utilisation** indique où il va.
 Si cet endroit continue de refuser l’utilisation de votre équipage, ou s’il est impossible de le joindre, cette ligne le dit à la place.
 Une configuration que l’administrateur de votre entreprise gère pour tout l’ordinateur atteint Claude Code directement, comme avant, et Infinitary y envoie aussi le travail de tout autre modèle, de la même façon.
@@ -141,7 +142,7 @@ Réglages → **Général** nomme cet endroit sous **Défini par votre organisat
 ## Vos propres rapports d’utilisation {#your-own-usage-reporting}
 
 Une connexion de rapports que vous ajoutez dans Réglages → **Intelligence** envoie l’utilisation de votre équipage à l’outil de supervision ou de traçage que vous indiquez, comme Grafana, Datadog ou Langfuse, dès que vous l’enregistrez.
-Elle envoie les mêmes enregistrements : durées, modèles, jetons et coût estimé, si le travail vient de votre second ou d’un membre d’équipage et le type de travail, jamais les titres de tâches ou les noms de projets.
+Elle envoie les mêmes enregistrements : durées, modèles, niveaux de raisonnement, jetons et coût estimé, si le travail vient de votre second ou d’un membre d’équipage et le type de travail, jamais les titres de tâches ou les noms de projets.
 Chaque enregistrement porte aussi l’adresse e-mail de votre connexion à Claude Code, si l’ordinateur où vit votre second en a une, pour que l’outil compte votre travail par personne.
 Vos mots ne partent que si vous activez **Envoyer aussi les prompts et les réponses** : les prompts que reçoit votre équipage, ses réponses et ce qu’il donne à ses outils, les clés et mots de passe qu’Infinitary reconnaît étant d’abord masqués.
 La configuration de rapports d’une entreprise ne reçoit jamais vos mots.

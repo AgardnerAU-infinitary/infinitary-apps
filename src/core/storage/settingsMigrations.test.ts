@@ -9,6 +9,7 @@ import {
   REVERSE_MIGRATION_68,
   REVERSE_MIGRATION_102,
   REVERSE_QUIET_LOOK_FACTS,
+  REVERSE_USAGE_EFFORT,
   tmpUserData,
 } from "../../../tests/helpers/migrations";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -413,6 +414,42 @@ describe("migration 181 (the decision question a ledger row answered)", () => {
     });
     dropViews(upgraded);
     upgraded.exec(REVERSE_LEDGER_QUESTION);
+    expect(columnNames(upgraded, "usage_events")).toEqual(columnsBefore);
+    expect(upgraded.prepare("SELECT COUNT(*) AS n FROM usage_events").get()).toEqual({ n: 2 });
+    upgraded.close();
+  });
+});
+
+// docs/saved-data-compatibility.md, "A request's reasoning level": null on every earlier row,
+// written by UsageStore.record, and dropping the column reverses it.
+describe("migration 184 (each request's reasoning level)", () => {
+  it("adds the nullable column, keeps an earlier row null, records a level, and reverses", () => {
+    const dir = tmpUserData();
+    const before = openDatabase(dir, 183);
+    const columnsBefore = columnNames(before, "usage_events");
+    expect(columnsBefore).not.toContain("effort");
+    before
+      .prepare(
+        "INSERT INTO usage_events (task_id, provider, model, input, output, cache_read, cache_write, at) VALUES ('t1', 'fm-custom-0123456789abcdef', 'claude-opus-5-5', 6, 38, 41200, 30, 1)",
+      )
+      .run();
+    before.close();
+
+    const upgraded = openDatabase(dir);
+    expect(appliedVersions(upgraded)).toEqual(ALL_VERSIONS);
+    expect(upgraded.prepare("SELECT effort FROM usage_events").get()).toEqual({ effort: null });
+    const [written] = new UsageStore(upgraded).record({
+      taskId: "t1",
+      model: { provider: "fm-custom-0123456789abcdef", id: "claude-opus-5-5" },
+      usage: { input: 6, output: 12, cacheRead: 41_230, cacheWrite: 18, effort: "xhigh" },
+      at: 2,
+    });
+    expect(written?.effort).toBe("xhigh");
+    expect(upgraded.prepare("SELECT effort FROM usage_events WHERE at = 2").get()).toEqual({
+      effort: "xhigh",
+    });
+    dropViews(upgraded);
+    upgraded.exec(REVERSE_USAGE_EFFORT);
     expect(columnNames(upgraded, "usage_events")).toEqual(columnsBefore);
     expect(upgraded.prepare("SELECT COUNT(*) AS n FROM usage_events").get()).toEqual({ n: 2 });
     upgraded.close();

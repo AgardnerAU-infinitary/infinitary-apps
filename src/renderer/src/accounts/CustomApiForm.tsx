@@ -225,6 +225,7 @@ export function CustomApiForm({
       reasoningProfile: line.reasoningProfile,
       statedReasoning: line.statedReasoning,
       name: line.name,
+      providerName: line.providerName,
       prices: priceText(line.cost),
       profileChosen: true,
       cacheRetention: line.cacheRetention,
@@ -248,12 +249,14 @@ export function CustomApiForm({
           statedReasoning,
           cacheRetention,
           name,
+          providerName,
           cost,
         }) => ({
           reasoningProfile,
           reasoningChoice,
           statedReasoning,
           name,
+          providerName,
           prices: priceText(cost),
           profileChosen: true,
           cacheRetention,
@@ -431,7 +434,10 @@ export function CustomApiForm({
     );
   };
   /** A name or price is no part of the model's check, so the line keeps its state. */
-  const describeModel = (uiId: string, change: Pick<FormModel, "name" | "prices">) => {
+  const describeModel = (
+    uiId: string,
+    change: Pick<FormModel, "name" | "providerName" | "prices">,
+  ) => {
     edited("models");
     setRowErrors(({ [uiId]: _, ...rest }) => rest);
     setModels((current) =>
@@ -517,6 +523,7 @@ export function CustomApiForm({
             statedReasoning,
             cacheRetention,
             name,
+            providerName,
             prices,
           }) => {
             const cost = typedCost(prices);
@@ -535,6 +542,7 @@ export function CustomApiForm({
               ...(statedReasoning ? { statedReasoning } : {}),
               cacheRetention,
               ...(name?.trim() ? { name: name.trim() } : {}),
+              ...(providerName?.trim() ? { providerName: providerName.trim() } : {}),
               ...(cost && cost !== "invalid" ? { cost } : {}),
               ...fileModelFacts(defined, id.trim()),
             };

@@ -283,6 +283,8 @@
 "accountsCustomApiPriceInvalid" = "Escribe cada precio como una cantidad en dólares estadounidenses, como 3 o 0.25.";
 "accountsCustomApiPriceName" = "Nombre visible";
 "accountsCustomApiPriceOutput" = "Salida";
+"accountsCustomApiPriceProvider" = "Nombre del proveedor";
+"accountsCustomApiPriceProviderHint" = "El proveedor que los informes de uso indican para este modelo, como la empresa que lo aloja. Si lo dejas vacío, indican %1$@, según el protocolo de API. Cambiarlo nunca vuelve a comprobar el modelo.";
 "accountsCustomApiPriceTitle" = "Nombre y precio";
 "accountsCustomApiProfileRefused" = "El servidor rechazó la configuración que envía %1$@ y respondió sin ella.";
 "accountsCustomApiProfileRefusedSaid" = "El servidor rechazó la configuración que envía %1$@ y respondió sin ella. Dijo: «%2$@»";

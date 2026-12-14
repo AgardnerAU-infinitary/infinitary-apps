@@ -304,6 +304,8 @@
     <string name="accountsCustomApiPriceInvalid">Укажите каждую цену числом в долларах США, например 3 или 0.25.</string>
     <string name="accountsCustomApiPriceName">Отображаемое название</string>
     <string name="accountsCustomApiPriceOutput">Вывод</string>
+    <string name="accountsCustomApiPriceProvider">Название провайдера</string>
+    <string name="accountsCustomApiPriceProviderHint">Провайдер, которого отчёты об использовании указывают для этой модели, например компания, где она размещена. Если оставить поле пустым, они укажут %1$s по протоколу API. Изменение не запускает повторную проверку модели.</string>
     <string name="accountsCustomApiPriceTitle">Название и цена</string>
     <string name="accountsCustomApiProfileRefused">Сервер отклонил настройки, которые отправляет профиль %1$s, и ответил без них.</string>
     <string name="accountsCustomApiProfileRefusedSaid">Сервер отклонил настройки, которые отправляет профиль %1$s, и ответил без них. Ответ сервера: «%2$s»</string>

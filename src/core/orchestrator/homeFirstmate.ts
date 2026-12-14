@@ -276,7 +276,7 @@ export function startHomeFirstmate({
     selfSourceStamp: () => selfSourceStamp(sourceLocation),
     noteCutOff,
     // The orchestrator's own burn is tracked under the conversation surface.
-    recordUsage: ({ accountId, model, usage, wokenBy, observed }) =>
+    recordUsage: ({ accountId, model, usage, wokenBy, observed, sessionId }) =>
       recordUsage({
         taskId: "firstmate",
         ...(accountId ? { accountId } : {}),
@@ -284,6 +284,7 @@ export function startHomeFirstmate({
         usage,
         ...(wokenBy !== undefined ? { wokenBy } : {}),
         ...(observed ? { observed } : {}),
+        ...(sessionId ? { sessionId } : {}),
       }),
     supervisionLog: (limit) => ledger.recent(limit),
     flagMissedEscalation: (input) => ledger.flagMissedEscalation(input),

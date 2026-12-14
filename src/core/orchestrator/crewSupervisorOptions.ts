@@ -610,6 +610,8 @@ export type CrewSupervisorOptions = {
     requestStartedAt?: number;
     /** The quiet look whose turn made it (`TaskRuntime.quietLook`). */
     quietLook?: number;
+    /** The task's session that made the request, for the usage report (`ModelSession.sessionId`). */
+    sessionId?: string;
   }) => void;
   paths: AppPaths;
   /**

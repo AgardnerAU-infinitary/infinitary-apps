@@ -8,6 +8,7 @@ import { emoteWords, FIRSTMATE_EMOTES } from "./emotes";
 import { saidSchema } from "./i18n/said";
 import { lastTurnEligibilitySchema } from "./lastTurn";
 import { slotSchema } from "./modelSlots";
+import { reasoningSchema } from "./reasoning";
 import {
   remoteLoginCopySchema,
   remoteLoginDoingSchema,
@@ -125,6 +126,19 @@ export const usageSchema = usageCountsSchema.extend({
    * read the split; absent when nothing said it. Claude's usage sets it.
    */
   cacheLifetime: z.enum(CACHE_LIFETIMES).optional(),
+  /**
+   * The reasoning level the request ran at, as a card's model chip reads it
+   * (`replyEffort`): the level the provider adapter sent, `off` where it
+   * switched thinking off or the model has none, `default` where the model
+   * keeps its own. Absent where the session cannot tell; Pi and Claude sessions set it.
+   */
+  effort: reasoningSchema.shape.level.optional(),
+  /**
+   * The provider the usage report names for a custom connection's model
+   * (`reportedProviderName`): the name the person stated, else its protocol's.
+   * Absent for every other provider, which the report names by its own id.
+   */
+  providerName: z.string().max(64).optional(),
   /**
    * Each model that served the turn, with its own share, when the session
    * names them (Claude does: a turn can call several). The counts above are

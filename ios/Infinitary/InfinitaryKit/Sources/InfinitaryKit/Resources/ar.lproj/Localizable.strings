@@ -283,6 +283,8 @@
 "accountsCustomApiPriceInvalid" = "اكتب كل سعر كمبلغ بالدولار الأمريكي، مثل 3 أو 0.25.";
 "accountsCustomApiPriceName" = "الاسم المعروض";
 "accountsCustomApiPriceOutput" = "المخرجات";
+"accountsCustomApiPriceProvider" = "اسم المزوّد";
+"accountsCustomApiPriceProviderHint" = "المزوّد الذي تذكره تقارير الاستخدام لهذا النموذج، مثل الشركة التي تستضيفه. إذا تُرك فارغًا، تذكر %1$@ حسب بروتوكول API. تغييره لا يعيد فحص النموذج أبدًا.";
 "accountsCustomApiPriceTitle" = "الاسم والسعر";
 "accountsCustomApiProfileRefused" = "رفض الخادم الإعدادات التي يرسلها %1$@، وردّ من دونها.";
 "accountsCustomApiProfileRefusedSaid" = "رفض الخادم الإعدادات التي يرسلها %1$@، وردّ من دونها. قال: «%2$@»";

@@ -16,6 +16,7 @@ import {
   customApiConnectInputSchema,
   customApiInputSchema,
   customDefaultCacheRetention,
+  reportedProviderName,
   withListedLimits,
 } from "@shared/customApi";
 import type { CustomFileDefinition, CustomHomeConnection } from "@shared/customApiFile";
@@ -64,7 +65,11 @@ import {
   createCustomApiTransport,
   readCustomApiDestination,
 } from "./customApiTransport";
-import { setCustomCacheRetention, setCustomCompaction } from "./customCompaction";
+import {
+  setCustomCacheRetention,
+  setCustomCompaction,
+  setCustomReportedProvider,
+} from "./customCompaction";
 import { createModelRuntime } from "./modelRuntime";
 import { OPENAI_API_URL, type OpenAiVoice, openOpenAiVoiceSocket } from "./openAiVoiceSocket";
 
@@ -922,6 +927,7 @@ export class CustomApiAccountOwner {
     live.closed = true;
     setCustomCompaction(live.ref.providerId, []);
     setCustomCacheRetention(live.ref.providerId, []);
+    setCustomReportedProvider(live.ref.providerId, []);
     live.rechecking?.abort();
     live.transport?.close();
     for (const socket of live.voices ?? []) socket.terminate();
@@ -982,6 +988,13 @@ export class CustomApiAccountOwner {
       input.models.map((model) => [
         model.id,
         model.cacheRetention ?? customDefaultCacheRetention(input.protocol),
+      ]),
+    );
+    setCustomReportedProvider(
+      live.ref.providerId,
+      input.models.map((model) => [
+        model.id,
+        reportedProviderName(input.protocol, model.providerName),
       ]),
     );
     runtime.registerProvider(live.ref.providerId, {
@@ -1272,8 +1285,8 @@ function homeAnchor(draft: Draft): string | undefined {
 }
 /**
  * The connection's name, compaction, allowance reader and every model line
- * with its name and prices: a Save that changes one of them saves it, and
- * checks again only what its credential or line changed.
+ * with its name, prices and provider name: a Save that changes one of them
+ * saves it, and checks again only what its credential or line changed.
  */
 function namedLinesOf(input: CustomApiInput): string {
   return JSON.stringify([
@@ -1285,6 +1298,7 @@ function namedLinesOf(input: CustomApiInput): string {
       model.name ?? null,
       model.cost ?? null,
       model.compaction ?? null,
+      model.providerName ?? null,
     ]),
   ]);
 }
