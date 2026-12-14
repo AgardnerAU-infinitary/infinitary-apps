@@ -69,6 +69,9 @@ export const UPSTREAM_URL = "https://github.com/infinitary-labs/infinitary-apps.
 export const UPSTREAM_MAIN_REF = "refs/fork/upstream-main";
 
 const SHA = /^[0-9a-f]{40}$/;
+/** A fork branch and the local ref named after its patch both reach git's fetch refspec, so neither may hold a path step, a glob or a refspec character. */
+const FORK_BRANCH = /^fleet-fix\/[A-Za-z0-9][A-Za-z0-9._-]*$/;
+const PATCH_ID = /^[a-z0-9][a-z0-9-]*$/;
 const ZERO = "0000000000000000000000000000000000000000";
 
 function git(repo: string, args: string[], env?: NodeJS.ProcessEnv): string {
@@ -100,7 +103,10 @@ export function parseRegister(text: string): Register {
       if (!p[k]) throw new Error(`register: ${p.id} needs ${k}`);
     }
     if (p.fork) {
-      if (!p.fork.branch) throw new Error(`register: ${p.id} needs the fork branch that holds its change`);
+      if (!FORK_BRANCH.test(p.fork.branch ?? "") || /\.\.|\.lock$|\.$/.test(p.fork.branch)) {
+        throw new Error(`register: ${p.id} needs a fork branch named fleet-fix/<name>, with letters, digits, dots, dashes and underscores`);
+      }
+      if (!PATCH_ID.test(p.id)) throw new Error(`register: ${p.id} names a local ref, so its id holds only lowercase letters, digits and dashes`);
       if (p.upstreamLink || p.repair) throw new Error(`register: ${p.id} is the fork's own change, so it has no upstream link or repair`);
     } else if (!p.upstreamLink) {
       throw new Error(`register: ${p.id} needs upstreamLink`);
@@ -578,8 +584,18 @@ export function retrievePatchRefs(opts: { repo: string; register: Register; fork
       written.push(`refs/fork/repairs/${patch.id}`);
     }
     if (patch.fork) {
-      git(repo, ["fetch", "--quiet", "--no-tags", opts.forkUrl, `+refs/heads/${patch.fork.branch}:refs/fork/own/${patch.id}`]);
-      written.push(`refs/fork/own/${patch.id}`);
+      const local = `refs/fork/own/${patch.id}`;
+      git(repo, ["check-ref-format", `refs/heads/${patch.fork.branch}`]);
+      git(repo, ["check-ref-format", local]);
+      git(repo, ["fetch", "--quiet", "--no-tags", opts.forkUrl, `+refs/heads/${patch.fork.branch}:${local}`]);
+      written.push(local);
+      // The branch may move on after the register pins it; the pinned range must still be its own history.
+      if (!gitOk(repo, ["merge-base", "--is-ancestor", patch.head, local])) {
+        throw new Error(`register: ${patch.id}'s fork branch ${patch.fork.branch} does not hold its pinned head ${patch.head}`);
+      }
+      if (!gitOk(repo, ["merge-base", "--is-ancestor", patch.base, patch.head])) {
+        throw new Error(`register: ${patch.id}'s base ${patch.base} is not an ancestor of its head ${patch.head}`);
+      }
     }
     replayCommits(repo, patch);
     resolveCommit(repo, patch.head);

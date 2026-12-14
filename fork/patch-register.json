@@ -93,8 +93,8 @@
         ]
       },
       "base": "0ed6210d7c1212c3fd4e55a6ff9d82990414d284",
-      "head": "772f030443dddd9bc7ce2626e4c703ed6fec50cc",
-      "note": "The fork's own fix; upstream main 0ed6210d7 has the same Fedora fault and no contribution for it is open. The removal script's alternative removal runs on a removal alone, and the Fedora package's %posttrans registers the launcher again after an older package's removal script took it. Its behaviour test is the Linux package check, which runs in Ubuntu and Fedora containers rather than under vitest, so dropping this patch once upstream fixes the fault is settled by hand."
+      "head": "9e3ae827214bace4330074b3645e8938aad246da",
+      "note": "The fork's own fix; upstream main 0ed6210d7 has the same Fedora fault and no contribution for it is open. The removal script's alternative removal runs on a removal alone, and the Fedora package's %posttrans registers the launcher again after an older package's removal script took it. Its behaviour test is the Linux package check, which runs in Ubuntu and Fedora containers rather than under vitest, so the patch leaves the candidate only when the handoff gate accepts that check's package proof; labelling it upstreamed by hand is no override."
     },
     {
       "id": "pr-184-diagram-drag",

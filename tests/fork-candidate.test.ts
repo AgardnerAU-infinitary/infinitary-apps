@@ -1087,6 +1087,15 @@ describe("a clean checkout", () => {
       const refs = retrievePatchRefs({ repo: clean, register, forkUrl: fork, upstreamUrl: repo });
       expect(refs).toEqual(["refs/fork/own/own"]);
       expect(replayCommits(clean, register.patches[0] as Patch)).toEqual([own]);
+      const pinned = register.patches[0] as Patch;
+      const elsewhere = { ...register, patches: [{ ...pinned, head: w.a.head as string }] };
+      expect(() =>
+        retrievePatchRefs({ repo: clean, register: elsewhere, forkUrl: fork, upstreamUrl: repo }),
+      ).toThrow(/does not hold its pinned head/);
+      const sideBase = { ...register, patches: [{ ...pinned, base: w.b.head as string }] };
+      expect(() =>
+        retrievePatchRefs({ repo: clean, register: sideBase, forkUrl: fork, upstreamUrl: repo }),
+      ).toThrow(/is not an ancestor of its head/);
     } finally {
       rmSync(clean, { recursive: true, force: true });
       rmSync(fork, { recursive: true, force: true });
@@ -1134,7 +1143,7 @@ describe("the register", () => {
     expect(restored.ok && restored.record.patches.map((p) => p.id)).toEqual(["a", "b"]);
   });
 
-  it("rejects a dependency listed after its dependent, a candidate without a full range, and a mislabelled link", () => {
+  it("rejects a dependency listed after its dependent, a candidate without a full range, a mislabelled link and an unsafe fork branch", () => {
     const w = world();
     const bad = JSON.stringify({ version: 1, patches: [{ ...w.a, dependencies: ["b"] }, w.b] });
     expect(() => parseRegister(bad)).toThrow(/depends on b/);
@@ -1150,6 +1159,24 @@ describe("the register", () => {
         JSON.stringify({ version: 1, patches: [{ ...w.a, fork: { branch: "fleet-fix/a" } }] }),
       ),
     ).toThrow(/no upstream link or repair/);
+    for (const branch of [
+      "main",
+      "fleet-fix/../main",
+      "fleet-fix/a:refs/heads/main",
+      "fleet-fix/*",
+    ]) {
+      expect(() =>
+        parseRegister(JSON.stringify({ version: 1, patches: [{ ...own, fork: { branch } }] })),
+      ).toThrow(/fleet-fix\/<name>/);
+    }
+    expect(() =>
+      parseRegister(
+        JSON.stringify({
+          version: 1,
+          patches: [{ ...own, id: "a/../b", fork: { branch: "fleet-fix/a" } }],
+        }),
+      ),
+    ).toThrow(/names a local ref/);
     expect(readFileSync(join(__dirname, "../fork/patch-register.json"), "utf8")).not.toMatch(
       /ghp_|sk-/,
     );
