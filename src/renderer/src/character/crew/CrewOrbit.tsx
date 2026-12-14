@@ -638,6 +638,13 @@ export function CrewOrbit({
 
   // The summary, its brackets and its hairline follow the painted crewmate.
   // Every write compares first, so unchanged geometry touches no DOM.
+  const layoutRef = useRef<{
+    revision: number;
+    cx: number;
+    cy: number;
+    room: SummaryRoom;
+    size: { width: number; height: number };
+  } | null>(null);
   const placeSummary = useCallback(() => {
     const view = viewRef.current;
     const wrap = wrapRef.current;
@@ -647,9 +654,25 @@ export function CrewOrbit({
     const panel = panelRef.current;
     const cm = view && markOf(stageMarks(view.frame), shownRef.current, pointerRef.current);
     if (!view || !cm || !wrap || !layer || !target || !line || !panel) return;
-    const rect = wrap.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
+    // The scene's box, the room round it and the panel's size move only when
+    // the page was read anew, a room observer fired or the panel resized, so
+    // a moving anchor reuses them (layoutRef is cleared by those).
+    let layout = layoutRef.current;
+    if (!layout || layout.revision !== sceneReads.current.revision) {
+      const rect = wrap.getBoundingClientRect();
+      layout = {
+        revision: sceneReads.current.revision,
+        cx: rect.left + rect.width / 2,
+        cy: rect.top + rect.height / 2,
+        room: roomRef.current?.() ?? {
+          within: { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight },
+          avoid: [],
+        },
+        size: { width: panel.offsetWidth, height: panel.offsetHeight },
+      };
+      layoutRef.current = layout;
+    }
+    const { cx, cy, room, size } = layout;
     // Window coordinates to the layer's own, with clear air round each edge.
     const local = (box: Box, grow: number): Box => ({
       left: box.left - cx - grow,
@@ -657,10 +680,6 @@ export function CrewOrbit({
       right: box.right - cx + grow,
       bottom: box.bottom - cy + grow,
     });
-    const room = roomRef.current?.() ?? {
-      within: { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight },
-      avoid: [],
-    };
     const reach = (cm.size * view.scale) / 2 + CREW_HOVER.bracketPadPx;
     const anchor = { x: cm.x * view.scale, y: cm.y * view.scale };
     // The summary covers neither the brackets nor the crewmate's own name.
@@ -678,7 +697,6 @@ export function CrewOrbit({
       clear.right = Math.max(clear.right, label.right);
       clear.bottom = Math.max(clear.bottom, label.bottom);
     }
-    const size = { width: panel.offsetWidth, height: panel.offsetHeight };
     const localRoom = {
       within: local(room.within, -SUMMARY_MARGIN_PX),
       avoid: room.avoid.map((box) => local(box, SUMMARY_MARGIN_PX)),
@@ -776,19 +794,24 @@ export function CrewOrbit({
     const line = lineRef.current;
     if (!summary || !panel || !line || !shown) return;
     const from = poseOf(panel, line);
+    layoutRef.current = null;
     placeSummary();
     const before = placedFor.current?.panel === panel ? placedFor.current.target : null;
     if (before === null) openSummary(panel, line, angleRef.current);
     else if (before !== shown) moveSummary(panel, line, from, true);
     placedFor.current = { panel, target: shown };
-    const observer = new ResizeObserver(placeSummary);
+    const measureAnew = () => {
+      layoutRef.current = null;
+      placeSummary();
+    };
+    const observer = new ResizeObserver(measureAnew);
     observer.observe(panel);
-    const stopObservingRoom = observeSummaryRoom?.(placeSummary);
-    window.addEventListener("resize", placeSummary);
+    const stopObservingRoom = observeSummaryRoom?.(measureAnew);
+    window.addEventListener("resize", measureAnew);
     return () => {
       observer.disconnect();
       stopObservingRoom?.();
-      window.removeEventListener("resize", placeSummary);
+      window.removeEventListener("resize", measureAnew);
     };
   }, [summary, shown, placeSummary, aboveRails, summaryHost, observeSummaryRoom]);
   useSummaryFade(layerRef, leaving);

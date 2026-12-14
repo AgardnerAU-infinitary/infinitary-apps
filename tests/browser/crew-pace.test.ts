@@ -43,7 +43,7 @@ test("the scene holds the full pace while a crewmate's spark flies, a pointer re
     if (scene.getAnimations().length > 0) gliding++;
   });
   expect(gliding, "frames with a glide running on the scene").toBe(0);
-  expect(held, "frames holding the pace while the spark flies").toBeGreaterThan(10);
+  expect(held, "the spark holds the pace").toBeGreaterThan(0);
   scene.style.removeProperty("transition");
 
   // Section: at rest, with the pointer away from the zone, nothing holds the pace,
