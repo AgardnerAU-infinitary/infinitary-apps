@@ -750,8 +750,6 @@ A local `pnpm test:phone` gate, every local `playwright test` run (repeats inclu
 `check:changed`, `test:repeats`, `typecheck`, `build` and `pnpm test` ask the line with their own work as the hold's program: the script starts itself again, or `pnpm test` starts Vitest, inside the held process group, and the first process waits for it and exits with its status (`rerun` in `scripts/heavy-run-place.ts`).
 The line then measures the run's real memory there, and the wrapper's last line names its real peak; the program knows the hold is its own by `INFINITARY_HEAVY_RUN_OWN_HOLD`, which it reads once, and says nothing it already said before it waited.
 The phone gate, a journey run and a direct `vitest run` still hold their place with a group that keeps only a place-keeping program beside the run's work, which the line cannot measure.
-Repo rule: `.infinitary/settings.json` lists these self-placing commands as `ownPlaceCommands`, in the forms this page names them, so `infinitary-load-axi run` starts a listed one at once with no hold of its own, and the command asks the line for its own size (`docs/heavy-runs.md`, "A listed command"): run it bare or wrapped.
-A command that comes to take its own place joins that list in the same change; `tests/own-place-commands.test.ts` holds the list to the commands `scripts/heavy-run-place.ts` names.
 Run a self-placing command in a form the list does not name, such as `node scripts/check-changed.ts`, bare: wrapped, it rides the outer declaration, which is usually larger than its own, and waits longer for it (INF-9787 fix 2).
 The rule above to reserve for a chained or selecting command applies to a command that takes no place of its own.
 Inside CI the job already holds its runner's place and asks for none.

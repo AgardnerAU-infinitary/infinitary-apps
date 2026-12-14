@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "remove-own-place-commands-key",
+      "reason": "Remove the repository's own ownPlaceCommands settings key and its test, which the build a person runs refuses; the project's own settings apply again. Internal project setup with no visible change."
+    }
+  ]
+}
