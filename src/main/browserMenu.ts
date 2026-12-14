@@ -221,8 +221,10 @@ export function followWindowMenu(win: BrowserWindow): void {
       // menu opened, and is still there after its frame was placed in the window, so a frame that
       // gave no answer gets the edit rows alone, and a field that moved on meanwhile no menu. Focus
       // may have moved to another field of the frame while it gave no answer, and the window's
-      // edits act on whichever field holds focus, so Cut and Paste stay greyed out then.
-      const still = word ? await onMenuTarget(params.frame, word) : undefined;
+      // edits act on whichever field holds focus, so Cut and Paste stay greyed out then; a late
+      // first read may even have kept that other field as the target, so only a field confirmed
+      // by both reads keeps them.
+      const still = read?.onWord ? await onMenuTarget(params.frame, word) : undefined;
       if (still === "moved") return;
       const answered = !word || !!still;
       const nearby = read?.onWord && still?.on === "word" ? read.nearby : undefined;
