@@ -121,6 +121,15 @@ OLD_PATH='for old in /opt/firstmate-3000/firstmate-3000 /usr/bin/firstmate-3000;
   [ "$to" = /opt/infinitary/infinitary ] || { echo "$old leads to ${to:-nothing}, not /opt/infinitary/infinitary" >&2; exit 1; }
 done'
 
+# The command stays through an upgrade (docs/linux-packages.md, "The
+# command"). Installing the package over itself runs the old copy's removal
+# script with an upgrade's argument: on Fedora, rpm runs it after the new
+# copy's install script and before its %posttrans, as on an upgrade; on
+# Ubuntu, dpkg runs it before the new copy's install script.
+# shellcheck disable=SC2016 # the shell in the box expands it
+COMMAND='to="$(readlink -e /usr/bin/infinitary || true)"
+[ "$to" = /opt/infinitary/resources/launcher/infinitary ] || { echo "/usr/bin/infinitary leads to ${to:-nothing}, not /opt/infinitary/resources/launcher/infinitary" >&2; exit 1; }'
+
 # The menu entry starts the package's launcher, as /usr/bin/infinitary
 # does, so a start from the menu turns the sandbox off only where it cannot
 # start (docs/linux-packages.md, "The sandbox"). Only the program is judged:
@@ -406,6 +415,8 @@ password_free() {
   package_in_box "$upgrade" >/dev/null || fail "the package did not install over itself"
   in_box '[ -e /etc/sudoers.d/infinitary-tester ] && visudo -c -q' || fail "installing the package over itself took the rule"
   echo "upgrade kept the rule: passed" | tee -a "$out"
+  in_box "$COMMAND" || fail "installing the package over itself took its command away"
+  echo "upgrade kept the command: passed" | tee -a "$out"
   package_in_box "$remove" >/dev/null || fail "the package did not remove"
   in_box '[ ! -e /etc/sudoers.d/infinitary-tester ]' || fail "removing the package left the rule"
   echo "removal took the rule: passed" | tee -a "$out"
@@ -474,6 +485,12 @@ case "$SYSTEM" in
     journey_in_box /usr/bin/infinitary
     package_in_box "dnf install -y sudo shadow-utils util-linux"
     password_free "dnf remove -y infinitary" "dnf install -y '$RPM'" "rpm -U --replacepkgs --nosignature '$RPM'"
+    # On the first upgrade from a copy whose removal script takes the command
+    # away, rpm runs that script after this copy's install script, so only
+    # this copy's own %posttrans, run as rpm runs it, brings the command back.
+    in_box "update-alternatives --remove infinitary /opt/infinitary/resources/launcher/infinitary && ! test -e /usr/bin/infinitary"
+    in_box "rpm -q --queryformat '%{POSTTRANS}' infinitary > /tmp/posttrans.sh && sh /tmp/posttrans.sh"
+    in_box "$COMMAND" || fail "the package's %posttrans did not register its command again"
     ;;
   opensuse)
     start_box
