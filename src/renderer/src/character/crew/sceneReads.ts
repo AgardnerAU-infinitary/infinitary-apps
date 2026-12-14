@@ -30,35 +30,59 @@ export function sceneGlide(wrap: HTMLElement | null): SceneGlide {
 export class SceneReads {
   glide: SceneGlide = { rails: { left: 0, right: 0 }, reach: { left: 0, right: 0 } };
   parent: DOMRect | null = null;
-  private readonly gliding = new Set<string>();
+  /** How many times the page was read: what a reading's users key their own caches on. */
+  revision = 0;
+  private readonly running = new Set<string>();
+  private readonly ids = new WeakMap<EventTarget, number>();
+  private nextId = 0;
   private dirty = true;
   private key = "";
   private written = "";
   private at = 0;
 
-  /** Hears the scene's transitions and its parent's size; returns the stop. */
+  /** Whether the scene, or any element holding it, runs a transition. */
+  get gliding(): boolean {
+    return this.running.size > 0;
+  }
+
+  private mark(target: EventTarget, property: string): string {
+    let id = this.ids.get(target);
+    if (id === undefined) {
+      id = this.nextId++;
+      this.ids.set(target, id);
+    }
+    return `${id}:${property}`;
+  }
+
+  /**
+   * Hears the transitions of the scene and of every element holding it, such
+   * as the stage's vertical lift, which move the scene's box without
+   * resizing it, and the parent's size; returns the stop.
+   */
   watch(wrap: HTMLElement): () => void {
+    const holds = (e: Event) => e.target instanceof Node && e.target.contains(wrap);
     const begin = (e: Event) => {
-      if (e.target !== wrap) return;
-      this.gliding.add((e as TransitionEvent).propertyName);
+      if (!holds(e) || !e.target) return;
+      this.running.add(this.mark(e.target, (e as TransitionEvent).propertyName));
       this.dirty = true;
     };
     const end = (e: Event) => {
-      if (e.target !== wrap) return;
-      this.gliding.delete((e as TransitionEvent).propertyName);
+      if (!holds(e) || !e.target) return;
+      this.running.delete(this.mark(e.target, (e as TransitionEvent).propertyName));
       this.dirty = true;
     };
-    wrap.addEventListener("transitionrun", begin);
-    wrap.addEventListener("transitionend", end);
-    wrap.addEventListener("transitioncancel", end);
+    document.addEventListener("transitionrun", begin, true);
+    document.addEventListener("transitionend", end, true);
+    document.addEventListener("transitioncancel", end, true);
     const parent = wrap.parentElement;
     const observer = parent ? new ResizeObserver(() => (this.dirty = true)) : null;
     if (parent) observer?.observe(parent);
     return () => {
-      wrap.removeEventListener("transitionrun", begin);
-      wrap.removeEventListener("transitionend", end);
-      wrap.removeEventListener("transitioncancel", end);
+      document.removeEventListener("transitionrun", begin, true);
+      document.removeEventListener("transitionend", end, true);
+      document.removeEventListener("transitioncancel", end, true);
       observer?.disconnect();
+      this.running.clear();
     };
   }
 
@@ -72,7 +96,7 @@ export class SceneReads {
     const written = `${style.getPropertyValue("--crew-reach-left")}:${style.getPropertyValue("--crew-reach-right")}:${style.getPropertyValue("--crew-rest-scale")}`;
     if (
       !this.dirty &&
-      this.gliding.size === 0 &&
+      !this.gliding &&
       this.key === key &&
       this.written === written &&
       real - this.at <= SCENE_READ_EVERY_MS
@@ -84,5 +108,6 @@ export class SceneReads {
     this.key = key;
     this.written = written;
     this.at = real;
+    this.revision++;
   }
 }

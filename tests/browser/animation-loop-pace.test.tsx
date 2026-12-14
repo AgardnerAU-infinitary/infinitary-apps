@@ -12,7 +12,8 @@ import {
  * The captain's pace for the fleet scene (INA-167: "30 fps at rest, 60 while
  * you point at the scene or a fidget plays"): a paced loop draws about every
  * other frame of a 60 Hz display until something holds the full pace, and
- * a loop that did not ask to be paced is left alone.
+ * a loop that did not ask to be paced is left alone. The scene's own triggers
+ * are driven in crew-pace.test.ts.
  */
 
 function Loop({ frames, paced }: { frames: number[]; paced: boolean }) {

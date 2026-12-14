@@ -20,11 +20,10 @@ import { motionToken } from "../../design/motion";
 import { litTask, useLitTaskId } from "../../plugins/point/litTask";
 import { requestCharacterReceive, requestCharacterSendoff } from "../emoteSignal";
 import {
-  FIDGET_HOLD_MS,
+  FRAME_HOLD_MS,
   figuresSeen,
   holdFullPace,
   onFiguresSeenChange,
-  POINTER_HOLD_MS,
   useAnimationLoop,
 } from "../motion";
 import { onPixelRatioChange } from "../pixelRatio";
@@ -279,7 +278,7 @@ function paintFrame(
     // core (early travel) stays in front, where the eyes' light lives.
     const inFront = cm.depth >= 0.5 || cm.spark > 0.7;
     const ctx = inFront ? near.ctx : far.ctx;
-    drawCrewmate(ctx, cm, cx, cy, colors, now);
+    drawCrewmate(ctx, cm, cx, cy, colors, now, true);
   }
   for (const p of frame.packets) drawPacket(near.ctx, p, cx, cy, colors);
   // The storm's nearest streaks fall in front of the crew and the first mate.
@@ -871,7 +870,6 @@ export function CrewOrbit({
       const x = e.clientX - (center?.x ?? rect.left + rect.width / 2);
       const y = e.clientY - (center?.y ?? rect.top + rect.height / 2);
       pointerRef.current = { x, y, movedAt: real };
-      holdFullPace("crew-pointer", POINTER_HOLD_MS, real);
       const view = viewRef.current;
       // A name is part of its crewmate: pointing at it points at the crewmate.
       // A glyph target is only the keyboard's way to a crewmate: it keeps at
@@ -1025,6 +1023,7 @@ export function CrewOrbit({
 
   // The scene's glide and its parent's box, read only when they can have changed (./sceneReads.ts).
   const sceneReads = useRef(new SceneReads());
+  const summaryPlacedRef = useRef("");
   useEffect(() => (wrapRef.current ? sceneReads.current.watch(wrapRef.current) : undefined), []);
 
   const step = useAnimationLoop(
@@ -1053,8 +1052,6 @@ export function CrewOrbit({
         reducedMotion ? 0 : light.duration,
       );
       light.at = real;
-      // A fidget's warp, blast or sky is motion in use: it draws at the full pace (../motion.ts).
-      holdFullPace("crew-fidget", warp || supernova || meteors ? FIDGET_HOLD_MS : 0, real);
       // Stopped while nothing can be seen, a step keeps the model, its cues
       // to the character and the label current, and draws nothing once the
       // layers hold a frame.
@@ -1193,15 +1190,28 @@ export function CrewOrbit({
       // What the stage eases toward from the next frame on. Reduced motion has
       // no rate: its one settled frame is already still.
       const pointer = pointerRef.current;
+      const inZone =
+        interactiveRef.current &&
+        pointer !== null &&
+        inCrewZone({ orbits: frame.orbits, crew: marks }, pointer.x, pointer.y, scale);
+      // Motion in use draws at the full pace (../motion.ts): the pointer in
+      // the crew's zone, even resting there, a fidget's warp, blast or sky, a
+      // spark on its way, and the scene gliding.
+      const inUse =
+        inZone ||
+        warp !== null ||
+        supernova !== null ||
+        meteors !== null ||
+        frame.crew.some((c) => c.spark > 0.01) ||
+        sceneReads.current.gliding;
+      holdFullPace("crew", inUse && !reducedMotion ? FRAME_HOLD_MS : 0, real);
       if (reducedMotion) stageClock.settle();
       else
         stageClock.target = stageRateTarget(
           interactiveRef.current
             ? {
                 crew: frame.orbits.length > 0,
-                inZone:
-                  pointer !== null &&
-                  inCrewZone({ orbits: frame.orbits, crew: marks }, pointer.x, pointer.y, scale),
+                inZone,
                 onCrewmate: there,
                 restedMs: pointer ? real - pointer.movedAt : Number.POSITIVE_INFINITY,
               }
@@ -1226,7 +1236,19 @@ export function CrewOrbit({
         if (sky) near.canvas.dataset.crewMeteors = sky;
         else delete near.canvas.dataset.crewMeteors;
       }
-      if (shownRef.current) placeSummary();
+      // An open summary is placed from layout reads (the formation's box, the
+      // rails' room, its name and its own size), so a frame places it again
+      // only when its crewmate moved, the camera or the scale changed, or the
+      // page was read anew (./sceneReads.ts).
+      if (shownRef.current) {
+        const seat = frame.crew.find((c) => c.id === shownRef.current);
+        const where = camera.current ?? paintedCenter.current;
+        const placed = `${shownRef.current}:${seat?.x}:${seat?.y}:${seat?.size}:${scale}:${JSON.stringify(where)}:${sceneReads.current.revision}`;
+        if (summaryPlacedRef.current !== placed) {
+          summaryPlacedRef.current = placed;
+          placeSummary();
+        }
+      }
       placeLit();
       const present = new Set<string>();
       // Names that nobody can see or focus stay where they were: a crowded

@@ -4,11 +4,13 @@
       "id": "lighter-fleet-scene",
       "kind": "improvement",
       "area": "crewmates",
-      "title": "The crew's ring uses far less of your computer while it rests",
-      "body": "The first mate and the crew now move at 30 frames a second while you are not pointing at them, and at 60 while you point at the scene or a fidget plays. A large fleet is also drawn in far fewer steps, and the ring no longer measures the window on every frame. Orbits keep their speed and the picture looks the same, but a busy fleet takes much less processor time and battery.",
-      "noPicture": "The ring looks the same; what changes is how much of the computer it uses.",
+      "title": "The crew's ring is drawn in fewer steps",
+      "body": "The first mate and the crew now draw 30 frames a second while you are not pointing at them, and up to 60 while you point at the crew, a fidget plays or the crew moves. A large fleet takes about three quarters fewer stroke, fill and gradient calls a frame and the ring reads the window's layout less often. Orbits keep their speed and the picture looks the same.",
+      "noPicture": "The ring looks the same; what changes is how often and in how many steps it is drawn.",
       "noDocsSite": "No docs site page describes the ring's frame rate or how it is drawn.",
-      "provenance": { "origin": "change" }
+      "provenance": {
+        "origin": "change"
+      }
     }
   ],
   "exclusions": []

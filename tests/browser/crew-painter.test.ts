@@ -73,7 +73,11 @@ type Painter = {
   drawGalaxyDust: typeof drawGalaxyDust;
   drawPacket: typeof drawPacket;
 };
-const live: Painter = { drawCrewmate, drawGalaxyDust, drawPacket };
+const live: Painter = {
+  drawCrewmate: (ctx, cm, cx, cy, colors, now) => drawCrewmate(ctx, cm, cx, cy, colors, now, true),
+  drawGalaxyDust,
+  drawPacket,
+};
 const was: Painter = before;
 
 function canvas() {
@@ -217,4 +221,24 @@ test("the batched painter paints the fleet's frames as the painter before it did
     `per-frame cost: ${median(old).toFixed(2)} ms before, ${median(now).toFixed(2)} ms after`,
   );
   expect(median(now)).toBeLessThan(median(old) * 0.8);
+});
+
+test("a crewmate drawn without the batched mode is painted exactly as before, as the phones' card stage draws it", () => {
+  const { frames, times } = fleet(6000);
+  const a = canvas();
+  const b = canvas();
+  const frame = frames[3] as OrbitFrame;
+  const crew = dressed(frame);
+  const stock: Painter = {
+    drawCrewmate: (ctx, cm, cx, cy, colors, now) => drawCrewmate(ctx, cm, cx, cy, colors, now),
+    drawGalaxyDust,
+    drawPacket,
+  };
+  paint(was, a.ctx, { ...frame, galaxy: null, packets: [] }, crew, times[3] as number);
+  paint(stock, b.ctx, { ...frame, galaxy: null, packets: [] }, crew, times[3] as number);
+  const x = a.ctx.getImageData(0, 0, SIZE.width, SIZE.height).data;
+  const y = b.ctx.getImageData(0, 0, SIZE.width, SIZE.height).data;
+  let differing = 0;
+  for (let p = 0; p < x.length; p++) if (x[p] !== y[p]) differing++;
+  expect(differing).toBe(0);
 });

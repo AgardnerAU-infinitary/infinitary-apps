@@ -339,16 +339,17 @@ The state name on the first mate's canvas and the crew's working and idle count 
 ### The scene's pace
 
 The two scene loops pass `paced: true` to `useAnimationLoop`; a loop that does not (the voice meter, the card stage) draws every display frame.
-A paced loop skips a display frame that falls less than `REST_FRAME_MS` (28 ms, under a 30 fps period so 60, 104 and 120 Hz displays each land on their nearest whole number of refreshes) after the last one it drew, unless a holder named through `holdFullPace` (`character/motion.ts`) holds the full pace.
-Two things hold it, the captain's pick on INA-167's plan: the pointer moving over the crew scene (`CrewOrbit`, held 1.5 s past its last move) and a playing fidget (the first mate's, and the crew's reading of its warp, supernova or meteor sky, renewed every frame for 250 ms).
+A paced loop skips a display frame that falls less than `REST_FRAME_MS` (27 ms) after the last one it drew, unless a holder named through `holdFullPace` (`character/motion.ts`) holds the full pace; held, it skips one that falls less than `FULL_FRAME_MS` (13 ms), so a display above 60 Hz draws at about 60.
+Three things hold it, the captain's pick on INA-167's plan: the pointer over the crew zone (`CrewOrbit`, even resting there), a playing fidget (the first mate's, and the crew's warp, supernova or meteor sky), and motion of the crew itself (a spark in flight or the scene gliding), each renewed every frame for 250 ms.
 The stage clock reads the real frame time (`stageClock.ts`), so a skipped frame changes no speed: orbits, spins and fidgets keep their rates, and the model's 50 ms step cap leaves a 33 ms frame whole.
 
 The crew painter (`crew/crewmate.ts`) draws a frame in few calls.
-A solid's wires are one stroke for each of 32 alpha steps and its nodes one fill; a flickering solid keeps a stroke for each wire, since each wavers on its own.
+Only the crew ring draws batched (`drawCrewmate`'s `batched` argument); the card stage draws its crewmate wire by wire with gradient glows, as it always did.
+A batched solid's wires are one stroke for each of 32 alpha steps and its nodes one fill; a flickering solid keeps a stroke for each wire, since each wavers on its own.
 Every glow (a working crewmate's halo, the beacon's, a fixed star's, a spark's, a packet's, a program's mark) is a sprite drawn once per color in 4-level steps and stamped at its alpha, and the galaxy's dust fills once for each tint and alpha step.
 Color strings are kept by channels and thousandths of alpha.
 One path blends where its shapes overlap once, where a call each blended twice, so crossings differ from the older painter by design.
-`CrewOrbit` reads the scene's computed style and its parent's box only while a glide runs (`transitionrun`, `transitionend`), when its own writes or the room changed, and at least once a second; it moves the name buttons only while they can be seen, which is when the formation names its crew (`modelLabels.ts`) or several computers are shown.
+`CrewOrbit` reads the scene's computed style and its parent's box only while a glide runs (a `transitionrun` or `transitionend` on the scene or any ancestor, the stage's vertical glide included), when its own writes or the room changed, and at least once a second; it places an open summary again only when its seat, the scale, the camera or the scene's reads changed, and moves the name buttons only while they can be seen, which is when the formation names its crew (`modelLabels.ts`) or several computers are shown.
 `tests/browser/crew-painter.test.ts` holds the painter to its predecessor's pixels (`tests/browser/legacyCrewPainter.ts`, frozen) and reads its per-frame cost on a seeded 75-crew fleet with one galaxy.
 Each changes only on an event, so the loop's `step` runs one frame that draws nothing when one comes: a prop of the first mate, a request on its channel (`character/emoteSignal.ts`, `character/flicker.ts`), or a change to the crew model.
 A state that ends on its own time, an emote or a submit's grace, steps again when it ends (`FirstmateMachine.nextChangeAt`).

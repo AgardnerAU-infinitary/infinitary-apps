@@ -38,18 +38,19 @@ export function onFiguresSeenChange(followsCards: boolean, listener: () => void)
 
 /**
  * The scene's pace (the captain's "30 fps at rest, 60 while you point at the
- * scene or a fidget plays"). A running loop draws at most every
- * `REST_FRAME_MS` while no one holds the full pace. The threshold sits under
- * a 30 fps period so a 60, 104 or 120 Hz display lands on its nearest whole
- * number of refreshes instead of skipping one more. Stage time is read from
- * the real frame time (./stageClock.ts), so a skipped frame changes no speed.
+ * scene or a fidget plays"). A running loop draws no closer than
+ * `REST_FRAME_MS` while no one holds the full pace, and no closer than
+ * `FULL_FRAME_MS` while one does. Each gap sits under its period, so a 60,
+ * 104, 120 or 144 Hz display lands on a whole number of refreshes near 30
+ * and 60 frames a second, and a held scene on a fast display stays at 60
+ * instead of following the display. Stage time is read from the real frame
+ * time (./stageClock.ts), so a skipped frame changes no speed.
  */
-export const REST_FRAME_MS = 28;
-/** A pointer's hold outlasts its last move, so a sweep does not flip the pace. */
-export const POINTER_HOLD_MS = 1500;
+export const REST_FRAME_MS = 27;
+export const FULL_FRAME_MS = 13;
 
-/** A fidget's hold, renewed on every frame it plays, so it lapses a few frames after it ends. */
-export const FIDGET_HOLD_MS = 250;
+/** A hold the holder renews on every frame it draws, so it lapses a few frames after its reason ends. */
+export const FRAME_HOLD_MS = 250;
 
 const paceHolds = new Map<string, number>();
 
@@ -112,7 +113,11 @@ export function useAnimationLoop(
     let drawn: number | null = null;
 
     const tick = (now: number) => {
-      if (paced && drawn !== null && now - drawn < REST_FRAME_MS && !fullPaceHeld(now)) {
+      if (
+        paced &&
+        drawn !== null &&
+        now - drawn < (fullPaceHeld(now) ? FULL_FRAME_MS : REST_FRAME_MS)
+      ) {
         raf = requestAnimationFrame(tick);
         return;
       }

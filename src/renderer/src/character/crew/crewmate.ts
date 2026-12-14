@@ -223,26 +223,27 @@ function mix(a: Rgb, b: Rgb, t: number): Rgb {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
 
-/** Alpha steps a color string is kept at: finer than the canvas's own 8 bits can show. */
-const ALPHA_STEPS = 1000;
 const STYLE_CACHE_MAX = 4096;
 const styles = new Map<number, string>();
 
 /**
  * A color string as the canvas reads it. A frame asks for the same few
- * colors again and again, so each string is made once and kept by its
- * rounded channels and its alpha to a thousandth.
+ * colors again and again, so a string whose alpha is a whole thousandth
+ * (the constants, a wire's solid 1, a fully faded 0) is made once and kept by
+ * its rounded channels; any other alpha is formatted as it is.
  */
 function rgba(c: Rgb, alpha: number): string {
   const r = Math.round(c[0]);
   const g = Math.round(c[1]);
   const b = Math.round(c[2]);
-  const a = Math.round(Math.max(0, Math.min(1, alpha)) * ALPHA_STEPS);
-  const key = (((r & 255) * 256 + (g & 255)) * 256 + (b & 255)) * (ALPHA_STEPS + 1) + a;
+  const clamped = Math.max(0, Math.min(1, alpha));
+  const thousandths = Math.round(clamped * 1000);
+  if (Math.abs(clamped * 1000 - thousandths) > 1e-9) return `rgba(${r},${g},${b},${clamped})`;
+  const key = (((r & 255) * 256 + (g & 255)) * 256 + (b & 255)) * 1001 + thousandths;
   let style = styles.get(key);
   if (style === undefined) {
     if (styles.size >= STYLE_CACHE_MAX) styles.clear();
-    style = `rgba(${r},${g},${b},${a / ALPHA_STEPS})`;
+    style = `rgba(${r},${g},${b},${clamped})`;
     styles.set(key, style);
   }
   return style;
@@ -306,8 +307,9 @@ function drawGlow(
   y: number,
   radius: number,
   alpha: number,
+  stamped = true,
 ): void {
-  const sprite = typeof ctx.drawImage === "function" ? glowSprite(color) : null;
+  const sprite = stamped && typeof ctx.drawImage === "function" ? glowSprite(color) : null;
   if (sprite) {
     // The stamp multiplies the alpha the caller holds, as a gradient fill did.
     const held = ctx.globalAlpha;
@@ -391,13 +393,14 @@ function drawCaptainRing(
   px: number,
   py: number,
   colors: CrewColors,
+  stamped: boolean,
 ): void {
   const k = (f.captain ?? 0) * f.alpha * f.unfold;
   if (k <= 0.01) return;
   const b = f.captainBreath ?? 0.5;
   const haloR = f.size * CAPTAIN_LIGHT.haloReach;
   const haloA = CAPTAIN_LIGHT.halo * (0.4 + 0.6 * b) * k;
-  if (haloA > 0.005) drawGlow(ctx, colors.accent, px, py, haloR, haloA);
+  if (haloA > 0.005) drawGlow(ctx, colors.accent, px, py, haloR, haloA, stamped);
   const r = f.size * CAPTAIN_LIGHT.ring * (1 + CAPTAIN_LIGHT.swell * (b - 0.5));
   ctx.globalAlpha = 1;
   ctx.lineCap = "round";
@@ -479,6 +482,7 @@ function drawGlint(
   px: number,
   py: number,
   colors: CrewColors,
+  stamped: boolean,
 ): void {
   const on = (f.star ?? 0) * f.alpha * f.unfold;
   if (on <= 0.01) return;
@@ -488,7 +492,7 @@ function drawGlint(
   const s = f.size;
   const long = FIXED_STARS.rays * s * (1 + FIXED_STARS.twinkleLength * tw);
   ctx.globalAlpha = 1;
-  drawGlow(ctx, color, px, py, s, FIXED_STARS.glow * a);
+  drawGlow(ctx, color, px, py, s, FIXED_STARS.glow * a, stamped);
   const w = FIXED_STARS.rayWidth;
   for (const [dx, dy, share] of [
     [0, -1, 1],
@@ -693,6 +697,11 @@ export function drawCrewmate(
   cy: number,
   colors: CrewColors,
   now: number,
+  /**
+   * Draws wires, nodes and glows in few calls (the crew ring). Off, the
+   * solid is drawn wire by wire with gradient glows, as the card stage draws it.
+   */
+  batched = false,
 ): void {
   const jitter = f.nudge > 0.001 ? f.nudge * 3 : 0;
   const px = cx + f.x + (jitter ? noise1((now / 1000) * 14 + f.seed) * jitter : 0);
@@ -714,7 +723,7 @@ export function drawCrewmate(
       ctx.fill();
     }
     const sr = 2.8 * f.spark * (s / 30) + 0.6;
-    drawGlow(ctx, colors.accent, px, py, sr * 4, 0.35 * f.spark * f.alpha);
+    drawGlow(ctx, colors.accent, px, py, sr * 4, 0.35 * f.spark * f.alpha, batched);
     ctx.fillStyle = rgba(bright, 0.95 * f.spark * f.alpha);
     ctx.beginPath();
     ctx.arc(px, py, sr, 0, TAU);
@@ -722,8 +731,8 @@ export function drawCrewmate(
   }
   if (f.unfold <= 0.01) return;
 
-  drawGlint(ctx, f, px, py, colors);
-  drawCaptainRing(ctx, f, px, py, colors);
+  drawGlint(ctx, f, px, py, colors, batched);
+  drawCaptainRing(ctx, f, px, py, colors, batched);
   drawWaitRing(ctx, f, px, py, colors);
   const work = f.work;
   const flick = f.flicker;
@@ -734,7 +743,7 @@ export function drawCrewmate(
   const spill = flick * FLICKER_TUNING.glowSpill;
   const haloA = (0.14 * work + 0.5 * spill) * f.alpha * f.unfold;
   const haloR = s * (0.95 + 0.2 * spill);
-  if (haloA > 0.005) drawGlow(ctx, light.color, px, py, haloR, haloA);
+  if (haloA > 0.005) drawGlow(ctx, light.color, px, py, haloR, haloA, batched);
 
   const col = mix(light.color, WHITE_HOT, Math.min(1, f.flash * 0.5 + spill * 0.4));
   // Double rotation; the spin rate already carries the
@@ -761,7 +770,7 @@ export function drawCrewmate(
   ctx.lineCap = "round";
   ctx.strokeStyle = rgba(col, 1);
   const seedOff = Math.floor(f.seed * 8);
-  if (flick > 0) {
+  if (flick > 0 || !batched) {
     // The flicker is the filament: each edge wavers on its own color and
     // alpha, so a flickering solid keeps a stroke for every wire.
     for (let ei = 0; ei < solid.e.length; ei++) {
@@ -769,8 +778,8 @@ export function drawCrewmate(
       const P = pts[p];
       const Q = pts[q];
       if (!P || !Q) continue;
-      const fw = flick * filamentWaver(ei + seedOff, now);
-      ctx.strokeStyle = rgba(mix(col, WHITE_HOT, Math.min(1, fw * 0.7)), 1);
+      const fw = flick > 0 ? flick * filamentWaver(ei + seedOff, now) : 0;
+      if (flick > 0) ctx.strokeStyle = rgba(mix(col, WHITE_HOT, Math.min(1, fw * 0.7)), 1);
       ctx.globalAlpha = Math.min(1, wireAlpha(P, Q, base, inkAlpha) * (1 + 0.9 * fw));
       ctx.beginPath();
       ctx.moveTo(P[0], P[1]);
@@ -812,14 +821,14 @@ export function drawCrewmate(
   }
   ctx.fillStyle = rgba(col, 1);
   const nodeCount = solid.nodes ?? pts.length;
-  if (flick > 0) {
+  if (flick > 0 || !batched) {
     // Inside a flicker each node wavers white-hot on its own phase too.
     for (let i = 0; i < nodeCount; i++) {
       const P = pts[i];
       if (!P) continue;
       const pulseK = 1 + 0.5 * work * Math.max(0, Math.sin(now / 300 + i * 1.3 + f.seed));
-      const nw = flick * filamentWaver(i + seedOff + 20, now);
-      ctx.fillStyle = rgba(mix(col, WHITE_HOT, Math.min(1, nw * 0.6)), 1);
+      const nw = flick > 0 ? flick * filamentWaver(i + seedOff + 20, now) : 0;
+      if (flick > 0) ctx.fillStyle = rgba(mix(col, WHITE_HOT, Math.min(1, nw * 0.6)), 1);
       ctx.globalAlpha = Math.min(1, nodeAlpha(P, base, inkAlpha) * (1 + 0.45 * nw));
       ctx.beginPath();
       ctx.arc(

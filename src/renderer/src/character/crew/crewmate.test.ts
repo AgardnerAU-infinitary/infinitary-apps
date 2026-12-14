@@ -277,17 +277,17 @@ describe("the arrow from a waiting crewmate or a reviewer", () => {
 describe("a crewmate's solid follows the slot it is served on", () => {
   const TIERS = ["low", "medium", "high", "premium"] as const;
   /** Idle and between filament ticks, so every stroke is a wire and every fill a node. */
-  const paint = (frame: CrewmateFrame) => {
+  const paint = (frame: CrewmateFrame, batched = false) => {
     const rec = recordingContext();
-    drawCrewmate(rec.ctx, frame, 0, 0, colors, 5_000);
+    drawCrewmate(rec.ctx, frame, 0, 0, colors, 5_000, batched);
     return rec;
   };
 
   it("draws a richer solid for a stronger slot: tetrahedron, octahedron, icosahedron, geodesic", () => {
     const counts = Object.fromEntries(
       TIERS.map((tier) => {
-        const { log, arcs } = paint({ ...settled, tier });
-        return [tier, [log.filter((line) => line.startsWith("L")).length, arcs.length]];
+        const { strokes, fills } = paint({ ...settled, tier });
+        return [tier, [strokes.length, fills.length]];
       }),
     );
     // Wires, then nodes: the geodesic sphere keeps a node only on the
@@ -300,20 +300,21 @@ describe("a crewmate's solid follows the slot it is served on", () => {
     });
   });
 
-  it("strokes a solid's wires once for each alpha step and fills its nodes once", () => {
+  it("batched, strokes a solid's wires once for each alpha step and fills its nodes once", () => {
     for (const tier of TIERS) {
-      const { strokes, fills } = paint({ ...settled, tier });
+      const { strokes, fills } = paint({ ...settled, tier }, true);
       expect(strokes.length, tier).toBeLessThanOrEqual(TIER_SOLIDS[tier].e.length);
       expect(strokes.length, tier).toBeLessThanOrEqual(64);
       expect(fills, tier).toHaveLength(1);
     }
     // The geodesic sphere's 120 wires fall into a few alpha steps.
-    expect(paint({ ...settled, tier: "premium" }).strokes.length).toBeLessThanOrEqual(16);
+    expect(paint({ ...settled, tier: "premium" }, true).strokes.length).toBeLessThanOrEqual(16);
   });
 
   it("paints a crewmate whose slot is unknown exactly as a low one: today's tetrahedron", () => {
     const unknown = paint(settled);
     expect(unknown.log).toEqual(paint({ ...settled, tier: "low" }).log);
+    expect(unknown.strokes).toHaveLength(6);
     expect(solidFor(undefined)).toBe(TIER_SOLIDS.low);
   });
 

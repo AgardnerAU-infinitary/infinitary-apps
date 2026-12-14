@@ -32,7 +32,7 @@ import {
   type MachineSnapshot,
 } from "./machine";
 import { isMeteor } from "./meteors";
-import { FIDGET_HOLD_MS, holdFullPace, useAnimationLoop } from "./motion";
+import { FRAME_HOLD_MS, holdFullPace, useAnimationLoop } from "./motion";
 import { onPixelRatioChange } from "./pixelRatio";
 import { prefersReducedMotion } from "./reducedMotion";
 import { onCharacterRequest } from "./requests";
@@ -276,7 +276,7 @@ export function Firstmate({
         );
       } else crewMeteors.stopped(now);
       // A playing fidget is motion in use: it draws at the full pace (./motion.ts).
-      holdFullPace("firstmate", snap.state === "fidget" ? FIDGET_HOLD_MS : 0, real);
+      holdFullPace("firstmate", snap.state === "fidget" ? FRAME_HOLD_MS : 0, real);
       if (snap.state !== ariaState.current) ariaState.current = snap.state;
       const drawn = {
         now,
