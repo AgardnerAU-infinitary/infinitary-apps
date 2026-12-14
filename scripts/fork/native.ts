@@ -824,7 +824,7 @@ async function main(argv: string[]): Promise<number> {
     const only = f.get("release")?.[0];
     const official = f.get("official")?.[0] === "true";
     for (const r of official ? OFFICIAL_RELEASES : RELEASES) {
-      if (!official && only && String(r.id) !== only) continue;
+      if (only && String(r.id) !== only) continue;
       const clean = join(work, "clean", r.tree);
       const pair = slotPair(clean, r.tree, approved);
       const source = pair.source;
