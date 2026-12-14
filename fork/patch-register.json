@@ -36,13 +36,13 @@
           "src/panels/now/rows.test.ts"
         ]
       },
-      "base": "e217a3e235516410828695c22c60920b1a7140ae",
-      "head": "81793cc2c2bc95180ab15720b32c89c6316b261c",
-      "note": "Fork-only repair of INA-102's contribution for upstream main e217a3e23: one commit that carries the waiting-on-others group onto upstream's gathered groups (tags and priority) splits rows.test.ts to stay under the size line, and extends the generated-board test to waiting-on-others rows in both gathered views. Its four desktop journeys pass. INA-102's pull request and branch are untouched. The repair is valid on that exact base only; on any other base the build stops. INA-102 confirmed this ordering matches its intent: in By tag and By priority, waiting on others sits after working and before queued (TAG_GROUP_SOURCES); the By status view differs on purpose.",
+      "base": "0ed6210d7c1212c3fd4e55a6ff9d82990414d284",
+      "head": "ea3cff72dfbdb0bf9c08fe92b4333767b1b546e7",
+      "note": "Fork-only repair of INA-102's contribution for upstream main 0ed6210d7: one commit that carries the waiting-on-others group onto upstream's gathered groups (tags and priority), splits rows.test.ts to stay under the size line, and extends the generated-board test to waiting-on-others rows in both gathered views. It is the earlier repair for e217a3e23 replayed unchanged onto 0ed6210d7, which it applies on without a conflict. INA-102's pull request and branch are untouched. The repair is valid on that exact base only; on any other base the build stops. INA-102 confirmed this ordering matches its intent: in By tag and By priority, waiting on others sits after working and before queued (TAG_GROUP_SOURCES); the By status view differs on purpose.",
       "repair": {
-        "upstreamSha": "e217a3e235516410828695c22c60920b1a7140ae",
+        "upstreamSha": "0ed6210d7c1212c3fd4e55a6ff9d82990414d284",
         "from": "d75872894e4787b50eaa387d077a30ac00b104f3",
-        "branch": "fleet-repair/pr-477-on-e217a3e2"
+        "branch": "fleet-repair/pr-477-on-0ed6210d"
       }
     },
     {
