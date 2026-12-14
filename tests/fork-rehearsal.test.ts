@@ -180,13 +180,13 @@ function realInput(sha: string, version: string, id: number, previous: SignedRec
   const evidence: BuildEvidence = {
     sourceSha: sha,
     upstreamSha: upstream,
-    packaged: { version, downloadBase: FORK_BASE },
     artifacts: artifacts.map((a) => ({
       platform: a.platform,
       arch: a.arch,
       kind: a.kind,
       name: a.name,
       sha256: createHash("sha256").update(readFileSync(a.path)).digest("hex"),
+      packaged: { version, downloadBase: FORK_BASE },
     })),
   };
   const evidencePath = join(root, `${id}-evidence.json`);
@@ -328,19 +328,27 @@ describe("a staged fork release", () => {
       writeFileSync(ok.evidencePath, JSON.stringify(e));
       return createHash("sha256").update(JSON.stringify(e)).digest("hex");
     };
+    // Each package's own reading is checked: one wrong package among two correct ones is refused.
+    const withOne = (index: number, packaged: { version: string; downloadBase: string }) => ({
+      ...ok.evidence,
+      artifacts: ok.evidence.artifacts.map((a, i) => (i === index ? { ...a, packaged } : a)),
+    });
     for (const packaged of [
       { version: "0.9.0-alpha.1", downloadBase: OFFICIAL_BASE },
       { version: "0.9.0-alpha.2", downloadBase: FORK_BASE },
     ])
-      expect(() =>
-        stageRelease({ ...ok, evidenceSha256: pinned({ ...ok.evidence, packaged }) }),
-      ).toThrow(/packaged updater reads/);
+      for (const index of [0, ok.evidence.artifacts.length - 1])
+        expect(() =>
+          stageRelease({ ...ok, evidenceSha256: pinned(withOne(index, packaged)) }),
+        ).toThrow(/packaged updater reads/);
     const { signed, dir } = stageRelease({ ...ok, evidenceSha256: pinned(ok.evidence) });
     // A release whose own evidence says the packages read the official origin, re-pinned so only that fact fails.
-    const text = JSON.stringify({
-      ...ok.evidence,
-      packaged: { version: "0.9.0-alpha.1", downloadBase: OFFICIAL_BASE },
-    });
+    const text = JSON.stringify(
+      withOne(ok.evidence.artifacts.length - 1, {
+        version: "0.9.0-alpha.1",
+        downloadBase: OFFICIAL_BASE,
+      }),
+    );
     writeFileSync(join(dir, BUILD_EVIDENCE_FILE), text);
     const digest = createHash("sha256").update(text).digest("hex");
     const repinned = resign({
@@ -375,6 +383,9 @@ describe("a staged fork release", () => {
     });
     expect(check(x64Only.signed, { targets: targetsOf(undefined, "x64") }).ok).toBe(true);
     expect(codes(check(x64Only.signed))).toEqual(["target-missing", "target-missing"]);
+    // A mistyped chip would select no package at all and let a gate pass with nothing to check.
+    for (const chips of ["x86", "", "x64,arm"])
+      expect(() => targetsOf(undefined, chips)).toThrow(/--chips names/);
   });
 
   it("lets a recovery release name the last good release while it outranks the failed installed one", () => {

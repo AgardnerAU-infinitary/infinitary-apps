@@ -87,6 +87,7 @@ case "${1:-}" in
     echo "args: $args"
     echo "unit: ${unit:-none}"
     echo "package: $(command -v dpkg-query >/dev/null && dpkg-query -W -f '${Version}' infinitary 2>/dev/null || rpm -q --qf '%{VERSION}-%{RELEASE}' infinitary 2>/dev/null)"
+    echo "link: $(readlink -f /usr/bin/infinitary 2>/dev/null)"
     echo "helper: $(stat -c '%A %U' /opt/infinitary/chrome-sandbox 2>&1)"
     ;;
   *)

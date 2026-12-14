@@ -2,7 +2,8 @@
  * The native fork rehearsal (docs/fork-rehearsal.md, "The native rehearsal"): the fork's staged releases as real
  * Ubuntu and Fedora packages, installed and run in disposable systemd containers under rootless podman.
  *
- *   evidence  writes each release's build-result file from the packages a build left and prints its digest
+ *   receipt   records what a finished build tree and its packages are, right after the build
+ *   evidence  checks that receipt, then writes each release's build-result file from the packages and prints its digest
  *   stage     keygen, then `rehearsal.ts stage` for the three releases (first, second, forward recovery)
  *   run       drives one distribution's container through the scenarios and writes what it saw as JSON
  *
@@ -10,8 +11,8 @@
  * it did not make. Nothing here installs on a live computer.
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash, randomBytes } from "node:crypto";
+import { closeSync, cpSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, rmSync, writeFileSync, writeSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -22,6 +23,7 @@ import {
   installVerified,
   loadEndings,
   readRecord,
+  sha256Of,
   targetName,
   targetsOf,
   trustedTree,
@@ -31,7 +33,9 @@ import {
 export const NATIVE_TARGETS = targetsOf(undefined, "x64");
 export const ORIGIN_HOST = "fork-origin.test";
 export const ORIGIN = `https://${ORIGIN_HOST}/`;
-export const NETWORK = "inf4-net";
+const BUILD_RECEIPT_FILE = "build-receipt.json";
+/** The build tree each release was packaged from: release 3 is release 1's source again. */
+const BUILD_TREE = { 1: "r1", 2: "r2", 3: "r1" } as const;
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REHEARSAL = join(HERE, "rehearsal.ts");
 
@@ -54,11 +58,19 @@ const flags = (argv: string[]): Map<string, string[]> => {
   return map;
 };
 
-const digestOf = (path: string): string => {
-  const hash = createHash("sha256");
-  hash.update(readFileSync(path));
-  return hash.digest("hex");
-};
+/** Flips the last byte of a disposable copy in place, so a package of any size is never read whole. */
+function flipLastByte(file: string): void {
+  const fd = openSync(file, "r+");
+  try {
+    const at = fstatSync(fd).size - 1;
+    const one = Buffer.alloc(1);
+    readSync(fd, one, 0, 1, at);
+    one[0] = (one[0] ?? 0) ^ 0xff;
+    writeSync(fd, one, 0, 1, at);
+  } finally {
+    closeSync(fd);
+  }
+}
 
 /** The version and download origin a package's updater was rendered with, or null when its text names neither once. */
 export function parseUpdater(text: string): { version: string; downloadBase: string } | null {
@@ -71,15 +83,45 @@ export function parseUpdater(text: string): { version: string; downloadBase: str
   return version && downloadBase ? { version, downloadBase } : null;
 }
 
-/** What the built Ubuntu package's own updater reads, taken from the package file rather than from the build tree. */
-export function packagedReading(deb: string): { version: string; downloadBase: string } {
-  const text = execFileSync("sh", ["-c", 'dpkg-deb --fsys-tarfile "$1" | tar -xO ./opt/infinitary/resources/updater/infinitary-update', "sh", deb], {
-    encoding: "utf8",
-    maxBuffer: 16 * 1024 * 1024,
-  });
+const UPDATER_IN_PACKAGE = "./opt/infinitary/resources/updater/infinitary-update";
+
+/**
+ * What a built package's own updater reads, taken from the package file. A .deb is read on this computer; a .rpm is
+ * unpacked by `rpm2cpio` inside the Fedora rehearsal image, which this computer lacks, with nothing but the file mounted.
+ */
+export function packagedReading(file: string, kind: "deb" | "rpm"): { version: string; downloadBase: string } {
+  const text =
+    kind === "deb"
+      ? execFileSync("sh", ["-c", `dpkg-deb --fsys-tarfile "$1" | tar -xO ${UPDATER_IN_PACKAGE}`, "sh", file], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 })
+      : execFileSync(
+          "sh",
+          ["-c", `podman run --rm --network none -v "$1":/p/package.rpm:ro localhost/inf4-fedora:1 rpm2cpio /p/package.rpm | cpio -i --to-stdout ${UPDATER_IN_PACKAGE} 2>/dev/null`, "sh", file],
+          { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
+        );
   const read = parseUpdater(text);
-  if (!read) throw new Error(`${deb}'s updater names no version and origin`);
+  if (!read) throw new Error(`${file}'s updater names no version and origin`);
   return read;
+}
+
+/** The build receipt: what the build that made a release's packages says it built, checked again by `evidence`. */
+export type BuildReceipt = { version: string; sourceSha: string; overlayPaths: string[]; overlayOrigin: string; packages: Record<string, string> };
+
+/** The receipt of a finished build in `tree`: its commit, the only files changed on it (the origin overlay) and each native package's digest. */
+export function makeReceipt(tree: string, dir: string, version: string, endings: Awaited<ReturnType<typeof loadEndings>>): BuildReceipt {
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: tree, encoding: "utf8" }).trim();
+  const overlay = git("diff", "HEAD");
+  const packages: Record<string, string> = {};
+  for (const t of NATIVE_TARGETS) {
+    const name = targetName(t, version, endings) as string;
+    packages[name] = sha256Of(join(dir, name));
+  }
+  return {
+    version,
+    sourceSha: git("rev-parse", "HEAD"),
+    overlayPaths: git("diff", "HEAD", "--name-only").split("\n").filter(Boolean),
+    overlayOrigin: overlay.includes(ORIGIN) ? ORIGIN : "",
+    packages,
+  };
 }
 
 /** The build-result file a release's packages make: the source and base they came from and each package's digest and target. */
@@ -89,13 +131,13 @@ export function buildEvidence(
   sourceSha: string,
   upstreamSha: string,
   endings: Awaited<ReturnType<typeof loadEndings>>,
-  packaged: BuildEvidence["packaged"],
 ): BuildEvidence {
   const artifacts = NATIVE_TARGETS.map((t) => {
     const name = targetName(t, version, endings) as string;
-    return { ...t, name, sha256: digestOf(join(dir, name)) };
+    const file = join(dir, name);
+    return { ...t, name, sha256: sha256Of(file), packaged: packagedReading(file, t.kind as "deb" | "rpm") };
   });
-  return { sourceSha, upstreamSha, packaged, artifacts };
+  return { sourceSha, upstreamSha, artifacts };
 }
 
 function run(cmd: string, args: string[], input?: string): { code: number; out: string } {
@@ -158,6 +200,8 @@ function sample(c: string): Record<string, string> {
     if (m) Object.assign(out, { label: m[1], active: m[2], runs: m[3], noSandbox: m[4], pid: m[5], sandboxed: m[6] });
     const p = /^package: (.*)$/.exec(line);
     if (p) out.package = p[1] ?? "";
+    const l = /^link: (.*)$/.exec(line);
+    if (l) out.link = l[1] ?? "";
     const h = /^helper: (.*)$/.exec(line);
     if (h) out.helper = h[1] ?? "";
   }
@@ -170,8 +214,15 @@ async function execute(o: Run): Promise<Observation[]> {
   const keys = join(o.work, "keys");
   const tls = join(o.work, "tls");
   const originRoot = join(o.work, `origin-${o.distro}`);
-  const c = `inf4-${o.distro}`;
-  const originName = `inf4-origin-${o.distro}`;
+  // Every container and the network of this run carry this run's own id; the cleanup removes those and nothing else.
+  const runId = randomBytes(4).toString("hex");
+  const c = `inf4-${o.distro}-${runId}`;
+  const originName = `inf4-origin-${o.distro}-${runId}`;
+  const network = `inf4-net-${runId}`;
+  const owner = ["--label", `inf4.owner=${runId}`];
+  const rootless = podman(["info", "--format", "{{.Host.Security.Rootless}} {{.Host.ServiceIsRemote}}"]);
+  if (rootless.code !== 0 || rootless.out.trim() !== "true false")
+    throw new Error(`the rehearsal needs a local rootless podman, which answered: ${rootless.out.trim()}`);
   const approved = JSON.parse(readFileSync(join(o.work, "approved.json"), "utf8")) as ApprovedPair[];
   const trusted = JSON.parse(readFileSync(join(keys, "fingerprint.json"), "utf8")).fingerprint as string;
   const forkDefault = readFileSync(join(o.work, "fork-default.txt"), "utf8").trim();
@@ -199,15 +250,15 @@ async function execute(o: Run): Promise<Observation[]> {
 
   if (!existsSync(join(tls, "ca.crt"))) makeTls(tls);
   mkdirSync(originRoot, { recursive: true });
-  podman(["network", "create", NETWORK]);
-  podman(["rm", "-f", c, originName]);
+  const net = podman(["network", "create", ...owner, network]);
+  if (net.code !== 0) throw new Error(`the network did not start: ${net.out}`);
   const started = podman([
-    "run", "-d", "--name", originName, "--network", NETWORK, "--network-alias", ORIGIN_HOST,
+    "run", "-d", ...owner, "--name", originName, "--network", network, "--network-alias", ORIGIN_HOST,
     "-v", `${tls}:/tls:ro`, "-v", `${originRoot}:/srv/origin:ro`, "localhost/inf4-ubuntu:1", "python3", "/tls/origin.py",
   ]);
   if (started.code !== 0) throw new Error(`the origin did not start: ${started.out}`);
   const up = podman([
-    "run", "-d", "--name", c, "--systemd=always", "--network", NETWORK, "--security-opt", "label=disable",
+    "run", "-d", ...owner, "--name", c, "--systemd=always", "--network", network, "--security-opt", "label=disable",
     "-v", `${tls}/ca.crt:/ca/ca.crt:ro`, "-v", `${join(o.work, "node")}:/opt/node:ro`,
     "-v", `${join(o.work, "src", "r1")}:/opt/home-src:O`, "-v", `${join(HERE, "native")}:/opt/inf4:ro`,
     `localhost/inf4-${o.distro}:1`,
@@ -224,6 +275,22 @@ async function execute(o: Run): Promise<Observation[]> {
   };
   const installedVersion = () => inside(c, "worker", "/opt/infinitary/infinitary work version 2>&1 | head -n 1", { HOME: "/home/worker" }).out.trim();
   const asWorker = (script: string) => inside(c, "worker", script, userEnv());
+  // The package manager's version of release n (a .deb keeps the plain version, a .rpm adds its release number).
+  const expectedPackage = (n: 1 | 2 | 3) => `${RELEASES[n - 1]?.version.replace("-alpha.", "~alpha.")}${kindOf === "rpm" ? "-1" : ""}`;
+  const isInstalled = (n: 1 | 2 | 3, r: Record<string, string>) =>
+    r.package === expectedPackage(n) && installedVersion().includes(RELEASES[n - 1]?.version ?? "?");
+  // The command on the person's path leads into the package, as the package's install script registers it.
+  const commandLinked = (r: Record<string, string>) => /^\/opt\/infinitary\/.*infinitary$/.test(r.link ?? "");
+  // A start that failed for real, as systemd reports it: the program could not be executed (status 203), not merely "not active".
+  const failedStart = () => {
+    const out = asWorker(`systemctl --user show -p ActiveState -p ExecMainStatus -p Result ${label}`).out;
+    const read = (key: string) => new RegExp(`^${key}=(.*)$`, "m").exec(out)?.[1] ?? "";
+    return { active: read("ActiveState"), exec: read("ExecMainStatus"), result: read("Result") };
+  };
+  const hasFailedStart = () => {
+    const f = failedStart();
+    return f.active !== "active" && f.exec === "203";
+  };
 
   try {
     const boot = inside(c, "root", "bash /opt/inf4/inside.sh boot");
@@ -271,14 +338,19 @@ async function execute(o: Run): Promise<Observation[]> {
       return { verdict, seen };
     };
     trustedTree(treeOf(1), approved);
+    const absentBefore =
+      inside(c, "root", 'if command -v dpkg-query >/dev/null; then ! dpkg-query -W infinitary 2>/dev/null; else ! rpm -q infinitary >/dev/null 2>&1; fi && test ! -e /opt/infinitary').code === 0;
     const lingerBefore = inside(c, "root", "loginctl show-user worker -p Linger --value 2>&1").out.trim();
     const first = installRun(1, "fresh");
-    fact(obs, "install-first", first.verdict.ok && first.seen.code === 0 && installedVersion().includes("901"), {
+    const afterInstall = sample(c);
+    const packageType = inside(c, "root", "cat /opt/infinitary/resources/package-type").out.trim();
+    fact(obs, "install-first", absentBefore && first.verdict.ok && first.seen.code === 0 && isInstalled(1, afterInstall) && commandLinked(afterInstall) && packageType === kindOf, {
+      absentBefore, package: afterInstall.package, link: afterInstall.link,
       verdict: first.verdict.ok,
       installerExit: first.seen.code,
       tail: first.seen.out?.split("\n").slice(-4),
       version: installedVersion(),
-      packageType: inside(c, "root", "cat /opt/infinitary/resources/package-type").out.trim(),
+      packageType,
     });
     const linger = inside(c, "root", "loginctl show-user worker -p Linger --value").out.trim();
     fact(obs, "linger-from-install", lingerBefore !== "yes" && linger === "yes", { lingerBefore, linger });
@@ -293,9 +365,7 @@ async function execute(o: Run): Promise<Observation[]> {
     rmSync(tampered, { recursive: true, force: true });
     cpSync(dirOf(2), tampered, { recursive: true });
     const victim = join(tampered, nameOf(2));
-    const bytes = readFileSync(victim);
-    bytes[bytes.length - 1] = (bytes[bytes.length - 1] ?? 0) ^ 0xff;
-    writeFileSync(victim, bytes);
+    flipLastByte(victim);
     let reachedInstaller = false;
     const refused = installVerified({
       verify: verifyFor(2, tampered),
@@ -328,8 +398,20 @@ async function execute(o: Run): Promise<Observation[]> {
     s = sample(c);
     const sessions = inside(c, "root", "for id in $(loginctl list-sessions --no-legend | awk '{ print $1 }'); do loginctl show-session $id -p Class --value; done | grep -c '^user$' || true").out.trim();
     const initStart = inside(c, "root", "awk '{ print $22 }' /proc/1/stat").out.trim();
-    fact(obs, "boot-without-login", connected && sessions === "0" && initStart !== initStartBefore && s.runs === "package" && s.pid !== before.pid && Number(s.sandboxed) > 0, {
+    fact(obs, "boot-without-login", connected && sessions === "0" && initStart !== initStartBefore && s.runs === "package" && s.pid !== before.pid && Number(s.sandboxed) > 0 && /user manager: active/.test(back.out) && /linger: yes/.test(back.out), {
       reachedBeforeBoot: reachedBefore, reachedAfterBoot: reachedCount(), sessions, pidBefore: before.pid, initStart, initStartBefore, boot: back.out.trim(), ...pick(s),
+    });
+
+    // Without linger the same restart brings up no user manager and no service, so the boot start above is linger's doing.
+    inside(c, "root", "loginctl disable-linger worker");
+    podman(["restart", "-t", "30", c]);
+    await wait(25000);
+    const lingerOff = inside(c, "root", "bash /opt/inf4/inside.sh boot");
+    const lingerOffSample = sample(c);
+    inside(c, "root", "loginctl enable-linger worker");
+    const lingerBack = await until(() => sample(c).active === "active" && Number(sample(c).sandboxed) > 0 && reachedCount() > 0, 180);
+    fact(obs, "boot-needs-linger", /user manager: inactive/.test(lingerOff.out) && lingerOffSample.active !== "active" && lingerBack, {
+      lingerOff: lingerOff.out.trim(), serviceWithoutLinger: lingerOffSample.active, serviceAfterLinger: sample(c).active,
     });
 
     // A sandboxed restart: the user's own systemd restarts the service, which comes back with the sandbox enforced.
@@ -337,21 +419,26 @@ async function execute(o: Run): Promise<Observation[]> {
     const restart = asWorker(`systemctl --user restart ${label}`);
     await until(() => sample(c).active === "active" && sample(c).pid !== beforeRestart.pid && Number(sample(c).sandboxed) > 0, 90);
     s = sample(c);
-    fact(obs, "sandboxed-restart", restart.code === 0 && s.active === "active" && s.pid !== beforeRestart.pid && s.noSandbox === "no" && Number(s.sandboxed) > 0, {
-      pidBefore: beforeRestart.pid, sandboxedBefore: beforeRestart.sandboxed, ...pick(s),
-    });
+    fact(
+      obs,
+      "sandboxed-restart",
+      restart.code === 0 && beforeRestart.noSandbox === "no" && Number(beforeRestart.sandboxed) > 0 && s.active === "active" && s.pid !== beforeRestart.pid && s.noSandbox === "no" && Number(s.sandboxed) > 0,
+      {
+        pidBefore: beforeRestart.pid, sandboxedBefore: beforeRestart.sandboxed, ...pick(s),
+      },
+    );
 
     // A failed start and its recovery in place: the program cannot run, then it can.
     inside(c, "root", "chmod 000 /opt/infinitary/infinitary");
     asWorker(`systemctl --user restart ${label}`);
-    const failedFor = await until(() => sample(c).active !== "active", 30);
-    const failed = sample(c);
+    const failedFor = await until(hasFailedStart, 45);
+    const failed = failedStart();
     inside(c, "root", "chmod 755 /opt/infinitary/infinitary");
     asWorker(`systemctl --user reset-failed ${label}; systemctl --user restart ${label}`);
     const recovered = await until(() => sample(c).active === "active" && Number(sample(c).sandboxed) > 0, 120);
     s = sample(c);
-    fact(obs, "failed-start-recovers", failedFor && recovered && s.runs === "package" && s.noSandbox === "no", {
-      duringFault: failed.active, afterRecovery: s.active, ...pick(s),
+    fact(obs, "failed-start-recovers", failedFor && recovered && s.runs === "package" && s.noSandbox === "no" && isInstalled(1, s), {
+      duringFault: failed, afterRecovery: s.active, ...pick(s),
     });
 
     // The update: nothing newer is published, then release 2 is, after its gate.
@@ -366,69 +453,85 @@ async function execute(o: Run): Promise<Observation[]> {
     };
     const update = (n: 1 | 2 | 3) => inside(c, "root", `${updater} alpha ${RELEASES[n - 1]?.version}`);
     const none = update(2);
-    fact(obs, "update-unpublished-refused", none.code !== 0 && installedVersion().includes("901"), { exit: none.code, said: none.out.trim().split("\n").pop() });
+    fact(obs, "update-unpublished-refused", none.code === 6 && isInstalled(1, sample(c)), { exit: none.code, said: none.out.trim().split("\n").pop() });
 
+    // The release is published only after the gate has accepted it; a refusal stops the run here.
     const gate2 = installVerified({ verify: verifyFor(2), target, observed: { version: RELEASES[0].version }, install: () => true });
+    if (!gate2.ok) throw new Error(`the gate refused release 2: ${gate2.failures.map((f) => f.code).join(",")}`);
     publish(2);
     const took2 = update(2);
-    fact(obs, "update-to-second", gate2.ok && took2.code === 0 && /installed=0\.8\.18-alpha\.902/.test(took2.out) && installedVersion().includes("902"), {
-      gate: gate2.ok, exit: took2.code, said: took2.out.trim().split("\n").slice(-2), version: installedVersion(),
+    const afterUpdate = sample(c);
+    fact(obs, "update-to-second", took2.code === 0 && /installed=0\.8\.18-alpha\.902/.test(took2.out) && isInstalled(2, afterUpdate), {
+      gate: gate2.ok, exit: took2.code, said: took2.out.trim().split("\n").slice(-2), package: afterUpdate.package, link: afterUpdate.link,
     });
+    fact(obs, "command-after-update", commandLinked(afterUpdate), { package: afterUpdate.package, link: afterUpdate.link || "(none)" });
     asWorker(`systemctl --user restart ${label}`);
     await until(() => sample(c).active === "active" && Number(sample(c).sandboxed) > 0, 90);
     s = sample(c);
-    fact(obs, "second-runs", s.active === "active" && s.runs === "package" && s.noSandbox === "no" && Number(s.sandboxed) > 0, {
+    fact(obs, "second-runs", s.active === "active" && s.runs === "package" && s.noSandbox === "no" && Number(s.sandboxed) > 0 && isInstalled(2, s), {
       version: installedVersion(), ...pick(s),
     });
     const same = update(2);
     publish(1);
     const older = update(1);
-    fact(obs, "never-goes-back", same.code === 3 && older.code === 3 && installedVersion().includes("902"), { sameExit: same.code, olderExit: older.code });
+    fact(obs, "never-goes-back", same.code === 3 && older.code === 3 && isInstalled(2, sample(c)), { sameExit: same.code, olderExit: older.code });
 
     // A published package that differs from its checksum stops the updater with the installed release unchanged.
-    publish(3, (file) => {
-      const b = readFileSync(file);
-      b[b.length - 1] = (b[b.length - 1] ?? 0) ^ 0xff;
-      writeFileSync(file, b);
-    });
+    publish(3, flipLastByte);
     const changed = update(3);
-    fact(obs, "changed-package-refused", changed.code === 65 && installedVersion().includes("902"), { exit: changed.code, version: installedVersion() });
+    fact(obs, "changed-package-refused", changed.code === 65 && isInstalled(2, sample(c)), { exit: changed.code, version: installedVersion() });
 
     // Release 2 will not start; the forward recovery release (release 1's source, a higher version) replaces it.
     inside(c, "root", "chmod 000 /opt/infinitary/infinitary");
     asWorker(`systemctl --user restart ${label}`);
-    await until(() => sample(c).active !== "active", 30);
-    const broken = sample(c);
+    const brokenFor = await until(hasFailedStart, 45);
+    const broken = failedStart();
     const gate3 = installVerified({ verify: verifyFor(3), target, observed: { version: RELEASES[1].version }, install: () => true });
+    if (!gate3.ok) throw new Error(`the gate refused release 3: ${gate3.failures.map((f) => f.code).join(",")}`);
     publish(3);
     const took3 = update(3);
     asWorker(`systemctl --user reset-failed ${label}; systemctl --user restart ${label}`);
     await until(() => sample(c).active === "active" && Number(sample(c).sandboxed) > 0, 120);
     s = sample(c);
+    fact(obs, "command-after-rollback", commandLinked(s), { package: s.package, link: s.link || "(none)" });
     fact(
       obs,
       "rollback-as-forward-release",
-      gate3.ok && broken.active !== "active" && took3.code === 0 && s.active === "active" && s.runs === "package" && Number(s.sandboxed) > 0 && installedVersion().includes("903"),
-      { gate: gate3.ok, whileBroken: broken.active, exit: took3.code, version: installedVersion(), ...pick(s) },
+      brokenFor && took3.code === 0 && s.active === "active" && s.runs === "package" && Number(s.sandboxed) > 0 && isInstalled(3, s),
+      { gate: gate3.ok, whileBroken: broken, exit: took3.code, version: installedVersion(), ...pick(s) },
     );
   } finally {
     const logs = podman(["logs", c]).out;
     writeFileSync(join(o.evidence, `container-${o.distro}.log`), logs.slice(-200000));
     inside(c, "root", "journalctl --no-pager -o short-iso 2>&1 | tail -n 30000 > /var/tmp/journal.txt");
     podman(["cp", `${c}:/var/tmp/journal.txt`, join(o.evidence, `journal-${o.distro}.txt`)]);
-    if (!process.env.INF4_KEEP) podman(["rm", "-f", c, originName]);
+    if (!process.env.INF4_KEEP) {
+      podman(["rm", "-f", c, originName]);
+      podman(["network", "rm", network]);
+    }
   }
   return obs;
 }
 
 const userEnv = () => ({ XDG_RUNTIME_DIR: "/run/user/1000", DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/1000/bus", HOME: "/home/worker" });
 const shellQuote = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
-const pick = (s: Record<string, string>) => ({ active: s.active, runs: s.runs, noSandbox: s.noSandbox, sandboxed: s.sandboxed, pid: s.pid, package: s.package, helper: s.helper });
+const pick = (s: Record<string, string>) => ({ active: s.active, runs: s.runs, noSandbox: s.noSandbox, sandboxed: s.sandboxed, pid: s.pid, package: s.package, link: s.link, helper: s.helper });
 
 async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
   const f = flags(rest);
   const work = resolve(f.get("work")?.[0] ?? "");
+  if (command === "receipt") {
+    // Run once the build has finished, with the build tree still as it was built: it names the commit, the only
+    // changed paths (the origin overlay) and the digests of the packages that build left.
+    for (const r of RELEASES) {
+      const dir = join(work, "pkg", r.version);
+      const receipt = makeReceipt(join(work, "src", BUILD_TREE[r.id]), dir, r.version, await loadEndings(join(work, "clean", r.tree)));
+      writeFileSync(join(dir, BUILD_RECEIPT_FILE), `${JSON.stringify(receipt, null, 2)}\n`);
+      console.log(r.version, receipt.sourceSha);
+    }
+    return 0;
+  }
   if (command === "evidence") {
     const approved = JSON.parse(readFileSync(join(work, "approved.json"), "utf8")) as ApprovedPair[];
     for (const r of RELEASES) {
@@ -436,8 +539,22 @@ async function main(argv: string[]): Promise<number> {
       const pair = approved.find((p) => p.source === trustedTree(tree, approved)) as ApprovedPair;
       const dir = join(work, "pkg", r.version);
       const endings = await loadEndings(tree);
-      const deb = join(dir, targetName({ platform: "linux", arch: "x64", kind: "deb" }, r.version, endings) as string);
-      const e = buildEvidence(dir, r.version, pair.source, pair.upstream, endings, packagedReading(deb));
+      // The packages must come from a build of the approved source whose only change is the fork origin overlay.
+      const receipt = JSON.parse(readFileSync(join(dir, BUILD_RECEIPT_FILE), "utf8")) as BuildReceipt;
+      const buildTree = join(work, "src", BUILD_TREE[r.id]);
+      const built = [
+        receipt.version === r.version,
+        receipt.sourceSha === pair.source,
+        receipt.overlayPaths.length === 1 && receipt.overlayPaths[0] === "packaging/release-source.json",
+        receipt.overlayOrigin === ORIGIN,
+        spawnSync("git", ["merge-base", "--is-ancestor", pair.upstream, pair.source], { cwd: buildTree }).status === 0,
+        NATIVE_TARGETS.every((t) => {
+          const name = targetName(t, r.version, endings) as string;
+          return receipt.packages[name] === sha256Of(join(dir, name));
+        }),
+      ];
+      if (built.includes(false)) throw new Error(`${r.version}: the build receipt does not bind these packages to the approved source and origin overlay (${built.join(",")})`);
+      const e = buildEvidence(dir, r.version, pair.source, pair.upstream, endings);
       const text = `${JSON.stringify(e, null, 2)}\n`;
       writeFileSync(join(dir, BUILD_EVIDENCE_FILE), text);
       writeFileSync(join(dir, "build-evidence.sha256"), `${createHash("sha256").update(text).digest("hex")}\n`);
@@ -483,7 +600,7 @@ async function main(argv: string[]): Promise<number> {
     writeFileSync(join(evidence, `native-${distro}.json`), `${JSON.stringify(obs, null, 2)}\n`);
     return obs.every((o) => o.ok) ? 0 : 1;
   }
-  console.error("usage: native.ts evidence|stage|run --work <folder> [--distro ubuntu|fedora] [--evidence <folder>]");
+  console.error("usage: native.ts receipt|evidence|stage|run --work <folder> [--distro ubuntu|fedora] [--evidence <folder>]");
   return 2;
 }
 

@@ -63,21 +63,36 @@ Its last good link names the release that was independently verified as good, ne
 
 ## The native rehearsal
 
-`scripts/fork/native.ts` runs real packages in disposable systemd containers on a Linux computer with rootless podman: `evidence` writes each release's build evidence from the built packages (reading the packaged updater out of the `.deb`), `stage` signs and stages the releases, and `run --distro ubuntu|fedora` drives the scenarios.
-The targets are x64 only (`--chips x64` on `verify` and `probe`); arm64 packages are not built or installed there.
-A private CA and a fork origin container serve the staged releases at the fork origin's name; the guest trusts only that CA.
-A stand-in home runs as a system unit so it is up at every boot; the package's own program joins it and the user's service is read through the user manager.
-The run installs release 1 through `installVerified` and the real root installer, and checks, in this order:
+`scripts/fork/native.ts` runs real packages in disposable systemd containers on a Linux computer with rootless podman.
+The Linux part of the handoff below comes from it; it is not the whole rehearsal.
+The run refuses to start unless `podman info` reports a local rootless runtime.
+Every container and network it makes carries a label with a run id of its own, and the cleanup removes those and nothing else.
+It runs on x64 only (`--chips x64` on `verify` and `probe`; an unknown chip is refused, so a gate never selects zero packages); arm64 packages are not built or installed there.
 
-- the root installer enables linger and the installed updater reads the fork origin;
-- a tampered release never reaches the installer;
-- after a container restart with no session opened, the service starts on its own and reconnects to the home;
-- a restart of the user service, and a start that fails and then recovers once the fault is removed, both come back with the sandbox on, read as descendants of the service in their own namespaces;
-- an unpublished release is refused (exit 6), the update to the next release installs, the same or an older release is refused (exit 3), a changed package is refused (exit 65);
-- after the second release is made unstartable, a third release staged from the first source (a rollback as a forward release) installs and runs.
+The inputs are made in this order, all in one work folder:
+
+1. Build the approved source of each release with its fork origin set in `packaging/release-source.json`, so the build tree differs from its commit in that file alone; build the x64 `.deb` and `.rpm` from it.
+   Release 3 is release 1's source built again under a higher version.
+2. `receipt` records, right after the build, the tree's commit, its only changed paths and each package's digest.
+3. `evidence` checks the receipt against the approved pair (the commit is the source, the base is its ancestor, the one changed path is the origin overlay, the digests are the files'), then reads each package's own updater, the `.deb` directly and the `.rpm` through `rpm2cpio` in the Fedora image, and writes the build evidence with each package's reading beside its digest.
+   Staging and `verify` compare every Linux package's own reading with the release's version and origin; the Mac archive carries no such reading.
+4. `stage` signs and stages the three releases.
+
+`run --distro ubuntu|fedora` starts an origin container that serves the staged releases at the fork origin's name over a private CA, and a guest container with systemd as PID 1 that trusts only that CA.
+The stand-in home runs in the guest as a system unit, so it is up at every boot; the package's own program joins it and the user's service is read through the user manager.
+Release 1 goes through `installVerified` and the real root installer, and the run checks, in this order:
+
+- the package is absent before the install and, after it, the package manager reports the exact version and kind, the root installer has enabled linger and the command leads into the package;
+- the installed updater reads the fork origin and a tampered release never reaches the installer;
+- after a container restart with no login session opened, the service starts on its own and reconnects to the home; with linger turned off the same restart brings up no user manager and no service;
+- a restart of the user service, with the sandbox read as service descendants in their own namespaces before and after;
+- a failed start, read as systemd's exec failure (status 203) rather than as any state but active, then recovery in place;
+- an unpublished release is refused (exit 6), the gate accepts release 2 before it is published, the update installs, the same or an older release is refused (exit 3), a changed package is refused (exit 65);
+- after release 2 is made unstartable, release 3 (a rollback as a forward release) passes the gate, installs and runs.
 
 It writes `native-<distro>.json` and the container journal as evidence.
-The run never touches containers it did not create, and it removes its own on exit.
+Only the Linux part of the handoff comes from it.
+Cross-refusal of a package built for the official origin is shown by `probe`, not installed natively; Mac and mixed-version results remain with the parent rehearsal.
 
 ## Required before the rehearsal closes
 

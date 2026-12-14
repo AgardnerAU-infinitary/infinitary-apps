@@ -70,13 +70,12 @@ export type ApprovedPair = { source: string; upstream: string };
 export type Endings = Record<"x64" | "arm64", Record<"deb" | "rpm", string>>;
 /**
  * What a build's evidence file lists: each artifact's digest and target, the source and base it came from, and the
- * version and download origin the packaged updater carries, read from the built package itself.
+ * version and download origin each Linux package's own updater carries, read from that package file.
  */
 export type BuildEvidence = {
   sourceSha: string;
   upstreamSha: string;
-  packaged: { version: string; downloadBase: string };
-  artifacts: (Target & { name: string; sha256: string })[];
+  artifacts: (Target & { name: string; sha256: string; packaged?: { version: string; downloadBase: string } })[];
 };
 export const BUILD_EVIDENCE_FILE = "build-evidence.json";
 
@@ -209,12 +208,27 @@ export function decodeEvidence(text: string | null): BuildEvidence | null {
   const e = value as BuildEvidence | null;
   if (!e || typeof e !== "object" || !isSha(e.sourceSha) || !isSha(e.upstreamSha)) return null;
   if (!Array.isArray(e.artifacts)) return null;
-  if (!e.packaged || typeof e.packaged.version !== "string" || typeof e.packaged.downloadBase !== "string") return null;
   const ok = e.artifacts.every(
-    (a) => !!a && typeof a === "object" && supported(a) && typeof a.name === "string" && isSha256(a.sha256),
+    (a) =>
+      !!a &&
+      typeof a === "object" &&
+      supported(a) &&
+      typeof a.name === "string" &&
+      isSha256(a.sha256) &&
+      // A Linux package's own updater reading is required; the Mac archive carries none.
+      (a.platform !== "linux" || (!!a.packaged && typeof a.packaged.version === "string" && typeof a.packaged.downloadBase === "string")),
   );
   return ok ? e : null;
 }
+/** What a listed Linux package's own updater reads when it is not the release's version and origin, or null. */
+const packagedMismatch = (e: BuildEvidence, a: Target & { name: string }, version: string, downloadBase: string): string | null => {
+  const listed = e.artifacts.find((x) => x.name === a.name);
+  if (!listed || listed.platform !== "linux") return null;
+  const read = listed.packaged;
+  return read && read.version === version && read.downloadBase === downloadBase
+    ? null
+    : `${a.name}: its own updater reads ${read?.downloadBase} for ${read?.version}, not the release's origin and version`;
+};
 const listsArtifact = (e: BuildEvidence, a: Target & { name: string; sha256: string }): boolean =>
   e.artifacts.some((x) => x.name === a.name && x.sha256 === a.sha256 && x.platform === a.platform && x.arch === a.arch && x.kind === a.kind);
 
@@ -451,8 +465,10 @@ export function verifyRelease(opts: VerifyOptions): Verdict {
         else if (evidence.sourceSha !== record.sourceSha || evidence.upstreamSha !== record.upstreamSha)
           fail("build-unbound", `${a.name}: the build evidence names another source or base`);
         else if (!listsArtifact(evidence, a)) fail("build-unbound", `${a.name}: the build evidence does not list this file's digest and target`);
-        else if (evidence.packaged.version !== record.version || evidence.packaged.downloadBase !== record.downloadBase)
-          fail("build-unbound", `${a.name}: the packaged updater reads ${evidence.packaged.downloadBase} for ${evidence.packaged.version}, not the record's origin and version`);
+        else {
+          const mismatch = packagedMismatch(evidence, a, record.version, record.downloadBase);
+          if (mismatch) fail("build-unbound", `the packaged updater reads another origin or version: ${mismatch}`);
+        }
       }
     }
     if (!opts.linkOnly && targetName(a, record.version, opts.endings) !== a.name)
@@ -553,8 +569,8 @@ export function stageRelease(input: StageInput): { signed: SignedRecord; dir: st
       const listed = evidence !== null && listsArtifact(evidence, { ...a, sha256: sha256Of(a.path) });
       if (!evidence || evidence.sourceSha !== input.sourceSha || evidence.upstreamSha !== input.upstreamSha || !listed)
         throw new Error(`${a.name} has no build evidence on the approved source and base that lists its digest and target`);
-      if (evidence.packaged.version !== input.version || evidence.packaged.downloadBase !== input.downloadBase)
-        throw new Error(`${a.name}: the packaged updater reads ${evidence.packaged.downloadBase} for ${evidence.packaged.version}, not this release's origin and version`);
+      const mismatch = packagedMismatch(evidence, a, input.version, input.downloadBase);
+      if (mismatch) throw new Error(`the packaged updater reads another origin or version: ${mismatch}`);
     }
   }
   const parent = join(input.out, "releases");
@@ -963,7 +979,13 @@ const pairs = (text: string): ApprovedPair[] =>
   });
 /** `--require macos:universal:zip,...` adds targets beyond the Linux packages; `--chips x64` limits the Linux ones to those chips (the whole set by default). */
 export const targetsOf = (extra: string | undefined, chips?: string): Target[] => [
-  ...LINUX_TARGETS.filter((t) => !chips || chips.split(",").includes(t.arch)),
+  ...LINUX_TARGETS.filter((t) => {
+    if (chips === undefined) return true;
+    const named = chips.split(",");
+    const unknown = named.filter((c) => !LINUX_TARGETS.some((x) => x.arch === c));
+    if (unknown.length > 0) throw new Error(`--chips names ${unknown.join(",") || "nothing"}; the chips are ${[...new Set(LINUX_TARGETS.map((x) => x.arch))].join(", ")}`);
+    return named.includes(t.arch);
+  }),
   ...(extra
     ? extra.split(",").map((t) => {
         const [platform, arch, kind] = t.split(":");
