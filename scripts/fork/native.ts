@@ -820,7 +820,9 @@ async function execute(o: Run): Promise<Observation[]> {
       else
         for (const id of owned.out.split(/\s+/).filter(Boolean)) {
           const r = podman(["rm", "-f", id]);
-          if (r.code !== 0) removals.push(`container ${id}: ${r.out.trim()}`);
+          // Podman can report a failed teardown of the container's network namespace after it has removed the container;
+          // only a container that still exists is a leftover.
+          if (r.code !== 0 && podman(["container", "exists", id]).code !== 1) removals.push(`container ${id}: ${r.out.trim()}`);
         }
       // The network is removed when this run made it, or when its own label says it is this run's.
       const mark = podman(["network", "inspect", "--format", '{{index .Labels "inf4.owner"}}', network]);
