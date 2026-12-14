@@ -281,3 +281,38 @@ test("a first mate takes at most 50 ms of a gap unless the paced loop sets its c
   expect(crystalAfter(2000)).toBeCloseTo(crystalAfter(50), 12);
   expect(crystalAfter(56, 0.056)).toBeGreaterThan(crystalAfter(50) + 0.005);
 });
+
+// The eyes step in real time, so their cap is their own (`sim.eyeMaxStep`): a
+// cap given to the stage's motion must not stretch them, nor theirs the stage's.
+test("a first mate's eyes take their own step cap and its stage motion takes the other", () => {
+  const snap: MachineSnapshot = {
+    state: "working",
+    busy: true,
+    phase: 0,
+    emoteT: 0,
+    variant: null,
+    clip: "none",
+    blendT: 1,
+    crystalActive: true,
+    folding: false,
+  };
+  const run = (stage: number, eyes: number) => {
+    const canvas = document.createElement("canvas");
+    const sim = createSim(100, canvas, 0, 0);
+    sim.maxStep = stage;
+    sim.eyeMaxStep = eyes;
+    sim.last = 0;
+    sim.lastReal = 0;
+    let eyeDt = 0;
+    const update = sim.pointer.update.bind(sim.pointer);
+    sim.pointer.update = (dt: number) => {
+      eyeDt = dt;
+      return update(dt);
+    };
+    drawFrame(sim, canvas, 300, 300, snap, 0, 0, resolvePointerSetup(false));
+    return { eyeDt, crystal: sim.crystal };
+  };
+  expect(run(0.2, 0.05).eyeDt).toBeCloseTo(0.05, 12);
+  expect(run(0.05, 0.2).eyeDt).toBeCloseTo(0.2, 12);
+  expect(run(0.2, 0.05).crystal).toBeGreaterThan(run(0.05, 0.2).crystal + 0.005);
+});

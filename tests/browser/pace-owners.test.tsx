@@ -1,5 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { CrewOrbit } from "../../src/renderer/src/character/crew/orbit";
+import { PointerGaze } from "../../src/renderer/src/character/face";
 import { fullPaceHeld } from "../../src/renderer/src/character/motion";
 import { MAX_STEP_SECONDS } from "../../src/renderer/src/character/stageClock";
 import { openCrewWindow, ringSize } from "./crewOrbit";
@@ -20,6 +21,15 @@ const update = CrewOrbit.prototype.update;
 CrewOrbit.prototype.update = function (this: CrewOrbit, ...args: Parameters<typeof update>) {
   crewSteps.push(this.maxStep);
   return Reflect.apply(update, this, args);
+};
+
+// The first mate's eyes step in real time by the cap its loop sets (Firstmate.tsx
+// takes it from the same paced loop), and its pointer gaze is the eyes' one reader.
+const eyeSteps: number[] = [];
+const gazeUpdate = PointerGaze.prototype.update;
+PointerGaze.prototype.update = function (this: PointerGaze, dt: number) {
+  eyeSteps.push(dt);
+  return Reflect.apply(gazeUpdate, this, [dt]);
 };
 
 /** The page's frames, run one at a time on a clock the test sets. */
@@ -58,6 +68,7 @@ test("the crew ring's loop steps by the time of the refreshes the pace skipped, 
   screen.frame(60);
   const after = (gaps: number[]) => {
     crewSteps.length = 0;
+    eyeSteps.length = 0;
     for (const gap of gaps) screen.frame(gap);
     return [...crewSteps];
   };
@@ -70,16 +81,20 @@ test("the crew ring's loop steps by the time of the refreshes the pace skipped, 
   screen.frame(60);
   const scheduled = after([28, 28]);
   near(scheduled, 0.056);
+  near([...eyeSteps], 0.056);
 
   screen.frame(60);
   const mixed = after([28, 56]);
   near(mixed, 0.078);
+  near([...eyeSteps], 0.078);
 
   screen.frame(60);
   const delayed = after([56]);
   near(delayed, MAX_STEP_SECONDS);
+  near([...eyeSteps], MAX_STEP_SECONDS);
 
   screen.frame(60);
   const stall = after([2000]);
   near(stall, MAX_STEP_SECONDS);
+  near([...eyeSteps], MAX_STEP_SECONDS);
 }, 60_000);

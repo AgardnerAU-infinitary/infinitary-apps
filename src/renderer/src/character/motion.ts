@@ -151,15 +151,21 @@ export function useAnimationLoop(
     /** When the next frame is due, null after a start. */
     let due: number | null = null;
     let lastRefresh: number | null = null;
+    /** The stage time at the last refresh. */
+    let lastStage = 0;
     /** What the refreshes since the last paint add to the next paint's step. */
     const since = { stage: 0, real: 0 };
 
     const tick = (now: number) => {
+      // The shared clock advances to a frame time exactly and answers the same to
+      // every loop, so the stage gap is the clock's own, whichever loop asks first.
+      const stage = paced ? stageClock.advance(now) : 0;
       if (lastRefresh !== null) {
         since.real += Math.min(now - lastRefresh, STALL_MS);
-        since.stage += Math.min((now - lastRefresh) * stageClock.rate, STALL_MS);
+        since.stage += Math.min(stage - lastStage, STALL_MS);
       }
       lastRefresh = now;
+      lastStage = stage;
       if (paced && due !== null && now < due - FRAME_SLACK_MS) {
         raf = requestAnimationFrame(tick);
         return;

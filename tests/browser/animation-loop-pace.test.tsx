@@ -40,16 +40,26 @@ function Loop({ frames, paced }: { frames: number[]; paced: boolean }) {
   return null;
 }
 
+/** Each display starts later than the last: the stage clock, shared by every loop, only moves forward. */
+let epoch = 1000;
+
 /** A display that fires its frames on a clock the test advances. */
 function display(hz: number) {
-  let queued: FrameRequestCallback | null = null;
-  let time = 1000;
+  epoch += 100_000;
+  let queued: FrameRequestCallback[] = [];
+  let time = epoch;
+  /** Every loop's callback the display has waiting runs on the same frame time, in the order they asked. */
+  const fire = () => {
+    const due = queued;
+    queued = [];
+    for (const cb of due) cb(time);
+  };
   vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
-    queued = cb;
-    return 1;
+    queued.push(cb);
+    return queued.length;
   });
   vi.stubGlobal("cancelAnimationFrame", () => {
-    queued = null;
+    queued = [];
   });
   return {
     /** Runs the display for `ms`; each frame is stamped as a real frame's time. */
@@ -57,17 +67,13 @@ function display(hz: number) {
       const end = time + ms;
       while (time < end) {
         time += 1000 / hz;
-        const cb = queued;
-        queued = null;
-        cb?.(time);
+        fire();
       }
     },
     /** One frame `ms` after the last time the display ran. */
     frame(ms: number) {
       time += ms;
-      const cb = queued;
-      queued = null;
-      cb?.(time);
+      fire();
     },
     /** A stall: the display runs no frame for `ms`. */
     stall(ms: number) {
@@ -92,10 +98,28 @@ function mount(paced: boolean) {
   };
 }
 
+function Other({ frame }: { frame: (now: number) => void }) {
+  useAnimationLoop(frame, "k", { paced: true });
+  return null;
+}
+
+function mountWith(frame: (now: number) => void) {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  flushSync(() => root.render(<Other frame={frame} />));
+  return {
+    unmount: () => {
+      root.unmount();
+      host.remove();
+    },
+  };
+}
+
 afterEach(() => {
   steps.length = 0;
   eyeSteps.length = 0;
-  stageClock.rate = 1;
+  stageClock.settle();
   holdFullPace("test", 0);
   vi.unstubAllGlobals();
 });
@@ -248,10 +272,11 @@ describe("the step a paced frame may take", () => {
   // the eyes, which step in real time, take 8.3 + 50.
   it("limits each gap in the clock the painter steps in", () => {
     const screen = display(120);
+    stageClock.rate = 0.1;
+    stageClock.target = 0.1;
     const loop = mount(true);
     try {
       screen.frame(16);
-      stageClock.rate = 0.1;
       steps.length = 0;
       eyeSteps.length = 0;
       screen.frame(8.3);
@@ -263,6 +288,28 @@ describe("the step a paced frame may take", () => {
       expect(firstmate.maxStep).toBeCloseTo(0.0508, 4);
       expect(firstmate.eyeMaxStep).toBeCloseTo(0.0583, 4);
     } finally {
+      loop.unmount();
+    }
+  });
+
+  // The stage eases toward a pause across the gap: its own elapsed time,
+  // 110 ms * (1 - e^(-8.3/110)) = 7.99 ms then the stall's 50, is what every
+  // loop takes, whichever of two loops asks the shared clock first.
+  it("takes the eased stage time of a skipped refresh in both of two loops", () => {
+    const screen = display(120);
+    const second = { maxStep: 0, eyeMaxStep: 0 };
+    const again = mountWith(() => paceSteps(second, MAX_STEP_SECONDS));
+    const loop = mount(true);
+    try {
+      screen.frame(16);
+      stageClock.target = 0;
+      steps.length = 0;
+      screen.frame(8.3);
+      screen.frame(1000);
+      expect(steps.at(-1)).toBeCloseTo(0.05799, 4);
+      expect(second.maxStep).toBeCloseTo(0.05799, 4);
+    } finally {
+      again.unmount();
       loop.unmount();
     }
   });
