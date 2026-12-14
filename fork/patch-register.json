@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "patches": [
+    {
+      "id": "pr-474-label-warning",
+      "title": "Warn when an SVG label runs past its box",
+      "owner": "INA-51",
+      "status": "candidate",
+      "upstreamLink": "https://github.com/infinitary-labs/infinitary-apps/pull/474",
+      "dependencies": [],
+      "behaviourTest": {
+        "owns": "A label that crosses a drawing edge gets a receipt and a warning on every accepted write.",
+        "paths": [
+          "src/core/orchestrator/cardLabelFit.send.test.ts",
+          "src/core/orchestrator/cardLabelFit.send.firstmate.test.ts",
+          "src/core/pi/cardFigureFit.test.ts",
+          "tests/dispatch-corpus-card-receipt.test.ts"
+        ]
+      },
+      "base": "587e1cf968c3c353c9e6836419e75c9508b162a3",
+      "head": "234b06e78362d639b6ea768d48d8a20a8a745012"
+    },
+    {
+      "id": "pr-477-waiting-tasks",
+      "title": "Fold tasks waiting on others into their own Tasks group",
+      "owner": "INA-102",
+      "status": "candidate",
+      "upstreamLink": "https://github.com/infinitary-labs/infinitary-apps/pull/477",
+      "dependencies": [],
+      "behaviourTest": {
+        "owns": "Tasks waiting on others sit in a separate group; a requested-changes wait stays in Working.",
+        "paths": [
+          "src/panels/now/headerFocus.test.ts",
+          "src/panels/now/panel.test.tsx",
+          "src/panels/now/rows.rest.test.ts",
+          "src/panels/now/rows.test.ts"
+        ]
+      },
+      "base": "e217a3e235516410828695c22c60920b1a7140ae",
+      "head": "81793cc2c2bc95180ab15720b32c89c6316b261c",
+      "note": "Fork-only repair of INA-102's contribution for upstream main e217a3e23: one commit that carries the waiting-on-others group onto upstream's gathered groups (tags and priority) splits rows.test.ts to stay under the size line, and extends the generated-board test to waiting-on-others rows in both gathered views. Its four desktop journeys pass. INA-102's pull request and branch are untouched. The repair is valid on that exact base only; on any other base the build stops. INA-102 confirmed this ordering matches its intent: in By tag and By priority, waiting on others sits after working and before queued (TAG_GROUP_SOURCES); the By status view differs on purpose.",
+      "repair": {
+        "upstreamSha": "e217a3e235516410828695c22c60920b1a7140ae",
+        "from": "d75872894e4787b50eaa387d077a30ac00b104f3",
+        "branch": "fleet-repair/pr-477-on-e217a3e2"
+      }
+    },
+    {
+      "id": "pr-594-select-sent-text",
+      "title": "Select and copy sent text in the You asked bubble",
+      "owner": "INA-110",
+      "status": "candidate",
+      "upstreamLink": "https://github.com/infinitary-labs/infinitary-apps/pull/594",
+      "dependencies": [],
+      "behaviourTest": {
+        "owns": "The words in a card's You asked bubble can be selected and copied.",
+        "paths": [
+          "tests/browser/card-asked-line.test.tsx"
+        ]
+      },
+      "base": "10d8941f5728c09b2de7e1e8ccb26f5ba86fc39d",
+      "head": "dc2ed6dcede04378b01644d40cf69a7bc1b7bed5"
+    },
+    {
+      "id": "pr-986-card-restore",
+      "title": "Restore a minimised card without a full-stack read",
+      "owner": "INA-116",
+      "status": "candidate",
+      "upstreamLink": "https://github.com/infinitary-labs/infinitary-apps/pull/986",
+      "dependencies": [],
+      "behaviourTest": {
+        "owns": "A minimised card restores from the owner's push without reading the whole stack.",
+        "paths": [
+          "src/renderer/src/app/store.minimize.test.ts"
+        ]
+      },
+      "base": "a5f147b703289436ce0fd2aae39e38e61bd94b64",
+      "head": "16a62e1bebdccb6f0ef809d755c96b4fa7732388"
+    },
+    {
+      "id": "pr-184-diagram-drag",
+      "title": "Retain diagram text when a mouse drag overshoots",
+      "owner": "INA-124 removal example",
+      "status": "upstreamed",
+      "upstreamLink": "https://github.com/infinitary-labs/infinitary-apps/pull/184",
+      "dependencies": [],
+      "behaviourTest": {
+        "owns": "A diagram stays closed when a mouse drag overshoots its words.",
+        "paths": [
+          "tests/browser/card-diagram-open.test.ts"
+        ]
+      },
+      "base": "28847a8f4a4dfb3dc6a1b4d0148aead659109ea8",
+      "head": "4d685a922133b99a4e1c5e1b91fa4dfcd0cdf3c4"
+    },
+    {
+      "id": "ina-49-held",
+      "title": "Held change, no published range",
+      "owner": "INA-49",
+      "status": "held",
+      "upstreamLink": "https://github.com/infinitary-labs/infinitary-apps/pulls",
+      "dependencies": [],
+      "behaviourTest": {
+        "owns": "Held while the no-push hold stands; the first mate's slot check owns its wake.",
+        "paths": []
+      },
+      "note": "Commit cbff81dfc. Never in a published build while held."
+    }
+  ]
+}

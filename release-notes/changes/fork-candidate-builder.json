@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-candidate-builder",
+      "reason": "Fork-only tooling that builds and checks a fleet candidate from an upstream commit and a patch register; it ships in no app build and changes nothing a person sees."
+    }
+  ]
+}
