@@ -400,7 +400,9 @@ async function execute(o: Run): Promise<Observation[]> {
       return 0;
     }
   };
-  const installedVersion = () => inside(c, "worker", "/opt/infinitary/infinitary work version 2>&1 | head -n 1", { HOME: "/home/worker" }).out.trim();
+  // One reader of the installed program's version line; the program's own exit status is kept, not the pipe's.
+  const versionLine = () => inside(c, "worker", 'o=$(/opt/infinitary/infinitary work version 2>&1) || exit 1; printf "%s\\n" "$o" | head -n 1', { HOME: "/home/worker" });
+  const installedVersion = () => versionLine().out.trim();
   const asWorker = (script: string) => inside(c, "worker", script, userEnv());
   // The package manager's version of release n (a .deb keeps the plain version, a .rpm adds its release number).
   const expectedPackage = (n: 1 | 2 | 3) => `${RELEASES[n - 1]?.version.replace("-alpha.", "~alpha.")}${kindOf === "rpm" ? "-1" : ""}`;
@@ -699,7 +701,7 @@ async function execute(o: Run): Promise<Observation[]> {
     const identity = () => {
       const read = sample(c);
       const updater = readUpdater();
-      const versionRead = inside(c, "worker", "/opt/infinitary/infinitary work version 2>&1 | head -n 1", { HOME: "/home/worker" });
+      const versionRead = versionLine();
       const version = versionRead.out.trim();
       // Exact readings only: the package manager's version string, the program's own "Infinitary <version>" line and
       // both fields of the installed updater.
@@ -803,6 +805,7 @@ async function execute(o: Run): Promise<Observation[]> {
     // runtime check passed, and only a folder this run claimed is removed. A listing, copy or removal that fails is
     // reported, also when the run itself threw.
     const removals: string[] = [];
+    const notes: string[] = [];
     if (runtimeChecked) {
       try {
         const mine = podman(["inspect", "--format", '{{index .Config.Labels "inf4.owner"}}', c]);
@@ -820,9 +823,13 @@ async function execute(o: Run): Promise<Observation[]> {
       else
         for (const id of owned.out.split(/\s+/).filter(Boolean)) {
           const r = podman(["rm", "-f", id]);
-          // Podman can report a failed teardown of the container's network namespace after it has removed the container;
-          // only a container that still exists is a leftover.
-          if (r.code !== 0 && podman(["container", "exists", id]).code !== 1) removals.push(`container ${id}: ${r.out.trim()}`);
+          // Podman can report a failed teardown of the container's network namespace after it has removed the container.
+          // A container still in storage (or a failed existence probe) is a leftover; a confirmed-absent one keeps the
+          // error as a diagnostic only, which is no proof that nothing leaked from the teardown.
+          if (r.code !== 0) {
+            if (podman(["container", "exists", id]).code === 1) notes.push(`container ${id} is gone, but podman reported: ${r.out.trim()}`);
+            else removals.push(`container ${id}: ${r.out.trim()}`);
+          }
         }
       // The network is removed when this run made it, or when its own label says it is this run's.
       const mark = podman(["network", "inspect", "--format", '{{index .Labels "inf4.owner"}}', network]);
@@ -837,6 +844,11 @@ async function execute(o: Run): Promise<Observation[]> {
       } catch (error) {
         removals.push(`${runRoot}: ${String(error)}`);
       }
+    }
+    if (notes.length > 0) {
+      mkdirSync(o.evidence, { recursive: true });
+      writeFileSync(join(o.evidence, `cleanup-notes-${o.distro}-${runId}.json`), `${JSON.stringify(notes, null, 2)}\n`);
+      fact(obs, "cleanup-diagnostics", true, { notes });
     }
     if (removals.length > 0) {
       console.error(`cleanup of run ${runId} left: ${removals.join("; ")}`);
