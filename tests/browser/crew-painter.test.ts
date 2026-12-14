@@ -234,8 +234,8 @@ test("a crewmate drawn without the batched mode is painted exactly as before, as
     drawGalaxyDust,
     drawPacket,
   };
-  paint(was, a.ctx, { ...frame, galaxy: null, packets: [] }, crew, times[3] as number);
-  paint(stock, b.ctx, { ...frame, galaxy: null, packets: [] }, crew, times[3] as number);
+  paint(was, a.ctx, { ...frame, galaxy: undefined, packets: [] }, crew, times[3] as number);
+  paint(stock, b.ctx, { ...frame, galaxy: undefined, packets: [] }, crew, times[3] as number);
   const x = a.ctx.getImageData(0, 0, SIZE.width, SIZE.height).data;
   const y = b.ctx.getImageData(0, 0, SIZE.width, SIZE.height).data;
   let differing = 0;
