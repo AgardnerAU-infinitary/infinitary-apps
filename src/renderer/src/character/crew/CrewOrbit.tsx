@@ -56,11 +56,11 @@ import {
   crewHit,
   inCrewZone,
   type LabelPose,
-  labelKey,
   labelPose,
   placeCrewSummary,
   type SummaryLayout,
   type SummaryRoom,
+  summaryPlacedKey,
 } from "./hover";
 import { markOf, programMarks, stageMarks } from "./marks";
 import { crewMeteors } from "./meteors";
@@ -527,9 +527,8 @@ export function CrewOrbit({
   // The state word (./stateWords.ts) rides a clock of its own: the painted
   // frames are read at 5 Hz, so it works while a reduced-motion stage is one
   // still frame, and its 6 s are real seconds, whatever the stage rate. The
-  // clock runs only while the crew can be seen, like the stage's own loop:
-  // one read as the crew goes unseen cuts a showing, and a stretch unseen
-  // longer than the rule's stall restarts every hold.
+  // clock runs only while the crew can be seen, like the stage's own loop: a
+  // stretch unseen longer than the rule's stall restarts every hold.
   const teachRef = useRef(teach);
   teachRef.current = teach;
   const [word, setWord] = useState<StateWordView | null>(null);
@@ -656,9 +655,8 @@ export function CrewOrbit({
     const panel = panelRef.current;
     const cm = view && markOf(stageMarks(view.frame), shownRef.current, pointerRef.current);
     if (!view || !cm || !wrap || !layer || !target || !line || !panel) return;
-    // The scene's box, the room round it and the panel's size move only when
-    // the page was read anew, a room observer fired or the panel resized, so
-    // a moving anchor reuses them (layoutRef is cleared by those).
+    // The scene's box, the room and the panel's size change only on a fresh page
+    // read, a room observer or a panel resize; a moving anchor reuses them.
     let layout = layoutRef.current;
     if (!layout || layout.revision !== sceneReads.current.revision) {
       const rect = wrap.getBoundingClientRect();
@@ -690,8 +688,7 @@ export function CrewOrbit({
       right: anchor.x + reach,
       bottom: anchor.y + reach,
     };
-    // The summary clears the name too. Its box is read once per pose kind and
-    // moved by how far the frame's own placement of it has moved since.
+    // The summary clears the name too: its box is read once per pose kind, then moved with the frame's placement.
     const name = nameRefs.current.get(cm.id);
     const pose = name && labelPoses.current.get(name);
     const shown = name !== undefined && !name.hidden && pose !== undefined;
@@ -832,8 +829,7 @@ export function CrewOrbit({
         (wrap.contains(target) || layerRef.current?.contains(target) || target.contains(wrap))
       );
     };
-    // The formation's box is the one the frame reads (./sceneReads.ts), which
-    // follows every glide, so a sweep never forces a layout per event.
+    // The formation's box is the one the frame reads (./sceneReads.ts); it follows every glide.
     const invalidate = () => sceneReads.current.invalidate();
     const leave = () => {
       pointerRef.current = null;
@@ -899,9 +895,8 @@ export function CrewOrbit({
       pointerRef.current = { x, y, clientX: e.clientX, clientY: e.clientY, movedAt: real };
       const view = viewRef.current;
       // A name is part of its crewmate: pointing at it points at the crewmate.
-      // A glyph target is only the keyboard's way to a crewmate: it keeps at
-      // least 24 px where a crowded galaxy draws crew closer than that, so
-      // the pointer takes the nearest painted crewmate under it instead.
+      // A glyph target is only the keyboard's way to a crewmate: it keeps 24 px
+      // where a crowded galaxy draws closer, so the pointer takes the nearest crewmate.
       const named = e.target.closest("[data-crew-model-name], [data-crew-mark]");
       const glyphTarget = named?.classList.contains(GLYPH_TARGET_CLASS) ?? false;
       const own = targetId(named);
@@ -963,8 +958,7 @@ export function CrewOrbit({
       e.preventDefault();
       button.focus({ preventScroll: true });
     };
-    // A press on a glyph target opens the crewmate it landed on, which is the
-    // target's own unless a neighbour's target covers that crewmate.
+    // A press on a glyph target opens the crewmate it landed on: its own unless a neighbour's covers it.
     const onClick = (e: MouseEvent) => {
       if (e.detail === 0) return;
       const id = landed;
@@ -1041,9 +1035,8 @@ export function CrewOrbit({
       // Everything painted below reads stage time; only the theme re-read and
       // the pointer's rest are real time.
       const now = stageClock.advance(real);
-      // Shown again after its loop stood, the model first catches up, so the
-      // first frame shown does not jump (./catchUp.ts). A slow frame on a
-      // shown window takes its one clamped step, which keeps its cues.
+      // Shown again after its loop stood, the model first catches up so the first
+      // frame does not jump (./catchUp.ts); a slow frame takes one clamped step.
       const stood = steppedRef.current;
       if (resumed && !reducedMotion && stood !== null)
         catchUp(model, stood, now, (t) => crewRush.level(t));
@@ -1062,9 +1055,8 @@ export function CrewOrbit({
         reducedMotion ? 0 : light.duration,
       );
       light.at = real;
-      // Stopped while nothing can be seen, a step keeps the model, its cues
-      // to the character and the label current, and draws nothing once the
-      // layers hold a frame.
+      // Stopped while nothing can be seen, a step keeps the model, the character's
+      // cues and the label current, and draws nothing once the layers hold a frame.
       if (!paint && pictureRef.current) {
         stageClock.target = stageRateTarget(null);
         for (const cue of model.takeCues()) {
@@ -1211,9 +1203,8 @@ export function CrewOrbit({
         interactiveRef.current &&
         pointer !== null &&
         inCrewZone({ orbits: frame.orbits, crew: marks }, pointer.x, pointer.y, scale);
-      // Motion in use draws at the full pace (../motion.ts): the pointer in
-      // the crew's zone, even resting there, a fidget's warp, blast or sky, a
-      // spark on its way, and the scene gliding.
+      // Motion in use draws at the full pace (../motion.ts): the pointer in the
+      // crew's zone, a fidget's warp, blast or sky, a spark in flight, a glide.
       const inUse =
         inZone ||
         warp !== null ||
@@ -1255,9 +1246,8 @@ export function CrewOrbit({
       }
       placeLit();
       const present = new Set<string>();
-      // Names that nobody can see or focus stay where they were: a crowded
-      // fleet hides its names (./modelLabels.ts), and one that comes back
-      // is placed on the frame that shows it.
+      // Names nobody can see or focus stay where they were (a crowded fleet hides
+      // them, ./modelLabels.ts) and are placed on the frame that shows them.
       const namesShown = labelsVisible || computers !== null;
       for (const cm of namesShown ? frame.crew : []) {
         const element = nameRefs.current.get(cm.id);
@@ -1292,15 +1282,23 @@ export function CrewOrbit({
       }
       if (namesShown)
         for (const [id, element] of nameRefs.current) if (!present.has(id)) element.hidden = true;
-      // An open summary is placed after the names above wrote this paint's poses, from layout reads (the formation's box, the
-      // rails' room, its name and its own size), so a frame places it again
-      // only when its crewmate moved, the camera or the scale changed, or the
-      // page was read anew (./sceneReads.ts).
+      // An open summary is placed after the names above wrote this paint's poses; a frame seats it again only when
+      // `summaryPlacedKey` changes (./sceneReads.ts holds the page reads).
       if (shownRef.current) {
-        // The mark placeSummary resolves: a program's ring or the nearest copy.
         const seat = markOf(marks, shownRef.current, pointerRef.current);
         const where = camera.current ?? paintedCenter.current;
-        const placed = `${shownRef.current}:${seat?.x}:${seat?.y}:${seat?.size}:${scale}:${JSON.stringify(where)}:${sceneReads.current.revision}:${labelKey(nameRefs.current.get(shownRef.current), labelPoses.current)}`;
+        const el = nameRefs.current.get(shownRef.current);
+        const pose = el && labelPoses.current.get(el);
+        const revision = sceneReads.current.revision;
+        const placed = summaryPlacedKey(
+          shownRef.current,
+          seat,
+          scale,
+          where,
+          revision,
+          el?.hidden,
+          pose,
+        );
         if (summaryPlacedRef.current !== placed) {
           summaryPlacedRef.current = placed;
           placeSummary();

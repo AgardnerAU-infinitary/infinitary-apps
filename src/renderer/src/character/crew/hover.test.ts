@@ -8,12 +8,12 @@ import {
   crewHitRadius,
   inCrewZone,
   type LabelPose,
-  labelKey,
   placeCrewSummary,
   placeKeySummary,
   placeRowSummary,
   type SummaryLayout,
   type SummaryRoom,
+  summaryPlacedKey,
 } from "./hover";
 import { CrewOrbit, DEFAULT_ORBIT, type OrbitFrame } from "./orbit";
 import { planeRadius, projectPlane } from "./orbitalPlanes";
@@ -618,12 +618,7 @@ describe("clearLabel", () => {
   });
 });
 
-describe("labelKey", () => {
-  const name = (hidden: boolean) => {
-    const element = document.createElement("button");
-    element.hidden = hidden;
-    return element;
-  };
+describe("summaryPlacedKey", () => {
   const pose = (glyph: boolean, width: number): LabelPose => ({
     x: 0,
     y: 0,
@@ -632,20 +627,26 @@ describe("labelKey", () => {
     glyph,
     scale: 1,
   });
+  const seat = { x: 10, y: 20, size: 25 };
+  const key = (hidden: boolean, p: LabelPose) => summaryPlacedKey("a", seat, 1, null, 3, hidden, p);
 
   // A paused crewmate's button turning from glyph to text, or being hidden,
   // moves nothing the placement key otherwise holds.
   it("differs when the shown name changes kind, width or visibility, and not when it only moves", () => {
-    const element = name(false);
-    const poses = new WeakMap<HTMLElement, LabelPose>([[element, pose(true, 24)]]);
-    const glyph = labelKey(element, poses);
-    poses.set(element, pose(false, 24));
-    expect(labelKey(element, poses)).not.toBe(glyph);
-    poses.set(element, pose(true, 40));
-    expect(labelKey(element, poses)).not.toBe(glyph);
-    poses.set(element, { ...pose(true, 24), x: 90, y: 90 });
-    expect(labelKey(element, poses)).toBe(glyph);
-    element.hidden = true;
-    expect(labelKey(element, poses)).not.toBe(glyph);
+    const glyph = key(false, pose(true, 24));
+    expect(key(false, pose(false, 24))).not.toBe(glyph);
+    expect(key(false, pose(true, 40))).not.toBe(glyph);
+    expect(key(false, { ...pose(true, 24), x: 90, y: 90 })).toBe(glyph);
+    expect(key(true, pose(true, 24))).not.toBe(glyph);
+  });
+
+  it("differs when the crewmate's seat, the scale, the camera or the page's reads change", () => {
+    const base = key(false, pose(true, 24));
+    expect(summaryPlacedKey("a", { ...seat, x: 11 }, 1, null, 3, false, pose(true, 24))).not.toBe(
+      base,
+    );
+    expect(summaryPlacedKey("a", seat, 2, null, 3, false, pose(true, 24))).not.toBe(base);
+    expect(summaryPlacedKey("a", seat, 1, { x: 1 }, 3, false, pose(true, 24))).not.toBe(base);
+    expect(summaryPlacedKey("a", seat, 1, null, 4, false, pose(true, 24))).not.toBe(base);
   });
 });

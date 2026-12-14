@@ -5,10 +5,11 @@ import {
   fullPaceHeld,
   holdFullPace,
   pacedStepSeconds,
+  paceSteps,
   REST_FRAME_MS,
   useAnimationLoop,
 } from "../../src/renderer/src/character/motion";
-import { MAX_STEP_SECONDS } from "../../src/renderer/src/character/stageClock";
+import { MAX_STEP_SECONDS, stageClock } from "../../src/renderer/src/character/stageClock";
 
 /**
  * The captain's pace for the fleet scene (INA-167: "30 fps at rest, 60 while
@@ -22,11 +23,15 @@ import { MAX_STEP_SECONDS } from "../../src/renderer/src/character/stageClock";
 
 /** What each painter would take as its step cap in the frame it is called in. */
 const steps: number[] = [];
+const eyeSteps: number[] = [];
+const firstmate = { maxStep: 0, eyeMaxStep: 0 };
 
 function Loop({ frames, paced }: { frames: number[]; paced: boolean }) {
   useAnimationLoop(
     (now) => {
       steps.push(pacedStepSeconds(MAX_STEP_SECONDS));
+      eyeSteps.push(pacedStepSeconds(MAX_STEP_SECONDS, "real"));
+      paceSteps(firstmate, MAX_STEP_SECONDS);
       frames.push(now);
     },
     "k",
@@ -89,6 +94,8 @@ function mount(paced: boolean) {
 
 afterEach(() => {
   steps.length = 0;
+  eyeSteps.length = 0;
+  stageClock.rate = 1;
   holdFullPace("test", 0);
   vi.unstubAllGlobals();
 });
@@ -231,6 +238,30 @@ describe("the step a paced frame may take", () => {
       steps.length = 0;
       screen.frame(2000);
       expect(steps).toEqual([MAX_STEP_SECONDS]);
+    } finally {
+      loop.unmount();
+    }
+  });
+
+  // At a tenth of normal rate the stage moved 0.83 ms in an 8.3 ms skipped
+  // refresh, so the stall that follows spends its 50 ms limit in stage time;
+  // the eyes, which step in real time, take 8.3 + 50.
+  it("limits each gap in the clock the painter steps in", () => {
+    const screen = display(120);
+    const loop = mount(true);
+    try {
+      screen.frame(16);
+      stageClock.rate = 0.1;
+      steps.length = 0;
+      eyeSteps.length = 0;
+      screen.frame(8.3);
+      screen.frame(1000);
+      expect(steps).toHaveLength(1);
+      expect(steps[0]).toBeCloseTo(0.0508, 4);
+      expect(eyeSteps[0]).toBeCloseTo(0.0583, 4);
+      // The first mate takes the same two caps, one for its stage motion and one for its eyes.
+      expect(firstmate.maxStep).toBeCloseTo(0.0508, 4);
+      expect(firstmate.eyeMaxStep).toBeCloseTo(0.0583, 4);
     } finally {
       loop.unmount();
     }

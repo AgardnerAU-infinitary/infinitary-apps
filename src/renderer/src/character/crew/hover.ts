@@ -133,13 +133,22 @@ export function labelPose(
   };
 }
 
-/** What of the shown name, besides where it moved, changes where a summary must sit: its kind, size and whether it is drawn. */
-export function labelKey(
-  name: HTMLElement | undefined,
-  poses: WeakMap<HTMLElement, LabelPose>,
+/**
+ * The key a frame compares to know an open summary must be seated again: its
+ * crewmate's mark, the camera, the scale, the page's reads, and what of the
+ * shown name besides where it moved changes where the summary must sit (its
+ * kind, size and whether it is drawn).
+ */
+export function summaryPlacedKey(
+  id: string,
+  seat: { x: number; y: number; size: number } | undefined,
+  scale: number,
+  where: unknown,
+  revision: number,
+  nameHidden: boolean | undefined,
+  pose: LabelPose | undefined,
 ): string {
-  const pose = name && poses.get(name);
-  return `${name?.hidden}:${pose?.glyph}:${pose?.width}:${pose?.height}`;
+  return `${id}:${seat?.x}:${seat?.y}:${seat?.size}:${scale}:${JSON.stringify(where)}:${revision}:${nameHidden}:${pose?.glyph}:${pose?.width}:${pose?.height}`;
 }
 
 /**

@@ -32,7 +32,7 @@ import {
   type MachineSnapshot,
 } from "./machine";
 import { isMeteor } from "./meteors";
-import { FRAME_HOLD_MS, holdFullPace, pacedStepSeconds, useAnimationLoop } from "./motion";
+import { FRAME_HOLD_MS, holdFullPace, paceSteps, useAnimationLoop } from "./motion";
 import { onPixelRatioChange } from "./pixelRatio";
 import { prefersReducedMotion } from "./reducedMotion";
 import { onCharacterRequest } from "./requests";
@@ -211,7 +211,7 @@ export function Firstmate({
       if (!simRef.current || simRef.current.size !== size) {
         simRef.current = createSim(size, canvas, readKick(), foldStartsRef.current);
       }
-      simRef.current.maxStep = pacedStepSeconds(MAX_STEP_SECONDS);
+      paceSteps(simRef.current, MAX_STEP_SECONDS);
       if (submitRef.current !== lastSubmit.current) {
         lastSubmit.current = submitRef.current;
         machine.noteSubmit(now);

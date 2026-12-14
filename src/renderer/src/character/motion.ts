@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { usePresence } from "../ambient/presence";
 import { characterBehindCards, onCharacterBehindCardsChange } from "./behindCards";
 import { onReducedMotionChange, prefersReducedMotion } from "./reducedMotion";
+import { stageClock } from "./stageClock";
 
 export type AnimationLoopOptions = {
   /** The home character's loops, which also stop once it has faded behind the card stack. */
@@ -61,18 +62,28 @@ export const FRAME_HOLD_MS = 250;
  */
 export const STALL_MS = 50;
 
-/** The real time since the last paint that the frame being drawn may step: each gap between refreshes since, at most `STALL_MS`. */
-let skippedMs = 0;
+/** What the frame being drawn may step, per clock, from the refreshes since the last paint: each gap at most `STALL_MS` in that clock. */
+const skipped = { stage: 0, real: 0 };
 
 /**
  * How far a painter may step on the frame being drawn: the default step
  * (`MAX_STEP_SECONDS`, which a stall and every unpaced caller keep), or more
  * when refreshes the pace skipped came before it, so a skipped refresh costs
  * the scene no speed. Two 28 ms refreshes give 56 ms; a skipped 28 ms one
- * then a callback 56 ms late give 28 + 50. Read inside a paced loop's frame callback.
+ * then a callback 56 ms late give 28 + 50. Each gap is limited in the clock
+ * the caller steps in: "stage" (the default; stage motion, the crew's orbit,
+ * seat springs) limits the gap's stage time, so at a tenth of normal rate a
+ * skipped 8 ms refresh then a 1 s stall gives 0.8 + 50 stage ms; "real" (the
+ * eyes) limits real time. Read inside a paced loop's frame callback.
  */
-export function pacedStepSeconds(stepSeconds: number): number {
-  return Math.max(stepSeconds, skippedMs / 1000);
+export function pacedStepSeconds(stepSeconds: number, clock: "stage" | "real" = "stage"): number {
+  return Math.max(stepSeconds, skipped[clock] / 1000);
+}
+
+/** The first mate's step caps for the frame being drawn: its stage motion in stage time, its eyes in real time. */
+export function paceSteps(sim: { maxStep: number; eyeMaxStep: number }, stepSeconds: number): void {
+  sim.maxStep = pacedStepSeconds(stepSeconds);
+  sim.eyeMaxStep = pacedStepSeconds(stepSeconds, "real");
 }
 
 const paceHolds = new Map<string, number>();
@@ -141,10 +152,13 @@ export function useAnimationLoop(
     let due: number | null = null;
     let lastRefresh: number | null = null;
     /** What the refreshes since the last paint add to the next paint's step. */
-    let sinceMs = 0;
+    const since = { stage: 0, real: 0 };
 
     const tick = (now: number) => {
-      if (lastRefresh !== null) sinceMs += Math.min(now - lastRefresh, STALL_MS);
+      if (lastRefresh !== null) {
+        since.real += Math.min(now - lastRefresh, STALL_MS);
+        since.stage += Math.min((now - lastRefresh) * stageClock.rate, STALL_MS);
+      }
       lastRefresh = now;
       if (paced && due !== null && now < due - FRAME_SLACK_MS) {
         raf = requestAnimationFrame(tick);
@@ -157,10 +171,11 @@ export function useAnimationLoop(
       }
       const resumed = state.stood;
       state.stood = false;
-      skippedMs = paced ? sinceMs : 0;
-      sinceMs = 0;
+      skipped.real = paced ? since.real : 0;
+      skipped.stage = paced ? since.stage : 0;
+      since.real = since.stage = 0;
       frameRef.current(now, true, resumed);
-      skippedMs = 0;
+      skipped.real = skipped.stage = 0;
       if (state.running && !prefersReducedMotion()) {
         raf = requestAnimationFrame(tick);
       }
@@ -171,7 +186,7 @@ export function useAnimationLoop(
       state.running = true;
       due = null;
       lastRefresh = null;
-      sinceMs = 0;
+      since.real = since.stage = 0;
       raf = requestAnimationFrame(tick);
     };
 
