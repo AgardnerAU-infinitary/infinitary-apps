@@ -68,10 +68,14 @@ export type SignedRecord = { record: ReleaseRecord; publicKey: string; signature
 export type ApprovedPair = { source: string; upstream: string };
 /** How a release names a Linux package, read from the release's own approved checkout (scripts/linux-recipes.ts, PACKAGE_ENDINGS). */
 export type Endings = Record<"x64" | "arm64", Record<"deb" | "rpm", string>>;
-/** What a build's evidence file lists: each artifact's digest and target, and the source and base it came from. */
+/**
+ * What a build's evidence file lists: each artifact's digest and target, the source and base it came from, and the
+ * version and download origin the packaged updater carries, read from the built package itself.
+ */
 export type BuildEvidence = {
   sourceSha: string;
   upstreamSha: string;
+  packaged: { version: string; downloadBase: string };
   artifacts: (Target & { name: string; sha256: string })[];
 };
 export const BUILD_EVIDENCE_FILE = "build-evidence.json";
@@ -205,6 +209,7 @@ export function decodeEvidence(text: string | null): BuildEvidence | null {
   const e = value as BuildEvidence | null;
   if (!e || typeof e !== "object" || !isSha(e.sourceSha) || !isSha(e.upstreamSha)) return null;
   if (!Array.isArray(e.artifacts)) return null;
+  if (!e.packaged || typeof e.packaged.version !== "string" || typeof e.packaged.downloadBase !== "string") return null;
   const ok = e.artifacts.every(
     (a) => !!a && typeof a === "object" && supported(a) && typeof a.name === "string" && isSha256(a.sha256),
   );
@@ -446,6 +451,8 @@ export function verifyRelease(opts: VerifyOptions): Verdict {
         else if (evidence.sourceSha !== record.sourceSha || evidence.upstreamSha !== record.upstreamSha)
           fail("build-unbound", `${a.name}: the build evidence names another source or base`);
         else if (!listsArtifact(evidence, a)) fail("build-unbound", `${a.name}: the build evidence does not list this file's digest and target`);
+        else if (evidence.packaged.version !== record.version || evidence.packaged.downloadBase !== record.downloadBase)
+          fail("build-unbound", `${a.name}: the packaged updater reads ${evidence.packaged.downloadBase} for ${evidence.packaged.version}, not the record's origin and version`);
       }
     }
     if (!opts.linkOnly && targetName(a, record.version, opts.endings) !== a.name)
@@ -546,6 +553,8 @@ export function stageRelease(input: StageInput): { signed: SignedRecord; dir: st
       const listed = evidence !== null && listsArtifact(evidence, { ...a, sha256: sha256Of(a.path) });
       if (!evidence || evidence.sourceSha !== input.sourceSha || evidence.upstreamSha !== input.upstreamSha || !listed)
         throw new Error(`${a.name} has no build evidence on the approved source and base that lists its digest and target`);
+      if (evidence.packaged.version !== input.version || evidence.packaged.downloadBase !== input.downloadBase)
+        throw new Error(`${a.name}: the packaged updater reads ${evidence.packaged.downloadBase} for ${evidence.packaged.version}, not this release's origin and version`);
     }
   }
   const parent = join(input.out, "releases");
@@ -952,9 +961,9 @@ const pairs = (text: string): ApprovedPair[] =>
     if (!SHA.test(source ?? "") || !SHA.test(upstream ?? "")) throw new Error(`${p} is not <source>:<upstream> in full SHAs`);
     return { source: source as string, upstream: upstream as string };
   });
-/** `--require macos:universal:zip,...` adds targets beyond the four Linux packages. */
-const targetsOf = (extra: string | undefined): Target[] => [
-  ...LINUX_TARGETS,
+/** `--require macos:universal:zip,...` adds targets beyond the Linux packages; `--chips x64` limits the Linux ones to those chips (the whole set by default). */
+export const targetsOf = (extra: string | undefined, chips?: string): Target[] => [
+  ...LINUX_TARGETS.filter((t) => !chips || chips.split(",").includes(t.arch)),
   ...(extra
     ? extra.split(",").map((t) => {
         const [platform, arch, kind] = t.split(":");
@@ -1051,7 +1060,7 @@ async function main(argv: string[]): Promise<number> {
       artifactDir: releaseDir,
       previous: f.has("previous") ? read(f.get("previous") ?? "") : null,
       installed: f.has("installed") ? read(f.get("installed") ?? "") : null,
-      targets: targetsOf(f.get("require")),
+      targets: targetsOf(f.get("require"), f.get("chips")),
     });
     console.log(JSON.stringify(verdict, null, 2));
     return verdict.ok ? 0 : 1;
@@ -1072,7 +1081,7 @@ async function main(argv: string[]): Promise<number> {
       upper,
       upperPrevious: f.has("previous-2") ? read(f.get("previous-2") ?? "") : undefined,
       verify: { ...common, repo: f.need("tree-2") },
-      targets: targetsOf(f.get("require")),
+      targets: targetsOf(f.get("require"), f.get("chips")),
     });
     console.log(JSON.stringify(results, null, 2));
     return results.every((r) => r.ok) ? 0 : 1;

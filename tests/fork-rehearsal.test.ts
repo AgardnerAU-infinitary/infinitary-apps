@@ -3,14 +3,12 @@ import { createHash, createPrivateKey } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readdirSync,
   readFileSync,
   rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -39,9 +37,11 @@ import {
   standInPackage,
   type Target,
   targetName,
+  targetsOf,
   trustedTree,
   verifyRelease,
 } from "../scripts/fork/rehearsal.ts";
+import { scratchDir } from "./helpers/scratchDirs";
 
 // INA-124's approved plan, part 2 (the fork update rehearsal): a fork release is staged from a clean approved
 // source with a signed record, and a record that names an unapproved source or base, the stale fork default,
@@ -82,7 +82,7 @@ let sourceTwo = "";
 let approved: ApprovedPair[] = [];
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "fork-rehearsal-"));
+  root = scratchDir("fork-rehearsal-");
   repo = join(root, "repo");
   mkdirSync(repo);
   git("init", "-q", "-b", "main");
@@ -180,6 +180,7 @@ function realInput(sha: string, version: string, id: number, previous: SignedRec
   const evidence: BuildEvidence = {
     sourceSha: sha,
     upstreamSha: upstream,
+    packaged: { version, downloadBase: FORK_BASE },
     artifacts: artifacts.map((a) => ({
       platform: a.platform,
       arch: a.arch,
@@ -318,6 +319,62 @@ describe("a staged fork release", () => {
     expect(codes(check(signed, { artifactDir: dir, allowStandIn: false }))).toContain(
       "build-unbound",
     );
+  });
+
+  it("binds the origin and version the packaged updater reads to the record, at staging and at verify", () => {
+    // INF-13's finding: both approved sources default to the official origin, so a digest alone proves nothing about it.
+    const ok = realInput(sourceOne, "0.9.0-alpha.1", 1, null);
+    const pinned = (e: unknown) => {
+      writeFileSync(ok.evidencePath, JSON.stringify(e));
+      return createHash("sha256").update(JSON.stringify(e)).digest("hex");
+    };
+    for (const packaged of [
+      { version: "0.9.0-alpha.1", downloadBase: OFFICIAL_BASE },
+      { version: "0.9.0-alpha.2", downloadBase: FORK_BASE },
+    ])
+      expect(() =>
+        stageRelease({ ...ok, evidenceSha256: pinned({ ...ok.evidence, packaged }) }),
+      ).toThrow(/packaged updater reads/);
+    const { signed, dir } = stageRelease({ ...ok, evidenceSha256: pinned(ok.evidence) });
+    // A release whose own evidence says the packages read the official origin, re-pinned so only that fact fails.
+    const text = JSON.stringify({
+      ...ok.evidence,
+      packaged: { version: "0.9.0-alpha.1", downloadBase: OFFICIAL_BASE },
+    });
+    writeFileSync(join(dir, BUILD_EVIDENCE_FILE), text);
+    const digest = createHash("sha256").update(text).digest("hex");
+    const repinned = resign({
+      ...signed.record,
+      artifacts: signed.record.artifacts.map((a) => ({
+        ...a,
+        build: a.build && { ...a.build, evidenceDigest: digest },
+      })),
+    });
+    const verdict = check(repinned, { artifactDir: dir, allowStandIn: false });
+    expect(codes(verdict)).toContain("build-unbound");
+    expect(verdict.failures.some((f) => /packaged updater reads/.test(f.detail))).toBe(true);
+  });
+
+  it("limits the Linux targets to the chips named, and requires every chip by default", () => {
+    // INF-13's finding: an x64 host can build and install only x64 packages, so a native x64 release must be checkable.
+    expect(targetsOf(undefined).map((t) => `${t.arch}-${t.kind}`)).toEqual([
+      "x64-deb",
+      "x64-rpm",
+      "arm64-deb",
+      "arm64-rpm",
+    ]);
+    expect(targetsOf(undefined, "x64").map((t) => `${t.arch}-${t.kind}`)).toEqual([
+      "x64-deb",
+      "x64-rpm",
+    ]);
+    const x64Only = stageRelease({
+      ...input(sourceOne, "0.9.0-alpha.1", 1, null),
+      artifacts: input(sourceOne, "0.9.0-alpha.1", 1, null).artifacts.filter(
+        (a) => a.arch === "x64",
+      ),
+    });
+    expect(check(x64Only.signed, { targets: targetsOf(undefined, "x64") }).ok).toBe(true);
+    expect(codes(check(x64Only.signed))).toEqual(["target-missing", "target-missing"]);
   });
 
   it("lets a recovery release name the last good release while it outranks the failed installed one", () => {
