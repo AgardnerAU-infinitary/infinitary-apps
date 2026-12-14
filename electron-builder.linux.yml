@@ -96,7 +96,9 @@ linux:
 # runs that script before it takes the replaced package away, which deletes
 # that path, so the Fedora package makes the links again once its whole
 # transaction is done (--rpm-posttrans). docs/linux-packages.md, "The old
-# program path".
+# program path". The same hook registers the infinitary command again, which
+# a replaced copy's removal script from before its fix takes away
+# (docs/linux-packages.md, "The command").
 deb:
   packageName: infinitary
   afterInstall: packaging/linux/scripts/after-install.tpl

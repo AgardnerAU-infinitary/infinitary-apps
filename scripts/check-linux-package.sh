@@ -81,10 +81,11 @@ OLD_PATH='for old in /opt/firstmate-3000/firstmate-3000 /usr/bin/firstmate-3000;
 done'
 
 # The command stays through an upgrade (docs/linux-packages.md, "The
-# command"). Reinstalling the same package runs the new copy's install
-# script and then the old copy's removal script with an upgrade's argument,
-# in the order an upgrade runs them, so a removal script that takes the
-# command away on an upgrade fails here.
+# command"). Reinstalling the same package runs the old copy's removal
+# script with an upgrade's argument: on Fedora, rpm runs it after the new
+# copy's install script and before its %posttrans, as on an upgrade; on
+# Ubuntu, dpkg runs it before the new copy's install script. The reinstall
+# comes after the journey, so the journey sees the fresh install.
 # shellcheck disable=SC2016 # the shell in the box expands it
 COMMAND='to="$(readlink -e /usr/bin/infinitary || true)"
 [ "$to" = /opt/infinitary/infinitary ] || { echo "/usr/bin/infinitary leads to ${to:-nothing}, not /opt/infinitary/infinitary" >&2; exit 1; }'
@@ -123,19 +124,19 @@ case "$SYSTEM" in
     start_box
     in_box "apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y '$DEB'"
     in_box "$OLD_PATH" || fail "the package left no link at Firstmate 3000's program path"
-    in_box "DEBIAN_FRONTEND=noninteractive apt-get install -y --reinstall '$DEB'"
-    in_box "$COMMAND" || fail "reinstalling the package in place took its command away"
     in_box "command -v git"
     journey_in_box /usr/bin/infinitary
+    in_box "DEBIAN_FRONTEND=noninteractive apt-get install -y --reinstall '$DEB'"
+    in_box "$COMMAND" || fail "reinstalling the package in place took its command away"
     ;;
   fedora)
     start_box
     in_box "dnf install -y '$(one '*.rpm')'"
     in_box "$OLD_PATH" || fail "the package left no link at Firstmate 3000's program path"
-    in_box "dnf reinstall -y '$(one '*.rpm')'"
-    in_box "$COMMAND" || fail "reinstalling the package in place took its command away"
     in_box "command -v git"
     journey_in_box /usr/bin/infinitary
+    in_box "dnf reinstall -y '$(one '*.rpm')'"
+    in_box "$COMMAND" || fail "reinstalling the package in place took its command away"
     ;;
   arch)
     start_box

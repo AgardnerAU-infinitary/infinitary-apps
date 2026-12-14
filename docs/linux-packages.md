@@ -33,7 +33,8 @@ Its client, node-gyp, gives each of the server's IPv4 addresses a quarter of a s
 The Ubuntu and Fedora install script registers `/usr/bin/infinitary` as an alternative leading to `/opt/infinitary/infinitary`, as electron-builder's own script does.
 The removal script takes that alternative away on a removal alone, the Ubuntu package's `remove` or `purge` and the Fedora package's `0`, never on an upgrade.
 Fedora's rpm runs the old package's removal script after the new package's install script, so a removal script that took the alternative away on every call left a Fedora upgrade with no command while dpkg, which runs them the other way round, kept it.
-`scripts/check-linux-package.sh` reinstalls the Ubuntu and Fedora packages in place in their clean containers after installing them, which runs both scripts in an upgrade's order, and checks that `/usr/bin/infinitary` still leads to the installed program.
+An installed Fedora package from before that fix still takes the alternative away when it is upgraded, so the Fedora package registers it again in `%posttrans`, once its whole transaction is done (`packaging/linux/scripts/rpm-posttrans.sh`).
+`scripts/check-linux-package.sh` reinstalls the Ubuntu and Fedora packages in place in their clean containers once the journey has run on the fresh install, and checks that `/usr/bin/infinitary` still leads to the installed program; on Fedora the reinstall runs both scripts in an upgrade's order.
 
 ## The old program path
 
