@@ -88,11 +88,17 @@ test("a settled crew ring reads style and layout about once a second, in a resti
   parent.style.transform = "translateY(80px)";
   try {
     await expect.poll(() => parent.getAnimations().length, { timeout: 4000 }).toBeGreaterThan(0);
-    // Half way through, the geometry has followed the glide, not waited for a later read.
-    await new Promise((done) => setTimeout(done, 300));
-    expect(outline() - before, "the stage's top, 300 ms into a 600 ms glide").toBeGreaterThan(10);
+    // Held half way through the glide, the geometry has followed it, with no
+    // later read to wait for.
+    const glide = parent.getAnimations()[0] as Animation;
+    glide.pause();
+    glide.currentTime = 300;
+    await expect.poll(outline, { timeout: 2000 }).toBeGreaterThan(before + 10);
+    const half = outline();
+    glide.finish();
     await expect.poll(() => parent.getAnimations().length, { timeout: 8000 }).toBe(0);
-    await expect.poll(outline, { timeout: 300 }).toBeGreaterThan(before + 70);
+    // The glide moves the stage 360 px; half way it stood half of that along.
+    await expect.poll(outline, { timeout: 2000 }).toBeGreaterThan(half + 150);
   } finally {
     parent.style.removeProperty("transition");
     parent.style.removeProperty("transform");

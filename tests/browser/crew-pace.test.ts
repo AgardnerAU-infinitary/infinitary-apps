@@ -1,67 +1,114 @@
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
-import { pointAtCrewmate } from "./crew";
+import { paceHeldBy } from "../../src/renderer/src/character/motion";
+import { characters, pointAtCrewmate } from "./crew";
 import { openCrewWindow, ringSize } from "./crewOrbit";
 
 /**
- * The captain's pace for the crew scene (INA-167: 30 fps at rest, 60 while
- * you point at the scene or a fidget plays), driven through the real scene:
- * the near crew canvas is counted drawing while the pointer is away, while it
- * rests on a crewmate, and while a crewmate's spark is on its way out.
+ * The captain's pace for the scene (INA-167: 30 fps at rest, 60 while you
+ * point at the scene or a fidget plays), driven through the real scene and
+ * the real triggers. What a trigger does is hold the full pace under its own
+ * name (character/motion.ts); the deadline those holds steer is read on a
+ * fake clock in animation-loop-pace.test.tsx, so nothing here grades a
+ * machine's speed.
  */
 
-let draws = 0;
-const setTransform = CanvasRenderingContext2D.prototype.setTransform;
-CanvasRenderingContext2D.prototype.setTransform = function (
-  this: CanvasRenderingContext2D,
-  ...args: unknown[]
-) {
-  if ((this.canvas as HTMLCanvasElement).dataset.crewLayer === "near") draws++;
-  return Reflect.apply(setTransform, this, args);
-} as typeof setTransform;
+const crewHeld = () => paceHeldBy("crew");
+const nowhere = { position: { x: 2, y: 2 }, force: true } as const;
 
-/** The near crew canvas's drawings, and the page's own frames, over `ms`. */
-async function over(ms: number): Promise<{ drew: number; frames: number }> {
-  const from = draws;
-  let frames = 0;
+/** Frames the page runs until `ms` have passed, calling `each` on every one. */
+async function frames(ms: number, each: () => void): Promise<void> {
   const started = performance.now();
   while (performance.now() - started < ms) {
     await new Promise((done) => requestAnimationFrame(done));
-    frames++;
+    each();
   }
-  return { drew: draws - from, frames };
 }
 
-test("the crew scene draws every other frame at rest and every frame while a spark flies or a pointer rests on a crewmate", async () => {
+test("the scene holds the full pace while a crewmate's spark flies, a pointer rests on a crewmate or the stage glides, and lets go otherwise", async () => {
   const crew = await openCrewWindow();
   await expect.poll(ringSize).toBe(0);
-
-  // Section: a crewmate's spark flies out at the full pace.
-  crew.arrive();
-  const sparked = await over(700);
-  expect(sparked.drew, "drawings while the spark flies").toBeGreaterThan(sparked.frames * 0.85);
-
-  // Section: at rest, with the pointer away and no glide, it draws about every other frame.
-  await expect.poll(ringSize).toBe(1);
   const scene = document.querySelector("[data-crew-scene]") as HTMLElement;
-  await userEvent.hover(document.documentElement, { position: { x: 2, y: 2 }, force: true });
+  const parent = scene.parentElement as HTMLElement;
+  expect(crewHeld(), "an empty ring at rest").toBe(false);
+
+  // Section: a spark flies out. The scene's own glides are switched off here,
+  // so the pace is held by the spark alone.
+  scene.style.transition = "none";
+  crew.arrive();
+  let held = 0;
+  let gliding = 0;
+  await frames(1500, () => {
+    if (crewHeld()) held++;
+    if (scene.getAnimations().length > 0) gliding++;
+  });
+  expect(gliding, "frames with a glide running on the scene").toBe(0);
+  expect(held, "frames holding the pace while the spark flies").toBeGreaterThan(10);
+  scene.style.removeProperty("transition");
+
+  // Section: at rest, with the pointer away from the zone, nothing holds the pace,
+  // and a pointer moving over bare space outside the zone holds nothing.
+  await expect.poll(ringSize).toBe(1);
   await expect.poll(() => scene.getAnimations().length, { timeout: 15_000 }).toBe(0);
-  await expect.poll(async () => (await over(1000)).drew, { timeout: 15_000 }).toBeLessThan(40);
-  const rest = await over(2000);
-  expect(rest.drew, "drawings at rest").toBeLessThan(rest.frames * 0.7);
-  expect(rest.drew, "drawings at rest").toBeGreaterThan(rest.frames * 0.3);
+  await userEvent.hover(document.documentElement, nowhere);
+  await expect.poll(crewHeld, { timeout: 5_000 }).toBe(false);
+  await userEvent.hover(document.documentElement, { position: { x: 5, y: 9 }, force: true });
+  await frames(600, () => expect(crewHeld()).toBe(false));
 
-  // Section: the pointer resting still on a crewmate, inside the crew's zone, holds the full pace.
+  // Section: the pointer resting still on a crewmate, inside the crew's zone, holds it.
   await pointAtCrewmate();
-  await over(400);
-  const pointed = await over(1500);
-  expect(pointed.drew, "drawings with the pointer on a crewmate").toBeGreaterThan(
-    pointed.frames * 0.85,
-  );
+  await expect.poll(crewHeld, { timeout: 5_000 }).toBe(true);
+  await frames(1500, () => expect(crewHeld(), "a resting pointer").toBe(true));
 
-  // Section: moved away, the scene lets go and comes back to half.
-  await userEvent.hover(document.documentElement, { position: { x: 2, y: 2 }, force: true });
-  await over(1500);
-  const after = await over(2000);
-  expect(after.drew, "drawings after the pointer left").toBeLessThan(after.frames * 0.7);
+  // Section: the stage glides away from under the resting pointer. The pointer
+  // has not moved, but the crew has, so it is no longer in the zone once the
+  // glide ends and the pace is let go.
+  parent.style.transition = "transform 400ms linear";
+  parent.style.transform = "translateY(300px)";
+  try {
+    await expect.poll(() => parent.getAnimations().length, { timeout: 4000 }).toBeGreaterThan(0);
+    await expect.poll(() => parent.getAnimations().length, { timeout: 8000 }).toBe(0);
+    await expect.poll(crewHeld, { timeout: 5_000 }).toBe(false);
+  } finally {
+    parent.style.removeProperty("transition");
+    parent.style.removeProperty("transform");
+  }
+
+  // Section: moved away, the scene lets go.
+  await userEvent.hover(document.documentElement, nowhere);
+  await expect.poll(crewHeld, { timeout: 5_000 }).toBe(false);
+
+  // Section: the stage holding the scene glides, which holds the pace until it ends.
+  parent.style.transition = "transform 600ms linear";
+  parent.style.transform = "translateY(60px)";
+  try {
+    await expect.poll(() => parent.getAnimations().length, { timeout: 4000 }).toBeGreaterThan(0);
+    await expect.poll(crewHeld, { timeout: 2000 }).toBe(true);
+    await expect.poll(() => parent.getAnimations().length, { timeout: 8000 }).toBe(0);
+    await expect.poll(crewHeld, { timeout: 5_000 }).toBe(false);
+  } finally {
+    parent.style.removeProperty("transition");
+    parent.style.removeProperty("transform");
+  }
+
+  // Section: a fade of the stage moves nothing and holds nothing.
+  parent.style.transition = "opacity 600ms linear";
+  parent.style.opacity = "0.9";
+  try {
+    await expect.poll(() => parent.getAnimations().length, { timeout: 4000 }).toBeGreaterThan(0);
+    await frames(300, () => expect(crewHeld(), "a fade").toBe(false));
+  } finally {
+    parent.style.removeProperty("transition");
+    parent.style.removeProperty("opacity");
+  }
+
+  // Section: the first mate's fidget holds it under the first mate's own name.
+  const canvas = characters().find((c) => c.getClientRects().length > 0);
+  expect(canvas, "the first mate's canvas").toBeDefined();
+  expect(paceHeldBy("firstmate"), "an idle first mate").toBe(false);
+  await userEvent.click(canvas as HTMLCanvasElement, { force: true });
+  await expect
+    .poll(() => characters()[0]?.getAttribute("aria-label"), { timeout: 5_000 })
+    .toBe("First mate - fidget");
+  await expect.poll(() => paceHeldBy("firstmate"), { timeout: 2_000 }).toBe(true);
 }, 90_000);

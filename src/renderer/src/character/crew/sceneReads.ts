@@ -3,7 +3,7 @@ import type { SceneReach } from "./sceneFrame";
 /**
  * What the crew scene's frame reads off the page, kept between frames: the
  * room and the reach as the stylesheet's glide has reached them
- * (./scene.css) and the scene's parent's box. Both are style or layout
+ * (./scene.css), the scene's own box and its parent's box. Both are style or layout
  * reads, which force a pass each, so a frame takes them anew only while a
  * glide runs, when its own writes or the room changed, and at least once a
  * second for a move nothing here hears.
@@ -27,10 +27,16 @@ export function sceneGlide(wrap: HTMLElement | null): SceneGlide {
   };
 }
 
+/** The transitions that can move or resize the scene; an element's fade or delayed visibility cannot. */
+const MOVES_SCENE =
+  /^(--crew-|top$|left$|right$|bottom$|inset|width$|height$|transform$|translate$|scale$|margin|padding)/;
+
 export class SceneReads {
   glide: SceneGlide = { rails: { left: 0, right: 0 }, reach: { left: 0, right: 0 } };
   parent: DOMRect | null = null;
-  /** How many times the page was read: what a reading's users key their own caches on. */
+  /** The scene's own box, whose center is the origin a pointer's place is measured from. */
+  box: DOMRect | null = null;
+  /** How many times a read found the page changed: what a reading's users key their own caches on. */
   revision = 0;
   private readonly running = new Set<string>();
   private readonly ids = new WeakMap<EventTarget, number>();
@@ -38,7 +44,13 @@ export class SceneReads {
   private dirty = true;
   private key = "";
   private written = "";
+  private read = "";
   private at = 0;
+
+  /** The room changed in a way no transition or observer hears: read again on the next frame. */
+  invalidate(): void {
+    this.dirty = true;
+  }
 
   /** Whether the scene, or any element holding it, runs a transition. */
   get gliding(): boolean {
@@ -61,13 +73,15 @@ export class SceneReads {
    */
   watch(wrap: HTMLElement): () => void {
     const holds = (e: Event) => e.target instanceof Node && e.target.contains(wrap);
+    const moves = (e: Event) =>
+      holds(e) && MOVES_SCENE.test((e as TransitionEvent).propertyName ?? "");
     const begin = (e: Event) => {
-      if (!holds(e) || !e.target) return;
+      if (!moves(e) || !e.target) return;
       this.running.add(this.mark(e.target, (e as TransitionEvent).propertyName));
       this.dirty = true;
     };
     const end = (e: Event) => {
-      if (!holds(e) || !e.target) return;
+      if (!moves(e) || !e.target) return;
       this.running.delete(this.mark(e.target, (e as TransitionEvent).propertyName));
       this.dirty = true;
     };
@@ -104,10 +118,14 @@ export class SceneReads {
       return;
     this.glide = sceneGlide(wrap);
     this.parent = wrap.parentElement?.getBoundingClientRect() ?? null;
+    this.box = wrap.getBoundingClientRect();
+    const read = JSON.stringify([this.glide, this.parent, this.box]);
+    // A read that found the same page leaves what is placed from it where it is.
+    if (read !== this.read) this.revision++;
+    this.read = read;
     this.dirty = false;
     this.key = key;
     this.written = written;
     this.at = real;
-    this.revision++;
   }
 }

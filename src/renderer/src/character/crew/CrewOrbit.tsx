@@ -386,6 +386,13 @@ export function CrewOrbit({
   const camera = useRef<Camera | null>(null);
   const cameraIntent = useRef<{ camera: Camera; room: CameraFrame["room"] } | null>(null);
   const paintedCenter = useRef<{ x: number; y: number } | null>(null);
+  const sceneReads = useRef(new SceneReads());
+  /** Where the stage is painted, in window coordinates: the origin a pointer's place is measured from. */
+  const sceneOrigin = useCallback(() => {
+    if (camera.current && paintedCenter.current) return paintedCenter.current;
+    const box = sceneReads.current.box ?? wrapRef.current?.getBoundingClientRect();
+    return box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : null;
+  }, []);
   const applyCamera = useCallback((next: Camera | null) => {
     camera.current = next;
     const wrap = wrapRef.current;
@@ -498,7 +505,13 @@ export function CrewOrbit({
     box: CanvasBox;
   } | null>(null);
   /** The pointer, in px from the formation's centre, while it is on the stage. */
-  const pointerRef = useRef<{ x: number; y: number; movedAt: number } | null>(null);
+  const pointerRef = useRef<{
+    x: number;
+    y: number;
+    clientX: number;
+    clientY: number;
+    movedAt: number;
+  } | null>(null);
   /** A crewmate dismissed with Esc stays closed until the pointer leaves it. */
   const dismissedRef = useRef<string | null>(null);
   const interactiveRef = useRef(interactive);
@@ -795,15 +808,9 @@ export function CrewOrbit({
         (wrap.contains(target) || layerRef.current?.contains(target) || target.contains(wrap))
       );
     };
-    // The formation's box is re-measured on layout changes and at most every
-    // quarter second of movement, so a sweep never forces a layout per event;
-    // while the scene glides it is measured on every move.
-    let rect: DOMRect | null = null;
-    let measuredAt = 0;
-    let gliding = false;
-    const invalidate = () => {
-      rect = null;
-    };
+    // The formation's box is the one the frame reads (./sceneReads.ts), which
+    // follows every glide, so a sweep never forces a layout per event.
+    const invalidate = () => sceneReads.current.invalidate();
     const leave = () => {
       pointerRef.current = null;
       dismissedRef.current = null;
@@ -862,14 +869,10 @@ export function CrewOrbit({
         return;
       }
       const real = performance.now();
-      if (!rect || gliding || real - measuredAt > 250) {
-        rect = wrap.getBoundingClientRect();
-        measuredAt = real;
-      }
-      const center = camera.current ? paintedCenter.current : null;
-      const x = e.clientX - (center?.x ?? rect.left + rect.width / 2);
-      const y = e.clientY - (center?.y ?? rect.top + rect.height / 2);
-      pointerRef.current = { x, y, movedAt: real };
+      const origin = sceneOrigin() ?? { x: 0, y: 0 };
+      const x = e.clientX - origin.x;
+      const y = e.clientY - origin.y;
+      pointerRef.current = { x, y, clientX: e.clientX, clientY: e.clientY, movedAt: real };
       const view = viewRef.current;
       // A name is part of its crewmate: pointing at it points at the crewmate.
       // A glyph target is only the keyboard's way to a crewmate: it keeps at
@@ -956,26 +959,9 @@ export function CrewOrbit({
     window.addEventListener("blur", leave);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("resize", invalidate);
-    const scene = wrapRef.current;
-    const glideStarts = (e: TransitionEvent) => {
-      if (e.target !== scene) return;
-      gliding = true;
-      rect = null;
-    };
-    const glideEnds = (e: TransitionEvent) => {
-      if (e.target !== scene) return;
-      gliding = false;
-      rect = null;
-    };
-    scene?.addEventListener("transitionrun", glideStarts);
-    scene?.addEventListener("transitionend", glideEnds);
-    scene?.addEventListener("transitioncancel", glideEnds);
     return () => {
       stopCamera();
       stopBrowsing();
-      scene?.removeEventListener("transitionrun", glideStarts);
-      scene?.removeEventListener("transitionend", glideEnds);
-      scene?.removeEventListener("transitioncancel", glideEnds);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerover", onOver);
       window.removeEventListener("pointerdown", onDown, true);
@@ -989,7 +975,7 @@ export function CrewOrbit({
       // Nobody is watching the pointer any more: the stage runs at full speed.
       stageClock.target = 1;
     };
-  }, [chooseCamera, setHovered]);
+  }, [chooseCamera, setHovered, sceneOrigin]);
   useEffect(() => {
     if (interactive) return;
     delete document.documentElement.dataset.crewBrowsing;
@@ -1022,7 +1008,6 @@ export function CrewOrbit({
   });
 
   // The scene's glide and its parent's box, read only when they can have changed (./sceneReads.ts).
-  const sceneReads = useRef(new SceneReads());
   const summaryPlacedRef = useRef("");
   useEffect(() => (wrapRef.current ? sceneReads.current.watch(wrapRef.current) : undefined), []);
 
@@ -1190,6 +1175,13 @@ export function CrewOrbit({
       // What the stage eases toward from the next frame on. Reduced motion has
       // no rate: its one settled frame is already still.
       const pointer = pointerRef.current;
+      // A pointer that rests while the scene glides keeps its window place, so
+      // its place on the stage follows the geometry read this frame.
+      const origin = pointer ? sceneOrigin() : null;
+      if (pointer && origin) {
+        pointer.x = pointer.clientX - origin.x;
+        pointer.y = pointer.clientY - origin.y;
+      }
       const inZone =
         interactiveRef.current &&
         pointer !== null &&
@@ -1241,9 +1233,11 @@ export function CrewOrbit({
       // only when its crewmate moved, the camera or the scale changed, or the
       // page was read anew (./sceneReads.ts).
       if (shownRef.current) {
-        const seat = frame.crew.find((c) => c.id === shownRef.current);
+        // The same mark placeSummary resolves: a program's ring, or the copy
+        // of a crewmate nearest the pointer on another computer.
+        const seat = markOf(marks, shownRef.current, pointerRef.current);
         const where = camera.current ?? paintedCenter.current;
-        const placed = `${shownRef.current}:${seat?.x}:${seat?.y}:${seat?.size}:${scale}:${JSON.stringify(where)}:${sceneReads.current.revision}`;
+        const placed = `${shownRef.current}:${seat?.computerId}:${seat?.x}:${seat?.y}:${seat?.size}:${scale}:${JSON.stringify(where)}:${sceneReads.current.revision}`;
         if (summaryPlacedRef.current !== placed) {
           summaryPlacedRef.current = placed;
           placeSummary();

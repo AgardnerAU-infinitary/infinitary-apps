@@ -5,7 +5,7 @@
       "kind": "improvement",
       "area": "crewmates",
       "title": "The crew's ring is drawn in fewer steps",
-      "body": "The first mate and the crew now draw 30 frames a second while you are not pointing at them, and up to 60 while you point at the crew, a fidget plays or the crew moves. A large fleet takes about three quarters fewer stroke, fill and gradient calls a frame and the ring reads the window's layout less often. Orbits keep their speed and the picture looks the same.",
+      "body": "The first mate and the crew now draw 30 frames a second while you are not pointing at them, and 60 while you point at the crew, a fidget plays or the crew moves, on displays of any refresh rate. A large fleet takes about three quarters fewer stroke, fill and gradient calls a frame and the ring reads the window's layout less often. Orbits keep their speed and the picture looks the same.",
       "noPicture": "The ring looks the same; what changes is how often and in how many steps it is drawn.",
       "noDocsSite": "No docs site page describes the ring's frame rate or how it is drawn.",
       "provenance": {

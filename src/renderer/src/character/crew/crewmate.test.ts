@@ -5,6 +5,7 @@ import {
   crewmateLight,
   drawCrewmate,
   drawDependencyLink,
+  drawGalaxyDust,
   solidFor,
   TIER_SOLIDS,
 } from "./crewmate";
@@ -311,6 +312,47 @@ describe("a crewmate's solid follows the slot it is served on", () => {
     expect(paint({ ...settled, tier: "premium" }, true).strokes.length).toBeLessThanOrEqual(16);
   });
 
+  it("batched, draws the same wires in the same colors and brightness as wire by wire", () => {
+    // Per stroke: its color, its alpha, and how many wires it holds.
+    const wires = (log: string[]) => {
+      const out: { style: string; alpha: number; n: number }[] = [];
+      let n = 0;
+      for (const line of log) {
+        if (line.startsWith("L")) n++;
+        else if (line.startsWith("S") && n > 0) {
+          const [style, rest] = line.slice(1).split("@");
+          out.push({ style: style as string, alpha: Number(rest?.split("/")[0]), n });
+          n = 0;
+        }
+      }
+      return out;
+    };
+    // A wire is a moveTo straight followed by a lineTo; a node's moveTo is followed by its arc.
+    const segments = (log: string[]) =>
+      log
+        .flatMap((line, i) =>
+          line.startsWith("M") && log[i + 1]?.startsWith("L") ? [`${line}${log[i + 1]}`] : [],
+        )
+        .sort()
+        .join("|");
+    for (const tier of TIERS) {
+      for (const look of [{}, { work: 1, status: "working" as const }, { flicker: 2 }]) {
+        const frame = { ...settled, tier, ...look };
+        const exact = paint(frame);
+        const batched = paint(frame, true);
+        expect(segments(batched.log), `${tier} geometry`).toBe(segments(exact.log));
+        const a = wires(exact.log);
+        const b = wires(batched.log);
+        expect(new Set(b.map((w) => w.style)), `${tier} colors`).toEqual(
+          new Set(a.map((w) => w.style)),
+        );
+        const light = (ws: typeof a) => ws.reduce((sum, w) => sum + w.alpha * w.n, 0);
+        expect(light(b) / light(a), `${tier} brightness`).toBeGreaterThan(0.97);
+        expect(light(b) / light(a), `${tier} brightness`).toBeLessThan(1.03);
+      }
+    }
+  });
+
   it("paints a crewmate whose slot is unknown exactly as a low one: today's tetrahedron", () => {
     const unknown = paint(settled);
     expect(unknown.log).toEqual(paint({ ...settled, tier: "low" }).log);
@@ -337,6 +379,30 @@ describe("a crewmate's solid follows the slot it is served on", () => {
       expect(new Set(lit.strokes.map((s) => s.style)).size).toBeGreaterThan(2);
       expect(sum(lit.strokes)).toBeGreaterThan(sum(rest.strokes) * 1.5);
     }
+  });
+});
+
+describe("the galaxy's dust", () => {
+  const mote = (x: number, alpha: number, tint = 0.5) => ({ x, y: 4, size: 1.2, alpha, tint });
+  const dust = (motes: ReturnType<typeof mote>[]) => {
+    const rec = recordingContext();
+    drawGalaxyDust(rec.ctx, motes, 0, 0, colors);
+    return rec;
+  };
+
+  it("fills motes of one tint and faintness once, and draws none too faint to show", () => {
+    const same = dust([mote(1, 0.4), mote(9, 0.4), mote(20, 0.4)]);
+    expect(same.fills).toHaveLength(1);
+    expect(same.arcs).toHaveLength(3);
+    const faint = dust([mote(1, 0.01), mote(9, 0.012)]);
+    expect(faint.fills).toHaveLength(0);
+    expect(faint.arcs).toHaveLength(0);
+  });
+
+  it("fills nothing for a frame with no dust, after a frame that had some", () => {
+    dust([mote(1, 0.4), mote(2, 0.2, 0.1)]);
+    expect(dust([]).fills).toHaveLength(0);
+    expect(dust([mote(1, 0.2)]).fills).toHaveLength(1);
   });
 });
 

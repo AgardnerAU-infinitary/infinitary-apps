@@ -535,6 +535,8 @@ export function drawGalaxyDust(
     if (mote.alpha <= 0.005) continue;
     const alpha = Math.round(Math.min(1, mote.alpha * colors.boost) * DUST_ALPHA_STEPS);
     const tint = Math.round(Math.max(0, Math.min(1, mote.tint)) * DUST_TINT_STEPS);
+    // A mote fainter than half a step rounds to no ink at all.
+    if (alpha === 0) continue;
     const key = tint * (DUST_ALPHA_STEPS + 1) + alpha;
     let group = dustGroups.get(key);
     if (!group) {
@@ -544,6 +546,8 @@ export function drawGalaxyDust(
     group.push(cx + mote.x, cy + mote.y, mote.size);
   }
   for (const [key, group] of dustGroups) {
+    // A group kept from an earlier frame and empty now draws nothing.
+    if (group.length === 0) continue;
     const alpha = key % (DUST_ALPHA_STEPS + 1);
     const tint = (key - alpha) / (DUST_ALPHA_STEPS + 1);
     ctx.fillStyle = rgba(

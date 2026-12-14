@@ -38,16 +38,18 @@ export function onFiguresSeenChange(followsCards: boolean, listener: () => void)
 
 /**
  * The scene's pace (the captain's "30 fps at rest, 60 while you point at the
- * scene or a fidget plays"). A running loop draws no closer than
- * `REST_FRAME_MS` while no one holds the full pace, and no closer than
- * `FULL_FRAME_MS` while one does. Each gap sits under its period, so a 60,
- * 104, 120 or 144 Hz display lands on a whole number of refreshes near 30
- * and 60 frames a second, and a held scene on a fast display stays at 60
- * instead of following the display. Stage time is read from the real frame
- * time (./stageClock.ts), so a skipped frame changes no speed.
+ * scene or a fidget plays"). A running loop draws on a deadline that moves by
+ * `REST_FRAME_MS` while no one holds the full pace and by `FULL_FRAME_MS`
+ * while one does, and draws the first display frame within `FRAME_SLACK_MS`
+ * of it. A deadline, not a minimum gap, so a 75, 104, 120 or 144 Hz display
+ * averages 30 and 60 frames a second instead of the nearest whole number of
+ * refreshes. Stage time is read from the real frame time (./stageClock.ts),
+ * so a skipped frame changes no speed.
  */
-export const REST_FRAME_MS = 27;
-export const FULL_FRAME_MS = 13;
+export const REST_FRAME_MS = 1000 / 30;
+export const FULL_FRAME_MS = 1000 / 60;
+/** Under half a refresh of a 144 Hz display, over a 60 Hz display's frame-time jitter. */
+const FRAME_SLACK_MS = 2;
 
 /** A hold the holder renews on every frame it draws, so it lapses a few frames after its reason ends. */
 export const FRAME_HOLD_MS = 250;
@@ -58,6 +60,11 @@ const paceHolds = new Map<string, number>();
 export function holdFullPace(holder: string, ms: number, now = performance.now()): void {
   if (ms <= 0) paceHolds.delete(holder);
   else paceHolds.set(holder, now + ms);
+}
+
+/** Whether the named holder holds the full pace at `now`. */
+export function paceHeldBy(holder: string, now = performance.now()): boolean {
+  return (paceHolds.get(holder) ?? 0) > now;
 }
 
 /** Whether anything holds the full pace at `now`. */
@@ -109,19 +116,19 @@ export function useAnimationLoop(
     const state = loop.current;
     state.mounted = true;
     let raf = 0;
-    /** The frame time of the last frame drawn, null after a start. */
-    let drawn: number | null = null;
+    /** When the next frame is due, null after a start. */
+    let due: number | null = null;
 
     const tick = (now: number) => {
-      if (
-        paced &&
-        drawn !== null &&
-        now - drawn < (fullPaceHeld(now) ? FULL_FRAME_MS : REST_FRAME_MS)
-      ) {
+      if (paced && due !== null && now < due - FRAME_SLACK_MS) {
         raf = requestAnimationFrame(tick);
         return;
       }
-      drawn = now;
+      if (paced) {
+        const period = fullPaceHeld(now) ? FULL_FRAME_MS : REST_FRAME_MS;
+        // A late frame starts a new schedule rather than drawing a burst to catch up.
+        due = due === null || now - due > period ? now + period : due + period;
+      }
       const resumed = state.stood;
       state.stood = false;
       frameRef.current(now, true, resumed);
@@ -133,7 +140,7 @@ export function useAnimationLoop(
     const start = () => {
       if (state.running) return;
       state.running = true;
-      drawn = null;
+      due = null;
       raf = requestAnimationFrame(tick);
     };
 

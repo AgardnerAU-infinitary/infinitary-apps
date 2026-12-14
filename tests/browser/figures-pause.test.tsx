@@ -9,8 +9,9 @@ import { answerStack, shownEntry, stageAtRest } from "./stack";
 import { openSize, openWindow } from "./window";
 
 /**
- * The first mate and the crew draw 60 frames a second while they can be
- * seen and do no frame work while they cannot (docs/renderer.md, "When the
+ * The first mate and the crew draw while they can be seen, at the scene's
+ * adaptive pace (30 frames a second at rest, 60 held; docs/renderer.md, "The
+ * scene's pace"), and do no frame work while they cannot (docs/renderer.md, "When the
  * figures can be seen"). The captain: "keep 60fps but when window is not
  * visible then we should pause the work". Chromium marks the page hidden
  * for a minimized, hidden or covered window or one on another Space; the
