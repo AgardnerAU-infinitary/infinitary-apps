@@ -145,7 +145,7 @@ export function summaryPlacedKey(
   scale: number,
   where: unknown,
   revision: number,
-  nameHidden: boolean | undefined,
+  nameHidden: boolean | "until-found" | undefined,
   pose: LabelPose | undefined,
 ): string {
   return `${id}:${seat?.x}:${seat?.y}:${seat?.size}:${scale}:${JSON.stringify(where)}:${revision}:${nameHidden}:${pose?.glyph}:${pose?.width}:${pose?.height}`;
