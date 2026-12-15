@@ -12,7 +12,7 @@
  */
 import { type SpawnSyncOptions, type SpawnSyncReturns, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { appendFileSync, closeSync, constants, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, closeSync, constants, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve, sep } from "node:path";
 import { userInfo } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -332,27 +332,45 @@ export function reclaimKeychain(
   check: () => unknown = () => requireGuest(),
 ): void {
   const dir = dirname(path);
-  let left: string[] = [];
+  const failures: string[] = [];
+  // The credential files are removed whatever the deletion or the list read did, and every failure is reported, none hides another.
   try {
     del(path);
     check();
-  } finally {
-    left = clearCredentials(dir);
+  } catch (e) {
+    failures.push(e instanceof Error ? e.message : String(e));
   }
-  if (left.length) throw new Error(`credential files could not be removed from the scratch folder: ${left.join(", ")}`);
+  const left = clearCredentials(dir);
+  if (left.length) failures.push(`credential files could not be removed from the scratch folder: ${left.join(", ")}`);
+  if (failures.length) throw new Error(failures.join("; "));
   rmSync(dir, { recursive: true, force: true });
+}
+
+/** Every path a build reads or writes under its output, including the wrapper's working journal and the staged feed and archive. */
+export function releasePaths(out: string, version: string): string[] {
+  const journal = join(out, "notarization.json");
+  const zip = join(out, `Infinitary-${version}-universal.zip`);
+  return [
+    out, join(out, "source"), journal, `${journal}.resume`, join(out, "request.json"), join(out, "notarize.zip"),
+    join(out, "dist/mac-universal/Infinitary.app"), join(out, "dist"), join(out, "feeds"), join(out, "feeds", "alpha-mac.yml"),
+    zip, `${zip}.sha256`, join(out, "build.log"),
+  ];
 }
 
 /** The scratch folder is removed with the whole of recovery, so nothing the run reads or writes may sit inside it, by any link. */
 export function checkNoOverlap(home: string, paths: string[]): void {
   // A path that does not exist yet is resolved through its nearest existing ancestor, so a link above it is followed too.
-  const real = (p: string): string => {
+  // A link is followed even where its target is missing: a dangling link at the leaf or above it still points somewhere.
+  const real = (p: string, depth = 0): string => {
     let rest = "";
     let at = resolve(p);
     for (;;) {
       try {
         return join(realpathSync(at), rest);
       } catch {
+        try {
+          if (lstatSync(at).isSymbolicLink() && depth < 40) return real(join(resolve(dirname(at), readlinkSync(at)), rest), depth + 1);
+        } catch {}
         const up = dirname(at);
         if (up === at) return resolve(p);
         rest = join(basename(at), rest);
@@ -393,6 +411,12 @@ export function retireSubmission(submit: string, completed: boolean, cleanup: ()
   if (completed) rmSync(submit, { force: true });
 }
 
+/** The run is complete only once its last required record is written: a failed write leaves the run unfinished and its archive kept. */
+export function recordCompletion(logFile: string, line: string): boolean {
+  appendFileSync(logFile, line);
+  return true;
+}
+
 async function build(f: Map<string, string>): Promise<void> {
   const pre = preflight(f);
   const { src, out, version, goRoot, pin } = pre;
@@ -422,7 +446,7 @@ async function build(f: Map<string, string>): Promise<void> {
     const admitted = admit();
     // The release paths are resolved again under the lease, before anything is reclaimed: a saved archive or journal that resolves
     // into the scratch folder would be erased with it.
-    checkNoOverlap(GUEST_HOME(), [out, work, journal, request, submit, app, join(out, "feeds"), join(out, "build.log")]);
+    checkNoOverlap(GUEST_HOME(), releasePaths(out, version));
     // The scratch folder and the search list are read again under the lease: a run interrupted since the preflight is found here.
     recoverUnderLease();
     await buildLocked({ src, out, version, goRoot, pin, admitted, bundleVersion, work, journal, request, asked, resuming, app, submit });
@@ -513,8 +537,7 @@ async function buildLocked(a: Admitted): Promise<void> {
     run("node", [join(HERE, "mac-feed.ts"), work, zip, version, join(out, "feeds")], work, cleanEnv());
     const sha = createHash("sha256").update(readFileSync(zip)).digest("hex");
     writeFileSync(`${zip}.sha256`, `${sha}  ${zip.slice(zip.lastIndexOf("/") + 1)}\n`);
-    completed = true;
-    appendFileSync(logFile, `${JSON.stringify({ zip, sha256: sha, version, origin: FORK_ORIGIN, source: pin.head })}\n`);
+    completed = recordCompletion(logFile, `${JSON.stringify({ zip, sha256: sha, version, origin: FORK_ORIGIN, source: pin.head })}\n`);
   } finally {
     // The credential files go whatever else fails; the scratch folder, which records the keychain, goes only once the list reads empty.
     const note = (text: string): void => {

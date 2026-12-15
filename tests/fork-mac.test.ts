@@ -27,9 +27,11 @@ import {
   checkTool,
   readJournal,
   reclaimKeychain,
+  recordCompletion,
   recordedKeychain,
   recoverUnderLease,
   releaseBuildPin,
+  releasePaths,
   requireGuest,
   restoreApp,
   retireSubmission,
@@ -1002,6 +1004,90 @@ process.stdin.resume();
       try {
         chmodSync(join(scratch, "home"), 0o700);
       } catch {}
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it("reports a failed list read together with a credential file that could not be removed, and keeps the folder", () => {
+    const home = mkdtempSync(join(tmpdir(), "fork-mac-both-"));
+    const scratch = join(home, ".fork-mac-scratch");
+    try {
+      mkdirSync(join(scratch, "home"), { recursive: true, mode: 0o700 });
+      for (const f of ["fork-signing.keychain-db", "notarization.p8", "home/stuck"])
+        writeFileSync(join(scratch, f), "k");
+      chmodSync(join(scratch, "home"), 0o500);
+      let message = "";
+      try {
+        reclaimKeychain(
+          join(scratch, "fork-signing.keychain-db"),
+          () => ({ status: 0 }),
+          () => {
+            throw new Error("the list could not be read");
+          },
+        );
+      } catch (e) {
+        message = (e as Error).message;
+      }
+      expect(message).toMatch(/list could not be read/);
+      expect(message).toMatch(/could not be removed.*home/);
+      expect(readdirSync(scratch).sort()).toEqual(["fork-signing.keychain-db", "home"]);
+    } finally {
+      try {
+        chmodSync(join(scratch, "home"), 0o700);
+      } catch {}
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it("counts the run complete only after its last log write, so a failed write keeps the archive for a same-ID resume", () => {
+    const dir = mkdtempSync(join(tmpdir(), "fork-mac-finalize-"));
+    try {
+      const app = join(dir, "Infinitary.app");
+      const zip = join(dir, "notarize.zip");
+      const journal = join(dir, "notarization.json");
+      writeFileSync(zip, "submitted");
+      const id = "11111111-2222-3333-4444-555555555555";
+      const sha256 = createHash("sha256").update("submitted").digest("hex");
+      writeFileSync(
+        journal,
+        JSON.stringify({ upload: zip, target: app, sha256, id, phase: "submitted" }),
+      );
+      let completed = false;
+      // A log that is a folder cannot be appended to.
+      expect(() => {
+        completed = recordCompletion(dir, "{}\n");
+      }).toThrow();
+      expect(completed).toBe(false);
+      retireSubmission(zip, completed, () => {});
+      expect(readJournal(zip, app, journal)).toEqual({ sha256, id });
+      expect(recordCompletion(join(dir, "build.log"), "{}\n")).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("refuses a staged feed, final archive, checksum or working journal that is a dangling link into the scratch folder", () => {
+    const home = mkdtempSync(join(tmpdir(), "fork-mac-leaf-"));
+    try {
+      const scratch = join(home, ".fork-mac-scratch");
+      mkdirSync(scratch, { mode: 0o700 });
+      const out = join(home, "out");
+      expect(() => checkNoOverlap(home, releasePaths(out, "0.8.18-alpha.1001"))).not.toThrow();
+      mkdirSync(join(out, "feeds"), { recursive: true });
+      const leaves = [
+        join(out, "feeds", "alpha-mac.yml"),
+        join(out, "Infinitary-0.8.18-alpha.1001-universal.zip"),
+        join(out, "Infinitary-0.8.18-alpha.1001-universal.zip.sha256"),
+        join(out, "notarization.json.resume"),
+      ];
+      for (const leaf of leaves) {
+        symlinkSync(join(scratch, "not-yet"), leaf);
+        expect(() => checkNoOverlap(home, releasePaths(out, "0.8.18-alpha.1001"))).toThrow(
+          /inside the guest's scratch folder/,
+        );
+        rmSync(leaf);
+      }
+    } finally {
       rmSync(home, { recursive: true, force: true });
     }
   });
