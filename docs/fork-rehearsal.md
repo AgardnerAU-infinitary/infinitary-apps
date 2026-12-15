@@ -130,3 +130,8 @@ The rehearsal does not close, and the fork rollout does not start, until all of 
   Only the signature check is a stand-in; real signing with the fork's own team (`packaging/release-identity.json`) is left to the rollout.
 
 
+
+## The real fork release
+
+`scripts/fork/release.ts` builds one real release of an approved source for the fork's own origin, reusing the native rehearsal's build image, receipt and evidence steps with the release's own version and origin: `build` makes the x64 `.deb` and `.rpm` with the origin written in, `evidence` binds the packages to the approved source and base, and `stage` makes the publisher key once with `keygen` in a folder outside the repository, then signs and stages the release.
+The staged folder is then checked with `verify --chips x64` against the key's fingerprint, and published to the origin only after that check passes.

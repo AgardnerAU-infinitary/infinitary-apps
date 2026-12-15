@@ -118,9 +118,9 @@ export function requireLocalRootless(): void {
 }
 
 /** The exact change a fork build makes to its approved source: the release source file with the fork origin. */
-export function overlayOf(tree: string, sourceSha: string): string {
+export function overlayOf(tree: string, sourceSha: string, origin: string = ORIGIN): string {
   const original = JSON.parse(execFileSync("git", ["show", `${sourceSha}:packaging/release-source.json`], { cwd: tree, encoding: "utf8" })) as Record<string, unknown>;
-  return `${JSON.stringify({ ...original, downloadBase: ORIGIN }, null, 2)}\n`;
+  return `${JSON.stringify({ ...original, downloadBase: origin }, null, 2)}\n`;
 }
 
 /** Releases 1 and 3 are the first approved pair and release 2 the second; a checkout must be exactly its slot's source. */
@@ -156,7 +156,7 @@ export function snapshotRun(source: string, staged: string, slots: ApprovedPair[
 export type BuildReceipt = { version: string; sourceSha: string; upstreamSha: string; overlaySha256: string; packages: Record<string, string> };
 
 /** The receipt of a build that has just finished in `tree`, whose packages are in the fresh folder `out`. */
-export function makeReceipt(tree: string, out: string, version: string, upstreamSha: string, endings: Awaited<ReturnType<typeof loadEndings>>, official = false): BuildReceipt {
+export function makeReceipt(tree: string, out: string, version: string, upstreamSha: string, endings: Awaited<ReturnType<typeof loadEndings>>, official = false, origin: string = ORIGIN): BuildReceipt {
   const git = (...args: string[]) => execFileSync("git", args, { cwd: tree, encoding: "utf8" }).trim();
   const sourceSha = git("rev-parse", "HEAD");
   const overlay = readFileSync(join(tree, "packaging/release-source.json"), "utf8");
@@ -166,7 +166,7 @@ export function makeReceipt(tree: string, out: string, version: string, upstream
     if (changed !== "") throw new Error(`an official-origin build changed the checkout: ${changed}`);
   } else {
     if (git("status", "--porcelain", "--untracked-files=no") !== "M packaging/release-source.json") throw new Error("the build changed more than the origin overlay");
-    if (overlay !== overlayOf(tree, sourceSha)) throw new Error("the build's overlay is not exactly the fork origin");
+    if (overlay !== overlayOf(tree, sourceSha, origin)) throw new Error("the build's overlay is not exactly the fork origin");
   }
   const packages: Record<string, string> = {};
   for (const t of NATIVE_TARGETS) {
