@@ -1,28 +1,33 @@
 /**
- * The real fork release (docs/fork-rehearsal.md, "The real fork release"): one signed release of the approved source, built as x64 .deb and .rpm
- * for the fork's own download origin, ready to publish. It reuses the native rehearsal's build, receipt and evidence
- * steps with the real origin and version in place of the rehearsal's.
+ * The real fork release (docs/fork-rehearsal.md, "The real fork release"): one signed release of the approved source,
+ * built as x64 .deb and .rpm for the fork's own download origin, ready to publish. It reuses the native rehearsal's
+ * build and evidence steps with the release's own version and origin.
  *
+ *   keygen    makes the publisher key once, in a kept folder outside the repository and the release folders
  *   build     builds the packages from a fresh checkout of the approved source with the origin written in
- *   evidence  checks the build receipt, then writes the build-result file and prints its digest
- *   stage     makes the publisher key once (keygen, in a folder outside the repository), then signs and stages the release
+ *   evidence  checks the build receipt, writes the build-result file and prints its digest, which only the caller keeps
+ *   stage     signs and stages the release with the existing key, against the digest evidence printed
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { createHash, randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type BuildReceipt, NATIVE_TARGETS, buildEvidence, makeReceipt, overlayOf, requireLocalRootless } from "./native.ts";
-import { type ApprovedPair, BUILD_EVIDENCE_FILE, loadEndings, targetName, trustedTree } from "./rehearsal.ts";
+import { NATIVE_TARGETS, buildRelease, writeEvidence } from "./native.ts";
+import { type ApprovedPair, BUILD_EVIDENCE_FILE, OFFICIAL_BASE, loadEndings, targetName, trustedTree } from "./rehearsal.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REHEARSAL = join(HERE, "rehearsal.ts");
-const RECEIPT = "build-receipt.json";
 
 const flags = (argv: string[]): Map<string, string> => {
   const map = new Map<string, string>();
   for (let i = 0; i < argv.length; i += 2) map.set((argv[i] ?? "").replace(/^--/, ""), argv[i + 1] ?? "");
   return map;
+};
+
+const within = (parent: string, child: string): boolean => {
+  const r = relative(resolve(parent), resolve(child));
+  return r === "" || (!r.startsWith("..") && !r.startsWith("/"));
 };
 
 async function main(argv: string[]): Promise<number> {
@@ -34,91 +39,69 @@ async function main(argv: string[]): Promise<number> {
     return v;
   };
   const work = resolve(need("work"));
+  const keyFolder = (): string => {
+    const keys = resolve(need("keys"));
+    // The private key lives in a kept folder of its own: never in a checkout, the work folder or a release folder.
+    const repo = execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd: HERE, encoding: "utf8" }).trim();
+    const guarded = [work, repo, ...(f.get("out") ? [resolve(f.get("out") as string)] : [])];
+    if (guarded.some((g) => within(g, keys))) throw new Error(`${keys} is inside the work folder, the repository or a release folder; the publisher key needs a kept folder of its own`);
+    return keys;
+  };
+  if (command === "keygen") {
+    const keys = keyFolder();
+    const made = execFileSync("node", [REHEARSAL, "keygen", "--dir", keys], { encoding: "utf8" });
+    writeFileSync(join(keys, "fingerprint.json"), made);
+    console.log(made.trim());
+    return 0;
+  }
+  // Every input is checked before a path is made from it or a container starts.
   const version = need("version");
+  if (!/^\d+\.\d+\.\d+-alpha\.\d+$/.test(version)) throw new Error(`${version} is not an alpha version`);
+  const treeName = need("tree");
+  if (!/^s[12]$/.test(treeName)) throw new Error(`--tree is s1 or s2, not ${treeName}`);
   const origin = need("origin");
+  const url = new URL(origin);
+  if (url.protocol !== "https:" || !origin.endsWith("/") || url.search || url.hash) throw new Error(`${origin} is not an https origin ending in /`);
+  if (origin === OFFICIAL_BASE) throw new Error("the fork release never uses the official origin");
   const releaseId = Number(need("release-id"));
-  const tree = join(work, "clean", need("tree"));
+  if (!Number.isInteger(releaseId) || releaseId < 1) throw new Error("--release-id is a whole number from 1");
+  const tree = join(work, "clean", treeName);
   const approved = JSON.parse(readFileSync(join(work, "approved.json"), "utf8")) as ApprovedPair[];
-  // The checkout must sit at an approved source; that source's pair names the base.
+  // The checkout must sit at an approved source, which descends from that pair's pinned upstream commit.
   const source = trustedTree(tree, approved);
   const pair = approved.find((p) => p.source === source);
   if (!pair) throw new Error(`${source} is not an approved source`);
+  if (spawnSync("git", ["merge-base", "--is-ancestor", pair.upstream, source], { cwd: tree }).status !== 0) throw new Error(`${source} does not descend from ${pair.upstream}`);
   const dir = join(work, "pkg", version);
-  const endings = await loadEndings(tree);
   if (command === "build") {
-    requireLocalRootless();
-    // Creating the folder is the claim: it fails when another build or an earlier result holds it.
-    mkdirSync(dirname(dir), { recursive: true });
-    mkdirSync(dir);
-    const build = join(work, "builds", `${version}-${randomBytes(3).toString("hex")}`);
-    mkdirSync(dirname(build), { recursive: true });
-    try {
-      // The build reads the shared history through a read-only object store, so nothing it runs can write to it.
-      const guard = execFileSync("git", ["rev-parse", "--git-common-dir"], { cwd: tree, encoding: "utf8" }).trim();
-      const objects = join(resolve(tree, guard), "objects");
-      execFileSync("git", ["clone", "--quiet", "--shared", "--no-checkout", tree, build], { stdio: "pipe" });
-      execFileSync("git", ["checkout", "--quiet", "--detach", source], { cwd: build, stdio: "pipe" });
-      writeFileSync(join(build, "packaging/release-source.json"), overlayOf(build, source, origin));
-      mkdirSync(join(work, "cache"), { recursive: true });
-      const built = spawnSync(
-        "podman",
-        [
-          "run", "--rm", "--label", "inf4.owner=build", "-e", "CI=1",
-          "-v", `${build}:/src`, "-v", `${objects}:${objects}:ro`, "-v", `${join(work, "cache")}:/cache`, "-v", `${dir}:/out`,
-          "-v", `${join(HERE, "native", "build.sh")}:/build.sh:ro`, "localhost/inf4-build:1", "bash", "/build.sh", version,
-        ],
-        { stdio: "inherit" },
-      );
-      if (built.status !== 0) throw new Error(`the build of ${version} failed`);
-      const receipt = makeReceipt(build, dir, version, pair.upstream, endings, false, origin);
-      writeFileSync(join(dir, RECEIPT), `${JSON.stringify(receipt, null, 2)}\n`);
-      console.log(version, receipt.sourceSha);
-    } catch (error) {
-      rmSync(dir, { recursive: true, force: true });
-      throw error;
-    } finally {
-      rmSync(build, { recursive: true, force: true });
-    }
+    console.log(version, await buildRelease({ work, tree, version, pair, origin }));
     return 0;
   }
   if (command === "evidence") {
-    const receipt = JSON.parse(readFileSync(join(dir, RECEIPT), "utf8")) as BuildReceipt;
-    const bound = [
-      receipt.version === version,
-      receipt.sourceSha === source,
-      receipt.upstreamSha === pair.upstream,
-      receipt.overlaySha256 === createHash("sha256").update(overlayOf(tree, source, origin)).digest("hex"),
-      NATIVE_TARGETS.every((t) => (targetName(t, version, endings) as string) in receipt.packages),
-    ];
-    if (bound.includes(false)) throw new Error(`${version}: the build receipt does not bind these packages to the approved source, base and origin overlay (${bound.join(",")})`);
-    const e = buildEvidence(dir, version, source, pair.upstream, endings);
-    for (const a of e.artifacts) if (receipt.packages[a.name] !== a.sha256) throw new Error(`${version}: ${a.name} changed after the build receipt`);
-    const text = `${JSON.stringify(e, null, 2)}\n`;
-    const digest = createHash("sha256").update(text).digest("hex");
-    writeFileSync(join(dir, BUILD_EVIDENCE_FILE), text);
-    writeFileSync(join(dir, "build-evidence.sha256"), `${digest}\n`);
-    console.log(version, digest);
+    console.log(version, await writeEvidence({ dir, tree, version, pair, origin }));
     return 0;
   }
   if (command === "stage") {
-    const keys = resolve(need("keys"));
-    if (!existsSync(join(keys, "release-key.pem"))) {
-      const made = execFileSync("node", [REHEARSAL, "keygen", "--dir", keys], { encoding: "utf8" });
-      writeFileSync(join(keys, "fingerprint.json"), made);
-    }
+    const keys = keyFolder();
+    if (!existsSync(join(keys, "release-key.pem"))) throw new Error(`no publisher key in ${keys}: make it first with keygen`);
+    // The digest comes from the evidence command's own output, kept by the caller; the file beside the packages cannot vouch for itself.
+    const pin = need("evidence-sha256");
+    if (!/^[0-9a-f]{64}$/.test(pin)) throw new Error("--evidence-sha256 is the 64-digit digest `evidence` printed");
+    const evidence = join(dir, BUILD_EVIDENCE_FILE);
+    if (createHash("sha256").update(readFileSync(evidence)).digest("hex") !== pin) throw new Error("the build-result file is not the one evidence printed the digest of");
+    const endings = await loadEndings(tree);
     const args = [
       REHEARSAL, "stage", "--tree", tree, "--source", source, "--upstream", pair.upstream,
       "--approved", approved.map((p) => `${p.source}:${p.upstream}`).join(","),
       "--version", version, "--release-id", String(releaseId), "--base", origin, "--key-dir", keys, "--out", resolve(need("out")),
-      "--build-evidence", join(dir, BUILD_EVIDENCE_FILE),
-      "--build-evidence-sha256", readFileSync(join(dir, "build-evidence.sha256"), "utf8").trim(),
+      "--build-evidence", evidence, "--build-evidence-sha256", pin,
     ];
     for (const t of NATIVE_TARGETS) args.push("--artifact", `${t.platform}:${t.arch}:${t.kind}:${join(dir, targetName(t, version, endings) as string)}`);
     const done = spawnSync("node", args, { encoding: "utf8" });
     console.log(version, done.status, (done.stdout + done.stderr).trim().slice(-400));
     return done.status ?? 1;
   }
-  console.error("usage: release.ts build|evidence|stage --work <folder> --tree s1|s2 --version <v> --origin <url> --release-id <n> [--keys <folder> --out <folder>]");
+  console.error("usage: release.ts keygen --work <folder> --keys <folder> | build|evidence|stage --work <folder> --tree s1|s2 --version <v> --origin <url> --release-id <n> [--keys <folder> --out <folder> --evidence-sha256 <digest>]");
   return 2;
 }
 

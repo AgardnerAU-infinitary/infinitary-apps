@@ -133,5 +133,19 @@ The rehearsal does not close, and the fork rollout does not start, until all of 
 
 ## The real fork release
 
-`scripts/fork/release.ts` builds one real release of an approved source for the fork's own origin, reusing the native rehearsal's build image, receipt and evidence steps with the release's own version and origin: `build` makes the x64 `.deb` and `.rpm` with the origin written in, `evidence` binds the packages to the approved source and base, and `stage` makes the publisher key once with `keygen` in a folder outside the repository, then signs and stages the release.
-The staged folder is then checked with `verify --chips x64` against the key's fingerprint, and published to the origin only after that check passes.
+`scripts/fork/release.ts` builds one real release of an approved source for the fork's own origin.
+Its `build` and `evidence` are the native rehearsal's own `buildRelease` and `writeEvidence` with the release's version and origin, so one build path and one receipt check serve both.
+Before any path is made or container started it refuses an input that is not an alpha version, an `s1` or `s2` checkout, an https origin ending in `/` other than the official one, or a release id from 1, and a source that does not descend from its pair's upstream commit.
+`buildRelease` also refuses a checkout whose history lives in another repository (an alternates file), because the build container reads history through one read-only object store: repack such a checkout with `git repack -a -d` and remove the alternates file first.
+
+The order is:
+
+1. `keygen --keys <folder>` makes the publisher key once.
+   The folder is kept on its own, never inside the repository, the work folder or the release folder; `stage` refuses one that is, refuses a folder with no key, and never makes one.
+2. `build`, then `evidence`, which prints the digest of the build-result file and writes it nowhere.
+   The person or job running it keeps that digest.
+3. `stage --evidence-sha256 <digest>` signs and stages the release only if the build-result file still has that digest, so a file replaced after `evidence` cannot vouch for itself.
+4. `verify --chips x64` against the key's fingerprint, and only then is the release published to the origin.
+
+The exact package is rehearsed natively with `INF4_REAL_ORIGIN` set to its origin: the guest reaches that name and port on the disposable origin, the staged releases are 1001 to 1003 (the first is the package built for that origin, byte for byte) with official-origin builds at 1000 and 1005, and the run signs with a disposable key, never the publisher's.
+The run also holds the sandbox reading to a control: with the sandbox flag put on one more process of the worker, the reading of the installed service must say so while the service stays sandboxed, and it must read clean again when that process ends.

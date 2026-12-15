@@ -34,14 +34,22 @@ import {
 
 /** The host is x64, so the native rehearsal packages and installs the x64 deb and rpm only (`--chips x64`). */
 export const NATIVE_TARGETS = targetsOf(undefined, "x64");
-export const ORIGIN_HOST = "fork-origin.test";
-export const ORIGIN = `https://${ORIGIN_HOST}/`;
+/**
+ * `INF4_REAL_ORIGIN` makes the run rehearse a real release: the guest's fork origin is that URL (its name, and its port
+ * on the disposable server), and the releases are 1001 to 1003 with official-origin builds at 1000 and 1005, so the exact
+ * package built for that origin is the one installed and updated.
+ */
+const REAL = process.env.INF4_REAL_ORIGIN ? new URL(process.env.INF4_REAL_ORIGIN) : null;
+export const ORIGIN_HOST = REAL?.hostname ?? "fork-origin.test";
+export const ORIGIN = REAL?.href ?? `https://${ORIGIN_HOST}/`;
+const ORIGIN_PORT = REAL?.port || "443";
+const alpha = (n: number, real: number) => `0.8.18-alpha.${REAL ? real : n}`;
 /** The official origin's name, which the guest resolves to a disposable server of its own; nothing reaches the real one. */
 export const OFFICIAL_HOST = new URL(OFFICIAL_BASE).host;
 /** The official-origin build of release 1's source, lower than every fork release, installed last to show it ignores the fork's. */
-export const OFFICIAL_RELEASE = { id: 0, version: "0.8.18-alpha.900", tree: "s1" } as const;
+export const OFFICIAL_RELEASE = { id: 0, version: alpha(900, 1000), tree: "s1" } as const;
 /** The official-origin build the fork build's updater is offered: higher than every fork release, so the updater would take it if it read the official origin. */
-export const OFFICIAL_OFFER = { id: 4, version: "0.8.18-alpha.905", tree: "s1" } as const;
+export const OFFICIAL_OFFER = { id: 4, version: alpha(905, 1005), tree: "s1" } as const;
 export const OFFICIAL_RELEASES = [OFFICIAL_RELEASE, OFFICIAL_OFFER] as const;
 const BUILD_RECEIPT_FILE = "build-receipt.json";
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -52,9 +60,9 @@ export type Observation = { id: string; ok: boolean; facts: Record<string, unkno
 
 /** The three releases of the rehearsal: the update's two and the forward recovery, which re-stages the first one's source. */
 export const RELEASES = [
-  { id: 1, version: "0.8.18-alpha.901", tree: "s1" },
-  { id: 2, version: "0.8.18-alpha.902", tree: "s2" },
-  { id: 3, version: "0.8.18-alpha.903", tree: "s1" },
+  { id: 1, version: alpha(901, 1001), tree: "s1" },
+  { id: 2, version: alpha(902, 1002), tree: "s2" },
+  { id: 3, version: alpha(903, 1003), tree: "s1" },
 ] as const;
 
 const flags = (argv: string[]): Map<string, string[]> => {
@@ -165,7 +173,8 @@ export function makeReceipt(tree: string, out: string, version: string, upstream
     const changed = git("status", "--porcelain", "--untracked-files=no");
     if (changed !== "") throw new Error(`an official-origin build changed the checkout: ${changed}`);
   } else {
-    if (git("status", "--porcelain", "--untracked-files=no") !== "M packaging/release-source.json") throw new Error("the build changed more than the origin overlay");
+    const changed = git("status", "--porcelain", "--untracked-files=no");
+    if (changed !== "M packaging/release-source.json") throw new Error(`the build changed more than the origin overlay: ${changed}`);
     if (overlay !== overlayOf(tree, sourceSha, origin)) throw new Error("the build's overlay is not exactly the fork origin");
   }
   const packages: Record<string, string> = {};
@@ -190,6 +199,75 @@ export function buildEvidence(
     return { ...t, name, sha256: sha256Of(file), packaged: packagedReading(file, t.kind as "deb" | "rpm") };
   });
   return { sourceSha, upstreamSha, artifacts };
+}
+
+/**
+ * Builds one release's x64 packages from the approved source in a fresh folder `out` of `work/pkg`, and writes the
+ * receipt of that build beside them. `origin` null builds with the origin the approved source names (an official-origin
+ * build); otherwise it is written into the release source file. The build container reads the checkout's history through
+ * one read-only object store, so a checkout whose history lives in another repository (an alternates file) is refused
+ * before any container starts: repack it first with `git repack -a -d` and remove the alternates file.
+ */
+export async function buildRelease(o: { work: string; tree: string; version: string; pair: ApprovedPair; origin: string | null }): Promise<string> {
+  requireLocalRootless();
+  const guard = execFileSync("git", ["rev-parse", "--git-common-dir"], { cwd: o.tree, encoding: "utf8" }).trim();
+  const objects = join(resolve(o.tree, guard), "objects");
+  if (existsSync(join(objects, "info", "alternates"))) throw new Error(`${o.tree} reads its history from another repository; make it self-contained first (git repack -a -d, then remove ${join(objects, "info", "alternates")})`);
+  const out = join(o.work, "pkg", o.version);
+  // Creating the folder is the claim: it fails if another build or an earlier result holds it.
+  mkdirSync(dirname(out), { recursive: true });
+  mkdirSync(out);
+  const build = join(o.work, "builds", `${o.version}-${randomBytes(3).toString("hex")}`);
+  mkdirSync(dirname(build), { recursive: true });
+  try {
+    execFileSync("git", ["clone", "--quiet", "--shared", "--no-checkout", o.tree, build], { stdio: "pipe" });
+    execFileSync("git", ["checkout", "--quiet", "--detach", o.pair.source], { cwd: build, stdio: "pipe" });
+    if (o.origin) writeFileSync(join(build, "packaging/release-source.json"), overlayOf(build, o.pair.source, o.origin));
+    mkdirSync(join(o.work, "cache"), { recursive: true });
+    const built = spawnSync(
+      "podman",
+      [
+        "run", "--rm", "--label", "inf4.owner=build", "-e", "CI=1",
+        "-v", `${build}:/src`, "-v", `${objects}:${objects}:ro`, "-v", `${join(o.work, "cache")}:/cache`, "-v", `${out}:/out`,
+        "-v", `${join(HERE, "native", "build.sh")}:/build.sh:ro`, "localhost/inf4-build:1", "bash", "/build.sh", o.version,
+      ],
+      { stdio: "inherit" },
+    );
+    if (built.status !== 0) throw new Error(`the build of ${o.version} failed`);
+    const receipt = makeReceipt(build, out, o.version, o.pair.upstream, await loadEndings(o.tree), o.origin === null, o.origin ?? ORIGIN);
+    writeFileSync(join(out, BUILD_RECEIPT_FILE), `${JSON.stringify(receipt, null, 2)}\n`);
+    return receipt.sourceSha;
+  } catch (error) {
+    // A build that fails leaves no half-made result for another build to trust.
+    rmSync(out, { recursive: true, force: true });
+    throw error;
+  } finally {
+    rmSync(build, { recursive: true, force: true });
+  }
+}
+
+/**
+ * Checks a release's build receipt against the approved pair and the origin overlay, then writes its build-result file
+ * from the packages. The digest of that file is returned, never stored beside it: the caller keeps it from this output
+ * and gives it back to `stage`, so a file replaced after this point cannot vouch for itself.
+ */
+export async function writeEvidence(o: { dir: string; tree: string; version: string; pair: ApprovedPair; origin: string }): Promise<string> {
+  const endings = await loadEndings(o.tree);
+  const receipt = JSON.parse(readFileSync(join(o.dir, BUILD_RECEIPT_FILE), "utf8")) as BuildReceipt;
+  const built = [
+    receipt.version === o.version,
+    receipt.sourceSha === o.pair.source,
+    receipt.upstreamSha === o.pair.upstream,
+    receipt.overlaySha256 === createHash("sha256").update(overlayOf(o.tree, o.pair.source, o.origin)).digest("hex"),
+    NATIVE_TARGETS.every((t) => (targetName(t, o.version, endings) as string) in receipt.packages),
+  ];
+  if (built.includes(false)) throw new Error(`${o.version}: the build receipt does not bind these packages to the approved source, base and origin overlay (${built.join(",")})`);
+  const e = buildEvidence(o.dir, o.version, o.pair.source, o.pair.upstream, endings);
+  // The rows written are the ones the build receipt names, whatever the files held when they were checked above.
+  for (const a of e.artifacts) if (receipt.packages[a.name] !== a.sha256) throw new Error(`${o.version}: ${a.name} changed after the build receipt`);
+  const text = `${JSON.stringify(e, null, 2)}\n`;
+  writeFileSync(join(o.dir, BUILD_EVIDENCE_FILE), text);
+  return createHash("sha256").update(text).digest("hex");
 }
 
 function run(cmd: string, args: string[], input?: string): { code: number; out: string } {
@@ -227,7 +305,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         sys.stderr.write("origin " + (fmt % args) + "\\n")
 ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
 ctx.load_cert_chain("/tls/server.crt", "/tls/server.key")
-server = http.server.ThreadingHTTPServer(("0.0.0.0", 443), Quiet)
+server = http.server.ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("ORIGIN_PORT", "443"))), Quiet)
 server.socket = ctx.wrap_socket(server.socket, server_side=True)
 server.serve_forever()
 `;
@@ -368,7 +446,7 @@ async function execute(o: Run): Promise<Observation[]> {
   if (net.code !== 0) throw new Error(`the network did not start: ${net.out}`);
   networkMade = true;
   const started = podman([
-    "run", "-d", ...owner, "--name", originName, "--network", network, "--network-alias", ORIGIN_HOST,
+    "run", "-d", ...owner, "--name", originName, "--network", network, "--network-alias", ORIGIN_HOST, "-e", `ORIGIN_PORT=${ORIGIN_PORT}`,
     "-v", `${tls}:/tls:ro`, "-v", `${originRoot}:/srv/origin:ro`, "localhost/inf4-ubuntu:1", "python3", "/tls/origin.py",
   ]);
   if (started.code !== 0) throw new Error(`the origin did not start: ${started.out}`);
@@ -500,8 +578,8 @@ async function execute(o: Run): Promise<Observation[]> {
       fact(obs, "origins-local-only", false, { internalNetwork: internal, attachedTo: attached, defaultRoutes, ipv4Read: route4.code, ipv6Read: route6.code });
       throw new Error("the guest is not isolated on the run's internal network; no name is contacted");
     }
-    const whoami = (host: string) => inside(c, "root", `curl -sS --noproxy "*" -m 15 https://${host}/whoami`);
-    const forkWho = whoami(ORIGIN_HOST);
+    const whoami = (host: string, port = "") => inside(c, "root", `curl -sS --noproxy "*" -m 15 https://${host}${port}/whoami`);
+    const forkWho = whoami(ORIGIN_HOST, ORIGIN_PORT === "443" ? "" : `:${ORIGIN_PORT}`);
     const officialWho = whoami(OFFICIAL_HOST);
     const reached = forkWho.code === 0 && forkWho.out.trim() === "fork-origin" && officialWho.code === 0 && officialWho.out.trim() === "official-origin";
     fact(obs, "origins-local-only", isolated && reached, {
@@ -580,6 +658,18 @@ async function execute(o: Run): Promise<Observation[]> {
     const background = inside(c, "worker", "cat /home/worker/background.txt", { HOME: "/home/worker" }).out.trim();
     fact(obs, "service-up", joinedAt && background === "running" && s.active === "active" && s.runs === "package" && s.noSandbox === "no" && Number(s.sandboxed) > 0, {
       reached: reachedCount(), background, ...pick(s),
+    });
+
+    // The sandbox reading above can fail: with the flag put on one more process of the worker the same reading must say
+    // so, while the installed service stays sandboxed, and it must read clean again once that process ends. The flag is
+    // spelled in two parts so the control's own command line never carries it.
+    const control = inside(c, "worker", 'F=--no-; F="${F}sandbox"; nohup bash -c \'exec -a "/opt/infinitary/infinitary $0" sleep 120\' "$F" >/dev/null 2>&1 & echo $!', { HOME: "/home/worker" });
+    const controlPid = control.out.trim();
+    const flagged = sample(c);
+    inside(c, "worker", `kill ${/^\d+$/.test(controlPid) ? controlPid : "0"}`);
+    const cleared = await until(() => sample(c).noSandbox === "no", 20);
+    fact(obs, "sandbox-detector-control", /^\d+$/.test(controlPid) && flagged.noSandbox === "yes" && flagged.runs === "package" && Number(flagged.sandboxed) > 0 && cleared, {
+      flagged: pick(flagged), clearedAfterEnd: cleared,
     });
 
     // Cold start: the container's systemd boots again and nobody logs in. The service must start on its own and
@@ -871,7 +961,6 @@ async function main(argv: string[]): Promise<number> {
   if (command === "build") {
     // Builds each release from a fresh checkout of its approved source into a fresh folder, then records what that
     // build is. The packages in `pkg/` are those this command made and nothing else.
-    requireLocalRootless();
     const approved = JSON.parse(readFileSync(join(work, "approved.json"), "utf8")) as ApprovedPair[];
     const only = f.get("release")?.[0];
     const official = f.get("official")?.[0] === "true";
@@ -879,42 +968,7 @@ async function main(argv: string[]): Promise<number> {
       if (only && String(r.id) !== only) continue;
       const clean = join(work, "clean", r.tree);
       const pair = slotPair(clean, r.tree, approved);
-      const source = pair.source;
-      const out = join(work, "pkg", r.version);
-      // Creating the folder is the claim: it fails if another build or an earlier result holds it.
-      mkdirSync(dirname(out), { recursive: true });
-      mkdirSync(out);
-      const tree = join(work, "builds", `${r.version}-${randomBytes(3).toString("hex")}`);
-      mkdirSync(dirname(tree), { recursive: true });
-      // The build gets a checkout with Git metadata of its own. It reads the shared history through an alternate object
-      // store mounted read-only, so nothing the container runs can write to the repository the checkouts share.
-      const guard = execFileSync("git", ["rev-parse", "--git-common-dir"], { cwd: clean, encoding: "utf8" }).trim();
-      const objects = join(resolve(clean, guard), "objects");
-      // The checkout is disposable, and a build that fails leaves no half-made result for another build to trust.
-      try {
-        execFileSync("git", ["clone", "--quiet", "--shared", "--no-checkout", clean, tree], { stdio: "pipe" });
-        execFileSync("git", ["checkout", "--quiet", "--detach", source], { cwd: tree, stdio: "pipe" });
-        if (!official) writeFileSync(join(tree, "packaging/release-source.json"), overlayOf(tree, source));
-        mkdirSync(join(work, "cache"), { recursive: true });
-        const built = spawnSync(
-          "podman",
-          [
-            "run", "--rm", "--label", "inf4.owner=build", "-e", "CI=1",
-            "-v", `${tree}:/src`, "-v", `${objects}:${objects}:ro`, "-v", `${join(work, "cache")}:/cache`, "-v", `${out}:/out`,
-            "-v", `${join(HERE, "native", "build.sh")}:/build.sh:ro`, "localhost/inf4-build:1", "bash", "/build.sh", r.version,
-          ],
-          { stdio: "inherit" },
-        );
-        if (built.status !== 0) throw new Error(`the build of ${r.version} failed`);
-        const receipt = makeReceipt(tree, out, r.version, pair.upstream, await loadEndings(clean), official);
-        writeFileSync(join(out, BUILD_RECEIPT_FILE), `${JSON.stringify(receipt, null, 2)}\n`);
-        console.log(r.version, receipt.sourceSha);
-      } catch (error) {
-        rmSync(out, { recursive: true, force: true });
-        throw error;
-      } finally {
-        rmSync(tree, { recursive: true, force: true });
-      }
+      console.log(r.version, await buildRelease({ work, tree: clean, version: r.version, pair, origin: official ? null : ORIGIN }));
     }
     return 0;
   }
@@ -923,26 +977,11 @@ async function main(argv: string[]): Promise<number> {
     for (const r of RELEASES) {
       const tree = join(work, "clean", r.tree);
       const pair = slotPair(tree, r.tree, approved);
-      const source = pair.source;
       const dir = join(work, "pkg", r.version);
-      const endings = await loadEndings(tree);
-      // The packages must be those of a build of the approved source and base whose only change is the fork origin.
-      const receipt = JSON.parse(readFileSync(join(dir, BUILD_RECEIPT_FILE), "utf8")) as BuildReceipt;
-      const built = [
-        receipt.version === r.version,
-        receipt.sourceSha === pair.source,
-        receipt.upstreamSha === pair.upstream,
-        receipt.overlaySha256 === createHash("sha256").update(overlayOf(tree, source)).digest("hex"),
-        NATIVE_TARGETS.every((t) => (targetName(t, r.version, endings) as string) in receipt.packages),
-      ];
-      if (built.includes(false)) throw new Error(`${r.version}: the build receipt does not bind these packages to the approved source, base and origin overlay (${built.join(",")})`);
-      const e = buildEvidence(dir, r.version, pair.source, pair.upstream, endings);
-      // The rows written are the ones the build receipt names, whatever the files held when they were checked above.
-      for (const a of e.artifacts) if (receipt.packages[a.name] !== a.sha256) throw new Error(`${r.version}: ${a.name} changed after the build receipt`);
-      const text = `${JSON.stringify(e, null, 2)}\n`;
-      writeFileSync(join(dir, BUILD_EVIDENCE_FILE), text);
-      writeFileSync(join(dir, "build-evidence.sha256"), `${createHash("sha256").update(text).digest("hex")}\n`);
-      console.log(r.version, createHash("sha256").update(text).digest("hex"));
+      // The rehearsal's own pin is read back from beside the file: a disposable run needs no independent copy.
+      const digest = await writeEvidence({ dir, tree, version: r.version, pair, origin: ORIGIN });
+      writeFileSync(join(dir, "build-evidence.sha256"), `${digest}\n`);
+      console.log(r.version, digest);
     }
     return 0;
   }
