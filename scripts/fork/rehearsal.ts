@@ -119,10 +119,10 @@ const supported = (t: Target): boolean =>
 
 /** The private key is read only if it is itself a regular file: a link could lead the signer out of the folder the key is kept in. */
 export function readKeyFile(path: string): string {
-  // Opened without following a final link, then checked and read through the one descriptor: no path lookup separates the check from the read.
+  // Opened without following a final link and without blocking on a pipe, then checked and read through the one descriptor: no path lookup separates the check from the read.
   let fd: number;
   try {
-    fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
+    fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   } catch {
     throw new Error(`${path} is not a regular file: the publisher key is read only from the folder it is kept in`);
   }
