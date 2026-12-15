@@ -30,6 +30,9 @@ describe("a custom connection session's usage", () => {
     const world = vault();
     const line = { context: 131_072, output: 16_384, cacheRetention: "none" as const };
     const pro = "deepseek/deepseek-v4-pro";
+    // A LiteLLM proxy in front of Vertex AI that refuses reasoning_effort for a Gemini model
+    // takes the level in a per-level thinking_config block (docs/custom-api.md, "Request fields").
+    const thinkingLevel = (level: string) => ({ thinking_config: { thinking_level: level } });
     const draft = world.vault.customPrepare({
       ...input(server.baseUrl, "openai-completions"),
       models: [
@@ -43,10 +46,31 @@ describe("a custom connection session's usage", () => {
           providerName: "baseten",
           ...line,
         },
+        {
+          id: "gemini-model",
+          statedReasoning: {
+            thinkingLevelMap: {
+              off: null,
+              minimal: null,
+              low: "low",
+              medium: "medium",
+              high: "high",
+            },
+            compat: { supportsReasoningEffort: false },
+          },
+          requestFields: {
+            samplingParamsByThinkingLevel: {
+              low: thinkingLevel("low"),
+              medium: thinkingLevel("medium"),
+              high: thinkingLevel("high"),
+            },
+          },
+          ...line,
+        },
         { id: "qwen3:4b", ...line },
       ],
     });
-    for (const id of [pro, "qwen3:4b"])
+    for (const id of [pro, "gemini-model", "qwen3:4b"])
       expect((await world.vault.customCheck(draft.draftId ?? "", id)).models).toEqual(
         expect.arrayContaining([expect.objectContaining({ id, checked: true })]),
       );
@@ -83,7 +107,15 @@ describe("a custom connection session's usage", () => {
         session.dispose();
         await session.closed();
       }
-      const sent = server.requests.slice(sentBefore).map(({ body }) => body.reasoning_effort);
+      const sent = server.requests
+        .slice(sentBefore)
+        .map(({ body }) =>
+          Object.fromEntries(
+            ["reasoning_effort", "thinking_config"].flatMap((key) =>
+              body[key] === undefined ? [] : [[key, body[key]]],
+            ),
+          ),
+        );
       const usage = events.flatMap((event) =>
         event.type === "turn_end" && event.usage
           ? [{ effort: event.usage.effort, providerName: event.usage.providerName }]
@@ -94,15 +126,23 @@ describe("a custom connection session's usage", () => {
 
     // The tool call, then the answer after it: two requests, each its own usage.
     expect(await usageOf(pro, "high")).toEqual({
-      sent: ["max", "max"],
+      sent: [{ reasoning_effort: "max" }, { reasoning_effort: "max" }],
       usage: [
         { effort: "max", providerName: "baseten" },
         { effort: "max", providerName: "baseten" },
       ],
     });
+    // The captain's ask for a model that takes its level in its own field: it reports that level.
+    expect(await usageOf("gemini-model", "high")).toEqual({
+      sent: [thinkingLevel("high"), thinkingLevel("high")],
+      usage: [
+        { effort: "high", providerName: "openai" },
+        { effort: "high", providerName: "openai" },
+      ],
+    });
     // A model with no reasoning setting keeps its own level, and names its protocol's provider.
     expect(await usageOf("qwen3:4b", "high")).toEqual({
-      sent: [undefined, undefined],
+      sent: [{}, {}],
       usage: [
         { effort: "default", providerName: "openai" },
         { effort: "default", providerName: "openai" },

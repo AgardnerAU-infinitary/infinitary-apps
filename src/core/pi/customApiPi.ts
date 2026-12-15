@@ -86,10 +86,13 @@ export async function readCustomApiWithPi(
     onPayload: (payload) => {
       const body = enforcePolicy(input, payload);
       // A gateway that takes the level in its own field gets it from the model's
-      // per-level fields (docs/custom-api.md, "Request fields").
-      const levelFields = input.reasoning
-        ? model.samplingParamsByThinkingLevel?.[input.reasoning]
-        : undefined;
+      // per-level fields (docs/custom-api.md, "Request fields"). Pi merges the
+      // chosen level's fields only when it sends that level (`options.reasoning`),
+      // and the off level's otherwise, which may share their keys.
+      const levelFields =
+        input.capabilities?.reasoning && input.reasoning
+          ? model.samplingParamsByThinkingLevel?.[input.reasoning]
+          : undefined;
       sentEffort =
         wireEffort(body) ??
         (levelFields && Object.keys(levelFields).some((key) => body[key] !== undefined)
