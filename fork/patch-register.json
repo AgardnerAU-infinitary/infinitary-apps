@@ -123,7 +123,7 @@
         ]
       },
       "base": "0ed6210d7c1212c3fd4e55a6ff9d82990414d284",
-      "head": "1b6a6a9ae69388d18482a890b2e1f095f6e1838a",
+      "head": "93b0d535892e595858d22a147642012483188fcf",
       "note": "Fork-only: sets packaging/release-identity.json, electron-builder.yml's mac.identity and the installer check's identity to the issued certificate name ONE IDEA LATER PTY LTD (team K4WRNRMX5C), and keeps the official team in acceptedTeamIds. Never offered upstream. Valid on this exact base only: a build on any other base stops as repair-stale.",
       "repair": {
         "upstreamSha": "0ed6210d7c1212c3fd4e55a6ff9d82990414d284",
