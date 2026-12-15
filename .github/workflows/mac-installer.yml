@@ -45,7 +45,7 @@ jobs:
     concurrency:
       group: ${{ format('batch-stop-{0}-{1}-mac-installer-build', github.run_id, github.run_attempt) }}
     env:
-      SIGN_IDENTITY: "Developer ID Application: One Idea Later Pty Ltd (K4WRNRMX5C)"
+      SIGN_IDENTITY: "Developer ID Application: ONE IDEA LATER PTY LTD (K4WRNRMX5C)"
     steps:
       # A refused checkout waits until GitHub takes the job's token again,
       # then runs once more (docs/testing.md, "GitHub refusing a job's token").

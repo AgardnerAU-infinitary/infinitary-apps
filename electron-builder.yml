@@ -192,7 +192,7 @@ mac:
   # builds use electron-builder.dev.yml, which signs with a machine-local
   # self-signed certificate (docs/local-code-signing.md) and never with
   # this one.
-  identity: "One Idea Later Pty Ltd (K4WRNRMX5C)"
+  identity: "ONE IDEA LATER PTY LTD (K4WRNRMX5C)"
   # Signs as electron-builder would, and gives the app bundle a designated
   # requirement naming every team in packaging/release-identity.json, so an
   # installed copy accepts the next team's update (docs/alpha.md, "Moving
