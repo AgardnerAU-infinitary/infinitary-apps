@@ -130,3 +130,25 @@ The rehearsal does not close, and the fork rollout does not start, until all of 
   Only the signature check is a stand-in; real signing with the fork's own team (`packaging/release-identity.json`) is left to the rollout.
 
 
+
+## The real fork release
+
+`scripts/fork/release.ts` builds one real release of an approved source for the fork's own origin.
+Its `build` and `evidence` are the native rehearsal's own `buildRelease` and `writeEvidence` with the release's version and origin, so one build path and one receipt check serve both.
+Before any path is made or container started it applies the rules staging itself applies (`assertStageRequest`: an alpha version, an https origin that is not the official one, a release id that is 1 or rises past the `--previous` last good record, an approved source on its pinned base, a clean checkout that descends from it) and accepts only an `s1` or `s2` checkout.
+`buildRelease` also refuses a checkout whose history lives in another repository (an alternates file), because the build container reads history through one read-only object store: repack such a checkout with `git repack -a -d` and remove the alternates file first.
+
+The order is:
+
+1. `keygen --keys <folder>` makes the publisher key once.
+   Every link in the folder's path is resolved first, and the folder must not be, or sit under, the repository, the work folder or the release folder; `stage` applies the same rule, refuses a folder with no key, and never makes one.
+2. `build`, then `evidence`, which prints the digest of the build-result file and writes it nowhere.
+   The person or job running it keeps that digest.
+3. `stage --evidence-sha256 <digest>` signs and stages the release only if the build-result file still has that digest, so a file replaced after `evidence` cannot vouch for itself.
+4. `verify --chips x64` against the key's fingerprint, and only then is the release published to the origin.
+
+The exact package is rehearsed natively with `INF4_REAL_ORIGIN` set to its origin and `INF4_REAL_PACKAGE_SHA256=deb:<digest>,rpm:<digest>` set to the digests kept from the verified publisher-signed release.
+The guest reaches that name and port on the disposable origin, and the staged releases are 1001 to 1003 with official-origin builds at 1000 and 1005.
+The first install refuses any package whose private install copy differs from the pinned digest, and the install observation records the installed and the pinned digest.
+The rehearsal signs its copies with a disposable key that `stage` makes itself in a folder that is not there yet; it never reuses a key found there, and it never uses the publisher's.
+The run also holds the sandbox reading to a control: a probe process carrying the sandbox flag must be seen by the reading, the installed service must stay sandboxed and the same service, and the reading must be clean again once the probe's own process ends.

@@ -18,8 +18,10 @@ import {
 } from "node:crypto";
 import {
   closeSync,
+  constants,
   copyFileSync,
   existsSync,
+  fstatSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
@@ -90,7 +92,7 @@ const SHA = /^[0-9a-f]{40}$/;
 const SHA256 = /^[0-9a-f]{64}$/;
 const ORIGIN = /^https:\/\/[A-Za-z0-9.-]+(:[0-9]+)?\/$/;
 /** The host of an origin the URL parser accepts, or null: the pattern alone admits hosts such as 1.2.3.256. */
-function hostOf(origin: string): string | null {
+export function hostOf(origin: string): string | null {
   try {
     return ORIGIN.test(origin) ? new URL(origin).host : null;
   } catch {
@@ -114,6 +116,23 @@ export function targetName(t: Target, version: string, endings: Endings): string
 }
 const supported = (t: Target): boolean =>
   targetName(t, "0.0.0-alpha.0", { x64: { deb: "", rpm: "" }, arm64: { deb: "", rpm: "" } }) !== null;
+
+/** The private key is read only if it is itself a regular file: a link could lead the signer out of the folder the key is kept in. */
+export function readKeyFile(path: string): string {
+  // Opened without following a final link and without blocking on a pipe, then checked and read through the one descriptor: no path lookup separates the check from the read.
+  let fd: number;
+  try {
+    fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  } catch {
+    throw new Error(`${path} is not a regular file: the publisher key is read only from the folder it is kept in`);
+  }
+  try {
+    if (!fstatSync(fd).isFile()) throw new Error(`${path} is not a regular file: the publisher key is read only from the folder it is kept in`);
+    return readFileSync(fd, "utf8");
+  } finally {
+    closeSync(fd);
+  }
+}
 
 /** The signed bytes: keys in sorted order, so the same record always signs the same way. */
 export function canonical(value: unknown): string {
@@ -1053,7 +1072,7 @@ async function main(argv: string[]): Promise<number> {
         artifacts,
         evidencePath: f.get("build-evidence"),
         endings,
-        privateKeyPem: readFileSync(join(f.need("key-dir"), "release-key.pem"), "utf8"),
+        privateKeyPem: readKeyFile(join(f.need("key-dir"), "release-key.pem")),
       });
       console.log(JSON.stringify({ dir, releaseId: signed.record.releaseId, version, digest: recordDigest(signed.record) }));
       return 0;

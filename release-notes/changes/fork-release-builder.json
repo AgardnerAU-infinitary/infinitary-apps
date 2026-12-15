@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-release-builder",
+      "reason": "Fork-only tooling that builds and stages a signed x64 release for the fork's own origin; it ships in no app build and changes nothing a person sees."
+    }
+  ]
+}
