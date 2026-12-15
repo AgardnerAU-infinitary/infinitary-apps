@@ -1091,6 +1091,15 @@ describe("the register", () => {
     }
   });
 
+  it("pins the Mac team patch to a fork branch and its exact upstream base, so a clean checkout fetches it and another base stops", () => {
+    const mac = real.patches.find((p) => p.id === "fork-mac-developer-id-team");
+    expect(mac?.repair).toEqual({
+      upstreamSha: mac?.base,
+      from: mac?.base,
+      branch: "fleet/mac-fork-team-identity-on-0ed6210d",
+    });
+  });
+
   it("builds a blocked patch again once its owner restores it", () => {
     const w = world();
     const blocked: Register = { version: 1, patches: [w.a, { ...w.b, status: "blocked" }] };

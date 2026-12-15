@@ -127,7 +127,7 @@ The rehearsal does not close, and the fork rollout does not start, until all of 
   A signing or privileged step needs the person's separate approval.
 - Mixed-version results: an older window and worker connected to a newer home in isolated profiles, with the offered update, the reconnection or the documented refusal recorded.
 - Mac install results: the checked universal archive installed on a disposable Mac target (a scratch install location and launchd domain, never the person's own app, keychain or sign-in), then restarted, with the installed launchd worker and the window verified, and the update to the next release.
-  Only the signature check is a stand-in; real signing with the fork's own team (`packaging/release-identity.json`) is left to the rollout.
+  The archive is the real signed one (below); only the update feed's trust on the disposable Mac is arranged for the check.
 
 
 
@@ -152,3 +152,23 @@ The guest reaches that name and port on the disposable origin, and the staged re
 The first install refuses any package whose private install copy differs from the pinned digest, and the install observation records the installed and the pinned digest.
 The rehearsal signs its copies with a disposable key that `stage` makes itself in a folder that is not there yet; it never reuses a key found there, and it never uses the publisher's.
 The run also holds the sandbox reading to a control: a probe process carrying the sandbox flag must be seen by the reading, the installed service must stay sandboxed and the same service, and the reading must be clean again once the probe's own process ends.
+
+
+## The fork's Mac release
+
+`scripts/fork/mac.ts build` makes the Mac universal archive `Infinitary-<version>-universal.zip` of an approved source with the fork's Developer ID team.
+The source is release 1's source plus the register's fork-only patch `fork-mac-developer-id-team` (`fork/patch-register.json`), which sets `packaging/release-identity.json`, `electron-builder.yml` and the installer workflow to the team's certificate.
+The patch is a fork-only repair pinned to its exact upstream base and fetched from its fork branch, so a clean checkout retrieves it and a build on another base stops as `repair-stale`.
+Its identity is the certificate's own name, `ONE IDEA LATER PTY LTD (K4WRNRMX5C)`: Apple issued it in capitals and `scripts/verify-app.sh` compares the signer byte for byte.
+The patch keeps `COMPANY_` as the team's secrets prefix in `scripts/release-signing-team.ts` only because the upstream workflow tests read the identity file's team there; the fork has no hosted release job and holds none of those secrets, and the fork signs only through this script.
+
+The command writes the same origin overlay a Linux build writes (`packaging/release-source.json`, `downloadBase`), so the app's update feed is the fork origin and no provider override is used.
+It takes the signing material only as environment values from `infinitary-secrets-axi inject`, imports the certificate and Apple's Developer ID intermediate into a scratch keychain inside a scratch folder, and names that keychain on every signing call.
+It never reads or changes the person's keychains or the keychain search list, and deletes the scratch keychain when it ends.
+Then it signs a throwaway executable, builds the tailscale helper and the app, runs the repo's own `verify-app.sh --signed`, `check-app-launch.sh` and `check-helper.sh` gates (the last two under throwaway homes), notarizes through the app's `scripts/notarize.ts`, runs the Gatekeeper gate and zips the stapled app, which keeps its direct-install receipt, beside a `.sha256` line.
+Each step's output goes to `<out>.log`, because a program the secrets tool runs shows none.
+
+The first install of a fork copy on a Mac is manual: copies installed from the official build accept only the official teams in their code requirement, so they do not take the fork's archive.
+A fork copy accepts both the official team and the fork's team (`acceptedTeamIds`), which lets a person go back to an official copy by hand.
+Later updates come from the compiled fork origin's `feeds/` files, written for the fork's Mac archives; the feed writer is the project's own release feed code.
+Mac scenarios run on ag-mini-m6 with a scratch install location and launchd domain.
