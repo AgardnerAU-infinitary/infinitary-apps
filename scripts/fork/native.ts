@@ -836,7 +836,7 @@ async function execute(o: Run): Promise<Observation[]> {
     publish(2);
     const took2 = update(2);
     const afterUpdate = sample(c);
-    fact(obs, "update-to-second", took2.code === 0 && /installed=0\.8\.18-alpha\.902/.test(took2.out) && isInstalled(2, afterUpdate), {
+    fact(obs, "update-to-second", took2.code === 0 && took2.out.includes(`installed=${RELEASES[1]?.version}`) && isInstalled(2, afterUpdate), {
       gate: true, exit: took2.code, said: took2.out.trim().split("\n").slice(-2), package: afterUpdate.package, link: afterUpdate.link,
     });
     fact(obs, "command-after-update", commandLinked(afterUpdate, 2), { package: afterUpdate.package, link: afterUpdate.link || "(none)" });
