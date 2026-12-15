@@ -592,8 +592,8 @@ it("signs the installer test copies with its own environment's credentials", () 
   const team = SIGNING_TEAMS.Y44V95NP6K;
   // The refusal of a hand-signed source runs before any step restores the signing material.
   const steps = installer.jobs.build.steps;
-  const refusal = steps.findIndex(
-    (step) => step.run === "node scripts/release-signing-team.ts installer",
+  const refusal = steps.findIndex((step) =>
+    step.name?.startsWith("Refuse a source whose team has no hosted signing material"),
   );
   const restore = steps.findIndex(
     (step) => step.run === "node scripts/installer-signing.mjs restore",
@@ -613,23 +613,30 @@ it("signs the installer test copies with its own environment's credentials", () 
   }
 });
 
-it("stops the hosted installer's source check for a team that signs only by hand and passes an official team", () => {
+it("stops the hosted installer's source check for a team that signs only by hand and passes every hosted team, older sources included", () => {
+  const installer = loadYamlFile(".github/workflows/mac-installer.yml") as {
+    jobs: { build: { steps: { name?: string; run?: string }[] } };
+  };
+  const step = installer.jobs.build.steps.find((s) =>
+    s.name?.startsWith("Refuse a source whose team has no hosted signing material"),
+  );
   const dir = mkdtempSync(join(tmpdir(), "installer-team-"));
   try {
     mkdirSync(join(dir, "packaging"));
-    const check = (teamId: string) => {
-      writeFileSync(join(dir, "packaging/release-identity.json"), JSON.stringify({ teamId }));
-      return spawnSync(
-        "node",
-        [join(process.cwd(), "scripts/release-signing-team.ts"), "installer"],
-        { cwd: dir, encoding: "utf8" },
-      );
+    // The step is the workflow's own text, run in the source's folder with no script of that source.
+    const check = (identity: object) => {
+      writeFileSync(join(dir, "packaging/release-identity.json"), JSON.stringify(identity));
+      return spawnSync("bash", ["-c", step?.run ?? "exit 99"], { cwd: dir, encoding: "utf8" });
     };
     const [local] = Object.keys(LOCAL_SIGNING_TEAMS);
-    const refused = check(local ?? "");
+    const refused = check({ teamId: local });
     expect(refused.status).toBe(1);
     expect(refused.stderr).toContain("signs only by hand");
-    expect(check("Y44V95NP6K").status).toBe(0);
+    for (const team of Object.keys(SIGNING_TEAMS)) expect(check({ teamId: team }).status).toBe(0);
+    // An older official source names one team and no accepted list.
+    expect(check({ teamId: "Y44V95NP6K", bundleId: "com.getinfinitary.infinitary" }).status).toBe(
+      0,
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
