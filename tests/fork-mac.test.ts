@@ -2,12 +2,27 @@
 // stays out of ordinary candidates (INF-25 review: shared keychain list, unbound source, ordinary builds blocked).
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadRegister } from "../scripts/fork/candidate.ts";
-import { checkPair, checkSource, releaseBuildPin, requireGuest } from "../scripts/fork/mac.ts";
+import {
+  checkPair,
+  checkSource,
+  releaseBuildPin,
+  requireGuest,
+  restoreApp,
+} from "../scripts/fork/mac.ts";
 
 describe("the fork's Mac build", () => {
   it("accepts only a virtual Mac whose keychain list holds just its own login keychain, and reads no keychain on a physical one", () => {
@@ -163,9 +178,23 @@ describe("the fork's Mac build", () => {
       const bytes = Buffer.from("fork mac archive fixture");
       const zip = join(dir, "Infinitary-0.8.18-alpha.1001-universal.zip");
       writeFileSync(zip, bytes);
-      const root = join(__dirname, "..");
+      const real = join(__dirname, "..");
+      // A work copy as the build makes it: the update code with the fork origin written into the compiled release source.
+      const root = join(dir, "work");
+      mkdirSync(join(root, "scripts"), { recursive: true });
+      mkdirSync(join(root, "src/core"), { recursive: true });
+      cpSync(join(real, "scripts/moduleRunner.ts"), join(root, "scripts/moduleRunner.ts"));
+      cpSync(join(real, "src/core/update"), join(root, "src/core/update"), { recursive: true });
+      cpSync(join(real, "src/shared"), join(root, "src/shared"), { recursive: true });
+      cpSync(join(real, "packaging"), join(root, "packaging"), { recursive: true });
+      symlinkSync(join(real, "node_modules"), join(root, "node_modules"));
+      const source = JSON.parse(readFileSync(join(root, "packaging/release-source.json"), "utf8"));
+      writeFileSync(
+        join(root, "packaging/release-source.json"),
+        JSON.stringify({ ...source, downloadBase: "https://nuc.tail90f56f.ts.net:10000/" }),
+      );
       const feed = (version: string, out: string) =>
-        spawnSync("node", [join(root, "scripts/fork/mac-feed.ts"), root, zip, version, out], {
+        spawnSync("node", [join(real, "scripts/fork/mac-feed.ts"), root, zip, version, out], {
           encoding: "utf8",
         });
       const ok = feed("0.8.18-alpha.1001", join(dir, "feeds"));
@@ -174,8 +203,8 @@ describe("the fork's Mac build", () => {
       expect(staged.version).toBe("0.8.18-alpha.1001");
       expect(staged.files[0].sha512).toBe(createHash("sha512").update(bytes).digest("base64"));
       expect(staged.files[0].size).toBe(bytes.length);
-      expect(staged.files[0].url.endsWith("/Infinitary-0.8.18-alpha.1001-universal.zip")).toBe(
-        true,
+      expect(staged.files[0].url).toBe(
+        "https://nuc.tail90f56f.ts.net:10000/releases/v0.8.18-alpha.1001/Infinitary-0.8.18-alpha.1001-universal.zip",
       );
       expect(staged.path).toBe(staged.files[0].url);
       const bad = feed("not-a-version", join(dir, "other"));
@@ -212,5 +241,72 @@ describe("the fork's Mac build", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("hands a clean source's notarizer to xcrun with the key arguments and nothing else, using a stand-in that cannot reach Apple", () => {
+    const dir = mkdtempSync(join(tmpdir(), "fork-mac-clean-"));
+    try {
+      const real = join(__dirname, "..");
+      // A checkout with no installed dependencies: only the shared notarizer module is present.
+      const source = join(dir, "source");
+      mkdirSync(join(source, "scripts"), { recursive: true });
+      cpSync(join(real, "scripts/notarize.ts"), join(source, "scripts/notarize.ts"));
+      const log = join(dir, "xcrun.log");
+      const xcrun = join(dir, "xcrun");
+      writeFileSync(
+        xcrun,
+        `#!/bin/sh\necho "$@" >> "${log}"\nenv | grep -c '^APPLE_' >> "${log}"\nexit 1\n`,
+        { mode: 0o755 },
+      );
+      const zip = join(dir, "a.zip");
+      const key = join(dir, "key.p8");
+      writeFileSync(zip, "x");
+      writeFileSync(key, "k");
+      const r = spawnSync(
+        "node",
+        [join(real, "scripts/fork/mac-notarize.ts"), source, zip, dir, join(dir, "j.json"), xcrun],
+        {
+          encoding: "utf8",
+          env: {
+            PATH: process.env.PATH ?? "",
+            APPLE_API_KEY: key,
+            APPLE_API_KEY_ID: "kid",
+            APPLE_API_ISSUER: "iss",
+          },
+        },
+      );
+      expect(r.status).not.toBe(0);
+      const calls = readFileSync(log, "utf8").trim().split("\n");
+      expect(calls[0]).toContain("notarytool submit");
+      expect(calls[0]).toContain(`--key ${key} --key-id kid --issuer iss`);
+      expect(calls[1]).toBe("0");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("leaves an existing app untouched and asks Apple for nothing when the saved submission archive is not the submitted bytes", () => {
+    const dir = mkdtempSync(join(tmpdir(), "fork-mac-restore-"));
+    try {
+      const app = join(dir, "Infinitary.app");
+      mkdirSync(app);
+      writeFileSync(join(app, "marker"), "kept");
+      const zip = join(dir, "notarize.zip");
+      writeFileSync(zip, "tampered");
+      writeFileSync(`${zip}.sha256`, `${createHash("sha256").update("submitted").digest("hex")}\n`);
+      expect(() => restoreApp(zip, app)).toThrow(/not the one that was submitted/);
+      expect(readFileSync(join(app, "marker"), "utf8")).toBe("kept");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("refuses a preflight that holds credentials, so the check the injection waits for is credential-free", () => {
+    const r = spawnSync("node", [join(__dirname, "../scripts/fork/mac.ts"), "preflight"], {
+      encoding: "utf8",
+      env: { PATH: process.env.PATH ?? "", FORK_P12_B64: "x" },
+    });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/without credentials/);
   });
 });

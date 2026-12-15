@@ -9,8 +9,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const [source, upload, target, journal] = process.argv.slice(2);
-if (!source || !upload || !target || !journal) throw new Error("usage: mac-notarize.ts <source checkout> <upload.zip> <app> <journal>");
+const [source, upload, target, journal, xcrun = "/usr/bin/xcrun"] = process.argv.slice(2);
+if (!source || !upload || !target || !journal) throw new Error("usage: mac-notarize.ts <source checkout> <upload.zip> <app> <journal> [xcrun]");
 const [key, keyId, issuer] = [process.env.APPLE_API_KEY, process.env.APPLE_API_KEY_ID, process.env.APPLE_API_ISSUER];
 if (!key || !keyId || !issuer) throw new Error("the notary key, key ID and issuer are required");
 for (const path of [source, upload, target, key]) if (!existsSync(path)) throw new Error(`${path} is missing`);
@@ -23,6 +23,7 @@ await notarizeArtifact(
   { upload, target, journal },
   {
     run: notarizationRunner(env),
+    xcrun,
     auth: ["--key", key, "--key-id", keyId, "--issuer", issuer],
     now: Date.now,
     pause: (ms: number) => new Promise((resolve) => setTimeout(resolve, ms)),

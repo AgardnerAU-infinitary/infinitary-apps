@@ -162,6 +162,8 @@ The entry is a fork-only repair pinned to its exact upstream base and fetched fr
 The patch sets `packaging/release-identity.json`, `electron-builder.yml` and the installer workflow to the certificate's own name, `ONE IDEA LATER PTY LTD (K4WRNRMX5C)`: Apple issued it in capitals and `scripts/verify-app.sh` compares the signer byte for byte.
 It keeps `COMPANY_` as the team's secrets prefix in `scripts/release-signing-team.ts` only because the upstream workflow tests read the identity file's team there; the fork has no hosted release job and holds none of those secrets, and the fork signs only through this script.
 
+`mac.ts preflight` runs these checks with the same flags and no credentials in its environment, and refuses to run if any are present; the injection of the signing material waits for it to pass on the guest, and `build` runs the same checks again before it reads any signing input.
+In a fresh guest, which has no task launcher, the build runs its commands directly; the host reserves the guest's whole workload.
 Before it reads any signing input the command checks that:
 
 - the kernel reports a virtual Mac (`kern.hv_vmm_present`) and the account's keychain search list holds only its own empty login keychain, because creating and deleting a keychain changes that list, which a scratch `HOME` does not move; a physical Mac or a guest with personal keychains is refused, and a scratch keychain still on the list after its deletion fails the build;
@@ -179,8 +181,9 @@ Each step's output goes to `build.log` in the output folder, because a program t
 The first install of a fork copy on a Mac is manual: copies installed from the official build accept only the official teams in their code requirement, so they do not take the fork's archive.
 A fork copy accepts both the official team and the fork's team (`acceptedTeamIds`).
 The command stages the Mac channel feed (`feeds/alpha-mac.yml`) beside the archive, from the build copy's own update code, so its download address is the one compiled into the app, and refuses a feed that does not describe the final archive.
-It does not write the exact-version manifest: the project's manifest reader requires a disk image that the fork's Mac release does not make, and the official publication checks stay as strict as they are.
-Until the manifest question is settled, a window update on a Mac is served by the channel feed alone and the update proof stays open.
+The staged channel feed is the fork's normal update path: the ordinary Alpha window reads `feeds/alpha-mac.yml` from its compiled origin.
+It does not write the exact-version manifest, and following a remote home's exact version is out of scope: the manifest reader requires a disk image that the fork's Mac release does not make, and the official publication checks stay as strict as they are.
+The update proof places the release ZIP at its fork URL and checks it is served before the channel feed advances, and it leaves the Linux files untouched.
 
 The three Mac scenarios (first install, worker and window, window update) run in a disposable Mac guest with a scratch install location and launchd domain, against the compiled fork origin with no provider bypass and a signer the guest does not already trust; the installed app must refuse an archive signed by a different signer.
 None of the three runs on AG MBP.
