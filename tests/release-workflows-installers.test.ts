@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { SIGNED_BUILD_STEP } from "../scripts/installer-reuse";
-import { SIGNING_TEAMS } from "../scripts/release-signing-team.ts";
+import { LOCAL_SIGNING_TEAMS, SIGNING_TEAMS } from "../scripts/release-signing-team.ts";
 import { releaseSource } from "../src/core/update/releaseSource";
 import {
   loadYamlFile,
@@ -583,11 +583,12 @@ it("signs the installer test copies with its own environment's credentials", () 
       [...value.matchAll(/secrets\.(\w+)/g)].map((m) => m[1]),
     ),
   );
-  const team =
-    SIGNING_TEAMS[
-      (JSON.parse(readFileSync("packaging/release-identity.json", "utf8")) as { teamId: string })
-        .teamId
-    ];
+  // The hosted installer test signs with the official team's material, never with a team that signs only by hand.
+  const fileTeam = (
+    JSON.parse(readFileSync("packaging/release-identity.json", "utf8")) as { teamId: string }
+  ).teamId;
+  expect(fileTeam in LOCAL_SIGNING_TEAMS && fileTeam in SIGNING_TEAMS).toBe(false);
+  const team = SIGNING_TEAMS.Y44V95NP6K;
   expect(read).toContain(`${team?.secrets}MAC_DEVELOPER_ID_CERT_P12`);
   expect(installer.jobs.build.env.SIGN_IDENTITY).toBe(team?.identity);
   for (const caller of ["release.yml", "verify.yml"]) {

@@ -22,14 +22,15 @@ export const SIGNING_TEAMS: Readonly<Record<string, { identity: string; secrets:
     identity: "Developer ID Application: Infinitary Labs, Inc. (Y44V95NP6K)",
     secrets: "COMPANY_",
   },
-  // The fork signs by hand from a scratch keychain (scripts/fork/mac.ts) and keeps no hosted release secrets: the COMPANY_
-  // prefix only keeps the upstream workflow tests, which read the identity file's team in SIGNING_TEAMS, true. No hosted job
-  // of the fork holds those secrets, so nothing here lets the fork sign with the official team's material. The identity is the
-  // certificate's own name, which Apple issued in capitals and verify-app.sh compares exactly.
-  K4WRNRMX5C: {
-    identity: "Developer ID Application: ONE IDEA LATER PTY LTD (K4WRNRMX5C)",
-    secrets: "COMPANY_",
-  },
+};
+
+/**
+ * Teams that sign only by hand, from a scratch keychain (the fork's scripts/fork/mac.ts). They keep no hosted release
+ * secrets, so signingTeam refuses them and no workflow can resolve official credentials for them. The identity is the
+ * certificate's own name, which Apple issued in capitals and verify-app.sh compares exactly.
+ */
+export const LOCAL_SIGNING_TEAMS: Readonly<Record<string, { identity: string }>> = {
+  K4WRNRMX5C: { identity: "Developer ID Application: ONE IDEA LATER PTY LTD (K4WRNRMX5C)" },
 };
 
 export type ReleaseIdentity = { teamId: string; acceptedTeamIds?: string[] };
@@ -69,6 +70,9 @@ export function signingTeam(
 ): SigningTeam {
   const team = source.teamId;
   const known = SIGNING_TEAMS[team];
+  if (team in LOCAL_SIGNING_TEAMS) {
+    throw new Error(`Team ${team} signs only by hand on a Mac, and the hosted release keeps no signing material for it.`);
+  }
   if (!known) {
     throw new Error(`The source is signed by team ${team}, and the workflow keeps no signing material for it.`);
   }
