@@ -459,7 +459,6 @@ describe("a staged fork release", () => {
 });
 
 describe("the publisher key file", () => {
-  // Reviewer finding on release 1: the signer must read the key from the folder it is kept in, never through a link.
   it("is read when it is a regular file and refused when it is a link to a file elsewhere", () => {
     const kept = join(root, "kept");
     const elsewhere = join(root, "elsewhere.pem");

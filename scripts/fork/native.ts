@@ -1004,39 +1004,42 @@ async function main(argv: string[]): Promise<number> {
   if (command === "stage") {
     const approved = JSON.parse(readFileSync(join(work, "approved.json"), "utf8")) as ApprovedPair[];
     const keys = join(work, "keys");
-    // A rehearsal signs with a key of its own that this command makes; it never reuses a key found in the folder.
-    if (existsSync(keys)) throw new Error(`${keys} exists: a rehearsal makes its own disposable key, in a folder that is not there yet`);
-    const made = execFileSync("node", [REHEARSAL, "keygen", "--dir", keys], { encoding: "utf8" });
-    writeFileSync(join(keys, "fingerprint.json"), made);
-    const approvedArg = approved.map((p) => `${p.source}:${p.upstream}`).join(",");
     const out = join(work, "staged");
-    // The key folder and the output folder of this attempt are this attempt's alone: a failure removes both, so a corrected retry starts clean.
-    if (existsSync(out)) throw new Error(`${out} exists: a rehearsal stages into a folder that is not there yet`);
-    const dropAttempt = (): void => {
-      rmSync(keys, { recursive: true, force: true });
-      rmSync(out, { recursive: true, force: true });
+    // This attempt claims its two folders exclusively, before anything is written; any failure removes only what it claimed,
+    // so a corrected retry starts clean and a folder that was already there is never touched.
+    const claimed: string[] = [];
+    const claim = (dir: string): void => {
+      mkdirSync(dir);
+      claimed.push(dir);
     };
-    for (const r of RELEASES) {
-      const tree = join(work, "clean", r.tree);
-      const pair = slotPair(tree, r.tree, approved);
-      const source = pair.source;
-      const dir = join(work, "pkg", r.version);
-      const endings = await loadEndings(tree);
-      const args = [
-        REHEARSAL, "stage", "--tree", tree, "--source", source, "--upstream", pair.upstream, "--approved", approvedArg,
-        "--version", r.version, "--release-id", String(r.id), "--base", ORIGIN, "--key-dir", keys, "--out", out,
-        "--build-evidence", join(dir, BUILD_EVIDENCE_FILE),
-        "--build-evidence-sha256", readFileSync(join(dir, "build-evidence.sha256"), "utf8").trim(),
-      ];
-      for (const t of NATIVE_TARGETS) args.push("--artifact", `${t.platform}:${t.arch}:${t.kind}:${join(dir, targetName(t, r.version, endings) as string)}`);
-      if (r.id >= 2) args.push("--previous", join(out, "releases", `v${RELEASES[0].version}`, "release.json"));
-      if (r.id === 3) args.push("--installed", join(out, "releases", `v${RELEASES[1].version}`, "release.json"));
-      const done = spawnSync("node", args, { encoding: "utf8" });
-      console.log(r.version, done.status, (done.stdout + done.stderr).trim().slice(-300));
-      if (done.status !== 0) {
-        dropAttempt();
-        return 1;
+    try {
+      claim(keys);
+      claim(out);
+      const made = execFileSync("node", [REHEARSAL, "keygen", "--dir", keys], { encoding: "utf8" });
+      writeFileSync(join(keys, "fingerprint.json"), made);
+      const approvedArg = approved.map((p) => `${p.source}:${p.upstream}`).join(",");
+      for (const r of RELEASES) {
+        const tree = join(work, "clean", r.tree);
+        const pair = slotPair(tree, r.tree, approved);
+        const source = pair.source;
+        const dir = join(work, "pkg", r.version);
+        const endings = await loadEndings(tree);
+        const args = [
+          REHEARSAL, "stage", "--tree", tree, "--source", source, "--upstream", pair.upstream, "--approved", approvedArg,
+          "--version", r.version, "--release-id", String(r.id), "--base", ORIGIN, "--key-dir", keys, "--out", out,
+          "--build-evidence", join(dir, BUILD_EVIDENCE_FILE),
+          "--build-evidence-sha256", readFileSync(join(dir, "build-evidence.sha256"), "utf8").trim(),
+        ];
+        for (const t of NATIVE_TARGETS) args.push("--artifact", `${t.platform}:${t.arch}:${t.kind}:${join(dir, targetName(t, r.version, endings) as string)}`);
+        if (r.id >= 2) args.push("--previous", join(out, "releases", `v${RELEASES[0].version}`, "release.json"));
+        if (r.id === 3) args.push("--installed", join(out, "releases", `v${RELEASES[1].version}`, "release.json"));
+        const done = spawnSync("node", args, { encoding: "utf8" });
+        console.log(r.version, done.status, (done.stdout + done.stderr).trim().slice(-300));
+        if (done.status !== 0) throw new Error(`staging ${r.version} failed`);
       }
+    } catch (error) {
+      for (const dir of claimed) rmSync(dir, { recursive: true, force: true });
+      throw error;
     }
     return 0;
   }

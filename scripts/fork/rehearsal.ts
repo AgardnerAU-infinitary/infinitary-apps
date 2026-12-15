@@ -18,8 +18,10 @@ import {
 } from "node:crypto";
 import {
   closeSync,
+  constants,
   copyFileSync,
   existsSync,
+  fstatSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
@@ -117,8 +119,19 @@ const supported = (t: Target): boolean =>
 
 /** The private key is read only if it is itself a regular file: a link could lead the signer out of the folder the key is kept in. */
 export function readKeyFile(path: string): string {
-  if (!lstatSync(path).isFile()) throw new Error(`${path} is not a regular file: the publisher key is read only from the folder it is kept in`);
-  return readFileSync(path, "utf8");
+  // Opened without following a final link, then checked and read through the one descriptor: no path lookup separates the check from the read.
+  let fd: number;
+  try {
+    fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
+  } catch {
+    throw new Error(`${path} is not a regular file: the publisher key is read only from the folder it is kept in`);
+  }
+  try {
+    if (!fstatSync(fd).isFile()) throw new Error(`${path} is not a regular file: the publisher key is read only from the folder it is kept in`);
+    return readFileSync(fd, "utf8");
+  } finally {
+    closeSync(fd);
+  }
 }
 
 /** The signed bytes: keys in sorted order, so the same record always signs the same way. */
