@@ -22,9 +22,12 @@ export const SIGNING_TEAMS: Readonly<Record<string, { identity: string; secrets:
     identity: "Developer ID Application: Infinitary Labs, Inc. (Y44V95NP6K)",
     secrets: "COMPANY_",
   },
-  // The fork signs by hand from a scratch keychain; this prefix only keeps the upstream workflow tests that read the identity file true.
+  // The fork signs by hand from a scratch keychain (scripts/fork/mac.ts) and keeps no hosted release secrets: the COMPANY_
+  // prefix only keeps the upstream workflow tests, which read the identity file's team in SIGNING_TEAMS, true. No hosted job
+  // of the fork holds those secrets, so nothing here lets the fork sign with the official team's material. The identity is the
+  // certificate's own name, which Apple issued in capitals and verify-app.sh compares exactly.
   K4WRNRMX5C: {
-    identity: "Developer ID Application: One Idea Later Pty Ltd (K4WRNRMX5C)",
+    identity: "Developer ID Application: ONE IDEA LATER PTY LTD (K4WRNRMX5C)",
     secrets: "COMPANY_",
   },
 };
