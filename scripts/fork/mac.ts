@@ -48,19 +48,29 @@ const cleanEnv = (extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv => {
  * holds only its own empty login keychain. The first alone proves virtualization, not that the guest is a fresh one.
  */
 export function requireGuest(
-  read: () => { vm: { status: number | null; stdout: string }; list: string; identities: string } = () => ({
+  read: () => { vm: { status: number | null; stdout: string }; list?: Listing; identities?: Listing } = () => ({
     vm: spawnSync("/usr/sbin/sysctl", ["-n", "kern.hv_vmm_present"], { encoding: "utf8", timeout: 10_000, env: cleanEnv() }),
-    list: spawnSync("/usr/bin/security", ["list-keychains", "-d", "user"], { encoding: "utf8", env: cleanEnv() }).stdout,
-    identities: spawnSync("/usr/bin/security", ["find-identity", "-p", "codesigning"], { encoding: "utf8", env: cleanEnv() }).stdout,
   }),
-): void {
+  readKeychains: () => { list: Listing; identities: Listing } = () => ({
+    list: spawnSync("/usr/bin/security", ["list-keychains", "-d", "user"], { encoding: "utf8", env: cleanEnv() }),
+    identities: spawnSync("/usr/bin/security", ["find-identity", "-p", "codesigning"], { encoding: "utf8", env: cleanEnv() }),
+  }),
+): string {
   const r = read();
+  // The guest is established before any keychain is read: on a physical Mac the account's own keychains are not looked at.
   if (r.vm.status !== 0 || r.vm.stdout.trim() !== "1")
     throw new Error("signing needs a disposable Mac guest: a keychain change here would reach this account's real keychain search list");
-  const listed = r.list.split("\n").map((l) => l.trim().replace(/^"|"$/g, "")).filter(Boolean);
-  if (listed.some((l) => !/\/Library\/Keychains\/login\.keychain-db$/.test(l)) || !/^\s*0 identities found/m.test(r.identities))
-    throw new Error("the guest holds personal keychains or identities; signing needs a fresh disposable guest");
+  const { list, identities } = r.list && r.identities ? { list: r.list, identities: r.identities } : readKeychains();
+  const login = join(process.env.HOME ?? "", "Library/Keychains/login.keychain-db");
+  const listed = (list.stdout ?? "").split("\n").map((l) => l.trim().replace(/^"|"$/g, "")).filter(Boolean);
+  if (
+    list.status !== 0 || identities.status !== 0 || listed.length > 1 || listed.some((l) => l !== login) ||
+    !/^\s*0 identities found/m.test(identities.stdout ?? "")
+  )
+    throw new Error("the guest holds personal keychains or identities, or they could not be read; signing needs a fresh disposable guest");
+  return (list.stdout ?? "").trim();
 }
+type Listing = { status: number | null; stdout?: string };
 
 /** `security -i` reads its command from standard input, so a password never sits on a command line. */
 const security = (command: string): void => {
@@ -109,6 +119,17 @@ export function checkSource(src: string, pin: ReleaseBuildPin): void {
     if (git(src, "rev-parse", `${pin.head}:${file}`) !== blob) throw new Error(`${file} is not the registered patch's copy`);
 }
 
+/**
+ * The registered patch head (on upstream) and the build head (on release 1) carry the same four files byte for byte, and the build
+ * head descends from release 1: the one relationship that makes the built copy the approved patch.
+ */
+export function checkPair(repo: string, registeredHead: string, pin: ReleaseBuildPin): void {
+  if (spawnSync("git", ["merge-base", "--is-ancestor", pin.base, pin.head], { cwd: repo, env: cleanEnv() }).status !== 0)
+    throw new Error(`${pin.head} does not descend from release 1's source ${pin.base}`);
+  for (const [file, blob] of Object.entries(pin.files))
+    if (git(repo, "rev-parse", `${registeredHead}:${file}`) !== blob) throw new Error(`${file} differs between the registered patch and the build head`);
+}
+
 async function build(f: Map<string, string>): Promise<void> {
   const need = (name: string): string => {
     const v = f.get(name);
@@ -123,7 +144,10 @@ async function build(f: Map<string, string>): Promise<void> {
   if (need("origin") !== FORK_ORIGIN) throw new Error(`--origin is the fork's origin ${FORK_ORIGIN}`);
   if (!/^\d+\.\d+\.\d+-alpha\.\d+$/.test(version)) throw new Error("--version is an alpha version such as 0.8.18-alpha.1001");
   checkSource(src, pin);
-  requireGuest();
+  const registered = (JSON.parse(readFileSync(join(HERE, "../../fork/mac-patch.json"), "utf8")) as { patches: { head: string }[] }).patches[0]?.head;
+  // The registered head is on upstream and may not be in this checkout; when it is, it must carry the same files.
+  if (registered && spawnSync("git", ["cat-file", "-e", `${registered}^{commit}`], { cwd: src, env: cleanEnv() }).status === 0) checkPair(src, registered, pin);
+  const originalList = requireGuest();
   const bundleVersion = version.split("-")[0] as string;
   const work = join(out, "source");
   const journal = join(out, "notarization.json");
@@ -190,24 +214,32 @@ async function build(f: Map<string, string>): Promise<void> {
     const key = join(scratch, "notarization.p8");
     writeFileSync(key, required("FORK_NOTARY_P8"), { mode: 0o600 });
     // Only the notarizer gets the key; the same journal and zip resume an interrupted submission and never upload twice.
-    run("node", [join(HERE, "mac-notarize.ts"), work, submit, app, journal], work, cleanEnv({
+    // The archive that was submitted must be the app that gets stapled and shipped.
+    const sent = join(scratch, "submitted");
+    run("/usr/bin/ditto", ["-x", "-k", submit, sent], work, cleanEnv());
+    run("/usr/bin/diff", ["-rq", join(sent, "Infinitary.app"), app], work, cleanEnv());
+    run("node", [join(HERE, "mac-notarize.ts"), src, submit, app, journal], work, cleanEnv({
       APPLE_API_KEY: key, APPLE_API_KEY_ID: required("FORK_NOTARY_KEY_ID"), APPLE_API_ISSUER: required("FORK_NOTARY_ISSUER"),
     }));
     run("scripts/verify-app.sh", [app, "--signed", "--gatekeeper"], work, cleanEnv());
     const zip = join(out, `Infinitary-${version}-universal.zip`);
     run("/usr/bin/ditto", ["-c", "-k", "--sequesterRsrc", "--keepParent", app, zip], work, cleanEnv());
+    run("node", [join(HERE, "mac-feed.ts"), work, zip, version, join(out, "feeds")], work, cleanEnv());
     const sha = createHash("sha256").update(readFileSync(zip)).digest("hex");
     writeFileSync(`${zip}.sha256`, `${sha}  ${zip.slice(zip.lastIndexOf("/") + 1)}\n`);
     rmSync(submit, { force: true });
     appendFileSync(logFile, `${JSON.stringify({ zip, sha256: sha, version, origin: FORK_ORIGIN, source: pin.head })}\n`);
   } finally {
+    // Credential files go first and always, so a failed keychain cleanup never leaves the notary key or certificate on disk.
+    let leftover = "";
     if (existsSync(keychain)) {
       const deleted = spawnSync("/usr/bin/security", ["delete-keychain", keychain], { env: cleanEnv() });
-      const left = spawnSync("/usr/bin/security", ["list-keychains", "-d", "user"], { encoding: "utf8", env: cleanEnv() }).stdout;
-      appendFileSync(logFile, `delete-keychain: status ${deleted.status}; still listed: ${left.includes("fork-signing")}\n`);
-      if (deleted.status !== 0 || left.includes("fork-signing")) throw new Error("the scratch keychain was not removed from the search list");
+      const left = spawnSync("/usr/bin/security", ["list-keychains", "-d", "user"], { encoding: "utf8", env: cleanEnv() });
+      appendFileSync(logFile, `delete-keychain: status ${deleted.status}; list status ${left.status}\n`);
+      if (deleted.status !== 0 || left.status !== 0 || (left.stdout ?? "").trim() !== originalList) leftover = "the scratch keychain was not removed from the search list";
     }
     rmSync(scratch, { recursive: true, force: true });
+    if (leftover) throw new Error(leftover);
   }
 }
 

@@ -6,29 +6,88 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadRegister } from "../scripts/fork/candidate.ts";
-import { checkSource, releaseBuildPin, requireGuest } from "../scripts/fork/mac.ts";
+import { checkPair, checkSource, releaseBuildPin, requireGuest } from "../scripts/fork/mac.ts";
 
 describe("the fork's Mac build", () => {
-  it("accepts only a virtual Mac whose keychain list holds just its own empty login keychain", () => {
-    const login = '    "/Users/guest/Library/Keychains/login.keychain-db"\n';
+  it("accepts only a virtual Mac whose keychain list holds just its own login keychain, and reads no keychain on a physical one", () => {
+    const home = process.env.HOME ?? "";
+    const login = `    "${home}/Library/Keychains/login.keychain-db"\n`;
     const none = "     0 identities found\n";
-    const guest = { vm: { status: 0, stdout: "1\n" }, list: login, identities: none };
-    expect(() => requireGuest(() => ({ ...guest, vm: { status: 0, stdout: "0\n" } }))).toThrow(
+    const vm = { status: 0, stdout: "1\n" };
+    const ok = { list: { status: 0, stdout: login }, identities: { status: 0, stdout: none } };
+    const never = () => {
+      throw new Error("read a keychain");
+    };
+    expect(() => requireGuest(() => ({ vm: { status: 0, stdout: "0\n" } }), never)).toThrow(
       /disposable Mac guest/,
     );
-    expect(() => requireGuest(() => ({ ...guest, vm: { status: 1, stdout: "" } }))).toThrow(
+    expect(() => requireGuest(() => ({ vm: { status: 1, stdout: "" } }), never)).toThrow(
       /disposable Mac guest/,
     );
+    const work = `${login}    "${home}/Library/Keychains/work.keychain-db"\n`;
+    expect(() => requireGuest(() => ({ vm, ...ok, list: { status: 0, stdout: work } }))).toThrow(
+      /personal keychains/,
+    );
+    expect(() =>
+      requireGuest(() => ({ vm, ...ok, list: { status: 0, stdout: "" } })),
+    ).not.toThrow();
+    expect(() => requireGuest(() => ({ vm, ...ok, list: { status: 1, stdout: login } }))).toThrow(
+      /could not be read/,
+    );
+    expect(() =>
+      requireGuest(() => ({ vm, ...ok, identities: { status: 1, stdout: none } })),
+    ).toThrow(/could not be read/);
     expect(() =>
       requireGuest(() => ({
-        ...guest,
-        list: `${login}    "/Users/guest/Library/Keychains/work.keychain-db"\n`,
+        vm,
+        ...ok,
+        identities: { status: 0, stdout: "     1 identities found\n" },
       })),
     ).toThrow(/personal keychains/);
-    expect(() =>
-      requireGuest(() => ({ ...guest, identities: "     1 identities found\n" })),
-    ).toThrow(/personal keychains/);
-    expect(() => requireGuest(() => guest)).not.toThrow();
+    expect(requireGuest(() => ({ vm, ...ok }))).toBe(login.trim());
+  });
+
+  it("accepts a build head that descends from release 1 with the registered head's blobs and refuses a wrong pair", () => {
+    const dir = mkdtempSync(join(tmpdir(), "fork-mac-pair-"));
+    const git = (...a: string[]) =>
+      execFileSync("git", a, {
+        cwd: dir,
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          GIT_AUTHOR_NAME: "t",
+          GIT_AUTHOR_EMAIL: "t@t",
+          GIT_COMMITTER_NAME: "t",
+          GIT_COMMITTER_EMAIL: "t@t",
+        },
+      }).trim();
+    const commit = (file: string, text: string, message: string) => {
+      writeFileSync(join(dir, file), text);
+      git("add", ".");
+      git("commit", "-qm", message);
+      return git("rev-parse", "HEAD");
+    };
+    try {
+      git("init", "-q", "-b", "main");
+      const release1 = commit("a.txt", "release 1\n", "release 1");
+      git("checkout", "-q", "--orphan", "upstream");
+      const upstream = commit("a.txt", "upstream\n", "upstream");
+      const registered = commit("a.txt", "patched\n", "patch on upstream");
+      git("checkout", "-q", "main");
+      const build = commit("a.txt", "patched\n", "patch on release 1");
+      const pin = {
+        base: release1,
+        head: build,
+        files: { "a.txt": git("rev-parse", `${build}:a.txt`) },
+      };
+      expect(() => checkPair(dir, registered, pin)).not.toThrow();
+      expect(() => checkPair(dir, upstream, pin)).toThrow(/differs between/);
+      expect(() => checkPair(dir, registered, { ...pin, head: registered })).toThrow(
+        /does not descend/,
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("accepts only a clean checkout at the pinned head whose pinned files match byte for byte and nothing else changes", () => {

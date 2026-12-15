@@ -172,13 +172,15 @@ The build runs in a disposable copy of that checkout, where it writes the origin
 It takes the signing material only as environment values from `infinitary-secrets-axi inject`, and each child gets only what it needs: the download, the build, the launch gates and the worker gate get none of it, the build sees only the scratch keychain's path, and only the notarizer gets the key, its ID and the issuer.
 It imports the certificate and Apple's Developer ID intermediate into a scratch keychain inside a scratch folder, names that keychain on every signing call and deletes it when it ends.
 It signs a throwaway executable, builds the tailscale helper and the app with the release `electron-builder.yml` (which is the release's own packaging path and so runs only in the guest), then runs the repo's `verify-app.sh --signed`, `check-app-launch.sh` and `check-helper.sh` gates, notarizes, runs the Gatekeeper gate and zips the stapled app beside a `.sha256` line.
-Notarization is the app's own `notarizeArtifact` with its default budgets and one upload; the journal is `notarization.json` in the output folder, and a second run with the same folder resumes that journal and zip only when its `request.json` names the same version, origin and head, runs the checked-in `scripts/fork/mac-notarize.ts`, and never uploads again.
+Notarization is the app's own `notarizeArtifact` with its default budgets and one upload; the journal is `notarization.json` in the output folder, and a second run with the same folder resumes that journal and zip only when its `request.json` names the same version, origin and head, runs the checked-in `scripts/fork/mac-notarize.ts` from the approved source checkout, after the app is compared with the submitted archive, and never uploads again.
 The submission zip is kept until the archive is finished.
 Each step's output goes to `build.log` in the output folder, because a program the secrets tool runs shows none.
 
 The first install of a fork copy on a Mac is manual: copies installed from the official build accept only the official teams in their code requirement, so they do not take the fork's archive.
 A fork copy accepts both the official team and the fork's team (`acceptedTeamIds`).
-The command does not write the Mac channel feed (`feeds/alpha-mac.yml`) or the version manifest: the project's feed writer needs a signed disk image and the Linux publication record, which the fork's release does not carry, so a window update is not yet servable and the update proof stays open.
+The command stages the Mac channel feed (`feeds/alpha-mac.yml`) beside the archive, from the build copy's own update code, so its download address is the one compiled into the app, and refuses a feed that does not describe the final archive.
+It does not write the exact-version manifest: the project's manifest reader requires a disk image that the fork's Mac release does not make, and the official publication checks stay as strict as they are.
+Until the manifest question is settled, a window update on a Mac is served by the channel feed alone and the update proof stays open.
 
 The three Mac scenarios (first install, worker and window, window update) run in a disposable Mac guest with a scratch install location and launchd domain, against the compiled fork origin with no provider bypass and a signer the guest does not already trust; the installed app must refuse an archive signed by a different signer.
 None of the three runs on AG MBP.
