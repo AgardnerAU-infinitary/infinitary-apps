@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { SIGNED_BUILD_STEP } from "../scripts/installer-reuse";
@@ -572,7 +573,7 @@ it("signs the installer test copies with its own environment's credentials", () 
       build: {
         environment?: string;
         env: Record<string, string>;
-        steps: { env?: Record<string, string> }[];
+        steps: { env?: Record<string, string>; name?: string; run?: string }[];
       };
     };
   };
@@ -589,6 +590,16 @@ it("signs the installer test copies with its own environment's credentials", () 
   ).teamId;
   expect(fileTeam in LOCAL_SIGNING_TEAMS && fileTeam in SIGNING_TEAMS).toBe(false);
   const team = SIGNING_TEAMS.Y44V95NP6K;
+  // The refusal of a hand-signed source runs before any step restores the signing material.
+  const steps = installer.jobs.build.steps;
+  const refusal = steps.findIndex(
+    (step) => step.run === "node scripts/release-signing-team.ts installer",
+  );
+  const restore = steps.findIndex(
+    (step) => step.run === "node scripts/installer-signing.mjs restore",
+  );
+  expect(refusal).toBeGreaterThan(-1);
+  expect(refusal).toBeLessThan(restore);
   expect(read).toContain(`${team?.secrets}MAC_DEVELOPER_ID_CERT_P12`);
   expect(installer.jobs.build.env.SIGN_IDENTITY).toBe(team?.identity);
   for (const caller of ["release.yml", "verify.yml"]) {
@@ -599,5 +610,27 @@ it("signs the installer test copies with its own environment's credentials", () 
       (job) => job.uses === "./.github/workflows/mac-installer.yml",
     ))
       expect(job.secrets).toBe("inherit");
+  }
+});
+
+it("stops the hosted installer's source check for a team that signs only by hand and passes an official team", () => {
+  const dir = mkdtempSync(join(tmpdir(), "installer-team-"));
+  try {
+    mkdirSync(join(dir, "packaging"));
+    const check = (teamId: string) => {
+      writeFileSync(join(dir, "packaging/release-identity.json"), JSON.stringify({ teamId }));
+      return spawnSync(
+        "node",
+        [join(process.cwd(), "scripts/release-signing-team.ts"), "installer"],
+        { cwd: dir, encoding: "utf8" },
+      );
+    };
+    const [local] = Object.keys(LOCAL_SIGNING_TEAMS);
+    const refused = check(local ?? "");
+    expect(refused.status).toBe(1);
+    expect(refused.stderr).toContain("signs only by hand");
+    expect(check("Y44V95NP6K").status).toBe(0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });
