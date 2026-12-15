@@ -35,6 +35,7 @@ import {
   requireGuest,
   restoreApp,
   retireSubmission,
+  runAndRetire,
 } from "../scripts/fork/mac.ts";
 import { prepareRecipient } from "../src/core/secrets/recipient.ts";
 
@@ -1039,12 +1040,22 @@ process.stdin.resume();
     }
   });
 
-  it("counts the run complete only after its last log write, so a failed write keeps the archive for a same-ID resume", () => {
+  it("keeps the submitted archive when the last log write fails, and the wrapper then resumes the same submission without a submit", () => {
     const dir = mkdtempSync(join(tmpdir(), "fork-mac-finalize-"));
     try {
+      const real = join(__dirname, "..");
+      const source = join(dir, "source");
+      mkdirSync(join(source, "scripts"), { recursive: true });
+      writeFileSync(
+        join(source, "scripts/notarize.ts"),
+        readFileSync(join(real, "scripts/notarize.ts")),
+      );
       const app = join(dir, "Infinitary.app");
+      mkdirSync(app);
       const zip = join(dir, "notarize.zip");
       const journal = join(dir, "notarization.json");
+      const key = join(dir, "key.p8");
+      writeFileSync(key, "k");
       writeFileSync(zip, "submitted");
       const id = "11111111-2222-3333-4444-555555555555";
       const sha256 = createHash("sha256").update("submitted").digest("hex");
@@ -1052,18 +1063,83 @@ process.stdin.resume();
         journal,
         JSON.stringify({ upload: zip, target: app, sha256, id, phase: "submitted" }),
       );
-      let completed = false;
-      // A log that is a folder cannot be appended to.
-      expect(() => {
-        completed = recordCompletion(dir, "{}\n");
-      }).toThrow();
-      expect(completed).toBe(false);
-      retireSubmission(zip, completed, () => {});
+      const notes: string[] = [];
+      // The production finalization with a log that is a folder: the write fails, cleanup succeeds, and the run is not complete.
+      expect(() =>
+        runAndRetire(
+          zip,
+          () => recordCompletion(dir, "{}\n"),
+          () => {},
+          (l) => notes.push(l),
+        ),
+      ).toThrow();
+      expect(existsSync(zip)).toBe(true);
       expect(readJournal(zip, app, journal)).toEqual({ sha256, id });
-      expect(recordCompletion(join(dir, "build.log"), "{}\n")).toBe(true);
+      const xlog = join(dir, "xcrun.log");
+      const xcrun = join(dir, "xcrun");
+      writeFileSync(xcrun, `#!/bin/sh\necho "$@" >> "${xlog}"\nexit 1\n`, { mode: 0o755 });
+      spawnSync(
+        "node",
+        [
+          join(real, "scripts/fork/mac-notarize.ts"),
+          source,
+          zip,
+          app,
+          journal,
+          xcrun,
+          "--resume",
+          `--admitted=${id}:${sha256}`,
+        ],
+        {
+          encoding: "utf8",
+          env: {
+            PATH: process.env.PATH ?? "",
+            APPLE_API_KEY: key,
+            APPLE_API_KEY_ID: "kid",
+            APPLE_API_ISSUER: "iss",
+          },
+        },
+      );
+      const asked = existsSync(xlog) ? readFileSync(xlog, "utf8") : "";
+      expect(asked).not.toMatch(/submit/);
+      expect(asked).toContain(id);
+      expect(JSON.parse(readFileSync(journal, "utf8")).id).toBe(id);
+      // A completed run with a clean cleanup does retire it.
+      runAndRetire(
+        zip,
+        () => true,
+        () => {},
+        () => {},
+      );
+      expect(existsSync(zip)).toBe(false);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("puts the whole cleanup reason in the thrown error with the build's own failure, even when the log cannot be written", () => {
+    const zip = join(tmpdir(), "fork-mac-never-made.zip");
+    let message = "";
+    try {
+      runAndRetire(
+        zip,
+        () => {
+          throw new Error("the build broke");
+        },
+        () => {
+          throw new Error(
+            "the list could not be read; credential files could not be removed: home",
+          );
+        },
+        () => {
+          throw new Error("log not writable");
+        },
+      );
+    } catch (e) {
+      message = (e as Error).message;
+    }
+    expect(message).toMatch(/list could not be read; credential files could not be removed: home/);
+    expect(message).toMatch(/the build also failed: the build broke/);
   });
 
   it("refuses a staged feed, final archive, checksum or working journal that is a dangling link into the scratch folder", () => {
@@ -1079,6 +1155,10 @@ process.stdin.resume();
         join(out, "Infinitary-0.8.18-alpha.1001-universal.zip"),
         join(out, "Infinitary-0.8.18-alpha.1001-universal.zip.sha256"),
         join(out, "notarization.json.resume"),
+        join(out, "notarization.json.pending"),
+        join(out, "notarization.json.network.jsonl"),
+        join(out, "notarization.json.resume.pending"),
+        join(out, "notarization.json.resume.network.jsonl"),
       ];
       for (const leaf of leaves) {
         symlinkSync(join(scratch, "not-yet"), leaf);

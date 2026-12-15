@@ -351,7 +351,9 @@ export function releasePaths(out: string, version: string): string[] {
   const journal = join(out, "notarization.json");
   const zip = join(out, `Infinitary-${version}-universal.zip`);
   return [
-    out, join(out, "source"), journal, `${journal}.resume`, join(out, "request.json"), join(out, "notarize.zip"),
+    out, join(out, "source"), journal, `${journal}.resume`, join(out, "request.json"),
+    // The shared notarizer's own writes: the pending file it renames over the journal and its network record, for both journals.
+    `${journal}.pending`, `${journal}.network.jsonl`, `${journal}.resume.pending`, `${journal}.resume.network.jsonl`, join(out, "notarize.zip"),
     join(out, "dist/mac-universal/Infinitary.app"), join(out, "dist"), join(out, "feeds"), join(out, "feeds", "alpha-mac.yml"),
     zip, `${zip}.sha256`, join(out, "build.log"),
   ];
@@ -417,6 +419,37 @@ export function recordCompletion(logFile: string, line: string): boolean {
   return true;
 }
 
+const text = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+
+/**
+ * Runs the build body, then cleanup, then retires the submitted archive only if the body returned true and cleanup succeeded.
+ * A cleanup failure carries its whole reason, and the body's failure beside it, into the thrown error: a log that cannot be written never hides it.
+ */
+export function runAndRetire(submit: string, body: () => boolean, cleanup: () => void, log: (line: string) => void): void {
+  const note = (line: string): void => {
+    try {
+      log(line);
+    } catch {}
+  };
+  let completed = false;
+  let failure: unknown;
+  let failed = false;
+  try {
+    completed = body();
+  } catch (e) {
+    failed = true;
+    failure = e;
+  }
+  try {
+    retireSubmission(submit, completed, cleanup);
+    note("scratch keychain and credentials removed; the guest's keychain list is empty");
+  } catch (e) {
+    note(`cleanup failed: ${text(e)}`);
+    throw new Error(`the scratch keychain could not be removed or the guest's keychain list is not empty; the next run reclaims it (${text(e)})${failed ? `; the build also failed: ${text(failure)}` : ""}`);
+  }
+  if (failed) throw failure;
+}
+
 async function build(f: Map<string, string>): Promise<void> {
   const pre = preflight(f);
   const { src, out, version, goRoot, pin } = pre;
@@ -474,8 +507,12 @@ async function buildLocked(a: Admitted): Promise<void> {
   // Every build child runs with a scratch HOME inside the scratch folder, removed with it.
   scratchHome = join(scratch, "home");
   mkdirSync(scratchHome, { recursive: true });
-  let completed = false;
-  try {
+  const note = (line: string): void => {
+    try {
+      appendFileSync(logFile, `${line}\n`);
+    } catch {}
+  };
+  runAndRetire(submit, () => {
     if (!resuming) {
       // The build runs in a disposable copy: the approved checkout is never changed.
       run("git", ["clone", "-q", "--local", src, work], out, cleanEnv());
@@ -537,22 +574,8 @@ async function buildLocked(a: Admitted): Promise<void> {
     run("node", [join(HERE, "mac-feed.ts"), work, zip, version, join(out, "feeds")], work, cleanEnv());
     const sha = createHash("sha256").update(readFileSync(zip)).digest("hex");
     writeFileSync(`${zip}.sha256`, `${sha}  ${zip.slice(zip.lastIndexOf("/") + 1)}\n`);
-    completed = recordCompletion(logFile, `${JSON.stringify({ zip, sha256: sha, version, origin: FORK_ORIGIN, source: pin.head })}\n`);
-  } finally {
-    // The credential files go whatever else fails; the scratch folder, which records the keychain, goes only once the list reads empty.
-    const note = (text: string): void => {
-      try {
-        appendFileSync(logFile, `${text}\n`);
-      } catch {}
-    };
-    try {
-      retireSubmission(submit, completed, () => reclaimKeychain(keychain));
-      note("scratch keychain and credentials removed; the guest's keychain list is empty");
-    } catch (e) {
-      note(`cleanup failed: ${e instanceof Error ? e.message : String(e)}`);
-      throw new Error("the scratch keychain could not be removed or the guest's keychain list is not empty; the next run reclaims it");
-    }
-  }
+    return recordCompletion(logFile, `${JSON.stringify({ zip, sha256: sha, version, origin: FORK_ORIGIN, source: pin.head })}\n`);
+  }, () => reclaimKeychain(keychain), note);
 }
 
 if (process.argv[1] && import.meta.url === new URL(`file://${resolve(process.argv[1])}`).href) {
@@ -572,7 +595,9 @@ if (process.argv[1] && import.meta.url === new URL(`file://${resolve(process.arg
     useStdin = f.get("secrets-stdin") === "yes";
     build(f).catch((e) => {
       const message = e instanceof Error ? e.message : String(e);
-      if (logFile) appendFileSync(logFile, `FAILED: ${message}\n`);
+      try {
+        if (logFile) appendFileSync(logFile, `FAILED: ${message}\n`);
+      } catch {}
       console.error(message);
       process.exit(1);
     });
