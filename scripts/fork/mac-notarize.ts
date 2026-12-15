@@ -8,6 +8,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { parseJournal } from "./mac.ts";
 
 const args = process.argv.slice(2);
 // A resume carries a submission the journal already holds; the shared notarizer starts a new one when the journal is absent.
@@ -17,13 +18,17 @@ if (!source || !upload || !target || !journal) throw new Error("usage: mac-notar
 const [key, keyId, issuer] = [process.env.APPLE_API_KEY, process.env.APPLE_API_KEY_ID, process.env.APPLE_API_ISSUER];
 if (!key || !keyId || !issuer) throw new Error("the notary key, key ID and issuer are required");
 for (const path of [source, upload, target, key]) if (!existsSync(path)) throw new Error(`${path} is missing`);
+// A resume admits one snapshot of the journal: it is read once, checked against this archive, app and ID form, and that same text is
+// what the notarizer is given. A journal replaced afterwards, by any ID, is never the one asked of Apple.
+let snapshot = "";
+let admitted: { id: string; sha256: string } | undefined;
 if (resume) {
-  let id: unknown;
   try {
-    id = (JSON.parse(readFileSync(journal, "utf8")) as { id?: unknown }).id;
-  } catch {}
-  if (typeof id !== "string" || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id))
-    throw new Error("a resume needs the saved journal's submission ID; it never starts a new submission");
+    snapshot = readFileSync(journal, "utf8");
+    admitted = parseJournal(snapshot, upload, target);
+  } catch (e) {
+    throw new Error(`a resume needs the saved journal's submission; it never starts a new submission (${e instanceof Error ? e.message : String(e)})`);
+  }
 }
 // Only the notarytool arguments carry the key; stapler and the network probes get an environment without it.
 for (const name of Object.keys(process.env)) if (/^(APPLE_|CSC_|FORK_|NOTARY)/.test(name)) delete process.env[name];
@@ -35,12 +40,7 @@ const env = { ...process.env };
 // journal only when it is still that same submission (its ID and archive digest); a copy lost or rewritten after it was made
 // never replaces the saved journal.
 const working = resume ? `${journal}.resume` : journal;
-let admitted: { id?: string; sha256?: string } = {};
-if (resume) {
-  const text = readFileSync(journal, "utf8");
-  admitted = JSON.parse(text) as typeof admitted;
-  writeFileSync(working, text, { mode: 0o600 });
-}
+if (resume) writeFileSync(working, snapshot, { mode: 0o600 });
 const run = notarizationRunner(env);
 const guarded = (command: string, args: string[], onStdout?: (chunk: string) => void) => {
   if (resume && args[0] === "notarytool" && args[1] === "submit") throw new Error("a resume never submits; the submission is the one the journal holds");
@@ -65,8 +65,8 @@ await notarizeArtifact(
   if (resume) {
     let kept = false;
     try {
-      const state = JSON.parse(readFileSync(working, "utf8")) as typeof admitted;
-      kept = state.id === admitted.id && state.sha256 === admitted.sha256;
+      const state = JSON.parse(readFileSync(working, "utf8")) as { id?: unknown; sha256?: unknown };
+      kept = state.id === admitted?.id && state.sha256 === admitted?.sha256;
     } catch {}
     if (kept) renameSync(working, journal);
     else rmSync(working, { force: true });

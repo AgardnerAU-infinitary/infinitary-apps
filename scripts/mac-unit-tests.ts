@@ -52,6 +52,8 @@ export const MAC_UNIT_FILES = [
   "tests/cask-consumers.test.ts",
   // LaunchServices and Apple's compiler: the app's own executables.
   "tests/mac-app-launcher.test.ts",
+  // The fork Mac signing guest's kernel lease (O_EXLOCK, macOS only), exercised with competing processes.
+  "tests/fork-mac.test.ts",
   // The live Mac catalog retains its existing offline/opt-in behavior.
   "src/core/pi/piCatalogProbe.test.ts",
 ] as const;

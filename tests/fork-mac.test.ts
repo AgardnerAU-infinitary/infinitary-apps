@@ -24,6 +24,7 @@ import {
   checkSource,
   checkTool,
   recordedKeychain,
+  recoverUnderLease,
   releaseBuildPin,
   requireGuest,
   restoreApp,
@@ -248,7 +249,7 @@ describe("the fork's Mac build", () => {
     }
   });
 
-  it("lets a resume reach the shared notarizer only on a private journal copy and never submit, even when the journal vanishes after the wrapper admits it", () => {
+  it("hands the shared notarizer the one journal snapshot it admitted and never submit, whether the journal vanishes or is replaced afterwards", () => {
     const dir = mkdtempSync(join(tmpdir(), "fork-mac-vanish-"));
     try {
       const real = join(__dirname, "..");
@@ -299,7 +300,7 @@ describe("the fork's Mac build", () => {
         `import { rmSync } from "node:fs";\nif (process.env.TEST_VANISH) rmSync(process.env.TEST_JOURNAL!, { force: true });\n${notarizer.replace(
           "export async function notarizeArtifact(",
           "async function realNotarizeArtifact(",
-        )}\nexport async function notarizeArtifact(a: any, b: any) {\n  if (process.env.TEST_LOSE) rmSync(a.journal, { force: true });\n  return realNotarizeArtifact(a, b);\n}\n`,
+        )}\nexport async function notarizeArtifact(a: any, b: any) {\n  if (process.env.TEST_LOSE) rmSync(a.journal, { force: true });\n  if (process.env.TEST_REPLACE) writeFileSync(process.env.TEST_JOURNAL!, JSON.stringify({ ...JSON.parse(process.env.TEST_REPLACE), id: "99999999-9999-9999-9999-999999999999" }));\n  return realNotarizeArtifact(a, b);\n}\n`,
       );
       writeFileSync(journal, JSON.stringify(state));
       const vanished = spawnSync(
@@ -308,8 +309,25 @@ describe("the fork's Mac build", () => {
         { encoding: "utf8", env: { ...env, TEST_JOURNAL: journal, TEST_VANISH: "1" } },
       );
       expect(vanished.status).not.toBe(0);
-      expect(existsSync(log)).toBe(false);
-      expect(existsSync(journal)).toBe(false);
+      // The snapshot was taken before the journal went: Apple is asked about that submission and nothing is submitted.
+      expect(readFileSync(log, "utf8")).toContain(state.id);
+      expect(readFileSync(log, "utf8")).not.toContain("submit");
+      expect(JSON.parse(readFileSync(journal, "utf8"))).toEqual(state);
+      // A journal rewritten with another submission ID after the snapshot never becomes the ID asked of Apple or the saved one.
+      rmSync(log, { force: true });
+      writeFileSync(journal, JSON.stringify(state));
+      const replaced = spawnSync(
+        "node",
+        [join(real, "scripts/fork/mac-notarize.ts"), source, zip, dir, journal, xcrun, "--resume"],
+        {
+          encoding: "utf8",
+          env: { ...env, TEST_JOURNAL: journal, TEST_REPLACE: JSON.stringify(state) },
+        },
+      );
+      expect(replaced.status).not.toBe(0);
+      expect(readFileSync(log, "utf8")).toContain(state.id);
+      expect(readFileSync(log, "utf8")).not.toContain("99999999");
+      expect(JSON.parse(readFileSync(journal, "utf8")).id).toBe(state.id);
       // The working copy lost after the wrapper made it and before the shared notarizer reads it: the notarizer then writes a
       // state with no submission ID, the submit guard refuses, and that state never replaces the saved journal.
       writeFileSync(journal, JSON.stringify(state));
@@ -770,13 +788,18 @@ writeFileSync(${JSON.stringify(got)}, JSON.stringify({ home: process.env.TART_HO
         const script = join(dir, "hold.ts");
         writeFileSync(
           script,
-          `import { takeLease } from ${JSON.stringify(join(__dirname, "../scripts/fork/mac.ts"))};
+          `import { spawn } from "node:child_process";
+import { leaseStdio, takeLease } from ${JSON.stringify(join(__dirname, "../scripts/fork/mac.ts"))};
 takeLease(process.argv[2]);
+// A child of the holder, such as the notarizer or the packager, is started the way the build starts its own.
+if (process.argv[3]) spawn("sleep", ["30"], { stdio: leaseStdio(["ignore", "ignore", "ignore"]) }).unref();
 console.log("held");
 process.stdin.resume();
 `,
         );
-        const holder = spawn("node", [script, lease], { stdio: ["pipe", "pipe", "inherit"] });
+        const holder = spawn("node", [script, lease, "child"], {
+          stdio: ["pipe", "pipe", "inherit"],
+        });
         await new Promise<void>((resolve, reject) => {
           holder.stdout.on("data", (d: Buffer) => d.toString().includes("held") && resolve());
           holder.once("exit", () => reject(new Error("the first holder did not take the lease")));
@@ -785,11 +808,20 @@ process.stdin.resume();
         const rival = spawnSync("node", [script, lease], { encoding: "utf8", input: "" });
         expect(rival.status).not.toBe(0);
         expect(rival.stderr).toMatch(/another signing run or recovery holds this guest/);
-        // The kernel drops it when the holder is killed, so there is no stale owner to judge.
+        // The holder is lost while its child still runs: the child keeps the lease, so no recovery overlaps its writes.
         const gone = new Promise((resolve) => holder.once("exit", resolve));
         holder.kill("SIGKILL");
         await gone;
-        const next = spawnSync("node", [script, lease], { encoding: "utf8", input: "" });
+        const during = spawnSync("node", [script, lease], { encoding: "utf8", input: "" });
+        expect(during.status).not.toBe(0);
+        expect(during.stderr).toMatch(/another signing run or recovery holds this guest/);
+        // With the child gone the kernel has dropped the lease, so there is no stale owner to judge.
+        spawnSync("pkill", ["-f", "sleep 30"]);
+        let next = spawnSync("node", [script, lease], { encoding: "utf8", input: "" });
+        for (let i = 0; next.status !== 0 && i < 20; i++) {
+          await new Promise((resolve) => setTimeout(resolve, 100));
+          next = spawnSync("node", [script, lease], { encoding: "utf8", input: "" });
+        }
         expect(next.status, next.stderr).toBe(0);
         expect(next.stdout).toContain("held");
       } finally {
@@ -798,20 +830,62 @@ process.stdin.resume();
     },
   );
 
-  it("reclaims only the scratch keychain a previous run recorded, and admits no other keychain on the list", () => {
+  it("rereads the scratch folder and the list under the lease, so a run interrupted after the preflight is reclaimed or refused", () => {
+    const home = mkdtempSync(join(tmpdir(), "fork-mac-recover-"));
+    try {
+      const calls: string[] = [];
+      const check = (leftover?: string) => {
+        calls.push(`check:${leftover ?? "none"}`);
+        return "";
+      };
+      // Nothing left: one check of an empty list.
+      expect(recoverUnderLease(home, check, () => calls.push("reclaim"))).toBe("");
+      expect(calls).toEqual(["check:none"]);
+      // The preflight saw no scratch folder; a run interrupted since left one. The lease's own read finds and reclaims it.
+      const scratch = join(home, ".fork-mac-scratch");
+      mkdirSync(scratch, { mode: 0o700 });
+      calls.length = 0;
+      recoverUnderLease(home, check, (path) => {
+        calls.push(`reclaim:${path}`);
+        rmSync(scratch, { recursive: true });
+      });
+      expect(calls).toEqual([
+        `check:${join(scratch, "fork-signing.keychain-db")}`,
+        `reclaim:${join(scratch, "fork-signing.keychain-db")}`,
+        "check:none",
+      ]);
+      // A list holding a keychain that is not the scratch one stops before anything is removed.
+      mkdirSync(scratch, { mode: 0o700 });
+      calls.length = 0;
+      expect(() =>
+        recoverUnderLease(
+          home,
+          () => {
+            throw new Error("not empty");
+          },
+          () => calls.push("reclaim"),
+        ),
+      ).toThrow(/not empty/);
+      expect(calls).toEqual([]);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it("finds the one private scratch folder a previous run left, and admits no other keychain on the list", () => {
     const home = mkdtempSync(join(tmpdir(), "fork-mac-reclaim-"));
     try {
       expect(recordedKeychain(home)).toBeUndefined();
-      const scratch = join(home, "out/scratch");
+      const scratch = join(home, ".fork-mac-scratch");
+      mkdirSync(scratch, { mode: 0o700 });
       const recorded = join(scratch, "fork-signing.keychain-db");
-      writeFileSync(join(home, ".fork-mac-keychain"), recorded);
       expect(recordedKeychain(home)).toBe(recorded);
-      // The record names a path this build did not make: refused, never deleted.
-      writeFileSync(
-        join(home, ".fork-mac-keychain"),
-        "/Users/admin/Library/Keychains/login.keychain-db",
-      );
-      expect(() => recordedKeychain(home)).toThrow(/not one this build made/);
+      // A folder others can read or enter is not one this build made: refused, never removed.
+      chmodSync(scratch, 0o755);
+      expect(() => recordedKeychain(home)).toThrow(/not a private folder/);
+      rmSync(scratch, { recursive: true });
+      symlinkSync(join(home, "elsewhere"), scratch);
+      expect(() => recordedKeychain(home)).toThrow(/not a private folder/);
       const vm = { status: 0, stdout: "1\n" };
       const only = `    "${recorded}"\n`;
       expect(
