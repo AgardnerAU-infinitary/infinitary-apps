@@ -440,12 +440,20 @@ export function runAndRetire(submit: string, body: () => boolean, cleanup: () =>
     failed = true;
     failure = e;
   }
+  const also = failed ? `; the build also failed: ${text(failure)}` : "";
+  // The keychain cleanup and the archive's removal are separate steps with their own causes and their own recovery.
   try {
-    retireSubmission(submit, completed, cleanup);
-    note("scratch keychain and credentials removed; the guest's keychain list is empty");
+    cleanup();
   } catch (e) {
     note(`cleanup failed: ${text(e)}`);
-    throw new Error(`the scratch keychain could not be removed or the guest's keychain list is not empty; the next run reclaims it (${text(e)})${failed ? `; the build also failed: ${text(failure)}` : ""}`);
+    throw new Error(`the scratch keychain could not be removed or the guest's keychain list is not empty; the next run reclaims it (${text(e)})${also}`);
+  }
+  note("scratch keychain and credentials removed; the guest's keychain list is empty");
+  try {
+    retireSubmission(submit, completed, () => {});
+  } catch (e) {
+    note(`archive removal failed: ${text(e)}`);
+    throw new Error(`the scratch keychain was removed, but the submitted archive could not be removed (${text(e)})${also}`);
   }
   if (failed) throw failure;
 }

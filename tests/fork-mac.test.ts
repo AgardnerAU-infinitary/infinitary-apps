@@ -1077,8 +1077,13 @@ process.stdin.resume();
       expect(readJournal(zip, app, journal)).toEqual({ sha256, id });
       const xlog = join(dir, "xcrun.log");
       const xcrun = join(dir, "xcrun");
-      writeFileSync(xcrun, `#!/bin/sh\necho "$@" >> "${xlog}"\nexit 1\n`, { mode: 0o755 });
-      spawnSync(
+      // Apple reports the original submission Accepted; staple and validate succeed; a submit would fail the run.
+      writeFileSync(
+        xcrun,
+        `#!/bin/sh\necho "$@" >> "${xlog}"\ncase "$1 $2" in\n"notarytool info") echo '{"id":"${id}","status":"Accepted"}';;\n"notarytool submit") exit 1;;\nesac\nexit 0\n`,
+        { mode: 0o755 },
+      );
+      const done = spawnSync(
         "node",
         [
           join(real, "scripts/fork/mac-notarize.ts"),
@@ -1100,10 +1105,15 @@ process.stdin.resume();
           },
         },
       );
-      const asked = existsSync(xlog) ? readFileSync(xlog, "utf8") : "";
+      expect(done.status, done.stderr).toBe(0);
+      const asked = readFileSync(xlog, "utf8");
       expect(asked).not.toMatch(/submit/);
-      expect(asked).toContain(id);
-      expect(JSON.parse(readFileSync(journal, "utf8")).id).toBe(id);
+      expect(asked).toContain(`notarytool info ${id}`);
+      expect(asked).toContain(`stapler staple ${app}`);
+      expect(asked).toContain(`stapler validate ${app}`);
+      const kept = JSON.parse(readFileSync(journal, "utf8"));
+      expect(kept.id).toBe(id);
+      expect(kept.phase).toBe("validated");
       // A completed run with a clean cleanup does retire it.
       runAndRetire(
         zip,
@@ -1140,6 +1150,36 @@ process.stdin.resume();
     }
     expect(message).toMatch(/list could not be read; credential files could not be removed: home/);
     expect(message).toMatch(/the build also failed: the build broke/);
+    expect(message).toMatch(/scratch keychain could not be removed/);
+    expect(message).not.toMatch(/archive could not be removed/);
+  });
+
+  it("names a failed archive removal as its own cause, after a successful keychain cleanup", () => {
+    const dir = mkdtempSync(join(tmpdir(), "fork-mac-unlink-"));
+    try {
+      // A non-empty folder where the archive should be cannot be removed without recursion.
+      const zip = join(dir, "notarize.zip");
+      mkdirSync(zip);
+      writeFileSync(join(zip, "x"), "x");
+      const notes: string[] = [];
+      let message = "";
+      try {
+        runAndRetire(
+          zip,
+          () => true,
+          () => {},
+          (l) => notes.push(l),
+        );
+      } catch (e) {
+        message = (e as Error).message;
+      }
+      expect(message).toMatch(/submitted archive could not be removed/);
+      expect(message).toMatch(/scratch keychain was removed/);
+      expect(message).not.toMatch(/keychain list is not empty/);
+      expect(notes.join("\n")).toMatch(/keychain list is empty/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("refuses a staged feed, final archive, checksum or working journal that is a dangling link into the scratch folder", () => {
