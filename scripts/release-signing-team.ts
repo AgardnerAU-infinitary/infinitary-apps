@@ -7,7 +7,7 @@
  * material: the alpha's own electron-builder.yml names that team's identity.
  */
 import { execFileSync } from "node:child_process";
-import { appendFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 
 import { compareSemver } from "../src/shared/semver.ts";
 
@@ -70,9 +70,7 @@ export function signingTeam(
 ): SigningTeam {
   const team = source.teamId;
   const known = SIGNING_TEAMS[team];
-  if (team in LOCAL_SIGNING_TEAMS) {
-    throw new Error(`Team ${team} signs only by hand on a Mac, and the hosted release keeps no signing material for it.`);
-  }
+  refuseLocalTeam(source);
   if (!known) {
     throw new Error(`The source is signed by team ${team}, and the workflow keeps no signing material for it.`);
   }
@@ -84,6 +82,12 @@ export function signingTeam(
     );
   }
   return { team, ...known };
+}
+
+/** Refuses a source whose team signs only by hand, so no job restores hosted signing material for it. */
+export function refuseLocalTeam(identity: ReleaseIdentity): void {
+  if (identity.teamId in LOCAL_SIGNING_TEAMS)
+    throw new Error(`Team ${identity.teamId} signs only by hand on a Mac, and the hosted release keeps no signing material for it.`);
 }
 
 function identityAt(ref: string): ReleaseIdentity {
@@ -111,7 +115,10 @@ function main(env: NodeJS.ProcessEnv) {
 
 if (import.meta.main) {
   try {
-    main(process.env);
+    // `installer`: the hosted installer job checks the identity file of the checkout it builds, before restoring credentials.
+    if (process.argv[2] === "installer") {
+      refuseLocalTeam(JSON.parse(readFileSync("packaging/release-identity.json", "utf8")) as ReleaseIdentity);
+    } else main(process.env);
   } catch (error: unknown) {
     console.error(`::error title=Release signing team::${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;

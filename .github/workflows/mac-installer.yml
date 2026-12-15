@@ -94,6 +94,8 @@ jobs:
       - name: Refuse the physical Mac before installing or restoring credentials
         id: isolation
         run: node scripts/installer-environment.ts
+      - name: Refuse a source that signs only by hand before restoring credentials
+        run: node scripts/release-signing-team.ts installer
       - uses: ./.github/actions/electron-download
       - run: pnpm install --frozen-lockfile
       - name: Isolate the signing home
