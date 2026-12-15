@@ -13,6 +13,7 @@ import { spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { appendFileSync, closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
+import { userInfo } from "node:os";
 import { fileURLToPath } from "node:url";
 
 /** The certificate's own common name: Apple issued it in capitals, and the signer matches names exactly. */
@@ -41,11 +42,14 @@ let useStdin = false;
 type Secrets = Record<(typeof SECRET_NAMES)[number], string>;
 /** On a resume the submission is already made: only the notarization values are taken, never the signing certificate. */
 const NOTARY_NAMES = ["FORK_NOTARY_P8", "FORK_NOTARY_KEY_ID", "FORK_NOTARY_ISSUER"] as const;
-const readSecrets = (names: readonly (typeof SECRET_NAMES)[number][]): Partial<Secrets> => {
+const readSecrets = (names: readonly (typeof SECRET_NAMES)[number][], resume: boolean): Partial<Secrets> => {
   let source: Record<string, string | undefined> = process.env;
   if (useStdin) {
-    process.stdout.write("READY\n");
+    // The handshake names the set this process will take, so the launcher sends exactly that set and nothing else.
+    process.stdout.write(`READY ${resume ? "notary" : "full"}\n`);
     source = JSON.parse(readFileSync(0, "utf8")) as Record<string, string>;
+    if (resume && Object.keys(source).some((n) => !(NOTARY_NAMES as readonly string[]).includes(n)))
+      throw new Error("a resume takes only the notarization values; it was sent more");
   }
   const values: Partial<Secrets> = {};
   for (const name of names) {
@@ -106,7 +110,12 @@ const run = (command: string, args: string[], cwd: string, env: NodeJS.ProcessEn
   if (r.status !== 0) throw new Error(`${command} ${args.slice(0, 3).join(" ")} exited ${r.status}`);
 };
 
-const git = (cwd: string, ...args: string[]): string => spawnSync("git", args, { cwd, encoding: "utf8", env: cleanEnv() }).stdout.trim();
+/** A failed Git command is a refusal, never an empty answer: an unreadable checkout must not read as clean. */
+const git = (cwd: string, ...args: string[]): string => {
+  const r = spawnSync("git", args, { cwd, encoding: "utf8", env: cleanEnv() });
+  if (r.status !== 0) throw new Error(`git ${args[0]} failed in ${cwd}`);
+  return r.stdout.trim();
+};
 
 export type ReleaseBuildPin = { base: string; head: string; registeredHead: string; files: Record<string, string> };
 
@@ -154,6 +163,15 @@ export function checkTool(root: string, head: string): void {
   if (git(root, "status", "--porcelain")) throw new Error(`the tool checkout ${root} is not clean`);
 }
 
+/** The guest is the provisioned one: its account home holds the token the protected launch was given, and a different guest does not. */
+export function checkGuestToken(home: string, token: string): void {
+  let held = "";
+  try {
+    held = readFileSync(join(home, ".fork-mac-guest"), "utf8").trim();
+  } catch {}
+  if (!/^[0-9a-f]{32,}$/.test(token) || held !== token) throw new Error("this is not the provisioned guest the protected launch named");
+}
+
 /**
  * Everything that must hold before a credential is read: the request, the pinned source and its registered pair, and the
  * disposable guest. It reads no secret, so `preflight` can run on the guest before any injection; `build` runs it again.
@@ -177,6 +195,7 @@ function preflight(f: Map<string, string>): { src: string; out: string; version:
     throw new Error(`${src} lacks the registered patch head ${pin.registeredHead}; fetch fleet/mac-fork-team-identity-on-0ed6210d into it`);
   checkPair(src, pin.registeredHead, pin);
   checkTool(resolve(HERE, "../.."), need("tool-head"));
+  checkGuestToken(userInfo().homedir, need("guest-token"));
   return { src, out, version, goRoot, pin, originalList: requireGuest() };
 }
 
@@ -209,7 +228,18 @@ export function restoreApp(submit: string, app: string, journal: string): void {
   rmSync(incoming, { recursive: true, force: true });
 }
 
+/** One writer at a time: the lock is created atomically beside the output folder and removed when the build ends. */
 async function build(f: Map<string, string>): Promise<void> {
+  const lock = `${resolve(f.get("out") ?? "")}.lock`;
+  mkdirSync(lock);
+  try {
+    await buildLocked(f);
+  } finally {
+    rmSync(lock, { recursive: true, force: true });
+  }
+}
+
+async function buildLocked(f: Map<string, string>): Promise<void> {
   const { src, out, version, goRoot, pin, originalList } = preflight(f);
   const bundleVersion = version.split("-")[0] as string;
   const work = join(out, "source");
@@ -217,13 +247,17 @@ async function build(f: Map<string, string>): Promise<void> {
   const request = join(out, "request.json");
   const asked = JSON.stringify({ version, origin: FORK_ORIGIN, head: pin.head });
   // A folder is resumed only when it was made for this very request, so a saved journal never vouches for another build.
-  const resuming = existsSync(journal) && existsSync(request) && readFileSync(request, "utf8") === asked;
-  if (existsSync(out) && !resuming) throw new Error(`${out} exists and is not this build's saved notarization; a build claims a folder of its own`);
+  // A resume is asked for, never inferred: it cannot fall back to a new submission, and a new build never reuses a folder.
+  const resuming = f.get("resume") === "yes";
+  if (resuming) {
+    if (!existsSync(journal) || !existsSync(request) || readFileSync(request, "utf8") !== asked)
+      throw new Error(`${out} holds no saved notarization for this request; a resume never starts a new submission`);
+  } else if (existsSync(out)) throw new Error(`${out} exists; a new build claims a folder of its own, and a saved notarization is resumed with --resume yes`);
   const app = join(out, "dist/mac-universal/Infinitary.app");
   const submit = join(out, "notarize.zip");
   // A resume is admitted before any secret is asked for: a malformed journal or another attempt's archive ends here.
   if (resuming) readJournal(submit, app, journal);
-  const secrets = readSecrets(resuming ? NOTARY_NAMES : SECRET_NAMES) as Secrets;
+  const secrets = readSecrets(resuming ? NOTARY_NAMES : SECRET_NAMES, resuming) as Secrets;
   mkdirSync(out, { recursive: true });
   if (!resuming) writeFileSync(request, asked);
   logFile = join(out, "build.log");
@@ -286,8 +320,8 @@ async function build(f: Map<string, string>): Promise<void> {
     // The app that is stapled and shipped is always a fresh extraction of the archive the journal is bound to, so a retry after
     // stapling or a failed feed step starts from the submitted bytes and never needs another submission.
     // The first run has no journal yet; the notarizer writes it at the upload, and every later run restores from it.
-    if (existsSync(journal)) restoreApp(submit, app, journal);
-    run("node", [join(HERE, "mac-notarize.ts"), src, submit, app, journal], work, cleanEnv({
+    if (resuming) restoreApp(submit, app, journal);
+    run("node", [join(HERE, "mac-notarize.ts"), src, submit, app, journal, ...(resuming ? ["--resume"] : [])], work, cleanEnv({
       APPLE_API_KEY: key, APPLE_API_KEY_ID: secrets.FORK_NOTARY_KEY_ID, APPLE_API_ISSUER: secrets.FORK_NOTARY_ISSUER,
     }));
     run("scripts/verify-app.sh", [app, "--signed", "--gatekeeper"], work, cleanEnv());
@@ -345,7 +379,7 @@ if (process.argv[1] && import.meta.url === new URL(`file://${resolve(process.arg
       process.exit(1);
     });
   } else {
-    console.error("usage: mac.ts preflight|build --src <checkout at the Mac patch head> --out <new folder> --version <alpha version> --origin <the fork origin> --go <go root> [--secrets-stdin yes]");
+    console.error("usage: mac.ts preflight|build --src <checkout at the Mac patch head> --out <new folder> --version <alpha version> --origin <the fork origin> --go <go root> --tool-head <40-hex> --guest-token <hex> [--resume yes] [--secrets-stdin yes]");
     process.exit(2);
   }
 }

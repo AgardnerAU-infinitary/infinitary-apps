@@ -5,15 +5,26 @@
  * approved, clean source checkout, never a saved build folder, so no resumed state supplies the code that holds the key.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const [source, upload, target, journal, xcrun = "/usr/bin/xcrun"] = process.argv.slice(2);
+const args = process.argv.slice(2);
+// A resume carries a submission the journal already holds; the shared notarizer starts a new one when the journal is absent.
+const resume = args.includes("--resume");
+const [source, upload, target, journal, xcrun = "/usr/bin/xcrun"] = args.filter((a) => a !== "--resume");
 if (!source || !upload || !target || !journal) throw new Error("usage: mac-notarize.ts <source checkout> <upload.zip> <app> <journal> [xcrun]");
 const [key, keyId, issuer] = [process.env.APPLE_API_KEY, process.env.APPLE_API_KEY_ID, process.env.APPLE_API_ISSUER];
 if (!key || !keyId || !issuer) throw new Error("the notary key, key ID and issuer are required");
 for (const path of [source, upload, target, key]) if (!existsSync(path)) throw new Error(`${path} is missing`);
+if (resume) {
+  let id: unknown;
+  try {
+    id = (JSON.parse(readFileSync(journal, "utf8")) as { id?: unknown }).id;
+  } catch {}
+  if (typeof id !== "string" || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id))
+    throw new Error("a resume needs the saved journal's submission ID; it never starts a new submission");
+}
 // Only the notarytool arguments carry the key; stapler and the network probes get an environment without it.
 for (const name of Object.keys(process.env)) if (/^(APPLE_|CSC_|FORK_|NOTARY)/.test(name)) delete process.env[name];
 // The shared notarizer imports only Node modules, so it runs from a fresh checkout with no dependencies installed.

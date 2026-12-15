@@ -167,14 +167,19 @@ The patch's own copies of the release tests assert that refusal beside the uncha
 `mac.ts preflight` runs these checks with the same flags and no credentials in its environment, and refuses to run if any are present; the injection of the signing material waits for it to pass on the guest, and `build` runs the same checks again before it reads any signing input.
 In a fresh guest, which has no task launcher, the build runs its commands directly and looks for none; the host reserves the guest's whole workload.
 `infinitary-secrets-axi inject` runs its program on the host and stages that program's file alone, and copies every argument that names a regular file as a non-executable input.
-The injected program is therefore `scripts/fork/mac-guest.ts`, which imports only Node modules, and it takes the Tart program and the VM store as `--exec=<absolute path>` and `--tart-home=<absolute path>` values, which name no file: `mac-guest.ts --exec=... --tart-home=... <guest name> <tool checkout> <tool head> <mac.ts flags>`.
+The injected program is therefore `scripts/fork/mac-guest.ts`, which imports only Node modules, and it takes the Tart program and the VM store as `--exec=<absolute path>`, `--exec-sha256=<its digest>` and `--tart-home=<absolute path>` values, which name no file: `mac-guest.ts --exec=... --exec-sha256=... --tart-home=... [--resume=yes] <guest name> <tool checkout> <tool head> <mac.ts flags>`.
 Two checkouts live in the guest: the tool checkout is this fork branch, which holds `scripts/fork/mac.ts` and the register, and `--src` is the pinned release source, which holds no fork scripts.
-The launcher runs Tart with that store and checks that it answers and that the guest is a running VM in the store.
+The request binds the Tart program by its digest and the store by its canonical path, and the launcher refuses a different program, or a store that is not a folder of the task's own user that no one else can write, before it runs anything.
+It then runs Tart with that store and checks that it answers and that the guest is a running VM in the store.
+The guest is the provisioned one: `--guest-token` must equal the token provisioning wrote to the guest account's `.fork-mac-guest` file, so a different running guest refuses before it prints `READY`.
+A Git command that fails is a refusal everywhere in the build, so an unreadable tool checkout never reads as clean.
 It uses Tart's form `tart exec [-i] <name> <command...>`, with no `--` between the name and the command.
-Both the credential-free `mac.ts preflight` and the `mac.ts build` that receives the secrets get `--tool-head`, so the process that holds the values checks for itself that its tool checkout is clean and at that head, along with the pinned source, the registered pair and the guest, before it prints `READY`.
+Both the credential-free `mac.ts preflight` and the `mac.ts build` that receives the secrets get `--tool-head` and `--guest-token`, so the process that holds the values checks for itself that its tool checkout is clean and at that head, along with the pinned source, the registered pair and the guest, before it prints `READY`.
 Only after `READY` does the launcher write the five values to that process's standard input, never its environment or arguments.
-A build that exits, or stays silent past five minutes, without `READY` fails the launch and receives none.
-A resumed build checks its journal and saved archive first and then takes only the three notarization values.
+One five-minute deadline covers the whole admission, every Tart call and the preflight included; a build that exits, stays silent past it, or does not print a complete `READY` line within it fails the launch and receives none.
+The handshake line names the set the build takes: `READY full` for a new build, and `READY notary` for a resume, which is a separate launch (`--resume=yes`, then `--resume yes` to `mac.ts`) whose request and transfer hold only the three notarization values, never the Developer ID certificate or its password; a build that names another set receives nothing.
+A resume checks its journal and saved archive first, takes the output folder's lock so no other writer runs there, and cannot submit: it refuses when the journal or its submission ID is missing, and the notarizer wrapper refuses the same way when run with `--resume`.
+A build without `--resume yes` never reuses an existing output folder.
 The build runs every child with a scratch `HOME` inside its scratch folder, and reads identities only from the scratch keychain it creates.
 Before it reads any signing input the command checks that:
 
