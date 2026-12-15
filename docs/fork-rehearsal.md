@@ -156,19 +156,28 @@ The run also holds the sandbox reading to a control: a probe process carrying th
 
 ## The fork's Mac release
 
-`scripts/fork/mac.ts build` makes the Mac universal archive `Infinitary-<version>-universal.zip` of an approved source with the fork's Developer ID team.
-The source is release 1's source plus the register's fork-only patch `fork-mac-developer-id-team` (`fork/patch-register.json`), which sets `packaging/release-identity.json`, `electron-builder.yml` and the installer workflow to the team's certificate.
-The patch is a fork-only repair pinned to its exact upstream base and fetched from its fork branch, so a clean checkout retrieves it and a build on another base stops as `repair-stale`.
-Its identity is the certificate's own name, `ONE IDEA LATER PTY LTD (K4WRNRMX5C)`: Apple issued it in capitals and `scripts/verify-app.sh` compares the signer byte for byte.
-The patch keeps `COMPANY_` as the team's secrets prefix in `scripts/release-signing-team.ts` only because the upstream workflow tests read the identity file's team there; the fork has no hosted release job and holds none of those secrets, and the fork signs only through this script.
+`scripts/fork/mac.ts build` makes the Mac universal archive `Infinitary-<version>-universal.zip` of release 1's source plus the fork-only Mac team patch, which `fork/mac-patch.json` registers.
+That register is separate from `fork/patch-register.json`, so the patch's exact-base pin never blocks an ordinary candidate build, verify or recheck on newer upstream.
+The entry is a fork-only repair pinned to its exact upstream base and fetched from its fork branch; `retrievePatchRefs` reads it like any other register.
+The patch sets `packaging/release-identity.json`, `electron-builder.yml` and the installer workflow to the certificate's own name, `ONE IDEA LATER PTY LTD (K4WRNRMX5C)`: Apple issued it in capitals and `scripts/verify-app.sh` compares the signer byte for byte.
+It keeps `COMPANY_` as the team's secrets prefix in `scripts/release-signing-team.ts` only because the upstream workflow tests read the identity file's team there; the fork has no hosted release job and holds none of those secrets, and the fork signs only through this script.
 
-The command writes the same origin overlay a Linux build writes (`packaging/release-source.json`, `downloadBase`), so the app's update feed is the fork origin and no provider override is used.
-It takes the signing material only as environment values from `infinitary-secrets-axi inject`, imports the certificate and Apple's Developer ID intermediate into a scratch keychain inside a scratch folder, and names that keychain on every signing call.
-It never reads or changes the person's keychains or the keychain search list, and deletes the scratch keychain when it ends.
-Then it signs a throwaway executable, builds the tailscale helper and the app, runs the repo's own `verify-app.sh --signed`, `check-app-launch.sh` and `check-helper.sh` gates (the last two under throwaway homes), notarizes through the app's `scripts/notarize.ts`, runs the Gatekeeper gate and zips the stapled app, which keeps its direct-install receipt, beside a `.sha256` line.
-Each step's output goes to `<out>.log`, because a program the secrets tool runs shows none.
+Before it reads any signing input the command checks that:
+
+- the kernel reports a disposable Mac guest (`kern.hv_vmm_present`), because creating and deleting a keychain changes the account's keychain search list, which a scratch `HOME` does not move; a physical Mac is refused;
+- `--src` is a clean checkout at the register's patch head, descended from release 1's source and changing only the patch's four files;
+- `--origin` is the fork's origin and `--version` an alpha version.
+
+The build runs in a disposable copy of that checkout, where it writes the origin overlay (`packaging/release-source.json`, `downloadBase`), so the approved checkout is never changed and no provider override is used.
+It takes the signing material only as environment values from `infinitary-secrets-axi inject`, and each child gets only what it needs: the download, the build, the launch gates and the worker gate get none of it, the build sees only the scratch keychain's path, and only the notarizer gets the key, its ID and the issuer.
+It imports the certificate and Apple's Developer ID intermediate into a scratch keychain inside a scratch folder, names that keychain on every signing call and deletes it when it ends.
+It signs a throwaway executable, builds the tailscale helper and the app with the release `electron-builder.yml` (which is the release's own packaging path and so runs only in the guest), then runs the repo's `verify-app.sh --signed`, `check-app-launch.sh` and `check-helper.sh` gates, notarizes, runs the Gatekeeper gate and zips the stapled app beside a `.sha256` line.
+Notarization is the app's own `notarizeArtifact` with its default budgets and one upload; the journal is `notarization.json` in the output folder, and a second run with the same folder resumes that journal and zip and never uploads again.
+Each step's output goes to `build.log` in the output folder, because a program the secrets tool runs shows none.
 
 The first install of a fork copy on a Mac is manual: copies installed from the official build accept only the official teams in their code requirement, so they do not take the fork's archive.
-A fork copy accepts both the official team and the fork's team (`acceptedTeamIds`), which lets a person go back to an official copy by hand.
-Later updates are read from the compiled fork origin; publishing the feed files for the Mac archive there is not built yet.
-Mac scenarios run on ag-mini-m6 with a scratch install location and launchd domain.
+A fork copy accepts both the official team and the fork's team (`acceptedTeamIds`).
+The command does not write the Mac channel feed (`feeds/alpha-mac.yml`) or the version manifest: the project's feed writer needs a signed disk image and the Linux publication record, which the fork's release does not carry, so a window update is not yet servable and the update proof stays open.
+
+The three Mac scenarios (first install, worker and window, window update) run in a disposable Mac guest with a scratch install location and launchd domain, against the compiled fork origin with no provider bypass and a signer the guest does not already trust.
+Their externally visible effects are one Apple notarization submission and files under the fork origin's folder; each needs its own approval before a run.
