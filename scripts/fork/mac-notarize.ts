@@ -13,7 +13,9 @@ import { parseJournal } from "./mac.ts";
 const args = process.argv.slice(2);
 // A resume carries a submission the journal already holds; the shared notarizer starts a new one when the journal is absent.
 const resume = args.includes("--resume");
-const [source, upload, target, journal, xcrun = "/usr/bin/xcrun"] = args.filter((a) => a !== "--resume");
+// The submission mac.ts admitted under its lease, as <id>:<sha256>: the journal this wrapper reads must still be that submission.
+const admittedArg = args.find((a) => a.startsWith("--admitted="))?.slice("--admitted=".length);
+const [source, upload, target, journal, xcrun = "/usr/bin/xcrun"] = args.filter((a) => a !== "--resume" && !a.startsWith("--admitted="));
 if (!source || !upload || !target || !journal) throw new Error("usage: mac-notarize.ts <source checkout> <upload.zip> <app> <journal> [xcrun]");
 const [key, keyId, issuer] = [process.env.APPLE_API_KEY, process.env.APPLE_API_KEY_ID, process.env.APPLE_API_ISSUER];
 if (!key || !keyId || !issuer) throw new Error("the notary key, key ID and issuer are required");
@@ -26,6 +28,7 @@ if (resume) {
   try {
     snapshot = readFileSync(journal, "utf8");
     admitted = parseJournal(snapshot, upload, target);
+    if (admittedArg !== `${admitted.id}:${admitted.sha256}`) throw new Error("the journal is not the submission the build admitted");
   } catch (e) {
     throw new Error(`a resume needs the saved journal's submission; it never starts a new submission (${e instanceof Error ? e.message : String(e)})`);
   }

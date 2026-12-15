@@ -10,10 +10,10 @@
  * reaches the host launcher (scripts/fork/mac-guest.ts) as environment values from `infinitary-secrets-axi inject`; this
  * process, inside the guest, receives it on standard input after printing READY, and each child gets only what it needs.
  */
-import { spawnSync } from "node:child_process";
+import { type SpawnSyncOptions, type SpawnSyncReturns, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { appendFileSync, closeSync, constants, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { appendFileSync, closeSync, constants, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, resolve, sep } from "node:path";
 import { userInfo } from "node:os";
 import { fileURLToPath } from "node:url";
 
@@ -99,7 +99,7 @@ type Listing = { status: number | null; stdout?: string };
 
 /** `security -i` reads its command from standard input, so a password never sits on a command line. */
 const security = (command: string): void => {
-  const r = spawnSync("/usr/bin/security", ["-i"], { input: `${command}\n`, encoding: "utf8", env: cleanEnv(), stdio: leaseStdio(["pipe", "pipe", "pipe"]) });
+  const r = writer("/usr/bin/security", ["-i"], { input: `${command}\n`, encoding: "utf8", env: cleanEnv() });
   // security -i can echo a command that holds a password, so only its first word and status are kept.
   if (r.status !== 0 || /fail|error|denied|not found/i.test(r.stdout + r.stderr)) throw new Error(`the scratch keychain step "${command.split(" ")[0]}" failed (status ${r.status})`);
 };
@@ -110,7 +110,7 @@ let logFile = "";
 const run = (command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv): void => {
   // A fresh guest has no task launcher; the host reserves the guest's whole workload, so commands there run as they are.
   const fd = openSync(logFile, "a");
-  const r = spawnSync(command, args, { cwd, env, stdio: leaseStdio(["ignore", fd, fd]) });
+  const r = writer(command, args, { cwd, env }, ["ignore", fd, fd]);
   closeSync(fd);
   if (r.status !== 0) throw new Error(`${command} ${args.slice(0, 3).join(" ")} exited ${r.status}`);
 };
@@ -200,6 +200,7 @@ function preflight(f: Map<string, string>): { src: string; out: string; version:
     throw new Error(`${src} lacks the registered patch head ${pin.registeredHead}; fetch fleet/mac-fork-team-identity-on-0ed6210d into it`);
   checkPair(src, pin.registeredHead, pin);
   checkTool(resolve(HERE, "../.."), need("tool-head"));
+  checkNoOverlap(GUEST_HOME(), [src, out, goRoot, resolve(HERE, "../..")]);
   checkGuestToken(userInfo().homedir, need("guest-token"));
   const leftover = recordedKeychain();
   return { src, out, version, goRoot, pin, originalList: requireGuest(undefined, undefined, leftover), ...(leftover ? { leftover } : {}) };
@@ -227,12 +228,14 @@ export function parseJournal(text: string, submit: string, app: string): { sha25
   return { sha256, id };
 }
 
-export function restoreApp(submit: string, app: string, journal: string): void {
-  readJournal(submit, app, journal);
+export function restoreApp(submit: string, app: string, journal: string, admitted?: { sha256: string; id: string }): void {
+  const held = readJournal(submit, app, journal);
+  // The journal is the one admitted under the lease: a replacement since then, even for the same archive, is refused.
+  if (admitted && (held.id !== admitted.id || held.sha256 !== admitted.sha256)) throw new Error("the saved notarization journal changed since it was admitted");
   const incoming = `${app}.incoming`;
   rmSync(incoming, { recursive: true, force: true });
   mkdirSync(incoming, { recursive: true });
-  const r = spawnSync("/usr/bin/ditto", ["-x", "-k", submit, incoming], { env: cleanEnv() });
+  const r = writer("/usr/bin/ditto", ["-x", "-k", submit, incoming], { env: cleanEnv() });
   if (r.status !== 0 || !existsSync(join(incoming, basename(app)))) throw new Error("the submission archive did not extract");
   rmSync(app, { recursive: true, force: true });
   renameSync(join(incoming, basename(app)), app);
@@ -252,6 +255,11 @@ let heldLease = -1;
  */
 export function leaseStdio<T>(streams: T[]): (T | number)[] {
   return heldLease >= 0 ? [...streams, heldLease] : streams;
+}
+
+/** Every child that writes (files, the keychain list, the app) is started through here, so a lost holder's writers keep the lease. */
+export function writer(command: string, args: string[], options: SpawnSyncOptions = {}, streams: unknown[] = ["pipe", "pipe", "pipe"]): SpawnSyncReturns<string> {
+  return spawnSync(command, args, { ...options, stdio: leaseStdio(streams) as SpawnSyncOptions["stdio"] }) as SpawnSyncReturns<string>;
 }
 
 /**
@@ -292,11 +300,46 @@ export function recordedKeychain(home = GUEST_HOME()): string | undefined {
   return join(dir, KEYCHAIN);
 }
 
-/** Under the lease: remove the scratch keychain and the scratch folder, then require the guest's list to be empty again. */
-export function reclaimKeychain(path: string): void {
-  spawnSync("/usr/bin/security", ["delete-keychain", path], { env: cleanEnv(), stdio: leaseStdio(["ignore", "ignore", "ignore"]) });
-  rmSync(dirname(path), { recursive: true, force: true });
-  requireGuest(undefined, undefined);
+/** Every file in the scratch folder but the keychain: the credentials go on their own, whatever the keychain steps did. */
+function clearCredentials(dir: string): void {
+  try {
+    for (const name of readdirSync(dir)) if (name !== KEYCHAIN) rmSync(join(dir, name), { recursive: true, force: true });
+  } catch {}
+}
+
+/**
+ * Under the lease: delete the scratch keychain, remove the credential files, and only then, once the guest's list is read back empty,
+ * remove the scratch folder. A failed deletion or list read keeps the folder, which is the ownership record, for the next run.
+ */
+export function reclaimKeychain(
+  path: string,
+  del: (path: string) => unknown = (p) => writer("/usr/bin/security", ["delete-keychain", p], { env: cleanEnv() }, ["ignore", "ignore", "ignore"]),
+  check: () => unknown = () => requireGuest(),
+): void {
+  const dir = dirname(path);
+  try {
+    del(path);
+    check();
+  } finally {
+    clearCredentials(dir);
+  }
+  rmSync(dir, { recursive: true, force: true });
+}
+
+/** The scratch folder is removed with the whole of recovery, so nothing the run reads or writes may sit inside it, by any link. */
+export function checkNoOverlap(home: string, paths: string[]): void {
+  const real = (p: string): string => {
+    try {
+      return realpathSync(p);
+    } catch {
+      return resolve(p);
+    }
+  };
+  const scratch = join(real(home), SCRATCH);
+  for (const p of paths) {
+    const r = real(p);
+    if (r === scratch || r.startsWith(scratch + sep)) throw new Error(`${p} is inside the guest's scratch folder, which recovery removes`);
+  }
 }
 
 /**
@@ -328,34 +371,36 @@ async function build(f: Map<string, string>): Promise<void> {
   const resuming = f.get("resume") === "yes";
   const app = join(out, "dist/mac-universal/Infinitary.app");
   const submit = join(out, "notarize.zip");
-  const admit = (): void => {
+  const admit = (): { sha256: string; id: string } | undefined => {
     if (resuming) {
       if (!existsSync(journal) || !existsSync(request) || readFileSync(request, "utf8") !== asked)
         throw new Error(`${out} holds no saved notarization for this request; a resume never starts a new submission`);
       // Admitted before any secret is asked for: a malformed journal or another attempt's archive ends here.
-      readJournal(submit, app, journal);
-    } else if (existsSync(out)) throw new Error(`${out} exists; a new build claims a folder of its own, and a saved notarization is resumed with --resume yes`);
+      return readJournal(submit, app, journal);
+    }
+    if (existsSync(out)) throw new Error(`${out} exists; a new build claims a folder of its own, and a saved notarization is resumed with --resume yes`);
+    return undefined;
   };
   admit();
   const release = takeLease();
   try {
     // Checked again under the lease: another writer may have finished between the first check and it.
-    admit();
+    const admitted = admit();
     // The scratch folder and the search list are read again under the lease: a run interrupted since the preflight is found here.
-    const originalList = recoverUnderLease();
-    await buildLocked({ src, out, version, goRoot, pin, originalList, bundleVersion, work, journal, request, asked, resuming, app, submit });
+    recoverUnderLease();
+    await buildLocked({ src, out, version, goRoot, pin, admitted, bundleVersion, work, journal, request, asked, resuming, app, submit });
   } finally {
     release();
   }
 }
 
 type Admitted = {
-  src: string; out: string; version: string; goRoot: string; pin: ReleaseBuildPin; originalList: string; bundleVersion: string;
+  src: string; out: string; version: string; goRoot: string; pin: ReleaseBuildPin; admitted?: { sha256: string; id: string }; bundleVersion: string;
   work: string; journal: string; request: string; asked: string; resuming: boolean; app: string; submit: string;
 };
 
 async function buildLocked(a: Admitted): Promise<void> {
-  const { src, out, version, goRoot, pin, originalList, bundleVersion, work, journal, request, asked, resuming, app, submit } = a;
+  const { src, out, version, goRoot, pin, admitted, bundleVersion, work, journal, request, asked, resuming, app, submit } = a;
   const secrets = readSecrets(resuming ? NOTARY_NAMES : SECRET_NAMES, resuming) as Secrets;
   mkdirSync(out, { recursive: true });
   if (!resuming) writeFileSync(request, asked);
@@ -420,8 +465,8 @@ async function buildLocked(a: Admitted): Promise<void> {
     // The app that is stapled and shipped is always a fresh extraction of the archive the journal is bound to, so a retry after
     // stapling or a failed feed step starts from the submitted bytes and never needs another submission.
     // The first run has no journal yet; the notarizer writes it at the upload, and every later run restores from it.
-    if (resuming) restoreApp(submit, app, journal);
-    run("node", [join(HERE, "mac-notarize.ts"), src, submit, app, journal, ...(resuming ? ["--resume"] : [])], work, cleanEnv({
+    if (resuming) restoreApp(submit, app, journal, admitted);
+    run("node", [join(HERE, "mac-notarize.ts"), src, submit, app, journal, ...(resuming && admitted ? ["--resume", `--admitted=${admitted.id}:${admitted.sha256}`] : [])], work, cleanEnv({
       APPLE_API_KEY: key, APPLE_API_KEY_ID: secrets.FORK_NOTARY_KEY_ID, APPLE_API_ISSUER: secrets.FORK_NOTARY_ISSUER,
     }));
     run("scripts/verify-app.sh", [app, "--signed", "--gatekeeper"], work, cleanEnv());
@@ -433,27 +478,19 @@ async function buildLocked(a: Admitted): Promise<void> {
     rmSync(submit, { force: true });
     appendFileSync(logFile, `${JSON.stringify({ zip, sha256: sha, version, origin: FORK_ORIGIN, source: pin.head })}\n`);
   } finally {
-    // Nothing here depends on logging or on a keychain step succeeding: the credential files go whatever else fails, and the
-    // search list is read back every time, not only when the keychain file exists.
+    // The credential files go whatever else fails; the scratch folder, which records the keychain, goes only once the list reads empty.
     const note = (text: string): void => {
       try {
         appendFileSync(logFile, `${text}\n`);
       } catch {}
     };
-    let leftover = "";
     try {
-      if (existsSync(keychain)) {
-        const deleted = spawnSync("/usr/bin/security", ["delete-keychain", keychain], { env: cleanEnv() });
-        note(`delete-keychain: status ${deleted.status}`);
-        if (deleted.status !== 0) leftover = "the scratch keychain was not deleted";
-      }
-      const left = spawnSync("/usr/bin/security", ["list-keychains", "-d", "user"], { encoding: "utf8", env: cleanEnv() });
-      note(`list-keychains: status ${left.status}`);
-      if (left.status !== 0 || (left.stdout ?? "").trim() !== originalList) leftover ||= "the keychain search list is not the guest's original";
-    } finally {
-      rmSync(scratch, { recursive: true, force: true });
+      reclaimKeychain(keychain);
+      note("scratch keychain and credentials removed; the guest's keychain list is empty");
+    } catch (e) {
+      note(`cleanup failed: ${e instanceof Error ? e.message : String(e)}`);
+      throw new Error("the scratch keychain could not be removed or the guest's keychain list is not empty; the next run reclaims it");
     }
-    if (leftover) throw new Error(leftover);
   }
 }
 
