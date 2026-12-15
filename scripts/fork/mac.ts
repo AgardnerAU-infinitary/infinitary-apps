@@ -14,16 +14,13 @@ import { createHash, randomBytes } from "node:crypto";
 import { appendFileSync, closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadRegister } from "./candidate.ts";
 
 /** The certificate's own common name: Apple issued it in capitals, and the signer matches names exactly. */
 const IDENTITY = "Developer ID Application: ONE IDEA LATER PTY LTD (K4WRNRMX5C)";
 const INTERMEDIATE = "https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer";
 /** Release 1's approved source and the fork's download origin: the only ones a Mac build accepts. */
-const RELEASE_1_SOURCE = "28f334d06de829b0328082d76a3b75a0115624a1";
 const FORK_ORIGIN = "https://nuc.tail90f56f.ts.net:10000/";
 const HERE = dirname(fileURLToPath(import.meta.url));
-const MAC_PATCH_FILES = ["packaging/release-identity.json", "electron-builder.yml", ".github/workflows/mac-installer.yml", "scripts/release-signing-team.ts"];
 
 const flags = (argv: string[]): Map<string, string> => {
   const map = new Map<string, string>();
@@ -40,18 +37,29 @@ const required = (name: string): string => {
 /** The injected values no child may inherit; a step adds back only its own. */
 const SECRET_NAMES = ["FORK_P12_B64", "FORK_P12_PASSWORD", "FORK_NOTARY_P8", "FORK_NOTARY_KEY_ID", "FORK_NOTARY_ISSUER"];
 const cleanEnv = (extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv => {
-  const env = { ...process.env, ...extra };
-  for (const name of SECRET_NAMES) delete env[name];
-  return env;
+  const env = { ...process.env };
+  // Signing and notary variables of every kind stay out: the injected ones and any override the shell already carries.
+  for (const name of Object.keys(env)) if (SECRET_NAMES.includes(name) || /^(CSC_|APPLE_|FORK_|NOTARY|MAC_DEVELOPER_ID)/.test(name)) delete env[name];
+  return { ...env, ...extra };
 };
 
-/** A disposable guest, never the physical Mac behind it (kern.hv_vmm_present, as scripts/installer-environment.ts reads it). */
+/**
+ * A disposable guest with no personal keychains: the kernel reports a virtual machine, and the account's keychain search list
+ * holds only its own empty login keychain. The first alone proves virtualization, not that the guest is a fresh one.
+ */
 export function requireGuest(
-  read: () => { status: number | null; stdout: string } = () => spawnSync("/usr/sbin/sysctl", ["-n", "kern.hv_vmm_present"], { encoding: "utf8", timeout: 10_000 }),
+  read: () => { vm: { status: number | null; stdout: string }; list: string; identities: string } = () => ({
+    vm: spawnSync("/usr/sbin/sysctl", ["-n", "kern.hv_vmm_present"], { encoding: "utf8", timeout: 10_000, env: cleanEnv() }),
+    list: spawnSync("/usr/bin/security", ["list-keychains", "-d", "user"], { encoding: "utf8", env: cleanEnv() }).stdout,
+    identities: spawnSync("/usr/bin/security", ["find-identity", "-p", "codesigning"], { encoding: "utf8", env: cleanEnv() }).stdout,
+  }),
 ): void {
   const r = read();
-  if (r.status !== 0 || r.stdout.trim() !== "1")
+  if (r.vm.status !== 0 || r.vm.stdout.trim() !== "1")
     throw new Error("signing needs a disposable Mac guest: a keychain change here would reach this account's real keychain search list");
+  const listed = r.list.split("\n").map((l) => l.trim().replace(/^"|"$/g, "")).filter(Boolean);
+  if (listed.some((l) => !/\/Library\/Keychains\/login\.keychain-db$/.test(l)) || !/^\s*0 identities found/m.test(r.identities))
+    throw new Error("the guest holds personal keychains or identities; signing needs a fresh disposable guest");
 }
 
 /** `security -i` reads its command from standard input, so a password never sits on a command line. */
@@ -76,36 +84,30 @@ const run = (command: string, args: string[], cwd: string, env: NodeJS.ProcessEn
 
 const git = (cwd: string, ...args: string[]): string => spawnSync("git", args, { cwd, encoding: "utf8", env: cleanEnv() }).stdout.trim();
 
-/**
- * The checkout is exactly the register's Mac patch head, which sits on release 1's source: clean, descended from it, and
- * changing only the files the patch is allowed to change.
- */
-export function checkSource(src: string, head: string, patchFiles: readonly string[] = MAC_PATCH_FILES, base: string = RELEASE_1_SOURCE): void {
-  if (git(src, "rev-parse", "HEAD") !== head) throw new Error(`${src} is not at the approved Mac patch head ${head}`);
-  if (git(src, "status", "--porcelain")) throw new Error(`${src} has uncommitted changes`);
-  if (spawnSync("git", ["merge-base", "--is-ancestor", base, head], { cwd: src }).status !== 0)
-    throw new Error(`${head} does not descend from release 1's source ${base}`);
-  const extra = git(src, "diff", "--name-only", base, head).split("\n").filter((f) => f && !patchFiles.includes(f));
-  if (extra.length) throw new Error(`the Mac patch changes more than its own files: ${extra.join(", ")}`);
+export type ReleaseBuildPin = { base: string; head: string; files: Record<string, string> };
+
+/** The Mac build's pin: release 1's source plus the registered patch's four files, byte for byte (fork/mac-patch.json). */
+export function releaseBuildPin(): ReleaseBuildPin {
+  const raw = JSON.parse(readFileSync(join(HERE, "../../fork/mac-patch.json"), "utf8")) as { releaseBuild?: ReleaseBuildPin };
+  if (!raw.releaseBuild?.head || !raw.releaseBuild.base || !raw.releaseBuild.files) throw new Error("fork/mac-patch.json has no releaseBuild pin");
+  return raw.releaseBuild;
 }
 
-/** The one-upload notarization of the app's own `notarizeArtifact`, resumable from its journal. */
-const NOTARIZE_ONCE = `import { spawnSync } from "node:child_process";
-import { join } from "node:path";
-import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
-import { notarizationRunner, notarizeArtifact, recordNotarizationNetwork } from "./notarize.ts";
-const [upload, target, journal] = process.argv.slice(2);
-const auth = ["--key", process.env.APPLE_API_KEY, "--key-id", process.env.APPLE_API_KEY_ID, "--issuer", process.env.APPLE_API_ISSUER];
-const modules = await openModuleRunner();
-try {
-  const { hostEnv } = await modules.import(join(REPO_ROOT, "src/core/hostEnv.ts"));
-  const env = hostEnv();
-  await notarizeArtifact({ upload, target, journal }, {
-    run: notarizationRunner(env), auth, now: Date.now, pause: (ms) => new Promise((r) => setTimeout(r, ms)),
-    recordNetwork: (op, attempt, result) => recordNotarizationNetwork(journal, op, attempt, result, (c, a) => spawnSync(c, a, { env, encoding: "utf8", timeout: 10_000 })),
-  });
-} finally { await modules.close(); }
-`;
+/**
+ * The checkout is exactly the pinned head on release 1's source: clean, descended from it, changing only the pinned files, each
+ * byte for byte as pinned. The registered head is on upstream and is how a clean checkout retrieves the patch; this is the
+ * release-1-based copy of it that is built.
+ */
+export function checkSource(src: string, pin: ReleaseBuildPin): void {
+  if (git(src, "rev-parse", "HEAD") !== pin.head) throw new Error(`${src} is not at the approved Mac build head ${pin.head}`);
+  if (git(src, "status", "--porcelain")) throw new Error(`${src} has uncommitted changes`);
+  if (spawnSync("git", ["merge-base", "--is-ancestor", pin.base, pin.head], { cwd: src, env: cleanEnv() }).status !== 0)
+    throw new Error(`${pin.head} does not descend from release 1's source ${pin.base}`);
+  const extra = git(src, "diff", "--name-only", pin.base, pin.head).split("\n").filter((f) => f && !(f in pin.files));
+  if (extra.length) throw new Error(`the Mac patch changes more than its own files: ${extra.join(", ")}`);
+  for (const [file, blob] of Object.entries(pin.files))
+    if (git(src, "rev-parse", `${pin.head}:${file}`) !== blob) throw new Error(`${file} is not the registered patch's copy`);
+}
 
 async function build(f: Map<string, string>): Promise<void> {
   const need = (name: string): string => {
@@ -117,18 +119,21 @@ async function build(f: Map<string, string>): Promise<void> {
   const out = resolve(need("out"));
   const version = need("version");
   const goRoot = resolve(need("go"));
-  const mac = loadRegister(join(HERE, "../../fork/mac-patch.json")).patches[0];
-  if (!mac?.head) throw new Error("fork/mac-patch.json names no patch head");
+  const pin = releaseBuildPin();
   if (need("origin") !== FORK_ORIGIN) throw new Error(`--origin is the fork's origin ${FORK_ORIGIN}`);
   if (!/^\d+\.\d+\.\d+-alpha\.\d+$/.test(version)) throw new Error("--version is an alpha version such as 0.8.18-alpha.1001");
-  checkSource(src, mac.head);
+  checkSource(src, pin);
   requireGuest();
   const bundleVersion = version.split("-")[0] as string;
   const work = join(out, "source");
   const journal = join(out, "notarization.json");
-  const resuming = existsSync(journal);
-  if (existsSync(out) && !resuming) throw new Error(`${out} exists; a build claims a folder of its own`);
+  const request = join(out, "request.json");
+  const asked = JSON.stringify({ version, origin: FORK_ORIGIN, head: pin.head });
+  // A folder is resumed only when it was made for this very request, so a saved journal never vouches for another build.
+  const resuming = existsSync(journal) && existsSync(request) && readFileSync(request, "utf8") === asked;
+  if (existsSync(out) && !resuming) throw new Error(`${out} exists and is not this build's saved notarization; a build claims a folder of its own`);
   mkdirSync(out, { recursive: true });
+  if (!resuming) writeFileSync(request, asked);
   logFile = join(out, "build.log");
   appendFileSync(logFile, "");
   const scratch = join(out, "scratch");
@@ -140,7 +145,7 @@ async function build(f: Map<string, string>): Promise<void> {
     if (!resuming) {
       // The build runs in a disposable copy: the approved checkout is never changed.
       run("git", ["clone", "-q", "--local", src, work], out, cleanEnv());
-      run("git", ["checkout", "-q", "--detach", mac.head], work, cleanEnv());
+      run("git", ["checkout", "-q", "--detach", pin.head], work, cleanEnv());
       const file = join(work, "packaging/release-source.json");
       const original = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
       writeFileSync(file, `${JSON.stringify({ ...original, downloadBase: FORK_ORIGIN }, null, 2)}\n`);
@@ -181,23 +186,27 @@ async function build(f: Map<string, string>): Promise<void> {
       run("scripts/check-app-launch.sh", [app, version], work, cleanEnv());
       run("scripts/check-helper.sh", [app], work, cleanEnv());
       run("/usr/bin/ditto", ["-c", "-k", "--sequesterRsrc", "--keepParent", app, submit], work, cleanEnv());
-      writeFileSync(join(work, "scripts/fork-notarize-once.ts"), NOTARIZE_ONCE);
     }
     const key = join(scratch, "notarization.p8");
     writeFileSync(key, required("FORK_NOTARY_P8"), { mode: 0o600 });
     // Only the notarizer gets the key; the same journal and zip resume an interrupted submission and never upload twice.
-    run("node", ["scripts/fork-notarize-once.ts", submit, app, journal], work, cleanEnv({
+    run("node", [join(HERE, "mac-notarize.ts"), work, submit, app, journal], work, cleanEnv({
       APPLE_API_KEY: key, APPLE_API_KEY_ID: required("FORK_NOTARY_KEY_ID"), APPLE_API_ISSUER: required("FORK_NOTARY_ISSUER"),
     }));
-    rmSync(submit, { force: true });
     run("scripts/verify-app.sh", [app, "--signed", "--gatekeeper"], work, cleanEnv());
     const zip = join(out, `Infinitary-${version}-universal.zip`);
     run("/usr/bin/ditto", ["-c", "-k", "--sequesterRsrc", "--keepParent", app, zip], work, cleanEnv());
     const sha = createHash("sha256").update(readFileSync(zip)).digest("hex");
     writeFileSync(`${zip}.sha256`, `${sha}  ${zip.slice(zip.lastIndexOf("/") + 1)}\n`);
-    appendFileSync(logFile, `${JSON.stringify({ zip, sha256: sha, version, origin: FORK_ORIGIN, source: mac.head })}\n`);
+    rmSync(submit, { force: true });
+    appendFileSync(logFile, `${JSON.stringify({ zip, sha256: sha, version, origin: FORK_ORIGIN, source: pin.head })}\n`);
   } finally {
-    if (existsSync(keychain)) spawnSync("/usr/bin/security", ["delete-keychain", keychain], { env: cleanEnv() });
+    if (existsSync(keychain)) {
+      const deleted = spawnSync("/usr/bin/security", ["delete-keychain", keychain], { env: cleanEnv() });
+      const left = spawnSync("/usr/bin/security", ["list-keychains", "-d", "user"], { encoding: "utf8", env: cleanEnv() }).stdout;
+      appendFileSync(logFile, `delete-keychain: status ${deleted.status}; still listed: ${left.includes("fork-signing")}\n`);
+      if (deleted.status !== 0 || left.includes("fork-signing")) throw new Error("the scratch keychain was not removed from the search list");
+    }
     rmSync(scratch, { recursive: true, force: true });
   }
 }

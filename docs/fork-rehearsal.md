@@ -164,20 +164,22 @@ It keeps `COMPANY_` as the team's secrets prefix in `scripts/release-signing-tea
 
 Before it reads any signing input the command checks that:
 
-- the kernel reports a disposable Mac guest (`kern.hv_vmm_present`), because creating and deleting a keychain changes the account's keychain search list, which a scratch `HOME` does not move; a physical Mac is refused;
-- `--src` is a clean checkout at the register's patch head, descended from release 1's source and changing only the patch's four files;
+- the kernel reports a virtual Mac (`kern.hv_vmm_present`) and the account's keychain search list holds only its own empty login keychain, because creating and deleting a keychain changes that list, which a scratch `HOME` does not move; a physical Mac or a guest with personal keychains is refused, and a scratch keychain still on the list after its deletion fails the build;
+- `--src` is a clean checkout at the pinned build head (`releaseBuild` in `fork/mac-patch.json`), descended from release 1's source, changing only the patch's four files, each byte for byte the registered patch's copy; the registered head is the upstream-based one a clean checkout retrieves, and the build head is the same four files on release 1's source;
 - `--origin` is the fork's origin and `--version` an alpha version.
 
 The build runs in a disposable copy of that checkout, where it writes the origin overlay (`packaging/release-source.json`, `downloadBase`), so the approved checkout is never changed and no provider override is used.
 It takes the signing material only as environment values from `infinitary-secrets-axi inject`, and each child gets only what it needs: the download, the build, the launch gates and the worker gate get none of it, the build sees only the scratch keychain's path, and only the notarizer gets the key, its ID and the issuer.
 It imports the certificate and Apple's Developer ID intermediate into a scratch keychain inside a scratch folder, names that keychain on every signing call and deletes it when it ends.
 It signs a throwaway executable, builds the tailscale helper and the app with the release `electron-builder.yml` (which is the release's own packaging path and so runs only in the guest), then runs the repo's `verify-app.sh --signed`, `check-app-launch.sh` and `check-helper.sh` gates, notarizes, runs the Gatekeeper gate and zips the stapled app beside a `.sha256` line.
-Notarization is the app's own `notarizeArtifact` with its default budgets and one upload; the journal is `notarization.json` in the output folder, and a second run with the same folder resumes that journal and zip and never uploads again.
+Notarization is the app's own `notarizeArtifact` with its default budgets and one upload; the journal is `notarization.json` in the output folder, and a second run with the same folder resumes that journal and zip only when its `request.json` names the same version, origin and head, runs the checked-in `scripts/fork/mac-notarize.ts`, and never uploads again.
+The submission zip is kept until the archive is finished.
 Each step's output goes to `build.log` in the output folder, because a program the secrets tool runs shows none.
 
 The first install of a fork copy on a Mac is manual: copies installed from the official build accept only the official teams in their code requirement, so they do not take the fork's archive.
 A fork copy accepts both the official team and the fork's team (`acceptedTeamIds`).
 The command does not write the Mac channel feed (`feeds/alpha-mac.yml`) or the version manifest: the project's feed writer needs a signed disk image and the Linux publication record, which the fork's release does not carry, so a window update is not yet servable and the update proof stays open.
 
-The three Mac scenarios (first install, worker and window, window update) run in a disposable Mac guest with a scratch install location and launchd domain, against the compiled fork origin with no provider bypass and a signer the guest does not already trust.
+The three Mac scenarios (first install, worker and window, window update) run in a disposable Mac guest with a scratch install location and launchd domain, against the compiled fork origin with no provider bypass and a signer the guest does not already trust; the installed app must refuse an archive signed by a different signer.
+None of the three runs on AG MBP.
 Their externally visible effects are one Apple notarization submission and files under the fork origin's folder; each needs its own approval before a run.

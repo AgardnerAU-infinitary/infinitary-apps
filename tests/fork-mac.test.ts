@@ -6,18 +6,32 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadRegister } from "../scripts/fork/candidate.ts";
-import { checkSource, requireGuest } from "../scripts/fork/mac.ts";
+import { checkSource, releaseBuildPin, requireGuest } from "../scripts/fork/mac.ts";
 
 describe("the fork's Mac build", () => {
-  it("refuses a physical Mac and accepts a guest, by the kernel's virtual-machine reading", () => {
-    expect(() => requireGuest(() => ({ status: 0, stdout: "0\n" }))).toThrow(
+  it("accepts only a virtual Mac whose keychain list holds just its own empty login keychain", () => {
+    const login = '    "/Users/guest/Library/Keychains/login.keychain-db"\n';
+    const none = "     0 identities found\n";
+    const guest = { vm: { status: 0, stdout: "1\n" }, list: login, identities: none };
+    expect(() => requireGuest(() => ({ ...guest, vm: { status: 0, stdout: "0\n" } }))).toThrow(
       /disposable Mac guest/,
     );
-    expect(() => requireGuest(() => ({ status: 1, stdout: "" }))).toThrow(/disposable Mac guest/);
-    expect(() => requireGuest(() => ({ status: 0, stdout: "1\n" }))).not.toThrow();
+    expect(() => requireGuest(() => ({ ...guest, vm: { status: 1, stdout: "" } }))).toThrow(
+      /disposable Mac guest/,
+    );
+    expect(() =>
+      requireGuest(() => ({
+        ...guest,
+        list: `${login}    "/Users/guest/Library/Keychains/work.keychain-db"\n`,
+      })),
+    ).toThrow(/personal keychains/);
+    expect(() =>
+      requireGuest(() => ({ ...guest, identities: "     1 identities found\n" })),
+    ).toThrow(/personal keychains/);
+    expect(() => requireGuest(() => guest)).not.toThrow();
   });
 
-  it("accepts only a clean checkout at the patch head that changes only the patch's files", () => {
+  it("accepts only a clean checkout at the pinned head whose pinned files match byte for byte and nothing else changes", () => {
     const dir = mkdtempSync(join(tmpdir(), "fork-mac-"));
     const git = (...a: string[]) =>
       execFileSync("git", a, {
@@ -40,18 +54,35 @@ describe("the fork's Mac build", () => {
       writeFileSync(join(dir, "a.txt"), "2\n");
       git("commit", "-qam", "patch");
       const head = git("rev-parse", "HEAD");
-      expect(() => checkSource(dir, head, ["a.txt"], base)).not.toThrow();
-      expect(() => checkSource(dir, head, ["b.txt"], base)).toThrow(
-        /more than its own files: a.txt/,
+      const pin = { base, head, files: { "a.txt": git("rev-parse", "HEAD:a.txt") } };
+      expect(() => checkSource(dir, pin)).not.toThrow();
+      expect(() =>
+        checkSource(dir, { ...pin, files: { "b.txt": pin.files["a.txt"] as string } }),
+      ).toThrow(/more than its own files: a.txt/);
+      expect(() => checkSource(dir, { ...pin, files: { "a.txt": base } })).toThrow(
+        /not the registered patch's copy/,
       );
-      expect(() => checkSource(dir, base, ["a.txt"], base)).toThrow(
-        /not at the approved Mac patch head/,
+      expect(() => checkSource(dir, { ...pin, head: base })).toThrow(
+        /not at the approved Mac build head/,
       );
       writeFileSync(join(dir, "a.txt"), "dirty\n");
-      expect(() => checkSource(dir, head, ["a.txt"], base)).toThrow(/uncommitted/);
+      expect(() => checkSource(dir, pin)).toThrow(/uncommitted/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("pins the configured Mac build to release 1's source, a different head from the registered upstream one, with the same four files", () => {
+    const pin = releaseBuildPin();
+    const registered = loadRegister(join(__dirname, "../fork/mac-patch.json")).patches[0];
+    expect(pin.base).toBe("28f334d06de829b0328082d76a3b75a0115624a1");
+    expect(pin.head).not.toBe(registered?.head);
+    expect(Object.keys(pin.files).sort()).toEqual([
+      ".github/workflows/mac-installer.yml",
+      "electron-builder.yml",
+      "packaging/release-identity.json",
+      "scripts/release-signing-team.ts",
+    ]);
   });
 
   it("keeps the Mac team patch out of the ordinary register and pins it to its exact base and fork branch", () => {
