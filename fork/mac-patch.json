@@ -9,7 +9,7 @@
       "upstreamLink": "https://github.com/infinitary-labs/infinitary-apps/pulls",
       "dependencies": [],
       "behaviourTest": {
-        "owns": "A Mac release names the fork's Developer ID team as its signer and accepts it and the official team in its code requirement.",
+        "owns": "A Mac release names the fork's Developer ID team as its signer and the only team its code requirement accepts, and the hosted release refuses that team because it keeps no hosted signing material.",
         "paths": [
           "tests/release-contract.test.ts",
           "tests/release-sign.test.ts",
@@ -18,8 +18,8 @@
         ]
       },
       "base": "0ed6210d7c1212c3fd4e55a6ff9d82990414d284",
-      "head": "93b0d535892e595858d22a147642012483188fcf",
-      "note": "Fork-only: sets packaging/release-identity.json, electron-builder.yml's mac.identity and the installer check's identity to the issued certificate name ONE IDEA LATER PTY LTD (team K4WRNRMX5C), and keeps the official team in acceptedTeamIds. Never offered upstream. Valid on this exact base only: a build on any other base stops as repair-stale.",
+      "head": "b7b9818bfec286ef1bf115ea2fb8314f564834f5",
+      "note": "Fork-only: sets packaging/release-identity.json and electron-builder.yml's mac.identity to the issued certificate name ONE IDEA LATER PTY LTD (team K4WRNRMX5C), accepts only that team in acceptedTeamIds, and keeps the team out of hosted release signing (LOCAL_SIGNING_TEAMS). Never offered upstream. Valid on this exact base only: a build on any other base stops as repair-stale.",
       "repair": {
         "upstreamSha": "0ed6210d7c1212c3fd4e55a6ff9d82990414d284",
         "from": "0ed6210d7c1212c3fd4e55a6ff9d82990414d284",
@@ -28,15 +28,17 @@
     }
   ],
   "releaseBuild": {
-    "note": "The Mac build's checkout: release 1's source plus the same four files as the registered head, byte for byte (each blob equals the one at the registered head).",
+    "note": "The Mac build's checkout: release 1's source plus the same six files as the registered head, byte for byte (each blob equals the one at the registered head).",
     "base": "28f334d06de829b0328082d76a3b75a0115624a1",
-    "head": "b602cf3d257357cc3eaafd789360ba202a673f62",
-    "registeredHead": "93b0d535892e595858d22a147642012483188fcf",
+    "head": "99d3e43a77ae7a07f1bee77899b85b738a05b5f1",
+    "registeredHead": "b7b9818bfec286ef1bf115ea2fb8314f564834f5",
     "files": {
-      "packaging/release-identity.json": "2c15522a6a0f2881d3f2b3427865f8edadb5b191",
+      "packaging/release-identity.json": "232482578a775475d12c319c7632168b0c246499",
       "electron-builder.yml": "f762803e5df26ef9506629499fcc9c67df386bd9",
-      ".github/workflows/mac-installer.yml": "cbc0230088879061a7195e5da3a9125e870a4368",
-      "scripts/release-signing-team.ts": "61f5244e2856a6b9b99f127d7d1856afc6bb9895"
+      "scripts/release-signing-team.ts": "663ca50fee6870b3a04d229f9b4a0215aaea98ab",
+      "tests/release-contract.test.ts": "4445f4e7f8c2b8bb57954205facc3a971e57b2af",
+      "tests/release-workflows-installers.test.ts": "eea4aed92c00c2f283dde926c0b64ce3ac650c01",
+      "tests/release-workflows-resolve.test.ts": "75ff44bed4603a4f9ed1f9fc91e17da96ecb0272"
     }
   }
 }

@@ -17,6 +17,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadRegister } from "../scripts/fork/candidate.ts";
 import {
+  accountHome,
   checkPair,
   checkSource,
   releaseBuildPin,
@@ -26,7 +27,7 @@ import {
 
 describe("the fork's Mac build", () => {
   it("accepts only a virtual Mac whose keychain list holds just its own login keychain, and reads no keychain on a physical one", () => {
-    const home = process.env.HOME ?? "";
+    const home = accountHome();
     const login = `    "${home}/Library/Keychains/login.keychain-db"\n`;
     const none = "     0 identities found\n";
     const vm = { status: 0, stdout: "1\n" };
@@ -147,17 +148,19 @@ describe("the fork's Mac build", () => {
     }
   });
 
-  it("pins the configured Mac build to release 1's source, a different head from the registered upstream one, with the same four files", () => {
+  it("pins the configured Mac build to release 1's source, a different head from the registered upstream one, with the same six files", () => {
     const pin = releaseBuildPin();
     const registered = loadRegister(join(__dirname, "../fork/mac-patch.json")).patches[0];
     expect(pin.base).toBe("28f334d06de829b0328082d76a3b75a0115624a1");
     expect(pin.registeredHead).toBe(registered?.head);
     expect(pin.head).not.toBe(pin.registeredHead);
     expect(Object.keys(pin.files).sort()).toEqual([
-      ".github/workflows/mac-installer.yml",
       "electron-builder.yml",
       "packaging/release-identity.json",
       "scripts/release-signing-team.ts",
+      "tests/release-contract.test.ts",
+      "tests/release-workflows-installers.test.ts",
+      "tests/release-workflows-resolve.test.ts",
     ]);
   });
 
@@ -215,16 +218,19 @@ describe("the fork's Mac build", () => {
     }
   });
 
-  it("stops the notarizer before any Apple call when its key, archive or source is missing", () => {
+  it("stops the notarizer before any Apple call when its key, archive or source is missing, with a stand-in xcrun that must never run", () => {
     const dir = mkdtempSync(join(tmpdir(), "fork-mac-notary-"));
     try {
       const root = join(__dirname, "..");
       const zip = join(dir, "a.zip");
       const key = join(dir, "key.p8");
+      const called = join(dir, "xcrun.called");
+      const xcrun = join(dir, "xcrun");
+      writeFileSync(xcrun, `#!/bin/sh\necho called >> "${called}"\nexit 1\n`, { mode: 0o755 });
       writeFileSync(zip, "x");
       writeFileSync(key, "k");
       const run = (args: string[], env: Record<string, string>) =>
-        spawnSync("node", [join(root, "scripts/fork/mac-notarize.ts"), ...args], {
+        spawnSync("node", [join(root, "scripts/fork/mac-notarize.ts"), ...args, xcrun], {
           encoding: "utf8",
           env: { PATH: process.env.PATH ?? "", ...env },
         });
@@ -238,6 +244,7 @@ describe("the fork's Mac build", () => {
       expect(run([join(dir, "no-source"), zip, dir, join(dir, "j.json")], auth).stderr).toMatch(
         /no-source is missing/,
       );
+      expect(existsSync(called)).toBe(false);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -285,17 +292,91 @@ describe("the fork's Mac build", () => {
     }
   });
 
-  it("leaves an existing app untouched and asks Apple for nothing when the saved submission archive is not the submitted bytes", () => {
+  it("leaves an existing app untouched when the retained journal names another archive, app or digest, even if archive and sidecar agree", () => {
     const dir = mkdtempSync(join(tmpdir(), "fork-mac-restore-"));
     try {
       const app = join(dir, "Infinitary.app");
       mkdirSync(app);
       writeFileSync(join(app, "marker"), "kept");
       const zip = join(dir, "notarize.zip");
-      writeFileSync(zip, "tampered");
-      writeFileSync(`${zip}.sha256`, `${createHash("sha256").update("submitted").digest("hex")}\n`);
-      expect(() => restoreApp(zip, app)).toThrow(/not the one that was submitted/);
+      writeFileSync(zip, "other attempt");
+      const digest = createHash("sha256").update("other attempt").digest("hex");
+      writeFileSync(`${zip}.sha256`, `${digest}\n`);
+      const journal = join(dir, "notarization.json");
+      const write = (state: object) => writeFileSync(journal, JSON.stringify(state));
+      const submitted = createHash("sha256").update("submitted").digest("hex");
+      write({ upload: zip, target: app, sha256: submitted, phase: "submitted" });
+      expect(() => restoreApp(zip, app, journal)).toThrow(/not the one the journal recorded/);
+      write({
+        upload: join(dir, "elsewhere.zip"),
+        target: app,
+        sha256: digest,
+        phase: "submitted",
+      });
+      expect(() => restoreApp(zip, app, journal)).toThrow(/another archive or app/);
+      write({ upload: zip, target: join(dir, "Other.app"), sha256: digest, phase: "submitted" });
+      expect(() => restoreApp(zip, app, journal)).toThrow(/another archive or app/);
       expect(readFileSync(join(app, "marker"), "utf8")).toBe("kept");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("looks for the login keychain in the account's home, not in a scratch HOME", () => {
+    const login = `    "${accountHome()}/Library/Keychains/login.keychain-db"\n`;
+    const read = () => ({
+      vm: { status: 0, stdout: "1\n" },
+      list: { status: 0, stdout: login },
+      identities: { status: 0, stdout: "     0 identities found\n" },
+    });
+    const saved = process.env.HOME;
+    process.env.HOME = "/tmp/scratch-home";
+    try {
+      expect(requireGuest(read)).toBe(login.trim());
+    } finally {
+      process.env.HOME = saved;
+    }
+  });
+
+  it("launches the guest build only after a credential-free preflight passes there, sending secrets on standard input alone", () => {
+    const dir = mkdtempSync(join(tmpdir(), "fork-mac-guest-"));
+    try {
+      const launcher = join(__dirname, "../scripts/fork/mac-guest.ts");
+      // A stand-in for the guest's exec program: it records its arguments, its environment's secret names and its input.
+      const log = join(dir, "exec.log");
+      const exec = join(dir, "exec");
+      writeFileSync(
+        exec,
+        `#!/bin/sh\necho "ARGS $*" >> "${log}"\necho "ENV $(env | grep -c '^FORK_')" >> "${log}"\ncase "$*" in *preflight*) exit $PREFLIGHT_STATUS;; esac\ncat >> "${log}"\nexit 0\n`,
+        { mode: 0o755 },
+      );
+      const secrets = {
+        FORK_P12_B64: "p12",
+        FORK_P12_PASSWORD: "pw",
+        FORK_NOTARY_P8: "p8",
+        FORK_NOTARY_KEY_ID: "kid",
+        FORK_NOTARY_ISSUER: "iss",
+      };
+      const launch = (status: string) =>
+        spawnSync("node", [launcher, exec, "vm1", "/guest/src", "--out", "/o"], {
+          encoding: "utf8",
+          env: { PATH: process.env.PATH ?? "", PREFLIGHT_STATUS: status, ...secrets },
+        });
+      const refused = launch("1");
+      expect(refused.status).toBe(1);
+      expect(readFileSync(log, "utf8")).not.toMatch(/build|"FORK_P12_B64"/);
+      rmSync(log);
+      const ok = launch("0");
+      expect(ok.status, ok.stderr).toBe(0);
+      const lines = readFileSync(log, "utf8");
+      expect(lines).toContain(
+        "ARGS exec vm1 -- node /guest/src/scripts/fork/mac.ts preflight --out /o",
+      );
+      expect(lines).toContain(
+        "ARGS exec -i vm1 -- node /guest/src/scripts/fork/mac.ts build --out /o --secrets-stdin yes",
+      );
+      expect(lines).not.toMatch(/ENV [1-9]/);
+      expect(JSON.parse(lines.slice(lines.lastIndexOf("{")))).toEqual(secrets);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -13,6 +13,7 @@ import { spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { appendFileSync, closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
+import { userInfo } from "node:os";
 import { fileURLToPath } from "node:url";
 
 /** The certificate's own common name: Apple issued it in capitals, and the signer matches names exactly. */
@@ -28,8 +29,15 @@ const flags = (argv: string[]): Map<string, string> => {
   return map;
 };
 
+/**
+ * Secrets the guest launcher (mac-guest.ts) passes on standard input as one JSON object, so they never sit in the guest's
+ * environment or on a command line. Read once, and only when a step first needs a value, after the build's own preflight.
+ */
+let fromStdin: Record<string, string> | undefined;
+let useStdin = false;
 const required = (name: string): string => {
-  const value = process.env[name];
+  if (useStdin) fromStdin ??= JSON.parse(readFileSync(0, "utf8")) as Record<string, string>;
+  const value = useStdin ? fromStdin?.[name] : process.env[name];
   if (!value) throw new Error(`missing ${name}`);
   return value;
 };
@@ -42,6 +50,8 @@ const cleanEnv = (extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv => {
   for (const name of Object.keys(env)) if (SECRET_NAMES.includes(name) || /^(CSC_|APPLE_|FORK_|NOTARY|MAC_DEVELOPER_ID)/.test(name)) delete env[name];
   return { ...env, ...extra };
 };
+
+export const accountHome = (): string => userInfo().homedir;
 
 /**
  * A disposable guest with no personal keychains: the kernel reports a virtual machine, and the account's keychain search list
@@ -61,7 +71,8 @@ export function requireGuest(
   if (r.vm.status !== 0 || r.vm.stdout.trim() !== "1")
     throw new Error("signing needs a disposable Mac guest: a keychain change here would reach this account's real keychain search list");
   const { list, identities } = r.list && r.identities ? { list: r.list, identities: r.identities } : readKeychains();
-  const login = join(process.env.HOME ?? "", "Library/Keychains/login.keychain-db");
+  // The account's own home, not $HOME: a scratch HOME does not move the keychain search list, which the account owns.
+  const login = join(accountHome(), "Library/Keychains/login.keychain-db");
   const listed = (list.stdout ?? "").split("\n").map((l) => l.trim().replace(/^"|"$/g, "")).filter(Boolean);
   if (
     list.status !== 0 || identities.status !== 0 || listed.length > 1 || listed.some((l) => l !== login) ||
@@ -82,14 +93,10 @@ const q = (value: string): string => JSON.stringify(value);
 
 /** Every step's output goes to the build's log, which a program run by the secrets tool has no other place to show. */
 let logFile = "";
-const launcherPresent = (): boolean => spawnSync("/usr/bin/which", ["infinitary-load-axi"], { env: process.env }).status === 0;
-const run = (command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv, load = false): void => {
+const run = (command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv): void => {
   // A fresh guest has no task launcher; the host reserves the guest's whole workload, so commands there run as they are.
-  const [program, programArgs] = load && launcherPresent()
-    ? ["infinitary-load-axi", ["run", "--processors", "8", "--memory-mib", "16384", "--", command, ...args]] as const
-    : [command, args] as const;
   const fd = openSync(logFile, "a");
-  const r = spawnSync(program, [...programArgs], { cwd, env, stdio: ["ignore", fd, fd] });
+  const r = spawnSync(command, args, { cwd, env, stdio: ["ignore", fd, fd] });
   closeSync(fd);
   if (r.status !== 0) throw new Error(`${command} ${args.slice(0, 3).join(" ")} exited ${r.status}`);
 };
@@ -158,13 +165,15 @@ function preflight(f: Map<string, string>): { src: string; out: string; version:
 }
 
 /**
- * The shipped app is a fresh extraction of the submitted archive. The archive's recorded digest is checked first and the
- * extraction goes to its own folder, so wrong bytes leave the existing app untouched and no Apple request is made.
+ * The shipped app is a fresh extraction of the submitted archive. The retained submission journal is the source of truth: its
+ * upload path, target and digest must be this archive and this app before anything is replaced, so wrong bytes, or an archive
+ * from another attempt, leave the existing app untouched and make no Apple request.
  */
-export function restoreApp(submit: string, app: string): void {
-  const recorded = readFileSync(`${submit}.sha256`, "utf8").trim();
-  if (createHash("sha256").update(readFileSync(submit)).digest("hex") !== recorded)
-    throw new Error("the saved submission archive is not the one that was submitted");
+export function restoreApp(submit: string, app: string, journal: string): void {
+  const state = JSON.parse(readFileSync(journal, "utf8")) as { upload?: string; target?: string; sha256?: string };
+  if (state.upload !== submit || state.target !== app) throw new Error("the saved notarization journal is for another archive or app");
+  if (createHash("sha256").update(readFileSync(submit)).digest("hex") !== state.sha256)
+    throw new Error("the saved submission archive is not the one the journal recorded");
   const incoming = `${app}.incoming`;
   rmSync(incoming, { recursive: true, force: true });
   mkdirSync(incoming, { recursive: true });
@@ -202,7 +211,7 @@ async function build(f: Map<string, string>): Promise<void> {
       const file = join(work, "packaging/release-source.json");
       const original = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
       writeFileSync(file, `${JSON.stringify({ ...original, downloadBase: FORK_ORIGIN }, null, 2)}\n`);
-      run("pnpm", ["install", "--frozen-lockfile"], work, cleanEnv(), true);
+      run("pnpm", ["install", "--frozen-lockfile"], work, cleanEnv());
 
       const p12 = join(scratch, "identity.p12");
       writeFileSync(p12, Buffer.from(required("FORK_P12_B64").replace(/\s/g, ""), "base64"), { mode: 0o600 });
@@ -228,25 +237,25 @@ async function build(f: Map<string, string>): Promise<void> {
       // The build sees the scratch keychain's path and nothing of the signing or notary material.
       const buildEnv = cleanEnv({ PATH: `${join(goRoot, "bin")}:${process.env.PATH ?? ""}`, CSC_KEYCHAIN: keychain, INFINITARY_RELEASE_VERSION: version });
       run("node", ["scripts/build-tailscale.ts"], work, buildEnv);
-      run("pnpm", ["build"], work, buildEnv, true);
+      run("pnpm", ["build"], work, buildEnv);
       run("pnpm", [
         "exec", "electron-builder", "--mac", "dir", "--universal", "--publish", "never", "-c.mac.notarize=false",
         `-c.extraMetadata.version=${version}`, `-c.mac.bundleShortVersion=${bundleVersion}`, `-c.mac.bundleVersion=${bundleVersion}`,
         `-c.directories.output=${join(out, "dist")}`,
-      ], work, buildEnv, true);
+      ], work, buildEnv);
       run("scripts/verify-app.sh", [app, "--signed"], work, buildEnv);
       // The launch and worker gates run under the project's own throwaway homes, with no signing or notary material.
       run("scripts/check-app-launch.sh", [app, version], work, cleanEnv());
       run("scripts/check-helper.sh", [app], work, cleanEnv());
       run("/usr/bin/ditto", ["-c", "-k", "--sequesterRsrc", "--keepParent", app, submit], work, cleanEnv());
-      writeFileSync(`${submit}.sha256`, `${createHash("sha256").update(readFileSync(submit)).digest("hex")}\n`);
     }
     const key = join(scratch, "notarization.p8");
     writeFileSync(key, required("FORK_NOTARY_P8"), { mode: 0o600 });
     // Only the notarizer gets the key; the same journal and zip resume an interrupted submission and never upload twice.
     // The app that is stapled and shipped is always a fresh extraction of the archive the journal is bound to, so a retry after
     // stapling or a failed feed step starts from the submitted bytes and never needs another submission.
-    restoreApp(submit, app);
+    // The first run has no journal yet; the notarizer writes it at the upload, and every later run restores from it.
+    if (existsSync(journal)) restoreApp(submit, app, journal);
     run("node", [join(HERE, "mac-notarize.ts"), src, submit, app, journal], work, cleanEnv({
       APPLE_API_KEY: key, APPLE_API_KEY_ID: required("FORK_NOTARY_KEY_ID"), APPLE_API_ISSUER: required("FORK_NOTARY_ISSUER"),
     }));
@@ -257,7 +266,6 @@ async function build(f: Map<string, string>): Promise<void> {
     const sha = createHash("sha256").update(readFileSync(zip)).digest("hex");
     writeFileSync(`${zip}.sha256`, `${sha}  ${zip.slice(zip.lastIndexOf("/") + 1)}\n`);
     rmSync(submit, { force: true });
-    rmSync(`${submit}.sha256`, { force: true });
     appendFileSync(logFile, `${JSON.stringify({ zip, sha256: sha, version, origin: FORK_ORIGIN, source: pin.head })}\n`);
   } finally {
     // Nothing here depends on logging or on a keychain step succeeding: the credential files go whatever else fails, and the
@@ -297,14 +305,16 @@ if (process.argv[1] && import.meta.url === new URL(`file://${resolve(process.arg
       process.exit(1);
     }
   } else if (command === "build") {
-    build(flags(rest)).catch((e) => {
+    const f = flags(rest);
+    useStdin = f.get("secrets-stdin") === "yes";
+    build(f).catch((e) => {
       const message = e instanceof Error ? e.message : String(e);
       if (logFile) appendFileSync(logFile, `FAILED: ${message}\n`);
       console.error(message);
       process.exit(1);
     });
   } else {
-    console.error("usage: mac.ts preflight|build --src <checkout at the Mac patch head> --out <new folder> --version <alpha version> --origin <the fork origin> --go <go root>");
+    console.error("usage: mac.ts preflight|build --src <checkout at the Mac patch head> --out <new folder> --version <alpha version> --origin <the fork origin> --go <go root> [--secrets-stdin yes]");
     process.exit(2);
   }
 }
