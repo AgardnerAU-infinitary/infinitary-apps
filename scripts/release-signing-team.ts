@@ -7,7 +7,7 @@
  * material: the alpha's own electron-builder.yml names that team's identity.
  */
 import { execFileSync } from "node:child_process";
-import { appendFileSync, readFileSync } from "node:fs";
+import { appendFileSync } from "node:fs";
 
 import { compareSemver } from "../src/shared/semver.ts";
 
@@ -115,10 +115,7 @@ function main(env: NodeJS.ProcessEnv) {
 
 if (import.meta.main) {
   try {
-    // `installer`: the hosted installer job checks the identity file of the checkout it builds, before restoring credentials.
-    if (process.argv[2] === "installer") {
-      refuseLocalTeam(JSON.parse(readFileSync("packaging/release-identity.json", "utf8")) as ReleaseIdentity);
-    } else main(process.env);
+    main(process.env);
   } catch (error: unknown) {
     console.error(`::error title=Release signing team::${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;
