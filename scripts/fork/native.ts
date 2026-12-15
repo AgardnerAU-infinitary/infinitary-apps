@@ -22,6 +22,7 @@ import {
   type BuildEvidence,
   OFFICIAL_BASE,
   type SignedRecord,
+  hostOf,
   installVerified,
   loadEndings,
   readRecord,
@@ -40,6 +41,11 @@ export const NATIVE_TARGETS = targetsOf(undefined, "x64");
  * package built for that origin is the one installed and updated.
  */
 const REAL = process.env.INF4_REAL_ORIGIN ? new URL(process.env.INF4_REAL_ORIGIN) : null;
+// The same origin rule staging applies, and a plain host name: the name is written into a certificate request and a hosts file.
+if (REAL && (hostOf(REAL.href) === null || !/^[a-z0-9.-]+$/.test(REAL.hostname) || REAL.href !== process.env.INF4_REAL_ORIGIN)) throw new Error(`${process.env.INF4_REAL_ORIGIN} is not an https origin ending in /`);
+/** The digests of the exact packages the run installs, `deb:<hex>,rpm:<hex>`, kept from the verified publisher-signed release. */
+const REAL_PINS = new Map((process.env.INF4_REAL_PACKAGE_SHA256 ?? "").split(",").filter(Boolean).map((p) => p.split(":") as [string, string]));
+if (REAL && !["deb", "rpm"].every((k) => /^[0-9a-f]{64}$/.test(REAL_PINS.get(k) ?? ""))) throw new Error("a real-origin run needs INF4_REAL_PACKAGE_SHA256=deb:<digest>,rpm:<digest> from the verified publisher-signed release");
 export const ORIGIN_HOST = REAL?.hostname ?? "fork-origin.test";
 export const ORIGIN = REAL?.href ?? `https://${ORIGIN_HOST}/`;
 const ORIGIN_PORT = REAL?.port || "443";
@@ -578,7 +584,7 @@ async function execute(o: Run): Promise<Observation[]> {
       fact(obs, "origins-local-only", false, { internalNetwork: internal, attachedTo: attached, defaultRoutes, ipv4Read: route4.code, ipv6Read: route6.code });
       throw new Error("the guest is not isolated on the run's internal network; no name is contacted");
     }
-    const whoami = (host: string, port = "") => inside(c, "root", `curl -sS --noproxy "*" -m 15 https://${host}${port}/whoami`);
+    const whoami = (host: string, port = "") => podman(["exec", c, "curl", "-sS", "--noproxy", "*", "-m", "15", `https://${host}${port}/whoami`]);
     const forkWho = whoami(ORIGIN_HOST, ORIGIN_PORT === "443" ? "" : `:${ORIGIN_PORT}`);
     const officialWho = whoami(OFFICIAL_HOST);
     const reached = forkWho.code === 0 && forkWho.out.trim() === "fork-origin" && officialWho.code === 0 && officialWho.out.trim() === "official-origin";
@@ -590,12 +596,15 @@ async function execute(o: Run): Promise<Observation[]> {
     // The first release goes through the verified path: the gate, then the real root installer under sudo.
     const installScript = (await import(join(treeOf(1), "src/core/update/rootInstall.ts"))).rootInstallScript({ work: true }) as string;
     const installRun = (n: 1 | 2 | 3, observed: { version: string } | "fresh") => {
-      const seen: { code?: number; out?: string } = {};
+      const seen: { code?: number; out?: string; sha?: string } = {};
       const verdict = installVerified({
         verify: verifyFor(n),
         target,
         observed,
         install: (file, sha, kind) => {
+          seen.sha = sha;
+          // A real-origin run installs the package the publisher signed, not any package that matches the disposable record.
+          if (REAL && n === 1 && REAL_PINS.get(kind) !== sha) return false;
           inside(c, "root", "mkdir -p /var/tmp/inf4-pkg && chmod 755 /var/tmp/inf4-pkg");
           podman(["cp", file, `${c}:/var/tmp/inf4-pkg/pkg.${kind}`]);
           inside(c, "root", `chmod 644 /var/tmp/inf4-pkg/pkg.${kind}`);
@@ -616,10 +625,12 @@ async function execute(o: Run): Promise<Observation[]> {
     const first = installRun(1, "fresh");
     const afterInstall = sample(c);
     const packageType = inside(c, "root", "cat /opt/infinitary/resources/package-type").out.trim();
-    fact(obs, "install-first", first.verdict.ok && first.seen.code === 0 && isInstalled(1, afterInstall) && commandLinked(afterInstall, 1) && packageType === kindOf, {
+    fact(obs, "install-first", first.verdict.ok && first.seen.code === 0 && (!REAL || first.seen.sha === REAL_PINS.get(kindOf)) && isInstalled(1, afterInstall) && commandLinked(afterInstall, 1) && packageType === kindOf, {
       absentBefore, package: afterInstall.package, link: afterInstall.link,
       verdict: first.verdict.ok,
       installerExit: first.seen.code,
+      installedSha256: first.seen.sha,
+      pinnedSha256: REAL ? REAL_PINS.get(kindOf) : null,
       tail: first.seen.out?.split("\n").slice(-4),
       version: installedVersion(),
       packageType,
@@ -663,13 +674,18 @@ async function execute(o: Run): Promise<Observation[]> {
     // The sandbox reading above can fail: with the flag put on one more process of the worker the same reading must say
     // so, while the installed service stays sandboxed, and it must read clean again once that process ends. The flag is
     // spelled in two parts so the control's own command line never carries it.
+    const serviceBefore = sample(c);
     const control = inside(c, "worker", 'F=--no-; F="${F}sandbox"; nohup bash -c \'exec -a "/opt/infinitary/infinitary $0" sleep 120\' "$F" >/dev/null 2>&1 & echo $!', { HOME: "/home/worker" });
     const controlPid = control.out.trim();
+    const launched = control.code === 0 && /^[1-9]\d*$/.test(controlPid);
+    // The probe must be seen before the reading counts, and it is ended by its own process number, never a group.
+    const probeSeen = launched && (await until(() => sample(c).noSandbox === "yes", 20));
     const flagged = sample(c);
-    inside(c, "worker", `kill ${/^\d+$/.test(controlPid) ? controlPid : "0"}`);
-    const cleared = await until(() => sample(c).noSandbox === "no", 20);
-    fact(obs, "sandbox-detector-control", /^\d+$/.test(controlPid) && flagged.noSandbox === "yes" && flagged.runs === "package" && Number(flagged.sandboxed) > 0 && cleared, {
-      flagged: pick(flagged), clearedAfterEnd: cleared,
+    const ended = launched && inside(c, "worker", `kill ${controlPid}`).code === 0;
+    const cleared = ended && (await until(() => sample(c).noSandbox === "no", 20));
+    const serviceAfter = sample(c);
+    fact(obs, "sandbox-detector-control", launched && probeSeen && flagged.noSandbox === "yes" && flagged.runs === "package" && Number(flagged.sandboxed) > 0 && ended && cleared && serviceAfter.pid === serviceBefore.pid && serviceAfter.active === "active" && serviceAfter.noSandbox === "no", {
+      launched, probeSeen, flagged: pick(flagged), ended, clearedAfterEnd: cleared, sameService: serviceAfter.pid === serviceBefore.pid,
     });
 
     // Cold start: the container's systemd boots again and nobody logs in. The service must start on its own and
@@ -988,10 +1004,10 @@ async function main(argv: string[]): Promise<number> {
   if (command === "stage") {
     const approved = JSON.parse(readFileSync(join(work, "approved.json"), "utf8")) as ApprovedPair[];
     const keys = join(work, "keys");
-    if (!existsSync(join(keys, "release-key.pem"))) {
-      const made = execFileSync("node", [REHEARSAL, "keygen", "--dir", keys], { encoding: "utf8" });
-      writeFileSync(join(keys, "fingerprint.json"), made);
-    }
+    // A rehearsal signs with a key of its own that this command makes; it never reuses a key found in the folder.
+    if (existsSync(keys)) throw new Error(`${keys} exists: a rehearsal makes its own disposable key, in a folder that is not there yet`);
+    const made = execFileSync("node", [REHEARSAL, "keygen", "--dir", keys], { encoding: "utf8" });
+    writeFileSync(join(keys, "fingerprint.json"), made);
     const approvedArg = approved.map((p) => `${p.source}:${p.upstream}`).join(",");
     const out = join(work, "staged");
     for (const r of RELEASES) {

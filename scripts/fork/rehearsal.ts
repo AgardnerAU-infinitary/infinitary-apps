@@ -90,7 +90,7 @@ const SHA = /^[0-9a-f]{40}$/;
 const SHA256 = /^[0-9a-f]{64}$/;
 const ORIGIN = /^https:\/\/[A-Za-z0-9.-]+(:[0-9]+)?\/$/;
 /** The host of an origin the URL parser accepts, or null: the pattern alone admits hosts such as 1.2.3.256. */
-function hostOf(origin: string): string | null {
+export function hostOf(origin: string): string | null {
   try {
     return ORIGIN.test(origin) ? new URL(origin).host : null;
   } catch {

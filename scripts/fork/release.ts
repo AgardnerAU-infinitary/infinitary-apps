@@ -10,24 +10,36 @@
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NATIVE_TARGETS, buildRelease, writeEvidence } from "./native.ts";
-import { type ApprovedPair, BUILD_EVIDENCE_FILE, OFFICIAL_BASE, loadEndings, targetName, trustedTree } from "./rehearsal.ts";
+import { type ApprovedPair, BUILD_EVIDENCE_FILE, assertStageRequest, loadEndings, readRecord, targetName, trustedTree } from "./rehearsal.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REHEARSAL = join(HERE, "rehearsal.ts");
 
-const flags = (argv: string[]): Map<string, string> => {
+const flags = (argv: string[]): Map<string, string> & { has(name: string): boolean } => {
   const map = new Map<string, string>();
   for (let i = 0; i < argv.length; i += 2) map.set((argv[i] ?? "").replace(/^--/, ""), argv[i + 1] ?? "");
   return map;
 };
 
+/** A path with every link on its existing part resolved, so a link cannot carry a folder into another. */
+const resolved = (path: string): string => {
+  let head = resolve(path);
+  const tail: string[] = [];
+  while (!existsSync(head)) {
+    tail.unshift(head.slice(head.lastIndexOf(sep) + 1));
+    head = dirname(head);
+  }
+  return join(realpathSync(head), ...tail);
+};
+
+/** Whether `child` is `parent` or below it, by path component: a child named `..x` is below, a sibling is not. */
 const within = (parent: string, child: string): boolean => {
-  const r = relative(resolve(parent), resolve(child));
-  return r === "" || (!r.startsWith("..") && !r.startsWith("/"));
+  const r = relative(resolved(parent), resolved(child));
+  return r === "" || (r.split(sep)[0] !== ".." && !r.startsWith(sep));
 };
 
 async function main(argv: string[]): Promise<number> {
@@ -54,24 +66,21 @@ async function main(argv: string[]): Promise<number> {
     console.log(made.trim());
     return 0;
   }
-  // Every input is checked before a path is made from it or a container starts.
-  const version = need("version");
-  if (!/^\d+\.\d+\.\d+-alpha\.\d+$/.test(version)) throw new Error(`${version} is not an alpha version`);
+  // Every input is checked before a path is made from it or a container starts, by the rules staging itself applies.
   const treeName = need("tree");
   if (!/^s[12]$/.test(treeName)) throw new Error(`--tree is s1 or s2, not ${treeName}`);
-  const origin = need("origin");
-  const url = new URL(origin);
-  if (url.protocol !== "https:" || !origin.endsWith("/") || url.search || url.hash) throw new Error(`${origin} is not an https origin ending in /`);
-  if (origin === OFFICIAL_BASE) throw new Error("the fork release never uses the official origin");
-  const releaseId = Number(need("release-id"));
-  if (!Number.isInteger(releaseId) || releaseId < 1) throw new Error("--release-id is a whole number from 1");
   const tree = join(work, "clean", treeName);
   const approved = JSON.parse(readFileSync(join(work, "approved.json"), "utf8")) as ApprovedPair[];
-  // The checkout must sit at an approved source, which descends from that pair's pinned upstream commit.
   const source = trustedTree(tree, approved);
   const pair = approved.find((p) => p.source === source);
   if (!pair) throw new Error(`${source} is not an approved source`);
-  if (spawnSync("git", ["merge-base", "--is-ancestor", pair.upstream, source], { cwd: tree }).status !== 0) throw new Error(`${source} does not descend from ${pair.upstream}`);
+  const version = need("version");
+  const origin = need("origin");
+  const releaseId = Number(need("release-id"));
+  assertStageRequest({
+    repo: tree, tree, sourceSha: source, upstreamSha: pair.upstream, approved, version, releaseId, downloadBase: origin, artifacts: [],
+    previous: f.has("previous") ? readRecord(need("previous")) : null, out: "",
+  });
   const dir = join(work, "pkg", version);
   if (command === "build") {
     console.log(version, await buildRelease({ work, tree, version, pair, origin }));
@@ -96,6 +105,7 @@ async function main(argv: string[]): Promise<number> {
       "--version", version, "--release-id", String(releaseId), "--base", origin, "--key-dir", keys, "--out", resolve(need("out")),
       "--build-evidence", evidence, "--build-evidence-sha256", pin,
     ];
+    if (f.has("previous")) args.push("--previous", resolve(need("previous")));
     for (const t of NATIVE_TARGETS) args.push("--artifact", `${t.platform}:${t.arch}:${t.kind}:${join(dir, targetName(t, version, endings) as string)}`);
     const done = spawnSync("node", args, { encoding: "utf8" });
     console.log(version, done.status, (done.stdout + done.stderr).trim().slice(-400));
