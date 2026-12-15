@@ -10,9 +10,10 @@
  * its canonical path, which the launcher checks before it runs anything. It then runs Tart with that store, checks the binary
  * answers and that the guest is a running VM in that store, and sends nothing secret until the guest's own build process says so.
  *
- * Before READY, the launcher itself checks through other programs (`cat`, `shasum`) that the guest account holds the provisioned
- * `--guest-token` and that the build script's digest is `--script-sha256`, both named in the request; the build's own READY
- * confirms neither.
+ * Every guest command is one session that first checks, with `cat` and `shasum`, that the account holds the provisioned
+ * `--guest-token` and that the build script's digest is `--script-sha256`, both named in the request, and then replaces itself
+ * with the command. The session that receives the values is the one that verified the guest it runs in and the script it
+ * starts, so a guest or script that changes between the preflight and the build is refused and sent nothing.
  *
  * The tool checkout is the fork's own branch inside the guest, where scripts/fork/mac.ts and the register live. It is not the
  * `--src` checkout: that one is the pinned release source, which holds no fork scripts. Both the credential-free preflight and
@@ -83,16 +84,26 @@ try {
 } catch {}
 if (info.status !== 0 || !running) refuse(`the guest ${guest} is not a running VM in the store ${tartHome}`);
 const script = `${tool}/scripts/fork/mac.ts`;
-// The guest and the entry point are verified here, by programs other than the one being verified and before anything is sent:
-// the account holds the provisioned token and the build script is the reviewed file. READY from the build confirms neither.
-const probe = spawnSync(tart, ["exec", guest, "/bin/sh", "-c", 'cat "$HOME/.fork-mac-guest"; shasum -a 256 "$1"', "sh", script], { env, encoding: "utf8", timeout: left() });
-const [heldToken, heldDigest] = (probe.stdout ?? "").split("\n");
-if (probe.status !== 0 || heldToken?.trim() !== guestToken || heldDigest?.split(" ")[0] !== scriptDigest) refuse("the guest is not the provisioned one or its build script is not the reviewed file");
+// Each guest command is one session that first checks, with `cat` and `shasum`, that its account holds the provisioned token and
+// that the build script is the reviewed file, and only then replaces itself with the command. The session that receives the
+// values is therefore the one that verified the guest it runs in and the script it starts; no earlier probe stands in for it.
+const GUARD = [
+  "/bin/sh",
+  "-c",
+  '[ "$(cat "$HOME/.fork-mac-guest" 2>/dev/null)" = "$1" ] || { echo "this is not the provisioned guest" >&2; exit 3; }; ' +
+    '[ "$(shasum -a 256 "$3" | cut -d" " -f1)" = "$2" ] || { echo "the build script is not the reviewed file" >&2; exit 3; }; shift 3; exec "$@"',
+  "sh",
+  guestToken as string,
+  scriptDigest as string,
+  script,
+];
 const common = ["--tool-head", head as string, "--guest-token", guestToken as string, ...(resume ? ["--resume", "yes"] : []), ...flags];
-const pre = spawnSync(tart, ["exec", guest, "node", script, "preflight", ...common], { env, stdio: "inherit", timeout: left() });
+const pre = spawnSync(tart, ["exec", guest, ...GUARD, "node", script, "preflight", ...common], { env, stdio: "inherit", timeout: left() });
 if (pre.status !== 0) refuse("the guest preflight refused or did not finish in time");
+// The deadline is checked here too, before the receiving session starts, not only when its timer fires.
+if (Date.now() >= deadline) refuse("the admission deadline passed before the build started");
 
-const build = spawn(tart, ["exec", "-i", guest, "node", script, "build", ...common, "--secrets-stdin", "yes"], {
+const build = spawn(tart, ["exec", "-i", guest, ...GUARD, "node", script, "build", ...common, "--secrets-stdin", "yes"], {
   env,
   stdio: ["pipe", "pipe", "inherit"],
 });

@@ -1,6 +1,6 @@
 // Intent: the fork's Mac build signs only in a disposable guest and only the approved patch head, and its team patch
 // stays out of ordinary candidates (INF-25 review: shared keychain list, unbound source, ordinary builds blocked).
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   chmodSync,
@@ -23,10 +23,10 @@ import {
   checkPair,
   checkSource,
   checkTool,
+  recordedKeychain,
   releaseBuildPin,
   requireGuest,
   restoreApp,
-  takeLock,
 } from "../scripts/fork/mac.ts";
 import { prepareRecipient } from "../src/core/secrets/recipient.ts";
 
@@ -296,7 +296,10 @@ describe("the fork's Mac build", () => {
       const notarizer = readFileSync(join(real, "scripts/notarize.ts"), "utf8");
       writeFileSync(
         join(source, "scripts/notarize.ts"),
-        `import { rmSync } from "node:fs";\nif (process.env.TEST_VANISH) rmSync(process.env.TEST_JOURNAL!, { force: true });\n${notarizer}`,
+        `import { rmSync } from "node:fs";\nif (process.env.TEST_VANISH) rmSync(process.env.TEST_JOURNAL!, { force: true });\n${notarizer.replace(
+          "export async function notarizeArtifact(",
+          "async function realNotarizeArtifact(",
+        )}\nexport async function notarizeArtifact(a: any, b: any) {\n  if (process.env.TEST_LOSE) rmSync(a.journal, { force: true });\n  return realNotarizeArtifact(a, b);\n}\n`,
       );
       writeFileSync(journal, JSON.stringify(state));
       const vanished = spawnSync(
@@ -307,6 +310,20 @@ describe("the fork's Mac build", () => {
       expect(vanished.status).not.toBe(0);
       expect(existsSync(log)).toBe(false);
       expect(existsSync(journal)).toBe(false);
+      // The working copy lost after the wrapper made it and before the shared notarizer reads it: the notarizer then writes a
+      // state with no submission ID, the submit guard refuses, and that state never replaces the saved journal.
+      writeFileSync(journal, JSON.stringify(state));
+      rmSync(log, { force: true });
+      const lost = spawnSync(
+        "node",
+        [join(real, "scripts/fork/mac-notarize.ts"), source, zip, dir, journal, xcrun, "--resume"],
+        { encoding: "utf8", env: { ...env, TEST_JOURNAL: journal, TEST_LOSE: "1" } },
+      );
+      expect(lost.status).not.toBe(0);
+      expect(lost.stderr).toMatch(/never submits/);
+      expect(existsSync(log)).toBe(false);
+      expect(JSON.parse(readFileSync(journal, "utf8"))).toEqual(state);
+      expect(existsSync(`${journal}.resume`)).toBe(false);
       // A journal that is there is resumed from its own submission: the notarizer asks Apple about it and never submits, and
       // the progress it kept is the journal afterwards.
       writeFileSync(journal, JSON.stringify(state));
@@ -421,7 +438,13 @@ echo "$1 $TART_HOME" >> "$TART_HOME/seen"
 case "$1" in
   --version) echo 1; exit 0;;
   get) echo "{\\"Running\\": \${RUNNING:-true}}"; exit 0;;
-  exec) shift; [ "$1" = -i ] && shift; shift; exec "$@";;
+  exec) shift; I=0; [ "$1" = -i ] && { shift; I=1; }; shift
+    # The receiving session only: a stand-in for a guest, or a script, that changes after the preflight.
+    if [ $I = 1 ]; then
+      [ -f "$TART_HOME/mutate" ] && echo changed >> "$(cat "$TART_HOME/mutate")"
+      [ -f "$TART_HOME/other-home" ] && export HOME="$(cat "$TART_HOME/other-home")"
+    fi
+    exec "$@";;
 esac
 exit 64
 `,
@@ -520,14 +543,33 @@ if (input) writeFileSync(${JSON.stringify(got)}, JSON.stringify({ args: process.
         ...lead.filter((a) => !a.startsWith("--guest-token")),
       ]);
       expect(wrongGuest.stderr).toMatch(
-        /not the provisioned one or its build script is not the reviewed file; no secret was sent/,
+        /this is not the provisioned guest[\s\S]*no secret was sent/,
       );
       const wrongScript = launch({}, [
         `--script-sha256=${"0".repeat(64)}`,
         ...lead.filter((a) => !a.startsWith("--script-sha256")),
       ]);
       expect(wrongScript.stderr).toMatch(
-        /not the provisioned one or its build script is not the reviewed file; no secret was sent/,
+        /the build script is not the reviewed file[\s\S]*no secret was sent/,
+      );
+      // The receiving session verifies for itself: a guest or script that changes after the preflight passed is sent nothing.
+      const macSource = readFileSync(join(tool, "scripts/fork/mac.ts"), "utf8");
+      writeFileSync(join(store, "mutate"), join(tool, "scripts/fork/mac.ts"));
+      const mutated = launch({});
+      writeFileSync(join(tool, "scripts/fork/mac.ts"), macSource);
+      rmSync(join(store, "mutate"));
+      expect(mutated.status).not.toBe(0);
+      expect(mutated.stderr).toMatch(
+        /the build script is not the reviewed file[\s\S]*never became ready; no secret was sent/,
+      );
+      const elsewhere = join(dir, "elsewhere");
+      mkdirSync(elsewhere);
+      writeFileSync(join(store, "other-home"), elsewhere);
+      const moved = launch({});
+      rmSync(join(store, "other-home"));
+      expect(moved.status).not.toBe(0);
+      expect(moved.stderr).toMatch(
+        /this is not the provisioned guest[\s\S]*never became ready; no secret was sent/,
       );
       expect(existsSync(got)).toBe(false);
       // The first complete readiness line decides: a wrong set first is refused even when the right line follows in the same
@@ -558,8 +600,8 @@ if (input) writeFileSync(${JSON.stringify(got)}, JSON.stringify({ args: process.
         [launcher, ...lead, "--deadline-ms=1500", "vm1", tool, head, "--out", "/o"],
         {
           encoding: "utf8",
-          // The preflight spends part of the one deadline, so a READY that is on time for the build alone is late for the admission.
-          env: { ...guestEnv, PREFLIGHT_STALL_MS: "700", READY_DELAY_MS: "1500", ...secrets },
+          // The preflight spends most of the one deadline: a READY that fits the build's own 1500 ms is late for the admission.
+          env: { ...guestEnv, PREFLIGHT_STALL_MS: "1000", READY_DELAY_MS: "800", ...secrets },
           timeout: 15_000,
         },
       );
@@ -620,7 +662,13 @@ if (input) writeFileSync(${JSON.stringify(got)}, JSON.stringify({ args: process.
 case "$1" in
   --version) exit 0;;
   get) echo '{"Running": true}'; exit 0;;
-  exec) shift; [ "$1" = -i ] && shift; shift; exec "$@";;
+  exec) shift; I=0; [ "$1" = -i ] && { shift; I=1; }; shift
+    # The receiving session only: a stand-in for a guest, or a script, that changes after the preflight.
+    if [ $I = 1 ]; then
+      [ -f "$TART_HOME/mutate" ] && echo changed >> "$(cat "$TART_HOME/mutate")"
+      [ -f "$TART_HOME/other-home" ] && export HOME="$(cat "$TART_HOME/other-home")"
+    fi
+    exec "$@";;
 esac
 exit 64
 `,
@@ -680,30 +728,104 @@ writeFileSync(${JSON.stringify(got)}, JSON.stringify({ home: process.env.TART_HO
       expect(seen.names).toEqual([]);
       expect(JSON.parse(seen.input)).toEqual(Object.fromEntries(names.map((n) => [n, `v-${n}`])));
       await prepared.dispose();
+      // The same staged request, with the script changed or the destination moved after the preflight, is sent nothing.
+      const again = async (flag: string, content: string) => {
+        rmSync(got, { force: true });
+        writeFileSync(join(store, flag), content);
+        const folder = join(dir, `run-${flag}`);
+        mkdirSync(folder);
+        const p = await prepareRecipient(
+          { argv, cwd: dir, env: Object.fromEntries(names.map((n) => [n, `ref-${n}`])) },
+          folder,
+          process.env.PATH ?? "",
+        );
+        if ("refused" in p) throw new Error(`the recipient refused: ${p.refused}`);
+        const r = await p.launch(values, { PATH: process.env.PATH ?? "", HOME: dir }, () => true);
+        rmSync(join(store, flag));
+        await p.dispose();
+        return r;
+      };
+      const macPath = join(tool, "scripts/fork/mac.ts");
+      const original = readFileSync(macPath, "utf8");
+      const changedScript = await again("mutate", macPath);
+      writeFileSync(macPath, original);
+      expect(changedScript).not.toEqual({ exitCode: 0 });
+      expect(existsSync(got)).toBe(false);
+      const elsewhere = join(dir, "elsewhere");
+      mkdirSync(elsewhere);
+      expect(await again("other-home", elsewhere)).not.toEqual({ exitCode: 0 });
+      expect(existsSync(got)).toBe(false);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   });
 
-  it("keeps one writer on an output folder and clears a lock only once its owner is gone, leaving the journal", () => {
-    const dir = mkdtempSync(join(tmpdir(), "fork-mac-lock-"));
+  it.skipIf(process.platform !== "darwin")(
+    "gives the guest account one signing lease that the kernel drops with its holder, across processes",
+    async () => {
+      // The lease is a kernel lock (O_EXLOCK, which only macOS has), so it can only be exercised there.
+      const dir = mkdtempSync(join(tmpdir(), "fork-mac-lease-"));
+      try {
+        const lease = join(dir, "lease");
+        const script = join(dir, "hold.ts");
+        writeFileSync(
+          script,
+          `import { takeLease } from ${JSON.stringify(join(__dirname, "../scripts/fork/mac.ts"))};
+takeLease(process.argv[2]);
+console.log("held");
+process.stdin.resume();
+`,
+        );
+        const holder = spawn("node", [script, lease], { stdio: ["pipe", "pipe", "inherit"] });
+        await new Promise<void>((resolve, reject) => {
+          holder.stdout.on("data", (d: Buffer) => d.toString().includes("held") && resolve());
+          holder.once("exit", () => reject(new Error("the first holder did not take the lease")));
+        });
+        // A second process, which could be a recovery or another output folder's build, is refused while it is held.
+        const rival = spawnSync("node", [script, lease], { encoding: "utf8", input: "" });
+        expect(rival.status).not.toBe(0);
+        expect(rival.stderr).toMatch(/another signing run or recovery holds this guest/);
+        // The kernel drops it when the holder is killed, so there is no stale owner to judge.
+        const gone = new Promise((resolve) => holder.once("exit", resolve));
+        holder.kill("SIGKILL");
+        await gone;
+        const next = spawnSync("node", [script, lease], { encoding: "utf8", input: "" });
+        expect(next.status, next.stderr).toBe(0);
+        expect(next.stdout).toContain("held");
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+  );
+
+  it("reclaims only the scratch keychain a previous run recorded, and admits no other keychain on the list", () => {
+    const home = mkdtempSync(join(tmpdir(), "fork-mac-reclaim-"));
     try {
-      const out = join(dir, "out");
-      mkdirSync(join(out, "scratch"), { recursive: true });
-      writeFileSync(join(out, "scratch/notarization.p8"), "key");
-      writeFileSync(join(out, "notarization.json"), "{}");
-      const release = takeLock(out);
-      expect(() => takeLock(out)).toThrow(/being written by another build/);
-      release();
-      // An interrupted run left its lock: a pid that is not running is confirmed gone, and its scratch folder goes with it.
-      mkdirSync(`${out}.lock`);
-      writeFileSync(join(`${out}.lock`, "owner"), "2999999 Thu Jan  1 00:00:00 1970\n");
-      takeLock(out)();
-      expect(existsSync(join(out, "scratch"))).toBe(false);
-      expect(readFileSync(join(out, "notarization.json"), "utf8")).toBe("{}");
-      expect(existsSync(`${out}.lock`)).toBe(false);
+      expect(recordedKeychain(home)).toBeUndefined();
+      const scratch = join(home, "out/scratch");
+      const recorded = join(scratch, "fork-signing.keychain-db");
+      writeFileSync(join(home, ".fork-mac-keychain"), recorded);
+      expect(recordedKeychain(home)).toBe(recorded);
+      // The record names a path this build did not make: refused, never deleted.
+      writeFileSync(
+        join(home, ".fork-mac-keychain"),
+        "/Users/admin/Library/Keychains/login.keychain-db",
+      );
+      expect(() => recordedKeychain(home)).toThrow(/not one this build made/);
+      const vm = { status: 0, stdout: "1\n" };
+      const only = `    "${recorded}"\n`;
+      expect(
+        requireGuest(() => ({ vm, list: { status: 0, stdout: only } }), undefined, recorded),
+      ).toBe(only.trim());
+      const mixed = `${only}    "/Users/admin/Library/Keychains/login.keychain-db"\n`;
+      expect(() =>
+        requireGuest(() => ({ vm, list: { status: 0, stdout: mixed } }), undefined, recorded),
+      ).toThrow(/not empty/);
+      expect(() => requireGuest(() => ({ vm, list: { status: 0, stdout: only } }))).toThrow(
+        /not empty/,
+      );
     } finally {
-      rmSync(dir, { recursive: true, force: true });
+      rmSync(home, { recursive: true, force: true });
     }
   });
 

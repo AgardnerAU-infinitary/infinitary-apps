@@ -5,7 +5,7 @@
  * approved, clean source checkout, never a saved build folder, so no resumed state supplies the code that holds the key.
  */
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, readFileSync, renameSync } from "node:fs";
+import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -31,10 +31,16 @@ for (const name of Object.keys(process.env)) if (/^(APPLE_|CSC_|FORK_|NOTARY)/.t
 const { notarizationRunner, notarizeArtifact, recordNotarizationNetwork } = await import(pathToFileURL(join(source, "scripts/notarize.ts")).href);
 const env = { ...process.env };
 // The shared notarizer submits whenever the journal path does not exist when it looks. A resume therefore runs it on a private
-// copy made after the check above, which nothing else can remove, and refuses any submit it still reaches; the copy replaces the
-// journal when the run ends, whatever its outcome, so progress is kept.
+// copy written from the journal this wrapper admitted, and refuses any submit it still reaches. The copy is promoted to the
+// journal only when it is still that same submission (its ID and archive digest); a copy lost or rewritten after it was made
+// never replaces the saved journal.
 const working = resume ? `${journal}.resume` : journal;
-if (resume) copyFileSync(journal, working);
+let admitted: { id?: string; sha256?: string } = {};
+if (resume) {
+  const text = readFileSync(journal, "utf8");
+  admitted = JSON.parse(text) as typeof admitted;
+  writeFileSync(working, text, { mode: 0o600 });
+}
 const run = notarizationRunner(env);
 const guarded = (command: string, args: string[], onStdout?: (chunk: string) => void) => {
   if (resume && args[0] === "notarytool" && args[1] === "submit") throw new Error("a resume never submits; the submission is the one the journal holds");
@@ -56,5 +62,13 @@ await notarizeArtifact(
   },
 );
 } finally {
-  if (resume && existsSync(working)) renameSync(working, journal);
+  if (resume) {
+    let kept = false;
+    try {
+      const state = JSON.parse(readFileSync(working, "utf8")) as typeof admitted;
+      kept = state.id === admitted.id && state.sha256 === admitted.sha256;
+    } catch {}
+    if (kept) renameSync(working, journal);
+    else rmSync(working, { force: true });
+  }
 }

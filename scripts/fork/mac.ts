@@ -7,11 +7,12 @@
  *
  * It signs only inside a disposable Mac guest. Creating or deleting a keychain changes the account's keychain search list,
  * which a scratch HOME does not move, so a physical Mac is refused before any signing input is read. The signing material
- * arrives as environment values from `infinitary-secrets-axi inject`; each child gets only what it needs.
+ * reaches the host launcher (scripts/fork/mac-guest.ts) as environment values from `infinitary-secrets-axi inject`; this
+ * process, inside the guest, receives it on standard input after printing READY, and each child gets only what it needs.
  */
 import { spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { appendFileSync, closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, closeSync, constants, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { userInfo } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -78,6 +79,7 @@ export function requireGuest(
   readKeychains: () => { list: Listing } = () => ({
     list: spawnSync("/usr/bin/security", ["list-keychains", "-d", "user"], { encoding: "utf8", env: cleanEnv() }),
   }),
+  leftover?: string,
 ): string {
   const r = read();
   // The guest is established before any keychain is read: on a physical Mac the account's own keychains are not looked at.
@@ -86,7 +88,10 @@ export function requireGuest(
   const { list } = r.list ? { list: r.list } : readKeychains();
   // The consent excludes the login keychain, so the account's user search list must hold no keychain at all; provisioning
   // empties it. Nothing is read from a keychain here, and only the scratch keychain the build creates is searched for identities.
-  if (list.status !== 0 || (list.stdout ?? "").trim() !== "")
+  // The one exception is the scratch keychain a previous run of this build recorded and was interrupted on: it is reclaimed under
+  // the guest lease before anything else is done.
+  const entries = (list.stdout ?? "").split("\n").map((l) => l.trim().replace(/^"|"$/g, "")).filter(Boolean);
+  if (list.status !== 0 || (entries.length > 0 && !(leftover && entries.every((e) => e === leftover))))
     throw new Error("the guest's keychain search list is not empty, or could not be read; signing needs a fresh disposable guest");
   return (list.stdout ?? "").trim();
 }
@@ -176,7 +181,7 @@ export function checkGuestToken(home: string, token: string): void {
  * Everything that must hold before a credential is read: the request, the pinned source and its registered pair, and the
  * disposable guest. It reads no secret, so `preflight` can run on the guest before any injection; `build` runs it again.
  */
-function preflight(f: Map<string, string>): { src: string; out: string; version: string; goRoot: string; pin: ReleaseBuildPin; originalList: string } {
+function preflight(f: Map<string, string>): { src: string; out: string; version: string; goRoot: string; pin: ReleaseBuildPin; originalList: string; leftover?: string } {
   const need = (name: string): string => {
     const v = f.get(name);
     if (!v) throw new Error(`missing --${name}`);
@@ -196,7 +201,8 @@ function preflight(f: Map<string, string>): { src: string; out: string; version:
   checkPair(src, pin.registeredHead, pin);
   checkTool(resolve(HERE, "../.."), need("tool-head"));
   checkGuestToken(userInfo().homedir, need("guest-token"));
-  return { src, out, version, goRoot, pin, originalList: requireGuest() };
+  const leftover = recordedKeychain();
+  return { src, out, version, goRoot, pin, originalList: requireGuest(undefined, undefined, leftover), ...(leftover ? { leftover } : {}) };
 }
 
 /**
@@ -228,42 +234,50 @@ export function restoreApp(submit: string, app: string, journal: string): void {
   rmSync(incoming, { recursive: true, force: true });
 }
 
-/** Whether the process that wrote a lock's owner record still runs: the same pid with the same start time. */
-const writerRuns = (owner: string): boolean => {
-  const [pid, ...started] = owner.trim().split(" ");
-  if (!/^\d+$/.test(pid ?? "")) return true;
-  const ps = spawnSync("/bin/ps", ["-p", pid as string, "-o", "lstart="], { encoding: "utf8", env: cleanEnv() });
-  return ps.status === 0 && ps.stdout.trim() !== "" && ps.stdout.trim() === started.join(" ");
-};
+const GUEST_HOME = (): string => userInfo().homedir;
+const LEASE = ".fork-mac-signing.lease";
+const RECORD = ".fork-mac-keychain";
 
 /**
- * One writer at a time, taken only after every admission check passed. The lock is a folder beside the output, made atomically,
- * with its owner's pid and start time. A lock whose owner is confirmed gone is cleared with the scratch folder it left (which may
- * hold a notary key), never the journal, so an interrupted run is retried by a resume and nothing else.
+ * The guest account's one signing lease: a kernel lock on a file in its home, taken without waiting. The kernel drops it when its
+ * holder dies, so an interrupted run leaves nothing to judge, and two runs, or a run and a recovery, never touch the account's
+ * keychain list or an output folder together, whatever folder each names. (O_EXLOCK is the flag scripts/local-codesign.mjs uses.)
  */
-export function takeLock(out: string): () => void {
-  const lock = `${out}.lock`;
-  const start = spawnSync("/bin/ps", ["-p", String(process.pid), "-o", "lstart="], { encoding: "utf8", env: cleanEnv() }).stdout.trim();
-  for (let attempt = 0; ; attempt++) {
-    try {
-      mkdirSync(lock);
-      writeFileSync(join(lock, "owner"), `${process.pid} ${start}\n`);
-      return () => rmSync(lock, { recursive: true, force: true });
-    } catch (e) {
-      if ((e as NodeJS.ErrnoException).code !== "EEXIST" || attempt > 0) throw e;
-      let owner = "";
-      try {
-        owner = readFileSync(join(lock, "owner"), "utf8");
-      } catch {}
-      if (writerRuns(owner)) throw new Error(`${out} is being written by another build`);
-      rmSync(join(out, "scratch"), { recursive: true, force: true });
-      rmSync(lock, { recursive: true, force: true });
-    }
+export function takeLease(path = join(GUEST_HOME(), LEASE)): () => void {
+  try {
+    const fd = openSync(path, constants.O_RDONLY | constants.O_CREAT | constants.O_NONBLOCK | 0x20, 0o600);
+    return () => closeSync(fd);
+  } catch (e) {
+    const code = (e as NodeJS.ErrnoException).code;
+    if (code === "EAGAIN" || code === "EWOULDBLOCK") throw new Error("another signing run or recovery holds this guest");
+    throw e;
   }
 }
 
+/** The scratch keychain a run recorded before it created it, when that run was interrupted; nothing else is ever reclaimed. */
+export function recordedKeychain(home = GUEST_HOME()): string | undefined {
+  let path = "";
+  try {
+    path = readFileSync(join(home, RECORD), "utf8").trim();
+  } catch {
+    return undefined;
+  }
+  if (basename(path) !== "fork-signing.keychain-db" || basename(dirname(path)) !== "scratch")
+    throw new Error("the guest's saved scratch keychain record is not one this build made");
+  return path;
+}
+
+/** Under the lease: remove the recorded keychain and its scratch folder, then require the guest's list to be empty again. */
+export function reclaimKeychain(path: string, home = GUEST_HOME()): void {
+  spawnSync("/usr/bin/security", ["delete-keychain", path], { env: cleanEnv() });
+  rmSync(dirname(path), { recursive: true, force: true });
+  requireGuest(undefined, undefined);
+  rmSync(join(home, RECORD), { force: true });
+}
+
 async function build(f: Map<string, string>): Promise<void> {
-  const { src, out, version, goRoot, pin, originalList } = preflight(f);
+  const pre = preflight(f);
+  const { src, out, version, goRoot, pin } = pre;
   const bundleVersion = version.split("-")[0] as string;
   const work = join(out, "source");
   const journal = join(out, "notarization.json");
@@ -282,10 +296,15 @@ async function build(f: Map<string, string>): Promise<void> {
     } else if (existsSync(out)) throw new Error(`${out} exists; a new build claims a folder of its own, and a saved notarization is resumed with --resume yes`);
   };
   admit();
-  const release = takeLock(out);
+  const release = takeLease();
   try {
-    // Checked again under the lock: another writer may have finished between the first check and it.
+    // Checked again under the lease: another writer may have finished between the first check and it.
     admit();
+    let originalList = pre.originalList;
+    if (pre.leftover) {
+      reclaimKeychain(pre.leftover);
+      originalList = requireGuest();
+    }
     await buildLocked({ src, out, version, goRoot, pin, originalList, bundleVersion, work, journal, request, asked, resuming, app, submit });
   } finally {
     release();
@@ -325,6 +344,8 @@ async function buildLocked(a: Admitted): Promise<void> {
       const intermediate = join(scratch, "DeveloperIDG2CA.cer");
       run("curl", ["-fsSL", "-o", intermediate, INTERMEDIATE], scratch, cleanEnv());
       const keychainPassword = randomBytes(32).toString("hex");
+      // Recorded before it exists, so an interruption at any later point leaves the next run what it needs to reclaim it.
+      writeFileSync(join(GUEST_HOME(), RECORD), keychain);
       security(`create-keychain -p ${q(keychainPassword)} ${q(keychain)}`);
       security(`set-keychain-settings -lut 21600 ${q(keychain)}`);
       security(`unlock-keychain -p ${q(keychainPassword)} ${q(keychain)}`);
@@ -396,6 +417,7 @@ async function buildLocked(a: Admitted): Promise<void> {
       rmSync(scratch, { recursive: true, force: true });
     }
     if (leftover) throw new Error(leftover);
+    rmSync(join(GUEST_HOME(), RECORD), { force: true });
   }
 }
 
