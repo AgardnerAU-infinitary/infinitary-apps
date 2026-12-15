@@ -105,6 +105,26 @@
         "paths": []
       },
       "note": "Commit cbff81dfc. Never in a published build while held."
+    },
+    {
+      "id": "fork-mac-developer-id-team",
+      "title": "Sign fork Mac releases with the fork's Developer ID team",
+      "owner": "INF-25",
+      "status": "candidate",
+      "upstreamLink": "https://github.com/infinitary-labs/infinitary-apps/pulls",
+      "dependencies": [],
+      "behaviourTest": {
+        "owns": "A Mac release names the fork's Developer ID team as its signer and accepts it and the official team in its code requirement.",
+        "paths": [
+          "tests/release-contract.test.ts",
+          "tests/release-sign.test.ts",
+          "tests/release-workflows-resolve.test.ts",
+          "tests/release-workflows-installers.test.ts"
+        ]
+      },
+      "base": "0ed6210d7c1212c3fd4e55a6ff9d82990414d284",
+      "head": "180d3f8501e49e3ac69eb364fb9ee43707d2b42d",
+      "note": "Fork-only: sets packaging/release-identity.json, electron-builder.yml's mac.identity and the installer check's identity to One Idea Later Pty Ltd (team K4WRNRMX5C), and keeps the official team in acceptedTeamIds. Never offered upstream. Valid on this exact base only."
     }
   ]
 }
