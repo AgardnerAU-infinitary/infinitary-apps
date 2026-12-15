@@ -5,34 +5,30 @@
  * approved, clean source checkout, never a saved build folder, so no resumed state supplies the code that holds the key.
  */
 import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const [work, upload, target, journal] = process.argv.slice(2);
-if (!work || !upload || !target || !journal) throw new Error("usage: mac-notarize.ts <source checkout> <upload.zip> <app> <journal>");
-const at = (path: string) => import(pathToFileURL(join(work, path)).href);
-const { openModuleRunner, REPO_ROOT } = await at("scripts/moduleRunner.ts");
-const { notarizationRunner, notarizeArtifact, recordNotarizationNetwork } = await at("scripts/notarize.ts");
-const auth = ["--key", process.env.APPLE_API_KEY, "--key-id", process.env.APPLE_API_KEY_ID, "--issuer", process.env.APPLE_API_ISSUER];
+const [source, upload, target, journal] = process.argv.slice(2);
+if (!source || !upload || !target || !journal) throw new Error("usage: mac-notarize.ts <source checkout> <upload.zip> <app> <journal>");
+const [key, keyId, issuer] = [process.env.APPLE_API_KEY, process.env.APPLE_API_KEY_ID, process.env.APPLE_API_ISSUER];
+if (!key || !keyId || !issuer) throw new Error("the notary key, key ID and issuer are required");
+for (const path of [source, upload, target, key]) if (!existsSync(path)) throw new Error(`${path} is missing`);
 // Only the notarytool arguments carry the key; stapler and the network probes get an environment without it.
 for (const name of Object.keys(process.env)) if (/^(APPLE_|CSC_|FORK_|NOTARY)/.test(name)) delete process.env[name];
-const modules = await openModuleRunner();
-try {
-  const { hostEnv } = await modules.import(join(REPO_ROOT, "src/core/hostEnv.ts"));
-  const env = hostEnv();
-  await notarizeArtifact(
-    { upload, target, journal },
-    {
-      run: notarizationRunner(env),
-      auth,
-      now: Date.now,
-      pause: (ms: number) => new Promise((resolve) => setTimeout(resolve, ms)),
-      recordNetwork: (operation: string, attempt: number, result: unknown) =>
-        recordNotarizationNetwork(journal, operation, attempt, result, (command: string, args: string[]) =>
-          spawnSync(command, args, { env, encoding: "utf8", timeout: 10_000 }),
-        ),
-    },
-  );
-} finally {
-  await modules.close();
-}
+// The shared notarizer imports only Node modules, so it runs from a fresh checkout with no dependencies installed.
+const { notarizationRunner, notarizeArtifact, recordNotarizationNetwork } = await import(pathToFileURL(join(source, "scripts/notarize.ts")).href);
+const env = { ...process.env };
+await notarizeArtifact(
+  { upload, target, journal },
+  {
+    run: notarizationRunner(env),
+    auth: ["--key", key, "--key-id", keyId, "--issuer", issuer],
+    now: Date.now,
+    pause: (ms: number) => new Promise((resolve) => setTimeout(resolve, ms)),
+    recordNetwork: (operation: string, attempt: number, result: unknown) =>
+      recordNotarizationNetwork(journal, operation, attempt, result, (command: string, args: string[]) =>
+        spawnSync(command, args, { env, encoding: "utf8", timeout: 10_000 }),
+      ),
+  },
+);

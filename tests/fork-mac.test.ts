@@ -1,7 +1,8 @@
 // Intent: the fork's Mac build signs only in a disposable guest and only the approved patch head, and its team patch
 // stays out of ordinary candidates (INF-25 review: shared keychain list, unbound source, ordinary builds blocked).
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -135,7 +136,8 @@ describe("the fork's Mac build", () => {
     const pin = releaseBuildPin();
     const registered = loadRegister(join(__dirname, "../fork/mac-patch.json")).patches[0];
     expect(pin.base).toBe("28f334d06de829b0328082d76a3b75a0115624a1");
-    expect(pin.head).not.toBe(registered?.head);
+    expect(pin.registeredHead).toBe(registered?.head);
+    expect(pin.head).not.toBe(pin.registeredHead);
     expect(Object.keys(pin.files).sort()).toEqual([
       ".github/workflows/mac-installer.yml",
       "electron-builder.yml",
@@ -153,5 +155,62 @@ describe("the fork's Mac build", () => {
       from: mac?.base,
       branch: "fleet/mac-fork-team-identity-on-0ed6210d",
     });
+  });
+
+  it("stages an Alpha channel feed that names the final archive's address, size and digest, and refuses a version that is no release", () => {
+    const dir = mkdtempSync(join(tmpdir(), "fork-mac-feed-"));
+    try {
+      const bytes = Buffer.from("fork mac archive fixture");
+      const zip = join(dir, "Infinitary-0.8.18-alpha.1001-universal.zip");
+      writeFileSync(zip, bytes);
+      const root = join(__dirname, "..");
+      const feed = (version: string, out: string) =>
+        spawnSync("node", [join(root, "scripts/fork/mac-feed.ts"), root, zip, version, out], {
+          encoding: "utf8",
+        });
+      const ok = feed("0.8.18-alpha.1001", join(dir, "feeds"));
+      expect(ok.status, ok.stderr).toBe(0);
+      const staged = JSON.parse(readFileSync(join(dir, "feeds/alpha-mac.yml"), "utf8"));
+      expect(staged.version).toBe("0.8.18-alpha.1001");
+      expect(staged.files[0].sha512).toBe(createHash("sha512").update(bytes).digest("base64"));
+      expect(staged.files[0].size).toBe(bytes.length);
+      expect(staged.files[0].url.endsWith("/Infinitary-0.8.18-alpha.1001-universal.zip")).toBe(
+        true,
+      );
+      expect(staged.path).toBe(staged.files[0].url);
+      const bad = feed("not-a-version", join(dir, "other"));
+      expect(bad.status).not.toBe(0);
+      expect(existsSync(join(dir, "other/alpha-mac.yml"))).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("stops the notarizer before any Apple call when its key, archive or source is missing", () => {
+    const dir = mkdtempSync(join(tmpdir(), "fork-mac-notary-"));
+    try {
+      const root = join(__dirname, "..");
+      const zip = join(dir, "a.zip");
+      const key = join(dir, "key.p8");
+      writeFileSync(zip, "x");
+      writeFileSync(key, "k");
+      const run = (args: string[], env: Record<string, string>) =>
+        spawnSync("node", [join(root, "scripts/fork/mac-notarize.ts"), ...args], {
+          encoding: "utf8",
+          env: { PATH: process.env.PATH ?? "", ...env },
+        });
+      const auth = { APPLE_API_KEY: key, APPLE_API_KEY_ID: "id", APPLE_API_ISSUER: "iss" };
+      expect(run([root, zip, dir, join(dir, "j.json")], {}).stderr).toMatch(
+        /key ID and issuer are required/,
+      );
+      expect(run([root, join(dir, "none.zip"), dir, join(dir, "j.json")], auth).stderr).toMatch(
+        /none.zip is missing/,
+      );
+      expect(run([join(dir, "no-source"), zip, dir, join(dir, "j.json")], auth).stderr).toMatch(
+        /no-source is missing/,
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

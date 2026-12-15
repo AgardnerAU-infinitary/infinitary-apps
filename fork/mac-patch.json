@@ -31,6 +31,7 @@
     "note": "The Mac build's checkout: release 1's source plus the same four files as the registered head, byte for byte (each blob equals the one at the registered head).",
     "base": "28f334d06de829b0328082d76a3b75a0115624a1",
     "head": "b602cf3d257357cc3eaafd789360ba202a673f62",
+    "registeredHead": "93b0d535892e595858d22a147642012483188fcf",
     "files": {
       "packaging/release-identity.json": "2c15522a6a0f2881d3f2b3427865f8edadb5b191",
       "electron-builder.yml": "f762803e5df26ef9506629499fcc9c67df386bd9",

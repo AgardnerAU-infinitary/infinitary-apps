@@ -94,12 +94,12 @@ const run = (command: string, args: string[], cwd: string, env: NodeJS.ProcessEn
 
 const git = (cwd: string, ...args: string[]): string => spawnSync("git", args, { cwd, encoding: "utf8", env: cleanEnv() }).stdout.trim();
 
-export type ReleaseBuildPin = { base: string; head: string; files: Record<string, string> };
+export type ReleaseBuildPin = { base: string; head: string; registeredHead: string; files: Record<string, string> };
 
 /** The Mac build's pin: release 1's source plus the registered patch's four files, byte for byte (fork/mac-patch.json). */
 export function releaseBuildPin(): ReleaseBuildPin {
   const raw = JSON.parse(readFileSync(join(HERE, "../../fork/mac-patch.json"), "utf8")) as { releaseBuild?: ReleaseBuildPin };
-  if (!raw.releaseBuild?.head || !raw.releaseBuild.base || !raw.releaseBuild.files) throw new Error("fork/mac-patch.json has no releaseBuild pin");
+  if (!raw.releaseBuild?.head || !raw.releaseBuild.registeredHead || !raw.releaseBuild.base || !raw.releaseBuild.files) throw new Error("fork/mac-patch.json has no releaseBuild pin");
   return raw.releaseBuild;
 }
 
@@ -144,9 +144,10 @@ async function build(f: Map<string, string>): Promise<void> {
   if (need("origin") !== FORK_ORIGIN) throw new Error(`--origin is the fork's origin ${FORK_ORIGIN}`);
   if (!/^\d+\.\d+\.\d+-alpha\.\d+$/.test(version)) throw new Error("--version is an alpha version such as 0.8.18-alpha.1001");
   checkSource(src, pin);
-  const registered = (JSON.parse(readFileSync(join(HERE, "../../fork/mac-patch.json"), "utf8")) as { patches: { head: string }[] }).patches[0]?.head;
-  // The registered head is on upstream and may not be in this checkout; when it is, it must carry the same files.
-  if (registered && spawnSync("git", ["cat-file", "-e", `${registered}^{commit}`], { cwd: src, env: cleanEnv() }).status === 0) checkPair(src, registered, pin);
+  // The registered head is on upstream: the checkout must hold it, so the two copies are compared rather than assumed equal.
+  if (spawnSync("git", ["cat-file", "-e", `${pin.registeredHead}^{commit}`], { cwd: src, env: cleanEnv() }).status !== 0)
+    throw new Error(`${src} lacks the registered patch head ${pin.registeredHead}; fetch fleet/mac-fork-team-identity-on-0ed6210d into it`);
+  checkPair(src, pin.registeredHead, pin);
   const originalList = requireGuest();
   const bundleVersion = version.split("-")[0] as string;
   const work = join(out, "source");
@@ -214,10 +215,10 @@ async function build(f: Map<string, string>): Promise<void> {
     const key = join(scratch, "notarization.p8");
     writeFileSync(key, required("FORK_NOTARY_P8"), { mode: 0o600 });
     // Only the notarizer gets the key; the same journal and zip resume an interrupted submission and never upload twice.
-    // The archive that was submitted must be the app that gets stapled and shipped.
-    const sent = join(scratch, "submitted");
-    run("/usr/bin/ditto", ["-x", "-k", submit, sent], work, cleanEnv());
-    run("/usr/bin/diff", ["-rq", join(sent, "Infinitary.app"), app], work, cleanEnv());
+    // The app that is stapled and shipped is always a fresh extraction of the archive the journal is bound to, so a retry after
+    // stapling or a failed feed step starts from the submitted bytes and never needs another submission.
+    rmSync(app, { recursive: true, force: true });
+    run("/usr/bin/ditto", ["-x", "-k", submit, dirname(app)], work, cleanEnv());
     run("node", [join(HERE, "mac-notarize.ts"), src, submit, app, journal], work, cleanEnv({
       APPLE_API_KEY: key, APPLE_API_KEY_ID: required("FORK_NOTARY_KEY_ID"), APPLE_API_ISSUER: required("FORK_NOTARY_ISSUER"),
     }));
@@ -230,15 +231,26 @@ async function build(f: Map<string, string>): Promise<void> {
     rmSync(submit, { force: true });
     appendFileSync(logFile, `${JSON.stringify({ zip, sha256: sha, version, origin: FORK_ORIGIN, source: pin.head })}\n`);
   } finally {
-    // Credential files go first and always, so a failed keychain cleanup never leaves the notary key or certificate on disk.
+    // Nothing here depends on logging or on a keychain step succeeding: the credential files go whatever else fails, and the
+    // search list is read back every time, not only when the keychain file exists.
+    const note = (text: string): void => {
+      try {
+        appendFileSync(logFile, `${text}\n`);
+      } catch {}
+    };
     let leftover = "";
-    if (existsSync(keychain)) {
-      const deleted = spawnSync("/usr/bin/security", ["delete-keychain", keychain], { env: cleanEnv() });
+    try {
+      if (existsSync(keychain)) {
+        const deleted = spawnSync("/usr/bin/security", ["delete-keychain", keychain], { env: cleanEnv() });
+        note(`delete-keychain: status ${deleted.status}`);
+        if (deleted.status !== 0) leftover = "the scratch keychain was not deleted";
+      }
       const left = spawnSync("/usr/bin/security", ["list-keychains", "-d", "user"], { encoding: "utf8", env: cleanEnv() });
-      appendFileSync(logFile, `delete-keychain: status ${deleted.status}; list status ${left.status}\n`);
-      if (deleted.status !== 0 || left.status !== 0 || (left.stdout ?? "").trim() !== originalList) leftover = "the scratch keychain was not removed from the search list";
+      note(`list-keychains: status ${left.status}`);
+      if (left.status !== 0 || (left.stdout ?? "").trim() !== originalList) leftover ||= "the keychain search list is not the guest's original";
+    } finally {
+      rmSync(scratch, { recursive: true, force: true });
     }
-    rmSync(scratch, { recursive: true, force: true });
     if (leftover) throw new Error(leftover);
   }
 }
