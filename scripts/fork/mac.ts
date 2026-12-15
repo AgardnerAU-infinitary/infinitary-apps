@@ -108,7 +108,7 @@ export function releaseBuildPin(): ReleaseBuildPin {
  * byte for byte as pinned. The registered head is on upstream and is how a clean checkout retrieves the patch; this is the
  * release-1-based copy of it that is built.
  */
-export function checkSource(src: string, pin: ReleaseBuildPin): void {
+export function checkSource(src: string, pin: Omit<ReleaseBuildPin, "registeredHead">): void {
   if (git(src, "rev-parse", "HEAD") !== pin.head) throw new Error(`${src} is not at the approved Mac build head ${pin.head}`);
   if (git(src, "status", "--porcelain")) throw new Error(`${src} has uncommitted changes`);
   if (spawnSync("git", ["merge-base", "--is-ancestor", pin.base, pin.head], { cwd: src, env: cleanEnv() }).status !== 0)
@@ -123,7 +123,7 @@ export function checkSource(src: string, pin: ReleaseBuildPin): void {
  * The registered patch head (on upstream) and the build head (on release 1) carry the same four files byte for byte, and the build
  * head descends from release 1: the one relationship that makes the built copy the approved patch.
  */
-export function checkPair(repo: string, registeredHead: string, pin: ReleaseBuildPin): void {
+export function checkPair(repo: string, registeredHead: string, pin: Omit<ReleaseBuildPin, "registeredHead">): void {
   if (spawnSync("git", ["merge-base", "--is-ancestor", pin.base, pin.head], { cwd: repo, env: cleanEnv() }).status !== 0)
     throw new Error(`${pin.head} does not descend from release 1's source ${pin.base}`);
   for (const [file, blob] of Object.entries(pin.files))
