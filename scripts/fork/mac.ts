@@ -300,11 +300,26 @@ export function recordedKeychain(home = GUEST_HOME()): string | undefined {
   return join(dir, KEYCHAIN);
 }
 
-/** Every file in the scratch folder but the keychain: the credentials go on their own, whatever the keychain steps did. */
-function clearCredentials(dir: string): void {
+/**
+ * Every file in the scratch folder but the keychain: each is removed on its own, so one that cannot be removed never keeps the others
+ * on disk. It returns the names left, which are surfaced and keep the folder as the record.
+ */
+function clearCredentials(dir: string): string[] {
+  let names: string[];
   try {
-    for (const name of readdirSync(dir)) if (name !== KEYCHAIN) rmSync(join(dir, name), { recursive: true, force: true });
-  } catch {}
+    names = readdirSync(dir).filter((n) => n !== KEYCHAIN);
+  } catch {
+    return existsSync(dir) ? ["(unreadable scratch folder)"] : [];
+  }
+  const left: string[] = [];
+  for (const name of names) {
+    try {
+      rmSync(join(dir, name), { recursive: true, force: true });
+    } catch {
+      left.push(name);
+    }
+  }
+  return left;
 }
 
 /**
@@ -317,22 +332,32 @@ export function reclaimKeychain(
   check: () => unknown = () => requireGuest(),
 ): void {
   const dir = dirname(path);
+  let left: string[] = [];
   try {
     del(path);
     check();
   } finally {
-    clearCredentials(dir);
+    left = clearCredentials(dir);
   }
+  if (left.length) throw new Error(`credential files could not be removed from the scratch folder: ${left.join(", ")}`);
   rmSync(dir, { recursive: true, force: true });
 }
 
 /** The scratch folder is removed with the whole of recovery, so nothing the run reads or writes may sit inside it, by any link. */
 export function checkNoOverlap(home: string, paths: string[]): void {
+  // A path that does not exist yet is resolved through its nearest existing ancestor, so a link above it is followed too.
   const real = (p: string): string => {
-    try {
-      return realpathSync(p);
-    } catch {
-      return resolve(p);
+    let rest = "";
+    let at = resolve(p);
+    for (;;) {
+      try {
+        return join(realpathSync(at), rest);
+      } catch {
+        const up = dirname(at);
+        if (up === at) return resolve(p);
+        rest = join(basename(at), rest);
+        at = up;
+      }
     }
   };
   const scratch = join(real(home), SCRATCH);
@@ -357,6 +382,15 @@ export function recoverUnderLease(
   check(leftover);
   reclaim(leftover);
   return check();
+}
+
+/**
+ * The submitted archive is what a retry staples, so it is retired only after the scratch cleanup has succeeded and the run finished:
+ * a failed cleanup leaves the same output able to resume with its original submission and no second upload.
+ */
+export function retireSubmission(submit: string, completed: boolean, cleanup: () => void): void {
+  cleanup();
+  if (completed) rmSync(submit, { force: true });
 }
 
 async function build(f: Map<string, string>): Promise<void> {
@@ -386,6 +420,9 @@ async function build(f: Map<string, string>): Promise<void> {
   try {
     // Checked again under the lease: another writer may have finished between the first check and it.
     const admitted = admit();
+    // The release paths are resolved again under the lease, before anything is reclaimed: a saved archive or journal that resolves
+    // into the scratch folder would be erased with it.
+    checkNoOverlap(GUEST_HOME(), [out, work, journal, request, submit, app, join(out, "feeds"), join(out, "build.log")]);
     // The scratch folder and the search list are read again under the lease: a run interrupted since the preflight is found here.
     recoverUnderLease();
     await buildLocked({ src, out, version, goRoot, pin, admitted, bundleVersion, work, journal, request, asked, resuming, app, submit });
@@ -413,6 +450,7 @@ async function buildLocked(a: Admitted): Promise<void> {
   // Every build child runs with a scratch HOME inside the scratch folder, removed with it.
   scratchHome = join(scratch, "home");
   mkdirSync(scratchHome, { recursive: true });
+  let completed = false;
   try {
     if (!resuming) {
       // The build runs in a disposable copy: the approved checkout is never changed.
@@ -475,7 +513,7 @@ async function buildLocked(a: Admitted): Promise<void> {
     run("node", [join(HERE, "mac-feed.ts"), work, zip, version, join(out, "feeds")], work, cleanEnv());
     const sha = createHash("sha256").update(readFileSync(zip)).digest("hex");
     writeFileSync(`${zip}.sha256`, `${sha}  ${zip.slice(zip.lastIndexOf("/") + 1)}\n`);
-    rmSync(submit, { force: true });
+    completed = true;
     appendFileSync(logFile, `${JSON.stringify({ zip, sha256: sha, version, origin: FORK_ORIGIN, source: pin.head })}\n`);
   } finally {
     // The credential files go whatever else fails; the scratch folder, which records the keychain, goes only once the list reads empty.
@@ -485,7 +523,7 @@ async function buildLocked(a: Admitted): Promise<void> {
       } catch {}
     };
     try {
-      reclaimKeychain(keychain);
+      retireSubmission(submit, completed, () => reclaimKeychain(keychain));
       note("scratch keychain and credentials removed; the guest's keychain list is empty");
     } catch (e) {
       note(`cleanup failed: ${e instanceof Error ? e.message : String(e)}`);

@@ -25,12 +25,14 @@ import {
   checkPair,
   checkSource,
   checkTool,
+  readJournal,
   reclaimKeychain,
   recordedKeychain,
   recoverUnderLease,
   releaseBuildPin,
   requireGuest,
   restoreApp,
+  retireSubmission,
 } from "../scripts/fork/mac.ts";
 import { prepareRecipient } from "../src/core/secrets/recipient.ts";
 
@@ -862,13 +864,25 @@ process.stdin.resume();
         const holder = spawn("node", [script, lease, pidFile], {
           stdio: ["pipe", "pipe", "inherit"],
         });
-        const childPid = () => Number(readFileSync(pidFile, "utf8").trim());
+        // The exact child the fixture started, stopped once and only when its pid was read as a real one.
+        let child = 0;
+        const stopChild = () => {
+          if (child > 1) {
+            try {
+              process.kill(child);
+            } catch {}
+            child = 0;
+          }
+        };
         try {
           await new Promise<void>((resolve, reject) => {
             holder.stdout.on("data", (d: Buffer) => d.toString().includes("held") && resolve());
             holder.once("exit", () => reject(new Error("the first holder did not take the lease")));
           });
           // A second process, which could be a recovery or another output folder's build, is refused while it is held.
+          const pid = Number(readFileSync(pidFile, "utf8").trim());
+          expect(Number.isInteger(pid) && pid > 1).toBe(true);
+          child = pid;
           const rival = spawnSync("node", [script, lease], { encoding: "utf8", input: "" });
           expect(rival.status).not.toBe(0);
           expect(rival.stderr).toMatch(/another signing run or recovery holds this guest/);
@@ -880,7 +894,7 @@ process.stdin.resume();
           expect(during.status).not.toBe(0);
           expect(during.stderr).toMatch(/another signing run or recovery holds this guest/);
           // With that one child gone the kernel has dropped the lease, so there is no stale owner to judge.
-          process.kill(childPid());
+          stopChild();
           let next = spawnSync("node", [script, lease], { encoding: "utf8", input: "" });
           for (let i = 0; next.status !== 0 && i < 30; i++) {
             await new Promise((resolve) => setTimeout(resolve, 100));
@@ -890,9 +904,7 @@ process.stdin.resume();
           expect(next.stdout).toContain("held");
         } finally {
           holder.kill("SIGKILL");
-          try {
-            process.kill(childPid());
-          } catch {}
+          stopChild();
         }
       } finally {
         rmSync(dir, { recursive: true, force: true });
@@ -964,6 +976,82 @@ process.stdin.resume();
         () => "",
       );
       expect(existsSync(scratch)).toBe(false);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it("attempts every credential removal even when one fails, keeps the folder and names what is left", () => {
+    const home = mkdtempSync(join(tmpdir(), "fork-mac-stuck-"));
+    const scratch = join(home, ".fork-mac-scratch");
+    try {
+      mkdirSync(join(scratch, "home"), { recursive: true, mode: 0o700 });
+      for (const f of ["fork-signing.keychain-db", "identity.p12", "notarization.p8", "home/stuck"])
+        writeFileSync(join(scratch, f), "k");
+      // A folder that cannot be written to cannot lose its file; the files beside it still go.
+      chmodSync(join(scratch, "home"), 0o500);
+      expect(() =>
+        reclaimKeychain(
+          join(scratch, "fork-signing.keychain-db"),
+          () => ({ status: 0 }),
+          () => "",
+        ),
+      ).toThrow(/home/);
+      expect(readdirSync(scratch).sort()).toEqual(["fork-signing.keychain-db", "home"]);
+    } finally {
+      try {
+        chmodSync(join(scratch, "home"), 0o700);
+      } catch {}
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it("retires the submitted archive only after cleanup succeeds, so a failed cleanup resumes the original submission", () => {
+    const dir = mkdtempSync(join(tmpdir(), "fork-mac-retire-"));
+    try {
+      const app = join(dir, "Infinitary.app");
+      const zip = join(dir, "notarize.zip");
+      const journal = join(dir, "notarization.json");
+      writeFileSync(zip, "submitted");
+      const id = "11111111-2222-3333-4444-555555555555";
+      const sha256 = createHash("sha256").update("submitted").digest("hex");
+      writeFileSync(
+        journal,
+        JSON.stringify({ upload: zip, target: app, sha256, id, phase: "submitted" }),
+      );
+      expect(() =>
+        retireSubmission(zip, true, () => {
+          throw new Error("keychain still listed");
+        }),
+      ).toThrow(/still listed/);
+      // The same output is admitted again with the original submission, whose archive is still there.
+      expect(readJournal(zip, app, journal)).toEqual({ sha256, id });
+      retireSubmission(zip, false, () => {});
+      expect(existsSync(zip)).toBe(true);
+      retireSubmission(zip, true, () => {});
+      expect(existsSync(zip)).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("refuses an output that would be created below a link into the scratch folder, and a saved archive or journal that resolves into it", () => {
+    const home = mkdtempSync(join(tmpdir(), "fork-mac-nested-"));
+    try {
+      const scratch = join(home, ".fork-mac-scratch");
+      mkdirSync(scratch, { mode: 0o700 });
+      symlinkSync(scratch, join(home, "via"));
+      expect(() => checkNoOverlap(home, [join(home, "via", "new", "out")])).toThrow(
+        /inside the guest's scratch folder/,
+      );
+      const out = join(home, "out");
+      mkdirSync(out);
+      writeFileSync(join(scratch, "saved.zip"), "z");
+      symlinkSync(join(scratch, "saved.zip"), join(out, "notarize.zip"));
+      expect(() =>
+        checkNoOverlap(home, [out, join(out, "notarization.json"), join(out, "notarize.zip")]),
+      ).toThrow(/notarize.zip/);
+      expect(readFileSync(join(scratch, "saved.zip"), "utf8")).toBe("z");
     } finally {
       rmSync(home, { recursive: true, force: true });
     }
