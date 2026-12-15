@@ -27,6 +27,7 @@ import {
   OFFICIAL_BASE,
   type ProbeAnswer,
   type ReleaseRecord,
+  readKeyFile,
   readRecord,
   runUpdater,
   type SignedRecord,
@@ -454,6 +455,20 @@ describe("a staged fork release", () => {
   it("never replaces a release key", () => {
     expect(() => generateKey(keyDir)).toThrow(/already holds a release key/);
     expect(fingerprint(readFileSync(join(keyDir, "release-key.pub"), "utf8").trim())).toBe(trusted);
+  });
+});
+
+describe("the publisher key file", () => {
+  // Reviewer finding on release 1: the signer must read the key from the folder it is kept in, never through a link.
+  it("is read when it is a regular file and refused when it is a link to a file elsewhere", () => {
+    const kept = join(root, "kept");
+    const elsewhere = join(root, "elsewhere.pem");
+    mkdirSync(kept);
+    writeFileSync(elsewhere, "pem-text");
+    writeFileSync(join(kept, "plain.pem"), "pem-text");
+    symlinkSync(elsewhere, join(kept, "linked.pem"));
+    expect(readKeyFile(join(kept, "plain.pem"))).toBe("pem-text");
+    expect(() => readKeyFile(join(kept, "linked.pem"))).toThrow(/not a regular file/);
   });
 });
 

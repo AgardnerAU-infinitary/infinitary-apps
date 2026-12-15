@@ -1010,6 +1010,12 @@ async function main(argv: string[]): Promise<number> {
     writeFileSync(join(keys, "fingerprint.json"), made);
     const approvedArg = approved.map((p) => `${p.source}:${p.upstream}`).join(",");
     const out = join(work, "staged");
+    // The key folder and the output folder of this attempt are this attempt's alone: a failure removes both, so a corrected retry starts clean.
+    if (existsSync(out)) throw new Error(`${out} exists: a rehearsal stages into a folder that is not there yet`);
+    const dropAttempt = (): void => {
+      rmSync(keys, { recursive: true, force: true });
+      rmSync(out, { recursive: true, force: true });
+    };
     for (const r of RELEASES) {
       const tree = join(work, "clean", r.tree);
       const pair = slotPair(tree, r.tree, approved);
@@ -1027,7 +1033,10 @@ async function main(argv: string[]): Promise<number> {
       if (r.id === 3) args.push("--installed", join(out, "releases", `v${RELEASES[1].version}`, "release.json"));
       const done = spawnSync("node", args, { encoding: "utf8" });
       console.log(r.version, done.status, (done.stdout + done.stderr).trim().slice(-300));
-      if (done.status !== 0) return 1;
+      if (done.status !== 0) {
+        dropAttempt();
+        return 1;
+      }
     }
     return 0;
   }

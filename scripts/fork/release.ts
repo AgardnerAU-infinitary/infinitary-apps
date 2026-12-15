@@ -14,7 +14,7 @@ import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NATIVE_TARGETS, buildRelease, writeEvidence } from "./native.ts";
-import { type ApprovedPair, BUILD_EVIDENCE_FILE, assertStageRequest, loadEndings, readRecord, targetName, trustedTree } from "./rehearsal.ts";
+import { type ApprovedPair, BUILD_EVIDENCE_FILE, assertStageRequest, loadEndings, readKeyFile, readRecord, targetName, trustedTree } from "./rehearsal.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REHEARSAL = join(HERE, "rehearsal.ts");
@@ -93,6 +93,7 @@ async function main(argv: string[]): Promise<number> {
   if (command === "stage") {
     const keys = keyFolder();
     if (!existsSync(join(keys, "release-key.pem"))) throw new Error(`no publisher key in ${keys}: make it first with keygen`);
+    readKeyFile(join(keys, "release-key.pem"));
     // The digest comes from the evidence command's own output, kept by the caller; the file beside the packages cannot vouch for itself.
     const pin = need("evidence-sha256");
     if (!/^[0-9a-f]{64}$/.test(pin)) throw new Error("--evidence-sha256 is the 64-digit digest `evidence` printed");

@@ -115,6 +115,12 @@ export function targetName(t: Target, version: string, endings: Endings): string
 const supported = (t: Target): boolean =>
   targetName(t, "0.0.0-alpha.0", { x64: { deb: "", rpm: "" }, arm64: { deb: "", rpm: "" } }) !== null;
 
+/** The private key is read only if it is itself a regular file: a link could lead the signer out of the folder the key is kept in. */
+export function readKeyFile(path: string): string {
+  if (!lstatSync(path).isFile()) throw new Error(`${path} is not a regular file: the publisher key is read only from the folder it is kept in`);
+  return readFileSync(path, "utf8");
+}
+
 /** The signed bytes: keys in sorted order, so the same record always signs the same way. */
 export function canonical(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
@@ -1053,7 +1059,7 @@ async function main(argv: string[]): Promise<number> {
         artifacts,
         evidencePath: f.get("build-evidence"),
         endings,
-        privateKeyPem: readFileSync(join(f.need("key-dir"), "release-key.pem"), "utf8"),
+        privateKeyPem: readKeyFile(join(f.need("key-dir"), "release-key.pem")),
       });
       console.log(JSON.stringify({ dir, releaseId: signed.record.releaseId, version, digest: recordDigest(signed.record) }));
       return 0;
