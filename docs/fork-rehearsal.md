@@ -170,5 +170,5 @@ Each step's output goes to `<out>.log`, because a program the secrets tool runs 
 
 The first install of a fork copy on a Mac is manual: copies installed from the official build accept only the official teams in their code requirement, so they do not take the fork's archive.
 A fork copy accepts both the official team and the fork's team (`acceptedTeamIds`), which lets a person go back to an official copy by hand.
-Later updates come from the compiled fork origin's `feeds/` files, written for the fork's Mac archives; the feed writer is the project's own release feed code.
+Later updates are read from the compiled fork origin; publishing the feed files for the Mac archive there is not built yet.
 Mac scenarios run on ag-mini-m6 with a scratch install location and launchd domain.
