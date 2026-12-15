@@ -5,7 +5,7 @@
  * approved, clean source checkout, never a saved build folder, so no resumed state supplies the code that holds the key.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -30,17 +30,31 @@ for (const name of Object.keys(process.env)) if (/^(APPLE_|CSC_|FORK_|NOTARY)/.t
 // The shared notarizer imports only Node modules, so it runs from a fresh checkout with no dependencies installed.
 const { notarizationRunner, notarizeArtifact, recordNotarizationNetwork } = await import(pathToFileURL(join(source, "scripts/notarize.ts")).href);
 const env = { ...process.env };
+// The shared notarizer submits whenever the journal path does not exist when it looks. A resume therefore runs it on a private
+// copy made after the check above, which nothing else can remove, and refuses any submit it still reaches; the copy replaces the
+// journal when the run ends, whatever its outcome, so progress is kept.
+const working = resume ? `${journal}.resume` : journal;
+if (resume) copyFileSync(journal, working);
+const run = notarizationRunner(env);
+const guarded = (command: string, args: string[], onStdout?: (chunk: string) => void) => {
+  if (resume && args[0] === "notarytool" && args[1] === "submit") throw new Error("a resume never submits; the submission is the one the journal holds");
+  return run(command, args, onStdout);
+};
+try {
 await notarizeArtifact(
-  { upload, target, journal },
+  { upload, target, journal: working },
   {
-    run: notarizationRunner(env),
+    run: guarded,
     xcrun,
     auth: ["--key", key, "--key-id", keyId, "--issuer", issuer],
     now: Date.now,
     pause: (ms: number) => new Promise((resolve) => setTimeout(resolve, ms)),
     recordNetwork: (operation: string, attempt: number, result: unknown) =>
-      recordNotarizationNetwork(journal, operation, attempt, result, (command: string, args: string[]) =>
+      recordNotarizationNetwork(working, operation, attempt, result, (command: string, args: string[]) =>
         spawnSync(command, args, { env, encoding: "utf8", timeout: 10_000 }),
       ),
   },
 );
+} finally {
+  if (resume && existsSync(working)) renameSync(working, journal);
+}

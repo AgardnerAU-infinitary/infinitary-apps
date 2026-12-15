@@ -26,7 +26,9 @@ import {
   releaseBuildPin,
   requireGuest,
   restoreApp,
+  takeLock,
 } from "../scripts/fork/mac.ts";
+import { prepareRecipient } from "../src/core/secrets/recipient.ts";
 
 describe("the fork's Mac build", () => {
   it("accepts only a virtual Mac whose user keychain search list is empty, and reads no keychain on a physical one", () => {
@@ -246,6 +248,80 @@ describe("the fork's Mac build", () => {
     }
   });
 
+  it("lets a resume reach the shared notarizer only on a private journal copy and never submit, even when the journal vanishes after the wrapper admits it", () => {
+    const dir = mkdtempSync(join(tmpdir(), "fork-mac-vanish-"));
+    try {
+      const real = join(__dirname, "..");
+      const source = join(dir, "source");
+      mkdirSync(join(source, "scripts"), { recursive: true });
+      const journal = join(dir, "j.json");
+      const zip = join(dir, "a.zip");
+      const key = join(dir, "key.p8");
+      writeFileSync(zip, "x");
+      writeFileSync(key, "k");
+      const log = join(dir, "xcrun.log");
+      const xcrun = join(dir, "xcrun");
+      writeFileSync(xcrun, `#!/bin/sh\necho "$@" >> "${log}"\nexit 1\n`, { mode: 0o755 });
+      const state = {
+        upload: zip,
+        target: dir,
+        sha256: createHash("sha256").update("x").digest("hex"),
+        phase: "submitted",
+        id: "12345678-1234-1234-1234-123456789abc",
+      };
+      const env = {
+        PATH: process.env.PATH ?? "",
+        APPLE_API_KEY: key,
+        APPLE_API_KEY_ID: "kid",
+        APPLE_API_ISSUER: "iss",
+      };
+      const resume = () =>
+        spawnSync(
+          "node",
+          [
+            join(real, "scripts/fork/mac-notarize.ts"),
+            source,
+            zip,
+            dir,
+            journal,
+            xcrun,
+            "--resume",
+          ],
+          {
+            encoding: "utf8",
+            env: { ...env, TEST_JOURNAL: journal },
+          },
+        );
+      // The real shared notarizer, preceded by a line that removes the journal when it loads: after the wrapper's own check.
+      const notarizer = readFileSync(join(real, "scripts/notarize.ts"), "utf8");
+      writeFileSync(
+        join(source, "scripts/notarize.ts"),
+        `import { rmSync } from "node:fs";\nif (process.env.TEST_VANISH) rmSync(process.env.TEST_JOURNAL!, { force: true });\n${notarizer}`,
+      );
+      writeFileSync(journal, JSON.stringify(state));
+      const vanished = spawnSync(
+        "node",
+        [join(real, "scripts/fork/mac-notarize.ts"), source, zip, dir, journal, xcrun, "--resume"],
+        { encoding: "utf8", env: { ...env, TEST_JOURNAL: journal, TEST_VANISH: "1" } },
+      );
+      expect(vanished.status).not.toBe(0);
+      expect(existsSync(log)).toBe(false);
+      expect(existsSync(journal)).toBe(false);
+      // A journal that is there is resumed from its own submission: the notarizer asks Apple about it and never submits, and
+      // the progress it kept is the journal afterwards.
+      writeFileSync(journal, JSON.stringify(state));
+      const resumed = resume();
+      expect(resumed.status).not.toBe(0);
+      const calls = readFileSync(log, "utf8");
+      expect(calls).toContain("12345678-1234-1234-1234-123456789abc");
+      expect(calls).not.toContain("submit");
+      expect(JSON.parse(readFileSync(journal, "utf8")).id).toBe(state.id);
+      expect(existsSync(`${journal}.resume`)).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("hands a clean source's notarizer to xcrun with the key arguments and nothing else, using a stand-in that cannot reach Apple", () => {
     const dir = mkdtempSync(join(tmpdir(), "fork-mac-clean-"));
     try {
@@ -364,8 +440,11 @@ if (command === "preflight") {
 }
 if (process.env.NEVER_READY === "1") process.exit(0);
 await new Promise((r) => setTimeout(r, Number(process.env.READY_DELAY_MS ?? 0)));
-console.log(process.argv.includes("--resume") ? "READY notary" : "READY full");
-writeFileSync(${JSON.stringify(got)}, JSON.stringify({ args: process.argv.slice(2), env: Object.keys(process.env).filter((n) => n.startsWith("FORK_")), input: readFileSync(0, "utf8") }));
+const mine = process.argv.includes("--resume") ? "READY notary" : "READY full";
+const other = process.argv.includes("--resume") ? "READY full" : "READY notary";
+process.stdout.write(process.env.FRAMES === "wrong-first" ? other + "\\n" + mine + "\\n" : mine + "\\n" + (process.env.FRAMES === "extra" ? other + "\\n" : ""));
+const input = readFileSync(0, "utf8");
+if (input) writeFileSync(${JSON.stringify(got)}, JSON.stringify({ args: process.argv.slice(2), env: Object.keys(process.env).filter((n) => n.startsWith("FORK_")), input }));
 `,
       );
       const head = "a".repeat(40);
@@ -377,11 +456,25 @@ writeFileSync(${JSON.stringify(got)}, JSON.stringify({ args: process.argv.slice(
         FORK_NOTARY_ISSUER: "iss",
       };
       const digest = createHash("sha256").update(readFileSync(exec)).digest("hex");
-      const lead = [`--exec=${exec}`, `--exec-sha256=${digest}`, `--tart-home=${store}`];
+      // The provisioned guest holds a token in its account home and runs the reviewed build script; the stand-in tart runs
+      // commands here, so this folder is that account's home.
+      const token = "ab".repeat(16);
+      writeFileSync(join(dir, ".fork-mac-guest"), `${token}\n`);
+      const scriptDigest = createHash("sha256")
+        .update(readFileSync(join(tool, "scripts/fork/mac.ts")))
+        .digest("hex");
+      const lead = [
+        `--exec=${exec}`,
+        `--exec-sha256=${digest}`,
+        `--tart-home=${store}`,
+        `--guest-token=${token}`,
+        `--script-sha256=${scriptDigest}`,
+      ];
+      const guestEnv = { PATH: process.env.PATH ?? "", HOME: dir };
       const launch = (extra: Record<string, string>, leading = lead) =>
         spawnSync("node", [launcher, ...leading, "vm1", tool, head, "--out", "/o"], {
           encoding: "utf8",
-          env: { PATH: process.env.PATH ?? "", ...extra, ...secrets },
+          env: { ...guestEnv, ...extra, ...secrets },
         });
       const ok = launch({});
       expect(ok.status, ok.stderr).toBe(0);
@@ -390,6 +483,8 @@ writeFileSync(${JSON.stringify(got)}, JSON.stringify({ args: process.argv.slice(
         "build",
         "--tool-head",
         head,
+        "--guest-token",
+        token,
         "--out",
         "/o",
         "--secrets-stdin",
@@ -406,18 +501,45 @@ writeFileSync(${JSON.stringify(got)}, JSON.stringify({ args: process.argv.slice(
       // before anything runs, so the stand-in records no call.
       rmSync(join(store, "seen"));
       const other = launch({}, [
-        `--exec=${exec}`,
         `--exec-sha256=${"0".repeat(64)}`,
-        `--tart-home=${store}`,
+        ...lead.filter((a) => !a.startsWith("--exec-sha256")),
       ]);
       expect(other.stderr).toMatch(/not the one the request names; no secret was sent/);
       const loose = join(dir, "loose");
       mkdirSync(loose, { mode: 0o777 });
       chmodSync(loose, 0o777);
       expect(
-        launch({}, [`--exec=${exec}`, `--exec-sha256=${digest}`, `--tart-home=${loose}`]).stderr,
+        launch({}, [`--tart-home=${loose}`, ...lead.filter((a) => !a.startsWith("--tart-home"))])
+          .stderr,
       ).toMatch(/not the canonical, task-private folder/);
       expect(existsSync(join(store, "seen"))).toBe(false);
+      // The guest and its entry point are checked by other programs before READY counts: a guest without the provisioned
+      // token, or a build script that is not the reviewed file, is sent nothing even though its build would print READY.
+      const wrongGuest = launch({}, [
+        `--guest-token=${"cd".repeat(16)}`,
+        ...lead.filter((a) => !a.startsWith("--guest-token")),
+      ]);
+      expect(wrongGuest.stderr).toMatch(
+        /not the provisioned one or its build script is not the reviewed file; no secret was sent/,
+      );
+      const wrongScript = launch({}, [
+        `--script-sha256=${"0".repeat(64)}`,
+        ...lead.filter((a) => !a.startsWith("--script-sha256")),
+      ]);
+      expect(wrongScript.stderr).toMatch(
+        /not the provisioned one or its build script is not the reviewed file; no secret was sent/,
+      );
+      expect(existsSync(got)).toBe(false);
+      // The first complete readiness line decides: a wrong set first is refused even when the right line follows in the same
+      // chunk, and a right line followed by another is still sent exactly once.
+      const coalesced = launch({ FRAMES: "wrong-first" });
+      expect(coalesced.status).toBe(1);
+      expect(coalesced.stderr).toMatch(/named a different set of values; no secret was sent/);
+      expect(existsSync(got)).toBe(false);
+      const extra = launch({ FRAMES: "extra" });
+      expect(extra.status, extra.stderr).toBe(0);
+      expect(JSON.parse(readFileSync(got, "utf8")).input).toBe(JSON.stringify(secrets));
+      rmSync(got);
       expect(existsSync(got)).toBe(false);
       // One deadline covers admission: a preflight that stalls, or a READY that comes late, fails and receives no input.
       const stalled = spawnSync(
@@ -425,7 +547,7 @@ writeFileSync(${JSON.stringify(got)}, JSON.stringify({ args: process.argv.slice(
         [launcher, ...lead, "--deadline-ms=1500", "vm1", tool, head, "--out", "/o"],
         {
           encoding: "utf8",
-          env: { PATH: process.env.PATH ?? "", PREFLIGHT_STALL_MS: "20000", ...secrets },
+          env: { ...guestEnv, PREFLIGHT_STALL_MS: "20000", ...secrets },
           timeout: 15_000,
         },
       );
@@ -436,7 +558,8 @@ writeFileSync(${JSON.stringify(got)}, JSON.stringify({ args: process.argv.slice(
         [launcher, ...lead, "--deadline-ms=1500", "vm1", tool, head, "--out", "/o"],
         {
           encoding: "utf8",
-          env: { PATH: process.env.PATH ?? "", READY_DELAY_MS: "4000", ...secrets },
+          // The preflight spends part of the one deadline, so a READY that is on time for the build alone is late for the admission.
+          env: { ...guestEnv, PREFLIGHT_STALL_MS: "700", READY_DELAY_MS: "1500", ...secrets },
           timeout: 15_000,
         },
       );
@@ -450,7 +573,7 @@ writeFileSync(${JSON.stringify(got)}, JSON.stringify({ args: process.argv.slice(
         [launcher, ...lead, "--resume=yes", "vm1", tool, head, "--out", "/o"],
         {
           encoding: "utf8",
-          env: { PATH: process.env.PATH ?? "", ...notary },
+          env: { ...guestEnv, ...notary },
         },
       );
       expect(resumed.status, resumed.stderr).toBe(0);
@@ -459,6 +582,8 @@ writeFileSync(${JSON.stringify(got)}, JSON.stringify({ args: process.argv.slice(
         "build",
         "--tool-head",
         head,
+        "--guest-token",
+        token,
         "--resume",
         "yes",
         "--out",
@@ -470,13 +595,113 @@ writeFileSync(${JSON.stringify(got)}, JSON.stringify({ args: process.argv.slice(
       rmSync(got);
       const noP12 = spawnSync("node", [launcher, ...lead, "vm1", tool, head, "--out", "/o"], {
         encoding: "utf8",
-        env: { PATH: process.env.PATH ?? "", ...notary },
+        env: { ...guestEnv, ...notary },
       });
       expect(noP12.stderr).toMatch(/missing FORK_P12_B64/);
       const silent = launch({ NEVER_READY: "1" });
       expect(silent.status).not.toBe(0);
       expect(silent.stderr).toMatch(/never became ready; no secret was sent/);
       expect(existsSync(got)).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("runs the documented invocation through the real recipient: the staged launcher reaches only the bound Tart stand-in and is sent only the requested fields", async () => {
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "fork-mac-staged-")));
+    try {
+      const launcher = join(__dirname, "../scripts/fork/mac-guest.ts");
+      const store = join(dir, "store");
+      mkdirSync(store);
+      const exec = join(dir, "tart");
+      writeFileSync(
+        exec,
+        `#!/bin/sh
+case "$1" in
+  --version) exit 0;;
+  get) echo '{"Running": true}'; exit 0;;
+  exec) shift; [ "$1" = -i ] && shift; shift; exec "$@";;
+esac
+exit 64
+`,
+        { mode: 0o755 },
+      );
+      const tool = join(dir, "tool");
+      mkdirSync(join(tool, "scripts/fork"), { recursive: true });
+      const got = join(dir, "got.json");
+      writeFileSync(
+        join(tool, "scripts/fork/mac.ts"),
+        `import { readFileSync, writeFileSync } from "node:fs";
+if (process.argv[2] === "preflight") process.exit(0);
+process.stdout.write("READY notary\\n");
+writeFileSync(${JSON.stringify(got)}, JSON.stringify({ home: process.env.TART_HOME, input: readFileSync(0, "utf8"), names: Object.keys(process.env).filter((n) => n.startsWith("FORK_")) }));
+`,
+      );
+      const token = "ab".repeat(16);
+      writeFileSync(join(dir, ".fork-mac-guest"), `${token}\n`);
+      const digest = (path: string) =>
+        createHash("sha256").update(readFileSync(path)).digest("hex");
+      // The documented request: node, the launcher as the one file argument, and every other argument a plain value.
+      const argv = [
+        process.execPath,
+        launcher,
+        `--exec=${exec}`,
+        `--exec-sha256=${digest(exec)}`,
+        `--tart-home=${store}`,
+        `--guest-token=${token}`,
+        `--script-sha256=${digest(join(tool, "scripts/fork/mac.ts"))}`,
+        "--resume=yes",
+        "vm1",
+        tool,
+        "a".repeat(40),
+        "--out",
+        "/o",
+      ];
+      const names = ["FORK_NOTARY_P8", "FORK_NOTARY_KEY_ID", "FORK_NOTARY_ISSUER"];
+      const run = join(dir, "run");
+      mkdirSync(run);
+      const prepared = await prepareRecipient(
+        { argv, cwd: dir, env: Object.fromEntries(names.map((n) => [n, `ref-${n}`])) },
+        run,
+        process.env.PATH ?? "",
+      );
+      if ("refused" in prepared) throw new Error(`the recipient refused: ${prepared.refused}`);
+      // Only the launcher is a file argument; the Tart program and the store are values, so nothing else is staged.
+      expect(prepared.facts.inputs.map((i) => i.path)).toEqual([launcher]);
+      const values = Object.fromEntries(names.map((n) => [n, Buffer.from(`v-${n}`)]));
+      const result = await prepared.launch(
+        values,
+        { PATH: process.env.PATH ?? "", HOME: dir },
+        () => true,
+      );
+      expect(result, readFileSync(join(run, "out/stderr"), "utf8")).toEqual({ exitCode: 0 });
+      const seen = JSON.parse(readFileSync(got, "utf8"));
+      expect(seen.home).toBe(store);
+      expect(seen.names).toEqual([]);
+      expect(JSON.parse(seen.input)).toEqual(Object.fromEntries(names.map((n) => [n, `v-${n}`])));
+      await prepared.dispose();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps one writer on an output folder and clears a lock only once its owner is gone, leaving the journal", () => {
+    const dir = mkdtempSync(join(tmpdir(), "fork-mac-lock-"));
+    try {
+      const out = join(dir, "out");
+      mkdirSync(join(out, "scratch"), { recursive: true });
+      writeFileSync(join(out, "scratch/notarization.p8"), "key");
+      writeFileSync(join(out, "notarization.json"), "{}");
+      const release = takeLock(out);
+      expect(() => takeLock(out)).toThrow(/being written by another build/);
+      release();
+      // An interrupted run left its lock: a pid that is not running is confirmed gone, and its scratch folder goes with it.
+      mkdirSync(`${out}.lock`);
+      writeFileSync(join(`${out}.lock`, "owner"), "2999999 Thu Jan  1 00:00:00 1970\n");
+      takeLock(out)();
+      expect(existsSync(join(out, "scratch"))).toBe(false);
+      expect(readFileSync(join(out, "notarization.json"), "utf8")).toBe("{}");
+      expect(existsSync(`${out}.lock`)).toBe(false);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

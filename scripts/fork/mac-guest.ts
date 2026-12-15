@@ -10,6 +10,10 @@
  * its canonical path, which the launcher checks before it runs anything. It then runs Tart with that store, checks the binary
  * answers and that the guest is a running VM in that store, and sends nothing secret until the guest's own build process says so.
  *
+ * Before READY, the launcher itself checks through other programs (`cat`, `shasum`) that the guest account holds the provisioned
+ * `--guest-token` and that the build script's digest is `--script-sha256`, both named in the request; the build's own READY
+ * confirms neither.
+ *
  * The tool checkout is the fork's own branch inside the guest, where scripts/fork/mac.ts and the register live. It is not the
  * `--src` checkout: that one is the pinned release source, which holds no fork scripts. Both the credential-free preflight and
  * the build run `mac.ts` with `--tool-head`, so the process that receives the values checks its own checkout is clean and at that
@@ -32,11 +36,13 @@ const option = (name: string): string | undefined => argv.find((a) => a.startsWi
 const exec = option("exec");
 const execDigest = option("exec-sha256");
 const tartHome = option("tart-home");
+const guestToken = option("guest-token");
+const scriptDigest = option("script-sha256");
 const resume = option("resume") === "yes";
 const deadlineMs = Number(option("deadline-ms") ?? 5 * 60_000);
-const [guest, tool, head, ...flags] = argv.filter((a) => !/^--(exec|exec-sha256|tart-home|resume|deadline-ms)=/.test(a));
-if (!exec || !execDigest || !tartHome || !guest || !tool || !/^[0-9a-f]{40}$/.test(head ?? "") || !(deadlineMs > 0)) {
-  console.error("usage: mac-guest.ts --exec=<tart> --exec-sha256=<digest> --tart-home=<store> [--resume=yes] <guest name> <tool checkout> <tool head> <mac.ts flags...>");
+const [guest, tool, head, ...flags] = argv.filter((a) => !/^--(exec|exec-sha256|tart-home|guest-token|script-sha256|resume|deadline-ms)=/.test(a));
+if (!exec || !execDigest || !tartHome || !/^[0-9a-f]{32,}$/.test(guestToken ?? "") || !/^[0-9a-f]{64}$/.test(scriptDigest ?? "") || !guest || !tool || !/^[0-9a-f]{40}$/.test(head ?? "") || !(deadlineMs > 0)) {
+  console.error("usage: mac-guest.ts --exec=<tart> --exec-sha256=<digest> --tart-home=<store> --guest-token=<hex> --script-sha256=<digest> [--resume=yes] <guest name> <tool checkout> <tool head> <mac.ts flags...>");
   process.exit(2);
 }
 const refuse = (why: string): never => {
@@ -77,7 +83,12 @@ try {
 } catch {}
 if (info.status !== 0 || !running) refuse(`the guest ${guest} is not a running VM in the store ${tartHome}`);
 const script = `${tool}/scripts/fork/mac.ts`;
-const common = ["--tool-head", head as string, ...(resume ? ["--resume", "yes"] : []), ...flags];
+// The guest and the entry point are verified here, by programs other than the one being verified and before anything is sent:
+// the account holds the provisioned token and the build script is the reviewed file. READY from the build confirms neither.
+const probe = spawnSync(tart, ["exec", guest, "/bin/sh", "-c", 'cat "$HOME/.fork-mac-guest"; shasum -a 256 "$1"', "sh", script], { env, encoding: "utf8", timeout: left() });
+const [heldToken, heldDigest] = (probe.stdout ?? "").split("\n");
+if (probe.status !== 0 || heldToken?.trim() !== guestToken || heldDigest?.split(" ")[0] !== scriptDigest) refuse("the guest is not the provisioned one or its build script is not the reviewed file");
+const common = ["--tool-head", head as string, "--guest-token", guestToken as string, ...(resume ? ["--resume", "yes"] : []), ...flags];
 const pre = spawnSync(tart, ["exec", guest, "node", script, "preflight", ...common], { env, stdio: "inherit", timeout: left() });
 if (pre.status !== 0) refuse("the guest preflight refused or did not finish in time");
 
@@ -86,30 +97,28 @@ const build = spawn(tart, ["exec", "-i", guest, "node", script, "build", ...comm
   stdio: ["pipe", "pipe", "inherit"],
 });
 let sent = false;
-let expired = false;
 let seen = "";
 const timer = setTimeout(() => {
-  expired = true;
-  console.error("the guest build was not ready in time; no secret was sent");
   build.kill();
+  refuse("the guest build was not ready in time");
 }, left());
 const ready = resume ? "READY notary" : "READY full";
 build.stdout.on("data", (chunk: Buffer) => {
   const text = chunk.toString();
   process.stdout.write(text);
   seen += text;
-  if (sent || expired) return;
-  // Only a complete line counts, and only for the set this launch is entitled to send.
-  const lines = seen.split("\n").slice(0, -1);
-  if (lines.includes(ready)) {
-    sent = true;
-    clearTimeout(timer);
-    build.stdin.end(JSON.stringify(values));
-  } else if (lines.some((l) => /^READY /.test(l))) {
-    expired = true;
-    console.error("the guest build named a different set of values; no secret was sent");
+  if (sent) return;
+  // The first complete readiness line decides, and only for the set this launch may send; later lines in the same chunk, or a
+  // line that arrives after the deadline, never do.
+  const first = seen.split("\n").slice(0, -1).find((l) => /^READY/.test(l));
+  if (first === undefined) return;
+  if (first !== ready || Date.now() >= deadline) {
     build.kill();
+    refuse(first !== ready ? "the guest build named a different set of values" : "the guest build was not ready in time");
   }
+  sent = true;
+  clearTimeout(timer);
+  build.stdin.end(JSON.stringify(values));
 });
 build.on("close", (status) => {
   clearTimeout(timer);

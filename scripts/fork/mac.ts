@@ -228,35 +228,77 @@ export function restoreApp(submit: string, app: string, journal: string): void {
   rmSync(incoming, { recursive: true, force: true });
 }
 
-/** One writer at a time: the lock is created atomically beside the output folder and removed when the build ends. */
-async function build(f: Map<string, string>): Promise<void> {
-  const lock = `${resolve(f.get("out") ?? "")}.lock`;
-  mkdirSync(lock);
-  try {
-    await buildLocked(f);
-  } finally {
-    rmSync(lock, { recursive: true, force: true });
+/** Whether the process that wrote a lock's owner record still runs: the same pid with the same start time. */
+const writerRuns = (owner: string): boolean => {
+  const [pid, ...started] = owner.trim().split(" ");
+  if (!/^\d+$/.test(pid ?? "")) return true;
+  const ps = spawnSync("/bin/ps", ["-p", pid as string, "-o", "lstart="], { encoding: "utf8", env: cleanEnv() });
+  return ps.status === 0 && ps.stdout.trim() !== "" && ps.stdout.trim() === started.join(" ");
+};
+
+/**
+ * One writer at a time, taken only after every admission check passed. The lock is a folder beside the output, made atomically,
+ * with its owner's pid and start time. A lock whose owner is confirmed gone is cleared with the scratch folder it left (which may
+ * hold a notary key), never the journal, so an interrupted run is retried by a resume and nothing else.
+ */
+export function takeLock(out: string): () => void {
+  const lock = `${out}.lock`;
+  const start = spawnSync("/bin/ps", ["-p", String(process.pid), "-o", "lstart="], { encoding: "utf8", env: cleanEnv() }).stdout.trim();
+  for (let attempt = 0; ; attempt++) {
+    try {
+      mkdirSync(lock);
+      writeFileSync(join(lock, "owner"), `${process.pid} ${start}\n`);
+      return () => rmSync(lock, { recursive: true, force: true });
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "EEXIST" || attempt > 0) throw e;
+      let owner = "";
+      try {
+        owner = readFileSync(join(lock, "owner"), "utf8");
+      } catch {}
+      if (writerRuns(owner)) throw new Error(`${out} is being written by another build`);
+      rmSync(join(out, "scratch"), { recursive: true, force: true });
+      rmSync(lock, { recursive: true, force: true });
+    }
   }
 }
 
-async function buildLocked(f: Map<string, string>): Promise<void> {
+async function build(f: Map<string, string>): Promise<void> {
   const { src, out, version, goRoot, pin, originalList } = preflight(f);
   const bundleVersion = version.split("-")[0] as string;
   const work = join(out, "source");
   const journal = join(out, "notarization.json");
   const request = join(out, "request.json");
   const asked = JSON.stringify({ version, origin: FORK_ORIGIN, head: pin.head });
-  // A folder is resumed only when it was made for this very request, so a saved journal never vouches for another build.
   // A resume is asked for, never inferred: it cannot fall back to a new submission, and a new build never reuses a folder.
   const resuming = f.get("resume") === "yes";
-  if (resuming) {
-    if (!existsSync(journal) || !existsSync(request) || readFileSync(request, "utf8") !== asked)
-      throw new Error(`${out} holds no saved notarization for this request; a resume never starts a new submission`);
-  } else if (existsSync(out)) throw new Error(`${out} exists; a new build claims a folder of its own, and a saved notarization is resumed with --resume yes`);
   const app = join(out, "dist/mac-universal/Infinitary.app");
   const submit = join(out, "notarize.zip");
-  // A resume is admitted before any secret is asked for: a malformed journal or another attempt's archive ends here.
-  if (resuming) readJournal(submit, app, journal);
+  const admit = (): void => {
+    if (resuming) {
+      if (!existsSync(journal) || !existsSync(request) || readFileSync(request, "utf8") !== asked)
+        throw new Error(`${out} holds no saved notarization for this request; a resume never starts a new submission`);
+      // Admitted before any secret is asked for: a malformed journal or another attempt's archive ends here.
+      readJournal(submit, app, journal);
+    } else if (existsSync(out)) throw new Error(`${out} exists; a new build claims a folder of its own, and a saved notarization is resumed with --resume yes`);
+  };
+  admit();
+  const release = takeLock(out);
+  try {
+    // Checked again under the lock: another writer may have finished between the first check and it.
+    admit();
+    await buildLocked({ src, out, version, goRoot, pin, originalList, bundleVersion, work, journal, request, asked, resuming, app, submit });
+  } finally {
+    release();
+  }
+}
+
+type Admitted = {
+  src: string; out: string; version: string; goRoot: string; pin: ReleaseBuildPin; originalList: string; bundleVersion: string;
+  work: string; journal: string; request: string; asked: string; resuming: boolean; app: string; submit: string;
+};
+
+async function buildLocked(a: Admitted): Promise<void> {
+  const { src, out, version, goRoot, pin, originalList, bundleVersion, work, journal, request, asked, resuming, app, submit } = a;
   const secrets = readSecrets(resuming ? NOTARY_NAMES : SECRET_NAMES, resuming) as Secrets;
   mkdirSync(out, { recursive: true });
   if (!resuming) writeFileSync(request, asked);
