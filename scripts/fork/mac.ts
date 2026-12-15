@@ -30,7 +30,7 @@ const flags = (argv: string[]): Map<string, string> => {
 };
 
 /** The injected values no child may inherit; a step adds back only its own. */
-const SECRET_NAMES = ["FORK_P12_B64", "FORK_P12_PASSWORD", "FORK_NOTARY_P8", "FORK_NOTARY_KEY_ID", "FORK_NOTARY_ISSUER"];
+const SECRET_NAMES = ["FORK_P12_B64", "FORK_P12_PASSWORD", "FORK_NOTARY_P8", "FORK_NOTARY_KEY_ID", "FORK_NOTARY_ISSUER"] as const;
 /** The build's scratch HOME, once it exists: every build child runs with it, never with the account's own home. */
 let scratchHome = "";
 let useStdin = false;
@@ -39,13 +39,14 @@ let useStdin = false;
  * standard input as one JSON object, and only after this process has printed READY, so nothing is sent to a process that has not
  * verified its source and guest; they never sit in the guest's environment or on a command line.
  */
-const readSecrets = (): Record<string, string> => {
+type Secrets = Record<(typeof SECRET_NAMES)[number], string>;
+const readSecrets = (): Secrets => {
   let source: Record<string, string | undefined> = process.env;
   if (useStdin) {
     process.stdout.write("READY\n");
     source = JSON.parse(readFileSync(0, "utf8")) as Record<string, string>;
   }
-  const values: Record<string, string> = {};
+  const values = {} as Secrets;
   for (const name of SECRET_NAMES) {
     const value = source[name];
     if (!value) throw new Error(`missing ${name}`);
@@ -57,7 +58,7 @@ const cleanEnv = (extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv => {
   const env = { ...process.env };
   if (scratchHome) env.HOME = scratchHome;
   // Signing and notary variables of every kind stay out: the injected ones and any override the shell already carries.
-  for (const name of Object.keys(env)) if (SECRET_NAMES.includes(name) || /^(CSC_|APPLE_|FORK_|NOTARY|MAC_DEVELOPER_ID)/.test(name)) delete env[name];
+  for (const name of Object.keys(env)) if ((SECRET_NAMES as readonly string[]).includes(name) || /^(CSC_|APPLE_|FORK_|NOTARY|MAC_DEVELOPER_ID)/.test(name)) delete env[name];
   return { ...env, ...extra };
 };
 
@@ -311,7 +312,7 @@ if (process.argv[1] && import.meta.url === new URL(`file://${resolve(process.arg
   if (command === "preflight") {
     try {
       // A run that holds credentials is not the credential-free check the injection waits for.
-      if (Object.keys(process.env).some((n) => SECRET_NAMES.includes(n))) throw new Error("preflight runs without credentials in its environment");
+      if (Object.keys(process.env).some((n) => (SECRET_NAMES as readonly string[]).includes(n))) throw new Error("preflight runs without credentials in its environment");
       preflight(flags(rest));
       console.log("preflight passed: pinned source, registered pair and a fresh disposable guest");
     } catch (e) {
