@@ -34,7 +34,6 @@ import {
   releasePaths,
   requireGuest,
   restoreApp,
-  retireSubmission,
   runAndRetire,
 } from "../scripts/fork/mac.ts";
 import { prepareRecipient } from "../src/core/secrets/recipient.ts";
@@ -1226,15 +1225,30 @@ process.stdin.resume();
         JSON.stringify({ upload: zip, target: app, sha256, id, phase: "submitted" }),
       );
       expect(() =>
-        retireSubmission(zip, true, () => {
-          throw new Error("keychain still listed");
-        }),
+        runAndRetire(
+          zip,
+          () => true,
+          () => {
+            throw new Error("keychain still listed");
+          },
+          () => {},
+        ),
       ).toThrow(/still listed/);
       // The same output is admitted again with the original submission, whose archive is still there.
       expect(readJournal(zip, app, journal)).toEqual({ sha256, id });
-      retireSubmission(zip, false, () => {});
+      runAndRetire(
+        zip,
+        () => false,
+        () => {},
+        () => {},
+      );
       expect(existsSync(zip)).toBe(true);
-      retireSubmission(zip, true, () => {});
+      runAndRetire(
+        zip,
+        () => true,
+        () => {},
+        () => {},
+      );
       expect(existsSync(zip)).toBe(false);
     } finally {
       rmSync(dir, { recursive: true, force: true });

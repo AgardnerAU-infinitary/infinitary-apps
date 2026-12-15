@@ -404,15 +404,6 @@ export function recoverUnderLease(
   return check();
 }
 
-/**
- * The submitted archive is what a retry staples, so it is retired only after the scratch cleanup has succeeded and the run finished:
- * a failed cleanup leaves the same output able to resume with its original submission and no second upload.
- */
-export function retireSubmission(submit: string, completed: boolean, cleanup: () => void): void {
-  cleanup();
-  if (completed) rmSync(submit, { force: true });
-}
-
 /** The run is complete only once its last required record is written: a failed write leaves the run unfinished and its archive kept. */
 export function recordCompletion(logFile: string, line: string): boolean {
   appendFileSync(logFile, line);
@@ -422,7 +413,8 @@ export function recordCompletion(logFile: string, line: string): boolean {
 const text = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
 /**
- * Runs the build body, then cleanup, then retires the submitted archive only if the body returned true and cleanup succeeded.
+ * Runs the build body, then cleanup, then retires the submitted archive only if the body returned true and cleanup succeeded:
+ * the archive is what a retry staples, so a failed cleanup leaves the same output able to resume with its original submission.
  * A cleanup failure carries its whole reason, and the body's failure beside it, into the thrown error: a log that cannot be written never hides it.
  */
 export function runAndRetire(submit: string, body: () => boolean, cleanup: () => void, log: (line: string) => void): void {
@@ -450,7 +442,7 @@ export function runAndRetire(submit: string, body: () => boolean, cleanup: () =>
   }
   note("scratch keychain and credentials removed; the guest's keychain list is empty");
   try {
-    retireSubmission(submit, completed, () => {});
+    if (completed) rmSync(submit, { force: true });
   } catch (e) {
     note(`archive removal failed: ${text(e)}`);
     throw new Error(`the scratch keychain was removed, but the submitted archive could not be removed (${text(e)})${also}`);
