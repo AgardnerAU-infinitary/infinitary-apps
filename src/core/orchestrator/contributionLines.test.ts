@@ -1,4 +1,4 @@
-import { assert, describe, expect, it } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { CONTRIBUTION_DIFF } from "../../../tests/helpers/contributionDiff";
 import { FakeForge, insertDirectPrTask, setup } from "../../../tests/helpers/prCiHarness";
 import {
@@ -223,6 +223,7 @@ describe("approved contribution totals through checks, storage and rendered fact
     async (present) => {
       // Issue #619's per-request separation must hold even when both requests share one head.
       const w = await world();
+      const clock = vi.spyOn(Date, "now");
       try {
         const repoId = w.tasks.get("ab12cd34")?.repoId;
         if (!repoId) throw new Error("The contribution fixture has no project.");
@@ -250,6 +251,8 @@ describe("approved contribution totals through checks, storage and rendered fact
         });
         const original = w.tasks.get("ab12cd34");
         assert.isDefined(original);
+        // Equal creation timestamps make the store order requests by their generated IDs.
+        clock.mockReturnValueOnce(original.updatedAt + 1);
         seedDelivery(w.tasks, "ab12cd34", {
           prNumber: 51,
           prUrl: "https://github.com/x/y/pull/51",
@@ -326,6 +329,7 @@ describe("approved contribution totals through checks, storage and rendered fact
         );
         expect(w.forge.calls).toEqual(calls);
       } finally {
+        clock.mockRestore();
         w.db.close();
       }
     },
