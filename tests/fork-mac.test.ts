@@ -17,20 +17,17 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadRegister } from "../scripts/fork/candidate.ts";
 import {
-  accountHome,
   checkPair,
   checkSource,
+  checkTool,
   releaseBuildPin,
   requireGuest,
   restoreApp,
 } from "../scripts/fork/mac.ts";
 
 describe("the fork's Mac build", () => {
-  it("accepts only a virtual Mac whose keychain list holds just its own login keychain, and reads no keychain on a physical one", () => {
-    const home = accountHome();
-    const login = `    "${home}/Library/Keychains/login.keychain-db"\n`;
+  it("accepts only a virtual Mac whose user keychain search list is empty, and reads no keychain on a physical one", () => {
     const vm = { status: 0, stdout: "1\n" };
-    const ok = { list: { status: 0, stdout: login } };
     const never = () => {
       throw new Error("read a keychain");
     };
@@ -40,17 +37,15 @@ describe("the fork's Mac build", () => {
     expect(() => requireGuest(() => ({ vm: { status: 1, stdout: "" } }), never)).toThrow(
       /disposable Mac guest/,
     );
-    const work = `${login}    "${home}/Library/Keychains/work.keychain-db"\n`;
-    expect(() => requireGuest(() => ({ vm, ...ok, list: { status: 0, stdout: work } }))).toThrow(
-      /more than its own login keychain/,
+    // The login keychain on the list is refused too: the consent excludes it, and provisioning empties the list.
+    const login = '    "/Users/admin/Library/Keychains/login.keychain-db"\n';
+    expect(() => requireGuest(() => ({ vm, list: { status: 0, stdout: login } }))).toThrow(
+      /not empty/,
     );
-    expect(() =>
-      requireGuest(() => ({ vm, ...ok, list: { status: 0, stdout: "" } })),
-    ).not.toThrow();
-    expect(() => requireGuest(() => ({ vm, ...ok, list: { status: 1, stdout: login } }))).toThrow(
-      /could not be read/,
+    expect(() => requireGuest(() => ({ vm, list: { status: 1, stdout: "" } }))).toThrow(
+      /not empty/,
     );
-    expect(requireGuest(() => ({ vm, ...ok }))).toBe(login.trim());
+    expect(requireGuest(() => ({ vm, list: { status: 0, stdout: "" } }))).toBe("");
   });
 
   it("accepts a build head that descends from release 1 with the registered head's blobs and refuses a wrong pair", () => {
@@ -315,40 +310,36 @@ describe("the fork's Mac build", () => {
       expect(() => restoreApp(zip, app, journal)).toThrow(/another archive or app/);
       write({ upload: zip, target: app, sha256: digest, phase: "submitting" });
       expect(() => restoreApp(zip, app, journal)).toThrow(/no valid submission ID/);
+      write({ upload: zip, target: app, sha256: digest, id: 12345678, phase: "submitted" });
+      expect(() => restoreApp(zip, app, journal)).toThrow(/no valid submission ID/);
       expect(readFileSync(join(app, "marker"), "utf8")).toBe("kept");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   });
 
-  it("looks for the login keychain in the account's home, not in a scratch HOME", () => {
-    const login = `    "${accountHome()}/Library/Keychains/login.keychain-db"\n`;
-    const read = () => ({
-      vm: { status: 0, stdout: "1\n" },
-      list: { status: 0, stdout: login },
-    });
-    const saved = process.env.HOME;
-    process.env.HOME = "/tmp/scratch-home";
-    try {
-      expect(requireGuest(read)).toBe(login.trim());
-    } finally {
-      process.env.HOME = saved;
-    }
-  });
-
-  it("launches the guest build through tart's own command form, sends secrets only after READY, and sends none after a refusal", () => {
+  it("launches the guest build with tart's command form and its own store, sends secrets only after READY, and fails without READY", () => {
     const dir = mkdtempSync(join(tmpdir(), "fork-mac-guest-"));
     try {
       const launcher = join(__dirname, "../scripts/fork/mac-guest.ts");
-      // A stand-in for tart: `exec [-i] <name> <command...>`, with the command being the rest of the line, as tart takes it.
-      // A leftover "--" would be run as the command and fail, so the form is exercised, not asserted.
+      const store = join(dir, "store");
+      mkdirSync(store);
+      // A stand-in for tart: `exec [-i] <name> <command...>` takes the command as the rest of the line, so a leftover "--"
+      // would be run as the command and fail; it also records the store it was given.
       const exec = join(dir, "tart");
       writeFileSync(
         exec,
-        '#!/bin/sh\n[ "$1" = exec ] || exit 64\nshift\n[ "$1" = -i ] && shift\nshift\nexec "$@"\n',
+        `#!/bin/sh
+echo "$1 $TART_HOME" >> "$TART_HOME/seen"
+case "$1" in
+  --version) echo 1; exit 0;;
+  get) echo "{\\"Running\\": \${RUNNING:-true}}"; exit 0;;
+  exec) shift; [ "$1" = -i ] && shift; shift; exec "$@";;
+esac
+exit 64
+`,
         { mode: 0o755 },
       );
-      // The guest's tool checkout: a clean repository whose stand-in mac.ts records what it is given.
       const tool = join(dir, "tool");
       mkdirSync(join(tool, "scripts/fork"), { recursive: true });
       const got = join(dir, "stdin.json");
@@ -362,9 +353,56 @@ else process.exit(0);
 writeFileSync(${JSON.stringify(got)}, JSON.stringify({ args: process.argv.slice(2), env: Object.keys(process.env).filter((n) => n.startsWith("FORK_")), input: readFileSync(0, "utf8") }));
 `,
       );
+      const head = "a".repeat(40);
+      const secrets = {
+        FORK_P12_B64: "p12",
+        FORK_P12_PASSWORD: "pw",
+        FORK_NOTARY_P8: "p8",
+        FORK_NOTARY_KEY_ID: "kid",
+        FORK_NOTARY_ISSUER: "iss",
+      };
+      const launch = (
+        extra: Record<string, string>,
+        lead = [`--exec=${exec}`, `--tart-home=${store}`],
+      ) =>
+        spawnSync("node", [launcher, ...lead, "vm1", tool, head, "--out", "/o"], {
+          encoding: "utf8",
+          env: { PATH: process.env.PATH ?? "", ...extra, ...secrets },
+        });
+      const ok = launch({});
+      expect(ok.status, ok.stderr).toBe(0);
+      const seen = JSON.parse(readFileSync(got, "utf8"));
+      expect(seen.args).toEqual([
+        "build",
+        "--tool-head",
+        head,
+        "--out",
+        "/o",
+        "--secrets-stdin",
+        "yes",
+      ]);
+      expect(seen.env).toEqual([]);
+      expect(JSON.parse(seen.input)).toEqual(secrets);
+      expect(readFileSync(join(store, "seen"), "utf8")).toContain(`--version ${store}`);
+      rmSync(got);
+      expect(launch({ PREFLIGHT_STATUS: "1" }).status).toBe(1);
+      expect(launch({ RUNNING: "false" }).stderr).toMatch(/not a running VM/);
+      expect(launch({}, []).status).toBe(2);
+      const silent = launch({ NEVER_READY: "1" });
+      expect(silent.status).not.toBe(0);
+      expect(silent.stderr).toMatch(/never became ready; no secret was sent/);
+      expect(existsSync(got)).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("admits a tool checkout only when it is clean and at the head the protected launch was given", () => {
+    const dir = mkdtempSync(join(tmpdir(), "fork-mac-tool-"));
+    try {
       const git = (...a: string[]) =>
         execFileSync("git", a, {
-          cwd: tool,
+          cwd: dir,
           encoding: "utf8",
           env: {
             ...process.env,
@@ -375,37 +413,14 @@ writeFileSync(${JSON.stringify(got)}, JSON.stringify({ args: process.argv.slice(
           },
         }).trim();
       git("init", "-q");
+      writeFileSync(join(dir, "mac.ts"), "x");
       git("add", ".");
       git("commit", "-qm", "tool");
       const head = git("rev-parse", "HEAD");
-      const secrets = {
-        FORK_P12_B64: "p12",
-        FORK_P12_PASSWORD: "pw",
-        FORK_NOTARY_P8: "p8",
-        FORK_NOTARY_KEY_ID: "kid",
-        FORK_NOTARY_ISSUER: "iss",
-      };
-      const launch = (extra: Record<string, string>, at = head) =>
-        spawnSync("node", [launcher, exec, "vm1", tool, at, "--out", "/o"], {
-          encoding: "utf8",
-          env: { PATH: process.env.PATH ?? "", ...extra, ...secrets },
-        });
-      const ok = launch({});
-      expect(ok.status, ok.stderr).toBe(0);
-      const seen = JSON.parse(readFileSync(got, "utf8"));
-      expect(seen.args).toEqual(["build", "--out", "/o", "--secrets-stdin", "yes"]);
-      expect(seen.env).toEqual([]);
-      expect(JSON.parse(seen.input)).toEqual(secrets);
-      rmSync(got);
-      // Each refusal stops before any secret is sent.
-      expect(launch({ PREFLIGHT_STATUS: "1" }).status).toBe(1);
-      expect(launch({}, "0".repeat(40)).stderr).toMatch(/not at the reviewed head/);
-      writeFileSync(join(tool, "scripts/fork/mac.ts"), "// changed\n");
-      expect(launch({}).stderr).toMatch(/not clean/);
-      git("checkout", "--", ".");
-      const silent = launch({ NEVER_READY: "1" });
-      expect(silent.stderr).toMatch(/never became ready; no secret was sent/);
-      expect(existsSync(got)).toBe(false);
+      expect(() => checkTool(dir, head)).not.toThrow();
+      expect(() => checkTool(dir, "0".repeat(40))).toThrow(/not at the reviewed head/);
+      writeFileSync(join(dir, "mac.ts"), "changed");
+      expect(() => checkTool(dir, head)).toThrow(/not clean/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

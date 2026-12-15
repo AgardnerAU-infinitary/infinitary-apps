@@ -166,15 +166,19 @@ The patch's own copies of the release tests assert that refusal beside the uncha
 
 `mac.ts preflight` runs these checks with the same flags and no credentials in its environment, and refuses to run if any are present; the injection of the signing material waits for it to pass on the guest, and `build` runs the same checks again before it reads any signing input.
 In a fresh guest, which has no task launcher, the build runs its commands directly and looks for none; the host reserves the guest's whole workload.
-`infinitary-secrets-axi inject` runs its program on the host and stages that program's file alone, so the injected program is `scripts/fork/mac-guest.ts`, which imports only Node modules: `mac-guest.ts <exec program> <guest name> <tool checkout> <tool head> <mac.ts flags>`.
+`infinitary-secrets-axi inject` runs its program on the host and stages that program's file alone, and copies every argument that names a regular file as a non-executable input.
+The injected program is therefore `scripts/fork/mac-guest.ts`, which imports only Node modules, and it takes the Tart program and the VM store as `--exec=<absolute path>` and `--tart-home=<absolute path>` values, which name no file: `mac-guest.ts --exec=... --tart-home=... <guest name> <tool checkout> <tool head> <mac.ts flags>`.
 Two checkouts live in the guest: the tool checkout is this fork branch, which holds `scripts/fork/mac.ts` and the register, and `--src` is the pinned release source, which holds no fork scripts.
-The exec program is Tart, whose form is `tart exec [-i] <name> <command...>` with no `--` between the name and the command.
-The launcher sends nothing secret until the guest's tool checkout is clean and at the given reviewed head, `mac.ts preflight` passes there, and the build process, which runs the same checks again, prints `READY`.
-Only then does it write the five values to that process's standard input, never its environment or arguments, and a build that exits before `READY` receives none.
+The launcher runs Tart with that store and checks that it answers and that the guest is a running VM in the store.
+It uses Tart's form `tart exec [-i] <name> <command...>`, with no `--` between the name and the command.
+Both the credential-free `mac.ts preflight` and the `mac.ts build` that receives the secrets get `--tool-head`, so the process that holds the values checks for itself that its tool checkout is clean and at that head, along with the pinned source, the registered pair and the guest, before it prints `READY`.
+Only after `READY` does the launcher write the five values to that process's standard input, never its environment or arguments.
+A build that exits, or stays silent past five minutes, without `READY` fails the launch and receives none.
+A resumed build checks its journal and saved archive first and then takes only the three notarization values.
 The build runs every child with a scratch `HOME` inside its scratch folder, and reads identities only from the scratch keychain it creates.
 Before it reads any signing input the command checks that:
 
-- the kernel reports a virtual Mac (`kern.hv_vmm_present`) and the account's keychain search list holds nothing but its own login keychain, which provisioning leaves empty (found in the account's home, not `HOME`, which the build replaces with a scratch folder), because creating and deleting a keychain changes that list, which a scratch `HOME` does not move; a physical Mac or a guest with personal keychains is refused, and a scratch keychain still on the list after its deletion fails the build;
+- the kernel reports a virtual Mac (`kern.hv_vmm_present`) and the account's user keychain search list is empty, which guest provisioning arranges (the login keychain is never on it, and no keychain is read), because creating and deleting a keychain changes that list, which a scratch `HOME` does not move; a physical Mac or a guest with any keychain on the list is refused, and a scratch keychain still on the list after its deletion fails the build;
 - `--src` is a clean checkout at the pinned build head (`releaseBuild` in `fork/mac-patch.json`), descended from release 1's source, changing only the patch's pinned files, each byte for byte the registered patch's copy and present in it (the build refuses to start without it); the registered head is the upstream-based one a clean checkout retrieves, and the build head is the same pinned files on release 1's source;
 - `--origin` is the fork's origin and `--version` an alpha version.
 

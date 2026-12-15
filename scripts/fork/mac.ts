@@ -13,7 +13,6 @@ import { spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { appendFileSync, closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
-import { userInfo } from "node:os";
 import { fileURLToPath } from "node:url";
 
 /** The certificate's own common name: Apple issued it in capitals, and the signer matches names exactly. */
@@ -40,14 +39,16 @@ let useStdin = false;
  * verified its source and guest; they never sit in the guest's environment or on a command line.
  */
 type Secrets = Record<(typeof SECRET_NAMES)[number], string>;
-const readSecrets = (): Secrets => {
+/** On a resume the submission is already made: only the notarization values are taken, never the signing certificate. */
+const NOTARY_NAMES = ["FORK_NOTARY_P8", "FORK_NOTARY_KEY_ID", "FORK_NOTARY_ISSUER"] as const;
+const readSecrets = (names: readonly (typeof SECRET_NAMES)[number][]): Partial<Secrets> => {
   let source: Record<string, string | undefined> = process.env;
   if (useStdin) {
     process.stdout.write("READY\n");
     source = JSON.parse(readFileSync(0, "utf8")) as Record<string, string>;
   }
-  const values = {} as Secrets;
-  for (const name of SECRET_NAMES) {
+  const values: Partial<Secrets> = {};
+  for (const name of names) {
     const value = source[name];
     if (!value) throw new Error(`missing ${name}`);
     values[name] = value;
@@ -62,12 +63,9 @@ const cleanEnv = (extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv => {
   return { ...env, ...extra };
 };
 
-export const accountHome = (): string => userInfo().homedir;
-
 /**
- * A disposable guest with no personal keychains: the kernel reports a virtual machine, and the account's keychain search list
- * holds nothing but the guest's own login keychain, which provisioning leaves empty. The first alone proves virtualization, not
- * that the guest is a fresh one.
+ * A disposable guest with no keychains: the kernel reports a virtual machine, and the account's user keychain search list is
+ * empty. The first alone proves virtualization, not that the guest is a fresh one.
  */
 export function requireGuest(
   read: () => { vm: { status: number | null; stdout: string }; list?: Listing } = () => ({
@@ -82,12 +80,10 @@ export function requireGuest(
   if (r.vm.status !== 0 || r.vm.stdout.trim() !== "1")
     throw new Error("signing needs a disposable Mac guest: a keychain change here would reach this account's real keychain search list");
   const { list } = r.list ? { list: r.list } : readKeychains();
-  // The account's own home, not $HOME: a scratch HOME does not move the keychain search list, which the account owns.
-  const login = join(accountHome(), "Library/Keychains/login.keychain-db");
-  const listed = (list.stdout ?? "").split("\n").map((l) => l.trim().replace(/^"|"$/g, "")).filter(Boolean);
-  // No identity is listed from the account's keychains: only the scratch keychain the build creates is ever read for identities.
-  if (list.status !== 0 || listed.length > 1 || listed.some((l) => l !== login))
-    throw new Error("the guest's keychain search list holds more than its own login keychain, or could not be read; signing needs a fresh disposable guest");
+  // The consent excludes the login keychain, so the account's user search list must hold no keychain at all; provisioning
+  // empties it. Nothing is read from a keychain here, and only the scratch keychain the build creates is searched for identities.
+  if (list.status !== 0 || (list.stdout ?? "").trim() !== "")
+    throw new Error("the guest's keychain search list is not empty, or could not be read; signing needs a fresh disposable guest");
   return (list.stdout ?? "").trim();
 }
 type Listing = { status: number | null; stdout?: string };
@@ -149,6 +145,16 @@ export function checkPair(repo: string, registeredHead: string, pin: Omit<Releas
 }
 
 /**
+ * The fork's own scripts, which run with the credentials, are the reviewed ones: this checkout is clean and at the head the
+ * protected launch was given. Every process that receives secrets runs it itself, so no earlier check on another connection
+ * stands in for it.
+ */
+export function checkTool(root: string, head: string): void {
+  if (git(root, "rev-parse", "HEAD") !== head) throw new Error(`the tool checkout ${root} is not at the reviewed head ${head}`);
+  if (git(root, "status", "--porcelain")) throw new Error(`the tool checkout ${root} is not clean`);
+}
+
+/**
  * Everything that must hold before a credential is read: the request, the pinned source and its registered pair, and the
  * disposable guest. It reads no secret, so `preflight` can run on the guest before any injection; `build` runs it again.
  */
@@ -170,6 +176,7 @@ function preflight(f: Map<string, string>): { src: string; out: string; version:
   if (spawnSync("git", ["cat-file", "-e", `${pin.registeredHead}^{commit}`], { cwd: src, env: cleanEnv() }).status !== 0)
     throw new Error(`${src} lacks the registered patch head ${pin.registeredHead}; fetch fleet/mac-fork-team-identity-on-0ed6210d into it`);
   checkPair(src, pin.registeredHead, pin);
+  checkTool(resolve(HERE, "../.."), need("tool-head"));
   return { src, out, version, goRoot, pin, originalList: requireGuest() };
 }
 
@@ -178,13 +185,20 @@ function preflight(f: Map<string, string>): { src: string; out: string; version:
  * upload path, target, digest and submission ID must be this archive and this app before anything is replaced, so wrong bytes, or an archive
  * from another attempt, leave the existing app untouched and make no Apple request.
  */
-export function restoreApp(submit: string, app: string, journal: string): void {
-  const state = JSON.parse(readFileSync(journal, "utf8")) as { upload?: string; target?: string; sha256?: string; id?: string };
-  if (state.upload !== submit || state.target !== app) throw new Error("the saved notarization journal is for another archive or app");
-  if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(state.id ?? ""))
+export function readJournal(submit: string, app: string, journal: string): { sha256: string; id: string } {
+  const state: unknown = JSON.parse(readFileSync(journal, "utf8"));
+  const { upload, target, sha256, id } = (state && typeof state === "object" ? state : {}) as Record<string, unknown>;
+  if (upload !== submit || target !== app) throw new Error("the saved notarization journal is for another archive or app");
+  // The same typed check as the shared notarizer's: a string in the form of a submission ID, never a coerced value.
+  if (typeof id !== "string" || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id))
     throw new Error("the saved notarization journal has no valid submission ID, so the submission is uncertain and is not resumed");
-  if (createHash("sha256").update(readFileSync(submit)).digest("hex") !== state.sha256)
+  if (typeof sha256 !== "string" || createHash("sha256").update(readFileSync(submit)).digest("hex") !== sha256)
     throw new Error("the saved submission archive is not the one the journal recorded");
+  return { sha256, id };
+}
+
+export function restoreApp(submit: string, app: string, journal: string): void {
+  readJournal(submit, app, journal);
   const incoming = `${app}.incoming`;
   rmSync(incoming, { recursive: true, force: true });
   mkdirSync(incoming, { recursive: true });
@@ -197,7 +211,6 @@ export function restoreApp(submit: string, app: string, journal: string): void {
 
 async function build(f: Map<string, string>): Promise<void> {
   const { src, out, version, goRoot, pin, originalList } = preflight(f);
-  const secrets = readSecrets();
   const bundleVersion = version.split("-")[0] as string;
   const work = join(out, "source");
   const journal = join(out, "notarization.json");
@@ -206,13 +219,16 @@ async function build(f: Map<string, string>): Promise<void> {
   // A folder is resumed only when it was made for this very request, so a saved journal never vouches for another build.
   const resuming = existsSync(journal) && existsSync(request) && readFileSync(request, "utf8") === asked;
   if (existsSync(out) && !resuming) throw new Error(`${out} exists and is not this build's saved notarization; a build claims a folder of its own`);
+  const app = join(out, "dist/mac-universal/Infinitary.app");
+  const submit = join(out, "notarize.zip");
+  // A resume is admitted before any secret is asked for: a malformed journal or another attempt's archive ends here.
+  if (resuming) readJournal(submit, app, journal);
+  const secrets = readSecrets(resuming ? NOTARY_NAMES : SECRET_NAMES) as Secrets;
   mkdirSync(out, { recursive: true });
   if (!resuming) writeFileSync(request, asked);
   logFile = join(out, "build.log");
   appendFileSync(logFile, "");
   const scratch = join(out, "scratch");
-  const app = join(out, "dist/mac-universal/Infinitary.app");
-  const submit = join(out, "notarize.zip");
   const keychain = join(scratch, "fork-signing.keychain-db");
   mkdirSync(scratch, { recursive: true, mode: 0o700 });
   // Every build child runs with a scratch HOME inside the scratch folder, removed with it.
