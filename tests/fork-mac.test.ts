@@ -29,9 +29,8 @@ describe("the fork's Mac build", () => {
   it("accepts only a virtual Mac whose keychain list holds just its own login keychain, and reads no keychain on a physical one", () => {
     const home = accountHome();
     const login = `    "${home}/Library/Keychains/login.keychain-db"\n`;
-    const none = "     0 identities found\n";
     const vm = { status: 0, stdout: "1\n" };
-    const ok = { list: { status: 0, stdout: login }, identities: { status: 0, stdout: none } };
+    const ok = { list: { status: 0, stdout: login } };
     const never = () => {
       throw new Error("read a keychain");
     };
@@ -43,7 +42,7 @@ describe("the fork's Mac build", () => {
     );
     const work = `${login}    "${home}/Library/Keychains/work.keychain-db"\n`;
     expect(() => requireGuest(() => ({ vm, ...ok, list: { status: 0, stdout: work } }))).toThrow(
-      /personal keychains/,
+      /more than its own login keychain/,
     );
     expect(() =>
       requireGuest(() => ({ vm, ...ok, list: { status: 0, stdout: "" } })),
@@ -51,16 +50,6 @@ describe("the fork's Mac build", () => {
     expect(() => requireGuest(() => ({ vm, ...ok, list: { status: 1, stdout: login } }))).toThrow(
       /could not be read/,
     );
-    expect(() =>
-      requireGuest(() => ({ vm, ...ok, identities: { status: 1, stdout: none } })),
-    ).toThrow(/could not be read/);
-    expect(() =>
-      requireGuest(() => ({
-        vm,
-        ...ok,
-        identities: { status: 0, stdout: "     1 identities found\n" },
-      })),
-    ).toThrow(/personal keychains/);
     expect(requireGuest(() => ({ vm, ...ok }))).toBe(login.trim());
   });
 
@@ -148,13 +137,14 @@ describe("the fork's Mac build", () => {
     }
   });
 
-  it("pins the configured Mac build to release 1's source, a different head from the registered upstream one, with the same six files", () => {
+  it("pins the configured Mac build to release 1's source, a different head from the registered upstream one, with the same seven files", () => {
     const pin = releaseBuildPin();
     const registered = loadRegister(join(__dirname, "../fork/mac-patch.json")).patches[0];
     expect(pin.base).toBe("28f334d06de829b0328082d76a3b75a0115624a1");
     expect(pin.registeredHead).toBe(registered?.head);
     expect(pin.head).not.toBe(pin.registeredHead);
     expect(Object.keys(pin.files).sort()).toEqual([
+      ".github/workflows/mac-installer.yml",
       "electron-builder.yml",
       "packaging/release-identity.json",
       "scripts/release-signing-team.ts",
@@ -292,7 +282,7 @@ describe("the fork's Mac build", () => {
     }
   });
 
-  it("leaves an existing app untouched when the retained journal names another archive, app or digest, even if archive and sidecar agree", () => {
+  it("leaves an existing app untouched when the retained journal names another archive, app, digest or submission ID, even when the archive bytes match", () => {
     const dir = mkdtempSync(join(tmpdir(), "fork-mac-restore-"));
     try {
       const app = join(dir, "Infinitary.app");
@@ -304,8 +294,9 @@ describe("the fork's Mac build", () => {
       writeFileSync(`${zip}.sha256`, `${digest}\n`);
       const journal = join(dir, "notarization.json");
       const write = (state: object) => writeFileSync(journal, JSON.stringify(state));
+      const id = "11111111-2222-3333-4444-555555555555";
       const submitted = createHash("sha256").update("submitted").digest("hex");
-      write({ upload: zip, target: app, sha256: submitted, phase: "submitted" });
+      write({ upload: zip, target: app, sha256: submitted, id, phase: "submitted" });
       expect(() => restoreApp(zip, app, journal)).toThrow(/not the one the journal recorded/);
       write({
         upload: join(dir, "elsewhere.zip"),
@@ -314,8 +305,16 @@ describe("the fork's Mac build", () => {
         phase: "submitted",
       });
       expect(() => restoreApp(zip, app, journal)).toThrow(/another archive or app/);
-      write({ upload: zip, target: join(dir, "Other.app"), sha256: digest, phase: "submitted" });
+      write({
+        upload: zip,
+        target: join(dir, "Other.app"),
+        sha256: digest,
+        id,
+        phase: "submitted",
+      });
       expect(() => restoreApp(zip, app, journal)).toThrow(/another archive or app/);
+      write({ upload: zip, target: app, sha256: digest, phase: "submitting" });
+      expect(() => restoreApp(zip, app, journal)).toThrow(/no valid submission ID/);
       expect(readFileSync(join(app, "marker"), "utf8")).toBe("kept");
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -327,7 +326,6 @@ describe("the fork's Mac build", () => {
     const read = () => ({
       vm: { status: 0, stdout: "1\n" },
       list: { status: 0, stdout: login },
-      identities: { status: 0, stdout: "     0 identities found\n" },
     });
     const saved = process.env.HOME;
     process.env.HOME = "/tmp/scratch-home";
@@ -338,18 +336,48 @@ describe("the fork's Mac build", () => {
     }
   });
 
-  it("launches the guest build only after a credential-free preflight passes there, sending secrets on standard input alone", () => {
+  it("launches the guest build through tart's own command form, sends secrets only after READY, and sends none after a refusal", () => {
     const dir = mkdtempSync(join(tmpdir(), "fork-mac-guest-"));
     try {
       const launcher = join(__dirname, "../scripts/fork/mac-guest.ts");
-      // A stand-in for the guest's exec program: it records its arguments, its environment's secret names and its input.
-      const log = join(dir, "exec.log");
-      const exec = join(dir, "exec");
+      // A stand-in for tart: `exec [-i] <name> <command...>`, with the command being the rest of the line, as tart takes it.
+      // A leftover "--" would be run as the command and fail, so the form is exercised, not asserted.
+      const exec = join(dir, "tart");
       writeFileSync(
         exec,
-        `#!/bin/sh\necho "ARGS $*" >> "${log}"\necho "ENV $(env | grep -c '^FORK_')" >> "${log}"\ncase "$*" in *preflight*) exit $PREFLIGHT_STATUS;; esac\ncat >> "${log}"\nexit 0\n`,
+        '#!/bin/sh\n[ "$1" = exec ] || exit 64\nshift\n[ "$1" = -i ] && shift\nshift\nexec "$@"\n',
         { mode: 0o755 },
       );
+      // The guest's tool checkout: a clean repository whose stand-in mac.ts records what it is given.
+      const tool = join(dir, "tool");
+      mkdirSync(join(tool, "scripts/fork"), { recursive: true });
+      const got = join(dir, "stdin.json");
+      writeFileSync(
+        join(tool, "scripts/fork/mac.ts"),
+        `import { readFileSync, writeFileSync } from "node:fs";
+const [command] = process.argv.slice(2);
+if (command === "preflight") process.exit(Number(process.env.PREFLIGHT_STATUS ?? 0));
+if (process.env.NEVER_READY !== "1") console.log("READY");
+else process.exit(0);
+writeFileSync(${JSON.stringify(got)}, JSON.stringify({ args: process.argv.slice(2), env: Object.keys(process.env).filter((n) => n.startsWith("FORK_")), input: readFileSync(0, "utf8") }));
+`,
+      );
+      const git = (...a: string[]) =>
+        execFileSync("git", a, {
+          cwd: tool,
+          encoding: "utf8",
+          env: {
+            ...process.env,
+            GIT_AUTHOR_NAME: "t",
+            GIT_AUTHOR_EMAIL: "t@t",
+            GIT_COMMITTER_NAME: "t",
+            GIT_COMMITTER_EMAIL: "t@t",
+          },
+        }).trim();
+      git("init", "-q");
+      git("add", ".");
+      git("commit", "-qm", "tool");
+      const head = git("rev-parse", "HEAD");
       const secrets = {
         FORK_P12_B64: "p12",
         FORK_P12_PASSWORD: "pw",
@@ -357,26 +385,27 @@ describe("the fork's Mac build", () => {
         FORK_NOTARY_KEY_ID: "kid",
         FORK_NOTARY_ISSUER: "iss",
       };
-      const launch = (status: string) =>
-        spawnSync("node", [launcher, exec, "vm1", "/guest/src", "--out", "/o"], {
+      const launch = (extra: Record<string, string>, at = head) =>
+        spawnSync("node", [launcher, exec, "vm1", tool, at, "--out", "/o"], {
           encoding: "utf8",
-          env: { PATH: process.env.PATH ?? "", PREFLIGHT_STATUS: status, ...secrets },
+          env: { PATH: process.env.PATH ?? "", ...extra, ...secrets },
         });
-      const refused = launch("1");
-      expect(refused.status).toBe(1);
-      expect(readFileSync(log, "utf8")).not.toMatch(/build|"FORK_P12_B64"/);
-      rmSync(log);
-      const ok = launch("0");
+      const ok = launch({});
       expect(ok.status, ok.stderr).toBe(0);
-      const lines = readFileSync(log, "utf8");
-      expect(lines).toContain(
-        "ARGS exec vm1 -- node /guest/src/scripts/fork/mac.ts preflight --out /o",
-      );
-      expect(lines).toContain(
-        "ARGS exec -i vm1 -- node /guest/src/scripts/fork/mac.ts build --out /o --secrets-stdin yes",
-      );
-      expect(lines).not.toMatch(/ENV [1-9]/);
-      expect(JSON.parse(lines.slice(lines.lastIndexOf("{")))).toEqual(secrets);
+      const seen = JSON.parse(readFileSync(got, "utf8"));
+      expect(seen.args).toEqual(["build", "--out", "/o", "--secrets-stdin", "yes"]);
+      expect(seen.env).toEqual([]);
+      expect(JSON.parse(seen.input)).toEqual(secrets);
+      rmSync(got);
+      // Each refusal stops before any secret is sent.
+      expect(launch({ PREFLIGHT_STATUS: "1" }).status).toBe(1);
+      expect(launch({}, "0".repeat(40)).stderr).toMatch(/not at the reviewed head/);
+      writeFileSync(join(tool, "scripts/fork/mac.ts"), "// changed\n");
+      expect(launch({}).stderr).toMatch(/not clean/);
+      git("checkout", "--", ".");
+      const silent = launch({ NEVER_READY: "1" });
+      expect(silent.stderr).toMatch(/never became ready; no secret was sent/);
+      expect(existsSync(got)).toBe(false);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

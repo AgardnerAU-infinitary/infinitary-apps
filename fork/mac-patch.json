@@ -18,8 +18,8 @@
         ]
       },
       "base": "0ed6210d7c1212c3fd4e55a6ff9d82990414d284",
-      "head": "b7b9818bfec286ef1bf115ea2fb8314f564834f5",
-      "note": "Fork-only: sets packaging/release-identity.json and electron-builder.yml's mac.identity to the issued certificate name ONE IDEA LATER PTY LTD (team K4WRNRMX5C), accepts only that team in acceptedTeamIds, and keeps the team out of hosted release signing (LOCAL_SIGNING_TEAMS). Never offered upstream. Valid on this exact base only: a build on any other base stops as repair-stale.",
+      "head": "dd839efa8bc7d44effad6b0e40e4f2702f5c8452",
+      "note": "Fork-only: sets packaging/release-identity.json and electron-builder.yml's mac.identity to the issued certificate name ONE IDEA LATER PTY LTD (team K4WRNRMX5C), accepts only that team in acceptedTeamIds, and keeps the team out of hosted release signing (LOCAL_SIGNING_TEAMS), in the release resolver and in the hosted installer job before it restores credentials. Never offered upstream. Valid on this exact base only: a build on any other base stops as repair-stale.",
       "repair": {
         "upstreamSha": "0ed6210d7c1212c3fd4e55a6ff9d82990414d284",
         "from": "0ed6210d7c1212c3fd4e55a6ff9d82990414d284",
@@ -28,16 +28,17 @@
     }
   ],
   "releaseBuild": {
-    "note": "The Mac build's checkout: release 1's source plus the same six files as the registered head, byte for byte (each blob equals the one at the registered head).",
+    "note": "The Mac build's checkout: release 1's source plus the same files as the registered head, byte for byte (each blob equals the one at the registered head).",
     "base": "28f334d06de829b0328082d76a3b75a0115624a1",
-    "head": "99d3e43a77ae7a07f1bee77899b85b738a05b5f1",
-    "registeredHead": "b7b9818bfec286ef1bf115ea2fb8314f564834f5",
+    "head": "fd84c2c4be730715bd981005356d2cce19014c8b",
+    "registeredHead": "dd839efa8bc7d44effad6b0e40e4f2702f5c8452",
     "files": {
-      "packaging/release-identity.json": "232482578a775475d12c319c7632168b0c246499",
+      ".github/workflows/mac-installer.yml": "524d110f01379e1896c5f6f08fb3cd95e29b60ce",
       "electron-builder.yml": "f762803e5df26ef9506629499fcc9c67df386bd9",
-      "scripts/release-signing-team.ts": "663ca50fee6870b3a04d229f9b4a0215aaea98ab",
+      "packaging/release-identity.json": "232482578a775475d12c319c7632168b0c246499",
+      "scripts/release-signing-team.ts": "d0d2579fe65ba714df1fcb400fa957a6957791a1",
       "tests/release-contract.test.ts": "4445f4e7f8c2b8bb57954205facc3a971e57b2af",
-      "tests/release-workflows-installers.test.ts": "eea4aed92c00c2f283dde926c0b64ce3ac650c01",
+      "tests/release-workflows-installers.test.ts": "55db93170b748bcd5e219f2c60ef35d430f24f86",
       "tests/release-workflows-resolve.test.ts": "75ff44bed4603a4f9ed1f9fc91e17da96ecb0272"
     }
   }

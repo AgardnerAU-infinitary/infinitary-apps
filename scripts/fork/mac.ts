@@ -29,23 +29,33 @@ const flags = (argv: string[]): Map<string, string> => {
   return map;
 };
 
-/**
- * Secrets the guest launcher (mac-guest.ts) passes on standard input as one JSON object, so they never sit in the guest's
- * environment or on a command line. Read once, and only when a step first needs a value, after the build's own preflight.
- */
-let fromStdin: Record<string, string> | undefined;
-let useStdin = false;
-const required = (name: string): string => {
-  if (useStdin) fromStdin ??= JSON.parse(readFileSync(0, "utf8")) as Record<string, string>;
-  const value = useStdin ? fromStdin?.[name] : process.env[name];
-  if (!value) throw new Error(`missing ${name}`);
-  return value;
-};
-
 /** The injected values no child may inherit; a step adds back only its own. */
 const SECRET_NAMES = ["FORK_P12_B64", "FORK_P12_PASSWORD", "FORK_NOTARY_P8", "FORK_NOTARY_KEY_ID", "FORK_NOTARY_ISSUER"];
+/** The build's scratch HOME, once it exists: every build child runs with it, never with the account's own home. */
+let scratchHome = "";
+let useStdin = false;
+/**
+ * The five injected values, read once and only after the build's own preflight passed. From the guest launcher they arrive on
+ * standard input as one JSON object, and only after this process has printed READY, so nothing is sent to a process that has not
+ * verified its source and guest; they never sit in the guest's environment or on a command line.
+ */
+const readSecrets = (): Record<string, string> => {
+  let source: Record<string, string | undefined> = process.env;
+  if (useStdin) {
+    process.stdout.write("READY\n");
+    source = JSON.parse(readFileSync(0, "utf8")) as Record<string, string>;
+  }
+  const values: Record<string, string> = {};
+  for (const name of SECRET_NAMES) {
+    const value = source[name];
+    if (!value) throw new Error(`missing ${name}`);
+    values[name] = value;
+  }
+  return values;
+};
 const cleanEnv = (extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv => {
   const env = { ...process.env };
+  if (scratchHome) env.HOME = scratchHome;
   // Signing and notary variables of every kind stay out: the injected ones and any override the shell already carries.
   for (const name of Object.keys(env)) if (SECRET_NAMES.includes(name) || /^(CSC_|APPLE_|FORK_|NOTARY|MAC_DEVELOPER_ID)/.test(name)) delete env[name];
   return { ...env, ...extra };
@@ -55,30 +65,28 @@ export const accountHome = (): string => userInfo().homedir;
 
 /**
  * A disposable guest with no personal keychains: the kernel reports a virtual machine, and the account's keychain search list
- * holds only its own empty login keychain. The first alone proves virtualization, not that the guest is a fresh one.
+ * holds nothing but the guest's own login keychain, which provisioning leaves empty. The first alone proves virtualization, not
+ * that the guest is a fresh one.
  */
 export function requireGuest(
-  read: () => { vm: { status: number | null; stdout: string }; list?: Listing; identities?: Listing } = () => ({
+  read: () => { vm: { status: number | null; stdout: string }; list?: Listing } = () => ({
     vm: spawnSync("/usr/sbin/sysctl", ["-n", "kern.hv_vmm_present"], { encoding: "utf8", timeout: 10_000, env: cleanEnv() }),
   }),
-  readKeychains: () => { list: Listing; identities: Listing } = () => ({
+  readKeychains: () => { list: Listing } = () => ({
     list: spawnSync("/usr/bin/security", ["list-keychains", "-d", "user"], { encoding: "utf8", env: cleanEnv() }),
-    identities: spawnSync("/usr/bin/security", ["find-identity", "-p", "codesigning"], { encoding: "utf8", env: cleanEnv() }),
   }),
 ): string {
   const r = read();
   // The guest is established before any keychain is read: on a physical Mac the account's own keychains are not looked at.
   if (r.vm.status !== 0 || r.vm.stdout.trim() !== "1")
     throw new Error("signing needs a disposable Mac guest: a keychain change here would reach this account's real keychain search list");
-  const { list, identities } = r.list && r.identities ? { list: r.list, identities: r.identities } : readKeychains();
+  const { list } = r.list ? { list: r.list } : readKeychains();
   // The account's own home, not $HOME: a scratch HOME does not move the keychain search list, which the account owns.
   const login = join(accountHome(), "Library/Keychains/login.keychain-db");
   const listed = (list.stdout ?? "").split("\n").map((l) => l.trim().replace(/^"|"$/g, "")).filter(Boolean);
-  if (
-    list.status !== 0 || identities.status !== 0 || listed.length > 1 || listed.some((l) => l !== login) ||
-    !/^\s*0 identities found/m.test(identities.stdout ?? "")
-  )
-    throw new Error("the guest holds personal keychains or identities, or they could not be read; signing needs a fresh disposable guest");
+  // No identity is listed from the account's keychains: only the scratch keychain the build creates is ever read for identities.
+  if (list.status !== 0 || listed.length > 1 || listed.some((l) => l !== login))
+    throw new Error("the guest's keychain search list holds more than its own login keychain, or could not be read; signing needs a fresh disposable guest");
   return (list.stdout ?? "").trim();
 }
 type Listing = { status: number | null; stdout?: string };
@@ -105,7 +113,7 @@ const git = (cwd: string, ...args: string[]): string => spawnSync("git", args, {
 
 export type ReleaseBuildPin = { base: string; head: string; registeredHead: string; files: Record<string, string> };
 
-/** The Mac build's pin: release 1's source plus the registered patch's four files, byte for byte (fork/mac-patch.json). */
+/** The Mac build's pin: release 1's source plus the registered patch's files, byte for byte (fork/mac-patch.json). */
 export function releaseBuildPin(): ReleaseBuildPin {
   const raw = JSON.parse(readFileSync(join(HERE, "../../fork/mac-patch.json"), "utf8")) as { releaseBuild?: ReleaseBuildPin };
   if (!raw.releaseBuild?.head || !raw.releaseBuild.registeredHead || !raw.releaseBuild.base || !raw.releaseBuild.files) throw new Error("fork/mac-patch.json has no releaseBuild pin");
@@ -129,7 +137,7 @@ export function checkSource(src: string, pin: Omit<ReleaseBuildPin, "registeredH
 }
 
 /**
- * The registered patch head (on upstream) and the build head (on release 1) carry the same four files byte for byte, and the build
+ * The registered patch head (on upstream) and the build head (on release 1) carry the same pinned files byte for byte, and the build
  * head descends from release 1: the one relationship that makes the built copy the approved patch.
  */
 export function checkPair(repo: string, registeredHead: string, pin: Omit<ReleaseBuildPin, "registeredHead">): void {
@@ -166,12 +174,14 @@ function preflight(f: Map<string, string>): { src: string; out: string; version:
 
 /**
  * The shipped app is a fresh extraction of the submitted archive. The retained submission journal is the source of truth: its
- * upload path, target and digest must be this archive and this app before anything is replaced, so wrong bytes, or an archive
+ * upload path, target, digest and submission ID must be this archive and this app before anything is replaced, so wrong bytes, or an archive
  * from another attempt, leave the existing app untouched and make no Apple request.
  */
 export function restoreApp(submit: string, app: string, journal: string): void {
-  const state = JSON.parse(readFileSync(journal, "utf8")) as { upload?: string; target?: string; sha256?: string };
+  const state = JSON.parse(readFileSync(journal, "utf8")) as { upload?: string; target?: string; sha256?: string; id?: string };
   if (state.upload !== submit || state.target !== app) throw new Error("the saved notarization journal is for another archive or app");
+  if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(state.id ?? ""))
+    throw new Error("the saved notarization journal has no valid submission ID, so the submission is uncertain and is not resumed");
   if (createHash("sha256").update(readFileSync(submit)).digest("hex") !== state.sha256)
     throw new Error("the saved submission archive is not the one the journal recorded");
   const incoming = `${app}.incoming`;
@@ -186,6 +196,7 @@ export function restoreApp(submit: string, app: string, journal: string): void {
 
 async function build(f: Map<string, string>): Promise<void> {
   const { src, out, version, goRoot, pin, originalList } = preflight(f);
+  const secrets = readSecrets();
   const bundleVersion = version.split("-")[0] as string;
   const work = join(out, "source");
   const journal = join(out, "notarization.json");
@@ -203,6 +214,9 @@ async function build(f: Map<string, string>): Promise<void> {
   const submit = join(out, "notarize.zip");
   const keychain = join(scratch, "fork-signing.keychain-db");
   mkdirSync(scratch, { recursive: true, mode: 0o700 });
+  // Every build child runs with a scratch HOME inside the scratch folder, removed with it.
+  scratchHome = join(scratch, "home");
+  mkdirSync(scratchHome, { recursive: true });
   try {
     if (!resuming) {
       // The build runs in a disposable copy: the approved checkout is never changed.
@@ -214,14 +228,14 @@ async function build(f: Map<string, string>): Promise<void> {
       run("pnpm", ["install", "--frozen-lockfile"], work, cleanEnv());
 
       const p12 = join(scratch, "identity.p12");
-      writeFileSync(p12, Buffer.from(required("FORK_P12_B64").replace(/\s/g, ""), "base64"), { mode: 0o600 });
+      writeFileSync(p12, Buffer.from(secrets.FORK_P12_B64.replace(/\s/g, ""), "base64"), { mode: 0o600 });
       const intermediate = join(scratch, "DeveloperIDG2CA.cer");
       run("curl", ["-fsSL", "-o", intermediate, INTERMEDIATE], scratch, cleanEnv());
       const keychainPassword = randomBytes(32).toString("hex");
       security(`create-keychain -p ${q(keychainPassword)} ${q(keychain)}`);
       security(`set-keychain-settings -lut 21600 ${q(keychain)}`);
       security(`unlock-keychain -p ${q(keychainPassword)} ${q(keychain)}`);
-      security(`import ${q(p12)} -k ${q(keychain)} -f pkcs12 -P ${q(required("FORK_P12_PASSWORD"))} -T /usr/bin/codesign -T /usr/bin/security`);
+      security(`import ${q(p12)} -k ${q(keychain)} -f pkcs12 -P ${q(secrets.FORK_P12_PASSWORD)} -T /usr/bin/codesign -T /usr/bin/security`);
       rmSync(p12);
       security(`import ${q(intermediate)} -k ${q(keychain)}`);
       security(`set-key-partition-list -S apple-tool:,apple:,codesign: -s -k ${q(keychainPassword)} ${q(keychain)}`);
@@ -250,14 +264,14 @@ async function build(f: Map<string, string>): Promise<void> {
       run("/usr/bin/ditto", ["-c", "-k", "--sequesterRsrc", "--keepParent", app, submit], work, cleanEnv());
     }
     const key = join(scratch, "notarization.p8");
-    writeFileSync(key, required("FORK_NOTARY_P8"), { mode: 0o600 });
+    writeFileSync(key, secrets.FORK_NOTARY_P8, { mode: 0o600 });
     // Only the notarizer gets the key; the same journal and zip resume an interrupted submission and never upload twice.
     // The app that is stapled and shipped is always a fresh extraction of the archive the journal is bound to, so a retry after
     // stapling or a failed feed step starts from the submitted bytes and never needs another submission.
     // The first run has no journal yet; the notarizer writes it at the upload, and every later run restores from it.
     if (existsSync(journal)) restoreApp(submit, app, journal);
     run("node", [join(HERE, "mac-notarize.ts"), src, submit, app, journal], work, cleanEnv({
-      APPLE_API_KEY: key, APPLE_API_KEY_ID: required("FORK_NOTARY_KEY_ID"), APPLE_API_ISSUER: required("FORK_NOTARY_ISSUER"),
+      APPLE_API_KEY: key, APPLE_API_KEY_ID: secrets.FORK_NOTARY_KEY_ID, APPLE_API_ISSUER: secrets.FORK_NOTARY_ISSUER,
     }));
     run("scripts/verify-app.sh", [app, "--signed", "--gatekeeper"], work, cleanEnv());
     const zip = join(out, `Infinitary-${version}-universal.zip`);
