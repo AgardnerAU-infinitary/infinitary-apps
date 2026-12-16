@@ -12,6 +12,7 @@ import * as m from "@shared/i18n/messages.generated";
 import type { CoreInvokeChannel, InvokeResponse, PushChannel } from "@shared/ipc";
 import { answerKeyReminders, answerWindowAsk, type WindowKeyReminders } from "@shared/windowAnswer";
 import { WINDOW_ASK_LIVE, WINDOW_ASK_WORDS, WINDOW_ONLY_CHANNELS } from "@shared/windowAsks";
+import { callsHere } from "../callsHere";
 import { BrowserWatches, isBrowserWatchChannel } from "./browserWatches";
 import { settingsPressUnsupported } from "./homeCardReads";
 
@@ -114,6 +115,11 @@ export class LocalWindow {
         options.broadcast(channel as PushChannel, payload, replayed),
       onLive: (channel, payload) => {
         if (channel === "inf:browser:frame") this.browsers.show(payload);
+        // A call's state and speech: the window that started it plays it, by its call's id.
+        if (channel === "inf:call:live") {
+          callsHere.heard(payload);
+          options.broadcast("inf:call:live", payload, false);
+        }
         // The key reminder the first mate asked to switch: the rest of this
         // computer's look the first mate changes itself.
         if (channel === WINDOW_ASK_LIVE)

@@ -37,6 +37,7 @@ import {
 import { createTaskTools } from "../pi/taskTools";
 import { secretAskCardId } from "../secrets/askCard";
 import { pageToolAnswers } from "../session/answerPages";
+import type { WritingModel } from "../session/session";
 import { type BoundTool, bindTool } from "../session/tools";
 import type { TaskRecord } from "../storage/taskRecordTypes";
 import type { SettleRefusal } from "../tasks/taskGraph";
@@ -103,7 +104,11 @@ export type FirstmateToolHost = FirstmateTaskToolsHost & {
 
 // Inferred, never annotated `BoundTool[]`: the e2e stand-ins type their
 // scripted calls from this list (`tests/helpers/scriptedCalls.ts`).
-export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: number) {
+export function buildFirstmateTools(
+  host: FirstmateToolHost,
+  answerWhole: number | undefined,
+  writingModel: () => WritingModel | undefined,
+) {
   const supervisor = host.options.supervisor;
   // Knowledge (docs/knowledge.md) runs in every build.
   // A write that changed the collection is the turn's action; a read,
@@ -215,7 +220,15 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
     escalationEligible: (taskId) => supervisor.escalationEligible(taskId),
     premiumCanServe: () => premiumCanServe(host.options),
     ...(host.options.markBatchRepair ? { markBatchRepair: host.options.markBatchRepair } : {}),
-    commission: async (input) => {
+    commission: async ({ direction, ...input }) => {
+      if (
+        input.shape?.autonomy_ask !== undefined &&
+        supervisor.mergeDirections?.enabled() &&
+        (direction || !host.authority().asked.some((words) => words.trim() !== ""))
+      )
+        throw new Error(
+          "Nothing spawned: while the merge decision use is on, autonomy_ask is only for the captain's own words for this task. Omit it: the app reads standing directions at the merge offer.",
+        );
       // The message's pictures ride the brief, which goes out before the
       // message attaches to the new task below.
       const attachments = host.asks.currentPictures();
@@ -476,7 +489,11 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
         return contribution;
       }
       const written: OwnCardWrite = {};
-      const cardId = supervisor.addFirstmateCard(card, written);
+      const cardId = supervisor.addFirstmateCard(
+        card,
+        written,
+        card.reviewTaskId || card.presentationRevision ? undefined : writingModel(),
+      );
       host.decisions.noteCard(cardId);
       // Attach first (P1): the card lands on its task, or files one.
       recordCardFiling(host, card, cardId);

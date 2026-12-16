@@ -23,6 +23,21 @@ export type AppToolVerbDef = {
   readonly tool: string;
   /** What the verb does, as a clause of its command's description when a seat holds only some verbs. */
   readonly does: string;
+  /**
+   * Optional fields the verb's call template shows beside its required ones: a field most first
+   * calls need, which a session copying the template would otherwise send only after a help read.
+   */
+  readonly shows?: readonly string[];
+  /**
+   * Optional fields its call template shows in brackets, passed only when they apply: a field a
+   * session otherwise sent with no value, though it takes one.
+   */
+  readonly showsWhenNeeded?: readonly string[];
+  /**
+   * Its tool's description sits whole under its call template in the prompt, because it says when
+   * to call the verb, which a template cannot show and a help read comes too late to tell.
+   */
+  readonly describedWhole?: true;
 };
 
 export type AppToolCommandDef = {
@@ -39,11 +54,23 @@ export const APP_TOOL_COMMANDS = [
       "Report finished work, note timeline progress, file follow-ups, start programs, and query the task record.",
     // i18n-exempt: served to the crew in English
     verbs: [
-      { verb: "report", tool: "report", does: "report finished work" },
-      { verb: "progress", tool: "note_progress", does: "note timeline progress" },
+      {
+        verb: "report",
+        tool: "report",
+        does: "report finished work",
+        shows: ["summary"],
+        showsWhenNeeded: ["needs_firstmate"],
+      },
+      {
+        verb: "progress",
+        tool: "note_progress",
+        does: "note timeline progress",
+        shows: ["plan"],
+        describedWhole: true,
+      },
       { verb: "followup", tool: "file_followup", does: "file follow-ups" },
       { verb: "program", tool: "start_program", does: "start programs" },
-      { verb: "tasks", tool: "tasks", does: "query the task record" },
+      { verb: "tasks", tool: "tasks", does: "query the task record", shows: ["key"] },
     ],
   },
   {
@@ -79,7 +106,12 @@ export const APP_TOOL_COMMANDS = [
       "Read and write where your project lives, inspect CI workflow runs and logs, and download CI artifacts.",
     // i18n-exempt: served to the crew in English
     verbs: [
-      { verb: "read", tool: "github_read", does: "read where your project lives" },
+      {
+        verb: "read",
+        tool: "github_read",
+        does: "read where your project lives",
+        shows: ["fields"],
+      },
       { verb: "write", tool: "github_write", does: "write where your project lives" },
       { verb: "workflow", tool: "read_workflow", does: "inspect CI workflow runs and logs" },
       { verb: "artifact", tool: "download_artifact", does: "download CI artifacts" },

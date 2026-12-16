@@ -34,7 +34,7 @@ The right column is the whole list of allowed forms; pick the one the sentence n
 | agy (Google's Antigravity program that Infinitary runs) | Antigravity CLI, Google's product by its name, only where a Google AI plan is added and that program is missing: "install Antigravity CLI first", "Install Antigravity CLI" (a link to Google's install page). The command itself, `agy`, only in parentheses in the sentence one rest deeper, beside Google's Antigravity app and IDE, which do not include it |
 | video, clip, movie, MP4, GIF, animation, on screen | a demo, for what it shows; its recording, for the file, an MP4 or a GIF alike. "Play the demo, 12 seconds", "This recording could not be played." |
 | device code, user code | the code |
-| pair, pairing, unpair, grant, invite, client, view, mirror, window, remote control (as a list), for a device that uses this computer's first mate | Your devices: the Devices list's name. A computer on it "can control your first mate" while Infinitary is open there, and "can take work"; its row reads "Controlling your first mate now"; on that computer the top line reads "Controlling your first mate on MacBook Pro". Say "add a computer", "joined", "Control it from here" (`components/devices/`) |
+| pair, pairing, unpair, grant, invite, client, view, mirror, window, remote control (as a list), for a device that uses this computer's first mate | Your devices: the Devices list's name. A computer on it "can control your first mate" while Infinitary is open there, and "can take work"; its row reads "Controlling your first mate now"; on that computer the top line names "MacBook Pro", its dot saying "Controlling MacBook Pro". Say "add a computer", "joined", "Control it from here" (`components/devices/`) |
 | permission, capability, role, access, enabled, allowed to, for what a computer on the list may do | its four switches by their names, "Can control your first mate", "Can take work", "Can run your first mate" and "Runs your first mate", under "What it can do"; a standby or home is the computer that can run or runs your first mate, and stepping down is "stops running your first mate and keeps a copy"; "Mac mini takes no new work.", "Mac mini can no longer control your first mate.", "Takes work only", "Controls only", "Keeps a copy only". On a computer that cannot control: "This computer takes work for your first mate on MacBook Pro. It cannot control it." (`components/devices/DevicesTab.prompt.md`, "What it can do") |
 | revoke, disconnect, unlink, kick, forget, unregister, deprovision (a device) | Remove, for every device, at the computer where the first mate lives: "It is cut off at once", or for one that runs work "Its unmerged work comes to this computer first". Leave, at a computer that controls it: "This computer stops controlling it" |
 | home, home Mac, home computer, server, host, primary, for the computer where the first mate lives or any other | the computer by its own name ("MacBook Pro"), and "this computer" on itself |
@@ -111,7 +111,10 @@ The standard's dictionary was not adopted: it has no "pass", "fail", "fix", "now
 5. Three or more actions in a row are a numbered list.
 
 **A card about a change** (INF-2326; `CARD_AUTHORING` carries it to every card author).
-A card about a change says near its start whether people using the project will notice it, or whether it changes only how the project is built, checked or documented.
+A card about a change says near its start whether people using the project will notice it, naming any loss beside any gain, or that it changes only how the project is built, checked or documented.
+A card recommending for or against a change (INF-13270) says in the open, in one or two sentences beside its recommendation, how serious the problem is and which quality it touches, such as privacy, reliability or speed, as far as its evidence shows.
+The same sentences say what people would notice, lose or risk if the recommendation is followed, or that nothing changes for them; one recommending against a change also says what the change would put at risk.
+Another choice the card offers gets a sentence only for a cost beyond leaving things as they are.
 The merge card's What changed section says this effect first.
 
 **A notification's words** (INF-5030's plan, arrangement A).
@@ -137,7 +140,7 @@ Text only the models read may say "repository" and "remote".
 No banned-word lint enforces the rule: "the checks failed" needs the word "checks", and a word list would fight honest text.
 A card the app itself writes is read by hand against the table, and the end-to-end spec that shows it fails when its words no longer match that reading (`tests/fixtures/plain-language/labels.jsonl`).
 The five sentence habits are measured by a hand-scored sample of recorded cards in the replay gate (`clear_copy_share`, scored by `scripts/interaction-metrics.ts`), and no lint counts words or hunts for passives.
-The rule for a card about a change is another reading of the same cards (`change_effect_share`).
+The rules for a card about a change and a card recommending one are two more readings of the same cards (`change_effect_share`, `change_stakes_share`).
 
 Developer-facing commit subjects and pull request titles use conventional `type(scope): summary` or `type: summary` names (types: `feat`, `fix`, `chore`, `test`, `refactor`, `docs`, `perf`; open-ended scope).
 This does not change the captain-facing words above: still say “commit” and “pull request”.

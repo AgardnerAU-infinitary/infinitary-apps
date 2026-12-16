@@ -11,7 +11,7 @@ A stand-in for something outside the app (GitHub, a provider, the first mate's m
 A real guard that grows stronger then meets the same valid input it meets in use.
 
 - **A happy path satisfies the real input contract.**
-  Heads exist in the task branch's own git history, a pull request carries the title and body it was opened with, a provider object is complete, and a save point follows the naming runbook.
+  Heads exist in the task branch's own git history, a pull request carries the title and body it was opened with, a provider object is complete, and a save point keeps the chosen subject.
   The GitHub stand-in and the save-point helpers below keep that for forge and personal work.
 - **A stand-in is tested through its real producer and consumer.**
   `tests/githubStub.test.ts` drives the stand-in through the app's own forge.
@@ -59,7 +59,7 @@ The journey still owns its scenario values, enabled accounts, timestamps, author
 | A paired computer reached from elsewhere | `tests/e2e/deviceFixtures.ts` |
 | Staged card media directories | `tests/e2e/cardFixtures.ts` |
 | Closed tasks' working files kept apart | `tests/e2e/keptFilesFixtures.ts` |
-| Isolated service-manager behavior and retained sign-in sentinels | `tests/e2e/workFixtures.ts` |
+| Isolated service-manager behavior, retained sign-in sentinels, a taken-back join's note and a join held part way | `tests/e2e/workFixtures.ts` |
 
 The existing fixture helpers for Claude seats, GitHub, GitLab, knowledge, older profiles, project origins, card revisions, usage and crew rosters also declare their product readers.
 `e2e-fixture-owner` in `scripts/lint-e2e-frames.ts` checks journey files and their helpers, not unit files.
@@ -104,11 +104,13 @@ The GitHub stand-in (`tests/e2e/githubStub.ts`) is a coherent external system, c
 A change carries the title and body it was opened with (`open_change`) or served with (`servePull` names both); the stand-in never makes one up.
 Its head is the task branch's own commit, read live through `headOf`, so a later push moves it.
 A merge is GitHub's squash at the head the app asks for, recorded with its title and message (`merges()`), and refused with 409 when the head moved on since (`onMergeRequest` lands such a push), or with 405 for a head `conflicts` names as in conflict with newer work.
+A pull request reads merged only after the default branch took its version: when `onPutIn` throws, every merge route reports the merge failed with the thrown words, the pull request stays open and no merge is recorded.
+A journey whose merges move a real `main` gives the stand-in a repository of its own with `hostRepo`; a project folder that stands in for its own origin refuses a merge while the app's git holds its index lock (`tests/githubStubRepo.test.ts`).
 The mergeability read by number initially says clean, as GitHub's can lag; after a 405, reads of that head report the known conflict until it is resolved, so an idle boundary during a background repair does not request the same refused merge again.
 `headSha` and `setHead` name heads only for a change whose checks are read and that is never put in.
 A wrong or missing title, a head this Mac lacks, a head that moved, or failing checks is a named refusal case (`settle-effects.spec.ts`), never an accidentally malformed happy path.
-Personal workspace reports remain unmodified in the task record, while a report the naming runbook would refuse gets the runbook's `compose` form in git history (`chore:` under the built-in).
-A journey asserts what the save point promises (`tests/e2e/savePoints.ts`): exactly one new save point, named so the host's own guard (`requireNamed`, under the bundled naming runbook a journey's app runs with) accepts it, touching the intended files and carrying the report, with nothing left unsaved.
+Personal workspace reports remain unmodified in the task record; the save point carries the first sentence as its subject without applying a naming convention.
+A journey asserts what the save point promises (`tests/e2e/savePoints.ts`): exactly one new save point, touching the intended files and carrying the report, with nothing left unsaved.
 The exact subject belongs to the unit tests that compose it (`panelInstructions.test.ts`, `liveWorkspace.test.ts`, `personalExtensions.test.ts`), never to a journey.
 
 ## Scripted first mate turns
@@ -239,6 +241,19 @@ A journey launched with `launchSecrets` reads and writes the saved data through 
 That holds because the app keeps no statement open across turns: every `iterate()` over the saved data ends within the call that started it.
 A probe that touches only Electron's own objects, such as a window's size, needs no turn.
 
+The inspector answers a probe only when the turn it interrupted ends, and the inspector of Electron 43's V8 (15.0) holds the probe's result only weakly until then: a full garbage collection later in that turn freed it, and the probe, which had run, failed with "Resulting promise was garbage collected" (INF-12509; V8 15.2 holds it strongly).
+So `patches/playwright-core@1.62.1.patch` wraps every call into Electron's main process, `evaluate`, `evaluateHandle` and a handle's own calls alike, so the main process keeps the result until the inspector's reaction to it has run, and lets it go right after; calls into a page are left as Playwright makes them.
+`tests/e2e/main-process-answers.spec.ts` ends each main-process turn with a full collection and expects every one of forty reads answered.
+The upgrade to an Electron whose V8 is 15.2 or later removes that hunk.
+
+The inspector also runs a probe inside the async context of the JavaScript it interrupted.
+A probe that arrives while the first mate's computer answers a paired window's request gets that request's `AsyncLocalStorage` stores, so `askingWindow()` names that window, and a read of the Secrets view returns that window's question and status line (INF-14054).
+`onTurn` alone does not prevent this, since the turn it schedules gets the same context.
+So the same wrapper runs each call in the context a test entry installed under `Symbol.for("infinitary.probeContext")`, where one did.
+`launchSecrets`'s entry installs an `AsyncLocalStorage.snapshot()` taken before the app answers any request, so each of its probes reads as that computer's own window.
+`tests/e2e/main-process-answers.spec.ts` keeps the main process inside a store of its own and expects none of forty reads in a `launchSecrets` app to see it.
+A journey launched with the app's own entry has no such context, and its probes run in whatever they interrupt.
+
 ## Words come from their owner
 
 Words a person reads are the product's to change, and a spec that re-types them breaks the day they move: the lowercase start sentence, the on-hold wording, a stand-in contract version and a close warning the app no longer showed each failed an alpha's Mac check after a change whose own pull request ran green.
@@ -318,7 +333,7 @@ A session runs turns when it names a session (`--session-id=`, `--resume=`) or a
 `tests/e2e/claude-crew-turn.spec.ts` is the first spec on it: a Claude crewmate's `emit_card` becomes a card, and a steer lands mid-turn.
 
 - **The box.**
-  The client runs with `CLAUDE_CONFIG_DIR`, `TMPDIR` and `CLAUDE_CODE_TMPDIR` inside the run's throwaway HOME - the account's own folder when the app names one, else that HOME's `.claude`, and a folder outside HOME is refused; the client keeps its own scratch in `/tmp/claude-<uid>` unless `CLAUDE_CODE_TMPDIR` names another folder, and never removes it - the dummy `MOCK_CLAUDE_API_KEY`, `ANTHROPIC_BASE_URL` at the mock provider, nonessential traffic and the updater off, and a Keychain shim first on its `PATH`.
+  The client runs with `CLAUDE_CONFIG_DIR`, `TMPDIR` and `CLAUDE_CODE_TMPDIR` inside the run's throwaway HOME - the account's own folder when the app names one, else that HOME's `.claude`, and a folder outside HOME is refused; the client keeps its own scratch in `/tmp/claude-<uid>` unless `CLAUDE_CODE_TMPDIR` names another folder, and never removes it, so the box keeps a `CLAUDE_CODE_TMPDIR` the app names inside that HOME, as a crewmate's task's temporary folder, and otherwise names its own - the dummy `MOCK_CLAUDE_API_KEY`, `ANTHROPIC_BASE_URL` at the mock provider, nonessential traffic and the updater off, and a Keychain shim first on its `PATH`.
   Neither the client nor the app inherits the session that ran the tests: the e2e global setup drops its `CLAUDECODE`, `AI_AGENT`, `CLAUDE_*` and `ANTHROPIC_*`, and `tests/e2e/launch.ts` builds the app's environment without them (`tests/helpers/runnerSession.ts`).
   A run from a Claude crewmate therefore hands the client no messaging socket, token, session id or effort, and the client's entrypoint and SDK version are the SDK's own, as in CI; every `CLAUDE_*` it sees is the app's or the box's.
   The shim records each lookup and answers "not found" (exit 44).
@@ -405,7 +420,10 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `INFINITARY_COMPUTER_SIZE=16gb/8` stands in the computer's memory and processors, so every runner runs the four task browsers a 16 GB computer does, where a small runner's own size would allow one or two (`docs/task-browser.md`, "What a crewmate has"); a spec names another size in `env`.
   Quota fixtures ride `INFINITARY_QUOTA_FIXTURE_DIR`.
   A seeded Grok API key's allowance read goes to a local port nothing listens on (`INFINITARY_GROK_KEY_URL`), never to xAI; a spec that serves that read names its own stub in `env` (`quota-live-sensor.spec.ts`, `docs/quota.md`).
+  So does a seeded Codex, Grok subscription or Kimi Code sign-in's (`INFINITARY_CODEX_USAGE_URL`, `INFINITARY_GROK_USAGE_URL`, `INFINITARY_KIMI_USAGE_URL`), never to ChatGPT, Grok or Kimi with a made-up token; `quota-live-sensor.spec.ts` names its own stubs for Grok's and Kimi's.
+  `tests/e2e-launch.test.ts` checks every provider the sensor polls, so a provider added without an address in `hermeticEnv` fails there.
   An OpenCode Go key's allowance read goes to that same unused port (`INFINITARY_OPENCODE_GO_USAGE_URL`), never to OpenCode; `opencode-go.spec.ts` names its own stub.
+  A seeded Copilot sign-in's allowance read goes there too (`INFINITARY_COPILOT_USAGE_URL`), never to GitHub with a made-up token; `quota-live-sensor.spec.ts` and `copilot-sign-in.spec.ts` serve it from the stand-in in `tests/e2e/copilotAllowance.ts`, and `computer-keys.spec.ts` names its own.
   A seeded Claude login's allowance read goes there too (`INFINITARY_CLAUDE_USAGE_URL`), never to Anthropic with a made-up token; `quota-live-sensor.spec.ts` and `claude-seat-cutoff.spec.ts` name their own stubs.
   Each home's connection stays on loopback at a port kept per userData (`INFINITARY_CONNECTION_LOOPBACK_PORT`, `docs/devices.md`), so a relaunched home is where its devices left it, and no test listens on the Mac's own network or on the port a real app holds.
   The port comes from `claimedPort` (`tests/helpers/claimedPort.ts`): it lies below every ephemeral range, so the system never hands it to a listener that asks for port 0, and the worker holds a claim on it until it exits, so no other worker or run on the computer hands it out.

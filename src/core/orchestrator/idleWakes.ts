@@ -154,16 +154,21 @@ export type IdleFacts =
       stop?: CrewStop;
     }
   | {
-      /** Rung 2 (and its repeat) on a task a captain gate holds with no card up. */
+      /**
+       * Rung 2 (and its repeat) on a task a captain gate holds with no card up.
+       * `ci-cap` and `review-cap` are on rows an older build queued for a
+       * round cap; they read as a retired count hold.
+       */
       kind: "idle-owed";
       held: "ci-cap" | "review-cap" | "captain-gate";
       task: WakeTask;
-      /** What holds it: the gate's reason, or the standing cap's. */
+      /** What holds it: the gate's reason. */
       reason?: string;
       idleMs: number;
       wakes: number;
     }
   | {
+      /** A retired CI round cap, only on a row an older build queued. */
       kind: "ci-cap";
       task: WakeTask;
       rounds: number;
@@ -171,7 +176,10 @@ export type IdleFacts =
       head: string;
     }
   | {
-      /** The review round cap was reached: it rides the findings wake that reached it. */
+      /**
+       * A retired review round cap, only on a row an older build queued: it
+       * rode the findings wake that reached it.
+       */
       kind: "review-cap";
       /** Missing on queued legacy wakes means captain. */
       owner?: "firstmate" | "captain";
@@ -313,7 +321,7 @@ export type NextMoveBegun =
 function crewStopWake(facts: { key: string; task: WakeTask; standingMs: number }, stop: CrewStop) {
   // i18n-exempt: served to the first mate's model, never shown to a person
   const who = stop.by === "review" ? `its review ${stop.review ?? ""}` : "its crewmate";
-  return `[fm-op] task ${facts.key} "${facts.task.title}" was stopped by ${who} ${formatDurationShort(facts.standingMs)} ago and waits in the backlog: ${stop.why}. ${crewStopRule(stop)}; otherwise put the stop to the captain on a card naming it in task_id, or drop it with update_task drop and a reason if it is no longer needed. You are told this once: if it still stands after this turn, the app shows the captain one card about it.`;
+  return `[fm-op] task ${facts.key} "${facts.task.title}" was stopped by ${who} ${formatDurationShort(facts.standingMs)} ago and waits in the backlog: ${stop.why}. ${crewStopRule(stop)}; otherwise put the stop to the captain on a card naming it in task_id, and when they say to keep it waiting, record that with update_task captain_stop true; or drop it with update_task drop and a reason if it is no longer needed. You are told this once: if it still stands after this turn, the app shows the captain one card about it.`;
 }
 
 /** What a crew stop holds and the only starts it takes, for each wake that meets one. */

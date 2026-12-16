@@ -25,13 +25,21 @@
 
 <h3 align="center">Your own AI studio.</h3>
 
-https://github.com/user-attachments/assets/f15c3a82-bd19-441c-b503-4f00987e46d9
-
 Run agents at extreme velocity. The endgame harness for the most ambitious minds.
 
-Infinitary is a free, open source desktop app for macOS, Linux and Windows. You tell one first mate what you want, by typing or by holding a key and speaking. It plans the work and hands each task to a crewmate, an AI agent that does that one task in its own working copy. The work comes back to you as cards: a decision to make, or a result to see.
+<table>
+  <tr>
+    <td>
+      <a href="https://youtu.be/qAfbI1Y8hzk">Watch the coding session on YouTube</a><br />
+      Two hours of real work with Infinitary.
+    </td>
+    <td>
+      <a href="https://youtu.be/qAfbI1Y8hzk"><img src="https://i.ytimg.com/vi/qAfbI1Y8hzk/maxresdefault.jpg" alt="Watch the coding session on YouTube" width="240" /></a>
+    </td>
+  </tr>
+</table>
 
-**No sessions to babysit. No walls of text. No diffs to review. No vendor lock-in.**
+Infinitary is a free, open source desktop app for macOS, Linux and Windows. You tell one first mate what you want, by typing or by holding a key and speaking. It plans the work and hands each task to a crewmate, an AI agent that does that one task in its own working copy. The work comes back to you as cards: a decision to make, or a result to see.
 
 ## No sessions to babysit.
 
@@ -111,3 +119,13 @@ Pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the Contrib
 ## License
 
 Infinitary Labs, Inc. licenses its own code and documentation under the [MIT License](LICENSE). [NOTICE](NOTICE) identifies separately licensed components and credits.
+
+## Star history
+
+<a href="https://www.star-history.com/?repos=infinitary-labs%2Finfinitary-apps&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=infinitary-labs/infinitary-apps&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=infinitary-labs/infinitary-apps&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=infinitary-labs/infinitary-apps&type=date&legend=top-left" />
+ </picture>
+</a>

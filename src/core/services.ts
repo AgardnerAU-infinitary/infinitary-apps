@@ -13,6 +13,7 @@ import { initAttachmentsDir } from "./attachments";
 import { recoverAtBoot, tellFirstmateJobEnd } from "./bootRecovery";
 import { startHomeBrowsers } from "./browser/homeBrowsers";
 import { openTaskChannel } from "./browser/homeTaskBrowsers";
+import { openHomeCalls } from "./call/homeCalls";
 import { readClaudeWorkSettings, resolvePlacedClaudePolicyFixture } from "./claude/claudeAccess";
 import { ClaudeAuthBackend } from "./claude/claudeAuth";
 import { primeClaudeExecutable } from "./claude/claudeCli";
@@ -276,8 +277,7 @@ export async function createServices(
     resourcesPath: host.app.resourcesDir,
     appPath: host.app.appDir,
   });
-  const namingRule = () => runbooks.naming();
-  const workspace = homeCopyKeeper(paths, namingRule, knownHosts, (repoDir, taskId) =>
+  const workspace = homeCopyKeeper(paths, knownHosts, (repoDir, taskId) =>
     branchWorkGoesInto(
       taskId ? tasks.get(taskId) : undefined,
       repos.list().find((repo) => resolve(repo.path) === resolve(repoDir)),
@@ -302,7 +302,6 @@ export async function createServices(
     host,
     paths,
     repos,
-    namingRule,
     push: (view) => emit("inf:forges", view),
     beforeAct,
   });
@@ -644,6 +643,7 @@ export async function createServices(
     org.usage(db, crewmateTranscript, eventSeam, {
       appLimit: () => settings.getTaskCostLimit(),
       projectLimit: (repoId) => repos.get(repoId)?.costLimit,
+      records: recordReader,
     });
   taskFacts.cost = usage.taskCostOf;
   const { notifier, someoneHere } = startHomeNotifier({
@@ -679,7 +679,6 @@ export async function createServices(
     placed,
     paths,
     workspace,
-    namingRule,
     runbooks,
     ticker,
     inbox,
@@ -736,7 +735,7 @@ export async function createServices(
     crew: () => supervisor,
     decisions: () => decisions,
     deleteOutside: () => savedOutsideData.deleteNow(),
-    policy,
+    policy: { home: policy, on: devicePolicy },
     now: ticker.now,
     emit,
     audit: (owner, call) => org.telemetry.audit(owner, call),
@@ -751,7 +750,6 @@ export async function createServices(
     db,
     store: personalStore,
     repos,
-    namingRule,
     knowledge,
     skillsSourceDir: selfSourceDir,
     enabled: personalPanelsEnabled,
@@ -769,6 +767,7 @@ export async function createServices(
   const { personal, panelMounts } = homePersonal;
   startTimings.mark("personal-workspace");
   const { decisions, moveDecisionKeys, programQuestions, classifier } = startHomeQuestions({
+    mergeUseOff: () => ledger.endMergeDecisions(ticker.now()),
     paths,
     standIns,
     settings,
@@ -901,9 +900,8 @@ export async function createServices(
     catalog: () => quota.latestModels()?.models ?? [],
     recordUsage,
   });
-  const actionGate = actionGateAtHome(tasks, crewApproval, crewRecords, decisions);
   const supervisor: CrewSupervisor = startHomeCrew({
-    actionGate,
+    actionGate: actionGateAtHome(tasks, crewApproval, crewRecords, decisions),
     webSearch,
     images,
     captainPlaces,
@@ -927,7 +925,7 @@ export async function createServices(
     classifier,
     workspace,
     repos,
-    timeline,
+    crewRecords,
     taskTime,
     cardStore,
     knowledge,
@@ -1051,7 +1049,7 @@ export async function createServices(
   notifier.observe(supervisor.cards.ended.stack());
   // The old name's warning card, once per folder (docs/integrations.md, "The inbox").
   integrationInbox.warnOldNameThrough((card) => supervisor.cards.hostCards.raiseHostCard(card));
-  const { pluginInstaller, removePanel } = await startHomePlugins({
+  const { pluginInstaller, removePanel, removeRunbook } = await startHomePlugins({
     pluginRecords,
     runbooks,
     paths,
@@ -1243,6 +1241,19 @@ export async function createServices(
   firstmateForSeat = firstmate;
   notifyFirstmate = (wake, origin) => firstmate.notifyOp(wake, origin);
   homePersonal.attachFirstmate((wake) => firstmate.notifyOp(wake, "agent"));
+  // A call with the first mate (docs/live-voice.md): its voice, its key and its bridge to the turn.
+  const { liveVoice, calls } = openHomeCalls({
+    settings,
+    keys: integrationKeys,
+    vault,
+    bindAccount: (accountId, providerId) => crewBinder.bindAccount(accountId, providerId),
+    firstMate: () => firstmate,
+    card: (cardId) => cardStore.get(cardId),
+    onEvent: eventSeam.listen,
+    recordUsage,
+    ...(standIns.liveVoiceGrokUrl ? { grokUrl: standIns.liveVoiceGrokUrl } : {}),
+    ...(standIns.liveVoiceGeminiUrl ? { geminiUrl: standIns.liveVoiceGeminiUrl } : {}),
+  });
   homeDevices.cardAdds.attach((wake) => firstmate.notifyOp(wake, "agent"));
   const terminalStepsUse = { homeName, tasks, supervisor, devices, workDevices, standIns };
   startTerminalSteps({ ...terminalStepsUse, tell: (wake) => firstmate.notifyOp(wake, "agent") });
@@ -1520,7 +1531,7 @@ export async function createServices(
     usage: { ...usageReads(usageStore, slots, recordReader), ...usageRoutes.reads },
     costLimit: {
       view: () => appCostLimitView(),
-      set: (limit) => {
+      set: async (limit) => {
         settings.setTaskCostLimit(limit);
         return appCostLimitView();
       },
@@ -1530,6 +1541,7 @@ export async function createServices(
     recordReader,
     personal,
     removePanel,
+    removeRunbook,
     panelMounts,
     get browsers() {
       return readBrowsers();
@@ -1583,6 +1595,8 @@ export async function createServices(
     leftovers: leftoverPrograms,
     deviceSignIns,
     webSearchKeys,
+    liveVoice,
+    calls,
     images,
     forgeChanges: forges.changes,
     forgeProjects: forges.projects,
@@ -1598,7 +1612,6 @@ export async function createServices(
     },
     checkModels: (accountId) => antigravity.checkModels(accountId, checkAccount),
     settings,
-    notificationsSwitched: () => notifier.switched(),
     runbooks,
     preferences,
     sharing,

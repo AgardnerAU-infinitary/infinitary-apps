@@ -19,8 +19,11 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** The update check's journey, which its own job runs on its own installers. */
-const UPDATE_JOURNEY = "windows-update";
+/**
+ * The update check's journeys, which its own job runs on its own installers: the update itself,
+ * then a Windows PC's own copy on the version that update left installed.
+ */
+const UPDATE_JOURNEYS = ["windows-update", "windows-work-copy"];
 
 /**
  * Journeys that run only when a request names them: a diagnostic of a window no source journey can
@@ -33,7 +36,7 @@ export function checkJourneys(root = ROOT): string[] {
   return readdirSync(join(root, "tests/windows"))
     .filter((file) => file.endsWith(".spec.ts"))
     .map((file) => file.slice(0, -".spec.ts".length))
-    .filter((name) => name !== UPDATE_JOURNEY)
+    .filter((name) => !UPDATE_JOURNEYS.includes(name))
     .sort();
 }
 

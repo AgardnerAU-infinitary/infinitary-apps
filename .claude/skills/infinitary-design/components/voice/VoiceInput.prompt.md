@@ -20,6 +20,8 @@ The empty field is one line, so an input too narrow for a hint shows its shorter
 Each shorter form keeps what the empty box does not already say: "press/hold right ⌥ to talk", "give your first mate a task" and "transcribing"; "message your first mate" (dictation off) fits whole.
 A key whose name is longer than a Mac's glyph, such as Linux's right Ctrl, can overflow even the shorter form, so the voice hint has a shortest one: "hold right Ctrl to talk".
 The first-run hint keeps its key the same way, before its frame: "give your first mate a task, or hold right Ctrl to talk".
+In a language whose frame is wider than the narrowest input, as German's is, the typed-only line "message your first mate" follows the frame.
+Every hint reads in the person's language, and each language's shortest form fits the narrowest input whole.
 The gated line fits the disabled input whole.
 
 Shape: one line is exactly the pill - `--prompt-height` tall, `--prompt-radius` (half of it), the send control inline on the right.
@@ -111,6 +113,12 @@ On a computer that controls the first mate on another computer (`../devices/Remo
 Screen readers hear each file's name and state and "Added N file paths as text" when paths are typed, through a polite live region.
 Everything uses the existing tokens, focus ring and reduced-motion rule.
 
+Waiting pictures: every picture in the chip row, here, in a card's reply and in the Crewmate tab box, is the same chip (`WaitingPictures`): a thumbnail `--space-7` (48px) tall at the picture's own shape, 32px to 88px wide, `--radius-xs` with a `--line-1` hairline, then its name (`--fg-1`) over its size (`--fg-3`) at `--text-xs`, then Remove.
+The thumbnail is a button named "Open" and the picture's name, with the zoom-in cursor: a press, Enter or Space opens the [picture viewer](../cards/PictureViewer.prompt.md) titled "Pictures not sent yet" at that picture, paging the box's waiting pictures, with Remove from message in its header; Esc returns the focus to the thumbnail.
+The peek: a mouse resting on the thumbnail for `--delay-label`, or Tab reaching it, shows the picture fitted within 320 × 240px at its own shape on `--bg-2` with a `--line-2` hairline, `--radius-m` and `--shadow-2`, `--space-2` padding, above the message box and `--space-2` clear of it, lined up with the thumbnail and kept inside the window; under the picture its name (`--fg-1`) and "Click or Enter to open" (`--fg-3`) at `--text-xs`.
+It moves to another thumbnail at once while it shows or just after it went, as the icon label does; leaving, a press, any key, a drag or the window losing focus takes it away, or cancels one still waiting, and Esc takes it away and nothing else; a scroll that moves the thumbnail places it again.
+It is decoration: hidden from assistive technology, taking no pointer, and never shown for touch.
+
 Count and limit: only typed words count (20,000 in the task prompt; 4,000 in replies).
 File previews do not count.
 The count appears from 80%; over the limit it turns `--warn`, send is disabled, and the hint reads “Too long to send.
@@ -152,13 +160,14 @@ A fifth picture, or one over 5 MB, is refused at paste while the others stay.
 A send the app did not take puts the words, pasted text and pictures back in an empty input; if the captain has started a new draft, that draft is never overwritten and the unsent message waits for Up.
 An Enter that confirms an input-method candidate never sends.
 
-Attachments: while idle, paste (cmd/ctrl+v) of png/jpeg/gif/webp images attaches them as chips in the chip row (small thumb + filename + x), at most four.
+Attachments: while idle, paste (cmd/ctrl+v) of png/jpeg/gif/webp images attaches them as waiting-picture chips in the chip row (above), at most four.
 Text+images and images-only are valid sends.
 Enter or the send control sends the composed turn (text + pasted text + attachments).
 Draft attachments and files live only in renderer compose state.
 Sent file previews and pointers are plain text in records and threads; full file text stays in the overflow folder.
 
 When the installed keys include a key used only when not typing, the unfocused empty main message shows "press [Go to the main message key] to write a message" through its existing placeholder.
+A narrow input shows its shorter forms, "press ⌃X m to write" and then "⌃X m to write", and a key too long for even those gives way to "message your first mate".
 While speech is being transcribed, "transcribing what you said" (or the narrow form "transcribing") takes precedence over that return-key hint, even while the message is unfocused.
 The focused message, the first-launch gate and a map without such keys keep their existing hints.
 When a letter can run a shortcut and the field holds a draft, the [Continue writing hint](../core/TypingMark.prompt.md) sits at the far end of the field; an empty field shows only its placeholder.

@@ -22,6 +22,7 @@ import type {
   GithubWriteInput,
   ReadWorkflowInput,
 } from "../forge";
+import { unstepped } from "../freeze/passSteps";
 import { hostEnv } from "../hostEnv";
 import { knowledgeBinding } from "../knowledge/knowledgeTools";
 import {
@@ -834,17 +835,20 @@ export class CrewToolHooks {
   /**
    * The live-build checks a crewmate on the personal workspace gets (Step 4):
    * absent on every other posture, so the tools never appear where there is
-   * no panel to check.
+   * no panel to check. Its own writes and edits are told to the workspace,
+   * so a turn's commit carries the folders this task wrote and leaves out
+   * those another live task wrote.
    */
   private panelToolHooks(
     task: TaskRuntime,
     personal: PersonalLiveDelegate | undefined,
-  ): Pick<CrewmateSpec, "onLintPanel" | "onPlacePanel" | "onCapturePanel"> {
+  ): Pick<CrewmateSpec, "onLintPanel" | "onPlacePanel" | "onCapturePanel" | "edits"> {
     if (!personal) return {};
     return {
       onLintPanel: (input) => personal.lint(input),
       onPlacePanel: (input) => this.placePanel(task, personal, input.id),
       onCapturePanel: (input) => personal.capture({ id: input.id, taskId: task.id }),
+      edits: (path) => personal.wrote(task.id, path),
     };
   }
 
@@ -904,6 +908,7 @@ export class CrewToolHooks {
         task.lastTurnCutOff = event.cutOff;
         task.lastTurnContextOverflow = event.contextOverflow;
         task.lastTurnRefused = event.refused;
+        task.lastTurnServerReason = event.serverReason;
         task.lastTurnBypassWithheld = event.bypassWithheld;
         task.lastTurnCut = event.cut;
         task.lastTurnUnexpected = event.unexpected;
@@ -960,7 +965,13 @@ export class CrewToolHooks {
       (repoId) => this.core.options.repos.get(repoId)?.name,
       (taskId) => servedNewestBody(this.core.cards, taskId),
       (taskId) => servedResolutionForTask(this.core.cards, taskId),
-      this.taskQueryReach(),
+      {
+        ...this.taskQueryReach(),
+        // INF-14038: crew reads held 44.7 s of alpha.202's stalls, which the
+        // pass record could not time; tallied, since crews read many a minute.
+        step: (run) =>
+          (this.core.options.step ?? unstepped)("crew-task-read", run, { tally: true }),
+      },
     );
   }
 

@@ -94,7 +94,7 @@ The section then has the crewmate report under the evidence contract below.
 Every new branch-based change and its merge card use one saved story, including plain Git and local-only delivery; legacy PRs retain the five-heading PR description.
 Public GitHub and GitLab upload selected, inspected, publishable media; other description hosts publish text while keeping media on the merge card and local paths out of the description.
 Version-2 saved stories use Why, What changed, Before and after, and Checked, with commands and unfinished work folded (`docs/forge.md`, "Saved change stories").
-Both surfaces use the same title, named by the naming runbook; code versions stay in typed data, never rendered prose, by author instruction rather than a refusal check.
+Both surfaces use the same title, chosen by the author under the destination project’s instructions; code versions stay in typed data, never rendered prose, by author instruction rather than a refusal check.
 Each changed view pairs its Before and After pictures; recordings stack, new views carry the New tag, and empty sections disappear.
 Version-1 stories keep their existing drawing; the report, legacy descriptions and free-form completion outline stay unchanged.
 The crewmate is told that once, on `emit_card`'s `presentation` field (`tests/crewmate-fixed-context.test.ts`).
@@ -223,7 +223,7 @@ A task that merges on its own shows the same merge card as any other (INF-2744):
 The card then carries no buttons, only the merging line, so it reads as the task's story note: it carries the risk chart and the merge card's fact strip, and the host keeps it off the stack until the merge has a result, then shows it once, already saying it merged, with the first mate's sentence (`docs/card-authoring.md`, "Work that closed without the captain's click").
 The note stays until the captain closes it, and a merge that leaves nothing of the task on their stack puts up the first mate's sentence instead (`docs/card-authoring.md`, "Work that closed without the captain's click").
 When a hold stops the app's authorization, the card keeps its buttons and waits for the captain.
-A merge the app sends at once because it keeps no approval for it - a local merge, or a plain Git host - gives the card its buttons back when it is refused, so the merge is never left with no one.
+A merge the app sends at once because it keeps no approval for it - a local merge, or a plain Git host - gives the card its buttons back when it is refused, so the merge is never left with no one: the card's kept offer moves to the version it comes back as, so the captain's press is the one it offers, and a crewmate already idle has the card shown at once, since no close-out is coming to show it (`CrewmateCards.restoreButtons`).
 When a standing direction's exception covers a merge, the crewmate declares `asksFirst` on its merge effect, citing the direction, and the card waits for the captain's click.
 The first mate applies the standing directions that bear on a task, merging included, when the captain starts it (`docs/inbox.md`, "A captain's Start is a wake").
 “Asks first” cancels unsent merges and kept approvals even when the displayed value already says Asks first, while a later explicit self-merging request remains possible.
@@ -237,6 +237,9 @@ A rise in care, however the captain asked for it, takes that task's merge card d
 Lower care removes nothing from the record: review history, failed checks, declarations and the host's holds stay.
 Queued or waiting work does not start merely because a policy changed, and active crews receive the notice through the existing inbox rather than restarting.
 `tests/e2e/task-policies.spec.ts` exercises keyboard edits, sources, Activity, reset/restart and an already-ready result under passing and failed checks; the supervisor and workspace tests cover the asynchronous cancellation boundaries.
+
+The merge gate checks direction-issued approvals at the offered version, not at Start.
+A direction cannot pass asks-first, pending checks, review, proof or other holds.
 
 ### Raising care from a merge card
 
@@ -268,7 +271,7 @@ A plan card's version is a digest of what its planner wrote on it (`planCardVers
 
 The press closes, approves and files nothing: `CardActions.act` starts the critique and returns, the card stays up, the planner hears no choice (`taskResultResponse` is false for it), and Decide automatically and a phone's swipe never press it, while it never stops them deciding the card's own choices.
 The app critiques no plan on its own: a critique starts only from the press, or from `review_of` naming the planning task (below).
-The critique is a review child of the planner, `kind_source: host:plan-critique` (`TaskIntake.commissionCritique`), working in a fresh copy of the default branch, never the planner's.
+The critique is a review child of the planner, `kind_source: host:plan-critique` (`IntakeReviews.commissionCritique`, `src/core/orchestrator/intakeReviews.ts`), working in a fresh copy of the default branch, never the planner's.
 Its brief carries the captain's words, the plan card handed over whole as a file on whichever computer the critique runs, the card's thread, the words sent with the press, the planner's report and the planner's task, whose record names its evidence folder, and never the planner's session.
 `review_of` naming a planning task starts the same critique instead of refusing a task with no commits, and is refused when no ready plan card is up.
 Its model is the reviewer question's (`reviewerChoice.ts`), which reads how it started and the words sent with the press, then the usual review route, which prefers another provider than the planner's (R9); a premium model only when the captain names one.
@@ -596,9 +599,9 @@ A failed batch still needs a repair.
   The approval it keeps records that it came from the captain's words (`fromWords`), so each later run of it reads that hold again at the last look before its change goes in line; only the captain's own click passes the hold (`clickedByCaptain`).
   It mints from that card's offer outside any card resolution, and the app takes the card down unanswered (`CardService.takeDown`), so it reads as taken down by the app, not as a click.
 - **A card behind its change (INF-4031).**
-  One reading, `MergeCardActions.mergeBehind`, says whether an open merge card shows less than its change: a newer version pushed past its offer, another pull request now the task's current change, an offer an earlier version of the app saved without recording where its change lives, commits in the task's working copy past the offered version that were never pushed, or only a newer story revision at the same version.
+  One reading, `MergeCardActions.mergeBehind`, says whether an open merge card shows less than its change: a newer version pushed past its offer, another pull request now the task's current change, an offer an earlier version of the app saved without recording where its change lives, commits in the task's working copy past the offered version that were never pushed, a newer commit in a local-only change's working copy, or only a newer story revision at the same version.
   The click and the card read it the same way.
-  On the first four, the card refresh (`CardService.refreshSettleFacts`, `settleCardFacts`) takes Merge and Merge anyway off the card and puts one line at its top saying why; its other choices stay, and the app's Decline joins them when no other choice declines.
+  On all but the last, the card refresh (`CardService.refreshSettleFacts`, `settleCardFacts`) takes Merge and Merge anyway off the card and puts one line at its top saying why; its other choices stay, and the app's Decline joins them when no other choice declines.
   It redraws the same card at once when the newest published story is at the current version, so the click returns on the new version; otherwise it wakes the card's author once per card and version (`merge-card-behind`), and that author's next merge card revises it.
   Where the project lives keeps a story, the redraw waits until that story's publication is confirmed, and the confirmation is a new reading, so a story saved in one write and confirmed in a later one is redrawn then; an uncertain publication wakes the author instead.
   The redraw skips a task whose own show_merge_card is writing the card, so the two writes never race.
@@ -613,6 +616,9 @@ A failed batch still needs a repair.
   The merge step reads the working copy again right before it sends (`ChangeMerge.unpushedPast`), for a pull request and a batch alike: a click that waited for the crewmate's turn, a kept approval and an autonomy merge reach it long after the card was read, so commits left unpushed meanwhile stop the merge, under an approval as a moved version does: a kept approval waits for the push and its repair declaration, and the wait's notes to the first mate and the crewmate name the push.
   A merge sent with no approval, on the captain's words or under autonomy, reads them against the version the pull request is at and is refused the same way.
   A newer story revision at the same version does not hold Merge: the click merges that version, as above.
+  A local-only change is never pushed, so its version is its working copy's committed tip (`TaskDelivery.localTip`, #483): the check watch reads it where the working copy lives, never where a project lives, after the crewmate's turn ends and on every tick while its merge card waits under a captain's reply or is held, once a merge card offered the change.
+  A reading taken since the card offered its version that names another commit, or a newer story at another commit, holds Merge with the line, the refused click and the author's wake saying a newer commit was made, never that one was pushed; a reading from before the card offered its version says nothing about it.
+  Under a captain's reply, such a card stays away until its crewmate shows it again at that commit (`docs/card-threads.md`, "A reworked merge card").
   On a project that merges in batches of its own, the task's change is its pushed branch with no pull request, and the reading is the same: the check watch reads that branch after the crewmate's turn ends, when a run watch starts on it, and on every tick while its merge card waits under a captain's reply or is held (`CheckWatcher`, `readsBranch`), so a push from the crewmate's shell takes Merge off as a pushed pull request does (INF-6241).
   A reading at a new version with no check started, or only checks a person starts, arms no watch there, since nothing but its bound would end it.
   Under a captain's reply, such a card stays away until the new version's checks end, and while its working copy holds commits it never pushed (`docs/card-threads.md`, "A reworked merge card").
@@ -626,13 +632,16 @@ A failed batch still needs a repair.
   It goes once the checks no longer fail, the pull request moves past the card's version, or an override already passes it.
   `CardService.refreshSettleFacts` writes it with the fact strip whenever the task's record changes, so it follows each new reading.
   A click keeps the approval, and its feed line distinguishes a wait for a fix after failed checks from a wait for pending or unreadable checks (`keptFeedLine`, captain F27).
-  A fix brings a new version with fresh checks, so it goes up on a new merge card when it changed the work (a repair declared `changed-work`, under "Repairs" below), which the captain decides unless the task merges on its own ("Ends" below); a fix declared to leave the approved work as it was, or the same version passing on a rerun, merges on the kept approval once the checks pass.
+  A fix brings a new version with fresh checks, so it goes up on a new merge card when it changed the work (a repair declared `changed-work`, under "Repairs" below), which the captain decides unless the task merges on its own ("Ends" below); the same version passing on a rerun can merge on the kept approval.
+  A fix that leaves the approved work unchanged does so only if the approval can carry to a new commit.
   A card whose click approves nothing keeps its words, since a click there is refused and nothing waits.
 - **The head it covers.**
   A merge under the approval runs with a `MergeGuard` (`ChangeMerge.merge`): only the candidate head (the approved head, or the newest accepted repair) on the pinned pull request.
   A pull request at any other head stops as `moved`, and nothing is sent.
 - **Repairs.**
-  Any new version after the approved one is a repair - bringing the change up to date, a reworded commit, a fix for what refused the merge - and the crewmate declares it with `check_change conflictRepair` (`fromHead`, `toHead`, `newBase`, `impact`, `changedPaths`, `evidence`, `validation`).
+  An approval issued under a direction or under the project setting after the merge question is bound to its offered commit.
+  A new commit needs a new merge offer after its checks pass, even if the repair leaves the work unchanged; `conflictRepair` cannot extend that approval.
+  For an approval that can carry, any new version after the approved one is a repair - bringing the change up to date, a reworded commit, a fix for what refused the merge - and the crewmate declares it with `check_change conflictRepair` (`fromHead`, `toHead`, `newBase`, `impact`, `changedPaths`, `evidence`, `validation`).
   The host checks the closed facts with git: the repair starts from the candidate head, `toHead` is a commit here, `newBase` - the default branch commit the repaired change sits on, newer or the one it already had - is in it, and every path that differs between the ORIGINAL approved change and the repaired one is named, so drift across several repairs adds up.
   Generated files count among those paths, so the crewmate diffs the two heads before it declares.
   The ORIGINAL approved change is read from the version its approved head was built on (`approvedChangeBase` over `approvedBaseCandidates`): the nearest of the versions the record names that the approved head holds - the part it was built on and that task's pushed versions, and each batch or practice version the change was told to rebuild on or sat on in line that carries only other changes (`builtOnVersions`) - and where the approved head and `newBase` meet, whichever each of the others is an ancestor of; with no such one, where they meet.
@@ -683,6 +692,8 @@ A failed batch still needs a repair.
   A conflict, a moved head, checks, a review, GitHub's rules, GitHub not knowing yet, a draft, a sign-in, a hiccup, the captain's undeclared guidance or another refusal leaves the approval standing with `waiting` on that stop.
   A wait new for its head is a quiet timeline line, and one wake to the first mate where someone other than the crewmate the check watch wakes must move.
   Timed waits (`retryAt`, backing off to 30 minutes) are read again by the tick, never in a hot loop.
+  A wait only a read ends, since the host announces nothing - its own merge queue, a review it requires, or its branch rules (`protected`) - backs off to at most five minutes (`READ_ONLY_WAITS`), since a longer back-off leaves an approved merge waiting up to half an hour after the host allows it (issue #1170).
+  The check watch's quiet read that finds the pull request clean at the version waiting on the branch rules runs the approval then ([the forge seam](forge.md), "The check watch").
   At the last look, an at-time gate whose end matches the task's reported check-back is only a reminder and does not hold an app-approved merge; a scheduled continuation, allowance gate, captain gate, open question or recorded captain wait still holds it.
   The refusal names the actual hold, and a last-look refusal while the same approval and generation still stand records the existing refused wait, with one timeline line and first mate wake per head and a backed-off retry.
   An ended or replaced approval leaves no new wait.

@@ -1,10 +1,13 @@
 package com.getinfinitary.app.journeys
 
 import android.os.Build
+import android.os.SystemClock
 import android.provider.Settings
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.StaleObjectException
+import androidx.test.uiautomator.UiObject2
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -44,40 +47,40 @@ class SecretsApprovalsJourney : SecretsJourney() {
         // computer's short allowance says to do it on the computer; neither sends anything, and Not now still refuses.
         val unset = home("secrets-request")
         val unsetTitle = unset.getString("title")
-        showCard(unsetTitle)
+        showDrawnCard(unsetTitle)
         val allowHere = passed("allow-once")
         val allowOnComputer = passed("allow-short")
         reveal("approval-deny", "Not now")
-        assertEquals("Only this time", textOf(reveal(allowHere, "Only this time")))
-        assertEquals("Allow for 10 minutes", textOf(reveal(allowOnComputer, "Allow for 10 minutes")))
+        assertEquals("Only this time", wordsOf(allowHere, "Only this time"))
+        assertEquals("Allow for 10 minutes", wordsOf(allowOnComputer, "Allow for 10 minutes"))
         assertFalse("Only this time here needs this phone's key first", exists(By.res("approval-allow")))
         waitUntilEnabled(allowHere, "Only this time")
         picture("secrets-use-not-set-up")
-        reveal(allowHere, "Only this time").click()
+        press(allowHere, "Only this time")
         seeText(turnOn)
-        reveal(allowOnComputer, "Allow for 10 minutes").click()
+        press(allowOnComputer, "Allow for 10 minutes")
         seeText(onComputer)
         picture("secrets-use-not-set-up-pressed")
         assertEquals("Neither press decides the use", "waiting", use(unset)?.optString("state"))
-        reveal("approval-deny", "Not now").click()
+        press("approval-deny", "Not now")
         cardGone(unsetTitle)
 
         // A bring whose program needs a kept key says, before this phone is set up, where to turn approvals on; its Bring
         // runs nothing and asks nothing of the computer, and Don't bring still ends it here.
         val unsetKey = home("secrets-bring-key")
         val keyTitle = unsetKey.getString("title")
-        showCard(keyTitle)
-        assertEquals(turnOn, reveal("secret-bring-approval-note").text)
+        showDrawnCard(keyTitle)
+        assertEquals(turnOn, wordsOf("secret-bring-approval-note"))
         val unsetAsked = secretsState().getInt("confirmed")
         picture("secret-bring-key-not-set-up")
-        reveal("card-action-${unsetKey.getString("go")}", "Bring into Secrets").click()
+        press("card-action-${unsetKey.getString("go")}", "Bring into Secrets")
         sayingTwice(turnOn)
         picture("secret-bring-key-not-set-up-pressed")
         val unsetRan = home("secrets-bring-state", method = "GET")
         assertEquals("A Bring this phone cannot approve runs nothing", 0, unsetRan.getInt("vaultRuns"))
         assertEquals("$unsetRan", "waiting", unsetRan.list("keys").first().getString("state"))
         assertEquals("The press asks nothing of the computer", unsetAsked, secretsState().getInt("confirmed"))
-        reveal("card-action-${unsetKey.getString("dontBring")}", "Don't bring").click()
+        press("card-action-${unsetKey.getString("dontBring")}", "Don't bring")
         cardGone(keyTitle)
 
         // While the computer cannot confirm the person, the line under a use and under a key bring, and a press of Only
@@ -86,21 +89,21 @@ class SecretsApprovalsJourney : SecretsJourney() {
         val onDevices = "Test Mac mini cannot confirm it is you, so allow this once on Planning iPad."
         val headless = home("secrets-request")
         val headlessTitle = headless.getString("title")
-        showCard(headlessTitle)
-        assertEquals(onDevices, reveal("approval-note").text)
+        showDrawnCard(headlessTitle)
+        assertEquals(onDevices, wordsOf("approval-note"))
         waitUntilEnabled(allowHere, "Only this time")
         picture("secrets-use-cannot-confirm")
-        reveal(allowHere, "Only this time").click()
+        press(allowHere, "Only this time")
         sayingTwice(onDevices)
-        reveal("approval-deny", "Not now").click()
+        press("approval-deny", "Not now")
         cardGone(headlessTitle)
         val headlessKey = home("secrets-bring-key")
-        showCard(keyTitle)
-        assertEquals(onDevices, reveal("secret-bring-approval-note").text)
-        reveal("card-action-${headlessKey.getString("go")}", "Bring into Secrets").click()
+        showDrawnCard(keyTitle)
+        assertEquals(onDevices, wordsOf("secret-bring-approval-note"))
+        press("card-action-${headlessKey.getString("go")}", "Bring into Secrets")
         sayingTwice(onDevices)
         picture("secret-bring-key-cannot-confirm-pressed")
-        reveal("card-action-${headlessKey.getString("dontBring")}", "Don't bring").click()
+        press("card-action-${headlessKey.getString("dontBring")}", "Don't bring")
         cardGone(keyTitle)
         assertEquals("Only this phone approves in the rest of the part", 0, home("secrets-can-confirm").getInt("devices"))
 
@@ -119,11 +122,11 @@ class SecretsApprovalsJourney : SecretsJourney() {
         // The enrollment is the computer's to confirm: on this phone its Confirm only says so, and nothing changes.
         val enrollment = secretsState().list("cards").first().getString("title")
         assertTrue(enrollment, enrollment.contains(phoneName()))
-        showCard(enrollment)
+        showDrawnCard(enrollment)
         val confirmHere = By.text(confirmWords)
         reveal(confirmHere, "the computer's Confirm")
         picture("secrets-enrollment-card")
-        reveal(confirmHere, "the computer's Confirm").click()
+        press(confirmHere, "the computer's Confirm")
         seeText(onComputer)
         assertEquals(0, secretsState().getJSONArray("devices").length())
         val confirmed = home("secrets-confirm")
@@ -144,13 +147,12 @@ class SecretsApprovalsJourney : SecretsJourney() {
         val first = home("secrets-request")
         assertEquals("waiting", first.getString("state"))
         val title = first.getString("title")
-        showCard(title)
+        showDrawnCard(title)
         val allow = By.res("approval-allow")
-        assertEquals("Only this time", textOf(reveal("approval-allow", "Only this time")))
-        assertEquals("Each Allow here asks for your screen lock.", reveal("approval-note").text)
-        // The body's own words (who asks and why) are not read here: the System WebView, which runs the body in its
-        // own renderer, at times leaves that renderer's nodes out of the accessibility tree while the body is drawn
-        // whole. The secrets-use picture shows them; the rows this phone signs are checked on the computer below.
+        assertEquals("Only this time", wordsOf("approval-allow", "Only this time"))
+        assertEquals("Each Allow here asks for your screen lock.", wordsOf("approval-note"))
+        // The body's own words (who asks and why) are left to the secrets-use picture; the rows this phone signs are
+        // checked on the computer below.
         assertTrue(title, title.contains("the Planning calendar secret to "))
         assertFalse(dump(), exists(By.res("approval-secret-calendar")))
         waitUntilEnabled(allow, "Only this time")
@@ -158,7 +160,7 @@ class SecretsApprovalsJourney : SecretsJourney() {
         val asked = secretsState().getInt("confirmed")
 
         // Backing out of the system's question leaves the same use waiting and sends nothing.
-        reveal("approval-allow", "Only this time").click()
+        press("approval-allow", "Only this time")
         cancelScreenLock()
         reveal("card-error", "the card's word that nothing was confirmed")
         val refused = secretsState()
@@ -168,7 +170,7 @@ class SecretsApprovalsJourney : SecretsJourney() {
         picture("secrets-confirmation-cancelled")
 
         waitUntilEnabled(allow, "Only this time")
-        reveal("approval-allow", "Only this time").click()
+        press("approval-allow", "Only this time")
         answerScreenLock()
         cardGone(title, 30_000)
         picture("secrets-allowed")
@@ -182,9 +184,9 @@ class SecretsApprovalsJourney : SecretsJourney() {
 
         // Not now needs no screen lock and runs nothing.
         val second = home("secrets-request")
-        showCard(title)
+        showDrawnCard(title)
         waitUntilEnabled(By.res("approval-deny"), "Not now")
-        reveal("approval-deny", "Not now").click()
+        press("approval-deny", "Not now")
         cardGone(title)
         state = secretsState()
         assertEquals("denied", ended(state, second.getString("request")).getString("state"))
@@ -197,12 +199,12 @@ class SecretsApprovalsJourney : SecretsJourney() {
         val sharedTitle = shared.getString("title")
         val sharedRequests = shared.getJSONArray("requests").strings()
         assertEquals(3, sharedRequests.size)
-        showCard(sharedTitle)
+        showDrawnCard(sharedTitle)
         // Three rows push the card's foot below the fold.
         reveal("approval-allow", "Only this time")
         waitUntilEnabled(allow, "Only this time")
         picture("secrets-shared-card")
-        reveal("approval-allow", "Only this time").click()
+        press("approval-allow", "Only this time")
         answerScreenLock()
         cardGone(sharedTitle, 30_000)
         home("secrets-rows-ended")
@@ -218,11 +220,11 @@ class SecretsApprovalsJourney : SecretsJourney() {
         // same script run with no card and no confirmation anywhere.
         val series = home("secrets-request-series")
         val seriesTitle = series.getString("title")
-        showCard(seriesTitle)
+        showDrawnCard(seriesTitle)
         val allowTask = "card-action-${series.getString("pass")}"
         waitUntilEnabled(By.res(allowTask), "Allow for this task")
         picture("secrets-task-card")
-        reveal(allowTask, "Allow for this task").click()
+        press(allowTask, "Allow for this task")
         answerScreenLock()
         cardGone(seriesTitle, 30_000)
         val rest = home("secrets-series-rest")
@@ -236,10 +238,10 @@ class SecretsApprovalsJourney : SecretsJourney() {
         // Only this time does, and the computer runs it on that signed Allow with no confirmation of its own.
         val remoteBefore = remote(state).size
         val keyed = home("secrets-bring-key")
-        showCard(keyTitle)
-        assertEquals("Each Allow here asks for your screen lock.", reveal("secret-bring-approval-note").text)
+        showDrawnCard(keyTitle)
+        assertEquals("Each Allow here asks for your screen lock.", wordsOf("secret-bring-approval-note"))
         picture("secret-bring-key")
-        reveal("card-action-${keyed.getString("go")}", "Bring into Secrets").click()
+        press("card-action-${keyed.getString("go")}", "Bring into Secrets")
         answerScreenLock()
         cardGone(keyTitle, 30_000)
         val keyState = home("secrets-bring-state", method = "GET")
@@ -256,6 +258,32 @@ class SecretsApprovalsJourney : SecretsJourney() {
 
     /** A choice the card passes on to the computer, by its answer: its tag names the answer and the use it decides. */
     private fun passed(answer: String): BySelector = By.res(Pattern.compile("card-action-${Pattern.quote(answer)}:.+"))
+
+    private fun press(tag: String, why: String = tag) = revealed(why, { reveal(tag, why) }) { it.click() }
+
+    private fun press(selector: BySelector, why: String) = revealed(why, { reveal(selector, why) }) { it.click() }
+
+    private fun wordsOf(tag: String, why: String = tag): String? = revealed(why, { reveal(tag, why) }, ::textOf)
+
+    private fun wordsOf(selector: BySelector, why: String): String? = revealed(why, { reveal(selector, why) }, ::textOf)
+
+    /**
+     * Uses the control `find` reveals, revealing it again when it left the window first. The card's body draws in and the
+     * computer sends the card again while the journey runs, and either can move or replace the control between its find
+     * and the read or press: UiAutomator waits for the app to settle before it reads the node, and a node gone by then
+     * throws StaleObjectException before anything is read or any touch is sent (UiObject2.getAccessibilityNodeInfo), so a
+     * second find presses nothing twice. A control that keeps leaving fails once the wait is spent.
+     */
+    private fun <T> revealed(why: String, find: () -> UiObject2, use: (UiObject2) -> T): T {
+        val deadline = SystemClock.uptimeMillis() + WAIT_MS
+        while (true) {
+            try {
+                return use(find())
+            } catch (gone: StaleObjectException) {
+                if (SystemClock.uptimeMillis() >= deadline) throw AssertionError("$why left the window each time it was found\n${dump()}", gone)
+            }
+        }
+    }
 
     private fun secretsState(): JSONObject = home("secrets-state", method = "GET")
 

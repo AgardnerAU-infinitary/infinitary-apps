@@ -12,6 +12,7 @@ import {
   SECRET_COPY_WORDS,
   SECRET_QUESTION_WORDS,
   SECRET_ROWS_WORDS,
+  SECRET_USE_CARD,
   SECRETS_CREW_OFF_WORDS,
   SECRETS_WORDS,
   type SecretAction,
@@ -25,6 +26,7 @@ import {
   type SecretKeepInput,
   type SecretRehearsal,
   type SecretRehearsalInput,
+  type SecretsDesktop,
   type SecretsInstall,
   type SecretsView,
   type SecretUseAnswer,
@@ -112,6 +114,8 @@ export type SecretsSettingsOptions = {
   keyringPassword?: KeyringPassword;
   /** Whether the store's prompt has a screen to show on now (`HostCapabilities["secrets"].screen`). */
   screen?: () => Promise<boolean>;
+  /** Why this computer's own desktop cannot confirm the person (`HostCapabilities["secrets"].desktop`). */
+  desktop?: () => Promise<SecretsDesktop | undefined>;
   recovery?: HostSecretsRecovery;
   /** The host's private clipboard writer; absent, no row offers Copy value. */
   clipboard?: SecretClipboard;
@@ -190,7 +194,8 @@ export { newReference } from "./references";
  * Trusted Settings/controller facade. It shares the protected owner and coordinator with
  * brokered consumers; no plaintext getter, approval proof or broker result crosses its view.
  * Agent commands receive only commandFor's metadata/receipt methods, never this controller.
- * Offers are process-local and single-use: a persisted host card after restart grants nothing.
+ * Offers are process-local and single-use: a persisted host card after restart grants nothing,
+ * and the use and code cards an earlier run left come down as Secrets starts (`endEarlierCards`).
  * Asks to keep a secret, their cards and their Keep are `SecretAsks`' (`askToKeep.ts`);
  * app services' brokers and hidden entries are `SecretAppServices`' (`appServices.ts`),
  * uses on a computer that runs work are `SecretUsesElsewhere`' (`elsewhere.ts`),
@@ -480,6 +485,22 @@ export class SecretsSettings {
   }
 
   /**
+   * Takes down the use cards and code cards an earlier run of Infinitary
+   * left on the stack (docs/secrets.md, "Saved decisions" and "Signed
+   * removals"): their answers were passes only that run held, so a press
+   * would close the card as chosen while nothing ran or saved. A waiting
+   * ask's card comes back with a new pass instead (`resumeAsks`), and a
+   * bring's card ends with its bring (`SecretBrings.resume`).
+   */
+  endEarlierCards(cards: Iterable<string>): void {
+    for (const card of cards) {
+      this.enrollments.endEarlier(card);
+      if (card.startsWith(SECRET_USE_CARD) && !this.offering(cardGroupOf(card)))
+        this.options.withdraw(card, NO_LONGER_WAITING);
+    }
+  }
+
+  /**
    * The tasks whose uses wait on a use card, which each wait on the captain
    * while it is up: a card several tasks share names none of them as its own.
    */
@@ -535,6 +556,11 @@ export class SecretsSettings {
     // What the store lacks before Secrets can keep anything (`ProtectedSecrets.setup`).
     const setup = await owner.protected.setup(availability);
     const allows = await secretAllowsWhere(owner.protected);
+    // Only the crew-off notice on a package install names its way out by it.
+    const desktop =
+      this.options.install === "package" && secretsCrewOff({ availability, allows })
+        ? await this.options.desktop?.().catch(() => undefined)
+        : undefined;
     const removalMac =
       allows === "elsewhere" && (!fromAnotherWindow() || askingViewLists(SIGNED_SECRET_REMOVALS))
         ? this.authorityChanges.removalMac(authority?.devices)?.label
@@ -609,6 +635,7 @@ export class SecretsSettings {
       allows,
       ...(removalMac ? { removalMac } : {}),
       ...(this.options.install ? { install: this.options.install } : {}),
+      ...(desktop ? { desktop } : {}),
       ...(setup ? { setup } : {}),
       ...((await keyringPasswordHere(this.options.keyringPassword, availability, setup))
         ? { keyringPassword: true }

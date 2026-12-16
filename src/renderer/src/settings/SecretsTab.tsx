@@ -39,6 +39,7 @@ import {
 import {
   openDecisionModels,
   openIntegrations,
+  openLiveVoiceModels,
   openUsageConnection,
   openWebSearchServices,
 } from "../app/shellCommands";
@@ -517,7 +518,8 @@ function SecretsPage() {
               <div className="fm-secrets-crew-off">
                 <p className="fm-secrets-crew-off-title">{SECRETS_CREW_OFF_WORDS.title}</p>
                 <p>
-                  {SECRETS_CREW_OFF_WORDS.body} {SECRETS_CREW_OFF_WORDS.wayOut(view.install)}
+                  {SECRETS_CREW_OFF_WORDS.body}{" "}
+                  {SECRETS_CREW_OFF_WORDS.wayOut(view.install, view.desktop)}
                 </p>
               </div>
             </div>
@@ -954,6 +956,7 @@ const KEPT_FOR: Record<SecretConsumer, { note: () => string; open: () => void }>
   "usage-report": { note: m.settingsSecretsKeptUsageReport, open: openUsageConnection },
   "web-search": { note: m.settingsSecretsKeptWebSearch, open: openWebSearchServices },
   "decision-models": { note: m.settingsSecretsKeptDecisionModels, open: openDecisionModels },
+  "live-voice": { note: m.settingsSecretsKeptLiveVoice, open: openLiveVoiceModels },
 };
 
 /**

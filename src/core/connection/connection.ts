@@ -86,6 +86,7 @@ import {
   cardPushFor,
   carriesFileKinds,
   decisionsFor,
+  FIRSTMATE_CARD_EFFORT,
   FSEVENTSD_AUTO_RESTART,
   FSEVENTSD_RESOURCE_READING,
   legacyCardSnapshot,
@@ -707,6 +708,23 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     const viewerOf = (client: Client): BrowserViewer => {
       client.viewer ??= {
         show: (frame) => showLive(client, frame),
+        // A call's state and speech, in order and never dropped: a missing
+        // piece of speech would be heard as a gap (docs/live-voice.md).
+        hear: (live) => {
+          if (client.closing || client.ws.readyState !== WebSocket.OPEN) return;
+          if (behind(client)) {
+            cut(client, CONNECTION_CLOSE.behind, "behind");
+            return;
+          }
+          client.out.live(
+            JSON.stringify({
+              t: "live",
+              channel: channelIn("inf:call:live", client.spelling),
+              payload: live,
+            }),
+            () => {},
+          );
+        },
         onGone: (listener) => client.gone.push(listener),
         get changes() {
           return client.changes;
@@ -814,6 +832,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         planSteps: listsChange(hello.changes, PLAN_STEPS_IN_BODY),
         fseventsd: listsChange(hello.changes, FSEVENTSD_RESOURCE_READING),
         fseventsdAutomatic: listsChange(hello.changes, FSEVENTSD_AUTO_RESTART),
+        modelEffort:
+          isPhoneSystem(hello.system) || listsChange(hello.changes, FIRSTMATE_CARD_EFFORT),
         askedReplied: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_ASKED_REPLIED),
       };
       client.sharedCards =
@@ -1064,7 +1084,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         );
         const value = decisionsFor(
           channel,
-          pastCardFor(channel, looked, client.changes),
+          pastCardFor(channel, looked, client.changes, client.cardReads.modelEffort),
           client.changes,
         );
         const read =

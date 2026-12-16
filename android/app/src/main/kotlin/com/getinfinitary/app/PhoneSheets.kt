@@ -4,6 +4,9 @@ import android.os.Build
 import android.view.WindowManager
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -12,6 +15,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
@@ -19,6 +23,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -26,6 +31,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.window.DialogWindowProvider
+import kotlinx.coroutines.launch
 
 /**
  * A sheet, the fourth floating surface: Material 3's bottom sheet, which follows predictive back. Frosted, its window
@@ -33,13 +39,15 @@ import androidx.compose.ui.window.DialogWindowProvider
  * blur off, it draws the solid panel. Escape from a keyboard closes it. A sheet with one thing to do (`onEnter`) does it on
  * Enter or Space while the sheet itself holds focus, as the iPhone's keyboard owner does on Your computer in the sample.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun PhoneSheet(
     frosted: Boolean,
     onClose: () -> Unit,
     tall: Boolean = false,
     onEnter: (() -> Unit)? = null,
+    /** The sheet's own keys, heard first; `itself` while the sheet itself holds the focus, before any key moved it. */
+    onKey: (event: KeyEvent, itself: Boolean) -> Boolean = { _, _ -> false },
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val palette = LocalPalette.current
@@ -58,6 +66,7 @@ fun PhoneSheet(
         modifier = Modifier.semantics { testTagsAsResourceId = true }.onPreviewKeyEvent { event ->
             when {
                 event.type != KeyEventType.KeyDown -> false
+                onKey(event, itself.value) -> true
                 event.key == Key.Escape -> { onClose(); true }
                 onEnter != null && itself.value && (event.key == Key.Enter || event.key == Key.Spacebar) -> { onEnter(); true }
                 else -> false
@@ -71,6 +80,14 @@ fun PhoneSheet(
         // keeps it.
         val window = LocalWindowInfo.current
         LaunchedEffect(focus, window.isWindowFocused) { if (!holds.value) runCatching { focus.requestFocus() } }
+        // A half-open sheet stays where it is as the keyboard rises over it, and Compose scrolls a focused field only
+        // within the sheet, so a field there, such as Your computer's address, would sit under the keyboard. The sheet
+        // opens whole instead, where its content ends at the keyboard. A keyboard still leaving as the sheet opens
+        // belongs to no field of the sheet, so it raises nothing. The sheet's own scope runs the move to its end, since
+        // one cut short by the keyboard leaving would stop the sheet between its two places.
+        val scope = rememberCoroutineScope()
+        val typing = WindowInsets.isImeVisible && holds.value && !itself.value
+        LaunchedEffect(typing) { if (typing && state.hasPartiallyExpandedState) scope.launch { state.expand() } }
         SheetBlur(frosted)
         content()
     }

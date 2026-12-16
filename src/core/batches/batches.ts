@@ -29,7 +29,6 @@ import {
 import { formatTime } from "@shared/i18n/format";
 import { englishOf, type Said, wordSaid } from "@shared/i18n/said";
 import type { RepoView } from "@shared/repos";
-import type { NamingRule } from "@shared/runbooks";
 import { resolvedWorkBranch } from "@shared/workingBranch";
 import {
   type Forge,
@@ -158,10 +157,12 @@ export type BatchesOptions = {
   repos: Pick<RepoRegistry, "get" | "list" | "recordBatch" | "endNoChecks">;
   forgeFor: (repo: RepoView) => Forge;
   now: () => number;
-  /** The active naming runbook's rule, read at each use; null when no naming runbook is on. */
-  naming: () => NamingRule | null;
   /** Whether a task's approval still stands at this version: only approved work merges. */
-  approved: (taskId: string, head: string, repo: RepoView) => boolean | "former-address";
+  approved: (
+    taskId: string,
+    head: string,
+    repo: RepoView,
+  ) => boolean | "former-address" | "checking";
   /**
    * Whether the approval covering a task's version holds the captain's newer words its crewmate
    * has not yet answered (FI3-662): the batch keeps it, and its last look sends no merge while
@@ -1096,7 +1097,7 @@ export class Batches {
       // A pull request this pass opened carries the batch's words as sent, and the stories
       // past its description follow in comments.
       if (opened && (await this.stories.continueIn(forge, change.number, opened.comments, true)))
-        this.stories.wrote(repo, open, opened.missing);
+        this.stories.wrote(repo, open, opened.uncarried);
     }
     if (!forge.pull) return record;
     const pull = await forge.pull(open.number as number);

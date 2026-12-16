@@ -8,6 +8,7 @@ import { cutText } from "@shared/textCut";
 import { RENAMED_FROM_LIMIT, UNPUSHED_LIMIT, type Unpushed } from "@shared/workCopies";
 import { bundledGit, gitHelperResetParameters, hostEnv } from "../hostEnv";
 import { atUtilityQos } from "../utilityQos";
+import { GitCleanups } from "./gitCleanup";
 import { runGitProcess } from "./gitProcess";
 
 /**
@@ -68,6 +69,8 @@ export async function git(
     env?: NodeJS.ProcessEnv;
     timeoutMs?: number;
     trim?: boolean;
+    /** What git reads on its standard input, such as a list too long for its arguments. */
+    input?: string;
     /**
      * Ends git when it aborts, as the timeout does: git and every program
      * it started, its remote helpers included (`gitProcess.ts`).
@@ -75,8 +78,60 @@ export async function git(
     signal?: AbortSignal;
   } = {},
 ): Promise<string> {
-  if (args[0] !== "worktree") return runGit(repoDir, args, options);
-  return withWorktreeFiles(repoDir, () => runGit(repoDir, args, options), options);
+  if (args[0] === "worktree")
+    return withWorktreeFiles(repoDir, () => runGit(repoDir, args, options), options);
+  if (commandOf(args) !== "fetch") return runGit(repoDir, args, options);
+  const said = await runGit(repoDir, args, { ...options, noCleanup: true });
+  if (!args.includes("--no-auto-maintenance")) void cleanAfterFetch(repoDir);
+  return said;
+}
+
+/** The git command `args` runs, past the `-c` settings before it. */
+function commandOf(args: readonly string[]): string | undefined {
+  let at = 0;
+  while (args[at] === "-c") at += 2;
+  return args[at];
+}
+
+const cleanups = new GitCleanups({
+  clean: async (gitFolder) => {
+    const wanted = await runGit(
+      gitFolder,
+      ["config", "--type=bool", "--default=true", "--get", "maintenance.auto"],
+      {},
+    );
+    // Git reads this setting only where a command of its own starts the cleanup.
+    if (wanted === "false") return;
+    // Before git 2.47 the cleanup puts itself in the background unless told not to, and says nothing of how it ended.
+    await runGit(
+      gitFolder,
+      ["-c", "gc.autoDetach=false", "maintenance", "run", "--auto", "--quiet"],
+      { ownGroup: true },
+    );
+  },
+  onFailure: (gitFolder, caught, waitMs) =>
+    console.warn(
+      `[workspace] cleaning up ${gitFolder}: ${gitFailure(caught)}; not again for ${waitMs / 3_600_000} h`,
+    ),
+});
+
+/** Asks for the cleanup a fetch in `repoDir` would have started, and never fails the fetch. */
+async function cleanAfterFetch(repoDir: string): Promise<void> {
+  const gitFolder = await gitFolderOf(repoDir).catch(() => undefined);
+  if (gitFolder) await cleanups.ask(gitFolder);
+}
+
+/** The git folder every working copy of one repository shares, by its one real path. */
+async function gitFolderOf(
+  repoDir: string,
+  options: NonNullable<Parameters<typeof git>[2]> = {},
+): Promise<string> {
+  return realpath(
+    await runGit(repoDir, ["rev-parse", "--path-format=absolute", "--git-common-dir"], {
+      ...options,
+      trim: true,
+    }),
+  );
 }
 
 /** Canonical-common-directory queue for worktree operations and task remote writes. */
@@ -85,12 +140,7 @@ async function withWorktreeFiles<T>(
   run: () => Promise<T>,
   options: NonNullable<Parameters<typeof git>[2]> = {},
 ): Promise<T> {
-  const common = await realpath(
-    await runGit(repoDir, ["rev-parse", "--path-format=absolute", "--git-common-dir"], {
-      ...options,
-      trim: true,
-    }),
-  );
+  const common = await gitFolderOf(repoDir, options);
   const previous = worktreeCommands.get(common) ?? Promise.resolve();
   const command = previous.catch(() => {}).then(run);
   worktreeCommands.set(common, command);
@@ -332,7 +382,11 @@ async function runGit(
     env?: NodeJS.ProcessEnv;
     timeoutMs?: number;
     trim?: boolean;
+    input?: string;
     signal?: AbortSignal;
+    /** Keeps this command from starting git's automatic cleanup (`gitCleanup.ts`). */
+    noCleanup?: boolean;
+    ownGroup?: boolean;
   },
 ): Promise<string> {
   const app = bundledGit();
@@ -341,17 +395,24 @@ async function runGit(
   const stdout = await runGitProcess(command.file, command.args, {
     maxBuffer: 16 * 1024 * 1024,
     ...(options.timeoutMs ? { timeoutMs: options.timeoutMs } : {}),
+    ...(options.input === undefined ? {} : { input: options.input }),
     ...(options.signal ? { signal: options.signal } : {}),
+    ...(options.ownGroup ? { ownGroup: true } : {}),
     env: {
       ...hostEnv(),
       ...options.env,
       // Where that git's own parts are: never the caller's to change.
       ...app?.env,
+      // Left alone, `git status` takes index.lock to save the refreshed
+      // index, and a commit the person or a crewmate makes in that folder
+      // meanwhile fails. What has to write the index still locks it.
+      GIT_OPTIONAL_LOCKS: "0",
       // Worktree/commit plumbing must not stall on user hooks or signing,
       // and GitHub answers only to the app's own sign-in (`hostEnv.ts`).
       GIT_CONFIG_PARAMETERS: [
         "'commit.gpgsign=false'",
         "'core.hooksPath=/dev/null'",
+        ...(options.noCleanup ? ["'maintenance.auto=false'"] : []),
         ...gitHelperResetParameters(),
       ].join(" "),
     },

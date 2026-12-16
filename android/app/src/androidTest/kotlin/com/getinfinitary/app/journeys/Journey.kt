@@ -8,6 +8,8 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -40,13 +42,31 @@ abstract class Journey {
     private val arguments = InstrumentationRegistry.getArguments()
 
     private val joinLink: String get() = requireNotNull(arguments.getString("joinLink")) { "joinLink names the test home's link" }
-    private val control: String get() = requireNotNull(arguments.getString("control")) { "control names the test home" }
+    protected val control: String get() = requireNotNull(arguments.getString("control")) { "control names the test home" }
+
+    /** An instrumentation argument the runner passed, such as the emulator shape this journey was dealt (`shapeArguments`). */
+    protected fun argument(name: String): String? = arguments.getString(name)
+
+    /**
+     * Folds the emulator through the runner's device control, which sends the emulator console's `fold`, `posture 2` and
+     * `unfold` (scripts/android-device-control.ts). The console answers before Android has settled into the new state, so
+     * a journey waits for what it reads after (`FoldControlJourney`). Only a foldable shape accepts them.
+     */
+    protected fun fold(pose: FoldPose): JSONObject = home(pose.path, at = requireNotNull(argument("deviceControl")) { "deviceControl names the runner's emulator control" })
+
+    protected enum class FoldPose(val path: String) { Closed("fold"), Half("half-fold"), Open("unfold") }
 
     // The journey runs inside the app's own process, so it never force-stops the app: a stop would end the test too.
     // A "relaunch" is a new activity from the launcher with the old task cleared.
     @Before fun startFromTheHomeScreen() {
         CardAlerts.isolated = true
         device.pressHome()
+        // A class run before this one can leave the soft keyboard up, which squeezes a bottom sheet to a few pixels and
+        // hides its fields from the next class; Back closes the keyboard first.
+        if (device.executeShellCommand("dumpsys input_method").contains("mInputShown=true")) {
+            device.pressBack()
+            device.waitForIdle()
+        }
     }
 
     /**
@@ -157,21 +177,52 @@ abstract class Journey {
 
     /** Presses a tab of the bar's strip: `home`, `tasks` or `activity`. */
     protected fun tab(name: String) {
-        tap(By.res("tab-$name"))
+        // A wide screen has no strip: the sidebar's picker holds Tasks, Activity and Panels, and Home is always beside it.
+        if (waitFor(By.res("phone-sidebar"), 1_500) != null) {
+            if (name != "home") tap(By.res("sidebar-tab-$name"))
+        } else {
+            tap(By.res("tab-$name"))
+        }
         device.waitForIdle()
     }
+
+    /** Whether the screen is wide enough for the sidebar, where the strip's tabs are the sidebar picker's and Home is always shown. */
+    protected fun isWide(): Boolean = device.findObject(By.res("phone-sidebar")) != null
+
+    /** The resource of a tab's button: the strip's, or on a wide screen the sidebar picker's. */
+    protected fun tabRes(name: String): String = if (isWide()) "sidebar-tab-$name" else "tab-$name"
+
+    /**
+     * Of the card pages the row draws, the one the stage shows: the widest on screen, by `width`. A neighbour peeks in as
+     * a sliver of 16 pixels at the row's edge, and a wide window's row is narrower than half its screen, so no fraction of
+     * the screen's width tells them apart.
+     */
+    protected fun <T> shownOf(pages: Iterable<T>, width: (T) -> Int): T? = pages.filter { width(it) > MIN_PAGE_PX }.maxByOrNull(width)
 
     /** The card whose title is on the stage, reached through the pager's chevrons the way a person pages. */
     protected fun showCard(title: String) {
         repeat(MOST_CARDS) {
-            if (runCatching { card()?.text }.getOrNull() == title) return
+            val shown = runCatching { card()?.text }.getOrNull()
+            if (shown == title) return
+            // A card back on the stage under its opening keeps the place it was read at, which can hold its title above
+            // its view (docs/android.md, "Home"): a shown card with no title in view is read at its top.
+            if (shown == null && CardNodes.toTop(device) && runCatching { card()?.text }.getOrNull() == title) return
             val pager = waitFor(By.res("card-pager"), 2_000) ?: return@repeat
+            val before = rowPlace()
             val chevrons = pager.children.filter { it.isClickable }
             chevrons.lastOrNull()?.click()
-            device.waitForIdle()
+            // The chevron turns the row in an animation waitForIdle does not wait for. While it runs both cards' titles
+            // show, and the first found is the card being left, which then slides away; read then, it names the wrong
+            // card and the next press turns the row back. So the title is read once the pager names the row's new place
+            // and one title is left on the stage.
+            CardNodes.waitUntil(TURN_MS) { rowPlace() != before && device.findObjects(By.res("card-title")).size <= 1 }
         }
         assertEquals("The card never came to the stage\n${dump()}", title, card()?.text)
     }
+
+    /** The row's place as its pager names it, such as 2 of 3; null while the pager is not drawn. */
+    private fun rowPlace(): String? =
+        runCatching { device.findObject(By.res("card-pager-count"))?.text }.getOrNull()
 
     /** The shown card's title, or null. */
     protected fun card(): UiObject2? = waitFor(By.res("card-title"), 5_000)
@@ -213,6 +264,26 @@ abstract class Journey {
         return target
     }
 
+    /**
+     * Taps a control the app may draw again between its find and the tap, such as the message area's newest round, which
+     * the conversation page read at each reach replaces with the page's own round. UiAutomator throws
+     * StaleObjectException before it sends any touch to a node gone by the tap, so finding it again taps once; a control
+     * still gone each time fails once the wait is spent.
+     */
+    protected fun tapRedrawn(selector: BySelector, timeout: Long = WAIT_MS) {
+        val deadline = SystemClock.uptimeMillis() + timeout
+        while (true) {
+            val target = waitFor(selector, maxOf(0L, deadline - SystemClock.uptimeMillis()))
+                ?: fail("Nothing to tap: $selector\n${dump()}").let { error("unreachable") }
+            try {
+                target.click()
+                return
+            } catch (gone: StaleObjectException) {
+                if (SystemClock.uptimeMillis() >= deadline) throw AssertionError("$selector left the window each time it was found\n${dump()}", gone)
+            }
+        }
+    }
+
     protected fun requireVisible(selector: BySelector, why: String = "$selector", timeout: Long = WAIT_MS): UiObject2 =
         waitFor(selector, timeout) ?: run { fail("Never showed: $why\n${dump()}"); error("unreachable") }
 
@@ -238,6 +309,29 @@ abstract class Journey {
         )
     }
 
+    /**
+     * A row of the open Filter sheet, scrolled to as a person scrolls down it. Only downward: a swipe down at the
+     * sheet's top would drag the sheet closed.
+     */
+    protected fun sheetRow(selector: BySelector, why: String): UiObject2 {
+        repeat(SHEET_SCROLLS) {
+            waitFor(selector, 1_000)?.let { return it }
+            scrollSheet()
+        }
+        return requireVisible(selector, why)
+    }
+
+    /**
+     * Moves the open Filter sheet a step down its rows, as a person's quick swipe up does: it first raises a half-open
+     * sheet, then scrolls its rows. A fling, since Material's half-open sheet settles back after a drag that stops
+     * short of halfway before it lets go, and UiAutomator's scroll is such a drag. The swipe starts a quarter of the
+     * sheet above its bottom edge: from UiAutomator's default tenth, a small screen's sheet starts it in the system's
+     * gesture strip, which sends the app to the launcher.
+     */
+    protected fun scrollSheet() {
+        waitFor(By.res("filter-sheet"), 1_000)?.apply { setGestureMarginPercentage(0.25f) }?.fling(Direction.DOWN)
+    }
+
     companion object {
         const val PACKAGE = "com.getinfinitary.app"
         const val WAIT_MS = 10_000L
@@ -246,6 +340,11 @@ abstract class Journey {
         const val OUT_OF_REACH_MS = 35_000L
         const val LAUNCH_MS = 20_000L
         private const val MOST_CARDS = 12
+        /** Narrower than any card page the stage shows, on the smallest emulator turned upright, and wider than a neighbour's sliver. */
+        private const val MIN_PAGE_PX = 200
+        const val SHEET_SCROLLS = 6
+        /** The longest a turn of the row is waited for; on a busy emulator a turn takes about a second. */
+        private const val TURN_MS = 5_000L
         private const val CONTROL_BUDGET_MS = 60_000
         private const val DUMP_LIMIT = 8_000
     }

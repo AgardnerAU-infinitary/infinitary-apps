@@ -205,6 +205,8 @@ A card's data files (`docs/card-authoring.md`, "Data by reference"; added before
 
 A saved story's `version` is 1 or 2: version 2 carries up to six typed `checked` facts beside folded `verification` and optional `cardSections`, filled from the staged story's `sections` (`docs/forge.md`, "A section"), and a version-1 story stays readable and keeps its rendering (`docs/forge.md`, "Saved change stories").
 `inf:work:prepare-change` stages a saved change story, and change publication and merge cards may carry its revision.
+`story-squash-text` adds optional `squash` text to a staged story and `recovery.squash` to `inf:work:open-change` for a reading-bound reconciliation.
+A computer running work sends these fields only when the home lists that change; it never drops the author's commit words to satisfy an older schema.
 `open_change`'s input (`inf:work:open-change`) takes an optional `around`: one exact passage of the words around a published story and what replaces it.
 A home before `STORY_AROUND_SINCE` would strip `around` and answer as if nothing was asked, so a computer that runs work refuses such a call to it and sends nothing.
 
@@ -240,7 +242,7 @@ A plan item's `label` and `short` in `inf:tasks:detail` carry no length limit: a
 `retrieval` is a work and usage kind, and `R10` one of the model reason rules.
 The retired teaching kind is no longer published; ongoing work and requested intelligence are generic declarations (`docs/routing.md`).
 
-Crew speed has a per-model write (`inf:models:speed:set`), the placed speed read (`inf:work:speed`), and optional speed fields on model rows (`speed`, `speeds`), task shapes (`override_speed`) and the placed spec (`speed`).
+Crew speed has a per-model write (`inf:models:speed:set`), the placed speed read (`inf:work:speed`), and optional speed fields on model rows (`speed`, `speeds`, and `servedSpeed`, the speed a reply last served for a provider whose replies name it), work computers' sign-in model rows (`speeds`, `speedsUntil`, `servedSpeed`, `servedSpeedAt`), task shapes (`override_speed`) and the placed spec (`speed`).
 Speed capability stays on the executing computer; only the requested setting is read from the home.
 
 A project's setup (`inf:repos:setup`) takes an optional `key`, the task key its tasks are numbered with, which the home refuses in words when another project has it (`docs/fleet.md`, "Choosing a task key").

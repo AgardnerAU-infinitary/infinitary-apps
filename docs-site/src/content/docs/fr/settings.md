@@ -7,9 +7,9 @@ source:
   "#the-sections":
     "acc8f324980df860"
   "#general":
-    "29a5c99d0d2bd918"
+    "4044991c917bcb28"
   "#appearance":
-    "edcfa9907ae23156"
+    "501de18110f14488"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -76,6 +76,7 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 - **Ouvrir à la connexion** ouvre Infinitary quand vous vous connectez à votre ordinateur.
 - **Afficher dans le Dock**, sur un Mac, masque l’icône du Dock quand il est désactivé, tandis que la fenêtre reste.
 - **M’avertir quand mon second a besoin de moi** envoie une notification discrète pour les décisions et les rapports pendant que la fenêtre est à l’arrière-plan.
+  Il ne concerne que vos ordinateurs : les téléphones et les tablettes suivent leurs propres réglages de notifications.
 - **Hooks** exécute vos propres hooks Claude Code avant et après chaque appel d’un équipier, sur les modèles Claude, Pi et Antigravity sans distinction.
   Il est désactivé au départ ; une fois activé, il liste chaque hook de vos réglages utilisateur Claude Code, des réglages `.claude` de vos projets et ceux que vous y ajoutez, avec sa commande exacte et les fichiers qu’il exécute.
   Aucun ne s’exécute tant que vous n’appuyez pas sur son **Activer**, et un hook peut arrêter un appel ou faire échouer son résultat.
@@ -125,7 +126,8 @@ Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur
   Vous pouvez toujours redimensionner chaque carte.
 - **Garder les cartes agrandies** garde chaque carte agrandie après que vous en avez agrandi une, jusqu’à ce que vous en restauriez une.
 - **Afficher les vues côte à côte dans les fenêtres larges** est activé par défaut et affiche la liste des cartes, la carte et la conversation en colonnes dans une fenêtre large.
-- **Noms des modèles de l’équipage** affiche le nom des modèles tant que vos équipiers n’utilisent qu’une seule orbite.
+- **Étiquettes de l’équipage** choisit ce qu’affiche l’étiquette de chaque équipier dans l’animation de l’équipage : **Modèle**, par défaut, **Clé de tâche**, **Titre court**, quelques mots qui nomment sa tâche, ou **Désactivé**.
+  Les étiquettes s’affichent tant qu’une orbite compte 12 équipiers ou moins, et pointer un équipier ouvre toujours son résumé.
 - **Grouper l’animation de l’équipage par projet** réunit les équipiers de chaque projet dans l’animation de l’équipage, quel que soit l’ordinateur qui les exécute.
   Il est désactivé par défaut et apparaît tant que vous avez au moins deux projets.
   La recherche de commandes et votre second peuvent aussi le basculer.

@@ -400,6 +400,13 @@ export type CrewSupervisorOptions = {
    * keeps its seeded skills under `disableRepositorySkills`: they are the app's.
    */
   policyOf?: (taskId: string) => import("@shared/managedPolicy").EffectivePolicy;
+  /**
+   * The policy of the computer a task runs on, source by source: the home's
+   * own for a task at the home, null for a computer that said nothing.
+   * Its install sources are judged as the home's are (docs/managed-policy.md,
+   * "Install sources").
+   */
+  computerPolicyOf?: (taskId: string) => import("@shared/managedPolicy").ManagedPolicy | null;
   /** Where long conversations summarize (Settings → Intelligence), read as each prompt goes. */
   summaryPoint?: () => import("@shared/summaryPoint").SummaryPoint;
   /**
@@ -408,6 +415,7 @@ export type CrewSupervisorOptions = {
    * and that computer's policy (docs/managed-policy.md, "Approval modes").
    */
   crewApproval?: (machineId: string) => import("@shared/approvalMode").CrewApproval;
+  mergeDecision?: import("./mergeDirections").MergeDecisionInputs;
   /** The home's action gate, deciding one crewmate call on a computer (docs/action-gate.md). */
   actionGate?: (
     taskId: string,
@@ -1002,6 +1010,8 @@ export type PersonalLiveDelegate = {
   beginLiveTask: (taskId: string) => void;
   endLiveTask: (taskId: string) => void;
   commitTurn: (taskId: string, message: string) => Promise<LiveTurnCommit>;
+  /** A live task's own write or edit tool is writing `path`, relative to the workspace. */
+  wrote: (taskId: string, path: string) => void;
   lint: (input: { id?: string }) => Promise<string>;
   place: (input: { id?: string; taskId: string }) => Promise<PanelPlaceResult>;
   capture: (input: { id: string; taskId: string }) => Promise<PanelCaptureResult>;

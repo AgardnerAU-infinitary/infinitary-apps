@@ -92,6 +92,7 @@ import {
 } from "@shared/workSetup";
 import type { MacApproverHost } from "../../core/secrets/approverKey";
 import type { SecretClipboard } from "../../core/secrets/clipboard";
+import { callsHere } from "../callsHere";
 import { BrowserWatches, isBrowserWatchChannel } from "./browserWatches";
 import { skippedAnswersFor } from "./cardAnswerSkipped";
 import { noteWordsUnheard, pressInputFor } from "./cardPressInput";
@@ -611,12 +612,30 @@ export class ViewBackend {
             ...(options.find ? { find: options.find } : {}),
             ...(options.dialTailscale ? { dialTailscale: options.dialTailscale } : {}),
           })),
-      // Every address that Mac offers, kept for the next time this Mac starts.
+      // Where a move, or that Mac between welcomes, says it listens now, kept
+      // for the next time this Mac starts.
       onRoutes: (routes) => {
         try {
           this.joined.routes(routes.at, routes.also);
         } catch (error) {
           console.warn(`[view] could not keep where the other computer listens: ${String(error)}`);
+        }
+      },
+      // What each welcome said - every address that Mac offers, and its name -
+      // kept for the next time this Mac starts, in one write: Windows refuses
+      // to replace a file another program opened right after the write before
+      // (docs/windows.md, "Joining another computer"). Every welcome tells all
+      // of it again, so one that cannot be kept is kept at the next.
+      onWelcome: (said) => {
+        try {
+          this.joined.heard({
+            ...(said.routes ? { routes: said.routes } : {}),
+            ...(said.name ? { name: said.name } : {}),
+          });
+        } catch (error) {
+          console.warn(
+            `[view] could not keep what the other computer said when it answered: ${String(error)}`,
+          );
         }
       },
       // A home a move left behind is never this Mac's again; a move is followed.
@@ -665,6 +684,11 @@ export class ViewBackend {
       },
       onLive: (channel, payload) => {
         if (channel === "inf:browser:frame") this.browsers.show(payload);
+        // A call's state and speech: the window that started it plays it, by its call's id.
+        if (channel === "inf:call:live") {
+          callsHere.heard(payload);
+          options.broadcast("inf:call:live", payload);
+        }
         // The first mate's computer is going to sleep: Take over says so.
         if (channel === HOME_GOODBYE_LIVE) this.taking?.heardGoodbye();
         // Update app on this app's row there: catch up now, and start again once no words are left unsent.
@@ -1633,13 +1657,6 @@ export class ViewBackend {
   }
 
   private followed(state: HomeLinkState): void {
-    if (state.name) {
-      try {
-        this.joined.name(state.name);
-      } catch {
-        // Said again at the next welcome.
-      }
-    }
     if (state.removed) {
       this.options.onRemoved();
       return;

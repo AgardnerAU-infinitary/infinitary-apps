@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "6c6452e7d2e1708f"
+    "aa29f8ec21026628"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "5d43118fa2735990"
+    "62de0ab6e1da3899"
   "#settings-from-a-projects-files":
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
@@ -92,7 +92,7 @@ Trên một dự án Bitbucket, thủy thủ đoàn của bạn cũng có thể 
 Nếu một lần đăng nhập ngừng hoạt động, một thẻ sẽ yêu cầu bạn đăng nhập lại.
 Công việc cần đến nó sẽ chờ cho đến khi bạn đăng nhập lại.
 
-Trong **Cài đặt → Tích hợp**, mở **Danh tính commit** trên một kết nối GitHub hoặc GitLab để đặt tên và email cho các commit mới của tác vụ.
+Trong **Cài đặt → Tích hợp**, nhấn **Đổi** ở **Commit với tên**, dưới một đăng nhập trong nhóm của một máy tính, để đặt tên và email cho các commit mới của tác vụ trên máy tính đó.
 Chọn **Dùng cài đặt của Git** để giữ mặc định.
 Việc này không thay đổi đăng nhập của bạn hay các commit trước đó.
 
@@ -230,7 +230,11 @@ Khi các kiểm tra của dự án bạn viết lại các tệp được sinh r
 Những tệp đó giữ bản của lô, lô viết lại chúng, và phần mô tả của pull request theo lô nêu tên chúng.
 
 **Hỏi trước khi gộp** quyết định ai gộp.
-Tùy chọn này bật với một dự án mới, nên công việc đã hoàn thành sẽ chờ lời của bạn.
+Tuỳ chọn này bật trong dự án mới.
+Khi có đề nghị gộp, mô hình quyết định đối chiếu thẻ và danh sách tệp đã đổi với các chỉ dẫn thường trực của bạn, không đọc nội dung thay đổi.
+Nếu một chỉ dẫn cho phép thay đổi này, ứng dụng gộp phiên bản được đề nghị và cho biết đã làm theo chỉ dẫn nào.
+Nếu bạn muốn tự quyết định, thẻ sẽ chờ bạn nhấn.
+Nếu không có chỉ dẫn nào quyết định, cài đặt của dự án được áp dụng.
 Tắt nó đi, và công việc vượt qua các kiểm tra có thể được gộp mà không hỏi bạn.
 
 **Gộp cần được rà soát** tự bật khi các quy tắc của dự án, hoặc pull request đầu tiên của dự án, cho thấy việc gộp phải chờ một người rà soát, và bạn có thể tự bật hoặc tắt nó.

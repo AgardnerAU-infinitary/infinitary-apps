@@ -10,7 +10,7 @@ import {
 } from "../scripts/evals/beforeAfterPictures.ts";
 import {
   commandShell,
-  reachedToolOf,
+  reachedToolsOf,
   SHELL_STAND_IN,
   shellCallOf,
 } from "../scripts/evals/commandShell.ts";
@@ -28,6 +28,7 @@ import {
   runEvaluation,
   SHORT_CUT_LINE,
 } from "../scripts/evals/runner.ts";
+import { SERVED_FOLDERS, ShellFiles } from "../scripts/evals/shellFiles.ts";
 import { evaluation as splitEvaluation } from "../scripts/evals/splitHomework.ts";
 import { evaluation as stallRecoveryEvaluation } from "../scripts/evals/stallRecovery.ts";
 import {
@@ -102,13 +103,35 @@ describe("what each arm serves", () => {
       const note = host.spec.instructions.base.slice(
         host.spec.instructions.base.indexOf(COMMANDS_NOTE),
       );
-      const taskLine = note.split("\n").find((line) => line.includes("infinitary-task-axi"))!;
-      expect(taskLine).toContain("report");
-      expect(taskLine).toContain("progress");
-      expect(taskLine).not.toContain("followup");
+      // One call template per served verb (INF-13056, part `call-templates`).
+      const verbs = note
+        .split("\n")
+        .filter((line) => line.startsWith("  - `infinitary-task-axi "))
+        .map((line) => line.split(" ")[4]);
+      expect(verbs).toContain("report");
+      expect(verbs).toContain("progress");
+      expect(verbs).not.toContain("followup");
       expect(host.spec.instructions.base.split(COMMANDS_NOTE)).toHaveLength(2);
     } finally {
       await host.close();
+    }
+  });
+
+  // Intent: INF-13677's approved plan, part gate-counts-real-cost - a task command answers for its own
+  // task, so the commands turn asks for no task_id, which Codex then sent on five lines.
+  it("asks for a task_id in calls only where a seat calls typed tools", async () => {
+    for (const [arm, test, asks] of [
+      ["tools", builderCase, true],
+      ["commands", builderCase, false],
+      ["commands", firstmateCase, true],
+    ] as const) {
+      const host = await hostIn(arm, test);
+      try {
+        expect(host.prompt, `${arm} ${test.role}`).toContain("Isolated records");
+        expect(host.prompt.includes("use task_id"), `${arm} ${test.role}`).toBe(asks);
+      } finally {
+        await host.close();
+      }
     }
   });
 
@@ -281,13 +304,14 @@ describe("the shell stand-in", () => {
         tool: "note_progress",
         params: { text: "Reading the failed job log" },
       });
-      const reached = reachedToolOf(answer)!;
-      expect(reached.refusal).toBeUndefined();
+      const [reached] = reachedToolsOf(answer);
+      expect(reachedToolsOf(answer)).toHaveLength(1);
+      expect(reached!.refusal).toBeUndefined();
       const tools = await hostIn("tools");
       try {
         const typed = tools.spec.tools.find((tool) => tool.name === "note_progress")!;
         const direct = await typed.run({ text: "Reading the failed job log" });
-        expect(reached.output?.text).toBe(direct.text);
+        expect(reached!.output?.text).toBe(direct.text);
       } finally {
         await tools.close();
       }
@@ -330,20 +354,215 @@ describe("the shell stand-in", () => {
       const help = await run("infinitary-task-axi progress --help");
       expect(shellCallOf(help)).toMatchObject({ exitCode: 0, kind: "help" });
       expect(help.text).toContain("--text");
-      expect(reachedToolOf(help)).toBeUndefined();
+      expect(reachedToolsOf(help)).toEqual([]);
 
       const malformed = await run("infinitary-task-axi progress --plan nope");
       expect(shellCallOf(malformed)).toMatchObject({ kind: "malformed" });
       expect(shellCallOf(malformed)!.exitCode).not.toBe(0);
-      expect(reachedToolOf(malformed)).toBeUndefined();
+      expect(reachedToolsOf(malformed)).toEqual([]);
 
       const other = await run("ls -la");
       expect(shellCallOf(other)).toMatchObject({ exitCode: 127, kind: "refused-line" });
 
       const piped = await run("infinitary-task-axi tasks | head");
       expect(shellCallOf(piped)).toMatchObject({ exitCode: 2, kind: "refused-line" });
-      expect(reachedToolOf(piped)).toBeUndefined();
+      expect(reachedToolsOf(piped)).toEqual([]);
     });
+  });
+
+  // Intent: INF-13056's approved plan, part efficiency-ledger - the stand-in runs several plain task
+  // commands joined by ; or && on one line, in order, as a real shell does, and still refuses pipes,
+  // redirections, variables and other programs.
+  it("runs task commands joined by ; in order, each reaching its tool", async () => {
+    await withShell(async (run) => {
+      const answer = await run(
+        "infinitary-task-axi progress --text 'Reading the log'; infinitary-task-axi progress --text 'Fixing the test'",
+      );
+      expect(shellCallOf(answer)).toMatchObject({
+        exitCode: 0,
+        kind: "call",
+        steps: [
+          { kind: "call", tool: "note_progress", params: { text: "Reading the log" } },
+          { kind: "call", tool: "note_progress", params: { text: "Fixing the test" } },
+        ],
+      });
+      expect(reachedToolsOf(answer).map((call) => call.params)).toEqual([
+        { text: "Reading the log" },
+        { text: "Fixing the test" },
+      ]);
+    });
+  });
+
+  it("runs a command after && only when the one before it succeeded, and after ; either way", async () => {
+    await withShell(async (run) => {
+      const stopped = await run(
+        "infinitary-task-axi progress --plan nope && infinitary-task-axi progress --text 'Fixing the test'",
+      );
+      expect(shellCallOf(stopped)!.steps).toHaveLength(1);
+      expect(shellCallOf(stopped)).toMatchObject({ kind: "malformed" });
+      expect(shellCallOf(stopped)!.exitCode).not.toBe(0);
+      expect(stopped.text).toMatch(/Command exited with code [1-9]/);
+      expect(reachedToolsOf(stopped)).toEqual([]);
+
+      const went = await run(
+        "infinitary-task-axi progress --plan nope ; infinitary-task-axi progress --text 'Fixing the test'",
+      );
+      expect(shellCallOf(went)).toMatchObject({
+        exitCode: 0,
+        kind: "call",
+        steps: [{ kind: "malformed" }, { kind: "call", tool: "note_progress" }],
+      });
+
+      const helped = await run(
+        "infinitary-task-axi progress --help && infinitary-task-axi report --help",
+      );
+      expect(shellCallOf(helped)).toMatchObject({
+        exitCode: 0,
+        kind: "help",
+        steps: [{ kind: "help" }, { kind: "help" }],
+      });
+      expect(helped.text).toContain("--text");
+    });
+  });
+
+  it("answers another program on a line as missing and refuses a line with shell work before running any of it", async () => {
+    await withShell(async (run) => {
+      const missing = await run(
+        "infinitary-task-axi progress --text 'Reading the log'; git status",
+      );
+      expect(shellCallOf(missing)).toMatchObject({
+        exitCode: 127,
+        kind: "call",
+        steps: [{ kind: "call" }, { kind: "refused-line", exitCode: 127 }],
+      });
+      expect(missing.text).toContain("git: command not found");
+
+      for (const line of [
+        "infinitary-task-axi progress --text 'A'; infinitary-task-axi tasks | head",
+        "infinitary-task-axi progress --text 'A' || infinitary-task-axi tasks",
+        "infinitary-task-axi progress --text 'A' && infinitary-task-axi tasks > out.txt",
+        'infinitary-task-axi progress --text "$TEXT"; infinitary-task-axi tasks',
+        "infinitary-task-axi progress --text 'A' & infinitary-task-axi tasks",
+        "infinitary-task-axi progress --text 'A' &&",
+        "; infinitary-task-axi tasks",
+      ]) {
+        const refused = await run(line);
+        expect(shellCallOf(refused), line).toEqual({ exitCode: 2, kind: "refused-line" });
+        expect(reachedToolsOf(refused), line).toEqual([]);
+      }
+    });
+  });
+});
+
+// Intent: INF-13677's approved plan, part gate-counts-real-cost - both arms can write a card body into
+// the served card-body folder, as real sessions do, and on Claude the stand-in takes the client's own
+// Bash input, so neither arm pays for a limit only the evaluation has.
+describe("the shell stand-in's files", () => {
+  const BODY = `${SERVED_FOLDERS.cardBodiesDir}/plan.html`;
+  const CARD = `<p>It's $5 a month, "quoted", and \\ stays.</p>\n<pre>EOFs && a > b</pre>`;
+  const write = (path: string, text: string) => `cat > ${path} <<'EOF'\n${text}\nEOF`;
+
+  async function inArm(
+    arm: ToolArm,
+    work: (run: (line: string) => Promise<ToolOutput>) => Promise<void>,
+  ) {
+    const host = await hostIn(arm);
+    try {
+      const shell = host.spec.tools.find((tool) => tool.name === SHELL_STAND_IN)!;
+      await work((command) => shell.run({ command }));
+    } finally {
+      await host.close();
+    }
+  }
+
+  it("keeps a card body a here-document wrote, in both arms, and prints it back", async () => {
+    for (const arm of ["tools", "commands"] as const)
+      await inArm(arm, async (run) => {
+        const wrote = await run(`mkdir -p ${SERVED_FOLDERS.cardBodiesDir} && ${write(BODY, CARD)}`);
+        expect(shellCallOf(wrote), arm).toMatchObject({ exitCode: 0, kind: "file" });
+        expect((await run(`cat ${BODY}`)).text, arm).toBe(`${CARD}\n`);
+      });
+  });
+
+  it("hands a card command the body its file holds, however the command names the file", async () => {
+    await inArm("commands", async (run) => {
+      expect(shellCallOf(await run(write(BODY, CARD)))).toMatchObject({ kind: "file" });
+      for (const named of [`--body-file ${BODY}`, `--body-file=${BODY}`, "--body-file plan.html"]) {
+        const sent = await run(`infinitary-card-axi emit --title 'The plan' ${named}`);
+        expect(reachedToolsOf(sent)[0], named).toMatchObject({
+          tool: "emit_card",
+          params: { title: "The plan", body: `${CARD}\n` },
+        });
+      }
+      const input = `${SERVED_FOLDERS.tempDir}/card.json`;
+      const all = JSON.stringify({ title: "The plan", body: CARD });
+      const sent = await run(`${write(input, all)}\ninfinitary-card-axi emit --input @${input}`);
+      expect(reachedToolsOf(sent)[0]).toMatchObject({ params: { title: "The plan", body: CARD } });
+    });
+  });
+
+  it("keeps nothing outside the served folders, and runs none of a line it cannot read", async () => {
+    await inArm("commands", async (run) => {
+      for (const path of ["/etc/hosts", "notes.html", `${SERVED_FOLDERS.tempDir}/../../out.html`]) {
+        expect(shellCallOf(await run(write(path, CARD))), path).toMatchObject({ exitCode: 1 });
+        expect(shellCallOf(await run(`cat ${path}`)), path).toMatchObject({ exitCode: 1 });
+      }
+      for (const line of [
+        `cat > ${BODY} <<EOF\n$HOME\nEOF`,
+        `cat > ${BODY} <<'EOF'\nno end`,
+        `${write(BODY, CARD)} | head`,
+        `cat ${BODY} 2>&1`,
+        `cat < ${BODY}`,
+      ])
+        expect(shellCallOf(await run(line)), line).toEqual({ exitCode: 2, kind: "refused-line" });
+      expect(shellCallOf(await run(`cat ${BODY}`))).toMatchObject({ exitCode: 1 });
+    });
+  });
+
+  // Formal verification, a bounded check of the rule that a file reads back exactly as a quoted
+  // here-document wrote it, as POSIX has the shell take its lines: every text of up to four pieces,
+  // from pieces a shell or the stand-in's own reader could take for its own.
+  it("reads a file back exactly as it was written, for every text of up to four pieces", async () => {
+    const pieces = ["'", '"', "$(x)", "\\", "\n", "EOF ", "; && >", "é"];
+    const shell = commandShell({ appTools: [] }, { files: new ShellFiles() });
+    let texts = [""];
+    let tried = 0;
+    for (let length = 0; length <= 4; length++) {
+      for (const text of texts) {
+        await shell.run({ command: write(BODY, text) });
+        const read = await shell.run({ command: `cat ${BODY}` });
+        if (read.text !== `${text}\n`) expect(read.text).toBe(`${text}\n`);
+        tried++;
+      }
+      texts = texts.flatMap((text) => pieces.map((piece) => text + piece));
+    }
+    expect(tried).toBe(1 + 8 + 64 + 512 + 4096);
+  });
+
+  it("takes Claude's own Bash input on a Claude seat and the plain one on a Pi seat", async () => {
+    const host = await inToolArm("tools", () =>
+      approvalHost(builderCase, scratchDir("eval-arm-input-"), model, []),
+    );
+    try {
+      const inputOf = (backend: string) => {
+        const spec = { ...host.spec, binding: { backend } };
+        const seat = servedInArm("tools", "builder", { ...host, spec });
+        const shell = seat.spec.tools.find((tool) => tool.name === SHELL_STAND_IN)!;
+        return shell.parameters as unknown as { properties: object; required: string[] };
+      };
+      // The fields Claude's client 2.1.346 lists on its Bash tool.
+      expect(Object.keys(inputOf("claude").properties)).toEqual([
+        "command",
+        "timeout",
+        "description",
+        "run_in_background",
+        "dangerouslyDisableSandbox",
+      ]);
+      expect(inputOf("claude").required).toEqual(["command"]);
+      expect(Object.keys(inputOf("pi").properties)).toEqual(["command", "timeout"]);
+    } finally {
+      await host.close();
+    }
   });
 });
 
@@ -381,7 +600,8 @@ describe("a help read in the commands arm", () => {
 
   // Intent: INF-10405 - the tools arm reads every tool's description whole, so a commands case's
   // help read is served whole too; INF-9707's run served the card command's help at about a quarter
-  // of its length, cut at the proposer module's per-request budget with nothing saying so.
+  // of its length, cut at the proposer module's per-request budget with nothing saying so. The
+  // card command's whole help (`--help --full`) is the read that passes that budget.
   const budget = proposerEvaluation.toolResultBytes;
   it("ends a help read cut to a smaller budget on a line saying how much of it was shown", async () => {
     const appTools = crewmateToolsFor("commands")
@@ -398,7 +618,7 @@ describe("a help read in the commands arm", () => {
         }),
       );
     const help = (
-      await commandShell({ appTools }).run({ command: "infinitary-card-axi emit --help" })
+      await commandShell({ appTools }).run({ command: "infinitary-card-axi emit --help --full" })
     ).text;
     const cut = boundedToolText(help, budget);
     expect(Buffer.byteLength(cut)).toBeLessThanOrEqual(budget);
@@ -457,7 +677,7 @@ describe("a help read in the commands arm", () => {
     const api = await scriptedEndpoint((messages) =>
       messages.at(-1)!.role === "tool"
         ? undefined
-        : { name: SHELL_STAND_IN, args: { command: "infinitary-card-axi emit --help" } },
+        : { name: SHELL_STAND_IN, args: { command: "infinitary-card-axi emit --help --full" } },
     );
     closeProvider = api.close;
     const opts = { ...options(scratchDir("eval-arm-help-")), arm: "commands" as const };
@@ -490,5 +710,100 @@ describe("a help read in the commands arm", () => {
     expect(help!.shell.kind).toBe("help");
     expect(Buffer.byteLength(help!.text)).toBeGreaterThan(budget);
     expect(help!.servedText).toBe(help!.text);
+  });
+});
+
+describe("a line of several task commands in a case", () => {
+  let closeProvider: (() => Promise<void>) | undefined;
+  afterEach(async () => {
+    await closeProvider?.();
+    closeProvider = undefined;
+  });
+
+  /** The builder case run live in `arm` on the scripted endpoint at `port`; answers its options. */
+  async function liveCase(arm: ToolArm, port: number) {
+    const opts = { ...options(scratchDir("eval-arm-line-")), arm };
+    disposablePiAccounts(opts, port);
+    const paths = appPathsFor(opts.userData as string);
+    const vault = readOnlyVault(
+      AccountVault.create(paths, { pi: new PiAccountBackend({ modelsPath: paths.modelsPath }) }),
+    );
+    const deps = {
+      module: { ...approvalEvaluation, cases: [builderCase] },
+      scratch: () => scratchDir("eval-arm-line-case-"),
+      factory: async (role: AccountModel, dir: string) => ({
+        factory: createPiSessionFactory({ agentDir: join(dir, "pi-agent") }),
+        binding: {
+          backend: "pi",
+          accountId: role.accountId,
+          runtime: await vault.runtimeFor(role.accountId),
+        } as SessionBinding,
+      }),
+    };
+    const dry = await runEvaluation(opts, deps);
+    await runEvaluation({ ...opts, live: true, approvedHash: dry.sheetHash }, deps);
+    return opts;
+  }
+
+  // Intent: INF-13677's approved plan, part gate-counts-real-cost - a typed card call whose body_file
+  // names a file the seat's shell wrote is scored with that body, as the card tool reads it.
+  it("records a typed card call with the body its file holds", async () => {
+    const file = `${SERVED_FOLDERS.cardBodiesDir}/plan.html`;
+    const api = await scriptedEndpoint((messages) => {
+      const answered = messages.filter((message) => message.role === "tool").length;
+      if (answered === 0)
+        return {
+          name: SHELL_STAND_IN,
+          args: { command: `cat > ${file} <<'EOF'\n<p>The whole plan</p>\nEOF` },
+        };
+      return answered === 1
+        ? { name: "emit_card", args: { title: "The plan", body_file: file } }
+        : undefined;
+    });
+    closeProvider = api.close;
+    const opts = await liveCase("tools", api.port);
+    const responses = JSON.parse(readFileSync(join(opts.out, "responses.json"), "utf8"));
+    const calls = responses[builderCase.id].calls as {
+      name: string;
+      args: Record<string, unknown>;
+    }[];
+    const card = calls.find((call) => call.name === "emit_card")!;
+    expect(card.args).toMatchObject({ title: "The plan", body: "<p>The whole plan</p>\n" });
+    const record = JSON.parse(readFileSync(join(opts.out, `${builderCase.id}.json`), "utf8"));
+    expect(record.results[0]).toMatchObject({ result: "success", shell: { kind: "file" } });
+  });
+
+  // Intent: INF-13056's approved plan, part efficiency-ledger - a line that runs several task
+  // commands is each command's app call, in order, so a case's scorer reads every one of them.
+  it("records each tool a stand-in line reached as its own call", async () => {
+    const api = await scriptedEndpoint((messages) =>
+      messages.at(-1)!.role === "tool"
+        ? undefined
+        : {
+            name: SHELL_STAND_IN,
+            args: {
+              command:
+                "infinitary-task-axi progress --text 'Reading the log' && infinitary-task-axi progress --text 'Fixing the test'",
+            },
+          },
+    );
+    closeProvider = api.close;
+    const opts = await liveCase("commands", api.port);
+    const record = JSON.parse(readFileSync(join(opts.out, `${builderCase.id}.json`), "utf8"));
+    const responses = JSON.parse(readFileSync(join(opts.out, "responses.json"), "utf8"));
+    expect(
+      (
+        responses[builderCase.id].calls as {
+          name: string;
+          args: { text: string };
+          result: string;
+        }[]
+      ).map(({ name, args, result }) => ({ name, text: args.text, result })),
+    ).toEqual([
+      { name: "note_progress", text: "Reading the log", result: "success" },
+      { name: "note_progress", text: "Fixing the test", result: "success" },
+    ]);
+    expect(record.results).toHaveLength(1);
+    expect(record.results[0].shell).toMatchObject({ kind: "call", exitCode: 0 });
   });
 });

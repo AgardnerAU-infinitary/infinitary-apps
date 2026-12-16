@@ -31,6 +31,7 @@ export type StandIns = {
    * present, maybe empty, on every unpackaged run.
    */
   quotaEndpoints?: {
+    codexUsageUrl?: string;
     claudeUsageUrl?: string;
     grokUsageUrl?: string;
     grokKeyUrl?: string;
@@ -103,6 +104,10 @@ export type StandIns = {
   jevUrl?: string;
   /** The Gemini decision model's endpoint. */
   geminiUrl?: string;
+  /** Grok Voice's realtime address, for a stand-in voice (docs/live-voice.md). */
+  liveVoiceGrokUrl?: string;
+  /** Google's API host for live voice, as `http://…`, for a stand-in voice. */
+  liveVoiceGeminiUrl?: string;
   openRouterDecisionsBaseUrl?: string;
   /** OpenCode Go's decision address (docs/decision-models.md). */
   openCodeGoDecisionsBaseUrl?: string;
@@ -148,6 +153,7 @@ export function readStandIns(
     ...(Number.isFinite(homeMoveOfferMs) && homeMoveOfferMs > 0 ? { homeMoveOfferMs } : {}),
     quotaFixtureDir: text(env, "QUOTA_FIXTURE_DIR"),
     quotaEndpoints: {
+      codexUsageUrl: text(env, "CODEX_USAGE_URL"),
       claudeUsageUrl: text(env, "CLAUDE_USAGE_URL"),
       grokUsageUrl: text(env, "GROK_USAGE_URL"),
       grokKeyUrl: text(env, "GROK_KEY_URL"),
@@ -187,6 +193,8 @@ export function readStandIns(
     inboxLinkDir: text(env, "INBOX_LINK_DIR"),
     jevUrl: text(env, "JEV_URL"),
     geminiUrl: text(env, "GEMINI_DECISIONS_URL"),
+    liveVoiceGrokUrl: text(env, "LIVE_VOICE_GROK_URL"),
+    liveVoiceGeminiUrl: text(env, "LIVE_VOICE_GEMINI_URL"),
     openRouterDecisionsBaseUrl: text(env, "OPENROUTER_DECISIONS_BASE_URL"),
     openCodeGoDecisionsBaseUrl: text(env, "OPENCODE_GO_DECISIONS_BASE_URL"),
     releaseNotesDir: text(env, "RELEASE_NOTES_DIR"),

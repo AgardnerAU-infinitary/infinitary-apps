@@ -56,6 +56,7 @@ See [Your other computers](/your-other-computers/).
 - **Start at login** opens Infinitary when you sign in to your computer.
 - **Show in dock**, on a Mac, hides the dock icon when it is off, while the window stays.
 - **Notify me when my first mate needs me** sends a quiet notification for decisions and reports while the window is in the background.
+  It covers only your computers: phones and tablets follow their own notification settings.
 - **Hooks** runs your own Claude Code hooks before and after each crewmate call, on Claude, Pi and Antigravity models alike.
   It is off at first; turned on, it lists each hook from your Claude Code user settings, your projects' `.claude` settings and the ones you add there, with its exact command and the files it runs.
   None runs until you press its **Turn on**, and a hook can stop a call or fail its result.
@@ -103,7 +104,8 @@ On the computer where your first mate lives, they are under **Signed-in sites** 
   You can still resize each card.
 - **Keep cards maximized** keeps every card maximized after you maximize one, until you restore one.
 - **Show views side by side on wide windows** is on by default and shows the card list, the card and the conversation as columns on a wide window.
-- **Crew model names** shows model names while your crewmates use only one orbit.
+- **Crew labels** chooses what each crewmate's label in the crew animation shows: **Model**, the default, **Task key**, **Short title**, a few words naming its task, or **Off**.
+  Labels show while one orbit holds 12 crew or fewer, and pointing at a crewmate still opens its summary.
 - **Group crew animation by project** seats each project's crew together in the crew animation, whichever computer runs them.
   It is off by default, and shows while you have two projects or more.
   Command search and your first mate can switch it too.

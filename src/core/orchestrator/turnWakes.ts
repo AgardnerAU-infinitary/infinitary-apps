@@ -10,7 +10,7 @@
 import type { RepetitionNotice, RepetitionOutcome } from "@shared/toolCompletion";
 import { updateResumedWords } from "@shared/updateWords";
 import { type CrewmateRestart, crewmateRestartText } from "./crewSession";
-import { keptReportWords, sameAccountWords } from "./outageWakes";
+import { keptReportWords, sameAccountWords, serverReasonWords } from "./outageWakes";
 import type { GuidanceUnfit, KindWords, TypedWake, WakeTask } from "./wakes";
 
 export type TurnFacts =
@@ -43,6 +43,8 @@ export type TurnFacts =
       crewmate: string;
       /** The failure, already capped for a wake. */
       error: string;
+      /** The server's own reason beside `error` (`serverReasonWords`). */
+      serverReason?: string;
       /** The headline of the report the turn made before it failed, kept on the record (INF-3165). */
       keptReport?: string;
       /** For a provider refusal: the other open tasks on the same account (`sameAccountWords`). */
@@ -70,6 +72,8 @@ export type TurnFacts =
       kind: "task-failed";
       task: WakeTask;
       error: string;
+      /** The task's change had merged, so the record closed as that merge, not failed (#574). */
+      merged?: true;
     }
   | {
       /** A task lane's guidance spent its attempts and was set aside. */
@@ -338,11 +342,13 @@ export const TURN_WORDS: KindWords<TurnFacts> = {
   "repair-returned": (facts) => repairReturnedText(facts),
   // i18n-exempt: a wake served to the first mate, not shown to a person
   "turn-failed": (facts) =>
-    `[fm-op] ${facts.crewmate}'s turn on task ${facts.task.id} "${facts.task.title}" failed: ${facts.error}.${keptReportWords(facts.keptReport)}${sameAccountWords(facts.sameAccount)}${facts.conversationFull ? ` Its conversation is over the model's context limit, so it has to be replaced: whatever wakes it next, such as steer_crewmate, starts it in a new conversation from its brief; update_task task ${facts.conversationFull} unstick restart starts one now.` : " The crewmate is still steerable; you can retry, steer, or interrupt it."}`,
+    `[fm-op] ${facts.crewmate}'s turn on task ${facts.task.id} "${facts.task.title}" failed: ${facts.error}.${serverReasonWords(facts.serverReason)}${keptReportWords(facts.keptReport)}${sameAccountWords(facts.sameAccount)}${facts.conversationFull ? ` Its conversation is over the model's context limit, so it has to be replaced: whatever wakes it next, such as steer_crewmate, starts it in a new conversation from its brief; update_task task ${facts.conversationFull} unstick restart starts one now.` : " The crewmate is still steerable; you can retry, steer, or interrupt it."}`,
   "commit-failed": (facts) =>
     `[fm-op] the host could not commit the personal workspace at the end of ${facts.crewmate}'s turn on task ${facts.task.id} "${facts.task.title}", so the task stays open and cannot close as finished. What it changed is saved in the workspace but not committed. Its crewmate's next report tries the commit again: steer it to look into the error and report again, or tell the captain. The error: ${facts.error}`,
   "task-failed": (facts) =>
-    `[fm-op] task ${facts.task.id} "${facts.task.title}" failed: ${facts.error}`,
+    facts.merged
+      ? `[fm-op] the session of task ${facts.task.id} "${facts.task.title}" failed after its change merged, so the task closed as merged, not failed. Whatever it still had to do after the merge is not done; you can spawn a follow-up for it. The failure: ${facts.error}`
+      : `[fm-op] task ${facts.task.id} "${facts.task.title}" failed: ${facts.error}`,
   "guidance-set-aside": (facts) =>
     // i18n-exempt: a wake served to the first mate, not shown to a person
     `[fm-op] guidance for task ${facts.task.id} "${facts.task.title}" could not be delivered${afterAttempts(facts.attempts)} and was set aside: ${facts.excerpt}.${facts.stranded !== undefined ? ` It carried the captain's words under their kept merge approval, so that merge waits until the task's crewmate reads them: your next steer_crewmate message to this task puts back on its lane, ahead of your message, those its computer can take by the time it goes, so send it once the task can take messages again, and never send those words yourself.${facts.unfit === "bare" ? " Some of them, alone, are longer than one order to a computer that runs work can carry, so your message leaves them set aside while the task runs on such a computer: move_task it to this computer, whose orders have no such limit, before that message, or tell the captain their kept merge waits on words such a computer cannot take." : facts.unfit === "context" ? " Some of them were too long for one order to the computer the task runs on with what it carried beside them, such as pending answers listed beside them or the summary rule, or with the way that computer's link frames the order: your message puts back only those the order that would carry them then can take, as a steer into a turn running there carries the words alone, a prompt fits once less rides beside them, and that computer's link frames the order shorter once it speaks a shorter spelling or this app starts again and counts its orders from one, and leaves the rest set aside until a later message finds an order that fits; move_task it to this computer, whose orders have no such limit, if they must go sooner." : ""}` : ""} You can interrupt the task or spawn a follow-up.`,

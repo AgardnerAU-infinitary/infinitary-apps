@@ -199,6 +199,20 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
         const text = await (async () => {
           const record = resolve(input.task);
           about = record.id;
+          if (input.policies?.autonomy !== undefined && supervisor.mergeDirections?.enabled()) {
+            const cited = captainWordsIn(host.authority(), input.from, (from) =>
+              supervisor.overrides.citedCaptainWords(record.id, from, { partOf: true }),
+            );
+            if (
+              input.direction ||
+              (cited.ok
+                ? cited.direction || cited.mergeClick
+                : input.policies.autonomy !== false || input.from)
+            )
+              throw new TaskGraphRefusal(
+                "Not updated: the merge decision model applies standing directions at the merge offer. Enable autonomy only on the captain's explicit words for this task, from this turn or a cited task message.",
+              );
+          }
           // A task that combines others also waits for each listed task still
           // open or running (`mergeFromWaits`), as its filing does.
           const combining = mergeFromWaits(tasks, input.mergeFrom);
@@ -305,7 +319,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
                 ...(input.resultSchema ? { result_schema: input.resultSchema } : {}),
                 ...(input.branchFrom?.trim() ? { branch_from: input.branchFrom } : {}),
                 ...(input.mergeFrom?.length ? { merge_from: input.mergeFrom } : {}),
-                ...(input.branch?.trim() ? { branch: input.branch } : {}),
+                ...(input.branch ? { branch: input.branch } : {}),
               },
               record.repoId,
               record.id,
@@ -351,6 +365,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
           const rest = {
             // A title past its room is refused by updateFields, never cut here.
             ...(input.title !== undefined ? { title: input.title.trim() } : {}),
+            ...(input.shortTitle !== undefined ? { shortTitle: input.shortTitle } : {}),
             ...(input.programBound !== undefined ? { programBound: input.programBound } : {}),
             ...(input.basis !== undefined ? { basis: input.basis } : {}),
             ...handOff,

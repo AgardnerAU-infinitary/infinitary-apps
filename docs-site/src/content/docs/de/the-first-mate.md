@@ -11,11 +11,11 @@ source:
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":
-    "db34374a8b8bda8c"
+    "57015463a538c14c"
   "#talk-instead-of-typing":
     "3adc744187b46873"
   "#answer-it-on-a-card":
-    "82d07dfd17f22414"
+    "677d2fa50dbf1d37"
   "#the-whole-conversation":
     "4b139bdd46dd4da0"
   "#choosing-its-model":
@@ -84,6 +84,10 @@ Bilder gehen mit deiner Nachricht mit, zusammen bis zu 25 MB und je bis zu 5 MB,
 Der erste Offizier sieht die ersten vier Bilder; ein Crewmitglied, das er aus deiner Nachricht startet oder lenkt, bekommt alle.
 Bei anderen Dateiarten, etwa einem PDF oder einer Textdatei über 5 MB, fügt das Feld einen Datei-Chip hinzu (zusammen bis zu 25 MB) und behält eine Kopie bei deiner Nachricht; ein Crewmitglied, das aus der Nachricht gestartet oder gelenkt wird, bekommt diese Kopie auf dem Computer, auf dem es läuft. Auf dem Computer deines Ersten Offiziers oder auf einem anderen Computer, der Arbeit ausführt, wird eine Datei über 25 MB bis zu 1 GB (oder eine, die nicht mehr ins 25-MB-Limit passt) zu einem Chip, der auf seinem Computer bleibt, ohne beim Senden kopiert zu werden; das Crewmitglied kopiert sie bei Bedarf direkt von dort. Auf einem Computer, der deinen Ersten Offizier nur steuert, wird sie mit einem 25-MB-Hinweis abgelehnt.
 
+Bevor du sendest, wartet jedes Bild im Feld mit einer Vorschau, seinem Namen und seiner Größe.
+Lass den Zeiger auf der Vorschau ruhen, oder geh mit Tab hin, um das Bild größer direkt über dem Feld zu sehen.
+Klick darauf oder drück Enter, um es groß zu öffnen: Die Pfeiltasten gehen durch die übrigen wartenden Bilder, **Aus der Nachricht entfernen** nimmt das gezeigte aus deiner Nachricht, und Esc schließt es.
+
 ### Sprechen statt tippen {#talk-instead-of-typing}
 
 Drück oder halt die Diktiertaste, um zu sprechen.
@@ -94,6 +98,8 @@ Du kannst so lange sprechen, wie du brauchst: etwa alle zwei Minuten kommen die 
 Um die Taste zu ändern oder das Diktat auszuschalten, nutz **Diktat** unter [Einstellungen → Allgemein](/de/settings/#general).
 
 ### Auf einer Karte antworten {#answer-it-on-a-card}
+
+Im Kopf einer Karte deines ersten Offiziers siehst du, welches Modell diese Fassung geschrieben hat und, falls bekannt, mit welchem Denkaufwand.
 
 Wenn dein erster Offizier oder ein Crewmitglied eine Karte bringt, antworte auf der Karte selbst.
 Was du unter eine Karte schreibst, geht an den, der sie geschrieben hat.

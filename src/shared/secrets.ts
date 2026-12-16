@@ -36,7 +36,12 @@ export const SECRET_STATE_WORDS: Record<z.infer<typeof secretStateSchema>, strin
   unknown: "Outcome unknown",
 };
 /** An app service that keeps hidden entries of its own outside Integrations (docs/secrets.md, "App sign-ins"). */
-export const secretConsumerSchema = z.enum(["usage-report", "web-search", "decision-models"]);
+export const secretConsumerSchema = z.enum([
+  "usage-report",
+  "web-search",
+  "decision-models",
+  "live-voice",
+]);
 export type SecretConsumer = z.infer<typeof secretConsumerSchema>;
 
 export const secretMetadataSchema = z.strictObject({
@@ -243,6 +248,13 @@ export const secretQuestionSchema = z.strictObject({
  */
 export const SECRETS_INSTALLS = ["appimage", "nix", "package", "other"] as const;
 export type SecretsInstall = (typeof SECRETS_INSTALLS)[number];
+/**
+ * Why a Linux computer's own desktop is out of polkit's reach, as logind
+ * reads it: `none` where no seat can show a desktop, `remote` where the
+ * session polkit asks for the app is a remote one.
+ */
+export const SECRETS_DESKTOPS = ["none", "remote"] as const;
+export type SecretsDesktop = (typeof SECRETS_DESKTOPS)[number];
 export const secretsViewSchema = z.strictObject({
   availability: z.enum([
     "not-enabled",
@@ -300,6 +312,15 @@ export const secretsViewSchema = z.strictObject({
   allows: z.enum(["here", "elsewhere", "nowhere"]).optional(),
   /** How this app was installed, which names the way out beside `allows`. */
   install: z.enum(SECRETS_INSTALLS).optional(),
+  /**
+   * Why this computer's own desktop cannot confirm the person (docs/secrets.md,
+   * "On a computer that cannot confirm you"), read only for the notice that
+   * names its way out by it: the crew's part off on a deb, rpm or Arch install.
+   * `none` where no seat can show a desktop, `remote` where the session
+   * polkit asks is remote. Only Linux answers it; absent where the desktop
+   * is local or logind cannot say, or from an older home.
+   */
+  desktop: z.enum(SECRETS_DESKTOPS).optional(),
   /**
    * What this computer's secret store lacks before Secrets can keep anything
    * (docs/secrets.md, "When the store needs setting up"): `no-keyring` where
@@ -766,12 +787,21 @@ export const SECRETS_CREW_OFF_WORDS = {
   get body() {
     return m.settingsSecretsCrewOffBody();
   },
-  /** The way out, by how this app was installed. */
-  wayOut: (install: SecretsInstall | undefined) =>
+  /**
+   * The way out, by how this app was installed. A package install whose own
+   * desktop polkit cannot reach (`desktop`) names an approving phone, Mac or
+   * Windows PC instead, which needs no confirmation here; recovery passes no
+   * `desktop`, since only this computer's own confirmation restores it.
+   */
+  wayOut: (install: SecretsInstall | undefined, desktop?: SecretsDesktop) =>
     install === "nix"
       ? m.settingsSecretsCrewOffNix()
       : install === "package"
-        ? m.settingsSecretsCrewOffPackage()
+        ? desktop === "none"
+          ? m.settingsSecretsCrewOffNoDesktop()
+          : desktop === "remote"
+            ? m.settingsSecretsCrewOffRemote()
+            : m.settingsSecretsCrewOffPackage()
         : install === "appimage"
           ? m.settingsSecretsCrewOffAppImage()
           : m.settingsSecretsCrewOffOther(),
@@ -1037,6 +1067,10 @@ export const SECRET_DEVICE_WORDS = {
     `${label} stays paired. The system will ask you to confirm.`,
   ],
   cancelled: "The switch was turned off before this device was confirmed.",
+  /** Why a code card an earlier run of Infinitary raised comes down as Secrets starts. */
+  restarted:
+    // i18n-exempt: the card's withdrawal record, which the first mate reads and no window shows
+    "Infinitary restarted before this device was confirmed. Turn on Approves secret uses on its row in Settings, Devices to ask it again.",
 } as const;
 
 /** What a Mac that approves Secrets uses for another computer says in its own window. */
@@ -1273,6 +1307,8 @@ export function secretsNamedWords(names: readonly string[]): string {
 export const SECRET_ROW_FIELD = "inf-secret-allow-";
 /** The id every use card starts with (`UseCards` in src/core/secrets/useCards.ts). */
 export const SECRET_USE_CARD = "card-secrets-use-";
+/** The id every code card for setting up an approving device starts with, then its device (`SecretEnrollments`). */
+export const SECRET_ENROLL_CARD = "card-secrets-enroll-";
 export const SECRET_ROW_VALUE = "allow";
 export function secretRowField(request: string): string {
   return `${SECRET_ROW_FIELD}${request}`;

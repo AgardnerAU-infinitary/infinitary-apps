@@ -17,7 +17,7 @@ import {
 } from "../character/crew/crewSignal";
 import { requestCharacterEmote } from "../character/emoteSignal";
 import { stageNow } from "../character/stageClock";
-import { changesOff, changesOffWords, isView } from "../devices/viewWords";
+import { changesOff, changesOffWords, isView, linkCameBack } from "../devices/viewWords";
 import {
   beginPointing,
   offersSettingsSection,
@@ -122,6 +122,12 @@ type ShellCore = {
   initialized: boolean;
   /** Boot cards are present without an entrance; later shown surfaces may reveal. */
   cardsSnapshotLoaded: boolean;
+  /**
+   * The window's last read of the cards failed, so `cardsSnapshotLoaded`
+   * waits on a read nothing else would ask: the next return to reach asks it
+   * again (applyThisMac), as sightings wait on a loaded stack (useSeenReport).
+   */
+  cardsReadFailed: boolean;
   bootCardId: string | null;
   /**
    * Settings section to select when opening Settings (the restore card
@@ -335,6 +341,25 @@ function readBrowserPolicy(): void {
     .catch(() => {});
 }
 
+/**
+ * Reads the cards and sets what `loaded` gives once they are applied, and
+ * resolves to whether they were read. A read that fails is remembered (`cardsReadFailed`) rather than only swallowed, as
+ * `cardsSnapshotLoaded` would otherwise stay false until the next catch-up.
+ */
+function loadCards(
+  get: ShellGet,
+  set: (partial: Partial<ShellState>) => void,
+  loaded: () => Partial<ShellState>,
+): Promise<boolean> {
+  return readCardsAgain(get, () => set({ ...loaded(), cardsReadFailed: false })).then(
+    () => true,
+    () => {
+      set({ cardsReadFailed: true });
+      return false;
+    },
+  );
+}
+
 function readOnceAgain(): void {
   void readReleaseNotes();
   readDevicesShown();
@@ -396,6 +421,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   stripPage: null,
   initialized: false,
   cardsSnapshotLoaded: false,
+  cardsReadFailed: false,
   bootCardId: null,
   settingsSection: null,
   settingsItem: null,
@@ -460,23 +486,20 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       void get().resync();
     // The link came back, here or to the Mac this one controls: what the
     // window asked once is asked again, as a refused read is never retried.
-    if (
-      (thisMac.role === "home" &&
-        before?.role === "home" &&
-        (thisMac.linkBack ?? 0) > (before.linkBack ?? 0)) ||
-      (isView(thisMac) &&
-        thisMac.contact === "in-reach" &&
-        !(isView(before) && before.contact === "in-reach"))
-    ) {
+    // A view's return within the link's grace, or one the welcome replayed,
+    // keeps `contact` in reach and says itself only by `linkBack`, which
+    // linkCameBack counts too.
+    const linkBack = linkCameBack(before, thisMac);
+    if (linkBack) {
       readOnceAgain();
       set((s) => ({ linkReturns: s.linkReturns + 1 }));
     }
+    if (linkBack && get().cardsReadFailed)
+      void loadCards(get, set, () => ({ cardsSnapshotLoaded: true }));
   },
   resync: async () => {
     set({ cardsSnapshotLoaded: false });
-    const reads: Promise<unknown>[] = [
-      readCardsAgain(get, () => set({ cardsSnapshotLoaded: true })).catch(() => {}),
-    ];
+    const reads: Promise<unknown>[] = [loadCards(get, set, () => ({ cardsSnapshotLoaded: true }))];
     for (const cardId of Object.keys(get().threads))
       reads.push(
         window.infinitary.cards
@@ -540,10 +563,11 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     window.infinitary.events.on((event) => get().applyEvent(event));
     // Unanswered (a Mac this one controls is out of reach): the stage stays
     // as it is, and reads again when that Mac is back (resync).
-    void readCardsAgain(get, () =>
-      set({ cardsSnapshotLoaded: true, bootCardId: shownEntry(get())?.id ?? null }),
-    )
-      .then(() => (mainPage ? openNotifiedCard(get) : undefined))
+    void loadCards(get, set, () => ({
+      cardsSnapshotLoaded: true,
+      bootCardId: shownEntry(get())?.id ?? null,
+    }))
+      .then((read) => (read && mainPage ? openNotifiedCard(get) : undefined))
       .catch(() => {});
     // The crew orbit's roster at boot (a side channel, never shell state).
     void readBoard();

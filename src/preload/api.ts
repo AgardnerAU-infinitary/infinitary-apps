@@ -371,6 +371,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
             : leave
               ? invoke("inf:home-move:start", deviceId, leave)
               : invoke("inf:home-move:start", deviceId),
+        now: () => invoke("inf:home-move:now"),
         cancel: () => invoke("inf:home-move:cancel"),
         startHere: () => invoke("inf:home-move:start-here"),
         lookForSpace: (deviceId, line) => invoke("inf:home-move:look-for-space", deviceId, line),
@@ -624,6 +625,10 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:settings:runbooks:set", () =>
           invoke("inf:settings:runbooks:set", id, enabled),
         ),
+      removeRunbook: (id) =>
+        readableRequest("inf:settings:runbooks:remove", () =>
+          invoke("inf:settings:runbooks:remove", id),
+        ),
       getPersonalResources: () => invoke("inf:settings:personal-resources:get"),
       setPersonalResources: (enabled) =>
         readableRequest("inf:settings:personal-resources:set", () =>
@@ -724,6 +729,10 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:decisions:key:remove", () => invoke("inf:decisions:key:remove", id)),
       setDecisionUse: (request) =>
         readableRequest("inf:decisions:use:set", () => invoke("inf:decisions:use:set", request)),
+      liveVoice: () => invoke("inf:settings:live-voice"),
+      setLiveVoice: (sent) => invoke("inf:settings:live-voice:set", sent),
+      setLiveVoiceKey: (key) => invoke("inf:live-voice:key:set", key),
+      removeLiveVoiceKey: () => invoke("inf:live-voice:key:remove"),
     },
     update: {
       status: () => invoke("inf:update:status"),
@@ -807,6 +816,11 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       // The window's clips are never backed by shared memory, which IPC cannot carry.
       transcribe: (audio) => invoke("inf:voice:transcribe", audio as Float32Array<ArrayBuffer>),
       onProgress: (listener) => subscribe("inf:voice:progress", listener),
+      callStart: (input) => invoke("inf:call:start", input),
+      callAudio: (callId, pcm) => invoke("inf:call:audio", callId, pcm),
+      callCard: (callId, cardId) => invoke("inf:call:card", callId, cardId),
+      callEnd: (callId) => invoke("inf:call:end", callId),
+      onCall: (listener) => subscribe("inf:call:live", listener),
     },
     auth: {
       providers: () => invoke("inf:auth:providers"),

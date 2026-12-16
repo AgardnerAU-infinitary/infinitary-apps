@@ -8,6 +8,7 @@ import {
 } from "../../src/core/axi/appToolCommands.ts";
 import { appCommandForTool, appToolCommandSpec } from "../../src/core/axi/appToolRegistry.ts";
 import { parseAxiArguments } from "../../src/core/axi/cli.ts";
+import type { FileWords } from "./shellFiles.ts";
 
 /**
  * A task command line as an evaluation reads and writes it (docs/account-evaluation.md, "Tools or
@@ -20,29 +21,113 @@ export class NotPlainCommand extends Error {}
 
 const META = new Set(["|", "&", ";", "<", ">", "(", ")", "`"]);
 
+/** How a command follows the one before it on a line: always (`;`) or only when it succeeded (`&&`). */
+export type Joiner = ";" | "&&";
+
+/** One command of a line; `files` is there when the line gave it a here-document or a redirection. */
+export type PlainCommand = { words: string[]; after?: Joiner; files?: FileWords };
+
 /**
- * The words of one plain command line: single quotes keep everything, double quotes keep all but
- * `\"`, `\\`, `\$` and `` \` ``, a backslash outside quotes escapes the next character, and
- * `"$(cat <<'EOF' ... EOF)"` (the form crewmates write long text in) is the heredoc's body without
- * its last newline, as the shell's command substitution gives it. Anything else a shell would
- * expand or redirect - pipes, `;`, `&&`, redirections, variables, other substitutions - throws
+ * The plain commands of a line joined by `;` or `&&`, in order, each with its words and how it
+ * follows the one before (the first has none). Words split as {@link shellWords} splits them; a
+ * trailing `;` ends the line as a shell lets it. Anything else a shell would expand, redirect or
+ * run another way - pipes, `||`, `&`, redirections, variables, other substitutions, a line break
+ * that starts a command with no `;` or `&&` before it, an empty command - throws
  * {@link NotPlainCommand}.
+ *
+ * With `files`, as the stand-in shell reads a line, a command may also take a here-document with a
+ * quoted tag, send its output to a file (`>`, `>>`) and drop its errors (`2>/dev/null`), each kept
+ * on the command's `files`, and a line break ends a command as `;` does.
  */
-export function shellWords(line: string): string[] {
-  const words: string[] = [];
+export function shellCommands(line: string, { files = false } = {}): PlainCommand[] {
+  const commands: PlainCommand[] = [];
+  let words: string[] = [];
+  let given: FileWords | undefined;
+  // The redirection whose target is the next word, and the here-documents whose bodies start at the
+  // next line, in order, each with the command's files it goes to.
+  let target: ">" | ">>" | "2>" | undefined;
+  let bodies: { tag: string; into: FileWords }[] = [];
   let word: string | undefined;
+  let joiner: Joiner | undefined;
   let i = 0;
   const add = (text: string) => {
     word = (word ?? "") + text;
   };
+  const endWord = () => {
+    if (word !== undefined) {
+      if (target === undefined) words.push(word);
+      else if (target !== "2>") given!.output = { path: word, append: target === ">>" };
+      else if (word !== "/dev/null") throw new NotPlainCommand("a shell operator or expansion");
+      target = undefined;
+    }
+    word = undefined;
+  };
+  const close = () => {
+    commands.push({ words, ...(joiner ? { after: joiner } : {}), ...(given ? { files: given } : {}) });
+    words = [];
+    given = undefined;
+  };
+  const endCommand = (next: Joiner) => {
+    endWord();
+    if (target) throw new NotPlainCommand("a redirection to nothing");
+    if (words.length === 0) throw new NotPlainCommand("an empty command");
+    close();
+    joiner = next;
+  };
   while (i < line.length) {
     const ch = line[i]!;
+    if (files && ch === "\n") {
+      endWord();
+      i++;
+      for (const { tag, into } of bodies) {
+        const end = new RegExp(`^${tag}$`, "gm");
+        end.lastIndex = i;
+        const found = end.exec(line);
+        if (!found) throw new NotPlainCommand("an unterminated heredoc");
+        into.input = line.slice(i, found.index);
+        i = Math.min(found.index + tag.length + 1, line.length);
+      }
+      bodies = [];
+      if (words.length > 0) endCommand(";");
+      continue;
+    }
+    if (files && ch === ">") {
+      // A lone 1 or 2 right before it is the stream it redirects, never a word.
+      const stream = word === "1" || word === "2" ? word : undefined;
+      if (stream) word = undefined;
+      endWord();
+      const append = line[i + 1] === ">";
+      i += append ? 2 : 1;
+      if (target || given?.output || "&|".includes(line[i] ?? " ") || (stream === "2" && append))
+        throw new NotPlainCommand("a shell operator or expansion");
+      target = stream === "2" ? "2>" : append ? ">>" : ">";
+      given ??= {};
+      continue;
+    }
+    if (files && ch === "<") {
+      const head = /^<<\s*(['"])([A-Za-z_][A-Za-z0-9_]*)\1/.exec(line.slice(i));
+      if (!head) throw new NotPlainCommand("a heredoc whose tag is not quoted");
+      endWord();
+      given ??= {};
+      bodies.push({ tag: head[2]!, into: given });
+      i += head[0].length;
+      continue;
+    }
     if (ch === " " || ch === "\t" || ch === "\n") {
       if (ch === "\n" && (word !== undefined || words.length > 0) && line.slice(i + 1).trim())
         throw new NotPlainCommand("more than one command");
-      if (word !== undefined) words.push(word);
-      word = undefined;
+      endWord();
       i++;
+      continue;
+    }
+    if (ch === ";" && line[i + 1] !== ";") {
+      endCommand(";");
+      i++;
+      continue;
+    }
+    if (ch === "&" && line[i + 1] === "&") {
+      endCommand("&&");
+      i += 2;
       continue;
     }
     if (ch === "'") {
@@ -91,8 +176,26 @@ export function shellWords(line: string): string[] {
     add(ch);
     i++;
   }
-  if (word !== undefined) words.push(word);
-  return words;
+  endWord();
+  if (bodies.length) throw new NotPlainCommand("an unterminated heredoc");
+  if (target || (given && words.length === 0)) throw new NotPlainCommand("a redirection to nothing");
+  if (words.length > 0) close();
+  else if (joiner === "&&") throw new NotPlainCommand("a line that ends in &&");
+  return commands;
+}
+
+/**
+ * The words of one plain command line: single quotes keep everything, double quotes keep all but
+ * `\"`, `\\`, `\$` and `` \` ``, a backslash outside quotes escapes the next character, and
+ * `"$(cat <<'EOF' ... EOF)"` (the form crewmates write long text in) is the heredoc's body without
+ * its last newline, as the shell's command substitution gives it. Anything else a shell would
+ * expand or redirect - pipes, `;`, `&&`, redirections, variables, other substitutions - throws
+ * {@link NotPlainCommand}.
+ */
+export function shellWords(line: string): string[] {
+  const commands = shellCommands(line);
+  if (commands.length > 1 || commands[0]?.after) throw new NotPlainCommand("more than one command");
+  return commands[0]?.words ?? [];
 }
 
 /**

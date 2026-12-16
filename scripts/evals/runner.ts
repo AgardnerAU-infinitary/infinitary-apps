@@ -42,7 +42,7 @@ import {
   type EvalCall,
   type EvalRun,
 } from "./approvalHandoff.ts";
-import { reachedToolOf, shellCallOf } from "./commandShell.ts";
+import { type ReachedTool, reachedToolsOf, shellCallOf } from "./commandShell.ts";
 import { approvalHost, refuseOverlap } from "./host.ts";
 import {
   armMismatch,
@@ -965,7 +965,11 @@ export async function runEvaluation(
             const tools = host.spec.tools.map(
               (tool): BoundTool => ({
                 ...tool,
-                run: async (args) => {
+                run: async (sent) => {
+                  const args =
+                    sent && typeof sent === "object"
+                      ? (executeHost.files?.withCardBody(tool.name, sent as Record<string, unknown>) ?? sent)
+                      : sent;
                   let result: EvalCall["result"] = "success";
                   let text = "";
                   let images: ToolOutput["images"];
@@ -974,6 +978,10 @@ export async function runEvaluation(
                   // scored as (docs/account-evaluation.md, "Tools or commands").
                   let called = { name: tool.name as string, args: args as unknown };
                   let shell: ReturnType<typeof shellCallOf>;
+                  // Each tool a stand-in line reached, in order, with its own result: a line may
+                  // run several task commands.
+                  let reached: ReachedTool[] = [];
+                  let reachedResults: EvalCall["result"][] = [];
                   let appRefused = false;
                   // The app's tools refuse a call by throwing, as the card tool refuses a card
                   // (`CardRefusedError`), and each runtime hands the message back to the model as an
@@ -1020,21 +1028,25 @@ export async function runEvaluation(
                         return true;
                       });
                       shell = shellCallOf(answer);
-                      const reached = reachedToolOf(answer);
-                      if (reached) called = { name: reached.tool, args: reached.params };
-                      appRefused = reached?.refusal !== undefined;
+                      reached = reachedToolsOf(answer);
+                      if (reached.length === 1) called = { name: reached[0]!.tool, args: reached[0]!.params };
+                      appRefused = reached.some((call) => call.refusal !== undefined);
                       // The throwaway host verifies typed effects, never parses refusal prose.
                       if (!shell)
                         result = answer ? executeHost.effect(tool.name, args, answer) : "refused";
                       // A command whose tool refused answers in the shell, exit 1, as the
                       // app's refusal of a tool call is answered: the case goes on.
-                      else if (reached)
-                        result = reached.output
-                          ? executeHost.effect(reached.tool, reached.params, reached.output)
-                          : "refused";
-                      // A help read or a home view only reads; a line the bridge refused before
-                      // reaching any tool is answered in the shell with the bridge's own help.
-                      else result = shell.kind === "help" || shell.kind === "home" ? "success" : "invalid";
+                      else if (reached.length) {
+                        for (const call of reached)
+                          reachedResults.push(
+                            call.output ? executeHost.effect(call.tool, call.params, call.output) : "refused",
+                          );
+                        result = reachedResults.find((each) => each !== "success") ?? "success";
+                      }
+                      // A help read or a home view only reads, and a file command keeps a file; a
+                      // line the bridge refused before reaching any tool is answered in the shell
+                      // with the bridge's own help.
+                      else result = ["help", "home", "file"].includes(shell.kind) ? "success" : "invalid";
                     }
                   } catch {
                     result = "failed";
@@ -1042,13 +1054,23 @@ export async function runEvaluation(
                     refusedByApp = false;
                   }
                   // A stand-in call that reached no tool is no app call: only its result is kept.
-                  if (!shell || shell.kind === "call")
+                  // A line's tools are each an app call; one whose result the failure above cut
+                  // short is recorded as failed.
+                  if (!shell)
                     calls.push({
                       name: called.name,
                       args: executeHost.normalize(called.args) as Record<string, unknown>,
                       result,
                       request: requestCount,
                     });
+                  else
+                    for (const [i, call] of reached.entries())
+                      calls.push({
+                        name: call.tool,
+                        args: executeHost.normalize(call.params) as Record<string, unknown>,
+                        result: result === "failed" ? "failed" : (reachedResults[i] ?? "failed"),
+                        request: requestCount,
+                      });
                   results.push({
                     name: called.name,
                     text: hostText ?? text,
@@ -1076,6 +1098,13 @@ export async function runEvaluation(
             );
             session = await watcher.factory(connect.factory).open({
               ...host.spec,
+              // Claude's client keeps its own scratch, which it never removes, in
+              // /tmp/claude-<uid> unless its session names a folder. A host that names none gets
+              // the case's folder, which goes with the case; it is named on the spec, since a
+              // spec's folder replaces the environment's.
+              ...(role.backend === "claude" && host.spec.scratch === undefined
+                ? { scratch: join(dir, "claude-code-tmp") }
+                : {}),
               binding: connect.binding,
               model: {
                 provider: options.roles[test.role].provider,
@@ -1427,10 +1456,7 @@ async function productionFactory(
     throw new Error("Account no longer matches the approved run sheet");
   if (role.backend === "claude") {
     if (folder === undefined) throw new Error("A Claude role opens only in its account's folder");
-    // The client keeps its own scratch, which it never removes, in /tmp/claude-<uid> unless
-    // CLAUDE_CODE_TMPDIR names a folder; this one goes with the case's folder.
-    const clientTmp = join(dir, "claude-code-tmp");
-    return claudeConnection(role, folder, clock, () => ({ ...env(), CLAUDE_CODE_TMPDIR: clientTmp }));
+    return claudeConnection(role, folder, clock, env);
   }
   if (role.backend === "antigravity") {
     const binding = vault.binding(role.accountId);

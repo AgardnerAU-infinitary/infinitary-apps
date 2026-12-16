@@ -1,4 +1,5 @@
 import { customHomeDefinition } from "@shared/customApiFile";
+import { said, saidLine } from "@shared/i18n/said";
 import { remoteAllowed } from "@shared/remoteAccess";
 import { askedFromAView, askingViewHas } from "./askedFromAView";
 import type { CoreServices } from "./coreServices";
@@ -6,8 +7,15 @@ import { ownComputerName } from "./devices/computerName";
 import { type CoreDispatch, createCoreDispatcher } from "./dispatcher";
 import { CoreEventBus } from "./events";
 import { unstepped } from "./freeze/passSteps";
+import { repairHandedOver } from "./homeMove/handOverRepair";
+import {
+  JoinHeldError,
+  type JoinWorkOptions,
+  joinedToTell,
+  joinWorkHere,
+} from "./homeMove/joinHere";
 import type { HomeHandOver } from "./homeMove/outgoing";
-import { movePending } from "./homeMove/outgoing";
+import { movePending } from "./homeMove/pendingMove";
 import { askSignInsAgainAt, homeMoveStaging, outgoingHomeMove } from "./homeMove/wiring";
 import type { HostCapabilities } from "./host";
 import { OwnWindow } from "./ownWindow";
@@ -74,6 +82,12 @@ export type CoreOptions = {
    * one already stopping throws, so the core starts nothing.
    */
   accepted?: () => void;
+  /**
+   * This computer's own work service a move put beside the first mate
+   * (docs/devices.md, "Work a move left beside the first mate"): stopped and
+   * taken over before the record opens. Absent, nothing is looked for.
+   */
+  joinWork?: Pick<JoinWorkOptions, "version" | "service" | "log">;
 };
 
 export async function startCore(given: HostCapabilities, options: CoreOptions = {}): Promise<Core> {
@@ -132,6 +146,14 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   // keeps its first mate stopped and asks again (docs/devices.md, "The stop").
   const paused =
     options.onHomeMoved !== undefined && movePending(homeMoveStaging(host.app.userDataDir));
+  // Before the record opens, so nothing reads it while the work joins it; a
+  // home stopped for its own move joins nothing until it starts here again.
+  if (
+    options.joinWork &&
+    !paused &&
+    (await joinWorkHere({ ...options.joinWork, homeData: host.app.userDataDir })) === "held"
+  )
+    throw new JoinHeldError();
   const services = await createServices(host, events.emit, {
     ...(options.policy ? { policy: options.policy } : {}),
     ...(options.computerLanguage ? { computerLanguage: options.computerLanguage } : {}),
@@ -182,6 +204,12 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   followCopies();
   if (paused) await homeMove?.resume();
   else askSignInsAgainAt(services, (sink) => events.subscribe(sink));
+  // Said once, on the start that joined this computer's work, or the next.
+  const joined = joinedToTell(host.app.userDataDir);
+  if (joined) {
+    services.broadcastEvent({ type: "firstmate_note", ...saidLine(said("devicesWorkJoined")) });
+    joined.told();
+  }
   // The connection file (docs/custom-api.md, "Connection file").
   const customApiFile = followCustomApiFile(services.settings, services.vault, () => {
     services.slots.reconcile();
@@ -245,6 +273,12 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   // Each project's folder is read once against where the project lives, in
   // the background, so the window opens as fast as before (INF-572).
   if (!paused) void services.supervisor.inPlaceWork.checkFoldersAtStart();
+  // What a hand-over of this computer's work left out of a project's folder is
+  // brought in once, in the background, so git's cleanup there finishes.
+  if (!paused)
+    void repairHandedOver(host.app.userDataDir, (line) => console.warn(`[devices] ${line}`)).catch(
+      () => {},
+    );
   // Build any new or changed optional query indexes after the core starts
   // running so first starts after updates never stall database open (INF-9443, INF-9464).
   const cancelDeferredIndexes = paused
