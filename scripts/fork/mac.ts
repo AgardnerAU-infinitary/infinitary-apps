@@ -118,7 +118,7 @@ export function listScratchKeychain(read: () => Listing, set: (command: string) 
     set(`list-keychains -d user -s ${q(keychain)}`);
     const after = read();
     const kept = (after.stdout ?? "").split("\n").map((l) => l.trim().replace(/^"|"$/g, "")).filter(Boolean);
-    if (after.status !== 0 || kept.length !== 1 || real(kept[0]) !== real(keychain))
+    if (after.status !== 0 || kept.length !== 1 || real(kept[0] ?? "") !== real(keychain))
       throw new Error("the scratch keychain was not stored on the guest's keychain search list");
   }
 }
