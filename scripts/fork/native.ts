@@ -80,6 +80,11 @@ const flags = (argv: string[]): Map<string, string[]> => {
   return map;
 };
 
+/** The releases a build request names; a selection of no release built nothing, which must not read as a finished build. */
+export function selectReleases(official: boolean, only: string | undefined) {
+  return (official ? OFFICIAL_RELEASES : RELEASES).filter((r) => !only || String(r.id) === only);
+}
+
 /** Flips the last byte of a disposable copy in place, so a package of any size is never read whole. */
 export function flipLastByte(file: string): void {
   // A copy that kept a link (cpSync preserves them) would let the write reach a file outside the run's own folder.
@@ -985,8 +990,7 @@ async function main(argv: string[]): Promise<number> {
     const approved = JSON.parse(readFileSync(join(work, "approved.json"), "utf8")) as ApprovedPair[];
     const only = f.get("release")?.[0];
     const official = f.get("official")?.[0] === "true";
-    const chosen = (official ? OFFICIAL_RELEASES : RELEASES).filter((r) => !only || String(r.id) === only);
-    // A selection that names no release of this mode built nothing, which must not read as a finished build.
+    const chosen = selectReleases(official, only);
     if (!chosen.length) {
       console.error(`no ${official ? "official-origin" : "fork"} release has the id ${only}`);
       return 2;

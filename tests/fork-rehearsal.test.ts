@@ -589,10 +589,12 @@ describe("a release record the fork rejects", () => {
     const upstreamOnly = scratchDir("fork-rehearsal-upstream-");
     execFileSync("git", ["init", "-q"], { cwd: upstreamOnly });
     execFileSync("git", ["fetch", "-q", repo, upstream], { cwd: upstreamOnly });
-    expect(codes(check(two.signed, { previous: one.signed, repos: { [sourceOne]: upstreamOnly } }))).toContain(
-      "previous-unverified",
-    );
-    expect(codes(check(two.signed, { previous: one.signed, repos: { [sourceOne]: repo } }))).toEqual([]);
+    expect(
+      codes(check(two.signed, { previous: one.signed, repos: { [sourceOne]: upstreamOnly } })),
+    ).toContain("previous-unverified");
+    expect(
+      codes(check(two.signed, { previous: one.signed, repos: { [sourceOne]: repo } })),
+    ).toEqual([]);
   });
 
   it("rejects a package that is changed in size or content, missing, wrongly named or has another published line", () => {

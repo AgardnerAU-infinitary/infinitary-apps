@@ -789,7 +789,10 @@ describe("a candidate's inputs", () => {
 
   it("names the patch and its owner when an upstreamed patch's range is no patch", () => {
     const w = world();
-    const diverged = { ...patch("d", w.b.head as string, w.a.head as string), status: "upstreamed" as const };
+    const diverged = {
+      ...patch("d", w.b.head as string, w.a.head as string),
+      status: "upstreamed" as const,
+    };
     const r = buildCandidate({
       repo,
       upstreamMain: "main",
@@ -798,7 +801,10 @@ describe("a candidate's inputs", () => {
       name: "fleet/diverged-upstreamed",
       env: ENV,
     });
-    expect(r).toMatchObject({ ok: false, blocked: { patch: "d", owner: diverged.owner, reason: "residual-incomplete" } });
+    expect(r).toMatchObject({
+      ok: false,
+      blocked: { patch: "d", owner: diverged.owner, reason: "residual-incomplete" },
+    });
   });
 
   it("refuses a candidate whose range holds no commits", () => {

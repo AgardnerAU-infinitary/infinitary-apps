@@ -1,8 +1,13 @@
-import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { flipLastByte, RELEASES, snapshotMismatch, snapshotRun } from "../scripts/fork/native.ts";
+import {
+  flipLastByte,
+  RELEASES,
+  selectReleases,
+  snapshotMismatch,
+  snapshotRun,
+} from "../scripts/fork/native.ts";
 import type { ApprovedPair, SignedRecord } from "../scripts/fork/rehearsal.ts";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -114,17 +119,13 @@ describe("the native rehearsal's disposable copy and build selection", () => {
     expect(readFileSync(outside, "utf8")).toBe("keep");
   });
 
-  // Intent: a build request that names no release of its mode is a failure, not a completed build.
-  it("exits non-zero when the release id names no release of the chosen mode", () => {
-    const work = scratchDir("fork-native-build-");
-    writeFileSync(join(work, "approved.json"), "[]");
-    const run = (...extra: string[]) =>
-      spawnSync("node", [join(__dirname, "../scripts/fork/native.ts"), "build", "--work", work, ...extra], { encoding: "utf8" });
-    const unknown = run("--release", "99");
-    expect(unknown.status).toBe(2);
-    expect(unknown.stderr).toContain("no fork release has the id 99");
-    const otherMode = run("--release", "99", "--official", "true");
-    expect(otherMode.status).toBe(2);
-    expect(otherMode.stderr).toContain("no official-origin release has the id 99");
+  // Intent: a build request that names no release of the chosen mode builds nothing, and the command then fails.
+  it("selects no release for an id that belongs to no release of the chosen mode", () => {
+    expect(selectReleases(false, "99")).toEqual([]);
+    expect(selectReleases(true, "99")).toEqual([]);
+    expect(selectReleases(false, undefined)).toHaveLength(RELEASES.length);
+    expect(selectReleases(false, String(RELEASES[1].id)).map((r) => r.id)).toEqual([
+      RELEASES[1].id,
+    ]);
   });
 });

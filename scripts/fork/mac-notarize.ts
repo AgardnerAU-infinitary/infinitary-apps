@@ -51,7 +51,9 @@ if (resume) writeFileSync(working, snapshot, { mode: 0o600 });
 // children do not inherit it, so each launch below passes it on and an orphaned Apple operation keeps the lease until it ends.
 const leaseFd = leased ? 3 : -1;
 const withLease = <T>(streams: T[]): (T | number)[] => (leaseFd >= 0 ? [...streams, leaseFd] : streams);
-const submitter = notarizationRunner(env, ((command, args, options) => spawn(command, args, { ...options, stdio: withLease(["ignore", "pipe", "pipe"]) as never })) as Parameters<typeof notarizationRunner>[1]);
+const startWithLease = (command: string, args: string[], options: object) =>
+  spawn(command, args, { ...options, stdio: withLease(["ignore", "pipe", "pipe"]) as never }) as never;
+const submitter = notarizationRunner(env, startWithLease);
 const guarded = (command: string, args: string[], onStdout?: (chunk: string) => void) => {
   if (args[0] === "notarytool" && args[1] === "submit") {
     if (resume) throw new Error("a resume never submits; the submission is the one the journal holds");

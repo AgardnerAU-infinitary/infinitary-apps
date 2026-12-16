@@ -459,7 +459,15 @@ describe("the fork's Mac build", () => {
       const lease = openSync(join(dir, "lease"), "w");
       const r = spawnSync(
         "node",
-        [join(real, "scripts/fork/mac-notarize.ts"), source, zip, dir, join(dir, "j.json"), xcrun, "--lease-fd=3"],
+        [
+          join(real, "scripts/fork/mac-notarize.ts"),
+          source,
+          zip,
+          dir,
+          join(dir, "j.json"),
+          xcrun,
+          "--lease-fd=3",
+        ],
         {
           encoding: "utf8",
           stdio: ["pipe", "pipe", "pipe", lease],
@@ -611,12 +619,18 @@ if (input) writeFileSync(${JSON.stringify(got)}, JSON.stringify({ args: process.
         });
       // mac.ts keeps the last value of a repeated flag, so a forwarded flag may not name one the launcher owns.
       for (const owned of ["--tool-head", "--guest-token", "--resume", "--secrets-stdin"]) {
-        const dup = spawnSync("node", [launcher, ...lead, "vm1", tool, head, owned, "b".repeat(40), "--out", "/o"], {
-          encoding: "utf8",
-          env: { ...guestEnv, ...secrets },
-        });
+        const dup = spawnSync(
+          "node",
+          [launcher, ...lead, "vm1", tool, head, owned, "b".repeat(40), "--out", "/o"],
+          {
+            encoding: "utf8",
+            env: { ...guestEnv, ...secrets },
+          },
+        );
         expect(dup.status, owned).toBe(1);
-        expect(dup.stderr, owned).toContain(`${owned} is set by the launcher and cannot be forwarded; no secret was sent`);
+        expect(dup.stderr, owned).toContain(
+          `${owned} is set by the launcher and cannot be forwarded; no secret was sent`,
+        );
         expect(existsSync(got), owned).toBe(false);
       }
       const ok = launch({});
