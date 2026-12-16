@@ -1405,6 +1405,31 @@ process.stdin.resume();
     expect(unknown).toBe(
       'the scratch keychain step "unlock-keychain" failed (status 1): unrecognised output, discarded',
     );
+    for (const [said, cause] of [
+      [
+        "security: The specified keychain is not a valid keychain file.",
+        "the keychain file is not valid",
+      ],
+      [
+        "security: A keychain with the same name already exists.",
+        "a keychain with that name already exists",
+      ],
+      [
+        "SecKeychainItemImport: The specified item already exists in the keychain.",
+        "the item is already in the keychain",
+      ],
+      [
+        "SecKeychainItemImport: Unable to decode the provided data.",
+        "the file could not be decoded",
+      ],
+    ] as const)
+      expect(securityFailure("import /tmp/x -k k", 1, said)).toBe(
+        `the scratch keychain step "import" failed (status 1): ${cause}`,
+      );
+    // Generic fragments are not diagnostics: an open failure is not reported as a missing file or a decode error.
+    expect(securityFailure("import /tmp/x -k k", 1, "security: cannot open the file")).toContain(
+      "unrecognised output",
+    );
     // A cause word that appears only inside an echoed command line is not evidence of that cause.
     expect(
       securityFailure(

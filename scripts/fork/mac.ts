@@ -97,12 +97,15 @@ export function requireGuest(
 }
 type Listing = { status: number | null; stdout?: string };
 
+// Each pattern is a diagnostic the Security framework prints; a generic fragment is not matched, so one cause is never named for another.
 const SECURITY_CAUSES: [RegExp, string][] = [
   [/MAC verification failed/i, "the PKCS12 integrity check failed (wrong password or damaged file)"],
-  [/already exists|duplicate/i, "the item is already in the keychain"],
-  [/unable to decode|not a valid|ASN\.?1|could not be (read|parsed)/i, "the file could not be decoded as PKCS12 or a certificate"],
-  [/denied|not permitted|user interaction/i, "keychain access was denied"],
-  [/no such file|cannot open|not found/i, "a file could not be opened or was not found"],
+  [/Unable to decode the provided data/i, "the file could not be decoded"],
+  [/specified keychain is not a valid keychain file/i, "the keychain file is not valid"],
+  [/keychain with the same name already exists/i, "a keychain with that name already exists"],
+  [/specified item already exists in the keychain/i, "the item is already in the keychain"],
+  [/User interaction is not allowed/i, "the keychain needed user interaction"],
+  [/No such file or directory/i, "a file does not exist"],
 ];
 
 /**
