@@ -657,9 +657,9 @@ type Admitted = {
 };
 
 /**
- * Everything after the archive is submitted: notarize, run the final gate, make the shipped archive and stage its feed. A resume has
- * only the approved source, the journal and the archive to go on, so from the notarizer on it runs in a fresh pinned clone, never
- * in the saved build copy `work`, which may be gone or changed; a new build runs in its own just-cloned copy.
+ * Everything after the archive is submitted: notarize, run the final gate, make the shipped archive and stage its feed. A resume
+ * is admitted on the output folder's saved request, journal and archive, and needs the approved source, but not the saved build copy
+ * `work`, which may be gone or changed: from the notarizer on it runs in a fresh pinned clone. A new build runs in its own copy.
  */
 export function finishRelease(o: {
   resuming: boolean; src: string; head: string; work: string; scratch: string; out: string; version: string; app: string; submit: string;
