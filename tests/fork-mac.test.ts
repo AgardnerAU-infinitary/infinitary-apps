@@ -1583,9 +1583,15 @@ process.stdin.resume();
       expect(existsSync(scratch)).toBe(false);
       expect(statSync(outside).mode & 0o777).toBe(0o500);
     } finally {
-      try {
-        chmodSync(outside, 0o700);
-      } catch {}
+      for (const dir of [
+        outside,
+        join(scratch, "home", "go", "pkg", "mod", "x@v1"),
+        join(scratch, "home", "go", "pkg", "mod", "x@v1", "sub"),
+      ]) {
+        try {
+          chmodSync(dir, 0o700);
+        } catch {}
+      }
       rmSync(home, { recursive: true, force: true });
     }
   });
