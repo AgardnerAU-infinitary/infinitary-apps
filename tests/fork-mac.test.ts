@@ -41,6 +41,7 @@ import {
   runAndRetire,
   securityFailure,
   securityProblem,
+  withModcacheRw,
 } from "../scripts/fork/mac.ts";
 import { prepareRecipient } from "../src/core/secrets/recipient.ts";
 
@@ -1537,5 +1538,10 @@ process.stdin.resume();
     } finally {
       rmSync(scratch, { recursive: true, force: true });
     }
+  });
+
+  it("asks Go for a writable module cache, so the scratch HOME can be removed after a build", () => {
+    expect(withModcacheRw(undefined)).toBe("-modcacherw");
+    expect(withModcacheRw("-mod=vendor -modcacherw")).toBe("-mod=vendor -modcacherw");
   });
 });

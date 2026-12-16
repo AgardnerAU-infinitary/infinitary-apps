@@ -60,9 +60,16 @@ const readSecrets = (names: readonly (typeof SECRET_NAMES)[number][], resume: bo
   }
   return values;
 };
+/** Go makes its module cache read-only, which rmSync cannot remove; the cache lives under the scratch HOME that cleanup deletes. */
+export function withModcacheRw(flags: string | undefined): string {
+  return [...(flags ?? "").split(/\s+/).filter(Boolean).filter((f) => f !== "-modcacherw"), "-modcacherw"].join(" ");
+}
 const cleanEnv = (extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv => {
   const env = { ...process.env };
-  if (scratchHome) env.HOME = scratchHome;
+  if (scratchHome) {
+    env.HOME = scratchHome;
+    env.GOFLAGS = withModcacheRw(env.GOFLAGS);
+  }
   // Signing and notary variables of every kind stay out: the injected ones and any override the shell already carries.
   for (const name of Object.keys(env)) if ((SECRET_NAMES as readonly string[]).includes(name) || /^(CSC_|APPLE_|FORK_|NOTARY|MAC_DEVELOPER_ID)/.test(name)) delete env[name];
   return { ...env, ...extra };
