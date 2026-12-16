@@ -82,6 +82,10 @@ export function fakeBridge(answers: Answers = {}): FakeBridge {
       // "A yes on this computer"); a computer that runs no work for another keeps none.
       if (channel === "inf:local-yes:work-get" && !table.has(channel))
         return { state: null, failed: false };
+      // Every main window says its page follows the Settings window and reads whether that window
+      // is open (docs/settings-window.md); a test that opens no Settings window leaves it closed.
+      if (channel === "inf:settings-window:listening" && !table.has(channel)) return { ok: true };
+      if (channel === "inf:settings-window:state" && !table.has(channel)) return { open: false };
       if (!table.has(channel)) {
         unanswered.push(channel);
         throw new Error(`The browser test gave no answer for ${channel}`);

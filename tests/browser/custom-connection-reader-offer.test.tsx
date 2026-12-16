@@ -128,6 +128,11 @@ test("a crewmate's card opens a custom connection's Edit dialog filled in, and o
     providers: [],
   });
   bridge.answer("inf:quota:opened", null);
+  // A host whose Settings window will not open leaves the card's press where it was before the
+  // window existed: the sheet fills in this window, which is what this test follows.
+  bridge.answer("inf:settings-window:open", () => {
+    throw new Error("The Settings window did not open.");
+  });
   bridge.answer("inf:cards:act", {
     effect: {
       kind: "open",

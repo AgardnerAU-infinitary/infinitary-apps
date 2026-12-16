@@ -106,6 +106,11 @@ test("a crewmate's card opens the account's reader sheet filled in, and only Run
   bridge.answer("inf:accounts:list", [ACCESS]);
   bridge.answer("inf:quota:snapshot", NOT_MEASURED);
   bridge.answer("inf:quota:opened", null);
+  // A host whose Settings window will not open leaves the card's press where it was before the
+  // window existed: the sheet fills in this window, which is what this test follows.
+  bridge.answer("inf:settings-window:open", () => {
+    throw new Error("The Settings window did not open.");
+  });
   bridge.answer("inf:cards:act", {
     effect: {
       kind: "open",
