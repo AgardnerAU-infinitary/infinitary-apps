@@ -97,6 +97,26 @@ export function requireGuest(
 }
 type Listing = { status: number | null; stdout?: string };
 
+/**
+ * Puts the scratch keychain on the guest's user search list, which codesign needs to find its identity. The list is read again here,
+ * right before it is replaced, because dependency installation and the imports ran since the admission check: a failed read or any
+ * entry that is not the scratch keychain refuses without rewriting the list, and an already-listed scratch keychain is left alone.
+ */
+export function listScratchKeychain(read: () => Listing, set: (command: string) => void, keychain: string): void {
+  const list = read();
+  const real = (path: string): string => {
+    try {
+      return realpathSync(path);
+    } catch {
+      return path;
+    }
+  };
+  const entries = (list.stdout ?? "").split("\n").map((l) => l.trim().replace(/^"|"$/g, "")).filter(Boolean);
+  if (list.status !== 0 || entries.some((e) => real(e) !== real(keychain)))
+    throw new Error("the guest's keychain search list changed or could not be read; the scratch keychain was not listed");
+  if (entries.length === 0) set(`list-keychains -d user -s ${q(keychain)}`);
+}
+
 // The tool's whole duplicate line, with the status 1 it uses for a completed failed import; a near match or another status is a failure.
 const DUPLICATE_LINE = /^(?:security: )?SecKeychainItemImport: The specified item already exists in the keychain\.\r?$/m;
 const ALREADY_IN_KEYCHAIN = "the item is already in the keychain";
@@ -592,8 +612,8 @@ async function buildLocked(a: Admitted): Promise<void> {
       appendFileSync(logFile, `find-identity: ${found.stdout.replace(/[0-9A-F]{40}/g, "<sha1>")}\n`);
       if (!found.stdout.includes(IDENTITY)) throw new Error("the scratch keychain does not hold the fork's Developer ID identity");
       // codesign finds an identity only through the user search list, even with --keychain (seen on the guest's macOS: "no identity
-      // found" until the keychain is listed). The list was verified empty above, and delete-keychain in cleanup removes this entry.
-      security(`list-keychains -d user -s ${q(keychain)}`);
+      // found" until the keychain is listed). delete-keychain in cleanup removes this entry.
+      listScratchKeychain(() => spawnSync("/usr/bin/security", ["list-keychains", "-d", "user"], { encoding: "utf8", env: cleanEnv() }), security, keychain);
       const probe = join(scratch, "probe");
       copyFileSync("/usr/bin/true", probe);
       run("/usr/bin/codesign", ["--force", "--sign", IDENTITY, "--keychain", keychain, "--timestamp", "--options", "runtime", probe], scratch, cleanEnv());

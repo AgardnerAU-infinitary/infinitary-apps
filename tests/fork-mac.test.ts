@@ -26,6 +26,7 @@ import {
   checkSource,
   checkTool,
   importCertificates,
+  listScratchKeychain,
   readJournal,
   reclaimKeychain,
   recordCompletion,
@@ -1491,5 +1492,27 @@ process.stdin.resume();
     expect(run("cer", 1)).toHaveLength(2);
     expect(() => run("p12", 1)).toThrow("already in the keychain");
     expect(() => run("cer", null)).toThrow("status null");
+  });
+
+  // INF-25: the list is replaced only when it holds nothing but the scratch keychain, checked right before the write.
+  it("lists the scratch keychain only when the guest list is still empty or already its own", () => {
+    const run = (status: number | null, stdout: string) => {
+      const sets: string[] = [];
+      listScratchKeychain(
+        () => ({ status, stdout }),
+        (c) => sets.push(c),
+        "/s/k.keychain-db",
+      );
+      return sets;
+    };
+    expect(run(0, "")).toEqual(['list-keychains -d user -s "/s/k.keychain-db"']);
+    expect(run(0, '    "/s/k.keychain-db"\n')).toEqual([]);
+    for (const [status, out] of [
+      [0, '    "/Users/admin/Library/Keychains/login.keychain-db"\n'],
+      [0, '    "/s/k.keychain-db"\n    "/other.keychain-db"\n'],
+      [1, ""],
+      [null, ""],
+    ] as const)
+      expect(() => run(status, out)).toThrow("changed or could not be read");
   });
 });
