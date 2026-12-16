@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "patches": [
+    {
+      "id": "fork-mac-developer-id-team",
+      "title": "Sign fork Mac releases with the fork's Developer ID team",
+      "owner": "INF-25",
+      "status": "candidate",
+      "upstreamLink": "https://github.com/infinitary-labs/infinitary-apps/pulls",
+      "dependencies": [],
+      "behaviourTest": {
+        "owns": "A Mac release names the fork's Developer ID team as its signer and the only team its code requirement accepts, and the hosted release refuses that team because it keeps no hosted signing material.",
+        "paths": [
+          "tests/release-contract.test.ts",
+          "tests/release-sign.test.ts",
+          "tests/release-workflows-resolve.test.ts",
+          "tests/release-workflows-installers.test.ts"
+        ]
+      },
+      "base": "0ed6210d7c1212c3fd4e55a6ff9d82990414d284",
+      "head": "8f59234b5f31c5cfde5520853d39801215cc4b28",
+      "note": "Fork-only: sets packaging/release-identity.json and electron-builder.yml's mac.identity to the issued certificate name ONE IDEA LATER PTY LTD (team K4WRNRMX5C), accepts only that team in acceptedTeamIds, and keeps the team out of hosted release signing (LOCAL_SIGNING_TEAMS), in the release resolver and in the hosted installer job, whose inline step runs before it restores credentials. Never offered upstream. Valid on this exact base only: a build on any other base stops as repair-stale.",
+      "repair": {
+        "upstreamSha": "0ed6210d7c1212c3fd4e55a6ff9d82990414d284",
+        "from": "0ed6210d7c1212c3fd4e55a6ff9d82990414d284",
+        "branch": "fleet/mac-fork-team-identity-on-0ed6210d"
+      }
+    }
+  ],
+  "releaseBuild": {
+    "note": "The Mac build's checkout: release 1's source plus the same files as the registered head, byte for byte (each blob equals the one at the registered head).",
+    "base": "28f334d06de829b0328082d76a3b75a0115624a1",
+    "head": "8b5fa4c15bc6d5580ba8e2f267fccae12435b5b6",
+    "registeredHead": "8f59234b5f31c5cfde5520853d39801215cc4b28",
+    "files": {
+      ".github/workflows/mac-installer.yml": "df84d39fa35e9f5505d40147edfc646e60241086",
+      "electron-builder.yml": "f762803e5df26ef9506629499fcc9c67df386bd9",
+      "packaging/release-identity.json": "232482578a775475d12c319c7632168b0c246499",
+      "scripts/release-signing-team.ts": "c5ffdb6b9e5441f0878eda32ac8a6d252d651b27",
+      "tests/release-contract.test.ts": "4445f4e7f8c2b8bb57954205facc3a971e57b2af",
+      "tests/release-workflows-installers.test.ts": "ee545ae6778c2fa449c71788dc4d0da4127bf748",
+      "tests/release-workflows-resolve.test.ts": "75ff44bed4603a4f9ed1f9fc91e17da96ecb0272"
+    }
+  }
+}

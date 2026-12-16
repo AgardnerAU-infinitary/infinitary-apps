@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -21,6 +20,7 @@ import {
   runBehaviour,
   verifyCandidate,
 } from "../scripts/fork/candidate.ts";
+import { scratchDir } from "./helpers/scratchDirs";
 
 // INA-124's approved plan, part 1 (the fork candidate): a candidate starts on an exact upstream commit,
 // replays an approved register, is rejected when it starts from the fork's stale default branch or names an
@@ -82,7 +82,7 @@ function world(): World {
 }
 
 beforeEach(() => {
-  repo = mkdtempSync(join(tmpdir(), "fork-candidate-test-"));
+  repo = scratchDir("fork-candidate-test-");
 });
 afterEach(() => rmSync(repo, { recursive: true, force: true }));
 
@@ -710,7 +710,7 @@ describe("handing a candidate on", () => {
 
 describe("reading vitest's report", () => {
   it("names the passed files relative to the checkout even when it is reached through a symbolic link", () => {
-    const real = mkdtempSync(join(tmpdir(), "fork-report-"));
+    const real = scratchDir("fork-report-");
     const link = `${real}-link`;
     try {
       mkdirSync(join(real, "tests"));
@@ -753,7 +753,7 @@ describe("reading vitest's report", () => {
 describe("reading the fetched tip", () => {
   it("returns the fetched SHA and leaves a shared ref another worktree set untouched", () => {
     const w = world();
-    const checkout = mkdtempSync(join(tmpdir(), "fork-fetch-"));
+    const checkout = scratchDir("fork-fetch-");
     const inCheckout = (...args: string[]) =>
       execFileSync("git", args, { cwd: checkout, encoding: "utf8" }).trim();
     try {
@@ -772,6 +772,21 @@ describe("reading the fetched tip", () => {
 });
 
 describe("a candidate's inputs", () => {
+  it("refuses a candidate whose base is not an ancestor of its head", () => {
+    const w = world();
+    // Two contribution branches off one base: b's head is no ancestor of a's, so `b..a` would replay a's whole side.
+    const diverged = patch("d", w.b.head as string, w.a.head as string);
+    const r = buildCandidate({
+      repo,
+      upstreamMain: "main",
+      register: { version: 1, patches: [diverged] },
+      upstream: w.upstream,
+      name: "fleet/diverged",
+      env: ENV,
+    });
+    expect(r).toMatchObject({ ok: false, blocked: { patch: "d", reason: "residual-incomplete" } });
+  });
+
   it("refuses a candidate whose range holds no commits", () => {
     const w = world();
     const empty = patch("e", w.upstream, w.upstream);
@@ -788,7 +803,7 @@ describe("a candidate's inputs", () => {
 
   it("runs retrieve-source from a checkout with no register", () => {
     const w = world();
-    const clean = mkdtempSync(join(tmpdir(), "fork-noreg-"));
+    const clean = scratchDir("fork-noreg-");
     try {
       execFileSync("git", ["init", "-q", clean], { stdio: "pipe" });
       const out = execFileSync(
@@ -961,7 +976,7 @@ describe("a candidate's inputs", () => {
 
   it("keeps no pin when the branch names another commit, and takes only a full branch ref", () => {
     const w = world();
-    const clean = mkdtempSync(join(tmpdir(), "fork-src-"));
+    const clean = scratchDir("fork-src-");
     try {
       execFileSync("git", ["init", "-q", clean], { stdio: "pipe" });
       const fetch = (ref: string) =>
@@ -991,7 +1006,7 @@ describe("a candidate's inputs", () => {
       env: ENV,
     });
     if (!r.ok) throw new Error("expected a candidate");
-    const clean = mkdtempSync(join(tmpdir(), "fork-src-"));
+    const clean = scratchDir("fork-src-");
     try {
       execFileSync("git", ["init", "-q", clean], { stdio: "pipe" });
       const fetch = (ref: string, approved: string) =>
@@ -1009,9 +1024,9 @@ describe("a clean checkout", () => {
   it("retrieves the pull head from upstream and the repair-only commit from the fork, from separate remotes", () => {
     const w = world();
     git("update-ref", "refs/pull/7/head", w.b.head as string);
-    const fork = mkdtempSync(join(tmpdir(), "fork-remote-"));
-    const clean = mkdtempSync(join(tmpdir(), "fork-clean-"));
-    const pullOnly = mkdtempSync(join(tmpdir(), "fork-pull-"));
+    const fork = scratchDir("fork-remote-");
+    const clean = scratchDir("fork-clean-");
+    const pullOnly = scratchDir("fork-pull-");
     try {
       execFileSync("git", ["clone", "-q", repo, fork], { stdio: "pipe" });
       const sh = (...args: string[]) =>
@@ -1064,8 +1079,8 @@ describe("a clean checkout", () => {
   // checkout gets it from the fork branch that holds it.
   it("retrieves the fork's own change from its fork branch, with no pull request upstream", () => {
     const w = world();
-    const fork = mkdtempSync(join(tmpdir(), "fork-remote-"));
-    const clean = mkdtempSync(join(tmpdir(), "fork-clean-"));
+    const fork = scratchDir("fork-remote-");
+    const clean = scratchDir("fork-clean-");
     try {
       execFileSync("git", ["clone", "-q", repo, fork], { stdio: "pipe" });
       const sh = (...args: string[]) =>
