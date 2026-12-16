@@ -113,7 +113,7 @@ A `not run` Fedora check is not a pass, so the run reads `attention`.
 
 ### The crewmate's instructions
 
-1. Run `node scripts/fork/nightly.ts run --state <folder>` and read `summary.json`.
+1. Run `node scripts/fork/nightly.ts run --state <folder>` directly, never through `infinitary-load-axi run`, since `tests/release-contract.test.ts`, one of the Mac patch's files, refuses to run inside a load-line hold; read `summary.json`.
 2. When `status` is `quiet`, end with no card.
 3. Otherwise raise one card that replaces last night's card (reuse its id, `fork-nightly-catch-up`).
    It opens with the new upstream tip and version, then lists each patch with its owner, whether it replayed cleanly, was rebuilt, conflicted or was adopted upstream, and its gate result, the Mac patch, the verify result and the Fedora check.

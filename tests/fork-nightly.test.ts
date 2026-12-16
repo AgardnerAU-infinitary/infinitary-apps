@@ -233,6 +233,16 @@ describe("a night after upstream moved", () => {
     expect(s.patches.find((p) => p.id === "a")?.gate.result).toBe("pass");
   });
 
+  it("names the Mac patch and its owner when its test files do not pass on the tip with it", async () => {
+    const w = world();
+    commit("u.txt", "u\n", "feat: upstream moved");
+    const s = await runNightly(
+      options(w, regOf(w.a), { passed: (all) => all.filter((p) => p !== "tests/mac.test.ts") }),
+    );
+    expect(s.status).toBe("attention");
+    expect(s.stopped).toMatchObject({ patch: "mac", owner: "owner-mac", reason: "gate-failed" });
+  });
+
   it("does not call the night passed while the Fedora package check did not run", async () => {
     const w = world();
     commit("u.txt", "u\n", "feat: upstream moved");

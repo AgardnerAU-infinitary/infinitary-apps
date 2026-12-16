@@ -457,7 +457,9 @@ async function run(opts: NightlyOptions, repo: string, state: string, env?: Node
   base.allPassed = verdict.ok && gated.every((o) => o.gate.result === "pass") && (!macPatch || base.mac.gate.result === "pass") && fedoraOk;
   base.status = base.allPassed ? "ready" : "attention";
   const failedPatch = gated.find((o) => o.gate.result === "fail");
-  if (failedPatch) base.stopped = { patch: failedPatch.id, owner: failedPatch.owner, reason: "gate-failed", files: [], detail: failedPatch.gate.detail };
+  if (!failedPatch && macPatch && base.mac.gate.result === "fail") {
+    base.stopped = { patch: macPatch.id, owner: macPatch.owner, reason: "gate-failed", files: [], detail: base.mac.gate.detail };
+  } else if (failedPatch) base.stopped = { patch: failedPatch.id, owner: failedPatch.owner, reason: "gate-failed", files: [], detail: failedPatch.gate.detail };
   else if (!verdict.ok) base.stopped = { patch: "candidate", owner: "", reason: "verify-failed", files: [], detail: verdict.failures.join("; ") };
   base.note = base.allPassed ? "every patch replayed and passed its gate" : "something did not pass; see the patches and the stop";
   return finish(base);
