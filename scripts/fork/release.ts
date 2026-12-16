@@ -14,7 +14,7 @@ import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NATIVE_TARGETS, buildRelease, writeEvidence } from "./native.ts";
-import { type ApprovedPair, BUILD_EVIDENCE_FILE, assertStageRequest, loadEndings, readRecord, targetName, trustedTree } from "./rehearsal.ts";
+import { type ApprovedPair, BUILD_EVIDENCE_FILE, assertStageRequest, loadEndings, readRecord, releasePair, targetName, trustedTree } from "./rehearsal.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REHEARSAL = join(HERE, "rehearsal.ts");
@@ -67,13 +67,10 @@ async function main(argv: string[]): Promise<number> {
     return 0;
   }
   // Every input is checked before a path is made from it or a container starts, by the rules staging itself applies.
-  const treeName = need("tree");
-  if (!/^s[12]$/.test(treeName)) throw new Error(`--tree is s1 or s2, not ${treeName}`);
-  const tree = join(work, "clean", treeName);
   const approved = JSON.parse(readFileSync(join(work, "approved.json"), "utf8")) as ApprovedPair[];
+  const { tree, pair } = releasePair(work, need("pair"), approved);
   const source = trustedTree(tree, approved);
-  const pair = approved.find((p) => p.source === source);
-  if (!pair) throw new Error(`${source} is not an approved source`);
+  if (source !== pair.source) throw new Error(`the checkout at ${source} is not the requested source ${pair.source}`);
   const version = need("version");
   const origin = need("origin");
   const releaseId = Number(need("release-id"));
@@ -111,7 +108,7 @@ async function main(argv: string[]): Promise<number> {
     console.log(version, done.status, (done.stdout + done.stderr).trim().slice(-400));
     return done.status ?? 1;
   }
-  console.error("usage: release.ts keygen --work <folder> --keys <folder> | build|evidence|stage --work <folder> --tree s1|s2 --version <v> --origin <url> --release-id <n> [--keys <folder> --out <folder> --evidence-sha256 <digest>]");
+  console.error("usage: release.ts keygen --work <folder> --keys <folder> | build|evidence|stage --work <folder> --pair <source>:<upstream> --version <v> --origin <url> --release-id <n> [--keys <folder> --out <folder> --evidence-sha256 <digest>]");
   return 2;
 }
 

@@ -280,6 +280,18 @@ export function trustedTree(tree: string, approved: ApprovedPair[]): string {
   return head;
 }
 
+/**
+ * The approved pair a release request names, and the clean checkout that holds its source: `<work>/clean/<source sha>`. The
+ * pair is read from the approved list by its exact two SHAs, so a checkout is never chosen by a name that stands for a release.
+ */
+export function releasePair(work: string, text: string, approved: ApprovedPair[]): { tree: string; pair: ApprovedPair } {
+  const [source, upstream, ...extra] = text.split(":");
+  if (extra.length || !SHA.test(source ?? "") || !SHA.test(upstream ?? "")) throw new Error(`--pair is <source>:<upstream> in full SHAs, not ${text}`);
+  const pair = approved.find((p) => p.source === source && p.upstream === upstream);
+  if (!pair) throw new Error(`${source} on ${upstream} is not an approved source and base`);
+  return { tree: join(work, "clean", pair.source), pair };
+}
+
 /** The package names the approved checkout's own release code gives; call only for a tree `trustedTree` passed. */
 export async function loadEndings(tree: string): Promise<Endings> {
   const mod = (await import(pathToFileURL(join(tree, "scripts/linux-recipes.ts")).href)) as {

@@ -27,19 +27,25 @@
       }
     }
   ],
-  "releaseBuild": {
-    "note": "The Mac build's checkout: release 1's source plus the same files as the registered head, byte for byte (each blob equals the one at the registered head).",
-    "base": "28f334d06de829b0328082d76a3b75a0115624a1",
-    "head": "8b5fa4c15bc6d5580ba8e2f267fccae12435b5b6",
-    "registeredHead": "8f59234b5f31c5cfde5520853d39801215cc4b28",
-    "files": {
-      ".github/workflows/mac-installer.yml": "df84d39fa35e9f5505d40147edfc646e60241086",
-      "electron-builder.yml": "f762803e5df26ef9506629499fcc9c67df386bd9",
-      "packaging/release-identity.json": "232482578a775475d12c319c7632168b0c246499",
-      "scripts/release-signing-team.ts": "c5ffdb6b9e5441f0878eda32ac8a6d252d651b27",
-      "tests/release-contract.test.ts": "4445f4e7f8c2b8bb57954205facc3a971e57b2af",
-      "tests/release-workflows-installers.test.ts": "ee545ae6778c2fa449c71788dc4d0da4127bf748",
-      "tests/release-workflows-resolve.test.ts": "75ff44bed4603a4f9ed1f9fc91e17da96ecb0272"
-    }
+  "releaseBuilds": {
+    "note": "One pin per Mac release: that release's source plus the same files as the registered head, byte for byte (each blob equals the one at the registered head). A build picks the pin whose head is its checkout's head; a source with no pin here is refused.",
+    "pins": [
+      {
+        "release": 1,
+        "registeredBranch": "fleet/mac-fork-team-identity-on-0ed6210d",
+        "base": "28f334d06de829b0328082d76a3b75a0115624a1",
+        "head": "8b5fa4c15bc6d5580ba8e2f267fccae12435b5b6",
+        "registeredHead": "8f59234b5f31c5cfde5520853d39801215cc4b28",
+        "files": {
+          ".github/workflows/mac-installer.yml": "df84d39fa35e9f5505d40147edfc646e60241086",
+          "electron-builder.yml": "f762803e5df26ef9506629499fcc9c67df386bd9",
+          "packaging/release-identity.json": "232482578a775475d12c319c7632168b0c246499",
+          "scripts/release-signing-team.ts": "c5ffdb6b9e5441f0878eda32ac8a6d252d651b27",
+          "tests/release-contract.test.ts": "4445f4e7f8c2b8bb57954205facc3a971e57b2af",
+          "tests/release-workflows-installers.test.ts": "ee545ae6778c2fa449c71788dc4d0da4127bf748",
+          "tests/release-workflows-resolve.test.ts": "75ff44bed4603a4f9ed1f9fc91e17da96ecb0272"
+        }
+      }
+    ]
   }
 }

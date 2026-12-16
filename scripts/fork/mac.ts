@@ -1,5 +1,5 @@
 /**
- * The fork's Mac release (docs/fork-rehearsal.md, "The fork's Mac release"): the universal app of release 1's source plus
+ * The fork's Mac release (docs/fork-rehearsal.md, "The fork's Mac release"): the universal app of the release's source plus
  * the register's Mac team patch, built for the fork's own download origin, signed with the fork's Developer ID team and
  * notarized.
  *
@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 /** The certificate's own common name: Apple issued it in capitals, and the signer matches names exactly. */
 const IDENTITY = "Developer ID Application: ONE IDEA LATER PTY LTD (K4WRNRMX5C)";
 const INTERMEDIATE = "https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer";
-/** Release 1's approved source and the fork's download origin: the only ones a Mac build accepts. */
+/** The fork's download origin: the only one a Mac build accepts. */
 export const FORK_ORIGIN = "https://nuc.tail90f56f.ts.net:10000/";
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -257,25 +257,35 @@ export function prepareGateTree(src: string, head: string, dest: string, step: (
   return dest;
 }
 
-export type ReleaseBuildPin = { base: string; head: string; registeredHead: string; files: Record<string, string> };
+export type ReleaseBuildPin = { release: number; registeredBranch: string; base: string; head: string; registeredHead: string; files: Record<string, string> };
 
-/** The Mac build's pin: release 1's source plus the registered patch's files, byte for byte (fork/mac-patch.json). */
-export function releaseBuildPin(): ReleaseBuildPin {
-  const raw = JSON.parse(readFileSync(join(HERE, "../../fork/mac-patch.json"), "utf8")) as { releaseBuild?: ReleaseBuildPin };
-  if (!raw.releaseBuild?.head || !raw.releaseBuild.registeredHead || !raw.releaseBuild.base || !raw.releaseBuild.files) throw new Error("fork/mac-patch.json has no releaseBuild pin");
-  return raw.releaseBuild;
+/** Every Mac release's pin (fork/mac-patch.json): that release's source plus the registered patch's files, byte for byte. */
+export function releaseBuildPins(): ReleaseBuildPin[] {
+  const raw = JSON.parse(readFileSync(join(HERE, "../../fork/mac-patch.json"), "utf8")) as { releaseBuilds?: { pins?: ReleaseBuildPin[] } };
+  const pins = raw.releaseBuilds?.pins;
+  if (!Array.isArray(pins) || !pins.length) throw new Error("fork/mac-patch.json has no releaseBuilds pins");
+  for (const p of pins)
+    if (!p.head || !p.registeredHead || !p.base || !p.files || !p.registeredBranch || !Number.isInteger(p.release)) throw new Error(`fork/mac-patch.json has an incomplete pin for release ${p.release}`);
+  return pins;
+}
+
+/** The pin whose build head is this checkout's head; a checkout nobody pinned is refused before any credential is read. */
+export function releaseBuildPin(head: string, pins: ReleaseBuildPin[] = releaseBuildPins()): ReleaseBuildPin {
+  const pin = pins.find((p) => p.head === head);
+  if (!pin) throw new Error(`fork/mac-patch.json pins no Mac release at ${head}; add this release's pin before building it`);
+  return pin;
 }
 
 /**
- * The checkout is exactly the pinned head on release 1's source: clean, descended from it, changing only the pinned files, each
+ * The checkout is exactly the pinned head on the release's source: clean, descended from it, changing only the pinned files, each
  * byte for byte as pinned. The registered head is on upstream and is how a clean checkout retrieves the patch; this is the
- * release-1-based copy of it that is built.
+ * release-based copy of it that is built.
  */
 export function checkSource(src: string, pin: Omit<ReleaseBuildPin, "registeredHead">): void {
   if (git(src, "rev-parse", "HEAD") !== pin.head) throw new Error(`${src} is not at the approved Mac build head ${pin.head}`);
   if (git(src, "status", "--porcelain")) throw new Error(`${src} has uncommitted changes`);
   if (spawnSync("git", ["merge-base", "--is-ancestor", pin.base, pin.head], { cwd: src, env: cleanEnv() }).status !== 0)
-    throw new Error(`${pin.head} does not descend from release 1's source ${pin.base}`);
+    throw new Error(`${pin.head} does not descend from the release's source ${pin.base}`);
   const extra = git(src, "diff", "--name-only", pin.base, pin.head).split("\n").filter((f) => f && !(f in pin.files));
   if (extra.length) throw new Error(`the Mac patch changes more than its own files: ${extra.join(", ")}`);
   for (const [file, blob] of Object.entries(pin.files))
@@ -283,12 +293,12 @@ export function checkSource(src: string, pin: Omit<ReleaseBuildPin, "registeredH
 }
 
 /**
- * The registered patch head (on upstream) and the build head (on release 1) carry the same pinned files byte for byte, and the build
- * head descends from release 1: the one relationship that makes the built copy the approved patch.
+ * The registered patch head (on upstream) and the build head (on the release's source) carry the same pinned files byte for byte, and the build
+ * head descends from the release's source: the one relationship that makes the built copy the approved patch.
  */
 export function checkPair(repo: string, registeredHead: string, pin: Omit<ReleaseBuildPin, "registeredHead">): void {
   if (spawnSync("git", ["merge-base", "--is-ancestor", pin.base, pin.head], { cwd: repo, env: cleanEnv() }).status !== 0)
-    throw new Error(`${pin.head} does not descend from release 1's source ${pin.base}`);
+    throw new Error(`${pin.head} does not descend from the release's source ${pin.base}`);
   for (const [file, blob] of Object.entries(pin.files))
     if (git(repo, "rev-parse", `${registeredHead}:${file}`) !== blob) throw new Error(`${file} differs between the registered patch and the build head`);
 }
@@ -313,6 +323,20 @@ export function checkGuestToken(home: string, token: string): void {
 }
 
 /**
+ * The source gate of the preflight: the checkout's own head selects its release's pin, and the checkout must then be that pin's
+ * clean build head, hold its registered patch head, and carry the same pinned files as it byte for byte. Reads no secret.
+ */
+export function admitSource(src: string, pins: ReleaseBuildPin[] = releaseBuildPins()): ReleaseBuildPin {
+  const pin = releaseBuildPin(git(src, "rev-parse", "HEAD"), pins);
+  checkSource(src, pin);
+  // The registered head is on upstream: the checkout must hold it, so the two copies are compared rather than assumed equal.
+  if (spawnSync("git", ["cat-file", "-e", `${pin.registeredHead}^{commit}`], { cwd: src, env: cleanEnv() }).status !== 0)
+    throw new Error(`${src} lacks the registered patch head ${pin.registeredHead}; fetch ${pin.registeredBranch} into it`);
+  checkPair(src, pin.registeredHead, pin);
+  return pin;
+}
+
+/**
  * Everything that must hold before a credential is read: the request, the pinned source and its registered pair, and the
  * disposable guest. It reads no secret, so `preflight` can run on the guest before any injection; `build` runs it again.
  */
@@ -326,14 +350,9 @@ function preflight(f: Map<string, string>): { src: string; out: string; version:
   const out = resolve(need("out"));
   const version = need("version");
   const goRoot = resolve(need("go"));
-  const pin = releaseBuildPin();
   if (need("origin") !== FORK_ORIGIN) throw new Error(`--origin is the fork's origin ${FORK_ORIGIN}`);
   if (!/^\d+\.\d+\.\d+-alpha\.\d+$/.test(version)) throw new Error("--version is an alpha version such as 0.8.18-alpha.1001");
-  checkSource(src, pin);
-  // The registered head is on upstream: the checkout must hold it, so the two copies are compared rather than assumed equal.
-  if (spawnSync("git", ["cat-file", "-e", `${pin.registeredHead}^{commit}`], { cwd: src, env: cleanEnv() }).status !== 0)
-    throw new Error(`${src} lacks the registered patch head ${pin.registeredHead}; fetch fleet/mac-fork-team-identity-on-0ed6210d into it`);
-  checkPair(src, pin.registeredHead, pin);
+  const pin = admitSource(src);
   checkTool(resolve(HERE, "../.."), need("tool-head"));
   checkNoOverlap(GUEST_HOME(), [src, out, goRoot, resolve(HERE, "../..")]);
   checkGuestToken(userInfo().homedir, need("guest-token"));
