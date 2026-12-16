@@ -591,6 +591,9 @@ async function buildLocked(a: Admitted): Promise<void> {
       const found = spawnSync("/usr/bin/security", ["find-identity", "-p", "codesigning", keychain], { encoding: "utf8", env: cleanEnv() });
       appendFileSync(logFile, `find-identity: ${found.stdout.replace(/[0-9A-F]{40}/g, "<sha1>")}\n`);
       if (!found.stdout.includes(IDENTITY)) throw new Error("the scratch keychain does not hold the fork's Developer ID identity");
+      // codesign finds an identity only through the user search list, even with --keychain (seen on the guest's macOS: "no identity
+      // found" until the keychain is listed). The list was verified empty above, and delete-keychain in cleanup removes this entry.
+      security(`list-keychains -d user -s ${q(keychain)}`);
       const probe = join(scratch, "probe");
       copyFileSync("/usr/bin/true", probe);
       run("/usr/bin/codesign", ["--force", "--sign", IDENTITY, "--keychain", keychain, "--timestamp", "--options", "runtime", probe], scratch, cleanEnv());
