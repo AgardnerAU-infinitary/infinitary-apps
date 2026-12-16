@@ -97,6 +97,13 @@ export function requireGuest(
 }
 type Listing = { status: number | null; stdout?: string };
 
+/** `security list-keychains -s` exits 0 and stores nothing when HOME has no Library/Preferences, and codesign then finds no identity. */
+export function makeScratchHome(scratch: string): string {
+  const home = join(scratch, "home");
+  mkdirSync(join(home, "Library", "Preferences"), { recursive: true });
+  return home;
+}
+
 /**
  * Puts the scratch keychain on the guest's user search list, which codesign needs to find its identity. The list is read again here,
  * right before it is replaced, because dependency installation and the imports ran since the admission check: a failed read or any
@@ -586,9 +593,7 @@ async function buildLocked(a: Admitted): Promise<void> {
   // Not recursive: the lease and the reclaim above leave no such folder, and an existing one is refused rather than reused.
   mkdirSync(scratch, { mode: 0o700 });
   // Every build child runs with a scratch HOME inside the scratch folder, removed with it.
-  scratchHome = join(scratch, "home");
-  // `security list-keychains -s` exits 0 and stores nothing when HOME has no Library/Preferences, and codesign then finds no identity.
-  mkdirSync(join(scratchHome, "Library", "Preferences"), { recursive: true });
+  scratchHome = makeScratchHome(scratch);
   const note = (line: string): void => {
     try {
       appendFileSync(logFile, `${line}\n`);

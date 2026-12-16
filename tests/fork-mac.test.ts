@@ -12,6 +12,7 @@ import {
   readFileSync,
   realpathSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -27,6 +28,7 @@ import {
   checkTool,
   importCertificates,
   listScratchKeychain,
+  makeScratchHome,
   readJournal,
   reclaimKeychain,
   recordCompletion,
@@ -1524,5 +1526,16 @@ process.stdin.resume();
       expect(sets).toEqual([]);
     }
     expect(() => run(0, "", false)).toThrow("was not stored on the guest's keychain search list");
+  });
+
+  it("gives the scratch HOME the Preferences folder that the keychain search list is stored in", () => {
+    const scratch = mkdtempSync(join(tmpdir(), "fork-home-"));
+    try {
+      const home = makeScratchHome(scratch);
+      expect(home).toBe(join(scratch, "home"));
+      expect(statSync(join(home, "Library", "Preferences")).isDirectory()).toBe(true);
+    } finally {
+      rmSync(scratch, { recursive: true, force: true });
+    }
   });
 });
