@@ -299,6 +299,11 @@ async function run(opts: NightlyOptions, repo: string, state: string, env?: Node
   };
   const finish = (s: Summary): Summary => {
     writeJson(join(state, "summary.json"), s);
+    // A quiet night overwrites summary.json, so the night that raised a card keeps its own copy.
+    if (s.status !== "quiet") {
+      mkdirSync(join(state, "summaries"), { recursive: true });
+      writeJson(join(state, "summaries", `${s.at.replace(/[:.]/g, "-")}-${s.tip.slice(0, 12)}.json`), s);
+    }
     return s;
   };
   if (lastBase === tip) return finish({ ...base, status: "quiet", allPassed: false, note: "upstream main has not moved past the last candidate's base" });

@@ -92,7 +92,7 @@ A single local journey pass shows the repair works; it does not replace that req
 `scripts/fork/nightly.ts run --state <folder>` keeps the fork current with upstream main and does nothing else.
 It runs from the tool checkout on one computer that has Node, git and pnpm, and where rootless podman exists it also runs the Fedora package check.
 It never signs, notarizes, publishes, pushes or opens a pull request, and it never skips a blocked patch.
-The state folder holds everything it keeps: `last.json` (the last candidate's record), `summary.json`, the working `register.json` and `mac-patch.json`, `candidate.json`, and a `lock` folder that stops a second run at once.
+The state folder holds everything it keeps: `last.json` (the last candidate's record), `summary.json` (a quiet night overwrites it, so every other night's copy stays in `summaries/`), the working `register.json` and `mac-patch.json`, `candidate.json`, and a `lock` folder that stops a second run at once.
 `--since <sha>` gives the base to measure from while the folder holds no candidate yet.
 
 One run:
