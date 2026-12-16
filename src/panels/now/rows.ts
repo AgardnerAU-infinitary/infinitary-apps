@@ -801,8 +801,9 @@ const GATHERED_SOURCES: readonly PanelGroup[] = [
 ];
 
 /**
- * Every task waiting on you, working, queued or in the backlog, once, flat,
- * nearest first - waiting on you, working, queued, then backlog, each in its
+ * Every task waiting on you, working, waiting on others, queued or in the
+ * backlog, once, flat, nearest first - waiting on you, working, waiting on
+ * others, queued, then backlog, each in its
  * status group's own order - each row keeping the group it would list in by
  * status, so it reads as it does there. Pinned and Done keep their rows, so
  * a pinned task lists there alone.
