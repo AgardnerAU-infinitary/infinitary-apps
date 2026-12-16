@@ -1,7 +1,7 @@
 import type { PanelTaskRow } from "@infinitary/contracts";
 import { describe, expect, it } from "vitest";
+import { board, noFilter, task } from "../../../tests/helpers/nowRowsFixtures";
 import { OPEN_BY_DEFAULT, PANEL_GROUPS, rowsOf, summaryOf, tagGroupsOf, wordOf } from "./rows";
-import { board, noFilter, task } from "./rowsFixtures";
 
 // INF-7344's approved plan: a started task only someone outside can move
 // lists last in Working under "waiting on others" and leaves its count, and

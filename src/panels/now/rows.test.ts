@@ -1,5 +1,6 @@
 import type { PanelProject, PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
 import { describe, expect, it } from "vitest";
+import { board, noFilter, project, scratch, task } from "../../../tests/helpers/nowRowsFixtures";
 import { pickFrom, seededRandom } from "../../../tests/helpers/seededRandom";
 import { RECORD_NEXT_LABELS } from "../../shared/recordBar";
 import { taskMovesOf } from "../../shared/taskMoves";
@@ -34,7 +35,6 @@ import {
   tagGroupsOf,
   wordOf,
 } from "./rows";
-import { board, noFilter, project, scratch, task } from "./rowsFixtures";
 
 /**
  * What the Tasks panel lists and how each row reads (./rows.ts), driven
