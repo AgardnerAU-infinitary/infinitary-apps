@@ -314,9 +314,7 @@ export function startSettingsWindow(options: SettingsWindowOptions): SettingsWin
       // i18n-exempt: a failure the caller replaces with its own words, never shown
       settleAll(new Error("The Settings page stopped before it drew."));
     });
-    win.once("ready-to-show", () => {
-      if (!hideWindow) win.show();
-    });
+    if (!hideWindow) showWhenReady(win, app.commandLine.getSwitchValue("ozone-platform"));
     win.webContents.once("did-finish-load", () => {
       loaded = true;
       void assertSecurityBaseline(win, isDev);

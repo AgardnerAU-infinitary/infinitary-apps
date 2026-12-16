@@ -29,6 +29,9 @@ export function CommitsAs({
   where: string;
 }) {
   const [open, setOpen] = useState(false);
+  // The form's own save is under way: Change stays put, so the form, its typed values and a
+  // refusal are not unmounted before the write settles.
+  const [saving, setSaving] = useState(false);
   const change = useRef<HTMLButtonElement>(null);
   const saved = connection.commitIdentity;
   const revision = connection.identityRevision;
@@ -65,6 +68,7 @@ export function CommitsAs({
             variant="ghost"
             size="sm"
             aria-expanded={open}
+            disabled={saving}
             aria-label={m.settingsForgeCommitChangeLabel({ host: hostName, where })}
             data-commit-identity-change=""
             onClick={() => setOpen((now) => !now)}
@@ -82,6 +86,7 @@ export function CommitsAs({
           revision={revision}
           deviceId={deviceId}
           where={where}
+          onSaving={setSaving}
           onClose={close}
         />
       )}
@@ -96,6 +101,7 @@ function CommitIdentityForm({
   revision,
   deviceId,
   where,
+  onSaving,
   onClose,
 }: {
   host: string;
@@ -105,6 +111,7 @@ function CommitIdentityForm({
   revision: string;
   deviceId: string | undefined;
   where: string;
+  onSaving: (saving: boolean) => void;
   onClose: () => void;
 }) {
   const id = useId();
@@ -119,13 +126,16 @@ function CommitIdentityForm({
   const parsed = commitIdentitySchema.safeParse({ name, email });
   const save = async (value: CommitIdentity | null) => {
     setBusy(true);
+    onSaving(true);
     setError(false);
     try {
       await window.infinitary.forges.setCommitIdentity(host, value, revision, deviceId);
+      onSaving(false);
       onClose();
     } catch {
       setError(true);
       setBusy(false);
+      onSaving(false);
     }
   };
   return (
