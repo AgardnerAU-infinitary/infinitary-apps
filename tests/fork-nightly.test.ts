@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Patch, Register } from "../scripts/fork/candidate.ts";
@@ -11,9 +11,6 @@ import {
   type Summary,
 } from "../scripts/fork/nightly.ts";
 import { scratchDir } from "./helpers/scratchDirs";
-
-// INF-42's plan, part 2 (the nightly runner): it stops quietly while upstream main has not moved past the last
-// candidate's base, and otherwise rebuilds stale repairs, builds, verifies and gates every patch without skipping any.
 
 const ENV = {
   GIT_AUTHOR_NAME: "Test",
@@ -137,7 +134,6 @@ describe("a night after upstream moved", () => {
     const tip = commit("u.txt", "u\n", "feat: upstream moved");
     const s = await runNightly(options(w, regOf(w.a, w.r)));
     expect(s.status).toBe("ready");
-    expect(s.allPassed).toBe(true);
     expect(s.tip).toBe(tip);
     expect(s.commitsSince).toBe(1);
     expect(s.newestTag).toBe("v0.8.1-alpha.10");
@@ -228,7 +224,7 @@ describe("a night after upstream moved", () => {
     const s = await runNightly(
       options(w, regOf(w.a, w.r), { passed: (all) => all.filter((p) => p !== "tests/r.test.ts") }),
     );
-    expect(s.allPassed).toBe(false);
+    expect(s.status).toBe("attention");
     expect(s.stopped).toMatchObject({ patch: "r", owner: "owner-r", reason: "gate-failed" });
     expect(s.patches.find((p) => p.id === "a")?.gate.result).toBe("pass");
   });
@@ -260,9 +256,64 @@ describe("a night after upstream moved", () => {
         fedora: async () => ({ result: "not run", detail: "not run: needs Linux containers" }),
       },
     });
-    expect(s.fedora.detail).toBe("not run: needs Linux containers");
     expect(s.patches.find((p) => p.id === "f")?.gate.result).toBe("not run");
-    expect(s.allPassed).toBe(false);
+    expect(s.status).toBe("attention");
+  });
+
+  it("fails the gate when the test command exits unsuccessfully even if a report says it passed", async () => {
+    const w = world();
+    commit("u.txt", "u\n", "feat: upstream moved");
+    const o = options(w, regOf(w.a));
+    const s = await runNightly({
+      ...o,
+      hooks: {
+        ...o.hooks,
+        command: {
+          run: () => ["node", "-e", "process.exit(1)"],
+          passed: () => ALL(regOf(w.a), w.mac),
+        },
+      },
+    });
+    expect(s.stopped).toMatchObject({ patch: "a", owner: "owner-a", reason: "gate-failed" });
+  });
+
+  it("fails a registered test kind that no gate can execute", async () => {
+    const w = world();
+    commit("u.txt", "u\n", "feat: upstream moved");
+    const a = { ...w.a, behaviourTest: { owns: "a behaviour", paths: ["tests/a.sh"] } };
+    const s = await runNightly(options(w, regOf(a)));
+    expect(s.stopped).toMatchObject({ patch: "a", owner: "owner-a", reason: "gate-failed" });
+  });
+
+  it("records an attention summary when fetching upstream fails", async () => {
+    const w = world();
+    const s = await runNightly(options(w, regOf(w.a), { upstreamUrl: join(state, "missing") }));
+    expect(s.status).toBe("attention");
+    expect(summary().stopped?.reason).toBe("error");
+  });
+
+  it("reports an install failure as setup, not as a patch failure", async () => {
+    const w = world();
+    commit("u.txt", "u\n", "feat: upstream moved");
+    const o = options(w, regOf(w.a));
+    const s = await runNightly({
+      ...o,
+      hooks: {
+        ...o.hooks,
+        command: { install: ["node", "-e", "process.exit(1)"], run: () => ["node", "-e", "0"] },
+      },
+    });
+    expect(s.stopped).toMatchObject({ patch: "", owner: "", reason: "setup-failed" });
+    expect(existsSync(join(state, "last.json"))).toBe(false);
+  });
+
+  it("recovers a lock whose owner process no longer exists", async () => {
+    const w = world();
+    mkdirSync(join(state, "lock"));
+    writeFileSync(join(state, "lock", "pid"), "2147483647");
+    const s = await runNightly(options(w, regOf(w.a)));
+    expect(s.status).toBe("quiet");
+    expect(existsSync(join(state, "lock"))).toBe(false);
   });
 
   it("refuses a second run while the state folder is locked", async () => {

@@ -74,7 +74,7 @@ const FORK_BRANCH = /^fleet-fix\/[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const PATCH_ID = /^[a-z0-9][a-z0-9-]*$/;
 const ZERO = "0000000000000000000000000000000000000000";
 
-function git(repo: string, args: string[], env?: NodeJS.ProcessEnv): string {
+export function git(repo: string, args: string[], env?: NodeJS.ProcessEnv): string {
   return execFileSync("git", args, {
     cwd: repo,
     encoding: "utf8",
@@ -83,7 +83,7 @@ function git(repo: string, args: string[], env?: NodeJS.ProcessEnv): string {
   }).trim();
 }
 
-function gitOk(repo: string, args: string[]): boolean {
+export function gitOk(repo: string, args: string[]): boolean {
   try {
     git(repo, args);
     return true;
@@ -166,6 +166,21 @@ export function assertOnUpstreamMain(repo: string, sha: string, upstreamMain: st
     throw new Error(`${full} is not on upstream main (${upstreamMain}); a candidate starts only on the maintainers' own history`);
   }
   return full;
+}
+
+export function replaySeries(dir: string, commits: string[], env?: NodeJS.ProcessEnv, applied?: () => void): { ok: true } | { ok: false; reason: "conflict" | "failed"; files: string[]; detail: string } {
+  for (const commit of commits) {
+    try {
+      git(dir, ["cherry-pick", commit], env);
+    } catch (error) {
+      const files = gitOk(dir, ["rev-parse", "--verify", "--quiet", "CHERRY_PICK_HEAD"])
+        ? git(dir, ["diff", "--name-only", "--diff-filter=U"]).split("\n").filter(Boolean) : [];
+      gitOk(dir, ["cherry-pick", "--abort"]);
+      return { ok: false, reason: files.length ? "conflict" : "failed", files, detail: String((error as { stderr?: string }).stderr ?? error).slice(0, 400) };
+    }
+    applied?.();
+  }
+  return { ok: true };
 }
 
 /**
@@ -288,18 +303,8 @@ export function buildCandidate(opts: {
     const steps: string[] = [];
     for (const patch of buildable(register)) {
       const commits = replayCommits(repo, patch);
-      for (const commit of commits) {
-        try {
-          git(dir, ["cherry-pick", commit], opts.env);
-        } catch (error) {
-          const files = gitOk(dir, ["rev-parse", "--verify", "--quiet", "CHERRY_PICK_HEAD"])
-            ? git(dir, ["diff", "--name-only", "--diff-filter=U"]).split("\n").filter(Boolean)
-            : [];
-          gitOk(dir, ["cherry-pick", "--abort"]);
-          return stop(patch, files.length ? "conflict" : "failed", files, String((error as { stderr?: string }).stderr ?? error).slice(0, 400));
-        }
-        steps.push(git(dir, ["rev-parse", "HEAD^{tree}"]));
-      }
+      const replay = replaySeries(dir, commits, opts.env, () => steps.push(git(dir, ["rev-parse", "HEAD^{tree}"])));
+      if (!replay.ok) return stop(patch, replay.reason, replay.files, replay.detail);
       applied.push({ id: patch.id, base: patch.base ?? "", head: patch.head ?? "", commits: commits.length });
     }
     const sourceSha = git(dir, ["rev-parse", "HEAD"]);
@@ -472,6 +477,7 @@ export type BehaviourResult = {
   /** What the run is bound to: the exact candidate, its base, the omitted patch and the command's paths. */
   bound: { sourceSha: string; upstreamSha: string; patch: string; paths: string[]; passedFiles: string[] } | null;
   output: string;
+  setupFailed?: boolean;
 };
 
 /** The file vitest writes its JSON report to, in the checkout it ran in. */
@@ -488,6 +494,12 @@ export function passedFiles(dir: string): string[] {
   };
   return report.testResults.filter(ran).map((r) => relative(realpathSync(dir), realpathSync(r.name)));
 }
+
+export const DEFAULT_COMMAND = {
+  install: ["pnpm", "install", "--frozen-lockfile"],
+  run: (files: string[]) => ["pnpm", "exec", "vitest", "run", "--reporter=json", `--outputFile=${REPORT}`, ...files],
+  passed: (dir: string) => passedFiles(dir),
+};
 
 /**
  * Runs an omitted patch's behaviour test in a clean checkout of a verified candidate that does not carry it, so a
@@ -515,17 +527,15 @@ export function runBehaviour(opts: {
   const removal = removalProof({ repo: opts.repo, patch, upstream: opts.record.upstreamSha, upstreamMain: opts.upstreamMain });
   if (!removal.omit) return refuse(`upstream does not hold ${patch.id} (${removal.state}); it stays in the build`);
   const paths = patch.behaviourTest.paths;
-  const command = opts.command ?? {
-    install: ["pnpm", "install", "--frozen-lockfile"],
-    run: (files: string[]) => ["pnpm", "exec", "vitest", "run", "--reporter=json", `--outputFile=${REPORT}`, ...files],
-    passed: (dir: string) => passedFiles(dir),
-  };
+  const command = opts.command ?? DEFAULT_COMMAND;
   return withWorktree(opts.repo, opts.record.sourceSha, (dir) => {
     const exec = (argv: string[]) =>
       execFileSync(argv[0] as string, argv.slice(1), { cwd: dir, encoding: "utf8", env: { ...process.env, ...opts.env }, stdio: ["ignore", "pipe", "pipe"] });
+    let installing = Boolean(command.install);
     try {
       let output = "";
       if (command.install) output += exec(command.install);
+      installing = false;
       output += exec(command.run(paths));
       const passed = command.passed?.(dir) ?? [];
       const bound = { sourceSha: opts.record.sourceSha, upstreamSha: opts.record.upstreamSha, patch: patch.id, paths, passedFiles: passed };
@@ -533,7 +543,7 @@ export function runBehaviour(opts: {
     } catch (error) {
       const e = error as { stdout?: string; stderr?: string };
       const bound = { sourceSha: opts.record.sourceSha, upstreamSha: opts.record.upstreamSha, patch: patch.id, paths, passedFiles: [] };
-      return { ok: false, bound, output: `${e.stdout ?? ""}${e.stderr ?? ""}` };
+      return { ok: false, bound, output: `${e.stdout ?? ""}${e.stderr ?? ""}`, ...(installing ? { setupFailed: true } : {}) };
     }
   });
 }
@@ -571,7 +581,7 @@ export function handoffReady(opts: {
   return { ok: failures.length === 0, failures };
 }
 
-const PULL = /\/pull\/(\d+)$/;
+export const PULL = /\/pull\/(\d+)$/;
 
 /**
  * What a clean checkout needs before it can build: each contribution's pull request head from the maintainers'
@@ -632,7 +642,7 @@ export function retrieveSource(opts: { repo: string; forkUrl: string; ref: strin
   }
 }
 
-function flags(argv: string[]): { get(name: string): string | undefined; need(name: string): string } {
+export function flags(argv: string[]): { get(name: string): string | undefined; need(name: string): string } {
   const out = new Map<string, string>();
   for (let i = 0; i + 1 < argv.length; i += 2) out.set((argv[i] as string).replace(/^--/, ""), argv[i + 1] as string);
   return {
@@ -645,7 +655,7 @@ function flags(argv: string[]): { get(name: string): string | undefined; need(na
   };
 }
 
-const FORK_URL = "https://github.com/AgardnerAU-infinitary/infinitary-apps.git";
+export const FORK_URL = "https://github.com/AgardnerAU-infinitary/infinitary-apps.git";
 
 /** Every command first reads upstream main from the maintainers' repository; a new build starts on that tip alone. */
 function main(argv: string[]): number {
