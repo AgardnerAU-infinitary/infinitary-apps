@@ -485,6 +485,20 @@ export function listNewIndex(
   return after >= 0 ? after : shown.findIndex(eligible);
 }
 
+/** The next new row for the view in use: the list's own walk, or the stack's pass. */
+export function nextNewIndex(
+  listing: boolean,
+  shown: readonly StackEntry[],
+  index: number,
+  unread: readonly string[],
+  pass: NewPass,
+  walked: readonly string[],
+): number {
+  return listing
+    ? listNewIndex(shown, index, unread, walked)
+    : newCardIndex(shown, index, unread, pass);
+}
+
 /** The version of a row when it was lit: what the walk remembers of the row it leaves. */
 export type ListLit = { id: string; key: string };
 
