@@ -27,6 +27,7 @@ import {
   settingsMinimum,
 } from "./settingsWindowRules";
 import type { Shell } from "./shell";
+import { showWhenReady } from "./showWhenReady";
 import { followWindowState } from "./windowControls";
 import { mainWindowMaterial, windowMaterialOptions } from "./windowMaterial";
 import { followWindowSize } from "./windowSize";
