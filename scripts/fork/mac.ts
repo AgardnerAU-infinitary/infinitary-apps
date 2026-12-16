@@ -97,6 +97,8 @@ export function requireGuest(
 }
 type Listing = { status: number | null; stdout?: string };
 
+// The tool's whole duplicate line, with the status 1 it uses for a completed failed import; a near match or another status is a failure.
+const DUPLICATE_LINE = /^(?:security: )?SecKeychainItemImport: The specified item already exists in the keychain\.\r?$/m;
 const ALREADY_IN_KEYCHAIN = "the item is already in the keychain";
 
 // Each pattern is a diagnostic the Security framework prints; a generic fragment is not matched, so one cause is never named for another.
@@ -113,7 +115,8 @@ const SECURITY_CAUSES: [RegExp, string][] = [
 /**
  * The words a failed `security -i` step reports: its first word, its status and one fixed cause from the list above. The tool's own
  * output is never copied, because it can echo the command line, which holds a password, in a form no filter can predict; only lines
- * that are not such an echo (they start with a command word or carry a -p or -P argument) are read for the cause.
+ * that are not such an echo (they start with a command word or carry a -p or -P argument) are read for the cause. An import also
+ * names its file; that label comes from the command this script built, never from the tool's output.
  */
 export function securityFailure(command: string, status: number | null, said: string): string {
   return `${securityStep(command)} failed (status ${status}): ${securityCause(command, said)}`;
@@ -139,7 +142,7 @@ function securityCause(command: string, said: string): string {
 export function securityProblem(command: string, status: number | null, said: string, tolerateExisting = false): string | undefined {
   if (status === 0 && !/fail|error|denied|not found/i.test(said)) return undefined;
   // Only a completed tool run that reported the duplicate counts; a child ended by a signal has no status and still fails.
-  if (tolerateExisting && status !== null && securityCause(command, said) === ALREADY_IN_KEYCHAIN) return undefined;
+  if (tolerateExisting && status === 1 && DUPLICATE_LINE.test(said)) return undefined;
   return securityFailure(command, status, said);
 }
 

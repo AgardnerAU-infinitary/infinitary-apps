@@ -1464,6 +1464,13 @@ process.stdin.resume();
     expect(
       securityProblem("import /tmp/ca.cer -k k", 0, "1 certificate imported.", true),
     ).toBeUndefined();
+    // A near match, or any status other than the tool's 1, is a failure.
+    for (const [status, text] of [
+      [1, "note: the specified item already exists in the keychain, then it crashed"],
+      [1, "SecKeychainItemImport: The specified item already exists in the keychain. Extra"],
+      [2, said],
+    ] as const)
+      expect(securityProblem("import /tmp/ca.cer -k k", status, text, true)).toContain("failed");
     // A child ended by a signal has no status: it fails even when its output holds the duplicate sentence.
     expect(securityProblem("import /tmp/ca.cer -k k", null, said, true)).toContain("status null");
   });
