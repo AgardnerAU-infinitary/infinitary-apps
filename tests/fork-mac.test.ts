@@ -40,7 +40,6 @@ import {
   recordedKeychain,
   recoverUnderLease,
   releaseBuildPin,
-  releaseBuildPins,
   releasePaths,
   requireGuest,
   restoreApp,
@@ -160,8 +159,7 @@ describe("the fork's Mac build", () => {
   });
 
   it("pins the configured Mac build to release 1's source, a different head from the registered upstream one, with the same seven files", () => {
-    const pin = releaseBuildPin("8b5fa4c15bc6d5580ba8e2f267fccae12435b5b6");
-    expect(releaseBuildPins().map((p) => p.release)).toEqual([1]);
+    const pin = releaseBuildPin();
     const registered = loadRegister(join(__dirname, "../fork/mac-patch.json")).patches[0];
     expect(pin.base).toBe("28f334d06de829b0328082d76a3b75a0115624a1");
     expect(pin.registeredHead).toBe(registered?.head);

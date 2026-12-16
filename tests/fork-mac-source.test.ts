@@ -2,12 +2,12 @@ import { execFileSync } from "node:child_process";
 import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { admitSource, releaseBuildPin } from "../scripts/fork/mac.ts";
+import { admitSource } from "../scripts/fork/mac.ts";
 import { scratchDir } from "./helpers/scratchDirs";
 
-describe("the fork Mac build's per-release source pin", () => {
+describe("the fork Mac build's source gate", () => {
   // INF-42's plan, part 3: a second fork release is built from its own pinned source, not release 1's.
-  it("admits the source of a release other than release 1 by its own pin, and refuses a source no pin names", () => {
+  it("admits the pinned source of a release other than release 1 and refuses release 1's once the pin is replaced", () => {
     const dir = scratchDir("fork-mac-pin-");
     const env = {
       ...process.env,
@@ -24,9 +24,7 @@ describe("the fork Mac build's per-release source pin", () => {
       git("commit", "-qm", message);
       return git("rev-parse", "HEAD");
     };
-    const release = (n: number, base: string, registeredHead: string, head: string) => ({
-      release: n,
-      registeredBranch: `fleet/mac-on-${n}`,
+    const release = (base: string, registeredHead: string, head: string) => ({
       base,
       head,
       registeredHead,
@@ -42,19 +40,16 @@ describe("the fork Mac build's per-release source pin", () => {
       git("checkout", "-q", "main");
       const source2 = commit("source 2\n", "release 2");
       const patched2 = commit("patched\n", "patch on release 2");
-      const pins = [
-        release(1, source1, registered2, patched1),
-        release(2, source2, registered2, patched2),
-      ];
+      const pin1 = release(source1, registered2, patched1);
+      const pin2 = release(source2, registered2, patched2);
       git("checkout", "-q", "--detach", patched2);
-      expect(admitSource(dir, pins).release).toBe(2);
+      expect(admitSource(dir, pin2).head).toBe(patched2);
+      expect(() => admitSource(dir, pin1)).toThrow(/not at the approved Mac build head/);
       git("checkout", "-q", "--detach", patched1);
-      expect(admitSource(dir, pins).release).toBe(1);
-      git("checkout", "-q", "--detach", patched2);
-      expect(() => admitSource(dir, pins.slice(0, 1))).toThrow(/pins no Mac release at/);
+      expect(admitSource(dir, pin1).head).toBe(patched1);
+      expect(() => admitSource(dir, pin2)).toThrow(/not at the approved Mac build head/);
       git("checkout", "-q", "--detach", source2);
-      expect(() => admitSource(dir, pins)).toThrow(/pins no Mac release at/);
-      expect(() => releaseBuildPin(patched2, [])).toThrow(/pins no Mac release/);
+      expect(() => admitSource(dir, pin2)).toThrow(/not at the approved Mac build head/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

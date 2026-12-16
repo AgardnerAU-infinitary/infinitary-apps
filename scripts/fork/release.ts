@@ -108,7 +108,7 @@ async function main(argv: string[]): Promise<number> {
     console.log(version, done.status, (done.stdout + done.stderr).trim().slice(-400));
     return done.status ?? 1;
   }
-  console.error("usage: release.ts keygen --work <folder> --keys <folder> | build|evidence|stage --work <folder> --pair <source>:<upstream> --version <v> --origin <url> --release-id <n> [--keys <folder> --out <folder> --evidence-sha256 <digest>]");
+  console.error("usage: release.ts keygen --work <folder> --keys <folder> | build|evidence|stage --work <folder> --pair <source>:<upstream> --version <v> --origin <url> --release-id <n> [--previous <record>] [--keys <folder> --out <folder> --evidence-sha256 <digest>]");
   return 2;
 }
 

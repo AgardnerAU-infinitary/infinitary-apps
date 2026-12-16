@@ -257,23 +257,19 @@ export function prepareGateTree(src: string, head: string, dest: string, step: (
   return dest;
 }
 
-export type ReleaseBuildPin = { release: number; registeredBranch: string; base: string; head: string; registeredHead: string; files: Record<string, string> };
+export type ReleaseBuildPin = { base: string; head: string; registeredHead: string; files: Record<string, string> };
 
-/** Every Mac release's pin (fork/mac-patch.json): that release's source plus the registered patch's files, byte for byte. */
-export function releaseBuildPins(): ReleaseBuildPin[] {
-  const raw = JSON.parse(readFileSync(join(HERE, "../../fork/mac-patch.json"), "utf8")) as { releaseBuilds?: { pins?: ReleaseBuildPin[] } };
-  const pins = raw.releaseBuilds?.pins;
-  if (!Array.isArray(pins) || !pins.length) throw new Error("fork/mac-patch.json has no releaseBuilds pins");
-  for (const p of pins)
-    if (!p.head || !p.registeredHead || !p.base || !p.files || !p.registeredBranch || !Number.isInteger(p.release)) throw new Error(`fork/mac-patch.json has an incomplete pin for release ${p.release}`);
-  return pins;
+/** The Mac build's pin: this release's source plus the registered patch's files, byte for byte (fork/mac-patch.json); each release replaces it. */
+export function releaseBuildPin(): ReleaseBuildPin {
+  const raw = JSON.parse(readFileSync(join(HERE, "../../fork/mac-patch.json"), "utf8")) as { releaseBuild?: ReleaseBuildPin };
+  if (!raw.releaseBuild?.head || !raw.releaseBuild.registeredHead || !raw.releaseBuild.base || !raw.releaseBuild.files) throw new Error("fork/mac-patch.json has no releaseBuild pin");
+  return raw.releaseBuild;
 }
 
-/** The pin whose build head is this checkout's head; a checkout nobody pinned is refused before any credential is read. */
-export function releaseBuildPin(head: string, pins: ReleaseBuildPin[] = releaseBuildPins()): ReleaseBuildPin {
-  const pin = pins.find((p) => p.head === head);
-  if (!pin) throw new Error(`fork/mac-patch.json pins no Mac release at ${head}; add this release's pin before building it`);
-  return pin;
+/** The branch the registered Mac patch lives on, for the message that asks for it to be fetched. */
+function registeredBranch(): string {
+  const raw = JSON.parse(readFileSync(join(HERE, "../../fork/mac-patch.json"), "utf8")) as { patches?: { repair?: { branch?: string } }[] };
+  return raw.patches?.[0]?.repair?.branch ?? "the Mac patch's branch";
 }
 
 /**
@@ -281,7 +277,7 @@ export function releaseBuildPin(head: string, pins: ReleaseBuildPin[] = releaseB
  * byte for byte as pinned. The registered head is on upstream and is how a clean checkout retrieves the patch; this is the
  * release-based copy of it that is built.
  */
-export function checkSource(src: string, pin: Pick<ReleaseBuildPin, "base" | "head" | "files">): void {
+export function checkSource(src: string, pin: Omit<ReleaseBuildPin, "registeredHead">): void {
   if (git(src, "rev-parse", "HEAD") !== pin.head) throw new Error(`${src} is not at the approved Mac build head ${pin.head}`);
   if (git(src, "status", "--porcelain")) throw new Error(`${src} has uncommitted changes`);
   if (spawnSync("git", ["merge-base", "--is-ancestor", pin.base, pin.head], { cwd: src, env: cleanEnv() }).status !== 0)
@@ -296,7 +292,7 @@ export function checkSource(src: string, pin: Pick<ReleaseBuildPin, "base" | "he
  * The registered patch head (on upstream) and the build head (on the release's source) carry the same pinned files byte for byte, and the build
  * head descends from the release's source: the one relationship that makes the built copy the approved patch.
  */
-export function checkPair(repo: string, registeredHead: string, pin: Pick<ReleaseBuildPin, "base" | "head" | "files">): void {
+export function checkPair(repo: string, registeredHead: string, pin: Omit<ReleaseBuildPin, "registeredHead">): void {
   if (spawnSync("git", ["merge-base", "--is-ancestor", pin.base, pin.head], { cwd: repo, env: cleanEnv() }).status !== 0)
     throw new Error(`${pin.head} does not descend from the release's source ${pin.base}`);
   for (const [file, blob] of Object.entries(pin.files))
@@ -323,15 +319,14 @@ export function checkGuestToken(home: string, token: string): void {
 }
 
 /**
- * The source gate of the preflight: the checkout's own head selects its release's pin, and the checkout must then be that pin's
- * clean build head, hold its registered patch head, and carry the same pinned files as it byte for byte. Reads no secret.
+ * The source gate of the preflight: the checkout must be the pin's clean build head, hold its registered patch head, and carry
+ * the same pinned files as it byte for byte. Reads no secret.
  */
-export function admitSource(src: string, pins: ReleaseBuildPin[] = releaseBuildPins()): ReleaseBuildPin {
-  const pin = releaseBuildPin(git(src, "rev-parse", "HEAD"), pins);
+export function admitSource(src: string, pin: ReleaseBuildPin = releaseBuildPin()): ReleaseBuildPin {
   checkSource(src, pin);
   // The registered head is on upstream: the checkout must hold it, so the two copies are compared rather than assumed equal.
   if (spawnSync("git", ["cat-file", "-e", `${pin.registeredHead}^{commit}`], { cwd: src, env: cleanEnv() }).status !== 0)
-    throw new Error(`${src} lacks the registered patch head ${pin.registeredHead}; fetch ${pin.registeredBranch} into it`);
+    throw new Error(`${src} lacks the registered patch head ${pin.registeredHead}; fetch ${registeredBranch()} into it`);
   checkPair(src, pin.registeredHead, pin);
   return pin;
 }

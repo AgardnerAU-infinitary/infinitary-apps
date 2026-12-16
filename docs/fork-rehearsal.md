@@ -195,7 +195,7 @@ The build runs every child with a scratch `HOME` inside its scratch folder, and 
 Before it reads any signing input the command checks that:
 
 - the kernel reports a virtual Mac (`kern.hv_vmm_present`) and the account's user keychain search list is empty, which guest provisioning arranges (the login keychain is never on it, and no keychain is read), because creating and deleting a keychain changes that list, which a scratch `HOME` does not move; a physical Mac or a guest with any keychain on the list is refused, except the one scratch keychain an interrupted run of this build left, which is reclaimed under the lease, and a scratch keychain still on the list after its deletion fails the build;
-- `--src` is a clean checkout at a pinned build head: `releaseBuilds.pins` in `fork/mac-patch.json` holds one pin for each Mac release, and the checkout's own head selects its pin, so a source with no pin is refused; it descends from that release's source, changing only the patch's pinned files, each byte for byte the registered patch's copy and present in it (the build refuses to start without it); the registered head is the upstream-based one a clean checkout retrieves, and the build head is the same pinned files on the release's source;
+- `--src` is a clean checkout at a pinned build head: `releaseBuild` in `fork/mac-patch.json` holds this release's pin and each release replaces it, so an earlier release's source is refused; it descends from that release's source, changing only the patch's pinned files, each byte for byte the registered patch's copy and present in it (the build refuses to start without it); the registered head is the upstream-based one a clean checkout retrieves, and the build head is the same pinned files on the release's source;
 - `--origin` is the fork's origin and `--version` an alpha version.
 
 The build runs in a disposable copy of that checkout, where it writes the origin overlay (`packaging/release-source.json`, `downloadBase`), so the approved checkout is never changed and no provider override is used.
@@ -221,29 +221,39 @@ Their externally visible effects are one Apple notarization submission and files
 ## A second fork release: the Go runbook
 
 The nightly catch-up (`docs/fork-candidate.md`) builds and checks a candidate and stops; it never signs, notarizes, pushes or publishes.
-A release of that candidate starts only when the person says Go on a card, and each effect below needs its own approval.
+A release of that candidate takes three clicks from the person: Go on the nightly card, the merge of the register pull request, and the Secrets approval that lets the Mac guest sign with the fork's Apple material.
+Nothing below asks for more, and nothing runs before its click.
 The order is:
 
-1. **Rerun on the tip.**
+1. **Rerun on the tip** (after Go).
    A Go builds the tip at Go time, not last night's candidate, because `handoff` refuses a candidate once upstream main has moved past its base.
-   On the computer that runs the nightly, run `recheck`, then `retrieve`, `build`, `verify`, `behaviour` for every patch and `handoff` on the new tip.
-   Stop if the outcome differs from the card the person said Go to: a patch that now conflicts, a stale repair, a new adoption or a failed gate.
-   The gate's result names the approved pair, `<source>:<upstream>`; every later step takes exactly that pair.
-2. **Push the source and repair branches.**
-   Push the approved source to a fork branch that is not a default branch, and each repair branch the candidate used.
-   Fetch the source into a clean checkout with `retrieve-source --ref refs/heads/<branch> --approved <source>`; the checkout's head must equal the source.
-3. **Register the Mac pin.**
-   Make the Mac build head, the source plus the Mac patch's pinned files byte for byte, and add its pin to `releaseBuilds.pins` in `fork/mac-patch.json` (release number, registered branch, base, build head, registered head and the file blobs).
-   Open a pull request with that pin and the repaired register against `fleet/integration` and merge it before the Mac build, because the build reads the pin from the tool checkout.
+   On the computer that runs the nightly, run the nightly runner again (`scripts/fork/nightly.ts run --state <folder>`): it retrieves, rebuilds each stale repair onto the tip, builds, verifies and gates every patch.
+   A carried patch's registered vitest files run on the candidate; `behaviour` is only for an adopted patch, because it refuses a patch the candidate still carries.
+   Stop if the new summary differs from the card the person said Go to: a patch that now conflicts, a repair that cannot be rebuilt, a new adoption or a failed gate.
+   Then run `handoff` on the candidate record; the approved pair is that record's `sourceSha` and `upstreamSha`, and every later step takes exactly that pair.
+2. **Push the source and the branches it needs.**
+   Push the approved source to a fork branch that is not a default branch, each rebuilt repair branch, and the rebuilt Mac team patch's registered branch and build head (the registered patch on the new upstream, and the same pinned files on the source).
+   Name them like the existing ones: `fleet-repair/pr-477-on-<upstream short sha>` and `fleet/mac-fork-team-identity-on-<upstream short sha>`.
+   Fetch the source into a clean checkout with `retrieve-source --ref refs/heads/<branch> --approved <source>`; its head must equal the source.
+3. **Register, by pull request.**
+   One pull request against `fleet/integration` updates `fork/patch-register.json` to the rebuilt repairs, and `fork/mac-patch.json`: the Mac patch's `base`, `head` and `repair`, and `releaseBuild`'s values for this release (base, build head, registered head and the file blobs).
+   `releaseBuild` holds one release's pin and each release replaces it, so release 1's source is no longer admitted; the pull request also updates the release 1 values that `tests/fork-mac.test.ts` types.
+   Merge it before the Mac build, because the build reads the pin from the tool checkout.
 4. **Linux build and stage, on llm-box** (rootless podman).
-   Put the approved pair in the work folder's `approved.json`, a clean checkout at `clean/<source>`, and run, with the release's own version and release id: `node scripts/fork/release.ts build --work <work> --pair <source>:<upstream> --version <v> --origin <fork origin> --release-id <n>`, then `evidence` with the same flags, which prints the build-result digest, which the caller keeps, and `stage` with the same flags, `--keys <kept folder> --out <folder> --evidence-sha256 <digest>` and `--previous <last good record>` after the first release.
-   `keygen` makes the publisher key once, and only for a real release; a check on a disposable key uses a folder of its own that nothing publishes.
-   Run `verify --chips x64` against the key's fingerprint before anything is published, and the native rehearsal's Fedora package check for the new package.
+   Put the approved pair in the work folder's `approved.json`, beside the earlier release's pair, which `verify` checks the last good record against, and make a clean checkout at `clean/<source>`.
+   Run `node scripts/fork/release.ts build|evidence|stage --work <work> --pair <source>:<upstream> --version <v> --origin <fork origin> --release-id <n>`, each with `--previous <last good record>` after the first release, because every command applies the staging rules.
+   `evidence` prints the build-result digest, which the caller keeps; `stage` also takes `--keys <kept folder> --out <folder> --evidence-sha256 <digest>`.
+   `keygen` makes the publisher key once and only for a real release; a check with a disposable key uses a folder of its own that nothing publishes.
+   Run `verify --chips x64` against the key's fingerprint with `--previous` (and `--previous-tree` when the earlier source is not in the new checkout's history) before anything is published.
+   Run `scripts/check-linux-package.sh` in the Fedora container on the staged x64 packages; the native rehearsal's real-origin run is fixed to its own versions and does not install a later release.
 5. **Mac build, in a fresh disposable guest on ag-mini-m6.**
-   Clone the Tart base image (kept there) to a new guest, check out the tool branch and `--src` at the pinned build head, run `mac.ts preflight` without credentials, then inject the five signing values through `infinitary-secrets-axi inject` and the launcher `mac-guest.ts` as "The fork's Mac release" describes.
-   Notarization is one Apple submission and needs its own approval; the guest is deleted afterwards.
+   No Tart base image is kept there today, so the first Go makes it: a macOS guest with Node, git, pnpm and Go, an empty user keychain search list, and the `.fork-mac-guest` token file in the account's home, kept as the base image.
+   Each Go clones that image to a new guest, checks out the tool branch and `--src` at the pinned build head with the registered head fetched into it, runs `mac.ts preflight` without credentials, then injects the five values through `infinitary-secrets-axi inject` and `mac-guest.ts` as "The fork's Mac release" describes.
+   That injection is the Secrets approval; notarization is one Apple submission under it, and the guest is deleted afterwards.
 6. **Publish, on the NUC.**
-   Copy the staged Linux release, the Mac archive and the feed `feeds/alpha-mac.yml` to the fork origin's folder, Mac channel feed last, then read every file back from the origin by its public address: status 200 and the digest the staged record names.
-   Publishing is the person's approval on a card; a failed read-back stops the release and the feed does not advance.
+   Copy the staged Linux release, the Mac archive, its `.sha256` file and `feeds/alpha-mac.yml` to the fork origin's folder, the Mac feed last.
+   Read every file back from the origin: status 200 for each, 404 for a name that is not there, and matching digests.
+   The Linux digests come from the staged record, which holds only the x64 packages; the Mac archive's digest is the line in its own `.sha256` file.
+   A failed read-back stops the release, and the feed does not advance.
 
 The Apple Developer Program membership of the fork's team must be current for step 5: after it lapses, notarization fails.
