@@ -35,6 +35,7 @@ import {
   requireGuest,
   restoreApp,
   runAndRetire,
+  securityFailure,
 } from "../scripts/fork/mac.ts";
 import { prepareRecipient } from "../src/core/secrets/recipient.ts";
 
@@ -1388,5 +1389,20 @@ process.stdin.resume();
     });
     expect(r.status).toBe(1);
     expect(r.stderr).toMatch(/without credentials/);
+  });
+  // INF-25: the real certificate import failed with only "status 1"; the cause must show without the passwords.
+  it("reports the keychain tool's message and keeps both passwords out of it", () => {
+    const keychainPassword = "k3y-pass-0123456789abcdef";
+    const p12Password = 'p12 "secret"';
+    const said = `security: SecKeychainItemImport: MAC verification failed during PKCS12 import (wrong password?)\nimport t.p12 -P ${JSON.stringify(p12Password)} -k ${keychainPassword}`;
+    const message = securityFailure("import /tmp/x.p12 -P x", 1, said, [
+      keychainPassword,
+      p12Password,
+    ]);
+    expect(message).toBe(
+      'the scratch keychain step "import" failed (status 1): security: SecKeychainItemImport: MAC verification failed during PKCS12 import (wrong password?) import t.p12 -P <hidden> -k <hidden>',
+    );
+    expect(message).not.toContain(keychainPassword);
+    expect(message).not.toContain("secret");
   });
 });
