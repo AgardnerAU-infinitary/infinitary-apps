@@ -24,9 +24,20 @@ const INTERMEDIATE = "https://www.apple.com/certificateauthority/DeveloperIDG2CA
 export const FORK_ORIGIN = "https://nuc.tail90f56f.ts.net:10000/";
 const HERE = dirname(fileURLToPath(import.meta.url));
 
-const flags = (argv: string[]): Map<string, string> => {
+/**
+ * The one grammar for this program's flags, which scripts/fork/mac-guest.ts applies to what it forwards (it is staged alone and
+ * cannot import this file): `--name value` pairs, each name written with its two dashes and lower case letters, digits and dashes,
+ * and no name twice, so what the launcher checked is what is read here.
+ */
+export const flags = (argv: string[]): Map<string, string> => {
   const map = new Map<string, string>();
-  for (let i = 0; i < argv.length; i += 2) map.set((argv[i] ?? "").replace(/^--/, ""), argv[i + 1] ?? "");
+  if (argv.length % 2 !== 0) throw new Error("flags are --name value pairs; one has no value");
+  for (let i = 0; i < argv.length; i += 2) {
+    const name = argv[i] ?? "";
+    if (!/^--[a-z][a-z0-9-]*$/.test(name)) throw new Error(`${name} is not a flag name`);
+    if (map.has(name.slice(2))) throw new Error(`${name} is given twice`);
+    map.set(name.slice(2), argv[i + 1] ?? "");
+  }
   return map;
 };
 
@@ -234,6 +245,17 @@ const git = (cwd: string, ...args: string[]): string => {
   if (r.status !== 0) throw new Error(`git ${args[0]} failed in ${cwd}`);
   return r.stdout.trim();
 };
+
+/**
+ * A disposable clone of the approved source at the pinned head with its own dependencies installed, which runs the final signature
+ * gate on a resume: the gate loads electron-builder from beside its script, and the saved build copy that had them is not checked.
+ */
+export function prepareGateTree(src: string, head: string, dest: string, step: (command: string, args: string[], cwd: string) => void): string {
+  step("git", ["clone", "-q", "--local", src, dest], dirname(dest));
+  step("git", ["checkout", "-q", "--detach", head], dest);
+  step("pnpm", ["install", "--frozen-lockfile"], dest);
+  return dest;
+}
 
 export type ReleaseBuildPin = { base: string; head: string; registeredHead: string; files: Record<string, string> };
 
@@ -691,6 +713,8 @@ async function buildLocked(a: Admitted): Promise<void> {
       run("scripts/check-helper.sh", [app], work, cleanEnv());
       run("/usr/bin/ditto", ["-c", "-k", "--sequesterRsrc", "--keepParent", app, submit], work, cleanEnv());
     }
+    // The final gate never runs from the saved copy of a resume: a fresh pinned clone with its own dependencies stands in for it.
+    const gate = resuming ? prepareGateTree(src, pin.head, join(scratch, "gate"), (command, args, cwd) => run(command, args, cwd, cleanEnv())) : work;
     const key = join(scratch, "notarization.p8");
     writeFileSync(key, secrets.FORK_NOTARY_P8, { mode: 0o600 });
     // Only the notarizer gets the key; the same journal and zip resume an interrupted submission and never upload twice.
@@ -701,11 +725,10 @@ async function buildLocked(a: Admitted): Promise<void> {
     run("node", [join(HERE, "mac-notarize.ts"), src, submit, app, journal, ...(resuming && admitted ? ["--resume", `--admitted=${admitted.id}:${admitted.sha256}`] : []), ...(heldLease >= 0 ? ["--lease-fd=3"] : [])], work, cleanEnv({
       APPLE_API_KEY: key, APPLE_API_KEY_ID: secrets.FORK_NOTARY_KEY_ID, APPLE_API_ISSUER: secrets.FORK_NOTARY_ISSUER,
     }));
-    // From the approved source: a resume reuses the saved build copy, which is not checked again, so it never supplies this gate.
-    run("scripts/verify-app.sh", [app, "--signed", "--gatekeeper"], src, cleanEnv());
+        run("scripts/verify-app.sh", [app, "--signed", "--gatekeeper"], gate, cleanEnv());
     const zip = join(out, `Infinitary-${version}-universal.zip`);
     run("/usr/bin/ditto", ["-c", "-k", "--sequesterRsrc", "--keepParent", app, zip], work, cleanEnv());
-    run("node", [join(HERE, "mac-feed.ts"), work, zip, version, join(out, "feeds")], work, cleanEnv());
+    run("node", [join(HERE, "mac-feed.ts"), zip, version, join(out, "feeds")], work, cleanEnv());
     const sha = createHash("sha256").update(readFileSync(zip)).digest("hex");
     writeFileSync(`${zip}.sha256`, `${sha}  ${zip.slice(zip.lastIndexOf("/") + 1)}\n`);
     return recordCompletion(logFile, `${JSON.stringify({ zip, sha256: sha, version, origin: FORK_ORIGIN, source: pin.head })}\n`);

@@ -410,6 +410,13 @@ export type VerifyOptions = {
   linkOnly?: boolean;
 };
 
+/** The checkout map for the records that pass the malformed gate; a record that fails it names no source worth keying. */
+export function checkoutsOf(entries: [SignedRecord | null | undefined, string | undefined][]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [signed, tree] of entries) if (signed && tree && !malformed(signed)) out[signed.record.sourceSha] = tree;
+  return out;
+}
+
 export function verifyRelease(opts: VerifyOptions): Verdict {
   const failures: Verdict["failures"] = [];
   const fail = (code: Failure, detail: string) => failures.push({ code, detail });
@@ -859,7 +866,7 @@ export function probeUpdater(o: {
       forkBase: o.base,
       targets: o.targets,
       endings: side.endings,
-      repos: { [o.lower.signed.record.sourceSha]: o.lower.tree, [o.upper.signed.record.sourceSha]: o.upper.tree, ...o.verify.repos },
+      repos: { ...checkoutsOf([[o.lower.signed, o.lower.tree], [o.upper.signed, o.upper.tree]]), ...o.verify.repos },
     });
   const first = gate(o.lower, o.lowerPrevious);
   const second = gate(o.upper, o.upperPrevious ?? o.lower.signed, o.lower.signed);
@@ -1115,10 +1122,10 @@ async function main(argv: string[]): Promise<number> {
       previous: f.has("previous") ? read(f.get("previous") ?? "") : null,
       installed: f.has("installed") ? read(f.get("installed") ?? "") : null,
       // A last good or installed release built in a clone of its own is judged in that clone.
-      repos: {
-        ...(f.has("previous") && f.has("previous-tree") ? { [read(f.get("previous") ?? "").record?.sourceSha]: f.need("previous-tree") } : {}),
-        ...(f.has("installed") && f.has("installed-tree") ? { [read(f.get("installed") ?? "").record?.sourceSha]: f.need("installed-tree") } : {}),
-      },
+      repos: checkoutsOf([
+        [f.has("previous") ? read(f.get("previous") ?? "") : null, f.get("previous-tree")],
+        [f.has("installed") ? read(f.get("installed") ?? "") : null, f.get("installed-tree")],
+      ]),
       targets: targetsOf(f.get("require"), f.get("chips")),
     });
     console.log(JSON.stringify(verdict, null, 2));
@@ -1139,7 +1146,14 @@ async function main(argv: string[]): Promise<number> {
       lowerPrevious: f.has("previous-1") ? read(f.get("previous-1") ?? "") : null,
       upper,
       upperPrevious: f.has("previous-2") ? read(f.get("previous-2") ?? "") : undefined,
-      verify: { ...common, repo: f.need("tree-2") },
+      verify: {
+        ...common,
+        repo: f.need("tree-2"),
+        repos: checkoutsOf([
+          [f.has("previous-1") ? read(f.get("previous-1") ?? "") : null, f.get("previous-1-tree")],
+          [f.has("previous-2") ? read(f.get("previous-2") ?? "") : null, f.get("previous-2-tree")],
+        ]),
+      },
       targets: targetsOf(f.get("require"), f.get("chips")),
     });
     console.log(JSON.stringify(results, null, 2));

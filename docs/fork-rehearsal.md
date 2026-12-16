@@ -47,7 +47,7 @@ A failure removes what it began.
 - an artifact is not a regular file, differs in size or digest, carries another name than the release gives that package, or has a published `.sha256` line the record does not give;
 - a real package has no build evidence, in the release, with the recorded digest, naming the approved source and base, listing that package's digest and target, and recording the version and download origin the packaged updater reads (they must be the release's own), or an artifact only stands in for a package and the check does not allow it.
 
-A last good or installed release built in a clone of its own is judged in that clone, named with `--previous-tree` or `--installed-tree`; one without such a flag is judged in `--tree`, which then has to hold its history.
+A last good or installed release built in a clone of its own is judged in that clone, named with `--previous-tree` or `--installed-tree` (`verify`) or `--previous-1-tree` or `--previous-2-tree` (`probe`); one without such a flag is judged in `--tree`, which then has to hold its history.
 A record file the command line is told to read (`--previous`, `--installed`, `--previous-1`, `--previous-2`) that is missing, unreadable, broken or `null` is a refusal, never the same as leaving the flag out.
 An origin the URL parser rejects is a malformed record, not a crash.
 

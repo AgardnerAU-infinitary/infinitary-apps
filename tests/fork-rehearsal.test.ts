@@ -23,6 +23,7 @@ import {
   installVerified,
   LINUX_TARGETS,
   MAC_TARGET,
+  checkoutsOf,
   malformed,
   OFFICIAL_BASE,
   type ProbeAnswer,
@@ -595,6 +596,21 @@ describe("a release record the fork rejects", () => {
     expect(
       codes(check(two.signed, { previous: one.signed, repos: { [sourceOne]: repo } })),
     ).toEqual([]);
+  });
+
+  // Intent: the checkout map is built from records that pass the malformed gate, so a broken record keys nothing.
+  it("keys a checkout only by a well-formed record's source", () => {
+    const one = first();
+    expect(
+      checkoutsOf([
+        [one.signed, "/clone-1"],
+        [null, "/x"],
+        [{} as SignedRecord, "/y"],
+        [one.signed, undefined],
+      ]),
+    ).toEqual({
+      [sourceOne]: "/clone-1",
+    });
   });
 
   it("rejects a package that is changed in size or content, missing, wrongly named or has another published line", () => {

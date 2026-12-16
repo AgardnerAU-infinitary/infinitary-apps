@@ -50,10 +50,18 @@ const refuse = (why: string): never => {
   console.error(`${why}; no secret was sent`);
   process.exit(1);
 };
-// mac.ts keeps the last value of a repeated flag, so a forwarded flag that names one the launcher sets would override the reviewed head or token.
+// The same grammar as mac.ts's `flags`, which cannot be imported into this staged file: `--name value` pairs with a plain lower case
+// name and no name twice. The launcher sets the four names below itself, so a forwarded one is refused before any guest runs.
+if (flags.length % 2 !== 0) refuse("the forwarded flags are not --name value pairs");
+const seenNames = new Set<string>();
 for (let i = 0; i < flags.length; i += 2) {
-  if (/^--(tool-head|guest-token|resume|secrets-stdin)$/.test(flags[i] ?? "")) refuse(`${flags[i]} is set by the launcher and cannot be forwarded`);
+  const name = flags[i] ?? "";
+  if (!/^--[a-z][a-z0-9-]*$/.test(name)) refuse(`${name} is not a flag name`);
+  if (seenNames.has(name)) refuse(`${name} is given twice`);
+  if (/^--(tool-head|guest-token|resume|secrets-stdin)$/.test(name)) refuse(`${name} is set by the launcher and cannot be forwarded`);
+  seenNames.add(name);
 }
+
 const deadline = Date.now() + deadlineMs;
 const left = (): number => Math.max(1, deadline - Date.now());
 

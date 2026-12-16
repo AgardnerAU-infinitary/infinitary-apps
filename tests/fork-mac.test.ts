@@ -18,7 +18,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import { loadRegister } from "../scripts/fork/candidate.ts";
 import {
@@ -30,9 +31,11 @@ import {
   checkSource,
   checkTool,
   cleanEnv,
+  flags,
   importCertificates,
   listScratchKeychain,
   makeScratchHome,
+  prepareGateTree,
   readJournal,
   reclaimKeychain,
   recordCompletion,
@@ -206,13 +209,16 @@ describe("the fork's Mac build", () => {
         join(root, "packaging/release-source.json"),
         JSON.stringify({ ...source, downloadBase: "https://nuc.tail90f56f.ts.net:10000/" }),
       );
+      // The feed generator loads nothing from a build copy, so it runs with no copy beside it.
       const feed = (version: string, out: string) =>
-        spawnSync("node", [join(real, "scripts/fork/mac-feed.ts"), root, zip, version, out], {
+        spawnSync("node", [join(real, "scripts/fork/mac-feed.ts"), zip, version, out], {
           encoding: "utf8",
+          cwd: dir,
         });
       const ok = feed("0.8.18-alpha.1001", join(dir, "feeds"));
       expect(ok.status, ok.stderr).toBe(0);
-      const staged = JSON.parse(readFileSync(join(dir, "feeds/alpha-mac.yml"), "utf8"));
+      const text = readFileSync(join(dir, "feeds/alpha-mac.yml"), "utf8");
+      const staged = JSON.parse(text);
       expect(staged.version).toBe("0.8.18-alpha.1001");
       expect(staged.files[0].sha512).toBe(createHash("sha512").update(bytes).digest("base64"));
       expect(staged.files[0].size).toBe(bytes.length);
@@ -220,21 +226,54 @@ describe("the fork's Mac build", () => {
         "https://nuc.tail90f56f.ts.net:10000/releases/v0.8.18-alpha.1001/Infinitary-0.8.18-alpha.1001-universal.zip",
       );
       expect(staged.path).toBe(staged.files[0].url);
-      // A resume reuses the saved build copy, whose compiled-in origin may be any: the feed is judged against the approved origin.
-      writeFileSync(
-        join(root, "packaging/release-source.json"),
-        JSON.stringify({ ...source, downloadBase: "https://example.invalid/" }),
+      // The app's own `macFeed`, run from the work copy with the fork origin compiled in, writes these same bytes.
+      const reference = spawnSync(
+        "node",
+        [
+          "--input-type=module",
+          "-e",
+          `const { openModuleRunner, REPO_ROOT } = await import(${JSON.stringify(pathToFileURL(join(root, "scripts/moduleRunner.ts")).href)});
+const modules = await openModuleRunner();
+const { macFeed } = await modules.import(REPO_ROOT + "/src/core/update/releaseFeeds.ts");
+process.stdout.write(macFeed({ version: "0.8.18-alpha.1001", zip: { asset: ${JSON.stringify(basename(zip))}, size: ${bytes.length}, sha512: ${JSON.stringify(staged.sha512)} } }));
+await modules.close();`,
+        ],
+        { encoding: "utf8" },
       );
-      const foreign = feed("0.8.18-alpha.1001", join(dir, "foreign"));
-      expect(foreign.status).not.toBe(0);
-      expect(foreign.stderr).toMatch(/approved origin/);
-      expect(existsSync(join(dir, "foreign/alpha-mac.yml"))).toBe(false);
+      expect(reference.status, reference.stderr).toBe(0);
+      expect(text).toBe(reference.stdout);
       const bad = feed("not-a-version", join(dir, "other"));
       expect(bad.status).not.toBe(0);
       expect(existsSync(join(dir, "other/alpha-mac.yml"))).toBe(false);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("reads flags in one grammar, so the receiver and the launcher agree on what a name is", () => {
+    expect(Object.fromEntries(flags(["--out", "/o", "--tool-head", "abc"]))).toEqual({
+      out: "/o",
+      "tool-head": "abc",
+    });
+    expect(() => flags(["tool-head", "abc"])).toThrow(/not a flag name/);
+    expect(() => flags(["--out"])).toThrow(/pairs/);
+    expect(() => flags(["--out", "/o", "--out", "/p"])).toThrow(/given twice/);
+  });
+
+  it("runs the resume's final gate from a fresh pinned clone with its own dependencies, never from the saved copy", () => {
+    const steps: string[] = [];
+    const dest = prepareGateTree(
+      "/approved/src",
+      "a".repeat(40),
+      "/scratch/gate",
+      (command, args, cwd) => steps.push(`${cwd}: ${command} ${args.join(" ")}`),
+    );
+    expect(dest).toBe("/scratch/gate");
+    expect(steps).toEqual([
+      "/scratch: git clone -q --local /approved/src /scratch/gate",
+      `/scratch/gate: git checkout -q --detach ${"a".repeat(40)}`,
+      "/scratch/gate: pnpm install --frozen-lockfile",
+    ]);
   });
 
   it("stops the notarizer before any Apple call when its key, archive or source is missing, with a stand-in xcrun that must never run", () => {
@@ -632,6 +671,22 @@ if (input) writeFileSync(${JSON.stringify(got)}, JSON.stringify({ args: process.
           `${owned} is set by the launcher and cannot be forwarded; no secret was sent`,
         );
         expect(existsSync(got), owned).toBe(false);
+      }
+      // One grammar at both ends: a name without its dashes, a value-less flag and a repeated name are refused before any guest runs.
+      for (const [bad, why] of [
+        [["tool-head", "b".repeat(40)], /is not a flag name/],
+        [["--out", "/o", "--sneaky"], /not --name value pairs/],
+        [["--out", "/o", "--out", "/p"], /is given twice/],
+      ] as const) {
+        const refused = spawnSync("node", [launcher, ...lead, "vm1", tool, head, ...bad], {
+          encoding: "utf8",
+          env: { ...guestEnv, ...secrets },
+        });
+        expect(refused.status, bad.join(" ")).toBe(1);
+        expect(refused.stderr, bad.join(" ")).toMatch(why);
+        expect(refused.stderr).toContain("no secret was sent");
+        expect(existsSync(got), bad.join(" ")).toBe(false);
+        expect(existsSync(join(store, "seen")), bad.join(" ")).toBe(false);
       }
       const ok = launch({});
       expect(ok.status, ok.stderr).toBe(0);

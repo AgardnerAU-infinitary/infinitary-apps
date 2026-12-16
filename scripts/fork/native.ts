@@ -13,8 +13,8 @@
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { closeSync, cpSync, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, renameSync, rmSync, writeFileSync, writeSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { closeSync, constants, cpSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, realpathSync, renameSync, rmSync, statSync, writeFileSync, writeSync } from "node:fs";
+import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   type ApprovedPair,
@@ -82,17 +82,30 @@ const flags = (argv: string[]): Map<string, string[]> => {
 
 /** The releases a build request names; a selection of no release built nothing, which must not read as a finished build. */
 export function selectReleases(official: boolean, only: string | undefined) {
-  return (official ? OFFICIAL_RELEASES : RELEASES).filter((r) => !only || String(r.id) === only);
+  return (official ? OFFICIAL_RELEASES : RELEASES).filter((r) => only === undefined || String(r.id) === only);
 }
 
-/** Flips the last byte of a disposable copy in place, so a package of any size is never read whole. */
-export function flipLastByte(file: string): void {
-  // A copy that kept a link (cpSync preserves them) would let the write reach a file outside the run's own folder.
-  const own = lstatSync(file);
-  if (!own.isFile() || own.nlink !== 1) throw new Error(`${file} is not a plain file of the disposable copy, so it is not modified`);
-  const fd = openSync(file, "r+");
+/**
+ * Flips the last byte of a disposable copy in place, so a package of any size is never read whole. The file is opened without
+ * following a link and judged through that descriptor, never through its path, so a path swapped after the check cannot
+ * redirect the write: it must be a single-link regular file whose real path lies inside the run's own folder `root`.
+ */
+export function flipLastByte(file: string, root: string): void {
+  const refuse = (): never => {
+    throw new Error(`${file} is not a plain file of the run's disposable copy, so it is not modified`);
+  };
+  let fd = -1;
   try {
-    const at = fstatSync(fd).size - 1;
+    fd = openSync(file, constants.O_RDWR | constants.O_NOFOLLOW);
+  } catch {
+    refuse();
+  }
+  try {
+    const opened = fstatSync(fd);
+    const inside = realpathSync(file);
+    const base = realpathSync(root);
+    if (!opened.isFile() || opened.nlink !== 1 || !inside.startsWith(`${base}${sep}`) || statSync(inside).ino !== opened.ino) refuse();
+    const at = opened.size - 1;
     const one = Buffer.alloc(1);
     readSync(fd, one, 0, 1, at);
     one[0] = (one[0] ?? 0) ^ 0xff;
@@ -658,7 +671,7 @@ async function execute(o: Run): Promise<Observation[]> {
     claim(tampered);
     cpSync(dirOf(2), tampered, { recursive: true });
     const victim = join(tampered, nameOf(2));
-    flipLastByte(victim);
+    flipLastByte(victim, runRoot);
     let reachedInstaller = false;
     const refused = installVerified({
       verify: verifyFor(2, tampered),
@@ -862,7 +875,7 @@ async function execute(o: Run): Promise<Observation[]> {
     fact(obs, "never-goes-back", same.code === 3 && older.code === 3 && isInstalled(2, sample(c)), { sameExit: same.code, olderExit: older.code });
 
     // A published package that differs from its checksum stops the updater with the installed release unchanged.
-    publish(3, flipLastByte);
+    publish(3, (file) => flipLastByte(file, runRoot));
     const changed = update(3);
     fact(obs, "changed-package-refused", changed.code === 65 && isInstalled(2, sample(c)), { exit: changed.code, version: installedVersion() });
 
@@ -980,7 +993,7 @@ const userEnv = () => ({ XDG_RUNTIME_DIR: "/run/user/1000", DBUS_SESSION_BUS_ADD
 const shellQuote = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
 const pick = (s: Record<string, string>) => ({ active: s.active, runs: s.runs, noSandbox: s.noSandbox, sandboxed: s.sandboxed, pid: s.pid, package: s.package, link: s.link, helper: s.helper });
 
-async function main(argv: string[]): Promise<number> {
+export async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
   const f = flags(rest);
   const work = resolve(f.get("work")?.[0] ?? "");
@@ -988,7 +1001,8 @@ async function main(argv: string[]): Promise<number> {
     // Builds each release from a fresh checkout of its approved source into a fresh folder, then records what that
     // build is. The packages in `pkg/` are those this command made and nothing else.
     const approved = JSON.parse(readFileSync(join(work, "approved.json"), "utf8")) as ApprovedPair[];
-    const only = f.get("release")?.[0];
+    // A flag that is present with no value names no release; it must not read as an absent flag, which builds them all.
+    const only = f.has("release") ? (f.get("release")?.[0] ?? "") : undefined;
     const official = f.get("official")?.[0] === "true";
     const chosen = selectReleases(official, only);
     if (!chosen.length) {

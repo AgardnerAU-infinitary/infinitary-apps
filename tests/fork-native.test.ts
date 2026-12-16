@@ -1,8 +1,9 @@
-import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, linkSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   flipLastByte,
+  main,
   RELEASES,
   selectReleases,
   snapshotMismatch,
@@ -104,18 +105,24 @@ describe("the native rehearsal's snapshot setup", () => {
 });
 
 describe("the native rehearsal's disposable copy and build selection", () => {
-  // Intent: the rehearsal's fault injection changes only a plain file of its own copy, never what a copied link points at.
-  it("flips the last byte of a plain file and refuses a link, leaving the file it points at untouched", () => {
+  // Intent: the rehearsal's fault injection changes only a plain file of its own run folder, never what a copied link points at.
+  it("flips the last byte of a plain file and refuses a link, a hard link and a file outside the run folder", () => {
     const root = scratchDir("fork-native-flip-");
-    const plain = join(root, "pkg.deb");
+    const run = join(root, "run");
+    mkdirSync(run);
+    const plain = join(run, "pkg.deb");
     writeFileSync(plain, Buffer.from([1, 2, 3]));
-    flipLastByte(plain);
+    flipLastByte(plain, run);
     expect([...readFileSync(plain)]).toEqual([1, 2, 0xfc]);
     const outside = join(root, "outside.txt");
     writeFileSync(outside, "keep");
-    const link = join(root, "link.deb");
+    const link = join(run, "link.deb");
     symlinkSync(outside, link);
-    expect(() => flipLastByte(link)).toThrow(/not a plain file/);
+    expect(() => flipLastByte(link, run)).toThrow(/not a plain file/);
+    const hard = join(run, "hard.deb");
+    linkSync(outside, hard);
+    expect(() => flipLastByte(hard, run)).toThrow(/not a plain file/);
+    expect(() => flipLastByte(outside, run)).toThrow(/not a plain file/);
     expect(readFileSync(outside, "utf8")).toBe("keep");
   });
 
@@ -127,5 +134,20 @@ describe("the native rehearsal's disposable copy and build selection", () => {
     expect(selectReleases(false, String(RELEASES[1].id)).map((r) => r.id)).toEqual([
       RELEASES[1].id,
     ]);
+  });
+
+  // Intent: a release flag with no value names no release, so the build command refuses before any build, never builds them all.
+  it("refuses a build whose release flag is empty or unknown, before it reaches any build", async () => {
+    const work = scratchDir("fork-native-build-");
+    writeFileSync(join(work, "approved.json"), "[]");
+    for (const extra of [
+      ["--release", ""],
+      ["--release", "99"],
+      ["--release"],
+      ["--release", "99", "--official", "true"],
+    ]) {
+      expect(await main(["build", "--work", work, ...extra]), extra.join(" ")).toBe(2);
+    }
+    expect(existsSync(join(work, "clean"))).toBe(false);
   });
 });
