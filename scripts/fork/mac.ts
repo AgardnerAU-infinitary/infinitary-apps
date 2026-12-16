@@ -116,12 +116,20 @@ const SECURITY_CAUSES: [RegExp, string][] = [
  * that are not such an echo (they start with a command word or carry a -p or -P argument) are read for the cause.
  */
 export function securityFailure(command: string, status: number | null, said: string): string {
+  return `${securityStep(command)} failed (status ${status}): ${securityCause(command, said)}`;
+}
+
+function securityStep(command: string): string {
   const word = command.split(" ")[0] ?? "";
   // An import names its file, which holds no secret, so the log says which of the two imports failed.
   const file = word === "import" ? (command.split(" ")[1] ?? "").replace(/^"|"$/g, "").split("/").pop() : undefined;
+  return `the scratch keychain step "${file ? `${word} ${file}` : word}"`;
+}
+
+function securityCause(command: string, said: string): string {
+  const word = command.split(" ")[0] ?? "";
   const lines = said.split("\n").filter((line) => !line.trimStart().startsWith(word) && !/\s-[pP]\s/.test(line));
-  const cause = SECURITY_CAUSES.find(([pattern]) => pattern.test(lines.join("\n")))?.[1] ?? "unrecognised output, discarded";
-  return `the scratch keychain step "${file ? `${word} ${file}` : word}" failed (status ${status}): ${cause}`;
+  return SECURITY_CAUSES.find(([pattern]) => pattern.test(lines.join("\n")))?.[1] ?? "unrecognised output, discarded";
 }
 
 /**
@@ -130,8 +138,15 @@ export function securityFailure(command: string, status: number | null, said: st
  */
 export function securityProblem(command: string, status: number | null, said: string, tolerateExisting = false): string | undefined {
   if (status === 0 && !/fail|error|denied|not found/i.test(said)) return undefined;
-  const message = securityFailure(command, status, said);
-  return tolerateExisting && message.endsWith(ALREADY_IN_KEYCHAIN) ? undefined : message;
+  // Only a completed tool run that reported the duplicate counts; a child ended by a signal has no status and still fails.
+  if (tolerateExisting && status !== null && securityCause(command, said) === ALREADY_IN_KEYCHAIN) return undefined;
+  return securityFailure(command, status, said);
+}
+
+/** The two imports: the identity must import cleanly, while the intermediate may already be present in the identity's chain. */
+export function importCertificates(step: (command: string, tolerateExisting?: boolean) => void, p12: string, intermediate: string, keychain: string, password: string): void {
+  step(`import ${q(p12)} -k ${q(keychain)} -f pkcs12 -P ${q(password)} -T /usr/bin/codesign -T /usr/bin/security`);
+  step(`import ${q(intermediate)} -k ${q(keychain)}`, true);
 }
 
 /** `security -i` reads its command from standard input, so a password never sits on a command line. */
@@ -567,9 +582,8 @@ async function buildLocked(a: Admitted): Promise<void> {
       security(`create-keychain -p ${q(keychainPassword)} ${q(keychain)}`);
       security(`set-keychain-settings -lut 21600 ${q(keychain)}`);
       security(`unlock-keychain -p ${q(keychainPassword)} ${q(keychain)}`);
-      security(`import ${q(p12)} -k ${q(keychain)} -f pkcs12 -P ${q(secrets.FORK_P12_PASSWORD)} -T /usr/bin/codesign -T /usr/bin/security`);
+      importCertificates(security, p12, intermediate, keychain, secrets.FORK_P12_PASSWORD);
       rmSync(p12);
-      security(`import ${q(intermediate)} -k ${q(keychain)}`, true);
       security(`set-key-partition-list -S apple-tool:,apple:,codesign: -s -k ${q(keychainPassword)} ${q(keychain)}`);
       const found = spawnSync("/usr/bin/security", ["find-identity", "-p", "codesigning", keychain], { encoding: "utf8", env: cleanEnv() });
       appendFileSync(logFile, `find-identity: ${found.stdout.replace(/[0-9A-F]{40}/g, "<sha1>")}\n`);

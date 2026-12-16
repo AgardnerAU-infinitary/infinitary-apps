@@ -25,6 +25,7 @@ import {
   checkPair,
   checkSource,
   checkTool,
+  importCertificates,
   readJournal,
   reclaimKeychain,
   recordCompletion,
@@ -1445,7 +1446,7 @@ process.stdin.resume();
     }
   });
 
-  // INF-25: the real run stopped on the intermediate import because a Developer ID export already carries that certificate.
+  // INF-25: a Developer ID export can already carry the intermediate certificate, so only that import tolerates a duplicate.
   it("tolerates an already-present certificate only where the caller says so", () => {
     const said = "SecKeychainItemImport: The specified item already exists in the keychain.";
     expect(securityProblem("import /tmp/ca.cer -k k", 1, said, true)).toBeUndefined();
@@ -1463,5 +1464,25 @@ process.stdin.resume();
     expect(
       securityProblem("import /tmp/ca.cer -k k", 0, "1 certificate imported.", true),
     ).toBeUndefined();
+    // A child ended by a signal has no status: it fails even when its output holds the duplicate sentence.
+    expect(securityProblem("import /tmp/ca.cer -k k", null, said, true)).toContain("status null");
+  });
+
+  it("the production import calls tolerate a duplicate only on the intermediate", () => {
+    const said = "SecKeychainItemImport: The specified item already exists in the keychain.";
+    const run = (failing: "p12" | "cer", status: number | null) => {
+      const seen: string[] = [];
+      const step = (command: string, tolerate = false) => {
+        seen.push(command.split(" ")[1] ?? "");
+        const isFailing = command.includes(failing === "p12" ? "id.p12" : "ca.cer");
+        const problem = isFailing ? securityProblem(command, status, said, tolerate) : undefined;
+        if (problem) throw new Error(problem);
+      };
+      importCertificates(step, "/s/id.p12", "/s/ca.cer", "/s/k", "pw");
+      return seen;
+    };
+    expect(run("cer", 1)).toHaveLength(2);
+    expect(() => run("p12", 1)).toThrow("already in the keychain");
+    expect(() => run("cer", null)).toThrow("status null");
   });
 });
