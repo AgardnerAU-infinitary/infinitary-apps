@@ -122,7 +122,10 @@ describe("the native rehearsal's disposable copy and build selection", () => {
     const hard = join(run, "hard.deb");
     linkSync(outside, hard);
     expect(() => flipLastByte(hard, run)).toThrow(/not a plain file/);
-    expect(() => flipLastByte(outside, run)).toThrow(/not a plain file/);
+    const stray = join(root, "stray.deb");
+    writeFileSync(stray, Buffer.from([7]));
+    expect(() => flipLastByte(stray, run)).toThrow(/not a plain file/);
+    expect([...readFileSync(stray)]).toEqual([7]);
     expect(readFileSync(outside, "utf8")).toBe("keep");
   });
 
