@@ -21,6 +21,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadRegister } from "../scripts/fork/candidate.ts";
 import {
+  buildApp,
   buildChildEnv,
   checkGuestToken,
   checkNoOverlap,
@@ -1626,6 +1627,59 @@ process.stdin.resume();
     } finally {
       try {
         chmodSync(join(scratch, "home"), 0o700);
+      } catch {}
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it("hands the Go build, packaging and signature check the scratch environment at the launch boundary", () => {
+    const calls: { command: string; args: string[]; env: NodeJS.ProcessEnv }[] = [];
+    buildApp(
+      {
+        work: "/w",
+        app: "/o/Infinitary.app",
+        out: "/o",
+        version: "0.8.18-alpha.1001",
+        bundleVersion: "0.8.18",
+        goRoot: "/go",
+        keychain: "/s/k.keychain-db",
+      },
+      (command, args, _cwd, env) => calls.push({ command, args, env }),
+    );
+    expect(calls.map((c) => c.args[0])).toEqual([
+      "scripts/build-tailscale.ts",
+      "build",
+      "exec",
+      "/o/Infinitary.app",
+    ]);
+    for (const c of calls) {
+      expect(c.env.GOFLAGS?.split(" ")).toContain("-modcacherw");
+      expect(c.env.CSC_KEYCHAIN).toBe("/s/k.keychain-db");
+      expect(c.env.PATH?.startsWith("/go/bin:")).toBe(true);
+    }
+  });
+
+  it("does not change permissions through a link in the cache path", () => {
+    const home = mkdtempSync(join(tmpdir(), "fork-mac-ancestor-"));
+    const scratch = join(home, ".fork-mac-scratch");
+    const outside = join(home, "outside");
+    const cache = join(outside, "go", "pkg", "mod", "x@v1");
+    try {
+      mkdirSync(scratch, { mode: 0o700 });
+      mkdirSync(cache, { recursive: true });
+      chmodSync(cache, 0o555);
+      symlinkSync(outside, join(scratch, "home"));
+      writeFileSync(join(scratch, "fork-signing.keychain-db"), "k");
+      reclaimKeychain(
+        join(scratch, "fork-signing.keychain-db"),
+        () => ({ status: 0 }),
+        () => "",
+      );
+      expect(existsSync(scratch)).toBe(false);
+      expect(statSync(cache).mode & 0o777).toBe(0o555);
+    } finally {
+      try {
+        chmodSync(cache, 0o700);
       } catch {}
       rmSync(home, { recursive: true, force: true });
     }

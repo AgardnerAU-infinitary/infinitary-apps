@@ -212,6 +212,22 @@ const run = (command: string, args: string[], cwd: string, env: NodeJS.ProcessEn
   if (r.status !== 0) throw new Error(`${command} ${args.slice(0, 3).join(" ")} exited ${r.status}`);
 };
 
+/** The Go build, packaging and signature check: each child sees the scratch keychain's path and nothing of the signing or notary material. */
+export function buildApp(
+  a: { work: string; app: string; out: string; version: string; bundleVersion: string; goRoot: string; keychain: string },
+  exec: (command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv) => void = run,
+): void {
+  const buildEnv = buildChildEnv(a.goRoot, a.keychain, a.version);
+  exec("node", ["scripts/build-tailscale.ts"], a.work, buildEnv);
+  exec("pnpm", ["build"], a.work, buildEnv);
+  exec("pnpm", [
+    "exec", "electron-builder", "--mac", "dir", "--universal", "--publish", "never", "-c.mac.notarize=false",
+    `-c.extraMetadata.version=${a.version}`, `-c.mac.bundleShortVersion=${a.bundleVersion}`, `-c.mac.bundleVersion=${a.bundleVersion}`,
+    `-c.directories.output=${join(a.out, "dist")}`,
+  ], a.work, buildEnv);
+  exec("scripts/verify-app.sh", [a.app, "--signed"], a.work, buildEnv);
+}
+
 /** A failed Git command is a refusal, never an empty answer: an unreadable checkout must not read as clean. */
 const git = (cwd: string, ...args: string[]): string => {
   const r = spawnSync("git", args, { cwd, encoding: "utf8", env: cleanEnv() });
@@ -401,9 +417,14 @@ export function recordedKeychain(home = GUEST_HOME()): string | undefined {
  * Every file in the scratch folder but the keychain: each is removed on its own, so one that cannot be removed never keeps the others
  * on disk. It returns the names left, which are surfaced and keep the folder as the record.
  */
-/** A Go module cache from an earlier build is read-only for its owner; make only that tree writable, never following a link. */
-export function makeModcacheWritable(root: string): void {
-  const walk = (path: string): void => {
+/**
+ * A Go module cache from an earlier build is read-only for its owner; make only that tree writable. Every component from the scratch
+ * folder down must be a real folder, so a link in the path (or inside the cache) is never followed and nothing outside is touched.
+ */
+export function makeModcacheWritable(scratch: string): void {
+  let path = scratch;
+  for (const part of ["home", "go", "pkg", "mod"]) {
+    path = join(path, part);
     let st: ReturnType<typeof lstatSync>;
     try {
       st = lstatSync(path);
@@ -411,10 +432,14 @@ export function makeModcacheWritable(root: string): void {
       return;
     }
     if (!st.isDirectory() || st.isSymbolicLink()) return;
-    chmodSync(path, st.mode | 0o700);
-    for (const name of readdirSync(path)) walk(join(path, name));
+  }
+  const walk = (at: string): void => {
+    const st = lstatSync(at);
+    if (!st.isDirectory() || st.isSymbolicLink()) return;
+    chmodSync(at, st.mode | 0o700);
+    for (const name of readdirSync(at)) walk(join(at, name));
   };
-  walk(root);
+  walk(path);
 }
 
 function clearCredentials(dir: string): string[] {
@@ -426,7 +451,7 @@ function clearCredentials(dir: string): string[] {
   }
   const left: string[] = [];
   try {
-    makeModcacheWritable(join(dir, "home", "go", "pkg", "mod"));
+    makeModcacheWritable(dir);
   } catch {}
   for (const name of names) {
     try {
@@ -660,16 +685,7 @@ async function buildLocked(a: Admitted): Promise<void> {
       run("/usr/bin/codesign", ["--verify", "--strict", probe], scratch, cleanEnv());
       rmSync(probe);
 
-      // The build sees the scratch keychain's path and nothing of the signing or notary material.
-      const buildEnv = buildChildEnv(goRoot, keychain, version);
-      run("node", ["scripts/build-tailscale.ts"], work, buildEnv);
-      run("pnpm", ["build"], work, buildEnv);
-      run("pnpm", [
-        "exec", "electron-builder", "--mac", "dir", "--universal", "--publish", "never", "-c.mac.notarize=false",
-        `-c.extraMetadata.version=${version}`, `-c.mac.bundleShortVersion=${bundleVersion}`, `-c.mac.bundleVersion=${bundleVersion}`,
-        `-c.directories.output=${join(out, "dist")}`,
-      ], work, buildEnv);
-      run("scripts/verify-app.sh", [app, "--signed"], work, buildEnv);
+      buildApp({ work, app, out, version, bundleVersion, goRoot, keychain });
       // The launch and worker gates run under the project's own throwaway homes, with no signing or notary material.
       run("scripts/check-app-launch.sh", [app, version], work, cleanEnv());
       run("scripts/check-helper.sh", [app], work, cleanEnv());
