@@ -36,6 +36,7 @@ import {
   restoreApp,
   runAndRetire,
   securityFailure,
+  securityProblem,
 } from "../scripts/fork/mac.ts";
 import { prepareRecipient } from "../src/core/secrets/recipient.ts";
 
@@ -1399,7 +1400,7 @@ process.stdin.resume();
       `security: SecKeychainItemImport: MAC verification failed during PKCS12 import (wrong password?)\n${echoed}`,
     );
     expect(known).toBe(
-      'the scratch keychain step "import" failed (status 1): the PKCS12 integrity check failed (wrong password or damaged file)',
+      'the scratch keychain step "import x.p12" failed (status 1): the PKCS12 integrity check failed (wrong password or damaged file)',
     );
     const unknown = securityFailure("unlock-keychain -p x k", 1, `something new\n${echoed}`);
     expect(unknown).toBe(
@@ -1424,7 +1425,7 @@ process.stdin.resume();
       ],
     ] as const)
       expect(securityFailure("import /tmp/x -k k", 1, said)).toBe(
-        `the scratch keychain step "import" failed (status 1): ${cause}`,
+        `the scratch keychain step "import x" failed (status 1): ${cause}`,
       );
     // Generic fragments are not diagnostics: an open failure is not reported as a missing file or a decode error.
     expect(securityFailure("import /tmp/x -k k", 1, "security: cannot open the file")).toContain(
@@ -1442,5 +1443,25 @@ process.stdin.resume();
       expect(message).not.toContain("secret");
       expect(message).not.toContain("k3y-pass");
     }
+  });
+
+  // INF-25: the real run stopped on the intermediate import because a Developer ID export already carries that certificate.
+  it("tolerates an already-present certificate only where the caller says so", () => {
+    const said = "SecKeychainItemImport: The specified item already exists in the keychain.";
+    expect(securityProblem("import /tmp/ca.cer -k k", 1, said, true)).toBeUndefined();
+    expect(securityProblem("import /tmp/id.p12 -k k", 1, said)).toBe(
+      'the scratch keychain step "import id.p12" failed (status 1): the item is already in the keychain',
+    );
+    expect(
+      securityProblem(
+        "import /tmp/ca.cer -k k",
+        1,
+        "SecKeychainItemImport: Unable to decode the provided data.",
+        true,
+      ),
+    ).toContain("could not be decoded");
+    expect(
+      securityProblem("import /tmp/ca.cer -k k", 0, "1 certificate imported.", true),
+    ).toBeUndefined();
   });
 });

@@ -97,13 +97,15 @@ export function requireGuest(
 }
 type Listing = { status: number | null; stdout?: string };
 
+const ALREADY_IN_KEYCHAIN = "the item is already in the keychain";
+
 // Each pattern is a diagnostic the Security framework prints; a generic fragment is not matched, so one cause is never named for another.
 const SECURITY_CAUSES: [RegExp, string][] = [
   [/MAC verification failed/i, "the PKCS12 integrity check failed (wrong password or damaged file)"],
   [/Unable to decode the provided data/i, "the file could not be decoded"],
   [/specified keychain is not a valid keychain file/i, "the keychain file is not valid"],
   [/keychain with the same name already exists/i, "a keychain with that name already exists"],
-  [/specified item already exists in the keychain/i, "the item is already in the keychain"],
+  [/specified item already exists in the keychain/i, ALREADY_IN_KEYCHAIN],
   [/User interaction is not allowed/i, "the keychain needed user interaction"],
   [/No such file or directory/i, "a file does not exist"],
 ];
@@ -115,15 +117,28 @@ const SECURITY_CAUSES: [RegExp, string][] = [
  */
 export function securityFailure(command: string, status: number | null, said: string): string {
   const word = command.split(" ")[0] ?? "";
+  // An import names its file, which holds no secret, so the log says which of the two imports failed.
+  const file = word === "import" ? (command.split(" ")[1] ?? "").replace(/^"|"$/g, "").split("/").pop() : undefined;
   const lines = said.split("\n").filter((line) => !line.trimStart().startsWith(word) && !/\s-[pP]\s/.test(line));
   const cause = SECURITY_CAUSES.find(([pattern]) => pattern.test(lines.join("\n")))?.[1] ?? "unrecognised output, discarded";
-  return `the scratch keychain step "${word}" failed (status ${status}): ${cause}`;
+  return `the scratch keychain step "${file ? `${word} ${file}` : word}" failed (status ${status}): ${cause}`;
+}
+
+/**
+ * The failure a `security -i` step reports, or undefined when it succeeded. The intermediate certificate import tolerates the
+ * tool's own "already exists" diagnostic, because a Developer ID export commonly carries that certificate in its chain.
+ */
+export function securityProblem(command: string, status: number | null, said: string, tolerateExisting = false): string | undefined {
+  if (status === 0 && !/fail|error|denied|not found/i.test(said)) return undefined;
+  const message = securityFailure(command, status, said);
+  return tolerateExisting && message.endsWith(ALREADY_IN_KEYCHAIN) ? undefined : message;
 }
 
 /** `security -i` reads its command from standard input, so a password never sits on a command line. */
-const security = (command: string): void => {
+const security = (command: string, tolerateExisting = false): void => {
   const r = writer("/usr/bin/security", ["-i"], { input: `${command}\n`, encoding: "utf8", env: cleanEnv() });
-  if (r.status !== 0 || /fail|error|denied|not found/i.test(r.stdout + r.stderr)) throw new Error(securityFailure(command, r.status, `${r.stdout}${r.stderr}`));
+  const problem = securityProblem(command, r.status, `${r.stdout}${r.stderr}`, tolerateExisting);
+  if (problem) throw new Error(problem);
 };
 const q = (value: string): string => JSON.stringify(value);
 
@@ -554,7 +569,7 @@ async function buildLocked(a: Admitted): Promise<void> {
       security(`unlock-keychain -p ${q(keychainPassword)} ${q(keychain)}`);
       security(`import ${q(p12)} -k ${q(keychain)} -f pkcs12 -P ${q(secrets.FORK_P12_PASSWORD)} -T /usr/bin/codesign -T /usr/bin/security`);
       rmSync(p12);
-      security(`import ${q(intermediate)} -k ${q(keychain)}`);
+      security(`import ${q(intermediate)} -k ${q(keychain)}`, true);
       security(`set-key-partition-list -S apple-tool:,apple:,codesign: -s -k ${q(keychainPassword)} ${q(keychain)}`);
       const found = spawnSync("/usr/bin/security", ["find-identity", "-p", "codesigning", keychain], { encoding: "utf8", env: cleanEnv() });
       appendFileSync(logFile, `find-identity: ${found.stdout.replace(/[0-9A-F]{40}/g, "<sha1>")}\n`);
