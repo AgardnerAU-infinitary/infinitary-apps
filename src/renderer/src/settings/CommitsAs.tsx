@@ -33,16 +33,21 @@ export function CommitsAs({
   // refusal are not unmounted before the write settles.
   const [saving, setSaving] = useState(false);
   const change = useRef<HTMLButtonElement>(null);
+  // Change takes the focus back once the form is gone and Change is enabled again: it cannot take
+  // it while a save still holds it disabled.
+  const refocus = useRef(false);
+  useEffect(() => {
+    if (!refocus.current || open || saving || !change.current) return;
+    refocus.current = false;
+    focusWithRing(change.current);
+  }, [open, saving]);
   const saved = connection.commitIdentity;
   const revision = connection.identityRevision;
   if (saved === undefined || !revision) return null;
   const pair = saved && saved !== "unreadable" ? saved : null;
   const close = () => {
+    refocus.current = true;
     setOpen(false);
-    // The form is gone once this commits; Change is the press that opened it.
-    requestAnimationFrame(() => {
-      if (change.current) focusWithRing(change.current);
-    });
   };
   return (
     <div data-commit-identity={connection.host}>
