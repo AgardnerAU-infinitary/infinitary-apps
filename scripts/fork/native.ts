@@ -13,7 +13,7 @@
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { closeSync, cpSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, renameSync, rmSync, writeFileSync, writeSync } from "node:fs";
+import { closeSync, cpSync, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, renameSync, rmSync, writeFileSync, writeSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -81,7 +81,10 @@ const flags = (argv: string[]): Map<string, string[]> => {
 };
 
 /** Flips the last byte of a disposable copy in place, so a package of any size is never read whole. */
-function flipLastByte(file: string): void {
+export function flipLastByte(file: string): void {
+  // A copy that kept a link (cpSync preserves them) would let the write reach a file outside the run's own folder.
+  const own = lstatSync(file);
+  if (!own.isFile() || own.nlink !== 1) throw new Error(`${file} is not a plain file of the disposable copy, so it is not modified`);
   const fd = openSync(file, "r+");
   try {
     const at = fstatSync(fd).size - 1;
@@ -431,6 +434,8 @@ async function execute(o: Run): Promise<Observation[]> {
     forkDefaultSha: forkDefault,
     forkBase: ORIGIN,
     repo: treeOf(n),
+    // Each release is a clean clone of its own source, so each is judged in its own clone.
+    repos: Object.fromEntries(([1, 2, 3] as const).map((k) => [rec(k).record.sourceSha, treeOf(k)])),
     previous: n === 1 ? null : rec(1),
     installed: n === 1 ? null : rec((n - 1) as 1 | 2),
     targets: NATIVE_TARGETS,
@@ -980,8 +985,13 @@ async function main(argv: string[]): Promise<number> {
     const approved = JSON.parse(readFileSync(join(work, "approved.json"), "utf8")) as ApprovedPair[];
     const only = f.get("release")?.[0];
     const official = f.get("official")?.[0] === "true";
-    for (const r of official ? OFFICIAL_RELEASES : RELEASES) {
-      if (only && String(r.id) !== only) continue;
+    const chosen = (official ? OFFICIAL_RELEASES : RELEASES).filter((r) => !only || String(r.id) === only);
+    // A selection that names no release of this mode built nothing, which must not read as a finished build.
+    if (!chosen.length) {
+      console.error(`no ${official ? "official-origin" : "fork"} release has the id ${only}`);
+      return 2;
+    }
+    for (const r of chosen) {
       const clean = join(work, "clean", r.tree);
       const pair = slotPair(clean, r.tree, approved);
       console.log(r.version, await buildRelease({ work, tree: clean, version: r.version, pair, origin: official ? null : ORIGIN }));

@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 const IDENTITY = "Developer ID Application: ONE IDEA LATER PTY LTD (K4WRNRMX5C)";
 const INTERMEDIATE = "https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer";
 /** Release 1's approved source and the fork's download origin: the only ones a Mac build accepts. */
-const FORK_ORIGIN = "https://nuc.tail90f56f.ts.net:10000/";
+export const FORK_ORIGIN = "https://nuc.tail90f56f.ts.net:10000/";
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 const flags = (argv: string[]): Map<string, string> => {
@@ -698,10 +698,11 @@ async function buildLocked(a: Admitted): Promise<void> {
     // stapling or a failed feed step starts from the submitted bytes and never needs another submission.
     // The first run has no journal yet; the notarizer writes it at the upload, and every later run restores from it.
     if (resuming) restoreApp(submit, app, journal, admitted);
-    run("node", [join(HERE, "mac-notarize.ts"), src, submit, app, journal, ...(resuming && admitted ? ["--resume", `--admitted=${admitted.id}:${admitted.sha256}`] : [])], work, cleanEnv({
+    run("node", [join(HERE, "mac-notarize.ts"), src, submit, app, journal, ...(resuming && admitted ? ["--resume", `--admitted=${admitted.id}:${admitted.sha256}`] : []), ...(heldLease >= 0 ? ["--lease-fd=3"] : [])], work, cleanEnv({
       APPLE_API_KEY: key, APPLE_API_KEY_ID: secrets.FORK_NOTARY_KEY_ID, APPLE_API_ISSUER: secrets.FORK_NOTARY_ISSUER,
     }));
-    run("scripts/verify-app.sh", [app, "--signed", "--gatekeeper"], work, cleanEnv());
+    // From the approved source: a resume reuses the saved build copy, which is not checked again, so it never supplies this gate.
+    run("scripts/verify-app.sh", [app, "--signed", "--gatekeeper"], src, cleanEnv());
     const zip = join(out, `Infinitary-${version}-universal.zip`);
     run("/usr/bin/ditto", ["-c", "-k", "--sequesterRsrc", "--keepParent", app, zip], work, cleanEnv());
     run("node", [join(HERE, "mac-feed.ts"), work, zip, version, join(out, "feeds")], work, cleanEnv());

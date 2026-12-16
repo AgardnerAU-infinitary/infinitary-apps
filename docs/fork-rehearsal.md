@@ -3,7 +3,8 @@
 The fork rehearses its own releases before any live computer takes one.
 `scripts/fork/rehearsal.ts` stages a signed release record, checks it, and drives the package updater of an approved source against the fork's download origin.
 It needs only Node, git and python3, pushes nothing and holds no upstream credential.
-It runs from a checkout of the approved candidate source (`docs/fork-candidate.md`): that checkout supplies the updater, its test harness and the package names, so the rehearsal keeps no second copy of them.
+It runs from the tool checkout, the fork's `fleet/integration` branch, which holds `scripts/fork/` and the registers; the approved candidate source (`docs/fork-candidate.md`) is a separate checkout the commands take as an input (`--tree`), and it supplies the updater, its test harness and the package names, so the rehearsal keeps no second copy of them.
+A candidate source built from upstream holds no fork scripts, so the commands are never run from it.
 
 ## What the package updater verifies, and what it does not
 
@@ -46,6 +47,7 @@ A failure removes what it began.
 - an artifact is not a regular file, differs in size or digest, carries another name than the release gives that package, or has a published `.sha256` line the record does not give;
 - a real package has no build evidence, in the release, with the recorded digest, naming the approved source and base, listing that package's digest and target, and recording the version and download origin the packaged updater reads (they must be the release's own), or an artifact only stands in for a package and the check does not allow it.
 
+A last good or installed release built in a clone of its own is judged in that clone, named with `--previous-tree` or `--installed-tree`; one without such a flag is judged in `--tree`, which then has to hold its history.
 A record file the command line is told to read (`--previous`, `--installed`, `--previous-1`, `--previous-2`) that is missing, unreadable, broken or `null` is a refusal, never the same as leaving the flag out.
 An origin the URL parser rejects is a malformed record, not a crash.
 

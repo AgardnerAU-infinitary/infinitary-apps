@@ -4,10 +4,11 @@ import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   chmodSync,
+  closeSync,
   cpSync,
   existsSync,
   mkdirSync,
-  mkdtempSync,
+  openSync,
   readdirSync,
   readFileSync,
   realpathSync,
@@ -47,6 +48,7 @@ import {
   withModcacheRw,
 } from "../scripts/fork/mac.ts";
 import { prepareRecipient } from "../src/core/secrets/recipient.ts";
+import { scratchDir } from "./helpers/scratchDirs";
 
 describe("the fork's Mac build", () => {
   it("accepts only a virtual Mac whose user keychain search list is empty, and reads no keychain on a physical one", () => {
@@ -72,7 +74,7 @@ describe("the fork's Mac build", () => {
   });
 
   it("accepts a build head that descends from release 1 with the registered head's blobs and refuses a wrong pair", () => {
-    const dir = mkdtempSync(join(tmpdir(), "fork-mac-pair-"));
+    const dir = scratchDir("fork-mac-pair-");
     const git = (...a: string[]) =>
       execFileSync("git", a, {
         cwd: dir,
@@ -115,7 +117,7 @@ describe("the fork's Mac build", () => {
   });
 
   it("accepts only a clean checkout at the pinned head whose pinned files match byte for byte and nothing else changes", () => {
-    const dir = mkdtempSync(join(tmpdir(), "fork-mac-"));
+    const dir = scratchDir("fork-mac-");
     const git = (...a: string[]) =>
       execFileSync("git", a, {
         cwd: dir,
@@ -184,7 +186,7 @@ describe("the fork's Mac build", () => {
   });
 
   it("stages an Alpha channel feed that names the final archive's address, size and digest, and refuses a version that is no release", () => {
-    const dir = mkdtempSync(join(tmpdir(), "fork-mac-feed-"));
+    const dir = scratchDir("fork-mac-feed-");
     try {
       const bytes = Buffer.from("fork mac archive fixture");
       const zip = join(dir, "Infinitary-0.8.18-alpha.1001-universal.zip");
@@ -218,6 +220,15 @@ describe("the fork's Mac build", () => {
         "https://nuc.tail90f56f.ts.net:10000/releases/v0.8.18-alpha.1001/Infinitary-0.8.18-alpha.1001-universal.zip",
       );
       expect(staged.path).toBe(staged.files[0].url);
+      // A resume reuses the saved build copy, whose compiled-in origin may be any: the feed is judged against the approved origin.
+      writeFileSync(
+        join(root, "packaging/release-source.json"),
+        JSON.stringify({ ...source, downloadBase: "https://example.invalid/" }),
+      );
+      const foreign = feed("0.8.18-alpha.1001", join(dir, "foreign"));
+      expect(foreign.status).not.toBe(0);
+      expect(foreign.stderr).toMatch(/approved origin/);
+      expect(existsSync(join(dir, "foreign/alpha-mac.yml"))).toBe(false);
       const bad = feed("not-a-version", join(dir, "other"));
       expect(bad.status).not.toBe(0);
       expect(existsSync(join(dir, "other/alpha-mac.yml"))).toBe(false);
@@ -227,7 +238,7 @@ describe("the fork's Mac build", () => {
   });
 
   it("stops the notarizer before any Apple call when its key, archive or source is missing, with a stand-in xcrun that must never run", () => {
-    const dir = mkdtempSync(join(tmpdir(), "fork-mac-notary-"));
+    const dir = scratchDir("fork-mac-notary-");
     try {
       const root = join(__dirname, "..");
       const zip = join(dir, "a.zip");
@@ -267,7 +278,7 @@ describe("the fork's Mac build", () => {
   });
 
   it("hands the shared notarizer the one journal snapshot it admitted and never submit, whether the journal vanishes or is replaced afterwards", () => {
-    const dir = mkdtempSync(join(tmpdir(), "fork-mac-vanish-"));
+    const dir = scratchDir("fork-mac-vanish-");
     try {
       const real = join(__dirname, "..");
       const source = join(dir, "source");
@@ -426,7 +437,7 @@ describe("the fork's Mac build", () => {
   });
 
   it("hands a clean source's notarizer to xcrun with the key arguments and nothing else, using a stand-in that cannot reach Apple", () => {
-    const dir = mkdtempSync(join(tmpdir(), "fork-mac-clean-"));
+    const dir = scratchDir("fork-mac-clean-");
     try {
       const real = join(__dirname, "..");
       // A checkout with no installed dependencies: only the shared notarizer module is present.
@@ -437,18 +448,21 @@ describe("the fork's Mac build", () => {
       const xcrun = join(dir, "xcrun");
       writeFileSync(
         xcrun,
-        `#!/bin/sh\necho "$@" >> "${log}"\nenv | grep -c '^APPLE_' >> "${log}"\nexit 1\n`,
+        `#!/bin/sh\necho "$@" >> "${log}"\nenv | grep -c '^APPLE_' >> "${log}"\nif [ -e /dev/fd/3 ]; then echo lease >> "${log}"; else echo no-lease >> "${log}"; fi\nexit 1\n`,
         { mode: 0o755 },
       );
       const zip = join(dir, "a.zip");
       const key = join(dir, "key.p8");
       writeFileSync(zip, "x");
       writeFileSync(key, "k");
+      // mac.ts starts the wrapper with the signing lease as its fourth stream; an Apple child must still hold it.
+      const lease = openSync(join(dir, "lease"), "w");
       const r = spawnSync(
         "node",
-        [join(real, "scripts/fork/mac-notarize.ts"), source, zip, dir, join(dir, "j.json"), xcrun],
+        [join(real, "scripts/fork/mac-notarize.ts"), source, zip, dir, join(dir, "j.json"), xcrun, "--lease-fd=3"],
         {
           encoding: "utf8",
+          stdio: ["pipe", "pipe", "pipe", lease],
           env: {
             PATH: process.env.PATH ?? "",
             APPLE_API_KEY: key,
@@ -457,18 +471,20 @@ describe("the fork's Mac build", () => {
           },
         },
       );
+      closeSync(lease);
       expect(r.status).not.toBe(0);
       const calls = readFileSync(log, "utf8").trim().split("\n");
       expect(calls[0]).toContain("notarytool submit");
       expect(calls[0]).toContain(`--key ${key} --key-id kid --issuer iss`);
       expect(calls[1]).toBe("0");
+      expect(calls[2]).toBe("lease");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   });
 
   it("leaves an existing app untouched when the retained journal names another archive, app, digest or submission ID, even when the archive bytes match", () => {
-    const dir = mkdtempSync(join(tmpdir(), "fork-mac-restore-"));
+    const dir = scratchDir("fork-mac-restore-");
     try {
       const app = join(dir, "Infinitary.app");
       mkdirSync(app);
@@ -517,7 +533,7 @@ describe("the fork's Mac build", () => {
   });
 
   it("launches the guest build with tart's command form and its own store, sends secrets only after READY, and fails without READY", () => {
-    const dir = realpathSync(mkdtempSync(join(tmpdir(), "fork-mac-guest-")));
+    const dir = realpathSync(scratchDir("fork-mac-guest-"));
     try {
       const launcher = join(__dirname, "../scripts/fork/mac-guest.ts");
       const store = join(dir, "store");
@@ -593,6 +609,16 @@ if (input) writeFileSync(${JSON.stringify(got)}, JSON.stringify({ args: process.
           encoding: "utf8",
           env: { ...guestEnv, ...extra, ...secrets },
         });
+      // mac.ts keeps the last value of a repeated flag, so a forwarded flag may not name one the launcher owns.
+      for (const owned of ["--tool-head", "--guest-token", "--resume", "--secrets-stdin"]) {
+        const dup = spawnSync("node", [launcher, ...lead, "vm1", tool, head, owned, "b".repeat(40), "--out", "/o"], {
+          encoding: "utf8",
+          env: { ...guestEnv, ...secrets },
+        });
+        expect(dup.status, owned).toBe(1);
+        expect(dup.stderr, owned).toContain(`${owned} is set by the launcher and cannot be forwarded; no secret was sent`);
+        expect(existsSync(got), owned).toBe(false);
+      }
       const ok = launch({});
       expect(ok.status, ok.stderr).toBe(0);
       const seen = JSON.parse(readFileSync(got, "utf8"));
@@ -744,7 +770,7 @@ if (input) writeFileSync(${JSON.stringify(got)}, JSON.stringify({ args: process.
   });
 
   it("runs the documented invocation through the real recipient: the staged launcher reaches only the bound Tart stand-in and is sent only the requested fields", async () => {
-    const dir = realpathSync(mkdtempSync(join(tmpdir(), "fork-mac-staged-")));
+    const dir = realpathSync(scratchDir("fork-mac-staged-"));
     try {
       const launcher = join(__dirname, "../scripts/fork/mac-guest.ts");
       const store = join(dir, "store");
@@ -858,7 +884,7 @@ writeFileSync(${JSON.stringify(got)}, JSON.stringify({ home: process.env.TART_HO
     "gives the guest account one signing lease that the kernel drops with its holder, across processes",
     async () => {
       // The lease is a kernel lock (O_EXLOCK, which only macOS has), so it can only be exercised there.
-      const dir = mkdtempSync(join(tmpdir(), "fork-mac-lease-"));
+      const dir = scratchDir("fork-mac-lease-");
       try {
         const lease = join(dir, "lease");
         const script = join(dir, "hold.ts");
@@ -925,7 +951,7 @@ process.stdin.resume();
   );
 
   it("rereads the scratch folder and the list under the lease, so a run interrupted after the preflight is reclaimed or refused", () => {
-    const home = mkdtempSync(join(tmpdir(), "fork-mac-recover-"));
+    const home = scratchDir("fork-mac-recover-");
     try {
       const calls: string[] = [];
       const check = (leftover?: string) => {
@@ -967,7 +993,7 @@ process.stdin.resume();
   });
 
   it("keeps the scratch folder as the record after a failed deletion while removing every credential file, and a retry finishes", () => {
-    const home = mkdtempSync(join(tmpdir(), "fork-mac-failed-delete-"));
+    const home = scratchDir("fork-mac-failed-delete-");
     try {
       const scratch = join(home, ".fork-mac-scratch");
       mkdirSync(join(scratch, "home"), { recursive: true, mode: 0o700 });
@@ -994,7 +1020,7 @@ process.stdin.resume();
   });
 
   it("attempts every credential removal even when one fails, keeps the folder and names what is left", () => {
-    const home = mkdtempSync(join(tmpdir(), "fork-mac-stuck-"));
+    const home = scratchDir("fork-mac-stuck-");
     const scratch = join(home, ".fork-mac-scratch");
     try {
       mkdirSync(join(scratch, "home"), { recursive: true, mode: 0o700 });
@@ -1019,7 +1045,7 @@ process.stdin.resume();
   });
 
   it("reports a failed list read together with a credential file that could not be removed, and keeps the folder", () => {
-    const home = mkdtempSync(join(tmpdir(), "fork-mac-both-"));
+    const home = scratchDir("fork-mac-both-");
     const scratch = join(home, ".fork-mac-scratch");
     try {
       mkdirSync(join(scratch, "home"), { recursive: true, mode: 0o700 });
@@ -1050,7 +1076,7 @@ process.stdin.resume();
   });
 
   it("keeps the submitted archive when the last log write fails, and the wrapper then resumes the same submission without a submit", () => {
-    const dir = mkdtempSync(join(tmpdir(), "fork-mac-finalize-"));
+    const dir = scratchDir("fork-mac-finalize-");
     try {
       const real = join(__dirname, "..");
       const source = join(dir, "source");
@@ -1164,7 +1190,7 @@ process.stdin.resume();
   });
 
   it("names a failed archive removal as its own cause, after a successful keychain cleanup", () => {
-    const dir = mkdtempSync(join(tmpdir(), "fork-mac-unlink-"));
+    const dir = scratchDir("fork-mac-unlink-");
     try {
       // A non-empty folder where the archive should be cannot be removed without recursion.
       const zip = join(dir, "notarize.zip");
@@ -1192,7 +1218,7 @@ process.stdin.resume();
   });
 
   it("refuses a staged feed, final archive, checksum or working journal that is a dangling link into the scratch folder", () => {
-    const home = mkdtempSync(join(tmpdir(), "fork-mac-leaf-"));
+    const home = scratchDir("fork-mac-leaf-");
     try {
       const scratch = join(home, ".fork-mac-scratch");
       mkdirSync(scratch, { mode: 0o700 });
@@ -1222,7 +1248,7 @@ process.stdin.resume();
   });
 
   it("retires the submitted archive only after cleanup succeeds, so a failed cleanup resumes the original submission", () => {
-    const dir = mkdtempSync(join(tmpdir(), "fork-mac-retire-"));
+    const dir = scratchDir("fork-mac-retire-");
     try {
       const app = join(dir, "Infinitary.app");
       const zip = join(dir, "notarize.zip");
@@ -1266,7 +1292,7 @@ process.stdin.resume();
   });
 
   it("refuses an output that would be created below a link into the scratch folder, and a saved archive or journal that resolves into it", () => {
-    const home = mkdtempSync(join(tmpdir(), "fork-mac-nested-"));
+    const home = scratchDir("fork-mac-nested-");
     try {
       const scratch = join(home, ".fork-mac-scratch");
       mkdirSync(scratch, { mode: 0o700 });
@@ -1288,7 +1314,7 @@ process.stdin.resume();
   });
 
   it("refuses a run whose output, source or tool checkout sits inside the scratch folder, by a link or not, and removes nothing", () => {
-    const home = mkdtempSync(join(tmpdir(), "fork-mac-overlap-"));
+    const home = scratchDir("fork-mac-overlap-");
     try {
       const scratch = join(home, ".fork-mac-scratch");
       const out = join(scratch, "out");
@@ -1311,7 +1337,7 @@ process.stdin.resume();
   });
 
   it("finds the one private scratch folder a previous run left, and admits no other keychain on the list", () => {
-    const home = mkdtempSync(join(tmpdir(), "fork-mac-reclaim-"));
+    const home = scratchDir("fork-mac-reclaim-");
     try {
       expect(recordedKeychain(home)).toBeUndefined();
       const scratch = join(home, ".fork-mac-scratch");
@@ -1342,7 +1368,7 @@ process.stdin.resume();
   });
 
   it("admits a tool checkout only when it is clean and at the head the protected launch was given", () => {
-    const dir = mkdtempSync(join(tmpdir(), "fork-mac-tool-"));
+    const dir = scratchDir("fork-mac-tool-");
     try {
       const git = (...a: string[]) =>
         execFileSync("git", a, {
@@ -1366,7 +1392,7 @@ process.stdin.resume();
       writeFileSync(join(dir, "mac.ts"), "changed");
       expect(() => checkTool(dir, head)).toThrow(/not clean/);
       // An unreadable checkout is a refusal, never a clean one.
-      const plain = mkdtempSync(join(tmpdir(), "fork-mac-plain-"));
+      const plain = scratchDir("fork-mac-plain-");
       try {
         expect(() => checkTool(plain, head)).toThrow(/git rev-parse failed/);
       } finally {
@@ -1378,7 +1404,7 @@ process.stdin.resume();
   });
 
   it("admits only the guest whose home holds the token the protected launch was given", () => {
-    const home = mkdtempSync(join(tmpdir(), "fork-mac-home-"));
+    const home = scratchDir("fork-mac-home-");
     try {
       const token = "ab".repeat(16);
       expect(() => checkGuestToken(home, token)).toThrow(/not the provisioned guest/);
@@ -1533,7 +1559,7 @@ process.stdin.resume();
   });
 
   it("gives the scratch HOME the Preferences folder that the keychain search list is stored in", () => {
-    const scratch = mkdtempSync(join(tmpdir(), "fork-home-"));
+    const scratch = scratchDir("fork-home-");
     try {
       const home = makeScratchHome(scratch);
       expect(home).toBe(join(scratch, "home"));
@@ -1563,7 +1589,7 @@ process.stdin.resume();
   });
 
   it("reclaims a read-only Go module cache left by an earlier build without touching what a link points at", () => {
-    const home = mkdtempSync(join(tmpdir(), "fork-mac-modcache-"));
+    const home = scratchDir("fork-mac-modcache-");
     const scratch = join(home, ".fork-mac-scratch");
     const outside = join(home, "outside");
     try {
@@ -1598,7 +1624,7 @@ process.stdin.resume();
   });
 
   it("names the scratch home, not the keychain, when only the home folder could not be removed", () => {
-    const home = mkdtempSync(join(tmpdir(), "fork-mac-homeonly-"));
+    const home = scratchDir("fork-mac-homeonly-");
     const scratch = join(home, ".fork-mac-scratch");
     try {
       mkdirSync(join(scratch, "home"), { recursive: true, mode: 0o700 });
@@ -1660,7 +1686,7 @@ process.stdin.resume();
   });
 
   it("does not change permissions through a link in the cache path", () => {
-    const home = mkdtempSync(join(tmpdir(), "fork-mac-ancestor-"));
+    const home = scratchDir("fork-mac-ancestor-");
     const scratch = join(home, ".fork-mac-scratch");
     const outside = join(home, "outside");
     const cache = join(outside, "go", "pkg", "mod", "x@v1");

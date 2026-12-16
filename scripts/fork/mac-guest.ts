@@ -50,6 +50,10 @@ const refuse = (why: string): never => {
   console.error(`${why}; no secret was sent`);
   process.exit(1);
 };
+// mac.ts keeps the last value of a repeated flag, so a forwarded flag that names one the launcher sets would override the reviewed head or token.
+for (let i = 0; i < flags.length; i += 2) {
+  if (/^--(tool-head|guest-token|resume|secrets-stdin)$/.test(flags[i] ?? "")) refuse(`${flags[i]} is set by the launcher and cannot be forwarded`);
+}
 const deadline = Date.now() + deadlineMs;
 const left = (): number => Math.max(1, deadline - Date.now());
 

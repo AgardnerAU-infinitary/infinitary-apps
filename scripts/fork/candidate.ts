@@ -250,6 +250,12 @@ export function buildCandidate(opts: {
   }
   const omitted: string[] = [];
   for (const patch of register.patches.filter((p) => p.status === "upstreamed" && p.base && p.head)) {
+    // The range is checked here too, so an upstreamed patch whose range is no patch is named with its owner like a carried one.
+    try {
+      seriesOf(repo, patch);
+    } catch (error) {
+      return stop(patch, "residual-incomplete", [], (error as Error).message);
+    }
     const proof = removalProof({ repo, patch, upstream: upstreamSha, upstreamMain: opts.upstreamMain });
     if (!proof.omit) return stop(patch, "upstreamed-unproven", [], `upstream does not hold ${patch.id} (${proof.state})`);
     omitted.push(patch.id);

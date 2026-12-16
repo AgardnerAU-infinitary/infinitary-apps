@@ -4,7 +4,7 @@
  * issuer arrive as APPLE_API_KEY, APPLE_API_KEY_ID and APPLE_API_ISSUER from scripts/fork/mac.ts alone. The first argument is the
  * approved, clean source checkout, never a saved build folder, so no resumed state supplies the code that holds the key.
  */
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync, type SpawnSyncOptions } from "node:child_process";
 import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -15,7 +15,10 @@ const args = process.argv.slice(2);
 const resume = args.includes("--resume");
 // The submission mac.ts admitted under its lease, as <id>:<sha256>: the journal this wrapper reads must still be that submission.
 const admittedArg = args.find((a) => a.startsWith("--admitted="))?.slice("--admitted=".length);
-const [source, upload, target, journal, xcrun = "/usr/bin/xcrun"] = args.filter((a) => a !== "--resume" && !a.startsWith("--admitted="));
+// Set by mac.ts only when it holds the lease: the descriptor then rides as this process's fourth stream. Probing for descriptor 3 instead
+// would take whatever the runtime itself holds there, which a child cannot inherit.
+const leased = args.includes("--lease-fd=3");
+const [source, upload, target, journal, xcrun = "/usr/bin/xcrun"] = args.filter((a) => a !== "--resume" && a !== "--lease-fd=3" && !a.startsWith("--admitted="));
 if (!source || !upload || !target || !journal) throw new Error("usage: mac-notarize.ts <source checkout> <upload.zip> <app> <journal> [xcrun]");
 const [key, keyId, issuer] = [process.env.APPLE_API_KEY, process.env.APPLE_API_KEY_ID, process.env.APPLE_API_ISSUER];
 if (!key || !keyId || !issuer) throw new Error("the notary key, key ID and issuer are required");
@@ -44,10 +47,17 @@ const env = { ...process.env };
 // never replaces the saved journal.
 const working = resume ? `${journal}.resume` : journal;
 if (resume) writeFileSync(working, snapshot, { mode: 0o600 });
-const run = notarizationRunner(env);
+// mac.ts starts this wrapper with the guest's signing lease as its fourth stream. The shared runner's submit, status and staple
+// children do not inherit it, so each launch below passes it on and an orphaned Apple operation keeps the lease until it ends.
+const leaseFd = leased ? 3 : -1;
+const withLease = <T>(streams: T[]): (T | number)[] => (leaseFd >= 0 ? [...streams, leaseFd] : streams);
+const submitter = notarizationRunner(env, ((command, args, options) => spawn(command, args, { ...options, stdio: withLease(["ignore", "pipe", "pipe"]) as never })) as Parameters<typeof notarizationRunner>[1]);
 const guarded = (command: string, args: string[], onStdout?: (chunk: string) => void) => {
-  if (resume && args[0] === "notarytool" && args[1] === "submit") throw new Error("a resume never submits; the submission is the one the journal holds");
-  return run(command, args, onStdout);
+  if (args[0] === "notarytool" && args[1] === "submit") {
+    if (resume) throw new Error("a resume never submits; the submission is the one the journal holds");
+    return submitter(command, args, onStdout);
+  }
+  return spawnSync(command, args, { env, encoding: "utf8", timeout: 120_000, stdio: withLease(["pipe", "pipe", "pipe"]) as SpawnSyncOptions["stdio"] });
 };
 try {
 await notarizeArtifact(
@@ -60,7 +70,7 @@ await notarizeArtifact(
     pause: (ms: number) => new Promise((resolve) => setTimeout(resolve, ms)),
     recordNetwork: (operation: string, attempt: number, result: unknown) =>
       recordNotarizationNetwork(working, operation, attempt, result, (command: string, args: string[]) =>
-        spawnSync(command, args, { env, encoding: "utf8", timeout: 10_000 }),
+        spawnSync(command, args, { env, encoding: "utf8", timeout: 10_000, stdio: withLease(["pipe", "pipe", "pipe"]) as SpawnSyncOptions["stdio"] }),
       ),
   },
 );

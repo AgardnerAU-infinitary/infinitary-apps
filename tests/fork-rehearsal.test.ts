@@ -582,6 +582,19 @@ describe("a release record the fork rejects", () => {
     ).toContain("previous-unverified");
   });
 
+  // Intent: a last good release built in a clone of its own is judged in that clone, not in the release under test's checkout.
+  it("judges a last good release in the checkout that holds its source", () => {
+    const one = first();
+    const two = stage(sourceTwo, "0.9.0-alpha.2", 2, one.signed);
+    const upstreamOnly = scratchDir("fork-rehearsal-upstream-");
+    execFileSync("git", ["init", "-q"], { cwd: upstreamOnly });
+    execFileSync("git", ["fetch", "-q", repo, upstream], { cwd: upstreamOnly });
+    expect(codes(check(two.signed, { previous: one.signed, repos: { [sourceOne]: upstreamOnly } }))).toContain(
+      "previous-unverified",
+    );
+    expect(codes(check(two.signed, { previous: one.signed, repos: { [sourceOne]: repo } }))).toEqual([]);
+  });
+
   it("rejects a package that is changed in size or content, missing, wrongly named or has another published line", () => {
     const { signed, dir } = first();
     const art = only(signed.record.artifacts);

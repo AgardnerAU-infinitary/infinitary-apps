@@ -387,6 +387,11 @@ export type VerifyOptions = {
   forkBase: string;
   /** A checkout of the source, to prove it descends from its pinned upstream commit. */
   repo: string;
+  /**
+   * The checkout that holds each release's source, by source SHA, for a chain whose releases live in separate clean
+   * clones: a release not listed is judged in `repo`, which then has to hold its history.
+   */
+  repos?: Record<string, string>;
   /** The independently verified last good record, or null for the first release. */
   previous: SignedRecord | null;
   /**
@@ -423,7 +428,7 @@ export function verifyRelease(opts: VerifyOptions): Verdict {
     fail("source-unapproved", `${record.sourceSha} on ${record.upstreamSha} is not an approved source and base`);
   if (record.sourceSha === opts.forkDefaultSha || record.upstreamSha === opts.forkDefaultSha)
     fail("source-fork-default", "the source or its upstream base is the fork's default branch tip");
-  if (!gitOk(opts.repo, ["merge-base", "--is-ancestor", record.upstreamSha, record.sourceSha]))
+  if (!gitOk(opts.repos?.[record.sourceSha] ?? opts.repo, ["merge-base", "--is-ancestor", record.upstreamSha, record.sourceSha]))
     fail("source-not-on-upstream", "the source does not descend from the pinned upstream commit");
 
   if (hostOf(record.downloadBase) === hostOf(OFFICIAL_BASE))
@@ -854,6 +859,7 @@ export function probeUpdater(o: {
       forkBase: o.base,
       targets: o.targets,
       endings: side.endings,
+      repos: { [o.lower.signed.record.sourceSha]: o.lower.tree, [o.upper.signed.record.sourceSha]: o.upper.tree, ...o.verify.repos },
     });
   const first = gate(o.lower, o.lowerPrevious);
   const second = gate(o.upper, o.upperPrevious ?? o.lower.signed, o.lower.signed);
@@ -1108,6 +1114,11 @@ async function main(argv: string[]): Promise<number> {
       artifactDir: releaseDir,
       previous: f.has("previous") ? read(f.get("previous") ?? "") : null,
       installed: f.has("installed") ? read(f.get("installed") ?? "") : null,
+      // A last good or installed release built in a clone of its own is judged in that clone.
+      repos: {
+        ...(f.has("previous") && f.has("previous-tree") ? { [read(f.get("previous") ?? "").record?.sourceSha]: f.need("previous-tree") } : {}),
+        ...(f.has("installed") && f.has("installed-tree") ? { [read(f.get("installed") ?? "").record?.sourceSha]: f.need("installed-tree") } : {}),
+      },
       targets: targetsOf(f.get("require"), f.get("chips")),
     });
     console.log(JSON.stringify(verdict, null, 2));

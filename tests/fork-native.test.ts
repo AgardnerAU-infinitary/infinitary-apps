@@ -1,7 +1,8 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { RELEASES, snapshotMismatch, snapshotRun } from "../scripts/fork/native.ts";
+import { flipLastByte, RELEASES, snapshotMismatch, snapshotRun } from "../scripts/fork/native.ts";
 import type { ApprovedPair, SignedRecord } from "../scripts/fork/rehearsal.ts";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -94,5 +95,36 @@ describe("the native rehearsal's snapshot setup", () => {
     expect(() => snapshotRun(join(root, "staged"), join(root, "run", "staged"), slots)).toThrow(
       "EEXIST",
     );
+  });
+});
+
+describe("the native rehearsal's disposable copy and build selection", () => {
+  // Intent: the rehearsal's fault injection changes only a plain file of its own copy, never what a copied link points at.
+  it("flips the last byte of a plain file and refuses a link, leaving the file it points at untouched", () => {
+    const root = scratchDir("fork-native-flip-");
+    const plain = join(root, "pkg.deb");
+    writeFileSync(plain, Buffer.from([1, 2, 3]));
+    flipLastByte(plain);
+    expect([...readFileSync(plain)]).toEqual([1, 2, 0xfc]);
+    const outside = join(root, "outside.txt");
+    writeFileSync(outside, "keep");
+    const link = join(root, "link.deb");
+    symlinkSync(outside, link);
+    expect(() => flipLastByte(link)).toThrow(/not a plain file/);
+    expect(readFileSync(outside, "utf8")).toBe("keep");
+  });
+
+  // Intent: a build request that names no release of its mode is a failure, not a completed build.
+  it("exits non-zero when the release id names no release of the chosen mode", () => {
+    const work = scratchDir("fork-native-build-");
+    writeFileSync(join(work, "approved.json"), "[]");
+    const run = (...extra: string[]) =>
+      spawnSync("node", [join(__dirname, "../scripts/fork/native.ts"), "build", "--work", work, ...extra], { encoding: "utf8" });
+    const unknown = run("--release", "99");
+    expect(unknown.status).toBe(2);
+    expect(unknown.stderr).toContain("no fork release has the id 99");
+    const otherMode = run("--release", "99", "--official", "true");
+    expect(otherMode.status).toBe(2);
+    expect(otherMode.stderr).toContain("no official-origin release has the id 99");
   });
 });

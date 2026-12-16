@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { FORK_ORIGIN } from "./mac.ts";
 
 const [work, zip, version, feeds] = process.argv.slice(2);
 if (!work || !zip || !version || !feeds) throw new Error("usage: mac-feed.ts <work> <zip> <version> <feed folder>");
@@ -19,8 +20,11 @@ try {
   const sha512 = createHash("sha512").update(bytes).digest("base64");
   const text: string = macFeed({ version, zip: { asset: basename(zip), size: statSync(zip).size, sha512 } });
   const feed = JSON.parse(text) as { version: string; path: string; sha512: string; files: { sha512: string; size: number }[] };
-  if (feed.version !== version || feed.sha512 !== sha512 || feed.files[0]?.size !== bytes.length || !feed.path.endsWith(`/${basename(zip)}`))
-    throw new Error("the staged feed does not describe the final archive");
+  // The saved build copy supplies the update code on a resume, so the feed is judged against the approved origin, not what that copy compiled in.
+  const url = `${FORK_ORIGIN}releases/v${version}/${basename(zip)}`;
+  const entry = feed.files[0] as { url?: string; sha512: string; size: number } | undefined;
+  if (feed.files.length !== 1 || feed.version !== version || feed.sha512 !== sha512 || feed.path !== url || entry?.url !== url || entry.sha512 !== sha512 || entry.size !== bytes.length)
+    throw new Error("the staged feed does not describe the final archive at the approved origin");
   mkdirSync(feeds, { recursive: true });
   writeFileSync(join(feeds, "alpha-mac.yml"), text);
 } finally {
