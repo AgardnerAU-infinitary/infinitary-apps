@@ -458,9 +458,10 @@ export function ProjectsTab() {
       open({ project: null, repo: repo.id });
       setNotice(said);
     };
-    void readAll().then((read) => {
-      if (!read) return missed();
-      const next = read.projects ?? [];
+    // The project list alone: the repository list's own read, started by the setup event, draws
+    // on its own, so a tab the person just added keeps its focus through that drawing.
+    void window.infinitary.projects.list().then((next) => {
+      setProjects(next);
       listIt();
       const joined = next.find(
         (one) => !one.archived && one.repos?.some((r) => r.name === repo.name),
