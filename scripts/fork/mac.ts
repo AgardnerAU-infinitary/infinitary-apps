@@ -656,6 +656,39 @@ type Admitted = {
   work: string; journal: string; request: string; asked: string; resuming: boolean; app: string; submit: string;
 };
 
+/**
+ * Everything after the archive is submitted: notarize, run the final gate, make the shipped archive and stage its feed. A resume has
+ * only the approved source, the journal and the archive to go on, so from the notarizer on it runs in a fresh pinned clone, never
+ * in the saved build copy `work`, which may be gone or changed; a new build runs in its own just-cloned copy.
+ */
+export function finishRelease(o: {
+  resuming: boolean; src: string; head: string; work: string; scratch: string; out: string; version: string; app: string; submit: string;
+  journal: string; admitted?: { sha256: string; id: string }; notary: { p8: string; keyId: string; issuer: string };
+  step: (command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv) => void; restore: () => void;
+}): { zip: string; sha: string } {
+  const tree = o.resuming ? prepareGateTree(o.src, o.head, join(o.scratch, "gate"), (command, args, cwd) => o.step(command, args, cwd, cleanEnv())) : o.work;
+  const key = join(o.scratch, "notarization.p8");
+  writeFileSync(key, o.notary.p8, { mode: 0o600 });
+  // Only the notarizer gets the key; the same journal and zip resume an interrupted submission and never upload twice.
+  // The app that is stapled and shipped is always a fresh extraction of the archive the journal is bound to, so a retry after
+  // stapling or a failed feed step starts from the submitted bytes and never needs another submission.
+  // The first run has no journal yet; the notarizer writes it at the upload, and every later run restores from it.
+  if (o.resuming) o.restore();
+  o.step(
+    "node",
+    [join(HERE, "mac-notarize.ts"), o.src, o.submit, o.app, o.journal, ...(o.resuming && o.admitted ? ["--resume", `--admitted=${o.admitted.id}:${o.admitted.sha256}`] : []), ...(heldLease >= 0 ? ["--lease-fd=3"] : [])],
+    tree,
+    cleanEnv({ APPLE_API_KEY: key, APPLE_API_KEY_ID: o.notary.keyId, APPLE_API_ISSUER: o.notary.issuer }),
+  );
+  o.step("scripts/verify-app.sh", [o.app, "--signed", "--gatekeeper"], tree, cleanEnv());
+  const zip = join(o.out, `Infinitary-${o.version}-universal.zip`);
+  o.step("/usr/bin/ditto", ["-c", "-k", "--sequesterRsrc", "--keepParent", o.app, zip], tree, cleanEnv());
+  o.step("node", [join(HERE, "mac-feed.ts"), zip, o.version, join(o.out, "feeds")], tree, cleanEnv());
+  const sha = createHash("sha256").update(readFileSync(zip)).digest("hex");
+  writeFileSync(`${zip}.sha256`, `${sha}  ${zip.slice(zip.lastIndexOf("/") + 1)}\n`);
+  return { zip, sha };
+}
+
 async function buildLocked(a: Admitted): Promise<void> {
   const { src, out, version, goRoot, pin, admitted, bundleVersion, work, journal, request, asked, resuming, app, submit } = a;
   const secrets = readSecrets(resuming ? NOTARY_NAMES : SECRET_NAMES, resuming) as Secrets;
@@ -713,25 +746,13 @@ async function buildLocked(a: Admitted): Promise<void> {
       run("scripts/check-helper.sh", [app], work, cleanEnv());
       run("/usr/bin/ditto", ["-c", "-k", "--sequesterRsrc", "--keepParent", app, submit], work, cleanEnv());
     }
-    // The final gate never runs from the saved copy of a resume: a fresh pinned clone with its own dependencies stands in for it.
-    const gate = resuming ? prepareGateTree(src, pin.head, join(scratch, "gate"), (command, args, cwd) => run(command, args, cwd, cleanEnv())) : work;
-    const key = join(scratch, "notarization.p8");
-    writeFileSync(key, secrets.FORK_NOTARY_P8, { mode: 0o600 });
-    // Only the notarizer gets the key; the same journal and zip resume an interrupted submission and never upload twice.
-    // The app that is stapled and shipped is always a fresh extraction of the archive the journal is bound to, so a retry after
-    // stapling or a failed feed step starts from the submitted bytes and never needs another submission.
-    // The first run has no journal yet; the notarizer writes it at the upload, and every later run restores from it.
-    if (resuming) restoreApp(submit, app, journal, admitted);
-    run("node", [join(HERE, "mac-notarize.ts"), src, submit, app, journal, ...(resuming && admitted ? ["--resume", `--admitted=${admitted.id}:${admitted.sha256}`] : []), ...(heldLease >= 0 ? ["--lease-fd=3"] : [])], work, cleanEnv({
-      APPLE_API_KEY: key, APPLE_API_KEY_ID: secrets.FORK_NOTARY_KEY_ID, APPLE_API_ISSUER: secrets.FORK_NOTARY_ISSUER,
-    }));
-        run("scripts/verify-app.sh", [app, "--signed", "--gatekeeper"], gate, cleanEnv());
-    const zip = join(out, `Infinitary-${version}-universal.zip`);
-    run("/usr/bin/ditto", ["-c", "-k", "--sequesterRsrc", "--keepParent", app, zip], work, cleanEnv());
-    run("node", [join(HERE, "mac-feed.ts"), zip, version, join(out, "feeds")], work, cleanEnv());
-    const sha = createHash("sha256").update(readFileSync(zip)).digest("hex");
-    writeFileSync(`${zip}.sha256`, `${sha}  ${zip.slice(zip.lastIndexOf("/") + 1)}\n`);
-    return recordCompletion(logFile, `${JSON.stringify({ zip, sha256: sha, version, origin: FORK_ORIGIN, source: pin.head })}\n`);
+    const done = finishRelease({
+      resuming, src, head: pin.head, work, scratch, out, version, app, submit, journal, admitted,
+      notary: { p8: secrets.FORK_NOTARY_P8, keyId: secrets.FORK_NOTARY_KEY_ID, issuer: secrets.FORK_NOTARY_ISSUER },
+      step: run,
+      restore: () => restoreApp(submit, app, journal, admitted),
+    });
+    return recordCompletion(logFile, `${JSON.stringify({ zip: done.zip, sha256: done.sha, version, origin: FORK_ORIGIN, source: pin.head })}\n`);
   }, () => reclaimKeychain(keychain), note);
 }
 
