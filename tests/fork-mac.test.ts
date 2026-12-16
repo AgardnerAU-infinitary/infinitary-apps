@@ -1494,25 +1494,28 @@ process.stdin.resume();
     expect(() => run("cer", null)).toThrow("status null");
   });
 
-  // INF-25: the list is replaced only when it holds nothing but the scratch keychain, checked right before the write.
+  // INF-25: a failed or foreign read writes nothing, so the guest's own list is never replaced.
   it("lists the scratch keychain only when the guest list is still empty or already its own", () => {
-    const run = (status: number | null, stdout: string) => {
-      const sets: string[] = [];
+    const sets: string[] = [];
+    const run = (status: number | null, stdout: string) =>
       listScratchKeychain(
         () => ({ status, stdout }),
         (c) => sets.push(c),
         "/s/k.keychain-db",
       );
-      return sets;
-    };
-    expect(run(0, "")).toEqual(['list-keychains -d user -s "/s/k.keychain-db"']);
-    expect(run(0, '    "/s/k.keychain-db"\n')).toEqual([]);
+    run(0, "");
+    expect(sets).toEqual(['list-keychains -d user -s "/s/k.keychain-db"']);
+    sets.length = 0;
+    run(0, '    "/s/k.keychain-db"\n');
+    expect(sets).toEqual([]);
     for (const [status, out] of [
       [0, '    "/Users/admin/Library/Keychains/login.keychain-db"\n'],
       [0, '    "/s/k.keychain-db"\n    "/other.keychain-db"\n'],
       [1, ""],
       [null, ""],
-    ] as const)
+    ] as const) {
       expect(() => run(status, out)).toThrow("changed or could not be read");
+      expect(sets).toEqual([]);
+    }
   });
 });
