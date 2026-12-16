@@ -98,20 +98,23 @@ export function requireGuest(
 type Listing = { status: number | null; stdout?: string };
 
 const SECURITY_CAUSES: [RegExp, string][] = [
-  [/MAC verification failed|wrong password/i, "the certificate password was refused"],
+  [/MAC verification failed/i, "the PKCS12 integrity check failed (wrong password or damaged file)"],
   [/already exists|duplicate/i, "the item is already in the keychain"],
-  [/unable to decode|not a valid|invalid.*(pkcs|format)|ASN\.?1|could not be (read|parsed)/i, "the file is not a readable PKCS12 or certificate file"],
+  [/unable to decode|not a valid|ASN\.?1|could not be (read|parsed)/i, "the file could not be decoded as PKCS12 or a certificate"],
   [/denied|not permitted|user interaction/i, "keychain access was denied"],
-  [/no such file|cannot open|not found/i, "a file was not found"],
+  [/no such file|cannot open|not found/i, "a file could not be opened or was not found"],
 ];
 
 /**
  * The words a failed `security -i` step reports: its first word, its status and one fixed cause from the list above. The tool's own
- * output is never copied, because it can echo the command line, which holds a password, in a form no filter can predict.
+ * output is never copied, because it can echo the command line, which holds a password, in a form no filter can predict; only lines
+ * that are not such an echo (they start with a command word or carry a -p or -P argument) are read for the cause.
  */
 export function securityFailure(command: string, status: number | null, said: string): string {
-  const cause = SECURITY_CAUSES.find(([pattern]) => pattern.test(said))?.[1] ?? "unrecognised output, discarded";
-  return `the scratch keychain step "${command.split(" ")[0]}" failed (status ${status}): ${cause}`;
+  const word = command.split(" ")[0] ?? "";
+  const lines = said.split("\n").filter((line) => !line.trimStart().startsWith(word) && !/\s-[pP]\s/.test(line));
+  const cause = SECURITY_CAUSES.find(([pattern]) => pattern.test(lines.join("\n")))?.[1] ?? "unrecognised output, discarded";
+  return `the scratch keychain step "${word}" failed (status ${status}): ${cause}`;
 }
 
 /** `security -i` reads its command from standard input, so a password never sits on a command line. */

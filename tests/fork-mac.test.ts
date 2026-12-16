@@ -1390,8 +1390,8 @@ process.stdin.resume();
     expect(r.status).toBe(1);
     expect(r.stderr).toMatch(/without credentials/);
   });
-  // INF-25: the real certificate import failed with only "status 1"; the cause must show, and no tool output may reach either sink.
-  it("reports a fixed cause for a failed keychain step and never copies the tool's output", () => {
+  // The failure message is the only text a failed keychain step sends to the build log and the launcher's stderr.
+  it("names a fixed cause for a failed keychain step and copies none of the tool's output", () => {
     const echoed = 'import t.p12 -P "p12 \\"secret\\"" -k k3y-pass-0123456789abcdef';
     const known = securityFailure(
       "import /tmp/x.p12 -P x",
@@ -1399,12 +1399,20 @@ process.stdin.resume();
       `security: SecKeychainItemImport: MAC verification failed during PKCS12 import (wrong password?)\n${echoed}`,
     );
     expect(known).toBe(
-      'the scratch keychain step "import" failed (status 1): the certificate password was refused',
+      'the scratch keychain step "import" failed (status 1): the PKCS12 integrity check failed (wrong password or damaged file)',
     );
     const unknown = securityFailure("unlock-keychain -p x k", 1, `something new\n${echoed}`);
     expect(unknown).toBe(
       'the scratch keychain step "unlock-keychain" failed (status 1): unrecognised output, discarded',
     );
+    // A cause word that appears only inside an echoed command line is not evidence of that cause.
+    expect(
+      securityFailure(
+        "import /tmp/x.p12 -P x",
+        1,
+        'security> import t.p12 -P "MAC verification failed"',
+      ),
+    ).toContain("unrecognised output");
     for (const message of [known, unknown]) {
       expect(message).not.toContain("secret");
       expect(message).not.toContain("k3y-pass");
