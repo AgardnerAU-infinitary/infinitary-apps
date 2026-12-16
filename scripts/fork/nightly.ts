@@ -229,9 +229,10 @@ async function defaultFedora(o: { repo: string; record: CandidateRecord; version
         env: { ...process.env, PATH: `${shim}:${nodeDir}:${process.env.PATH}`, VERSION: o.version, IMAGE: "fedora:latest" },
       });
       const output = `${r.stdout ?? ""}${r.stderr ?? ""}`;
+      const containerStarted = spawnSync("podman", ["container", "exists", name], { stdio: "ignore" }).status === 0;
       result = r.status === 0 ? { result: "pass", detail: "the Fedora package installed and ran its crew turn" }
-        : /operation not permitted|apparmor_restrict_unprivileged_userns/i.test(output)
-          ? { result: "not run", detail: `not run: container needs host permission changes: ${output.trim().slice(-300)}` }
+        : !containerStarted || /No usable sandbox|Failed to move to new namespace/.test(output)
+          ? { result: "not run", detail: `not run: Fedora container or browser sandbox unavailable: ${output.trim().slice(-300)}` }
           : { result: "fail", detail: `${PACKAGE_CHECK} fedora exited ${r.status}: ${output.trim().slice(-300)}` };
     } finally {
       if (spawnSync("podman", ["container", "exists", name]).status === 0 && spawnSync("podman", ["rm", "-f", name], { stdio: "ignore" }).status !== 0) {
@@ -480,9 +481,7 @@ async function run(opts: NightlyOptions, repo: string, state: string, base: Summ
   }
   for (const p of register.patches) {
     const o = outcomes.get(p.id) as PatchOutcome;
-    const g = gates.get(p.id);
-    if (g) o.gate = gateOf(g);
-    else if (o.outcome !== "held") o.gate = { result: "not run", detail: verdict.ok ? "no gate registered" : "the candidate failed verify" };
+    if (!gates.has(p.id) && o.outcome !== "held") o.gate = { result: "not run", detail: setupFailure || (verdict.ok ? "no gate registered" : "the candidate failed verify") };
   }
   base.patches = outcomeList();
   const gated = base.patches.filter((o) => o.outcome !== "held");

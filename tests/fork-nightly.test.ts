@@ -304,6 +304,7 @@ describe("a night after upstream moved", () => {
       },
     });
     expect(s.stopped).toMatchObject({ patch: "", owner: "", reason: "setup-failed" });
+    expect(s.patches.find((p) => p.id === "a")?.gate.detail).toContain("install failed");
     expect(existsSync(join(state, "last.json"))).toBe(false);
   });
 
