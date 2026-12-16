@@ -1,7 +1,9 @@
 # The fork candidate
 
 The fork, `AgardnerAU-infinitary/infinitary-apps`, runs its own fixes on top of the maintainers' code.
-Its default branch is never a build input: it lags upstream main and holds no commit of its own.
+Its default branch is never a build input: it lags upstream main, and the candidate builds from upstream main and the register alone.
+The tooling that builds, rehearses and releases a candidate lives on the fork's `fleet/integration` branch, the tool checkout every command here runs from; the candidate it builds is a separate checkout and holds no fork scripts.
+The patches the fork replays live in the register and on their own branches.
 `scripts/fork/candidate.ts` builds and checks a candidate from the maintainers' main, and `fork/patch-register.json` lists what to replay onto it.
 The script needs only Node and git.
 A clean checkout gets the exact contribution and repair commits with `retrieve` before it builds.

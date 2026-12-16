@@ -1,0 +1,9 @@
+# A clean Fedora with systemd as PID 1 and one ordinary user, for the native fork rehearsal
+# (docs/fork-rehearsal.md, "The native rehearsal"). Nothing of the app is in it.
+FROM registry.fedoraproject.org/fedora:43
+RUN dnf -y install systemd dbus-daemon sudo python3 procps-ng openssl ca-certificates curl iproute \
+ && dnf clean all \
+ && useradd -m -u 1000 -s /bin/bash worker
+RUN echo 'worker ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/worker && chmod 440 /etc/sudoers.d/worker
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]

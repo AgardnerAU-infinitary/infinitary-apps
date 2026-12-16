@@ -190,6 +190,9 @@ export function replayCommits(repo: string, patch: Patch): string[] {
 function seriesOf(repo: string, patch: Patch): string[] {
   const base = resolveCommit(repo, patch.base as string);
   const head = resolveCommit(repo, patch.head as string);
+  // `base..head` also lists a head's whole side of two diverged lines, which would read as an approved patch.
+  if (!gitOk(repo, ["merge-base", "--is-ancestor", base, head]))
+    throw new Error(`register: ${patch.id}'s base is not an ancestor of its head, so its range is no patch`);
   const series = git(repo, ["rev-list", "--reverse", `${base}..${head}`]).split("\n").filter(Boolean);
   // An empty range replays nothing and would read as carried; a patch upstream holds is labelled upstreamed instead.
   if (!series.length) throw new Error(`register: ${patch.id}'s range holds no commits; label it upstreamed only when upstream holds it`);
@@ -247,6 +250,12 @@ export function buildCandidate(opts: {
   }
   const omitted: string[] = [];
   for (const patch of register.patches.filter((p) => p.status === "upstreamed" && p.base && p.head)) {
+    // The range is checked here too, so an upstreamed patch whose range is no patch is named with its owner like a carried one.
+    try {
+      seriesOf(repo, patch);
+    } catch (error) {
+      return stop(patch, "residual-incomplete", [], (error as Error).message);
+    }
     const proof = removalProof({ repo, patch, upstream: upstreamSha, upstreamMain: opts.upstreamMain });
     if (!proof.omit) return stop(patch, "upstreamed-unproven", [], `upstream does not hold ${patch.id} (${proof.state})`);
     omitted.push(patch.id);
