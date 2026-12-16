@@ -1390,19 +1390,24 @@ process.stdin.resume();
     expect(r.status).toBe(1);
     expect(r.stderr).toMatch(/without credentials/);
   });
-  // INF-25: the real certificate import failed with only "status 1"; the cause must show without the passwords.
-  it("reports the keychain tool's message and keeps both passwords out of it", () => {
-    const keychainPassword = "k3y-pass-0123456789abcdef";
-    const p12Password = 'p12 "secret"';
-    const said = `security: SecKeychainItemImport: MAC verification failed during PKCS12 import (wrong password?)\nimport t.p12 -P ${JSON.stringify(p12Password)} -k ${keychainPassword}`;
-    const message = securityFailure("import /tmp/x.p12 -P x", 1, said, [
-      keychainPassword,
-      p12Password,
-    ]);
-    expect(message).toBe(
-      'the scratch keychain step "import" failed (status 1): security: SecKeychainItemImport: MAC verification failed during PKCS12 import (wrong password?) import t.p12 -P <hidden> -k <hidden>',
+  // INF-25: the real certificate import failed with only "status 1"; the cause must show, and no tool output may reach either sink.
+  it("reports a fixed cause for a failed keychain step and never copies the tool's output", () => {
+    const echoed = 'import t.p12 -P "p12 \\"secret\\"" -k k3y-pass-0123456789abcdef';
+    const known = securityFailure(
+      "import /tmp/x.p12 -P x",
+      1,
+      `security: SecKeychainItemImport: MAC verification failed during PKCS12 import (wrong password?)\n${echoed}`,
     );
-    expect(message).not.toContain(keychainPassword);
-    expect(message).not.toContain("secret");
+    expect(known).toBe(
+      'the scratch keychain step "import" failed (status 1): the certificate password was refused',
+    );
+    const unknown = securityFailure("unlock-keychain -p x k", 1, `something new\n${echoed}`);
+    expect(unknown).toBe(
+      'the scratch keychain step "unlock-keychain" failed (status 1): unrecognised output, discarded',
+    );
+    for (const message of [known, unknown]) {
+      expect(message).not.toContain("secret");
+      expect(message).not.toContain("k3y-pass");
+    }
   });
 });

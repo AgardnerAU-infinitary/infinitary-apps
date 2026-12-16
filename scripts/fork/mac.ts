@@ -97,18 +97,27 @@ export function requireGuest(
 }
 type Listing = { status: number | null; stdout?: string };
 
-/** The words a failed `security -i` step reports: its first word, its status and its message with every value in `hide` removed. */
-export function securityFailure(command: string, status: number | null, said: string, hide: string[]): string {
-  let text = said;
-  for (const value of hide.filter((v) => v.length > 0)) text = text.split(JSON.stringify(value)).join("<hidden>").split(value).join("<hidden>");
-  return `the scratch keychain step "${command.split(" ")[0]}" failed (status ${status}): ${text.replace(/\s+/g, " ").trim().slice(0, 300)}`;
+const SECURITY_CAUSES: [RegExp, string][] = [
+  [/MAC verification failed|wrong password/i, "the certificate password was refused"],
+  [/already exists|duplicate/i, "the item is already in the keychain"],
+  [/unable to decode|not a valid|invalid.*(pkcs|format)|ASN\.?1|could not be (read|parsed)/i, "the file is not a readable PKCS12 or certificate file"],
+  [/denied|not permitted|user interaction/i, "keychain access was denied"],
+  [/no such file|cannot open|not found/i, "a file was not found"],
+];
+
+/**
+ * The words a failed `security -i` step reports: its first word, its status and one fixed cause from the list above. The tool's own
+ * output is never copied, because it can echo the command line, which holds a password, in a form no filter can predict.
+ */
+export function securityFailure(command: string, status: number | null, said: string): string {
+  const cause = SECURITY_CAUSES.find(([pattern]) => pattern.test(said))?.[1] ?? "unrecognised output, discarded";
+  return `the scratch keychain step "${command.split(" ")[0]}" failed (status ${status}): ${cause}`;
 }
 
 /** `security -i` reads its command from standard input, so a password never sits on a command line. */
-const security = (command: string, hide: string[] = []): void => {
+const security = (command: string): void => {
   const r = writer("/usr/bin/security", ["-i"], { input: `${command}\n`, encoding: "utf8", env: cleanEnv() });
-  // security -i can echo a command that holds a password, so the message goes through securityFailure.
-  if (r.status !== 0 || /fail|error|denied|not found/i.test(r.stdout + r.stderr)) throw new Error(securityFailure(command, r.status, `${r.stdout}${r.stderr}`, hide));
+  if (r.status !== 0 || /fail|error|denied|not found/i.test(r.stdout + r.stderr)) throw new Error(securityFailure(command, r.status, `${r.stdout}${r.stderr}`));
 };
 const q = (value: string): string => JSON.stringify(value);
 
@@ -534,14 +543,13 @@ async function buildLocked(a: Admitted): Promise<void> {
       const intermediate = join(scratch, "DeveloperIDG2CA.cer");
       run("curl", ["-fsSL", "-o", intermediate, INTERMEDIATE], scratch, cleanEnv());
       const keychainPassword = randomBytes(32).toString("hex");
-      const hide = [keychainPassword, secrets.FORK_P12_PASSWORD];
-      security(`create-keychain -p ${q(keychainPassword)} ${q(keychain)}`, hide);
-      security(`set-keychain-settings -lut 21600 ${q(keychain)}`, hide);
-      security(`unlock-keychain -p ${q(keychainPassword)} ${q(keychain)}`, hide);
-      security(`import ${q(p12)} -k ${q(keychain)} -f pkcs12 -P ${q(secrets.FORK_P12_PASSWORD)} -T /usr/bin/codesign -T /usr/bin/security`, hide);
+      security(`create-keychain -p ${q(keychainPassword)} ${q(keychain)}`);
+      security(`set-keychain-settings -lut 21600 ${q(keychain)}`);
+      security(`unlock-keychain -p ${q(keychainPassword)} ${q(keychain)}`);
+      security(`import ${q(p12)} -k ${q(keychain)} -f pkcs12 -P ${q(secrets.FORK_P12_PASSWORD)} -T /usr/bin/codesign -T /usr/bin/security`);
       rmSync(p12);
-      security(`import ${q(intermediate)} -k ${q(keychain)}`, hide);
-      security(`set-key-partition-list -S apple-tool:,apple:,codesign: -s -k ${q(keychainPassword)} ${q(keychain)}`, hide);
+      security(`import ${q(intermediate)} -k ${q(keychain)}`);
+      security(`set-key-partition-list -S apple-tool:,apple:,codesign: -s -k ${q(keychainPassword)} ${q(keychain)}`);
       const found = spawnSync("/usr/bin/security", ["find-identity", "-p", "codesigning", keychain], { encoding: "utf8", env: cleanEnv() });
       appendFileSync(logFile, `find-identity: ${found.stdout.replace(/[0-9A-F]{40}/g, "<sha1>")}\n`);
       if (!found.stdout.includes(IDENTITY)) throw new Error("the scratch keychain does not hold the fork's Developer ID identity");
