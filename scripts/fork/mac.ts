@@ -114,7 +114,13 @@ export function listScratchKeychain(read: () => Listing, set: (command: string) 
   const entries = (list.stdout ?? "").split("\n").map((l) => l.trim().replace(/^"|"$/g, "")).filter(Boolean);
   if (list.status !== 0 || entries.some((e) => real(e) !== real(keychain)))
     throw new Error("the guest's keychain search list changed or could not be read; the scratch keychain was not listed");
-  if (entries.length === 0) set(`list-keychains -d user -s ${q(keychain)}`);
+  if (entries.length === 0) {
+    set(`list-keychains -d user -s ${q(keychain)}`);
+    const after = read();
+    const kept = (after.stdout ?? "").split("\n").map((l) => l.trim().replace(/^"|"$/g, "")).filter(Boolean);
+    if (after.status !== 0 || kept.length !== 1 || real(kept[0]) !== real(keychain))
+      throw new Error("the scratch keychain was not stored on the guest's keychain search list");
+  }
 }
 
 // The tool's whole duplicate line, with the status 1 it uses for a completed failed import; a near match or another status is a failure.
@@ -581,7 +587,8 @@ async function buildLocked(a: Admitted): Promise<void> {
   mkdirSync(scratch, { mode: 0o700 });
   // Every build child runs with a scratch HOME inside the scratch folder, removed with it.
   scratchHome = join(scratch, "home");
-  mkdirSync(scratchHome, { recursive: true });
+  // `security list-keychains -s` exits 0 and stores nothing when HOME has no Library/Preferences, and codesign then finds no identity.
+  mkdirSync(join(scratchHome, "Library", "Preferences"), { recursive: true });
   const note = (line: string): void => {
     try {
       appendFileSync(logFile, `${line}\n`);

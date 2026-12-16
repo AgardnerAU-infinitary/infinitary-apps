@@ -1497,12 +1497,18 @@ process.stdin.resume();
   // INF-25: a failed or foreign read writes nothing, so the guest's own list is never replaced.
   it("lists the scratch keychain only when the guest list is still empty or already its own", () => {
     const sets: string[] = [];
-    const run = (status: number | null, stdout: string) =>
-      listScratchKeychain(
-        () => ({ status, stdout }),
-        (c) => sets.push(c),
+    // A real list stores what was set; `stores` false models the tool's silent success when HOME has no Library/Preferences.
+    const run = (status: number | null, stdout: string, stores = true) => {
+      let stored = stdout;
+      return listScratchKeychain(
+        () => ({ status, stdout: stored }),
+        (c) => {
+          sets.push(c);
+          if (stores) stored = '    "/s/k.keychain-db"\n';
+        },
         "/s/k.keychain-db",
       );
+    };
     run(0, "");
     expect(sets).toEqual(['list-keychains -d user -s "/s/k.keychain-db"']);
     sets.length = 0;
@@ -1517,5 +1523,6 @@ process.stdin.resume();
       expect(() => run(status, out)).toThrow("changed or could not be read");
       expect(sets).toEqual([]);
     }
+    expect(() => run(0, "", false)).toThrow("was not stored on the guest's keychain search list");
   });
 });
