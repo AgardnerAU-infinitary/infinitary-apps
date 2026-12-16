@@ -199,7 +199,7 @@ function seriesOf(repo: string, patch: Patch): string[] {
   return series;
 }
 
-function withWorktree<T>(repo: string, at: string, use: (dir: string) => T): T {
+export function withWorktree<T>(repo: string, at: string, use: (dir: string) => T): T {
   const dir = mkdtempSync(join(tmpdir(), "fork-candidate-"));
   git(repo, ["worktree", "add", "--detach", "--quiet", dir, at]);
   try {
@@ -474,7 +474,8 @@ export type BehaviourResult = {
   output: string;
 };
 
-const REPORT = ".behaviour-report.json";
+/** The file vitest writes its JSON report to, in the checkout it ran in. */
+export const REPORT = ".behaviour-report.json";
 
 /** The test files vitest's own report lists as passed, relative to the checkout; real paths, as a temporary folder may sit behind a symbolic link (macOS /var). */
 export function passedFiles(dir: string): string[] {

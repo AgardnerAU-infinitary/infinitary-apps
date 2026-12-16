@@ -86,3 +86,32 @@ Its inputs come separately: `retrieve` fetches the contribution, repair and fork
 
 A fork-only repair or a change of the fork's own is proved by the register's behaviour test files, the project's check on the repaired tree, and the journeys its change adds, which the branch requests by file as `docs/testing.md` describes ("What a task branch requests").
 A single local journey pass shows the repair works; it does not replace that request.
+
+## Nightly catch-up
+
+`scripts/fork/nightly.ts run --state <folder>` keeps the fork current with upstream main and does nothing else.
+It runs from the tool checkout on one computer that has Node, git and pnpm, and where rootless podman exists it also runs the Fedora package check.
+It never signs, notarizes, publishes, pushes or opens a pull request, and it never skips a blocked patch.
+The state folder holds everything it keeps: `last.json` (the last candidate's record), `summary.json`, the working `register.json` and `mac-patch.json`, `candidate.json`, and a `lock` folder that stops a second run at once.
+`--since <sha>` gives the base to measure from while the folder holds no candidate yet.
+
+One run:
+
+1. Reads upstream main's tip once. If it equals the base of the last candidate in `last.json`, it writes a `quiet` summary and ends.
+2. Runs `retrieve`, then the removal proof for every patch on the tip, reading each patch's original range.
+3. Marks a patch upstream adopted (`merged` or `equivalent`) as `upstreamed` in the working register in the state folder, which is the only register it edits.
+4. Replays each stale repair (`pr-477-waiting-tasks` and the Mac team patch in `fork/mac-patch.json`) onto the tip in a scratch worktree, keeping the result under `refs/fork/rebuilt/<patch>/<tip>`. A conflict stops the run, names the patch, its owner and the files, and the nightly never resolves it.
+5. Builds without publishing, then runs `verify`. `last.json` is written once a candidate exists, so a failed build or a conflict is tried again the next night.
+6. Gates every patch: a carried patch's registered vitest files on the candidate (frozen install; a file counts only with a passing case and none failing); an adopted patch through `behaviour` on the candidate without it; the Mac patch's files on the tip with it; the Fedora package check on the candidate's own x64 packages in the Fedora container, or `not run: needs Linux containers` where there is no local rootless podman.
+7. Writes `summary.json`: `status` (`quiet`, `ready` or `attention`), the tip, the newest upstream tag, commits since the last base, the proposed fork version (the tag's alpha number plus 1000), each patch's outcome, owner and gate, the Mac patch outcome and gate, the verify result, pull requests whose head moved past the register's pin, and the patch that stopped the run.
+
+The exit code is 0 for `quiet` and `ready` and 2 for `attention`.
+A `not run` Fedora check is not a pass, so the run reads `attention`.
+
+### The crewmate's instructions
+
+1. Run `node scripts/fork/nightly.ts run --state <folder>` and read `summary.json`.
+2. When `status` is `quiet`, end with no card.
+3. Otherwise raise one card that replaces last night's card (reuse its id, `fork-nightly-catch-up`). It opens with the new upstream tip and version, then lists each patch with its owner, whether it replayed cleanly, was rebuilt, conflicted or was adopted upstream, and its gate result, the Mac patch, the verify result and the Fedora check.
+4. When `status` is `ready`, the default button is `Go: build, sign and publish`. When it is `attention` because a patch conflicted or failed, the default is `Start the repair for <patch>`, naming that patch and its owner. When the only open item is a Fedora check that did not run, the default is `Not now`, since no patch needs repair.
+5. Never sign, notarize, publish, push or open a pull request. A Go is the captain's click and starts the release steps, which use the signing material through Secrets.
