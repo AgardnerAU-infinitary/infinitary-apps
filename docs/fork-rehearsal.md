@@ -229,7 +229,7 @@ The order is:
    A Go builds the tip at Go time, not last night's candidate, because `handoff` refuses a candidate once upstream main has moved past its base.
    Keep the card's `summary.json` first, then run the nightly runner again (`scripts/fork/nightly.ts run --state <folder>`): it retrieves, rebuilds each stale repair onto the tip, builds, verifies and gates every patch.
    A carried patch's registered vitest files run on the candidate; `behaviour` is only for an adopted patch, because it refuses a patch the candidate still carries.
-   If upstream has not moved since the card, the rerun ends quiet and gates nothing: the card's candidate is still on the tip, `candidate.json` in the state folder is its record, and the kept summary is what to hand off if the card showed it ready.
+   If upstream has not moved since the card, the rerun ends quiet and gates nothing: the card's candidate is still on the tip, `candidate.json` in the state folder is its record, and the kept summary tells whether the card showed it ready, which decides whether to hand that record off.
    Otherwise stop if the new summary differs from the kept one: a patch that now conflicts, a repair that cannot be rebuilt, a new adoption or a failed gate.
    The runner builds its record from the state folder's working `register.json`, not the committed register, so the gate uses that file.
    For each id in the record's omitted list run `candidate.ts behaviour --patch <id> --out <run file>`, then `candidate.ts handoff --runs <run files>`, all with `--register <state>/register.json --record <state>/candidate.json --approved <source> --fork-default <fork default tip>`.
@@ -243,6 +243,7 @@ The order is:
 3. **Register, by pull request.**
    One pull request against `fleet/integration` updates `fork/patch-register.json` to the rebuilt repairs, and `fork/mac-patch.json`: the Mac patch's `base`, `head` and `repair`, and `releaseBuild`'s values for this release (the source as `base`, the build head, the registered head and the file blobs).
    `releaseBuild` holds one release's pin and each release replaces it, so release 1's source is no longer admitted; the pull request also updates the release 1 values that `tests/fork-mac.test.ts` types.
+   Each rebuilt repair's `repair.branch` in the register changes to the branch pushed in step 2, because the nightly's working register keeps the old branch name and a clean checkout could not fetch the new head.
    Merge it before the Mac build, because the build reads the pin from the tool checkout.
 4. **Linux build and stage, on llm-box** (rootless podman).
    Put the approved pair in the work folder's `approved.json`, beside the earlier release's pair, which `verify` checks the last good record against, and make a clean checkout at `clean/<source>`.
