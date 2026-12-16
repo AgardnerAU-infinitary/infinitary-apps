@@ -6,7 +6,6 @@
  * blocked patch. Built on candidate.ts's functions; it needs Node and git, and pnpm for the gate.
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { requireLocalRootless } from "./native.ts";
 import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -37,6 +36,7 @@ import {
   verifyCandidate,
   withWorktree,
 } from "./candidate.ts";
+import { buildRelease, requireLocalRootless } from "./native.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 /** The registered package check; it is no vitest file, so the nightly's Fedora step owns it. */
@@ -98,6 +98,10 @@ export type NightlyOptions = {
 };
 
 const isVitestFile = (p: string) => /\.test\.[cm]?[jt]sx?$/.test(p);
+function registeredTests(paths: string[], allowPackage: boolean): { tests: string[]; error: GateResult | null } {
+  const unsupported = paths.filter((p) => !isVitestFile(p) && !(allowPackage && p === PACKAGE_CHECK));
+  return { tests: paths.filter(isVitestFile), error: !paths.length || unsupported.length ? { result: "fail", detail: `unsupported or empty test list: ${unsupported.join(", ")}` } : null };
+}
 
 /** `v0.8.20-alpha.207` becomes the fork's `0.8.20-alpha.1207`; a tag that is no alpha proposes nothing. */
 export function proposeForkVersion(tag: string | null): string | null {
@@ -147,7 +151,6 @@ function rebuildRepair(repo: string, patch: Patch, tip: string, env?: NodeJS.Pro
 
 /** Runs registered vitest files in a checkout whose dependencies are installed; a file counts only when it ran a case and none failed. */
 function runTests(dir: string, command: TestCommand, paths: string[], env?: NodeJS.ProcessEnv): GateResult {
-  if (!paths.length) return { result: "fail", detail: "no vitest files registered" };
   const argv = command.run(paths);
   let output = "";
   rmSync(join(dir, REPORT), { force: true });
@@ -190,6 +193,12 @@ function rootlessPodman(): boolean {
 async function defaultFedora(o: { repo: string; record: CandidateRecord; version: string | null; state: string }): Promise<GateResult> {
   if (!rootlessPodman()) return { result: "not run", detail: NOT_RUN_CONTAINERS };
   if (!o.version) return { result: "not run", detail: "not run: no proposed fork version to build the packages under" };
+  const nodeDir = dirname(process.execPath);
+  if (dirname(nodeDir) === "/usr") return { result: "not run", detail: "not run: Node would mount the host /usr" };
+  for (const executable of ["Xvfb", "xvfb-run", "xauth"]) {
+    if (spawnSync("sh", ["-c", 'command -v "$1"', "sh", executable], { stdio: "ignore" }).status !== 0) return { result: "not run", detail: `not run: ${executable} is missing` };
+  }
+  if (spawnSync("podman", ["image", "exists", "localhost/inf4-build:1"], { stdio: "ignore" }).status !== 0) return { result: "not run", detail: "not run: localhost/inf4-build:1 is missing" };
   try {
     const work = join(o.state, "packages");
     rmSync(work, { recursive: true, force: true });
@@ -199,28 +208,31 @@ async function defaultFedora(o: { repo: string; record: CandidateRecord; version
     git(o.repo, ["update-ref", "refs/fork/nightly/candidate", o.record.sourceSha]);
     git(tree, ["fetch", "--quiet", "--no-tags", o.repo, "+refs/fork/nightly/candidate:refs/heads/candidate"]);
     git(tree, ["checkout", "--quiet", "--detach", o.record.sourceSha]);
-    const native = await import("./native.ts");
-    await native.buildRelease({ work, tree, version: o.version, pair: { source: o.record.sourceSha, upstream: o.record.upstreamSha }, origin: null });
+    await buildRelease({ work, tree, version: o.version, pair: { source: o.record.sourceSha, upstream: o.record.upstreamSha }, origin: null });
     const shim = join(work, "shim");
     mkdirSync(shim, { recursive: true });
-    const name = `infinitary-nightly-fedora-${process.pid}`;
-    writeFileSync(join(shim, "docker"), `#!/bin/bash\nargs=()\nfor arg in "$@"; do\n  if [[ "$arg" == infinitary-check-fedora ]]; then arg=${name}; fi\n  args+=("$arg")\ndone\nexec podman "\${args[@]}"\n`, { mode: 0o755 });
+    const name = "infinitary-fork-nightly-fedora";
+    writeFileSync(join(shim, "docker"), `#!/bin/bash\nargs=()\nfor arg in "$@"; do\n  if [[ "$arg" == infinitary-check-fedora ]]; then arg=${name}; fi\n  args+=("$arg")\ndone\nif [[ "\${args[0]}" == run ]]; then args=(run --userns=keep-id --user 0:0 "\${args[@]:1}"); fi\nexec podman "\${args[@]}"\n`, { mode: 0o755 });
+    writeFileSync(join(shim, "sudo"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
     const evidence = join(work, "evidence");
     mkdirSync(evidence, { recursive: true });
-    if (!process.env.DISPLAY) return { result: "not run", detail: "not run: DISPLAY is not set" };
     const install = installIn(tree, DEFAULT_COMMAND);
     if (install) return { result: "not run", detail: install };
-    if (spawnSync("podman", ["container", "exists", name]).status === 0) {
-      return { result: "not run", detail: `not run: container ${name} already exists` };
+    if (spawnSync("podman", ["container", "exists", name]).status === 0 && spawnSync("podman", ["rm", "-f", name], { stdio: "ignore" }).status !== 0) {
+      return { result: "not run", detail: `not run: could not remove stale container ${name}` };
     }
     let result: GateResult;
     try {
-      const r = spawnSync("bash", [join(tree, PACKAGE_CHECK), "fedora", join(work, "pkg", o.version), evidence], {
+      const r = spawnSync("xvfb-run", ["-a", "-s", "-screen 0 1920x1200x24 -ac", "bash", join(tree, PACKAGE_CHECK), "fedora", join(work, "pkg", o.version), evidence], {
         cwd: tree,
         encoding: "utf8",
-        env: { ...process.env, PATH: `${shim}:${process.env.PATH}`, VERSION: o.version, IMAGE: process.env.FEDORA_IMAGE ?? "fedora:latest" },
+        env: { ...process.env, PATH: `${shim}:${nodeDir}:${process.env.PATH}`, VERSION: o.version, IMAGE: "fedora:latest" },
       });
-      result = r.status === 0 ? { result: "pass", detail: "the Fedora package installed and ran its crew turn" } : { result: "fail", detail: `${PACKAGE_CHECK} fedora exited ${r.status}: ${(r.stdout + r.stderr).trim().slice(-300)}` };
+      const output = `${r.stdout ?? ""}${r.stderr ?? ""}`;
+      result = r.status === 0 ? { result: "pass", detail: "the Fedora package installed and ran its crew turn" }
+        : /operation not permitted|apparmor_restrict_unprivileged_userns/i.test(output)
+          ? { result: "not run", detail: `not run: container needs host permission changes: ${output.trim().slice(-300)}` }
+          : { result: "fail", detail: `${PACKAGE_CHECK} fedora exited ${r.status}: ${output.trim().slice(-300)}` };
     } finally {
       if (spawnSync("podman", ["container", "exists", name]).status === 0 && spawnSync("podman", ["rm", "-f", name], { stdio: "ignore" }).status !== 0) {
         throw new Error(`could not remove container ${name}`);
@@ -267,58 +279,40 @@ export async function runNightly(opts: NightlyOptions): Promise<Summary> {
     mkdirSync(lock);
   }
   writeFileSync(join(lock, "pid"), String(process.pid));
-  try {
-    return await run(opts, repo, state, env);
-  } catch (error) {
-    const detail = String((error as Error).message ?? error);
-    const failure: Summary = {
-      status: "attention", at: (opts.now?.() ?? new Date()).toISOString(), tip: "", newestTag: null, lastBase: null,
-      commitsSince: null, proposedForkVersion: null, recheck: null, patches: [],
-      mac: { outcome: "none", owner: "", files: [], gate: { result: "not run", detail: "not reached" }, detail: "" },
-      fedora: { result: "not run", detail: "not reached" }, verify: null, candidate: null, movedHeads: [],
-      stopped: { patch: "", owner: "", reason: "error", files: [], detail }, note: detail,
-    };
-    writeJson(join(state, "summary.json"), failure);
-    return failure;
-  } finally {
-    rmSync(lock, { recursive: true, force: true });
-  }
-}
-
-async function run(opts: NightlyOptions, repo: string, state: string, env?: NodeJS.ProcessEnv): Promise<Summary> {
-  const upstreamUrl = opts.upstreamUrl ?? UPSTREAM_URL;
-  const forkUrl = opts.forkUrl ?? FORK_URL;
-  const command = opts.hooks?.command ?? DEFAULT_COMMAND;
-  const tip = fetchUpstreamMain(repo, upstreamUrl);
-  const last = readJson<{ record: CandidateRecord }>(join(state, "last.json"));
-  const lastBase = last?.record.upstreamSha ?? (opts.since ? resolveCommit(repo, opts.since) : null);
   const base: Summary = {
-    status: "attention",
-    at: (opts.now?.() ?? new Date()).toISOString(),
-    tip,
-    newestTag: null,
-    lastBase,
-    commitsSince: lastBase && gitOk(repo, ["cat-file", "-e", `${lastBase}^{commit}`]) ? Number(git(repo, ["rev-list", "--count", `${lastBase}..${tip}`])) : null,
-    proposedForkVersion: null,
-    recheck: null,
-    patches: [],
+    status: "attention", at: (opts.now?.() ?? new Date()).toISOString(), tip: "", newestTag: null, lastBase: null,
+    commitsSince: null, proposedForkVersion: null, recheck: null, patches: [],
     mac: { outcome: "none", owner: "", files: [], gate: { result: "not run", detail: "not reached" }, detail: "" },
-    fedora: { result: "not run", detail: "not reached" },
-    verify: null,
-    candidate: null,
-    movedHeads: [],
-    stopped: null,
-    note: "",
+    fedora: { result: "not run", detail: "not reached" }, verify: null, candidate: null, movedHeads: [], stopped: null, note: "",
   };
   const finish = (s: Summary): Summary => {
     writeJson(join(state, "summary.json"), s);
-    // A quiet night overwrites summary.json, so the night that raised a card keeps its own copy.
     if (s.status !== "quiet") {
       mkdirSync(join(state, "summaries"), { recursive: true });
       writeJson(join(state, "summaries", `${s.at.replace(/[:.]/g, "-")}-${s.tip.slice(0, 12)}.json`), s);
     }
     return s;
   };
+  try {
+    return await run(opts, repo, state, base, finish, env);
+  } catch (error) {
+    const detail = String((error as Error).message ?? error);
+    return finish({ ...base, status: "attention", stopped: { patch: "", owner: "", reason: "error", files: [], detail }, note: detail });
+  } finally {
+    rmSync(lock, { recursive: true, force: true });
+  }
+}
+
+async function run(opts: NightlyOptions, repo: string, state: string, base: Summary, finish: (s: Summary) => Summary, env?: NodeJS.ProcessEnv): Promise<Summary> {
+  const upstreamUrl = opts.upstreamUrl ?? UPSTREAM_URL;
+  const forkUrl = opts.forkUrl ?? FORK_URL;
+  const command = opts.hooks?.command ?? DEFAULT_COMMAND;
+  const tip = fetchUpstreamMain(repo, upstreamUrl);
+  base.tip = tip;
+  const last = readJson<{ record: CandidateRecord }>(join(state, "last.json"));
+  const lastBase = last?.record.upstreamSha ?? (opts.since ? resolveCommit(repo, opts.since) : null);
+  base.lastBase = lastBase;
+  base.commitsSince = lastBase && gitOk(repo, ["cat-file", "-e", `${lastBase}^{commit}`]) ? Number(git(repo, ["rev-list", "--count", `${lastBase}..${tip}`])) : null;
   if (lastBase === tip) return finish({ ...base, status: "quiet", note: "upstream main has not moved past the last candidate's base" });
 
   const tag = newestTag((opts.hooks?.tags ?? (() => remoteTags(upstreamUrl)))());
@@ -369,6 +363,7 @@ async function run(opts: NightlyOptions, repo: string, state: string, env?: Node
     });
   }
   const outcomeList = () => register.patches.map((p) => outcomes.get(p.id) as PatchOutcome);
+  base.patches = outcomeList();
 
   // The working register is tonight's copy: adopted patches marked upstreamed, stale repairs replayed onto the tip. The committed register is never edited.
   const working: Register = { version: 1, patches: register.patches.map((p) => ({ ...p })) };
@@ -425,64 +420,61 @@ async function run(opts: NightlyOptions, repo: string, state: string, env?: Node
   }
   const record = built.record;
   base.candidate = { sourceSha: record.sourceSha, tree: record.tree };
+  const carried = working.patches.filter((p) => p.status === "candidate");
+  for (const p of carried) if ((outcomes.get(p.id) as PatchOutcome).outcome === "not-reached") (outcomes.get(p.id) as PatchOutcome).outcome = "replayed";
+  for (const id of record.omitted) (outcomes.get(id) as PatchOutcome).outcome = "adopted";
   const forkDefault = (opts.hooks?.forkDefault ?? (() => fetchForkDefault(repo, forkUrl)))();
   const verdict = verifyCandidate({ repo, record, register: working, approvedSource: record.sourceSha, forkDefault, upstreamMain: tip, env });
   base.verify = verdict;
 
-  const carried = working.patches.filter((p) => p.status === "candidate");
-  for (const p of carried) if ((outcomes.get(p.id) as PatchOutcome).outcome === "not-reached") (outcomes.get(p.id) as PatchOutcome).outcome = "replayed";
-  for (const id of record.omitted) (outcomes.get(id) as PatchOutcome).outcome = "adopted";
-
   const gates = new Map<string, GateResult[]>();
-  const add = (id: string, g: GateResult) => gates.set(id, [...(gates.get(id) ?? []), g]);
+  let setupFailure = "";
+  const add = (id: string, g: GateResult) => {
+    const parts = [...(gates.get(id) ?? []), g];
+    gates.set(id, parts);
+    const outcome = outcomes.get(id);
+    if (outcome) outcome.gate = gateOf(parts);
+  };
   if (verdict.ok) {
     withWorktree(repo, record.sourceSha, (dir) => {
       const failed = installIn(dir, command, env);
       if (failed) {
-        base.stopped = { patch: "", owner: "", reason: "setup-failed", files: [], detail: failed };
+        setupFailure = failed;
         return;
       }
       for (const p of carried) {
-        const paths = p.behaviourTest.paths;
-        const unknown = paths.filter((p) => !isVitestFile(p) && p !== PACKAGE_CHECK);
-        if (!paths.length || unknown.length) add(p.id, { result: "fail", detail: `unsupported or empty test list: ${unknown.join(", ")}` });
-        const tests = paths.filter(isVitestFile);
+        const { tests, error } = registeredTests(p.behaviourTest.paths, true);
+        if (error) add(p.id, error);
         if (tests.length) add(p.id, runTests(dir, command, tests, env));
       }
     });
-    if (base.stopped) {
-      base.patches = outcomeList();
-      return finish(base);
-    }
     for (const p of working.patches.filter((x) => record.omitted.includes(x.id))) {
-      if (!p.behaviourTest.paths.length || !p.behaviourTest.paths.every(isVitestFile)) {
-        add(p.id, { result: "fail", detail: "unsupported or empty adopted test list" });
+      if (setupFailure) break;
+      const { error } = registeredTests(p.behaviourTest.paths, false);
+      if (error) {
+        add(p.id, error);
         continue;
       }
       const r = runBehaviour({ repo, record, register: working, patchId: p.id, approvedSource: record.sourceSha, forkDefault, upstreamMain: tip, command, env });
       if (r.setupFailed) {
-        base.patches = outcomeList();
-        return stop(base, "", "", "setup-failed", [], r.output.trim().slice(-300));
+        setupFailure = `install failed: ${r.output.trim().slice(-300)}`;
+        break;
       }
       add(p.id, r.ok ? { result: "pass", detail: "upstream's own code passes the patch's tests without it" } : { result: "fail", detail: r.output.trim().slice(-300) });
     }
-    if (macHead) {
+    if (macHead && !setupFailure) {
       withWorktree(repo, macHead, (dir) => {
         const failed = installIn(dir, command, env);
-        const paths = (macPatch as Patch).behaviourTest.paths;
-        if (failed) base.stopped = { patch: "", owner: "", reason: "setup-failed", files: [], detail: failed };
-        else base.mac.gate = paths.length && paths.every(isVitestFile) ? runTests(dir, command, paths, env) : { result: "fail", detail: "unsupported or empty Mac test list" };
+        const { tests, error } = registeredTests((macPatch as Patch).behaviourTest.paths, false);
+        if (failed) setupFailure = failed;
+        else base.mac.gate = error ?? runTests(dir, command, tests, env);
       });
-      if (base.stopped) {
-        base.patches = outcomeList();
-        return finish(base);
-      }
     }
     const wantsPackage = carried.filter((p) => p.behaviourTest.paths.includes(PACKAGE_CHECK));
-    if (wantsPackage.length) {
+    if (wantsPackage.length && !setupFailure) {
       base.fedora = await (opts.hooks?.fedora ?? defaultFedora)({ repo, record, version: base.proposedForkVersion, state });
       for (const p of wantsPackage) add(p.id, base.fedora);
-    } else {
+    } else if (!wantsPackage.length) {
       base.fedora = { result: "not run", detail: "no registered patch asks for the package check" };
     }
   }
@@ -494,17 +486,16 @@ async function run(opts: NightlyOptions, repo: string, state: string, env?: Node
   }
   base.patches = outcomeList();
   const gated = base.patches.filter((o) => o.outcome !== "held");
-  base.status = verdict.ok && gated.every((o) => o.gate.result === "pass") && (!macPatch || base.mac.gate.result === "pass") ? "ready" : "attention";
+  base.status = verdict.ok && !setupFailure && gated.every((o) => o.gate.result === "pass") && (!macPatch || base.mac.gate.result === "pass") ? "ready" : "attention";
   const failedPatch = gated.find((o) => o.gate.result === "fail");
-  if (base.stopped?.reason === "setup-failed") {
-    base.status = "attention";
-  } else if (!failedPatch && macPatch && base.mac.gate.result === "fail") {
+  if (!failedPatch && macPatch && base.mac.gate.result === "fail") {
     base.stopped = { patch: macPatch.id, owner: macPatch.owner, reason: "gate-failed", files: [], detail: base.mac.gate.detail };
   } else if (failedPatch) base.stopped = { patch: failedPatch.id, owner: failedPatch.owner, reason: "gate-failed", files: [], detail: failedPatch.gate.detail };
+  else if (setupFailure) base.stopped = { patch: "", owner: "", reason: "setup-failed", files: [], detail: setupFailure };
   else if (!verdict.ok) base.stopped = { patch: "candidate", owner: "", reason: "verify-failed", files: [], detail: verdict.failures.join("; ") };
-  base.note = base.status === "ready" ? "every patch replayed and passed its gate" : "something did not pass; see the patches and the stop";
+  base.note = setupFailure || (base.status === "ready" ? "every patch replayed and passed its gate" : "something did not pass; see the patches and the stop");
   const finished = finish(base);
-  if (verdict.ok) writeJson(join(state, "last.json"), { record });
+  if (verdict.ok && !setupFailure) writeJson(join(state, "last.json"), { record });
   return finished;
 }
 

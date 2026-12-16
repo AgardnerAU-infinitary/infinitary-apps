@@ -90,7 +90,8 @@ A single local journey pass shows the repair works; it does not replace that req
 ## Nightly catch-up
 
 `scripts/fork/nightly.ts run --state <folder>` keeps the fork current with upstream main and does nothing else.
-It runs from the tool checkout on one computer that has Node, git and pnpm, and where rootless podman exists it also runs the Fedora package check.
+It runs from the tool checkout on one computer that has Node, git and pnpm.
+The Fedora package check also needs local rootless podman, the `localhost/inf4-build:1` image, Xvfb, `xvfb-run` and `xauth`.
 It never signs, notarizes, publishes, pushes or opens a pull request, and it never skips a blocked patch.
 Use the same lasting state folder outside the working copy for every night.
 The state folder holds `last.json` (the last candidate's record), `summary.json` (a quiet night overwrites it, so every other night's copy stays in `summaries/`), the working `register.json` and `mac-patch.json`, and a `lock` folder that stops a second run at once.
@@ -111,12 +112,15 @@ One run:
 7. Writes `summary.json`: `status` (`quiet`, `ready` or `attention`), the tip, the newest upstream tag, commits since the last base, the proposed fork version (the tag's alpha number plus 1000), each patch's outcome, owner and gate, the Mac patch outcome and gate, the verify result, pull requests whose head moved past the register's pin, and the patch that stopped the run.
 
 The exit code is 0 for `quiet` and `ready` and 2 for `attention`.
-Exit code 1 means the runner could not complete its error handling; do not treat an old summary as the result.
+Exit code 1 can mean another process holds the state lock or the runner could not complete its error handling.
+On exit code 1, raise the nightly card with the runner's error line and do not read `summary.json`.
 A `not run` Fedora check is not a pass, so the run reads `attention`.
 
 ### The crewmate's instructions
 
-1. Reserve the capacity the run needs, then run `node scripts/fork/nightly.ts run --state <folder>` and read `summary.json`.
+1. Reserve the capacity the run needs, then run `node scripts/fork/nightly.ts run --state <folder>`.
+   On exit code 1, raise the nightly card with the error line instead of reading `summary.json`.
+   Otherwise read `summary.json`.
 2. When `status` is `quiet`, end with no card.
 3. Otherwise raise one card that replaces last night's card (reuse its id, `fork-nightly-catch-up`).
    It opens with the new upstream tip and version, then lists each patch with its owner, whether it replayed cleanly, was rebuilt, conflicted or was adopted upstream, and its gate result, the Mac patch, the verify result and the Fedora check.

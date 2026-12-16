@@ -123,7 +123,7 @@ describe("the quiet stop", () => {
     expect(s.status).toBe("quiet");
     expect(s.tip).toBe(w.base);
     expect(existsSync(join(state, "register.json"))).toBe(false);
-    expect(existsSync(join(state, "candidate.json"))).toBe(false);
+    expect(existsSync(join(state, "last.json"))).toBe(false);
     expect(summary().status).toBe("quiet");
   });
 });
@@ -314,6 +314,82 @@ describe("a night after upstream moved", () => {
     const s = await runNightly(options(w, regOf(w.a)));
     expect(s.status).toBe("quiet");
     expect(existsSync(join(state, "lock"))).toBe(false);
+  });
+
+  it("names the patch and owner when its pinned branch cannot be retrieved", async () => {
+    const w = world();
+    commit("u.txt", "u\n", "feat: upstream moved");
+    const bad = { ...w.r, repair: { ...w.r.repair!, branch: "missing-branch" } };
+    const s = await runNightly(options(w, regOf(w.a, bad)));
+    expect(s.stopped).toMatchObject({ patch: "r", owner: "owner-r", reason: "retrieve-failed" });
+  });
+
+  it("shows clean replays before the patch that conflicts", async () => {
+    const w = world();
+    git("checkout", "-q", "-b", "contrib-b", w.base);
+    const head = commit("a.txt", "different\n", "feat: conflicting contribution");
+    git("checkout", "-q", "main");
+    commit("u.txt", "u\n", "feat: upstream moved");
+    const b = patch("b", w.base, head);
+    const s = await runNightly(options(w, regOf(w.a, b)));
+    expect(s.stopped).toMatchObject({ patch: "b", owner: "owner-b", reason: "conflict" });
+    expect(s.patches.find((p) => p.id === "a")?.outcome).toBe("replayed");
+  });
+
+  it("keeps an adopted package-check patch in the build and names it when replay stops", async () => {
+    const w = world();
+    git("merge", "-q", "--no-ff", "-m", "merge a", "contrib-a");
+    const a = {
+      ...w.a,
+      behaviourTest: { owns: "package", paths: ["scripts/check-linux-package.sh"] },
+    };
+    const s = await runNightly(options(w, regOf(a)));
+    expect(s.stopped).toMatchObject({ patch: "a", owner: "owner-a", reason: "failed" });
+    expect(s.patches.find((p) => p.id === "a")?.outcome).toBe("failed");
+  });
+
+  it("retains a failed patch gate when a later Mac setup fails", async () => {
+    const w = world();
+    commit("u.txt", "u\n", "feat: upstream moved");
+    const o = options(w, regOf(w.a));
+    const counter = join(state, "installs");
+    const install = `const f=require('fs'),p=${JSON.stringify(counter)};if(f.existsSync(p))process.exit(1);f.writeFileSync(p,'1')`;
+    const s = await runNightly({
+      ...o,
+      hooks: {
+        ...o.hooks,
+        command: {
+          install: ["node", "-e", install],
+          run: () => ["node", "-e", "0"],
+          passed: () => [],
+        },
+      },
+    });
+    expect(s.patches.find((p) => p.id === "a")?.gate.result).toBe("fail");
+    expect(s.stopped).toMatchObject({ patch: "a", owner: "owner-a", reason: "gate-failed" });
+    expect(s.note).toContain("install failed");
+    expect(existsSync(join(state, "last.json"))).toBe(false);
+  });
+
+  it("preserves known tip and candidate details when a later operation throws", async () => {
+    const w = world();
+    const tip = commit("u.txt", "u\n", "feat: upstream moved");
+    const o = options(w, regOf(w.a));
+    const s = await runNightly({
+      ...o,
+      hooks: {
+        ...o.hooks,
+        forkDefault: () => {
+          throw new Error("fork fetch failed");
+        },
+      },
+    });
+    expect(s.tip).toBe(tip);
+    expect(s.newestTag).toBe("v0.8.1-alpha.10");
+    expect(s.candidate?.sourceSha).toBeTruthy();
+    expect(s.patches.find((p) => p.id === "a")?.outcome).toBe("replayed");
+    expect(summary().tip).toBe(tip);
+    expect(existsSync(join(state, "summaries"))).toBe(true);
   });
 
   it("refuses a second run while the state folder is locked", async () => {
