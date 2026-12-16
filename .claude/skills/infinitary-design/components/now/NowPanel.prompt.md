@@ -135,8 +135,8 @@ While a tag is pressed, grouping by tag shows only that tag's group, open.
 
 **By priority.**
 INF-11097's plan, the captain's ask: "support grouping by priority", with answer B, every unfinished task, urgent and high open.
-With By priority picked, the order is Pinned, urgent, high, normal, low, then Done · 7d; a level no listed task holds has no group, and there is no Waiting on you, Working, Queued or Backlog group.
-Each level lists every task waiting on you, working, queued or in the backlog at that priority, in that order, oldest first, each as a flat row reading exactly as in its own group, its priority mark included; a part lists in its own level, apart from its parent.
+With By priority picked, the order is Pinned, urgent, high, normal, low, then Done · 7d; a level no listed task holds has no group, and there is no Waiting on you, Working, Waiting on others, Queued or Backlog group.
+Each level lists every task waiting on you, working, waiting on others, queued or in the backlog at that priority, in that order, oldest first, each as a flat row reading exactly as in its own group, its priority mark included; a part lists in its own level, apart from its parent.
 A put-away card with no task lists under normal, as its number reads no level, and a pinned task stays in Pinned.
 A level's header is the panel's micro uppercase label after the level's priority mark (`TaskPriorityGlyph`, hidden from assistive technology, since the word names it); normal has no mark, as a normal row has none.
 Urgent and high start open, normal and low folded; each press of a header folds or opens it, and the open levels are kept in the panel's store.

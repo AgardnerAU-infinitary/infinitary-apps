@@ -827,8 +827,8 @@ export function gatheredRowsOf(rows: ReadonlyMap<PanelGroup, NowRow[]>): NowRow[
  * alphabetically, then No tag; a task with two tags lists under both. Each
  * group ranks its rows by priority first (INF-11097's plan, the captain's
  * words "even in other grouping, we should use priority to rank within each
- * group"), then in the gathered order: waiting on you, working, queued,
- * backlog, oldest first.
+ * group"), then in the gathered order: waiting on you, working, waiting on
+ * others, queued, backlog, oldest first.
  */
 export function tagGroupsOf(
   rows: ReadonlyMap<PanelGroup, NowRow[]>,
@@ -905,7 +905,7 @@ export function foldedRowsOf(group: ListGroup, rows: readonly NowRow[]): NowRow[
 /**
  * Tasks' groups by tag or by priority, from its groups by status: Pinned,
  * the gathered groups, then Done and Earlier matches. Waiting on you,
- * Working, Queued and Backlog have no group of their own; their tasks list
+ * Working, Waiting on others, Queued and Backlog have no group of their own; their tasks list
  * in the gathered groups (`tagGroupsOf`, `priorityGroupsOf`). A tag group's
  * rows take nav keys of their group, since a task with two tags lists
  * twice; a priority group's rows keep plain ones, since each lists once.
