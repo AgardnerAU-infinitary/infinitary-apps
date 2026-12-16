@@ -21,11 +21,13 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadRegister } from "../scripts/fork/candidate.ts";
 import {
+  buildChildEnv,
   checkGuestToken,
   checkNoOverlap,
   checkPair,
   checkSource,
   checkTool,
+  cleanEnv,
   importCertificates,
   listScratchKeychain,
   makeScratchHome,
@@ -1156,7 +1158,7 @@ process.stdin.resume();
     }
     expect(message).toMatch(/list could not be read; credential files could not be removed: home/);
     expect(message).toMatch(/the build also failed: the build broke/);
-    expect(message).toMatch(/scratch keychain could not be removed/);
+    expect(message).toMatch(/scratch cleanup failed/);
     expect(message).not.toMatch(/archive could not be removed/);
   });
 
@@ -1543,5 +1545,83 @@ process.stdin.resume();
   it("asks Go for a writable module cache, so the scratch HOME can be removed after a build", () => {
     expect(withModcacheRw(undefined)).toBe("-modcacherw");
     expect(withModcacheRw("-mod=vendor -modcacherw")).toBe("-mod=vendor -modcacherw");
+  });
+
+  it("passes the writable module cache flag to the Go-building child and keeps one copy of it", () => {
+    const env = buildChildEnv("/go", "/s/k.keychain-db", "0.8.18-alpha.1001");
+    expect(env.GOFLAGS?.split(" ")).toContain("-modcacherw");
+    expect(env.PATH?.startsWith("/go/bin:")).toBe(true);
+    const before = process.env.GOFLAGS;
+    process.env.GOFLAGS = "-mod=vendor -modcacherw";
+    try {
+      expect(cleanEnv().GOFLAGS).toBe("-mod=vendor -modcacherw");
+    } finally {
+      if (before === undefined) delete process.env.GOFLAGS;
+      else process.env.GOFLAGS = before;
+    }
+  });
+
+  it("reclaims a read-only Go module cache left by an earlier build without touching what a link points at", () => {
+    const home = mkdtempSync(join(tmpdir(), "fork-mac-modcache-"));
+    const scratch = join(home, ".fork-mac-scratch");
+    const outside = join(home, "outside");
+    try {
+      const mod = join(scratch, "home", "go", "pkg", "mod", "x@v1", "sub");
+      mkdirSync(mod, { recursive: true, mode: 0o700 });
+      mkdirSync(outside, { mode: 0o500 });
+      symlinkSync(outside, join(scratch, "home", "go", "pkg", "mod", "link"));
+      writeFileSync(join(scratch, "fork-signing.keychain-db"), "k");
+      writeFileSync(join(mod, "f.go"), "package x");
+      chmodSync(join(mod, "f.go"), 0o444);
+      chmodSync(mod, 0o555);
+      chmodSync(join(scratch, "home", "go", "pkg", "mod", "x@v1"), 0o555);
+      reclaimKeychain(
+        join(scratch, "fork-signing.keychain-db"),
+        () => ({ status: 0 }),
+        () => "",
+      );
+      expect(existsSync(scratch)).toBe(false);
+      expect(statSync(outside).mode & 0o777).toBe(0o500);
+    } finally {
+      try {
+        chmodSync(outside, 0o700);
+      } catch {}
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it("names the scratch home, not the keychain, when only the home folder could not be removed", () => {
+    const home = mkdtempSync(join(tmpdir(), "fork-mac-homeonly-"));
+    const scratch = join(home, ".fork-mac-scratch");
+    try {
+      mkdirSync(join(scratch, "home"), { recursive: true, mode: 0o700 });
+      writeFileSync(join(scratch, "fork-signing.keychain-db"), "k");
+      writeFileSync(join(scratch, "home", "stuck"), "k");
+      chmodSync(join(scratch, "home"), 0o500);
+      let message = "";
+      try {
+        runAndRetire(
+          join(home, "notarize.zip"),
+          () => false,
+          () =>
+            reclaimKeychain(
+              join(scratch, "fork-signing.keychain-db"),
+              () => ({ status: 0 }),
+              () => "",
+            ),
+          () => {},
+        );
+      } catch (e) {
+        message = (e as Error).message;
+      }
+      expect(message).toMatch(/credential files could not be removed.*home/);
+      expect(message).not.toMatch(/keychain could not be removed/);
+      expect(message).not.toMatch(/search list is not empty/);
+    } finally {
+      try {
+        chmodSync(join(scratch, "home"), 0o700);
+      } catch {}
+      rmSync(home, { recursive: true, force: true });
+    }
   });
 });

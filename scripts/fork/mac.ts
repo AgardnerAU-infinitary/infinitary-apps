@@ -12,7 +12,7 @@
  */
 import { type SpawnSyncOptions, type SpawnSyncReturns, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { appendFileSync, closeSync, constants, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, closeSync, constants, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve, sep } from "node:path";
 import { userInfo } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -64,16 +64,18 @@ const readSecrets = (names: readonly (typeof SECRET_NAMES)[number][], resume: bo
 export function withModcacheRw(flags: string | undefined): string {
   return [...(flags ?? "").split(/\s+/).filter(Boolean).filter((f) => f !== "-modcacherw"), "-modcacherw"].join(" ");
 }
-const cleanEnv = (extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv => {
+export const cleanEnv = (extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv => {
   const env = { ...process.env };
-  if (scratchHome) {
-    env.HOME = scratchHome;
-    env.GOFLAGS = withModcacheRw(env.GOFLAGS);
-  }
+  if (scratchHome) env.HOME = scratchHome;
+  env.GOFLAGS = withModcacheRw(env.GOFLAGS);
   // Signing and notary variables of every kind stay out: the injected ones and any override the shell already carries.
   for (const name of Object.keys(env)) if ((SECRET_NAMES as readonly string[]).includes(name) || /^(CSC_|APPLE_|FORK_|NOTARY|MAC_DEVELOPER_ID)/.test(name)) delete env[name];
   return { ...env, ...extra };
 };
+
+/** The environment of every child that builds, packages or verifies the app, which includes the Go build. */
+export const buildChildEnv = (goRoot: string, keychain: string, version: string): NodeJS.ProcessEnv =>
+  cleanEnv({ PATH: `${join(goRoot, "bin")}:${process.env.PATH ?? ""}`, CSC_KEYCHAIN: keychain, INFINITARY_RELEASE_VERSION: version });
 
 /**
  * A disposable guest with no keychains: the kernel reports a virtual machine, and the account's user keychain search list is
@@ -399,6 +401,22 @@ export function recordedKeychain(home = GUEST_HOME()): string | undefined {
  * Every file in the scratch folder but the keychain: each is removed on its own, so one that cannot be removed never keeps the others
  * on disk. It returns the names left, which are surfaced and keep the folder as the record.
  */
+/** A Go module cache from an earlier build is read-only for its owner; make only that tree writable, never following a link. */
+export function makeModcacheWritable(root: string): void {
+  const walk = (path: string): void => {
+    let st: ReturnType<typeof lstatSync>;
+    try {
+      st = lstatSync(path);
+    } catch {
+      return;
+    }
+    if (!st.isDirectory() || st.isSymbolicLink()) return;
+    chmodSync(path, st.mode | 0o700);
+    for (const name of readdirSync(path)) walk(join(path, name));
+  };
+  walk(root);
+}
+
 function clearCredentials(dir: string): string[] {
   let names: string[];
   try {
@@ -407,6 +425,9 @@ function clearCredentials(dir: string): string[] {
     return existsSync(dir) ? ["(unreadable scratch folder)"] : [];
   }
   const left: string[] = [];
+  try {
+    makeModcacheWritable(join(dir, "home", "go", "pkg", "mod"));
+  } catch {}
   for (const name of names) {
     try {
       rmSync(join(dir, name), { recursive: true, force: true });
@@ -433,7 +454,7 @@ export function reclaimKeychain(
     del(path);
     check();
   } catch (e) {
-    failures.push(e instanceof Error ? e.message : String(e));
+    failures.push(`the scratch keychain could not be removed or the guest's keychain list is not empty: ${e instanceof Error ? e.message : String(e)}`);
   }
   const left = clearCredentials(dir);
   if (left.length) failures.push(`credential files could not be removed from the scratch folder: ${left.join(", ")}`);
@@ -533,7 +554,7 @@ export function runAndRetire(submit: string, body: () => boolean, cleanup: () =>
     cleanup();
   } catch (e) {
     note(`cleanup failed: ${text(e)}`);
-    throw new Error(`the scratch keychain could not be removed or the guest's keychain list is not empty; the next run reclaims it (${text(e)})${also}`);
+    throw new Error(`scratch cleanup failed; the next run reclaims it (${text(e)})${also}`);
   }
   note("scratch keychain and credentials removed; the guest's keychain list is empty");
   try {
@@ -640,7 +661,7 @@ async function buildLocked(a: Admitted): Promise<void> {
       rmSync(probe);
 
       // The build sees the scratch keychain's path and nothing of the signing or notary material.
-      const buildEnv = cleanEnv({ PATH: `${join(goRoot, "bin")}:${process.env.PATH ?? ""}`, CSC_KEYCHAIN: keychain, INFINITARY_RELEASE_VERSION: version });
+      const buildEnv = buildChildEnv(goRoot, keychain, version);
       run("node", ["scripts/build-tailscale.ts"], work, buildEnv);
       run("pnpm", ["build"], work, buildEnv);
       run("pnpm", [
