@@ -227,16 +227,21 @@ The order is:
 
 1. **Rerun on the tip** (after Go).
    A Go builds the tip at Go time, not last night's candidate, because `handoff` refuses a candidate once upstream main has moved past its base.
-   On the computer that runs the nightly, run the nightly runner again (`scripts/fork/nightly.ts run --state <folder>`): it retrieves, rebuilds each stale repair onto the tip, builds, verifies and gates every patch.
+   Keep the card's `summary.json` first, then run the nightly runner again (`scripts/fork/nightly.ts run --state <folder>`): it retrieves, rebuilds each stale repair onto the tip, builds, verifies and gates every patch.
    A carried patch's registered vitest files run on the candidate; `behaviour` is only for an adopted patch, because it refuses a patch the candidate still carries.
-   Stop if the new summary differs from the card the person said Go to: a patch that now conflicts, a repair that cannot be rebuilt, a new adoption or a failed gate.
-   Then run `handoff` on the candidate record; the approved pair is that record's `sourceSha` and `upstreamSha`, and every later step takes exactly that pair.
+   If upstream has not moved since the card, the rerun ends quiet and gates nothing: the card's candidate is still on the tip, `candidate.json` in the state folder is its record, and the kept summary is what to hand off if the card showed it ready.
+   Otherwise stop if the new summary differs from the kept one: a patch that now conflicts, a repair that cannot be rebuilt, a new adoption or a failed gate.
+   The runner builds its record from the state folder's working `register.json`, not the committed register, so the gate uses that file.
+   For each id in the record's omitted list run `candidate.ts behaviour --patch <id> --out <run file>`, then `candidate.ts handoff --runs <run files>`, all with `--register <state>/register.json --record <state>/candidate.json --approved <source> --fork-default <fork default tip>`.
+   The approved pair is the record's `sourceSha` and `upstreamSha`, and every later step takes exactly that pair.
 2. **Push the source and the branches it needs.**
-   Push the approved source to a fork branch that is not a default branch, each rebuilt repair branch, and the rebuilt Mac team patch's registered branch and build head (the registered patch on the new upstream, and the same pinned files on the source).
-   Name them like the existing ones: `fleet-repair/pr-477-on-<upstream short sha>` and `fleet/mac-fork-team-identity-on-<upstream short sha>`.
-   Fetch the source into a clean checkout with `retrieve-source --ref refs/heads/<branch> --approved <source>`; its head must equal the source.
+   The nightly keeps each rebuilt repair and the rebuilt Mac patch in its checkout as `refs/fork/rebuilt/<patch>/<tip>`.
+   Push the approved source as `fleet/release-<n>-source`, each rebuilt repair as `fleet-repair/<patch>-on-<upstream sha8>`, and the rebuilt Mac patch (registered head, on upstream) as `fleet/mac-fork-team-identity-on-<upstream sha8>`, none of them a default branch.
+   Make the Mac build head, which no nightly step makes: on a branch from the source, `git checkout <registered head> -- <file>` for each file the Mac patch changes (`git diff --name-only <patch base> <registered head>`), commit, and check that each file's blob equals `git rev-parse <registered head>:<file>`.
+   Push it as `fleet/release-<n>-mac-build`, a different branch from the registered head's.
+   Fetch the source into a clean checkout with `retrieve-source --ref refs/heads/fleet/release-<n>-source --approved <source>`; its head must equal the source.
 3. **Register, by pull request.**
-   One pull request against `fleet/integration` updates `fork/patch-register.json` to the rebuilt repairs, and `fork/mac-patch.json`: the Mac patch's `base`, `head` and `repair`, and `releaseBuild`'s values for this release (base, build head, registered head and the file blobs).
+   One pull request against `fleet/integration` updates `fork/patch-register.json` to the rebuilt repairs, and `fork/mac-patch.json`: the Mac patch's `base`, `head` and `repair`, and `releaseBuild`'s values for this release (the source as `base`, the build head, the registered head and the file blobs).
    `releaseBuild` holds one release's pin and each release replaces it, so release 1's source is no longer admitted; the pull request also updates the release 1 values that `tests/fork-mac.test.ts` types.
    Merge it before the Mac build, because the build reads the pin from the tool checkout.
 4. **Linux build and stage, on llm-box** (rootless podman).
@@ -247,13 +252,13 @@ The order is:
    Run `verify --chips x64` against the key's fingerprint with `--previous` (and `--previous-tree` when the earlier source is not in the new checkout's history) before anything is published.
    Run `scripts/check-linux-package.sh` in the Fedora container on the staged x64 packages; the native rehearsal's real-origin run is fixed to its own versions and does not install a later release.
 5. **Mac build, in a fresh disposable guest on ag-mini-m6.**
-   No Tart base image is kept there today, so the first Go makes it: a macOS guest with Node, git, pnpm and Go, an empty user keychain search list, and the `.fork-mac-guest` token file in the account's home, kept as the base image.
-   Each Go clones that image to a new guest, checks out the tool branch and `--src` at the pinned build head with the registered head fetched into it, runs `mac.ts preflight` without credentials, then injects the five values through `infinitary-secrets-axi inject` and `mac-guest.ts` as "The fork's Mac release" describes.
+   No Tart base image is kept there today, so the first Go makes it: a macOS guest with Node, git, pnpm and Go and an empty user keychain search list, kept as the base image; the image holds no guest token.
+   Each Go clones that image to a new guest, writes a fresh random token into that clone's `.fork-mac-guest` before the Secrets request names it (so the token identifies that one guest), checks out the tool branch and `--src` at the pinned build head with the registered head fetched into it, runs `mac.ts preflight` without credentials, then injects the five values through `infinitary-secrets-axi inject` and `mac-guest.ts` as "The fork's Mac release" describes.
    That injection is the Secrets approval; notarization is one Apple submission under it, and the guest is deleted afterwards.
 6. **Publish, on the NUC.**
-   Copy the staged Linux release, the Mac archive, its `.sha256` file and `feeds/alpha-mac.yml` to the fork origin's folder, the Mac feed last.
+   Copy the staged Linux release, the Mac archive and its `.sha256` file, but not `feeds/alpha-mac.yml`, to the fork origin's folder.
    Read every file back from the origin: status 200 for each, 404 for a name that is not there, and matching digests.
    The Linux digests come from the staged record, which holds only the x64 packages; the Mac archive's digest is the line in its own `.sha256` file.
-   A failed read-back stops the release, and the feed does not advance.
+   Only after that read-back passes, copy `feeds/alpha-mac.yml` and read it back too; a failed read-back stops the release and the feed does not advance.
 
 The Apple Developer Program membership of the fork's team must be current for step 5: after it lapses, notarization fails.

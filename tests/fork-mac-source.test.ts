@@ -50,6 +50,10 @@ describe("the fork Mac build's source gate", () => {
       expect(() => admitSource(dir, pin2)).toThrow(/not at the approved Mac build head/);
       git("checkout", "-q", "--detach", source2);
       expect(() => admitSource(dir, pin2)).toThrow(/not at the approved Mac build head/);
+      git("checkout", "-q", "--detach", patched2);
+      expect(() => admitSource(dir, { ...pin2, files: { "a.txt": source2 } })).toThrow(
+        /not the registered patch's copy/,
+      );
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
