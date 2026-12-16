@@ -414,10 +414,6 @@ export function recordedKeychain(home = GUEST_HOME()): string | undefined {
 }
 
 /**
- * Every file in the scratch folder but the keychain: each is removed on its own, so one that cannot be removed never keeps the others
- * on disk. It returns the names left, which are surfaced and keep the folder as the record.
- */
-/**
  * A Go module cache from an earlier build is read-only for its owner; make only that tree writable. Every component from the scratch
  * folder down must be a real folder, so a link in the path (or inside the cache) is never followed and nothing outside is touched.
  */
@@ -442,6 +438,10 @@ export function makeModcacheWritable(scratch: string): void {
   walk(path);
 }
 
+/**
+ * Every file in the scratch folder but the keychain: each is removed on its own, so one that cannot be removed never keeps the others
+ * on disk. It returns the names left, which are surfaced and keep the folder as the record.
+ */
 function clearCredentials(dir: string): string[] {
   let names: string[];
   try {
