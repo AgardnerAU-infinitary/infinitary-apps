@@ -1111,7 +1111,14 @@ describe("a real release names its approved pair", () => {
     });
   });
   it("refuses a tree name, a short sha, a pair that is not approved and a source on another base", () => {
-    for (const text of ["s1", `${a}`, `${a.slice(1)}:${b}`, `${a}:${c}`, `${b}:${b}`, `${a}:${b}:${c}`])
+    for (const text of [
+      "s1",
+      `${a}`,
+      `${a.slice(1)}:${b}`,
+      `${a}:${c}`,
+      `${b}:${b}`,
+      `${a}:${b}:${c}`,
+    ])
       expect(() => releasePair("/work", text, approved)).toThrow(/--pair is|not an approved/);
   });
 });

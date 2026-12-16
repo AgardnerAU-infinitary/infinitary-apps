@@ -605,6 +605,7 @@
         "!src/core/update/sourceUpdates.test.ts",
         "!tests/fork-candidate.test.ts",
         "!tests/fork-mac.test.ts",
+        "!tests/fork-mac-source.test.ts",
         "!tests/fork-rehearsal.test.ts"
       ],
       "plugins": ["./tests/lint/unit-cohort.grit"]

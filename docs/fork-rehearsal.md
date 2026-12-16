@@ -224,21 +224,26 @@ The nightly catch-up (`docs/fork-candidate.md`) builds and checks a candidate an
 A release of that candidate starts only when the person says Go on a card, and each effect below needs its own approval.
 The order is:
 
-1. **Rerun on the tip.** A Go builds the tip at Go time, not last night's candidate, because `handoff` refuses a candidate once upstream main has moved past its base.
+1. **Rerun on the tip.**
+   A Go builds the tip at Go time, not last night's candidate, because `handoff` refuses a candidate once upstream main has moved past its base.
    On the computer that runs the nightly, run `recheck`, then `retrieve`, `build`, `verify`, `behaviour` for every patch and `handoff` on the new tip.
    Stop if the outcome differs from the card the person said Go to: a patch that now conflicts, a stale repair, a new adoption or a failed gate.
    The gate's result names the approved pair, `<source>:<upstream>`; every later step takes exactly that pair.
-2. **Push the source and repair branches.** Push the approved source to a fork branch that is not a default branch, and each repair branch the candidate used.
+2. **Push the source and repair branches.**
+   Push the approved source to a fork branch that is not a default branch, and each repair branch the candidate used.
    Fetch the source into a clean checkout with `retrieve-source --ref refs/heads/<branch> --approved <source>`; the checkout's head must equal the source.
-3. **Register the Mac pin.** Make the Mac build head, the source plus the Mac patch's pinned files byte for byte, and add its pin to `releaseBuilds.pins` in `fork/mac-patch.json` (release number, registered branch, base, build head, registered head and the file blobs).
+3. **Register the Mac pin.**
+   Make the Mac build head, the source plus the Mac patch's pinned files byte for byte, and add its pin to `releaseBuilds.pins` in `fork/mac-patch.json` (release number, registered branch, base, build head, registered head and the file blobs).
    Open a pull request with that pin and the repaired register against `fleet/integration` and merge it before the Mac build, because the build reads the pin from the tool checkout.
-4. **Linux build and stage, on llm-box** (rootless podman). Put the approved pair in the work folder's `approved.json`, a clean checkout at `clean/<source>`, and run, with the release's own version and release id:
-   `node scripts/fork/release.ts build --work <work> --pair <source>:<upstream> --version <v> --origin <fork origin> --release-id <n>`, then `evidence` with the same flags, which prints the build-result digest, which the caller keeps, and `stage` with the same flags, `--keys <kept folder> --out <folder> --evidence-sha256 <digest>` and `--previous <last good record>` after the first release.
+4. **Linux build and stage, on llm-box** (rootless podman).
+   Put the approved pair in the work folder's `approved.json`, a clean checkout at `clean/<source>`, and run, with the release's own version and release id: `node scripts/fork/release.ts build --work <work> --pair <source>:<upstream> --version <v> --origin <fork origin> --release-id <n>`, then `evidence` with the same flags, which prints the build-result digest, which the caller keeps, and `stage` with the same flags, `--keys <kept folder> --out <folder> --evidence-sha256 <digest>` and `--previous <last good record>` after the first release.
    `keygen` makes the publisher key once, and only for a real release; a check on a disposable key uses a folder of its own that nothing publishes.
    Run `verify --chips x64` against the key's fingerprint before anything is published, and the native rehearsal's Fedora package check for the new package.
-5. **Mac build, in a fresh disposable guest on ag-mini-m6.** Clone the Tart base image (kept there) to a new guest, check out the tool branch and `--src` at the pinned build head, run `mac.ts preflight` without credentials, then inject the five signing values through `infinitary-secrets-axi inject` and the launcher `mac-guest.ts` as "The fork's Mac release" describes.
+5. **Mac build, in a fresh disposable guest on ag-mini-m6.**
+   Clone the Tart base image (kept there) to a new guest, check out the tool branch and `--src` at the pinned build head, run `mac.ts preflight` without credentials, then inject the five signing values through `infinitary-secrets-axi inject` and the launcher `mac-guest.ts` as "The fork's Mac release" describes.
    Notarization is one Apple submission and needs its own approval; the guest is deleted afterwards.
-6. **Publish, on the NUC.** Copy the staged Linux release, the Mac archive and the feed `feeds/alpha-mac.yml` to the fork origin's folder, Mac channel feed last, then read every file back from the origin by its public address: status 200 and the digest the staged record names.
+6. **Publish, on the NUC.**
+   Copy the staged Linux release, the Mac archive and the feed `feeds/alpha-mac.yml` to the fork origin's folder, Mac channel feed last, then read every file back from the origin by its public address: status 200 and the digest the staged record names.
    Publishing is the person's approval on a card; a failed read-back stops the release and the feed does not advance.
 
 The Apple Developer Program membership of the fork's team must be current for step 5: after it lapses, notarization fails.
