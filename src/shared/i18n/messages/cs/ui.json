@@ -197,6 +197,8 @@
   },
   "uiTaskResourceRunHigh": "vysoká priorita",
   "uiTaskResourceRunLow": "nízká priorita",
+  "uiTaskResourceRunMemoryKept": "Běh na počítači {computer} skončil · paměť zůstává vyhrazená pro zbylou práci",
+  "uiTaskResourceRunMemoryKeptHere": "Běh na tomto počítači skončil · paměť zůstává vyhrazená pro zbylou práci",
   "uiTaskResourceRunPressure": "nedostatek paměti",
   "uiTaskResourceRunProgramEnded": {
     "plural": "processes",

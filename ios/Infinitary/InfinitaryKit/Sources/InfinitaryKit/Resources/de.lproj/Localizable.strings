@@ -9544,6 +9544,8 @@
 "uiTaskResourceRunDisk" = "wartet auf Speicherplatz · %1$@ GB frei";
 "uiTaskResourceRunHigh" = "hohe Priorität";
 "uiTaskResourceRunLow" = "niedrige Priorität";
+"uiTaskResourceRunMemoryKept" = "Lauf auf %1$@ beendet · Speicher bleibt für übrige Arbeit reserviert";
+"uiTaskResourceRunMemoryKeptHere" = "Lauf auf diesem Computer beendet · Speicher bleibt für übrige Arbeit reserviert";
 "uiTaskResourceRunPressure" = "Arbeitsspeicher knapp";
 "uiTaskResourceRunReadingsUnavailable" = "keine Messwerte verfügbar";
 "uiTaskResourceRunRunning" = "Läuft auf %1$@";

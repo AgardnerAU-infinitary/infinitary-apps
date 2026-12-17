@@ -5,9 +5,11 @@
       "kind": "fix",
       "area": "crewmates",
       "title": "A stopped heavy run keeps its memory until the work it started has ended",
-      "body": "On a Linux computer, a crewmate's heavy run can start work that outlives the run when the run is cancelled or ends. The computer's line of heavy runs now keeps that run's declared memory until the leftover work has ended, so the next run no longer starts into memory that is still in use.",
-      "noPicture": "This changes when a computer starts the next heavy run, not how any view looks.",
-      "provenance": { "origin": "change" }
+      "body": "On a Linux computer, a crewmate's heavy run can start work that outlives the run when the run is cancelled or ends. The computer's line of heavy runs now keeps that run's declared memory until the leftover work has ended, so the next run no longer starts into memory that is still in use. The task's Run row says the run ended and its memory is held for work it left, and the task can still finish or move meanwhile.",
+      "noPicture": "The new Run row line shows only on a Linux computer while work a run moved into a control group of its own still runs; a hermetic Mac run cannot reach that state, so its picture waits for the Linux proof run.",
+      "provenance": {
+        "origin": "change"
+      }
     }
   ],
   "exclusions": []

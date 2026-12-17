@@ -20274,6 +20274,10 @@
                                 ]
                               }
                             }
+                          },
+                          "memoryKept": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -211679,6 +211683,10 @@
                                 ]
                               }
                             }
+                          },
+                          "memoryKept": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -235239,6 +235247,10 @@
                         ]
                       }
                     }
+                  },
+                  "memoryKept": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [

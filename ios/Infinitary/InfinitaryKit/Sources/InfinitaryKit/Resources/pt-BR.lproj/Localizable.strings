@@ -9544,6 +9544,8 @@
 "uiTaskResourceRunDisk" = "aguardando espaço em disco · %1$@ GB livres";
 "uiTaskResourceRunHigh" = "prioridade alta";
 "uiTaskResourceRunLow" = "prioridade baixa";
+"uiTaskResourceRunMemoryKept" = "Execução encerrada em %1$@ · memória reservada para o trabalho restante";
+"uiTaskResourceRunMemoryKeptHere" = "Execução encerrada neste computador · memória reservada para o trabalho restante";
 "uiTaskResourceRunPressure" = "pressão de memória";
 "uiTaskResourceRunReadingsUnavailable" = "leituras indisponíveis";
 "uiTaskResourceRunRunning" = "Executando em %1$@";

@@ -10594,6 +10594,8 @@
     </plurals>
     <string name="uiTaskResourceRunHigh">ưu tiên cao</string>
     <string name="uiTaskResourceRunLow">ưu tiên thấp</string>
+    <string name="uiTaskResourceRunMemoryKept">Lượt chạy đã kết thúc trên %1$s · vẫn giữ bộ nhớ cho công việc còn lại</string>
+    <string name="uiTaskResourceRunMemoryKeptHere">Lượt chạy đã kết thúc trên máy tính này · vẫn giữ bộ nhớ cho công việc còn lại</string>
     <string name="uiTaskResourceRunPressure">áp lực bộ nhớ</string>
     <plurals name="uiTaskResourceRunProgramEnded">
         <item quantity="other">Chương trình đã kết thúc trên %1$s · còn %2$s tiến trình</item>

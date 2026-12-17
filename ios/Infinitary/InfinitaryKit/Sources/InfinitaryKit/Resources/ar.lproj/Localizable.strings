@@ -9544,6 +9544,8 @@
 "uiTaskResourceRunDisk" = "بانتظار مساحة على القرص · المتاح: %1$@ غيغابايت";
 "uiTaskResourceRunHigh" = "أولوية عالية";
 "uiTaskResourceRunLow" = "أولوية منخفضة";
+"uiTaskResourceRunMemoryKept" = "انتهى التشغيل على %1$@ · الذاكرة محجوزة للعمل المتبقي";
+"uiTaskResourceRunMemoryKeptHere" = "انتهى التشغيل على هذا الحاسوب · الذاكرة محجوزة للعمل المتبقي";
 "uiTaskResourceRunPressure" = "ضغط على الذاكرة";
 "uiTaskResourceRunReadingsUnavailable" = "القراءات غير متاحة";
 "uiTaskResourceRunRunning" = "يعمل على %1$@";

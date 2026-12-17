@@ -173,6 +173,8 @@
   },
   "uiTaskResourceRunHigh": "ưu tiên cao",
   "uiTaskResourceRunLow": "ưu tiên thấp",
+  "uiTaskResourceRunMemoryKept": "Lượt chạy đã kết thúc trên {computer} · vẫn giữ bộ nhớ cho công việc còn lại",
+  "uiTaskResourceRunMemoryKeptHere": "Lượt chạy đã kết thúc trên máy tính này · vẫn giữ bộ nhớ cho công việc còn lại",
   "uiTaskResourceRunPressure": "áp lực bộ nhớ",
   "uiTaskResourceRunProgramEnded": {
     "plural": "processes",

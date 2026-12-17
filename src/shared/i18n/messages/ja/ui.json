@@ -173,6 +173,8 @@
   },
   "uiTaskResourceRunHigh": "優先度高",
   "uiTaskResourceRunLow": "優先度低",
+  "uiTaskResourceRunMemoryKept": "{computer} で実行終了 · 残りの作業のためにメモリを確保中",
+  "uiTaskResourceRunMemoryKeptHere": "このコンピューターで実行終了 · 残りの作業のためにメモリを確保中",
   "uiTaskResourceRunPressure": "メモリ逼迫",
   "uiTaskResourceRunProgramEnded": {
     "plural": "processes",

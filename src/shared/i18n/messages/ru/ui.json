@@ -197,6 +197,8 @@
   },
   "uiTaskResourceRunHigh": "высокий приоритет",
   "uiTaskResourceRunLow": "низкий приоритет",
+  "uiTaskResourceRunMemoryKept": "Запуск завершился на компьютере {computer} · память занята под оставшуюся работу",
+  "uiTaskResourceRunMemoryKeptHere": "Запуск завершился на этом компьютере · память занята под оставшуюся работу",
   "uiTaskResourceRunPressure": "нехватка памяти",
   "uiTaskResourceRunProgramEnded": {
     "plural": "processes",

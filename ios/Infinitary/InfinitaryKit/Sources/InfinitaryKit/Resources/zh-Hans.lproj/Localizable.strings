@@ -9544,6 +9544,8 @@
 "uiTaskResourceRunDisk" = "等待磁盘空间 · 空闲 %1$@ GB";
 "uiTaskResourceRunHigh" = "高优先级";
 "uiTaskResourceRunLow" = "低优先级";
+"uiTaskResourceRunMemoryKept" = "%1$@ 上的运行已结束 · 仍为剩余工作保留内存";
+"uiTaskResourceRunMemoryKeptHere" = "这台电脑上的运行已结束 · 仍为剩余工作保留内存";
 "uiTaskResourceRunPressure" = "内存紧张";
 "uiTaskResourceRunReadingsUnavailable" = "没有读数";
 "uiTaskResourceRunRunning" = "正在 %1$@ 上运行";

@@ -10943,6 +10943,8 @@
     </plurals>
     <string name="uiTaskResourceRunHigh">high priority</string>
     <string name="uiTaskResourceRunLow">low priority</string>
+    <string name="uiTaskResourceRunMemoryKept">Run ended on %1$s · memory held for work it left</string>
+    <string name="uiTaskResourceRunMemoryKeptHere">Run ended on this computer · memory held for work it left</string>
     <string name="uiTaskResourceRunPressure">memory pressure</string>
     <plurals name="uiTaskResourceRunProgramEnded">
         <item quantity="one">Program ended on %1$s · %2$s process left</item>

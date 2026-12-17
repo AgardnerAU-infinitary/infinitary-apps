@@ -11641,6 +11641,8 @@
     </plurals>
     <string name="uiTaskResourceRunHigh">vysoká priorita</string>
     <string name="uiTaskResourceRunLow">nízká priorita</string>
+    <string name="uiTaskResourceRunMemoryKept">Běh na počítači %1$s skončil · paměť zůstává vyhrazená pro zbylou práci</string>
+    <string name="uiTaskResourceRunMemoryKeptHere">Běh na tomto počítači skončil · paměť zůstává vyhrazená pro zbylou práci</string>
     <string name="uiTaskResourceRunPressure">nedostatek paměti</string>
     <plurals name="uiTaskResourceRunProgramEnded">
         <item quantity="one">Program na počítači %1$s skončil · zbývá %2$s proces</item>

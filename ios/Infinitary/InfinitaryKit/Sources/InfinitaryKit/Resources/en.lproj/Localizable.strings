@@ -9544,6 +9544,8 @@
 "uiTaskResourceRunDisk" = "waiting for disk space · %1$@ GB free";
 "uiTaskResourceRunHigh" = "high priority";
 "uiTaskResourceRunLow" = "low priority";
+"uiTaskResourceRunMemoryKept" = "Run ended on %1$@ · memory held for work it left";
+"uiTaskResourceRunMemoryKeptHere" = "Run ended on this computer · memory held for work it left";
 "uiTaskResourceRunPressure" = "memory pressure";
 "uiTaskResourceRunReadingsUnavailable" = "readings unavailable";
 "uiTaskResourceRunRunning" = "Running on %1$@";

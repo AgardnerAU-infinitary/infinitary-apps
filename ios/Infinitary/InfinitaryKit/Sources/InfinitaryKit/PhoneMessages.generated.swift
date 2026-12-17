@@ -9898,6 +9898,8 @@ public enum PhoneMessages {
     public static func `uiTaskResourceRunFree`(`memory`: String, `processors`: Int) -> String { PhoneWords.format("uiTaskResourceRunFree", [`memory`, `processors`]) }
     public static func `uiTaskResourceRunHigh`() -> String { PhoneWords.format("uiTaskResourceRunHigh", []) }
     public static func `uiTaskResourceRunLow`() -> String { PhoneWords.format("uiTaskResourceRunLow", []) }
+    public static func `uiTaskResourceRunMemoryKept`(`computer`: String) -> String { PhoneWords.format("uiTaskResourceRunMemoryKept", [`computer`]) }
+    public static func `uiTaskResourceRunMemoryKeptHere`() -> String { PhoneWords.format("uiTaskResourceRunMemoryKeptHere", []) }
     public static func `uiTaskResourceRunPressure`() -> String { PhoneWords.format("uiTaskResourceRunPressure", []) }
     public static func `uiTaskResourceRunProgramEnded`(`computer`: String, `processes`: Int) -> String { PhoneWords.format("uiTaskResourceRunProgramEnded", [`computer`, `processes`]) }
     public static func `uiTaskResourceRunProgramEndedHere`(`processes`: Int) -> String { PhoneWords.format("uiTaskResourceRunProgramEndedHere", [`processes`]) }
@@ -20013,6 +20015,8 @@ extension PhoneWords {
         "uiTaskResourceRunFree": ["memory", "processors"],
         "uiTaskResourceRunHigh": [],
         "uiTaskResourceRunLow": [],
+        "uiTaskResourceRunMemoryKept": ["computer"],
+        "uiTaskResourceRunMemoryKeptHere": [],
         "uiTaskResourceRunPressure": [],
         "uiTaskResourceRunProgramEnded": ["computer", "processes"],
         "uiTaskResourceRunProgramEndedHere": ["processes"],

@@ -9544,6 +9544,8 @@
 "uiTaskResourceRunDisk" = "ждёт места на диске · свободно: %1$@ ГБ";
 "uiTaskResourceRunHigh" = "высокий приоритет";
 "uiTaskResourceRunLow" = "низкий приоритет";
+"uiTaskResourceRunMemoryKept" = "Запуск завершился на компьютере %1$@ · память занята под оставшуюся работу";
+"uiTaskResourceRunMemoryKeptHere" = "Запуск завершился на этом компьютере · память занята под оставшуюся работу";
 "uiTaskResourceRunPressure" = "нехватка памяти";
 "uiTaskResourceRunReadingsUnavailable" = "показания недоступны";
 "uiTaskResourceRunRunning" = "Выполняется на компьютере %1$@";

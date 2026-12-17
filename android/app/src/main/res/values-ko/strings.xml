@@ -10594,6 +10594,8 @@
     </plurals>
     <string name="uiTaskResourceRunHigh">우선순위 높음</string>
     <string name="uiTaskResourceRunLow">우선순위 낮음</string>
+    <string name="uiTaskResourceRunMemoryKept">%1$s에서 실행 종료 · 남은 작업을 위해 메모리 확보 중</string>
+    <string name="uiTaskResourceRunMemoryKeptHere">이 컴퓨터에서 실행 종료 · 남은 작업을 위해 메모리 확보 중</string>
     <string name="uiTaskResourceRunPressure">메모리 부족</string>
     <plurals name="uiTaskResourceRunProgramEnded">
         <item quantity="other">%1$s에서 프로그램 종료 · 남은 프로세스 %2$s개</item>

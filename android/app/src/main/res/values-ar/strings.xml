@@ -12339,6 +12339,8 @@
     </plurals>
     <string name="uiTaskResourceRunHigh">أولوية عالية</string>
     <string name="uiTaskResourceRunLow">أولوية منخفضة</string>
+    <string name="uiTaskResourceRunMemoryKept">انتهى التشغيل على %1$s · الذاكرة محجوزة للعمل المتبقي</string>
+    <string name="uiTaskResourceRunMemoryKeptHere">انتهى التشغيل على هذا الحاسوب · الذاكرة محجوزة للعمل المتبقي</string>
     <string name="uiTaskResourceRunPressure">ضغط على الذاكرة</string>
     <plurals name="uiTaskResourceRunProgramEnded">
         <item quantity="zero">انتهى البرنامج على %1$s · بقيت %2$s عملية</item>

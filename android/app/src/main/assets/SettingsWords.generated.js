@@ -27944,7 +27944,14 @@ ${events}` : prompt;
      */
     processesLeft: number().int().positive().optional(),
     /** Absent while the run is inside its ask, and from an older computer (`heavy-run-over-ask.md`). */
-    overAsk: loadOverAskSchema.optional()
+    overAsk: loadOverAskSchema.optional(),
+    /**
+     * A running run whose process group has ended while a control group it moved
+     * into still holds a process or cannot be read: the line keeps its memory
+     * claim, so it is held memory, never one of its task's running commands
+     * (`isTaskCommand`). Absent from an older computer (`load-memory-kept.md`).
+     */
+    memoryKept: literal(true).optional()
   });
   const crewBytesSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
   const crewMemoryEventSchema = object({

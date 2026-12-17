@@ -9898,6 +9898,8 @@ object PhoneMessages {
     fun `uiTaskResourceRunFree`(`memory`: String, `processors`: Int): String = PhoneWords.format("uiTaskResourceRunFree", listOf(`memory`, `processors`), count = `processors`)
     fun `uiTaskResourceRunHigh`(): String = PhoneWords.format("uiTaskResourceRunHigh", listOf())
     fun `uiTaskResourceRunLow`(): String = PhoneWords.format("uiTaskResourceRunLow", listOf())
+    fun `uiTaskResourceRunMemoryKept`(`computer`: String): String = PhoneWords.format("uiTaskResourceRunMemoryKept", listOf(`computer`))
+    fun `uiTaskResourceRunMemoryKeptHere`(): String = PhoneWords.format("uiTaskResourceRunMemoryKeptHere", listOf())
     fun `uiTaskResourceRunPressure`(): String = PhoneWords.format("uiTaskResourceRunPressure", listOf())
     fun `uiTaskResourceRunProgramEnded`(`computer`: String, `processes`: Int): String = PhoneWords.format("uiTaskResourceRunProgramEnded", listOf(`computer`, `processes`), count = `processes`)
     fun `uiTaskResourceRunProgramEndedHere`(`processes`: Int): String = PhoneWords.format("uiTaskResourceRunProgramEndedHere", listOf(`processes`), count = `processes`)

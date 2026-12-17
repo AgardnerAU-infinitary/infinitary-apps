@@ -97,8 +97,23 @@ export const loadRunSchema = z.object({
   processesLeft: z.number().int().positive().optional(),
   /** Absent while the run is inside its ask, and from an older computer (`heavy-run-over-ask.md`). */
   overAsk: loadOverAskSchema.optional(),
+  /**
+   * A running run whose process group has ended while a control group it moved
+   * into still holds a process or cannot be read: the line keeps its memory
+   * claim, so it is held memory, never one of its task's running commands
+   * (`isTaskCommand`). Absent from an older computer (`load-memory-kept.md`).
+   */
+  memoryKept: z.literal(true).optional(),
 });
 export type LoadRun = z.infer<typeof loadRunSchema>;
+/**
+ * Whether the row is one of its task's commands, which its task's close, move
+ * and idle steps wait for; a kept memory claim is not (docs/heavy-runs.md,
+ * "A control group of the run's own").
+ */
+export function isTaskCommand(run: LoadRun): boolean {
+  return run.memoryKept !== true;
+}
 const crewBytesSchema = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 /**
  * The kernel held a task's programs at the crew's memory ceiling, or stopped
@@ -360,7 +375,7 @@ export function loadRunWords(run: LoadRun, label: string): string {
     processors: run.demand.cpu,
     memory: gigabytes(run.demand.memoryBytes),
   });
-  if (run.state === "running") return `${loadRunPlace(run, label)} · ${demand}`;
+  if (run.memoryKept || run.state === "running") return `${loadRunPlace(run, label)} · ${demand}`;
   const reason =
     run.diskFreeBytes !== undefined
       ? m.uiTaskResourceRunDisk({ space: gigabytes(run.diskFreeBytes) })
@@ -382,7 +397,9 @@ export function loadRunWords(run: LoadRun, label: string): string {
 /** Where a run is, which leads its line, as `loadRunWords` takes the computer. */
 function loadRunPlace(run: LoadRun, label: string): string {
   if (label === HERE.this)
-    return run.state === "waiting"
+    return run.memoryKept
+      ? m.uiTaskResourceRunMemoryKeptHere()
+      : run.state === "waiting"
       ? m.uiTaskResourceRunWaitingHere()
       : run.processesLeft
         ? m.uiTaskResourceRunProgramEndedHere({ processes: run.processesLeft })
@@ -390,6 +407,7 @@ function loadRunPlace(run: LoadRun, label: string): string {
   // First-strong isolates, or in a right-to-left language a Latin name takes the
   // figures after it into its own run and the line reads out of order.
   const computer = `\u2068${label}\u2069`;
+  if (run.memoryKept) return m.uiTaskResourceRunMemoryKept({ computer });
   return run.state === "waiting"
     ? m.uiTaskResourceRunWaiting({ computer })
     : run.processesLeft

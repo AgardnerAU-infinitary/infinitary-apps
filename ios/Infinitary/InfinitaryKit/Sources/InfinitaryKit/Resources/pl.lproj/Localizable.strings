@@ -9544,6 +9544,8 @@
 "uiTaskResourceRunDisk" = "czeka na miejsce na dysku · wolne: %1$@ GB";
 "uiTaskResourceRunHigh" = "wysoki priorytet";
 "uiTaskResourceRunLow" = "niski priorytet";
+"uiTaskResourceRunMemoryKept" = "Uruchomienie zakończyło się na komputerze %1$@ · pamięć zarezerwowana dla pozostałej pracy";
+"uiTaskResourceRunMemoryKeptHere" = "Uruchomienie zakończyło się na tym komputerze · pamięć zarezerwowana dla pozostałej pracy";
 "uiTaskResourceRunPressure" = "obciążenie pamięci";
 "uiTaskResourceRunReadingsUnavailable" = "brak odczytów";
 "uiTaskResourceRunRunning" = "Działa na komputerze %1$@";

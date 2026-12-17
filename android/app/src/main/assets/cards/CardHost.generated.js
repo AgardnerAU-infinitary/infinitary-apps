@@ -333335,6 +333335,77 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `low priority`;
   }
+  function uiTaskResourceRunMemoryKept(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتهى التشغيل على ${computer} · الذاكرة محجوزة للعمل المتبقي`;
+      case "cs":
+        return `Běh na počítači ${computer} skončil · paměť zůstává vyhrazená pro zbylou práci`;
+      case "de":
+        return `Lauf auf ${computer} beendet · Speicher bleibt für übrige Arbeit reserviert`;
+      case "es":
+        return `Ejecución terminada en ${computer} · memoria reservada para el trabajo restante`;
+      case "fr":
+        return `Exécution terminée sur ${computer} · mémoire réservée pour le travail restant`;
+      case "ja":
+        return `${computer} で実行終了 · 残りの作業のためにメモリを確保中`;
+      case "ko":
+        return `${computer}에서 실행 종료 · 남은 작업을 위해 메모리 확보 중`;
+      case "pl":
+        return `Uruchomienie zakończyło się na komputerze ${computer} · pamięć zarezerwowana dla pozostałej pracy`;
+      case "pt-BR":
+        return `Execução encerrada em ${computer} · memória reservada para o trabalho restante`;
+      case "ru":
+        return `Запуск завершился на компьютере ${computer} · память занята под оставшуюся работу`;
+      case "vi":
+        return `Lượt chạy đã kết thúc trên ${computer} · vẫn giữ bộ nhớ cho công việc còn lại`;
+      case "zh-Hans":
+        return `${computer} 上的运行已结束 · 仍为剩余工作保留内存`;
+      case "zh-Hant":
+        return `${computer} 上的執行已結束 · 仍為剩餘工作保留記憶體`;
+      case "en-XA":
+        return `[Ŕûñ éñðéð öñ ${computer} · ɱéɱöŕý ĥéļð ƒöŕ ŵöŕķ îţ ļéƒţ ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Run ended on ‬${computer}‮ · memory held for work it left‬`;
+    }
+    return `Run ended on ${computer} · memory held for work it left`;
+  }
+  function uiTaskResourceRunMemoryKeptHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتهى التشغيل على هذا الحاسوب · الذاكرة محجوزة للعمل المتبقي`;
+      case "cs":
+        return `Běh na tomto počítači skončil · paměť zůstává vyhrazená pro zbylou práci`;
+      case "de":
+        return `Lauf auf diesem Computer beendet · Speicher bleibt für übrige Arbeit reserviert`;
+      case "es":
+        return `Ejecución terminada en esta computadora · memoria reservada para el trabajo restante`;
+      case "fr":
+        return `Exécution terminée sur cet ordinateur · mémoire réservée pour le travail restant`;
+      case "ja":
+        return `このコンピューターで実行終了 · 残りの作業のためにメモリを確保中`;
+      case "ko":
+        return `이 컴퓨터에서 실행 종료 · 남은 작업을 위해 메모리 확보 중`;
+      case "pl":
+        return `Uruchomienie zakończyło się na tym komputerze · pamięć zarezerwowana dla pozostałej pracy`;
+      case "pt-BR":
+        return `Execução encerrada neste computador · memória reservada para o trabalho restante`;
+      case "ru":
+        return `Запуск завершился на этом компьютере · память занята под оставшуюся работу`;
+      case "vi":
+        return `Lượt chạy đã kết thúc trên máy tính này · vẫn giữ bộ nhớ cho công việc còn lại`;
+      case "zh-Hans":
+        return `这台电脑上的运行已结束 · 仍为剩余工作保留内存`;
+      case "zh-Hant":
+        return `這台電腦上的執行已結束 · 仍為剩餘工作保留記憶體`;
+      case "en-XA":
+        return `[Ŕûñ éñðéð öñ ţĥîš çöɱþûţéŕ · ɱéɱöŕý ĥéļð ƒöŕ ŵöŕķ îţ ļéƒţ ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Run ended on this computer · memory held for work it left‬`;
+    }
+    return `Run ended on this computer · memory held for work it left`;
+  }
   function uiTaskResourceRunPressure() {
     switch (currentLanguage()) {
       case "ar":
@@ -350254,6 +350325,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiTaskResourceRunFree,
     uiTaskResourceRunHigh,
     uiTaskResourceRunLow,
+    uiTaskResourceRunMemoryKept,
+    uiTaskResourceRunMemoryKeptHere,
     uiTaskResourceRunPressure,
     uiTaskResourceRunProgramEnded,
     uiTaskResourceRunProgramEndedHere,
@@ -358953,6 +359026,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiTaskResourceRunFree": ["memory", "processors"],
     "uiTaskResourceRunHigh": [],
     "uiTaskResourceRunLow": [],
+    "uiTaskResourceRunMemoryKept": ["computer"],
+    "uiTaskResourceRunMemoryKeptHere": [],
     "uiTaskResourceRunPressure": [],
     "uiTaskResourceRunProgramEnded": ["computer", "processes"],
     "uiTaskResourceRunProgramEndedHere": ["processes"],
@@ -377728,7 +377803,14 @@ ${startersHtml()}`;
      */
     processesLeft: number().int().positive().optional(),
     /** Absent while the run is inside its ask, and from an older computer (`heavy-run-over-ask.md`). */
-    overAsk: loadOverAskSchema.optional()
+    overAsk: loadOverAskSchema.optional(),
+    /**
+     * A running run whose process group has ended while a control group it moved
+     * into still holds a process or cannot be read: the line keeps its memory
+     * claim, so it is held memory, never one of its task's running commands
+     * (`isTaskCommand`). Absent from an older computer (`load-memory-kept.md`).
+     */
+    memoryKept: literal(true).optional()
   });
   const crewBytesSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
   const crewMemoryEventSchema = object({

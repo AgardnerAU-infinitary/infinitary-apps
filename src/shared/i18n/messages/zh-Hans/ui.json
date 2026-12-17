@@ -173,6 +173,8 @@
   },
   "uiTaskResourceRunHigh": "高优先级",
   "uiTaskResourceRunLow": "低优先级",
+  "uiTaskResourceRunMemoryKept": "{computer} 上的运行已结束 · 仍为剩余工作保留内存",
+  "uiTaskResourceRunMemoryKeptHere": "这台电脑上的运行已结束 · 仍为剩余工作保留内存",
   "uiTaskResourceRunPressure": "内存紧张",
   "uiTaskResourceRunProgramEnded": {
     "plural": "processes",

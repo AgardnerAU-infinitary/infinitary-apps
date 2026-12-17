@@ -173,6 +173,8 @@
   },
   "uiTaskResourceRunHigh": "우선순위 높음",
   "uiTaskResourceRunLow": "우선순위 낮음",
+  "uiTaskResourceRunMemoryKept": "{computer}에서 실행 종료 · 남은 작업을 위해 메모리 확보 중",
+  "uiTaskResourceRunMemoryKeptHere": "이 컴퓨터에서 실행 종료 · 남은 작업을 위해 메모리 확보 중",
   "uiTaskResourceRunPressure": "메모리 부족",
   "uiTaskResourceRunProgramEnded": {
     "plural": "processes",

@@ -11292,6 +11292,8 @@
     </plurals>
     <string name="uiTaskResourceRunHigh">priorité haute</string>
     <string name="uiTaskResourceRunLow">priorité basse</string>
+    <string name="uiTaskResourceRunMemoryKept">Exécution terminée sur %1$s · mémoire réservée pour le travail restant</string>
+    <string name="uiTaskResourceRunMemoryKeptHere">Exécution terminée sur cet ordinateur · mémoire réservée pour le travail restant</string>
     <string name="uiTaskResourceRunPressure">pression mémoire</string>
     <plurals name="uiTaskResourceRunProgramEnded">
         <item quantity="one">Programme terminé sur %1$s · %2$s processus restant</item>

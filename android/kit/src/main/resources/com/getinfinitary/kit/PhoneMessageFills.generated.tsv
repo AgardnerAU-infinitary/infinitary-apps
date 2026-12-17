@@ -9892,6 +9892,8 @@ uiTaskResourceRunDisk	space
 uiTaskResourceRunFree	memory,processors	processors
 uiTaskResourceRunHigh		
 uiTaskResourceRunLow		
+uiTaskResourceRunMemoryKept	computer	
+uiTaskResourceRunMemoryKeptHere		
 uiTaskResourceRunPressure		
 uiTaskResourceRunProgramEnded	computer,processes	processes
 uiTaskResourceRunProgramEndedHere	processes	processes

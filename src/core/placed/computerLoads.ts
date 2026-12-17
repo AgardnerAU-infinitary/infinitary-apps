@@ -1,5 +1,6 @@
 import {
   type ComputerLoadReading,
+  isTaskCommand,
   LOAD_ORDER,
   type LoadEndedRun,
   type LoadPlace,
@@ -133,7 +134,11 @@ export class ComputerLoads {
     const reading = this.readNow(computerId);
     this.projection?.set(computerId, {
       reading,
-      tasks: new Set(reading?.status === "fresh" ? reading.runs.map((run) => run.taskId) : []),
+      tasks: new Set(
+        reading?.status === "fresh"
+          ? reading.runs.filter(isTaskCommand).map((run) => run.taskId)
+          : [],
+      ),
     });
     return reading;
   }
@@ -213,7 +218,7 @@ export class ComputerLoads {
     if (reading?.status !== "fresh") return undefined;
     let oldest: (LoadRun & { ageMs: number }) | undefined;
     for (const run of reading.runs) {
-      if (run.taskId !== taskId || run.ageMs === undefined) continue;
+      if (run.taskId !== taskId || run.ageMs === undefined || !isTaskCommand(run)) continue;
       if (!oldest || run.ageMs > oldest.ageMs) oldest = { ...run, ageMs: run.ageMs };
     }
     return oldest;
@@ -227,7 +232,10 @@ export class ComputerLoads {
     }
     const reading = this.read(computerId);
     if (this.projection) return this.projection.get(computerId)?.tasks.has(taskId) ?? false;
-    return reading?.status === "fresh" && reading.runs.some((run) => run.taskId === taskId);
+    return (
+      reading?.status === "fresh" &&
+      reading.runs.some((run) => run.taskId === taskId && isTaskCommand(run))
+    );
   }
 
   /**

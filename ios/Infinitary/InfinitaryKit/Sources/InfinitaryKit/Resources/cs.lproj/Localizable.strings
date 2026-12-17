@@ -9544,6 +9544,8 @@
 "uiTaskResourceRunDisk" = "čeká na místo na disku · volno: %1$@ GB";
 "uiTaskResourceRunHigh" = "vysoká priorita";
 "uiTaskResourceRunLow" = "nízká priorita";
+"uiTaskResourceRunMemoryKept" = "Běh na počítači %1$@ skončil · paměť zůstává vyhrazená pro zbylou práci";
+"uiTaskResourceRunMemoryKeptHere" = "Běh na tomto počítači skončil · paměť zůstává vyhrazená pro zbylou práci";
 "uiTaskResourceRunPressure" = "nedostatek paměti";
 "uiTaskResourceRunReadingsUnavailable" = "údaje nejsou k dispozici";
 "uiTaskResourceRunRunning" = "Běží na počítači %1$@";
