@@ -60,6 +60,7 @@ import type { PlacedSessions } from "../placed/placedSessions";
 import { physicalComputerId } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
+import { hostCgroups } from "../placed/runCgroups";
 import { WorkDevices } from "../placed/workDevices";
 import { hostPlatform, thisDeviceSystem } from "../platform";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
@@ -247,6 +248,7 @@ export async function startHomeDevices(options: {
     // Waiting runs start by their task's priority, then join time (docs/heavy-runs.md).
     priority: (taskId) => tasks.get(taskId)?.priority,
     changed: () => tasks.invalidatePresentation("load-line"),
+    cgroups: hostCgroups(),
     ...(options.step ? { step: options.step } : {}),
   });
   const computerResources = new ComputerResources({

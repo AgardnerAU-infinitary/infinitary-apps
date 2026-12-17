@@ -3,7 +3,14 @@ import { RESOURCE_REFRESH_MS } from "@shared/resources";
 import { encode } from "@toon-format/toon";
 import { AxiError } from "axi-sdk-js";
 import type { JobStop } from "../jobs/jobManager";
-import type { LoadCancel, LoadClaim, LoadGroup, LoadPeak, LoadReceipt } from "../placed/loadLine";
+import type {
+  LoadCancel,
+  LoadClaim,
+  LoadGroup,
+  LoadKept,
+  LoadPeak,
+  LoadReceipt,
+} from "../placed/loadLine";
 import type { TaskAxiCli } from "./cli";
 import type { ChannelReply, IntegrationChannelAnswer } from "./protocol";
 
@@ -47,7 +54,35 @@ function cancelled(data: LoadCancel): string {
   // i18n-exempt: a command answer served to a model in English
   const was = data.state === "running" ? "its program had started" : "it was waiting in line";
   // i18n-exempt: a command answer served to a model in English
-  return `${encode({ cancelled: data.id, was: data.state, signal: data.signal })}\n${encode({ result: `${how}; ${was}. It left this computer's line and keeps no place in it.` })}\n`;
+  const result = data.kept?.length
+    ? `${how}; ${was}. ${keptWords(data.id, data.kept)}`
+    : `${how}; ${was}. It left this computer's line and keeps no place in it.`;
+  return `${encode({ cancelled: data.id, was: data.state, signal: data.signal, ...(data.kept?.length ? { kept: data.kept } : {}) })}\n${encode({ result })}\n`;
+}
+
+/**
+ * What a run whose group has ended is told while the line keeps its claim: which
+ * control groups of its own still hold a process, and that only their end releases it.
+ */
+function keptWords(id: string, cgroups: readonly string[]): string {
+  // i18n-exempt: a command answer served to a model in English
+  const where =
+    cgroups.length === 0
+      ? "a control group it moved into"
+      : cgroups.length === 1
+        ? `the control group ${cgroups[0]}, which it moved into,`
+        : `${cgroups.length} control groups it moved into (${cgroups.join(", ")})`;
+  // i18n-exempt: a command answer served to a model in English
+  return `Processes it started still run in ${where}, outside its process group, or that could not be read, so run ${id} stays in this computer's line and keeps its memory claim until each reads empty; ${LOAD_COMMAND} cancel cannot reach them. End them yourself, such as by stopping the unit that holds them, if they are no longer the task's work.`;
+}
+
+/** What the listing says of each run whose group has ended while the line keeps its claim (`LoadKept`). */
+function keptRuns(kept: readonly LoadKept[] | undefined): string[] {
+  // i18n-exempt: command help served to a model in English
+  return (kept ?? []).map(
+    (run) =>
+      `Run ${run.id}'s process group has ended${run.cancelled ? ", cancelled by this task" : ""}. ${keptWords(run.id, run.cgroups)}`,
+  );
 }
 
 /** The words a background job's stop answers with: what took the signal, and how its end arrives. */
@@ -103,6 +138,8 @@ export function peakLine(peak: LoadPeak): string {
       ? `peak memory not measured: the run ended before the line's first reading of it (${every}); ${declared}`
       : `peak memory ${Math.ceil(peak.peakBytes / MIB)} MiB measured of ${declared} (summed resident memory of the run's processes, highest of ${peak.readings} ${peak.readings === 1 ? "reading" : "readings"}, ${every})`;
   // i18n-exempt: a line the crewmate's shell reads, served to a model in English
+  if (peak.kept?.length) return `${measured}. ${keptWords(peak.id, peak.kept)}`;
+  // i18n-exempt: a line the crewmate's shell reads, served to a model in English
   return peak.ended
     ? measured
     : `${measured}; processes its program left still run in its group, so its peak may still rise and the run stays in this computer's line until they end; ${LOAD_COMMAND} cancel ${peak.id} stops them`;
@@ -125,9 +162,10 @@ export function loadAxi(
     home: async (connection) => {
       const read = answered(
         await connection.call("load", "load.read", {}),
-      ) as Partial<LoadSnapshot>;
+      ) as Partial<LoadSnapshot> & { kept?: LoadKept[] };
+      const { kept, ...shown } = read;
       // i18n-exempt: command help served to a model in English
-      return `${encode(read)}\n${encode({ help: [...(read.runs ?? []).flatMap(programEnded), `Use ${LOAD_COMMAND} run --processors <number> --memory-mib <number> -- <program> [arguments]`, "The caller declares the whole run's needs, including processes it starts outside its tree.", `Use ${LOAD_COMMAND} cancel <id> to stop one of this task's runs, waiting or running, or one of its background jobs whose start named this command, by that id; never stop a run by its command text or a process number.`] })}\n`;
+      return `${encode(shown)}\n${encode({ help: [...(read.runs ?? []).flatMap(programEnded), ...keptRuns(kept), `Use ${LOAD_COMMAND} run --processors <number> --memory-mib <number> -- <program> [arguments]`, "The caller declares the whole run's needs, including processes it starts outside its tree.", `Use ${LOAD_COMMAND} cancel <id> to stop one of this task's runs, waiting or running, or one of its background jobs whose start named this command, by that id; never stop a run by its command text or a process number.`] })}\n`;
     },
     commands: {
       // i18n-exempt: command help served to a model in English

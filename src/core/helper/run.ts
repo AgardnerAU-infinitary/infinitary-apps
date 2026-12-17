@@ -89,6 +89,7 @@ import { workLoadLine } from "../placed/loadLine";
 import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
+import { hostCgroups } from "../placed/runCgroups";
 import { hostPlatform } from "../platform";
 import { gateHomeOrder } from "../policy/localYesOrders";
 import { createManagedPolicy } from "../policy/managedPolicy";
@@ -321,6 +322,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   if (orgTelemetry) options.processesGone?.((gone) => orgTelemetry.processGone(gone));
   const { line: loadLine, answer: answerLoad } = workLoadLine({
     stateFile: join(dataDir, "load", "holds.json"),
+    cgroups: hostCgroups(),
   });
   // The one PlacedTasks of this run, which the conversations write through,
   // so the open tasks it keeps in memory see every close (docs/helper.md).

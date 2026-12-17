@@ -103,6 +103,7 @@ Missing or stale readings admit nothing.
 The shared `resourceCapacity` owner retains the existing placement margins: 80 percent of observed idle processor capacity, and available memory minus the greater of 512 MiB or 10 percent of installed memory.
 With no admitted run, the first waiting request starts when its memory declaration is at most installed memory less that same memory margin, regardless of processor load or today's available memory (INF-1685 and INF-2165, direction A).
 It still needs a fresh reading with a memory figure and normal pressure.
+A run whose group has ended while the line keeps its claim counts as an admitted run, so this rule waits for it too ("A control group of the run's own").
 A claim that declares more memory than that, read from a fresh reading, can never start, so the line refuses it at once with words naming the most it may declare in MiB, unless a recorded override passes its task (INF-6381).
 A waiting run that can never fit, such as one saved before this rule or claimed without a fresh reading, leaves the line at the next fresh reading, and its next claim is refused.
 Further requests need 80 percent of whole-computer observed idle processors, minus the full processor declarations of admitted starts not yet covered by a qualifying aggregate interval.
@@ -277,13 +278,14 @@ A reservation belongs to the whole process group, not the requesting HTTP connec
 The line checks group existence without sending a terminating or scheduling signal; a run takes one from the app only through its task's own `cancel` ("Cancelling a run") or, once the task has closed, the sweep of programs that still hold its folders ([Leftover programs](leftover-programs.md)).
 A completed process-table reading also detects an ended group or a reused group identifier with a different birth stamp.
 A reading that began before a hold's wrapper last asked proves nothing about that group, since the wrapper was alive when it asked: the sampler hands the line its table only after reading working folders and memory, so a wrapper can start, ask and be admitted in between, and such a table neither ends that hold nor marks its program exited (INF-12524).
-The line releases a declaration only after the registered group ends.
+The line releases a declaration only after the registered group ends, and on Linux only once every control group the run moved into reads empty ("A control group of the run's own").
 A group whose every remaining process has exited has ended: those zombies run nothing, and they stay listed only while a parent outside the group that never collects their exit status lives on (#1139).
 A descendant that survives its leader therefore keeps its hold and explicit task attribution, including after an app restart.
 The group leader is the supervisor that ran the admitted program, so a readable process table without that leader, or with it exited, means the program has ended (INF-2570).
 From then on the hold reserves nothing beyond what its surviving processes measurably use, which the reading already includes: no processor startup charge, no declared memory, and it no longer counts as an admitted run for the lone-run exception.
 Such a run carries `processesLeft`, how many living processes the newest readable table listed in its group, so the bare command and the task's Run row say its program ended and how many processes it left (`load-processes-left.md`).
 Until the first reading after a restart, a restored hold keeps its full declaration.
+A run whose program ended while a control group of its own still holds a process keeps its whole declaration instead, and reads as running ("A control group of the run's own").
 
 A waiting run whose caller has gone leaves the line (INF-2570).
 At its first claim the line records the waiting wrapper's parent process and birth stamp, unless that parent is the system's first process.
@@ -295,7 +297,30 @@ The next new claim from the same task with the same processors and memory within
 A run that leaves for a task's move or because it can never fit keeps no place, and the kept places live in memory, so a restart drops them.
 `ProcessRoots` registers group ownership separately from process roots, so an unrelated process that reuses the departed leader's PID cannot inherit its task attribution.
 
-The line persists only the task id, request id, declaration, group id, birth stamp, waiting/running state, when the run joined the line, when it was admitted if known, optional verified payload identity and optional caller identity in its own `load/holds.json`, under the home or work data folder.
+### A control group of the run's own
+
+On Linux a run can move its work into a control group of its own, as `systemd-run --scope` does, and a process there that starts a session of its own leaves the run's process group while it stays in that control group.
+A signal to the group, a cancel's included, never reaches such a process, and its memory is in no group's measurement.
+So the line follows the control groups a run moves into (`src/core/placed/runCgroups.ts`).
+The home's line and each work computer's line read their own computer's control groups (`hostCgroups`); a line built over a stood-in process table, as in a unit test, reads none unless it is given a reader.
+At a run's first claim the line records the control group its waiting wrapper is in, read from `/proc/<pid>/cgroup` (`home`); nothing of the run's has started then, so that one is its caller's.
+At each process table it reads the control group of every living process in each running run's group, and records each one that is neither `home` nor above it (`cgroups`), up to `RUN_CGROUPS_MAX` (64) for a run; it drops one that no longer exists.
+The control group the caller shares, and any above it, are never followed: they hold the caller, so they would never read empty.
+A control group is read through the kernel alone, from `cgroup.events` under `/sys/fs/cgroup`: `populated 1` while any process lives in its subtree and `populated 0` when none does; a control group missing under a parent that can be listed is gone, and any other failed read tells nothing.
+When a started run's group ends, by its task's cancel, by another program's signal or by its own exit, the line takes the run out only if every control group of its own reads empty or is gone.
+While one holds a process or cannot be read, the run stays in the line, marked `drain`: it reads as running, keeps its whole memory declaration and its count as an admitted run, and holds no processor charge.
+The next run first in line is therefore judged against the measured room less that claim, never against installed memory alone.
+Each reading and each two-second pass reads those control groups again, and the run leaves once each reads empty; its release keeps how it ended, cancelled or not.
+The line only waits: it never signals, kills or stops a control group, since one a run moved into may hold other work, so the run's task ends those processes itself, such as by stopping the unit that holds them.
+The cancel's answer, the wrapper's end line and the bare command name the control groups that keep the claim.
+A draining run's group number may be another group's by then, so the line never signals it, attributes no process to it and lists no group leader for it, and a new run whose wrapper takes that number joins the line beside it.
+The marks are saved with the hold, so a restart still waits for the same control groups.
+A run's program that has exited, with other processes left in its group, also keeps its whole declaration while a control group of its own holds a process, and drops to its leftovers' use once each reads empty.
+The line follows only a control group one of the group's processes was read in: one the run's work entered between two readings and left the group in is not seen, nor is work a system service starts for the run.
+A Mac and Windows have no control groups, and a computer whose `/proc/<pid>/cgroup` names no unified (version 2) path follows none; there a run's hold ends with its group as before.
+The task's Run row and the line facts sent home show a draining run as running; only its own computer's task channel says which control groups keep it.
+
+The line persists only the task id, request id, declaration, group id, birth stamp, waiting/running state, when the run joined the line, when it was admitted if known, optional verified payload identity, optional caller identity and, on Linux, the control group paths above and the drain mark in its own `load/holds.json`, under the home or work data folder.
 The join time is that computer's own wall clock in milliseconds, so a run's wait survives a restart.
 It is additive: a hold saved without one takes the time the line first reads it after an update, saved once, and older code ignores the field.
 Only that join-time save is best-effort: when it fails, the restored holds still show and the time is saved with the line's next change, while a failure to save any change to the holds themselves still stops the line as before.
@@ -307,7 +332,7 @@ Restored verified launches retain their startup charge until a current-lifetime 
 Older code ignores the additive launch field and restores the full declaration conservatively.
 Disposal ends observation, not running work, and leaves the saved reservations for restart reconciliation.
 
-Processes that escape the group, including work a system service starts, cannot be contained or attributed by a process-group reservation.
+Processes that escape the group, including work a system service starts, cannot be contained or attributed by a process-group reservation; on Linux the line keeps the run's claim while they stay in a control group the run moved into ("A control group of the run's own").
 The caller includes that work's needs in its declaration and keeps the wrapped run alive until it finishes.
 This project's local virtual Macs borrow a virtual place through `borrow-virtual-mac` instead (`docs/testing.md`, "A virtual Mac as a runner").
 Their phone and journey gates reuse `BORROWED_PLACE` and do not ask this load line; the virtual Mac appears here only as measured load.
@@ -328,6 +353,7 @@ A running run's wrapper then exits with its program's status 143 itself, and its
 Git Bash starts that wrapper from a stand-in program outside the job, which reports a wrapper ended from outside as exiting 0, so ending the leader at once would leave the outer wrapper unable to say the run was cancelled.
 A waiting wrapper has no program: one the termination catches between requests asks the line again, prints the refusal saying its task cancelled the run and its program never started, and exits with that refusal's status, so its outer wrapper prints no ended line; one caught during a request exits with that request's status 143, and its outer wrapper prints the ended line for a run that waited.
 The cancelled run leaves the line and keeps no place in it, and the answer says whether its program had started and which signal ended it.
+On Linux a cancelled run whose own control group still holds a process, or cannot be read, stays in the line with its memory claim until that control group reads empty, and the answer names it (`kept`, "A control group of the run's own").
 While its task is open this is the only path by which the app stops a run: the line itself never kills, pauses or slows running work.
 
 The same `cancel` takes one of the task's own background jobs, by the eight-character id its shell answered when the command became a job; a run's id is a whole UUID, so the two never meet (`JOB_ID`, `src/core/jobs/jobManager.ts`).
@@ -402,7 +428,7 @@ A failed or slow read, or a `MemTotal` not below installed memory (a WSL 1 distr
 
 Beside its saved holds the line appends one JSON line per event to `load/journal.jsonl`, with the wall-clock time, task id, hold and declaration.
 Each line about a run whose task priority is not normal names it (`priority`).
-It records a run joining the line and how many runs wait ahead of it, each admission with the capacity it compared against and its basis (measured capacity, installed memory for a lone run, or a recorded override) and, for a run that passed the first in line, that run's hold, a blocked front with that capacity and which passing rule applied (`window` while smaller runs may pass, `closed` after `PASSING_WINDOW_MS`) or a null capacity and the pressure level, an admission that lapsed uncollected, a program that exited with its leftovers' resident memory and its peak so far, each release and why, a running run's release with its peak (`peakBytes` and `readings`, or `readings: 0` when no reading measured it), and each refused claim and its words.
+It records a run joining the line and how many runs wait ahead of it, each admission with the capacity it compared against and its basis (measured capacity, installed memory for a lone run, or a recorded override) and, for a run that passed the first in line, that run's hold, a blocked front with that capacity and which passing rule applied (`window` while smaller runs may pass, `closed` after `PASSING_WINDOW_MS`) or a null capacity and the pressure level, an admission that lapsed uncollected, a claim kept after its group ended with the control groups that keep it (`kept`), a program that exited with its leftovers' resident memory and its peak so far, each release and why, a running run's release with its peak (`peakBytes` and `readings`, or `readings: 0` when no reading measured it), and each refused claim and its words.
 A blocked front is written when the front, its reason or its passing rule changes, not on every two-second pass.
 The file keeps its newest lines within `JOURNAL_MAX_BYTES`; the oldest half drops.
 The journal is a record for reading later: a failed write never changes admission, and the saved holds stay the truth.
@@ -470,6 +496,7 @@ It exercises queue order, a fitting run passing a blocked first in line only dur
 `src/core/placed/computerLoads.test.ts` covers the priorities the home sends a computer, those of its placed tasks not at normal, the order sent again when one changes, a low task's first run there never passing a normal first in line, no new window after a restart once the home's order arrives, a priority written to the task record reordering the home's own line at once, and a work computer's line ranking by them while an order without them keeps arrival order.
 `src/core/placed/uncollectedAdmissions.test.ts` covers an admission no claim collected: it lapses at two minutes and the run behind it starts, and it rejoins in its place on its wrapper's verified claim; it checks every order of five events (a reading, a timer pass, a verified claim, a claim on an unreadable table, two minutes passing and a restart) on the real line against three rules: a run its wrapper may have been told to start stays running, an uncollected admission stops counting at a pass two minutes after it, and a lapsed run waits until its wrapper's verified claim.
 `src/core/placed/loadCancel.test.ts` checks on the real line that only a run's own task can cancel or list it, every asking task against every hold, and that a cancelled waiting run keeps no place and its wrapper cannot join again, in every order of the sampler's pass and a held claim; it also covers the kill after the grace, a group that outlives the kill, a run that ends while its cancel reads the table, a reused process number, which is never signalled, and a bounded check that a cancel signals a group only while a process in it lives and the run leaves, in every leader and group state up to two other processes, with Mac and Linux signal answers, and a Mac refusal over another user's living process still refusing.
+`src/core/placed/loadCgroups.test.ts` checks on the real line and the real control-group reader, over a folder tree laid out as Linux lays out its process and control-group files, that a cancelled run whose own control group holds a process or cannot be read keeps its claim and the next run waits for measured room, that it leaves once the control group reads empty or is gone, that a run whose processes stayed in its caller's control group leaves at once, that a second cancel signals nothing, and that a kept claim survives a restart beside a new run that took its group's number.
 `src/core/placed/loadOwnPlace.integration.test.ts` runs the real wrapper through the task channel in a working copy whose settings file lists one of its scripts, and checks that the listed script starts at once from a folder inside it with no hold or journal entry, keeping its output and exit status, while an unlisted program and a project listing none still take a hold.
 `src/core/placed/loadPeak.test.ts` checks on the real line that the peak a wrapper reads is the one its release entry writes, in every order of readings, the program's end, the request and the group's end, that a run no reading measured says so, and that a cancelled run's release keeps the cancel as its reason when the request sees its group end first; `src/core/placed/loadPeak.integration.test.ts` runs real native wrappers through the task channel with real process readings and checks the end line after the program's output and its release entry.
 `src/core/placed/loadCancel.integration.test.ts` runs real native wrappers through the task channel: each task's listing shows only its own runs with their commands and folders, another task's cancel is refused, its own cancel stops a waiting and a running run with the ended line each, and a real `pkill -f` prints the ended line; with a real keeper outside a run's group that never collects the processes it moves there, a run whose group holds only zombies when its program ends leaves the line with its peak, and a run whose program left a living process says so in its end line and listing and its cancel ends it.

@@ -21,6 +21,23 @@ export const heldSchema = z.object({
    */
   joined: z.number().int().nonnegative().optional(),
   admitted: z.number().int().nonnegative().optional(),
+  /**
+   * The Linux control group the wrapper asked from, which its caller shares.
+   * Additive: a hold saved without it follows no control group.
+   */
+  home: z.string().startsWith("/").optional(),
+  /**
+   * The control groups the run's processes were read in other than `home`: the
+   * run moved there, as into a transient scope, and a process it leaves there is
+   * out of its process group's reach. Saved so a restart still waits for them.
+   */
+  cgroups: z.array(z.string().startsWith("/")).optional(),
+  /**
+   * The run's group has ended, cancelled by its task or otherwise, while one of
+   * `cgroups` still holds a process or cannot be read: the hold keeps its memory
+   * claim until each reads empty. Its group's number may be another group's by now.
+   */
+  drain: z.enum(["cancelled", "ended"]).optional(),
 });
 export type Held = z.infer<typeof heldSchema>;
 
@@ -48,6 +65,11 @@ export type LoadCancel = {
   id: string;
   state: "waiting" | "running";
   signal: "TERM" | "KILL" | "none";
+  /**
+   * The control groups of the run's own that still hold a process or cannot be
+   * read: the run stays in the line with its memory claim until they read empty.
+   */
+  kept?: string[];
 };
 /**
  * What a run's wrapper prints when its program ends: the declaration beside the
@@ -60,6 +82,8 @@ export type LoadPeak = {
   peakBytes?: number;
   readings: number;
   ended: boolean;
+  /** Set when the run's group has ended and it stays for these control groups (`LoadCancel.kept`). */
+  kept?: string[];
 };
 
 /**
@@ -81,6 +105,13 @@ export type LoadRunHost = {
   now: () => number;
   held: () => Held[];
   commit: (next: Held[], why?: string, keep?: boolean, ending?: LoadEnding) => void;
+  /**
+   * Takes the holds `stays` refuses out of the line, except one whose own control
+   * groups still hold a process or cannot be read, which stays, marked draining.
+   */
+  settle: (stays: (held: Held) => boolean, why?: string, keep?: boolean) => void;
+  /** A draining hold's control groups that are not shown empty; none for any other hold. */
+  keptFor: (held: Held) => string[];
   processes: () => Promise<ProcessReading[] | null>;
   rowsFor: (pid: number) => Promise<ProcessReading[] | null>;
   groupExists: (group: number) => boolean;
@@ -127,7 +158,9 @@ export class LoadRunCalls {
     const members = rows.filter((row) => row.group === held.pid);
     // The leader's birth is the group's identity: a reused number is another program's.
     // A group of exited processes alone has already ended (`noneLiving`, #1139).
+    // A draining hold's group has ended, so its number can only be another group's.
     const same =
+      !held.drain &&
       !(members.length && members.every((row) => row.exited === true)) &&
       (leader ? leader.started === held.started : members.length > 0 || exists(held.pid));
     const current = find();
@@ -157,16 +190,13 @@ export class LoadRunCalls {
           }
         }
       }
-      if (find())
-        this.host.commit(
-          this.host.held().filter((each) => each.id !== hold),
-          CANCELLED_WHY,
-          false,
-        );
+      if (find()) this.host.settle((each) => each.id !== hold, CANCELLED_WHY, false);
     } finally {
       this.host.cancelling.delete(hold);
     }
-    return { id: hold, state, signal };
+    const left = find();
+    const kept = left ? this.host.keptFor(left) : [];
+    return { id: hold, state, signal, ...(kept.length ? { kept } : {}) };
   }
 
   /**
@@ -187,13 +217,21 @@ export class LoadRunCalls {
       .held()
       .find((held) => held.taskId === taskId && held.state === "running" && asked(held.caller));
     if (held) {
-      const gone = await this.ended(held.pid, PEAK_WAIT_MS);
+      const gone = held.drain !== undefined || (await this.ended(held.pid, PEAK_WAIT_MS));
       this.host.check();
       if (gone && this.host.held().some((each) => each.id === held.id))
-        this.host.commit(this.host.held().filter((each) => each.id !== held.id));
+        this.host.settle((each) => each.id !== held.id);
       const current = this.host.held().find((each) => each.id === held.id);
-      if (current)
-        return { id: current.id, demand: current.demand, ...this.peakOf(current), ended: false };
+      if (current) {
+        const kept = this.host.keptFor(current);
+        return {
+          id: current.id,
+          demand: current.demand,
+          ...this.peakOf(current),
+          ended: false,
+          ...(kept.length ? { kept } : {}),
+        };
+      }
     }
     const now = this.host.now();
     const run = this.host

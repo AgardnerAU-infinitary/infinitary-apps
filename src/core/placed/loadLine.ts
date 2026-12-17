@@ -49,6 +49,7 @@ import { processRoots } from "./processRoots";
 import { nextQuietStretch, type QuietStretch } from "./quietStretch";
 import { emptyCapacity, pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
 import type { CpuWindow, ProcessWindow } from "./resourceSampler";
+import { ownCgroup, RUN_CGROUPS_MAX, type RunCgroups } from "./runCgroups";
 import { windowsJobs } from "./windowsProcesses";
 
 /** The journal keeps its newest lines within this size; the oldest half drops. */
@@ -105,7 +106,16 @@ export const ENDED_KEPT_MS = 2 * 60_000;
 /** One journal line: what the line did, to which run, and what it compared against. */
 export type LoadJournalEntry = {
   at: string;
-  event: "wait" | "admit" | "blocked" | "exited" | "lapse" | "release" | "refuse" | "unread";
+  event:
+    | "wait"
+    | "admit"
+    | "blocked"
+    | "exited"
+    | "kept"
+    | "lapse"
+    | "release"
+    | "refuse"
+    | "unread";
   taskId: string;
   hold?: string;
   demand?: LoadDemand;
@@ -127,6 +137,8 @@ export type LoadJournalEntry = {
   peakBytes?: number;
   /** How many readings measured the running hold; 0 when the run ended before the first. */
   readings?: number;
+  /** A kept claim: the run's own control groups not shown empty when its group ended. */
+  cgroups?: string[];
   why?: string;
 };
 
@@ -160,10 +172,16 @@ export type LoadLarge = { cpu?: number; memoryBytes?: number };
 export type ClaimHold = { signal?: AbortSignal; permitted?: () => boolean };
 /** A task's own run as its shell finds it: its hold, state and group leader's process number. */
 export type LoadGroup = { id: string; state: "waiting" | "running"; pid: number };
+/**
+ * A run of the task whose group has ended and whose claim the line keeps: the
+ * control groups of its own that still hold a process or cannot be read.
+ */
+export type LoadKept = { id: string; cgroups: string[]; cancelled: boolean };
 export type TaskLoad = {
   receipt: (input: LoadReceipt, permitted?: () => boolean) => Promise<void>;
   claim: (input: LoadClaim, hold?: ClaimHold) => Promise<LoadClaimAnswer>;
-  read: () => LoadSnapshot;
+  /** `kept` rides only this computer's own task channel, never the line facts sent home. */
+  read: () => LoadSnapshot & { kept?: LoadKept[] };
   groups: () => LoadGroup[];
   cancel: (hold: string) => Promise<LoadCancel>;
   /** The peak of this task's run whose recorded caller is this live process. */
@@ -334,6 +352,12 @@ export class LoadLine {
       step?: StepRunner;
       /** Sends a cancelled run's whole group a signal (`stopLoadGroup`). */
       stopGroup?: (group: number, signal: "SIGTERM" | "SIGKILL") => void;
+      /**
+       * Reads of this computer's control groups (`hostCgroups`), which name the processes
+       * of its real process table. Absent where there are none, and for a line whose
+       * process table is stood in, whose numbers are not this computer's.
+       */
+      cgroups?: RunCgroups | undefined;
     },
   ) {
     try {
@@ -348,6 +372,8 @@ export class LoadLine {
       now: () => this.now(),
       held: () => this.held,
       commit: (next, why, keep, ending) => this.commit(next, why, keep, ending),
+      settle: (stays, why, keep) => this.settle(stays, why, keep),
+      keptFor: (held) => (held.drain ? this.unemptied(held) : []),
       processes: () => (options.processes ?? readProcesses)(),
       rowsFor: (pid) => this.rowsFor(pid),
       groupExists: (group) => (options.groupExists ?? loadGroupExists)(group),
@@ -430,11 +456,22 @@ export class LoadLine {
     return {
       claim: (input, hold) => this.claim(taskId, input, hold),
       receipt: (input, permitted) => this.runCalls.receipt(taskId, input, permitted),
-      read: () => ({ runs: this.snapshot().runs.filter((run) => run.taskId === taskId) }),
+      read: () => {
+        const runs = this.snapshot().runs.filter((run) => run.taskId === taskId);
+        const kept = this.held
+          .filter((held) => held.taskId === taskId && held.drain)
+          .map((held) => ({
+            id: held.id,
+            cgroups: this.unemptied(held),
+            cancelled: held.drain === "cancelled",
+          }));
+        return kept.length ? { runs, kept } : { runs };
+      },
       groups: () => {
         this.check();
+        // A draining hold's group has ended; its number may name another task's program.
         return this.held
-          .filter((held) => held.taskId === taskId)
+          .filter((held) => held.taskId === taskId && !held.drain)
           .map((held) => ({ id: held.id, state: held.state, pid: held.pid }));
       },
       cancel: (hold) => this.runCalls.cancel(taskId, hold),
@@ -491,15 +528,15 @@ export class LoadLine {
           if (!row.exited) living.set(row.group, (living.get(row.group) ?? 0) + 1);
         const tableAt = this.latest.at;
         const predates = (held: Held) => (this.asked.get(held.id) ?? -Infinity) > tableAt;
-        this.commit(
-          this.held.filter((held) => {
-            if (predates(held)) return true;
-            if (!living.has(held.pid)) return false;
-            const leader = byPid.get(held.pid);
-            // A reused group identifier is not the group this caller registered.
-            return !leader || leader.group !== held.pid || leader.started === held.started;
-          }),
-        );
+        const lives = (held: Held): boolean => {
+          if (!living.has(held.pid)) return false;
+          const leader = byPid.get(held.pid);
+          // A reused group identifier is not the group this caller registered.
+          return !leader || leader.group !== held.pid || leader.started === held.started;
+        };
+        // Before the ended groups leave: a group read for the last time here may have moved.
+        this.followCgroups(processes, lives);
+        this.settle((held) => predates(held) || lives(held));
         // A waiter whose caller ended would start a run nobody reads (INF-2570).
         const orphaned = this.held.filter((held) => this.callerGone(held, byPid));
         for (const held of orphaned) this.left.set(`${held.pid}:${held.started}`, CALLER_GONE);
@@ -512,7 +549,15 @@ export class LoadLine {
           if (!byPid.has(Number(key.slice(0, key.indexOf(":"))))) this.left.delete(key);
         this.exited = new Map(
           this.held
-            .filter((held) => !predates(held) && this.programExited(held, byPid))
+            .filter(
+              (held) =>
+                !predates(held) &&
+                !held.drain &&
+                this.programExited(held, byPid) &&
+                // Work the program left in a control group of its own is not in its
+                // group's measured use, so its declaration stays reserved.
+                !this.unemptied(held).length,
+            )
             .map((held) => [held.id, living.get(held.pid) ?? 0]),
         );
       }
@@ -528,7 +573,7 @@ export class LoadLine {
       if (processes && observation.status === "sampled") {
         const owners = new Map(
           processes.flatMap((row) => {
-            const held = this.held.find((held) => held.pid === row.group);
+            const held = this.held.find((held) => !held.drain && held.pid === row.group);
             return held ? [[row.pid, held.id] as const] : [];
           }),
         );
@@ -581,7 +626,7 @@ export class LoadLine {
     }
     const live = new Set<string>();
     for (const held of this.held) {
-      if (held.state !== "running" || this.exited.has(held.id)) continue;
+      if (held.state !== "running" || held.drain || this.exited.has(held.id)) continue;
       const next = nextQuietStretch(this.quiet.get(held.id), groups.get(held.id) ?? [], at);
       if (!next) continue;
       live.add(held.id);
@@ -813,7 +858,7 @@ export class LoadLine {
     }
     if (input.parent) {
       const parent = this.held.find((held) => held.id === input.parent && held.taskId === taskId);
-      if (parent?.state !== "running" || row.group !== parent.pid)
+      if (parent?.state !== "running" || parent.drain || row.group !== parent.pid)
         throw new Error("The inherited hold does not belong to this running process group.");
       if (demand.cpu > parent.demand.cpu || demand.memoryBytes > parent.demand.memoryBytes) {
         // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
@@ -877,6 +922,8 @@ export class LoadLine {
       this.uncollected.delete(existing.id);
     } else {
       const place = this.keptPlace(taskId, demand);
+      // Read while the wrapper waits: its program has not started, so this is its caller's.
+      const home = this.cgroups()?.of(row.pid);
       const held: Held = {
         id: randomUUID(),
         taskId,
@@ -886,8 +933,10 @@ export class LoadLine {
         state: "waiting",
         ...(caller ? { caller } : {}),
         joined: place?.joined ?? this.wallNow(),
+        ...(home ? { home } : {}),
       };
-      const others = this.held.filter((held) => held.pid !== row.pid);
+      // A draining hold's group has ended, so this wrapper may have taken its number.
+      const others = this.held.filter((held) => held.pid !== row.pid || held.drain);
       // A kept place rejoins ahead of every run that joined after it.
       const at =
         place?.joined === undefined
@@ -920,7 +969,9 @@ export class LoadLine {
     }
     this.admit();
     this.watch();
-    const held = this.held.find((held) => held.taskId === taskId && held.pid === row.pid);
+    const held = this.held.find(
+      (held) => held.taskId === taskId && held.pid === row.pid && !held.drain,
+    );
     if (!held) throw new Error("The requesting process group has ended.");
     this.asked.set(held.id, asked);
     const answer = this.runOf(held.id);
@@ -1094,7 +1145,8 @@ export class LoadLine {
         running++;
         // Aggregate idle already excludes all real use. Only starts not yet
         // covered by a complete post-verification interval retain a CPU charge.
-        if (!this.covered.has(held.id)) remaining.cpu -= held.demand.cpu;
+        // A draining hold keeps its memory claim alone: its group started long ago.
+        if (!held.drain && !this.covered.has(held.id)) remaining.cpu -= held.demand.cpu;
         // The memory reading already lacks a running group's resident memory: add
         // it back, then reserve the larger of declared and resident once (INF-2165).
         // An unmeasured group reserves its declaration with nothing added back.
@@ -1369,7 +1421,8 @@ export class LoadLine {
       // Read before the bookkeeping below forgets why it left. Only a granted
       // hold's wrapper was told to start; an admission none collected never ran.
       const ran = held.state === "running" && this.granted.has(held.id);
-      const how: LoadEnding = this.cancelling.has(held.id)
+      const cancelled = this.cancelling.has(held.id) || held.drain === "cancelled";
+      const how: LoadEnding = cancelled
         ? "cancelled"
         : (ending ?? (this.uncollected.has(held.id) ? "lapsed" : ran ? "released" : "left"));
       this.roots.get(held.id)?.();
@@ -1401,7 +1454,7 @@ export class LoadLine {
       }
       // Whichever pass sees a cancelled run's group end first releases it, and
       // the cancel then finds nothing left to release: the reason stays the cancel.
-      const reason = this.cancelling.has(held.id) ? CANCELLED_WHY : why;
+      const reason = cancelled ? CANCELLED_WHY : why;
       const peak = this.runCalls.peakFields(held);
       this.peaks.delete(held.id);
       if (held.state === "running")
@@ -1431,6 +1484,109 @@ export class LoadLine {
     for (const held of next) if (!this.roots.has(held.id)) this.track(held);
     this.options.changed?.();
     this.notify();
+  }
+
+  private cgroups(): RunCgroups | undefined {
+    return this.options.cgroups;
+  }
+
+  /**
+   * The control groups of the run's own that still hold a process or cannot be
+   * read. Only a started run has any: a waiting wrapper sits in its caller's.
+   */
+  private unemptied(held: Held): string[] {
+    const cgroups = this.cgroups();
+    if (!cgroups || held.state !== "running" || !held.cgroups) return [];
+    return held.cgroups.filter((path) => {
+      const state = cgroups.state(path);
+      return state === "populated" || state === "unread";
+    });
+  }
+
+  /**
+   * Records, for each running run whose group lives, the control groups its
+   * processes are in other than the one its wrapper asked from, and forgets
+   * those that no longer exist. A process that leaves the group there, as an
+   * engine in a session of its own does, stays in that control group.
+   */
+  private followCgroups(processes: ProcessReading[], lives: (held: Held) => boolean): void {
+    const cgroups = this.cgroups();
+    if (!cgroups) return;
+    const following = this.held.filter(
+      (held) => held.state === "running" && !held.drain && held.home !== undefined && lives(held),
+    );
+    if (!following.length) return;
+    const found = new Map<string, string[]>();
+    for (const held of following)
+      found.set(
+        held.id,
+        (held.cgroups ?? []).filter((path) => cgroups.state(path) !== "gone"),
+      );
+    const byGroup = new Map(following.map((held) => [held.pid, held]));
+    for (const row of processes) {
+      const held = byGroup.get(row.group);
+      if (!held || row.exited) continue;
+      const path = cgroups.of(row.pid);
+      const paths = found.get(held.id) ?? [];
+      if (
+        path === undefined ||
+        paths.includes(path) ||
+        paths.length >= RUN_CGROUPS_MAX ||
+        !ownCgroup(path, held.home ?? path)
+      )
+        continue;
+      paths.push(path);
+      found.set(held.id, paths);
+    }
+    this.commit(
+      this.held.map((held): Held => {
+        const paths = found.get(held.id);
+        if (!paths) return held;
+        const { cgroups: _cgroups, ...rest } = held;
+        return paths.length ? { ...rest, cgroups: paths } : rest;
+      }),
+    );
+  }
+
+  /**
+   * Takes the holds `stays` refuses out of the line, as `commit` does, except a
+   * started run whose own control groups still hold a process or cannot be
+   * read: it stays, draining, and keeps its memory claim and its count as an
+   * admitted run until each reads empty, so the run first in line is judged
+   * against measured room, never installed memory alone. A draining hold is
+   * asked only about its control groups, since its group has already ended.
+   */
+  private settle(stays: (held: Held) => boolean, why?: string, keep?: boolean): void {
+    const draining: Held[] = [];
+    const next = this.held.flatMap((held): Held[] => {
+      if (!held.drain && stays(held)) return [held];
+      const left = this.unemptied(held);
+      if (!left.length) return [];
+      if (held.drain) return [held];
+      const drained: Held = {
+        ...held,
+        drain: this.cancelling.has(held.id) ? "cancelled" : "ended",
+      };
+      draining.push(drained);
+      return [drained];
+    });
+    // Saved first: a failed write keeps nothing and tells nothing.
+    this.commit(next, why, keep);
+    for (const held of draining) {
+      this.roots.get(held.id)?.();
+      this.roots.delete(held.id);
+      this.exited.delete(held.id);
+      this.quiet.delete(held.id);
+      this.journal({
+        event: "kept",
+        taskId: held.taskId,
+        hold: held.id,
+        demand: held.demand,
+        cgroups: this.unemptied(held),
+        // i18n-exempt: a journal line for reading later, never shown in the window
+        why: `${held.drain === "cancelled" ? CANCELLED_WHY : "its process group ended"}, and a control group it moved into still holds a process or cannot be read; it keeps its memory claim until each reads empty`,
+      });
+    }
   }
 
   /**
@@ -1492,6 +1648,8 @@ export class LoadLine {
   }
 
   private track(held: Held): void {
+    // A draining hold's group has ended: its number is no longer its task's.
+    if (held.drain) return;
     this.jobs()?.adopt(held.pid, held.started);
     this.roots.set(held.id, processRoots.addGroup(held.pid, held.taskId, held.started));
   }
@@ -1505,7 +1663,7 @@ export class LoadLine {
     const pass = () => {
       try {
         const exists = this.options.groupExists ?? loadGroupExists;
-        this.commit(this.held.filter((held) => exists(held.pid)));
+        this.settle((held) => exists(held.pid));
         this.admit();
         if (!this.active && this.timer) {
           clearInterval(this.timer);
