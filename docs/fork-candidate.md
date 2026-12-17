@@ -108,7 +108,9 @@ One run:
    A conflict stops the run, names the patch, its owner and the files, and the nightly never resolves it.
 5. Builds without publishing, then runs `verify`.
    The last candidate record is written only after the gates finish, so an interrupted run is tried again the next night.
-6. Gates every patch: after the candidate's frozen install, install its Playwright Chromium shell in a browser folder under the state folder and use it for the gates. A browser install failure is a setup failure and leaves the last candidate record unwritten. Run a carried patch's registered vitest files on the candidate (a file counts only with a passing case and none failing); an adopted patch through `behaviour` on the candidate without it; the Mac patch's files on the tip with it; the Fedora package check on the candidate's own x64 packages in the Fedora container, or `not run: needs Linux containers` where there is no local rootless podman.
+6. Gates every patch: after the candidate's frozen install, install its Playwright Chromium shell in a browser folder under the state folder and use it for the gates.
+   A browser install failure is a setup failure and leaves the last candidate record unwritten.
+   Run a carried patch's registered vitest files on the candidate (a file counts only with a passing case and none failing); an adopted patch through `behaviour` on the candidate without it; the Mac patch's files on the tip with it; the Fedora package check on the candidate's own x64 packages in the Fedora container, or `not run: needs Linux containers` where there is no local rootless podman.
 7. Writes `summary.json`: `status` (`quiet`, `ready` or `attention`), the tip, the newest upstream tag, commits since the last base, the proposed fork version (the tag's alpha number plus 1000), each patch's outcome, owner and gate, the Mac patch outcome and gate, the verify result, pull requests whose head moved past the register's pin, and the patch that stopped the run.
 
 The exit code is 0 for `quiet` and `ready` and 2 for `attention`.

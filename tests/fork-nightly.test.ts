@@ -298,7 +298,13 @@ describe("a night after upstream moved", () => {
     const o = options(w, regOf(w.a));
     const s = await runNightly({
       ...o,
-      hooks: { ...o.hooks, command: { run: () => ["node", "-e", "0"], browserInstall: ["node", "-e", "process.exit(1)"] } },
+      hooks: {
+        ...o.hooks,
+        command: {
+          run: () => ["node", "-e", "0"],
+          browserInstall: ["node", "-e", "process.exit(1)"],
+        },
+      },
     });
     expect(s.stopped).toMatchObject({ patch: "", owner: "", reason: "setup-failed" });
     expect(s.patches.find((p) => p.id === "a")?.gate.detail).toContain("browser install failed");
