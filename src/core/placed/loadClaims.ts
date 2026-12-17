@@ -13,6 +13,7 @@ import type { LoadJournalEntry, LoadLine } from "./loadLine";
 import { round, shown } from "./loadOrder";
 import type { Held } from "./loadRunCalls";
 import type { ProcessReading } from "./processResources";
+import type { RunCgroups } from "./runCgroups";
 import { WaitAnswers } from "./waitAnswers";
 
 /** The operating system's first process adopts a wrapper whose caller ended. */
@@ -106,6 +107,7 @@ export type LoadClaimHost = {
   /** Whether this computer's System resource scheduler is on (`LoadLine` option `scheduler`). */
   scheduled: () => boolean;
   jobs: () => LoadJobs | undefined;
+  cgroups: () => RunCgroups | undefined;
   keptPlace: (
     taskId: string,
     demand: LoadDemand,
@@ -259,7 +261,7 @@ export class LoadClaims {
       const parent = this.host
         .held()
         .find((held) => held.id === input.parent && held.taskId === taskId);
-      if (parent?.state !== "running" || row.group !== parent.pid)
+      if (parent?.state !== "running" || parent.drain || row.group !== parent.pid)
         throw new Error("The inherited hold does not belong to this running process group.");
       if (demand.cpu > parent.demand.cpu || demand.memoryBytes > parent.demand.memoryBytes) {
         // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
@@ -332,6 +334,8 @@ export class LoadClaims {
       this.host.uncollected.delete(existing.id);
     } else {
       const place = this.host.keptPlace(taskId, demand);
+      // Read while the wrapper waits: its program has not started, so this is its caller's.
+      const home = this.host.cgroups()?.of(row.pid);
       const held: Held = {
         id: randomUUID(),
         taskId,
@@ -342,8 +346,10 @@ export class LoadClaims {
         ...(caller ? { caller } : {}),
         joined: place?.joined ?? this.host.wallNow(),
         ...(owners ? { owned: true as const } : {}),
+        ...(home ? { home } : {}),
       };
-      const others = this.host.held().filter((held) => held.pid !== row.pid);
+      // A draining hold's group has ended, so this wrapper may have taken its number.
+      const others = this.host.held().filter((held) => held.pid !== row.pid || held.drain);
       // A kept place rejoins ahead of every run that joined after it.
       const at =
         place?.joined === undefined
@@ -371,7 +377,9 @@ export class LoadClaims {
     }
     this.host.admit();
     this.host.watch();
-    const held = this.host.held().find((held) => held.taskId === taskId && held.pid === row.pid);
+    const held = this.host
+      .held()
+      .find((held) => held.taskId === taskId && held.pid === row.pid && !held.drain);
     if (!held) throw new Error("The requesting process group has ended.");
     this.host.asked.set(held.id, asked);
     const answer = this.host.runOf(held.id);

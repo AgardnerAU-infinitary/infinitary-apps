@@ -94,6 +94,7 @@ import { workLoadLine } from "../placed/loadLine";
 import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
+import { hostCgroups } from "../placed/runCgroups";
 import { AwakeHold, answerAwakeOrder } from "../placed/stayAwake";
 import { hostPlatform } from "../platform";
 import { gateHomeOrder } from "../policy/localYesOrders";
@@ -357,6 +358,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     crew: crewWatch.crew,
     ...(captureWatch ? { captureStops: captureWatch.reading } : {}),
     owners: { shells: (group) => shellGroups.of(group) },
+    cgroups: hostCgroups(),
   });
   // The one PlacedTasks of this run, which the conversations write through,
   // so the open tasks it keeps in memory see every close (docs/helper.md).

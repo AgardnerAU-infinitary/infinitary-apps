@@ -70,6 +70,7 @@ import type { PlacedSessions } from "../placed/placedSessions";
 import { physicalComputerId } from "../placed/placementFacts";
 import { readProcessPass, readReceiptProcess } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
+import { hostCgroups } from "../placed/runCgroups";
 import { SCHEDULER_FILE, SchedulerSwitches } from "../placed/schedulerSwitches";
 import type { ShellGroups } from "../placed/shellGroups";
 import { stayOn } from "../placed/stays";
@@ -358,6 +359,7 @@ export async function startHomeDevices(options: {
     },
     changed: () => tasks.invalidatePresentation("load-line"),
     owners: { shells: (group) => options.shellGroups.of(group) },
+    cgroups: hostCgroups(),
     ...(options.step ? { step: options.step } : {}),
   });
   const localResources = new ResourceSampler({
