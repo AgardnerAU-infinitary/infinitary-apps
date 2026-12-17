@@ -813,6 +813,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/placed/placedCopies.ts": {
     HAVE_MAX: physical("extra haves drop; the bundle then carries more history"),
   },
+  "src/core/placed/runCgroups.ts": {
+    RUN_CGROUPS_MAX: physical(
+      "later control groups of the run are not followed so its saved hold stays small; the run's task ends what it left there itself",
+    ),
+  },
   "src/core/plugins/pluginSource.ts": {
     PLUGIN_FILE_CAP: physical("install refused in words naming both caps; ship a smaller panel"),
     PLUGIN_BYTES_CAP: physical("install refused in words naming both caps; ship a smaller panel"),
