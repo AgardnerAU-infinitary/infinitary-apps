@@ -124,7 +124,11 @@ function setup(pids: number[]) {
     states: () =>
       Object.fromEntries(f.line.snapshot().runs.map((run) => [run.taskId, run.state] as const)),
     /** The holds of the task the line keeps for their control groups after their group ended. */
-    kept: (taskId: string) => f.line.forTask(taskId).read().kept?.map((run) => run.id) ?? [],
+    kept: (taskId: string) =>
+      f.line
+        .forTask(taskId)
+        .read()
+        .kept?.map((run) => run.id) ?? [],
     journal: () =>
       readFileSync(join(dirname(stateFile), JOURNAL_FILE), "utf8")
         .trim()
