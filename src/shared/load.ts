@@ -59,8 +59,23 @@ export const loadRunSchema = z.object({
    * Absent while its program runs, and from an older computer (`load-processes-left.md`).
    */
   processesLeft: z.number().int().positive().optional(),
+  /**
+   * A running run whose process group has ended while a control group it moved
+   * into still holds a process or cannot be read: the line keeps its memory
+   * claim, so it is held memory, never one of its task's running commands
+   * (`isTaskCommand`). Absent from an older computer (`load-memory-kept.md`).
+   */
+  memoryKept: z.literal(true).optional(),
 });
 export type LoadRun = z.infer<typeof loadRunSchema>;
+/**
+ * Whether the row is one of its task's commands, which its task's close, move
+ * and idle steps wait for; a kept memory claim is not (docs/heavy-runs.md,
+ * "A control group of the run's own").
+ */
+export function isTaskCommand(run: LoadRun): boolean {
+  return run.memoryKept !== true;
+}
 export const loadSnapshotSchema = z.object({ runs: z.array(loadRunSchema) });
 export type LoadSnapshot = z.infer<typeof loadSnapshotSchema>;
 /**
@@ -158,6 +173,7 @@ export const loadOrders = {
 /** Reservations and observed Use have different names: a hold is not measured memory. */
 export function loadRunWords(run: LoadRun, computer: string): string {
   const demand = `${run.demand.cpu} ${run.demand.cpu === 1 ? "processor" : "processors"} · ${(run.demand.memoryBytes / 1024 ** 3).toFixed(2)} GB declared`;
+  if (run.memoryKept) return `${m.uiTaskResourceRunMemoryKept({ computer })} · ${demand}`;
   if (run.state === "running")
     return run.processesLeft
       ? `${m.uiTaskResourceRunProgramEnded({ computer, processes: run.processesLeft })} · ${demand}`

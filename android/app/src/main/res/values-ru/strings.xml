@@ -8862,6 +8862,7 @@
     </plurals>
     <string name="uiTaskResourceRunHigh">высокий приоритет</string>
     <string name="uiTaskResourceRunLow">низкий приоритет</string>
+    <string name="uiTaskResourceRunMemoryKept">Запуск завершился на компьютере %1$s · память занята под оставшуюся работу</string>
     <plurals name="uiTaskResourceRunProgramEnded">
         <item quantity="one">Программа завершилась на компьютере %1$s · остался %2$s процесс</item>
         <item quantity="few">Программа завершилась на компьютере %1$s · осталось %2$s процесса</item>

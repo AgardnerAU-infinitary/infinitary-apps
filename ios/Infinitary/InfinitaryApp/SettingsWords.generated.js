@@ -24949,7 +24949,14 @@ ${events}` : prompt;
      * reservation is then only what they use, and its task's cancel stops them.
      * Absent while its program runs, and from an older computer (`load-processes-left.md`).
      */
-    processesLeft: number().int().positive().optional()
+    processesLeft: number().int().positive().optional(),
+    /**
+     * A running run whose process group has ended while a control group it moved
+     * into still holds a process or cannot be read: the line keeps its memory
+     * claim, so it is held memory, never one of its task's running commands
+     * (`isTaskCommand`). Absent from an older computer (`load-memory-kept.md`).
+     */
+    memoryKept: literal(true).optional()
   });
   const loadSnapshotSchema = object({ runs: array(loadRunSchema) });
   const computerLoadReadingSchema = loadSnapshotSchema.extend({

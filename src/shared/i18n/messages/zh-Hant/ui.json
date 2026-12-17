@@ -155,6 +155,7 @@
   },
   "uiTaskResourceRunHigh": "高優先順序",
   "uiTaskResourceRunLow": "低優先順序",
+  "uiTaskResourceRunMemoryKept": "{computer} 上的執行已結束 · 仍為剩餘工作保留記憶體",
   "uiTaskResourceRunProgramEnded": {
     "plural": "processes",
     "other": "{computer} 上的命令已結束 · 剩餘 {processes} 個處理程序"

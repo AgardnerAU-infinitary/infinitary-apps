@@ -7307,6 +7307,7 @@
 "uiTaskResourceRun" = "실행";
 "uiTaskResourceRunHigh" = "우선순위 높음";
 "uiTaskResourceRunLow" = "우선순위 낮음";
+"uiTaskResourceRunMemoryKept" = "%1$@에서 실행 종료 · 남은 작업을 위해 메모리 확보 중";
 "uiTaskResourceRunUnavailable" = "%1$@에서 실행 상태를 알 수 없음";
 "uiTaskResourceRunUrgent" = "긴급";
 "uiTaskResourceRunWaitedUnderMinute" = "대기 1분 미만";

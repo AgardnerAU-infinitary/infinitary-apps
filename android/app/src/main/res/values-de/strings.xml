@@ -8344,6 +8344,7 @@
     </plurals>
     <string name="uiTaskResourceRunHigh">hohe Priorität</string>
     <string name="uiTaskResourceRunLow">niedrige Priorität</string>
+    <string name="uiTaskResourceRunMemoryKept">Lauf auf %1$s beendet · Speicher bleibt für übrige Arbeit reserviert</string>
     <plurals name="uiTaskResourceRunProgramEnded">
         <item quantity="one">Programm auf %1$s beendet · %2$s Prozess übrig</item>
         <item quantity="other">Programm auf %1$s beendet · %2$s Prozesse übrig</item>

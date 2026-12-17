@@ -7305,6 +7305,7 @@
 "uiTaskResourceRun" = "Lượt chạy";
 "uiTaskResourceRunHigh" = "ưu tiên cao";
 "uiTaskResourceRunLow" = "ưu tiên thấp";
+"uiTaskResourceRunMemoryKept" = "Lượt chạy đã kết thúc trên %1$@ · vẫn giữ bộ nhớ cho công việc còn lại";
 "uiTaskResourceRunUnavailable" = "Không có trạng thái lượt chạy trên %1$@";
 "uiTaskResourceRunUrgent" = "khẩn cấp";
 "uiTaskResourceRunWaitedUnderMinute" = "đã chờ dưới một phút";

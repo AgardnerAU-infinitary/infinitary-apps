@@ -7305,6 +7305,7 @@
 "uiTaskResourceRun" = "运行";
 "uiTaskResourceRunHigh" = "高优先级";
 "uiTaskResourceRunLow" = "低优先级";
+"uiTaskResourceRunMemoryKept" = "%1$@ 上的运行已结束 · 仍为剩余工作保留内存";
 "uiTaskResourceRunUnavailable" = "无法获取 %1$@ 上的运行状态";
 "uiTaskResourceRunUrgent" = "紧急";
 "uiTaskResourceRunWaitedUnderMinute" = "已等待不到 1 分钟";

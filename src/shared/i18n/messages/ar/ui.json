@@ -190,6 +190,7 @@
   },
   "uiTaskResourceRunHigh": "أولوية عالية",
   "uiTaskResourceRunLow": "أولوية منخفضة",
+  "uiTaskResourceRunMemoryKept": "انتهى التشغيل على {computer} · الذاكرة محجوزة للعمل المتبقي",
   "uiTaskResourceRunProgramEnded": {
     "plural": "processes",
     "zero": "انتهى البرنامج على {computer} · بقيت {processes} عملية",

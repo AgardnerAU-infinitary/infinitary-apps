@@ -6786,6 +6786,7 @@
   {"said":{"m":"uiTaskResourceRunFree","a":{"memory":"‹memory›","processors":1234}},"words":"first in line · 1,234 processors and ‹memory› GB free"},
   {"said":{"m":"uiTaskResourceRunHigh"},"words":"high priority"},
   {"said":{"m":"uiTaskResourceRunLow"},"words":"low priority"},
+  {"said":{"m":"uiTaskResourceRunMemoryKept","a":{"computer":"‹computer›"}},"words":"Run ended on ‹computer› · memory held for work it left"},
   {"said":{"m":"uiTaskResourceRunProgramEnded","a":{"computer":"‹computer›","processes":0}},"words":"Program ended on ‹computer› · 0 processes left"},
   {"said":{"m":"uiTaskResourceRunProgramEnded","a":{"computer":"‹computer›","processes":1}},"words":"Program ended on ‹computer› · 1 process left"},
   {"said":{"m":"uiTaskResourceRunProgramEnded","a":{"computer":"‹computer›","processes":2}},"words":"Program ended on ‹computer› · 2 processes left"},

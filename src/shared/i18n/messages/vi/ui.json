@@ -155,6 +155,7 @@
   },
   "uiTaskResourceRunHigh": "ưu tiên cao",
   "uiTaskResourceRunLow": "ưu tiên thấp",
+  "uiTaskResourceRunMemoryKept": "Lượt chạy đã kết thúc trên {computer} · vẫn giữ bộ nhớ cho công việc còn lại",
   "uiTaskResourceRunProgramEnded": {
     "plural": "processes",
     "other": "Chương trình đã kết thúc trên {computer} · còn {processes} tiến trình"

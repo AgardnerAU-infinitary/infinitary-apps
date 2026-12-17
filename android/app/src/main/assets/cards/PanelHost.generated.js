@@ -231267,6 +231267,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `low priority`;
   }
+  function uiTaskResourceRunMemoryKept(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتهى التشغيل على ${computer} · الذاكرة محجوزة للعمل المتبقي`;
+      case "de":
+        return `Lauf auf ${computer} beendet · Speicher bleibt für übrige Arbeit reserviert`;
+      case "es":
+        return `Ejecución terminada en ${computer} · memoria reservada para el trabajo restante`;
+      case "fr":
+        return `Exécution terminée sur ${computer} · mémoire réservée pour le travail restant`;
+      case "ja":
+        return `${computer} で実行終了 · 残りの作業のためにメモリを確保中`;
+      case "ko":
+        return `${computer}에서 실행 종료 · 남은 작업을 위해 메모리 확보 중`;
+      case "pl":
+        return `Uruchomienie zakończyło się na komputerze ${computer} · pamięć zarezerwowana dla pozostałej pracy`;
+      case "pt-BR":
+        return `Execução encerrada em ${computer} · memória reservada para o trabalho restante`;
+      case "ru":
+        return `Запуск завершился на компьютере ${computer} · память занята под оставшуюся работу`;
+      case "vi":
+        return `Lượt chạy đã kết thúc trên ${computer} · vẫn giữ bộ nhớ cho công việc còn lại`;
+      case "zh-Hans":
+        return `${computer} 上的运行已结束 · 仍为剩余工作保留内存`;
+      case "zh-Hant":
+        return `${computer} 上的執行已結束 · 仍為剩餘工作保留記憶體`;
+      case "en-XA":
+        return `[Ŕûñ éñðéð öñ ${computer} · ɱéɱöŕý ĥéļð ƒöŕ ŵöŕķ îţ ļéƒţ ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Run ended on ‬${computer}‮ · memory held for work it left‬`;
+    }
+    return `Run ended on ${computer} · memory held for work it left`;
+  }
   function uiTaskResourceRunProgramEnded(input2) {
     const computer = input2.computer;
     const processes = formatNumber(input2.processes);
@@ -244608,6 +244642,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiTaskResourceRunFree,
     uiTaskResourceRunHigh,
     uiTaskResourceRunLow,
+    uiTaskResourceRunMemoryKept,
     uiTaskResourceRunProgramEnded,
     uiTaskResourceRunUnavailable,
     uiTaskResourceRunUrgent,
@@ -251047,6 +251082,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiTaskResourceRunFree": ["memory", "processors"],
     "uiTaskResourceRunHigh": [],
     "uiTaskResourceRunLow": [],
+    "uiTaskResourceRunMemoryKept": ["computer"],
     "uiTaskResourceRunProgramEnded": ["computer", "processes"],
     "uiTaskResourceRunUnavailable": ["computer"],
     "uiTaskResourceRunUrgent": [],
@@ -263121,7 +263157,14 @@ ${FRAME_KEYBOARD_SCRIPT}
      * reservation is then only what they use, and its task's cancel stops them.
      * Absent while its program runs, and from an older computer (`load-processes-left.md`).
      */
-    processesLeft: number().int().positive().optional()
+    processesLeft: number().int().positive().optional(),
+    /**
+     * A running run whose process group has ended while a control group it moved
+     * into still holds a process or cannot be read: the line keeps its memory
+     * claim, so it is held memory, never one of its task's running commands
+     * (`isTaskCommand`). Absent from an older computer (`load-memory-kept.md`).
+     */
+    memoryKept: literal(true).optional()
   });
   const loadSnapshotSchema = object({ runs: array(loadRunSchema) });
   const computerLoadReadingSchema = loadSnapshotSchema.extend({

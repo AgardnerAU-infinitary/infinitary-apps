@@ -648,16 +648,8 @@ export class LoadLine {
 
   /** Live declared command groups, including ones awaiting admission; no resource sampling. */
   taskIds(): string[] {
-    return [...new Set(this.runsHeld().map((held) => held.taskId))];
-  }
-
-  /**
-   * The holds that are runs of their task. A draining hold keeps only its memory
-   * claim: its group has ended, so it is no running command of its task, and its
-   * task closes, moves and idles as it would once its group ended.
-   */
-  private runsHeld(): Held[] {
-    return this.held.filter((held) => !held.drain);
+    // A draining hold is held memory, no command of its task (`isTaskCommand`).
+    return [...new Set(this.held.filter((held) => !held.drain).map((held) => held.taskId))];
   }
 
   snapshot(): LoadSnapshot {
@@ -677,7 +669,7 @@ export class LoadLine {
       return priority === NORMAL_PRIORITY ? {} : { priority };
     };
     return {
-      runs: this.runsHeld().map((held): LoadRun => {
+      runs: this.held.map((held): LoadRun => {
         const quiet = this.quiet.get(held.id);
         if (held.state === "running") {
           const left = this.exited.get(held.id);
@@ -692,6 +684,7 @@ export class LoadLine {
             ...(held.admitted === undefined ? {} : { runningMs: elapsed(held.admitted) }),
             ...(quiet?.worked ? { quietMs: Math.floor(quiet.at - quiet.since) } : {}),
             ...(left ? { processesLeft: left } : {}),
+            ...(held.drain ? { memoryKept: true as const } : {}),
           };
         }
         // Not in line until its wrapper asks again, so no run behind it counts it.

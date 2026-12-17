@@ -176,6 +176,7 @@
   },
   "uiTaskResourceRunHigh": "wysoki priorytet",
   "uiTaskResourceRunLow": "niski priorytet",
+  "uiTaskResourceRunMemoryKept": "Uruchomienie zakończyło się na komputerze {computer} · pamięć zarezerwowana dla pozostałej pracy",
   "uiTaskResourceRunProgramEnded": {
     "plural": "processes",
     "one": "Program zakończył się na komputerze {computer} · pozostał {processes} proces",

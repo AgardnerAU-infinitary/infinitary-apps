@@ -7563,6 +7563,7 @@ uiTaskResourceRun
 uiTaskResourceRunFree	memory,processors	processors
 uiTaskResourceRunHigh		
 uiTaskResourceRunLow		
+uiTaskResourceRunMemoryKept	computer	
 uiTaskResourceRunProgramEnded	computer,processes	processes
 uiTaskResourceRunUnavailable	computer	
 uiTaskResourceRunUrgent		

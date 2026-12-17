@@ -155,6 +155,7 @@
   },
   "uiTaskResourceRunHigh": "우선순위 높음",
   "uiTaskResourceRunLow": "우선순위 낮음",
+  "uiTaskResourceRunMemoryKept": "{computer}에서 실행 종료 · 남은 작업을 위해 메모리 확보 중",
   "uiTaskResourceRunProgramEnded": {
     "plural": "processes",
     "other": "{computer}에서 프로그램 종료 · 남은 프로세스 {processes}개"

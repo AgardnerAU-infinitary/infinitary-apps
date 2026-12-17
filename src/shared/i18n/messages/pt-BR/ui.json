@@ -169,6 +169,7 @@
   },
   "uiTaskResourceRunHigh": "prioridade alta",
   "uiTaskResourceRunLow": "prioridade baixa",
+  "uiTaskResourceRunMemoryKept": "Execução encerrada em {computer} · memória reservada para o trabalho restante",
   "uiTaskResourceRunProgramEnded": {
     "plural": "processes",
     "one": "Programa encerrado em {computer} · resta {processes} processo",

@@ -136,6 +136,32 @@ describe("a computer's declared runs at the home", () => {
       }),
     );
   });
+  // The captain's choice on the review of a kept memory claim: shown as held memory, never
+  // as one of its task's commands, so the task's close, move and idle steps do not wait for it.
+  it("lists a work computer's kept memory claim, and counts it as no command of its task", async () => {
+    const f = fixture();
+    const kept: LoadSnapshot = {
+      runs: [
+        {
+          id: "5f0c2e7a-91b4-4c3d-8e6f-2a7b9d1c4e80",
+          taskId: "first",
+          demand: { cpu: 4, memoryBytes: 4096 * 1024 ** 2 },
+          state: "running",
+          ahead: 0,
+          ageMs: 600_000,
+          memoryKept: true,
+        },
+      ],
+    };
+    f.ask.mockResolvedValueOnce(kept);
+    await f.reader.refresh("mini");
+
+    expect(f.reader.read("mini")).toEqual({ status: "fresh", ...kept });
+    expect(f.reader.hasTask("first", "mini")).toBe(false);
+    f.reader.readProjection(() => expect(f.reader.hasTask("first", "mini")).toBe(false));
+    expect(f.reader.oldestLineJob("first", { id: "mini", label: "Mac mini" }, 0)).toBeUndefined();
+  });
+
   it("asks only a computer on this major and carries the recorded overrides and moving tasks", async () => {
     const f = fixture();
     expect(f.reader.read("mini")).toBeUndefined();

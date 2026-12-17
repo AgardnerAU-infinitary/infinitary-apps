@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { loadRunWords } from "@shared/load";
 import { RESOURCE_REFRESH_MS, type ResourceObservation } from "@shared/resources";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -167,7 +168,7 @@ describe("a cancelled run whose own control group still holds a process", () => 
     expect(f.signals).toEqual([4302]);
     expect(answer).toEqual({ id: f.a, state: "running", signal: "TERM", kept: [SCOPE] });
     f.pass();
-    expect(f.states()).toEqual({ B: "waiting" });
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
     expect(f.line.snapshot().runs.find((run) => run.id === f.b)).toMatchObject({
       reason: "capacity",
       // 16 GiB available, less the margin of a tenth of 24 GiB, less the kept 1 GiB claim.
@@ -194,18 +195,21 @@ describe("a cancelled run whose own control group still holds a process", () => 
     );
   });
 
-  // The goal changes the memory claim and admission only: the task's close, move and idle
-  // steps wait for its running commands, and a run whose group ended is none, as before.
-  it("is no running command of its task while it keeps its claim", async () => {
+  // The captain's choice on this change's review: a kept claim shows as held memory, never
+  // as one of its task's commands, so the task's close, move and idle steps do not wait for it.
+  it("shows as held memory, and is no command of its task", async () => {
     const f = await started();
     moveToScope(f);
 
     await f.line.forTask("A").cancel(f.a);
     f.pass();
 
-    expect(f.kept("A")).toEqual([f.a]);
+    const row = f.line.snapshot().runs.find((run) => run.id === f.a);
+    expect(row).toMatchObject({ state: "running", memoryKept: true });
+    expect(row && loadRunWords(row, "Linux box")).toBe(
+      "Run ended on Linux box · memory held for work it left · 4 processors · 1.00 GB declared",
+    );
     expect(f.line.taskIds()).toEqual(["B"]);
-    expect(f.line.snapshot().runs.map((run) => run.taskId)).toEqual(["B"]);
   });
 
   it("tells the crewmate, in the cancel's answer and the bare listing, which control group keeps the claim", async () => {
@@ -266,7 +270,7 @@ describe("a cancelled run whose own control group still holds a process", () => 
     f.pass();
 
     expect(f.kept("A")).toEqual([f.a]);
-    expect(f.states()).toEqual({ B: "waiting" });
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
 
     rmSync(join(f.sys, SCOPE, "cgroup.events"), { recursive: true });
     f.events(SCOPE, 0);
@@ -281,7 +285,7 @@ describe("a cancelled run whose own control group still holds a process", () => 
     await f.line.forTask("A").cancel(f.a);
     f.pass();
     expect(f.kept("A")).toEqual([f.a]);
-    expect(f.states()).toEqual({ B: "waiting" });
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
 
     rmSync(join(f.sys, SCOPE), { recursive: true });
     f.pass();
@@ -310,18 +314,18 @@ describe("a run whose group ended without a cancel", () => {
     f.end(4302);
     f.pass();
     expect(f.kept("A")).toEqual([f.a]);
-    expect(f.states()).toEqual({ B: "waiting" });
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
 
     f.restart();
     f.pass();
     expect(f.kept("A")).toEqual([f.a]);
-    expect(f.states()).toEqual({ B: "waiting" });
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
 
     f.add(4302, "Tue Nov  3 22:40:00 2026");
     const c = await f.line.forTask("C").claim({ pid: 4302, demand: small });
     f.pass();
     expect(f.kept("A")).toEqual([f.a]);
-    expect(f.states()).toEqual({ B: "waiting", C: c.state });
+    expect(f.states()).toEqual({ A: "running", B: "waiting", C: c.state });
 
     f.events(SCOPE, 0);
     f.pass();
@@ -375,7 +379,7 @@ describe("a run whose group ended between readings", () => {
 
     vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
     expect(f.kept("A")).toEqual([f.a]);
-    expect(f.states()).toEqual({ B: "waiting" });
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
 
     f.events(SCOPE, 0);
     vi.advanceTimersByTime(RESOURCE_REFRESH_MS);

@@ -8085,6 +8085,7 @@
     </plurals>
     <string name="uiTaskResourceRunHigh">高优先级</string>
     <string name="uiTaskResourceRunLow">低优先级</string>
+    <string name="uiTaskResourceRunMemoryKept">%1$s 上的运行已结束 · 仍为剩余工作保留内存</string>
     <plurals name="uiTaskResourceRunProgramEnded">
         <item quantity="other">%1$s 上的命令已结束 · 剩余 %2$s 个进程</item>
     </plurals>

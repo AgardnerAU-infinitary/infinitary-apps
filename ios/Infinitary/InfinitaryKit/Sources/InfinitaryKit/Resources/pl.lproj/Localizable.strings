@@ -7305,6 +7305,7 @@
 "uiTaskResourceRun" = "Uruchomienie";
 "uiTaskResourceRunHigh" = "wysoki priorytet";
 "uiTaskResourceRunLow" = "niski priorytet";
+"uiTaskResourceRunMemoryKept" = "Uruchomienie zakończyło się na komputerze %1$@ · pamięć zarezerwowana dla pozostałej pracy";
 "uiTaskResourceRunUnavailable" = "Stan uruchomienia niedostępny na komputerze %1$@";
 "uiTaskResourceRunUrgent" = "pilne";
 "uiTaskResourceRunWaitedUnderMinute" = "czekało niecałą minutę";

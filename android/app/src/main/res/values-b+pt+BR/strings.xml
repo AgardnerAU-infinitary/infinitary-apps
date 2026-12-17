@@ -8603,6 +8603,7 @@
     </plurals>
     <string name="uiTaskResourceRunHigh">prioridade alta</string>
     <string name="uiTaskResourceRunLow">prioridade baixa</string>
+    <string name="uiTaskResourceRunMemoryKept">Execução encerrada em %1$s · memória reservada para o trabalho restante</string>
     <plurals name="uiTaskResourceRunProgramEnded">
         <item quantity="one">Programa encerrado em %1$s · resta %2$s processo</item>
         <item quantity="many">Programa encerrado em %1$s · restam %2$s processos</item>

@@ -7305,6 +7305,7 @@
 "uiTaskResourceRun" = "التشغيل";
 "uiTaskResourceRunHigh" = "أولوية عالية";
 "uiTaskResourceRunLow" = "أولوية منخفضة";
+"uiTaskResourceRunMemoryKept" = "انتهى التشغيل على %1$@ · الذاكرة محجوزة للعمل المتبقي";
 "uiTaskResourceRunUnavailable" = "حالة التشغيل غير متاحة على %1$@";
 "uiTaskResourceRunUrgent" = "عاجلة";
 "uiTaskResourceRunWaitedUnderMinute" = "ينتظر منذ أقل من دقيقة";

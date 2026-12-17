@@ -7305,6 +7305,7 @@
 "uiTaskResourceRun" = "Запуск";
 "uiTaskResourceRunHigh" = "высокий приоритет";
 "uiTaskResourceRunLow" = "низкий приоритет";
+"uiTaskResourceRunMemoryKept" = "Запуск завершился на компьютере %1$@ · память занята под оставшуюся работу";
 "uiTaskResourceRunUnavailable" = "Состояние запуска недоступно на компьютере %1$@";
 "uiTaskResourceRunUrgent" = "срочно";
 "uiTaskResourceRunWaitedUnderMinute" = "ожидание: меньше минуты";

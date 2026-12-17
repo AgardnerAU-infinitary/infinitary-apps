@@ -7305,6 +7305,7 @@
 "uiTaskResourceRun" = "Lauf";
 "uiTaskResourceRunHigh" = "hohe Priorität";
 "uiTaskResourceRunLow" = "niedrige Priorität";
+"uiTaskResourceRunMemoryKept" = "Lauf auf %1$@ beendet · Speicher bleibt für übrige Arbeit reserviert";
 "uiTaskResourceRunUnavailable" = "Laufstatus auf %1$@ nicht verfügbar";
 "uiTaskResourceRunUrgent" = "dringend";
 "uiTaskResourceRunWaitedUnderMinute" = "wartet seit weniger als einer Minute";
