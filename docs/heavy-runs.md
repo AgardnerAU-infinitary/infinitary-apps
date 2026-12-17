@@ -308,7 +308,7 @@ At each process table it reads the control group of every living process in each
 The control group the caller shares, and any above it, are never followed: they hold the caller, so they would never read empty.
 A control group is read through the kernel alone, from `cgroup.events` under `/sys/fs/cgroup`: `populated 1` while any process lives in its subtree and `populated 0` when none does; a control group missing under a parent that can be listed is gone, and any other failed read tells nothing.
 When a started run's group ends, by its task's cancel, by another program's signal or by its own exit, the line takes the run out only if every control group of its own reads empty or is gone.
-While one holds a process or cannot be read, the run stays in the line, marked `drain`: it reads as running, keeps its whole memory declaration and its count as an admitted run, and holds no processor charge.
+While one holds a process or cannot be read, the run stays in the line, marked `drain`: it keeps its whole memory declaration and its count as an admitted run, and holds no processor charge.
 The next run first in line is therefore judged against the measured room less that claim, never against installed memory alone.
 Each reading and each two-second pass reads those control groups again, and the run leaves once each reads empty; its release keeps how it ended, cancelled or not.
 The line only waits: it never signals, kills or stops a control group, since one a run moved into may hold other work, so the run's task ends those processes itself, such as by stopping the unit that holds them.
@@ -318,7 +318,7 @@ The marks are saved with the hold, so a restart still waits for the same control
 A run's program that has exited, with other processes left in its group, also keeps its whole declaration while a control group of its own holds a process, and drops to its leftovers' use once each reads empty.
 The line follows only a control group one of the group's processes was read in: one the run's work entered between two readings and left the group in is not seen, nor is work a system service starts for the run.
 A Mac and Windows have no control groups, and a computer whose `/proc/<pid>/cgroup` names no unified (version 2) path follows none; there a run's hold ends with its group as before.
-The task's Run row and the line facts sent home show a draining run as running; only its own computer's task channel says which control groups keep it.
+A draining run is no longer one of its task's running commands: the line's runs leave it out, so the window, the line facts sent home and the wait of its task's close, move and idle steps read no run, as once its group ended; only its own computer's task channel names it and the control groups that keep it.
 
 The line persists only the task id, request id, declaration, group id, birth stamp, waiting/running state, when the run joined the line, when it was admitted if known, optional verified payload identity, optional caller identity and, on Linux, the control group paths above and the drain mark in its own `load/holds.json`, under the home or work data folder.
 The join time is that computer's own wall clock in milliseconds, so a run's wait survives a restart.
