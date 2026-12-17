@@ -45,7 +45,7 @@ const NOT_RUN_CONTAINERS = "not run: needs Linux containers";
 /** The fork's alpha numbers sit this far above upstream's, so a fork build outranks the official alpha it was built from. */
 const FORK_ALPHA_OFFSET = 1000;
 
-export type TestCommand = { install?: string[]; run: (paths: string[]) => string[]; passed?: (dir: string) => string[] };
+export type TestCommand = { install?: string[]; browserInstall?: string[]; run: (paths: string[]) => string[]; passed?: (dir: string) => string[] };
 export type GateResult = { result: "pass" | "fail" | "not run"; detail: string };
 export type PatchOutcome = {
   id: string;
@@ -263,7 +263,7 @@ function writeJson(path: string, value: unknown): void {
 
 export async function runNightly(opts: NightlyOptions): Promise<Summary> {
   const { repo, state } = opts;
-  const env = opts.env;
+  const env = { ...opts.env, PLAYWRIGHT_BROWSERS_PATH: resolve(state, "browsers") };
   mkdirSync(state, { recursive: true });
   const lock = join(state, "lock");
   try {
@@ -307,7 +307,7 @@ export async function runNightly(opts: NightlyOptions): Promise<Summary> {
 async function run(opts: NightlyOptions, repo: string, state: string, base: Summary, finish: (s: Summary) => Summary, env?: NodeJS.ProcessEnv): Promise<Summary> {
   const upstreamUrl = opts.upstreamUrl ?? UPSTREAM_URL;
   const forkUrl = opts.forkUrl ?? FORK_URL;
-  const command = opts.hooks?.command ?? DEFAULT_COMMAND;
+  const command = opts.hooks?.command ?? { ...DEFAULT_COMMAND, browserInstall: ["pnpm", "exec", "playwright", "install", "--only-shell", "chromium"] };
   const tip = fetchUpstreamMain(repo, upstreamUrl);
   base.tip = tip;
   const last = readJson<{ record: CandidateRecord }>(join(state, "last.json"));
@@ -442,6 +442,13 @@ async function run(opts: NightlyOptions, repo: string, state: string, base: Summ
       if (failed) {
         setupFailure = failed;
         return;
+      }
+      if (command.browserInstall) {
+        const browserFailure = installIn(dir, { ...command, install: command.browserInstall }, env);
+        if (browserFailure) {
+          setupFailure = `browser ${browserFailure}`;
+          return;
+        }
       }
       for (const p of carried) {
         const { tests, error } = registeredTests(p.behaviourTest.paths, true);

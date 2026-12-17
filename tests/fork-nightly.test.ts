@@ -292,6 +292,20 @@ describe("a night after upstream moved", () => {
     expect(summary().stopped?.reason).toBe("error");
   });
 
+  it("reports a missing browser install as setup and retries the same upstream tip", async () => {
+    const w = world();
+    commit("u.txt", "u\n", "feat: upstream moved");
+    const o = options(w, regOf(w.a));
+    const s = await runNightly({
+      ...o,
+      hooks: { ...o.hooks, command: { run: () => ["node", "-e", "0"], browserInstall: ["node", "-e", "process.exit(1)"] } },
+    });
+    expect(s.stopped).toMatchObject({ patch: "", owner: "", reason: "setup-failed" });
+    expect(s.patches.find((p) => p.id === "a")?.gate.detail).toContain("browser install failed");
+    expect(existsSync(join(state, "last.json"))).toBe(false);
+    expect((await runNightly(o)).status).toBe("ready");
+  });
+
   it("reports an install failure as setup, not as a patch failure", async () => {
     const w = world();
     commit("u.txt", "u\n", "feat: upstream moved");
