@@ -324,7 +324,7 @@ describe("a night after upstream moved", () => {
           install: [
             "node",
             "-e",
-            "console.log('ENOSPC: no space left on device'); console.error('installation stopped'); process.exit(1)",
+            "console.log('ENOSPC: no space left on device /var/tmp/' + 'pnpm-store/package/node_modules/'.repeat(16)); console.error('installation stopped'); process.exit(1)",
           ],
           run: () => ["node", "-e", "0"],
         },

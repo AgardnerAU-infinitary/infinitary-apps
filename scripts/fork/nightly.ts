@@ -178,7 +178,7 @@ function installIn(dir: string, command: TestCommand, env?: NodeJS.ProcessEnv): 
     return null;
   } catch (error) {
     const e = error as { stdout?: string; stderr?: string };
-    const output = [e.stdout?.trim().slice(-100), e.stderr?.trim().slice(-100)].filter(Boolean).join("\n");
+    const output = [e.stdout?.trim().slice(-1000), e.stderr?.trim().slice(-1000)].filter(Boolean).join("\n");
     return `install failed: ${output || String(error)}`;
   }
 }
@@ -467,7 +467,7 @@ async function run(opts: NightlyOptions, repo: string, state: string, base: Summ
       }
       const r = runBehaviour({ repo, record, register: working, patchId: p.id, approvedSource: record.sourceSha, forkDefault, upstreamMain: tip, command, env });
       if (r.setupFailed) {
-        setupFailure = `install failed: ${r.output.trim().slice(-300)}`;
+        setupFailure = `install failed: ${r.output.trim().slice(-1000)}`;
         break;
       }
       add(p.id, r.ok ? { result: "pass", detail: "upstream's own code passes the patch's tests without it" } : { result: "fail", detail: r.output.trim().slice(-300) });
