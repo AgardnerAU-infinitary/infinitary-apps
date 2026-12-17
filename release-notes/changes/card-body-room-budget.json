@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "card-body-room-budget",
+      "reason": "The change only states a browser test timeout."
+    }
+  ]
+}

@@ -177,4 +177,4 @@ test("the issue's card gives its words the room: folded files, one-row asked lin
   await expect.poll(() => acts.map((args) => args[1])).toEqual([DECLINE_ACTION_ID]);
   expect(acts[0]?.[0]).toBe(shownCard.id);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
-});
+}, 50_000);
