@@ -1,10 +1,10 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { ResourceObservation } from "@shared/resources";
-import { afterEach, describe, expect, it } from "vitest";
+import { RESOURCE_REFRESH_MS, type ResourceObservation } from "@shared/resources";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { runTaskAxiCli } from "../axi/cli";
-import { loadAxi } from "../axi/loadCommands";
+import { loadAxi, peakLine } from "../axi/loadCommands";
 import { JOURNAL_FILE, LoadLine } from "./loadLine";
 import { type ProcessReading, processesFromPs } from "./processResources";
 import { cgroupPath, linuxCgroups, ownCgroup } from "./runCgroups";
@@ -50,6 +50,7 @@ const SCOPE =
 
 const lines: LoadLine[] = [];
 afterEach(() => {
+  vi.useRealTimers();
   for (const line of lines.splice(0)) line.dispose();
 });
 
@@ -122,6 +123,8 @@ function setup(pids: number[]) {
     },
     states: () =>
       Object.fromEntries(f.line.snapshot().runs.map((run) => [run.taskId, run.state] as const)),
+    /** The holds of the task the line keeps for their control groups after their group ended. */
+    kept: (taskId: string) => f.line.forTask(taskId).read().kept?.map((run) => run.id) ?? [],
     journal: () =>
       readFileSync(join(dirname(stateFile), JOURNAL_FILE), "utf8")
         .trim()
@@ -160,7 +163,7 @@ describe("a cancelled run whose own control group still holds a process", () => 
     expect(f.signals).toEqual([4302]);
     expect(answer).toEqual({ id: f.a, state: "running", signal: "TERM", kept: [SCOPE] });
     f.pass();
-    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+    expect(f.states()).toEqual({ B: "waiting" });
     expect(f.line.snapshot().runs.find((run) => run.id === f.b)).toMatchObject({
       reason: "capacity",
       // 16 GiB available, less the margin of a tenth of 24 GiB, less the kept 1 GiB claim.
@@ -185,6 +188,20 @@ describe("a cancelled run whose own control group still holds a process", () => 
     expect(f.journal().find((entry) => entry.event === "release")?.why).toBe(
       "its task cancelled it",
     );
+  });
+
+  // The goal changes the memory claim and admission only: the task's close, move and idle
+  // steps wait for its running commands, and a run whose group ended is none, as before.
+  it("is no running command of its task while it keeps its claim", async () => {
+    const f = await started();
+    moveToScope(f);
+
+    await f.line.forTask("A").cancel(f.a);
+    f.pass();
+
+    expect(f.kept("A")).toEqual([f.a]);
+    expect(f.line.taskIds()).toEqual(["B"]);
+    expect(f.line.snapshot().runs.map((run) => run.taskId)).toEqual(["B"]);
   });
 
   it("tells the crewmate, in the cancel's answer and the bare listing, which control group keeps the claim", async () => {
@@ -244,11 +261,13 @@ describe("a cancelled run whose own control group still holds a process", () => 
     await f.line.forTask("A").cancel(f.a);
     f.pass();
 
-    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+    expect(f.kept("A")).toEqual([f.a]);
+    expect(f.states()).toEqual({ B: "waiting" });
 
     rmSync(join(f.sys, SCOPE, "cgroup.events"), { recursive: true });
     f.events(SCOPE, 0);
     f.pass();
+    expect(f.kept("A")).toEqual([]);
     expect(f.states()).toEqual({ B: "running" });
   });
 
@@ -257,11 +276,13 @@ describe("a cancelled run whose own control group still holds a process", () => 
     moveToScope(f);
     await f.line.forTask("A").cancel(f.a);
     f.pass();
-    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+    expect(f.kept("A")).toEqual([f.a]);
+    expect(f.states()).toEqual({ B: "waiting" });
 
     rmSync(join(f.sys, SCOPE), { recursive: true });
     f.pass();
 
+    expect(f.kept("A")).toEqual([]);
     expect(f.states()).toEqual({ B: "running" });
   });
 
@@ -284,19 +305,23 @@ describe("a run whose group ended without a cancel", () => {
     moveToScope(f);
     f.end(4302);
     f.pass();
-    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+    expect(f.kept("A")).toEqual([f.a]);
+    expect(f.states()).toEqual({ B: "waiting" });
 
     f.restart();
     f.pass();
-    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+    expect(f.kept("A")).toEqual([f.a]);
+    expect(f.states()).toEqual({ B: "waiting" });
 
     f.add(4302, "Tue Nov  3 22:40:00 2026");
     const c = await f.line.forTask("C").claim({ pid: 4302, demand: small });
     f.pass();
-    expect(f.states()).toEqual({ A: "running", B: "waiting", C: c.state });
+    expect(f.kept("A")).toEqual([f.a]);
+    expect(f.states()).toEqual({ B: "waiting", C: c.state });
 
     f.events(SCOPE, 0);
     f.pass();
+    expect(f.kept("A")).toEqual([]);
     expect(f.line.snapshot().runs.map((run) => run.taskId)).toEqual(["B", "C"]);
     expect(f.line.endedRuns().map((run) => [run.id, run.how])).toEqual([[f.a, "released"]]);
   });
@@ -304,14 +329,54 @@ describe("a run whose group ended without a cancel", () => {
   it("reserves its whole declaration while its program has exited but its control group is populated", async () => {
     const f = await started();
     moveToScope(f);
-    // The supervisor, the group's leader, has exited; the wrapper's other process lives on.
-    f.replace((rows) => rows.filter((row) => row.pid !== 4302));
+    // The supervisor, the group's leader, exits; a process it started lives on in its
+    // group, placed in the scope, so the group has not ended.
+    f.replace((rows) => [
+      ...rows.filter((row) => row.pid !== 4302),
+      ...(processesFromPs("  4305     1  4302 0:00.01  1200 Tue Nov  3 21:25:11 2026\n") ?? []),
+    ]);
+    f.place(4305, SCOPE);
     f.pass();
 
+    expect(f.kept("A")).toEqual([]);
     expect(f.line.snapshot().runs.find((run) => run.id === f.a)).not.toHaveProperty(
       "processesLeft",
     );
     expect(f.states()).toEqual({ A: "running", B: "waiting" });
+  });
+});
+
+describe("a run whose group ended between readings", () => {
+  it("tells its wrapper, in the end line, which control group keeps the claim", async () => {
+    const f = await started();
+    moveToScope(f);
+    f.end(4302);
+
+    // 4301 is the wrapper that asked for the run and reads its end line.
+    const peak = await f.line.forTask("A").peak(4301);
+
+    expect(peak).toMatchObject({ id: f.a, ended: false, kept: [SCOPE] });
+    expect(peakLine(peak)).toContain(`the control group ${SCOPE}, which it moved into,`);
+    expect(peakLine(peak)).toContain(
+      `run ${f.a} stays in this computer's line and keeps its memory claim`,
+    );
+    expect(f.kept("A")).toEqual([f.a]);
+  });
+
+  it("keeps the claim at the two-second pass that finds its group gone, and releases it at the pass after its control group empties", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const f = await started();
+    moveToScope(f);
+    f.end(4302);
+
+    vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
+    expect(f.kept("A")).toEqual([f.a]);
+    expect(f.states()).toEqual({ B: "waiting" });
+
+    f.events(SCOPE, 0);
+    vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
+    expect(f.kept("A")).toEqual([]);
+    expect(f.states()).toEqual({ B: "running" });
   });
 });
 

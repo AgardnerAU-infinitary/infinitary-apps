@@ -749,7 +749,16 @@ export class LoadLine {
 
   /** Live declared command groups, including ones awaiting admission; no resource sampling. */
   taskIds(): string[] {
-    return [...new Set(this.held.map((held) => held.taskId))];
+    return [...new Set(this.runsHeld().map((held) => held.taskId))];
+  }
+
+  /**
+   * The holds that are runs of their task. A draining hold keeps only its memory
+   * claim: its group has ended, so it is no running command of its task, and its
+   * task closes, moves and idles as it would once its group ended.
+   */
+  private runsHeld(): Held[] {
+    return this.held.filter((held) => !held.drain);
   }
 
   snapshot(): LoadSnapshot {
@@ -787,7 +796,7 @@ export class LoadLine {
       return free === undefined ? {} : { diskFreeBytes: free };
     };
     return {
-      runs: this.held.map((held): LoadRun => {
+      runs: this.runsHeld().map((held): LoadRun => {
         if (held.state === "running") {
           const left = this.exited.get(held.id);
           return {
