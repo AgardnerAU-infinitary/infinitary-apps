@@ -320,11 +320,21 @@ describe("a night after upstream moved", () => {
       ...o,
       hooks: {
         ...o.hooks,
-        command: { install: ["node", "-e", "process.exit(1)"], run: () => ["node", "-e", "0"] },
+        command: {
+          install: [
+            "node",
+            "-e",
+            "console.log('ENOSPC: no space left on device'); console.error('installation stopped'); process.exit(1)",
+          ],
+          run: () => ["node", "-e", "0"],
+        },
       },
     });
     expect(s.stopped).toMatchObject({ patch: "", owner: "", reason: "setup-failed" });
-    expect(s.patches.find((p) => p.id === "a")?.gate.detail).toContain("install failed");
+    expect(s.patches.find((p) => p.id === "a")?.gate.detail).toContain(
+      "ENOSPC: no space left on device",
+    );
+    expect(s.stopped?.detail).toContain("installation stopped");
     expect(existsSync(join(state, "last.json"))).toBe(false);
   });
 

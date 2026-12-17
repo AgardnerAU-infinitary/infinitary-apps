@@ -177,7 +177,9 @@ function installIn(dir: string, command: TestCommand, env?: NodeJS.ProcessEnv): 
     execFileSync(command.install[0] as string, command.install.slice(1), { cwd: dir, encoding: "utf8", env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"] });
     return null;
   } catch (error) {
-    return `install failed: ${String((error as { stderr?: string }).stderr ?? error).slice(-200)}`;
+    const e = error as { stdout?: string; stderr?: string };
+    const output = [e.stdout?.trim().slice(-100), e.stderr?.trim().slice(-100)].filter(Boolean).join("\n");
+    return `install failed: ${output || String(error)}`;
   }
 }
 

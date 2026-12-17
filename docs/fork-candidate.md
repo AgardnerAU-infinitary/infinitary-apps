@@ -92,6 +92,8 @@ A single local journey pass shows the repair works; it does not replace that req
 `scripts/fork/nightly.ts run --state <folder>` keeps the fork current with upstream main and does nothing else.
 It runs from the tool checkout on one computer that has Node, git, pnpm and network access to install the candidate's Playwright Chromium browser.
 The Fedora package check also needs local rootless podman, the `localhost/inf4-build:1` image, Xvfb, `xvfb-run` and `xauth`.
+The temporary folder needs enough free space for a full dependency install.
+If the default temporary folder is too small, set `TMPDIR`, `TMP` and `TEMP` to an existing writable disk folder with enough space before starting the nightly, for example `TMPDIR=/path/to/disk/tmp TMP=/path/to/disk/tmp TEMP=/path/to/disk/tmp node scripts/fork/nightly.ts run --state <folder>`.
 It never signs, notarizes, publishes, pushes or opens a pull request, and it never skips a blocked patch.
 Use the same lasting state folder outside the working copy for every night.
 The state folder holds `last.json` (the last candidate's record), `summary.json` (a quiet night overwrites it, so every other night's copy stays in `summaries/`), the working `register.json` and `mac-patch.json`, and a `lock` folder that stops a second run at once.
