@@ -17207,6 +17207,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `プロバイダー名`;
       case "ko":
         return `제공자 이름`;
+      case "pl":
+        return `Nazwa dostawcy`;
       case "pt-BR":
         return `Nome do provedor`;
       case "ru":
@@ -17239,6 +17241,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `使用量の報告がこのモデルに付けるプロバイダー名です。たとえば、モデルをホストしている会社です。空欄なら、API プロトコルから ${protocol} と報告します。変えてもモデルを再確認することはありません。`;
       case "ko":
         return `사용량 보고에서 이 모델에 붙이는 제공자 이름입니다. 예를 들어 모델을 호스팅하는 회사입니다. 비워 두면 API 프로토콜에 따라 ${protocol}(으)로 보고합니다. 바꿔도 모델을 다시 확인하지 않습니다.`;
+      case "pl":
+        return `Raporty użycia podają tę nazwę jako dostawcę modelu, na przykład firmę, która go hostuje. Gdy pole jest puste, podają ${protocol}, zgodnie z protokołem API. Zmiana nigdy nie powoduje ponownego sprawdzenia modelu.`;
       case "pt-BR":
         return `O provedor que os relatórios de uso indicam para este modelo, como a empresa que o hospeda. Em branco, eles indicam ${protocol}, conforme o protocolo de API. Mudá-lo nunca verifica o modelo de novo.`;
       case "ru":

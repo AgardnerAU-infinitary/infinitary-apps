@@ -304,6 +304,8 @@
     <string name="accountsCustomApiPriceInvalid">Wpisz każdą cenę jako liczbę dolarów amerykańskich, na przykład 3 lub 0.25.</string>
     <string name="accountsCustomApiPriceName">Wyświetlana nazwa</string>
     <string name="accountsCustomApiPriceOutput">Wyjście</string>
+    <string name="accountsCustomApiPriceProvider">Nazwa dostawcy</string>
+    <string name="accountsCustomApiPriceProviderHint">Raporty użycia podają tę nazwę jako dostawcę modelu, na przykład firmę, która go hostuje. Gdy pole jest puste, podają %1$s, zgodnie z protokołem API. Zmiana nigdy nie powoduje ponownego sprawdzenia modelu.</string>
     <string name="accountsCustomApiPriceTitle">Nazwa i cena</string>
     <string name="accountsCustomApiProfileRefused">Serwer odrzucił ustawienia, które wysyła profil %1$s, i odpowiedział bez nich.</string>
     <string name="accountsCustomApiProfileRefusedSaid">Serwer odrzucił ustawienia, które wysyła profil %1$s, i odpowiedział bez nich. Jego odpowiedź: „%2$s”</string>
