@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-pr-477-repair-bbaf6e99",
+      "reason": "Point the fork's patch register at a new fork-only repair of upstream PR 477 built on upstream main bbaf6e99, and name the contribution's renamed test file; the contribution's own release note travels with its commits, and this changes only how the fork's build is assembled."
+    }
+  ]
+}
