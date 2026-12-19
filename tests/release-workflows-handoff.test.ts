@@ -15,6 +15,7 @@ import type { AddressInfo } from "node:net";
 import { basename, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { SIGNING_TEAMS } from "../scripts/release-signing-team.ts";
 import { hostEnv } from "../src/core/hostEnv";
 import { pathWithOwnPython } from "./helpers/ownPython";
 import {
@@ -271,9 +272,11 @@ describe("the signed channel workflow", () => {
     const pem = generateKeyPairSync("ec", { namedCurve: "P-256" })
       .privateKey.export({ format: "pem", type: "pkcs8" })
       .toString();
-    const signing = signingOutputs(
-      (JSON.parse(read("packaging/release-identity.json")) as { teamId: string }).teamId,
+    const hostedCompanyTeam = Object.entries(SIGNING_TEAMS).find(
+      ([, team]) => team.secrets === "COMPANY_",
     );
+    expect(hostedCompanyTeam).toBeDefined();
+    const signing = signingOutputs(hostedCompanyTeam?.[0] ?? "");
     const prefix = signing.signing_secrets;
     const secrets = {
       [`${prefix}APP_STORE_CONNECT_KEY_ID`]: "A1B2C3D4E5",
