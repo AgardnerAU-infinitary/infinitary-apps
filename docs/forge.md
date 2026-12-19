@@ -1611,6 +1611,7 @@ as GitHub's page shows it waiting for its status,
 such as when Actions is off and its workflow never runs.
 Each tool a `code_scanning` rule waits on with no check run of its name reads `expected` too, but only while GitHub reads the pull request blocked, since a scan that passed leaves its check and its merge protection shows only in that state.
 The manual check and the contribution watch reuse the same numbered pull request response for this rule, comparison totals and review facts; the base branch's rule list remains a separate read.
+If the same request moves to another head or base between those reads, the check discards the mixed result and a standing watch reads again within its time bound.
 An `expected` check is also `manual`: it holds the change, the checks cell words it as required and not reported, and nothing runs for the check watch to wait on, so `check_change` and the merge card's checks hold tell the crewmate to read once more if it may still start, else to report it, and an absence declaration never passes it.
 A rules list GitHub refuses or cuts short reads as no rules, and a branch it refuses names no protection, so a reading can miss what holds a pull request.
 When GitHub reads the pull request blocked and nothing in the reading explains it - no failed, running or held check, no missing part, no review the host requires still holding it - `check_change` says the reading may be incomplete and asks the crewmate to say so on the merge card, and the merge card's checks hold says the same when it refuses the card.

@@ -381,14 +381,17 @@ export class GitHubChecks {
       const pull = await readPull();
       if (
         pull.number !== number ||
-        pull.headSha !== head ||
-        pull.base !== base ||
         pull.branch !== change.branch ||
         (change.headRepo && pull.headRepo?.toLowerCase() !== change.headRepo.toLowerCase())
       )
         throw new ForgeError(
           "refused",
-          "The numbered pull request changed during the check reading.",
+          "The numbered pull request does not match the check target.",
+        );
+      if (pull.headSha !== head || pull.base !== base)
+        throw new ForgeError(
+          "transient",
+          "The pull request's head or base moved during the check reading.",
         );
       if (pull.mergeableState !== "blocked") return held;
     } else {

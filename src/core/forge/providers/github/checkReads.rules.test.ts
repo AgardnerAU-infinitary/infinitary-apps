@@ -11,9 +11,11 @@ import { CONTRIBUTION_DIFF } from "../../../../../tests/helpers/contributionDiff
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../../../tests/helpers/taskDelivery";
 import { createChangeDelivery } from "../../../orchestrator/changeDelivery";
+import { CheckWatcher } from "../../../orchestrator/checkWatch";
 import type { CardChecksDeps } from "../../../orchestrator/crewmateCardChecks";
 import { pendingCiGate } from "../../../orchestrator/crewmateCardChecks";
 import { openInMemoryDatabase } from "../../../storage/db";
+import { InboxStore } from "../../../storage/inboxStore";
 import { seedTask } from "../../../tasks/seedTask";
 import { TaskService } from "../../../tasks/taskService";
 import { RepoRegistry } from "../../../workspace/repoRegistry";
@@ -112,6 +114,9 @@ afterEach(async () => {
 
 async function github(scenario: Scenario) {
   const reads: string[] = [];
+  let head = HEAD;
+  let base = "main";
+  let beforeNumbered: (() => void) | undefined;
   const server = createServer(async (req, res) => {
     for await (const _ of req);
     const path = new URL(req.url ?? "/", "http://github").pathname;
@@ -120,6 +125,11 @@ async function github(scenario: Scenario) {
       res.writeHead(status, { "Content-Type": "application/json" });
       res.end(JSON.stringify(value));
     };
+    if (req.method === "GET" && path === `${PROJECT}/pulls/${NUMBER}`) {
+      const move = beforeNumbered;
+      beforeNumbered = undefined;
+      move?.();
+    }
     const pull = {
       number: NUMBER,
       html_url: `https://github.com/octo/meter/pull/${NUMBER}`,
@@ -130,8 +140,8 @@ async function github(scenario: Scenario) {
       body: "",
       node_id: "PR_meter",
       user: { login: "octo" },
-      head: { ref: BRANCH, sha: HEAD, repo: { id: 1, full_name: "octo/meter" } },
-      base: { ref: "main", sha: CONTRIBUTION_DIFF.target },
+      head: { ref: BRANCH, sha: head, repo: { id: 1, full_name: "octo/meter" } },
+      base: { ref: base, sha: CONTRIBUTION_DIFF.target },
       additions: CONTRIBUTION_DIFF.added,
       deletions: CONTRIBUTION_DIFF.deleted,
       changed_files: CONTRIBUTION_DIFF.files,
@@ -141,9 +151,9 @@ async function github(scenario: Scenario) {
     };
     if (req.method === "GET" && path === `${PROJECT}/pulls`) json([pull]);
     else if (req.method === "GET" && path === `${PROJECT}/pulls/${NUMBER}`) json(pull);
-    else if (req.method === "GET" && path === `${PROJECT}/commits/${HEAD}/check-runs`)
+    else if (req.method === "GET" && path === `${PROJECT}/commits/${head}/check-runs`)
       json({ total_count: scenario.checkRuns.length, check_runs: scenario.checkRuns });
-    else if (req.method === "GET" && path === `${PROJECT}/commits/${HEAD}/status`)
+    else if (req.method === "GET" && path === `${PROJECT}/commits/${head}/status`)
       json({
         state: "pending",
         total_count: scenario.statuses.length,
@@ -153,7 +163,7 @@ async function github(scenario: Scenario) {
       json({ total_count: scenario.workflowRuns.length, workflow_runs: scenario.workflowRuns });
     else if (
       req.method === "GET" &&
-      path === `${PROJECT}/rules/branches/main` &&
+      path === `${PROJECT}/rules/branches/${base}` &&
       scenario.branchRules
     )
       json(scenario.branchRules);
@@ -239,7 +249,13 @@ async function github(scenario: Scenario) {
   });
   const repos = new RepoRegistry(db, join(dir, "fleet"));
   const delivery = createChangeDelivery({ tasks, repos, forgeFor: () => forge, now: () => now });
-  return { forge, delivery, tasks, repos, reads };
+  function moveDuringNextReading(nextHead: string, nextBase: string) {
+    beforeNumbered = () => {
+      head = nextHead;
+      base = nextBase;
+    };
+  }
+  return { forge, delivery, tasks, repos, reads, db, moveDuringNextReading };
 }
 
 describe("checks GitHub holds a pull request for without a check run or status (#1939)", () => {
@@ -414,6 +430,54 @@ describe("checks GitHub holds a pull request for without a check run or status (
       expect(saved?.pullReview).toMatchObject({ number: NUMBER, head: HEAD, state: "required" });
     },
   );
+
+  // INF-208: a push or retarget during the numbered read is not the watch's outcome.
+  it.each([
+    ["push", CONTRIBUTION_DIFF.head, "main"],
+    ["retarget", HEAD, "release"],
+  ])("keeps the contribution watch through a concurrent %s", async (_move, nextHead, nextBase) => {
+    const { delivery, tasks, reads, db, moveDuringNextReading } = await github({
+      mergeableState: "blocked",
+      checkRuns: [{ ...lintPassed, status: "in_progress", conclusion: null }],
+      statuses: [],
+      workflowRuns: [],
+      branchRules: codeScanning,
+      contribution: true,
+    });
+    await delivery.checks.run("t1");
+    const saved = () => tasks.get("t1")?.delivery;
+    const numberedReads = () => reads.filter((path) => path === `${PROJECT}/pulls/${NUMBER}`);
+    const first = saved()?.ciWatch;
+    expect(first?.head).toBe(HEAD);
+    if (!first) throw new Error("The initial check did not arm a watch.");
+    const wakes: unknown[] = [];
+    const watcher = new CheckWatcher({
+      tasks,
+      inbox: new InboxStore(db),
+      runKept: () => {},
+      read: (id) => delivery.checks.readWatched(id),
+      steer: async (_id, wake) => {
+        wakes.push(wake);
+      },
+    });
+    reads.length = 0;
+    moveDuringNextReading(nextHead, nextBase);
+    await watcher.poll(first.nextAt);
+    expect(numberedReads()).toHaveLength(1);
+    expect(wakes).toEqual([]);
+    expect(saved()?.upstreamLines).toMatchObject({ head: HEAD, baseBranch: "main" });
+    const retry = saved()?.ciWatch;
+    expect(retry).toMatchObject({ head: HEAD });
+    if (!retry) throw new Error("The watch did not reschedule.");
+    expect(retry.nextAt).toBeGreaterThan(first.nextAt);
+    reads.length = 0;
+    await watcher.poll(retry.nextAt);
+    expect(numberedReads()).toHaveLength(1);
+    expect(reads).toContain(`${PROJECT}/rules/branches/${nextBase}`);
+    expect(saved()?.ciWatch).toMatchObject({ head: nextHead });
+    expect(saved()?.upstreamLines).toMatchObject({ head: nextHead, baseBranch: nextBase });
+    expect(wakes).toEqual([]);
+  });
 
   it("names the required check in check_change with what holds it", async () => {
     const { delivery } = await github({
