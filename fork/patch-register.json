@@ -32,13 +32,13 @@
         "paths": [
           "src/panels/now/headerFocus.test.ts",
           "src/panels/now/panel.test.tsx",
-          "src/panels/now/rows.rest.test.ts",
+          "src/panels/now/rows.rests.test.ts",
           "src/panels/now/rows.test.ts"
         ]
       },
       "base": "bbaf6e9992e437c9dd5ecaf6d2a925ea076d8975",
-      "head": "5eeca50bc50ed54339c54d8db74cb13a44a66d95",
-      "note": "Fork-only repair of INA-102's contribution for upstream main bbaf6e999: one commit that carries the contribution's current head f603a1b77 (its 25 commits, which INA-102 had rebuilt on upstream 5f5489038 with the gathered groups and the split row tests) onto bbaf6e999. Upstream had changed four of the same places since, and the repair keeps both sides in each: the glossaries' waiting on others row beside upstream's new rows, the Tasks panel's imports, the web project's file list, and the docs site's Where a task stands section, whose translated pages record the merged English section's fingerprint. INA-102's pull request and branch are untouched. The repair is valid on that exact base only; on any other base the build stops. INA-102 confirmed this ordering matches its intent: the gathered status order puts waiting on others after working and before queued (GATHERED_SOURCES in src/panels/now/rows.ts). By priority lists that order within each level; By tag ranks by priority first and uses that order only to break ties. The By status view differs on purpose.",
+      "head": "b3093d2ecba950fb8da89eb6e0da9a38cfa84e66",
+      "note": "Fork-only repair of INA-102's contribution for upstream main bbaf6e999: one commit that carries the contribution's current head f603a1b77 (its 25 commits, which INA-102 had rebuilt on upstream 5f5489038 with the gathered groups and the split row tests) onto bbaf6e999. Upstream had changed four of the same places since, and the repair keeps both sides in each: the glossaries' waiting on others row beside upstream's new rows, the Tasks panel's imports, the web project's file list, and the docs site's Where a task stands section, whose translated pages record the merged English section's fingerprint. Like the earlier repair, it extends rows.test.ts's generated-board test to waiting-on-others rows in both gathered views, which the contribution's head does not do. INA-102's pull request and branch are untouched. The repair is valid on that exact base only; on any other base the build stops. INA-102 confirmed this ordering matches its intent: the gathered status order puts waiting on others after working and before queued (GATHERED_SOURCES in src/panels/now/rows.ts). By priority lists that order within each level; By tag ranks by priority first and uses that order only to break ties. The By status view differs on purpose.",
       "repair": {
         "upstreamSha": "bbaf6e9992e437c9dd5ecaf6d2a925ea076d8975",
         "from": "f603a1b7767b8c736ae354416545cf805a11771d",
