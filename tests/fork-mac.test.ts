@@ -158,10 +158,12 @@ describe("the fork's Mac build", () => {
     }
   });
 
-  it("pins the configured Mac build to release 1's source, a different head from the registered upstream one, with the same seven files", () => {
+  it("pins the Mac build to the approved candidate source, with its registered patch head and release-specific build head", () => {
     const pin = releaseBuildPin();
     const registered = loadRegister(join(__dirname, "../fork/mac-patch.json")).patches[0];
-    expect(pin.base).toBe("28f334d06de829b0328082d76a3b75a0115624a1");
+    expect(pin.base).toBe("ac8079fea85185db16aad579905aa4edc144ab39");
+    expect(pin.registeredHead).toBe("df3b035bbc65610f5e166a480bcde549ebabce2d");
+    expect(pin.head).toBe("3cd3beed7f5cbd0eb272cd41834e05365c2bc2b7");
     expect(pin.registeredHead).toBe(registered?.head);
     expect(pin.head).not.toBe(pin.registeredHead);
     expect(Object.keys(pin.files).sort()).toEqual([
@@ -179,10 +181,11 @@ describe("the fork's Mac build", () => {
     const ordinary = loadRegister(join(__dirname, "../fork/patch-register.json"));
     expect(ordinary.patches.map((p) => p.id)).not.toContain("fork-mac-developer-id-team");
     const mac = loadRegister(join(__dirname, "../fork/mac-patch.json")).patches[0];
+    expect(mac?.base).toBe("bbaf6e9992e437c9dd5ecaf6d2a925ea076d8975");
     expect(mac?.repair).toEqual({
-      upstreamSha: mac?.base,
-      from: mac?.base,
-      branch: "fleet/mac-fork-team-identity-on-0ed6210d",
+      upstreamSha: "bbaf6e9992e437c9dd5ecaf6d2a925ea076d8975",
+      from: "bbaf6e9992e437c9dd5ecaf6d2a925ea076d8975",
+      branch: "fleet/mac-fork-team-identity-on-bbaf6e99",
     });
   });
 
