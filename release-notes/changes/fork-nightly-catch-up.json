@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-nightly-catch-up",
+      "reason": "Fork-only tooling that checks each night whether upstream main moved and rebuilds and gates the fork candidate; it ships in no app build and changes nothing a person sees."
+    }
+  ]
+}
