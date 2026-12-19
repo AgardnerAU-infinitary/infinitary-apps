@@ -28,7 +28,7 @@
     }
   ],
   "releaseBuild": {
-    "note": "The Mac build's checkout: release 1's source plus the same files as the registered head, byte for byte (each blob equals the one at the registered head).",
+    "note": "The Mac build's checkout for the release being built: its source plus the same files as the registered head, byte for byte (each blob equals the one at the registered head). Each release replaces these values; git keeps the earlier ones, so an earlier release's source is no longer admitted.",
     "base": "28f334d06de829b0328082d76a3b75a0115624a1",
     "head": "8b5fa4c15bc6d5580ba8e2f267fccae12435b5b6",
     "registeredHead": "8f59234b5f31c5cfde5520853d39801215cc4b28",

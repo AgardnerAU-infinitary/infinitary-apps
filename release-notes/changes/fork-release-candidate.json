@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-release-candidate",
+      "reason": "Fork-only release tooling and its operator runbook change no app behaviour or interface."
+    }
+  ]
+}

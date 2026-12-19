@@ -74,7 +74,7 @@ A run prints its run id first.
 A run killed before its cleanup leaves its labelled resources behind; remove that run's with `podman rm -f $(podman ps -aq --filter label=inf4.owner=<run id>)` and `podman network rm inf4-net-<run id>`, never the label alone, which would take another rehearsal's.
 It runs on x64 only (`--chips x64` on `verify` and `probe`; an unknown chip is refused, so a gate never selects zero packages); arm64 packages are not built or installed there.
 
-The work folder holds: `approved.json` (the approved `source`/`upstream` pairs), `fork-default.txt` (the fork default branch tip), `clean/s1` and `clean/s2` (clean checkouts of the first and second release's source), `node/` (a Node install the guest uses), `src/r1` (a checkout with its dependencies installed, from which the guest runs the stand-in home), and `tls/`, `keys/`, `staged/` and `pkg/`, which the commands make.
+The work folder holds: `approved.json` (the approved `source`/`upstream` pairs), `fork-default.txt` (the fork default branch tip), `clean/s1` and `clean/s2` (clean checkouts of the rehearsal's first and second release's source) and, for a real release, `clean/<source sha>` (a clean checkout of that approved source), `node/` (a Node install the guest uses), `src/r1` (a checkout with its dependencies installed, from which the guest runs the stand-in home), and `tls/`, `keys/`, `staged/` and `pkg/`, which the commands make.
 The images are `localhost/inf4-ubuntu:1` and `localhost/inf4-fedora:1` (built from `scripts/fork/native/Containerfile.*`, which add systemd, `sudo` and a user `worker`) and `localhost/inf4-<distro>-ready:1` (made by `prepare`, below) and `localhost/inf4-build:1` (built from `scripts/fork/native/Containerfile.build`: the Node, Go and pnpm image the build runs in, with a package cache folder `cache/`).
 The commands run in this order:
 
@@ -138,7 +138,8 @@ The rehearsal does not close, and the fork rollout does not start, until all of 
 
 `scripts/fork/release.ts` builds one real release of an approved source for the fork's own origin.
 Its `build` and `evidence` are the native rehearsal's own `buildRelease` and `writeEvidence` with the release's version and origin, so one build path and one receipt check serve both.
-Before any path is made or container started it applies the rules staging itself applies (`assertStageRequest`: an alpha version, an https origin that is not the official one, a release id that is 1 or rises past the `--previous` last good record, an approved source on its pinned base, a clean checkout that descends from it) and accepts only an `s1` or `s2` checkout.
+Before any path is made or container started it applies the rules staging itself applies (`assertStageRequest`: an alpha version, an https origin that is not the official one, a release id that is 1 or rises past the `--previous` last good record, an approved source on its pinned base, a clean checkout that descends from it).
+A release names its source as `--pair <source>:<upstream>`, two full SHAs that must be one of the pairs in `approved.json`, and the checkout is `clean/<source>` in the work folder; no tree name stands for a release, so any approved candidate can be built.
 `buildRelease` also refuses a checkout whose history lives in another repository (an alternates file), because the build container reads history through one read-only object store: repack such a checkout with `git repack -a -d` and remove the alternates file first.
 
 The order is:
@@ -159,7 +160,7 @@ The run also holds the sandbox reading to a control: a probe process carrying th
 
 ## The fork's Mac release
 
-`scripts/fork/mac.ts build` makes the Mac universal archive `Infinitary-<version>-universal.zip` of release 1's source plus the fork-only Mac team patch, which `fork/mac-patch.json` registers.
+`scripts/fork/mac.ts build` makes the Mac universal archive `Infinitary-<version>-universal.zip` of the release's source plus the fork-only Mac team patch, which `fork/mac-patch.json` registers.
 That register is separate from `fork/patch-register.json`, so the patch's exact-base pin never blocks an ordinary candidate build, verify or recheck on newer upstream.
 The entry is a fork-only repair pinned to its exact upstream base and fetched from its fork branch; `retrievePatchRefs` reads it like any other register.
 The patch sets `packaging/release-identity.json` and `electron-builder.yml` to the certificate's own name, `ONE IDEA LATER PTY LTD (K4WRNRMX5C)`: Apple issued it in capitals and `scripts/verify-app.sh` compares the signer byte for byte.
@@ -194,7 +195,7 @@ The build runs every child with a scratch `HOME` inside its scratch folder, and 
 Before it reads any signing input the command checks that:
 
 - the kernel reports a virtual Mac (`kern.hv_vmm_present`) and the account's user keychain search list is empty, which guest provisioning arranges (the login keychain is never on it, and no keychain is read), because creating and deleting a keychain changes that list, which a scratch `HOME` does not move; a physical Mac or a guest with any keychain on the list is refused, except the one scratch keychain an interrupted run of this build left, which is reclaimed under the lease, and a scratch keychain still on the list after its deletion fails the build;
-- `--src` is a clean checkout at the pinned build head (`releaseBuild` in `fork/mac-patch.json`), descended from release 1's source, changing only the patch's pinned files, each byte for byte the registered patch's copy and present in it (the build refuses to start without it); the registered head is the upstream-based one a clean checkout retrieves, and the build head is the same pinned files on release 1's source;
+- `--src` is a clean checkout at a pinned build head: `releaseBuild` in `fork/mac-patch.json` holds this release's pin and each release replaces it, so an earlier release's source is refused; it descends from that release's source, changing only the patch's pinned files, each byte for byte the registered patch's copy and present in it (the build refuses to start without it); the registered head is the upstream-based one a clean checkout retrieves, and the build head is the same pinned files on the release's source;
 - `--origin` is the fork's origin and `--version` an alpha version.
 
 The build runs in a disposable copy of that checkout, where it writes the origin overlay (`packaging/release-source.json`, `downloadBase`), so the approved checkout is never changed and no provider override is used.
@@ -216,3 +217,50 @@ The update proof places the release ZIP at its fork URL and checks it is served 
 The three Mac scenarios (first install, worker and window, window update) run in a disposable Mac guest with a scratch install location and launchd domain, against the compiled fork origin with no provider bypass and a signer the guest does not already trust; the installed app must refuse an archive signed by a different signer.
 None of the three runs on AG MBP.
 Their externally visible effects are one Apple notarization submission and files under the fork origin's folder; each needs its own approval before a run.
+
+## A second fork release: the Go runbook
+
+The nightly catch-up (`docs/fork-candidate.md`) builds and checks a candidate and stops; it never signs, notarizes, pushes or publishes.
+A release of that candidate takes three clicks from the person: Go on the nightly card, the merge of the register pull request, and the Secrets approval that lets the Mac guest sign with the fork's Apple material.
+Nothing below asks for more, and nothing runs before its click.
+The order is:
+
+1. **Rerun on the tip** (after Go).
+   A Go builds the tip at Go time, not last night's candidate, because `handoff` refuses a candidate once upstream main has moved past its base.
+   Keep the card's `summary.json` first, then run the nightly runner again (`scripts/fork/nightly.ts run --state <folder>`): it retrieves, rebuilds each stale repair onto the tip, builds, verifies and gates every patch.
+   A carried patch's registered vitest files run on the candidate; `behaviour` is only for an adopted patch, because it refuses a patch the candidate still carries.
+   If upstream has not moved since the card, the rerun ends quiet and gates nothing: the card's candidate is still on the tip, and the kept summary tells whether the card showed it ready, which decides whether to hand that record off.
+   Otherwise stop if the new summary differs from the kept one: a patch that now conflicts, a repair that cannot be rebuilt, a new adoption or a failed gate.
+   Save the `record` field from `<state>/last.json` as `<state>/candidate.json` before handing it off.
+   The runner builds its record from the state folder's working `register.json`, not the committed register, so the gate uses that file.
+   For each id in the record's omitted list run `candidate.ts behaviour --patch <id> --out <run file>`, then `candidate.ts handoff --runs <run files>`, all with `--register <state>/register.json --record <state>/candidate.json --approved <source> --fork-default <fork default tip>`.
+   The approved pair is the record's `sourceSha` and `upstreamSha`, and every later step takes exactly that pair.
+2. **Push the source and the branches it needs.**
+   The nightly keeps each rebuilt repair and the rebuilt Mac patch in its checkout as `refs/fork/rebuilt/<patch>/<tip>`.
+   Push the approved source as `fleet/release-<n>-source`, each rebuilt repair as `fleet-repair/<patch>-on-<upstream sha8>`, and the rebuilt Mac patch (registered head, on upstream) as `fleet/mac-fork-team-identity-on-<upstream sha8>`, none of them a default branch.
+   Make the Mac build head, which no nightly step makes: on a branch from the source, `git checkout <registered head> -- <file>` for each file the Mac patch changes (`git diff --name-only <patch base> <registered head>`), commit, and check that each file's blob equals `git rev-parse <registered head>:<file>`.
+   Push it as `fleet/release-<n>-mac-build`, a different branch from the registered head's.
+   Fetch the source into a clean checkout with `retrieve-source --ref refs/heads/fleet/release-<n>-source --approved <source>`; its head must equal the source.
+3. **Register, by pull request.**
+   One pull request against `fleet/integration` updates `fork/patch-register.json` to the rebuilt repairs, and `fork/mac-patch.json`: the Mac patch's `base`, `head` and `repair`, and `releaseBuild`'s values for this release (the source as `base`, the build head, the registered head and the file blobs).
+   `releaseBuild` holds one release's pin and each release replaces it, so release 1's source is no longer admitted; the pull request also updates the release 1 values that `tests/fork-mac.test.ts` types.
+   Each rebuilt repair's `repair.branch` in the register changes to the branch pushed in step 2, because the nightly's working register keeps the old branch name and a clean checkout could not fetch the new head.
+   Merge it before the Mac build, because the build reads the pin from the tool checkout.
+4. **Linux build and stage, on llm-box** (rootless podman).
+   Put the approved pair in the work folder's `approved.json`, beside the earlier release's pair, which `verify` checks the last good record against, and make a clean checkout at `clean/<source>`.
+   Run `node scripts/fork/release.ts build|evidence|stage --work <work> --pair <source>:<upstream> --version <v> --origin <fork origin> --release-id <n>`, each with `--previous <last good record>` after the first release, because every command applies the staging rules.
+   `evidence` prints the build-result digest, which the caller keeps; `stage` also takes `--keys <kept folder> --out <folder> --evidence-sha256 <digest>`.
+   `keygen` makes the publisher key once and only for a real release; a check with a disposable key uses a folder of its own that nothing publishes.
+   Run `verify --chips x64` against the key's fingerprint with `--previous` (and `--previous-tree` when the earlier source is not in the new checkout's history) before anything is published.
+   Run `scripts/check-linux-package.sh` in the Fedora container on the staged x64 packages; the native rehearsal's real-origin run is fixed to its own versions and does not install a later release.
+5. **Mac build, in a fresh disposable guest on ag-mini-m6.**
+   No Tart base image is kept there today, so the first Go makes it: a macOS guest with Node, git, pnpm and Go and an empty user keychain search list, kept as the base image; the image holds no guest token.
+   Each Go clones that image to a new guest, writes a fresh random token into that clone's `.fork-mac-guest` before the Secrets request names it (so the token identifies that one guest), checks out the tool branch and `--src` at the pinned build head with the registered head fetched into it, runs `mac.ts preflight` without credentials, then injects the five values through `infinitary-secrets-axi inject` and `mac-guest.ts` as "The fork's Mac release" describes.
+   That injection is the Secrets approval; notarization is one Apple submission under it, and the guest is deleted afterwards.
+6. **Publish, on the NUC.**
+   Copy the staged Linux release, the Mac archive and its `.sha256` file, but not `feeds/alpha-mac.yml`, to the fork origin's folder.
+   Read every file back from the origin: status 200 for each, 404 for a name that is not there, and matching digests.
+   The Linux digests come from the staged record, which holds only the x64 packages; the Mac archive's digest is the line in its own `.sha256` file.
+   Only after that read-back passes, copy `feeds/alpha-mac.yml` and read it back too; a failed read-back stops the release and the feed does not advance.
+
+The Apple Developer Program membership of the fork's team must be current for step 5: after it lapses, notarization fails.

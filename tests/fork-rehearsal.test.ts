@@ -30,6 +30,7 @@ import {
   type ReleaseRecord,
   readKeyFile,
   readRecord,
+  releasePair,
   runUpdater,
   type SignedRecord,
   type StageInput,
@@ -1091,5 +1092,33 @@ describe("a release record the fork rejects", () => {
     expect(codes(check(resign({ ...signed.record, version: "0.9.0" })))).toContain(
       "version-not-alpha",
     );
+  });
+});
+
+// INF-42's plan, part 3: the real release names its source by the approved pair, never by a tree name.
+describe("a real release names its approved pair", () => {
+  const a = "a".repeat(40);
+  const b = "b".repeat(40);
+  const c = "c".repeat(40);
+  const approved: ApprovedPair[] = [
+    { source: a, upstream: b },
+    { source: c, upstream: b },
+  ];
+  it("finds the clean checkout of exactly that source", () => {
+    expect(releasePair("/work", `${c}:${b}`, approved)).toEqual({
+      tree: `/work/clean/${c}`,
+      pair: { source: c, upstream: b },
+    });
+  });
+  it("refuses a tree name, a short sha, a pair that is not approved and a source on another base", () => {
+    for (const text of [
+      "s1",
+      `${a}`,
+      `${a.slice(1)}:${b}`,
+      `${a}:${c}`,
+      `${b}:${b}`,
+      `${a}:${b}:${c}`,
+    ])
+      expect(() => releasePair("/work", text, approved)).toThrow(/--pair is|not an approved/);
   });
 });
