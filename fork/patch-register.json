@@ -36,13 +36,13 @@
           "src/panels/now/rows.test.ts"
         ]
       },
-      "base": "0ed6210d7c1212c3fd4e55a6ff9d82990414d284",
-      "head": "ea3cff72dfbdb0bf9c08fe92b4333767b1b546e7",
-      "note": "Fork-only repair of INA-102's contribution for upstream main 0ed6210d7: one commit that carries the waiting-on-others group onto upstream's gathered groups (tags and priority), splits rows.test.ts to stay under the size line, and extends the generated-board test to waiting-on-others rows in both gathered views. It is the earlier repair for e217a3e23 replayed unchanged onto 0ed6210d7, which it applies on without a conflict. INA-102's pull request and branch are untouched. The repair is valid on that exact base only; on any other base the build stops. INA-102 confirmed this ordering matches its intent: the gathered status order puts waiting on others after working and before queued (GATHERED_SOURCES in src/panels/now/rows.ts). By priority lists that order within each level; By tag ranks by priority first and uses that order only to break ties. The By status view differs on purpose.",
+      "base": "bbaf6e9992e437c9dd5ecaf6d2a925ea076d8975",
+      "head": "5eeca50bc50ed54339c54d8db74cb13a44a66d95",
+      "note": "Fork-only repair of INA-102's contribution for upstream main bbaf6e999: one commit that carries the contribution's current head f603a1b77 (its 25 commits, which INA-102 had rebuilt on upstream 5f5489038 with the gathered groups and the split row tests) onto bbaf6e999. Upstream had changed four of the same places since, and the repair keeps both sides in each: the glossaries' waiting on others row beside upstream's new rows, the Tasks panel's imports, the web project's file list, and the docs site's Where a task stands section, whose translated pages record the merged English section's fingerprint. INA-102's pull request and branch are untouched. The repair is valid on that exact base only; on any other base the build stops. INA-102 confirmed this ordering matches its intent: the gathered status order puts waiting on others after working and before queued (GATHERED_SOURCES in src/panels/now/rows.ts). By priority lists that order within each level; By tag ranks by priority first and uses that order only to break ties. The By status view differs on purpose.",
       "repair": {
-        "upstreamSha": "0ed6210d7c1212c3fd4e55a6ff9d82990414d284",
-        "from": "d75872894e4787b50eaa387d077a30ac00b104f3",
-        "branch": "fleet-repair/pr-477-on-0ed6210d"
+        "upstreamSha": "bbaf6e9992e437c9dd5ecaf6d2a925ea076d8975",
+        "from": "f603a1b7767b8c736ae354416545cf805a11771d",
+        "branch": "fleet-repair/pr-477-on-bbaf6e99"
       }
     },
     {
