@@ -7,6 +7,7 @@ import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { checkSnapshotSummary, checksStillRunning } from "@shared/checkSnapshot";
 import { afterEach, describe, expect, it } from "vitest";
+import { CONTRIBUTION_DIFF } from "../../../../../tests/helpers/contributionDiff";
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../../../tests/helpers/taskDelivery";
 import { createChangeDelivery } from "../../../orchestrator/changeDelivery";
@@ -37,6 +38,7 @@ type Scenario = {
   protects?: string[];
   /** `GET /actions/jobs/<id>` by the job's id; one left out answers 404. */
   jobs?: Record<number, unknown>;
+  contribution?: boolean;
 };
 
 const lintPassed = {
@@ -109,9 +111,11 @@ afterEach(async () => {
 });
 
 async function github(scenario: Scenario) {
+  const reads: string[] = [];
   const server = createServer(async (req, res) => {
     for await (const _ of req);
     const path = new URL(req.url ?? "/", "http://github").pathname;
+    if (req.method === "GET") reads.push(path);
     const json = (value: unknown, status = 200) => {
       res.writeHead(status, { "Content-Type": "application/json" });
       res.end(JSON.stringify(value));
@@ -127,7 +131,10 @@ async function github(scenario: Scenario) {
       node_id: "PR_meter",
       user: { login: "octo" },
       head: { ref: BRANCH, sha: HEAD, repo: { id: 1, full_name: "octo/meter" } },
-      base: { ref: "main" },
+      base: { ref: "main", sha: CONTRIBUTION_DIFF.target },
+      additions: CONTRIBUTION_DIFF.added,
+      deletions: CONTRIBUTION_DIFF.deleted,
+      changed_files: CONTRIBUTION_DIFF.files,
       mergeable: true,
       mergeable_state: scenario.mergeableState,
       updated_at: "2026-12-18T20:03:00Z",
@@ -164,7 +171,7 @@ async function github(scenario: Scenario) {
         data: {
           repository: {
             pullRequest: {
-              reviewDecision: null,
+              reviewDecision: scenario.contribution ? "REVIEW_REQUIRED" : null,
               reviewRequests: { nodes: [] },
               latestOpinionatedReviews: { nodes: [] },
             },
@@ -212,10 +219,27 @@ async function github(scenario: Scenario) {
   seedDelivery(tasks, "t1", {
     prNumber: NUMBER,
     prUrl: `https://github.com/octo/meter/pull/${NUMBER}`,
+    ...(scenario.contribution
+      ? {
+          contribution: {
+            destination: "upstream" as const,
+            upstream: {
+              id: 1,
+              fullName: "octo/meter",
+              origin: "https://github.com/octo/meter.git",
+            },
+            fork: {
+              id: 2,
+              fullName: "author/meter",
+              origin: "https://github.com/author/meter.git",
+            },
+          },
+        }
+      : {}),
   });
   const repos = new RepoRegistry(db, join(dir, "fleet"));
   const delivery = createChangeDelivery({ tasks, repos, forgeFor: () => forge, now: () => now });
-  return { forge, delivery, tasks, repos };
+  return { forge, delivery, tasks, repos, reads };
 }
 
 describe("checks GitHub holds a pull request for without a check run or status (#1939)", () => {
@@ -357,6 +381,39 @@ describe("checks GitHub holds a pull request for without a check run or status (
       ["CodeQL", "failure"],
     ]);
   });
+
+  // INF-208: GitHub's scan rule and the contribution must not fetch the same numbered request twice.
+  it.each(["run", "readWatched"] as const)(
+    "shares the numbered pull between a scan rule and a contribution in %s",
+    async (method) => {
+      const { delivery, tasks, reads } = await github({
+        mergeableState: "blocked",
+        checkRuns: [lintPassed],
+        statuses: [],
+        workflowRuns: [],
+        branchRules: codeScanning,
+        contribution: true,
+      });
+      await delivery.checks[method]("t1");
+      expect(reads.filter((path) => path === `${PROJECT}/pulls/${NUMBER}`)).toEqual([
+        `${PROJECT}/pulls/${NUMBER}`,
+      ]);
+      expect(reads.filter((path) => path === `${PROJECT}/rules/branches/main`)).toEqual([
+        `${PROJECT}/rules/branches/main`,
+      ]);
+      const saved = tasks.get("t1")?.delivery;
+      expect(saved?.checks?.items).toContainEqual(
+        expect.objectContaining({ name: "CodeQL", expected: true, manual: true }),
+      );
+      expect(saved?.upstreamLines).toMatchObject({
+        ...CONTRIBUTION_DIFF,
+        head: HEAD,
+        number: NUMBER,
+        baseBranch: "main",
+      });
+      expect(saved?.pullReview).toMatchObject({ number: NUMBER, head: HEAD, state: "required" });
+    },
+  );
 
   it("names the required check in check_change with what holds it", async () => {
     const { delivery } = await github({

@@ -142,6 +142,13 @@ export function hostChecks<T extends { items: ForgeCheck[] }>(reading: T): T {
 
 class SupersededCheckError extends Error {}
 
+function numberedPullFor(forge: Forge, { number }: ForgeChange) {
+  const read = forge.pull?.bind(forge);
+  if (number === undefined || !read) return undefined;
+  let pending: Promise<ForgePull> | undefined;
+  return () => (pending ??= read(number));
+}
+
 export class ChangeChecks {
   private readonly options: ChangeDeliveryOptions;
   /**
@@ -291,11 +298,14 @@ export class ChangeChecks {
       }
       change = await this.readiness.readyPrerequisite(taskId, forge, change);
       const batched = this.batchOf(record, branch);
+      const readPull = numberedPullFor(forge, change);
+      const contribution = contributesUpstream(record.delivery?.contribution);
+      const sharedPull = contribution ? readPull : undefined;
       const read = hostChecks(
         await inTurn(
           round && asked
-            ? this.roundChecks(round, asked, record.delivery?.ciWatch, forge, change)
-            : forge.checks(change),
+            ? this.roundChecks(round, asked, record.delivery?.ciWatch, forge, change, sharedPull)
+            : forge.checks(change, undefined, sharedPull),
         ),
       );
       const checks = batched
@@ -303,12 +313,7 @@ export class ChangeChecks {
         : read;
       const main = await inTurn(this.mainEvidence(record, forge, change, checks));
       this.assertCheckTarget(record, change);
-      const contributionPull =
-        contributesUpstream(record.delivery?.contribution) &&
-        change.number !== undefined &&
-        forge.pull
-          ? await inTurn(forge.pull(change.number))
-          : undefined;
+      const contributionPull = contribution && readPull ? await inTurn(readPull()) : undefined;
       const words = changeWords(forge, change);
       // Finished checks are when the merge card goes up: the review that may
       // still hold the merge is read with them (docs/forge.md, "A review the
@@ -340,13 +345,12 @@ export class ChangeChecks {
       // all finished but for a run not created yet reads it as finished checks do.
       const reviewed =
         !checks.problem &&
-        change.number !== undefined &&
-        forge.pull &&
+        readPull &&
         (readDraft ||
           (refresh && noneStarted(checks)) ||
           waitsOnlyForRuns(checks.items) ||
           !this.checksPending(record, { change, forge, ...project }, checks))
-          ? (contributionPull ?? (await inTurn(forge.pull(change.number).catch(() => undefined))))
+          ? await inTurn(readPull().catch(() => undefined))
           : undefined;
       this.assertCheckTarget(record, change);
       const conflict = conflictsAt(reviewed, change.headSha);
@@ -460,11 +464,12 @@ export class ChangeChecks {
     watch: CiWatch | undefined,
     forge: Forge,
     change: ForgeChange,
+    readPull?: () => Promise<ForgePull>,
   ): Promise<ForgeChecks> {
     const now = this.context.now();
     const answered = await asked.read;
     if (answered && watch?.head === change.headSha && asked.version === change.headSha) {
-      const checks = await round.through(forge, now, () => answered(change));
+      const checks = await round.through(forge, now, () => answered(change, readPull));
       const items = checks && hostChecks(checks).items;
       if (
         checks &&
@@ -484,7 +489,7 @@ export class ChangeChecks {
       )
         return checks;
     }
-    return round.through(forge, now, () => forge.checks(change));
+    return round.through(forge, now, () => forge.checks(change, undefined, readPull));
   }
 
   /**
@@ -847,15 +852,15 @@ export class ChangeChecks {
       const batched = this.batchOf(record, branch);
       // i18n-exempt: a step name served to the crewmate and the first mate
       noteStep("reading the change's checks");
-      const read = hostChecks(await forge.checks(change));
+      const readPull = numberedPullFor(forge, change);
+      const read = hostChecks(await forge.checks(change, undefined, readPull));
       const checks = batched ? this.withBatchCheck(taskId, batched, change.headSha, read) : read;
       // i18n-exempt: a step name served to the crewmate and the first mate
       noteStep("reading the default branch's run of each failed check");
       const main = await this.mainEvidence(record, forge, change, checks);
       // i18n-exempt: a step name served to the crewmate and the first mate
       noteStep("reading the pull request");
-      const mergeability =
-        change.number !== undefined && forge.pull ? await forge.pull(change.number) : undefined;
+      const mergeability = await readPull?.();
       this.assertCheckTarget(record, change);
       if (mergeability) {
         this.observeContribution(record, forge, mergeability, change);
