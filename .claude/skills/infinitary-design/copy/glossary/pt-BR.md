@@ -255,7 +255,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | user (another user account on this computer) | usuário | "as {user}" is "como {user}", as in "Rodando como outro usuário". |
 | version (replaces SHA, hash) | versão | Feminine, and a bare {version} takes the article: "a {version}", "uma versão mais nova". |
 | vote (on a shared card's options) | voto, votar | Voting is "a votação". |
-| waiting on others (sub-line under Working) | aguardando outras pessoas | |
+| waiting on others (Tasks group below Queued) | aguardando outras pessoas | |
 | web search (Settings > Intelligence list) | pesquisa na web | Exa Free keeps its own name. |
 | where the project lives | onde o projeto fica | "o host do projeto" where the English says the project's host. |
 | window wash | véu da janela | The theme color laid over the blurred background. |

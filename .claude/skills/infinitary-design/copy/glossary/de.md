@@ -263,7 +263,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | user (another user account on this computer) | Benutzer | "as {user}" is "als {user}"; "Läuft als {user}" for running as that user. |
 | version (replaces SHA, hash) | Version | |
 | vote (on a shared card's options) | Stimme, abstimmen | Voting is "die Abstimmung". |
-| waiting on others (sub-line under Working) | wartet auf andere | |
+| waiting on others (Tasks group below Queued) | wartet auf andere | |
 | Waiting on you (board lane) | Wartet auf dich | |
 | web search (Settings > Intelligence list) | Websuche | Exa Free keeps its own name. |
 | where the project lives | wo das Projekt liegt | "dort, wo das Projekt liegt". |

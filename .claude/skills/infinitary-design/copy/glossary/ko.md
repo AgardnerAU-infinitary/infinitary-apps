@@ -261,7 +261,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | user (another user account on this computer) | 사용자 | "as {user}" is "{user}(으)로", as in "다른 사용자로 실행" |
 | version | 버전 | Replaces SHA and hash |
 | vote (on a shared card's options) | 투표, 표 | A count takes 표 with no space: "{count}표". |
-| waiting on others (sub-line under Working) | 다른 사람을 기다림 | |
+| waiting on others (Tasks group below Queued) | 다른 사람을 기다림 | |
 | Waiting on you (board lane) | 선장님을 기다림 | |
 | web search (Settings > Intelligence list) | 웹 검색 | Exa Free keeps its own name. |
 | where the project lives | 프로젝트가 있는 곳 | "the project's host" is 프로젝트 호스트 |
