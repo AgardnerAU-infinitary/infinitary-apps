@@ -18,7 +18,7 @@ import { dirname, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { buildFseventsdRestartHelper } from "../scripts/build-load-supervisor.ts";
 import { ARCHES, manifestEntry } from "../scripts/ensure-bundled-git.ts";
-import { SIGNING_TEAMS } from "../scripts/release-signing-team.ts";
+import { LOCAL_SIGNING_TEAMS, SIGNING_TEAMS } from "../scripts/release-signing-team.ts";
 import { speechModelPath } from "../src/core/call/speechDetector";
 import { hostEnv } from "../src/core/hostEnv";
 import { BUNDLE_ID, HOMEPAGE, renderCask } from "../src/core/update/tapPublication";
@@ -391,7 +391,7 @@ describe("electron-builder configuration", () => {
     };
     expect(mac.identity).toBe(`${release.signer} (${release.teamId})`);
     expect(`Developer ID Application: ${mac.identity}`).toBe(
-      SIGNING_TEAMS[release.teamId]?.identity,
+      (SIGNING_TEAMS[release.teamId] ?? LOCAL_SIGNING_TEAMS[release.teamId])?.identity,
     );
     expect(mac.entitlements).toBe("packaging/entitlements.plist");
   });

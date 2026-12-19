@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { SIGNING_TEAMS } from "../scripts/release-signing-team.ts";
+import { LOCAL_SIGNING_TEAMS, SIGNING_TEAMS } from "../scripts/release-signing-team.ts";
 import { presentationCommitMessage } from "../src/core/forge";
 import {
   buildDownloadUrl,
@@ -348,11 +348,13 @@ describe("resolving a release", () => {
   // commit, so each release signs with its source's team and is refused while
   // its channel's current release would refuse that team.
   it("signs each release with its source's team, once the channel's current release accepts it", () => {
-    const company = JSON.parse(read("packaging/release-identity.json")) as {
-      teamId: string;
-      signer: string;
-      acceptedTeamIds: string[];
-      bundleId: string;
+    // The hosted release's teams, written out: the checked-in identity file may name a team that signs only by hand.
+    const company = {
+      teamId: "Y44V95NP6K",
+      signer: "Infinitary Labs, Inc.",
+      acceptedTeamIds: ["9T2J7MNUP9", "Y44V95NP6K"],
+      bundleId: (JSON.parse(read("packaging/release-identity.json")) as { bundleId: string })
+        .bundleId,
     };
     const earlier = company.acceptedTeamIds.find((team) => team !== company.teamId) ?? "";
     const personalOnly = JSON.stringify({ teamId: earlier, bundleId: company.bundleId });
@@ -375,10 +377,7 @@ describe("resolving a release", () => {
     };
     commit("feat: an earlier alpha", personalOnly, "v0.8.7-alpha.31");
     const stable = commit("chore: the stable's alpha", personalOnly, "v0.8.7");
-    const switched = commit(
-      "feat: sign with the company team",
-      read("packaging/release-identity.json"),
-    );
+    const switched = commit("feat: sign with the company team", JSON.stringify(company));
     // The step runs the workflow's own scripts beside the release clone.
     symlinkSync(join(root, "scripts"), join(clone, "scripts"));
     writeFileSync(join(clone, ".git/info/exclude"), "scripts\n");
@@ -446,6 +445,21 @@ describe("resolving a release", () => {
     // Once the bridge is the current stable, the company's next stable signs.
     git(clone, "tag", "v0.8.8", bridged);
     expect(sign(switched, "stable", "0.8.9").output).toBe(signedBy(company.teamId));
+
+    // A team that signs only by hand has no hosted material: the release refuses it, whatever the channel accepts.
+    const [local] = Object.keys(LOCAL_SIGNING_TEAMS);
+    const byHand = commit(
+      "feat: sign by hand",
+      JSON.stringify({
+        teamId: local,
+        acceptedTeamIds: [local, company.teamId],
+        bundleId: company.bundleId,
+      }),
+    );
+    const refused = sign(byHand, "alpha", "0.8.9-alpha.1");
+    expect(refused.status).toBe(1);
+    expect(refused.stderr).toContain("signs only by hand");
+    expect(refused.output).toBe("");
   });
 
   function resolve(clone: string, env: Record<string, string>) {
