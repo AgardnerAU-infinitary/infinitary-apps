@@ -1,9 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { SIGNED_BUILD_STEP } from "../scripts/installer-reuse";
-import { SIGNING_TEAMS } from "../scripts/release-signing-team.ts";
+import { LOCAL_SIGNING_TEAMS, SIGNING_TEAMS } from "../scripts/release-signing-team.ts";
 import { releaseSource } from "../src/core/update/releaseSource";
 import {
   loadYamlFile,
@@ -572,7 +573,7 @@ it("signs the installer test copies with its own environment's credentials", () 
       build: {
         environment?: string;
         env: Record<string, string>;
-        steps: { env?: Record<string, string> }[];
+        steps: { env?: Record<string, string>; name?: string; run?: string }[];
       };
     };
   };
@@ -583,11 +584,22 @@ it("signs the installer test copies with its own environment's credentials", () 
       [...value.matchAll(/secrets\.(\w+)/g)].map((m) => m[1]),
     ),
   );
-  const team =
-    SIGNING_TEAMS[
-      (JSON.parse(readFileSync("packaging/release-identity.json", "utf8")) as { teamId: string })
-        .teamId
-    ];
+  // The hosted installer test signs with the official team's material, never with a team that signs only by hand.
+  const fileTeam = (
+    JSON.parse(readFileSync("packaging/release-identity.json", "utf8")) as { teamId: string }
+  ).teamId;
+  expect(fileTeam in LOCAL_SIGNING_TEAMS && fileTeam in SIGNING_TEAMS).toBe(false);
+  const team = SIGNING_TEAMS.Y44V95NP6K;
+  // The refusal of a hand-signed source runs before any step restores the signing material.
+  const steps = installer.jobs.build.steps;
+  const refusal = steps.findIndex((step) =>
+    step.name?.startsWith("Refuse a source whose team has no hosted signing material"),
+  );
+  const restore = steps.findIndex(
+    (step) => step.run === "node scripts/installer-signing.mjs restore",
+  );
+  expect(refusal).toBeGreaterThan(-1);
+  expect(refusal).toBeLessThan(restore);
   expect(read).toContain(`${team?.secrets}MAC_DEVELOPER_ID_CERT_P12`);
   expect(installer.jobs.build.env.SIGN_IDENTITY).toBe(team?.identity);
   for (const caller of ["release.yml", "verify.yml"]) {
@@ -598,5 +610,34 @@ it("signs the installer test copies with its own environment's credentials", () 
       (job) => job.uses === "./.github/workflows/mac-installer.yml",
     ))
       expect(job.secrets).toBe("inherit");
+  }
+});
+
+it("stops the hosted installer's source check for a team that signs only by hand and passes every hosted team, older sources included", () => {
+  const installer = loadYamlFile(".github/workflows/mac-installer.yml") as {
+    jobs: { build: { steps: { name?: string; run?: string }[] } };
+  };
+  const step = installer.jobs.build.steps.find((s) =>
+    s.name?.startsWith("Refuse a source whose team has no hosted signing material"),
+  );
+  const dir = mkdtempSync(join(tmpdir(), "installer-team-"));
+  try {
+    mkdirSync(join(dir, "packaging"));
+    // The step is the workflow's own text, run in the source's folder with no script of that source.
+    const check = (identity: object) => {
+      writeFileSync(join(dir, "packaging/release-identity.json"), JSON.stringify(identity));
+      return spawnSync("bash", ["-c", step?.run ?? "exit 99"], { cwd: dir, encoding: "utf8" });
+    };
+    const [local] = Object.keys(LOCAL_SIGNING_TEAMS);
+    const refused = check({ teamId: local });
+    expect(refused.status).toBe(1);
+    expect(refused.stderr).toContain("signs only by hand");
+    for (const team of Object.keys(SIGNING_TEAMS)) expect(check({ teamId: team }).status).toBe(0);
+    // An older official source names one team and no accepted list.
+    expect(check({ teamId: "Y44V95NP6K", bundleId: "com.getinfinitary.infinitary" }).status).toBe(
+      0,
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });

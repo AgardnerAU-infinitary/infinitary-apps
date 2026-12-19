@@ -24,6 +24,15 @@ export const SIGNING_TEAMS: Readonly<Record<string, { identity: string; secrets:
   },
 };
 
+/**
+ * Teams that sign only by hand, from a scratch keychain (the fork's scripts/fork/mac.ts). They keep no hosted release
+ * secrets, so signingTeam refuses them and no workflow can resolve official credentials for them. The identity is the
+ * certificate's own name, which Apple issued in capitals and verify-app.sh compares exactly.
+ */
+export const LOCAL_SIGNING_TEAMS: Readonly<Record<string, { identity: string }>> = {
+  K4WRNRMX5C: { identity: "Developer ID Application: ONE IDEA LATER PTY LTD (K4WRNRMX5C)" },
+};
+
 export type ReleaseIdentity = { teamId: string; acceptedTeamIds?: string[] };
 
 /** The teams an installed copy of a release takes updates from (src/shared/releaseRequirement.ts). */
@@ -61,6 +70,7 @@ export function signingTeam(
 ): SigningTeam {
   const team = source.teamId;
   const known = SIGNING_TEAMS[team];
+  refuseLocalTeam(source);
   if (!known) {
     throw new Error(`The source is signed by team ${team}, and the workflow keeps no signing material for it.`);
   }
@@ -72,6 +82,12 @@ export function signingTeam(
     );
   }
   return { team, ...known };
+}
+
+/** Refuses a source whose team signs only by hand, so no job restores hosted signing material for it. */
+export function refuseLocalTeam(identity: ReleaseIdentity): void {
+  if (identity.teamId in LOCAL_SIGNING_TEAMS)
+    throw new Error(`Team ${identity.teamId} signs only by hand on a Mac, and the hosted release keeps no signing material for it.`);
 }
 
 function identityAt(ref: string): ReleaseIdentity {
