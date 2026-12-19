@@ -162,8 +162,8 @@ describe("the fork's Mac build", () => {
     const pin = releaseBuildPin();
     const registered = loadRegister(join(__dirname, "../fork/mac-patch.json")).patches[0];
     expect(pin.base).toBe("ac8079fea85185db16aad579905aa4edc144ab39");
-    expect(pin.registeredHead).toBe("df3b035bbc65610f5e166a480bcde549ebabce2d");
-    expect(pin.head).toBe("3cd3beed7f5cbd0eb272cd41834e05365c2bc2b7");
+    expect(pin.registeredHead).toBe("f209596112b3208bdc26e0e30667aaf71597876d");
+    expect(pin.head).toBe("cad8d86526f541fe72f47382b1bb6a47ca209a4b");
     expect(pin.registeredHead).toBe(registered?.head);
     expect(pin.head).not.toBe(pin.registeredHead);
     expect(Object.keys(pin.files).sort()).toEqual([
@@ -172,6 +172,7 @@ describe("the fork's Mac build", () => {
       "packaging/release-identity.json",
       "scripts/release-signing-team.ts",
       "tests/release-contract.test.ts",
+      "tests/release-workflows-handoff.test.ts",
       "tests/release-workflows-installers.test.ts",
       "tests/release-workflows-resolve.test.ts",
     ]);

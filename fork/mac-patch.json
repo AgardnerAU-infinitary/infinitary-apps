@@ -18,7 +18,7 @@
         ]
       },
       "base": "bbaf6e9992e437c9dd5ecaf6d2a925ea076d8975",
-      "head": "df3b035bbc65610f5e166a480bcde549ebabce2d",
+      "head": "f209596112b3208bdc26e0e30667aaf71597876d",
       "note": "Fork-only: sets packaging/release-identity.json and electron-builder.yml's mac.identity to the issued certificate name ONE IDEA LATER PTY LTD (team K4WRNRMX5C), accepts only that team in acceptedTeamIds, and keeps the team out of hosted release signing (LOCAL_SIGNING_TEAMS), in the release resolver and in the hosted installer job, whose inline step runs before it restores credentials. Never offered upstream. Valid on this exact base only: a build on any other base stops as repair-stale.",
       "repair": {
         "upstreamSha": "bbaf6e9992e437c9dd5ecaf6d2a925ea076d8975",
@@ -30,14 +30,15 @@
   "releaseBuild": {
     "note": "The Mac build's checkout for the release being built: its source plus the same files as the registered head, byte for byte (each blob equals the one at the registered head). Each release replaces these values; git keeps the earlier ones, so an earlier release's source is no longer admitted.",
     "base": "ac8079fea85185db16aad579905aa4edc144ab39",
-    "head": "3cd3beed7f5cbd0eb272cd41834e05365c2bc2b7",
-    "registeredHead": "df3b035bbc65610f5e166a480bcde549ebabce2d",
+    "head": "cad8d86526f541fe72f47382b1bb6a47ca209a4b",
+    "registeredHead": "f209596112b3208bdc26e0e30667aaf71597876d",
     "files": {
       ".github/workflows/mac-installer.yml": "df84d39fa35e9f5505d40147edfc646e60241086",
       "electron-builder.yml": "477e2af73df89f64dd76786e529afeca76e371b3",
       "packaging/release-identity.json": "232482578a775475d12c319c7632168b0c246499",
       "scripts/release-signing-team.ts": "c5ffdb6b9e5441f0878eda32ac8a6d252d651b27",
       "tests/release-contract.test.ts": "f646a270c5f50343f7f444e7897266adaaa330b2",
+      "tests/release-workflows-handoff.test.ts": "768f07cf6c3ee5584cff55e03ef1c1e06a3b7281",
       "tests/release-workflows-installers.test.ts": "ee545ae6778c2fa449c71788dc4d0da4127bf748",
       "tests/release-workflows-resolve.test.ts": "c2e4c2e44cf2eab4e389d61b79fd47da64eda352"
     }
