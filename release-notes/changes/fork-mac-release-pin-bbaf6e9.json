@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-mac-release-pin-bbaf6e9",
+      "reason": "This change updates a release-build pin and its tests; it does not change anything a person uses."
+    }
+  ]
+}
