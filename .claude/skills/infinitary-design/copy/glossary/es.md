@@ -257,7 +257,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | user (another user account on this computer) | usuario | "as {user}" is "como {user}"; "Se ejecuta como {user}" for running as that user. |
 | version (replaces SHA, hash) | versión | Feminine: "la versión {version}", "una versión más nueva". |
 | vote (on a shared card's options) | voto, votar | Voting is "la votación". |
-| waiting on others (sub-line under Working) | esperando a otros | |
+| waiting on others (Tasks group below Queued) | esperando a otros | |
 | web search (Settings > Intelligence list) | búsqueda web | Exa Free keeps its own name. |
 | where the project lives | donde se aloja el proyecto | |
 | window wash | velo de la ventana | The theme color laid over the blurred background. |

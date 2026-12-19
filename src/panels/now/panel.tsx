@@ -19,6 +19,7 @@ import {
   useState,
 } from "react";
 import { Group, NONE, type StartPress } from "./group";
+import { useHeaderFocus } from "./headerFocus";
 import { tasksPlaceOf, tasksPlaceValue } from "./kept";
 import * as m from "./messages.generated";
 import { nowNavItems, nowNavMove, rovingKey, rowNavKey } from "./nav";
@@ -237,6 +238,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   // The row focus rests on, and whether it shows the ring. A row React
   // removes while it has focus hears no blur, so this still names it once
   // its task's row is drawn again in another group.
+  const headerFocus = useHeaderFocus();
   const focused = useRef<{ row: HTMLElement; task: PanelTaskRow; ring: boolean } | null>(null);
   // Set while focus follows a row that left: its summary was closed, so the
   // row focus lands on keeps it closed.
@@ -781,6 +783,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   useLayoutEffect(() => {
     const was = focused.current;
     const active = document.activeElement;
+    if (headerFocus.gone(active) && document.hasFocus()) focusStop(stop);
     if (was && !was.row.isConnected && (!active || active === document.body)) {
       focused.current = null;
       if (document.hasFocus()) {
@@ -1092,6 +1095,8 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
           data-now-edges={edges.length > 0 ? "" : undefined}
           ref={groupsRef}
           onKeyDown={onListKey}
+          onFocus={headerFocus.onFocus}
+          onBlur={headerFocus.onBlur}
           style={edges.length > 0 ? { paddingInlineStart: DEPENDENCY_VISUAL.gutterPx } : undefined}
         >
           {edges.length > 0 && (

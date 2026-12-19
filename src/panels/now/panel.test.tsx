@@ -47,7 +47,7 @@ function board(): PanelTaskBoard {
 }
 
 function group(
-  name: "backlog" | "landed" | "earlier",
+  name: "backlog" | "landed" | "earlier" | "others",
   open: boolean,
   row = task(),
   litTaskId: string | null = null,
@@ -247,5 +247,20 @@ describe("a priority group's heading", () => {
     expect(html).toContain('data-now-count="priority:normal">2<');
     expect(html).toContain('data-now-row="pw"');
     expect(html).not.toContain('data-now-row="pq"');
+  });
+});
+
+// INA-101's accepted plan: Waiting on others folds like Backlog, with its count and chevron.
+describe("the Waiting on others group", () => {
+  it("shows its name and count and, folded, lists no row", () => {
+    const html = group("others", false);
+    expect(html).toContain('data-now-group-header="others"');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain("waiting on others");
+    expect(html).toMatch(/data-now-count="others"[^>]*>1</);
+    expect(html).not.toContain("data-now-row");
+  });
+  it("lists its rows once open", () => {
+    expect(group("others", true)).toContain("data-now-row");
   });
 });
