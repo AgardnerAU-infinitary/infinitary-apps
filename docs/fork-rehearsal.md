@@ -220,13 +220,15 @@ Their externally visible effects are one Apple notarization submission and files
 
 ### Prepare the disposable Tahoe clone
 
-Run this only on a fresh release clone of the stock Tart Tahoe image, before adding any sign-in or signing material. Leave the reusable base and all other guests alone.
-From the host shell, set `guest` to the running clone's name in its Tart store. Use the same guest account and real account home for this step and for `mac.ts preflight`.
+Run this only on a fresh clone of the Mac release base in Go step 5, before adding any sign-in or signing material. Leave the reusable base and all other guests alone.
+In the host shell, set `tart` to the absolute path of the verified executable and `store` to the absolute path of the release's Tart store. These are the same values passed as `--exec` and `--tart-home` to `mac-guest.ts`. Set `guest` to the name of the running clone in that store. Use the same guest account and real account home for this step and for `mac.ts preflight`.
 
 Tahoe can still list the stock login keychain after both `security` resets return zero. The procedure reads search-list paths only. If the resets do not leave an empty list, it moves the stock login keychain file aside in the disposable clone without opening it. It refuses any other entry.
 
 ```sh
-tart exec -i "${guest:?set guest to the disposable release clone}" /bin/bash -s <<'GUEST'
+TART_HOME="${store:?set store to the Tart store for this release}" \
+  "${tart:?set tart to the verified Tart executable}" exec -i \
+  "${guest:?set guest to the disposable release clone}" /bin/bash -s <<'GUEST'
 set -eu
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 [ "$(/usr/sbin/sysctl -n kern.hv_vmm_present)" = 1 ] || fail 'Not a virtual Mac.'
@@ -302,7 +304,7 @@ The order is:
    Run `verify --chips x64` against the key's fingerprint with `--previous` (and `--previous-tree` when the earlier source is not in the new checkout's history) before anything is published.
    Run `scripts/check-linux-package.sh` in the Fedora container on the staged x64 packages; the native rehearsal's real-origin run is fixed to its own versions and does not install a later release.
 5. **Mac build, in a fresh disposable guest on ag-mini-m6.**
-   Use a Tart Tahoe base with Node, git, pnpm and Go. Keep the base free of sign-ins, signing material and guest tokens.
+   On the Mac release host, prepare the base from the stock Tart Tahoe image by adding only Node, git, pnpm and Go. Keep the base free of sign-ins, signing material and guest tokens.
    Each Go clones and boots that base, then [prepares the new clone's user keychain search list](#prepare-the-disposable-tahoe-clone).
    Write a fresh random token into the clone's `.fork-mac-guest` before the Secrets request names it, so the token identifies that one guest. Check out the tool branch and `--src` at the pinned build head with the registered head fetched into it.
    Run `mac.ts preflight` without credentials. Only after it passes, inject the five values through `infinitary-secrets-axi inject` and `mac-guest.ts` as "The fork's Mac release" describes.
