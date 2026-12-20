@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-mac-guest-provisioning",
+      "reason": "This change documents internal release guest setup and does not change the app."
+    }
+  ]
+}

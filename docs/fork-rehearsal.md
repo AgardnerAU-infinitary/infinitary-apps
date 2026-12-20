@@ -194,7 +194,7 @@ A build without `--resume yes` never reuses an existing output folder.
 The build runs every child with a scratch `HOME` inside its scratch folder, and reads identities only from the scratch keychain it creates.
 Before it reads any signing input the command checks that:
 
-- the kernel reports a virtual Mac (`kern.hv_vmm_present`) and the account's user keychain search list is empty, which guest provisioning arranges (the login keychain is never on it, and no keychain is read), because creating and deleting a keychain changes that list, which a scratch `HOME` does not move; a physical Mac or a guest with any keychain on the list is refused, except the one scratch keychain an interrupted run of this build left, which is reclaimed under the lease, and a scratch keychain still on the list after its deletion fails the build;
+- the kernel reports a virtual Mac (`kern.hv_vmm_present`) and the account's user keychain search list is empty, as [guest provisioning](#prepare-the-disposable-tahoe-clone) arranges without opening the login keychain; creating and deleting a keychain changes that list, which a scratch `HOME` does not move; a physical Mac or a guest with any keychain on the list is refused, except the one scratch keychain an interrupted run of this build left, which is reclaimed under the lease, and a scratch keychain still on the list after its deletion fails the build;
 - `--src` is a clean checkout at a pinned build head: `releaseBuild` in `fork/mac-patch.json` holds this release's pin and each release replaces it, so an earlier release's source is refused; it descends from that release's source, changing only the patch's pinned files, each byte for byte the registered patch's copy and present in it (the build refuses to start without it); the registered head is the upstream-based one a clean checkout retrieves, and the build head is the same pinned files on the release's source;
 - `--origin` is the fork's origin and `--version` an alpha version.
 
@@ -217,6 +217,54 @@ The update proof places the release ZIP at its fork URL and checks it is served 
 The three Mac scenarios (first install, worker and window, window update) run in a disposable Mac guest with a scratch install location and launchd domain, against the compiled fork origin with no provider bypass and a signer the guest does not already trust; the installed app must refuse an archive signed by a different signer.
 None of the three runs on AG MBP.
 Their externally visible effects are one Apple notarization submission and files under the fork origin's folder; each needs its own approval before a run.
+
+### Prepare the disposable Tahoe clone
+
+Run this only on a fresh release clone of the stock Tart Tahoe image, before adding any sign-in or signing material. Leave the reusable base and all other guests alone.
+From the host shell, set `guest` to the running clone's name in its Tart store. Use the same guest account and real account home for this step and for `mac.ts preflight`.
+
+Tahoe can still list the stock login keychain after both `security` resets return zero. The procedure reads search-list paths only. If the resets do not leave an empty list, it moves the stock login keychain file aside in the disposable clone without opening it. It refuses any other entry.
+
+```sh
+tart exec -i "${guest:?set guest to the disposable release clone}" /bin/bash -s <<'GUEST'
+set -eu
+fail() { printf '%s\n' "$*" >&2; exit 1; }
+[ "$(/usr/sbin/sysctl -n kern.hv_vmm_present)" = 1 ] || fail 'Not a virtual Mac.'
+user=$(/usr/bin/id -un)
+[ "$(/usr/bin/id -u)" != 0 ] || fail 'Use the guest account, not root.'
+[ "$(/usr/bin/dscl . -read "/Users/$user" NFSHomeDirectory)" = "NFSHomeDirectory: $HOME" ] ||
+  fail 'Use the real home of the guest account.'
+keychains="$HOME/Library/Keychains"
+stock="$keychains/login.keychain-db"
+read_list() { /usr/bin/security list-keychains -d user 2>&1; }
+stock_only() {
+  [ "$(printf '%s\n' "$1" | /usr/bin/sed 's/^[[:blank:]]*//')" = "\"$stock\"" ]
+}
+
+list=$(read_list) || fail 'Could not read the user keychain search list.'
+if [ -n "$list" ]; then
+  stock_only "$list" || fail 'Unexpected user keychain search list. Stop without changing it.'
+  /usr/bin/security list-keychains -d user -s
+  /usr/bin/security default-keychain -d user -s
+  list=$(read_list) || fail 'Could not read the user keychain search list after reset.'
+  if [ -n "$list" ]; then
+    stock_only "$list" || fail 'Unexpected entry after reset. Stop.'
+    [ -d "$keychains" ] && [ -O "$keychains" ] && [ "$(cd -P "$keychains" && pwd -P)" = "$keychains" ] ||
+      fail 'Not the keychain directory owned by the guest account.'
+    [ -f "$stock" ] && [ -O "$stock" ] && [ ! -L "$stock" ] &&
+      [ ! -e "$keychains/login.keychain" ] && [ ! -L "$keychains/login.keychain" ] ||
+      fail 'Not the stock login keychain layout. Stop.'
+    parked=$(/usr/bin/mktemp -d "$keychains/.fork-release-login.XXXXXX")
+    /bin/mv "$stock" "$parked/login.keychain-db"
+  fi
+fi
+list=$(read_list) || fail 'Could not verify the user keychain search list.'
+[ -z "$list" ] || fail 'The user keychain search list is still not empty.'
+printf '%s\n' 'The guest user keychain search list is empty.'
+GUEST
+```
+
+Run credential-free `mac.ts preflight` in a new `tart exec` session before asking for signing material. If setup or preflight fails, stop without injecting secrets. Discard the clone after the attempt or release; do not reuse it as a base.
 
 ## A second fork release: the Go runbook
 
@@ -254,8 +302,10 @@ The order is:
    Run `verify --chips x64` against the key's fingerprint with `--previous` (and `--previous-tree` when the earlier source is not in the new checkout's history) before anything is published.
    Run `scripts/check-linux-package.sh` in the Fedora container on the staged x64 packages; the native rehearsal's real-origin run is fixed to its own versions and does not install a later release.
 5. **Mac build, in a fresh disposable guest on ag-mini-m6.**
-   No Tart base image is kept there today, so the first Go makes it: a macOS guest with Node, git, pnpm and Go and an empty user keychain search list, kept as the base image; the image holds no guest token.
-   Each Go clones that image to a new guest, writes a fresh random token into that clone's `.fork-mac-guest` before the Secrets request names it (so the token identifies that one guest), checks out the tool branch and `--src` at the pinned build head with the registered head fetched into it, runs `mac.ts preflight` without credentials, then injects the five values through `infinitary-secrets-axi inject` and `mac-guest.ts` as "The fork's Mac release" describes.
+   Use a Tart Tahoe base with Node, git, pnpm and Go. Keep the base free of sign-ins, signing material and guest tokens.
+   Each Go clones and boots that base, then [prepares the new clone's user keychain search list](#prepare-the-disposable-tahoe-clone).
+   Write a fresh random token into the clone's `.fork-mac-guest` before the Secrets request names it, so the token identifies that one guest. Check out the tool branch and `--src` at the pinned build head with the registered head fetched into it.
+   Run `mac.ts preflight` without credentials. Only after it passes, inject the five values through `infinitary-secrets-axi inject` and `mac-guest.ts` as "The fork's Mac release" describes.
    That injection is the Secrets approval; notarization is one Apple submission under it, and the guest is deleted afterwards.
 6. **Publish, on the NUC.**
    Copy the staged Linux release, the Mac archive and its `.sha256` file, but not `feeds/alpha-mac.yml`, to the fork origin's folder.
