@@ -344,7 +344,7 @@ The backup, the record of its folder and the copies of both packages live in `/v
 Both copies are regular files, even when a package is reached through a symlink.
 Cutover installs the official package from its copy there after checking that copy's SHA-256, and rollback installs the fork package from its copy.
 Root works in the account's profile and unit folders only from inside them, entered when no symlink was on their path, and names what they hold relative to them, so renaming a folder above them afterwards sends nothing elsewhere.
-Rollback moves the 0.8.20 profile aside only to a name nothing holds yet, restores the profile into a folder root has just made and entered, and replaces a symlink at the unit file's name instead of writing through it.
+Rollback moves the 0.8.20 profile aside only to a name nothing holds yet, restores the profile into a folder root has just made and entered, and replaces a symlink at the unit file's name instead of writing through it, stopping if a folder holds that name.
 Every copy, move and comparison step stops on failure with a `STOPPED:` line that names the backup folder, and leaves the worker stopped.
 
 `scripts/fork/nuc/rehearsal/run.sh <script> <package folder> <output folder>` rehearses one copy of the script as root in a throwaway privileged Ubuntu 24.04 container with no network.
@@ -354,7 +354,7 @@ The container's home folder and `/var/backups` are Docker volumes on the VM's ow
 `inside.sh` builds a profile with eight mode-000 work directories, two 0,0 devices, fourteen entries owned by UIDs 297110 and 297607 and fractional modification times, and checks that the account cannot read the work directories but can read every other entry.
 It runs `cutover` and `rollback` with stand-ins for the systemd user manager, apt-get, dpkg-query and the launcher, and compares the backup and the restored profile with the original entry by entry, by its own listing rather than the script's; a listing that fails counts as a difference.
 Each scenario keeps its listing of the profile before cutover in the output folder.
-It checks that the backup and its record are root's alone, that a symlink at the unit file's name is replaced, that a symlinked `.config` or a folder already at the set-aside name stops rollback before anything moves, and that a fork package reached through a symlink is backed up as bytes rollback can still install once the symlink's target is gone.
+It checks that the backup and its record are root's alone, that a symlink at the unit file's name is replaced and a folder there stops rollback, that a symlinked `.config` or a folder already at the set-aside name stops rollback before anything moves, and that a fork package reached through a symlink is backed up as bytes rollback can still install once the symlink's target is gone.
 Then it makes each copy, move and comparison step fail in turn, through a `cp` or `mv` placed ahead of the real one on PATH, including copies of either package whose bytes come out wrong, and checks the exit status, the `STOPPED:` line's backup folder, the stopped worker and, for cutover, the unchanged package.
 It prints a `PASS` or `FAIL` line for each check, the SHA-256 of the script it ran, and exits non-zero on any failure.
 The rehearsal never installs either package.

@@ -162,8 +162,9 @@ rollback)
   same_tree "$B/config-infinitary" . || fail "the restored profile differs from the backup; the worker stays stopped. The 0.8.20 profile is at $ASIDE. Backup: $B"
   enter "$UNITS" || fail "$UNITS is not a folder, or a symlink is on its path; the worker stays stopped. Backup: $B"
   if [ -L "$UNIT" ] || ! cmp -s "$B/systemd-user/$UNIT" "$UNIT"; then
-    # --remove-destination replaces a symlink at the unit's name instead of writing through it.
-    cp -a --remove-destination "$B/systemd-user/$UNIT" "$UNIT" || fail "the worker unit restore did not finish; the worker stays stopped. Backup: $B"
+    # --remove-destination replaces a symlink at the unit's name instead of writing through it;
+    # -T copies to that name itself and fails on a folder there instead of copying into it.
+    cp -aT --remove-destination "$B/systemd-user/$UNIT" "$UNIT" || fail "the worker unit restore did not finish; the worker stays stopped. Backup: $B"
     us daemon-reload
   fi
   cd /

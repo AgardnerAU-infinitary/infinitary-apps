@@ -225,6 +225,21 @@ check "the unit is a regular file again, equal to the backup's" sh -c "[ ! -L '$
 check "the file the symlink pointed at is unchanged" sh -c "[ \"\$(cat /etc/rehearsal-decoy)\" = 'root-owned file the unit symlink points at' ]"
 rm -f /etc/rehearsal-decoy
 
+# A folder at the unit file's name stops rollback, instead of the unit being copied into it.
+SCENARIO=rollback-unit-folder
+reset
+run_script cutover "$SCENARIO-cutover"
+check "the cutover before it finishes" test "$RC" = 0
+b="$(cat "$MARK" 2>/dev/null)"
+rm "$UNITDIR/$UNIT"; mkdir "$UNITDIR/$UNIT"; chown "$ACCT:$ACCT" "$UNITDIR/$UNIT"
+run_script rollback "$SCENARIO"
+describe_exit
+check "rollback exits 1" test "$RC" = 1
+check "the STOPPED line names the backup $b" names_backup "$b"
+check "nothing is copied into the folder" sh -c "[ -z \"\$(ls -A '$UNITDIR/$UNIT')\" ]"
+check "the worker stays stopped" worker_is inactive
+rmdir "$UNITDIR/$UNIT"
+
 # A .config the account replaced with a symlink stops rollback before root moves or writes there.
 SCENARIO=rollback-config-symlink
 reset
