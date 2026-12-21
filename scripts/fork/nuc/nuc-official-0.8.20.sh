@@ -42,21 +42,26 @@ hold() {
     [ "$(stat -c '%u %a' .)" = "0 700" ]
 }
 # Puts the held profile back at its name. mv -n renames without replacing, so it fails while
-# anything, even a symlink, holds that name.
-hand_back() {
-  mv -n -T infinitary ../infinitary && [ ! -e infinitary ] && [ ! -L infinitary ] && cd .. && rmdir -- "$HOLD"
-}
-# Stops after putting the held profile back, or says where it is held when its name is taken.
+# anything, even a symlink, holds that name, and the profile stays held.
+hand_back() { mv -n -T infinitary ../infinitary && [ ! -e infinitary ] && [ ! -L infinitary ]; }
+# Removes the empty holding folder; the move back is done first and never repeated.
+leave_hold() { cd .. && rmdir -- "$HOLD"; }
+# Stops after putting whatever is held back at its name, or says where the profile is held.
 held_fail() {
-  if [ -d infinitary ] && ! { mv -n -T infinitary ../infinitary && [ ! -e infinitary ] && [ ! -L infinitary ]; }; then
-    set -- "$1 The profile is held, unchanged, at $HOMEDIR/.config/$HOLD/infinitary."
-  else
-    cd .. && rmdir -- "$HOLD"
+  if [ -e infinitary ] || [ -L infinitary ]; then
+    hand_back || fail "$1 The profile is held, unchanged, at $HOMEDIR/.config/$HOLD/infinitary."
   fi
+  leave_hold || set -- "$1 The empty holding folder $HOMEDIR/.config/$HOLD was not removed."
   fail "$1"
 }
 # True while the profile's path, with no symlink on it, still leads to the folder root verified.
 in_place() { (enter "$PROFILE" && [ "$(stat -c '%d:%i' .)" = "$1" ]); }
+# The worker opens the profile by its path after systemd starts it. While .config is immutable,
+# nothing the account runs can rename or replace .config or the profile in it, so the path keeps
+# leading to the verified profile; the account still writes inside the profile as before. The
+# EXIT trap lifts it on every way out, after the worker has run for 20 seconds.
+lock_config() { enter "$HOMEDIR/.config" && chattr +i . && trap unlock_config EXIT && cd /; }
+unlock_config() { enter "$HOMEDIR/.config" && chattr -i .; }
 
 # Compares two trees without diff -r: GNU diff opens a character device whose copy has another
 # ctime, and an overlayfs whiteout (a 0,0 device) cannot be opened, so diff -r can fail on a
@@ -135,7 +140,8 @@ cutover)
   cp -a infinitary "$B/config-infinitary" || held_fail "the profile copy did not finish; the worker stays stopped. Backup: $B"
   same_tree infinitary "$B/config-infinitary" || held_fail "the profile copy differs from the profile; the worker stays stopped. Backup: $B"
   KEPT="$(stat -c '%d:%i' infinitary)"
-  hand_back || held_fail "the profile was not put back at $PROFILE; the worker stays stopped. Backup: $B"
+  hand_back || fail "the profile was not put back at $PROFILE; the worker stays stopped. The profile is held, unchanged, at $HOMEDIR/.config/$HOLD/infinitary. Backup: $B"
+  leave_hold || fail "the empty holding folder $HOMEDIR/.config/$HOLD was not removed; the profile is back at $PROFILE; the worker stays stopped. Backup: $B"
   enter "$UNITS" || fail "$UNITS is not a folder, or a symlink is on its path; the worker stays stopped. Backup: $B"
   cp -a . "$B/systemd-user" || fail "the user units copy did not finish; the worker stays stopped. Backup: $B"
   cd /
@@ -158,6 +164,7 @@ cutover)
   [ "$(readlink -f /usr/bin/infinitary)" = "$LAUNCHER" ] || fail "/usr/bin/infinitary does not lead to the launcher"
   [ "$(runuser -u "$ACCT" -- /usr/bin/infinitary --version)" = "Infinitary 0.8.20" ] || fail "the command does not report 0.8.20"
   say "5. start the worker"
+  lock_config || fail "$HOMEDIR/.config was not made immutable for the worker's start; the worker stays stopped. Backup: $B"
   in_place "$KEPT" || fail "$PROFILE is no longer the profile that was backed up; the worker stays stopped. Backup: $B"
   us start "$UNIT" || fail "the worker did not start; backup: $B"
   sleep 20
@@ -190,6 +197,7 @@ rollback)
   same_tree "$B/config-infinitary" infinitary || fail "the restored profile differs from the backup; the worker stays stopped. It is held at $HOMEDIR/.config/$HOLD/infinitary. The 0.8.20 profile is at $ASIDE. Backup: $B"
   KEPT="$(stat -c '%d:%i' infinitary)"
   hand_back || fail "the restored profile was not put at $PROFILE; the worker stays stopped. It is held at $HOMEDIR/.config/$HOLD/infinitary. The 0.8.20 profile is at $ASIDE. Backup: $B"
+  leave_hold || fail "the empty holding folder $HOMEDIR/.config/$HOLD was not removed; the restored profile is at $PROFILE; the worker stays stopped. The 0.8.20 profile is at $ASIDE. Backup: $B"
   enter "$UNITS" || fail "$UNITS is not a folder, or a symlink is on its path; the worker stays stopped. Backup: $B"
   if [ -L "$UNIT" ] || ! cmp -s "$B/systemd-user/$UNIT" "$UNIT"; then
     # --remove-destination replaces a symlink at the unit's name instead of writing through it;
@@ -199,6 +207,7 @@ rollback)
   fi
   cd /
   say "5. start the worker"
+  lock_config || fail "$HOMEDIR/.config was not made immutable for the worker's start; the worker stays stopped. The 0.8.20 profile is at $ASIDE. Backup: $B"
   in_place "$KEPT" || fail "$PROFILE is no longer the restored profile; the worker stays stopped. The 0.8.20 profile is at $ASIDE. Backup: $B"
   us start "$UNIT" || fail "the worker did not start"
   sleep 20; us is-active --quiet "$UNIT" || fail "the worker is not active 20 seconds after its start"

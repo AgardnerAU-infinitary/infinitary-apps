@@ -1,5 +1,5 @@
 #!/bin/bash
-# Stands ahead of the real cp or mv on PATH for one rehearsal run and breaks only the call
+# Stands ahead of the real cp, mv or rmdir on PATH for one rehearsal run and breaks only the call
 # whose arguments contain FAULT_MATCH: it fails it (FAULT_KIND=exit), or lets it finish and
 # then changes FAULT_PATH inside its destination as a copy that lost an owner, a mode or the
 # fraction of a second of a modification time, or copied a package's bytes wrongly, would.

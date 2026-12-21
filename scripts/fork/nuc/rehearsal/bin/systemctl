@@ -6,7 +6,10 @@ state=/var/lib/rehearsal/worker
 shift 3
 case "${1:-}" in
   stop) echo inactive > "$state" ;;
-  start) echo active > "$state" ;;
+  # REHEARSAL_ON_START stands for what the account runs while its worker starts.
+  start)
+    [ -z "${REHEARSAL_ON_START:-}" ] || bash -c "$REHEARSAL_ON_START" > /var/lib/rehearsal/on-start 2>&1
+    echo active > "$state" ;;
   daemon-reload) echo reloaded >> /var/lib/rehearsal/daemon-reloads ;;
   is-active)
     s="$(cat "$state")"
