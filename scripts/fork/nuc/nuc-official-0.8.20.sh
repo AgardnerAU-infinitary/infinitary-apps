@@ -28,9 +28,10 @@ say() { echo; echo "== $(date '+%F %T') $*"; }
 fail() { echo; echo "STOPPED: $*"; echo "Nothing more was changed. Tell the crew; do not reset the profile or edit /usr/bin/infinitary."; exit 1; }
 sha_ok() { echo "$2  $1" | sha256sum -c - >/dev/null 2>&1; }
 
-# Root reads and writes the account's folders only when no symlink is on their path, since one
-# the account put there would send a root copy, move or write somewhere else.
-plain_dir() { [ -d "$1" ] && [ "$(realpath -e -- "$1")" = "$1" ]; }
+# Root works in one of the account's folders only from inside it, entered when no symlink was on
+# its path, and names what is in it relative to it: the account can rename or replace the names
+# above it afterwards, but cannot send a root copy, move or write anywhere else.
+enter() { cd -P -- "$1" 2>/dev/null && [ "$(pwd -P)" = "$1" ]; }
 
 # Compares two trees without diff -r: GNU diff opens a character device whose copy has another
 # ctime, and an overlayfs whiteout (a 0,0 device) cannot be opened, so diff -r can fail on a
@@ -92,8 +93,8 @@ cutover)
   sha_ok "$NEW_DEB" "$NEW_SHA" || fail "the official 0.8.20 deb is missing or does not match $NEW_SHA"
   sha_ok "$OLD_DEB" "$OLD_SHA" || fail "the fork rollback deb is missing or does not match $OLD_SHA"
   [ "$(dpkg-query -W -f '${Version}' infinitary)" = "0.8.18~alpha.1001" ] || fail "the installed package is not fork 0.8.18-alpha.1001"
-  plain_dir "$PROFILE" || fail "$PROFILE is not a folder, or a symlink is on its path"
-  plain_dir "$UNITS" || fail "$UNITS is not a folder, or a symlink is on its path"
+  (enter "$PROFILE") || fail "$PROFILE is not a folder, or a symlink is on its path"
+  (enter "$UNITS") || fail "$UNITS is not a folder, or a symlink is on its path"
   NEED=$(( $(du -sk "$PROFILE" | cut -f1) + 1500000 ))
   FREE=$(df -Pk /var/backups | awk 'NR==2{print $4}')
   [ "$FREE" -gt "$NEED" ] || fail "not enough space in /var/backups for the backup (need ${NEED} KiB, free ${FREE} KiB)"
@@ -104,17 +105,21 @@ cutover)
   # Root copies, compares and restores the profile: only root reads the mode-000 overlayfs
   # work directories a rootless container leaves, and keeps their 0,0 character devices and
   # the files owned by subordinate UIDs exactly.
-  cp -a "$PROFILE" "$B/config-infinitary" || fail "the profile copy did not finish; the worker stays stopped. Backup: $B"
-  cp -a "$UNITS" "$B/systemd-user" || fail "the user units copy did not finish; the worker stays stopped. Backup: $B"
+  enter "$PROFILE" || fail "$PROFILE is not a folder, or a symlink is on its path; the worker stays stopped. Backup: $B"
+  cp -a . "$B/config-infinitary" || fail "the profile copy did not finish; the worker stays stopped. Backup: $B"
+  same_tree . "$B/config-infinitary" || fail "the profile copy differs from the profile; the worker stays stopped. Backup: $B"
+  enter "$UNITS" || fail "$UNITS is not a folder, or a symlink is on its path; the worker stays stopped. Backup: $B"
+  cp -a . "$B/systemd-user" || fail "the user units copy did not finish; the worker stays stopped. Backup: $B"
+  cd /
   install -d -m 700 "$B/system" || fail "the system folder of the backup was not made; the worker stays stopped. Backup: $B"
   cp -a /etc/sudoers.d/infinitary-infinitary /var/lib/dpkg/alternatives/infinitary "$B/system/" || fail "the sudoers rule and alternatives copy did not finish; the worker stays stopped. Backup: $B"
   if [ -f /etc/polkit-1/rules.d/40-infinitary-secrets-approve.rules ]; then
     cp -a /etc/polkit-1/rules.d/40-infinitary-secrets-approve.rules "$B/system/" || fail "the polkit rule copy did not finish; the worker stays stopped. Backup: $B"
   fi
   state > "$B/system/state-before.txt" 2>&1 || fail "the state record was not written; the worker stays stopped. Backup: $B"
-  cp -a "$OLD_DEB" "$OLD_DEB.sha256" "$B/" || fail "the rollback deb copy did not finish; the worker stays stopped. Backup: $B"
+  # Plain cp copies the bytes a symlinked package leads to, so only root's copy is installed.
+  cp "$OLD_DEB" "$OLD_DEB.sha256" "$B/" || fail "the rollback deb copy did not finish; the worker stays stopped. Backup: $B"
   cp "$NEW_DEB" "$B/" || fail "the official deb copy did not finish; the worker stays stopped. Backup: $B"
-  same_tree "$PROFILE" "$B/config-infinitary" || fail "the profile copy differs from the profile; the worker stays stopped. Backup: $B"
   sha_ok "$B/$(basename "$OLD_DEB")" "$OLD_SHA" || fail "the rollback deb copy does not match; the worker stays stopped. Backup: $B"
   sha_ok "$B/$(basename "$NEW_DEB")" "$NEW_SHA" || fail "the official deb copy does not match; the worker stays stopped. Backup: $B"
   echo "$B" > "$MARK" || fail "the backup path was not recorded in $MARK; the worker stays stopped. Backup: $B"
@@ -138,22 +143,30 @@ rollback)
   [ -d "$B/config-infinitary" ] || fail "backup $B has no profile copy"
   sha_ok "$B/$(basename "$OLD_DEB")" "$OLD_SHA" || fail "the rollback deb in $B is missing or does not match"
   say "1. stop the worker"; stop_worker
-  ASIDE="$PROFILE.after-0.8.20-$(date +%Y%m%d-%H%M%S)"
-  plain_dir "$HOMEDIR/.config" || fail "$HOMEDIR/.config is not a folder, or a symlink is on its path; the worker stays stopped. Backup: $B"
-  say "2. keep the 0.8.20 profile aside at $ASIDE"; mv "$PROFILE" "$ASIDE" || fail "the 0.8.20 profile was not moved aside; the worker stays stopped. Backup: $B"
+  ASIDE_NAME="infinitary.after-0.8.20-$(date +%Y%m%d-%H%M%S)"
+  ASIDE="$HOMEDIR/.config/$ASIDE_NAME"
+  enter "$HOMEDIR/.config" || fail "$HOMEDIR/.config is not a folder, or a symlink is on its path; the worker stays stopped. Backup: $B"
+  [ ! -e "$ASIDE_NAME" ] && [ ! -L "$ASIDE_NAME" ] || fail "$ASIDE is already there; the worker stays stopped. Backup: $B"
+  # -T renames the profile itself, never into a folder or through a symlink at the new name.
+  say "2. keep the 0.8.20 profile aside at $ASIDE"; mv -T infinitary "$ASIDE_NAME" || fail "the 0.8.20 profile was not moved aside; the worker stays stopped. Backup: $B"
+  cd /
   say "3. reinstall fork 0.8.18-alpha.1001"
   apt-get install -y --allow-downgrades "$B/$(basename "$OLD_DEB")" || fail "apt did not finish; the 0.8.20 profile is at $ASIDE"
   [ "$(dpkg-query -W -f '${Version}' infinitary)" = "0.8.18~alpha.1001" ] || fail "the package is not the fork after the reinstall"
   say "4. restore the pre-cut-over profile"
-  plain_dir "$HOMEDIR/.config" && [ ! -e "$PROFILE" ] && [ ! -L "$PROFILE" ] || fail "$PROFILE is in the way of the restore, or a symlink is on its path; the worker stays stopped. The 0.8.20 profile is at $ASIDE. Backup: $B"
-  cp -a "$B/config-infinitary" "$PROFILE" || fail "the profile restore did not finish; the worker stays stopped. The 0.8.20 profile is at $ASIDE. Backup: $B"
-  same_tree "$B/config-infinitary" "$PROFILE" || fail "the restored profile differs from the backup; the worker stays stopped. The 0.8.20 profile is at $ASIDE. Backup: $B"
-  if ! cmp -s "$B/systemd-user/$UNIT" "$UNITS/$UNIT"; then
-    plain_dir "$UNITS" || fail "$UNITS is not a folder, or a symlink is on its path; the worker stays stopped. Backup: $B"
+  # Root restores into a folder it has just made and entered, which the account cannot write
+  # into until the copy gives the folder its saved owner and mode.
+  enter "$HOMEDIR/.config" && mkdir -m 700 infinitary && enter "$PROFILE" && [ "$(stat -c '%u %a' .)" = "0 700" ] ||
+    fail "$PROFILE could not be made for the restore, or something is in its way or on its path; the worker stays stopped. The 0.8.20 profile is at $ASIDE. Backup: $B"
+  cp -a "$B/config-infinitary/." . || fail "the profile restore did not finish; the worker stays stopped. The 0.8.20 profile is at $ASIDE. Backup: $B"
+  same_tree "$B/config-infinitary" . || fail "the restored profile differs from the backup; the worker stays stopped. The 0.8.20 profile is at $ASIDE. Backup: $B"
+  enter "$UNITS" || fail "$UNITS is not a folder, or a symlink is on its path; the worker stays stopped. Backup: $B"
+  if [ -L "$UNIT" ] || ! cmp -s "$B/systemd-user/$UNIT" "$UNIT"; then
     # --remove-destination replaces a symlink at the unit's name instead of writing through it.
-    cp -a --remove-destination "$B/systemd-user/$UNIT" "$UNITS/$UNIT" || fail "the worker unit restore did not finish; the worker stays stopped. Backup: $B"
+    cp -a --remove-destination "$B/systemd-user/$UNIT" "$UNIT" || fail "the worker unit restore did not finish; the worker stays stopped. Backup: $B"
     us daemon-reload
   fi
+  cd /
   say "5. start the worker"; us start "$UNIT" || fail "the worker did not start"
   sleep 20; us is-active --quiet "$UNIT" || fail "the worker is not active 20 seconds after its start"
   say "done"; state

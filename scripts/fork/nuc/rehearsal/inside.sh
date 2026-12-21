@@ -46,10 +46,10 @@ manifest() {
       find . -type f -exec sha256sum {} +
   }) | LC_ALL=C sort
 }
-# Lists a tree into $OUT/manifest-<name>.txt and compares it with the listing taken before cutover.
+# Lists a tree into $OUT/manifest-<name>.txt and compares it with the scenario's listing before cutover.
 same_as_before() {
   manifest "$1" > "$OUT/manifest-$2.txt" || { echo "  could not list $1"; return 1; }
-  same_manifest "$OUT/manifest-before.txt" "$OUT/manifest-$2.txt"
+  same_manifest "$BEFORE" "$OUT/manifest-$2.txt"
 }
 
 setup_system() {
@@ -121,7 +121,9 @@ reset() {
   echo 0.8.18~alpha.1001 > "$STATE/version"
   echo active > "$STATE/worker"
   rm -f "$STATE/fault-hits" "$STATE/daemon-reloads"
-  manifest "$PROFILE" > "$OUT/manifest-before.txt" || { echo "FAIL $SCENARIO: could not list the fixture profile"; exit 1; }
+  # Each scenario keeps its own listing, so the normal run's stays in $OUT beside its results.
+  BEFORE="$OUT/manifest-before-$SCENARIO.txt"
+  manifest "$PROFILE" > "$BEFORE" || { echo "FAIL $SCENARIO: could not list the fixture profile"; exit 1; }
 }
 
 run_script() { # verb, log name, then optional VAR=value for env
@@ -150,7 +152,7 @@ describe_exit() {
 }
 
 fixture_reproduces_nuc() {
-  local m="$OUT/manifest-before.txt"
+  local m="$BEFORE"
   [ "$(grep -c "^d 0 1007 1007 .*/work/work -> $" "$m")" = 8 ] &&
     [ "$(grep -c '^c 0 1007 1007 ' "$m")" = 2 ] &&
     [ "$(grep -c '^device 0:0 ' "$m")" = 2 ] &&
@@ -237,6 +239,42 @@ check "the STOPPED line names the backup $b" names_backup "$b"
 check "the profile is not moved" test -d "$HOMEDIR/.config-real/infinitary"
 check "the worker stays stopped" worker_is inactive
 rm "$HOMEDIR/.config"; mv "$HOMEDIR/.config-real" "$HOMEDIR/.config"
+
+# A fork package reached through a symlink is copied as bytes, so rollback still installs it after
+# the file the symlink led to is gone.
+SCENARIO=fork-deb-symlink
+reset
+mv "$OLD_DEB" "$OLD_DEB.real"; ln -s "$(basename "$OLD_DEB").real" "$OLD_DEB"
+run_script cutover "$SCENARIO-cutover"
+check "the cutover before it finishes" test "$RC" = 0
+b="$(cat "$MARK" 2>/dev/null)"
+check "the backup holds the fork package as a regular file" sh -c "[ -n '$b' ] && [ -f '$b/$(basename "$OLD_DEB")' ] && [ ! -L '$b/$(basename "$OLD_DEB")' ]"
+rm "$OLD_DEB.real"
+run_script rollback "$SCENARIO"
+describe_exit
+check "rollback exits 0" test "$RC" = 0
+check "fork 0.8.18-alpha.1001 is recorded as installed" version_is 0.8.18~alpha.1001
+check "rollback installed the backup's copy of the fork package" grep -qF "from $b/$(basename "$OLD_DEB")" "$LOG"
+rm -f "$OLD_DEB"; install -m 644 "$DEBS/$(basename "$OLD_DEB")" "$OLD_DEB"
+
+# A folder already at the name the 0.8.20 profile is moved aside to stops rollback, instead of the
+# profile being moved into it.
+SCENARIO=rollback-aside-exists
+reset
+run_script cutover "$SCENARIO-cutover"
+check "the cutover before it finishes" test "$RC" = 0
+b="$(cat "$MARK" 2>/dev/null)"
+# Rollback names the folder after the second it starts, after its three-second wait for the worker.
+for s in $(seq 0 30); do
+  d="$PROFILE.after-0.8.20-$(date -d "+$s seconds" +%Y%m%d-%H%M%S)"; mkdir "$d"; chown "$ACCT:$ACCT" "$d"
+done
+run_script rollback "$SCENARIO"
+describe_exit
+check "rollback exits 1" test "$RC" = 1
+check "the STOPPED line names the backup $b" names_backup "$b"
+check "the profile is not moved" test -f "$PROFILE/settings.json"
+check "no folder in the way received the profile" sh -c "! ls -d '$PROFILE'.after-0.8.20-*/* >/dev/null 2>&1"
+check "the worker stays stopped" worker_is inactive
 
 # Each copy, move and compare step, made to fail in turn, must stop with a STOPPED line that
 # names the backup and leave the worker stopped.

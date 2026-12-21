@@ -16,15 +16,21 @@ vm="nuc-rehearsal-$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n')"
 ! colima status -p "$vm" >/dev/null 2>&1 || { echo "a colima VM named $vm already exists; refusing"; exit 2; }
 trap 'colima delete -f -p "$vm" >/dev/null 2>&1 || true' EXIT
 echo "disposable VM: $vm"
-colima start -p "$vm" --cpus 2 --memory 3 --disk 20 --runtime docker >/dev/null 2>&1
-export DOCKER_HOST="unix://$HOME/.colima/$vm/docker.sock"
+# --activate=false leaves the person's Docker context as it was. Every docker call names the new
+# VM's socket with --host, which no DOCKER_CONTEXT or current context overrides.
+colima start -p "$vm" --cpus 2 --memory 3 --disk 20 --runtime docker --activate=false >/dev/null 2>&1
+unset DOCKER_CONTEXT DOCKER_HOST
+docker() { command docker --host "unix://$HOME/.colima/$vm/docker.sock" "$@"; }
+engine="$(docker info --format '{{.Name}}')"
+[ "$engine" = "colima-$vm" ] || { echo "the Docker engine is $engine, not the disposable VM colima-$vm; refusing"; exit 2; }
+echo "Docker engine: $engine"
 docker build -q -t "$vm" - >/dev/null <<'IMAGE'
 FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
 RUN apt-get update && apt-get install -y --no-install-recommends procps && rm -rf /var/lib/apt/lists/*
 IMAGE
 docker volume create "$vm" >/dev/null
 docker volume create "$vm-backups" >/dev/null
-docker run --rm --privileged --network none -e NUC_REHEARSAL_DISPOSABLE=yes \
+{ echo "disposable VM: $vm; Docker engine: $engine"; docker run --rm --privileged --network none -e NUC_REHEARSAL_DISPOSABLE=yes \
   -v "$vm":/home -v "$vm-backups":/var/backups -v "$here":/rehearsal:ro -v "$script":/script/nuc-official-0.8.20.sh:ro \
   -v "$debs":/debs:ro -v "$out":/out "$vm" \
-  bash /rehearsal/inside.sh /script/nuc-official-0.8.20.sh /debs /out 2>&1 | tee "$out/rehearsal.log"
+  bash /rehearsal/inside.sh /script/nuc-official-0.8.20.sh /debs /out 2>&1; } | tee "$out/rehearsal.log"
