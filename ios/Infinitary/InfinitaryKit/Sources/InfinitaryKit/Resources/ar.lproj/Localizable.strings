@@ -730,6 +730,7 @@
 "cardBrowserQuitLead" = "توقف هذا المتصفح عند إغلاق Infinitary.";
 "cardBrowserReachAllowed" = "يمكن لـ ‏%2$@ الوصول إلى ‏%1$@ حتى تعيد التحكم. ابدأ تسجيل الدخول من جديد في الصفحة.";
 "cardBrowserReachApp" = "يريد ‏%2$@ فتح تطبيق آخر على حاسوب المتصفح برابط ‏%1$@:.";
+"cardBrowserReachAppFailed" = "تعذّر على الحاسوب فتح هذا التطبيق.";
 "cardBrowserReachPort" = "يريد ‏%2$@ الوصول إلى برنامج على حاسوب المتصفح عند ‏%1$@، مثل تطبيق تسجيل دخول.";
 "cardBrowserRecord" = "سجل المهمة";
 "cardBrowserReload" = "إعادة التحميل";

@@ -484,18 +484,11 @@ export class TaskBrowsers {
     };
   }
 
-  /**
-   * A refused call to a program on the browser's computer, as the fact
-   * carries it while the captain holds the browser; an app link only where
-   * the host can open one.
-   */
+  /** A refused call to a program on the browser's computer, as the fact carries it while the captain holds the browser. */
   private reachOf(browser: Browser): { reach?: TaskBrowserReach } {
     const reach = browser.reach;
     if (browser.control !== "captain" || !reach) return {};
-    if (reach.kind === "app") {
-      if (!this.options.host.openApp) return {};
-      return { reach: { id: reach.id, site: reach.site, app: reach.app } };
-    }
+    if (reach.kind === "app") return { reach: { id: reach.id, site: reach.site, app: reach.app } };
     return {
       reach: {
         id: reach.id,
@@ -1256,7 +1249,9 @@ export class TaskBrowsers {
             if (browser.control !== "captain") notices.block(decision.host, decision.kind);
             else if (this.browsers.get(taskId) !== browser) return false;
             else if (decision.kind === "local") this.asks.pageCalled(taskId, browser, request);
-            else if (toldApp(browser, request.url)) this.options.onChange?.(taskId);
+            else if (toldApp(browser, request.url, this.options.host.openApp !== undefined)) {
+              this.options.onChange?.(taskId);
+            }
             return false;
           }
           // A page of the kept profile goes only to the sites its task may use there.

@@ -1037,6 +1037,7 @@
     <string name="cardBrowserQuitLead">توقف هذا المتصفح عند إغلاق Infinitary.</string>
     <string name="cardBrowserReachAllowed">يمكن لـ ‏%2$s الوصول إلى ‏%1$s حتى تعيد التحكم. ابدأ تسجيل الدخول من جديد في الصفحة.</string>
     <string name="cardBrowserReachApp">يريد ‏%2$s فتح تطبيق آخر على حاسوب المتصفح برابط ‏%1$s:.</string>
+    <string name="cardBrowserReachAppFailed">تعذّر على الحاسوب فتح هذا التطبيق.</string>
     <string name="cardBrowserReachPort">يريد ‏%2$s الوصول إلى برنامج على حاسوب المتصفح عند ‏%1$s، مثل تطبيق تسجيل دخول.</string>
     <string name="cardBrowserRecord">سجل المهمة</string>
     <string name="cardBrowserReload">إعادة التحميل</string>

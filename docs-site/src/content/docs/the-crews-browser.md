@@ -26,7 +26,7 @@ Its window stays minimized, and the crewmate's pictures of the page never bring 
 It can appear for an instant when a site opens a second page, and on Linux also when the browser opens.
 Nothing a page asks for opens in your own browser or in another app by itself.
 A sign-in that tries to reach an app on your computer, such as an authenticator, is refused while the crewmate drives.
-While you have control, the line above the page asks you first.
+While you have control, the line above the page asks you first, or says the page tried to open another app.
 
 A crewmate's browser may open:
 
@@ -89,7 +89,7 @@ While you have control:
 - you can type or paste a web address in the address field, which a click or ⌥⌘L (Ctrl+Alt+L on Linux and Windows) puts you in, and press Enter to open it; nothing records what you type there, so a sign-in link from your email never needs to pass through a card;
 - a website that does not answer over https, or a link that leads to plain http, offers **Open over http** in the line under the address field; your click opens that site over http until you return control, the field says **Not secure** while you are there, and the crewmate still opens websites over https only;
 - a page that asks for your camera, microphone, clipboard or notifications asks you in a line above the page, with **Allow once** and **Not now**, and Return control takes back what you allowed;
-- a sign-in that tries to reach an app on that computer, such as an authenticator, asks you in the same line, with **Allow once** and **Not now**: for an app that listens on a port, start the sign-in again after you allow it, and for an app's own link, Allow once opens that app; Return control takes back a port you allowed;
+- a sign-in that tries to reach an app on that computer, such as an authenticator, asks you in the same line, with **Allow once** and **Not now**: for an app that listens on a port, start the sign-in again after you allow it, and for Okta Verify's own link, Allow once opens the app, though on a computer that runs work for another the line only says the page tried to open another app; Return control takes back a port you allowed;
 - a page that asks for a file opens Infinitary's own file picker for you.
 
 After you hand it back, the crewmate takes a fresh look at the page.

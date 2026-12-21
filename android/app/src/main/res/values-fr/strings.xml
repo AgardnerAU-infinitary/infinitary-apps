@@ -923,6 +923,7 @@
     <string name="cardBrowserQuitLead">Ce navigateur s’est arrêté quand Infinitary a quitté.</string>
     <string name="cardBrowserReachAllowed">%2$s peut atteindre %1$s jusqu’à ce que vous rendiez le contrôle. Recommencez la connexion sur la page.</string>
     <string name="cardBrowserReachApp">%2$s veut ouvrir une autre app sur l’ordinateur du navigateur avec un lien %1$s:.</string>
+    <string name="cardBrowserReachAppFailed">L’ordinateur n’a pas pu ouvrir cette app.</string>
     <string name="cardBrowserReachPort">%2$s veut atteindre un programme sur l’ordinateur du navigateur à %1$s, comme une app de connexion.</string>
     <string name="cardBrowserRecord">Fiche de la tâche</string>
     <string name="cardBrowserReload">Actualiser</string>

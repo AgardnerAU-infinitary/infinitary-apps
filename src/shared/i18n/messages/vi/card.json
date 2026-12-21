@@ -149,6 +149,7 @@
   "cardBrowserQuitLead": "Trình duyệt này đã dừng khi Infinitary thoát.",
   "cardBrowserReachAllowed": "{site} được truy cập {port} cho đến khi bạn trả lại quyền điều khiển. Hãy bắt đầu đăng nhập lại trên trang.",
   "cardBrowserReachApp": "{site} muốn mở một ứng dụng khác trên máy tính chạy trình duyệt bằng liên kết {app}:.",
+  "cardBrowserReachAppFailed": "Máy tính không mở được ứng dụng đó.",
   "cardBrowserReachPort": "{site} muốn truy cập một chương trình trên máy tính chạy trình duyệt tại {port}, chẳng hạn ứng dụng đăng nhập.",
   "cardBrowserRecord": "Hồ sơ tác vụ",
   "cardBrowserReload": "Tải lại",

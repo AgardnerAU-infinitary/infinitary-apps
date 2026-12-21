@@ -38,6 +38,12 @@ async function held(options: { openApp?: (url: string) => Promise<void> } = {}) 
   return { ...h, browser, page, handle, tried };
 }
 
+/** The `reach` the browser's fact carries now. */
+function reachOf(browsers: ReturnType<typeof harness>["browsers"]) {
+  const fact = browsers.fact("t1");
+  return fact?.state === "open" ? fact.reach : undefined;
+}
+
 /** The page's probe of one port, as the widget sends it from the sign-in page. */
 function probe(page: FakePage, port: number, from = PAGE): boolean {
   return page.opened.allow({ url: `http://127.0.0.1:${port}/probe`, topLevel: false, page: from });
@@ -50,7 +56,7 @@ describe("a page's call to a port on the browser's computer while the captain ho
     for (const port of PORTS) probe(page, port);
     await flush();
     expect(tried).toEqual(PORTS);
-    expect(browsers.fact("t1")?.reach).toEqual({ id: 1, site: SITE, port: "127.0.0.1:65112" });
+    expect(reachOf(browsers)).toEqual({ id: 1, site: SITE, port: "127.0.0.1:65112" });
   });
 
   it("lets that page's origin reach the port after Allow once, until Return control", async () => {
@@ -58,7 +64,7 @@ describe("a page's call to a port on the browser's computer while the captain ho
     probe(page, LISTENING);
     await flush();
     expect(await browsers.answerAsk("t1", handle, 1, "allow")).toEqual({ ok: true });
-    expect(browsers.fact("t1")?.reach).toEqual({
+    expect(reachOf(browsers)).toEqual({
       id: 1,
       site: SITE,
       port: "127.0.0.1:65112",
@@ -105,7 +111,7 @@ describe("a page's call to a port on the browser's computer while the captain ho
     expect(await browsers.takeControl("t1", handle)).toEqual({ ok: true });
     probe(page, LISTENING);
     await flush();
-    expect(browsers.fact("t1")?.reach).toEqual({ id: 2, site: SITE, port: "127.0.0.1:65112" });
+    expect(reachOf(browsers)).toEqual({ id: 2, site: SITE, port: "127.0.0.1:65112" });
   });
 
   it("refuses an answer to a number the page no longer asks", async () => {
@@ -117,6 +123,33 @@ describe("a page's call to a port on the browser's computer while the captain ho
       text: "The page no longer asks for that.",
     });
     expect(probe(page, LISTENING)).toBe(false);
+  });
+});
+
+describe("a page's calls to many ports while the captain holds it", () => {
+  it("tries one port at a time and keeps at most sixteen waiting, so a page cannot open thousands of connections", async () => {
+    const tried: number[] = [];
+    const answers: ((reading: AnswerReading) => void)[] = [];
+    const h = harness({
+      probe: (_host, port) =>
+        new Promise<AnswerReading>((resolve) => {
+          tried.push(port);
+          answers.push(resolve);
+        }),
+    });
+    await h.browsers.forTask("t1").navigate({ url: PAGE });
+    const page = h.pages[0] as FakePage;
+    expect(
+      await h.browsers.takeControl("t1", { session: h.browsers.session, generation: 1 }),
+    ).toEqual({ ok: true });
+    for (let port = 20_000; port < 21_000; port++) probe(page, port);
+    await flush();
+    expect(tried).toEqual([20_000]);
+    for (let answered = 0; answered < 20; answered++) {
+      answers[answered]?.("refused");
+      await flush();
+    }
+    expect(tried).toEqual(Array.from({ length: 16 }, (_, index) => 20_000 + index));
   });
 });
 
@@ -146,7 +179,7 @@ describe("a page's move to an app link while the captain holds it", () => {
       },
     });
     expect(page.opened.allow({ url: APP_LINK, topLevel: true })).toBe(false);
-    expect(browsers.fact("t1")?.reach).toEqual({
+    expect(reachOf(browsers)).toEqual({
       id: 1,
       site: SITE,
       app: "com-okta-authenticator",
@@ -168,7 +201,7 @@ describe("a page's move to an app link while the captain holds it", () => {
       ok: false,
       text: "The computer could not open that app.",
     });
-    expect(browsers.fact("t1")?.reach).toMatchObject({ id: 1, app: "com-okta-authenticator" });
+    expect(reachOf(browsers)).toMatchObject({ id: 1, app: "com-okta-authenticator" });
   });
 
   it("is only told, as before, on a host that cannot open an app", async () => {
@@ -178,11 +211,36 @@ describe("a page's move to an app link while the captain holds it", () => {
     expect(browsers.fact("t1")).toMatchObject({ toldApp: { site: SITE } });
   });
 
+  it("asks for a listening port the page calls again once an app link before it is answered", async () => {
+    const { browsers, page, handle } = await held({ openApp: async () => undefined });
+    page.opened.allow({ url: APP_LINK, topLevel: true });
+    probe(page, LISTENING);
+    await flush();
+    expect(reachOf(browsers)).toEqual({ id: 1, site: SITE, app: "com-okta-authenticator" });
+    expect(await browsers.answerAsk("t1", handle, 1, "not-now")).toEqual({ ok: true });
+    probe(page, LISTENING);
+    await flush();
+    expect(reachOf(browsers)).toEqual({ id: 2, site: SITE, port: "127.0.0.1:65112" });
+  });
+
+  it("only tells another app's link, which Allow once never opens", async () => {
+    const opened: string[] = [];
+    const { browsers, page } = await held({
+      openApp: async (url) => {
+        opened.push(url);
+      },
+    });
+    page.opened.allow({ url: "ms-msdt:/id PCWDiagnostic", topLevel: true });
+    expect(reachOf(browsers)).toBeUndefined();
+    expect(browsers.fact("t1")).toMatchObject({ toldApp: { site: SITE } });
+    expect(opened).toEqual([]);
+  });
+
   it("waits behind a port of the same site the captain has not answered", async () => {
     const { browsers, page } = await held({ openApp: async () => undefined });
     probe(page, LISTENING);
     await flush();
     page.opened.allow({ url: APP_LINK, topLevel: true });
-    expect(browsers.fact("t1")?.reach).toEqual({ id: 1, site: SITE, port: "127.0.0.1:65112" });
+    expect(reachOf(browsers)).toEqual({ id: 1, site: SITE, port: "127.0.0.1:65112" });
   });
 });

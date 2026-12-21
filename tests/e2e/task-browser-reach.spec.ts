@@ -1,8 +1,10 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
+import { networkInterfaces } from "node:os";
 import { expect, test } from "@playwright/test";
 import * as m from "@shared/i18n/messages.generated";
 import type { TaskDetail } from "@shared/tasks";
+import { addressKind } from "../../src/core/browser/addresses";
 import {
   ALLOW_ONCE_LABEL,
   RETURN_CONTROL_LABEL,
@@ -23,6 +25,7 @@ import {
   stopTaskBrowsers,
   browserView as view,
 } from "./taskBrowser";
+import { pressWindowKey, typeInto } from "./windowKeys";
 
 /**
  * A sign-in page's call to an authenticator app on the browser's computer
@@ -32,6 +35,13 @@ import {
  * ideally finding its port by itself; the approved plan tries each port the
  * page called and asks only where a program listens, and lets Allow once
  * open the authenticator's own app link.
+ *
+ * The sign-in page is on a name off this computer, as Okta's is, so the
+ * built-in engine is shown letting a page that is not on loopback reach it:
+ * the name is the captain's private site and leads to this computer's own
+ * private network address, the nearest to a public page a run with no
+ * network can serve, and the browser reaches it through its guard as it
+ * reaches a public one.
  *
  * The promised result: the page's probe of two ports is refused and one row
  * names the port where the stand-in authenticator listens; after Allow once
@@ -76,14 +86,34 @@ document.getElementById('app').addEventListener('click', () => { location.href =
 </script></body></html>`;
 }
 
-const listen = async (server: ReturnType<typeof createServer>): Promise<number> => {
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+const listen = async (
+  server: ReturnType<typeof createServer>,
+  host = "127.0.0.1",
+): Promise<number> => {
+  await new Promise<void>((resolve) => server.listen(0, host, resolve));
   return (server.address() as AddressInfo).port;
 };
 
+const SIGN_IN_NAME = "signin.example";
+
+/** This computer's own address on a private network, which a listed name may lead to. */
+const PRIVATE_ADDRESS = Object.values(networkInterfaces())
+  .flat()
+  .find((entry) => entry?.family === "IPv4" && addressKind(entry.address) === "private")?.address;
+
 test("a sign-in's call to an authenticator app asks Allow once for the port where it listens, and for its app link", async () => {
+  test.skip(
+    !PRIVATE_ADDRESS,
+    "this computer has no address on a private network to serve the sign-in page's name",
+  );
   test.setTimeout(180_000);
-  const launched = await launchApp({ withMockProvider: true, scenarios: [taskBrowserJourneys] });
+  const launched = await launchApp({
+    withMockProvider: true,
+    scenarios: [taskBrowserJourneys],
+    env: {
+      INFINITARY_TASK_BROWSER_HOSTS: JSON.stringify({ [SIGN_IN_NAME]: [PRIVATE_ADDRESS] }),
+    },
+  });
   const { page, app } = launched;
   const challenges: string[] = [];
   const authenticator = createServer((request, response) => {
@@ -120,11 +150,12 @@ test("a sign-in's call to an authenticator app asks Allow once for the port wher
     response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
     response.end(pageHtml);
   });
-  const port = await listen(site);
-  const url = `http://127.0.0.1:${port}/`;
-  const siteName = `127.0.0.1:${port}`;
+  const port = await listen(site, "0.0.0.0");
+  const start = `http://127.0.0.1:${port}/`;
+  const siteName = `${SIGN_IN_NAME}:${port}`;
+  const url = `http://${siteName}/`;
   const authenticatorName = `127.0.0.1:${authenticatorPort}`;
-  const title = `${TASK_BROWSER_TAKE_MARKER}${url} open`;
+  const title = `${TASK_BROWSER_TAKE_MARKER}${start} open`;
   const detail = async (): Promise<TaskDetail> =>
     page.evaluate(async (wanted) => {
       const row = (await window.infinitary.tasks.board()).tasks.find((t) => t.title === wanted);
@@ -159,6 +190,14 @@ test("a sign-in's call to an authenticator app asks Allow once for the port wher
         await expect(view(page, shown.id)).toHaveAttribute("data-browser-state", "captain", {
           timeout: 30_000,
         });
+        await page.evaluate((name) => window.infinitary.browser.addPrivateSite(name), SIGN_IN_NAME);
+        const chrome = view(page, shown.id).locator("[data-browser-chrome]");
+        await pressWindowKey(app, "l", ["alt", "meta"]);
+        await typeInto(chrome.getByRole("textbox", { name: m.cardBrowserAddress() }), url);
+        await page.keyboard.press("Enter");
+        await expect
+          .poll(() => pageSays(app, url, "verified"), { timeout: 30_000 })
+          .toBe("Not tried");
         return shown;
       });
     const shown = view(page, task.id);

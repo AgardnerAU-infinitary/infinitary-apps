@@ -730,6 +730,7 @@
 "cardBrowserQuitLead" = "Este navegador se detuvo al cerrarse Infinitary.";
 "cardBrowserReachAllowed" = "%2$@ puede llegar a %1$@ hasta que devuelvas el control. Vuelve a iniciar sesión en la página.";
 "cardBrowserReachApp" = "%2$@ quiere abrir otra app en la computadora del navegador con un enlace %1$@:.";
+"cardBrowserReachAppFailed" = "La computadora no pudo abrir esa app.";
 "cardBrowserReachPort" = "%2$@ quiere llegar a un programa en la computadora del navegador en %1$@, como una app de inicio de sesión.";
 "cardBrowserRecord" = "Registro de la tarea";
 "cardBrowserReload" = "Recargar";

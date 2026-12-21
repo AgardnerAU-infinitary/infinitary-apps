@@ -773,6 +773,7 @@ object PhoneMessages {
     fun `cardBrowserQuitLead`(): String = PhoneWords.format("cardBrowserQuitLead", listOf())
     fun `cardBrowserReachAllowed`(`port`: String, `site`: String): String = PhoneWords.format("cardBrowserReachAllowed", listOf(`port`, `site`))
     fun `cardBrowserReachApp`(`app`: String, `site`: String): String = PhoneWords.format("cardBrowserReachApp", listOf(`app`, `site`))
+    fun `cardBrowserReachAppFailed`(): String = PhoneWords.format("cardBrowserReachAppFailed", listOf())
     fun `cardBrowserReachPort`(`port`: String, `site`: String): String = PhoneWords.format("cardBrowserReachPort", listOf(`port`, `site`))
     fun `cardBrowserRecord`(): String = PhoneWords.format("cardBrowserRecord", listOf())
     fun `cardBrowserReload`(): String = PhoneWords.format("cardBrowserReload", listOf())

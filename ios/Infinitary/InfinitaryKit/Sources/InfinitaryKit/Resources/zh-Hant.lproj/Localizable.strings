@@ -730,6 +730,7 @@
 "cardBrowserQuitLead" = "這個瀏覽器在 Infinitary 結束時已停止。";
 "cardBrowserReachAllowed" = "在你交還控制前，%2$@ 可以連到 %1$@。請在頁面上重新開始登入。";
 "cardBrowserReachApp" = "%2$@ 想用 %1$@: 連結開啟瀏覽器所在電腦上的另一個 App。";
+"cardBrowserReachAppFailed" = "電腦無法開啟那個 App。";
 "cardBrowserReachPort" = "%2$@ 想連到瀏覽器所在電腦上 %1$@ 的程式，例如登入 App。";
 "cardBrowserRecord" = "任務紀錄";
 "cardBrowserReload" = "重新載入";

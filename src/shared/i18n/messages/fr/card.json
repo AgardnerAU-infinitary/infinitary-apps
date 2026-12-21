@@ -163,6 +163,7 @@
   "cardBrowserQuitLead": "Ce navigateur s’est arrêté quand Infinitary a quitté.",
   "cardBrowserReachAllowed": "{site} peut atteindre {port} jusqu’à ce que vous rendiez le contrôle. Recommencez la connexion sur la page.",
   "cardBrowserReachApp": "{site} veut ouvrir une autre app sur l’ordinateur du navigateur avec un lien {app}:.",
+  "cardBrowserReachAppFailed": "L’ordinateur n’a pas pu ouvrir cette app.",
   "cardBrowserReachPort": "{site} veut atteindre un programme sur l’ordinateur du navigateur à {port}, comme une app de connexion.",
   "cardBrowserRecord": "Fiche de la tâche",
   "cardBrowserReload": "Actualiser",

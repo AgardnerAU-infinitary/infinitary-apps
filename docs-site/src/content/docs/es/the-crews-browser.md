@@ -51,7 +51,7 @@ Su ventana sigue minimizada, y las fotos que el tripulante toma de la página nu
 Puede aparecer un instante cuando un sitio abre una segunda página, y en Linux también cuando se abre el navegador.
 Nada de lo que pide una página se abre por sí solo en tu propio navegador ni en otra app.
 Un inicio de sesión que intenta llegar a una app de tu computadora, como un autenticador, se rechaza mientras conduce el tripulante.
-Mientras tienes el control, la línea sobre la página te pregunta primero.
+Mientras tienes el control, la línea sobre la página te pregunta primero, o dice que la página intentó abrir otra app.
 
 El navegador de un tripulante puede abrir:
 
@@ -114,7 +114,7 @@ Mientras tienes el control:
 - puedes escribir o pegar una dirección web en el campo de dirección, al que llegas con un clic o con ⌥⌘L (Ctrl+Alt+L en Linux y Windows), y presionar Enter para abrirla; nada registra lo que escribes ahí, así que un enlace de inicio de sesión de tu correo nunca tiene que pasar por una tarjeta;
 - un sitio web que no responde por https, o un enlace que lleva a http sin cifrar, ofrece **Abrir por http** en la línea bajo el campo de dirección; tu clic abre ese sitio por http hasta que devuelvas el control, el campo dice **No seguro** mientras estás ahí, y el tripulante sigue abriendo sitios web solo por https;
 - una página que pide tu cámara, tu micrófono, tu portapapeles o tus notificaciones te pregunta en una línea sobre la página, con **Permitir una vez** y **Ahora no**, y Devolver el control retira lo que permitiste;
-- un inicio de sesión que intenta llegar a una app de esa computadora, como un autenticador, te pregunta en la misma línea, con **Permitir una vez** y **Ahora no**: si la app escucha en un puerto, vuelve a iniciar sesión después de permitirlo, y si es un enlace propio de la app, Permitir una vez abre esa app; Devolver el control retira el puerto que permitiste;
+- un inicio de sesión que intenta llegar a una app de esa computadora, como un autenticador, te pregunta en la misma línea, con **Permitir una vez** y **Ahora no**: si la app escucha en un puerto, vuelve a iniciar sesión después de permitirlo, y si es el enlace propio de Okta Verify, Permitir una vez abre la app, aunque en una computadora que ejecuta trabajo para otra la línea solo dice que la página intentó abrir otra app; Devolver el control retira el puerto que permitiste;
 - una página que pide un archivo abre para ti el selector de archivos de Infinitary.
 
 Después de que se lo devuelves, el tripulante vuelve a mirar la página.

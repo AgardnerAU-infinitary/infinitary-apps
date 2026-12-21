@@ -51,7 +51,7 @@ Sein Fenster bleibt minimiert, und die Bilder, die das Crewmitglied von der Seit
 Es kann kurz erscheinen, wenn eine Website eine zweite Seite öffnet, und unter Linux auch, wenn der Browser startet.
 Nichts, was eine Seite verlangt, öffnet sich von selbst in deinem eigenen Browser oder in einer anderen App.
 Eine Anmeldung, die eine App auf deinem Computer erreichen will, etwa einen Authenticator, wird abgelehnt, solange das Crewmitglied steuert.
-Wenn du die Steuerung hast, fragt dich zuerst die Zeile über der Seite.
+Wenn du die Steuerung hast, fragt dich zuerst die Zeile über der Seite, oder sie sagt, dass die Seite eine andere App öffnen wollte.
 
 Der Browser eines Crewmitglieds darf Folgendes öffnen:
 
@@ -114,7 +114,7 @@ Solange du die Steuerung hast:
 - du kannst eine Webadresse ins Adressfeld tippen oder einfügen, in das dich ein Klick oder ⌥⌘L (Strg+Alt+L unter Linux und Windows) bringt, und sie mit Enter öffnen; nichts hält fest, was du dort tippst, also muss ein Anmeldelink aus deinen E-Mails nie durch eine Karte;
 - eine Website, die über https nicht antwortet, oder ein Link, der zu einfachem http führt, bietet in der Zeile unter dem Adressfeld **Über http öffnen** an; dein Klick öffnet diese Website über http, bis du die Steuerung zurückgibst, das Feld zeigt dort **Nicht sicher**, und das Crewmitglied öffnet Websites weiterhin nur über https;
 - fragt dich eine Seite, die deine Kamera, dein Mikrofon, die Zwischenablage oder Mitteilungen verlangt, in einer Zeile über der Seite, mit **Einmal erlauben** und **Nicht jetzt**, und „Steuerung zurückgeben“ nimmt zurück, was du erlaubt hast;
-- fragt dich eine Anmeldung, die eine App auf diesem Computer erreichen will, etwa einen Authenticator, in derselben Zeile, mit **Einmal erlauben** und **Nicht jetzt**: Bei einer App, die auf einem Port lauscht, startest du die Anmeldung nach dem Erlauben neu, und bei einem Link der App öffnet „Einmal erlauben“ diese App; „Steuerung zurückgeben“ nimmt einen erlaubten Port zurück;
+- fragt dich eine Anmeldung, die eine App auf diesem Computer erreichen will, etwa einen Authenticator, in derselben Zeile, mit **Einmal erlauben** und **Nicht jetzt**: Bei einer App, die auf einem Port lauscht, startest du die Anmeldung nach dem Erlauben neu, und bei Okta Verifys eigenem Link öffnet „Einmal erlauben“ die App, auf einem Computer, der Arbeit für einen anderen ausführt, sagt die Zeile aber nur, dass die Seite eine andere App öffnen wollte; „Steuerung zurückgeben“ nimmt einen erlaubten Port zurück;
 - öffnet eine Seite, die eine Datei verlangt, die eigene Dateiauswahl von Infinitary für dich.
 
 Nachdem du die Steuerung zurückgegeben hast, sieht sich das Crewmitglied die Seite neu an.

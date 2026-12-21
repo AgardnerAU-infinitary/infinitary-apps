@@ -29723,6 +29723,144 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This browser stopped when Infinitary quit.`;
   }
+  function cardBrowserReachAllowed(input2) {
+    const port = input2.port;
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لـ ‏${site} الوصول إلى ‏${port} حتى تعيد التحكم. ابدأ تسجيل الدخول من جديد في الصفحة.`;
+      case "de":
+        return `${site} darf ${port} erreichen, bis du die Kontrolle zurückgibst. Starte die Anmeldung auf der Seite neu.`;
+      case "es":
+        return `${site} puede llegar a ${port} hasta que devuelvas el control. Vuelve a iniciar sesión en la página.`;
+      case "fr":
+        return `${site} peut atteindre ${port} jusqu’à ce que vous rendiez le contrôle. Recommencez la connexion sur la page.`;
+      case "ja":
+        return `操作を返すまで、${site} は ${port} に届きます。ページでサインインをやり直してください。`;
+      case "ko":
+        return `제어를 돌려줄 때까지 ${site}이(가) ${port}에 닿을 수 있어요. 페이지에서 로그인을 다시 시작하세요.`;
+      case "pl":
+        return `Strona ${site} może łączyć się z ${port}, dopóki nie oddasz sterowania. Zacznij logowanie na stronie od nowa.`;
+      case "pt-BR":
+        return `${site} pode chegar a ${port} até você devolver o controle. Comece o login de novo na página.`;
+      case "ru":
+        return `${site} может обращаться к ${port}, пока вы не вернёте управление. Начните вход на странице заново.`;
+      case "vi":
+        return `${site} được truy cập ${port} cho đến khi bạn trả lại quyền điều khiển. Hãy bắt đầu đăng nhập lại trên trang.`;
+      case "zh-Hans":
+        return `在你交还控制前，${site} 可以访问 ${port}。请在页面上重新开始登录。`;
+      case "zh-Hant":
+        return `在你交還控制前，${site} 可以連到 ${port}。請在頁面上重新開始登入。`;
+      case "en-XA":
+        return `[${site} ɱáý ŕéáçĥ ${port} ûñţîļ ýöû ŕéţûŕñ çöñţŕöļ. Šţáŕţ ţĥé šîĝñ-îñ áĝáîñ öñ ţĥé þáĝé. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${site}‮ may reach ‬${port}‮ until you return control. Start the sign-in again on the page.‬`;
+    }
+    return `${site} may reach ${port} until you return control. Start the sign-in again on the page.`;
+  }
+  function cardBrowserReachApp(input2) {
+    const app = input2.app;
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يريد ‏${site} فتح تطبيق آخر على حاسوب المتصفح برابط ‏${app}:.`;
+      case "de":
+        return `${site} möchte mit einem ${app}:-Link eine andere App auf dem Computer des Browsers öffnen.`;
+      case "es":
+        return `${site} quiere abrir otra app en la computadora del navegador con un enlace ${app}:.`;
+      case "fr":
+        return `${site} veut ouvrir une autre app sur l’ordinateur du navigateur avec un lien ${app}:.`;
+      case "ja":
+        return `${site} が ${app}: リンクで、ブラウザーのコンピューター上の別のアプリを開こうとしています。`;
+      case "ko":
+        return `${site}이(가) ${app}: 링크로 브라우저 컴퓨터의 다른 앱을 열려고 해요.`;
+      case "pl":
+        return `Strona ${site} chce otworzyć inną aplikację na komputerze przeglądarki linkiem ${app}:.`;
+      case "pt-BR":
+        return `${site} quer abrir outro app no computador do navegador com um link ${app}:.`;
+      case "ru":
+        return `${site} хочет открыть другое приложение на компьютере браузера по ссылке ${app}:.`;
+      case "vi":
+        return `${site} muốn mở một ứng dụng khác trên máy tính chạy trình duyệt bằng liên kết ${app}:.`;
+      case "zh-Hans":
+        return `${site} 想用 ${app}: 链接打开浏览器所在电脑上的另一个应用。`;
+      case "zh-Hant":
+        return `${site} 想用 ${app}: 連結開啟瀏覽器所在電腦上的另一個 App。`;
+      case "en-XA":
+        return `[${site} ŵáñţš ţö öþéñ áñöţĥéŕ áþþ öñ ţĥé ƀŕöŵšéŕ'š çöɱþûţéŕ ŵîţĥ á ${app}: ļîñķ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${site}‮ wants to open another app on the browser's computer with a ‬${app}‮: link.‬`;
+    }
+    return `${site} wants to open another app on the browser's computer with a ${app}: link.`;
+  }
+  function cardBrowserReachAppFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على الحاسوب فتح هذا التطبيق.`;
+      case "de":
+        return `Der Computer konnte diese App nicht öffnen.`;
+      case "es":
+        return `La computadora no pudo abrir esa app.`;
+      case "fr":
+        return `L’ordinateur n’a pas pu ouvrir cette app.`;
+      case "ja":
+        return `コンピューターがそのアプリを開けませんでした。`;
+      case "ko":
+        return `컴퓨터가 그 앱을 열지 못했어요.`;
+      case "pl":
+        return `Komputer nie mógł otworzyć tej aplikacji.`;
+      case "pt-BR":
+        return `O computador não conseguiu abrir esse app.`;
+      case "ru":
+        return `Компьютеру не удалось открыть это приложение.`;
+      case "vi":
+        return `Máy tính không mở được ứng dụng đó.`;
+      case "zh-Hans":
+        return `电脑无法打开那个应用。`;
+      case "zh-Hant":
+        return `電腦無法開啟那個 App。`;
+      case "en-XA":
+        return `[Ţĥé çöɱþûţéŕ çöûļð ñöţ öþéñ ţĥáţ áþþ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The computer could not open that app.‬`;
+    }
+    return `The computer could not open that app.`;
+  }
+  function cardBrowserReachPort(input2) {
+    const port = input2.port;
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يريد ‏${site} الوصول إلى برنامج على حاسوب المتصفح عند ‏${port}، مثل تطبيق تسجيل دخول.`;
+      case "de":
+        return `${site} möchte ein Programm auf dem Computer des Browsers unter ${port} erreichen, etwa eine Anmelde-App.`;
+      case "es":
+        return `${site} quiere llegar a un programa en la computadora del navegador en ${port}, como una app de inicio de sesión.`;
+      case "fr":
+        return `${site} veut atteindre un programme sur l’ordinateur du navigateur à ${port}, comme une app de connexion.`;
+      case "ja":
+        return `${site} がブラウザーのコンピューター上の ${port} にあるプログラム (サインイン用アプリなど) に届こうとしています。`;
+      case "ko":
+        return `${site}이(가) 브라우저 컴퓨터의 ${port}에 있는 프로그램(로그인 앱 등)에 닿으려고 해요.`;
+      case "pl":
+        return `Strona ${site} chce połączyć się z programem na komputerze przeglądarki pod adresem ${port}, na przykład z aplikacją do logowania.`;
+      case "pt-BR":
+        return `${site} quer chegar a um programa no computador do navegador em ${port}, como um app de login.`;
+      case "ru":
+        return `${site} хочет обратиться к программе на компьютере браузера по адресу ${port}, например к приложению для входа.`;
+      case "vi":
+        return `${site} muốn truy cập một chương trình trên máy tính chạy trình duyệt tại ${port}, chẳng hạn ứng dụng đăng nhập.`;
+      case "zh-Hans":
+        return `${site} 想访问浏览器所在电脑上 ${port} 处的程序，例如登录应用。`;
+      case "zh-Hant":
+        return `${site} 想連到瀏覽器所在電腦上 ${port} 的程式，例如登入 App。`;
+      case "en-XA":
+        return `[${site} ŵáñţš ţö ŕéáçĥ á þŕöĝŕáɱ öñ ţĥé ƀŕöŵšéŕ'š çöɱþûţéŕ áţ ${port}, šûçĥ áš á šîĝñ-îñ áþþ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${site}‮ wants to reach a program on the browser's computer at ‬${port}‮, such as a sign-in app.‬`;
+    }
+    return `${site} wants to reach a program on the browser's computer at ${port}, such as a sign-in app.`;
+  }
   function cardBrowserRecord() {
     switch (currentLanguage()) {
       case "ar":
@@ -290302,6 +290440,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardBrowserPageYours,
     cardBrowserPageYoursOff,
     cardBrowserQuitLead,
+    cardBrowserReachAllowed,
+    cardBrowserReachApp,
+    cardBrowserReachAppFailed,
+    cardBrowserReachPort,
     cardBrowserRecord,
     cardBrowserReload,
     cardBrowserReport,
@@ -297666,6 +297808,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardBrowserPageYours": ["site"],
     "cardBrowserPageYoursOff": ["off", "site"],
     "cardBrowserQuitLead": [],
+    "cardBrowserReachAllowed": ["port", "site"],
+    "cardBrowserReachApp": ["app", "site"],
+    "cardBrowserReachAppFailed": [],
+    "cardBrowserReachPort": ["port", "site"],
     "cardBrowserRecord": [],
     "cardBrowserReload": [],
     "cardBrowserReport": [],
@@ -322497,6 +322643,13 @@ ${FRAME_KEYBOARD_SCRIPT}
     where: _enum(["engine", "away"])
   });
   const taskBrowserToldAppSchema = object({ site: string() });
+  const taskBrowserReachSchema = object({
+    id: number().int().positive(),
+    site: string(),
+    port: string().max(300).optional(),
+    app: string().max(300).optional(),
+    allowed: literal(true).optional()
+  }).refine((reach) => reach.port === void 0 !== (reach.app === void 0));
   const TASK_BROWSER_BLOCKS = ["local", "private", "insecure"];
   const taskBrowserFactSchema = discriminatedUnion("state", [
     object({
@@ -322572,6 +322725,8 @@ ${FRAME_KEYBOARD_SCRIPT}
       told: taskBrowserToldSchema.optional(),
       /** While the captain holds it, a move to another app it last refused, when no passkey was told since. */
       toldApp: taskBrowserToldAppSchema.optional(),
+      /** While the captain holds it, a refused call to a program on its computer that Allow once can let through. */
+      reach: taskBrowserReachSchema.optional(),
       /**
        * Nothing answers at the loopback address its page is on: a connection
        * to it was refused (docs/task-browser.md, "When nothing answers"). It

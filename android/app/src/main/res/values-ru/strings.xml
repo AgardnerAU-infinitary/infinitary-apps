@@ -961,6 +961,7 @@
     <string name="cardBrowserQuitLead">Этот браузер остановился, когда Infinitary завершил работу.</string>
     <string name="cardBrowserReachAllowed">%2$s может обращаться к %1$s, пока вы не вернёте управление. Начните вход на странице заново.</string>
     <string name="cardBrowserReachApp">%2$s хочет открыть другое приложение на компьютере браузера по ссылке %1$s:.</string>
+    <string name="cardBrowserReachAppFailed">Компьютеру не удалось открыть это приложение.</string>
     <string name="cardBrowserReachPort">%2$s хочет обратиться к программе на компьютере браузера по адресу %1$s, например к приложению для входа.</string>
     <string name="cardBrowserRecord">Журнал задачи</string>
     <string name="cardBrowserReload">Обновить</string>

@@ -885,6 +885,7 @@
     <string name="cardBrowserQuitLead">This browser stopped when Infinitary quit.</string>
     <string name="cardBrowserReachAllowed">%2$s may reach %1$s until you return control. Start the sign-in again on the page.</string>
     <string name="cardBrowserReachApp">%2$s wants to open another app on the browser\'s computer with a %1$s: link.</string>
+    <string name="cardBrowserReachAppFailed">The computer could not open that app.</string>
     <string name="cardBrowserReachPort">%2$s wants to reach a program on the browser\'s computer at %1$s, such as a sign-in app.</string>
     <string name="cardBrowserRecord">Task record</string>
     <string name="cardBrowserReload">Reload</string>

@@ -144,7 +144,7 @@ So each engine refuses such a move before Chrome acts on it, in three ways:
 
 A new window or tab to such an address is refused by the core like any other second page ("A second page").
 While the crewmate drives, the next answer lists it as not a web address.
-While the captain holds the page, the row asks whether to open it with Allow once ("A program on the browser's computer"), and the crewmate's first look after the return names the site ("Taking control").
+While the captain holds the page, the line under the row says the page tried to open another app, the row asks whether to open Okta Verify's link with Allow once ("A program on the browser's computer"), and the crewmate's first look after the return names the site ("Taking control").
 
 ### A page on a refused address
 
@@ -278,20 +278,21 @@ What the captain was told goes with control.
 ### A program on the browser's computer
 
 A sign-in can call an app on the person's computer: Okta Verify, for one, listens on a loopback port, and the sign-in page tries a list of ports (`http://127.0.0.1:8769/probe` and others) and talks to the one that answers.
-Another way is a move to the app's own link, such as `com-okta-authenticator:` or `msauth:`, which only that app opens.
+Another way is a move to the app's own link, such as `com-okta-authenticator:`, which only that app opens.
 Both are refused ("Where a page may go"), and while the crewmate drives they stay refused.
 While the captain holds the page, either waits in the row above the page for Allow once or Not now, answered through `inf:browser:ask` like any ask, with a number from the same count (`SiteAsks.answerAsk`, `src/core/browser/siteAsks.ts`); the browser's fact carries it as `reach` (`browser-reach` in `src/shared/contract-changes/`).
 
 - A page's call to another server on the browser's computer that the browser refused (`SiteAsks.pageCalled`) makes that computer try the port it called once, as it does when nothing answers ("When nothing answers", `probeLoopback`), for each pair of the page's origin and the port's.
+  It tries one port at a time, with at most 16 calls waiting (`REACH_QUEUE_MAX`), so a page that calls thousands of ports never opens thousands of connections; a call past that is tried when the page calls again.
   Only a port where something listens is asked, so a sign-in page that tries six ports raises one row, `<site> wants to reach a program on the browser's computer at 127.0.0.1:8769, such as a sign-in app.` (`cardBrowserReachPort`).
   The check never says which program listens: any app on any platform is asked the same way.
 - Allow once lets documents at the page's origin reach that loopback origin (`reachAllowed`, `decidePageRequest`), and the guard carries that port for the browser's installed engine (`local`).
   The page called before the captain answered, so it has to call again: the line under the row reads `<site> may reach 127.0.0.1:8769 until you return control. Start the sign-in again on the page.` (`cardBrowserReachAllowed`).
   Chrome's own local network permission is never granted: its pages reach loopback through the guard, which is what decides.
-- A move to an app's link (`opensAnotherApp`) asks `<site> wants to open another app on the browser's computer with a com-okta-authenticator: link.` (`cardBrowserReachApp`), naming only the link's scheme, since the rest may carry a sign-in's code.
+- A move to Okta Verify's link (`ALLOW_ONCE_APPS`, `src/core/browser/browserRecord.ts`), the one app link Allow once opens, asks `<site> wants to open another app on the browser's computer with a com-okta-authenticator: link.` (`cardBrowserReachApp`), naming only the link's scheme, since the rest may carry a sign-in's code.
   Allow once opens the whole link in the app the system gives it, on the computer the browser runs on (`HostTaskBrowser.openApp`), once; the page stays where it was.
-  A computer that runs work for another has no such opener, so there the line `tried to open another app` stays ("A site's asks").
-- One waits at a time, while its site is on the page; another call of the same site meanwhile is not asked, while one after a port was allowed is.
+  Every other app's link, and Okta Verify's on a computer that runs work for another, which has no such opener, only gets the line `tried to open another app` ("A move to another app").
+- One waits at a time, while its site is on the page; another call of the same site meanwhile is not asked, while one after a port was allowed is, and a port that answered meanwhile is tried again on the page's next call.
   Not now ends it, and that pair is not asked again while the captain holds the page.
 - Return control ends a waiting one and takes back every port allowed, so the crewmate's pages never reach the program.
 

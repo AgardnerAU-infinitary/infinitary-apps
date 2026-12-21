@@ -156,6 +156,7 @@
   "cardBrowserQuitLead": "This browser stopped when Infinitary quit.",
   "cardBrowserReachAllowed": "{site} may reach {port} until you return control. Start the sign-in again on the page.",
   "cardBrowserReachApp": "{site} wants to open another app on the browser's computer with a {app}: link.",
+  "cardBrowserReachAppFailed": "The computer could not open that app.",
   "cardBrowserReachPort": "{site} wants to reach a program on the browser's computer at {port}, such as a sign-in app.",
   "cardBrowserRecord": "Task record",
   "cardBrowserReload": "Reload",

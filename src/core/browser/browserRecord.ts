@@ -181,6 +181,8 @@ export type Browser = {
    * Return control.
    */
   reachSeen?: Set<string>;
+  /** The calls waiting to have their port checked, the first one being checked now. */
+  reachQueue?: { pair: string; site: string; host: string; port: number; origin: string }[];
   /** What a page's dialog waits on the captain to answer now: one dialog at a time. */
   dialog?: PageDialog;
   /** How many dialogs it put to the captain: the next one's number follows. */
@@ -419,22 +421,30 @@ export function siteOf(url: string): string {
 export type AppTold = { kind: "app"; site: string };
 
 /**
+ * The app links Allow once may open (docs/task-browser.md, "A program on the
+ * browser's computer"): Okta Verify's, the approved plan's one. Every other
+ * app link is only told.
+ */
+const ALLOW_ONCE_APPS: ReadonlySet<string> = new Set(["com-okta-authenticator"]);
+
+/**
  * A page of the browser asked to go to `url`, which the core refused: while
  * the captain holds the browser and it is an address only another app could
  * open, the view says so under the row, by the page's site, and the
- * crewmate's first look after the return names that site. The move also
- * waits as `reach` for Allow once, which opens it (docs/task-browser.md, "A
- * program on the browser's computer"), unless an earlier call of the same
- * site waits there. True when the line or the ask changed.
+ * crewmate's first look after the return names that site. A link of an app
+ * Allow once may open, on a host that can open it (`canOpen`), also waits
+ * as `reach` for Allow once (docs/task-browser.md, "A program on the
+ * browser's computer"), unless an earlier call of the same site waits
+ * there. True when the line or the ask changed.
  */
-export function toldApp(browser: Browser, url: string): boolean {
+export function toldApp(browser: Browser, url: string, canOpen: boolean): boolean {
   if (browser.control !== "captain" || !opensAnotherApp(url)) return false;
   const site = siteOf(addressOf(browser, browser.current));
   browser.askedApp = site;
   let changed = false;
-  if (!reachWaits(browser, site)) {
+  const app = url.slice(0, url.indexOf(":")).toLowerCase();
+  if (canOpen && ALLOW_ONCE_APPS.has(app) && !reachWaits(browser, site)) {
     browser.asks = (browser.asks ?? 0) + 1;
-    const app = url.slice(0, url.indexOf(":")).toLowerCase();
     browser.reach = { id: browser.asks, site, kind: "app", app, url };
     changed = true;
   }

@@ -730,6 +730,7 @@
 "cardBrowserQuitLead" = "This browser stopped when Infinitary quit.";
 "cardBrowserReachAllowed" = "%2$@ may reach %1$@ until you return control. Start the sign-in again on the page.";
 "cardBrowserReachApp" = "%2$@ wants to open another app on the browser's computer with a %1$@: link.";
+"cardBrowserReachAppFailed" = "The computer could not open that app.";
 "cardBrowserReachPort" = "%2$@ wants to reach a program on the browser's computer at %1$@, such as a sign-in app.";
 "cardBrowserRecord" = "Task record";
 "cardBrowserReload" = "Reload";

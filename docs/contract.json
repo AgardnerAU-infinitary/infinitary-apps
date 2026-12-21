@@ -100520,6 +100520,35 @@
                       "site"
                     ]
                   },
+                  "reach": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "site": {
+                        "type": "string"
+                      },
+                      "port": {
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      "app": {
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      "allowed": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "site"
+                    ]
+                  },
                   "unanswered": {
                     "type": "boolean",
                     "const": true
@@ -170464,6 +170493,35 @@
                               "site"
                             ]
                           },
+                          "reach": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "site": {
+                                "type": "string"
+                              },
+                              "port": {
+                                "type": "string",
+                                "maxLength": 300
+                              },
+                              "app": {
+                                "type": "string",
+                                "maxLength": 300
+                              },
+                              "allowed": {
+                                "type": "boolean",
+                                "const": true
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "site"
+                            ]
+                          },
                           "unanswered": {
                             "type": "boolean",
                             "const": true
@@ -209624,6 +209682,35 @@
                               }
                             },
                             "required": [
+                              "site"
+                            ]
+                          },
+                          "reach": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "site": {
+                                "type": "string"
+                              },
+                              "port": {
+                                "type": "string",
+                                "maxLength": 300
+                              },
+                              "app": {
+                                "type": "string",
+                                "maxLength": 300
+                              },
+                              "allowed": {
+                                "type": "boolean",
+                                "const": true
+                              }
+                            },
+                            "required": [
+                              "id",
                               "site"
                             ]
                           },

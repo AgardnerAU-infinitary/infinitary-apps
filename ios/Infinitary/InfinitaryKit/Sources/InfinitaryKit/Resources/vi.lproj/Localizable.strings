@@ -730,6 +730,7 @@
 "cardBrowserQuitLead" = "Trình duyệt này đã dừng khi Infinitary thoát.";
 "cardBrowserReachAllowed" = "%2$@ được truy cập %1$@ cho đến khi bạn trả lại quyền điều khiển. Hãy bắt đầu đăng nhập lại trên trang.";
 "cardBrowserReachApp" = "%2$@ muốn mở một ứng dụng khác trên máy tính chạy trình duyệt bằng liên kết %1$@:.";
+"cardBrowserReachAppFailed" = "Máy tính không mở được ứng dụng đó.";
 "cardBrowserReachPort" = "%2$@ muốn truy cập một chương trình trên máy tính chạy trình duyệt tại %1$@, chẳng hạn ứng dụng đăng nhập.";
 "cardBrowserRecord" = "Hồ sơ tác vụ";
 "cardBrowserReload" = "Tải lại";

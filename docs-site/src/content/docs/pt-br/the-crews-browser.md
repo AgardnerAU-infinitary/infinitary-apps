@@ -51,7 +51,7 @@ A janela dele continua minimizada, e as imagens que o tripulante tira da página
 Ela pode aparecer por um instante quando um site abre uma segunda página, e no Linux também quando o navegador abre.
 Nada que uma página peça se abre sozinho no seu próprio navegador ou em outro app.
 Um login que tenta chegar a um app do seu computador, como um autenticador, é recusado enquanto o tripulante conduz.
-Enquanto você tem o controle, a linha acima da página pergunta a você antes.
+Enquanto você tem o controle, a linha acima da página pergunta a você antes, ou diz que a página tentou abrir outro app.
 
 O navegador de um tripulante pode abrir:
 
@@ -114,7 +114,7 @@ Enquanto você tem o controle:
 - você pode digitar ou colar um endereço da web no campo de endereço, aonde um clique ou ⌥⌘L (Ctrl+Alt+L no Linux e no Windows) leva você, e apertar Enter para abri-lo; nada registra o que você digita ali, então um link de login do seu e-mail nunca precisa passar por um cartão;
 - um site que não responde por https, ou um link que leva a http simples, oferece **Abrir por http** na linha abaixo do campo de endereço; seu clique abre esse site por http até você devolver o controle, o campo diz **Não seguro** enquanto você estiver lá, e o tripulante continua abrindo sites só por https;
 - uma página que pede sua câmera, seu microfone, sua área de transferência ou notificações pergunta a você em uma linha acima da página, com **Permitir uma vez** e **Agora não**, e Devolver o controle retira o que você permitiu;
-- um login que tenta chegar a um app desse computador, como um autenticador, pergunta a você na mesma linha, com **Permitir uma vez** e **Agora não**: se o app escuta numa porta, comece o login de novo depois de permitir, e se é um link próprio do app, Permitir uma vez abre esse app; Devolver o controle retira a porta que você permitiu;
+- um login que tenta chegar a um app desse computador, como um autenticador, pergunta a você na mesma linha, com **Permitir uma vez** e **Agora não**: se o app escuta numa porta, comece o login de novo depois de permitir, e se é o link próprio do Okta Verify, Permitir uma vez abre o app, mas num computador que executa trabalho para outro a linha só diz que a página tentou abrir outro app; Devolver o controle retira a porta que você permitiu;
 - uma página que pede um arquivo abre para você o seletor de arquivos do próprio Infinitary.
 
 Depois que você devolve o controle, o tripulante olha a página de novo.

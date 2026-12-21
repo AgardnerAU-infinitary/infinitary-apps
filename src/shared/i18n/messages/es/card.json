@@ -163,6 +163,7 @@
   "cardBrowserQuitLead": "Este navegador se detuvo al cerrarse Infinitary.",
   "cardBrowserReachAllowed": "{site} puede llegar a {port} hasta que devuelvas el control. Vuelve a iniciar sesión en la página.",
   "cardBrowserReachApp": "{site} quiere abrir otra app en la computadora del navegador con un enlace {app}:.",
+  "cardBrowserReachAppFailed": "La computadora no pudo abrir esa app.",
   "cardBrowserReachPort": "{site} quiere llegar a un programa en la computadora del navegador en {port}, como una app de inicio de sesión.",
   "cardBrowserRecord": "Registro de la tarea",
   "cardBrowserReload": "Recargar",

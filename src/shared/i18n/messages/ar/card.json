@@ -184,6 +184,7 @@
   "cardBrowserQuitLead": "توقف هذا المتصفح عند إغلاق Infinitary.",
   "cardBrowserReachAllowed": "يمكن لـ ‏{site} الوصول إلى ‏{port} حتى تعيد التحكم. ابدأ تسجيل الدخول من جديد في الصفحة.",
   "cardBrowserReachApp": "يريد ‏{site} فتح تطبيق آخر على حاسوب المتصفح برابط ‏{app}:.",
+  "cardBrowserReachAppFailed": "تعذّر على الحاسوب فتح هذا التطبيق.",
   "cardBrowserReachPort": "يريد ‏{site} الوصول إلى برنامج على حاسوب المتصفح عند ‏{port}، مثل تطبيق تسجيل دخول.",
   "cardBrowserRecord": "سجل المهمة",
   "cardBrowserReload": "إعادة التحميل",

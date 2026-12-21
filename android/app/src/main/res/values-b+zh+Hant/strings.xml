@@ -847,6 +847,7 @@
     <string name="cardBrowserQuitLead">這個瀏覽器在 Infinitary 結束時已停止。</string>
     <string name="cardBrowserReachAllowed">在你交還控制前，%2$s 可以連到 %1$s。請在頁面上重新開始登入。</string>
     <string name="cardBrowserReachApp">%2$s 想用 %1$s: 連結開啟瀏覽器所在電腦上的另一個 App。</string>
+    <string name="cardBrowserReachAppFailed">電腦無法開啟那個 App。</string>
     <string name="cardBrowserReachPort">%2$s 想連到瀏覽器所在電腦上 %1$s 的程式，例如登入 App。</string>
     <string name="cardBrowserRecord">任務紀錄</string>
     <string name="cardBrowserReload">重新載入</string>

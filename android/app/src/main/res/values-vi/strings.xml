@@ -847,6 +847,7 @@
     <string name="cardBrowserQuitLead">Trình duyệt này đã dừng khi Infinitary thoát.</string>
     <string name="cardBrowserReachAllowed">%2$s được truy cập %1$s cho đến khi bạn trả lại quyền điều khiển. Hãy bắt đầu đăng nhập lại trên trang.</string>
     <string name="cardBrowserReachApp">%2$s muốn mở một ứng dụng khác trên máy tính chạy trình duyệt bằng liên kết %1$s:.</string>
+    <string name="cardBrowserReachAppFailed">Máy tính không mở được ứng dụng đó.</string>
     <string name="cardBrowserReachPort">%2$s muốn truy cập một chương trình trên máy tính chạy trình duyệt tại %1$s, chẳng hạn ứng dụng đăng nhập.</string>
     <string name="cardBrowserRecord">Hồ sơ tác vụ</string>
     <string name="cardBrowserReload">Tải lại</string>
