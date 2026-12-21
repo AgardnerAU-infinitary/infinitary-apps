@@ -3,6 +3,9 @@
 # whose arguments contain FAULT_MATCH: it fails it (FAULT_KIND=exit), or lets it finish and
 # then changes FAULT_PATH inside its destination as a copy that lost an owner, a mode or the
 # fraction of a second of a modification time, or copied a package's bytes wrongly, would.
+# Two kinds stand for the account acting while root works: occupy makes a folder at the
+# destination first when the destination holds FAULT_MATCH, and swap-profile, once the call has
+# finished, moves the folder FAULT_PATH aside and makes a new one in its place.
 tool="$(basename "$0")"
 real="/usr/bin/$tool"
 hit=0
@@ -16,6 +19,8 @@ case "$FAULT_KIND" in
   root-owner) "$real" "$@" && chown -h 0:0 "$dest/$FAULT_PATH" ;;
   mode) "$real" "$@" && chmod 700 "$dest/$FAULT_PATH" ;;
   corrupt) "$real" "$@" && printf x >> "$dest/$FAULT_PATH" ;;
+  occupy) [[ "$dest" == *"$FAULT_MATCH"* ]] && install -d -o 1007 -g 1007 "$dest"; exec "$real" "$@" ;;
+  swap-profile) "$real" "$@" && /usr/bin/mv "$FAULT_PATH" "$FAULT_PATH.swapped" && install -d -m 700 -o 1007 -g 1007 "$FAULT_PATH" ;;
   whole-second) "$real" "$@" && touch -h -d "@$(stat -c %Y "$dest/$FAULT_PATH")" "$dest/$FAULT_PATH" ;;
   *) echo "fault stand-in: unknown FAULT_KIND $FAULT_KIND" >&2; exit 2 ;;
 esac

@@ -21,6 +21,7 @@ LAUNCHER=/opt/infinitary/resources/launcher/infinitary
 # check and its use reaches root.
 BACKUPS=/var/backups/infinitary-pilot-0.8.20
 MARK="$BACKUPS/backup-path"
+HOLD=.infinitary-pilot-hold
 
 [ "$(id -u)" = 0 ] || { echo "Run it with sudo."; exit 1; }
 us() { systemctl --user -M "$ACCT@" "$@"; }
@@ -32,6 +33,30 @@ sha_ok() { echo "$2  $1" | sha256sum -c - >/dev/null 2>&1; }
 # its path, and names what is in it relative to it: the account can rename or replace the names
 # above it afterwards, but cannot send a root copy, move or write anywhere else.
 enter() { cd -P -- "$1" 2>/dev/null && [ "$(pwd -P)" = "$1" ]; }
+
+# Root copies, compares and restores the profile inside a folder it makes beside it, owned by root
+# with mode 700. The account can neither look inside that folder nor move it to another one, so
+# nothing it runs can change or replace the held profile between root's checks and their use.
+hold() {
+  enter "$HOMEDIR/.config" && mkdir -m 700 -- "$HOLD" && enter "$HOMEDIR/.config/$HOLD" &&
+    [ "$(stat -c '%u %a' .)" = "0 700" ]
+}
+# Puts the held profile back at its name. mv -n renames without replacing, so it fails while
+# anything, even a symlink, holds that name.
+hand_back() {
+  mv -n -T infinitary ../infinitary && [ ! -e infinitary ] && [ ! -L infinitary ] && cd .. && rmdir -- "$HOLD"
+}
+# Stops after putting the held profile back, or says where it is held when its name is taken.
+held_fail() {
+  if [ -d infinitary ] && ! { mv -n -T infinitary ../infinitary && [ ! -e infinitary ] && [ ! -L infinitary ]; }; then
+    set -- "$1 The profile is held, unchanged, at $HOMEDIR/.config/$HOLD/infinitary."
+  else
+    cd .. && rmdir -- "$HOLD"
+  fi
+  fail "$1"
+}
+# True while the profile's path, with no symlink on it, still leads to the folder root verified.
+in_place() { (enter "$PROFILE" && [ "$(stat -c '%d:%i' .)" = "$1" ]); }
 
 # Compares two trees without diff -r: GNU diff opens a character device whose copy has another
 # ctime, and an overlayfs whiteout (a 0,0 device) cannot be opened, so diff -r can fail on a
@@ -105,9 +130,12 @@ cutover)
   # Root copies, compares and restores the profile: only root reads the mode-000 overlayfs
   # work directories a rootless container leaves, and keeps their 0,0 character devices and
   # the files owned by subordinate UIDs exactly.
-  enter "$PROFILE" || fail "$PROFILE is not a folder, or a symlink is on its path; the worker stays stopped. Backup: $B"
-  cp -a . "$B/config-infinitary" || fail "the profile copy did not finish; the worker stays stopped. Backup: $B"
-  same_tree . "$B/config-infinitary" || fail "the profile copy differs from the profile; the worker stays stopped. Backup: $B"
+  hold || fail "the holding folder $HOMEDIR/.config/$HOLD was not made; the worker stays stopped. Backup: $B"
+  mv -T ../infinitary infinitary && [ -d infinitary ] && [ ! -L infinitary ] || held_fail "$PROFILE was not moved into the holding folder; the worker stays stopped. Backup: $B"
+  cp -a infinitary "$B/config-infinitary" || held_fail "the profile copy did not finish; the worker stays stopped. Backup: $B"
+  same_tree infinitary "$B/config-infinitary" || held_fail "the profile copy differs from the profile; the worker stays stopped. Backup: $B"
+  KEPT="$(stat -c '%d:%i' infinitary)"
+  hand_back || held_fail "the profile was not put back at $PROFILE; the worker stays stopped. Backup: $B"
   enter "$UNITS" || fail "$UNITS is not a folder, or a symlink is on its path; the worker stays stopped. Backup: $B"
   cp -a . "$B/systemd-user" || fail "the user units copy did not finish; the worker stays stopped. Backup: $B"
   cd /
@@ -130,6 +158,7 @@ cutover)
   [ "$(readlink -f /usr/bin/infinitary)" = "$LAUNCHER" ] || fail "/usr/bin/infinitary does not lead to the launcher"
   [ "$(runuser -u "$ACCT" -- /usr/bin/infinitary --version)" = "Infinitary 0.8.20" ] || fail "the command does not report 0.8.20"
   say "5. start the worker"
+  in_place "$KEPT" || fail "$PROFILE is no longer the profile that was backed up; the worker stays stopped. Backup: $B"
   us start "$UNIT" || fail "the worker did not start; backup: $B"
   sleep 20
   us is-active --quiet "$UNIT" || fail "the worker is not active 20 seconds after its start"
@@ -146,20 +175,21 @@ rollback)
   ASIDE_NAME="infinitary.after-0.8.20-$(date +%Y%m%d-%H%M%S)"
   ASIDE="$HOMEDIR/.config/$ASIDE_NAME"
   enter "$HOMEDIR/.config" || fail "$HOMEDIR/.config is not a folder, or a symlink is on its path; the worker stays stopped. Backup: $B"
-  [ ! -e "$ASIDE_NAME" ] && [ ! -L "$ASIDE_NAME" ] || fail "$ASIDE is already there; the worker stays stopped. Backup: $B"
-  # -T renames the profile itself, never into a folder or through a symlink at the new name.
-  say "2. keep the 0.8.20 profile aside at $ASIDE"; mv -T infinitary "$ASIDE_NAME" || fail "the 0.8.20 profile was not moved aside; the worker stays stopped. Backup: $B"
+  # -T renames the profile itself, never into a folder at the new name; -n never replaces
+  # anything already there.
+  say "2. keep the 0.8.20 profile aside at $ASIDE"
+  mv -n -T infinitary "$ASIDE_NAME" && [ ! -e infinitary ] && [ ! -L infinitary ] ||
+    fail "the 0.8.20 profile was not moved aside, or $ASIDE was already there; the worker stays stopped. Backup: $B"
   cd /
   say "3. reinstall fork 0.8.18-alpha.1001"
   apt-get install -y --allow-downgrades "$B/$(basename "$OLD_DEB")" || fail "apt did not finish; the 0.8.20 profile is at $ASIDE"
   [ "$(dpkg-query -W -f '${Version}' infinitary)" = "0.8.18~alpha.1001" ] || fail "the package is not the fork after the reinstall"
   say "4. restore the pre-cut-over profile"
-  # Root restores into a folder it has just made and entered, which the account cannot write
-  # into until the copy gives the folder its saved owner and mode.
-  enter "$HOMEDIR/.config" && mkdir -m 700 infinitary && enter "$PROFILE" && [ "$(stat -c '%u %a' .)" = "0 700" ] ||
-    fail "$PROFILE could not be made for the restore, or something is in its way or on its path; the worker stays stopped. The 0.8.20 profile is at $ASIDE. Backup: $B"
-  cp -a "$B/config-infinitary/." . || fail "the profile restore did not finish; the worker stays stopped. The 0.8.20 profile is at $ASIDE. Backup: $B"
-  same_tree "$B/config-infinitary" . || fail "the restored profile differs from the backup; the worker stays stopped. The 0.8.20 profile is at $ASIDE. Backup: $B"
+  hold || fail "the holding folder $HOMEDIR/.config/$HOLD was not made; the worker stays stopped. The 0.8.20 profile is at $ASIDE. Backup: $B"
+  cp -a "$B/config-infinitary" infinitary || fail "the profile restore did not finish; the worker stays stopped. The partial restore is at $HOMEDIR/.config/$HOLD/infinitary. The 0.8.20 profile is at $ASIDE. Backup: $B"
+  same_tree "$B/config-infinitary" infinitary || fail "the restored profile differs from the backup; the worker stays stopped. It is held at $HOMEDIR/.config/$HOLD/infinitary. The 0.8.20 profile is at $ASIDE. Backup: $B"
+  KEPT="$(stat -c '%d:%i' infinitary)"
+  hand_back || fail "the restored profile was not put at $PROFILE; the worker stays stopped. It is held at $HOMEDIR/.config/$HOLD/infinitary. The 0.8.20 profile is at $ASIDE. Backup: $B"
   enter "$UNITS" || fail "$UNITS is not a folder, or a symlink is on its path; the worker stays stopped. Backup: $B"
   if [ -L "$UNIT" ] || ! cmp -s "$B/systemd-user/$UNIT" "$UNIT"; then
     # --remove-destination replaces a symlink at the unit's name instead of writing through it;
@@ -168,7 +198,9 @@ rollback)
     us daemon-reload
   fi
   cd /
-  say "5. start the worker"; us start "$UNIT" || fail "the worker did not start"
+  say "5. start the worker"
+  in_place "$KEPT" || fail "$PROFILE is no longer the restored profile; the worker stays stopped. The 0.8.20 profile is at $ASIDE. Backup: $B"
+  us start "$UNIT" || fail "the worker did not start"
   sleep 20; us is-active --quiet "$UNIT" || fail "the worker is not active 20 seconds after its start"
   say "done"; state
   echo; echo "Rollback finished at $(date '+%F %T'). The 0.8.20 profile is kept at $ASIDE."

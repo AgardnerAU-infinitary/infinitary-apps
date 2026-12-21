@@ -21,6 +21,7 @@ NEW_DEB="$HOMEDIR/infinitary-official-deb/infinitary-0.8.20-linux-amd64.deb"
 LAUNCHER=/opt/infinitary/resources/launcher/infinitary
 SNAP_REL=moved-away/00000000-0000-4000-8000-000000000001/crewmates/0000c0de/temp/rd/data/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots
 SNAP="$PROFILE/$SNAP_REL"
+HELD="$HOMEDIR/.config/.infinitary-pilot-hold/infinitary"
 STATE=/var/lib/rehearsal
 STAND_INS="$HERE/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 FAULTS="$HERE/fault:$STAND_INS"
@@ -78,7 +79,7 @@ write_unit() {
 }
 
 make_profile() {
-  rm -rf "$PROFILE" "$PROFILE".after-0.8.20-* "$HOMEDIR"/infinitary-backup-* "$HOMEDIR"/infinitary-pilot-0.8.20.backup-path "$BACKUPS"
+  rm -rf "$PROFILE" "$PROFILE".after-0.8.20-* "$PROFILE.swapped" "$(dirname "$HELD")" "$HOMEDIR"/infinitary-backup-* "$HOMEDIR"/infinitary-pilot-0.8.20.backup-path "$BACKUPS"
   install -d -m 700 "$PROFILE"
   mkdir -p "$PROFILE/work/tasks/task0001/evidence" "$PROFILE/empty"
   echo '{"inReach":true}' > "$PROFILE/work/home-reach.json"
@@ -304,6 +305,8 @@ cutover_fault() { # name, then FAULT_ variables
   check "the STOPPED line names the backup $b" names_backup "$b"
   check "the worker stays stopped" worker_is inactive
   check "the package is not changed" version_is 0.8.18~alpha.1001
+  check "the profile is back at its path, unchanged" same_as_before "$PROFILE" "$SCENARIO-profile"
+  check "no holding folder is left" test ! -e "$(dirname "$HELD")"
 }
 rollback_fault() {
   SCENARIO="$1"; shift
@@ -338,6 +341,53 @@ rollback_fault fault-profile-restore FAULT_TOOL=cp FAULT_MATCH=/config-infinitar
 rollback_fault fault-restore-loses-owner FAULT_TOOL=cp FAULT_MATCH=/config-infinitary FAULT_KIND=owner FAULT_PATH="$SUID" PATH="$FAULTS"
 rollback_fault fault-restore-changes-device-mode FAULT_TOOL=cp FAULT_MATCH=/config-infinitary FAULT_KIND=mode FAULT_PATH="$SNAP_REL/12/work/work/#24a" PATH="$FAULTS"
 rollback_fault fault-unit-restore FAULT_TOOL=cp FAULT_MATCH=work.service FAULT_KIND=exit PATH="$FAULTS"
+
+
+# The account takes the profile's name while root holds the profile: root stops, replaces nothing
+# and says where the unchanged profile is held.
+SCENARIO=fault-handback-name-taken
+reset
+run_script cutover "$SCENARIO" FAULT_TOOL=mv FAULT_MATCH=../infinitary FAULT_KIND=occupy PATH="$FAULTS"
+b="$(backup_of_log)"
+describe_exit
+check "the injected fault was reached" test -s "$STATE/fault-hits"
+check "cutover exits 1" test "$RC" = 1
+check "the STOPPED line names the backup $b" names_backup "$b"
+check "the STOPPED line names where the profile is held" sh -c "grep '^STOPPED:' '$LOG' | grep -qF 'held, unchanged, at $HELD'"
+check "the held profile is unchanged" same_as_before "$HELD" "$SCENARIO-held"
+check "the folder at the profile's name is left empty" sh -c "[ -d '$PROFILE' ] && [ -z \"\$(ls -A '$PROFILE')\" ]"
+check "the worker stays stopped" worker_is inactive
+check "the package is not changed" version_is 0.8.18~alpha.1001
+
+SCENARIO=fault-restore-handback-name-taken
+reset
+run_script cutover "$SCENARIO-cutover"
+check "the cutover before it finishes" test "$RC" = 0
+b="$(cat "$MARK" 2>/dev/null)"
+run_script rollback "$SCENARIO" FAULT_TOOL=mv FAULT_MATCH=../infinitary FAULT_KIND=occupy PATH="$FAULTS"
+describe_exit
+check "the injected fault was reached" test -s "$STATE/fault-hits"
+check "rollback exits 1" test "$RC" = 1
+check "the STOPPED line names the backup $b" names_backup "$b"
+check "the restored profile is held, equal to the profile before cutover" same_as_before "$HELD" "$SCENARIO-held"
+check "the folder at the profile's name is left empty" sh -c "[ -d '$PROFILE' ] && [ -z \"\$(ls -A '$PROFILE')\" ]"
+check "the worker stays stopped" worker_is inactive
+
+# The account swaps another folder in at the profile's path after root put the verified profile
+# back: the worker is not started on it.
+SCENARIO=fault-profile-swapped-before-start
+reset
+run_script cutover "$SCENARIO" FAULT_TOOL=cp FAULT_MATCH=sudoers.d FAULT_KIND=swap-profile FAULT_PATH="$PROFILE" PATH="$FAULTS"
+b="$(backup_of_log)"
+describe_exit
+check "the injected fault was reached" test -s "$STATE/fault-hits"
+check "cutover exits 1" test "$RC" = 1
+check "the STOPPED line names the backup $b" names_backup "$b"
+check "the worker stays stopped" worker_is inactive
+check "the backed-up profile is the one moved aside, unchanged" same_as_before "$PROFILE.swapped" "$SCENARIO-swapped"
+
+rollback_fault fault-restored-profile-swapped-before-start FAULT_TOOL=cp FAULT_MATCH=work.service FAULT_KIND=swap-profile FAULT_PATH="$PROFILE" PATH="$FAULTS"
+check "the restored profile is the one moved aside, unchanged" same_as_before "$PROFILE.swapped" "$SCENARIO-swapped"
 
 echo "RESULT: $passed passed, $failed failed"
 [ "$failed" = 0 ]
