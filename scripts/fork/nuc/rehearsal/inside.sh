@@ -14,11 +14,12 @@ HOMEDIR=/home/infinitary
 PROFILE="$HOMEDIR/.config/infinitary"
 UNITDIR="$HOMEDIR/.config/systemd/user"
 UNIT=com.getinfinitary.infinitary.work.service
-MARK="$HOMEDIR/infinitary-pilot-0.8.20.backup-path"
+BACKUPS=/var/backups/infinitary-pilot-0.8.20
+MARK="$BACKUPS/backup-path"
 OLD_DEB=/srv/infinitary-fork/releases/v0.8.18-alpha.1001/infinitary-0.8.18-alpha.1001-linux-amd64.deb
 NEW_DEB="$HOMEDIR/infinitary-official-deb/infinitary-0.8.20-linux-amd64.deb"
 LAUNCHER=/opt/infinitary/resources/launcher/infinitary
-SNAP_REL=moved-away/23dc2a01-8a5e-4178-885a-9cb1e3019caa/crewmates/795c2fe5/temp/rd/data/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots
+SNAP_REL=moved-away/00000000-0000-4000-8000-000000000001/crewmates/0000c0de/temp/rd/data/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots
 SNAP="$PROFILE/$SNAP_REL"
 STATE=/var/lib/rehearsal
 STAND_INS="$HERE/bin:/usr/sbin:/usr/bin:/sbin:/bin"
@@ -37,12 +38,18 @@ check() { # description, then a command that must succeed
 
 # Independent of the script's own compare: every entry's type, mode, owner, group, nanosecond
 # modification time and symlink target, device numbers, and each regular file's SHA-256.
+# Any find, stat or sha256sum failure fails it, so a partial listing never compares equal.
 manifest() {
   (cd "$1" && {
-    find . -printf '%y %m %U %G %T@ %p -> %l\n'
-    find . \( -type c -o -type b \) -exec stat -c 'device %t:%T %n' {} +
-    find . -type f -exec sha256sum {} +
+    find . -printf '%y %m %U %G %T@ %p -> %l\n' &&
+      find . \( -type c -o -type b \) -exec stat -c 'device %t:%T %n' {} + &&
+      find . -type f -exec sha256sum {} +
   }) | LC_ALL=C sort
+}
+# Lists a tree into $OUT/manifest-<name>.txt and compares it with the listing taken before cutover.
+same_as_before() {
+  manifest "$1" > "$OUT/manifest-$2.txt" || { echo "  could not list $1"; return 1; }
+  same_manifest "$OUT/manifest-before.txt" "$OUT/manifest-$2.txt"
 }
 
 setup_system() {
@@ -64,20 +71,21 @@ setup_system() {
 }
 
 write_unit() {
+  rm -f "$UNITDIR/$UNIT"
   printf '[Service]\nExecStart=/opt/infinitary/infinitary --ozone-platform=x11 work run\n' > "$UNITDIR/$UNIT"
   chown "$ACCT:$ACCT" "$UNITDIR/$UNIT"
 }
 
 make_profile() {
-  rm -rf "$PROFILE" "$PROFILE".after-0.8.20-* "$HOMEDIR"/infinitary-backup-* "$MARK"
+  rm -rf "$PROFILE" "$PROFILE".after-0.8.20-* "$HOMEDIR"/infinitary-backup-* "$HOMEDIR"/infinitary-pilot-0.8.20.backup-path "$BACKUPS"
   install -d -m 700 "$PROFILE"
-  mkdir -p "$PROFILE/work/tasks/f638d6de/evidence" "$PROFILE/empty"
+  mkdir -p "$PROFILE/work/tasks/task0001/evidence" "$PROFILE/empty"
   echo '{"inReach":true}' > "$PROFILE/work/home-reach.json"
-  echo 'ag-mini-m6 is in reach.' > "$PROFILE/work/service.log"
+  echo 'The home computer is in reach.' > "$PROFILE/work/service.log"
   printf '{"theme":"dark"}\n' > "$PROFILE/settings.json"; chmod 600 "$PROFILE/settings.json"
   echo 'read only' > "$PROFILE/work/read-only"; chmod 400 "$PROFILE/work/read-only"
   echo 'odd name' > "$PROFILE/name with spaces #1"
-  ln -s tasks/f638d6de "$PROFILE/work/current"
+  ln -s tasks/task0001 "$PROFILE/work/current"
   ln -s no-such-target "$PROFILE/work/dangling"
   for n in 6 7 8 9 10 11 12 13; do mkdir -p "$SNAP/$n/fs" "$SNAP/$n/work/work"; done
   # Overlayfs whiteouts: character devices with major and minor 0.
@@ -103,7 +111,8 @@ make_profile() {
   chmod 755 "$home/u"; chmod 664 "$home/u/.profile"
   chmod 711 "$SNAP"/*/work
   chmod 000 "$SNAP"/*/work/work "$SNAP/7/work/work/#229" "$SNAP/12/work/work/#24a"
-  find "$PROFILE/moved-away" -depth -exec touch -h -d '2026-12-12 12:09' {} +
+  # A fractional time, so a copy or compare that drops the nanoseconds shows.
+  find "$PROFILE/moved-away" -depth -exec touch -h -d '2026-12-12 12:09:07.123456789' {} +
 }
 
 reset() {
@@ -112,7 +121,7 @@ reset() {
   echo 0.8.18~alpha.1001 > "$STATE/version"
   echo active > "$STATE/worker"
   rm -f "$STATE/fault-hits" "$STATE/daemon-reloads"
-  manifest "$PROFILE" > "$OUT/manifest-before.txt"
+  manifest "$PROFILE" > "$OUT/manifest-before.txt" || { echo "FAIL $SCENARIO: could not list the fixture profile"; exit 1; }
 }
 
 run_script() { # verb, log name, then optional VAR=value for env
@@ -125,6 +134,12 @@ run_script() { # verb, log name, then optional VAR=value for env
 stopped_line() { grep '^STOPPED:' "$LOG"; }
 names_backup() { [ -n "$1" ] && stopped_line | grep -qF "$1"; }
 backup_of_log() { sed -n 's/^== .* 3\. back up to //p' "$LOG" | head -n 1; }
+same_trees() { # two folders, then a name for their listings in $OUT
+  manifest "$1" > "$OUT/$3-a.txt" && manifest "$2" > "$OUT/$3-b.txt" || { echo "  could not list $1 or $2"; return 1; }
+  same_manifest "$OUT/$3-a.txt" "$OUT/$3-b.txt"
+}
+# Folders owned by root with mode 700, and a file owned by root.
+root_only() { [ "$(stat -c '%u %a' "$1")" = "0 700" ] && [ "$(stat -c '%u %a' "$2")" = "0 700" ] && [ "$(stat -c %u "$3")" = 0 ]; }
 same_manifest() { cmp -s "$1" "$2" || { diff "$1" "$2" | head -n 20; false; }; }
 worker_is() { [ "$(cat "$STATE/worker")" = "$1" ]; }
 version_is() { [ "$(cat "$STATE/version")" = "$1" ]; }
@@ -145,7 +160,7 @@ fixture_reproduces_nuc() {
 
 echo "script: $SCRIPT"
 echo "script sha256: $(sha256sum "$SCRIPT" | cut -d' ' -f1)"
-echo "kernel $(uname -r); $(. /etc/os-release && echo "$PRETTY_NAME"); home on $(stat -f -c %T /home); $(cp --version | head -n 1); $(diff --version | head -n 1)"
+echo "kernel $(uname -r); $(. /etc/os-release && echo "$PRETTY_NAME"); home on $(stat -f -c %T /home), backups on $(stat -f -c %T /var/backups); $(cp --version | head -n 1); $(diff --version | head -n 1)"
 setup_system
 
 SCENARIO=fixture
@@ -162,48 +177,66 @@ check "cutover prints no STOPPED line" sh -c "! grep -q '^STOPPED:' '$LOG'"
 B="$(cat "$MARK" 2>/dev/null)"
 check "the backup path is recorded" test -n "$B"
 if [ -n "$B" ] && [ -d "$B/config-infinitary" ]; then
-  manifest "$B/config-infinitary" > "$OUT/manifest-backup.txt"
-  check "the backup has every entry with the same type, mode, owner, group, device numbers, mtime, link target and contents" same_manifest "$OUT/manifest-before.txt" "$OUT/manifest-backup.txt"
-  manifest "$UNITDIR" > "$OUT/units-before.txt"; manifest "$B/systemd-user" > "$OUT/units-backup.txt"
-  check "the backup holds the user units with their owner" same_manifest "$OUT/units-before.txt" "$OUT/units-backup.txt"
+  check "the backup has every entry with the same type, mode, owner, group, device numbers, mtime, link target and contents" same_as_before "$B/config-infinitary" backup
+  check "the backup holds the user units with their owner" same_trees "$UNITDIR" "$B/systemd-user" units
+  check "the backup and its record are root's alone" root_only "$BACKUPS" "$B" "$MARK"
+  check "the account cannot reach the backup" sh -c "! runuser -u $ACCT -- ls '$B' >/dev/null 2>&1"
+  check "the official package was installed from the backup's verified copy" sh -c "grep -qF 'from $B/infinitary-0.8.20-linux-amd64.deb' '$LOG'"
 else
   check "the backup holds a profile copy" false
 fi
-manifest "$PROFILE" > "$OUT/manifest-after-cutover.txt"
-check "cutover leaves the profile itself unchanged" same_manifest "$OUT/manifest-before.txt" "$OUT/manifest-after-cutover.txt"
+check "cutover leaves the profile itself unchanged" same_as_before "$PROFILE" after-cutover
 check "official 0.8.20 is recorded as installed" version_is 0.8.20
 check "the worker is started again" worker_is active
 
 SCENARIO=rollback
-if [ -z "$B" ]; then
-  # The script's cutover made no backup; build one as root, as the staged script's own
-  # backup would have looked, so the restore is still rehearsed.
-  B="$HOMEDIR/infinitary-backup-harness-pre-official-0.8.20"
-  install -d -m 700 -o "$ACCT" -g "$ACCT" "$B"
-  cp -a "$PROFILE" "$B/config-infinitary"; cp -a "$UNITDIR" "$B/systemd-user"; cp -a "$OLD_DEB" "$OLD_DEB.sha256" "$B/"
-  echo "$B" > "$MARK"
-  echo 0.8.20 > "$STATE/version"
-  echo "  cutover made no backup; the rehearsal made $B as root"
+if [ -n "$B" ]; then
+  # What 0.8.20 changed while it ran: a new profile file, a changed mode and a changed unit.
+  echo 'written by 0.8.20' > "$PROFILE/work/new-in-0.8.20"; chown "$ACCT:$ACCT" "$PROFILE/work/new-in-0.8.20"
+  chmod 644 "$PROFILE/settings.json"
+  echo '# 0.8.20' >> "$UNITDIR/$UNIT"
+  run_script rollback rollback
+  describe_exit
+  check "rollback exits 0" test "$RC" = 0
+  check "rollback prints no STOPPED line" sh -c "! grep -q '^STOPPED:' '$LOG'"
+  check "the restored profile matches the profile before cutover entry for entry" same_as_before "$PROFILE" restored
+  check "the 0.8.20 profile is kept aside" sh -c "ls -d '$PROFILE'.after-0.8.20-*/work/new-in-0.8.20 >/dev/null 2>&1"
+  check "the worker unit is restored from the backup" cmp -s "$B/systemd-user/$UNIT" "$UNITDIR/$UNIT"
+  check "the user units are reloaded after the unit restore" test -s "$STATE/daemon-reloads"
+  check "fork 0.8.18-alpha.1001 is recorded as installed" version_is 0.8.18~alpha.1001
+  check "the worker is started again" worker_is active
+else
+  check "rollback is rehearsed on the backup cutover recorded" false
 fi
-# What 0.8.20 changed while it ran: a new profile file, a changed mode and a changed unit.
-echo 'written by 0.8.20' > "$PROFILE/work/new-in-0.8.20"; chown "$ACCT:$ACCT" "$PROFILE/work/new-in-0.8.20"
-chmod 644 "$PROFILE/settings.json"
-echo '# 0.8.20' >> "$UNITDIR/$UNIT"
-run_script rollback rollback
+
+# A unit file the account replaced with a symlink is replaced, never written through.
+SCENARIO=rollback-unit-symlink
+reset
+run_script cutover "$SCENARIO-cutover"
+check "the cutover before it finishes" test "$RC" = 0
+echo 'root-owned file the unit symlink points at' > /etc/rehearsal-decoy
+rm "$UNITDIR/$UNIT"; ln -s /etc/rehearsal-decoy "$UNITDIR/$UNIT"; chown -h "$ACCT:$ACCT" "$UNITDIR/$UNIT"
+run_script rollback "$SCENARIO"
 describe_exit
 check "rollback exits 0" test "$RC" = 0
-check "rollback prints no STOPPED line" sh -c "! grep -q '^STOPPED:' '$LOG'"
-if [ -d "$PROFILE" ]; then
-  manifest "$PROFILE" > "$OUT/manifest-restored.txt"
-  check "the restored profile matches the profile before cutover entry for entry" same_manifest "$OUT/manifest-before.txt" "$OUT/manifest-restored.txt"
-else
-  check "the profile is restored" false
-fi
-check "the 0.8.20 profile is kept aside" sh -c "ls -d '$PROFILE'.after-0.8.20-*/work/new-in-0.8.20 >/dev/null 2>&1"
-check "the worker unit is restored from the backup" cmp -s "$B/systemd-user/$UNIT" "$UNITDIR/$UNIT"
-check "the user units are reloaded after the unit restore" test -s "$STATE/daemon-reloads"
-check "fork 0.8.18-alpha.1001 is recorded as installed" version_is 0.8.18~alpha.1001
-check "the worker is started again" worker_is active
+check "the unit is a regular file again, equal to the backup's" sh -c "[ ! -L '$UNITDIR/$UNIT' ] && cmp -s '$(cat "$MARK" 2>/dev/null)/systemd-user/$UNIT' '$UNITDIR/$UNIT'"
+check "the file the symlink pointed at is unchanged" sh -c "[ \"\$(cat /etc/rehearsal-decoy)\" = 'root-owned file the unit symlink points at' ]"
+rm -f /etc/rehearsal-decoy
+
+# A .config the account replaced with a symlink stops rollback before root moves or writes there.
+SCENARIO=rollback-config-symlink
+reset
+run_script cutover "$SCENARIO-cutover"
+check "the cutover before it finishes" test "$RC" = 0
+b="$(cat "$MARK" 2>/dev/null)"
+mv "$HOMEDIR/.config" "$HOMEDIR/.config-real"; ln -s .config-real "$HOMEDIR/.config"; chown -h "$ACCT:$ACCT" "$HOMEDIR/.config"
+run_script rollback "$SCENARIO"
+describe_exit
+check "rollback exits 1" test "$RC" = 1
+check "the STOPPED line names the backup $b" names_backup "$b"
+check "the profile is not moved" test -d "$HOMEDIR/.config-real/infinitary"
+check "the worker stays stopped" worker_is inactive
+rm "$HOMEDIR/.config"; mv "$HOMEDIR/.config-real" "$HOMEDIR/.config"
 
 # Each copy, move and compare step, made to fail in turn, must stop with a STOPPED line that
 # names the backup and leave the worker stopped.
@@ -240,8 +273,12 @@ cutover_fault fault-units-copy FAULT_TOOL=cp FAULT_MATCH=/systemd-user FAULT_KIN
 cutover_fault fault-sudoers-copy FAULT_TOOL=cp FAULT_MATCH=sudoers.d FAULT_KIND=exit PATH="$FAULTS"
 cutover_fault fault-polkit-copy FAULT_TOOL=cp FAULT_MATCH=polkit-1 FAULT_KIND=exit PATH="$FAULTS"
 cutover_fault fault-deb-copy FAULT_TOOL=cp FAULT_MATCH=.deb.sha256 FAULT_KIND=exit PATH="$FAULTS"
+cutover_fault fault-deb-copy-corrupt FAULT_TOOL=cp FAULT_MATCH=.deb.sha256 FAULT_KIND=corrupt FAULT_PATH="$(basename "$OLD_DEB")" PATH="$FAULTS"
+cutover_fault fault-official-deb-copy FAULT_TOOL=cp FAULT_MATCH=infinitary-official-deb/ FAULT_KIND=exit PATH="$FAULTS"
+cutover_fault fault-official-deb-copy-corrupt FAULT_TOOL=cp FAULT_MATCH=infinitary-official-deb/ FAULT_KIND=corrupt FAULT_PATH="$(basename "$NEW_DEB")" PATH="$FAULTS"
 cutover_fault fault-copy-loses-owner FAULT_TOOL=cp FAULT_MATCH=/config-infinitary FAULT_KIND=owner FAULT_PATH="$SUID" PATH="$FAULTS"
 cutover_fault fault-copy-loses-mode-000 FAULT_TOOL=cp FAULT_MATCH=/config-infinitary FAULT_KIND=mode FAULT_PATH="$W" PATH="$FAULTS"
+cutover_fault fault-copy-drops-nanoseconds FAULT_TOOL=cp FAULT_MATCH=/config-infinitary FAULT_KIND=whole-second FAULT_PATH="$SNAP_REL/7/work/work/#229" PATH="$FAULTS"
 cutover_fault fault-copy-changes-device-owner FAULT_TOOL=cp FAULT_MATCH=/config-infinitary FAULT_KIND=root-owner FAULT_PATH="$W/#229" PATH="$FAULTS"
 rollback_fault fault-move-aside FAULT_TOOL=mv FAULT_MATCH=after-0.8.20 FAULT_KIND=exit PATH="$FAULTS"
 rollback_fault fault-profile-restore FAULT_TOOL=cp FAULT_MATCH=/config-infinitary FAULT_KIND=exit PATH="$FAULTS"

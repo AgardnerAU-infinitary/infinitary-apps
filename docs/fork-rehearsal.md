@@ -338,15 +338,20 @@ It pins both packages' SHA-256, never purges the package, never resets the profi
 Root makes the profile backup, compares it and restores it.
 The profile can hold what a rootless container left behind: overlayfs work directories with mode 000, overlayfs whiteouts (character devices 0,0) inside them, and files owned by the account's subordinate UIDs.
 The account itself cannot read a mode-000 directory, and a copy it makes loses every other owner.
-The comparison lists each entry's type, mode, owner, group, device numbers, modification time and symlink target, and each regular file's SHA-256, instead of running `diff -r`: GNU diff opens a character device whose copy has another ctime, a whiteout cannot be opened, so `diff -r` fails on every real copy of one.
+The comparison lists each entry's type, mode, owner, group, device numbers, nanosecond modification time and symlink target, and each regular file's SHA-256, instead of running `diff -r`: GNU diff opens a character device whose copy has another ctime, and a whiteout cannot be opened, so `diff -r` can fail on a correct copy of one.
+
+The backup, the record of its folder and the copies of both packages live in `/var/backups/infinitary-pilot-0.8.20/`, owned by root with mode 700, so the account can change none of what root later reads or installs.
+Cutover installs the official package from its copy there after checking that copy's SHA-256, and rollback installs the fork package from its copy.
+Root reads and writes the account's profile and unit folders only when no symlink is on their path, and replaces a symlink at the unit file's name instead of writing through it.
 Every copy, move and comparison step stops on failure with a `STOPPED:` line that names the backup folder, and leaves the worker stopped.
 
 `scripts/fork/nuc/rehearsal/run.sh <script> <package folder> <output folder>` rehearses one copy of the script as root in a throwaway privileged Ubuntu 24.04 container with no network.
+It creates a colima VM of its own for the run and deletes it at the end, so the privileged container never runs on another Docker engine.
 The package folder holds both DEBs and the fork DEB's `.sha256`, whose digests the script checks.
-The container's home folder is a fresh Docker volume on the host's own filesystem, since overlayfs reads a 0,0 device as a whiteout.
-`inside.sh` builds a profile with eight mode-000 work directories, two 0,0 devices and fourteen entries owned by UIDs 297110 and 297607, and checks that the account cannot read the work directories but can read every other entry.
-It runs `cutover` and `rollback` with stand-ins for the systemd user manager, apt-get, dpkg-query and the launcher, and compares the backup and the restored profile with the original entry by entry, by its own listing rather than the script's.
-Then it makes each copy, move and comparison step fail in turn, through a `cp` or `mv` placed ahead of the real one on PATH, and checks the exit status, the `STOPPED:` line's backup folder and the stopped worker.
+The container's home folder and `/var/backups` are Docker volumes on the VM's own filesystem, since overlayfs refuses to make a 0,0 device.
+`inside.sh` builds a profile with eight mode-000 work directories, two 0,0 devices, fourteen entries owned by UIDs 297110 and 297607 and fractional modification times, and checks that the account cannot read the work directories but can read every other entry.
+It runs `cutover` and `rollback` with stand-ins for the systemd user manager, apt-get, dpkg-query and the launcher, and compares the backup and the restored profile with the original entry by entry, by its own listing rather than the script's; a listing that fails counts as a difference.
+It checks that the backup and its record are root's alone, that a symlink at the unit file's name is replaced, and that a symlinked `.config` stops rollback before anything moves.
+Then it makes each copy, move and comparison step fail in turn, through a `cp` or `mv` placed ahead of the real one on PATH, including copies of either package whose bytes come out wrong, and checks the exit status, the `STOPPED:` line's backup folder, the stopped worker and, for cutover, the unchanged package.
 It prints a `PASS` or `FAIL` line for each check, the SHA-256 of the script it ran, and exits non-zero on any failure.
-On a Mac, Docker reaches a disposable colima VM.
 The rehearsal never installs either package.

@@ -10,12 +10,17 @@ ACCT=infinitary
 UNIT=com.getinfinitary.infinitary.work.service
 HOMEDIR="/home/$ACCT"
 PROFILE="$HOMEDIR/.config/infinitary"
+UNITS="$HOMEDIR/.config/systemd/user"
 NEW_DEB="$HOMEDIR/infinitary-official-deb/infinitary-0.8.20-linux-amd64.deb"
 NEW_SHA=ca9dc8ad38f073d9e6761552d33df257059d4f7d7d416668706766113b1009fe
 OLD_DEB=/srv/infinitary-fork/releases/v0.8.18-alpha.1001/infinitary-0.8.18-alpha.1001-linux-amd64.deb
 OLD_SHA=20a0e4b59414ff03504b7d6c95fa9b1884e13d2201bf3d0cc54f2a112897ea3e
 LAUNCHER=/opt/infinitary/resources/launcher/infinitary
-MARK="$HOMEDIR/infinitary-pilot-0.8.20.backup-path"
+# Root keeps the backup, the copies of both packages it installs, and the record of the
+# backup's folder where the account cannot reach them, so nothing the account changes between a
+# check and its use reaches root.
+BACKUPS=/var/backups/infinitary-pilot-0.8.20
+MARK="$BACKUPS/backup-path"
 
 [ "$(id -u)" = 0 ] || { echo "Run it with sudo."; exit 1; }
 us() { systemctl --user -M "$ACCT@" "$@"; }
@@ -23,13 +28,17 @@ say() { echo; echo "== $(date '+%F %T') $*"; }
 fail() { echo; echo "STOPPED: $*"; echo "Nothing more was changed. Tell the crew; do not reset the profile or edit /usr/bin/infinitary."; exit 1; }
 sha_ok() { echo "$2  $1" | sha256sum -c - >/dev/null 2>&1; }
 
+# Root reads and writes the account's folders only when no symlink is on their path, since one
+# the account put there would send a root copy, move or write somewhere else.
+plain_dir() { [ -d "$1" ] && [ "$(realpath -e -- "$1")" = "$1" ]; }
+
 # Compares two trees without diff -r: GNU diff opens a character device whose copy has another
-# ctime, and an overlayfs whiteout (a 0,0 device) cannot be opened, so diff -r fails on every real
-# copy of one. The listing holds each entry's type, mode, owner, group, device numbers and
-# modification time, each symlink's target and each regular file's SHA-256.
+# ctime, and an overlayfs whiteout (a 0,0 device) cannot be opened, so diff -r can fail on a
+# correct copy of one. The listing holds each entry's type, mode, owner, group, device numbers and
+# nanosecond modification time, each symlink's target and each regular file's SHA-256.
 list_tree() {
   (cd "$1" && {
-    find . -exec stat --printf '%F %a %u %g %t:%T %Y %n\0' {} + &&
+    find . -exec stat --printf '%F %a %u %g %t:%T %.9Y %n\0' {} + &&
       find . -type l -printf 'symlink %p -> %l\0' &&
       find . -type f -exec sha256sum -z {} +
   }) | LC_ALL=C sort -z
@@ -76,25 +85,27 @@ preflight)
   say "packages"; sha_ok "$NEW_DEB" "$NEW_SHA" && echo "official 0.8.20 deb: verified" || echo "official 0.8.20 deb: MISSING or WRONG"
   sha_ok "$OLD_DEB" "$OLD_SHA" && echo "fork 0.8.18-alpha.1001 deb: verified" || echo "fork deb: MISSING or WRONG"
   say "installed"; state
-  say "space"; df -h /home /opt; du -sh "$PROFILE" 2>/dev/null || true
+  say "space"; df -h /home /opt /var/backups; du -sh "$PROFILE" 2>/dev/null || true
   ;;
 cutover)
   say "1. check both packages"
   sha_ok "$NEW_DEB" "$NEW_SHA" || fail "the official 0.8.20 deb is missing or does not match $NEW_SHA"
   sha_ok "$OLD_DEB" "$OLD_SHA" || fail "the fork rollback deb is missing or does not match $OLD_SHA"
   [ "$(dpkg-query -W -f '${Version}' infinitary)" = "0.8.18~alpha.1001" ] || fail "the installed package is not fork 0.8.18-alpha.1001"
+  plain_dir "$PROFILE" || fail "$PROFILE is not a folder, or a symlink is on its path"
+  plain_dir "$UNITS" || fail "$UNITS is not a folder, or a symlink is on its path"
   NEED=$(( $(du -sk "$PROFILE" | cut -f1) + 1500000 ))
-  FREE=$(df -Pk "$HOMEDIR" | awk 'NR==2{print $4}')
-  [ "$FREE" -gt "$NEED" ] || fail "not enough space in $HOMEDIR for the backup (need ${NEED} KiB, free ${FREE} KiB)"
+  FREE=$(df -Pk /var/backups | awk 'NR==2{print $4}')
+  [ "$FREE" -gt "$NEED" ] || fail "not enough space in /var/backups for the backup (need ${NEED} KiB, free ${FREE} KiB)"
   say "2. stop the worker"; stop_worker
-  B="$HOMEDIR/infinitary-backup-$(date +%Y%m%d-%H%M%S)-pre-official-0.8.20"
+  B="$BACKUPS/$(date +%Y%m%d-%H%M%S)-pre-official-0.8.20"
   say "3. back up to $B"
-  install -d -m 700 -o "$ACCT" -g "$ACCT" "$B" || fail "the backup folder was not made; the worker stays stopped. Backup: $B"
+  install -d -m 700 "$BACKUPS" "$B" || fail "the backup folder was not made; the worker stays stopped. Backup: $B"
   # Root copies, compares and restores the profile: only root reads the mode-000 overlayfs
   # work directories a rootless container leaves, and keeps their 0,0 character devices and
   # the files owned by subordinate UIDs exactly.
   cp -a "$PROFILE" "$B/config-infinitary" || fail "the profile copy did not finish; the worker stays stopped. Backup: $B"
-  cp -a "$HOMEDIR/.config/systemd/user" "$B/systemd-user" || fail "the user units copy did not finish; the worker stays stopped. Backup: $B"
+  cp -a "$UNITS" "$B/systemd-user" || fail "the user units copy did not finish; the worker stays stopped. Backup: $B"
   install -d -m 700 "$B/system" || fail "the system folder of the backup was not made; the worker stays stopped. Backup: $B"
   cp -a /etc/sudoers.d/infinitary-infinitary /var/lib/dpkg/alternatives/infinitary "$B/system/" || fail "the sudoers rule and alternatives copy did not finish; the worker stays stopped. Backup: $B"
   if [ -f /etc/polkit-1/rules.d/40-infinitary-secrets-approve.rules ]; then
@@ -102,12 +113,14 @@ cutover)
   fi
   state > "$B/system/state-before.txt" 2>&1 || fail "the state record was not written; the worker stays stopped. Backup: $B"
   cp -a "$OLD_DEB" "$OLD_DEB.sha256" "$B/" || fail "the rollback deb copy did not finish; the worker stays stopped. Backup: $B"
+  cp "$NEW_DEB" "$B/" || fail "the official deb copy did not finish; the worker stays stopped. Backup: $B"
   same_tree "$PROFILE" "$B/config-infinitary" || fail "the profile copy differs from the profile; the worker stays stopped. Backup: $B"
   sha_ok "$B/$(basename "$OLD_DEB")" "$OLD_SHA" || fail "the rollback deb copy does not match; the worker stays stopped. Backup: $B"
-  { echo "$B" > "$MARK" && chown "$ACCT:$ACCT" "$MARK"; } || fail "the backup path was not recorded in $MARK; the worker stays stopped. Backup: $B"
+  sha_ok "$B/$(basename "$NEW_DEB")" "$NEW_SHA" || fail "the official deb copy does not match; the worker stays stopped. Backup: $B"
+  echo "$B" > "$MARK" || fail "the backup path was not recorded in $MARK; the worker stays stopped. Backup: $B"
   echo "backup verified: $(du -sh "$B" | cut -f1)"
   say "4. install official 0.8.20 (no purge)"
-  apt-get install -y "$NEW_DEB" || fail "apt did not finish; the worker stays stopped. Backup: $B"
+  apt-get install -y "$B/$(basename "$NEW_DEB")" || fail "apt did not finish; the worker stays stopped. Backup: $B"
   [ "$(dpkg-query -W -f '${Version}' infinitary)" = "0.8.20" ] || fail "the package is not 0.8.20 after the install"
   [ "$(readlink -f /usr/bin/infinitary)" = "$LAUNCHER" ] || fail "/usr/bin/infinitary does not lead to the launcher"
   [ "$(runuser -u "$ACCT" -- /usr/bin/infinitary --version)" = "Infinitary 0.8.20" ] || fail "the command does not report 0.8.20"
@@ -120,19 +133,25 @@ cutover)
   ;;
 rollback)
   [ -s "$MARK" ] || fail "no backup is recorded in $MARK"
-  B="$(cat "$MARK")"; [ -d "$B/config-infinitary" ] || fail "backup $B has no profile copy"
+  B="$(cat "$MARK")"
+  case "$B" in "$BACKUPS"/*-pre-official-0.8.20) ;; *) fail "the recorded backup $B is not in $BACKUPS" ;; esac
+  [ -d "$B/config-infinitary" ] || fail "backup $B has no profile copy"
   sha_ok "$B/$(basename "$OLD_DEB")" "$OLD_SHA" || fail "the rollback deb in $B is missing or does not match"
   say "1. stop the worker"; stop_worker
   ASIDE="$PROFILE.after-0.8.20-$(date +%Y%m%d-%H%M%S)"
+  plain_dir "$HOMEDIR/.config" || fail "$HOMEDIR/.config is not a folder, or a symlink is on its path; the worker stays stopped. Backup: $B"
   say "2. keep the 0.8.20 profile aside at $ASIDE"; mv "$PROFILE" "$ASIDE" || fail "the 0.8.20 profile was not moved aside; the worker stays stopped. Backup: $B"
   say "3. reinstall fork 0.8.18-alpha.1001"
   apt-get install -y --allow-downgrades "$B/$(basename "$OLD_DEB")" || fail "apt did not finish; the 0.8.20 profile is at $ASIDE"
   [ "$(dpkg-query -W -f '${Version}' infinitary)" = "0.8.18~alpha.1001" ] || fail "the package is not the fork after the reinstall"
   say "4. restore the pre-cut-over profile"
+  plain_dir "$HOMEDIR/.config" && [ ! -e "$PROFILE" ] && [ ! -L "$PROFILE" ] || fail "$PROFILE is in the way of the restore, or a symlink is on its path; the worker stays stopped. The 0.8.20 profile is at $ASIDE. Backup: $B"
   cp -a "$B/config-infinitary" "$PROFILE" || fail "the profile restore did not finish; the worker stays stopped. The 0.8.20 profile is at $ASIDE. Backup: $B"
   same_tree "$B/config-infinitary" "$PROFILE" || fail "the restored profile differs from the backup; the worker stays stopped. The 0.8.20 profile is at $ASIDE. Backup: $B"
-  if ! cmp -s "$B/systemd-user/$UNIT" "$HOMEDIR/.config/systemd/user/$UNIT"; then
-    cp -a "$B/systemd-user/$UNIT" "$HOMEDIR/.config/systemd/user/$UNIT" || fail "the worker unit restore did not finish; the worker stays stopped. Backup: $B"
+  if ! cmp -s "$B/systemd-user/$UNIT" "$UNITS/$UNIT"; then
+    plain_dir "$UNITS" || fail "$UNITS is not a folder, or a symlink is on its path; the worker stays stopped. Backup: $B"
+    # --remove-destination replaces a symlink at the unit's name instead of writing through it.
+    cp -a --remove-destination "$B/systemd-user/$UNIT" "$UNITS/$UNIT" || fail "the worker unit restore did not finish; the worker stays stopped. Backup: $B"
     us daemon-reload
   fi
   say "5. start the worker"; us start "$UNIT" || fail "the worker did not start"

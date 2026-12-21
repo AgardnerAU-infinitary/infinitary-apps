@@ -1,7 +1,8 @@
 #!/bin/bash
 # Stands ahead of the real cp or mv on PATH for one rehearsal run and breaks only the call
 # whose arguments contain FAULT_MATCH: it fails it (FAULT_KIND=exit), or lets it finish and
-# then changes FAULT_PATH inside its destination as a copy that lost an owner or a mode would.
+# then changes FAULT_PATH inside its destination as a copy that lost an owner, a mode or the
+# fraction of a second of a modification time, or copied a package's bytes wrongly, would.
 tool="$(basename "$0")"
 real="/usr/bin/$tool"
 hit=0
@@ -14,5 +15,7 @@ case "$FAULT_KIND" in
   owner) "$real" "$@" && chown -h 1007:1007 "$dest/$FAULT_PATH" ;;
   root-owner) "$real" "$@" && chown -h 0:0 "$dest/$FAULT_PATH" ;;
   mode) "$real" "$@" && chmod 700 "$dest/$FAULT_PATH" ;;
+  corrupt) "$real" "$@" && printf x >> "$dest/$FAULT_PATH" ;;
+  whole-second) "$real" "$@" && touch -h -d "@$(stat -c %Y "$dest/$FAULT_PATH")" "$dest/$FAULT_PATH" ;;
   *) echo "fault stand-in: unknown FAULT_KIND $FAULT_KIND" >&2; exit 2 ;;
 esac
