@@ -58,12 +58,15 @@ held_fail() {
 # The worker opens the profile by its path once systemd starts it. Root makes .config immutable,
 # so nothing the account runs can rename or replace .config or the profile in it, and keeps its
 # working folder in that locked .config until it lifts the flag again; the account still writes
-# inside the profile. LOCKED is the locked folder's device and inode, set only while this run's
-# flag is on.
+# inside the profile. LOCKED is the locked folder's device and inode, recorded, with the EXIT
+# trap armed, before the flag is set, so a run that stops at any point after it tries to set the
+# flag lifts it from that folder on its way out.
 LOCKED=
+TAIL=
 not_immutable() { local a; a="$(lsattr -d -- "$1")" && [[ "${a%% *}" != *i* ]]; }
 lock_config() {
-  enter "$HOMEDIR/.config" && not_immutable . && chattr +i . && LOCKED="$(stat -c '%d:%i' .)"
+  enter "$HOMEDIR/.config" && not_immutable . && LOCKED="$(stat -c '%d:%i' .)" &&
+    trap unlock_on_exit EXIT && chattr +i .
 }
 # Lifts only the flag this run set, on the folder it set it on.
 unlock_config() {
@@ -71,44 +74,65 @@ unlock_config() {
 }
 unlock_on_exit() {
   [ -z "$LOCKED" ] || unlock_config ||
-    echo "STOPPED: $HOMEDIR/.config is still immutable. Lift the flag with: sudo chattr -i $HOMEDIR/.config"
+    echo "STOPPED: $HOMEDIR/.config is still immutable. Lift the flag with: sudo chattr -i $HOMEDIR/.config. $TAIL"
 }
 # True while the profile's path, with no symlink on it, leads to the verified folder ($1, its
 # device and inode) inside the locked .config.
 in_place() { (enter "$PROFILE" && [ "$(stat -c '%d:%i' . ..)" = "$1"$'\n'"$LOCKED" ]); }
-# True once the worker's main process, or a process it started, holds a file inside the profile
-# open. While .config is locked, every path inside the profile is inside the verified profile.
+# Reads the unit's run into ACTIVE, INVOCATION and MAIN, by name: systemctl show prints the
+# properties in its own order. A restart, which the unit's Restart=always makes, is a new
+# invocation.
+read_unit() {
+  local k v
+  ACTIVE=; INVOCATION=; MAIN=
+  while IFS== read -r k v; do
+    case "$k" in ActiveState) ACTIVE="$v" ;; InvocationID) INVOCATION="$v" ;; MainPID) MAIN="$v" ;; esac
+  done < <(us show -p ActiveState -p InvocationID -p MainPID "$UNIT")
+  [ -n "$INVOCATION" ] && [ "${MAIN:-0}" -gt 0 ]
+}
+# Sets OPENED to the invocation whose main process, or a process it started, holds a file inside
+# the profile open, read before and after the look so a restart in between is not counted. While
+# .config is locked, every path inside the profile is inside the verified profile.
+OPENED=
 worker_opened() {
-  local main p f
-  main="$(us show -p MainPID --value "$UNIT")" && [ "${main:-0}" -gt 0 ] || return 1
-  for p in $(ps -e -o pid= -o ppid= | awk -v root="$main" '{ up[$1] = $2 }
+  local inv p f
+  read_unit && [ "$ACTIVE" = active ] || return 1
+  inv="$INVOCATION"
+  for p in $(ps -e -o pid= -o ppid= | awk -v root="$MAIN" '{ up[$1] = $2 }
       END { for (p in up) { q = p; while (q != root && (q in up) && q > 1) q = up[q]; if (q == root) print p } }'); do
     for f in /proc/"$p"/fd/*; do
-      case "$(readlink "$f" 2>/dev/null)" in "$PROFILE"/*) return 0 ;; esac
+      case "$(readlink "$f" 2>/dev/null)" in
+        "$PROFILE"/*) read_unit && [ "$INVOCATION" = "$inv" ] && OPENED="$inv"; return ;;
+      esac
     done
   done
   return 1
 }
+# Stops the worker after a start the script cannot accept, and says whether it stopped.
+halt() {
+  local how="so it was stopped"
+  us stop "$UNIT" && ! us is-active --quiet "$UNIT" || how="and stopping it failed"
+  fail "$1, $how; it is $(us is-active "$UNIT" 2>&1 || true). $TAIL"
+}
 # Starts the worker on the verified profile, whose device and inode are $1; $2 ends each STOPPED
-# line. The flag stays on until the worker holds a file in the profile open, and the script
-# reports success only once the flag is off again.
+# line. The flag stays on until the worker holds a file in the profile open. Success needs that
+# same invocation still active 20 seconds later and the flag off again.
 start_worker() {
+  TAIL="$2"
   lock_config || fail "$HOMEDIR/.config was not made immutable for the worker's start; the worker stays stopped. $2"
-  trap unlock_on_exit EXIT
   in_place "$1" || fail "$PROFILE is no longer the verified profile; the worker stays stopped. $2"
   us start "$UNIT" || fail "the worker did not start; it is $(us is-active "$UNIT" 2>&1 || true). $2"
   local i
   for i in $(seq 60); do worker_opened && break; sleep 1; done
-  if ! worker_opened; then
-    us stop "$UNIT" || true
-    fail "the worker held no file in $PROFILE open within 60 seconds, so it was stopped; it is $(us is-active "$UNIT" 2>&1 || true). $2"
-  fi
-  echo "the worker has the verified profile open"
+  [ -n "$OPENED" ] || halt "the worker held no file in $PROFILE open within 60 seconds"
+  echo "the worker has the verified profile open (invocation $OPENED)"
   unlock_config || fail "$HOMEDIR/.config is still immutable; the worker is $(us is-active "$UNIT" 2>&1 || true). Lift the flag with: sudo chattr -i $HOMEDIR/.config. $2"
   trap - EXIT
   cd /
   sleep 20
-  us is-active --quiet "$UNIT" || fail "the worker is not active 20 seconds after its start. $2"
+  read_unit || true
+  [ "$ACTIVE" = active ] || halt "the worker is not active 20 seconds after its start"
+  [ "$INVOCATION" = "$OPENED" ] || halt "the worker restarted after it opened the verified profile (invocation $OPENED, now ${INVOCATION:-none}); nothing shows its new run opened that profile"
 }
 
 # Compares two trees without diff -r: GNU diff opens a character device whose copy has another

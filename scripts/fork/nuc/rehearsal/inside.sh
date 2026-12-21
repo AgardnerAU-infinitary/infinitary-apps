@@ -128,7 +128,7 @@ reset() {
   write_unit
   echo 0.8.18~alpha.1001 > "$STATE/version"
   echo active > "$STATE/worker"
-  rm -f "$STATE/fault-hits" "$STATE/daemon-reloads" "$STATE/on-start"
+  rm -f "$STATE/fault-hits" "$STATE/daemon-reloads" "$STATE/on-start" "$STATE/started" "$STATE/at-open" "$STATE/at-restart"
   # Each scenario keeps its own listing, so the normal run's stays in $OUT beside its results.
   BEFORE="$OUT/manifest-before-$SCENARIO.txt"
   manifest "$PROFILE" > "$BEFORE" || { echo "FAIL $SCENARIO: could not list the fixture profile"; exit 1; }
@@ -153,7 +153,12 @@ root_only() { [ "$(stat -c '%u %a' "$1")" = "0 700" ] && [ "$(stat -c '%u %a' "$
 same_manifest() { cmp -s "$1" "$2" || { diff "$1" "$2" | head -n 20; false; }; }
 # Fails when lsattr cannot read .config's flags, so a missing .config never passes.
 not_immutable() { local a; a="$(lsattr -d "$HOMEDIR/.config")" && [[ "${a%% *}" != *i* ]]; }
-opened_verified_profile() { grep -qx 'the worker has the verified profile open' "$LOG"; }
+# What the stand-in worker saw just before it opened the profile by its path: .config immutable,
+# and at that path the folder that is there now. It is kept beside the scenario's log.
+opened_under_lock() {
+  cp "$STATE/at-open" "$OUT/$SCENARIO-at-open.txt" &&
+    grep -q '^flags [^ ]*i' "$STATE/at-open" && grep -qx "profile $(stat -c %d:%i "$PROFILE")" "$STATE/at-open"
+}
 worker_is() { [ "$(cat "$STATE/worker")" = "$1" ]; }
 version_is() { [ "$(cat "$STATE/version")" = "$1" ]; }
 
@@ -201,7 +206,7 @@ fi
 check "cutover leaves the profile itself unchanged" same_as_before "$PROFILE" after-cutover
 check "official 0.8.20 is recorded as installed" version_is 0.8.20
 check "the worker is started again" worker_is active
-check "the worker opened the profile before .config was unlocked" opened_verified_profile
+check "the worker opened the profile at its path while .config was immutable" opened_under_lock
 check ".config is not left immutable" not_immutable
 
 SCENARIO=rollback
@@ -220,7 +225,7 @@ if [ -n "$B" ]; then
   check "the user units are reloaded after the unit restore" test -s "$STATE/daemon-reloads"
   check "fork 0.8.18-alpha.1001 is recorded as installed" version_is 0.8.18~alpha.1001
   check "the worker is started again" worker_is active
-  check "the worker opened the profile before .config was unlocked" opened_verified_profile
+  check "the worker opened the profile at its path while .config was immutable" opened_under_lock
   check ".config is not left immutable" not_immutable
 else
   check "rollback is rehearsed on the backup cutover recorded" false
@@ -438,7 +443,7 @@ started_on_verified_profile() {
   check "the account's move of .config during the start is refused" grep -qx 'config move: 1' "$STATE/on-start"
   check "both moves are refused as not permitted" test "$(grep -c 'Operation not permitted' "$STATE/on-start")" = 2
   check "the profile at its path is the verified one, unchanged" same_as_before "$PROFILE" "$SCENARIO-profile"
-  check "the worker opened the profile before .config was unlocked" opened_verified_profile
+  check "the worker opened the profile at its path while .config was immutable" opened_under_lock
   check ".config is not left immutable" not_immutable
 }
 SCENARIO=cutover-start-pinned
@@ -469,6 +474,44 @@ check "the STOPPED line names the backup $b" names_backup "$b"
 check "the STOPPED line says the worker was stopped" sh -c "grep '^STOPPED:' '$LOG' | grep -qF 'so it was stopped; it is inactive'"
 check "the worker is stopped" worker_is inactive
 check "no process of the account is left" sh -c "! pgrep -u $ACCT >/dev/null"
+check ".config is not left immutable" not_immutable
+
+# A worker that restarts after it opened the profile is a new run that nothing shows opened the
+# verified profile, so the script stops it.
+SCENARIO=cutover-worker-restarts
+reset
+run_script cutover "$SCENARIO" REHEARSAL_WORKER_RESTARTS=yes
+b="$(backup_of_log)"
+describe_exit
+check "the worker restarted after it opened the profile" test -s "$STATE/at-restart"
+check "cutover exits 1" test "$RC" = 1
+check "the STOPPED line names the backup $b" names_backup "$b"
+check "the STOPPED line says the worker restarted and was stopped" sh -c "grep '^STOPPED:' '$LOG' | grep -F 'restarted after it opened the verified profile' | grep -qF 'so it was stopped; it is inactive'"
+check "the worker is stopped" worker_is inactive
+check "no process of the account is left" sh -c "! pgrep -u $ACCT >/dev/null"
+
+# A stop that fails after a start is reported as failed, with the worker's actual state.
+SCENARIO=cutover-stop-fails
+reset
+run_script cutover "$SCENARIO" REHEARSAL_WORKER_OPENS=no REHEARSAL_STOP_FAILS_AFTER_START=yes
+b="$(backup_of_log)"
+describe_exit
+check "cutover exits 1" test "$RC" = 1
+check "the STOPPED line names the backup $b" names_backup "$b"
+check "the STOPPED line says stopping the worker failed and that it is active" sh -c "grep '^STOPPED:' '$LOG' | grep -qF 'and stopping it failed; it is active'"
+check ".config is not left immutable" not_immutable
+
+# chattr sets the flag and still reports a failure: the script stops, and lifts the flag it set.
+SCENARIO=fault-lock-reports-failure
+reset
+run_script cutover "$SCENARIO" FAULT_TOOL=chattr FAULT_MATCH=+i FAULT_KIND=done-but-fails PATH="$FAULTS"
+b="$(backup_of_log)"
+describe_exit
+check "the injected fault was reached" test -s "$STATE/fault-hits"
+check "cutover exits 1" test "$RC" = 1
+check "the STOPPED line names the backup $b" names_backup "$b"
+check "the STOPPED line says .config was not made immutable" sh -c "grep '^STOPPED:' '$LOG' | grep -qF 'was not made immutable'"
+check "the worker stays stopped" worker_is inactive
 check ".config is not left immutable" not_immutable
 
 echo "RESULT: $passed passed, $failed failed"

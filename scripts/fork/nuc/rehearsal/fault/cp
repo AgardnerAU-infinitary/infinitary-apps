@@ -1,6 +1,7 @@
 #!/bin/bash
-# Stands ahead of the real cp, mv or rmdir on PATH for one rehearsal run and breaks only the call
-# whose arguments contain FAULT_MATCH: it fails it (FAULT_KIND=exit), or lets it finish and
+# Stands ahead of the real cp, mv, rmdir or chattr on PATH for one rehearsal run and breaks only the
+# call whose arguments contain FAULT_MATCH: it fails it (FAULT_KIND=exit), lets it take effect and
+# still reports a failure (done-but-fails), or lets it finish and
 # then changes FAULT_PATH inside its destination as a copy that lost an owner, a mode or the
 # fraction of a second of a modification time, or copied a package's bytes wrongly, would.
 # Two kinds stand for the account acting while root works: occupy makes a folder at the
@@ -15,6 +16,7 @@ echo "$tool $*" >> /var/lib/rehearsal/fault-hits
 dest="${!#}"
 case "$FAULT_KIND" in
   exit) echo "$tool: injected failure" >&2; exit 1 ;;
+  done-but-fails) "$real" "$@"; echo "$tool: injected failure after the call took effect" >&2; exit 1 ;;
   owner) "$real" "$@" && chown -h 1007:1007 "$dest/$FAULT_PATH" ;;
   root-owner) "$real" "$@" && chown -h 0:0 "$dest/$FAULT_PATH" ;;
   mode) "$real" "$@" && chmod 700 "$dest/$FAULT_PATH" ;;
