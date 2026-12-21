@@ -3,13 +3,13 @@ source:
   start:
     "97a4321c6dc93ec5"
   "#a-tasks-own-browser":
-    "ec4a7f457e95ecab"
+    "a8f108f14ce6e6b3"
   "#how-it-finds-pages":
     "07592330cd06580f"
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
-    "af786884d74c5005"
+    "ec730be1741aa16c"
   "#point-at-a-place-on-the-page":
     "510b7d8da72dba9b"
   "#when-a-page-needs-you":

@@ -459,6 +459,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/browser/pageNotices.ts": {
     NOTICE_MAX: physical("clipped with an ellipsis; the rest of the notice is not kept"),
   },
+  "src/core/browser/siteAsks.ts": {
+    REACH_QUEUE_MAX: physical(
+      "a page's call past it is not tried; the page's next call to that port is tried",
+    ),
+  },
   "src/core/browser/window.ts": {
     FOLD_MIN: physical("a repeat folds to a pointer naming the line of its first copy"),
     CONTEXT_MAX: physical("three lines show above instead; a window from a line reads more"),
