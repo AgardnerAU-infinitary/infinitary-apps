@@ -71,7 +71,8 @@ setup_system() {
 }
 
 write_unit() {
-  rm -f "$UNITDIR/$UNIT"
+  # -r, since a scenario that puts a folder at the unit's name leaves it there when rollback fails.
+  rm -rf "$UNITDIR/$UNIT"
   printf '[Service]\nExecStart=/opt/infinitary/infinitary --ozone-platform=x11 work run\n' > "$UNITDIR/$UNIT"
   chown "$ACCT:$ACCT" "$UNITDIR/$UNIT"
 }
@@ -238,7 +239,6 @@ check "rollback exits 1" test "$RC" = 1
 check "the STOPPED line names the backup $b" names_backup "$b"
 check "nothing is copied into the folder" sh -c "[ -z \"\$(ls -A '$UNITDIR/$UNIT')\" ]"
 check "the worker stays stopped" worker_is inactive
-rmdir "$UNITDIR/$UNIT"
 
 # A .config the account replaced with a symlink stops rollback before root moves or writes there.
 SCENARIO=rollback-config-symlink
