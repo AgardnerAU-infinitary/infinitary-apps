@@ -1,0 +1,12 @@
+#!/bin/bash
+# Stand-in for apt-get install: it reads the real package's version with dpkg-deb and
+# records it as installed. A downgrade needs --allow-downgrades, as apt asks.
+[ "${1:-}" = install ] && [ "${2:-}" = -y ] || { echo "apt-get stand-in: unsupported $*" >&2; exit 1; }
+deb="${!#}"
+new="$(dpkg-deb -f "$deb" Version)" || exit 100
+old="$(cat /var/lib/rehearsal/version)"
+if dpkg --compare-versions "$new" lt "$old" && [ "${3:-}" != --allow-downgrades ]; then
+  echo "apt-get stand-in: $new is a downgrade from $old" >&2; exit 100
+fi
+echo "$new" > /var/lib/rehearsal/version
+echo "apt-get stand-in: installed infinitary $new from $deb"

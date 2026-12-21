@@ -1,0 +1,73 @@
+#!/bin/bash
+# Stand-in for the infinitary account's systemd user manager. It refuses any other
+# manager, so a script that addresses the wrong one fails here. Its worker is a process of the
+# account that opens settings.json in the profile two seconds after the start, by its path, as
+# the worker opens its profile. Just before that open it writes to $STATE/at-open what it sees:
+# .config's attribute flags and the profile's device and inode, so the rehearsal observes the
+# lock at the open itself rather than reading what the script under test says.
+# Each start is a new invocation with its own id, as in systemd. The rest of the environment
+# changes the worker for one scenario: REHEARSAL_WORKER_OPENS=no opens nothing,
+# REHEARSAL_WORKER_RESTARTS=yes restarts the worker six seconds after its start, as Restart=always
+# would, REHEARSAL_STOP_FAILS_AFTER_START=yes makes a stop after a start fail and change nothing,
+# REHEARSAL_START_FAILS=yes starts the worker and still reports an error, and
+# REHEARSAL_SHOW_FAILS_AFTER=<seconds> makes show fail from that long after the start on.
+STATE=/var/lib/rehearsal
+state="$STATE/worker"
+pidfile="$STATE/worker-pid"
+invocation="$STATE/worker-invocation"
+[ "${1:-}" = --user ] && [ "${2:-}" = -M ] && [ "${3:-}" = infinitary@ ] || { echo "systemctl stand-in: only --user -M infinitary@ is served, got: $*" >&2; exit 1; }
+shift 3
+worker() { # file that receives what the worker sees at its open
+  if [ "${REHEARSAL_WORKER_OPENS:-yes}" = no ]; then
+    runuser -u infinitary -- sleep 3600 > /dev/null 2>&1 < /dev/null &
+  else
+    runuser -u infinitary -- bash -c 'sleep 2; a="$(lsattr -d "$1")"; echo "flags ${a%% *}"
+      echo "profile $(stat -c %d:%i "$1/infinitary")"; exec 3< "$1/infinitary/settings.json"; exec sleep 3600' \
+      _ /home/infinitary/.config > "$1" 2>&1 < /dev/null &
+  fi
+  echo "$!" > "$pidfile"
+  od -An -N16 -tx1 /dev/urandom | tr -d ' \n' > "$invocation"
+}
+case "${1:-}" in
+  stop)
+    if [ "${REHEARSAL_STOP_FAILS_AFTER_START:-}" = yes ] && [ -e "$STATE/started" ]; then
+      echo "systemctl stand-in: injected stop failure" >&2; exit 1
+    fi
+    pkill -KILL -u infinitary || true
+    rm -f "$pidfile" "$invocation"
+    echo inactive > "$state" ;;
+  # REHEARSAL_ON_START stands for what the account runs while its worker starts.
+  start)
+    [ -z "${REHEARSAL_ON_START:-}" ] || bash -c "$REHEARSAL_ON_START" > "$STATE/on-start" 2>&1
+    date +%s > "$STATE/started"
+    worker "$STATE/at-open"
+    echo active > "$state"
+    if [ "${REHEARSAL_WORKER_RESTARTS:-}" = yes ]; then
+      ( sleep 6; pkill -KILL -u infinitary; worker "$STATE/at-restart" ) > /dev/null 2>&1 < /dev/null &
+    fi
+    if [ "${REHEARSAL_START_FAILS:-}" = yes ]; then echo "systemctl stand-in: injected start error" >&2; exit 1; fi ;;
+  daemon-reload) echo reloaded >> "$STATE/daemon-reloads" ;;
+  is-active)
+    s="$(cat "$state")"
+    [ "${2:-}" = --quiet ] || echo "$s"
+    [ "$s" = active ] ;;
+  show)
+    if [ -n "${REHEARSAL_SHOW_FAILS_AFTER:-}" ] && [ -e "$STATE/started" ] &&
+      [ $(( $(date +%s) - $(cat "$STATE/started") )) -ge "$REHEARSAL_SHOW_FAILS_AFTER" ]; then
+      echo "systemctl stand-in: injected show failure" >&2; exit 1
+    fi
+    shift; props=(); value=no
+    while [ $# -gt 0 ]; do
+      case "$1" in -p) props+=(${2//,/ }); shift 2 ;; --value) value=yes; shift ;; *) shift ;; esac
+    done
+    for p in "${props[@]}"; do
+      case "$p" in
+        MainPID) v="$(cat "$pidfile" 2>/dev/null || echo 0)" ;;
+        InvocationID) v="$(cat "$invocation" 2>/dev/null)" ;;
+        ActiveState) v="$(cat "$state")" ;;
+        *) v=0 ;;
+      esac
+      if [ "$value" = yes ]; then echo "$v"; else echo "$p=$v"; fi
+    done ;;
+  *) echo "systemctl stand-in: unknown verb $*" >&2; exit 1 ;;
+esac

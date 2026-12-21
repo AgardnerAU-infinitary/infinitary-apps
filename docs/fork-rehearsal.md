@@ -328,3 +328,46 @@ The order is:
    Only after that read-back passes, copy `feeds/alpha-mac.yml` and read it back too; a failed read-back stops the release and the feed does not advance.
 
 The Apple Developer Program membership of the fork's team must be current for step 5: after it lapses, notarization fails.
+
+## The NUC's cutover to official 0.8.20
+
+`scripts/fork/nuc/nuc-official-0.8.20.sh` moves the NUC's work computer from the fork's 0.8.18-alpha.1001 DEB to the official 0.8.20 DEB and back.
+A person runs it with sudo in their own terminal: `preflight` only reads, `cutover` stops the worker, backs up and installs, and `rollback` restores the recorded backup.
+It pins both packages' SHA-256, never purges the package, never resets the profile and never edits the command link.
+
+Root makes the profile backup, compares it and restores it.
+The profile can hold what a rootless container left behind: overlayfs work directories with mode 000, overlayfs whiteouts (character devices 0,0) inside them, and files owned by the account's subordinate UIDs.
+The account itself cannot read a mode-000 directory, and a copy it makes loses every other owner.
+The comparison lists each entry's type, mode, owner, group, device numbers, nanosecond modification time and symlink target, and each regular file's SHA-256, instead of running `diff -r`: GNU diff opens a character device whose copy has another ctime, and a whiteout cannot be opened, so `diff -r` can fail on a correct copy of one.
+
+The backup, the record of its folder and the copies of both packages live in `/var/backups/infinitary-pilot-0.8.20/`, owned by root with mode 700, so the account can change none of what root later reads or installs.
+Both copies are regular files, even when a package is reached through a symlink.
+Cutover installs the official package from its copy there after checking that copy's SHA-256, and rollback installs the fork package from its copy.
+Root works in the account's folders only from inside them, entered when no symlink was on their path, and names what they hold relative to them, so renaming a folder above them afterwards sends nothing elsewhere.
+Cutover moves the profile into a holding folder beside it, `.infinitary-pilot-hold`, owned by root with mode 700, copies and compares it there, and moves it back; rollback restores and compares the profile in such a folder and then moves it into place.
+The account can neither look inside the holding folder nor move it elsewhere, so nothing it runs changes the profile between root's checks and their use.
+Moving the profile back, or aside in rollback, never replaces anything already at the new name; when the name is taken, the script stops and says where the profile is held.
+When the profile is back but the empty holding folder cannot be removed, the script stops, says the profile is back at its path, and moves nothing again.
+To start the worker, the script records `.config`'s device and inode and arms the cleanup that lifts the flag from that folder, then makes it immutable with `chattr +i` and checks that the profile's path leads to the folder it backed up or restored, inside that same locked `.config`; it stops if not.
+While `.config` is immutable, nothing the account runs can rename or replace `.config` or the profile in it; the account still writes inside the profile, but cannot add or remove entries directly in `.config`.
+The script keeps the flag on until the worker's main process, or a process it started, holds a file inside the profile open, which shows that the worker's run, its systemd invocation, opened the verified profile; a worker that opens none within 60 seconds is stopped.
+Then the script lifts the flag on the folder it set it on and checks that it is off; on a stop it lifts the flag on its way out and says so if it cannot.
+It reports success only when, 20 seconds later, the same invocation is still active; a worker that is not active, or that restarted (the unit has `Restart=always`), is stopped, since nothing shows its new run opened the verified profile.
+A start that systemd reports as an error is stopped the same way.
+Each such stop reads the worker's state afterwards and says it stopped, is still running, or is unknown when systemd does not report a state; the script never takes a state it could not read for a stopped or running worker, including when it stops the worker before the backup.
+A run killed while the flag is on leaves `.config` immutable, which `sudo chattr -i /home/infinitary/.config` undoes.
+Rollback replaces a symlink at the unit file's name instead of writing through it, and stops if a folder holds that name.
+Every copy, move and comparison step stops on failure with a `STOPPED:` line that names the backup folder, and leaves the worker stopped.
+
+`scripts/fork/nuc/rehearsal/run.sh <script> <package folder> <output folder>` rehearses one copy of the script as root in a throwaway privileged Ubuntu 24.04 container with no network.
+It creates a colima VM of its own for the run without making it the active Docker context, names that VM's socket on every Docker call, checks that the engine answering is that VM, and deletes the VM at the end, so the privileged container never runs on another Docker engine.
+It claims only a VM name for which colima keeps no settings, machine, data disk or disk record, deletes exactly those with `colima delete --data`, since colima keeps the data disk otherwise, and fails with the command to delete them if any is left.
+The package folder holds both DEBs and the fork DEB's `.sha256`, whose digests the script checks.
+The container's home folder and `/var/backups` are Docker volumes on the VM's own filesystem, since overlayfs refuses to make a 0,0 device.
+`inside.sh` builds a profile with eight mode-000 work directories, two 0,0 devices, fourteen entries owned by UIDs 297110 and 297607 and fractional modification times, and checks that the account cannot read the work directories but can read every other entry.
+It runs `cutover` and `rollback` with stand-ins for the systemd user manager, apt-get, dpkg-query and the launcher, and compares the backup and the restored profile with the original entry by entry, by its own listing rather than the script's; a listing that fails counts as a difference.
+Each scenario keeps its listing of the profile before cutover in the output folder.
+It checks that the backup and its record are root's alone, that a symlink at the unit file's name is replaced and a folder there stops rollback, that a symlinked `.config` or a folder already at the set-aside name stops rollback before anything moves, that a folder made at the profile's name while root holds the profile stops cutover or rollback with the profile held and unchanged, that a failed move into the holding folder or a holding folder that cannot be removed leaves the profile at its path, that a folder swapped in at the profile's path before the worker starts stops it, that the account cannot move the profile or `.config` while the worker starts, that `.config` is immutable and the verified profile is at its path when the stand-in worker opens it, as the stand-in itself observes, that a worker which opens nothing in the profile or restarts after opening it is stopped, that a stop that fails is reported as failed, that a start systemd reports as an error is stopped, that a state systemd stops reporting is called unknown, that `chattr` reporting a failure after it set the flag stops the start with the flag lifted, that `.config` is not left immutable, and that a fork package reached through a symlink is backed up as bytes rollback can still install once the symlink's target is gone.
+Then it makes each copy, move and comparison step fail in turn, through a `cp` or `mv` placed ahead of the real one on PATH, including copies of either package whose bytes come out wrong, and checks the exit status, the `STOPPED:` line's backup folder, the stopped worker and, for cutover, the unchanged package and the unchanged profile back at its path.
+It prints a `PASS` or `FAIL` line for each check, the SHA-256 of the script it ran, and exits non-zero on any failure.
+The rehearsal never installs either package.
