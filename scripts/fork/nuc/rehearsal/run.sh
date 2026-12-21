@@ -1,7 +1,8 @@
 #!/bin/bash
 # Runs inside.sh against one copy of nuc-official-0.8.20.sh in a throwaway privileged Ubuntu
 # 24.04 container, on a colima VM this run creates for itself and deletes when it ends, so the
-# privileged container never reaches another Docker engine. The container's home folder and
+# privileged container never reaches another Docker engine. colima keeps a VM's data disk unless
+# delete is given --data, so the run names it. The container's home folder and
 # /var/backups, where the script keeps its backup, are Docker volumes on the VM's own filesystem
 # rather than overlayfs, which refuses to make a 0,0 character device. The container has no
 # network once its image is built.
@@ -14,7 +15,7 @@ mkdir -p "$3"; out="$(cd "$3" && pwd)"
 command -v colima >/dev/null || { echo "run.sh needs colima, which makes the disposable VM"; exit 2; }
 vm="nuc-rehearsal-$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n')"
 ! colima status -p "$vm" >/dev/null 2>&1 || { echo "a colima VM named $vm already exists; refusing"; exit 2; }
-trap 'colima delete -f -p "$vm" >/dev/null 2>&1 || true' EXIT
+trap 'colima delete -f --data -p "$vm" >/dev/null 2>&1 || true' EXIT
 echo "disposable VM: $vm"
 # --activate=false leaves the person's Docker context as it was. Every docker call names the new
 # VM's socket with --host, which no DOCKER_CONTEXT or current context overrides.

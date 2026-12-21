@@ -357,7 +357,7 @@ Rollback replaces a symlink at the unit file's name instead of writing through i
 Every copy, move and comparison step stops on failure with a `STOPPED:` line that names the backup folder, and leaves the worker stopped.
 
 `scripts/fork/nuc/rehearsal/run.sh <script> <package folder> <output folder>` rehearses one copy of the script as root in a throwaway privileged Ubuntu 24.04 container with no network.
-It creates a colima VM of its own for the run without making it the active Docker context, names that VM's socket on every Docker call, checks that the engine answering is that VM, and deletes the VM at the end, so the privileged container never runs on another Docker engine.
+It creates a colima VM of its own for the run without making it the active Docker context, names that VM's socket on every Docker call, checks that the engine answering is that VM, and deletes the VM and its data disk at the end, so the privileged container never runs on another Docker engine.
 The package folder holds both DEBs and the fork DEB's `.sha256`, whose digests the script checks.
 The container's home folder and `/var/backups` are Docker volumes on the VM's own filesystem, since overlayfs refuses to make a 0,0 device.
 `inside.sh` builds a profile with eight mode-000 work directories, two 0,0 devices, fourteen entries owned by UIDs 297110 and 297607 and fractional modification times, and checks that the account cannot read the work directories but can read every other entry.
