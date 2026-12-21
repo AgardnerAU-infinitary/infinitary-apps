@@ -1,0 +1,19 @@
+#!/bin/bash
+# Stand-in for the infinitary account's systemd user manager. It refuses any other
+# manager, so a script that addresses the wrong one fails here.
+state=/var/lib/rehearsal/worker
+[ "${1:-}" = --user ] && [ "${2:-}" = -M ] && [ "${3:-}" = infinitary@ ] || { echo "systemctl stand-in: only --user -M infinitary@ is served, got: $*" >&2; exit 1; }
+shift 3
+case "${1:-}" in
+  stop) echo inactive > "$state" ;;
+  start) echo active > "$state" ;;
+  daemon-reload) echo reloaded >> /var/lib/rehearsal/daemon-reloads ;;
+  is-active)
+    s="$(cat "$state")"
+    [ "${2:-}" = --quiet ] || echo "$s"
+    [ "$s" = active ] ;;
+  show)
+    if [ "$(cat "$state")" = active ]; then echo MainPID=4242; else echo MainPID=0; fi
+    echo NRestarts=0 ;;
+  *) echo "systemctl stand-in: unknown verb $*" >&2; exit 1 ;;
+esac

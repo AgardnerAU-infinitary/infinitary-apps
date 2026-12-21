@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-nuc-cutover-root-backup",
+      "reason": "This change repairs an operator script and its rehearsal for one fleet computer's package cutover and does not change the app."
+    }
+  ]
+}

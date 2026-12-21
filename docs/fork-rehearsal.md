@@ -328,3 +328,25 @@ The order is:
    Only after that read-back passes, copy `feeds/alpha-mac.yml` and read it back too; a failed read-back stops the release and the feed does not advance.
 
 The Apple Developer Program membership of the fork's team must be current for step 5: after it lapses, notarization fails.
+
+## The NUC's cutover to official 0.8.20
+
+`scripts/fork/nuc/nuc-official-0.8.20.sh` moves the NUC's work computer from the fork's 0.8.18-alpha.1001 DEB to the official 0.8.20 DEB and back.
+A person runs it with sudo in their own terminal: `preflight` only reads, `cutover` stops the worker, backs up and installs, and `rollback` restores the recorded backup.
+It pins both packages' SHA-256, never purges the package, never resets the profile and never edits the command link.
+
+Root makes the profile backup, compares it and restores it.
+The profile can hold what a rootless container left behind: overlayfs work directories with mode 000, overlayfs whiteouts (character devices 0,0) inside them, and files owned by the account's subordinate UIDs.
+The account itself cannot read a mode-000 directory, and a copy it makes loses every other owner.
+The comparison lists each entry's type, mode, owner, group, device numbers, modification time and symlink target, and each regular file's SHA-256, instead of running `diff -r`: GNU diff opens a character device whose copy has another ctime, a whiteout cannot be opened, so `diff -r` fails on every real copy of one.
+Every copy, move and comparison step stops on failure with a `STOPPED:` line that names the backup folder, and leaves the worker stopped.
+
+`scripts/fork/nuc/rehearsal/run.sh <script> <package folder> <output folder>` rehearses one copy of the script as root in a throwaway privileged Ubuntu 24.04 container with no network.
+The package folder holds both DEBs and the fork DEB's `.sha256`, whose digests the script checks.
+The container's home folder is a fresh Docker volume on the host's own filesystem, since overlayfs reads a 0,0 device as a whiteout.
+`inside.sh` builds a profile with eight mode-000 work directories, two 0,0 devices and fourteen entries owned by UIDs 297110 and 297607, and checks that the account cannot read the work directories but can read every other entry.
+It runs `cutover` and `rollback` with stand-ins for the systemd user manager, apt-get, dpkg-query and the launcher, and compares the backup and the restored profile with the original entry by entry, by its own listing rather than the script's.
+Then it makes each copy, move and comparison step fail in turn, through a `cp` or `mv` placed ahead of the real one on PATH, and checks the exit status, the `STOPPED:` line's backup folder and the stopped worker.
+It prints a `PASS` or `FAIL` line for each check, the SHA-256 of the script it ran, and exits non-zero on any failure.
+On a Mac, Docker reaches a disposable colima VM.
+The rehearsal never installs either package.

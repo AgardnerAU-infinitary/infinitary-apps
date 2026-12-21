@@ -23,6 +23,32 @@ say() { echo; echo "== $(date '+%F %T') $*"; }
 fail() { echo; echo "STOPPED: $*"; echo "Nothing more was changed. Tell the crew; do not reset the profile or edit /usr/bin/infinitary."; exit 1; }
 sha_ok() { echo "$2  $1" | sha256sum -c - >/dev/null 2>&1; }
 
+# Compares two trees without diff -r: GNU diff opens a character device whose copy has another
+# ctime, and an overlayfs whiteout (a 0,0 device) cannot be opened, so diff -r fails on every real
+# copy of one. The listing holds each entry's type, mode, owner, group, device numbers and
+# modification time, each symlink's target and each regular file's SHA-256.
+list_tree() {
+  (cd "$1" && {
+    find . -exec stat --printf '%F %a %u %g %t:%T %Y %n\0' {} + &&
+      find . -type l -printf 'symlink %p -> %l\0' &&
+      find . -type f -exec sha256sum -z {} +
+  }) | LC_ALL=C sort -z
+}
+
+# Callers use it after ||, where set -e is off, so every failure is returned explicitly.
+same_tree() {
+  local t rc
+  t="$(mktemp -d)" || return 1
+  if list_tree "$1" > "$t/a" && list_tree "$2" > "$t/b"; then
+    cmp -s "$t/a" "$t/b"; rc=$?
+    [ "$rc" = 0 ] || diff <(tr '\0' '\n' < "$t/a") <(tr '\0' '\n' < "$t/b") | head -n 20
+  else
+    rc=1
+  fi
+  rm -rf "$t"
+  return "$rc"
+}
+
 state() {
   dpkg-query -W -f '${Package} ${Version} ${Status}\n' infinitary || true
   echo "command: $(command -v infinitary || echo none) -> $(readlink -f /usr/bin/infinitary 2>/dev/null || echo none)"
@@ -63,17 +89,22 @@ cutover)
   say "2. stop the worker"; stop_worker
   B="$HOMEDIR/infinitary-backup-$(date +%Y%m%d-%H%M%S)-pre-official-0.8.20"
   say "3. back up to $B"
-  install -d -m 700 -o "$ACCT" -g "$ACCT" "$B"
-  runuser -u "$ACCT" -- cp -a "$PROFILE" "$B/config-infinitary"
-  runuser -u "$ACCT" -- cp -a "$HOMEDIR/.config/systemd/user" "$B/systemd-user"
-  install -d -m 700 "$B/system"
-  cp -a /etc/sudoers.d/infinitary-infinitary /var/lib/dpkg/alternatives/infinitary "$B/system/"
-  [ -f /etc/polkit-1/rules.d/40-infinitary-secrets-approve.rules ] && cp -a /etc/polkit-1/rules.d/40-infinitary-secrets-approve.rules "$B/system/"
-  state > "$B/system/state-before.txt" 2>&1
-  cp -a "$OLD_DEB" "$OLD_DEB.sha256" "$B/"
-  runuser -u "$ACCT" -- diff -r --no-dereference "$PROFILE" "$B/config-infinitary" >/dev/null || fail "the profile copy differs from the profile; the worker stays stopped"
-  sha_ok "$B/$(basename "$OLD_DEB")" "$OLD_SHA" || fail "the rollback deb copy does not match"
-  echo "$B" > "$MARK"; chown "$ACCT:$ACCT" "$MARK"
+  install -d -m 700 -o "$ACCT" -g "$ACCT" "$B" || fail "the backup folder was not made; the worker stays stopped. Backup: $B"
+  # Root copies, compares and restores the profile: only root reads the mode-000 overlayfs
+  # work directories a rootless container leaves, and keeps their 0,0 character devices and
+  # the files owned by subordinate UIDs exactly.
+  cp -a "$PROFILE" "$B/config-infinitary" || fail "the profile copy did not finish; the worker stays stopped. Backup: $B"
+  cp -a "$HOMEDIR/.config/systemd/user" "$B/systemd-user" || fail "the user units copy did not finish; the worker stays stopped. Backup: $B"
+  install -d -m 700 "$B/system" || fail "the system folder of the backup was not made; the worker stays stopped. Backup: $B"
+  cp -a /etc/sudoers.d/infinitary-infinitary /var/lib/dpkg/alternatives/infinitary "$B/system/" || fail "the sudoers rule and alternatives copy did not finish; the worker stays stopped. Backup: $B"
+  if [ -f /etc/polkit-1/rules.d/40-infinitary-secrets-approve.rules ]; then
+    cp -a /etc/polkit-1/rules.d/40-infinitary-secrets-approve.rules "$B/system/" || fail "the polkit rule copy did not finish; the worker stays stopped. Backup: $B"
+  fi
+  state > "$B/system/state-before.txt" 2>&1 || fail "the state record was not written; the worker stays stopped. Backup: $B"
+  cp -a "$OLD_DEB" "$OLD_DEB.sha256" "$B/" || fail "the rollback deb copy did not finish; the worker stays stopped. Backup: $B"
+  same_tree "$PROFILE" "$B/config-infinitary" || fail "the profile copy differs from the profile; the worker stays stopped. Backup: $B"
+  sha_ok "$B/$(basename "$OLD_DEB")" "$OLD_SHA" || fail "the rollback deb copy does not match; the worker stays stopped. Backup: $B"
+  { echo "$B" > "$MARK" && chown "$ACCT:$ACCT" "$MARK"; } || fail "the backup path was not recorded in $MARK; the worker stays stopped. Backup: $B"
   echo "backup verified: $(du -sh "$B" | cut -f1)"
   say "4. install official 0.8.20 (no purge)"
   apt-get install -y "$NEW_DEB" || fail "apt did not finish; the worker stays stopped. Backup: $B"
@@ -93,14 +124,16 @@ rollback)
   sha_ok "$B/$(basename "$OLD_DEB")" "$OLD_SHA" || fail "the rollback deb in $B is missing or does not match"
   say "1. stop the worker"; stop_worker
   ASIDE="$PROFILE.after-0.8.20-$(date +%Y%m%d-%H%M%S)"
-  say "2. keep the 0.8.20 profile aside at $ASIDE"; mv "$PROFILE" "$ASIDE"
+  say "2. keep the 0.8.20 profile aside at $ASIDE"; mv "$PROFILE" "$ASIDE" || fail "the 0.8.20 profile was not moved aside; the worker stays stopped. Backup: $B"
   say "3. reinstall fork 0.8.18-alpha.1001"
   apt-get install -y --allow-downgrades "$B/$(basename "$OLD_DEB")" || fail "apt did not finish; the 0.8.20 profile is at $ASIDE"
   [ "$(dpkg-query -W -f '${Version}' infinitary)" = "0.8.18~alpha.1001" ] || fail "the package is not the fork after the reinstall"
   say "4. restore the pre-cut-over profile"
-  runuser -u "$ACCT" -- cp -a "$B/config-infinitary" "$PROFILE"
+  cp -a "$B/config-infinitary" "$PROFILE" || fail "the profile restore did not finish; the worker stays stopped. The 0.8.20 profile is at $ASIDE. Backup: $B"
+  same_tree "$B/config-infinitary" "$PROFILE" || fail "the restored profile differs from the backup; the worker stays stopped. The 0.8.20 profile is at $ASIDE. Backup: $B"
   if ! cmp -s "$B/systemd-user/$UNIT" "$HOMEDIR/.config/systemd/user/$UNIT"; then
-    runuser -u "$ACCT" -- cp -a "$B/systemd-user/$UNIT" "$HOMEDIR/.config/systemd/user/$UNIT"; us daemon-reload
+    cp -a "$B/systemd-user/$UNIT" "$HOMEDIR/.config/systemd/user/$UNIT" || fail "the worker unit restore did not finish; the worker stays stopped. Backup: $B"
+    us daemon-reload
   fi
   say "5. start the worker"; us start "$UNIT" || fail "the worker did not start"
   sleep 20; us is-active --quiet "$UNIT" || fail "the worker is not active 20 seconds after its start"

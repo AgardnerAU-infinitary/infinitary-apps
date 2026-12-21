@@ -1,0 +1,7 @@
+#!/bin/bash
+# Stand-in for the package database: it answers for the one package apt-get's stand-in
+# recorded, filling the -f format the way dpkg-query fills it.
+[ "${1:-}" = -W ] && [ "${2:-}" = -f ] && [ "${4:-}" = infinitary ] || { echo "dpkg-query stand-in: unsupported $*" >&2; exit 1; }
+v="$(cat /var/lib/rehearsal/version)"
+f="${3//'${Package}'/infinitary}"; f="${f//'${Version}'/$v}"; f="${f//'${Status}'/install ok installed}"
+printf '%b' "$f"

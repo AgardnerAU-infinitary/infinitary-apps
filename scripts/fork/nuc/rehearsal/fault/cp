@@ -1,0 +1,18 @@
+#!/bin/bash
+# Stands ahead of the real cp or mv on PATH for one rehearsal run and breaks only the call
+# whose arguments contain FAULT_MATCH: it fails it (FAULT_KIND=exit), or lets it finish and
+# then changes FAULT_PATH inside its destination as a copy that lost an owner or a mode would.
+tool="$(basename "$0")"
+real="/usr/bin/$tool"
+hit=0
+for a in "$@"; do [[ "$a" == *"$FAULT_MATCH"* ]] && hit=1; done
+if [ "$tool" != "$FAULT_TOOL" ] || [ "$hit" = 0 ]; then exec "$real" "$@"; fi
+echo "$tool $*" >> /var/lib/rehearsal/fault-hits
+dest="${!#}"
+case "$FAULT_KIND" in
+  exit) echo "$tool: injected failure" >&2; exit 1 ;;
+  owner) "$real" "$@" && chown -h 1007:1007 "$dest/$FAULT_PATH" ;;
+  root-owner) "$real" "$@" && chown -h 0:0 "$dest/$FAULT_PATH" ;;
+  mode) "$real" "$@" && chmod 700 "$dest/$FAULT_PATH" ;;
+  *) echo "fault stand-in: unknown FAULT_KIND $FAULT_KIND" >&2; exit 2 ;;
+esac
