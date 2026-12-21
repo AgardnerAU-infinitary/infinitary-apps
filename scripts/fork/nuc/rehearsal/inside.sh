@@ -501,6 +501,32 @@ check "the STOPPED line names the backup $b" names_backup "$b"
 check "the STOPPED line says stopping the worker failed and that it is active" sh -c "grep '^STOPPED:' '$LOG' | grep -qF 'and stopping it failed; it is active'"
 check ".config is not left immutable" not_immutable
 
+# systemd reports an error for a start that did start the worker: the script stops it with the
+# same checked stop and says what it read.
+SCENARIO=cutover-start-reports-error
+reset
+run_script cutover "$SCENARIO" REHEARSAL_START_FAILS=yes
+b="$(backup_of_log)"
+describe_exit
+check "cutover exits 1" test "$RC" = 1
+check "the STOPPED line names the backup $b" names_backup "$b"
+check "the STOPPED line says the start reported an error and the worker was stopped" sh -c "grep '^STOPPED:' '$LOG' | grep -F 'reported an error starting the worker' | grep -qF 'so it was stopped; it is inactive'"
+check "the worker is stopped" worker_is inactive
+check "no process of the account is left" sh -c "! pgrep -u $ACCT >/dev/null"
+check ".config is not left immutable" not_immutable
+
+# systemctl stops answering ten seconds after the start: the final read and the state after the
+# stop are unknown, and the script says so rather than reporting the worker running or stopped.
+SCENARIO=cutover-state-unreadable
+reset
+run_script cutover "$SCENARIO" REHEARSAL_SHOW_FAILS_AFTER=10
+b="$(backup_of_log)"
+describe_exit
+check "cutover exits 1" test "$RC" = 1
+check "the STOPPED line names the backup $b" names_backup "$b"
+check "the STOPPED line says the state could not be read and whether the worker stopped is unknown" sh -c "grep '^STOPPED:' '$LOG' | grep -F 'state could not be read 20 seconds after its start' | grep -qF 'whether it stopped is unknown'"
+check ".config is not left immutable" not_immutable
+
 # chattr sets the flag and still reports a failure: the script stops, and lifts the flag it set.
 SCENARIO=fault-lock-reports-failure
 reset

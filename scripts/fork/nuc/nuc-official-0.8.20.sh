@@ -81,22 +81,30 @@ unlock_on_exit() {
 in_place() { (enter "$PROFILE" && [ "$(stat -c '%d:%i' . ..)" = "$1"$'\n'"$LOCKED" ]); }
 # Reads the unit's run into ACTIVE, INVOCATION and MAIN, by name: systemctl show prints the
 # properties in its own order. A restart, which the unit's Restart=always makes, is a new
-# invocation.
+# invocation. It fails unless systemctl answered with all three, so a state it could not read is
+# never taken for one it read.
 read_unit() {
-  local k v
+  local out k v n=0
   ACTIVE=; INVOCATION=; MAIN=
+  out="$(us show -p ActiveState -p InvocationID -p MainPID "$UNIT")" || return 1
   while IFS== read -r k v; do
-    case "$k" in ActiveState) ACTIVE="$v" ;; InvocationID) INVOCATION="$v" ;; MainPID) MAIN="$v" ;; esac
-  done < <(us show -p ActiveState -p InvocationID -p MainPID "$UNIT")
-  [ -n "$INVOCATION" ] && [ "${MAIN:-0}" -gt 0 ]
+    case "$k" in
+      ActiveState) ACTIVE="$v"; n=$((n + 1)) ;;
+      InvocationID) INVOCATION="$v"; n=$((n + 1)) ;;
+      MainPID) MAIN="$v"; n=$((n + 1)) ;;
+    esac
+  done <<< "$out"
+  [ "$n" = 3 ] && [ -n "$ACTIVE" ] && [[ "$MAIN" =~ ^[0-9]+$ ]]
 }
+# Prints the unit's ActiveState, and fails when systemctl gives none.
+unit_state() { local s; s="$(us show -p ActiveState --value "$UNIT")" && [ -n "$s" ] && echo "$s"; }
 # Sets OPENED to the invocation whose main process, or a process it started, holds a file inside
 # the profile open, read before and after the look so a restart in between is not counted. While
 # .config is locked, every path inside the profile is inside the verified profile.
 OPENED=
 worker_opened() {
   local inv p f
-  read_unit && [ "$ACTIVE" = active ] || return 1
+  read_unit && [ "$ACTIVE" = active ] && [ -n "$INVOCATION" ] && [ "$MAIN" -gt 0 ] || return 1
   inv="$INVOCATION"
   for p in $(ps -e -o pid= -o ppid= | awk -v root="$MAIN" '{ up[$1] = $2 }
       END { for (p in up) { q = p; while (q != root && (q in up) && q > 1) q = up[q]; if (q == root) print p } }'); do
@@ -108,11 +116,17 @@ worker_opened() {
   done
   return 1
 }
-# Stops the worker after a start the script cannot accept, and says whether it stopped.
+# Stops the worker after a start the script cannot accept, and says what it then reads: stopped,
+# still running, or unknown when its state cannot be read.
 halt() {
-  local how="so it was stopped"
-  us stop "$UNIT" && ! us is-active --quiet "$UNIT" || how="and stopping it failed"
-  fail "$1, $how; it is $(us is-active "$UNIT" 2>&1 || true). $TAIL"
+  local s how
+  us stop "$UNIT" || true
+  if s="$(unit_state)"; then
+    case "$s" in inactive | failed) how="so it was stopped; it is $s" ;; *) how="and stopping it failed; it is $s" ;; esac
+  else
+    how="and whether it stopped is unknown, since its state could not be read"
+  fi
+  fail "$1, $how. $TAIL"
 }
 # Starts the worker on the verified profile, whose device and inode are $1; $2 ends each STOPPED
 # line. The flag stays on until the worker holds a file in the profile open. Success needs that
@@ -121,16 +135,16 @@ start_worker() {
   TAIL="$2"
   lock_config || fail "$HOMEDIR/.config was not made immutable for the worker's start; the worker stays stopped. $2"
   in_place "$1" || fail "$PROFILE is no longer the verified profile; the worker stays stopped. $2"
-  us start "$UNIT" || fail "the worker did not start; it is $(us is-active "$UNIT" 2>&1 || true). $2"
+  us start "$UNIT" || halt "systemd reported an error starting the worker"
   local i
   for i in $(seq 60); do worker_opened && break; sleep 1; done
   [ -n "$OPENED" ] || halt "the worker held no file in $PROFILE open within 60 seconds"
   echo "the worker has the verified profile open (invocation $OPENED)"
-  unlock_config || fail "$HOMEDIR/.config is still immutable; the worker is $(us is-active "$UNIT" 2>&1 || true). Lift the flag with: sudo chattr -i $HOMEDIR/.config. $2"
+  unlock_config || fail "$HOMEDIR/.config is still immutable; the worker is $(unit_state || echo "in a state that could not be read"). Lift the flag with: sudo chattr -i $HOMEDIR/.config. $2"
   trap - EXIT
   cd /
   sleep 20
-  read_unit || true
+  read_unit || halt "the worker's state could not be read 20 seconds after its start"
   [ "$ACTIVE" = active ] || halt "the worker is not active 20 seconds after its start"
   [ "$INVOCATION" = "$OPENED" ] || halt "the worker restarted after it opened the verified profile (invocation $OPENED, now ${INVOCATION:-none}); nothing shows its new run opened that profile"
 }
@@ -173,8 +187,10 @@ state() {
 }
 
 stop_worker() {
+  local s
   us stop "$UNIT" || fail "the worker did not stop"
-  ! us is-active --quiet "$UNIT" || fail "the worker is still active"
+  s="$(unit_state)" || fail "the worker's state could not be read after its stop"
+  case "$s" in inactive | failed) ;; *) fail "the worker is still $s" ;; esac
   sleep 3
   if pgrep -u "$ACCT" -f '^/opt/infinitary/' >/dev/null; then
     pgrep -a -u "$ACCT" -f '^/opt/infinitary/' || true

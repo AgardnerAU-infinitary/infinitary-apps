@@ -8,7 +8,9 @@
 # Each start is a new invocation with its own id, as in systemd. The rest of the environment
 # changes the worker for one scenario: REHEARSAL_WORKER_OPENS=no opens nothing,
 # REHEARSAL_WORKER_RESTARTS=yes restarts the worker six seconds after its start, as Restart=always
-# would, and REHEARSAL_STOP_FAILS_AFTER_START=yes makes a stop after a start fail and change nothing.
+# would, REHEARSAL_STOP_FAILS_AFTER_START=yes makes a stop after a start fail and change nothing,
+# REHEARSAL_START_FAILS=yes starts the worker and still reports an error, and
+# REHEARSAL_SHOW_FAILS_AFTER=<seconds> makes show fail from that long after the start on.
 STATE=/var/lib/rehearsal
 state="$STATE/worker"
 pidfile="$STATE/worker-pid"
@@ -37,18 +39,23 @@ case "${1:-}" in
   # REHEARSAL_ON_START stands for what the account runs while its worker starts.
   start)
     [ -z "${REHEARSAL_ON_START:-}" ] || bash -c "$REHEARSAL_ON_START" > "$STATE/on-start" 2>&1
-    touch "$STATE/started"
+    date +%s > "$STATE/started"
     worker "$STATE/at-open"
     echo active > "$state"
     if [ "${REHEARSAL_WORKER_RESTARTS:-}" = yes ]; then
       ( sleep 6; pkill -KILL -u infinitary; worker "$STATE/at-restart" ) > /dev/null 2>&1 < /dev/null &
-    fi ;;
+    fi
+    if [ "${REHEARSAL_START_FAILS:-}" = yes ]; then echo "systemctl stand-in: injected start error" >&2; exit 1; fi ;;
   daemon-reload) echo reloaded >> "$STATE/daemon-reloads" ;;
   is-active)
     s="$(cat "$state")"
     [ "${2:-}" = --quiet ] || echo "$s"
     [ "$s" = active ] ;;
   show)
+    if [ -n "${REHEARSAL_SHOW_FAILS_AFTER:-}" ] && [ -e "$STATE/started" ] &&
+      [ $(( $(date +%s) - $(cat "$STATE/started") )) -ge "$REHEARSAL_SHOW_FAILS_AFTER" ]; then
+      echo "systemctl stand-in: injected show failure" >&2; exit 1
+    fi
     shift; props=(); value=no
     while [ $# -gt 0 ]; do
       case "$1" in -p) props+=(${2//,/ }); shift 2 ;; --value) value=yes; shift ;; *) shift ;; esac
