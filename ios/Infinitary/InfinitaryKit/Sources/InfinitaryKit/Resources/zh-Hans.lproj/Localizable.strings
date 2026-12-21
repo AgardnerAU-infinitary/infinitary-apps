@@ -728,6 +728,9 @@
 "cardBrowserPageYours" = "%1$@ 上的网页，由你控制";
 "cardBrowserPageYoursOff" = "%2$@ 上的网页，由你控制 · %1$@";
 "cardBrowserQuitLead" = "此浏览器在 Infinitary 退出时已停止。";
+"cardBrowserReachAllowed" = "在你交还控制前，%2$@ 可以访问 %1$@。请在页面上重新开始登录。";
+"cardBrowserReachApp" = "%2$@ 想用 %1$@: 链接打开浏览器所在电脑上的另一个应用。";
+"cardBrowserReachPort" = "%2$@ 想访问浏览器所在电脑上 %1$@ 处的程序，例如登录应用。";
 "cardBrowserRecord" = "任务记录";
 "cardBrowserReload" = "重新载入";
 "cardBrowserReport" = "报告问题";

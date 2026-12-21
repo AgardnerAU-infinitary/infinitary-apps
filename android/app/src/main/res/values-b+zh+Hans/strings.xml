@@ -845,6 +845,9 @@
     <string name="cardBrowserPageYours">%1$s 上的网页，由你控制</string>
     <string name="cardBrowserPageYoursOff">%2$s 上的网页，由你控制 · %1$s</string>
     <string name="cardBrowserQuitLead">此浏览器在 Infinitary 退出时已停止。</string>
+    <string name="cardBrowserReachAllowed">在你交还控制前，%2$s 可以访问 %1$s。请在页面上重新开始登录。</string>
+    <string name="cardBrowserReachApp">%2$s 想用 %1$s: 链接打开浏览器所在电脑上的另一个应用。</string>
+    <string name="cardBrowserReachPort">%2$s 想访问浏览器所在电脑上 %1$s 处的程序，例如登录应用。</string>
     <string name="cardBrowserRecord">任务记录</string>
     <string name="cardBrowserReload">重新载入</string>
     <string name="cardBrowserReport">报告问题</string>

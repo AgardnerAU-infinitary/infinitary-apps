@@ -883,6 +883,9 @@
     <string name="cardBrowserPageYours">Die Seite auf %1$s, unter deiner Kontrolle</string>
     <string name="cardBrowserPageYoursOff">Die Seite auf %2$s, unter deiner Kontrolle · %1$s</string>
     <string name="cardBrowserQuitLead">Dieser Browser wurde beim Beenden von Infinitary gestoppt.</string>
+    <string name="cardBrowserReachAllowed">%2$s darf %1$s erreichen, bis du die Kontrolle zurückgibst. Starte die Anmeldung auf der Seite neu.</string>
+    <string name="cardBrowserReachApp">%2$s möchte mit einem %1$s:-Link eine andere App auf dem Computer des Browsers öffnen.</string>
+    <string name="cardBrowserReachPort">%2$s möchte ein Programm auf dem Computer des Browsers unter %1$s erreichen, etwa eine Anmelde-App.</string>
     <string name="cardBrowserRecord">Aufgabenprotokoll</string>
     <string name="cardBrowserReload">Neu laden</string>
     <string name="cardBrowserReport">Problem melden</string>

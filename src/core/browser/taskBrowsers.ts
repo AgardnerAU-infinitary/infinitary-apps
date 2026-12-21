@@ -16,6 +16,7 @@ import {
   type TaskBrowserInput,
   type TaskBrowserInputResult,
   type TaskBrowserPlaces,
+  type TaskBrowserReach,
   type TaskBrowserRequest,
   type TaskBrowserReturn,
   type TaskBrowserSize,
@@ -172,15 +173,21 @@ const defaultTimer = (ms: number, fn: () => void): (() => void) => {
 
 /**
  * Whether a browser's crewmate opened a loopback origin at this host and
- * port, or a page's own move reached it: the guard asks this for any page's
- * socket, since it never knows which page asked.
+ * port, a page's own move reached it, or the captain let a page call it with
+ * Allow once: the guard asks this for any page's socket, since it never
+ * knows which page asked, so the engine's own request check is what keeps
+ * an allowed port to the page's origin.
  */
 function reachesOrigin(browser: Browser, host: string, port: number): boolean {
   // A name the address parser refuses is no origin anyone opened.
   return ["http:", "https:"].some((scheme) => {
     const url = URL.parse(`${scheme}//${host}:${port}`);
+    if (url === null) return false;
+    const key = originKey(url);
     return (
-      url !== null && (browser.origins.has(originKey(url)) || browser.reached.has(originKey(url)))
+      browser.origins.has(key) ||
+      browser.reached.has(key) ||
+      [...(browser.reachAllowed ?? [])].some((pair) => pair.endsWith(` ${key}`))
     );
   });
 }
@@ -460,6 +467,7 @@ export class TaskBrowsers {
       ...(browser.control === "captain" && browser.told?.kind === "app"
         ? { toldApp: { site: browser.told.site } }
         : {}),
+      ...this.reachOf(browser),
       ...(this.outages.isUnanswered(taskId, browser)
         ? {
             unanswered: true as const,
@@ -473,6 +481,28 @@ export class TaskBrowsers {
       ...(this.rules().httpLocked ? { httpLocked: true as const } : {}),
       session: this.session,
       generation: browser.generation,
+    };
+  }
+
+  /**
+   * A refused call to a program on the browser's computer, as the fact
+   * carries it while the captain holds the browser; an app link only where
+   * the host can open one.
+   */
+  private reachOf(browser: Browser): { reach?: TaskBrowserReach } {
+    const reach = browser.reach;
+    if (browser.control !== "captain" || !reach) return {};
+    if (reach.kind === "app") {
+      if (!this.options.host.openApp) return {};
+      return { reach: { id: reach.id, site: reach.site, app: reach.app } };
+    }
+    return {
+      reach: {
+        id: reach.id,
+        site: reach.site,
+        port: reach.port,
+        ...(reach.allowed ? { allowed: true as const } : {}),
+      },
     };
   }
 
@@ -1208,6 +1238,7 @@ export class TaskBrowsers {
             (host) => listsPrivateSite(this.sites, host),
             browser.insecure,
             this.rules(),
+            browser.reachAllowed,
           );
           // A top-level page is the audit stream's, but never one the captain holds.
           const page = (outcome: "opened" | "refused", refusal?: string) => {
@@ -1223,9 +1254,9 @@ export class TaskBrowsers {
           if (!decision.allowed) {
             page("refused", decision.kind);
             if (browser.control !== "captain") notices.block(decision.host, decision.kind);
-            else if (this.browsers.get(taskId) === browser && toldApp(browser, request.url)) {
-              this.options.onChange?.(taskId);
-            }
+            else if (this.browsers.get(taskId) !== browser) return false;
+            else if (decision.kind === "local") this.asks.pageCalled(taskId, browser, request);
+            else if (toldApp(browser, request.url)) this.options.onChange?.(taskId);
             return false;
           }
           // A page of the kept profile goes only to the sites its task may use there.

@@ -845,6 +845,9 @@
     <string name="cardBrowserPageYours">%1$s のページ（あなたが操作中）</string>
     <string name="cardBrowserPageYoursOff">%2$s のページ（あなたが操作中） · %1$s</string>
     <string name="cardBrowserQuitLead">このブラウザは Infinitary の終了時に停止しました。</string>
+    <string name="cardBrowserReachAllowed">操作を返すまで、%2$s は %1$s に届きます。ページでサインインをやり直してください。</string>
+    <string name="cardBrowserReachApp">%2$s が %1$s: リンクで、ブラウザーのコンピューター上の別のアプリを開こうとしています。</string>
+    <string name="cardBrowserReachPort">%2$s がブラウザーのコンピューター上の %1$s にあるプログラム (サインイン用アプリなど) に届こうとしています。</string>
     <string name="cardBrowserRecord">タスクの記録</string>
     <string name="cardBrowserReload">再読み込み</string>
     <string name="cardBrowserReport">問題を報告</string>

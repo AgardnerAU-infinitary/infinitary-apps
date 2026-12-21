@@ -197,6 +197,26 @@ export const taskBrowserToldAppSchema = z.object({ site: z.string() });
 export type TaskBrowserToldApp = z.infer<typeof taskBrowserToldAppSchema>;
 
 /**
+ * A page's call the browser refused while the captain holds it, which Allow
+ * once can let through (docs/task-browser.md, "A program on the browser's
+ * computer"): its number, shared with `ask`'s, the site the page was on, and
+ * either `port`, a loopback address where a program listens that the page
+ * called (`127.0.0.1:8769`), or `app`, the scheme of an app link the page
+ * moved to (`com-okta-authenticator`). `allowed` marks a port Allow once let
+ * the site reach until Return control.
+ */
+export const taskBrowserReachSchema = z
+  .object({
+    id: z.number().int().positive(),
+    site: z.string(),
+    port: z.string().max(300).optional(),
+    app: z.string().max(300).optional(),
+    allowed: z.literal(true).optional(),
+  })
+  .refine((reach) => (reach.port === undefined) !== (reach.app === undefined));
+export type TaskBrowserReach = z.infer<typeof taskBrowserReachSchema>;
+
+/**
  * The captain's answer to a page's ask: let it once (Use passkey for a
  * passkey), not now, or show Chrome's window for a passkey let run.
  */
@@ -323,6 +343,8 @@ export const taskBrowserFactSchema = z.discriminatedUnion("state", [
     told: taskBrowserToldSchema.optional(),
     /** While the captain holds it, a move to another app it last refused, when no passkey was told since. */
     toldApp: taskBrowserToldAppSchema.optional(),
+    /** While the captain holds it, a refused call to a program on its computer that Allow once can let through. */
+    reach: taskBrowserReachSchema.optional(),
     /**
      * Nothing answers at the loopback address its page is on: a connection
      * to it was refused (docs/task-browser.md, "When nothing answers"). It

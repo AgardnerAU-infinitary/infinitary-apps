@@ -86,6 +86,7 @@ The built-in engine names that page by the request's initiator, the document the
 A popup to such a server is refused, since only the page itself moves.
 Two ways around the page check remain, by the captain's choice to keep sign-ins working in every engine: any page's own move may be a form's POST, so a website can send a program on this Mac a blind request by moving there, and in Google Chrome or Edge a live socket to a reached origin passes the guard from any page of that browser, or of any browser in the kept profile, since the guard never knows which page asked.
 Everything else is refused: another server on this Mac by any other way, an address on a private network, a website over plain http or ws that is not listed, a file, an app scheme.
+While the captain holds the page, a port Allow once let the page's origin reach goes through from that origin's documents ("A program on the browser's computer" below).
 While the captain holds the page, a public website they allowed with Open over http goes through over plain http too, by the page's own move or from that website's own page ("Open over http" below).
 Google Chrome's request pausing never sees a websocket open, so there its websockets are judged by the connection guard alone: one to this Mac reaches only an origin the crewmate opened or a page's move reached, and one to a public website is carried to the address the guard checked, over wss or plain ws alike.
 
@@ -99,7 +100,7 @@ The guard carries `CONNECT` tunnels, and the page's own TLS runs end to end thro
 It also forwards a plain http request for a listed name, for a host and port on this Mac's loopback its browser registered, or for a public website's host and port the captain allowed with Open over http, its own sign-in and hop headers taken off, to the address it checked - for the allowed website a public answer alone; any other plain request is refused.
 A server that drops the connection, or a registered port on this Mac with nothing listening, drops the browser's request too, so the page reads a failed request, never an answer the server did not give.
 The built-in engine never sends loopback through the guard: the browser resolves those names to this Mac itself, never through a name server, and the policy above has already checked their origins.
-Installed engines send loopback through the guard too, because its request pausing never sees a websocket open ("Installed browser engines"): the guard dials this Mac's loopback, never through a name server, only for a host and port its browser registered (`local`), and refuses every other as this computer's.
+Installed engines send loopback through the guard too, because its request pausing never sees a websocket open ("Installed browser engines"): the guard dials this Mac's loopback, never through a name server, only for a host and port its browser registered or the captain allowed with Allow once (`local`), and refuses every other as this computer's.
 WebRTC reaches its peers only through the guard (`disable_non_proxied_udp`), so it never goes around it.
 
 The guard listens on loopback alone, starts when its browser opens and stops when it does, and answers only its own browser: the session signs in with a secret made for that guard, and any other caller is refused before anything is resolved.
@@ -121,7 +122,7 @@ The browser also refuses, and tells the crewmate once:
 - a request for a client certificate, which it never offers;
 - a passkey request ("A passkey request").
 
-Nothing a page asks for ever opens in the person's own browser or another app: an app scheme is refused like any other, and every permission, the one that opens an outside app among them, is refused, but what the captain allows once while holding the page ("A site's asks").
+Nothing a page asks for ever opens in the person's own browser or another app by itself: an app scheme is refused like any other, and every permission, the one that opens an outside app among them, is refused, but what the captain allows once while holding the page ("A site's asks").
 A page that takes the crewmate to a sign-in it did not expect, or on another site, is not signed in to by the crewmate: the help of the answer that opened it tells it to ask the captain with `browser_handoff` ("Asking for help").
 
 ### A move to another app
@@ -143,7 +144,7 @@ So each engine refuses such a move before Chrome acts on it, in three ways:
 
 A new window or tab to such an address is refused by the core like any other second page ("A second page").
 While the crewmate drives, the next answer lists it as not a web address.
-While the captain holds the page, the row says so ("A site's asks"), and the crewmate's first look after the return names the site ("Taking control").
+While the captain holds the page, the row asks whether to open it with Allow once ("A program on the browser's computer"), and the crewmate's first look after the return names the site ("Taking control").
 
 ### A page on a refused address
 
@@ -273,6 +274,26 @@ Anywhere else, and on the built-in engine, the passkey request ends at once as n
 A page's move to another app the browser refused while the captain holds the page, on either engine ("A move to another app"), sets the fact's `toldApp` with the page's site, and the same line reads `<site> tried to open another app, which this browser never does. Sign in another way, such as a code.` (`cardBrowserToldApp` in the catalog); a passkey told later takes its place (`browser-told-app` in `src/shared/contract-changes/`).
 The line shows while that site is on the page; another ask takes its place.
 What the captain was told goes with control.
+
+### A program on the browser's computer
+
+A sign-in can call an app on the person's computer: Okta Verify, for one, listens on a loopback port, and the sign-in page tries a list of ports (`http://127.0.0.1:8769/probe` and others) and talks to the one that answers.
+Another way is a move to the app's own link, such as `com-okta-authenticator:` or `msauth:`, which only that app opens.
+Both are refused ("Where a page may go"), and while the crewmate drives they stay refused.
+While the captain holds the page, either waits in the row above the page for Allow once or Not now, answered through `inf:browser:ask` like any ask, with a number from the same count (`SiteAsks.answerAsk`, `src/core/browser/siteAsks.ts`); the browser's fact carries it as `reach` (`browser-reach` in `src/shared/contract-changes/`).
+
+- A page's call to another server on the browser's computer that the browser refused (`SiteAsks.pageCalled`) makes that computer try the port it called once, as it does when nothing answers ("When nothing answers", `probeLoopback`), for each pair of the page's origin and the port's.
+  Only a port where something listens is asked, so a sign-in page that tries six ports raises one row, `<site> wants to reach a program on the browser's computer at 127.0.0.1:8769, such as a sign-in app.` (`cardBrowserReachPort`).
+  The check never says which program listens: any app on any platform is asked the same way.
+- Allow once lets documents at the page's origin reach that loopback origin (`reachAllowed`, `decidePageRequest`), and the guard carries that port for the browser's installed engine (`local`).
+  The page called before the captain answered, so it has to call again: the line under the row reads `<site> may reach 127.0.0.1:8769 until you return control. Start the sign-in again on the page.` (`cardBrowserReachAllowed`).
+  Chrome's own local network permission is never granted: its pages reach loopback through the guard, which is what decides.
+- A move to an app's link (`opensAnotherApp`) asks `<site> wants to open another app on the browser's computer with a com-okta-authenticator: link.` (`cardBrowserReachApp`), naming only the link's scheme, since the rest may carry a sign-in's code.
+  Allow once opens the whole link in the app the system gives it, on the computer the browser runs on (`HostTaskBrowser.openApp`), once; the page stays where it was.
+  A computer that runs work for another has no such opener, so there the line `tried to open another app` stays ("A site's asks").
+- One waits at a time, while its site is on the page; another call of the same site meanwhile is not asked, while one after a port was allowed is.
+  Not now ends it, and that pair is not asked again while the captain holds the page.
+- Return control ends a waiting one and takes back every port allowed, so the crewmate's pages never reach the program.
 
 ## Reading a long page
 

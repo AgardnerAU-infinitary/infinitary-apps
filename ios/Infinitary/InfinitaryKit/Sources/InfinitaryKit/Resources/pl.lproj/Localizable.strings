@@ -728,6 +728,9 @@
 "cardBrowserPageYours" = "Strona %1$@ pod twoim sterowaniem";
 "cardBrowserPageYoursOff" = "Strona %2$@ pod twoim sterowaniem · %1$@";
 "cardBrowserQuitLead" = "Ta przeglądarka zatrzymała się, gdy zamknięto Infinitary.";
+"cardBrowserReachAllowed" = "Strona %2$@ może łączyć się z %1$@, dopóki nie oddasz sterowania. Zacznij logowanie na stronie od nowa.";
+"cardBrowserReachApp" = "Strona %2$@ chce otworzyć inną aplikację na komputerze przeglądarki linkiem %1$@:.";
+"cardBrowserReachPort" = "Strona %2$@ chce połączyć się z programem na komputerze przeglądarki pod adresem %1$@, na przykład z aplikacją do logowania.";
 "cardBrowserRecord" = "Dziennik zadania";
 "cardBrowserReload" = "Odśwież";
 "cardBrowserReport" = "Zgłoś problem";

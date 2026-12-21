@@ -912,10 +912,12 @@ function cookieJar(ses: Session): HostBrowserCookies {
  * computer chooses for it ("./engineChoice.ts"): the built-in engine's
  * hidden window, or Google Chrome's when the switch asks for it and Chrome
  * can open it. `chooseFiles` is the captain's own picker, over the app's
- * window; a computer that runs work with no window of the app's has none.
+ * window, and `openApp` opens an app link the captain allowed; a computer
+ * that runs work with no window of the app's has neither.
  */
 export function createTaskBrowserHost(
   chooseFiles?: HostTaskBrowser["chooseFiles"],
+  openApp?: HostTaskBrowser["openApp"],
 ): HostTaskBrowser {
   // A page a website opens loads its first document with the identity its
   // renderer and session start from: Electron's per-page override does not
@@ -975,6 +977,7 @@ export function createTaskBrowserHost(
       });
     },
     ...(chooseFiles ? { chooseFiles } : {}),
+    ...(openApp ? { openApp } : {}),
     kept: {
       // Each engine keeps separate sign-ins, even after the preferred engine changes.
       forget: async (pick, origins) => {

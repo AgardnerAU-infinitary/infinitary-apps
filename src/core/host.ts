@@ -683,6 +683,13 @@ export type HostTaskBrowser = {
   chooseFiles?: (options: { multiple: boolean }) => Promise<string[]>;
   /** The kept profiles; absent on a host that keeps none, where no browser opens in one. */
   kept?: HostKeptProfiles;
+  /**
+   * Opens an app link a task's page moved to, such as `msauth:` or
+   * `com-okta-authenticator:`, in the app the system gives it, on the
+   * captain's Allow once (docs/task-browser.md, "A program on the browser's
+   * computer"). Absent on a host that cannot, where the page is only told no.
+   */
+  openApp?: (url: string) => Promise<void>;
 };
 
 /** The archive's and the key's files, as a recovery's pickers chose them. */

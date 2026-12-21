@@ -86,6 +86,19 @@ export type PageDialog = {
   answer?: (answer: HostDialogAnswer) => void;
 };
 
+/**
+ * A page's refused call to a program on the browser's computer, waiting on
+ * the captain's Allow once (docs/task-browser.md, "A program on the
+ * browser's computer"), while the page stays on `site`. A port names the
+ * calling document's origin and the loopback origin it called (`pair`),
+ * which Allow once lets through; an app link keeps its whole address, which
+ * Allow once opens, while the fact names only its scheme.
+ */
+export type PageReach = { id: number; site: string } & (
+  | { kind: "port"; port: string; pair: string; allowed?: true }
+  | { kind: "app"; app: string; url: string }
+);
+
 export type Browser = {
   /** Its pages in the order they opened: its own first, then one a page opened. */
   pages: PageEntry[];
@@ -154,6 +167,20 @@ export type Browser = {
   askedApp?: string;
   /** How many asks it put to the captain: the next one's number follows. */
   asks?: number;
+  /** A refused call to a program on its computer, waiting on the captain or let through. */
+  reach?: PageReach;
+  /**
+   * The pairs of a calling document's origin and a loopback origin the
+   * captain let through with Allow once, `<page origin> <loopback origin>`,
+   * until Return control or a stop.
+   */
+  reachAllowed?: Set<string>;
+  /**
+   * The pairs already checked for a listener or answered while the captain
+   * holds it, so a page that calls again is not asked again; they go at
+   * Return control.
+   */
+  reachSeen?: Set<string>;
   /** What a page's dialog waits on the captain to answer now: one dialog at a time. */
   dialog?: PageDialog;
   /** How many dialogs it put to the captain: the next one's number follows. */
@@ -395,16 +422,37 @@ export type AppTold = { kind: "app"; site: string };
  * A page of the browser asked to go to `url`, which the core refused: while
  * the captain holds the browser and it is an address only another app could
  * open, the view says so under the row, by the page's site, and the
- * crewmate's first look after the return names that site. True when the
- * line changed.
+ * crewmate's first look after the return names that site. The move also
+ * waits as `reach` for Allow once, which opens it (docs/task-browser.md, "A
+ * program on the browser's computer"), unless an earlier call of the same
+ * site waits there. True when the line or the ask changed.
  */
 export function toldApp(browser: Browser, url: string): boolean {
   if (browser.control !== "captain" || !opensAnotherApp(url)) return false;
   const site = siteOf(addressOf(browser, browser.current));
   browser.askedApp = site;
-  if (browser.told?.kind === "app" && browser.told.site === site) return false;
-  browser.told = { kind: "app", site };
-  return true;
+  let changed = false;
+  if (!reachWaits(browser, site)) {
+    browser.asks = (browser.asks ?? 0) + 1;
+    const app = url.slice(0, url.indexOf(":")).toLowerCase();
+    browser.reach = { id: browser.asks, site, kind: "app", app, url };
+    changed = true;
+  }
+  if (browser.told?.kind !== "app" || browser.told.site !== site) {
+    browser.told = { kind: "app", site };
+    changed = true;
+  }
+  return changed;
+}
+
+/**
+ * Whether a call of `site` waits on the captain's Allow once: one ask at a
+ * time, while its site is on the page. A port already let through waits no
+ * more, so a later call takes its place.
+ */
+export function reachWaits(browser: Browser, site: string): boolean {
+  const reach = browser.reach;
+  return reach !== undefined && reach.site === site && !(reach.kind === "port" && reach.allowed);
 }
 
 /** The site a crewmate named, as `siteOf` would read it: its host and port, lower case. */

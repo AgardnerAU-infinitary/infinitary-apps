@@ -9,8 +9,11 @@ import {
   type BrowsersCore,
   type PageAsk,
   type PageEntry,
+  reachWaits,
   siteOf,
 } from "./browserRecord";
+import { originKey, type PageRequest, reachPair } from "./destinations";
+import { answerTarget, probeLoopback } from "./pageAnswers";
 import { refusalWords } from "./pageNotices";
 
 /**
@@ -55,6 +58,7 @@ export class SiteAsks {
     if (browser.control !== "captain") {
       return { ok: false, text: "You do not have control of this browser." };
     }
+    if (browser.reach?.id === id) return this.answerReach(taskId, browser, answer);
     const asking = browser.asking;
     if (!asking || asking.id !== id) {
       return { ok: false, text: "The page no longer asks for that." };
@@ -79,6 +83,83 @@ export class SiteAsks {
     if (answer === "show") return { ok: false, text: "That page asks for no passkey." };
     asking.answer?.(answer === "allow");
     return { ok: true };
+  }
+
+  /**
+   * The captain's answer to a page's refused call to a program on the
+   * browser's computer (docs/task-browser.md, "A program on the browser's
+   * computer"). Allow once lets the page's origin reach that loopback port
+   * until Return control, and the page has to call again; for an app link it
+   * opens the link on the computer the browser runs on. Not now ends it.
+   */
+  private async answerReach(
+    taskId: string,
+    browser: Browser,
+    answer: TaskBrowserAskAnswer,
+  ): Promise<TaskBrowserCommandResult> {
+    const reach = browser.reach;
+    if (!reach || answer === "show") return { ok: false, text: "The page no longer asks for that." };
+    if (answer === "not-now") {
+      browser.reach = undefined;
+      this.core.options.onChange?.(taskId);
+      return { ok: true };
+    }
+    if (reach.kind === "port") {
+      if (!reach.allowed) {
+        reach.allowed = true;
+        browser.reachAllowed ??= new Set();
+        browser.reachAllowed.add(reach.pair);
+        this.core.options.onChange?.(taskId);
+      }
+      return { ok: true };
+    }
+    const openApp = this.core.options.host.openApp;
+    if (!openApp) return { ok: false, text: "This computer cannot open another app." };
+    try {
+      await openApp(reach.url);
+    } catch {
+      return { ok: false, text: "The computer could not open that app." };
+    }
+    if (browser.reach === reach) {
+      browser.reach = undefined;
+      if (browser.told?.kind === "app") browser.told = undefined;
+      this.core.options.onChange?.(taskId);
+    }
+    return { ok: true };
+  }
+
+  /**
+   * A page's call the browser refused because it went to another server on
+   * the browser's computer (docs/task-browser.md, "A program on the
+   * browser's computer"). While the captain holds the browser, the port it
+   * called is tried once per page origin, as this computer; only one where
+   * a program listens waits for the captain's Allow once, one at a time.
+   * Nothing is tried while the crewmate drives.
+   */
+  pageCalled(taskId: string, browser: Browser, request: PageRequest): void {
+    if (browser.control !== "captain" || request.topLevel || !request.page) return;
+    const page = URL.parse(request.page);
+    const target = answerTarget(request.url);
+    if (!page || !target || (page.protocol !== "http:" && page.protocol !== "https:")) return;
+    const pair = reachPair(originKey(page), target.origin);
+    browser.reachSeen ??= new Set();
+    const seen = browser.reachSeen;
+    if (seen.has(pair) || browser.reachAllowed?.has(pair)) return;
+    seen.add(pair);
+    const probe = this.core.options.probe ?? probeLoopback;
+    void probe(target.host, target.port)
+      .catch(() => "unknown" as const)
+      .then((reading) => {
+        if (reading !== "answered") return;
+        if (this.core.browsers.get(taskId) !== browser || browser.control !== "captain") return;
+        if (browser.reachSeen !== seen) return;
+        const site = siteOf(request.page ?? "");
+        if (reachWaits(browser, site)) return;
+        browser.asks = (browser.asks ?? 0) + 1;
+        const port = new URL(target.origin).host;
+        browser.reach = { id: browser.asks, site, kind: "port", port, pair };
+        this.core.options.onChange?.(taskId);
+      });
   }
 
   /**
@@ -154,13 +235,16 @@ export class SiteAsks {
   /**
    * The captain lets the browser go: an ask still waiting is no, every
    * Chrome window of its pages goes back to the Dock - a passkey's, or one
-   * Chrome brought out by itself - and every permission a site was let use
-   * is taken back.
+   * Chrome brought out by itself - and every permission a site was let use,
+   * every port Allow once let a page reach included, is taken back.
    */
   async endAsks(browser: Browser): Promise<void> {
     const asking = browser.asking;
     browser.asking = undefined;
     browser.told = undefined;
+    browser.reach = undefined;
+    browser.reachAllowed = undefined;
+    browser.reachSeen = undefined;
     asking?.answer?.(false);
     await Promise.all(
       browser.pages.map((entry) =>
