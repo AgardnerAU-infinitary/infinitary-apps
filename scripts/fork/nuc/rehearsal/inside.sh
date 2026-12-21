@@ -79,6 +79,12 @@ write_unit() {
 }
 
 make_profile() {
+  # Undo what an earlier scenario can leave when a script under test lets the account act: a
+  # running stand-in worker, an immutable .config, or .config and the profile moved away.
+  pkill -KILL -u "$ACCT" || true
+  chattr -i "$HOMEDIR/.config" 2>/dev/null || true
+  rm -rf "$HOMEDIR/.config-moved-at-start" "$PROFILE.moved-at-start"
+  install -d -m 700 -o "$ACCT" -g "$ACCT" "$HOMEDIR/.config" "$UNITDIR"
   rm -rf "$PROFILE" "$PROFILE".after-0.8.20-* "$PROFILE.swapped" "$HOMEDIR/infinitary" "$(dirname "$HELD")" "$HOMEDIR"/infinitary-backup-* "$HOMEDIR"/infinitary-pilot-0.8.20.backup-path "$BACKUPS"
   install -d -m 700 "$PROFILE"
   mkdir -p "$PROFILE/work/tasks/task0001/evidence" "$PROFILE/empty"
@@ -145,7 +151,9 @@ same_trees() { # two folders, then a name for their listings in $OUT
 # Folders owned by root with mode 700, and a file owned by root.
 root_only() { [ "$(stat -c '%u %a' "$1")" = "0 700" ] && [ "$(stat -c '%u %a' "$2")" = "0 700" ] && [ "$(stat -c %u "$3")" = 0 ]; }
 same_manifest() { cmp -s "$1" "$2" || { diff "$1" "$2" | head -n 20; false; }; }
-not_immutable() { ! lsattr -d "$HOMEDIR/.config" | cut -d' ' -f1 | grep -q i; }
+# Fails when lsattr cannot read .config's flags, so a missing .config never passes.
+not_immutable() { local a; a="$(lsattr -d "$HOMEDIR/.config")" && [[ "${a%% *}" != *i* ]]; }
+opened_verified_profile() { grep -qx 'the worker has the verified profile open' "$LOG"; }
 worker_is() { [ "$(cat "$STATE/worker")" = "$1" ]; }
 version_is() { [ "$(cat "$STATE/version")" = "$1" ]; }
 
@@ -193,6 +201,8 @@ fi
 check "cutover leaves the profile itself unchanged" same_as_before "$PROFILE" after-cutover
 check "official 0.8.20 is recorded as installed" version_is 0.8.20
 check "the worker is started again" worker_is active
+check "the worker opened the profile before .config was unlocked" opened_verified_profile
+check ".config is not left immutable" not_immutable
 
 SCENARIO=rollback
 if [ -n "$B" ]; then
@@ -210,6 +220,8 @@ if [ -n "$B" ]; then
   check "the user units are reloaded after the unit restore" test -s "$STATE/daemon-reloads"
   check "fork 0.8.18-alpha.1001 is recorded as installed" version_is 0.8.18~alpha.1001
   check "the worker is started again" worker_is active
+  check "the worker opened the profile before .config was unlocked" opened_verified_profile
+  check ".config is not left immutable" not_immutable
 else
   check "rollback is rehearsed on the backup cutover recorded" false
 fi
@@ -420,11 +432,13 @@ check "the profile is not moved a second time" test ! -e "$HOMEDIR/infinitary"
 # refused, so the worker opens the verified profile, and .config is writable again afterwards.
 ON_START="runuser -u $ACCT -- mv -T '$PROFILE' '$PROFILE.moved-at-start'; echo \"profile move: \$?\"; runuser -u $ACCT -- mv -T '$HOMEDIR/.config' '$HOMEDIR/.config-moved-at-start'; echo \"config move: \$?\""
 started_on_verified_profile() {
+  check "the account's moves ran while the worker started" test -s "$STATE/on-start"
   cp "$STATE/on-start" "$OUT/$SCENARIO-on-start.txt"
   check "the account's move of the profile during the start is refused" grep -qx 'profile move: 1' "$STATE/on-start"
   check "the account's move of .config during the start is refused" grep -qx 'config move: 1' "$STATE/on-start"
   check "both moves are refused as not permitted" test "$(grep -c 'Operation not permitted' "$STATE/on-start")" = 2
   check "the profile at its path is the verified one, unchanged" same_as_before "$PROFILE" "$SCENARIO-profile"
+  check "the worker opened the profile before .config was unlocked" opened_verified_profile
   check ".config is not left immutable" not_immutable
 }
 SCENARIO=cutover-start-pinned
@@ -442,6 +456,20 @@ run_script rollback "$SCENARIO" REHEARSAL_ON_START="$ON_START"
 describe_exit
 check "rollback exits 0" test "$RC" = 0
 started_on_verified_profile
+
+# A worker that never opens a file in the profile is stopped, since nothing shows it opened the
+# verified one, and .config is unlocked.
+SCENARIO=cutover-worker-opens-nothing
+reset
+run_script cutover "$SCENARIO" REHEARSAL_WORKER_OPENS=no
+b="$(backup_of_log)"
+describe_exit
+check "cutover exits 1" test "$RC" = 1
+check "the STOPPED line names the backup $b" names_backup "$b"
+check "the STOPPED line says the worker was stopped" sh -c "grep '^STOPPED:' '$LOG' | grep -qF 'so it was stopped; it is inactive'"
+check "the worker is stopped" worker_is inactive
+check "no process of the account is left" sh -c "! pgrep -u $ACCT >/dev/null"
+check ".config is not left immutable" not_immutable
 
 echo "RESULT: $passed passed, $failed failed"
 [ "$failed" = 0 ]

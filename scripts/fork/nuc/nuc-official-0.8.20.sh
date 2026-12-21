@@ -54,14 +54,62 @@ held_fail() {
   leave_hold || set -- "$1 The empty holding folder $HOMEDIR/.config/$HOLD was not removed."
   fail "$1"
 }
-# True while the profile's path, with no symlink on it, still leads to the folder root verified.
-in_place() { (enter "$PROFILE" && [ "$(stat -c '%d:%i' .)" = "$1" ]); }
-# The worker opens the profile by its path after systemd starts it. While .config is immutable,
-# nothing the account runs can rename or replace .config or the profile in it, so the path keeps
-# leading to the verified profile; the account still writes inside the profile as before. The
-# EXIT trap lifts it on every way out, after the worker has run for 20 seconds.
-lock_config() { enter "$HOMEDIR/.config" && chattr +i . && trap unlock_config EXIT && cd /; }
-unlock_config() { enter "$HOMEDIR/.config" && chattr -i .; }
+
+# The worker opens the profile by its path once systemd starts it. Root makes .config immutable,
+# so nothing the account runs can rename or replace .config or the profile in it, and keeps its
+# working folder in that locked .config until it lifts the flag again; the account still writes
+# inside the profile. LOCKED is the locked folder's device and inode, set only while this run's
+# flag is on.
+LOCKED=
+not_immutable() { local a; a="$(lsattr -d -- "$1")" && [[ "${a%% *}" != *i* ]]; }
+lock_config() {
+  enter "$HOMEDIR/.config" && not_immutable . && chattr +i . && LOCKED="$(stat -c '%d:%i' .)"
+}
+# Lifts only the flag this run set, on the folder it set it on.
+unlock_config() {
+  [ -n "$LOCKED" ] && [ "$(stat -c '%d:%i' .)" = "$LOCKED" ] && chattr -i . && not_immutable . && LOCKED=
+}
+unlock_on_exit() {
+  [ -z "$LOCKED" ] || unlock_config ||
+    echo "STOPPED: $HOMEDIR/.config is still immutable. Lift the flag with: sudo chattr -i $HOMEDIR/.config"
+}
+# True while the profile's path, with no symlink on it, leads to the verified folder ($1, its
+# device and inode) inside the locked .config.
+in_place() { (enter "$PROFILE" && [ "$(stat -c '%d:%i' . ..)" = "$1"$'\n'"$LOCKED" ]); }
+# True once the worker's main process, or a process it started, holds a file inside the profile
+# open. While .config is locked, every path inside the profile is inside the verified profile.
+worker_opened() {
+  local main p f
+  main="$(us show -p MainPID --value "$UNIT")" && [ "${main:-0}" -gt 0 ] || return 1
+  for p in $(ps -e -o pid= -o ppid= | awk -v root="$main" '{ up[$1] = $2 }
+      END { for (p in up) { q = p; while (q != root && (q in up) && q > 1) q = up[q]; if (q == root) print p } }'); do
+    for f in /proc/"$p"/fd/*; do
+      case "$(readlink "$f" 2>/dev/null)" in "$PROFILE"/*) return 0 ;; esac
+    done
+  done
+  return 1
+}
+# Starts the worker on the verified profile, whose device and inode are $1; $2 ends each STOPPED
+# line. The flag stays on until the worker holds a file in the profile open, and the script
+# reports success only once the flag is off again.
+start_worker() {
+  lock_config || fail "$HOMEDIR/.config was not made immutable for the worker's start; the worker stays stopped. $2"
+  trap unlock_on_exit EXIT
+  in_place "$1" || fail "$PROFILE is no longer the verified profile; the worker stays stopped. $2"
+  us start "$UNIT" || fail "the worker did not start; it is $(us is-active "$UNIT" 2>&1 || true). $2"
+  local i
+  for i in $(seq 60); do worker_opened && break; sleep 1; done
+  if ! worker_opened; then
+    us stop "$UNIT" || true
+    fail "the worker held no file in $PROFILE open within 60 seconds, so it was stopped; it is $(us is-active "$UNIT" 2>&1 || true). $2"
+  fi
+  echo "the worker has the verified profile open"
+  unlock_config || fail "$HOMEDIR/.config is still immutable; the worker is $(us is-active "$UNIT" 2>&1 || true). Lift the flag with: sudo chattr -i $HOMEDIR/.config. $2"
+  trap - EXIT
+  cd /
+  sleep 20
+  us is-active --quiet "$UNIT" || fail "the worker is not active 20 seconds after its start. $2"
+}
 
 # Compares two trees without diff -r: GNU diff opens a character device whose copy has another
 # ctime, and an overlayfs whiteout (a 0,0 device) cannot be opened, so diff -r can fail on a
@@ -163,12 +211,7 @@ cutover)
   [ "$(dpkg-query -W -f '${Version}' infinitary)" = "0.8.20" ] || fail "the package is not 0.8.20 after the install"
   [ "$(readlink -f /usr/bin/infinitary)" = "$LAUNCHER" ] || fail "/usr/bin/infinitary does not lead to the launcher"
   [ "$(runuser -u "$ACCT" -- /usr/bin/infinitary --version)" = "Infinitary 0.8.20" ] || fail "the command does not report 0.8.20"
-  say "5. start the worker"
-  lock_config || fail "$HOMEDIR/.config was not made immutable for the worker's start; the worker stays stopped. Backup: $B"
-  in_place "$KEPT" || fail "$PROFILE is no longer the profile that was backed up; the worker stays stopped. Backup: $B"
-  us start "$UNIT" || fail "the worker did not start; backup: $B"
-  sleep 20
-  us is-active --quiet "$UNIT" || fail "the worker is not active 20 seconds after its start"
+  say "5. start the worker"; start_worker "$KEPT" "Backup: $B"
   say "done"; state
   echo; echo "Cut-over finished at $(date '+%F %T'). Backup: $B. Tell the crew to run the acceptance checks."
   ;;
@@ -206,11 +249,7 @@ rollback)
     us daemon-reload
   fi
   cd /
-  say "5. start the worker"
-  lock_config || fail "$HOMEDIR/.config was not made immutable for the worker's start; the worker stays stopped. The 0.8.20 profile is at $ASIDE. Backup: $B"
-  in_place "$KEPT" || fail "$PROFILE is no longer the restored profile; the worker stays stopped. The 0.8.20 profile is at $ASIDE. Backup: $B"
-  us start "$UNIT" || fail "the worker did not start"
-  sleep 20; us is-active --quiet "$UNIT" || fail "the worker is not active 20 seconds after its start"
+  say "5. start the worker"; start_worker "$KEPT" "The 0.8.20 profile is at $ASIDE. Backup: $B"
   say "done"; state
   echo; echo "Rollback finished at $(date '+%F %T'). The 0.8.20 profile is kept at $ASIDE."
   ;;

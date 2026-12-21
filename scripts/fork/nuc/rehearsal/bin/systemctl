@@ -1,14 +1,26 @@
 #!/bin/bash
 # Stand-in for the infinitary account's systemd user manager. It refuses any other
-# manager, so a script that addresses the wrong one fails here.
+# manager, so a script that addresses the wrong one fails here. Its worker is a process of the
+# account that opens settings.json in the profile two seconds after the start, by its path, as
+# the worker opens its profile; with REHEARSAL_WORKER_OPENS=no it opens nothing.
 state=/var/lib/rehearsal/worker
+pidfile=/var/lib/rehearsal/worker-pid
 [ "${1:-}" = --user ] && [ "${2:-}" = -M ] && [ "${3:-}" = infinitary@ ] || { echo "systemctl stand-in: only --user -M infinitary@ is served, got: $*" >&2; exit 1; }
 shift 3
 case "${1:-}" in
-  stop) echo inactive > "$state" ;;
+  stop)
+    pkill -KILL -u infinitary || true
+    rm -f "$pidfile"
+    echo inactive > "$state" ;;
   # REHEARSAL_ON_START stands for what the account runs while its worker starts.
   start)
     [ -z "${REHEARSAL_ON_START:-}" ] || bash -c "$REHEARSAL_ON_START" > /var/lib/rehearsal/on-start 2>&1
+    if [ "${REHEARSAL_WORKER_OPENS:-yes}" = no ]; then
+      runuser -u infinitary -- sleep 3600 > /dev/null 2>&1 < /dev/null &
+    else
+      runuser -u infinitary -- bash -c 'sleep 2; exec 3< "$1"; exec sleep 3600' _ /home/infinitary/.config/infinitary/settings.json > /dev/null 2>&1 < /dev/null &
+    fi
+    echo "$!" > "$pidfile"
     echo active > "$state" ;;
   daemon-reload) echo reloaded >> /var/lib/rehearsal/daemon-reloads ;;
   is-active)
@@ -16,7 +28,7 @@ case "${1:-}" in
     [ "${2:-}" = --quiet ] || echo "$s"
     [ "$s" = active ] ;;
   show)
-    if [ "$(cat "$state")" = active ]; then echo MainPID=4242; else echo MainPID=0; fi
-    echo NRestarts=0 ;;
+    pid="$(cat "$pidfile" 2>/dev/null || echo 0)"
+    if [[ " $* " == *" --value "* ]]; then echo "$pid"; else echo "MainPID=$pid"; echo NRestarts=0; fi ;;
   *) echo "systemctl stand-in: unknown verb $*" >&2; exit 1 ;;
 esac
