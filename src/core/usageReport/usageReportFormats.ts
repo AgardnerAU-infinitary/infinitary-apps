@@ -496,7 +496,7 @@ export function callSpan(row: ReportedRow): ReportedSpan {
     attributes: Object.fromEntries(
       Object.entries({
         "gen_ai.operation.name": "chat",
-        "gen_ai.provider.name": row.provider ?? "unknown",
+        "gen_ai.provider.name": row.providerName ?? row.provider ?? "unknown",
         ...genAiModel(row),
         "gen_ai.usage.input_tokens": row.input,
         "gen_ai.usage.output_tokens": row.output,
@@ -524,7 +524,7 @@ export function standardBodies(
   const labels = (row: ReportedRow) => ({
     ...person,
     "gen_ai.operation.name": "chat",
-    "gen_ai.provider.name": row.provider ?? "unknown",
+    "gen_ai.provider.name": row.providerName ?? row.provider ?? "unknown",
     ...genAiModel(row),
     ...grouping(row),
   });

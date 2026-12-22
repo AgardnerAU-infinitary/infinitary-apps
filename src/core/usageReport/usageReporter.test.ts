@@ -350,6 +350,41 @@ describe("UsageReporter", () => {
     expect(JSON.stringify(received)).not.toContain("fm-custom-");
   });
 
+  // The Provider name field's hint: usage reports name the model's provider as stated, in the
+  // standard format too.
+  it("names a custom connection's model by its provider name in the standard names", async () => {
+    const { url, received } = await collector();
+    const { usage } = home(() => [destination(url, "standard", "tool")]);
+    usage.recordUsage({
+      taskId: "task-1",
+      accountId: "acct-gateway",
+      model: { provider: "fm-custom-0123456789abcdef", id: "deepseek/deepseek-v4-pro" },
+      usage: {
+        costSource: "listed-prices" as const,
+        input: 3200,
+        output: 410,
+        cost: 0.0009,
+        effort: "max",
+        providerName: "baseten",
+      },
+      sessionId: CREW_SESSION,
+    });
+    await usage.usageReporter.flush();
+
+    const metrics = metricsOf(received, "/tool/v1/metrics");
+    const cost = metrics.find((metric: any) => metric.name === "infinitary.cost.usage");
+    const tokens = metrics.find((metric: any) => metric.name === "gen_ai.client.token.usage");
+    const spans = received
+      .filter((entry) => entry.path === "/tool/v1/traces")
+      .flatMap((entry) => entry.body.resourceSpans[0].scopeSpans[0].spans);
+    expect([
+      ...cost.sum.dataPoints.map((point: any) => attrs(point)["gen_ai.provider.name"]),
+      ...tokens.histogram.dataPoints.map((point: any) => attrs(point)["gen_ai.provider.name"]),
+      ...spans.map((span: any) => attrs(span)["gen_ai.provider.name"]),
+    ]).toEqual(["baseten", "baseten", "baseten", "baseten"]);
+    expect(JSON.stringify(received)).not.toContain("fm-custom-");
+  });
+
   it("reports all work, Claude's included, in the standard names with one trace per settled turn", async () => {
     const { url, received } = await collector();
     const { usage, hear } = home(() => [destination(url, "standard", "tool")]);

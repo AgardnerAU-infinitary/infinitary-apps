@@ -112,7 +112,7 @@ This is a transport lifetime, not the account Pause policy.
    On Edit at the same address the key field reads "Saved key kept · type to replace", beside **Remove saved key**; an empty key there keeps the saved one.
    Each model row has its check status, ID, context and output tokens, Reasoning profile, Cache retention and a remove button.
    A folded **Name and price** part under it takes an optional display name, an optional **Provider name**, four prices in US dollars per million tokens (input, output, cache read, cache write) and a **Free** switch that sets all four to zero (INF-6581's plan, piece 1); it opens on its own when the line already states one.
-   The provider name is the `provider` the usage report gives the model's calls (`docs/usage-report.md`), such as the company that hosts it; left blank, the report names `anthropic` for an Anthropic Messages connection and `openai` for either OpenAI protocol (`reportedProviderName`), whose placeholder the field shows.
+   The provider name is the provider the usage report gives the model's calls, `provider` in Claude Code's format and `gen_ai.provider.name` in the standard one (`docs/usage-report.md`), such as the company that hosts it; left blank, the report names `anthropic` for an Anthropic Messages connection and `openai` for either OpenAI protocol (`reportedProviderName`), whose placeholder the field shows.
    Like the name and prices, it is never part of the model's check, so changing it saves without checking again.
    **Fetch from server** lists the server's models above the lines; picking one adds its line with the limits the server states, and **Add by hand** adds an empty line.
    A listed model already added shows a check mark, and pressing it again removes its line.
