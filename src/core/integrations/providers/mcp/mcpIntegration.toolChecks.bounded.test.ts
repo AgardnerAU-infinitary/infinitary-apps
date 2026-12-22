@@ -18,12 +18,6 @@ import {
 } from "../../../../../tests/helpers/mcpIntegrationHome";
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
 
-/**
- * docs/integrations.md, "What the captain allows": a call reads the server's
- * tools again, builds the output check of the one tool it calls, and never
- * runs a tool that changed since its yes or repeats a call that may have run.
- */
-
 type Schema = Record<string, unknown>;
 
 const ORGANIZATIONS = "find_organizations";
@@ -71,6 +65,8 @@ async function serveTools(tools: Tool[], era: "modern" | "legacy" = "modern") {
     toolsItRuns: undefined as Tool[] | undefined,
     listsBeforeItFails: Number.POSITIVE_INFINITY,
     errorAfterRunning: undefined as ProtocolError | undefined,
+    pingsDuringCall: false,
+    pingAnswersRefused: 0,
     answer: { organizations: [] } as Schema,
     lists: 0,
     sent: 0,
@@ -109,11 +105,31 @@ async function serveTools(tools: Tool[], era: "modern" | "legacy" = "modern") {
   };
   const modern = createMcpHandler(sentryStandIn, { legacy: "reject" });
   const answer = era === "modern" ? modern.fetch : legacyStatelessFallback(sentryStandIn);
+  let endCall = () => {};
   const http = createServer(async (request, reply) => {
     const chunks: Buffer[] = [];
     for await (const chunk of request) chunks.push(chunk as Buffer);
     const body = Buffer.concat(chunks).toString("utf8");
-    if (body.includes('"tools/call"')) state.sent += 1;
+    const message = body ? JSON.parse(body) : {};
+    if (message.method === "tools/call") state.sent += 1;
+    if (state.pingsDuringCall && message.method === "tools/call") {
+      const stream = (said: Schema) =>
+        reply.write(`data: ${JSON.stringify({ jsonrpc: "2.0", ...said })}\n\n`);
+      state.ran += 1;
+      endCall = () => {
+        stream({ id: message.id, error: { code: -32020, message: "Saved, then failed." } });
+        reply.end();
+      };
+      reply.writeHead(200, { "content-type": "text/event-stream" });
+      stream({ id: "ping", method: "ping" });
+      return;
+    }
+    if (message.id === "ping") {
+      state.pingAnswersRefused += 1;
+      request.socket.once("close", () => endCall());
+      reply.writeHead(400, { connection: "close" }).end();
+      return;
+    }
     const response = await answer(
       new Request(`http://127.0.0.1${request.url}`, {
         method: request.method,
@@ -145,7 +161,6 @@ async function serveTools(tools: Tool[], era: "modern" | "legacy" = "modern") {
   };
   const call = (action = ORGANIZATIONS, input = {}) =>
     service.call(task, "Sentry", action, input, "To answer what the task asks.");
-  /** A call the captain's yes let through, reaching a connection that closed since. */
   const callAfterReconnect = async (input = {}) => {
     await binding.close?.();
     return binding.call(id, ORGANIZATIONS, input, task).catch((error: Error) => ({
@@ -371,3 +386,11 @@ it.each(["modern", "legacy"] as const)(
     expect(state).toMatchObject({ sent: 1, ran: 1 });
   },
 );
+
+it("never repeats a call whose tool ran while the server refused the answer to its ping", async () => {
+  const { state, allow, call } = await serveTools([tool(ORGANIZATIONS)], "legacy");
+  allow();
+  state.pingsDuringCall = true;
+  expect((await call()).text).toContain("has an unknown outcome");
+  expect(state).toMatchObject({ pingAnswersRefused: 1, sent: 1, ran: 1 });
+});

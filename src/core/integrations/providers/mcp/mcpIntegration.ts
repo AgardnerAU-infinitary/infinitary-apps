@@ -170,9 +170,11 @@ const PROBE_WAIT_MS = 10_000;
 /** The 2026 protocol's `HeaderMismatch`, which the library does not export. */
 const HEADER_MISMATCH = -32020;
 /**
- * The HTTP status of a tool call's own request. The library throws the same
- * `ProtocolError` for a header refusal, which the protocol sends as HTTP 400
- * before a tool runs, and for an error a tool that ran answered with.
+ * The HTTP status of a 2026-protocol tool call's own request. The library
+ * throws the same `ProtocolError` for a header refusal, which that protocol
+ * sends as HTTP 400 before a tool runs, and for an error a tool that ran
+ * answered with. It also answers a server's ping by a request of its own while
+ * it reads the call's stream, so only the header it puts on a call tells them apart.
  */
 const callStatus = new AsyncLocalStorage<{ http?: number }>();
 /**
@@ -419,7 +421,8 @@ export function mcpIntegration(
       const reached: McpFetch = async (url, init) => {
         const response = await guardedFetch(url, init);
         const status = callStatus.getStore();
-        if (status && init?.method === "POST") status.http = response.status;
+        if (status && new Headers(init?.headers).get("mcp-method") === "tools/call")
+          status.http = response.status;
         return response;
       };
       if (isSlackAddress(runs.url)) link.slack = true;
