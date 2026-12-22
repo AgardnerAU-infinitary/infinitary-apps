@@ -19,9 +19,9 @@ source:
   "#decision-models-you-turn-on":
     "5207ca13856898d0"
   "#your-companys-usage-reporting":
-    "12caa052f9bbc3d6"
+    "185bee96a4d86e4d"
   "#your-own-usage-reporting":
-    "b0a6836101e19163"
+    "dcb15fe53c1f8a81"
   "#your-organizations-policy-address":
     "7ce905f7ff0efbf8"
   "#update-checks":
@@ -124,7 +124,7 @@ Schalte es am selben Ort aus oder entferne es.
 
 Wenn deine Claude-Code-Einstellungsdatei oder deine Shell Nutzungsberichte für deine Firma einrichtet, wie es die Anleitung von Claude Code beschreibt, schickt Infinitary die Nutzung aller Arbeit hier an dieselbe Stelle.
 Claudes Arbeit geht als die Einträge, die Claude Code selbst dorthin schicken würde.
-Die Arbeit jedes anderen Modells geht unter denselben Namen, mit Modell, Anbieter, Denkaufwand, Tokens, geschätzten Kosten, ob dein erster Offizier oder ein Crewmitglied sie getan hat, der Art der Arbeit und der E-Mail-Adresse deiner Claude-Code-Anmeldung, nie mit deinen Worten, Aufgabentiteln oder Projektnamen.
+Die Arbeit jedes anderen Modells geht unter denselben Namen, mit Modell, Anbieter, Denkaufwand, Tokens, geschätzten Kosten, ob dein erster Offizier oder ein Crewmitglied sie getan hat, der Art der Arbeit, `session.id` und `prompt.id`, die die Anfragen eines Durchgangs zusammenfassen, und der E-Mail-Adresse deiner Claude-Code-Anmeldung, nie mit deinen Worten, Aufgabentiteln oder Projektnamen.
 Für das Modell einer eigenen API steht als Anbieter, was unter **Name und Preis** bei **Anbietername** eingetragen ist, sonst `anthropic` oder `openai`, je nach API-Protokoll.
 Einstellungen → **Nutzung** nennt, wohin sie geht.
 Weist diese Stelle die Nutzung deiner Crew immer wieder ab oder ist sie nicht erreichbar, sagt diese Zeile das stattdessen.
@@ -142,7 +142,8 @@ Einstellungen → **Allgemein** nennt diesen Ort unter **Von deiner Organisation
 ## Deine eigenen Nutzungsberichte {#your-own-usage-reporting}
 
 Eine Berichtsverbindung, die du in Einstellungen → **Intelligenz** hinzufügst, schickt die Nutzung deiner Crew an das Überwachungs- oder Tracing-Werkzeug, das du nennst, etwa Grafana, Datadog oder Langfuse, sobald du sie speicherst.
-Sie schickt dieselben Einträge: Zeiten, Modelle, Denkaufwand, Tokens und geschätzte Kosten, ob dein erster Offizier oder ein Crewmitglied die Arbeit getan hat und die Art der Arbeit, nie Aufgabentitel oder Projektnamen.
+Sie schickt dieselben Einträge: Zeiten, Modelle, Tokens und geschätzte Kosten, ob dein erster Offizier oder ein Crewmitglied die Arbeit getan hat und die Art der Arbeit, nie Aufgabentitel oder Projektnamen.
+Steht **Welches Werkzeug sie liest** auf **Ein Werkzeug, das die eigenen Berichte von Claude Code liest**, trägt jede Anfrage auch ihren Denkaufwand sowie `session.id` und `prompt.id`, die die Anfragen eines Durchgangs zusammenfassen.
 Jeder Eintrag trägt außerdem die E-Mail-Adresse deiner Claude-Code-Anmeldung, wenn der Computer, auf dem dein erster Offizier lebt, eine hat, damit das Werkzeug deine Arbeit pro Person zählen kann.
 Deine Worte gehen nur mit, wenn du **Auch Prompts und Antworten senden** einschaltest: die Prompts deiner Crew, ihre Antworten und das, was sie ihren Werkzeugen gibt, wobei Schlüssel und Passwörter, die Infinitary erkennt, vorher verborgen werden.
 Die Berichtseinrichtung einer Firma bekommt deine Worte nie.

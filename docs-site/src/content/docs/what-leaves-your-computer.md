@@ -85,7 +85,7 @@ Turn it off, or remove it, in the same place.
 
 If your Claude Code settings file or your shell sets up usage reporting for your company, as Claude Code's guide describes, Infinitary sends the usage of all work done here to the same place.
 Claude's work goes as the records Claude Code itself would send there.
-Every other model's work goes under the same names, with its model, provider, reasoning level, tokens, estimated cost, whether your first mate or a crewmate did it, the kind of work and your Claude Code sign-in's email, never your words, task titles or project names.
+Every other model's work goes under the same names, with its model, provider, reasoning level, tokens, estimated cost, whether your first mate or a crewmate did it, the kind of work, the `session.id` and `prompt.id` that group a turn's requests and your Claude Code sign-in's email, never your words, task titles or project names.
 A custom API's model goes under the **Provider name** in its **Name and price**, or else `anthropic` or `openai`, from the API protocol it speaks.
 Settings → **Usage** names where it goes.
 If that place keeps turning your crew's usage away, or cannot be reached, that line says so instead.
@@ -103,7 +103,8 @@ Settings → **General** names that place under **Set by your organization**, an
 ## Your own usage reporting
 
 A reporting connection you add in Settings → **Intelligence** sends your crew's usage to the monitoring or tracing tool you name, such as Grafana, Datadog or Langfuse, once you save it.
-It sends the same records: timing, models, reasoning levels, tokens and estimated cost, whether your first mate or a crewmate did the work and the kind of work, never task titles or project names.
+It sends the same records: timing, models, tokens and estimated cost, whether your first mate or a crewmate did the work and the kind of work, never task titles or project names.
+When **Which tool reads it** is **A tool that reads Claude Code’s own reports**, each request also carries its reasoning level and the `session.id` and `prompt.id` that group a turn's requests.
 Each record also carries your Claude Code sign-in email, when the computer where your first mate lives has one, so the tool can count your work per person.
 Your words go too only if you turn on **Send prompts and replies too**: the prompts your crew gets, its replies and what it gives its tools, with keys and passwords Infinitary recognizes hidden first.
 A company's reporting setup never gets your words.
