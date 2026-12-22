@@ -248,6 +248,8 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   // Whether Chrome tells the page of a certificate error before it ends the request.
   let certificatesHeard = false;
   const frames = new PageFrameIds(targetId);
+  const frameUrls = new Map<string, string>();
+  const sessionFrames = new Map<string, string>();
   const documents = new Set<string>();
   const requestUrls = new Map<string, string>();
   const loadWaits = new Set<LoadWait>();
@@ -298,8 +300,13 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       answered(params, request.url, top, requestId, from);
       return;
     }
-    // Every frame and worker under this page shares its top-level address.
-    if (!open.allow({ url: request.url, topLevel: top, frame, ...(url ? { page: url } : {}) })) {
+    const owner =
+      String(params.frameId ?? "") || (from === sessionId ? targetId : sessionFrames.get(from));
+    const page =
+      params.resourceType === "Document" || owner === undefined || owner === targetId
+        ? url
+        : (frameUrls.get(owner) ?? url);
+    if (!open.allow({ url: request.url, topLevel: top, frame, ...(page ? { page } : {}) })) {
       void pipe
         .send("Fetch.failRequest", { requestId, errorReason: "BlockedByClient" }, from)
         .catch(() => undefined);
@@ -512,6 +519,12 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
     }
     const frame = from === sessionId ? undefined : from;
     frames.onEvent(method, params);
+    if (method === "Page.frameNavigated") {
+      const navigated = params.frame as { id: string; url: string };
+      frameUrls.set(navigated.id, navigated.url);
+    } else if (method === "Page.frameDetached" && params.reason !== "swap") {
+      frameUrls.delete(String(params.frameId));
+    }
     if (method === "Target.attachedToTarget") {
       // A frame in another process, or a worker: its requests are asked of
       // the core too, before it runs. A frame is then prepared as the page
@@ -519,7 +532,9 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       // holds the workers it starts.
       // One whose requests could not be heard stays held.
       const child = String(params.sessionId);
-      const info = params.targetInfo as { type?: string } | undefined;
+      const info = params.targetInfo as { type?: string; targetId?: string } | undefined;
+      const owner = info?.type === "iframe" ? info.targetId : frame && sessionFrames.get(frame);
+      if (owner) sessionFrames.set(child, owner);
       if (info?.type === "iframe") {
         void intercept(child)
           .then(() => state.frames.onEvent(method, params, frame))

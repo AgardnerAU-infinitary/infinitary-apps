@@ -289,6 +289,8 @@ While the captain holds the page, either waits in the row above the page for All
 - Allow once lets documents at the page's origin reach that loopback origin (`reachAllowed`, `decidePageRequest`), and the guard carries that port for the browser's installed engine (`local`).
   The page called before the captain answered, so it has to call again: the line under the row reads `<site> may reach 127.0.0.1:8769 until you return control. Start the sign-in again on the page.` (`cardBrowserReachAllowed`).
   Chrome's own local network permission is never granted: its pages reach loopback through the guard, which is what decides.
+  A frame from another site inside the allowed page stays refused on both engines: Chrome's host asks the core with the address of the frame that made the request, a worker's by the frame that started it (`chromePage.ts`), as the built-in engine names the request's initiator.
+  A websocket, which Chrome's pausing never sees, is judged by the guard alone, so in Chrome any page of that browser may open one to an allowed port until Return control.
 - A move to Okta Verify's link (`ALLOW_ONCE_APPS`, `src/core/browser/browserRecord.ts`), the one app link Allow once opens, asks `<site> wants to open another app on the browser's computer with a com-okta-authenticator: link.` (`cardBrowserReachApp`), naming only the link's scheme, since the rest may carry a sign-in's code.
   Allow once opens the whole link in the app the system gives it, on the computer the browser runs on (`HostTaskBrowser.openApp`), once; the page stays where it was.
   Every other app's link, and Okta Verify's on a computer that runs work for another, which has no such opener, only gets the line `tried to open another app` ("A move to another app").
