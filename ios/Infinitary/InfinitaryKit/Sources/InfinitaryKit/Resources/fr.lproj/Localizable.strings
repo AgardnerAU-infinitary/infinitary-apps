@@ -729,7 +729,7 @@
 "cardBrowserPageYoursOff" = "La page sur %2$@, sous votre contrôle · %1$@";
 "cardBrowserQuitLead" = "Ce navigateur s’est arrêté quand Infinitary a quitté.";
 "cardBrowserReachAllowed" = "%2$@ peut atteindre %1$@ jusqu’à ce que vous rendiez le contrôle. Recommencez la connexion sur la page.";
-"cardBrowserReachApp" = "%2$@ veut ouvrir une autre app sur l’ordinateur du navigateur avec un lien %1$@:.";
+"cardBrowserReachApp" = "%2$@ veut ouvrir une autre app avec un lien %1$@:. Si vous l’autorisez, l’app s’ouvre sur l’ordinateur du navigateur et peut vous demander de confirmer là-bas.";
 "cardBrowserReachAppFailed" = "L’ordinateur n’a pas pu ouvrir cette app.";
 "cardBrowserReachPort" = "%2$@ veut atteindre un programme sur l’ordinateur du navigateur à %1$@, comme une app de connexion.";
 "cardBrowserRecord" = "Fiche de la tâche";

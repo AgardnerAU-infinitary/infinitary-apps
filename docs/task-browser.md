@@ -144,7 +144,7 @@ So each engine refuses such a move before Chrome acts on it, in three ways:
 
 A new window or tab to such an address is refused by the core like any other second page ("A second page").
 While the crewmate drives, the next answer lists it as not a web address.
-While the captain holds the page, the line under the row says the page tried to open another app, the row asks whether to open Okta Verify's link with Allow once ("A program on the browser's computer"), and the crewmate's first look after the return names the site ("Taking control").
+While the captain holds the page, the line under the row says the page tried to open another app, the row asks whether to open an app's link with Allow once, unless its scheme is one Allow once never opens ("A program on the browser's computer"), and the crewmate's first look after the return names the site ("Taking control").
 
 ### A page on a refused address
 
@@ -278,7 +278,7 @@ What the captain was told goes with control.
 ### A program on the browser's computer
 
 A sign-in can call an app on the person's computer: Okta Verify, for one, listens on a loopback port, and the sign-in page tries a list of ports (`http://127.0.0.1:8769/probe` and others) and talks to the one that answers.
-Another way is a move to the app's own link, such as `com-okta-authenticator:`, which only that app opens.
+Another way is a move to the app's own link, such as Okta Verify's `com-okta-authenticator:` or Microsoft Authenticator's `msauth:`, which only that app opens.
 Both are refused ("Where a page may go"), and while the crewmate drives they stay refused.
 While the captain holds the page, either waits in the row above the page for Allow once or Not now, answered through `inf:browser:ask` like any ask, with a number from the same count (`SiteAsks.answerAsk`, `src/core/browser/siteAsks.ts`); the browser's fact carries it as `reach` (`browser-reach` in `src/shared/contract-changes/`).
 
@@ -292,9 +292,11 @@ While the captain holds the page, either waits in the row above the page for All
   A frame from another site inside the allowed page stays refused on both engines: Chrome's host asks the core with the origin of the frame that made the request, a worker's by its own script's origin, and no page for a request whose maker it does not know (`chromePage.ts`), as the built-in engine names the request's initiator.
   A frame's own document load never uses Allow once and never raises its row, on either engine, so a frame cannot move itself or a frame inside it to the port.
   A websocket, which Chrome's pausing never sees, is judged by the guard alone, so in Chrome any page of that browser may open one to an allowed port until Return control.
-- A move to Okta Verify's link (`ALLOW_ONCE_APPS`, `src/core/browser/browserRecord.ts`), the one app link Allow once opens, asks `<site> wants to open another app on the browser's computer with a com-okta-authenticator: link.` (`cardBrowserReachApp`), naming only the link's scheme, since the rest may carry a sign-in's code.
-  Allow once opens the whole link in the app the system gives it, on the computer the browser runs on (`HostTaskBrowser.openApp`), once; the page stays where it was.
-  Every other app's link, and Okta Verify's on a computer that runs work for another, which has no such opener, only gets the line `tried to open another app` ("A move to another app").
+- A move to another app's link asks `<site> wants to open another app through its com-okta-authenticator: link. If you allow it, the app opens on the browser's computer and may ask you to confirm there.` (`cardBrowserReachApp`), naming only the link's scheme, since the rest may carry a sign-in's code.
+  The row, two lines high, says where the app opens because the captain may answer from another computer's window or a phone, while the app, and any confirmation it asks for, is on the browser's computer.
+  Allow once opens the whole link in the app the system gives it, on the computer the browser runs on (`HostTaskBrowser.openApp`), once, wherever the captain answered; the page stays where it was.
+  A link whose scheme runs a command, installs software, searches the computer or mounts a network share, such as `ms-msdt:`, `search-ms:` or `smb:` (`REFUSED_APP_SCHEMES`, `src/core/browser/browserRecord.ts`), is never asked, since the captain cannot tell that from the scheme's name.
+  Such a link, and every app link on a computer that runs work for another, which has no such opener, only gets the line `tried to open another app` ("A move to another app").
 - One waits at a time, while its site is on the page; another call of the same site meanwhile is not asked, while one after a port was allowed is, and a port that answered meanwhile is tried again on the page's next call.
   Not now ends it, and that pair is not asked again while the captain holds the page.
 - Return control ends a waiting one and takes back every port allowed, so the crewmate's pages never reach the program.

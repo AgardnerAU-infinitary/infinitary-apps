@@ -5,12 +5,12 @@ import type { AnswerReading } from "./pageAnswers";
 /**
  * A page's call to a program on the browser's computer while the captain
  * holds it (docs/task-browser.md, "A program on the browser's computer"),
- * against the stand-in host. The captain asked to bring back Allow once for
- * a sign-in page's call to a desktop authenticator, ideally finding its port
- * by itself; the approved plan finds it by trying each port the page called
- * and asking only where a program listens, and also lets the captain open
- * the authenticator's own app link. The real guard and engines are driven
- * by tests/e2e/task-browser-asks.spec.ts.
+ * against the stand-in host. Its intent is pull request #2381's need: a
+ * sign-in whose only way to confirm is an authenticator app on the computer
+ * finishes in a task's browser, with Allow once for the page's call to the
+ * port where the app listens, found by trying each port the page called and
+ * asking only where a program listens, and for the app's own link. The real
+ * guard and engines are driven by tests/e2e/task-browser-reach.spec.ts.
  */
 
 const SITE = "acme.okta.com";
@@ -244,14 +244,31 @@ describe("a page's move to an app link while the captain holds it", () => {
     expect(reachOf(browsers)).toEqual({ id: 2, site: SITE, port: "127.0.0.1:65112" });
   });
 
-  it("only tells another app's link, which Allow once never opens", async () => {
+  it("asks for another authenticator's link the same way", async () => {
     const opened: string[] = [];
-    const { browsers, page } = await held({
+    const { browsers, page, handle } = await held({
       openApp: async (url) => {
         opened.push(url);
       },
     });
-    page.opened.allow({ url: "ms-msdt:/id PCWDiagnostic", topLevel: true });
+    page.opened.allow({ url: "msauth://auth?request=eyJraWQiOiJzZWNyZXQifQ", topLevel: true });
+    expect(reachOf(browsers)).toEqual({ id: 1, site: SITE, app: "msauth" });
+    expect(await browsers.answerAsk("t1", handle, 1, "allow")).toEqual({ ok: true });
+    expect(opened).toEqual(["msauth://auth?request=eyJraWQiOiJzZWNyZXQifQ"]);
+  });
+
+  it.each([
+    "ms-msdt:/id PCWDiagnostic /skip force",
+    "search-ms:query=invoice&crumb=location:\\\\files.example.com\\share",
+    "smb://files.example.com/share",
+  ])("only tells %s, which runs a command, searches or opens a network share", async (url) => {
+    const opened: string[] = [];
+    const { browsers, page } = await held({
+      openApp: async (link) => {
+        opened.push(link);
+      },
+    });
+    page.opened.allow({ url, topLevel: true });
     expect(reachOf(browsers)).toBeUndefined();
     expect(browsers.fact("t1")).toMatchObject({ toldApp: { site: SITE } });
     expect(opened).toEqual([]);

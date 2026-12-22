@@ -653,7 +653,7 @@
   {"said":{"m":"cardBrowserPageYoursOff","a":{"off":"‹off›","site":"‹site›"}},"words":"The page at ‹site›, under your control · ‹off›"},
   {"said":{"m":"cardBrowserQuitLead"},"words":"This browser stopped when Infinitary quit."},
   {"said":{"m":"cardBrowserReachAllowed","a":{"port":"‹port›","site":"‹site›"}},"words":"‹site› may reach ‹port› until you return control. Start the sign-in again on the page."},
-  {"said":{"m":"cardBrowserReachApp","a":{"app":"‹app›","site":"‹site›"}},"words":"‹site› wants to open another app on the browser's computer with a ‹app›: link."},
+  {"said":{"m":"cardBrowserReachApp","a":{"app":"‹app›","site":"‹site›"}},"words":"‹site› wants to open another app through its ‹app›: link. If you allow it, the app opens on the browser's computer and may ask you to confirm there."},
   {"said":{"m":"cardBrowserReachAppFailed"},"words":"The computer could not open that app."},
   {"said":{"m":"cardBrowserReachPort","a":{"port":"‹port›","site":"‹site›"}},"words":"‹site› wants to reach a program on the browser's computer at ‹port›, such as a sign-in app."},
   {"said":{"m":"cardBrowserRecord"},"words":"Task record"},

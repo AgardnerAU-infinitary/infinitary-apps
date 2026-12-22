@@ -9,7 +9,7 @@ source:
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
-    "ec730be1741aa16c"
+    "7f196a290e1bf5e0"
   "#point-at-a-place-on-the-page":
     "510b7d8da72dba9b"
   "#when-a-page-needs-you":
@@ -114,7 +114,7 @@ Enquanto você tem o controle:
 - você pode digitar ou colar um endereço da web no campo de endereço, aonde um clique ou ⌥⌘L (Ctrl+Alt+L no Linux e no Windows) leva você, e apertar Enter para abri-lo; nada registra o que você digita ali, então um link de login do seu e-mail nunca precisa passar por um cartão;
 - um site que não responde por https, ou um link que leva a http simples, oferece **Abrir por http** na linha abaixo do campo de endereço; seu clique abre esse site por http até você devolver o controle, o campo diz **Não seguro** enquanto você estiver lá, e o tripulante continua abrindo sites só por https;
 - uma página que pede sua câmera, seu microfone, sua área de transferência ou notificações pergunta a você em uma linha acima da página, com **Permitir uma vez** e **Agora não**, e Devolver o controle retira o que você permitiu;
-- um login que tenta chegar a um app desse computador, como um autenticador, pergunta a você na mesma linha, com **Permitir uma vez** e **Agora não**: se o app escuta numa porta, comece o login de novo depois de permitir, e se é o link próprio do Okta Verify, Permitir uma vez abre o app, mas num computador que executa trabalho para outro a linha só diz que a página tentou abrir outro app; Devolver o controle retira a porta que você permitiu;
+- um login que tenta chegar a um app desse computador, como um autenticador, pergunta a você na mesma linha, com **Permitir uma vez** e **Agora não**: se o app escuta numa porta, comece o login de novo depois de permitir, e se é o link próprio de um autenticador, como o do Okta Verify ou do Microsoft Authenticator, Permitir uma vez abre o app nesse computador, onde ele pode pedir que você confirme; um link que executa um comando, pesquisa o computador ou abre um compartilhamento de rede, e qualquer link de app num computador que executa trabalho para outro, só recebe uma linha dizendo que a página tentou abrir outro app; Devolver o controle retira a porta que você permitiu;
 - uma página que pede um arquivo abre para você o seletor de arquivos do próprio Infinitary.
 
 Depois que você devolve o controle, o tripulante olha a página de novo.

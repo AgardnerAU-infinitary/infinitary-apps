@@ -29508,35 +29508,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const site = input2.site;
     switch (currentLanguage()) {
       case "ar":
-        return `يريد ‏${site} فتح تطبيق آخر على حاسوب المتصفح برابط ‏${app}:.`;
+        return `يريد ‏${site} فتح تطبيق آخر برابط ‏${app}:. إذا سمحت بذلك، يُفتح التطبيق على حاسوب المتصفح وقد يطلب منك التأكيد هناك.`;
       case "de":
-        return `${site} möchte mit einem ${app}:-Link eine andere App auf dem Computer des Browsers öffnen.`;
+        return `${site} möchte mit einem ${app}:-Link eine andere App öffnen. Wenn du es erlaubst, öffnet sich die App auf dem Computer des Browsers und bittet dich dort vielleicht um eine Bestätigung.`;
       case "es":
-        return `${site} quiere abrir otra app en la computadora del navegador con un enlace ${app}:.`;
+        return `${site} quiere abrir otra app con un enlace ${app}:. Si lo permites, la app se abre en la computadora del navegador y puede pedirte que confirmes allí.`;
       case "fr":
-        return `${site} veut ouvrir une autre app sur l’ordinateur du navigateur avec un lien ${app}:.`;
+        return `${site} veut ouvrir une autre app avec un lien ${app}:. Si vous l’autorisez, l’app s’ouvre sur l’ordinateur du navigateur et peut vous demander de confirmer là-bas.`;
       case "ja":
-        return `${site} が ${app}: リンクで、ブラウザーのコンピューター上の別のアプリを開こうとしています。`;
+        return `${site} が ${app}: リンクで別のアプリを開こうとしています。許可すると、アプリはブラウザーのコンピューターで開き、そこで確認を求めることがあります。`;
       case "ko":
-        return `${site}이(가) ${app}: 링크로 브라우저 컴퓨터의 다른 앱을 열려고 해요.`;
+        return `${site}이(가) ${app}: 링크로 다른 앱을 열려고 해요. 허용하면 앱이 브라우저 컴퓨터에서 열리고, 거기서 확인을 요청할 수 있어요.`;
       case "pl":
-        return `Strona ${site} chce otworzyć inną aplikację na komputerze przeglądarki linkiem ${app}:.`;
+        return `Strona ${site} chce otworzyć inną aplikację linkiem ${app}:. Jeśli na to pozwolisz, aplikacja otworzy się na komputerze przeglądarki i może tam poprosić o potwierdzenie.`;
       case "pt-BR":
-        return `${site} quer abrir outro app no computador do navegador com um link ${app}:.`;
+        return `${site} quer abrir outro app com um link ${app}:. Se você permitir, o app abre no computador do navegador e pode pedir que você confirme lá.`;
       case "ru":
-        return `${site} хочет открыть другое приложение на компьютере браузера по ссылке ${app}:.`;
+        return `${site} хочет открыть другое приложение по ссылке ${app}:. Если вы разрешите, приложение откроется на компьютере браузера и может попросить подтвердить там.`;
       case "vi":
-        return `${site} muốn mở một ứng dụng khác trên máy tính chạy trình duyệt bằng liên kết ${app}:.`;
+        return `${site} muốn mở một ứng dụng khác bằng liên kết ${app}:. Nếu bạn cho phép, ứng dụng sẽ mở trên máy tính chạy trình duyệt và có thể yêu cầu bạn xác nhận ở đó.`;
       case "zh-Hans":
-        return `${site} 想用 ${app}: 链接打开浏览器所在电脑上的另一个应用。`;
+        return `${site} 想用 ${app}: 链接打开另一个应用。如果你允许，该应用会在浏览器所在的电脑上打开，并可能在那里请你确认。`;
       case "zh-Hant":
-        return `${site} 想用 ${app}: 連結開啟瀏覽器所在電腦上的另一個 App。`;
+        return `${site} 想用 ${app}: 連結開啟另一個 App。如果你允許，這個 App 會在瀏覽器所在的電腦上開啟，並可能在那裡請你確認。`;
       case "en-XA":
-        return `[${site} ŵáñţš ţö öþéñ áñöţĥéŕ áþþ öñ ţĥé ƀŕöŵšéŕ'š çöɱþûţéŕ ŵîţĥ á ${app}: ļîñķ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${site} ŵáñţš ţö öþéñ áñöţĥéŕ áþþ ţĥŕöûĝĥ îţš ${app}: ļîñķ. Îƒ ýöû áļļöŵ îţ, ţĥé áþþ öþéñš öñ ţĥé ƀŕöŵšéŕ'š çöɱþûţéŕ áñð ɱáý ášķ ýöû ţö çöñƒîŕɱ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${site}‮ wants to open another app on the browser's computer with a ‬${app}‮: link.‬`;
+        return `${site}‮ wants to open another app through its ‬${app}‮: link. If you allow it, the app opens on the browser's computer and may ask you to confirm there.‬`;
     }
-    return `${site} wants to open another app on the browser's computer with a ${app}: link.`;
+    return `${site} wants to open another app through its ${app}: link. If you allow it, the app opens on the browser's computer and may ask you to confirm there.`;
   }
   function cardBrowserReachAppFailed() {
     switch (currentLanguage()) {

@@ -148,7 +148,7 @@
   "cardBrowserPageYoursOff": "{site} 上的网页，由你控制 · {off}",
   "cardBrowserQuitLead": "此浏览器在 Infinitary 退出时已停止。",
   "cardBrowserReachAllowed": "在你交还控制前，{site} 可以访问 {port}。请在页面上重新开始登录。",
-  "cardBrowserReachApp": "{site} 想用 {app}: 链接打开浏览器所在电脑上的另一个应用。",
+  "cardBrowserReachApp": "{site} 想用 {app}: 链接打开另一个应用。如果你允许，该应用会在浏览器所在的电脑上打开，并可能在那里请你确认。",
   "cardBrowserReachAppFailed": "电脑无法打开那个应用。",
   "cardBrowserReachPort": "{site} 想访问浏览器所在电脑上 {port} 处的程序，例如登录应用。",
   "cardBrowserRecord": "任务记录",

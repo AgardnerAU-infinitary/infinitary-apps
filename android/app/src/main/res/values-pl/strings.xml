@@ -960,7 +960,7 @@
     <string name="cardBrowserPageYoursOff">Strona %2$s pod twoim sterowaniem · %1$s</string>
     <string name="cardBrowserQuitLead">Ta przeglądarka zatrzymała się, gdy zamknięto Infinitary.</string>
     <string name="cardBrowserReachAllowed">Strona %2$s może łączyć się z %1$s, dopóki nie oddasz sterowania. Zacznij logowanie na stronie od nowa.</string>
-    <string name="cardBrowserReachApp">Strona %2$s chce otworzyć inną aplikację na komputerze przeglądarki linkiem %1$s:.</string>
+    <string name="cardBrowserReachApp">Strona %2$s chce otworzyć inną aplikację linkiem %1$s:. Jeśli na to pozwolisz, aplikacja otworzy się na komputerze przeglądarki i może tam poprosić o potwierdzenie.</string>
     <string name="cardBrowserReachAppFailed">Komputer nie mógł otworzyć tej aplikacji.</string>
     <string name="cardBrowserReachPort">Strona %2$s chce połączyć się z programem na komputerze przeglądarki pod adresem %1$s, na przykład z aplikacją do logowania.</string>
     <string name="cardBrowserRecord">Dziennik zadania</string>

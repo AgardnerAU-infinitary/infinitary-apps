@@ -155,7 +155,7 @@
   "cardBrowserPageYoursOff": "Die Seite auf {site}, unter deiner Kontrolle · {off}",
   "cardBrowserQuitLead": "Dieser Browser wurde beim Beenden von Infinitary gestoppt.",
   "cardBrowserReachAllowed": "{site} darf {port} erreichen, bis du die Kontrolle zurückgibst. Starte die Anmeldung auf der Seite neu.",
-  "cardBrowserReachApp": "{site} möchte mit einem {app}:-Link eine andere App auf dem Computer des Browsers öffnen.",
+  "cardBrowserReachApp": "{site} möchte mit einem {app}:-Link eine andere App öffnen. Wenn du es erlaubst, öffnet sich die App auf dem Computer des Browsers und bittet dich dort vielleicht um eine Bestätigung.",
   "cardBrowserReachAppFailed": "Der Computer konnte diese App nicht öffnen.",
   "cardBrowserReachPort": "{site} möchte ein Programm auf dem Computer des Browsers unter {port} erreichen, etwa eine Anmelde-App.",
   "cardBrowserRecord": "Aufgabenprotokoll",

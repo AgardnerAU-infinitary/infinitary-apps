@@ -421,18 +421,37 @@ export function siteOf(url: string): string {
 export type AppTold = { kind: "app"; site: string };
 
 /**
- * The app links Allow once may open (docs/task-browser.md, "A program on the
- * browser's computer"): Okta Verify's, the approved plan's one. Every other
- * app link is only told.
+ * App link schemes Allow once never opens (docs/task-browser.md, "A program
+ * on the browser's computer"): each runs a command, installs software,
+ * searches the computer or mounts a network share instead of opening an
+ * app, which the scheme's name in the row does not tell the captain.
  */
-const ALLOW_ONCE_APPS: ReadonlySet<string> = new Set(["com-okta-authenticator"]);
+const REFUSED_APP_SCHEMES: ReadonlySet<string> = new Set([
+  "ms-msdt",
+  "ms-officecmd",
+  "ms-appinstaller",
+  "hcp",
+  "jnlp",
+  "jnlps",
+  "ssh",
+  "telnet",
+  "search-ms",
+  "search",
+  "smb",
+  "cifs",
+  "nfs",
+  "afp",
+  "ftp",
+  "sftp",
+  "webdav",
+]);
 
 /**
  * A page of the browser asked to go to `url`, which the core refused: while
  * the captain holds the browser and it is an address only another app could
  * open, the view says so under the row, by the page's site, and the
- * crewmate's first look after the return names that site. A link of an app
- * Allow once may open, on a host that can open it (`canOpen`), also waits
+ * crewmate's first look after the return names that site. A link of any app
+ * but the refused schemes, on a host that can open it (`canOpen`), also waits
  * as `reach` for Allow once (docs/task-browser.md, "A program on the
  * browser's computer"), unless an earlier call of the same site waits
  * there. True when the line or the ask changed.
@@ -443,7 +462,7 @@ export function toldApp(browser: Browser, url: string, canOpen: boolean): boolea
   browser.askedApp = site;
   let changed = false;
   const app = url.slice(0, url.indexOf(":")).toLowerCase();
-  if (canOpen && ALLOW_ONCE_APPS.has(app) && !reachWaits(browser, site)) {
+  if (canOpen && !REFUSED_APP_SCHEMES.has(app) && !reachWaits(browser, site)) {
     browser.asks = (browser.asks ?? 0) + 1;
     browser.reach = { id: browser.asks, site, kind: "app", app, url };
     changed = true;

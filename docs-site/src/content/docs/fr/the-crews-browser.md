@@ -9,7 +9,7 @@ source:
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
-    "ec730be1741aa16c"
+    "7f196a290e1bf5e0"
   "#point-at-a-place-on-the-page":
     "510b7d8da72dba9b"
   "#when-a-page-needs-you":
@@ -114,7 +114,7 @@ Pendant que vous avez le contrôle :
 - vous pouvez saisir ou coller une adresse web dans le champ d’adresse, où un clic ou ⌥⌘L (Ctrl+Alt+L sous Linux et Windows) vous place, puis appuyer sur Entrée pour l’ouvrir ; rien n’enregistre ce que vous y saisissez, si bien qu’un lien de connexion reçu par e-mail n’a jamais à passer par une carte ;
 - un site web qui ne répond pas en https, ou un lien qui mène à du http simple, propose **Ouvrir en http** dans la ligne sous le champ d’adresse ; votre clic ouvre ce site en http jusqu’à ce que vous rendiez le contrôle, le champ indique **Non sécurisé** tant que vous y êtes, et l’équipier n’ouvre toujours les sites web qu’en https ;
 - une page qui demande votre caméra, votre micro, votre presse-papiers ou vos notifications vous le demande sur une ligne au-dessus de la page, avec **Autoriser une fois** et **Pas maintenant**, et Rendre le contrôle reprend ce que vous avez autorisé ;
-- une connexion qui tente d’atteindre une app de cet ordinateur, comme un authentificateur, vous le demande sur la même ligne, avec **Autoriser une fois** et **Pas maintenant** : pour une app qui écoute sur un port, recommencez la connexion après l’avoir autorisée, et pour le lien propre à Okta Verify, Autoriser une fois ouvre l’app, mais sur un ordinateur qui exécute le travail d’un autre, la ligne dit seulement que la page a tenté d’ouvrir une autre app ; Rendre le contrôle reprend le port autorisé ;
+- une connexion qui tente d’atteindre une app de cet ordinateur, comme un authentificateur, vous le demande sur la même ligne, avec **Autoriser une fois** et **Pas maintenant** : pour une app qui écoute sur un port, recommencez la connexion après l’avoir autorisée, et pour le lien propre à un authentificateur, comme celui d’Okta Verify ou de Microsoft Authenticator, Autoriser une fois ouvre l’app sur cet ordinateur, où elle peut vous demander de confirmer ; un lien qui exécute une commande, fait une recherche dans l’ordinateur ou ouvre un partage réseau, et tout lien d’app sur un ordinateur qui exécute le travail d’un autre, ne reçoit qu’une ligne disant que la page a tenté d’ouvrir une autre app ; Rendre le contrôle reprend le port autorisé ;
 - une page qui demande un fichier ouvre pour vous le sélecteur de fichiers d’Infinitary.
 
 Une fois le contrôle rendu, l’équipier jette un œil neuf sur la page.

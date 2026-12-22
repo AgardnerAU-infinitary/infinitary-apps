@@ -729,7 +729,7 @@
 "cardBrowserPageYoursOff" = "Die Seite auf %2$@, unter deiner Kontrolle · %1$@";
 "cardBrowserQuitLead" = "Dieser Browser wurde beim Beenden von Infinitary gestoppt.";
 "cardBrowserReachAllowed" = "%2$@ darf %1$@ erreichen, bis du die Kontrolle zurückgibst. Starte die Anmeldung auf der Seite neu.";
-"cardBrowserReachApp" = "%2$@ möchte mit einem %1$@:-Link eine andere App auf dem Computer des Browsers öffnen.";
+"cardBrowserReachApp" = "%2$@ möchte mit einem %1$@:-Link eine andere App öffnen. Wenn du es erlaubst, öffnet sich die App auf dem Computer des Browsers und bittet dich dort vielleicht um eine Bestätigung.";
 "cardBrowserReachAppFailed" = "Der Computer konnte diese App nicht öffnen.";
 "cardBrowserReachPort" = "%2$@ möchte ein Programm auf dem Computer des Browsers unter %1$@ erreichen, etwa eine Anmelde-App.";
 "cardBrowserRecord" = "Aufgabenprotokoll";

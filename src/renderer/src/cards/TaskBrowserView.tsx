@@ -132,6 +132,8 @@ const NOTICE_HEIGHT = 32;
 const QUESTION_HEIGHT = 44 + 28;
 /** The row of a page's ask: its line and its buttons (docs/task-browser.md, "A site's asks"). */
 const ASK_HEIGHT = 44;
+/** An app link's ask, whose line also says where the app opens, in up to two lines. */
+const APP_ASK_HEIGHT = 56;
 /**
  * The page's room: the card's cap less the surface's own border, the card's
  * top as it draws (`top`), the row above the page with its hairline, any
@@ -1267,7 +1269,8 @@ export function TaskBrowserView({
       setAnswering(null);
     }
   };
-  const asksHeight = (asked ? ASK_HEIGHT + 1 : 0) + (toldLine ? NOTICE_HEIGHT + 1 : 0);
+  const askHeight = !ask && reach?.app ? APP_ASK_HEIGHT : ASK_HEIGHT;
+  const asksHeight = (asked ? askHeight + 1 : 0) + (toldLine ? NOTICE_HEIGHT + 1 : 0);
   // Use passkey answers "show", which a computer without the ask-first change also takes.
   const askButtons =
     ask?.kind === "passkey"
@@ -1294,7 +1297,7 @@ export function TaskBrowserView({
             display: "flex",
             alignItems: "center",
             gap: "var(--space-2)",
-            height: ASK_HEIGHT,
+            height: askHeight,
             padding: "0 var(--space-3)",
             // A fieldset draws a border all round: only the hairline under it stays.
             borderWidth: "0 0 1px",
@@ -1307,7 +1310,21 @@ export function TaskBrowserView({
             minWidth: 0,
           }}
         >
-          <span title={askLine} style={{ ...LINE, flex: 1 }}>
+          <span
+            title={askLine}
+            style={
+              askHeight === APP_ASK_HEIGHT
+                ? {
+                    flex: 1,
+                    minWidth: 0,
+                    overflow: "hidden",
+                    display: "-webkit-box",
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: "vertical",
+                  }
+                : { ...LINE, flex: 1 }
+            }
+          >
             {askLine}
           </span>
           {askButtons.map(([answer, label, variant]) => (

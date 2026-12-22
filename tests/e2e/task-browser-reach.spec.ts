@@ -30,11 +30,12 @@ import { pressWindowKey, typeInto } from "./windowKeys";
 /**
  * A sign-in page's call to an authenticator app on the browser's computer
  * while the captain holds a task's browser (docs/task-browser.md, "A program
- * on the browser's computer"), on the built-in engine. The captain asked to
- * bring back Allow once for a sign-in's call to a desktop authenticator,
- * ideally finding its port by itself; the approved plan tries each port the
- * page called and asks only where a program listens, and lets Allow once
- * open the authenticator's own app link.
+ * on the browser's computer"), on the built-in engine. Its intent is pull
+ * request #2381's need: a sign-in whose only way to confirm is an
+ * authenticator app on the computer finishes in a task's browser, with Allow
+ * once for the page's call to the port where the app listens, found by
+ * trying each port the page called and asking only where a program listens,
+ * and for the app's own link.
  *
  * The sign-in page is on a name off this computer, as Okta's is, so the
  * built-in engine is shown letting a page that is not on loopback reach it:

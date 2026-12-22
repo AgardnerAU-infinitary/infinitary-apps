@@ -202,7 +202,7 @@ export type TaskBrowserToldApp = z.infer<typeof taskBrowserToldAppSchema>;
  * computer"): its number, shared with `ask`'s, the site the page was on, and
  * either `port`, a loopback address where a program listens that the page
  * called (`127.0.0.1:8769`), or `app`, the scheme of an app link the page
- * moved to (`com-okta-authenticator`). `allowed` marks a port Allow once let
+ * moved to (`com-okta-authenticator`, `msauth`). `allowed` marks a port Allow once let
  * the site reach until Return control.
  */
 export const taskBrowserReachSchema = z

@@ -169,7 +169,7 @@
   "cardBrowserPageYoursOff": "Strona {site} pod twoim sterowaniem · {off}",
   "cardBrowserQuitLead": "Ta przeglądarka zatrzymała się, gdy zamknięto Infinitary.",
   "cardBrowserReachAllowed": "Strona {site} może łączyć się z {port}, dopóki nie oddasz sterowania. Zacznij logowanie na stronie od nowa.",
-  "cardBrowserReachApp": "Strona {site} chce otworzyć inną aplikację na komputerze przeglądarki linkiem {app}:.",
+  "cardBrowserReachApp": "Strona {site} chce otworzyć inną aplikację linkiem {app}:. Jeśli na to pozwolisz, aplikacja otworzy się na komputerze przeglądarki i może tam poprosić o potwierdzenie.",
   "cardBrowserReachAppFailed": "Komputer nie mógł otworzyć tej aplikacji.",
   "cardBrowserReachPort": "Strona {site} chce połączyć się z programem na komputerze przeglądarki pod adresem {port}, na przykład z aplikacją do logowania.",
   "cardBrowserRecord": "Dziennik zadania",
