@@ -146,13 +146,6 @@ document.getElementById('facts').textContent = JSON.stringify({
   "/dialogs": `<!doctype html><title>Dialogs</title><button onclick="document.getElementById('said').textContent = 'confirm ' + confirm('Are you sure you have reviewed all information?')">Confirm</button><button onclick="document.getElementById('said').textContent = 'prompt ' + prompt('Your name?', 'Sam')">Prompt</button><p id="said"></p>`,
   "/file": `<!doctype html><title>File</title><input type="file" id="f">`,
   "/clipboard": CLIPBOARD_PAGE,
-  // A sign-in page's probe of an authenticator app on this computer, at the port after `#`.
-  "/authenticator": `<!doctype html><title>Verify</title><p id="probe">probe waiting</p><script>
-fetch('http://127.0.0.1:' + location.hash.slice(1) + '/probe').then((answer) => 'probe ' + answer.status, () => 'probe refused')
-  .then((words) => { document.getElementById('probe').textContent = words; });</script>`,
-  "/authenticator-framed": `<!doctype html><title>Verify</title><iframe id="f"></iframe><script>
-f.src = 'http://localhost:' + location.port + '/authenticator' + location.hash;
-fetch('http://127.0.0.1:' + location.hash.slice(1) + '/probe');</script>`,
   "/opens": `<!doctype html><title>Opener</title><button id="open" onclick="window.open('/second')">Open</button><button id="other" onclick="window.open('/refused-window')">Other</button>`,
   "/second": `<!doctype html><title>Second</title><p>second page</p>`,
   "/new-tab": `<!doctype html><title>New tab</title><a id="to" href="/sent">Sent</a><button onclick="document.getElementById('to').dispatchEvent(new MouseEvent('click', { metaKey: true, ctrlKey: true, bubbles: true, cancelable: true }))">New tab</button>`,
@@ -682,86 +675,6 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     await until(() => seen.filter((hit) => hit.path === "upgrade /live").length === 2 || undefined);
     expect(other.reached).toBe(0);
     page.close();
-  });
-
-  /**
-   * Intent: the captain's ask to bring back Allow once for a sign-in's call
-   * to a desktop authenticator (docs/task-browser.md, "A program on the
-   * browser's computer"): in Chrome, a public page's call to a program on
-   * this computer reaches it only once the browser's guard carries that
-   * port, and Chrome's own local network permission is never what decides.
-   */
-  it("lets a public page reach a program on this computer only at a port the guard carries, never asking for local network access", async () => {
-    const program = createServer((_request, response) => {
-      response.setHeader("access-control-allow-origin", "*");
-      response.end("{}");
-    });
-    await new Promise<void>((resolve) => program.listen(0, "127.0.0.1", resolve));
-    const port = (program.address() as { port: number }).port;
-    try {
-      const { open, recorded } = await opening();
-      const page = await engine().open(open);
-      await page.load(`http://${PUBLIC_NAME}:${site.port}/authenticator#${port}`);
-      expect(await until(() => textOf(page, "probe r"))).toBe("probe refused");
-      openedPorts.add(port);
-      await page.reload();
-      expect(await until(() => textOf(page, "probe 2"))).toBe("probe 200");
-      expect(recorded.asks).toEqual([]);
-      page.close();
-    } finally {
-      openedPorts.clear();
-      program.close();
-    }
-  });
-
-  /**
-   * Intent: the captain's choice that in Chrome, as on the built-in engine,
-   * Allow once never reaches a frame from another site inside the page.
-   */
-  it("keeps a port Allow once let a page reach from a frame of another site inside that page", async () => {
-    const origins: string[] = [];
-    const program = createServer((request, response) => {
-      origins.push(String(request.headers.origin));
-      response.setHeader("access-control-allow-origin", "*");
-      response.end("{}");
-    });
-    await new Promise<void>((resolve) => program.listen(0, "127.0.0.1", resolve));
-    const port = (program.address() as { port: number }).port;
-    const allowedPage = `http://${PUBLIC_NAME}:${site.port}`;
-    const framed = `http://localhost:${site.port}`;
-    try {
-      const { open } = await opening();
-      const decided: string[] = [];
-      const page = await engine().open({
-        ...open,
-        allow: (request) => {
-          if (!request.url.startsWith(`http://127.0.0.1:${port}/`)) return open.allow(request);
-          const { allowed } = decidePageRequest(
-            request,
-            new Set(),
-            new Set(),
-            () => false,
-            new Set(),
-            undefined,
-            new Set([`${allowedPage} http://127.0.0.1:${port}`]),
-          );
-          decided.push(`${request.page ?? "none"} ${allowed}`);
-          return allowed;
-        },
-      });
-      openedPorts.add(port);
-      await page.load(`${allowedPage}/authenticator-framed#${port}`);
-      await until(() => decided.length >= 2 || undefined);
-      expect(decided.sort()).toEqual([
-        `${framed}/authenticator false`,
-        `${allowedPage}/authenticator-framed#${port} true`,
-      ]);
-      expect(origins).toEqual([allowedPage]);
-      page.close();
-    } finally {
-      openedPorts.clear();
-      program.close();
-    }
   });
 
   it("reaches a name off this computer only through the browser's guard, signed in as that browser", async () => {

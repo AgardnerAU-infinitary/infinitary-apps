@@ -409,7 +409,8 @@ export function reachPair(pageOrigin: string, loopbackOrigin: string): string {
  * caller to keep in `reached`. Then that page's own requests to the same
  * origin go through too, while a request from any other page to it - a
  * website's hidden request to this Mac - stays refused, unless the captain
- * let that page's origin reach it with Allow once (`allowedPairs`).
+ * let that page's origin reach it with Allow once (`allowedPairs`), which
+ * never covers a frame's document load.
  */
 export function decidePageRequest(
   request: PageRequest,
@@ -436,7 +437,9 @@ export function decidePageRequest(
   if (page && reached.has(key) && isLoopbackHost(page.hostname) && originKey(page) === key) {
     return { allowed: true };
   }
-  if (page && allowedPairs.has(reachPair(originKey(page), key))) return { allowed: true };
+  if (page && !request.frame && allowedPairs.has(reachPair(originKey(page), key))) {
+    return { allowed: true };
+  }
   return decision;
 }
 

@@ -146,7 +146,7 @@ export class SiteAsks {
    * crewmate drives.
    */
   pageCalled(taskId: string, browser: Browser, request: PageRequest): void {
-    if (browser.control !== "captain" || request.topLevel || !request.page) return;
+    if (browser.control !== "captain" || request.topLevel || request.frame || !request.page) return;
     const page = URL.parse(request.page);
     const target = answerTarget(request.url);
     if (!page || !target || (page.protocol !== "http:" && page.protocol !== "https:")) return;

@@ -173,7 +173,7 @@ export type ChromePage = {
   /** An event from this page's session or a frame or worker attached under it. */
   message: (method: string, params: Record<string, unknown>, sessionId: string) => void;
   /** A worker of the page's browser Chrome attached on its own: its requests are this page's to judge. */
-  adopt: (sessionId: string) => void;
+  adopt: (sessionId: string, url?: string) => void;
   /** Chrome changed the page's address or title. */
   info: (info: { url?: string; title?: string }) => void;
   /** The page went without the core closing it: crashed, closed in Chrome, or Chrome is gone. */
@@ -248,8 +248,21 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   // Whether Chrome tells the page of a certificate error before it ends the request.
   let certificatesHeard = false;
   const frames = new PageFrameIds(targetId);
-  const frameUrls = new Map<string, string>();
+  const frameOrigins = new Map<string, string>();
   const sessionFrames = new Map<string, string>();
+  const workerOrigins = new Map<string, string>();
+  const originOf = (address: string | undefined): string | undefined => {
+    const origin = URL.parse(address ?? "")?.origin;
+    return origin && origin !== "null" ? origin : undefined;
+  };
+  const requesterOf = (params: Record<string, unknown>, from: string): string | undefined => {
+    if (workerOrigins.has(from)) return workerOrigins.get(from);
+    const frameId =
+      String(params.frameId ?? "") ||
+      sessionFrames.get(from) ||
+      (from === sessionId ? targetId : "");
+    return frameId === targetId ? url : frameOrigins.get(frameId);
+  };
   const documents = new Set<string>();
   const requestUrls = new Map<string, string>();
   const loadWaits = new Set<LoadWait>();
@@ -300,12 +313,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       answered(params, request.url, top, requestId, from);
       return;
     }
-    const owner =
-      String(params.frameId ?? "") || (from === sessionId ? targetId : sessionFrames.get(from));
-    const page =
-      params.resourceType === "Document" || owner === undefined || owner === targetId
-        ? url
-        : (frameUrls.get(owner) ?? url);
+    const page = top || frame ? url : requesterOf(params, from);
     if (!open.allow({ url: request.url, topLevel: top, frame, ...(page ? { page } : {}) })) {
       void pipe
         .send("Fetch.failRequest", { requestId, errorReason: "BlockedByClient" }, from)
@@ -520,10 +528,12 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
     const frame = from === sessionId ? undefined : from;
     frames.onEvent(method, params);
     if (method === "Page.frameNavigated") {
-      const navigated = params.frame as { id: string; url: string };
-      frameUrls.set(navigated.id, navigated.url);
+      const navigated = params.frame as { id: string; securityOrigin?: string };
+      const origin = originOf(navigated.securityOrigin);
+      if (origin) frameOrigins.set(navigated.id, origin);
+      else frameOrigins.delete(navigated.id);
     } else if (method === "Page.frameDetached" && params.reason !== "swap") {
-      frameUrls.delete(String(params.frameId));
+      frameOrigins.delete(String(params.frameId));
     }
     if (method === "Target.attachedToTarget") {
       // A frame in another process, or a worker: its requests are asked of
@@ -532,9 +542,12 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       // holds the workers it starts.
       // One whose requests could not be heard stays held.
       const child = String(params.sessionId);
-      const info = params.targetInfo as { type?: string; targetId?: string } | undefined;
-      const owner = info?.type === "iframe" ? info.targetId : frame && sessionFrames.get(frame);
-      if (owner) sessionFrames.set(child, owner);
+      const info = params.targetInfo as
+        | { type?: string; targetId?: string; url?: string }
+        | undefined;
+      if (info?.type === "iframe" && info.targetId) sessionFrames.set(child, info.targetId);
+      const origin = originOf(info?.url);
+      if (info?.type !== "iframe" && origin) workerOrigins.set(child, origin);
       if (info?.type === "iframe") {
         void intercept(child)
           .then(() => state.frames.onEvent(method, params, frame))
@@ -836,7 +849,9 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   return {
     page,
     message,
-    adopt: (worker) => {
+    adopt: (worker, address) => {
+      const origin = originOf(address);
+      if (origin) workerOrigins.set(worker, origin);
       void hold(worker).catch(() => undefined);
     },
     info: (next) => {

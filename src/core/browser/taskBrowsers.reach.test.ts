@@ -153,6 +153,27 @@ describe("a page's calls to many ports while the captain holds it", () => {
   });
 });
 
+describe("a frame's move to a port on the browser's computer while the captain holds it", () => {
+  /** Intent: the captain's choice that Allow once never reaches a frame's own move, which Okta's fetch never needs. */
+  it("is refused without trying the port, and Allow once for the page never lets it through", async () => {
+    const { browsers, page, handle, tried } = await held();
+    const move = {
+      url: `http://127.0.0.1:${LISTENING}/challenge`,
+      topLevel: false,
+      frame: true,
+      page: PAGE,
+    };
+    expect(page.opened.allow(move)).toBe(false);
+    await flush();
+    expect(tried).toEqual([]);
+    probe(page, LISTENING);
+    await flush();
+    expect(await browsers.answerAsk("t1", handle, 1, "allow")).toEqual({ ok: true });
+    expect(probe(page, LISTENING)).toBe(true);
+    expect(page.opened.allow(move)).toBe(false);
+  });
+});
+
 describe("a page's call to a port while the crewmate drives", () => {
   it("is refused without trying the port or asking anyone", async () => {
     const tried: number[] = [];

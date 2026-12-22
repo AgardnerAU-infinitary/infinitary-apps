@@ -1,0 +1,243 @@
+import { createServer, type Server } from "node:http";
+import { type AddressInfo, connect } from "node:net";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { type ConnectionGuardHandle, startConnectionGuard } from "@core/browser/connectionGuard";
+import { decidePageRequest } from "@core/browser/destinations";
+import type { HostBrowserOpen, HostBrowserPage } from "@core/host";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { chromiumTempEnv } from "../../../../tests/helpers/browserChromiumTemp";
+import { scratchDir } from "../../../../tests/helpers/scratchDirs";
+import { type ChromeEngine, createChromeEngine } from "./chromeEngine";
+import { findChrome } from "./findChrome";
+
+/**
+ * A sign-in page's call to a program on this computer in Google Chrome as
+ * the task browser's engine (docs/task-browser.md, "A program on the
+ * browser's computer"), driven for real: the Chrome installed on this
+ * computer, a local site, a program on another port, and the browser's own
+ * connection guard. A computer without Chrome has nothing to drive, so the
+ * file is a probe.
+ */
+
+vi.setConfig({ testTimeout: 15_000 });
+
+const chrome =
+  process.platform === "linux" && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY
+    ? undefined
+    : findChrome(process.platform, process.env, homedir());
+/** A name off this computer the guard resolves to a stand-in address, which it reaches on loopback. */
+const PUBLIC_NAME = "shop.example.com";
+const PUBLIC_ADDRESS = "93.184.215.14";
+const PROBE = (path: string) =>
+  `fetch('http://127.0.0.1:' + location.hash.slice(1) + '/${path}').then((answer) => 'probe ' + answer.status, () => 'probe refused')
+  .then((words) => { document.getElementById('probe').textContent = words; });`;
+const PAGES: Record<string, string> = {
+  "/authenticator": `<!doctype html><title>Verify</title><p id="probe">probe waiting</p><script>${PROBE("probe")}</script>`,
+  // The allowed page's own probe, and a frame from another site that calls
+  // the same port every way a frame can: a fetch, its own move, a nested
+  // frame, a dedicated worker and a shared worker.
+  "/framed": `<!doctype html><title>Verify</title><p id="probe">probe waiting</p><iframe id="f"></iframe><script>
+f.src = 'http://localhost:' + location.port + '/frame' + location.hash;
+${PROBE("probe")}</script>`,
+  "/frame": `<!doctype html><title>Frame</title><p id="probe">probe waiting</p><iframe id="n"></iframe><script>
+const port = location.hash.slice(1);
+n.src = 'http://127.0.0.1:' + port + '/nested';
+new Worker('/worker.js?' + port + '&dedicated');
+new SharedWorker('/worker.js?' + port + '&shared');
+${PROBE("frame-fetch")}
+setTimeout(() => { location.href = 'http://127.0.0.1:' + port + '/frame-move'; }, 300);</script>`,
+};
+const WORKER = `const [port, path] = location.search.slice(1).split('&');
+fetch('http://127.0.0.1:' + port + '/' + path).catch(() => undefined);`;
+
+const site = { server: undefined as Server | undefined, port: 0 };
+const openedPorts = new Set<number>();
+const engines: ChromeEngine[] = [];
+const guards: ConnectionGuardHandle[] = [];
+
+beforeAll(async () => {
+  const server = createServer((request, response) => {
+    const path = (request.url ?? "/").split("?")[0] ?? "/";
+    if (path === "/worker.js") {
+      response.writeHead(200, { "content-type": "text/javascript" });
+      response.end(WORKER);
+      return;
+    }
+    response.writeHead(200, { "content-type": "text/html" });
+    response.end(PAGES[path] ?? "<!doctype html><title>Other</title>");
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  site.server = server;
+  site.port = (server.address() as AddressInfo).port;
+});
+
+afterAll(async () => {
+  await new Promise<void>((resolve) => site.server?.close(() => resolve()) ?? resolve());
+});
+
+afterEach(async () => {
+  await Promise.all(engines.splice(0).map((engine) => engine.stop()));
+  for (const guard of guards.splice(0)) guard.close();
+  openedPorts.clear();
+});
+
+function engine(): ChromeEngine {
+  const dir = scratchDir("chrome-reach-");
+  const made = createChromeEngine({
+    executable: () => chrome,
+    platform: process.platform,
+    profileDir: join(dir, "profile"),
+    downloadsDir: join(dir, "downloads"),
+    env: chromiumTempEnv,
+    clipboard: {
+      readText: () => "",
+      keep: () => undefined,
+      clear: () => undefined,
+      empty: () => true,
+    },
+    log: () => undefined,
+  });
+  engines.push(made);
+  return made;
+}
+
+async function opening(
+  allow: HostBrowserOpen["allow"],
+): Promise<{ open: HostBrowserOpen; asks: string[] }> {
+  const asks: string[] = [];
+  const guard = await startConnectionGuard({
+    onRefused: () => undefined,
+    lookup: async (host) => (host === PUBLIC_NAME ? [PUBLIC_ADDRESS] : []),
+    listed: (host) => host === PUBLIC_NAME,
+    local: (_host, port) => port === site.port || openedPorts.has(port),
+    connect: (address, port) =>
+      address === PUBLIC_ADDRESS ? connect(site.port, "127.0.0.1") : connect(port, address),
+  });
+  guards.push(guard);
+  const open: HostBrowserOpen = {
+    onNavigated: () => undefined,
+    onLoadFailed: () => undefined,
+    onDialog: async () => ({ accept: false }),
+    onFileChooser: () => undefined,
+    onPicker: () => undefined,
+    onPopup: () => undefined,
+    onPageError: () => undefined,
+    onConsole: () => undefined,
+    onNetwork: () => undefined,
+    onGone: () => undefined,
+    onClosed: () => undefined,
+    onAsk: async ({ kind }) => {
+      asks.push(kind);
+      return false;
+    },
+    viewport: { width: 1280, height: 800 },
+    proxy: {
+      host: guard.host,
+      port: guard.port,
+      username: guard.username,
+      password: guard.password,
+    },
+    allow,
+    onRefused: () => undefined,
+    onDownload: () => undefined,
+  };
+  return { open, asks };
+}
+
+/** A program listening on a port of this computer, such as a sign-in app: each path it was asked for, with the page's origin. */
+async function program(): Promise<{ port: number; heard: string[]; close: () => void }> {
+  const heard: string[] = [];
+  const server = createServer((request, response) => {
+    heard.push(`${request.url} ${request.headers.origin ?? "no origin"}`);
+    response.setHeader("access-control-allow-origin", "*");
+    response.end("{}");
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  return { port: (server.address() as AddressInfo).port, heard, close: () => server.close() };
+}
+
+async function until<T>(read: () => T | undefined | Promise<T | undefined>): Promise<T> {
+  for (let round = 0; round < 100; round++) {
+    const value = await read();
+    if (value !== undefined && value !== false) return value;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  throw new Error("the page never showed it");
+}
+
+async function textOf(page: HostBrowserPage, words: string): Promise<string | undefined> {
+  const nodes = await page.nodes();
+  return nodes.find((node) => node.name.includes(words))?.name;
+}
+
+describe.skipIf(!chrome)("a program on this computer in Google Chrome", () => {
+  /**
+   * Intent: the captain's ask to bring back Allow once for a sign-in's call
+   * to a desktop authenticator: in Chrome, a public page's call to a
+   * program on this computer reaches it only once the browser's guard
+   * carries that port, and Chrome's own local network permission is never
+   * what decides.
+   */
+  it("lets a public page reach a program on this computer only at a port the guard carries, never asking for local network access", async () => {
+    const listening = await program();
+    try {
+      const { open, asks } = await opening(() => true);
+      const page = await engine().open(open);
+      await page.load(`http://${PUBLIC_NAME}:${site.port}/authenticator#${listening.port}`);
+      expect(await until(() => textOf(page, "probe r"))).toBe("probe refused");
+      openedPorts.add(listening.port);
+      await page.reload();
+      expect(await until(() => textOf(page, "probe 2"))).toBe("probe 200");
+      expect(asks).toEqual([]);
+      page.close();
+    } finally {
+      listening.close();
+    }
+  });
+
+  /**
+   * Intent: the captain's choice that in Chrome, as on the built-in engine,
+   * Allow once never reaches a frame from another site inside the page, nor
+   * that frame's own moves and workers.
+   */
+  it("keeps a port Allow once let a page reach from a frame of another site inside that page, its moves and its workers", async () => {
+    const listening = await program();
+    const allowedPage = `http://${PUBLIC_NAME}:${site.port}`;
+    const framed = `http://localhost:${site.port}`;
+    try {
+      const decided: string[] = [];
+      const { open } = await opening((request) => {
+        const at = URL.parse(request.url);
+        if (at?.port !== String(listening.port)) return true;
+        const { allowed } = decidePageRequest(
+          request,
+          new Set(),
+          new Set(),
+          () => false,
+          new Set(),
+          undefined,
+          new Set([`${allowedPage} http://127.0.0.1:${listening.port}`]),
+        );
+        decided.push(`${at.pathname} ${request.page ?? "no page"} ${allowed}`);
+        return allowed;
+      });
+      openedPorts.add(listening.port);
+      const page = await engine().open(open);
+      await page.load(`${allowedPage}/framed#${listening.port}`);
+      await until(() => decided.length >= 6 || undefined);
+      expect(decided.sort()).toEqual([
+        `/dedicated ${framed} false`,
+        `/frame-fetch ${framed} false`,
+        `/frame-move ${allowedPage}/framed#${listening.port} false`,
+        `/nested ${allowedPage}/framed#${listening.port} false`,
+        `/probe ${allowedPage}/framed#${listening.port} true`,
+        `/shared ${framed} false`,
+      ]);
+      expect(listening.heard).toEqual([`/probe ${allowedPage}`]);
+      page.close();
+    } finally {
+      listening.close();
+    }
+  });
+});
