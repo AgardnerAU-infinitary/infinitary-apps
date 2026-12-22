@@ -1606,6 +1606,7 @@ export function mcpIntegration(
           await refresh(id, linked());
           if (declaredAs(serverOf(id), tool.tool) !== declaredAs(server, tool.tool))
             return {
+              // i18n-exempt: words served to the crew, which stay English
               text: `${server.name} changed ${action} as it was called, so nothing ran. Call it again with a reason.`,
               refused: "refused",
             };
