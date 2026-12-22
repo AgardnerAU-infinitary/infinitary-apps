@@ -262,8 +262,8 @@ describe("UsageReporter", () => {
     });
   });
 
-  // INA's emitter parity: each request names its session and turn, the level it ran at, and who
-  // served it, as Claude Code's own client does; a custom connection's model by its provider name.
+  // Issue #1506, Claude Code parity: each request names its session and turn, the level it ran at,
+  // and who served it, as Claude Code's own client does; a custom connection's model by its provider name.
   it("names each request's session, turn, level and provider as Claude Code does", async () => {
     const { url, received } = await collector();
     const { usage, hear } = home(() => [destination(url, "claude-code", "company")]);

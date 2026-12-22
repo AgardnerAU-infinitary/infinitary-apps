@@ -132,7 +132,7 @@ describe("a custom connection session's usage", () => {
         { effort: "max", providerName: "baseten" },
       ],
     });
-    // The captain's ask for a model that takes its level in its own field: it reports that level.
+    // A model that takes its level in its own field reports that level.
     expect(await usageOf("gemini-model", "high")).toEqual({
       sent: [thinkingLevel("high"), thinkingLevel("high")],
       usage: [
