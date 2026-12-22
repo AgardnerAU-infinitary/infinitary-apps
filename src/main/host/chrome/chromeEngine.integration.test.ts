@@ -150,12 +150,9 @@ document.getElementById('facts').textContent = JSON.stringify({
   "/authenticator": `<!doctype html><title>Verify</title><p id="probe">probe waiting</p><script>
 fetch('http://127.0.0.1:' + location.hash.slice(1) + '/probe').then((answer) => 'probe ' + answer.status, () => 'probe refused')
   .then((words) => { document.getElementById('probe').textContent = words; });</script>`,
-  "/authenticator-framed": `<!doctype html><title>Verify</title><p id="probe">probe waiting</p><script>
-const frame = document.createElement('iframe');
-frame.src = 'http://localhost:' + location.port + '/authenticator' + location.hash;
-document.body.append(frame);
-fetch('http://127.0.0.1:' + location.hash.slice(1) + '/probe').then((answer) => 'probe ' + answer.status, () => 'probe refused')
-  .then((words) => { document.getElementById('probe').textContent = words; });</script>`,
+  "/authenticator-framed": `<!doctype html><title>Verify</title><iframe id="f"></iframe><script>
+f.src = 'http://localhost:' + location.port + '/authenticator' + location.hash;
+fetch('http://127.0.0.1:' + location.hash.slice(1) + '/probe');</script>`,
   "/opens": `<!doctype html><title>Opener</title><button id="open" onclick="window.open('/second')">Open</button><button id="other" onclick="window.open('/refused-window')">Other</button>`,
   "/second": `<!doctype html><title>Second</title><p>second page</p>`,
   "/new-tab": `<!doctype html><title>New tab</title><a id="to" href="/sent">Sent</a><button onclick="document.getElementById('to').dispatchEvent(new MouseEvent('click', { metaKey: true, ctrlKey: true, bubbles: true, cancelable: true }))">New tab</button>`,
@@ -718,10 +715,8 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
   });
 
   /**
-   * Intent: the captain's choice that in Chrome, Allow once reaches only the
-   * allowed page's own site, never a frame from another site inside it, as
-   * on the built-in engine (docs/task-browser.md, "A program on the
-   * browser's computer").
+   * Intent: the captain's choice that in Chrome, as on the built-in engine,
+   * Allow once never reaches a frame from another site inside the page.
    */
   it("keeps a port Allow once let a page reach from a frame of another site inside that page", async () => {
     const origins: string[] = [];
