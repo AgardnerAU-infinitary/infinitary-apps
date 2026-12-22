@@ -293,10 +293,13 @@ While the captain holds the page, either waits in the row above the page for All
   A frame's own document load never uses Allow once and never raises its row, on either engine, so a frame cannot move itself or a frame inside it to the port.
   A websocket, which Chrome's pausing never sees, is judged by the guard alone, so in Chrome any page of that browser may open one to an allowed port until Return control.
 - A move to another app's link asks `<site> wants to open another app through its com-okta-authenticator: link. If you allow it, the app opens on the browser's computer and may ask you to confirm there.` (`cardBrowserReachApp`), naming only the link's scheme, since the rest may carry a sign-in's code.
-  The row, two lines high, says where the app opens because the captain may answer from another computer's window or a phone, while the app, and any confirmation it asks for, is on the browser's computer.
+  The row has room for three lines, so its words fit the smallest window in every language; it says where the app opens because the captain may answer from another computer's window, while the app, and any confirmation it asks for, is on the browser's computer.
   Allow once opens the whole link in the app the system gives it, on the computer the browser runs on (`HostTaskBrowser.openApp`), once, wherever the captain answered; the page stays where it was.
   A link whose scheme runs a command, installs software, searches the computer or mounts a network share, such as `ms-msdt:`, `search-ms:` or `smb:` (`REFUSED_APP_SCHEMES`, `src/core/browser/browserRecord.ts`), is never asked, since the captain cannot tell that from the scheme's name.
+  The list holds Chromium's own never-launched schemes; as in Chromium, a one-letter scheme, which Windows reads as a drive's path and runs, and a `local+` scheme are refused too.
   Such a link, and every app link on a computer that runs work for another, which has no such opener, only gets the line `tried to open another app` ("A move to another app").
+  Only a move by the page or a frame of its own site asks, since the row names the page's site: a frame of another site's move, a new window's, or one whose maker the engine does not know, such as Chrome's for a frame whose markup points at the link before it loads, only gets the told line.
+  Each engine's host tells the core the document that made the move: the page's guard sends the document's own origin, and Chrome's host the frame's origin or the address whose redirect made it (`toldApp`).
 - One waits at a time, while its site is on the page; another call of the same site meanwhile is not asked, while one after a port was allowed is, and a port that answered meanwhile is tried again on the page's next call.
   Not now ends it, and that pair is not asked again while the captain holds the page.
 - Return control ends a waiting one and takes back every port allowed, so the crewmate's pages never reach the program.

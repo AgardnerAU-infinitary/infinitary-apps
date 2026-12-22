@@ -337,7 +337,8 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
    * A document's answer, paused before Chrome follows it: a redirect to an
    * address only another app could open ends as aborted, which leaves the
    * page where it was, as the built-in engine's refused redirect does, and
-   * the core is asked so it hears of it. Ended as blocked instead, it would
+   * the core is asked so it hears of it, a frame's with the address that
+   * answered as the move's maker. Ended as blocked instead, it would
    * leave Chrome's own error page. From the page's return from the blank
    * page until new input reaches it, a page's answer gets the return's
    * policy added; every other answer goes on as it came.
@@ -357,7 +358,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
         : undefined;
     const target = location === undefined ? undefined : resolved(location, requestUrl);
     if (target && opensAnotherApp(target)) {
-      open.allow({ url: target, topLevel: top, ...(url ? { page: url } : {}) });
+      open.allow({ url: target, topLevel: top, page: top ? url : requestUrl });
       void pipe
         // i18n-exempt: Chrome's protocol value, never shown
         .send("Fetch.failRequest", { requestId, errorReason: "Aborted" }, session)
@@ -411,22 +412,24 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   /**
    * Chrome started a move to an address only another app could open, one
    * the page's guard could not cancel, such as a frame written in the page
-   * itself. The core is asked so it hears of it. When an app on this
-   * computer claims the address, Chrome's question about it stops the page
-   * taking input until someone answers it in Chrome's own window; a reload
-   * keeps that question and a move to another document closes it, so the
-   * page goes to a blank page and back, and its documents load under the
-   * return's policy until new input reaches it. An ask the policy does not
-   * reach comes again each time the page comes back, so this too runs once
-   * until then, and never on a page that answers a sent form, which going
-   * back would send again.
+   * itself. The core is asked so it hears of it, with the moving frame's
+   * own origin as its maker, or none for a frame not yet loaded. When an
+   * app on this computer claims the address, Chrome's question about it
+   * stops the page taking input until someone answers it in Chrome's own
+   * window; a reload keeps that question and a move to another document
+   * closes it, so the page goes to a blank page and back, and its documents
+   * load under the return's policy until new input reaches it. An ask the
+   * policy does not reach comes again each time the page comes back, so
+   * this too runs once until then, and never on a page that answers a sent
+   * form, which going back would send again.
    */
   let recovers = true;
   const startedApp = (params: Record<string, unknown>, from: string): void => {
     const to = String(params.url ?? "");
     if (!opensAnotherApp(to)) return;
     const top = from === sessionId && params.frameId === targetId;
-    open.allow({ url: to, topLevel: top, ...(url ? { page: url } : {}) });
+    const page = requesterOf(params, from);
+    open.allow({ url: to, topLevel: top, ...(page ? { page } : {}) });
     if (!recovers || formAnswer || !input.claims(to)) return;
     recovers = false;
     const at = url;

@@ -3,7 +3,7 @@ import { type AddressInfo, connect } from "node:net";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { type ConnectionGuardHandle, startConnectionGuard } from "@core/browser/connectionGuard";
-import { decidePageRequest } from "@core/browser/destinations";
+import { decidePageRequest, opensAnotherApp } from "@core/browser/destinations";
 import type { HostBrowserOpen, HostBrowserPage } from "@core/host";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { chromiumTempEnv } from "../../../../tests/helpers/browserChromiumTemp";
@@ -44,6 +44,11 @@ new Worker('/worker.js?' + port + '&dedicated');
 new SharedWorker('/worker.js?' + port + '&shared');
 ${PROBE("frame-fetch")}
 setTimeout(() => { location.href = 'http://127.0.0.1:' + port + '/frame-move'; }, 300);</script>`,
+  "/app-top": `<!doctype html><title>Verify</title><iframe id="o"></iframe><script>
+o.src = 'http://localhost:' + location.port + '/app-other';
+const f = document.createElement('iframe'); f.setAttribute('src', 'msauth://top-frame'); document.body.append(f);</script>`,
+  "/app-other": `<!doctype html><title>Ad</title><iframe src="msauth://other-markup"></iframe><iframe src="/app-redirect"></iframe><script>
+setTimeout(() => { location.href = 'msauth://other-script'; }, 300);</script>`,
 };
 const WORKER = `const [port, path] = location.search.slice(1).split('&');
 fetch('http://127.0.0.1:' + port + '/' + path).catch(() => undefined);`;
@@ -56,6 +61,11 @@ const guards: ConnectionGuardHandle[] = [];
 beforeAll(async () => {
   const server = createServer((request, response) => {
     const path = (request.url ?? "/").split("?")[0] ?? "/";
+    if (path === "/app-redirect") {
+      response.writeHead(302, { location: "msauth://other-redirect" });
+      response.end();
+      return;
+    }
     if (path === "/worker.js") {
       response.writeHead(200, { "content-type": "text/javascript" });
       response.end(WORKER);
@@ -236,5 +246,33 @@ describe.skipIf(!chrome)("a program on this computer in Google Chrome", () => {
     } finally {
       listening.close();
     }
+  });
+
+  /**
+   * Intent: pull request #2381's need, Allow once for a sign-in page's own
+   * move to an authenticator's link, with the review's finding that the
+   * row names the page's site: Chrome's host names the document that made
+   * each move, the page's own for the frame Okta's widget points at the
+   * link, and never the page for a frame of another site inside it.
+   */
+  it("names the document that made each move to another app, never the page for a frame of another site", async () => {
+    const top = `http://${PUBLIC_NAME}:${site.port}`;
+    const other = `http://localhost:${site.port}`;
+    const moves = new Set<string>();
+    const { open } = await opening((request) => {
+      if (!opensAnotherApp(request.url)) return true;
+      moves.add(`${request.url} ${request.topLevel} ${request.page ?? "no page"}`);
+      return false;
+    });
+    const page = await engine().open(open);
+    await page.load(`${top}/app-top`);
+    await until(() => moves.size >= 4 || undefined);
+    expect([...moves].sort()).toEqual([
+      "msauth://other-markup false no page",
+      `msauth://other-redirect false ${other}/app-redirect`,
+      `msauth://other-script false ${other}`,
+      `msauth://top-frame false ${top}`,
+    ]);
+    page.close();
   });
 });

@@ -261,6 +261,8 @@ describe("a page's move to an app link while the captain holds it", () => {
     "ms-msdt:/id PCWDiagnostic /skip force",
     "search-ms:query=invoice&crumb=location:\\\\files.example.com\\share",
     "smb://files.example.com/share",
+    "c:/Windows/System32/calc.exe",
+    "shell:startup",
   ])("only tells %s, which runs a command, searches or opens a network share", async (url) => {
     const opened: string[] = [];
     const { browsers, page } = await held({
@@ -272,6 +274,46 @@ describe("a page's move to an app link while the captain holds it", () => {
     expect(reachOf(browsers)).toBeUndefined();
     expect(browsers.fact("t1")).toMatchObject({ toldApp: { site: SITE } });
     expect(opened).toEqual([]);
+  });
+
+  it("only tells a local+ link, whose app keeps it from web pages", async () => {
+    const opened: string[] = [];
+    const { browsers, page } = await held({
+      openApp: async (link) => {
+        opened.push(link);
+      },
+    });
+    page.opened.allow({ url: "local+vscode://open?folder=/home", topLevel: true });
+    expect(reachOf(browsers)).toBeUndefined();
+    expect(browsers.fact("t1")).toMatchObject({ toldApp: { site: SITE } });
+    expect(opened).toEqual([]);
+  });
+
+  it("asks for a frame of the page's own site, as Okta's sign-in widget opens its link", async () => {
+    const { browsers, page } = await held({ openApp: async () => undefined });
+    page.opened.allow({ url: APP_LINK, topLevel: false, page: `https://${SITE}` });
+    expect(reachOf(browsers)).toEqual({ id: 1, site: SITE, app: "com-okta-authenticator" });
+  });
+
+  it.each([
+    ["a frame of another site", { page: "https://ads.example.net" }],
+    ["a frame whose maker the engine does not know", { frame: true }],
+  ])("only tells %s, which the row would name as the page", async (_who, from) => {
+    const { browsers, page } = await held({ openApp: async () => undefined });
+    page.opened.allow({
+      url: "ms-word:ofe|u|https://ads.example.net/a.docx",
+      topLevel: false,
+      ...from,
+    });
+    expect(reachOf(browsers)).toBeUndefined();
+    expect(browsers.fact("t1")).toMatchObject({ toldApp: { site: SITE } });
+  });
+
+  it("only tells a new window's app link, whose opener the engine does not name", async () => {
+    const { browsers, page } = await held({ openApp: async () => undefined });
+    expect(page.opened.onPopup(APP_LINK)).toBeUndefined();
+    expect(reachOf(browsers)).toBeUndefined();
+    expect(browsers.fact("t1")).toMatchObject({ toldApp: { site: SITE } });
   });
 
   it("waits behind a port of the same site the captain has not answered", async () => {

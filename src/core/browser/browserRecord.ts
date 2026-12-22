@@ -21,7 +21,7 @@ import type {
 import { hideKeys } from "../keyFormats";
 import type { ConnectionGuardHandle, GuardRefusal } from "./connectionGuard";
 import type { CrewmateCommands } from "./crewmateCommands";
-import { opensAnotherApp, originKey, type pageBlock } from "./destinations";
+import { opensAnotherApp, originKey, type PageRequest, type pageBlock } from "./destinations";
 import type { PageDiagnostics } from "./diagnostics";
 import { hidePageKeys } from "./keyShapes";
 import type { OutlineOptions, RefBook } from "./outline";
@@ -424,9 +424,26 @@ export type AppTold = { kind: "app"; site: string };
  * App link schemes Allow once never opens (docs/task-browser.md, "A program
  * on the browser's computer"): each runs a command, installs software,
  * searches the computer or mounts a network share instead of opening an
- * app, which the scheme's name in the row does not tell the captain.
+ * app, which the scheme's name in the row does not tell the captain. It
+ * holds Chromium's own never-launched schemes (`kDeniedSchemes` in
+ * chrome/browser/external_protocol/external_protocol_handler.cc) that are
+ * not a browser's own; `toldApp` also refuses, as Chromium does, a
+ * one-letter scheme, which Windows reads as a drive's path and runs
+ * (`c:/Windows/System32/calc.exe`), and a `local+` scheme, which its app
+ * keeps from web pages.
  */
 const REFUSED_APP_SCHEMES: ReadonlySet<string> = new Set([
+  "applescript",
+  "disk",
+  "disks",
+  "ie.http",
+  "mk",
+  "ms-help",
+  "nntp",
+  "res",
+  "shell",
+  "vbscript",
+  "vnd.ms.radio",
   "ms-msdt",
   "ms-officecmd",
   "ms-appinstaller",
@@ -447,22 +464,29 @@ const REFUSED_APP_SCHEMES: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * A page of the browser asked to go to `url`, which the core refused: while
- * the captain holds the browser and it is an address only another app could
- * open, the view says so under the row, by the page's site, and the
- * crewmate's first look after the return names that site. A link of any app
- * but the refused schemes, on a host that can open it (`canOpen`), also waits
- * as `reach` for Allow once (docs/task-browser.md, "A program on the
- * browser's computer"), unless an earlier call of the same site waits
- * there. True when the line or the ask changed.
+ * A page of the browser asked to go to `request.url`, which the core
+ * refused: while the captain holds the browser and it is an address only
+ * another app could open, the view says so under the row, by the page's
+ * site, and the crewmate's first look after the return names that site. A
+ * link of any app but the refused schemes, on a host that can open it
+ * (`canOpen`), also waits as `reach` for Allow once (docs/task-browser.md,
+ * "A program on the browser's computer"), unless an earlier call of the
+ * same site waits there. Only the page's own move asks, since the row names
+ * the page's site: its top-level move, or one whose maker (`request.page`)
+ * is of the page's site; a frame of another site's move, or one whose maker
+ * the engine does not know, is only told. True when the line or the ask
+ * changed.
  */
-export function toldApp(browser: Browser, url: string, canOpen: boolean): boolean {
+export function toldApp(browser: Browser, request: PageRequest, canOpen: boolean): boolean {
+  const { url } = request;
   if (browser.control !== "captain" || !opensAnotherApp(url)) return false;
   const site = siteOf(addressOf(browser, browser.current));
   browser.askedApp = site;
   let changed = false;
   const app = url.slice(0, url.indexOf(":")).toLowerCase();
-  if (canOpen && !REFUSED_APP_SCHEMES.has(app) && !reachWaits(browser, site)) {
+  const refused = app.length === 1 || app.startsWith("local+") || REFUSED_APP_SCHEMES.has(app);
+  const byPage = request.topLevel || (Boolean(request.page) && siteOf(request.page ?? "") === site);
+  if (canOpen && !refused && byPage && !reachWaits(browser, site)) {
     browser.asks = (browser.asks ?? 0) + 1;
     browser.reach = { id: browser.asks, site, kind: "app", app, url };
     changed = true;

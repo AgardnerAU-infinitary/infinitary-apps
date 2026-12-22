@@ -132,8 +132,8 @@ const NOTICE_HEIGHT = 32;
 const QUESTION_HEIGHT = 44 + 28;
 /** The row of a page's ask: its line and its buttons (docs/task-browser.md, "A site's asks"). */
 const ASK_HEIGHT = 44;
-/** An app link's ask, whose line also says where the app opens, in up to two lines. */
-const APP_ASK_HEIGHT = 56;
+/** An app link's ask, whose line also says where the app opens, in up to three lines at the smallest window. */
+const APP_ASK_HEIGHT = 76;
 /**
  * The page's room: the card's cap less the surface's own border, the card's
  * top as it draws (`top`), the row above the page with its hairline, any
@@ -1269,7 +1269,8 @@ export function TaskBrowserView({
       setAnswering(null);
     }
   };
-  const askHeight = !ask && reach?.app ? APP_ASK_HEIGHT : ASK_HEIGHT;
+  const appAsk = !ask && reach?.app !== undefined;
+  const askHeight = appAsk ? APP_ASK_HEIGHT : ASK_HEIGHT;
   const asksHeight = (asked ? askHeight + 1 : 0) + (toldLine ? NOTICE_HEIGHT + 1 : 0);
   // Use passkey answers "show", which a computer without the ask-first change also takes.
   const askButtons =
@@ -1313,13 +1314,13 @@ export function TaskBrowserView({
           <span
             title={askLine}
             style={
-              askHeight === APP_ASK_HEIGHT
+              appAsk
                 ? {
                     flex: 1,
                     minWidth: 0,
                     overflow: "hidden",
                     display: "-webkit-box",
-                    WebkitLineClamp: 2,
+                    WebkitLineClamp: 3,
                     WebkitBoxOrient: "vertical",
                   }
                 : { ...LINE, flex: 1 }

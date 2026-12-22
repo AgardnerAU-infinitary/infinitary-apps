@@ -1249,7 +1249,7 @@ export class TaskBrowsers {
             if (browser.control !== "captain") notices.block(decision.host, decision.kind);
             else if (this.browsers.get(taskId) !== browser) return false;
             else if (decision.kind === "local") this.asks.pageCalled(taskId, browser, request);
-            else if (toldApp(browser, request.url, this.options.host.openApp !== undefined)) {
+            else if (toldApp(browser, request, this.options.host.openApp !== undefined)) {
               this.options.onChange?.(taskId);
             }
             return false;

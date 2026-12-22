@@ -149,7 +149,9 @@ export class PageEvents {
       const decision = decideRequest(url, browser.origins, (host) => this.core.listed(host));
       if (!decision.allowed) {
         if (browser.control !== "captain") browser.notices.block(decision.host, decision.kind);
-        else if (toldApp(browser, url, this.core.options.host.openApp !== undefined)) {
+        else if (
+          toldApp(browser, { url, topLevel: false }, this.core.options.host.openApp !== undefined)
+        ) {
           this.core.options.onChange?.(taskId);
         }
         return undefined;
