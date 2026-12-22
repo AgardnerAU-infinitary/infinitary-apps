@@ -87,6 +87,9 @@ export const MAC_UNIT_FILES = [
   // The installed Google Chrome's zoomed window in the Dock, which only a Mac's
   // Chrome reads as maximized there; the file skips where Chrome is not installed.
   "src/main/host/chrome/chromeEngine.integration.test.ts",
+  // The installed Google Chrome with a screen, which no Linux test group has;
+  // the file skips where Chrome is not installed.
+  "src/main/host/chrome/chromeReach.integration.test.ts",
 ] as const;
 
 /**

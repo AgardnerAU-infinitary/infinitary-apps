@@ -34,9 +34,6 @@ const PROBE = (path: string) =>
   .then((words) => { document.getElementById('probe').textContent = words; });`;
 const PAGES: Record<string, string> = {
   "/authenticator": `<!doctype html><title>Verify</title><p id="probe">probe waiting</p><script>${PROBE("probe")}</script>`,
-  // The allowed page's own probe, and a frame from another site that calls
-  // the same port every way a frame can: a fetch, its own move, a nested
-  // frame, a dedicated worker and a shared worker.
   "/framed": `<!doctype html><title>Verify</title><p id="probe">probe waiting</p><iframe id="f"></iframe><script>
 f.src = 'http://localhost:' + location.port + '/frame' + location.hash;
 ${PROBE("probe")}</script>`,
