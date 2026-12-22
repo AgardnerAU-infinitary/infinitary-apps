@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "mcp-call-one-output-check",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Calls to connected MCP servers no longer pause the app",
+      "body": "Each call to an MCP server that offers many tools held the whole app for a moment, about a sixth of a second on a server with 85 tools. Those calls now start without the pause, and a tool that changed what it does still asks you again.",
+      "noPicture": "The fix removes a pause; no view looks different.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

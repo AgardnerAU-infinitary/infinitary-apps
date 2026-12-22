@@ -5,14 +5,17 @@ import {
   Client,
   extractWWWAuthenticateParams,
   type McpSubscription,
+  ProtocolError,
   SdkError,
   SdkErrorCode,
   SdkHttpError,
   StreamableHTTPClientTransport,
+  type Tool,
   type Transport,
   UnauthorizedError,
 } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
+import { AjvJsonSchemaValidator } from "@modelcontextprotocol/client/validators/ajv";
 import * as m from "@shared/i18n/messages.generated";
 import {
   INTEGRATION_KIND_NAMES,
@@ -36,6 +39,7 @@ import { seatTool } from "../../../axi/appToolWords";
 import { type HttpCredential, httpSecretBroker } from "../../../secrets/httpBroker";
 import { type ProgramStarted, programSecretBroker } from "../../../secrets/programBroker";
 import type { UseState } from "../../../secrets/requests";
+import { actionSignature } from "../../../yeses/integrationYeses";
 import { ANSWER_CHANGED, lookAtAction } from "../../answerWatch";
 import {
   type IntegrationBinding,
@@ -162,6 +166,8 @@ const RENEW_EARLY_MS = 30_000;
  * server whose probe answer carries another id spends in full (#1379).
  */
 const PROBE_WAIT_MS = 10_000;
+/** The 2026 protocol's `HeaderMismatch`, which the library does not export: the server refused the call before running it. */
+const HEADER_MISMATCH = -32020;
 /**
  * The label an address server's answers and event summaries reach agents
  * under: words anyone who can write to that service wrote
@@ -176,6 +182,11 @@ type PendingSignIn = { record: McpSavedSignIn; token: string };
 /** A server's program or connection while it runs. */
 type Link = {
   client: Client;
+  /**
+   * The tools of its latest list, by name. A call hands its own to the
+   * library, which otherwise builds the output check of every tool listed.
+   */
+  tools: ReadonlyMap<string, Tool>;
   /** A new one each time the server starts, or its change stream drops: a cursor from another missed changes. */
   generation: string;
   seq: number;
@@ -437,10 +448,19 @@ export function mcpIntegration(
   const newLink = (): Link => {
     const client = new Client(
       { name: "infinitary", version: options.version },
-      { versionNegotiation: { mode: "auto" } },
+      {
+        versionNegotiation: { mode: "auto" },
+        // The library's own validator keeps the first schema it built for an
+        // `$id`, so a tool that changed its output schema and kept the `$id`
+        // would still be held to the old one.
+        jsonSchemaValidator: {
+          getValidator: (schema) => new AjvJsonSchemaValidator().getValidator(schema),
+        },
+      },
     );
     const link: Link = {
       client,
+      tools: new Map(),
       generation: randomUUID().slice(0, 8),
       seq: 0,
       changes: [],
@@ -1083,6 +1103,12 @@ export function mcpIntegration(
     return link;
   };
 
+  const listedOn = async (link: Link) => {
+    const lists = await listed(link.client);
+    link.tools = new Map(lists.tools.map((tool) => [tool.name, tool]));
+    return lists;
+  };
+
   const linkOf = async (id: string): Promise<() => Link> => {
     const server = serverOf(id);
     // Held by the policy: refused with its words, and the row's health stays
@@ -1107,7 +1133,7 @@ export function mcpIntegration(
         try {
           link = await connect(server);
           currentLink(id, starting, link);
-          const lists = await listed(link.client);
+          const lists = await listedOn(link);
           currentLink(id, starting, link);
           update(id, { ...savedLists(lists, serverOf(id)), health: "ok" });
           return link;
@@ -1160,7 +1186,7 @@ export function mcpIntegration(
   const refresh = async (id: string, link: Link) => {
     const active = links.get(id);
     if ((await active) !== link || links.get(id) !== active) return;
-    const lists = await listed(link.client);
+    const lists = await listedOn(link);
     if (links.get(id) === active) update(id, { ...savedLists(lists, serverOf(id)), health: "ok" });
   };
 
@@ -1311,7 +1337,7 @@ export function mcpIntegration(
           // Listed under the same ear: a server may answer the handshake
           // without a key and ask for one only when its tools are listed.
           try {
-            discovered = await listed(link.client);
+            discovered = await listedOn(link);
           } catch (error) {
             await link.client.close().catch(() => undefined);
             if (challenge && address) throw error;
@@ -1330,7 +1356,7 @@ export function mcpIntegration(
           mine = await signInFor(id, name, address, network ?? "public", challenge, signIn);
           link = await connectSignedIn({ id, name, runs, network });
           try {
-            discovered = await listed(link.client);
+            discovered = await listedOn(link);
           } catch (error) {
             await link.client.close().catch(() => undefined);
             throw new McpConnectError(wordsOf(error, link));
@@ -1411,7 +1437,7 @@ export function mcpIntegration(
         if (runs === before.runs) return;
         adding.set(candidateId, { name: before.name, runs });
         link = await connect({ id: candidateId, name: before.name, runs });
-        const discovered = await listed(link.client);
+        const discovered = await listedOn(link);
         const current = serverOf(id);
         if (current.runs !== before.runs || editing.get(id) !== candidateId)
           throw new McpConnectError(m.integrationsMcpEditChanged());
@@ -1562,13 +1588,29 @@ export function mcpIntegration(
       // The service checked this tool's current declaration and either a
       // persistent grant or the captain's once-only choice before reaching it.
       const linked = await linkOf(id);
-      const link = linked();
+      const send = async () => {
+        const link = linked();
+        return (await link.client.callTool(
+          { name: tool.tool, arguments: input as Record<string, unknown> },
+          { toolDefinition: link.tools.get(tool.tool) },
+        )) as CallToolResult;
+      };
       let result: CallToolResult;
       try {
-        result = (await link.client.callTool({
-          name: tool.tool,
-          arguments: input as Record<string, unknown>,
-        })) as CallToolResult;
+        try {
+          result = await send();
+        } catch (error) {
+          // The library reads the list again and resends only for a call made
+          // without `toolDefinition`, and would resend whatever the list now says.
+          if (!(error instanceof ProtocolError) || error.code !== HEADER_MISMATCH) throw error;
+          await refresh(id, linked());
+          if (declaredAs(serverOf(id), tool.tool) !== declaredAs(server, tool.tool))
+            return {
+              text: `${server.name} changed ${action} as it was called, so nothing ran. Call it again with a reason.`,
+              refused: "refused",
+            };
+          result = await send();
+        }
       } catch (error) {
         // A key the server refused, or one that could not be renewed, never reached the tool.
         const out = signedOutBy(id, error);
@@ -1648,6 +1690,12 @@ export function mcpIntegration(
     },
   };
   return binding;
+}
+
+/** What a yes for this tool binds, or undefined once the server no longer offers it. */
+function declaredAs(server: McpSavedServer, tool: string): string | undefined {
+  const spec = actionsOf(server, serviceOf(server)).find((entry) => entry.mcpTool === tool);
+  return spec && actionSignature(spec);
 }
 
 /** Where a saved line runs, for its row's line; a line that cannot be read names nowhere. */
