@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 import {
   type AuthProvider,
@@ -166,8 +167,14 @@ const RENEW_EARLY_MS = 30_000;
  * server whose probe answer carries another id spends in full (#1379).
  */
 const PROBE_WAIT_MS = 10_000;
-/** The 2026 protocol's `HeaderMismatch`, which the library does not export: the server refused the call before running it. */
+/** The 2026 protocol's `HeaderMismatch`, which the library does not export. */
 const HEADER_MISMATCH = -32020;
+/**
+ * The HTTP status of a tool call's own request. The library throws the same
+ * `ProtocolError` for a header refusal, which the protocol sends as HTTP 400
+ * before a tool runs, and for an error a tool that ran answered with.
+ */
+const callStatus = new AsyncLocalStorage<{ http?: number }>();
 /**
  * The label an address server's answers and event summaries reach agents
  * under: words anyone who can write to that service wrote
@@ -408,7 +415,13 @@ export function mcpIntegration(
         server.network ?? "public",
         restrict(),
       );
-      const reached = guardedMcpFetch(destination, options.resolve);
+      const guardedFetch = guardedMcpFetch(destination, options.resolve);
+      const reached: McpFetch = async (url, init) => {
+        const response = await guardedFetch(url, init);
+        const status = callStatus.getStore();
+        if (status && init?.method === "POST") status.http = response.status;
+        return response;
+      };
       if (isSlackAddress(runs.url)) link.slack = true;
       if (isXAddress(runs.url)) link.x = true;
       const watched = link.slack
@@ -1103,10 +1116,13 @@ export function mcpIntegration(
     return link;
   };
 
-  const listedOn = async (link: Link) => {
-    const lists = await listed(link.client);
+  const listsOf = (
+    link: Link,
+    lists: Awaited<ReturnType<typeof listed>>,
+    before?: McpSavedServer,
+  ) => {
     link.tools = new Map(lists.tools.map((tool) => [tool.name, tool]));
-    return lists;
+    return savedLists(lists, before);
   };
 
   const linkOf = async (id: string): Promise<() => Link> => {
@@ -1133,9 +1149,9 @@ export function mcpIntegration(
         try {
           link = await connect(server);
           currentLink(id, starting, link);
-          const lists = await listedOn(link);
+          const lists = await listed(link.client);
           currentLink(id, starting, link);
-          update(id, { ...savedLists(lists, serverOf(id)), health: "ok" });
+          update(id, { ...listsOf(link, lists, serverOf(id)), health: "ok" });
           return link;
         } catch (error) {
           if (links.get(id) === starting) {
@@ -1186,8 +1202,9 @@ export function mcpIntegration(
   const refresh = async (id: string, link: Link) => {
     const active = links.get(id);
     if ((await active) !== link || links.get(id) !== active) return;
-    const lists = await listedOn(link);
-    if (links.get(id) === active) update(id, { ...savedLists(lists, serverOf(id)), health: "ok" });
+    const lists = await listed(link.client);
+    if (links.get(id) === active)
+      update(id, { ...listsOf(link, lists, serverOf(id)), health: "ok" });
   };
 
   /** Ask the server to tell about every resource it listed, once for each start. */
@@ -1337,7 +1354,7 @@ export function mcpIntegration(
           // Listed under the same ear: a server may answer the handshake
           // without a key and ask for one only when its tools are listed.
           try {
-            discovered = await listedOn(link);
+            discovered = await listed(link.client);
           } catch (error) {
             await link.client.close().catch(() => undefined);
             if (challenge && address) throw error;
@@ -1356,14 +1373,14 @@ export function mcpIntegration(
           mine = await signInFor(id, name, address, network ?? "public", challenge, signIn);
           link = await connectSignedIn({ id, name, runs, network });
           try {
-            discovered = await listedOn(link);
+            discovered = await listed(link.client);
           } catch (error) {
             await link.client.close().catch(() => undefined);
             throw new McpConnectError(wordsOf(error, link));
           }
         }
         try {
-          const lists = savedLists(discovered);
+          const lists = listsOf(link, discovered);
           if (address && pendingSignIns.has(id)) await noteWho(id, address, link);
           // A sign-in its wait ended (cancelled, replaced or past its time
           // limit) while the server answered is never saved.
@@ -1437,11 +1454,11 @@ export function mcpIntegration(
         if (runs === before.runs) return;
         adding.set(candidateId, { name: before.name, runs });
         link = await connect({ id: candidateId, name: before.name, runs });
-        const discovered = await listedOn(link);
+        const discovered = await listed(link.client);
         const current = serverOf(id);
         if (current.runs !== before.runs || editing.get(id) !== candidateId)
           throw new McpConnectError(m.integrationsMcpEditChanged());
-        const lists = savedLists(discovered, current);
+        const lists = listsOf(link, discovered, current);
         commit(() =>
           save(
             servers.map((entry) =>
@@ -1588,30 +1605,38 @@ export function mcpIntegration(
       // The service checked this tool's current declaration and either a
       // persistent grant or the captain's once-only choice before reaching it.
       const linked = await linkOf(id);
+      let refusedUnrun = false;
       const send = async () => {
         const link = linked();
-        return (await link.client.callTool(
-          { name: tool.tool, arguments: input as Record<string, unknown> },
-          { toolDefinition: link.tools.get(tool.tool) },
-        )) as CallToolResult;
+        const definition = link.tools.get(tool.tool);
+        if (!definition || declaredAs(serverOf(id), tool.tool) !== declaredAs(server, tool.tool))
+          throw new McpConnectError(
+            // i18n-exempt: words served to the crew, which stay English
+            `its ${action} changed as it was called, so nothing ran. Call it again with a reason.`,
+          );
+        const status: { http?: number } = {};
+        try {
+          return (await callStatus.run(status, () =>
+            link.client.callTool(
+              { name: tool.tool, arguments: input as Record<string, unknown> },
+              { toolDefinition: definition },
+            ),
+          )) as CallToolResult;
+        } catch (error) {
+          refusedUnrun =
+            status.http === 400 && error instanceof ProtocolError && error.code === HEADER_MISMATCH;
+          throw error;
+        }
       };
       let result: CallToolResult;
       try {
-        try {
-          result = await send();
-        } catch (error) {
-          // The library reads the list again and resends only for a call made
-          // without `toolDefinition`, and would resend whatever the list now says.
-          if (!(error instanceof ProtocolError) || error.code !== HEADER_MISMATCH) throw error;
+        // The library reads the list again and resends only for a call made
+        // without `toolDefinition`, and would resend whatever the list now says.
+        result = await send().catch(async (error) => {
+          if (!refusedUnrun) throw error;
           await refresh(id, linked());
-          if (declaredAs(serverOf(id), tool.tool) !== declaredAs(server, tool.tool))
-            return {
-              // i18n-exempt: words served to the crew, which stay English
-              text: `${server.name} changed ${action} as it was called, so nothing ran. Call it again with a reason.`,
-              refused: "refused",
-            };
-          result = await send();
-        }
+          return send();
+        });
       } catch (error) {
         // A key the server refused, or one that could not be renewed, never reached the tool.
         const out = signedOutBy(id, error);
@@ -1626,8 +1651,12 @@ export function mcpIntegration(
         // X refused the call because the person's credits ran out: nothing ran.
         if (service === "x" && SdkHttpError.isInstance(error) && error.status === 402)
           return credits.ranOut(id, server.name);
+        const why = error instanceof Error ? error.message : String(error);
+        if (refusedUnrun)
+          // i18n-exempt: words served to the crew, which stay English
+          throw new McpConnectError(`it refused the headers, so nothing ran: ${why}`);
         // The call left for the server: whether its tool acted is not known.
-        throw new IntegrationOutcomeUnknown(error instanceof Error ? error.message : String(error));
+        throw new IntegrationOutcomeUnknown(why);
       }
       // X passes its API's 402 on in the tool's own failed answer.
       return service === "x"
@@ -1693,7 +1722,6 @@ export function mcpIntegration(
   return binding;
 }
 
-/** What a yes for this tool binds, or undefined once the server no longer offers it. */
 function declaredAs(server: McpSavedServer, tool: string): string | undefined {
   const spec = actionsOf(server, serviceOf(server)).find((entry) => entry.mcpTool === tool);
   return spec && actionSignature(spec);
