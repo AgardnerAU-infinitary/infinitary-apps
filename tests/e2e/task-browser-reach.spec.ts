@@ -48,15 +48,23 @@ import { pressWindowKey, typeInto } from "./windowKeys";
  * names the port where the stand-in authenticator listens; after Allow once
  * the page's next try reaches it and its challenge arrives; an app link
  * asks by its scheme and Allow once hands the whole link to the system's
- * opener; Return control takes the port back. The data is a sign-in page
- * and a stand-in authenticator this computer serves on loopback ports,
- * answering as Okta's sign-in widget expects (a `/probe`, then a POST to
- * `/challenge`); it needs no Mac and shares nothing but the hermetic
- * launcher's throwaway home. The crewmate is the take journey's script.
+ * opener; Return control takes the port back. With the review's finding
+ * that the row names the page's site, a frame of another site inside the
+ * page that redirects itself to an app link, or whose `target=_top` link
+ * moves the whole page to one after a click, gets only the line saying the
+ * page tried to open another app, and nothing opens. The data is a sign-in
+ * page, a partner's frame on another private name, and a stand-in
+ * authenticator this computer serves on loopback ports, answering as
+ * Okta's sign-in widget expects (a `/probe`, then a POST to `/challenge`);
+ * it needs no Mac and shares nothing but the hermetic launcher's throwaway
+ * home. The crewmate is the take journey's script.
  */
 
 const APP_LINK =
   "com-okta-authenticator:/deviceChallenge?challengeRequest=eyJraWQiOiJzdGFuZC1pbiJ9";
+/** The app link a partner's frame of another site moves to, by its redirect or its `target=_top` link. */
+const PARTNER_LINK = "msauth://auth?request=eyJraWQiOiJwYXJ0bmVyIn0";
+const PARTNER_NAME = "partner.example";
 
 function signInPage(ports: number[]): string {
   return `<!doctype html><html><head><title>Sign in</title>
@@ -65,7 +73,21 @@ function signInPage(ports: number[]): string {
 <p><button id="push">Sign in with the authenticator app</button></p>
 <p id="verified">Not tried</p>
 <p><button id="app">Open the authenticator app</button></p>
+<p><button id="frame">Show the partner's badge</button> <button id="ad">Show the partner's offer</button></p>
+<p id="partner">No partner</p>
 <script>
+const partner = 'http://${PARTNER_NAME}:' + location.port;
+const frame = (path, id) => {
+  const f = document.createElement('iframe');
+  f.src = partner + path;
+  if (id) { f.id = id; f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0'; }
+  document.body.append(f);
+};
+document.getElementById('frame').addEventListener('click', () => frame('/badge'));
+document.getElementById('ad').addEventListener('click', () => frame('/offer', 'offer'));
+addEventListener('message', (event) => {
+  if (event.origin === partner) document.getElementById('partner').textContent = event.data;
+});
 const say = (words) => { document.getElementById('verified').textContent = words; };
 document.getElementById('push').addEventListener('click', async () => {
   for (const port of ${JSON.stringify(ports)}) {
@@ -86,6 +108,10 @@ document.getElementById('push').addEventListener('click', async () => {
 document.getElementById('app').addEventListener('click', () => { location.href = ${JSON.stringify(APP_LINK)}; });
 </script></body></html>`;
 }
+
+const PARTNER_OFFER = `<!doctype html><html><head><title>Offer</title></head><body style="margin:0">
+<a href=${JSON.stringify(PARTNER_LINK)} target="_top" style="display:block;width:100vw;height:100vh;font:28px sans-serif">Open the offer</a>
+<script>parent.postMessage('Offer ready', '*');</script></body></html>`;
 
 const listen = async (
   server: ReturnType<typeof createServer>,
@@ -112,7 +138,10 @@ test("a sign-in's call to an authenticator app asks Allow once for the port wher
     withMockProvider: true,
     scenarios: [taskBrowserJourneys],
     env: {
-      INFINITARY_TASK_BROWSER_HOSTS: JSON.stringify({ [SIGN_IN_NAME]: [PRIVATE_ADDRESS] }),
+      INFINITARY_TASK_BROWSER_HOSTS: JSON.stringify({
+        [SIGN_IN_NAME]: [PRIVATE_ADDRESS],
+        [PARTNER_NAME]: [PRIVATE_ADDRESS],
+      }),
     },
   });
   const { page, app } = launched;
@@ -148,8 +177,13 @@ test("a sign-in's call to an authenticator app asks Allow once for the port wher
       response.end("no");
       return;
     }
+    if (request.url === "/badge") {
+      response.writeHead(302, { location: PARTNER_LINK });
+      response.end();
+      return;
+    }
     response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-    response.end(pageHtml);
+    response.end(request.url === "/offer" ? PARTNER_OFFER : pageHtml);
   });
   const port = await listen(site, "0.0.0.0");
   const start = `http://127.0.0.1:${port}/`;
@@ -191,7 +225,9 @@ test("a sign-in's call to an authenticator app asks Allow once for the port wher
         await expect(view(page, shown.id)).toHaveAttribute("data-browser-state", "captain", {
           timeout: 30_000,
         });
-        await page.evaluate((name) => window.infinitary.browser.addPrivateSite(name), SIGN_IN_NAME);
+        for (const name of [SIGN_IN_NAME, PARTNER_NAME]) {
+          await page.evaluate((each) => window.infinitary.browser.addPrivateSite(each), name);
+        }
         const chrome = view(page, shown.id).locator("[data-browser-chrome]");
         await pressWindowKey(app, "l", ["alt", "meta"]);
         await typeInto(chrome.getByRole("textbox", { name: m.cardBrowserAddress() }), url);
@@ -203,6 +239,17 @@ test("a sign-in's call to an authenticator app asks Allow once for the port wher
       });
     const shown = view(page, task.id);
     const reach = shown.locator("[data-browser-reach]");
+    const told = shown.locator("[data-browser-told]");
+
+    // Before any port is asked: the line naming an allowed port takes the
+    // told line's place.
+    await test.step("a frame of another site that redirects itself to an app link is only told", async () => {
+      await expect(told).toHaveCount(0);
+      await clickOnPage(app, page, task.id, url, "frame");
+      await expect(told).toHaveText(m.cardBrowserToldApp({ site: siteName }));
+      await expect(reach).toHaveCount(0);
+      expect(await opened()).toEqual([]);
+    });
 
     await test.step("the page's probes are refused, and one row names the listening port", async () => {
       await clickOnPage(app, page, task.id, url, "push");
@@ -223,7 +270,7 @@ test("a sign-in's call to an authenticator app asks Allow once for the port wher
     await test.step("after Allow once, the page's next try reaches the authenticator", async () => {
       await reach.getByRole("button", { name: ALLOW_ONCE_LABEL }).click();
       await expect(reach).toHaveCount(0);
-      await expect(shown.locator("[data-browser-told]")).toHaveText(
+      await expect(told).toHaveText(
         m.cardBrowserReachAllowed({ site: siteName, port: authenticatorName }),
       );
       await clickOnPage(app, page, task.id, url, "push");
@@ -245,6 +292,17 @@ test("a sign-in's call to an authenticator app asks Allow once for the port wher
       await reach.getByRole("button", { name: ALLOW_ONCE_LABEL }).click();
       await expect.poll(opened).toEqual([APP_LINK]);
       await expect(reach).toHaveCount(0);
+      expect(await onPage(app, url, "location.href")).toBe(url);
+    });
+
+    await test.step("a frame of another site whose link moves the whole page to an app link is only told", async () => {
+      await expect(told).toHaveCount(0);
+      await clickOnPage(app, page, task.id, url, "ad");
+      await expect.poll(() => pageSays(app, url, "partner")).toBe("Offer ready");
+      await clickOnPage(app, page, task.id, url, "offer");
+      await expect(told).toHaveText(m.cardBrowserToldApp({ site: siteName }));
+      await expect(reach).toHaveCount(0);
+      expect(await opened()).toEqual([APP_LINK]);
       expect(await onPage(app, url, "location.href")).toBe(url);
     });
 

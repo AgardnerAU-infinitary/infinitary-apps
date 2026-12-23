@@ -337,11 +337,13 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
    * A document's answer, paused before Chrome follows it: a redirect to an
    * address only another app could open ends as aborted, which leaves the
    * page where it was, as the built-in engine's refused redirect does, and
-   * the core is asked so it hears of it, a frame's with the address that
-   * answered as the move's maker. Ended as blocked instead, it would
-   * leave Chrome's own error page. From the page's return from the blank
-   * page until new input reaches it, a page's answer gets the return's
-   * policy added; every other answer goes on as it came.
+   * the core is asked so it hears of it, with the address that answered as
+   * the move's maker, a page's own as a frame's: a frame of another site
+   * may send the whole page to an address that redirects there. Ended as
+   * blocked instead, it would leave Chrome's own error page. From the
+   * page's return from the blank page until new input reaches it, a page's
+   * answer gets the return's policy added; every other answer goes on as it
+   * came.
    */
   const answered = (
     params: Record<string, unknown>,
@@ -358,7 +360,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
         : undefined;
     const target = location === undefined ? undefined : resolved(location, requestUrl);
     if (target && opensAnotherApp(target)) {
-      open.allow({ url: target, topLevel: top, page: top ? url : requestUrl });
+      open.allow({ url: target, topLevel: top, page: requestUrl });
       void pipe
         // i18n-exempt: Chrome's protocol value, never shown
         .send("Fetch.failRequest", { requestId, errorReason: "Aborted" }, session)
@@ -413,22 +415,26 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
    * Chrome started a move to an address only another app could open, one
    * the page's guard could not cancel, such as a frame written in the page
    * itself. The core is asked so it hears of it, with the moving frame's
-   * own origin as its maker, or none for a frame not yet loaded. When an
-   * app on this computer claims the address, Chrome's question about it
-   * stops the page taking input until someone answers it in Chrome's own
-   * window; a reload keeps that question and a move to another document
-   * closes it, so the page goes to a blank page and back, and its documents
-   * load under the return's policy until new input reaches it. An ask the
-   * policy does not reach comes again each time the page comes back, so
-   * this too runs once until then, and never on a page that answers a sent
-   * form, which going back would send again.
+   * own origin as its maker, or none for a frame not yet loaded, and none
+   * for the page itself: the page's own moves reach the core through its
+   * guard and its answers, and the guard never hears a move of the whole
+   * page another origin's frame made, such as by its `target=_top` link
+   * (the HTML standard's navigate event fires only for a same-origin
+   * maker). When an app on this computer claims the address, Chrome's
+   * question about it stops the page taking input until someone answers it
+   * in Chrome's own window; a reload keeps that question and a move to
+   * another document closes it, so the page goes to a blank page and back,
+   * and its documents load under the return's policy until new input
+   * reaches it. An ask the policy does not reach comes again each time the
+   * page comes back, so this too runs once until then, and never on a page
+   * that answers a sent form, which going back would send again.
    */
   let recovers = true;
   const startedApp = (params: Record<string, unknown>, from: string): void => {
     const to = String(params.url ?? "");
     if (!opensAnotherApp(to)) return;
     const top = from === sessionId && params.frameId === targetId;
-    const page = requesterOf(params, from);
+    const page = top ? undefined : requesterOf(params, from);
     open.allow({ url: to, topLevel: top, ...(page ? { page } : {}) });
     if (!recovers || formAnswer || !input.claims(to)) return;
     recovers = false;

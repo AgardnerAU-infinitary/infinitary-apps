@@ -19,6 +19,8 @@ const PAGE = `https://${SITE}/signin/verify/okta/push`;
 const PORTS = [8769, 65111, 65112, 65121, 65122, 65131];
 const LISTENING = 65112;
 const APP_LINK = "com-okta-authenticator:/deviceChallenge?challengeRequest=eyJraWQiOiJzZWNyZXQifQ";
+/** The sign-in page's origin, which each engine's host names as the maker of the page's own move. */
+const OWN = `https://${SITE}`;
 
 /** A browser on the sign-in page, held by the captain, whose computer has a program on `LISTENING`. */
 async function held(options: { openApp?: (url: string) => Promise<void> } = {}) {
@@ -199,7 +201,7 @@ describe("a page's move to an app link while the captain holds it", () => {
         opened.push(url);
       },
     });
-    expect(page.opened.allow({ url: APP_LINK, topLevel: true })).toBe(false);
+    expect(page.opened.allow({ url: APP_LINK, topLevel: true, page: OWN })).toBe(false);
     expect(reachOf(browsers)).toEqual({
       id: 1,
       site: SITE,
@@ -217,7 +219,7 @@ describe("a page's move to an app link while the captain holds it", () => {
         throw new Error("no app claims it");
       },
     });
-    page.opened.allow({ url: APP_LINK, topLevel: true });
+    page.opened.allow({ url: APP_LINK, topLevel: true, page: OWN });
     expect(await browsers.answerAsk("t1", handle, 1, "allow")).toEqual({
       ok: false,
       text: "The computer could not open that app.",
@@ -227,14 +229,14 @@ describe("a page's move to an app link while the captain holds it", () => {
 
   it("is only told, as before, on a host that cannot open an app", async () => {
     const { browsers, page } = await held();
-    page.opened.allow({ url: APP_LINK, topLevel: true });
+    page.opened.allow({ url: APP_LINK, topLevel: true, page: OWN });
     expect(browsers.fact("t1")).not.toHaveProperty("reach");
     expect(browsers.fact("t1")).toMatchObject({ toldApp: { site: SITE } });
   });
 
   it("asks for a listening port the page calls again once an app link before it is answered", async () => {
     const { browsers, page, handle } = await held({ openApp: async () => undefined });
-    page.opened.allow({ url: APP_LINK, topLevel: true });
+    page.opened.allow({ url: APP_LINK, topLevel: true, page: OWN });
     probe(page, LISTENING);
     await flush();
     expect(reachOf(browsers)).toEqual({ id: 1, site: SITE, app: "com-okta-authenticator" });
@@ -251,7 +253,7 @@ describe("a page's move to an app link while the captain holds it", () => {
         opened.push(url);
       },
     });
-    page.opened.allow({ url: "msauth://auth?request=eyJraWQiOiJzZWNyZXQifQ", topLevel: true });
+    page.opened.allow({ url: "msauth://auth?request=eyJraWQiOiJzZWNyZXQifQ", topLevel: true, page: OWN });
     expect(reachOf(browsers)).toEqual({ id: 1, site: SITE, app: "msauth" });
     expect(await browsers.answerAsk("t1", handle, 1, "allow")).toEqual({ ok: true });
     expect(opened).toEqual(["msauth://auth?request=eyJraWQiOiJzZWNyZXQifQ"]);
@@ -270,7 +272,7 @@ describe("a page's move to an app link while the captain holds it", () => {
         opened.push(link);
       },
     });
-    page.opened.allow({ url, topLevel: true });
+    page.opened.allow({ url, topLevel: true, page: OWN });
     expect(reachOf(browsers)).toBeUndefined();
     expect(browsers.fact("t1")).toMatchObject({ toldApp: { site: SITE } });
     expect(opened).toEqual([]);
@@ -283,30 +285,67 @@ describe("a page's move to an app link while the captain holds it", () => {
         opened.push(link);
       },
     });
-    page.opened.allow({ url: "local+vscode://open?folder=/home", topLevel: true });
+    page.opened.allow({ url: "local+vscode://open?folder=/home", topLevel: true, page: OWN });
     expect(reachOf(browsers)).toBeUndefined();
     expect(browsers.fact("t1")).toMatchObject({ toldApp: { site: SITE } });
     expect(opened).toEqual([]);
   });
 
-  it("asks for a frame of the page's own site, as Okta's sign-in widget opens its link", async () => {
-    const { browsers, page } = await held({ openApp: async () => undefined });
-    page.opened.allow({ url: APP_LINK, topLevel: false, page: `https://${SITE}` });
-    expect(reachOf(browsers)).toEqual({ id: 1, site: SITE, app: "com-okta-authenticator" });
-  });
-
-  it.each([
-    ["a frame of another site", { page: "https://ads.example.net" }],
-    ["a frame whose maker the engine does not know", { frame: true }],
-  ])("only tells %s, which the row would name as the page", async (_who, from) => {
-    const { browsers, page } = await held({ openApp: async () => undefined });
-    page.opened.allow({
-      url: "ms-word:ofe|u|https://ads.example.net/a.docx",
-      topLevel: false,
-      ...from,
-    });
-    expect(reachOf(browsers)).toBeUndefined();
-    expect(browsers.fact("t1")).toMatchObject({ toldApp: { site: SITE } });
+  /**
+   * Rule, from the review's finding that the row names the page's site:
+   * while the captain holds the page, a move to an app link asks Allow once
+   * only when the document that made it (`page`, as each engine's host names
+   * it) is of the page's site and the computer can open the app, whether it
+   * moves a frame or the whole page; every other move is only told. A
+   * bounded check: every combination of the makers below, the page's or a
+   * frame's move, an app's link or a refused one, and a host that can open
+   * an app or cannot.
+   */
+  it("asks only for a move the page's own site made, for every maker, move, link and host", async () => {
+    const makers: [string, string | undefined, boolean][] = [
+      ["the page's origin, as its guard names it", OWN, true],
+      ["an address of the page's site that redirected", `${OWN}/sso/launch?app=verify`, true],
+      ["no maker the engine knows", undefined, false],
+      ["an empty maker", "", false],
+      ["an opaque origin", "null", false],
+      ["a blank document", "about:blank", false],
+      ["another site, as a frame's target=_top link names it", "https://ads.example.net", false],
+      ["an address of another site that redirected", "https://ads.example.net/launch", false],
+      ["a name under the page's site", `https://login.${SITE}`, false],
+      ["the page's host on another port", `https://${SITE}:8443`, false],
+    ];
+    const links: [string, string | undefined][] = [
+      [APP_LINK, "com-okta-authenticator"],
+      ["msauth://auth?request=eyJraWQiOiJzZWNyZXQifQ", "msauth"],
+      ["ms-msdt:/id PCWDiagnostic /skip force", undefined],
+      ["local+vscode://open?folder=/home", undefined],
+    ];
+    const moves = [
+      { topLevel: true },
+      { topLevel: false },
+      { topLevel: false, frame: true },
+    ];
+    const wrong: string[] = [];
+    for (const [who, maker, ofSite] of makers) {
+      for (const [url, app] of links) {
+        for (const move of moves) {
+          for (const canOpen of [true, false]) {
+            const { browsers, page } = await held(canOpen ? { openApp: async () => undefined } : {});
+            page.opened.allow({ url, ...move, ...(maker === undefined ? {} : { page: maker }) });
+            const asked = reachOf(browsers);
+            const expected = canOpen && app && ofSite ? { id: 1, site: SITE, app } : undefined;
+            const told = browsers.fact("t1");
+            if (
+              JSON.stringify(asked) !== JSON.stringify(expected) ||
+              !(told?.state === "open" && told.toldApp?.site === SITE)
+            ) {
+              wrong.push(`${who} ${JSON.stringify(move)} ${url} canOpen=${canOpen}: ${JSON.stringify(asked)}`);
+            }
+          }
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
   });
 
   it("only tells a new window's app link, whose opener the engine does not name", async () => {
@@ -320,7 +359,7 @@ describe("a page's move to an app link while the captain holds it", () => {
     const { browsers, page } = await held({ openApp: async () => undefined });
     probe(page, LISTENING);
     await flush();
-    page.opened.allow({ url: APP_LINK, topLevel: true });
+    page.opened.allow({ url: APP_LINK, topLevel: true, page: OWN });
     expect(reachOf(browsers)).toEqual({ id: 1, site: SITE, port: "127.0.0.1:65112" });
   });
 });

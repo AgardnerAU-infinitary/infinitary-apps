@@ -472,8 +472,9 @@ const REFUSED_APP_SCHEMES: ReadonlySet<string> = new Set([
  * (`canOpen`), also waits as `reach` for Allow once (docs/task-browser.md,
  * "A program on the browser's computer"), unless an earlier call of the
  * same site waits there. Only the page's own move asks, since the row names
- * the page's site: its top-level move, or one whose maker (`request.page`)
- * is of the page's site; a frame of another site's move, or one whose maker
+ * the page's site: one whose maker (`request.page`) is of the page's site,
+ * whether it moves a frame or the whole page. A move another site's
+ * document made, such as a frame's `target=_top` link, or one whose maker
  * the engine does not know, is only told. True when the line or the ask
  * changed.
  */
@@ -485,7 +486,7 @@ export function toldApp(browser: Browser, request: PageRequest, canOpen: boolean
   let changed = false;
   const app = url.slice(0, url.indexOf(":")).toLowerCase();
   const refused = app.length === 1 || app.startsWith("local+") || REFUSED_APP_SCHEMES.has(app);
-  const byPage = request.topLevel || (Boolean(request.page) && siteOf(request.page ?? "") === site);
+  const byPage = Boolean(request.page) && siteOf(request.page ?? "") === site;
   if (canOpen && !refused && byPage && !reachWaits(browser, site)) {
     browser.asks = (browser.asks ?? 0) + 1;
     browser.reach = { id: browser.asks, site, kind: "app", app, url };

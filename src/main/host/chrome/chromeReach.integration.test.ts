@@ -49,6 +49,17 @@ o.src = 'http://localhost:' + location.port + '/app-other';
 const f = document.createElement('iframe'); f.setAttribute('src', 'msauth://top-frame'); document.body.append(f);</script>`,
   "/app-other": `<!doctype html><title>Ad</title><iframe src="msauth://other-markup"></iframe><iframe src="/app-redirect"></iframe><script>
 setTimeout(() => { location.href = 'msauth://other-script'; }, 300);</script>`,
+  // A frame of another site filling the page, whose `target=_top` link moves
+  // the whole page. Its links use a scheme no app claims: Chrome then asks
+  // nothing that would take the page's input, whatever apps the computer has.
+  "/app-whole": `<!doctype html><title>Verify</title><style>body{margin:0}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style><p id="s">ad waiting</p><iframe id="o"></iframe><script>
+const ad = 'http://localhost:' + location.port;
+addEventListener('message', (event) => { if (event.origin === ad) s.textContent = 'ad ' + event.data; });
+o.src = ad + '/app-ad' + location.search;</script>`,
+  "/app-ad": `<!doctype html><title>Ad</title><style>body{margin:0}a{display:block;height:100vh}</style>
+<a id="a" target="_top">Open</a><script>
+a.href = location.search === '?redirect' ? '/app-redirect-top' : 'stand-in-authenticator://other-top';
+requestAnimationFrame(() => requestAnimationFrame(() => parent.postMessage('drawn', '*')));</script>`,
 };
 const WORKER = `const [port, path] = location.search.slice(1).split('&');
 fetch('http://127.0.0.1:' + port + '/' + path).catch(() => undefined);`;
@@ -61,8 +72,11 @@ const guards: ConnectionGuardHandle[] = [];
 beforeAll(async () => {
   const server = createServer((request, response) => {
     const path = (request.url ?? "/").split("?")[0] ?? "/";
-    if (path === "/app-redirect") {
-      response.writeHead(302, { location: "msauth://other-redirect" });
+    if (path === "/app-redirect" || path === "/app-redirect-top") {
+      response.writeHead(302, {
+        location:
+          path === "/app-redirect" ? "msauth://other-redirect" : "stand-in-authenticator://other-top-redirect",
+      });
       response.end();
       return;
     }
@@ -272,6 +286,38 @@ describe.skipIf(!chrome)("a program on this computer in Google Chrome", () => {
       `msauth://other-redirect false ${other}/app-redirect`,
       `msauth://other-script false ${other}`,
       `msauth://top-frame false ${top}`,
+    ]);
+    page.close();
+  });
+
+  /**
+   * Intent: the review's finding that a frame of another site could move
+   * the whole page to an app link after a click, with the row naming the
+   * page's site: Chrome's host never names the page as that move's maker,
+   * whether the frame's `target=_top` link goes to the link or to an
+   * address of its own site that redirects there.
+   */
+  it("never names the page as the maker of a frame of another site's move of the whole page", async () => {
+    const other = `http://localhost:${site.port}`;
+    const moves = new Set<string>();
+    const { open } = await opening((request) => {
+      if (!opensAnotherApp(request.url)) return true;
+      moves.add(`${request.url} ${request.topLevel} ${request.page ?? "no page"}`);
+      return false;
+    });
+    const page = await engine().open(open);
+    for (const link of ["?direct", "?redirect"]) {
+      await page.load(`http://${PUBLIC_NAME}:${site.port}/app-whole${link}`);
+      // Chrome hit-tests a frame of another site only once that frame has
+      // drawn: a click before that reaches the page around it.
+      await until(() => textOf(page, "ad drawn"));
+      const before = moves.size;
+      await page.click({ x: 200, y: 200 });
+      await until(() => moves.size > before || undefined);
+    }
+    expect([...moves].sort()).toEqual([
+      "stand-in-authenticator://other-top true no page",
+      `stand-in-authenticator://other-top-redirect true ${other}/app-redirect-top`,
     ]);
     page.close();
   });

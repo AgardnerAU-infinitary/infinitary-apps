@@ -176,7 +176,10 @@ const defaultTimer = (ms: number, fn: () => void): (() => void) => {
  * port, a page's own move reached it, or the captain let a page call it with
  * Allow once: the guard asks this for any page's socket, since it never
  * knows which page asked, so the engine's own request check is what keeps
- * an allowed port to the page's origin.
+ * an allowed port to the page's origin, except for Chrome's websockets,
+ * which its pausing never sees: any page of that browser may open one to
+ * an allowed port (docs/task-browser.md, "A program on the browser's
+ * computer").
  */
 function reachesOrigin(browser: Browser, host: string, port: number): boolean {
   // A name the address parser refuses is no origin anyone opened.

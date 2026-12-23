@@ -34,6 +34,7 @@ import {
   net,
   type Session,
   type WebContents,
+  webFrameMain,
 } from "electron";
 import { deferCoreDisposal } from "../lifecycle";
 import {
@@ -650,13 +651,55 @@ async function drivePage(
   // (`onBeforeRequest`), so the page shows the browser's own refusal at that
   // address, as Google Chrome's does, and never stays put as if nothing was
   // asked (docs/task-browser.md, "A page on a refused address"); any other
-  // scheme never reaches the network, so it is refused here.
-  const refuse = (event: { preventDefault: () => void }, url: string, topLevel: boolean): void => {
+  // scheme never reaches the network, so it is refused here, with the
+  // move's maker when this engine names it, which decides whether an app
+  // link's move asks Allow once (docs/task-browser.md, "A program on the
+  // browser's computer").
+  const refuse = (
+    event: { preventDefault: () => void },
+    url: string,
+    topLevel: boolean,
+    page?: string,
+  ): void => {
     if (WEB_NAVIGATION.test(url)) return;
-    if (!open.allow({ url, topLevel, frame: !topLevel })) event.preventDefault();
+    if (!open.allow({ url, topLevel, frame: !topLevel, ...(page ? { page } : {}) })) {
+      event.preventDefault();
+    }
   };
-  contents.on("will-navigate", (event) => refuse(event, event.url, true));
-  contents.on("will-redirect", (event) => refuse(event, event.url, true));
+  // The address each frame's unfinished load is at, by its frame tree node,
+  // which Electron never gives another frame: a redirect's maker is the
+  // address whose answer made it, since Electron's redirect event names only
+  // where it goes. A frame's commit ends its load, and the page's ends the
+  // old document's frames, so a load that failed is kept no longer.
+  const loading = new Map<number, string>();
+  contents.on("did-start-navigation", (event) => {
+    if (!event.isSameDocument && event.frame) loading.set(event.frame.frameTreeNodeId, event.url);
+  });
+  contents.on("did-frame-navigate", (_event, _url, _code, _status, isMainFrame, process, routing) => {
+    if (isMainFrame) loading.clear();
+    else loading.delete(webFrameMain.fromId(process, routing)?.frameTreeNodeId ?? -1);
+  });
+  // The frame that started a move of the whole page names its maker: the
+  // page's guard never hears one another origin's frame made, such as by
+  // its `target=_top` link, since the navigate event fires only for a
+  // same-origin maker.
+  contents.on("will-navigate", (event) => {
+    let maker = "";
+    try {
+      maker = event.initiator?.origin ?? "";
+    } catch {
+      // Electron throws on reading a frame whose document already went: it names no maker.
+    }
+    refuse(event, event.url, true, originOf(maker));
+  });
+  // Electron emits a redirect for every frame, so a frame's own redirect is
+  // a frame's move, never the page's.
+  contents.on("will-redirect", (event) => {
+    const node = event.frame?.frameTreeNodeId;
+    const from = node === undefined ? undefined : loading.get(node);
+    if (node !== undefined) loading.set(node, event.url);
+    refuse(event, event.url, event.isMainFrame, from);
+  });
   // The page's own move fires both events; it is asked once, as `will-navigate`,
   // so the policy hears one page (docs/audit-stream.md).
   contents.on("will-frame-navigate", (event) => {
