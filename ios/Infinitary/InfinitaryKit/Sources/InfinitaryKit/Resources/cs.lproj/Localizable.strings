@@ -728,6 +728,10 @@
 "cardBrowserPageYours" = "Stránka na adrese %1$@, kterou ovládáte vy";
 "cardBrowserPageYoursOff" = "Stránka na adrese %2$@, kterou ovládáte vy · %1$@";
 "cardBrowserQuitLead" = "Tento prohlížeč se zastavil při ukončení aplikace Infinitary.";
+"cardBrowserReachAllowed" = "Web %2$@ se může připojovat k %1$@, dokud nevrátíte ovládání. Začněte přihlášení na stránce znovu.";
+"cardBrowserReachApp" = "Web %2$@ chce otevřít jinou aplikaci pomocí odkazu %1$@:. Pokud to povolíte, aplikace se otevře na počítači s prohlížečem a může vás tam požádat o potvrzení.";
+"cardBrowserReachAppFailed" = "Počítač tuto aplikaci nemohl otevřít.";
+"cardBrowserReachPort" = "Web %2$@ se chce připojit k programu na počítači s prohlížečem na adrese %1$@, například k aplikaci pro přihlášení.";
 "cardBrowserRecord" = "Záznam úkolu";
 "cardBrowserReload" = "Načíst znovu";
 "cardBrowserReport" = "Nahlásit problém";
