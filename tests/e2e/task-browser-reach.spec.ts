@@ -48,7 +48,8 @@ import { pressWindowKey, typeInto } from "./windowKeys";
  * names the port where the stand-in authenticator listens; after Allow once
  * the page's next try reaches it and its challenge arrives; an app link
  * asks by its scheme and Allow once hands the whole link to the system's
- * opener; Return control takes the port back. With the review's finding
+ * opener, as it does for one an address of the page's own site redirects
+ * to; Return control takes the port back. With the review's finding
  * that the row names the page's site, a frame of another site inside the
  * page that redirects itself to an app link, or whose `target=_top` link
  * moves the whole page to one after a click, gets only the line saying the
@@ -62,6 +63,9 @@ import { pressWindowKey, typeInto } from "./windowKeys";
 
 const APP_LINK =
   "com-okta-authenticator:/deviceChallenge?challengeRequest=eyJraWQiOiJzdGFuZC1pbiJ9";
+/** The app link the sign-in page's own `/launch` address answers with a redirect to. */
+const LAUNCH_LINK =
+  "com-okta-authenticator:/deviceChallenge?challengeRequest=eyJraWQiOiJsYXVuY2gifQ";
 /** The app link a partner's frame of another site moves to, by its redirect or its `target=_top` link. */
 const PARTNER_LINK = "msauth://auth?request=eyJraWQiOiJwYXJ0bmVyIn0";
 const PARTNER_NAME = "partner.example";
@@ -73,7 +77,7 @@ function signInPage(ports: number[]): string {
 <h1>Verify it's you</h1>
 <p><button id="push">Sign in with the authenticator app</button></p>
 <p id="verified">Not tried</p>
-<p><button id="app">Open the authenticator app</button></p>
+<p><button id="app">Open the authenticator app</button> <button id="launch">Open it through the sign-in's own address</button></p>
 <p><button id="frame">Show the partner's badge</button> <button id="ad">Show the partner's offer</button></p>
 <p id="partner">No partner</p>
 <script>
@@ -107,6 +111,7 @@ document.getElementById('push').addEventListener('click', async () => {
   say('No authenticator answered');
 });
 document.getElementById('app').addEventListener('click', () => { location.href = ${JSON.stringify(APP_LINK)}; });
+document.getElementById('launch').addEventListener('click', () => { location.href = '/launch'; });
 </script></body></html>`;
 }
 
@@ -178,8 +183,8 @@ test("a sign-in's call to an authenticator app asks Allow once for the port wher
       response.end("no");
       return;
     }
-    if (request.url === "/badge") {
-      response.writeHead(302, { location: PARTNER_LINK });
+    if (request.url === "/badge" || request.url === "/launch") {
+      response.writeHead(302, { location: request.url === "/badge" ? PARTNER_LINK : LAUNCH_LINK });
       response.end();
       return;
     }
@@ -296,6 +301,18 @@ test("a sign-in's call to an authenticator app asks Allow once for the port wher
       expect(await onPage(app, url, "location.href")).toBe(url);
     });
 
+    await test.step("an address of the page's own site that redirects to an app link asks the same way", async () => {
+      await clickOnPage(app, page, task.id, url, "launch");
+      await expect(reach).toHaveAttribute("data-browser-reach", "app");
+      await expect(reach).toHaveAccessibleName(
+        m.cardBrowserReachApp({ site: siteName, app: "com-okta-authenticator" }),
+      );
+      await reach.getByRole("button", { name: ALLOW_ONCE_LABEL }).click();
+      await expect.poll(opened).toEqual([APP_LINK, LAUNCH_LINK]);
+      await expect(reach).toHaveCount(0);
+      expect(await onPage(app, url, "location.href")).toBe(url);
+    });
+
     await test.step("a frame of another site whose link moves the whole page to an app link is only told", async () => {
       await expect(told).toHaveCount(0);
       await clickOnPage(app, page, task.id, url, "ad");
@@ -303,7 +320,7 @@ test("a sign-in's call to an authenticator app asks Allow once for the port wher
       await clickOnPage(app, page, task.id, url, "offer");
       await expect(told).toHaveText(m.cardBrowserToldApp({ site: siteName }));
       await expect(reach).toHaveCount(0);
-      expect(await opened()).toEqual([APP_LINK]);
+      expect(await opened()).toEqual([APP_LINK, LAUNCH_LINK]);
       expect(await onPage(app, url, "location.href")).toBe(url);
     });
 
