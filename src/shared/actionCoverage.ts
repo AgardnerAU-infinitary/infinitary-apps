@@ -115,6 +115,11 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     // i18n-exempt: an inventory reason the channel parity test reads, never shown
     "Stops reporting and forgets the connection's kept headers on the captain's click in Settings",
   ],
+  "inf:devices:set-scheduler": [
+    "consent",
+    // i18n-exempt: an inventory reason the channel parity test reads, never shown
+    "Turns a computer's System resource scheduler on the captain's click in Settings -> Devices; turning it off while runs wait starts them only on the captain's answer to the question there",
+  ],
   "inf:devices:tailscale:logout": [
     "consent",
     // i18n-exempt: an inventory reason the channel parity test reads, never shown
@@ -643,6 +648,10 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
     usageWrappedOpened: [
       "window",
       "The day Wrapped last opened, which the window writes when the person opens it; it only quiets the top bar's December door",
+    ],
+    privateDetailsShown: [
+      "consent",
+      "Whether the window draws emails, network addresses and keys in the open is the captain's own privacy choice, switched in Settings -> General, by command search or its key; the first mate never shows them",
     ],
   },
   "inf:settings:layout:set": {

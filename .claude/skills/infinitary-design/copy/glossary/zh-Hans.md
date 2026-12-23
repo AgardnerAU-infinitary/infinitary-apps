@@ -36,6 +36,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | audit log / audit event (sent to an organization's collector) | 审计日志 / 审计事件 | What the crew did outside a person's projects, as the administrator guide names it. |
 | Automatic review | 自动审查 | a Crew actions mode |
 | Automation / an automation | 自动化 | The Settings section and one scheduled prompt alike, counted with 项. |
+| AWS profile (what an Amazon Bedrock sign-in uses) | AWS 配置文件 | As AWS's Simplified Chinese docs name it. |
 | backlog | 待办列表 | |
 | batch (your approved changes, combined) | 这批改动 | 批量 stays the adjective in 批量检查 and 批量拉取请求. |
 | batched pull request | 批量拉取请求 | |
@@ -54,6 +55,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | certificate | 证书 | Only where the person chooses an organization's CA certificate. |
 | Chat (card button) | 聊天 | Pages name it as the button shows. |
 | check (of a finding) | 核实 | Kept apart from 检查, which is a pull request's checks. |
+| CI's queue (where a check run waits) | CI 队列 | As the app says it: “在 CI 队列中等待”. |
 | clipboard | 剪贴板 | Where Copy value puts a secret's value. |
 | clone | 克隆 | Never 复制. |
 | code host (where a project's repositories live, such as GitHub) | 代码托管平台 | Matches 项目的托管平台. |
@@ -119,7 +121,9 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | harness (what the first mate and crew run in) | 运行环境 | Infinitary itself, as against the programs it runs models through. |
 | header (an extra request header) | 请求头 | Short form of 请求标头, as Chinese developer docs say it. |
 | heartbeat (the metric a computer sends its collector) | 心跳 | The same word as the Heartbeat runbook. |
+| heavy run (a build, a test suite or another heavy command a crewmate declares) | 繁重运行 | As in 繁重运行的排队, the heavy-run line. |
 | held (a batch that stopped) | 暂缓 | The same word as a merge a rule holds (暂缓了它); 暂停 stays for what a person pauses. |
+| held button (a card button held for the captain's click) | 等待你点击的按钮 | A live voice confirms it by voice or leaves it to the click. |
 | hold (on a task) | 暂缓 | 暂缓结束 for a hold ending. |
 | holds an override passes (named on a task's Activity) | asking first: 先询问; the open decisions: 未决的决定; the waits: 对其他工作的等待; the open parts: 未完成的部分; the checks: 检查; the delivery proof: 交付证明; the saved story: 已保存的改动说明; the heavy-run line: 繁重运行的排队; the cost limit: 费用上限; a retired hold: 已停用的项目 | Joined as one list in the reader's language on the line. |
 | hook (Claude Code's, run before or after a call) | 钩子 | As Claude Code's Simplified Chinese docs name it; the setting is “钩子”. |
@@ -223,6 +227,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | rigor levels: Quick, Default, Careful | 快速、默认、谨慎 | A record cell reads 快速把关, and a settings line reads 把关：谨慎. |
 | rule set (the host's own) | 规则集 | GitHub's Chinese docs. |
 | Runbooks | 操作手册 | |
+| runner (a CI's machine that runs checks) | 运行器 | GitHub's Simplified Chinese docs. |
 | Runs on | 运行于 | |
 | Save secret / Don't save (an ask for a secret) | 保存机密 / 不保存 | The ask card's buttons; never the word for keep. |
 | saved reset (a provider's, refills the allowance) | 已保存的重置 | ChatGPT's saved resets for Codex, counted with 次; Infinitary uses one only when the person chooses Use a saved reset, through Codex. |
@@ -243,6 +248,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | stop | 停止 | |
 | story (a change's) | 改动说明 | |
 | subscription | 订阅 | |
+| System resource scheduler (a computer's switch; heavy runs wait their turn) | 系统资源调度器 | The per-computer switch under 工作时; 调度器 is the usual word for a scheduler. |
 | tablet | 平板电脑 | An iPad or an Android tablet. |
 | tag (a name a project gives one commit, such as v1.2.0) | 标签 | Git's word in GitHub's Simplified Chinese; the sentence names a pattern or the work it holds, which keeps it apart from a task's tag. |
 | tag (a project's name for a kind of task) | 标签 | The app's own word in Settings → Projects and in Tasks, and GitHub's Simplified Chinese word for a label; counted with 个. A tab is written 标签页 to keep the two apart. |
@@ -274,6 +280,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | version | 版本 | Used instead of SHA, hash or head. |
 | vote (on a shared card's options) | 投票、票 | A count takes 票: “{count} 票”. |
 | waiting on others (sub-line under Working) | 等待他人 | |
+| watch (on a crewmate's change while its checks run) | 关注 | “结束关注”. |
 | web search (Settings > Intelligence list) | 网页搜索 | Exa Free keeps its own name. |
 | where the project lives | 项目托管处 | Used instead of remote, origin or upstream. |
 | workflow run (GitHub Actions) | 工作流运行 | 「工作流运行失败」; the workflow itself is 工作流. |

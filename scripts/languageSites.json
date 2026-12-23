@@ -784,6 +784,7 @@
           "ar-XB home/crewmate-tab-files",
           "ar-XB home/crewmate-tab-long",
           "ar-XB home/crewmate-tab-pending-send",
+          "ar-XB home/crewmate-tab-scroll-up",
           "ar-XB home/crewmate-tab-streaming",
           "pl home/character-supernova",
           "pl home/character-warp",
@@ -794,6 +795,7 @@
           "pl home/crewmate-tab-files",
           "pl home/crewmate-tab-long",
           "pl home/crewmate-tab-pending-send",
+          "pl home/crewmate-tab-scroll-up",
           "pl home/crewmate-tab-streaming"
         ],
         "issues": [
@@ -1151,7 +1153,6 @@
           "data-crew-scene vertical overflow",
           "data-gate-title vertical overflow",
           "fm-connect-chip-note text: install Claude Code first",
-          "span text: Activity",
           "span text: Amazon Bedrock",
           "span text: Antigravity",
           "span text: Claude",
@@ -1756,7 +1757,6 @@
           "data-gate-title vertical overflow",
           "fm-gate-choice-line horizontal overflow",
           "fm-gate-inner horizontal overflow",
-          "span text: Activity",
           "span vertical overflow"
         ]
       },
@@ -1860,6 +1860,7 @@
           "en-XA home/crewmate-tab-files",
           "en-XA home/crewmate-tab-long",
           "en-XA home/crewmate-tab-pending-send",
+          "en-XA home/crewmate-tab-scroll-up",
           "en-XA home/crewmate-tab-streaming"
         ],
         "issues": [
@@ -1873,7 +1874,6 @@
           "data-gate-title vertical overflow",
           "fm-gate-choice-line horizontal overflow",
           "fm-gate-inner horizontal overflow",
-          "span text: Activity",
           "span vertical overflow"
         ]
       },
@@ -1894,7 +1894,6 @@
           "fm-gate-choice-line horizontal overflow",
           "fm-gate-inner horizontal overflow",
           "span horizontal overflow",
-          "span text: Activity",
           "span text: This computer",
           "span vertical overflow"
         ]
@@ -1915,7 +1914,6 @@
           "data-gate-title vertical overflow",
           "fm-gate-choice-line horizontal overflow",
           "fm-gate-inner horizontal overflow",
-          "span text: Activity",
           "span vertical overflow"
         ]
       },
@@ -1942,7 +1940,6 @@
           "fm-gate-inner horizontal overflow",
           "span horizontal overflow",
           "span horizontal overflow",
-          "span text: Activity",
           "span text: This computer",
           "span vertical overflow"
         ]
@@ -1970,7 +1967,6 @@
           "data-round vertical overflow",
           "fm-gate-choice-line horizontal overflow",
           "fm-gate-inner horizontal overflow",
-          "span text: Activity",
           "span vertical overflow"
         ]
       },
@@ -1999,7 +1995,6 @@
           "data-round vertical overflow",
           "fm-gate-choice-line horizontal overflow",
           "fm-gate-inner horizontal overflow",
-          "span text: Activity",
           "span vertical overflow"
         ]
       },
@@ -2075,7 +2070,6 @@
           "data-pf-count vertical overflow",
           "fm-gate-choice-line horizontal overflow",
           "fm-gate-inner horizontal overflow",
-          "span text: Activity",
           "span vertical overflow"
         ]
       },
@@ -2107,7 +2101,6 @@
           "data-round vertical overflow",
           "fm-gate-choice-line horizontal overflow",
           "fm-gate-inner horizontal overflow",
-          "span text: Activity",
           "span vertical overflow"
         ]
       },
@@ -2281,7 +2274,6 @@
           "data-gate-title vertical overflow",
           "fm-gate-choice-line horizontal overflow",
           "fm-gate-inner horizontal overflow",
-          "span text: Activity",
           "span text: Create your own panel",
           "span text: Tell your first mate what this should show",
           "span vertical overflow",
@@ -2420,6 +2412,7 @@
           "en-XA home/crewmate-tab-files",
           "en-XA home/crewmate-tab-long",
           "en-XA home/crewmate-tab-pending-send",
+          "en-XA home/crewmate-tab-scroll-up",
           "en-XA home/crewmate-tab-streaming",
           "en-XA home/first-launch",
           "en-XA home/language-record",
@@ -2837,38 +2830,7 @@
           "data-grouped-pill text: Tmux",
           "data-grouped-pill text: VS Code",
           "data-grouped-pill text: Vim",
-          "kbd text: F6",
-          "kbd text: PageDown",
-          "kbd text: PageUp",
-          "kbd text: ⇧F6",
-          "kbd text: ⇧⌘A",
-          "kbd text: ⇧⌘C",
-          "kbd text: ⇧⌘F",
-          "kbd text: ⇧⌘G",
-          "kbd text: ⇧⌘J",
-          "kbd text: ⇧⌘L",
-          "kbd text: ⇧⌘M",
-          "kbd text: ⇧⌘P",
-          "kbd text: ⇧⌘S",
-          "kbd text: ⇧⌘U",
-          "kbd text: ⌃K",
-          "kbd text: ⌃P",
-          "kbd text: ⌃U",
-          "kbd text: ⌃W",
-          "kbd text: ⌃Y",
-          "kbd text: ⌃⇧O",
-          "kbd text: ⌘B",
-          "kbd text: ⌘F",
-          "kbd text: ⌘G",
-          "kbd text: ⌘I",
-          "kbd text: ⌘J",
-          "kbd text: ⌘K",
-          "kbd text: ⌘L",
-          "kbd text: ⌘S",
-          "kbd text: ⌥⇧⌘M",
-          "kbd text: ⌥⌘C",
-          "kbd text: ⌥⌘L",
-          "kbd text: ⌥⌘P"
+          "kbd text: ⌃⇧O"
         ]
       }
     ],
@@ -2901,11 +2863,7 @@
           "span horizontal overflow",
           "span horizontal overflow",
           "span horizontal overflow",
-          "span horizontal overflow",
-          "span text: Activity",
-          "span text: Automation",
-          "span text: Knowledge",
-          "span text: Tasks"
+          "span horizontal overflow"
         ]
       }
     ],

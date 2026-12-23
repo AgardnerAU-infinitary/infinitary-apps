@@ -40,6 +40,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | audit log, audit event (sent to an organization's collector) | dziennik audytu, zdarzenie audytu | What the crew did outside the person's projects, sent through Claude Code's managed settings. |
 | Automatic review | Automatyczna recenzja | a Crew actions mode |
 | Automation | Automatyzacja | The Settings section; one of them is "automatyzacja", feminine. |
+| AWS profile (what an Amazon Bedrock sign-in uses) | profil AWS | |
 | background job (a panel's) | proces w tle | |
 | backlog | backlog | Masculine, declined: "w backlogu", "do backlogu". |
 | batch (your approved changes, combined) | pakiet | Masculine, "pakiet zmian" where the sentence needs it. |
@@ -63,6 +64,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | card | karta | Feminine; "karty", "kart". |
 | certificate | certyfikat | "Certyfikat urzędu certyfikacji" for an organization certificate. |
 | Chat (card button) | Czat | Pages name it as the button shows. |
+| CI's queue (where a check run waits) | kolejka swojego CI | As the app says it: „czeka w kolejce swojego CI”; CI stays as written. |
 | claim (recorded claim) | twierdzenie | "Zapisane twierdzenie" |
 | clipboard | schowek | Where Copy value puts a secret's value. |
 | clone | sklonować | "Sklonowano", never "skopiowano". |
@@ -131,7 +133,9 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | harness (the program the crew runs in, which enforces its rules) | środowisko uruchomieniowe | "Infinitary to własne środowisko uruchomieniowe". |
 | header (a request header) | nagłówek | In the custom API form, the usage reporting form and Settings → General's organization rows for the crew's browser. |
 | heartbeat (a computer's regular report to the collector) | puls | As Azure Monitor's Polish names it. |
+| heavy run (a build, a test suite or another heavy command a crewmate declares) | ciężkie uruchomienie | As in „kolejka ciężkich uruchomień”, the heavy-run line. |
 | held (a batch that stopped) | wstrzymany | "Pakiet wstrzymany", "Wstrzymany od {since}"; "pauza" stays for what a person pauses. |
+| held button (a card button held for the captain's click) | przycisk czekający na twoje kliknięcie | A live voice confirms it by voice or leaves it to the click. |
 | hold (on a task) | blokować, blokada | "gdy tylko nic nie będzie go blokować". |
 | holds an override passes (named on a task's Activity) | asking first: pytanie na początku; the open decisions: otwarte decyzje; the waits: oczekiwanie na inną pracę; the open parts: otwarte części; the checks: kontrole; the delivery proof: potwierdzenie dostarczenia; the saved story: zapisany opis zmiany; the heavy-run line: kolejka ciężkich uruchomień; the cost limit: limit kosztów; a retired hold: blokada, której już nie ma | Joined as one list in the reader's language on the line. |
 | hook (Claude Code's, run before or after a call) | hook | Masculine, plural "hooki", the word Polish developers use; the setting is „Hooki”. |
@@ -242,6 +246,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | rule set (the host's own) | zestaw reguł | Plural "zestawy reguł"; kept apart from "reguły gałęzi", a branch's rules. |
 | run (of an automation) | uruchomienie | "Następne uruchomienie", "Ostatnie uruchomienie", "Trwa". |
 | Runbooks | Procedury | A plain word for a settings section a non-developer reads. |
+| runner (a CI's machine that runs checks) | runner | Masculine, plural "runnery", as Polish developers say it. |
 | Runs on | Działa na | |
 | sandbox | piaskownica | Claude Code's and Codex's own; the key `sandbox` stays as written. |
 | Save secret / Don't save (an ask for a secret) | Zapisz sekret / Nie zapisuj | The ask card's buttons; never the word for keep. |
@@ -263,6 +268,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | stop (a batch) | przerwać | "Przerwij pakiet", "przerwany przez ciebie"; kept apart from "wstrzymany", a held batch; a task is still "zatrzymać". |
 | story (a change's) | opis zmiany | What a change says about itself; "historia" would read as a log of the past. |
 | subscription | subskrypcja | |
+| System resource scheduler (a computer's switch; heavy runs wait their turn) | Planista zasobów systemowych | The per-computer switch under „Gdy pracuje”; a name, so it keeps its capital mid-sentence and declines ("Planistę", "Planisty"). |
 | tab (a task's or a panel's) | zakładka | Never "karta", which is a card. |
 | tablet | tablet | Masculine ("tablety"); an iPad or an Android tablet. |
 | tag (a name a project gives one commit, such as v1.2.0) | tag | Git's own word, as Polish developer tools say it; "tag osiągnięty" for work a tag holds. |
@@ -294,6 +300,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | vote (on a shared card's options) | głos, głosowanie | "głosy", "głosów"; to vote is "zagłosować". |
 | waiting on others (sub-line under Working) | czeka na innych | |
 | Waiting on you (board lane) | Czeka na ciebie | |
+| watch (on a crewmate's change while its checks run) | obserwowanie, obserwować | "Obserwowanie kończy się". |
 | web search (Settings > Intelligence list) | wyszukiwanie w sieci | Exa Free keeps its own name. |
 | Website sign-ins | Logowania na stronach | |
 | where the project lives | gdzie znajduje się projekt | "tam, gdzie znajduje się projekt". |

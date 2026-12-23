@@ -1761,6 +1761,12 @@ export const MIGRATIONS: readonly Migration[] = [
   // older version reads past it. Dropping the column reverses it.
   (db) => addColumn(db, "repos", "forge_account", "TEXT"),
   MERGE_RECEIPTS,
+  // The read a watch's rule was turned on for in Settings (docs/automation.md,
+  // "Watches"), as a hash of its filter: null on every existing rule, so a
+  // watch the first mate saved looks only while its read goes without asking.
+  // `ScheduleStore` is the only writer; no published view reads it. Dropping
+  // the column reverses it.
+  (db) => addColumn(db, "schedules", "event_read_yes", "TEXT"),
   // The reasoning level each recorded request ran at (docs/usage.md, "What
   // the ledger records"). Null on every existing row, which reports no
   // level. `UsageStore` is the only writer; no published view reads it.

@@ -492,6 +492,8 @@ batchesPanelColumnWhy
 batchesPanelCombining		
 batchesPanelCountFailed	count	
 batchesPanelCountPassed	count	
+batchesPanelCountQueued	count	
+batchesPanelCountQueuedFor	duration	
 batchesPanelCountRunning	count	
 batchesPanelEmpty		
 batchesPanelEndedTook	time,took	
@@ -1487,6 +1489,8 @@ commandPanelNowGroup
 commandPanelNowGroupWords		
 commandPanelNowTagFilter		
 commandPanelNowTagFilterWords		
+commandPrivateToggle		
+commandPrivateToggleWords		
 commandProjectFocusClear		
 commandProjectFocusClearWords		
 commandProjectFocusOpen		
@@ -2192,6 +2196,8 @@ feedComputerJoinedWorkOnlyPrivate	computer,name
 feedComputerLeft	name	
 feedComputerOtherFirstMate	here,name,projects	
 feedComputerOutOfReach	here,name,projects	
+feedComputerSchedulerOff	name,where	
+feedComputerSchedulerOn	name,where	
 feedComputerSignedIn	provider,who	
 feedComputerWorkOff	name,where	
 feedComputerWorkOn	name,where	
@@ -3387,6 +3393,11 @@ panelSettingsSecrets
 panelSettingsUsage		
 panelStillWorking		
 panelStoppedLine		
+panelTitleActivity		
+panelTitleAutomation		
+panelTitleBatches		
+panelTitleKnowledge		
+panelTitleTasks		
 panelUnresponsiveLine		
 pastEndingAnOption		
 pastEndingAuthorWithdrawal		
@@ -4328,6 +4339,15 @@ policyHelper
 policySourceParent		
 policySourceProject		
 policySourceTask		
+privateDetailsFocusAddress	key	
+privateDetailsFocusEmail	key	
+privateDetailsFocusKey	key	
+privateDetailsPointAddress		
+privateDetailsPointEmail		
+privateDetailsPointKey		
+privateDetailsStandInAddress	number	
+privateDetailsStandInEmail	number	
+privateDetailsStandInKey	number	
 projectFilesAfter		
 projectFilesApply		
 projectFilesApplyFailed		
@@ -5175,6 +5195,7 @@ settingsAutomationDiscard
 settingsAutomationDraftNote		
 settingsAutomationEmpty		
 settingsAutomationEnable		
+settingsAutomationEventAnswerChanged		
 settingsAutomationEventIn	event,integration	
 settingsAutomationEventNotConnected		
 settingsAutomationEventReleasePublished		
@@ -5198,6 +5219,12 @@ settingsAutomationFilterSlackMentionChannel
 settingsAutomationFilterSlackThread		
 settingsAutomationFilterTaggedTag		
 settingsAutomationFilterTaggedTasks		
+settingsAutomationFilterWatchBurst		
+settingsAutomationFilterWatchFields		
+settingsAutomationFilterWatchInput		
+settingsAutomationFilterWatchPath		
+settingsAutomationFilterWatchRead		
+settingsAutomationFilterWatchTell		
 settingsAutomationFilterXFrom		
 settingsAutomationFirstMateGets		
 settingsAutomationFri		
@@ -5326,6 +5353,13 @@ settingsAutomationUpdateHomeForTimes
 settingsAutomationUseOnNote		
 settingsAutomationUseOnWhen		
 settingsAutomationVersion	version	
+settingsAutomationWatchBurstEvery		
+settingsAutomationWatchBurstWait		
+settingsAutomationWatchPreviewEmpty		
+settingsAutomationWatchPreviewLines	shown,total	
+settingsAutomationWatchReadOnce		
+settingsAutomationWatchTellAny		
+settingsAutomationWatchTellNew		
 settingsAutomationWed		
 settingsAutomationWednesday		
 settingsAutomationWhatHappens		
@@ -5807,6 +5841,13 @@ settingsDevicesRunningAs	user
 settingsDevicesRuns	projects	
 settingsDevicesRunsNoProject		
 settingsDevicesRunsWhileLoggedIn	user	
+settingsDevicesScheduler		
+settingsDevicesSchedulerLine	device	
+settingsDevicesSchedulerNamed	device	
+settingsDevicesSchedulerOffAsk	device	
+settingsDevicesSchedulerOffGoing		
+settingsDevicesSchedulerOffWaiting	count	count
+settingsDevicesSchedulerUnreadable		
 settingsDevicesSeenNow		
 settingsDevicesSeenRestarted		
 settingsDevicesSeenSince		
@@ -5923,6 +5964,7 @@ settingsDevicesWaysPrivateOffTitle
 settingsDevicesWaysReachedLocal		
 settingsDevicesWaysReachedPrivate		
 settingsDevicesWaysReady		
+settingsDevicesWhileItWorks		
 settingsDevicesWindowsFirewallWay		
 settingsDevicesWorkAppPlace	device	
 settingsDevicesWorkBackgroundOff	device	
@@ -6041,6 +6083,8 @@ settingsGeneralModelDescription
 settingsGeneralModelStranded	model	
 settingsGeneralNotify		
 settingsGeneralNotifyDescription		
+settingsGeneralPrivateDetails		
+settingsGeneralPrivateDetailsDescription		
 settingsGeneralPurge		
 settingsGeneralPurgeButton		
 settingsGeneralPurgeConfirm		
@@ -6331,6 +6375,7 @@ settingsKeyboardJobSwitchesWorkspaces	key
 settingsKeyboardJobTextConsole	key	
 settingsKeyboardJobTypesByCode	key	
 settingsKeyboardJobUndoes	key	
+settingsKeyboardKeyCap	keys	
 settingsKeyboardKeysAnywhereCtrl		
 settingsKeyboardKeysAnywhereMac		
 settingsKeyboardKeysCommandMac		
@@ -6468,8 +6513,10 @@ settingsLevelsTurnOff
 settingsLevelsTurnOffLabel	model	
 settingsLevelsUsedAt	levels	
 settingsLevelsUsedNone		
-settingsLiveVoiceActions		
+settingsLiveVoiceAbout	moves,price	
 settingsLiveVoiceAddKey		
+settingsLiveVoiceCallsOff		
+settingsLiveVoiceCallsOffNote		
 settingsLiveVoiceCannotCall		
 settingsLiveVoiceCheckLimited	model	
 settingsLiveVoiceCheckNetwork	model	
@@ -6484,7 +6531,10 @@ settingsLiveVoiceCostGemini
 settingsLiveVoiceCostGrok		
 settingsLiveVoiceCostOpenai		
 settingsLiveVoiceCostOpenrouter		
+settingsLiveVoiceGeminiNone		
+settingsLiveVoiceGeminiVoices		
 settingsLiveVoiceHeading		
+settingsLiveVoiceKeyActions		
 settingsLiveVoiceKeyLabel		
 settingsLiveVoiceKeyNotKept		
 settingsLiveVoiceKeyNote		
@@ -6494,22 +6544,54 @@ settingsLiveVoiceKeySave
 settingsLiveVoiceKeyTitle		
 settingsLiveVoiceKeysFrom	url	
 settingsLiveVoiceLine	model,provider	
-settingsLiveVoiceModels		
-settingsLiveVoiceNoModels		
-settingsLiveVoiceOff		
+settingsLiveVoiceMovesAnswers		
+settingsLiveVoiceMovesFull		
+settingsLiveVoiceMovesTalks		
+settingsLiveVoiceNeedBedrock	regions	
+settingsLiveVoiceNeedGemini		
+settingsLiveVoiceNeedGrok		
+settingsLiveVoiceNeedOpenai	address	
+settingsLiveVoiceNeedOpenrouter		
+settingsLiveVoicePickFailed	model	
+settingsLiveVoicePickGone		
+settingsLiveVoicePriceBedrock		
+settingsLiveVoicePriceGemini		
+settingsLiveVoicePriceGrok		
+settingsLiveVoicePriceOpenai		
+settingsLiveVoicePriceOpenrouter		
+settingsLiveVoiceProviderName	provider	
 settingsLiveVoiceRemoveKey		
 settingsLiveVoiceReplaceKey		
 settingsLiveVoiceShared	model,provider	
 settingsLiveVoiceSharedOpenrouter	model	
+settingsLiveVoiceStateLocked		
+settingsLiveVoiceStateReady		
 settingsLiveVoiceSubtitle		
-settingsLiveVoiceTalkThrough	model	
-settingsLiveVoiceTurnOff		
+settingsLiveVoiceThrough	model,provider	
 settingsLiveVoiceTurnOn		
 settingsLiveVoiceTurnOnTitle	model	
 settingsLiveVoiceUnavailable	model	
+settingsLiveVoiceUnlockBedrock		
+settingsLiveVoiceUnlockGrok		
+settingsLiveVoiceUnlockOpenai		
+settingsLiveVoiceUnlockOpenrouter		
 settingsLiveVoiceUseModels		
 settingsLiveVoiceUseResult		
 settingsLiveVoiceUseToken		
+settingsLiveVoiceVoiceList	names	
+settingsLiveVoiceVoiceName	model	
+settingsLiveVoiceWhyBedrockAddress		
+settingsLiveVoiceWhyKeyOnly		
+settingsLiveVoiceWhyNoProfile		
+settingsLiveVoiceWhyNoStorage		
+settingsLiveVoiceWhyOpenaiAddress	address	
+settingsLiveVoiceWhyOpenaiCommand		
+settingsLiveVoiceWhyOpenaiNoKey		
+settingsLiveVoiceWhyOpenaiPaused		
+settingsLiveVoiceWhyOtherPlan		
+settingsLiveVoiceWhyPaused	provider	
+settingsLiveVoiceWhyRegion		
+settingsLiveVoiceWhySignedOut	provider	
 settingsLocalSeatEndpoint		
 settingsLocalSeatEndpointDescription	url	
 settingsLocalSeatEndpointLabel		
@@ -6615,6 +6697,7 @@ settingsPlaceWordsDictation
 settingsPlaceWordsInbox		
 settingsPlaceWordsKeyboardPreset		
 settingsPlaceWordsNotifications		
+settingsPlaceWordsPrivateDetails		
 settingsPlaceWordsPurge		
 settingsPlaceWordsReset		
 settingsPlaceWordsSize		
@@ -6998,7 +7081,6 @@ settingsRunbookArchitectureDescription
 settingsRunbookArchitectureName		
 settingsRunbookBatchesDescription		
 settingsRunbookBatchesName		
-settingsRunbookBatchesPanel		
 settingsRunbookBringSecretsDescription		
 settingsRunbookBringSecretsName		
 settingsRunbookCareDescription		
@@ -7974,6 +8056,12 @@ shellCardSearchShown
 shellCardSearchUpdateHere		
 shellCardSearchUpdateThere	mac	
 shellCardSearchWaitForComputer	mac	
+shellCardSearchWaiting		
+shellCardSearchWaitsForAnswer		
+shellCardSearchWaitsForAuthor		
+shellCardSearchWaitsForCrewmate		
+shellCardSearchWaitsForFirstMate		
+shellCardSearchWaitsForMerge		
 shellCardShowPanels		
 shellCardTaskRecord		
 shellCommandSearchHint		
@@ -8186,6 +8274,8 @@ taskChecksTimedOut
 taskChecksTimedOutCount	count	count
 taskChecksUnreadable	problem	
 taskChecksWaitingForBatch		
+taskChecksWaitingInQueue		
+taskChecksWaitingInQueueCount	count	count
 taskChecksWaitingToStart		
 taskChecksWaitingToStartCount	count	count
 taskFilesListen		

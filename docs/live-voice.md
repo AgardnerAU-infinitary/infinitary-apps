@@ -22,7 +22,23 @@ Every build offers calls: stable, alpha and development alike.
 ## Settings
 
 Settings → Intelligence → Models ends with **Live voice** (`src/renderer/src/settings/LiveVoiceGroup.tsx`), beside Decisions.
-It lists every live voice model this computer's sign-ins reach (`LiveVoiceModels.models`, `src/core/call/liveVoiceModels.ts`):
+It lists every provider the app can hold a call through, ready or not, so a person sees what exists and what each needs (the design skill's `SupportedChoices.prompt.md`).
+The first mate's computer sends the list as the view's `sources` (`LiveVoiceModels.catalog`), one entry per member of `LIVE_VOICE_SOURCES` in that order:
+
+- **Ready**, with its voices as radio rows under **Calls off**.
+  Each row says what the voice can do on a call (`liveVoiceMoves`, `src/shared/liveVoice.ts`: `full` moves through cards, answers them and confirms held buttons; `answers` leaves held buttons to the click; `talks` makes no move) and who pays for it.
+  Calls read `namesTurns` from the same rule, so the row and the call agree.
+- **Locked**, with the voices it would offer (Gemini's names come from Google only with a key, so its row reads "Gemini live voices"), what it needs, and a closed reason code read only from typed facts: `no-account`, `key-only` (a Grok API key), `paused`, `signed-out`, `no-key`, `key-rejected`, `no-storage`, `other-plan` (a Codex subscription), `no-profile` (a Bedrock key without an AWS profile), `region`, `custom-address` (an organization's own Bedrock address, or a connection on OpenAI's host at another address) and `key-command`.
+  A reason other than `no-account` and Gemini's `no-key` shows as one line saying why a sign-in the person has does not count.
+  One button starts the unlock: Grok, Amazon Bedrock and OpenRouter land on that provider's Add account in Intelligence (`arrivalOf`, `src/renderer/src/settings/accountArrival.ts`); Google opens the Gemini key dialog; OpenAI opens the custom API form filled in with the name OpenAI and `https://api.openai.com/v1`, which fetches the server's model list once a key is typed and focus leaves it.
+  A computer that cannot keep a key offers no Gemini button.
+
+The list is read again when Settings asks for the group, when the accounts change, when the Gemini key changes and when the custom API form closes.
+The group shows whenever calls are offered, even when the Models board has nothing to place.
+Call with no voice picked opens Settings with the Models heading open and focus on the first voice to pick, or else the first unlock button (`openLiveVoiceModels`).
+A view from before `sources` gets the view without it (`liveVoiceCatalogFor`, `src/core/connection/liveVoiceCatalogCompatibility.ts`), and a view of a first mate from before it lists only the ready voices.
+
+A source is ready while these sign-ins and keys reach its voices (`LiveVoiceModels.models`, `src/core/call/liveVoiceModels.ts`):
 
 - **Grok Voice** (`grok-voice-latest`), while a Grok subscription sign-in is on and not known to be signed out. xAI's model list leaves it out, so the app lists it for every such sign-in.
 - **Gemini live models**, from Google's own model list read with the Gemini key kept for Live voice: each model whose methods include `bidiGenerateContent` and that can hold a call (`geminiLiveModels`, `src/core/call/liveVoiceKeys.ts`).
@@ -50,15 +66,18 @@ A pick is kept only after two things:
    Google closes with 1007 for a missing or malformed token as well, which the token minted for that one session just before it opens is not.
    HTTP 401 or 403 reads as a sign-in problem and 402 or 429 as a limit; neither marks the model.
    A test call whose tries end or run out with neither, and a provider closing the connection during setup with any other code, mark nothing: a quota close or an expired token reads the same way, so they say nothing about the model.
-   The line under the row says what the newest test call came to and names the model it tried, never the earlier pick a failed one keeps (`liveVoiceCheckLine`, `src/shared/liveVoice.ts`).
-   The first mate's computer keeps that check and the model it tried (the view's `tried`) until the next pick or Turn calls off, or until the app quits, so Settings closed and opened again, or opened in another window, still shows the line.
+   The line under the tried voice's row says what the newest test call came to and names that model, never the earlier pick a failed one keeps (`liveVoiceCheckLine`, `src/shared/liveVoice.ts`).
+   The first mate's computer keeps that check and the model it tried (the view's `tried`) until the next pick or Calls off, or until the app quits, so Settings closed and opened again, or opened in another window, still shows the line.
    A view from before `tried` gets the list without it (`liveVoiceTriedFor`, `src/core/connection/liveVoiceTriedCompatibility.ts`), and a view of a first mate from before it names the model only while its Settings stays open.
 
-**Turn calls off** forgets the pick; approvals stay.
+A pick the first mate's computer refuses shows a line beside its row.
+**Calls off** forgets the pick; approvals stay.
 
 ### The Gemini key
 
 The key is a Secrets entry of its own (consumer `live-voice`, `docs/secrets.md`), added through a write-only dialog; nothing reads it back.
+The dialog stays open until the save answers, and a key Secrets could not keep says so inside it.
+Replace and Remove sit in the menu on Google's row while a key is kept.
 Secrets applies it to two requests to Google alone: the live model list, and a one-session token (`auth_tokens`) for each session of a call or test call, which opens within two minutes and holds for at most thirty; a quiet call takes a fresh one each time it opens a session ("A quiet call").
 The session itself carries only that token, so the key never reaches the call or its address.
 
@@ -70,6 +89,7 @@ A session still ends when its connection does, after about ten minutes on earlie
 ### OpenAI
 
 Both voices take the key of a custom API whose address is `https://api.openai.com/v1`; one that gets its key from a command, or points anywhere else, reaches none.
+When none reaches them, a saved connection on OpenAI's host says why on OpenAI's row (`openAiVoiceMiss`, `src/core/pi/customApiAccounts.ts`), and a Codex subscription says it does not include them.
 The key stays with the connection's owner (`CustomApiAccountOwner`): it opens the socket itself, to OpenAI's address alone and under the same network and certificate checks as the connection's other requests (`src/core/pi/openAiVoiceSocket.ts`), and Disconnect closes it.
 GPT-Realtime speaks the same realtime protocol as Grok Voice, with its own setup fields (`OPENAI_REALTIME`, `src/core/call/voiceSession.ts`).
 
@@ -98,6 +118,7 @@ OpenAI takes speech at 24 kHz, so `upsampler` raises the window's or phone's 16 
 
 Nova Sonic talks on Amazon Bedrock's two-way stream, signed with the account's AWS profile (`src/core/pi/bedrockVoice.ts`, `src/core/call/novaVoice.ts`).
 AWS takes no Bedrock API key on that stream and serves it from some regions only, and an organization's own address is approved for its own requests, so an account with only a key, in another region or on such an address lists no Nova voice.
+Its row says which of the three it is (`bedrockVoiceMiss`, `src/core/pi/bedrockVoice.ts`).
 
 AWS's client answers only with the voice's first words, which may wait for the person's, so the stream counts as open once AWS accepts the request.
 Destroying that client leaves the stream open; only its abort ends one.
@@ -133,7 +154,7 @@ How it is drawn is the design skill's `components/voice/VoiceInput.prompt.md`, "
 
 - **Call** is the phone at the end of the empty message box, and `call.toggle` (⌥⌘C, `docs/keyboard.md`) does the same.
   Neither starts a call while a recording runs in any field, since the call takes the dictation key that would stop it; the button is then not drawn.
-  With no live voice model picked, either opens Settings at the Live voice row and calls nobody (`callFirstMate`, `src/renderer/src/app/shellCommands.ts`).
+  With no live voice model picked, either calls nobody and opens Settings with the Models heading open, on the Live voice list's first voice to pick or else its first unlock button (`callFirstMate`, `src/renderer/src/app/shellCommands.ts`; "Settings" above).
 - During a call the message box grows by one row: End, the voice level, the time and Mute (`CallRow`, `src/renderer/src/design/voice/CallControls.tsx`).
   The box stays open for typing, and a typed message is an ordinary one.
   The voice level shows who speaks: the person's bars, the first mate's line, or the line of work under way while a request has no answer.
@@ -427,29 +448,32 @@ Usage holds only what the provider reports: a call's minutes are not recorded, a
 
 ### The call trace
 
-On an alpha build, for the first 20 seconds of each call, and of each session a quiet call opens again, the first mate's computer writes one JSON line per event to `logs/call-traces/call-<start>-<call>.jsonl` (`src/core/call/callTrace.ts`), and one line when the call ends, however long it ran.
+On an alpha build, for the first 20 seconds of each call, and of each session a quiet call opens again, the first mate's computer writes one JSON line per event to `logs/call-traces/call-<start>-<call>.jsonl` (`src/core/call/callTrace.ts`), and one line for each error the provider sends and for the call's end, however long it ran.
 Each line has `ms` since the call or the reopened session started:
 
 - `call`, `voice` (provider and model), `card` (the voice note's length, what was sent and whether `CARD_NOTE_CHARS` cut it) and `live`, when the window was told the call is live and starts opening its microphone;
 - `piece` for each 0.1 s of the person's audio, with its place in the call's audio (`audioMs`) and loudness in dB against full scale (null for digital silence); the first piece starts as the microphone opens and the wake hum starts;
 - `score`, the speech detector's highest chance of speech in the next piece it read, when a quiet call runs;
-- `provider` for each provider event by type, with the audio times it names (`audioStartMs`, `audioEndMs`); audio, transcript and argument deltas are left out;
+- `provider` for each provider event by type, with the audio times it names (`audioStartMs`, `audioEndMs`); audio, transcript and argument deltas are left out.
+  An `error` event, which the realtime and GPT-Live protocols send for a refused message or a limit the session hit, is kept whenever it comes, with its `error`: the provider's `type`, `code` and `message`, such as `invalid_request_error`, `session_expired` and the words saying which limit.
+  Outside those 20-second stretches a call keeps at most 100 of them (`ERROR_LINES`), and its `end` line counts the rest as `errorsLeftOut`.
+  Gemini and Nova Sonic send no such event: a failure ends their session, and the `end` line names it;
 - `heard` and `said`, how many words one side's transcript held, timed by its first piece, never the words;
 - `output`, where the phone that started the call plays the voice (`loudspeaker`, `earpiece`, `wired`, `bluetooth` or `other`, never a device's name), as it says at the call's start and on each change ("From a phone");
 - `session` when a quiet call reopens, saying why (`speech`, `work` or `move`) and where in the call's audio the new session starts;
 - `end` when the call ended, however long it ran: `why`, as `CallEnd` names it (`hung-up`, `listener-gone` when the window or its connection to the first mate's computer went, `provider-closed` or `failed`), and `callMs` since the call started.
   It adds what the session's end said (`VoiceClosedDetail`): the provider's WebSocket close `code` and `reason`, where 1006 means the connection went with no close from the provider and 1007 that Gemini refused what the session sent; the provider's message that ended it, by its `type`, such as GPT-Live's `session.closed`; or the `error` that failed it with its cause, such as `unreachable limited: Unexpected server response: 429` for a session a quiet call could not open again.
-  A reason or an error is kept with credentials taken out, at most 300 characters.
+  A reason, an error or a provider error's field is kept with credentials taken out, at most 300 characters.
 
 A trace with no `end` line belongs to a call still on, or to one the app stopped before it could write the end, as a crash does.
 
 These tell apart why a call's first words go missing, or why the person may not hear the voice's first reply: speech already loud in the first pieces was under way before the microphone opened; speech that stops and starts again within about a second, with the words heard split into two turns, is a turn the provider ended at a pause; loudness rising while the detector's score stays low is the microphone's own processing settling; a phone's `output` of `earpiece` is a voice played where a phone held at arm's length is not heard.
-A trace never holds words or audio and is never sent anywhere; traces older than 7 days are deleted when a call starts and when the app starts, on every build, so a computer moved off alpha keeps none past its week.
+A trace never holds what the person or the voice said, or any audio, and is never sent anywhere; traces older than 7 days are deleted when a call starts and when the app starts, on every build, so a computer moved off alpha keeps none past its week.
 A stable build writes no trace (`buildCallTraces`).
 
 ## Stand-ins
 
-`VoiceStandIn` (`src/core/call/voiceStandIn.ts`) answers the realtime protocol and OpenAI's Live one for tests and journeys: it accepts the session, answers typed words by asking for work and speaking, and speaks each work result it is asked to reply to; a test makes it hear (`hears`), say words of its own, press a move on the cards (`press`), read the tools the session offered (`tools`), send a real Live session's messages again (`replays`) or close the session with a close code and reason of its own (`hangUp`).
+`VoiceStandIn` (`src/core/call/voiceStandIn.ts`) answers the realtime protocol and OpenAI's Live one for tests and journeys: it accepts the session, answers typed words by asking for work and speaking, and speaks each work result it is asked to reply to; a test makes it hear (`hears`), say words of its own, press a move on the cards (`press`), read the tools the session offered (`tools`), send a real Live session's messages again (`replays`), send an `error` event (`sendsError`) or close the session with a close code and reason of its own (`hangUp`).
 On the Live protocol it speaks only once audio reaches it, and answers that audio with silence, as OpenAI does.
 `NovaVoiceStandIn` (`src/core/call/novaVoiceStandIn.ts`) answers Nova's stream in AWS's own wire format, so the shipped AWS client signs and reads it.
 `GeminiVoiceStandIn` (`src/core/call/geminiVoiceStandIn.ts`) accepts a Gemini Live session and ends one opened without compression at Google's session length, which a test shortens; a test can also make it close each session with a code and reason of its own, at the setup or at the first message after it, as Google closes one on a model that refuses it (`closes`).
@@ -460,8 +484,8 @@ A stand-in proves what the app sends and does, never what a real voice model say
 
 ## The call replay
 
-`scripts/live-voice-replay.ts` holds sixty-five spoken requests in eleven calls (`scripts/live-voice/calls.ts`), wishes such as "I really hope we can consolidate these" among them, with real voices through the app's own list, test call, sessions and call service, as a desktop window that runs the voice's moves and held presses; only the first mate's turn, the window's card stack and the home's side of the cards are stood in for.
-Some are said in two parts, "Show me the next" and then, once the voice started work on it, "important card.", as when a provider ends a turn at a pause mid-sentence.
+`scripts/live-voice-replay.ts` holds eighty-seven spoken requests in thirteen calls (`scripts/live-voice/calls.ts`), wishes such as "I really hope we can consolidate these" among them, with real voices through the app's own list, test call, sessions and call service, as a desktop window that runs the voice's moves and held presses and the window's own go-to (`runVoiceMove`); only the first mate's turn, the window's card stack and the home's side of the cards are stood in for.
+Some are said in two parts, "Show me the card for" and then, once the voice started work on it or answered it, "the board load task.", as when a provider ends a turn at a pause mid-sentence; a first part is never a complete request, which a voice would rightly answer alone.
 Its first mate takes a replacement as the app does, answering the whole request and not the message it replaced.
 Twenty-three are spoken card asks the voice presses: moving through the cards, scrolling, putting a card aside and bringing cards back, picks, words typed into a Something else row or the reply field, ordinary presses, a held merge read back and then confirmed, and two asks no button or option on the card does, such as "Just move the two fixes to the line itself.", whose words go into the card's thread; another is the held merge called off, and two ask about a card that is not in front, which belong to work.
 Each request is labelled with the route its answer must take: the voice's own `press`, `work`, or neither, an answer straight away; on GPT-Live, which calls no tool, every card ask belongs to work, and on Gemini, which names no turns, the held merge stays the click and its asks take neither.
@@ -494,7 +518,13 @@ The judge hears a sentence before its result came as the newer request's, and a 
 The voice's audio carries no words, so a request counts as answered, and its result as spoken, only once audio plays for words sorted to it: the audio after a result may be the next request's acknowledgement, as "Got it, I’ll check the open tasks." was in a run that never said the fix's result.
 Words play with audio that came at most 0.1 s before them, and otherwise with the next audio to come, since a transcript runs ahead of its audio or behind it (`WITH_AUDIO_MS`); words whose audio never came, as when the voice is cut off, were never heard.
 A long silence lasts until any audio plays, whichever request it answers, while the median answer time runs until the voice's own words for each request start playing.
-A voice passes when every call held, accuracy is at least `PASS_ACCURACY` (0.9) and it has none of the five press faults; the run exits with a failure otherwise.
+Calls 12 and 13 ask to bring up cards on a stack of fifty-three (`scripts/live-voice/lookups.ts`), each titled with a merged commit subject or a public pull request title of this repository in the crew's styles, with its task's title and key, three cards put aside, three waiting off the stack and three rows inside an automation card.
+Their twenty-two asks are the kinds a lab run of the go-to missed: a paraphrase, another form of a title's word, filler words, a task key, a pull request number said as words or as "PR 1309", two asks that two cards fit and two asks for a card that is not open.
+Each ask is scored by the card the last move that brings one forward found (`scoreLookups`, `tests/live-voice-score.test.ts`): the right card, a wrong card, or, when none was found, the voice asked which or said there was none.
+A card found waiting off the stack counts as found, and an automation card counts for its rows.
+An ask two cards fit is right only when the voice asks which and names both, and an ask no card fits is right only when nothing moves; these asks have no route of their own, since asking straight away and a go-to that finds nothing both answer them.
+The lookups report precision (right cards among cards found), recall (asks naming one card that found it), F1, accuracy over every ask and the wrong-card count; they own their wrong cards, so `wrongCard` leaves them out.
+A voice passes when every call held, accuracy is at least `PASS_ACCURACY` (0.9), it has none of the five press faults and it brought up no wrong card; the run exits with a failure otherwise.
 A voice is listed for calls only once it passes, and a listed voice must pass again when its adapter or the call instructions change.
 Its voices include Gemini's, opened as a call opens them: the app's own key broker asks Google for a one-session token from the key in the environment, and the session opens on that token.
 Grok Voice at xAI and both Nova Sonic voices take no key: they open on a sign-in the app keeps, so the replay reads the app's own account store, read-only, and reaches only the account its command line names (`scripts/live-voice/signIns.ts`, `tests/live-voice-sign-ins.test.ts`).
@@ -502,6 +532,6 @@ Grok Voice at xAI and both Nova Sonic voices take no key: they open on a sign-in
 A named account that is off, of another provider or, for Grok, a key rather than a subscription is refused before any sign-in is read, and a voice whose account nobody named opens nothing.
 Each then opens as a call opens it: Grok on its sign-in's own runtime, Nova on the AWS profile its account names.
 `--url` sends every voice to a stand-in instead, with no key or sign-in: a Nova voice takes a Nova stand-in's `http://…` address, signed with a disposable AWS profile.
-`--muted` mutes the caller between requests, as Mute does, and `--only 7` holds Call 7 alone.
+`--muted` mutes the caller between requests, as Mute does, `--only 7` holds Call 7 alone, and `--only 12,13` the card lookups alone.
 Run it by hand when a voice, its adapter or the call instructions change: it spends money on the key in its environment or the sign-in it names, so nothing runs it in CI.
 Grok Voice runs on the person's Grok subscription and Nova Sonic bills their AWS account, so a run on someone's sign-in waits for their yes.

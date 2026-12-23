@@ -5259,6 +5259,30 @@
       <string>تتوقف مهامه الـ%1$ld في %2$@. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.</string>
     </dict>
   </dict>
+  <key>settingsDevicesSchedulerOffWaiting</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld تشغيل ينتظر هناك يبدأ فورًا.</string>
+      <key>one</key>
+      <string>%1$ld تشغيل ينتظر هناك يبدأ فورًا.</string>
+      <key>two</key>
+      <string>%1$ld تشغيلان ينتظران هناك يبدآن فورًا.</string>
+      <key>few</key>
+      <string>%1$ld تشغيلات تنتظر هناك تبدأ فورًا.</string>
+      <key>many</key>
+      <string>%1$ld تشغيلًا تنتظر هناك تبدأ فورًا.</string>
+      <key>other</key>
+      <string>%1$ld تشغيل ينتظر هناك يبدأ فورًا.</string>
+    </dict>
+  </dict>
   <key>settingsDevicesStandbyCatchingUp</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -6937,6 +6961,30 @@
       <string>انتهت مهلته: %1$ld</string>
       <key>other</key>
       <string>انتهت مهلته: %1$ld</string>
+    </dict>
+  </dict>
+  <key>taskChecksWaitingInQueueCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>بانتظار دورها في طابور CI: %1$ld</string>
+      <key>one</key>
+      <string>بانتظار دورها في طابور CI: %1$ld</string>
+      <key>two</key>
+      <string>بانتظار دورها في طابور CI: %1$ld</string>
+      <key>few</key>
+      <string>بانتظار دورها في طابور CI: %1$ld</string>
+      <key>many</key>
+      <string>بانتظار دورها في طابور CI: %1$ld</string>
+      <key>other</key>
+      <string>بانتظار دورها في طابور CI: %1$ld</string>
     </dict>
   </dict>
   <key>taskChecksWaitingToStartCount</key>

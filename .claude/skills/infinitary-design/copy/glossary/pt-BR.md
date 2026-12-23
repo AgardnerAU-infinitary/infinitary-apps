@@ -32,6 +32,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | audit log, audit event (sent to an organization's collector) | registro de auditoria, evento de auditoria | What the crew did outside the person's projects, sent through Claude Code's managed settings. |
 | Automatic review | Revisão automática | a Crew actions mode |
 | automation | automação | The Settings section and each scheduled prompt in it; feminine ("criada pelo seu imediato"). |
+| AWS profile (what an Amazon Bedrock sign-in uses) | perfil da AWS | |
 | backlog | backlog | Common in Brazilian software teams. |
 | batch | lote | "solicitação de pull em lote", "verificação em lote". |
 | borderless (a game's display mode) | sem bordas | As games name it in their display settings. |
@@ -48,6 +49,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | captain | capitão | The usual word a ship's crew uses; masculine default form, see Register; lowercase in the middle of a sentence, also as a form of address. |
 | card | cartão | |
 | Chat (card button) | Chat | The established word in Brazilian software; pages name it as the button shows. |
+| CI's queue (where a check run waits) | fila do seu CI | As the app says it: “aguardando na fila do seu CI”; CI is masculine. |
 | claim (a recorded relationship) | afirmação | "Afirmação registrada". |
 | clipboard | área de transferência | Where Copy value puts a secret's value. |
 | clone | clonar | "clonado", never "copiado". |
@@ -112,7 +114,9 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | harness (what the first mate and crew run in) | harness | Kept in English, as Brazilian developer writing about agents keeps it; masculine ("o harness"). |
 | header (a request's) | cabeçalho | |
 | heartbeat (a computer's regular report to the collector) | sinal de vida | |
+| heavy run (a build, a test suite or another heavy command a crewmate declares) | execução pesada | As in "a fila de execuções pesadas", the heavy-run line. |
 | held (a batch that stopped) | retido | "Lote retido", "Retido desde as {since}"; the same verb as "a retém" on a merge a rule holds. |
+| held button (a card button held for the captain's click) | botão que espera seu clique | A live voice confirms it by voice or leaves it to the click. |
 | hold (on a task) | retenção | "está retida", "quando a retenção acabar"; as in "a retém" for a merge. |
 | holds an override passes (named on a task's Activity) | asking first: a consulta prévia; the open decisions: as decisões em aberto; the waits: as esperas; the open parts: as partes em aberto; the checks: as verificações; the delivery proof: a prova de entrega; the saved story: a história salva; the heavy-run line: a fila de execuções pesadas; the cost limit: o limite de custo; a retired hold: uma retenção que não existe mais | Joined as one list in the reader's language on the line. |
 | hook (Claude Code's, run before or after a call) | hook | Masculine, plural "hooks", as Claude Code's Portuguese docs keep it; the setting is “Hooks”. |
@@ -215,6 +219,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | rule set (the host's own) | conjunto de regras | GitHub's Portuguese docs. |
 | run (an automation's) | execução, executar | "Próxima execução", "Última execução"; an automation that is on is "em execução". |
 | Runbooks | Manuais | |
+| runner (a CI's machine that runs checks) | executor | GitHub's Portuguese docs say "executor". |
 | Runs on | Roda em | |
 | Save secret / Don't save (an ask for a secret) | Salvar segredo / Não salvar | The ask card's buttons; never the word for keep. |
 | saved reset (a provider's, refills the allowance) | redefinição salva | ChatGPT's saved resets for Codex; Infinitary uses one only when the person chooses Use a saved reset, through Codex. |
@@ -233,6 +238,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | story (a change's) | história | |
 | subscription | assinatura | |
 | switch (a setting's on/off control) | botão | Never "chave", which already means a key. |
+| System resource scheduler (a computer's switch; heavy runs wait their turn) | Agendador de recursos do sistema | The per-computer switch under "Enquanto trabalha"; a name, so it keeps its capital mid-sentence. |
 | tab | aba | |
 | tablet | tablet | Masculine ("o tablet"); an iPad or an Android tablet. |
 | tag (a name a project gives one commit, such as v1.2.0) | tag | Kept as Git says it, feminine ("uma tag"); a task's tag stays "etiqueta", so the two never meet. |
@@ -262,6 +268,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | version (replaces SHA, hash) | versão | Feminine, and a bare {version} takes the article: "a {version}", "uma versão mais nova". |
 | vote (on a shared card's options) | voto, votar | Voting is "a votação". |
 | waiting on others (sub-line under Working) | aguardando outras pessoas | |
+| watch (on a crewmate's change while its checks run) | acompanhamento, acompanhar | "A mudança é acompanhada", "o acompanhamento termina". |
 | web search (Settings > Intelligence list) | pesquisa na web | Exa Free keeps its own name. |
 | where the project lives | onde o projeto fica | "o host do projeto" where the English says the project's host. |
 | window wash | véu da janela | The theme color laid over the blurred background. |

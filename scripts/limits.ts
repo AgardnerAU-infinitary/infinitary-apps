@@ -359,6 +359,14 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a session whose tool list the program would cut refuses to open naming the tools, and a call of a cut tool stops the turn naming it; the app's tools are made smaller in a change",
     ),
   },
+  // The approved plan for reading a run waiting in its CI's queue (outside request #422) ends every check
+  // watch and run watch 24 hours after it began, however long its run waits behind another.
+  "src/core/orchestrator/watchQueue.ts": {
+    WATCH_LIMIT_MS: {
+      rests: "consent",
+      way: "the watch ends as timed out with a wake naming how long the run waited in its CI's queue; the crewmate reads the run again, which watches it anew, or reports the wait",
+    },
+  },
   // GitHub registers a pull request's workflow runs within seconds of it opening (outside issue #355).
   "src/core/batches/noChecks.ts": {
     BATCH_EMPTY_READING_MIN_MS: outside(
@@ -684,6 +692,14 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     SCOPE_MAX: outside(
       "an older build rejects a sign-ins file holding a longer scope; a longer granted scope is left out of the saved record, and the sign-in is kept and works",
     ),
+  },
+  // A watch's cursor (docs/automation.md, "Watches"): the approved plan for outside request #422 keeps
+  // at most 500 lines of the last answer.
+  "src/core/integrations/answerWatch.ts": {
+    WATCH_LINES_MAX: {
+      rests: "consent",
+      way: "lines past the 500th are neither kept nor told, as the docs say; the person names fewer fields or a narrower read",
+    },
   },
   "src/core/integrations/insideJob.ts": {
     JOB_REASON_MAX: physical("a yes with a longer reason is never screened against, so its call raises the ordinary card"),
@@ -1554,6 +1570,10 @@ export const BASELINE: Record<string, Record<string, string>> = {
   },
   "src/core/knowledge/access.ts": {
     MAX: "refused in words naming the field's bound; shorten it",
+  },
+  // 500 characters is a judgment: one added line stays readable in a run's prompt.
+  "src/core/integrations/answerWatch.ts": {
+    LINE_MAX: "a longer added line is told cut with an ellipsis; the first mate makes the same read to see it whole",
   },
   "src/core/orchestrator/reportPlausibility.ts": {
     MIN_REPORT_WORDS: "refused naming the bound; the crewmate stays steerable to report again",
