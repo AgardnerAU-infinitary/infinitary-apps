@@ -414,15 +414,16 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   /**
    * Chrome started a move to an address only another app could open, one
    * the page's guard could not cancel, such as a frame written in the page
-   * itself. The core is asked so it hears of it, with no maker: Chrome's
-   * report names none, and the moving document's origin is no answer,
-   * since a move the guard never heard was made by another origin's
-   * document (the HTML standard's navigate event fires only for a maker
-   * that may read the moving document), such as a frame of another site
-   * moving a frame of the page's site it embeds, or the whole page by its
-   * `target=_top` link. A document's moves of its own origin's frames and
-   * page reach the core through its guard and its answers, with their
-   * maker. When an app on this computer claims the address, Chrome's
+   * itself. The core is asked so it hears of it, with no maker, so it is
+   * only told: Chrome's report names none, and the moving frame's own
+   * origin is no answer. Such a move is one the guard cannot see, such as
+   * that frame or a script's `form.submit()`, or one another origin's
+   * document made, which the guard never hears (the HTML standard's
+   * navigate event fires only for a maker that may read the moving
+   * document), such as a frame of another site moving a frame of the
+   * page's site it embeds, or the whole page by its `target=_top` link;
+   * the moved frame's own origin would credit the page's site with such a
+   * move. When an app on this computer claims the address, Chrome's
    * question about it stops the page taking input until someone answers it
    * in Chrome's own window; a reload keeps that question and a move to
    * another document closes it, so the page goes to a blank page and back,
