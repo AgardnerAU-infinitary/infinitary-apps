@@ -120,12 +120,15 @@ async function setup(pids: number[]) {
    * `survives`: the group takes each signal and lives on, as one ignoring its termination does;
    * `takesKill`: a kill still ends it.
    * `unreadTable`: the process table cannot be read, as when `/proc` is not answering.
+   * `queued`: a cancel's table waits for the shared reader's next pass, which reads
+   * the processes as they stand when `table` opens, and tells when it began.
    */
   const hooks: {
     afterState?: (path: string, state: CgroupState) => void;
     survives?: boolean;
     takesKill?: boolean;
     unreadTable?: boolean;
+    queued?: boolean;
   } = {};
   const cgroups: RunCgroups = {
     state: async (path) => {
@@ -160,6 +163,11 @@ async function setup(pids: number[]) {
       wallClock: () => clock.now,
       processes: async () => {
         if (hooks.unreadTable) return null;
+        if (hooks.queued) {
+          ask("table");
+          await gates.table;
+          return { rows: rows(), began: clock.now };
+        }
         const table = rows();
         ask("table");
         await gates.table;
@@ -198,7 +206,7 @@ async function setup(pids: number[]) {
     /** A reading alone, its control-group read left under way. */
     observe: () => f.observeWith(rows()),
     /** A reading of a table, by default begun as it arrives; a pass under way returns one begun at `began`. */
-    observeWith: (table: ProcessReading[], began?: number) => {
+    observeWith: (table: ProcessReading[] | null, began?: number) => {
       clock.now += 2000;
       f.line.observe(reading, table, began ?? clock.now);
     },
@@ -1419,6 +1427,37 @@ describe("a later group on an ended run's number, started by a process the run l
     expect(f.signals).toEqual([]);
   });
 
+  it("gives the run no control group from its cancel's table, asked before the end was found, whose pass began after it", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const f = await started();
+    f.replace((rows) => [...rows.filter((row) => row.pid !== 4302), ...engine(4305)]);
+    f.place(4305, SERVICE);
+    await f.pass();
+    f.hooks.queued = true;
+    const release = f.holdTable();
+    const asked = f.whenAsked("table");
+    const cancel = f.line.forTask("A").cancel(f.a);
+    await asked;
+    // While the cancel's pass waits behind another, the group ends and a check finds it gone.
+    f.replace((rows) => rows.map((row) => (row.pid === 4305 ? { ...row, group: 4305 } : row)));
+    f.end(4302);
+    f.wait(500);
+    vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
+    f.wait(500);
+    f.add(4302, "Tue Nov  3 22:40:00 2026");
+    f.replace((rows) => rows.map((row) => (row.pid === 4305 ? { ...row, group: 4302 } : row)));
+    f.events(scopeOf(4302), 1);
+    f.place(4305, scopeOf(4302));
+    f.wait(500);
+    release();
+
+    const answer = await cancel;
+
+    expect(answer).toMatchObject({ signal: "none" });
+    expect(answer).not.toHaveProperty("kept");
+    expect(f.signals).toEqual([]);
+  });
+
   it("gives the run no control group from its cancel's table, though a process the run's group listed joined the later group", async () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
     const f = await started();
@@ -1633,6 +1672,38 @@ describe("a wrapper's end line that reads the sampler's table", () => {
     await vi.advanceTimersByTimeAsync(PEAK_WAIT_MS);
     expect(await peak).toMatchObject({ id: f.a, ended: false });
   });
+
+  const between: [string, (f: Awaited<ReturnType<typeof started>>) => ProcessReading[] | null][] = [
+    ["a newer reading replaces", (f) => f.rows()],
+    ["an unreadable reading clears", () => null],
+  ];
+  for (const [what, table] of between)
+    it(`keeps the empty state a later read found when ${what} that table before the end line uses it`, async () => {
+      vi.useFakeTimers({
+        toFake: ["setInterval", "clearInterval", "setTimeout", "clearTimeout", "Date"],
+      });
+      const f = await started();
+      f.replace((rows) => [...rows.filter((row) => row.pid !== 4302), ...engine(4305)]);
+      f.events(SCOPE, 1);
+      f.place(4305, SCOPE);
+      await f.pass();
+      f.place(4305, SERVICE);
+      f.events(SCOPE, 0);
+      await vi.advanceTimersByTimeAsync(RESOURCE_REFRESH_MS);
+      await f.line.cgroupsSettled();
+      const left = () => f.line.snapshot().runs.find((run) => run.id === f.a)?.processesLeft;
+      expect(left()).toBe(1);
+      const states = f.holdStates();
+
+      const peak = f.line.forTask("A").peak(4301);
+      f.observeWith(table(f));
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(left()).toBe(1);
+      states();
+      await vi.advanceTimersByTimeAsync(PEAK_WAIT_MS);
+      expect(await peak).toMatchObject({ id: f.a, ended: false });
+    });
 });
 
 describe("a reading whose process pass the line already took the control groups from", () => {

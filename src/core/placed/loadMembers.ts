@@ -93,15 +93,15 @@ export class RunMembers {
 
   /**
    * Records the control groups a cancel's or the wrapper's end line's own
-   * table, asked for at `asked`, shows the hold's work in: every process of its
-   * group while no end is found, as before each signal; after a found end only
-   * the ones `runs` names, and none from a table asked for after it, which
-   * began after the group ended.
+   * table, whose pass began at `began`, shows the hold's work in: every
+   * process of its group while no end is found, as before each signal; after a
+   * found end only the ones `runs` names, and none from a pass begun after it,
+   * which read the number after the group ended.
    */
-  direct(rows: readonly ProcessReading[], held: Held, asked: number): void {
+  direct(rows: readonly ProcessReading[], held: Held, began: number): void {
     if (!this.host.follow.on) return;
     const end = this.host.goneAt.get(held.id);
-    if (end !== undefined && end < asked) return;
+    if (end !== undefined && end < began) return;
     const index = indexOf(rows);
     const own = index.byGroup.get(held.pid) ?? [];
     const shown = end === undefined ? own : this.runs(held, own, index.byPid);

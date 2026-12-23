@@ -4,7 +4,7 @@ import { z } from "zod";
 import { hostPlatform } from "../platform";
 import { appGroupsOf, type GroupOwners, NOT_SIGNALLED, neverATasks } from "./groupOwners";
 import type { ProcessReading } from "./processResources";
-import { readReceiptProcess } from "./processResources";
+import { readProcessPass, readReceiptProcess } from "./processResources";
 import { isWindowsBirth } from "./windowsProcesses";
 
 export const heldSchema = z.object({
@@ -82,6 +82,29 @@ export const CANCELLED_GONE = {
  * answers its peak so far once this passes.
  */
 export const PEAK_WAIT_MS = 5_000;
+
+/**
+ * A process table and when its pass began, which for the shared reader may be
+ * after the caller asked (`SharedPass`), on the line's clock.
+ */
+export type TableRead = { rows: ProcessReading[] | null; began: number };
+
+/**
+ * A process table and when its pass began: the shared reader's pass may begin
+ * after the caller asked at `asked`, even after a check found a group's end.
+ * A stand-in answering rows alone began its pass as asked.
+ */
+export async function readTable(
+  standIn: (() => Promise<ProcessReading[] | null | TableRead>) | undefined,
+  asked: number,
+): Promise<TableRead> {
+  if (!standIn) {
+    const { rows, began } = await readProcessPass();
+    return { rows, began };
+  }
+  const answer = await standIn();
+  return answer === null || Array.isArray(answer) ? { rows: answer, began: asked } : answer;
+}
 
 export type LoadReceipt = { hold: string; pid: number; payload: number; started: string };
 type Launch = NonNullable<Held["launch"]>;
@@ -185,9 +208,9 @@ export type LoadRunHost = {
   tableTold: (held: Held) => Promise<void>;
   /**
    * Records the control groups of the hold's own that its group's processes in
-   * `rows`, a table asked for at `asked`, are in (`RunMembers.direct`).
+   * `rows`, a table whose pass began at `began`, are in (`RunMembers.direct`).
    */
-  adopt: (rows: readonly ProcessReading[], held: Held, asked: number) => void;
+  adopt: (rows: readonly ProcessReading[], held: Held, began: number) => void;
   /**
    * Whether a check has found the hold's group number gone: the run's group
    * has ended, so the number can only be another group's (`LoadLine.goneAt`).
@@ -198,10 +221,13 @@ export type LoadRunHost = {
    * since it may show the run's work in a control group of its own (`LoadLine.passReturned`).
    */
   passReturned: (held: Held) => Promise<void>;
-  processes: () => Promise<ProcessReading[] | null>;
-  rowsFor: (pid: number) => Promise<ProcessReading[] | null>;
-  /** Whether `rows` is the sampler's table, whose control groups the line already took (`LoadLine.table`). */
-  sampled: (rows: readonly ProcessReading[]) => boolean;
+  /** A process table of its own (`readTable`). */
+  processes: () => Promise<TableRead>;
+  /**
+   * The sampler's table, marked `sampled`, when it is fresh and lists the
+   * caller; otherwise a table of its own (`LoadLine.rowsFor`).
+   */
+  rowsFor: (pid: number) => Promise<TableRead & { sampled: boolean }>;
   /** Whether the hold's group still exists, as far as the line may ask (`LoadLine.groupLives`). */
   groupLives: (held: Held) => boolean;
   owners: GroupOwners | undefined;
@@ -241,8 +267,7 @@ export class LoadRunCalls {
       throw new Error(
         `This task has no run ${hold} in this computer's line; nothing was stopped. Run infinitary-load-axi to list this task's runs.`,
       );
-    const asked = this.host.now();
-    const rows = await this.host.processes();
+    const { rows, began } = await this.host.processes();
     this.host.check();
     if (rows === null)
       // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
@@ -273,7 +298,7 @@ export class LoadRunCalls {
       if ((found || who !== "other") && table) this.host.adopt(table, now, at);
       return who;
     };
-    const same = ownership(rows, asked) !== "other";
+    const same = ownership(rows, began) !== "other";
     // A started run whose group a check or this table found ended ended on its own.
     const natural = current.state === "running" && !same;
     // The group's processes as this verified table lists them, by number and birth.
@@ -307,11 +332,10 @@ export class LoadRunCalls {
         if (await this.sent(stop, held.pid, "SIGTERM")) {
           signal = "TERM";
           if (!(await this.ended(held, CANCEL_GRACE_MS))) {
-            const again = this.host.now();
             const fresh = await this.host.processes();
             this.host.check();
             // The kill goes only to a group a fresh table shows is still this run's.
-            const who = ownership(fresh, again, known);
+            const who = ownership(fresh.rows, fresh.began, known);
             if (who === "unknown")
               // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
               throw new Error(
@@ -350,8 +374,8 @@ export class LoadRunCalls {
    */
   async peak(taskId: string, caller: number): Promise<LoadPeak> {
     this.host.check();
-    const since = this.host.now();
-    const rows = await this.host.rowsFor(caller);
+    const table = await this.host.rowsFor(caller);
+    const rows = table.rows;
     this.host.check();
     // The wrapper asks while it lives, so its birth stamp tells its run from an
     // earlier one whose caller had the same number; an unreadable table cannot.
@@ -365,9 +389,9 @@ export class LoadRunCalls {
       // Before the wait: a process that ends meanwhile takes its control group's name with it.
       // The sampler's table was taken as it arrived; taking it again could undo a later read.
       const found = this.host.endFound(held);
-      const own = rows && !this.host.sampled(rows) ? rows : null;
+      const own = table.sampled ? null : rows;
       if (!held.drain && own && (found || this.ownership(held, own) === "ours"))
-        this.host.adopt(own, held, since);
+        this.host.adopt(own, held, table.began);
       const gone = held.drain !== undefined || found || (await this.ended(held, PEAK_WAIT_MS));
       this.host.check();
       const now = this.host.held().find((each) => each.id === held.id);
@@ -494,7 +518,7 @@ export class LoadRunCalls {
    */
   private async noneLiving(group: number): Promise<boolean> {
     if (hostPlatform() === "win32") return false;
-    const rows = await this.host.processes();
+    const { rows } = await this.host.processes();
     return rows?.every((row) => row.group !== group || row.exited === true) ?? false;
   }
 
@@ -553,7 +577,7 @@ export class LoadRunCalls {
       !input.started
     )
       throw new Error("The launch has no process identity.");
-    const rows = await this.host.processes();
+    const { rows } = await this.host.processes();
     const utc = input.started.startsWith("utc:");
     const payload = utc
       ? await readReceiptProcess(input.payload)

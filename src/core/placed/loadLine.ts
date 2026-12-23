@@ -63,12 +63,14 @@ import {
   type LoadReceipt,
   LoadRunCalls,
   PEAK_WAIT_MS,
+  readTable,
   type RunPeak,
   shownTheTasks,
+  type TableRead,
 } from "./loadRunCalls";
 import { LoadStoreFailure, messageOf, refusalOf, STOP_WORDS, stopCauseOf } from "./loadStopped";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
-import { type ProcessPass, type ProcessReading, readProcesses } from "./processResources";
+import type { ProcessPass, ProcessReading } from "./processResources";
 import { processRoots } from "./processRoots";
 import { emptyCapacity, pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
 import type { CpuWindow, ProcessWindow } from "./resourceSampler";
@@ -336,7 +338,7 @@ export class LoadLine {
   constructor(
     private readonly options: {
       stateFile: string;
-      processes?: () => Promise<ProcessReading[] | null>;
+      processes?: () => Promise<ProcessReading[] | null | TableRead>;
       groupExists?: (group: number) => boolean;
       /** What tells whose a process group is; absent, as in a test that starts its runs itself, only group 1 is refused. */
       owners?: GroupOwners;
@@ -483,12 +485,11 @@ export class LoadLine {
       keptFor: (held) => this.follow.keptFor(held),
       answeredFor: (id) => this.follow.answeredFor(id),
       tableTold: (held) => this.tableTold(held),
-      adopt: (rows, held, asked) => this.members.direct(rows, held, asked),
+      adopt: (rows, held, began) => this.members.direct(rows, held, began),
       endFound: (held) => this.goneAt.has(held.id),
       passReturned: (held) => this.passReturned(held),
-      processes: () => (options.processes ?? readProcesses)(),
+      processes: () => readTable(options.processes, this.now()),
       rowsFor: (pid) => this.rowsFor(pid),
-      sampled: (rows) => rows === this.table?.rows,
       groupLives: (held) => this.groupLives(held),
       owners: options.owners,
       stopGroup: () => options.stopGroup ?? stopLoadGroup(this.jobs()),
@@ -511,13 +512,13 @@ export class LoadLine {
       watch: () => this.watch(),
       snapshot: () => this.snapshot(),
       runOf: (id) => this.runOf(id),
-      rowsFor: (pid) => this.rowsFor(pid),
+      rowsFor: async (pid) => (await this.rowsFor(pid)).rows,
       most: () => this.most(),
       empty: () => this.empty(),
       scheduled: () => this.scheduled(),
       jobs: () => this.jobs(),
       followsCgroups: () => this.follow.on,
-      freshRows: () => (this.options.processes ?? readProcesses)(),
+      freshRows: async () => (await readTable(options.processes, this.now())).rows,
       keptPlace: (taskId, demand) => this.keptPlace(taskId, demand),
       priorityOf: (taskId) => this.priorityOf(taskId),
       aheadOf: (run) => this.aheadOf(run),
@@ -1049,10 +1050,11 @@ export class LoadLine {
   }
 
   /**
-   * The sampler's table when it is fresh and lists the caller; otherwise a
-   * new listing, as for a wrapper born after the sampler's last reading.
+   * The sampler's table when it is fresh and lists the caller, marked as such
+   * when chosen, since a reading may replace it before the caller uses it;
+   * otherwise a new listing, as for a wrapper born after the sampler's last reading.
    */
-  private async rowsFor(pid: number): Promise<ProcessReading[] | null> {
+  private async rowsFor(pid: number): Promise<TableRead & { sampled: boolean }> {
     const table = this.table;
     const age = table ? this.now() - table.at : Number.NaN;
     if (
@@ -1061,8 +1063,8 @@ export class LoadLine {
       age <= RESOURCE_MAX_AGE_MS &&
       table.rows.some((row) => row.pid === pid)
     )
-      return table.rows;
-    return (this.options.processes ?? readProcesses)();
+      return { rows: table.rows, began: table.at, sampled: true };
+    return { ...(await readTable(this.options.processes, this.now())), sampled: false };
   }
 
   /**
