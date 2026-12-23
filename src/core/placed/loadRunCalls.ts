@@ -251,19 +251,23 @@ export class LoadRunCalls {
     const current = find();
     if (!current) throw new Error(`The run ${hold} has already ended; nothing was stopped.`);
     // A draining hold's group has ended, as has one whose number a check found gone,
-    // however early the table began: its number can only be another group's.
+    // however early the table began: its number can only be another group's, though
+    // the table may still show the run's own processes (`RunMembers.direct`).
     // Asked again before each signal, since the group may end at any await.
     const ownership = (
       table: readonly ProcessReading[] | null,
       known?: ReadonlySet<string>,
     ): Ownership => {
       const now = find();
-      if (!now || now.drain || this.host.endFound(now)) return "other";
-      const who = this.ownership(now, table, known);
+      if (!now || now.drain) return "other";
+      const found = this.host.endFound(now);
+      const who = found ? "other" : this.ownership(now, table, known);
       // Before the signal: a process the signal ends takes its control group's name with it.
-      if (who !== "other" && table) this.host.adopt(table, now);
+      if ((found || who !== "other") && table) this.host.adopt(table, now);
       return who;
     };
+    // A run whose end a check found before this cancel ended on its own.
+    const natural = this.host.endFound(current);
     const same = ownership(rows) !== "other";
     // The group's processes as this verified table lists them, by number and birth.
     const known = new Set(
@@ -275,8 +279,8 @@ export class LoadRunCalls {
     // for the program, so a living leader means the cancel ends a running program.
     const leader = rows.find((row) => row.pid === held.pid);
     const running =
-      state === "running" && leader?.started === held.started && leader.exited !== true;
-    this.host.cancelling.set(hold, running);
+      same && state === "running" && leader?.started === held.started && leader.exited !== true;
+    if (!natural) this.host.cancelling.set(hold, running);
     // A held claim from the ended wrapper may wake on a table read before the
     // signal and would join the line again, as a caller-ended group's would;
     // on Windows a waiting wrapper outlives the termination and reads this refusal.
@@ -318,9 +322,10 @@ export class LoadRunCalls {
       }
       const ending = find();
       // A pass begun before the group ended may show its work's first control group.
-      if (same && ending && !ending.drain) await this.host.passReturned(ending);
+      if (ending && !ending.drain) await this.host.passReturned(ending);
       this.host.check();
-      if (find()) this.host.settle((each) => each.id !== hold, CANCELLED_WHY, false);
+      if (find())
+        this.host.settle((each) => each.id !== hold, natural ? undefined : CANCELLED_WHY, false);
     } finally {
       this.host.cancelling.delete(hold);
     }
@@ -349,9 +354,9 @@ export class LoadRunCalls {
       .find((held) => held.taskId === taskId && held.state === "running" && asked(held.caller));
     if (held) {
       // Before the wait: a process that ends meanwhile takes its control group's name with it.
-      // rowsFor may give a table begun before a found end, which may list a later group.
+      // After a found end the table may list a later group, so it shows only the run's own (`RunMembers.direct`).
       const found = this.host.endFound(held);
-      if (!held.drain && !found && rows && this.ownership(held, rows) === "ours")
+      if (!held.drain && rows && (found || this.ownership(held, rows) === "ours"))
         this.host.adopt(rows, held);
       const gone = held.drain !== undefined || found || (await this.ended(held, PEAK_WAIT_MS));
       this.host.check();

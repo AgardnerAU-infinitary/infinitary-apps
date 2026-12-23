@@ -1316,6 +1316,61 @@ describe("a run whose group ends while its cancel reads the process table", () =
     expect(await cancel).toMatchObject({ id: f.a, signal: "none" });
     expect(f.signals).toEqual([]);
   });
+
+  it("keeps the claim for the scope only that table showed, as a run that ended on its own, though it sends no signal", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const f = await started();
+    engineInScope(f);
+    const open = f.holdTable();
+    const asking = f.whenAsked("table");
+    const cancel = f.line.forTask("A").cancel(f.a);
+    await asking;
+    f.end(4302);
+    vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
+    open();
+
+    expect(await cancel).toMatchObject({ id: f.a, signal: "none", kept: [SCOPE] });
+    expect(f.signals).toEqual([]);
+    expect(f.line.forTask("A").read().kept).toEqual([
+      { id: f.a, cgroups: [SCOPE], cancelled: false },
+    ]);
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+    expect(await f.line.forTask("A").peak(4301)).not.toHaveProperty("cancelled");
+
+    f.events(SCOPE, 0);
+    await f.pass();
+
+    expect(f.states()).toEqual({ B: "running" });
+    expect(f.line.endedRuns().map((run) => [run.id, run.how])).toEqual([[f.a, "released"]]);
+  });
+});
+
+describe("a cancel of a run whose end a two-second pass found while a reading's process pass is under way", () => {
+  it("keeps the claim for the control group that pass shows the run's work in, though it sends no signal", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const f = await started();
+    engineInScope(f);
+    let release = () => {};
+    const pass = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const sampler = samplerOver(f, { pass });
+    const reading = sampler.read();
+    await sampler.passAsked;
+    // The engine leaves the run's group for a session of its own, staying in the scope.
+    f.replace((rows) => rows.map((row) => (row.pid === 4305 ? { ...row, group: 4305 } : row)));
+    f.end(4302);
+    vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
+
+    const cancel = f.line.forTask("A").cancel(f.a);
+    for (let turn = 0; turn < 5; turn++) await new Promise((resolve) => setImmediate(resolve));
+    release();
+    await reading;
+
+    expect(await cancel).toMatchObject({ id: f.a, signal: "none", kept: [SCOPE] });
+    expect(f.signals).toEqual([]);
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+  });
 });
 
 describe("a table begun before a two-second pass found the run's group gone", () => {
@@ -1359,6 +1414,31 @@ describe("a table begun before a two-second pass found the run's group gone", ()
       { id: f.a, cgroups: [SCOPE], cancelled: false },
     ]);
   });
+
+  it("gives the run the control group of a process it first lists, started by one an earlier table listed in its group", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const f = await started();
+    // The supervisor exits; the engine it started lives on in the group.
+    f.replace((rows) => [...rows.filter((row) => row.pid !== 4302), ...engine(4305)]);
+    f.place(4305, SERVICE);
+    await f.pass();
+    // The engine starts a worker in the group, which moves into a scope as a pass begins.
+    f.replace((rows) => [...rows, ...engine(4306, 4305)]);
+    f.events(SCOPE, 1);
+    f.place(4306, SCOPE);
+    const began = f.time();
+    const table = f.rows();
+    f.end(4302);
+    vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
+
+    f.observeWith(table, began);
+    await f.line.cgroupsSettled();
+    await f.pass();
+
+    expect(f.line.forTask("A").read().kept).toEqual([
+      { id: f.a, cgroups: [SCOPE], cancelled: false },
+    ]);
+  });
 });
 
 describe("a cancel whose run's group ends while a reading's process pass is under way", () => {
@@ -1382,6 +1462,34 @@ describe("a cancel whose run's group ends while a reading's process pass is unde
     await reading;
 
     expect(await cancel).toMatchObject({ id: f.a, signal: "TERM", kept: [SCOPE] });
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+  });
+
+  it("keeps the claim for the control group a pass begun in its grace shows the run's work in", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const f = await started();
+    // The group lives past its termination signal.
+    f.hooks.survives = true;
+    const cancel = f.line.forTask("A").cancel(f.a);
+    await vi.waitFor(() => expect(f.signals).toEqual([4302]));
+    engineInScope(f);
+    let release = () => {};
+    const pass = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const sampler = samplerOver(f, { pass });
+    const reading = sampler.read();
+    await sampler.passAsked;
+    // The engine leaves the group for a session of its own, then the group ends in the grace.
+    f.replace((rows) => rows.map((row) => (row.pid === 4305 ? { ...row, group: 4305 } : row)));
+    f.end(4302);
+    // The cancel's next look in its grace finds the group gone.
+    await vi.advanceTimersByTimeAsync(CANCEL_GRACE_MS);
+    release();
+    await reading;
+
+    expect(await cancel).toMatchObject({ id: f.a, signal: "TERM", kept: [SCOPE] });
+    expect(f.signals).toEqual([4302]);
     expect(f.states()).toEqual({ A: "running", B: "waiting" });
   });
 });
