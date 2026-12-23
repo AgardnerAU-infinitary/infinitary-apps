@@ -116,6 +116,26 @@ describe("a page's call to a port on the browser's computer while the captain ho
     expect(reachOf(browsers)).toEqual({ id: 2, site: SITE, port: "127.0.0.1:65112" });
   });
 
+  /**
+   * Intent: the review's finding that a frame of another site's call to a
+   * port took the place of the page's own waiting ask, which the view never
+   * shows for another site, so the sign-in stayed stuck.
+   */
+  it("tries no port for a frame of another site's call, and keeps the page's own ask", async () => {
+    const { browsers, page, tried } = await held();
+    const frame = "https://tracker.example/pixel";
+    expect(probe(page, LISTENING, frame)).toBe(false);
+    await flush();
+    expect(tried).toEqual([]);
+    expect(browsers.fact("t1")).not.toHaveProperty("reach");
+    probe(page, LISTENING);
+    await flush();
+    probe(page, LISTENING, frame);
+    await flush();
+    expect(tried).toEqual([LISTENING]);
+    expect(reachOf(browsers)).toEqual({ id: 1, site: SITE, port: "127.0.0.1:65112" });
+  });
+
   it("refuses an answer to a number the page no longer asks", async () => {
     const { browsers, page, handle } = await held();
     probe(page, LISTENING);

@@ -29,6 +29,29 @@ const chrome =
 /** A name off this computer the guard resolves to a stand-in address, which it reaches on loopback. */
 const PUBLIC_NAME = "shop.example.com";
 const PUBLIC_ADDRESS = "93.184.215.14";
+const TREE = `const q = new URLSearchParams(location.search);
+const me = q.get('me') || 'top';
+const at = { A: 'http://${PUBLIC_NAME}:' + location.port, B: 'http://localhost:' + location.port };
+const child = { top: 'f1', f1: 'f2' }[me];
+if (child) {
+  const frame = document.createElement('iframe');
+  q.set('me', child);
+  frame.src = at[q.get(child)] + '/node?' + q;
+  document.body.append(frame);
+}
+const windows = { top: () => top, f1: () => top.frames[0], f2: () => top.frames[0].frames[0] };
+addEventListener('message', (event) => {
+  if (event.data === 'loaded') windows[q.get('mover')]().postMessage('go', '*');
+  else if (event.data === 'go') {
+    try {
+      windows[q.get('target')]().location = q.get('to');
+      top.postMessage('moved', '*');
+    } catch {
+      top.postMessage('refused', '*');
+    }
+  } else if (me === 'top') s.textContent = 'case ' + event.data;
+});
+if (me === 'f2') top.postMessage('loaded', '*');`;
 const PROBE = (path: string) =>
   `fetch('http://127.0.0.1:' + location.hash.slice(1) + '/${path}').then((answer) => 'probe ' + answer.status, () => 'probe refused')
   .then((words) => { document.getElementById('probe').textContent = words; });`;
@@ -60,6 +83,11 @@ o.src = ad + '/app-ad' + location.search;</script>`,
 <a id="a" target="_top">Open</a><script>
 a.href = location.search === '?redirect' ? '/app-redirect-top' : 'stand-in-authenticator://other-top';
 requestAnimationFrame(() => requestAnimationFrame(() => parent.postMessage('drawn', '*')));</script>`,
+  // A page, its frame f1 and f1's frame f2, each frame of the site its query
+  // names (A the page's, B another); once f2 has loaded, the query's mover
+  // moves its target to an app link, and the page shows whether Chrome let it.
+  "/tree": `<!doctype html><title>Tree</title><p id="s">case waiting</p><script>${TREE}</script>`,
+  "/node": `<!doctype html><title>Node</title><body><script>${TREE}</script>`,
 };
 const WORKER = `const [port, path] = location.search.slice(1).split('&');
 fetch('http://127.0.0.1:' + port + '/' + path).catch(() => undefined);`;
@@ -321,6 +349,65 @@ describe.skipIf(!chrome)("a program on this computer in Google Chrome", () => {
       "stand-in-authenticator://other-top true no page",
       `stand-in-authenticator://other-top-redirect true ${other}/app-redirect-top`,
     ]);
+    page.close();
+  });
+
+  /**
+   * Intent: the captain's rule that only a move the sign-in page's own site
+   * made raises the Allow once row, with the review's finding that a frame of
+   * another site could raise it by moving a frame of the page's site it
+   * embeds. A bounded check over every frame tree of the page and two nested
+   * frames, each of the page's site or another, and every frame moving each
+   * frame under the page: Chrome's host names as a move's maker only the
+   * document that made it, or none, and names a document's move of a frame
+   * of its own origin.
+   */
+  it("names only the document that made a frame's move to another app, in every tree of two nested frames", async () => {
+    const origin = { A: `http://${PUBLIC_NAME}:${site.port}`, B: `http://localhost:${site.port}` };
+    const heard = new Map<string, string[]>();
+    const { open } = await opening((request) => {
+      if (!opensAnotherApp(request.url)) return true;
+      const at = heard.get(request.url) ?? [];
+      heard.set(request.url, [...at, `${request.topLevel} ${request.page ?? "no page"}`]);
+      return false;
+    });
+    const page = await engine().open(open);
+    const wrong: string[] = [];
+    const ran: string[] = [];
+    for (const f1 of ["A", "B"] as const) {
+      for (const f2 of ["A", "B"] as const) {
+        const sites = { top: "A", f1, f2 } as const;
+        for (const mover of ["top", "f1", "f2"] as const) {
+          for (const target of ["f1", "f2"] as const) {
+            const name = `${f1}${f2}-${mover}-${target}`.toLowerCase();
+            const to = `stand-in-authenticator://${name}`;
+            const query = new URLSearchParams({ f1, f2, mover, target, to });
+            await page.load(`${origin.A}/tree?${query}`);
+            const status = await until(async () => {
+              const words = await textOf(page, "case ");
+              return words === "case moved" || words === "case refused" ? words : undefined;
+            });
+            if (status === "case refused") {
+              if (heard.has(to)) wrong.push(`${name}: Chrome refused it, yet ${heard.get(to)}`);
+              continue;
+            }
+            ran.push(name);
+            const maker = origin[sites[mover]];
+            const made = await until(() => heard.get(to));
+            const named =
+              sites[mover] === sites[target]
+                ? [`false ${maker}`]
+                : [`false ${maker}`, "false no page"];
+            if (made.length !== 1 || !named.includes(made[0] ?? "")) {
+              wrong.push(`${name}: ${maker} made it, heard ${made.join(", ")}`);
+            }
+          }
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
+    // The review's case: a frame of another site moving the frame of the page's site it embeds.
+    expect(ran).toContain("ba-f1-f2");
     page.close();
   });
 });

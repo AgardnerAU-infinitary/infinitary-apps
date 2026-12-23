@@ -414,13 +414,15 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   /**
    * Chrome started a move to an address only another app could open, one
    * the page's guard could not cancel, such as a frame written in the page
-   * itself. The core is asked so it hears of it, with the moving frame's
-   * own origin as its maker, or none for a frame not yet loaded, and none
-   * for the page itself: the page's own moves reach the core through its
-   * guard and its answers, and the guard never hears a move of the whole
-   * page another origin's frame made, such as by its `target=_top` link
-   * (the HTML standard's navigate event fires only for a same-origin
-   * maker). When an app on this computer claims the address, Chrome's
+   * itself. The core is asked so it hears of it, with no maker: Chrome's
+   * report names none, and the moving document's origin is no answer,
+   * since a move the guard never heard was made by another origin's
+   * document (the HTML standard's navigate event fires only for a maker
+   * that may read the moving document), such as a frame of another site
+   * moving a frame of the page's site it embeds, or the whole page by its
+   * `target=_top` link. A document's moves of its own origin's frames and
+   * page reach the core through its guard and its answers, with their
+   * maker. When an app on this computer claims the address, Chrome's
    * question about it stops the page taking input until someone answers it
    * in Chrome's own window; a reload keeps that question and a move to
    * another document closes it, so the page goes to a blank page and back,
@@ -433,9 +435,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   const startedApp = (params: Record<string, unknown>, from: string): void => {
     const to = String(params.url ?? "");
     if (!opensAnotherApp(to)) return;
-    const top = from === sessionId && params.frameId === targetId;
-    const page = top ? undefined : requesterOf(params, from);
-    open.allow({ url: to, topLevel: top, ...(page ? { page } : {}) });
+    open.allow({ url: to, topLevel: from === sessionId && params.frameId === targetId });
     if (!recovers || formAnswer || !input.claims(to)) return;
     recovers = false;
     const at = url;

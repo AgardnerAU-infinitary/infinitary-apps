@@ -6,6 +6,7 @@ import type {
 } from "@shared/taskBrowser";
 import type { HostBrowserAsk } from "../host";
 import {
+  addressOf,
   type Browser,
   type BrowsersCore,
   type PageAsk,
@@ -143,10 +144,13 @@ export class SiteAsks {
    * where a program listens waits for the captain's Allow once, one at a
    * time per site; one that answered while another call of its site waits
    * is tried again on the page's next call. Nothing is tried while the
-   * crewmate drives.
+   * crewmate drives, nor for a call another site's document made, such as
+   * a frame's: the view asks only for the page's site, and that call's ask
+   * would take the place of the page's own.
    */
   pageCalled(taskId: string, browser: Browser, request: PageRequest): void {
     if (browser.control !== "captain" || request.topLevel || request.frame || !request.page) return;
+    if (siteOf(request.page) !== siteOf(addressOf(browser, browser.current))) return;
     const page = URL.parse(request.page);
     const target = answerTarget(request.url);
     if (!page || !target || (page.protocol !== "http:" && page.protocol !== "https:")) return;
