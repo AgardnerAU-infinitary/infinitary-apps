@@ -77,7 +77,7 @@ describe("a custom connection session's usage", () => {
     const account = await world.vault.customSave(draft.draftId ?? "", false);
     const runtime = await world.vault.runtimeFor(account.id);
     const factory = createPiSessionFactory({ agentDir: join(world.paths.userData, "agent") });
-    const usageOf = async (model: string, level: "high") => {
+    const usageOf = async (model: string, level: "high", turns: "rolling" | "one" = "rolling") => {
       const session = await factory.open({
         machine: "local",
         owner: "synthetic-session",
@@ -96,7 +96,10 @@ describe("a custom connection session's usage", () => {
             run: ({ text }) => ({ text }),
           }),
         ],
-        shape: { turns: "rolling", record: { dir: join(world.paths.userData, "sessions") } },
+        shape:
+          turns === "one"
+            ? { turns: "one" }
+            : { turns: "rolling", record: { dir: join(world.paths.userData, "sessions") } },
       });
       const events: SessionEvent[] = [];
       session.subscribe((event) => events.push(event));
@@ -126,6 +129,14 @@ describe("a custom connection session's usage", () => {
 
     // The tool call, then the answer after it: two requests, each its own usage.
     expect(await usageOf(pro, "high")).toEqual({
+      sent: [{ reasoning_effort: "max" }, { reasoning_effort: "max" }],
+      usage: [
+        { effort: "max", providerName: "baseten" },
+        { effort: "max", providerName: "baseten" },
+      ],
+    });
+    // A one-shot session, as a decision check or a model question opens, names the same.
+    expect(await usageOf(pro, "high", "one")).toEqual({
       sent: [{ reasoning_effort: "max" }, { reasoning_effort: "max" }],
       usage: [
         { effort: "max", providerName: "baseten" },
