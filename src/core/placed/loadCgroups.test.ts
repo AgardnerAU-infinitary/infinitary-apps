@@ -1,4 +1,5 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import type { CpuInfo } from "node:os";
 import { dirname, join } from "node:path";
 import { loadRunWords } from "@shared/load";
 import {
@@ -12,7 +13,8 @@ import { runTaskAxiCli } from "../axi/cli";
 import { loadAxi, peakLine } from "../axi/loadCommands";
 import { JOURNAL_FILE, LoadLine } from "./loadLine";
 import { CANCEL_GRACE_MS, PEAK_WAIT_MS } from "./loadRunCalls";
-import { type ProcessReading, processesFromPs } from "./processResources";
+import { type ProcessPass, type ProcessReading, processesFromPs } from "./processResources";
+import { ResourceSampler } from "./resourceSampler";
 import {
   type CgroupState,
   cgroupPath,
@@ -710,6 +712,137 @@ describe("a process table under way when the run's group ends", () => {
     f.observe();
 
     expect(await peak).toMatchObject({ id: f.a, ended: false, kept: [SCOPE] });
+  });
+});
+
+/**
+ * The app's sampler over the fixture's table and clock, handing the line each process pass
+ * as it returns and its reading once the memory read answers. `between` runs in the
+ * reading's processor window, between its two passes; `memory` holds the memory read.
+ */
+function samplerOver(
+  f: Awaited<ReturnType<typeof started>>,
+  hold: { between?: () => void; memory?: Promise<void> } = {},
+) {
+  let idle = 0;
+  let asked = () => {};
+  const memoryAsked = new Promise<void>((resolve) => {
+    asked = resolve;
+  });
+  const sampler = new ResourceSampler({
+    now: f.time,
+    wait: async (ms) => {
+      hold.between?.();
+      hold.between = undefined;
+      f.wait(ms);
+    },
+    cpus: (): CpuInfo[] => [
+      { model: "test", speed: 1, times: { user: 1, nice: 0, sys: 1, idle: idle++, irq: 0 } },
+    ],
+    processes: async (): Promise<ProcessPass> => ({
+      rows: f.rows(),
+      began: f.time(),
+      ended: f.time(),
+      beganWall: Date.parse("Tue Nov  3 21:30:00 2026"),
+    }),
+    memory: async () => {
+      asked();
+      await hold.memory;
+      return reading.status === "sampled" ? reading.memory : null;
+    },
+    passed: (pass) => f.line.passed(pass),
+    observed: (observation, processes, began, window, cpuWindow) =>
+      f.line.observe(observation, processes, began, window, cpuWindow),
+  });
+  return { read: () => sampler.read(), memoryAsked };
+}
+
+describe("a reading whose process pass shows the run's work in a scope before its group ends", () => {
+  it("keeps the claim when the two-second pass gives up waiting while the reading still waits on its memory read", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const f = await started();
+    engineInScope(f);
+    let open = () => {};
+    const memory = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    const sampler = samplerOver(f, { memory });
+    const reading = sampler.read();
+    await sampler.memoryAsked;
+    // Both passes showed the engine in the scope; it leaves the group as the group ends.
+    f.end(4302);
+
+    vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
+    f.wait(RESOURCE_MAX_AGE_MS);
+    vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
+    await f.line.cgroupsSettled();
+
+    expect(f.line.forTask("A").read().kept).toEqual([
+      { id: f.a, cgroups: [SCOPE], cancelled: false },
+    ]);
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+    open();
+    await reading;
+    await f.line.cgroupsSettled();
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+  });
+
+  it("keeps the claim when only the reading's first pass shows the scope", async () => {
+    const f = await started();
+    engineInScope(f);
+    // The engine leaves the group as the group ends, between the reading's two passes.
+    const sampler = samplerOver(f, { between: () => f.end(4302) });
+
+    await sampler.read();
+    await f.line.cgroupsSettled();
+
+    expect(f.line.forTask("A").read().kept).toEqual([
+      { id: f.a, cgroups: [SCOPE], cancelled: false },
+    ]);
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+  });
+});
+
+/** Another group takes run A's ended number 4302: its leader has exited, and its process 4310 lives in a scope of its own. */
+function takeNumber(f: Awaited<ReturnType<typeof started>>) {
+  f.add(4302, "Tue Nov  3 22:40:00 2026");
+  f.replace((rows) => [
+    ...rows.filter((row) => row.pid !== 4302),
+    ...(processesFromPs("  4310     1  4302 0:00.01  1200 Tue Nov  3 22:40:01 2026\n") ?? []),
+  ]);
+  f.events(scopeOf(4310), 1);
+  f.place(4310, scopeOf(4310));
+}
+
+describe("a group that takes an ended run's number before a table tells the run's end", () => {
+  it("is never the run's: a table begun after the two-second pass found the number gone ends the run", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const f = await started();
+    f.end(4302);
+    vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+
+    takeNumber(f);
+    vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
+    await f.pass();
+
+    expect(f.line.forTask("A").read().kept).toBeUndefined();
+    expect(f.states()).toEqual({ B: "running" });
+  });
+
+  it("takes no signal from the run's cancel", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const f = await started();
+    f.end(4302);
+    vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
+    takeNumber(f);
+    f.wait(100);
+
+    const answer = await f.line.forTask("A").cancel(f.a);
+
+    expect(answer).toMatchObject({ id: f.a, signal: "none" });
+    expect(answer).not.toHaveProperty("kept");
+    expect(f.signals).toEqual([]);
   });
 });
 

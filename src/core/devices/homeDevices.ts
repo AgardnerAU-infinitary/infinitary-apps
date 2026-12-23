@@ -403,6 +403,7 @@ export async function startHomeDevices(options: {
           }),
     },
     repeat: restClock.every,
+    passed: (pass) => loadLine.passed(pass),
     observed: (observation, processes, started, window, cpuWindow) =>
       loadLine.observe(observation, processes, started, window, cpuWindow),
     diskObserved: (disk) => loadLine.observeDisk(disk),

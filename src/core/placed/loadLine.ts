@@ -67,7 +67,7 @@ import {
 } from "./loadRunCalls";
 import { LoadStoreFailure, messageOf, refusalOf, STOP_WORDS, stopCauseOf } from "./loadStopped";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
-import { type ProcessReading, readProcesses } from "./processResources";
+import { type ProcessPass, type ProcessReading, readProcesses } from "./processResources";
 import { processRoots } from "./processRoots";
 import { emptyCapacity, pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
 import type { CpuWindow, ProcessWindow } from "./resourceSampler";
@@ -310,8 +310,15 @@ export class LoadLine {
   /** Waiting for the next readable process table (`tableTold`), and when the newest one began. */
   private readonly tableWaiters: (() => void)[] = [];
   private tableBegan = -Infinity;
-  /** When a check of each running hold's group number first found it gone (`tablePending`). */
+  /**
+   * When a check of each running hold's group number first found it gone
+   * (`tablePending`). Kept while the hold stays, even once the number answers
+   * again: only another group can have taken it, so a table begun since never
+   * lists the hold's run (`livesIn`).
+   */
   private readonly goneAt = new Map<string, number>();
+  /** The newest process pass the sampler handed over as it returned (`passed`), and when it began. */
+  private lastPass: { rows: ProcessReading[]; began: number } | undefined;
   /** Held claims, each told when the line changes so it can see whether its run did. */
   private readonly listeners = new Set<LoadListener>();
   /** Runs that left the line, oldest first, until the home keeps them (`loadEnded.ts`). */
@@ -466,6 +473,7 @@ export class LoadLine {
       answeredFor: (id) => this.follow.answeredFor(id),
       tableTold: (held) => this.tableTold(held),
       adopt: (rows, held) => this.follow.adopt(rows, new Map([[held.pid, held.id]])),
+      endedBy: (held, at) => this.endedBy(held, at),
       processes: () => (options.processes ?? readProcesses)(),
       rowsFor: (pid) => this.rowsFor(pid),
       groupLives: (held) => this.groupLives(held),
@@ -638,25 +646,12 @@ export class LoadLine {
         const living = new Map<number, number>();
         for (const row of processes)
           if (!row.exited) living.set(row.group, (living.get(row.group) ?? 0) + 1);
-        const tableAt = this.latest.at;
+        // The sampler's reading began before its last pass did; that pass's own start,
+        // when it handed the pass over, tells whether the table began after a group ended.
+        const tableAt = this.lastPass?.rows === processes ? this.lastPass.began : this.latest.at;
         const predates = (held: Held) => (this.asked.get(held.id) ?? -Infinity) > tableAt;
-        const lives = (held: Held): boolean => {
-          if (!living.has(held.pid)) return false;
-          const leader = byPid.get(held.pid);
-          // A reused group identifier is not the group this caller registered.
-          return !leader || leader.group !== held.pid || leader.started === held.started;
-        };
-        // Only to the hold this table verified: a later hold on the same group number takes none.
-        this.follow.adopt(
-          processes,
-          new Map(
-            this.held
-              .filter(
-                (held) => held.state === "running" && !held.drain && !predates(held) && lives(held),
-              )
-              .map((held) => [held.pid, held.id]),
-          ),
-        );
+        const lives = this.livesIn(processes, tableAt);
+        this.adoptVerified(processes, tableAt);
         this.settle((held) => predates(held) || lives(held));
         // A waiter whose caller ended would start a run nobody reads (INF-2570).
         const orphaned = this.held.filter((held) => callerGone(held, byPid));
@@ -726,6 +721,72 @@ export class LoadLine {
       this.tableBegan = Math.max(this.tableBegan, this.latest.at);
       for (const resolve of this.tableWaiters.splice(0)) resolve();
     }
+  }
+
+  /**
+   * Each process pass as the sampler's read of it returns, before the rest of
+   * its reading: the control groups it shows the runs' work in are recorded at
+   * once, from every pass of the reading, so a run whose group ends while the
+   * reading finishes keeps each one (`tablePending`).
+   */
+  passed(pass: ProcessPass): void {
+    if (this.stopped || this.failure || !pass.rows) return;
+    this.lastPass = { rows: pass.rows, began: pass.began };
+    try {
+      this.adoptVerified(pass.rows, pass.began);
+    } catch (error) {
+      this.failure = error;
+      return;
+    }
+    this.tableBegan = Math.max(this.tableBegan, pass.began);
+    for (const resolve of this.tableWaiters.splice(0)) resolve();
+  }
+
+  /**
+   * Whether a table begun at `at` lists each hold's group as the one its caller
+   * registered: a group with a living process, whose leader, if listed, has the
+   * registered birth, and whose number no check had found gone before the
+   * table began, since then another group holds it (`endedBy`).
+   */
+  private livesIn(rows: readonly ProcessReading[], at: number): (held: Held) => boolean {
+    const byPid = new Map(rows.map((row) => [row.pid, row]));
+    const living = new Set(rows.filter((row) => !row.exited).map((row) => row.group));
+    return (held) => {
+      if (!living.has(held.pid) || this.endedBy(held, at)) return false;
+      const leader = byPid.get(held.pid);
+      return !leader || leader.group !== held.pid || leader.started === held.started;
+    };
+  }
+
+  /**
+   * Records the control groups a table begun at `at` shows each running hold's
+   * work in, only for a hold it verified: a hold claimed after it began, or a
+   * later hold on the same group number, takes none.
+   */
+  private adoptVerified(rows: readonly ProcessReading[], at: number): void {
+    const lives = this.livesIn(rows, at);
+    this.follow.adopt(
+      rows,
+      new Map(
+        this.held
+          .filter(
+            (held) =>
+              held.state === "running" &&
+              !held.drain &&
+              (this.asked.get(held.id) ?? -Infinity) <= at &&
+              lives(held),
+          )
+          .map((held) => [held.pid, held.id]),
+      ),
+    );
+  }
+
+  /**
+   * Whether a check found the hold's group number gone before `at` (`goneAt`).
+   * A table begun the same moment may predate the check (`tablePending`).
+   */
+  private endedBy(held: Held, at: number): boolean {
+    return (this.goneAt.get(held.id) ?? Infinity) < at;
   }
 
   /**
@@ -1613,8 +1674,7 @@ export class LoadLine {
       if (!this.recover()) return;
       try {
         this.settle((held) => {
-          if (!this.groupLives(held)) return this.tablePending(held);
-          this.goneAt.delete(held.id);
+          if (this.goneAt.has(held.id) || !this.groupLives(held)) return this.tablePending(held);
           return true;
         });
         for (const id of this.goneAt.keys())
