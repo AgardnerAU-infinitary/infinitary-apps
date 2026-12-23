@@ -102,6 +102,11 @@ export type Placed = {
   batches: number;
   /** Reports answered since the last kept turn's end, given again to an adopting turn. */
   replays: CallLine[];
+  /**
+   * The ledger's first read, on the log thread, which fills `replays`: a
+   * conversation's open and its events wait for it. It never rejects.
+   */
+  ledgerRead: Promise<void>;
   /** The existing event lane waits for adopting report callbacks to commit. */
   replaying?: Promise<void>;
   /** It was caught up the last time the lane was let go. */
@@ -241,6 +246,7 @@ export function loadPlaced(
     chain: Promise.resolve(),
     batches: 0,
     replays: [],
+    ledgerRead: Promise.resolve(),
     released: false,
     closed: false,
     openCalls: new Set(),
@@ -263,15 +269,24 @@ export function loadPlaced(
     spec: undefined,
   };
   known.set(task, placed);
-  // The reports a turn this Mac had not finished gave: a restart here replays them.
-  try {
-    placed.replays = ledger.reports(placed.ended);
-  } catch (caught) {
-    // A task loads wherever its computer is heard, its roster included: answers
-    // that cannot be read fail each call that needs them, not that computer.
+  // The reports a turn this Mac had not finished gave: a restart here replays
+  // them. A task loads wherever its computer is heard, its roster included, so
+  // its answers are read off the main thread, and answers that cannot be read
+  // fail each call that needs them, not that computer.
+  const unread = placed.replays;
+  const couldNotRead = (caught: unknown) =>
     // i18n-exempt: a log line for reading later, never shown in the window
     log(`could not read ${task}'s kept answers: ${errorText(caught)}`);
-  }
+  placed.ledgerRead = ledger.indexed().then(() => {
+    // A count taken up meanwhile (`takeCount`) set them already, and set the
+    // earlier conversation's answers aside: those reports are not this one's.
+    if (placed.replays !== unread) return;
+    try {
+      placed.replays = ledger.reports(kept.ended);
+    } catch (caught) {
+      couldNotRead(caught);
+    }
+  }, couldNotRead);
   return placed;
 }
 

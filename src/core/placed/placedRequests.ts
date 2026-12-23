@@ -178,6 +178,9 @@ export class PlacedRequests {
       return run as Promise<InvokeResponse<C>>;
     }
     const callId = asked.callId as string;
+    // Whether it was answered is decided below in one step, with nothing
+    // awaited between it and the call's start, so one asked twice is done once.
+    await placed.ledger.indexed();
     const kept = placed.ledger.answered(callId);
     if (kept) {
       const line = await kept;
@@ -266,6 +269,7 @@ export class PlacedRequests {
     placed: Placed,
     records: readonly PlacedEventRecord[],
   ): Promise<{ through: number; kept: number }> {
+    await placed.ledgerRead;
     const first = records[0]?.seq;
     if (first !== undefined && first !== placed.through + 1 && placed.placeFrom !== "events")
       await this.reach.recount(

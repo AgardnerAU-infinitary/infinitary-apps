@@ -161,6 +161,8 @@ export class PlacedOpens {
     if (spec.personalResources) await this.reach.personal?.bring(deviceId);
     const task = spec.owner;
     const placed = this.reach.load(task, deviceId);
+    // The reports it gives the conversation once open (`replays`).
+    await placed.ledgerRead;
     const refresh = this.options.browsers?.()?.legacyRefreshRequired?.(deviceId, task);
     if (refresh && placedSpec.reattach) throw new NeedsNewConversation(task);
     if (refresh)

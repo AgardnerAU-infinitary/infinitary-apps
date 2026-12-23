@@ -67,6 +67,14 @@ type CallsFile = { file: string };
  */
 type KeptCall = LineSpot & { in: CallsFile; after: number; report?: CallLine };
 
+/**
+ * What the log thread answers of each kept answer's line (`indexed`): the
+ * answer itself is left out, since only a callback asked again reads it, and
+ * a report's line comes whole, since a load replays it (`reports`).
+ */
+const INDEX_OMITS = ["answer"] as const;
+const INDEX_WHOLE = "report";
+
 /** The files that count one conversation's events (`setAside`). */
 const COUNTED_FILES = ["state.json", "calls.jsonl", "begun.jsonl"] as const;
 
@@ -76,6 +84,10 @@ export class PlacedLedger {
    * use; an answer whose sync is not done yet holds its place as `undefined`.
    */
   private calls: Map<string, KeptCall | undefined> | undefined;
+  /** `calls` being read on the log thread (`indexed`). */
+  private indexing: Promise<void> | undefined;
+  /** Counts `reread`s, so an index read on the log thread before the last one is not taken. */
+  private rereads = 0;
   /** The file this ledger appends to now, which `setAside` moves away. */
   private callsIn: CallsFile;
   /** `begun.jsonl`, read once at the first change. */
@@ -236,10 +248,46 @@ export class PlacedLedger {
   }
 
   /**
+   * Reads where each answer sits on the log thread (`AppendLog.outlines`),
+   * once, so the reads after it parse nothing on the main thread. A home's
+   * restart loads every task it hears of, and each task's kept answers run
+   * to megabytes: parsed on the main thread, the first message from a
+   * computer that runs work held it for up to a second. A read that cannot
+   * be done rejects, and the next call reads again.
+   */
+  indexed(): Promise<void> {
+    if (this.calls) return Promise.resolve();
+    this.indexing ??= this.index().finally(() => {
+      this.indexing = undefined;
+    });
+    return this.indexing;
+  }
+
+  private async index(): Promise<void> {
+    for (;;) {
+      const into = this.callsIn;
+      const rereads = this.rereads;
+      const lines = await this.callLog.outlines(INDEX_OMITS, INDEX_WHOLE);
+      // Read on this thread meanwhile, by a caller that could not wait: that read is newer.
+      if (this.calls) return;
+      // Written again whole, or set aside, while the thread read it: read it again.
+      if (rereads !== this.rereads || into !== this.callsIn) continue;
+      const calls = new Map<string, KeptCall | undefined>();
+      for (const { value, spot } of lines) {
+        const call = callLineOf(value);
+        if (call) calls.set(call.callId, keptCall(into, spot, call));
+      }
+      this.calls = calls;
+      return;
+    }
+  }
+
+  /**
    * The answer kept under `callId`, read back from its file off the main
    * thread; undefined at once while none is kept, so its caller knows in the
-   * same step whether to do the callback. A line that can no longer be read
-   * rejects, so nothing is done again over an answer the file held.
+   * same step whether to do the callback. Before `indexed` resolves, this
+   * reads the whole file on the calling thread. A line that can no longer be
+   * read rejects, so nothing is done again over an answer the file held.
    */
   answered(callId: string): Promise<CallLine> | undefined {
     const kept = this.read().get(callId);
@@ -272,7 +320,8 @@ export class PlacedLedger {
     if (line?.callId === callId) return line;
     // Written again whole without `reread`, or set aside while it was read:
     // where its line sits now is read again once.
-    if (kept.in === this.callsIn) this.calls = undefined;
+    if (kept.in === this.callsIn) this.reread();
+    await this.indexed();
     const again = this.read().get(callId);
     const reread = again && (await callLineAt(again));
     if (reread?.callId === callId) return reread;
@@ -305,6 +354,7 @@ export class PlacedLedger {
   /** `calls.jsonl` was rewritten in place: it is read again at its next use. */
   reread(): void {
     this.calls = undefined;
+    this.rereads += 1;
   }
 
   /** Synced before a non-repeatable change; a cut answer must never repeat its effect. */
