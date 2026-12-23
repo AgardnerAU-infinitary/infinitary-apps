@@ -50,6 +50,8 @@ export const heldSchema = z.object({
    * claim until each reads empty. Its group's number may be another group's by now.
    */
   drain: z.enum(["cancelled", "ended"]).optional(),
+  /** A draining run whose cancel found its program still running (`LoadPeak.cancelled`). */
+  stopped: z.literal(true).optional(),
 });
 export type Held = z.infer<typeof heldSchema>;
 
@@ -170,12 +172,15 @@ export type LoadRunHost = {
   held: () => Held[];
   commit: (next: Held[], why?: string, keep?: boolean, ending?: LoadEnding) => void;
   /**
-   * Takes the holds `stays` refuses out of the line, except one whose own control
-   * groups still hold a process or cannot be read, which stays, marked draining.
+   * Takes the holds `stays` refuses out of the line, except a started run that
+   * follows a control group of its own, which stays, marked draining, until a
+   * later control-group read finds each empty.
    */
   settle: (stays: (held: Held) => boolean, why?: string, keep?: boolean) => void;
   /** A draining hold's control groups that are not shown empty; none for any other hold. */
   keptFor: (held: Held) => string[];
+  /** Resolves once every control-group read begun so far has ended (`LoadLine.cgroupsSettled`). */
+  cgroupsSettled: () => Promise<void>;
   processes: () => Promise<ProcessReading[] | null>;
   rowsFor: (pid: number) => Promise<ProcessReading[] | null>;
   /** Whether the hold's group still exists, as far as the line may ask (`LoadLine.groupLives`). */
@@ -279,6 +284,8 @@ export class LoadRunCalls {
     } finally {
       this.host.cancelling.delete(hold);
     }
+    // A draining run's answer waits for a read begun after its group ended.
+    await this.host.cgroupsSettled();
     const left = find();
     const kept = left ? this.host.keptFor(left) : [];
     return { id: hold, state, signal, ...(kept.length ? { kept } : {}) };
@@ -306,6 +313,9 @@ export class LoadRunCalls {
       this.host.check();
       if (gone && this.host.held().some((each) => each.id === held.id))
         this.host.settle((each) => each.id !== held.id);
+      // A draining run's answer waits for a read begun after its group ended.
+      await this.host.cgroupsSettled();
+      this.host.check();
       const current = this.host.held().find((each) => each.id === held.id);
       if (current) {
         const kept = this.host.keptFor(current);
@@ -314,7 +324,9 @@ export class LoadRunCalls {
           demand: current.demand,
           ...this.peakOf(current),
           ended: false,
-          ...(this.host.cancelling.get(current.id) ? { cancelled: true as const } : {}),
+          ...(this.host.cancelling.get(current.id) || current.stopped
+            ? { cancelled: true as const }
+            : {}),
           ...(kept.length ? { kept } : {}),
         };
       }
