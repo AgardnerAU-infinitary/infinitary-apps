@@ -307,6 +307,8 @@ export class LoadLine {
    * claim verifies a caller it already lists without another listing.
    */
   private table: { rows: ProcessReading[]; at: number } | undefined;
+  /** Waiting for the next process table (`nextTable`). */
+  private readonly tableWaiters: (() => void)[] = [];
   /** Held claims, each told when the line changes so it can see whether its run did. */
   private readonly listeners = new Set<LoadListener>();
   /** Runs that left the line, oldest first, until the home keeps them (`loadEnded.ts`). */
@@ -459,6 +461,7 @@ export class LoadLine {
       settle: (stays, why, keep) => this.settle(stays, why, keep),
       keptFor: (held) => this.follow.keptFor(held),
       answeredFor: (id) => this.follow.answeredFor(id),
+      nextTable: (held, ms) => this.nextTable(held, ms),
       adopt: (rows, held) => this.follow.adopt(rows, new Map([[held.pid, held.id]])),
       processes: () => (options.processes ?? readProcesses)(),
       rowsFor: (pid) => this.rowsFor(pid),
@@ -489,6 +492,7 @@ export class LoadLine {
       scheduled: () => this.scheduled(),
       jobs: () => this.jobs(),
       followsCgroups: () => this.follow.on,
+      freshRows: () => (this.options.processes ?? readProcesses)(),
       keptPlace: (taskId, demand) => this.keptPlace(taskId, demand),
       priorityOf: (taskId) => this.priorityOf(taskId),
       aheadOf: (run) => this.aheadOf(run),
@@ -644,7 +648,9 @@ export class LoadLine {
           processes,
           new Map(
             this.held
-              .filter((held) => held.state === "running" && !predates(held) && lives(held))
+              .filter(
+                (held) => held.state === "running" && !held.drain && !predates(held) && lives(held),
+              )
               .map((held) => [held.pid, held.id]),
           ),
         );
@@ -713,6 +719,38 @@ export class LoadLine {
     }
     // A reading can change a waiting run's reason without changing the saved line.
     this.notify();
+    if (processes) for (const resolve of this.tableWaiters.splice(0)) resolve();
+  }
+
+  /**
+   * Whether the next process table, not a check of the group's number alone,
+   * tells that a run's group has ended: on Linux a table under way may show its
+   * first process in a control group of its own (`CgroupFollow.adopt`), so while
+   * the sampler reads tables a run that may follow one leaves at its table.
+   */
+  private tableDecides(held: Held): boolean {
+    const age = this.table ? this.now() - this.table.at : Number.NaN;
+    return (
+      this.follow.on &&
+      held.state === "running" &&
+      !held.drain &&
+      held.home !== undefined &&
+      age >= 0 &&
+      age <= RESOURCE_MAX_AGE_MS
+    );
+  }
+
+  /** Resolves at the next process table when it decides the run's end (`tableDecides`), else at once; at most `ms` later. */
+  private async nextTable(held: Held, ms: number): Promise<void> {
+    if (!this.tableDecides(held)) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([
+      new Promise<void>((resolve) => this.tableWaiters.push(resolve)),
+      new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, ms);
+      }),
+    ]);
+    clearTimeout(timer);
   }
 
   /**
@@ -1555,7 +1593,7 @@ export class LoadLine {
     const pass = () => {
       if (!this.recover()) return;
       try {
-        this.settle((held) => this.groupLives(held));
+        this.settle((held) => this.groupLives(held) || this.tableDecides(held));
         this.admit();
         this.follow.refresh();
         if (!this.active && this.timer) {

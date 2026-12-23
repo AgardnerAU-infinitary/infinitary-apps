@@ -1,7 +1,11 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { loadRunWords } from "@shared/load";
-import { RESOURCE_REFRESH_MS, type ResourceObservation } from "@shared/resources";
+import {
+  RESOURCE_MAX_AGE_MS,
+  RESOURCE_REFRESH_MS,
+  type ResourceObservation,
+} from "@shared/resources";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { runTaskAxiCli } from "../axi/cli";
@@ -110,8 +114,15 @@ async function setup(pids: number[]) {
     new Promise<void>((resolve) => {
       waiters.push({ kind, count: asked[kind] + more, resolve });
     });
-  /** `survives`: the group takes each signal and lives on, as one ignoring its termination does. */
-  const hooks: { afterState?: (path: string, state: CgroupState) => void; survives?: boolean } = {};
+  /**
+   * `survives`: the group takes each signal and lives on, as one ignoring its termination does.
+   * `unreadTable`: the process table cannot be read, as when `/proc` is not answering.
+   */
+  const hooks: {
+    afterState?: (path: string, state: CgroupState) => void;
+    survives?: boolean;
+    unreadTable?: boolean;
+  } = {};
   const cgroups: RunCgroups = {
     state: async (path) => {
       asked.reading++;
@@ -144,6 +155,7 @@ async function setup(pids: number[]) {
       now: () => clock.now,
       wallClock: () => clock.now,
       processes: async () => {
+        if (hooks.unreadTable) return null;
         const table = rows();
         ask("table");
         await gates.table;
@@ -168,6 +180,8 @@ async function setup(pids: number[]) {
   const f = {
     line: open(),
     sys,
+    stateFile,
+    rows,
     signals,
     place,
     events,
@@ -178,15 +192,21 @@ async function setup(pids: number[]) {
       await f.line.cgroupsSettled();
     },
     /** A reading alone, its control-group read left under way. */
-    observe: () => {
+    observe: () => f.observeWith(rows()),
+    /** A reading of a table read earlier, as one a process pass under way returns. */
+    observeWith: (table: ProcessReading[]) => {
       clock.now += 2000;
-      f.line.observe(reading, rows());
+      f.line.observe(reading, table);
     },
     /** Holds every control group's state read until the returned call. */
     holdStates: () => gate("states"),
     /** Holds a cancel's process table until the returned call. */
     holdTable: () => gate("table"),
     whenAsked,
+    /** Time passes with no reading. */
+    wait: (ms: number) => {
+      clock.now += ms;
+    },
     /** The most control-group state reads that were under way at once. */
     mostReading: () => asked.mostReading,
     hooks,
@@ -434,14 +454,34 @@ describe("a run whose group ended without a cancel", () => {
   });
 });
 
+describe("a run whose program exited while its control group holds its work", () => {
+  it("counts its quiet stretch from its processes, as a run whose program runs", async () => {
+    const f = await started();
+    f.events(SCOPE, 1);
+    // The supervisor exits; a process it started, having worked six seconds, lives on in its group, in the scope.
+    f.replace((rows) => [
+      ...rows.filter((row) => row.pid !== 4302),
+      ...(processesFromPs("  4305     1  4302 0:06.00  1200 Tue Nov  3 21:25:11 2026\n") ?? []),
+    ]);
+    f.place(4305, SCOPE);
+    await f.pass();
+    await f.pass();
+
+    expect(f.line.snapshot().runs.find((run) => run.id === f.a)?.quietMs).toBe(2000);
+  });
+});
+
 describe("a run whose group ended between readings", () => {
   it("tells its wrapper, in the end line, which control group keeps the claim", async () => {
     const f = await started();
     await moveToScope(f);
     f.end(4302);
 
-    // 4301 is the wrapper that asked for the run and reads its end line.
-    const peak = await f.line.forTask("A").peak(4301);
+    // 4301 is the wrapper that asked for the run and reads its end line; it waits for the next table.
+    const answer = f.line.forTask("A").peak(4301);
+    for (let turn = 0; turn < 5; turn++) await new Promise((resolve) => setImmediate(resolve));
+    f.observe();
+    const peak = await answer;
 
     expect(peak).toMatchObject({ id: f.a, ended: false, kept: [SCOPE] });
     expect(peakLine(peak)).toContain(`the control group ${SCOPE}, which it moved into,`);
@@ -451,11 +491,12 @@ describe("a run whose group ended between readings", () => {
     expect(f.kept("A")).toEqual([f.a]);
   });
 
-  it("keeps the claim at the two-second pass that finds its group gone, and releases it at the pass after its control group empties", async () => {
+  it("keeps the claim at the two-second pass that finds its group gone while no table is read, and releases it at the pass after its control group empties", async () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
     const f = await started();
     await moveToScope(f);
     f.end(4302);
+    f.wait(RESOURCE_MAX_AGE_MS + 1);
 
     vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
     await f.line.cgroupsSettled();
@@ -466,6 +507,8 @@ describe("a run whose group ended between readings", () => {
     vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
     await f.line.cgroupsSettled();
     expect(f.kept("A")).toEqual([]);
+    // The next run starts at the next reading, as a stale one judges no room.
+    await f.pass();
     expect(f.states()).toEqual({ B: "running" });
   });
 });
@@ -491,9 +534,20 @@ describe("a control-group read that ends after the run's group", () => {
     // as the group ends, and lives on there.
     engineInScope(f);
     const open = f.holdStates();
+    const reading = f.whenAsked("state");
     f.observe();
+    await reading;
     f.end(4302);
     f.observe();
+    // The read begun before the group ended reads the scope's file while it says empty,
+    // before the engine's move reaches it.
+    f.events(SCOPE, 0);
+    let first = true;
+    f.hooks.afterState = (path) => {
+      if (path !== SCOPE || !first) return;
+      first = false;
+      f.events(SCOPE, 1);
+    };
 
     // Before the read has told whether the scope holds a process.
     expect(f.states()).toEqual({ A: "running", B: "waiting" });
@@ -573,6 +627,90 @@ describe("a control-group read that ends after the run's group", () => {
     if (!c.id) throw new Error("C holds a place");
     expect(await f.line.forTask("C").cancel(c.id)).not.toHaveProperty("kept");
     expect(f.kept("C")).toEqual([]);
+  });
+});
+
+describe("a process table under way when the run's group ends", () => {
+  it("keeps the claim when the two-second pass finds the group gone before the table that first shows its work in a scope", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const f = await started();
+    engineInScope(f);
+    const seen = f.rows();
+    // The engine leaves the group in a session of its own as the group ends, and lives on in the scope.
+    f.end(4302);
+
+    vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
+    f.observeWith(seen);
+    await f.pass();
+
+    expect(f.line.forTask("A").read().kept).toEqual([
+      { id: f.a, cgroups: [SCOPE], cancelled: false },
+    ]);
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+  });
+
+  it("keeps the claim when its wrapper's end line finds the group gone before the table that first shows its work in a scope", async () => {
+    const f = await started();
+    engineInScope(f);
+    const seen = f.rows();
+    f.end(4302);
+
+    const peak = f.line.forTask("A").peak(4301);
+    for (let turn = 0; turn < 5; turn++) await new Promise((resolve) => setImmediate(resolve));
+    f.observeWith(seen);
+    f.observe();
+
+    expect(await peak).toMatchObject({ id: f.a, ended: false, kept: [SCOPE] });
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+  });
+});
+
+describe("a later run on an ended run's group number", () => {
+  for (const order of ["as saved", "in the other order"])
+    it(`follows the control group its own work moved into, with the ended run's hold ${order}`, async () => {
+      const f = await started();
+      await moveToScope(f);
+      await f.line.forTask("A").cancel(f.a);
+      await f.pass();
+      f.add(4302, "Tue Nov  3 22:40:00 2026");
+      const c = await f.line.forTask("C").claim({ pid: 4302, demand: small });
+      if (!c.id) throw new Error("C holds a place");
+      if (order !== "as saved") {
+        const saved = JSON.parse(readFileSync(f.stateFile, "utf8")) as unknown[];
+        writeFileSync(f.stateFile, JSON.stringify(saved.toReversed()));
+        f.restart();
+      }
+      // C's supervisor exits; a process it started lives on in its group, in a scope of its own.
+      f.replace((rows) => [...rows.filter((row) => row.pid !== 4302), ...engine(4306, 1)]);
+      f.events(scopeOf(4306), 1);
+      f.place(4306, scopeOf(4306));
+      await f.pass();
+      f.end(4302);
+      await f.pass();
+
+      expect(f.line.forTask("C").read().kept).toEqual([
+        { id: c.id, cgroups: [scopeOf(4306)], cancelled: false },
+      ]);
+    });
+});
+
+describe("a claim whose sampled table could not read its wrapper's control group", () => {
+  it("reads a fresh table for it, so the run follows the control group its work moves into", async () => {
+    const f = await setup([4302, 4403]);
+    f.observeWith(
+      f.rows().map((row) => {
+        if (row.pid !== 4302) return row;
+        const { cgroup: _cgroup, ...rest } = row;
+        return rest;
+      }),
+    );
+    const a = await f.line.forTask("A").claim({ pid: 4302, demand: small });
+    if (!a.id) throw new Error("A holds a place");
+    f.events(SCOPE, 1);
+    f.place(4302, SCOPE);
+    await f.pass();
+
+    expect(await f.line.forTask("A").cancel(a.id)).toMatchObject({ id: a.id, kept: [SCOPE] });
   });
 });
 
@@ -707,7 +845,7 @@ describe("a control-group read the run's cancel or a restart overtakes", () => {
     expect(answer.kept?.toSorted()).toEqual(scopes.toSorted());
   });
 
-  it("follows the control group the newest table shows its work in when it already follows the most it may", async () => {
+  it("follows a control group the newest table shows its work in, in the place of one read empty or gone, when it already follows the most it may", async () => {
     const f = await started();
     const engines = Array.from({ length: RUN_CGROUPS_MAX }, (_, at) => 4310 + at);
     f.replace((rows) => [...rows, ...engines.flatMap((pid) => engine(pid))]);
@@ -716,18 +854,31 @@ describe("a control-group read the run's cancel or a restart overtakes", () => {
       f.place(pid, scopeOf(pid));
     }
     await f.pass();
-    // Every one of those engines ends and systemd removes its scope; one more engine starts in a new scope.
-    for (const pid of engines) rmSync(join(f.sys, scopeOf(pid)), { recursive: true });
-    f.replace((rows) => [...rows.filter((row) => !engines.includes(row.pid)), ...engine(4400)]);
+    // Every engine leaves the group in a session of its own. The first one's scope
+    // cannot be read, the second's empties, and systemd removes the third's.
+    const [unread, emptied, removed] = engines.map((pid) => scopeOf(pid)) as [
+      string,
+      string,
+      string,
+    ];
+    f.replace((rows) => rows.filter((row) => !engines.includes(row.pid)));
+    f.events(emptied, 0);
+    rmSync(join(f.sys, unread, "cgroup.events"));
+    mkdirSync(join(f.sys, unread, "cgroup.events"));
+    rmSync(join(f.sys, removed), { recursive: true });
+    await f.pass();
+    // Two more engines start, each in a new scope.
+    f.replace((rows) => [...rows, ...engine(4400), ...engine(4401)]);
     f.events(SCOPE, 1);
     f.place(4400, SCOPE);
+    f.events(scopeOf(4401), 1);
+    f.place(4401, scopeOf(4401));
     f.observe();
     f.end(4302);
     await f.pass();
 
-    expect(f.line.forTask("A").read().kept).toEqual([
-      { id: f.a, cgroups: [SCOPE], cancelled: false },
-    ]);
+    const followed = [SCOPE, scopeOf(4401), unread, ...engines.slice(3).map((pid) => scopeOf(pid))];
+    expect(f.line.forTask("A").read().kept?.[0]?.cgroups?.toSorted()).toEqual(followed.toSorted());
     expect(f.states()).toEqual({ A: "running", B: "waiting" });
   });
 
@@ -783,6 +934,28 @@ describe("a cancel whose run's group lives past its termination signal", () => {
 
     expect(await answer).toEqual({ id: f.a, state: "running", signal: "TERM" });
     expect(f.signals).toEqual([4302]);
+  });
+});
+
+describe("a cancel whose process table cannot be read again in its grace", () => {
+  it("sends no kill and keeps the run in the line, since it cannot tell the group is still the run's", async () => {
+    const f = await started();
+    await moveToScope(f);
+    f.hooks.survives = true;
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+
+    const answer = f.line.forTask("A").cancel(f.a);
+    const refused = expect(answer).rejects.toThrow(
+      `The run ${f.a} took a termination signal, and its group could not be checked again, so it took no kill signal and stays in this computer's line`,
+    );
+    await vi.advanceTimersByTimeAsync(CANCEL_GRACE_MS / 2);
+    f.hooks.unreadTable = true;
+    await vi.advanceTimersByTimeAsync(CANCEL_GRACE_MS);
+    await refused;
+
+    expect(f.signals).toEqual([4302]);
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+    expect(f.kept("A")).toEqual([]);
   });
 });
 

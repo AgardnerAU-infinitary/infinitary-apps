@@ -1,24 +1,51 @@
 import { Worker } from "node:worker_threads";
 
 /**
+ * One process folder's files, as the pass thread reads them: `[stat, statm,
+ * cgroup?]`, or undefined when the process is gone. Each path names a process
+ * by number alone, so a program that took the number between two reads would
+ * lend its control group to the one `stat` describes: `stat` is read again
+ * after `cgroup`, and the control group is kept only when the birth tick is
+ * the same (docs/heavy-runs.md, "A control group of the run's own"). Source
+ * text, since the thread evaluates it; `read` throws for a missing file.
+ */
+export const PROC_FILES = `(read, name) => {
+  const folder = "/proc/" + name;
+  const born = (stat) => stat.slice(stat.lastIndexOf(")") + 1).trim().split(/\\s+/)[19];
+  let stat;
+  let statm;
+  try {
+    stat = read(folder + "/stat");
+    statm = read(folder + "/statm");
+  } catch {
+    return undefined;
+  }
+  let cgroup;
+  try {
+    const text = read(folder + "/cgroup");
+    if (born(read(folder + "/stat")) === born(stat)) cgroup = text;
+  } catch {}
+  return [stat, statm, cgroup];
+}`;
+
+/**
  * Linux's process table, read in one synchronous pass over /proc on a thread
  * of its own (docs/helper.md, "Running tasks’ resource use"). A read on the
  * app's main thread would wait for a turn of that thread at every file, which
  * on a busy helper stretches a table of 800 programs to tens of seconds; here
  * the pass takes as long as the files do, whatever the main thread is doing.
  *
- * The thread only reads: each numbered folder's `stat`, its `statm`, its
- * `cgroup` and its `cwd` link, one file at a time so a large table cannot
- * exhaust file descriptors, and `/proc/uptime` once. Parsing stays with
- * `processResources.ts`. Nothing else is read, never a program's arguments or
- * environment. The `cgroup` file is read right after `stat`, so the control
- * group it names belongs to the program whose birth `stat` gave
- * (docs/heavy-runs.md, "A control group of the run's own").
+ * The thread only reads: each numbered folder's `stat`, `statm` and
+ * `cgroup` (`PROC_FILES`) and its `cwd` link, one file at a time so a large
+ * table cannot exhaust file descriptors, and `/proc/uptime` once. Parsing
+ * stays with `processResources.ts`. Nothing else is read, never a program's
+ * arguments or environment.
  */
 const PROC_PASS = `
 const { parentPort } = require("node:worker_threads");
 const { readdirSync, readFileSync, readlinkSync } = require("node:fs");
 const clock = () => Number(process.hrtime.bigint()) / 1e6;
+const readFiles = ${PROC_FILES};
 parentPort.on("message", (id) => {
   const began = clock();
   const beganWall = Date.now();
@@ -36,23 +63,13 @@ parentPort.on("message", (id) => {
   const entries = [];
   for (const name of names) {
     if (!/^[0-9]+$/.test(name)) continue;
-    let stat;
-    let statm;
-    let cgroup;
-    try {
-      stat = readFileSync("/proc/" + name + "/stat", "utf8");
-      try {
-        cgroup = readFileSync("/proc/" + name + "/cgroup", "utf8");
-      } catch {}
-      statm = readFileSync("/proc/" + name + "/statm", "utf8");
-    } catch {
-      continue;
-    }
+    const files = readFiles((path) => readFileSync(path, "utf8"), name);
+    if (!files) continue;
     let cwd;
     try {
       cwd = readlinkSync("/proc/" + name + "/cwd");
     } catch {}
-    entries.push([name, stat, statm, cwd, cgroup]);
+    entries.push([name, files[0], files[1], cwd, files[2]]);
   }
   parentPort.postMessage({ id, entries, uptime, began, ended: clock(), beganWall });
 });

@@ -76,33 +76,37 @@ export class CgroupFollow {
    * Records, for each hold `groups` names by its group's number, the control
    * group of each living process of that group in `rows` that is one of the
    * run's own. A table's rows carry each process's control group as read with
-   * its birth, so no later program on the same number lends it one. Paths this
-   * table shows come first, then earlier ones, up to `RUN_CGROUPS_MAX`. Saved at
-   * once, so a restart keeps every path found. Each path the table shows holds a
-   * process, whatever a read begun before it finds.
+   * its birth, so no later program on the same number lends it one. Each path
+   * the table shows holds a process, whatever a read begun before it finds.
+   * Beyond `RUN_CGROUPS_MAX` a new path takes only a place a read proved free:
+   * one found gone has already left the list, and one found empty gives way,
+   * since any other may still hold the run's work.
+   * Saved at once, so a restart keeps every path found.
    */
   adopt(rows: readonly ProcessReading[], groups: ReadonlyMap<number, string>): void {
     if (!this.on || !groups.size) return;
     const found = new Map<string, Set<string>>();
     for (const row of rows) {
       const id = row.exited || !row.cgroup ? undefined : groups.get(row.group);
-      if (!id || !row.cgroup) continue;
-      found.set(id, (found.get(id) ?? new Set()).add(row.cgroup));
-      this.states.set(row.cgroup, "populated");
-      this.shown.set(row.cgroup, this.reads);
+      if (id && row.cgroup) found.set(id, (found.get(id) ?? new Set()).add(row.cgroup));
     }
     let changed = false;
     const next = this.host.held().map((held): Held => {
-      const paths = found.get(held.id);
       const home = held.home;
-      if (!paths || held.drain || home === undefined) return held;
-      const cgroups = [
-        ...new Set([
-          ...[...paths].filter((path) => ownCgroup(path, home)),
-          ...(held.cgroups ?? []),
-        ]),
-      ].slice(0, RUN_CGROUPS_MAX);
+      if (held.drain || home === undefined) return held;
+      const paths = [...(found.get(held.id) ?? [])].filter((path) => ownCgroup(path, home));
+      if (!paths.length) return held;
+      for (const path of paths) {
+        this.states.set(path, "populated");
+        this.shown.set(path, this.reads);
+      }
       const before = held.cgroups ?? [];
+      let cgroups = [...new Set([...before, ...paths])];
+      for (const path of before) {
+        if (cgroups.length <= RUN_CGROUPS_MAX) break;
+        if (this.states.get(path) === "empty") cgroups = cgroups.filter((each) => each !== path);
+      }
+      cgroups = cgroups.slice(0, RUN_CGROUPS_MAX);
       if (cgroups.length === before.length && cgroups.every((path) => before.includes(path)))
         return held;
       changed = true;

@@ -1,4 +1,6 @@
+import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
+import { PROC_FILES } from "./linuxProcesses";
 import {
   linuxProcess,
   ProcessAttribution,
@@ -255,6 +257,32 @@ describe("a Linux process row from /proc", () => {
     const scope = "/user.slice/user-1000.slice/user@1000.service/app.slice/run-r1.scope";
     expect(linuxProcess(4173, stat, statm, 4096, 100, bootMs, `0::${scope}\n`)?.cgroup).toBe(scope);
     expect(linuxProcess(4173, stat, statm, 4096, 100, bootMs)?.cgroup).toBeUndefined();
+  });
+
+  // Intent: a review finding on the ask to fix host scheduling; a program that takes a
+  // process's number between the pass's reads of its stat and cgroup files lends it no
+  // control group. The pass thread runs PROC_FILES's source, so it is evaluated as it does.
+  it("keeps a control group only when stat, read again after cgroup, gives the same birth", () => {
+    const filesOf = runInNewContext(`(${PROC_FILES})`) as (
+      read: (path: string) => string,
+      name: string,
+    ) => [string, string, string | undefined] | undefined;
+    const [stat, statm] = STAT[4173] ?? ["", ""];
+    const scope = "/user.slice/user-1000.slice/user@1000.service/app.slice/run-r1.scope";
+    // The number's next program, born 2.5 s later at tick 32000.
+    const reborn = stat.replace(" 31750 ", " 32000 ");
+    const pass = (second: string) => {
+      const stats = [stat, second];
+      return filesOf((path) => {
+        if (path === "/proc/4173/stat") return stats.shift() ?? "";
+        if (path === "/proc/4173/statm") return statm;
+        if (path === "/proc/4173/cgroup") return `0::${scope}\n`;
+        throw new Error(`ENOENT: ${path}`);
+      }, "4173");
+    };
+
+    expect(pass(stat)).toEqual([stat, statm, `0::${scope}\n`]);
+    expect(pass(reborn)).toEqual([stat, statm, undefined]);
   });
 
   it("leaves processor time and birth unknown without the host's clock ticks", () => {
