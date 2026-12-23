@@ -220,7 +220,11 @@ export class LoadClaims {
       throw new Error("The run has no process identity.");
     // Before the table read, so an unreadable table cannot keep the wrapper waiting.
     if (!input.parent) this.refuseLeaving(taskId, input.pid);
-    const rows = await this.host.rowsFor(input.pid);
+    const [rows, home] = await Promise.all([
+      this.host.rowsFor(input.pid),
+      // Read while the wrapper waits: its program has not started, so this is its caller's.
+      input.parent ? undefined : this.host.cgroups()?.of(input.pid),
+    ]);
     this.host.check();
     // A Windows leader's group is set below in the sampler's shared table too,
     // which is what the job it now leads makes true for later readings.
@@ -334,8 +338,6 @@ export class LoadClaims {
       this.host.uncollected.delete(existing.id);
     } else {
       const place = this.host.keptPlace(taskId, demand);
-      // Read while the wrapper waits: its program has not started, so this is its caller's.
-      const home = this.host.cgroups()?.of(row.pid);
       const held: Held = {
         id: randomUUID(),
         taskId,

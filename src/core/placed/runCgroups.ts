@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdir, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { hostPlatform } from "../platform";
 
@@ -17,8 +17,8 @@ export type CgroupState = "populated" | "empty" | "gone" | "unread";
  */
 export type RunCgroups = {
   /** The process's cgroup v2 path, such as `/user.slice/run-1.scope`; undefined when it cannot be told. */
-  of: (pid: number) => string | undefined;
-  state: (path: string) => CgroupState;
+  of: (pid: number) => Promise<string | undefined>;
+  state: (path: string) => Promise<CgroupState>;
 };
 
 /** How many control groups of its own the line follows for one run; later ones are not followed. */
@@ -50,18 +50,18 @@ export function hostCgroups(): RunCgroups | undefined {
 
 export function linuxCgroups(root = "/sys/fs/cgroup", proc = "/proc"): RunCgroups {
   return {
-    of: (pid) => {
+    of: async (pid) => {
       try {
-        return cgroupPath(readFileSync(join(proc, String(pid), "cgroup"), "utf8"));
+        return cgroupPath(await readFile(join(proc, String(pid), "cgroup"), "utf8"));
       } catch {
         return undefined;
       }
     },
-    state: (path) => {
+    state: async (path) => {
       if (!path.startsWith("/") || path.split("/").includes("..")) return "unread";
       const folder = join(root, path);
       try {
-        const events = readFileSync(join(folder, "cgroup.events"), "utf8");
+        const events = await readFile(join(folder, "cgroup.events"), "utf8");
         const populated = /^populated ([01])$/m.exec(events)?.[1];
         return populated === "1" ? "populated" : populated === "0" ? "empty" : "unread";
       } catch (error) {
@@ -70,7 +70,7 @@ export function linuxCgroups(root = "/sys/fs/cgroup", proc = "/proc"): RunCgroup
       // Missing is proof only under a parent that lists: an unreadable parent hides a living cgroup too.
       for (let parent = dirname(folder); parent.startsWith(root); parent = dirname(parent)) {
         try {
-          readdirSync(parent);
+          await readdir(parent);
           return "gone";
         } catch (error) {
           if ((error as NodeJS.ErrnoException).code !== "ENOENT" || parent === root)

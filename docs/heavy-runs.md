@@ -589,19 +589,19 @@ A signal to the group, a cancel's included, never reaches such a process, and it
 So the line follows the control groups a run moves into (`src/core/placed/runCgroups.ts`).
 The home's line and each work computer's line read their own computer's control groups (`hostCgroups`); a line built over a stood-in process table, as in a unit test, reads none unless it is given a reader.
 At a run's first claim the line records the control group its waiting wrapper is in, read from `/proc/<pid>/cgroup` (`home`); nothing of the run's has started then, so that one is its caller's.
-At each process table it reads the control group of every living process in each running run's group, and records each one that is neither `home` nor above it (`cgroups`), up to `RUN_CGROUPS_MAX` (64) for a run; it drops one that no longer exists.
+After each process table it reads, asynchronously so the main thread never waits on a file, the control group of every living process in each running run's group, and records each one that is neither `home` nor above it (`cgroups`), up to `RUN_CGROUPS_MAX` (64) for a run; it drops one that no longer exists.
 The control group the caller shares, and any above it, are never followed: they hold the caller, so they would never read empty.
 A control group is read through the kernel alone, from `cgroup.events` under `/sys/fs/cgroup`: `populated 1` while any process lives in its subtree and `populated 0` when none does; a control group missing under a parent that can be listed is gone, and any other failed read tells nothing.
 When a started run's group ends, by its task's cancel, by another program's signal or by its own exit, the line takes the run out only if every control group of its own reads empty or is gone.
 While one holds a process or cannot be read, the run stays in the line, marked `drain`: it keeps its whole memory declaration and its count as an admitted run, and holds no processor charge.
 The next run first in line is therefore judged against the measured room less that claim, never against installed memory alone.
-Each reading and each two-second pass reads those control groups again, and the run leaves once each reads empty; its release keeps how it ended, cancelled or not.
+Each reading and each two-second pass starts another asynchronous read of those control groups, one at a time; a decision uses the newest read, a control group not read yet counts as unreadable, and the run leaves at the read that finds each empty; its release keeps how it ended, cancelled or not.
 The line only waits: it never signals, kills or stops a control group, since one a run moved into may hold other work, so the run's task ends those processes itself, such as by stopping the unit that holds them.
 The cancel's answer, the wrapper's end line and the bare command name the control groups that keep the claim.
 A draining run's group number may be another group's by then, so the line never signals it, attributes no process to it and lists no group leader for it, and a new run whose wrapper takes that number joins the line beside it.
 The marks are saved with the hold, so a restart still waits for the same control groups.
 A run's program that has exited, with other processes left in its group, also keeps its whole declaration while a control group of its own holds a process, and drops to its leftovers' use once each reads empty.
-The line follows only a control group one of the group's processes was read in: one the run's work entered between two readings and left the group in is not seen, nor is work a system service starts for the run.
+The line follows only a control group one of the group's processes was read in: one the run's work entered and left the group in between two readings, or before that table's read reached it, is not seen, nor is work a system service starts for the run.
 A Mac and Windows have no control groups, and a computer whose `/proc/<pid>/cgroup` names no unified (version 2) path follows none; there a run's hold ends with its group as before.
 The line's runs list a draining run as held memory, marked `memoryKept` (`load-memory-kept.md`), so the window and the phones' Run row say its run ended and its memory is held for work it left, the line facts sent home carry it, the left-behind list names it once its task has closed, and the line-blocked notice tells the first mate when it holds a waiting run.
 It is no longer one of its task's commands (`isTaskCommand`, `src/shared/load.ts`): its task's close, move and idle steps do not wait for it, as once its group ended.

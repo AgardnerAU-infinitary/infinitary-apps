@@ -71,7 +71,7 @@ import { processRoots } from "./processRoots";
 import { emptyCapacity, pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
 import type { CpuWindow, ProcessWindow } from "./resourceSampler";
 import { heldGroups, RunStretches } from "./runStretches";
-import { ownCgroup, RUN_CGROUPS_MAX, type RunCgroups } from "./runCgroups";
+import { type CgroupState, ownCgroup, RUN_CGROUPS_MAX, type RunCgroups } from "./runCgroups";
 import { windowsJobs } from "./windowsProcesses";
 
 export { PASSING_WINDOW_MS } from "./loadFront";
@@ -221,6 +221,11 @@ export class LoadLine {
    */
   private exited = new Map<string, number>();
   readonly journalLog: LoadJournal;
+  /** Each followed control group's state at the newest read (`refreshCgroups`). */
+  private cgroupStates = new Map<string, CgroupState>();
+  private cgroupsRead: Promise<void> = Promise.resolve();
+  /** The read waiting behind the one under way, with the newest table it should follow. */
+  private cgroupsNext: { rows?: ProcessReading[] } | undefined;
   private readonly journaledExits = new Set<string>();
   /**
    * Each running hold's peak and readings (`RunPeak`). In memory only: after a restart a run counts from its first reading.
@@ -610,9 +615,8 @@ export class LoadLine {
           // A reused group identifier is not the group this caller registered.
           return !leader || leader.group !== held.pid || leader.started === held.started;
         };
-        // Before the ended groups leave: a group read for the last time here may have moved.
-        this.followCgroups(processes, lives);
         this.settle((held) => predates(held) || lives(held));
+        this.refreshCgroups(processes);
         // A waiter whose caller ended would start a run nobody reads (INF-2570).
         const orphaned = this.held.filter((held) => callerGone(held, byPid));
         for (const held of orphaned) this.left.set(`${held.pid}:${held.started}`, CALLER_GONE);
@@ -1435,60 +1439,95 @@ export class LoadLine {
 
   /**
    * The control groups of the run's own that still hold a process or cannot be
-   * read. Only a started run has any: a waiting wrapper sits in its caller's.
+   * read, as the newest control-group read found them; one not yet read counts
+   * as unreadable. Only a started run has any: a waiting wrapper sits in its caller's.
    */
   private unemptied(held: Held): string[] {
-    const cgroups = this.cgroups();
-    if (!cgroups || held.state !== "running" || !held.cgroups) return [];
+    if (!this.cgroups() || held.state !== "running" || !held.cgroups) return [];
     return held.cgroups.filter((path) => {
-      const state = cgroups.state(path);
+      const state = this.cgroupStates.get(path) ?? "unread";
       return state === "populated" || state === "unread";
     });
   }
 
   /**
-   * Records, for each running run whose group lives, the control groups its
-   * processes are in other than the one its wrapper asked from, and forgets
-   * those that no longer exist. A process that leaves the group there, as an
-   * engine in a session of its own does, stays in that control group.
+   * Starts a read of the followed control groups, and of the control group of
+   * each process `rows` lists in a living run's group, after the one under
+   * way. One read waits at most, taking the newest table, so a slow file system
+   * never piles reads up behind the readings.
    */
-  private followCgroups(processes: ProcessReading[], lives: (held: Held) => boolean): void {
+  private refreshCgroups(rows?: ProcessReading[]): void {
+    if (!this.cgroups() || this.stopped) return;
+    const waiting = this.cgroupsNext;
+    this.cgroupsNext = { rows: rows ?? waiting?.rows };
+    if (waiting) return;
+    this.cgroupsRead = this.cgroupsRead.then(async () => {
+      const next = this.cgroupsNext;
+      this.cgroupsNext = undefined;
+      try {
+        await this.readCgroups(next?.rows);
+      } catch (error) {
+        this.failure = error;
+      }
+    });
+  }
+
+  /** Resolves once every control-group read started so far has ended. */
+  cgroupsSettled(): Promise<void> {
+    return this.cgroupsRead;
+  }
+
+  /**
+   * Records, for each running run whose group lives, the control groups its
+   * processes are in other than the one its wrapper asked from, forgets those
+   * that no longer exist, and reads whether each followed one holds a process.
+   * A process that leaves the group there, as an engine in a session of its
+   * own does, stays in that control group. A draining run whose control groups
+   * all read empty then leaves the line, and the next run may start.
+   */
+  private async readCgroups(rows: ProcessReading[] | undefined): Promise<void> {
     const cgroups = this.cgroups();
-    if (!cgroups) return;
-    const following = this.held.filter(
-      (held) => held.state === "running" && !held.drain && held.home !== undefined && lives(held),
+    if (!cgroups || this.stopped || this.failure) return;
+    // Read as the table was: observe() has already taken out the runs whose group ended.
+    const following = new Map(
+      (rows ? this.held : [])
+        .filter((held) => held.state === "running" && !held.drain && held.home !== undefined)
+        .map((held) => [held.pid, held.id]),
     );
-    if (!following.length) return;
-    const found = new Map<string, string[]>();
-    for (const held of following)
-      found.set(
-        held.id,
-        (held.cgroups ?? []).filter((path) => cgroups.state(path) !== "gone"),
-      );
-    const byGroup = new Map(following.map((held) => [held.pid, held]));
-    for (const row of processes) {
-      const held = byGroup.get(row.group);
-      if (!held || row.exited) continue;
-      const path = cgroups.of(row.pid);
-      const paths = found.get(held.id) ?? [];
-      if (
-        path === undefined ||
-        paths.includes(path) ||
-        paths.length >= RUN_CGROUPS_MAX ||
-        !ownCgroup(path, held.home ?? path)
-      )
-        continue;
-      paths.push(path);
-      found.set(held.id, paths);
-    }
+    const placed = await Promise.all(
+      (rows ?? [])
+        .filter((row) => !row.exited && following.has(row.group))
+        .map(async (row) => ({ id: following.get(row.group), path: await cgroups.of(row.pid) })),
+    );
+    const paths = new Set(this.held.flatMap((held) => held.cgroups ?? []));
+    for (const { path } of placed) if (path !== undefined) paths.add(path);
+    const states = new Map(
+      await Promise.all([...paths].map(async (path) => [path, await cgroups.state(path)] as const)),
+    );
+    if (this.stopped || this.failure) return;
+    this.cgroupStates = states;
     this.commit(
       this.held.map((held): Held => {
-        const paths = found.get(held.id);
-        if (!paths) return held;
+        if (held.drain || (!held.cgroups?.length && !placed.some(({ id }) => id === held.id)))
+          return held;
+        const kept = (held.cgroups ?? []).filter((path) => states.get(path) !== "gone");
+        for (const { id, path } of placed)
+          if (
+            id === held.id &&
+            path !== undefined &&
+            !kept.includes(path) &&
+            kept.length < RUN_CGROUPS_MAX &&
+            ownCgroup(path, held.home ?? path)
+          )
+            kept.push(path);
         const { cgroups: _cgroups, ...rest } = held;
-        return paths.length ? { ...rest, cgroups: paths } : rest;
+        return kept.length ? { ...rest, cgroups: kept } : rest;
       }),
     );
+    if (this.held.some((held) => held.drain && !this.unemptied(held).length)) {
+      this.settle(() => true);
+      this.admit();
+    }
   }
 
   /**
@@ -1577,6 +1616,7 @@ export class LoadLine {
       try {
         this.settle((held) => this.groupLives(held));
         this.admit();
+        this.refreshCgroups();
         if (!this.active && this.timer) {
           clearInterval(this.timer);
           this.timer = undefined;
