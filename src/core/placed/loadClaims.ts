@@ -210,28 +210,6 @@ export class LoadClaims {
     });
   }
 
-  /**
-   * The control group a new run's wrapper asks from (`Held.home`): the wrapper
-   * waits and its program has not started, so it is its caller's. A table the
-   * sampler read may have found the wrapper's unreadable, so a fresh one is
-   * asked then; a computer whose tables name none (cgroup v1) follows none.
-   */
-  private async homeOf(
-    taskId: string,
-    row: ProcessReading,
-    parent: string | undefined,
-  ): Promise<string | undefined> {
-    if (parent || !this.host.followsCgroups()) return undefined;
-    if (row.cgroup !== undefined) return row.cgroup;
-    const held = this.host
-      .held()
-      .some((held) => held.taskId === taskId && held.pid === row.pid && !held.drain);
-    if (held) return undefined;
-    const rows = await this.host.freshRows();
-    this.host.check();
-    return rows?.find((each) => each.pid === row.pid && each.started === row.started)?.cgroup;
-  }
-
   /** The claim's answer, and whether a readable process table checked its caller in it. */
   private async claimOnce(
     taskId: string,
@@ -244,8 +222,21 @@ export class LoadClaims {
       throw new Error("The run has no process identity.");
     // Before the table read, so an unreadable table cannot keep the wrapper waiting.
     if (!input.parent) this.refuseLeaving(taskId, input.pid);
-    const rows = await this.host.rowsFor(input.pid);
+    let rows = await this.host.rowsFor(input.pid);
     this.host.check();
+    // A sampled table may not have read a new wrapper's control group (`Held.home`):
+    // a fresh table then answers for the whole claim, since its caller may have changed too.
+    const sampled = rows?.find((row) => row.pid === input.pid);
+    if (
+      sampled &&
+      sampled.cgroup === undefined &&
+      !input.parent &&
+      this.host.followsCgroups() &&
+      !this.host.held().some((held) => held.pid === sampled.pid && held.started === sampled.started)
+    ) {
+      rows = await this.host.freshRows();
+      this.host.check();
+    }
     // A Windows leader's group is set below in the sampler's shared table too,
     // which is what the job it now leads makes true for later readings.
     const row = rows?.find((row) => row.pid === input.pid);
@@ -281,7 +272,6 @@ export class LoadClaims {
       }
       throw new Error("The run's process is not running; nothing started.");
     }
-    const home = await this.homeOf(taskId, row, input.parent);
     if (input.parent) {
       const parent = this.host
         .held()
@@ -359,6 +349,8 @@ export class LoadClaims {
       this.host.uncollected.delete(existing.id);
     } else {
       const place = this.host.keptPlace(taskId, demand);
+      // The wrapper waits and its program has not started, so its control group is its caller's.
+      const home = !input.parent && this.host.followsCgroups() ? row.cgroup : undefined;
       const held: Held = {
         id: randomUUID(),
         taskId,

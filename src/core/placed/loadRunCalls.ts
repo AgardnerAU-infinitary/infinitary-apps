@@ -181,8 +181,8 @@ export type LoadRunHost = {
   keptFor: (held: Held) => string[];
   /** Resolves once a read begun after the hold's group ended has answered (`CgroupFollow.answeredFor`). */
   answeredFor: (id: string) => Promise<void>;
-  /** Resolves at the next process table when that table tells whether the run's group ended (`LoadLine.nextTable`), at most `ms` later. */
-  nextTable: (held: Held, ms: number) => Promise<void>;
+  /** Resolves once a process table may tell that the run's group ended (`LoadLine.tableTold`). */
+  tableTold: (held: Held) => Promise<void>;
   /** Records the control groups of the hold's own that its group's processes in `rows` are in (`CgroupFollow.adopt`). */
   adopt: (rows: readonly ProcessReading[], held: Held) => void;
   processes: () => Promise<ProcessReading[] | null>;
@@ -242,15 +242,22 @@ export class LoadRunCalls {
     if (!current) throw new Error(`The run ${hold} has already ended; nothing was stopped.`);
     // A draining hold's group has ended, so its number can only be another group's.
     // Asked again before each signal, since the group may end at any await.
-    const ownership = (table: readonly ProcessReading[] | null): Ownership => {
+    const ownership = (
+      table: readonly ProcessReading[] | null,
+      known?: ReadonlySet<string>,
+    ): Ownership => {
       const now = find();
       if (!now || now.drain) return "other";
-      const who = this.ownership(now, table);
+      const who = this.ownership(now, table, known);
       // Before the signal: a process the signal ends takes its control group's name with it.
       if (who !== "other" && table) this.host.adopt(table, now);
       return who;
     };
     const same = ownership(rows) !== "other";
+    // The group's processes as this verified table lists them, by number and birth.
+    const known = new Set(
+      rows.filter((row) => row.group === held.pid).map((row) => `${row.pid}:${row.started}`),
+    );
     const state = current.state;
     let signal: LoadCancel["signal"] = "none";
     // The group leader is the supervisor, or on Windows the wrapper, that waits
@@ -281,7 +288,7 @@ export class LoadRunCalls {
             const fresh = await this.host.processes();
             this.host.check();
             // The kill goes only to a group a fresh table shows is still this run's.
-            const who = ownership(fresh);
+            const who = ownership(fresh, known);
             if (who === "unknown")
               // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
               throw new Error(
@@ -326,11 +333,13 @@ export class LoadRunCalls {
       .held()
       .find((held) => held.taskId === taskId && held.state === "running" && asked(held.caller));
     if (held) {
+      // Before the wait: a process that ends meanwhile takes its control group's name with it.
+      if (!held.drain && rows && this.ownership(held, rows) === "ours") this.host.adopt(rows, held);
       const gone = held.drain !== undefined || (await this.ended(held, PEAK_WAIT_MS));
       this.host.check();
       const now = this.host.held().find((each) => each.id === held.id);
       // A table under way may show the run's work in a control group of its own.
-      if (gone && now && !now.drain) await this.host.nextTable(now, PEAK_WAIT_MS);
+      if (gone && now && !now.drain) await this.host.tableTold(now);
       this.host.check();
       if (gone && this.host.held().some((each) => each.id === held.id && !each.drain))
         this.host.settle((each) => each.id !== held.id);
@@ -379,17 +388,23 @@ export class LoadRunCalls {
    * program's, and a group of exited processes alone has already ended
    * (`noneLiving`, #1139). A group that exists with neither its leader nor a
    * process in the table, or an unreadable table, is `unknown`: the termination
-   * signal may go to it, as before, but never the kill.
+   * signal may go to it, as before, but never the kill. Without its leader, a
+   * group whose number another group may have taken since `known` was read is
+   * the run's only through a process `known` lists, by number and birth.
    */
-  private ownership(held: Held, rows: readonly ProcessReading[] | null): Ownership {
+  private ownership(
+    held: Held,
+    rows: readonly ProcessReading[] | null,
+    known?: ReadonlySet<string>,
+  ): Ownership {
     if (!rows) return "unknown";
     const leader = rows.find((row) => row.pid === held.pid);
-    const members = rows.filter((row) => row.group === held.pid);
-    if (members.length && members.every((row) => row.exited === true)) return "other";
+    const living = rows.filter((row) => row.group === held.pid && !row.exited);
+    if (!living.length && rows.some((row) => row.group === held.pid)) return "other";
     if (leader) return leader.started === held.started ? "ours" : "other";
-    // A number stays a group's while any process is in that group, so no other group has it.
-    if (members.length) return "ours";
-    return this.host.groupLives(held) ? "unknown" : "other";
+    if (living.length && (!known || living.some((row) => known.has(`${row.pid}:${row.started}`))))
+      return "ours";
+    return living.length || this.host.groupLives(held) ? "unknown" : "other";
   }
 
   /**

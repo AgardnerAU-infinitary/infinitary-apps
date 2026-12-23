@@ -115,12 +115,14 @@ async function setup(pids: number[]) {
       waiters.push({ kind, count: asked[kind] + more, resolve });
     });
   /**
-   * `survives`: the group takes each signal and lives on, as one ignoring its termination does.
+   * `survives`: the group takes each signal and lives on, as one ignoring its termination does;
+   * `takesKill`: a kill still ends it.
    * `unreadTable`: the process table cannot be read, as when `/proc` is not answering.
    */
   const hooks: {
     afterState?: (path: string, state: CgroupState) => void;
     survives?: boolean;
+    takesKill?: boolean;
     unreadTable?: boolean;
   } = {};
   const cgroups: RunCgroups = {
@@ -162,9 +164,9 @@ async function setup(pids: number[]) {
         return table;
       },
       groupExists: (pid) => live.has(pid),
-      stopGroup: (pid) => {
+      stopGroup: (pid, signal) => {
         signals.push(pid);
-        if (!hooks.survives) end(pid);
+        if (!hooks.survives || (signal === "SIGKILL" && hooks.takesKill)) end(pid);
       },
       cgroups,
     });
@@ -193,11 +195,13 @@ async function setup(pids: number[]) {
     },
     /** A reading alone, its control-group read left under way. */
     observe: () => f.observeWith(rows()),
-    /** A reading of a table read earlier, as one a process pass under way returns. */
-    observeWith: (table: ProcessReading[]) => {
+    /** A reading of a table, by default begun as it arrives; a pass under way returns one begun at `began`. */
+    observeWith: (table: ProcessReading[], began?: number) => {
       clock.now += 2000;
-      f.line.observe(reading, table);
+      f.line.observe(reading, table, began ?? clock.now);
     },
+    /** The line's clock now. */
+    time: () => clock.now,
     /** Holds every control group's state read until the returned call. */
     holdStates: () => gate("states"),
     /** Holds a cancel's process table until the returned call. */
@@ -491,13 +495,18 @@ describe("a run whose group ended between readings", () => {
     expect(f.kept("A")).toEqual([f.a]);
   });
 
-  it("keeps the claim at the two-second pass that finds its group gone while no table is read, and releases it at the pass after its control group empties", async () => {
+  it("keeps the claim when no table comes in the wait for one after a two-second pass finds its group gone, and releases it at the pass after its control group empties", async () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
     const f = await started();
     await moveToScope(f);
     f.end(4302);
-    f.wait(RESOURCE_MAX_AGE_MS + 1);
 
+    vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
+    await f.line.cgroupsSettled();
+    expect(f.kept("A")).toEqual([]);
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+
+    f.wait(RESOURCE_MAX_AGE_MS);
     vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
     await f.line.cgroupsSettled();
     expect(f.kept("A")).toEqual([f.a]);
@@ -636,11 +645,12 @@ describe("a process table under way when the run's group ends", () => {
     const f = await started();
     engineInScope(f);
     const seen = f.rows();
+    const began = f.time();
     // The engine leaves the group in a session of its own as the group ends, and lives on in the scope.
     f.end(4302);
 
     vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
-    f.observeWith(seen);
+    f.observeWith(seen, began);
     await f.pass();
 
     expect(f.line.forTask("A").read().kept).toEqual([
@@ -653,15 +663,53 @@ describe("a process table under way when the run's group ends", () => {
     const f = await started();
     engineInScope(f);
     const seen = f.rows();
+    const began = f.time();
     f.end(4302);
 
     const peak = f.line.forTask("A").peak(4301);
     for (let turn = 0; turn < 5; turn++) await new Promise((resolve) => setImmediate(resolve));
-    f.observeWith(seen);
+    f.observeWith(seen, began);
+    for (let turn = 0; turn < 5; turn++) await new Promise((resolve) => setImmediate(resolve));
     f.observe();
 
     expect(await peak).toMatchObject({ id: f.a, ended: false, kept: [SCOPE] });
     expect(f.states()).toEqual({ A: "running", B: "waiting" });
+  });
+
+  it("keeps the claim when the two-second pass finds the group gone after the newest table went stale, before the table under way arrives", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const f = await started();
+    f.wait(RESOURCE_MAX_AGE_MS + 1);
+    engineInScope(f);
+    const seen = f.rows();
+    const began = f.time();
+    f.end(4302);
+
+    vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
+    f.observeWith(seen, began);
+    await f.pass();
+
+    expect(f.line.forTask("A").read().kept).toEqual([
+      { id: f.a, cgroups: [SCOPE], cancelled: false },
+    ]);
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+  });
+
+  it("follows the control group its wrapper's end line reads its work in, when the group ends before a reading shows it", async () => {
+    const f = await started();
+    // The newest reading is stale, so the end line reads a table of its own.
+    f.wait(RESOURCE_MAX_AGE_MS + 1);
+    engineInScope(f);
+    const open = f.holdTable();
+    const asking = f.whenAsked("table");
+    const peak = f.line.forTask("A").peak(4301);
+    await asking;
+    f.end(4302);
+    open();
+    for (let turn = 0; turn < 5; turn++) await new Promise((resolve) => setImmediate(resolve));
+    f.observe();
+
+    expect(await peak).toMatchObject({ id: f.a, ended: false, kept: [SCOPE] });
   });
 });
 
@@ -711,6 +759,32 @@ describe("a claim whose sampled table could not read its wrapper's control group
     await f.pass();
 
     expect(await f.line.forTask("A").cancel(a.id)).toMatchObject({ id: a.id, kept: [SCOPE] });
+  });
+
+  it("checks the caller in the fresh table, so a claim from a process whose number a later wrapper took starts nothing", async () => {
+    const f = await setup([4302, 4403]);
+    f.observeWith(
+      f.rows().map((row) => {
+        if (row.pid !== 4302) return row;
+        const { cgroup: _cgroup, ...rest } = row;
+        return rest;
+      }),
+    );
+    // The wrapper ends, and a later wrapper takes its number and asks first.
+    f.end(4302);
+    f.add(4302, "Tue Nov  3 22:40:00 2026");
+    const c = await f.line.forTask("C").claim({ pid: 4302, demand: small });
+
+    await expect(f.line.forTask("A").claim({ pid: 4302, demand: small })).rejects.toThrow(
+      "This process group already declared a different hold.",
+    );
+    expect(f.states()).toEqual({ C: "running" });
+    // C's hold is the later wrapper's, so it follows the scope that wrapper's program moves into.
+    f.events(SCOPE, 1);
+    f.place(4302, SCOPE);
+    await f.pass();
+    if (!c.id) throw new Error("C holds a place");
+    expect(await f.line.forTask("C").cancel(c.id)).toMatchObject({ id: c.id, kept: [SCOPE] });
   });
 });
 
@@ -882,6 +956,31 @@ describe("a control-group read the run's cancel or a restart overtakes", () => {
     expect(f.states()).toEqual({ A: "running", B: "waiting" });
   });
 
+  it("follows a control group the last table before its group ended shows, while reads have not yet found the ones it follows gone", async () => {
+    const f = await started();
+    const engines = Array.from({ length: RUN_CGROUPS_MAX }, (_, at) => 4310 + at);
+    f.replace((rows) => [...rows, ...engines.flatMap((pid) => engine(pid))]);
+    for (const pid of engines) {
+      f.events(scopeOf(pid), 1);
+      f.place(pid, scopeOf(pid));
+    }
+    await f.pass();
+    // Every engine ends and systemd removes its scope; one more engine starts in a new scope,
+    // and the table that shows it is the last before the group ends.
+    for (const pid of engines) rmSync(join(f.sys, scopeOf(pid)), { recursive: true });
+    f.replace((rows) => [...rows.filter((row) => !engines.includes(row.pid)), ...engine(4400)]);
+    f.events(SCOPE, 1);
+    f.place(4400, SCOPE);
+    f.observe();
+    f.end(4302);
+    await f.pass();
+
+    expect(f.line.forTask("A").read().kept).toEqual([
+      { id: f.a, cgroups: [SCOPE], cancelled: false },
+    ]);
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+  });
+
   it("reports the claim kept while no read begun after its group ended has answered, though an earlier read found its scope empty", async () => {
     const f = await started();
     await moveToScope(f);
@@ -956,6 +1055,49 @@ describe("a cancel whose process table cannot be read again in its grace", () =>
     expect(f.signals).toEqual([4302]);
     expect(f.states()).toEqual({ A: "running", B: "waiting" });
     expect(f.kept("A")).toEqual([]);
+  });
+});
+
+describe("a cancel whose run's leader exits in its grace", () => {
+  it("sends no kill when the group ends and another takes its number, leaving only processes the cancel never saw", async () => {
+    const f = await started();
+    f.replace((rows) => [...rows, ...engine(4305)]);
+    await f.pass();
+    f.hooks.survives = true;
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+
+    const answer = f.line.forTask("A").cancel(f.a);
+    const refused = expect(answer).rejects.toThrow("its group could not be checked again");
+    await vi.advanceTimersByTimeAsync(CANCEL_GRACE_MS / 2);
+    // A new group takes the number; its leader exits and a process it started lives on.
+    f.end(4302);
+    f.add(4302, "Tue Nov  3 22:40:00 2026");
+    f.replace((rows) => [
+      ...rows.filter((row) => row.pid !== 4302),
+      ...(processesFromPs("  4307     1  4302 0:00.01  1200 Tue Nov  3 22:40:01 2026\n") ?? []),
+    ]);
+    await vi.advanceTimersByTimeAsync(CANCEL_GRACE_MS);
+    await refused;
+
+    expect(f.signals).toEqual([4302]);
+  });
+
+  it("kills the group when a process of it the cancel saw lives on", async () => {
+    const f = await started();
+    f.replace((rows) => [...rows, ...engine(4305)]);
+    await f.pass();
+    f.hooks.survives = true;
+    f.hooks.takesKill = true;
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+
+    const answer = f.line.forTask("A").cancel(f.a);
+    await vi.advanceTimersByTimeAsync(CANCEL_GRACE_MS / 2);
+    // The supervisor takes its termination and exits; the engine it started ignores it.
+    f.replace((rows) => rows.filter((row) => row.pid !== 4302));
+    await vi.advanceTimersByTimeAsync(CANCEL_GRACE_MS);
+
+    expect(await answer).toMatchObject({ id: f.a, signal: "KILL" });
+    expect(f.signals).toEqual([4302, 4302]);
   });
 });
 
