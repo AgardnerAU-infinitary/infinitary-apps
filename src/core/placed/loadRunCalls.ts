@@ -183,8 +183,11 @@ export type LoadRunHost = {
   answeredFor: (id: string) => Promise<void>;
   /** Resolves once a process table may tell that the run's group ended (`LoadLine.tableTold`). */
   tableTold: (held: Held) => Promise<void>;
-  /** Records the control groups of the hold's own that its group's processes in `rows` are in (`CgroupFollow.adopt`). */
-  adopt: (rows: readonly ProcessReading[], held: Held) => void;
+  /**
+   * Records the control groups of the hold's own that its group's processes in
+   * `rows`, a table asked for at `asked`, are in (`RunMembers.direct`).
+   */
+  adopt: (rows: readonly ProcessReading[], held: Held, asked: number) => void;
   /**
    * Whether a check has found the hold's group number gone: the run's group
    * has ended, so the number can only be another group's (`LoadLine.goneAt`).
@@ -197,6 +200,8 @@ export type LoadRunHost = {
   passReturned: (held: Held) => Promise<void>;
   processes: () => Promise<ProcessReading[] | null>;
   rowsFor: (pid: number) => Promise<ProcessReading[] | null>;
+  /** Whether `rows` is the sampler's table, whose control groups the line already took (`LoadLine.table`). */
+  sampled: (rows: readonly ProcessReading[]) => boolean;
   /** Whether the hold's group still exists, as far as the line may ask (`LoadLine.groupLives`). */
   groupLives: (held: Held) => boolean;
   owners: GroupOwners | undefined;
@@ -236,6 +241,7 @@ export class LoadRunCalls {
       throw new Error(
         `This task has no run ${hold} in this computer's line; nothing was stopped. Run infinitary-load-axi to list this task's runs.`,
       );
+    const asked = this.host.now();
     const rows = await this.host.processes();
     this.host.check();
     if (rows === null)
@@ -256,6 +262,7 @@ export class LoadRunCalls {
     // Asked again before each signal, since the group may end at any await.
     const ownership = (
       table: readonly ProcessReading[] | null,
+      at: number,
       known?: ReadonlySet<string>,
     ): Ownership => {
       const now = find();
@@ -263,12 +270,12 @@ export class LoadRunCalls {
       const found = this.host.endFound(now);
       const who = found ? "other" : this.ownership(now, table, known);
       // Before the signal: a process the signal ends takes its control group's name with it.
-      if ((found || who !== "other") && table) this.host.adopt(table, now);
+      if ((found || who !== "other") && table) this.host.adopt(table, now, at);
       return who;
     };
-    // A run whose end a check found before this cancel ended on its own.
-    const natural = this.host.endFound(current);
-    const same = ownership(rows) !== "other";
+    const same = ownership(rows, asked) !== "other";
+    // A started run whose group a check or this table found ended ended on its own.
+    const natural = current.state === "running" && !same;
     // The group's processes as this verified table lists them, by number and birth.
     const known = new Set(
       rows.filter((row) => row.group === held.pid).map((row) => `${row.pid}:${row.started}`),
@@ -300,10 +307,11 @@ export class LoadRunCalls {
         if (await this.sent(stop, held.pid, "SIGTERM")) {
           signal = "TERM";
           if (!(await this.ended(held, CANCEL_GRACE_MS))) {
+            const again = this.host.now();
             const fresh = await this.host.processes();
             this.host.check();
             // The kill goes only to a group a fresh table shows is still this run's.
-            const who = ownership(fresh, known);
+            const who = ownership(fresh, again, known);
             if (who === "unknown")
               // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
               throw new Error(
@@ -342,6 +350,7 @@ export class LoadRunCalls {
    */
   async peak(taskId: string, caller: number): Promise<LoadPeak> {
     this.host.check();
+    const since = this.host.now();
     const rows = await this.host.rowsFor(caller);
     this.host.check();
     // The wrapper asks while it lives, so its birth stamp tells its run from an
@@ -354,10 +363,11 @@ export class LoadRunCalls {
       .find((held) => held.taskId === taskId && held.state === "running" && asked(held.caller));
     if (held) {
       // Before the wait: a process that ends meanwhile takes its control group's name with it.
-      // After a found end the table may list a later group, so it shows only the run's own (`RunMembers.direct`).
+      // The sampler's table was taken as it arrived; taking it again could undo a later read.
       const found = this.host.endFound(held);
-      if (!held.drain && rows && (found || this.ownership(held, rows) === "ours"))
-        this.host.adopt(rows, held);
+      const own = rows && !this.host.sampled(rows) ? rows : null;
+      if (!held.drain && own && (found || this.ownership(held, own) === "ours"))
+        this.host.adopt(own, held, since);
       const gone = held.drain !== undefined || found || (await this.ended(held, PEAK_WAIT_MS));
       this.host.check();
       const now = this.host.held().find((each) => each.id === held.id);

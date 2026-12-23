@@ -19,9 +19,29 @@ const identity = (row: { pid: number; started: string }) => `${row.pid}:${row.st
  * of the run's own"). A table is read file by file, so one under way when a
  * group ended may list a later group on its number: once a check has found
  * the number gone, a table shows the run's work only through its registered
- * leader, a process an earlier table verified in its group, or a process
- * descended from one of those.
+ * leader, a process an earlier table verified in its group, or a process of
+ * the group one of those started.
  */
+type TableIndex = {
+  byPid: Map<number, ProcessReading>;
+  byGroup: Map<number, ProcessReading[]>;
+  living: Set<number>;
+};
+
+function indexOf(rows: readonly ProcessReading[]): TableIndex {
+  const byPid = new Map<number, ProcessReading>();
+  const byGroup = new Map<number, ProcessReading[]>();
+  const living = new Set<number>();
+  for (const row of rows) {
+    byPid.set(row.pid, row);
+    const group = byGroup.get(row.group);
+    if (group) group.push(row);
+    else byGroup.set(row.group, [row]);
+    if (!row.exited) living.add(row.group);
+  }
+  return { byPid, byGroup, living };
+}
+
 export class RunMembers {
   /**
    * The processes, by number and birth, that the newest table verifying each
@@ -39,13 +59,7 @@ export class RunMembers {
    * moment as the check may predate it (`LoadLine.tablePending`).
    */
   lives(rows: readonly ProcessReading[], at: number): (held: Held) => boolean {
-    const byPid = new Map(rows.map((row) => [row.pid, row]));
-    const living = new Set(rows.filter((row) => !row.exited).map((row) => row.group));
-    return (held) => {
-      if (!living.has(held.pid) || (this.host.goneAt.get(held.id) ?? Infinity) < at) return false;
-      const leader = byPid.get(held.pid);
-      return !leader || leader.group !== held.pid || leader.started === held.started;
-    };
+    return this.livesIn(indexOf(rows), at);
   }
 
   /**
@@ -57,25 +71,18 @@ export class RunMembers {
     const { follow, goneAt } = this.host;
     if (!follow.on) return;
     const held = this.host.held();
-    for (const id of this.members.keys())
-      if (!held.some((each) => each.id === id && !each.drain)) this.members.delete(id);
-    const lives = this.lives(rows, at);
-    const byPid = new Map<number, ProcessReading>();
-    const byGroup = new Map<number, ProcessReading[]>();
-    for (const row of rows) {
-      byPid.set(row.pid, row);
-      const group = byGroup.get(row.group);
-      if (group) group.push(row);
-      else byGroup.set(row.group, [row]);
-    }
+    const active = new Set(held.filter((each) => !each.drain).map((each) => each.id));
+    for (const id of this.members.keys()) if (!active.has(id)) this.members.delete(id);
+    const index = indexOf(rows);
+    const lives = this.livesIn(index, at);
     const groups = new Map<number, string>();
     const shown: ProcessReading[] = [];
     for (const each of held) {
       if (each.state !== "running" || each.drain) continue;
       if ((this.host.asked.get(each.id) ?? -Infinity) > at || !lives(each)) continue;
-      const own = byGroup.get(each.pid) ?? [];
+      const own = index.byGroup.get(each.pid) ?? [];
       groups.set(each.pid, each.id);
-      if (goneAt.has(each.id)) shown.push(...this.runs(each, own, byPid));
+      if (goneAt.has(each.id)) shown.push(...this.runs(each, own, index.byPid));
       else {
         this.members.set(each.id, new Set(own.map(identity)));
         shown.push(...own);
@@ -85,25 +92,37 @@ export class RunMembers {
   }
 
   /**
-   * Records the control groups a cancel's or the wrapper's end line's own table
-   * shows the hold's work in: every process of its group while no end is
-   * found, as before each signal, and after a found end only the ones
-   * `runs` names, however early the table began.
+   * Records the control groups a cancel's or the wrapper's end line's own
+   * table, asked for at `asked`, shows the hold's work in: every process of its
+   * group while no end is found, as before each signal; after a found end only
+   * the ones `runs` names, and none from a table asked for after it, which
+   * began after the group ended.
    */
-  direct(rows: readonly ProcessReading[], held: Held): void {
+  direct(rows: readonly ProcessReading[], held: Held, asked: number): void {
     if (!this.host.follow.on) return;
-    const own = rows.filter((row) => row.group === held.pid);
-    const shown = this.host.goneAt.has(held.id)
-      ? this.runs(held, own, new Map(rows.map((row) => [row.pid, row])))
-      : own;
+    const end = this.host.goneAt.get(held.id);
+    if (end !== undefined && end < asked) return;
+    const index = indexOf(rows);
+    const own = index.byGroup.get(held.pid) ?? [];
+    const shown = end === undefined ? own : this.runs(held, own, index.byPid);
     this.host.follow.adopt(shown, new Map([[held.pid, held.id]]));
+  }
+
+  private livesIn({ byPid, living }: TableIndex, at: number): (held: Held) => boolean {
+    return (held) => {
+      if (!living.has(held.pid) || (this.host.goneAt.get(held.id) ?? Infinity) < at) return false;
+      const leader = byPid.get(held.pid);
+      return !leader || leader.group !== held.pid || leader.started === held.started;
+    };
   }
 
   /**
    * The processes of `own`, the table's rows in the hold's group number, that
    * are the run's: all of them when the table lists the registered leader in
-   * it, or else each that `members` names or that descends, by the parents
-   * the table lists, from one of those or from the registered leader.
+   * it, or else each that `members` names or that a parent the table lists in
+   * the same group started, back to one of those or the registered leader. A
+   * parent outside the group links nothing: a known process that left it may
+   * have started a later group on the number.
    */
   private runs(
     held: Held,
@@ -116,7 +135,7 @@ export class RunMembers {
     const found = new Map<number, boolean>();
     // A stale table may list a parent cycle through reused numbers, so each process is asked once.
     const isRuns = (row: ProcessReading | undefined): boolean => {
-      if (!row) return false;
+      if (!row || row.group !== held.pid) return false;
       const seen = found.get(row.pid);
       if (seen !== undefined) return seen;
       found.set(row.pid, false);
