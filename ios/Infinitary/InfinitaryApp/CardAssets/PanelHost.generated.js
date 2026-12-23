@@ -17197,6 +17197,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `اسم المزوّد`;
+      case "cs":
+        return `Název poskytovatele`;
       case "de":
         return `Anbietername`;
       case "es":
@@ -17231,6 +17233,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `المزوّد الذي تذكره تقارير الاستخدام لهذا النموذج، مثل الشركة التي تستضيفه. إذا تُرك فارغًا، تذكر ${protocol} حسب بروتوكول API. تغييره لا يعيد فحص النموذج أبدًا.`;
+      case "cs":
+        return `Hlášení využití uvádějí tento název jako poskytovatele modelu, například firmu, která model hostuje. Když pole zůstane prázdné, uvádějí ${protocol}, podle protokolu API. Změna model nikdy znovu neověřuje.`;
       case "de":
         return `Der Anbieter, den Nutzungsberichte für dieses Modell nennen, etwa das Unternehmen, das es hostet. Leer gelassen nennen sie ${protocol}, nach dem API-Protokoll. Eine Änderung prüft das Modell nie erneut.`;
       case "es":
