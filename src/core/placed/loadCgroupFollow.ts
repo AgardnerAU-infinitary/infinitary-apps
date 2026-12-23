@@ -1,4 +1,5 @@
 import type { Held } from "./loadRunCalls";
+import type { ProcessReading } from "./processResources";
 import {
   type CgroupState,
   ownCgroup,
@@ -6,9 +7,6 @@ import {
   type RunCgroups,
   readBounded,
 } from "./runCgroups";
-
-/** Processes whose control group a read is to tell, by the hold the table that listed them verified. */
-export type CgroupCandidates = Map<string, Set<number>>;
 
 export type CgroupFollowHost = {
   /** This computer's control groups (`hostCgroups`); absent where there are none. */
@@ -18,36 +16,32 @@ export type CgroupFollowHost = {
   /** Whether the line has stopped or failed, so a read's answer changes nothing. */
   idle: () => boolean;
   fail: (error: unknown) => void;
-  /** The line's exited programs (`LoadLine.exited`), told here for a hold that can follow a control group. */
-  exited: () => Map<string, number>;
   /** A draining run that a read begun after its group ended found still kept; told once. */
   kept: (held: Held, cgroups: string[]) => void;
-  /** After a read's answer: `admit` when it released a run or told exits, `notify` when the exits it told changed. */
-  answered: (admit: boolean, notify: boolean) => void;
+  /** After a read whose answer released a run or changed what a control group holds. */
+  answered: () => void;
 };
 
 /**
- * The line's reads of the control groups its runs moved into, asynchronously so
- * the main thread never waits on a file (docs/heavy-runs.md, "A control group of
- * the run's own"). It owns what the reads found; `LoadLine` asks it.
+ * The control groups the line's runs moved into, and what reads of them found
+ * (docs/heavy-runs.md, "A control group of the run's own"). Which control group
+ * each process is in comes with the process table, read in the same pass as its
+ * birth; whether a control group holds a process is read here, asynchronously,
+ * so the main thread never waits on a file. `LoadLine` asks it.
  */
 export class CgroupFollow {
   /** Each followed control group's state at the newest read. */
   private states = new Map<string, CgroupState>();
   private chain: Promise<void> = Promise.resolve();
-  /** The read waiting behind the one under way, with the newest table's candidates. */
-  private next: { seq?: number; candidates: CgroupCandidates } | undefined;
-  /** The candidates of the read under way until it has read their control groups. */
-  private reading: CgroupCandidates = new Map();
-  /** How many reads have begun, and how many had begun when each hold drained. */
+  /** Whether a read waits behind the one under way. */
+  private waiting = false;
+  /** How many reads have begun, and how many had begun when each hold drained or a table showed a process in each control group. */
   private reads = 0;
   private drainedAt = new Map<string, number>();
-  private keptTold = new Set<string>();
-  /** The process tables the line has read, and the newest one a finished read followed. */
-  private tables = 0;
-  private tableRead = 0;
-  /** The newest table's exited programs, with how many processes each left. */
-  private exitsAt: { seq: number; exits: Map<string, number> } | undefined;
+  private shown = new Map<string, number>();
+  /** The draining holds a read begun after their group ended has answered, and the answers waited for. */
+  private told = new Set<string>();
+  private waiters = new Map<string, (() => void)[]>();
 
   constructor(private readonly host: CgroupFollowHost) {}
 
@@ -68,75 +62,76 @@ export class CgroupFollow {
     });
   }
 
-  /** Whether a read under way or waiting, or one a restart owes, may still find a control group of the hold's own. */
-  discovering(held: Held): boolean {
-    return !!held.finding?.length || this.unread(held.id).length > 0;
+  /**
+   * The control groups a draining run keeps its claim for: until a read begun
+   * after its group ended has answered, every one, since an earlier read may
+   * predate work moving in; none for a run whose group has not ended.
+   */
+  keptFor(held: Held): string[] {
+    if (!held.drain) return [];
+    return this.told.has(held.id) ? this.unemptied(held) : (held.cgroups ?? []);
   }
 
-  /** The hold's processes whose control group no read has told yet. */
-  unread(id: string): number[] {
-    return [
-      ...new Set([...(this.reading.get(id) ?? []), ...(this.next?.candidates.get(id) ?? [])]),
-    ];
+  /**
+   * Records, for each hold `groups` names by its group's number, the control
+   * group of each living process of that group in `rows` that is one of the
+   * run's own. A table's rows carry each process's control group as read with
+   * its birth, so no later program on the same number lends it one. Paths this
+   * table shows come first, then earlier ones, up to `RUN_CGROUPS_MAX`. Saved at
+   * once, so a restart keeps every path found. Each path the table shows holds a
+   * process, whatever a read begun before it finds.
+   */
+  adopt(rows: readonly ProcessReading[], groups: ReadonlyMap<number, string>): void {
+    if (!this.on || !groups.size) return;
+    const found = new Map<string, Set<string>>();
+    for (const row of rows) {
+      const id = row.exited || !row.cgroup ? undefined : groups.get(row.group);
+      if (!id || !row.cgroup) continue;
+      found.set(id, (found.get(id) ?? new Set()).add(row.cgroup));
+      this.states.set(row.cgroup, "populated");
+      this.shown.set(row.cgroup, this.reads);
+    }
+    let changed = false;
+    const next = this.host.held().map((held): Held => {
+      const paths = found.get(held.id);
+      const home = held.home;
+      if (!paths || held.drain || home === undefined) return held;
+      const cgroups = [
+        ...new Set([
+          ...[...paths].filter((path) => ownCgroup(path, home)),
+          ...(held.cgroups ?? []),
+        ]),
+      ].slice(0, RUN_CGROUPS_MAX);
+      const before = held.cgroups ?? [];
+      if (cgroups.length === before.length && cgroups.every((path) => before.includes(path)))
+        return held;
+      changed = true;
+      const { cgroups: _cgroups, ...rest } = held;
+      return cgroups.length ? { ...rest, cgroups } : rest;
+    });
+    if (changed) this.host.commit(next);
   }
 
   /** The hold's group has ended: only a read begun from now on may release it. */
   drained(id: string): void {
     this.drainedAt.set(id, this.reads);
-  }
-
-  /** Numbers the next process table, whose exits and candidates the line then gives. */
-  table(): number {
-    return ++this.tables;
-  }
-
-  /** The table's exited programs, which its read tells for a hold that can follow a control group. */
-  exits(seq: number, exits: Map<string, number>): void {
-    this.exitsAt = { seq, exits };
+    this.told.delete(id);
   }
 
   /**
-   * Whether a hold's program exit may drop its reservation: a hold that can
-   * follow a control group of its own waits for the newest table's read to
-   * finish and find each empty, since an older read cannot tell what this
-   * table's processes moved into.
+   * Starts a read of the followed control groups after the one under way. One
+   * read waits at most, so a slow file system never piles reads up behind the readings.
    */
-  exitTold(held: Held): boolean {
-    return (
-      (held.home === undefined || !this.on || this.tableRead >= this.tables) &&
-      !this.unemptied(held).length
-    );
-  }
-
-  /**
-   * Starts a read of the followed control groups, and of the control group of
-   * each candidate process, after the one under way. One read waits at most and
-   * takes every waiting table's candidates, so a slow file system never piles
-   * reads up behind the readings and no candidate is dropped.
-   */
-  refresh(table?: { seq: number; candidates: CgroupCandidates }): void {
+  refresh(): void {
     if (!this.on || this.host.idle()) return;
-    const waiting = this.next;
-    const candidates: CgroupCandidates = waiting?.candidates ?? new Map();
-    for (const [id, pids] of table?.candidates ?? [])
-      for (const pid of pids) candidates.set(id, (candidates.get(id) ?? new Set()).add(pid));
-    const seq = table?.seq ?? waiting?.seq;
-    this.next = { ...(seq === undefined ? {} : { seq }), candidates };
-    if (waiting) return;
+    if (this.waiting) return;
+    this.waiting = true;
     this.chain = this.chain.then(async () => {
-      const next = this.next ?? { candidates: new Map() };
-      this.next = undefined;
-      // A restart's owed processes are read again with the table's.
-      for (const held of this.host.held())
-        for (const pid of held.drain ? (held.finding ?? []) : [])
-          next.candidates.set(held.id, (next.candidates.get(held.id) ?? new Set()).add(pid));
-      this.reading = next.candidates;
+      this.waiting = false;
       try {
-        await this.read(next);
+        await this.read();
       } catch (error) {
         this.host.fail(error);
-      } finally {
-        this.reading = new Map();
       }
     });
   }
@@ -146,82 +141,37 @@ export class CgroupFollow {
     return this.chain;
   }
 
-  /**
-   * Reads the control group of each of the hold's processes now, outside the
-   * queue, and records each of the run's own: a cancel reads them before its
-   * signal, since a process it ends takes its `/proc` entry with it.
-   */
-  async discover(id: string, pids: number[]): Promise<void> {
-    const cgroups = this.host.cgroups;
-    if (!cgroups || !pids.length) return;
-    const placed = await readBounded(pids, async (pid) => ({ id, path: await cgroups.of(pid) }));
-    if (this.host.idle()) return;
-    this.adopt(placed, new Map());
+  /** Resolves once a read begun after the hold's group ended has answered, or the hold has left. */
+  answeredFor(id: string): Promise<void> {
+    const held = this.host.held().find((each) => each.id === id);
+    if (!held?.drain || this.told.has(id)) return Promise.resolve();
+    return new Promise((resolve) => {
+      this.waiters.set(id, [...(this.waiters.get(id) ?? []), resolve]);
+    });
   }
 
   /**
-   * Records each read path that is a control group of its hold's own, and takes
-   * the processes a read answered out of a draining hold's owed list; saved at
-   * once, so a restart during the state reads keeps every path found.
-   */
-  private adopt(placed: { id: string; path: string | undefined }[], read: CgroupCandidates): void {
-    const held = this.host.held();
-    const own = (id: string, path: string | undefined): path is string => {
-      const home = held.find((each) => each.id === id)?.home;
-      return path !== undefined && home !== undefined && ownCgroup(path, home);
-    };
-    const found = new Map<string, string[]>();
-    for (const { id, path } of placed)
-      if (own(id, path)) found.set(id, [...(found.get(id) ?? []), path]);
-    this.host.commit(
-      held.map((each): Held => {
-        const answered = read.get(each.id);
-        if (!found.has(each.id) && !each.finding?.some((pid) => answered?.has(pid))) return each;
-        const cgroups = [...(each.cgroups ?? [])];
-        for (const path of found.get(each.id) ?? [])
-          if (!cgroups.includes(path) && cgroups.length < RUN_CGROUPS_MAX) cgroups.push(path);
-        const finding = (each.finding ?? []).filter((pid) => !answered?.has(pid));
-        const { cgroups: _cgroups, finding: _finding, ...rest } = each;
-        return {
-          ...rest,
-          ...(cgroups.length ? { cgroups } : {}),
-          ...(finding.length ? { finding } : {}),
-        };
-      }),
-    );
-  }
-
-  /**
-   * Records the control group of each candidate, a living process of a running
-   * run's group as the table that named it verified that run, when it is one of
-   * the run's own; forgets followed ones that no longer exist; and reads whether
-   * each followed one holds a process. A process that leaves the group there, as
-   * an engine in a session of its own does, stays in that control group. A
+   * Forgets followed control groups that no longer exist, and reads whether
+   * each holds a process. A process that leaves the run's group there, as an
+   * engine in a session of its own does, stays in that control group. A
    * draining run leaves only at a read that began after its group ended and
-   * finds each control group of its own empty or gone, since an earlier read may
-   * predate work moving in; the next run may then start.
+   * finds each control group of its own empty or gone; the next run may then start.
    */
-  private async read(table: { seq?: number; candidates: CgroupCandidates }): Promise<void> {
+  private async read(): Promise<void> {
     const cgroups = this.host.cgroups;
     if (!cgroups || this.host.idle()) return;
     const read = ++this.reads;
-    const candidates = [...table.candidates].flatMap(([id, pids]) =>
-      [...pids].map((pid) => ({ id, pid })),
-    );
-    const placed = await readBounded(candidates, async ({ id, pid }) => ({
-      id,
-      path: await cgroups.of(pid),
-    }));
-    if (this.host.idle()) return;
-    this.adopt(placed, table.candidates);
-    this.reading = new Map();
     const paths = [...new Set(this.host.held().flatMap((held) => held.cgroups ?? []))];
     const states = new Map(
       await readBounded(paths, async (path) => [path, await cgroups.state(path)] as const),
     );
     if (this.host.idle()) return;
+    // A table read after this read began shows a later moment than its files.
+    for (const [path, at] of this.shown)
+      if (at >= read) states.set(path, "populated");
+      else this.shown.delete(path);
+    const changed = [...states].some(([path, state]) => this.states.get(path) !== state);
     this.states = states;
-    if (table.seq !== undefined) this.tableRead = Math.max(this.tableRead, table.seq);
     const after = (held: Held) => !!held.drain && read > (this.drainedAt.get(held.id) ?? 0);
     // A read that began before the group ended may predate the control group's return,
     // so only a later read forgets one of a draining run's.
@@ -234,35 +184,25 @@ export class CgroupFollow {
         return kept.length ? { ...rest, cgroups: kept } : rest;
       }),
     );
-    const done = this.host
-      .held()
-      .filter((held) => after(held) && !held.finding?.length && !this.unemptied(held).length);
-    for (const held of this.host.held())
-      if (after(held) && !done.includes(held) && !this.keptTold.has(held.id)) {
-        this.keptTold.add(held.id);
+    const answered = this.host.held().filter(after);
+    const done = answered.filter((held) => !this.unemptied(held).length);
+    for (const held of answered) {
+      if (!done.includes(held) && !this.told.has(held.id))
         this.host.kept(held, this.unemptied(held));
-      }
+      this.told.add(held.id);
+    }
     if (done.length) {
       this.host.commit(this.host.held().filter((held) => !done.includes(held)));
       for (const held of done) {
         this.drainedAt.delete(held.id);
-        this.keptTold.delete(held.id);
+        this.told.delete(held.id);
       }
     }
-    const exits = this.exitsAt;
-    if (!exits || table.seq !== exits.seq) {
-      this.host.answered(done.length > 0, false);
-      return;
-    }
-    const exited = this.host.exited();
-    const before = JSON.stringify([...exited]);
-    for (const held of this.host.held()) {
-      if (held.home === undefined) continue;
-      const left = exits.exits.get(held.id);
-      if (left !== undefined && !held.drain && !this.unemptied(held).length)
-        exited.set(held.id, left);
-      else exited.delete(held.id);
-    }
-    this.host.answered(done.length > 0 || exited.size > 0, JSON.stringify([...exited]) !== before);
+    for (const [id, resolves] of this.waiters)
+      if (this.told.has(id) || !this.host.held().some((held) => held.id === id)) {
+        this.waiters.delete(id);
+        for (const resolve of resolves) resolve();
+      }
+    if (done.length || changed) this.host.answered();
   }
 }

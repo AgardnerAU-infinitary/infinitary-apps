@@ -8,6 +8,7 @@ import { addProgram, type MemorySize } from "./heldMemory";
 import { readProcTable } from "./linuxProcesses";
 import { addMacFootprints } from "./macFootprints";
 import type { ProcessGroupOwner } from "./processRoots";
+import { cgroupPath } from "./runCgroups";
 import { SharedPass } from "./sharedPass";
 import { readWindowsProcesses } from "./windowsProcesses";
 
@@ -37,6 +38,11 @@ export type ProcessReading = {
   residentBytes: number;
   /** On a Mac, the kernel's physical footprint (`addMacFootprints`); absent elsewhere or when refused. */
   footprintBytes?: number;
+  /**
+   * On Linux, its cgroup v2 path (`cgroupPath`), read in the same pass as its
+   * birth; absent elsewhere and when unreadable.
+   */
+  cgroup?: string;
   /** A zombie retains its identity but cannot witness a living payload launch. */
   exited?: boolean;
   stopped?: boolean;
@@ -200,7 +206,8 @@ export function linuxProcessTime(
 }
 
 /**
- * One program's row from its /proc/PID/stat and /proc/PID/statm, with the
+ * One program's row from its /proc/PID/stat, /proc/PID/statm and, when read,
+ * /proc/PID/cgroup, with the
  * meanings `ps -axo pid,ppid,pgid,time,rss,lstart,stat` gives: resident pages
  * from statm, as ps reads them (stat's own count can read lower on a recent
  * kernel), at the host's page size; and its birth as the boot-relative tick (`linux:<tick>`),
@@ -215,6 +222,7 @@ export function linuxProcess(
   pageSize: number,
   ticks: number | undefined,
   bootMs: number | undefined,
+  cgroupText?: string,
 ): ProcessReading | undefined {
   const end = stat.lastIndexOf(")");
   if (end < 0) return undefined;
@@ -241,11 +249,13 @@ export function linuxProcess(
   )
     return undefined;
   const time = ticks === undefined ? undefined : linuxProcessTime(stat, ticks);
+  const cgroup = cgroupText === undefined ? undefined : cgroupPath(cgroupText);
   return {
     pid,
     parent,
     group,
     started: `linux:${born}`,
+    ...(cgroup === undefined ? {} : { cgroup }),
     residentBytes: pages * pageSize,
     ...(time
       ? {
@@ -303,8 +313,8 @@ async function linuxPass(): Promise<ProcessPass> {
   const rows: ProcessReading[] = [];
   const folders = new Map<number, string>();
   const names = new Map<number, string>();
-  for (const [name, stat, statm, cwd] of table.entries) {
-    const row = linuxProcess(Number(name), stat, statm, pageSize, ticks, bootMs);
+  for (const [name, stat, statm, cwd, cgroup] of table.entries) {
+    const row = linuxProcess(Number(name), stat, statm, pageSize, ticks, bootMs, cgroup);
     if (!row) continue;
     rows.push(row);
     if (cwd) folders.set(row.pid, cwd.replace(/ \(deleted\)$/, ""));

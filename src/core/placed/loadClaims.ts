@@ -13,7 +13,6 @@ import type { LoadJournalEntry, LoadLine } from "./loadLine";
 import { round, shown } from "./loadOrder";
 import type { Held } from "./loadRunCalls";
 import type { ProcessReading } from "./processResources";
-import type { RunCgroups } from "./runCgroups";
 import { WaitAnswers } from "./waitAnswers";
 
 /** The operating system's first process adopts a wrapper whose caller ended. */
@@ -107,7 +106,8 @@ export type LoadClaimHost = {
   /** Whether this computer's System resource scheduler is on (`LoadLine` option `scheduler`). */
   scheduled: () => boolean;
   jobs: () => LoadJobs | undefined;
-  cgroups: () => RunCgroups | undefined;
+  /** Whether the line follows the control groups its runs move into (`CgroupFollow.on`). */
+  followsCgroups: () => boolean;
   keptPlace: (
     taskId: string,
     demand: LoadDemand,
@@ -220,11 +220,7 @@ export class LoadClaims {
       throw new Error("The run has no process identity.");
     // Before the table read, so an unreadable table cannot keep the wrapper waiting.
     if (!input.parent) this.refuseLeaving(taskId, input.pid);
-    const [rows, home] = await Promise.all([
-      this.host.rowsFor(input.pid),
-      // Read while the wrapper waits: its program has not started, so this is its caller's.
-      input.parent ? undefined : this.host.cgroups()?.of(input.pid),
-    ]);
+    const rows = await this.host.rowsFor(input.pid);
     this.host.check();
     // A Windows leader's group is set below in the sampler's shared table too,
     // which is what the job it now leads makes true for later readings.
@@ -338,6 +334,8 @@ export class LoadClaims {
       this.host.uncollected.delete(existing.id);
     } else {
       const place = this.host.keptPlace(taskId, demand);
+      // The wrapper waits and its program has not started, so its control group is its caller's.
+      const home = !input.parent && this.host.followsCgroups() ? row.cgroup : undefined;
       const held: Held = {
         id: randomUUID(),
         taskId,

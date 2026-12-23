@@ -52,11 +52,6 @@ export const heldSchema = z.object({
   drain: z.enum(["cancelled", "ended"]).optional(),
   /** A draining run whose cancel found its program still running (`LoadPeak.cancelled`). */
   stopped: z.literal(true).optional(),
-  /**
-   * A draining run's processes whose control group a read had not yet answered
-   * when its group ended. Saved so a restart reads them before it may release the claim.
-   */
-  finding: z.array(z.number().int().positive()).optional(),
 });
 export type Held = z.infer<typeof heldSchema>;
 
@@ -182,12 +177,12 @@ export type LoadRunHost = {
    * later control-group read finds each empty.
    */
   settle: (stays: (held: Held) => boolean, why?: string, keep?: boolean) => void;
-  /** A draining hold's control groups that are not shown empty; none for any other hold. */
+  /** The control groups a draining hold keeps its claim for; none for any other hold (`CgroupFollow.keptFor`). */
   keptFor: (held: Held) => string[];
-  /** Resolves once every control-group read begun so far has ended (`LoadLine.cgroupsSettled`). */
-  cgroupsSettled: () => Promise<void>;
-  /** Reads and records the control groups of the hold's processes now (`CgroupFollow.discover`). */
-  discover: (id: string, pids: number[]) => Promise<void>;
+  /** Resolves once a read begun after the hold's group ended has answered (`CgroupFollow.answeredFor`). */
+  answeredFor: (id: string) => Promise<void>;
+  /** Records the control groups of the hold's own that its group's processes in `rows` are in (`CgroupFollow.adopt`). */
+  adopt: (rows: readonly ProcessReading[], held: Held) => void;
   processes: () => Promise<ProcessReading[] | null>;
   rowsFor: (pid: number) => Promise<ProcessReading[] | null>;
   /** Whether the hold's group still exists, as far as the line may ask (`LoadLine.groupLives`). */
@@ -238,30 +233,24 @@ export class LoadRunCalls {
       !shownTheTasks(held, this.host.owners)
     )
       throw new Error(NOT_SIGNALLED);
-    const leader = rows.find((row) => row.pid === held.pid);
-    const members = rows.filter((row) => row.group === held.pid);
-    // The leader's birth is the group's identity: a reused number is another program's.
-    // A group of exited processes alone has already ended (`noneLiving`, #1139).
-    const verified =
-      !(members.length && members.every((row) => row.exited === true)) &&
-      (leader ? leader.started === held.started : members.length > 0 || this.host.groupLives(held));
-    // Read before the signal: a process the signal ends takes its control group's name with it.
-    if (verified && !find()?.drain)
-      await this.host.discover(
-        hold,
-        members.filter((row) => row.exited !== true).map((row) => row.pid),
-      );
-    this.host.check();
     const current = find();
     if (!current) throw new Error(`The run ${hold} has already ended; nothing was stopped.`);
-    // A draining hold's group has ended, so its number can only be another group's;
-    // a read may find it ended at any await, so each signal asks again.
-    const ours = () => !find()?.drain;
-    const same = verified && ours();
+    // A draining hold's group has ended, so its number can only be another group's.
+    // Asked again before each signal, since the group may end at any await; an
+    // unreadable table leaves the identity the first one verified.
+    const ours = (table: readonly ProcessReading[] | null): boolean => {
+      const now = find();
+      if (!now || now.drain || (table && !this.isGroup(now, table))) return false;
+      // Before the signal: a process the signal ends takes its control group's name with it.
+      if (table) this.host.adopt(table, now);
+      return true;
+    };
+    const same = ours(rows);
     const state = current.state;
     let signal: LoadCancel["signal"] = "none";
     // The group leader is the supervisor, or on Windows the wrapper, that waits
     // for the program, so a living leader means the cancel ends a running program.
+    const leader = rows.find((row) => row.pid === held.pid);
     const running =
       state === "running" && leader?.started === held.started && leader.exited !== true;
     this.host.cancelling.set(hold, running);
@@ -285,7 +274,7 @@ export class LoadRunCalls {
           signal = "TERM";
           if (
             !(await this.ended(held, CANCEL_GRACE_MS)) &&
-            ours() &&
+            (await this.stillOurs(ours)) &&
             (await this.sent(stop, held.pid, "SIGKILL"))
           ) {
             signal = "KILL";
@@ -369,14 +358,38 @@ export class LoadRunCalls {
   }
 
   /**
+   * Whether the table lists the hold's group as the one it registered: the
+   * leader's birth is the group's identity, so a reused number is another
+   * program's, and a group of exited processes alone has already ended
+   * (`noneLiving`, #1139).
+   */
+  private isGroup(held: Held, rows: readonly ProcessReading[]): boolean {
+    const leader = rows.find((row) => row.pid === held.pid);
+    const members = rows.filter((row) => row.group === held.pid);
+    return (
+      !(members.length && members.every((row) => row.exited === true)) &&
+      (leader ? leader.started === held.started : members.length > 0 || this.host.groupLives(held))
+    );
+  }
+
+  /** `ours` over a fresh process table. */
+  private async stillOurs(
+    ours: (table: readonly ProcessReading[] | null) => boolean,
+  ): Promise<boolean> {
+    const rows = await this.host.processes();
+    this.host.check();
+    return ours(rows);
+  }
+
+  /**
    * A draining run's answer waits, up to `PEAK_WAIT_MS`, for a read begun after
-   * its group ended; any other run's answer waits on no read.
+   * its group ended to answer for it; any other run's answer waits on no read.
    */
   private async reconciled(id: string): Promise<void> {
     if (!this.host.held().find((held) => held.id === id)?.drain) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     await Promise.race([
-      this.host.cgroupsSettled(),
+      this.host.answeredFor(id),
       new Promise((resolve) => {
         timer = setTimeout(resolve, PEAK_WAIT_MS);
       }),

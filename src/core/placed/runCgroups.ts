@@ -16,15 +16,13 @@ export type CgroupState = "populated" | "empty" | "gone" | "unread";
  * Linux only: no other system the app runs on has them.
  */
 export type RunCgroups = {
-  /** The process's cgroup v2 path, such as `/user.slice/run-1.scope`; undefined when it cannot be told. */
-  of: (pid: number) => Promise<string | undefined>;
   state: (path: string) => Promise<CgroupState>;
 };
 
 /** How many control groups of its own the line follows for one run; later ones are not followed. */
 export const RUN_CGROUPS_MAX = 64;
 
-/** How many control-group files the line reads at once, so a table of many processes opens no flood of files. */
+/** How many control-group files the line reads at once, so many followed control groups open no flood of files. */
 export const RUN_CGROUP_READS = 16;
 
 /** Each item's answer, in order, with at most `RUN_CGROUP_READS` reads under way. */
@@ -62,15 +60,8 @@ export function hostCgroups(): RunCgroups | undefined {
   return hostPlatform() === "linux" ? linuxCgroups() : undefined;
 }
 
-export function linuxCgroups(root = "/sys/fs/cgroup", proc = "/proc"): RunCgroups {
+export function linuxCgroups(root = "/sys/fs/cgroup"): RunCgroups {
   return {
-    of: async (pid) => {
-      try {
-        return cgroupPath(await readFile(join(proc, String(pid), "cgroup"), "utf8"));
-      } catch {
-        return undefined;
-      }
-    },
     state: async (path) => {
       if (!path.startsWith("/") || path.split("/").includes("..")) return "unread";
       const folder = join(root, path);

@@ -7,10 +7,13 @@ import { Worker } from "node:worker_threads";
  * on a busy helper stretches a table of 800 programs to tens of seconds; here
  * the pass takes as long as the files do, whatever the main thread is doing.
  *
- * The thread only reads: each numbered folder's `stat`, its `statm` and its
- * `cwd` link, one file at a time so a large table cannot exhaust file descriptors, and
- * `/proc/uptime` once. Parsing stays with `processResources.ts`. Nothing else
- * is read, never a program's arguments or environment.
+ * The thread only reads: each numbered folder's `stat`, its `statm`, its
+ * `cgroup` and its `cwd` link, one file at a time so a large table cannot
+ * exhaust file descriptors, and `/proc/uptime` once. Parsing stays with
+ * `processResources.ts`. Nothing else is read, never a program's arguments or
+ * environment. The `cgroup` file is read right after `stat`, so the control
+ * group it names belongs to the program whose birth `stat` gave
+ * (docs/heavy-runs.md, "A control group of the run's own").
  */
 const PROC_PASS = `
 const { parentPort } = require("node:worker_threads");
@@ -35,8 +38,12 @@ parentPort.on("message", (id) => {
     if (!/^[0-9]+$/.test(name)) continue;
     let stat;
     let statm;
+    let cgroup;
     try {
       stat = readFileSync("/proc/" + name + "/stat", "utf8");
+      try {
+        cgroup = readFileSync("/proc/" + name + "/cgroup", "utf8");
+      } catch {}
       statm = readFileSync("/proc/" + name + "/statm", "utf8");
     } catch {
       continue;
@@ -45,15 +52,15 @@ parentPort.on("message", (id) => {
     try {
       cwd = readlinkSync("/proc/" + name + "/cwd");
     } catch {}
-    entries.push(cwd === undefined ? [name, stat, statm] : [name, stat, statm, cwd]);
+    entries.push([name, stat, statm, cwd, cgroup]);
   }
   parentPort.postMessage({ id, entries, uptime, began, ended: clock(), beganWall });
 });
 `;
 
-/** One pass's files as read: `[pid, stat, statm, cwd?]` for each program, and when it began and ended. */
+/** One pass's files as read: `[pid, stat, statm, cwd?, cgroup?]` for each program, and when it began and ended. */
 export type ProcTable = {
-  entries: [string, string, string, string?][];
+  entries: [string, string, string, (string | undefined)?, (string | undefined)?][];
   uptime?: string;
   /** Monotonic, on `performance.now()`'s scale in this thread. */
   began: number;

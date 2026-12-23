@@ -248,6 +248,17 @@ describe("a Linux process row from /proc", () => {
     expect(row(4170)?.bornMs).toBe(Date.parse("2026-12-07T23:46:57.880Z"));
   });
 
+  // Intent: the ask to fix host scheduling; the heavy-run line follows the control group a
+  // run's process is in, which the table's own pass reads (docs/heavy-runs.md).
+  it("gives the process's unified control group from its cgroup file", () => {
+    const [stat, statm] = STAT[4173] ?? ["", ""];
+    const scope = "/user.slice/user-1000.slice/user@1000.service/app.slice/run-r1.scope";
+    expect(
+      linuxProcess(4173, stat, statm, 4096, 100, bootMs, `0::${scope}\n`)?.cgroup,
+    ).toBe(scope);
+    expect(linuxProcess(4173, stat, statm, 4096, 100, bootMs)?.cgroup).toBeUndefined();
+  });
+
   it("leaves processor time and birth unknown without the host's clock ticks", () => {
     const [stat, statm] = STAT[4173] ?? ["", ""];
     const untimed = linuxProcess(4173, stat, statm, 4096, undefined, bootMs);

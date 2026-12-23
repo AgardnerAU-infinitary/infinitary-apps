@@ -26,7 +26,7 @@ import { hostPlatform } from "../platform";
 import { appGroupsOf, type GroupOwners, NEVER_A_TASKS_WHY, neverATasks } from "./groupOwners";
 import { groupSize, type MemorySize } from "./heldMemory";
 import { DiskHold, type LineDisk } from "./lineDisk";
-import { type CgroupCandidates, CgroupFollow } from "./loadCgroupFollow";
+import { CgroupFollow } from "./loadCgroupFollow";
 import {
   CALLER_GONE,
   CLAIM_HOLD_MS,
@@ -415,7 +415,6 @@ export class LoadLine {
       fail: (error) => {
         this.failure = error;
       },
-      exited: () => this.exited,
       kept: (held, cgroups) =>
         this.journal({
           event: "kept",
@@ -426,10 +425,10 @@ export class LoadLine {
           // i18n-exempt: a journal line for reading later, never shown in the window
           why: `${held.drain === "cancelled" ? CANCELLED_WHY : "its process group ended"}, and a control group it moved into still holds a process or cannot be read; it keeps its memory claim until each reads empty`,
         }),
-      answered: (admit, notify) => {
+      answered: () => {
         this.journalExits();
-        if (admit) this.admit();
-        if (notify) this.notify();
+        this.admit();
+        this.notify();
       },
     });
     this.unkept = new EndedRuns(options.endedFile ?? join(dirname(options.stateFile), ENDED_FILE));
@@ -458,9 +457,9 @@ export class LoadLine {
       held: () => this.held,
       commit: (next, why, keep, ending) => this.commit(next, why, keep, ending),
       settle: (stays, why, keep) => this.settle(stays, why, keep),
-      keptFor: (held) => (held.drain ? this.follow.unemptied(held) : []),
-      cgroupsSettled: () => this.cgroupsSettled(),
-      discover: (id, pids) => this.follow.discover(id, pids),
+      keptFor: (held) => this.follow.keptFor(held),
+      answeredFor: (id) => this.follow.answeredFor(id),
+      adopt: (rows, held) => this.follow.adopt(rows, new Map([[held.pid, held.id]])),
       processes: () => (options.processes ?? readProcesses)(),
       rowsFor: (pid) => this.rowsFor(pid),
       groupLives: (held) => this.groupLives(held),
@@ -489,7 +488,7 @@ export class LoadLine {
       empty: () => this.empty(),
       scheduled: () => this.scheduled(),
       jobs: () => this.jobs(),
-      cgroups: () => this.options.cgroups,
+      followsCgroups: () => this.follow.on,
       keptPlace: (taskId, demand) => this.keptPlace(taskId, demand),
       priorityOf: (taskId) => this.priorityOf(taskId),
       aheadOf: (run) => this.aheadOf(run),
@@ -561,7 +560,7 @@ export class LoadLine {
           .filter((held) => held.taskId === taskId && held.drain)
           .map((held) => ({
             id: held.id,
-            cgroups: this.follow.unemptied(held),
+            cgroups: this.follow.keptFor(held),
             cancelled: held.drain === "cancelled",
           }));
         return {
@@ -640,27 +639,16 @@ export class LoadLine {
           // A reused group identifier is not the group this caller registered.
           return !leader || leader.group !== held.pid || leader.started === held.started;
         };
-        this.settle((held) => predates(held) || lives(held));
-        const seq = this.follow.table();
-        // Bound to the hold this table verified: a later hold on the same group number takes none.
-        const following = new Map(
-          this.held
-            .filter(
-              (held) =>
-                held.state === "running" &&
-                !held.drain &&
-                held.home !== undefined &&
-                !predates(held) &&
-                lives(held),
-            )
-            .map((held) => [held.pid, held.id]),
+        // Only to the hold this table verified: a later hold on the same group number takes none.
+        this.follow.adopt(
+          processes,
+          new Map(
+            this.held
+              .filter((held) => held.state === "running" && !predates(held) && lives(held))
+              .map((held) => [held.pid, held.id]),
+          ),
         );
-        const candidates: CgroupCandidates = new Map();
-        for (const row of processes) {
-          const id = following.get(row.group);
-          if (id && !row.exited) candidates.set(id, (candidates.get(id) ?? new Set()).add(row.pid));
-        }
-        this.follow.refresh({ seq, candidates });
+        this.settle((held) => predates(held) || lives(held));
         // A waiter whose caller ended would start a run nobody reads (INF-2570).
         const orphaned = this.held.filter((held) => callerGone(held, byPid));
         for (const held of orphaned) this.left.set(`${held.pid}:${held.started}`, CALLER_GONE);
@@ -671,20 +659,11 @@ export class LoadLine {
           );
         for (const key of this.left.keys())
           if (!byPid.has(Number(key.slice(0, key.indexOf(":"))))) this.left.delete(key);
-        const exits = new Map(
+        this.follow.refresh();
+        this.exited = new Map(
           this.held
             .filter((held) => !held.drain && programExited(held, byPid) && !predates(held))
-            .map((held) => [held.id, living.get(held.pid) ?? 0] as const),
-        );
-        // Work a program left in a control group of its own is outside its group's
-        // measured use, so such a hold's exit is told by this table's read
-        // (`CgroupFollow`); until then it keeps what the last read found.
-        this.follow.exits(seq, exits);
-        this.exited = new Map(
-          [...exits].filter(([id]) => {
-            const held = this.held.find((each) => each.id === id);
-            return held?.home === undefined || this.exited.has(id);
-          }),
+            .map((held) => [held.id, living.get(held.pid) ?? 0]),
         );
         this.markProgramEnds();
         // Windows starts no receipt worker, so its runs' launches come from the table.
@@ -747,9 +726,13 @@ export class LoadLine {
     this.commit(this.held.map((held) => (over(held) ? { ...held, over: true as const } : held)));
   }
 
-  /** Whether a hold's program has exited so that its reservation drops to its leftovers' use (`CgroupFollow.exitTold`). */
+  /**
+   * Whether a hold's program has exited so that its reservation drops to its
+   * leftovers' use: work it left in a control group of its own is outside its
+   * group's measured use, so not while one holds a process or is not read yet.
+   */
   private exitCounted(held: Held): boolean {
-    return this.exited.has(held.id) && this.follow.exitTold(held);
+    return this.exited.has(held.id) && !this.follow.unemptied(held).length;
   }
 
   private journalExits(): void {
@@ -849,7 +832,7 @@ export class LoadLine {
     return {
       runs: this.held.map((held): LoadRun => {
         if (held.state === "running") {
-          const left = this.exited.get(held.id);
+          const left = this.exitCounted(held) ? this.exited.get(held.id) : undefined;
           return {
             id: held.id,
             taskId: held.taskId,
@@ -1327,7 +1310,8 @@ export class LoadLine {
 
   /** What each task's running runs hold (`taskHoldings`). */
   private holdings(): Map<string, number> {
-    return taskHoldings(this.held, this.exited, this.peaks);
+    const counted = new Set(this.held.filter((held) => this.exitCounted(held)).map((held) => held.id));
+    return taskHoldings(this.held, counted, this.peaks);
   }
 
   /** Each held task's priority, read once for one pass. */
@@ -1495,30 +1479,21 @@ export class LoadLine {
 
   /**
    * Takes the holds `stays` refuses out of the line, as `commit` does, except a
-   * started run that follows a control group of its own, or whose control
-   * groups a read under way may still find: it stays, draining, and keeps its
-   * memory claim and its count as an admitted run until a later read finds
-   * each empty (`CgroupFollow`), so the run first in line is judged against
-   * measured room, never installed memory alone. The processes a read has not
-   * told yet are saved with it (`finding`). A draining hold is asked only
-   * about its control groups, since its group has already ended.
+   * started run that follows a control group of its own: it stays, draining,
+   * and keeps its memory claim and its count as an admitted run until a later
+   * read finds each empty (`CgroupFollow`), so the run first in line is judged
+   * against measured room, never installed memory alone. A draining hold is
+   * asked only about its control groups, since its group has already ended.
    */
   private settle(stays: (held: Held) => boolean, why?: string, keep?: boolean): void {
     const draining: Held[] = [];
     const next = this.held.flatMap((held): Held[] => {
       if (held.drain || stays(held)) return [held];
-      if (
-        !this.follow.on ||
-        held.state !== "running" ||
-        (!held.cgroups?.length && !this.follow.discovering(held))
-      )
-        return [];
-      const finding = this.follow.unread(held.id);
+      if (!this.follow.on || held.state !== "running" || !held.cgroups?.length) return [];
       const drained: Held = {
         ...held,
         drain: this.cancelling.has(held.id) ? "cancelled" : "ended",
         ...(this.cancelling.get(held.id) ? { stopped: true as const } : {}),
-        ...(finding.length ? { finding } : {}),
       };
       draining.push(drained);
       return [drained];
