@@ -253,7 +253,11 @@ describe("a page's move to an app link while the captain holds it", () => {
         opened.push(url);
       },
     });
-    page.opened.allow({ url: "msauth://auth?request=eyJraWQiOiJzZWNyZXQifQ", topLevel: true, page: OWN });
+    page.opened.allow({
+      url: "msauth://auth?request=eyJraWQiOiJzZWNyZXQifQ",
+      topLevel: true,
+      page: OWN,
+    });
     expect(reachOf(browsers)).toEqual({ id: 1, site: SITE, app: "msauth" });
     expect(await browsers.answerAsk("t1", handle, 1, "allow")).toEqual({ ok: true });
     expect(opened).toEqual(["msauth://auth?request=eyJraWQiOiJzZWNyZXQifQ"]);
@@ -320,17 +324,15 @@ describe("a page's move to an app link while the captain holds it", () => {
       ["ms-msdt:/id PCWDiagnostic /skip force", undefined],
       ["local+vscode://open?folder=/home", undefined],
     ];
-    const moves = [
-      { topLevel: true },
-      { topLevel: false },
-      { topLevel: false, frame: true },
-    ];
+    const moves = [{ topLevel: true }, { topLevel: false }, { topLevel: false, frame: true }];
     const wrong: string[] = [];
     for (const [who, maker, ofSite] of makers) {
       for (const [url, app] of links) {
         for (const move of moves) {
           for (const canOpen of [true, false]) {
-            const { browsers, page } = await held(canOpen ? { openApp: async () => undefined } : {});
+            const { browsers, page } = await held(
+              canOpen ? { openApp: async () => undefined } : {},
+            );
             page.opened.allow({ url, ...move, ...(maker === undefined ? {} : { page: maker }) });
             const asked = reachOf(browsers);
             const expected = canOpen && app && ofSite ? { id: 1, site: SITE, app } : undefined;
@@ -339,7 +341,9 @@ describe("a page's move to an app link while the captain holds it", () => {
               JSON.stringify(asked) !== JSON.stringify(expected) ||
               !(told?.state === "open" && told.toldApp?.site === SITE)
             ) {
-              wrong.push(`${who} ${JSON.stringify(move)} ${url} canOpen=${canOpen}: ${JSON.stringify(asked)}`);
+              wrong.push(
+                `${who} ${JSON.stringify(move)} ${url} canOpen=${canOpen}: ${JSON.stringify(asked)}`,
+              );
             }
           }
         }

@@ -75,7 +75,9 @@ beforeAll(async () => {
     if (path === "/app-redirect" || path === "/app-redirect-top") {
       response.writeHead(302, {
         location:
-          path === "/app-redirect" ? "msauth://other-redirect" : "stand-in-authenticator://other-top-redirect",
+          path === "/app-redirect"
+            ? "msauth://other-redirect"
+            : "stand-in-authenticator://other-top-redirect",
       });
       response.end();
       return;

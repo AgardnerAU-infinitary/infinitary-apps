@@ -675,10 +675,13 @@ async function drivePage(
   contents.on("did-start-navigation", (event) => {
     if (!event.isSameDocument && event.frame) loading.set(event.frame.frameTreeNodeId, event.url);
   });
-  contents.on("did-frame-navigate", (_event, _url, _code, _status, isMainFrame, process, routing) => {
-    if (isMainFrame) loading.clear();
-    else loading.delete(webFrameMain.fromId(process, routing)?.frameTreeNodeId ?? -1);
-  });
+  contents.on(
+    "did-frame-navigate",
+    (_event, _url, _code, _status, isMainFrame, process, routing) => {
+      if (isMainFrame) loading.clear();
+      else loading.delete(webFrameMain.fromId(process, routing)?.frameTreeNodeId ?? -1);
+    },
+  );
   // The frame that started a move of the whole page names its maker: the
   // page's guard never hears one another origin's frame made, such as by
   // its `target=_top` link, since the navigate event fires only for a

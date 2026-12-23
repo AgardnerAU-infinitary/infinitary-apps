@@ -67,6 +67,7 @@ const PARTNER_LINK = "msauth://auth?request=eyJraWQiOiJwYXJ0bmVyIn0";
 const PARTNER_NAME = "partner.example";
 
 function signInPage(ports: number[]): string {
+  // biome-ignore lint/plugin/e2e-frame-door: the partner's frames are pages the crewmate's browser loads inside the sign-in page; the spec reads no frame.
   return `<!doctype html><html><head><title>Sign in</title>
 <style>body{background:rgb(240,242,245);color:rgb(30,30,30);font:28px sans-serif;padding:24px}button{font:inherit;margin:6px}</style></head><body>
 <h1>Verify it's you</h1>
