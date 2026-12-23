@@ -8,7 +8,14 @@ import { runTaskAxiCli } from "../axi/cli";
 import { loadAxi, peakLine } from "../axi/loadCommands";
 import { JOURNAL_FILE, LoadLine } from "./loadLine";
 import { type ProcessReading, processesFromPs } from "./processResources";
-import { cgroupPath, linuxCgroups, ownCgroup, type RunCgroups } from "./runCgroups";
+import {
+  type CgroupState,
+  cgroupPath,
+  linuxCgroups,
+  ownCgroup,
+  RUN_CGROUP_READS,
+  type RunCgroups,
+} from "./runCgroups";
 
 // Intent: the ask to fix host scheduling. A cancel killed a run's process group and released
 // its memory claim while the engine the run had started in a session of its own still held
@@ -78,27 +85,54 @@ async function setup(pids: number[]) {
   events(SERVICE, 1);
   for (const pid of pids) place(pid, SERVICE);
   const reader = linuxCgroups(sys, proc);
-  // A slow file system: a process's control group is read when asked and answered
-  // once `discovery` opens; a control group's state is read once `states` opens.
-  const gates: { discovery?: Promise<void>; states?: Promise<void> } = {};
+  // A slow file system: a process's control group is read once `discovery` opens, a
+  // control group's state once `states` opens, and a cancel's process table, as it
+  // stood when asked, is answered once `table` opens.
+  const gates: { discovery?: Promise<void>; states?: Promise<void>; table?: Promise<void> } = {};
+  const asked = { of: 0, state: 0, table: 0, reading: 0, mostReading: 0 };
+  const waiters: { kind: "of" | "state" | "table"; count: number; resolve: () => void }[] = [];
+  const ask = (kind: "of" | "state" | "table") => {
+    asked[kind]++;
+    for (const waiter of waiters.filter((one) => one.kind === kind && asked[kind] >= one.count)) {
+      waiters.splice(waiters.indexOf(waiter), 1);
+      waiter.resolve();
+    }
+  };
+  /** Resolves once `more` such reads beyond those asked for so far have been asked for. */
+  const whenAsked = (kind: "of" | "state" | "table", more = 1) =>
+    new Promise<void>((resolve) => {
+      waiters.push({ kind, count: asked[kind] + more, resolve });
+    });
+  const hooks: { afterState?: (path: string, state: CgroupState) => void; signal?: () => void } =
+    {};
   const cgroups: RunCgroups = {
     of: async (pid) => {
-      const path = await reader.of(pid);
+      asked.reading++;
+      asked.mostReading = Math.max(asked.mostReading, asked.reading);
+      ask("of");
       await gates.discovery;
-      return path;
+      try {
+        return await reader.of(pid);
+      } finally {
+        asked.reading--;
+      }
     },
     state: async (path) => {
+      ask("state");
       await gates.states;
-      return reader.state(path);
+      const state = await reader.state(path);
+      hooks.afterState?.(path, state);
+      return state;
     },
   };
   const gate = (name: keyof typeof gates) => {
     let open = () => {};
-    gates[name] = new Promise((resolve) => {
+    const held = new Promise<void>((resolve) => {
       open = resolve;
     });
+    gates[name] = held;
     return () => {
-      gates[name] = undefined;
+      if (gates[name] === held) gates[name] = undefined;
       open();
     };
   };
@@ -107,22 +141,29 @@ async function setup(pids: number[]) {
       stateFile,
       now: () => clock.now,
       wallClock: () => clock.now,
-      processes: async () => rows,
+      processes: async () => {
+        const table = rows;
+        ask("table");
+        await gates.table;
+        return table;
+      },
       groupExists: (pid) => live.has(pid),
       stopGroup: (pid) => {
         signals.push(pid);
         end(pid);
+        hooks.signal?.();
       },
       cgroups,
     });
     lines.push(line);
     return line;
   };
-  /** The group ends: its processes leave the table, as after a kill. */
+  /** The group ends: its processes leave the table and `/proc`, as after a kill. */
   const end = (pid: number) => {
     live.delete(pid);
+    for (const row of rows)
+      if (row.group === pid) rmSync(join(proc, String(row.pid)), { recursive: true, force: true });
     rows = rows.filter((row) => row.group !== pid && row.pid !== pid - 1);
-    rmSync(join(proc, String(pid)), { recursive: true, force: true });
   };
   const f = {
     line: open(),
@@ -145,6 +186,12 @@ async function setup(pids: number[]) {
     holdDiscovery: () => gate("discovery"),
     /** Holds every control group's state read until the returned call. */
     holdStates: () => gate("states"),
+    /** Holds a cancel's process table until the returned call. */
+    holdTable: () => gate("table"),
+    whenAsked,
+    /** The most process control-group reads that were under way at once. */
+    mostReading: () => asked.mostReading,
+    hooks,
     add: (pid: number, born?: string) => {
       rows = [...rows, ...leader(pid, born)];
       live.add(pid);
@@ -439,6 +486,7 @@ describe("a control-group read that ends after the run's group", () => {
     const open = f.holdDiscovery();
     f.observe();
     f.end(4302);
+    f.place(4305, SCOPE);
     f.observe();
 
     // Before the read has found the scope.
@@ -519,6 +567,183 @@ describe("a control-group read that ends after the run's group", () => {
     if (!c.id) throw new Error("C holds a place");
     expect(await f.line.forTask("C").cancel(c.id)).not.toHaveProperty("kept");
     expect(f.kept("C")).toEqual([]);
+  });
+});
+
+/** The engine the run started, 4305 in its group, placed in the populated scope. */
+function engineInScope(f: Awaited<ReturnType<typeof started>>) {
+  f.events(SCOPE, 1);
+  f.replace((rows) => [
+    ...rows,
+    ...(processesFromPs("  4305  4302  4302 0:00.01  1200 Tue Nov  3 21:25:11 2026\n") ?? []),
+  ]);
+  f.place(4305, SCOPE);
+}
+
+describe("a control-group read the run's cancel or a restart overtakes", () => {
+  it("keeps the claim when its cancel ends the group's last process in the scope before a read has told that process's control group", async () => {
+    const f = await started();
+    // Work the engine left in a session of its own keeps the scope populated after the kill.
+    engineInScope(f);
+    const open = f.holdDiscovery();
+    f.observe();
+    // The table's read asks for 4302's and 4305's control groups and waits; the
+    // gate opens once a cancel's own read asks too, or once its signal has gone.
+    void f.whenAsked("of", 4).then(open);
+    f.hooks.signal = open;
+
+    const answer = await f.line.forTask("A").cancel(f.a);
+
+    expect(answer).toEqual({ id: f.a, state: "running", signal: "TERM", kept: [SCOPE] });
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+  });
+
+  it("keeps the claim when a read begun before its group ended found the scope gone and the scope then returned", async () => {
+    const f = await started();
+    await moveToScope(f);
+    // The program goes back to the service's control group, and systemd removes the scope.
+    f.place(4302, SERVICE);
+    rmSync(join(f.sys, SCOPE), { recursive: true });
+    const open = f.holdStates();
+    const reading = f.whenAsked("state");
+    f.observe();
+    await reading;
+    f.end(4302);
+    f.observe();
+    // A unit of the same name starts again once the first read has found it gone.
+    f.hooks.afterState = (path, state) => {
+      if (path === SCOPE && state === "gone") f.events(SCOPE, 1);
+    };
+
+    open();
+    await f.line.cgroupsSettled();
+
+    expect(f.kept("A")).toEqual([f.a]);
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+  });
+
+  it("reserves the declaration of a run whose program exited earlier until the read of the table in which its work entered the scope", async () => {
+    const f = await setup([4302, 4403]);
+    const a = await f.line.forTask("A").claim({ pid: 4302, demand: small });
+    // The supervisor exits; a process it started lives on in its group, in the service's control group.
+    f.replace((rows) => [
+      ...rows.filter((row) => row.pid !== 4302),
+      ...(processesFromPs("  4305     1  4302 0:00.01  1200 Tue Nov  3 21:25:11 2026\n") ?? []),
+    ]);
+    f.place(4305, SERVICE);
+    await f.pass();
+    expect(f.line.snapshot().runs.find((run) => run.id === a.id)).toMatchObject({
+      processesLeft: 1,
+    });
+    // It then moves into the scope; this table is the first to show it there.
+    f.events(SCOPE, 1);
+    f.place(4305, SCOPE);
+    const open = f.holdStates();
+    f.observe();
+
+    const b = await f.line.forTask("B").claim({ pid: 4403, demand: big });
+    expect(b.state).toBe("waiting");
+
+    open();
+    await f.line.cgroupsSettled();
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+  });
+
+  it("keeps the claim across a restart that comes before a read has told its processes' control groups", async () => {
+    const f = await started();
+    engineInScope(f);
+    const open = f.holdDiscovery();
+    f.observe();
+    f.end(4302);
+    // The engine left the group in a session of its own and lives on.
+    f.place(4305, SCOPE);
+    f.observe();
+
+    f.restart();
+    open();
+    await f.pass();
+
+    expect(f.line.forTask("A").read().kept).toEqual([
+      { id: f.a, cgroups: [SCOPE], cancelled: false },
+    ]);
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+  });
+
+  it("keeps the claim across a restart that comes after a read found the scope and before it read the scope's state", async () => {
+    const f = await started();
+    // The run first followed a scope its work there has since left, so a read has a state to wait on.
+    const earlier = SCOPE.replace("trial-a.scope", "trial-0.scope");
+    f.events(earlier, 1);
+    f.place(4302, earlier);
+    await f.pass();
+    f.events(earlier, 0);
+    engineInScope(f);
+    const open = f.holdStates();
+    const found = f.whenAsked("state");
+    f.observe();
+    await found;
+    // The engine ends with the group; a process it started in a session of its own holds the scope.
+    f.end(4302);
+    f.observe();
+
+    f.restart();
+    open();
+    await f.pass();
+
+    expect(f.kept("A")).toEqual([f.a]);
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+  });
+
+  it("sends no signal when the run's group ends and another group takes its number while its cancel reads the process table", async () => {
+    const f = await started();
+    await moveToScope(f);
+    const open = f.holdTable();
+    const reading = f.whenAsked("table");
+    const answer = f.line.forTask("A").cancel(f.a);
+    await reading;
+    f.end(4302);
+    await f.pass();
+    f.add(4302, "Tue Nov  3 22:40:00 2026");
+
+    open();
+
+    expect(await answer).toEqual({ id: f.a, state: "running", signal: "none", kept: [SCOPE] });
+    expect(f.signals).toEqual([]);
+  });
+
+  it("answers the cancel of a run with no control group of its own while another run's read waits", async () => {
+    const f = await started();
+    await moveToScope(f);
+    const open = f.holdStates();
+    const waiting = f.whenAsked("state");
+    f.observe();
+    await waiting;
+
+    const answer = await f.line.forTask("B").cancel(f.b);
+
+    expect(answer).toEqual({ id: f.b, state: "waiting", signal: "TERM" });
+    expect(f.states()).toEqual({ A: "running" });
+    open();
+  });
+
+  it("reads a large group's control groups a bounded number at a time, and still finds its scope", async () => {
+    const f = await started();
+    f.events(SCOPE, 1);
+    const engines = Array.from({ length: 40 }, (_, at) => 4310 + at);
+    f.replace((rows) => [
+      ...rows,
+      ...engines.flatMap(
+        (pid) =>
+          processesFromPs(`  ${pid}  4302  4302 0:00.01  1200 Tue Nov  3 21:25:11 2026\n`) ?? [],
+      ),
+    ]);
+    for (const pid of engines) f.place(pid, SCOPE);
+
+    await f.pass();
+    const answer = await f.line.forTask("A").cancel(f.a);
+
+    expect(f.mostReading()).toBeLessThanOrEqual(RUN_CGROUP_READS);
+    expect(answer).toMatchObject({ kept: [SCOPE] });
   });
 });
 

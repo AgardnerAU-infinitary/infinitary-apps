@@ -24,6 +24,20 @@ export type RunCgroups = {
 /** How many control groups of its own the line follows for one run; later ones are not followed. */
 export const RUN_CGROUPS_MAX = 64;
 
+/** How many control-group files the line reads at once, so a table of many processes opens no flood of files. */
+export const RUN_CGROUP_READS = 16;
+
+/** Each item's answer, in order, with at most `RUN_CGROUP_READS` reads under way. */
+export async function readBounded<T, R>(
+  items: readonly T[],
+  read: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const answers: R[] = [];
+  for (let at = 0; at < items.length; at += RUN_CGROUP_READS)
+    answers.push(...(await Promise.all(items.slice(at, at + RUN_CGROUP_READS).map(read))));
+  return answers;
+}
+
 /** The cgroup v2 path in a `/proc/<pid>/cgroup` file's text: its `0::` line. A v1 hierarchy names none. */
 export function cgroupPath(text: string): string | undefined {
   const line = text.split("\n").find((line) => line.startsWith("0::/"));

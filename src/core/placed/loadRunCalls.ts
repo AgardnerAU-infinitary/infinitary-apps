@@ -52,6 +52,11 @@ export const heldSchema = z.object({
   drain: z.enum(["cancelled", "ended"]).optional(),
   /** A draining run whose cancel found its program still running (`LoadPeak.cancelled`). */
   stopped: z.literal(true).optional(),
+  /**
+   * A draining run's processes whose control group a read had not yet answered
+   * when its group ended. Saved so a restart reads them before it may release the claim.
+   */
+  finding: z.array(z.number().int().positive()).optional(),
 });
 export type Held = z.infer<typeof heldSchema>;
 
@@ -181,6 +186,8 @@ export type LoadRunHost = {
   keptFor: (held: Held) => string[];
   /** Resolves once every control-group read begun so far has ended (`LoadLine.cgroupsSettled`). */
   cgroupsSettled: () => Promise<void>;
+  /** Reads and records the control groups of the hold's processes now (`CgroupFollow.discover`). */
+  discover: (id: string, pids: number[]) => Promise<void>;
   processes: () => Promise<ProcessReading[] | null>;
   rowsFor: (pid: number) => Promise<ProcessReading[] | null>;
   /** Whether the hold's group still exists, as far as the line may ask (`LoadLine.groupLives`). */
@@ -235,13 +242,22 @@ export class LoadRunCalls {
     const members = rows.filter((row) => row.group === held.pid);
     // The leader's birth is the group's identity: a reused number is another program's.
     // A group of exited processes alone has already ended (`noneLiving`, #1139).
-    // A draining hold's group has ended, so its number can only be another group's.
-    const same =
-      !held.drain &&
+    const verified =
       !(members.length && members.every((row) => row.exited === true)) &&
       (leader ? leader.started === held.started : members.length > 0 || this.host.groupLives(held));
+    // Read before the signal: a process the signal ends takes its control group's name with it.
+    if (verified && !find()?.drain)
+      await this.host.discover(
+        hold,
+        members.filter((row) => row.exited !== true).map((row) => row.pid),
+      );
+    this.host.check();
     const current = find();
     if (!current) throw new Error(`The run ${hold} has already ended; nothing was stopped.`);
+    // A draining hold's group has ended, so its number can only be another group's;
+    // a read may find it ended at any await, so each signal asks again.
+    const ours = () => !find()?.drain;
+    const same = verified && ours();
     const state = current.state;
     let signal: LoadCancel["signal"] = "none";
     // The group leader is the supervisor, or on Windows the wrapper, that waits
@@ -269,6 +285,7 @@ export class LoadRunCalls {
           signal = "TERM";
           if (
             !(await this.ended(held, CANCEL_GRACE_MS)) &&
+            ours() &&
             (await this.sent(stop, held.pid, "SIGKILL"))
           ) {
             signal = "KILL";
@@ -284,8 +301,7 @@ export class LoadRunCalls {
     } finally {
       this.host.cancelling.delete(hold);
     }
-    // A draining run's answer waits for a read begun after its group ended.
-    await this.host.cgroupsSettled();
+    await this.reconciled(hold);
     const left = find();
     const kept = left ? this.host.keptFor(left) : [];
     return { id: hold, state, signal, ...(kept.length ? { kept } : {}) };
@@ -313,9 +329,7 @@ export class LoadRunCalls {
       this.host.check();
       if (gone && this.host.held().some((each) => each.id === held.id))
         this.host.settle((each) => each.id !== held.id);
-      // A draining run's answer waits for a read begun after its group ended.
-      await this.host.cgroupsSettled();
-      this.host.check();
+      await this.reconciled(held.id);
       const current = this.host.held().find((each) => each.id === held.id);
       if (current) {
         const kept = this.host.keptFor(current);
@@ -352,6 +366,23 @@ export class LoadRunCalls {
       ended: true,
       ...(run.cancelled ? { cancelled: true as const } : {}),
     };
+  }
+
+  /**
+   * A draining run's answer waits, up to `PEAK_WAIT_MS`, for a read begun after
+   * its group ended; any other run's answer waits on no read.
+   */
+  private async reconciled(id: string): Promise<void> {
+    if (!this.host.held().find((held) => held.id === id)?.drain) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([
+      this.host.cgroupsSettled(),
+      new Promise((resolve) => {
+        timer = setTimeout(resolve, PEAK_WAIT_MS);
+      }),
+    ]);
+    clearTimeout(timer);
+    this.host.check();
   }
 
   private peakOf(held: Held): Pick<LoadPeak, "peakBytes" | "peakFootprint" | "readings"> {
