@@ -900,7 +900,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/core/placed/runCgroups.ts": {
     RUN_CGROUPS_MAX: physical(
-      "later control groups of the run are not followed so its saved hold stays small; the run's task ends what it left there itself",
+      "later control groups of the run are not followed so its saved hold and its reads stay bounded; the run's task ends what it left there itself",
     ),
   },
   "src/core/plugins/pluginSource.ts": {

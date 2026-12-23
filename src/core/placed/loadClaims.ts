@@ -236,6 +236,11 @@ export class LoadClaims {
     ) {
       rows = await this.host.freshRows();
       this.host.check();
+      // Another program took the number since the sampled table: the request may be the
+      // earlier one's, so nothing is held, and a living wrapper asks again at the next reading.
+      const fresh = rows?.find((row) => row.pid === input.pid);
+      if (fresh && fresh.started !== sampled.started)
+        return { answer: { state: "waiting", ahead: 0, reason: "unavailable" }, verified: false };
     }
     // A Windows leader's group is set below in the sampler's shared table too,
     // which is what the job it now leads makes true for later readings.

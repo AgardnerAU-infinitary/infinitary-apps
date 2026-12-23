@@ -4,6 +4,7 @@ import {
   type CgroupState,
   ownCgroup,
   RUN_CGROUPS_MAX,
+  RUN_CGROUPS_TRIM,
   type RunCgroups,
   readBounded,
 } from "./runCgroups";
@@ -78,10 +79,9 @@ export class CgroupFollow {
    * run's own. A table's rows carry each process's control group as read with
    * its birth, so no later program on the same number lends it one. Each path
    * the table shows holds a process, whatever a read begun before it finds.
-   * Beyond `RUN_CGROUPS_MAX` a new path takes the place of one a read found
-   * empty, or else waits in the list, up to as many again, until a read frees
-   * places: one found gone leaves at that read, and any other may still hold
-   * the run's work.
+   * Past `RUN_CGROUPS_TRIM` a new path takes the place of one a read found
+   * empty, since any other may still hold the run's work; every path in the
+   * list, up to `RUN_CGROUPS_MAX`, is read and keeps the claim.
    * Saved at once, so a restart keeps every path found.
    */
   adopt(rows: readonly ProcessReading[], groups: ReadonlyMap<number, string>): void {
@@ -104,10 +104,10 @@ export class CgroupFollow {
       const before = held.cgroups ?? [];
       let cgroups = [...new Set([...before, ...paths])];
       for (const path of before) {
-        if (cgroups.length <= RUN_CGROUPS_MAX) break;
+        if (cgroups.length <= RUN_CGROUPS_TRIM) break;
         if (this.states.get(path) === "empty") cgroups = cgroups.filter((each) => each !== path);
       }
-      cgroups = cgroups.slice(0, 2 * RUN_CGROUPS_MAX);
+      cgroups = cgroups.slice(0, RUN_CGROUPS_MAX);
       if (cgroups.length === before.length && cgroups.every((path) => before.includes(path)))
         return held;
       changed = true;

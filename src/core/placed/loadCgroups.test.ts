@@ -19,7 +19,7 @@ import {
   linuxCgroups,
   ownCgroup,
   RUN_CGROUP_READS,
-  RUN_CGROUPS_MAX,
+  RUN_CGROUPS_TRIM,
   type RunCgroups,
 } from "./runCgroups";
 
@@ -761,7 +761,7 @@ describe("a claim whose sampled table could not read its wrapper's control group
     expect(await f.line.forTask("A").cancel(a.id)).toMatchObject({ id: a.id, kept: [SCOPE] });
   });
 
-  it("checks the caller in the fresh table, so a claim from a process whose number a later wrapper took starts nothing", async () => {
+  it("holds nothing for a claim whose fresh table shows another program on its number, and verifies that program when it asks again", async () => {
     const f = await setup([4302, 4403]);
     f.observeWith(
       f.rows().map((row) => {
@@ -770,16 +770,21 @@ describe("a claim whose sampled table could not read its wrapper's control group
         return rest;
       }),
     );
-    // The wrapper ends, and a later wrapper takes its number and asks first.
+    // The wrapper ends, and another program takes its number before its request is read.
     f.end(4302);
     f.add(4302, "Tue Nov  3 22:40:00 2026");
-    const c = await f.line.forTask("C").claim({ pid: 4302, demand: small });
 
-    await expect(f.line.forTask("A").claim({ pid: 4302, demand: small })).rejects.toThrow(
-      "This process group already declared a different hold.",
-    );
-    expect(f.states()).toEqual({ C: "running" });
-    // C's hold is the later wrapper's, so it follows the scope that wrapper's program moves into.
+    expect(await f.line.forTask("A").claim({ pid: 4302, demand: small })).toEqual({
+      state: "waiting",
+      ahead: 0,
+      reason: "unavailable",
+    });
+    expect(f.states()).toEqual({});
+
+    // That program is a wrapper too, and asks after the next reading.
+    await f.pass();
+    const c = await f.line.forTask("C").claim({ pid: 4302, demand: small });
+    expect(c.state).toBe("running");
     f.events(SCOPE, 1);
     f.place(4302, SCOPE);
     await f.pass();
@@ -919,9 +924,9 @@ describe("a control-group read the run's cancel or a restart overtakes", () => {
     expect(answer.kept?.toSorted()).toEqual(scopes.toSorted());
   });
 
-  it("follows a control group the newest table shows its work in, in the place of one read empty or gone, when it already follows the most it may", async () => {
+  it("follows a control group the newest table shows its work in, in the place of one read empty or gone, when it already follows 64", async () => {
     const f = await started();
-    const engines = Array.from({ length: RUN_CGROUPS_MAX }, (_, at) => 4310 + at);
+    const engines = Array.from({ length: RUN_CGROUPS_TRIM }, (_, at) => 4310 + at);
     f.replace((rows) => [...rows, ...engines.flatMap((pid) => engine(pid))]);
     for (const pid of engines) {
       f.events(scopeOf(pid), 1);
@@ -948,17 +953,22 @@ describe("a control-group read the run's cancel or a restart overtakes", () => {
     f.events(scopeOf(4401), 1);
     f.place(4401, scopeOf(4401));
     f.observe();
+    const followed = [SCOPE, scopeOf(4401), unread, ...engines.slice(3).map((pid) => scopeOf(pid))];
+    const saved = JSON.parse(readFileSync(f.stateFile, "utf8")) as {
+      id: string;
+      cgroups?: string[];
+    }[];
+    expect(saved.find((held) => held.id === f.a)?.cgroups?.toSorted()).toEqual(followed.toSorted());
     f.end(4302);
     await f.pass();
 
-    const followed = [SCOPE, scopeOf(4401), unread, ...engines.slice(3).map((pid) => scopeOf(pid))];
     expect(f.line.forTask("A").read().kept?.[0]?.cgroups?.toSorted()).toEqual(followed.toSorted());
     expect(f.states()).toEqual({ A: "running", B: "waiting" });
   });
 
   it("follows a control group the last table before its group ended shows, while reads have not yet found the ones it follows gone", async () => {
     const f = await started();
-    const engines = Array.from({ length: RUN_CGROUPS_MAX }, (_, at) => 4310 + at);
+    const engines = Array.from({ length: RUN_CGROUPS_TRIM }, (_, at) => 4310 + at);
     f.replace((rows) => [...rows, ...engines.flatMap((pid) => engine(pid))]);
     for (const pid of engines) {
       f.events(scopeOf(pid), 1);

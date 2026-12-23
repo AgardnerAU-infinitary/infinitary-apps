@@ -19,8 +19,11 @@ export type RunCgroups = {
   state: (path: string) => Promise<CgroupState>;
 };
 
-/** How many control groups of its own the line follows for one run; as many again a table shows wait for a place (`CgroupFollow.adopt`), and later ones are not followed. */
-export const RUN_CGROUPS_MAX = 64;
+/** How many control groups of its own the line follows, reads and saves for one run; later ones are not followed. */
+export const RUN_CGROUPS_MAX = 128;
+
+/** Past this many, a control group a table newly shows takes the place of a followed one a read found empty (`CgroupFollow.adopt`). */
+export const RUN_CGROUPS_TRIM = 64;
 
 /** How many control-group files the line reads at once, so many followed control groups open no flood of files. */
 export const RUN_CGROUP_READS = 16;
