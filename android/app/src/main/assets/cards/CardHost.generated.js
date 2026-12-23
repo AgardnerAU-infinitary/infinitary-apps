@@ -29474,6 +29474,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `يمكن لـ ‏${site} الوصول إلى ‏${port} حتى تعيد التحكم. ابدأ تسجيل الدخول من جديد في الصفحة.`;
+      case "cs":
+        return `Web ${site} se může připojovat k ${port}, dokud nevrátíte ovládání. Začněte přihlášení na stránce znovu.`;
       case "de":
         return `${site} darf ${port} erreichen, bis du die Kontrolle zurückgibst. Starte die Anmeldung auf der Seite neu.`;
       case "es":
@@ -29509,6 +29511,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `يريد ‏${site} فتح تطبيق آخر برابط ‏${app}:. إذا سمحت بذلك، يُفتح التطبيق على حاسوب المتصفح وقد يطلب منك التأكيد هناك.`;
+      case "cs":
+        return `Web ${site} chce otevřít jinou aplikaci pomocí odkazu ${app}:. Pokud to povolíte, aplikace se otevře na počítači s prohlížečem a může vás tam požádat o potvrzení.`;
       case "de":
         return `${site} möchte mit einem ${app}:-Link eine andere App öffnen. Wenn du es erlaubst, öffnet sich die App auf dem Computer des Browsers und bittet dich dort vielleicht um eine Bestätigung.`;
       case "es":
@@ -29542,6 +29546,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `تعذّر على الحاسوب فتح هذا التطبيق.`;
+      case "cs":
+        return `Počítač tuto aplikaci nemohl otevřít.`;
       case "de":
         return `Der Computer konnte diese App nicht öffnen.`;
       case "es":
@@ -29577,6 +29583,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `يريد ‏${site} الوصول إلى برنامج على حاسوب المتصفح عند ‏${port}، مثل تطبيق تسجيل دخول.`;
+      case "cs":
+        return `Web ${site} se chce připojit k programu na počítači s prohlížečem na adrese ${port}, například k aplikaci pro přihlášení.`;
       case "de":
         return `${site} möchte ein Programm auf dem Computer des Browsers unter ${port} erreichen, etwa eine Anmelde-App.`;
       case "es":
