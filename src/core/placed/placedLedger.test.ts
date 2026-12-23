@@ -6,7 +6,8 @@ import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { appPathsFor, crewmatePlacedDir } from "../paths";
 import { type CallLine, PlacedLedger } from "./placedLedger";
-import { loadPlaced, type PlacedHome } from "./placedState";
+import { PlacedRequests, type RequestsReach } from "./placedRequests";
+import { loadPlaced, type Placed, type PlacedHome } from "./placedState";
 
 setFlagsFromString("--expose-gc");
 const collect = runInNewContext("gc") as () => void;
@@ -333,6 +334,39 @@ describe("loading a placed task", () => {
     await placed.ledger.indexed();
     expect(await placed.ledger.answered("listing-kept")).toEqual(listing("listing-kept", 4));
     expect(callsReadWhole()).toEqual([]);
+  });
+
+  it("answers a callback asked twice after a restart from its kept answer, once, reading none of its answers on the main thread", async () => {
+    const at = home();
+    const ledger = new PlacedLedger(crewmatePlacedDir(at.paths, "t-asked"));
+    await ledger.keep(answered);
+    await ledger.keep(listing("listing-kept", 4));
+    const calls = readFileSync(join(crewmatePlacedDir(at.paths, "t-asked"), "calls.jsonl"), "utf8");
+    const known = new Map<string, Placed>();
+    // The home's side as a restart leaves it: no supervisor yet, so a callback
+    // it found no answer for would fail as not held here rather than be done.
+    const reach = {
+      load: (task: string, deviceId: string) => loadPlaced(known, task, deviceId, at, () => {}),
+      host: () => undefined,
+    } as unknown as RequestsReach;
+    const requests = new PlacedRequests(
+      {
+        tasks: { get: () => ({ deviceId: "work-computer", status: "active" }) },
+      } as unknown as ConstructorParameters<typeof PlacedRequests>[0],
+      reach,
+    );
+    wholeReads.length = 0;
+
+    const asked = { task: "t-asked", callId: answered.callId, text: "Kept." };
+    const answers = await Promise.all([
+      requests.answer("work-computer", "inf:work:progress", asked),
+      requests.answer("work-computer", "inf:work:progress", asked),
+    ]);
+    expect(answers).toEqual([answered.answer, answered.answer]);
+    expect(callsReadWhole()).toEqual([]);
+    expect(readFileSync(join(crewmatePlacedDir(at.paths, "t-asked"), "calls.jsonl"), "utf8")).toBe(
+      calls,
+    );
   });
 
   it("keeps the reports a count taken up set while the log thread read them", async () => {
