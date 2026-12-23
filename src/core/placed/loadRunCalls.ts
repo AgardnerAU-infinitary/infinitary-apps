@@ -186,10 +186,15 @@ export type LoadRunHost = {
   /** Records the control groups of the hold's own that its group's processes in `rows` are in (`CgroupFollow.adopt`). */
   adopt: (rows: readonly ProcessReading[], held: Held) => void;
   /**
-   * Whether a check found the hold's group number gone before `at`: a table
-   * asked for since lists another group on that number (`LoadLine.endedBy`).
+   * Whether a check has found the hold's group number gone: the run's group
+   * has ended, so the number can only be another group's (`LoadLine.goneAt`).
    */
-  endedBy: (held: Held, at: number) => boolean;
+  endFound: (held: Held) => boolean;
+  /**
+   * Resolves once the resource sampler's process pass under way has returned,
+   * since it may show the run's work in a control group of its own (`LoadLine.passReturned`).
+   */
+  passReturned: (held: Held) => Promise<void>;
   processes: () => Promise<ProcessReading[] | null>;
   rowsFor: (pid: number) => Promise<ProcessReading[] | null>;
   /** Whether the hold's group still exists, as far as the line may ask (`LoadLine.groupLives`). */
@@ -231,7 +236,6 @@ export class LoadRunCalls {
       throw new Error(
         `This task has no run ${hold} in this computer's line; nothing was stopped. Run infinitary-load-axi to list this task's runs.`,
       );
-    const asked = this.host.now();
     const rows = await this.host.processes();
     this.host.check();
     if (rows === null)
@@ -246,21 +250,21 @@ export class LoadRunCalls {
       throw new Error(NOT_SIGNALLED);
     const current = find();
     if (!current) throw new Error(`The run ${hold} has already ended; nothing was stopped.`);
-    // A draining hold's group has ended, so its number can only be another group's.
+    // A draining hold's group has ended, as has one whose number a check found gone,
+    // however early the table began: its number can only be another group's.
     // Asked again before each signal, since the group may end at any await.
     const ownership = (
       table: readonly ProcessReading[] | null,
-      at: number,
       known?: ReadonlySet<string>,
     ): Ownership => {
       const now = find();
-      if (!now || now.drain || this.host.endedBy(now, at)) return "other";
+      if (!now || now.drain || this.host.endFound(now)) return "other";
       const who = this.ownership(now, table, known);
       // Before the signal: a process the signal ends takes its control group's name with it.
       if (who !== "other" && table) this.host.adopt(table, now);
       return who;
     };
-    const same = ownership(rows, asked) !== "other";
+    const same = ownership(rows) !== "other";
     // The group's processes as this verified table lists them, by number and birth.
     const known = new Set(
       rows.filter((row) => row.group === held.pid).map((row) => `${row.pid}:${row.started}`),
@@ -292,11 +296,10 @@ export class LoadRunCalls {
         if (await this.sent(stop, held.pid, "SIGTERM")) {
           signal = "TERM";
           if (!(await this.ended(held, CANCEL_GRACE_MS))) {
-            const again = this.host.now();
             const fresh = await this.host.processes();
             this.host.check();
             // The kill goes only to a group a fresh table shows is still this run's.
-            const who = ownership(fresh, again, known);
+            const who = ownership(fresh, known);
             if (who === "unknown")
               // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
               throw new Error(
@@ -313,6 +316,10 @@ export class LoadRunCalls {
           }
         }
       }
+      const ending = find();
+      // A pass begun before the group ended may show its work's first control group.
+      if (same && ending && !ending.drain) await this.host.passReturned(ending);
+      this.host.check();
       if (find()) this.host.settle((each) => each.id !== hold, CANCELLED_WHY, false);
     } finally {
       this.host.cancelling.delete(hold);
@@ -330,8 +337,6 @@ export class LoadRunCalls {
    */
   async peak(taskId: string, caller: number): Promise<LoadPeak> {
     this.host.check();
-    // rowsFor may give the sampler's table, begun before this: an end found by now still counts.
-    const since = this.host.now();
     const rows = await this.host.rowsFor(caller);
     this.host.check();
     // The wrapper asks while it lives, so its birth stamp tells its run from an
@@ -344,7 +349,8 @@ export class LoadRunCalls {
       .find((held) => held.taskId === taskId && held.state === "running" && asked(held.caller));
     if (held) {
       // Before the wait: a process that ends meanwhile takes its control group's name with it.
-      const found = this.host.endedBy(held, since);
+      // rowsFor may give a table begun before a found end, which may list a later group.
+      const found = this.host.endFound(held);
       if (!held.drain && !found && rows && this.ownership(held, rows) === "ours")
         this.host.adopt(rows, held);
       const gone = held.drain !== undefined || found || (await this.ended(held, PEAK_WAIT_MS));

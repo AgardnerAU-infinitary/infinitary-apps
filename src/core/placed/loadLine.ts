@@ -319,6 +319,16 @@ export class LoadLine {
   private readonly goneAt = new Map<string, number>();
   /** The newest process pass the sampler handed over as it returned (`passed`), and when it began. */
   private lastPass: { rows: ProcessReading[]; began: number } | undefined;
+  /** When the sampler's process pass under way began, until it returns (`passing`). */
+  private passFrom: number | undefined;
+  /**
+   * The processes, by number and birth, the newest table each running hold's
+   * group was verified in before any check found it gone listed in that group
+   * (`adoptVerified`). A table under way when the group ended may list a later
+   * group on the number, so after a found end only these, or the leader with
+   * its registered birth, show the run's work.
+   */
+  private readonly members = new Map<string, Set<string>>();
   /** Held claims, each told when the line changes so it can see whether its run did. */
   private readonly listeners = new Set<LoadListener>();
   /** Runs that left the line, oldest first, until the home keeps them (`loadEnded.ts`). */
@@ -473,7 +483,8 @@ export class LoadLine {
       answeredFor: (id) => this.follow.answeredFor(id),
       tableTold: (held) => this.tableTold(held),
       adopt: (rows, held) => this.follow.adopt(rows, new Map([[held.pid, held.id]])),
-      endedBy: (held, at) => this.endedBy(held, at),
+      endFound: (held) => this.goneAt.has(held.id),
+      passReturned: (held) => this.passReturned(held),
       processes: () => (options.processes ?? readProcesses)(),
       rowsFor: (pid) => this.rowsFor(pid),
       groupLives: (held) => this.groupLives(held),
@@ -492,6 +503,7 @@ export class LoadLine {
       wallNow: () => this.wallNow(),
       held: () => this.held,
       commit: (next, why, keep, ending, moving) => this.commit(next, why, keep, ending, moving),
+      settle: (stays) => this.settle(stays),
       journal: (entry) => this.journal(entry),
       admit: () => this.admit(),
       watch: () => this.watch(),
@@ -651,7 +663,9 @@ export class LoadLine {
         const tableAt = this.lastPass?.rows === processes ? this.lastPass.began : this.latest.at;
         const predates = (held: Held) => (this.asked.get(held.id) ?? -Infinity) > tableAt;
         const lives = this.livesIn(processes, tableAt);
-        this.adoptVerified(processes, tableAt);
+        // The pass the sampler handed over was adopted then; a later adoption could
+        // mark a control group a read has since found empty as holding a process.
+        if (this.lastPass?.rows !== processes) this.adoptVerified(processes, tableAt);
         this.settle((held) => predates(held) || lives(held));
         // A waiter whose caller ended would start a run nobody reads (INF-2570).
         const orphaned = this.held.filter((held) => callerGone(held, byPid));
@@ -730,16 +744,52 @@ export class LoadLine {
    * reading finishes keeps each one (`tablePending`).
    */
   passed(pass: ProcessPass): void {
-    if (this.stopped || this.failure || !pass.rows) return;
-    this.lastPass = { rows: pass.rows, began: pass.began };
-    try {
-      this.adoptVerified(pass.rows, pass.began);
-    } catch (error) {
-      this.failure = error;
-      return;
+    this.passFrom = undefined;
+    if (this.stopped || this.failure) return;
+    if (pass.rows) {
+      this.lastPass = { rows: pass.rows, began: pass.began };
+      try {
+        this.adoptVerified(pass.rows, pass.began);
+      } catch (error) {
+        this.failure = error;
+        return;
+      }
+      this.tableBegan = Math.max(this.tableBegan, pass.began);
     }
-    this.tableBegan = Math.max(this.tableBegan, pass.began);
     for (const resolve of this.tableWaiters.splice(0)) resolve();
+  }
+
+  /** The sampler begins a process pass (`passed`). */
+  passing(): void {
+    this.passFrom = this.now();
+  }
+
+  /**
+   * Resolves once the sampler's process pass under way has returned, at most
+   * `RESOURCE_MAX_AGE_MS` after it began, by which it has returned or been
+   * given up (`RESOURCE_READ_TIMEOUT_MS`): at once with none under way, or for
+   * a run that follows no control group of its own (`tablePending`).
+   */
+  private async passReturned(held: Held): Promise<void> {
+    const from = this.passFrom;
+    if (from === undefined || !this.follow.on || held.state !== "running" || !held.home) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let due = false;
+    const deadline = new Promise<void>((resolve) => {
+      timer = setTimeout(
+        () => {
+          due = true;
+          resolve();
+        },
+        Math.max(0, from + RESOURCE_MAX_AGE_MS - this.now()),
+      );
+    });
+    while (!due && this.passFrom === from)
+      await Promise.race([
+        new Promise<void>((resolve) => this.tableWaiters.push(resolve)),
+        deadline,
+      ]);
+    clearTimeout(timer);
   }
 
   /**
@@ -761,23 +811,40 @@ export class LoadLine {
   /**
    * Records the control groups a table begun at `at` shows each running hold's
    * work in, only for a hold it verified: a hold claimed after it began, or a
-   * later hold on the same group number, takes none.
+   * later hold on the same group number, takes none. After a found end, only
+   * the processes `members` names show a leaderless group's work.
    */
   private adoptVerified(rows: readonly ProcessReading[], at: number): void {
+    if (!this.follow.on) return;
+    for (const id of this.members.keys())
+      if (!this.held.some((held) => held.id === id && !held.drain)) this.members.delete(id);
     const lives = this.livesIn(rows, at);
+    const verified = new Map(
+      this.held
+        .filter(
+          (held) =>
+            held.state === "running" &&
+            !held.drain &&
+            (this.asked.get(held.id) ?? -Infinity) <= at &&
+            lives(held),
+        )
+        .map((held) => [held.pid, held] as const),
+    );
+    const identity = (row: ProcessReading) => `${row.pid}:${row.started}`;
+    const trusted = new Map<number, (row: ProcessReading) => boolean>();
+    for (const held of verified.values()) {
+      const own = rows.filter((row) => row.group === held.pid);
+      if (!this.goneAt.has(held.id)) {
+        this.members.set(held.id, new Set(own.map(identity)));
+        continue;
+      }
+      const known = this.members.get(held.id);
+      const leader = own.some((row) => row.pid === held.pid && row.started === held.started);
+      trusted.set(held.pid, (row) => leader || !!known?.has(identity(row)));
+    }
     this.follow.adopt(
-      rows,
-      new Map(
-        this.held
-          .filter(
-            (held) =>
-              held.state === "running" &&
-              !held.drain &&
-              (this.asked.get(held.id) ?? -Infinity) <= at &&
-              lives(held),
-          )
-          .map((held) => [held.pid, held.id]),
-      ),
+      rows.filter((row) => trusted.get(row.group)?.(row) ?? true),
+      new Map([...verified].map(([pid, held]) => [pid, held.id])),
     );
   }
 

@@ -404,6 +404,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     },
     repeat: restClock.every,
     passed: (pass) => loadLine.passed(pass),
+    passing: () => loadLine.passing(),
     observed: (observation, processes, started, window, cpuWindow) =>
       loadLine.observe(observation, processes, started, window, cpuWindow),
     diskObserved: (disk) => loadLine.observeDisk(disk),

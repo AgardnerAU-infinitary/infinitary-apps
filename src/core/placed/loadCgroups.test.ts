@@ -718,16 +718,21 @@ describe("a process table under way when the run's group ends", () => {
 /**
  * The app's sampler over the fixture's table and clock, handing the line each process pass
  * as it returns and its reading once the memory read answers. `between` runs in the
- * reading's processor window, between its two passes; `memory` holds the memory read.
+ * reading's processor window, between its two passes; `memory` holds the memory read;
+ * `pass` holds the first pass's return, its table read as the pass began.
  */
 function samplerOver(
   f: Awaited<ReturnType<typeof started>>,
-  hold: { between?: () => void; memory?: Promise<void> } = {},
+  hold: { between?: () => void; memory?: Promise<void>; pass?: Promise<void> } = {},
 ) {
   let idle = 0;
   let asked = () => {};
   const memoryAsked = new Promise<void>((resolve) => {
     asked = resolve;
+  });
+  let passBegun = () => {};
+  const passAsked = new Promise<void>((resolve) => {
+    passBegun = resolve;
   });
   const sampler = new ResourceSampler({
     now: f.time,
@@ -739,22 +744,26 @@ function samplerOver(
     cpus: (): CpuInfo[] => [
       { model: "test", speed: 1, times: { user: 1, nice: 0, sys: 1, idle: idle++, irq: 0 } },
     ],
-    processes: async (): Promise<ProcessPass> => ({
-      rows: f.rows(),
-      began: f.time(),
-      ended: f.time(),
-      beganWall: Date.parse("Tue Nov  3 21:30:00 2026"),
-    }),
+    processes: async (): Promise<ProcessPass> => {
+      const rows = f.rows();
+      const began = f.time();
+      passBegun();
+      const held = hold.pass;
+      hold.pass = undefined;
+      await held;
+      return { rows, began, ended: f.time(), beganWall: Date.parse("Tue Nov  3 21:30:00 2026") };
+    },
     memory: async () => {
       asked();
       await hold.memory;
       return reading.status === "sampled" ? reading.memory : null;
     },
     passed: (pass) => f.line.passed(pass),
+    passing: () => f.line.passing(),
     observed: (observation, processes, began, window, cpuWindow) =>
       f.line.observe(observation, processes, began, window, cpuWindow),
   });
-  return { read: () => sampler.read(), memoryAsked };
+  return { read: () => sampler.read(), memoryAsked, passAsked };
 }
 
 describe("a reading whose process pass shows the run's work in a scope before its group ends", () => {
@@ -1288,6 +1297,142 @@ describe("a run its cancel stopped while its program ran", () => {
       ended: true,
       cancelled: true,
     });
+  });
+});
+
+describe("a run whose group ends while its cancel reads the process table", () => {
+  it("takes no signal when a two-second pass finds the group gone and another group takes its number before the table answers", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const f = await started();
+    const open = f.holdTable();
+    const asking = f.whenAsked("table");
+    const cancel = f.line.forTask("A").cancel(f.a);
+    await asking;
+    f.end(4302);
+    vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
+    takeNumber(f);
+    open();
+
+    expect(await cancel).toMatchObject({ id: f.a, signal: "none" });
+    expect(f.signals).toEqual([]);
+  });
+});
+
+describe("a table begun before a two-second pass found the run's group gone", () => {
+  it("gives the run no control group of a later group on its number that the table lists", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const f = await started();
+    const began = f.time();
+    f.end(4302);
+    vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
+    takeNumber(f);
+
+    // The table's pass began before the end and read 4302's folders after another group took it.
+    f.observeWith(f.rows(), began);
+    await f.line.cgroupsSettled();
+    await f.pass();
+
+    expect(f.line.forTask("A").read().kept).toBeUndefined();
+    expect(f.states()).toEqual({ B: "running" });
+  });
+
+  it("gives the run the control group of a process an earlier table listed in its group", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const f = await started();
+    // The supervisor exits; the engine it started lives on in the group.
+    f.replace((rows) => [...rows.filter((row) => row.pid !== 4302), ...engine(4305)]);
+    f.place(4305, SERVICE);
+    await f.pass();
+    // The engine moves into a scope of its own as a pass begins, then leaves the group.
+    f.events(SCOPE, 1);
+    f.place(4305, SCOPE);
+    const began = f.time();
+    const table = f.rows();
+    f.end(4302);
+    vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
+
+    f.observeWith(table, began);
+    await f.line.cgroupsSettled();
+    await f.pass();
+
+    expect(f.line.forTask("A").read().kept).toEqual([
+      { id: f.a, cgroups: [SCOPE], cancelled: false },
+    ]);
+  });
+});
+
+describe("a cancel whose run's group ends while a reading's process pass is under way", () => {
+  it("keeps the claim for the control group that pass shows the run's work in", async () => {
+    const f = await started();
+    engineInScope(f);
+    let release = () => {};
+    const pass = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const sampler = samplerOver(f, { pass });
+    const reading = sampler.read();
+    await sampler.passAsked;
+    // The engine leaves the run's group for a session of its own, staying in the scope.
+    f.replace((rows) => rows.map((row) => (row.pid === 4305 ? { ...row, group: 4305 } : row)));
+
+    const cancel = f.line.forTask("A").cancel(f.a);
+    await vi.waitFor(() => expect(f.signals).toEqual([4302]));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    release();
+    await reading;
+
+    expect(await cancel).toMatchObject({ id: f.a, signal: "TERM", kept: [SCOPE] });
+    expect(f.states()).toEqual({ A: "running", B: "waiting" });
+  });
+});
+
+describe("a wrapper that takes an ended run's group number before a reading tells the end", () => {
+  it("leaves the ended run keeping its claim for its populated control group", async () => {
+    const f = await started();
+    await moveToScope(f);
+    f.end(4302);
+    f.add(4302, "Tue Nov  3 22:40:00 2026");
+    // A stale reading: the claim reads a table of its own.
+    f.wait(RESOURCE_MAX_AGE_MS + 1);
+
+    const c = await f.line.forTask("C").claim({ pid: 4302, demand: small });
+    await f.line.cgroupsSettled();
+
+    expect(c.id).toBeDefined();
+    expect(f.line.forTask("A").read().kept).toEqual([
+      { id: f.a, cgroups: [SCOPE], cancelled: false },
+    ]);
+    expect(f.states()).toMatchObject({ A: "running", B: "waiting" });
+  });
+});
+
+describe("a reading whose process pass the line already took the control groups from", () => {
+  it("keeps what a later control-group read found, so a run whose program exited counts only its leftovers", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const f = await started();
+    // The supervisor exits; the engine it started lives on in the group, in the scope.
+    f.replace((rows) => [...rows.filter((row) => row.pid !== 4302), ...engine(4305)]);
+    f.events(SCOPE, 1);
+    f.place(4305, SCOPE);
+    let open = () => {};
+    const memory = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    const sampler = samplerOver(f, { memory });
+    const reading = sampler.read();
+    await sampler.memoryAsked;
+    // The engine leaves the scope, and a two-second pass's read finds it empty.
+    f.place(4305, SERVICE);
+    f.events(SCOPE, 0);
+    vi.advanceTimersByTime(RESOURCE_REFRESH_MS);
+    await f.line.cgroupsSettled();
+    const states = f.holdStates();
+
+    open();
+    await reading;
+
+    expect(f.states()).toEqual({ A: "running", B: "running" });
+    states();
   });
 });
 

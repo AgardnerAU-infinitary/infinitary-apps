@@ -95,6 +95,8 @@ export type LoadClaimHost = {
     ending?: LoadEnding,
     moving?: ReadonlySet<string>,
   ) => void;
+  /** Takes the holds `stays` refuses out of the line, draining one that follows a control group of its own (`LoadLine.settle`). */
+  settle: (stays: (held: Held) => boolean) => void;
   journal: (entry: Omit<LoadJournalEntry, "at">) => void;
   admit: () => void;
   watch: () => void;
@@ -368,6 +370,9 @@ export class LoadClaims {
         ...(owners ? { owned: true as const } : {}),
         ...(home ? { home } : {}),
       };
+      // A wrapper leading a group on the number proves an earlier hold's group ended:
+      // it leaves as at its end, so one following a control group of its own drains.
+      this.host.settle((held) => held.pid !== row.pid || held.drain !== undefined);
       // A draining hold's group has ended, so this wrapper may have taken its number.
       const others = this.host.held().filter((held) => held.pid !== row.pid || held.drain);
       // A kept place rejoins ahead of every run that joined after it.
