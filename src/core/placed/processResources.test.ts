@@ -253,9 +253,7 @@ describe("a Linux process row from /proc", () => {
   it("gives the process's unified control group from its cgroup file", () => {
     const [stat, statm] = STAT[4173] ?? ["", ""];
     const scope = "/user.slice/user-1000.slice/user@1000.service/app.slice/run-r1.scope";
-    expect(
-      linuxProcess(4173, stat, statm, 4096, 100, bootMs, `0::${scope}\n`)?.cgroup,
-    ).toBe(scope);
+    expect(linuxProcess(4173, stat, statm, 4096, 100, bootMs, `0::${scope}\n`)?.cgroup).toBe(scope);
     expect(linuxProcess(4173, stat, statm, 4096, 100, bootMs)?.cgroup).toBeUndefined();
   });
 

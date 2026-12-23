@@ -111,8 +111,7 @@ async function setup(pids: number[]) {
       waiters.push({ kind, count: asked[kind] + more, resolve });
     });
   /** `survives`: the group takes each signal and lives on, as one ignoring its termination does. */
-  const hooks: { afterState?: (path: string, state: CgroupState) => void; survives?: boolean } =
-    {};
+  const hooks: { afterState?: (path: string, state: CgroupState) => void; survives?: boolean } = {};
   const cgroups: RunCgroups = {
     state: async (path) => {
       asked.reading++;

@@ -1310,7 +1310,9 @@ export class LoadLine {
 
   /** What each task's running runs hold (`taskHoldings`). */
   private holdings(): Map<string, number> {
-    const counted = new Set(this.held.filter((held) => this.exitCounted(held)).map((held) => held.id));
+    const counted = new Set(
+      this.held.filter((held) => this.exitCounted(held)).map((held) => held.id),
+    );
     return taskHoldings(this.held, counted, this.peaks);
   }
 
