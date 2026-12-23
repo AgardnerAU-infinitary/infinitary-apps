@@ -204,7 +204,7 @@ export type LoadRunHost = {
   keptFor: (held: Held) => string[];
   /** Resolves once a read begun after the hold's group ended has answered (`CgroupFollow.answeredFor`). */
   answeredFor: (id: string) => Promise<void>;
-  /** Resolves once a process table may tell that the run's group ended (`LoadLine.tableTold`). */
+  /** Resolves once a process table may tell that the run's group ended (`LoadTables.told`). */
   tableTold: (held: Held) => Promise<void>;
   /**
    * Records the control groups of the hold's own that its group's processes in
@@ -213,12 +213,12 @@ export type LoadRunHost = {
   adopt: (rows: readonly ProcessReading[], held: Held, began: number) => void;
   /**
    * Whether a check has found the hold's group number gone: the run's group
-   * has ended, so the number can only be another group's (`LoadLine.goneAt`).
+   * has ended, so the number can only be another group's (`LoadTables.goneAt`).
    */
   endFound: (held: Held) => boolean;
   /**
    * Resolves once the resource sampler's process pass under way has returned,
-   * since it may show the run's work in a control group of its own (`LoadLine.passReturned`).
+   * since it may show the run's work in a control group of its own (`LoadTables.passReturned`).
    */
   passReturned: (held: Held) => Promise<void>;
   /** A process table of its own (`readTable`). */

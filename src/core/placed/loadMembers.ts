@@ -6,7 +6,7 @@ export type RunMembersHost = {
   held: () => Held[];
   /** When each hold's wrapper last asked (`LoadLine.asked`): a table begun before verifies it not. */
   asked: ReadonlyMap<string, number>;
-  /** When a check first found each running hold's group number gone (`LoadLine.goneAt`). */
+  /** When a check first found each running hold's group number gone (`LoadTables.goneAt`). */
   goneAt: ReadonlyMap<string, number>;
   follow: CgroupFollow;
 };
@@ -56,7 +56,7 @@ export class RunMembers {
    * registered: a group with a living process, whose leader, if listed, has the
    * registered birth, and whose number no check had found gone before the
    * table began, since then another group holds it. A table begun the same
-   * moment as the check may predate it (`LoadLine.tablePending`).
+   * moment as the check may predate it (`LoadTables.pending`).
    */
   lives(rows: readonly ProcessReading[], at: number): (held: Held) => boolean {
     return this.livesIn(indexOf(rows), at);

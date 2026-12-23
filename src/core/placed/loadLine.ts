@@ -69,6 +69,7 @@ import {
   type TableRead,
 } from "./loadRunCalls";
 import { LoadStoreFailure, messageOf, refusalOf, STOP_WORDS, stopCauseOf } from "./loadStopped";
+import { LoadTables } from "./loadTables";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
 import type { ProcessPass, ProcessReading } from "./processResources";
 import { processRoots } from "./processRoots";
@@ -312,20 +313,9 @@ export class LoadLine {
    * claim verifies a caller it already lists without another listing.
    */
   private table: { rows: ProcessReading[]; at: number } | undefined;
-  /** Waiting for the next readable process table (`tableTold`), and when the newest one began. */
-  private readonly tableWaiters: (() => void)[] = [];
-  private tableBegan = -Infinity;
-  /**
-   * When a check of each running hold's group number first found it gone
-   * (`tablePending`). Kept while the hold stays, even once the number answers
-   * again: only another group can have taken it, so a table begun since never
-   * lists the hold's run (`RunMembers.lives`).
-   */
-  private readonly goneAt = new Map<string, number>();
+  private readonly tables: LoadTables;
   /** The newest process pass the sampler handed over as it returned (`passed`), and when it began. */
   private lastPass: { rows: ProcessReading[]; began: number } | undefined;
-  /** When the sampler's process pass under way began, until it returns (`passing`). */
-  private passFrom: number | undefined;
   /** Held claims, each told when the line changes so it can see whether its run did. */
   private readonly listeners = new Set<LoadListener>();
   /** Runs that left the line, oldest first, until the home keeps them (`loadEnded.ts`). */
@@ -470,10 +460,15 @@ export class LoadLine {
       priorities: () => this.priorities(),
       ordered: (priorities) => this.ordered(priorities),
     });
+    this.tables = new LoadTables({
+      now: () => this.now(),
+      held: () => this.held,
+      follow: this.follow,
+    });
     this.members = new RunMembers({
       held: () => this.held,
       asked: this.asked,
-      goneAt: this.goneAt,
+      goneAt: this.tables.goneAt,
       follow: this.follow,
     });
     this.runCalls = new LoadRunCalls({
@@ -484,10 +479,10 @@ export class LoadLine {
       settle: (stays, why, keep) => this.settle(stays, why, keep),
       keptFor: (held) => this.follow.keptFor(held),
       answeredFor: (id) => this.follow.answeredFor(id),
-      tableTold: (held) => this.tableTold(held),
+      tableTold: (held) => this.tables.told(held),
       adopt: (rows, held, began) => this.members.direct(rows, held, began),
-      endFound: (held) => this.goneAt.has(held.id),
-      passReturned: (held) => this.passReturned(held),
+      endFound: (held) => this.tables.goneAt.has(held.id),
+      passReturned: (held) => this.tables.passReturned(held),
       processes: () => readTable(options.processes, this.now()),
       rowsFor: (pid) => this.rowsFor(pid),
       groupLives: (held) => this.groupLives(held),
@@ -734,20 +729,17 @@ export class LoadLine {
     }
     // A reading can change a waiting run's reason without changing the saved line.
     this.notify();
-    if (processes) {
-      this.tableBegan = Math.max(this.tableBegan, this.latest.at);
-      for (const resolve of this.tableWaiters.splice(0)) resolve();
-    }
+    if (processes) this.tables.arrived(this.latest.at);
   }
 
   /**
    * Each process pass as the sampler's read of it returns, before the rest of
    * its reading: the control groups it shows the runs' work in are recorded at
    * once, from every pass of the reading, so a run whose group ends while the
-   * reading finishes keeps each one (`tablePending`).
+   * reading finishes keeps each one (`LoadTables.pending`).
    */
   passed(pass: ProcessPass): void {
-    this.passFrom = undefined;
+    this.tables.passEnded();
     if (this.stopped || this.failure) return;
     if (pass.rows) {
       this.lastPass = { rows: pass.rows, began: pass.began };
@@ -757,86 +749,13 @@ export class LoadLine {
         this.failure = error;
         return;
       }
-      this.tableBegan = Math.max(this.tableBegan, pass.began);
     }
-    for (const resolve of this.tableWaiters.splice(0)) resolve();
+    this.tables.arrived(pass.rows ? pass.began : undefined);
   }
 
   /** The sampler begins a process pass (`passed`). */
   passing(): void {
-    this.passFrom = this.now();
-  }
-
-  /**
-   * Resolves once the sampler's process pass under way has returned, at most
-   * `RESOURCE_MAX_AGE_MS` after it began, by which it has returned or been
-   * given up (`RESOURCE_READ_TIMEOUT_MS`): at once with none under way, or for
-   * a run that follows no control group of its own (`tablePending`).
-   */
-  private async passReturned(held: Held): Promise<void> {
-    const from = this.passFrom;
-    if (from === undefined || !this.follow.on || held.state !== "running" || !held.home) return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let due = false;
-    const deadline = new Promise<void>((resolve) => {
-      timer = setTimeout(
-        () => {
-          due = true;
-          resolve();
-        },
-        Math.max(0, from + RESOURCE_MAX_AGE_MS - this.now()),
-      );
-    });
-    while (!due && this.passFrom === from)
-      await Promise.race([
-        new Promise<void>((resolve) => this.tableWaiters.push(resolve)),
-        deadline,
-      ]);
-    clearTimeout(timer);
-  }
-
-  /**
-   * Whether a run whose group's number a check found gone waits for a process
-   * table to tell its end: on Linux a table begun before the group ended may
-   * show its work's first control group (`CgroupFollow.adopt`). It waits until
-   * a readable table begun after that check arrives, or for
-   * `RESOURCE_MAX_AGE_MS`, by which a sampler's table begun earlier has
-   * arrived or been given up (`RESOURCE_READ_TIMEOUT_MS`). The sampler reads
-   * one table at a time, so the later one arrives after any earlier one.
-   */
-  private tablePending(held: Held): boolean {
-    if (!this.follow.on || held.state !== "running" || held.drain || held.home === undefined)
-      return false;
-    const now = this.now();
-    const since = this.goneAt.get(held.id) ?? now;
-    this.goneAt.set(held.id, since);
-    return this.tableBegan <= since && now - since < RESOURCE_MAX_AGE_MS;
-  }
-
-  /** Resolves once no table is pending for the run (`tablePending`), at most `RESOURCE_MAX_AGE_MS` after its group was found gone. */
-  private async tableTold(held: Held): Promise<void> {
-    if (!this.tablePending(held)) return;
-    const since = this.goneAt.get(held.id) ?? this.now();
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let due = false;
-    const deadline = new Promise<void>((resolve) => {
-      timer = setTimeout(
-        () => {
-          due = true;
-          resolve();
-        },
-        Math.max(0, since + RESOURCE_MAX_AGE_MS - this.now()),
-      );
-    });
-    let current: Held | undefined = held;
-    while (!due && current && this.tablePending(current)) {
-      await Promise.race([
-        new Promise<void>((resolve) => this.tableWaiters.push(resolve)),
-        deadline,
-      ]);
-      current = this.held.find((each) => each.id === held.id);
-    }
-    clearTimeout(timer);
+    this.tables.passing();
   }
 
   /**
@@ -1681,11 +1600,13 @@ export class LoadLine {
       if (!this.recover()) return;
       try {
         this.settle((held) => {
-          if (this.goneAt.has(held.id) || !this.groupLives(held)) return this.tablePending(held);
+          if (this.tables.goneAt.has(held.id) || !this.groupLives(held))
+            return this.tables.pending(held);
           return true;
         });
-        for (const id of this.goneAt.keys())
-          if (!this.held.some((held) => held.id === id && !held.drain)) this.goneAt.delete(id);
+        for (const id of this.tables.goneAt.keys())
+          if (!this.held.some((held) => held.id === id && !held.drain))
+            this.tables.goneAt.delete(id);
         this.admit();
         this.follow.refresh();
         if (!this.active && this.timer) {
