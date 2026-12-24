@@ -26,6 +26,8 @@ export const REVERSE_MIGRATION_102 =
   "ALTER TABLE captain_asks DROP COLUMN through; " +
   // A call's spoken mark (docs/live-voice.md) is newer than every captain_asks shape these tests compare.
   "ALTER TABLE captain_asks DROP COLUMN spoken; " +
+  // A spoken message's call turn (docs/live-voice.md, "Turns") is newer than every captain_asks shape these tests compare.
+  "ALTER TABLE captain_asks DROP COLUMN call_turn; " +
   // The approved correction source migration is newer than both historical schemas.
   // Undo its private ask column first, preserving the original full-shape assertions.
   "ALTER TABLE captain_asks DROP COLUMN captain_text; DROP INDEX IF EXISTS captain_asks_continues; DROP INDEX IF EXISTS captain_asks_unanswered; ALTER TABLE captain_asks DROP COLUMN followed; ALTER TABLE captain_asks DROP COLUMN continues; ALTER TABLE captain_asks DROP COLUMN answer_card_id; ALTER TABLE captain_asks DROP COLUMN accepted_at; ALTER TABLE captain_asks DROP COLUMN answered_at; ALTER TABLE captain_asks DROP COLUMN crewmate_asked_at;\n";
@@ -154,8 +156,11 @@ export const REVERSE_CARD_DRAFTS =
 export const REVERSE_SCHEDULE_NOTES = `${REVERSE_CARD_DRAFTS}DROP TABLE IF EXISTS schedule_notes;\n`;
 /** INF-3108's record of the close controls it gave back, undone: its one table. */
 export const REVERSE_CLOSE_CONTROL_RESTORE = "DROP TABLE IF EXISTS card_close_control_restore;\n";
-/** Undo the revision fields before any earlier migration drops the revision table. */
-export const REVERSE_CARD_WRITER = `ALTER TABLE card_revisions DROP COLUMN model_effort;
+/** How a card's row ended (docs/saved-data/card-row-endings.md), the newest card columns, undone first. */
+export const REVERSE_CARD_ROW_ENDINGS =
+  "ALTER TABLE cards DROP COLUMN resolved_by;\nALTER TABLE cards DROP COLUMN resolved_how;\n";
+/** Undo the revision fields before any earlier migration drops the revision table, after the newer card columns. */
+export const REVERSE_CARD_WRITER = `${REVERSE_CARD_ROW_ENDINGS}ALTER TABLE card_revisions DROP COLUMN model_effort;
 ALTER TABLE card_revisions DROP COLUMN model;
 ALTER TABLE cards DROP COLUMN model_effort;
 `;
@@ -186,7 +191,7 @@ export const REVERSE_MIGRATION_70 = `${REVERSE_MIGRATION_77}ALTER TABLE cards DR
 export const REVERSE_MIGRATION_69 = "ALTER TABLE cards DROP COLUMN risk_json;\n";
 /** Migration 67's card place, undone: the `cards` column. */
 export const REVERSE_MIGRATION_67 = "ALTER TABLE cards DROP COLUMN place;\n";
-/** Each request's reasoning level (docs/saved-data-compatibility.md, "A request's reasoning level"), undone first. */
+/** Each request's reasoning level (docs/saved-data/usage-effort.md), undone first. */
 export const REVERSE_USAGE_EFFORT = "ALTER TABLE usage_events DROP COLUMN effort;\n";
 /** The decision question a ledger row answered (docs/saved-data-compatibility.md, "A decision question's ledger rows"), undone after the later reasoning level. */
 export const REVERSE_LEDGER_QUESTION = `${REVERSE_USAGE_EFFORT}ALTER TABLE usage_events DROP COLUMN question;\n`;

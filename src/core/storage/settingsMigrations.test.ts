@@ -19,6 +19,8 @@ import { PushedQuotaStore } from "../quota/pushedQuota";
 import { TaskService } from "../tasks/taskService";
 import type { AppDatabase } from "./db";
 import { openDatabase, openInMemoryDatabase, PLUGIN_KIND_MIGRATION_VERSION } from "./db";
+import { migration as usageEffort } from "./migration-steps/usage-effort";
+import { MIGRATIONS } from "./migrations";
 import { SettingsStore } from "./settingsStore";
 import { UsageStore } from "./usageStore";
 import { dropViews } from "./views";
@@ -420,12 +422,12 @@ describe("migration 181 (the decision question a ledger row answered)", () => {
   });
 });
 
-// docs/saved-data-compatibility.md, "A request's reasoning level": null on every earlier row,
+// docs/saved-data/usage-effort.md: null on every earlier row,
 // written by UsageStore.record, and dropping the column reverses it.
-describe("migration 188 (each request's reasoning level)", () => {
+describe("the usage-effort migration (each request's reasoning level)", () => {
   it("adds the nullable column, keeps an earlier row null, records a level, and reverses", () => {
     const dir = tmpUserData();
-    const before = openDatabase(dir, 187);
+    const before = openDatabase(dir, MIGRATIONS.indexOf(usageEffort));
     const columnsBefore = columnNames(before, "usage_events");
     expect(columnsBefore).not.toContain("effort");
     before
@@ -661,6 +663,7 @@ it("INF-1610 leaves every older captain message unfollowed, follows a new one, k
     followed: true,
     answerCardId: "card-firstmate-taps",
   });
+  dropViews(reopened);
   reopened.exec(REVERSE_MIGRATION_102);
   expect(columnNames(reopened, "captain_asks")).toEqual(columns);
   expect(reopened.prepare("SELECT COUNT(*) AS n FROM captain_asks").get()).toEqual({ n: 2 });
