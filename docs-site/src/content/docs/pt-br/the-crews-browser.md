@@ -9,7 +9,7 @@ source:
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
-    "7f196a290e1bf5e0"
+    "5c0707f15d855c92"
   "#point-at-a-place-on-the-page":
     "510b7d8da72dba9b"
   "#when-a-page-needs-you":
@@ -116,6 +116,7 @@ Enquanto você tem o controle:
 - uma página que pede sua câmera, seu microfone, sua área de transferência ou notificações pergunta a você em uma linha acima da página, com **Permitir uma vez** e **Agora não**, e Devolver o controle retira o que você permitiu;
 - um login que tenta chegar a um app desse computador, como um autenticador, pergunta a você na mesma linha, com **Permitir uma vez** e **Agora não**: se o app escuta numa porta, comece o login de novo depois de permitir, e se é o link próprio de um autenticador, como o do Okta Verify ou do Microsoft Authenticator, Permitir uma vez abre o app nesse computador, onde ele pode pedir que você confirme; um link que executa um comando, pesquisa o computador ou abre um compartilhamento de rede, e qualquer link de app num computador que executa trabalho para outro, só recebe uma linha dizendo que a página tentou abrir outro app; Devolver o controle retira a porta que você permitiu;
 - uma página que pede um arquivo abre para você o seletor de arquivos do próprio Infinitary.
+  Para uma página no computador do seu imediato, escolha o arquivo no computador que você está usando.
 
 Depois que você devolve o controle, o tripulante olha a página de novo.
 Ele não lê o que você digitou nos campos da página: eles aparecem como preenchidos, com as palavras ocultas.

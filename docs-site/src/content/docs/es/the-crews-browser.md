@@ -9,7 +9,7 @@ source:
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
-    "7f196a290e1bf5e0"
+    "5c0707f15d855c92"
   "#point-at-a-place-on-the-page":
     "510b7d8da72dba9b"
   "#when-a-page-needs-you":
@@ -116,6 +116,7 @@ Mientras tienes el control:
 - una página que pide tu cámara, tu micrófono, tu portapapeles o tus notificaciones te pregunta en una línea sobre la página, con **Permitir una vez** y **Ahora no**, y Devolver el control retira lo que permitiste;
 - un inicio de sesión que intenta llegar a una app de esa computadora, como un autenticador, te pregunta en la misma línea, con **Permitir una vez** y **Ahora no**: si la app escucha en un puerto, vuelve a iniciar sesión después de permitirlo, y si es el enlace propio de un autenticador, como el de Okta Verify o el de Microsoft Authenticator, Permitir una vez abre la app en esa computadora, donde puede pedirte que confirmes; un enlace que ejecuta un comando, busca en la computadora o abre una carpeta compartida de red, y cualquier enlace de app en una computadora que ejecuta trabajo para otra, solo recibe una línea que dice que la página intentó abrir otra app; Devolver el control retira el puerto que permitiste;
 - una página que pide un archivo abre para ti el selector de archivos de Infinitary.
+  Si la página está en la computadora de tu primer oficial, elige el archivo en la computadora que estás usando.
 
 Después de que se lo devuelves, el tripulante vuelve a mirar la página.
 No lee lo que escribiste en los campos de la página: aparecen como llenos, con sus palabras ocultas.

@@ -9,7 +9,7 @@ source:
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
-    "7f196a290e1bf5e0"
+    "5c0707f15d855c92"
   "#point-at-a-place-on-the-page":
     "510b7d8da72dba9b"
   "#when-a-page-needs-you":
@@ -116,6 +116,7 @@ Pendant que vous avez le contrôle :
 - une page qui demande votre caméra, votre micro, votre presse-papiers ou vos notifications vous le demande sur une ligne au-dessus de la page, avec **Autoriser une fois** et **Pas maintenant**, et Rendre le contrôle reprend ce que vous avez autorisé ;
 - une connexion qui tente d’atteindre une app de cet ordinateur, comme un authentificateur, vous le demande sur la même ligne, avec **Autoriser une fois** et **Pas maintenant** : pour une app qui écoute sur un port, recommencez la connexion après l’avoir autorisée, et pour le lien propre à un authentificateur, comme celui d’Okta Verify ou de Microsoft Authenticator, Autoriser une fois ouvre l’app sur cet ordinateur, où elle peut vous demander de confirmer ; un lien qui exécute une commande, fait une recherche dans l’ordinateur ou ouvre un partage réseau, et tout lien d’app sur un ordinateur qui exécute le travail d’un autre, ne reçoit qu’une ligne disant que la page a tenté d’ouvrir une autre app ; Rendre le contrôle reprend le port autorisé ;
 - une page qui demande un fichier ouvre pour vous le sélecteur de fichiers d’Infinitary.
+  Pour une page sur l’ordinateur de votre second, choisissez le fichier sur l’ordinateur que vous utilisez.
 
 Une fois le contrôle rendu, l’équipier jette un œil neuf sur la page.
 Il ne lit pas ce que vous avez tapé dans les champs de la page : ils apparaissent remplis, avec leurs mots masqués.

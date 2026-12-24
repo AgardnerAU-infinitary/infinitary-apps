@@ -91,6 +91,7 @@ While you have control:
 - a page that asks for your camera, microphone, clipboard or notifications asks you in a line above the page, with **Allow once** and **Not now**, and Return control takes back what you allowed;
 - a sign-in that tries to reach an app on that computer, such as an authenticator, asks you in the same line, with **Allow once** and **Not now**: for an app that listens on a port, start the sign-in again after you allow it, and for an authenticator's own link, such as Okta Verify's or Microsoft Authenticator's, Allow once opens the app on that computer, where it may ask you to confirm; a link that runs a command, searches the computer or opens a network share, and any app link on a computer that runs work for another, only gets a line saying the page tried to open another app; Return control takes back a port you allowed;
 - a page that asks for a file opens Infinitary's own file picker for you.
+  For a page on your first mate’s computer, choose the file on the computer you’re using.
 
 After you hand it back, the crewmate takes a fresh look at the page.
 It does not read what you typed into the page's fields: they show as filled, with their words hidden.

@@ -9,7 +9,7 @@ source:
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
-    "7f196a290e1bf5e0"
+    "5c0707f15d855c92"
   "#point-at-a-place-on-the-page":
     "510b7d8da72dba9b"
   "#when-a-page-needs-you":
@@ -116,6 +116,7 @@ Khi bạn đang điều khiển:
 - một trang yêu cầu camera, micrô, bộ nhớ tạm hoặc thông báo của bạn sẽ hỏi bạn ở một dòng phía trên trang, với **Cho phép một lần** và **Để sau**, và Trả lại quyền điều khiển sẽ thu hồi những gì bạn đã cho phép;
 - một lần đăng nhập cố truy cập ứng dụng trên máy tính đó, chẳng hạn ứng dụng xác thực, sẽ hỏi bạn ở cùng dòng đó, với **Cho phép một lần** và **Để sau**: nếu ứng dụng lắng nghe trên một cổng, hãy bắt đầu đăng nhập lại sau khi cho phép, còn nếu là liên kết riêng của một ứng dụng xác thực, chẳng hạn của Okta Verify hoặc Microsoft Authenticator, Cho phép một lần sẽ mở ứng dụng trên máy tính đó, nơi nó có thể yêu cầu bạn xác nhận; liên kết chạy một lệnh, tìm kiếm trên máy tính hoặc mở thư mục chia sẻ qua mạng, và mọi liên kết ứng dụng trên máy tính chạy công việc cho máy khác, chỉ có một dòng cho biết trang đã cố mở ứng dụng khác; Trả lại quyền điều khiển sẽ thu hồi cổng bạn đã cho phép;
 - một trang yêu cầu một tệp sẽ mở trình chọn tệp riêng của Infinitary cho bạn.
+  Với trang trên máy tính của thuyền phó, hãy chọn tệp trên máy tính bạn đang dùng.
 
 Sau khi bạn trao lại, thủy thủ nhìn lại trang từ đầu.
 Thủy thủ không đọc những gì bạn đã gõ vào các ô của trang: chúng hiển thị là đã điền, với nội dung được ẩn.
