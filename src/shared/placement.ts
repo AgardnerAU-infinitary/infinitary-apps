@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { chipWords, HERE, SYSTEM_WORDS } from "./deviceNames";
+import { chipWords, HERE, PLACE_SAID, SYSTEM_WORDS } from "./deviceNames";
 import {
   type ComputerReach,
   computerReachSchema,
@@ -283,20 +283,26 @@ export type CommittedPlacement = z.infer<typeof committedPlacementSchema>;
 /**
  * The commitment's reason as a saved fact (docs/i18n.md, "Saved facts"),
  * where it has one: a pick that names the standing direction that decided.
+ * The first mate's own computer (`computerId` null) fills its blank as a
+ * place (`PLACE_SAID.this`), never by its row's English name, so the line
+ * says this computer in the reader's language and another computer's window
+ * names it (`placesAs`). A caller that gives no `computerId` gets the name.
  */
 export function placementReasonSaid(
-  snapshot: Pick<PlacementSnapshot, "computerName" | "picked">,
+  snapshot: Pick<PlacementSnapshot, "computerName" | "picked"> &
+    Partial<Pick<PlacementSnapshot, "computerId">>,
 ): Said | undefined {
   return snapshot.picked?.direction
     ? said("placeDirectedChose", {
-        computer: snapshot.computerName,
+        computer: snapshot.computerId === null ? PLACE_SAID.this : snapshot.computerName,
         direction: snapshot.picked.direction,
       })
     : undefined;
 }
 
 export function placementReason(
-  snapshot: Pick<PlacementSnapshot, "computerName" | "basis" | "picked">,
+  snapshot: Pick<PlacementSnapshot, "computerName" | "basis" | "picked"> &
+    Partial<Pick<PlacementSnapshot, "computerId">>,
 ): string {
   const fact = placementReasonSaid(snapshot);
   if (fact) return englishOf(fact);
@@ -358,22 +364,38 @@ export function placementSourceHomeWait(task: string, computer: string): Placeme
 }
 /** Room on the computers that could take a task, all of it set aside for other tasks that are starting. */
 export const HELD_ROOM_WAIT = waitSaid("room", saidPart("placeHeldRoomWait"));
+/*
+ * A wait names the computer it waits for by its name, or by null for this
+ * computer. A wait's fact fills another fact's blank (`placeTaskWait`), so
+ * its own blanks take words alone and cannot take this computer's catalog
+ * part (`PLACE_SAID.this`); a wait for this computer is a message of its
+ * own instead, which says this computer in each language, in the case its
+ * sentence needs (docs/i18n.md, "Saved facts").
+ */
+
 /**
  * The wait for the computer the decision model picked from the captain's
  * standing directions: for it to come back in reach, or for room on it,
- * quoting the direction that decided when the answer named one.
+ * quoting the direction that decided when the answer named one. This
+ * computer is never out of its own reach, so it waits only for room.
  */
 export function placementPickedWait(
-  computer: string,
+  computer: string | null,
   away: boolean,
   direction?: string,
 ): PlacementWait {
-  if (direction) {
-    const quoted = directionQuote(direction);
+  const quoted = direction ? directionQuote(direction) : undefined;
+  if (computer === null)
+    return waitSaid(
+      "room",
+      quoted
+        ? saidPart("placeDirectedRoomWaitHere", { direction: quoted })
+        : saidPart("placePickedRoomWaitHere"),
+    );
+  if (quoted)
     return away
       ? waitSaid("other", saidPart("placeDirectedAwayWait", { computer, direction: quoted }))
       : waitSaid("room", saidPart("placeDirectedRoomWait", { computer, direction: quoted }));
-  }
   return away
     ? waitSaid("other", saidPart("placePickedAwayWait", { computer }))
     : waitSaid("room", saidPart("placePickedRoomWait", { computer }));
@@ -384,12 +406,20 @@ export function placementPickedWait(
  * such as outside the hours they give: it waits for `computer` whatever its
  * room, quoting the direction that decided when the answer named one.
  */
-export function placementDirectedHoldWait(computer: string, direction?: string): PlacementWait {
-  return direction
-    ? waitSaid(
-        "other",
-        saidPart("placeDirectedHoldWait", { computer, direction: directionQuote(direction) }),
-      )
+export function placementDirectedHoldWait(
+  computer: string | null,
+  direction?: string,
+): PlacementWait {
+  const quoted = direction ? directionQuote(direction) : undefined;
+  if (computer === null)
+    return waitSaid(
+      "other",
+      quoted
+        ? saidPart("placeDirectedHoldWaitHere", { direction: quoted })
+        : saidPart("placeHoldWaitHere"),
+    );
+  return quoted
+    ? waitSaid("other", saidPart("placeDirectedHoldWait", { computer, direction: quoted }))
     : waitSaid("other", saidPart("placeHoldWait", { computer }));
 }
 

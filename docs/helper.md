@@ -775,12 +775,19 @@ Its `computers` array contains the home (`computerId: null`) and each paired wor
 Each label is the computer's own name, the home's included, since every window and panel draws the same readings: a window on another computer would read this computer as itself (`startHomeDevices`, `src/core/devices/homeDevices.ts`).
 Control-only devices are absent; an unreachable or older work computer stays present with an explicit unknown reason.
 A fresh reading carries receiver-owned `ageMs`, the one memory-used figure when the reading has one, CPU idle fraction and logical CPU count, and the OS's separate memory observations.
-A panel is handed installed memory, that figure and Mac pressure, not the raw counts (`docs/personal-panels.md`).
+A fresh reading’s optional `disks` lists only named startup and working-copy volumes that answered in the current round, never the disk watch’s retained warning evidence.
+Each entry carries `name`, `freeBytes` and `totalBytes`; a missing list or disk means unknown.
+The published startup entry also carries `startup: true` and a name in the home’s language.
+Viewers use the marker to translate that name locally, leaving other disk names unchanged.
+The existing mount walk identifies the startup root (including the Mac’s data volume and Windows system drive) and recognizes disk names under `/Volumes` on a Mac and per-user media folders on Linux.
+It never adds a probe: an unwatched startup disk, any other Windows drive letter or an arbitrary mount folder supplies no entry.
+A panel is handed installed memory, that figure, Mac pressure and known disks, not the raw memory counts (`docs/personal-panels.md`).
 A failed refresh retains its refusal in memory, so a cached reader sees the same unknown reason as the reader that requested it.
 An expired refusal or observation reads stale; no raw history is kept.
 
 `ComputerResourceFeed` (`src/core/placed/computerResourceFeed.ts`) owns one demand-leased loop for all those consumers, over the existing `ComputerResources` receiver and sampler.
-It requests at most one sample per computer per two-second cadence, with the receiver's existing single-flight timeout boundary, and publishes completed readings as whole snapshots.
+Rounds come every two seconds, or every four while only Use cells ask (below); each round asks every computer not still answering its last ask and not sampled since the round was due, with the receiver's existing single-flight timeout boundary, and publishes completed readings as whole snapshots.
+Between rounds, a contact or task change asks only a computer no sample began on in the last two seconds; a round never tests those two seconds, since its timer counts from before the last round's samples began and can fire a hair short of its wait.
 A task record's Use cell reads with `"task-use"` (`readForUse`), which holds the same lease and cache as every other read but is told apart from them: while Use cells are all that ask and no crew work goes on (`crewAtWork`), each round waits four seconds (`RESOURCE_TASK_USE_REFRESH_MS`) instead of two, so an idle task's Use figure may be two seconds older and each minute starts half the process listings.
 Any other read - a panel, the catalog, an agent's read, `readCurrent` or `readNext` - and any crew work, including a line that still needs the rounds' orders, brings the waiting round back to two seconds after the round it follows, starting it at once when that has passed; the waiting round is replaced, never joined by another.
 Once that other demand ends, the next round waits four seconds again.
@@ -791,7 +798,7 @@ A window sends the argument only to a home whose welcome lists `task-use-reading
 Just before it asks for new readings it calls its `onSample` listeners, so what a listener notes there happened before every sample those readings carry; Automatic placement witnesses running tasks there (below, "Automatic starts").
 A contact change immediately publishes the invalidated state; old pending replies cannot fill a new connection's cache.
 A task change publishes only when it starts crew work or moves a computer's declared runs, so a run waiting in the line shows at once while other task writes send nothing (INF-2420).
-Each round sets the next one before it publishes and refreshes, so a task change heard inside it, such as the note that keeps an ended heavy run on its task, joins that round instead of starting a second loop; `src/core/placed/computerResourceFeed.rounds.test.ts` checks on the real feed, task record and loads that at most one round waits, and one while anything asks, in every order of its steps up to its bound.
+Each round sets the next one before it publishes and refreshes, so a task change heard inside it, such as the note that keeps an ended heavy run on its task, joins that round instead of starting a second loop; `src/core/placed/computerResourceFeed.rounds.test.ts` checks on the real feed, task record and loads that at most one round waits, one while anything asks, and every round asks every computer not sampled since it was due, in every order of its steps up to its bound.
 A slow computer cannot hold another computer's completed reading back.
 The renderer shares one upstream push subscription and freezes each pushed value before fanning it out to its local readers.
 Read-catalog subscribers renew demand every five seconds; those requests return the shared cache rather than starting their own loops.
@@ -1338,6 +1345,7 @@ The home's own working copies and each computer's that runs work go by the same 
   The read uses the project's folder as it stands, which can have moved again since the task started.
   Out of reach, this Mac reads what it brought last.
   Another branch the crewmate checked out there to deliver (INF-2490) comes home to the task's own ref for it, `refs/infinitary/checked-out/<task>`, so a branch of the same name here never moves; `open_change` reads and, on a plain Git host, sends it from there.
+  A contributor review's update the crewmate pushed to the contributor's repository is read from the host's own ref of the pull request's head instead, fetched here before a repair declaration's lineage read (docs/forge.md, "A requested merge").
   A story is prepared for the branch the working copy there has checked out, and at its commit, as one here is (`PlacedCopies.checkoutThere`).
   The home asks a computer for its checkout, or for another branch, only on the current work major; an older computer must update before sending another branch.
 - **Opening, checking and merging** stay this Mac's, with its own sign-in: a crewmate there calls `open_change`, `check_change`, `show_merge_card` and `download_artifact` as one here does, and the home does each (`inf:work:open-change`, `inf:work:check-change`, `inf:work:show-merge-card`, `inf:work:download-artifact`).
@@ -1610,6 +1618,7 @@ The signals' kept answers are read again against each computer's room on every p
 A start pick on a computer refused only for room or a better model elsewhere chooses it (`pickable`); a wait pick waits while that computer is busy or out of reach and starts there once it has room.
 Unsure, a failed or bounded-out answer, the use switched off, or a pick that no longer fits leaves the ordinary rules to choose, so an ordinary task can then still land on a computer a direction keeps for other work.
 A start the model chose records `picked` on the snapshot, with the answering model and the direction that decided when the answer named one, and Details and Activity say the decision model picked it, reading the standing directions, or quote the direction it followed; a wait quotes it in its words, a hold among them.
+The line that quotes the direction is a saved fact, worded in the reader's language in Activity and the record's Activity, and it names the first mate's own computer as this computer, which another computer's window names by its name (`placementReasonSaid`).
 A quote holds a long direction's opening, up to 160 characters (`directionQuote`).
 Settings -> Devices quotes it on each computer's row, from the newest answer that named a direction: that the direction sends work there, keeps work off it, or keeps new work off it for now (`inf:computers:directions`); the line goes once that direction is revised or retired, or, for an answer read from the clock or from someone's use, once its quarter hour ends.
 A native decision model keeps the two questions, which read no time and no presence, so with it, or with the use off, the hours in a direction reach only the first mate.
@@ -1700,6 +1709,7 @@ The first mate sets it only from the captain's words, never by judging, and only
   Removing that computer forgets each task's own Runs on that names it, as each project's moves home, so the task follows its parent's or its project's (`TaskService.placement.forgetRunsOn`, called from `stopTasksOn`).
 - **Where the captain sees it.**
   The task record's Details has a read-only Runs on row once a computer that runs work is on the list (for a task with no project, only once it or its parent has its own) (`TaskDetail.runsOn`, `TaskPlacement.runsOnFact`): where it started, or where it would start now, then its source, "This task", "Parent task" or "Project setting" (design skill `components/cards/TaskRecord`).
+  A window on another computer names the first mate's computer there, and in the Computer choice row, by its name (`docs/view.md`, "The first mate's own words").
   A card from the task names where it runs as before ("Fix the footer · on Mac mini").
 
 ## Moving a started task

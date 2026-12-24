@@ -27146,9 +27146,15 @@ ${events}` : prompt;
     volumes: array(number().int().positive()),
     pauses: array(uuid()).max(32).optional()
   });
+  const diskNameSchema = string().min(1).max(255).regex(/^(?![A-Za-z]:|\.{1,2}$)[^\\/\0]+$/);
   const volume = object({
     id: number().int().positive(),
     location: location.optional(),
+    /** Only for a current startup or working-copy volume, never retained warning evidence. */
+    panelDisk: discriminatedUnion("kind", [
+      object({ kind: literal("startup") }),
+      object({ kind: literal("named"), name: diskNameSchema })
+    ]).optional(),
     volumeIdentity: string().regex(/^[a-f0-9]{64}$/).optional(),
     freeBytes: bytes$1,
     totalBytes: bytes$1.positive(),
@@ -27543,7 +27549,15 @@ ${events}` : prompt;
        * Absent when the reading has no figure. At most `totalBytes`
        * (`validMemoryUsedBytes`).
        */
-      memoryUsedBytes: bytes.optional()
+      memoryUsedBytes: bytes.optional(),
+      disks: array(
+        object({
+          startup: literal(true).optional(),
+          name: diskNameSchema,
+          freeBytes: bytes,
+          totalBytes: bytes.positive()
+        })
+      ).optional()
     }),
     object({
       status: literal("unknown"),
@@ -27870,6 +27884,11 @@ ${events}` : prompt;
     state: forgeSignInStateSchema,
     commitIdentity: connectionIdentityViewSchema.optional(),
     identityRevision: string().length(64).optional(),
+    /**
+     * The account's private commit address, which new commits carry when
+     * neither Commits as nor Git's settings name anyone (`forge-account-address`).
+     */
+    accountAddress: commitIdentitySchema.optional(),
     /** How many of the person's projects live on this host. */
     projects: number().int().nonnegative(),
     /** When the sign-in was made. */
@@ -28031,6 +28050,8 @@ ${events}` : prompt;
         state: forgeSignInStateSchema,
         commitIdentity: connectionIdentityViewSchema.optional(),
         identityRevision: string().length(64).optional(),
+        /** The account's private commit address there (`forge-account-address`). */
+        accountAddress: commitIdentitySchema.optional(),
         /** When the sign-in was made there. */
         since: number().int().nonnegative(),
         /** Made through that computer's own GitHub CLI, which it asks for each sign-in. */
@@ -29642,6 +29663,12 @@ ${events}` : prompt;
      * Older views ignore it and read no continuing work.
      */
     crashHeld: literal(true).optional(),
+    /**
+     * A plan's critique runs while its card waits off the stack for it
+     * (docs/delivery-rigor.md, "Critiquing a plan"), with the model it runs
+     * on once known. Beside the job posture, so older views read background work.
+     */
+    critique: object({ model: string().min(1).optional() }).optional(),
     /** Pending batch status on the offered version; older views keep their checks look. */
     batch: _enum(["waiting", "in-batch", "paused"]).optional(),
     /**

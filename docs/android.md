@@ -190,7 +190,7 @@ A change runs on the session's own scope, so a card that leaves at the tap still
 A card the computer opens again under its id, a new opening with a new lifecycle (`docs/card-evidence.md`), opens at its top, as the iPhone draws it anew: the pager keeps each page's place under the card's id and opening, so a revision in place, a refusal bringing a card back, a page paged back to, a new window, which a new look makes, and a turn, a fold or a resize, which keep the window, keep it.
 The place is the part of the card at its view's top, the head, body or foot, and how far through that part, or the card's end while it rests there (`KeepCardPlace`, the kit's `PhoneCardScroll`).
 A page made again stands its body at the body's last height until the body draws, and follows its place as the card's layout comes in until the card's own scroll or a field taking focus; a page whose window changed size follows the place it showed at the last size the same way, so on its side the phone shows the same part of the body at the top and turned back it shows the place the card was read at (the Android check's `cards-turn-place` part).
-Critique on a ready plan card (#426) answers nothing, as on the Mac: its tap sends the choice with no intent (`PhoneSession.pressInPlace`), so the card stays on the row and the computer redraws it in place, and a refusal shows in the change notice.
+Critique on a ready plan card (#426) answers nothing, as on the Mac: its tap sends the press like any other choice (`PhoneSession.change`), the card leaves the row, and it comes back when the computer returns it once the critique is in (`docs/delivery-rigor.md`, "Critiquing a plan"); a refusal brings it back with the change notice.
 Replies keep their drafts per card, and changes are off with the session's words while the computer is out of reach or lets the phone only read.
 A card's field takes photos from the library through Android's Photo Picker, its Add photos button inside the field's leading end, within the pictures the computer takes; they wait as chips above the field, kept per card while the app runs, and open as the message box's do ("The message box and the Conversation").
 On a phone with a camera, Add photos opens a menu of Choose photos and Take photo, which asks for the camera once and adds the photo it takes (`rememberTakePhoto`); a picture pasted into a card's reply or a task's steer joins its photos as one pasted into the message box does.
@@ -465,7 +465,9 @@ A panel's link to the desktop's General opens About, and one to Devices opens th
 Appearance offers Device, Dark, Light, the built-in color themes and the computer's own themes, set on this phone only.
 Above them it shows Group crew animation, this phone's own choice ("Grouping the crew").
 On a device that has reported a fold, Appearance ends with Split at the fold, this device's own switch, saved on the phone and never sent to the computer: it starts on, and off the layout heeds no fold, so an open foldable lays out as a tablet of its shape does ("Tablets and foldables").
-Text size follows the system font scale into cards through `text-scale`, and the language is Android's per-app language on Android 13 and later and the phone's language before that.
+Text size follows the system font scale into cards through `text-scale`.
+Cards, share previews and panel frames use the catalog language Android selected for the app (`catalog_language`), not the first locale on the phone.
+Panel frames take their text direction from that language.
 Appearance's Language row names the language the app speaks in that language's own name (`English`, `日本語`, `العربية`), as the iPhone's does, and opens the app's own language page in Android's Settings, or the phone's languages before Android 13.
 The name is the catalog language Android picked the app's words from, so a phone language the catalog lacks reads `English` (`docs/android-build.md`, "Words").
 Under Language, Swipe to decide is this device's own switch, off by default and never sent to the computer ("Swipe to decide").
@@ -670,6 +672,7 @@ The shortcuts keep working after the control holding the focus goes away, such a
 A tap in a card's body gives its page the focus, and on a touch screen a body drawn again, as when one of a run card's rows leaves, hands it to no field: Compose would otherwise search down from the page it is removing and focus the reply field, opening the keyboard with nothing pressed (`focusLeavesPageOnPress`).
 That search also measures the row's pages while the leaving body is still in its card's scroll, so the scroll measures again once the body is released, and its next placement holds only what is still there (`MeasuresAgain`).
 A panel's card does the same for the column holding its page, which a page mounted again with the focus in it, for a new version or a renderer Android ended, leaves the same way (`PanelView`).
+A panel's page lets the focus go as a card's body does, on Home and on the Panels tab: one mounted again, stopped to Retry or released as Home's row turns hands it to no field, where Compose would otherwise focus a neighbouring card's reply field or the message box (`PanelPageView`).
 A press on a field still takes the focus, and a hardware keyboard's arrow keys, which leave touch mode first, still move it out of the page.
 
 #### How Android's keys compare

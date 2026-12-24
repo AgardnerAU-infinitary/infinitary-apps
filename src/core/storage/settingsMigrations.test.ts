@@ -422,10 +422,10 @@ describe("migration 181 (the decision question a ledger row answered)", () => {
 
 // docs/saved-data-compatibility.md, "A request's reasoning level": null on every earlier row,
 // written by UsageStore.record, and dropping the column reverses it.
-describe("migration 185 (each request's reasoning level)", () => {
+describe("migration 186 (each request's reasoning level)", () => {
   it("adds the nullable column, keeps an earlier row null, records a level, and reverses", () => {
     const dir = tmpUserData();
-    const before = openDatabase(dir, 184);
+    const before = openDatabase(dir, 185);
     const columnsBefore = columnNames(before, "usage_events");
     expect(columnsBefore).not.toContain("effort");
     before
