@@ -694,6 +694,7 @@
     <string name="batchesPanelWhoStalled">Không có gì đang xử lý lô này: %1$s đã dừng và không có kiểm tra nào đang chạy.</string>
     <string name="batchesPanelWhoUnconfirmed">Tại nơi lưu trữ dự án, lệnh gộp chưa được xác nhận. Không có gì được gửi lại: nhấn Thử lại để gửi một lần gộp mới.</string>
     <string name="batchesReadWords">các lô thay đổi đã duyệt của bạn</string>
+    <string name="batchesRetryApprovalEnded">%3$s không được gom lại nên không có gì được đẩy lên: phê duyệt của %2$s đã hết trong khi lô đang tạm giữ ở %1$s. Hãy phê duyệt lại %2$s ở phiên bản đó, hoặc gửi trả lại thay đổi đã hết phê duyệt; phiên bản được phê duyệt sau sẽ chờ trong hàng cho lô tiếp theo.</string>
     <string name="bedrockAddressInvalid">Không thể dùng địa chỉ đó: hãy nhập đầy đủ, bắt đầu bằng https://, không có thông tin đăng nhập, chuỗi truy vấn hay dấu #.</string>
     <string name="bedrockAddressMoved">%1$s hiện trỏ đến một nơi khác với lúc bạn phê duyệt. Hãy đăng nhập lại vào Amazon Bedrock để phê duyệt.</string>
     <string name="bedrockAddressNotFound">Không tìm thấy %1$s.</string>
@@ -1272,8 +1273,20 @@
     <string name="cardRevisionLinePreview">bản xem trước</string>
     <string name="cardRevisionLineQuestion">câu hỏi</string>
     <string name="cardRevisionLineQuiet">Đã sửa %1$s; câu hỏi và các lựa chọn không đổi</string>
+    <string name="cardRevisionLineSaved">đã sửa lại: %1$s</string>
     <string name="cardRevisionLineText">văn bản</string>
     <string name="cardRevisionLineTitle">tiêu đề</string>
+    <string name="cardRevisionLinkBlankHeading">Thay đổi</string>
+    <string name="cardRevisionLinkButtons">Các nút</string>
+    <plurals name="cardRevisionLinkChange">
+        <item quantity="other">Thay đổi %1$s</item>
+    </plurals>
+    <plurals name="cardRevisionLinkNumbered">
+        <item quantity="other">%1$s %2$s</item>
+    </plurals>
+    <string name="cardRevisionLinkPreview">Đã cập nhật bản xem trước</string>
+    <string name="cardRevisionLinkTitle">Tiêu đề</string>
+    <string name="cardRevisionLinkWhole">Toàn bộ thẻ</string>
     <string name="cardRevisionLinksUnavailable">Không có liên kết thay đổi</string>
     <string name="cardRevisionMore">Thêm %1$s</string>
     <string name="cardRevisionShowFewer">Thu gọn</string>
@@ -1305,6 +1318,9 @@
     </plurals>
     <string name="cardSavedResetsOpenPage">Mở trang sử dụng trên %1$s</string>
     <string name="cardShareAllowance">Đang dùng %1$s/%2$s liên kết miễn phí.</string>
+    <plurals name="cardShareAllowanceUnlimited">
+        <item quantity="other">Đang dùng %1$s liên kết miễn phí, không giới hạn số lượng.</item>
+    </plurals>
     <string name="cardShareChanged">Thẻ đã thay đổi kể từ khi bạn chia sẻ, và “Cập nhật liên kết” sẽ gửi phiên bản này.</string>
     <string name="cardShareClose">Đóng</string>
     <string name="cardShareClosed">Hiện tạm đóng việc chia sẻ liên kết</string>
@@ -1841,6 +1857,9 @@
     <string name="crewmateApp">Từ ứng dụng</string>
     <string name="crewmateBrief">Tóm tắt yêu cầu</string>
     <string name="crewmateCard">Thẻ</string>
+    <string name="crewmateCarryOnNoLevel">Bản ghi của %1$s không có mức nào để tiếp tục, nên tác vụ ở lại nơi đang chạy.</string>
+    <string name="crewmateCarryOnWaitsReset">Hiện không có mô hình mức %1$s nào nhận được %2$s, nên tác vụ ở lại nơi đang chạy cho đến khi hạn mức được đặt lại lúc %3$s.</string>
+    <string name="crewmateCarryOnWaitsResetUnknown">Hiện không có mô hình mức %1$s nào nhận được %2$s, nên tác vụ ở lại nơi đang chạy. Chưa biết khi nào hạn mức được đặt lại.</string>
     <string name="crewmateChange">Pull request</string>
     <string name="crewmateClaudeRanOutMoved">%2$s đã hết hạn mức, nên tác vụ này tự chuyển sang tài khoản Claude %1$s; cuộc trò chuyện vẫn được giữ nguyên</string>
     <string name="crewmateClaudeRunOutMoveFailed">Không thể chuyển tác vụ này khỏi %2$s (đã hết hạn mức): %1$s</string>
@@ -2377,9 +2396,18 @@
     <string name="feedAnswered">Đã trả lời</string>
     <string name="feedAnsweredWith">Đã trả lời: %1$s</string>
     <string name="feedAsksFirst">hỏi trước</string>
+    <plurals name="feedBatchAnswerSendBack">
+        <item quantity="other">đã gửi trả lại %1$s thay đổi của lô đang tạm giữ</item>
+    </plurals>
+    <string name="feedBatchAnswerTryAgain">đã yêu cầu thử lại lô đang tạm giữ</string>
     <string name="feedBatchBlocked">%3$s: %1$s đã đạt các kiểm tra, nhưng %2$s đang tạm giữ vì cần rà soát bắt buộc hoặc một quy tắc khác trên nhánh chính. Lô sẽ được gộp khi quy tắc đó cho phép.</string>
     <string name="feedBatchBlockedHost">%2$s: %1$s đã đạt các kiểm tra, nhưng máy chủ dự án đang tạm giữ vì cần rà soát bắt buộc hoặc một quy tắc khác trên nhánh chính. Lô sẽ được gộp khi quy tắc đó cho phép.</string>
     <string name="feedBatchChecksNotCancelled">%3$s: %2$s đã dừng, nhưng các kiểm tra vẫn đang chạy cho lô này không được hủy tại nơi lưu trữ dự án, nên chúng sẽ chạy cho đến khi xong: %1$s</string>
+    <string name="feedBatchControlPause">đã tạm dừng các lô mới của %1$s</string>
+    <string name="feedBatchControlResume">đã tiếp tục các lô mới của %1$s</string>
+    <string name="feedBatchControlStartNow">đã bắt đầu ngay lô tiếp theo của %1$s</string>
+    <string name="feedBatchControlStop">đã dừng lô #%1$s của %2$s; các thay đổi của lô quay lại hàng chờ, tạm dừng</string>
+    <string name="feedBatchControlStopOpen">đã dừng lô đang mở của %1$s; các thay đổi của lô quay lại hàng chờ, tạm dừng</string>
     <string name="feedBatchCreditMissing">%2$s: “%3$s” đã được gộp, nhưng commit của nó không còn ghi nhận %1$s.</string>
     <string name="feedBatchFixClosed">%2$s: %1$s vẫn đang tạm giữ vì tác vụ sửa chữa mà lô chờ đã đóng trước khi bản sửa được duyệt. Một bản sửa chữa khác, hoặc nhấn Thử lại, sẽ kết thúc việc tạm giữ.</string>
     <plurals name="feedBatchFormedMany">
@@ -2491,6 +2519,10 @@
     <string name="feedHandedToFirstmate">Đã giao cho thuyền phó của bạn để tự thực hiện bằng các công cụ của mình</string>
     <string name="feedLineKeptByDirection">Vẫn ở hàng chờ tác vụ nặng tại đây, theo chỉ dẫn của bạn: %1$s</string>
     <string name="feedLineKeptOnCard">Vẫn ở hàng chờ tác vụ nặng tại đây: bạn đã giữ nó, nên việc chuyển đi không được đề xuất nữa</string>
+    <string name="feedLoadLineStoppedDiskFull">Đã dừng lượt chạy nặng trên %1$s: ổ đĩa đã đầy. Chúng sẽ chạy lại khi có chỗ trống.</string>
+    <string name="feedLoadLineStoppedNotWritable">Đã dừng lượt chạy nặng trên %1$s: Infinitary không ghi được vào thư mục dữ liệu. Chúng sẽ chạy lại khi ghi được.</string>
+    <string name="feedLoadLineStoppedOther">Đã dừng lượt chạy nặng trên %1$s: không lưu được hàng chờ. Chúng sẽ chạy lại khi lưu được.</string>
+    <string name="feedLoadLineStoppedUnreadable">Đã dừng lượt chạy nặng trên %1$s: không đọc được hàng chờ tác vụ nặng đã lưu.</string>
     <string name="feedMerged">Đã gộp</string>
     <string name="feedMergesOnItsOwn">tự động gộp</string>
     <string name="feedModelCreditsRanOut">mô hình này cần mức dùng thêm nhưng đã dùng hết – tác vụ sẽ tiếp tục khi mức dùng thêm còn chỗ hoặc gói đặt lại</string>
@@ -4838,6 +4870,9 @@
     <string name="projectFilesFaultEmptyPrompt">%1$s bị trống.</string>
     <string name="projectFilesFaultGrant">%2$s nêu %1$s, vốn chỉ ứng dụng mới cấp.</string>
     <string name="projectFilesFaultInvalid">%2$s có giá trị không hợp lệ tại %1$s.</string>
+    <plurals name="projectFilesFaultLongKey">
+        <item quantity="other">%2$s có tên dài hơn %1$s ký tự; tên ngắn hơn sẽ dùng được.</item>
+    </plurals>
     <string name="projectFilesFaultNotJson">%1$s không phải là JSON hợp lệ.</string>
     <string name="projectFilesFaultNotText">%1$s không phải là tệp văn bản.</string>
     <string name="projectFilesFaultPassed">%1$s nêu một thời điểm đã qua.</string>
@@ -5420,9 +5455,9 @@
     <string name="recordNoteMergeBatchFormedWithout">Một lô mới đã được tạo mà không có thay đổi này. %1$s. Không lô nào mang thay đổi này cho đến khi thay đổi của tác vụ đó quay lại hàng chờ hoặc tác vụ đó đóng.</string>
     <string name="recordNoteMergeBatchLeftOut">Thay đổi này đã bị loại khỏi lô của nó vì %1$s. Hãy cập nhật nhánh và đưa ra một phiên bản mới; các thay đổi khác đã tiếp tục.</string>
     <string name="recordNoteMergeBatchLeftOutAhead">Thay đổi này đã bị loại khỏi lô của nó vì %1$s. Chưa thể làm gì, vì nhánh đích chưa chứa thay đổi đó: việc gộp của nó sẽ tiếp tục khi lô đó được gộp hoặc thay đổi đó rời khỏi lô.</string>
-    <string name="recordNoteMergeBatchRebuild">Thay đổi này xung đột với lô đang mở: %2$s. Thủy thủ của nó đã được yêu cầu xây dựng lại nó trên phiên bản %1$s của lô ngay bây giờ, để nó xếp hàng ngay sau các thay đổi của lô đó.</string>
+    <string name="recordNoteMergeBatchRebuild">Thay đổi này xung đột với lô đang mở: %2$s. Thủy thủ của nó đã được yêu cầu xây dựng lại nó trên phiên bản %1$s của lô ngay bây giờ, để nó xếp hàng sau các thay đổi của lô đó và những thay đổi đang chờ sẵn.</string>
     <string name="recordNoteMergeBatchRebuildMain">Thay đổi này đang xếp hàng chờ lô tiếp theo, nhưng %2$s. Thủy thủ của nó đã được yêu cầu cập nhật nó theo nhánh đích ở %1$s ngay bây giờ.</string>
-    <string name="recordNoteMergeBatchRebuildWaiting">Thay đổi này xung đột với các thay đổi đang chờ phía trước nó cho lô tiếp theo: %2$s. Thủy thủ của nó đã được yêu cầu xây dựng lại nó ngay bây giờ trên %1$s, một phiên bản thử của lô tiếp theo, để nó xếp hàng ngay sau các thay đổi đó.</string>
+    <string name="recordNoteMergeBatchRebuildWaiting">Thay đổi này đang xếp hàng chờ lô tiếp theo, nhưng %2$s. Thủy thủ của nó đã được yêu cầu xây dựng lại nó ngay bây giờ trên %1$s, một phiên bản thử của lô tiếp theo, để nó xếp hàng sau mọi thay đổi đang chờ lúc đó.</string>
     <plurals name="recordNoteMergeBatchSentBack">
         <item quantity="other">Đã gửi trả lại %1$s thay đổi từ lô đang tạm giữ: %2$s</item>
     </plurals>
@@ -9117,6 +9152,10 @@
     <string name="settleFollowupDeferred">sau khi gộp, chờ bạn nhấn Bắt đầu</string>
     <string name="settleFollowupDeferredSentence">Đang chờ thay đổi này được gộp, rồi chờ bạn nhấn Bắt đầu. Không giữ lần gộp này lại.</string>
     <string name="settleFollowupFilingVerdict">Nhận định của thuyền phó: %1$s</string>
+    <string name="settleHoldCommitAfterCard">một commit mới hơn đã đến sau thẻ gộp của nó - thủy thủ của nó cần hiện lại thẻ</string>
+    <string name="settleHoldCrewmateWaiting">thủy thủ của tác vụ đang chờ bạn - hãy trả lời, hoặc tự gộp</string>
+    <string name="settleHoldOpenQuestion">một câu hỏi về tác vụ đang chờ bạn trả lời - hãy trả lời, hoặc tự gộp</string>
+    <string name="settleHoldStoryNotReady">bản mô tả của nó chưa khớp với phiên bản cần gộp - thủy thủ của nó cần cập nhật</string>
     <string name="settleIntoBranch">vào %1$s</string>
     <string name="settleLinesGenerated">%1$s được tạo tự động</string>
     <string name="settleLinesGeneratedRest">%1$s trong tệp được tạo tự động</string>
@@ -9355,6 +9394,9 @@
     <string name="shellProjectMoreMenu">Thêm dự án</string>
     <string name="shellProjectPillWords">%2$s · %3$s đang chờ bạn · %4$s đang làm · %1$s đang nghỉ</string>
     <string name="shellProjectShowAll">Hiện tất cả dự án</string>
+    <plurals name="shellProjectWaitingElsewhere">
+        <item quantity="other">%1$s đang chờ nơi khác</item>
+    </plurals>
     <string name="shellPromptCheckConnection">hãy kiểm tra kết nối trước</string>
     <string name="shellPromptConnectFirst">hãy kết nối gói đăng ký trước</string>
     <string name="shellPromptFirstTask">giao tác vụ cho thuyền phó của bạn</string>
@@ -9820,10 +9862,10 @@
     <string name="uiTaskFactsChecks">Các kiểm tra</string>
     <string name="uiTaskFactsDifficulty">Độ khó</string>
     <plurals name="uiTaskFactsFoldedDone">
-        <item quantity="other">%1$s đã xong</item>
+        <item quantity="other">%1$s xong</item>
     </plurals>
     <plurals name="uiTaskFactsFoldedMore">
-        <item quantity="other">còn %1$s mục</item>
+        <item quantity="other">còn %1$s</item>
     </plurals>
     <string name="uiTaskFactsModel">Mô hình</string>
     <string name="uiTaskFactsNow">Hiện tại</string>

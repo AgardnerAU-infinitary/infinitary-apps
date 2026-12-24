@@ -694,6 +694,7 @@
     <string name="batchesPanelWhoStalled">このバッチを進めているものはありません。%1$s は止まっていて、実行中のチェックもありません。</string>
     <string name="batchesPanelWhoUnconfirmed">プロジェクトの保管先でマージが確認されていません。何も再送信していません。再試行すると新しいマージを送ります。</string>
     <string name="batchesReadWords">承認済みの変更をまとめた一括プルリクエスト</string>
+    <string name="batchesRetryApprovalEnded">%3$s はまとめ直されず、何も送信されていません：一括プルリクエストが %1$s で保留中に %2$s の承認が終了しました。そのバージョンで %2$s を再承認するか、承認が終了した変更を差し戻してください。あとで承認されたバージョンは次の一括プルリクエストを列で待ちます。</string>
     <string name="bedrockAddressInvalid">このアドレスは使えません。https:// から始めて全体を書き、サインイン情報、クエリ、# を含めないでください。</string>
     <string name="bedrockAddressMoved">%1$s は承認したときとは別の場所を指しています。承認し直すには Amazon Bedrock にもう一度サインインしてください。</string>
     <string name="bedrockAddressNotFound">%1$s が見つかりませんでした。</string>
@@ -1272,8 +1273,20 @@
     <string name="cardRevisionLinePreview">プレビュー</string>
     <string name="cardRevisionLineQuestion">質問</string>
     <string name="cardRevisionLineQuiet">%1$sを変更。質問と選択肢は変わっていません</string>
+    <string name="cardRevisionLineSaved">改訂：%1$s</string>
     <string name="cardRevisionLineText">本文</string>
     <string name="cardRevisionLineTitle">タイトル</string>
+    <string name="cardRevisionLinkBlankHeading">変更</string>
+    <string name="cardRevisionLinkButtons">ボタン</string>
+    <plurals name="cardRevisionLinkChange">
+        <item quantity="other">変更 %1$s</item>
+    </plurals>
+    <plurals name="cardRevisionLinkNumbered">
+        <item quantity="other">%1$s %2$s</item>
+    </plurals>
+    <string name="cardRevisionLinkPreview">プレビューを更新</string>
+    <string name="cardRevisionLinkTitle">タイトル</string>
+    <string name="cardRevisionLinkWhole">カード全体</string>
     <string name="cardRevisionLinksUnavailable">変更箇所へのリンクは利用できません</string>
     <string name="cardRevisionMore">ほか%1$s件</string>
     <string name="cardRevisionShowFewer">表示を減らす</string>
@@ -1305,6 +1318,9 @@
     </plurals>
     <string name="cardSavedResetsOpenPage">%1$s の使用量ページを開く</string>
     <string name="cardShareAllowance">無料リンク：%2$s件中%1$s件を使用中。</string>
+    <plurals name="cardShareAllowanceUnlimited">
+        <item quantity="other">無料リンク：%1$s件を使用中。件数に上限はありません。</item>
+    </plurals>
     <string name="cardShareChanged">共有した後にカードが変わりました。「リンクを更新」を押すと、このバージョンが送信されます。</string>
     <string name="cardShareClose">閉じる</string>
     <string name="cardShareClosed">リンクでの共有は現在受け付けていません</string>
@@ -1841,6 +1857,9 @@
     <string name="crewmateApp">アプリから</string>
     <string name="crewmateBrief">依頼内容</string>
     <string name="crewmateCard">カード</string>
+    <string name="crewmateCarryOnNoLevel">%1$s の記録には続行できるレベルがないため、今の場所にとどまります。</string>
+    <string name="crewmateCarryOnWaitsReset">%1$s のモデルで今 %2$s を引き継げるものがないため、%3$s に利用枠がリセットされるまで今の場所にとどまります。</string>
+    <string name="crewmateCarryOnWaitsResetUnknown">%1$s のモデルで今 %2$s を引き継げるものがないため、今の場所にとどまります。利用枠がいつリセットされるかはわかりません。</string>
     <string name="crewmateChange">プルリクエスト</string>
     <string name="crewmateClaudeRanOutMoved">%2$s の利用枠を使い切ったため、このタスクは自動で Claude アカウント %1$s に移りました。会話はそのまま続きます</string>
     <string name="crewmateClaudeRunOutMoveFailed">利用枠を使い切った %2$s からこのタスクを移せませんでした: %1$s</string>
@@ -2377,9 +2396,18 @@
     <string name="feedAnswered">回答済み</string>
     <string name="feedAnsweredWith">回答：%1$s</string>
     <string name="feedAsksFirst">先に確認</string>
+    <plurals name="feedBatchAnswerSendBack">
+        <item quantity="other">保留中の一括プルリクエストから変更を%1$s件差し戻しました</item>
+    </plurals>
+    <string name="feedBatchAnswerTryAgain">保留中の一括プルリクエストの再試行を依頼しました</string>
     <string name="feedBatchBlocked">%3$s：%1$s はチェックに合格しましたが、%2$s が必須のレビューなどメインブランチのルールにより保留しています。そのルールが許可すると、マージされます。</string>
     <string name="feedBatchBlockedHost">%2$s：%1$s はチェックに合格しましたが、プロジェクトのホストが必須のレビューなどメインブランチのルールにより保留しています。そのルールが許可すると、マージされます。</string>
     <string name="feedBatchChecksNotCancelled">%3$s：%2$s を停止しましたが、実行中のチェックをプロジェクトの置き場所で取り消せなかったため、終わるまで実行されます：%1$s</string>
+    <string name="feedBatchControlPause">%1$s の新しい一括プルリクエストを一時停止しました</string>
+    <string name="feedBatchControlResume">%1$s の新しい一括プルリクエストを再開しました</string>
+    <string name="feedBatchControlStartNow">%1$s の次の一括プルリクエストを今すぐ開始しました</string>
+    <string name="feedBatchControlStop">%2$s の一括プルリクエスト #%1$s を停止しました。変更は待機に戻り、一時停止中です</string>
+    <string name="feedBatchControlStopOpen">%1$s の開いている一括プルリクエストを停止しました。変更は待機に戻り、一時停止中です</string>
     <string name="feedBatchCreditMissing">%2$s：「%3$s」をマージしましたが、そのコミットに %1$s のクレジットがありません。</string>
     <string name="feedBatchFixClosed">%2$s：待っていた修復が、その修正の承認前に閉じたため、%1$s は保留のままです。別の修復の修正か「再試行」で保留が解けます。</string>
     <plurals name="feedBatchFormedMany">
@@ -2491,6 +2519,10 @@
     <string name="feedHandedToFirstmate">一等航海士に渡しました。一等航海士が自分のツールで行います</string>
     <string name="feedLineKeptByDirection">方針どおり、ここで重い実行の順番待ちを続けます：%1$s</string>
     <string name="feedLineKeptOnCard">ここで重い実行の順番待ちを続けます。残すと選ばれたので、移動はもう提案しません</string>
+    <string name="feedLoadLineStoppedDiskFull">%1$s で重い実行を停止しました：ディスクがいっぱいです。空きができると再び始まります。</string>
+    <string name="feedLoadLineStoppedNotWritable">%1$s で重い実行を停止しました：Infinitary がデータフォルダーに書き込めません。書き込めるようになると再び始まります。</string>
+    <string name="feedLoadLineStoppedOther">%1$s で重い実行を停止しました：順番待ちを保存できませんでした。保存できると再び始まります。</string>
+    <string name="feedLoadLineStoppedUnreadable">%1$s で重い実行を停止しました：保存された重い実行の順番待ちを読み取れません。</string>
     <string name="feedMerged">マージ済み</string>
     <string name="feedMergesOnItsOwn">自動でマージ</string>
     <string name="feedModelCreditsRanOut">このモデルには追加使用量が必要ですが、使い切っています - 追加使用量に余裕が戻るか、プランがリセットされると再開します</string>
@@ -4838,6 +4870,9 @@
     <string name="projectFilesFaultEmptyPrompt">%1$s は空です。</string>
     <string name="projectFilesFaultGrant">%2$s に %1$s がありますが、これはアプリだけが与えられます。</string>
     <string name="projectFilesFaultInvalid">%2$s の %1$s の値が無効です。</string>
+    <plurals name="projectFilesFaultLongKey">
+        <item quantity="other">%2$s の名前が %1$s 文字を超えています。短い名前なら読み込まれます。</item>
+    </plurals>
     <string name="projectFilesFaultNotJson">%1$s は有効な JSON ではありません。</string>
     <string name="projectFilesFaultNotText">%1$s はテキストファイルではありません。</string>
     <string name="projectFilesFaultPassed">%1$s の日時はすでに過ぎています。</string>
@@ -5420,9 +5455,9 @@
     <string name="recordNoteMergeBatchFormedWithout">この変更を含めずに新しい一括プルリクエストができました。%1$s。そのタスクの変更が順番待ちに戻るか、そのタスクが終了するまで、この変更はどの一括プルリクエストにも入りません。</string>
     <string name="recordNoteMergeBatchLeftOut">この変更は一括プルリクエストから外されました。理由：%1$s。ブランチを最新の状態に更新して、新しいバージョンを示してください。ほかの変更はそのまま進みました。</string>
     <string name="recordNoteMergeBatchLeftOutAhead">この変更は一括プルリクエストから外されました。理由：%1$s。取り込み先ブランチにはまだその変更が含まれていないため、今はまだ何もできません。その一括プルリクエストがマージされるか、その変更が外れると、この変更のマージが進みます。</string>
-    <string name="recordNoteMergeBatchRebuild">この変更は開いている一括プルリクエストと食い違っています：%2$s。担当の乗組員に、一括プルリクエストのバージョン %1$s の上で今すぐ作り直すよう伝えたため、この変更はその一括プルリクエストの変更のすぐ後ろで順番待ちに入ります。</string>
+    <string name="recordNoteMergeBatchRebuild">この変更は開いている一括プルリクエストと食い違っています：%2$s。担当の乗組員に、一括プルリクエストのバージョン %1$s の上で今すぐ作り直すよう伝えたため、この変更はその一括プルリクエストの変更と、すでに待っている変更の後ろで順番待ちに入ります。</string>
     <string name="recordNoteMergeBatchRebuildMain">この変更は次の一括プルリクエストを順番待ちしていますが、問題があります：%2$s。担当の乗組員に、今すぐ %1$s の取り込み先ブランチに合わせて最新の状態に更新するよう伝えました。</string>
-    <string name="recordNoteMergeBatchRebuildWaiting">この変更は、次の一括プルリクエストに向けて先に待っている変更と食い違っています：%2$s。担当の乗組員に、次の一括プルリクエストを試しに組んだバージョン %1$s の上で今すぐ作り直すよう伝えたため、この変更はそれらのすぐ後ろで順番待ちに入ります。</string>
+    <string name="recordNoteMergeBatchRebuildWaiting">この変更は次の一括プルリクエストを順番待ちしていますが、問題があります：%2$s。担当の乗組員に、次の一括プルリクエストを試しに組んだバージョン %1$s の上で今すぐ作り直すよう伝えたため、この変更はその時点で待っているすべての変更の後ろで順番待ちに入ります。</string>
     <plurals name="recordNoteMergeBatchSentBack">
         <item quantity="other">保留中の一括プルリクエストから変更%1$s件を差し戻しました：%2$s</item>
     </plurals>
@@ -9117,6 +9152,10 @@
     <string name="settleFollowupDeferred">このマージ後、あなたが開始を押すのを待ちます</string>
     <string name="settleFollowupDeferredSentence">このマージを待ち、その後あなたが開始を押すのを待ちます。このマージを止めません。</string>
     <string name="settleFollowupFilingVerdict">一等航海士の判断: %1$s</string>
+    <string name="settleHoldCommitAfterCard">マージカードの後に新しいコミットが来ました - 担当の乗組員がカードをもう一度出す必要があります</string>
+    <string name="settleHoldCrewmateWaiting">担当の乗組員があなたを待っています - 返答するか、自分でマージしてください</string>
+    <string name="settleHoldOpenQuestion">これについての質問があなたの返答を待っています - 答えるか、自分でマージしてください</string>
+    <string name="settleHoldStoryNotReady">ストーリーがまだマージするバージョンと合っていません - 担当の乗組員が更新する必要があります</string>
     <string name="settleIntoBranch">%1$s へ</string>
     <string name="settleLinesGenerated">生成ファイル %1$s</string>
     <string name="settleLinesGeneratedRest">生成ファイルで %1$s</string>
@@ -9355,6 +9394,9 @@
     <string name="shellProjectMoreMenu">その他のプロジェクト</string>
     <string name="shellProjectPillWords">%2$s · %3$s件があなた待ち · %4$s件が作業中 · %1$s件がアイドル</string>
     <string name="shellProjectShowAll">すべてのプロジェクトを表示</string>
+    <plurals name="shellProjectWaitingElsewhere">
+        <item quantity="other">ほかに%1$s件があなた待ち</item>
+    </plurals>
     <string name="shellPromptCheckConnection">先に接続を確認</string>
     <string name="shellPromptConnectFirst">先にサブスクリプションを接続</string>
     <string name="shellPromptFirstTask">一等航海士にタスクを依頼</string>

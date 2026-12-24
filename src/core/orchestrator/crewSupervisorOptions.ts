@@ -238,6 +238,19 @@ export type AccountAttachment = {
     model?: { provider: string; id: string },
     deviceId?: string | null,
   ): ResumeAccount | Promise<ResumeAccount>;
+  /**
+   * The account a started task carries on on once its own ran out
+   * (`AccountSelector.runOutTarget` on the selector of the computer the
+   * account lives on): another account of `piProviderId` serving `model`
+   * now with room, whose Use on allows the task's project. Both accounts are
+   * named by `accountKeyOn`. Undefined when none does.
+   */
+  runOutTarget?(
+    taskId: string,
+    piProviderId: string,
+    fromAccountKey: string,
+    model: string,
+  ): string | undefined;
   /** An account's label, on the computer the task runs on (absent or null, this Mac). */
   labelOf(accountId: string, deviceId?: string | null): string | undefined;
   /** An account's provider id, on the computer the task runs on (absent or null, this Mac). */
@@ -348,6 +361,11 @@ export type CrewSupervisorOptions = {
    * read off the main thread where the record process runs.
    */
   windowUsage?: import("../tasks/taskQuery").TaskQueryReach["windowUsage"];
+  /**
+   * One slice of the first mate's card search (`searchCards`), read in the
+   * record process; absent, the card store reads it in this one.
+   */
+  cardSlices?: import("../storage/cardSearch").CardSliceRead;
   automaticPlacement?: AutomaticPlacement;
   /** Whether Automatic follows a direction's hours now (`readsHours`); omitted reads as not. */
   automaticReadsHours?: () => boolean;
@@ -695,6 +713,8 @@ export type CrewSupervisorOptions = {
    * close" and "Work outside the pass"); absent, the work only runs.
    */
   step?: StepRunner;
+  /** Settles on an event-loop turn of its own (`src/core/ownTurns.ts`), for the sweep a task's close ends with. */
+  ownTurn?: () => Promise<void>;
   sendDraftOnly?: import("./changeDelivery").ChangeDelivery["sendDraftOnly"];
   /**
    * Put the change in where the project lives (the forge seam), injected

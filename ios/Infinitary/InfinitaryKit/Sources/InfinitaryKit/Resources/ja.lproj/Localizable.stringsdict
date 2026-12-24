@@ -913,6 +913,34 @@
       <string>「%1$@ %2$ld」</string>
     </dict>
   </dict>
+  <key>cardRevisionLinkChange</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@number@</string>
+    <key>number</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>変更 %1$ld</string>
+    </dict>
+  </dict>
+  <key>cardRevisionLinkNumbered</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@number@</string>
+    <key>number</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$@ %2$ld</string>
+    </dict>
+  </dict>
   <key>cardRunFinished</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -967,6 +995,20 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$@ には今すぐ使える保存済みのリセットが %2$ld 回分あり、利用枠を回復できます。</string>
+    </dict>
+  </dict>
+  <key>cardShareAllowanceUnlimited</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>無料リンク：%1$ld件を使用中。件数に上限はありません。</string>
     </dict>
   </dict>
   <key>cardShareDayCount</key>
@@ -1233,6 +1275,20 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$ld 件のプロジェクト</string>
+    </dict>
+  </dict>
+  <key>feedBatchAnswerSendBack</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>保留中の一括プルリクエストから変更を%1$ld件差し戻しました</string>
     </dict>
   </dict>
   <key>feedBatchFormedMany</key>
@@ -2255,6 +2311,20 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$ld件作業中</string>
+    </dict>
+  </dict>
+  <key>projectFilesFaultLongKey</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@limit@</string>
+    <key>limit</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%2$@ の名前が %1$ld 文字を超えています。短い名前なら読み込まれます。</string>
     </dict>
   </dict>
   <key>projectSummaryIdle</key>
@@ -4117,6 +4187,20 @@
       <string>ld</string>
       <key>other</key>
       <string>ほか%1$ld件のプロジェクト</string>
+    </dict>
+  </dict>
+  <key>shellProjectWaitingElsewhere</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>ほかに%1$ld件があなた待ち</string>
     </dict>
   </dict>
   <key>taskChecksAllowedToFailCount</key>

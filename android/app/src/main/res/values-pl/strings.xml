@@ -787,6 +787,7 @@
     <string name="batchesPanelWhoStalled">Nic nie posuwa tego pakietu naprzód: zadanie %1$s się zatrzymało i żadne kontrole nie trwają.</string>
     <string name="batchesPanelWhoUnconfirmed">Tam, gdzie znajduje się twój projekt, nie potwierdzono scalenia. Niczego nie wysłano ponownie: „Spróbuj ponownie” wyśle nowe scalenie.</string>
     <string name="batchesReadWords">twoje pakiety zatwierdzonych zmian</string>
+    <string name="batchesRetryApprovalEnded">Pakietu %3$s nie połączono ponownie, więc niczego nie wypchnięto: zatwierdzenie zadania %2$s wygasło, gdy pakiet był wstrzymany na %1$s. Zatwierdź %2$s ponownie w tej wersji albo odeślij zmianę, której zatwierdzenie wygasło; wersja zatwierdzona później czeka w kolejce na następny pakiet.</string>
     <string name="bedrockAddressInvalid">Tego adresu nie można użyć: wpisz go w całości, zaczynając od https://, bez danych logowania, zapytania i znaku #.</string>
     <string name="bedrockAddressMoved">Adres %1$s wskazuje teraz inne miejsce niż w chwili, gdy został przez ciebie zatwierdzony. Zaloguj się ponownie do Amazon Bedrock, aby go zatwierdzić.</string>
     <string name="bedrockAddressNotFound">Nie znaleziono adresu %1$s.</string>
@@ -1467,8 +1468,26 @@
     <string name="cardRevisionLinePreview">podgląd</string>
     <string name="cardRevisionLineQuestion">pytanie</string>
     <string name="cardRevisionLineQuiet">Zmieniono: %1$s; pytanie i jego opcje pozostały bez zmian</string>
+    <string name="cardRevisionLineSaved">zmieniono: %1$s</string>
     <string name="cardRevisionLineText">tekst</string>
     <string name="cardRevisionLineTitle">tytuł</string>
+    <string name="cardRevisionLinkBlankHeading">Zmiana</string>
+    <string name="cardRevisionLinkButtons">Przyciski</string>
+    <plurals name="cardRevisionLinkChange">
+        <item quantity="one">Zmiana %1$s</item>
+        <item quantity="few">Zmiana %1$s</item>
+        <item quantity="many">Zmiana %1$s</item>
+        <item quantity="other">Zmiana %1$s</item>
+    </plurals>
+    <plurals name="cardRevisionLinkNumbered">
+        <item quantity="one">%1$s %2$s</item>
+        <item quantity="few">%1$s %2$s</item>
+        <item quantity="many">%1$s %2$s</item>
+        <item quantity="other">%1$s %2$s</item>
+    </plurals>
+    <string name="cardRevisionLinkPreview">Zaktualizowano podgląd</string>
+    <string name="cardRevisionLinkTitle">Tytuł</string>
+    <string name="cardRevisionLinkWhole">Cała karta</string>
     <string name="cardRevisionLinksUnavailable">Linki do zmian niedostępne</string>
     <string name="cardRevisionMore">Jeszcze %1$s</string>
     <string name="cardRevisionShowFewer">Pokaż mniej</string>
@@ -1512,6 +1531,12 @@
     </plurals>
     <string name="cardSavedResetsOpenPage">Otwórz stronę użycia w serwisie %1$s</string>
     <string name="cardShareAllowance">Używane darmowe linki: %1$s z %2$s.</string>
+    <plurals name="cardShareAllowanceUnlimited">
+        <item quantity="one">%1$s darmowy link w użyciu, bez ograniczeń.</item>
+        <item quantity="few">%1$s darmowe linki w użyciu, bez ograniczeń.</item>
+        <item quantity="many">%1$s darmowych linków w użyciu, bez ograniczeń.</item>
+        <item quantity="other">%1$s darmowego linku w użyciu, bez ograniczeń.</item>
+    </plurals>
     <string name="cardShareChanged">Karta zmieniła się od udostępnienia, a „Zaktualizuj link” wyśle tę wersję.</string>
     <string name="cardShareClose">Zamknij</string>
     <string name="cardShareClosed">Udostępnianie linków jest na razie wstrzymane</string>
@@ -2075,6 +2100,9 @@
     <string name="crewmateApp">Z aplikacji</string>
     <string name="crewmateBrief">Opis zadania</string>
     <string name="crewmateCard">Karta</string>
+    <string name="crewmateCarryOnNoLevel">Zadanie %1$s nie ma w zapisie poziomu, na którym mogłoby kontynuować, więc zostaje tam, gdzie działa.</string>
+    <string name="crewmateCarryOnWaitsReset">Żaden model poziomu %1$s nie może teraz przejąć zadania %2$s, więc zostaje ono tam, gdzie działa, aż jego limit odnowi się o %3$s.</string>
+    <string name="crewmateCarryOnWaitsResetUnknown">Żaden model poziomu %1$s nie może teraz przejąć zadania %2$s, więc zostaje ono tam, gdzie działa. Nie wiadomo, kiedy jego limit się odnowi.</string>
     <string name="crewmateChange">Pull request</string>
     <string name="crewmateClaudeRanOutMoved">Na koncie %2$s wyczerpał się limit, więc to zadanie samo przeniosło się na konto Claude %1$s; zachowuje swoją rozmowę</string>
     <string name="crewmateClaudeRunOutMoveFailed">Tego zadania nie udało się przenieść z konta %2$s, na którym wyczerpał się limit: %1$s</string>
@@ -2641,9 +2669,21 @@
     <string name="feedAnswered">Odpowiedziano</string>
     <string name="feedAnsweredWith">Odpowiedziano: %1$s</string>
     <string name="feedAsksFirst">najpierw pyta</string>
+    <plurals name="feedBatchAnswerSendBack">
+        <item quantity="one">odesłano %1$s zmianę ze wstrzymanego pakietu</item>
+        <item quantity="few">odesłano %1$s zmiany ze wstrzymanego pakietu</item>
+        <item quantity="many">odesłano %1$s zmian ze wstrzymanego pakietu</item>
+        <item quantity="other">odesłano %1$s zmiany ze wstrzymanego pakietu</item>
+    </plurals>
+    <string name="feedBatchAnswerTryAgain">poproszono o ponowną próbę wstrzymanego pakietu</string>
     <string name="feedBatchBlocked">%3$s: pakiet %1$s ma zaliczone kontrole, ale %2$s blokuje go z powodu wymaganej recenzji lub innej reguły gałęzi głównej. Zostanie scalony, gdy tylko ta reguła go przepuści.</string>
     <string name="feedBatchBlockedHost">%2$s: pakiet %1$s ma zaliczone kontrole, ale hosting projektu blokuje go z powodu wymaganej recenzji lub innej reguły gałęzi głównej. Zostanie scalony, gdy tylko ta reguła go przepuści.</string>
     <string name="feedBatchChecksNotCancelled">%3$s: pakiet %2$s przerwano, ale trwających jeszcze kontroli nie anulowano tam, gdzie znajduje się projekt, więc będą działać do końca: %1$s</string>
+    <string name="feedBatchControlPause">zapauzowano nowe pakiety w projekcie %1$s</string>
+    <string name="feedBatchControlResume">wznowiono nowe pakiety w projekcie %1$s</string>
+    <string name="feedBatchControlStartNow">uruchomiono teraz następny pakiet w projekcie %1$s</string>
+    <string name="feedBatchControlStop">przerwano pakiet #%1$s w projekcie %2$s; jego zmiany czekają w kolejce, na pauzie</string>
+    <string name="feedBatchControlStopOpen">przerwano otwarty pakiet w projekcie %1$s; jego zmiany czekają w kolejce, na pauzie</string>
     <string name="feedBatchCreditMissing">%2$s: zmianę „%3$s” scalono, ale jej commit nie wymienia już tych osób: %1$s.</string>
     <string name="feedBatchFixClosed">%2$s: pakiet %1$s pozostaje wstrzymany, bo naprawa, na którą czekał, została zamknięta przed zatwierdzeniem jej poprawki. Blokadę zakończy poprawka z innej naprawy albo „Spróbuj ponownie”.</string>
     <plurals name="feedBatchFormedMany">
@@ -2764,6 +2804,10 @@
     <string name="feedHandedToFirstmate">Przekazano twojemu pierwszemu oficerowi, który zrobi to własnymi narzędziami</string>
     <string name="feedLineKeptByDirection">Zostaje tutaj w kolejce ciężkich uruchomień, zgodnie z twoją wytyczną: %1$s</string>
     <string name="feedLineKeptOnCard">Zostaje tutaj w kolejce ciężkich uruchomień zgodnie z twoim wyborem, więc przeniesienie nie będzie już proponowane</string>
+    <string name="feedLoadLineStoppedDiskFull">Ciężkie uruchomienia na %1$s zatrzymane: dysk jest pełny. Ruszą ponownie, gdy zwolni się miejsce.</string>
+    <string name="feedLoadLineStoppedNotWritable">Ciężkie uruchomienia na %1$s zatrzymane: Infinitary nie może zapisywać w swoim folderze danych. Ruszą ponownie, gdy to będzie możliwe.</string>
+    <string name="feedLoadLineStoppedOther">Ciężkie uruchomienia na %1$s zatrzymane: nie udało się zapisać ich kolejki. Ruszą ponownie, gdy się zapisze.</string>
+    <string name="feedLoadLineStoppedUnreadable">Ciężkie uruchomienia na %1$s zatrzymane: zapisanej kolejki ciężkich uruchomień nie da się odczytać.</string>
     <string name="feedMerged">Scalone</string>
     <string name="feedMergesOnItsOwn">scala samodzielnie</string>
     <string name="feedModelCreditsRanOut">ten model wymaga dodatkowego użycia, a ono jest wyczerpane – praca ruszy dalej, gdy dodatkowe użycie znów będzie dostępne albo plan się zresetuje</string>
@@ -5321,6 +5365,12 @@
     <string name="projectFilesFaultEmptyPrompt">Plik %1$s jest pusty.</string>
     <string name="projectFilesFaultGrant">Plik %2$s wskazuje %1$s, a to może przyznać tylko aplikacja.</string>
     <string name="projectFilesFaultInvalid">Plik %2$s ma nieprawidłową wartość w polu %1$s.</string>
+    <plurals name="projectFilesFaultLongKey">
+        <item quantity="one">Nazwa pliku %2$s ma więcej niż %1$s znak; krótsza nazwa zadziała.</item>
+        <item quantity="few">Nazwa pliku %2$s ma więcej niż %1$s znaki; krótsza nazwa zadziała.</item>
+        <item quantity="many">Nazwa pliku %2$s ma więcej niż %1$s znaków; krótsza nazwa zadziała.</item>
+        <item quantity="other">Nazwa pliku %2$s ma więcej niż %1$s znaku; krótsza nazwa zadziała.</item>
+    </plurals>
     <string name="projectFilesFaultNotJson">Plik %1$s nie jest prawidłowym plikiem JSON.</string>
     <string name="projectFilesFaultNotText">Plik %1$s nie jest plikiem tekstowym.</string>
     <string name="projectFilesFaultPassed">Plik %1$s wskazuje moment, który już minął.</string>
@@ -5996,9 +6046,9 @@
     <string name="recordNoteMergeBatchFormedWithout">Nowy pakiet powstał bez tej zmiany. %1$s. Żaden pakiet nie obejmie tej zmiany, dopóki zmiana tamtego zadania nie wróci do kolejki albo tamto zadanie się nie zamknie.</string>
     <string name="recordNoteMergeBatchLeftOut">Tę zmianę wyłączono z jej pakietu. Powód: %1$s. Zaktualizuj gałąź i pokaż nową wersję; pozostałe zmiany poszły dalej.</string>
     <string name="recordNoteMergeBatchLeftOutAhead">Tę zmianę wyłączono z jej pakietu. Powód: %1$s. Na razie nic nie da się zrobić, bo gałąź, do której trafia praca, nie zawiera tamtej zmiany: scalenie tej zmiany pójdzie dalej, gdy tamten pakiet zostanie scalony albo tamta zmiana go opuści.</string>
-    <string name="recordNoteMergeBatchRebuild">Ta zmiana koliduje z otwartym pakietem: %2$s. Jej członek załogi dostał polecenie, aby teraz przebudować ją na wersji pakietu %1$s, więc trafi do kolejki tuż za zmianami tego pakietu.</string>
+    <string name="recordNoteMergeBatchRebuild">Ta zmiana koliduje z otwartym pakietem: %2$s. Jej członek załogi dostał polecenie, aby teraz przebudować ją na wersji pakietu %1$s, więc trafi do kolejki za zmianami tego pakietu i tymi, które już czekają.</string>
     <string name="recordNoteMergeBatchRebuildMain">Ta zmiana czeka w kolejce na następny pakiet. Przeszkoda: %2$s. Jej członek załogi dostał polecenie, aby teraz zaktualizować ją względem gałęzi, do której trafia praca, w wersji %1$s.</string>
-    <string name="recordNoteMergeBatchRebuildWaiting">Ta zmiana koliduje ze zmianami czekającymi przed nią na następny pakiet: %2$s. Jej członek załogi dostał polecenie, aby teraz przebudować ją na wersji %1$s, próbnej wersji następnego pakietu, więc trafi do kolejki tuż za nimi.</string>
+    <string name="recordNoteMergeBatchRebuildWaiting">Ta zmiana czeka w kolejce na następny pakiet. Przeszkoda: %2$s. Jej członek załogi dostał polecenie, aby teraz przebudować ją na wersji %1$s, próbnej wersji następnego pakietu, więc trafi do kolejki za wszystkimi zmianami, które będą wtedy czekać.</string>
     <plurals name="recordNoteMergeBatchSentBack">
         <item quantity="one">Odesłano jedną zmianę ze wstrzymanego pakietu: %2$s</item>
         <item quantity="few">Odesłano %1$s zmiany ze wstrzymanego pakietu: %2$s</item>
@@ -9981,6 +10031,10 @@
     <string name="settleFollowupDeferred">po scaleniu tej zmiany czeka na twoje „Uruchom”</string>
     <string name="settleFollowupDeferredSentence">Czeka na scalenie tej zmiany, a potem na twoje „Uruchom”. Nie blokuje tego scalenia.</string>
     <string name="settleFollowupFilingVerdict">Werdykt twojego pierwszego oficera: %1$s</string>
+    <string name="settleHoldCommitAfterCard">po jej karcie scalenia przyszedł nowszy commit – jej członek załogi musi pokazać kartę ponownie</string>
+    <string name="settleHoldCrewmateWaiting">jej członek załogi czeka na ciebie – odpowiedz mu albo scal ją sam</string>
+    <string name="settleHoldOpenQuestion">pytanie o nią czeka na twoją odpowiedź – odpowiedz na nie albo scal ją sam</string>
+    <string name="settleHoldStoryNotReady">jej opis zmiany nie pasuje jeszcze do wersji do scalenia – jej członek załogi musi go zaktualizować</string>
     <string name="settleIntoBranch">do gałęzi %1$s</string>
     <string name="settleLinesGenerated">wygenerowane: %1$s</string>
     <string name="settleLinesGeneratedRest">w plikach wygenerowanych: %1$s</string>
@@ -10237,6 +10291,12 @@
     <string name="shellProjectMoreMenu">Więcej projektów</string>
     <string name="shellProjectPillWords">%2$s · czeka na ciebie: %3$s · pracuje: %4$s · bezczynne: %1$s</string>
     <string name="shellProjectShowAll">Pokaż wszystkie projekty</string>
+    <plurals name="shellProjectWaitingElsewhere">
+        <item quantity="one">%1$s czeka gdzie indziej</item>
+        <item quantity="few">%1$s czekają gdzie indziej</item>
+        <item quantity="many">%1$s czeka gdzie indziej</item>
+        <item quantity="other">%1$s czeka gdzie indziej</item>
+    </plurals>
     <string name="shellPromptCheckConnection">najpierw sprawdź połączenie</string>
     <string name="shellPromptConnectFirst">najpierw połącz subskrypcję</string>
     <string name="shellPromptFirstTask">daj zadanie swojemu pierwszemu oficerowi</string>
@@ -10762,16 +10822,16 @@
     <string name="uiTaskFactsChecks">Kontrole</string>
     <string name="uiTaskFactsDifficulty">Trudność</string>
     <plurals name="uiTaskFactsFoldedDone">
-        <item quantity="one">%1$s ukończony</item>
-        <item quantity="few">%1$s ukończone</item>
-        <item quantity="many">%1$s ukończonych</item>
-        <item quantity="other">%1$s ukończonego</item>
+        <item quantity="one">%1$s ukończ.</item>
+        <item quantity="few">%1$s ukończ.</item>
+        <item quantity="many">%1$s ukończ.</item>
+        <item quantity="other">%1$s ukończ.</item>
     </plurals>
     <plurals name="uiTaskFactsFoldedMore">
-        <item quantity="one">jeszcze %1$s</item>
-        <item quantity="few">jeszcze %1$s</item>
-        <item quantity="many">jeszcze %1$s</item>
-        <item quantity="other">jeszcze %1$s</item>
+        <item quantity="one">%1$s więcej</item>
+        <item quantity="few">%1$s więcej</item>
+        <item quantity="many">%1$s więcej</item>
+        <item quantity="other">%1$s więcej</item>
     </plurals>
     <string name="uiTaskFactsModel">Model</string>
     <string name="uiTaskFactsNow">Teraz</string>

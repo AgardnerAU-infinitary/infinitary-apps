@@ -25536,8 +25536,7 @@ ${events}` : prompt;
     repoId: string()
   });
   function decisionCardsOf(value) {
-    const parsed = decisionCardsSchema.safeParse(value);
-    return parsed.success ? parsed.data : "ask";
+    return DECISION_CARDS.find((known) => known === value) ?? "ask";
   }
   const DECISION_CARDS_WORDS = {
     get title() {
@@ -25580,6 +25579,12 @@ ${events}` : prompt;
      * before it was kept, whose time is unknown.
      */
     admitted: number().optional(),
+    /**
+     * This version came back after the task's crewmate was told to rebuild an earlier one, so it
+     * goes behind the changes already waiting (docs/forge.md, "A change rebuilt while it waits").
+     * An older app ignores it and orders it by `at`.
+     */
+    rebuilt: literal(true).optional(),
     /** Its own pull request, where it has one; closed with a link once the batch merges. */
     number: number().int().positive().optional(),
     /**
@@ -25629,7 +25634,7 @@ ${events}` : prompt;
      * The open batch's version this change was rebuilt on while that batch
      * ran (docs/forge.md, "A change rebuilt on an open batch"), and the
      * changes, by task and approved version, that version carries. It goes
-     * right behind those changes, carried as its own difference from `head`,
+     * behind those changes, carried as its own difference from `head`,
      * never whole; once any of them is neither ahead of it at that version nor
      * merged at it, that difference still goes while it combines, and the
      * change is left out for its crewmate to rebuild only when it clashes.
@@ -25857,6 +25862,11 @@ ${events}` : prompt;
   const batchSendBackSchema = object({
     taskId: string(),
     head: string(),
+    /**
+     * The change's title as its batch held it, so a batch that closes once its changes were sent
+     * back still names them among the batches that ended. Absent from an older home.
+     */
+    title: string().optional(),
     reason: string(),
     at: number(),
     number: number().int().positive().optional(),
@@ -25940,12 +25950,20 @@ ${events}` : prompt;
     /**
      * Told while the change waited in line, on a practice version of the next
      * batch (docs/forge.md, "A change rebuilt while it waits"): `on` is the
-     * practice version just ahead of it, published at the ref `branch`, which
-     * is no branch of the project (`BatchRecord.practiced`), and `members`
-     * the changes it carries, the open batch's first. With no members, it was
-     * told to bring the change up to date with the default branch at `on`.
+     * practice version carrying every waiting change that fits, published at
+     * the ref `branch`, which is no branch of the project
+     * (`BatchRecord.practiced`), and `members` the changes it carries, the
+     * open batch's first. With no members, it was told to bring the change up
+     * to date with the default branch at `on`.
      */
     practice: literal(true).optional(),
+    /**
+     * The tasks among a practice tell's `members` whose own edits clash with the change's: the
+     * instruction ends only when one of these leaves or changes, since the rebuilt version goes as
+     * its own difference whatever becomes of the rest. Absent when no
+     * such clash was read, or on a tell saved before it was kept: every member holds it then. An older app ignores it and may tell the change once more.
+     */
+    settles: array(string()).optional(),
     /** Only a historical base for a repair already in flight; no outstanding instruction. */
     retired: literal(true).optional(),
     /** Only this kept approval, not a later click at the same version, declined its old rebuild. */
@@ -27606,6 +27624,7 @@ ${events}` : prompt;
     /** Milliseconds since that computer saw it, on its own clock. */
     agoMs: crewBytesSchema
   });
+  const LOAD_STOP_CAUSES = ["disk-full", "not-writable", "unreadable", "other"];
   const loadSnapshotSchema = object({
     runs: array(loadRunSchema),
     /**
@@ -27619,7 +27638,13 @@ ${events}` : prompt;
      * run at its claim (`load-scheduler.md`). Absent while it is on, and from an
      * older computer, whose line is always on.
      */
-    scheduler: literal("off").optional()
+    scheduler: literal("off").optional(),
+    /**
+     * The line refuses every claim because its saved holds could not be kept,
+     * and since when on that computer's wall clock (`load-line-stopped.md`). Absent
+     * while it keeps them, and from an older computer, whose stopped line answers nothing.
+     */
+    stopped: object({ cause: _enum(LOAD_STOP_CAUSES), since: number().int().nonnegative() }).optional()
   });
   const computerLoadReadingSchema = loadSnapshotSchema.extend({
     status: _enum(["fresh", "unknown"])

@@ -787,6 +787,7 @@
     <string name="batchesPanelWhoStalled">Этот пакет никто не двигает: задача %1$s остановилась, и проверки не выполняются.</string>
     <string name="batchesPanelWhoUnconfirmed">Там, где размещён ваш проект, слияние не подтвердили. Повторно ничего не отправлено: «Повторить» отправит новое слияние.</string>
     <string name="batchesReadWords">ваши пакеты одобренных изменений</string>
+    <string name="batchesRetryApprovalEnded">Пакет %3$s не собран заново, поэтому ничего не отправлено: одобрение задачи %2$s закончилось, пока пакет был приостановлен на %1$s. Одобрите %2$s снова в этой версии или верните изменение, чьё одобрение закончилось; версия, одобренная позже, ждёт в очереди следующего пакета.</string>
     <string name="bedrockAddressInvalid">Этот адрес нельзя использовать: напишите его полностью, начиная с https://, без данных для входа, параметров запроса и символа #.</string>
     <string name="bedrockAddressMoved">Адрес %1$s теперь указывает не туда, куда указывал, когда вы его одобрили. Снова войдите в Amazon Bedrock, чтобы одобрить его.</string>
     <string name="bedrockAddressNotFound">Адрес %1$s не найден.</string>
@@ -1467,8 +1468,26 @@
     <string name="cardRevisionLinePreview">предпросмотр</string>
     <string name="cardRevisionLineQuestion">вопрос</string>
     <string name="cardRevisionLineQuiet">Изменено: %1$s; вопрос и варианты ответа не изменились</string>
+    <string name="cardRevisionLineSaved">изменено: %1$s</string>
     <string name="cardRevisionLineText">текст</string>
     <string name="cardRevisionLineTitle">заголовок</string>
+    <string name="cardRevisionLinkBlankHeading">Изменение</string>
+    <string name="cardRevisionLinkButtons">Кнопки</string>
+    <plurals name="cardRevisionLinkChange">
+        <item quantity="one">Изменение %1$s</item>
+        <item quantity="few">Изменение %1$s</item>
+        <item quantity="many">Изменение %1$s</item>
+        <item quantity="other">Изменение %1$s</item>
+    </plurals>
+    <plurals name="cardRevisionLinkNumbered">
+        <item quantity="one">%1$s %2$s</item>
+        <item quantity="few">%1$s %2$s</item>
+        <item quantity="many">%1$s %2$s</item>
+        <item quantity="other">%1$s %2$s</item>
+    </plurals>
+    <string name="cardRevisionLinkPreview">Предпросмотр обновлён</string>
+    <string name="cardRevisionLinkTitle">Заголовок</string>
+    <string name="cardRevisionLinkWhole">Вся карточка</string>
     <string name="cardRevisionLinksUnavailable">Ссылки на изменения недоступны</string>
     <string name="cardRevisionMore">ещё %1$s</string>
     <string name="cardRevisionShowFewer">Показать меньше</string>
@@ -1512,6 +1531,12 @@
     </plurals>
     <string name="cardSavedResetsOpenPage">Открыть страницу использования на %1$s</string>
     <string name="cardShareAllowance">Используется бесплатных ссылок: %1$s из %2$s.</string>
+    <plurals name="cardShareAllowanceUnlimited">
+        <item quantity="one">Используется %1$s бесплатная ссылка, без ограничений.</item>
+        <item quantity="few">Используются %1$s бесплатные ссылки, без ограничений.</item>
+        <item quantity="many">Используется %1$s бесплатных ссылок, без ограничений.</item>
+        <item quantity="other">Используется %1$s бесплатной ссылки, без ограничений.</item>
+    </plurals>
     <string name="cardShareChanged">Карточка изменилась с тех пор, как вы ею поделились, и «Обновить ссылку» отправит эту версию.</string>
     <string name="cardShareClose">Закрыть</string>
     <string name="cardShareClosed">Делиться ссылками пока нельзя</string>
@@ -2075,6 +2100,9 @@
     <string name="crewmateApp">От приложения</string>
     <string name="crewmateBrief">Постановка задачи</string>
     <string name="crewmateCard">Карточка</string>
+    <string name="crewmateCarryOnNoLevel">В записи задачи %1$s нет уровня, на котором её можно продолжить, поэтому она остаётся там, где работает.</string>
+    <string name="crewmateCarryOnWaitsReset">Сейчас ни одна модель уровня %1$s не может взять задачу %2$s, поэтому она остаётся там, где работает, пока её лимит не обновится в %3$s.</string>
+    <string name="crewmateCarryOnWaitsResetUnknown">Сейчас ни одна модель уровня %1$s не может взять задачу %2$s, поэтому она остаётся там, где работает. Когда обновится её лимит, неизвестно.</string>
     <string name="crewmateChange">Пул-реквест</string>
     <string name="crewmateClaudeRanOutMoved">У аккаунта %2$s закончился лимит, поэтому эта задача сама перенеслась в аккаунт Claude %1$s; её разговор сохраняется</string>
     <string name="crewmateClaudeRunOutMoveFailed">Эту задачу не удалось перенести с аккаунта %2$s, у которого закончился лимит: %1$s</string>
@@ -2641,9 +2669,21 @@
     <string name="feedAnswered">Ответ дан</string>
     <string name="feedAnsweredWith">Ответ: %1$s</string>
     <string name="feedAsksFirst">сначала спрашивает</string>
+    <plurals name="feedBatchAnswerSendBack">
+        <item quantity="one">%1$s изменение приостановленного пакета возвращено</item>
+        <item quantity="few">%1$s изменения приостановленного пакета возвращены</item>
+        <item quantity="many">%1$s изменений приостановленного пакета возвращено</item>
+        <item quantity="other">%1$s изменения приостановленного пакета возвращены</item>
+    </plurals>
+    <string name="feedBatchAnswerTryAgain">запрошен повтор приостановленного пакета</string>
     <string name="feedBatchBlocked">%3$s: пакет %1$s прошёл проверки, но %2$s задерживает его из-за обязательного ревью или другого правила основной ветки. Он будет слит, как только это правило его пропустит.</string>
     <string name="feedBatchBlockedHost">%2$s: пакет %1$s прошёл проверки, но хостинг проекта задерживает его из-за обязательного ревью или другого правила основной ветки. Он будет слит, как только это правило его пропустит.</string>
     <string name="feedBatchChecksNotCancelled">%3$s: пакет %2$s остановлен, но проверки, которые ещё шли для него, не отменены там, где размещён проект, поэтому они продолжатся до конца: %1$s</string>
+    <string name="feedBatchControlPause">новые пакеты проекта %1$s поставлены на паузу</string>
+    <string name="feedBatchControlResume">новые пакеты проекта %1$s возобновлены</string>
+    <string name="feedBatchControlStartNow">следующий пакет проекта %1$s запущен сейчас</string>
+    <string name="feedBatchControlStop">пакет #%1$s проекта %2$s остановлен; его изменения ждут в очереди, на паузе</string>
+    <string name="feedBatchControlStopOpen">открытый пакет проекта %1$s остановлен; его изменения ждут в очереди, на паузе</string>
     <string name="feedBatchCreditMissing">%2$s: изменение «%3$s» слито, но в его коммите больше не указаны %1$s.</string>
     <string name="feedBatchFixClosed">%2$s: пакет %1$s остаётся приостановленным: починка, которую он ждал, закрылась до того, как её исправление одобрили. Задержку снимет исправление другой починки или «Повторить».</string>
     <plurals name="feedBatchFormedMany">
@@ -2764,6 +2804,10 @@
     <string name="feedHandedToFirstmate">Передано вашему старпому: он сделает это своими инструментами</string>
     <string name="feedLineKeptByDirection">Остаётся здесь в очереди тяжёлых запусков, как говорит ваше указание: %1$s</string>
     <string name="feedLineKeptOnCard">Остаётся здесь в очереди тяжёлых запусков: вы оставили его, поэтому перенос больше не предлагается</string>
+    <string name="feedLoadLineStoppedDiskFull">Тяжёлые запуски на %1$s остановлены: диск заполнен. Они начнутся снова, когда появится место.</string>
+    <string name="feedLoadLineStoppedNotWritable">Тяжёлые запуски на %1$s остановлены: Infinitary не может записать в свою папку данных. Они начнутся снова, когда сможет.</string>
+    <string name="feedLoadLineStoppedOther">Тяжёлые запуски на %1$s остановлены: их очередь не удалось сохранить. Они начнутся снова, когда она сохранится.</string>
+    <string name="feedLoadLineStoppedUnreadable">Тяжёлые запуски на %1$s остановлены: сохранённую очередь тяжёлых запусков не удаётся прочитать.</string>
     <string name="feedMerged">Слита</string>
     <string name="feedMergesOnItsOwn">сливает сам</string>
     <string name="feedModelCreditsRanOut">этой модели нужно дополнительное использование, а оно исчерпано — работа продолжится, когда дополнительное использование снова станет доступно или лимит тарифа обновится</string>
@@ -4373,20 +4417,20 @@
     <string name="phoneCardsTaskKeyHint">Открывает журнал задачи</string>
     <string name="phoneCharacterFirstMate">Ваш старпом</string>
     <string name="phoneChecksAfterDuration">%2$s через %1$s</string>
-    <string name="phoneChecksCancelled">отменено</string>
+    <string name="phoneChecksCancelled">отменены</string>
     <plurals name="phoneChecksCounted">
         <item quantity="one">%1$s %2$s</item>
         <item quantity="few">%1$s %2$s</item>
         <item quantity="many">%1$s %2$s</item>
         <item quantity="other">%1$s %2$s</item>
     </plurals>
-    <string name="phoneChecksFailed">не пройдено</string>
+    <string name="phoneChecksFailed">не пройдены</string>
     <string name="phoneChecksForDuration">%2$s уже %1$s</string>
     <string name="phoneChecksInDuration">%2$s за %1$s</string>
-    <string name="phoneChecksPassed">пройдено</string>
-    <string name="phoneChecksRunning">выполняется</string>
-    <string name="phoneChecksSkipped">пропущено</string>
-    <string name="phoneChecksWaitingToStart">ждёт запуска</string>
+    <string name="phoneChecksPassed">пройдены</string>
+    <string name="phoneChecksRunning">выполняются</string>
+    <string name="phoneChecksSkipped">пропущены</string>
+    <string name="phoneChecksWaitingToStart">ждут запуска</string>
     <string name="phoneCommonCancel">Отменить</string>
     <string name="phoneCommonClose">Закрыть</string>
     <string name="phoneCommonContinue">Продолжить</string>
@@ -5321,6 +5365,12 @@
     <string name="projectFilesFaultEmptyPrompt">Файл %1$s пуст.</string>
     <string name="projectFilesFaultGrant">Файл %2$s указывает %1$s, а это может предоставить только приложение.</string>
     <string name="projectFilesFaultInvalid">В файле %2$s недопустимое значение в поле %1$s.</string>
+    <plurals name="projectFilesFaultLongKey">
+        <item quantity="one">Имя %2$s длиннее %1$s символа; более короткое имя подойдёт.</item>
+        <item quantity="few">Имя %2$s длиннее %1$s символов; более короткое имя подойдёт.</item>
+        <item quantity="many">Имя %2$s длиннее %1$s символов; более короткое имя подойдёт.</item>
+        <item quantity="other">Имя %2$s длиннее %1$s символа; более короткое имя подойдёт.</item>
+    </plurals>
     <string name="projectFilesFaultNotJson">Файл %1$s не является допустимым JSON.</string>
     <string name="projectFilesFaultNotText">Файл %1$s не является текстовым.</string>
     <string name="projectFilesFaultPassed">Файл %1$s указывает момент, который уже прошёл.</string>
@@ -5996,9 +6046,9 @@
     <string name="recordNoteMergeBatchFormedWithout">Новый пакет собран без этого изменения. %1$s. Ни один пакет не возьмёт это изменение, пока изменение той задачи не вернётся в очередь или та задача не закроется.</string>
     <string name="recordNoteMergeBatchLeftOut">Это изменение исключено из своего пакета. Причина: %1$s. Нужно обновить ветку и показать новую версию; остальные изменения пошли дальше.</string>
     <string name="recordNoteMergeBatchLeftOutAhead">Это изменение исключено из своего пакета. Причина: %1$s. Пока ничего сделать нельзя, так как в ветке, в которую идёт работа, нет того изменения: слияние этого изменения продолжится, когда тот пакет будет слит или то изменение выйдет из него.</string>
-    <string name="recordNoteMergeBatchRebuild">Это изменение конфликтует с открытым пакетом. Причина: %2$s. Члену экипажа сказано сейчас пересобрать его на версии пакета %1$s, чтобы оно встало в очередь сразу за изменениями этого пакета.</string>
+    <string name="recordNoteMergeBatchRebuild">Это изменение конфликтует с открытым пакетом. Причина: %2$s. Члену экипажа сказано сейчас пересобрать его на версии пакета %1$s, чтобы оно встало в очередь за изменениями этого пакета и теми, что уже ждут.</string>
     <string name="recordNoteMergeBatchRebuildMain">Это изменение ждёт в очереди следующего пакета, но его нужно обновить. Причина: %2$s. Члену экипажа сказано сейчас обновить его по ветке, в которую идёт работа, на версии %1$s.</string>
-    <string name="recordNoteMergeBatchRebuildWaiting">Это изменение конфликтует с изменениями, которые ждут следующего пакета в очереди перед ним. Причина: %2$s. Члену экипажа сказано сейчас пересобрать его на %1$s, пробной версии следующего пакета, чтобы оно встало в очередь сразу за ними.</string>
+    <string name="recordNoteMergeBatchRebuildWaiting">Это изменение ждёт в очереди следующего пакета, но его нужно пересобрать. Причина: %2$s. Члену экипажа сказано сейчас пересобрать его на %1$s, пробной версии следующего пакета, чтобы оно встало в очередь за всеми изменениями, которые будут ждать к тому моменту.</string>
     <plurals name="recordNoteMergeBatchSentBack">
         <item quantity="one">Из приостановленного пакета возвращено %1$s изменение: %2$s</item>
         <item quantity="few">Из приостановленного пакета возвращено %1$s изменения: %2$s</item>
@@ -9981,6 +10031,10 @@
     <string name="settleFollowupDeferred">после слияния ждёт, пока вы нажмёте «Запустить»</string>
     <string name="settleFollowupDeferredSentence">Она ждёт, пока это изменение будет слито, а затем — пока вы нажмёте «Запустить». Это слияние она не задерживает.</string>
     <string name="settleFollowupFilingVerdict">Вердикт вашего старпома: %1$s</string>
+    <string name="settleHoldCommitAfterCard">после её карточки слияния пришёл более новый коммит — её член экипажа должен снова показать карточку</string>
+    <string name="settleHoldCrewmateWaiting">её член экипажа ждёт вас — ответьте ему или выполните слияние сами</string>
+    <string name="settleHoldOpenQuestion">вопрос о ней ждёт вашего ответа — ответьте на него или выполните слияние сами</string>
+    <string name="settleHoldStoryNotReady">её история пока не совпадает с версией для слияния — её член экипажа должен её обновить</string>
     <string name="settleIntoBranch">в %1$s</string>
     <string name="settleLinesGenerated">сгенерировано %1$s</string>
     <string name="settleLinesGeneratedRest">%1$s в сгенерированных файлах</string>
@@ -10237,6 +10291,12 @@
     <string name="shellProjectMoreMenu">Другие проекты</string>
     <string name="shellProjectPillWords">%2$s · ждут вас: %3$s · в работе: %4$s · простаивают: %1$s</string>
     <string name="shellProjectShowAll">Показать все проекты</string>
+    <plurals name="shellProjectWaitingElsewhere">
+        <item quantity="one">%1$s ждёт в других проектах</item>
+        <item quantity="few">%1$s ждут в других проектах</item>
+        <item quantity="many">%1$s ждут в других проектах</item>
+        <item quantity="other">%1$s ждут в других проектах</item>
+    </plurals>
     <string name="shellPromptCheckConnection">сначала проверьте подключение</string>
     <string name="shellPromptConnectFirst">сначала подключите подписку</string>
     <string name="shellPromptFirstTask">дайте старпому задачу</string>
@@ -10762,10 +10822,10 @@
     <string name="uiTaskFactsChecks">Проверки</string>
     <string name="uiTaskFactsDifficulty">Сложность</string>
     <plurals name="uiTaskFactsFoldedDone">
-        <item quantity="one">готово: %1$s</item>
-        <item quantity="few">готово: %1$s</item>
-        <item quantity="many">готово: %1$s</item>
-        <item quantity="other">готово: %1$s</item>
+        <item quantity="one">%1$s готово</item>
+        <item quantity="few">%1$s готово</item>
+        <item quantity="many">%1$s готово</item>
+        <item quantity="other">%1$s готово</item>
     </plurals>
     <plurals name="uiTaskFactsFoldedMore">
         <item quantity="one">ещё %1$s</item>

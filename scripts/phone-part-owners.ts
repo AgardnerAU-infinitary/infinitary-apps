@@ -70,6 +70,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneCardSignals.swift",
     "ios/Infinitary/InfinitaryApp/PhoneStageGreeting.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCardFoot.swift",
+    "ios/Infinitary/InfinitaryApp/PhoneCardSections.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCardActions.swift",
     // A bring card's tick rows sit on every card's face beside its buttons (PhoneCardFoot.swift).
     "ios/Infinitary/InfinitaryApp/PhoneCardBring.swift",
@@ -451,6 +452,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneCallViews.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCall.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCallSoundKeeper.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCallVoice.swift",
     "tests/helpers/phoneCall.ts",
     "tests/helpers/liveVoiceHome.ts",
     "src/core/call/voiceStandIn.ts",

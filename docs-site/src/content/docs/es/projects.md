@@ -1,33 +1,4 @@
 ---
-source:
-  start:
-    "ffd055e0083c7e6c"
-  "#add-a-project":
-    "169b0c82936a5163"
-  "#your-github-gitlab-or-bitbucket-sign-in":
-    "bb876d3cdfb6c2ce"
-  "#several-accounts-on-one-host":
-    "84ac770fc26786cb"
-  "#several-repositories-in-one-project":
-    "32a59e372a5d527f"
-  "#move-a-repository-to-another-project":
-    "c8f36ce7b626de8d"
-  "#tags":
-    "6943174dfe3fb49d"
-  "#working-copies":
-    "d41ec02a271c0d74"
-  "#focus-on-one-project":
-    "063e21dd28f4633a"
-  "#how-changes-reach-your-project":
-    "6049a8fd02f8feb8"
-  "#settings-from-a-projects-files":
-    "082a97436fcc7e45"
-  "#the-accounts-a-project-uses":
-    "6b0171e915a198d4"
-  "#remove-a-project":
-    "075fb61057ceb150"
-  "#next":
-    "064e29330dd32907"
 title: Proyectos
 description: Cómo agregar un proyecto a Infinitary, reunir varios repositorios en uno, darle etiquetas, centrar la ventana en uno, elegir cómo se fusionan sus cambios y quitarlo.
 ---
@@ -183,7 +154,7 @@ Mientras un proyecto está en el centro:
 - Las tarjetas de otros proyectos esperan hasta que cambie el centro.
   No se cierra nada, y todos los proyectos siguen enviando notificaciones.
 - Las líneas encima del cuadro de mensaje y [toda la conversación](/es/the-first-mate/#the-whole-conversation) solo muestran los mensajes y las tarjetas de ese proyecto, y los que no son de ningún proyecto.
-- Una línea corta junto a la píldora dice cuántas tareas te esperan en otros lugares, como «2 esperando en otro lugar».
+- Una línea corta junto a la píldora dice cuántas tareas te esperan en otros lugares, como «2 esperando en otros proyectos».
 - Tu primer oficial conoce el enfoque con cada mensaje que envías.
   A menos que nombres otro proyecto, pone el trabajo nuevo en ese proyecto, y sus respuestas y sus acciones sobre muchas tareas cubren solo ese proyecto y dicen lo que dejaron fuera.
 

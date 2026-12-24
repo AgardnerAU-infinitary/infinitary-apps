@@ -38,6 +38,11 @@ export type FirstmateAgentOptions = {
    * (docs/freeze-recorder.md, "Work outside the pass"); absent, it only runs.
    */
   step?: StepRunner;
+  /**
+   * Run the answer check on an event-loop turn of its own (`runOnOwnTurn`) once
+   * its wait ends; absent, it runs from the wait's own timer.
+   */
+  ownTurn?: (run: () => void) => () => void;
   /** Live running app versions; null means not known, never the available update. */
   computerVersions?: () => RunningComputerVersion[];
   /**
@@ -223,6 +228,13 @@ export type FirstmateAgentOptions = {
    * captain's turn waits for a fresh check.
    */
   selfSourceStamp?: () => string;
+  /**
+   * Settles on a main-thread turn of its own (`afterDueTimers`): a turn's
+   * crew rows are then read on such turns before the one that serves its
+   * context (`./contextReadAhead`). Without it the context reads everything
+   * in the turn that serves it, and no wait joins turn order.
+   */
+  mainThreadTurn?: () => Promise<void>;
   /**
    * A typed cut-off the seat's turn observed, recorded on its bound account
    * (`AccountVault.noteCutOff`), the same fact crew turns record.

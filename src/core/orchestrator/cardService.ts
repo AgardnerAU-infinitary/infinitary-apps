@@ -43,12 +43,8 @@ import { decidedCardWidth } from "../pi/cardWidth";
 import type { WritingModel } from "../session/session";
 import type { EmittedCardInput } from "../session/tools";
 import { chosenSpelling } from "../storage/cardRowEnding";
-import type {
-  CardResolution,
-  CardSearchRow,
-  CardStore,
-  DuplicateResult,
-} from "../storage/cardStore";
+import { type CardSearchInput, type CardSearchRow, searchCards } from "../storage/cardSearch";
+import type { CardResolution, DuplicateResult } from "../storage/cardStore";
 import type { SeenMergeAct } from "../storage/taskRecords";
 import { cardAskedOf } from "../tasks/taskOrigin";
 import { CardEmits, cardEmitter, FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
@@ -128,6 +124,15 @@ import { StackOrder } from "./stackRanks";
  */
 export const WITHDRAWN_UNCHOSEN =
   "The captain chose none of its actions: its record ends as your withdrawal.";
+
+/**
+ * What close_card answers for a card that has already left the stack,
+ * whoever ended it. It is an answer, not a refusal: a refused close reads as
+ * something still to do, and agents retried it, refused again each time.
+ */
+export const alreadyClosedAnswer = (id: string): string =>
+  // i18n-exempt: close_card's answer served to the card's author, never shown to a person
+  `Card "${id}" is already closed, so nothing more is needed to close it.`;
 
 export class CardService {
   /** The open cards as their authors last wrote them: the record. */
@@ -373,9 +378,18 @@ export class CardService {
     return this.host.cardStore.get(id);
   }
 
-  /** Cards open or closed found by words in their title or task's title (`CardStore.searchByWords`). */
-  search(...args: Parameters<CardStore["searchByWords"]>): CardSearchRow[] {
-    return this.host.cardStore.searchByWords(...args);
+  /** Cards open or closed found by words in their title or task's title, newest first (`searchCards`). */
+  search(
+    words: readonly string[],
+    limit: number,
+    before?: CardSearchInput["before"],
+  ): Promise<CardSearchRow[]> {
+    const { cardSlices, cardStore } = this.host;
+    return searchCards(cardSlices ?? ((slice) => cardStore.searchSlice(slice)), {
+      words,
+      limit,
+      ...(before ? { before } : {}),
+    });
   }
 
   /** The action that resolved a card, while it stays resolved (`CardStore.chosenAction`). */
@@ -999,7 +1013,7 @@ export class CardService {
     if (!id) throw new Error("card_id is required.");
     const card = this.cards.get(id);
     if (!card) {
-      if (this.host.cardStore.get(id)) throw new Error(`Card "${id}" is already closed.`);
+      if (this.alreadyClosed(id)) return alreadyClosedAnswer(id);
       const open = this.cards.values();
       throw new Error(
         seatWords(
@@ -1067,6 +1081,12 @@ export class CardService {
     this.scheduleBroadcast();
     const decision = card.actions.length > 0 ? ` ${WITHDRAWN_UNCHOSEN}` : "";
     return `Closed card "${card.title}" (${id}).${decision}${kept ? ` ${ENDED_STAYS}` : ""}`;
+  }
+
+  /** Whether a card has left the stack, so close_card has nothing to withdraw. */
+  alreadyClosed(cardId: string): boolean {
+    const id = cardId.trim();
+    return !this.cards.has(id) && this.host.cardStore.get(id) !== undefined;
   }
 
   /** A closed card as the captain last saw it, read-only (FI3-579); never changes anything. */

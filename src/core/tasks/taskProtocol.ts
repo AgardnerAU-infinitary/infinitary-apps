@@ -8,6 +8,7 @@ import {
   emptyTranscript,
 } from "@shared/crewTranscript";
 import type { FmEvent } from "@shared/events";
+import { onLanguageChange } from "@shared/i18n/current";
 import { foldForSearch } from "@shared/searchText";
 import {
   BOARD_RECENT_MS,
@@ -140,8 +141,9 @@ export function taskChangeTriggers(change: TaskChange): string[] {
  * shown row's facts too ran that work twice, and made the update after a
  * card change cost three times one after a task write on a long record
  * (INF-12309). A project's change moves the repository name on closed rows
- * as well, which the pass never reads, and an unnamed change may move
- * anything, so those keep the board update's re-read.
+ * as well, which the pass never reads, a language change moves the words of
+ * every row, and an unnamed change may move anything, so those keep the
+ * board update's re-read.
  */
 export function presentationForPass(change: TaskChange): boolean {
   const by = change.presentationBy;
@@ -149,7 +151,7 @@ export function presentationForPass(change: TaskChange): boolean {
     change.presentation === true &&
     by !== undefined &&
     by.length > 0 &&
-    by.every((source) => source !== "projects")
+    by.every((source) => source !== "projects" && source !== "language")
   );
 }
 
@@ -257,7 +259,18 @@ export class TaskProtocol {
     };
     // Read without composing a record: every task, at each start.
     for (const [id, status] of options.tasks.statuses()) this.statuses.set(id, status);
-    this.detach = options.tasks.onChange((change) => this.onChange(change));
+    const stopTasks = options.tasks.onChange((change) => this.onChange(change));
+    // The core words a row's lines as it views the row (a queued row's wait
+    // and its since date), so a language change rewords every shown row
+    // (`refresh` compares each kept view's language) and pushes the board
+    // under a new sequence, which a client's delta needs to apply.
+    const stopLanguage = options.followLanguage
+      ? onLanguageChange(() => options.tasks.invalidatePresentation("language"))
+      : () => {};
+    this.detach = () => {
+      stopTasks();
+      stopLanguage();
+    };
   }
 
   /**
@@ -300,7 +313,7 @@ export class TaskProtocol {
       if (record && (record.status === "open" || record.status === "active")) live.set(id, record);
       else live.delete(id);
     };
-    for (const id of cache.shown) keep(id, cache.records.get(id));
+    for (const id of cache.shown) keep(id, cache.index.records.get(id));
     for (const [id, record] of this.touched) keep(id, record);
     return oldestFirst([...live.values()]);
   }
@@ -463,6 +476,9 @@ export class TaskProtocol {
       : this.rebuildAll
         ? undefined
         : this.cache;
+    // An update changes the kept rows as it goes, so after one that throws
+    // the next read builds from nothing.
+    this.rebuildAll = true;
     const cache = base
       ? refresh(this.reads, base, cutoff, minimized, cards)
       : rebuild(this.reads, cutoff, minimized, cards);
@@ -471,26 +487,12 @@ export class TaskProtocol {
     this.recheckFacts = false;
     this.recheckMoves = false;
     this.touched.clear();
-    const rows: TaskRecord[] = [];
-    for (const id of cache.shown) {
-      const record = cache.records.get(id);
-      if (record) rows.push(record);
-    }
     // Canonical order (the shared rule), so a client's applied delta and
     // this snapshot are equal as arrays.
     return {
       seq: this.options.tasks.boardSeq(),
       at: now,
-      // The shown rows hold every row a count reads: live work and work
-      // done within the window.
-      projects: projectViews(
-        this.options,
-        rows,
-        now,
-        (record) =>
-          cache.views.get(record.id)?.view ??
-          viewOf(this.options, record, cache.graph, new Map(), this.liveFacts(record)),
-      ),
+      projects: projectViews(this.options, cache.counts),
       tasks: cache.tasks,
       links: cache.linkViews,
     };
@@ -531,7 +533,7 @@ export class TaskProtocol {
   private boardGoalMatches(text: string): TaskView[] {
     const needle = foldForSearch(text.trim());
     const { tasks } = this.board();
-    const records = this.cache?.records;
+    const records = this.cache?.index.records;
     return tasks.filter((row) => foldForSearch(records?.get(row.id)?.goal ?? "").includes(needle));
   }
 

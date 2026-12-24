@@ -11,17 +11,17 @@ import {
 } from "@shared/batches";
 import type { RepoView } from "@shared/repos";
 import {
-  awaitedJoins,
   declarationsOf,
   finishedWithin,
   loopNoteWords,
   nextBatchAt,
   practiceStands,
+  settled,
   standing,
   standingRebuild,
 } from "./line";
 import type { BatchPracticeSnapshot } from "./practice";
-import { trialStands } from "./repairSet";
+import { fixJoinsNext, trialStands } from "./repairSet";
 
 /** What the view reads of the app's own records for one repository. */
 export type BatchesViewSources = {
@@ -101,7 +101,7 @@ function repoView(
     );
     if (!told) return undefined;
     const stands = told.practice
-      ? practiceStands(record, told.members, lineHeads)
+      ? practiceStands(record, settled(told), lineHeads)
       : Boolean(open && told.branch === open.branch);
     return stands ? told : undefined;
   };
@@ -209,7 +209,7 @@ function repoView(
           ...(record.repairSet?.passed?.head === open.head
             ? { passedChecks: record.repairSet.passed.checks }
             : {}),
-          fixJoins: Boolean(open.hold) && awaitedJoins(record),
+          fixJoins: fixJoinsNext(record),
           checkingFix:
             trial && !trial.failed ? taskOf(trial.task, trial.members.at(-1)?.title) : null,
           fixRun: trial

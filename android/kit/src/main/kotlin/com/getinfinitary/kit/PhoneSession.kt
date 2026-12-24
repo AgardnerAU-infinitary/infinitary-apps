@@ -927,15 +927,18 @@ class PhoneSession(
         _homeTakesPushes.value = PhoneContract.phonePushFcm in changes
         homeTakesWithdrawals = PhoneContract.phonePushWithdraw in changes
         setContact(PhoneReach.Reaching)
-        // A replay brings every push the phone missed, so what it holds is current once the replay is read; only reads a
-        // cut left unanswered go again, unawaited. A change whose result was lost still waits on the full reads.
+        // A replay brings every push the phone missed, so what it holds is current once the replay is read. Two kinds of
+        // read go again, unawaited: the first mate's activity, which the phone dropped with the last connection and no
+        // push says again unless it changed, and reads a cut left unanswered. A change whose result was lost still waits
+        // on the full reads.
         val lost = ledger.intents.any { it.state is PhoneIntent.State.Unknown }
         val named = reaches > 0
         if (catchUp == "replay" && caughtUp && !lost) {
             _catchingUp.value = if (named && seq > sequence) PhoneCatchUp.Replay else null
             ready += initialReads
             markReady(PhoneContract.cards)
-            for (channel in owed.sorted()) {
+            val again = if (sceneObservations) owed + PhoneRequest.`conversationState`.raw else owed
+            for (channel in again.sorted()) {
                 if (this.socket !== socket) return
                 refresh(channel, socket)
             }
@@ -1567,9 +1570,15 @@ class PhoneSession(
         _pastCards.value = listOf(card) + _pastCards.value.filter { it.id != id }
     }
 
-    /** Reads a card's thread; its pushes keep it current while the card is open. */
+    /**
+     * Reads a card's thread; its pushes keep it current while the card is open. Each copy is the whole thread and an
+     * answer can land after the push of a line written since, so one a push replaced while it was out is dropped: it
+     * would take that line away.
+     */
     suspend fun readThread(id: String) {
+        val atAsk = syncedThreads[id]
         val value = read(PhoneCardRequest.`thread`.raw, listOf(JsonPrimitive(id)))
+        if (syncedThreads[id] !== atAsk) return
         syncedThreads = syncedThreads + (id to value)
         saw(PhoneSnapshot.Thread(id, value))
     }

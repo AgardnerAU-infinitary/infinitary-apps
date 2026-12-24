@@ -1304,6 +1304,15 @@ Without it, iOS 18 to 25 end the app at launch with dyld's "Library missing" (ou
 No phone check launches on an iOS before 26, so `scripts/phone-bundle-loads.ts` reads the built bundle instead: every required, not weak, `@rpath/` load of the app and of each extension must resolve through that binary's own runpaths to a file in the bundle, and a runpath outside it does not count.
 Every phone check's build (`scripts/phone-build.ts`, `scripts/test-phone.ts`) and the TestFlight archive (`scripts/release-phone.sh`, before export) run it and fail naming each load that reaches nothing.
 
+## The main thread's stack
+
+A phone or iPad gives the app's main thread 1,008 KB of stack, and a simulator gives it 8 MB, so a view that needs more than a phone has closes the app on every device and passes on every simulator.
+SwiftUI writes a view's whole content into its type, `some View` properties included, and Swift builds that type by recursion on the main thread as the view first draws.
+0.33.0 closed at launch this way: the card pane's face, back and foot had folded into one type about 50 levels deep, and drawing Home's first card took 1,088 KB (INF-17193).
+So each section of the pane is a view with a name of its own (`PhoneCardSections.swift`), which ends the recursion at that name; a new section of a large view gets a named `View` struct too, never one more `some View` property or a generic wrapper around it.
+`SimulatorTests.xcconfig` links the app every phone journey tests with a phone's stack (`PHONE_TEST_STACK`), so a view that outgrows it ends the app in the first journey that draws it, with Swift's type decoding at the top of the crash log and the view's own name under it.
+The journeys' Debug build needs about 80 KB more for Home's first card than the Release build people run, so they reach the limit first; `PhoneMainStackTests` holds the app under test to a phone's size.
+
 ## TestFlight releases
 
 `.github/workflows/ios-release.yml` is dispatched from merged `main` with a numeric phone `version`, such as `0.1.0`.
@@ -1342,10 +1351,14 @@ The captain's one-time Apple setup is:
    Xcode's automatic signing registers these with the team key during the archive when the key may; otherwise register the two part identifiers and turn on Push Notifications for the first in the same Identifiers page.
 
 After preflight, `ios-release.yml` calls the same-source reusable `phone.yml` once, with the resolved `source_commit`, `release: true` and no device.
+A commit's phone checks run once: when an earlier release run from `main` built the same commit and every job its check was dealt passed, the newest attempt of each, the call deals no job, its summary names that run and the upload goes ahead (`scripts/phone-release-passed.ts`).
+Passes are never added up across runs, a branch's or a hand-started phone check does not count, and a record GitHub does not answer for runs every check.
+So a release that fails at signing or upload is requested again from the same `main` commit, after `check_build` for an upload whose outcome is unknown.
+A failed phone job can be rerun in its own run, which proves the commit's checks although that run can no longer upload, and the next request skips them.
 That unsigned call runs every device's parts without affected-part filtering or edited-part repeats: its `request` job deals them into jobs of at most 20 recorded minutes, and each job takes its own phone Mac from the `release_phone` queue, side by side (INF-7079's fixes 4 and 5; "A phone check the placement service puts in a virtual Mac").
 "Which parts run on which device" says which parts each device runs.
 The call grants contents-read and actions-write permissions, because GitHub starts no job of a called workflow that asks for more than its caller grants, even one its condition skips: the `request` and Export phone pictures jobs ask for actions-read, and `replace-older-request`, which a call skips, for actions-write; no signing secrets or release environment pass to the guest.
-Every part and every dealt job runs to its end even when another fails; any failure, cancellation or skipped phone job prevents the host signing job from starting.
+Every part and every dealt job runs to its end even when another fails; any failed, cancelled or skipped phone check call prevents the host signing job from starting.
 The host signing job then uses the `testflight` kind's queue (`docs/testing.md`, "Each Mac job's kind and size"), otherwise `REAL_MAC_RUNNER`, then `MAC_RUNNER`, falling back only to `mini-mac`.
 Xcode signs the upload with the Infinitary Labs team's certificates, so that job asks for the real Mac, never a virtual one.
 It waits in its own `ios-testflight` line, apart from phone checks, and retains its 225-minute job allowance.
@@ -1472,7 +1485,7 @@ The Apple key reaches neither the evidence nor verify, which `tests/app-store.te
 
 Every mode but create-version needs fresh evidence, which `node scripts/app-store.ts evidence` gathers in the same job and the tool refuses after six hours:
 
-- **phone-check**: Apple confirmed the record's build on TestFlight, read as the desktop's phone order reads it (`testFlightBuilds` in `scripts/phone-order.ts`: the release run's availability job or a later status check passed, whatever the run's end); Beta App Review did not reject it, which the external testing job of that run or a later status check would end a log line with ("External testing" above), so a build still waiting for that review passes; and the first attempt of the `ios-release.yml` run that built it uploaded it and passed every dealt phone check job, whose logs show the sample part's pass on the iPhone and the iPad ended with 0.
+- **phone-check**: Apple confirmed the record's build on TestFlight, read as the desktop's phone order reads it (`testFlightBuilds` in `scripts/phone-order.ts`: the release run's availability job or a later status check passed, whatever the run's end); Beta App Review did not reject it, which the external testing job of that run or a later status check would end a log line with ("External testing" above), so a build still waiting for that review passes; the first attempt of the `ios-release.yml` run that built it uploaded it; and every dealt phone check job passed, in that first attempt or, where it dealt none, in the earlier run of the same commit ("TestFlight releases"), whose logs show the sample part's pass on the iPhone and the iPad ended with 0.
   GitHub keeps job logs for the project's log retention, so an older build needs a new TestFlight build.
 - **listing-pages**: every page each listing names answers.
 - **pairing-video**: the help site's iPhone and iPad page embeds the video the review notes send reviewers to, `docs-site/public/videos/join-your-computer.mp4` (`docs/docs-site.md`, "Videos").
@@ -1657,6 +1670,7 @@ XCTest timeouts are enabled in both modes: an ordinary test's default and maximu
 `PhoneWaitsTests` observes a real delayed file across a stalled reader, fails a missing file, expires a stalled clock at its wall cap, checks direct short-window observation and places the cards-share part's dismissing tap inside the card's Share sheet on the iPad (`phoneShareDismissPoint`).
 Its delayed file is written by a thread of its own, never a Swift task, and the reader's stall ends only after that write, so busy shared task threads cannot hold the write past the wall cap (INF-1396).
 Message-box, card-reply and address-sheet typing share `focusForPhoneTyping`: one tap, dismissal of iOS's first-use typing guide if shown, then observation of the field's actual keyboard focus before typing.
+The guide replaces the keys only as the keyboard finishes rising, so the helper looks for it until it shows or the keys hold still (INF-17139).
 The address journey dismisses the iPad number-pad popover on the sheet's title and observes the keyboard leaving before focusing the address; it never retries the field tap or types a priming character.
 A choice after paging waits for the restored native form reading as well as its enabled action.
 The gate starts `simulator-live.log` before XCTest starts, so a failed test that tears down the simulator domain cannot erase the earlier app, WebKit and system log.
@@ -2029,7 +2043,7 @@ The other queue mappings and the generic Mac labels remain unchanged for non-pho
 Each guest runs `scripts/test-phone.ts` directly, with as many simulators as the guest holds, two on a compute Mac VM of 10 cores and 9 GiB, where an iPhone Duo runs alone, and one on a rented VM of 5 cores (INF-4241 piece 3).
 A request runs each dealt job's passes with `--plan`, and only its first job runs the phone's Swift package tests (INF-5387's plan, piece 2).
 A request whose phone inputs are only the words fixture and generated files that reach no part runs one job of `--package-test` suites instead, with no build or simulator (`docs/testing.md`, "The phone parts a request runs").
-The unsigned TestFlight call names no device, and the `request` job deals every part on every device into jobs of at most 20 recorded minutes, each on its own guest side by side, as a request of every part is dealt (INF-7079's fix 5, replacing INF-4241 piece 8's one job of every device from one build); its first failed job stops no other.
+The unsigned TestFlight call names no device, and the `request` job deals every part on every device into jobs of at most 20 recorded minutes, each on its own guest side by side, as a request of every part is dealt, or none for a commit that already passed ("TestFlight releases") (INF-7079's fix 5, replacing INF-4241 piece 8's one job of every device from one build); its first failed job stops no other.
 The ordinary request and the unsigned TestFlight call use the same gate and failure behavior.
 Those places also take other kinds of Mac work, such as `main`'s and crew requests' desktop journeys and the merge batch's last desktop journeys group, the one batch Mac lane GitHub's Macs do not run (`docs/testing.md`, "Each Mac job's kind and size"), so a phone check and those lanes wait for the same free places (INF-3726); a phone retry after a failure therefore runs only what failed: a rerun of the failed jobs runs only the parts that did not pass, a retry at a repaired version names only the failing part and device, and the whole selection after a failed one leaves out the passes of parts the change's edits since then reach none of (`docs/testing.md`, "A retry after a failed phone request").
 `tests/phone-pool-isolation.test.ts` evaluates the workflows with configured queues and both release modes, allowing only the native phone job there and refusing secret reads.

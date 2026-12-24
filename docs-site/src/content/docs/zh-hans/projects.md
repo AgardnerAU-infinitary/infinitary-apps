@@ -1,33 +1,4 @@
 ---
-source:
-  start:
-    "ffd055e0083c7e6c"
-  "#add-a-project":
-    "169b0c82936a5163"
-  "#your-github-gitlab-or-bitbucket-sign-in":
-    "bb876d3cdfb6c2ce"
-  "#several-accounts-on-one-host":
-    "84ac770fc26786cb"
-  "#several-repositories-in-one-project":
-    "32a59e372a5d527f"
-  "#move-a-repository-to-another-project":
-    "c8f36ce7b626de8d"
-  "#tags":
-    "6943174dfe3fb49d"
-  "#working-copies":
-    "d41ec02a271c0d74"
-  "#focus-on-one-project":
-    "063e21dd28f4633a"
-  "#how-changes-reach-your-project":
-    "6049a8fd02f8feb8"
-  "#settings-from-a-projects-files":
-    "082a97436fcc7e45"
-  "#the-accounts-a-project-uses":
-    "6b0171e915a198d4"
-  "#remove-a-project":
-    "075fb61057ceb150"
-  "#next":
-    "064e29330dd32907"
 title: 项目
 description: 如何把项目添加到 Infinitary、在一个项目中放入多个仓库、为它设置标签、让窗口聚焦于一个项目、选择它的改动如何合并，以及如何移除它。
 ---
@@ -183,7 +154,7 @@ Bitbucket 项目也可以选择批量拉取请求，它的合并遵循它的主�
 - 关于其他项目的卡片会等到聚焦改变后再出现。
   不会关闭任何内容，每个项目仍会发送通知。
 - 消息框上方的几行和[完整对话](/zh-hans/the-first-mate/#the-whole-conversation)只显示这个项目的消息和卡片，以及不属于任何项目的内容。
-- 项目按钮旁边有一行短字，说明其他地方有多少个任务在等你，例如“其他地方有 2 个在等你”。
+- 项目按钮旁边有一行短字，说明其他地方有多少个任务在等你，例如“其他项目有 2 个等你处理”。
 - 你发的每条消息都会让大副知道当前聚焦的项目。
   除非你指明另一个项目，新工作会放进这个项目，大副的回答和对多个任务的操作也只涉及这个项目，并说明略过了什么。
 

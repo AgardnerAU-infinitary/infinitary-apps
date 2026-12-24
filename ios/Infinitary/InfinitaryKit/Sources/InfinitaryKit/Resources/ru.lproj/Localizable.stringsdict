@@ -1303,6 +1303,46 @@
       <string>«%1$@ %2$ld»</string>
     </dict>
   </dict>
+  <key>cardRevisionLinkChange</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@number@</string>
+    <key>number</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Изменение %1$ld</string>
+      <key>few</key>
+      <string>Изменение %1$ld</string>
+      <key>many</key>
+      <string>Изменение %1$ld</string>
+      <key>other</key>
+      <string>Изменение %1$ld</string>
+    </dict>
+  </dict>
+  <key>cardRevisionLinkNumbered</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@number@</string>
+    <key>number</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$@ %2$ld</string>
+      <key>few</key>
+      <string>%1$@ %2$ld</string>
+      <key>many</key>
+      <string>%1$@ %2$ld</string>
+      <key>other</key>
+      <string>%1$@ %2$ld</string>
+    </dict>
+  </dict>
   <key>cardRunFinished</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -1381,6 +1421,26 @@
       <string>У аккаунта %1$@ есть %2$ld сохранённых сбросов, которыми можно сейчас восполнить лимит.</string>
       <key>other</key>
       <string>У аккаунта %1$@ есть %2$ld сохранённых сброса, которыми можно сейчас восполнить лимит.</string>
+    </dict>
+  </dict>
+  <key>cardShareAllowanceUnlimited</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Используется %1$ld бесплатная ссылка, без ограничений.</string>
+      <key>few</key>
+      <string>Используются %1$ld бесплатные ссылки, без ограничений.</string>
+      <key>many</key>
+      <string>Используется %1$ld бесплатных ссылок, без ограничений.</string>
+      <key>other</key>
+      <string>Используется %1$ld бесплатной ссылки, без ограничений.</string>
     </dict>
   </dict>
   <key>cardShareDayCount</key>
@@ -1761,6 +1821,26 @@
       <string>%1$ld проектов</string>
       <key>other</key>
       <string>%1$ld проекта</string>
+    </dict>
+  </dict>
+  <key>feedBatchAnswerSendBack</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld изменение приостановленного пакета возвращено</string>
+      <key>few</key>
+      <string>%1$ld изменения приостановленного пакета возвращены</string>
+      <key>many</key>
+      <string>%1$ld изменений приостановленного пакета возвращено</string>
+      <key>other</key>
+      <string>%1$ld изменения приостановленного пакета возвращены</string>
     </dict>
   </dict>
   <key>feedBatchFormedMany</key>
@@ -3221,6 +3301,26 @@
       <string>%1$ld в работе</string>
       <key>other</key>
       <string>%1$ld в работе</string>
+    </dict>
+  </dict>
+  <key>projectFilesFaultLongKey</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@limit@</string>
+    <key>limit</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Имя %2$@ длиннее %1$ld символа; более короткое имя подойдёт.</string>
+      <key>few</key>
+      <string>Имя %2$@ длиннее %1$ld символов; более короткое имя подойдёт.</string>
+      <key>many</key>
+      <string>Имя %2$@ длиннее %1$ld символов; более короткое имя подойдёт.</string>
+      <key>other</key>
+      <string>Имя %2$@ длиннее %1$ld символа; более короткое имя подойдёт.</string>
     </dict>
   </dict>
   <key>projectSummaryIdle</key>
@@ -5883,6 +5983,26 @@
       <string>Ещё %1$ld проекта</string>
     </dict>
   </dict>
+  <key>shellProjectWaitingElsewhere</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld ждёт в других проектах</string>
+      <key>few</key>
+      <string>%1$ld ждут в других проектах</string>
+      <key>many</key>
+      <string>%1$ld ждут в других проектах</string>
+      <key>other</key>
+      <string>%1$ld ждут в других проектах</string>
+    </dict>
+  </dict>
   <key>taskChecksAllowedToFailCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -6294,13 +6414,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>готово: %1$ld</string>
+      <string>%1$ld готово</string>
       <key>few</key>
-      <string>готово: %1$ld</string>
+      <string>%1$ld готово</string>
       <key>many</key>
-      <string>готово: %1$ld</string>
+      <string>%1$ld готово</string>
       <key>other</key>
-      <string>готово: %1$ld</string>
+      <string>%1$ld готово</string>
     </dict>
   </dict>
   <key>uiTaskFactsFoldedMore</key>

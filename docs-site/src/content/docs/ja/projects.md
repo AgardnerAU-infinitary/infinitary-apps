@@ -1,33 +1,4 @@
 ---
-source:
-  start:
-    "ffd055e0083c7e6c"
-  "#add-a-project":
-    "169b0c82936a5163"
-  "#your-github-gitlab-or-bitbucket-sign-in":
-    "bb876d3cdfb6c2ce"
-  "#several-accounts-on-one-host":
-    "84ac770fc26786cb"
-  "#several-repositories-in-one-project":
-    "32a59e372a5d527f"
-  "#move-a-repository-to-another-project":
-    "c8f36ce7b626de8d"
-  "#tags":
-    "6943174dfe3fb49d"
-  "#working-copies":
-    "d41ec02a271c0d74"
-  "#focus-on-one-project":
-    "063e21dd28f4633a"
-  "#how-changes-reach-your-project":
-    "6049a8fd02f8feb8"
-  "#settings-from-a-projects-files":
-    "082a97436fcc7e45"
-  "#the-accounts-a-project-uses":
-    "6b0171e915a198d4"
-  "#remove-a-project":
-    "075fb61057ceb150"
-  "#next":
-    "064e29330dd32907"
 title: プロジェクト
 description: Infinitary にプロジェクトを追加する方法、1 つのプロジェクトに複数のリポジトリを入れる方法、プロジェクトにタグを設定する方法、ウインドウを 1 つのプロジェクトに絞り込む方法、変更のマージ方法を選ぶ方法、プロジェクトを削除する方法を説明します。
 ---
@@ -183,7 +154,7 @@ GitHub Enterprise Server では、このアドレスがアカウントに結び�
 - ほかのプロジェクトに関するカードは、絞り込みが変わるまで待機します。
   何も閉じられず、どのプロジェクトからも引き続き通知が届きます。
 - メッセージ欄の上の行と[会話の全体](/ja/the-first-mate/#the-whole-conversation)には、そのプロジェクトのメッセージとカード、どのプロジェクトにも関係しないものだけが表示されます。
-- ボタンの横には、ほかのプロジェクトであなたを待っているタスクの数が「ほかで 2 件待機中」のように短く表示されます。
+- ボタンの横には、ほかのプロジェクトであなたを待っているタスクの数が「ほかに2件があなた待ち」のように短く表示されます。
 - 一等航海士は、送るメッセージごとに絞り込み中のプロジェクトを知ります。
   別のプロジェクトを指定しない限り、新しい作業はそのプロジェクトに入り、答えや多くのタスクへの操作もそのプロジェクトだけを対象にして、対象外にしたものを伝えます。
 

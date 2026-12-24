@@ -694,6 +694,7 @@
     <string name="batchesPanelWhoStalled">没有任何进展在推动这批改动：%1$s 已停下，也没有检查在运行。</string>
     <string name="batchesPanelWhoUnconfirmed">项目托管处没有确认合并。没有再次发送任何内容：重试会发送一次新的合并。</string>
     <string name="batchesReadWords">你已批准改动的批量拉取请求</string>
+    <string name="batchesRetryApprovalEnded">%3$s 没有重新合成，所以未推送任何内容：这批改动暂缓在 %1$s 时，%2$s 的批准已结束。请在该版本上重新批准 %2$s，或把批准已结束的改动退回；之后批准的版本会排队等待下一批。</string>
     <string name="bedrockAddressInvalid">这个地址无法使用：请写出完整地址，以 https:// 开头，不要包含登录信息、查询或 #。</string>
     <string name="bedrockAddressMoved">%1$s 现在指向的地方与你批准时不同。请重新登录 Amazon Bedrock 来批准它。</string>
     <string name="bedrockAddressNotFound">找不到 %1$s。</string>
@@ -1272,8 +1273,20 @@
     <string name="cardRevisionLinePreview">预览</string>
     <string name="cardRevisionLineQuestion">问题</string>
     <string name="cardRevisionLineQuiet">修改了%1$s；问题和选项没有变化</string>
+    <string name="cardRevisionLineSaved">已修改：%1$s</string>
     <string name="cardRevisionLineText">正文</string>
     <string name="cardRevisionLineTitle">标题</string>
+    <string name="cardRevisionLinkBlankHeading">改动</string>
+    <string name="cardRevisionLinkButtons">按钮</string>
+    <plurals name="cardRevisionLinkChange">
+        <item quantity="other">改动 %1$s</item>
+    </plurals>
+    <plurals name="cardRevisionLinkNumbered">
+        <item quantity="other">%1$s %2$s</item>
+    </plurals>
+    <string name="cardRevisionLinkPreview">预览已更新</string>
+    <string name="cardRevisionLinkTitle">标题</string>
+    <string name="cardRevisionLinkWhole">整张卡片</string>
     <string name="cardRevisionLinksUnavailable">改动链接不可用</string>
     <string name="cardRevisionMore">还有 %1$s 个</string>
     <string name="cardRevisionShowFewer">收起</string>
@@ -1305,6 +1318,9 @@
     </plurals>
     <string name="cardSavedResetsOpenPage">在 %1$s 打开用量页面</string>
     <string name="cardShareAllowance">已使用 %1$s 个免费链接，共 %2$s 个。</string>
+    <plurals name="cardShareAllowanceUnlimited">
+        <item quantity="other">已使用 %1$s 个免费链接，数量不限。</item>
+    </plurals>
     <string name="cardShareChanged">你分享之后卡片有了变化，点按“更新链接”会发送这个版本。</string>
     <string name="cardShareClose">关闭</string>
     <string name="cardShareClosed">链接分享暂时关闭</string>
@@ -1841,6 +1857,9 @@
     <string name="crewmateApp">来自应用</string>
     <string name="crewmateBrief">任务说明</string>
     <string name="crewmateCard">卡片</string>
+    <string name="crewmateCarryOnNoLevel">%1$s 的记录里没有可以继续的级别，所以它留在原来运行的地方。</string>
+    <string name="crewmateCarryOnWaitsReset">现在没有 %1$s 级别的模型能接手 %2$s，所以它留在原来运行的地方，直到额度在 %3$s 重置。</string>
+    <string name="crewmateCarryOnWaitsResetUnknown">现在没有 %1$s 级别的模型能接手 %2$s，所以它留在原来运行的地方。额度何时重置还不知道。</string>
     <string name="crewmateChange">拉取请求</string>
     <string name="crewmateClaudeRanOutMoved">%2$s 的额度已用完，这项任务已自动移到 Claude 账户 %1$s；它保留原来的对话</string>
     <string name="crewmateClaudeRunOutMoveFailed">这项任务无法从额度已用完的 %2$s 移走：%1$s</string>
@@ -2377,9 +2396,18 @@
     <string name="feedAnswered">已回答</string>
     <string name="feedAnsweredWith">已回答：%1$s</string>
     <string name="feedAsksFirst">先询问</string>
+    <plurals name="feedBatchAnswerSendBack">
+        <item quantity="other">从暂缓的这批改动中退回了 %1$s 个改动</item>
+    </plurals>
+    <string name="feedBatchAnswerTryAgain">要求重试暂缓的这批改动</string>
     <string name="feedBatchBlocked">%3$s：%1$s 已通过检查，但 %2$s 因必需的审查或主分支的其他规则暂缓了它。等这条规则放行后，它就会合并。</string>
     <string name="feedBatchBlockedHost">%2$s：%1$s 已通过检查，但项目的托管平台因必需的审查或主分支的其他规则暂缓了它。等这条规则放行后，它就会合并。</string>
     <string name="feedBatchChecksNotCancelled">%3$s：%2$s 已停止，但在项目所在之处仍在运行的检查未能取消，它们会运行到结束：%1$s</string>
+    <string name="feedBatchControlPause">暂停了 %1$s 新的一批</string>
+    <string name="feedBatchControlResume">恢复了 %1$s 新的一批</string>
+    <string name="feedBatchControlStartNow">立即开始了 %1$s 的下一批</string>
+    <string name="feedBatchControlStop">停止了 %2$s 的第 #%1$s 批；它的改动回到等待中，已暂停</string>
+    <string name="feedBatchControlStopOpen">停止了 %1$s 开着的这批改动；它的改动回到等待中，已暂停</string>
     <string name="feedBatchCreditMissing">%2$s：“%3$s”已合并，但它的提交不再署名 %1$s。</string>
     <string name="feedBatchFixClosed">%2$s：它等待的修复在修正获批前就关闭了，所以 %1$s 仍暂缓。另一个修复的修正，或“重试”，会解除暂缓。</string>
     <plurals name="feedBatchFormedMany">
@@ -2491,6 +2519,10 @@
     <string name="feedHandedToFirstmate">已交给大副，由大副用自己的工具完成</string>
     <string name="feedLineKeptByDirection">按你的指引，留在这里繁重运行的排队中：%1$s</string>
     <string name="feedLineKeptOnCard">留在这里繁重运行的排队中：你选择了保留，所以不再提议移走</string>
+    <string name="feedLoadLineStoppedDiskFull">%1$s 上的繁重运行已停止：磁盘已满。有空间后会重新开始。</string>
+    <string name="feedLoadLineStoppedNotWritable">%1$s 上的繁重运行已停止：Infinitary 无法写入其数据文件夹。可以写入后会重新开始。</string>
+    <string name="feedLoadLineStoppedOther">%1$s 上的繁重运行已停止：排队无法保存。保存成功后会重新开始。</string>
+    <string name="feedLoadLineStoppedUnreadable">%1$s 上的繁重运行已停止：无法读取已保存的繁重运行排队。</string>
     <string name="feedMerged">已合并</string>
     <string name="feedMergesOnItsOwn">自动合并</string>
     <string name="feedModelCreditsRanOut">这个模型需要额外用量，而它已用完 - 额外用量重新有余量或套餐重置后会继续</string>
@@ -4838,6 +4870,9 @@
     <string name="projectFilesFaultEmptyPrompt">%1$s 是空的。</string>
     <string name="projectFilesFaultGrant">%2$s 写了 %1$s，只有应用才能授予它。</string>
     <string name="projectFilesFaultInvalid">%2$s 在 %1$s 处的值无效。</string>
+    <plurals name="projectFilesFaultLongKey">
+        <item quantity="other">%2$s 的名称超过 %1$s 个字符；更短的名称即可。</item>
+    </plurals>
     <string name="projectFilesFaultNotJson">%1$s 不是有效的 JSON。</string>
     <string name="projectFilesFaultNotText">%1$s 不是文本文件。</string>
     <string name="projectFilesFaultPassed">%1$s 写了一个已经过去的时间。</string>
@@ -5420,9 +5455,9 @@
     <string name="recordNoteMergeBatchFormedWithout">新的一批已在不含此改动的情况下组成。%1$s。在那个任务的改动重新排队或那个任务关闭之前，没有哪一批会带上此改动。</string>
     <string name="recordNoteMergeBatchLeftOut">此改动被排除在它所在的那批之外，因为 %1$s。请把分支更新到最新并给出新版本；其他改动已继续。</string>
     <string name="recordNoteMergeBatchLeftOutAhead">此改动被排除在它所在的那批之外，因为 %1$s。目前还无法处理，因为目标分支还没有那个改动：等那批合并或那个改动离开它后，此改动的合并就会继续。</string>
-    <string name="recordNoteMergeBatchRebuild">此改动与开着的那批冲突：%2$s。已告诉它的船员现在在那批的版本 %1$s 上重建它，这样它会紧排在那批的改动之后。</string>
+    <string name="recordNoteMergeBatchRebuild">此改动与开着的那批冲突：%2$s。已告诉它的船员现在在那批的版本 %1$s 上重建它，这样它会排在那批的改动和已在等待的改动之后。</string>
     <string name="recordNoteMergeBatchRebuildMain">此改动在排队等下一批，但 %2$s。已告诉它的船员现在把它更新到目标分支的 %1$s。</string>
-    <string name="recordNoteMergeBatchRebuildWaiting">此改动与排在它前面等下一批的改动冲突：%2$s。已告诉它的船员现在在下一批的预演版本 %1$s 上重建它，这样它会紧排在它们之后。</string>
+    <string name="recordNoteMergeBatchRebuildWaiting">此改动在排队等下一批，但 %2$s。已告诉它的船员现在在下一批的预演版本 %1$s 上重建它，这样它会排在届时等待的所有改动之后。</string>
     <plurals name="recordNoteMergeBatchSentBack">
         <item quantity="other">已从暂缓的这批改动中退回 %1$s 个改动：%2$s</item>
     </plurals>
@@ -9117,6 +9152,10 @@
     <string name="settleFollowupDeferred">合并后，等待你按下开始</string>
     <string name="settleFollowupDeferredSentence">等待这次合并，然后等待你按下开始。它不会拖住这次合并。</string>
     <string name="settleFollowupFilingVerdict">大副的判断：%1$s</string>
+    <string name="settleHoldCommitAfterCard">它的合并卡片之后又来了一个更新的提交——它的船员需要重新出示卡片</string>
+    <string name="settleHoldCrewmateWaiting">它的船员在等你——回复它，或者自己合并</string>
+    <string name="settleHoldOpenQuestion">关于它的一个问题在等你回答——回答它，或者自己合并</string>
+    <string name="settleHoldStoryNotReady">它的改动说明还没对上要合并的版本——它的船员需要更新</string>
     <string name="settleIntoBranch">合入 %1$s</string>
     <string name="settleLinesGenerated">生成文件 %1$s</string>
     <string name="settleLinesGeneratedRest">生成文件中 %1$s</string>
@@ -9355,6 +9394,9 @@
     <string name="shellProjectMoreMenu">更多项目</string>
     <string name="shellProjectPillWords">%2$s · %3$s 个等你处理 · %4$s 个进行中 · %1$s 个空闲</string>
     <string name="shellProjectShowAll">显示所有项目</string>
+    <plurals name="shellProjectWaitingElsewhere">
+        <item quantity="other">其他项目有 %1$s 个等你处理</item>
+    </plurals>
     <string name="shellPromptCheckConnection">请先检查你的连接</string>
     <string name="shellPromptConnectFirst">请先连接一个订阅</string>
     <string name="shellPromptFirstTask">给你的大副一个任务</string>
@@ -9820,7 +9862,7 @@
     <string name="uiTaskFactsChecks">检查</string>
     <string name="uiTaskFactsDifficulty">难度</string>
     <plurals name="uiTaskFactsFoldedDone">
-        <item quantity="other">已完成 %1$s 项</item>
+        <item quantity="other">完成 %1$s 项</item>
     </plurals>
     <plurals name="uiTaskFactsFoldedMore">
         <item quantity="other">还有 %1$s 项</item>

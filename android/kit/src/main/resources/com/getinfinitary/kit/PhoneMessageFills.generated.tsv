@@ -628,6 +628,7 @@ batchesPanelWhoSentBack	key
 batchesPanelWhoStalled	key	
 batchesPanelWhoUnconfirmed		
 batchesReadWords		
+batchesRetryApprovalEnded	head,keys,label	
 bedrockAddressInvalid		
 bedrockAddressMoved	host	
 bedrockAddressNotFound	host	
@@ -1138,8 +1139,16 @@ cardRevisionLineNamedNumbered	name,number	number
 cardRevisionLinePreview		
 cardRevisionLineQuestion		
 cardRevisionLineQuiet	parts	
+cardRevisionLineSaved	title	
 cardRevisionLineText		
 cardRevisionLineTitle		
+cardRevisionLinkBlankHeading		
+cardRevisionLinkButtons		
+cardRevisionLinkChange	number	number
+cardRevisionLinkNumbered	name,number	number
+cardRevisionLinkPreview		
+cardRevisionLinkTitle		
+cardRevisionLinkWhole		
 cardRevisionLinksUnavailable		
 cardRevisionMore	count	
 cardRevisionShowFewer		
@@ -1163,6 +1172,7 @@ cardSavedResetCrewWaitsThere	where
 cardSavedResetsNow	account,count	count
 cardSavedResetsOpenPage	site	
 cardShareAllowance	inUse,links	
+cardShareAllowanceUnlimited	count	count
 cardShareChanged		
 cardShareClose		
 cardShareClosed		
@@ -1681,6 +1691,9 @@ crewmateAccountSwitchedNewConversation	account
 crewmateApp		
 crewmateBrief		
 crewmateCard		
+crewmateCarryOnNoLevel	task	
+crewmateCarryOnWaitsReset	level,task,time	
+crewmateCarryOnWaitsResetUnknown	level,task	
 crewmateChange		
 crewmateClaudeRanOutMoved	account,from	
 crewmateClaudeRunOutMoveFailed	detail,from	
@@ -2197,9 +2210,16 @@ feedAmbientMusicOnThere	computer,style,volume,who
 feedAnswered		
 feedAnsweredWith	answer	
 feedAsksFirst		
+feedBatchAnswerSendBack	count	count
+feedBatchAnswerTryAgain		
 feedBatchBlocked	label,place,project	
 feedBatchBlockedHost	label,project	
 feedBatchChecksNotCancelled	detail,label,project	
+feedBatchControlPause	project	
+feedBatchControlResume	project	
+feedBatchControlStartNow	project	
+feedBatchControlStop	number,project	
+feedBatchControlStopOpen	project	
 feedBatchCreditMissing	people,project,title	
 feedBatchFixClosed	label,project	
 feedBatchFormedMany	count,label,project	count
@@ -2305,6 +2325,10 @@ feedGuidanceKeepsPlace	task
 feedHandedToFirstmate		
 feedLineKeptByDirection	direction	
 feedLineKeptOnCard		
+feedLoadLineStoppedDiskFull	computer	
+feedLoadLineStoppedNotWritable	computer	
+feedLoadLineStoppedOther	computer	
+feedLoadLineStoppedUnreadable	computer	
 feedMerged		
 feedMergesOnItsOwn		
 feedModelCreditsRanOut		
@@ -4512,6 +4536,7 @@ projectFilesFaultBadKey	path
 projectFilesFaultEmptyPrompt	path	
 projectFilesFaultGrant	key,path	
 projectFilesFaultInvalid	field,path	
+projectFilesFaultLongKey	limit,path	limit
 projectFilesFaultNotJson	path	
 projectFilesFaultNotText	path	
 projectFilesFaultPassed	path	
@@ -8537,6 +8562,10 @@ settleDiscardingAfterTurn
 settleFollowupDeferred		
 settleFollowupDeferredSentence		
 settleFollowupFilingVerdict	verdict	
+settleHoldCommitAfterCard		
+settleHoldCrewmateWaiting		
+settleHoldOpenQuestion		
+settleHoldStoryNotReady		
 settleIntoBranch	branch	
 settleLinesGenerated	lines	
 settleLinesGeneratedRest	lines	
@@ -8763,6 +8792,7 @@ shellProjectMoreCount	count	count
 shellProjectMoreMenu		
 shellProjectPillWords	idle,name,waiting,working	
 shellProjectShowAll		
+shellProjectWaitingElsewhere	count	count
 shellPromptCheckConnection		
 shellPromptConnectFirst		
 shellPromptFirstTask		

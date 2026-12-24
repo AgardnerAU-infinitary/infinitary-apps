@@ -6,6 +6,7 @@ import type { FolderRefreshRefusal } from "@shared/folderRefresh";
 import { fixedHoldWords, overridePasses, softHoldWords } from "@shared/holds";
 import { englishOf, said } from "@shared/i18n/said";
 import type { MergeReview } from "@shared/mergeReview";
+import { MERGE_HOLD_REFUSAL } from "@shared/plainProblem";
 import { hostedPresentation } from "@shared/presentationDestination";
 import { opensPullRequest } from "@shared/repos";
 import { seatTool, seatWords } from "../axi/appToolWords";
@@ -184,9 +185,9 @@ export class SettleService {
         // only another commit stops the click.
         const ready = readyPresentation(record.delivery?.presentation);
         if (!ready || !initialStory || ready.head !== at)
-          return `the newest story is not ready at this version. ${seatWords(softHoldWords("story", "firstmate"))}`;
+          return `${MERGE_HOLD_REFUSAL.storyNotReady} ${seatWords(softHoldWords("story", "firstmate"))}`;
         if (ready.head !== initialStory.head)
-          return `another commit came after the merge card. ${seatWords(softHoldWords("story", "firstmate"))}`;
+          return `${MERGE_HOLD_REFUSAL.commitAfterCard} ${seatWords(softHoldWords("story", "firstmate"))}`;
       }
       if (!clickedByCaptain(record, actor)) {
         const decisions = this.decisionsHold(record, taskId, at);
@@ -235,9 +236,9 @@ export class SettleService {
     if (decisionsPassed) return undefined;
     const question = decisions.find((card) => !passed.has(card.id));
     const reason = question
-      ? `the open question "${question.title}" needs an answer`
+      ? MERGE_HOLD_REFUSAL.openQuestion(question.title)
       : wait
-        ? `the crewmate is waiting on the captain: ${wait.reason}`
+        ? MERGE_HOLD_REFUSAL.captainWait(wait.reason)
         : gateHoldWords(record, passed, reading);
     return reason ? `${reason}. ${seatWords(softHoldWords("decisions", "firstmate"))}` : undefined;
   }
@@ -371,8 +372,6 @@ export class SettleService {
           ...receipt,
         },
       });
-      // Landing releases any queued row waiting on this task (R1).
-      void this.host.sweepGates(this.host.now());
       return { ok: true, text: `Merged "${record.title}" into ${into}.` };
     } catch (caught) {
       if (caught instanceof LocalMergeConflict && this.host.localRepair) {
@@ -467,6 +466,7 @@ export class SettleService {
     // Something else on the task is still open (INF-2525): the merge went
     // through and the task stays, for its crewmate to judge what is next.
     const merged = record.delivery?.prNumber;
+    if (after !== "continue") await this.closing.readAhead(taskId);
     const stillOpen = await this.stillOpen(record, merged, after);
     if (stillOpen) {
       const head = result.receipt?.head ?? record.delivery?.headSha;
@@ -540,6 +540,7 @@ export class SettleService {
     if (!pull || this.locks.holder(taskId)) return false;
     const lease = this.locks.claim(taskId, "merge-pr");
     try {
+      await this.closing.readAhead(taskId);
       const current = this.host.tasks.get(taskId);
       // A close or a different project/change took over while the read was out.
       if (
@@ -620,14 +621,17 @@ export class SettleService {
    * home, so it holds for every computer.
    */
   async reconcileLocalLand(taskId: string): Promise<boolean> {
-    const record = this.host.tasks.get(taskId);
+    // Every task with a crewmate's card open is asked this each minute. The
+    // cards are held in memory, so one that closes nothing ends the look
+    // before the task's record and delivery are read.
     const open = this.host.cards.openMergeAction(taskId, { review: undefined });
+    if (open?.after !== "close") return false;
+    const record = this.host.tasks.get(taskId);
     if (
       !record?.repoDir ||
       !record.branch ||
       TaskService.isClosed(record) ||
       opensPullRequest(this.host.taskDelivery(taskId)) ||
-      open?.after !== "close" ||
       typeof this.host.workspace.landedHead !== "function" ||
       this.locks.holder(taskId)
     )
@@ -642,6 +646,7 @@ export class SettleService {
     if (!head || head !== offered?.headSha || this.locks.holder(taskId)) return false;
     const lease = this.locks.claim(taskId, "land");
     try {
+      await this.closing.readAhead(taskId);
       const current = this.host.tasks.get(taskId);
       if (
         !current ||
@@ -664,7 +669,6 @@ export class SettleService {
         },
         { recordBeforeStop: true },
       );
-      void this.host.sweepGates(this.host.now());
       return true;
     } finally {
       lease.release();
@@ -889,8 +893,9 @@ export class SettleService {
       refreshText = refresh.refreshed
         ? " The managed checkout is up to date."
         : ` ${this.folderNotUpdated(record, actor, refresh, result.receipt?.sha)}`;
+      // The close swept before the folder was up to date, which a start checks.
+      void this.host.sweepGates(this.host.now());
     }
-    void this.host.sweepGates(this.host.now());
     return {
       ok: true,
       text: `${result.text}${refreshText}`,
@@ -955,6 +960,7 @@ export class SettleService {
     after: "close" | "continue",
     actor: MergeActor,
   ): Promise<SettleOutcome & { continued?: boolean }> {
+    if (after === "close") await this.closing.readAhead(taskId);
     const record = this.host.tasks.get(taskId);
     const stillOpen =
       after === "close" && record

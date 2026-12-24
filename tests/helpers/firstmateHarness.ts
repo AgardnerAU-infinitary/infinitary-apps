@@ -307,6 +307,7 @@ export function setup(
     /** The agents' query over the record's views (`sql`); absent, the first mate holds none. */
     agentSql?: ConstructorParameters<typeof FirstmateAgent>[0]["agentSql"];
     selfSourceStamp?: ConstructorParameters<typeof FirstmateAgent>[0]["selfSourceStamp"];
+    mainThreadTurn?: ConstructorParameters<typeof FirstmateAgent>[0]["mainThreadTurn"];
     checkCi?: ConstructorParameters<typeof CrewSupervisor>[0]["checkCi"];
     mergeDecision?: ConstructorParameters<typeof CrewSupervisor>[0]["mergeDecision"];
     completionPresentation?: ConstructorParameters<
@@ -320,6 +321,8 @@ export function setup(
     onCaptainTurnAccepted?: () => void;
     /** A live call's hook for the first mate's words said before its turn ends (`Calls.say`). */
     sayOnCall?: ConstructorParameters<typeof FirstmateAgent>[0]["sayOnCall"];
+    /** The turn the answer check waits for, as the app wires it; absent, it runs from its wait's own timer. */
+    ownTurn?: ConstructorParameters<typeof FirstmateAgent>[0]["ownTurn"];
     onTurnSettled?: ConstructorParameters<typeof FirstmateAgent>[0]["onTurnSettled"];
     availableModels?: () => { provider: string; id: string }[];
     quotaModels?: () => ModelsCatalogView | undefined;
@@ -520,9 +523,11 @@ export function setup(
         : {}),
       ...(options.agentSql ? { agentSql: options.agentSql } : {}),
       ...(options.selfSourceStamp ? { selfSourceStamp: options.selfSourceStamp } : {}),
+      ...(options.mainThreadTurn ? { mainThreadTurn: options.mainThreadTurn } : {}),
       recordUsage: (input) => usages.push(input),
       ...(options.noteCutOff ? { noteCutOff: options.noteCutOff } : {}),
       ...(options.sayOnCall ? { sayOnCall: options.sayOnCall } : {}),
+      ...(options.ownTurn ? { ownTurn: options.ownTurn } : {}),
       coalesceMs: options.coalesceMs ?? 0,
       ...(options.now ? { now: options.now } : {}),
       ...(options.flagship ? { flagship: options.flagship(settings) } : {}),

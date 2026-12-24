@@ -725,6 +725,7 @@
     <string name="batchesPanelWhoStalled">Nothing is moving this batch: %1$s stopped and no checks are running.</string>
     <string name="batchesPanelWhoUnconfirmed">Where your project lives, the merge was not confirmed. Nothing was sent again: Try again sends a new merge.</string>
     <string name="batchesReadWords">your batches of approved changes</string>
+    <string name="batchesRetryApprovalEnded">%3$s was not combined again and nothing was pushed, because the approval of %2$s ended while the batch was held at %1$s. Approve %2$s again at that version, or send back the change whose approval ended; a version approved later waits in line for the next batch.</string>
     <string name="bedrockAddressInvalid">That address cannot be used: write it whole, starting with https://, with no sign-in, query or # in it.</string>
     <string name="bedrockAddressMoved">%1$s now points somewhere other than when you approved it. Sign in to Amazon Bedrock again to approve it.</string>
     <string name="bedrockAddressNotFound">%1$s could not be found.</string>
@@ -1337,8 +1338,22 @@
     <string name="cardRevisionLinePreview">the preview</string>
     <string name="cardRevisionLineQuestion">the question</string>
     <string name="cardRevisionLineQuiet">Changed %1$s; the question and its choices are unchanged</string>
+    <string name="cardRevisionLineSaved">revised: %1$s</string>
     <string name="cardRevisionLineText">the text</string>
     <string name="cardRevisionLineTitle">the title</string>
+    <string name="cardRevisionLinkBlankHeading">Change</string>
+    <string name="cardRevisionLinkButtons">Buttons</string>
+    <plurals name="cardRevisionLinkChange">
+        <item quantity="one">Change %1$s</item>
+        <item quantity="other">Change %1$s</item>
+    </plurals>
+    <plurals name="cardRevisionLinkNumbered">
+        <item quantity="one">%1$s %2$s</item>
+        <item quantity="other">%1$s %2$s</item>
+    </plurals>
+    <string name="cardRevisionLinkPreview">Preview updated</string>
+    <string name="cardRevisionLinkTitle">Title</string>
+    <string name="cardRevisionLinkWhole">Whole card</string>
     <string name="cardRevisionLinksUnavailable">Change links unavailable</string>
     <string name="cardRevisionMore">%1$s more</string>
     <string name="cardRevisionShowFewer">Show fewer</string>
@@ -1374,6 +1389,10 @@
     </plurals>
     <string name="cardSavedResetsOpenPage">Open the usage page on %1$s</string>
     <string name="cardShareAllowance">%1$s of %2$s free links in use.</string>
+    <plurals name="cardShareAllowanceUnlimited">
+        <item quantity="one">%1$s free link in use, without a limit.</item>
+        <item quantity="other">%1$s free links in use, without a limit.</item>
+    </plurals>
     <string name="cardShareChanged">The card changed since you shared it, and Update link sends this version.</string>
     <string name="cardShareClose">Close</string>
     <string name="cardShareClosed">Sharing links is closed for now</string>
@@ -1919,6 +1938,9 @@
     <string name="crewmateApp">From the app</string>
     <string name="crewmateBrief">The brief</string>
     <string name="crewmateCard">Card</string>
+    <string name="crewmateCarryOnNoLevel">%1$s has no level on its record to carry on at, so it stays where it runs.</string>
+    <string name="crewmateCarryOnWaitsReset">No %1$s model can take %2$s now, so it stays where it runs until its allowance resets at %3$s.</string>
+    <string name="crewmateCarryOnWaitsResetUnknown">No %1$s model can take %2$s now, so it stays where it runs. When its allowance resets is not known.</string>
     <string name="crewmateChange">Pull request</string>
     <string name="crewmateClaudeRanOutMoved">%2$s ran out of allowance, so this task moved by itself to the Claude account %1$s; it keeps its conversation</string>
     <string name="crewmateClaudeRunOutMoveFailed">This task could not move off %2$s, which ran out of allowance: %1$s</string>
@@ -2465,9 +2487,19 @@
     <string name="feedAnswered">Answered</string>
     <string name="feedAnsweredWith">Answered: %1$s</string>
     <string name="feedAsksFirst">asks first</string>
+    <plurals name="feedBatchAnswerSendBack">
+        <item quantity="one">sent %1$s of the held batch\'s changes back</item>
+        <item quantity="other">sent %1$s of the held batch\'s changes back</item>
+    </plurals>
+    <string name="feedBatchAnswerTryAgain">asked for the held batch to be tried again</string>
     <string name="feedBatchBlocked">%3$s: %1$s passed its checks, and %2$s holds it for a required review or another rule on the main branch. It merges once that rule lets it through.</string>
     <string name="feedBatchBlockedHost">%2$s: %1$s passed its checks, and the project\'s host holds it for a required review or another rule on the main branch. It merges once that rule lets it through.</string>
     <string name="feedBatchChecksNotCancelled">%3$s: %2$s stopped, but the checks still running for it were not cancelled where the project lives, so they run until they finish: %1$s</string>
+    <string name="feedBatchControlPause">paused new batches of %1$s</string>
+    <string name="feedBatchControlResume">resumed new batches of %1$s</string>
+    <string name="feedBatchControlStartNow">started the next batch of %1$s now</string>
+    <string name="feedBatchControlStop">stopped batch #%1$s of %2$s; its changes wait in line, paused</string>
+    <string name="feedBatchControlStopOpen">stopped the open batch of %1$s; its changes wait in line, paused</string>
     <string name="feedBatchCreditMissing">%2$s: \"%3$s\" merged, and its commit no longer credits %1$s.</string>
     <string name="feedBatchFixClosed">%2$s: %1$s stays held because the repair it waited for closed before its fix was approved. Another repair\'s fix, or Try again, ends the hold.</string>
     <plurals name="feedBatchFormedMany">
@@ -2582,6 +2614,10 @@
     <string name="feedHandedToFirstmate">Handed to your first mate, which does it with its own tools</string>
     <string name="feedLineKeptByDirection">Stays in the heavy-run line here, as your direction says: %1$s</string>
     <string name="feedLineKeptOnCard">Stays in the heavy-run line here: you kept it, so moving it is not offered again</string>
+    <string name="feedLoadLineStoppedDiskFull">Heavy runs stopped on %1$s: its disk is full. They start again once there is space.</string>
+    <string name="feedLoadLineStoppedNotWritable">Heavy runs stopped on %1$s: Infinitary cannot write its data folder. They start again once it can.</string>
+    <string name="feedLoadLineStoppedOther">Heavy runs stopped on %1$s: their line could not be saved. They start again once it saves.</string>
+    <string name="feedLoadLineStoppedUnreadable">Heavy runs stopped on %1$s: the saved heavy-run line cannot be read.</string>
     <string name="feedMerged">Merged</string>
     <string name="feedMergesOnItsOwn">merges on its own</string>
     <string name="feedModelCreditsRanOut">this model needs extra usage, and it is used up - it goes on once extra usage has room again or the plan resets</string>
@@ -4999,6 +5035,10 @@
     <string name="projectFilesFaultEmptyPrompt">%1$s is empty.</string>
     <string name="projectFilesFaultGrant">%2$s names %1$s, which only the app grants.</string>
     <string name="projectFilesFaultInvalid">%2$s has an invalid value at %1$s.</string>
+    <plurals name="projectFilesFaultLongKey">
+        <item quantity="one">%2$s has a name longer than %1$s character; a shorter name works.</item>
+        <item quantity="other">%2$s has a name longer than %1$s characters; a shorter name works.</item>
+    </plurals>
     <string name="projectFilesFaultNotJson">%1$s is not valid JSON.</string>
     <string name="projectFilesFaultNotText">%1$s is not a text file.</string>
     <string name="projectFilesFaultPassed">%1$s names a moment that has passed.</string>
@@ -5612,9 +5652,9 @@
     <string name="recordNoteMergeBatchFormedWithout">A new batch formed without this change. %1$s. No batch carries this change until that task\'s change is back in line or that task closes.</string>
     <string name="recordNoteMergeBatchLeftOut">This change was left out of its batch because %1$s. Bring the branch up to date and show a new version; the other changes went on.</string>
     <string name="recordNoteMergeBatchLeftOutAhead">This change was left out of its batch because %1$s. Nothing can be done yet, since the branch work goes into does not hold that change: its merge goes on once that batch merges or that change leaves it.</string>
-    <string name="recordNoteMergeBatchRebuild">This change clashes with the open batch: %2$s. Its crewmate was told to rebuild it on the batch\'s version %1$s now, so it goes in line right behind that batch\'s changes.</string>
+    <string name="recordNoteMergeBatchRebuild">This change clashes with the open batch: %2$s. Its crewmate was told to rebuild it on the batch\'s version %1$s now, so it goes in line behind that batch\'s changes and those already waiting.</string>
     <string name="recordNoteMergeBatchRebuildMain">This change waits in line for the next batch, but %2$s. Its crewmate was told to bring it up to date with the branch work goes into at %1$s now.</string>
-    <string name="recordNoteMergeBatchRebuildWaiting">This change clashes with the changes waiting ahead of it for the next batch: %2$s. Its crewmate was told to rebuild it now on %1$s, a practice version of the next batch, so it goes in line right behind them.</string>
+    <string name="recordNoteMergeBatchRebuildWaiting">This change waits in line for the next batch, but %2$s. Its crewmate was told to rebuild it now on %1$s, a practice version of the next batch, so it goes in line behind every change then waiting.</string>
     <plurals name="recordNoteMergeBatchSentBack">
         <item quantity="one">Sent one change back from the held batch: %2$s</item>
         <item quantity="other">Sent %1$s changes back from the held batch: %2$s</item>
@@ -9405,6 +9445,10 @@
     <string name="settleFollowupDeferred">after this merges, waits for your Start</string>
     <string name="settleFollowupDeferredSentence">It waits for this to merge, then for your Start. It does not hold this merge up.</string>
     <string name="settleFollowupFilingVerdict">Your first mate’s verdict: %1$s</string>
+    <string name="settleHoldCommitAfterCard">a newer commit came after its merge card - its crewmate needs to show the card again</string>
+    <string name="settleHoldCrewmateWaiting">its crewmate is waiting on you - answer it, or press Merge yourself</string>
+    <string name="settleHoldOpenQuestion">a question about it is waiting for your answer - answer it, or press Merge yourself</string>
+    <string name="settleHoldStoryNotReady">its story does not match the version to merge yet - its crewmate needs to update it</string>
     <string name="settleIntoBranch">into %1$s</string>
     <string name="settleLinesGenerated">%1$s generated</string>
     <string name="settleLinesGeneratedRest">%1$s in generated files</string>
@@ -9649,6 +9693,10 @@
     <string name="shellProjectMoreMenu">More projects</string>
     <string name="shellProjectPillWords">%2$s · %3$s waiting on you · %4$s working · %1$s idle</string>
     <string name="shellProjectShowAll">Show all projects</string>
+    <plurals name="shellProjectWaitingElsewhere">
+        <item quantity="one">%1$s waiting elsewhere</item>
+        <item quantity="other">%1$s waiting elsewhere</item>
+    </plurals>
     <string name="shellPromptCheckConnection">check your connection first</string>
     <string name="shellPromptConnectFirst">connect a subscription first</string>
     <string name="shellPromptFirstTask">give your first mate a task</string>
