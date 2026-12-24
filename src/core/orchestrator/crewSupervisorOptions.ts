@@ -343,6 +343,11 @@ export type CrewSupervisorOptions = {
   taskSelection?: (
     input: import("../storage/taskSelection").TaskSelectionInput,
   ) => Promise<import("../storage/taskSelection").TaskSelection>;
+  /**
+   * The usage ledger's rows inside a review window (`UsageStore.windowUsage`),
+   * read off the main thread where the record process runs.
+   */
+  windowUsage?: import("../tasks/taskQuery").TaskQueryReach["windowUsage"];
   automaticPlacement?: AutomaticPlacement;
   /** Whether Automatic follows a direction's hours now (`readsHours`); omitted reads as not. */
   automaticReadsHours?: () => boolean;
@@ -830,6 +835,13 @@ export type CrewSupervisorOptions = {
    * nothing is watched and a standing watch never holds the idle ladder.
    */
   readCheckWatch?: CheckWatcherHost["read"];
+  /**
+   * Whether another run of the task's project runs now
+   * (`ChangeChecks.othersRunning`), for the check watch and run watch while
+   * a watched run waits in its CI's queue. Absent means such a wait counts
+   * toward the watch's bound as any other.
+   */
+  othersRunning?: CheckWatcherHost["othersRunning"];
   /**
    * The quiet refresh's comment reading (`PullComments.readTask`,
    * docs/forge.md "Comments on a pull request"): new comments on the task's

@@ -19,6 +19,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | account | Konto | |
 | action (an integration action) | Aktion | |
 | administrative template (Windows) | administrative Vorlage | Windows' own German word; the Group Policy editor's folder is „Administrative Vorlagen“. |
+| administrator password | Administratorpasswort | The account password for sudo, not a password to sign in over SSH. |
 | agent plugins | Agenten-Plugins | Only the plugins turned on in the person's coding agent; a panel stays "Panel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | KI-gestützter Agent | "KI-Agenten" for AI agents in general. |
 | Allow (secrets approval button) | „Erlauben“ |  |
@@ -58,6 +59,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | card | Karte | |
 | certificate | Zertifikat | "CA-Zertifikat" for an organization certificate. |
 | Chat (card button) | Chat | The established German word (der Chat); pages name it as the button shows. |
+| CI's queue (where a check run waits) | Warteschlange seiner CI | As the app says it: „wartet in der Warteschlange seiner CI“; CI is feminine. |
 | claim (recorded claim) | Aussage | "Festgehaltene Aussage" |
 | clipboard | Zwischenablage | Where Copy value puts a secret's value. |
 | clone | klonen | "geklont", never "kopiert". |
@@ -224,7 +226,10 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | rigor levels: Quick, Default, Careful | Schnell, Standard, Sorgfältig | "{care} rigor" is "Sorgfalt: {care}". |
 | rule set (the host's own) | Regelsatz | GitHub's German docs. |
 | run (of an automation) | Lauf, laufen | "Nächster Lauf", "Zuletzt gelaufen", "Läuft". |
+| Run command | Befehl ausführen | The final press in an administrator step names what will run. |
+| Run over SSH | Über SSH ausführen | Names the connection in the button that opens the review, unlike Run in Terminal. |
 | Runbooks | Leitfäden | Plain word for a settings section a non-developer reads. |
+| runner (a CI's machine that runs checks) | Runner | Masculine, plural "Runner", as GitHub's German docs keep it. |
 | Runs on | Läuft auf | |
 | Save secret / Don't save (an ask for a secret) | Geheimnis speichern / Nicht speichern | The ask card's buttons; never the word for keep. |
 | saved reset (a provider's, refills the allowance) | gespeicherter Reset | ChatGPT's saved resets for Codex; one is „eingelöst“ (einlösen), by Infinitary only when the person chooses it, through Codex. |
@@ -239,6 +244,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | standing reply (your words kept on a task, which pass its holds) | stehende Antwort | |
 | start | starten | |
 | starter | Einstieg | A button that begins a sentence in the message box. |
+| Startup disk | Startvolume | The system volume, not a user-chosen disk name. |
 | Steer (button) | Lenken |  |
 | stop | stoppen | |
 | story (a change's) | Geschichte | |
@@ -275,6 +281,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | vote (on a shared card's options) | Stimme, abstimmen | Voting is "die Abstimmung". |
 | waiting on others (sub-line under Working) | wartet auf andere | |
 | Waiting on you (board lane) | Wartet auf dich | |
+| watch (on a crewmate's change while its checks run) | Beobachtung, beobachten | "Die Beobachtung endet". |
 | web search (Settings > Intelligence list) | Websuche | Exa Free keeps its own name. |
 | where the project lives | wo das Projekt liegt | "dort, wo das Projekt liegt". |
 | workflow run (GitHub Actions) | Workflow-Lauf | Masculine; "Ein Workflow-Lauf schlägt fehl"; the workflow itself stays "Workflow". |

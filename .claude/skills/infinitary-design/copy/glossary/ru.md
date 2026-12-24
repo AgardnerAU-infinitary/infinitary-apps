@@ -13,6 +13,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 
 | English | Russian | Note |
 | --- | --- | --- |
+| a count of checks (a reading's tally) | "1 пройдена", "3 пройдены", "5 пройдено" | The state agrees with "проверка" and its count's form: "1 выполняется", "3 выполняются", "5 выполняются", "5 ждут решения"; a reading of one check names its state alone ("пройдена"). |
 | a crewmate's notes | заметки члена экипажа | |
 | a panel by <name> | панель от <имя> | |
 | A phone (the item under Devices) | «Телефон» | Quoted mid-sentence. |
@@ -21,6 +22,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | account | аккаунт | The everyday word, as Google and most services say it. |
 | action (an integration action) | действие | |
 | administrative template (Windows) | административный шаблон | Windows' own Russian word; the Group Policy editor's folder is «Административные шаблоны». |
+| administrator password | Пароль администратора | The account password for sudo, not a password to sign in over SSH. |
 | agent plugins | плагины агента | Only the plugins turned on in the person's coding agent; a panel stays "панель". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | агент на базе ИИ | "ИИ-агенты" for AI agents in general. |
 | alias (another name a knowledge entry is found by) | синоним | "Другие названия: …" for "Also found as"; "псевдоним" reads as a pen name. |
@@ -64,6 +66,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | card | карточка | |
 | certificate | сертификат | "Сертификат ЦС" for an organization certificate. |
 | Chat (card button) | Чат | Pages name it as the button shows. |
+| CI's queue (where a check run waits) | очередь своей CI | As the app says it: «ждёт в очереди своей CI»; CI is feminine. |
 | claim (recorded claim) | утверждение | "Записанное утверждение" |
 | clipboard | буфер обмена | Where Copy value puts a secret's value. |
 | clone | клонировать | "Клонирован", never "скопирован". |
@@ -249,7 +252,10 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | rigor levels: Quick, Default, Careful | Быстро, Стандартно, Тщательно | Adverbs, so no gender agreement; "{care} rigor" is "Тщательность: {care}". |
 | rule set (the host's own) | набор правил | GitHub's Russian docs. |
 | run (of an automation) | запуск | "Следующий запуск", "Последний запуск", "Выполняется". |
+| Run command | Выполнить команду | The final press in an administrator step names what will run. |
+| Run over SSH | Выполнить по SSH | Names the connection in the button that opens the review, unlike Run in Terminal. |
 | Runbooks | Руководства | A plain word for a settings section a non-developer reads. |
+| runner (a CI's machine that runs checks) | раннер | Masculine, plural "раннеры". |
 | Runs on | Работает на | |
 | sandbox | песочница | Claude Code's and Codex's own; the key `sandbox` stays as written. |
 | Save secret / Don't save (an ask for a secret) | Сохранить секрет / Не сохранять | The ask card's buttons; never the word for keep. |
@@ -266,6 +272,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | standing reply (your words kept on a task, which pass its holds) | постоянный ответ | |
 | start | запустить | |
 | starter | заготовка | A button that begins a sentence in the message box. |
+| Startup disk | Загрузочный диск | The system volume, not a user-chosen disk name. |
 | Steer (button) | Направить | |
 | stop | остановить | |
 | story (a change's) | история | |
@@ -303,6 +310,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | vote (on a shared card's options) | голос, голосование | "голоса", "голосов"; to vote is "проголосовать". |
 | waiting on others (sub-line under Working) | ждёт других | |
 | Waiting on you (board lane) | Ждёт вас | |
+| watch (on a crewmate's change while its checks run) | отслеживание, отслеживать | «Отслеживание заканчивается». |
 | web search (Settings > Intelligence list) | веб-поиск | Exa Free keeps its own name. |
 | Website sign-ins | Входы на сайты | |
 | where the project lives | где размещён проект | "там, где размещён проект". |

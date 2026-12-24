@@ -490,6 +490,8 @@ batchesPanelColumnWhy
 batchesPanelCombining		
 batchesPanelCountFailed	count	
 batchesPanelCountPassed	count	
+batchesPanelCountQueued	count	
+batchesPanelCountQueuedFor	duration	
 batchesPanelCountRunning	count	
 batchesPanelEmpty		
 batchesPanelEndedTook	time,took	
@@ -1021,6 +1023,8 @@ cardPlanCritiqueEarlier	model
 cardPlanCritiqueFailed		
 cardPlanCritiqueNoModel		
 cardPlanCritiqueRunning	model	
+cardPlanCritiqueStarted		
+cardPlanCritiqueStartedWords	words	
 cardPlanCritiqueStarting		
 cardPlanCritiqueStopped		
 cardQuickAnswer		
@@ -1080,6 +1084,9 @@ cardReplyHint
 cardRequiredActionCrewBrowser		
 cardRequiredActionMergedApart	project,rest,task	
 cardRequiredActionNothingMerged	task	
+cardRequiredActionSshOpen	computer	
+cardRequiredActionSshRan	computer,exit	
+cardRequiredActionSshResult		
 cardRequiredActionTagFound	tag	
 cardRequiredActionTerminalClosed		
 cardRequiredActionTerminalCompletes		
@@ -1489,6 +1496,8 @@ commandPanelNowGroup
 commandPanelNowGroupWords		
 commandPanelNowTagFilter		
 commandPanelNowTagFilterWords		
+commandPrivateToggle		
+commandPrivateToggleWords		
 commandProjectFocusClear		
 commandProjectFocusClearWords		
 commandProjectFocusOpen		
@@ -1757,6 +1766,19 @@ devicesAddressFormOpenButton
 devicesAddressFormSetUp		
 devicesAddressFormTitle		
 devicesAddressFormTitleNamed	device	
+devicesAdminBusy		
+devicesAdminChanged		
+devicesAdminConnect		
+devicesAdminDone		
+devicesAdminFailed		
+devicesAdminPassword		
+devicesAdminPrivacy		
+devicesAdminRejected		
+devicesAdminReview		
+devicesAdminRun		
+devicesAdminTarget	computer	
+devicesAdminUnknown		
+devicesAdminWindows		
 devicesAppCannot	version	
 devicesAppCardFailed		
 devicesAppCardGotIt		
@@ -2061,6 +2083,7 @@ devicesSourceSeenLine	device
 devicesSourceTooOld	device	
 devicesSourceTooOldNext		
 devicesSourceWentBack	device	
+devicesStartupDisk		
 devicesTakesNoWork	device	
 devicesTerminalControlOnly	here	
 devicesTerminalJoinNotSaved	here,home	
@@ -3337,6 +3360,7 @@ panelFailingJob	count,job,time	count
 panelFailingLooking		
 panelFailingPlace	count,place,time	count
 panelFailingStillShows		
+panelHeaderSearchTasks		
 panelHide		
 panelIntegrationAskAgain		
 panelIntegrationAsking	action,place	
@@ -3391,6 +3415,11 @@ panelSettingsSecrets
 panelSettingsUsage		
 panelStillWorking		
 panelStoppedLine		
+panelTitleActivity		
+panelTitleAutomation		
+panelTitleBatches		
+panelTitleKnowledge		
+panelTitleTasks		
 panelUnresponsiveLine		
 pastEndingAnOption		
 pastEndingAuthorWithdrawal		
@@ -3538,14 +3567,11 @@ phoneCardsTakePhoto
 phoneCardsTaskKeyHint		
 phoneCharacterFirstMate		
 phoneChecksAfterDuration	duration,words	
-phoneChecksAllowedToFail		
 phoneChecksCancelled		
 phoneChecksCounted	count,word	count
-phoneChecksError		
 phoneChecksFailed		
 phoneChecksForDuration	duration,words	
 phoneChecksInDuration	duration,words	
-phoneChecksNeutral		
 phoneChecksPassed		
 phoneChecksRunning		
 phoneChecksSkipped		
@@ -3897,6 +3923,7 @@ phoneReportWhatGoes
 phoneReportWhy		
 phoneReviewBlocked		
 phoneReviewFindings		
+phoneReviewPassed		
 phoneReviewWithRisk	risk,words	
 phoneRowMoveAlreadyHere		
 phoneRowMoveAlreadyQueued		
@@ -4161,21 +4188,14 @@ phoneTaskFactsAwayUpdating	computer
 phoneTaskFactsBlockedByAnother		
 phoneTaskFactsChangeBranch		
 phoneTaskFactsChangePull		
-phoneTaskFactsCheckDidNotStart		
-phoneTaskFactsCheckNeedsDecision		
-phoneTaskFactsCheckOutOfDate		
-phoneTaskFactsCheckTimedOut		
 phoneTaskFactsChecksAgo	age	
 phoneTaskFactsChecksIncomplete		
 phoneTaskFactsChecksJustNow		
 phoneTaskFactsChecksMergedOutside		
 phoneTaskFactsChecksNoPull		
-phoneTaskFactsChecksNone		
-phoneTaskFactsChecksNoneReported		
 phoneTaskFactsChecksNotRead		
 phoneTaskFactsChecksOtherVersion		
 phoneTaskFactsChecksUnreadable		
-phoneTaskFactsChecksUnreadableWhy	problem	
 phoneTaskFactsClosedAnswered		
 phoneTaskFactsClosedFailed		
 phoneTaskFactsCouldNotStart		
@@ -4251,13 +4271,18 @@ phoneWorkStateWorking
 phoneWorkspaceShow		
 phoneWorkspaceTabs		
 placeAs	user	
+placeChose	computer	
+placeChoseBeside	computer,task	
 placeDirectedAwayWait	computer,direction	
 placeDirectedChose	computer,direction	
 placeDirectedHoldWait	computer,direction	
+placeDirectedHoldWaitHere	direction	
 placeDirectedRoomWait	computer,direction	
+placeDirectedRoomWaitHere	direction	
 placeHeldRoomWait		
 placeHere		
 placeHoldWait	computer	
+placeHoldWaitHere		
 placeHoursMoveAsked	direction,from,to	
 placeHoursMoveAskedPlain	from,to	
 placeHoursMoved	direction,from,to	
@@ -4271,7 +4296,10 @@ placeOn	computer
 placeOnOther		
 placeOther		
 placePickedAwayWait	computer	
+placePickedChose	computer	
+placePickedChoseBy	computer,model	
 placePickedRoomWait	computer	
+placePickedRoomWaitHere		
 placePremiumModelWait	model	
 placeRunningAs	user	
 placeSignInWait	provider	
@@ -4332,6 +4360,18 @@ policyHelper
 policySourceParent		
 policySourceProject		
 policySourceTask		
+privateDetailsFocusAddress	key	
+privateDetailsFocusEmail	key	
+privateDetailsFocusKey	key	
+privateDetailsOutsideAddress		
+privateDetailsOutsideEmail		
+privateDetailsOutsideKey		
+privateDetailsPointAddress		
+privateDetailsPointEmail		
+privateDetailsPointKey		
+privateDetailsStandInAddress	number	
+privateDetailsStandInEmail	number	
+privateDetailsStandInKey	number	
 projectFilesAfter		
 projectFilesApply		
 projectFilesApplyFailed		
@@ -5002,16 +5042,25 @@ secretsBringCannotTooLarge
 secretsBringNote		
 secretsBringPicks		
 secretsBringReplaces	version	
+secretsConfirmBackup	home	
+secretsConfirmRestore	home	
+secretsConfirmStartOver	home	
 secretsDeny		
 secretsDevicesNeedsWindowsHello	name	
 secretsEnrollConfirmHere		
 secretsEnrollConfirmOn	computer,home	
 secretsEnrollConfirmReason	device,home	
 secretsEnrollHomeReason	device	
+secretsEnrollOnComputer	computer	
+secretsEnrollUse	device	
 secretsHistoryExportTitle		
 secretsKeyOpenTitle		
 secretsKeySaveMessage		
 secretsKeySaveTitle		
+secretsLocalBackup		
+secretsLocalReset		
+secretsLocalRestore		
+secretsLocalStandby		
 secretsMacConfirmAlways	count,home	
 secretsMacConfirmBring	home	
 secretsMacConfirmRows	count,home	count
@@ -5024,6 +5073,7 @@ secretsMoveReplaceReason
 secretsMoveWaitingBody		
 secretsMoveWaitingRetry		
 secretsMoveWaitingTitle		
+secretsNeedApprover		
 secretsPcCode	code	
 secretsPcNoHello	home	
 secretsPcNotConfirmed		
@@ -5032,6 +5082,9 @@ secretsPcSaveOnHome	home
 secretsPcSaveOnHomeTask	home	
 secretsRecoveryNoWindow		
 secretsRecoveryOldWindow		
+secretsRestartThere	computer	
+secretsRestartTitle	computer	
+secretsRestartWaiting		
 secretsRowsAllow		
 secretsRowsAlways		
 secretsRowsAskedBy	task	
@@ -5050,8 +5103,10 @@ secretsRowsOn	computer
 secretsRowsOnce		
 secretsRowsTicked		
 secretsRowsTitle	count	count
+secretsStartOverNote		
 secretsWindowAdded	computer,secret	
 secretsWindowApprover	computer,device	
+secretsWindowBackup	computer	
 secretsWindowCancelled	computer,secret	
 secretsWindowDecision	computer,decision	
 secretsWindowEnded	computer,secret	
@@ -5059,6 +5114,8 @@ secretsWindowForgot	computer,secret
 secretsWindowHistory	computer	
 secretsWindowNamedDecision	computer,decision,secret	
 secretsWindowReplaced	computer,secret	
+secretsWindowRestore	computer	
+secretsWindowStartOver	computer	
 sentFilePasted		
 sentPictureGone		
 sentPictureUnnamed		
@@ -5158,13 +5215,19 @@ settingsAppearanceWashDescription
 settingsAppearanceWashValue	percent	
 settingsAutomationAddTime		
 settingsAutomationBack		
-settingsAutomationBroughtNote		
+settingsAutomationBroughtNote	runbook	
 settingsAutomationCancelCleared		
 settingsAutomationCancelEdited		
 settingsAutomationCancelPaused		
 settingsAutomationCard	title	
 settingsAutomationClockHere		
 settingsAutomationClockThere	where	
+settingsAutomationComesWith	runbook	
+settingsAutomationCost		
+settingsAutomationCostDay	count	count
+settingsAutomationCostOnce		
+settingsAutomationCostWatch	count,perHour	count
+settingsAutomationCostWeek	count	count
 settingsAutomationDateAndTime		
 settingsAutomationDelete		
 settingsAutomationDeleteForGood		
@@ -5179,6 +5242,7 @@ settingsAutomationDiscard
 settingsAutomationDraftNote		
 settingsAutomationEmpty		
 settingsAutomationEnable		
+settingsAutomationEventAnswerChanged		
 settingsAutomationEventIn	event,integration	
 settingsAutomationEventNotConnected		
 settingsAutomationEventReleasePublished		
@@ -5202,6 +5266,12 @@ settingsAutomationFilterSlackMentionChannel
 settingsAutomationFilterSlackThread		
 settingsAutomationFilterTaggedTag		
 settingsAutomationFilterTaggedTasks		
+settingsAutomationFilterWatchBurst		
+settingsAutomationFilterWatchFields		
+settingsAutomationFilterWatchInput		
+settingsAutomationFilterWatchPath		
+settingsAutomationFilterWatchRead		
+settingsAutomationFilterWatchTell		
 settingsAutomationFilterXFrom		
 settingsAutomationFirstMateGets		
 settingsAutomationFri		
@@ -5314,6 +5384,7 @@ settingsAutomationSun
 settingsAutomationSunday		
 settingsAutomationThu		
 settingsAutomationThursday		
+settingsAutomationTiedNote	runbook	
 settingsAutomationTimeOfDay		
 settingsAutomationTimeTwice		
 settingsAutomationTimeZone		
@@ -5330,6 +5401,13 @@ settingsAutomationUpdateHomeForTimes
 settingsAutomationUseOnNote		
 settingsAutomationUseOnWhen		
 settingsAutomationVersion	version	
+settingsAutomationWatchBurstEvery		
+settingsAutomationWatchBurstWait		
+settingsAutomationWatchPreviewEmpty		
+settingsAutomationWatchPreviewLines	shown,total	
+settingsAutomationWatchReadOnce		
+settingsAutomationWatchTellAny		
+settingsAutomationWatchTellNew		
 settingsAutomationWed		
 settingsAutomationWednesday		
 settingsAutomationWhatHappens		
@@ -5454,7 +5532,7 @@ settingsDecisionUseSavedResetName
 settingsDecisionUseSavedResetReads		
 settingsDecisionUseTagsName		
 settingsDecisionUseTagsReads		
-settingsDecisionsActions		
+settingsDecisionsAddKey	vendor	
 settingsDecisionsAnswerActionAllow		
 settingsDecisionsAnswerActionData		
 settingsDecisionsAnswerActionHardDeny		
@@ -5493,6 +5571,8 @@ settingsDecisionsAnswerUnsure
 settingsDecisionsAnswerUsualPick		
 settingsDecisionsAnswerWith	model	
 settingsDecisionsAuto		
+settingsDecisionsAutoName		
+settingsDecisionsAutoNote		
 settingsDecisionsCannotAnswer		
 settingsDecisionsCheckBusy	model	
 settingsDecisionsCheckNoCredit	provider	
@@ -5504,6 +5584,7 @@ settingsDecisionsCheckUnreachable	model
 settingsDecisionsChecking	model	
 settingsDecisionsChosenFallback		
 settingsDecisionsChosenHeld		
+settingsDecisionsConnect	provider	
 settingsDecisionsDisclosureChoice		
 settingsDecisionsDisclosureCost		
 settingsDecisionsDisclosureShared		
@@ -5511,35 +5592,43 @@ settingsDecisionsGoogleChoice	model
 settingsDecisionsGoogleCost	model,price	
 settingsDecisionsGoogleShared	model,vendor	
 settingsDecisionsHeading		
+settingsDecisionsKeyActions	vendor	
 settingsDecisionsKeyLabel	model	
 settingsDecisionsKeyNotKept		
 settingsDecisionsKeyPlaceholder	vendor	
-settingsDecisionsKeyRejected		
+settingsDecisionsKeySaving		
 settingsDecisionsKeysFrom	url	
 settingsDecisionsLastAnswerSaid	answer,tokens,use	
 settingsDecisionsLastAnswerTokens	tokens	
 settingsDecisionsLastAnswerUse	tokens,use	
 settingsDecisionsLineNative	model,vendor	
+settingsDecisionsLiveVoiceKeyApart		
+settingsDecisionsModelCount	count	count
 settingsDecisionsModelPrice	model,price	
+settingsDecisionsNativeAbout	vendor	
+settingsDecisionsNeedKey	vendor	
+settingsDecisionsNeedSignIn	provider	
 settingsDecisionsPicker		
+settingsDecisionsProviderAbout		
 settingsDecisionsProviderChoice		
 settingsDecisionsProviderCostAccount	model,price,provider	
 settingsDecisionsProviderCostAllowance	model,price,provider	
 settingsDecisionsProviderModels	provider	
 settingsDecisionsProviderShared	model,provider,vendor	
-settingsDecisionsProviderUnavailable	provider	
 settingsDecisionsRemove	model	
 settingsDecisionsReplaceKey	model	
+settingsDecisionsSpecificName		
+settingsDecisionsSpecificNote		
+settingsDecisionsSpecificPicked	model	
+settingsDecisionsStateKeyKept		
+settingsDecisionsStateKeyRejected		
+settingsDecisionsStateLocked		
+settingsDecisionsStateReady		
 settingsDecisionsSubtitle		
-settingsDecisionsTurnOff	model	
 settingsDecisionsTurnOnThrough	model,provider	
-settingsDecisionsUseAuto		
-settingsDecisionsUseNative	model,vendor	
 settingsDecisionsUseOperation	model	
-settingsDecisionsUseProvider	provider	
 settingsDecisionsUseReason	model	
 settingsDecisionsUseResult		
-settingsDecisionsUseSpecific		
 settingsDecisionsUses		
 settingsDecisionsUsesAllow		
 settingsDecisionsUsesAllowTitle	model,use	
@@ -5547,6 +5636,14 @@ settingsDecisionsUsesLocked
 settingsDecisionsUsesNeedsApproval	model	
 settingsDecisionsUsesTurnOn		
 settingsDecisionsUsesTurnOnNamed	name	
+settingsDecisionsWaitsApproval	model	
+settingsDecisionsWaitsKey	model	
+settingsDecisionsWaitsKeyRejected	model	
+settingsDecisionsWaitsListed	model,provider	
+settingsDecisionsWaitsSignIn	model,provider	
+settingsDecisionsWhyNoModels	provider	
+settingsDecisionsWhyPaused	provider	
+settingsDecisionsWhySignedOut	provider	
 settingsDevicesAbilities		
 settingsDevicesAbilityControl		
 settingsDevicesAbilityControlLine		
@@ -5992,6 +6089,7 @@ settingsForgeCommitChangeLabel	host,where
 settingsForgeCommitDefault		
 settingsForgeCommitEmail		
 settingsForgeCommitGit	where	
+settingsForgeCommitGitElse	address,where	
 settingsForgeCommitHint	where	
 settingsForgeCommitSaveFailed		
 settingsForgeCommitUnreadable		
@@ -6053,6 +6151,8 @@ settingsGeneralModelDescription
 settingsGeneralModelStranded	model	
 settingsGeneralNotify		
 settingsGeneralNotifyDescription		
+settingsGeneralPrivateDetails		
+settingsGeneralPrivateDetailsDescription		
 settingsGeneralPurge		
 settingsGeneralPurgeButton		
 settingsGeneralPurgeConfirm		
@@ -6343,6 +6443,7 @@ settingsKeyboardJobSwitchesWorkspaces	key
 settingsKeyboardJobTextConsole	key	
 settingsKeyboardJobTypesByCode	key	
 settingsKeyboardJobUndoes	key	
+settingsKeyboardKeyCap	keys	
 settingsKeyboardKeysAnywhereCtrl		
 settingsKeyboardKeysAnywhereMac		
 settingsKeyboardKeysCommandMac		
@@ -6498,6 +6599,7 @@ settingsLiveVoiceCostGemini
 settingsLiveVoiceCostGrok		
 settingsLiveVoiceCostOpenai		
 settingsLiveVoiceCostOpenrouter		
+settingsLiveVoiceDecisionsKeyApart		
 settingsLiveVoiceGeminiNone		
 settingsLiveVoiceGeminiVoices		
 settingsLiveVoiceHeading		
@@ -6578,6 +6680,7 @@ settingsModelsResetCancel
 settingsModelsResetConfirm		
 settingsModelsResetNote		
 settingsModelsRestorePins		
+settingsModelsSaving		
 settingsModelsStartingLevelsSummary		
 settingsModelsSummaryAlwaysUse	count	
 settingsModelsSummaryDecisions	model	
@@ -6664,6 +6767,7 @@ settingsPlaceWordsDictation
 settingsPlaceWordsInbox		
 settingsPlaceWordsKeyboardPreset		
 settingsPlaceWordsNotifications		
+settingsPlaceWordsPrivateDetails		
 settingsPlaceWordsPurge		
 settingsPlaceWordsReset		
 settingsPlaceWordsSize		
@@ -7047,7 +7151,6 @@ settingsRunbookArchitectureDescription
 settingsRunbookArchitectureName		
 settingsRunbookBatchesDescription		
 settingsRunbookBatchesName		
-settingsRunbookBatchesPanel		
 settingsRunbookBringSecretsDescription		
 settingsRunbookBringSecretsName		
 settingsRunbookCareDescription		
@@ -7297,6 +7400,7 @@ settingsSharingDiagnosticsNowhere	summary
 settingsSharingDiagnosticsSent	destination,summary	
 settingsSharingDiagnosticsSentTitle		
 settingsSharingDiagnosticsWaiting		
+settingsSharingEventCardLinkCreated		
 settingsSharingEventIosSceneLevel		
 settingsSharingEventOutputReported		
 settingsSharingHeading		
@@ -7461,8 +7565,12 @@ settingsSubscriptionsModelCheckCatalog	date
 settingsSubscriptionsModelCheckChatGpt	models	
 settingsSubscriptionsModelCheckDone		
 settingsSubscriptionsModelCheckDoneAsked	version	
+settingsSubscriptionsModelCheckDoneClaude	version	
 settingsSubscriptionsModelCheckFailed		
 settingsSubscriptionsModelCheckMissing	provider	
+settingsSubscriptionsModelCheckNewNotInUse	model	
+settingsSubscriptionsModelCheckNewUsedAt	levels,model	
+settingsSubscriptionsModelCheckNoNew		
 settingsSubscriptionsModelCheckNone		
 settingsSubscriptionsModelCheckRunning		
 settingsSubscriptionsModelCheckSignedOut		
@@ -8015,6 +8123,7 @@ shellCardMateAnswering
 shellCardNotesFirst		
 shellCardResize		
 shellCardSearchAside		
+shellCardSearchAway		
 shellCardSearchGroup		
 shellCardSearchHeld		
 shellCardSearchLabel		
@@ -8210,6 +8319,7 @@ taskBrowserStoppedGone
 taskBrowserStoppedIdle		
 taskBrowserStoppedQuit		
 taskBrowserStoppedTaskClosed		
+taskCaptainPartActivity		
 taskChecksAllowedToFail		
 taskChecksAllowedToFailCount	count	count
 taskChecksCancelled		
@@ -8241,6 +8351,8 @@ taskChecksTimedOut
 taskChecksTimedOutCount	count	count
 taskChecksUnreadable	problem	
 taskChecksWaitingForBatch		
+taskChecksWaitingInQueue		
+taskChecksWaitingInQueueCount	count	count
 taskChecksWaitingToStart		
 taskChecksWaitingToStartCount	count	count
 taskFilesListen		
@@ -8281,6 +8393,7 @@ taskLeftoversOthers	count,size	count
 taskMoveCrashHeld		
 taskMoveWithFirstmate		
 taskNextMoveCrewStopped	ago,until,why	
+taskNextMoveFirstmateSilent		
 taskNextMoveReviewStopped	ago,review,until,why	
 taskNoteReworkHeld	title	
 taskNoteSameFiles	head,reviewed	
@@ -8295,6 +8408,8 @@ taskPinUnpin
 taskPostureChangesRequested	who	
 taskPostureChangesRequestedUnnamed		
 taskPostureCrashHeld		
+taskPostureCritique	model	
+taskPostureCritiqueStarting		
 taskPostureMaintainers		
 taskPosturePutOffDate		
 taskPosturePutOffEvent	source	

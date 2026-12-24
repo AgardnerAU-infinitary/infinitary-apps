@@ -19,6 +19,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | account | アカウント | Standard. |
 | address (of a computer) | アドレス | A computer's SSH address, and a browser page's address. |
 | administrative template (Windows) | 管理用テンプレート | Windows's own Japanese name in the Group Policy editor. |
+| administrator password | 管理者パスワード | The account password for sudo, not a password to sign in over SSH. |
 | agent plugins | エージェントプラグイン | Only the plugins turned on in the person's coding agent; a panel stays パネル. |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI エージェント | Plain loanword, with a half-width space after AI. |
 | Allow for this task (secrets approval button) | このタスクで許可 | Lets any program in one task use the secret until the task closes. |
@@ -54,6 +55,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | certificate | 証明書 | Only where the person chooses an organization's CA certificate. |
 | Chat (card button) | チャット | Plain loanword; pages name it as the button shows. |
 | check (of a finding) | 検証 | 「検証済み」「再検証が必要」; チェック stays for a pull request's checks. |
+| CI's queue (where a check run waits) | CI のキュー | As the app says it: 「CI のキューで待機中」. |
 | clipboard | クリップボード | Where Copy value puts a secret's value. |
 | clone | クローン | 「クローン済み」, never コピー. |
 | code host (where a project's repositories live, such as GitHub) | コードのホスト | Matches プロジェクトのホスト. |
@@ -79,6 +81,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | decision (card kind) | 判断 | Short label for a card with choices. |
 | Decision cards (a project's setting) / Ask me / Recommend defaults / Decide automatically | 判断カード / 毎回たずねる / 既定をおすすめ / 自動で決める | 毎回たずねる reads as a standing setting, where 私に聞く would read as a one-off request. |
 | decision model | 判断用モデル | The model that answers decision cards. |
+| decisions | 判断 | The Decisions group in Settings → Intelligence → Models. |
 | Default | 標準 | Rigor level. |
 | default (a card question's option a skip sends) | 既定 | The option a skipped card question sends; 標準 stays the rigor level. |
 | Delivery | 届け方 | Record label; 配信 or デプロイ would mislead. |
@@ -225,7 +228,10 @@ A number placeholder sits directly against its counter with no space (「{count}
 | revision (of a record) | 改訂 | 「改訂 {revision}」. |
 | rigor (the level) | 慎重さ | 「慎重さ：{care}」 replaces "{care} rigor". |
 | rule set (the host's own) | ルールセット | GitHub Japanese docs. |
+| Run command | コマンドを実行 | The final press in an administrator step names what will run. |
+| Run over SSH | SSH で実行 | Names the connection in the button that opens the review, unlike Run in Terminal. |
 | Runbooks | ランブック | Settings section name. |
+| runner (a CI's machine that runs checks) | ランナー | GitHub Japanese docs. |
 | Runs on | 実行先 | Record label. |
 | Save secret / Don't save (an ask for a secret) | シークレットを保存 / 保存しない | The ask card's buttons; never the word for keep. |
 | saved reset (a provider's, refills the allowance) | 保存済みのリセット | ChatGPT's saved resets for Codex, counted with 回分; Infinitary uses one only when the person chooses Use a saved reset, through Codex. |
@@ -240,6 +246,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | standing reply (your words kept on a task, which pass its holds) | 有効な返信 | |
 | start | 開始 | Standard. |
 | starter | 書き出し | The welcome's sentence starters. |
+| Startup disk | 起動ディスク | The system volume, not a user-chosen disk name. |
 | Steer (button) | 伝える | 指示 is the Instruction kind. |
 | stop | 停止 | Standard. |
 | story (a change's) | ストーリー | |
@@ -277,6 +284,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | version (for a SHA) | バージョン | Never ハッシュ or SHA in a sentence. |
 | vote (on a shared card's options) | 投票、票 | A count takes 票 with no space: 「{count}票」. |
 | waiting on others (sub-line under Working) | 他の人待ち | |
+| watch (on a crewmate's change while its checks run) | 見守り | 「見守りが終わる」. |
 | web search (Settings > Intelligence list) | ウェブ検索 | Exa Free keeps its own name. |
 | Where changes go | 変更の届け先 | Row title in Settings → Projects; pairs with 届け方 for Delivery. |
 | where the project lives | プロジェクトの保管先 | Plain phrase for the remote; never リモート or オリジン. |

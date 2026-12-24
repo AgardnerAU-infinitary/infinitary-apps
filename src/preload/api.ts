@@ -229,6 +229,10 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         options
           ? invoke("inf:automation:preview", spec, options)
           : invoke("inf:automation:preview", spec),
+      watchPreview: (spec, options) =>
+        options
+          ? invoke("inf:automation:watch-preview", spec, options)
+          : invoke("inf:automation:watch-preview", spec),
       save: (rule) =>
         readableRequest("inf:automation:save", () => invoke("inf:automation:save", rule)),
       setState: (id, change) =>
@@ -324,6 +328,15 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       keep: (draft) => invoke("inf:composer:keep", draft),
     },
     devices: {
+      adminStep: (source) => invoke("inf:admin-step:read", source),
+      runAdminStep: (offer, password) => {
+        try {
+          return invoke("inf:admin-step:run", offer, password);
+        } finally {
+          // Electron serializes invoke arguments before returning the promise.
+          password.fill(0);
+        }
+      },
       shown: () => invoke("inf:devices:shown"),
       list: () => invoke("inf:devices:list"),
       invite: (request) =>

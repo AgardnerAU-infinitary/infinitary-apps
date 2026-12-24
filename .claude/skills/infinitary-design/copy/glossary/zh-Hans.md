@@ -20,6 +20,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | address (a server's) | 地址 | |
 | address (of a computer) | 地址 | The address used with SSH; also a browser page's address. |
 | administrative template (Windows) | 管理模板 | Microsoft's own Simplified Chinese name, as Group Policy's “管理模板” node shows it. |
+| administrator password | 管理员密码 | The account password for sudo, not a password to sign in over SSH. |
 | agent plugins | 智能体插件 | Only the plugins turned on in the person's coding agent; a panel stays 面板. |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI 智能体 | The same 智能体 as agent plugins. |
 | Allow for this task (secrets approval button) | 在此任务中允许 | Lets any program in one task use the secret until the task closes. |
@@ -55,6 +56,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | certificate | 证书 | Only where the person chooses an organization's CA certificate. |
 | Chat (card button) | 聊天 | Pages name it as the button shows. |
 | check (of a finding) | 核实 | Kept apart from 检查, which is a pull request's checks. |
+| CI's queue (where a check run waits) | CI 队列 | As the app says it: “在 CI 队列中等待”. |
 | clipboard | 剪贴板 | Where Copy value puts a secret's value. |
 | clone | 克隆 | Never 复制. |
 | code host (where a project's repositories live, such as GitHub) | 代码托管平台 | Matches 项目的托管平台. |
@@ -78,6 +80,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | custom API (a connection the person adds) | 自定义 API | The Accounts form and its chip; a saved one is a 连接 (connection), and Disconnect is 断开连接. |
 | decision (a card kind) | 决定 | |
 | Decision cards (a project's setting) / Ask me / Recommend defaults / Decide automatically | 决定卡片 / 问我 / 推荐默认 / 自动决定 | |
+| decisions / decision model | 决定 / 决定模型 | |
 | default (a card question's option a skip sends) | 默认 | The option a skipped card question sends. |
 | delivery | 交付方式 | |
 | demo / its recording | 演示 / 录制内容 | Used instead of video, clip or GIF. |
@@ -225,7 +228,10 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | revision (of a record) | 修订 | 修订 {revision}. |
 | rigor levels: Quick, Default, Careful | 快速、默认、谨慎 | A record cell reads 快速把关, and a settings line reads 把关：谨慎. |
 | rule set (the host's own) | 规则集 | GitHub's Chinese docs. |
+| Run command | 运行命令 | The final press in an administrator step names what will run. |
+| Run over SSH | 通过 SSH 运行 | Names the connection in the button that opens the review, unlike Run in Terminal. |
 | Runbooks | 操作手册 | |
+| runner (a CI's machine that runs checks) | 运行器 | GitHub's Simplified Chinese docs. |
 | Runs on | 运行于 | |
 | Save secret / Don't save (an ask for a secret) | 保存机密 / 不保存 | The ask card's buttons; never the word for keep. |
 | saved reset (a provider's, refills the allowance) | 已保存的重置 | ChatGPT's saved resets for Codex, counted with 次; Infinitary uses one only when the person chooses Use a saved reset, through Codex. |
@@ -242,6 +248,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | standing reply (your words kept on a task, which pass its holds) | 有效回复 | |
 | start | 开始 | |
 | starter | 开头语 | The tappable opening phrases on the welcome card. |
+| Startup disk | 启动磁盘 | The system volume, not a user-chosen disk name. |
 | Steer (button) | 引导 |  |
 | stop | 停止 | |
 | story (a change's) | 改动说明 | |
@@ -278,6 +285,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | version | 版本 | Used instead of SHA, hash or head. |
 | vote (on a shared card's options) | 投票、票 | A count takes 票: “{count} 票”. |
 | waiting on others (sub-line under Working) | 等待他人 | |
+| watch (on a crewmate's change while its checks run) | 关注 | “结束关注”. |
 | web search (Settings > Intelligence list) | 网页搜索 | Exa Free keeps its own name. |
 | where the project lives | 项目托管处 | Used instead of remote, origin or upstream. |
 | workflow run (GitHub Actions) | 工作流运行 | 「工作流运行失败」; the workflow itself is 工作流. |

@@ -18,6 +18,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | account | 계정 | |
 | action (an integration action) | 동작 | Kept apart from 작업 (task) |
 | administrative template (Windows) | 관리 템플릿 | Windows's own Korean name in the Group Policy editor. |
+| administrator password | 관리자 암호 | The account password for sudo, not a password to sign in over SSH. |
 | agent plugins | 에이전트 플러그인 | Only the plugins turned on in the person's coding agent; a panel stays 패널. |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI 기반 에이전트 | "AI 에이전트" for AI agents in general. |
 | Allow for this task (secrets approval button) | 이 작업에 허용 | Lets any program in one task use the secret until the task closes. |
@@ -52,6 +53,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | card | 카드 | |
 | certificate | 인증서 | An organization CA certificate in the custom API form |
 | Chat (card button) | 채팅 | Pages name it as the button shows. |
+| CI's queue (where a check run waits) | CI 대기열 | As the app says it: "CI 대기열에서 대기 중". |
 | claim (recorded claim) | 주장 | "Recorded claim" is 기록된 주장 |
 | clipboard | 클립보드 | Where Copy value puts a secret's value. |
 | clone | 복제 | GitHub's Korean docs say 복제; never 복사 |
@@ -226,7 +228,10 @@ Particles after a filled value are avoided by word order, or written in the pair
 | rigor levels | 주의 수준 | "{care} rigor" is 주의 수준: {care} |
 | risk | 위험도 | low / medium / high are 낮음 / 중간 / 높음 |
 | rule set (the host's own) | 규칙 세트 | GitHub's Korean docs. |
+| Run command | 명령 실행 | The final press in an administrator step names what will run. |
+| Run over SSH | SSH로 실행 | Names the connection in the button that opens the review, unlike Run in Terminal. |
 | Runbooks | 런북 | |
+| runner (a CI's machine that runs checks) | 실행기 | GitHub's Korean docs. |
 | Runs on | 실행 위치 | |
 | Save secret / Don't save (an ask for a secret) | 비밀 정보 저장 / 저장 안 함 | The ask card's buttons; never the word for keep. |
 | saved reset (a provider's, refills the allowance) | 저장된 재설정 | ChatGPT's saved resets for Codex, counted with 개; Infinitary uses one only when the person chooses Use a saved reset, through Codex. |
@@ -240,6 +245,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | standing reply (your words kept on a task, which pass its holds) | 유효한 답장 | |
 | start | 시작 | |
 | starter | 시작 문구 | |
+| Startup disk | 시동 디스크 | The system volume, not a user-chosen disk name. |
 | Steer (button) | 지시 보내기 |  |
 | stop | 중지 | Media playback "Stop" is 정지 |
 | story (a change's) | 스토리 | |
@@ -273,6 +279,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | vote (on a shared card's options) | 투표, 표 | A count takes 표 with no space: "{count}표". |
 | waiting on others (sub-line under Working) | 다른 사람을 기다림 | |
 | Waiting on you (board lane) | 선장님을 기다림 | |
+| watch (on a crewmate's change while its checks run) | 지켜보기 | "지켜보기가 끝나요". |
 | web search (Settings > Intelligence list) | 웹 검색 | Exa Free keeps its own name. |
 | where the project lives | 프로젝트가 있는 곳 | "the project's host" is 프로젝트 호스트 |
 | workflow run (GitHub Actions) | 워크플로 실행 | "워크플로 실행이 실패함"; the workflow itself is 워크플로. |

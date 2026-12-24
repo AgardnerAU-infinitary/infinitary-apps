@@ -11,12 +11,14 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 
 | English | Portuguese (Brazil) | Note |
 | --- | --- | --- |
+| a count of checks (a reading's tally) | "3 aprovadas", "1 cancelada" | The count leads and the state agrees with "verificação", feminine, singular for 0 and 1, and the verb with the count: "2 puladas", "1 não iniciou", "5 precisam de uma decisão"; a reading of one check names its state alone ("aprovada"). |
 | a panel by <name> | um painel de <nome> | |
 | A phone (the item under Devices) | Um celular |  |
 | a stronger model | um modelo mais forte | |
 | About (the phone's Settings row) | Sobre | Under This phone; holds the app's version and the privacy policy. |
 | account | conta | |
 | administrative template (Windows) | modelo administrativo | Windows' own Brazilian word; the Group Policy editor's folder is “Modelos Administrativos”. |
+| administrator password | Senha de administrador | The account password for sudo, not a password to sign in over SSH. |
 | agent plugins | plugins de agente | Only the plugins turned on in the person's coding agent; a panel stays "painel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agente com IA | "agentes de IA" for AI agents in general. |
 | Allow for this task (secrets approval button) | Permitir nesta tarefa | Lets any program in one task use the secret until the task closes. |
@@ -49,6 +51,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | captain | capitão | The usual word a ship's crew uses; masculine default form, see Register; lowercase in the middle of a sentence, also as a form of address. |
 | card | cartão | |
 | Chat (card button) | Chat | The established word in Brazilian software; pages name it as the button shows. |
+| CI's queue (where a check run waits) | fila do seu CI | As the app says it: “aguardando na fila do seu CI”; CI is masculine. |
 | claim (a recorded relationship) | afirmação | "Afirmação registrada". |
 | clipboard | área de transferência | Where Copy value puts a secret's value. |
 | clone | clonar | "clonado", never "copiado". |
@@ -75,6 +78,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | custom API | API personalizada | Feminine: "uma API personalizada". |
 | Decision cards (a project's setting) / Ask me / Recommend defaults / Decide automatically | Cartões de decisão / Me perguntar / Recomendar padrões / Decidir automaticamente | |
 | decision record | registro de decisões | What Contribution sends; "anonimizados" for redacted. |
+| decisions / decision model | decisões / modelo de decisão | |
 | default (a card question's option a skip sends) | padrão | The option a skipped card question sends. |
 | delivery | entrega | |
 | demo / recording | demonstração / gravação | Never "vídeo" or "clipe". |
@@ -211,13 +215,16 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | repository (one of a project's) | repositório | "Adicionar um repositório", "2 repositórios". Names one of a project's repositories; what work belongs to stays projeto. |
 | reset (Infinitary on this computer) | redefinir | Settings → General's row that deletes everything the app keeps on this computer; apart from "excluir", which clears tasks only. |
 | resets | renova | "renova sex." for an allowance. |
-| review | revisão | |
+| review | revisão | Feminine, so its verdict agrees: "aprovada", "bloqueada". |
 | reviewer (the automatic review's) | revisor | The model that checks each action under Revisão automática, as Settings calls it. |
 | revision (of a knowledge record) | versão | Kept apart from "revisão", which is review. |
 | rigor levels | Rápido, Padrão, Cuidadoso | "{care} rigor" is "Cuidado {care}"; the feed says "cuidado: Rápido". |
 | rule set (the host's own) | conjunto de regras | GitHub's Portuguese docs. |
 | run (an automation's) | execução, executar | "Próxima execução", "Última execução"; an automation that is on is "em execução". |
+| Run command | Executar comando | The final press in an administrator step names what will run. |
+| Run over SSH | Executar via SSH | Names the connection in the button that opens the review, unlike Run in Terminal. |
 | Runbooks | Manuais | |
+| runner (a CI's machine that runs checks) | executor | GitHub's Portuguese docs say "executor". |
 | Runs on | Roda em | |
 | Save secret / Don't save (an ask for a secret) | Salvar segredo / Não salvar | The ask card's buttons; never the word for keep. |
 | saved reset (a provider's, refills the allowance) | redefinição salva | ChatGPT's saved resets for Codex; Infinitary uses one only when the person chooses Use a saved reset, through Codex. |
@@ -231,6 +238,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | standing reply (your words kept on a task, which pass its holds) | resposta permanente | Feminine. |
 | start | iniciar, começar | |
 | starter | ponto de partida | |
+| Startup disk | Disco de inicialização | The system volume, not a user-chosen disk name. |
 | Steer (button) | Orientar |  |
 | stop | parar | |
 | story (a change's) | história | |
@@ -247,7 +255,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | tenant (a Microsoft Entra tenant) | locatário | Microsoft's own Portuguese word ("restrições de locatário"); in the administrator guide's section on the crew's browser. |
 | test call (a live voice model's) | ligação de teste | The one short call that checks a live voice model when it is picked. |
 | Text size; Text Size, Control Center (iOS's own names) | Tamanho do texto; Tamanho do Texto, Central de Controle | iOS's own Portuguese names for the control. |
-| the checks | as verificações | "As verificações passaram", "As verificações falharam", "As verificações estão em execução". |
+| the checks | as verificações | "As verificações passaram", "As verificações falharam", "As verificações estão em execução"; their state alone agrees in the feminine plural, a run started by hand under the same label too: "aprovadas", "canceladas", "puladas", "com falha". |
 | the record (a task's record) | o registro, registro da tarefa | |
 | Theme: Device / Dark / Light | Tema: Dispositivo / Escuro / Claro |  |
 | this computer | este computador | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
@@ -266,6 +274,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | version (replaces SHA, hash) | versão | Feminine, and a bare {version} takes the article: "a {version}", "uma versão mais nova". |
 | vote (on a shared card's options) | voto, votar | Voting is "a votação". |
 | waiting on others (sub-line under Working) | aguardando outras pessoas | |
+| watch (on a crewmate's change while its checks run) | acompanhamento, acompanhar | "A mudança é acompanhada", "o acompanhamento termina". |
 | web search (Settings > Intelligence list) | pesquisa na web | Exa Free keeps its own name. |
 | where the project lives | onde o projeto fica | "o host do projeto" where the English says the project's host. |
 | window wash | véu da janela | The theme color laid over the blurred background. |

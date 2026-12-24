@@ -40,6 +40,7 @@ import { conversationFocus, projectFocus } from "./projectFocus";
 import { mirrorCardAnswers } from "./savedCardAnswers";
 import { shownEntry, withoutKey } from "./stack";
 import { openNotifiedCard, type StackSlice, stackSlice } from "./stackActions";
+import { followStageBoard } from "./stageBoard";
 import { STRIP_ROUNDS } from "./strip";
 import { type VoiceSlice, voiceSlice } from "./voice";
 
@@ -318,21 +319,32 @@ function readDevicesShown(round = new ReadRound()): Promise<void> {
     .catch(() => {});
 }
 
-/**
- * Whether Settings -> Secrets is offered and what for, and whether the crew's
- * part is off (`readSecretsOffer`), at start and on each Secrets change;
- * unanswered, the last known stays.
- */
+// A system unlock outside the app sends no push. Only while a Linux start is
+// locked, repeat the small status read, never the list or history.
+const RECHECK_LOCK_MS = 5_000;
+let lockCheck: ReturnType<typeof setTimeout> | undefined;
+let secretsRead = 0;
+
 function readSecretsShown(round = new ReadRound()): Promise<void> {
+  clearTimeout(lockCheck);
+  const read = ++secretsRead;
   return readSecretsOffer(round)
-    .then(({ shown, crewOff, sitesOnly }) =>
+    .then(({ shown, crewOff, sitesOnly, restartLock }) => {
+      // An earlier read must not bring the card back after an unlock or reconnect.
+      if (read !== secretsRead) return;
       useShellStore.setState({
         secretsShown: shown,
         secretsCrewOff: crewOff,
         secretsSitesOnly: sitesOnly,
-      }),
-    )
-    .catch(() => {});
+      });
+      useShellStore.getState().showRestartLock(restartLock);
+    })
+    .catch(() => {})
+    .finally(() => {
+      const s = useShellStore.getState();
+      if (read === secretsRead && s.restartLockId && !changesOff(s.thisMac))
+        lockCheck = setTimeout(readSecretsShown, RECHECK_LOCK_MS);
+    });
 }
 
 /** Whether calls are offered (`inf:call:shown`); unanswered, the last known stays. */
@@ -390,18 +402,20 @@ windowReads.follow((round, reload) => {
 function readBoard(round?: ReadRound): Promise<void> {
   // The orbit has no use for closed rows: they never fly.
   return readBoardWithoutClosed(round)
-    .then((board) => {
-      seedCrew(crewOrbit(), board.tasks, stageNow());
-      reconcileCrew(crewOrbit(), board, stageNow());
-      useShellStore.setState({
-        crewActivity: Object.fromEntries(
-          board.tasks
-            .filter((task) => task.kind === "work" && task.status === "active")
-            .map((task) => [task.id, task.activity]),
-        ),
-      });
-    })
+    .then(seatCrew)
     .catch(() => {});
+}
+
+function seatCrew(board: TaskBoard): void {
+  seedCrew(crewOrbit(), board.tasks, stageNow());
+  reconcileCrew(crewOrbit(), board, stageNow());
+  useShellStore.setState({
+    crewActivity: Object.fromEntries(
+      board.tasks
+        .filter((task) => task.kind === "work" && task.status === "active")
+        .map((task) => [task.id, task.activity]),
+    ),
+  });
 }
 
 /**
@@ -548,7 +562,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     // view asks that first mate, so an ask refused while it is away is asked
     // again when it comes back in reach (applyThisMac).
     readDevicesShown();
-    // Asked once too: a build keeps protected storage or not for as long as it runs.
+    // The first status read also covers a lock already present at startup.
     readSecretsShown();
     readCallsShown();
     window.infinitary.policy?.onChange(setBrowserPolicy);
@@ -575,25 +589,20 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     }))
       .then((read) => (read ? openNotifiedCard(get) : undefined))
       .catch(() => {});
-    // The crew orbit's roster at boot (a side channel, never shell state).
-    void readBoard();
-    // A new or cleared wait, and a task's parts and their links, arrive on the
-    // sequenced board, not on task_changed, and so does a record erased with
-    // no close of its own, such as a failed start's (INF-2371). The stage reads the board the
+    // The crew orbit's roster at boot (a side channel, never shell state) is
+    // the first board the stage holds. A new or cleared wait, and a task's
+    // parts and their links, arrive on the sequenced board, not on
+    // task_changed, and so does a record erased with no close of its own,
+    // such as a failed start's (INF-2371). The stage reads the board the
     // Tasks panel reads, which folds the core's deltas and reads again on a
     // gap, so every board change moves the stage too.
-    appReadExecutor().subscribe(
-      "tasks.board",
-      { closed: false },
-      {
-        onValue: (value) => {
-          const board = value as TaskBoard;
-          applyCrewDependencies(crewOrbit(), board.tasks, stageNow());
-          reconcileCrew(crewOrbit(), board, stageNow());
-        },
-        onError: () => {},
+    followStageBoard(appReadExecutor(), {
+      seat: seatCrew,
+      move: (board) => {
+        applyCrewDependencies(crewOrbit(), board.tasks, stageNow());
+        reconcileCrew(crewOrbit(), board, stageNow());
       },
-    );
+    });
     // The activity feed is not shell state: its rail panel reads it from
     // the core over the read catalog (feed.recent - docs/ui-plugins.md),
     // which is also where its persistence across restarts lives.

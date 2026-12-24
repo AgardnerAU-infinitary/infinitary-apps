@@ -25,6 +25,7 @@ import {
 import { codeRanOut, orderedAccounts, type SignInView } from "../accounts/signInFlow";
 import { choicesForUseOn, savingUseOn, useUseOnProjects } from "../accounts/UseOnPanel";
 import { useCommandKeys } from "../app/keyHints";
+import { usePrivateVersion, withStandIns } from "../app/PrivateText";
 import { useShellStore } from "../app/store";
 import { Button, Switch } from "../design";
 import { type AccountActions, AccountGroup, LABEL_STYLE } from "./AccountGroup";
@@ -33,6 +34,7 @@ import { HOME_GROUP } from "./accountArrival";
 import { clockOf, computerTabWhy, groupRowView, rowView } from "./accountRows";
 import { CostLimitRow } from "./CostLimitRow";
 import { ComputerAccountGroups } from "./DeviceSignIns";
+import { DECISIONS_ITEM } from "./decisionsLanding";
 import { FIRSTMATE_SELECT_STYLE, FirstmateModelRow, SettingRow } from "./GeneralTab";
 import { ImageGenerationSection } from "./ImageGenerationSection";
 import { LiveVoiceGroup } from "./LiveVoiceGroup";
@@ -178,6 +180,7 @@ export function FirstmateAccountSelect({
   onChoose: (accountId: string) => void;
 }) {
   const current = choices.some((choice) => choice.id === chosen) ? (chosen as string) : "";
+  usePrivateVersion();
   return (
     <select
       aria-label={m.settingsSubscriptionsFirstmateAccountLabel()}
@@ -195,7 +198,9 @@ export function FirstmateAccountSelect({
       ) : null}
       {choices.map((choice) => (
         <option key={choice.id} value={choice.id} disabled={choice.unavailable !== undefined}>
-          {choice.unavailable ? `${choice.label} · ${choice.unavailable}` : choice.label}
+          {withStandIns(
+            choice.unavailable ? `${choice.label} · ${choice.unavailable}` : choice.label,
+          )}
         </option>
       ))}
     </select>
@@ -225,7 +230,7 @@ function webSearchAccountsKey(accounts: readonly AccountView[]): string {
     .join(",");
 }
 
-/** The Live voice list's reason to read again: an account, its switch or its sign-in changed. */
+/** Live voice's and Decisions' reason to read again: an account, its switch or its sign-in changed. */
 function liveVoiceAccountsKey(accounts: readonly AccountView[]): string {
   return accounts
     .map(
@@ -268,6 +273,14 @@ export function SubscriptionsTab() {
     void personalOff;
     void refreshPersonal();
   }, [personalOff, refreshPersonal]);
+  // A sign-in made with Settings open, here or from a locked row's Connect,
+  // names its decision models at once rather than at the next poll.
+  const decisionsAccountsKey = liveVoiceAccountsKey(accounts);
+  const refreshDecisions = decisionSave.refresh;
+  useEffect(() => {
+    void decisionsAccountsKey;
+    void refreshDecisions();
+  }, [decisionsAccountsKey, refreshDecisions]);
   const routingSave = useSettingSave(() => window.infinitary.settings.getRouting());
   const slots = slotSave.value;
   const decisions = decisionSave.value;
@@ -561,8 +574,11 @@ export function SubscriptionsTab() {
       : undefined,
   );
   // Call with no voice picked lands on the Live voice list, inside the Models heading.
+  // Secrets' kept decision model key lands on the Decisions list, inside the same heading.
   const liveVoiceArrival = useShellStore(
-    (s) => s.settingsItem?.section === "subscriptions" && s.settingsItem.item === LIVE_VOICE_ITEM,
+    (s) =>
+      s.settingsItem?.section === "subscriptions" &&
+      (s.settingsItem.item === LIVE_VOICE_ITEM || s.settingsItem.item === DECISIONS_ITEM),
   );
   useEffect(() => {
     if (!liveVoiceArrival) return;
@@ -853,6 +869,7 @@ export function SubscriptionsTab() {
             (slots && slots.models.length + slots.byName.length > 0) ? (
               <ModelsSection
                 accountsKey={liveVoiceAccountsKey(accounts)}
+                decisionsError={decisionSave.error}
                 saving={slotSave.saving || decisionSave.saving || routingSave.saving}
                 slots={slots}
                 routing={routing}
@@ -929,7 +946,6 @@ export function SubscriptionsTab() {
           }
         />
         <SettingError error={slotSave.error} surface="model-slots" />
-        <SettingError error={decisionSave.error} surface="decisions" />
         {error && (
           <div
             role="alert"

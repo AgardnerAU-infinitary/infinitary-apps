@@ -39,6 +39,7 @@ import { panelCommandRefusal, runPanelCommand } from "../plugins/panelCommands";
 import { boardOnScreen } from "../plugins/reads/appExecutor";
 import { offersReader, openReaderSheet } from "../settings/AllowanceReaderSheet";
 import { budgetSheetField, offersBudget, openBudgetSheet } from "../settings/BudgetSheet";
+import { DECISIONS_ITEM, DECISIONS_LANDING } from "../settings/decisionsLanding";
 import { startFirstmateMove } from "../settings/firstmateMove";
 import { HOME_UPDATE_CHECK, HOME_UPDATE_ROW } from "../settings/HomeUpdateRow";
 import { homeNoticeParts } from "../settings/homeUpdateWords";
@@ -702,6 +703,10 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     s.setAmbientMusic(!s.ambientMusic);
   },
   "ambient.style": () => openStyleList(),
+  "private.toggle": () => {
+    const s = useShellStore.getState();
+    s.setPrivateDetailsShown(!s.privateDetailsShown);
+  },
   "crew-grouping.computer": () => useShellStore.getState().setCrewGrouping("computer"),
   "crew-grouping.project": () => useShellStore.getState().setCrewGrouping("project"),
   "crew-grouping.none": () => useShellStore.getState().setCrewGrouping("none"),
@@ -784,9 +789,13 @@ export function openWebSearchServices(): void {
   openSettingsAt("subscriptions", "[data-web-search-remove], [data-web-search-add]");
 }
 
-/** Settings → Intelligence at the Decisions row's menu, where a decision model's key is replaced or removed. */
+/**
+ * Settings' Decisions list with the Models heading open, focus on a kept
+ * key's menu, where a decision model's key is replaced or removed.
+ */
 export function openDecisionModels(): void {
-  openSettingsAt("subscriptions", '[data-decision-row="answerer"] button');
+  useShellStore.setState({ settingsItem: { section: "subscriptions", item: DECISIONS_ITEM } });
+  openSettingsAt("subscriptions", DECISIONS_LANDING);
 }
 
 /**
