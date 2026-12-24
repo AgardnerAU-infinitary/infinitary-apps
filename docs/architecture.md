@@ -36,7 +36,31 @@ Releases are **properly signed and notarized**, never ad-hoc signed (captain-dir
 - **A task's browser reaches public websites over https, and the private sites the captain listed** (rev-10; `docs/task-browser.md`, "Where a page may go" and "Private sites"): the sites a task needs, chosen by its crewmate's instructions, never by the host.
   Every connection off this Mac's loopback goes through that browser's own connection guard (`src/core/browser/connectionGuard.ts`), which resolves the name itself and connects only to a public address it checked, so a public name that leads to this Mac or a private network is refused at the connection; a name on the captain's private sites list may also reach its private-network answers, over https or http, but never this Mac's loopback, link-local or metadata addresses; other plain http, certificate errors, site sign-in boxes and client certificates are refused too, and nothing falls back to the person's own browser.
   An UNPACKAGED dev checkout may additionally point the first mate seat at a local OpenAI-compatible endpoint the developer names in the environment (`docs/local-orchestrator.md`, roadmap 1.7); a packaged build cannot enable it, by contract test.
-- **Usage report destinations** (INF-6587's approved plan, `docs/usage-report.md`): Infinitary's own usage report reaches only the addresses its destinations name, over OTLP/HTTP or, where a company setup or the person's connection names it, OTLP/gRPC (INF-10595's approved plan) - a company's Claude Code reporting setup, or a reporting connection the person adds, while no administrator's policy turns that connection off (`docs/managed-policy.md`) - from the computer that keeps the ledger, with each destination's own headers, redirects refused, and counts, models, a custom model's provider name, cost estimates, the role, the saved kind of work, tool names and call ids, and in Claude Code's format each call's reasoning level, its session and prompt ids and the email of the person's own Claude Code login, where Claude's records carry it; never titles or project names, and words - each turn's prompts, replies and tool calls with their arguments, from the app's own session records, with recognized keys hidden - only to the person's connection while its switch is on.
+- **Usage report destinations** (INF-6587's approved plan,
+  `docs/usage-report.md`):
+  Infinitary's own usage report reaches only the addresses its destinations name,
+  over OTLP/HTTP or,
+  where a company setup or the person's connection names it,
+  OTLP/gRPC (INF-10595's approved plan) - a company's Claude Code reporting setup,
+  or a reporting connection the person adds,
+  while no administrator's policy turns that connection off (`docs/managed-policy.md`) - from the computer that keeps the ledger,
+  with each destination's own headers,
+  redirects refused,
+  and counts,
+  models,
+  a custom model's provider name,
+  cost estimates,
+  the role,
+  the saved kind of work,
+  tool names and call ids,
+  and in Claude Code's format each call's reasoning level,
+  its session and prompt ids and the email of the person's own Claude Code login,
+  where Claude's records carry it;
+  never titles or project names,
+  and words - each turn's prompts,
+  replies and tool calls with their arguments,
+  from the app's own session records,
+  with recognized keys hidden - only to the person's connection while its switch is on.
   With no destination nothing is sent.
   An administrator's managed Claude Code setup alone also gets, from each computer to its own managed setup, `infinitary.error` events (each failed turn, failed task and crash of the app's own processes, with role, task id and key, kind of work, harness, provider, model, the computer's name, the account the app runs under and the error's kind, and the error's words, keys hidden and cut at 1,000 characters, only where that setup's `OTEL_LOG_TOOL_DETAILS` is on) and a heartbeat (the computer's name and account, the app's version, a digest of the administrator policy, the switches it turns on and the batches waiting); its batches wait on disk until accepted, for at most seven days and 100 MB.
   The same setup also gets the audit stream (`docs/audit-stream.md`), where it takes logs: each top-level page the crew's browser opened or was refused, each download with its size and SHA-256, each integration call with its kind, connection, action, effect, caller, approval and outcome, and each shell command the first mate or a crewmate asked for on Pi or Antigravity (Claude's own client sends its own), with its duration, and on Pi its exit code and a background job's end, each with the task's id and key, role, harness, the Claude sign-in's email where the setup names one, the computer's name and the account the app runs under, from the computer it happened on and crossed to the home for the home's setup; a page's whole address, a download's file name, a call's input and a command's whole text and folder, keys hidden and the input and command cut at 2,000 characters, only where that setup's `OTEL_LOG_TOOL_DETAILS` is on, and never a prompt, a reply or a task's title.
