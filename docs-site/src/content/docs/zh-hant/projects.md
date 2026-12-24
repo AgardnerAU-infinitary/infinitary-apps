@@ -1,33 +1,4 @@
 ---
-source:
-  start:
-    "ffd055e0083c7e6c"
-  "#add-a-project":
-    "169b0c82936a5163"
-  "#your-github-gitlab-or-bitbucket-sign-in":
-    "bb876d3cdfb6c2ce"
-  "#several-accounts-on-one-host":
-    "84ac770fc26786cb"
-  "#several-repositories-in-one-project":
-    "32a59e372a5d527f"
-  "#move-a-repository-to-another-project":
-    "c8f36ce7b626de8d"
-  "#tags":
-    "6943174dfe3fb49d"
-  "#working-copies":
-    "d41ec02a271c0d74"
-  "#focus-on-one-project":
-    "063e21dd28f4633a"
-  "#how-changes-reach-your-project":
-    "6049a8fd02f8feb8"
-  "#settings-from-a-projects-files":
-    "082a97436fcc7e45"
-  "#the-accounts-a-project-uses":
-    "6b0171e915a198d4"
-  "#remove-a-project":
-    "075fb61057ceb150"
-  "#next":
-    "064e29330dd32907"
 title: 專案
 description: 如何把專案加入 Infinitary、在一個專案裡放進多個存放庫、為專案建立標籤、讓視窗聚焦在一個專案、選擇變更的合併方式，以及移除專案。
 ---
@@ -183,7 +154,7 @@ Bitbucket 專案也可以選擇批次 pull request，它的合併會遵循它在
 - 其他專案的卡片會等到聚焦改變後再出現。
   不會有任何東西被關閉，每個專案也照樣會傳送通知。
 - 訊息框上方的幾行和[完整對話](/zh-hant/the-first-mate/#the-whole-conversation)只顯示這個專案的訊息和卡片，以及不屬於任何專案的內容。
-- 按鈕旁的一行短字會告訴你其他地方有幾項任務在等你，例如「其他地方有 2 項等你處理」。
+- 按鈕旁的一行短字會告訴你其他地方有幾項任務在等你，例如「其他專案有 2 項等你處理」。
 - 你傳的每則訊息都會讓大副知道目前聚焦的專案。
   除非你指定別的專案，新工作會放進這個專案，大副的回答和對多項任務的操作也只涵蓋這個專案，並說明略過了什麼。
 

@@ -1173,6 +1173,42 @@
       <string>“%1$@ %2$ld”</string>
     </dict>
   </dict>
+  <key>cardRevisionLinkChange</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@number@</string>
+    <key>number</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Alteração %1$ld</string>
+      <key>many</key>
+      <string>Alteração %1$ld</string>
+      <key>other</key>
+      <string>Alteração %1$ld</string>
+    </dict>
+  </dict>
+  <key>cardRevisionLinkNumbered</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@number@</string>
+    <key>number</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$@ %2$ld</string>
+      <key>many</key>
+      <string>%1$@ %2$ld</string>
+      <key>other</key>
+      <string>%1$@ %2$ld</string>
+    </dict>
+  </dict>
   <key>cardRunFinished</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -1243,6 +1279,24 @@
       <string>%1$@ tem %2$ld redefinições salvas que você pode usar agora para renovar a franquia.</string>
       <key>other</key>
       <string>%1$@ tem %2$ld redefinições salvas que você pode usar agora para renovar a franquia.</string>
+    </dict>
+  </dict>
+  <key>cardShareAllowanceUnlimited</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld link gratuito em uso, sem limite.</string>
+      <key>many</key>
+      <string>%1$ld de links gratuitos em uso, sem limite.</string>
+      <key>other</key>
+      <string>%1$ld links gratuitos em uso, sem limite.</string>
     </dict>
   </dict>
   <key>cardShareDayCount</key>
@@ -1585,6 +1639,24 @@
       <string>%1$ld de projetos</string>
       <key>other</key>
       <string>%1$ld projetos</string>
+    </dict>
+  </dict>
+  <key>feedBatchAnswerSendBack</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld alteração do lote retido devolvida</string>
+      <key>many</key>
+      <string>%1$ld alterações do lote retido devolvidas</string>
+      <key>other</key>
+      <string>%1$ld alterações do lote retido devolvidas</string>
     </dict>
   </dict>
   <key>feedBatchFormedMany</key>
@@ -2899,6 +2971,24 @@
       <string>%1$ld trabalhando</string>
       <key>other</key>
       <string>%1$ld trabalhando</string>
+    </dict>
+  </dict>
+  <key>projectFilesFaultLongKey</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@limit@</string>
+    <key>limit</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ tem um nome com mais de %1$ld caractere; um nome mais curto funciona.</string>
+      <key>many</key>
+      <string>%2$@ tem um nome com mais de %1$ld de caracteres; um nome mais curto funciona.</string>
+      <key>other</key>
+      <string>%2$@ tem um nome com mais de %1$ld caracteres; um nome mais curto funciona.</string>
     </dict>
   </dict>
   <key>projectSummaryIdle</key>
@@ -5295,6 +5385,24 @@
       <string>Mais %1$ld projetos</string>
     </dict>
   </dict>
+  <key>shellProjectWaitingElsewhere</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld esperando em outro projeto</string>
+      <key>many</key>
+      <string>%1$ld esperando em outros projetos</string>
+      <key>other</key>
+      <string>%1$ld esperando em outros projetos</string>
+    </dict>
+  </dict>
   <key>taskChecksAllowedToFailCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -5666,11 +5774,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$ld concluído</string>
+      <string>%1$ld feito</string>
       <key>many</key>
-      <string>%1$ld concluídos</string>
+      <string>%1$ld feitos</string>
       <key>other</key>
-      <string>%1$ld concluídos</string>
+      <string>%1$ld feitos</string>
     </dict>
   </dict>
   <key>uiTaskFactsFoldedMore</key>

@@ -34,6 +34,7 @@ import type { RepoView } from "@shared/repos";
 import { resolvedWorkBranch } from "@shared/workingBranch";
 import {
   type Forge,
+  ForgeBranchMissing,
   type ForgeChange,
   type ForgeCheck,
   type ForgeChecks,
@@ -349,6 +350,11 @@ export type BatchesOptions = {
     cause?: "approval" | "combine";
     base?: string;
     trial?: true;
+    /**
+     * Only the batch's repair hears it: a repair recorded after the refusal, which the change's
+     * crewmate already heard (`tellLaterRepair`).
+     */
+    repairOnly?: true;
   }) => void;
   /** A line for the Activity feed, as a fact so it follows the language. */
   note: (fact: Said) => void;
@@ -752,6 +758,7 @@ export class Batches {
       taskNote: (taskId, line) => this.options.taskNote(taskId, line),
       sentBack: (change, sent, earlier) => this.options.sentBack(change, sent, earlier),
       settle: (taskIds) => this.options.settle(taskIds),
+      name: (record, taskId) => memberName(this.options, record, taskId),
       ...(this.options.repairRefused ? { repairRefused: this.options.repairRefused } : {}),
     };
   }
@@ -1680,8 +1687,7 @@ export class Batches {
     try {
       return await forge.branchHead(branch);
     } catch (caught) {
-      // The host's refusal is its answer for a branch that is gone.
-      if (caught instanceof ForgeError && caught.failure === "refused") return undefined;
+      if (caught instanceof ForgeBranchMissing) return undefined;
       throw caught;
     }
   }

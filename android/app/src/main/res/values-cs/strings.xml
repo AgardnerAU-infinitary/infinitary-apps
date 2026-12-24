@@ -789,6 +789,7 @@
     <string name="batchesPanelWhoStalled">Tuto dávku nic neposouvá dál: úkol %1$s se zastavil a neběží žádné kontroly.</string>
     <string name="batchesPanelWhoUnconfirmed">Hostitel vašeho projektu sloučení nepotvrdil. Nic se znovu neodeslalo: „Zkusit znovu“ odešle nové sloučení.</string>
     <string name="batchesReadWords">vaše dávky schválených změn</string>
+    <string name="batchesRetryApprovalEnded">Dávka %3$s se znovu nesestavila, takže nic nebylo pushnuto: schválení úkolu %2$s skončilo, zatímco byla dávka zadržena na %1$s. Schvalte %2$s znovu v této verzi, nebo vraťte změnu, jejíž schválení skončilo; verze schválená později čeká ve frontě na další dávku.</string>
     <string name="bedrockAddressInvalid">Tuto adresu nelze použít: napište ji celou, začínající https://, bez přihlašovacích údajů, dotazu a znaku #.</string>
     <string name="bedrockAddressMoved">Adresa %1$s teď vede jinam než v době, kdy byla schválena. Pro schválení se znovu přihlaste k Amazon Bedrock.</string>
     <string name="bedrockAddressNotFound">Adresu %1$s se nepodařilo najít.</string>
@@ -1465,8 +1466,26 @@
     <string name="cardRevisionLinePreview">náhled</string>
     <string name="cardRevisionLineQuestion">otázka</string>
     <string name="cardRevisionLineQuiet">Změněno: %1$s; otázka a její volby zůstaly beze změny</string>
+    <string name="cardRevisionLineSaved">upraveno: %1$s</string>
     <string name="cardRevisionLineText">text</string>
     <string name="cardRevisionLineTitle">název</string>
+    <string name="cardRevisionLinkBlankHeading">Změna</string>
+    <string name="cardRevisionLinkButtons">Tlačítka</string>
+    <plurals name="cardRevisionLinkChange">
+        <item quantity="one">Změna %1$s</item>
+        <item quantity="few">Změna %1$s</item>
+        <item quantity="many">Změna %1$s</item>
+        <item quantity="other">Změna %1$s</item>
+    </plurals>
+    <plurals name="cardRevisionLinkNumbered">
+        <item quantity="one">%1$s %2$s</item>
+        <item quantity="few">%1$s %2$s</item>
+        <item quantity="many">%1$s %2$s</item>
+        <item quantity="other">%1$s %2$s</item>
+    </plurals>
+    <string name="cardRevisionLinkPreview">Náhled aktualizován</string>
+    <string name="cardRevisionLinkTitle">Název</string>
+    <string name="cardRevisionLinkWhole">Celá karta</string>
     <string name="cardRevisionLinksUnavailable">Odkazy na změny nejsou k dispozici</string>
     <string name="cardRevisionMore">Další: %1$s</string>
     <string name="cardRevisionShowFewer">Zobrazit méně</string>
@@ -1510,6 +1529,12 @@
     </plurals>
     <string name="cardSavedResetsOpenPage">Otevřít stránku využití na webu %1$s</string>
     <string name="cardShareAllowance">Používané bezplatné odkazy: %1$s z %2$s.</string>
+    <plurals name="cardShareAllowanceUnlimited">
+        <item quantity="one">Používá se %1$s bezplatný odkaz, bez omezení počtu.</item>
+        <item quantity="few">Používají se %1$s bezplatné odkazy, bez omezení počtu.</item>
+        <item quantity="many">Používá se %1$s bezplatného odkazu, bez omezení počtu.</item>
+        <item quantity="other">Používá se %1$s bezplatných odkazů, bez omezení počtu.</item>
+    </plurals>
     <string name="cardShareChanged">Karta se od sdílení změnila a „Aktualizovat odkaz“ odešle tuto verzi.</string>
     <string name="cardShareClose">Zavřít</string>
     <string name="cardShareClosed">Sdílení přes odkaz je zatím uzavřené</string>
@@ -2073,6 +2098,9 @@
     <string name="crewmateApp">Od aplikace</string>
     <string name="crewmateBrief">Zadání</string>
     <string name="crewmateCard">Karta</string>
+    <string name="crewmateCarryOnNoLevel">Úkol %1$s nemá v záznamu žádnou úroveň, na které by mohl pokračovat, takže zůstává tam, kde běží.</string>
+    <string name="crewmateCarryOnWaitsReset">Žádný model úrovně %1$s teď úkol %2$s nepřevezme, takže zůstává tam, kde běží, dokud se jeho limit neobnoví v %3$s.</string>
+    <string name="crewmateCarryOnWaitsResetUnknown">Žádný model úrovně %1$s teď úkol %2$s nepřevezme, takže zůstává tam, kde běží. Kdy se jeho limit obnoví, není známo.</string>
     <string name="crewmateChange">Pull request</string>
     <string name="crewmateClaudeRanOutMoved">Účet %2$s vyčerpal limit, takže se tento úkol sám přesunul na účet Claude %1$s; jeho konverzace zůstává zachována</string>
     <string name="crewmateClaudeRunOutMoveFailed">Tento úkol se nepodařilo přesunout z účtu %2$s, který vyčerpal limit: %1$s</string>
@@ -2639,9 +2667,21 @@
     <string name="feedAnswered">Zodpovězeno</string>
     <string name="feedAnsweredWith">Zodpovězeno: %1$s</string>
     <string name="feedAsksFirst">nejdřív se zeptá</string>
+    <plurals name="feedBatchAnswerSendBack">
+        <item quantity="one">vrácena %1$s změna ze zadržené dávky</item>
+        <item quantity="few">vráceny %1$s změny ze zadržené dávky</item>
+        <item quantity="many">vráceno %1$s změny ze zadržené dávky</item>
+        <item quantity="other">vráceno %1$s změn ze zadržené dávky</item>
+    </plurals>
+    <string name="feedBatchAnswerTryAgain">vyžádán nový pokus o zadrženou dávku</string>
     <string name="feedBatchBlocked">%3$s: dávka %1$s prošla kontrolami a služba %2$s ji zadržuje kvůli povinnému posouzení nebo jinému pravidlu hlavní větve. Sloučí se, jakmile ji to pravidlo pustí.</string>
     <string name="feedBatchBlockedHost">%2$s: dávka %1$s prošla kontrolami a hostitel projektu ji zadržuje kvůli povinnému posouzení nebo jinému pravidlu hlavní větve. Sloučí se, jakmile ji to pravidlo pustí.</string>
     <string name="feedBatchChecksNotCancelled">%3$s: dávka %2$s se zastavila, ale kontroly, které pro ni ještě běží, se u hostitele projektu nezrušily, takže poběží až do konce: %1$s</string>
+    <string name="feedBatchControlPause">nové dávky projektu %1$s pozastaveny</string>
+    <string name="feedBatchControlResume">nové dávky projektu %1$s obnoveny</string>
+    <string name="feedBatchControlStartNow">další dávka projektu %1$s spuštěna hned</string>
+    <string name="feedBatchControlStop">dávka #%1$s projektu %2$s zastavena; její změny čekají v řadě, pozastavené</string>
+    <string name="feedBatchControlStopOpen">otevřená dávka projektu %1$s zastavena; její změny čekají v řadě, pozastavené</string>
     <string name="feedBatchCreditMissing">%2$s: změna „%3$s“ je sloučena a její commit už jako autory neuvádí: %1$s.</string>
     <string name="feedBatchFixClosed">%2$s: dávka %1$s zůstává zadržena, protože oprava, na kterou čekala, se uzavřela dřív, než byla její úprava schválena. Zadržení ukončí úprava z jiné opravy nebo „Zkusit znovu“.</string>
     <plurals name="feedBatchFormedMany">
@@ -2762,6 +2802,10 @@
     <string name="feedHandedToFirstmate">Předáno vašemu prvnímu důstojníkovi, který to udělá vlastními nástroji</string>
     <string name="feedLineKeptByDirection">Zůstává tady ve frontě náročných běhů, jak říká vaše zásada: %1$s</string>
     <string name="feedLineKeptOnCard">Zůstává tady ve frontě náročných běhů: ponechán vaší volbou, takže se přesun už znovu nenabízí</string>
+    <string name="feedLoadLineStoppedDiskFull">Náročné běhy na %1$s zastaveny: disk je plný. Znovu začnou, jakmile bude místo.</string>
+    <string name="feedLoadLineStoppedNotWritable">Náročné běhy na %1$s zastaveny: Infinitary nemůže zapisovat do své datové složky. Znovu začnou, jakmile bude moct.</string>
+    <string name="feedLoadLineStoppedOther">Náročné běhy na %1$s zastaveny: jejich frontu se nepodařilo uložit. Znovu začnou, jakmile se uloží.</string>
+    <string name="feedLoadLineStoppedUnreadable">Náročné běhy na %1$s zastaveny: uloženou frontu náročných běhů nelze přečíst.</string>
     <string name="feedMerged">Sloučeno</string>
     <string name="feedMergesOnItsOwn">slučuje sám</string>
     <string name="feedModelCreditsRanOut">tento model potřebuje využití navíc a to je vyčerpané – pokračuje, jakmile bude využití navíc znovu k dispozici nebo se tarif obnoví</string>
@@ -5319,6 +5363,12 @@
     <string name="projectFilesFaultEmptyPrompt">Soubor %1$s je prázdný.</string>
     <string name="projectFilesFaultGrant">Soubor %2$s uvádí %1$s, což uděluje jen aplikace.</string>
     <string name="projectFilesFaultInvalid">Soubor %2$s má neplatnou hodnotu v poli %1$s.</string>
+    <plurals name="projectFilesFaultLongKey">
+        <item quantity="one">Název %2$s je delší než %1$s znak; kratší název funguje.</item>
+        <item quantity="few">Název %2$s je delší než %1$s znaky; kratší název funguje.</item>
+        <item quantity="many">Název %2$s je delší než %1$s znaku; kratší název funguje.</item>
+        <item quantity="other">Název %2$s je delší než %1$s znaků; kratší název funguje.</item>
+    </plurals>
     <string name="projectFilesFaultNotJson">Soubor %1$s není platný JSON.</string>
     <string name="projectFilesFaultNotText">Soubor %1$s není textový soubor.</string>
     <string name="projectFilesFaultPassed">Soubor %1$s uvádí okamžik, který už minul.</string>
@@ -5994,9 +6044,9 @@
     <string name="recordNoteMergeBatchFormedWithout">Bez této změny vznikla nová dávka. %1$s. Žádná dávka tuto změnu neponese, dokud se změna onoho úkolu nevrátí do fronty nebo se onen úkol neuzavře.</string>
     <string name="recordNoteMergeBatchLeftOut">Tato změna byla vynechána ze své dávky, protože %1$s. Aktualizujte větev a ukažte novou verzi; ostatní změny pokračovaly.</string>
     <string name="recordNoteMergeBatchLeftOutAhead">Tato změna byla vynechána ze své dávky, protože %1$s. Zatím nelze nic udělat, protože větev, do které míří práce, tuto změnu neobsahuje: její sloučení pokračuje, jakmile se ta dávka sloučí nebo ji ta změna opustí.</string>
-    <string name="recordNoteMergeBatchRebuild">Tato změna se střetává s otevřenou dávkou: %2$s. Její člen posádky dostal pokyn, aby ji teď znovu sestavil na verzi dávky %1$s, takže se zařadí do fronty hned za změny té dávky.</string>
+    <string name="recordNoteMergeBatchRebuild">Tato změna se střetává s otevřenou dávkou: %2$s. Její člen posádky dostal pokyn, aby ji teď znovu sestavil na verzi dávky %1$s, takže se zařadí do fronty za změny té dávky a za ty, které už čekají.</string>
     <string name="recordNoteMergeBatchRebuildMain">Tato změna čeká ve frontě na další dávku, ale %2$s. Její člen posádky dostal pokyn, aby ji teď aktualizoval podle větve, do které míří práce, ve verzi %1$s.</string>
-    <string name="recordNoteMergeBatchRebuildWaiting">Tato změna se střetává se změnami, které na další dávku čekají před ní: %2$s. Její člen posádky dostal pokyn, aby ji teď znovu sestavil na %1$s, zkušební verzi další dávky, takže se zařadí do fronty hned za ně.</string>
+    <string name="recordNoteMergeBatchRebuildWaiting">Tato změna čeká ve frontě na další dávku, ale %2$s. Její člen posádky dostal pokyn, aby ji teď znovu sestavil na %1$s, zkušební verzi další dávky, takže se zařadí do fronty za všechny změny, které v tu chvíli čekají.</string>
     <plurals name="recordNoteMergeBatchSentBack">
         <item quantity="one">Ze zadržené dávky byla vrácena jedna změna: %2$s</item>
         <item quantity="few">Ze zadržené dávky byly vráceny %1$s změny: %2$s</item>
@@ -9979,6 +10029,10 @@
     <string name="settleFollowupDeferred">po tomto sloučení čeká na vaše „Spustit“</string>
     <string name="settleFollowupDeferredSentence">Čeká, až se tato změna sloučí, a pak na vaše „Spustit“. Toto sloučení nezdržuje.</string>
     <string name="settleFollowupFilingVerdict">Verdikt vašeho prvního důstojníka: %1$s</string>
+    <string name="settleHoldCommitAfterCard">po její kartě sloučení přišel novější commit – její člen posádky musí kartu ukázat znovu</string>
+    <string name="settleHoldCrewmateWaiting">její člen posádky čeká na vás – odpovězte mu, nebo ji slučte sami</string>
+    <string name="settleHoldOpenQuestion">otázka k ní čeká na vaši odpověď – odpovězte na ni, nebo ji slučte sami</string>
+    <string name="settleHoldStoryNotReady">její příběh zatím neodpovídá verzi ke sloučení – její člen posádky ho musí aktualizovat</string>
     <string name="settleIntoBranch">do větve %1$s</string>
     <string name="settleLinesGenerated">generované: %1$s</string>
     <string name="settleLinesGeneratedRest">%1$s v generovaných souborech</string>
@@ -10235,6 +10289,12 @@
     <string name="shellProjectMoreMenu">Další projekty</string>
     <string name="shellProjectPillWords">%2$s · čeká na vás: %3$s · probíhá: %4$s · nečinné: %1$s</string>
     <string name="shellProjectShowAll">Zobrazit všechny projekty</string>
+    <plurals name="shellProjectWaitingElsewhere">
+        <item quantity="one">%1$s čeká jinde</item>
+        <item quantity="few">%1$s čekají jinde</item>
+        <item quantity="many">%1$s čeká jinde</item>
+        <item quantity="other">%1$s čeká jinde</item>
+    </plurals>
     <string name="shellPromptCheckConnection">nejdřív zkontrolujte připojení</string>
     <string name="shellPromptConnectFirst">nejdřív připojte předplatné</string>
     <string name="shellPromptFirstTask">zadejte svému prvnímu důstojníkovi úkol</string>

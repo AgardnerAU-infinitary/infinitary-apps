@@ -29,6 +29,7 @@ import { createServices } from "./services";
 import { SIGN_IN_RETURN, SIGN_IN_RETURN_WORDS, SignInReturns } from "./signInReturns";
 import { type Standbys, standbyCopies } from "./standby/wiring";
 import { giveCacheBackAtRest } from "./storage/cacheAtRest";
+import { foldLogOffThread } from "./storage/logFold";
 import { schedulePendingQueryIndexes } from "./storage/queryIndexes";
 import { recordStartAtLogin } from "./storage/startAtLoginRecord";
 import { homeViewWindows } from "./viewWindows";
@@ -126,8 +127,8 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   // the records and the crew, and only this computer's window, opened
   // beside it in another program, touches the desktop (docs/run.md, "The
   // window opened beside it"). So its own Dock call does nothing, it posts
-  // no notification, and a page's file picker, a Secrets recovery's pickers
-  // and a panel's picture are the window's to take.
+  // no notification, and a page's file picker, a Secrets recovery's pickers,
+  // a panel's picture and, on Linux, Copy value's write are the window's to take.
   const ownWindow = options.startedByCommand
     ? new OwnWindow((asked) => events.emit("inf:own-window:ask", asked))
     : undefined;
@@ -151,11 +152,21 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
             : {}),
           // This program draws no panel: the window beside it photographs its own.
           capture: { capturePanel: (input) => ownWindow.capturePanel(input) },
-          ...(given.secrets?.recovery?.atPaths
+          ...(given.secrets
             ? {
                 secrets: {
                   ...given.secrets,
-                  recovery: besideRecovery(ownWindow, given.secrets.recovery.atPaths),
+                  ...(given.secrets.recovery?.atPaths
+                    ? { recovery: besideRecovery(ownWindow, given.secrets.recovery.atPaths) }
+                    : {}),
+                  ...(given.secrets.clipboard
+                    ? {
+                        clipboard: ownWindow.secretClipboard(
+                          given.secrets.clipboard,
+                          given.app.platform,
+                        ),
+                      }
+                    : {}),
                 },
               }
             : {}),
@@ -348,6 +359,10 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
         if (!savedWork.signal.aborted) console.warn("[workspace] saved work was not read:", caught);
       })
       .finally(letCleanupsRun);
+  const stopLogFold = foldLogOffThread(services.recordDatabase, {
+    repeat: restClock.every,
+    log: (line) => console.warn(line),
+  });
   // Build any new or changed optional query indexes after the core starts
   // running so first starts after updates never stall database open (INF-9443, INF-9464).
   const cancelDeferredIndexes = paused
@@ -379,6 +394,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       services.runNote.end();
       cancelDeferredIndexes();
       stopCacheRest();
+      const logFolded = stopLogFold();
       savedWork.abort();
       letCleanupsRun();
       // The health log dates the quit and the sign-in on file first, so a
@@ -440,6 +456,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
         records,
         catalog,
         usageSent,
+        logFolded,
         freezeStopped,
       ]).then(() => services.stopGitRoute());
     },

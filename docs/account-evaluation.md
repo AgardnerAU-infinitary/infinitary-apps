@@ -160,6 +160,14 @@ The stand-in seat answers the served turn at once without ending it, so the modu
 `tests/firstmate-reads-eval.test.ts` checks that a read reaches the case's project in the commands arm, that the tools arm serves none and that each case serves the same turn on every build; it shows host behavior, never a model choosing to read.
 The same run-sheet approval and Claude-client requirements apply, with the unused builder selection named explicitly.
 
+## First mate thread read evaluation
+
+Use `--module scripts/evals/firstmateThreadRead.ts` for five copies of one first mate case, the turn INF-16764 traced: under the first mate's own note on when the next alpha publishes, the captain asks "is it indeed including it though?", and the case serves the production turn that line produces, `about:` line included.
+The fix the note names is a task in a disposable `infinitary` project with an inert owner session to steer, holding the last report its record held and waiting for a merge batch; the note names it by its fresh key.
+The expected turn starts a read that can settle the question, such as a steer to the fix's task, and answers saying what it started; a reply that says it has not checked with nothing started is the non-answer the case counts.
+Each case's recorded `state` lists the tasks the turn steered (`steered`) and started (`started`) beside the note's thread; read the recorded calls for what it looked up first.
+The same run-sheet approval and Claude-client requirements apply, with the unused builder selection named explicitly.
+
 ## Heartbeat guide evaluation
 
 Use `--module scripts/evals/heartbeat.ts` for the Heartbeat runbook's four first mate cases: each serves the beat the production scheduler delivers, from the rule the runbook brings, with the runbook switched on so its guide is named in the served instructions and answers its read; every case, the quiet one too, allows one request for that read.
@@ -439,6 +447,8 @@ The Claude crewmate keeps the run inside its turn:
   No environment secret or command-line secret is set.
 - Registry bytes are hashed before and after.
   If the running app itself changes account metadata, the evaluation becomes invalid too; never restore an older registry over the app's newer one.
+  A paired comparison, which runs for hours, reads only its own account's sign-in from that file (`comparedSignIn` in `scripts/evals/claudeCodeCompareRuntime.ts`): the row's id, provider, kind, enabled state, creation time and login.
+  Another account's row, a pin or a mark the app keeps on the compared account, such as a spent allowance, does not void it.
 - `tests/eval-auth-turn-taking.test.ts` runs two processes against one disposable auth file and a single-use expired fake OAuth server, for both provider ids.
   The installed Pi resolver and file store refresh exactly once, both processes receive the new auth and both resolve again.
   This verifies the shared refresh-lock mechanism, not the real providers' OAuth endpoints, and spends no allowance.
@@ -700,6 +710,7 @@ Each arm adds its sentence to the one before.
 The cases run one run at a time over every arm, so a round that stops early leaves the arms' measured runs at most one apart.
 The module raises a case's request allowance to 16 (`builderCalls`), keeps it whole (`wholeAllowances`) and reserves the whole round's calls and input on one sheet; a round of all four arms three times passes the runner's 500 million token ceiling, so a round names fewer arms or runs.
 Each case's task asks for direct pull request delivery on its own record, as its brief says, and `show_merge_card` puts the card up through the case's card service under the task's own card id with the story's body, so a read of it right after says it is open with its story, and a report that names it as the card the captain reads is accepted.
+`emit_card` takes a picture or a recording by the path `capture` or `record_demo` answered, as the app takes one from a crewmate's evidence folder: the shared host checks it in the folder the case saved it in (`SavedEvidence`), and a path no capture answered is refused in the app's words.
 `scorePictures` fails a case that did not end normally, then reads its first accepted story: a seen case passes with no no-picture line and, for each named view, one view whose Before was captured at base and whose After at head, as a recording where the jump needs one; an unseen case passes with a no-picture line and no pictured view.
 Score with `node scripts/evals/before-after-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`, which writes `before-after-pictures-scores.json` with each arm's seen and unseen passes, misses (cases that ended normally and failed) and cut cases, refused stories and runs that took a base capture.
 `tests/before-after-pictures-eval.test.ts` proves each arm serves its words and that the scorer tells a right finish from a wrong one for every fixture, never a model's choice.
@@ -757,7 +768,7 @@ Every sheet binds that source and the manifest's Claude client: the executable e
 Name the same Claude account and `claude-opus-5-5` for both roles.
 Both sides use `xhigh` effort and no retries.
 The Infinitary trial runs a fresh first mate filing turn with the original words and the production prompt, then the production Default builder on the task's prepared intent brief, ending at the first accepted story.
-The plain trial refuses an account folder holding user instructions (`CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md` or `rules/`), settings, agents, skills or commands, and any `plugins/` entry besides the client's own plugin directory cache (`plugin-directory-cache-v2.json`) and its built-in AGENTS.md loader's usage record (`store/cc-plugin-agents-md_builtin-*.json`); the refusal names the entry it found.
+The plain trial refuses an account folder holding user instructions (`CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md` or `rules/`), settings, agents or commands, any `skills/` entry besides `synced/`, where the client keeps what claude.ai synced, and any `plugins/` entry besides its own `synced/`, the client's own plugin directory cache (`plugin-directory-cache-v2.json`) and its built-in AGENTS.md loader's usage record (`store/cc-plugin-agents-md_builtin-*.json`); the refusal names the entry it found.
 It also refuses workspace ancestors holding `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, `.claude/CLAUDE.md`, `.claude/AGENTS.md` or `.claude/rules/`, each of which Claude Code 2.1.346 can load from any folder above the working copy.
 The working copy's own instructions load as they would for anyone running Claude Code there; that client loads `AGENTS.md` files, the working copy's own included, only when the working copy has no `CLAUDE.md`.
 Use a dedicated evaluation account, not a personal Claude configuration.
@@ -797,6 +808,9 @@ It is the home folder of every command a builder runs, through the case's shell 
 Each seat's Claude client keeps the computer's own home folder, where the account's folder and its sign-in live: on a Mac the sign-in sits in that home's Keychain, and under the case home the client answers "Not logged in" before any request.
 Every seat, the first mate's included, runs the manifest's client with its advisor off (`CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1`, `comparisonClientEnv` in `scripts/evals/runner.ts`).
 Claude Code 2.1.356 adds the advisor to every Opus 5.5 request as a server tool without `max_uses`, the only bound the API gives a server tool's calls, so the input gate would refuse each request; with it off on both sides the pair stays matched, and the comparison does not measure the advisor.
+Every seat also runs with claude.ai syncing off: `syncClaudeAiSkills` and `syncClaudeAiPlugins` are false in the settings it is handed (`scripts/evals/claudeCodeCompareClient.ts`).
+The client then neither downloads the account's claude.ai skills and plugins nor loads the ones already in the account folder, which stay where they are.
+The client documents only the skills setting; on 2.1.356 both were checked in a box against a stand-in for claude.ai, where a client reading the person's settings loads a synced skill and a synced plugin without them and neither with them.
 Name an offline dependency cache in the install command when the project needs one.
 Neither working copy has a remote, normal `git push` and `gh` are refused, and only the Infinitary builder can reach its disposable task channel.
 Use reviewed local source, install commands and hidden tests.

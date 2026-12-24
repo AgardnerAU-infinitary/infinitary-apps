@@ -696,6 +696,7 @@
     <string name="batchesPanelWhoStalled">沒有任何進展在推動這個批次：%1$s 已停下，也沒有檢查在執行。</string>
     <string name="batchesPanelWhoUnconfirmed">專案所在處沒有確認合併。沒有再次傳送任何內容：再試一次會傳送一次新的合併。</string>
     <string name="batchesReadWords">你已核准變更的批次</string>
+    <string name="batchesRetryApprovalEnded">%3$s 沒有重新合成，所以沒有傳送任何內容：批次暫緩在 %1$s 時，%2$s 的核准已結束。請在該版本上重新核准 %2$s，或把核准已結束的變更退回；之後核准的版本會排隊等待下一個批次。</string>
     <string name="bedrockAddressInvalid">這個位址無法使用：請寫出完整位址，以 https:// 開頭，不要包含登入資訊、查詢或 #。</string>
     <string name="bedrockAddressMoved">%1$s 現在指向的地方與你核准時不同。請重新登入 Amazon Bedrock 來核准它。</string>
     <string name="bedrockAddressNotFound">找不到 %1$s。</string>
@@ -1270,8 +1271,20 @@
     <string name="cardRevisionLinePreview">預覽</string>
     <string name="cardRevisionLineQuestion">問題</string>
     <string name="cardRevisionLineQuiet">修改了%1$s；問題和選項沒有變化</string>
+    <string name="cardRevisionLineSaved">已修改：%1$s</string>
     <string name="cardRevisionLineText">內文</string>
     <string name="cardRevisionLineTitle">標題</string>
+    <string name="cardRevisionLinkBlankHeading">變更</string>
+    <string name="cardRevisionLinkButtons">按鈕</string>
+    <plurals name="cardRevisionLinkChange">
+        <item quantity="other">變更 %1$s</item>
+    </plurals>
+    <plurals name="cardRevisionLinkNumbered">
+        <item quantity="other">%1$s %2$s</item>
+    </plurals>
+    <string name="cardRevisionLinkPreview">預覽已更新</string>
+    <string name="cardRevisionLinkTitle">標題</string>
+    <string name="cardRevisionLinkWhole">整張卡片</string>
     <string name="cardRevisionLinksUnavailable">無法使用變更連結</string>
     <string name="cardRevisionMore">還有 %1$s 個</string>
     <string name="cardRevisionShowFewer">顯示較少</string>
@@ -1303,6 +1316,9 @@
     </plurals>
     <string name="cardSavedResetsOpenPage">在 %1$s 開啟用量頁面</string>
     <string name="cardShareAllowance">已使用 %1$s 個免費連結，共 %2$s 個。</string>
+    <plurals name="cardShareAllowanceUnlimited">
+        <item quantity="other">已使用 %1$s 個免費連結，數量不限。</item>
+    </plurals>
     <string name="cardShareChanged">你分享之後卡片有了變化，按下「更新連結」會送出這個版本。</string>
     <string name="cardShareClose">關閉</string>
     <string name="cardShareClosed">連結分享暫時關閉</string>
@@ -1839,6 +1855,9 @@
     <string name="crewmateApp">來自程式</string>
     <string name="crewmateBrief">任務說明</string>
     <string name="crewmateCard">卡片</string>
+    <string name="crewmateCarryOnNoLevel">%1$s 的紀錄裡沒有可以繼續的級別，所以它留在原本執行的地方。</string>
+    <string name="crewmateCarryOnWaitsReset">現在沒有 %1$s 級別的模型能接手 %2$s，所以它留在原本執行的地方，直到額度在 %3$s 重設。</string>
+    <string name="crewmateCarryOnWaitsResetUnknown">現在沒有 %1$s 級別的模型能接手 %2$s，所以它留在原本執行的地方。額度何時重設還不知道。</string>
     <string name="crewmateChange">Pull request</string>
     <string name="crewmateClaudeRanOutMoved">%2$s 的額度已用完，這項任務已自動移到 Claude 帳號 %1$s；它保留原來的對話</string>
     <string name="crewmateClaudeRunOutMoveFailed">這項任務無法從額度已用完的 %2$s 移走：%1$s</string>
@@ -2375,9 +2394,18 @@
     <string name="feedAnswered">已回答</string>
     <string name="feedAnsweredWith">已回答：%1$s</string>
     <string name="feedAsksFirst">先問過你</string>
+    <plurals name="feedBatchAnswerSendBack">
+        <item quantity="other">從暫緩的批次退回了 %1$s 項變更</item>
+    </plurals>
+    <string name="feedBatchAnswerTryAgain">要求再試一次暫緩的批次</string>
     <string name="feedBatchBlocked">%3$s：%1$s 已通過檢查，但 %2$s 因必要的審查或主分支的其他規則擋下它。等這條規則放行後，它就會合併。</string>
     <string name="feedBatchBlockedHost">%2$s：%1$s 已通過檢查，但專案的主機因必要的審查或主分支的其他規則擋下它。等這條規則放行後，它就會合併。</string>
     <string name="feedBatchChecksNotCancelled">%3$s：%2$s 已停止，但在專案所在之處仍在執行的檢查未能取消，它們會執行到結束：%1$s</string>
+    <string name="feedBatchControlPause">暫停了 %1$s 的新批次</string>
+    <string name="feedBatchControlResume">繼續了 %1$s 的新批次</string>
+    <string name="feedBatchControlStartNow">立即開始了 %1$s 的下一個批次</string>
+    <string name="feedBatchControlStop">停止了 %2$s 的批次 #%1$s；它的變更回到等待中，已暫停</string>
+    <string name="feedBatchControlStopOpen">停止了 %1$s 開著的批次；它的變更回到等待中，已暫停</string>
     <string name="feedBatchCreditMissing">%2$s：「%3$s」已合併，但它的提交不再署名 %1$s。</string>
     <string name="feedBatchFixClosed">%2$s：它等待的修復在修正核准前就關閉了，所以 %1$s 仍暫緩。另一個修復的修正，或「再試一次」，會解除暫緩。</string>
     <plurals name="feedBatchFormedMany">
@@ -2489,6 +2517,10 @@
     <string name="feedHandedToFirstmate">已交給大副，由大副用自己的工具完成</string>
     <string name="feedLineKeptByDirection">按你的指引，留在這裡繁重執行的排隊中：%1$s</string>
     <string name="feedLineKeptOnCard">留在這裡繁重執行的排隊中：你選擇了保留，所以不再提議移走</string>
+    <string name="feedLoadLineStoppedDiskFull">%1$s 上的繁重執行已停止：磁碟已滿。有空間後會重新開始。</string>
+    <string name="feedLoadLineStoppedNotWritable">%1$s 上的繁重執行已停止：Infinitary 無法寫入其資料檔案夾。可以寫入後會重新開始。</string>
+    <string name="feedLoadLineStoppedOther">%1$s 上的繁重執行已停止：排隊無法儲存。儲存成功後會重新開始。</string>
+    <string name="feedLoadLineStoppedUnreadable">%1$s 上的繁重執行已停止：無法讀取已儲存的繁重執行排隊。</string>
     <string name="feedMerged">已合併</string>
     <string name="feedMergesOnItsOwn">自行合併</string>
     <string name="feedModelCreditsRanOut">這個模型需要額外用量，而它已用完 - 額外用量重新有餘裕或方案重置後會繼續</string>
@@ -4836,6 +4868,9 @@
     <string name="projectFilesFaultEmptyPrompt">%1$s 是空的。</string>
     <string name="projectFilesFaultGrant">%2$s 寫了 %1$s，只有 App 才能授予它。</string>
     <string name="projectFilesFaultInvalid">%2$s 在 %1$s 的值無效。</string>
+    <plurals name="projectFilesFaultLongKey">
+        <item quantity="other">%2$s 的名稱超過 %1$s 個字元；較短的名稱即可。</item>
+    </plurals>
     <string name="projectFilesFaultNotJson">%1$s 不是有效的 JSON。</string>
     <string name="projectFilesFaultNotText">%1$s 不是文字檔。</string>
     <string name="projectFilesFaultPassed">%1$s 寫了一個已經過去的時間。</string>
@@ -5418,9 +5453,9 @@
     <string name="recordNoteMergeBatchFormedWithout">新的批次已組成，但不含這項變更。%1$s。在那項任務的變更重新排隊或那項任務關閉之前，不會有批次帶上這項變更。</string>
     <string name="recordNoteMergeBatchLeftOut">這項變更被排除在批次之外，原因：%1$s。請把分支更新到最新並提出新版本；其他變更已繼續進行。</string>
     <string name="recordNoteMergeBatchLeftOutAhead">這項變更被排除在批次之外，原因：%1$s。目前還無法處理，因為目標分支尚未包含那項變更：等那個批次合併或那項變更離開後，它的合併就會繼續。</string>
-    <string name="recordNoteMergeBatchRebuild">這項變更與開啟中的批次衝突：%2$s。已告訴它的船員現在就在批次的版本 %1$s 上重建它，讓它排在那個批次的變更正後方。</string>
+    <string name="recordNoteMergeBatchRebuild">這項變更與開啟中的批次衝突：%2$s。已告訴它的船員現在就在批次的版本 %1$s 上重建它，讓它排在那個批次的變更和已在等待的變更後方。</string>
     <string name="recordNoteMergeBatchRebuildMain">這項變更正在排隊等下一個批次，但出現問題：%2$s。已告訴它的船員現在就依目標分支在 %1$s 的版本把它更新到最新。</string>
-    <string name="recordNoteMergeBatchRebuildWaiting">這項變更與排在它前面、等待下一個批次的變更衝突：%2$s。已告訴它的船員現在就在 %1$s（下一個批次的演練版本）上重建它，讓它排在那些變更正後方。</string>
+    <string name="recordNoteMergeBatchRebuildWaiting">這項變更正在排隊等下一個批次，但出現問題：%2$s。已告訴它的船員現在就在 %1$s（下一個批次的演練版本）上重建它，讓它排在屆時等待的所有變更後方。</string>
     <plurals name="recordNoteMergeBatchSentBack">
         <item quantity="other">已從暫緩的批次退回 %1$s 項變更：%2$s</item>
     </plurals>
@@ -9115,6 +9150,10 @@
     <string name="settleFollowupDeferred">合併後，等待你按下開始</string>
     <string name="settleFollowupDeferredSentence">等待這次合併，然後等待你按下開始。它不會拖住這次合併。</string>
     <string name="settleFollowupFilingVerdict">大副的判斷：%1$s</string>
+    <string name="settleHoldCommitAfterCard">它的合併卡片之後又來了更新的提交，負責的船員需要重新出示卡片</string>
+    <string name="settleHoldCrewmateWaiting">負責的船員在等你，請回覆它，或自己合併</string>
+    <string name="settleHoldOpenQuestion">有個關於它的問題在等你回答，請回答，或自己合併</string>
+    <string name="settleHoldStoryNotReady">它的變更說明還沒對上要合併的版本，負責的船員需要更新</string>
     <string name="settleIntoBranch">合入 %1$s</string>
     <string name="settleLinesGenerated">產生的檔案 %1$s</string>
     <string name="settleLinesGeneratedRest">產生的檔案中 %1$s</string>
@@ -9353,6 +9392,9 @@
     <string name="shellProjectMoreMenu">更多專案</string>
     <string name="shellProjectPillWords">%2$s · %3$s 項等你處理 · %4$s 項進行中 · %1$s 項閒置</string>
     <string name="shellProjectShowAll">顯示所有專案</string>
+    <plurals name="shellProjectWaitingElsewhere">
+        <item quantity="other">其他專案有 %1$s 項等你處理</item>
+    </plurals>
     <string name="shellPromptCheckConnection">請先檢查你的連線</string>
     <string name="shellPromptConnectFirst">請先連結一個訂閱方案</string>
     <string name="shellPromptFirstTask">交給你的大副一項任務</string>

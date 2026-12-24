@@ -196,8 +196,10 @@ class PhoneSessionTest {
         h.welcome(second, seq = 1, catchUp = "replay")
         assertEquals(PhoneReach.CatchingUp, h.session.reach.value)
         assertEquals(PhoneCatchUp.Replay, h.session.catchingUp.value)
-        // The message area's rounds are read at each reach, as on the iPhone (INF-6366); no first read is sent again.
-        assertEquals("A replay sends no first reads again", listOf(PhoneRequest.`conversation`.raw), second.invokes.map { it["channel"].text })
+        // The message area's rounds are read at each reach, as on the iPhone (INF-6366). Of the first reads only the first
+        // mate's activity goes again, which the phone dropped with the last connection (INF-17523).
+        assertEquals("A replay sends no other first read again",
+            listOf(PhoneRequest.`conversationState`.raw, PhoneRequest.`conversation`.raw), second.invokes.map { it["channel"].text })
         val withoutChart = JsonArray(home.list.filter { it["id"].text != "c-chart" })
         second.frame("t" to "push", "seq" to 1, "channel" to "inf:cards", "payload" to withoutChart)
         runCurrent()
@@ -320,6 +322,59 @@ class PhoneSessionTest {
                 assertEquals(case, (1..newest).map { "t-mooring-$it" }, h.session.taskBoard.value?.tasks?.map { it.id })
             }
         }
+    }
+
+    /**
+     * INF-17514: opening a card's thread while its author writes keeps every line. No answer to a thread read takes away
+     * a line the phone has shown, and once everything has landed the thread holds every line the computer accepted. Every
+     * version of a thread its author writes three lines to that one read can answer with, landing after every number of
+     * the lines' pushes, on a thread the phone has not read or holds from an earlier read, with each frame settled before
+     * the next or all of them read in one go. The pushes land in the order sent (docs/connection.md, "Pacing and liveness").
+     */
+    @Test fun aLateThreadAnswerTakesNoLineAway() {
+        val card = "c-buoys"
+        val lines = listOf(
+            "Three buoys have no light.", "The harbour office has two spare lights.", "The third arrives on Friday.",
+            "All three can be lit by Saturday.",
+        )
+        val newest = lines.size
+        fun thread(count: Int) = mapOf("cardId" to card, "messages" to lines.take(count).mapIndexed { index, words ->
+            mapOf("id" to index + 1, "cardId" to card, "who" to "crewmate", "text" to words, "at" to 1_000 + index)
+        })
+        for (heldBefore in listOf(false, true)) for (oneGo in listOf(false, true))
+            for (answered in 1..newest) for (before in 0 until newest) runTest {
+                val case = "held before: $heldBefore, in one go: $oneGo, the answer holding $answered lines after $before pushes"
+                val h = harness()
+                val computer = h.computer()
+                h.session.start()
+                runCurrent()
+                h.welcome(computer, 0, "reload")
+                h.answer(computer)
+                fun shown() = h.session.threads.value[card]["messages"].list.map { it["text"].text }
+                fun ask(): Int? {
+                    backgroundScope.launch { h.session.readThread(card) }
+                    runCurrent()
+                    return computer.invokes.last { it["channel"].text == PhoneCardRequest.`thread`.raw }["id"].whole
+                }
+                fun land(read: Int?, count: Int) = computer.frame("t" to "result", "id" to read, "ok" to true, "value" to thread(count))
+                fun push(index: Int) {
+                    computer.frame("t" to "push", "seq" to index + 1, "channel" to "inf:cards:thread", "payload" to thread(index + 2))
+                    if (!oneGo) runCurrent()
+                }
+                if (heldBefore) { land(ask(), 1); runCurrent(); assertEquals(case, lines.take(1), shown()) }
+                val read = ask()
+                for (index in 0 until before) push(index)
+                val shownBefore = shown()
+                land(read, answered)
+                if (!oneGo) {
+                    runCurrent()
+                    assertEquals("$case: a line went", shownBefore, shown().take(shownBefore.size))
+                    if (before == 0) assertEquals("$case: the answer shows", lines.take(answered), shown())
+                }
+                for (index in before until newest - 1) push(index)
+                runCurrent()
+                assertEquals(case, lines, shown())
+            }
     }
 
     @Test fun twoRefusalsAsAPhoneTheComputerNoLongerListsMeanRemoved() = runTest {

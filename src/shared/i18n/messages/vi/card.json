@@ -584,8 +584,22 @@
   "cardRevisionLinePreview": "bản xem trước",
   "cardRevisionLineQuestion": "câu hỏi",
   "cardRevisionLineQuiet": "Đã sửa {parts}; câu hỏi và các lựa chọn không đổi",
+  "cardRevisionLineSaved": "đã sửa lại: {title}",
   "cardRevisionLineText": "văn bản",
   "cardRevisionLineTitle": "tiêu đề",
+  "cardRevisionLinkBlankHeading": "Thay đổi",
+  "cardRevisionLinkButtons": "Các nút",
+  "cardRevisionLinkChange": {
+    "plural": "number",
+    "other": "Thay đổi {number}"
+  },
+  "cardRevisionLinkNumbered": {
+    "plural": "number",
+    "other": "{name} {number}"
+  },
+  "cardRevisionLinkPreview": "Đã cập nhật bản xem trước",
+  "cardRevisionLinkTitle": "Tiêu đề",
+  "cardRevisionLinkWhole": "Toàn bộ thẻ",
   "cardRevisionLinksUnavailable": "Không có liên kết thay đổi",
   "cardRevisionMore": "Thêm {count}",
   "cardRevisionShowFewer": "Thu gọn",
@@ -621,6 +635,10 @@
   },
   "cardSavedResetsOpenPage": "Mở trang sử dụng trên {site}",
   "cardShareAllowance": "Đang dùng {inUse}/{links} liên kết miễn phí.",
+  "cardShareAllowanceUnlimited": {
+    "plural": "count",
+    "other": "Đang dùng {count} liên kết miễn phí, không giới hạn số lượng."
+  },
   "cardShareChanged": "Thẻ đã thay đổi kể từ khi bạn chia sẻ, và “Cập nhật liên kết” sẽ gửi phiên bản này.",
   "cardShareClose": "Đóng",
   "cardShareClosed": "Hiện tạm đóng việc chia sẻ liên kết",

@@ -758,6 +758,7 @@
     <string name="batchesPanelWhoStalled">Nada está movendo este lote: %1$s parou e nenhuma verificação está rodando.</string>
     <string name="batchesPanelWhoUnconfirmed">Onde seu projeto fica, a mesclagem não foi confirmada. Nada foi enviado de novo: Tentar de novo envia uma nova mesclagem.</string>
     <string name="batchesReadWords">seus lotes de alterações aprovadas</string>
+    <string name="batchesRetryApprovalEnded">%3$s não foi combinado de novo, então nada foi enviado: a aprovação de %2$s terminou enquanto o lote estava retido em %1$s. Aprove %2$s de novo nessa versão ou devolva a alteração cuja aprovação terminou; uma versão aprovada depois espera na fila pelo próximo lote.</string>
     <string name="bedrockAddressInvalid">Esse endereço não pode ser usado: escreva-o inteiro, começando com https://, sem login, consulta ou #.</string>
     <string name="bedrockAddressMoved">%1$s agora aponta para um lugar diferente de quando você o aprovou. Faça login no Amazon Bedrock de novo para aprová-lo.</string>
     <string name="bedrockAddressNotFound">%1$s não foi encontrado.</string>
@@ -1400,8 +1401,24 @@
     <string name="cardRevisionLinePreview">a prévia</string>
     <string name="cardRevisionLineQuestion">a pergunta</string>
     <string name="cardRevisionLineQuiet">Alterações: %1$s; a pergunta e as opções não mudaram</string>
+    <string name="cardRevisionLineSaved">revisado: %1$s</string>
     <string name="cardRevisionLineText">o texto</string>
     <string name="cardRevisionLineTitle">o título</string>
+    <string name="cardRevisionLinkBlankHeading">Alteração</string>
+    <string name="cardRevisionLinkButtons">Botões</string>
+    <plurals name="cardRevisionLinkChange">
+        <item quantity="one">Alteração %1$s</item>
+        <item quantity="many">Alteração %1$s</item>
+        <item quantity="other">Alteração %1$s</item>
+    </plurals>
+    <plurals name="cardRevisionLinkNumbered">
+        <item quantity="one">%1$s %2$s</item>
+        <item quantity="many">%1$s %2$s</item>
+        <item quantity="other">%1$s %2$s</item>
+    </plurals>
+    <string name="cardRevisionLinkPreview">Prévia atualizada</string>
+    <string name="cardRevisionLinkTitle">Título</string>
+    <string name="cardRevisionLinkWhole">Cartão inteiro</string>
     <string name="cardRevisionLinksUnavailable">Links de alteração indisponíveis</string>
     <string name="cardRevisionMore">mais %1$s</string>
     <string name="cardRevisionShowFewer">Mostrar menos</string>
@@ -1441,6 +1458,11 @@
     </plurals>
     <string name="cardSavedResetsOpenPage">Abrir a página de uso em %1$s</string>
     <string name="cardShareAllowance">%1$s de %2$s links gratuitos em uso.</string>
+    <plurals name="cardShareAllowanceUnlimited">
+        <item quantity="one">%1$s link gratuito em uso, sem limite.</item>
+        <item quantity="many">%1$s de links gratuitos em uso, sem limite.</item>
+        <item quantity="other">%1$s links gratuitos em uso, sem limite.</item>
+    </plurals>
     <string name="cardShareChanged">O cartão mudou desde que você o compartilhou, e “Atualizar link” envia esta versão.</string>
     <string name="cardShareClose">Fechar</string>
     <string name="cardShareClosed">O compartilhamento por link está fechado por enquanto</string>
@@ -1995,6 +2017,9 @@
     <string name="crewmateApp">Do app</string>
     <string name="crewmateBrief">O briefing</string>
     <string name="crewmateCard">Cartão</string>
+    <string name="crewmateCarryOnNoLevel">%1$s não tem nenhum nível no registro em que continuar, então fica onde está rodando.</string>
+    <string name="crewmateCarryOnWaitsReset">Nenhum modelo de nível %1$s pode assumir %2$s agora, então ela fica onde está rodando até sua franquia ser renovada às %3$s.</string>
+    <string name="crewmateCarryOnWaitsResetUnknown">Nenhum modelo de nível %1$s pode assumir %2$s agora, então ela fica onde está rodando. Não se sabe quando sua franquia é renovada.</string>
     <string name="crewmateChange">Solicitação de pull</string>
     <string name="crewmateClaudeRanOutMoved">%2$s esgotou a franquia, então esta tarefa passou sozinha para a conta do Claude %1$s; ela mantém a conversa</string>
     <string name="crewmateClaudeRunOutMoveFailed">Esta tarefa não conseguiu sair de %2$s, que esgotou a franquia: %1$s</string>
@@ -2551,9 +2576,20 @@
     <string name="feedAnswered">Respondida</string>
     <string name="feedAnsweredWith">Respondida: %1$s</string>
     <string name="feedAsksFirst">pergunta antes</string>
+    <plurals name="feedBatchAnswerSendBack">
+        <item quantity="one">%1$s alteração do lote retido devolvida</item>
+        <item quantity="many">%1$s alterações do lote retido devolvidas</item>
+        <item quantity="other">%1$s alterações do lote retido devolvidas</item>
+    </plurals>
+    <string name="feedBatchAnswerTryAgain">nova tentativa do lote retido pedida</string>
     <string name="feedBatchBlocked">%3$s: %1$s passou nas verificações, e o %2$s o retém por uma revisão obrigatória ou outra regra do branch principal. Ele é mesclado assim que essa regra permitir.</string>
     <string name="feedBatchBlockedHost">%2$s: %1$s passou nas verificações, e o host do projeto o retém por uma revisão obrigatória ou outra regra do branch principal. Ele é mesclado assim que essa regra permitir.</string>
     <string name="feedBatchChecksNotCancelled">%3$s: %2$s foi parado, mas as verificações ainda em andamento não foram canceladas onde o projeto fica, então elas seguem até terminar: %1$s</string>
+    <string name="feedBatchControlPause">novos lotes de %1$s pausados</string>
+    <string name="feedBatchControlResume">novos lotes de %1$s retomados</string>
+    <string name="feedBatchControlStartNow">próximo lote de %1$s começado agora</string>
+    <string name="feedBatchControlStop">lote #%1$s de %2$s parado; as alterações dele voltam a esperar, pausadas</string>
+    <string name="feedBatchControlStopOpen">lote aberto de %1$s parado; as alterações dele voltam a esperar, pausadas</string>
     <string name="feedBatchCreditMissing">%2$s: “%3$s” foi mesclada, e o commit dela não credita mais %1$s.</string>
     <string name="feedBatchFixClosed">%2$s: %1$s continua retido porque o reparo que ele esperava foi fechado antes de a correção ser aprovada. A correção de outro reparo, ou Tentar de novo, encerra a retenção.</string>
     <plurals name="feedBatchFormedMany">
@@ -2671,6 +2707,10 @@
     <string name="feedHandedToFirstmate">Entregue ao seu imediato, que a faz com as próprias ferramentas</string>
     <string name="feedLineKeptByDirection">Continua aqui na fila de execuções pesadas, como diz sua diretriz: %1$s</string>
     <string name="feedLineKeptOnCard">Continua aqui na fila de execuções pesadas: você o manteve, então mover não é mais oferecido</string>
+    <string name="feedLoadLineStoppedDiskFull">Execuções pesadas paradas em %1$s: o disco está cheio. Elas voltam a começar assim que houver espaço.</string>
+    <string name="feedLoadLineStoppedNotWritable">Execuções pesadas paradas em %1$s: o Infinitary não consegue gravar na pasta de dados. Elas voltam a começar assim que ele conseguir.</string>
+    <string name="feedLoadLineStoppedOther">Execuções pesadas paradas em %1$s: não foi possível salvar a fila. Elas voltam a começar assim que ela for salva.</string>
+    <string name="feedLoadLineStoppedUnreadable">Execuções pesadas paradas em %1$s: a fila de execuções pesadas salva não pode ser lida.</string>
     <string name="feedMerged">Mesclada</string>
     <string name="feedMergesOnItsOwn">mescla por conta própria</string>
     <string name="feedModelCreditsRanOut">este modelo precisa de uso extra, e ele acabou - continua assim que o uso extra tiver espaço de novo ou o plano for renovado</string>
@@ -5158,6 +5198,11 @@
     <string name="projectFilesFaultEmptyPrompt">%1$s está vazio.</string>
     <string name="projectFilesFaultGrant">%2$s indica %1$s, que só o app concede.</string>
     <string name="projectFilesFaultInvalid">%2$s tem um valor inválido em %1$s.</string>
+    <plurals name="projectFilesFaultLongKey">
+        <item quantity="one">%2$s tem um nome com mais de %1$s caractere; um nome mais curto funciona.</item>
+        <item quantity="many">%2$s tem um nome com mais de %1$s de caracteres; um nome mais curto funciona.</item>
+        <item quantity="other">%2$s tem um nome com mais de %1$s caracteres; um nome mais curto funciona.</item>
+    </plurals>
     <string name="projectFilesFaultNotJson">%1$s não é um JSON válido.</string>
     <string name="projectFilesFaultNotText">%1$s não é um arquivo de texto.</string>
     <string name="projectFilesFaultPassed">%1$s indica um momento que já passou.</string>
@@ -5802,9 +5847,9 @@
     <string name="recordNoteMergeBatchFormedWithout">Um novo lote se formou sem esta mudança. %1$s. Nenhum lote leva esta mudança até que a mudança daquela tarefa volte à fila ou aquela tarefa se encerre.</string>
     <string name="recordNoteMergeBatchLeftOut">Esta mudança ficou fora do lote dela porque %1$s. Atualize o branch e mostre uma nova versão; as outras mudanças seguiram.</string>
     <string name="recordNoteMergeBatchLeftOutAhead">Esta mudança ficou fora do lote dela porque %1$s. Ainda não há nada a fazer, já que o branch de destino não contém aquela mudança: a mesclagem desta segue assim que aquele lote for mesclado ou aquela mudança sair dele.</string>
-    <string name="recordNoteMergeBatchRebuild">Esta mudança entra em conflito com o lote aberto: %2$s. O tripulante dela foi orientado a reconstruí-la agora sobre a versão %1$s do lote, para que ela entre na fila logo atrás das mudanças desse lote.</string>
+    <string name="recordNoteMergeBatchRebuild">Esta mudança entra em conflito com o lote aberto: %2$s. O tripulante dela foi orientado a reconstruí-la agora sobre a versão %1$s do lote, para que ela entre na fila atrás das mudanças desse lote e das que já aguardam.</string>
     <string name="recordNoteMergeBatchRebuildMain">Esta mudança aguarda na fila pelo próximo lote, mas %2$s. O tripulante dela foi orientado a atualizá-la agora com o branch de destino em %1$s.</string>
-    <string name="recordNoteMergeBatchRebuildWaiting">Esta mudança entra em conflito com as mudanças que aguardam à frente dela pelo próximo lote: %2$s. O tripulante dela foi orientado a reconstruí-la agora sobre %1$s, uma versão de ensaio do próximo lote, para que ela entre na fila logo atrás delas.</string>
+    <string name="recordNoteMergeBatchRebuildWaiting">Esta mudança aguarda na fila pelo próximo lote, mas %2$s. O tripulante dela foi orientado a reconstruí-la agora sobre %1$s, uma versão de ensaio do próximo lote, para que ela entre na fila atrás de todas as mudanças que estiverem aguardando nesse momento.</string>
     <plurals name="recordNoteMergeBatchSentBack">
         <item quantity="one">Devolveu uma mudança do lote retido: %2$s</item>
         <item quantity="many">Devolveu %1$s mudanças do lote retido: %2$s</item>
@@ -9691,6 +9736,10 @@
     <string name="settleFollowupDeferred">depois desta mesclagem, aguarda você pressionar Iniciar</string>
     <string name="settleFollowupDeferredSentence">Aguarda esta mesclagem e depois que você pressione Iniciar. Não segura esta mesclagem.</string>
     <string name="settleFollowupFilingVerdict">Parecer do seu imediato: %1$s</string>
+    <string name="settleHoldCommitAfterCard">chegou um commit mais recente depois do cartão de mesclagem dela - o tripulante dela precisa mostrar o cartão de novo</string>
+    <string name="settleHoldCrewmateWaiting">o tripulante dela está esperando você - responda a ele ou mescle você mesmo</string>
+    <string name="settleHoldOpenQuestion">uma pergunta sobre ela espera sua resposta - responda ou mescle você mesmo</string>
+    <string name="settleHoldStoryNotReady">a história dela ainda não corresponde à versão a mesclar - o tripulante dela precisa atualizá-la</string>
     <string name="settleIntoBranch">para %1$s</string>
     <string name="settleLinesGenerated">%1$s geradas</string>
     <string name="settleLinesGeneratedRest">%1$s em arquivos gerados</string>
@@ -9941,6 +9990,11 @@
     <string name="shellProjectMoreMenu">Mais projetos</string>
     <string name="shellProjectPillWords">%2$s · %3$s esperando por você · %4$s trabalhando · %1$s ociosas</string>
     <string name="shellProjectShowAll">Mostrar todos os projetos</string>
+    <plurals name="shellProjectWaitingElsewhere">
+        <item quantity="one">%1$s esperando em outro projeto</item>
+        <item quantity="many">%1$s esperando em outros projetos</item>
+        <item quantity="other">%1$s esperando em outros projetos</item>
+    </plurals>
     <string name="shellPromptCheckConnection">verifique sua conexão primeiro</string>
     <string name="shellPromptConnectFirst">conecte uma assinatura primeiro</string>
     <string name="shellPromptFirstTask">dê uma tarefa ao seu imediato</string>
@@ -10446,9 +10500,9 @@
     <string name="uiTaskFactsChecks">Verificações</string>
     <string name="uiTaskFactsDifficulty">Dificuldade</string>
     <plurals name="uiTaskFactsFoldedDone">
-        <item quantity="one">%1$s concluído</item>
-        <item quantity="many">%1$s concluídos</item>
-        <item quantity="other">%1$s concluídos</item>
+        <item quantity="one">%1$s feito</item>
+        <item quantity="many">%1$s feitos</item>
+        <item quantity="other">%1$s feitos</item>
     </plurals>
     <plurals name="uiTaskFactsFoldedMore">
         <item quantity="one">mais %1$s</item>

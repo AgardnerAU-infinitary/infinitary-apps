@@ -1043,6 +1043,38 @@
       <string>„%1$@ %2$ld“</string>
     </dict>
   </dict>
+  <key>cardRevisionLinkChange</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@number@</string>
+    <key>number</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Änderung %1$ld</string>
+      <key>other</key>
+      <string>Änderung %1$ld</string>
+    </dict>
+  </dict>
+  <key>cardRevisionLinkNumbered</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@number@</string>
+    <key>number</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$@ %2$ld</string>
+      <key>other</key>
+      <string>%1$@ %2$ld</string>
+    </dict>
+  </dict>
   <key>cardRunFinished</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -1105,6 +1137,22 @@
       <string>%1$@ hat einen gespeicherten Reset, mit dem du sein Kontingent jetzt wieder auffüllen kannst.</string>
       <key>other</key>
       <string>%1$@ hat %2$ld gespeicherte Resets, mit denen du sein Kontingent jetzt wieder auffüllen kannst.</string>
+    </dict>
+  </dict>
+  <key>cardShareAllowanceUnlimited</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld kostenloser Link in Gebrauch, ohne Begrenzung.</string>
+      <key>other</key>
+      <string>%1$ld kostenlose Links in Gebrauch, ohne Begrenzung.</string>
     </dict>
   </dict>
   <key>cardShareDayCount</key>
@@ -1409,6 +1457,22 @@
       <string>%1$ld Projekt</string>
       <key>other</key>
       <string>%1$ld Projekte</string>
+    </dict>
+  </dict>
+  <key>feedBatchAnswerSendBack</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Änderung des angehaltenen Bündels zurückgeschickt</string>
+      <key>other</key>
+      <string>%1$ld Änderungen des angehaltenen Bündels zurückgeschickt</string>
     </dict>
   </dict>
   <key>feedBatchFormedMany</key>
@@ -2577,6 +2641,22 @@
       <string>%1$ld arbeitet</string>
       <key>other</key>
       <string>%1$ld arbeiten</string>
+    </dict>
+  </dict>
+  <key>projectFilesFaultLongKey</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@limit@</string>
+    <key>limit</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Der Name von %2$@ ist länger als %1$ld Zeichen; ein kürzerer Name funktioniert.</string>
+      <key>other</key>
+      <string>Der Name von %2$@ ist länger als %1$ld Zeichen; ein kürzerer Name funktioniert.</string>
     </dict>
   </dict>
   <key>projectSummaryIdle</key>
@@ -4707,6 +4787,22 @@
       <string>%1$ld weitere Projekte</string>
     </dict>
   </dict>
+  <key>shellProjectWaitingElsewhere</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld wartet anderswo</string>
+      <key>other</key>
+      <string>%1$ld warten anderswo</string>
+    </dict>
+  </dict>
   <key>taskChecksAllowedToFailCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -5038,9 +5134,9 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$ld erledigt</string>
+      <string>%1$ld fertig</string>
       <key>other</key>
-      <string>%1$ld erledigt</string>
+      <string>%1$ld fertig</string>
     </dict>
   </dict>
   <key>uiTaskFactsFoldedMore</key>
@@ -5054,9 +5150,9 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$ld weiterer</string>
+      <string>noch %1$ld</string>
       <key>other</key>
-      <string>%1$ld weitere</string>
+      <string>noch %1$ld</string>
     </dict>
   </dict>
   <key>uiTaskFactsPlanSkipped</key>

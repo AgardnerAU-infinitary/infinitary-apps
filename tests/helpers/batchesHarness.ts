@@ -15,6 +15,7 @@ import type {
   ForgeReadiness,
 } from "../../src/core/forge";
 import {
+  ForgeBranchMissing,
   ForgeError,
   ForgeWriteError,
   presentationBodyLimit,
@@ -318,7 +319,7 @@ function standInHost(ways: MergeWays) {
       host.duringBranchRead = undefined;
       during?.();
       const head = host.branches.get(branch);
-      if (!head) throw new ForgeError("refused", `GitHub has no branch ${branch}.`);
+      if (!head) throw new ForgeBranchMissing("GitHub");
       return head;
     },
     updateChangeBody: async (change: ForgeChange, body: string, title?: string) => {
@@ -550,6 +551,9 @@ export function setup(
       reason: string;
       base?: string;
       trial?: true;
+      /** Only the batch's repair hears it, as `repair` names it at the time. */
+      repairOnly?: true;
+      repair?: string;
     }[],
     notes: [] as Said[],
     taskNotes: [] as { taskId: string; text: string | Said }[],
@@ -639,7 +643,7 @@ export function setup(
         heard.trialFailed.push({ task: trial.task, failed: trial.failed }),
       trialNotStarted: ({ taskId, head, reason }) =>
         heard.trialNotStarted.push({ taskId, head, reason }),
-      repairRefused: ({ kind, taskId, head, reason, base, trial }) =>
+      repairRefused: ({ open, kind, taskId, head, reason, base, trial, repairOnly }) =>
         heard.repairRefused.push({
           kind,
           taskId,
@@ -647,6 +651,7 @@ export function setup(
           reason,
           ...(base ? { base } : {}),
           ...(trial ? { trial } : {}),
+          ...(repairOnly ? { repairOnly, ...(open.repair ? { repair: open.repair } : {}) } : {}),
         }),
       note: (fact) => heard.notes.push(fact),
       checksRead: (repoId) => heard.checksRead.push(repoId),

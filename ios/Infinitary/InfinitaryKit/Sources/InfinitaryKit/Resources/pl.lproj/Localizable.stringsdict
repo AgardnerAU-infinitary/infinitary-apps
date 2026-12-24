@@ -1303,6 +1303,46 @@
       <string>„%1$@ %2$ld”</string>
     </dict>
   </dict>
+  <key>cardRevisionLinkChange</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@number@</string>
+    <key>number</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Zmiana %1$ld</string>
+      <key>few</key>
+      <string>Zmiana %1$ld</string>
+      <key>many</key>
+      <string>Zmiana %1$ld</string>
+      <key>other</key>
+      <string>Zmiana %1$ld</string>
+    </dict>
+  </dict>
+  <key>cardRevisionLinkNumbered</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@number@</string>
+    <key>number</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$@ %2$ld</string>
+      <key>few</key>
+      <string>%1$@ %2$ld</string>
+      <key>many</key>
+      <string>%1$@ %2$ld</string>
+      <key>other</key>
+      <string>%1$@ %2$ld</string>
+    </dict>
+  </dict>
   <key>cardRunFinished</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -1381,6 +1421,26 @@
       <string>Konto %1$@ ma %2$ld zapisanych resetów, których możesz teraz użyć, aby odnowić jego limit.</string>
       <key>other</key>
       <string>Konto %1$@ ma %2$ld zapisanego resetu, którego możesz teraz użyć, aby odnowić jego limit.</string>
+    </dict>
+  </dict>
+  <key>cardShareAllowanceUnlimited</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld darmowy link w użyciu, bez ograniczeń.</string>
+      <key>few</key>
+      <string>%1$ld darmowe linki w użyciu, bez ograniczeń.</string>
+      <key>many</key>
+      <string>%1$ld darmowych linków w użyciu, bez ograniczeń.</string>
+      <key>other</key>
+      <string>%1$ld darmowego linku w użyciu, bez ograniczeń.</string>
     </dict>
   </dict>
   <key>cardShareDayCount</key>
@@ -1761,6 +1821,26 @@
       <string>%1$ld projektów</string>
       <key>other</key>
       <string>%1$ld projektu</string>
+    </dict>
+  </dict>
+  <key>feedBatchAnswerSendBack</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>odesłano %1$ld zmianę ze wstrzymanego pakietu</string>
+      <key>few</key>
+      <string>odesłano %1$ld zmiany ze wstrzymanego pakietu</string>
+      <key>many</key>
+      <string>odesłano %1$ld zmian ze wstrzymanego pakietu</string>
+      <key>other</key>
+      <string>odesłano %1$ld zmiany ze wstrzymanego pakietu</string>
     </dict>
   </dict>
   <key>feedBatchFormedMany</key>
@@ -3221,6 +3301,26 @@
       <string>%1$ld w toku</string>
       <key>other</key>
       <string>%1$ld w toku</string>
+    </dict>
+  </dict>
+  <key>projectFilesFaultLongKey</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@limit@</string>
+    <key>limit</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Nazwa pliku %2$@ ma więcej niż %1$ld znak; krótsza nazwa zadziała.</string>
+      <key>few</key>
+      <string>Nazwa pliku %2$@ ma więcej niż %1$ld znaki; krótsza nazwa zadziała.</string>
+      <key>many</key>
+      <string>Nazwa pliku %2$@ ma więcej niż %1$ld znaków; krótsza nazwa zadziała.</string>
+      <key>other</key>
+      <string>Nazwa pliku %2$@ ma więcej niż %1$ld znaku; krótsza nazwa zadziała.</string>
     </dict>
   </dict>
   <key>projectSummaryIdle</key>
@@ -5883,6 +5983,26 @@
       <string>Jeszcze %1$ld projektu</string>
     </dict>
   </dict>
+  <key>shellProjectWaitingElsewhere</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld czeka gdzie indziej</string>
+      <key>few</key>
+      <string>%1$ld czekają gdzie indziej</string>
+      <key>many</key>
+      <string>%1$ld czeka gdzie indziej</string>
+      <key>other</key>
+      <string>%1$ld czeka gdzie indziej</string>
+    </dict>
+  </dict>
   <key>taskChecksAllowedToFailCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -6294,13 +6414,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$ld ukończony</string>
+      <string>%1$ld ukończ.</string>
       <key>few</key>
-      <string>%1$ld ukończone</string>
+      <string>%1$ld ukończ.</string>
       <key>many</key>
-      <string>%1$ld ukończonych</string>
+      <string>%1$ld ukończ.</string>
       <key>other</key>
-      <string>%1$ld ukończonego</string>
+      <string>%1$ld ukończ.</string>
     </dict>
   </dict>
   <key>uiTaskFactsFoldedMore</key>
@@ -6314,13 +6434,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>jeszcze %1$ld</string>
+      <string>%1$ld więcej</string>
       <key>few</key>
-      <string>jeszcze %1$ld</string>
+      <string>%1$ld więcej</string>
       <key>many</key>
-      <string>jeszcze %1$ld</string>
+      <string>%1$ld więcej</string>
       <key>other</key>
-      <string>jeszcze %1$ld</string>
+      <string>%1$ld więcej</string>
     </dict>
   </dict>
   <key>uiTaskFactsPlanSkipped</key>

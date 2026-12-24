@@ -205,6 +205,7 @@
           "ar-XB home/card-find-answer-stays",
           "ar-XB home/card-head-narrow",
           "ar-XB home/card-key-late-scroll",
+          "ar-XB home/card-maximize-panel-slot",
           "ar-XB home/card-maximize-pointed",
           "ar-XB home/card-menu",
           "ar-XB home/card-overlay-message-last-card",
@@ -236,6 +237,7 @@
           "ar-XB home/risk-chart",
           "ar-XB home/settle-facts-seen",
           "ar-XB home/settle-foot-state-whole",
+          "ar-XB home/settings-close-focus",
           "ar-XB home/stage-reveals-reply-focus",
           "ar-XB home/thread-first-reply",
           "ar-XB home/thread-place",
@@ -272,6 +274,7 @@
           "pl home/card-files-fold",
           "pl home/card-find-answer-stays",
           "pl home/card-key-late-scroll",
+          "pl home/card-maximize-panel-slot",
           "pl home/card-maximize-pointed",
           "pl home/card-menu",
           "pl home/card-overlay-message-last-card",
@@ -303,6 +306,7 @@
           "pl home/risk-chart",
           "pl home/settle-facts-seen",
           "pl home/settle-foot-state-whole",
+          "pl home/settings-close-focus",
           "pl home/stage-reveals-reply-focus",
           "pl home/thread-first-reply",
           "pl home/thread-place",
@@ -701,6 +705,21 @@
       },
       {
         "on": [
+          "ar-XB home/fact-labels",
+          "pl home/fact-labels"
+        ],
+        "issues": [
+          "data-character-frame horizontal overflow",
+          "data-crew-formation horizontal overflow",
+          "data-crew-formation vertical overflow",
+          "data-crew-scene horizontal overflow",
+          "data-gate-title vertical overflow",
+          "span vertical overflow",
+          "span vertical overflow"
+        ]
+      },
+      {
+        "on": [
           "ar-XB home/first-launch",
           "pl home/first-launch"
         ],
@@ -748,7 +767,9 @@
       {
         "on": [
           "ar-XB home/project-focus-still-click",
-          "pl home/project-focus-still-click"
+          "ar-XB home/project-focus-tail-language",
+          "pl home/project-focus-still-click",
+          "pl home/project-focus-tail-language"
         ],
         "issues": [
           "data-character-frame horizontal overflow",
@@ -944,6 +965,7 @@
           "en-XA home/card-drafts-preview",
           "en-XA home/card-drafts-recommended",
           "en-XA home/card-find-answer-stays",
+          "en-XA home/card-maximize-panel-slot",
           "en-XA home/card-menu",
           "en-XA home/card-overlay-message-last-card",
           "en-XA home/card-picture-marks",
@@ -965,6 +987,7 @@
           "en-XA home/figures-pause",
           "en-XA home/language-window",
           "en-XA home/note-got-it-language",
+          "en-XA home/settings-close-focus",
           "en-XA home/stage-reveals-reply-focus",
           "en-XA home/thread-first-reply",
           "en-XA home/thread-place",
@@ -1117,7 +1140,6 @@
           "data-round horizontal overflow",
           "data-round vertical overflow",
           "span text: <local time>",
-          "span text: revised: An earlier revision",
           "span text: ⇧⌘L",
           "textarea vertical overflow"
         ]
@@ -1437,6 +1459,25 @@
       },
       {
         "on": [
+          "en-XA home/fact-labels"
+        ],
+        "issues": [
+          "data-character-frame horizontal overflow",
+          "data-crew-formation horizontal overflow",
+          "data-crew-formation vertical overflow",
+          "data-crew-scene horizontal overflow",
+          "data-first-run-gate horizontal overflow",
+          "data-gate-choice horizontal overflow",
+          "data-gate-choices horizontal overflow",
+          "data-gate-title vertical overflow",
+          "fm-gate-choice-line horizontal overflow",
+          "fm-gate-inner horizontal overflow",
+          "span vertical overflow",
+          "span vertical overflow"
+        ]
+      },
+      {
+        "on": [
           "en-XA home/first-launch"
         ],
         "issues": [
@@ -1515,7 +1556,8 @@
       },
       {
         "on": [
-          "en-XA home/project-focus-still-click"
+          "en-XA home/project-focus-still-click",
+          "en-XA home/project-focus-tail-language"
         ],
         "issues": [
           "data-character-frame horizontal overflow",
@@ -1793,6 +1835,7 @@
           "en-XA home/crewmate-tab-pending-send",
           "en-XA home/crewmate-tab-scroll-up",
           "en-XA home/crewmate-tab-streaming",
+          "en-XA home/fact-labels",
           "en-XA home/first-launch",
           "en-XA home/first-launch-remote-off",
           "en-XA home/language-record",
@@ -1800,6 +1843,7 @@
           "en-XA home/load-clock",
           "en-XA home/past-card-draft-starter",
           "en-XA home/project-focus-still-click",
+          "en-XA home/project-focus-tail-language",
           "en-XA home/projects-tab-added-focus",
           "en-XA home/quiet-messages-dark",
           "en-XA home/quiet-messages-light",
@@ -1888,8 +1932,6 @@
           "data-task-fact-label vertical overflow",
           "data-task-fact-label vertical overflow",
           "data-task-fact-label vertical overflow",
-          "data-task-fact-label vertical overflow",
-          "data-task-fact-label vertical overflow",
           "data-task-tabs vertical overflow"
         ]
       },
@@ -1951,8 +1993,6 @@
           "data-record-cost text: $0 of $50",
           "data-record-title vertical overflow",
           "data-task-fact-age text: now",
-          "data-task-fact-label vertical overflow",
-          "data-task-fact-label vertical overflow",
           "data-task-fact-label vertical overflow",
           "data-task-fact-label vertical overflow",
           "data-task-fact-label vertical overflow",

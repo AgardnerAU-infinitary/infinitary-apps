@@ -116,7 +116,7 @@ With no recorder, which is every build but an alpha, a step only runs; with one,
 
 Each stall's line, started or completed, carries `step` when the main thread was inside a step or a step's promised work was outstanding:
 
-- `running`: the step whose synchronous work the main thread was in when the stall began, with `triggers` naming what set off a `presentation-refresh` or `board-push` run (such as the task event kind, `inbox`, `tick`, `crew-counts`, `presentation-republish`, or `presentation-invalidate:<source>` with who invalidated the presentation: `computer-loads`, `load-line`, `cards` or `projects`), annotated with `@<step>` when scheduled inside another timed step.
+- `running`: the step whose synchronous work the main thread was in when the stall began, with `triggers` naming what set off a `presentation-refresh` or `board-push` run (such as the task event kind, `inbox`, `tick`, `crew-counts`, `presentation-republish`, or `presentation-invalidate:<source>` with who invalidated the presentation: `computer-loads`, `load-line`, `cards`, `projects` or `language`), annotated with `@<step>` when scheduled inside another timed step.
 - `unsettled`: the steps whose promises had not settled yet.
 
 The main thread tells the watchdog each time the running step or the unsettled set changes, as a message apart from the heartbeat, so the tag is what the main thread said just before it stopped.
@@ -146,13 +146,23 @@ A task's close (`TaskClosing.closeTask`) runs each of its synchronous parts as a
 - `close-approvals`: removing the task's place in the merge line.
 - `close-record`: closing the record and purging its lane and queued wakes in one transaction.
 - `close-cards`: retiring its cards, placing the outcome and releasing its kept notes.
-- `close-asks`: letting the first mate's answer check read how each of the captain's messages now stands.
+- `close-asks`: asking for the first mate's answer check, which runs apart (`answer-check`, "Work outside the pass").
 - `close-broadcast`: scheduling the cards' broadcast and asking the presentation pass for the crew counts.
 - `close-children`: starting the delivery tasks' closes, such as its review's, which run beside the folder cleanup after it.
 - `close-worktree`: starting the working copy's retirement, once the programs holding its folders have ended.
-- `close-gates`: the sweep of the rows that waited on the task.
+- `close-gates`: the sweep of the rows that waited on the task, on a turn of its own (`takeOwnTurn`), since the board update the close set off is often due by then.
 
 A part the close awaits is timed only to its synchronous start, so the waits between parts, such as for the crewmate's stop, are in no step.
+Before its first part a close reads the crewmate's sessions ahead,
+a slice at a time (`TaskClosing.readAhead`; `docs/task-record.md`, "A finished task's time, kept"),
+so `close-record` parses only what was written since.
+A slice is a few milliseconds of parsing and runs in no step.
+Then `close-ahead` runs the whole time read once, on a turn of its own, so `close-record` finds the task's events and cards already read.
+
+The parts of a close that take a turn of their own (`close-ahead`, `close-gates`, `answer-check` and `presentation-refresh`) share one line (`src/core/ownTurns.ts`).
+A timer and then an immediate each would not keep them apart: timers a busy computer made late fire in one turn, and so do the immediates they set.
+Between two of the line's parts the loop runs the timers due by then, the heartbeat among them,
+and a part whose turn has already run other work, such as a board push that came due, takes the next one.
 
 ## Work outside the pass
 
@@ -160,6 +170,15 @@ INF-7202 found that timed steps covered a third of the stall time outside a memo
 The same runner times it (`StepRunner`, `CoreServices.step`), so its stalls are tagged and its time lands in the pass record:
 
 - `turn-end`: a crewmate turn's end (`CrewTurns.turnComplete`), and `firstmate-turn-end`, the first mate's (`FirstmateAgent.closeTurn` and the intake's turn end).
+  A crewmate turn's end saves its report, its handled guidance, its idle state and its session in one commit, since each commit runs every listener to a task change.
+- `answer-check`: the first mate's look at how each of the captain's messages stands after a task's close or a card's answer (`FirstmateAgent.checkAnswersSoon`), once for every change within 120 ms.
+  It waits past the board push the same change sets off and runs before the presentation pass,
+  so the three hold the main thread apart;
+  it and that pass each run on an event-loop turn of its own,
+  for when a busy computer makes all three late;
+  while the first mate's turn runs,
+  that turn's end reads them instead.
+  Then it delivers what it queued, such as the one retry for a message left without an answer, so that does not wait for the minute's tick.
 - `message:<channel>`, tallied: every message on the app's connections, a window's, a phone's or another computer's, as the core's dispatcher starts answering it; a request queued behind others runs its handler later as `handler:<channel>`, tallied too.
 - `settle-facts` and `held-recheck`: the check watch's work once its reads came back, and `evidence-record`, a check reading's record writes (`ChangeChecks.readWatched`), each reading's in an event-loop turn of its own.
 - `card-broadcast`, `card-presentation` and `card-order`: the card stack's broadcast timer, its presentation check, and its order check after a task change (`StackOrder`).
@@ -192,12 +211,14 @@ Beside the stalls, the recorder reads the main process's own memory at its start
 The record is `memory.jsonl` in the app's data folder (`AppPaths.memoryRecordPath`), written by the main thread, one JSON line per reading.
 It keeps the newest week of readings (`MEMORY_RECORD_MAX_LINES`) and drops older ones.
 The reading needs no watchdog, so it runs even when the watchdog cannot start.
+The footprint read has ten seconds to answer (`FOOTPRINT_WAIT_MS`); past that the line is written without a footprint and the next reading runs as usual, so one unanswered read never ends the record (INF-17458).
 
 Each line holds, in bytes:
 
 - `footprintBytes`: the process's physical footprint as the system counts it, compressed and swapped memory included (Electron's private footprint, macOS's `phys_footprint`, what Activity Monitor shows); absent where the host cannot read it, never zero.
 - `rssBytes`: resident memory only, which leaves out what the system compressed or swapped.
 - `heapTotalBytes` and `heapUsedBytes`: the JavaScript heap, and the live part of it.
+- `heapPeakBytes`: the highest heap total since the reading before, from the size of the heap as each collection began, so a swing between two readings still shows; absent where the watchdog, which follows collections, does not run.
 - `externalBytes` and `arrayBuffersBytes`: native memory JavaScript objects still hold, such as buffers, and the part of it in array buffers.
 - `mallocedBytes`: memory V8 itself allocated outside its heap.
 
@@ -256,7 +277,9 @@ Only counts and sizes come from the captain's record; every word is made in the 
 The seed prints how long each of its parts took.
 
 Before the app opens the record, the journey times the places the app repeats at rest on a copy of it, so the app opens the record as the seed left it, each the app's own code wired as `services.ts` wires it (`tests/e2e/recordPlaces.ts`): machine ties against one machine's 3,471 open files, a board build and push after one write, the first mate's context, the ready sweep, the closed-task pass a close sets off, and a minute pass.
-It runs each place five times and prints the middle and longest run's processor time with what the place did, so a place that grows shows on every run before it reaches the line, and it fails when a place's middle run reaches the line.
+Its task service keeps settings and project reads for one pass, as the app's does, since without them each task reads its project from the database again.
+It runs each place five times and prints the middle and longest run's processor time with what the place did, so a place that grows shows on every run before it reaches its limit.
+It fails when a place's middle run reaches that place's own limit (`PLACE_LIMIT_CPU_MS`), set from readings on several Linux check runners and never over the 250 ms line.
 
 With the app open, the journey drives the work that repeats: first mate turns, which read the open messages before and after each, the task board, typing, and five minute passes with the answer-delivery sweep.
 It also starts a crewmate and waits for its first report, which comes after its first turn opened: every start-path stall the captain's record held ran in that stretch (INF-2297).
@@ -287,5 +310,6 @@ The journey sees only the work it drives, and only stalls of 50 ms or more, the 
 ## Not covered
 
 It watches only the app's main thread, not a window's own drawing thread.
+It says nothing of a crash; the crash file does (`docs/crash-file.md`).
 The memory reading reads only the main process, not a window's process, and only where the core runs with its task record; the app running work for another Mac with no window (`docs/helper.md`) takes none.
 The packaged build's fuses turn off the inspector's command-line arguments, not an in-process session; the recorder has not yet been run under them.

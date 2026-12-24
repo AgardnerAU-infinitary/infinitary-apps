@@ -124,6 +124,8 @@ The move runs in this order, and writes its record, `folder-move.json`, before e
    A task held on another computer keeps its conversation file, which names that computer's file.
    Its project folder and working copy name this Mac's, and the move rewrites them with every other task's.
    A home that already moved, and so still names the older folder on those rows, is repaired the next time it opens, from the move's record.
+   A home moved from another kind of computer before the arrive read the old home's paths in their own form, such as a Windows home on Linux, still names the old data folder on its personal workspace, its tasks' working copies and its settings; it is repaired the next time it opens, from the old data folder its personal workspace's record names (`repairForeignHomePaths`).
+   Projects that landed in a folder named after their whole old path keep that folder, which their records already name.
    That computer's own move leaves its conversation naming the older folder until the next turn there ends, and the computer names its new folder in its place each time the home opens the conversation there (`docs/helper.md`, "Holding a conversation").
    Before its Pi conversation resumes there, the computer brings into its copy any turns an earlier version wrote to the older folder's copy after the move (`docs/helper.md`, "Holding a conversation").
    Prose keeps the paths it was written with, and Claude's transcript copies stay byte for byte.
@@ -856,6 +858,13 @@ An entry saved by an earlier build has none and is never given one: the standing
 An older build's schema strips the field on read, so a line it saves loses its join times and reads here as entries saved before them.
 No database migration or saved-data format revision is needed.
 
+## A rebuilt change's place in line
+
+A project's `repos.batch_json` marks a change in line that came back after its crewmate was told to rebuild it (`BatchChange.rebuilt`), and names on a rebuild told while the change waited the carried changes whose own edits it clashes with (`BatchRebuild.settles`; `docs/forge.md`, "A change rebuilt while it waits").
+An entry an earlier build saved has neither: a change rebuilt then is placed by its `onBatch` mark, and one told then is told again once any change its version carries leaves or changes.
+An older build's schema strips both fields on read, so a line it saves orders a change brought up to date with the default branch by its approval time, and may tell a change to rebuild once more.
+No database migration or saved-data format revision is needed.
+
 ## A task's pin
 
 Migration 122 adds the `pinned_at` column to `tasks`, empty on every row, and a partial index over the pinned rows, so the board reads the few pinned tasks without walking the record (INF-3127).
@@ -1287,6 +1296,7 @@ No database migration or saved-data format boundary changes.
 A started task's switch to another model that waits for its crewmate's turn is the shape's optional `model_switch`, kept in `task_placement_requests` beside `computer_move`, and the level a switch chose is the optional `level_ask`, kept in `task_routing_requests` (`docs/task-record.md`, "Switching a started task to another model").
 Both are optional fields in JSON the tables already hold, so no migration adds them, and a task saved before them has no switch waiting and routes as it did.
 An older build's shape schema strips both on read, so it neither shows nor runs a waiting switch and routes the task by its other fields; its next write of that table drops them.
+A waiting carry-on move adds the optional `carryOn` mark to `model_switch` (`docs/task-record.md`, "Carrying on at the same level"); a build before it strips only the mark, so it runs that switch as a move off the task's provider, which may serve a lower level.
 The format revision therefore stays at 1.
 
 ## A change of effort that waits
@@ -1442,7 +1452,7 @@ Undoing the migration drops the column, which no published view reads, and remov
 ## Saved button facts
 
 `CardEvidence` records the app's own button label as `labelSaid` beside its English on the action observation.
-The migration in `migrations.ts` adds the fact to closing note and sign-off presses in `card_observations.payload_json` only for the original action and label pairs, excluding actions the author offered.
+The migration in `cardSchemaMigrations.ts` adds the fact to closing note and sign-off presses in `card_observations.payload_json` only for the original action and label pairs, excluding actions the author offered.
 It never rewrites the label, a free note, or an offer.
 Views read no new column.
 The migration history guard refuses an older build.

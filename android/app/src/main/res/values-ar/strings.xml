@@ -851,6 +851,7 @@
     <string name="batchesPanelWhoStalled">لا شيء يحرّك هذه الدفعة: توقّف %1$s ولا تعمل أي فحوصات.</string>
     <string name="batchesPanelWhoUnconfirmed">لم يُؤكَّد الدمج حيث يُستضاف مشروعك. لم يُرسل شيء مرة أخرى: إعادة المحاولة ترسل دمجًا جديدًا.</string>
     <string name="batchesReadWords">دفعاتك من التغييرات المعتمدة</string>
+    <string name="batchesRetryApprovalEnded">لم تُجمع %3$s من جديد، فلم يُرسل شيء: انتهت موافقة %2$s بينما كانت الدفعة معلّقة عند %1$s. وافق على %2$s مجددًا عند تلك النسخة، أو أرجع التغيير الذي انتهت موافقته؛ والنسخة التي تُوافق عليها لاحقًا تنتظر في الصف للدفعة التالية.</string>
     <string name="bedrockAddressInvalid">لا يمكن استخدام هذا العنوان: اكتبه كاملًا مبتدئًا بـ https://، دون بيانات دخول أو استعلام أو #.</string>
     <string name="bedrockAddressMoved">يشير %1$s الآن إلى مكان غير الذي وافقت عليه. سجّل الدخول إلى Amazon Bedrock مجددًا للموافقة عليه.</string>
     <string name="bedrockAddressNotFound">تعذّر العثور على %1$s.</string>
@@ -1595,8 +1596,30 @@
     <string name="cardRevisionLinePreview">المعاينة</string>
     <string name="cardRevisionLineQuestion">السؤال</string>
     <string name="cardRevisionLineQuiet">عُدِّل: %1$s؛ السؤال وخياراته لم تتغيّر</string>
+    <string name="cardRevisionLineSaved">عُدّلت: %1$s</string>
     <string name="cardRevisionLineText">النص</string>
     <string name="cardRevisionLineTitle">العنوان</string>
+    <string name="cardRevisionLinkBlankHeading">تغيير</string>
+    <string name="cardRevisionLinkButtons">الأزرار</string>
+    <plurals name="cardRevisionLinkChange">
+        <item quantity="zero">التغيير %1$s</item>
+        <item quantity="one">التغيير %1$s</item>
+        <item quantity="two">التغيير %1$s</item>
+        <item quantity="few">التغيير %1$s</item>
+        <item quantity="many">التغيير %1$s</item>
+        <item quantity="other">التغيير %1$s</item>
+    </plurals>
+    <plurals name="cardRevisionLinkNumbered">
+        <item quantity="zero">%1$s %2$s</item>
+        <item quantity="one">%1$s %2$s</item>
+        <item quantity="two">%1$s %2$s</item>
+        <item quantity="few">%1$s %2$s</item>
+        <item quantity="many">%1$s %2$s</item>
+        <item quantity="other">%1$s %2$s</item>
+    </plurals>
+    <string name="cardRevisionLinkPreview">حُدِّثت المعاينة</string>
+    <string name="cardRevisionLinkTitle">العنوان</string>
+    <string name="cardRevisionLinkWhole">البطاقة كاملة</string>
     <string name="cardRevisionLinksUnavailable">روابط التغيير غير متاحة</string>
     <string name="cardRevisionMore">%1$s أخرى</string>
     <string name="cardRevisionShowFewer">عرض أقل</string>
@@ -1648,6 +1671,14 @@
     </plurals>
     <string name="cardSavedResetsOpenPage">افتح صفحة الاستخدام على %1$s</string>
     <string name="cardShareAllowance">الروابط المجانية المستخدمة: %1$s من %2$s.</string>
+    <plurals name="cardShareAllowanceUnlimited">
+        <item quantity="zero">%1$s رابط مجاني قيد الاستخدام، بلا حد.</item>
+        <item quantity="one">رابط مجاني واحد قيد الاستخدام، بلا حد.</item>
+        <item quantity="two">رابطان مجانيان قيد الاستخدام، بلا حد.</item>
+        <item quantity="few">%1$s روابط مجانية قيد الاستخدام، بلا حد.</item>
+        <item quantity="many">%1$s رابطًا مجانيًا قيد الاستخدام، بلا حد.</item>
+        <item quantity="other">%1$s رابط مجاني قيد الاستخدام، بلا حد.</item>
+    </plurals>
     <string name="cardShareChanged">تغيّرت البطاقة منذ أن شاركتها، و«تحديث الرابط» يرسل هذا الإصدار.</string>
     <string name="cardShareClose">إغلاق</string>
     <string name="cardShareClosed">مشاركة الروابط مغلقة حاليًا</string>
@@ -2229,6 +2260,9 @@
     <string name="crewmateApp">من التطبيق</string>
     <string name="crewmateBrief">التكليف</string>
     <string name="crewmateCard">البطاقة</string>
+    <string name="crewmateCarryOnNoLevel">لا يحمل سجل %1$s أي مستوى يمكن مواصلة العمل عليه، لذا يبقى حيث يعمل.</string>
+    <string name="crewmateCarryOnWaitsReset">لا يستطيع أي نموذج من مستوى %1$s تولّي %2$s الآن، لذا يبقى حيث يعمل حتى تتجدد حصته عند %3$s.</string>
+    <string name="crewmateCarryOnWaitsResetUnknown">لا يستطيع أي نموذج من مستوى %1$s تولّي %2$s الآن، لذا يبقى حيث يعمل. موعد تجدد حصته غير معروف.</string>
     <string name="crewmateChange">طلب سحب</string>
     <string name="crewmateClaudeRanOutMoved">نفد رصيد %2$s، لذا انتقلت هذه المهمة تلقائيًا إلى حساب Claude %1$s؛ وتحتفظ بمحادثتها</string>
     <string name="crewmateClaudeRunOutMoveFailed">تعذّر نقل هذه المهمة من %2$s الذي نفد رصيده: %1$s</string>
@@ -2815,9 +2849,23 @@
     <string name="feedAnswered">تمت الإجابة</string>
     <string name="feedAnsweredWith">الإجابة: %1$s</string>
     <string name="feedAsksFirst">يسأل أولًا</string>
+    <plurals name="feedBatchAnswerSendBack">
+        <item quantity="zero">أُرجع %1$s تغيير من الدفعة المعلّقة</item>
+        <item quantity="one">أُرجع %1$s تغيير من الدفعة المعلّقة</item>
+        <item quantity="two">أُرجع %1$s تغييران من الدفعة المعلّقة</item>
+        <item quantity="few">أُرجعت %1$s تغييرات من الدفعة المعلّقة</item>
+        <item quantity="many">أُرجع %1$s تغييرًا من الدفعة المعلّقة</item>
+        <item quantity="other">أُرجع %1$s تغيير من الدفعة المعلّقة</item>
+    </plurals>
+    <string name="feedBatchAnswerTryAgain">طُلبت إعادة محاولة الدفعة المعلّقة</string>
     <string name="feedBatchBlocked">%3$s: نجحت فحوصات الدفعة %1$s، لكن %2$s يُبقيها معلّقة بسبب مراجعة مطلوبة أو قاعدة أخرى على الفرع الرئيسي. تُدمج حالما تسمح تلك القاعدة.</string>
     <string name="feedBatchBlockedHost">%2$s: نجحت فحوصات الدفعة %1$s، لكن مستضيف المشروع يُبقيها معلّقة بسبب مراجعة مطلوبة أو قاعدة أخرى على الفرع الرئيسي. تُدمج حالما تسمح تلك القاعدة.</string>
     <string name="feedBatchChecksNotCancelled">%3$s: أُوقفت الدفعة %2$s، لكن الفحوصات التي ما زالت تعمل لم تُلغَ حيث يوجد المشروع، فستستمر حتى تنتهي: %1$s</string>
+    <string name="feedBatchControlPause">أُوقفت الدفعات الجديدة من %1$s مؤقتًا</string>
+    <string name="feedBatchControlResume">استُؤنفت الدفعات الجديدة من %1$s</string>
+    <string name="feedBatchControlStartNow">بدأت الدفعة التالية من %1$s الآن</string>
+    <string name="feedBatchControlStop">أُوقفت الدفعة #%1$s من %2$s؛ تنتظر تغييراتها في الطابور، متوقفة مؤقتًا</string>
+    <string name="feedBatchControlStopOpen">أُوقفت الدفعة المفتوحة من %1$s؛ تنتظر تغييراتها في الطابور، متوقفة مؤقتًا</string>
     <string name="feedBatchCreditMissing">%2$s: دُمج «%3$s»، لكن إيداعه لم يعد ينسب الفضل إلى %1$s.</string>
     <string name="feedBatchFixClosed">%2$s: تبقى الدفعة %1$s معلّقة لأن الإصلاح الذي كانت تنتظره أُغلق قبل الموافقة على تصحيحه. ينهي التعليق تصحيحُ إصلاح آخر أو «المحاولة مجددًا».</string>
     <plurals name="feedBatchFormedMany">
@@ -2944,6 +2992,10 @@
     <string name="feedHandedToFirstmate">سُلّمت إلى نائب القبطان، الذي ينفّذها بأدواته الخاصة</string>
     <string name="feedLineKeptByDirection">يبقى هنا في طابور التشغيلات الثقيلة، كما يقول توجيهك: %1$s</string>
     <string name="feedLineKeptOnCard">يبقى هنا في طابور التشغيلات الثقيلة: أبقيته، لذا لن يُعرض نقله مرة أخرى</string>
+    <string name="feedLoadLineStoppedDiskFull">توقفت التشغيلات الثقيلة على %1$s: القرص ممتلئ. ستبدأ من جديد عند توفر مساحة.</string>
+    <string name="feedLoadLineStoppedNotWritable">توقفت التشغيلات الثقيلة على %1$s: لا يستطيع Infinitary الكتابة في مجلد بياناته. ستبدأ من جديد عندما يستطيع.</string>
+    <string name="feedLoadLineStoppedOther">توقفت التشغيلات الثقيلة على %1$s: تعذّر حفظ طابورها. ستبدأ من جديد عند حفظه.</string>
+    <string name="feedLoadLineStoppedUnreadable">توقفت التشغيلات الثقيلة على %1$s: تعذّرت قراءة طابور التشغيلات الثقيلة المحفوظ.</string>
     <string name="feedMerged">دُمجت</string>
     <string name="feedMergesOnItsOwn">يدمج تلقائيًا</string>
     <string name="feedModelCreditsRanOut">يحتاج هذا النموذج إلى استخدام إضافي، وقد نفد - يستمر العمل عندما يتوفر الاستخدام الإضافي من جديد أو تتجدد الباقة</string>
@@ -4653,7 +4705,7 @@
     <string name="phoneChecksInDuration">%2$s خلال %1$s</string>
     <string name="phoneChecksPassed">نجحت</string>
     <string name="phoneChecksRunning">قيد التشغيل</string>
-    <string name="phoneChecksSkipped">متخطّى</string>
+    <string name="phoneChecksSkipped">متخطّاة</string>
     <string name="phoneChecksWaitingToStart">بانتظار بدء التشغيل</string>
     <string name="phoneCommonCancel">إلغاء</string>
     <string name="phoneCommonClose">إغلاق</string>
@@ -5641,6 +5693,14 @@
     <string name="projectFilesFaultEmptyPrompt">%1$s فارغ.</string>
     <string name="projectFilesFaultGrant">%2$s يذكر %1$s، ولا يمنحه إلا التطبيق.</string>
     <string name="projectFilesFaultInvalid">%2$s فيه قيمة غير صالحة عند %1$s.</string>
+    <plurals name="projectFilesFaultLongKey">
+        <item quantity="zero">%2$s اسمه أطول من %1$s حرف؛ الاسم الأقصر يعمل.</item>
+        <item quantity="one">%2$s اسمه أطول من %1$s حرف؛ الاسم الأقصر يعمل.</item>
+        <item quantity="two">%2$s اسمه أطول من %1$s حرفين؛ الاسم الأقصر يعمل.</item>
+        <item quantity="few">%2$s اسمه أطول من %1$s أحرف؛ الاسم الأقصر يعمل.</item>
+        <item quantity="many">%2$s اسمه أطول من %1$s حرفًا؛ الاسم الأقصر يعمل.</item>
+        <item quantity="other">%2$s اسمه أطول من %1$s حرف؛ الاسم الأقصر يعمل.</item>
+    </plurals>
     <string name="projectFilesFaultNotJson">%1$s ليس JSON صالحًا.</string>
     <string name="projectFilesFaultNotText">%1$s ليس ملفًا نصيًا.</string>
     <string name="projectFilesFaultPassed">%1$s يذكر وقتًا قد مضى.</string>
@@ -6378,9 +6438,9 @@
     <string name="recordNoteMergeBatchFormedWithout">تكوّنت دفعة جديدة من دون هذا التغيير. %1$s. لا تحمل أي دفعة هذا التغيير حتى يعود تغيير تلك المهمة إلى الصف أو تُغلق تلك المهمة.</string>
     <string name="recordNoteMergeBatchLeftOut">استُبعد هذا التغيير من دفعته لأن %1$s. المطلوب تحديث الفرع بآخر التغييرات وعرض نسخة جديدة؛ أما التغييرات الأخرى فمضت.</string>
     <string name="recordNoteMergeBatchLeftOutAhead">استُبعد هذا التغيير من دفعته لأن %1$s. لا يمكن فعل شيء بعد، لأن الفرع الهدف لا يحوي ذلك التغيير: يمضي دمجه حالما تُدمج تلك الدفعة أو يغادرها ذلك التغيير.</string>
-    <string name="recordNoteMergeBatchRebuild">يتعارض هذا التغيير مع الدفعة المفتوحة: %2$s. طُلب من فرد طاقمه إعادة بنائه الآن على نسخة الدفعة %1$s، ليدخل الصف مباشرة خلف تغييرات تلك الدفعة.</string>
+    <string name="recordNoteMergeBatchRebuild">يتعارض هذا التغيير مع الدفعة المفتوحة: %2$s. طُلب من فرد طاقمه إعادة بنائه الآن على نسخة الدفعة %1$s، ليدخل الصف خلف تغييرات تلك الدفعة والتغييرات المنتظرة بالفعل.</string>
     <string name="recordNoteMergeBatchRebuildMain">ينتظر هذا التغيير في الصف الدفعة التالية، لكن %2$s. طُلب من فرد طاقمه تحديثه الآن بآخر التغييرات في الفرع الهدف عند %1$s.</string>
-    <string name="recordNoteMergeBatchRebuildWaiting">يتعارض هذا التغيير مع التغييرات المنتظرة قبله للدفعة التالية: %2$s. طُلب من فرد طاقمه إعادة بنائه الآن على %1$s، وهي نسخة تجريبية من الدفعة التالية، ليدخل الصف مباشرة خلفها.</string>
+    <string name="recordNoteMergeBatchRebuildWaiting">ينتظر هذا التغيير في الصف الدفعة التالية، لكن %2$s. طُلب من فرد طاقمه إعادة بنائه الآن على %1$s، وهي نسخة تجريبية من الدفعة التالية، ليدخل الصف خلف كل التغييرات المنتظرة حينها.</string>
     <plurals name="recordNoteMergeBatchSentBack">
         <item quantity="zero">أرجعت %1$s تغيير من الدفعة المعلّقة: %2$s</item>
         <item quantity="one">أرجعت تغييرًا واحدًا من الدفعة المعلّقة: %2$s</item>
@@ -10555,6 +10615,10 @@
     <string name="settleFollowupDeferred">بعد دمج هذا، تنتظر أن تضغط على بدء</string>
     <string name="settleFollowupDeferredSentence">تنتظر دمج هذا، ثم تنتظر أن تضغط على بدء. لا تؤخر هذا الدمج.</string>
     <string name="settleFollowupFilingVerdict">حكم نائب القبطان: %1$s</string>
+    <string name="settleHoldCommitAfterCard">جاء إيداع أحدث بعد بطاقة الدمج الخاصة بها - على فرد الطاقم الخاص بها أن يعرض البطاقة من جديد</string>
+    <string name="settleHoldCrewmateWaiting">فرد الطاقم الخاص بها ينتظرك - أجبه، أو ادمجها بنفسك</string>
+    <string name="settleHoldOpenQuestion">سؤال عنها ينتظر إجابتك - أجب عنه، أو ادمجها بنفسك</string>
+    <string name="settleHoldStoryNotReady">قصتها لا تطابق بعد النسخة المراد دمجها - على فرد الطاقم الخاص بها أن يحدّثها</string>
     <string name="settleIntoBranch">إلى الفرع %1$s</string>
     <string name="settleLinesGenerated">%1$s مولّدة</string>
     <string name="settleLinesGeneratedRest">%1$s في ملفات مولّدة</string>
@@ -10823,6 +10887,14 @@
     <string name="shellProjectMoreMenu">مشاريع أخرى</string>
     <string name="shellProjectPillWords">%2$s · %3$s بانتظارك · %4$s قيد العمل · %1$s خامل</string>
     <string name="shellProjectShowAll">عرض كل المشاريع</string>
+    <plurals name="shellProjectWaitingElsewhere">
+        <item quantity="zero">%1$s بانتظارك في مشاريع أخرى</item>
+        <item quantity="one">%1$s بانتظارك في مشاريع أخرى</item>
+        <item quantity="two">%1$s بانتظارك في مشاريع أخرى</item>
+        <item quantity="few">%1$s بانتظارك في مشاريع أخرى</item>
+        <item quantity="many">%1$s بانتظارك في مشاريع أخرى</item>
+        <item quantity="other">%1$s بانتظارك في مشاريع أخرى</item>
+    </plurals>
     <string name="shellPromptCheckConnection">افحص اتصالك أولًا</string>
     <string name="shellPromptConnectFirst">اربط اشتراكًا أولًا</string>
     <string name="shellPromptFirstTask">كلّف نائب القبطان بمهمة</string>
