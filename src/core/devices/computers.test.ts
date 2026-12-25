@@ -857,6 +857,11 @@ describe("the pull requests a computer's live tasks hold", () => {
       repoId: "harbour",
       branch: "inf/reopened-pr",
     });
+    tasks.delivery.recordChangeEvidence("reopened-pr", { prNumber: 4132, changeLabel: "#4132" });
+    expect(computers.list().find((device) => device.id === deviceId)).toMatchObject({
+      tasks: 1,
+      pulls: 1,
+    });
     tasks.delivery.recordChangeEvidence("reopened-pr", { ci: "no-pr" });
     const closed = computers.list().find((device) => device.id === deviceId);
     expect(closed).toMatchObject({ tasks: 1 });

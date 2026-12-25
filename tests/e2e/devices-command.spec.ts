@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { writeInstalled } from "@core/helper/background";
 import { joinHome } from "@core/helper/join";
@@ -8,6 +8,7 @@ import { expect, test } from "@playwright/test";
 import { WORK_UPDATE_SINCE } from "@shared/contractFeatures";
 import { deviceJoinedLine } from "@shared/deviceJoined";
 import {
+  type DeviceGrant,
   type DeviceView,
   deviceLabel,
   deviceWords,
@@ -17,6 +18,10 @@ import {
 import { deviceUpdateBody, deviceUpdateCardId, deviceUpdateTitle } from "@shared/deviceUpdateNudge";
 import * as m from "@shared/i18n/messages.generated";
 import { remoteLoginWords } from "@shared/remoteLogin";
+import { openDatabase } from "../../src/core/storage/db";
+import { seedTask } from "../../src/core/tasks/seedTask";
+import { TaskService } from "../../src/core/tasks/taskService";
+import { seedProject } from "../../src/core/workspace/seedProject";
 import {
   DEVICE_ROW_WORDS,
   deviceState,
@@ -25,7 +30,10 @@ import {
   removeLines,
   SEEN_WORDS,
 } from "../../src/renderer/src/settings/devicesWords";
+import { connectClient } from "../helpers/connectionClient";
 import { scratchDir } from "../helpers/scratchDirs";
+import { seedDelivery } from "../helpers/taskDelivery";
+import { clusterFixture } from "./clusterFixture";
 import { waitForFirstmateIdle } from "./crew";
 import {
   ask,
@@ -406,5 +414,68 @@ test("a computer on another version of Firstmate: the app brings an older one to
     await Promise.all(runs.map((each) => each.stop()));
     await catalogRefreshesSettled();
     await app.close();
+  }
+});
+
+test("Remove's question says the tasks a computer runs stop and its open pull request closes unmerged, in reach and out", async () => {
+  const peers: DeviceGrant[] = [];
+  const userDataDir = clusterFixture([0, 0], peers);
+  const deviceId = peers[0]?.deviceId ?? "";
+  const db = openDatabase(userDataDir);
+  seedProject(db, {
+    id: "website",
+    name: "website",
+    path: join(userDataDir, "website"),
+    origin: "https://github.com/acme/website.git",
+    kind: "project",
+    delivery: "direct-pr",
+    addedAt: 1,
+  });
+  const tasks = new TaskService({ db, strict: true });
+  for (const id of ["web-footer", "web-header"]) {
+    const worktreeDir = join(userDataDir, "crew", id);
+    mkdirSync(worktreeDir, { recursive: true });
+    seedTask(tasks, {
+      id,
+      title: `Work ${id}`,
+      outcome: "Waiting for the captain.",
+      status: "idle",
+      deviceId,
+      sessionFile: `placed-${id}.jsonl`,
+      repoId: "website",
+      branch: `inf/${id}`,
+      worktreeDir,
+    });
+  }
+  seedDelivery(tasks, "web-footer", { prNumber: 4128, changeLabel: "#4128" });
+  db.close();
+  const app = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    const { page } = app;
+    await openDevices(page);
+    const row = await selectDevice(page, deviceId);
+    const question = page.locator(`[data-device-removing="${deviceId}"]`);
+    const connection = await connectClient({
+      ...peers[0],
+      at: `127.0.0.1:${app.connectionPort}`,
+    } as DeviceGrant);
+    await expect(reachDot(row)).toHaveAttribute("data-tone", "ok");
+    await (await rowAction(page, deviceId, "remove")).click();
+    await expect(question).toContainText("Its 2 tasks stop.");
+    await expect(question).toContainText("Its open pull request closes unmerged.");
+    await question.getByRole("button", { name: "Keep it", exact: true }).click();
+    await connection.close();
+    await expect(reachDot(row)).not.toHaveAttribute("data-tone", "ok");
+    await (await rowAction(page, deviceId, "remove")).click();
+    await expect(question).toContainText("Its 2 tasks stop.");
+    await expect(question).toContainText("Its open pull request closes unmerged.");
+    await expect(
+      question.getByRole("button", { name: "Remove when it is back", exact: true }),
+    ).toBeVisible();
+    const evidence = process.env.INFINITARY_TASK_EVIDENCE_DIR;
+    if (evidence) await question.screenshot({ path: join(evidence, "remove-question.png") });
+  } finally {
+    await app.close();
+    await app.mockProvider?.close();
   }
 });

@@ -107,8 +107,8 @@ export const LIVE_OR_CLOSED_SINCE =
 /**
  * Whether a stop may close this task's pull request, for a store without the
  * change rows (`countActivePullsByDevice`). A reading of "no-pr" means the
- * branch's pull request is closed or never opened, and a pull request opened
- * since clears the reading (`selectOwnChange`).
+ * branch's pull request is closed or never opened; a pull request opened
+ * since clears it, in `ChangeChecks.noteChange` or `TaskDeliveries.selectOwnChange`.
  */
 function closesOnStop(delivery: TaskDelivery | null | undefined): boolean {
   return delivery?.prNumber !== undefined && delivery.ci !== "merged" && delivery.ci !== "no-pr";
@@ -938,8 +938,12 @@ export class TaskStore {
    * How many active rows each computer that runs work holds with an open pull
    * request of their own, by its device id, read from the task's own change
    * row without composing a record: the row `ChangeStore.rowForTask` picks, a
-   * number with no receipt yet. A stop closes that pull request, and Remove
-   * says how many (`Computers`).
+   * number with no receipt yet. A task whose saved reading is "no-pr" is left
+   * out, since its pull request is closed unless a new one was opened, which
+   * clears the reading. A watched pull request does not change the reading,
+   * so a closed own one can still be counted there; the count is then one too
+   * many, which is the safer mistake. A stop closes that pull request, and
+   * Remove says how many (`Computers`).
    */
   countActivePullsByDevice(): Map<string, number> {
     if (!this.execution.exists() || !this.changes.exists()) {
