@@ -7232,6 +7232,10 @@
     <string name="settingsDevicesTryAgainNamed">Thử liên lạc lại với %1$s</string>
     <string name="settingsDevicesUpdate">Cập nhật</string>
     <string name="settingsDevicesUpdateFailed">Không thể cập nhật Infinitary ở đó.</string>
+    <string name="settingsDevicesUserReadsLinux">Như mọi người dùng ở đây, người dùng đó có thể đọc những tệp mà thư mục chính của bạn cho người dùng khác đọc.</string>
+    <string name="settingsDevicesUserReadsMac">Như mọi người dùng ở đây, người dùng đó có thể đọc tệp trong thư mục chính của bạn.</string>
+    <string name="settingsDevicesUserReadsThere">Như mọi người dùng trên máy tính này, người dùng đó có thể đọc những tệp mà thư mục chính của bạn cho người dùng khác đọc.</string>
+    <string name="settingsDevicesUserReadsWindows">Windows không cho người dùng đó mở thư mục người dùng của bạn, trừ khi đó là quản trị viên.</string>
     <string name="settingsDevicesVersionMark">Infinitary %1$s</string>
     <plurals name="settingsDevicesWayCount">
         <item quantity="other">%1$s máy tính</item>

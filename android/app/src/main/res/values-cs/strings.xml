@@ -7991,6 +7991,10 @@
     <string name="settingsDevicesTryAgainNamed">Znovu zkusit spojení se zařízením %1$s</string>
     <string name="settingsDevicesUpdate">Aktualizovat</string>
     <string name="settingsDevicesUpdateFailed">Aplikaci Infinitary tam nebylo možné aktualizovat.</string>
+    <string name="settingsDevicesUserReadsLinux">Stejně jako každý zdejší uživatel může tento uživatel číst soubory, které vaše domovská složka dovoluje číst ostatním uživatelům.</string>
+    <string name="settingsDevicesUserReadsMac">Stejně jako každý zdejší uživatel může tento uživatel číst soubory ve vaší domovské složce.</string>
+    <string name="settingsDevicesUserReadsThere">Stejně jako každý uživatel tohoto počítače může tento uživatel číst soubory, které vaše domovská složka dovoluje číst ostatním uživatelům.</string>
+    <string name="settingsDevicesUserReadsWindows">Windows tomuto uživateli nepovolí přístup k vaší uživatelské složce, pokud není správcem.</string>
     <string name="settingsDevicesVersionMark">Infinitary %1$s</string>
     <plurals name="settingsDevicesWayCount">
         <item quantity="one">%1$s počítač</item>

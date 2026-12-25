@@ -1013,6 +1013,10 @@
   "settingsDevicesTryAgainNamed": "Volver a intentar conectar con {device}",
   "settingsDevicesUpdate": "Actualizar",
   "settingsDevicesUpdateFailed": "No se pudo actualizar Infinitary allí.",
+  "settingsDevicesUserReadsLinux": "Como todos los usuarios de aquí, ese usuario puede leer los archivos que tu carpeta personal permite leer a otros usuarios.",
+  "settingsDevicesUserReadsMac": "Como todos los usuarios de aquí, ese usuario puede leer archivos de tu carpeta personal.",
+  "settingsDevicesUserReadsThere": "Como todos los usuarios de esta computadora, ese usuario puede leer los archivos que tu carpeta personal permite leer a otros usuarios.",
+  "settingsDevicesUserReadsWindows": "Windows no deja que ese usuario acceda a tu carpeta de usuario, a menos que sea administrador.",
   "settingsDevicesVersionMark": "Infinitary {version}",
   "settingsDevicesWayCount": {
     "plural": "count",

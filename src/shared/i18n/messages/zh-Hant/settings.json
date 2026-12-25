@@ -975,6 +975,10 @@
   "settingsDevicesTryAgainNamed": "再次嘗試連絡 {device}",
   "settingsDevicesUpdate": "更新",
   "settingsDevicesUpdateFailed": "無法更新那裡的 Infinitary。",
+  "settingsDevicesUserReadsLinux": "和這裡的每位使用者一樣，該使用者可以讀取你的個人資料夾允許其他使用者讀取的檔案。",
+  "settingsDevicesUserReadsMac": "和這裡的每位使用者一樣，該使用者可以讀取你個人資料夾中的檔案。",
+  "settingsDevicesUserReadsThere": "和這台電腦上的每位使用者一樣，該使用者可以讀取你的個人資料夾允許其他使用者讀取的檔案。",
+  "settingsDevicesUserReadsWindows": "除非該使用者是系統管理員，否則 Windows 不會讓該使用者存取你的使用者資料夾。",
   "settingsDevicesVersionMark": "Infinitary {version}",
   "settingsDevicesWayCount": {
     "plural": "count",

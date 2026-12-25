@@ -994,6 +994,10 @@
   "settingsDevicesTryAgainNamed": "Try again to reach {device}",
   "settingsDevicesUpdate": "Update",
   "settingsDevicesUpdateFailed": "Could not update Infinitary there.",
+  "settingsDevicesUserReadsLinux": "Like every user here, it can read the files your home folder lets other users read.",
+  "settingsDevicesUserReadsMac": "Like every user here, it can read files in your home folder.",
+  "settingsDevicesUserReadsThere": "Like every user on this computer, it can read the files your home folder lets other users read.",
+  "settingsDevicesUserReadsWindows": "Windows keeps your user folder from it, unless it is an administrator.",
   "settingsDevicesVersionMark": "Infinitary {version}",
   "settingsDevicesWayCount": {
     "plural": "count",

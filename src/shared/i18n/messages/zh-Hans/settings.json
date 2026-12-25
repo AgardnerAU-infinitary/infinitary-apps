@@ -975,6 +975,10 @@
   "settingsDevicesTryAgainNamed": "再次尝试连接 {device}",
   "settingsDevicesUpdate": "更新",
   "settingsDevicesUpdateFailed": "无法更新那里的 Infinitary。",
+  "settingsDevicesUserReadsLinux": "和这里的每个用户一样，该用户可以读取你的个人文件夹允许其他用户读取的文件。",
+  "settingsDevicesUserReadsMac": "和这里的每个用户一样，该用户可以读取你个人文件夹中的文件。",
+  "settingsDevicesUserReadsThere": "和这台电脑上的每个用户一样，该用户可以读取你的个人文件夹允许其他用户读取的文件。",
+  "settingsDevicesUserReadsWindows": "除非该用户是管理员，否则 Windows 不会让该用户访问你的用户文件夹。",
   "settingsDevicesVersionMark": "Infinitary {version}",
   "settingsDevicesWayCount": {
     "plural": "count",

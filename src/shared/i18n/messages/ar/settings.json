@@ -1070,6 +1070,10 @@
   "settingsDevicesTryAgainNamed": "محاولة الوصول إلى {device} مجددًا",
   "settingsDevicesUpdate": "تحديث",
   "settingsDevicesUpdateFailed": "تعذّر تحديث Infinitary هناك.",
+  "settingsDevicesUserReadsLinux": "مثل كل مستخدم هنا، يستطيع ذلك المستخدم قراءة الملفات التي يسمح مجلد المنزل الخاص بك للمستخدمين الآخرين بقراءتها.",
+  "settingsDevicesUserReadsMac": "مثل كل مستخدم هنا، يستطيع ذلك المستخدم قراءة الملفات في مجلد المنزل الخاص بك.",
+  "settingsDevicesUserReadsThere": "مثل كل مستخدم على هذا الحاسوب، يستطيع ذلك المستخدم قراءة الملفات التي يسمح مجلد المنزل الخاص بك للمستخدمين الآخرين بقراءتها.",
+  "settingsDevicesUserReadsWindows": "يمنع Windows ذلك المستخدم من الوصول إلى مجلد المستخدم الخاص بك، ما لم يكن مسؤولًا.",
   "settingsDevicesVersionMark": "Infinitary {version}",
   "settingsDevicesWayCount": {
     "plural": "count",

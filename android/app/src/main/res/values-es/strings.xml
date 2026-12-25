@@ -7738,6 +7738,10 @@
     <string name="settingsDevicesTryAgainNamed">Volver a intentar conectar con %1$s</string>
     <string name="settingsDevicesUpdate">Actualizar</string>
     <string name="settingsDevicesUpdateFailed">No se pudo actualizar Infinitary allí.</string>
+    <string name="settingsDevicesUserReadsLinux">Como todos los usuarios de aquí, ese usuario puede leer los archivos que tu carpeta personal permite leer a otros usuarios.</string>
+    <string name="settingsDevicesUserReadsMac">Como todos los usuarios de aquí, ese usuario puede leer archivos de tu carpeta personal.</string>
+    <string name="settingsDevicesUserReadsThere">Como todos los usuarios de esta computadora, ese usuario puede leer los archivos que tu carpeta personal permite leer a otros usuarios.</string>
+    <string name="settingsDevicesUserReadsWindows">Windows no deja que ese usuario acceda a tu carpeta de usuario, a menos que sea administrador.</string>
     <string name="settingsDevicesVersionMark">Infinitary %1$s</string>
     <plurals name="settingsDevicesWayCount">
         <item quantity="one">%1$s computadora</item>

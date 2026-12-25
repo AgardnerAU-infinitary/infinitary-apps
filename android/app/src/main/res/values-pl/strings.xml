@@ -7991,6 +7991,10 @@
     <string name="settingsDevicesTryAgainNamed">Spróbuj ponownie połączyć się z urządzeniem %1$s</string>
     <string name="settingsDevicesUpdate">Zaktualizuj</string>
     <string name="settingsDevicesUpdateFailed">Nie udało się tam zaktualizować Infinitary.</string>
+    <string name="settingsDevicesUserReadsLinux">Jak każdy użytkownik tutaj, ten użytkownik może czytać pliki, które twój folder domowy pozwala czytać innym użytkownikom.</string>
+    <string name="settingsDevicesUserReadsMac">Jak każdy użytkownik tutaj, ten użytkownik może czytać pliki w twoim folderze domowym.</string>
+    <string name="settingsDevicesUserReadsThere">Jak każdy użytkownik tego komputera, ten użytkownik może czytać pliki, które twój folder domowy pozwala czytać innym użytkownikom.</string>
+    <string name="settingsDevicesUserReadsWindows">Windows nie daje temu użytkownikowi dostępu do twojego folderu użytkownika, chyba że jest on administratorem.</string>
     <string name="settingsDevicesVersionMark">Infinitary %1$s</string>
     <plurals name="settingsDevicesWayCount">
         <item quantity="one">%1$s komputer</item>

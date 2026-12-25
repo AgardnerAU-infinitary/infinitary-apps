@@ -6470,6 +6470,10 @@
 "settingsDevicesTryAgainNamed" = "%1$@ への接続を再試行";
 "settingsDevicesUpdate" = "更新";
 "settingsDevicesUpdateFailed" = "そちらの Infinitary を更新できませんでした。";
+"settingsDevicesUserReadsLinux" = "ここのすべてのユーザーと同じように、そのユーザーはあなたのホームフォルダがほかのユーザーに読み取りを許可しているファイルを読めます。";
+"settingsDevicesUserReadsMac" = "ここのすべてのユーザーと同じように、そのユーザーはあなたのホームフォルダ内のファイルを読めます。";
+"settingsDevicesUserReadsThere" = "このコンピューターのすべてのユーザーと同じように、そのユーザーはあなたのホームフォルダがほかのユーザーに読み取りを許可しているファイルを読めます。";
+"settingsDevicesUserReadsWindows" = "そのユーザーが管理者でない限り、Windows はあなたのユーザーフォルダへのアクセスを許可しません。";
 "settingsDevicesVersionMark" = "Infinitary %1$@";
 "settingsDevicesWaysCopyCommand" = "コマンドをコピー";
 "settingsDevicesWaysCopyLink" = "リンクをコピー";

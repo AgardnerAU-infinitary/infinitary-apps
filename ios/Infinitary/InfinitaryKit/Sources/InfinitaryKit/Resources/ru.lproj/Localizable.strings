@@ -6470,6 +6470,10 @@
 "settingsDevicesTryAgainNamed" = "Снова попробовать связаться с компьютером %1$@";
 "settingsDevicesUpdate" = "Обновить";
 "settingsDevicesUpdateFailed" = "Не удалось обновить там Infinitary.";
+"settingsDevicesUserReadsLinux" = "Как и все пользователи здесь, этот пользователь может читать файлы, которые ваша домашняя папка разрешает читать другим пользователям.";
+"settingsDevicesUserReadsMac" = "Как и все пользователи здесь, этот пользователь может читать файлы в вашей домашней папке.";
+"settingsDevicesUserReadsThere" = "Как и все пользователи этого компьютера, этот пользователь может читать файлы, которые ваша домашняя папка разрешает читать другим пользователям.";
+"settingsDevicesUserReadsWindows" = "Windows не даёт этому пользователю доступа к вашей папке пользователя, если он не администратор.";
 "settingsDevicesVersionMark" = "Infinitary %1$@";
 "settingsDevicesWaysCopyCommand" = "Скопировать команду";
 "settingsDevicesWaysCopyLink" = "Скопировать ссылку";

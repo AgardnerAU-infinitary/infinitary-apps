@@ -1013,6 +1013,10 @@
   "settingsDevicesTryAgainNamed": "Réessayer de joindre {device}",
   "settingsDevicesUpdate": "Mettre à jour",
   "settingsDevicesUpdateFailed": "Impossible de mettre à jour Infinitary là-bas.",
+  "settingsDevicesUserReadsLinux": "Comme tout utilisateur ici, cet utilisateur peut lire les fichiers que votre dossier personnel laisse lire aux autres utilisateurs.",
+  "settingsDevicesUserReadsMac": "Comme tout utilisateur ici, cet utilisateur peut lire des fichiers de votre dossier personnel.",
+  "settingsDevicesUserReadsThere": "Comme tout utilisateur de cet ordinateur, cet utilisateur peut lire les fichiers que votre dossier personnel laisse lire aux autres utilisateurs.",
+  "settingsDevicesUserReadsWindows": "Windows empêche cet utilisateur d’accéder à votre dossier utilisateur, sauf s’il est administrateur.",
   "settingsDevicesVersionMark": "Infinitary {version}",
   "settingsDevicesWayCount": {
     "plural": "count",

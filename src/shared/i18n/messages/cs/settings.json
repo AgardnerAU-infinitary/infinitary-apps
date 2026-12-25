@@ -1032,6 +1032,10 @@
   "settingsDevicesTryAgainNamed": "Znovu zkusit spojení se zařízením {device}",
   "settingsDevicesUpdate": "Aktualizovat",
   "settingsDevicesUpdateFailed": "Aplikaci Infinitary tam nebylo možné aktualizovat.",
+  "settingsDevicesUserReadsLinux": "Stejně jako každý zdejší uživatel může tento uživatel číst soubory, které vaše domovská složka dovoluje číst ostatním uživatelům.",
+  "settingsDevicesUserReadsMac": "Stejně jako každý zdejší uživatel může tento uživatel číst soubory ve vaší domovské složce.",
+  "settingsDevicesUserReadsThere": "Stejně jako každý uživatel tohoto počítače může tento uživatel číst soubory, které vaše domovská složka dovoluje číst ostatním uživatelům.",
+  "settingsDevicesUserReadsWindows": "Windows tomuto uživateli nepovolí přístup k vaší uživatelské složce, pokud není správcem.",
   "settingsDevicesVersionMark": "Infinitary {version}",
   "settingsDevicesWayCount": {
     "plural": "count",

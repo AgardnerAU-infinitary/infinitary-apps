@@ -6470,6 +6470,10 @@
 "settingsDevicesTryAgainNamed" = "Erneut versuchen, %1$@ zu erreichen";
 "settingsDevicesUpdate" = "Aktualisieren";
 "settingsDevicesUpdateFailed" = "Infinitary konnte dort nicht aktualisiert werden.";
+"settingsDevicesUserReadsLinux" = "Wie jeder Benutzer hier kann dieser Benutzer die Dateien lesen, die dein Benutzerordner andere Benutzer lesen lässt.";
+"settingsDevicesUserReadsMac" = "Wie jeder Benutzer hier kann dieser Benutzer Dateien in deinem Benutzerordner lesen.";
+"settingsDevicesUserReadsThere" = "Wie jeder Benutzer auf diesem Computer kann dieser Benutzer die Dateien lesen, die dein Benutzerordner andere Benutzer lesen lässt.";
+"settingsDevicesUserReadsWindows" = "Windows verwehrt diesem Benutzer den Zugriff auf deinen Benutzerordner, es sei denn, er ist Administrator.";
 "settingsDevicesVersionMark" = "Infinitary %1$@";
 "settingsDevicesWaysCopyCommand" = "Einen Befehl kopieren";
 "settingsDevicesWaysCopyLink" = "Einen Link kopieren";

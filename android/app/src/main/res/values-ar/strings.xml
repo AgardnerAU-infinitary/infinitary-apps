@@ -8497,6 +8497,10 @@
     <string name="settingsDevicesTryAgainNamed">محاولة الوصول إلى %1$s مجددًا</string>
     <string name="settingsDevicesUpdate">تحديث</string>
     <string name="settingsDevicesUpdateFailed">تعذّر تحديث Infinitary هناك.</string>
+    <string name="settingsDevicesUserReadsLinux">مثل كل مستخدم هنا، يستطيع ذلك المستخدم قراءة الملفات التي يسمح مجلد المنزل الخاص بك للمستخدمين الآخرين بقراءتها.</string>
+    <string name="settingsDevicesUserReadsMac">مثل كل مستخدم هنا، يستطيع ذلك المستخدم قراءة الملفات في مجلد المنزل الخاص بك.</string>
+    <string name="settingsDevicesUserReadsThere">مثل كل مستخدم على هذا الحاسوب، يستطيع ذلك المستخدم قراءة الملفات التي يسمح مجلد المنزل الخاص بك للمستخدمين الآخرين بقراءتها.</string>
+    <string name="settingsDevicesUserReadsWindows">يمنع Windows ذلك المستخدم من الوصول إلى مجلد المستخدم الخاص بك، ما لم يكن مسؤولًا.</string>
     <string name="settingsDevicesVersionMark">Infinitary %1$s</string>
     <plurals name="settingsDevicesWayCount">
         <item quantity="zero">%1$s حاسوب</item>

@@ -6728,6 +6728,10 @@ public enum PhoneMessages {
     public static func `settingsDevicesTryAgainNamed`(`device`: String) -> String { PhoneWords.format("settingsDevicesTryAgainNamed", [`device`]) }
     public static func `settingsDevicesUpdate`() -> String { PhoneWords.format("settingsDevicesUpdate", []) }
     public static func `settingsDevicesUpdateFailed`() -> String { PhoneWords.format("settingsDevicesUpdateFailed", []) }
+    public static func `settingsDevicesUserReadsLinux`() -> String { PhoneWords.format("settingsDevicesUserReadsLinux", []) }
+    public static func `settingsDevicesUserReadsMac`() -> String { PhoneWords.format("settingsDevicesUserReadsMac", []) }
+    public static func `settingsDevicesUserReadsThere`() -> String { PhoneWords.format("settingsDevicesUserReadsThere", []) }
+    public static func `settingsDevicesUserReadsWindows`() -> String { PhoneWords.format("settingsDevicesUserReadsWindows", []) }
     public static func `settingsDevicesVersionMark`(`version`: String) -> String { PhoneWords.format("settingsDevicesVersionMark", [`version`]) }
     public static func `settingsDevicesWayCount`(`count`: Int) -> String { PhoneWords.format("settingsDevicesWayCount", [`count`]) }
     public static func `settingsDevicesWaysCopyCommand`() -> String { PhoneWords.format("settingsDevicesWaysCopyCommand", []) }
@@ -16452,6 +16456,10 @@ extension PhoneWords {
         "settingsDevicesTryAgainNamed": ["device"],
         "settingsDevicesUpdate": [],
         "settingsDevicesUpdateFailed": [],
+        "settingsDevicesUserReadsLinux": [],
+        "settingsDevicesUserReadsMac": [],
+        "settingsDevicesUserReadsThere": [],
+        "settingsDevicesUserReadsWindows": [],
         "settingsDevicesVersionMark": ["version"],
         "settingsDevicesWayCount": ["count"],
         "settingsDevicesWaysCopyCommand": [],

@@ -7232,6 +7232,10 @@
     <string name="settingsDevicesTryAgainNamed">再次尝试连接 %1$s</string>
     <string name="settingsDevicesUpdate">更新</string>
     <string name="settingsDevicesUpdateFailed">无法更新那里的 Infinitary。</string>
+    <string name="settingsDevicesUserReadsLinux">和这里的每个用户一样，该用户可以读取你的个人文件夹允许其他用户读取的文件。</string>
+    <string name="settingsDevicesUserReadsMac">和这里的每个用户一样，该用户可以读取你个人文件夹中的文件。</string>
+    <string name="settingsDevicesUserReadsThere">和这台电脑上的每个用户一样，该用户可以读取你的个人文件夹允许其他用户读取的文件。</string>
+    <string name="settingsDevicesUserReadsWindows">除非该用户是管理员，否则 Windows 不会让该用户访问你的用户文件夹。</string>
     <string name="settingsDevicesVersionMark">Infinitary %1$s</string>
     <plurals name="settingsDevicesWayCount">
         <item quantity="other">%1$s 台电脑</item>

@@ -7232,6 +7232,10 @@
     <string name="settingsDevicesTryAgainNamed">再次嘗試連絡 %1$s</string>
     <string name="settingsDevicesUpdate">更新</string>
     <string name="settingsDevicesUpdateFailed">無法更新那裡的 Infinitary。</string>
+    <string name="settingsDevicesUserReadsLinux">和這裡的每位使用者一樣，該使用者可以讀取你的個人資料夾允許其他使用者讀取的檔案。</string>
+    <string name="settingsDevicesUserReadsMac">和這裡的每位使用者一樣，該使用者可以讀取你個人資料夾中的檔案。</string>
+    <string name="settingsDevicesUserReadsThere">和這台電腦上的每位使用者一樣，該使用者可以讀取你的個人資料夾允許其他使用者讀取的檔案。</string>
+    <string name="settingsDevicesUserReadsWindows">除非該使用者是系統管理員，否則 Windows 不會讓該使用者存取你的使用者資料夾。</string>
     <string name="settingsDevicesVersionMark">Infinitary %1$s</string>
     <plurals name="settingsDevicesWayCount">
         <item quantity="other">%1$s 台電腦</item>

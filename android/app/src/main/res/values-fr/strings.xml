@@ -7738,6 +7738,10 @@
     <string name="settingsDevicesTryAgainNamed">Réessayer de joindre %1$s</string>
     <string name="settingsDevicesUpdate">Mettre à jour</string>
     <string name="settingsDevicesUpdateFailed">Impossible de mettre à jour Infinitary là-bas.</string>
+    <string name="settingsDevicesUserReadsLinux">Comme tout utilisateur ici, cet utilisateur peut lire les fichiers que votre dossier personnel laisse lire aux autres utilisateurs.</string>
+    <string name="settingsDevicesUserReadsMac">Comme tout utilisateur ici, cet utilisateur peut lire des fichiers de votre dossier personnel.</string>
+    <string name="settingsDevicesUserReadsThere">Comme tout utilisateur de cet ordinateur, cet utilisateur peut lire les fichiers que votre dossier personnel laisse lire aux autres utilisateurs.</string>
+    <string name="settingsDevicesUserReadsWindows">Windows empêche cet utilisateur d’accéder à votre dossier utilisateur, sauf s’il est administrateur.</string>
     <string name="settingsDevicesVersionMark">Infinitary %1$s</string>
     <plurals name="settingsDevicesWayCount">
         <item quantity="one">%1$s ordinateur</item>

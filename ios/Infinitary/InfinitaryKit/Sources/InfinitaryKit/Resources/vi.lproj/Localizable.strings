@@ -6470,6 +6470,10 @@
 "settingsDevicesTryAgainNamed" = "Thử liên lạc lại với %1$@";
 "settingsDevicesUpdate" = "Cập nhật";
 "settingsDevicesUpdateFailed" = "Không thể cập nhật Infinitary ở đó.";
+"settingsDevicesUserReadsLinux" = "Như mọi người dùng ở đây, người dùng đó có thể đọc những tệp mà thư mục chính của bạn cho người dùng khác đọc.";
+"settingsDevicesUserReadsMac" = "Như mọi người dùng ở đây, người dùng đó có thể đọc tệp trong thư mục chính của bạn.";
+"settingsDevicesUserReadsThere" = "Như mọi người dùng trên máy tính này, người dùng đó có thể đọc những tệp mà thư mục chính của bạn cho người dùng khác đọc.";
+"settingsDevicesUserReadsWindows" = "Windows không cho người dùng đó mở thư mục người dùng của bạn, trừ khi đó là quản trị viên.";
 "settingsDevicesVersionMark" = "Infinitary %1$@";
 "settingsDevicesWaysCopyCommand" = "Sao chép lệnh";
 "settingsDevicesWaysCopyLink" = "Sao chép liên kết";

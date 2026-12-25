@@ -212635,6 +212635,146 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Could not update Infinitary there.`;
   }
+  function settingsDevicesUserReadsLinux() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مثل كل مستخدم هنا، يستطيع ذلك المستخدم قراءة الملفات التي يسمح مجلد المنزل الخاص بك للمستخدمين الآخرين بقراءتها.`;
+      case "cs":
+        return `Stejně jako každý zdejší uživatel může tento uživatel číst soubory, které vaše domovská složka dovoluje číst ostatním uživatelům.`;
+      case "de":
+        return `Wie jeder Benutzer hier kann dieser Benutzer die Dateien lesen, die dein Benutzerordner andere Benutzer lesen lässt.`;
+      case "es":
+        return `Como todos los usuarios de aquí, ese usuario puede leer los archivos que tu carpeta personal permite leer a otros usuarios.`;
+      case "fr":
+        return `Comme tout utilisateur ici, cet utilisateur peut lire les fichiers que votre dossier personnel laisse lire aux autres utilisateurs.`;
+      case "ja":
+        return `ここのすべてのユーザーと同じように、そのユーザーはあなたのホームフォルダがほかのユーザーに読み取りを許可しているファイルを読めます。`;
+      case "ko":
+        return `여기의 모든 사용자처럼 그 사용자도 내 홈 폴더가 다른 사용자에게 읽기를 허용한 파일을 읽을 수 있어요.`;
+      case "pl":
+        return `Jak każdy użytkownik tutaj, ten użytkownik może czytać pliki, które twój folder domowy pozwala czytać innym użytkownikom.`;
+      case "pt-BR":
+        return `Como todo usuário daqui, esse usuário pode ler os arquivos que sua pasta pessoal permite que outros usuários leiam.`;
+      case "ru":
+        return `Как и все пользователи здесь, этот пользователь может читать файлы, которые ваша домашняя папка разрешает читать другим пользователям.`;
+      case "vi":
+        return `Như mọi người dùng ở đây, người dùng đó có thể đọc những tệp mà thư mục chính của bạn cho người dùng khác đọc.`;
+      case "zh-Hans":
+        return `和这里的每个用户一样，该用户可以读取你的个人文件夹允许其他用户读取的文件。`;
+      case "zh-Hant":
+        return `和這裡的每位使用者一樣，該使用者可以讀取你的個人資料夾允許其他使用者讀取的檔案。`;
+      case "en-XA":
+        return `[Ļîķé éṽéŕý ûšéŕ ĥéŕé, îţ çáñ ŕéáð ţĥé ƒîļéš ýöûŕ ĥöɱé ƒöļðéŕ ļéţš öţĥéŕ ûšéŕš ŕéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Like every user here, it can read the files your home folder lets other users read.‬`;
+    }
+    return `Like every user here, it can read the files your home folder lets other users read.`;
+  }
+  function settingsDevicesUserReadsMac() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مثل كل مستخدم هنا، يستطيع ذلك المستخدم قراءة الملفات في مجلد المنزل الخاص بك.`;
+      case "cs":
+        return `Stejně jako každý zdejší uživatel může tento uživatel číst soubory ve vaší domovské složce.`;
+      case "de":
+        return `Wie jeder Benutzer hier kann dieser Benutzer Dateien in deinem Benutzerordner lesen.`;
+      case "es":
+        return `Como todos los usuarios de aquí, ese usuario puede leer archivos de tu carpeta personal.`;
+      case "fr":
+        return `Comme tout utilisateur ici, cet utilisateur peut lire des fichiers de votre dossier personnel.`;
+      case "ja":
+        return `ここのすべてのユーザーと同じように、そのユーザーはあなたのホームフォルダ内のファイルを読めます。`;
+      case "ko":
+        return `여기의 모든 사용자처럼 그 사용자도 내 홈 폴더의 파일을 읽을 수 있어요.`;
+      case "pl":
+        return `Jak każdy użytkownik tutaj, ten użytkownik może czytać pliki w twoim folderze domowym.`;
+      case "pt-BR":
+        return `Como todo usuário daqui, esse usuário pode ler arquivos da sua pasta pessoal.`;
+      case "ru":
+        return `Как и все пользователи здесь, этот пользователь может читать файлы в вашей домашней папке.`;
+      case "vi":
+        return `Như mọi người dùng ở đây, người dùng đó có thể đọc tệp trong thư mục chính của bạn.`;
+      case "zh-Hans":
+        return `和这里的每个用户一样，该用户可以读取你个人文件夹中的文件。`;
+      case "zh-Hant":
+        return `和這裡的每位使用者一樣，該使用者可以讀取你個人資料夾中的檔案。`;
+      case "en-XA":
+        return `[Ļîķé éṽéŕý ûšéŕ ĥéŕé, îţ çáñ ŕéáð ƒîļéš îñ ýöûŕ ĥöɱé ƒöļðéŕ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Like every user here, it can read files in your home folder.‬`;
+    }
+    return `Like every user here, it can read files in your home folder.`;
+  }
+  function settingsDevicesUserReadsThere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مثل كل مستخدم على هذا الحاسوب، يستطيع ذلك المستخدم قراءة الملفات التي يسمح مجلد المنزل الخاص بك للمستخدمين الآخرين بقراءتها.`;
+      case "cs":
+        return `Stejně jako každý uživatel tohoto počítače může tento uživatel číst soubory, které vaše domovská složka dovoluje číst ostatním uživatelům.`;
+      case "de":
+        return `Wie jeder Benutzer auf diesem Computer kann dieser Benutzer die Dateien lesen, die dein Benutzerordner andere Benutzer lesen lässt.`;
+      case "es":
+        return `Como todos los usuarios de esta computadora, ese usuario puede leer los archivos que tu carpeta personal permite leer a otros usuarios.`;
+      case "fr":
+        return `Comme tout utilisateur de cet ordinateur, cet utilisateur peut lire les fichiers que votre dossier personnel laisse lire aux autres utilisateurs.`;
+      case "ja":
+        return `このコンピューターのすべてのユーザーと同じように、そのユーザーはあなたのホームフォルダがほかのユーザーに読み取りを許可しているファイルを読めます。`;
+      case "ko":
+        return `이 컴퓨터의 모든 사용자처럼 그 사용자도 내 홈 폴더가 다른 사용자에게 읽기를 허용한 파일을 읽을 수 있어요.`;
+      case "pl":
+        return `Jak każdy użytkownik tego komputera, ten użytkownik może czytać pliki, które twój folder domowy pozwala czytać innym użytkownikom.`;
+      case "pt-BR":
+        return `Como todo usuário deste computador, esse usuário pode ler os arquivos que sua pasta pessoal permite que outros usuários leiam.`;
+      case "ru":
+        return `Как и все пользователи этого компьютера, этот пользователь может читать файлы, которые ваша домашняя папка разрешает читать другим пользователям.`;
+      case "vi":
+        return `Như mọi người dùng trên máy tính này, người dùng đó có thể đọc những tệp mà thư mục chính của bạn cho người dùng khác đọc.`;
+      case "zh-Hans":
+        return `和这台电脑上的每个用户一样，该用户可以读取你的个人文件夹允许其他用户读取的文件。`;
+      case "zh-Hant":
+        return `和這台電腦上的每位使用者一樣，該使用者可以讀取你的個人資料夾允許其他使用者讀取的檔案。`;
+      case "en-XA":
+        return `[Ļîķé éṽéŕý ûšéŕ öñ ţĥîš çöɱþûţéŕ, îţ çáñ ŕéáð ţĥé ƒîļéš ýöûŕ ĥöɱé ƒöļðéŕ ļéţš öţĥéŕ ûšéŕš ŕéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Like every user on this computer, it can read the files your home folder lets other users read.‬`;
+    }
+    return `Like every user on this computer, it can read the files your home folder lets other users read.`;
+  }
+  function settingsDevicesUserReadsWindows() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمنع Windows ذلك المستخدم من الوصول إلى مجلد المستخدم الخاص بك، ما لم يكن مسؤولًا.`;
+      case "cs":
+        return `Windows tomuto uživateli nepovolí přístup k vaší uživatelské složce, pokud není správcem.`;
+      case "de":
+        return `Windows verwehrt diesem Benutzer den Zugriff auf deinen Benutzerordner, es sei denn, er ist Administrator.`;
+      case "es":
+        return `Windows no deja que ese usuario acceda a tu carpeta de usuario, a menos que sea administrador.`;
+      case "fr":
+        return `Windows empêche cet utilisateur d’accéder à votre dossier utilisateur, sauf s’il est administrateur.`;
+      case "ja":
+        return `そのユーザーが管理者でない限り、Windows はあなたのユーザーフォルダへのアクセスを許可しません。`;
+      case "ko":
+        return `그 사용자가 관리자가 아니면 Windows가 내 사용자 폴더에 접근하지 못하게 막아요.`;
+      case "pl":
+        return `Windows nie daje temu użytkownikowi dostępu do twojego folderu użytkownika, chyba że jest on administratorem.`;
+      case "pt-BR":
+        return `O Windows não deixa esse usuário acessar sua pasta de usuário, a menos que ele seja administrador.`;
+      case "ru":
+        return `Windows не даёт этому пользователю доступа к вашей папке пользователя, если он не администратор.`;
+      case "vi":
+        return `Windows không cho người dùng đó mở thư mục người dùng của bạn, trừ khi đó là quản trị viên.`;
+      case "zh-Hans":
+        return `除非该用户是管理员，否则 Windows 不会让该用户访问你的用户文件夹。`;
+      case "zh-Hant":
+        return `除非該使用者是系統管理員，否則 Windows 不會讓該使用者存取你的使用者資料夾。`;
+      case "en-XA":
+        return `[Ŵîñðöŵš ķééþš ýöûŕ ûšéŕ ƒöļðéŕ ƒŕöɱ îţ, ûñļéšš îţ îš áñ áðɱîñîšţŕáţöŕ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Windows keeps your user folder from it, unless it is an administrator.‬`;
+    }
+    return `Windows keeps your user folder from it, unless it is an administrator.`;
+  }
   function settingsDevicesVersionMark(input2) {
     const version2 = input2.version;
     switch (currentLanguage()) {
@@ -331990,6 +332130,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesTryAgainNamed,
     settingsDevicesUpdate,
     settingsDevicesUpdateFailed,
+    settingsDevicesUserReadsLinux,
+    settingsDevicesUserReadsMac,
+    settingsDevicesUserReadsThere,
+    settingsDevicesUserReadsWindows,
     settingsDevicesVersionMark,
     settingsDevicesWayCount,
     settingsDevicesWaysCopyCommand,
@@ -340315,6 +340459,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesTryAgainNamed": ["device"],
     "settingsDevicesUpdate": [],
     "settingsDevicesUpdateFailed": [],
+    "settingsDevicesUserReadsLinux": [],
+    "settingsDevicesUserReadsMac": [],
+    "settingsDevicesUserReadsThere": [],
+    "settingsDevicesUserReadsWindows": [],
     "settingsDevicesVersionMark": ["version"],
     "settingsDevicesWayCount": ["count"],
     "settingsDevicesWaysCopyCommand": [],

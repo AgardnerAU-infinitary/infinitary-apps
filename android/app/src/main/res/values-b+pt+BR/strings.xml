@@ -7738,6 +7738,10 @@
     <string name="settingsDevicesTryAgainNamed">Tentar alcançar %1$s de novo</string>
     <string name="settingsDevicesUpdate">Atualizar</string>
     <string name="settingsDevicesUpdateFailed">Não foi possível atualizar o Infinitary lá.</string>
+    <string name="settingsDevicesUserReadsLinux">Como todo usuário daqui, esse usuário pode ler os arquivos que sua pasta pessoal permite que outros usuários leiam.</string>
+    <string name="settingsDevicesUserReadsMac">Como todo usuário daqui, esse usuário pode ler arquivos da sua pasta pessoal.</string>
+    <string name="settingsDevicesUserReadsThere">Como todo usuário deste computador, esse usuário pode ler os arquivos que sua pasta pessoal permite que outros usuários leiam.</string>
+    <string name="settingsDevicesUserReadsWindows">O Windows não deixa esse usuário acessar sua pasta de usuário, a menos que ele seja administrador.</string>
     <string name="settingsDevicesVersionMark">Infinitary %1$s</string>
     <plurals name="settingsDevicesWayCount">
         <item quantity="one">%1$s computador</item>

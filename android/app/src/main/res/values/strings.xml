@@ -7485,6 +7485,10 @@
     <string name="settingsDevicesTryAgainNamed">Try again to reach %1$s</string>
     <string name="settingsDevicesUpdate">Update</string>
     <string name="settingsDevicesUpdateFailed">Could not update Infinitary there.</string>
+    <string name="settingsDevicesUserReadsLinux">Like every user here, it can read the files your home folder lets other users read.</string>
+    <string name="settingsDevicesUserReadsMac">Like every user here, it can read files in your home folder.</string>
+    <string name="settingsDevicesUserReadsThere">Like every user on this computer, it can read the files your home folder lets other users read.</string>
+    <string name="settingsDevicesUserReadsWindows">Windows keeps your user folder from it, unless it is an administrator.</string>
     <string name="settingsDevicesVersionMark">Infinitary %1$s</string>
     <plurals name="settingsDevicesWayCount">
         <item quantity="one">%1$s computer</item>

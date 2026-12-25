@@ -7485,6 +7485,10 @@
     <string name="settingsDevicesTryAgainNamed">Erneut versuchen, %1$s zu erreichen</string>
     <string name="settingsDevicesUpdate">Aktualisieren</string>
     <string name="settingsDevicesUpdateFailed">Infinitary konnte dort nicht aktualisiert werden.</string>
+    <string name="settingsDevicesUserReadsLinux">Wie jeder Benutzer hier kann dieser Benutzer die Dateien lesen, die dein Benutzerordner andere Benutzer lesen lässt.</string>
+    <string name="settingsDevicesUserReadsMac">Wie jeder Benutzer hier kann dieser Benutzer Dateien in deinem Benutzerordner lesen.</string>
+    <string name="settingsDevicesUserReadsThere">Wie jeder Benutzer auf diesem Computer kann dieser Benutzer die Dateien lesen, die dein Benutzerordner andere Benutzer lesen lässt.</string>
+    <string name="settingsDevicesUserReadsWindows">Windows verwehrt diesem Benutzer den Zugriff auf deinen Benutzerordner, es sei denn, er ist Administrator.</string>
     <string name="settingsDevicesVersionMark">Infinitary %1$s</string>
     <plurals name="settingsDevicesWayCount">
         <item quantity="one">%1$s Computer</item>

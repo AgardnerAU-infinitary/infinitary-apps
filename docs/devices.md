@@ -2376,7 +2376,15 @@ The tab after Usage, built to the agreed design in the design skill's `component
 - **Your devices**: "Your first mate lives on this computer.
   From any computer you add you can control it, and any computer you add can run a project's work.
   Running as another user on this computer runs work, and your first mate can move there.
-  Like every user here, it can read files in your home folder." above the map or list; on Linux the last sentence reads "Like every user here, it can read the files your home folder lets other users read.", since Linux keeps no private folders from other users and leaves it to the home folder's own permissions (`anotherUserHere`, `src/shared/deviceNames.ts`).
+  Like every user here,
+  it can read files in your home folder." above the map or list;
+  on Linux the last sentence reads "Like every user here,
+  it can read the files your home folder lets other users read.",
+  since Linux keeps no private folders from other users and leaves it to the home folder's own permissions (`anotherUserHere`,
+  `src/shared/deviceNames.ts`),
+  and on Windows it reads "Windows keeps your user folder from it,
+  unless it is an administrator."
+  Each reads from the catalog in the window's language, as does the sentence a computer that controls the first mate shows in its place.
   Map starts with home selected at the center and puts paired devices in fixed seats around it, up to eight per page.
   Solid lines mean connected, dots mean connecting, and a capped break means out of reach.
   Each line carries its words in a small box between the two tiles, and the bar counts the devices on Tailscale beside the connected count (below, "Who is on Tailscale").

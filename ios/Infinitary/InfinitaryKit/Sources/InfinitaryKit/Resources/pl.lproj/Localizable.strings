@@ -6470,6 +6470,10 @@
 "settingsDevicesTryAgainNamed" = "Spróbuj ponownie połączyć się z urządzeniem %1$@";
 "settingsDevicesUpdate" = "Zaktualizuj";
 "settingsDevicesUpdateFailed" = "Nie udało się tam zaktualizować Infinitary.";
+"settingsDevicesUserReadsLinux" = "Jak każdy użytkownik tutaj, ten użytkownik może czytać pliki, które twój folder domowy pozwala czytać innym użytkownikom.";
+"settingsDevicesUserReadsMac" = "Jak każdy użytkownik tutaj, ten użytkownik może czytać pliki w twoim folderze domowym.";
+"settingsDevicesUserReadsThere" = "Jak każdy użytkownik tego komputera, ten użytkownik może czytać pliki, które twój folder domowy pozwala czytać innym użytkownikom.";
+"settingsDevicesUserReadsWindows" = "Windows nie daje temu użytkownikowi dostępu do twojego folderu użytkownika, chyba że jest on administratorem.";
 "settingsDevicesVersionMark" = "Infinitary %1$@";
 "settingsDevicesWaysCopyCommand" = "Skopiuj polecenie";
 "settingsDevicesWaysCopyLink" = "Skopiuj link";

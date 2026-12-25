@@ -595,7 +595,7 @@ function devicesIntro(fromAView: boolean): string {
   // A computer that controls the first mate does not know that computer's
   // system, so it says the sentence that holds on each.
   const reads = fromAView
-    ? anotherUserHere("linux").reads
+    ? m.settingsDevicesUserReadsThere()
     : anotherUserHere(thisDesktop().mac ? "darwin" : thisDesktop().windows ? "win32" : "linux")
         .readsHere;
   return fromAView ? m.settingsDevicesIntroThere({ reads }) : m.settingsDevicesIntroHere({ reads });
