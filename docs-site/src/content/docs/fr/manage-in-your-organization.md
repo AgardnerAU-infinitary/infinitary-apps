@@ -385,6 +385,10 @@ Quand plusieurs endroits fixent une clé, la valeur la plus stricte l’emporte 
 Un endroit qui met une clé à `false` ne réactive jamais ce qu’un autre endroit a désactivé, si bien que la seule façon de lever un réglage est de le supprimer de chaque endroit qui le fixe.
 Pour `allowedApprovalModes`, un mode ne reste autorisé que si chaque endroit qui fixe la clé le liste, `autoReview` réunit les règles de chaque endroit, et `hooks` réunit les hooks de chaque endroit.
 
+Sur un Mac, une clé que fixent à la fois un profil pour tout l’ordinateur et un profil pour un seul compte est la seule exception.
+macOS ne garde pour ce compte que la valeur de l’ordinateur, même plus souple, et ne réunit aucune liste, si bien qu’Infinitary ne voit jamais la valeur du compte.
+Mettez la valeur la plus stricte dans le profil de l’ordinateur ; une clé que seul le profil du compte fixe s’applique toujours à ce compte.
+
 Un endroit qui contient une stratégie mais ne peut pas être lu en entier, comme un fichier qui n’est pas du JSON valide ou une valeur du mauvais type, compte comme désactivant chaque partie et n’autorise que **Demander d’abord**.
 Les Réglages le nomment, pour que vous voyiez quel endroit corriger.
 

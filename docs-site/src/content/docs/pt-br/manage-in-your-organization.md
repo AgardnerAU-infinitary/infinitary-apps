@@ -385,6 +385,10 @@ Quando mais de um lugar define uma chave, o valor mais rígido vence: uma parte 
 Um lugar que define uma chave como `false` nunca reativa o que outro lugar desativou, então a única forma de suspender um ajuste é excluí-lo de todos os lugares que o definem.
 Para `allowedApprovalModes`, um modo continua permitido só quando todo lugar que define a chave o lista, `autoReview` soma as regras de todos os lugares, e `hooks` soma os hooks de todos os lugares.
 
+Em um Mac, uma chave que um perfil para o computador todo e um perfil para uma conta definem ao mesmo tempo é a única exceção.
+O macOS mantém só o valor do computador para essa conta, mesmo que seja menos rígido, e não soma nenhuma lista, então o Infinitary nunca vê o valor da conta.
+Coloque o valor mais rígido no perfil do computador; uma chave que só o perfil da conta define continua valendo para essa conta.
+
 Um lugar que contém uma política mas não pode ser lido por inteiro, como um arquivo que não é JSON válido ou um valor do tipo errado, conta como desativando todas as partes e permite só **Perguntar antes**.
 Os Ajustes o mostram, para você ver qual lugar corrigir.
 

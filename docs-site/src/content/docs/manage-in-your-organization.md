@@ -385,6 +385,10 @@ When more than one place sets a key, the strictest value wins: a part is off whe
 A place that sets a key to `false` never turns back on what another place turned off, so the only way to lift a setting is to delete it from every place that sets it.
 For `allowedApprovalModes`, a mode stays allowed only when every place that sets the key lists it, `autoReview` joins the rules of every place, and `hooks` joins the hooks of every place.
 
+On a Mac, a key that both a profile for the whole computer and a profile for one account set is the one exception.
+macOS keeps the computer's value alone for that account, even a looser one, and joins no lists, so Infinitary never sees the account's value.
+Put the stricter value in the computer's profile; a key only the account's profile sets still applies to that account.
+
 A place that holds a policy but cannot be read whole, such as a file that is not valid JSON or a value of the wrong type, counts as turning every part off and allows only **Ask first**.
 Settings names it, so you can see which place to fix.
 

@@ -385,6 +385,10 @@ Khi có nhiều nơi cùng đặt một khóa, giá trị nghiêm ngặt nhất 
 Một nơi đặt khóa thành `false` không bao giờ bật lại những gì nơi khác đã tắt, nên cách duy nhất để gỡ một cài đặt là xóa nó khỏi mọi nơi đặt nó.
 Với `allowedApprovalModes`, một chế độ chỉ còn được phép khi mọi nơi đặt khóa này đều liệt kê nó, `autoReview` kết hợp quy tắc của mọi nơi, và `hooks` kết hợp hook của mọi nơi.
 
+Trên máy Mac, ngoại lệ duy nhất là một khóa được cả hồ sơ cho toàn máy tính lẫn hồ sơ cho một tài khoản cùng đặt.
+macOS chỉ giữ giá trị của máy tính cho tài khoản đó, kể cả khi nó lỏng hơn, và không kết hợp danh sách nào, nên Infinitary không bao giờ thấy giá trị của tài khoản.
+Hãy đặt giá trị nghiêm ngặt hơn trong hồ sơ của máy tính; một khóa chỉ hồ sơ của tài khoản đặt vẫn áp dụng cho tài khoản đó.
+
 Một nơi có chứa chính sách nhưng không đọc được trọn vẹn, chẳng hạn một tệp không phải JSON hợp lệ hay một giá trị sai kiểu, được tính là tắt mọi phần và chỉ cho phép **Hỏi trước**.
 Cài đặt nêu tên nơi đó, để bạn thấy cần sửa ở đâu.
 

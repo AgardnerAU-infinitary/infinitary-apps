@@ -385,6 +385,10 @@ Wenn mehr als ein Ort einen Schlüssel setzt, gewinnt der strengste Wert: Ein Te
 Ein Ort, der einen Schlüssel auf `false` setzt, schaltet nie wieder ein, was ein anderer Ort ausgeschaltet hat, also lässt sich eine Einstellung nur aufheben, indem du sie an jedem Ort löschst, der sie setzt.
 Bei `allowedApprovalModes` bleibt ein Modus nur erlaubt, wenn jeder Ort, der den Schlüssel setzt, ihn aufführt, `autoReview` vereint die Regeln aller Orte, und `hooks` vereint die Hooks aller Orte.
 
+Auf einem Mac ist ein Schlüssel, den sowohl ein Profil für den ganzen Computer als auch ein Profil für ein Benutzerkonto setzen, die einzige Ausnahme.
+macOS behält für dieses Konto nur den Wert des Computers, auch einen lockereren, und vereint keine Listen, also sieht Infinitary den Wert des Kontos nie.
+Setze den strengeren Wert im Profil des Computers; ein Schlüssel, den nur das Profil des Kontos setzt, gilt weiterhin für dieses Konto.
+
 Ein Ort, der eine Richtlinie enthält, aber nicht vollständig gelesen werden kann, etwa eine Datei, die kein gültiges JSON ist, oder ein Wert vom falschen Typ, zählt so, als würde er jeden Teil ausschalten, und erlaubt nur **Vorher fragen**.
 Die Einstellungen nennen ihn, damit du siehst, welchen Ort du korrigieren musst.
 

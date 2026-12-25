@@ -385,6 +385,10 @@ Cuando más de un lugar establece una clave, gana el valor más estricto: una pa
 Un lugar que pone una clave en `false` nunca vuelve a activar lo que otro lugar desactivó, así que la única forma de levantar un ajuste es eliminarlo de cada lugar que lo establece.
 Para `allowedApprovalModes`, un modo sigue permitido solo cuando cada lugar que establece la clave lo incluye, `autoReview` une las reglas de todos los lugares, y `hooks` une los hooks de todos los lugares.
 
+En un Mac, una clave que establecen a la vez un perfil para toda la computadora y un perfil para una cuenta es la única excepción.
+macOS conserva solo el valor de la computadora para esa cuenta, aunque sea más permisivo, y no une ninguna lista, así que Infinitary nunca ve el valor de la cuenta.
+Pon el valor más estricto en el perfil de la computadora; una clave que solo establece el perfil de la cuenta sigue aplicándose a esa cuenta.
+
 Un lugar que contiene una directiva pero no se puede leer entera, como un archivo que no es JSON válido o un valor del tipo equivocado, cuenta como si desactivara todas las partes y permite solo **Preguntar antes**.
 Configuración lo nombra, para que veas qué lugar corregir.
 
