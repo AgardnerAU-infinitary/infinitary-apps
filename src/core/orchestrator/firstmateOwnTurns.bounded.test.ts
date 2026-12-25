@@ -1,5 +1,6 @@
-import { stat } from "node:fs/promises";
+import { mkdir, readdir, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { parseServedInput } from "@shared/servedFrame";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { notifyProse, setup } from "../../../tests/helpers/firstmateHarness";
@@ -10,7 +11,8 @@ import {
   scriptedClaudeQuery,
   scriptedRecordsFlushed,
 } from "../../../tests/helpers/scriptedClaudeQuery";
-import type { ModelSession } from "../session/session";
+import type { ModelRuntime } from "../pi/types";
+import type { ModelSession, SessionSpec } from "../session/session";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { FIRSTMATE_FAILURE_CARD_ID } from "./hostCards";
 
@@ -127,11 +129,25 @@ const delivers = (input: SDKUserMessage, said: string) =>
 
 type Sheet = { input: SDKUserMessage; emit: (message: unknown) => void; end: () => void };
 
-function world() {
+type Opening = (spec: SessionSpec, open: () => Promise<ModelSession>) => Promise<ModelSession>;
+
+/** What the real client says when it is interrupted: the turn cut short, then idle. */
+const cutShort = (emit: (message: unknown) => void) => {
+  emit({
+    ...result(""),
+    subtype: "error_during_execution",
+    is_error: true,
+    terminal_reason: "aborted_streaming",
+  });
+  emit(idle);
+};
+
+function world(opening?: Opening) {
   const handed: Sheet[] = [];
   const read = new Set<SDKUserMessage>();
   const script = scriptedClaudeQuery({
     onInput: (input, emit) => handed.push({ input, emit, end: script.harness().end }),
+    ...(opening ? { onInterrupt: cutShort } : {}),
   });
   const claude = scriptedClaudeFactory({
     configDir: scratchDir("own-turns-claude-"),
@@ -141,13 +157,16 @@ function world() {
   const opened: ModelSession[] = [];
   const f = setup({
     now: () => Date.now() + later,
-    piSeat: async (spec) => {
-      const session = await claude.open({
-        ...spec,
-        binding: { backend: "claude", accountId: "claude" } as never,
-      });
-      opened.push(session);
-      return session;
+    piSeat: (spec) => {
+      const open = async () => {
+        const session = await claude.open({
+          ...spec,
+          binding: { backend: "claude", accountId: "claude" } as never,
+        });
+        opened.push(session);
+        return session;
+      };
+      return opening ? opening(spec, open) : open();
     },
   });
   const heard = () =>
@@ -375,6 +394,140 @@ describe("a message the Claude client may answer in a turn of its own", () => {
       expect(w.reads(REPORT)).toBe(1);
       expect(f.agent.isBusy()).toBe(false);
       expect(w.heard().at(-1)).toBe(false);
+    },
+  );
+});
+
+/*
+ * The Settings purge, begun while a first mate's client is still opening
+ * (INF-18513, from the review of the change above): the client went on
+ * opening, wrote into the folders being removed, and could take up the
+ * conversation the purge was to forget.
+ *
+ * Rules:
+ *  1. Once a purge is done, no conversation opened before it goes on: its
+ *     client is let go of, nothing it wrote is left, and none is resumed.
+ *  2. The purge finishes, what waited on the lane is deleted, and the first
+ *     mate reads what comes after it.
+ *
+ * Bounded check, on the same real agent and Claude session: every order of
+ *   what asked for the client (a message, a report on the lane, or both)
+ *   x how far its opening was as the purge began (waiting on its model,
+ *     making its folders, opening, or up to seven promise steps after it
+ *     opened, by which its first words have gone in)
+ *   x whether a client let go of closes at once or writes its last copy later.
+ */
+type Moment = { at: "model" | "folders" | "opening" | "opened"; step: number };
+const MOMENTS: Moment[] = [
+  ...(["model", "folders", "opening"] as const).map((at) => ({ at, step: 0 })),
+  ...Array.from({ length: 8 }, (_, step) => ({ at: "opened" as const, step })),
+];
+const OPENING_CASES = (["message", "report", "both"] as const).flatMap((asked) =>
+  MOMENTS.flatMap(({ at, step }) =>
+    (["at once", "late"] as const).map((closes) => ({ asked, at, step, closes })),
+  ),
+);
+
+describe("a purge begun while the first mate's client is still opening", () => {
+  it.each(OPENING_CASES)(
+    "asked for by $asked, at $at step $step, closing $closes",
+    async ({ asked, at, step, closes }) => {
+      const gate = (passed: boolean) => {
+        let open = () => {};
+        const wait = new Promise<void>((resolve) => {
+          open = resolve;
+        });
+        if (passed) open();
+        return { open, wait };
+      };
+      const model = gate(at === "opening" || at === "opened");
+      const opening = gate(at !== "opening");
+      const lastCopy = gate(closes === "at once");
+      const steps = async (count: number) => {
+        for (let taken = 0; taken < count; taken += 1) await Promise.resolve();
+      };
+      const lookAtFiles = async () => {
+        for (let look = 0; look < 20; look += 1) await stat(tmpdir());
+      };
+
+      let purged: Promise<void> | undefined;
+      let done = false;
+      let openings = 0;
+      const old: string[] = [];
+      const w = world(async (spec, open) => {
+        openings += 1;
+        if (done) return open();
+        await opening.wait;
+        const session = await open();
+        old.push(session.sessionId);
+        const { shape } = spec;
+        if (shape.turns !== "rolling") throw new Error("the first mate's conversation is rolling");
+        // As each client does: its record as it opens, and its last copy as it closes.
+        const write = async () => {
+          await mkdir(shape.record.dir, { recursive: true });
+          await writeFile(join(shape.record.dir, `${session.sessionId}.jsonl`), "{}\n");
+        };
+        await write();
+        const closed = session.closed.bind(session);
+        let copied: Promise<void> | undefined;
+        vi.spyOn(session, "closed").mockImplementation(async () => {
+          await closed();
+          copied ??= lastCopy.wait.then(write);
+          await copied;
+        });
+        if (at === "opened") void steps(step).then(purge);
+        return session;
+      });
+      const { f, lane, until, settle } = w;
+      const purge = () => {
+        purged = f.agent.reset().then(() => {
+          done = true;
+        });
+      };
+      const prepare = vi.fn(() => model.wait);
+      await f.agent.setLocalOrchestrator({
+        model: { provider: "local", id: "fixture" },
+        runtime: { kind: "local" } as unknown as ModelRuntime,
+        host: "localhost",
+        source: "setting",
+        prepare,
+      });
+
+      if (asked !== "report") void f.agent.converse(FIRST);
+      if (asked !== "message") notifyProse(f.db, f.agent, REPORT, "crewmate-report");
+      await until(() => expect(prepare).toHaveBeenCalled());
+      if (at === "folders") {
+        model.open();
+        // The attach asks for its folders within these steps, and no file is made during them.
+        await steps(10);
+      }
+      if (at === "opening") await until(() => expect(openings).toBe(1));
+      if (at !== "opened") purge();
+      await until(() => expect(purged).toBeDefined());
+      await lookAtFiles();
+      await settle();
+      // While that client can still write there, no folder is removed.
+      if (at === "opening" || (closes === "late" && old.length > 0)) expect(done).toBe(false);
+      model.open();
+      opening.open();
+      await lookAtFiles();
+      lastCopy.open();
+      await purged;
+      expect(lane.allFor(FIRSTMATE_RECIPIENT)).toEqual([]);
+
+      await f.agent.converse(LATER);
+      await until(() => expect(w.handed.some(({ input }) => delivers(input, LATER))).toBe(true));
+      await w.finish();
+      await lookAtFiles();
+      expect(w.reads(LATER)).toBe(1);
+      expect(w.reads(REPORT)).toBe(0);
+      const kept = await readdir(f.paths.firstmateSessionsDir).catch(() => []);
+      expect(kept.filter((file) => old.some((id) => file.startsWith(id)))).toEqual([]);
+      // One conversation serves from here on, and it is none of those the purge met.
+      expect(w.opened.filter(({ sessionId }) => !old.includes(sessionId))).toHaveLength(1);
+      expect(old).not.toContain(f.settings.getFirstmateClaudeSession());
+      expect(f.agent.isBusy()).toBe(false);
+      expect(f.supervisor.cards.get(FIRSTMATE_FAILURE_CARD_ID)).toBeUndefined();
     },
   );
 });

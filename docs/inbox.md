@@ -227,7 +227,10 @@ Otherwise Pi reads its queue once more after a running tool returns and writes t
   as at the context limit.
   A purge lets it go too, and then deletes what still waits on the lane.
   A client asked for after the purge began, as that message's drain asks for one, attaches only once the purge is done (`FirstmateSeat.forget`).
-  One already being opened as it began does not wait, and can still write into the folders it removes.
+  One already being opened as it began stops before it makes its folders,
+  or is closed as soon as it has opened,
+  and the purge waits for that before it removes a folder.
+  A message that was waiting for that client goes to the one attached after the purge.
 
 ## A quiet look's row
 
