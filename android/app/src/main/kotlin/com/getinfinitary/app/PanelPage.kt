@@ -28,6 +28,7 @@ import com.getinfinitary.kit.PhonePanelFailure
 import com.getinfinitary.kit.PhonePanelFile
 import com.getinfinitary.kit.PhonePanelFiles
 import com.getinfinitary.kit.PhonePanelGate
+import com.getinfinitary.kit.PhonePanelHold
 import com.getinfinitary.kit.PhonePanelLibrary
 import com.getinfinitary.kit.PhonePanelPush
 import com.getinfinitary.kit.PhonePanelRequest
@@ -125,6 +126,8 @@ class PanelPage(
     private val asks = mutableMapOf<String, Int>()
     /** What a stop of its page comes to: drawn afresh now or once it shows, or Retry. */
     private val stops = PhonePanelStops()
+    /** The pushes its page has not heard while nobody saw it. */
+    private val hold = PhonePanelHold()
     /** Its page ended out of sight: the column keeps its room without a view, since a closed WebView may not stay in it. */
     var waiting by mutableStateOf(false)
         private set
@@ -240,7 +243,8 @@ class PanelPage(
             shown && !collapsed -> PhonePanelStops.Sight.InView
             else -> PhonePanelStops.Sight.Hidden
         }
-        if (stops.see(sight)) remount()
+        // Before any later push, so the page hears them in order.
+        if (stops.see(sight)) remount() else catchUp()
     }
 
     /** The panel changed on the computer (a new version, a stop): a new version draws from its own files. */
@@ -270,6 +274,7 @@ class PanelPage(
         // What a self-deciding panel said stays through a remount, as the desktop keeps it until the panel leaves.
         input = null
         stand = Stand.Loading
+        hold.clear()
     }
 
     /** The page and its file go: the panel left the column, or its card left Home. */
@@ -358,9 +363,33 @@ class PanelPage(
         }
     }
 
-    /** Pushes from the computer the page may hear: one alone, or a replay's in order in one call. */
+    private val hearsNow: Boolean get() = PhonePanelHold.hears(stops.sight, said != null)
+
+    /** One of the panels' turns ([PhonePanelHold.TURN_MS]): a page in view takes any reread that waited for reach. */
+    fun take(turn: Int) {
+        if (hearsNow || PhonePanelHold.handsOver(turn, keepsItselfOff = panel.ownPresence && said == false)) catchUp()
+    }
+
+    /** Hands the page what it missed. */
+    private fun catchUp() {
+        if (stand != Stand.Drawn) return
+        when (val due = hold.take(hearsNow, acts = card == null && panel.actsOutOfSight, inReach = session.inReach)) {
+            PhonePanelHold.Due.Nothing -> Unit
+            is PhonePanelHold.Due.Pushes -> hand(due.list)
+            PhonePanelHold.Due.Reread -> call("window.phonePanel?.resync()")
+        }
+    }
+
+    /**
+     * Pushes from the computer the page may hear: one alone, or a replay's in order in one call. A page nobody sees hears
+     * them later ([PhonePanelHold]).
+     */
     fun push(pushes: List<PhonePanelPush>) {
         if (stand != Stand.Drawn || pushes.isEmpty()) return
+        if (hearsNow) hand(pushes) else hold.miss(pushes, keep = card == null && panel.actsOutOfSight)
+    }
+
+    private fun hand(pushes: List<PhonePanelPush>) {
         if (pushes.size == 1) {
             val push = pushes[0]
             call("window.phonePanel.push(${PhoneJson.write(JsonPrimitive(push.channel))}, ${PhoneJson.write(push.payload)})")
@@ -370,9 +399,11 @@ class PanelPage(
         call("window.phonePanel.pushes(${PhoneJson.write(list)})")
     }
 
-    /** The phone reloaded what it held: every read the page made runs again. */
+    /** The phone reloaded what it held: every read the page made runs again, once it shows. */
     fun resync() {
-        if (stand == Stand.Drawn) call("window.phonePanel?.resync()")
+        if (stand != Stand.Drawn) return
+        hold.missReload()
+        if (hearsNow) catchUp()
     }
 
     private fun call(script: String) { view?.evaluateJavascript(script, null) }

@@ -71,6 +71,9 @@ data class PhonePanel(
         val since: String, val tries: Int, val answer: String, val asked: Boolean,
     )
 
+    /** Its page can change what the phone shows while nobody sees it: it says whether it shows, or puts a card on Home. */
+    val actsOutOfSight: Boolean get() = ownPresence || cardViews.isNotEmpty()
+
     /** One of the app's own panels, whose files come from `inf:plugins:app-panel-files`. */
     val isApp: Boolean get() = source == PhoneAppPanelList.SOURCE
 

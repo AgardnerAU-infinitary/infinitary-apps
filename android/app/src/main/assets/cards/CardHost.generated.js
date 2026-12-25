@@ -386485,6 +386485,7 @@ ${startersHtml()}`;
       let welcome;
       let failed = false;
       let retry = false;
+      let resynced = false;
       let timer;
       let epoch = 0;
       let current;
@@ -386508,6 +386509,8 @@ ${startersHtml()}`;
         }
         inFlight = true;
         retry = false;
+        const forResync = resynced;
+        resynced = false;
         inFlightLesser = narrows !== void 0 && wholeReaders.size === 0;
         const started = epoch;
         const held = entry2.held && hasValue && !heldUnfit ? entry2.held.of(current) : void 0;
@@ -386520,7 +386523,8 @@ ${startersHtml()}`;
         result.then((value) => {
           if (disposed) return;
           if (started !== epoch) {
-            if (failed || wantsWhole()) dirty = true;
+            if (forResync) resynced = true;
+            if (failed || forResync || wantsWhole()) dirty = true;
             return;
           }
           let next2 = value;
@@ -386626,6 +386630,7 @@ ${startersHtml()}`;
         detach.push(
           this.api.onResync((round2) => {
             welcome = round2;
+            resynced = true;
             schedule();
           })
         );
@@ -387169,21 +387174,24 @@ ${startersHtml()}`;
     }
     let cards = [];
     let cardsAsked = false;
+    let stacks = 0;
     const presentations = /* @__PURE__ */ new Set();
+    function holdCards(value) {
+      if (!Array.isArray(value)) return;
+      stacks += 1;
+      cards = value;
+      for (const tell of presentations) tell();
+    }
+    async function askCards() {
+      const before = stacks;
+      const value = await ask("inf:cards:list", []).catch(() => void 0);
+      if (stacks === before) holdCards(value);
+    }
     function needCards() {
       if (cardsAsked) return;
       cardsAsked = true;
-      listen("inf:cards", (payload) => {
-        cards = Array.isArray(payload) ? payload : cards;
-        for (const tell of presentations) tell();
-      });
-      void ask("inf:cards:list", []).then((value) => {
-        if (Array.isArray(value)) {
-          cards = value;
-          for (const tell of presentations) tell();
-        }
-      }).catch(() => {
-      });
+      listen("inf:cards", holdCards);
+      void askCards();
     }
     let board;
     function rememberBoard(next2) {
@@ -387240,7 +387248,11 @@ ${startersHtml()}`;
         for (const listener of [...listeners2.get(channel) ?? []]) listener(payload);
       },
       resync() {
-        for (const listener of [...resyncs]) listener();
+        const rerun = () => {
+          for (const listener of [...resyncs]) listener();
+        };
+        if (cardsAsked) void askCards().then(rerun);
+        else rerun();
       },
       onResync
     };

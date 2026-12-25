@@ -77,6 +77,12 @@ extension PhoneJourney {
         }) { $0 }
         XCTAssertTrue(kept, "The computer keeps the tap in the panel's page as its press")
         try await verifyPanelAfterReread(tally: tally, add: add)
+        // The TestFlight app heated the phone: a panel on a tab that is not showing hears no update, and has missed
+        // none once it shows. The tally puts cards on Home, so it is handed its updates in turn.
+        try await whileAway(from: header) { _ = try await self.home("panel-write") }
+        XCTAssertTrue(tally(41).waitForPresence(timeout: 20), "The write made while Panels was away shows: \(app.debugDescription)")
+        tapOnPhone(add, repeatDiscarded: false)
+        XCTAssertTrue(tally(42).waitForPresence(timeout: 20), app.debugDescription)
 
         tapOnPhone(header, repeatDiscarded: false)
         XCTAssertTrue(tally(42).waitForAbsence(timeout: 10), "Folded, the panel's body leaves the column")
@@ -201,6 +207,15 @@ extension PhoneJourney {
         try await verifyPanelPresses(panelsTab: panelsTab)
     }
 
+    /// Leaves Panels for Home, does something on the computer there and comes back.
+    private func whileAway(from header: XCUIElement, _ change: () async throws -> Void) async throws {
+        try await pressPhoneKey("1", modifiers: .command, in: app)
+        XCTAssertTrue(header.waitForAbsence(timeout: 10), "Home shows in place of Panels: \(app.debugDescription)")
+        try await change()
+        try await pressPhoneKey("4", modifiers: .command, in: app)
+        XCTAssertTrue(header.waitForPresence(timeout: 20), app.debugDescription)
+    }
+
     /// Part 2 of the plan for the Batches panel's controls on the phone: the captain asked why the Batches panel on
     /// their phone shows no Start or Pause buttons, and answered "Yes: start, stop, queue, drop and pin from a panel, on
     /// your tap" for task moves. Data: the test home's real core with a batched project whose approved change waits in
@@ -234,6 +249,11 @@ extension PhoneJourney {
         let queued = try await home("panel-desk-state", method: "GET")
         XCTAssertEqual(queued["startPolicy"] as? String, "when-ready", "The tap queued the task: \(queued)")
         XCTAssertEqual(queued["panel"] as? String, "Desk", "The task's record names the panel the tap came from: \(queued)")
+        // The desk does nothing out of sight, so it hears no update there at all and reads again as it shows.
+        let later = app.webViews.staticTexts["Later work is on the board"]
+        XCTAssertFalse(later.exists, app.debugDescription)
+        try await whileAway(from: app.buttons["panel-header-phone-desk"]) { _ = try await self.home("panel-desk-later") }
+        XCTAssertTrue(later.waitForPresence(timeout: 20), "Work made while Panels was away shows: \(app.debugDescription)")
         if phoneTurnedLayout(app) == .onItsSide { try await verifyColumnHoldsItsPlace() }
         _ = try await home("panel-desk-remove")
         XCTAssertTrue(panelsTab.waitForAbsence(timeout: 30), "The tab leaves with the desk")

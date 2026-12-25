@@ -77,6 +77,9 @@ public struct PhonePanel: Decodable, Sendable, Equatable, Identifiable {
     /// added it), from the captain's panel list and the app panel list alike. A computer that lists none leaves it empty.
     public let actions: [String]?
 
+    /// Its page can change what the phone shows while nobody sees it: it says whether it shows, or puts a card on Home.
+    public var actsOutOfSight: Bool { ownPresence || !(cardViews ?? []).isEmpty }
+
     /// One of the app's own panels, whose files come from `inf:plugins:app-panel-files`.
     public var isApp: Bool { source == PhoneAppPanelList.source }
     /// What `inf:plugins:files` names it by, or "app" for one of the app's own.

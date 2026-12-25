@@ -94,6 +94,12 @@ class PanelsTabJourney : TalkJourney() {
             home("panel-state", method = "GET").optBoolean("pressed")
         }
         verifyPanelAfterReread()
+        // A phone kept hot by its panels: one on a tab that is not showing hears no update, and has missed none once it
+        // shows. The tally puts cards on Home, so it is handed its updates in turn.
+        whileAway { home("panel-write") }
+        requireWordsOnPage("Tally 41", "The write made while Panels was away shows", 20_000)
+        pressPage("Add one")
+        requireWordsOnPage("Tally 42", "The press adds one after the return", 20_000)
 
         tap(header("phone-tally"))
         requireSoon("Folded, the panel's body leaves the column") { pageAt("Tally 42") == null }
@@ -269,6 +275,10 @@ class PanelsTabJourney : TalkJourney() {
         val queued = home("panel-desk-state", method = "GET")
         requireThat(queued.optString("startPolicy") == "when-ready", "The tap queued the task: $queued")
         requireThat(queued.optString("panel") == "Desk", "The task's record names the panel the tap came from: $queued")
+        // The desk does nothing out of sight, so it hears no update there at all and reads again as it shows.
+        requireThat(pageAt("Later work is on the board") == null, "The later work is not made yet")
+        whileAway { home("panel-desk-later") }
+        requireWordsOnPage("Later work is on the board", "Work made while Panels was away shows", 20_000)
         if (!isWide()) verifyColumnHoldsItsPlace()
         home("panel-desk-remove")
         requireThat(waitForGone(panelsTabSelector(), 30_000), "The tab leaves with the desk")
@@ -460,6 +470,15 @@ class PanelsTabJourney : TalkJourney() {
         requireThat(after > before, "The phone came back with a re-read, not a replay: $before then $after")
         pressPage("Add one")
         requireWordsOnPage("Tally 42", "The press adds one again", 20_000)
+    }
+
+    /** Leaves Panels for Tasks, which a tablet's sidebar shows in Panels' place, does something on the computer and comes back. */
+    private fun whileAway(change: () -> Unit) {
+        pressCtrl(KeyEvent.KEYCODE_2)
+        requireSoon("Ctrl+2 leaves Panels") { !selected(panelsTabSelector()) }
+        change()
+        pressCtrl(KeyEvent.KEYCODE_4)
+        requireSoon("Ctrl+4 opens Panels again") { selected(panelsTabSelector()) }
     }
 
     private fun header(id: String): BySelector = By.res("panel-header-$id")

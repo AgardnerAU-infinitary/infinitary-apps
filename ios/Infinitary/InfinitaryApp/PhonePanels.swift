@@ -78,6 +78,11 @@ import SwiftUI
             for host in pages { host.regrant() }
         }
         await read()
+        var turn = 0
+        while (try? await Task.sleep(for: .seconds(PhonePanelHold.turnSeconds))) != nil {
+            turn += 1
+            for host in pages { host.take(turn: turn) }
+        }
     }
 
     private func read() async {
@@ -93,18 +98,25 @@ import SwiftUI
     }
 
     /// One live push, or a replay's pushes in order, which each page hears in one call: those its reads, store or cards
-    /// hear (`PhonePanelRequest.pagePushes`), never the panel list's own, which only this model reads.
+    /// hear (`PhonePanelRequest.pagePushes`), never the panel list's own, which only this model reads. A page nobody sees
+    /// hears them later (`PhonePanelHold`).
     private func heard(_ pushes: [PhonePanelPush]) {
         for push in pushes { heardList(push.channel, push.payload) }
         let paged = pushes.filter { PhonePanelRequest.pagePushes.contains($0.channel) }
+        guard !paged.isEmpty else { return }
+        let hearing = pages.filter { $0.hears(paged) }
+        guard !hearing.isEmpty else { return }
         if paged.count == 1, let push = paged.first {
-            for host in pages { host.push(push.channel, push.payload) }
+            for host in hearing { host.push(push.channel, push.payload) }
             return
         }
         // Read into the page's form once for every page, rather than once a page.
-        let list = paged.compactMap { push in (try? push.payload.foundation).map { ["channel": push.channel, "payload": $0] as [String: Any] } }
-        guard !list.isEmpty else { return }
-        for host in pages { host.pushes(list) }
+        let list = Self.pageForm(paged)
+        for host in hearing { host.pushes(list) }
+    }
+
+    static func pageForm(_ pushes: [PhonePanelPush]) -> [[String: Any]] {
+        pushes.compactMap { push in (try? push.payload.foundation).map { ["channel": push.channel, "payload": $0] } }
     }
 
     private func heardList(_ channel: String, _ payload: PhoneJSON) {

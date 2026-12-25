@@ -976,8 +976,22 @@ Its page runs on out of sight, as a folded panel's does, so All projects brings 
 `PhonePanelOrder.showsIn`, `offForFocus` and `inFocus` port `panelShowsIn` and `offForFocus` (`src/shared/panelProjects.ts`), and `PhonePanelsTests` replays the desktop's own reading of every case and of one layout under each focus (`PhonePanelProjects.generated.json`, from `scripts/generate-phone-scene.ts`).
 The status mark is the desktop's (design skill `Panel.prompt.md`, "The status mark"; `PhonePanelStatusMark.swift`): one small dot on the title's line, open or folded, in the desktop's tone and order, for background work the computer stopped or paused, reads that keep failing (`docs/personal-panels.md`, "Reads that keep failing"), an integration call waiting on the captain or turned down, or a newer version of a project's panel that asks for more (`PhonePanel.statusSections`).
 VoiceOver reads its most urgent line, and a tap opens the desktop's details as a popover: each section's sentence and its button, Retry, Update panel, Allow, Ask the first mate or Ask again, which native code sends once on the desktop's own channel; the panel's page can ask none of them.
-A panel whose background work stopped keeps its drawing, and Retry asks the computer to start it again; a panel whose page stops answering or whose web process ends in view is drawn afresh on its own the first time after each start, as the desktop does, and a second such stop before it has answered steadily says so with Retry, which draws it afresh; and a panel whose files could not be used says it could not be opened, and why.
-To save memory, iOS ends web processes while a panel is folded or on a tab that is not showing, or while the app is away, so an end then is no failure of the panel's: it never counts toward Retry, however often it happens, and the panel draws afresh when it next shows (`PhonePanelStops`, which Android keeps too).
+A panel whose background work stopped keeps its drawing,
+and Retry asks the computer to start it again;
+a panel whose page stops answering or whose web process ends in view is drawn afresh on its own the first time after each start,
+as the desktop does,
+and a second such stop before it has answered steadily says so with Retry,
+which draws it afresh;
+and a panel whose files could not be used says it could not be opened,
+and why.
+To save memory,
+iOS ends web processes while a panel is folded or on a tab that is not showing,
+or while the app is away,
+so an end then is no failure of the panel's:
+it never counts toward Retry,
+however often it happens,
+and the panel draws afresh when it next shows (`PhonePanelStops`,
+which Android keeps too).
 The app can hear of that end only once it is back, so an end before the page has answered since the panel showed again draws it afresh and is not counted either.
 A panel that decides for itself whether it shows must run out of sight to say so, so it draws afresh there once per return, then waits like the others.
 
@@ -990,7 +1004,34 @@ One of the app's own panels takes its files from `inf:plugins:app-panel-files` i
 The parent page's asks reach the computer only on the channels `PhonePanelRequest` lists, which `scripts/generate-phone-contract.ts` derives from the panel reads and the panel channels a view may ask; an ask that names a panel names this one.
 A read waits for the computer to be in reach and asks again after a reconnect, so a panel out of reach keeps what it last drew; a press, a store write, a fetch or an integration call is sent once and never repeated.
 Neither realm reaches the network or the app.
-The pushes a page hears (`PhonePanelRequest.pagePushes`: what the reads a panel or card may declare re-read on, and its store's, cards' and feed's) reach every drawn panel as they land, and a reload of what the phone held runs every panel read again.
+The pushes a page hears (`PhonePanelRequest.pagePushes`:
+what the reads a panel or card may declare re-read on,
+and its store's,
+cards' and feed's) reach every panel in view as they land,
+and a reload of what the phone held runs its reads again.
+A panel out of sight - folded,
+on a tab that is not showing,
+off for the project focus,
+or while the app is away - hears none of them until it shows (`PhonePanelHold`,
+which Android keeps too):
+iOS drops a hidden page's compiled code within seconds,
+so every push handed to one compiled the page's whole script again,
+which kept most of a processor core busy and the phone hot.
+As it shows,
+the page runs every read again and catches its store up,
+as after a reload,
+so it draws its last reading for a moment before the computer's;
+a page that shows while the computer is out of reach does so within 15 seconds of the computer's return.
+A panel whose page acts out of sight,
+by putting cards on Home or saying whether it shows (`PhonePanel.actsOutOfSight`),
+keeps what it missed and is handed it in one call,
+as it shows and once a minute until then,
+so such a card comes up to a minute late;
+one whose own code keeps it off the column is handed it every 15 seconds,
+since a person waits for its tab;
+until a panel that decides for itself first says whether it shows,
+it hears each push as it lands.
+A page asks for the cards before it runs its reads again, since a board is drawn against them and no read of the board's brings them (`phoneReads`).
 The panel list's own pushes, `inf:plugins:personal` and `inf:plugins:app-panels`, reach only native code: script the app runs in a page ends the activation of a tap made just before it (WebKit bug 324512), so the list a panel's first press brings back would refuse that tap's own `files.show`.
 A reload also catches each drawn panel and shown panel card up on its store, whose changes come only as pushes the reload did not replay.
 The pages hear the reload once the phone is back in reach (`resyncOnReach` in `ReadOnlySession`), since the store channel is sent once and never waits for reach.
@@ -998,7 +1039,11 @@ Each page's frame controller then lists the panel's slice (`phonePanelStore`) an
 A welcome's replayed pushes are held with the catch-up instead (INF-6817 piece 2): once the replay is read, or the connection ends first, each drawn panel hears them all in order in one call (`window.phonePanel.pushes`), so its reads run once for the replay rather than once an update; a live push still reaches it alone.
 A panel's own cards show on Home after the computer's cards (`PhonePanelCards`, `PhonePanelCardPane.swift`), held on the phone only, with the desktop's rules from `src/renderer/src/app/stackActions.ts`: a card put up from the captain's own tap comes to the front, one put up otherwise waits behind the card being read and counts as new, an open id is revised in place keeping its kept place, and a panel has at most the desktop's number of cards open.
 Each card shows its title, its owner word and a Hide minus (Shift-Command-M) over the panel's own card view (`cards/<view>.mjs`), which the same parent page frames with the card's data, revision and kept place; only the shown card runs a page, and a card's panel leaving the computer's list takes its cards with it.
-The shown card's page hears the same pushes and reloads as a drawn panel, so its reads and its panel's store follow the computer while it shows, as a card view does on the desktop.
+The shown card's page hears the same pushes and reloads as a panel in view,
+so its reads and its panel's store follow the computer while it shows,
+as a card view does on the desktop;
+while another tab covers Home it hears none,
+as a panel out of sight.
 The computer never hears of these cards: Home names no panel card as the card being read.
 A panel that reads the board may point at the phone's own things only from the captain's own tap in its page, read as the card page reads one (the page has focus and the browser's user activation): `openTask` opens the task as a Tasks row's tap does, `openRecord` opens its record, and `showCard` brings one of the computer's cards forward on Home; the phone keeps no pointer rest, aim or project focus, so those answer nothing.
 Every panel, whatever it reads, also has the two pointings every desktop panel has, from the captain's own tap in its page or one of its cards: `draft` puts its words, checked by the desktop's rule (`panelDraftSchema`), at the start of Home's message box, unsent, and shows Home, as a card's draft button does; `openSettings` opens the phone's Settings on a section it has, by the desktop's section id, `subscriptions` opening Intelligence (`PhoneSettingsPlace`).
@@ -1044,7 +1089,12 @@ A line typed under the first mate's own card was also a message and keeps its re
 Every tap on a round, the card's title included, opens the conversation at that round, and the card itself opens from its tile there (INF-6623's plan).
 The phone sets them as a quiet glance (INF-1846): 15-point rows, one step under the box's 16-point words and one line each, the bubble hugging its words up to three quarters of the column, each reply in the secondary colour on a 24-point row pressable across its width, 4 points within a round and 12 between rounds and above the box.
 A line too long for its row ends on the last whole word that fits beside the ellipsis, by the Mac's rule (`WholeWords` in the kit, its test `WholeWordsTests`); on iOS 18 to 25, where the text's own font cannot be read, a line keeps the text's own cut.
-While the first mate is busy its line shows the mark turned ember and spinning, beside Working… or the reply, and a newest card round that was no message shows that mark in its logo column with no words, and nothing else on the row moves when it leaves; a message that was only photos reads "A picture".
+While the first mate is busy its line shows the mark turned ember and spinning at up to 30 frames a second by iOS's render server,
+so the app itself draws nothing for it (`MateMarkView`),
+beside Working… or the reply,
+and a newest card round that was no message shows that mark in its logo column with no words,
+and nothing else on the row moves when it leaves;
+a message that was only photos reads "A picture".
 Once the newest round is complete on screen for 15 seconds (a completed reply, or any card round) the older round fades over 0.7 seconds, an instant under reduced motion, keeping its room so the input never moves; the count runs only while Home is shown, the app is in front, the phone is upright and the first mate is idle.
 A tap anywhere else on a round opens the Conversation sheet at that round, with its medium and large sizes, the page size on an iPad, and Done dismissal.
 Its Everything view draws every round oldest first with day and time marks, the captain's words whole, the first mate's whole replies, a card's tile before each act on it and the card author's answer under a line typed there; scrolling to the top reads the page before (30 rounds a page).
