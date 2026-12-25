@@ -219,9 +219,12 @@ export function openCheckedDatabase(
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
   // Keep hot housekeeping pages in SQLite instead of repeatedly copying
-  // them through the small default cache. Negative units are KiB (32 MiB),
+  // them through the small default cache. Negative units are KiB (128 MiB),
   // an advisory cache target, not a preallocation or a bound on the database.
-  db.pragma("cache_size = -32768");
+  // 128 MiB keeps a busy minute's pages after macOS drops them from its file
+  // cache under memory pressure; 32 and 64 MiB reread several times more from
+  // disk then, and larger sizes saved no more reads.
+  db.pragma("cache_size = -131072");
   registerViewFunctions(db);
   registerTaskSearch(db);
   migrate(db, throughVersion, options?.deferQueryIndexes === true);
