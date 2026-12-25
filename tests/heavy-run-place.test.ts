@@ -13,6 +13,7 @@ import {
   heavyRunWords,
   journeyRunNeeds,
   LOCAL_RUN_MAX_PROCESSORS,
+  localMacJourneyNeeds,
   oneRunMostMib,
   takeHeavyRunPlace,
   vitestRunNeeds,
@@ -1308,4 +1309,16 @@ process.stdin.once("data", () => console.log("runner went on"));
       run.child.kill("SIGKILL");
     }
   });
+});
+
+// INF-17773: the selected Mac journeys build the app inside their hold, so the hold
+// must cover the build's needs, not only the journeys' that follow it.
+it("sizes a selected Mac journey run to the larger of its build and its journeys", () => {
+  const build = HEAVY_RUN_NEEDS.build;
+  for (const workers of [1, 2, 4, 8]) {
+    const journeys = journeyRunNeeds(workers);
+    const needs = localMacJourneyNeeds(workers);
+    expect(needs.memoryMib).toBe(Math.max(build.memoryMib, journeys.memoryMib));
+    expect(needs.processors).toBe(Math.max(build.processors, journeys.processors));
+  }
 });
