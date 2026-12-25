@@ -2730,6 +2730,7 @@ public enum PhoneMessages {
     public static func `integrationsMcpLoopbackRule`() -> String { PhoneWords.format("integrationsMcpLoopbackRule", []) }
     public static func `integrationsMcpLoopbackSignIn`(`host`: String) -> String { PhoneWords.format("integrationsMcpLoopbackSignIn", [`host`]) }
     public static func `integrationsMcpNameTooLong`(`max`: String) -> String { PhoneWords.format("integrationsMcpNameTooLong", [`max`]) }
+    public static func `integrationsMcpNeedsFirstSignIn`() -> String { PhoneWords.format("integrationsMcpNeedsFirstSignIn", []) }
     public static func `integrationsMcpNeedsSignIn`() -> String { PhoneWords.format("integrationsMcpNeedsSignIn", []) }
     public static func `integrationsMcpNoRegistration`(`name`: String) -> String { PhoneWords.format("integrationsMcpNoRegistration", [`name`]) }
     public static func `integrationsMcpOfferBody`(`name`: String) -> String { PhoneWords.format("integrationsMcpOfferBody", [`name`]) }
@@ -6998,6 +6999,7 @@ public enum PhoneMessages {
     public static func `settingsIntegrationsRuleNoteAsker`(`asker`: String) -> String { PhoneWords.format("settingsIntegrationsRuleNoteAsker", [`asker`]) }
     public static func `settingsIntegrationsRuleOff`() -> String { PhoneWords.format("settingsIntegrationsRuleOff", []) }
     public static func `settingsIntegrationsRunsAt`(`where`: String) -> String { PhoneWords.format("settingsIntegrationsRunsAt", [`where`]) }
+    public static func `settingsIntegrationsSignIn`() -> String { PhoneWords.format("settingsIntegrationsSignIn", []) }
     public static func `settingsIntegrationsSignInAgain`() -> String { PhoneWords.format("settingsIntegrationsSignInAgain", []) }
     public static func `settingsIntegrationsSignOutRemove`() -> String { PhoneWords.format("settingsIntegrationsSignOutRemove", []) }
     public static func `settingsIntegrationsSignedIn`() -> String { PhoneWords.format("settingsIntegrationsSignedIn", []) }
@@ -12332,6 +12334,7 @@ extension PhoneWords {
         "integrationsMcpLoopbackRule": [],
         "integrationsMcpLoopbackSignIn": ["host"],
         "integrationsMcpNameTooLong": ["max"],
+        "integrationsMcpNeedsFirstSignIn": [],
         "integrationsMcpNeedsSignIn": [],
         "integrationsMcpNoRegistration": ["name"],
         "integrationsMcpOfferBody": ["name"],
@@ -16600,6 +16603,7 @@ extension PhoneWords {
         "settingsIntegrationsRuleNoteAsker": ["asker"],
         "settingsIntegrationsRuleOff": [],
         "settingsIntegrationsRunsAt": ["where"],
+        "settingsIntegrationsSignIn": [],
         "settingsIntegrationsSignInAgain": [],
         "settingsIntegrationsSignOutRemove": [],
         "settingsIntegrationsSignedIn": [],

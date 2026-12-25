@@ -63816,6 +63816,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "firstSignIn": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "held": {
                   "type": "string",
                   "enum": [
@@ -64719,6 +64723,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "firstSignIn": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "held": {
                   "type": "string",
                   "enum": [
@@ -65560,6 +65568,10 @@
                   ]
                 },
                 "signIn": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "firstSignIn": {
                   "type": "boolean",
                   "const": true
                 },
@@ -66408,6 +66420,10 @@
                   ]
                 },
                 "signIn": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "firstSignIn": {
                   "type": "boolean",
                   "const": true
                 },
@@ -67646,6 +67662,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "firstSignIn": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "held": {
                   "type": "string",
                   "enum": [
@@ -68475,6 +68495,10 @@
                   ]
                 },
                 "signIn": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "firstSignIn": {
                   "type": "boolean",
                   "const": true
                 },
@@ -69323,6 +69347,10 @@
                   ]
                 },
                 "signIn": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "firstSignIn": {
                   "type": "boolean",
                   "const": true
                 },
@@ -70203,6 +70231,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "firstSignIn": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "held": {
                   "type": "string",
                   "enum": [
@@ -71061,6 +71093,10 @@
                       ]
                     },
                     "signIn": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "firstSignIn": {
                       "type": "boolean",
                       "const": true
                     },
@@ -71971,6 +72007,10 @@
                       ]
                     },
                     "signIn": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "firstSignIn": {
                       "type": "boolean",
                       "const": true
                     },
@@ -72888,6 +72928,10 @@
                       "type": "boolean",
                       "const": true
                     },
+                    "firstSignIn": {
+                      "type": "boolean",
+                      "const": true
+                    },
                     "held": {
                       "type": "string",
                       "enum": [
@@ -73723,6 +73767,10 @@
                   ]
                 },
                 "signIn": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "firstSignIn": {
                   "type": "boolean",
                   "const": true
                 },
@@ -74564,6 +74612,10 @@
                   ]
                 },
                 "signIn": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "firstSignIn": {
                   "type": "boolean",
                   "const": true
                 },
@@ -75456,6 +75508,10 @@
                       ]
                     },
                     "signIn": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "firstSignIn": {
                       "type": "boolean",
                       "const": true
                     },
@@ -76356,6 +76412,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "firstSignIn": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "held": {
                   "type": "string",
                   "enum": [
@@ -77178,6 +77238,10 @@
                   ]
                 },
                 "signIn": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "firstSignIn": {
                   "type": "boolean",
                   "const": true
                 },
@@ -200685,6 +200749,10 @@
                   ]
                 },
                 "signIn": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "firstSignIn": {
                   "type": "boolean",
                   "const": true
                 },
