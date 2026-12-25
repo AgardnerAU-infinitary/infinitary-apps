@@ -19,6 +19,7 @@ import type {
   ReadWorkflowInput,
 } from "../../src/core/forge";
 import { GitHubForge } from "../../src/core/forge/providers/github/githubForge";
+import { homeSetAsideWords } from "../../src/core/homeMove/outsideWordsSetAsideHome";
 import { HomeImages } from "../../src/core/image/homeImages";
 import {
   FIRSTMATE_READER,
@@ -699,6 +700,7 @@ export function startPlacedHome(options: {
               reader !== FIRSTMATE_READER && supervisor.sessions.conversationHeld(reader),
           },
           placed: (record, due, files) => placed.deleteOutside(record, due, files),
+          setAside: homeSetAsideWords(paths.userData, devices, options.pairing(), now),
           runs: { rewrite: () => 0 },
           inbox: { rewrite: (scrub) => inbox.rewritePending(scrub) },
           now,

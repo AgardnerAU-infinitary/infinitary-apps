@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import {
   chmodSync,
+  cpSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -1187,6 +1188,62 @@ describe("Google content on a computer that runs work", () => {
     expect(existsSync(outside)).toBe(false);
   });
 
+  const lock = (root: string, files: readonly string[], mode: number) => {
+    for (const file of files) chmodSync(join(root, file), mode);
+  };
+
+  // Windows holds a file with no permission bits to take away.
+  it.skipIf(process.platform === "win32")(
+    "waits for a file that computer could not read, with nothing of it in this Mac's copy to tell by",
+    async () => {
+      const { at, home, outsideData, there, here } = await readThere();
+      const locked = filesHolding(there, LENA.subject);
+      lock(there, locked, 0o000);
+      for (const file of filesHolding(here, LENA.subject)) writeFileSync(join(here, file), "");
+      expect(await outsideData.deleteNow()).toEqual({ conversations: 0, waiting: 1 });
+
+      lock(there, locked, 0o600);
+      expect(filesHolding(there, LENA.subject)).toEqual(locked);
+      await expect.poll(() => home.placed.ready(at.deviceId, "t-lena")).toBe(true);
+      expect(await outsideData.deleteNow()).toEqual({ conversations: 1, waiting: 0 });
+      expect(filesHolding(there, LENA.subject)).toEqual([]);
+      expect(filesHolding(dirname(here), LENA.subject)).toEqual([]);
+    },
+  );
+
+  it.skipIf(process.platform === "win32")(
+    "copies home whole a file of this Mac's copy it cannot read, though that computer no longer names it",
+    async () => {
+      const { at, home, outsideData, there, here } = await readThere();
+      // The conversation itself is named on every pass, by its call; an output saved beside it
+      // only while it still holds the words.
+      const [conversation = ""] = filesHolding(there, LENA.subject);
+      const [words = ""] =
+        /\[\[google-data fence=.*\[\[\/google-data fence=[^\]]*\]\]/.exec(
+          readFileSync(join(there, conversation), "utf8"),
+        ) ?? [];
+      expect(words).toContain(LENA.subject);
+      for (const root of [there, here]) writeFileSync(join(root, "output.txt"), words);
+
+      const ask = home.devices.ask.bind(home.devices);
+      const asked = vi.spyOn(home.devices, "ask").mockImplementation(async (...args) => {
+        if (args[1] === "inf:session:copy") throw new Error("The connection dropped.");
+        return ask(...args);
+      });
+      expect(await outsideData.deleteNow()).toEqual({ conversations: 0, waiting: 1 });
+      asked.mockRestore();
+      expect(readFileSync(join(there, "output.txt"), "utf8")).toBe(NOTE);
+      expect(readFileSync(join(here, "output.txt"), "utf8")).toBe(words);
+
+      await expect.poll(() => home.placed.ready(at.deviceId, "t-lena")).toBe(true);
+      lock(here, ["output.txt"], 0o000);
+      expect(await outsideData.deleteNow()).toEqual({ conversations: 1, waiting: 0 });
+      lock(here, ["output.txt"], 0o600);
+      expect(readFileSync(join(here, "output.txt"), "utf8")).toBe(NOTE);
+      expect(filesHolding(dirname(here), LENA.subject)).toEqual([]);
+    },
+  );
+
   it("goes on its own 30 days after it was read, there too", async () => {
     const { outsideData, there, here } = await readThere();
     const kept = GOOGLE_DATA_KEPT.days * DAY;
@@ -1199,6 +1256,41 @@ describe("Google content on a computer that runs work", () => {
     expect(filesHolding(there, LENA.subject)).toEqual([]);
     expect(filesHolding(there, NOTE)).not.toEqual([]);
     expect(filesHolding(dirname(here), LENA.subject)).toEqual([]);
+  });
+
+  // INF-17476: Google content also goes "from the task folders a move or join
+  // set aside under moved-away", on the computer the first mate left too. The
+  // folder set aside there is a copy of what a real read and save left.
+  it("goes from a task folder set aside there on the captain's delete, a saved attachment with it", async () => {
+    const { google, at, outsideData } = await withGoogle();
+    const id = google.deliver({
+      ...LENA,
+      attachment: {
+        name: "invoice-2214.pdf",
+        type: "application/pdf",
+        size: 9,
+        bytes: Buffer.from("made-up 1"),
+      },
+    });
+    await runThere(
+      at,
+      "t-lena",
+      `${INTEGRATIONS_COMMAND} call Google read_message '${JSON.stringify({ id })}' --reason '${REASON}' && ${INTEGRATIONS_COMMAND} call Google save_attachment '${JSON.stringify({ id, part: "1" })}' --reason '${REASON}'`,
+    );
+    const aside = join(dirname(at.dataDir), "moved-away", "move-1", "crewmates", "t-closed");
+    const live = at.folders("t-lena");
+    cpSync(live.sessions, join(aside, "sessions"), { recursive: true });
+    cpSync(join(live.temp, "handover"), join(aside, "temp", "handover"), { recursive: true });
+    const handedOver = join(aside, "temp", "handover", "00112233445566aa-brief.pdf");
+    writeFileSync(handedOver, "from the captain");
+    expect(filesHolding(aside, LENA.subject)).not.toEqual([]);
+
+    // The live conversation, and the closed task's whose set-aside copy that computer cleaned.
+    expect(await outsideData.deleteNow()).toEqual({ conversations: 2, waiting: 0 });
+    expect(filesHolding(aside, LENA.subject)).toEqual([]);
+    expect(filesHolding(aside, NOTE)).not.toEqual([]);
+    expect(filesHolding(aside, "Lena's message is answered.")).not.toEqual([]);
+    expect(readdirSync(dirname(handedOver))).toEqual(["00112233445566aa-brief.pdf"]);
   });
 
   it("counts a computer on an older major as unreachable until updated, then replaces its content", async () => {

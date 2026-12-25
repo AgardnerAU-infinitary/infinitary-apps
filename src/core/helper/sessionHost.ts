@@ -14,14 +14,7 @@ import { ANTIGRAVITY_ON_COMPUTERS, checkAntigravitySave } from "../antigravity/p
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { revisionFor } from "../connection/projectFileCompatibility";
 import { HomeLinkStoppedError, HomeRefusalError } from "../devices/homeLink";
-import {
-  ClaudeFiles,
-  conversationFiles,
-  type DueFile,
-  dueIn,
-  dueRule,
-  keptWrites,
-} from "../integrations";
+import { ClaudeFiles, conversationFiles, dueAmong, dueRule } from "../integrations";
 import type { JobExit } from "../jobs/jobManager";
 import { crewmateResumeToken } from "../orchestrator/crewSession";
 import {
@@ -638,13 +631,10 @@ export class SessionHost {
       { dir: folders.sessions, ...(token ? { token } : {}) },
       claude ? await ClaudeFiles.list(claude) : undefined,
     );
-    const due: DueFile[] = [];
-    const kept = keptWrites();
-    for (const file of files) {
-      const found = await dueIn(file, rule, asked.legacy, undefined, kept);
-      if (found) due.push(found);
-    }
-    if (due.length === 0) return { status: "unchanged", files: [] };
+    const { due, unread } = await dueAmong(files, rule, asked.legacy);
+    // i18n-exempt: a line in this computer's own log, read in English like its others
+    if (unread.length > 0) this.log(`${held.task}'s words from outside: ${unread.join("; ")}`);
+    if (due.length === 0) return { status: unread.length > 0 ? "waiting" : "unchanged", files: [] };
     // A turn may have started while the files were read.
     if (conversationWorking(this.facts(held))) return { status: "waiting", files: [] };
     const session = held.session;
@@ -659,8 +649,9 @@ export class SessionHost {
       rule,
       asked.legacy,
     );
-    // A file written again each time its replacement was keeps its words until the home asks again.
-    const status = !finished ? "waiting" : replaced > 0 ? "changed" : "unchanged";
+    // A file it could not read, or that was written again each time its replacement was, keeps its words until the home asks again.
+    const status =
+      !finished || unread.length > 0 ? "waiting" : replaced > 0 ? "changed" : "unchanged";
     let state: PlacedState | undefined;
     // The home opens it again itself, after routing it (`reattach-only-open.md`).
     if (reopen && asked.holdReopen) {

@@ -1093,13 +1093,12 @@ export async function createServices(
   awakeComputers = computers;
   sweepAtBoot({ supervisor, workspace, now: ticker.now, version: host.app.version });
   // What a closed task left on disk goes on its owners' clocks (docs/task-retention.md).
-  const keptFiles = startHomeTaskFiles(devices, homeName, supervisor, jobs, {
+  const keptFiles = startHomeTaskFiles(homeDevices, homeName, supervisor, jobs, {
     paths,
     tasks,
     placed,
     workspace,
     leftoverPrograms,
-    workDevices,
     ticker,
     settings,
     outsideReads,
@@ -1310,6 +1309,7 @@ export async function createServices(
     firstmate,
     supervisor,
     placed,
+    setAside: homeDevices.setAsideWords(ticker.now),
     scheduleStore,
     inbox,
     ticker,

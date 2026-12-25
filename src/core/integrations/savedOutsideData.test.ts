@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import {
   appendFileSync,
+  chmodSync,
   copyFileSync,
   existsSync,
   mkdirSync,
@@ -448,6 +449,68 @@ describe("words from outside in saved conversations", () => {
     await w.saved.sweep();
     expect(readFileSync(w.piFile, "utf8")).not.toContain("Payment is due by Nov 4");
     expect(w.released).toEqual(["task-1"]);
+  });
+
+  // Windows holds a file with no permission bits to take away.
+  it.skipIf(process.platform === "win32")(
+    "wait in a file that could not be read while the conversation's others go, and go once it can be",
+    async () => {
+      const w = await world();
+      const locked = join(dirname(w.piFile), "2026-09-20T15-00-00-000Z_00a09ddd.jsonl");
+      w.append(w.piFile, w.piTurn("call-1", await w.crewReads("task-1")));
+      w.append(locked, w.piTurn("call-2", await w.crewReads("task-1")));
+      chmodSync(locked, 0o000);
+      w.clock.now += 31 * DAY;
+      expect(await w.saved.deleteNow()).toEqual({ conversations: 0, waiting: 1 });
+      chmodSync(locked, 0o600);
+      expect(readFileSync(w.piFile, "utf8")).not.toContain("Payment is due by Nov 4");
+      expect(readFileSync(locked, "utf8")).toContain("Payment is due by Nov 4");
+
+      w.clock.now += 60_000;
+      await w.saved.sweep();
+      expect(readFileSync(locked, "utf8")).not.toContain("Payment is due by Nov 4");
+    },
+  );
+
+  it("go from a line cut short with more of the conversation written after it", async () => {
+    const w = await world();
+    const turn = w.piTurn("call-1", await w.crewReads("task-1"));
+    // Pi ends a cut last line with a newline when it opens the conversation again, and writes on after it.
+    w.append(w.piFile, turn.slice(0, turn.indexOf("by Nov 4")));
+    w.append(w.piFile, w.piTurn("call-2", "nothing new", "git status"));
+    const [call, cut, ...later] = readFileSync(w.piFile, "utf8").split("\n");
+    expect(cut).toContain("Payment is due");
+
+    w.clock.now += 31 * DAY;
+    await w.saved.sweep();
+    const [first, cleaned, ...rest] = readFileSync(w.piFile, "utf8").split("\n");
+    expect(cleaned).not.toContain("Lena Ortiz");
+    expect(cleaned).toContain(NOTE);
+    expect([first, ...rest]).toEqual([call, ...later]);
+  });
+
+  it("go from a last line cut short in the copy of a computer no longer on the list, and stay in one still being written here", async () => {
+    const w = await world();
+    seedTask(w.tasks, {
+      id: "task-3",
+      title: "File the invoice there",
+      status: "cancelled",
+      deviceId: "875ece86-3e09-4c54-a108-15fafad9b31b",
+    });
+    const copy = join(crewmateSessionsDir(w.paths, "task-3"), "s1.jsonl");
+    for (const [task, file] of [
+      ["task-3", copy],
+      ["task-1", w.piFile],
+    ] as const) {
+      const turn = w.piTurn("call-1", await w.crewReads(task));
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, turn.slice(0, turn.indexOf("by Nov 4")));
+    }
+    w.clock.now += 31 * DAY;
+    await w.saved.sweep();
+    expect(readFileSync(copy, "utf8")).not.toContain("Payment is due");
+    expect(readFileSync(copy, "utf8")).toContain(NOTE);
+    expect(readFileSync(w.piFile, "utf8")).toContain("Payment is due");
   });
 
   it("keep what a crewmate wrote after the pass read its conversation, and still replace what is due", async () => {
