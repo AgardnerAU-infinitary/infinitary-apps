@@ -267,7 +267,12 @@ function PlanShort({ node }: { node: PlanNode }) {
   const same = node.label === node.short;
   const fit = useOverflowTitle(same ? node.short : undefined);
   return (
-    <span className="short" ref={same ? fit.ref : undefined} title={same ? fit.title : node.label}>
+    <span
+      className="short"
+      dir="auto"
+      ref={same ? fit.ref : undefined}
+      title={same ? fit.title : node.label}
+    >
       {node.short}
     </span>
   );
@@ -341,7 +346,7 @@ function PlanDots({ plan }: { plan: TaskPlan }) {
 function PlanCurrent({ words }: { words: string }) {
   const fit = useOverflowTitle(words);
   return (
-    <span className="current" data-task-plan-current="" ref={fit.ref} title={fit.title}>
+    <span className="current" data-task-plan-current="" dir="auto" ref={fit.ref} title={fit.title}>
       {words}
     </span>
   );
@@ -1032,7 +1037,7 @@ export function TaskFactRows({
           <div className="label" data-task-fact-label="">
             {m.uiTaskFactsTask()}
           </div>
-          <div className="title" data-task-fact="task">
+          <div className="title" data-task-fact="task" dir="auto">
             {facts.title}
           </div>
         </div>
@@ -1055,7 +1060,7 @@ export function TaskFactRows({
             {m.uiTaskFactsNow()}
           </div>
           <div className="now">
-            <span className="note" data-task-fact="now">
+            <span className="note" data-task-fact="now" dir="auto">
               {facts.now ? (
                 <NowWords now={facts.now} words={nowWords} onOpen={onOpenChange} />
               ) : (
