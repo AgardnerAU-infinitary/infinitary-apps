@@ -715,6 +715,12 @@ On macOS it dials through macOS's own nc, as every device does (`docs/devices.md
   A push that skips a number was lost on the way: the link drops that connection and dials again at once from the push it held, so the other Mac replays the rest (`docs/connection.md`, "Catching up").
   `HomeLink` says each welcome to `onWelcoming` before its state turns in reach, with how many pushes it missed, and to `onReplayed` once the last push it sent again is handled; `ViewBackend` says `replaying` from the one to the other, and only when something was missed.
   A welcome that reloads - the other Mac restarted, or this one was away longer than its journal keeps - raises `caughtUp`, and the window reads everything again in place (`resync` in the shell store, and `resyncReads`, `src/renderer/src/plugins/reads/resync.ts`, which every read subscription follows).
+  It asks the home whether the first mate works now (`inf:conversation:state`),
+  as a phone does,
+  and keeps the look it had until the answer:
+  a turn still running goes on showing,
+  one that ended meanwhile stops,
+  and a home that cannot answer reads as rest.
   Nothing typed is lost to a reload: the window does not start over.
 - **Read only**: a welcome whose `access` is `read` (`docs/contract.md`) means the two copies of Infinitary are too far apart; the window says which one is newer and makes no changes but one.
   A first mate on major 16 or later, one whose welcome lists `messages-while-reading`, or one that speaks a newer major than this view, still hears plain words (`messagesWhileReading`): the input sends them as one string without the hints about what is on screen, a turn with pictures or files stays with "Only words can go until Infinitary is updated." under it, and the pill says the first mate still hears the captain and buttons come back once the older side is updated.

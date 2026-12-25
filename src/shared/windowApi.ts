@@ -385,6 +385,8 @@ export type FirstmateApi = {
     ) => Promise<{ ok: true }>;
     /** The captain's newest message and the Firstmate's reply line beside it, or null before the first. */
     lastTurn: () => Promise<LastTurn | null>;
+    /** Whether the first mate works now, for a window that missed the pushes saying so. */
+    state: () => Promise<{ busy: boolean }>;
     /** One page of the conversation, newest first (docs/composer.md "The conversation"). */
     thread: (request?: ConversationPageRequest) => Promise<ConversationPage>;
     /** Take back the newest message within the window (docs/task-capture.md, "Taking back a message"). */

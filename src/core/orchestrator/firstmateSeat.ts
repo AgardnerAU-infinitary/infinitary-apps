@@ -12,6 +12,7 @@ import { backendForProvider, catalogEntry } from "@shared/providers";
 import { clockTime, type QuotaSnapshotView } from "@shared/quota";
 import { type SeatToolHeard, seatServing } from "../axi/seatCommands";
 import type { ServedSequences } from "../personal/sequencesSkill";
+import { FIRSTMATE_CONTRACT_VERSION, firstmatePromptSha } from "../pi/piResources";
 import { createPiSessionFactory } from "../pi/sessionFactory";
 import type {
   ModelSession,
@@ -24,6 +25,7 @@ import type {
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { FirstmatePaused } from "../storage/settingsStore";
 import { QUIT_SETTLE_MS } from "./crewRuntime";
+import type { BeginDecision } from "./decisionCapture";
 import type { FirstmateAgentOptions } from "./firstmateAgent";
 import {
   crewOnlyFirstmate,
@@ -50,6 +52,7 @@ import type { SeatMoveReason, SeatMover, WakeSeat } from "./noticeWakes";
 import {
   ALLOWANCE_CHECKING_WORDS,
   allowanceCheckedWords,
+  type FirstmateThinkingLevel,
   firstmateContractStamp,
   type SeatBackend,
   type SeatBinding,
@@ -127,6 +130,8 @@ type FirstmateSeatHost = {
    */
   sessionOpened(conversation: string): void;
   onSessionEvent(event: SessionEvent): void;
+  /** The attached session is let go: none of its events arrive any more. */
+  sessionReleased(): void;
   /** One delivery attempt of the first mate's inbox lane. */
   drain(): Promise<void>;
 };
@@ -135,6 +140,8 @@ export class FirstmateSeat {
   session: ModelSession | undefined;
   /** The attach in flight, so a second asker shares it. */
   creating: Promise<ModelSession> | undefined;
+  /** The purge under way, which an attach asked for after it began waits out (`forget`). */
+  private purging: Promise<void> | undefined;
   private unsubscribe: (() => void) | undefined;
   /** Set by the quit: no attach goes on after it (`dispose`). */
   private disposed = false;
@@ -234,6 +241,7 @@ export class FirstmateSeat {
     this.unsubscribe = undefined;
     this.session?.dispose();
     this.session = undefined;
+    this.host.sessionReleased();
   }
 
   /**
@@ -289,8 +297,28 @@ export class FirstmateSeat {
   /**
    * The purge (captain decision Q4): let go of the rolling session, forget
    * every backend's pointer and the digest, and remove the transcripts.
+   * `cleared` empties what else the purge deletes, before an attach that waited
+   * for the purge goes on. An attach already in flight as it began does not wait.
    */
-  async forget(): Promise<void> {
+  async forget(cleared: () => void): Promise<void> {
+    let done = () => {};
+    const purge = new Promise<void>((resolve) => {
+      done = resolve;
+    });
+    // Before the detach, which hands back a message the client still held and
+    // so drains the lane at once: an attach there would write its session into
+    // the folders being removed, and the removal would fail.
+    this.purging = purge;
+    try {
+      await this.removeConversation();
+      cleared();
+    } finally {
+      if (this.purging === purge) this.purging = undefined;
+      done();
+    }
+  }
+
+  private async removeConversation(): Promise<void> {
     const session = this.session;
     this.detach();
     this.creating = undefined;
@@ -321,11 +349,33 @@ export class FirstmateSeat {
     return this.session?.modelRef() ?? this.options.settings.getFirstmateModel();
   }
 
+  /** Who decides in a turn this seat serves, and the contract it is served under. */
+  decisionStamp(
+    session: ModelSession,
+    thinkingLevel: FirstmateThinkingLevel,
+  ): Pick<BeginDecision, "producer" | "contract"> {
+    return {
+      producer: {
+        actor: "firstmate",
+        role: "firstmate",
+        model: session.modelRef() ?? null,
+        accountId: this.boundAccountId ?? null,
+        thinkingLevel,
+      },
+      contract: {
+        version: FIRSTMATE_CONTRACT_VERSION,
+        promptSha: this.promptSha ?? firstmatePromptSha(),
+        toolsSha: this.toolsSha,
+      },
+    };
+  }
+
   sessionFile(): string | null {
     return this.session?.recordPath() ?? null;
   }
 
   async ensureSession(): Promise<ModelSession | undefined> {
+    while (this.purging) await this.purging;
     if (this.disposed) return undefined;
     if (this.session) return this.session;
     if (this.creating) return this.creating.catch(() => undefined);
