@@ -229,7 +229,7 @@ Tìm kiếm hoạt động giống vậy trong một thẻ đã qua, trong [toà
 
 ## Liên kết trong thẻ {#links-in-a-card}
 
-Một địa chỉ web trong thẻ sẽ mở trong trình duyệt mặc định của bạn khi bạn nhấp, chạm hoặc nhấn Enter vào nó.
+Một địa chỉ web trong thẻ sẽ mở trong trình duyệt mặc định của bạn khi bạn nhấp, nhấp chuột giữa, chạm hoặc nhấn Enter vào nó.
 Điều đó bao gồm cả địa chỉ mà một thủy thủ viết dưới dạng chữ thường, chẳng hạn một bước bảo mở trang đăng nhập, trên máy tính của bạn và trên iPhone hoặc iPad của bạn.
 Nó nhận các địa chỉ bắt đầu bằng https://, và các địa chỉ http:// trên chính máy tính của bạn.
 Một địa chỉ dài sẽ xuống dòng bên trong thẻ.

@@ -520,11 +520,13 @@
           "ar-XB home/card-changes-chrome",
           "ar-XB home/card-changes-legacy",
           "ar-XB home/card-changes-missing",
+          "ar-XB home/card-link-middle-click",
           "ar-XB home/card-thread-fold",
           "ar-XB home/thread-copy",
           "pl home/card-changes-chrome",
           "pl home/card-changes-legacy",
           "pl home/card-changes-missing",
+          "pl home/card-link-middle-click",
           "pl home/card-thread-fold",
           "pl home/thread-copy"
         ],
@@ -1353,6 +1355,7 @@
       },
       {
         "on": [
+          "en-XA home/card-link-middle-click",
           "en-XA home/card-thread-fold",
           "en-XA home/thread-copy"
         ],

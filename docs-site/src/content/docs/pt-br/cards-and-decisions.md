@@ -229,7 +229,7 @@ Funciona do mesmo jeito em um cartão anterior, na [conversa inteira](/pt-br/the
 
 ## Links em um cartão {#links-in-a-card}
 
-Um endereço da web em um cartão abre no seu navegador padrão quando você clica nele, toca nele ou pressiona Enter sobre ele.
+Um endereço da web em um cartão abre no seu navegador padrão quando você clica nele, clica nele com o botão do meio, toca nele ou pressiona Enter sobre ele.
 Isso inclui um endereço que um tripulante escreveu como texto comum, como um passo que diz para abrir uma página de login, no seu computador e no seu iPhone ou iPad.
 Vale para endereços que começam com https:// e para endereços http:// do seu próprio computador.
 Um endereço longo quebra a linha dentro do cartão.
