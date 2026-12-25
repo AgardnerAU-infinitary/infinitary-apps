@@ -273,7 +273,11 @@ The revision is derived when metadata is read, without changing existing records
 Metadata includes an environment label, which grants no authority.
 A record an earlier version sealed with project/computer discovery links keeps them inside its authenticated bytes: it still opens, its revision is unchanged, and the links are never read as metadata or written again.
 Replacing such a value writes the record without them.
-Removing or replacing a value invalidates the prepared program uses of that secret, including a reference removed and added again under the same displayed version (`secretWrites`, each secret's own count of writes); another secret's write leaves them.
+Removing or replacing a value invalidates the prepared program uses of that secret (`SecretWrites`, each secret's own count of writes).
+That includes a reference removed and added again under the same displayed version.
+Another secret's write leaves them.
+The count rises before the file lands, so until the write or removal settles every reading of that secret's count differs from every other.
+A use prepared or checked meanwhile ends instead of sending the old value.
 A prepared service use ends when one of its own secrets is written or removed, or on any saved change (`authorizationCurrent`), within its own 300-second end; another secret's write leaves it.
 Prepared uses compare the sealed-record revision before consumption and after opening each value; an authentic record substituted at the same version cannot change an already reviewed use.
 A prepared use keeps each secret's name, environment label, reference and version from the record it read, so a later replacement never renames what its approval shows.

@@ -65,6 +65,7 @@ import {
 } from "./requests";
 import { SavedTaskUses } from "./savedTaskUses";
 import { SecretCopies } from "./secretCopies";
+import { SecretWrites } from "./secretWrites";
 import { checkSignedUses } from "./signedUses";
 import { type TaskUse, type TaskUseSecret, TaskUses } from "./taskUses";
 import { UseChecks } from "./useChecks";
@@ -211,8 +212,7 @@ export class ProtectedSecrets implements SecretsBackend {
   private readonly taskUses: TaskUses;
   private readEpoch = 0;
   private materialEpoch = 0;
-  /** Each secret's own count of writes and removals, so a use bound to it sees one at once, even one that reuses a version. */
-  private readonly secretWrites = new Map<string, number>();
+  private readonly secretWrites = new SecretWrites();
   /** How many recoveries or start-overs began, one that failed included. */
   private recoveries = 0;
   private mutation: Promise<unknown> = Promise.resolve();
@@ -241,7 +241,7 @@ export class ProtectedSecrets implements SecretsBackend {
     this.brokered = new BrokeredUses(ready, {
       now: this.now,
       stopped: () => this.recovering || this.retired,
-      writes: (refs) => this.writesOf(refs),
+      writes: (refs) => this.secretWrites.of(refs),
       recoveries: () => this.recoveries,
       readEpoch: () => this.readEpoch,
       readAccess: this.readAccess,
@@ -361,11 +361,6 @@ export class ProtectedSecrets implements SecretsBackend {
     operations: string | readonly string[],
   ): Evaluation {
     return ready.authority.evaluate(refs, operations, this.standing());
-  }
-
-  /** How often each of these secrets was written or removed, so a use bound to them sees one at once. */
-  private writesOf(refs: readonly string[]): string {
-    return refs.map((ref) => this.secretWrites.get(ref) ?? 0).join();
   }
 
   /** Live owner facts, rechecked synchronously at delivery after all awaited validation. */
@@ -710,7 +705,7 @@ export class ProtectedSecrets implements SecretsBackend {
     // start-over retires this owner. A run under a task allowance stops if that
     // allowance ended, or no longer names one of its secrets, before it started.
     const decided = canonical(saved);
-    const writes = () => this.writesOf(refs);
+    const writes = () => this.secretWrites.of(refs);
     const written = writes();
     const authorized = () =>
       !this.recovering &&
@@ -1338,14 +1333,15 @@ export class ProtectedSecrets implements SecretsBackend {
           options.expectedRevision !== (previous?.revision ?? null))
       )
         return undefined;
-      // The epoch voids an approval being saved; the count ends uses of this secret, even at a reused version.
+      // The epoch voids an approval being saved; secretWrites ends uses of this secret, even at a reused version.
       this.materialEpoch += 1;
-      this.secretWrites.set(ref, (this.secretWrites.get(ref) ?? 0) + 1);
       this.endReadAccess();
       // Only this secret leaves the allowances naming it; another secret's write, such as a sign-in renewing its token, leaves them.
       this.taskUses.end({ ref });
-      await this.saveTaskUses();
-      return this.ready?.vault.put(ref, label, value, options);
+      return this.secretWrites.write(ref, async () => {
+        await this.saveTaskUses();
+        return this.ready?.vault.put(ref, label, value, options);
+      });
     });
   }
 
@@ -1363,12 +1359,13 @@ export class ProtectedSecrets implements SecretsBackend {
       )
         return false;
       this.materialEpoch += 1;
-      this.secretWrites.set(ref, (this.secretWrites.get(ref) ?? 0) + 1);
       this.endReadAccess();
       this.taskUses.end({ ref });
-      await this.saveTaskUses();
-      await this.ready?.vault.remove(ref);
-      return true;
+      return this.secretWrites.write(ref, async () => {
+        await this.saveTaskUses();
+        await this.ready?.vault.remove(ref);
+        return true;
+      });
     });
   }
 

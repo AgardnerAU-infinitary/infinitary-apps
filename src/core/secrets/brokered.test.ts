@@ -404,6 +404,54 @@ describe("protected brokered delivery", () => {
     },
   );
 
+  // A key's count rises before its file lands, so a use prepared, checked and
+  // started in between found the old record at the new count and sent the old
+  // key once (docs/secrets.md, "The vault").
+  it.each(["replaced", "removed"] as const)(
+    "sends nothing from a renewal prepared and started while its own key is being %s",
+    async (change) => {
+      const f = await fixture();
+      const writing = deferred();
+      const land = deferred();
+      for (const method of ["put", "remove"] as const) {
+        const real = SecretVault.prototype[method] as (...args: unknown[]) => Promise<unknown>;
+        vi.spyOn(SecretVault.prototype, method).mockImplementationOnce(async function (
+          this: SecretVault,
+          ...args: unknown[]
+        ) {
+          writing.resolve();
+          await land.promise;
+          return real.apply(this, args) as never;
+        });
+      }
+      const written =
+        change === "replaced"
+          ? f.backend.putSecret("google-refresh", "Google refresh", Buffer.from(`${REFRESH}-new`))
+          : f.backend.forgetSecret("google-refresh");
+      await writing.promise;
+      const renewal = await f.backend.prepareBrokered(
+        f.request("renewal", "/token"),
+        "renewal-request",
+        f.options.now() + SECRET_REQUEST_LIFETIME_MS,
+      );
+      if (!renewal) throw new Error("No prepared renewal.");
+      expect(await renewal.current()).toBe(false);
+      expect(await renewal.execute()).toEqual({ state: "invalidated" });
+      await renewal.dispose("invalidated");
+      // Another key's use is not held by this write.
+      const read = await f.backend.prepareBrokered(
+        f.request("read"),
+        "read-request",
+        f.options.now() + SECRET_REQUEST_LIFETIME_MS,
+      );
+      expect(await read?.current()).toBe(true);
+      await read?.dispose("invalidated");
+      land.resolve();
+      await written;
+      expect(f.received).toEqual([]);
+    },
+  );
+
   // INF-16725's approved fix 1 keeps a recovery's ending in the owner itself,
   // beside the requests' own pause: a restore that began and failed leaves
   // this owner open with every secret as it was.
