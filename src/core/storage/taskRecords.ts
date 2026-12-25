@@ -940,10 +940,10 @@ export class TaskStore {
    * row without composing a record: the row `ChangeStore.rowForTask` picks, a
    * number with no receipt yet. A task whose saved reading is "no-pr" is left
    * out, since its pull request is closed unless a new one was opened, which
-   * clears the reading. A watched pull request does not change the reading,
-   * so a closed own one can still be counted there; the count is then one too
-   * many, which is the safer mistake. A stop closes that pull request, and
-   * Remove says how many (`Computers`).
+   * clears the reading. While a task watches another pull request, the saved
+   * reading may be that one's, so it is not used; a closed own pull request
+   * then still counts, one too many, which is the safer mistake. A stop closes
+   * that pull request, and Remove says how many (`Computers`).
    */
   countActivePullsByDevice(): Map<string, number> {
     if (!this.execution.exists() || !this.changes.exists()) {

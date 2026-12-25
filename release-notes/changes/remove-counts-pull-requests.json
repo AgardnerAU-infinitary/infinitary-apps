@@ -6,7 +6,14 @@
       "area": "devices",
       "title": "Removing a computer says how many open pull requests its tasks close",
       "body": "Remove for a computer that runs work now says how many of its tasks stop and how many open pull requests close unmerged, before you confirm.",
-      "provenance": { "origin": "change" }
+      "picture": {
+        "dark": "remove-counts-pull-requests-dark.webp",
+        "light": "remove-counts-pull-requests-light.webp",
+        "alt": "Remove question for a computer out of reach: the line says two tasks stop, then that its open pull request closes unmerged, beside Keep it, Remove when it is back and Remove now."
+      },
+      "provenance": {
+        "origin": "change"
+      }
     }
   ],
   "exclusions": []
