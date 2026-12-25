@@ -355,6 +355,86 @@ describe("protected brokered delivery", () => {
     },
   );
 
+  // INF-16725's approved fix 1: a prepared service use ends when one of its
+  // own secrets is written, and another secret's write leaves it
+  // (docs/secrets.md, "The vault").
+  it.each([
+    ["its own key is replaced", "google-refresh", "invalidated", 0],
+    ["another key is written", "google-access", "completed", 1],
+  ] as const)(
+    "holds a renewal at its last record read: when %s it sends the right number of requests",
+    async (_when, written, state, sent) => {
+      const f = await fixture();
+      const entered = deferred();
+      const resume = deferred();
+      let valueOpened = false;
+      let held = false;
+      const open = SecretVault.prototype.open;
+      vi.spyOn(SecretVault.prototype, "open").mockImplementation(async function (
+        this: SecretVault,
+        ref: string,
+      ) {
+        const result = await open.call(this, ref);
+        valueOpened = true;
+        return result;
+      });
+      const entry = SecretVault.prototype.entry;
+      vi.spyOn(SecretVault.prototype, "entry").mockImplementation(async function (
+        this: SecretVault,
+        ref: string,
+      ) {
+        const result = await entry.call(this, ref);
+        if (valueOpened && !held) {
+          held = true;
+          entered.resolve();
+          await resume.promise;
+        }
+        return result;
+      });
+      const renewal = await f.requests.broker(f.request("renewal", "/token"));
+      const approving = f.approve(renewal);
+      try {
+        await entered.promise;
+        await f.backend.putSecret(written, "Written meanwhile", Buffer.from(`${REFRESH}-new`));
+      } finally {
+        resume.resolve();
+      }
+      expect((await approving)?.state).toBe(state);
+      expect(f.received).toHaveLength(sent);
+    },
+  );
+
+  // INF-16725's approved fix 1 keeps a recovery's ending in the owner itself,
+  // beside the requests' own pause: a restore that began and failed leaves
+  // this owner open with every secret as it was.
+  it("ends a prepared renewal when a restore began and could not finish", async () => {
+    const f = await fixture();
+    let files: { archive: Buffer; key: Buffer } | undefined;
+    expect(
+      await f.backend.backupRecovery(async (made) => {
+        files = { archive: Buffer.from(made.archive), key: Buffer.from(made.key) };
+        return "saved";
+      }),
+    ).toBe("saved");
+    if (!files) throw new Error("No backup files.");
+    const renewal = await f.backend.prepareBrokered(
+      f.request("renewal", "/token"),
+      "renewal-request",
+      f.options.now() + SECRET_REQUEST_LIFETIME_MS,
+    );
+    if (!renewal) throw new Error("No prepared renewal.");
+    expect(await renewal.current()).toBe(true);
+    const write = vi.spyOn(f.custody, "write").mockResolvedValue("unavailable");
+    expect(await f.backend.restoreRecovery(files, async () => () => {})).toBe("unavailable");
+    expect(write).toHaveBeenCalled();
+    write.mockRestore();
+    expect(await f.backend.status()).toBe("available");
+    expect(await renewal.current()).toBe(false);
+    expect(await renewal.execute()).toEqual({ state: "invalidated" });
+    await renewal.dispose("invalidated");
+    expect(f.received).toEqual([]);
+  });
+
   it("invalidates a waiting use if a removed reference is added again with the same displayed version", async () => {
     const f = await fixture();
     const receipt = await f.requests.broker(f.request("waiting-before-replacement"));
