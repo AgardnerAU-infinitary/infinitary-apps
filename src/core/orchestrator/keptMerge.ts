@@ -228,6 +228,7 @@ export class KeptMerge {
         taskId,
         "invalidated",
         recheck?.ends ?? englishOf(said("mergeDirectionInvalidated")),
+        { newerVersion: recheck?.newerVersion },
       );
       this.reportEnded(taskId, title);
       return true;
