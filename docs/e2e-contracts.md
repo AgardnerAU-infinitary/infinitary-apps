@@ -197,6 +197,15 @@ The `e2e-frame-door` Biome rule (`tests/lint/e2e-frame-door.grit`, in `pnpm chec
 A spec whose subject is a frame it builds itself, or the iframes an attack plants, says so in `// biome-ignore lint/plugin/e2e-frame-door: <why>`.
 New surfaces that draw a frame get a helper in `frames.ts` or beside their subject, never a selector in a spec.
 
+## A page the app replaces
+
+The app loads a new page in its window at some moments of its own,
+such as the late welcome of the command it started,
+and a read in flight then fails with its page's context destroyed,
+which stops `expect.poll` instead of letting it look again.
+A poll that can meet such a moment reads through `unlessReplaced(read, replaced)` (`tests/e2e/replacedPage.ts`), which answers `replaced` for that failure alone and throws any other.
+A journey whose window opens beside a command waits for the command's welcome with `untilWelcomed(page)` in the same file, which allows for that new page.
+
 ## Input waits for focus
 
 A key goes wherever the window's focus is.

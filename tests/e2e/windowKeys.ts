@@ -11,6 +11,7 @@ import { PRESET_LABELS, type PresetId } from "../../src/shared/keyPresets";
 import { cardArrived, cardsArrived, pressInOpenSearch } from "./cardArrival";
 import { takeTurn } from "./inputQueue";
 import { readInMain } from "./mainProcess";
+import { pageReplaced } from "./replacedPage";
 
 /** A modifier Electron's `sendInputEvent` takes. */
 export type WindowKeyModifier = "meta" | "control" | "alt" | "shift";
@@ -213,9 +214,6 @@ export async function runFromSearch(
   await expect(search.dialog).toHaveCount(0);
 }
 
-/** Playwright's words for a read whose page was replaced before it answered. */
-const PAGE_REPLACED = /Execution context was destroyed/;
-
 /**
  * Puts the window's keys on a preset the way the Preset row does
  * (docs/keyboard.md, "Presets"), keeping each preset's changes, and returns
@@ -244,8 +242,7 @@ export async function pickKeyPreset(
       );
       return;
     } catch (error) {
-      if (!startsOver || !(error instanceof Error && PAGE_REPLACED.test(error.message)))
-        throw error;
+      if (!startsOver || !pageReplaced(error)) throw error;
       await page.waitForLoadState("domcontentloaded");
     }
   }
