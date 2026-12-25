@@ -1416,6 +1416,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/core.projects.test.ts",
       "src/core/core.savedWork.test.ts",
       "src/core/core.settings.doors.test.ts",
+      "src/core/core.settings.reads.test.ts",
       "src/core/core.settings.test.ts",
       "src/core/core.settings.trail.test.ts",
       "src/core/core.settingsParity.test.ts",
