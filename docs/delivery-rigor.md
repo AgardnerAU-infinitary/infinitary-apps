@@ -1369,6 +1369,7 @@ A failure keeps its run no-go, and a scenario that run left untested still takes
 That observation names the attempted alternatives, `missingCapability` and `reason`.
 Only then does the builder record a `request` of kind `gap`, matching that scenario, missing capability and reason in the latest run; a request before the run is refused.
 A planned gap is the exception: for a required scenario whose plan names no `observedBy`, the builder records the gap request with `planned: true` before any run or code, and asks with the plan; it binds to no run and no version, so the captain's click counts at whatever version the builder has reached, while the scenario stays the one the card showed and still names no observer.
+Its card shows no run, so once a run recorded since the request sees that scenario fail, the host refuses the click and the binding (`standingGap`, INF-17756).
 The host refuses a planned gap for a supplementary scenario or one that names `observedBy`, whose gap is asked from a run.
 The builder promptly asks through the same decision binding, giving the alternatives and their results, and ways to close the gap.
 Every gap of one version goes on one card: `validation_request` names one request and the rest in `gaps` (captain's INF-1824 plan).
