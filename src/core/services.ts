@@ -893,6 +893,7 @@ export async function createServices(
     vault,
     classifier,
     workspace,
+    gitCreated: gitRoute.endpoint,
     repos,
     crewRecords,
     ...taskReads,

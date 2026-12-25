@@ -401,6 +401,9 @@ No crewmate holds a code host's sign-in: every child the app starts, a crewmate'
 - **The push rule** (`refRule.ts`): a crewmate's push may create, update, force or delete only branches its task owns - its recorded branch, a branch it opened a change from through the app, or one it created through the endpoint in that repository - and may create a branch that does not exist yet.
   It never moves the default branch (read from the host before the push), a project's working branch, a tag, or a ref outside `refs/heads/`, and a key that only fetches pushes nothing, uploads no Git LFS object and makes or removes no Git LFS lock.
   A push moves nothing unless every ref it names may: git prints `! [remote rejected]` for each refused ref with the way that passes - the merge card for the default and working branches, a write the person approves for a tag, a new branch or the app's open change for someone else's - and "another ref in this push was refused" for the rest.
+  Each endpoint keeps the branches each task created through it (`git-endpoint/created.json`).
+  A move of a started task carries that list to the endpoint where the task lands, in its pack's manifest (`created`, `src/core/workspace/workMove.ts`),
+  so the task can still push to and delete them there; a move off a computer out of reach carries none.
   On a computer that runs work, a task owns the branch the home named for its working copy there, and the project's working branch is the one the home named with it, both kept in that computer's own data (`WorkingCopies`), never read from the repository, whose branch mark the crew can write.
   Working branches that cannot be read push nothing.
 - **Fetch**: a task fetches any repository the sign-in can read, as before.

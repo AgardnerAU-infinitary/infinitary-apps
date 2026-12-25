@@ -26,6 +26,7 @@ import type { LANDING_REFUSED_THERE } from "@shared/workCopyOrders";
 import { z } from "zod";
 import { checkKeptFile, refuseUnkeptWork } from "../computers/copies";
 import { writePiece } from "../files/pieces";
+import type { GitEndpoint } from "../forge/gitEndpoint/gitEndpoint";
 import type { KeyOwner } from "../forge/gitEndpoint/keys";
 import { isRepository } from "../forge/gitEndpoint/openGitRoute";
 import { KeyedTurns } from "../keyedTurns";
@@ -146,6 +147,12 @@ export type WorkingCopiesOptions = Pick<WorkspaceServiceOptions, "pnpm" | "pool"
   knownHosts?: () => readonly KnownForgeHost[];
   /** The free disk space where working copies go, in bytes; the disk's own reading unless named. */
   freeBytes?: (dir: string) => number;
+  /**
+   * This computer's git endpoint's list of the branches each task created
+   * through it, which a move carries both ways (`packWork`'s `created`).
+   * Absent, as with no endpoint, a move carries none.
+   */
+  gitCreated?: Pick<GitEndpoint, "createdBy" | "carryCreated">;
 };
 
 const branchNoteSchema = z.object({
@@ -178,6 +185,7 @@ export class WorkingCopies {
   private readonly chains = new KeyedTurns();
   private readonly arriving = new Map<string, Arriving>();
   private readonly signedInTo: (host: string) => boolean;
+  private readonly gitCreated: WorkingCopiesOptions["gitCreated"];
   private readonly signedInAs: (host: string, account: string) => boolean;
   /**
    * The account each origin's project uses, as the home last named it: a
@@ -199,6 +207,7 @@ export class WorkingCopies {
 
   constructor(dataDir: string, options: WorkingCopiesOptions = {}) {
     this.signedInTo = options.signedInTo ?? (() => false);
+    this.gitCreated = options.gitCreated;
     this.signedInAs = options.signedInAs ?? (() => true);
     this.knownHosts = options.knownHosts ?? (() => []);
     this.worktreesDir = worktreesDirOf(dataDir);
@@ -1080,6 +1089,7 @@ export class WorkingCopies {
         folders,
         this.bundleFile(task, "move"),
         keep,
+        this.gitCreated?.createdBy(task),
       );
       return { head: manifest.head, branch, pack };
     });
@@ -1145,7 +1155,8 @@ export class WorkingCopies {
           )
         ).cwd;
       }
-      await unpackWork(dir, pack, folders, request.pack);
+      const arrived = await unpackWork(dir, pack, folders, request.pack);
+      if (arrived.created) this.gitCreated?.carryCreated(task, arrived.created);
       await this.noteBranch(task, {
         branch,
         ...(project && "origin" in project ? { origin: project.origin } : {}),

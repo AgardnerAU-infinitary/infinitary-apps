@@ -141,6 +141,22 @@ export const MOVE_CROSSING = {
     home: { madeAgain: "installed again where it lands before its first turn there" },
     away: { madeAgain: "installed again where it lands before its first turn there" },
   },
+  createdBranches: {
+    store: "Branches the task created through the computer's git endpoint",
+    where: { computerFolders: ["git-endpoint"] },
+    computer: {
+      crosses:
+        "carried in the pack's manifest, so the task may still push to and delete them where it lands",
+    },
+    home: {
+      crosses:
+        "carried in the pack's manifest, so the task may still push to and delete them where it lands",
+    },
+    away: {
+      staysBehind:
+        "nothing on a computer out of reach can be read; where it lands, a push to one of them is refused until the task opens its change from it",
+    },
+  },
   taskFolders: {
     store: "Task folders: evidence, card bodies, source cards, conversations, handed files",
     where: {

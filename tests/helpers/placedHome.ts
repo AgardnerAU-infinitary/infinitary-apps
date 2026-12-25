@@ -224,11 +224,11 @@ export function startPlacedHome(options: {
     elsewhere?: (taskId: string) => SecretUsesElsewhere;
   };
   runbooks?: Runbooks;
-  /** The home crew's disk space and account choice where they stand in for this Mac's own. */
+  /** The home crew's disk space, account choice and git endpoint where they stand in for this Mac's own. */
   homeCrew?: Partial<
     Pick<
       import("../../src/core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions,
-      "freeBytes" | "accounts"
+      "freeBytes" | "accounts" | "gitCreated"
     >
   >;
   /** A project's working branch, where its new work starts (docs/forge.md, "The working branch"); absent, none. */

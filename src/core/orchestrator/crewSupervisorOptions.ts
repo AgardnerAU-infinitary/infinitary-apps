@@ -523,6 +523,15 @@ export type CrewSupervisorOptions = {
    */
   commitName?: (cwd: string, taskId: string) => Promise<CommitName>;
   workspace: WorkspaceService;
+  /**
+   * This computer's git endpoint's list of the branches each task created
+   * through it, which a move carries both ways (docs/forge.md, "Crew git
+   * through the app"). Absent, as in tests with no endpoint, a move carries none.
+   */
+  gitCreated?: Pick<
+    import("../forge/gitEndpoint/gitEndpoint").GitEndpoint,
+    "createdBy" | "carryCreated"
+  >;
   repos: RepoRegistry;
   /**
    * The account a project records on its host, as a wait for its sign-in

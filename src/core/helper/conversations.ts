@@ -334,7 +334,9 @@ export async function startConversations(options: {
   ticker.start();
   // Its clones and pushes answer where a project lives with this
   // computer's own sign-in there, when it has one, through its git endpoint.
+  const gitRoute = await options.gitRoute?.catch(() => undefined);
   const copies = new WorkingCopies(options.dataDir, {
+    ...(gitRoute ? { gitCreated: gitRoute.endpoint } : {}),
     signedInTo: (host) =>
       new ForgeSignInStore(computerForgesDir(options.dataDir)).hosts().includes(host),
     signedInAs: (host, account) =>
@@ -347,7 +349,7 @@ export async function startConversations(options: {
   // project's working branch is the one the home named with it, both kept
   // in this computer's own data: the repository's branch mark is the crew's
   // to write.
-  (await options.gitRoute?.catch(() => undefined))?.attach({
+  gitRoute?.attach({
     ownedBranches: async (task) => {
       const branch = await copies.branchOf(task).catch(() => null);
       return branch ? [branch] : [];

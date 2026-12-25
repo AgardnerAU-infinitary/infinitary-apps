@@ -433,8 +433,10 @@ export async function world(
     changes?: readonly string[];
     /** The free disk space the computer reads where its work goes; its own disk's unless named. */
     freeBytes?: (dir: string) => number;
-    /** The home crew's disk space and account choice where they stand in for this Mac's own. */
+    /** The home crew's disk space, account choice and git endpoint where they stand in for this Mac's own. */
     homeCrew?: Parameters<typeof startPlacedHome>[0]["homeCrew"];
+    /** The computer's git endpoint's list of the branches each task created through it; absent, none. */
+    computerGitCreated?: import("../../src/core/helper/workingCopies").WorkingCopiesOptions["gitCreated"];
     tools?: readonly CrewmateTool[];
     /** How long the computer waits after its save for its home to update it; `UPDATE_RETURN_MS` unless named. */
     updateReturnMs?: number;
@@ -614,6 +616,7 @@ export async function world(
         runTasks = tasks;
         const copies = new WorkingCopies(dir, {
           pool: false,
+          ...(options.computerGitCreated ? { gitCreated: options.computerGitCreated } : {}),
           ...(options.freeBytes ? { freeBytes: options.freeBytes } : {}),
         });
         if (options.refuseClone) {
