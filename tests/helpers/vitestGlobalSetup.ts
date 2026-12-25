@@ -9,6 +9,7 @@ import {
   takeHeavyRunPlace,
   thisRun,
   vitestRunNeeds,
+  wholeCoreFiles,
 } from "../../scripts/heavy-run-place";
 import { FOCUSED_RUN_ENV } from "../../scripts/vitest-run";
 import { AXI_PROCESS_RUN_DIR } from "./axiProcessRunBundle";
@@ -41,7 +42,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
   // Every project inherits this global setup; the first one to run owns the
   // root and the rest share it.
   if (process.env[OWNED]) return async () => undefined;
-  const files = project.vitest.state.pathsSet.size;
+  const paths = project.vitest.state.pathsSet;
   const previousHold = process.env.INFINITARY_LOAD_HOLD;
   const previousPassed = process.env[PASSED_HOLD_ENV];
   let runPlace: HeavyRunPlace = { close() {} };
@@ -57,7 +58,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
   const besideLine = process.env[FOCUSED_RUN_ENV] !== undefined;
   delete process.env[FOCUSED_RUN_ENV];
   if (besideLine) holdWorkers(1);
-  else if (!project.vitest.config.watch && files > 0) {
+  else if (!project.vitest.config.watch && paths.size > 0) {
     const rootMax = project.vitest.config.maxWorkers;
     const projectMax = Math.max(
       1,
@@ -65,7 +66,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
     );
     const configured =
       typeof rootMax === "number" && rootMax > 0 ? Math.min(rootMax, projectMax) : projectMax;
-    const sized = vitestRunNeeds(files, configured, oneRunMostMib());
+    const sized = vitestRunNeeds(paths.size, configured, oneRunMostMib(), wholeCoreFiles(paths));
     // A direct `vitest run` waits as its own hold's program, started again once admitted, so the
     // runner and esbuild service it loaded its config with go while it waits (scripts/heavy-run-place.ts).
     // Without `process.execve` (Windows) they would stay beside the second run, so it keeps its place here.
