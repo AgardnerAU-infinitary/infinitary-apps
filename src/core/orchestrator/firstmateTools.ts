@@ -512,13 +512,13 @@ export function buildFirstmateTools(
   const locate =
     host.options.locateProject ??
     (async (name: string) => {
-      const found = locateProject(name, {
+      const located = await locateProject(name, {
         managed: host.options.repos
           .list()
           .map((repo) => ({ id: repo.id, name: repo.name, path: repo.path })),
       });
-      const local = renderLocated(name, found);
-      const remote = forges ? await forges.remoteProjects(name, found.length > 0) : "";
+      const local = renderLocated(name, located);
+      const remote = forges ? await forges.remoteProjects(name, located.found.length > 0) : "";
       return remote ? `${local}\n\n${remote}` : local;
     });
   // The typed reason the last refused card gives, read off the lint: a card

@@ -25,6 +25,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a longer command is listed as Not run, shown cut; the person moves it into a script the command names",
     ),
   },
+  // A folder read macOS holds for a person's answer on a Mac nobody sits at may
+  // never answer (docs/macos-privacy.md, "A folder the first mate asks about").
+  "src/core/workspace/heldReads.ts": {
+    FOLDER_READ_LIMIT_MS: physical(
+      "a folder still being read is left out and named in the answer, which says macOS is most likely asking on that Mac's screen; someone answers there, on Screen Sharing or with Full Disk Access, and the first mate asks again",
+    ),
+  },
   // Test counts are read from both versions of each changed test file inside
   // the merge question's 20-second deadline (docs/decision-models.md, "merge").
   "src/core/workspace/changeFileStats.ts": {
