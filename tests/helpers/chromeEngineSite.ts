@@ -291,7 +291,11 @@ export function serveChromeEngineSite(): void {
     await new Promise<void>((resolve) => unopened.listen(0, "127.0.0.1", resolve));
     other.server = unopened;
     other.port = (unopened.address() as { port: number }).port;
-    const server = createServer(serve);
+    // As a site does, it reads what a page sends before it answers: Chrome
+    // holds its later requests for seconds behind one answered mid-upload.
+    const server = createServer((request, response) => {
+      request.resume().once("end", () => serve(request, response));
+    });
     // A live-reload socket asks to upgrade; the site notes it and hangs up.
     server.on("upgrade", (request: IncomingMessage, socket) => {
       seen.push({ path: `upgrade ${request.url}` });

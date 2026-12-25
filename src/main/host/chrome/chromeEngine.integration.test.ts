@@ -14,7 +14,7 @@ import {
 } from "@core/host";
 import { createOrgTelemetry } from "@core/usageReport/createOrgTelemetry";
 import { type BrowserRules, NO_BROWSER_RULES } from "@shared/browserRules";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   APP,
   CLIPBOARD_CASES,
@@ -205,6 +205,39 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     expect(seen.map((hit) => hit.path)).not.toContain("/refused-nested");
     expect(seen.map((hit) => hit.path)).not.toContain("/refused-worker");
     page.close();
+  });
+
+  // Intent: a large upload in a task's Chrome never freezes the app (INF-17844's
+  // ask), which it did while each event about it was decoded with the whole
+  // body in it. Only the installed Chrome can say where it puts a body, so a
+  // version that moves it fails here.
+  it("never decodes the body of an upload or of a form a page sends", async () => {
+    const { open } = await opening();
+    const running = engine();
+    const page = await running.open(open);
+    await page.load(local("/"));
+    seen.length = 0;
+    const parse = vi.spyOn(JSON, "parse");
+    onTestFinished(() => parse.mockRestore());
+    const reading = running.pages()[0];
+    const size = 2 * 1024 * 1024;
+    await reading?.evaluate(
+      `fetch("/uploaded", { method: "PUT", body: "a".repeat(${size}) }).then(() => {
+        const form = Object.assign(document.createElement("form"), { method: "post", action: "/sent" });
+        form.append(Object.assign(document.createElement("input"), { type: "hidden", name: "a", value: "a".repeat(${size}) }));
+        document.body.append(form);
+        setTimeout(() => form.submit());
+      })`,
+    );
+    await until(() => page.url().endsWith("/sent") || undefined);
+    expect(seen.map((each) => [each.path, Number(each.headers?.["content-length"])])).toEqual(
+      expect.arrayContaining([
+        ["/uploaded", size],
+        ["/sent", size + "a=".length],
+      ]),
+    );
+    const longest = Math.max(...parse.mock.calls.map(([text]) => String(text).length));
+    expect(longest).toBeLessThan(size);
   });
 
   it("opens a websocket only to a port on this computer the browser opened, from a page here or off it", async () => {

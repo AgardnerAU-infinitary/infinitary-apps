@@ -1290,6 +1290,16 @@ It uses its installed browser identity and does not suppress its automation indi
 
 - Each installed engine starts on demand through `hostEnv()` with a profile folder under the app's data, no first window and the protocol on a private pipe, so no port is open to any other program (`src/main/host/chrome/cdpPipe.ts`).
   Chrome never answers a command whose page or frame went away while it held it, so the pipe fails each such command once that session ends, those of the frames and workers under it included.
+  Chrome puts the whole body of what a page sends in every event about it:
+  a request's twice over in up to three events for a sent form, and a WebSocket message's in its own.
+  Nothing in the app reads a body,
+  so the pipe leaves each one out as its bytes arrive (`src/main/host/chrome/cdpMessage.ts`) and hands the event on with `null` in its place:
+  a large upload is never decoded on the main thread or held in memory,
+  and one longer than any text Node can hold stops nothing.
+  Every engine also asks for no request body in the network events (`maxPostDataSize` in `src/main/host/pageProtocol.ts`),
+  which spares Chrome writing some of them;
+  no command does that for a paused request or a sent form,
+  so the built-in engine, whose events come through Electron rather than this pipe, still hears a sent form's body whole.
   It neither installs nor wakes Google's updater (`--disable-updater-scheduler`), which would outlive the app, and it starts in its own app folder, so nothing it starts holds a folder of the app's; the updater the person's own Chrome set up still keeps Chrome current.
   It keeps its disk cache, the pages and scripts sites sent it, inside the profile folder (`--disk-cache-dir`), as it does on Windows: left to itself on a Mac, or on Linux under `~/.config`, it keeps a profile's cache at the same path under `~/Library/Caches` or `~/.cache` (`chromeCacheFolder`), outside the profile the files command refuses, Remove all deletes and a fresh profile's stop removes.
   Chrome still makes an empty folder there for each profile: the app removes a fresh profile's once its Chrome exits ("Under the organization's policy"), and every profile's when it starts, the cache an older version left there included (`removeCachesOutside`).
@@ -1444,7 +1454,12 @@ It first reads both browsers' program files once, since a hosted Windows machine
 `chromeEngine.profiles.integration.test.ts` also holds the three reasons the built-in engine opens instead, with stand-ins for a Chrome too old and one that does not start, and Chrome stopped after an open that failed.
 `pageFrameIds.test.ts` holds the frames a Chrome page owns for its downloads: every tree of up to three frames under the page, each in the page's process or its own, in every order Chrome tells of them, and each frame's removal.
 `chromeEngine.test.ts` holds the oldest version driven on each platform, where Chrome would keep a profile's cache outside it on a Mac, on Linux and on Windows, and the removal of those caches leaving the rest of the cache folder.
-`findChrome.test.ts`, `cdpPipe.test.ts` and `engineChoice.test.ts` hold where Chrome is looked for, the pipe putting each message back whole however it is read, and the switch with each fallback's reason.
+`findChrome.test.ts`,
+`cdpPipe.test.ts`,
+`cdpMessage.test.ts` and `engineChoice.test.ts` hold where Chrome is looked for,
+the pipe putting each message back whole however it is read,
+an event read exactly as Chrome wrote it but for its bodies,
+and the switch with each fallback's reason.
 `cdpPipe.test.ts` also holds an ended session failing exactly what it and the sessions under it still held.
 It covers every way up to four nest and every set answered first.
 `pageProtocol.closing.test.ts` holds a click, key, typed text, drag and captain's release answered as done at each input the page can close on.

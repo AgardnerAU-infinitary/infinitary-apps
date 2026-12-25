@@ -679,7 +679,10 @@ export async function prepareProtocolPage(page: ProtocolPage, state: ProtocolSta
   await send("Page.enable");
   await send("Runtime.enable");
   await send("Log.enable");
-  await send("Network.enable");
+  // Nothing here reads a request's body, and a large one would come whole in
+  // the event that tells of its request. One byte is the least there is: zero
+  // means no limit.
+  await send("Network.enable", { maxPostDataSize: 1 });
   await send("DOM.enable");
   // A page's request for a file comes here rather than to a picker of the
   // Mac's, which would attach to the page's window and put it on the
