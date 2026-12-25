@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { antigravityAvailableModels } from "../../src/core/antigravity/antigravityModels";
-import { ANTIGRAVITY_CREW_PROFILE } from "../../src/core/antigravity/antigravitySession";
+import { ANTIGRAVITY_CONTROL_PROFILE } from "../../src/core/antigravity/antigravitySession";
 import { readUsageReport } from "../../src/core/antigravity/antigravityUsage";
 import { DevicePairing } from "../../src/core/devices/pairing";
 import { startComputerAccounts } from "../../src/core/helper/accounts";
@@ -14,17 +14,18 @@ import { seedTask } from "../../src/core/tasks/seedTask";
 import { ANTIGRAVITY_PROVIDER_ID } from "../../src/shared/antigravity";
 import { deviceSetupTitle } from "../../src/shared/deviceSetup";
 import * as m from "../../src/shared/i18n/messages.generated";
-import { runComingSoonProviders } from "../../src/shared/providers";
+import { runAntigravityMultiAccount, runComingSoonProviders } from "../../src/shared/providers";
 import { signInPlace } from "../../src/shared/signIns";
 import { claimedPort } from "../helpers/claimedPort";
 import { startPlacedHome } from "../helpers/placedHome";
 import { scratchDir } from "../helpers/scratchDirs";
 import { ANTIGRAVITY_ON, agyHome, standInAgy } from "./agyStandIn";
+import { showComputerAccounts } from "./deviceFixtures";
 import { startHelper } from "./helperRun";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { heroShot, regionShot } from "./pictures";
-import { endRunWork, homes, ME, pairings, user, work } from "./runWork";
+import { endRunWork, homes, ME, pairings, RUN_START_TIMEOUT_MS, user, work } from "./runWork";
 import { shownCard } from "./stack";
 import { focusOn, pressKey } from "./windowKeys";
 
@@ -38,6 +39,7 @@ test.afterEach(endRunWork);
 // Antigravity, which is off for now for everyone, as the launched app and the
 // `work` processes do through ANTIGRAVITY_ON.
 runComingSoonProviders(true);
+runAntigravityMultiAccount(true);
 
 // Approved Antigravity work-computer plan + INF-9071 part 2 (per-account folders):
 // a new Antigravity account on a paired computer signs into its own folder by
@@ -109,7 +111,7 @@ test("a paired computer receives Google's code from home for its Antigravity fol
       await resizeWindow(app, page, { width: 1280, height: 1000 });
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await page.getByRole("tab", { name: "Intelligence", exact: true }).click();
-      const group = page.locator(`[data-device-sign-ins="${joined.grant.deviceId}"]`);
+      const group = await showComputerAccounts(page, joined.grant.deviceId);
       const chip = group.locator(`[data-connect-provider="${ANTIGRAVITY_PROVIDER_ID}"]`);
       await expect(chip).toBeVisible({ timeout: 25_000 });
       await pressKey(chip, "Enter");
@@ -144,7 +146,10 @@ test("a paired computer receives Google's code from home for its Antigravity fol
             Math.round(window.percentRemaining ?? -1),
           ]);
         })
-        .toEqual([["seven_day", 98]]);
+        .toEqual([
+          ["model:claude+gpt:7d", 100],
+          ["model:gemini:7d", 98],
+        ]);
       const dir = process.env.INFINITARY_ANTIGRAVITY_EVIDENCE;
       if (dir) await heroShot(app, page, { region: group, name: "antigravity-on-computers", dir });
       // Approved work-computer plan, part 2: the row's menu signs in with another
@@ -221,7 +226,7 @@ test("a Gemini crewmate resumes on the work computer and its signed-out account 
     pairing: () => pairing,
     now: Date.now,
     binding: { backend: "antigravity", accountId: "home-google-ai" },
-    profiles: { pi: PI_CONTROL_PROFILE, antigravity: ANTIGRAVITY_CREW_PROFILE },
+    profiles: { pi: PI_CONTROL_PROFILE, antigravity: ANTIGRAVITY_CONTROL_PROFILE },
   });
   homes.push(home);
   await home.listen();
@@ -238,7 +243,10 @@ test("a Gemini crewmate resumes on the work computer and its signed-out account 
     status: "queued",
     deviceId,
   });
-  const ready = () => expect.poll(() => home.placed.ready(deviceId, owner)).toBe(true);
+  const ready = () =>
+    expect
+      .poll(() => home.placed.ready(deviceId, owner), { timeout: RUN_START_TIMEOUT_MS })
+      .toBe(true);
   await ready();
   await home.signIns.start(deviceId, ANTIGRAVITY_PROVIDER_ID, "oauth");
   await expect

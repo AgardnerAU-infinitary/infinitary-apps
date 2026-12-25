@@ -20,6 +20,7 @@ If the work computer is disconnected when the home turns task browsing off, it k
 The browser runs on the computer where the task runs, and belongs to that one task.
 It starts empty and signed out of everything, kept apart from your own browser, so it never uses your own browser's sign-ins, history or saved passwords.
 When Google Chrome or Microsoft Edge is installed on that computer, the task's browser runs in it, kept apart the same way; otherwise it uses Infinitary's own.
+Google refuses sign-in in a browser built into an app, so a Google sign-in in a task's browser needs Google Chrome on that computer; without it, the line under the address field says so.
 On a computer your organization manages, its administrator can require Chrome or Edge: then each browser starts with a fresh profile under the organization's browser policy, and with neither usable the browser does not open, and the crewmate and the Browser tab say why.
 Its window stays minimized, and the crewmate's pictures of the page never bring it onto your screen.
 It can appear for an instant when a site opens a second page, and on Linux also when the browser opens.
@@ -38,7 +39,8 @@ A site that asks for a passkey is told there is none, so it offers another way, 
 When a page needs a sign-in, a code or a payment, the crewmate asks you ([below](#when-a-page-needs-you)).
 
 The browser stops when the crewmate closes it, when you press **Stop browser**, when its task closes, after 30 minutes unused while nobody watches, or when Infinitary quits.
-A computer runs at most four task browsers at once.
+Each computer runs as many task browsers at once as its memory allows: one for every 4 GB, at most one per processor, and never more than 16.
+A 16 GB computer runs four and an 8 GB one runs two.
 
 ## How it finds pages
 
@@ -88,6 +90,7 @@ While you have control:
 - a website that does not answer over https, or a link that leads to plain http, offers **Open over http** in the line under the address field; your click opens that site over http until you return control, the field says **Not secure** while you are there, and the crewmate still opens websites over https only;
 - a page that asks for your camera, microphone, clipboard or notifications asks you in a line above the page, with **Allow once** and **Not now**, and Return control takes back what you allowed;
 - a page that asks for a file opens Infinitary's own file picker for you.
+  For a page on your first mate’s computer, choose the file on the computer you’re using.
 
 After you hand it back, the crewmate takes a fresh look at the page.
 It does not read what you typed into the page's fields: they show as filled, with their words hidden.
@@ -146,8 +149,8 @@ The line under the page says which, such as "temporary · keeps what you signed 
 Each computer keeps its own sign-ins, and none is copied to another computer or to a file.
 They stay in that computer's browser profile, not in protected storage, so they are as safe as that computer's own login and disk.
 
-On the computer where your first mate lives, the list is in Settings → **Secrets**, under **Signed-in sites**, with each computer's sites under its name.
-On a computer that controls your first mate from elsewhere, it is in Settings → **General**, under **Website sign-ins**.
+On every computer, including one that controls your first mate from elsewhere, the list is in Settings → **Secrets**, under **Signed-in sites**, with each computer's sites under its name.
+On a computer that keeps no protected secrets, Secrets holds only this list.
 Each site shows when you signed in, its **Later tasks** rule and **Remove**, which signs it out on that computer at once.
 **Remove all** signs that computer out of every site, including sign-ins never added to the list.
 
@@ -196,7 +199,7 @@ A file it does not have is yours to give: it asks you on a card that hands you t
 ## On your other computers
 
 A task that runs on another of your computers has its browser there.
-You watch it and take control from any window, as you would a browser on this computer.
+You watch it and take control from any window, as you would a browser on the computer you are using.
 That computer keeps its own signed-in sites, and the [private sites](#private-sites) list applies there too.
 A page there that asks for a file while you have control waits for the crewmate, since Infinitary's file picker cannot reach that computer.
 See [Your other computers](/your-other-computers/).

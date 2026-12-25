@@ -7,10 +7,10 @@ It is not one of the Sharing switches (`docs/sharing.md`): the person writes it,
 
 ## Where it starts
 
-A message that starts with `/feedback`, in any letter case, reaches the first mate as a feedback request from every message box:
+A message that starts with `/feedback`, in any letter case, reaches the first mate as a feedback request from every message box, unless the first mate cannot answer ("When the first mate cannot answer" below):
 
 - the main message box (`inf:converse`), on the desktop and the phone alike;
-- a card's reply (`inf:cards:reply`): the reply stays in the card's thread, and the first mate, not the card's author, answers it, and the card's author owes it no answer (`replyToCard`, `src/core/orchestrator/cardActions.ts`; `owesNoAnswer`);
+- a card's reply (`inf:cards:reply`): the reply stays in the card's thread, and the first mate, not the card's author, answers it, and the card's author owes it no answer (`replyToCard`, `src/core/orchestrator/cardReplies.ts`; `owesNoAnswer`);
 - a task's crewmate tab (`inf:task:steer`): the line goes to the first mate with the task's id, never to the crewmate (`src/core/dispatcher.ts`).
 
 The phone's connection runs the same handlers, so a phone's `/feedback` takes the same path.
@@ -34,11 +34,25 @@ The built-in Feedback runbook (`resources/runbooks/feedback/`) holds every judgm
 
 Turning the runbook off stops the first mate from starting feedback tasks; the command stays.
 
+## When the first mate cannot answer
+
+`/feedback` is how someone reports that the first mate is stuck, so a stuck first mate never holds it (INF-11615's plan, the captain's approval).
+While the built-in Feedback runbook is on, a `/feedback` message from any message box, the phone's included, skips the first mate when either typed fact holds (`firstmateStuck`, `src/core/orchestrator/feedbackFromApp.ts`):
+
+- its latest turn failed: the failure card ("Your first mate hit a problem") is up, and a successful turn takes it down;
+- the newest message it was handed ended with no answer after its one retry (`unresolved`, `docs/task-capture.md`, "Answer delivery"), the message whose "Your first mate may have missed your message" notice the app raised, unless the person took that message back.
+
+The app then starts the feedback task itself, the way the guide would: on this computer, in no project, with the words verbatim, where they were typed and which fact held, under the title "Feedback for Infinitary's maker".
+The message's ask is covered by that task, its reply line reads "Started: …", and the first mate is never served it.
+A correction of an earlier message, or a task the app cannot start, still goes to the first mate.
+The crewmate drafts and asks on its card as from any other start, so nothing is published before the person's click.
+
 ## The command
 
 `infinitary-feedback-axi` (`src/core/axi/feedbackCommands.ts`, `src/core/feedback/`) goes to every task on this computer.
 
 - `diagnostics [--task <key>]` prints the facts a report carries.
+  They never include a crash file, which can hold fragments of private memory (`docs/crash-file.md`).
 - `similar <words>` searches the project's issues, open and closed, through the sign-in or GitHub's public search.
 - `draft --kind bug|idea --title <title> --body-file <file> [--comment-on <number>] [--task <key>]` runs the guard, adds the diagnostics block and the hidden mark `<!-- infinitary-feedback v1 kind=… version=… -->`, and keeps the draft.
 
@@ -54,7 +68,7 @@ The crewmate's words, then a folded block of typed facts (`FeedbackDiagnostics`,
 
 - this computer's app version, update channel, kind of installation and language, and its system, the system's version as the system names it (the kernel's, marked as such, where that is all that is known) and chip, on lines labeled "(this computer)", since the report is drafted on the computer that holds the first mate, which need not be the one the problem is about;
 - the other computers by system and the app version their work or open app runs now, read from the live computers list (`Computers.list`), which alone holds versions, whether or not a computer runs this computer's version; the phones by app version;
-- model connections by provider kind, and project hosts by kind;
+- model connections by provider kind, and project hosts by kind; a Custom API connection is "custom API", since its provider identifier (`fm-custom-…`) is that one connection's own;
 - on a Mac, how this computer's background first mate last started, a normal start included: whether it ran in the end, its run count and whether a direct start was asked (`MacStartFacts`, `docs/run.md`, "The window starts it");
 - with `--task`, that task's kind, state, how it closed, care and delivery, its pull request's check summary and each check's state (never a check's name, which can name the project), and its steps as minute and kind; the earliest go first when the issue would pass GitHub's 65,536 characters, or the link its 8,000.
 
@@ -63,7 +77,8 @@ Each fact is a short code word or version; anything else prints as "unknown", so
 ## The guard
 
 Before anything is kept, the host refuses a title or body that holds an identifier it knows about the person (`src/core/feedback/guard.ts`): the account name, the home folder, the computer and device names (for one the person renamed, its chosen name and its own; `docs/devices.md`, "A name the person chooses"), every sign-in, each project's name, folder and repository, secret names and connection names.
-It refuses closed patterns too: an email address, a home-folder path, a network address and a key in a known format.
+Connection names are each integration's chosen name and each Custom API connection's chosen name and provider identifier.
+It refuses closed patterns too: an email address, a home-folder path, a network address and a key in a known format, the emails, addresses and keys from the one list the screen hides (`docs/private-details.md`).
 It compares curly and straight apostrophes and quotes as the same, and holds a computer's network name (name.local) bare as well.
 The words `similar` searches with pass the same guard, since that search reaches GitHub before the click.
 It names each match and its kind, and the crewmate rewrites the sentence: the guard refuses rather than replaces, so what the captain reads is exactly what goes.
@@ -85,6 +100,6 @@ Anyone can type the mark, so the labels sort issues and grant nothing.
 
 ## Tests
 
-- Unit: `src/shared/feedback.test.ts` (the request reader), `src/core/feedback/*.test.ts` (the guard per identifier kind, the search guarded, the link's limit, the draft kept or linked, the facts the home reads), `src/core/orchestrator/requestStrips.test.ts` (the strip), `src/core/orchestrator/feedbackReply.test.ts` (a reply under a crewmate's card).
-- Integration: `src/core/core.feedback.test.ts` (the main message box and a phone's crewmate tab reach the first mate over the real connection).
-- Journey: `tests/e2e/feedback.spec.ts` (nothing reaches the GitHub stand-in before the click; exactly the shown text after; on a Mac, Send Feedback in the Help menu starts the message with /feedback).
+- Unit: `src/shared/feedback.test.ts` (the request reader), `src/core/orchestrator/feedbackFromApp.test.ts` (the messages that say the first mate is not stuck), `src/core/feedback/*.test.ts` (the guard per identifier kind, the search guarded, the link's limit, the draft kept or linked, the facts the home reads), `src/core/orchestrator/requestStrips.test.ts` (the strip), `src/core/orchestrator/feedbackReply.test.ts` (a reply under a crewmate's card).
+- Integration: `src/core/core.feedback.test.ts` (the main message box and a phone's crewmate tab reach a healthy first mate over the real connection; with its answer missing or its turn failed, the main message box, a card's reply and a phone's crewmate tab start the task from the app, and a first mate turn already running keeps its own message; with the runbook off, nothing starts).
+- Journey: `tests/e2e/feedback.spec.ts` (nothing reaches the GitHub stand-in before the click; exactly the shown text after; with the first mate's turns failing, `/feedback` starts the task from the app, whose crewmate asks on its card with nothing published; on a Mac, Send Feedback in the Help menu starts the message with /feedback).

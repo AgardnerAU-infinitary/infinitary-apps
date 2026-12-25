@@ -83,7 +83,7 @@ describe("annotation reply delivery", () => {
     const read = h.supervisor.cards.cardRead(card.id);
     expect(read?.thread[0]?.text).toContain(lines);
     expect(read?.waitingOn?.text).toContain(lines);
-    const open = readOpenWork(
+    const open = await readOpenWork(
       {
         tasks: h.tasks,
         ending: h.supervisor.askEnding,
@@ -91,8 +91,9 @@ describe("annotation reply delivery", () => {
         storedCard: (id) => h.cardStore.get(id),
         pastCard: (id) => h.supervisor.cards.past(id),
         owed: (id) => h.supervisor.cards.owed(id),
-        stackHold: (id) => h.supervisor.cards.stackHold(id),
+        place: (id) => h.supervisor.cards.place(id),
         thread: (id) => h.supervisor.cards.thread(id),
+        searchCards: (words, limit, before) => h.supervisor.cards.search(words, limit, before),
         served: h.supervisor.cards.threads,
       },
       { card: card.id },
@@ -205,6 +206,14 @@ describe("annotation reply delivery", () => {
           endKey: end.key,
         },
       ];
+      // The model reads each note with the line holding its words (INF-11399's plan, part 1).
+      const placed = notes.map((sent) => ({
+        ...sent,
+        where: {
+          found: true as const,
+          line: "A change the queue sent back showed as a plain failed check.",
+        },
+      }));
       h.supervisor.cardActions.replyToCard(
         id,
         "",
@@ -223,7 +232,7 @@ describe("annotation reply delivery", () => {
         },
       ]);
       await tickFirstmate();
-      expect(h.session.prompts[0]).toContain(pointedAtLines(notes).join("\n"));
+      expect(h.session.prompts[0]).toContain(pointedAtLines(placed).join("\n"));
       h.supervisor.cardActions.replyToCard(
         id,
         ANNOTATION_WORDS,
@@ -240,7 +249,7 @@ describe("annotation reply delivery", () => {
         sentAt: expect.any(Number),
       });
       await tickFirstmate();
-      expect(h.session.steers.at(-1)).toContain(pointedAtLines(notes).join("\n"));
+      expect(h.session.steers.at(-1)).toContain(pointedAtLines(placed).join("\n"));
       expect(h.tasks.capture.lastTurn()).toMatchObject({
         you: [ANNOTATION_WORDS, ...notes.map(noteText)].join("\n"),
         previous: { you: notes.map(noteText).join("\n") },

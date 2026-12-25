@@ -17,7 +17,7 @@ import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { createForgeResolver } from "../forge";
 import { batchPlaceAttempt } from "../orchestrator/batchPlaceAttempt";
 import { createChangeDelivery } from "../orchestrator/changeDelivery";
-import { candidateHead } from "../orchestrator/mergeAuthorization";
+import { candidateHead, REPAIR_WHILE_BATCH_RUNS } from "../orchestrator/mergeAuthorization";
 import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
@@ -139,7 +139,6 @@ async function excluded(
     approved: (task, head) => approvals.get(task) === head,
     live: () => true,
     repos,
-    naming: () => null,
     story: async () => undefined,
     sentBack: () => {},
     addressMoved: () => {},
@@ -254,7 +253,16 @@ describe("reconciling an already-directed exclusion", () => {
     delivery.readHead.mockResolvedValue(head);
     const body = "Reject invalid date values in reports.";
     const title = "fix(report): reject invalid date values";
-    const story = { ...STORY, taskId, base: home.first.base, head, title, whatChanged: [body] };
+    const squashSubject = "REPORT-24 Reject invalid dates";
+    const story = {
+      ...STORY,
+      taskId,
+      base: home.first.base,
+      head,
+      title,
+      whatChanged: ["Reports reject dates the parser cannot read."],
+      squash: { subject: squashSubject, body },
+    };
     delivery.tasks.delivery.updateChangePresentation(taskId, () => ({
       revisions: [story],
       receipts: [],
@@ -285,6 +293,7 @@ describe("reconciling an already-directed exclusion", () => {
     await home.scheduler.pass(home.repo.id);
     expect(home.record().line.find((entry) => entry.taskId === taskId)).toMatchObject({
       title,
+      squashSubject,
       body,
       at: approvedAt,
     });
@@ -674,8 +683,13 @@ describe("reconciling an already-directed exclusion", () => {
       }
       // A fresh click at the same head does not inherit the old click's retired-target restriction.
       seedDelivery(tasks, taskId, { mergeAuthorization: { ...kept, id: "fresh-click" } });
-      await service.checkTool.checkForCrew(taskId, { conflictRepair });
-      expect(candidateHead(saved())).toBe(late.head);
+      const fresh = await service.checkTool.checkForCrew(taskId, { conflictRepair });
+      // The batch whose checks run still carries the approved version, so there the repair waits
+      // for that batch (docs/forge.md, "A repair while its batch runs").
+      if (place === "batch") {
+        expect(fresh).toContain(REPAIR_WHILE_BATCH_RUNS(head, late.head));
+        expect(candidateHead(saved())).toBe(head);
+      } else expect(candidateHead(saved())).toBe(late.head);
     },
   );
 

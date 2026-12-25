@@ -1,21 +1,40 @@
 import type { AccountView } from "@shared/accounts";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
-import { automationRuleSchema, automationRunSchema, eventsWords } from "@shared/automation";
+import {
+  type AutomationList,
+  automationRuleSchema,
+  automationRunSchema,
+  eventsWords,
+} from "@shared/automation";
 import { inLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import { quotaSnapshotViewSchema } from "@shared/quota";
 import { repoViewSchema } from "@shared/repos";
+import { runbookViewSchema } from "@shared/runbooks";
 import { deviceSignInsSchema } from "@shared/signIns";
 import { projectViewSchema } from "@shared/tasks";
+import {
+  EMPTY_USAGE_AMOUNT,
+  type UsageAmount,
+  type UsageModel,
+  type UsageSummary,
+} from "@shared/usage";
 import { describe, expect, it } from "vitest";
-import { automationRulePage, intelligencePage, projectsPage } from "./phonePages";
+import {
+  automationPage,
+  automationRulePage,
+  intelligencePage,
+  projectsPage,
+  runbooksPage,
+  usagePage,
+} from "./phonePages";
 
 /**
  * INF-3563's Intelligence page groups accounts by the computer they are on
  * (its done criteria: "grouped by computer", a waiting row "says to sign in
  * on the computer", a computer out of reach "keeps the last reading"). The
- * phone check's stand-in home runs no second computer, so this file owns
- * those three facts; tests/phone-settings-pages.test.ts owns the pages built
+ * phone check's stand-in home runs a second computer that has said nothing,
+ * so this file owns those three facts; tests/phone-settings-pages.test.ts owns the pages built
  * from a real home's answers.
  * Fixture: the account and reading shapes the home sends for a computer that
  * runs work, parsed by the published schema so a shape it would refuse fails
@@ -170,6 +189,40 @@ describe("the phone's Intelligence page with a computer that runs work", () => {
     const [, away] = page("out-of-reach").groups;
     expect(away?.note).toMatch(/^out of reach · as of /);
     expect(away?.rows[0]?.meters).toMatchObject([{ label: "weekly", text: "38%" }]);
+  });
+
+  // INF-16373's approved plan, part "phone computer tabs", from the captain's "can we create tabs to
+  // organize different machines here?": the phone picks one computer at a time, first mate's first,
+  // and marks a computer as the desktop's tab does, in the same words.
+  it("names the pick between computers and marks one with a sign-in waiting", () => {
+    const { computers, groups } = page("in-reach");
+    expect(computers).toBe("Computers");
+    expect(groups.map((group) => [group.id, group.marked])).toEqual([
+      ["home", undefined],
+      ["mini", "Mac mini: 2 accounts · 1 needs a sign-in"],
+    ]);
+  });
+
+  it("marks a computer out of reach with its away note", () => {
+    const [, away] = page("out-of-reach").groups;
+    expect(away?.marked).toBe(`Mac mini: ${away?.note}`);
+    expect(away?.note).toMatch(/^out of reach · as of /);
+  });
+
+  it("offers no pick with only the first mate's computer", () => {
+    const only = intelligencePage({
+      accounts: [account("acct_h1", "Personal", { connected: false })],
+      snapshot: null,
+      providers,
+      devices: [],
+      firstmateAccount: null,
+      home: "Studio",
+      now: NOW,
+    });
+    expect(only.computers).toBeUndefined();
+    expect(only.groups.map((group) => [group.label, group.marked])).toEqual([
+      [undefined, undefined],
+    ]);
   });
 
   it("says where a waiting account signs in in the phone's language", () => {
@@ -489,5 +542,181 @@ describe("the phone's pages once an account's Use on limits it to some projects"
         home: "Studio",
       }).projects[0]?.notes,
     ).toEqual([{ text: m.settingsProjectsAccountsNone(), warn: true }]);
+  });
+});
+
+describe("the phone's Usage page for a model with no price", () => {
+  // In dollars, the phone row adds the recorded token count beside the provider
+  // when a price is unavailable. In tokens, the count is the row's value instead.
+  const NEON: UsageAmount = {
+    tokens: { input: 20_110_807, output: 637_366, cacheRead: 407_448_517, cacheWrite: 0 },
+    records: 599,
+    counted: 599,
+    tokenReported: { input: 599, output: 599, cacheRead: 599, cacheWrite: 599 },
+    cost: null,
+    priced: 0,
+    costParts: { input: null, output: null, cacheRead: null, cacheWrite: null },
+    split: 0,
+  };
+  const neon: UsageModel = {
+    id: "google-antigravity/gemini-4-neon",
+    provider: ANTIGRAVITY_PROVIDER_ID,
+    providerName: "Antigravity",
+    model: "gemini-4-neon",
+    name: "Gemini 4 Neon",
+    attribution: "served",
+    priceSources: [],
+    amount: NEON,
+    places: [],
+    where: { firstmate: EMPTY_USAGE_AMOUNT, projects: [], other: EMPTY_USAGE_AMOUNT },
+  };
+  const summary: UsageSummary = {
+    query: { period: "30d", scope: "all" },
+    since: null,
+    at: 0,
+    total: NEON,
+    days: [],
+    models: [neon],
+    places: [],
+    where: { firstmate: EMPTY_USAGE_AMOUNT, projects: [], other: EMPTY_USAGE_AMOUNT },
+    finished: 0,
+    finishedEver: 0,
+  };
+  const page = (unit: "usd" | "tokens") => usagePage({ summary, unit, home: "Studio" });
+
+  it("names the recorded tokens on the row, in dollars only", () => {
+    expect(page("usd").models.rows[0]).toMatchObject({
+      name: "Gemini 4 Neon",
+      line: "Antigravity · 428.20M tokens recorded, no price",
+      value: "Not available",
+    });
+    expect(page("tokens").models.rows[0]).toMatchObject({
+      line: "Antigravity",
+      value: "428.20M",
+    });
+  });
+});
+
+// The runbooks key (docs/managed-policy.md, "The runbooks key", the approved
+// enterprise plan's locked values part): the phone keeps its row's switch,
+// which the home refuses, so the row's one line says the organization sets it,
+// naming the first mate's computer, since the phone is not that computer
+// (INF-14374's approved plan: this computer means only the screen showing it).
+describe("the phone's Runbooks page under a policy that locks a runbook", () => {
+  it("says on a locked runbook's row that the organization sets it on the named computer, and on no other", () => {
+    const books = [
+      {
+        id: "lessons",
+        name: "lessons",
+        description: "",
+        enabled: false,
+        source: "builtin",
+        policyLocked: true,
+      },
+      { id: "sequences", name: "sequences", description: "", enabled: true, source: "builtin" },
+    ].map((book) => runbookViewSchema.parse(book));
+    const rows = runbooksPage({ books, home: "Studio Mac" }).groups[0]?.books;
+    expect(rows?.map((row) => [row.id, row.enabled, row.error])).toEqual([
+      [
+        "lessons",
+        false,
+        "Set by your organization on Studio Mac: the Lessons runbook. It cannot be changed here.",
+      ],
+      ["sequences", true, undefined],
+    ]);
+  });
+  // The captain's answer on this change's review: a built-in kept off because
+  // a runbook the policy keeps on replaces it names that runbook.
+  it("names the runbook kept on in a built-in's place on that built-in's row", () => {
+    const books = [
+      {
+        id: "sequences",
+        name: "sequences",
+        description: "",
+        enabled: false,
+        source: "builtin",
+        policyReplacedBy: "My workflows",
+      },
+    ].map((book) => runbookViewSchema.parse(book));
+    const rows = runbooksPage({ books, home: "Studio Mac" }).groups[0]?.books;
+    expect(rows?.map((row) => [row.id, row.enabled, row.error])).toEqual([
+      [
+        "sequences",
+        false,
+        "Off: your organization keeps the My workflows runbook on in its place. It cannot be changed here.",
+      ],
+    ]);
+  });
+});
+
+/**
+ * INF-13784: the Runbooks and Automation rows' one line is said in the
+ * phone's language, as the other rows' lines are; an Arabic phone read
+ * "11 on · 7 off" and "1 active · 2 paused" in English, laid out right to
+ * left. Fixture: runbooks and rules as the home lists them, parsed by the
+ * published schemas, with a draft among the rules that neither count names.
+ */
+describe("the phone's Runbooks and Automation rows in the phone's language", () => {
+  it("say how many runbooks are on and off", () => {
+    const books = [
+      { id: "lessons", enabled: false },
+      { id: "sequences", enabled: true },
+      { id: "naming", enabled: true },
+    ].map((book) =>
+      runbookViewSchema.parse({ ...book, name: book.id, description: "", source: "builtin" }),
+    );
+    const summary = inLanguage("ar", () => runbooksPage({ books, home: "Studio Mac" }).summary);
+    expect(summary).toBe("مفعّلة: 2 · معطّلة: 1");
+  });
+
+  it("say how many automations are active and paused, and when they cannot be read", () => {
+    const rule = (id: string, state: "enabled" | "paused" | "draft") =>
+      automationRuleSchema.parse({ ...eventRule("enabled"), id, state, lastFired: null });
+    const rules = [
+      rule("rule_invoices", "enabled"),
+      rule("rule_quotes", "paused"),
+      rule("rule_receipts", "paused"),
+      rule("rule_orders", "draft"),
+    ];
+    const summary = (list: AutomationList) =>
+      inLanguage("ar", () => automationPage({ list, home: "Studio Mac" }).summary);
+    expect(summary({ state: "ready", rules })).toBe("نشطة: 1 · موقوفة مؤقتًا: 2");
+    expect(summary({ state: "unavailable", reason: "The rules file is locked", rules })).toBe(
+      "نشطة: 1 · موقوفة مؤقتًا: 2 · تتعذّر قراءتها",
+    );
+  });
+});
+
+// INF-14675's approved plan, part 2 (review finding runbook-row-asks-more): a project runbook whose
+// merged change lists panels asking for more says so, never that it is a change you did not merge,
+// and its button is Allow, which puts the add card up again.
+describe("the phone's Runbooks page for a project runbook whose panels ask for more", () => {
+  it("says its panels ask for more and offers Allow, and a plain waiting change keeps Apply", () => {
+    const book = (more: boolean) =>
+      runbookViewSchema.parse({
+        id: "release@harbour",
+        name: "Release",
+        description: "",
+        enabled: true,
+        project: {
+          id: "harbour-project",
+          name: "Harbour",
+          repository: { id: "harbour", name: "harbour" },
+          folder: "release",
+          commit: "0123456789abcdef",
+          panels: ["board"],
+          waiting: { commit: "fedcba9876543210", ...(more ? { more: true } : {}), files: [] },
+        },
+      });
+    const row = (more: boolean) =>
+      runbooksPage({ books: [book(more)], home: "Studio Mac" })
+        .groups.flatMap((group) => group.books)
+        .find((one) => one.id === "release@harbour");
+    expect(row(true)?.notes).toContain(
+      "Its panels at fedcba9 ask to read or do more than you agreed to. The version you added serves until you allow them.",
+    );
+    expect(row(true)?.apply).toEqual({ commit: "fedcba9876543210", label: "Allow" });
+    expect(row(false)?.notes?.join(" ")).toContain("in a change you did not merge");
+    expect(row(false)?.apply).toEqual({ commit: "fedcba9876543210", label: "Apply" });
   });
 });

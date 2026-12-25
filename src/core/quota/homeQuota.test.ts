@@ -2,17 +2,25 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { QuotaProviderView, QuotaSnapshotView } from "@shared/quota";
+import { devicePlace } from "@shared/signIns";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type AccountBackend, statusFromHealth } from "../accounts/accountBackend";
 import { createOwnAccounts } from "../accounts/ownAccounts";
 import { CLAUDE_HAIKU_CATALOG_VERSION, type ClaudeModelRow } from "../claude/claudeModelCatalog";
-import { acquireSessionLease, resetStoreLeasesForTest } from "../claude/claudeStoreLease";
+import { resetStoreLeasesForTest, runExclusiveStoreTask } from "../claude/claudeStoreLease";
+import type { Computer } from "../computers/computers";
 import { absentKeychain } from "../host";
+import { servedStartersFile } from "../models/servedStarters";
+import { startHomeRouting } from "../routing/homeRouting";
+import { PlacedWorkScores } from "../routing/placedWork";
+import { ActivityStore } from "../storage/activityStore";
 import { openInMemoryDatabase } from "../storage/db";
+import { DecisionStore } from "../storage/decisionStore";
+import { SettingsStore } from "../storage/settingsStore";
 import { limitingResetOf } from "./catalog";
 import { CLAUDE_ASK_INTERVAL_MS } from "./fetchQuota";
-import { quotaContextLine, startHomeQuota } from "./homeQuota";
+import { allowanceLine, allowanceState, quotaContextLine, startHomeQuota } from "./homeQuota";
 
 // No allowance request leaves the test: Claude's usage answers as its
 // recorded shape does, and every other request is refused.
@@ -45,12 +53,32 @@ const ROWS: ClaudeModelRow[] = [
 ];
 
 /**
+ * A sign-in still rewriting the store, which it lets go of when called: since
+ * INF-16348's approved plan, part 1, only a store task defers a list read,
+ * never a session.
+ */
+function holdBySignIn(configDir: string): () => void {
+  let finish: () => void = () => {};
+  const held = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  void runExclusiveStoreTask(configDir, () => held);
+  return finish;
+}
+
+/**
  * The home's wiring as the app makes it (src/core/services.ts): a list read
  * that settles rebuilds the catalog and pushes the snapshot again, and a
  * deferred list read is tried again at each allowance read. Two Claude
- * accounts, each with its own store, both held by a session.
+ * accounts, each with its own store, both held by a sign-in.
  */
-async function heldHome(options: { held?: boolean; plan?: string } = {}) {
+async function heldHome(
+  options: {
+    held?: boolean;
+    plan?: string;
+    computers?: () => readonly Pick<Computer, "place" | "signIns">[];
+  } = {},
+) {
   const dir = scratchDir("infinitary-home-quota-");
   const claude: AccountBackend = {
     id: "claude",
@@ -71,6 +99,11 @@ async function heldHome(options: { held?: boolean; plan?: string } = {}) {
   let onSettled = () => {};
   const store = createOwnAccounts({
     paths: { accountsDir: join(dir, "accounts") },
+    servedStarters: {
+      store: () => servedStartersFile(join(dir, "served-starters.json")),
+      url: undefined,
+      starters: false,
+    },
     store: {
       backends: [claude],
       packaged: false,
@@ -112,24 +145,23 @@ async function heldHome(options: { held?: boolean; plan?: string } = {}) {
   const releases =
     options.held === false
       ? []
-      : [
-          await acquireSessionLease(join(dir, first.id)),
-          await acquireSessionLease(join(dir, second.id)),
-        ];
+      : [holdBySignIn(join(dir, first.id)), holdBySignIn(join(dir, second.id))];
+  const db = openInMemoryDatabase();
   const home = startHomeQuota({
     standIns: {},
-    db: openInMemoryDatabase(),
+    db,
     own: store,
     auth: { catalogModels: () => [] } as never,
     broadcast: () => {
       pushes += 1;
     },
+    ...(options.computers ? { computers: options.computers } : {}),
   });
   // A cap on pushes, so a wiring that loops fails this test instead of hanging it.
   onSettled = () => {
     if (pushes < 100) home.quota.recatalog();
   };
-  return { store, home, reads, pushes: () => pushes, releases, ids, login, dir };
+  return { store, home, db, reads, pushes: () => pushes, releases, ids, login, dir };
 }
 
 /** Lets every promise the reads chained settle; a loop on microtasks alone never stops. */
@@ -140,7 +172,7 @@ async function settle() {
 // INF-8671 review: a deferred read's settle pushes the snapshot again, so a
 // retry started from the push started itself, and two held stores read in
 // turn froze the core.
-describe("a list read a session's hold deferred", () => {
+describe("a list read a sign-in deferred", () => {
   it("is tried again once per allowance read, never by the push its own settle makes", async () => {
     const home = await heldHome();
     await home.home.quota.refresh("startup");
@@ -196,6 +228,151 @@ describe("a Claude account's plan", () => {
   });
 });
 
+// Outside request #657: a crewmate is refused before the next allowance reading shows it, and
+// the wake that names where its work can go is routed in that gap.
+describe("a spent allowance this Mac's own reading does not show yet", () => {
+  it("leaves the held accounts' models out of the next route at once", async () => {
+    const { store, home, ids, db } = await heldHome({ held: false, plan: "pro" });
+    for (const id of ids) await store.served.refresh(id);
+    await home.quota.refresh("startup");
+    await settle();
+    const settings = new SettingsStore(db);
+    const routing = startHomeRouting({
+      servedStarters: store.servedStarters,
+      settings,
+      vault: store.vault,
+      served: store.served,
+      auth: {
+        customProviderModels: () => [],
+        modelRuntime: { getModel: () => undefined },
+      } as never,
+      quota: home.quota,
+      placedWork: new PlacedWorkScores(db, settings),
+      ledger: new DecisionStore(db),
+      tasks: { get: () => undefined, onChange: () => () => {} } as never,
+      ticker: { now: Date.now, register: () => () => {} } as never,
+    });
+    routing.slots.reconcile();
+    const route = async () =>
+      routing.router.preview(
+        "Tidy the header",
+        { kind: "implement", kind_source: "ask", intelligence: "high" },
+        await routing.router.prepare(),
+      ).result;
+    expect((await route()).choice?.provider).toBe(CLAUDE_PROVIDER_ID);
+
+    const reset = Date.now() + 7 * 24 * 3_600_000;
+    for (const id of ids) home.noteCutOff(id, { class: "no_headroom", resetsAt: reset });
+
+    expect(home.quota.latest()?.providers.map((row) => row.windows[0]?.percentRemaining)).toEqual([
+      73, 73,
+    ]);
+    expect((await route()).choice).toBeUndefined();
+  });
+});
+
+// INF-11511: a panel reading v_feed_v1 never receives a Claude account's
+// sign-in email in a feed line, while the line still says which account it
+// means - an account removed before the app restarted included.
+describe("the names a Claude sign-in goes by in the published views", () => {
+  it("keeps a removed account's name past a restart, after this computer's accounts and those of a computer that runs work", async () => {
+    const dir = scratchDir("infinitary-home-quota-names-");
+    const emails = new Map<string, string>();
+    const claude: AccountBackend = {
+      id: "claude",
+      authTypes: () => ["oauth"],
+      login: async () => {},
+      logout: async () => undefined,
+      health: async (account) => ({
+        state: "healthy",
+        authType: "oauth",
+        stamp: { login: "login", written: "file:1", client: CLAUDE_HAIKU_CATALOG_VERSION },
+        ...(emails.has(account.accountId)
+          ? { identity: { label: emails.get(account.accountId) } }
+          : {}),
+      }),
+      renew: async () => ({ outcome: "renewed" }),
+      status: async () => statusFromHealth({ state: "healthy", authType: "oauth" }),
+      binding: (account) => ({ via: "own-folder", configDir: join(dir, account.accountId) }),
+    };
+    const store = createOwnAccounts({
+      paths: { accountsDir: join(dir, "accounts") },
+      servedStarters: {
+        store: () => servedStartersFile(join(dir, "served-starters.json")),
+        url: undefined,
+        starters: false,
+      },
+      store: {
+        backends: [claude],
+        packaged: false,
+        claudeConfigDir: () => join(dir, "default"),
+        claudeList: {
+          read: async () => ROWS,
+          clientVersion: async () => CLAUDE_HAIKU_CATALOG_VERSION,
+        },
+        rail: { protectedIds: () => [] },
+      },
+      claude: { access: async () => undefined, keychain: absentKeychain, mayAsk: true },
+    });
+    const home = await store.vault.add(CLAUDE_PROVIDER_ID, "oauth", bridge);
+    const work = await store.vault.add(CLAUDE_PROVIDER_ID, "oauth", bridge);
+    emails.set(home.id, "sam@example.com");
+    emails.set(work.id, "sam@work.example.org");
+    // The client's read names each sign-in, and the vault takes it as the label.
+    for (const id of [home.id, work.id]) await store.vault.health(id, { refresh: true });
+    expect(store.vault.list(CLAUDE_PROVIDER_ID).map((account) => account.label)).toEqual([
+      "sam@example.com",
+      "sam@work.example.org",
+    ]);
+    const db = openInMemoryDatabase();
+    const start = (computers: Pick<Computer, "place" | "signIns">[] = []) =>
+      startHomeQuota({
+        standIns: {},
+        db,
+        own: store,
+        auth: { catalogModels: () => [] } as never,
+        broadcast: () => {},
+        computers: () => computers,
+      });
+    await start().quota.refresh("startup");
+    new ActivityStore(db).record({
+      kind: "info",
+      text: "Your first mate is answering again on sam@example.com.",
+    });
+
+    await store.vault.remove(home.id);
+    const mini: Pick<Computer, "place" | "signIns"> = {
+      place: devicePlace([{ id: "mini", name: "Mac mini" }], "mini"),
+      signIns: {
+        now: () => ({
+          accounts: [
+            {
+              id: "acct_mini",
+              providerId: CLAUDE_PROVIDER_ID,
+              label: "alex@example.net",
+              enabled: true,
+              onTerminalLogin: false,
+              onAccess: false,
+              spent: false,
+            },
+          ],
+          allowance: null,
+        }),
+      } as unknown as Computer["signIns"],
+    };
+    const restarted = start([mini]);
+    await restarted.quota.refresh("startup");
+    expect(restarted.quota.latest()?.panelSignInNames).toEqual([
+      { signIn: "sam@work.example.org", name: "Account 1" },
+      { signIn: "alex@example.net", name: "Account 2" },
+      { signIn: "sam@example.com", name: "Account 3" },
+    ]);
+    expect(db.prepare("SELECT text FROM v_feed_v1").all()).toEqual([
+      { text: "Your first mate is answering again on Account 3." },
+    ]);
+  });
+});
+
 const READ_AT = Date.parse("2026-12-08T07:59:00Z");
 const SESSION_RESET = Date.parse("2026-12-08T10:00:00Z");
 const WEEKLY_RESET = Date.parse("2026-12-12T21:00:00Z");
@@ -243,6 +420,69 @@ it("serves an absolute local reset only for spent accounts with a future reset (
   expect(served()).toBe(beforeMidnight);
 });
 
+it("moves the allowance line's state when an account runs out, never when only its room moves (INF-16819)", () => {
+  // Part 3 of INF-16813's plan: the first mate's quota goes again only when this state moves.
+  const at = (percentRemaining: number): QuotaSnapshotView => ({
+    fetchedAt: READ_AT,
+    generatedAt: new Date(READ_AT).toISOString(),
+    providers: [
+      {
+        ...claudeAllowance([
+          { ...SESSION, percentRemaining, resetsAtMs: SESSION_RESET },
+          { ...WEEKLY, percentRemaining: 70, resetsAtMs: WEEKLY_RESET },
+        ]),
+        accountLabel: "Work",
+      },
+    ],
+  });
+  const read = (percent: number) => {
+    const computers = [{ allowance: at(percent), limitRefused: [], readerless: [] }];
+    return { line: allowanceLine(computers, {}), state: allowanceState(computers, {}) };
+  };
+  using _now = vi.spyOn(Date, "now").mockReturnValue(READ_AT);
+  const roomy = read(62);
+  const lower = read(23);
+  const spent = read(0);
+  expect(lower.line).not.toBe(roomy.line);
+  expect(lower.state).toEqual(roomy.state);
+  expect(spent.state).toEqual([{ subject: "claude/Work", out: true, credits: false, held: false }]);
+});
+
+it("serves each model group's room for an account whose every limit names its models (INF-11388 review)", () => {
+  const snapshot: QuotaSnapshotView = {
+    fetchedAt: READ_AT,
+    generatedAt: new Date(READ_AT).toISOString(),
+    providers: [
+      {
+        provider: "google-antigravity",
+        label: "Antigravity",
+        status: "ok",
+        stale: false,
+        windows: [
+          {
+            id: "model:gemini:7d",
+            label: "Weekly",
+            windowSeconds: 604_800,
+            percentRemaining: 98,
+            resetsAtMs: WEEKLY_RESET,
+          },
+          {
+            id: "model:claude+gpt:7d",
+            label: "Weekly",
+            windowSeconds: 604_800,
+            percentRemaining: 0,
+            resetsAtMs: OPUS_RESET,
+          },
+        ],
+      },
+    ],
+  };
+  using _now = vi.spyOn(Date, "now").mockReturnValue(READ_AT);
+  expect(quotaContextLine(snapshot, undefined, "America/Los_Angeles")).toBe(
+    "google-antigravity gemini models 98%, claude+gpt models 0% (resets Sun, Dec 13, 1:00 PM PST)",
+  );
+});
+
 it("bounded check: no exhausted scope announces a reset before a later exhausted bound (approved quota reset plan)", () => {
   const models = [undefined, "claude-opus-5-5", "claude-sonnet-5-5"];
   const nonBinding = {
@@ -285,4 +525,41 @@ it("bounded check: no exhausted scope announces a reset before a later exhausted
       }
     }
   }
+});
+
+// INF-11366's plan, part 2 (gap 10): the line served to the first mate
+// follows the home's own accounts with each computer that runs work's, as
+// the computer port says them.
+it("serves the first mate's allowance line with each computer that runs work's accounts after the home's", async () => {
+  const refusedAt = Date.parse("2026-12-04T17:40:00.000Z");
+  const miniAccess = {
+    provider: "claude",
+    label: "Claude",
+    accountId: "acct_mini_access",
+    accountLabel: "Claude Code access",
+    status: "not_measured",
+    reason: "claude_access",
+    stale: false,
+    windows: [],
+  } as QuotaProviderView;
+  const mini: Pick<Computer, "place" | "signIns"> = {
+    place: devicePlace([{ id: "mini", name: "Mac mini" }], "mini"),
+    signIns: {
+      now: () => ({
+        accounts: [],
+        allowance: {
+          generatedAt: new Date(refusedAt).toISOString(),
+          fetchedAt: refusedAt,
+          providers: [miniAccess],
+        },
+        limitRefused: [{ accountId: "acct_mini_access", at: refusedAt }],
+        readerless: [],
+      }),
+    } as unknown as Computer["signIns"],
+  };
+  const { home, releases } = await heldHome({ held: false, computers: () => [mini] });
+  expect(releases).toEqual([]);
+  expect(home.contextLine()).toContain(
+    "claude/Claude Code access on Mac mini not measured (account acct_mini_access: Claude Code access with no allowance reader, refused for its limit at 2026-12-04T17:40:00.000Z, reader offer none;",
+  );
 });

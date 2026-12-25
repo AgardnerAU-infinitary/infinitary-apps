@@ -9,7 +9,7 @@ import {
 import type { FileViewCommand, FileViewToFrame } from "@shared/fileViewerBridge";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { FRAME_ALLOW, FRAME_SANDBOX } from "@shared/plugins/containment";
+import { FRAME_ALLOW_WITH_SOUND, FRAME_SANDBOX } from "@shared/plugins/containment";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SAVE_PICTURE_EVENT } from "../design/cards/PictureViewer";
@@ -299,13 +299,18 @@ export function FileViewer({
         : m.uiFileViewerUnreadable()
       : null;
   const meta =
-    kind === "pdf" && pages
-      ? `${formatNumber(pages.page)} / ${formatNumber(pages.pages)} · ${formatNumber(Math.round(pages.zoom * 100))}%`
-      : (kind === "video" || kind === "sound") && media
-        ? clock(media.duration)
-        : kind === "picture" && picture
-          ? `${formatNumber(picture.width)} × ${formatNumber(picture.height)}`
-          : "";
+    kind === "pdf" && pages ? (
+      <>
+        <span dir="ltr">{`${formatNumber(pages.page)} / ${formatNumber(pages.pages)}`}</span>
+        {` · ${formatNumber(Math.round(pages.zoom * 100))}%`}
+      </>
+    ) : (kind === "video" || kind === "sound") && media ? (
+      clock(media.duration)
+    ) : kind === "picture" && picture ? (
+      <span dir="ltr">{`${formatNumber(picture.width)} × ${formatNumber(picture.height)}`}</span>
+    ) : (
+      ""
+    );
 
   return (
     <ViewerShell
@@ -380,7 +385,7 @@ export function FileViewer({
             data-file-view-frame={view.kind}
             src={view.url}
             sandbox={FRAME_SANDBOX}
-            allow={FRAME_ALLOW}
+            allow={FRAME_ALLOW_WITH_SOUND}
             title={name}
             // The window's chrome holds the keys; the frame takes focus only on the captain's click.
             tabIndex={-1}
@@ -531,7 +536,7 @@ export function FileViewer({
               }}
               style={{ flex: 1, minWidth: 0, accentColor: "var(--accent)" }}
             />
-            <span data-file-viewer-time="" style={{ ...META_STYLE, flex: "none" }}>
+            <span data-file-viewer-time="" dir="ltr" style={{ ...META_STYLE, flex: "none" }}>
               {`${clock(media?.time ?? 0)} / ${clock(media?.duration ?? 0)}`}
             </span>
           </div>

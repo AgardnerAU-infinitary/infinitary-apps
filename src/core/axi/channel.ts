@@ -31,20 +31,18 @@ import {
   isIntegrationAnswer,
   type TaskIntegrations,
 } from "../integrations";
+import { JOB_ID } from "../jobs/jobManager";
 import { windowsBash } from "../pi/windowsBash";
-import {
-  type LoadClaim,
-  type LoadReceipt,
-  loadLargeWords,
-  loadWaitWords,
-  type TaskLoad,
-} from "../placed/loadLine";
+import type { LoadClaim, LoadReceipt, TaskLoad } from "../placed/loadLine";
+import { loadDiskWords, loadLargeWords, loadWaitWords } from "../placed/loadWords";
 import { claimShellGroup, type ShellGroups } from "../placed/shellGroups";
 import { hostPlatform } from "../platform";
 import type { SecretAskInput } from "../secrets/asks";
 import type { SecretBringRequest } from "../secrets/bring";
 import {
   checkWords,
+  receiptWords,
+  refusedWords,
   SECRET_ASK_WORDS,
   SECRET_BRING_WORDS,
   SECRETS_CHECK_WORDS,
@@ -52,6 +50,7 @@ import {
   SECRETS_STATUS_WORDS,
 } from "../secrets/commandWords";
 import {
+  type InjectAnswer,
   type Injection,
   SECRETS_COMMAND,
   type SecretsCatalog,
@@ -68,7 +67,14 @@ import { answerTaskAxiCommand } from "./cli";
 import type { FeedbackOpInput } from "./feedbackCommands";
 import type { FilesOpInput } from "./fileCommands";
 import { type LoadConnection, loadAxi } from "./loadCommands";
-import { CREW_SHELL_PROGRAM, ownTaskCommand } from "./names";
+import {
+  AXI_ADDRESS_ENV,
+  AXI_BASH_ENV,
+  AXI_KEY_ENV,
+  AXI_VERSION_ENV,
+  CREW_SHELL_PROGRAM,
+  ownTaskCommand,
+} from "./names";
 import { ownPlaceCommands } from "./ownPlace";
 import {
   AXI_KEY_HEADER,
@@ -229,12 +235,8 @@ export type AxiChannelOptions = {
   platform?: NodeJS.Platform;
 };
 
-/** The variables a task's shell carries (`resources/axi-bin/infinitary-axi` and its Windows `.cmd` launchers read them). */
-export const AXI_ADDRESS_ENV = "INFINITARY_AXI_ADDRESS";
-export const AXI_KEY_ENV = "INFINITARY_AXI_KEY";
-export const AXI_VERSION_ENV = "INFINITARY_AXI_VERSION";
-export const AXI_BASH_ENV = "INFINITARY_AXI_BASH";
 export { SHELL_CAP_ENV, SHELL_ID_ENV, SHELL_STARTED_ENV } from "../hostEnv";
+export { AXI_ADDRESS_ENV, AXI_BASH_ENV, AXI_KEY_ENV, AXI_VERSION_ENV } from "./names";
 
 /** The header a request carries its key in; the key file is that one header line. */
 const KEY_HEADER = AXI_KEY_HEADER;
@@ -367,6 +369,33 @@ function stoppedOutcome(command: { tool: string; argv: string[] }): Outcome {
 }
 
 /** One error line the launcher prints as it is, and its exit code. */
+/** A use's receipt, and where its files go or went beside it. */
+function receiptAnswer(receipt: InjectAnswer): SecretsAnswer {
+  const help = receiptWords(receipt);
+  return { receipt, ...(help ? { help } : {}) };
+}
+
+/**
+ * A refused use's --id answers its refusal again and asks no one (#505). The
+ * same run's check, from the same folder, says whether a new --id would raise
+ * the captain's card; only then do the words say so, since under a saved
+ * Never, an allow or a failed check a new --id raises none.
+ */
+async function refusalAnswer(
+  secrets: SecretsCommand,
+  receipt: InjectAnswer,
+  message: AxiCallMessage,
+  cwd: string,
+): Promise<SecretsAnswer> {
+  const { argv, env } = message.input as Injection;
+  // A check that cannot answer leaves the receipt as it is, without words,
+  // rather than the bare unavailable a thrown error would answer.
+  const check = await secrets.check({ argv, env, ...(cwd ? { cwd } : {}) }).catch(() => undefined);
+  return check && "decision" in check && check.decision === "ask"
+    ? { receipt, help: SECRETS_CHECK_WORDS.refused }
+    : receiptAnswer(receipt);
+}
+
 function failed(message: string, code: string, exitCode = 1): Outcome {
   return { exitCode, stdout: `error: ${message}\ncode: ${code}\n` };
 }
@@ -826,7 +855,12 @@ export class AxiChannel {
       const settled = await within(parked.work, deadline);
       if (settled === TIMEOUT) return { kind: "busy", command: parked.command };
       if (grant.parked.get(parkedKey) === parked) grant.parked.delete(parkedKey);
-      return { kind: "earlier", command: parked.command, answer: settled };
+      // A browser command refused only because the captain held the browser
+      // did nothing, and its words go stale once he returns control: this
+      // command runs in its place and reads who holds the browser now.
+      if (!(tool === BROWSER_COMMAND && "held" in settled && settled.held)) {
+        return { kind: "earlier", command: parked.command, answer: settled };
+      }
     }
     // Every answer and refusal speaks in the words the task's conversation names the app's tools in.
     const work: Promise<OpAnswer> = withAppToolWords(grant.appToolWords, () =>
@@ -887,6 +921,16 @@ export class AxiChannel {
         if (typeof hold !== "string" || !hold)
           // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
           return { text: "Name the run to cancel by its id.", refused: "invalid" };
+        if (load.stopJob && JOB_ID.test(hold)) {
+          const stop = await load.stopJob(hold);
+          if (!stop)
+            // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
+            return {
+              text: `This task has no running background job ${hold}; nothing was stopped.`,
+              refused: "refused",
+            };
+          return { data: { job: stop } };
+        }
         return { data: await load.cancel(hold) };
       }
       if (message.op === "load.peak") {
@@ -928,6 +972,14 @@ export class AxiChannel {
               }
             : {}),
           ...(run.reason ? { reason: run.reason, note: loadWaitWords() } : {}),
+          // Held for disk space: the free space in GiB to one place, which the wrapper
+          // leaves out of what decides whether it prints the answer again.
+          ...("diskFreeBytes" in run && run.diskFreeBytes !== undefined
+            ? {
+                disk: loadDiskWords(),
+                diskFreeGiB: Math.floor((run.diskFreeBytes / 1024 ** 3) * 10) / 10,
+              }
+            : {}),
           ...("free" in run && run.free
             ? {
                 free: {
@@ -1236,16 +1288,18 @@ export class AxiChannel {
             ...(message.input as Injection),
             ...(cwd ? { cwd } : {}),
           });
-          if (receipt.state !== "unavailable") return { receipt };
-          // A request that failed a check raised no card; the pre-check names
-          // which, unless no allow could be carried out where Secrets is kept.
-          return {
-            receipt,
-            help:
-              receipt.reason === "confirmation"
-                ? SECRETS_CHECK_WORDS.cannotConfirm
-                : SECRETS_CHECK_WORDS.refused,
-          };
+          if (receipt.state === "denied") return refusalAnswer(secrets, receipt, message, cwd);
+          if (receipt.state !== "unavailable") return receiptAnswer(receipt);
+          if (receipt.reason === "confirmation")
+            return { receipt, help: SECRETS_CHECK_WORDS.cannotConfirm };
+          // A request that failed a check raised no card. The same run's check,
+          // from the same folder, names which one, so the asker is not sent to
+          // guess at check's arguments (#791).
+          const { argv, env } = message.input as Injection;
+          const check = await secrets.check({ argv, env, ...(cwd ? { cwd } : {}) });
+          return "problem" in check
+            ? { receipt, check, help: refusedWords(check.problem) }
+            : { receipt, help: SECRETS_CHECK_WORDS.passesNow };
         }
         case "secrets.bring": {
           if (!secrets.bring) return { unavailable: true, help: SECRET_BRING_WORDS.notHere };
@@ -1265,7 +1319,7 @@ export class AxiChannel {
           const bring = await secrets.bringStatus?.(id);
           if (bring) return { bring };
           const receipt = await secrets.status(id);
-          if (receipt) return { receipt };
+          if (receipt) return receiptAnswer(receipt);
           // An ask answers by the id it was asked with: waiting, or how it ended, never a value.
           const ask = await secrets.askStatus?.(id);
           if (ask)

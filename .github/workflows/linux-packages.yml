@@ -238,13 +238,58 @@ jobs:
           INFINITARY_RELEASE_VERSION: ${{ inputs.version }}
       # A release packages the notes job's verified catalog and its hero
       # pictures, as its Mac build does, never the development placeholder
-      # `pnpm build` leaves (docs/release-notes.md).
-      - name: Fetch the verified release notes catalog
+      # `pnpm build` leaves (docs/release-notes.md). A fetch that failed
+      # waits until GitHub's artifact service answers the job again, then
+      # runs once more (docs/testing.md, "GitHub not answering an artifact
+      # fetch").
+      - &fetch-catalog
+        id: catalog
+        name: Fetch the verified release notes catalog
         if: ${{ inputs.version }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
+        continue-on-error: true
+        with: &catalog-artifact
           name: release-notes-catalog
           path: ${{ runner.temp }}/release-notes
+      - &wait-for-catalog
+        name: Wait until GitHub's artifact service answers
+        if: ${{ !cancelled() && steps.catalog.outcome == 'failure' }}
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        with:
+          script: |
+            // Asks the address the fetch reads first, the job's own results
+            // service, which only an action's environment names, every 15
+            // seconds for up to 10 minutes, then lets the fetch try once more.
+            // An answer below 500 means the service reaches this job again:
+            // the fetch's own client tries a server error again, but never a
+            // lost connection.
+            const url = process.env.ACTIONS_RESULTS_URL;
+            const patience = Number(process.env.ARTIFACT_PATIENCE_SECONDS || 600);
+            const pause = Number(process.env.ARTIFACT_PAUSE_SECONDS || 15);
+            const started = Date.now();
+            for (;;) {
+              let answer;
+              try {
+                answer = (await fetch(url, { signal: AbortSignal.timeout(60_000) })).status;
+              } catch (error) {
+                answer = error.cause?.code ?? error.name;
+              }
+              if (typeof answer === "number" && answer < 500) return;
+              const waited = Math.round((Date.now() - started) / 1000);
+              if (waited >= patience) {
+                core.warning(`It answered ${answer} after ${waited}s; the fetch tries once more.`, {
+                  title: "GitHub's artifact service still does not answer",
+                });
+                return;
+              }
+              core.info(`GitHub's artifact service answered ${answer} after ${waited}s; asking again in ${pause}s`);
+              await new Promise((done) => setTimeout(done, pause * 1000));
+            }
+      - &fetch-catalog-again
+        name: Fetch the verified release notes catalog again
+        if: ${{ !cancelled() && steps.catalog.outcome == 'failure' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with: *catalog-artifact
       - name: Place the release notes catalog
         if: ${{ inputs.version }}
         run: |
@@ -377,6 +422,8 @@ jobs:
             .github/actions/
             scripts/fetch-without-credential.sh
             scripts/linux-package-sums.ts
+            scripts/apt-next-mirror.sh
+            scripts/package-check-attempts.sh
       - name: Wait until GitHub takes the job's token
         if: ${{ !cancelled() && steps.tooling.outcome == 'failure' }}
         env:
@@ -437,9 +484,25 @@ jobs:
           fi
       - if: matrix.system == 'nix'
         uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086
+      # The system's image comes filled from the Actions cache, with every
+      # package this check installs already in it, so the check reads no
+      # registry or mirror; the check's own docker run finds it here. The daily
+      # fill (check-images.yml) keeps it, and a run whose packaging files have
+      # no entry yet fills its own first, which only a run on main keeps
+      # (.github/actions/linux-check-image).
+      - name: Restore the system's filled image
+        if: matrix.image
+        timeout-minutes: 60
+        uses: ./.release-tooling/.github/actions/linux-check-image
+        with:
+          image: ${{ matrix.image }}
+          system: ${{ matrix.system }}
+          packages: ${{ runner.temp }}/linux-packages
+          tooling: .release-tooling
       # Xvfb writes its display's number to -displayfd once it takes clients,
       # so the wait for it needs no X client of its own.
       - name: Install, open and run a crew turn
+        timeout-minutes: 30
         run: |
           Xvfb :99 -screen 0 1920x1200x24 -ac -displayfd 1 > "$RUNNER_TEMP/xvfb-display" &
           export DISPLAY=:99
@@ -516,12 +579,9 @@ jobs:
           INFINITARY_UMAMI_HOST: ${{ inputs.version && (vars.INFINITARY_UMAMI_HOST || vars.FM3000_UMAMI_HOST) || '' }}
           INFINITARY_UMAMI_WEBSITE_ID: ${{ inputs.version && (vars.INFINITARY_UMAMI_WEBSITE_ID || vars.FM3000_UMAMI_WEBSITE_ID) || '' }}
           INFINITARY_RELEASE_VERSION: ${{ inputs.version }}
-      - name: Fetch the verified release notes catalog
-        if: ${{ inputs.version }}
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          name: release-notes-catalog
-          path: ${{ runner.temp }}/release-notes
+      - *fetch-catalog
+      - *wait-for-catalog
+      - *fetch-catalog-again
       - name: Place the release notes catalog
         if: ${{ inputs.version }}
         run: |
@@ -667,7 +727,23 @@ jobs:
           fi
       - if: matrix.system == 'nix'
         uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086
+      # The system's image comes filled from the Actions cache, with every
+      # package this check installs already in it, so the check reads no
+      # registry or mirror; the check's own docker run finds it here. The daily
+      # fill (check-images.yml) keeps it, and a run whose packaging files have
+      # no entry yet fills its own first, which only a run on main keeps
+      # (.github/actions/linux-check-image).
+      - name: Restore the system's filled image
+        if: matrix.image
+        timeout-minutes: 60
+        uses: ./.release-tooling/.github/actions/linux-check-image
+        with:
+          image: ${{ matrix.image }}
+          system: ${{ matrix.system }}
+          packages: ${{ runner.temp }}/linux-packages
+          tooling: .release-tooling
       - name: Install, open and run a crew turn
+        timeout-minutes: 30
         run: |
           Xvfb :99 -screen 0 1920x1200x24 -ac -displayfd 1 > "$RUNNER_TEMP/xvfb-display" &
           export DISPLAY=:99

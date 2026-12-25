@@ -10,11 +10,11 @@ import {
   automaticStartupWords,
   type DeviceView,
   deviceConnecting,
-  deviceLabel,
   deviceRunsWork,
   deviceWords,
   installedThere,
   isPhone,
+  wordedDeviceLabel,
 } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import { remoteLoginWords } from "@shared/remoteLogin";
@@ -28,6 +28,7 @@ import { sshMustBeOn } from "../devices/NearbyList";
 import { useHereAs } from "../devices/useFirstMatePlace";
 import { abilitiesLead, DeviceAbilities, type FirstMateSwitches } from "./DeviceAbilities";
 import { TailscaleWayRow } from "./DevicesLinks";
+import { DirectedLine } from "./DirectedLine";
 import type { CarryAsk, DevicesTabViewProps } from "./devicesState";
 import {
   addingWords,
@@ -40,7 +41,6 @@ import {
   removeLines,
   sshStoppedLine,
   strandedLine,
-  updateLetGoLine,
   updateWorkLine,
   wayBack,
   workSetupLine,
@@ -50,6 +50,7 @@ import { LocalTailscaleRow } from "./LocalTailscaleRow";
 import { PhoneApprovals } from "./PhoneApprovals";
 import { PhoneTailscaleRow } from "./PhoneTailscaleRow";
 import { StandbyLine } from "./Standby";
+import { WhileItWorks } from "./WhileItWorks";
 
 /** One thing on a row that needs the captain: its sentence, and the one button that answers it. */
 type Notice = {
@@ -91,7 +92,6 @@ export function DeviceRow({
   onFixWork,
   onUpdateApp,
   onUpdateLater,
-  onUpdateNow,
   onRestart,
   onAskChangeAddress,
   standby,
@@ -107,6 +107,7 @@ export function DeviceRow({
   homePlace,
   askAbility,
   onAbilityAsked,
+  directions,
 }: DevicesTabViewProps & {
   device: DeviceView;
   /** A card's button arrived to turn this switch off: its question opens on the row. */
@@ -115,11 +116,11 @@ export function DeviceRow({
   onAskRename?: (deviceId: string) => void;
   /** Where its copy of the first mate stands; undefined while it keeps none. */
   standby?: StandbyView | undefined;
-  /** Can run and Runs your first mate; absent in a window of another computer. */
+  /** Can run and Runs your first mate; an older pairing lacks these controls. */
   firstMate?: FirstMateSwitches | undefined;
 }) {
   const here = useHereAs();
-  const label = deviceLabel(device);
+  const label = wordedDeviceLabel(device);
   const works = deviceRunsWork(device.kind);
   const peerTailscale = deviceTailscales?.[device.id];
   const home = homePlace ?? m.placeThisComputer();
@@ -184,26 +185,6 @@ export function DeviceRow({
           {device.restarting ? m.devicesRestartLater() : m.devicesUpdateLater()}
         </Button>
       ) : undefined,
-    });
-  // Its last update's save passed its limit and let it go: Update now takes it with no wait.
-  const letGoLine = updatingHere ? null : updateLetGoLine(device);
-  if (letGoLine)
-    notices.unshift({
-      id: "update-let-go",
-      text: here(letGoLine),
-      hook: { "data-device-update-let-go": "" },
-      act:
-        onUpdateNow && !settling ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            aria-label={m.devicesUpdateNowNamed({ device: label })}
-            data-device-update-now={device.id}
-            onClick={() => onUpdateNow(device.id)}
-          >
-            {m.devicesUpdateNow()}
-          </Button>
-        ) : undefined,
     });
   const versions = deviceWords.copyVersions(device);
   const behind = device.appVersion !== undefined && appBehind(device, device.appVersion);
@@ -354,6 +335,7 @@ export function DeviceRow({
             {here(versions)}
           </span>
         )}
+        {works && <DirectedLine directions={directions} computerId={device.id} />}
         {standby && !firstMate && <StandbyLine view={standby} now={now} />}
         {approvesSecretUses(device) && <PhoneApprovals paired={device.id} name={label} />}
       </div>
@@ -372,6 +354,12 @@ export function DeviceRow({
           onAskRemove={onAskRemove}
         />
       )}
+      <WhileItWorks
+        computerId={device.id}
+        label={label}
+        awake={device.awake}
+        scheduler={device.scheduler}
+      />
       {works && onRestart && offersRestart(device, settling) && (
         <div className="fm-devices-row-acts">
           <Button
@@ -398,6 +386,10 @@ export function DeviceRow({
               switchLabel={m.settingsDevicesTailscaleSwitchOnPlace({ place: label })}
               offSummary={m.settingsDevicesTailscaleOffPlace({ place: label })}
               needsLoginSummary={m.settingsDevicesTailscaleNeedsLoginPlace({ place: label })}
+              waitingSummary={m.settingsDevicesTailscaleSignInWaitingPlace({ place: label })}
+              unreachableSummary={m.settingsDevicesTailscaleSignInUnreachablePlace({
+                place: label,
+              })}
               unavailableSummary={
                 peerTailscale.needsUpdate
                   ? m.settingsDevicesTailscaleNeedsUpdatePlace({ place: label })
@@ -533,6 +525,16 @@ function computerNotices({
     </Button>
   );
   const notices: Notice[] = [];
+  // This computer's own work service, put back after its work could not
+  // join the first mate (docs/devices.md, "Work a move left beside the first
+  // mate"): nothing for the captain to do, since the next update tries again.
+  if (device.joinFailed)
+    notices.push({
+      id: "join-failed",
+      text: m.settingsDevicesWorkJoinFailed(),
+      tone: "warn",
+      hook: { "data-device-join-failed": "" },
+    });
   if (device.removal === "when-back")
     notices.push({
       id: "removal",
@@ -600,14 +602,14 @@ function computerNotices({
       text: here(
         deviceWords.otherVersion(
           other,
-          installedThere(device),
+          installedThere(device, other),
           device.systemPackage,
           device.packageOrder,
         ),
       ),
       tone: other.takesWork ? undefined : "warn",
       act:
-        !settling && device.removal !== "when-back" && !installedThere(device)
+        !settling && device.removal !== "when-back" && !installedThere(device, other)
           ? act(m.settingsDevicesMatch(), () => onUpdate(device), {
               disabled: busy === "link",
               "aria-label": m.settingsDevicesMatchNamed({ device: label }),
@@ -711,7 +713,7 @@ export function AddressChange({
 
 function carryName(devices: readonly DeviceView[], id: string): string {
   const device = devices.find((each) => each.id === id);
-  return device ? deviceLabel(device) : HERE.this;
+  return device ? wordedDeviceLabel(device) : HERE.this;
 }
 
 /**
@@ -746,11 +748,11 @@ export function CarryQuestion({
               each.removal === undefined &&
               each.carrying === undefined,
           )
-          .map((each) => ({ value: each.id, label: deviceLabel(each) })),
+          .map((each) => ({ value: each.id, label: wordedDeviceLabel(each) })),
         { value: RUNS_ON_THIS_MAC, label: here(HERE.This) },
       ];
   const to = picked ? here(carryName(devices, picked)) : "";
-  const fromName = deviceLabel(from);
+  const fromName = wordedDeviceLabel(from);
   // Only tasks that move: a review follows its builder, and Remove now stops it.
   const count = from.carriesOn ?? 0;
   return (

@@ -1,7 +1,8 @@
 import type { AgentEmote } from "@shared/emotes";
 import { PROGRESS_TOOL_NAMES } from "@shared/events";
+import { SEAT_COMMAND_TOOL_NAME } from "../axi/seatCommands";
 import type { SessionEvent } from "../session/session";
-import type { AskCapture, TurnOrigin } from "./askCapture";
+import type { AskCapture } from "./askCapture";
 import type { DecisionCapture, ServedInput } from "./decisionCapture";
 import { EmoteMarkReader, withoutEmoteMarks, wordsSoFar } from "./emoteMarks";
 import type { FirstmateAgentOptions } from "./firstmateAgentOptions";
@@ -11,6 +12,7 @@ import type { FirstmateQuiet } from "./firstmateQuiet";
 import { type FirstmateSeat, formatFlagshipError } from "./firstmateSeat";
 import { type FirstmateTurn, turnFailureReason } from "./firstmateTurn";
 import { firstmateTimeLimitCut } from "./seat";
+import type { HeldRead } from "./turnSources";
 import type { TurnTimeLimit } from "./turnWakes";
 import { wakeTakenBy } from "./wakes";
 
@@ -28,7 +30,7 @@ export type FirstmateSessionEventsHost = {
   quiet: FirstmateQuiet;
   running(): boolean;
   contextRecoveryAttempted(): boolean;
-  servedOrigins(): ReadonlyMap<number, TurnOrigin>;
+  servedSources(): ReadonlyMap<number, HeldRead>;
   appSteer(input: ServedInput, first?: boolean): void;
   /** Play an emote the first mate's words marked (`./emoteMarks`), as an action of the turn. */
   emote(emote: AgentEmote): void;
@@ -76,11 +78,10 @@ export class FirstmateSessionEvents {
       if (!input) return;
       this.host.options.inbox.responsesDelivered(input.inboxIds);
       for (const id of input.inboxIds) {
-        const origin = this.host.servedOrigins().get(id);
-        if (origin) this.host.turn.originsRead.push(origin);
+        const source = this.host.servedSources().get(id);
+        if (source) this.host.turn.sourcesRead.push(source);
       }
       for (const id of input.asks) this.host.turn.read.add(id);
-      if (input.steered && this.host.turn.appWake === "other") this.host.turn.appWake = "captain";
       this.host.asks.select([...this.host.turn.read].at(-1));
       if (input.asks.includes(this.host.options.tasks.capture.latestAskId() ?? "")) {
         this.host.turn.replyFacts = {};
@@ -110,6 +111,12 @@ export class FirstmateSessionEvents {
       return;
     }
     this.host.quiet.activity();
+    // The tools a command line runs are heard on their own (`FirstmateSeat.toolHeard`).
+    if (
+      (event.type === "tool_start" || event.type === "tool_end") &&
+      event.toolName === SEAT_COMMAND_TOOL_NAME
+    )
+      return;
     this.host.decisions.noteSessionEvent(event);
     if (event.type === "turn_closed") {
       for (const emote of this.marks.closed(event.text ?? "")) this.host.emote(emote);

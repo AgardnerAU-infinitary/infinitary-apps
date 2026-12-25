@@ -62,7 +62,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         },
       },
       words:
-        "Host handoff from INF-2761 at 4be7c1d90a2f: The committed repair is ready.\nRead the builder's changed head, evidence revision or validation state assigned to this turn, and the captain's newest answer on your Review finding card in the history. When nothing changed since your last verdict and no answer of the captain's is new, this is the builder's answer to your findings at the same version, such as a dispute or a fix only the first mate can route: judge it and record a typed review at this head, keeping each finding the answer leaves open and dropping one it settles. A finding you keep that this answer disputes, or says it cannot make, becomes an ask-user finding for the captain, never the same auto-fix again. A code pass already recorded at this head makes this a proof read only. A finding you settled without asking that the builder's report disputes becomes an ask-user finding in your review. Read only the difference after an earlier code pass. The review history carries the captain's latest decisions. Report your typed review; the host delivers it directly to the builder. Escalate only a decision or a handoff you cannot complete. The project's instructions, a check that asks for a person and the captain's words come before this handoff: when one says to pause or ask before it goes on, go no further and report with stop, why naming that instruction, check or words and until naming what starts it again.",
+        "Host handoff from INF-2761 at 4be7c1d90a2f: The committed repair is ready.\nRead the builder's changed head, evidence revision or validation state assigned to this turn, and the captain's newest answer on your Review finding card in the history. When nothing changed since your last verdict and no answer of the captain's is new, this is the builder's answer to your findings at the same version, such as a dispute or a fix only the first mate can route: judge it and record a typed review at this head, keeping each finding the answer leaves open and dropping one it settles. A finding you keep that this answer disputes, or says it cannot make, becomes an ask-user finding for the captain, never the same auto-fix again: the host refuses a review that keeps as auto-fix a finding id it already sent the builder at this version, unless the captain answered or replied under your card since, so record that finding as ask-user or drop it if the answer settles it; a finding with a new id still goes to the builder as a fix. A code pass already recorded at this head makes this a proof read only. A finding you settled without asking that the builder's report disputes becomes an ask-user finding in your review. Read only the difference after an earlier code pass. The review history carries the captain's latest decisions. Report your typed review; the host delivers it directly to the builder. Escalate only a decision or a handoff you cannot complete. The project's instructions, a check that asks for a person and the captain's words come before this handoff: when one says to pause or ask before it goes on, go no further and report with stop, why naming that instruction, check or words and until naming what starts it again.",
     },
     {
       // INF-4338: the captain's choice on the reviewer's own card reaches the
@@ -102,7 +102,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
     {
       name: "an approved protected recipient started",
       wake: { facts: { kind: "secrets-use-started", request: completedSecret.request } },
-      words: `[fm-op] Secrets request ${completedSecret.request}: started. The captain allowed it and its program is running, so it no longer waits on the captain. You hear once more when it ends. This is a receipt, not permission for another use or an external action.`,
+      words: `[fm-op] Secrets request ${completedSecret.request}: started. The captain allowed it and its program is running, so it no longer waits on the captain. You hear once more when it ends. Where your request's reason named a check, the captain's Allow is kept on your Already allowed list as consent for that check; this receipt is not permission for another use or any other external action.`,
     },
   ],
   // INF-1109: completion is metadata, never new permission; an unknown effect must not repeat.
@@ -111,6 +111,14 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       name: "a completed protected recipient",
       wake: { facts: { kind: "secrets-use-ended", receipt: completedSecret } },
       words: `[fm-op] Secrets request ${completedSecret.request}: completed. The recipient exited with status ${completedSecret.exitCode}. This is a receipt, not permission for another use or an external action.`,
+    },
+    {
+      // INF-13729, finding 3: files saved beside the script's private copy went without a word.
+      name: "a completed protected recipient that left files in its private folder",
+      wake: {
+        facts: { kind: "secrets-use-ended", receipt: { ...completedSecret, filesRemoved: 3 } },
+      },
+      words: `[fm-op] Secrets request ${completedSecret.request}: completed. The recipient exited with status ${completedSecret.exitCode}. 3 files the run left in its private folder were removed when it ended. To keep files, name an absolute output folder as an argument and have the script write its files there. This is a receipt, not permission for another use or an external action.`,
     },
     {
       name: "an unknown protected effect",
@@ -226,7 +234,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         },
       },
       words:
-        "The captain typed this to you in your task's Crewmate tab, where they read your session as you work.\nTreat it as their direct guidance: do what their words need, and answer through your work and your next report, never with an acknowledgement or a card about having read it.\nPutting the change in, discarding it, a stronger model, or unrelated work is not yours: report the captain's words verbatim with needs_firstmate, so the first mate runs it.\nWhen their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming the Crewmate tab, so the first mate records them as their standing override; carry on with what their words already allow.\nThe captain's words, verbatim:\n\u2064Skip the iOS part.\u2064\n\nThe first mate cancelled response requests rq-43. Their history remains; do not submit new answers for those requests.",
+        "The captain typed this to you in your task's Crewmate tab, where they read your session as you work.\nTreat it as their direct guidance: do what their words need, and answer through your work and your next report, never with an acknowledgement or a card about having read it.\nPutting the change in, discarding it, continuing on another model, a fresh try after they reject the result, or unrelated work is not yours: report the captain's words verbatim with needs_firstmate, so the first mate runs it.\nWhen their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming the Crewmate tab, so the first mate records them as their standing override; carry on with what their words already allow.\nThe captain's words, verbatim:\n\u2064Skip the iOS part.\u2064\n\nThe first mate cancelled response requests rq-43. Their history remains; do not submit new answers for those requests.",
     },
   ],
   "response-request": [
@@ -252,7 +260,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         },
       },
       words:
-        "The captain typed this to you in your task's Crewmate tab, where they read your session as you work.\nTreat it as their direct guidance: do what their words need, and answer through your work and your next report, never with an acknowledgement or a card about having read it.\nPutting the change in, discarding it, a stronger model, or unrelated work is not yours: report the captain's words verbatim with needs_firstmate, so the first mate runs it.\nWhen their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming the Crewmate tab, so the first mate records them as their standing override; carry on with what their words already allow.\nThe captain's words, verbatim:\n\u2064How long will the journeys take?\u2064\n\nResponse requested: rq-44. In report.responses name request_id, a stable response_id, and status answered or not-yet-answered. The report text is your exact response. Submission saves it and queues the first mate immediately, even while work continues. Ordinary reports do not answer this request. When the answer belongs in your card's thread, write it there with reply and response instead: that line is your response and the captain's answer, which the first mate does not repeat; an interim line is neither.",
+        "The captain typed this to you in your task's Crewmate tab, where they read your session as you work.\nTreat it as their direct guidance: do what their words need, and answer through your work and your next report, never with an acknowledgement or a card about having read it.\nPutting the change in, discarding it, continuing on another model, a fresh try after they reject the result, or unrelated work is not yours: report the captain's words verbatim with needs_firstmate, so the first mate runs it.\nWhen their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming the Crewmate tab, so the first mate records them as their standing override; carry on with what their words already allow.\nThe captain's words, verbatim:\n\u2064How long will the journeys take?\u2064\n\nResponse requested: rq-44. In report.responses name request_id, a stable response_id, and status answered or not-yet-answered. The report text is your exact response. Submission saves it and queues the first mate immediately, even while work continues. Ordinary reports do not answer this request. When the answer belongs in your card's thread, write it there with reply and response instead: that line is your response and the captain's answer, which the first mate does not repeat; an interim line is neither.",
     },
   ],
   "away-copy-kept": [
@@ -296,6 +304,155 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       },
       words:
         "Mac mini, which your task moved off while it was out of reach, is back. Its conversation there is closed, so it no longer runs your task. The working copy your task left there, if any, stays there. It held nothing that never merged beyond what your working copy started from. Keep working without restarting; this notice changes nothing else.",
+    },
+  ],
+  // INF-15290: a started task moved off a computer that runs work, and the close there ran its stops.
+  "left-computer-leftovers": [
+    {
+      name: "a stop ran and the job the captain asked to keep stayed running",
+      wake: {
+        facts: {
+          kind: "left-computer-leftovers",
+          computer: "Mac mini",
+          leftovers: {
+            stops: [{ label: "the dev server", outcome: "ran" }],
+            programs: [],
+            holders: "checked",
+            kept: [
+              {
+                id: "s2",
+                label: "the nightly backup",
+                check: "launchctl print gui/501/com.example.nightly-backup",
+                remove: "launchctl bootout gui/501/com.example.nightly-backup",
+                folder:
+                  "/Users/builder/Library/Application Support/infinitary/work/kept/479823ee-s2",
+                account: "builder",
+              },
+            ],
+          },
+        },
+      },
+      words:
+        'Your task no longer runs on Mac mini, and the app closed its conversation there: job "the nightly backup" keeps running; stop "the dev server" ran. Nothing that stopped there starts again for you: if your work still needs it, such as a server, start it where your task runs now and register its stop there. The job the captain asked you to keep keeps running on Mac mini and is listed under Kept running, so do not set it up again; your task\'s close decides it as it decides any job you keep. Keep working without restarting; this notice changes nothing else.',
+    },
+    {
+      name: "a stop failed and a program survived the end request and the kill",
+      wake: {
+        facts: {
+          kind: "left-computer-leftovers",
+          computer: "Mac mini",
+          leftovers: {
+            stops: [{ label: "the preview server", outcome: "failed", exitCode: 1 }],
+            programs: [{ pid: 48211, name: "node", outcome: "survived" }],
+            holders: "checked",
+          },
+        },
+      },
+      words:
+        'Your task no longer runs on Mac mini, and the app closed its conversation there: stop "the preview server" failed (exit 1); node (48211) is still running. What did not stop may still run on Mac mini, and no cleanup look there will find it, since the task\'s folder there goes: name it in your report so the captain can stop it. Keep working without restarting; this notice changes nothing else.',
+    },
+    {
+      name: "two kept jobs and nothing else",
+      wake: {
+        facts: {
+          kind: "left-computer-leftovers",
+          computer: "Mac mini",
+          leftovers: {
+            stops: [],
+            programs: [],
+            holders: "checked",
+            kept: [
+              {
+                id: "s1",
+                label: "the nightly backup",
+                check: "launchctl print gui/501/com.example.nightly-backup",
+                remove: "launchctl bootout gui/501/com.example.nightly-backup",
+                folder:
+                  "/Users/builder/Library/Application Support/infinitary/work/kept/479823ee-s1",
+                account: "builder",
+              },
+              {
+                id: "s3",
+                label: "the status page",
+                check: "curl -fsS http://127.0.0.1:8080/health",
+                remove: "launchctl bootout gui/501/com.example.status-page",
+                folder:
+                  "/Users/builder/Library/Application Support/infinitary/work/kept/479823ee-s3",
+                account: "builder",
+              },
+            ],
+          },
+        },
+      },
+      words:
+        'Your task no longer runs on Mac mini, and the app closed its conversation there: job "the nightly backup" keeps running; job "the status page" keeps running. The jobs the captain asked you to keep keep running on Mac mini and are listed under Kept running, so do not set them up again; your task\'s close decides them as it decides any job you keep. Keep working without restarting; this notice changes nothing else.',
+    },
+  ],
+  // INF-13042: the first mate arriving on the computer whose work service ran the task.
+  "work-handed-over": [
+    {
+      name: "reopened while idle",
+      wake: { facts: { kind: "work-handed-over", running: false } },
+      words:
+        "Your first mate moved to the computer your task already ran on and took over the work that computer ran for it. Your conversation reopened here as it was. Your working copy stays at the same path, and your evidence, your card bodies and your handed files were moved into the folders your instructions name now. Paths in your earlier messages that name your task's folders name the old ones, so use the ones your instructions name now. Keep working without restarting; this notice changes nothing else.",
+    },
+    {
+      name: "reopened after its turn was stopped for the hand-over",
+      wake: { facts: { kind: "work-handed-over", running: true } },
+      words:
+        "Your first mate moved to the computer your task already ran on and took over the work that computer ran for it. Your conversation reopened here as it was. Your working copy stays at the same path, and your evidence, your card bodies and your handed files were moved into the folders your instructions name now. Paths in your earlier messages that name your task's folders name the old ones, so use the ones your instructions name now. Your turn was under way when the work was handed over, and it stopped where nothing was lost: read your task's record, then carry on from where it stopped.",
+    },
+  ],
+  // INF-15034: every end of a task's move, naming what left the line for it and where the task runs now.
+  "computer-move-ended": [
+    {
+      name: "landed with one run that left the line",
+      wake: {
+        facts: {
+          kind: "computer-move-ended",
+          computer: "Mac mini",
+          runs: [{ processors: 4, memoryMib: 8192 }],
+          goesOn: true,
+        },
+      },
+      words:
+        "Your task moved to Mac mini and runs there now. A heavy run that waited in line when the move began kept its place: 4 processors and 8192 MiB. Run the same command again with the same processors and memory, and it rejoins Mac mini's line at its place, its wait counted from when it first joined; a run with other processors or memory joins at the back. Carry on with your task from where its record shows it stands.",
+    },
+    {
+      name: "landed with nothing in line, in the backlog",
+      wake: { facts: { kind: "computer-move-ended", computer: "Mac mini", runs: [] } },
+      words:
+        "Your task moved to Mac mini and runs there now. None of its heavy runs left the line for the move.",
+    },
+    {
+      name: "failed with two runs that left the line",
+      wake: {
+        facts: {
+          kind: "computer-move-ended",
+          computer: "MacBook Pro",
+          stayed: { to: "Mac mini", reason: "Mac mini could not open the working copy." },
+          runs: [
+            { processors: 1, memoryMib: 64 },
+            { processors: 2, memoryMib: 4096 },
+          ],
+          goesOn: true,
+        },
+      },
+      words:
+        "Your task's move to Mac mini did not finish: Mac mini could not open the working copy. It stays on MacBook Pro, with its work and conversation. 2 heavy runs that waited in line when the move began kept their places: 1 processor and 64 MiB; 2 processors and 4096 MiB. Run the same command again with the same processors and memory, and it rejoins MacBook Pro's line at its place, its wait counted from when it first joined; a run with other processors or memory joins at the back. Carry on with your task from where its record shows it stands.",
+    },
+    {
+      name: "called off while stopped",
+      wake: {
+        facts: {
+          kind: "computer-move-ended",
+          computer: "MacBook Pro",
+          stayed: { to: "Mac mini" },
+          runs: [],
+        },
+      },
+      words:
+        "Your task's move to Mac mini was called off. It stays on MacBook Pro, with its work and conversation. None of its heavy runs left the line for the move.",
     },
   ],
   "task-policies-changed": [
@@ -364,6 +521,60 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       },
       words:
         "The captain pressed Review carefully on your merge card, and the app could not start its review: INF-2696 has no commits on its branch to review yet. The first mate heard this with the reason and starts the review or tells the captain what stops it, so do not ask it again.",
+    },
+  ],
+  "plan-critique-findings": [
+    {
+      name: "findings go to the planner once, with the captain's press words (#426)",
+      wake: {
+        facts: {
+          kind: "plan-critique-findings",
+          task: { id: TASK.id, key: "INF-426", title: TASK.title },
+          cardId: "card-9c09d82d",
+          earlier: false,
+          verdict: "findings",
+          findings: [
+            {
+              id: "F1",
+              seriousness: "serious",
+              where: "part phone-sync",
+              sentence: "The plan syncs the phone before the desktop keeps the record.",
+              instead: "Keep the record on the desktop first and let the phone read it.",
+              way: "change-plan",
+              evidence: "docs/ios.md says the phone adds no feature the desktop lacks.",
+            },
+            {
+              id: "F2",
+              seriousness: "worth-raising",
+              where: "section Why",
+              sentence:
+                "The plan picks a weekly digest without asking how often the captain wants it.",
+              instead: "Ask the captain whether daily or weekly fits.",
+              way: "ask-captain",
+              evidence: "The captain's words name no frequency.",
+            },
+          ],
+          model: "Opus 5.5",
+          words: "Check the phone part",
+        },
+      },
+      words:
+        "The captain pressed Critique on your plan card card-9c09d82d, and an independent critic on Opus 5.5 read it, without your session. Their words with the press, verbatim: \"Check the phone part\". Its findings:\n- F1 (serious, you can settle it from the code and the captain's words) at part phone-sync: The plan syncs the phone before the desktop keeps the record. Instead: Keep the record on the desktop first and let the phone read it. Evidence: docs/ios.md says the phone adds no feature the desktop lacks.\n- F2 (worth-raising, only the captain's choice settles it) at section Why: The plan picks a weekly digest without asking how often the captain wants it. Instead: Ask the captain whether daily or weekly fits. Evidence: The captain's words name no frequency.\n\nWeigh each one yourself against the code and the captain's words; you hear these findings once and no second critique reads your answer. Where you agree, change the plan. Where it is a real tradeoff only the captain can settle, ask it on the card as a question with both views, yours and the critic's. Where you disagree, say why in one sentence. Then revise the same card, under the same id, and add one folded section, <details><summary>Critique findings</summary>, holding each finding in a line with what you did about it. Report once the card is revised.",
+    },
+    {
+      name: "a clear critique of an earlier version (#426)",
+      wake: {
+        facts: {
+          kind: "plan-critique-findings",
+          task: { id: TASK.id, key: "INF-426", title: TASK.title },
+          cardId: "card-9c09d82d",
+          earlier: true,
+          verdict: "clear",
+          findings: [],
+        },
+      },
+      words:
+        "The captain pressed Critique on your plan card card-9c09d82d, and an independent critic read it, without your session. It read an earlier version than the card shows now; weigh each finding against the current plan. It found the plan's direction and shape sound and raised nothing. The card already says so; leave it as it is unless you see something yourself.",
     },
   ],
   "task-override-changed": [
@@ -457,7 +668,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         "Already allowed, as the app recorded it from the captain's own words and clicks on this task:",
         "- The captain's standing override on this task, recorded by the first mate: their words pass asking first for the rest of this task: \"merge it once it is green\". Where their words reach a consent ask of your own, such as their plan's allowance, they are that consent and you do not ask again; for a check that declares what it uses, a validation effect or a write github_write would keep that these words cover, name standing as its allowance. An effect still needs exact independent clearance. Keychain or signing access, writes outside the project and browser handoffs still ask. Only their words take it back.",
         '- The captain\'s yes on INF-2695 "Fix the sign-in check", whose work this is (card-1): "Use my account, on the card "Run the sign-in check on your account"". What it covers, as its card said it: "Signing in with the captain\'s own account for the sign-in check".',
-        "Where an ask of yours falls inside an entry, it is that consent: do not ask again; for a write github_write would keep, name the entry's card as its allowance. A browser handoff and anything no entry names still ask. Only the captain's words take an entry back.",
+        "Where an ask of yours falls inside an entry, it is that consent: do not ask again; for a write github_write would keep, name the entry's card as its allowance, except a yes the action gate kept, which lets only its own call run, once. A browser handoff and anything no entry names still ask. Only the captain's words take an entry back.",
       ].join("\n"),
     },
     {
@@ -730,7 +941,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         },
       },
       words:
-        "The captain replied in the thread on your card. Do the work their words need first, then answer at once, before unrelated work: always give one short answer in the thread, one to three sentences, whether or not the card changes, with reply(card_id, text) - prose only - and, when their words change what the card should say, also revise it with emit_card under the same id (pass the answer as its reply parameter to do both in one call, saying what you changed and under which heading; every revision while you answer needs its own). Your answer names their message in answers_message, by its number below; until a line does, the card keeps showing them the version they replied under. Then report. Their reply keeps your card on their screen beside its thread, and the thread shows what you are doing as you work; never acknowledge their words or announce a plan: they read your answer. When the work will take more than a few minutes, first post one line with reply and interim true saying what you are doing; it keeps their reply waiting for your answer. On your merge card, when their words change the work, post that one interim line, then answer with the revised card once the checks on the version you pushed pass: the app keeps the card from them until then, and a question the rework raises goes on a card of its own. On your answering card of an answer task, when their words, however put, say they need nothing more from your answer and ask, correct or approve nothing, answer naming answers_message with signs_off true: it closes the card as read and the task as answered, and nothing more is owed. Putting the change in, discarding it, a stronger model, or unrelated work is not yours: close your card with close_card and report the captain's words verbatim with needs_firstmate naming this card's id, so the first mate runs it. When their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming this card's id, so the first mate records them as their standing override; carry on with what their words already allow.\nCard \"Guardrails ready\" (card-a). This is the captain's message 412 in lifecycle lc-3; a line on this card answers it only when it names it in answers_message.\nThe captain's words, verbatim:\n\u2064Also pin the saved rows.\u2064\nCurrent settings (context, not permission):\n- scope: \"Every kind\" (all), changed",
+        "The captain replied in the thread on your card. Do the work their words need first, then answer at once, before unrelated work: always give one short answer in the thread, one to three sentences, whether or not the card changes, with reply(card_id, text) - prose only - and, when their words change what the card should say, also revise it with emit_card under the same id (pass the answer as its reply parameter to do both in one call, saying what you changed and under which heading; every revision while you answer needs its own). Your answer names their message in answers_message, by its number below; until a line does, the card keeps showing them the version they replied under. Then report. Their reply keeps your card on their screen beside its thread, and the thread shows what you are doing as you work; never acknowledge their words or announce a plan: they read your answer. When the work will take more than a few minutes, first post one line with reply and interim true saying what you are doing; it keeps their reply waiting for your answer. On your merge card, when their words change the work, post that one interim line, then answer with the revised card once the checks on the version you pushed pass: the app keeps the card from them until then, and a question the rework raises goes on a card of its own. On your answering card of an answer task, when their words, however put, say they are finished with your answer and ask, correct or approve nothing, answer naming answers_message with signs_off true: it closes the card as read and the task as answered, and nothing more is owed. Thanks or an acknowledgement that they read it, alone, ends nothing: answer it in the thread with no mark, leave the card and its choices up, and relay it to no one as an ending. On your decision, when their words decide what it asks, however put, answer naming answers_message with settles: what they decided, in a few words. Its choices go and their message stays its answer; with continues, go on with the work they decided; without it, an answer task closes as answered and the first mate hears their words and your line, so put your answer in that line. The host refuses settles on a card only their click answers (a merge, settle, write or host action, browser hand-off, allows or validation_request); there its choices stay for their click, so answer in the thread without settles. When their words ask to see your card later, however put (in a couple of hours, tomorrow morning, once another task closes, when they say), answer naming answers_message with puts_off: that moment, in an action's until shape. The card leaves Waiting on you and the same card comes back then with its choices. A check_back hides no card and the card waits on them while it is up, so never promise to raise it again yourself; the host refuses puts_off on another's card or the app's own step, so there answer in the thread and leave the card up. When their words ask to continue this same work on another model, named or described, report them verbatim with needs_firstmate naming this card's id and leave the card up: a model switch keeps the task's cards and their unsent picks. Putting the change in, discarding it, a fresh try after they reject the result, or unrelated work is not yours: close your card with close_card and report the captain's words verbatim with needs_firstmate naming this card's id, so the first mate runs it. When their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming this card's id, so the first mate records them as their standing override; carry on with what their words already allow.\nCard \"Guardrails ready\" (card-a). This is the captain's message 412 in lifecycle lc-3; a line on this card answers it only when it names it in answers_message.\nThe captain's words, verbatim:\n\u2064Also pin the saved rows.\u2064\nCurrent settings (context, not permission):\n- scope: \"Every kind\" (all), changed",
     },
     {
       name: "a message with no lifecycle",
@@ -742,7 +953,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         },
       },
       words:
-        "The captain replied in the thread on your card. Do the work their words need first, then answer at once, before unrelated work: always give one short answer in the thread, one to three sentences, whether or not the card changes, with reply(card_id, text) - prose only - and, when their words change what the card should say, also revise it with emit_card under the same id (pass the answer as its reply parameter to do both in one call, saying what you changed and under which heading; every revision while you answer needs its own). Your answer names their message in answers_message, by its number below; until a line does, the card keeps showing them the version they replied under. Then report. Their reply keeps your card on their screen beside its thread, and the thread shows what you are doing as you work; never acknowledge their words or announce a plan: they read your answer. When the work will take more than a few minutes, first post one line with reply and interim true saying what you are doing; it keeps their reply waiting for your answer. On your merge card, when their words change the work, post that one interim line, then answer with the revised card once the checks on the version you pushed pass: the app keeps the card from them until then, and a question the rework raises goes on a card of its own. On your answering card of an answer task, when their words, however put, say they need nothing more from your answer and ask, correct or approve nothing, answer naming answers_message with signs_off true: it closes the card as read and the task as answered, and nothing more is owed. Putting the change in, discarding it, a stronger model, or unrelated work is not yours: close your card with close_card and report the captain's words verbatim with needs_firstmate naming this card's id, so the first mate runs it. When their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming this card's id, so the first mate records them as their standing override; carry on with what their words already allow.\nCard \"Guardrails ready\" (card-a). This is the captain's message 413; a line on this card answers it only when it names it in answers_message.\nThe captain's words, verbatim:\n\u2064Thanks.\u2064",
+        "The captain replied in the thread on your card. Do the work their words need first, then answer at once, before unrelated work: always give one short answer in the thread, one to three sentences, whether or not the card changes, with reply(card_id, text) - prose only - and, when their words change what the card should say, also revise it with emit_card under the same id (pass the answer as its reply parameter to do both in one call, saying what you changed and under which heading; every revision while you answer needs its own). Your answer names their message in answers_message, by its number below; until a line does, the card keeps showing them the version they replied under. Then report. Their reply keeps your card on their screen beside its thread, and the thread shows what you are doing as you work; never acknowledge their words or announce a plan: they read your answer. When the work will take more than a few minutes, first post one line with reply and interim true saying what you are doing; it keeps their reply waiting for your answer. On your merge card, when their words change the work, post that one interim line, then answer with the revised card once the checks on the version you pushed pass: the app keeps the card from them until then, and a question the rework raises goes on a card of its own. On your answering card of an answer task, when their words, however put, say they are finished with your answer and ask, correct or approve nothing, answer naming answers_message with signs_off true: it closes the card as read and the task as answered, and nothing more is owed. Thanks or an acknowledgement that they read it, alone, ends nothing: answer it in the thread with no mark, leave the card and its choices up, and relay it to no one as an ending. On your decision, when their words decide what it asks, however put, answer naming answers_message with settles: what they decided, in a few words. Its choices go and their message stays its answer; with continues, go on with the work they decided; without it, an answer task closes as answered and the first mate hears their words and your line, so put your answer in that line. The host refuses settles on a card only their click answers (a merge, settle, write or host action, browser hand-off, allows or validation_request); there its choices stay for their click, so answer in the thread without settles. When their words ask to see your card later, however put (in a couple of hours, tomorrow morning, once another task closes, when they say), answer naming answers_message with puts_off: that moment, in an action's until shape. The card leaves Waiting on you and the same card comes back then with its choices. A check_back hides no card and the card waits on them while it is up, so never promise to raise it again yourself; the host refuses puts_off on another's card or the app's own step, so there answer in the thread and leave the card up. When their words ask to continue this same work on another model, named or described, report them verbatim with needs_firstmate naming this card's id and leave the card up: a model switch keeps the task's cards and their unsent picks. Putting the change in, discarding it, a fresh try after they reject the result, or unrelated work is not yours: close your card with close_card and report the captain's words verbatim with needs_firstmate naming this card's id, so the first mate runs it. When their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming this card's id, so the first mate records them as their standing override; carry on with what their words already allow.\nCard \"Guardrails ready\" (card-a). This is the captain's message 413; a line on this card answers it only when it names it in answers_message.\nThe captain's words, verbatim:\n\u2064Thanks.\u2064",
     },
     {
       name: "an older row",
@@ -754,7 +965,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         },
       },
       words:
-        "The captain replied in the thread on your card. Do the work their words need first, then answer at once, before unrelated work: always give one short answer in the thread, one to three sentences, whether or not the card changes, with reply(card_id, text) - prose only - and, when their words change what the card should say, also revise it with emit_card under the same id (pass the answer as its reply parameter to do both in one call, saying what you changed and under which heading; every revision while you answer needs its own). Your answer names their message in answers_message, by its number below; until a line does, the card keeps showing them the version they replied under. Then report. Their reply keeps your card on their screen beside its thread, and the thread shows what you are doing as you work; never acknowledge their words or announce a plan: they read your answer. When the work will take more than a few minutes, first post one line with reply and interim true saying what you are doing; it keeps their reply waiting for your answer. On your merge card, when their words change the work, post that one interim line, then answer with the revised card once the checks on the version you pushed pass: the app keeps the card from them until then, and a question the rework raises goes on a card of its own. On your answering card of an answer task, when their words, however put, say they need nothing more from your answer and ask, correct or approve nothing, answer naming answers_message with signs_off true: it closes the card as read and the task as answered, and nothing more is owed. Putting the change in, discarding it, a stronger model, or unrelated work is not yours: close your card with close_card and report the captain's words verbatim with needs_firstmate naming this card's id, so the first mate runs it. When their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming this card's id, so the first mate records them as their standing override; carry on with what their words already allow.\nCard \"Guardrails ready\" (card-a).\nThe captain's words, verbatim:\n\u2064Go ahead.\u2064",
+        "The captain replied in the thread on your card. Do the work their words need first, then answer at once, before unrelated work: always give one short answer in the thread, one to three sentences, whether or not the card changes, with reply(card_id, text) - prose only - and, when their words change what the card should say, also revise it with emit_card under the same id (pass the answer as its reply parameter to do both in one call, saying what you changed and under which heading; every revision while you answer needs its own). Your answer names their message in answers_message, by its number below; until a line does, the card keeps showing them the version they replied under. Then report. Their reply keeps your card on their screen beside its thread, and the thread shows what you are doing as you work; never acknowledge their words or announce a plan: they read your answer. When the work will take more than a few minutes, first post one line with reply and interim true saying what you are doing; it keeps their reply waiting for your answer. On your merge card, when their words change the work, post that one interim line, then answer with the revised card once the checks on the version you pushed pass: the app keeps the card from them until then, and a question the rework raises goes on a card of its own. On your answering card of an answer task, when their words, however put, say they are finished with your answer and ask, correct or approve nothing, answer naming answers_message with signs_off true: it closes the card as read and the task as answered, and nothing more is owed. Thanks or an acknowledgement that they read it, alone, ends nothing: answer it in the thread with no mark, leave the card and its choices up, and relay it to no one as an ending. On your decision, when their words decide what it asks, however put, answer naming answers_message with settles: what they decided, in a few words. Its choices go and their message stays its answer; with continues, go on with the work they decided; without it, an answer task closes as answered and the first mate hears their words and your line, so put your answer in that line. The host refuses settles on a card only their click answers (a merge, settle, write or host action, browser hand-off, allows or validation_request); there its choices stay for their click, so answer in the thread without settles. When their words ask to see your card later, however put (in a couple of hours, tomorrow morning, once another task closes, when they say), answer naming answers_message with puts_off: that moment, in an action's until shape. The card leaves Waiting on you and the same card comes back then with its choices. A check_back hides no card and the card waits on them while it is up, so never promise to raise it again yourself; the host refuses puts_off on another's card or the app's own step, so there answer in the thread and leave the card up. When their words ask to continue this same work on another model, named or described, report them verbatim with needs_firstmate naming this card's id and leave the card up: a model switch keeps the task's cards and their unsent picks. Putting the change in, discarding it, a fresh try after they reject the result, or unrelated work is not yours: close your card with close_card and report the captain's words verbatim with needs_firstmate naming this card's id, so the first mate runs it. When their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming this card's id, so the first mate records them as their standing override; carry on with what their words already allow.\nCard \"Guardrails ready\" (card-a).\nThe captain's words, verbatim:\n\u2064Go ahead.\u2064",
     },
     {
       name: "while the captain holds the card's browser",
@@ -767,7 +978,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         },
       },
       words:
-        "The captain replied in the thread on your card. Do the work their words need first, then answer at once, before unrelated work: always give one short answer in the thread, one to three sentences, whether or not the card changes, with reply(card_id, text) - prose only - and, when their words change what the card should say, also revise it with emit_card under the same id (pass the answer as its reply parameter to do both in one call, saying what you changed and under which heading; every revision while you answer needs its own). Your answer names their message in answers_message, by its number below; until a line does, the card keeps showing them the version they replied under. Then report. Their reply keeps your card on their screen beside its thread, and the thread shows what you are doing as you work; never acknowledge their words or announce a plan: they read your answer. When the work will take more than a few minutes, first post one line with reply and interim true saying what you are doing; it keeps their reply waiting for your answer. On your merge card, when their words change the work, post that one interim line, then answer with the revised card once the checks on the version you pushed pass: the app keeps the card from them until then, and a question the rework raises goes on a card of its own. On your answering card of an answer task, when their words, however put, say they need nothing more from your answer and ask, correct or approve nothing, answer naming answers_message with signs_off true: it closes the card as read and the task as answered, and nothing more is owed. Putting the change in, discarding it, a stronger model, or unrelated work is not yours: close your card with close_card and report the captain's words verbatim with needs_firstmate naming this card's id, so the first mate runs it. When their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming this card's id, so the first mate records them as their standing override; carry on with what their words already allow.\nThe captain has control of your browser and wrote this from beside its page, where your card stays docked. You cannot see the page or use the browser until they return control: answer from what you know, and revise the card under the same id when the steps or values on it should change.\nCard \"Sign in to store.example.com\" (card-a). This is the captain's message 414; a line on this card answers it only when it names it in answers_message.\nThe captain's words, verbatim:\n\u2064Which email should I use?\u2064",
+        "The captain replied in the thread on your card. Do the work their words need first, then answer at once, before unrelated work: always give one short answer in the thread, one to three sentences, whether or not the card changes, with reply(card_id, text) - prose only - and, when their words change what the card should say, also revise it with emit_card under the same id (pass the answer as its reply parameter to do both in one call, saying what you changed and under which heading; every revision while you answer needs its own). Your answer names their message in answers_message, by its number below; until a line does, the card keeps showing them the version they replied under. Then report. Their reply keeps your card on their screen beside its thread, and the thread shows what you are doing as you work; never acknowledge their words or announce a plan: they read your answer. When the work will take more than a few minutes, first post one line with reply and interim true saying what you are doing; it keeps their reply waiting for your answer. On your merge card, when their words change the work, post that one interim line, then answer with the revised card once the checks on the version you pushed pass: the app keeps the card from them until then, and a question the rework raises goes on a card of its own. On your answering card of an answer task, when their words, however put, say they are finished with your answer and ask, correct or approve nothing, answer naming answers_message with signs_off true: it closes the card as read and the task as answered, and nothing more is owed. Thanks or an acknowledgement that they read it, alone, ends nothing: answer it in the thread with no mark, leave the card and its choices up, and relay it to no one as an ending. On your decision, when their words decide what it asks, however put, answer naming answers_message with settles: what they decided, in a few words. Its choices go and their message stays its answer; with continues, go on with the work they decided; without it, an answer task closes as answered and the first mate hears their words and your line, so put your answer in that line. The host refuses settles on a card only their click answers (a merge, settle, write or host action, browser hand-off, allows or validation_request); there its choices stay for their click, so answer in the thread without settles. When their words ask to see your card later, however put (in a couple of hours, tomorrow morning, once another task closes, when they say), answer naming answers_message with puts_off: that moment, in an action's until shape. The card leaves Waiting on you and the same card comes back then with its choices. A check_back hides no card and the card waits on them while it is up, so never promise to raise it again yourself; the host refuses puts_off on another's card or the app's own step, so there answer in the thread and leave the card up. When their words ask to continue this same work on another model, named or described, report them verbatim with needs_firstmate naming this card's id and leave the card up: a model switch keeps the task's cards and their unsent picks. Putting the change in, discarding it, a fresh try after they reject the result, or unrelated work is not yours: close your card with close_card and report the captain's words verbatim with needs_firstmate naming this card's id, so the first mate runs it. When their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming this card's id, so the first mate records them as their standing override; carry on with what their words already allow.\nThe captain has control of your browser and wrote this from beside its page, where your card stays docked. You cannot see the page or use the browser until they return control: answer from what you know, and revise the card under the same id when the steps or values on it should change.\nCard \"Sign in to store.example.com\" (card-a). This is the captain's message 414; a line on this card answers it only when it names it in answers_message.\nThe captain's words, verbatim:\n\u2064Which email should I use?\u2064",
     },
     {
       name: "under a card that had already ended",
@@ -780,7 +991,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         },
       },
       words:
-        "The captain replied in the thread on your card. Do the work their words need first, then answer at once, before unrelated work: always give one short answer in the thread, one to three sentences, whether or not the card changes, with reply(card_id, text) - prose only - and, when their words change what the card should say, also revise it with emit_card under the same id (pass the answer as its reply parameter to do both in one call, saying what you changed and under which heading; every revision while you answer needs its own). Your answer names their message in answers_message, by its number below; until a line does, the card keeps showing them the version they replied under. Then report. Their reply keeps your card on their screen beside its thread, and the thread shows what you are doing as you work; never acknowledge their words or announce a plan: they read your answer. When the work will take more than a few minutes, first post one line with reply and interim true saying what you are doing; it keeps their reply waiting for your answer. On your merge card, when their words change the work, post that one interim line, then answer with the revised card once the checks on the version you pushed pass: the app keeps the card from them until then, and a question the rework raises goes on a card of its own. On your answering card of an answer task, when their words, however put, say they need nothing more from your answer and ask, correct or approve nothing, answer naming answers_message with signs_off true: it closes the card as read and the task as answered, and nothing more is owed. Putting the change in, discarding it, a stronger model, or unrelated work is not yours: close your card with close_card and report the captain's words verbatim with needs_firstmate naming this card's id, so the first mate runs it. When their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming this card's id, so the first mate records them as their standing override; carry on with what their words already allow.\nThis card had already ended when the captain wrote, so it takes no revision, and emit_card under its id would show it to them again. Answer in its thread with reply on this card_id naming answers_message 415: the line answers them, dated after the card ended. Anything new they must decide goes on a new card of its own.\nCard \"Sign in to store.example.com\" (card-a). This is the captain's message 415; a line on this card answers it only when it names it in answers_message.\nThe captain's words, verbatim:\n\u2064Why is the spinner still turning?\u2064",
+        "The captain replied in the thread on your card. Do the work their words need first, then answer at once, before unrelated work: always give one short answer in the thread, one to three sentences, whether or not the card changes, with reply(card_id, text) - prose only - and, when their words change what the card should say, also revise it with emit_card under the same id (pass the answer as its reply parameter to do both in one call, saying what you changed and under which heading; every revision while you answer needs its own). Your answer names their message in answers_message, by its number below; until a line does, the card keeps showing them the version they replied under. Then report. Their reply keeps your card on their screen beside its thread, and the thread shows what you are doing as you work; never acknowledge their words or announce a plan: they read your answer. When the work will take more than a few minutes, first post one line with reply and interim true saying what you are doing; it keeps their reply waiting for your answer. On your merge card, when their words change the work, post that one interim line, then answer with the revised card once the checks on the version you pushed pass: the app keeps the card from them until then, and a question the rework raises goes on a card of its own. On your answering card of an answer task, when their words, however put, say they are finished with your answer and ask, correct or approve nothing, answer naming answers_message with signs_off true: it closes the card as read and the task as answered, and nothing more is owed. Thanks or an acknowledgement that they read it, alone, ends nothing: answer it in the thread with no mark, leave the card and its choices up, and relay it to no one as an ending. On your decision, when their words decide what it asks, however put, answer naming answers_message with settles: what they decided, in a few words. Its choices go and their message stays its answer; with continues, go on with the work they decided; without it, an answer task closes as answered and the first mate hears their words and your line, so put your answer in that line. The host refuses settles on a card only their click answers (a merge, settle, write or host action, browser hand-off, allows or validation_request); there its choices stay for their click, so answer in the thread without settles. When their words ask to see your card later, however put (in a couple of hours, tomorrow morning, once another task closes, when they say), answer naming answers_message with puts_off: that moment, in an action's until shape. The card leaves Waiting on you and the same card comes back then with its choices. A check_back hides no card and the card waits on them while it is up, so never promise to raise it again yourself; the host refuses puts_off on another's card or the app's own step, so there answer in the thread and leave the card up. When their words ask to continue this same work on another model, named or described, report them verbatim with needs_firstmate naming this card's id and leave the card up: a model switch keeps the task's cards and their unsent picks. Putting the change in, discarding it, a fresh try after they reject the result, or unrelated work is not yours: close your card with close_card and report the captain's words verbatim with needs_firstmate naming this card's id, so the first mate runs it. When their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming this card's id, so the first mate records them as their standing override; carry on with what their words already allow.\nThis card had already ended when the captain wrote, so it takes no revision, and emit_card under its id would show it to them again. Answer in its thread with reply on this card_id naming answers_message 415: the line answers them, dated after the card ended. Anything new they must decide goes on a new card of its own.\nCard \"Sign in to store.example.com\" (card-a). This is the captain's message 415; a line on this card answers it only when it names it in answers_message.\nThe captain's words, verbatim:\n\u2064Why is the spinner still turning?\u2064",
     },
   ],
   "crewmate-tab-line": [
@@ -788,7 +999,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       name: "its one wording",
       wake: { facts: { kind: "crewmate-tab-line", words: "Skip the iOS part." } },
       words:
-        "The captain typed this to you in your task's Crewmate tab, where they read your session as you work.\nTreat it as their direct guidance: do what their words need, and answer through your work and your next report, never with an acknowledgement or a card about having read it.\nPutting the change in, discarding it, a stronger model, or unrelated work is not yours: report the captain's words verbatim with needs_firstmate, so the first mate runs it.\nWhen their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming the Crewmate tab, so the first mate records them as their standing override; carry on with what their words already allow.\nThe captain's words, verbatim:\n\u2064Skip the iOS part.\u2064",
+        "The captain typed this to you in your task's Crewmate tab, where they read your session as you work.\nTreat it as their direct guidance: do what their words need, and answer through your work and your next report, never with an acknowledgement or a card about having read it.\nPutting the change in, discarding it, continuing on another model, a fresh try after they reject the result, or unrelated work is not yours: report the captain's words verbatim with needs_firstmate, so the first mate runs it.\nWhen their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming the Crewmate tab, so the first mate records them as their standing override; carry on with what their words already allow.\nThe captain's words, verbatim:\n\u2064Skip the iOS part.\u2064",
     },
   ],
   "timed-wait-over": [
@@ -803,6 +1014,85 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       },
       words:
         'The time this task was waiting for has come (the journeys run). Your background job is still running after 21m: "pnpm e2e critical-path". Read its output so far: if it is stuck or waiting on something that will not come, stop it and say so; if it is still making progress, report again with check_back for your next look. Carry on from where you stopped.',
+    },
+    // INF-11899 part H: a job its shell runs names the command that stops it.
+    {
+      name: "with a job its shell runs",
+      wake: {
+        facts: {
+          kind: "timed-wait-over",
+          job: { command: "pnpm test:repeats", runMs: 3_600_000, jobId: "30d411a0" },
+        },
+      },
+      words:
+        'The time this task was waiting for has come. Your background job 30d411a0 is still running after 1h: "pnpm test:repeats". Read its output so far: if it is stuck or waiting on something that will not come, stop it with `infinitary-load-axi cancel 30d411a0` and say so; if it is still making progress, report again with check_back for your next look. Carry on from where you stopped.',
+    },
+    {
+      // The host's key for a Claude client's unnamed work is no id the crewmate saw.
+      name: "with a Claude client's unnamed background work",
+      wake: {
+        facts: {
+          kind: "timed-wait-over",
+          job: {
+            command: "background work in the Claude client",
+            runMs: 1_260_000,
+            jobId: "client-4740c721",
+          },
+        },
+      },
+      words:
+        'The time this task was waiting for has come. Your background job is still running after 21m: "background work in the Claude client". Read its output so far: if it is stuck or waiting on something that will not come, stop it and say so; if it is still making progress, report again with check_back for your next look. Carry on from where you stopped.',
+    },
+    {
+      name: "with a Claude client's background task",
+      wake: {
+        facts: {
+          kind: "timed-wait-over",
+          job: { command: "Run the long suite", runMs: 1_260_000, jobId: "bybac1mss" },
+        },
+      },
+      words:
+        'The time this task was waiting for has come. Your background job is still running after 21m: "Run the long suite". Read its output so far: if it is stuck or waiting on something that will not come, stop it and say so; if it is still making progress, report again with check_back for your next look. Carry on from where you stopped.',
+    },
+    // #516 (INF-11765): the job runs the waiting wrapper while its heavy run has not left its line.
+    {
+      name: "with a job whose heavy run waits behind others in its line",
+      wake: {
+        facts: {
+          kind: "timed-wait-over",
+          reason: "the dependency install",
+          job: {
+            command: "infinitary-load-axi run --processors 4 --memory-mib 12288 -- pnpm install",
+            runMs: 420_000,
+            jobId: "5d1e9c07",
+            waiting: { waitedMs: 360_000, computer: "Mac mini", ahead: 2, reason: "line" },
+          },
+        },
+      },
+      words:
+        'The time this task was waiting for has come (the dependency install). Your background job 5d1e9c07 has not started yet: its heavy run "infinitary-load-axi run --processors 4 --memory-mib 12288 -- pnpm install" has waited 6m in Mac mini\'s heavy-run line, with 2 runs ahead, and starts once the runs ahead of it have started. If you no longer need it, stop it with `infinitary-load-axi cancel 5d1e9c07` and say so; otherwise report again with check_back for your next look. Carry on from where you stopped.',
+    },
+    {
+      name: "with a job whose heavy run waits for disk space",
+      wake: {
+        facts: {
+          kind: "timed-wait-over",
+          job: {
+            command: "infinitary-load-axi run --processors 2 --memory-mib 4096 -- pnpm build",
+            runMs: 3_600_000,
+            jobId: "30d411a0",
+            waiting: {
+              waitedMs: 3_540_000,
+              computer: "this computer",
+              ahead: 1,
+              reason: "capacity",
+              disk: true,
+            },
+          },
+        },
+      },
+      words:
+        'The time this task was waiting for has come. Your background job 30d411a0 has not started yet: its heavy run "infinitary-load-axi run --processors 2 --memory-mib 4096 -- pnpm build" has waited 59m in this computer\'s heavy-run line, with 1 run ahead, and starts once the disk holding its work has free space again. If you no longer need it, stop it with `infinitary-load-axi cancel 30d411a0` and say so; otherwise report again with check_back for your next look. Carry on from where you stopped.',
     },
     {
       name: "bare",
@@ -823,6 +1113,135 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       },
       words:
         'Your turn ended while your background job is still running after 7m: "pnpm vitest run". Nothing tells you if it stalls until it ends or runs for 2h. Report again with check_back: how many minutes until you look at it again, and what you wait for. The app wakes you then with the job\'s facts. If you are not waiting on it, say so in that report.',
+    },
+    // #516 (INF-11765): a job whose heavy run has not left its line has not started.
+    {
+      name: "with a job whose heavy run waits under memory pressure",
+      wake: {
+        facts: {
+          kind: "check-back-ask",
+          command: "infinitary-load-axi run --processors 4 --memory-mib 12288 -- pnpm install",
+          runMs: 420_000,
+          boundMs: 7_200_000,
+          waiting: { waitedMs: 360_000, computer: "Mac mini", ahead: 0, reason: "pressure" },
+        },
+      },
+      words:
+        "Your turn ended while your background job has not started yet: its heavy run \"infinitary-load-axi run --processors 4 --memory-mib 12288 -- pnpm install\" has waited 6m in Mac mini's heavy-run line, with no runs ahead, and starts once the computer's memory pressure eases. Nothing tells you when it starts. Report again with check_back: how many minutes until you look at it again, and what you wait for. The app wakes you then with the job's facts. If you are not waiting on it, say so in that report.",
+    },
+    {
+      name: "with a job whose heavy run waits for its computer's readings",
+      wake: {
+        facts: {
+          kind: "check-back-ask",
+          command: "infinitary-load-axi run --processors 2 --memory-mib 2048 -- pnpm test",
+          runMs: 60_000,
+          boundMs: 7_200_000,
+          waiting: { waitedMs: 60_000, computer: "Studio", ahead: 0, reason: "unavailable" },
+        },
+      },
+      words:
+        "Your turn ended while your background job has not started yet: its heavy run \"infinitary-load-axi run --processors 2 --memory-mib 2048 -- pnpm test\" has waited 1m in Studio's heavy-run line, with no runs ahead, and starts once the computer's readings come back. Nothing tells you when it starts. Report again with check_back: how many minutes until you look at it again, and what you wait for. The app wakes you then with the job's facts. If you are not waiting on it, say so in that report.",
+    },
+  ],
+  // INF-11418: a lab run's demand and run time from a line journal, with a quiet stretch added.
+  "heavy-run-quiet": [
+    {
+      name: "a run that has a saved admission time, with many waiting",
+      wake: {
+        facts: {
+          kind: "heavy-run-quiet",
+          label: "Mac mini",
+          hold: "32bfca7f-d888-459c-89b7-fe6e0e183810",
+          demand: { cpu: 1, memoryBytes: 2_576_980_378 },
+          quietMs: 600_000,
+          runningMs: 5_700_000,
+          waiting: 36,
+        },
+      },
+      words:
+        "Your heavy run 32bfca7f-d888-459c-89b7-fe6e0e183810 on Mac mini has used almost no processor for 10m while 36 other runs wait in its line. It holds 1 processor and 2.40 GB declared and has run 1h 35m. If its program is stuck or waiting on something that will not come, end it with `infinitary-load-axi cancel 32bfca7f-d888-459c-89b7-fe6e0e183810` and say so in your next report; if it is still making progress, leave it running. The app stopped nothing.",
+    },
+    {
+      name: "a run with no saved admission time and one run waiting",
+      wake: {
+        facts: {
+          kind: "heavy-run-quiet",
+          label: "This computer",
+          hold: "32bfca7f-d888-459c-89b7-fe6e0e183810",
+          demand: { cpu: 4, memoryBytes: 8 * 1024 ** 3 },
+          quietMs: 660_000,
+          waiting: 1,
+        },
+      },
+      words:
+        "Your heavy run 32bfca7f-d888-459c-89b7-fe6e0e183810 on This computer has used almost no processor for 11m while 1 other run waits in its line. It holds 4 processors and 8.00 GB declared. If its program is stuck or waiting on something that will not come, end it with `infinitary-load-axi cancel 32bfca7f-d888-459c-89b7-fe6e0e183810` and say so in your next report; if it is still making progress, leave it running. The app stopped nothing.",
+    },
+  ],
+  // #480 (INF-11789's plan, part 2): the lab VM's 2,960,756 kB of memory gives a
+  // 1,421,201,408-byte ceiling (less the 1.5 GiB reserve); a 400 MiB holder was stopped.
+  "crew-memory": [
+    {
+      name: "the system slows a task's programs at the ceiling",
+      wake: {
+        facts: {
+          kind: "crew-memory",
+          label: "Lab VM",
+          event: "held",
+          program: "exec python3 /home/admin/lab/hog.py 32",
+          memoryBytes: 1_279_081_267,
+          ceilingBytes: 1_421_201_408,
+        },
+      },
+      words:
+        "The system is slowing your task's programs on Lab VM: together they use 1.19 GB, at the 1.32 GB memory ceiling that every task's programs share there. The largest is `exec python3 /home/admin/lab/hog.py 32`. While they stay there the system slows them rather than stopping one, so they may seem stuck. If a program is running away, end it; if the work needs this much memory, run less at once or wait for other programs to end. The app stopped nothing.",
+    },
+    {
+      name: "the system stops a program it can name",
+      wake: {
+        facts: {
+          kind: "crew-memory",
+          label: "Lab VM",
+          event: "stopped",
+          program: "exec python3 /home/admin/lab/hold.py 400",
+          memoryBytes: 421_527_552,
+          ceilingBytes: 1_421_201_408,
+        },
+      },
+      words:
+        "The system stopped your program `exec python3 /home/admin/lab/hold.py 400` on Lab VM when memory ran out: it last used 0.39 GB, under the 1.32 GB memory ceiling that every task's programs share there. Your other programs and the app keep running, and whatever started it sees it killed by a signal (status 137 in a shell). Decide whether to run it again with less running beside it or with a smaller job, and say what you did in your next report. The app stopped nothing itself.",
+    },
+    {
+      name: "the system stops a program it cannot name",
+      wake: {
+        facts: {
+          kind: "crew-memory",
+          label: "This computer",
+          event: "stopped",
+          memoryBytes: 421_527_552,
+          ceilingBytes: 1_421_201_408,
+        },
+      },
+      words:
+        "The system stopped one of your programs on This computer when memory ran out: it last used 0.39 GB, under the 1.32 GB memory ceiling that every task's programs share there. Your other programs and the app keep running, and whatever started it sees it killed by a signal (status 137 in a shell). Decide whether to run it again with less running beside it or with a smaller job, and say what you did in your next report. The app stopped nothing itself.",
+    },
+    // #480 (INF-11789's plan, part 3): the reproduction PC's 12,287 MiB give a
+    // 10,307,082,649-byte ceiling; Windows refused the hog at 10.2 GB.
+    {
+      name: "Windows refuses a program more memory at the ceiling",
+      wake: {
+        facts: {
+          kind: "crew-memory",
+          label: "Windows PC",
+          event: "held",
+          refused: true,
+          program: "powershell.exe -NoProfile -File hog.ps1",
+          memoryBytes: 10_281_000_000,
+          ceilingBytes: 10_307_082_649,
+        },
+      },
+      words:
+        "Your program `powershell.exe -NoProfile -File hog.ps1` asked for more memory on Windows PC than the system allows your task's programs: together they use 9.57 GB, at the 9.60 GB memory ceiling that every task's programs share there. The system refused the request instead of letting it starve the app, so a program may now fail or end with an out-of-memory error. Your other programs and the app keep running. If a program is running away, end it; if the work needs this much memory, run less at once or wait for other programs to end, and say what you did in your next report. The app stopped nothing.",
     },
   ],
   "turn-resumed": [
@@ -962,7 +1381,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         },
       },
       words:
-        "[image attachments could not be kept - ask to resend]\n\nThe captain typed this to you in your task's Crewmate tab, where they read your session as you work.\nTreat it as their direct guidance: do what their words need, and answer through your work and your next report, never with an acknowledgement or a card about having read it.\nPutting the change in, discarding it, a stronger model, or unrelated work is not yours: report the captain's words verbatim with needs_firstmate, so the first mate runs it.\nWhen their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming the Crewmate tab, so the first mate records them as their standing override; carry on with what their words already allow.\nThe captain's words, verbatim:\n\u2064Match this screenshot.\u2064",
+        "[image attachments could not be kept - ask to resend]\n\nThe captain typed this to you in your task's Crewmate tab, where they read your session as you work.\nTreat it as their direct guidance: do what their words need, and answer through your work and your next report, never with an acknowledgement or a card about having read it.\nPutting the change in, discarding it, continuing on another model, a fresh try after they reject the result, or unrelated work is not yours: report the captain's words verbatim with needs_firstmate, so the first mate runs it.\nWhen their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming the Crewmate tab, so the first mate records them as their standing override; carry on with what their words already allow.\nThe captain's words, verbatim:\n\u2064Match this screenshot.\u2064",
     },
   ],
   "attachments-kept": [
@@ -990,13 +1409,20 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         },
       },
       words:
-        "The captain typed this to you in your task's Crewmate tab, where they read your session as you work.\nTreat it as their direct guidance: do what their words need, and answer through your work and your next report, never with an acknowledgement or a card about having read it.\nPutting the change in, discarding it, a stronger model, or unrelated work is not yours: report the captain's words verbatim with needs_firstmate, so the first mate runs it.\nWhen their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming the Crewmate tab, so the first mate records them as their standing override; carry on with what their words already allow.\nThe captain's words, verbatim:\n\u2064Match this screenshot.\u2064\n\n[attached: 2 pictures: settings.png, after.png]",
+        "The captain typed this to you in your task's Crewmate tab, where they read your session as you work.\nTreat it as their direct guidance: do what their words need, and answer through your work and your next report, never with an acknowledgement or a card about having read it.\nPutting the change in, discarding it, continuing on another model, a fresh try after they reject the result, or unrelated work is not yours: report the captain's words verbatim with needs_firstmate, so the first mate runs it.\nWhen their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming the Crewmate tab, so the first mate records them as their standing override; carry on with what their words already allow.\nThe captain's words, verbatim:\n\u2064Match this screenshot.\u2064\n\n[attached: 2 pictures: settings.png, after.png]",
     },
   ],
   "kept-merge-guidance": [
     {
       name: "over prose",
-      wake: { facts: { kind: "kept-merge-guidance", guidance: "Rename the test too.", mark: 3 } },
+      wake: {
+        facts: {
+          kind: "kept-merge-guidance",
+          issuer: "captain",
+          guidance: "Rename the test too.",
+          mark: 3,
+        },
+      },
       words:
         "Rename the test too.\n\n[kept merge] The captain's merge approval on this task stands, so these words of theirs hold its merge until you declare their impact: check_change captainGuidance with mark 3 - none if they leave the approved work as it was, changed-work if they change it (then put up a new merge card when the work is ready).",
     },
@@ -1005,6 +1431,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       wake: {
         facts: {
           kind: "kept-merge-guidance",
+          issuer: "captain",
           guidance: {
             kind: "thread-reply",
             card: { id: "card-a", title: "Split the wakes file" },
@@ -1014,7 +1441,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         },
       },
       words:
-        "The captain replied in the thread on your card. Do the work their words need first, then answer at once, before unrelated work: always give one short answer in the thread, one to three sentences, whether or not the card changes, with reply(card_id, text) - prose only - and, when their words change what the card should say, also revise it with emit_card under the same id (pass the answer as its reply parameter to do both in one call, saying what you changed and under which heading; every revision while you answer needs its own). Your answer names their message in answers_message, by its number below; until a line does, the card keeps showing them the version they replied under. Then report. Their reply keeps your card on their screen beside its thread, and the thread shows what you are doing as you work; never acknowledge their words or announce a plan: they read your answer. When the work will take more than a few minutes, first post one line with reply and interim true saying what you are doing; it keeps their reply waiting for your answer. On your merge card, when their words change the work, post that one interim line, then answer with the revised card once the checks on the version you pushed pass: the app keeps the card from them until then, and a question the rework raises goes on a card of its own. On your answering card of an answer task, when their words, however put, say they need nothing more from your answer and ask, correct or approve nothing, answer naming answers_message with signs_off true: it closes the card as read and the task as answered, and nothing more is owed. Putting the change in, discarding it, a stronger model, or unrelated work is not yours: close your card with close_card and report the captain's words verbatim with needs_firstmate naming this card's id, so the first mate runs it. When their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming this card's id, so the first mate records them as their standing override; carry on with what their words already allow.\nCard \"Split the wakes file\" (card-a).\nThe captain's words, verbatim:\n\u2064Rename the test too.\u2064\n\n[kept merge] The captain's merge approval on this task stands, so these words of theirs hold its merge until you declare their impact: check_change captainGuidance with mark 4 - none if they leave the approved work as it was, changed-work if they change it (then put up a new merge card when the work is ready).",
+        "The captain replied in the thread on your card. Do the work their words need first, then answer at once, before unrelated work: always give one short answer in the thread, one to three sentences, whether or not the card changes, with reply(card_id, text) - prose only - and, when their words change what the card should say, also revise it with emit_card under the same id (pass the answer as its reply parameter to do both in one call, saying what you changed and under which heading; every revision while you answer needs its own). Your answer names their message in answers_message, by its number below; until a line does, the card keeps showing them the version they replied under. Then report. Their reply keeps your card on their screen beside its thread, and the thread shows what you are doing as you work; never acknowledge their words or announce a plan: they read your answer. When the work will take more than a few minutes, first post one line with reply and interim true saying what you are doing; it keeps their reply waiting for your answer. On your merge card, when their words change the work, post that one interim line, then answer with the revised card once the checks on the version you pushed pass: the app keeps the card from them until then, and a question the rework raises goes on a card of its own. On your answering card of an answer task, when their words, however put, say they are finished with your answer and ask, correct or approve nothing, answer naming answers_message with signs_off true: it closes the card as read and the task as answered, and nothing more is owed. Thanks or an acknowledgement that they read it, alone, ends nothing: answer it in the thread with no mark, leave the card and its choices up, and relay it to no one as an ending. On your decision, when their words decide what it asks, however put, answer naming answers_message with settles: what they decided, in a few words. Its choices go and their message stays its answer; with continues, go on with the work they decided; without it, an answer task closes as answered and the first mate hears their words and your line, so put your answer in that line. The host refuses settles on a card only their click answers (a merge, settle, write or host action, browser hand-off, allows or validation_request); there its choices stay for their click, so answer in the thread without settles. When their words ask to see your card later, however put (in a couple of hours, tomorrow morning, once another task closes, when they say), answer naming answers_message with puts_off: that moment, in an action's until shape. The card leaves Waiting on you and the same card comes back then with its choices. A check_back hides no card and the card waits on them while it is up, so never promise to raise it again yourself; the host refuses puts_off on another's card or the app's own step, so there answer in the thread and leave the card up. When their words ask to continue this same work on another model, named or described, report them verbatim with needs_firstmate naming this card's id and leave the card up: a model switch keeps the task's cards and their unsent picks. Putting the change in, discarding it, a fresh try after they reject the result, or unrelated work is not yours: close your card with close_card and report the captain's words verbatim with needs_firstmate naming this card's id, so the first mate runs it. When their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming this card's id, so the first mate records them as their standing override; carry on with what their words already allow.\nCard \"Split the wakes file\" (card-a).\nThe captain's words, verbatim:\n\u2064Rename the test too.\u2064\n\n[kept merge] The captain's merge approval on this task stands, so these words of theirs hold its merge until you declare their impact: check_change captainGuidance with mark 4 - none if they leave the approved work as it was, changed-work if they change it (then put up a new merge card when the work is ready).",
     },
   ],
   "kept-merge-stopped": [
@@ -1023,6 +1450,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       wake: {
         facts: {
           kind: "kept-merge-stopped",
+          issuer: "captain",
           wait: "conflict",
           head: "0123456789abcdef0123456789abcdef01234567",
           place: "GitHub",
@@ -1030,13 +1458,14 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         },
       },
       words:
-        "[fm-op] The captain's kept merge of your approved change stopped: GitHub cannot merge 0123456789abcdef0123456789abcdef01234567: it conflicts with, or is behind, the branch work goes into. Bring the branch up to date with that branch, rerun your validation, push, and read the current check facts. When you push a new version, declare it with check_change conflictRepair from 0123456789abcdef0123456789abcdef01234567: impact none keeps the captain's approval and the app merges once its checks pass, with no new merge card; changed-work ends the approval and you put up a new merge card. The host's words: This branch has conflicts that must be resolved.",
+        "[fm-op] The captain's kept merge of your approved change stopped: GitHub cannot merge 0123456789abcdef0123456789abcdef01234567: it conflicts with, or is behind, the branch work goes into. Bring the branch up to date with that branch, run what your project's rules ask of a change rebuilt or brought up to date like this, which can be nothing before the push, or your validation again if no rule covers it, push, and read the current check facts. When you push a new version, declare it with check_change conflictRepair from 0123456789abcdef0123456789abcdef01234567: impact none keeps the captain's approval and the app merges once its checks pass, with no new merge card; changed-work ends the approval and you put up a new merge card. The host's words: This branch has conflicts that must be resolved.",
     },
     {
       name: "a queue's removal of the approved version",
       wake: {
         facts: {
           kind: "kept-merge-stopped",
+          issuer: "captain",
           wait: "host-removed",
           head: "0123456789abcdef0123456789abcdef01234567",
           place: "GitHub",
@@ -1072,6 +1501,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
           restart: {
             from: "s-77",
             changed: "repair",
+            issuer: "captain",
             level: "normal",
             head: "0123456789abcdef0123456789abcdef01234567",
             at: 1700000000000,
@@ -1082,14 +1512,14 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         },
       },
       words:
-        "Your conversation has restarted: the captain approved your change, and while it waited to merge your earlier conversation ended. Something now needs the approved change repaired, so you continue in a new conversation that repairs it. Your earlier conversation is not in this one.\n\nYou are continuing your task, not starting it. What you committed and changed is in your working copy, and your reports, your last card and your brief are on your task's record: read it with tasks (key INF-2696) before you act, and do not redo work it shows done. If you need more, the transcript of your earlier conversation is saved at crewmates/479823ee/s-77.jsonl; read only the parts you need.\n\nThe captain's merge approval covers version 0123456789abcdef0123456789abcdef01234567, and the change's story is saved on your task's record as it was approved: keep its title and What changed unless the repair changes the work.\n\nRepair only what the message below asks: bring the branch up to date, fix what failed, or answer what the host reports. Never redo the approved work. When you push a new version, declare it with check_change conflictRepair from the approved version (or the last accepted repair): impact none keeps the captain's approval, and the app merges once checks pass, with no new merge card; changed-work ends the approval and you put up a new merge card for the captain; unknown holds the merge until an independent crewmate assesses it. Compare behavior, never only the files or the line count.\n\nOnce the version waits to merge again, this conversation ends; the captain's words bring back the conversation that built the change.\n\nYour task's brief, as you first received it:\n\nBring wakes.ts under 2,000 lines.\n\nThe message that brought you back follows.",
+        "Your conversation has restarted: the captain approved your change, and while it waited to merge your earlier conversation ended. Something now needs the approved change repaired, so you continue in a new conversation that repairs it. Your earlier conversation is not in this one.\n\nYou are continuing your task, not starting it. What you committed and changed is in your working copy, and your reports, your last card and your brief are on your task's record: read it with tasks (key INF-2696) before you act, and do not redo work it shows done. If you need more, the transcript of your earlier conversation is saved at crewmates/479823ee/s-77.jsonl; read only the parts you need.\n\nThe captain's merge approval covers version 0123456789abcdef0123456789abcdef01234567, and the change's story is saved on your task's record as it was approved: keep its title and What changed unless the repair changes the work.\n\nRepair only what the message below asks: bring the branch up to date, fix what failed, or answer what the host reports. Never redo the approved work. When you push a new version, declare it with check_change conflictRepair from the approved version (or the last accepted repair): impact none keeps the captain's approval, and the app merges once checks pass, with no new merge card; changed-work ends the approval and you put up a new merge card under the task's current policy; unknown holds the merge until an independent crewmate assesses it. Compare behavior, never only the files or the line count.\n\nOnce the version waits to merge again, this conversation ends; the captain's words bring back the conversation that built the change.\n\nYour task's brief, as you first received it:\n\nBring wakes.ts under 2,000 lines.\n\nThe message that brought you back follows.",
     },
     {
       name: "renewed instructions, with its brief and transcript",
       wake: {
         facts: {
           kind: "conversation-restart",
-          restart: { from: "s-77", changed: ["prompt"] },
+          restart: { from: "s-77", changed: ["prompt"], parts: { update: true, words: true } },
           taskKey: "INF-2696",
           brief: "Bring wakes.ts under 2,000 lines.",
           earlier: "crewmates/479823ee/s-77.jsonl",
@@ -1123,6 +1553,42 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         "Your conversation has restarted: your task moved to Builder, where your working copy, your evidence, your card bodies and your handed files were moved with it, in the folders your instructions name now. Paths in your earlier messages and your brief name the folders on the computer it left, so use the ones your instructions name now. Your earlier conversation is not in this one.\n\nYou are continuing your task, not starting it. What you committed and changed is in your working copy, and your reports, your last card and your brief are on your task's record: read it with tasks (key INF-2696) before you act, and do not redo work it shows done.\n\nThe message that brought you back follows.",
     },
     {
+      // The crossing map's told words for a move off a computer that runs work (moveCrossing.ts).
+      name: "a task moved off a computer that runs work",
+      wake: {
+        facts: {
+          kind: "conversation-restart",
+          restart: {
+            from: "s-77",
+            changed: "computer",
+            to: "this computer",
+            left: { on: "Mac mini" },
+          },
+          taskKey: "INF-2696",
+        },
+      },
+      words:
+        "Your conversation has restarted: your task moved to this computer, where your working copy, your evidence, your card bodies and your handed files were moved with it, in the folders your instructions name now. Paths in your earlier messages and your brief name the folders on the computer it left, so use the ones your instructions name now. What stays on Mac mini: the jobs the captain asked you to keep, which keep running there, listed under Kept running; any Allow for this task the captain gave a program there, which covers runs there only, so a run where you are now asks again; the stopped page and the sites your task browser was signed in to there, which the browser where you are now does not have. What ended on Mac mini when your task left it: files git ignores that the move was not asked to keep, which went with the old working copy; the files in your temporary folder and anything else you wrote in your task's folder outside the folders that moved, removed with the task's folder there; the stops you registered there, which ran when the task's conversation there closed. Your earlier conversation is not in this one.\n\nYou are continuing your task, not starting it. What you committed and changed is in your working copy, and your reports, your last card and your brief are on your task's record: read it with tasks (key INF-2696) before you act, and do not redo work it shows done.\n\nThe message that brought you back follows.",
+    },
+    {
+      // The crossing map's told words for a move off the first mate's computer, named for the crewmate now elsewhere.
+      name: "a task moved off the first mate's computer",
+      wake: {
+        facts: {
+          kind: "conversation-restart",
+          restart: {
+            from: "s-77",
+            changed: "computer",
+            to: "Builder",
+            left: { on: "the computer where your first mate lives", home: true },
+          },
+          taskKey: "INF-2696",
+        },
+      },
+      words:
+        "Your conversation has restarted: your task moved to Builder, where your working copy, your evidence, your card bodies and your handed files were moved with it, in the folders your instructions name now. Paths in your earlier messages and your brief name the folders on the computer it left, so use the ones your instructions name now. What stays on the computer where your first mate lives: the files in your temporary folder and anything else you wrote in your task's folder outside the folders that moved, which the first mate can hand you if you need one; the stops you registered there, which run at your task's close; the jobs the captain asked you to keep, which keep running there; any Allow for this task the captain gave a program there, which covers runs there only, so a run where you are now asks again; the stopped page and the sites your task browser was signed in to there, which the browser where you are now does not have. What ended on the computer where your first mate lives when your task left it: files git ignores that the move was not asked to keep, which went with the old working copy. Your earlier conversation is not in this one.\n\nYou are continuing your task, not starting it. What you committed and changed is in your working copy, and your reports, your last card and your brief are on your task's record: read it with tasks (key INF-2696) before you act, and do not redo work it shows done.\n\nThe message that brought you back follows.",
+    },
+    {
       name: "a task moved off a computer out of reach",
       wake: {
         facts: {
@@ -1137,7 +1603,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         },
       },
       words:
-        "Your conversation has restarted: your task moved to this computer while Mac mini, where it ran, was out of reach, so nothing came from Mac mini. Your working copy starts at commit 9f2c1e4, the newest of your commits that the computer the first mate lives on held, and your task folders hold only what that computer had of them. What only Mac mini held stays there: commits after that one, edits you had not committed, files git did not track, and the evidence and card bodies you wrote there. Check your working copy against your record before you act, and redo what it lacks. When Mac mini is back, the app keeps that copy and tells you where it is. Paths in your earlier messages and your brief name the folders on Mac mini, so use the ones your instructions name now. Your earlier conversation is not in this one.\n\nYou are continuing your task, not starting it. What you committed and changed is in your working copy, and your reports, your last card and your brief are on your task's record: read it with tasks (key INF-2696) before you act, and do not redo work it shows done.\n\nThe message that brought you back follows.",
+        "Your conversation has restarted: your task moved to this computer while Mac mini, where it ran, was out of reach, so nothing came from Mac mini. Your working copy starts at commit 9f2c1e4, the newest of your commits that the computer the first mate lives on held, and your task folders hold only what that computer had of them. What stays on Mac mini: commits after the one you continue from, edits you had not committed and files git did not track, in the working copy kept there; files git ignores, in the working copy kept there; the evidence, card bodies and handed files you wrote there that the first mate's computer did not hold; the files in your temporary folder there; the jobs the captain asked you to keep, which keep running there; any Allow for this task the captain gave a program there, which covers runs there only, so a run where you are now asks again; the stopped page and the sites your task browser was signed in to there, which the browser where you are now does not have. What ends on Mac mini once it is back: a turn of yours still running there, which ends once that computer is back; commands you started there that were still running, which end once that computer is back; the stops you registered there, which run once that computer is back; your task browser's page there, which closes once that computer is back. Check your working copy against your record before you act, and redo what it lacks. When Mac mini is back, the app keeps that copy and tells you where it is. Paths in your earlier messages and your brief name the folders on Mac mini, so use the ones your instructions name now. Your earlier conversation is not in this one.\n\nYou are continuing your task, not starting it. What you committed and changed is in your working copy, and your reports, your last card and your brief are on your task's record: read it with tasks (key INF-2696) before you act, and do not redo work it shows done.\n\nThe message that brought you back follows.",
     },
   ],
   "batch-repair-refused": [
@@ -1223,6 +1689,73 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         "Held batch member INF-42 at 3333333333333333333333333333333333333333 could not be carried in the held batch: its pushed branch is no longer at the approved version. Nothing was pushed and the batch stays held at 2222222222222222222222222222222222222222. Send INF-42 back from the held batch with check_change batch.sendBack, or ask the first mate with report needs_firstmate to try the held batch again if the cause can clear.",
     },
   ],
+  "quiet-look": [
+    {
+      name: "a check-back's look names it and when it is due (INF-11333's tried words)",
+      wake: {
+        facts: {
+          kind: "quiet-look",
+          wait: { kind: "check-back", waitingFor: "the release run", until: 5_400_000 },
+          dueMs: 2_160_000,
+        },
+      },
+      words:
+        'Nothing new has arrived; this message only keeps your conversation ready. You still wait for your check-back: "the release run", and the app wakes you in about 36 minutes, when your check-back is due. End this turn now with no tool call.',
+    },
+    {
+      name: "a look while the check watch waits on the change's own checks",
+      wake: { facts: { kind: "quiet-look", wait: { kind: "checks" } } },
+      words:
+        "Nothing new has arrived; this message only keeps your conversation ready. You still wait for the checks on your change, which the app watches, and the app wakes you when they finish. End this turn now with no tool call.",
+    },
+    {
+      name: "a look while a watched workflow run goes",
+      wake: { facts: { kind: "quiet-look", wait: { kind: "run", name: "Release", runId: 4211 } } },
+      words:
+        "Nothing new has arrived; this message only keeps your conversation ready. You still wait for Release (run 4211), which the app watches, and the app wakes you when that run ends. End this turn now with no tool call.",
+    },
+    {
+      name: "a look under the first mate's hold names its reason",
+      wake: {
+        facts: {
+          kind: "quiet-look",
+          wait: { kind: "hold", reason: "after the batch", until: 5_400_000 },
+          dueMs: 4_200_000,
+        },
+      },
+      words:
+        'Nothing new has arrived; this message only keeps your conversation ready. You still wait for the first mate\'s hold: "after the batch", and the app wakes you in about 70 minutes, when the hold ends. End this turn now with no tool call.',
+    },
+  ],
+  "task-priority-changed": [
+    {
+      name: "a waiting crewmate's task raised from normal to urgent (INF-17214)",
+      wake: { facts: { kind: "task-priority-changed", from: 2, to: 0 } },
+      words:
+        "Your task's priority changed from normal (P2) to urgent (P0). If something you asked for at the old priority still waits its turn, such as a check that has not started, ask for it again at the new one, and leave what has started. This notice ends nothing you wait for and changes neither your scope nor your instructions. When nothing needs asking again, it needs no tool call and no report; when asking again changes what you wait for, report that.",
+    },
+  ],
+  "named-task-changed": [
+    {
+      name: "a task the card names started a day after its last revision (INF-16227, the PR #2043 card)",
+      wake: {
+        facts: {
+          kind: "named-task-changed",
+          card: {
+            id: "card-guidance-pr-2043-design-guidance",
+            title: "Send the design guidance to PR #2043's contributor?",
+            revisedAt: Date.UTC(2026, 11, 20, 1, 0),
+          },
+          task: { key: "INF-14553", title: "Build the design guidance the contributor asked for" },
+          change: "started",
+          at: Date.UTC(2026, 11, 21, 4, 0),
+        },
+      },
+      words:
+        '[fm-op] Your open card "Send the design guidance to PR #2043\'s contributor?" (card-guidance-pr-2043-design-guidance) names INF-14553 "Build the design guidance the contributor asked for". At Sun, Dec 20, 8:00 PM PST, INF-14553 started. You last revised the card before that, at Sat, Dec 19, 5:00 PM PST. Re-read the card and revise it under the same id if what it says about INF-14553 no longer holds; if it still holds, leave the card as it is.',
+    },
+  ],
 };
 
-pinWakeWords("every wake a crewmate hears, byte for byte", CASES);
+// The named-task wake names times; they read in one fixed zone so the words are the same on every computer.
+pinWakeWords("every wake a crewmate hears, byte for byte", CASES, "America/Los_Angeles");

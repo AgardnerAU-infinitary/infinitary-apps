@@ -116,11 +116,15 @@ extension PhoneJourney {
         XCTAssertTrue(across.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertEqual(across.label, "Horizontal scroll bar, 1 page", "A diagram opens fitted")
         picture("diagram-viewer")
-        viewer.doubleTap()
+        doubleTapOnPhone(viewer)
         XCTAssertTrue(waitForPhonePredicate(NSPredicate { _, _ in across.label != "Horizontal scroll bar, 1 page" }, object: across, timeout: 10) == .completed,
                       "A double-tap enlarges the diagram: \(across.label)")
+        // The scroll bar reads enlarged as the zoom starts, and the scroll view's own animated zoom ignores a touch that
+        // starts during it (CardMediaView.swift): in phone run 50643678206 the second double-tap's first touch fell inside
+        // it and reached the viewer as one tap. So the second waits until the screen inside the viewer holds still.
+        waitForSteadyTarget(viewer)
         picture("diagram-enlarged")
-        viewer.doubleTap()
+        doubleTapOnPhone(viewer)
         XCTAssertTrue(waitForPhonePredicate(NSPredicate { _, _ in across.label == "Horizontal scroll bar, 1 page" }, object: across, timeout: 10) == .completed,
                       "A second double-tap fits it again: \(across.label)")
         viewer.swipeDown()
@@ -227,7 +231,7 @@ extension PhoneJourney {
         // INF-6677: the phone answers the body's choice out of reach with its refusal, so the tap reached the choice and
         // not the log button above it, whose open reader then took the tap made after reconnecting.
         let refused = app.staticTexts.matching(identifier: "card-notice")
-            .matching(NSPredicate(format: "label == %@", "Your computer is out of reach. Nothing will be sent later.")).firstMatch
+            .matching(NSPredicate(format: "label == %@", "Test Mac mini is out of reach. Nothing will be sent later.")).firstMatch
         XCTAssertTrue(refused.waitForPresence(timeout: 10), app.debugDescription)
         picture("card-out-of-reach")
         _ = try await home("online")
@@ -279,6 +283,8 @@ extension PhoneJourney {
         let gotIt = app.buttons["note-done"]
         XCTAssertTrue(gotIt.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertEqual(gotIt.label, "Got it")
+        // INF-14163: a note's button takes no press until its body has drawn, here again after the refused close.
+        waitUntilEnabled(gotIt)
         picture("note-got-it")
         // INF-4241: a choice leaving at the tap, before the computer answers, is read once in this part, on the body's
         // choice above, and on the merge part's note Done (testMergeCard).

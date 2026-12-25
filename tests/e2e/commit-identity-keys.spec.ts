@@ -1,7 +1,14 @@
 import { expect, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
-import { type GitHubStub, seedGitHubSignIn, startGitHubStub } from "./githubStub";
+import {
+  type GitHubStub,
+  STUB_LOGIN,
+  STUB_NAME,
+  STUB_USER_ID,
+  seedGitHubSignIn,
+  startGitHubStub,
+} from "./githubStub";
 import { type LaunchedApp, launchApp } from "./launch";
 import { settingsSection } from "./settings";
 import { pressKey, runFromSearch, typeInto } from "./windowKeys";
@@ -11,10 +18,14 @@ import { pressKey, runFromSearch, typeInto } from "./windowKeys";
  * identity on a connection"; the keyboard principle, docs/keyboard.md "A new
  * feature").
  *
- * - Promised result: on the GitHub row in Settings -> Integrations, Enter
- *   opens Commit identity, a name and email typed there save with Enter, the
- *   row then shows them, and Use Git's settings clears them again, each held
- *   by the core's own sign-in view.
+ * - Promised result: under the GitHub row in Settings -> Integrations,
+ *   Enter on Commits as' Change opens its form with the focus on Name, a name
+ *   and email typed there save with Enter, the row then shows them and the
+ *   focus is back on Change, and Use Git's settings clears them again, each
+ *   held by the core's own sign-in view. With nothing saved, the row names
+ *   the account's private address GitHub issues as what commits carry when
+ *   Git's settings name nobody (SCR-2867's approved plan, part
+ *   account-address), learnt by the health read of a sign-in made before.
  * - Data: a github.com sign-in already on file (`seedGitHubSignIn`), which
  *   the app's real health read checks against the local GitHub stand-in.
  * - Completion signal: `window.infinitary.forges.list()` answers the saved
@@ -26,6 +37,8 @@ import { pressKey, runFromSearch, typeInto } from "./windowKeys";
  */
 
 const NAME = "Ada Example";
+/** GitHub's documented private address form, ID+USERNAME@users.noreply.github.com. */
+const ACCOUNT_ADDRESS = `${STUB_NAME} <${STUB_USER_ID}+${STUB_LOGIN}@users.noreply.github.com>`;
 const EMAIL = "ada@example.invalid";
 
 let launched: LaunchedApp | undefined;
@@ -36,7 +49,7 @@ test.afterEach(async () => {
   await github?.close();
 });
 
-test("Commit identity on the GitHub row saves a name and email, and goes back to Git's settings, by keys alone", async () => {
+test("Commits as under the GitHub row saves a name and email, and goes back to Git's settings, by keys alone", async () => {
   const userDataDir = scratchDir("infinitary-commit-identity-");
   seedGitHubSignIn(userDataDir);
   github = await startGitHubStub();
@@ -54,21 +67,29 @@ test("Commit identity on the GitHub row saves a name and email, and goes back to
   const identity = settingsSection(page, "integrations").locator(
     '[data-commit-identity="github.com"]',
   );
-  const summary = identity.locator("[data-commit-identity-summary]");
-  await pressKey(summary, "Enter");
+  const change = identity.locator("[data-commit-identity-change]");
+  const value = identity.locator("[data-commit-identity-value]");
+  await expect(value).toContainText(ACCOUNT_ADDRESS);
+  await pressKey(change, "Enter");
   const name = identity.getByLabel(m.settingsAddProjectName());
   const email = identity.getByLabel(m.settingsForgeCommitEmail());
-  await pressKey(summary, "Tab");
+  // The form takes the focus on Name as it opens.
+  await expect(name).toBeFocused();
   await typeInto(name, NAME);
   await pressKey(name, "Tab");
   await typeInto(email, EMAIL);
   await pressKey(email, "Enter");
 
   await expect.poll(saved).toEqual({ name: NAME, email: EMAIL });
-  await expect(summary).toContainText(EMAIL);
+  await expect(value).toContainText(EMAIL);
+  await expect(value).not.toContainText(ACCOUNT_ADDRESS);
+  // Saving gives the focus back to Change.
+  await expect(change).toBeFocused();
 
-  await pressKey(summary, "Enter");
+  await pressKey(change, "Enter");
   await pressKey(identity.getByRole("button", { name: m.settingsForgeCommitDefault() }), "Enter");
   await expect.poll(saved).toBeNull();
-  await expect(summary).not.toContainText(EMAIL);
+  await expect(value).not.toContainText(EMAIL);
+  await expect(value).toContainText(ACCOUNT_ADDRESS);
+  await expect(change).toBeFocused();
 });

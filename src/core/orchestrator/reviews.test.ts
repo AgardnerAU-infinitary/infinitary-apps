@@ -9,6 +9,7 @@ import { acceptedValidation } from "@shared/liveValidation";
 import type { WorkShape } from "@shared/routingPolicy";
 import { REVIEW_WORDS } from "@shared/vocabulary";
 import { describe, expect, it, vi } from "vitest";
+import { activityWords, lastLine } from "../../../tests/helpers/activityWords";
 import {
   askedOn,
   completionBody,
@@ -519,7 +520,7 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
       });
       await vi.waitFor(() => expect(reviewer.promptCalls.length).toBeGreaterThan(0));
       expect(reviewer.promptCalls[0]).toContain(
-        alreadyAllowedWords({ allowances: [yes] }, "reviewer"),
+        alreadyAllowedWords({ allowances: [yes] }, "reviewer", "github_write"),
       );
     } finally {
       repo.dispose();
@@ -795,7 +796,11 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
         gate: null,
         startPolicy: "on-request",
         parentId: taskId,
-        startNotice: JSON.stringify({ reason: "Claude is not signed in here." }),
+      });
+      // A failed start's notice keeps its reason and when it failed, and names no room for an untyped reason.
+      expect(JSON.parse(tasks.get(review.taskId)?.startNotice ?? "null")).toEqual({
+        reason: "Claude is not signed in here.",
+        at: expect.any(Number),
       });
       expect(workspace.removeTaskWorktree).not.toHaveBeenCalled();
       expect(ops.filter((line) => line.includes(`task ${review.taskId} `))).toEqual([
@@ -1129,6 +1134,12 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
         .timeline(reviewId)
         .find((event) => event.kind === "status" && event.data?.reason === "finished");
       expect(closeEvent).toMatchObject({ feed: false, text: "review passed - Fix the meter test" });
+      // A window in another language words the close; agents read its English.
+      expect(lastLine(activityWords(tasks, reviewId, "status", "fr"))).toEqual({
+        english: "review passed - Fix the meter test",
+        worded: "revue réussie – Fix the meter test",
+        factsMatch: true,
+      });
       // The wake refs the builder - the next move is on it, and the review's
       // own lane was purged with its close.
       expect(ops.filter((line) => line.includes("passed at 0123456"))).toEqual([]);
@@ -1706,8 +1717,16 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
       expect(opened?.prompt).toContain(`/mini/${builderId}/evidence`);
       expect(opened?.prompt).toContain("src/meter.test.ts");
       // The approved version goes with the read; a computer that answers none read from the
-      // default branch, so the brief claims no narrower scope.
-      expect(revisionArgs).toContainEqual(["mini", builderId, undefined, APPROVED, [], true]);
+      // default branch, so the brief claims no narrower scope. A first read asks for no commits since an earlier one.
+      expect(revisionArgs).toContainEqual([
+        "mini",
+        builderId,
+        undefined,
+        APPROVED,
+        [],
+        true,
+        undefined,
+      ]);
       expect(opened?.prompt).toContain(`git diff <default>...${HEAD}`);
       expect(opened?.prompt).not.toContain(APPROVED);
       expect(opened?.prompt).toContain(`/mini/${builderId}/proof-${file}`);

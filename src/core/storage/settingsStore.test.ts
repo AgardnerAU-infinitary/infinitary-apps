@@ -1,5 +1,5 @@
 import { DEFAULT_DICTATION } from "@shared/dictation";
-import { appearanceSchema } from "@shared/preferences";
+import { appearanceSchema, DEFAULT_CREW_LABELS } from "@shared/preferences";
 import { describe, expect, it } from "vitest";
 import { openInMemoryDatabase } from "./db";
 import { SettingsStore } from "./settingsStore";
@@ -145,6 +145,20 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).getAppearance().crewGrouping).toBeUndefined();
   });
 
+  // INF-14053's plan: No grouping is kept in the same row, never in the look
+  // an older build reads strictly, and By computer removes the row again.
+  it("keeps No grouping in the crew grouping row, and drops the row for By computer", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const readRow = (key: string) =>
+      db.prepare("SELECT value FROM settings WHERE key = ?").get(key);
+    settings.setAppearance({ theme: "dark", crewGrouping: "none" });
+    expect(new SettingsStore(db).getAppearance().crewGrouping).toBe("none");
+    expect(String((readRow("appearance") as { value: string }).value)).not.toContain("none");
+    settings.setAppearance({ theme: "dark", crewGrouping: "computer" });
+    expect(readRow("crew-grouping")).toBeUndefined();
+  });
+
   // INF-10197's approved plan: "Show views side by side on wide windows" is
   // on by default and its off is kept in its own row, which an older build's
   // stricter look never meets; a later write of the look keeps the choice.
@@ -164,6 +178,26 @@ describe("SettingsStore preferences", () => {
     settings.setAppearance({ theme: "light", sideBySideViews: true });
     expect(readRow("side-by-side-views")).toBeUndefined();
     expect(new SettingsStore(db).getAppearance().sideBySideViews).toBeUndefined();
+  });
+
+  // Hiding personal details on screen is on from the start (docs/private-details.md); showing them is kept in its own
+  // row only while on, so an older build's strict read of the appearance row never meets it.
+  it("keeps personal details shown only in their own row, and hides them without one", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const readRow = (key: string) =>
+      db.prepare("SELECT value FROM settings WHERE key = ?").get(key);
+    expect(settings.getAppearance().privateDetailsShown).toBeUndefined();
+    settings.setAppearance({ theme: "dark", privateDetailsShown: true });
+    expect(readRow("private-details-shown")).toBeDefined();
+    expect(String((readRow("appearance") as { value: string }).value)).not.toContain(
+      "privateDetailsShown",
+    );
+    settings.setAppearance({ theme: "light", washStrength: 30 });
+    expect(new SettingsStore(db).getAppearance().privateDetailsShown).toBe(true);
+    settings.setAppearance({ theme: "light", privateDetailsShown: false });
+    expect(readRow("private-details-shown")).toBeUndefined();
+    expect(new SettingsStore(db).getAppearance().privateDetailsShown).toBeUndefined();
   });
 
   // #430's approved plan: Size gains 90% and 80%, kept in a row of their own
@@ -322,6 +356,7 @@ describe("SettingsStore preferences", () => {
       washStrength: 40,
       size: 100,
       showCrewModelNames: true,
+      crewLabels: DEFAULT_CREW_LABELS,
     });
   });
 
@@ -334,6 +369,7 @@ describe("SettingsStore preferences", () => {
       washStrength: 35,
       size: 100,
       showCrewModelNames: true,
+      crewLabels: DEFAULT_CREW_LABELS,
     });
   });
 
@@ -349,6 +385,7 @@ describe("SettingsStore preferences", () => {
       washStrength: 40,
       size: 100,
       showCrewModelNames: true,
+      crewLabels: DEFAULT_CREW_LABELS,
     });
     settings.setAppearance({ theme: "light", washStrength: 100 });
     expect(settings.getAppearance()).toEqual({
@@ -356,6 +393,7 @@ describe("SettingsStore preferences", () => {
       washStrength: 100,
       size: 100,
       showCrewModelNames: true,
+      crewLabels: DEFAULT_CREW_LABELS,
     });
   });
 
@@ -371,12 +409,14 @@ describe("SettingsStore preferences", () => {
       washStrength: 39,
       size: 100,
       showCrewModelNames: true,
+      crewLabels: DEFAULT_CREW_LABELS,
     });
     expect(settings.getAppearance()).toEqual({
       theme: "dark",
       washStrength: 39,
       size: 100,
       showCrewModelNames: true,
+      crewLabels: DEFAULT_CREW_LABELS,
     });
   });
 
@@ -394,6 +434,38 @@ describe("SettingsStore preferences", () => {
     });
     settings.setAppearance({ theme: "light", showCrewModelNames: true });
     expect(new SettingsStore(db).getAppearance().showCrewModelNames).toBe(true);
+  });
+
+  // The captain's ask (INF-13224): crew labels show the model, the task key, a
+  // short title, or nothing. A key or short choice keeps its own row, so an
+  // older build reading only the switch still shows labels.
+  it("keeps a key or short title label choice through restarts and partial writes", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    settings.setAppearance({ theme: "dark", crewLabels: "short", showCrewModelNames: true });
+    expect(new SettingsStore(db).getAppearance()).toMatchObject({
+      crewLabels: "short",
+      showCrewModelNames: true,
+    });
+    settings.setAppearance({ theme: "light", washStrength: 60 });
+    expect(new SettingsStore(db).getAppearance()).toMatchObject({
+      theme: "light",
+      crewLabels: "short",
+      showCrewModelNames: true,
+    });
+    settings.setAppearance({ theme: "light", crewLabels: "off", showCrewModelNames: false });
+    const off = new SettingsStore(db).getAppearance();
+    expect(off.showCrewModelNames).toBe(false);
+    expect(off.crewLabels).toBeUndefined();
+    settings.setAppearance({ theme: "light", crewLabels: "key", showCrewModelNames: true });
+    expect(new SettingsStore(db).getAppearance()).toMatchObject({
+      crewLabels: "key",
+      showCrewModelNames: true,
+    });
+    settings.setAppearance({ theme: "light", crewLabels: "model", showCrewModelNames: true });
+    const model = new SettingsStore(db).getAppearance();
+    expect(model.showCrewModelNames).toBe(true);
+    expect(model.crewLabels).toBeUndefined();
   });
 
   it("persists size and preserves it through partial appearance writes", () => {
@@ -424,6 +496,7 @@ describe("SettingsStore preferences", () => {
       size: 125,
       washStrength: 35,
       showCrewModelNames: true,
+      crewLabels: DEFAULT_CREW_LABELS,
       keepCardsMaximized: true,
       cardsMaximized: true,
     });
@@ -697,6 +770,49 @@ describe("SettingsStore preferences", () => {
     });
   });
 
+  // INF-12223: each panel's projects live in a row of their own for the same
+  // reason, and Reset to defaults and an older build's writes keep them.
+  it("keeps each panel's projects out of the layout row an older build reads, and through a write that carries none", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const row = (key: string) =>
+      (
+        db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as
+          | { value: string }
+          | undefined
+      )?.value;
+    settings.setLayout({
+      collapsedPanels: {},
+      hiddenPanels: {},
+      placements: {},
+      panelProjects: { now: ["proj-api", "proj-site"] },
+    });
+    expect(Object.keys(JSON.parse(row("layout") ?? "{}")).sort()).toEqual([
+      "collapsedPanels",
+      "hiddenPanels",
+      "placements",
+    ]);
+    expect(JSON.parse(row("panel-projects") ?? "null")).toEqual({
+      panels: { now: ["proj-api", "proj-site"] },
+    });
+    settings.setLayout({ collapsedPanels: { now: true }, hiddenPanels: {}, placements: {} });
+    expect(new SettingsStore(db).getLayout()).toEqual({
+      collapsedPanels: { now: true },
+      hiddenPanels: {},
+      placements: {},
+      panelProjects: { now: ["proj-api", "proj-site"] },
+    });
+    // Every panel back on All projects leaves no row.
+    settings.setLayout({
+      collapsedPanels: {},
+      hiddenPanels: {},
+      placements: {},
+      panelProjects: {},
+    });
+    expect(row("panel-projects")).toBeUndefined();
+    expect(settings.getLayout().panelProjects).toBeUndefined();
+  });
+
   it("answers the default for an unreadable row rather than throwing", () => {
     const db = openInMemoryDatabase();
     const settings = new SettingsStore(db);
@@ -708,6 +824,7 @@ describe("SettingsStore preferences", () => {
       washStrength: 40,
       size: 100,
       showCrewModelNames: true,
+      crewLabels: DEFAULT_CREW_LABELS,
     });
     expect(settings.getLayout()).toEqual({ collapsedPanels: {}, hiddenPanels: {}, placements: {} });
   });

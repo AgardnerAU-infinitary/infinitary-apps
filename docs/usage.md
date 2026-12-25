@@ -28,7 +28,10 @@ A completed Pi context-shortening call carries its reported usage on the progres
 The session delivers one completion per call, including manual, threshold and overflow recovery; failed, aborted and unreported calls supply no usage.
 A Codex crewmate on a computer whose app predates the Web search list still searches with its own `web_search`, whose call carries its search session's summed usage on its `tool_end` (`src/core/pi/codexSearch.ts`), with no request kind and no measured counts; a failed search that reported nothing supplies none.
 A routed `web_search` that ran on a Codex or Claude plan row books that search's usage itself, under the task that asked and the account and model it ran on (`WebSearchService`, `docs/web-search.md`); one that ran on a computer that runs work is booked at the home with `inf:work:web-search-usage`, on that computer's account.
+A `generate_image` picture books its picture session's usage itself, with the image tool's own tokens the Responses API reports apart (`tool_usage.image_gen`) added to its input and output and priced at `gpt-image-2`'s listed rates, or a Grok picture with the cost xAI reports for its request, under the task that asked and the account and model it ran on (`generateImage`, `docs/image-generation.md`); one made on a computer that runs work is booked at the home with `inf:work:image-usage`, on that computer's account.
 The first mate and crewmate owners record it under the serving task, account and requested model, including calls settling while a task closes.
+A decision question books its usage itself, under the task it asks about or under its purpose when it asks about none, and names the question by that purpose in `question` (`UsageInput.question`, `docs/decision-models.md`), such as `action-review` or `task-tags`; every other record leaves it null.
+So a question asked about a task, such as an action review of its crewmate's call, counts toward the task's usage while the ledger keeps it apart from the task's own conversation, which the quiet look reads (`docs/report-sort.md`, "The quiet look") and the possible-repetition wake quotes (`docs/tool-repetition.md`); a request that never had an accounting record keeps no question in `usage_requests`.
 Usage subscribers refresh on these completions as well as ordinary replies.
 
 - **Models.**
@@ -180,7 +183,11 @@ The summary, the recent tasks, the cost per task and the Wrapped numbers run in 
 While the tab is open each re-runs after every model response and task change, and on a long record each one took 15 to 200 ms (INF-6716).
 The core folds the daily totals first, as their one writer, and then hands the read to the process, which cannot write.
 The process answers the summary's and Wrapped's models by their recorded ids, and the core names them as Settings does (`nameUsageSummary`, `nameUsageWrapped`).
+Settings → Intelligence's cost limit row counts its recent task families there too (`appCostLimitView`, `src/core/storage/homeUsage.ts`; "The cost limit"): the count reads every ledger record of the last 30 days, so on the main thread a long record held the window with each read (issue #1144).
+It reads the ledger itself, not the daily totals, since its 30 days are a rolling window rather than whole local days, so it needs no fold first; the core passes the limit and the window's first moment, and a read the process fails counts on the main thread, so a saved limit still answers with its count.
 A host with no record process runs these reads on the main thread.
+A crewmate's review window read of token use (`windowUsage`, `src/core/storage/windowUsage.ts`; `docs/axi-commands.md`, "Reading a review window") runs there too: it reads the ledger rows dated inside the window, grouped by task and model, not the daily totals, since a window starts and ends at any moment of a day.
+It also sums the window by project, rule and model there, reading each task's project and first run note in one statement each (`firstRunsOf`, `src/core/storage/runTasks.ts`), so only a page's own rows and the totals reach the main thread.
 
 ## The summary
 
@@ -188,6 +195,7 @@ A host with no record process runs these reads on the main thread.
 The summary reads the task contract and routing fields it needs for work kind without assembling the full saved task shape.
 
 - **Work.**
+  A call's live voice tokens are booked with the task id `live-voice-call`, and a pick's test call's with `live-voice-check`, as the provider reports them for each response, so both count as other work (`docs/live-voice.md`, "The record and usage").
   `firstmate` is the first mate's own task id; `task` is any record whose task is on the record, its supporting model calls (classifiers, decisions made for it) included; `other` is everything else, a call made for no task or for a task the record no longer has.
   Usage is never dropped for want of a task.
 - **Days.**
@@ -198,7 +206,7 @@ The summary reads the task contract and routing fields it needs for work kind wi
   A token category no record reported reads Not available, distinct from a reported zero.
   Coverage counts include explicit zeros and use all records as their denominator, independently of pricing.
   Older homes may omit `tokenReported`; clients disclose unavailable coverage rather than inferring it from the any-token `counted` flag.
-  An amount with nothing priced has a null estimate, which the tab shows as Not available.
+  An amount with nothing priced has a null estimate, which the tab shows as Not available; a model's row names the tokens it recorded beside it, so usage the app has is never shown as nothing.
   The total, the days and the models each add up to the same aggregate (`usageStore.test.ts`).
 - **Models.**
   One row per provider and recorded model, never the newest model of a task, named by the name Settings gives it (`modelNames`) and its provider's name, a connected custom API by its connection name.
@@ -272,7 +280,7 @@ A number nothing in the record feeds is absent, never 0, a count of none include
   Changes whose receipt says they merged in the period, dated by the receipt, else by the change's last write.
 - **Decisions.**
   Cards the captain answered with one of the choices they offered, read as the closing offer showed them (`CardStore.resolutionHeadsSince`), on a card that recommended one (`default`).
-  A choice the first mate or a crewmate made is recorded as `script:<id>`, and a card read, put away or withdrawn closes on no action, so neither counts.
+  Only the captain's own choice counts, read from how the card's row ended (`declaredChoice`; `docs/saved-data/card-row-endings.md`): a choice the first mate, a crewmate or the app made, and a card read, put away or withdrawn, never count, even when a withdrawal's reason is spelled like one of the card's actions.
   A card the host authored reads as an attention, never a decision (`cardPresentation`), so a stalled task's Nudge, the inbox's Got it or an approval never counts.
   Each is kept or changed (`keptRecommendation`): changed when the captain chose another action, wrote words of their own, or picked away from an option a question proposed; a staged preview's settings, a skipped question, a typed field and a pick on a question that proposed nothing never change it.
   Which questions proposed an option is read, only for a card with a changed answer, from the body the closing offer showed (the offer `resolutionHeadsSince` names by `offerId`), else the card's own, by the card check's own question reader (`proposedQuestions`, `src/shared/cardQuestions.ts`): a question proposed one when it marked an option recommended or arrived with one picked, so past answers read the same as new ones.
@@ -350,7 +358,7 @@ A task, and everything under it, that passes its cost limit stops at a safe poin
 The limit is an amount in the same estimated dollars the ledger keeps, or no limit, and it is a ceiling, never a forecast.
 The first explicit answer wins, read live: the task itself, the nearest task above it, its project, then the app (`CostLimitStore.taskLimit` and `effectiveCostLimit`).
 A raised amount or No limit on a task covers its parts unless a part has its own answer.
-The app's own limit starts at $50, the captain's choice drawn from their own ledger, and lives in Settings → Intelligence (`CostLimitRow.tsx`), whose row also says how many of the task families that spent anything in the last 30 days would have asked under it.
+The app's own limit starts at $50, the captain's choice drawn from their own ledger, and lives in Settings → Intelligence (`CostLimitRow.tsx`), whose row also says how many of the task families that spent anything in the last 30 days would have asked under it (`CostLimitStore.recent`, counted in the record process: "Off the main thread").
 Settings → Projects adds Cost limit to the Tasks group of each repository's settings on its project's page: Follow app, Own amount or No limit, saved through `project-settings` as `costLimit` (`null`, `{ usd }`, or `{ none: true }`).
 The first mate changes the app's value through the asked `cost-limit` action and a project's value through the existing asked `project-settings` action, with the same authority and trail as the controls.
 Task Info shows Spend as "$12 of $50", or "$12 · No limit", in its compact fact strip.
@@ -376,6 +384,9 @@ An open record refreshes after model responses (including a part's), project con
   The first two resume each stopped turn with a `turn-resumed` row.
 - The captain's words move it too: `update_task`'s `cost_limit` sets the task's own limit, `none` lifts it and `follow` returns it to the nearest answer above it, then its project's or the app's, and the `override` passes the hold for the task's current version.
 - Responses the ledger could not price add nothing to the spend, and the card counts them.
+- The card comes down with its task's close, as every card of a closed task does (`CardService.retireTaskCards`), a program's own close included (`CrewPrograms.finishProgram`): once its task is closed, none of its choices can be taken (`CardActions.act`).
+  At launch, `CostLimits.clearClosed` takes down a cost card whose task is closed and clears that task's hold, for a card an older version left up; it reads only its own cards (`recoverAtBoot`).
+- The first mate cannot close the card: `close_card`'s refusal names `update_task`'s `cost_limit` and `override` as the way to answer it from the captain's words.
 
 ## Keys
 
@@ -408,7 +419,8 @@ Tab reaches See more under the recent tasks, past their keys; Enter or Space add
 - `src/core/storage/settingsMigrations.test.ts` ("migration 66").
 - `src/renderer/src/settings/usageWords.test.ts`: every printed word and number.
 - `src/renderer/src/settings/UsageTab.test.tsx`: the recent tasks while a read is out, after one fails, with nothing to list, and with more to show; cost per task's line breaking where a week has too few tasks, and no line at zero.
-- `src/core/storage/costLimitStore.test.ts` and `src/core/orchestrator/costLimits.test.ts`: the cost limit's spend, its 30-day count, the crossing, the card and each of its answers.
+- `src/core/storage/costLimitStore.test.ts` and `src/core/orchestrator/costLimits.test.ts`: the cost limit's spend, its 30-day count, the crossing, the card and each of its answers, the launch's clearing of a closed task's card, and the first mate's refused close.
+- `src/core/program/programRunner.crew.test.ts`: a program whose last part passes the limit as its script finishes or stops takes its card down.
 - `src/core/core.settings.test.ts`: the first mate changes app and project limits through their catalog actions, task/project/app precedence, and invalid amounts leave the saved limit unchanged.
 - `tests/e2e/cost-limit.spec.ts`: the app default, project choices and persistence by keys, plus family spend and a live limit update in task Info.
 - `tests/e2e/usage.spec.ts`: a real first mate turn lands in the ledger, and the captain opens Usage in dollars, switches units, filters, opens and closes a model's details and finds the unit kept after a reload, all by keys; over a seeded ledger, Where it went lists the first mate, each project and other work, and See more adds ten tasks at a time by keys, kept across a unit switch and started over by a new period.

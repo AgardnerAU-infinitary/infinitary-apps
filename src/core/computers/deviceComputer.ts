@@ -6,7 +6,9 @@ import type { DeviceSignIns } from "../devices/deviceSignIns";
 import type { PlacedCopies } from "../placed/placedCopies";
 import type { WorkDevices } from "../placed/workDevices";
 import type { SaidPolicies } from "../policy/computerPolicies";
+import { readerlessOf } from "../quota/readerless";
 import type { AccountChange, Computer, SignInsNow } from "./computers";
+import { deviceFolders } from "./folders";
 
 export type DeviceComputerOptions = {
   signIns: DeviceSignIns;
@@ -18,6 +20,8 @@ export type DeviceComputerOptions = {
   copies: Pick<PlacedCopies, "copiesOn">;
   /** What each computer last said of its administrator's policy. */
   policies: Pick<SaidPolicies, "of">;
+  /** Sends it one order over the link: its folders' file orders. */
+  orders: Pick<WorkDevices, "ask">;
   now: () => number;
 };
 
@@ -26,19 +30,23 @@ export type DeviceComputerOptions = {
  * spent allowance's cut-off stands until its reset, as the home's own
  * vault lets one go (`AccountVault.cutOff`).
  */
-export function signInsNowOf(said: ComputerSignIns, now: number): SignInsNow {
+export function signInsNowOf(said: Omit<ComputerSignIns, "served">, now: number): SignInsNow {
   return {
     accounts: said.accounts.map((row) => ({
       id: row.id,
       providerId: row.providerId,
       label: row.label,
       enabled: row.enabled,
+      kind: row.kind,
       onTerminalLogin: row.claudeLogin === "terminal" || row.antigravityLogin === "terminal",
       onAccess: row.access !== undefined,
       spent: standingCutOff(row, now)?.class === "no_headroom",
       ...(row.organization ? { organization: row.organization } : {}),
     })),
     allowance: said.quota,
+    limitRefused: said.limitRefused ?? [],
+    readerless: readerlessOf(said.accounts, said.custom ?? []),
+    ...(said.antigravityMoved ? { antigravityMoved: said.antigravityMoved } : {}),
   };
 }
 
@@ -60,8 +68,11 @@ export function deviceComputer(options: DeviceComputerOptions, deviceId: string)
     reach: () => options.reachOf(deviceId),
     supports: (change) => listsChange(options.versions.version(deviceId)?.changes, change),
     signIns: {
+      get clients() {
+        return signIns.clients(deviceId);
+      },
       now: () => {
-        const last = signIns.lastSaid(deviceId);
+        const last = signIns.lastSaidAccounts(deviceId);
         return last ? signInsNowOf(last, options.now()) : null;
       },
       said,
@@ -124,6 +135,7 @@ export function deviceComputer(options: DeviceComputerOptions, deviceId: string)
     },
     policy: () => options.policies.of(deviceId),
     copies: options.copies.copiesOn(deviceId),
+    folders: deviceFolders((channel, args) => options.orders.ask(deviceId, channel, args)),
   };
 }
 
@@ -139,6 +151,8 @@ function setThere(signIns: DeviceSignIns, deviceId: string, change: AccountChang
       return signIns.setUseOn(deviceId, change.accountId, change.projects);
     case "allow-new-project":
       return signIns.allowNewProject(deviceId, change.accountId, change.projectId);
+    case "refusal":
+      return signIns.setRefusal(deviceId, change.accountId, change.refused);
     default:
       return signIns.setAccount(deviceId, change);
   }

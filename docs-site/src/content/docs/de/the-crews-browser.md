@@ -1,29 +1,4 @@
 ---
-source:
-  start:
-    "97a4321c6dc93ec5"
-  "#a-tasks-own-browser":
-    "3eddf9eae476bf9b"
-  "#how-it-finds-pages":
-    "07592330cd06580f"
-  "#watch-it-work":
-    "5c437ad4a0b07294"
-  "#take-control":
-    "80e0d46038b47f19"
-  "#point-at-a-place-on-the-page":
-    "510b7d8da72dba9b"
-  "#when-a-page-needs-you":
-    "00899ce5117f2c30"
-  "#signed-in-sites":
-    "9238972fb5a402e0"
-  "#private-sites":
-    "06be0830f254c7a1"
-  "#purchases-and-bookings-are-yours":
-    "9ddf67213f52de9a"
-  "#files-and-downloads":
-    "e5a532ba7dfc59d5"
-  "#on-your-other-computers":
-    "74cb53fc5e7c75ef"
 title: Der Browser der Crew
 description: Ein Crewmitglied kann für seine Aufgabe Websites in einem eigenen Browser öffnen. Sieh ihm zu, übernimm die Steuerung, wenn eine Seite dich braucht, und entscheide, welche deiner Anmeldungen spätere Aufgaben nutzen dürfen.
 ---
@@ -45,6 +20,7 @@ Ist der Arbeitscomputer nicht verbunden, wenn der Heimcomputer die Aufgabenbrows
 Der Browser läuft auf dem Computer, auf dem die Aufgabe läuft, und gehört genau zu dieser einen Aufgabe.
 Er startet leer und bei nichts angemeldet und ist von deinem eigenen Browser getrennt, sodass er nie die Anmeldungen, den Verlauf oder die gespeicherten Passwörter deines eigenen Browsers nutzt.
 Ist auf diesem Computer Google Chrome oder Microsoft Edge installiert, läuft der Browser der Aufgabe darin, auf dieselbe Weise getrennt; sonst nutzt er den von Infinitary.
+Google lehnt die Anmeldung in einem Browser ab, der in eine App eingebaut ist; für eine Google-Anmeldung im Browser einer Aufgabe braucht dieser Computer daher Google Chrome, und ohne Chrome sagt das die Zeile unter dem Adressfeld.
 Auf einem Computer, den deine Organisation verwaltet, kann ihr Administrator Chrome oder Edge vorschreiben: Dann startet jeder Browser mit einem frischen Profil unter der Browserrichtlinie der Organisation, und ist keiner nutzbar, öffnet sich der Browser nicht, und das Crewmitglied und der Browser-Tab sagen, warum.
 Sein Fenster bleibt minimiert, und die Bilder, die das Crewmitglied von der Seite macht, holen es nie auf deinen Bildschirm.
 Es kann kurz erscheinen, wenn eine Website eine zweite Seite öffnet, und unter Linux auch, wenn der Browser startet.
@@ -63,7 +39,8 @@ Eine Website, die einen Passkey verlangt, erfährt, dass es keinen gibt, und bie
 Braucht eine Seite eine Anmeldung, einen Code oder eine Zahlung, fragt das Crewmitglied dich ([weiter unten](#when-a-page-needs-you)).
 
 Der Browser stoppt, wenn das Crewmitglied ihn schließt, wenn du **Browser stoppen** drückst, wenn seine Aufgabe geschlossen wird, nach 30 Minuten ohne Nutzung, solange niemand zusieht, oder wenn Infinitary beendet wird.
-Ein Computer führt höchstens vier Aufgabenbrowser gleichzeitig aus.
+Jeder Computer führt so viele Aufgabenbrowser gleichzeitig aus, wie sein Arbeitsspeicher zulässt: einen pro 4 GB, höchstens einen pro Prozessor und nie mehr als 16.
+Ein Computer mit 16 GB führt vier aus, einer mit 8 GB zwei.
 
 ## Wie es Seiten findet {#how-it-finds-pages}
 
@@ -113,6 +90,7 @@ Solange du die Steuerung hast:
 - eine Website, die über https nicht antwortet, oder ein Link, der zu einfachem http führt, bietet in der Zeile unter dem Adressfeld **Über http öffnen** an; dein Klick öffnet diese Website über http, bis du die Steuerung zurückgibst, das Feld zeigt dort **Nicht sicher**, und das Crewmitglied öffnet Websites weiterhin nur über https;
 - fragt dich eine Seite, die deine Kamera, dein Mikrofon, die Zwischenablage oder Mitteilungen verlangt, in einer Zeile über der Seite, mit **Einmal erlauben** und **Nicht jetzt**, und „Steuerung zurückgeben“ nimmt zurück, was du erlaubt hast;
 - öffnet eine Seite, die eine Datei verlangt, die eigene Dateiauswahl von Infinitary für dich.
+  Bei einer Seite auf dem Computer deines ersten Offiziers wählst du die Datei auf dem Computer aus, den du gerade benutzt.
 
 Nachdem du die Steuerung zurückgegeben hast, sieht sich das Crewmitglied die Seite neu an.
 Was du in die Felder der Seite getippt hast, liest es nicht: Sie erscheinen als ausgefüllt, ihre Worte bleiben verborgen.
@@ -171,8 +149,8 @@ Die Zeile unter der Seite sagt, welcher Fall es ist, etwa „vorübergehend · b
 Jeder Computer behält seine eigenen Anmeldungen, und keine wird auf einen anderen Computer oder in eine Datei kopiert.
 Sie bleiben im Browserprofil dieses Computers, nicht im geschützten Speicher, und sind daher so sicher wie die Anmeldung und die Festplatte dieses Computers selbst.
 
-Auf dem Computer, auf dem dein erster Offizier lebt, steht die Liste in den Einstellungen → **Geheimnisse** unter **Angemeldete Websites**, mit den Websites jedes Computers unter seinem Namen.
-Auf einem Computer, der deinen ersten Offizier von woanders aus steuert, steht sie in den Einstellungen → **Allgemein** unter **Website-Anmeldungen**.
+Auf jedem Computer, auch auf einem, der deinen ersten Offizier von anderswo steuert, steht die Liste in den Einstellungen → **Geheimnisse** unter **Angemeldete Websites**, mit den Websites jedes Computers unter seinem Namen.
+Auf einem Computer, der keine geschützten Geheimnisse aufbewahrt, enthält Geheimnisse nur diese Liste.
 Jede Website zeigt, wann du dich angemeldet hast, ihre Regel **Spätere Aufgaben** und **Entfernen**, was dich auf diesem Computer sofort abmeldet.
 **Alle entfernen** meldet diesen Computer bei jeder Website ab, auch bei Anmeldungen, die nie in die Liste kamen.
 
@@ -221,7 +199,7 @@ Eine Datei, die es nicht hat, musst du geben: Es fragt dich auf einer Karte, die
 ## Auf deinen anderen Computern {#on-your-other-computers}
 
 Eine Aufgabe, die auf einem deiner anderen Computer läuft, hat ihren Browser dort.
-Du siehst ihm zu und übernimmst die Steuerung aus jedem Fenster, wie bei einem Browser auf diesem Computer.
+Du siehst ihm zu und übernimmst die Steuerung aus jedem Fenster, wie bei einem Browser auf dem Computer, den du gerade nutzt.
 Dieser Computer behält seine eigenen angemeldeten Websites, und die Liste der [privaten Websites](#private-sites) gilt auch dort.
 Eine Seite dort, die eine Datei verlangt, während du die Steuerung hast, wartet auf das Crewmitglied, weil die Dateiauswahl von Infinitary diesen Computer nicht erreicht.
 Siehe [Deine anderen Computer](/de/your-other-computers/).

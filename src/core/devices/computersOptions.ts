@@ -1,3 +1,4 @@
+import type { AwakeLine } from "@shared/awake";
 import type { BuildIdentity } from "@shared/buildIdentity";
 import type { ComputerReach, DeviceChip, DeviceSsh, DeviceView } from "@shared/devices";
 import type { DeviceUpdateRefusalLine } from "@shared/deviceUpdateNudge";
@@ -10,6 +11,7 @@ import type {
   RemoteLoginUpdateOptions,
 } from "@shared/remoteLogin";
 import type { SystemPackageKind, UpdateDownload } from "@shared/workUpdate";
+import type { StepRunner } from "../freeze/passSteps";
 import type { WorkDevices } from "../placed/workDevices";
 import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
@@ -23,11 +25,17 @@ export type DeviceUpdateEvent = Extract<FmEvent, { type: "device_update" }>;
 /** What the list needs; a restart's SSH route and feed lines are `RestartHost`'s. */
 export type ComputersOptions = Pick<RestartHost, "restartOverSsh" | "onNote"> & {
   pairing: DevicePairing;
+  /** This computer's own work service, whose work could not join the first mate (`joinWorkHere`); read at each list. */
+  joinFailedId?: (() => string | null) | undefined;
   work: WorkDevices;
   tasks: TaskService;
   repos: RepoRegistry;
   /** Each task started on that computer stops (`CrewSessions.stopTasksOn`), resolving once each is closed. */
   stopTasks: (deviceId: string) => Promise<void>;
+  /** Whether a computer stays awake while it works, its row's line (`startHomeAwake`). */
+  awake?: (deviceId: string) => AwakeLine | undefined;
+  /** Whether a computer's System resource scheduler is on, its row's switch (`SchedulerSwitches`). */
+  scheduler?: (deviceId: string) => boolean;
   /**
    * A task whose computer moved repoints, with its unstarted descendants
    * (`TaskPlacement.runsOnChanged`), as one whose computer was forgotten does.
@@ -46,9 +54,11 @@ export type ComputersOptions = Pick<RestartHost, "restartOverSsh" | "onNote"> & 
    * docs/devices.md, "Saving work before an update"), resolving `saved`
    * once each running turn there stopped and telling `waiting` meanwhile
    * which tasks' turns it waits for, or once `caughtUp` reads true; `withdrawn`
-   * once `signal` aborts first (Update later). With `now` (Update now) its
-   * turns are cut from here, as for a computer that does not save its own
-   * work. `resumeTasks` carries it on once the update is over, whatever came of it.
+   * once `signal` aborts first (Update later). Aborting `cut` (the save's
+   * limit passed) cuts each turn still running there from here, as for a
+   * computer that does not save its own work, and it resolves `saved` once they ended or a
+   * quit's settle time passed. `resumeTasks` carries it on once the update
+   * is over, whatever came of it.
    */
   pauseTasks?: (
     deviceId: string,
@@ -56,7 +66,7 @@ export type ComputersOptions = Pick<RestartHost, "restartOverSsh" | "onNote"> & 
       signal: AbortSignal;
       waiting: (tasks: string[]) => void;
       caughtUp?: () => boolean;
-      now?: boolean;
+      cut?: AbortSignal;
     },
   ) => Promise<"saved" | "withdrawn">;
   resumeTasks?: (deviceId: string) => void;
@@ -88,6 +98,12 @@ export type ComputersOptions = Pick<RestartHost, "restartOverSsh" | "onNote"> & 
    * contract it speaks - which a computer's are measured against.
    */
   home?: { app?: string; contract: string; build?: BuildIdentity };
+  /**
+   * Whether that computer's administrator policy, as it said it, keeps it on
+   * stable releases (docs/managed-policy.md, "The update channel"): Update
+   * then sends it no alpha.
+   */
+  keepsStable?: (deviceId: string) => boolean;
   /** Updates Firstmate on a computer added by its address, over Remote Login (`RemoteLogin.update`). */
   updateOverRemoteLogin?: (
     deviceId: string,
@@ -105,10 +121,12 @@ export type ComputersOptions = Pick<RestartHost, "restartOverSsh" | "onNote"> & 
    */
   prepare?: (device: DeviceView) => Promise<RemoteLoginRefusal | null>;
   /**
-   * Where this computer's version is published for a Mac to download itself
-   * (docs/devices.md, "Downloading over the connection"), with its SHA-256,
-   * looked up without downloading it here; null for a development or
-   * unpublished version, or a lookup that did not answer.
+   * Where this computer's version is published for a Mac, or a Windows PC
+   * whose work keeps its own copy, to download itself (docs/devices.md,
+   * "Downloading over the connection"), with its SHA-256, looked up without
+   * downloading it here; null for a development or unpublished version, or a
+   * Mac's lookup that did not answer. A Windows PC's lookup that could not
+   * reach the release downloads rejects ("Updating a Windows PC").
    */
   download?: (device: DeviceView) => Promise<UpdateDownload | null>;
   /**
@@ -141,6 +159,8 @@ export type ComputersOptions = Pick<RestartHost, "restartOverSsh" | "onNote"> & 
   reachOf?: (deviceId: string) => ComputerReach;
   /** How long an update waits for the computer to come back on this Mac's version. */
   updateWaitMs?: number;
+  /** Times the check after a turn's task writes for the freeze recorder; absent, it is not timed. */
+  step?: StepRunner;
   /** The list, whole, after any change. */
   emit: (devices: DeviceView[]) => void;
   /** A problem for the feed: words, or the app's own words as a saved fact (docs/i18n.md, "Saved facts"). */

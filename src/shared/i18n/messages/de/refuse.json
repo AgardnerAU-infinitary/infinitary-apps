@@ -3,6 +3,7 @@
   "refuseACardCoversTheProjects": "Eine Karte verdeckt die Projekte",
   "refuseARecordingIsRunning": "Eine Aufnahme läuft",
   "refuseBrowserTabCannotBeFound": "Der Tab „Browser“ zeigt ein Bild einer Seite, darum lassen sich seine Wörter nicht finden",
+  "refuseCallsAreNotInThisBuild": "Anrufe sind in diesem Build nicht enthalten",
   "refuseCardIsComingUp": "Die Karte wird noch eingeblendet",
   "refuseCloseTheOpenDialogFirst": "Schließ zuerst den offenen Dialog",
   "refuseCommandSearchIsOpen": "Die Befehlssuche ist offen",
@@ -12,6 +13,12 @@
   "refuseFirstMateCannotControl": "Dieser Computer kann ihn nicht steuern",
   "refuseFirstMateShownNow": "Er wird gerade gezeigt",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "Infinitary konnte nicht bestätigen, wie diese Kopie installiert wurde",
+  "refuseNoCallIsOn": "Es läuft kein Anruf",
+  "refuseNoCardInThisProjectIsPutAside": {
+    "plural": "count",
+    "one": "In diesem Projekt liegt keine Karte beiseite; {count} liegt in einem anderen Projekt beiseite",
+    "other": "In diesem Projekt liegt keine Karte beiseite; {count} liegen in anderen Projekten beiseite"
+  },
   "refuseNoCardIsShown": "Es wird keine Karte angezeigt",
   "refuseNoCardIsShownOrPutAside": "Keine Karte wird angezeigt oder liegt beiseite",
   "refuseNoCardThreadIsReadAboveIts": "Kein Kartenverlauf ist oberhalb seiner neuesten Nachricht gelesen",
@@ -23,7 +30,6 @@
   "refuseNoReleaseNotesYet": "Noch keine Versionshinweise",
   "refuseNoUpdateIsAvailable": "Kein Update verfügbar",
   "refuseNoUpdateIsSavingWorkNow": "Gerade sichert kein Update Arbeit",
-  "refuseNoUpdateWasLetGo": "Kein Update wurde zurückgestellt",
   "refuseNothingIsBeingFound": "In dieser Karte wird gerade nichts gesucht",
   "refuseOnlyOneFirstMate": "Hier gibt es nur einen ersten Offizier",
   "refuseRunbooksFolderOn": "Dein Leitfäden-Ordner ist auf {computer}",
@@ -37,6 +43,7 @@
   "refuseShowABrowserWithControlAvailableFirst": "Zeig zuerst einen Browser, den du übernehmen kannst",
   "refuseShowACardBesideABrowserPageFirst": "Zeig zuerst eine Karte neben einer Browserseite",
   "refuseShowAStartedTaskThatCanMove": "Zeig zuerst eine gestartete Aufgabe, die auf einen anderen Computer wechseln kann",
+  "refuseShowAStartedTaskThatCanSwitchModel": "Zeig zuerst die Info einer gestarteten Aufgabe, die ihr Modell wechseln kann",
   "refuseShowAStartedTasksRecordFirst": "Zeig zuerst das Protokoll einer gestarteten Aufgabe",
   "refuseShowATaggableTasksRecordFirst": "Zeig zuerst das Protokoll einer Aufgabe, deren Projekt Tags hat",
   "refuseTabIsOnComputer": "{tab} ist auf {computer}",
@@ -49,6 +56,7 @@
   "refuseTheseAreTheLastProjects": "Das sind die letzten Projekte",
   "refuseThisCardAsksNoQuestions": "Diese Karte stellt keine Fragen",
   "refuseThisCardCannotBeFound": "Wörter werden in einer Karte, einer früheren Karte oder der Akte einer Aufgabe gefunden",
+  "refuseThisCardCannotBeShared": "Diese Karte kann nicht geteilt werden",
   "refuseThisCardHasNoBodyToSelect": "Diese Karte hat keinen Inhalt, in dem sich Wörter auswählen lassen",
   "refuseThisCardHasNoButtons": "Diese Karte hat keine Tasten",
   "refuseThisCardHasNoChangeLinks": "Diese Karte hat keine Änderungslinks",
@@ -62,5 +70,6 @@
   "refuseThisCardIsPlayingNoSound": "Diese Karte spielt keinen Ton ab",
   "refuseThisCardIsWorking": "Diese Karte arbeitet gerade",
   "refuseThisCardTakesNoReply": "Diese Karte nimmt keine Antwort an",
+  "refuseThisCardWasNeverShared": "Diese Karte wurde nie als Link geteilt",
   "refuseThisIsTheOnlyCard": "Das ist die einzige Karte"
 }

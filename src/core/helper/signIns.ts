@@ -10,6 +10,7 @@ import {
   type SignInStep,
   signInOrders,
 } from "@shared/signIns";
+import { installClient, missingClients } from "../accounts/clientSetup";
 import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
 import type { SavedResetReach } from "../codex/savedReset";
 import {
@@ -20,8 +21,10 @@ import {
 } from "../codex/savedResets";
 import { signInsReport } from "../computers/signInsReport";
 import { contractChange, listsChange } from "../connection/contractChanges";
+import { sealedSignInValues } from "../forge/signInValues";
 import type { HostKeychain } from "../host";
 import type { AuthInteractionBridge } from "../pi/piAuth";
+import type { SecretCustody } from "../secrets/custody";
 import {
   type ComputerAccounts,
   type ComputerAccountsOptions,
@@ -61,6 +64,8 @@ type Running = {
 const CLAUDE_LOGIN_ROWS = contractChange("claude-login-on-account-rows");
 /** The home reads which projects each account may serve (`account-use-on.md`). */
 const ACCOUNT_USE_ON = contractChange("account-use-on");
+/** The home reads a move onto one Antigravity account (`antigravity-moved-on-sign-ins.md`). */
+const ANTIGRAVITY_MOVED = contractChange("antigravity-moved-on-sign-ins");
 /** The home reads the models held on an account's credits (`model-holds-on-rows.md`). */
 const MODEL_HOLD_ROWS = contractChange("model-holds-on-rows");
 
@@ -141,6 +146,10 @@ export class SignInHost {
           : quota;
       },
       servedProvider: canRead,
+      // An older home is sent none: it has no card to raise.
+      antigravityMoved: listsChange(changes, ANTIGRAVITY_MOVED)
+        ? accounts.antigravityMoved
+        : () => undefined,
     });
   }
 
@@ -185,6 +194,10 @@ export class SignInHost {
     request: SignInOrderRequest<C>,
   ): Promise<unknown> {
     switch (channel) {
+      case "inf:sign-ins:missing-clients":
+        return missingClients();
+      case "inf:sign-ins:install-client":
+        return installClient((request as SignInOrderRequest<"inf:sign-ins:install-client">)[0]);
       case "inf:sign-ins:list":
         return this.list();
       case "inf:sign-ins:start": {
@@ -357,6 +370,21 @@ export class SignInHost {
         this.ownAccount(set.accountId);
         // A paused account keeps its sign-in; the home's routing skips it.
         this.options.accounts.vault.setEnabled(set.accountId, set.enabled);
+        void this.report();
+        return { ok: true };
+      }
+      case "inf:sign-ins:hold-refused": {
+        const [hold] = request as SignInOrderRequest<"inf:sign-ins:hold-refused">;
+        this.ownAccount(hold.accountId);
+        // The home's routing reads the refusal from this computer's rows.
+        this.options.accounts.vault.noteCutOff(hold.accountId, { class: "refused" });
+        void this.report();
+        return { ok: true };
+      }
+      case "inf:sign-ins:try-again": {
+        const [attempt] = request as SignInOrderRequest<"inf:sign-ins:try-again">;
+        this.ownAccount(attempt.accountId);
+        this.options.accounts.vault.tryAgain(attempt.accountId);
         void this.report();
         return { ok: true };
       }
@@ -604,6 +632,13 @@ export async function startSignIns(options: {
   forges?: (options: ComputerForgesOptions) => HeldForges;
   /** The contract changes its home listed (`SignInHostOptions.homeChanges`). */
   homeChanges?: () => readonly string[] | null | undefined;
+  /**
+   * This computer's native custody, the standby lock's: its sign-ins' tokens
+   * are sealed under a key it keeps (docs/helper.md, "Its own sign-ins").
+   * Absent where this computer has no native store, and each file keeps its
+   * own token, as before.
+   */
+  custody?: SecretCustody;
 }): Promise<HeldSignIns> {
   let host: SignInHost | undefined;
   const version = options.appVersion ?? "0.0.0";
@@ -625,6 +660,7 @@ export async function startSignIns(options: {
     // A sign-in made or gone, or its health, is news to the home.
     onChange: () => void host?.report(),
     log: options.log,
+    ...(options.custody ? { values: sealedSignInValues(options.custody) } : {}),
   });
   host = new SignInHost({
     accounts,

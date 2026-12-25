@@ -199,7 +199,7 @@ describe("a repair of an approved change while its builder rests (INF-10951 part
     await tick();
     const heard = [...repair.promptCalls, ...repair.steers.map((steer) => steer.text)].join("\n");
     expect(heard.split("kept merge of your approved change stopped")).toHaveLength(2);
-    const told = ops.filter((line) => line.includes(keptStopSentNote(APPROVED)));
+    const told = ops.filter((line) => line.includes(keptStopSentNote(APPROVED, "captain")));
     expect(told).toHaveLength(1);
     supervisor.disposeAll();
   });
@@ -265,6 +265,28 @@ describe("a repair of an approved change while its builder rests (INF-10951 part
       ].find((text) => text.includes("Thanks, and the test too."));
     await vi.waitFor(() => expect(words()).toBeDefined());
     expect(words()).not.toContain("a separate repair conversation");
+    supervisor.disposeAll();
+  });
+
+  // Outside request #1964, part 2's approved plan: "A rested builder's kept
+  // conversation level, which a repair reopens, takes the new effort too".
+  it("brings the builder back at the effort the task was given after it rested, not its kept level", async () => {
+    const harness = await resting();
+    const { supervisor, taskId } = harness;
+    expect(harness.builderOpen.level).not.toBe("low");
+    harness.tasks.updateFields(taskId, { reasoning: "low" }, "firstmate");
+
+    await supervisor.steer.steerCrewmate(taskId, "Also rename the meter.", "captain", {
+      via: CREWMATE_TAB_VIA,
+    });
+    const builder = () => harness.opened[0];
+    await vi.waitFor(() => expect(builder()?.promptCalls).toHaveLength(1));
+    expect(harness.lastOpen()).toMatchObject({
+      model: DEEP,
+      level: "low",
+      resume: "/tmp/s1.jsonl",
+      fresh: false,
+    });
     supervisor.disposeAll();
   });
 

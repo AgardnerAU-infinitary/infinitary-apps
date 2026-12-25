@@ -18,6 +18,7 @@ import {
   hasJoinedFixRefusal,
   hasMemberRefusal,
   promoted,
+  restoresHeldVersion,
   setFixRefusal,
   setMemberRefusal,
   setTrial,
@@ -62,7 +63,10 @@ export type TrialOwner = {
 };
 
 /** The fix's story as confirmed on its own branch, at its version. */
-export type ConfirmedFix = Pick<BatchChange, "taskId" | "branch" | "head" | "title" | "body">;
+export type ConfirmedFix = Pick<
+  BatchChange,
+  "taskId" | "branch" | "head" | "title" | "squashSubject" | "body"
+>;
 
 /**
  * Resolve whether `fix` would start or restart an early run on `repoId`, shared by `startTrial`
@@ -93,6 +97,7 @@ export function trialStartTarget(owner: TrialOwner, repoId: string, fix: Confirm
     currentTrial?.task === fix.taskId &&
     currentTrial.version === fix.head &&
     earlier?.title === fix.title &&
+    earlier.squashSubject === fix.squashSubject &&
     earlier.body === fix.body
   )
     return undefined;
@@ -259,7 +264,10 @@ export async function startTrial(owner: TrialOwner, repoId: string, fix: Confirm
  * - The fix's task closed: the batch stays held, as without a run.
  *
  * A run dropped while the branch is still at its commit puts the held version back on it,
- * so the batch goes on held where it was.
+ * so the batch goes on held where it was, unless a combine follows (`restoresHeldVersion`):
+ * a member left or was reworded, or a send-back made the batch wait for its fix. That
+ * combine pushes over the run's commit, and the held version pushed before it would only
+ * run checks it already failed.
  */
 export async function followTrial(
   owner: TrialOwner,
@@ -274,7 +282,7 @@ export async function followTrial(
   const repair = declarationOf(record, { taskId: trial.task, head: trial.version }) ?? trial.task;
   const drop = async (pushed?: string) => {
     const at = pushed ?? (await owner.pushedHead(forge, open.branch));
-    if (at === trial.head && owner.stillAt(repo))
+    if (at === trial.head && restoresHeldVersion(record) && owner.stillAt(repo))
       await (options.push ?? pushBatch)({
         repoDir: repo.path,
         branch: open.branch,
@@ -393,6 +401,7 @@ export async function followTrial(
   // runs, the batch waits for the run, since combining again would check the same content.
   if (
     approved.title === fix?.title &&
+    approved.squashSubject === fix.squashSubject &&
     approved.body === fix.body &&
     pull.readiness !== "behind" &&
     pull.readiness !== "conflict"
@@ -421,7 +430,8 @@ export function approvedFixInLine(
     return record;
   if (options.approved(trial.task, trial.version, repo) !== true) return record;
   const { commit: _commit, fix: _fix, generatedKept: _kept, ...change } = fix;
-  return { ...record, line: [...record.line, { ...change, at: options.now() }] };
+  const now = options.now();
+  return { ...record, line: [...record.line, { ...change, at: now, admitted: now }] };
 }
 
 /**

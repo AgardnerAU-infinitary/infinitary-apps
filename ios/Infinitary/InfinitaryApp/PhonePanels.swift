@@ -18,8 +18,12 @@ import SwiftUI
     private(set) var folded: Set<String>
     /// Whether the column is on the screen: a panel that is not runs on, out of sight, and is never stopped for it.
     var visible = false { didSet { if visible != oldValue { tellStates() } } }
-    /// INF-2820 piece 2: the phone's project focus, which every page hears in its view as a Mac window's panels do.
-    var focus: String? { didSet { if focus != oldValue { for host in pages { host.setFocus(focus) } } } }
+    /// INF-2820 piece 2: the phone's project focus, which every page hears in its view as a Mac window's panels do. A
+    /// panel set to other projects leaves the column under it (`PhonePanelOrder.offForFocus`) and its page runs on out of
+    /// sight, as a folded one's does, so All projects brings it back in its place with its fold.
+    var focus: String? {
+        didSet { if focus != oldValue { for host in pages { host.setFocus(focus) }; tellStates() } }
+    }
     /// The status mark's presses on their way to the computer, by panel and button (`statusPress`).
     private(set) var pressing: Set<String> = []
     /// The panels' cards on Home, held on this phone only.
@@ -49,11 +53,13 @@ import SwiftUI
 
     var available: Bool { session.servesPanels && !drawn.isEmpty }
 
-    /// The panels the column draws: every panel, except one that decides for itself and has not said it shows.
-    var drawn: [PhonePanel] { panels.filter(counts) }
+    /// The panels the column draws: every panel, except one that decides for itself and has not said it shows, and one the
+    /// project focus takes off.
+    var drawn: [PhonePanel] { PhonePanelOrder.inFocus(panels, layout: layout, focus: focus).filter(counts) }
     /// The panels that decide for themselves and have not said they show: mounted out of sight until they do.
     var undecided: [PhonePanel] { panels.filter { !counts($0) } }
     private func counts(_ panel: PhonePanel) -> Bool { !panel.ownPresence || hosts[panel.id]?.decidedShown == true }
+    private func offForFocus(_ id: String) -> Bool { PhonePanelOrder.offForFocus(id, layout: layout, focus: focus) }
 
     /// Reads the computer's panels and layout and hears their pushes, for as long as the computer serves them.
     func run() async {
@@ -62,6 +68,10 @@ import SwiftUI
             guard let self else { return }
             for host in pages { host.resync() }
             Task { await self.read() }
+        }
+        session.onPanelGrant = { [weak self] in
+            guard let self else { return }
+            for host in pages { host.regrant() }
         }
         await read()
     }
@@ -78,15 +88,17 @@ import SwiftUI
               layout: prefs.map(PhonePanelLayout.of(preferences:)) ?? layout)
     }
 
-    /// One live push, or a replay's pushes in order, which each page hears in one call.
+    /// One live push, or a replay's pushes in order, which each page hears in one call: those its reads, store or cards
+    /// hear (`PhonePanelRequest.pagePushes`), never the panel list's own, which only this model reads.
     private func heard(_ pushes: [PhonePanelPush]) {
         for push in pushes { heardList(push.channel, push.payload) }
-        if pushes.count == 1, let push = pushes.first {
+        let paged = pushes.filter { PhonePanelRequest.pagePushes.contains($0.channel) }
+        if paged.count == 1, let push = paged.first {
             for host in pages { host.push(push.channel, push.payload) }
             return
         }
         // Read into the page's form once for every page, rather than once a page.
-        let list = pushes.compactMap { push in (try? push.payload.foundation).map { ["channel": push.channel, "payload": $0] as [String: Any] } }
+        let list = paged.compactMap { push in (try? push.payload.foundation).map { ["channel": push.channel, "payload": $0] as [String: Any] } }
         guard !list.isEmpty else { return }
         for host in pages { host.pushes(list) }
     }
@@ -303,7 +315,7 @@ import SwiftUI
     }
 
     private func tellStates() {
-        for (id, host) in hosts { host.setState(collapsed: folded.contains(id), shown: visible) }
+        for (id, host) in hosts { host.setState(collapsed: folded.contains(id), shown: visible && !offForFocus(id)) }
     }
 
     /// A button in a panel's status mark, sent once as the desktop's details send it: Retry lifts a stop, Update panel
@@ -317,6 +329,8 @@ import SwiftUI
             switch press {
             case .retry: _ = try? await session.panelAsk(.pluginsRetry, [.string(panel.id)])
             case .update: _ = try? await session.panelAsk(.pluginsUpdate, [.string(panel.id)])
+            // A project panel's newer version asks for more: the computer puts up its add card.
+            case .allow: _ = try? await session.panelAsk(.pluginsAllow, [.string(panel.id)])
             case .askFirstmate: _ = try? await session.panelAsk(.pluginsAskFirstmate, [.string(panel.id)])
             case .askAgain(let integration, let action):
                 _ = try? await session.panelAsk(.pluginsAskAgain, [.string(panel.id), .string(integration), .string(action)])
@@ -429,7 +443,7 @@ private struct PhonePanelSection: View {
                 }
             }
             // A file the panel showed keeps its progress and Cancel in reach while the panel is folded.
-            PhonePanelFileStrip(opening: host.files)
+            PhonePanelFileStrip(opening: host.files, computer: host.computer)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("panel-\(panel.id)")

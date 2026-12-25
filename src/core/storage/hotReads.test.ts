@@ -1,46 +1,30 @@
-import type Database from "better-sqlite3";
+import Database from "better-sqlite3";
 import { expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
+import { mergeApproval } from "../../../tests/helpers/mergeApproval";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { statementsDuring } from "../../../tests/helpers/statementRuns";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { automationRulesOf } from "../automationViews";
 import { Scheduler } from "../orchestrator/scheduler";
+import { TASK_CLOSED_EVENT, TASK_EVENTS_ID, withTaskEvents } from "../orchestrator/taskEvents";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
+import { seedProject } from "../workspace/seedProject";
 import { ScheduleStore } from "./scheduleStore";
 import { TaskEventStore } from "./taskEventStore";
 
 function seekPlans<T>(db: Database.Database, table: string, read: () => T) {
-  const prototype = Object.getPrototypeOf(db.prepare("SELECT 1")) as {
-    get(this: { source: string }, ...args: unknown[]): unknown;
-    all(this: { source: string }, ...args: unknown[]): unknown[];
-  };
-  const queries: { sql: string; args: unknown[] }[] = [];
-  const { get, all } = prototype;
-  const getSpy = vi.spyOn(prototype, "get").mockImplementation(function (
-    this: { source: string },
-    ...args
-  ) {
-    queries.push({ sql: this.source, args });
-    return get.apply(this, args);
-  });
-  const allSpy = vi.spyOn(prototype, "all").mockImplementation(function (
-    this: { source: string },
-    ...args
-  ) {
-    queries.push({ sql: this.source, args });
-    return all.apply(this, args);
-  });
-  let result: T;
-  try {
-    result = read();
-  } finally {
-    getSpy.mockRestore();
-    allSpy.mockRestore();
-  }
+  const { result, runs } = statementsDuring(db, read);
   return {
     result,
-    plans: queries
-      .filter(({ sql }) => sql.includes(`FROM ${table} `))
-      .map(({ sql, args }) =>
+    plans: runs
+      .filter(
+        ({ source, method }) =>
+          (method === "get" || method === "all") &&
+          [`FROM ${table} `, `JOIN ${table} `].some((read) => source.includes(read)),
+      )
+      .map(({ source: sql, args }) =>
         (db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all(...args) as { detail: string }[]).map(
           ({ detail }) => detail,
         ),
@@ -103,6 +87,69 @@ it("reads the last recorded fire without sorting or loading the run bodies", () 
   }
 });
 
+// INF-11576: the minute tick's waiting runs and a first mate turn's served inbox
+// rows must seek their runs, not read every kept run and its prompt.
+it("seeks waiting runs and a served inbox row's run through their own indexes", () => {
+  const db = freshDatabase();
+  try {
+    const store = new ScheduleStore(db);
+    const now = Date.parse("2026-12-01T12:00:00Z");
+    const scheduler = new Scheduler({
+      store,
+      now: () => now,
+      notify: () => {},
+      broadcastEvent: () => {},
+    });
+    const rule = scheduler.create(
+      { kind: "every", minutes: 30 },
+      "Review new project issues",
+      true,
+    );
+    const fire = (plannedAt: number, inboxId: number): number => {
+      let runId = 0;
+      store.recordFire(
+        {
+          scheduleId: rule.id,
+          revision: rule.revision,
+          plannedAt,
+          firedAt: plannedAt + 400,
+          catchUp: false,
+          missed: 0,
+          prompt: rule.prompt,
+        },
+        { state: "enabled", nextFire: plannedAt + 1_800_000 },
+        now,
+        (id) => {
+          runId = id;
+          return inboxId;
+        },
+      );
+      return runId;
+    };
+    const handled = fire(now - 1_800_000, 41);
+    store.settle(handled, { delivery: "handled", at: now - 1_700_000, tasks: [], cards: [] });
+    const waiting = fire(now, 42);
+    const { result, plans } = seekPlans(db, "schedule_runs", () => [
+      store.waiting().map(({ id }) => id),
+      store.waiting(rule.id).map(({ id }) => id),
+      store.runByInbox(41)?.id,
+      store.runByInbox(42)?.id,
+      // A served captain message carries no run.
+      store.runByInbox(43),
+    ]);
+    expect(result).toEqual([[waiting], [waiting], handled, waiting, undefined]);
+    expect(plans).toEqual([
+      ["SCAN schedule_runs USING INDEX schedule_runs_waiting", "USE TEMP B-TREE FOR ORDER BY"],
+      ["SEARCH schedule_runs USING INDEX schedule_runs_waiting (schedule_id=?)"],
+      ...Array.from({ length: 3 }, () => [
+        "SEARCH schedule_runs USING INDEX schedule_runs_inbox (inbox_id=?)",
+      ]),
+    ]);
+  } finally {
+    db.close();
+  }
+});
+
 // INF-8155: idle reconcile must seek stop lines, not walk an on-request task's timeline.
 it("checks for a captain stop through only the stop-line index", () => {
   const db = freshDatabase();
@@ -139,6 +186,122 @@ it("checks for a captain stop through only the stop-line index", () => {
       data: { startPolicy: "on-request" },
     });
     expect(idleRead()).toEqual([false, at]);
+  } finally {
+    db.close();
+  }
+});
+
+// INF-16413: the idle pass reads every live task's start go each minute, so
+// it seeks the go lines alone, never every note and status line of the task.
+it("reads a task's start go through only the start-go index", () => {
+  const db = freshDatabase();
+  try {
+    const at = Date.parse("2026-12-01T12:00:00Z");
+    const tasks = new TaskService({ db, now: () => at });
+    const task = seedTask(tasks, {
+      id: "release-notes",
+      title: "Review the release notes",
+      status: "queued",
+      startPolicy: "on-request",
+    });
+    tasks.note(task.id, "Reviewed the release draft.", { actor: "crewmate", news: false });
+    const { result, plans } = seekPlans(db, "task_events", () => tasks.starts.goAt(task.id));
+    expect(result).toBeUndefined();
+    expect(plans.flat().filter((detail) => detail.includes("task_events"))).toEqual([
+      "SEARCH task_events USING INDEX task_events_start_go (task_id=?)",
+    ]);
+    tasks.starts.recordGo(task.id, "captain", { text: "You started it." }, true);
+    expect(tasks.starts.goAt(task.id)).toBe(at);
+  } finally {
+    db.close();
+  }
+});
+
+// INF-16759: the hold rules read each changed task's rules, and a presentation
+// pass changes every live task in one turn; compiling the read each time added
+// about 40 ms to the start's busiest turn on a record the captain's size
+// (tests/e2e/main-thread-freeze.spec.ts).
+it("reads each task's hold rules again with no statement compiled again", async () => {
+  const db = freshDatabase();
+  try {
+    const at = Date.parse("2026-12-01T12:00:00Z");
+    const tasks = new TaskService({ db, now: () => at });
+    const held = seedTask(tasks, {
+      id: "release-notes",
+      title: "Review the release notes",
+      status: "idle",
+    });
+    const run = seedTask(tasks, {
+      id: "windows-run",
+      title: "Run the alpha on Windows",
+      status: "running",
+    });
+    const scheduler = new Scheduler({
+      store: new ScheduleStore(db),
+      now: () => at,
+      notify: () => {},
+      broadcastEvent: () => {},
+      events: withTaskEvents(tasks),
+    });
+    const rule = scheduler.create(
+      {
+        kind: "event",
+        integration: TASK_EVENTS_ID,
+        event: TASK_CLOSED_EVENT,
+        filter: { task: run.key || run.id },
+      },
+      "The Windows run of the alpha finished.",
+      false,
+      undefined,
+      undefined,
+      { task: held.id },
+    );
+    await scheduler.settled();
+    const read = () =>
+      [scheduler.linked(held.id), scheduler.linked(run.id), scheduler.linked()].map((rules) =>
+        rules.map(({ id }) => id),
+      );
+    expect(read()).toEqual([[rule.id], [], [rule.id]]);
+    const prepare = vi.spyOn(Database.prototype, "prepare");
+    const again = read();
+    const compiled = prepare.mock.calls.map(([sql]) => sql);
+    prepare.mockRestore();
+    expect(compiled).toEqual([]);
+    expect(again).toEqual([[rule.id], [], [rule.id]]);
+  } finally {
+    db.close();
+  }
+});
+
+// INF-17151's independent review: a merge card's redraw looked for approved versions by searching
+// every change of the project once for each commit under the change, 0.6 s on the main thread for
+// 256 commits in a project of 15,000 changes.
+it("finds the approved versions under a change in one pass over the project's versions", () => {
+  const db = freshDatabase();
+  try {
+    const tasks = new TaskService({ db, strict: true });
+    seedProject(db, { id: "meter", name: "meter", path: scratchDir("infinitary-approved-under-") });
+    const approved = "4f2a9c1d".repeat(5);
+    for (const id of ["exports", "totals"])
+      seedTask(tasks, {
+        id,
+        title: `Add the ${id}`,
+        status: "idle",
+        repoId: "meter",
+        branch: `inf/${id}`,
+        worktreeDir: scratchDir(`infinitary-approved-${id}-`),
+      });
+    seedDelivery(tasks, "exports", {
+      headSha: approved,
+      mergeAuthorization: mergeApproval("meter", [approved]),
+    });
+    const under = ["9".repeat(40), approved, "a".repeat(40)];
+    const { result, plans } = seekPlans(db, "change_versions", () =>
+      tasks.graph.approvedAmong({ id: "totals", repoId: "meter" }, under),
+    );
+    expect(result).toEqual([approved]);
+    const versions = plans.flat().filter((step) => step.startsWith("SEARCH v "));
+    expect(versions).toEqual([expect.stringMatching(/\(change_id=\?\)$/)]);
   } finally {
     db.close();
   }

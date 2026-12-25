@@ -14,7 +14,9 @@ extension PhoneJourney {
     /// past card's with only the gauge note, since the letter is listed once by the newest card holding it; the viewer
     /// opens at the pressed picture and steps through the three distinct pictures in the list's order; the recording
     /// plays to its end; Listen plays the clip in a strip that goes when another tab shows; Open shows the letter in the
-    /// system viewer; the past card's link shows that card on Home.
+    /// system viewer; the past card's link shows that card on Home. The same record's Timeline tab (#457) sits after
+    /// Info and before Cards and draws the desktop's lanes, and a press on a lane lists its stretches. In Arabic with
+    /// Egypt's digits (INF-14151), the viewer opened at the second picture counts it ٢ من ٣.
     func testTaskFiles() async throws {
         // The check's simulators have no sound device, so a clip keeps its time on the app's stand-in clock.
         app.launchEnvironment["INFINITARY_TEST_SOUND_CLOCK"] = "1"
@@ -42,6 +44,26 @@ extension PhoneJourney {
         XCTAssertTrue(cardsTab.waitForPresence(timeout: 10), app.debugDescription)
         // The record's tabs as they stand, before any Files step: the change's Before and After of the tab strip.
         picture("task-record-tabs")
+
+        // #457's phone part: the Timeline tab sits after Info and before Cards and draws the desktop's lanes on one
+        // clock; a press on a lane picks it and lists its stretches.
+        let timelineTab = app.buttons["record-tab-timeline"]
+        XCTAssertTrue(timelineTab.waitForPresence(timeout: 10), "The record has no Timeline tab\n\(app.debugDescription)")
+        XCTAssertEqual(timelineTab.label, "Timeline")
+        let beside = ["info", "timeline", "cards"].map { app.buttons["record-tab-\($0)"] }
+        XCTAssertEqual(beside.map(\.frame.minX), beside.map(\.frame.minX).sorted(), "The tabs run Info, Timeline, Cards")
+        tapOnPhone(timelineTab)
+        let timeline = app.descendants(matching: .any).matching(identifier: "task-timeline").firstMatch
+        XCTAssertTrue(timeline.waitForPresence(timeout: 10), app.debugDescription)
+        let lanes = ["working", "checks", "review", "waiting-on-you", "waiting-in-line", "merging", "nothing-recorded"]
+            .map { app.buttons["task-time-lane-\($0)"] }.filter(\.exists)
+        XCTAssertFalse(lanes.isEmpty, app.debugDescription)
+        XCTAssertEqual(lanes.map(\.frame.minY), lanes.map(\.frame.minY).sorted(), "The lanes run in the Mac's order")
+        try await appearances("task-timeline", showing: timeline)
+        tapOnPhone(lanes[0])
+        XCTAssertTrue(app.descendants(matching: .any)["task-time-stretches"].waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(lanes[0].isSelected, app.debugDescription)
+        picture("task-timeline-picked")
 
         // The tab sits after Cards and before Activity, its count beside its name.
         let filesTab = app.buttons["record-tab-files"]
@@ -129,6 +151,30 @@ extension PhoneJourney {
         let olderLink = app.buttons.matching(identifier: "task-files-card-link").element(boundBy: 1)
         revealInRecord(olderLink); tapOnPhone(olderLink)
         XCTAssertTrue(cardHeading(olderTitle).waitForPresence(timeout: 20), app.debugDescription)
+
+        // INF-14151: in Arabic with a region that writes Arabic digits, as Egypt's does, the viewer writes the picture's
+        // place in the same digits as the total, ٢ من ٣ at the second of three, never 2 من ٣. Foundation may set the
+        // place apart as its own direction (U+2068 and U+2069 around it), so the count reads as either form.
+        app.terminate()
+        app.launchArguments = ["-AppleLanguages", "(ar)", "-AppleLocale", "ar_EG"]
+        try await launchPhoneApp(app)
+        XCTAssertTrue(app.staticTexts["card-title"].waitForPresence(timeout: 20), app.debugDescription)
+        showCard(newerTitle)
+        XCTAssertTrue(taskKey.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(taskKey)
+        XCTAssertTrue(filesTab.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(filesTab)
+        XCTAssertTrue(list.waitForPresence(timeout: 10), app.debugDescription)
+        let secondPicture = app.buttons.matching(identifier: "task-files-picture").element(boundBy: 1)
+        revealInRecord(secondPicture); tapOnPhone(secondPicture)
+        XCTAssertTrue(viewer.images["Card picture"].waitForPresence(timeout: 20), app.debugDescription)
+        let caption = app.staticTexts[pictures[1]]
+        XCTAssertTrue(caption.waitForPresence(timeout: 10), "The viewer did not open at picture 2, \(pictures[1])\n\(app.debugDescription)")
+        waitForSteadyTarget(caption)
+        // The pictures come before the count's check, so a failing run still shows what the count read.
+        try await appearances("task-files-picture-viewer-arabic", showing: caption)
+        let position = app.staticTexts.matching(NSPredicate(format: "label IN %@", ["٢ من ٣", "\u{2068}٢\u{2069} من ٣"])).firstMatch
+        XCTAssertTrue(position.waitForPresence(timeout: 10), "The count's place and total are not both in Arabic digits\n\(app.debugDescription)")
     }
 
     /// The record scrolls in its own scroller, not the card's, so `reveal` cannot reach into it: this drags the scroller

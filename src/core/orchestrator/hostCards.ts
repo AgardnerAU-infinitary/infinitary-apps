@@ -649,6 +649,14 @@ export function authDecisionCard(
 }
 
 /**
+ * The action of the sign-in card a task waiting behind `forge-sign-in:<host>`
+ * raised, as against the one the host's refusal raised under the same id:
+ * the typed mark `ForgeSignInWaits` reads to take only that card down once
+ * no task waits (docs/forge.md, "Dispatch-time sign-in refusal").
+ */
+export const FORGE_SIGN_IN_WAITING_ACTION = "sign-in-waiting";
+
+/**
  * The one host card for a sign-in where projects live (git integration PR
  * 1.2): "Sign in to GitHub again" for one the host refused, whose one action
  * lands on Settings -> Integrations with the sign-in already started (its
@@ -670,6 +678,8 @@ export function forgeSignInCard(
     reauth?: boolean;
     cli?: boolean;
     there?: { deviceId: string; project: string; place: PlaceWords };
+    /** The title names this computer, as a card for one of several accounts does. */
+    here?: boolean;
   } = {},
 ): HostCard {
   const there = options.there;
@@ -705,7 +715,7 @@ export function forgeSignInCard(
         : ` ${waitingChanges} pull requests are waiting on it.`;
   return hostCard({
     id,
-    title: forgeSignInTitle(name, reauth),
+    title: forgeSignInTitle(name, reauth, options.here ? `on ${HERE.this}` : undefined),
     meta: name,
     body: reauth
       ? `<p>${cli ? forgeCliRefusedText(name) : forgeRefusedText(name)}${waiting}</p><p>${LOCAL_PROJECTS_UNAFFECTED}</p>`
@@ -713,7 +723,7 @@ export function forgeSignInCard(
 
     actions: [
       {
-        id: "sign-in",
+        id: reauth ? "sign-in" : FORGE_SIGN_IN_WAITING_ACTION,
         label: cli ? INTEGRATIONS_WORDS.open : reauth ? "Sign in again" : `Sign in to ${name}`,
         variant: "primary",
         effect: { kind: "open", target: "projects", signIn: host },
@@ -822,12 +832,15 @@ export function firstmatePicturesCard(input: {
   });
 }
 
+const SIGN_IN_AGAIN_NOT_NOW = said("cardSignInAgainNotNow");
+
 /**
  * The card a moved first mate raises for one sign-in the old home had
  * (docs/devices.md, "What stays"): the move copied none, so it asks for each
  * here, landing on Subscriptions with that provider's new account's sign-in
  * started under its Add account chips, or on Projects with that host's
- * sign-in started.
+ * sign-in started. Not now is the captain's no: it only closes the card,
+ * which is never raised again, since the card is asked once.
  */
 export function signInAgainCard(
   id: string,
@@ -839,16 +852,26 @@ export function signInAgainCard(
     id,
     title: `Sign in to ${signIn.name} on ${HERE.this}`,
     meta: signIn.name,
-    body: `<p>Your first mate moved here from ${escapeHtml(from)}, which keeps its own sign-ins. Sign in to ${name} here so your first mate and crew can use it.</p>`,
+    body: [
+      `<p>Your first mate moved to ${HERE.this} from ${escapeHtml(from)}, which keeps its own sign-ins. Sign in to ${name} on ${HERE.this} so your first mate and crew can use it.</p>`,
+      cardWordsMark([SIGN_IN_AGAIN_NOT_NOW]),
+    ].join(""),
     actions: [
       {
         id: "sign-in",
         label: `Sign in to ${signIn.name}`,
         variant: "primary",
+        default: true,
         effect:
           signIn.kind === "forge"
             ? { kind: "open", target: "projects", signIn: signIn.id }
             : { kind: "open", target: "subscriptions", addAccount: signIn.id },
+      },
+      {
+        id: "not-now",
+        label: englishOf(SIGN_IN_AGAIN_NOT_NOW),
+        variant: "secondary",
+        declines: true,
       },
     ],
   });
@@ -1010,6 +1033,83 @@ export function antigravityOwnFolderCard(input: {
   });
 }
 
+/** The card naming that Antigravity moved onto agy's own sign-in (`antigravityAgySignInCard`), one per computer. */
+export function antigravityAgySignInCardId(computer: string | null): string {
+  return computer === null
+    ? "card-antigravity-agy-sign-in"
+    : `card-antigravity-agy-sign-in-${computer}`;
+}
+
+/**
+ * The one card a computer whose saved Antigravity setup moved onto one
+ * account on agy's own sign-in gets (docs/antigravity-client.md, "One
+ * account on agy's own sign-in"): which account it kept, that the sign-ins
+ * Infinitary saved are deleted, that the others are removed when there were
+ * any, and where to sign agy in again.
+ */
+export function antigravityAgySignInCard(input: {
+  label: string;
+  removedAny: boolean;
+  /** The computer that runs work it moved on, by id and in words ("on Mac mini"); absent for the home. */
+  there?: { computer: string; where: string };
+}): HostCard {
+  const account = input.label;
+  const there = input.there;
+  return hostCard({
+    id: antigravityAgySignInCardId(there?.computer ?? null),
+    title: m.cardAntigravityAgySignInTitle(),
+    meta: FIRSTMATE_CARD_META,
+    body: [
+      `<p>${escapeHtml(there ? m.cardAntigravityAgySignInBodyThere({ account, where: there.where }) : m.cardAntigravityAgySignInBody({ account }))}</p>`,
+      ...(input.removedAny
+        ? [
+            `<p>${escapeHtml(there ? m.cardAntigravityAgySignInRemovedThere() : m.cardAntigravityAgySignInRemoved())}</p>`,
+          ]
+        : []),
+      `<p>${escapeHtml(m.cardAntigravityAgySignInCheck())}</p>`,
+    ].join(""),
+    actions: [
+      {
+        id: "open-settings",
+        label: m.cardAntigravityAgySignInOpen(),
+        variant: "primary",
+        default: true,
+        effect: { kind: "open", target: "settings" },
+      },
+    ],
+  });
+}
+
+/** The card naming where a first mate moved from a provider that runs crewmates only (`firstmateCrewOnlyCard`). */
+export const FIRSTMATE_CREW_ONLY_CARD_ID = "card-fm-crew-only";
+
+/**
+ * The one card a first mate saved on a provider that now runs crewmates
+ * only gets when it moves (docs/architecture.md, "A first mate saved on a
+ * crew-only provider"): it names the model it moved to, the Auto pick, and
+ * where to choose another.
+ */
+export function firstmateCrewOnlyCard(input: { provider: string; model: string }): HostCard {
+  return hostCard({
+    id: FIRSTMATE_CREW_ONLY_CARD_ID,
+    title: m.cardFirstmateCrewOnlyTitle({ model: input.model }),
+    meta: FIRSTMATE_CARD_META,
+    body: [
+      `<p>${escapeHtml(m.cardFirstmateCrewOnlyBody({ provider: input.provider, model: input.model }))}</p>`,
+      `<p>${escapeHtml(m.cardFirstmateCrewOnlyChoose())}</p>`,
+    ].join(""),
+    actions: [
+      {
+        id: "open-settings",
+        label: m.cardFirstmateCrewOnlyOpen(),
+        variant: "primary",
+        default: true,
+        effect: { kind: "open", target: "settings" },
+      },
+    ],
+  });
+}
+
 /** The card asking whoever holds a sign-in of a provider turned off for now to move (`comingSoonCard`). */
 export function comingSoonCardId(providerId: string): string {
   return `card-coming-soon-${providerId}`;
@@ -1017,7 +1117,7 @@ export function comingSoonCardId(providerId: string): string {
 
 /**
  * The one card a saved sign-in of a provider turned off for now gets
- * (docs/antigravity-client.md, "Off for now"): the provider no longer runs
+ * (docs/architecture.md, "Provider set"): the provider no longer runs
  * the first mate or crew, so it asks for another subscription and lands on
  * the Intelligence tab, where the provider's chip reads coming soon.
  */

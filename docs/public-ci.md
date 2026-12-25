@@ -34,12 +34,13 @@ Do not share reusable runner workspaces, dependency stores, caches or deployment
 An outside contributor's pull request runs only on GitHub's hosted machines, whatever the routing variables say (`docs/testing.md`, "An outside contributor's pull request"):
 
 - the branch check and the docs site's check on hosted Ubuntu;
-- the tests the swept batch runs: the code checks, every Linux test group and journey and the Linux startup fixtures on hosted Ubuntu, and the three Mac lanes with every journey on hosted macOS;
+- the tests the swept batch runs: the code checks, every Linux test group and journey and the Linux startup fixtures on hosted Ubuntu, and the three Mac lanes on hosted macOS with every journey but the tenth desktop group's, which only the project's Mac grades and the batch runs after the click;
 - each journey file the change edits three rounds and then by itself on hosted Ubuntu, and once on hosted macOS;
 - the Windows installer's build on hosted Windows, when the change reaches it;
 - the Android app's build, JVM tests, pictures and emulator journeys on hosted Ubuntu, when the change reaches it.
 
-When a `contributors.yml` job fails or times out, `contributor-stop.yml` stops the remaining checks in that attempt, including queued Mac jobs.
+A failed test group, Mac lane or Linux journey group first runs its failed test files three more rounds on the same version in its own job, as the swept batch confirms its own, and passes when every round passes (`docs/testing.md`, "An outside contributor's pull request").
+When a `contributors.yml` job fails or times out, `contributor-stop.yml` stops the remaining checks in that attempt, including queued Mac jobs; a group under its confirm has not ended, so the stop waits for it.
 On each outside pull request attempt it reads the attempt and its jobs from hosted Ubuntu, without checking out code or taking write permission.
 It stops each reusable workflow call through its concurrency group, keyed by run, attempt and call.
 A completed attempt needs no stop; a rerun has its own groups.
@@ -55,7 +56,7 @@ So from the click on, the batch's checks run it on the project's own machines wi
    GitHub starts the contributor agreement check and the Careful review check at once, which need no run approval ("The contributor agreement check", "The Careful review check"); every other check waits for the captain's approval of the run.
    The check-file flag labels it `needs triage` ("Intake").
 2. **An intake round reads it and proposes.**
-   Six times each day an intake round runs in two steps (`docs/outside-intake.md`): first a fenced reader ("Outside intake read") lists and reads what changed since the crew last answered and returns a digest; when it lists anything, a read-only crewmate ("Outside intake round") reads that digest and the task record, drafts a reply for each item and owns the captain's card.
+   Six times each day an intake round runs (`docs/outside-intake.md`): a read-only crewmate ("Outside intake list") decides from GitHub's metadata alone which items changed since the crew last answered and splits them into batches of up to 20; a fenced reader ("Outside intake read") reads each batch and returns a digest; and a read-only crewmate ("Outside intake round") reads each digest and the task record and drafts a reply for each item, while one "Outside intake picks" task owns the captain's card.
    While either required check fails the pull request waits on its author unread.
    Once both pass, the round judges it against six criteria, among them its size, how it fits `STRATEGY.md`, an agreed need (it closes an issue the project accepted or welcomed, or fixes a bug the round confirms on `main`) and its author allowing edits by maintainers ("Which pull requests reach the review"), and drafts the reply that fits.
    It drafts no run approval: every check but the two above waits for the crew's review and the captain's click.
@@ -63,7 +64,7 @@ So from the click on, the batch's checks run it on the project's own machines wi
    A reply that plainly follows the method goes to a send task that never reads the pull request's words: it checks each draft, and sends the ones the captain's intake direction covers with no click (`docs/outside-intake.md`, "The send task").
    Anything odd, or that no direction covers, waits on a card, and the ticked replies go out.
 4. **The crew reviews it before any check runs.**
-   Once it is accepted and its file list holds a release note or exclusion and every catalog language its English words need, the round files its review while its runs wait, for up to three pull requests a round, and the first mate starts it under the intake rules' standing yes as a fresh review task naming the pull request's number, never the filed follow-up itself, unless a review of that pull request has already started and not closed ("The review" in `docs/outside-intake.md`).
+   Once it is accepted and its file list holds a release note or exclusion and every catalog language its English words need, the round files its review while its runs wait, with up to three reviews open at once, and the first mate starts it under the intake rules' standing yes as a fresh review task naming the pull request's number, never the filed follow-up itself, unless a review of that pull request has already started and not closed ("The review" in `docs/outside-intake.md`).
    A crewmate reads its whole change against `main`, never runs it, and either asks for changes on a card or shows the captain a run card: what it found, each criterion met, each check file the change edits and what that edit does, the waiting runs and about 460 hosted minutes they cost.
    The captain's click on Run its checks approves the runs waiting on that version and nothing else, once any of the project's own batch or alpha checks finish; each new version, whoever pushed it, needs a new review and a new click.
 5. **GitHub's machines run them, and the crew shows the merge card.**
@@ -100,6 +101,8 @@ Keep fork workflow write tokens and secrets restricted at the host: an outside p
 It starts when `ci`, `contributors` or `docs-site` finishes a run for a pull request from another copy of the project; the project's own branches start nothing here.
 
 - It reads every job of that version's newest run of each of the three workflows and keeps the failed and timed-out ones; a run GitHub marked failed without starting a job, such as an unapproved run of a closed pull request, names nothing.
+- A run cancelled after one of its jobs failed is read as a failed run: `contributor-stop.yml` cancels the rest of a `contributors` attempt once a job fails, so such a run usually ends cancelled.
+  A cancelled run with no failed job, such as a rerun stopped before any job ended, checked nothing and writes nothing, so it leaves an earlier run's comment and label as they were; main's reading below passes over such a run by the same rule.
 - It leaves out a job whose check also failed in main's newest finished run of `main.yml` that checked something, matching the check by the innermost level of the job's name without its trigger (`scripts/ci-job-names.mjs`), so the contributor's `Integration tests (Linux; group 1/2)` and main's are one check.
   A cancelled run with no failed job, such as a paused run or one that left an outside merge to the next batch, checked nothing and is passed over; a run cancelled after a job failed, so a newer run could start, still counts.
   Only the jobs `contributors` runs through `verify.yml` and `linux-startup.yml` have a counterpart on main; main runs none of the jobs `ci` and `docs-site` run on a pull request, so those are never left out.
@@ -111,6 +114,8 @@ It starts when `ci`, `contributors` or `docs-site` finishes a run for a pull req
 - A run of the same version, such as a maintainer's rerun, reads the version again; once nothing the comment names is left for the pull request to fix, it edits the comment to say so, and when the note put the label on and both required checks pass, it takes the label off and adds `needs triage`, as the author's push does.
   The note's label comes off this way even after a maintainer's reply asking for changes; only a label already on before the note's first comment stays.
   A later failure at that version names the checks again and puts the label back, as it puts it on after a comment that named none.
+- A version the maintainer's crew pushed as an update, the `to` of a crew-update mark from an account that can write ("The Careful review check"), is no event of the author's, so the required checks leave the label on ("Intake").
+  Once every run of `ci`, `contributors` and `docs-site` at that version finished passing and both required checks pass, the note takes off the label its comment put on a version the crew's updates lead from, while that comment still names a check, and adds `needs triage`, as the author's push does; it writes no comment, since the crew's update comment already said what changed.
 - A rerun checks the same merge with `main` as the run's first attempt, since GitHub reruns a run at its first commit: it settles a failure main shared by chance, such as a flaky test or a machine fault, but a check that main's own code fix made pass fails again, and the note names it, so the author's next push checks the version against the fixed `main`.
 - A run of an older version, once a newer push replaced it, or of a closed pull request writes nothing.
 
@@ -150,7 +155,7 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
 - **Waiting on the author.**
   After each required check writes its status, it labels an outside pull request `waiting on author` while either required check fails; once both pass on the author's own event (a push, an edit, a reopening or an acceptance), the label comes off and `needs triage` goes on (`scripts/intake-labels.mjs`).
   A maintainer's event never takes the label off here, so a reply asking for changes holds although both checks pass.
-  A failed run of `ci`, `contributors` or `docs-site` also adds the label through the failed-check note, unless every failed check also fails on `main`, and a passing rerun of that version takes the note's label off again, even after such a reply ("The failed-check note").
+  A failed run of `ci`, `contributors` or `docs-site` also adds the label through the failed-check note, unless every failed check also fails on `main`, and a passing rerun of that version, or the crew's update of it whose every check passes, takes the note's label off again, even after such a reply ("The failed-check note").
 - **The triage mark.**
   `triage-mark.yml` reads each new comment (`scripts/triage-mark.mjs`).
   A comment from an account that can write to the project, judged by GitHub's collaborator permission API and never by the comment's author relation, may end with `<!-- infinitary-triage v1 disposition=NAME -->`.
@@ -161,7 +166,7 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
   | `duplicate` | adds `duplicate` | as not planned |
   | `needs-info` | adds `waiting on author` | no |
   | `accepted` | adds `accepted` | no |
-  | `declined` | none | as not planned |
+  | `declined` | takes `accepted` off | as not planned |
   | `answered` | none | as completed |
   | `changes-requested` (pull requests only) | adds `waiting on author` | no |
   | `released` | adds `released` | as completed, if still open |
@@ -174,8 +179,14 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
   `waiting-on-author.yml` runs each day on hosted Ubuntu and reads only open items labeled `waiting on author` (`scripts/waiting-on-author.mjs`).
   An item starts waiting at the later of the label's newest addition and its author's newest comment, reopening or push.
   After 14 days it gets one reminder; 14 days after that reminder it closes, issues as not planned, with a note inviting a new one that links it.
+- **The intake shadow.**
+  `intake-shadow.yml` runs outside intake's reading, drafting and checking on GitHub in shadow, posting nothing (`docs/outside-intake.md`, "On GitHub, in shadow").
+  It starts on a new issue, a new comment, every 30 minutes and by hand, never on a pull request event, and checks out only the default branch.
+  A list with no model reads metadata; a reader, a drafter and a checker run Claude Code with no shell, web or write tool, signed in by a dedicated Claude plan's token, which is a secret of the `intake-agents` environment that admits only `main`; a gate with no model stores each decision as a run artifact.
+  Before a run starts a batch, its list checks with no token that Claude Code starts, and a batch whose read failed is neither drafted nor checked.
+  Every job runs on GitHub's hosted Ubuntu with a read-only token and no cache, and a run starts at most 25 batches of 20, and a day 60 (`tests/intake-shadow-workflow.test.ts`).
 - **The pull request limit.**
-  The project's interaction limits allow each account without write access at most 3 open pull requests, drafts not counted; GitHub offers this setting in Settings, Moderation options, Interaction limits, and no API to read it.
+  The project's interaction limits allow each account without write access at most 3 open pull requests, drafts not counted; GitHub offers this setting in Settings, Moderation options, Interaction limits, and only the repository's admins can read it through the API (`GET /repos/{owner}/{repo}/interaction-limits/pulls/creation-cap`).
 
 The labels are `needs triage`, `waiting on author`, `accepted`, `released`, `pr-welcome`, `idea` and `question`, beside GitHub's defaults and the project's own.
 Like the agreement check, the triage mark and the timer check out only their own scripts from the default branch, never a pull request's code, read words only as data, use no secret beyond their token, hold only issue and pull request writes and run on GitHub's hosted Ubuntu; neither uses `pull_request_target` (`tests/outside-intake.test.ts`).
@@ -237,7 +248,7 @@ Workflows the policy does not target stay unrestricted, and none of them starts 
 
 ## Release environments
 
-At the destination, configure branch rules allowing only `main` on `desktop-release`, `mac-installer-signing`, `ios-release`, `docs-site` and `release-announcement`, and on `windows-signing` if Windows signing is enabled.
+At the destination, configure branch rules allowing only `main` on `desktop-release`, `mac-installer-signing`, `ios-release`, `docs-site`, `release-announcement` and `intake-agents`, and on `windows-signing` if Windows signing is enabled.
 Do not add a tag rule or a bypass for ordinary branch checks.
 Place credentials in the environment of their consumers, not in repository- or organization-wide secret stores accessible from the destination:
 
@@ -247,6 +258,7 @@ Place credentials in the environment of their consumers, not in repository- or o
 | `mac-installer-signing` | Developer ID certificate and password and the App Store Connect values used by signed installer verification |
 | `ios-release` | App Store Connect values used for TestFlight readiness, upload, availability and external testing |
 | `docs-site` | Docs site publishing credentials |
+| `intake-agents` | The intake shadow's Claude plan token, `CLAUDE_CODE_OAUTH_TOKEN` (`docs/outside-intake.md`, "On GitHub, in shadow") |
 | `release-announcement` | The Discord webhook and the X OAuth client ID and secret, rotating refresh token and repository-scoped Environments write token (`docs/alpha.md`, "Announcing a stable") |
 
 The signed installer workflow (`mac-installer.yml`) declares no credentials, and `release.yml` and `verify.yml` call it with `secrets: inherit`: a called workflow reads its job environment's credentials only when its caller hands its secrets on.

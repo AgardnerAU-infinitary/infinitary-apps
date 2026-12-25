@@ -1,10 +1,11 @@
-import type { DecisionsView } from "@shared/decisions";
+import type { DecisionLastAnswer, DecisionsView } from "@shared/decisions";
 import { DEFAULT_DECISIONS } from "@shared/decisions";
 import {
   DECISION_APPROVAL_VERSION,
   DECISION_FIRST_APPROVAL_VERSION,
   decisionUsesView,
 } from "@shared/decisionUses";
+import { inLanguage } from "@shared/i18n/current";
 import type { ModelSlotsView } from "@shared/modelSlots";
 import type { RoutingSettings } from "@shared/quota";
 import { reasoningWord } from "@shared/reasoning";
@@ -42,14 +43,19 @@ function render(
   slots: ModelSlotsView,
   decisions: DecisionsView | null = DECISIONS,
   routing: RoutingSettings = ROUTING,
+  saving = false,
+  { open = true, decisionsError }: { open?: boolean; decisionsError?: string } = {},
 ) {
   return renderToStaticMarkup(
     <ModelsSection
+      saving={saving}
       slots={slots}
       routing={routing}
       decisions={decisions}
-      open={true}
+      decisionsError={decisionsError}
+      open={open}
       onToggle={() => {}}
+      accountsKey=""
       focusAccountId={null}
       onFocused={() => {}}
       onSaveRouting={() => {}}
@@ -146,7 +152,7 @@ describe("ModelsSection - slot taglines", () => {
     // An ask for premium waits rather than running lower on its own
     // (crewSupervisor's reasoning wait), so the empty level says so.
     expect(hint("premium")).toContain(
-      "Empty. Work that asks for premium waits until you add a model here or choose to run it lower.",
+      "Empty. Work that asks for an on demand model waits until you add a model here or choose to run it lower.",
     );
     expect(html).not.toContain("Everyday work");
     expect(html).not.toContain("Quick fixes, triage");
@@ -309,7 +315,7 @@ describe("ModelsSection - the decision row names only the model answering", () =
     ...(pin ? { pinned: pin } : {}),
   });
   const row = (html: string) =>
-    html.match(/data-decision-row="answerer"[\s\S]*?Decision model actions/)?.[0] ?? "";
+    html.match(/data-decision-row="answerer"[\s\S]*?data-decisions-list/)?.[0] ?? "";
   const header = (html: string) => html.match(/fm-subs-disclose-head[\s\S]*?<\/button>/)?.[0] ?? "";
 
   it("names a pick that is not in use while it is the model answering", () => {
@@ -343,6 +349,69 @@ describe("ModelsSection - the decision row names only the model answering", () =
     expect(row(html)).toContain("chosen model unavailable · decisions go unanswered");
     expect(row(html)).toContain('data-tone="warn"');
     expect(header(html)).toContain("decisions unanswered");
+  });
+});
+
+// Intent: #683 - after Jev's reader check answered, the row read "last answer
+// fails · 2222 tokens", an untranslated option id that also read like a failed
+// call. It names the use and each reading in the window's language instead.
+describe("ModelsSection - the decision row's last answer", () => {
+  const slots: ModelSlotsView = {
+    models: [
+      {
+        provider: "openai-codex",
+        providerLabel: "Codex",
+        id: "gpt-6-luna",
+        label: "GPT-6 Luna",
+        slots: ["low"],
+      },
+    ],
+    byName: [],
+    usingDefaults: false,
+  };
+  const jevAnswered = (last: DecisionLastAnswer): DecisionsView => ({
+    ...DECISIONS,
+    settings: {
+      ...DEFAULT_DECISIONS,
+      answerer: { kind: "native", id: "jev" },
+      egress: { jev: { enabled: true, consentedVersion: DECISION_APPROVAL_VERSION } },
+    },
+    natives: DECISIONS.natives.map((native) => ({
+      ...native,
+      state: "ready",
+      keyStored: true,
+      consented: true,
+      last,
+    })),
+  });
+  const readerCheck: DecisionLastAnswer = {
+    value: "fails",
+    tokens: 2222,
+    at: Date.parse("2026-12-12T16:09:00.000Z"),
+    use: "card-reader",
+    answers: [
+      { question: "clear-sentences", value: "fails" },
+      { question: "effect-stated", value: "passes" },
+    ],
+  };
+  const lastLine = (html: string) =>
+    html.match(/data-decision-last-answer[^>]*>([^<]*)</)?.[1]?.replaceAll("&#x27;", "'");
+
+  it("names the use and each reading in words", () => {
+    expect(lastLine(render(slots, jevAnswered(readerCheck)))).toBe(
+      "last answer · Reader check on cards: sentences too long and opening says what it means · 2,222 tokens",
+    );
+  });
+
+  it("says it in the window's language", () => {
+    expect(lastLine(inLanguage("zh-Hans", () => render(slots, jevAnswered(readerCheck))))).toBe(
+      "上次回答 · 卡片读者检查：句子太长和开头说明了对你的意义 · 2,222 个 token",
+    );
+  });
+
+  it("says the tokens alone for a home that does not name the use", () => {
+    const { use: _use, answers: _answers, ...older } = readerCheck;
+    expect(lastLine(render(slots, jevAnswered(older)))).toBe("last answer · 2,222 tokens");
   });
 });
 
@@ -529,7 +598,7 @@ describe("ModelsSection - muted provider display", () => {
         `<span>${provider}</span><span class="fm-models-chip-label">${label}</span>`,
       );
     }
-    expect(html).toContain('aria-label="Remove Claude Fable 5.1 from premium tasks"');
+    expect(html).toContain('aria-label="Remove Claude Fable 5.1 from on demand tasks"');
   });
 
   it("renders a provider-only label once without empty model text and retains its pinned star", () => {
@@ -555,5 +624,74 @@ describe("ModelsSection - muted provider display", () => {
     });
     expect(pinned).toContain('aria-label="Claude ✱"');
     expect(pinned).toContain('<span class="fm-models-chip-label"> ✱</span>');
+  });
+});
+
+// INF-10279's recommendation, carried by INF-16365: while a write is out the board says so, not only greys out.
+describe("ModelsSection - a write still out", () => {
+  const slots: ModelSlotsView = {
+    models: [
+      {
+        provider: "openai-codex",
+        providerLabel: "Codex",
+        id: "gpt-5.6-sol",
+        label: "GPT 5.6 Sol",
+        slots: ["high"],
+      },
+    ],
+    byName: [],
+    usingDefaults: false,
+  };
+  const status = (html: string) => html.match(/data-models-saving[^>]*>([^<]*)</)?.[1] ?? "";
+
+  it("says Saving while a write is out, and nothing once it answered", () => {
+    expect(status(render(slots, DECISIONS, ROUTING, true))).toBe("Saving…");
+    expect(status(render(slots, DECISIONS, ROUTING, false))).toBe("");
+  });
+});
+
+// INF-16365's review: the Decisions group draws its own save error, but it mounts only with the
+// panel open and both views read, so the error must still show when the group is not there.
+describe("ModelsSection - a decisions error with the group not drawn", () => {
+  const slots: ModelSlotsView = {
+    models: [
+      {
+        provider: "openai-codex",
+        providerLabel: "Codex",
+        id: "gpt-5.6-sol",
+        label: "GPT 5.6 Sol",
+        slots: ["high"],
+      },
+    ],
+    byName: [],
+    usingDefaults: false,
+  };
+  const REFUSAL = "Could not read the decision model settings.";
+  const errors = (html: string) =>
+    [...html.matchAll(/data-settings-error="decisions"[^>]*>([^<]*)</g)].map((match) => match[1]);
+
+  it("shows a failed read of the Decisions view in the board, once", () => {
+    expect(errors(render(slots, null, ROUTING, false, { decisionsError: REFUSAL }))).toEqual([
+      REFUSAL,
+    ]);
+  });
+
+  it("shows a refusal that lands with the panel closed in the board, once", () => {
+    expect(
+      errors(render(slots, DECISIONS, ROUTING, false, { open: false, decisionsError: REFUSAL })),
+    ).toEqual([REFUSAL]);
+  });
+
+  it("shows it beside Live voice when no model is placed and the board is not drawn, once", () => {
+    const empty: ModelSlotsView = { models: [], byName: [], usingDefaults: false };
+    expect(errors(render(empty, DECISIONS, ROUTING, false, { decisionsError: REFUSAL }))).toEqual([
+      REFUSAL,
+    ]);
+  });
+
+  it("leaves it to the group when the group is drawn, once", () => {
+    expect(errors(render(slots, DECISIONS, ROUTING, false, { decisionsError: REFUSAL }))).toEqual([
+      REFUSAL,
+    ]);
   });
 });

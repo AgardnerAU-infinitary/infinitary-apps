@@ -5,10 +5,12 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
+import { englishOf, type Said } from "@shared/i18n/said";
 import { LEFTOVERS_DATA_KEY, leftoversOf } from "@shared/leftoverPrograms";
 import { describe, expect, it, vi } from "vitest";
 import { fakeCrewmate, intentOf, setup } from "../../../tests/helpers/crewHarness";
@@ -17,11 +19,15 @@ import { PlacedTasks } from "../helper/placedTasks";
 import { readProcesses } from "../placed/processResources";
 import { processRoots } from "../placed/processRoots";
 import type { TaskRecord } from "../storage/taskRecords";
+import { KeptRunning, runKeptJobHere } from "./keptRunning";
 import { KEPT_INDEX_DIR, KEPT_LEFTOVERS_FILE, keepLeftovers } from "./leftBehind";
 import { LeftoverPrograms, leftBehindHere, placedLeftovers } from "./leftoverPrograms";
 import { legacyStateOf } from "./seedTask";
 import { readStops, taskStopsCommand } from "./taskStops";
 import { TEMP_DIR_NAME } from "./taskTemp";
+
+/** A note as an agent reads it: its words, or its fact's English. */
+const words = (line: string | Said): string => (typeof line === "string" ? line : englishOf(line));
 
 const exec = promisify(execFile);
 
@@ -204,7 +210,7 @@ describe("a closed task's leftover programs", () => {
         tasks: {
           get: (id) => records.get(id),
           note: (_id, text, options) =>
-            notes.push({ text, ...(options.data ? { data: options.data } : {}) }),
+            notes.push({ text: words(text), ...(options.data ? { data: options.data } : {}) }),
           graph: { carrierOf: (id) => records.get(id), escalatedTo: () => [] },
         },
       });
@@ -293,7 +299,7 @@ describe("a closed task's leftover programs", () => {
         tasks: {
           get: (id) => records.get(id),
           note: (_id, text, options) =>
-            notes.push({ text, ...(options.data ? { data: options.data } : {}) }),
+            notes.push({ text: words(text), ...(options.data ? { data: options.data } : {}) }),
           graph: {
             carrierOf: (id) => records.get(id === "task-first" ? "task-next" : id),
             escalatedTo: () => [],
@@ -378,7 +384,7 @@ describe("a closed task's leftover programs", () => {
       tasks: {
         get: (id) => records.get(id),
         note: (id, text, options) =>
-          notes.push({ id, text, ...(options.data ? { data: options.data } : {}) }),
+          notes.push({ id, text: words(text), ...(options.data ? { data: options.data } : {}) }),
         graph: {
           carrierOf: (id) => records.get(id === "task-first" ? "task-next" : id),
           escalatedTo: () => [],
@@ -637,7 +643,7 @@ describe("a job the captain asked to keep", () => {
         tasks: {
           get: (id) => records.get(id),
           note: (_id, text, options) =>
-            notes.push({ text, ...(options.data ? { data: options.data } : {}) }),
+            notes.push({ text: words(text), ...(options.data ? { data: options.data } : {}) }),
           graph: { carrierOf: (id) => records.get(id), escalatedTo: () => [] },
         },
       });
@@ -726,7 +732,7 @@ describe("a job the captain asked to keep", () => {
         tasks: {
           get: (id) => records.get(id),
           note: (_id, text, options) =>
-            notes.push({ text, ...(options.data ? { data: options.data } : {}) }),
+            notes.push({ text: words(text), ...(options.data ? { data: options.data } : {}) }),
           graph: { carrierOf: (id) => records.get(id), escalatedTo: () => [] },
         },
       });
@@ -751,7 +757,12 @@ describe("a job the captain asked to keep", () => {
       expect(existsSync(failing?.folder ?? "")).toBe(true);
       const left = JSON.parse(readFileSync(join(taskFolder, KEPT_LEFTOVERS_FILE), "utf8"));
       expect(left.stops).toEqual([
-        expect.objectContaining({ id: failing?.id, label: "hourly sync", command: "exit 3" }),
+        expect.objectContaining({
+          id: failing?.id,
+          label: "hourly sync",
+          command: "exit 3",
+          cwd: failing?.folder,
+        }),
       ]);
       expect(sweeps.keptJobs.list()).toEqual([]);
 
@@ -770,5 +781,100 @@ describe("a job the captain asked to keep", () => {
     } finally {
       killAll(pids);
     }
+  });
+
+  /**
+   * INF-15306, found by INF-15290: a discard runs a keep's remove in the
+   * job's kept folder, as Kept running's Remove runs a kept job's, here and
+   * on a computer that runs work. So a remove written with a relative path
+   * does the same either way, and never reaches the working copy the
+   * crewmate's shell recorded the keep from.
+   */
+  it("runs a relative remove in the kept folder at a discard, as Kept running's Remove does", async () => {
+    const root = realpathSync(scratchDir("infinitary-kept-folder-"));
+    const where = join(root, "where.log");
+    const copies: string[] = [];
+    /** A nightly backup kept from a shell in the task's working copy, which holds a file of the same name. */
+    const keepFrom = (taskFolder: string, copy: string, task: string) => {
+      mkdirSync(copy, { recursive: true });
+      writeFileSync(join(copy, "backup.timer"), "the project's own file\n");
+      copies.push(copy);
+      const kept = taskStopsCommand(taskFolder, Date.now).keep({
+        label: "nightly photo backup",
+        check: "test -f backup.timer",
+        remove: `echo "${task} $(pwd -P)" >> '${where}' && rm backup.timer`,
+        cwd: copy,
+      }).kept;
+      writeFileSync(join(kept?.folder ?? "", "backup.timer"), "[Timer]\nOnCalendar=daily\n");
+    };
+
+    // Here: one task discarded, one merged and its job then removed under Kept running.
+    const crewmatesDir = join(root, "crewmates");
+    const records = new Map<string, TaskRecord>();
+    for (const [id, status, closedReason] of [
+      ["task-discarded", "dropped", "discarded"],
+      ["task-merged", "done", "merged"],
+    ] as const) {
+      keepFrom(join(crewmatesDir, id), join(root, "worktrees", id), id);
+      records.set(id, {
+        id,
+        key: id,
+        status,
+        closedReason,
+        startedAt: Date.now() - 60_000,
+        worktreeDir: "",
+        workspaceState: "removed",
+        deviceId: null,
+      } as unknown as TaskRecord);
+    }
+    const notes: string[] = [];
+    const sweeps = new LeftoverPrograms({
+      crewmatesDir,
+      tasks: {
+        get: (id) => records.get(id),
+        note: (_id, text) => notes.push(words(text)),
+        graph: { carrierOf: () => undefined, escalatedTo: () => [] },
+      },
+    });
+    await sweeps.begin("task-discarded");
+    await sweeps.begin("task-merged");
+    const running = new KeptRunning({
+      jobs: sweeps.keptJobs,
+      work: {
+        ask: () => Promise.reject(new Error("no computer that runs work here")),
+        inReach: () => false,
+        takesCurrentWork: () => false,
+        version: () => undefined,
+      },
+      computerName: () => undefined,
+      homeName: () => "MacBook Pro",
+    });
+    expect(await running.remove("task-merged-s1")).toEqual({ id: "task-merged-s1", removed: true });
+
+    // On a computer that runs work: its close order's sweep, and its answer to Kept running's order.
+    const tasks = new PlacedTasks(join(root, "work"), join(root, "worktrees-there"));
+    for (const id of ["task-there", "task-kept-there"]) {
+      const there = tasks.ensure(id);
+      tasks.writeState(id, { ...tasks.state(id), closed: true });
+      keepFrom(there.root, there.work, id);
+    }
+    const discarded = await placedLeftovers(tasks)("task-there", {});
+    const merged = await placedLeftovers(tasks)("task-kept-there", { keeps: "keep" });
+    const job = merged.kept?.[0];
+    expect(
+      await runKeptJobHere(join(root, "work", "kept"), [
+        { action: "remove", label: job?.label, command: job?.remove, folder: job?.folder },
+      ]),
+    ).toEqual({ outcome: "ran" });
+
+    expect(readFileSync(where, "utf8").trim().split("\n")).toEqual([
+      `task-discarded ${join(root, "kept", "task-discarded-s1")}`,
+      `task-merged ${join(root, "kept", "task-merged-s1")}`,
+      `task-there ${join(root, "work", "kept", "task-there-s1")}`,
+      `task-kept-there ${join(root, "work", "kept", "task-kept-there-s1")}`,
+    ]);
+    expect(notes[0]).toBe('Leftovers at close: job "nightly photo backup" was removed.');
+    expect(discarded.removed).toEqual([{ label: "nightly photo backup", outcome: "ran" }]);
+    expect(copies.filter((copy) => !existsSync(join(copy, "backup.timer")))).toEqual([]);
   });
 });

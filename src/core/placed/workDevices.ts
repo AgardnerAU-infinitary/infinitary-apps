@@ -1,4 +1,5 @@
 import { takesWork } from "@shared/contractFeatures";
+import type { WorkOrderRequest, WorkOrderResponse } from "@shared/work";
 import {
   DeviceOutOfReachError,
   type HomeConnection,
@@ -8,6 +9,7 @@ import {
   type WorkDeviceVersion,
 } from "../connection/connection";
 import { contractChange, listsChange } from "../connection/contractChanges";
+import { STAY_NUMBERS, stampStay } from "./stays";
 
 /**
  * A working copy there confirms the project's approved address before each
@@ -48,6 +50,7 @@ export type WorkDeviceLink = Pick<HomeConnection, "ask" | "onWorkDevice" | "onVi
       | "liveToView"
       | "framing"
       | "viewSupports"
+      | "phoneSupports"
     >
   >;
 
@@ -65,6 +68,19 @@ export class WorkDevices {
   private readonly versions = new Map<string, WorkDeviceVersion>();
   private readonly listeningListeners = new Set<() => void>();
   private readonly sentListeners = new Set<(deviceId: string, bytes: number) => void>();
+  /** Each computer's record-copy lane: settles once its last order queued has its answer. */
+  private readonly copyLanes = new Map<string, Promise<void>>();
+
+  /**
+   * `stayFor` is the stay an order about a task to a computer is about
+   * (`stays.ts`), named on every order to a computer that lists
+   * `stay-numbers.md`; without it, no order names one.
+   */
+  constructor(
+    private readonly options: {
+      stayFor?: (deviceId: string, task: string, landing?: boolean) => number | undefined;
+    } = {},
+  ) {}
 
   /**
    * The connection listens now: asks go through it and its contacts are
@@ -112,9 +128,47 @@ export class WorkDevices {
     options?: { anyVersion?: boolean; secret?: boolean },
   ): Promise<unknown> {
     if (!this.link) return Promise.reject(new DeviceOutOfReachError());
+    const stayFor = this.options.stayFor;
+    const named =
+      stayFor && listsChange(this.versions.get(deviceId)?.changes, STAY_NUMBERS)
+        ? stampStay(channel, args, (task, landing) => stayFor(deviceId, task, landing))
+        : args;
     return options
-      ? this.link.ask(deviceId, channel, args, options)
-      : this.link.ask(deviceId, channel, args);
+      ? this.link.ask(deviceId, channel, named, options)
+      : this.link.ask(deviceId, channel, named);
+  }
+
+  /**
+   * Asks a computer one `inf:session:copy` order once every earlier one to
+   * it, for any record it holds, has its answer or failed (docs/helper.md,
+   * "The record's copy"). A computer answers every order it gets at once,
+   * and its own ping waits behind those answers on its upload, so a return
+   * that copied each held record together cut a slow link that drained
+   * them for longer than its ping's patience (#1958). The order is named
+   * only when its turn comes, so it starts from what the copy holds then.
+   */
+  askCopy(
+    deviceId: string,
+    order: () =>
+      | WorkOrderRequest<"inf:session:copy">
+      | Promise<WorkOrderRequest<"inf:session:copy">>,
+  ): Promise<WorkOrderResponse<"inf:session:copy">> {
+    const before = this.copyLanes.get(deviceId) ?? Promise.resolve();
+    const run = before.then(
+      async () =>
+        this.ask(deviceId, "inf:session:copy", await order()) as Promise<
+          WorkOrderResponse<"inf:session:copy">
+        >,
+    );
+    const settled = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    this.copyLanes.set(deviceId, settled);
+    void settled.then(() => {
+      if (this.copyLanes.get(deviceId) === settled) this.copyLanes.delete(deviceId);
+    });
+    return run;
   }
 
   /** How the connection would frame an order on `channel` to `deviceId` now (`HomeConnection.framing`). */
@@ -220,6 +274,10 @@ export class WorkDevices {
 
   viewSupports(device: string, change: string): boolean {
     return this.link?.viewSupports?.(device, change) ?? false;
+  }
+
+  phoneSupports(device: string, change: string): boolean {
+    return this.link?.phoneSupports?.(device, change) ?? false;
   }
 
   /** The Mac that controls this Firstmate is connected now: Firstmate is open on it. */

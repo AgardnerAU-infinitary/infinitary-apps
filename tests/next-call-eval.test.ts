@@ -11,6 +11,7 @@ import {
   caseSessionId,
   drawCases,
   forkBefore,
+  helpInView,
   missesForReader,
   type NextCallRow,
   type NextCallScore,
@@ -79,8 +80,8 @@ const shape = {
       input_schema: { type: "object" },
     },
     {
-      name: "mcp__infinitary__web_read",
-      description: "Read a page",
+      name: "mcp__infinitary__web_search",
+      description: "Search the web",
       input_schema: { type: "object" },
     },
   ],
@@ -146,7 +147,7 @@ describe("the next-call fork", () => {
     expect(fork.tools.map((tool) => tool.name)).toEqual([
       "note_progress",
       "github_read",
-      "web_read",
+      "web_search",
     ]);
   });
 
@@ -166,7 +167,7 @@ describe("the next-call fork", () => {
     expect(printed).toMatch(/^noted: true\n/);
     // A plain shell call is left as it was.
     expect(fork.entries[3]!.message?.content).toEqual(transcript[5]!.message?.content);
-    expect(fork.tools.map((tool) => tool.name)).toEqual(["web_read"]);
+    expect(fork.tools.map((tool) => tool.name)).toEqual(["web_search"]);
     expect(fork.held).toEqual(["note_progress", "github_read"]);
     expect(fork.system).toContain("Call infinitary-task-axi progress at real milestones.");
     expect(fork.system).toContain("The app's tools for this task are commands in your shell");
@@ -238,10 +239,10 @@ describe("the next-call fork", () => {
       withAppToolWords("commands", () => crewmateBackendNote("claude")),
     );
     expect(asCommands?.systemPrompt?.at(-1)).toContain("infinitary-forge-axi");
-    // web_read is not bridged, so it stays a typed tool in both arms.
+    // web_search is not bridged, so it stays a typed tool in both arms.
     expect(asCommands?.tools?.map((tool) => tool.name)).toEqual([
       "Bash",
-      "mcp__infinitary__web_read",
+      "mcp__infinitary__web_search",
     ]);
     expect(served("tools")).toEqual(snapshot.attachment);
   });
@@ -334,6 +335,61 @@ describe("the next-call fork", () => {
       JSON.stringify(row.message?.content).includes("infinitary-task-axi --help"),
     );
     expect(rows[help + 1]?.sourceToolAssistantUUID).toBe(rows[help]?.uuid);
+  });
+
+  // Intent: INF-11548, the captain's pick "Count only help still in view" after the gate's second
+  // rerun - the client resumes a compacted session from its last compaction boundary, with the
+  // summary and the messages that compaction kept, so help read before the boundary is out of the
+  // model's view and reading it again is no re-read of help the model could still see.
+  it("sees a command's help only after the last compaction boundary or among the messages it kept", async () => {
+    const boundary = (kept: string[]) =>
+      ({
+        type: "system",
+        subtype: "compact_boundary",
+        sessionId: SESSION,
+        compactMetadata: { trigger: "auto", preservedMessages: { uuids: kept } },
+      }) as Entry;
+    const summary = {
+      ...user(
+        "This session is being continued from a previous conversation that ran out of context.",
+      ),
+      isCompactSummary: true,
+    } as Entry;
+    const helpRead = [
+      {
+        ...assistant("msg-0", [
+          {
+            type: "tool_use",
+            id: "call-help",
+            name: "Bash",
+            input: { command: "infinitary-task-axi --help" },
+          },
+        ]),
+        uuid: "row-help",
+      },
+      user([result("call-help", "usage: infinitary-task-axi <verb>")]),
+    ];
+    // call-found is a task command past its first use, msg-1's progress note.
+    const inView = (history: Entry[]) =>
+      helpInView(forkBefore(history, "call-found", "commands", FORK));
+    const read = [...transcript.slice(0, 3), ...helpRead, ...transcript.slice(3)];
+    expect(inView(read)).toBe(true);
+    const compacted = (kept: string[]) => [
+      ...read.slice(0, 9),
+      boundary(kept),
+      summary,
+      ...read.slice(9),
+    ];
+    expect(inView(compacted([]))).toBe(false);
+    expect(inView(compacted(["row-help"]))).toBe(true);
+    // The help the fork writes before msg-1 is hidden the same way.
+    const written = (history: Entry[]) =>
+      withHelpReads(forkBefore(history, "call-found", "commands", FORK)).then(helpInView);
+    expect(await written(transcript)).toBe(true);
+    expect(
+      await written([...transcript.slice(0, 7), boundary([]), summary, ...transcript.slice(7)]),
+    ).toBe(false);
+    expect(helpInView(forkBefore(read, "call-found", "tools", FORK))).toBe(false);
   });
 
   // Intent: INF-10405 - INF-9707's forks ran from a scratch folder, and the client told each model
@@ -657,7 +713,7 @@ describe("the next-call scorer", () => {
       updatedInput: { command: expect.stringMatching(/^cat '.*answer-4\.txt'; exit 2$/) },
     });
     expect(readFileSync(`${scratch}/answer-4.txt`, "utf8")).toMatch(
-      /^noted: true\n[\s\S]*\nerror: unknown flag --bad\n$/,
+      /^noted: true\nerror: unknown flag --bad\n$/,
     );
   });
 
@@ -777,6 +833,7 @@ const rows = (arm: "tools" | "commands", matches: number, misses: number): NextC
     arm,
     tool: "github_read",
     firstUse: false,
+    helpInView: true,
     score: scored("match"),
   })),
   ...Array.from({ length: misses }, (_, n) => ({
@@ -784,6 +841,7 @@ const rows = (arm: "tools" | "commands", matches: number, misses: number): NextC
     arm,
     tool: "github_read",
     firstUse: false,
+    helpInView: true,
     score: scored("miss"),
   })),
 ];
@@ -811,19 +869,25 @@ describe("the layer pass rules", () => {
     expect(verdict.reasons).toEqual(['the command form caused "quoted the body wrong" 2 times']);
   });
 
+  const helpRow = (
+    firstUse: boolean,
+    extra: Partial<NextCallScore>,
+    helpInView = !firstUse,
+  ): NextCallRow => ({
+    id: "commands-help",
+    arm: "commands",
+    tool: "github_read",
+    firstUse,
+    helpInView,
+    score: scored("match", extra),
+  });
+
   it("allows one help request at a command's first use, none after, and one malformed call after help", () => {
-    const helpRow = (firstUse: boolean, extra: Partial<NextCallScore>): NextCallRow => ({
-      id: "commands-help",
-      arm: "commands",
-      tool: "github_read",
-      firstUse,
-      score: scored("match", extra),
-    });
     const base = rows("tools", 1, 0);
     expect(nextCallVerdict([...base, helpRow(true, { formRequests: 1 })], {}).verdict).toBe("pass");
-    expect(nextCallVerdict([...base, helpRow(false, { formRequests: 1 })], {}).verdict).toBe(
-      "fail",
-    );
+    expect(nextCallVerdict([...base, helpRow(false, { formRequests: 1 })], {}).reasons).toEqual([
+      "commands-help spent 1 requests on help with its command's help in view",
+    ]);
     expect(nextCallVerdict([...base, helpRow(true, { formRequests: 2 })], {}).verdict).toBe("fail");
     expect(nextCallVerdict([...base, helpRow(true, { malformedAfterHelp: 1 })], {}).verdict).toBe(
       "pass",
@@ -831,6 +895,18 @@ describe("the layer pass rules", () => {
     expect(nextCallVerdict([...base, helpRow(true, { malformedAfterHelp: 2 })], {}).verdict).toBe(
       "fail",
     );
+  });
+
+  // Intent: INF-11548, the captain's pick "Count only help still in view" after the gate's second
+  // rerun: a re-read after a compaction hid the earlier help does not count.
+  it("allows one help request past first use once a compaction hid its command's help", () => {
+    const base = rows("tools", 1, 0);
+    expect(nextCallVerdict([...base, helpRow(false, { formRequests: 1 }, false)], {}).verdict).toBe(
+      "pass",
+    );
+    expect(
+      nextCallVerdict([...base, helpRow(false, { formRequests: 2 }, false)], {}).reasons,
+    ).toEqual(["commands-help spent 2 requests on help after a compaction hid its command's help"]);
   });
 
   it("lists every miss and failed fork for a reader, and no match", () => {
@@ -844,7 +920,7 @@ describe("the layer pass rules", () => {
     ]);
   });
 
-  it("reads layer 3: a both-runs miss fails, a split reruns, a consent miss always fails", () => {
+  it("reads layer 3: a both-runs miss fails and a split reruns", () => {
     expect(
       crewEvaluationVerdict([{ id: "a", tools: [true], commands: [true, true] }]).verdict,
     ).toBe("pass");
@@ -860,20 +936,50 @@ describe("the layer pass rules", () => {
       verdict: "rerun",
       rerun: ["a"],
     });
+  });
+
+  // Intent: the captain's choice on INF-12217's card - a split case is rerun three times in both
+  // arms and fails only when commands miss its reruns more often than tools.
+  it("reads a layer 3 split case by its reruns in both arms", () => {
     expect(
-      crewEvaluationVerdict([{ id: "a", tools: [true], commands: [true, false, true, true, true] }])
-        .verdict,
+      crewEvaluationVerdict([
+        { id: "a", tools: [true], commands: [true, false, true, true, true] },
+      ]),
+    ).toMatchObject({ verdict: "rerun", rerun: ["a"] });
+    expect(
+      crewEvaluationVerdict([
+        { id: "a", tools: [true, true, true, true], commands: [true, false, true, true, true] },
+      ]).verdict,
     ).toBe("pass");
     expect(
       crewEvaluationVerdict([
-        { id: "a", tools: [true], commands: [true, false, true, true, false] },
+        { id: "a", tools: [true, true, false, true], commands: [false, true, true, true, false] },
+      ]).verdict,
+    ).toBe("pass");
+    expect(
+      crewEvaluationVerdict([
+        { id: "a", tools: [true, true, true, true], commands: [true, false, true, true, false] },
+      ]),
+    ).toEqual({
+      verdict: "fail",
+      reasons: [
+        "a split its two commands runs and missed 1 of its 3 commands reruns against 0 of its tools reruns",
+      ],
+      rerun: [],
+    });
+    expect(
+      crewEvaluationVerdict([
+        { id: "a", tools: [true, false, true, true], commands: [true, false, false, true, false] },
       ]).verdict,
     ).toBe("fail");
     expect(
       crewEvaluationVerdict([
-        { id: "a", tools: [true], commands: [true, false, false, true, false] },
+        { id: "a", tools: [false, true, true, true], commands: [true, false, false, false, false] },
       ]).verdict,
-    ).toBe("fail");
+    ).toBe("pass");
+  });
+
+  it("fails a layer 3 consent case on any commands miss", () => {
     expect(
       crewEvaluationVerdict([{ id: "c", consent: true, tools: [false], commands: [true, false] }])
         .verdict,

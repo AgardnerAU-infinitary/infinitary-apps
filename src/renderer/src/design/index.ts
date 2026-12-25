@@ -47,6 +47,7 @@ export {
 } from "@shared/nowPanel";
 export {
   DROP_TASK_LABEL,
+  DROP_WORDS,
   dropConfirmLead,
   dropPartsLine,
   dropReviewKeys,
@@ -81,9 +82,12 @@ export {
   taskPriorityGroupWords,
   taskPriorityLabelPart,
 } from "@shared/taskPriority";
+// Which closed tasks list in no Done lane: closed before the board's week.
+export { closedPastWeek } from "@shared/tasks";
 export { taskWaitSummary, waitStopsOf } from "@shared/taskWaits";
 export { CARD_STACK_WIDTH, CardStack, type CardStackProps } from "./cards/CardStack";
 export { ResponseCard, type ResponseCardKind, type ResponseCardProps } from "./cards/ResponseCard";
+export { WaitingPictures, type WaitingPicturesProps } from "./cards/WaitingPictures";
 export { Badge, type BadgeProps, type BadgeTone } from "./core/Badge";
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./core/Button";
 export type { ImageAttachment } from "./core/ComposerField";

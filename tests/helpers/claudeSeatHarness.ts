@@ -3,7 +3,7 @@ import type { ServerResponse } from "node:http";
 import { join } from "node:path";
 import { type ResolveClaudeSettings, resolveSettings } from "../../src/core/claude/claudeAccess";
 import type { ClaudeRateLimit } from "../../src/core/claude/claudeEvents";
-import { locateClaudeTranscript } from "../../src/core/claude/claudeTranscript";
+import { locateClaudeTranscriptAsync } from "../../src/core/claude/claudeTranscript";
 import { createClaudeSessionFactory } from "../../src/core/claude/session";
 import { TICK_PERIOD_MS } from "../../src/core/orchestrator/ticker";
 import { appPathsFor } from "../../src/core/paths";
@@ -68,7 +68,7 @@ const READ_EVERY_MS = 25;
  *
  * The client makes its project folder and transcript only when it first
  * writes, after the wait began, and then writes in bursts. So the wait reads
- * the transcript where `locateClaudeTranscript` finds it, again every few
+ * the transcript where `locateClaudeTranscriptAsync` finds it, again every few
  * milliseconds, until the line is there. A watch on the folders lost lines
  * both ways: one recursive watch on `projects` read a new transcript before
  * watching it on Linux under Node 24.21 (INF-802), and on macOS a folder's
@@ -96,15 +96,16 @@ export function clientTranscript(
       done = true;
       clearTimeout(timer);
     };
-    const found = () => {
-      const file = locateClaudeTranscript({ configDir: b.configDir, cwd: b.cwd, sessionId });
-      if (!file) return false;
-      return holds(entriesOf(readFileSync(file, "utf8")));
-    };
-    const look = () => {
+    const look = async () => {
       if (done) return;
       try {
-        if (!found()) {
+        const file = await locateClaudeTranscriptAsync({
+          configDir: b.configDir,
+          cwd: b.cwd,
+          sessionId,
+        });
+        if (done) return;
+        if (!file || !holds(entriesOf(readFileSync(file, "utf8")))) {
           timer = setTimeout(look, READ_EVERY_MS);
           return;
         }
@@ -174,6 +175,41 @@ export function claudePolicyClient(policy: Settings): string {
   writeFileSync(
     path,
     `#!/bin/sh\nexec '${sdkBundledClaudeClient()}' --managed-settings '${JSON.stringify(policy)}' "$@"\n`,
+  );
+  chmodSync(path, 0o755);
+  return path;
+}
+
+/**
+ * The SDK's own client as a Claude organization's sign-in runs it: one that
+ * applies the organization's server-managed policy from its own copy,
+ * `remote-settings.json` in its configuration folder, at start.
+ * `_CLAUDE_CODE_ASSUME_FIRST_PARTY_BASE_URL` has it take the local stub for
+ * Anthropic's own address, which such a sign-in needs, and every outside
+ * address goes to a closed local port, so its own fetch of the policy fails
+ * and it keeps its copy (INF-12340's reproduction of #877). It also keeps a
+ * copy of the limits its organization puts on the client's features
+ * (`policy-limits.json`), none, as such a sign-in does after its first
+ * start; without one the client waits up to 5 s for them at every start
+ * (read from the SDK's 2.1.234 client). With `saves`, it
+ * saves that policy as its copy as it starts, after the app's read, as its
+ * first fetch does.
+ */
+export function claudeOrganizationClient(saves?: Settings): string {
+  const path = join(scratchDir("infinitary-claude-organization-client-"), "claude");
+  writeFileSync(
+    path,
+    [
+      "#!/bin/sh",
+      "export _CLAUDE_CODE_ASSUME_FIRST_PARTY_BASE_URL=1",
+      "export HTTPS_PROXY=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 NO_PROXY=127.0.0.1,localhost",
+      `printf '%s' '{"restrictions":{}}' > "$CLAUDE_CONFIG_DIR/policy-limits.json"`,
+      ...(saves
+        ? [`printf '%s' '${JSON.stringify(saves)}' > "$CLAUDE_CONFIG_DIR/remote-settings.json"`]
+        : []),
+      `exec '${sdkBundledClaudeClient()}' "$@"`,
+      "",
+    ].join("\n"),
   );
   chmodSync(path, 0o755);
   return path;

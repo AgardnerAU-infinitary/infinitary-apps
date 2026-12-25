@@ -22,6 +22,14 @@
  *             a place-named copy of an export (`noModelHere`, `noModelThere`).
  *             The last three hold today's counts as a baseline and refuse only
  *             a rise, so a change that removes one still passes.
+ *   shapes    per area that has one shape every computer reports (accounts, a
+ *             task's working copy, the administrator's policy), the lines
+ *             outside the adapter folders that read one of its stores directly
+ *             instead of its shape through the computer port. The ledger names
+ *             each area's stores and holds each read that stands for a listed
+ *             reason; a read it does not hold fails, and a count only falls.
+ *             Task gates instead have one owner across all folders, including
+ *             adapters, and separate reasons for storage, writes and wording.
  *
  * The data is `scripts/second-copies-ledger.ts`; this file only keeps it and
  * the code in step. Whether a difference rests on a listed reason is a
@@ -37,11 +45,14 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { holdReadsIn } from "./hold-reads.ts";
 import { baseRef } from "./check-changed.ts";
 
 /** The seven reasons a difference between the home and another computer may stand (docs/principles.md). */
 export const REASONS = ["owns", "one record", "link", "older", "nobody there", "platform", "captain"] as const;
+const HOLD_REASONS = ["hold storage", "hold writer", "hold wording"] as const;
 export type Reason = (typeof REASONS)[number];
+export type CopyReason = Reason | (typeof HOLD_REASONS)[number];
 
 /** The parts of INF-8661's plan that merge what is written twice, by the ids its card gave them. */
 export const PARTS = [
@@ -49,8 +60,8 @@ export const PARTS = [
   "accounts-shape",
   "accounts-readers",
   "session-proxy",
-  "copy-shape",
   "policy-shape",
+  "copy-shape",
   "older-waits",
   "secrets-there",
   "guard-shapes",
@@ -68,7 +79,7 @@ export const PARTS = [
 ] as const;
 export type Part = (typeof PARTS)[number];
 
-export type Owner = { merges: Part } | { stands: Reason; why: string };
+export type Owner = { merges: Part } | { stands: CopyReason; why: string };
 export type Slice = Owner & { count: number };
 /** A side of a pair: a file, and the declaration there that carries the copy, or its exact text where none does. */
 export type Side = { path: string; name: string };
@@ -84,6 +95,18 @@ export type Ledger = {
   twins?: Record<string, Slice[]>;
   /** `<path>`: a file whose `placed` or `elsewhere` is an ordinary word (a placed picture, code in another project), and what it means there. */
   wordsOnly?: Record<string, string>;
+  /** Direct reads outside the computer port or the task hold owner need an area-specific reason. */
+  shapes?: Record<string, AreaShape>;
+};
+
+/** An area’s shape and the stores it owns (docs/helper.md, "A new feature"). */
+export type AreaShape = {
+  /** Where a refused reader should get the fact instead. */
+  shape: string;
+  /** Per store, its name and the regular expression (source text) a line of code reads it by. */
+  stores: Record<string, string>;
+  /** Per file, the reads of the area's stores that stand or are merged by a part; a count only falls. */
+  reads: Record<string, Slice[]>;
 };
 
 /** The three readings that hold a baseline and refuse only a rise. */
@@ -254,6 +277,8 @@ export type Tree = {
   twins: Record<string, string[]>;
   /** Per exported name, the files that export it. */
   exports: Record<string, string[]>;
+  /** Every file the tree was made from, the ones the code reads. */
+  paths: string[];
   /** A file's text, or undefined when it is gone. */
   read(path: string): string | undefined;
 };
@@ -279,7 +304,7 @@ export function treeOf(paths: readonly string[], read: (path: string) => string 
   }
   const twins: Record<string, string[]> = {};
   for (const { stem, path } of twinsOf(exports)) (twins[path] ??= []).push(stem);
-  return { branches, flags, names, twins, exports, read };
+  return { branches, flags, names, twins, exports, paths: paths.filter(readsFile), read };
 }
 
 /** The tree at `root`, in its tracked files and in new ones git does not ignore. */
@@ -302,14 +327,19 @@ export function readTree(root: string): Tree {
 const ownerProblem = (where: string, owner: Owner): string | undefined => {
   if ("merges" in owner)
     return PARTS.includes(owner.merges) ? undefined : `${where} merges with "${owner.merges}", which is not a part: ${PARTS.join(", ")}`;
-  if (!REASONS.includes(owner.stands)) return `${where} stands for "${owner.stands}", which is not a listed reason: ${REASONS.join(", ")}`;
+  const reasons: readonly string[] = where.includes("shapes.holds.reads ") ? HOLD_REASONS : REASONS;
+  if (!reasons.includes(owner.stands)) return `${where} stands for "${owner.stands}", which is not a listed reason: ${reasons.join(", ")}`;
   if (!owner.why?.trim()) return `${where} stands for ${owner.stands} without saying why`;
   return undefined;
 };
 
 /** What `part` merges across the whole ledger, so a split carrying a part's branches to a new file keeps its total. */
-const merged = (ledger: Ledger, part: Part): number =>
-  [ledger.branches, ...BASELINES.map((kind) => ledger[kind] ?? {})]
+const merged = (ledger: Ledger, part: Part, shapes: boolean): number =>
+  [
+    ledger.branches,
+    ...BASELINES.map((kind) => ledger[kind] ?? {}),
+    ...(shapes ? Object.values(ledger.shapes ?? {}).map((area) => area.reads) : []),
+  ]
     .flatMap((slices) => Object.values(slices))
     .flat()
     .reduce((sum, slice) => sum + ("merges" in slice && slice.merges === part ? slice.count : 0), 0);
@@ -375,6 +405,60 @@ const BASELINE_WORDS: Record<Baseline, { what: string; fix: string }> = {
     fix: "write the rule once and take the computer as a parameter",
   },
 };
+
+/**
+ * The lines of a file that read one of an area's stores directly, 1-based,
+ * with the store each reads. Comments and the contents of strings count for
+ * nothing, so a sentence that names a store is no read.
+ */
+export function storeReadsIn(text: string, stores: Record<string, string>): { line: number; store: string }[] {
+  const patterns = Object.entries(stores).map(([store, source]) => ({ store, pattern: new RegExp(source) }));
+  const reads: { line: number; store: string }[] = [];
+  withoutComments(text)
+    .split("\n")
+    .map(withoutStrings)
+    .forEach((line, index) => {
+      const hit = patterns.find(({ pattern }) => pattern.test(line));
+      if (hit) reads.push({ line: index + 1, store: hit.store });
+    });
+  return reads;
+}
+
+/**
+ * Adapters own the computer facts they report but have no special access to
+ * raw task gates. In either case the allowed count per file can only fall.
+ */
+function shapeProblems(tree: Tree, ledger: Ledger): string[] {
+  const problems: string[] = [];
+  for (const [area, { shape, stores, reads }] of Object.entries(ledger.shapes ?? {})) {
+    const holds = area === "holds";
+    for (const path of holds ? tree.paths : tree.paths.filter(outsideAdapters)) {
+      if (holds && path === "src/core/tasks/taskHolds.ts") continue;
+      const text = tree.read(path) ?? "";
+      const found = holds ? holdReadsIn(text,path) : storeReadsIn(text, stores);
+      const total = (reads[path] ?? []).reduce((sum, slice) => sum + slice.count, 0);
+      if (found.length <= total) continue;
+      problems.push(
+        `${path}:${found.map((read) => read.line).join(",")}: ${found.length} direct reads of the ${area} stores (${[...new Set(found.map((read) => read.store))].join(", ")}), ${total} in the ledger's shapes.${area}; read the fact from its shape instead (${shape}) ${holds ? "so starts, status and settlement agree on live holds" : "so it reaches every computer"}, or add to shapes.${area}.reads[${JSON.stringify(path)}] in scripts/second-copies-ledger.ts a slice that stands with a listed reason (the file then holds ${found.length}): { stands: "<reason>", why: "<why>", count: ${found.length - total} } ${POINTER}`,
+      );
+    }
+    for (const [path, slices] of Object.entries(reads))
+      slices.forEach((slice, index) => {
+        const where = `scripts/second-copies-ledger.ts: shapes.${area}.reads ${path} slice ${index + 1}`;
+        const wrong = ownerProblem(where, slice);
+        if (wrong) problems.push(wrong);
+        if (!Number.isInteger(slice.count) || slice.count < 1) problems.push(`${where} counts ${slice.count}; a slice counts one or more`);
+      });
+    for (const [store, source] of Object.entries(stores)) {
+      try {
+        new RegExp(source);
+      } catch {
+        problems.push(`scripts/second-copies-ledger.ts: shapes.${area} store ${store} is not a regular expression`);
+      }
+    }
+  }
+  return problems;
+}
 
 const namesAComputerCompared = (tree: Tree, path: string): boolean => {
   const lines = withoutComments(tree.read(path) ?? "").split("\n");
@@ -447,13 +531,14 @@ export function ledgerProblems(tree: Tree, ledger: Ledger, base: Ledger | null):
     });
   }
   problems.push(...baselineProblems(tree, ledger));
-  // A base without the baseline readings is the one this change grows from: it sets the baseline, so
+  problems.push(...shapeProblems(tree, ledger));
+  // A base without the shapes' reads sets them the same way. A base without the baseline readings is the one this change grows from: it sets the baseline, so
   // the parts it names for the first time start from today's counts rather than from none.
   if (base?.flags)
     for (const part of PARTS)
-      if (merged(ledger, part) > merged(base, part))
+      if (merged(ledger, part, Boolean(base.shapes)) > merged(base, part, Boolean(base.shapes)))
         problems.push(
-          `scripts/second-copies-ledger.ts: slices ${part} merges hold ${merged(ledger, part)} branches, ${merged(base, part)} on the base; they only fall, so a new branch stands with a listed reason ${POINTER}`,
+          `scripts/second-copies-ledger.ts: slices ${part} merges hold ${merged(ledger, part, Boolean(base.shapes))} branches, ${merged(base, part, Boolean(base.shapes))} on the base; they only fall, so a new branch stands with a listed reason ${POINTER}`,
         );
 
   const sides = new Set<string>();
@@ -523,11 +608,16 @@ async function main(argv: string[]): Promise<number> {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const tree = readTree(root);
   if (argv.includes("--list")) {
+    const LEDGER_AT_LIST = ((await import("./second-copies-ledger.ts")) as { LEDGER: Ledger }).LEDGER;
     for (const [path, lines] of Object.entries(tree.branches))
       for (const line of lines) console.log(`${path}:${line}: ${tree.read(path)?.split("\n")[line - 1]?.trim()}`);
     for (const kind of ["flags", "names"] as const)
       for (const [path, lines] of Object.entries(tree[kind]))
         for (const line of lines) console.log(`${kind} ${path}:${line}: ${tree.read(path)?.split("\n")[line - 1]?.trim()}`);
+    for (const [area, { stores }] of Object.entries(LEDGER_AT_LIST.shapes ?? {}))
+      for (const path of tree.paths.filter(outsideAdapters))
+        for (const { line, store } of storeReadsIn(tree.read(path) ?? "", stores))
+          console.log(`shape ${area} ${store} ${path}:${line}: ${tree.read(path)?.split("\n")[line - 1]?.trim()}`);
     for (const [path, stems] of Object.entries(tree.twins)) console.log(`twins ${path}: ${stems.join(", ")}`);
     return 0;
   }
@@ -553,6 +643,11 @@ async function main(argv: string[]): Promise<number> {
     Object.values(LEDGER[kind] ?? {})
       .flat()
       .reduce((sum, slice) => sum + slice.count, 0);
+  const reads = Object.values(LEDGER.shapes ?? {}).reduce(
+    (sum, area) => sum + Object.values(area.reads).flat().reduce((total, slice) => total + slice.count, 0),
+    0,
+  );
+  console.log(`second-copies: ${reads} direct reads of a shape's stores stand; a new one reads the shape through the computer port`);
   console.log(`second-copies: baselines hold ${held("flags")} derived-flag uses, ${held("names")} place names and ${held("twins")} Here and There twins; they refuse only a rise`);
   return 0;
 }

@@ -10,6 +10,7 @@ import type { AppDatabase } from "../../src/core/storage/db";
 import { DecisionStore } from "../../src/core/storage/decisionStore";
 import { TaskProtocol } from "../../src/core/tasks/taskProtocol";
 import { TaskService } from "../../src/core/tasks/taskService";
+import { TaskTimeline } from "../../src/core/tasks/taskTimeline";
 import type { TaskChange } from "../../src/core/tasks/taskWriter";
 import { seedProject } from "../../src/core/workspace/seedProject";
 import { freshDatabase as openInMemoryDatabase } from "./database";
@@ -25,9 +26,10 @@ import { freshDatabase as openInMemoryDatabase } from "./database";
 export const DAY = 24 * 60 * 60 * 1000;
 
 /**
- * Runs a part of a board pushed from nothing once the code that asked for
- * it returns, before any timer: a push the fixture's `settle` waits for is
- * whole when it ends, however many parts its board took.
+ * Runs a part of a board pushed from nothing, or a push's send, once the
+ * code that asked for it returns, before any timer: a push the fixture's
+ * `settle` waits for is whole and sent when it ends, however many parts its
+ * board took.
  */
 function afterThisTurn(run: () => void): () => void {
   let called = false;
@@ -69,8 +71,14 @@ export function taskProtocolFixture(
     ) => readonly import("@shared/tasks").TaskActionLine[];
     /** When each part of a board pushed from nothing runs; `afterThisTurn` by default. */
     nextTurn?: (run: () => void) => () => void;
+    /** When a push's built board is sent; `afterThisTurn` by default. */
+    sendTurn?: (run: () => void) => () => void;
     /** How many rows a board pushed from nothing reads or views on one turn. */
     boardPage?: number;
+    /** Whether a record's read carries its timeline, as the home's does (`TaskTimeline.history`). */
+    timeline?: boolean;
+    /** Whether the board follows a language change, as the home's does (`followLanguage`). */
+    followLanguage?: boolean;
   } = {},
 ): TaskProtocolFixture {
   const db = openInMemoryDatabase();
@@ -117,9 +125,12 @@ export function taskProtocolFixture(
     now: () => now,
     coalesceMs: 0,
     nextTurn: options.nextTurn ?? afterThisTurn,
+    sendTurn: options.sendTurn ?? afterThisTurn,
     ...(options.boardPage ? { boardPage: options.boardPage } : {}),
     ...(options.modelLabel ? { modelLabel: options.modelLabel } : {}),
     ...(options.actions ? { actions: options.actions } : {}),
+    ...(options.timeline ? { timeline: new TaskTimeline({ tasks }) } : {}),
+    ...(options.followLanguage ? { followLanguage: true } : {}),
   };
   const protocol = new TaskProtocol({
     ...protocolOptions,

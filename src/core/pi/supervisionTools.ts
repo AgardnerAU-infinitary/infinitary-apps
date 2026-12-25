@@ -1,4 +1,5 @@
 import { Type } from "typebox";
+import { seatTool } from "../axi/appToolWords";
 import { boundTool } from "../session/tools";
 import type { DuplicateResult } from "../storage/cardStore";
 import type { MissedEscalationResult, SupervisionOutcome } from "../storage/decisionStore";
@@ -23,9 +24,7 @@ export function createSupervisionLogTool(recent: (limit: number) => SupervisionO
     description:
       "Read triaged routine fleet events: task, verdict and summary, newest first. Use when asked what happened in the fleet.",
     parameters: Type.Object({
-      recent: Type.Optional(
-        Type.Number({ description: "How many most-recent outcomes to read (default 20)" }),
-      ),
+      recent: Type.Optional(Type.Number({ description: "Default 20" })),
     }),
     run: async (params) => {
       const limit =
@@ -127,7 +126,7 @@ function missedEscalationText(result: MissedEscalationResult): string {
     case "flagged":
       return `Recorded a confirmed missed escalation on outcome #${result.outcome.id} (task ${result.outcome.taskId}).`;
     case "no-outcome":
-      return `No routine fleet outcome is recorded for task ${result.taskId}, so there is nothing that failed to reach the captain. Check supervision_log for the task id.`;
+      return `No routine fleet outcome is recorded for task ${result.taskId}, so there is nothing that failed to reach the captain. Check ${seatTool("supervision_log")} for the task id.`;
     case "other-task":
       return `Outcome #${result.outcome.id} belongs to task ${result.outcome.taskId}, not the task you named. Nothing was recorded.`;
     case "not-routine":
@@ -159,7 +158,7 @@ export function createFlagMissedEscalationTool(delegate: MissedEscalationDelegat
       "that reached them. It only labels: no card, message or task change.",
     ].join(" "),
     parameters: Type.Object({
-      task_id: Type.String({ description: "The task whose routine outcome was the miss" }),
+      task_id: Type.String(),
       what_was_missed: Type.String({
         description: "In the user's own terms, what should have been raised and why",
       }),

@@ -1,6 +1,7 @@
 import { openInMemoryDatabase } from "@core/storage/db";
 import { registerViewFunctions } from "@core/storage/views";
 import Database from "better-sqlite3";
+import { watchStatements } from "./statementRuns";
 
 let migrated: Buffer | undefined;
 
@@ -8,10 +9,12 @@ let migrated: Buffer | undefined;
  * A fresh real SQLite connection for non-migration integration tests. Only the
  * empty migrated image is shared, never a connection or a test's writes.
  * Migration/backfill tests must continue to call openInMemoryDatabase directly.
+ * A test that mocks openInMemoryDatabase with this passes the real one as
+ * `open`, since the mocked one would call back here for its image.
  */
-export function freshDatabase(): Database.Database {
+export function freshDatabase(open = openInMemoryDatabase): Database.Database {
   if (!migrated) {
-    const template = openInMemoryDatabase();
+    const template = open();
     try {
       migrated = template.serialize();
     } finally {
@@ -40,27 +43,16 @@ export function recordNewerMigration(db: Database.Database): void {
 
 /** How many rows the reads in `read` took from the database, counted where SQLite hands them over. */
 export function rowsRead(db: Database.Database, read: () => void): number {
-  const statement = Object.getPrototypeOf(db.prepare("SELECT 1")) as {
-    all: (...args: unknown[]) => unknown[];
-    get: (...args: unknown[]) => unknown;
-  };
-  const { all, get } = statement;
   let rows = 0;
-  statement.all = function (this: unknown, ...args: unknown[]) {
-    const found = all.apply(this, args);
-    rows += found.length;
-    return found;
-  };
-  statement.get = function (this: unknown, ...args: unknown[]) {
-    const found = get.apply(this, args);
-    if (found !== undefined) rows += 1;
-    return found;
-  };
+  // Keep the probe in this already loaded helper. A prepare in a new module
+  // makes the statement census parse its source map inside the caller’s JSON counter.
+  const restore = watchStatements(db.prepare("SELECT 1"), (run) => {
+    rows += run.rows.length;
+  });
   try {
     read();
+    return rows;
   } finally {
-    statement.all = all;
-    statement.get = get;
+    restore();
   }
-  return rows;
 }

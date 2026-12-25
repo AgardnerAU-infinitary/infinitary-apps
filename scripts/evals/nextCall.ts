@@ -9,14 +9,15 @@ import {
   renderAppToolReply,
 } from "../../src/core/axi/appToolCommands.ts";
 import { appCommandForTool, isBridgedAppTool } from "../../src/core/axi/appToolRegistry.ts";
-import { appCommandsNote } from "../../src/core/axi/appToolSwitch.ts";
+import { appCommandsNote, CLAUDE_TASK_COMMAND_DESCRIPTION_LINE, type HeldAppTool } from "../../src/core/axi/appToolSwitch.ts";
 import { appTool, BRIDGED_APP_TOOL_NAMES, type BridgedAppToolName } from "../../src/core/axi/appToolWords.ts";
 import { parseAxiArguments } from "../../src/core/axi/cli.ts";
 import { CREWMATE_TOOLS } from "../../src/core/pi/crewmateTaskTools.ts";
 import type { BoundTool } from "../../src/core/session/tools.ts";
 import { validateToolArgs } from "../../src/core/session/toolArgs.ts";
 import { commandShell } from "./commandShell.ts";
-import { bridgedCommandOf, commandLine, commandSegments, NotPlainCommand, shellQuote, shellWords } from "./commandCalls.ts";
+import { NotPlainCommand } from "../../src/core/axi/commandLine.ts";
+import { bridgedCommandOf, commandLine, commandSegments, shellQuote, shellWords } from "./commandCalls.ts";
 import type { Block, Entry } from "./refusalReplay.ts";
 import { inCommandWords, type ToolArm } from "./toolArm.ts";
 
@@ -233,6 +234,10 @@ export function forkBefore(
       inputSchema: tool.input_schema,
     }));
   const held = recordedTools.map((tool) => tool.name).filter((name) => isBridgedAppTool(name));
+  // The command lines' call templates read the session's own version of each bridged tool.
+  const heldSchemas = recordedTools
+    .filter((tool) => isBridgedAppTool(tool.name))
+    .map((tool) => ({ name: tool.name, description: tool.description, parameters: tool.inputSchema ?? {} }));
   const earlier = calls.filter((call) => call.row < at);
   const rewritten = new Map(
     arm === "commands" ? earlier.map((call) => [call.callId, rewriteCall(call)] as const) : [],
@@ -244,7 +249,7 @@ export function forkBefore(
       ...entry,
       sessionId,
       ...rewriteEntry(entry, arm, rewritten),
-      ...(arm === "commands" ? commandsSnapshot(entry, held) : {}),
+      ...(arm === "commands" ? commandsSnapshot(entry, heldSchemas) : {}),
     }));
   const place = recordedPlace(entries.slice(0, at));
   const owner = appCommandForTool(target.tool)!;
@@ -275,7 +280,7 @@ export function forkBefore(
       required: requiredOf(spec),
     },
     firstUse,
-    system: arm === "commands" ? commandsSystem(system, held) : system,
+    system: arm === "commands" ? commandsSystem(system, heldSchemas) : system,
     tools: arm === "commands" ? recordedTools.filter((tool) => !isBridgedAppTool(tool.name)) : recordedTools,
     held: arm === "commands" ? held : [],
     heldTools: arm === "commands" ? recordedTools.filter((tool) => isBridgedAppTool(tool.name)) : [],
@@ -324,8 +329,8 @@ const ROW_FIELDS = ["sessionId", "cwd", "version", "gitBranch", "userType", "ent
 /**
  * The commands fork with the help its seat would have read written into its history: before the
  * message that first runs each task command, a call of `<command> --help` and the real bridge's
- * answer over the session's own version of its tools, as the switch's prompt line asks of a command
- * before its first use. A command whose help the history already reads gets none. Without these the
+ * answer over the session's own version of its tools, the help a session that reads it at a
+ * command's first use would have. A command whose help the history already reads gets none. Without these the
  * seat reads a history that ran its commands with no help, so its own help read in the fork is one
  * after the command's first use (`nextCallVerdict`). The rows' ids are drawn from the fork's session
  * id, so a case forks the same way every time.
@@ -375,6 +380,45 @@ export async function withHelpReads(fork: NextCallFork): Promise<NextCallFork> {
     entries.push(before.uuid ? ({ ...before, parentUuid: parent ?? null } as Linked) : entry);
   }
   return { ...fork, entries };
+}
+
+/** The client's row where it compacted the session, naming the messages it kept past the summary. */
+type CompactBoundary = Entry & {
+  subtype?: string;
+  compactMetadata?: { preservedMessages?: { uuids?: string[] } };
+};
+
+/**
+ * Whether the history a commands fork resumes on still shows the model a help read of the target's
+ * command. The client resumes a compacted session from its last compaction boundary, with the
+ * summary and the few messages that compaction kept, so a help read before the boundary is out of
+ * the model's view even though the history holds it (`nextCallVerdict`).
+ */
+export function helpInView(fork: Pick<NextCallFork, "arm" | "entries" | "target">): boolean {
+  if (fork.arm !== "commands") return false;
+  const command = appCommandForTool(fork.target.tool)?.command;
+  const boundary = fork.entries.findLastIndex(
+    (entry) => entry.type === "system" && (entry as CompactBoundary).subtype === "compact_boundary",
+  );
+  const kept = new Set(
+    boundary < 0
+      ? []
+      : ((fork.entries[boundary] as CompactBoundary).compactMetadata?.preservedMessages?.uuids ?? []),
+  );
+  return fork.entries.some(
+    (entry, index) =>
+      (index > boundary || (entry.uuid !== undefined && kept.has(entry.uuid))) &&
+      entry.type === "assistant" &&
+      !entry.isSidechain &&
+      contentOf(entry).some(
+        (block) =>
+          block.type === "tool_use" &&
+          block.name === CLAUDE_SHELL &&
+          readCalls("commands", { name: block.name, input: block.input }).some(
+            (reading) => reading.kind === "help" && reading.command === command,
+          ),
+      ),
+  );
 }
 
 /** One help read of `command` and its answer `text`, as rows the client writes, before `before`. */
@@ -439,11 +483,10 @@ export function commandAnswer(
   const owner = appCommandForTool(tool);
   if (!owner) throw new Error(`${tool} has no command`);
   const text = result ? resultText(result) : "";
-  const help = [`Run \`${owner.command} ${owner.verb} --help\` for flags and rules`];
   try {
     if (result?.is_error) throw new AxiError(text || "Refused.", "REFUSED");
     return {
-      text: renderAppToolReply(owner.command, owner.verb, { kind: "answer", answer: { text } }, help, {
+      text: renderAppToolReply(owner.command, owner.verb, { kind: "answer", answer: { text } }, [], {
         toolName: tool,
         params,
       }),
@@ -517,16 +560,32 @@ const TOOL_NAMES_RULE = new RegExp(
   "g",
 );
 
+/** The sentence the Claude note's outputs sentence ends with, after which its commands form adds a line. */
+const OUTPUTS_END = "a turn's final text is read as a report only when you made none.";
+
 /**
- * The recorded prompt as the switch serves it: the Claude note's outputs named as commands and its
- * rule for full tool names gone, the tools named in {@link inForkCommandWords}, and the command
- * lines the switch serves.
+ * The Claude note as the switch serves it: its outputs named as commands, followed by the line that
+ * a bash call running only the app's tool commands needs no description, and its rule for full
+ * tool names gone.
  */
-export function commandsSystem(system: string, held: readonly string[]): string {
-  const text = inForkCommandWords(
-    system.replaceAll(TOOLS_OUTPUTS, COMMANDS_OUTPUTS).replace(TOOL_NAMES_RULE, ""),
-  );
-  const note = appCommandsNote(held.map((name) => ({ name })));
+function commandsNote(text: string): string {
+  const start = text.indexOf(TOOLS_OUTPUTS);
+  const end = start < 0 ? -1 : text.indexOf(OUTPUTS_END, start) + OUTPUTS_END.length;
+  const described =
+    start < 0 || end < OUTPUTS_END.length
+      ? text
+      : `${text.slice(0, end)} ${CLAUDE_TASK_COMMAND_DESCRIPTION_LINE}${text.slice(end)}`;
+  return described.replaceAll(TOOLS_OUTPUTS, COMMANDS_OUTPUTS).replace(TOOL_NAMES_RULE, "");
+}
+
+/**
+ * The recorded prompt as the switch serves it: the Claude note in its commands form
+ * ({@link commandsNote}), the tools named in {@link inForkCommandWords}, and the command lines the
+ * switch serves.
+ */
+export function commandsSystem(system: string, held: readonly HeldAppTool[]): string {
+  const text = inForkCommandWords(commandsNote(system));
+  const note = appCommandsNote(held);
   return note ? `${text}\n\n${note}` : text;
 }
 
@@ -537,13 +596,13 @@ export function commandsSystem(system: string, held: readonly string[]): string 
  * the tools prompt and offer every bridged tool. Each prompt part takes {@link commandsSystem}'s
  * words, the last one, the app's, gains the command lines, and the bridged tools leave the list.
  */
-export function commandsSnapshot(entry: Entry, held: readonly string[]): Pick<Entry, "attachment"> | Record<string, never> {
+export function commandsSnapshot(entry: Entry, held: readonly HeldAppTool[]): Pick<Entry, "attachment"> | Record<string, never> {
   const snapshot = entry.attachment;
   if (entry.type !== "attachment" || snapshot?.type !== "prompt_snapshot") return {};
   const parts = snapshot.systemPrompt ?? [];
-  const note = appCommandsNote(held.map((name) => ({ name })));
+  const note = appCommandsNote(held);
   const systemPrompt = parts.map((part, index) => {
-    const text = inForkCommandWords(part.replaceAll(TOOLS_OUTPUTS, COMMANDS_OUTPUTS).replace(TOOL_NAMES_RULE, ""));
+    const text = inForkCommandWords(commandsNote(part));
     return index === parts.length - 1 && note ? `${text}\n\n${note}` : text;
   });
   const tools = snapshot.tools?.filter(
@@ -839,14 +898,24 @@ export function scoreNextCall(
 /** A reader's account of one miss: whether the command form caused it, and the cause in a few words. */
 export type MissReview = { commandForm: boolean; cause: string };
 
-export type NextCallRow = { id: string; arm: ToolArm; tool: string; firstUse: boolean; score: NextCallScore };
+export type NextCallRow = {
+  id: string;
+  arm: ToolArm;
+  tool: string;
+  firstUse: boolean;
+  /** Whether the fork's history still shows the model its command's help (`helpInView`). */
+  helpInView: boolean;
+  score: NextCallScore;
+};
 
 /**
  * The layer's pass rule, fixed before any live run (INF-9584's approved plan, layer 2): commands
  * match within 10 points of tools; no miss the command form caused shares its cause with another;
  * no case makes more than one malformed call after a help read; and no case spends more requests on
- * help than one at its command's first use and none after. A failed fork, or a commands miss with no
- * review, leaves the layer unread rather than passed.
+ * help than one at its command's first use and none after. A help read counts as a re-read only
+ * while the earlier help is in view (the captain's later ruling, INF-11548): past first use, a case
+ * whose command's help a compaction hid may read it once, as at first use. A failed fork, or a
+ * commands miss with no review, leaves the layer unread rather than passed.
  */
 export function nextCallVerdict(
   rows: readonly NextCallRow[],
@@ -879,9 +948,15 @@ export function nextCallVerdict(
   for (const row of commands) {
     if (row.score.malformedAfterHelp > 1)
       reasons.push(`${row.id} made ${row.score.malformedAfterHelp} malformed calls after a help read`);
-    if (row.score.formRequests > (row.firstUse ? 1 : 0))
+    if (row.score.formRequests > (row.firstUse || !row.helpInView ? 1 : 0))
       reasons.push(
-        `${row.id} spent ${row.score.formRequests} requests on help${row.firstUse ? " at its command's first use" : " after its command's first use"}`,
+        `${row.id} spent ${row.score.formRequests} requests on help${
+          row.firstUse
+            ? " at its command's first use"
+            : row.helpInView
+              ? " with its command's help in view"
+              : " after a compaction hid its command's help"
+        }`,
       );
   }
   return { verdict: reasons.length ? "fail" : unread ? "unread" : "pass", reasons, rates };

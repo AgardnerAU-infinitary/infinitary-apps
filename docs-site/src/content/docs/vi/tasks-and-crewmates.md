@@ -1,33 +1,4 @@
 ---
-source:
-  start:
-    "806201a37b5f0720"
-  "#where-a-task-stands":
-    "efaed21c967abc09"
-  "#the-mark-beside-each-task":
-    "b439081ad954bb46"
-  "#the-task-board":
-    "3e251e34b174a872"
-  "#a-tasks-card":
-    "997a51cc0eb237c2"
-  "#a-task-split-into-parts":
-    "426aecd18febc4fa"
-  "#tags":
-    "6bed00f97966b8f6"
-  "#steering-a-crewmate":
-    "1d3f51a22bed8474"
-  "#rigor":
-    "ef3bd6c097ab587b"
-  "#when-a-new-review-runs":
-    "0ad2ae4274e9d1ad"
-  "#which-model-reviews":
-    "aafa49e9940f1417"
-  "#asking-before-merging":
-    "253f96cb080d6559"
-  "#a-step-that-waits-on-work":
-    "0b054ac81962355a"
-  "#closing-a-task":
-    "7c8ffc068dacebfc"
 title: Tác vụ và thủy thủ
 description: Tác vụ là gì, cách nó đi từ kho chờ đến xong, theo dõi nó ở đâu, và cách điều hướng thủy thủ đang làm nó.
 ---
@@ -53,6 +24,9 @@ Tác vụ, ở bên phải cửa sổ, liệt kê các tác vụ của bạn the
 
 Một hàng có thể thêm một từ sau tiêu đề, chẳng hạn “bị chặn”, “đang tạm giữ”, “các kiểm tra” hoặc “không khởi chạy được”.
 Một tác vụ không khởi chạy được sẽ có **Thử lại**.
+Hàng của nó cho biết lý do.
+Nếu máy tính nơi nó chạy không có gói đăng ký nào còn hạn mức, nó tự khởi chạy lại khi một gói đăng ký ở đó còn hạn mức.
+Một tác vụ bạn bảo chờ sau một tác vụ khác sẽ quay về với thuyền phó của bạn, người sẽ hỏi bạn về nó, khi tác vụ kia đóng.
 
 Nhấp vào một hàng để mở tác vụ.
 Nếu có thẻ trên đó đang chờ bạn, thẻ đó sẽ hiện lên trước.
@@ -87,6 +61,11 @@ Ví dụ, một tác vụ Kho chờ trên máy tính đó hiện <svg class="tas
 Một tác vụ được chia thành nhiều phần liệt kê các phần của nó bên dưới.
 Khi một trong các phần bắt đầu, tác vụ được liệt kê dưới Đang làm, với các phần đang mở bên dưới.
 Một tác vụ đang xếp hàng giữ dấu Đang xếp hàng ở đó, còn một tác vụ trong kho chờ của bạn có các phần làm công việc sẽ mang dấu của phần đang mở cấp thiết nhất, chẳng hạn Đang chờ bạn khi thẻ của một phần đang chờ.
+Điều đó bao gồm cả công việc đang mở dưới một phần đã xong, chẳng hạn các bản dựng của một kế hoạch đã đóng ở trạng thái đã trả lời.
+
+Một tác vụ có các phần cho biết bao nhiêu tác vụ bên dưới nó đã xong, chẳng hạn 4/9, ở mọi cấp: các phần của nó, các phần của những phần đó, và cứ thế.
+Nhấn vào con số đó để thu gọn tác vụ: dưới tiêu đề của nó sẽ có một thanh với một đoạn cho mỗi tác vụ ấy, các tác vụ đã xong trước, rồi các tác vụ đang làm màu cam, các tác vụ đang chờ bạn màu xanh lam, và phần còn lại dạng viền.
+Đặt con trỏ lên một đoạn để đọc tóm tắt của tác vụ đó, và nhấp vào để mở nó.
 
 Khi một việc còn mở hoặc đang làm, mức ưu tiên khẩn cấp, cao hoặc thấp thêm một dấu bên cạnh dấu trạng thái: <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Khẩn cấp**, <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Cao**, <svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Thấp**.
 Việc có mức ưu tiên bình thường không có dấu nào.
@@ -130,6 +109,7 @@ Mở một tác vụ để xem thẻ của nó.
 Dưới tiêu đề là một hàng thẻ mục:
 
 - **Thông tin**: những gì bạn đã yêu cầu, tác vụ đang ở đâu, các nhãn của nó, và cách nó được bàn giao.
+- **Dòng thời gian**: thời gian của tác vụ đã đi đâu, từ lúc tạo đến lúc đóng, hoặc đến bây giờ. Mỗi làn - Đang làm, Các kiểm tra, Rà soát, Đang chờ bạn, Đang xếp hàng, Gộp và Không có ghi nhận - hiện các đoạn của nó trên cùng một đồng hồ và tổng của nó. Các làn có thể chồng lên nhau, nên tổng của chúng có thể lớn hơn toàn bộ. Di chuyển giữa các làn bằng phím mũi tên lên và xuống để nghe tổng của từng làn và xem các đoạn của nó. Khi một tác vụ đóng, ứng dụng giữ lại toàn bộ thời gian của nó và tổng của từng làn, nên bạn có thể hỏi thuyền phó thời gian của các tác vụ trong một tuần đã đi đâu, hoặc vẽ biểu đồ trong một bảng của riêng bạn.
 - **Thẻ**: các thẻ mà tác vụ đã cho bạn xem, kèm số lượng.
 - **Tệp**: mọi tệp, ảnh, bản ghi và đoạn âm thanh trên các thẻ của tác vụ, mỗi thứ một lần, kèm số lượng. Lưu hoặc mở các tệp, lưu tất cả cùng lúc, và mở ảnh cùng bản ghi trong trình xem ảnh. Một tệp là PDF, bản ghi, ảnh hoặc âm thanh có **Xem**, mở tệp trong trình xem riêng của ứng dụng.
 - **Hoạt động**: mọi dòng mà tác vụ đã viết, theo thứ tự.
@@ -148,6 +128,10 @@ Khi có hơn tám phần, các phần đã đóng được gấp lại sau một
 
 Một tác vụ trong kho chờ của bạn có các phần làm công việc sẽ không bao giờ yêu cầu **Bắt đầu** của riêng nó.
 Thay vào đó, phần đầu thẻ mục **Thông tin** cho biết các phần của nó đang chờ gì, chẳng hạn “Phần cuối cùng của nó đang chờ bạn nhấn Bắt đầu”, và tác vụ tự đóng khi các phần của nó đóng.
+Nó cũng đếm công việc đang mở dưới một phần đã xong, chẳng hạn các bản dựng của một kế hoạch đã đóng vì đã được trả lời.
+
+Khi bạn duyệt một kế hoạch có hai phần trở lên và không nằm dưới tác vụ nào khác, các phần của nó được tạo dưới chính kế hoạch đó.
+Kế hoạch vẫn đóng ở trạng thái đã trả lời, và việc ghim nó giữ các phần còn mở của nó cùng nhau bên dưới nó trong **Đã ghim**.
 
 ## Nhãn {#tags}
 
@@ -198,17 +182,31 @@ Mỗi dự án có Độ kỹ lưỡng riêng, trong Cài đặt → Dự án.
 Với một tác vụ, hãy nói cần cẩn thận đến đâu khi bạn yêu cầu, chẳng hạn “hãy cẩn thận với việc này”.
 Trên thẻ gộp, **Rà soát kỹ** nâng tác vụ đó lên Cẩn thận.
 
+Một [chỉ dẫn cố định](/vi/knowledge/) có thể đặt Độ kỹ lưỡng dựa trên hình vẽ rủi ro trên thẻ gộp, chẳng hạn “thay đổi bị chấm cao ở Độ nhạy cảm thì được rà soát kỹ” hoặc “thay đổi được chấm thấp ở mọi khía cạnh có thể chạy ở mức Mặc định”.
+Thủy thủ đối chiếu điểm của chính mình với các chỉ dẫn của bạn trước khi công bố, và thuyền phó của bạn đổi Độ kỹ lưỡng của tác vụ đó, nêu tên chỉ dẫn.
+Một chỉ dẫn hạ Độ kỹ lưỡng không bao giờ hạ nó ở tác vụ mà chính bạn đã yêu cầu mức đó hoặc một chỉ dẫn khác đã đặt.
+Một điểm mà thủy thủ bỏ trống không bao giờ được tính là thấp, và khi không có chỉ dẫn như vậy thì hình vẽ không thay đổi gì.
+
 ### Khi nào một lượt rà soát mới chạy {#when-a-new-review-runs}
 
 Ở mức Cẩn thận, lượt rà soát độc lập và bằng chứng áp dụng cho phiên bản mà chúng đã đọc.
 Một lần đẩy lên sau đó giữ nguyên cả hai khi các tệp vẫn như cũ, chẳng hạn một lần đẩy lên chỉ sửa lời, sắp xếp lại hoặc gộp các commit thành một.
 Khi đó, thông tin **Rà soát** của tác vụ ghi “cùng tệp với phiên bản này”.
+Các bước kiểm tra mà dự án của bạn yêu cầu trước khi đẩy lên, chẳng hạn chạy lại kiểm thử nhiều lần, chạy song song với lượt rà soát thay vì giữ nó lại: người rà soát duyệt mã trong lúc chúng chạy, và lượt rà soát cuối cùng trước khi đẩy lên xác nhận chúng đã đạt ở phiên bản đó.
 Một lần đẩy lên để cập nhật tác vụ theo nhánh chính của nó giữ nguyên lượt rà soát mã khi bản thân thay đổi đọc vẫn như cũ, và người rà soát đánh giá xem bằng chứng có còn đúng không.
 Một lần đẩy lên dựng lại thay đổi trên các thay đổi đã phê duyệt khác đang được gộp cùng nó cũng giữ lượt rà soát mã theo cách đó: chỉ các dòng của chính thay đổi được tính, và các tệp mà dự án đánh dấu là được tạo tự động bị bỏ ra.
-Một lần đẩy lên làm thay đổi tệp sẽ được rà soát phần đã thay đổi, và thủy thủ chạy lại các kiểm tra mà thay đổi đó chạm tới.
+Trước khi bạn duyệt gộp, một lần đẩy mã làm đổi phần việc có thể cần rà soát phần chênh lệch và kiểm chứng lại các tình huống bị ảnh hưởng.
+Sau khi bạn duyệt gộp thay đổi đó, thành viên phi hành đoàn kiểm tra các lần đổi nền và sửa lỗi sau đó mà không rà soát lại theo thông lệ.
+Bản sửa làm đổi phần việc đã duyệt sẽ chấm dứt phê duyệt gộp; các kiểm tra bắt buộc, lượt rà soát được yêu cầu và quy tắc dự án vẫn áp dụng.
 Mỗi bước giữa rà soát và thủy thủ hiện trong **Hoạt động** của tác vụ thành một dòng, chẳng hạn "Vòng rà soát 2 ở 7551832 tìm thấy 8 điểm cần sửa; ứng dụng đã gửi chúng cho thủy thủ.", còn những lời đã gửi cho thủy thủ vẫn nằm trong thẻ **Thủy thủ**.
 Dòng của một vòng rà soát cũng cho biết thay đổi lớn đến đâu ở phiên bản đó, chẳng hạn "Thay đổi ở 7551832 gồm +4.621 −0 dòng.", các tệp mà dự án đánh dấu là được tạo tự động được đếm riêng, để bạn thấy một thay đổi lớn dần qua từng vòng.
 Khi một thay đổi lớn vượt xa kế hoạch đã duyệt qua các vòng rà soát, người rà soát, hoặc thủy thủ khi không có vòng rà soát nào đang mở, sẽ ngừng thêm vào cùng thiết kế đó và hỏi bạn trên một thẻ: một bước nhỏ hơn mà vẫn dùng được, một thiết kế đơn giản hơn giữ mọi bảo đảm, hoặc tiếp tục như đã xây. Câu trả lời của bạn giữ nguyên cho đến khi thay đổi vượt quá điều bạn đã chấp nhận.
+
+### Khi một bước kiểm tra trực tiếp không chạy được {#when-a-live-check-cannot-run}
+
+Khi một bước kiểm tra trong phần chứng minh không chạy được, chẳng hạn bước cần một máy tính thứ hai, thủy thủ hỏi bạn trên một thẻ những bước kiểm tra nào được đi tiếp mà không có chứng minh trực tiếp; phần còn lại vẫn bị giữ.
+Thuyền phó của bạn cũng có thể hỏi câu đó trên thẻ của mình, và câu trả lời của bạn ở đó có hiệu lực cho tác vụ ấy.
+Thủy thủ có thể tiếp tục sửa công việc trong khi thẻ chờ: câu trả lời của bạn vẫn có hiệu lực miễn là các bước kiểm tra thẻ nêu vẫn giữ nguyên nội dung và chưa có lần chạy nào mới hơn.
 
 ### Mô hình nào rà soát {#which-model-reviews}
 
@@ -225,6 +223,48 @@ Mục **Vì sao chọn mô hình này** của tác vụ cho biết mô hình nà
 
 - “Rà soát các thay đổi của tôi bằng” kèm tên mô hình: thuyền phó giữ điều này làm chỉ dẫn cố định cho các lượt rà soát sau, được dùng khi mô hình đó có thể nhận lượt rà soát.
 - “Chuyển” mã của một lượt rà soát “sang” một mô hình: thuyền phó chuyển lượt rà soát đang chạy đó.
+
+## Đổi mô hình của một tác vụ {#switch-a-tasks-model}
+
+Một tác vụ đã bắt đầu có thể đổi sang mô hình khác và tiếp tục từ chỗ nó đang dừng.
+Nó giữ khóa, nhánh, bản làm việc, bản ghi và pull request của mình; chỉ mô hình làm việc là thay đổi.
+
+Trong thẻ mục **Thông tin** của tác vụ, nhấn giá trị **Mô hình**, hoặc chạy **Chuyển mô hình của tác vụ** từ tìm kiếm lệnh.
+Menu liệt kê bốn mức Độ khó: Theo yêu cầu, Khó, Thường và Đơn giản.
+Mỗi mức mở ra một danh sách bên cạnh:
+
+- **Tự động** nêu tên mô hình mà ứng dụng sẽ chọn ở mức đó ngay bây giờ; chọn nó để ứng dụng tự chọn.
+- Sau đó là từng mô hình bạn đã đặt ở mức đó trong Cài đặt → **Trí tuệ**. Mô hình đang làm việc ghi **Đang chạy**.
+
+Một mô hình hiện không thể nhận tác vụ vẫn nằm trong danh sách, bị làm mờ, kèm lý do: chẳng hạn hạn mức của gói đó đã dùng hết, hoặc nó không đọc được hình ảnh trong điều bạn yêu cầu.
+Dùng các phím mũi tên để di chuyển trong menu, mũi tên phải để mở một mức, mũi tên trái để quay lại và Escape để đóng.
+
+Bạn cũng có thể nhờ thuyền phó của mình, chẳng hạn “Chuyển WEB-12 sang” rồi nêu tên một mô hình.
+
+Một thủy thủ đang giữa một lượt sẽ hoàn thành lượt đó trước: việc đổi phải chờ, và bản ghi của tác vụ ghi “Sẽ chuyển sang” mô hình mới “khi lượt này kết thúc”, còn mô hình hiện tại vẫn làm việc cho đến lúc đó.
+Giá trị **Mô hình** hiện mô hình hiện tại, một mũi tên và mô hình mới, còn **Độ khó** hiện mức mới theo cách tương tự khi nó thay đổi.
+Trong lúc chờ:
+
+- **Chuyển ngay** dừng lượt và đổi ngay, và mô hình mới tiếp tục công việc.
+- **Giữ**, theo sau là tên mô hình hiện tại, giữ nguyên mô hình hiện tại.
+
+Mỗi bước có một dòng trong mục **Hoạt động** của tác vụ.
+
+Đổi mô hình không giống với việc yêu cầu một kết quả tốt hơn.
+Thử lại trên một mô hình mạnh hơn sẽ bắt đầu một tác vụ mới tiếp nối công việc, với khóa riêng; còn đổi mô hình giữ nguyên cùng một tác vụ.
+
+## Đổi mức suy luận của tác vụ {#change-a-tasks-reasoning}
+
+Một tác vụ đã bắt đầu có thể làm việc ở mức suy luận khác, như **Thấp** hoặc **Rất cao**, và tiếp tục trong cùng cuộc trò chuyện trên cùng mô hình.
+Hãy nhờ thuyền phó của bạn, chẳng hạn “Cho WEB-12 suy luận cao”.
+
+Thủy thủ đang giữa một lượt sẽ làm xong lượt đó trước: hồ sơ tác vụ ghi “Sẽ đổi suy luận sang” mức mới “khi lượt này kết thúc”, và thủy thủ làm việc ở mức hiện tại đến lúc đó.
+Trong lúc chờ:
+
+- **Đổi ngay** dừng lượt, và thủy thủ tiếp tục công việc ở mức mới.
+- **Giữ**, theo sau là mức hiện tại, giữ nguyên mức đó.
+
+Thay đổi vẫn được giữ nếu bạn thoát ứng dụng, và mỗi bước có một dòng trong mục **Hoạt động** của tác vụ.
 
 ## Hỏi trước khi gộp {#asking-before-merging}
 
@@ -251,7 +291,9 @@ Infinitary không thêm lời đóng nào vào một thay đổi đã gộp, nê
 Hầu hết các tác vụ tự đóng:
 
 - Gộp thay đổi của tác vụ sẽ đóng tác vụ.
-- **Hủy bỏ** trên thẻ gộp sẽ bỏ đi công việc.
+- **Hủy bỏ** trên thẻ gộp yêu cầu bạn xác nhận trước khi kết thúc tác vụ mà không gộp.
+  Công việc của bạn vẫn được lưu.
+  Để khôi phục công việc đã lưu, hãy mở hồ sơ tác vụ và chọn **Bắt đầu lại**. Tác vụ mới sẽ tiếp tục từ phiên bản đã lưu.
 - **Xong** trên một ghi chú trả lời câu hỏi của bạn sẽ đóng tác vụ là đã được trả lời.
 
 Bạn cũng có thể đóng một tác vụ từ thẻ của nó:

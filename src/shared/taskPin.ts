@@ -8,7 +8,8 @@
  */
 
 import * as m from "./i18n/messages.generated.ts";
-import { BOARD_RECENT_MS } from "./tasks";
+import { type Said, said, saidLine } from "./i18n/said.ts";
+import { closedPastWeek } from "./tasks";
 
 /** Pin and Unpin in the process's language: the board menu's and the row's own words, and the phone's. */
 export const PIN_WORDS = {
@@ -29,12 +30,16 @@ export function pinActionLabel(pinned: boolean, key: string): string {
   return `${pinned ? PIN_WORDS.unpin : PIN_WORDS.pin} ${key}`.trim();
 }
 
-/** The record's Activity line for a pin or an unpin. */
-export function pinActivity(actor: "captain" | "firstmate", pinned: boolean): string {
-  const who = actor === "captain" ? "You" : "Your first mate";
-  return pinned
-    ? `${who} pinned this task to the top of Tasks.`
-    : `${who} unpinned this task from the top of Tasks.`;
+/** The record's Activity line for a pin or an unpin, with the fact it is worded from. */
+export function pinActivity(
+  actor: "captain" | "firstmate",
+  pinned: boolean,
+): { text: string; said: Said } {
+  if (actor === "captain")
+    return saidLine(pinned ? said("recordNoteTaskPinnedYou") : said("recordNoteTaskUnpinnedYou"));
+  return saidLine(
+    pinned ? said("recordNoteTaskPinnedFirstmate") : said("recordNoteTaskUnpinnedFirstmate"),
+  );
 }
 
 export function pinMissingRefusal(id: string): string {
@@ -53,9 +58,5 @@ export function pinnedPastWeek(
   task: { pinnedAt?: number | null | undefined; status: string; closedAt: number | null },
   at: number,
 ): boolean {
-  return (
-    task.pinnedAt != null &&
-    (task.status === "done" || task.status === "dropped") &&
-    (task.closedAt ?? 0) < at - BOARD_RECENT_MS
-  );
+  return task.pinnedAt != null && closedPastWeek(task, at);
 }

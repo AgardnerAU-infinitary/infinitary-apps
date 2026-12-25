@@ -1,3 +1,4 @@
+import { said } from "@shared/i18n/said";
 import { type IntegrationApprovalChoice, NOT_ALLOWED_WHY } from "@shared/integrations";
 import { allowanceCovers, type IntegrationAllowance } from "@shared/writeAsk";
 import { type IntegrationAskTaken, NOT_NOW_WHY, withRan } from "../integrations";
@@ -9,7 +10,7 @@ import {
   listedOn,
   waitingIntegrationAsks,
   writeAnsweredFacts,
-  writeSentLine,
+  writeSentSaid,
 } from "./integrationAsks";
 
 /**
@@ -35,7 +36,7 @@ export class CardWriteAsks {
       const still = this.core.options.tasks.get(taskId);
       if (!still || TaskService.isClosed(still)) return;
       if (sent.ask)
-        this.core.options.tasks.note(taskId, writeSentLine(sent), {
+        this.core.options.tasks.note(taskId, writeSentSaid(sent), {
           news: false,
           feed: true,
           actor: "host",
@@ -111,6 +112,7 @@ export class CardWriteAsks {
     takenCard: TakenCard,
     answers?: readonly { name: string; values: readonly string[] }[],
     pick?: string,
+    settled?: (sent: WriteAskSent) => void,
   ): Promise<void> {
     const delivery = this.core.options.tasks.delivery;
     const send = this.core.options.sendTakenIntegrationAsk;
@@ -140,14 +142,18 @@ export class CardWriteAsks {
       outcomes.push({ id, sent });
     };
     for (const one of taken) await run(one.id, one.taken, choice);
+    const clicked = outcomes.find((one) => one.id === askId);
+    if (clicked && settled) settled(clicked.sent);
     // The waiting asks of the same task inside a new allowance run on the
     // same click (INF-2993), their cards revised or taken down. An ask
     // whose card its crewmate withdrew no longer waits, so it never runs
-    // (INF-3307 audit).
+    // (INF-3307 audit). An ask kept under Ask first runs only on a click on
+    // its own card, so no allowance sweeps it.
     const covered = waitingIntegrationAsks(
       this.core.options.tasks.get(taskId)?.delivery?.writeAsks,
     ).filter(
       (ask) =>
+        !ask.once &&
         this.core.cards.get(ask.card ?? `integration-ask-${ask.id}`) !== undefined &&
         allowances.some((allowance) => allowanceCovers(allowance, ask)),
     );
@@ -164,7 +170,7 @@ export class CardWriteAsks {
     const named = new Set<string>();
     for (const { sent } of outcomes) {
       if (!sent.ask) continue;
-      this.core.options.tasks.note(taskId, writeSentLine(sent), {
+      this.core.options.tasks.note(taskId, writeSentSaid(sent), {
         news: false,
         feed: true,
         actor: "host",
@@ -181,7 +187,11 @@ export class CardWriteAsks {
         named.add(allowed);
         this.core.options.tasks.note(
           taskId,
-          `The captain allowed ${sent.ask.action} on ${sent.place} for the rest of this task, for ${sent.allowance.words}.`,
+          said("recordNoteMergeWriteAllowedRest", {
+            action: sent.ask.action,
+            place: sent.place,
+            words: sent.allowance.words,
+          }),
           { news: false, feed: true, actor: "host" },
         );
       }

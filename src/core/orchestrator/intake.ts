@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { AttachmentRef } from "@shared/attachments";
 import { formatDateTime } from "@shared/i18n/format";
-import { latestValidationRun, validationAssignment } from "@shared/liveValidation";
+import { said } from "@shared/i18n/said";
 import type { InterruptEventData } from "@shared/provenance";
 import { deliveryFor, type RepoDelivery, type RepoView } from "@shared/repos";
 import {
@@ -12,58 +12,57 @@ import {
   type WorkShapeAsk,
 } from "@shared/routingPolicy";
 import { tagExpressionRefusal } from "@shared/tagExpression";
-import { shortTaskTitle, taskTitleRefusal } from "@shared/taskTitle";
-import { keepAppToolMentions, renderKeptAppToolMentions } from "../axi/appToolWords";
+import { effectiveTaskPolicies } from "@shared/taskPolicies";
+import { shortTaskTitle, shortTitleRefusal, taskTitleRefusal } from "@shared/taskTitle";
+import { keepAppToolMentions, seatTool, seatWords } from "../axi/appToolWords";
 import type { MessageFile } from "../overflow";
 import { NOTHING_SPAWNED, type ReviewAssigned } from "../pi/crewTools";
 import { programShape } from "../program/programRunner";
+import { START_DIRECTION_UNSET } from "../prompts/startDirection";
 import { tierFor } from "../routing/policy";
 import type { RouteResult } from "../routing/router";
-import { expectTaskProject, forgetTaskProject } from "../routing/taskProjects";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskLinkType } from "../storage/taskLinkStore";
 import type { TaskGate, TaskRecord, TaskStartPolicy } from "../storage/taskRecords";
 import { eventStartWait } from "../tasks/queueWait";
 import {
-  MERGE_FROM_START_AT_APPROVAL,
+  addedWaitRefusal,
+  isSideEffectWait,
   MOMENT_TAG_WITHOUT_TAG,
   MOMENT_WITHOUT_SIDE_EFFECT,
+  momentMissingRefusal,
+  TASK_MOMENT_FIELDS,
+} from "../tasks/sideEffectMoment";
+import {
+  MERGE_FROM_START_AT_APPROVAL,
   needsMergeKeys,
   SIDE_EFFECT_START_AT_APPROVAL,
   startAtApprovalNotABlocker,
 } from "../tasks/taskFieldEdits";
 import { TaskGraphRefusal } from "../tasks/taskGraph";
+import { gateFacts, liveGate } from "../tasks/taskHolds";
 import type { SavedOrigin } from "../tasks/taskOrigin";
 import { TaskService } from "../tasks/taskService";
 import type { CardService } from "./cardService";
-import { briefCarriesPictures } from "./crewBrief";
 import type { InterruptSource, TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import { IntakeReviews } from "./intakeReviews";
 import {
   assertDeliverableConstraints,
   type FolderBriefFacts,
   type PersonalBriefFacts,
   renderEscalationBrief,
   renderIntentBrief,
-  renderReviewBrief,
   type SpawnIntent,
 } from "./intentBrief";
-import {
-  acceptedValidationOf,
-  carryPassedReview,
-  storeFilesTree,
-  taskChangeReader,
-} from "./reviewCarry";
-import { reviewPick, reviewPickLine } from "./reviewPick";
 import type { Reviews } from "./reviews";
 import type { SettleOwners } from "./settleOwners";
 import { describeStatus } from "./settleService";
-import { workspaceOf } from "./taskClose";
 import { INTO_PERSONAL_REFUSAL } from "./taskInto";
 import type { TaskPlacement } from "./taskPlacement";
 import { unknownRepoRefusal } from "./unknownRepoRefusal";
-import { limitWaitFor } from "./useOnHold";
 import {
+  deliverableOf,
   type EscalationPlan,
   handOffShape,
   mergeFromWaits,
@@ -71,7 +70,6 @@ import {
   UNSAFE_DATA_READER_ANSWERS,
   UNSAFE_DATA_READER_ANSWERS_RULE,
   UNSAFE_DATA_READER_PROJECT,
-  withBasisVerdict,
   withDeliverable,
   workShape,
 } from "./workShape";
@@ -125,6 +123,12 @@ export type TaskIntakeHost = {
       message: { attachments: readonly AttachmentRef[]; files: readonly MessageFile[] };
     },
   ): Promise<void>;
+  /**
+   * Whether a standing direction could set new work's merging as it starts
+   * in this project: the merge decision use is on and a direction heard from
+   * the captain is served to its crew (`CaptainOverrides.startDirectionServed`).
+   */
+  directionCanSetMerging(repoId: string): boolean;
   /** A started task the first mate's answer did not wait for; a failure wakes it. */
   startTaskBehind(
     taskId: string,
@@ -155,16 +159,14 @@ export function levelGateEnd(gate: TaskGate, allowance: string): string {
 
 /** The waiting phrased for the feed, at queue time. */
 export function gateText(gate: TaskGate): string {
-  switch (gate.kind) {
-    case "quota-reset":
-      return gate.ref?.startsWith("bucket:")
-        ? `starts when a ${gate.ref.slice(7)} model ${levelGateEnd(gate, "has allowance again")}`
-        : `starts when ${gate.ref}'s allowance resets`;
-    case "at-time":
-      return gate.until !== undefined ? `starts at ${formatDateTime(gate.until)}` : "starts later";
-    case "captain":
-      return gate.reason ?? "waiting on you";
-  }
+  const { allowance, continuation } = gateFacts(gate);
+  if (allowance)
+    return gate.ref?.startsWith("bucket:")
+      ? `starts when a ${gate.ref.slice(7)} model ${levelGateEnd(gate, "has allowance again")}`
+      : `starts when ${gate.ref}'s allowance resets`;
+  if (continuation)
+    return gate.until !== undefined ? `starts at ${formatDateTime(gate.until)}` : "starts later";
+  return gate.reason ?? "waiting on you";
 }
 
 /** A link phrased for tool text: who waits on whom, in keys. */
@@ -210,10 +212,30 @@ export function reasoningWaitGate(bucket: string): TaskGate {
  * `CrewSupervisor.intake`.
  */
 export class TaskIntake {
+  private readonly reviews: IntakeReviews;
+
   constructor(
     private readonly options: CrewSupervisorOptions,
     private readonly host: TaskIntakeHost,
-  ) {}
+  ) {
+    this.reviews = new IntakeReviews(options, host, (ref, param) =>
+      this.resolveTaskRef(ref, param),
+    );
+  }
+
+  commissionReview(
+    input: Parameters<IntakeReviews["commissionReview"]>[0],
+    reviewOf: string,
+  ): ReturnType<IntakeReviews["commissionReview"]> {
+    return this.reviews.commissionReview(input, reviewOf);
+  }
+
+  commissionCritique(
+    plannerRef: string,
+    input: Parameters<IntakeReviews["commissionCritique"]>[1],
+  ): ReturnType<IntakeReviews["commissionCritique"]> {
+    return this.reviews.commissionCritique(plannerRef, input);
+  }
 
   /**
    * Commission a crewmate (the spawn_crewmate tool). Fail-loud: an unknown
@@ -228,6 +250,8 @@ export class TaskIntake {
    */
   async commission(input: {
     title: string;
+    /** The first mate's short title, refused past its room as the title is. */
+    shortTitle?: string;
     /** The structured intent (spawn v2); the host renders the fixed brief. */
     intent: SpawnIntent;
     repoId?: string;
@@ -237,8 +261,8 @@ export class TaskIntake {
      * and computes the tier; the Firstmate judges no class.
      */
     shape?: WorkShapeAsk;
-    /** R1: queue behind a gate instead of starting now. */
-    startAfter?: { afterTask?: string; whenQuotaResets?: string; at?: number };
+    /** R1: queue behind a gate instead of starting now; a time's gate keeps its reason. */
+    startAfter?: { afterTask?: string; whenQuotaResets?: string; at?: number; reason?: string };
     /** The graph (P2): a parent, blockers (queues the work), a priority. */
     parent?: string;
     blockedBy?: string[];
@@ -256,6 +280,14 @@ export class TaskIntake {
      * reads it (docs/automation.md, "A rule's notes").
      */
     origin?: SavedOrigin;
+    /**
+     * What the first mate's spawn said of its merging beside autonomy_ask:
+     * `project` when it left merging to the project on purpose, `unsaid`
+     * when it said nothing, which a project change started now is refused
+     * for while a heard direction could set it (`directionCanSetMerging`).
+     * The app's own starts pass none.
+     */
+    merging?: "project" | "unsaid";
   }): Promise<{
     taskId: string;
     /** `starting` for a start behind the answer (INF-3060), or `queued` for a wait. */
@@ -279,6 +311,19 @@ export class TaskIntake {
           `${NOTHING_SPAWNED} A review runs on its builder's computer: ${builder.key || builder.id} runs ${this.host.placement.reviewPlaceWords(builder)}. The same call without runs_on_ask starts the review there.`,
         );
       }
+      // A planning task has no branch to read: review_of critiques its plan card.
+      const named = this.resolveTaskRef(input.shape.review_of.trim(), "review_of");
+      if (named.kind === "work" && deliverableOf(named) === "answer")
+        return this.commissionCritique(named.id, {
+          started: "first-mate",
+          behind: true,
+          ...(input.intent.constraints?.length ? { constraints: input.intent.constraints } : {}),
+          ...(input.intent.deliveryNote ? { deliveryNote: input.intent.deliveryNote } : {}),
+          ...(input.shape.override_model_id?.trim()
+            ? { named: input.shape.override_model_id.trim() }
+            : {}),
+          ...(input.intent.userWords ? { userWords: input.intent.userWords } : {}),
+        });
       return this.commissionReview(
         {
           ...input,
@@ -295,6 +340,9 @@ export class TaskIntake {
     // before anything exists, never cut (docs/task-record.md, "A task's title").
     const titleRefused = taskTitleRefusal(input.title);
     if (titleRefused) throw new Error(`${NOTHING_SPAWNED} ${titleRefused}`);
+    const shortRefused = input.shortTitle ? shortTitleRefusal(input.shortTitle) : undefined;
+    // i18n-exempt: served to the first mate's tool, never shown to a person
+    if (shortRefused) throw new Error(`${NOTHING_SPAWNED} ${shortRefused}`);
     // A personal-ui ask is bound by the host (Step 4): the personal
     // workspace, registered on first need, whatever repo_id came with it.
     const personalRepo = input.intent.kind === "personal-ui" ? this.personalRepo() : undefined;
@@ -430,6 +478,7 @@ export class TaskIntake {
     const graph = {
       ...(placement.parentId ? { parentId: placement.parentId } : {}),
       ...(input.priority !== undefined ? { priority: input.priority } : {}),
+      ...(input.shortTitle ? { shortTitle: input.shortTitle } : {}),
     };
 
     if (input.startAfter || placement.blockedBy.length > 0) {
@@ -455,6 +504,26 @@ export class TaskIntake {
       return { taskId, crewmate: "queued" };
     }
 
+    // A standing direction sets merging only as work starts (docs/delivery-
+    // rigor.md, "Merging set at start from a direction"), and this work starts
+    // in this call: while one heard from the captain could set it, a change
+    // in a project that asks first, whose spawn said nothing of its merging,
+    // is refused before a row exists. A project that merges on its own needs
+    // no direction to merge, so its spawn passes.
+    const merging =
+      input.merging === "unsaid" && boundRepoId !== null
+        ? effectiveTaskPolicies(
+            { kind: "work", status: "open", shape },
+            this.options.repos.get(boundRepoId),
+          )?.autonomy
+        : undefined;
+    if (
+      boundRepoId !== null &&
+      merging?.source === "project" &&
+      merging.value === false &&
+      this.host.directionCanSetMerging(boundRepoId)
+    )
+      throw new Error(START_DIRECTION_UNSET);
     // The first mate's spawn is recorded now and starts behind its answer
     // (INF-3060): classification, placement, routing and the working copy
     // can take minutes on another computer, and the captain's reply waited
@@ -499,287 +568,6 @@ export class TaskIntake {
     });
   }
 
-  /**
-   * The answer to a review ask on a version a passed review already covers
-   * (INF-8988): the same version, the same files, or the same change reading
-   * measured from its own base (`carryPassedReview`), which is recorded.
-   * Undefined when no pass covers it, or when a live proof run is recorded
-   * and not accepted at this version: only a review at this version can
-   * judge that the earlier run still reaches it.
-   */
-  private async passCovering(
-    builder: TaskRecord,
-    head: string,
-    reading: string | undefined,
-  ): Promise<string | undefined> {
-    const reviewed =
-      builder.delivery?.reviewVerdict === "pass" ? builder.delivery.reviewSha : undefined;
-    if (!reviewed) return undefined;
-    const read = taskChangeReader(this.options, builder);
-    const covered = await carryPassedReview({
-      tasks: this.options.tasks,
-      taskId: builder.id,
-      record: builder,
-      repoDir: builder.repoDir,
-      head,
-      // The version was just read where it lives, from its own base.
-      read: (dir, sha) => (sha === head && reading ? Promise.resolve(reading) : read(dir, sha)),
-    });
-    const delivery = this.options.tasks.get(builder.id)?.delivery;
-    const proofOwed =
-      latestValidationRun(delivery?.liveValidation) !== undefined &&
-      !acceptedValidationOf(delivery, head).ready;
-    if (!covered || proofOwed) return undefined;
-    const handle = builder.key || builder.id;
-    return `The passed review at ${reviewed.slice(0, 7)} already covers ${handle}'s version ${head.slice(0, 7)}: the same change, measured from the version it was built on. No review started; carry on with its delivery as a reviewed change.`;
-  }
-
-  /**
-   * Commission the independent reviewer of a task's change (delivery rigor
-   * phase 2; a review at any care since INF-1875). Every refusal is a loud
-   * tool error before a row exists: the builder must be crewmate work that
-   * is still open, must have reported, must have commits on its branch to
-   * read, and must not already have a review open. The reviewer reads the
-   * commit the builder's working copy has checked out (worktrees share the
-   * repository's refs, so its diff against the default branch is the
-   * change); whether the push, PR and CI wait for the pass is the care
-   * guidance's, which the builder follows. An existing PR never hides a
-   * newer builder version; an unreadable current branch holds the review.
-   * The reviewer is a fresh crewmate on the
-   * builder's repository, briefed by the host with the fixed review text,
-   * its shape `review` established by the host and never the classifier,
-   * and linked `blocks` onto the builder so the builder's close waits on
-   * its verdict. It is read-only by brief, not by jail - like every
-   * crewmate's isolation.
-   */
-  async commissionReview(
-    input: {
-      title: string;
-      intent: SpawnIntent;
-      repoId?: string;
-      priority?: number;
-      /** The first mate's spawn: answered once the review is recorded (INF-3060). */
-      behind?: boolean;
-      /** The model the first mate's words named, told beside the one that took it (FI3-444). */
-      named?: string;
-      /**
-       * The first mate's ask: a version a passed review already covers is
-       * answered with that pass and no review starts (INF-8988).
-       */
-      passAnswers?: boolean;
-    },
-    reviewOf: string,
-  ): Promise<{
-    taskId: string;
-    crewmate: string;
-    started?: Promise<void>;
-    review: ReviewAssigned;
-  }> {
-    const builder = this.resolveTaskRef(reviewOf, "review_of");
-    const handle = builder.key || builder.id;
-    if (builder.kind !== "work") {
-      throw new Error(
-        `${handle} is not crewmate work, so there is no change to review. review_of names the task whose branch an independent reviewer should read.`,
-      );
-    }
-    if (builder.status === "done" || builder.status === "dropped") {
-      throw new Error(
-        `${handle} is already ${describeStatus(builder)}; there is nothing left to review.`,
-      );
-    }
-    // A review is an operation on a change at a version (INF-1875): any
-    // change with commits can be reviewed on request, at any care. Care is
-    // a name the record carries; what it asks for is runbook guidance.
-    const delivery = this.host.taskDelivery(builder.id) ?? "local-only";
-    // The reviewer reads the commit the builder's working copy has checked
-    // out and its evidence, including unpublished repairs to an existing PR.
-    const facts = await this.host.reviews.reviewFacts(builder);
-    const { headSha, prUrl } = facts;
-    if (input.passAnswers) {
-      const pass = await this.passCovering(builder, headSha, facts.changeReading);
-      if (pass) throw new Error(`${NOTHING_SPAWNED} ${pass}`);
-    }
-    const open = this.host.openReviewOf(builder.id);
-    if (open) {
-      throw new Error(
-        `${handle} already has a review open: ${open.key || open.id} "${open.title}". Steer it to re-review at the new head instead of spawning another.`,
-      );
-    }
-    if (input.repoId && input.repoId !== builder.repoId) {
-      throw new Error(
-        `review_of ${handle} is on another repository than repo_id "${input.repoId}"; pass the builder's repo_id or omit it.`,
-      );
-    }
-    // A review of the same work reads the builder's words when the spawn
-    // carries none (INF-1939 friction 5).
-    const intent: SpawnIntent = {
-      ...input.intent,
-      userWords: input.intent.userWords || builder.intent?.userWords || "",
-      goal: `Review the change for "${builder.title}" and report findings.`,
-    };
-    // A review after an earlier pass reads only what changed since that
-    // pass (INF-401), and only the live proof at the passed version itself
-    // (INF-2672): the passed version rides the brief and this review's own
-    // record, so its later turns keep the same scope.
-    const passedHead =
-      builder.delivery?.reviewVerdict === "pass" ? builder.delivery.reviewSha : undefined;
-    // Kept for its reader: the reviewer's conversation names the app's tools
-    // in its own words, known only once it opens (docs/axi-commands.md).
-    const brief = keepAppToolMentions(() =>
-      renderReviewBrief(intent, delivery, passedHead ? { ...facts, passedHead } : facts),
-    );
-    const told = renderKeptAppToolMentions(brief, "tools");
-    const taskId = randomUUID().slice(0, 8);
-    const title = shortTaskTitle(`Review: ${builder.title}`);
-    // The host establishes the kind: a review is never classified, and its
-    // basis is the builder, whose report it reads. The builder join is the
-    // parent edge below, never a shape field.
-    const asked = withBasisVerdict(this.options.tasks, {
-      kind: "review",
-      kind_source: "host:review",
-      basis: builder.id,
-      // The model the captain named is pinned, as for any other start.
-      ...(input.named ? { override_model_id: input.named } : {}),
-    });
-    // Prefer another provider on the builder's computer, never move the
-    // review to another computer just to get a different provider.
-    const avoidProvider = this.options.router?.servedProvider(builder.id);
-    // The builder's pictures ride the review's brief (its basis), so it
-    // routes only to a model that reads them.
-    const images = briefCarriesPictures(this.options.tasks, taskId, asked);
-    const route = { ...(avoidProvider ? { avoidProvider } : {}), images };
-    // With no model named, the decision model reads the standing directions
-    // and answers usual or a model one calls for (INF-5021).
-    const pick = input.named
-      ? undefined
-      : await reviewPick(this.options, this.host.placement, {
-          builder,
-          reviewId: taskId,
-          brief: told,
-          shape: asked,
-          route,
-          started: input.behind ? "first-mate" : "click",
-        });
-    if (pick?.mode === "wait") {
-      throw new Error(
-        `${NOTHING_SPAWNED} A standing direction calls for ${pick.name} to review ${handle} and says to wait for it, and it cannot review now: ${pick.why}. Ask the captain whether to wait, such as until its allowance comes back, or to review on another model: the same call with override_model_id naming a model by its key, such as ${pick.usual ?? "one they choose"}, starts it on that model.`,
-      );
-    }
-    const shape = pick ? { ...asked, review_model: pick.key } : asked;
-    // Use on reads the review as a task of its builder's project before its row is filed.
-    expectTaskProject(this.options.tasks, taskId, builder.projectId ?? null);
-    const routed = await this.host.placement
-      .routeTask(taskId, told, shape, builder.deviceId ?? null, route, (routed) => {
-        // A review never runs on another model than the one the captain
-        // named: it has no queue to wait in, so nothing starts and the
-        // first mate asks, as a start's named-model wait does.
-        if (
-          routed &&
-          input.named &&
-          !this.host.placement.servesNamed(input.named, builder.deviceId ?? null, routed)
-        ) {
-          const useOn = limitWaitFor({ options: this.options }, builder, routed);
-          if (useOn)
-            throw new Error(
-              `${NOTHING_SPAWNED} The account that serves ${input.named} on ${handle}'s computer leaves its project out of its Use on. ${useOn.words} Ask the captain whether to allow it, or to review on another model: the same call without override_model_id starts it now.`,
-            );
-          throw new Error(
-            `${NOTHING_SPAWNED} No sign-in on ${handle}'s computer serves ${input.named}, the model named for this review, so it would run on another model. Ask the captain whether to wait for ${input.named}, such as until they sign in to it there, or to review on another model: the same call without override_model_id starts it now.`,
-          );
-        }
-        // Two asks for the same review at once - the captain's click and the
-        // first mate's spawn - open one review: the second finds the first.
-        const raced = this.host.openReviewOf(builder.id);
-        if (raced) {
-          throw new Error(
-            `${handle} already has a review open: ${raced.key || raced.id} "${raced.title}". Steer it to re-review at the new head instead of spawning another.`,
-          );
-        }
-        this.options.tasks.create({
-          id: taskId,
-          kind: "work",
-          title,
-          prompt: brief,
-          intent,
-          repoId: builder.repoId,
-          difficulty: routed?.bucket ?? tierFor(shape).bucket ?? null,
-          shape,
-          status: "active",
-          // The review is the builder's own delivery machinery: a CHILD of the
-          // builder (the one stored join), host-fenced against re-parenting,
-          // excluded from the children-open close gate, and retired by the
-          // builder's close whatever its direction (`retireDeliveryChildren`).
-          parentId: builder.id,
-          ...(input.priority !== undefined ? { priority: input.priority } : {}),
-        });
-        this.options.tasks.placement.setDevice(taskId, builder.deviceId ?? null);
-        this.options.tasks.delivery.recordChangeEvidence(taskId, {
-          headSha,
-          ...(facts.changeReading ? { reviewChange: facts.changeReading } : {}),
-          ...(facts.changeLines ? { reviewLines: facts.changeLines } : {}),
-          ...(passedHead ? { passedHead } : {}),
-          validationAssignment: validationAssignment(builder.delivery?.liveValidation, headSha),
-        });
-        storeFilesTree(this.options.tasks, builder.id, headSha, facts.filesTree);
-        // A review assigned at a repair's version its crewmate declared unknown settles that repair.
-        if (facts.repair) this.host.reviews.claimRepair(builder.id, taskId, headSha);
-      })
-      .finally(() => forgetTaskProject(this.options.tasks, taskId));
-    if (pick)
-      this.options.tasks.note(taskId, reviewPickLine(pick, routed, this.options.router), {
-        news: true,
-      });
-    // No hold: the parent edge is the one join, a child out of the close
-    // gate holds nothing, and whether a merge waits for the verdict is the
-    // care runbook's guidance, never a host edge (INF-1876).
-    this.options.tasks.delivery.recordChangeEvidence(
-      builder.id,
-      {},
-      {
-        kind: "review",
-        text: `review opened - ${title} reads branch ${builder.branch} at ${headSha.slice(0, 7)}${
-          passedHead === headSha
-            ? ", only the live proof, its code passed there"
-            : passedHead
-              ? `, only what changed since the pass at ${passedHead.slice(0, 7)}`
-              : ""
-        }${prUrl ? ` (pull request ${prUrl} is not the assigned head)` : ""}`,
-        feed: false,
-        data: { reviewTaskId: taskId },
-      },
-    );
-    const start = () =>
-      this.host.startTask({
-        taskId,
-        title,
-        brief,
-        repoId: builder.repoId,
-        routed,
-        fresh: true,
-        ...(input.behind ? { asked: true } : {}),
-      });
-    // The answer names the version assigned, and whether the builder holds
-    // edits not yet committed, which the review cannot see (INF-3141).
-    const review = { head: headSha, uncommitted: await this.uncommitted(builder) };
-    // The first mate's spawn answers once the review is recorded (INF-3060).
-    if (input.behind) {
-      const started = this.host.startTaskBehind(taskId, title, start, input.named);
-      return { taskId, crewmate: "starting", started, review };
-    }
-    return { ...(await start()), review };
-  }
-
-  /** Whether a builder's working copy holds edits not yet committed; null when unreadable. */
-  private async uncommitted(builder: TaskRecord): Promise<boolean | null> {
-    const status = await (builder.deviceId
-      ? (this.options.machines?.workStatus(builder.id) ?? Promise.resolve(null))
-      : builder.worktreeDir && builder.branch
-        ? this.options.workspace.taskWorkStatus(workspaceOf(builder), { strict: true })
-        : Promise.resolve(null)
-    ).catch(() => null);
-    return status ? status.dirty : null;
-  }
-
   private personalRepo(): RepoView {
     const personal = this.options.personal;
     if (!personal) {
@@ -803,6 +591,8 @@ export class TaskIntake {
   plan(
     input: {
       title: string;
+      /** Its author's short title, refused past its room as the title is. */
+      shortTitle?: string;
       intent: SpawnIntent;
       repoId?: string;
       parent?: string;
@@ -827,6 +617,9 @@ export class TaskIntake {
     // crewmate's start_program: past its room it is refused, never cut.
     const titleRefused = taskTitleRefusal(input.title);
     if (titleRefused) throw new TaskGraphRefusal(`Nothing was filed. ${titleRefused}`);
+    const shortRefused = input.shortTitle ? shortTitleRefusal(input.shortTitle) : undefined;
+    // i18n-exempt: served to the author's tool, never shown to a person
+    if (shortRefused) throw new TaskGraphRefusal(`Nothing was filed. ${shortRefused}`);
     const placement = this.resolveGraphPlacement(input);
     const brief = renderIntentBrief(
       input.intent,
@@ -864,6 +657,23 @@ export class TaskIntake {
     const badTag = tagExpressionRefusal(momentTag);
     // i18n-exempt: served to the first mate's tool, never shown to a person
     if (badTag) throw new TaskGraphRefusal(`Nothing was filed. ${badTag}`);
+    // One check at every door that declares an outside action (`momentMissingRefusal`).
+    const unsaid = sideEffect
+      ? momentMissingRefusal(
+          // i18n-exempt: served to the first mate's tool, never shown to a person
+          "This side-effect task",
+          {
+            moment,
+            event: input.gate
+              ? eventStartWait({ status: "open", gate: input.gate }) !== undefined
+              : false,
+          },
+          placement.blockedBy.some((id) => isSideEffectWait(this.options.tasks.get(id))),
+          TASK_MOMENT_FIELDS,
+        )
+      : undefined;
+    // i18n-exempt: served to the first mate's tool, never shown to a person
+    if (unsaid) throw new TaskGraphRefusal(`Nothing was filed. ${unsaid}`);
     const needsMerge = this.needsMerge(input.shape?.needs_merge, placement.blockedBy, startAt);
     // The same two reader refusals a spawn answers, in create_task's words.
     if (input.shape?.unsafe_data_reader && placement.personal)
@@ -895,6 +705,7 @@ export class TaskIntake {
         id: taskId,
         kind: "work",
         title,
+        ...(input.shortTitle ? { shortTitle: input.shortTitle } : {}),
         prompt: brief,
         intent: input.intent,
         repoId: placement.repoId,
@@ -925,7 +736,7 @@ export class TaskIntake {
     if (
       assignedToFirstmate(filed) &&
       filed.startPolicy === "when-ready" &&
-      !filed.gate &&
+      !liveGate(filed) &&
       !eventStartWait(filed) &&
       this.options.tasks.graph.waitingOn(filed.id).length === 0
     )
@@ -1200,7 +1011,8 @@ export class TaskIntake {
     const record = this.options.tasks.resolve(ref);
     if (!record) {
       throw new Error(
-        `Unknown task "${ref}" in ${param}. Use a task id or key from the context's crew, crew_status, or the tasks tool.`,
+        // i18n-exempt: served to the first mate in English
+        `Unknown task "${ref}" in ${param}. Use a task id or key from the context's crew, ${seatTool("crew_status")}, or ${seatWords("the tasks tool")}.`,
       );
     }
     return record;
@@ -1216,6 +1028,7 @@ export class TaskIntake {
       afterTask?: string;
       whenQuotaResets?: string;
       at?: number;
+      reason?: string;
     },
     blockedBy: string[] = [],
   ): { gate?: TaskGate; blockedBy?: string[] } {
@@ -1224,7 +1037,7 @@ export class TaskIntake {
       const after = this.options.tasks.resolve(startAfter.afterTask);
       if (!after) {
         throw new Error(
-          `Unknown task "${startAfter.afterTask}" in start_after. Use a task id from crew_status.`,
+          `Unknown task "${startAfter.afterTask}" in start_after. Use a task id from ${seatTool("crew_status")}.`,
         );
       }
       if (!blockers.includes(after.id)) blockers.push(after.id);
@@ -1243,7 +1056,11 @@ export class TaskIntake {
     }
     if (startAfter.at !== undefined) {
       return {
-        gate: { kind: "at-time", until: startAfter.at },
+        gate: {
+          kind: "at-time",
+          until: startAfter.at,
+          ...(startAfter.reason ? { reason: startAfter.reason } : {}),
+        },
         ...(blockers.length > 0 ? { blockedBy: blockers } : {}),
       };
     }
@@ -1258,12 +1075,19 @@ export class TaskIntake {
     intent: SpawnIntent,
     repoId: string | null,
     shape: WorkShape,
-    wait: { gate?: TaskGate; blockedBy?: string[]; parentId?: string; priority?: number },
+    wait: {
+      gate?: TaskGate;
+      blockedBy?: string[];
+      parentId?: string;
+      priority?: number;
+      shortTitle?: string;
+    },
   ): void {
     this.options.tasks.create({
       id: taskId,
       kind: "work",
       title,
+      ...(wait.shortTitle ? { shortTitle: wait.shortTitle } : {}),
       prompt: brief,
       intent,
       repoId,
@@ -1392,7 +1216,7 @@ export class TaskIntake {
           status: done ? "done" : "dropped",
           reason: done ? "finished" : "cancelled",
           actor: "host",
-          text: done ? "everything under it is finished" : "nothing under it went ahead",
+          said: said(done ? "recordClosedAllFinished" : "recordClosedNoneWentAhead"),
           data: { container: true },
         }),
       );
@@ -1442,6 +1266,10 @@ export class TaskIntake {
   linkTasks(fromRef: string, toRef: string, type: TaskLinkType): string {
     const from = this.resolveTaskRef(fromRef, "from");
     const to = this.resolveTaskRef(toRef, "to");
+    // A wait the first mate adds asks the moment its filing would have (`addedWaitRefusal`).
+    const unsaid = type === "blocks" ? addedWaitRefusal(to, from) : undefined;
+    // i18n-exempt: served to the first mate's tool, never shown to a person
+    if (unsaid) return `Not linked: ${unsaid}`;
     let created: boolean;
     try {
       created = this.options.tasks.graph.link(from.id, to.id, type, "firstmate");
@@ -1482,6 +1310,38 @@ export class TaskIntake {
   }
 
   /**
+   * Why update_task drop refuses work a crewmate holds, with the ways that
+   * need no one first (INF-15889's plan, "close refusals name the first
+   * mate's own way"): a task waiting on another task stays waiting, since
+   * its link holds it; a wait its crew declared in words is linked to the
+   * task whose close ends it; another task doing its work closes it carried
+   * on. Only then the discard, for work that is not wanted.
+   */
+  private startedDropRefusal(record: TaskRecord, handle: string): string {
+    const key = record.key || record.id;
+    // i18n-exempt: served to the first mate's update_task, never shown to a person
+    const lead = `Cannot drop ${handle} here: a crewmate holds it.`;
+    // i18n-exempt: served to the first mate's update_task, never shown to a person
+    const carried = (who: string, by = "that task") =>
+      `When ${who} does ${key}'s work itself, close ${key} with ${seatTool("settle_task")} done, why carried_on, carried_by ${by}.`;
+    // i18n-exempt: served to the first mate's update_task, never shown to a person
+    const discard = `Discard it with ${seatTool("settle_task")} only when its work is not wanted.`;
+    const blockers = this.options.tasks.graph.holdingClose(record.id);
+    if (blockers.length > 0) {
+      const names = blockers.map((task) => task.key || task.id).join(", ");
+      const one = blockers.length === 1;
+      // i18n-exempt: served to the first mate's update_task, never shown to a person
+      return `${lead} It waits on ${names}. Leaving it waiting needs no one: the link already holds ${key} until ${one ? "that task closes" : "they close"}. ${one ? carried(names, names) : carried("one of them")} ${discard}`;
+    }
+    const stop = this.options.tasks.starts.crewStopOf(record);
+    // i18n-exempt: served to the first mate's update_task, never shown to a person
+    if (stop)
+      return `${lead} ${stop.by === "review" ? `Its review ${stop.review ?? ""}` : "Its crewmate"} stopped it to wait until ${stop.until.replace(/\.$/, "")}. When another task's close ends that wait, link it with ${seatTool("link_tasks")} type blocks, from that task to ${key}, and leave ${key} waiting. ${carried("another task")} ${discard}`;
+    // i18n-exempt: served to the first mate's update_task, never shown to a person
+    return `${lead} ${carried("another task")} ${discard}`;
+  }
+
+  /**
    * update_task drop: an open row (planned or queued work) closes as
    * dropped. A parent with open children needs `confirm`, which drops
    * them too as superseded (design section 7). Work a crewmate holds is
@@ -1507,11 +1367,10 @@ export class TaskIntake {
       ? this.resolveTaskRef(input.replacedBy, "replaced_by")
       : undefined;
     const handle = `${record.key || record.id} "${record.title}"`;
-    if (record.status !== "open") {
+    if (record.status !== "open")
       return record.status === "active"
-        ? `Cannot drop ${handle} here: a crewmate holds it. Use settle_task (discard) for work that has started, or done with why carried_on when another task carries its work.`
+        ? this.startedDropRefusal(record, handle)
         : `${handle} is already ${describeStatus(record)}.`;
-    }
     const started = this.options.tasks.graph
       .descendants(record.id)
       .filter((child) => child.status === "active");
@@ -1530,7 +1389,7 @@ export class TaskIntake {
               status: "dropped",
               reason: "superseded",
               actor,
-              text: "superseded - its program was dropped",
+              said: said("recordClosedProgramDropped"),
             });
           this.dropTask(record.id, { ...input, confirm: true });
         })().catch((caught: unknown) => console.warn("[program] drop did not finish:", caught));

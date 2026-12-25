@@ -292,6 +292,24 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
       needs: { fill: { result: "failure" } },
     },
   })),
+  // The check images' fill (check-images.yml, docs/linux-packages.md "The images"): a push that changes what a check
+  // installs, its daily run and a request.
+  ...(
+    [
+      ["Main push", "push"],
+      ["Daily", "schedule"],
+      ["Manual request", "workflow_dispatch"],
+    ] as const
+  ).map(([trigger, event_name]) => ({
+    file: "check-images.yml",
+    trigger,
+    scenario: { github: { event_name } },
+  })),
+  {
+    file: "android.yml",
+    trigger: "Manual request",
+    scenario: { github: { event_name: "workflow_dispatch" }, inputs: { parts: "play-listing" } },
+  },
   // The Android app's Play release (android-release.yml, docs/android.md "Releases on Google Play"): an upload, whose
   // call of android.yml runs every journey part, and a move.
   {
@@ -356,6 +374,11 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
     scenario: { github: { event_name: "workflow_dispatch" } },
   },
   {
+    file: "appimage-relaunch.yml",
+    trigger: "Manual request",
+    scenario: { github: { event_name: "workflow_dispatch" } },
+  },
+  {
     file: "agent-memory.yml",
     trigger: "Main push",
     scenario: { github: { event_name: "push" } },
@@ -412,6 +435,24 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
     trigger: "Manual request",
     scenario: { github: { event_name: "workflow_dispatch" } },
   },
+  // The Claude managed tier check (docs/testing.md, "The Claude managed tier
+  // check on request"), started only by a task's request.
+  {
+    file: "claude-managed-tier.yml",
+    trigger: "Manual request",
+    scenario: { github: { event_name: "workflow_dispatch" } },
+  },
+  // The Linux Secrets VM probe runs both before and after a change enters a batch.
+  {
+    file: "linux-secrets.yml",
+    trigger: "Branch push",
+    scenario: { github: { event_name: "push" } },
+  },
+  {
+    file: "linux-secrets.yml",
+    trigger: "Pull request",
+    scenario: { github: { event_name: "pull_request" } },
+  },
   // INF-3759's plan, pieces 2 and 3: a pushed task branch runs a pull
   // request's one job, named for the push.
   { file: "ci.yml", trigger: "Branch push", scenario: { github: { event_name: "push" } } },
@@ -422,6 +463,13 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
     scenario: { github: { event_name: "pull_request" } },
   },
   { file: "docs-site.yml", trigger: "Branch push", scenario: { github: { event_name: "push" } } },
+  // The shared card page's browser tests (docs/card-links.md, "Testing the page").
+  {
+    file: "share-page.yml",
+    trigger: "Pull request",
+    scenario: { github: { event_name: "pull_request" } },
+  },
+  { file: "share-page.yml", trigger: "Branch push", scenario: { github: { event_name: "push" } } },
   // The docs site's publish run (docs/docs-site.md, "Publishing"), on main
   // by the operator it is limited to.
   {
@@ -640,6 +688,24 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
       github: { event_name: "issue_comment", event: { comment: { user: { login: "someone" } } } },
     },
   },
+  // The intake shadow (intake-shadow.yml, docs/public-ci.md "Intake"): a new
+  // issue, a new comment, its 30-minute timer and a run started by hand, each
+  // with one listed batch so the batch jobs are named too.
+  ...(
+    [
+      ["New issue", "issues"],
+      ["New comment", "issue_comment"],
+      ["Every 30 minutes", "schedule"],
+      ["Manual request", "workflow_dispatch"],
+    ] as const
+  ).map(([trigger, event_name]) => ({
+    file: "intake-shadow.yml",
+    trigger,
+    scenario: {
+      github: { event_name },
+      needs: { list: { ...pass, outputs: { batches: '[{"index":1,"items":"330,350"}]' } } },
+    },
+  })),
   // The waiting-on-author timer (waiting-on-author.yml, docs/public-ci.md
   // "Intake"): its daily run, and a run started by hand.
   {
@@ -729,6 +795,8 @@ describe("CI job names (INF-2410 scheme A, trigger first)", () => {
   it("covers every workflow", () => {
     const called = new Set([
       "alpha-wait.yml",
+      "android-play-pictures.yml",
+      "android-release-launch.yml",
       "batch-checks.yml",
       "linux-startup.yml",
       "mac-installer.yml",
@@ -761,6 +829,8 @@ describe("CI job names (INF-2410 scheme A, trigger first)", () => {
     }
     expect(callOnly.toSorted()).toEqual([
       "alpha-wait.yml",
+      "android-play-pictures.yml",
+      "android-release-launch.yml",
       "batch-checks.yml",
       "linux-startup.yml",
       "mac-installer.yml",

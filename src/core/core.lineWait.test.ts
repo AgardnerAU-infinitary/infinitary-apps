@@ -20,8 +20,10 @@ import { FIRSTMATE_RECIPIENT, InboxStore } from "./storage/inboxStore";
 import { seedTask } from "./tasks/seedTask";
 
 // INF-7916 part 2: use the home feed, persisted inbox, real first-mate
-// delivery and supervisor; stand in for system sampling, peer transport and the model.
-it("serves one heavy-run wait and bounds the same hold by join time after admission", async () => {
+// delivery and supervisor; stand in for system sampling, peer transport and
+// the model. The crew's memory groups start off (tests/helpers/bootedCore.ts),
+// so no computer's crew ceiling caps this test's 8 GiB claim.
+it("serves one heavy-run wait and bounds the same hold from its admission once it runs", async () => {
   const dir = scratchDir("home-line-wait-");
   const provider = await startMockProvider();
   const clock = { now: Date.parse("2026-11-30T05:59:00Z") };
@@ -130,6 +132,8 @@ it("serves one heavy-run wait and bounds the same hold by join time after admiss
       branch: "inf/desktop-checks",
       sessionFile: join(dir, "desktop-checks.jsonl"),
     });
+    // The line waits only with the System resource scheduler on, off by default (docs/heavy-runs.md).
+    expect(await core.services.loadScheduler.set(null, true)).toEqual({ ok: true });
     const claim = await core.services.loadLine
       .forTask(task.id)
       .claim({ pid: 119, demand: { cpu: 4, memoryBytes: 8 * 1024 ** 3 } });
@@ -142,26 +146,34 @@ it("serves one heavy-run wait and bounds the same hold by join time after admiss
     clock.now++;
     await core.services.computerResourceFeed.readCurrent();
     await vi.waitFor(
-      () => expect(onceNames("", "line-wait:")).toEqual([`line-wait:home:${claim.id}`]),
+      () =>
+        expect(onceNames("", "line-wait:")).toEqual([
+          `line-wait:home:line-move-home:${joinedAt + wait}:${task.id}`,
+        ]),
       { timeout: 8_000, interval: 20 },
     );
     // Advance the seat clock only after the feed has queued the wake.
     clock.now += 5_000;
     core.services.firstmate.pokeInbox();
-    await waitFor(() => segments("has waited 30 minutes").length === 1, 20_000);
-    expect(segments("has waited 30 minutes")[0]).toContain(
-      "Call move_task only on the captain's ask.",
+    const served = "with a heavy run waiting over 30 minutes in the line can move";
+    await waitFor(() => segments(served).length === 1, 20_000);
+    expect(segments(served)[0]).toContain(
+      "Call move_task only on the captain's ask, with the destination's moveTo as computer and from_card line-move-home; for each task their choice keeps here, call move_task with stay_from line-move-home.",
     );
-    const facts = JSON.parse(segments("has waited 30 minutes")[0]?.split("\nFacts: ")[1] ?? "null");
-    expect(facts.sourceRoom).toEqual({ cpu: 4, memoryBytes: 14_602_888_806 });
-    expect(facts.destinations).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ computerId: "desktop-builder" }),
-        expect.objectContaining({ computerId: "test-runner" }),
-      ]),
-    );
-    expect(facts.moveDestinations).toEqual([
-      { computerId: "desktop-builder", label: "Desktop builder" },
+    const facts = JSON.parse(segments(served)[0]?.split("\nFacts: ")[1] ?? "null");
+    // INF-16813 part quiet-line-wakes: the wake names what can move, never the run it rode on,
+    // what runs there or what was kept. The line has no reading of its own yet, so it
+    // compared no room and the wake names none.
+    expect(Object.keys(facts).sort()).toEqual(["card", "computerId", "kind", "label", "movable"]);
+    expect(facts.movable).toEqual([
+      {
+        taskId: task.id,
+        key: task.key,
+        ageMs: wait,
+        to: [
+          { computerId: "desktop-builder", label: "Desktop builder", moveTo: "desktop-builder" },
+        ],
+      },
     ]);
     await waitFor(() => !core?.services.firstmate.isBusy(), 20_000);
     const beforeRestart = provider.requestBodies().length;
@@ -200,7 +212,9 @@ it("serves one heavy-run wait and bounds the same hold by join time after admiss
       { id: claim.id, state: "running" },
     ]);
     expect(core.services.tasks.get(task.id)).toMatchObject({ status: "active", activity: "idle" });
-    clock.now = joinedAt + bound - 1;
+    // INF-16813 part quiet-line-wakes: a run's bound counts from its admission, so its note
+    // means it held the line two hours, never that it waited.
+    clock.now = admittedAt + bound - 1;
     expect(core.services.supervisor.waits.witnesses(task.id, clock.now).jobsRunning).toBe(true);
     core.services.supervisor.watch.reconcileIdle(clock.now);
     expect(onceNames(task.id, "job-bound:")).toEqual([]);
@@ -214,11 +228,11 @@ it("serves one heavy-run wait and bounds the same hold by join time after admiss
     clock.now += 5_000;
     const lineAfterAdmission = core.services.loadLine.snapshot();
     expect(lineAfterAdmission.runs).toMatchObject([
-      { id: claim.id, state: "running", ageMs: 7_205_000, runningMs: 1_805_000 },
+      { id: claim.id, state: "running", ageMs: 12_605_000, runningMs: 7_205_000 },
     ]);
     core.services.firstmate.pokeInbox();
     await waitFor(() => segments("Nothing stopped the run.").length === 1, 20_000);
-    expect(segments("has waited 30 minutes", beforeRestart)).toEqual([]);
+    expect(segments(served, beforeRestart)).toEqual([]);
     expect(segments("Nothing stopped the run.")[0]).toContain("is running after 2h in its line");
     const evidence = process.env.INFINITARY_LINE_WAIT_EVIDENCE;
     if (evidence)
@@ -226,7 +240,7 @@ it("serves one heavy-run wait and bounds the same hold by join time after admiss
         join(evidence, "home-line-wake.json"),
         JSON.stringify(
           {
-            wait: segments("has waited 30 minutes"),
+            wait: segments(served),
             bound: segments("Nothing stopped the run."),
             lineAfterAdmission,
             elapsedSinceAdmission: clock.now - admittedAt,

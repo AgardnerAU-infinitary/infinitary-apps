@@ -90,12 +90,6 @@ function windowWith(
     state = { ...state, replyDrafts: { ...state.replyDrafts, "card-1": words } };
     listener(state, previous);
   };
-  /** The link to the first mate came back, as `ThisMac` says it. */
-  const back = (next: object) => {
-    const previous = state;
-    state = { ...state, thisMac: next } as unknown as ShellState;
-    listener(state, previous);
-  };
   /** The stack loads, or a later snapshot arrives, holding these cards. */
   const stack = (cards: object[]) =>
     change({ cards, cardsSnapshotLoaded: true } as unknown as Partial<ShellState>);
@@ -107,7 +101,7 @@ function windowWith(
   /** The card's body on screen reads its answers, as its frame posts them. */
   const read = (reading: FrameAnswers) =>
     change({ cardAnswers: { ...state.cardAnswers, "card-1": reading } });
-  return { drafts, draft, healthcheck, type, back, stack, live, read, state: () => state };
+  return { drafts, draft, healthcheck, type, stack, live, read, state: () => state };
 }
 
 /** This window's own storage, as a node test has none. */
@@ -246,19 +240,6 @@ describe("startCardDrafts", () => {
     const note = { id: "note-1", target: { kind: "point" }, comment: "Too dark" };
     const page = { ...at.state(), replyNotes: { [pageQueue("task-1")]: [note] } };
     expect(holdsUnsentWords(page as unknown as ShellState)).toBe(true);
-  });
-
-  it("reads every draft again when a view's link comes back, however short the drop", async () => {
-    vi.useFakeTimers();
-    const at = windowWith([CARD_DRAFTS], VIEW);
-    at.stack([{ id: "card-1" }]);
-    await vi.runAllTimersAsync();
-    expect(at.drafts).toHaveBeenCalledTimes(1);
-    at.back({ ...VIEW, linkBack: 1 });
-    await vi.runAllTimersAsync();
-    expect(at.drafts).toHaveBeenCalledTimes(2);
-    // The view knew its home keeps drafts from the welcome, so it asked the home nothing else.
-    expect(at.healthcheck).not.toHaveBeenCalled();
   });
 
   it("drops the picks, words and notes of a card's earlier opening when it opens anew under its id", async () => {
@@ -449,11 +430,15 @@ describe("startCardDrafts", () => {
   // while the field holds focus) and leaving the field (L), each with or
   // without a pause past the quiet window before it, runs on the real
   // `startCardDrafts`; the body follows the bridge's documented rules.
-  it("sends a typed question's words only when the captain typed them, in every order of another window's change, typing, pauses and leaving the field", async () => {
+  // Each order may also hold another window's change to the other question
+  // alone (H, INF-15141): C then changes only the typed question, which the
+  // body holds back and reads nothing for, so H can arrive before the body
+  // reads again.
+  it("sends a typed question's words only when the captain typed them, in every order of another window's changes, typing, pauses and leaving the field", async () => {
     const BEFORE = "Bring the chart";
     const OTHER = "From the other window";
     const TYPED = "Bring the chart and the tide table";
-    type Step = "change" | "type" | "leave";
+    type Step = "change" | "harbour" | "type" | "leave";
     const orders: Step[][] = [];
     const extend = (order: Step[], left: Step[]) => {
       if (order.includes("change")) orders.push(order);
@@ -466,7 +451,7 @@ describe("startCardDrafts", () => {
         );
       }
     };
-    extend([], ["change", "type", "leave"]);
+    extend([], ["change", "harbour", "type", "leave"]);
     /** What the rule says, worked out from the order alone. */
     const expected = (order: Step[], pausedBefore: boolean[]) => {
       const change = order.indexOf("change");
@@ -549,7 +534,11 @@ describe("startCardDrafts", () => {
           for (const [at_, step] of order.entries()) {
             if (pausedBefore[at_]) await vi.advanceTimersByTimeAsync(DRAFT_QUIET_MS * 2);
             if (step === "change") {
-              held = home.elsewhere("card-1", { answers: [NORTH, note(OTHER)] });
+              const answers = order.includes("harbour") ? [note(OTHER)] : [NORTH, note(OTHER)];
+              held = home.elsewhere("card-1", { answers });
+              at.live(held);
+            } else if (step === "harbour") {
+              held = home.elsewhere("card-1", { answers: [NORTH] });
               at.live(held);
             } else if (step === "type") {
               body.words = TYPED;
@@ -587,7 +576,8 @@ describe("startCardDrafts", () => {
       vi.mocked(fillShownBodies).mockImplementation(() => false);
     }
     expect(failures).toEqual([]);
-    // Eight orders of the three steps, each with a pause or none before every step.
-    expect(cases).toBe(42);
+    // Eight orders without H (42 cases) and 26 with it (296), each with a
+    // pause or none before every step.
+    expect(cases).toBe(338);
   });
 });

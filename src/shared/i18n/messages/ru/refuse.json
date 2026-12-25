@@ -3,6 +3,7 @@
   "refuseACardCoversTheProjects": "Карточка закрывает проекты",
   "refuseARecordingIsRunning": "Идёт запись",
   "refuseBrowserTabCannotBeFound": "На вкладке «Браузер» показано изображение страницы, поэтому текст в ней не найти",
+  "refuseCallsAreNotInThisBuild": "Звонков нет в этой сборке",
   "refuseCardIsComingUp": "Карточка ещё появляется",
   "refuseCloseTheOpenDialogFirst": "Сначала закройте открытое диалоговое окно",
   "refuseCommandSearchIsOpen": "Открыт поиск команд",
@@ -12,6 +13,14 @@
   "refuseFirstMateCannotControl": "Этот компьютер не может им управлять",
   "refuseFirstMateShownNow": "Он показан сейчас",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "Infinitary не удалось определить, как была установлена эта копия",
+  "refuseNoCallIsOn": "Сейчас нет звонка",
+  "refuseNoCardInThisProjectIsPutAside": {
+    "plural": "count",
+    "one": "В этом проекте нет убранных в сторону карточек; {count} карточка убрана в сторону в другом проекте",
+    "few": "В этом проекте нет убранных в сторону карточек; {count} карточки убраны в сторону в других проектах",
+    "many": "В этом проекте нет убранных в сторону карточек; {count} карточек убрано в сторону в других проектах",
+    "other": "В этом проекте нет убранных в сторону карточек; {count} карточки убрано в сторону в других проектах"
+  },
   "refuseNoCardIsShown": "Ни одна карточка не показана",
   "refuseNoCardIsShownOrPutAside": "Нет показанных или убранных в сторону карточек",
   "refuseNoCardThreadIsReadAboveIts": "Ни одна переписка карточки не прокручена выше последнего сообщения",
@@ -23,7 +32,6 @@
   "refuseNoReleaseNotesYet": "Примечаний к выпуску пока нет",
   "refuseNoUpdateIsAvailable": "Обновлений нет",
   "refuseNoUpdateIsSavingWorkNow": "Сейчас никакое обновление не сохраняет работу",
-  "refuseNoUpdateWasLetGo": "Нет прерванного обновления",
   "refuseNothingIsBeingFound": "Поиск в этой карточке не идёт",
   "refuseOnlyOneFirstMate": "Здесь хранится только один старпом",
   "refuseRunbooksFolderOn": "Папка ваших руководств находится на компьютере {computer}",
@@ -37,6 +45,7 @@
   "refuseShowABrowserWithControlAvailableFirst": "Сначала покажите браузер, которым можно управлять",
   "refuseShowACardBesideABrowserPageFirst": "Сначала покажите карточку рядом со страницей браузера",
   "refuseShowAStartedTaskThatCanMove": "Сначала покажите запущенную задачу, которую можно перенести на другой компьютер",
+  "refuseShowAStartedTaskThatCanSwitchModel": "Сначала покажите сведения запущенной задачи, которая может сменить модель",
   "refuseShowAStartedTasksRecordFirst": "Сначала покажите журнал запущенной задачи",
   "refuseShowATaggableTasksRecordFirst": "Сначала покажите журнал задачи, в проекте которой есть метки",
   "refuseTabIsOnComputer": "Раздел «{tab}» есть только на компьютере {computer}",
@@ -49,6 +58,7 @@
   "refuseTheseAreTheLastProjects": "Это последние проекты",
   "refuseThisCardAsksNoQuestions": "В этой карточке нет вопросов",
   "refuseThisCardCannotBeFound": "Искать текст можно в карточке, прошлой карточке или журнале задачи",
+  "refuseThisCardCannotBeShared": "Этой карточкой нельзя поделиться",
   "refuseThisCardHasNoBodyToSelect": "В этой карточке нет текста, в котором можно выделить слова",
   "refuseThisCardHasNoButtons": "В этой карточке нет кнопок",
   "refuseThisCardHasNoChangeLinks": "В этой карточке нет ссылок на изменения",
@@ -62,5 +72,6 @@
   "refuseThisCardIsPlayingNoSound": "Эта карточка не воспроизводит звук",
   "refuseThisCardIsWorking": "Эта карточка ещё выполняет действие",
   "refuseThisCardTakesNoReply": "Эта карточка не принимает ответов",
+  "refuseThisCardWasNeverShared": "Этой карточкой никогда не делились по ссылке",
   "refuseThisIsTheOnlyCard": "Это единственная карточка"
 }

@@ -1,7 +1,8 @@
 import { computerPresenceOf } from "@shared/devices";
 import type { FeedLine } from "@shared/feed";
+import { currentLanguage } from "@shared/i18n/current";
 import { wordedLine } from "@shared/i18n/said";
-import { wordedActivity } from "@shared/i18n/wordedActivity";
+import { wordedActivity, wordedCardEndings } from "@shared/i18n/wordedActivity";
 import type { CorePushChannel } from "@shared/ipc";
 import type { PanelFeedLine } from "@shared/personal/contracts";
 import { panelQuotaSnapshot, type QuotaSnapshotView } from "@shared/quota";
@@ -17,7 +18,8 @@ import {
 import { presentBoard, presentProjects, presentTask } from "@shared/taskWaiting";
 import { useShellStore } from "../../app/store";
 import { type ReadApi, ReadExecutor } from "./executor";
-import { onResync } from "./resync";
+import { ReadRound } from "./oneTime";
+import { onResync, onRetryFailed } from "./resync";
 import { sharedSubscription } from "./sharedPush";
 
 const boardPushes = sharedSubscription(
@@ -77,6 +79,8 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   // (docs/task-browser.md, "The view"): no read names it; the browser view
   // subscribes directly.
   "inf:browser:frame": (_channel, listener) => window.infinitary.browser.onFrame(listener),
+  // A call's speech goes to the window that started it (docs/live-voice.md): no read names it.
+  "inf:call:live": (_channel, listener) => window.infinitary.voice.onCall(listener),
   // The app's own panels a phone draws (docs/view.md, "The app's own panels
   // on the phone"): a window draws them from its own build, so none hears it.
   "inf:plugins:app-panels": () => () => {},
@@ -92,6 +96,8 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   "inf:window:captain-on-phone": () => () => {},
   // A paired view started this computer's update: the update notice subscribes directly.
   "inf:update:asked": (_channel, listener) => window.infinitary.update.onAsked(listener),
+  // The yes at this computer: its sheet subscribes directly.
+  "inf:local-yes": (_channel, listener) => window.infinitary.localYes.onChange(listener),
   "inf:auth:prompt": (_channel, listener) => window.infinitary.auth.onPrompt(listener),
   "inf:auth:notice": (_channel, listener) => window.infinitary.auth.onNotice(listener),
   // Personal extensions (talk-to-personalize Step 2): no read names these
@@ -108,6 +114,10 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   "inf:settings:dictation": (_channel, listener) =>
     window.infinitary.settings.onDictation(listener),
   "inf:sharing": (_channel, listener) => window.infinitary.settings.onSharing(listener),
+  // Cards shared as links: no read names it; Settings and the Share panel subscribe directly.
+  "inf:card-links": (_channel, listener) => window.infinitary.cardLinks.onChange(listener),
+  // Counts of votes and notes from cards' links: no read names it; the card corner subscribes directly.
+  "inf:card-link-input": (_channel, listener) => window.infinitary.cardLinks.onInput(listener),
   // The release notes the app showed: no read names it; the shell store subscribes directly.
   "inf:release-notes": (_channel, listener) => window.infinitary.releaseNotes.onChange(listener),
   // The sign-ins where projects live (git integration PR 1.2): the Projects
@@ -134,10 +144,15 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   "inf:devices:sign-in": (_channel, listener) => window.infinitary.devices.onSignIn(listener),
 };
 
-/** The recorded feed as last presented, for the host's checked line pointing. */
+/**
+ * The recorded feed as last presented, for the host's checked line pointing:
+ * as the app's own Activity reads it and as a panel reads it, whose lines
+ * name each Claude account without its sign-in email (`ReadGrant.panel`).
+ */
 let presentedFeed: readonly PanelFeedLine[] = [];
+let presentedPanelFeed: readonly PanelFeedLine[] = [];
 export function feedOnScreen(): readonly PanelFeedLine[] {
-  return presentedFeed;
+  return [...presentedFeed, ...presentedPanelFeed];
 }
 
 /**
@@ -181,10 +196,12 @@ function rememberFound(tasks: readonly TaskView[]): void {
  * (`major-16.md`); a home from before that change refuses the
  * argument, and is asked for the whole board instead.
  */
-export function readBoardWithoutClosed(): Promise<TaskBoard> {
-  return window.infinitary.tasks
-    .board({ closed: false })
-    .catch(() => window.infinitary.tasks.board());
+export function readBoardWithoutClosed(round = new ReadRound()): Promise<TaskBoard> {
+  return round.ask("inf:tasks:board", [{ closed: false }], () =>
+    window.infinitary.tasks
+      .board({ closed: false })
+      .catch(() => round.ask("inf:tasks:board", [], () => window.infinitary.tasks.board())),
+  );
 }
 
 export function firstmateReadApi(): ReadApi {
@@ -221,17 +238,20 @@ export function firstmateReadApi(): ReadApi {
       else board = undefined;
     });
   };
-  let projected: { raw: TaskBoard; cards: unknown; value: TaskBoard } | undefined;
+  // Kept per language too: a board presented before a language change names its places in the old one.
+  let projected: { raw: TaskBoard; cards: unknown; language: string; value: TaskBoard } | undefined;
   const projectBoard = (raw: TaskBoard) => {
     const { cards } = useShellStore.getState();
-    if (projected?.raw === raw && projected.cards === cards) return projected.value;
+    const language = currentLanguage();
+    if (projected?.raw === raw && projected.cards === cards && projected.language === language)
+      return projected.value;
     const value = presentBoard(raw, cards);
-    projected = { raw, cards, value };
+    projected = { raw, cards, language, value };
     presentedBoard = value;
     return value;
   };
   return {
-    read: async (name, args, grant, held) => {
+    read: async (name, args, grant, held, round) => {
       if (name === "tasks.board" && (args as { closed?: false }).closed === false) {
         // An older home refuses the lesser read: the whole board answers it.
         return window.infinitary.plugins
@@ -241,11 +261,11 @@ export function firstmateReadApi(): ReadApi {
       const value = await window.infinitary.plugins.read(name, args as never, grant, held);
       if (name === "projects.list") {
         followBoard();
-        if (!board) rememberBoard(await readBoardWithoutClosed());
+        if (!board) rememberBoard(await readBoardWithoutClosed(round));
       }
       return value;
     },
-    present: (name, value) => {
+    present: (name, value, grant) => {
       const { cards } = useShellStore.getState();
       if (name === "tasks.board") {
         return projectBoard(rememberBoard(value as TaskBoard));
@@ -253,17 +273,20 @@ export function firstmateReadApi(): ReadApi {
       if (name === "feed.recent") {
         // Each line the app saved as a fact is worded now, in the window's
         // language (docs/i18n.md, "Saved facts"); a panel reads the words.
-        presentedFeed = (value as FeedLine[]).map(({ said, ...line }) =>
+        const lines = (value as FeedLine[]).map(({ said, ...line }) =>
           said ? { ...line, text: wordedLine({ text: line.text, said }) } : line,
         );
-        return presentedFeed;
+        if (grant?.panel) presentedPanelFeed = lines;
+        else presentedFeed = lines;
+        return lines;
       }
-      if (name === "tasks.detail") return presentTask(wordedActivity(value as TaskDetail), cards);
+      if (name === "tasks.detail")
+        return presentTask(wordedCardEndings(wordedActivity(value as TaskDetail)), cards);
       if (name === "tasks.search") rememberFound(value as TaskView[]);
       if (name === "projects.list" && board) {
         return presentProjects(value as ProjectView[], projectBoard(board).tasks);
       }
-      // Panels receive installed memory, the one figure and pressure. The
+      // Panels receive known disks, installed memory, the one figure and pressure. The
       // published reading keeps the raw counts; this projection is what
       // stops a panel from computing its own RAM used.
       if (name === "computers.resources")
@@ -278,6 +301,7 @@ export function firstmateReadApi(): ReadApi {
     onEvent: (listener) => window.infinitary.events.on(listener),
     onPush: (channel, listener) => PUSHES[channel](channel, listener),
     onResync,
+    onRetryFailed,
   };
 }
 

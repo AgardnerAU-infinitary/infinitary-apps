@@ -1,11 +1,10 @@
 import InfinitaryKit
-import PhotosUI
 import SwiftUI
 
 /// INF-2935 (INF-2928 piece 2, the captain's direction A): the task record as the Mac's record card draws it
 /// (src/renderer/src/cards/RecordCard.tsx, RecordPaneChrome.tsx, RecordHead.tsx and CrewmateView.tsx). The status pill,
-/// its reason and the key share the top row over the title; the tabs follow the Mac's (Info, Cards and Files with their
-/// counts, Activity, Crewmate), and a task with only Info has none. Info, Cards and Activity end with the Mac's record bar; the
+/// its reason and the key share the top row over the title; the tabs follow the Mac's (Info, Timeline, Cards and Files
+/// with their counts, Activity, Crewmate), and a task with only Info has none. Info, Cards and Activity end with the Mac's record bar; the
 /// Crewmate tab ends with its status line and Stop, then the message box, which a closed task does not have.
 /// What the record says and offers is `PhoneRecord`'s, replayed against the Mac's own readings.
 struct PhoneTaskRecord: View {
@@ -27,7 +26,9 @@ struct PhoneTaskRecord: View {
     @State private var draft = ""
     /// The photos waiting in the steer box, sent with its line to a home that takes a Crewmate tab line's pictures.
     @State private var steerPhotos: [PhonePhoto] = []
-    @State private var steerSelection: [PhotosPickerItem] = []
+    @State private var steerSelection: [NSItemProvider] = []
+    @State private var steerLibraryOpen = false
+    @State private var steerLook = PhonePhotoLook()
     @State private var steerLoading = false
     @FocusState private var steerFocused: Bool
     @Environment(\.phoneRecordInPlace) private var inPlace
@@ -67,6 +68,7 @@ struct PhoneTaskRecord: View {
                     if let words = session.changesOffLine { Text(words).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary) }
                     if let readProblem { Text(readProblem).foregroundStyle(PhoneTheme.warning) }
                     switch shown {
+                    case "timeline": if let time = task.timeRead { PhoneTaskTimelineView(time: time) }
                     case "cards": cardsContent
                     case "files": PhoneTaskFilesView(task: task, session: session, thumbnails: $fileThumbnails) { id in
                         if let card = task.cards?.first(where: { $0.id == id }) { show(card) }
@@ -94,13 +96,16 @@ struct PhoneTaskRecord: View {
             // INF-589 item 12: a soft tap once the computer accepts a change from the record.
             .sensoryFeedback(.phone, trigger: sent)
             .onAppear { messageContext.taskID = initial.id }
-            .task(id: "\(session.contact)|\(shown)") {
-                guard session.contact == "in-reach" else { return }
-                // Only the open record polls; the board follows pushes. Transcript writes may follow their event.
-                while !Task.isCancelled {
-                    await refresh(crewmate: shown == "crewmate")
-                    do { try await Task.sleep(for: .seconds(1)) } catch { return }
-                }
+            // A call's voice opens a tab of the record in front, as the Mac's record tab keys do.
+            .onChange(of: messageContext.voiceTab, initial: true) { _, asked in
+                guard let asked, asked.task == task.id, asked.tab == "info" || tabs.contains(where: { $0.id == asked.tab }) else { return }
+                messageContext.voiceTab = nil; tab = asked.tab
+            }
+            .onChange(of: PhoneMessageContext.RecordShown(task: task.id, tabs: tabs.isEmpty ? ["info"] : tabs.map(\.id), tab: shown),
+                      initial: true) { _, record in messageContext.recordShown = record }
+            .onDisappear { if messageContext.recordShown?.task == task.id { messageContext.recordShown = nil } }
+            .task(id: shown) {
+                await session.follow(poll: .seconds(1)) { await refresh(crewmate: shown == "crewmate") }
             }
     }
 
@@ -134,7 +139,7 @@ struct PhoneTaskRecord: View {
         }
     }
 
-    // Up to five tabs with their counts outgrow a phone's width: the strip scrolls sideways and keeps the shown
+    // Up to six tabs with their counts outgrow a phone's width: the strip scrolls sideways and keeps the shown
     // tab in view, so no label breaks inside a word.
     private func tabStrip(_ tabs: [PhoneRecord.Tab], shown: String) -> some View {
         ScrollViewReader { strip in
@@ -453,6 +458,16 @@ struct PhoneTaskRecord: View {
     }
 
     private func show(_ card: PhoneTask.CardRow) {
+        // A plan card away for its critique is open but off the stack: the computer brings it forward first.
+        if card.state == "open", session.cards.first(where: { $0.id == card.id })?.comesForward(on: session.board) == true {
+            guard session.canChange else { return }
+            Task {
+                guard (try? await session.bringForward(card.id)) != nil else { return }
+                messageContext.restoring = card.id
+                leave()
+            }
+            return
+        }
         if card.state == "open" {
             if card.minimized == true {
                 guard session.canChange else { return }
@@ -705,12 +720,12 @@ struct PhoneTaskRecord: View {
         let sizes = steerPhotos.map(\.data.count)
         let sendable = !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || (photosOffered && !steerPhotos.isEmpty)
         return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
-            if photosOffered && !steerPhotos.isEmpty { PhonePhotoChips(photos: $steerPhotos, identifier: "steer-photo-chip") }
+            if photosOffered && !steerPhotos.isEmpty {
+                PhonePhotoChips(photos: $steerPhotos, look: $steerLook, identifier: "steer-photo-chip", typing: steerFocused) { steerFocused = true }
+            }
             HStack(alignment: .center, spacing: PhoneTheme.space2) {
                 if photosOffered {
-                    PhotosPicker(selection: $steerSelection,
-                                 maxSelectionCount: PhonePictureBudget.selectionLimit(held: sizes, sets: session.homeTakesPictureSets),
-                                 matching: .images) {
+                    Button { steerLibraryOpen = true } label: {
                         Label(PhoneMessages.phoneComposerPhotos(), systemImage: "photo").labelStyle(.iconOnly)
                             .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                     }.disabled(steerLoading || busy || !session.canChange
@@ -726,6 +741,7 @@ struct PhoneTaskRecord: View {
                     .pastesPhotos(when: photosOffered && !steerLoading && !busy && session.canChange) { pictures in
                         Task { await pasteSteerPhotos(pictures) }
                     }
+                    .tabReachesPhotos(photosOffered ? steerPhotos : [], $steerLook) { steerFocused = false }
                 Button { steer(photosOffered: photosOffered) } label: {
                     Label(PhoneMessages.phoneRecordSteer(), systemImage: "arrow.up.circle.fill").labelStyle(.iconOnly)
                         .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
@@ -739,7 +755,12 @@ struct PhoneTaskRecord: View {
                 .padding(.leading, photosOffered ? 5 : PhoneTheme.space4).padding(.trailing, PhoneTheme.space2)
                 .background(PhoneTheme.surface, in: Capsule())
                 .overlay { Capsule().strokeBorder(PhoneTheme.line) }
-        }.task(id: steerSelection) { await loadSteerPhotos() }
+        }.photoLibrary(isPresented: $steerLibraryOpen,
+                       maxSelectionCount: PhonePictureBudget.selectionLimit(held: sizes, sets: session.homeTakesPictureSets)) {
+            steerSelection = $0
+        }
+        .task(id: steerSelection) { await loadSteerPhotos() }
+        .waitingPhotoViewer($steerPhotos, $steerLook, session: session) { steerFocused = true }
     }
 
     /// The line goes with the box's photos beside its words, as the Mac's box sends them (`inf:task:steer`'s third value).
@@ -810,7 +831,7 @@ struct PhoneTaskRecord: View {
             defer { busy = false }
             do {
                 let answer: PhoneAnswer = try await session.request(.run, args: args ?? [task.id, op])
-                if answer.ok { sent += 1; dropping = false } else { problem = answer.text ?? PhoneMessages.phoneTaskChangeRefused() }
+                if answer.ok { sent += 1; dropping = false } else { problem = answer.text ?? PhoneMessages.phoneTaskChangeRefused(computer: session.mac.name) }
             } catch { problem = error.localizedDescription }
             await refresh(crewmate: false)
         }
@@ -824,8 +845,8 @@ struct PhoneTaskRecord: View {
             defer { busy = false }
             do {
                 let answer: PhoneAnswer = try await session.request(.run, args: [task.id, "show-card"])
-                guard answer.ok else { problem = answer.text ?? PhoneMessages.phoneRecordShowCardRefused(); return }
-                if let card = try await session.readDetail(task.id).waitingCardId ?? task.waitingCardId {
+                guard answer.ok else { problem = answer.text ?? PhoneMessages.phoneRecordShowCardRefused(computer: session.mac.name); return }
+                if let card = try await session.readDetail(task.id).waitingCardId ?? task.waitingCardId ?? task.awayCardId {
                     messageContext.restoring = card
                     leave()
                 }

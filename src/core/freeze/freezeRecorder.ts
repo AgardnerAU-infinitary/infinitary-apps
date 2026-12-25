@@ -7,7 +7,7 @@ import releaseConfig from "../../../packaging/release-source.json" with { type: 
 import type { TypedWake } from "../orchestrator/wakes";
 import type { VersionSummary } from "./freezeTally";
 import { MemoryRecorder } from "./memoryRecorder";
-import type { PassSteps, RunEnded } from "./passSteps";
+import type { PassSteps, RunEnded, StepMark } from "./passSteps";
 import { type SystemMemory, systemMemorySchema } from "./systemMemory";
 import { takeWatchdog } from "./watchdog";
 
@@ -34,7 +34,7 @@ export const HEARTBEAT_MS = 10;
 export const FREEZE_THRESHOLD_MS = 50;
 /** The record keeps the newest lines; older ones drop, so it never grows past this. */
 export const RECORD_MAX_LINES = 500;
-/** The minute pass record keeps a day of passes, one a minute; older ones drop. */
+/** The minute pass record keeps the newest day of passes, one a minute; older ones drop once it is a tenth over. */
 export const PASS_RECORD_MAX_LINES = 1_440;
 
 /**
@@ -45,6 +45,21 @@ export const PASS_RECORD_MAX_LINES = 1_440;
 const SPEED_PROBE_ROUNDS = 4_000;
 /** The app's windows are read every this many heartbeats, 100 ms apart. */
 const WINDOW_READ_BEATS = 10;
+
+/**
+ * What one heartbeat took on the main thread: its stamp, the speed probe's
+ * time, the step mark standing then, the main thread's processor time, the
+ * whole process's page faults, resident memory, file system reads and
+ * voluntary context switches, and the committed task writes.
+ */
+type BeatReading = {
+  at: bigint;
+  probeNs: number;
+  step?: StepMark;
+  cpu: NodeJS.CpuUsage;
+  memory: { major: number; minor: number; rss: number; fsRead: number; voluntary: number };
+  taskWrites?: number;
+};
 
 /** Whether the app's windows were shown at a pause (`Host.windowState`). */
 export const windowStateSchema = z.enum(["focused", "visible", "hidden", "none"]);
@@ -134,6 +149,25 @@ const pagingSchema = z.object({
 });
 
 /**
+ * The whole process's file system reads and voluntary context switches
+ * between the heartbeat before a stall and the one that ended it, as the
+ * operating system counts them for every thread, the watchdog's own included.
+ * Each system counts them differently. On Linux, `fileReads` are block reads
+ * from storage, so a read the file cache serves adds none, and
+ * `voluntarySwitches` are every time a thread gave up the processor to wait.
+ * On macOS, `fileReads` count only file system bookkeeping read through the
+ * buffer cache, never a file's contents, and `voluntarySwitches` count only
+ * waits in the kernel's file and pipe layer, such as on a read from the disk
+ * or a pipe, never on a lock, a timer or `Atomics.wait`: there many switches
+ * in a stall mostly off the processor is a wait on the disk or a pipe, and
+ * few is a wait on something else.
+ */
+const waitsSchema = z.object({
+  fileReads: z.number().int().nonnegative(),
+  voluntarySwitches: z.number().int().nonnegative(),
+});
+
+/**
  * The main thread's garbage collections between the heartbeat before a stall
  * and the one that ended it, as V8's collection profiler timed them on the
  * main thread: `ms`, every collection's pause in all, `fullMs`, the part spent
@@ -153,6 +187,33 @@ const frameSchema = z.object({
   line: z.number().int(),
   column: z.number().int(),
 });
+
+/**
+ * The main thread's native call path in a stall that went on for seconds with
+ * no JavaScript frame read (`./nativeSample.ts`), innermost first: `samples`
+ * is how many stacks were taken, all inside the stall, and each frame's how
+ * many of them it was in. A library that ships without a function's name gives
+ * the nearest name before it, so `offset`, the bytes past that name's start,
+ * runs far past any real function there; for an unnamed function, `???`, it is
+ * the bytes past the library's start.
+ */
+export const nativeStackSchema = z.object({
+  samples: z.number().int().positive(),
+  frames: z.array(
+    z.object({
+      name: z.string(),
+      library: z.string(),
+      samples: z.number().int().positive(),
+      offset: z.number().int().nonnegative().optional(),
+    }),
+  ),
+});
+
+/** When a native sample was asked for, and its stack once read; asked with no stack is a sample that failed or outlasted the stall. */
+const nativeFacts = {
+  nativeRequestedAt: z.string().optional(),
+  native: nativeStackSchema.optional(),
+};
 
 /**
  * One recorded stall. `frames` is the call path, innermost first. `uncertain`
@@ -184,6 +245,8 @@ export const freezeLineSchema = z.object({
   sleep: sleepSchema.optional(),
   // Optional for old records.
   paging: pagingSchema.optional(),
+  // Optional for old records.
+  waits: waitsSchema.optional(),
   // Optional for old records and stalls with no collection in them.
   gc: gcSchema.optional(),
   // Optional for old records, hosts the watchdog cannot read, and stalls before its first reading.
@@ -192,10 +255,12 @@ export const freezeLineSchema = z.object({
   scheduling: schedulingSchema.optional(),
   // Optional for old records and recorders without a task-write counter.
   taskWrites: z.number().int().nonnegative().optional(),
+  // Optional for old records, hosts with no sampler, and stalls that were short or named in JavaScript.
+  ...nativeFacts,
 });
 export type FreezeLine = z.infer<typeof freezeLineSchema>;
 
-/** An unfinished stall retains capture timing, but has no measured end, processor time or frames. */
+/** An unfinished stall retains capture timing and a native sample, but has no measured end, processor time or JavaScript frames. */
 export const freezeIncidentSchema = z.union([
   freezeLineSchema,
   z.object({
@@ -212,6 +277,7 @@ export const freezeIncidentSchema = z.union([
     sleep: sleepSchema.optional(),
     system: systemMemorySchema.optional(),
     scheduling: schedulingSchema.optional(),
+    ...nativeFacts,
   }),
 ]);
 export type FreezeIncident = z.infer<typeof freezeIncidentSchema>;
@@ -265,14 +331,24 @@ export type TallyKeeper = {
   startRun(): void;
   ran(ms: number): void;
   add(line: FreezeIncident): void;
+  /** Keeps the native sample that reached a stall already added; it counts nothing again. */
+  sampled(line: FreezeLine): void;
   takeEarlier(): Promise<VersionSummary[]>;
   flush(): void;
-  /** Writes what is left; nothing counts after it. */
-  stop(): void;
+  /** Writes what is left; nothing counts after it, and nothing writes the tally once it resolves. */
+  stop(): Promise<void>;
 };
 
 /** How often the recorder adds the run's awake time to the tally and writes it. */
 export const TALLY_WRITE_MS = 60_000;
+
+/**
+ * How long stopping waits for the recorder's writers to end once told to. A
+ * physical bound, not a judgment: a terminated thread ends within
+ * milliseconds unless the system holds it in a file call, and one held
+ * there never holds the app's quit longer than this.
+ */
+const WRITERS_END_WAIT_MS = 2_000;
 
 /**
  * The recorder's main-thread half: it takes the watchdog (`./watchdog.ts`),
@@ -356,6 +432,7 @@ export class FreezeRecorder {
       }, TALLY_WRITE_MS);
       this.write.unref();
     }
+    const thresholdMs = this.options.thresholdMs ?? FREEZE_THRESHOLD_MS;
     const worker = takeWatchdog();
     if (!worker) {
       versionsEnded();
@@ -375,20 +452,31 @@ export class FreezeRecorder {
         if (system.success) this.system = system.data;
         return;
       }
+      // A native sample named only after its stall's line had been handed over.
+      if (message && typeof message === "object" && "sampled" in message) {
+        const sampled = freezeLineSchema.safeParse(message.sampled);
+        if (sampled.success) tally?.sampled(sampled.data);
+        return;
+      }
       const line = freezeIncidentSchema.safeParse(message);
       if (!line.success) return;
       tally?.add(line.data);
       this.options.onFreeze(line.data);
     });
-    worker.on("error", () => this.stop());
-    // The newest heartbeat's stamp, which the watchdog reads without waiting
-    // for the heartbeat's message (./watchdog.ts).
-    const beatClock = new BigInt64Array(new SharedArrayBuffer(8));
+    worker.on("error", () => void this.stop());
+    // The recorder holds no process open, as its heartbeat holds none. After the listeners:
+    // adding a worker's first "message" listener refs it again in Node, undoing the
+    // watchdog's own unref.
+    worker.unref();
+    // The newest heartbeat's stamp, speed probe and fastest probe, which the
+    // watchdog reads without a message, and a slot it writes for its sampler
+    // (./watchdog.ts, BEAT_SLOT).
+    const beatClock = new BigInt64Array(new SharedArrayBuffer(8 * 4));
     worker.postMessage({
       record: {
         path: this.options.recordPath,
         build: this.options.build,
-        thresholdMs: this.options.thresholdMs ?? FREEZE_THRESHOLD_MS,
+        thresholdMs,
         maxLines: RECORD_MAX_LINES,
         passPath: this.options.steps?.recordPath,
         passMaxLines: PASS_RECORD_MAX_LINES,
@@ -396,33 +484,53 @@ export class FreezeRecorder {
         beatClock,
       },
     });
-    // A run's end is always followed by a mark, so it rides with that mark.
-    let ended: RunEnded | undefined;
+    // The watchdog hears each mark, for a stall it sees while it lasts. The
+    // runs ended since the last heartbeat, and the mark standing at it, stay
+    // here: the heartbeat that ends a stall carries both, so a stall's runs
+    // and its step come from this one thread's order, never from how two
+    // threads' messages interleave.
+    let standing: StepMark | undefined;
+    let ran: RunEnded[] = [];
     this.stopSteps = this.options.steps?.source.listen({
       mark: (steps) => {
-        worker.postMessage(ended ? { steps, ran: ended } : { steps });
-        ended = undefined;
+        standing = steps;
+        worker.postMessage({ steps });
       },
       ran: (run) => {
-        ended = run;
+        ran.push(run);
       },
       pass: (pass) => worker.postMessage({ pass }),
     });
-    // Each heartbeat carries its stamp on the process's monotonic clock, the
+    // Each heartbeat takes its stamp on the process's monotonic clock, the
     // speed probe's time, the main thread's collections since the last
-    // heartbeat and, when it changed, the windows' state, read every
-    // WINDOW_READ_BEATS; the watchdog notes them at a pause. The stamp is
-    // taken first, so a stall's length is the gap between two beats' starts.
+    // heartbeat, its processor time, the process's page faults and resident
+    // memory and, when it changed, the windows' state, read every
+    // WINDOW_READ_BEATS. The stamp is taken first, so a stall's length is the
+    // gap between two beats' starts.
+    //
+    // A heartbeat posts a message only when it ends a silence near the line,
+    // carries a changed window state, or is the first: a message every beat
+    // woke the watchdog a hundred times a second at rest. A late heartbeat
+    // carries the readings of the one before it, so the watchdog notes the
+    // span before a stall from what the main thread took then, never from an
+    // older message. It posts from a millisecond short of the line, since the
+    // watchdog compares stamps rounded to microseconds and decides itself.
     const windowState = this.options.windowState;
     const taskWrites = this.options.taskWrites;
+    const lateNs = BigInt(Math.max(0, thresholdMs - 1)) * 1_000_000n;
     let beats = 0;
     let shown: WindowState | undefined;
+    let fastestNs: number | undefined;
+    let before: BeatReading | undefined;
     this.collections = new GCProfiler();
     this.collections.start();
     const beat = () => {
       const at = process.hrtime.bigint();
       Atomics.store(beatClock, 0, at);
       const probeNs = this.speedProbe();
+      fastestNs = fastestNs === undefined ? probeNs : Math.min(fastestNs, probeNs);
+      Atomics.store(beatClock, 1, BigInt(probeNs));
+      Atomics.store(beatClock, 2, BigInt(fastestNs));
       const gc = this.collected();
       let window: WindowState | undefined;
       if (windowState && beats++ % WINDOW_READ_BEATS === 0) {
@@ -430,14 +538,34 @@ export class FreezeRecorder {
         if (now !== shown) window = shown = now;
       }
       const writes = taskWrites ? taskWrites() : undefined;
-      worker.postMessage({
+      const usage = process.resourceUsage();
+      const reading: BeatReading = {
         at,
         probeNs,
-        ...(window ? { window } : {}),
-        ...(gc ? { gc } : {}),
-        ...(writes !== undefined ? { taskWrites: writes } : {}),
+        ...(standing ? { step: standing } : {}),
         cpu: process.threadCpuUsage(),
-      });
+        memory: {
+          major: usage.majorPageFault,
+          minor: usage.minorPageFault,
+          rss: process.memoryUsage.rss(),
+          fsRead: usage.fsRead,
+          voluntary: usage.voluntaryContextSwitches,
+        },
+        ...(writes !== undefined ? { taskWrites: writes } : {}),
+      };
+      const runs = ran;
+      ran = [];
+      if (!before || window || at - before.at >= lateNs) {
+        worker.postMessage({
+          ...reading,
+          fastestNs,
+          ...(window ? { window } : {}),
+          ...(gc ? { gc } : {}),
+          ...(runs.length ? { ran: runs } : {}),
+          ...(before ? { before } : {}),
+        });
+      }
+      before = reading;
     };
     beat();
     this.beat = setInterval(beat, HEARTBEAT_MS);
@@ -475,6 +603,9 @@ export class FreezeRecorder {
     next.start();
     this.collections = next;
     const statistics = read?.statistics ?? [];
+    this.memory?.heapReached(
+      Math.max(0, ...statistics.map((each) => each.beforeGC.heapStatistics.totalHeapSize)),
+    );
     if (!statistics.length) return undefined;
     let micros = 0;
     let fullMicros = 0;
@@ -495,8 +626,14 @@ export class FreezeRecorder {
     this.ranUntil = now;
   }
 
-  stop(): void {
-    this.memory?.stop();
+  /**
+   * Stops every part, and resolves once each of its writers has ended: the
+   * memory reading being written, the tally's thread and the watchdog's.
+   * Nothing the recorder started writes its records after that, unless the
+   * system still held a thread in a file call at `WRITERS_END_WAIT_MS`.
+   */
+  stop(): Promise<void> {
+    const memory = this.memory?.stop();
     this.stopSteps?.();
     this.stopSteps = undefined;
     if (this.beat) clearInterval(this.beat);
@@ -508,9 +645,19 @@ export class FreezeRecorder {
       this.addRunning();
     }
     this.write = undefined;
-    this.options.tally?.stop();
+    const tally = this.options.tally?.stop();
     const worker = this.worker;
     this.worker = undefined;
-    void worker?.terminate();
+    const watchdog = worker?.terminate();
+    let bound: ReturnType<typeof setTimeout> | undefined;
+    return Promise.race([
+      Promise.all([memory, tally, watchdog]).then(
+        () => undefined,
+        () => undefined,
+      ),
+      new Promise<void>((resolve) => {
+        bound = setTimeout(resolve, WRITERS_END_WAIT_MS);
+      }),
+    ]).finally(() => clearTimeout(bound));
   }
 }

@@ -14,4 +14,21 @@ sealed class PhoneError(private val words: () -> String) : Exception() {
     data object Unconfirmed : PhoneError({ PhoneMessages.`phoneJoinUnconfirmed`() })
 
     class Refused(val reason: String) : PhoneError({ reason })
+
+    /** A kept approval key this phone refuses to sign with. */
+    data object UnusableApproval : PhoneError({ PhoneMessages.`phoneApprovalUnusable`() })
+
+    /** A kept approval record the phone reads but cannot use, which only the person's Set up approvals again replaces. */
+    class DamagedApproval(val damage: ApprovalKey.Damage) : PhoneError({ PhoneMessages.`phoneApprovalDamaged`() })
+}
+
+/**
+ * The words a failed join shows. Every network failure on the way to the computer already arrives as a [PhoneError]
+ * (`PinnedTransport` turns them into [PhoneError.Unavailable]), so anything else failed inside this phone, such as its
+ * own key or saving the kept list, and saying the computer is out of reach would send the person to check the wrong
+ * device. A fresh link recovers a join the computer took but this phone did not keep (the computer's 409 `paired`).
+ * The iPhone kit's `PhoneJoinFailure` gives the same words.
+ */
+object PhoneJoinFailure {
+    fun words(error: Exception): String = (error as? PhoneError)?.message ?: PhoneMessages.`phoneJoinUnfinished`()
 }

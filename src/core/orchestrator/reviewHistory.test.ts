@@ -231,7 +231,7 @@ describe("the review history the app writes (INF-993)", () => {
     );
   });
 
-  it("rides every reviewer turn's brief and the first mate's findings wake", () => {
+  it("rides the reviewer's assignment and the first mate's findings wake", () => {
     const { tasks, builder } = inf812(approvedReason);
     const history = reviewHistory(tasks, builder);
     const brief = renderReviewBrief(
@@ -271,6 +271,48 @@ describe("the review history the app writes (INF-993)", () => {
     const rounds = reviewHistory(tasks, builder).filter((entry) => entry.kind === "round");
     expect(rounds.map((round) => round.head)).toEqual([FIRST, SECOND]);
     expect(rounds.map((round) => round.findings)).toEqual([[], []]);
+  });
+
+  // INF-16241: the captain chose on INF-16668's card, an investigation built
+  // on INF-16241, to judge its replay against runs without the change. Its
+  // reviewer was never told, so its proof review could not accept that.
+  it("carries the captain's answer on a card of a task built on the change", () => {
+    const { tasks, builder } = inf812(approvedReason);
+    seedTask(tasks, {
+      id: "replay-failures",
+      title: "Find why Gemini and OpenRouter Grok fail the call replay",
+      status: "completed",
+      shape: { kind: "work", basis: "builder" } as never,
+    });
+    const title = "Gemini and OpenRouter Grok replay failures predate the view switch";
+    tasks.capture.recordCardRaised("replay-failures", {
+      cardId: "card-replay-failures-answer",
+      kind: "decision",
+      title,
+    });
+    tasks.capture.recordCardResolved("replay-failures", {
+      cardId: "card-replay-failures-answer",
+      title,
+      action: "go-on",
+      answers: [
+        {
+          name: "two-part",
+          values: ["start-fix"],
+          labels: [
+            "Start a fix now: replace it with a two-part request whose first half is no complete move",
+          ],
+          changed: false,
+        },
+      ],
+    });
+    const key = tasks.get("replay-failures")?.key;
+    const text = renderReviewHistory(reviewHistory(tasks, builder));
+    expect(text).toContain(
+      `- The captain chose "go-on" on ${key}'s card, a task built on this change, "${title}" (card-replay-failures-answer), answering:`,
+    );
+    expect(text).toContain(
+      '"Start a fix now: replace it with a two-part request whose first half is no complete move" (start-fix)',
+    );
   });
 
   it("writes nothing before anything was decided", () => {

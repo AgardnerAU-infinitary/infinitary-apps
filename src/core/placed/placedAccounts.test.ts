@@ -13,6 +13,7 @@ import {
   writeAnthropicText,
 } from "../../../tests/helpers/anthropicDialect";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
+import { keepCrewGroupsOff } from "../../../tests/helpers/crewGroupsOff";
 import { manualClock } from "../../../tests/helpers/manualClock";
 import { piStubRuntime } from "../../../tests/helpers/piStubRuntime";
 import { homeWorkspace } from "../../../tests/helpers/placedHome";
@@ -37,6 +38,7 @@ import { claudeAvailableModels } from "../claude/claudeModels";
 import { CLAUDE_CONTROL_PROFILE } from "../claude/claudeQueryCore";
 import { resetStoreLeasesForTest } from "../claude/claudeStoreLease";
 import { createClaudeSessionFactory } from "../claude/session";
+import { ownAccountFacts } from "../computers/accountFacts";
 import { type HomeConnection, startConnection } from "../connection/connection";
 import { DevicePairing } from "../devices/pairing";
 import type { CoreDispatch } from "../dispatcher";
@@ -58,7 +60,6 @@ import { AccountVault } from "../pi/accountVault";
 import { PI_CONTROL_PROFILE } from "../pi/controlProfile";
 import { createPiSessionFactory } from "../pi/sessionFactory";
 import type { ModelRuntime } from "../pi/types";
-import { AccountSelector } from "../routing/accountRouter";
 import type { Router } from "../routing/router";
 import { SessionBinder } from "../session/binding";
 import type { SessionBinding } from "../session/session";
@@ -72,6 +73,8 @@ import { RepoRegistry } from "../workspace/repoRegistry";
 import { WorkspaceService } from "../workspace/workspaceService";
 import { PlacedSessions } from "./placedSessions";
 import { WorkDevices } from "./workDevices";
+
+keepCrewGroupsOff();
 
 /**
  * A task on a computer that runs work meets a typed cut-off, or spends
@@ -229,12 +232,6 @@ function startHome(options: {
     modelsForAccount: ({ providerId }) =>
       providerId === CLAUDE_PROVIDER_ID ? claudeAvailableModels() : [],
   });
-  const selector = new AccountSelector({
-    pool: vault,
-    quota: { latest: () => undefined },
-    flagshipAccountId: () => null,
-    decisions: new DecisionStore(db),
-  });
   const binder = new SessionBinder({
     runtimeFor: (accountId) => vault.runtimeFor(accountId),
     baseRuntime: options.piRuntime,
@@ -252,7 +249,11 @@ function startHome(options: {
     lastSaid = await options.signIns(deviceId);
     return lastSaid;
   };
-  const accountSelectors = computerSelectors(() => lastSaid, { home: selector });
+  const homeFacts = ownAccountFacts({ rows: () => vault.viewsNow(), vault, allowance: () => null });
+  const accountSelectors = computerSelectors(() => lastSaid, {
+    home: () => homeFacts,
+    decisions: new DecisionStore(db),
+  });
   const placed = new PlacedSessions({
     selectors: () => accountSelectors,
     tasks,
@@ -282,6 +283,7 @@ function startHome(options: {
     inOrder: orderPolicyOnlyRoute,
     decide: () => ({ choice: options.routedTo, bucket: "high" as const, rule: "R8" as const }),
     servedProvider: () => options.routedTo.provider,
+    servedChoice: () => undefined,
     modelLabel: (ref: { provider: string; id: string }) => ref.id,
   } as unknown as Router;
   const supervisor = new CrewSupervisor({
@@ -352,7 +354,7 @@ function startHome(options: {
     placed,
     supervisor,
     vault,
-    selector,
+    selector: accountSelectors.at(null),
     noteCutOff,
     recordUsage,
     events,

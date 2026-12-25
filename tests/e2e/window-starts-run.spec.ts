@@ -1,9 +1,21 @@
-import { spawn } from "node:child_process";
-import { existsSync, readFileSync, readlinkSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  readlinkSync,
+  renameSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { userInfo } from "node:os";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import type { TaskDetail } from "@shared/tasks";
 import electronPath from "electron";
+import { joinHome } from "../../src/core/helper/join";
 import { STOPPED_RUN_WAIT_MS } from "../../src/core/helper/lock";
 import { HOST_CARD_PRIORITY } from "../../src/core/orchestrator/hostCards";
 import { CardStore } from "../../src/core/storage/cardStore";
@@ -347,8 +359,8 @@ test("a window whose user systemd cannot be asked runs its own first mate in one
  * start), the service manager starts it again, and the window joins the new
  * one and shows its card. Data: the throwaway data folder above, its command frozen with
  * SIGSTOP (the stand-in for one stuck on its way to answering), and a
- * one-second answer wait. Completion: the service manager's record of a
- * second run, the frozen run gone, and the card with no notice.
+ * one-second answer wait for the window over it. Completion: the service
+ * manager's record of a second run, the frozen run gone, and the card with no notice.
  */
 test("Restart it ends a command that does not answer and the window joins the one started again", async () => {
   test.setTimeout(240_000);
@@ -360,9 +372,14 @@ test("Restart it ends a command that does not answer and the window joins the on
     const env = {
       ...standIn.env,
       INFINITARY_WINDOW_STARTS_RUN: "1",
-      INFINITARY_RUN_ANSWER_WAIT_MS: "1000",
     };
     const open = () => launchApp({ userDataDir, homeDir, env });
+    // Only the window over the frozen command waits one second for an answer. The first launch
+    // opens beside the run it has just started, which notes itself before it opens its door: past
+    // a wait that short the window says that run is not answering, and once it welcomes the window
+    // the window starts over, replacing the page the launch is still reading.
+    const openOverFrozen = () =>
+      launchApp({ userDataDir, homeDir, env: { ...env, INFINITARY_RUN_ANSWER_WAIT_MS: "1000" } });
 
     // Section: the window starts the command, then quits; the command is frozen.
     let opened = await open();
@@ -376,7 +393,7 @@ test("Restart it ends a command that does not answer and the window joins the on
     await freeze(userDataDir, standIn, first);
 
     // Section: the window opened again says its first mate is not answering, and Restart it restarts it.
-    opened = await open();
+    opened = await openOverFrozen();
     try {
       const { page } = opened;
       await expect(noticeOver(page)).toHaveAttribute("data-command-stopped", "stopped", {
@@ -410,13 +427,14 @@ test("Restart it ends a command that does not answer and the window joins the on
  * started again with Start it here opens beside the command the job started again, as its own,
  * whether that command already noted that it holds the data folder or holds its lock and has not
  * noted it yet; the card is usable, and the service manager starts and stops nothing more. Data:
- * the throwaway data folder above, its command frozen with SIGSTOP, a one-second answer wait, and
- * a file the development build's command waits on before it notes that it holds the folder. An
- * isolated window never starts itself again: the development build notes the start it asks for in
- * a file, and the journey starts that. The frozen run is signalled only through the supervisor that
- * started it, while it is still that run. Completion: the service manager's record of each run,
- * exit and start or stop asked of it, the command's note, the folder's lock, the start's own end
- * and what it said, the window's ownership of the command, and the card with no notice.
+ * the throwaway data folder above, its command frozen with SIGSTOP, a one-second answer wait for
+ * the window over it, and a file the development build's command waits on before it notes that it
+ * holds the folder. An isolated window never starts itself again: the development build notes the
+ * start it asks for in a file, and the journey starts that. The frozen run is signalled only
+ * through the supervisor that started it, while it is still that run. Completion: the service
+ * manager's record of each run, exit and start or stop asked of it, the command's note, the
+ * folder's lock, the start's own end and what it said, the window's ownership of the command, and
+ * the card with no notice.
  */
 test("Start it here ends a command that does not answer and opens beside the one its job started again", async () => {
   test.setTimeout(420_000);
@@ -446,11 +464,16 @@ test("Start it here ends a command that does not answer and opens beside the one
     const env = {
       ...standIn.env,
       INFINITARY_WINDOW_STARTS_RUN: "1",
-      INFINITARY_RUN_ANSWER_WAIT_MS: "1000",
       INFINITARY_RUN_NOTE_HOLD: hold,
       INFINITARY_RELAUNCH_NOTE: relaunchNote,
     };
     const open = (args: string[] = []) => launchApp({ userDataDir, homeDir, env, args });
+    // Only the window over the frozen command waits one second for an answer. Every other launch
+    // opens beside a run its job has just started, which notes itself before it opens its door: past
+    // a wait that short the window says that run is not answering, and once it welcomes the window
+    // the window starts over, replacing the page the launch is still reading.
+    const openOverFrozen = () =>
+      launchApp({ userDataDir, homeDir, env: { ...env, INFINITARY_RUN_ANSWER_WAIT_MS: "1000" } });
     const gone = join(standIn.dir, "state", `${LABEL}.gone`);
     const noted = () =>
       existsSync(join(userDataDir, RUN_MARKER)) ? commandPid(userDataDir) : null;
@@ -504,7 +527,7 @@ test("Start it here ends a command that does not answer and opens beside the one
 
     // Section: Start it here ends the frozen command by force; the window starts again, which an
     // isolated window does by ending, and the job starts the command again.
-    opened = await open();
+    opened = await openOverFrozen();
     try {
       const { page } = opened;
       const windowEnded = new Promise<void>((resolve) =>
@@ -774,7 +797,7 @@ test("Start it here on a folder joined to another computer opens the view and as
     );
     await again.close();
     opened.pop();
-    // Whatever a view asks of its own, it asks no job to stop.
+    // With no run agent in place, whatever a view asks of its own, it asks no job to stop.
     const stopped = standIn
       .asks()
       .slice(before.length)
@@ -782,6 +805,222 @@ test("Start it here on a folder joined to another computer opens the view and as
     expect(stopped).toEqual([]);
   } finally {
     for (const app of opened.reverse()) await app.close();
+  }
+});
+
+/**
+ * The files that start the run at this user's login once Start at login is on: a Mac's agent in
+ * ~/Library/LaunchAgents, or Linux's user unit and the link its login reads.
+ */
+function loginEntries(homeDir: string): string[] {
+  if (process.platform !== "linux")
+    return [join(homeDir, "Library", "LaunchAgents", `${LABEL}.plist`)];
+  const units = join(homeDir, ".config", "systemd", "user");
+  return [join(units, `${LABEL}.service`), join(units, "default.target.wants", `${LABEL}.service`)];
+}
+
+/** Each login entry as it is now, to put back as a later login would find it. */
+function keptEntries(homeDir: string): (() => void)[] {
+  return loginEntries(homeDir).map((file) => {
+    const link = lstatSync(file).isSymbolicLink() ? readlinkSync(file) : null;
+    const text = link === null ? readFileSync(file, "utf8") : null;
+    return () => {
+      mkdirSync(join(file, ".."), { recursive: true });
+      if (link !== null) symlinkSync(link, file);
+      else writeFileSync(file, text as string);
+    };
+  });
+}
+
+/**
+ * This user's login, as the service manager starts the run's entry then: in this user's own
+ * environment, the hermetic one every launch here has, with the home that holds the entry.
+ */
+async function logIn(
+  standIn: ServiceManagerStandIn,
+  folders: { userDataDir: string; homeDir: string },
+  extra: Record<string, string> = {},
+): Promise<void> {
+  const words =
+    process.platform === "linux"
+      ? ["--user", "start", LABEL]
+      : [
+          "bootstrap",
+          `gui/${userInfo().uid}`,
+          join(folders.homeDir, "Library", "LaunchAgents", `${LABEL}.plist`),
+        ];
+  const env = {
+    ...hermeticEnv({ ...folders, loopbackPort: String(await claimedPort()) }),
+    ...extra,
+  };
+  const program = join(standIn.dir, process.platform === "linux" ? "systemctl" : "launchctl");
+  expect(spawnSync(program, words, { env }).status).toBe(0);
+}
+
+/**
+ * Outside report #1385 and INF-6068's order: with Start at login on, this computer was added to
+ * another computer's first mate by its address while the window was closed, as a home's command
+ * adds it. The run's login entry stayed, and its run, which has nothing to run beside the view,
+ * ended with 1 at every login and its service manager started it again every ten seconds. Now the
+ * window that opens as that home's view lets the entry go, and a run the entry still starts once
+ * that window has opened as the view (as an earlier version left it) ends once with 0, taking the
+ * entry away, and nothing starts it again. Completion:
+ * the entry's files, the stand-in's asks, runs and exits (it starts a failed run again after 1 s).
+ */
+test("a computer added by its address while closed lets the run's Start at login entry go, from the view and from the run", async () => {
+  test.setTimeout(360_000);
+  const opened: LaunchedApp[] = [];
+  try {
+    const home = await launchApp({
+      env: { INFINITARY_DEVICE_NAME: "MacBook Pro", INFINITARY_JOINS_FROM_ANOTHER_MAC: "1" },
+    });
+    opened.push(home);
+    const userDataDir = scratchDir("infinitary-window-starts-run-added-");
+    const homeDir = scratchDir("infinitary-window-starts-run-home-");
+    standIn = serviceManagerStandIn(homeDir);
+    const env = {
+      ...standIn.env,
+      INFINITARY_WINDOW_STARTS_RUN: "1",
+      INFINITARY_DEVICE_NAME: "Mac mini",
+      INFINITARY_HELPER_DATA_DIR: join(userDataDir, "work"),
+    };
+
+    // Section: this computer's own first mate, in the command its window started, starts at login.
+    const own = await launchApp({ userDataDir, homeDir, env });
+    opened.push(own);
+    // General reads Start at login only once. Wait for a successful presence read on the
+    // welcomed page: dismissing the startup notice can replace the page during that read.
+    await expect
+      .poll(
+        () =>
+          own.page
+            .evaluate(() =>
+              window.infinitary.presence.get().then(
+                () => true,
+                () => false,
+              ),
+            )
+            .catch((error: Error) => {
+              if (error.message.includes("Execution context was destroyed")) return false;
+              throw error;
+            }),
+        { timeout: 60_000 },
+      )
+      .toBe(true);
+    await openGeneral(own);
+    const login = settingRow(own.page, "start-at-login").getByRole("switch");
+    await expect(login).toBeEnabled();
+    await focusOn(login);
+    await pressKey(login, "Space");
+    await expect(login).toHaveAttribute("aria-checked", "true");
+    await expect.poll(() => loginEntries(homeDir).every((file) => existsSync(file))).toBe(true);
+    const entriesBack = keptEntries(homeDir);
+    await own.close();
+    opened.pop();
+    // Logged out: the command ends with every other job.
+    standIn.stopAll();
+    const ranBefore = standIn.runs(LABEL).length;
+
+    // Section: the home adds this computer by its address while nothing of it runs.
+    const joined = await joinHome({
+      text: (await home.page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" })))
+        .link,
+      dataDir: join(userDataDir, "work"),
+      io: { say: () => {}, ask: async () => "yes" },
+      device: { name: "Mac mini", user: { name: userInfo().username, uid: userInfo().uid } },
+      timeoutMs: 10_000,
+    });
+    if (!joined.ok) throw new Error(joined.reason);
+
+    // Section: the window opens as that home's view and lets the run's entry go.
+    const asked = standIn.asks().length;
+    const view = await launchApp({ userDataDir, homeDir, env });
+    opened.push(view);
+    await expect(view.page.locator("[data-remote-control]")).toHaveAttribute(
+      "data-remote-control",
+      "in-reach",
+    );
+    await expect.poll(() => loginEntries(homeDir).some((file) => existsSync(file))).toBe(false);
+    const letGo = standIn
+      .asks()
+      .slice(asked)
+      .filter((ask) => /\b(bootout|stop)\b/.test(ask) && ask.includes(LABEL));
+    expect(letGo.length).toBeGreaterThan(0);
+    await view.close();
+    opened.pop();
+    expect(standIn.runs(LABEL)).toHaveLength(ranBefore);
+
+    // Section: a login with the entry still in place after the window opened as the view, as an
+    // earlier version left it: its run ends once with 0 and takes the entry away, and nothing
+    // starts it again.
+    for (const putBack of entriesBack) putBack();
+    await logIn(standIn, { userDataDir, homeDir });
+    await expect
+      .poll(() => standIn?.exits(LABEL).slice(ranBefore), { timeout: 60_000 })
+      .toEqual([0]);
+    expect(loginEntries(homeDir).some((file) => existsSync(file))).toBe(false);
+    // Long past the stand-in's 1 s wait before it starts a failed run again.
+    await new Promise((resolve) => setTimeout(resolve, 5_000));
+    expect(standIn.runs(LABEL)).toHaveLength(ranBefore + 1);
+    expect(standIn.running(LABEL)).toBe(false);
+  } finally {
+    for (const app of opened.reverse()) await app.close();
+  }
+});
+
+/**
+ * The captain's answer on the review of #480's fix (refresh-now): a Linux install whose run systemd
+ * keeps starting got the new out-of-memory policy only once its window started the run itself.
+ * Now the run its own unit starts brings that unit up to this version and has systemd read it,
+ * without a restart. Data: the unit this window writes, with the `OOMPolicy=continue` line taken
+ * out, which is the unit the version before it wrote. Completion: the unit file and the stand-in's
+ * asks after the login.
+ */
+test("a run started at login brings an earlier version's unit up to this version without a restart", async () => {
+  test.skip(
+    process.platform !== "linux",
+    "only a Linux run's unit carries an out-of-memory policy",
+  );
+  test.setTimeout(240_000);
+  const provider = await startMockProvider();
+  try {
+    const userDataDir = seededDataDir(provider.port);
+    const homeDir = scratchDir("infinitary-window-starts-run-home-");
+    standIn = serviceManagerStandIn(homeDir);
+    const env = { ...standIn.env, INFINITARY_WINDOW_STARTS_RUN: "1" };
+    const unit = join(homeDir, ".config", "systemd", "user", `${LABEL}.service`);
+
+    // Section: the window writes the run's unit and starts it, then the person logs out.
+    const opened = await launchApp({ userDataDir, homeDir, env });
+    try {
+      await expect
+        .poll(() => existsSync(join(userDataDir, RUN_MARKER)), { timeout: 60_000 })
+        .toBe(true);
+    } finally {
+      await opened.close();
+    }
+    standIn.stopAll();
+    const current = readFileSync(unit, "utf8");
+    expect(current).toContain("OOMPolicy=continue\n");
+    // e2e-fixture: mutation -- the unit as the version before this one wrote it, which a login finds.
+    writeFileSync(unit, current.replace("OOMPolicy=continue\n", ""));
+    const asked = standIn.asks().length;
+
+    // Section: at the next login systemd starts the run under that unit, and the run refreshes it.
+    await logIn(standIn, { userDataDir, homeDir }, env);
+    await expect.poll(() => readFileSync(unit, "utf8"), { timeout: 60_000 }).toBe(current);
+    await expect
+      .poll(() => standIn?.asks().slice(asked), { timeout: 30_000 })
+      .toContain("--user daemon-reload");
+    expect(
+      standIn
+        .asks()
+        .slice(asked)
+        .filter((ask) => /\b(restart|stop)\b/.test(ask)),
+    ).toEqual([]);
+    expect(standIn.running(LABEL)).toBe(true);
+  } finally {
+    await provider.close();
   }
 });
 

@@ -1496,3 +1496,110 @@ describe("UsageStore, what each request was", () => {
     );
   });
 });
+
+// Intent: the approved plan for a waiting crewmate's cache records, per
+// request, the cache write lifetime, when the home heard the request begin
+// and the quiet look that made it, and the look reads them newest first.
+describe("UsageStore.cacheReadings", () => {
+  it("gives back each request's lifetime, start and look, newest first, and nulls for an older row", () => {
+    const store = new UsageStore(openInMemoryDatabase());
+    const model = { provider: "anthropic-claude", id: "claude-opus-5-5" };
+    const at = Date.UTC(2026, 11, 9, 18, 0);
+    store.record({ taskId: "waiting", model, at, usage: { input: 6, output: 40 } });
+    store.record({
+      taskId: "waiting",
+      model,
+      at: at + 20_000,
+      requestStartedAt: at + 1_000,
+      usage: { input: 6, cacheRead: 0, cacheWrite: 41_200, output: 312, cacheLifetime: "1h" },
+    });
+    store.record({
+      taskId: "waiting",
+      model,
+      at: at + 54 * 60_000 + 9_000,
+      requestStartedAt: at + 54 * 60_000,
+      quietLook: 812,
+      usage: { input: 6, cacheRead: 41_200, cacheWrite: 30, output: 4, cacheLifetime: "5m" },
+    });
+    store.record({
+      taskId: "other",
+      model,
+      at: at + 30_000,
+      usage: { input: 1, cacheLifetime: "1h" },
+    });
+
+    expect(store.cacheReadings("waiting", 2)).toEqual([
+      {
+        provider: "anthropic-claude",
+        input: 6,
+        cacheRead: 41_200,
+        cacheWrite: 30,
+        cacheLifetime: "5m",
+        requestStartedAt: at + 54 * 60_000,
+        quietLook: 812,
+        at: at + 54 * 60_000 + 9_000,
+      },
+      {
+        provider: "anthropic-claude",
+        input: 6,
+        cacheRead: 0,
+        cacheWrite: 41_200,
+        cacheLifetime: "1h",
+        requestStartedAt: at + 1_000,
+        quietLook: null,
+        at: at + 20_000,
+      },
+    ]);
+    expect(store.cacheReadings("waiting", 5)[2]).toMatchObject({
+      cacheLifetime: null,
+      requestStartedAt: null,
+      quietLook: null,
+    });
+  });
+
+  // INF-15774's side finding (b): a decision question asked about a task is
+  // booked under the task's id beside its crewmate's requests, so the ledger
+  // names the question and the look reads only the conversation's own rows.
+  it("leaves out a decision question's row, which stays booked under the task with its question", () => {
+    const db = openInMemoryDatabase();
+    const store = new UsageStore(db);
+    const at = Date.UTC(2026, 11, 19, 20, 0);
+    store.record({
+      taskId: "waiting",
+      model: { provider: "anthropic-claude", id: "claude-opus-5-5" },
+      at: at + 20_000,
+      requestStartedAt: at + 1_000,
+      usage: { input: 6, cacheRead: 0, cacheWrite: 41_200, output: 312, cacheLifetime: "1h" },
+    });
+    store.record({
+      taskId: "waiting",
+      model: { provider: "anthropic-claude", id: "claude-haiku-5-5" },
+      at: at + 10 * 60_000,
+      usage: { input: 3, cacheRead: 735, cacheWrite: 5_018, output: 6, cacheLifetime: "1h" },
+      question: "task-tags",
+    });
+
+    expect(store.cacheReadings("waiting", 5)).toEqual([
+      {
+        provider: "anthropic-claude",
+        input: 6,
+        cacheRead: 0,
+        cacheWrite: 41_200,
+        cacheLifetime: "1h",
+        requestStartedAt: at + 1_000,
+        quietLook: null,
+        at: at + 20_000,
+      },
+    ]);
+    expect(store.byTask("waiting")[0]).toMatchObject({
+      records: 2,
+      input: 9,
+      cache_read: 735,
+      cache_write: 46_218,
+    });
+    expect(db.prepare("SELECT question FROM usage_events ORDER BY at").all()).toEqual([
+      { question: null },
+      { question: "task-tags" },
+    ]);
+  });
+});

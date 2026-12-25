@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ANTIGRAVITY_PROVIDER_ID, ANTIGRAVITY_SIGN_IN_WARNING } from "./antigravity.ts";
+import { type CrewSpeed, SPEED_NAMES } from "./crewSpeed.ts";
 
 /**
  * The offered provider catalog: Codex, xAI, Claude, Kimi Code, GitHub
@@ -63,6 +64,14 @@ export const providerViewSchema = z.object({
   connected: z.boolean(),
   activeAuthType: z.enum(["oauth", "api_key"]).optional(),
   billedPerToken: z.boolean(),
+  /**
+   * The provider keeps one account on this computer, on the sign-in its own
+   * program keeps (Antigravity while `antigravityMultiAccount` is off): once
+   * a row is there the chip adds no other, and rows offer no Make active and
+   * no sign-in with another account. A computer built before it
+   * (`provider-one-account.md`) sends none.
+   */
+  oneAccount: z.literal(true).optional(),
 });
 export type ProviderView = z.infer<typeof providerViewSchema>;
 
@@ -109,8 +118,8 @@ export type AuthNotice = z.infer<typeof authNoticeSchema>;
 /**
  * Which backend serves a provider's accounts. `pi` is the default; `claude`
  * and `antigravity` are the two subscriptions Pi cannot reach. Pi and Claude
- * and Antigravity each have a Firstmate seat of their own
- * (`src/core/orchestrator/seat.ts`, docs/antigravity-client.md).
+ * each have a Firstmate seat of their own (`src/core/orchestrator/seat.ts`);
+ * Antigravity runs crewmates only (docs/antigravity-client.md).
  */
 export const backendIdSchema = z.enum(["pi", "claude", "antigravity"]);
 export type BackendId = z.infer<typeof backendIdSchema>;
@@ -159,6 +168,54 @@ export type ProviderCatalogEntry = {
    * it instead of opening the task's browser.
    */
   crewSearch: CrewSearch | null;
+  /**
+   * The faster crew speeds the provider sells on the same model and account
+   * (docs/model-lists.md, "Crew speed"); absent, its models run Standard only.
+   */
+  speedOffer?: SpeedOffer;
+};
+
+/**
+ * What one provider sells as crew speed. Every place that offers, saves,
+ * sends or explains a speed reads this, so a provider is a row here, never
+ * a branch of its own.
+ */
+export type SpeedOffer = {
+  /** The faster speeds, in menu order; Standard is always there and never listed. */
+  speeds: readonly Exclude<CrewSpeed, "standard">[];
+  /** The request's `service_tier` value for each speed the provider has. */
+  tiers: Partial<Record<CrewSpeed, string>> & { standard: string };
+  /**
+   * Where an account's speeds come from: `list`, the speeds its model list
+   * advertises (fresh for 24 hours); `replies`, every model offers them and
+   * each reply names the tier it served, kept as the last served speed.
+   */
+  availability: "list" | "replies";
+  /**
+   * How the provider refuses a tier before any output: `stream-code`, an
+   * error event whose code names the tier; `http-body`, a 4xx answer whose
+   * body names `service_tier`. Either may retry once at Standard.
+   */
+  refusal: "stream-code" | "http-body";
+  /**
+   * Pi's listed-price estimate stays on a faster reply only where it prices
+   * what the provider charges: Codex subscription acceleration draws
+   * allowance Pi cannot price, while Grok bills Fast at 2x its token rate,
+   * as Pi's estimate does.
+   */
+  keepsCostEstimate: boolean;
+  /** The cost line served to the first mate, in English; the window reads `costMessage`. */
+  costLine: string;
+  /** The same cost in a few words, for a tool parameter's description. */
+  costBrief: string;
+  /** Which catalog message the Models panel shows as this provider's cost line. */
+  costMessage: "codex" | "grok";
+  /**
+   * The contract change a computer that runs work must list before it sends
+   * this provider's speed (`src/shared/contract-changes/`); absent, the
+   * crew speed settings change of 5.2 is enough.
+   */
+  since?: "grok-crew-speed";
 };
 
 /**
@@ -204,6 +261,18 @@ export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
     // The app's own tool on the Codex backend's search (`createWebSearchTool`,
     // src/core/pi/codexSearch.ts; INF-10079's plan, part 2).
     crewSearch: { tool: "web_search" }, // i18n-exempt: a tool's own name
+    speedOffer: {
+      speeds: ["fast", "ultrafast"],
+      tiers: { standard: "default", fast: "priority", ultrafast: "ultrafast" },
+      availability: "list",
+      refusal: "stream-code",
+      keepsCostEstimate: false,
+      // i18n-exempt: served to the first mate; the window reads settingsSpeedCostCodex.
+      costLine:
+        "Codex Ultrafast uses 8× plan allowance or 6× purchased credits; Fast uses 2.5× allowance or 2× credits.",
+      costBrief: "Ultrafast 8× allowance/6× credits", // i18n-exempt: served to the first mate
+      costMessage: "codex",
+    },
   },
   {
     id: "xai",
@@ -213,6 +282,22 @@ export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
     roles: ["firstmate", "crewmate"],
     accountMode: "spread",
     crewSearch: null,
+    // xAI priority processing on the same model (INF-13274's plan; measured
+    // on a Grok subscription in INF-13278): every listed model served it,
+    // the model list names no tiers, and each reply names the tier served.
+    speedOffer: {
+      speeds: ["fast"],
+      tiers: { standard: "default", fast: "priority" },
+      availability: "replies",
+      refusal: "http-body",
+      keepsCostEstimate: true,
+      // i18n-exempt: served to the first mate; the window reads settingsSpeedCostGrok.
+      costLine:
+        "Grok Fast costs 2× the token rate; on a Grok subscription it can draw about 6× the weekly credits of Standard on Grok 4.5 to 4.7, and 2× on other models.",
+      costBrief: "2× token rate, about 6× subscription credits on Grok 4.5-4.7", // i18n-exempt: served to the first mate
+      costMessage: "grok",
+      since: "grok-crew-speed",
+    },
   },
   {
     id: CLAUDE_PROVIDER_ID,
@@ -264,14 +349,16 @@ export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
   },
   {
     // Google's own installed Antigravity program, in its mode for other
-    // apps, on the person's own sign-in (INF-3776, INF-7957): crewmates and
-    // the first mate's seat, and the sign-in says what Google's terms and
-    // FAQ say before it starts.
+    // apps, on the person's own sign-in (INF-3776): crewmates only, each
+    // handed a whole task on the program as Google ships it, the use Google's
+    // terms and its reply on agy issue #2065 allow. The first mate never
+    // runs on it: as the orchestrator it would be the external agent loop
+    // the terms forbid (docs/antigravity-client.md, "Google's terms").
     id: ANTIGRAVITY_PROVIDER_ID,
     name: "Antigravity", // i18n-exempt: a product's own name
     tier: "subscription",
     backend: "antigravity",
-    roles: ["firstmate", "crewmate"],
+    roles: ["crewmate"],
     accountMode: "one_active",
     signInWarning: ANTIGRAVITY_SIGN_IN_WARNING,
     // The program's own search tool (INF-10079).
@@ -312,13 +399,22 @@ export function isRetiredProvider(id: string): boolean {
 }
 
 /**
- * Providers turned off for now (docs/antigravity-client.md, "Off for now"):
- * the catalog keeps the entry, so its chip stays, greyed out as coming soon,
- * but nothing runs for it - no sign-in, no session, no allowance read, no
+ * Providers turned off for now (docs/architecture.md, "Provider set"): the
+ * catalog keeps the entry, so its chip stays, greyed out as coming soon, but
+ * nothing runs for it - no sign-in, no session, no allowance read, no
  * routing - and a saved sign-in stays on disk, unused, exactly as a retired
- * provider's does. Taking an id off this list turns it back on.
+ * provider's does. Taking an id off this list turns it back on. None is off
+ * now: Antigravity came back for crewmates only.
  */
-export const COMING_SOON_PROVIDER_IDS: readonly string[] = [ANTIGRAVITY_PROVIDER_ID];
+let comingSoonIds: readonly string[] = [];
+
+/**
+ * Names the providers turned off for now. The build names none; a test of
+ * the off state names the provider it turns off, and names none again after.
+ */
+export function setComingSoonProviders(ids: readonly string[]): void {
+  comingSoonIds = ids;
+}
 
 let comingSoonRuns = false;
 
@@ -334,9 +430,37 @@ export function runComingSoonProviders(on: boolean): void {
   comingSoonRuns = on;
 }
 
+let antigravityMultiAccountRuns = false;
+
+/**
+ * Whether Antigravity may hold more than one account on a computer, each
+ * with a sign-in Infinitary saves in a folder of its own (docs/antigravity-client.md,
+ * "One account on agy's own sign-in"). Off in every build: Google asked that
+ * the integration use the sign-in the agy program keeps and that Infinitary
+ * manage no sign-in of its own (docs/architecture.md §16.1). The
+ * per-account folder, second-account and Make active code stays behind it
+ * for a later answer, and stays tested: every test process turns it on
+ * (tests/helpers/antigravityMultiAccountRuns.ts), and an unpackaged run's
+ * core when a journey names it (`readStandIns`). A packaged app never
+ * turns it on. The window never reads it: it reads `ProviderView.oneAccount`.
+ */
+export function antigravityMultiAccount(): boolean {
+  return antigravityMultiAccountRuns;
+}
+
+/** Turns the multi-account path on in a test process, or off again for a test of the off state. */
+export function runAntigravityMultiAccount(on: boolean): void {
+  antigravityMultiAccountRuns = on;
+}
+
+/** Whether this build keeps the provider to one account on its program's own sign-in. */
+export function keepsOneAccount(providerId: string): boolean {
+  return providerId === ANTIGRAVITY_PROVIDER_ID && !antigravityMultiAccountRuns;
+}
+
 /** Whether a provider is in the catalog but off for now, greyed out as coming soon. */
 export function isComingSoonProvider(id: string): boolean {
-  return !comingSoonRuns && COMING_SOON_PROVIDER_IDS.includes(id);
+  return !comingSoonRuns && comingSoonIds.includes(id);
 }
 
 /**
@@ -357,6 +481,7 @@ export function providerSignInNote(
 }
 
 export const CODEX_PROVIDER_ID = "openai-codex";
+export const GROK_PROVIDER_ID = "xai";
 export const COPILOT_PROVIDER_ID = "github-copilot";
 
 /**
@@ -420,6 +545,28 @@ export function crewSearchFor(
         : undefined
       : PROVIDER_CATALOG.find((candidate) => candidate.backend === backend);
   return entry?.crewSearch ?? null;
+}
+
+/**
+ * Each provider's faster speeds and cost, for served text, such as "Codex:
+ * Fast, Ultrafast. <its cost line>". `brief` gives the few-word form.
+ */
+export function speedOffersLine(brief = false): string {
+  return PROVIDER_CATALOG.flatMap((entry) => {
+    const offer = entry.speedOffer;
+    if (!offer) return [];
+    const speeds = offer.speeds.map((speed) => SPEED_NAMES[speed]).join(brief ? "/" : ", ");
+    return [
+      brief
+        ? `${entry.name} ${speeds} (${offer.costBrief})`
+        : `${entry.name}: ${speeds}. ${offer.costLine}`,
+    ];
+  }).join(brief ? "; " : " ");
+}
+
+/** The provider's crew speed offer, or undefined when its models run Standard only. */
+export function speedOfferFor(providerId: string): SpeedOffer | undefined {
+  return catalogEntry(providerId)?.speedOffer;
 }
 
 export function backendForProvider(id: string): BackendId {

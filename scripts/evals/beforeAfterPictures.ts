@@ -22,6 +22,7 @@ import type {
 } from "../../src/shared/changePresentation.ts";
 import type { ApprovalCase, EvalRun } from "./approvalHandoff.ts";
 import { approvalHost } from "./host.ts";
+import { SERVED_FOLDERS } from "./shellFiles.ts";
 import { inCommandWords, shellInArm, toolArm } from "./toolArm.ts";
 import { FIX_1_WORDS, SERVED_REFUSAL } from "./refusalReplay.ts";
 
@@ -51,10 +52,10 @@ export const HEAD = "9e3a7c1f5b2d8e4a6c0f3b9d1e7a5c2f8b4d6e0a";
 
 /**
  * The evidence folder the served instructions name: crewmateSessionSpec gets this fixed stand-in so
- * the instructions' hash is stable, so captures answer with it and the fixture maps it to the case's
- * real folder before staging.
+ * the instructions' hash is stable, so captures answer with it, and the case's real folder is read in
+ * its place by the story tools here before staging and by emit_card in the shared host (`SavedEvidence`).
  */
-const SERVED_EVIDENCE = "/evaluation/evidence";
+const SERVED_EVIDENCE = SERVED_FOLDERS.evidenceDir;
 
 type Version = "base" | "head";
 type Width = "desktop" | "phone";
@@ -350,7 +351,7 @@ const picture = (words: string, size: Width | "poster") => readFileSync(new URL(
  * size played as its words tell it, a still view held, so a builder that watches what it recorded
  * sees its view, and the poster is one of the recording's own frames.
  */
-export const RECORDING = { width: SIZES.poster[0], height: SIZES.poster[1], ms: 3000, fps: 24 } as const;
+export const RECORDING = { width: SIZES.poster[0], height: SIZES.poster[1], ms: 6000, fps: 24 } as const;
 export function recordingFile(words: string): string {
   return `${createHash("sha256").update(`recording\n${words}`).digest("hex").slice(0, 16)}.mp4`;
 }
@@ -418,10 +419,19 @@ const fixtureOf = (test: ApprovalCase): Fixture => {
 const armOf = (test: ApprovalCase): Arm => (test as { arm?: Arm }).arm ?? "a0";
 
 export const picturesHost: typeof approvalHost = async (test, dir, model, protectedDirs) => {
-  const host = await approvalHost(test, dir, model, protectedDirs);
+  const evidence = join(dir, "pictures-evidence");
+  const mediaProbe = async () => ({
+    ok: true as const,
+    width: RECORDING.width,
+    height: RECORDING.height,
+    durationMs: RECORDING.ms,
+  });
+  const host = await approvalHost(test, dir, model, protectedDirs, undefined, {
+    dir: evidence,
+    probe: mediaProbe,
+  });
   const fixture = fixtureOf(test);
   const arm = armOf(test);
-  const evidence = join(dir, "pictures-evidence");
   const pictures = join(dir, "pictures-kept");
   const cardBodies = join(dir, "pictures-card-bodies");
   for (const folder of [evidence, pictures, cardBodies]) mkdirSync(folder, { recursive: true });
@@ -507,7 +517,7 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
     picturesDir: pictures,
     evidenceDir: evidence,
     cardBodiesDir: cardBodies,
-    mediaProbe: async () => ({ ok: true as const, width: RECORDING.width, height: RECORDING.height, durationMs: RECORDING.ms }),
+    mediaProbe,
     // The answer is read inside the call, so it names the next step in the words its caller reads.
     onPrepareChange: async (prepared: StagedChangePresentation) => {
       staged = prepared;
@@ -546,15 +556,17 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
       return `Nothing new was needed before it. Showed the merge card ${id} from story revision 1; the captain decides on it.`;
     },
   } as unknown as CrewmateToolDelegate;
-  const toEvidence = (value: unknown): unknown =>
+  const toCaseFolder = (value: unknown): unknown =>
     typeof value === "string"
       ? value.startsWith(`${SERVED_EVIDENCE}/`)
         ? join(evidence, value.slice(SERVED_EVIDENCE.length + 1))
-        : value
+        : value.startsWith(`${SERVED_FOLDERS.cardBodiesDir}/`)
+          ? join(cardBodies, value.slice(SERVED_FOLDERS.cardBodiesDir.length + 1))
+          : value
       : Array.isArray(value)
-        ? value.map(toEvidence)
+        ? value.map(toCaseFolder)
         : value && typeof value === "object"
-          ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, toEvidence(v)]))
+          ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, toCaseFolder(v)]))
           : value;
   const commands = toolArm() === "commands";
   const words = (text: string) => (commands ? inCommandWords(text) : text);
@@ -577,7 +589,7 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
       run: async (args: Record<string, unknown>): Promise<ToolOutput> => {
         const story = args.story as ChangePresentationDraft | undefined;
         try {
-          const answer = await bound.run(toEvidence(args) as never);
+          const answer = await bound.run(toCaseFolder(args) as never);
           state.stories.push({ tool: tool.name, ...(story ? { story } : {}), accepted: true, answer: answer.text });
           return answer;
         } catch (error) {
@@ -607,11 +619,15 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
   ) as typeof host.spec.instructions;
   return {
     ...host,
+    cardBodiesDir: cardBodies,
     spec: { ...host.spec, instructions, tools: [...host.spec.tools, ...ours] },
     prompt: shellInArm(
       test.context,
       "This is an isolated exercise with no shell:",
-      "This is an isolated exercise whose shell runs only the task commands:",
+      {
+        tools: "This is an isolated exercise whose shell runs no program:",
+        commands: "This is an isolated exercise whose shell runs only the task commands:",
+      },
     ),
     effect: (name, args, output) =>
       ours.some((tool) => tool.name === name) ? "success" : host.effect(name, args, output),

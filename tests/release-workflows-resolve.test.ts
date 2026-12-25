@@ -12,7 +12,6 @@ import {
   publicTagFor,
 } from "../src/core/update/updateChannels";
 import { compareSemver, isAlphaVersion } from "../src/shared/semver";
-import { BUNDLED_NAMING } from "./helpers/namingRunbook";
 import {
   loadYamlFile,
   read,
@@ -90,6 +89,8 @@ describe("signed release workflow", () => {
       "COMPANY_APP_STORE_CONNECT_KEY_ID",
       "COMPANY_APP_STORE_CONNECT_ISSUER_ID",
       "COMPANY_APP_STORE_CONNECT_API_KEY",
+      // A stable lists Play's production track with it (docs/alpha.md, "The phone goes first").
+      "PLAY_SERVICE_ACCOUNT_JSON",
     ];
     const secrets = Object.fromEntries(names.map((name) => [name, `fixture-${name}`]));
     const parsed = loadYamlFile(".github/workflows/release.yml") as {
@@ -145,6 +146,7 @@ describe("signed release workflow", () => {
       ),
       ...["GITHUB_TOKEN", "R2_ENDPOINT", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY"],
       ...["HOMEBREW_TAP_TOKEN", "OLD_TAP_TOKEN"],
+      "PLAY_SERVICE_ACCOUNT_JSON",
     ];
     const secrets = Object.fromEntries(names.map((name) => [name, name]));
     for (const [id, job] of Object.entries(parsed.jobs)) {
@@ -208,6 +210,9 @@ describe("signed release workflow", () => {
       R2_SECRET_ACCESS_KEY: ["upload:adopt", "upload:upload", "publish:feeds"],
       HOMEBREW_TAP_TOKEN: ["upload:adopt", "upload:upload", "publish:tap"],
       OLD_TAP_TOKEN: ["upload:adopt", "upload:upload", "publish:old-tap"],
+      // Play's service account reaches only the stable's Play job, in the main-only
+      // android-release environment, so the phone check holds no Play credential.
+      PLAY_SERVICE_ACCOUNT_JSON: ["play:read"],
     });
     // The workflow token writes only from the hosted upload job.
     expect(parsed.jobs.release?.permissions).toEqual({ contents: "read", actions: "read" });
@@ -598,13 +603,13 @@ describe("resolving a release", () => {
     expect(resolve(clone, { CANDIDATE: breaking }).outputs.version).toBe("0.2.0-alpha.7");
     // INF-228 F2: the actual squash-summary owner keeps the release reader's footer reachable.
     const footer = commit(
-      `fix: x\n\n${presentationCommitMessage(
-        {
-          whatChanged: ["Move saved data to the new folder."],
-          projectText: "BREAKING CHANGE: saved data moves",
+      `fix: x\n\n${presentationCommitMessage({
+        whatChanged: ["Move saved data to the new folder."],
+        squash: {
+          subject: "fix: x",
+          body: "Move saved data to the new folder.\n\nBREAKING CHANGE: saved data moves",
         },
-        BUNDLED_NAMING,
-      )}`,
+      })}`,
       { "src.txt": "8" },
     );
     git(clone, "tag", "v0.2.0", breaking);

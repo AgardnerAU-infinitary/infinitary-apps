@@ -1,33 +1,4 @@
 ---
-source:
-  start:
-    "9562339faafa13f8"
-  "#your-work-goes-to-the-provider-you-chose":
-    "d55dc74bf411fb34"
-  "#web-searches-your-crew-makes":
-    "656d04118487165f"
-  "#your-projects-go-where-they-live":
-    "47d8b40919f72ac5"
-  "#your-other-computers-and-your-phone":
-    "e58b76ef31690fec"
-  "#integrations-you-connect":
-    "dd7b886dec3befd4"
-  "#your-companys-usage-reporting":
-    "d7ded540f0390558"
-  "#your-own-usage-reporting":
-    "d2c1673e20be1e05"
-  "#your-organizations-policy-address":
-    "531ca7f17bb1bd2d"
-  "#update-checks":
-    "dc02838934dd39d1"
-  "#dictation":
-    "50cb335e9e7c664b"
-  "#diagnostics-the-one-switch-that-sends-to-us":
-    "725af5d6bf7195e8"
-  "#feedback-you-send":
-    "76ea584a5bb6d80a"
-  "#secrets":
-    "26a4b6c8e6cbe564"
 title: O que sai do seu computador
 description: O que o Infinitary envia, para onde vai e o único botão que envia algo para nós.
 ---
@@ -55,11 +26,18 @@ Uma pesquisa com um serviço que você adicionou, **Brave Search** ou **Exa**, v
 Desligue uma fonte e nenhuma pesquisa vai para ela.
 Veja [Pesquisa na web](/pt-br/subscriptions-and-quota/#web-search).
 
+## Imagens que sua tripulação cria {#pictures-your-crew-makes}
+
+Quando um tripulante cria uma imagem, o prompt dele e as imagens de referência que ele indica saem para a OpenAI pelo seu plano do Codex ou para a xAI pela sua assinatura do Grok, e a imagem volta.
+Nada mais do seu projeto vai junto.
+Desligue **Geração de imagens** em Ajustes → **Inteligência** e nada sai.
+Veja [Geração de imagens](/pt-br/subscriptions-and-quota/#image-generation).
+
 ## Seus projetos vão para onde eles ficam {#your-projects-go-where-they-live}
 
 Um tripulante trabalha em uma cópia de trabalho do seu projeto no seu computador.
 Quando uma tarefa é oferecida como solicitação de pull, o branch dela recebe um push para onde seu projeto fica, como o GitHub, o GitLab ou o Bitbucket, e a solicitação de pull é aberta lá.
-Um projeto guardado só neste computador fica só neste computador.
+Um projeto guardado só no computador onde seu imediato mora fica lá.
 
 Quando um tripulante prepara uma cópia de trabalho ou faz a tarefa dele, ele pode buscar o que seu projeto precisa, como você faria à mão.
 
@@ -73,11 +51,35 @@ Um login que você digita para outro computador vai para esse computador uma vez
 O computador onde seu imediato mora não guarda nenhuma cópia.
 Veja [Seus outros computadores](/pt-br/your-other-computers/).
 
+## Um cartão que você compartilha como link {#a-card-you-share-as-a-link}
+
+Quando você pressiona **Criar link** ou **Atualizar link** no painel de compartilhamento de um cartão, esse cartão vai para o nosso serviço de compartilhamento, lacrado no seu computador com uma chave que faz parte do link, então não conseguimos lê-lo.
+Ele leva só o que o painel mostrou a você: o que você ocultou continua oculto, e a conversa, a tarefa e os arquivos anexados ficam no seu computador.
+Os votos e as notas na página são lacrados do mesmo jeito, e o seu computador os lê de volta para mostrá-los no cartão.
+**Encerrar link** apaga tudo isso.
+Veja [Compartilhar um cartão como link](/pt-br/share-a-card/).
+
+O menu **⋯** de um cartão também pode perguntar ao nosso serviço de compartilhamento se ele aceita links de cartões, sem levar nada do cartão.
+Ele nunca pergunta enquanto a política `disableCardSharing` de um administrador estiver ativa; veja [Gerenciar o Infinitary na sua organização](/pt-br/manage-in-your-organization/).
+
 ## Integrações que você conecta {#integrations-you-connect}
 
 Uma integração que você conecta em Ajustes → **Integrações**, como o Google, é alcançada com o próprio login, que fica no computador em que você fez login.
 Seu imediato e sua tripulação só a leem depois que você a conecta.
 Veja [Integrações](/pt-br/integrations/).
+
+## Os modelos de decisão que você ativa {#decision-models-you-turn-on}
+
+Em Ajustes → **Inteligência** → **Modelos** → **Decisões**, um modelo que você mesmo ativa pode responder às perguntas de decisão do Infinitary, como o Jev da TypeSafe ou o Gemini Decision 1 do Google.
+Cada um fica desativado até você colar a sua própria chave e aceitar a tela de aprovação dele.
+Uma pergunta pode incluir detalhes de tarefas, suas respostas, a conversa ao redor e código.
+Ela vai do seu computador para o serviço do fabricante com a sua chave: o Jev para a TypeSafe e o Gemini Decision 1 para a API Gemini do Google, em `generativelanguage.googleapis.com`.
+A chave fica no seu computador, em [Segredos](/pt-br/secrets/), e nem o seu imediato nem a sua tripulação a recebem.
+O Infinitary a envia só ao serviço desse modelo, a cada pergunta, sem perguntar a você: ativar o modelo com a sua chave foi o seu consentimento.
+Com uma chave do Google AI Studio do nível gratuito, o Google pode usar o que é enviado para melhorar seus produtos, e pessoas podem lê-lo.
+Os termos do Google para uma chave paga são diferentes.
+Se o modelo não puder responder, os seus próprios modelos respondem no lugar dele.
+Desative-o ou remova-o no mesmo lugar.
 
 ## Os relatórios de uso da sua empresa {#your-companys-usage-reporting}
 
@@ -101,7 +103,7 @@ Ajustes → **Geral** mostra esse lugar em **Definido pela sua organização**, 
 
 Uma conexão de relatórios que você adiciona em Ajustes → **Inteligência** envia o uso da sua tripulação para a ferramenta de monitoramento ou rastreamento que você indicar, como Grafana, Datadog ou Langfuse, assim que você salva.
 Ela envia os mesmos registros: tempos, modelos, tokens e custo estimado, se o trabalho foi do seu imediato ou de um tripulante e o tipo de trabalho, nunca títulos de tarefas ou nomes de projetos.
-Cada registro leva também o e-mail do seu login no Claude Code, quando este computador tem um, para que a ferramenta conte o seu trabalho por pessoa.
+Cada registro leva também o e-mail do seu login no Claude Code, quando o computador onde seu imediato mora tem um, para que a ferramenta conte o seu trabalho por pessoa.
 Suas palavras só vão junto se você ligar **Enviar também prompts e respostas**: os prompts que sua tripulação recebe, as respostas dela e o que ela passa às ferramentas, com as chaves e senhas que o Infinitary reconhece ocultadas antes.
 A configuração de relatórios de uma empresa nunca recebe suas palavras.
 Ela envia a cada dez minutos, e mais uma vez ao sair.
@@ -114,9 +116,10 @@ Em um computador que a sua organização gerencia, o administrador dela pode des
 
 Em um computador que sua organização gerencia, o administrador pode servir a política de um endereço próprio.
 O Infinitary então pede a política a esse endereço ao iniciar e de novo com a frequência que o administrador definiu, a cada hora se ele não escolheu outra.
-O pedido leva a versão do app e nada sobre você, este computador ou seu trabalho.
-O Infinitary só aplica uma política assinada com uma chave que o administrador definiu neste computador, e guarda a última que aplicou para que ela continue valendo enquanto o endereço não puder ser alcançado.
+O pedido leva a versão do app e nada sobre você, o computador ou seu trabalho.
+O Infinitary só aplica uma política assinada com uma chave que o administrador definiu nesse computador, e guarda a última que aplicou para que ela continue valendo enquanto o endereço não puder ser alcançado.
 Ajustes → **Geral** mostra o endereço em **Definido pela sua organização**, com quando ele respondeu pela última vez.
+Os administradores configuram isso como descrito em [Gerenciar o Infinitary na sua organização](/pt-br/manage-in-your-organization/#serve-the-policy-from-your-own-address).
 
 ## Verificações de atualização {#update-checks}
 
@@ -133,10 +136,21 @@ Veja [Atualizar e remover o Infinitary](/pt-br/update-and-remove/).
 O Ditado transforma sua voz em palavras no seu computador.
 Na primeira vez que você o usa, ele pergunta antes de baixar, uma única vez, o modelo de fala dele.
 
+## Ligações com o seu imediato {#calls-with-your-first-mate}
+
+Uma ligação é a única vez em que a sua voz sai do seu computador.
+Durante uma ligação que você iniciou, o que você diz, o título, o texto e as opções do cartão à sua frente e as respostas faladas do seu imediato vão para o modelo de voz ao vivo que você escolheu, com o seu próprio login ou chave: para a xAI no Grok Voice, o Google no Gemini, a OpenAI no GPT-Live e no GPT-Realtime, a Amazon no Nova Sonic, ou o OpenRouter, que os repassa à xAI.
+Escolher um modelo também faz uma breve ligação de teste, que envia palavras fixas, não a sua voz.
+Nada vai até você aceitar a tela de aprovação desse provedor em Ajustes → **Inteligência** → **Modelos** → **Voz ao vivo**.
+Uma ligação do seu celular ou tablet envia a sua voz ao seu computador pela mesma conexão que o resto do trabalho dele ([Seus outros computadores e seu celular](#your-other-computers-and-your-phone)), e o seu computador a repassa.
+O Infinitary guarda as palavras ouvidas e ditas como texto no seu computador e nunca guarda o som.
+Nas versões alfa, ele também guarda por uma semana uma nota dos primeiros 20 segundos de cada ligação, para descobrir por que uma ligação começa cortada: quão alto foi cada décimo de segundo e quando cada lado falou, com quantas palavras, mas nunca as palavras nem o som.
+Uma chave do Gemini fica no seu computador, em [Segredos](/pt-br/secrets/), e o Infinitary só a envia ao Google, para listar os modelos ao vivo dele e abrir cada ligação.
+
 ## Diagnóstico, o único botão que envia para nós {#diagnostics-the-one-switch-that-sends-to-us}
 
 Ajustes → **Geral** → **Compartilhamento** tem o botão **Diagnóstico**.
-É o único botão que envia algo para nós; a única coisa que chega até nós sem ele é o aviso de primeira do dia e primeira do mês da verificação de atualização, descrito acima, que **Compartilhamento** também explica.
+É o único botão que envia algo para nós; sem ele, só chegam até nós o aviso de primeira do dia e primeira do mês da verificação de atualização, descrito acima, que **Compartilhamento** também explica, a pergunta do menu de um cartão sobre se os links de cartões estão abertos e um cartão que você compartilha como link (acima) e uma denúncia que você envia do seu celular (abaixo).
 Ele fica ligado a menos que você o desligue, e nada no app depende dele.
 
 Na sua primeira abertura, um aviso abaixo da caixa de mensagem diz o que ele envia, com **Desativar** e **OK**.
@@ -147,6 +161,7 @@ O Diagnóstico envia eventos de uso anônimos:
 - o app sendo aberto,
 - seu imediato terminando ou falhando uma rodada, com apenas o tipo de falha,
 - até onde chegou a configuração da primeira vez,
+- um cartão que você compartilha com **Criar link**, sem nada do cartão nem do link,
 - e, de um iPhone, iPad ou celular Android que você adicionou, o app sendo aberto, sendo configurado, uma mensagem enviada e um cartão respondido.
 
 Um celular Android também envia o nível de qualidade em que a cena da tripulação se estabilizou: completo, leve ou econômico.
@@ -172,6 +187,23 @@ Seu clique em **Enviar feedback** a publica, publicamente, na sua própria conta
 - Antes do seu clique, uma única coisa vai para o GitHub: uma busca por issues parecidas, cujas palavras passam pela mesma verificação.
 
 Veja [Obter ajuda](/pt-br/get-help/#send-feedback-from-the-app).
+
+## Uma denúncia que você envia do seu celular {#a-report-you-send-from-your-phone}
+
+Em um iPhone, iPad ou celular Android, **Denunciar** avisa à Infinitary Labs que um modelo escreveu algo ofensivo ou prejudicial.
+Ele fica na barra superior de um cartão e no menu que se abre com um toque longo em uma resposta do seu imediato.
+Antes de você pressionar **Enviar denúncia**, o painel lista exatamente o que vai:
+
+- o motivo que você escolher: ofensivo ou de ódio, sexual, violento ou perigoso, ou outra coisa,
+- se era um cartão ou uma resposta, e se quem escreveu foi seu imediato ou um tripulante,
+- o tipo de modelo que escreveu, como Claude, ou apenas que era uma conexão personalizada,
+- o tipo do seu celular e a versão do app.
+
+As próprias palavras, seu trabalho, seus nomes e o ID de instalação nunca vão.
+Seu computador envia a denúncia uma vez, de forma privada, com um ID aleatório criado só para essa denúncia, seja qual for a posição do botão **Diagnóstico**, já que você escolheu enviá-la.
+Em um computador que a sua organização gerencia, com o Diagnóstico desativado, nada é enviado, e o painel avisa isso.
+Uma denúncia enviada aparece no que foi enviado, em **O que sairia deste computador**.
+Para contar mais, digite `/feedback`.
 
 ## Segredos {#secrets}
 

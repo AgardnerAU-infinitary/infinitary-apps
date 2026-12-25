@@ -1,31 +1,4 @@
 ---
-source:
-  start:
-    "ffd055e0083c7e6c"
-  "#add-a-project":
-    "090669ea089c0625"
-  "#your-github-gitlab-or-bitbucket-sign-in":
-    "6c6452e7d2e1708f"
-  "#several-repositories-in-one-project":
-    "32a59e372a5d527f"
-  "#move-a-repository-to-another-project":
-    "c8f36ce7b626de8d"
-  "#tags":
-    "6943174dfe3fb49d"
-  "#working-copies":
-    "d41ec02a271c0d74"
-  "#focus-on-one-project":
-    "063e21dd28f4633a"
-  "#how-changes-reach-your-project":
-    "08ea8336b0fb6240"
-  "#settings-from-a-projects-files":
-    "0a8db2ad1713381e"
-  "#the-accounts-a-project-uses":
-    "a5e960276b4c3c6e"
-  "#remove-a-project":
-    "075fb61057ceb150"
-  "#next":
-    "064e29330dd32907"
 title: Projekte
 description: Wie du ein Projekt zu Infinitary hinzufügst, mehrere Repositorys in einem zusammenfasst, ihm Tags gibst, das Fenster auf eines konzentrierst, wählst, wie seine Änderungen zusammengeführt werden, und es entfernst.
 ---
@@ -48,8 +21,12 @@ Du kannst ein Projekt auf zwei Wegen hinzufügen.
 
 Die Zeile **Projekt hinzufügen** hat vier Schaltflächen:
 
-1. **Ordner auf diesem Computer** fügt einen Ordner hinzu, den du schon hast.
+1. **Ordner auf diesem Computer** fügt einen Ordner hinzu, den du schon auf dem Computer hast, auf dem dein erster Offizier lebt.
+   Auf einem Computer, der deinen ersten Offizier steuert, nennt die Option den Computer deines ersten Offiziers, etwa **Ordner auf Mac mini**, und nimmt den Pfad des Ordners dort.
    Wenn der Ordner noch kein git nutzt, startet Infinitary dort git mit einem leeren ersten Commit.
+   Für jeden anderen Computer, der Arbeit für deinen ersten Offizier ausführt, hat die Zeile auch eine Schaltfläche wie **Ordner auf Studio Mac**: Gib dort den Pfad des Ordners ein, und Infinitary kopiert den Ordner in deinen Projektordner, mit jedem Branch, jedem Tag und jeder Änderung, die noch nicht committet ist.
+   Dateien, die git ignoriert, etwa `.env`, bleiben zurück, und der Ordner auf jenem Computer bleibt, wie er ist, und bekommt nichts von der Arbeit deiner Crew; in einem Fenster auf jenem Computer macht **Ordner auf diesem Computer** dieselbe Kopie über seine Ordnerauswahl.
+   Bei einem Ordner ohne git werden seine Dateien der erste Commit der Kopie, und nur Dateien, die seine `.gitignore` nennt, bleiben zurück.
 2. **Projekt auf GitHub**, **Projekt auf GitLab** oder **Projekt auf Bitbucket** klont ein Projekt von dort, wo es liegt.
    Wähl es unter **Deine Projekte auf GitHub**, such es mit **Projekt suchen** oder füg seinen Link ein.
    Bei vielen Projekten sind vielleicht nicht alle geprüft, und die Liste sagt das; füg den Link ein, um ein fehlendes Projekt hinzuzufügen.
@@ -87,13 +64,23 @@ Die Änderungen eines Bitbucket-Projekts werden als Pull Requests angeboten, wie
 Die Beschreibung eines Bitbucket-Pull-Requests enthält die Geschichte als Text, und ihre Bilder bleiben auf der Karte.
 Ein Bitbucket-Projekt kann auch gebündelte Pull Requests wählen, und sein Zusammenführen folgt den Strategien und der Merge-Warteschlange, die sein Hauptbranch auf bitbucket.org hat.
 Bei einem Bitbucket-Projekt kann deine Crew außerdem die Pipelines des Projekts und das Log eines Schritts lesen, eine Release-Datei in seine Downloads legen und bei neuen Kommentaren zu seinem Pull Request aufwachen, wie bei GitHub und GitLab; Bitbucket bietet keinen Download der Artefakte einer Pipeline.
-Deine Anmeldung bleibt auf diesem Computer.
+Deine Anmeldung bleibt auf dem Computer, auf dem dein erster Offizier lebt.
 
 Wenn eine Anmeldung nicht mehr funktioniert, bittet dich eine Karte, dich erneut anzumelden.
 Arbeit, die sie braucht, wartet, bis du das getan hast.
 
-Öffne unter **Einstellungen → Integrationen** die **Commit-Identität** einer GitHub- oder GitLab-Verbindung, um Namen und E-Mail-Adresse für neue Aufgaben-Commits festzulegen.
+### Mehrere Konten bei einem Code-Host {#several-accounts-on-one-host}
+
+Du kannst dich bei GitHub, GitLab, GitHub Enterprise oder Bitbucket mit mehr als einem Konto anmelden, und jedes Projekt nutzt für alles genau eines davon: zum Klonen, zum Pushen, für seine Pull Requests und für den Namen, den seine Commits tragen.
+Mit zwei oder mehr Konten bei einem Host hat **Projekt hinzufügen** eine Auswahl **Konto**, die die Projekte dieses Kontos auflistet, und die Seite eines Projekts unter **Einstellungen → Projekte** hat eine Einstellung **Konto**.
+Ein eingefügter Link, ein hinzugefügter Ordner oder eine geänderte Adresse nutzt das Konto, das ihn öffnen kann, oder unter diesen das, das pushen kann; bleiben dann mehrere übrig, wähl eines unter **Konto** und füg es noch einmal hinzu.
+Projekte, die du vor dem zweiten Konto hinzugefügt hast, behalten das Konto, das sie genutzt haben.
+Ist das Konto eines Projekts abgemeldet oder verliert es den Zugriff, warten seine Aufgaben auf einer Karte, die das Konto und den Computer nennt, und nutzen nie ein anderes Konto.
+
+Drücke unter **Einstellungen → Integrationen** bei **Commits als**, unter einer Anmeldung in der Gruppe eines Computers, auf **Ändern**, um Namen und E-Mail-Adresse für neue Aufgaben-Commits auf diesem Computer festzulegen.
 Mit **Git-Einstellungen verwenden** behältst du die Voreinstellung.
+Nennt keines von beiden einen Namen, tragen neue Commits die private Commit-Adresse, die GitHub oder GitLab deinem Konto gibt; so werden sie dir zugeordnet, ohne deine E-Mail-Adresse zu zeigen, und **Commits als** zeigt sie an.
+Auf einem GitHub Enterprise Server wird diese Adresse womöglich nicht deinem Konto zugeordnet.
 Deine Anmeldung und frühere Commits bleiben unverändert.
 
 ## Mehrere Repositorys in einem Projekt {#several-repositories-in-one-project}
@@ -167,7 +154,7 @@ Solange ein Projekt im Fokus ist:
 - Karten zu anderen Projekten warten, bis der Fokus wechselt.
   Nichts wird geschlossen, und jedes Projekt sendet weiterhin Mitteilungen.
 - Die Zeilen über dem Nachrichtenfeld und [die ganze Unterhaltung](/de/the-first-mate/#the-whole-conversation) zeigen nur die Nachrichten und Karten dieses Projekts und die, die zu keinem Projekt gehören.
-- Eine kurze Zeile neben der Auswahl sagt, wie viele Aufgaben anderswo auf dich warten, etwa „2 warten woanders“.
+- Eine kurze Zeile neben der Auswahl sagt, wie viele Aufgaben anderswo auf dich warten, etwa „2 warten anderswo“.
 - Dein erster Offizier erfährt die Auswahl mit jeder Nachricht, die du sendest.
   Solange du kein anderes Projekt nennst, legt er neue Arbeit in diesem Projekt an, und seine Antworten und Aktionen über viele Aufgaben betreffen nur dieses Projekt und sagen, was sie ausgelassen haben.
 
@@ -202,9 +189,9 @@ Die Details der Aufgabe und ihre Merge-Karte nennen diesen Branch.
 
 - **Pull Requests**: Jede Änderung wird als Pull Request auf GitHub, GitLab oder Bitbucket angeboten.
 - **Gebündelte Pull Requests**: Deine bestätigten Änderungen werden zu einem Bündel-Pull-Request zusammengefasst, mit einem Commit je Änderung, und zusammengeführt, sobald seine Überprüfungen erfolgreich sind.
-- **Lokal zusammenführen**: Die Änderung wird auf diesem Computer in das Projekt zusammengeführt, ohne Pull Request.
+- **Lokal zusammenführen**: Die Änderung wird auf dem Computer, auf dem dein erster Offizier lebt, in das Projekt zusammengeführt, ohne Pull Request.
 
-Ein Projekt, das nur auf diesem Computer liegt, bietet allein **Lokal zusammenführen**.
+Ein Projekt, das nur auf dem Computer liegt, auf dem dein erster Offizier lebt, bietet allein **Lokal zusammenführen**.
 
 Wenn eine Änderung bereit ist, bringt dir ihr Crewmitglied eine Karte zum Zusammenführen.
 Die Schaltfläche der Karte sagt, was sie tut, etwa **Pull Request zusammenführen**, **Branch zusammenführen** oder **Im nächsten Bündel zusammenführen**.
@@ -220,21 +207,37 @@ Seine noch laufenden Überprüfungen werden dort, wo das Projekt liegt, abgebroc
 Wenn nichts ein angehaltenes Bündel voranbringt, erfährt dein erster Offizier es einmal und bringt es wieder in Gang: Er stößt die Reparatur an, versucht das Bündel erneut oder sagt dir, was es aufhält.
 Ein Bündel wartet auf die Überprüfungen, die sein eigener Pull Request ausführt, auch wenn der Branch keiner seiner Änderungen welche ausgeführt hat.
 Wartet ein Bündel zwei Stunden, ohne dass eine Überprüfung beginnt, erfährt dein erster Offizier es einmal und bietet einen Ausweg an, etwa **Überprüfungen für Pull Requests verlangen** auszuschalten, wenn die Pull Requests des Projekts keine Überprüfungen ausführen.
+Sobald die Überprüfungen eines Bündels bestanden sind, zeigt das Panel **Bündel** **führt zusammen** statt **prüft**.
+Schlägt das Zusammenführen dort fehl, wo das Projekt liegt, etwa bei einem Ausfall dort, versucht Infinitary es bei jedem Blick erneut, und die Details des Bündels nennen, wie viele Versuche fehlgeschlagen sind, und die letzte Antwort, die es bekam.
+Ist ein Bündel, dessen Überprüfungen bestanden sind, eine halbe Stunde später noch nicht zusammengeführt, erfährt dein erster Offizier es einmal und nennt dir den passenden Ausweg, etwa warten, das Bündel stoppen und neu starten oder es selbst dort zusammenführen, wo das Projekt liegt.
 Während eine Reparatur läuft oder eine Korrektur auf deine Bestätigung wartet, zeigt das Panel **Bündel** nur den Status (mit **Korrektur prüfen** oder **Karte öffnen**, wenn eine Karte auf dich wartet), und manuelle Eingriffe bleiben in **Einstellungen → Projekte** unter **Selbst eingreifen**.
 Das Panel sagt, was gerade geschieht, etwa **wird seit 14 Min. repariert** oder **braucht dich seit 14 Min.**, wer den nächsten Schritt hat und die letzte Berichtszeile der Reparatur, und zeigt seinen Überprüfungsbalken nur, während Überprüfungen laufen.
-Unter den wartenden Änderungen zählt eine Zeile, wie viele ins nächste Bündel passen, neu bauen, auf eine Reparatur warten oder noch nicht geprüft sind, und nennt die dort wartende Korrektur eines angehaltenen Bündels, sodass die Zahlen zusammen die wartenden Änderungen ergeben.
+Unter den wartenden Änderungen zählt eine Zeile, wie viele ins nächste Bündel passen, neu bauen, auf eine Reparatur warten, auf eine andere Änderung warten, auf der sie aufbauen (mit deren Schlüssel genannt), oder noch nicht geprüft sind, und nennt die dort wartende Korrektur eines angehaltenen Bündels, sodass die Zahlen zusammen die wartenden Änderungen ergeben.
+Diese Zeile sagt auch, wie viele mit dem Branch kollidieren, in den deine Arbeit geht, oder seit deiner Freigabe geändert wurden.
+Die Zahlen bleiben nach einem Neustart und nach dem Zusammenführen eines Bündels stehen: Die Zeile endet dann damit, wie lange die Prüfung her ist, etwa **vor 8 Min. geprüft**, bis eine neue Prüfung sie ersetzt.
+Während die Überprüfungen eines angehaltenen Bündels erneut mit seiner Korrektur laufen, zählt diese Zeile die wartenden Änderungen gegen die Version dieses Laufs, markiert mit **auf frühem Lauf**, und bittet keine Änderung um einen Neubau, bis dieser Lauf die Version des Bündels wird; ohne einen solchen Lauf sagt sie, wie viele auf die Reparatur des Bündels warten.
 Seine Detailkarte, über die Schaltfläche im Kopf des Panels oder die Zeile eines Bündels, die sie bei diesem Bündel öffnet, listet jede fehlgeschlagene Überprüfung, die Korrektur und die Änderungen im Bündel auf und wie jede wartende Änderung ins nächste Bündel passt, auch wenn gegen den Stand eines angehaltenen Bündels geprüft wird, ohne wartende Arbeit in dessen Reparatur zu mischen.
 
 Wenn die Überprüfungen deines Projekts seine generierten Dateien in einem Bündel neu schreiben (die Dateien, die seine `.gitattributes` als `linguist-generated` markiert), kommt eine Änderung, die nur in solchen Dateien mit dem Bündel kollidiert, trotzdem hinein.
 Diese Dateien behalten die Fassung des Bündels, das Bündel schreibt sie neu, und die Beschreibung des Pull Requests des Bündels nennt sie.
 
 **Vor dem Zusammenführen fragen** entscheidet, wer zusammenführt.
-Bei einem neuen Projekt ist es an, damit fertige Arbeit auf dein Wort wartet.
+In neuen Projekten ist die Einstellung aktiviert.
+Bei einem Merge-Angebot vergleicht das Entscheidungsmodell die Karte und die Liste geänderter Dateien mit deinen dauerhaften Anweisungen, ohne den Diff zu lesen.
+Es liest auch die Risikozeichnung der Karte, sodass eine Anweisung deren Bewertungen nennen kann, etwa „führe eine Änderung, die überall niedrig bewertet ist, ohne Rückfrage zusammen“ oder „frag mich zuerst bei jeder Änderung, die bei Rückgängig hoch bewertet ist“; eine Bewertung, die das Crewmitglied ausgelassen hat, zählt nie als niedrig.
+Erlaubt eine deiner Anweisungen die Änderung, führt die App die angebotene Version zusammen und nennt die Anweisung.
+Hast du die Entscheidung dir selbst vorbehalten, wartet die Karte auf deinen Klick.
+Ändert eine Reparatur Arbeit, die du schon bestätigt hast, etwa die Reparatur eines angehaltenen Bündels, die auf neuere Arbeit neu aufgebaut wurde, wird ihre neue Karte zum Zusammenführen genauso mit deinen Anweisungen verglichen, sodass eine Reparatur, die sie abdecken, ohne deinen Klick zusammengeführt wird.
+Entscheidet keine Anweisung, gilt die Projekteinstellung.
+Dein erster Offizier kann eine Aufgabe auch beim Start selbst zusammenführen lassen, wenn eine deiner Anweisungen diese Art Arbeit nennt, etwa die Reparatur eines angehaltenen Bündels; ihre Karte zum Zusammenführen wartet trotzdem auf deinen Klick, wenn diese Anweisung sagt, bei der Änderung zu fragen, ihre Risikobewertungen diese Anweisung nicht erfüllen oder das Entscheidungsmodell diese Anweisung nicht eindeutig lesen kann; sobald die Karte angezeigt wird, stoppt eine spätere Änderung dieser Anweisung die Zusammenführung nicht mehr.
+Fügst du eine Anweisung hinzu oder änderst sie, während eine von einer deiner Anweisungen erlaubte Zusammenführung noch wartet, liest das Entscheidungsmodell dieselbe Version erneut: Erlaubt eine Anweisung sie weiterhin, geht die Zusammenführung weiter, sonst wartet sie auf dich, und die Aufgabe nennt die geänderte Anweisung.
 Schalte es aus, und Arbeit, die die Überprüfungen besteht, darf ohne Rückfrage zusammengeführt werden.
 
 **Zusammenführen braucht ein Review** schaltet sich von selbst ein, wenn die Regeln des Projekts oder sein erster Pull Request zeigen, dass ein Zusammenführen auf das Review einer Person wartet, und du kannst es auch selbst ein- oder ausschalten.
 Solange es an ist, öffnet sich jeder Pull Request als Entwurf, und **Zum Review senden** auf seiner Karte markiert ihn als bereit zum Review.
 Wo der Host des Projekts Entwürfe ablehnt, öffnet sich der Pull Request erst, wenn du dies ausschaltest.
+
+Auch bei ausgeschalteter Einstellung kannst du einen bestehenden Entwurf der Aufgabe zum Review senden, ohne das Zusammenführen zu genehmigen.
 
 **Entscheidungskarten** legt fest, wer in diesem Repository die Entscheidungskarten eines Crewmitglieds beantwortet.
 **Mich fragen**, die Voreinstellung, wartet bei jeder Karte auf dich.
@@ -253,32 +256,14 @@ Wenn ein Crewmitglied den Pull Request einer anderen Person prüft, beginnt sein
 
 ## Einstellungen aus den Dateien eines Projekts {#settings-from-a-projects-files}
 
-Ein Repository kann seinen eigenen **Umfang**, seine **Sorgfalt**, **Überprüfungen für Pull Requests verlangen** und seinen **Arbeitsbranch** in `.infinitary/settings.json` auf seinem Standard-Branch festlegen.
-
-```json
-{
-  "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
-  "scope": "The website and its blog.",
-  "rigor": "reviewed",
-  "requireChecks": true,
-  "workingBranch": "staging"
-}
-```
-
-`rigor` ist `quick`, `standard` oder `reviewed`, für **Schnell**, **Standard** oder **Sorgfältig**.
-`workingBranch` nennt den Branch, in den neue Arbeit geht, wie **Arbeitsbranch** es tut; die Datei selbst wird weiterhin vom Standard-Branch gelesen.
-
-- Eine Einstellung, die die Datei nennt, steht auf der Seite des Projekts unter **Einstellungen → Projekte** mit der Datei und der Version, aus der sie stammt, und ändert sich nur in der Datei.
-- Eine Einstellung, die die Datei weglässt, änderst du weiter in den Einstellungen, und wenn du eine Einstellung aus der Datei entfernst, gilt wieder der Wert, den die Einstellungen behalten haben.
-- In einem Projekt mit mehreren Repositorys legt jede Datei nur ihr eigenes Repository fest.
-- Eine Änderung, die du selbst zusammengeführt hast, gilt, sobald sie auf dem Standard-Branch ist.
-  Kommt sie vom Arbeitsbranch in einem einzigen zusammengefassten Commit dorthin, wartet sie stattdessen auf **Übernehmen**.
-  Jede andere Änderung wartet auf der Seite des Repositorys mit **Vorher**, **Nachher** und **Übernehmen**.
-- Tags, **Wohin Änderungen gehen**, **Vor dem Zusammenführen fragen**, **Entscheidungskarten** und das Kostenlimit bleiben in den Einstellungen.
+Ein Repository kann seinen eigenen **Umfang**, seine **Sorgfalt**, **Überprüfungen für Pull Requests verlangen** und seinen **Arbeitsbranch** in `.infinitary/settings.json` auf seinem Standard-Branch festlegen, damit alle, die daran arbeiten, sie teilen.
+Eine Einstellung, die die Datei nennt, steht auf der Seite des Projekts mit der Datei und der Version, aus der sie stammt, und ändert sich nur in der Datei.
+Eine Änderung, die Infinitary nicht zusammengeführt hat, wartet auf der Seite des Projekts auf **Übernehmen**.
+Unter [Projektdateien](/de/project-files/) findest du jede Einstellung, ein Beispiel und was in den Einstellungen bleibt.
 
 ## Die Konten eines Projekts {#the-accounts-a-project-uses}
 
-Sobald ein Konto mit **Verwenden für** eingeschränkt ist, zeigt die Seite eines Projekts in **Einstellungen → Projekte** eine Zeile **Konten**: die Konten, auf denen seine Arbeit laufen darf, auf diesem Computer und auf deinen anderen Computern.
+Sobald ein Konto mit **Verwenden für** eingeschränkt ist, zeigt die Seite eines Projekts in **Einstellungen → Projekte** eine Zeile **Konten**: die Konten, auf denen seine Arbeit laufen darf, auf dem Computer, auf dem dein erster Offizier lebt, und auf deinen anderen Computern.
 Um das zu ändern, öffne das Menü des Kontos in **Einstellungen → Intelligenz** und wähle **Verwenden für**; siehe [Wählen, welches Konto was tut](/de/subscriptions-and-quota/#choose-which-account-does-what).
 Darf kein Konto das Projekt ausführen, wartet seine Arbeit, bis eines es darf.
 

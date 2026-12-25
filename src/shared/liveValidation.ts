@@ -28,6 +28,12 @@ export const validationScenarioSchema = z.object({
   resources: words.optional(),
   /** What one run of this check costs; an approval covers runs that fit it. */
   cost: words.optional(),
+  /**
+   * The test, journey or manual step that observes this scenario, named at
+   * plan time. Absent when no check the task can run reaches it: its gap
+   * goes to the captain with the plan, before code (a planned gap).
+   */
+  observedBy: words.optional(),
 });
 export type ValidationScenario = z.infer<typeof validationScenarioSchema>;
 export const validationObservationSchema = z.object({
@@ -42,7 +48,19 @@ export const validationObservationSchema = z.object({
   missingCapability: words.optional(),
   reason: words.optional(),
 });
-export type ValidationObservation = z.infer<typeof validationObservationSchema>;
+/**
+ * A run's observation of an unchanged scenario, carried from an earlier run
+ * by its revision instead of restated (INF-11899 part F): the host copies
+ * that run's observation, and its evidence stays kept on that run.
+ */
+export const carriedObservationSchema = z
+  .object({ scenario: id, carriedFrom: revision.min(1) })
+  .strict();
+/** The observation as the record keeps it; `carriedFrom` names the run holding its evidence. */
+export const keptObservationSchema = validationObservationSchema.extend({
+  carriedFrom: revision.min(1).optional(),
+});
+export type ValidationObservation = z.infer<typeof keptObservationSchema>;
 
 function formatBadEvidenceRef(
   obsIndex: number,
@@ -133,7 +151,7 @@ const runFields = {
   completion: z.enum(["complete", "interrupted", "unknown"]),
   verdict: validationVerdictSchema,
   reason: words,
-  observations: z.array(validationObservationSchema).max(100),
+  observations: z.array(z.union([validationObservationSchema, carriedObservationSchema])).max(100),
 };
 export const validationRunInputSchema = z.object({
   ...runFields,
@@ -141,11 +159,16 @@ export const validationRunInputSchema = z.object({
 });
 export const validationRunSchema = z.object({
   ...runFields,
+  observations: z.array(keptObservationSchema).max(100),
   evidence: z.array(validationEvidenceSchema).max(32),
   revision,
   deviceId: z.string().nullable(),
   at: z.number(),
-  /** Check request ids that actually authorized this run, kept for the private audit. */
+  /**
+   * The check approvals, or the approved effect whose one run it observed
+   * (INF-15072), that authorized this run's live observations, kept for the
+   * private audit.
+   */
   checkApprovals: z.array(id).optional(),
 });
 export type ValidationRun = z.infer<typeof validationRunSchema>;
@@ -220,6 +243,11 @@ export const validationGapSchema = z.object({
     .min(1)
     .max(20),
   remedies: z.array(words).min(1).max(20),
+  /**
+   * INF-11899 part F: asked with the plan, before any run, for a required
+   * scenario that names no `observedBy`. Not bound to a run or a version.
+   */
+  planned: z.boolean().optional(),
 });
 /**
  * INF-1824: one approval of a check's declared resources and cost per run,
@@ -307,6 +335,12 @@ export const validationPermissionSchema = z.object({
     .optional(),
   answer: z.object({ at: z.number(), action: z.string(), label: z.string() }).optional(),
   outcome: words.optional(),
+  /**
+   * INF-16179: the version a validation write started at when it is not the
+   * one it was asked at, since its yes carries to later versions; the one
+   * run of a check it started is observed there.
+   */
+  startHead: head.optional(),
   /** Source of the approval, once granted: a kept card, standing override, or a direction the task's crew is served. */
   yes: z.string().min(1).max(200).optional(),
   /** The named source as of the request, never rebound to later words under the same id. */
@@ -315,6 +349,48 @@ export const validationPermissionSchema = z.object({
     .optional(),
 });
 export type ValidationPermission = z.infer<typeof validationPermissionSchema>;
+
+type EffectRequest = Extract<ValidationRequest, { kind: "effect" }>;
+// The guard names forgeWrite as present so that, where it answers false, an
+// effect request stays an effect request instead of narrowing to never.
+type CarriedWriteRequest = EffectRequest & {
+  forgeWrite: NonNullable<EffectRequest["forgeWrite"]>;
+};
+
+/**
+ * INF-16179: a validation write, bound to the exact call the forge gateway
+ * checks when it sends (host, method, path and body digest), that is not a
+ * prerequisite publication, a pre-change reproduction or a diagnostic,
+ * which keep their own versions. What it sends cannot change with the
+ * code, so the reviewer's clearance and the captain's yes stay with it at
+ * later versions, runs and plan revisions while its scenario reads as it
+ * was asked; a request id never names changed contents (`recordValidation`).
+ * On INF-16040 a commit and then another check's rewording each voided the
+ * same two environment writes, and the captain approved them four times.
+ */
+export function carriedWrite(request: ValidationRequest): request is CarriedWriteRequest {
+  return (
+    request.kind === "effect" &&
+    request.forgeWrite !== undefined &&
+    !request.prerequisitePublication &&
+    !request.preChange &&
+    request.diagnosticFor === undefined
+  );
+}
+
+/**
+ * Whether an effect acts at this version: a version-bound one only at the
+ * version it was asked at; a carried write once started where it started,
+ * and before that at whichever version it starts.
+ */
+export function validationEffectActsAt(permission: ValidationPermission, head: string): boolean {
+  const { request } = permission;
+  if (!carriedWrite(request) || ["declined", "expired"].includes(permission.state))
+    return request.head === head;
+  if (permission.state === "requested" || permission.state === "approved") return true;
+  return (permission.startHead ?? request.head) === head;
+}
+
 /** Private audit words; the allowance id remains in the typed record. */
 export function validationConsentWords(permission: ValidationPermission): string | undefined {
   const { yes, answer } = permission;
@@ -386,11 +462,69 @@ export function validationAssignment(state: LiveValidation | undefined, head: st
   };
 }
 export const validationPair = (head: string, revision: number) => `${head}:${revision}`;
+/**
+ * Whether two plan entries claim the same thing. `observedBy` names how a
+ * scenario is observed, not what it claims, so naming or changing it keeps
+ * carried proof, pending answers and effect starts (a planned gap checks the
+ * observer itself, `standingGap`).
+ */
 export function sameScenario(a: ValidationScenario, b: ValidationScenario): boolean {
   return (Object.keys(validationScenarioSchema.shape) as (keyof ValidationScenario)[]).every(
-    (key) => a[key] === b[key],
+    (key) => key === "observedBy" || a[key] === b[key],
   );
 }
+/** Why a scenario cannot take a planned gap, or undefined when it can. */
+export function plannedGapProblem(scenario: ValidationScenario): string | undefined {
+  // i18n-exempt: served only to crewmates as a report tool refusal
+  if (scenario.importance !== "required")
+    return `Scenario ${scenario.id} has importance ${scenario.importance}, not required; a gap covers only a required scenario.`;
+  // i18n-exempt: served only to crewmates as a report tool refusal
+  if (scenario.observedBy !== undefined)
+    return `Scenario ${scenario.id} names what observes it (observedBy: ${JSON.stringify(scenario.observedBy)}), so its gap is asked from a run, not the plan: run it, and only if it cannot be observed record it untested and ask then. A planned gap is for a required scenario that names no observedBy.`;
+  return undefined;
+}
+
+/**
+ * The run verdicts a gap from a run may be asked against. A no-go run is
+ * one: its failure is another scenario's, and it keeps the run no-go, while
+ * a scenario it left untested is still missing proof the proof-read hold
+ * asks a gap for (INF-16241, where both Nova voices could not run beside
+ * three failed voices). The gap itself covers only an untested scenario.
+ */
+export const GAP_RUN_VERDICTS: readonly ValidationRun["verdict"][] = ["inconclusive", "no-go"];
+
+/**
+ * A gap request the captain's answer can still count for (INF-11899 parts F
+ * and G), the one rule for binding its card, its click and the proof-read
+ * hold. A planned gap, asked with the plan before any run, stands while its
+ * check reads the same and still takes a planned gap. A gap from a run stands
+ * while its check reads the same and the run (the latest by default) leaves
+ * it untested for the same missing capability and reason, whatever version
+ * the request was asked at: a commit records no run, so a builder's fix while
+ * the card waits keeps it, and an accepted gap holds for every later version
+ * anyway. A rewording of that check, or a run that passes, fails or records
+ * another gap for it, makes the card ask again; a rewording of another check
+ * leaves this gap standing.
+ */
+export function standingGap(
+  state: LiveValidation,
+  permission: ValidationPermission,
+  run: ValidationRun | undefined = latestValidationRun(state),
+): boolean {
+  if (permission.request.kind !== "gap") return false;
+  const scenario = state.scenarios.find((item) => item.id === permission.scenario.id);
+  if (!scenario || !sameScenario(permission.scenario, scenario)) return false;
+  if (permission.request.planned) return plannedGapProblem(scenario) === undefined;
+  const observation = run?.observations.find((item) => item.scenario === permission.scenario.id);
+  return (
+    run !== undefined &&
+    GAP_RUN_VERDICTS.includes(run.verdict) &&
+    observation?.result === "untested" &&
+    observation.missingCapability === permission.request.missingCapability &&
+    observation.reason === permission.request.reason
+  );
+}
+
 export function demonstrated(observation: ValidationObservation): boolean {
   return observation.result === "pass" && observation.live && observation.unproven.length === 0;
 }
@@ -520,6 +654,8 @@ export function checkValidationRun(
   if (evidence.size !== run.evidence.length) return "Evidence identities must be unique.";
   const observationProblems: string[] = [];
   for (const observation of run.observations) {
+    // A carried observation's evidence was checked and kept on the run it names.
+    if (observation.carriedFrom !== undefined) continue;
     const unkept = observation.evidence.filter((ref) => !evidence.has(ref));
     if (unkept.length > 0) {
       const kept = [...evidence];
@@ -554,6 +690,74 @@ export function checkValidationRun(
   if (observationProblems.length > 0) return observationProblems.join(" ");
   return verdictContradiction(run.verdict, run, state.scenarios);
 }
+/**
+ * The evidence an observation names, read from the run that kept it: a
+ * carried observation's evidence stays on the run it was carried from.
+ */
+export function observationEvidence(
+  state: Pick<LiveValidation, "runs"> | undefined,
+  run: Pick<ValidationRun, "evidence"> | undefined,
+  observation: Pick<ValidationObservation, "evidence" | "carriedFrom"> | undefined,
+): ValidationEvidence[] {
+  if (!observation) return [];
+  const home =
+    observation.carriedFrom === undefined
+      ? run
+      : state?.runs.find((item) => item.revision === observation.carriedFrom);
+  return home?.evidence.filter((item) => observation.evidence.includes(item.id)) ?? [];
+}
+
+/**
+ * The runs whose kept evidence a run's observations read: each earlier run
+ * a carried observation names, then the run itself, last. Whatever serves,
+ * shows or verifies a run's proof reads all of them.
+ */
+export function runWithCarried(
+  state: Pick<LiveValidation, "runs"> | undefined,
+  run: ValidationRun | undefined,
+): ValidationRun[] {
+  if (!run) return [];
+  const homes = new Set(run.observations.map((item) => item.carriedFrom));
+  return [...(state?.runs.filter((item) => item !== run && homes.has(item.revision)) ?? []), run];
+}
+
+/**
+ * INF-11899 part F: a run waits for no proof read while a required scenario
+ * in it is neither demonstrated live nor observed failing, nor covered by an
+ * accepted gap or a gap request still current: a read of it could only say
+ * inconclusive.
+ * A no-surface run is never held; it needs the reviewer's reason. Returns
+ * the scenarios that hold it, with what passes, or undefined.
+ */
+export function proofReadHold(
+  state: LiveValidation | undefined,
+  run: ValidationRun | undefined = latestValidationRun(state),
+): { scenarios: string[]; words: string } | undefined {
+  if (!state || !run || run.verdict === "no-surface") return undefined;
+  const scenarios = scenariosOfRun(state, run)
+    .filter((scenario) => {
+      if (scenario.importance !== "required") return false;
+      const observation = run.observations.find((item) => item.scenario === scenario.id);
+      if (observation && (demonstrated(observation) || observation.result === "fail")) return false;
+      if (observation && gapPermission(state, scenario, observation)) return false;
+      // A request the captain's answer could no longer count for, for another
+      // reason or a reworded check, does not release the run: it is asked again.
+      return !state.permissions.some(
+        (permission) =>
+          permission.state === "requested" &&
+          permission.request.scenario === scenario.id &&
+          standingGap(state, permission, run),
+      );
+    })
+    .map((scenario) => scenario.id);
+  if (!scenarios.length) return undefined;
+  // i18n-exempt: served only to agents as the report tool's receipt and a wake's missing fact
+  return {
+    scenarios,
+    words: `Run ${run.revision} is held from the proof read: required scenario${scenarios.length === 1 ? "" : "s"} ${scenarios.join(", ")} ${scenarios.length === 1 ? "has" : "have"} no live observation and no current gap request, so a read could only say inconclusive. What passes: observe ${scenarios.length === 1 ? "it" : "each"} live in a new run that carries the unchanged scenarios with carriedFrom ${run.revision}, or, when no check you can run reaches it, record a gap request for it against this run, which leaves it untested; a request for another reason, or one whose check was reworded since, no longer counts, so ask again.`,
+  };
+}
+
 /** The required scenarios a run holds no live proof of, an accepted gap's among them. */
 export function unprovenRequired(
   run: Pick<ValidationRun, "observations">,
@@ -711,6 +915,9 @@ export function sameFilesIn(
 
 const exactVersion: SameFiles = (a, b) => a === b;
 
+const MISSING_PROOF =
+  "Required proof is missing without the captain's exception for this specific gap.";
+
 /**
  * Proof accepted at a version (INF-2672): the latest run of the current
  * scenarios, judged by an independent review at that version. The run may
@@ -753,6 +960,15 @@ export function acceptedValidation(
         "The latest run is at another version and no review at this version judged it; the crewmate runs the scenarios again, or the reviewer reviews that the earlier run still reaches this version.",
       by: "crewmate",
     };
+  // INF-11899 part F: the proof read waits for the crewmate, never a reader.
+  const hold = review ? undefined : proofReadHold(state, run);
+  if (hold)
+    return {
+      ready: false,
+      reason: MISSING_PROOF,
+      missing: hold.words,
+      by: "crewmate",
+    };
   if (
     !review ||
     review.code !== "clear" ||
@@ -791,7 +1007,7 @@ export function acceptedValidation(
     if (!gapPermission(state, scenario, observation))
       return {
         ready: false,
-        reason: "Required proof is missing without the captain's exception for this specific gap.",
+        reason: MISSING_PROOF,
         missing: `Scenario ${scenario.id} has no live proof and no exception for its gap; the crewmate drives it live, or asks the captain for an exception.`,
         by: "crewmate",
       };

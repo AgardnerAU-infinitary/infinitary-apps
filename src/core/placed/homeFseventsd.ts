@@ -5,10 +5,9 @@ import {
   fseventsdAutoOffResultSchema,
   fseventsdRestartResultSchema,
 } from "@shared/resources";
-import { askedFromAView, askingView } from "../askedFromAView";
-import { askedFromTheCommand } from "../askedFromTheCommand";
 import { FSEVENTSD_AUTO_RESTART } from "../connection/cardCompatibility";
 import { listsChange } from "../connection/contractChanges";
+import { askedInFrontOf } from "../devices/askedInFrontOf";
 import type { HomeDevices } from "../devices/homeDevices";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { StandIns } from "../standIns";
@@ -26,7 +25,7 @@ import {
 /**
  * The home's file change service cards: the restart card and, when Computer
  * cleanup goes off, the card that offers to remove each opted-in Mac's automatic
- * restart (docs/fseventsd.md). Answers the observer each resource view goes to.
+ * restart (docs/fseventsd.md). Local and SSH restarts share the incident owner that hears each reading.
  */
 export function startHomeFseventsd({
   homeName,
@@ -52,7 +51,7 @@ export function startHomeFseventsd({
   >;
   standIns: Pick<StandIns, "isolatedResources" | "fseventsdFixture" | "fseventsdFixturePrompt">;
   homeDevices: Pick<HomeDevices, "pairing" | "work">;
-}): (view: ComputerResourcesView) => void {
+}): { observe: (view: ComputerResourcesView) => void; fileEvents: FseventsdCards } {
   const { work: workDevices } = homeDevices;
   const here: FseventsdRun = {
     isolated: standIns.isolatedResources === true,
@@ -65,14 +64,13 @@ export function startHomeFseventsd({
   const withdraw = (id: string) =>
     supervisor.cards.hostCards.withdrawHostCard(id, "fseventsd-reading-ended");
   // An administrator prompt opens only where it was pressed (docs/fseventsd.md).
-  const inFrontOf = (computerId: string | null): boolean => {
-    if (askedFromTheCommand() || (computerId === null && reachesNoFseventsd(here))) return false;
-    const view = askingView();
-    const device = view ? homeDevices.pairing.list().find((entry) => entry.id === view) : undefined;
-    if (computerId === null)
-      return !askedFromAView() || (device?.system === "macos" && device.onThisMac === true);
-    return device?.system === "macos" && view === computerId;
-  };
+  const inFrontOf = (computerId: string | null): boolean =>
+    !(computerId === null && reachesNoFseventsd(here)) &&
+    askedInFrontOf(
+      computerId,
+      () => homeDevices.pairing.list(),
+      (device) => device.system === "macos",
+    );
   const fileEvents = new FseventsdCards({
     homeName,
     raise,
@@ -124,8 +122,11 @@ export function startHomeFseventsd({
   automaticOff.restore(existing);
   supervisor.hostOps.setFseventsd(fileEvents);
   supervisor.hostOps.setFseventsdOff(automaticOff);
-  return (view) => {
-    fileEvents.observe(view);
-    automaticOff.observe(view);
+  return {
+    fileEvents,
+    observe(view) {
+      fileEvents.observe(view);
+      automaticOff.observe(view);
+    },
   };
 }

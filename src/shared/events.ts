@@ -5,7 +5,7 @@ import { CUT_OFF_CLASSES } from "./authFailure";
 import { deviceAbilitySchema } from "./deviceAbilities";
 import { deviceKindSchema, foundToolsSchema } from "./devices";
 import { emoteWords, FIRSTMATE_EMOTES } from "./emotes";
-import { saidSchema } from "./i18n/said";
+import { saidPartSchema, saidSchema } from "./i18n/said";
 import { lastTurnEligibilitySchema } from "./lastTurn";
 import { slotSchema } from "./modelSlots";
 import {
@@ -105,9 +105,26 @@ const usageRequestSchema = z.union([
 ]);
 export type UsageRequest = z.infer<typeof usageRequestSchema>;
 
+/**
+ * How long the prompt cache a conversation's newest write keeps lives, as
+ * the provider's reply split what it wrote (Claude's `usage.cache_creation`):
+ * `1h` when the newest request that wrote wrote only the one-hour lifetime,
+ * `5m` when it wrote any five-minute share. The Claude client asks for the
+ * hour only on a subscription within its plan's usage (docs/claude-client.md,
+ * "The prompt cache's lifetime").
+ */
+export const CACHE_LIFETIMES = ["1h", "5m"] as const;
+export type CacheLifetime = (typeof CACHE_LIFETIMES)[number];
+
 export const usageSchema = usageCountsSchema.extend({
   /** Set by the Pi session for each of its requests; Claude's usage leaves it out. */
   request: usageRequestSchema.optional(),
+  /**
+   * The lifetime of the conversation's newest cache write as of this
+   * reading's newest main request (`CACHE_LIFETIMES`), where the session
+   * read the split; absent when nothing said it. Claude's usage sets it.
+   */
+  cacheLifetime: z.enum(CACHE_LIFETIMES).optional(),
   /**
    * Each model that served the turn, with its own share, when the session
    * names them (Claude does: a turn can call several). The counts above are
@@ -141,6 +158,8 @@ export const cutOffSchema = z.object({
   resetsAt: z.number().optional(),
   /** The model a refusal for usage credits held, where the plan's allowance did not (`docs/quota.md`, "A hold on one model"). */
   model: z.string().min(1).optional(),
+  /** The model group whose own spent limit holds `model`, as the provider names it (`model-hold-limits.md`). */
+  limit: z.string().min(1).optional(),
 });
 
 /**
@@ -192,18 +211,19 @@ export const turnFailedSchema = z.object({
    */
   refused: z.object({ category: z.string().optional() }).optional(),
   /**
+   * The server's own reason for a request it refused, as a custom
+   * connection's guarded transport kept it: one cleaned line, cut, never a
+   * secret (docs/custom-api.md, "P1: guarded transport"). It rides beside
+   * `error`, never in it. Absent from every other backend, and on an older side.
+   */
+  serverReason: z.string().optional(),
+  /**
    * A Claude Code policy left the client in neither permission bypass nor
    * auto mode, so a crewmate's commands and edits would each wait for a yes
    * nobody can give: the turn stopped before its work (docs/claude-client.md, "A
    * policy that turns bypass off"). Absent on an older side.
    */
   bypassWithheld: z.literal(true).optional(),
-  /**
-   * With `bypassWithheld`: it was the crew's own Crew actions, Ask first, not
-   * a Claude Code policy, that left the client in ask-first mode
-   * (docs/managed-policy.md, "Approval modes"). Absent on an older side.
-   */
-  askFirst: z.literal(true).optional(),
   /**
    * The computer that ran the turn stopped or crashed before it ended, as
    * the home's own quit cuts one: no provider failed it, so its messages go
@@ -313,6 +333,11 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     actor: z.enum(["captain", "firstmate"]).optional(),
     /** The panel the captain changed it in, by its title (docs/ui-plugins.md, "Changing settings"). */
     panel: z.string().optional(),
+    /**
+     * That title as a saved fact, for one of the app's own panels, so the line names
+     * the panel in its reader's language (docs/i18n.md, "Saved facts"); `panel` is its English.
+     */
+    panelSaid: saidPartSchema.optional(),
     repoId: z.string(),
     name: z.string(),
     delivery: repoDeliverySchema,
@@ -366,6 +391,11 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     actor: z.enum(["captain", "firstmate"]).optional(),
     /** The panel the captain changed it in, by its title (docs/ui-plugins.md, "Changing settings"). */
     panel: z.string().optional(),
+    /**
+     * That title as a saved fact, for one of the app's own panels, so the line names
+     * the panel in its reader's language (docs/i18n.md, "Saved facts"); `panel` is its English.
+     */
+    panelSaid: saidPartSchema.optional(),
     repoId: z.string(),
     name: z.string(),
     runsOn: z.string().nullable(),
@@ -489,6 +519,19 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     changedOn: z.string().optional(),
   }),
   /**
+   * The captain turned a computer's System resource scheduler on or off
+   * (docs/heavy-runs.md, "When the scheduler is off"). `deviceId` is absent
+   * for the first mate's own computer; `changedOn` names the computer whose
+   * window turned it, when that is not the first mate's own.
+   */
+  z.object({
+    type: z.literal("device_scheduler"),
+    deviceId: z.string().optional(),
+    name: z.string(),
+    on: z.boolean(),
+    changedOn: z.string().optional(),
+  }),
+  /**
    * A paired computer out of reach when Infinitary was reset came back and
    * heard it was removed, or stayed out of reach for the 30 days the reset
    * waits (docs/reset.md, "Computers out of reach"). `name` is how the old
@@ -582,6 +625,11 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     /** The panel the captain changed it in, by its title (docs/ui-plugins.md, "Changing settings"). */
     panel: z.string().optional(),
     /**
+     * That title as a saved fact, for one of the app's own panels, so the line names
+     * the panel in its reader's language (docs/i18n.md, "Saved facts"); `panel` is its English.
+     */
+    panelSaid: saidPartSchema.optional(),
+    /**
      * The whole line as a fact, its lead included (`doneSaid` on the
      * action), worded where it is shown (docs/i18n.md, "Saved facts");
      * `text` stays the action's English words without the lead.
@@ -640,6 +688,10 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     text: z.string(),
     /** Sent from the captain's own command, `infinitary-axi`, not the window. */
     through: throughSchema.optional(),
+    /** Spoken on a call with the first mate (docs/live-voice.md), not typed. */
+    spoken: z.literal(true).optional(),
+    /** The call's turn it was spoken in (docs/live-voice.md, "Turns"). Absent from an older core. */
+    callTurn: z.string().optional(),
     /** The message's id, which a take back names (src/shared/lastTurn.ts). Absent from an older core. */
     askId: z.string().optional(),
     /** When the core accepted the message, in ms since the epoch. Absent from an older core. */

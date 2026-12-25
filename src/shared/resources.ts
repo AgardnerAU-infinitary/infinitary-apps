@@ -1,5 +1,12 @@
 import { z } from "zod";
-import { diskObservationSchema, diskReceiptSchema, diskResourcesSchema } from "./diskResources";
+import { awakeOrders } from "./awake";
+import {
+  diskNameSchema,
+  diskObservationSchema,
+  diskReceiptSchema,
+  diskResourcesSchema,
+} from "./diskResources";
+import * as m from "./i18n/messages.generated.ts";
 import { keptFilesOrders } from "./keptFiles";
 import { keptJobOrders } from "./keptJobs";
 import { leftBehindOrders } from "./leftoverPrograms";
@@ -10,7 +17,7 @@ import type { PanelComputerResourceReading, PanelComputerResources } from "./per
 export const RESOURCE_SAMPLE_MS = 250;
 export const RESOURCE_MAX_SAMPLE_MS = 5_000;
 export const RESOURCE_MAX_AGE_MS = 10_000;
-export const RESOURCE_READ_TIMEOUT_MS = 5_000;
+export { RESOURCE_READ_TIMEOUT_MS } from "./resourceReadTimeout";
 export const RESOURCE_OBSERVATIONS_SINCE = "6.3.0";
 export const DISK_ORDER = "inf:computer:disk";
 export const RESOURCE_ORDER = "inf:computer:resources";
@@ -34,8 +41,26 @@ export const resourceMemorySchema = z.object({
   speculativeBytes: bytes.optional(),
   /** Absent when macOS did not report a pressure level with this sample. */
   memoryPressure: macMemoryPressureSchema.optional(),
+  /**
+   * The one WSL 2 machine on a Windows reading. Absent when the table lists
+   * none or more than one, and its Linux figures are absent until this sample
+   * read them. An older home drops the field.
+   */
+  wslMachine: z
+    .object({
+      /** Working set of the one `vmmemWSL` program, read in this sample. */
+      residentBytes: bytes,
+      /** Linux MemTotal. Present only together with `availableBytes`, and only from this sample. */
+      totalBytes: bytes.positive().optional(),
+      /** Linux MemAvailable. Present only together with `totalBytes`, and only from this sample. */
+      availableBytes: bytes.optional(),
+    })
+    .optional(),
 });
 export type ResourceMemory = z.infer<typeof resourceMemorySchema>;
+
+/** What a memory read may ask of this computer's heavy-run line. */
+export type ResourceMemoryGate = { lineHoldsRun: () => boolean };
 
 export const FSEVENTSD_NOTICE_BYTES = 1024 ** 3;
 /** The opt-in root job's fixed limit (INF-8106's plan, part fseventsd-auto-restart). */
@@ -88,12 +113,30 @@ const processShareSchema = z.object({
   /** Processor equivalents from cumulative process-time deltas; omitted for new/unreadable processes. */
   cpuCores: z.number().nonnegative().optional(),
 });
+/**
+ * A machine open tasks tie (docs/helper.md, "A task's machines"), such as a
+ * simulator, emulator, container or virtual machine, with the programs it
+ * started. One task means its size is inside that task's share; two or more
+ * mean it is shared and its size is inside `other`.
+ */
+const machineShareSchema = z.object({
+  /** Its runtime, such as `ios-simulator`, `android-avd` or `lima`; `machine` when no runtime's folder names it. */
+  kind: z.string().min(1).max(64),
+  /** Its name in its runtime's folder, such as a simulator's device identifier or an emulator's AVD name. */
+  name: z.string().min(1).max(256).optional(),
+  taskIds: z.array(z.string().min(1)).min(1).max(64),
+  processCount: z.number().int().nonnegative(),
+  residentBytes: bytes,
+});
+export type MachineShare = z.infer<typeof machineShareSchema>;
 export const processResourcesSchema = z.discriminatedUnion("status", [
   z.object({
     status: z.literal("sampled"),
     processCount: z.number().int().nonnegative(),
     tasks: z.array(processShareSchema.extend({ taskId: z.string().min(1) })),
     other: processShareSchema,
+    /** Absent from a computer that predates `memory-warning-machines`, or with no tied machine. */
+    machines: z.array(machineShareSchema).max(256).optional(),
   }),
   z.object({ status: z.literal("unknown") }),
 ]);
@@ -119,6 +162,13 @@ const sampledResourceObservationSchema = z.object({
   disk: diskResourcesSchema.optional(),
   /** macOS system daemon only; absent elsewhere or when its reading is unavailable. */
   fseventsd: fseventsdReadingSchema.optional(),
+  /**
+   * Whether someone is using this computer now: its screen lit and unlocked,
+   * no screen saver, and touched within the last five minutes. Only a Mac or
+   * a Windows PC says it; absent on Linux, an isolated run and an older
+   * computer, where nobody can tell (`computer-directions-hours.md`).
+   */
+  someoneUsing: z.boolean().optional(),
 });
 export const resourceObservationSchema = z.discriminatedUnion("status", [
   sampledResourceObservationSchema,
@@ -142,6 +192,16 @@ export const computerResourceReadingSchema = z.discriminatedUnion("status", [
      * (`validMemoryUsedBytes`).
      */
     memoryUsedBytes: bytes.optional(),
+    disks: z
+      .array(
+        z.object({
+          startup: z.literal(true).optional(),
+          name: diskNameSchema,
+          freeBytes: bytes,
+          totalBytes: bytes.positive(),
+        }),
+      )
+      .optional(),
   }),
   z.object({
     status: z.literal("unknown"),
@@ -175,6 +235,15 @@ export type ComputerResourcesView = z.infer<typeof computerResourcesSchema>;
 export const RESOURCE_REFRESH_MS = 2_000;
 export const RESOURCE_DEMAND_RENEW_MS = 5_000;
 export const RESOURCE_DEMAND_LEASE_MS = 15_000;
+/**
+ * The round's wait while a task record's Use cell is all that asks and no
+ * crew work goes on: an idle Use cell's figure may be two seconds older, and
+ * each round starts the process listing. Below the sampler's five-second
+ * reuse window, so each round still measures on from the last.
+ */
+export const RESOURCE_TASK_USE_REFRESH_MS = 4_000;
+/** The read a task record's Use cell makes, set apart from every full-rate reader (`task-use-readings.md`). */
+export const RESOURCE_TASK_USE_DEMAND = "task-use";
 
 /** Computer facts, declared-run admission and kept jobs' own commands; none loads accounts or opens a conversation. */
 export const resourceOrders = {
@@ -182,6 +251,7 @@ export const resourceOrders = {
   ...leftBehindOrders,
   ...keptJobOrders,
   ...keptFilesOrders,
+  ...awakeOrders,
   [DISK_ORDER]: {
     effect: "read",
     request: z.union([z.tuple([]), z.tuple([diskReceiptSchema])]),
@@ -227,8 +297,20 @@ export function validResourceMemory(memory: ResourceMemory): boolean {
       memory.fileBackedBytes,
       memory.inactiveBytes,
       memory.speculativeBytes,
-    ].every((value) => value === undefined || value <= memory.totalBytes)
+    ].every((value) => value === undefined || value <= memory.totalBytes) &&
+    wslMachineInBounds(memory)
   );
+}
+
+/** Linux figures are a pair, each within the machine, and the machine is smaller than Windows. */
+function wslMachineInBounds(memory: ResourceMemory): boolean {
+  const machine = memory.wslMachine;
+  if (!machine) return true;
+  const total = machine.totalBytes;
+  const available = machine.availableBytes;
+  if ((total === undefined) !== (available === undefined)) return false;
+  if (total === undefined || available === undefined) return true;
+  return available <= total && total < memory.totalBytes;
 }
 
 export function validMemoryUsedBytes(
@@ -243,7 +325,7 @@ export function validMemoryUsedBytes(
 
 /**
  * What a panel is given for `computers.resources`: installed memory, the one
- * figure and Mac pressure. The raw counts stay on the published reading and
+ * figure, Mac pressure and known disks. The raw counts stay on the published reading and
  * never reach a panel, so a panel cannot compute its own RAM used.
  */
 export function panelComputerResources(view: ComputerResourcesView): PanelComputerResources {
@@ -262,6 +344,15 @@ function panelReading(reading: ComputerResourceReading): PanelComputerResourceRe
   return {
     status: "fresh",
     ageMs: reading.ageMs,
+    ...(reading.disks
+      ? {
+          disks: reading.disks.map(({ startup, name, freeBytes, totalBytes }) => ({
+            name: startup ? m.devicesStartupDisk() : name,
+            freeBytes,
+            totalBytes,
+          })),
+        }
+      : {}),
     ...(reading.memoryUsedBytes === undefined ? {} : { memoryUsedBytes: reading.memoryUsedBytes }),
     observation: {
       status: "sampled",

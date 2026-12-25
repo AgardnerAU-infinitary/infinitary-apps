@@ -18,12 +18,12 @@ import {
   type QuotaSnapshotView,
   savedResetsNow,
 } from "@shared/quota";
-import { allowanceSpent } from "@shared/quotaSignals";
+import { allowanceSpent, boundsNothing } from "@shared/quotaSignals";
 import { usedOn } from "../../shared/accountUseOn";
 import { CUT_OFF_REFUSED, CUT_OFF_SIGNED_OUT } from "../accounts/credentialHealth";
 import { claudeModelName } from "../claude/claudeModels";
 import type { ModelRuntime } from "../pi/types";
-import { effectiveFromProvider, heldReadingNote } from "../quota/catalog";
+import { effectiveFromProvider, heldReadingNote, limitingResetOf } from "../quota/catalog";
 import { SessionBinder } from "../session/binding";
 import type { AccountDecisionInput } from "../storage/decisionStore";
 import {
@@ -47,9 +47,8 @@ import {
  * role, its backend must have a seat (`SEAT_BINDINGS`), and the vault
  * binding it produces must be one that seat stands on - `pi-runtime`
  * for Pi, an account's `own-folder` or the terminal's `default-login` for
- * Claude (W1, 2026-09-26; docs/claude-client.md), and an account's
- * `antigravity-folder` or the installed program's `antigravity-login` for
- * Antigravity. A
+ * Claude (W1, 2026-09-26; docs/claude-client.md). Antigravity has no seat:
+ * it runs crewmates only (docs/antigravity-client.md). A
  * single vendor cutting the seat off is a designed path, not a reason to
  * refuse it: a typed cut-off pauses the seat and asks (`pause`, and the
  * agent's ladder).
@@ -63,7 +62,6 @@ import {
 export const SEAT_BINDINGS: Readonly<Partial<Record<BackendId, readonly string[]>>> = {
   pi: ["pi-runtime"],
   claude: ["own-folder", "default-login"],
-  antigravity: ["antigravity-folder", "antigravity-login"],
 };
 
 export type FlagshipVaultView = {
@@ -564,12 +562,25 @@ export class Flagship {
     };
   }
 
-  /** When the flagship's quota resets, for user-facing ladder copy. */
+  /**
+   * When the flagship's quota resets, for user-facing ladder copy. A spent
+   * account names when it serves again, the last of its spent windows to
+   * reset, read as routing and the wake read it (`limitingResetOf`): with the
+   * session and the week both spent, the session's reset would name a time
+   * the account still refuses. Otherwise it names the reset of the plan
+   * window with the least left. Overage and extra usage bound none of the
+   * plan's allowance and are left out: spent extra usage reads 0% with no
+   * reset, so it would hide the reset of a spent plan window.
+   */
   resetText(accountId: string): string | undefined {
     const row = this.snapshotRow(accountId);
     if (!row) return undefined;
+    const now = Date.now();
+    const left = effectiveFromProvider(row, now).effectivePercentRemaining;
+    const serves = left !== undefined && left <= 0 ? limitingResetOf(row, now) : undefined;
+    if (serves !== undefined) return formatResetText(serves, now);
     const bounding = [...row.windows]
-      .filter((window) => typeof window.percentRemaining === "number")
+      .filter((window) => typeof window.percentRemaining === "number" && !boundsNothing(window.id))
       .sort((a, b) => (a.percentRemaining ?? 0) - (b.percentRemaining ?? 0))[0];
     return bounding?.resetText;
   }

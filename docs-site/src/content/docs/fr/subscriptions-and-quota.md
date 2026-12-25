@@ -1,62 +1,18 @@
 ---
-source:
-  start:
-    "d12644a3b9a4eb38"
-  "#add-a-subscription":
-    "94df10e72b4de4bf"
-  "#name-your-accounts":
-    "3efac4dd913976b8"
-  "#more-than-one-claude-subscription":
-    "4d8701f23ec98b6f"
-  "#your-google-ai-plan-through-antigravity":
-    "9a7984d01b26bcd3"
-  "#read-your-plans-allowance":
-    "1ec09ec4907e7315"
-  "#claude-code-access-through-a-hub":
-    "d07234a332419e52"
-  "#amazon-bedrock-through-your-organization":
-    "7018e53e6dc805ec"
-  "#choose-which-account-does-what":
-    "8049cabb52c45143"
-  "#new-models":
-    "b1f2cf4c64080fe7"
-  "#when-an-allowance-runs-out":
-    "16dffff33b0481de"
-  "#saved-codex-resets":
-    "3df18a1eafaf612a"
-  "#sign-in-again":
-    "8db1c0aa66b73938"
-  "#custom-api":
-    "2e1518e1d11daa32"
-  "#your-organizations-certificates":
-    "59b035e615342af2"
-  "#reasoning-on-your-own-server":
-    "84555c2cd7666ab4"
-  "#a-custom-apis-allowance":
-    "cb66cde74bd78cbc"
-  "#a-spending-budget":
-    "36b179f2be217c30"
-  "#connections-from-a-file":
-    "db93c0184ee2b71b"
-  "#on-your-other-computers":
-    "4687a2d45ad0cb59"
-  "#usage":
-    "b5ee4ecde9b11381"
-  "#web-search":
-    "10c7499e6c2c21a0"
-  "#long-conversations":
-    "929a6d93f00adcc5"
 title: Abonnements et allocation
 description: Comment ajouter vos abonnements d’IA, voir ce qui reste de l’allocation de votre forfait, et ce que fait votre équipage quand elle est épuisée.
 ---
 
 Votre second et votre équipage travaillent avec les abonnements d’IA que vous avez déjà.
 Vous les gérez dans les Réglages, sous **Intelligence**, dans la liste **Abonnements d’IA**.
+Avec un ordinateur qui exécute du travail pour vous, la liste montre un ordinateur à la fois : choisissez le nom d’un ordinateur en haut de la liste pour voir ses propres comptes.
+Un point après le nom d’un ordinateur signifie qu’un compte y demande votre connexion, ou que cet ordinateur est hors de portée.
 
 ## Ajouter un abonnement {#add-a-subscription}
 
 1. Ouvrez les Réglages et choisissez **Intelligence**.
 2. Au bas de **Abonnements d’IA**, sous **Ajouter un compte**, choisissez votre fournisseur : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter ou Amazon Bedrock.
+   Si Claude Code ou Codex CLI manque, choisissez **Installer** à côté du fournisseur pour lancer une tâche qui exécute son programme d’installation sur l’ordinateur indiqué sans droits d’administration.
 3. Connectez-vous de la façon que demande le fournisseur.
    Certains ouvrent votre navigateur, d’autres affichent un code à saisir sur leur site, et d’autres demandent une clé que vous collez.
 4. Une fois la connexion terminée, le nouveau compte apparaît dans la liste.
@@ -87,12 +43,15 @@ Lorsque vous déplacez votre second vers un autre fournisseur depuis une carte d
 Si aucun compte que le projet peut utiliser n’a de quota, le travail attend la réinitialisation.
 Quand votre second propose sur une carte de déplacer le travail Claude en attente vers un autre compte, la carte compte à part les tâches arrêtées jusqu’à la réinitialisation et les tâches inactives, qui partent avec le même clic.
 
+Quand vous déconnectez un compte Claude, chaque tâche démarrée garde sa conversation si son projet peut utiliser un autre compte Claude sur cet ordinateur avec du quota restant.
+Si la déconnexion interrompt un tour, Infinitary le relance automatiquement sur cet autre compte.
+
 ## Plus d’un abonnement Claude {#more-than-one-claude-subscription}
 
-Sur cet ordinateur, ajoutez un compte Claude pour chaque abonnement Claude que vous avez : chacun se connecte dans un dossier qui lui est propre, comme ci-dessus, pour que votre équipage puisse les utiliser côte à côte.
+Sur l’ordinateur où vit votre second, ajoutez un compte Claude pour chaque abonnement Claude que vous avez : chacun se connecte dans un dossier qui lui est propre, comme ci-dessus, pour que votre équipage puisse les utiliser côte à côte.
 
 Un ordinateur qui exécute le travail pour vous garde ses comptes Claude de la même façon.
-Sous cet ordinateur dans **Réglages → Intelligence**, appuyez sur **Claude** sous **Ajouter un compte**, ouvrez le lien, connectez-vous à Claude dans votre navigateur et collez dans la case le code que Claude affiche : il part une seule fois vers cet ordinateur.
+Dans l’onglet de cet ordinateur dans **Réglages → Intelligence**, appuyez sur **Claude** sous **Ajouter un compte**, ouvrez le lien, connectez-vous à Claude dans votre navigateur et collez dans la case le code que Claude affiche : il part une seule fois vers cet ordinateur.
 Chaque compte garde sa connexion dans un dossier qui lui est propre sur cet ordinateur, si bien que la connexion Claude d’un terminal sur cet ordinateur reste telle quelle.
 Pour y ajouter un autre abonnement Claude, appuyez sur **Ajouter un autre compte Claude** et connectez-vous de la même façon.
 Le travail qui s’exécute sur cet ordinateur utilise ses propres comptes Claude : d’abord le compte réglé sur **Privilégier pour le travail de l’équipage**, puis celui qui a le plus d’allocation à dépenser.
@@ -111,35 +70,33 @@ Les conditions d’Anthropic n’autorisent pas le partage d’une connexion, et
 
 ## Votre forfait Google AI via Antigravity {#your-google-ai-plan-through-antigravity}
 
-Infinitary a désactivé Antigravity pour l’instant ; il reviendra bientôt.
-D’ici là, la puce **Antigravity** sous **Ajouter un compte** et sur le premier écran est grisée avec **bientôt disponible**, et rien ne tourne sur votre forfait Google AI.
-Si vous avez connecté Antigravity, une carte vous demande de connecter un autre abonnement, et son bouton **Ouvrir les Réglages** ouvre **Intelligence** dans les Réglages.
-Votre second et votre équipage passent à vos autres abonnements ; une tâche qui tournait sur Antigravity ne peut pas reprendre là où elle s’était arrêtée, donc votre second lance un nouvel équipier pour elle.
-Votre connexion Antigravity reste enregistrée, si bien qu’à son retour Antigravity fonctionnera comme vous l’avez laissé.
-La suite de cette section décrit Antigravity tel qu’il fonctionne quand il est activé.
+Antigravity ne fait tourner que vos équipiers, jamais votre second.
+Infinitary exécute Antigravity CLI tel que Google le distribue et confie à chaque équipier une tâche entière, l’usage que permettent les conditions de Google et [la réponse de Google dans le suivi des tickets d’Antigravity CLI](https://github.com/google-antigravity/antigravity-cli/issues/2065).
+Sa puce figure parmi les abonnements marqués **équipage seulement**, et votre second tourne sur un autre abonnement.
+Si votre second était sur un modèle Antigravity, Infinitary le passe à son prochain démarrage au choix automatique parmi vos autres abonnements, et une carte nomme le nouveau modèle ; sans autre abonnement connecté, le premier écran vous demande d’en connecter un.
 
-Si Antigravity CLI (`agy`) de Google est installé sur votre ordinateur, **Ajouter un compte** propose aussi **Antigravity**, pour que vos équipiers travaillent avec les modèles Gemini de votre forfait Google AI.
+Si Antigravity CLI (`agy`) de Google est installé sur votre ordinateur, **Ajouter un compte** propose aussi **Antigravity**, pour que vos équipiers travaillent avec les modèles de votre forfait Google AI, modèles Claude compris.
 Infinitary lance Antigravity CLI, que Google installe à part de son app et de son IDE Antigravity.
 Sans lui, la puce **Antigravity** est grisée avec **installez d’abord Antigravity CLI**, et le lien **Installer Antigravity CLI** à côté ouvre [la page d’installation de Google](https://antigravity.google/docs/getting-started/?tab=cli).
 Sur un Mac doté de l’app ou de l’IDE Antigravity sans Antigravity CLI, la puce le dit quand vous vous y arrêtez.
 
 Un ordinateur de travail jumelé peut aussi utiliser sa propre installation d’Antigravity et sa propre connexion Google.
 Mettez les deux ordinateurs à jour, puis choisissez **Antigravity** dans les commandes d’ajout de compte de cet ordinateur.
-Ouvrez le lien Google sur l'ordinateur principal et collez le code dans les réglages pour connecter ce compte dans son propre dossier sur l'ordinateur de travail.
-Pour changer le compte Google de l’ordinateur de travail, choisissez **Se connecter avec un autre compte Google** dans le menu de son compte ; cela connecte le dossier propre à ce compte et laisse inchangé l’Antigravity du terminal de cet ordinateur.
-Votre second peut aussi l’utiliser : choisissez un modèle Gemini sous **Modèle du second**.
-Tant qu’il fonctionne avec Antigravity, votre second ne lit pas lui-même Gmail, Agenda ni d’autres contenus Google, car Antigravity garde sa propre copie de la conversation, que **Supprimer le contenu Google** n’atteint pas ; vos équipiers continuent de les lire.
-Avant la connexion, Infinitary affiche ce que disent les conditions de Google : elles permettent à une autre app d’exécuter Antigravity sans modification, et si Google estime qu’un usage enfreint ses conditions, il peut suspendre votre accès à Antigravity, ce dont vous pouvez faire appel.
-La propre connexion Google d'Antigravity connecte chaque compte dans son propre dossier dans Infinitary, séparé de la connexion Antigravity de votre terminal, de sorte qu'Infinitary ne voit jamais votre mot de passe ni vos jetons.
-Vous pouvez connecter plusieurs comptes Antigravity — chacun doit être votre propre forfait Google AI — et chaque ligne affiche le niveau du forfait et le nom que vous lui donnez, jamais votre adresse Google.
-Un seul compte Antigravity est actif à la fois sur chaque ordinateur, et Infinitary ne bascule jamais tout seul d’un compte à l’autre.
-Dès qu’un ordinateur en a deux ou plus, **Intelligence** dans les Réglages les affiche en un seul groupe marqué **un à la fois**, avec un point allumé à côté du compte utilisé et **inactif** sur les autres.
-Pour changer, appuyez sur le point d’un autre compte ou choisissez **Définir comme actif** dans son menu et confirmez, ou cliquez sur la carte de changement lorsque le compte actif est épuisé.
-Les comptes Antigravity existants continuent d'utiliser la connexion de votre terminal jusqu'à ce que vous vous reconnectiez une fois sur la carte affichée par Infinitary.
-Infinitary demande à Antigravity quels modèles Gemini votre forfait actif propose au démarrage, toutes les quelques heures et quand vous ouvrez **Intelligence** dans les Réglages, sans envoyer de message, donc un modèle que Google ajoute à votre forfait actif apparaît tout seul ; les autres lignes Antigravity ne sont vérifiées que lorsque vous choisissez **Rechercher de nouveaux modèles** dans leur menu.
-Les modèles Orchestrator d’Antigravity sont écartés car ils ne fonctionnent que dans Antigravity.
-Pour utiliser un autre compte Google sur une ligne existante, choisissez **Se connecter avec un autre compte Google** dans le menu du compte ; cela se connecte dans le dossier propre à cette ligne et laisse l'Antigravity de votre terminal inchangé.
-L’allocation du compte actif est lue toutes les cinq minutes pendant que votre équipage ou votre second y travaille ; les autres comptes Antigravity ne sont lus que lorsque vous ouvrez **Intelligence** ou appuyez sur **Actualiser**, et une fois lorsque le compte actif est épuisé afin que la carte de changement puisse en proposer un qui a de la marge.
+Avant la connexion, Infinitary affiche ce que disent les conditions de Google : elles permettent à une autre app d’exécuter Antigravity sans modification, seuls vos équipiers tournent dessus, et si Google estime qu’un usage enfreint ses conditions, il peut suspendre votre accès à Antigravity, ce dont vous pouvez faire appel.
+Quand le travail d’un équipier revient avec le refus d’un fournisseur, comme cette suspension, votre second déplace la tâche vers un autre fournisseur et retient ce compte, si bien qu’aucun nouveau travail de l’équipage n’y démarre et que celui qui y tourne déjà attend ; une carte cite les mots du fournisseur, et **Reprendre le travail de l’équipage là-bas** sur cette carte lève cette retenue. Le compte sur lequel tourne votre second lui-même n’est jamais retenu ainsi.
+Infinitary utilise le compte Google auquel Antigravity CLI est connecté sur chaque ordinateur et n'enregistre aucune connexion à lui, il ne voit donc jamais votre mot de passe ni vos jetons.
+Si Antigravity CLI n'est pas encore connecté, **Se connecter avec Google** lance sa propre connexion : ouvrez le lien Google et collez le code dans les Réglages, sur l'ordinateur principal pour un ordinateur de travail.
+Chaque ordinateur connecte un seul compte Antigravity, qui doit être votre propre forfait Google AI, et sa ligne affiche le niveau de votre forfait et le nom que vous lui donnez, jamais votre adresse Google.
+Pour utiliser un autre compte Google, connectez Antigravity CLI à ce compte sur l'ordinateur ; Infinitary le suit.
+Arrêtez d’abord tout travail Antigravity sur cet ordinateur, car un Antigravity CLI en cours peut réécrire le compte précédent.
+Si vous aviez connecté plus d'un compte Antigravity sur un ordinateur, Infinitary garde le compte actif, retire les autres, supprime les connexions Antigravity qu'il avait enregistrées, et une carte vous le dit.
+Infinitary demande à Antigravity quels modèles votre forfait propose juste après votre connexion, au démarrage, toutes les quelques heures et quand vous ouvrez **Intelligence** dans les Réglages, sans envoyer de message, donc un modèle que Google ajoute à votre forfait apparaît tout seul.
+Les modèles Orchestrator d’Antigravity sont écartés, car les réglages propres à Antigravity choisissent leur planificateur, leur exécutant et leurs niveaux de raisonnement, et Infinitary ne peut ni les choisir ni les afficher.
+Les modèles Claude de votre forfait démarrent dans **Inutilisés** dans **Modèles**, donc votre équipage ne dépense l’allocation Claude de votre forfait qu’une fois que vous en placez vous-même un à un niveau.
+Sur le tableau **Modèles**, le menu de raisonnement de chaque modèle Antigravity liste les niveaux qu’Antigravity propose pour ce modèle, **Très élevé** et **Max.** compris, et un modèle qui n’en propose aucun affiche **Celui du modèle**.
+Son quota est lu toutes les cinq minutes pendant que votre équipage travaille dessus, et quand vous ouvrez **Intelligence** ou appuyez sur **Actualiser**.
+Google donne à chaque groupe de modèles sa propre allocation hebdomadaire, donc la ligne affiche une jauge pour les modèles Gemini et une pour les modèles Claude et GPT.
+Quand un groupe est épuisé, seuls les équipiers sur les modèles de ce groupe se mettent en pause jusqu’à sa réinitialisation, et l’autre groupe continue de travailler.
 
 ## Lire l’allocation de votre forfait {#read-your-plans-allowance}
 
@@ -191,7 +148,7 @@ Quand la commande échoue ou affiche autre chose, la ligne garde sa dernière le
 ## Amazon Bedrock via votre organisation {#amazon-bedrock-through-your-organization}
 
 Quand vous ajoutez Amazon Bedrock, Infinitary demande où ses requêtes doivent aller : **Directement à AWS** ou **L’adresse de mon organisation**.
-Saisissez l’adresse de votre organisation, et Infinitary affiche son hôte et le réseau où elle se trouve : cet ordinateur, le réseau de votre organisation ou l’internet public.
+Saisissez l’adresse de votre organisation, et Infinitary affiche son hôte et le réseau où elle se trouve : l’ordinateur où vit votre second, le réseau de votre organisation ou l’internet public.
 Appuyez sur **Envoyer les requêtes là-bas** pour l’approuver.
 Les requêtes vont alors uniquement à cette adresse, seulement tant que son nom pointe vers ce réseau, et seulement si votre ordinateur fait confiance à son certificat.
 Les requêtes Amazon Bedrock, y compris celles envoyées directement à AWS, ne passent plus par un proxy défini dans l'environnement de votre ordinateur.
@@ -209,9 +166,10 @@ Ses réglages viennent en premier, chacun avec un interrupteur qui montre s’il
 - **En pause** arrête tout travail sur ce compte tant que son interrupteur est activé.
 - **Utiliser pour** fixe les projets qui peuvent utiliser ce compte : **Tous les projets**, par défaut, ou **Projets choisis**, que vous cochez dans une liste qui s’ouvre sous la ligne.
   Un compte limité indique combien, par exemple **2 projets**.
+  Cherchez par le nom ou la clé d’un projet, ou utilisez **Choisir tous ceux affichés**.
 - **Déconnecter** retire le compte d’Infinitary.
 
-Le travail d’un projet n’utilise que les comptes réglés sur **Tous les projets** ou qui le nomment, sur cet ordinateur et sur vos autres ordinateurs.
+Le travail d’un projet n’utilise que les comptes réglés sur **Tous les projets** ou qui le nomment, sur l’ordinateur où vit votre second et sur vos autres ordinateurs.
 Le travail lié à aucun projet, comme la conversation de votre second, n’utilise que les comptes réglés sur **Tous les projets**, et votre second reste sur le compte que vous choisissez pour lui.
 Quand aucun compte ne peut faire tourner un projet, son travail attend, et une ligne de votre fil indique quel projet et où autoriser un compte.
 
@@ -226,12 +184,57 @@ Une vérification n’envoie aucun prompt, elle ne consomme donc rien de votre a
 Les connexions Amazon Bedrock et d’API personnalisée ne sont pas vérifiées ainsi.
 Pour vérifier un compte tout de suite, ouvrez son menu **⋯** et choisissez **Rechercher de nouveaux modèles**.
 Cela n’utilise pas l’allocation, et la ligne indique ensuite **Vérifié à l’instant** ou pourquoi la vérification n’a pas pu se faire.
+La vérification a lieu même pendant que votre second ou votre équipage travaillent sur ce compte ; elle n’attend que pendant la mise à jour de la connexion du compte, puis vérifie de nouveau d’elle-même.
+Pour un compte Codex ou Grok, la ligne donne aussi la date de la liste des modèles qu’Infinitary peut utiliser.
+Pour un compte Codex, elle indique la version de Codex sous laquelle Infinitary a demandé, tout modèle proposé par votre compte qu’Infinitary ne peut pas encore utiliser, et tout modèle qui ne fonctionne jamais avec un compte ChatGPT, comme GPT-5.5.
+Pour un compte Claude, elle indique la version de Claude Code qui a répondu.
+Pour tout compte, elle nomme chaque modèle nouveau sur le tableau des modèles et où il se trouve, ou indique qu’il n’y a aucun nouveau modèle.
+
+## Vitesse de l’équipage {#crew-speed}
+
+Les modèles Codex et Grok peuvent faire travailler votre équipage plus vite, pour un coût plus élevé.
+Dans **Modèles**, choisissez un modèle Codex ou Grok, puis sa **Vitesse de l’équipage** : **Standard**, par défaut, ou une vitesse plus rapide.
+Vous pouvez aussi demander à votre second de changer la vitesse pour une seule tâche.
+Le travail de l’équipage et les résumés de ses conversations suivent ce choix ; votre second et les Décisions restent en **Standard**.
+
+- **Codex** propose **Fast** et **Ultrafast**. Fast consomme 2,5× l’allocation de votre abonnement ou 2× les crédits achetés, et Ultrafast 8× ou 6×.
+- **Grok** propose **Fast**, qui demande à Grok un service prioritaire sur le même modèle. Grok le facture au double de son tarif par jeton, et avec un abonnement Grok il peut consommer environ 6× les crédits hebdomadaires de **Standard** sur Grok 4.5 à 4.7, et 2× sur les autres modèles.
+
+Chaque réponse de Grok indique la vitesse à laquelle elle a été servie, et le panneau du modèle indique la vitesse que Grok a servie en dernier au cours de la dernière journée.
+Quand la vitesse choisie n’est pas disponible, la tâche utilise **Standard** sur le même modèle et le même compte, et en explique la raison dans son Activité.
+
+## Raisonnement Persistent {#persistent-reasoning}
+
+Certains modèles GPT proposent **Persistent** avec une connexion ChatGPT, le niveau de raisonnement d’OpenAI au-dessus de **Max.** pour un travail de longue durée, comme GPT-6.3 Astra.
+Dans **Modèles**, ouvrez le menu de raisonnement de ce modèle dans un niveau et choisissez **Persistent**, après **Max.**, ou demandez à votre second de donner le raisonnement Persistent à une tâche.
+Vous seul le choisissez : votre second ne choisit jamais Persistent de lui-même.
+
+Une tâche en Persistent travaille jusqu’à 24 heures à partir de son premier tour en Persistent, et chaque tour indique à son équipier l’échéance et l’heure actuelle.
+Après l’échéance, la tâche continue en **Max.**.
+Le soin Rapide exécute en **Max.** un choix Persistent fait dans **Modèles**, alors qu’une tâche pour laquelle vous avez nommé Persistent le garde.
+Les résumés de conversation, votre second et les Décisions restent au niveau qu’ils utilisent aujourd’hui.
+Quand OpenAI refuse Persistent, ou que la liste de votre compte cesse de le proposer, la tâche utilise **Max.** sur le même modèle et le même compte, et en explique la raison dans son Activité.
+Une version plus ancienne d’Infinitary, ou un autre ordinateur qui n’a pas encore été mis à jour, exécute ce choix en **Max.**.
+
+## Modèles de décision {#decision-models}
+
+Dans Réglages → **Intelligence** → **Modèles** → **Décisions**, vous choisissez le modèle qui répond aux questions de décision d’Infinitary, comme le type de travail d’une tâche.
+Chaque choix y figure en clair : **Automatique**, votre modèle placé le moins cher ; **Un modèle précis** parmi vos modèles placés ; **Jev** de TypeSafe et **Gemini Decision 1** de Google, chacun avec votre propre clé ; et les modèles de décision d’**OpenRouter** et d’**OpenCode Go**, avec le nombre que chacun propose.
+Un choix que vous ne pouvez pas encore utiliser dit ce qu’il lui faut, comme une clé ou une connexion, et son bouton lance cette étape.
+Quand le choix enregistré ne peut pas encore répondre, la ligne en haut du groupe le dit, avec le modèle qui répond d’ici là.
+Voyez [Ce qui quitte votre ordinateur](/fr/what-leaves-your-computer/#decision-models-you-turn-on) pour ce qu’un modèle que vous activez reçoit.
 
 ## Quand une allocation est épuisée {#when-an-allowance-runs-out}
 
 Votre équipage continue de lui-même.
 Le nouveau travail va à un modèle qui a encore de l’allocation.
 S’il n’en reste plus à ce niveau, le travail de l’équipage passe à un modèle moins puissant ou attend que l’allocation se réinitialise.
+
+Le travail déjà commencé attend que son allocation se réinitialise, sauf si votre second le poursuit.
+Il met en balance le délai avant la réinitialisation et le travail : une tâche qui attendrait des jours peut continuer avec un autre compte ou un autre modèle du même niveau, jamais d’un niveau inférieur, tandis qu’une réinitialisation dans quelques minutes vaut généralement l’attente.
+Une revue évite toujours le fournisseur qui a réalisé le travail.
+La tâche garde sa branche, ses fichiers et son historique, et son activité indique l’allocation épuisée et quand elle se réinitialise.
+Pour en décider vous-même, dites à votre second d’attendre les réinitialisations, ou de vous demander d’abord.
 
 Quand le compte de votre second est lui-même épuisé, il passe d’abord à un autre compte du même fournisseur qui en a encore.
 S’il n’y en a aucun, une carte indique **Votre second a épuisé son allocation**.
@@ -319,7 +322,7 @@ Sans lecteur, l’allocation de la connexion reste inconnue.
 
 OpenRouter, Amazon Bedrock et une API personnalisée sans lecteur d’allocation peuvent avoir à la place un budget de dépenses : un montant en dollars américains par jour, par semaine ou par mois.
 Définissez-le depuis le menu du compte avec **Budget de dépenses**, depuis le bouton **Budget** ou **Modifier** d’une API personnalisée, ou avec **Définir un budget de dépenses** dans la recherche de commandes.
-Un jour commence à minuit, une semaine le lundi et un mois le 1er, à l’heure de cet ordinateur.
+Un jour commence à minuit, une semaine le lundi et un mois le 1er, à l’heure de l’ordinateur où vit votre second.
 Infinitary compte ce que le compte a dépensé sur cette période à partir du prix de chaque modèle, sur n’importe lequel de vos ordinateurs, et votre équipage pèse le compte comme il pèse l’allocation d’un abonnement.
 Tant que les dépenses sont en retard sur un rythme régulier jusqu’à la fin de la période, l’équipage utilise davantage le compte ; dès qu’elles sont en avance, l’équipage utilise d’abord d’autres comptes.
 Quand le budget est dépensé, le compte est mis en pause jusqu’au début du jour, de la semaine ou du mois suivant.
@@ -336,7 +339,7 @@ Sur la ligne **Fichier de connexions** sous **Abonnements d’IA**, appuyez sur 
 Infinitary ne fait que lire le fichier : il ne le modifie jamais, et il n’utilise jamais une clé qui y est écrite.
 
 Chaque connexion que définit le fichier apparaît avec les mentions **Depuis votre fichier** et **Pas encore approuvée**.
-Appuyez sur **Approuver**, saisissez la clé propre à cet ordinateur et toute taille de modèle que le fichier omet, puis appuyez sur **Enregistrer**, qui vérifie chaque modèle.
+Appuyez sur **Approuver**, saisissez la clé qu’utilise l’ordinateur où vit votre second et toute taille de modèle que le fichier omet, puis appuyez sur **Enregistrer**, qui vérifie chaque modèle.
 
 Infinitary suit ensuite le fichier.
 Un nouveau nom ou un nouveau prix s’applique aussitôt, et un changement de limite fait revérifier ce modèle.
@@ -347,8 +350,8 @@ Une connexion qui disparaît du fichier est mise en pause, jamais supprimée.
 ### Sur vos autres ordinateurs {#on-your-other-computers}
 
 Quand un autre ordinateur exécute du travail pour vous, la ligne d’une connexion personnalisée propose **Utiliser**, qui nomme cet ordinateur.
-Vous saisissez la clé propre à cet autre ordinateur, et il garde lui-même la clé ; cet ordinateur-ci n’en garde aucune copie.
-Avec cette clé, il vérifie le premier modèle que cet ordinateur-ci a déjà vérifié, puis reprend les vérifications de cet ordinateur-ci pour les autres modèles que nomme sa propre liste de modèles ; il vérifie lui-même tout autre modèle.
+Vous saisissez la clé propre à cet autre ordinateur, et il garde lui-même la clé ; l’ordinateur où vit votre second n’en garde aucune copie.
+Avec cette clé, il vérifie le premier modèle que l’ordinateur de votre second a déjà vérifié, puis reprend ses vérifications pour les autres modèles que nomme sa propre liste de modèles ; il vérifie lui-même tout autre modèle.
 Les changements apportés ensuite à la connexion la suivent là-bas.
 Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 
@@ -402,6 +405,23 @@ Le service apparaît alors dans la liste après vos forfaits et avant Exa Free, 
 Si le service refuse votre clé, sa ligne le dit : retirez le service, puis ajoutez-le de nouveau avec une clé qui fonctionne.
 Pour retirer un service, choisissez **Retirer** sur sa ligne, puis **Retirer le service** ; Infinitary oublie sa clé.
 
+## Génération d’images {#image-generation}
+
+Sous **Intelligence**, après **Recherche web**, **Génération d’images** liste ce avec quoi votre équipage peut créer des images, chacun avec un interrupteur.
+
+- **Codex** crée des images avec le modèle d’images d’OpenAI grâce à votre forfait Codex et compte sur son allocation ; la consigne de l’équipier et les images qu’il nomme vont à OpenAI. Il s’affiche tant qu’un abonnement Codex à un forfait payant est connecté, sur l’ordinateur où vit votre second ou sur un ordinateur qui exécute votre travail.
+- **Grok** crée des images avec Grok Imagine de xAI grâce à votre abonnement Grok et compte sur son allocation ; la consigne de l’équipier et les images qu’il nomme vont à xAI. Il s’affiche tant qu’un abonnement Grok est connecté, sur l’ordinateur où vit votre second ou sur un ordinateur qui exécute votre travail ; une clé d’API Grok ne crée jamais d’images.
+
+Chacun est activé au départ.
+Un équipier crée une image quand son travail en demande une, comme une icône, un sprite ou une illustration, et l’enregistre comme un nouveau PNG ou JPEG dans sa copie de travail ou le dossier de sa tâche, jamais par-dessus un fichier.
+Il regarde chaque image avant de l’utiliser.
+Votre équipage essaie d’abord Codex, puis Grok. Grok ne crée que des images JPEG sans fond transparent, donc un PNG ou une image transparente vient de Codex seul.
+Un équipier qui travaille sur un autre de vos ordinateurs y crée ses images, avec les abonnements connectés sur cet ordinateur.
+Les forfaits Free de Codex ne créent pas d’images, et une fois l’allocation d’un forfait épuisée, votre équipage n’en crée plus avec lui, sauf si **Continuer avec les crédits** est activé pour ce compte.
+Votre équipage ne crée des images Grok que tant que la jauge Grok affiche des crédits partagés restants.
+Désactivez un interrupteur et votre équipage ne crée plus d’images avec lui.
+Tab atteint chaque interrupteur, et Espace l’active ou le désactive.
+
 ## Longues conversations {#long-conversations}
 
 Quand une conversation s’allonge, votre second et votre équipage la résument et continuent à partir du résumé, pour que chaque message coûte moins et tienne encore dans le modèle.
@@ -411,6 +431,7 @@ Sous **Intelligence**, **Résumer les longues conversations à** fixe le moment 
 - **150 000 jetons**, **200 000 jetons**, **300 000 jetons** ou **500 000 jetons** résume à ce nombre, ou à la limite propre du modèle si elle est plus petite.
 - **La limite de chaque modèle** ne résume que près de la limite propre de chaque modèle, qui peut atteindre un million de jetons.
 
+Près de la limite propre d’un modèle, une conversation résume un peu avant son seuil, tant que le résumé a encore la place d’être écrit.
 Un nombre plus bas coûte moins ; un nombre plus haut garde une plus grande part de la conversation en entier.
 Quand le nombre choisi laisse un modèle dépasser un seuil où ses requêtes coûtent plus cher, la ligne nomme ce modèle et ce seuil.
 Une conversation déjà ouverte suit un changement à son message suivant, sur vos autres ordinateurs aussi ; une conversation avec Claude le suit à son prochain démarrage.

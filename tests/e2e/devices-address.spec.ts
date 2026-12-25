@@ -3,9 +3,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { userInfo } from "node:os";
 import { dirname, join } from "node:path";
 import { ownNetworkNames } from "@core/devices/computerName";
+import { SCAN_TIMEOUT_MS } from "@core/devices/hostKey";
 import { OWN_KEY_COMMENT } from "@core/devices/ownKey";
 import { expect, type Locator, test } from "@playwright/test";
-import { deviceJoinedLine, deviceLabel, PAIRING_LINK_PREFIX } from "@shared/devices";
+import { deviceJoinedLine } from "@shared/deviceJoined";
+import { deviceLabel, PAIRING_LINK_PREFIX } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import { nearbyMacsWords } from "@shared/nearbyMacs";
 import { remoteLoginWords } from "@shared/remoteLogin";
@@ -49,6 +51,8 @@ async function expectOnlyCheckWords(check: Locator, address: string): Promise<vo
 
 test("the captain asks Firstmate to add a Mac at its address: Devices reaches it over SSH and sets it up, and a refusal says what to do", async () => {
   test.skip(!SSH_SERVER_AVAILABLE, "needs the Mac's own SSH server and client");
+  // Two refusals of a name the runner's resolver may be slow to find no address for.
+  test.setTimeout(120_000);
   // The other Mac: a throwaway SSH server on loopback, a user there with a
   // home of its own, and the Firstmate this Mac sends, a stand-in that joins
   // at the wire as another user.
@@ -112,9 +116,12 @@ test("the captain asks Firstmate to add a Mac at its address: Devices reaches it
     });
     const question = page.locator("[data-device-address-question]");
     const field = question.getByLabel(`The other ${COMPUTER.one}'s address`);
+    // The refusal waits on two lookups of the name, the key scan's and then the port probe's
+    // or the system ssh's, each ended by one read's limit, however slow the runner's resolver.
+    const keyRead = { timeout: 2 * SCAN_TIMEOUT_MS };
     await expect(question).toBeVisible();
     await expect(field).toHaveValue(refusedAddress);
-    await expect(question.locator("[data-device-address-refusal]")).toHaveCount(2);
+    await expect(question.locator("[data-device-address-refusal]")).toHaveCount(2, keyRead);
     await expect(question).toContainText(what);
     await expect(question).toContainText(todo);
     const again = question.getByRole("button", { name: "Try again", exact: true });
@@ -140,8 +147,12 @@ test("the captain asks Firstmate to add a Mac at its address: Devices reaches it
     }, what);
     await pressKey(again, "Enter");
     await expect
-      .poll(() =>
-        page.evaluate(() => (window as Window & { __addressRefusals?: number }).__addressRefusals),
+      .poll(
+        () =>
+          page.evaluate(
+            () => (window as Window & { __addressRefusals?: number }).__addressRefusals,
+          ),
+        keyRead,
       )
       .toBe(1);
     await expect(field).toHaveValue(refusedAddress);
@@ -446,10 +457,15 @@ test("+ A computer’s address form lists Macs nearby but this one, and adds one
     await expect(question).not.toContainText("This Mac");
     await expect(nearby.locator("[data-device-nearby-on-list]")).toHaveCount(0);
 
-    // ↓ from the field reaches the list, and Enter fills the field with the
-    // user name selected, to change before Add it.
+    // ↓ from the field reaches the list. The row's address is hidden, so the
+    // first Enter shows it and the row keeps the focus (docs/private-details.md,
+    // "Showing a detail"); the next Enter fills the field with the user name
+    // selected, to change before Add it.
     await pressKey(field, "ArrowDown");
     await expect(nearby).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(nearby).toBeFocused();
+    await expect(field).toHaveValue("");
     await page.keyboard.press("Enter");
     await expect(field).toBeFocused();
     await expect(field).toHaveValue(`${user}@127.0.0.1`);

@@ -1,3 +1,5 @@
+import type { GateRecord } from "@shared/actionGate";
+import { said, saidLine } from "@shared/i18n/said";
 import type { WorkShape } from "@shared/routingPolicy";
 import type { PlanItem } from "@shared/taskPlan";
 import type { TaskEventActor } from "../storage/taskEventStore";
@@ -20,6 +22,8 @@ export type FileFollowupInput = {
   id: string;
   originId: string;
   title: string;
+  /** The crewmate's short title, let through `shortTitleRefusal`. */
+  shortTitle?: string;
   goal: string;
   why: string;
   /** The rendered brief the follow-up runs from when dispatched. */
@@ -94,6 +98,28 @@ export class CrewFilings {
   }
 
   /**
+   * One action gate verdict (docs/action-gate.md, "The record"): a host
+   * note off the feed, its typed facts under `data.actionGate`, which an
+   * audit export reads. It leaves the task's updated time alone, so a busy
+   * crewmate's calls never move the board.
+   */
+  noteActionVerdict(id: string, record: GateRecord, text: string): void {
+    const run = this.writer.write(() => {
+      if (!this.writer.store.get(id)) return;
+      this.writer.addEvent({
+        taskId: id,
+        at: this.writer.now(),
+        actor: "host",
+        kind: "note",
+        text,
+        data: { actionGate: { ...record } },
+        feed: false,
+      });
+    });
+    run();
+  }
+
+  /**
    * A follow-up the crewmate found (design section 7, `file_followup`): a
    * task of its own, discovered-from its origin, open and on request - the
    * Firstmate decides when it runs. It is deliberately NOT a child of the
@@ -132,6 +158,7 @@ export class CrewFilings {
         id: input.id,
         kind: "work",
         title: input.title,
+        ...(input.shortTitle ? { shortTitle: input.shortTitle } : {}),
         goal: input.goal,
         prompt: input.prompt,
         repoId: origin.repoId,
@@ -146,17 +173,25 @@ export class CrewFilings {
       if (testPath) this.writer.patch(record.id, { testPath });
       if (lead) this.tasks.capture.saveOrigin(record.id, lead, marked);
       this.tasks.graph.insertLink(record.id, origin.id, "discovered-from", actor, at);
+      const line = saidLine(
+        said("recordNoteTaskFiledWhileWorking", {
+          title: origin.title,
+          key: keyOrId(origin),
+          why: input.why,
+        }),
+      );
       this.writer.addEvent({
         taskId: record.id,
         at,
         actor,
         kind: "note",
-        text: `filed while working on "${origin.title}" (${keyOrId(origin)}): ${input.why}`,
+        text: line.text,
         data: {
           why: input.why,
           originId: origin.id,
           news: true,
           ...(run ? { [RUN_NOTE_KEY]: run } : {}),
+          said: line.said,
         },
         ref: origin.id,
         feed: false,
@@ -173,9 +208,9 @@ export class CrewFilings {
    * actor is not a crewmate is not a filing the ledger counts.
    */
   crewFilingOrigin(id: string): TaskRecord | undefined {
-    const link = this.writer.links
-      .listFrom(id, "discovered-from")
-      .find((edge) => edge.actor === "crewmate");
+    const link = this.tasks.graph
+      .linksFrom(id)
+      .find((edge) => edge.type === "discovered-from" && edge.actor === "crewmate");
     return link ? this.writer.store.get(link.toId) : undefined;
   }
 

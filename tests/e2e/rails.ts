@@ -19,10 +19,10 @@ import { SHOWN_ENTRY } from "./stack";
  * The rails' built-in panels (docs/ui-plugins.md, "The app's own panels
  * are ordinary folders"; task-system P4). The activity feed and the Tasks
  * panel are panel folders drawn in frames of their own, so a feed line or
- * task row lives inside `iframe[title="Activity"]` / `iframe[title="Tasks"]`
- * and page-level locators do not see it; the task-record card's body is a
- * frame too. Every spec that reads one goes through here, so the vehicle
- * is named in one place.
+ * task row lives inside the frame of `[data-side-panel="activity"]` /
+ * `[data-side-panel="now"]` and page-level locators do not see it; the
+ * task-record card's body is a frame too. Every spec that reads one goes
+ * through here, so the vehicle is named in one place.
  *
  * Both docks start COLLAPSED (`DEFAULT_COLLAPSED_PANELS` in the rail
  * store). A collapsed dock keeps its page running out of sight - so it can
@@ -91,9 +91,10 @@ function revealIfCollapsed(page: Page, dock: DockId): void {
   });
 }
 
-// A board card can also be titled Tasks; a dock read names its owning side panel.
-const dockFrameSelector = (dock: DockId) =>
-  `[data-side-panel="${dock}"] iframe[title="${DOCK_TITLES[dock]}"]`;
+// A board card can also be titled Tasks, so a dock read names its owning side
+// panel. It never names the frame's title, which is worded in the window's
+// language (docs/i18n.md, "The app's own panels").
+const dockFrameSelector = (dock: DockId) => `[data-side-panel="${dock}"] iframe[data-frame-mount]`;
 
 /** A dock's frame as an element: it runs while the dock is collapsed, and shows only while it is expanded. */
 export function dockFrameElement(page: Page, dock: DockId): Locator {
@@ -569,6 +570,19 @@ export async function expectRecordSized(page: Page): Promise<void> {
 }
 
 /**
+ * How far the shown record's body page reaches past its own frame, in px: 0
+ * when the card's body is the record's one scroller, more when the page
+ * scrolls inside it and the window draws a second scroll bar. Measured in the
+ * frame itself: it can report that it drew before Chromium applies the host's
+ * new height to its viewport, so a journey polls it.
+ */
+export function recordFrameScroll(page: Page): Promise<number> {
+  return recordFrame(page)
+    .locator(":root")
+    .evaluate((root) => Math.max(0, root.scrollHeight - innerHeight));
+}
+
+/**
  * The facts the Info tab's window-drawn rows carry above its body frame
  * (INF-2261): what the task is part of, waits on and holds up, and its parts.
  */
@@ -593,8 +607,8 @@ export function recordAttention(page: Page): Locator {
   return recordCard(page).locator("[data-record-attention]");
 }
 
-/** One of the record's own tabs (INF-2261): Info, Cards, Files or Activity. */
-export type RecordView = "info" | "cards" | "files" | "activity";
+/** One of the record's own tabs (INF-2261): Info, Timeline, Cards, Files or Activity. */
+export type RecordView = "info" | "timeline" | "cards" | "files" | "activity";
 
 export function recordTab(page: Page, view: RecordView | "crewmate"): Locator {
   return recordCard(page).locator(`[data-task-tab="${view}"]`);

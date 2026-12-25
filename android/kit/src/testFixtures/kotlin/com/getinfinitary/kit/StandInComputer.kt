@@ -10,15 +10,17 @@ import java.io.File
 
 /**
  * A computer's end of one connection, for the kit's and the app's tests: what the phone sent, and frames to send it.
- * It answers reads as a computer holding the iPhone kit's own Home fixture does.
+ * It answers reads as a computer holding the iPhone kit's own Home fixture does; `served` answers other reads by
+ * channel, such as a board, a feed or a conversation page the iPhone kit's fixtures recorded.
  */
-class StandInComputer : PhoneSocket {
+class StandInComputer(private val served: Map<String, JsonElement> = emptyMap()) : PhoneSocket {
     val inbox = Channel<String>(Channel.UNLIMITED)
     val sent = mutableListOf<JsonObject>()
     var cancelled: Int? = null
+    override var pings = 0
     override var pongs = 0
     override var closeCode: Int? = null
-    private var answered = 0
+    private val answered = mutableSetOf<Int?>()
 
     override fun send(text: String) {
         if (cancelled != null) throw PhoneSocketEnded(cancelled)
@@ -40,20 +42,20 @@ class StandInComputer : PhoneSocket {
         "laterChanges" to laterChanges,
     )
 
-    /** Answers every read the phone has out, as a computer holding `cards` does. */
-    fun answer(cards: JsonElement = home) {
-        val reads = invokes
-        for (read in reads.drop(answered)) {
-            val value: JsonElement = when (read["channel"].text) {
+    /** Answers every read the phone has out, as a computer holding `cards` does, or, with `only`, the reads on that channel. */
+    fun answer(cards: JsonElement = home, only: String? = null) {
+        for (read in invokes) {
+            if (only != null && read["channel"].text != only || !answered.add(read["id"].whole)) continue
+            val value: JsonElement = served[read["channel"].text] ?: when (read["channel"].text) {
                 PhoneContract.cards -> cards
                 PhoneContract.feed -> JsonArray(emptyList())
-                PhoneRequest.`board`.raw -> PhoneJson.obj("tasks" to JsonArray(emptyList()))
+                // An empty board in the shape the computer answers: a board without its seq or projects fails the frame.
+                PhoneRequest.`board`.raw -> PhoneJson.obj("seq" to JsonPrimitive(0), "tasks" to JsonArray(emptyList()), "projects" to JsonArray(emptyList()))
                 PhoneRequest.`firstRun`.raw -> PhoneJson.obj("done" to JsonPrimitive(true))
                 else -> JsonNull
             }
             frame("t" to "result", "id" to read["id"].whole, "ok" to true, "value" to value)
         }
-        answered = reads.size
     }
 
     companion object {
@@ -62,6 +64,10 @@ class StandInComputer : PhoneSocket {
             PhoneJson.parse(File(System.getProperty("infinitary.iosFixtures") ?: error("The build names the iPhone kit's fixtures"), "PhoneIntents.json").readText())
         }
         val home: JsonElement get() = fixture["home"]!!
+
+        /** One of the iPhone kit's recorded fixtures by its file name, such as `PhoneTaskList.generated.json`. */
+        fun recorded(name: String): JsonElement =
+            PhoneJson.parse(File(System.getProperty("infinitary.iosFixtures") ?: error("The build names the iPhone kit's fixtures"), name).readText())
 
         /** A frame's fields as JSON: maps, lists, words, numbers and flags as written in the test. */
         fun json(value: Any?): JsonElement = when (value) {

@@ -1,5 +1,15 @@
 {
   "uiButtonPending": "Trabajando...",
+  "uiCallArmed": "Esperando tu permiso",
+  "uiCallConnecting": "Conectando…",
+  "uiCallControls": "Llamada con tu primer oficial",
+  "uiCallEnd": "Colgar",
+  "uiCallMute": "Silenciar",
+  "uiCallMuted": "Silenciado",
+  "uiCallMutedKey": "Silenciado · {key} derecha abre el micrófono",
+  "uiCallSpoken": "Dicho en una llamada",
+  "uiCallStart": "Llamar a tu primer oficial",
+  "uiCallUnmute": "Dejar de silenciar",
   "uiCardFind": "Buscar en esta tarjeta",
   "uiCardFindClose": "Cerrar la búsqueda",
   "uiCardFindCount": "{current} de {total}",
@@ -9,6 +19,7 @@
   "uiCardFindPrevious": "Coincidencia anterior",
   "uiCardKindAttention": "Atención",
   "uiCardKindDecision": "Decisión",
+  "uiCardKindEnded": "Terminada",
   "uiCardKindNote": "Nota",
   "uiCardKindTask": "Tarea",
   "uiCardListAside": {
@@ -34,6 +45,7 @@
   "uiCardPutEveryCardAside": "Apartar todas las tarjetas",
   "uiCardPutEveryCardAsideRest": "Apartar todas las tarjetas · cada una espera en Tareas y vuelve cuando cambie",
   "uiCardRestore": "Restaurar la tarjeta",
+  "uiCardStackMarkShownRead": "Marcar esta tarjeta como leída",
   "uiCardStackNew": {
     "plural": "count",
     "one": "{count} nueva",
@@ -80,6 +92,7 @@
   "uiPictureViewerPicturesFrom": "Imágenes de {title}",
   "uiPictureViewerPlay": "Reproducir",
   "uiPictureViewerPrevious": "Imagen anterior",
+  "uiPictureViewerRemove": "Quitar del mensaje",
   "uiPictureViewerReplay": "Volver a reproducir",
   "uiPictureViewerSaveFailed": "No se pudo guardar la imagen",
   "uiPictureViewerSaveToDownloads": "Guardar en Descargas",
@@ -100,7 +113,7 @@
   "uiSlotHigh": "Difícil",
   "uiSlotLow": "Simple",
   "uiSlotMedium": "Normal",
-  "uiSlotPremium": "Premium",
+  "uiSlotPremium": "Bajo demanda",
   "uiSubscriptionPinModel": "Fijar modelo",
   "uiSubscriptionUnpinModel": "Desfijar modelo",
   "uiTaskFactsAllDone": "Todo hecho",
@@ -150,6 +163,7 @@
   "uiTaskPriorityNormal": "Normal",
   "uiTaskPriorityUrgent": "Urgente",
   "uiTaskResourceRun": "Ejecución",
+  "uiTaskResourceRunDisk": "esperando espacio en disco · {space} GB libres",
   "uiTaskResourceRunFree": {
     "plural": "processors",
     "one": "primero en la fila · {processors} procesador y {memory} GB libres",
@@ -158,6 +172,12 @@
   },
   "uiTaskResourceRunHigh": "prioridad alta",
   "uiTaskResourceRunLow": "prioridad baja",
+  "uiTaskResourceRunProgramEnded": {
+    "plural": "processes",
+    "one": "Programa terminado en {computer} · queda {processes} proceso",
+    "many": "Programa terminado en {computer} · quedan {processes} procesos",
+    "other": "Programa terminado en {computer} · quedan {processes} procesos"
+  },
   "uiTaskResourceRunUnavailable": "Estado de ejecución no disponible en {computer}",
   "uiTaskResourceRunUrgent": "urgente",
   "uiTaskResourceRunWaited": {

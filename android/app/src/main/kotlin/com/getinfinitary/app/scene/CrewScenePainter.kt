@@ -20,6 +20,8 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
         val palette: CharacterPainter.Palette,
         /** The crewmate keyboard browsing selects, by its touch identity. */
         val selection: String? = null,
+        /** The crewmate whose summary is open, by task id and the group it was opened in, which the brackets mark. */
+        val bracketed: Pair<String, String>? = null,
         /** The project in light (`PhoneFocusLight`); null lights all. */
         val lit: String? = null,
         /** Whether `lit` names a computer rather than a project. */
@@ -66,12 +68,12 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
         crew.supernova?.let { CharacterSupernova.drawBlast(it, home, ring, palette, pen) }
         val meteors = crew.meteors
         meteors?.let { CharacterMeteors.drawSky(it, home, ring, palette, false, pen) }
-        PhoneCrewPainter.draw(frame, clock, still, pen, palette)
+        PhoneCrewPainter.draw(frame, clock, still, pen, palette, input.bracketed)
         val firstmate = pen.copy()
         firstmate.translateBy(roster.homeX - FIRSTMATE / 2, roster.height / 2 - FIRSTMATE / 2)
         CharacterPainter.draw(pose, firstmate, PenSize(FIRSTMATE, FIRSTMATE), cache, palette, "scene")
         meteors?.let { CharacterMeteors.drawSky(it, home, ring, palette, true, pen) }
-        PhoneCrewPainter.drawMarks(frame, input.selection, null, pen, palette)
+        PhoneCrewPainter.drawMarks(frame, input.selection, input.bracketed, pen, palette)
         return lightMoving
     }
 
@@ -81,10 +83,10 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
         val moving = PhoneFocusLight.step(members, project, lights, elapsed, duration)
         if (lights.values.all { it == 1.0 }) return frame to moving
         val glyphs = frame.glyphs.map { glyph -> glyph.copy().also { it.alpha *= lights[it.task.id] ?: 1.0 } }
-        return PhoneSceneMotion.Frame(glyphs, frame.marks, frame.packets, frame.links, frame.starJoins, frame.dust) to moving
+        return PhoneSceneMotion.Frame(glyphs, frame.marks, frame.packets, frame.links, frame.starJoins, frame.dust, frame.webs) to moving
     }
 
-    private companion object {
+    companion object {
         /** The first mate's drawing, in points, as the iPhone's scene draws it. */
         const val FIRSTMATE = 280.0
     }

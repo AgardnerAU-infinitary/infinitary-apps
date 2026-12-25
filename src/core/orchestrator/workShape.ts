@@ -11,6 +11,8 @@ import {
   type WorkShape,
   type WorkShapeAsk,
 } from "@shared/routingPolicy";
+import { seatWords } from "../axi/appToolWords";
+import { recordsCopy } from "../computers/copyClose";
 import { withoutFirstmateHint } from "../overflow";
 import { CLASSIFY_TIMEOUT_MS } from "../routing/decisionKindClassifier";
 import { KIND_SOURCE, type KindInput, resolveKind } from "../routing/kindClassifier";
@@ -39,6 +41,7 @@ import {
   readerSavedLine,
   servedTaskTitle,
 } from "./readerData";
+import { servedReplyLine } from "./readerReplies";
 
 /** The task's prepared routing wins; local-only delivery never contributes to a host. */
 export function contributionForTask(
@@ -135,7 +138,7 @@ export function resolveEscalation(
   const floor = escalationFloor(previous.difficulty ?? "medium", attempt);
   if ("refused" in floor) {
     throw new Error(
-      `Cannot escalate ${handle}: ${floor.refused}. Ask the captain which model to try instead and pass it as override_model_id. ${softHoldWords("escalation", "firstmate")}`,
+      `Cannot escalate ${handle}: ${floor.refused}. Ask the captain which model to try instead and pass it as override_model_id. ${seatWords(softHoldWords("escalation", "firstmate"))}`,
     );
   }
   // R1a outranks R1b: the captain's premium click still spends a bounded
@@ -150,9 +153,10 @@ export function resolveEscalation(
       tier: servedFloor,
       ...(previous.model ? { previousModel: previous.model } : {}),
       ...(previous.outcome ? { previousOutcome: previous.outcome } : {}),
-      // The attempt's worktree and branch go when it is superseded; what
-      // it did is saved on its kept ref first (`supersedeAttempt`).
-      ...(previous.worktreeDir && previous.workspaceState === "present"
+      // The attempt's worktree and branch go when it is superseded, here or
+      // on the computer that ran it; what it did is saved on its kept ref
+      // here first (`supersedeAttempt`).
+      ...(recordsCopy(previous) && previous.workspaceState === "present"
         ? { previousWork: keptRefFor(previous.id) }
         : {}),
       // A failure leaves its pull request open (`TaskClosing.closeRecord`):
@@ -213,6 +217,9 @@ export function workShape(
     // work, not of the attempt that failed, so it rides the lineage the
     // way the posture does.
     const autonomyAsk = ask?.autonomy_ask ?? inherited?.autonomy_ask;
+    // The direction behind it goes with it, so a retry still holds as it did.
+    const autonomyDirection =
+      ask?.autonomy_ask !== undefined ? ask.autonomy_direction : inherited?.autonomy_direction;
     // So is the captain's word on where it runs (docs/helper.md, "A
     // task's own Runs on").
     const runsOnAsk = ask?.runs_on_ask ?? inherited?.runs_on_ask;
@@ -237,10 +244,16 @@ export function workShape(
       ...(ask?.override_model_id ? { override_model_id: ask.override_model_id } : {}),
       ...(ask?.override_speed ? { override_speed: ask.override_speed } : {}),
       ...(ask?.override_reasoning ? { override_reasoning: ask.override_reasoning } : {}),
+      ...(ask?.override_persistent && ask.override_reasoning === "max"
+        ? { override_persistent: true as const }
+        : {}),
       ...(basisRef ? { basis: basisRef, basis_verified: tasks.graph.basisHolds(basisRef) } : {}),
       ...(ask?.rigor_ask ? { rigor_ask: ask.rigor_ask } : {}),
       ...(deliveryAsk ? { delivery_ask: deliveryAsk } : {}),
       ...(autonomyAsk !== undefined ? { autonomy_ask: autonomyAsk } : {}),
+      ...(autonomyAsk === true && autonomyDirection
+        ? { autonomy_direction: autonomyDirection }
+        : {}),
       ...(runsOnAsk ? { runs_on_ask: runsOnAsk } : {}),
       ...((ask?.placement_requirements ?? inherited?.placement_requirements)
         ? {
@@ -265,10 +278,16 @@ export function workShape(
     ...(ask?.override_model_id ? { override_model_id: ask.override_model_id } : {}),
     ...(ask?.override_speed ? { override_speed: ask.override_speed } : {}),
     ...(ask?.override_reasoning ? { override_reasoning: ask.override_reasoning } : {}),
+    ...(ask?.override_persistent && ask.override_reasoning === "max"
+      ? { override_persistent: true as const }
+      : {}),
     ...(basis ? { basis, basis_verified: tasks.graph.basisHolds(basis) } : {}),
     ...(ask?.rigor_ask ? { rigor_ask: ask.rigor_ask } : {}),
     ...(ask?.delivery_ask ? { delivery_ask: ask.delivery_ask } : {}),
     ...(ask?.autonomy_ask !== undefined ? { autonomy_ask: ask.autonomy_ask } : {}),
+    ...(ask?.autonomy_ask === true && ask.autonomy_direction
+      ? { autonomy_direction: ask.autonomy_direction }
+      : {}),
     ...(ask?.runs_on_ask?.trim() ? { runs_on_ask: ask.runs_on_ask.trim() } : {}),
     ...(ask?.placement_requirements ? { placement_requirements: ask.placement_requirements } : {}),
     ...(ask?.internal_step ? { internal_step: true } : {}),
@@ -427,6 +446,16 @@ export function deliverableOf(record: TaskRecord | undefined): Deliverable {
 }
 
 /**
+ * Whether settling the task can merge or land it: only a change that is not
+ * a review. An answer and an operation ship nothing, and a review's copy is
+ * read, never delivered. A merge's last look and the discard refusal's
+ * "instead" way both read this, so the way is never one the merge refuses.
+ */
+export function hasMerge(record: Pick<TaskRecord, "shape">, deliverable: Deliverable): boolean {
+  return deliverable === "change" && record.shape?.kind !== "review";
+}
+
+/**
  * A shape with its basis verdict derived now, for the routing table. The
  * record never stores the verdict (`TaskService.graph.basisHolds`): a step
  * planned behind the task it builds on names a basis that has not
@@ -488,22 +517,29 @@ export function sourceFacts(
       ? basis.branch
       : undefined;
   const keptRef = change && !branch ? keptRefOf(options.tasks, basis.id) : undefined;
-  // Each reply reaches the builder with the settings it was sent with, as
-  // its author read it then; the thread shows them apart (FI3-617).
+  // Each reply reaches the builder with the notes and settings it was sent
+  // with, as its author read it then; the thread shows them apart (FI3-617).
+  // The reader's own lines are marked whole, a reply under its card has the
+  // card's words in it marked (`servedReplyLine`).
   const thread = card
     ? cards
         .messages(card.id)
         .filter((message) => message.text.trim() || message.notes?.length)
-        .map((message) => {
-          const text = replyWithSettings(
-            withoutFirstmateHint(cardMessageText(message)),
-            message.answers && authorWords(message.answers),
-          );
-          return {
-            who: message.who,
-            text: crewmateWriterOf(card, message) === basis.id ? mark(text) : text,
-          };
-        })
+        .map((message) => ({
+          who: message.who,
+          text:
+            crewmateWriterOf(card, message) === basis.id
+              ? mark(
+                  replyWithSettings(
+                    withoutFirstmateHint(cardMessageText(message)),
+                    message.answers && authorWords(message.answers),
+                  ),
+                )
+              : servedReplyLine(options.tasks, card, {
+                  ...message,
+                  text: withoutFirstmateHint(message.text),
+                }),
+        }))
     : [];
   // The choice, the answers and the body all come off that one card, so a
   // later card on the task never lends the builder its choice instead.
@@ -609,6 +645,15 @@ export function branchFromSource(
   return {
     refused: `branch_from ${key} has no branch or saved work to start from: name a task that has started work in this project.`,
   };
+}
+
+/** Start again carries only the replaced change's own work in this repository, never a basis or a retry. */
+export function restartWork(tasks: TaskService, record: TaskRecord) {
+  const task = tasks.graph.startedAgainFrom(record);
+  if (!task || task.repoId !== record.repoId || deliverableOf(task) !== "change") return undefined;
+  const ref = keptRefOf(tasks, task.id);
+  if (ref || sourceComingHome(tasks, task.id, record.repoId, record.id)) return { task, ref };
+  return undefined;
 }
 
 /**
@@ -777,8 +822,8 @@ export function handOffShape(
   if ("refused" in merging) return merging;
   // The first mate's branch name is taken as written or refused in words,
   // never rewritten to fit (docs/architecture.md, "A task's branch").
-  const branch = ask?.branch?.trim();
-  const branchRefused = branch ? branchNameRefusal(branch) : undefined;
+  const branch = ask?.branch;
+  const branchRefused = branch === undefined ? undefined : branchNameRefusal(branch);
   if (branchRefused) return { refused: branchRefused };
   const ref = ask?.branch_from?.trim();
   const source = ref ? branchFromSource(tasks, ref, repoId, selfId) : undefined;

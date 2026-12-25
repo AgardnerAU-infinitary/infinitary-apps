@@ -22,21 +22,22 @@ extension PhoneJourney {
         let draft = try XCTUnwrap(rules["draft"]?["id"] as? String), once = try XCTUnwrap(rules["once"]?["id"] as? String)
         let books = try XCTUnwrap(start["runbooks"] as? [String: Bool])
 
-        // The list: the computer's sections in the computer's order, each row saying its state in the computer's words.
+        // The list: the computer's sections in the computer's order under First mate, after the computer's own row
+        // (INF-14041), each row saying its state in the computer's words.
         tapOnPhone(app.buttons["phone-settings"], repeatDiscarded: false)
-        let rows = ["general", "appearance", "projects", "intelligence", "runbooks", "usage", "automation", "integrations", "devices"]
+        let rows = ["computer", "projects", "intelligence", "runbooks", "usage", "automation", "integrations"]
             .map { app.buttons["phone-settings-\($0)"] }
         for row in rows { XCTAssertTrue(row.waitForPresence(timeout: 20), "\(row)\n\(app.debugDescription)") }
         for (above, below) in zip(rows, rows.dropFirst()) { XCTAssertLessThan(above.frame.maxY, below.frame.minY + 1, "\(above) sits above \(below)") }
         let on = books.values.filter { $0 }.count
-        settingsShows(rows[2], "2 projects")
-        settingsShows(rows[3], "4 accounts · 1 needs a sign-in")
-        settingsShows(rows[4], "\(on) on · \(books.count - on) off")
-        settingsShows(rows[5], "19.00M tokens · Last 30 days")
-        settingsShows(rows[6], "1 active · 1 paused")
-        try await appearances("settings-pages", showing: rows[3])
+        settingsShows(rows[1], "2 projects")
+        settingsShows(rows[2], "4 accounts · 1 needs a sign-in")
+        settingsShows(rows[3], "\(on) on · \(books.count - on) off")
+        settingsShows(rows[4], "19.00M tokens · Last 30 days")
+        settingsShows(rows[5], "1 active · 1 paused")
+        try await appearances("settings-pages", showing: rows[2])
 
-        try await settingsIntelligence(from: rows[3])
+        try await settingsIntelligence(from: rows[2])
         // Command-Comma on a page moves the open sheet to its list in place (docs/ios.md). A sheet presented afresh
         // would start its ring on Your computer, so the step below reaching Automation proves the sheet was kept.
         waitForSteadyTarget(app.buttons["phone-settings-back"])
@@ -45,23 +46,23 @@ extension PhoneJourney {
         XCTAssertTrue(rows[0].waitForPresence(timeout: 10), app.debugDescription)
 
         // The ring rests where the last page opened, on Intelligence: three rows down is Automation.
-        waitForSteadyTarget(rows[6])
+        waitForSteadyTarget(rows[5])
         for _ in 0..<3 { app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: []) }
         app.typeKey("\n", modifierFlags: [])
         try await settingsAutomation(morning: morning, weekly: weekly, draft: draft, once: once)
         try await settingsBackToList()
 
-        tapOnPhone(rows[5], repeatDiscarded: false)
+        tapOnPhone(rows[4], repeatDiscarded: false)
         try await settingsUsage()
         try await settingsBackToList()
 
-        waitForSteadyTarget(rows[2])
-        tapOnPhone(rows[2], repeatDiscarded: false)
+        waitForSteadyTarget(rows[1])
+        tapOnPhone(rows[1], repeatDiscarded: false)
         try await settingsProjects()
         try await settingsBackToList()
 
-        waitForSteadyTarget(rows[4])
-        tapOnPhone(rows[4], repeatDiscarded: false)
+        waitForSteadyTarget(rows[3])
+        tapOnPhone(rows[3], repeatDiscarded: false)
         try await settingsRunbooks()
         tapOnPhone(app.buttons["close-phone-settings"])
         XCTAssertTrue(app.buttons["close-phone-settings"].waitForAbsence(timeout: 10))
@@ -101,6 +102,38 @@ extension PhoneJourney {
         for _ in 0..<3 where month.frame.maxY > app.frame.maxY - 40 { app.swipeUp(velocity: .slow) }
         waitForSteadyTarget(month)
         picture("settings-intelligence")
+        try await settingsIntelligenceComputers(first: accounts[0])
+    }
+
+    /// INF-16373's approved plan, from the captain's "can we create tabs to organize different machines here?": with a
+    /// second computer that runs work, Intelligence picks one computer at a time, the first mate's first, and a
+    /// computer waiting for a sign-in or out of reach reads why to VoiceOver, as its tab does on the computer.
+    private func settingsIntelligenceComputers(first: XCUIElement) async throws {
+        let home = app.buttons["intelligence-computer-home"], other = app.buttons["intelligence-computer-dev_phone_builder"]
+        for _ in 0..<4 where !(home.exists && home.isHittable) { app.swipeDown(velocity: .slow) }
+        XCTAssertTrue(other.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertLessThan(home.frame.minX, other.frame.minX, "The first mate's computer comes first")
+        XCTAssertTrue(home.isSelected, "Intelligence opens on the first mate's computer")
+        XCTAssertEqual(home.label, "Test Mac mini: 4 accounts · 1 needs a sign-in")
+        // Never reached since its computer started, Builder Mac reads connecting or out of reach.
+        XCTAssertTrue(other.label.hasPrefix("Builder Mac: "), other.label)
+        let group = settingsPart("intelligence-group-dev_phone_builder")
+        XCTAssertFalse(group.exists, "Another computer's accounts wait behind its pick")
+
+        tapOnPhone(other, repeatDiscarded: false)
+        XCTAssertTrue(group.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(first.waitForAbsence(timeout: 10), "One computer's accounts show at a time")
+        let away = settingsPart("intelligence-away-dev_phone_builder")
+        XCTAssertTrue(away.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(other.label, "Builder Mac: \(away.label)", "VoiceOver reads the pick by the group's own away note")
+        waitForSteadyTarget(group)
+        picture("settings-intelligence-computers")
+
+        // From a keyboard the pick is the page's first stop, and the left arrow steps it back to the first mate's computer.
+        app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
+        app.typeKey(XCUIKeyboardKey.leftArrow.rawValue, modifierFlags: [])
+        XCTAssertTrue(first.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(group.waitForAbsence(timeout: 10), app.debugDescription)
     }
 
     private func settingsAutomation(morning: String, weekly: String, draft: String, once: String) async throws {
@@ -319,7 +352,26 @@ extension PhoneJourney {
         app.typeKey("\n", modifierFlags: [])
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in first.value as? String == "1" }, object: nil, timeout: 20), .completed, app.debugDescription)
         try await settingsKeeps("runbooks.sequences", "true")
+        try await settingsProjectRunbooks()
         try await settingsBackToList()
+    }
+
+    /// INF-14675's approved plan, part 1, done-when 7: From your projects lists the runbooks the website's own files
+    /// bring, one only offered, off, and one whose change waits for Apply.
+    private func settingsProjectRunbooks() async throws {
+        let release = "release@phone-website", review = "review@phone-website"
+        let apply = app.buttons["runbook-apply-\(release)"], offered = app.switches["runbook-\(review)"]
+        for _ in 0..<12 where !offered.exists || offered.frame.maxY > app.frame.maxY - 40 { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(offered.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(offered.value as? String, "0")
+        XCTAssertEqual(app.switches["runbook-\(release)"].value as? String, "1")
+        settingsShows(settingsPart("runbook-from-\(release)"), "From Website at")
+        waitForSteadyTarget(apply)
+        picture("settings-runbooks-projects")
+        try await settingsKeeps("runbookChanges.release", "waiting")
+        tapOnPhone(apply, repeatDiscarded: false)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in !apply.exists }, object: nil, timeout: 20), .completed, app.debugDescription)
+        try await settingsKeeps("runbookChanges.release", "none")
     }
 
     private func settingsBackToList() async throws {
@@ -327,7 +379,7 @@ extension PhoneJourney {
         XCTAssertTrue(back.waitForPresence(timeout: 10), app.debugDescription)
         waitForSteadyTarget(back)
         try await pressPhoneKey("[", modifiers: .command, in: app)
-        XCTAssertTrue(app.buttons["phone-settings-general"].waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(phoneSettingsSides.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertTrue(back.waitForAbsence(timeout: 10), "Back leaves the page once its transition finishes")
     }
 

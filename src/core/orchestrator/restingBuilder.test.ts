@@ -29,7 +29,7 @@ import type { InboxRow } from "../storage/inboxStore";
 import type { MergeAuthorization, MergeWait, TaskRecord } from "../storage/taskRecords";
 import type { CrewCore } from "./crewCore";
 import { CrewFacts } from "./crewFacts";
-import { restingNotedLine } from "./restingBuilder";
+import { longChecksWake, restingNotedLine } from "./restingBuilder";
 import { renderWake, WAKE_KINDS, type WakeFacts } from "./wakes";
 
 const NEWER = "b".repeat(40);
@@ -40,7 +40,6 @@ const EVERY_WAIT: Record<MergeWait, true> = {
   repair: true,
   evidence: true,
   checks: true,
-  cap: true,
   protected: true,
   review: true,
   computing: true,
@@ -49,6 +48,7 @@ const EVERY_WAIT: Record<MergeWait, true> = {
   transient: true,
   outcome: true,
   refused: true,
+  "open-work": true,
   guidance: true,
   queue: true,
   "host-queue": true,
@@ -156,6 +156,12 @@ function variants(): Variant[] {
     if (kind === "dependency-closed") {
       const dependency = { key: "INF-2763", title: "Repair main", pullRequest: 1062 };
       rows.push({ label: kind, facts: of({ kind, dependency, closed: "done", wait: "blocks" }) });
+      continue;
+    }
+    if (kind === "named-task-changed") {
+      const card = { id: "pr-2043-design-guidance", title: "Send the guidance?", revisedAt: 1 };
+      const task = { key: "INF-14553", title: "Build the design guidance" };
+      rows.push({ label: kind, facts: of({ kind, card, task, change: "started", at: 2 }) });
       continue;
     }
     rows.push({ label: kind, facts: of({ kind }) });
@@ -354,5 +360,50 @@ describe("a resting builder's timeline line for a kept row", () => {
         if (name) expect(worded, `${row.label} in ${language}`).toContain(name);
       }
     }
+  });
+});
+
+// INF-12070: a resting change whose only pending check was the batch line's own mark read to the
+// first mate as checks still running, so it waited on checks that had finished while no batch took
+// the change. The mark is the app's own, never a running check.
+describe("the first mate's wake when a resting change's checks run past the watch", () => {
+  const record = { id: "task-1", title: "Fix the footer" };
+  const timedOut = (checks: { name: string; state: ForgeCheckState }[]): WakeFacts => ({
+    kind: "checks-settled",
+    outcome: "timed-out",
+    change: `PR #${PR}`,
+    head: HEAD,
+    checks,
+    waitedMs: 2 * 60 * 60_000,
+  });
+  const outcomeOf = (facts: WakeFacts) => {
+    const wake = longChecksWake(record, facts);
+    return wake?.facts?.kind === "settled" ? wake.facts.outcome : undefined;
+  };
+
+  it("says the change waits for a batch when only the batch line's mark is pending", () => {
+    const outcome = outcomeOf(
+      timedOut([
+        { name: "linux-checks", state: "success" },
+        { name: "mac-checks", state: "success" },
+        { name: "infinitary/queue", state: "pending" },
+      ]),
+    );
+    expect(outcome).toContain("whose own checks have finished");
+    expect(outcome).toContain("the change waits for a batch to take it");
+    expect(outcome).not.toContain("still run");
+  });
+
+  it("names only the change's own checks still running, and that a batch follows", () => {
+    const outcome = outcomeOf(
+      timedOut([
+        { name: "linux-checks", state: "pending" },
+        { name: "mac-checks", state: "success" },
+        { name: "infinitary/queue", state: "pending" },
+      ]),
+    );
+    expect(outcome).toContain(
+      `the checks of ${HEAD}, which still run (linux-checks) past the host's watch of them, and then waits for a batch to take it`,
+    );
   });
 });

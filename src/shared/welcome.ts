@@ -37,7 +37,7 @@ function starters() {
   return [
     { label: m.welcomeStarterClone(), words: m.welcomeStarterCloneWords() },
     { label: m.welcomeStarterNew(), words: m.welcomeStarterNewWords() },
-    { label: m.welcomeStarterFolder(), words: m.welcomeStarterFolderWords() },
+    { starter: "folder", label: m.welcomeStarterFolder(), words: m.welcomeStarterFolderWords() },
   ] as const;
 }
 
@@ -74,28 +74,14 @@ export const WELCOME_LABELS = english(labels);
  */
 export const WELCOME_FOLDER_STARTER = WELCOME_STARTERS[2];
 
-/**
- * Whether a starter's words from a card's body are the welcome's folder
- * starter: the app wrote both the body and the words, so the words are the
- * starter's own, in the window's language or the record's English.
- */
-export function isWelcomeFolderStarter(body: string | undefined, words: string): boolean {
-  return (
-    !!body?.includes(WELCOME_BODY_MARK) &&
-    (words === m.welcomeStarterFolderWords() || words === WELCOME_FOLDER_STARTER.words)
-  );
-}
+export type WelcomeStarter = "folder" | "firstmate";
 
-/**
- * Whether a starter's words from a card's body are the welcome's
- * kunchenguid/firstmate migration starter, in the window's language or
- * the record's English.
- */
-export function isWelcomeFirstmateStarter(body: string | undefined, words: string): boolean {
-  return (
-    !!body?.includes(WELCOME_BODY_MARK) &&
-    (words === m.welcomeStarterFirstmateWords() || words === WELCOME_FIRSTMATE_STARTER.words)
-  );
+/** Only the app's own welcome may route a draft press to the local picker. */
+export function welcomeStarter(
+  body: string | undefined,
+  starter: WelcomeStarter | undefined,
+): WelcomeStarter | undefined {
+  return body?.includes(WELCOME_BODY_MARK) ? starter : undefined;
 }
 
 export const WELCOME_CHAPTERS = 5;
@@ -235,12 +221,14 @@ ${words(402, 88, 112, 98, said.tasks)}</g>
 /**
  * The controls under the picture, which only the script shows: the dots
  * and a count, then Back and Next. Without the script nothing here is drawn,
- * so nothing on the card looks pressable that is not.
+ * so nothing on the card looks pressable that is not. The count is isolated
+ * left to right: a right-to-left frame would otherwise lay out "1 / 5" as
+ * "5 / 1" (docs/i18n.md, "Right to left").
  */
 const steps =
   () => `<div data-welcome-steps hidden><div style="display:flex;align-items:center;gap:var(--space-3);margin-top:var(--space-2);max-width:520px">
 <span data-dots style="display:inline-flex;gap:6px" aria-hidden="true">${'<span style="width:7px;height:7px;border-radius:50%;border:1px solid var(--line-2)"></span>'.repeat(WELCOME_CHAPTERS)}</span>
-<span data-count style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--fg-3)">1 / ${WELCOME_CHAPTERS}</span>
+<span data-count dir="ltr" style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--fg-3)">1 / ${WELCOME_CHAPTERS}</span>
 <span style="margin-inline-start:auto;display:inline-flex;gap:var(--space-2)"><button type="button" data-step="back">${m.welcomeBack()}</button><button type="button" data-step="next">${m.welcomeNext()}</button></span>
 </div></div>`;
 
@@ -348,10 +336,10 @@ const startersHtml = () => {
 <div style="display:flex;flex-wrap:wrap;gap:var(--space-2)">${starters()
     .map(
       (starter) =>
-        `<button type="button" data-inf-draft="${starter.words}">${starter.label}</button>`,
+        `<button type="button" data-inf-draft="${starter.words}"${"starter" in starter ? ` data-welcome-starter="${starter.starter}"` : ""}>${starter.label}</button>`,
     )
     .join("")}</div>
-<div data-welcome-firstmate style="display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3);padding-top:var(--space-2);border-top:1px solid var(--line-1);color:var(--fg-3);font-size:var(--text-sm)"><span>${firstmate.lead}</span><button type="button" data-inf-draft="${firstmate.words}" style="color:var(--fg-2);border-color:var(--line-1)">${firstmate.label}</button></div>`;
+<div data-welcome-firstmate style="display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3);padding-top:var(--space-2);border-top:1px solid var(--line-1);color:var(--fg-3);font-size:var(--text-sm)"><span>${firstmate.lead}</span><button type="button" data-inf-draft="${firstmate.words}" data-welcome-starter="firstmate" style="color:var(--fg-2);border-color:var(--line-1)">${firstmate.label}</button></div>`;
 };
 
 /** The mark a saved welcome body carries, so a window draws it again in its own language. */

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { CLASSIFIER_MAX_OUTPUT_TOKENS } from "../../src/core/orchestrator/seat";
 import { KIND_CLASSIFIER_OPENING } from "../../src/core/pi/piResources";
-import { MODELS_WORDS } from "../../src/renderer/src/settings/modelsWords";
+import { OPENROUTER_PROVIDER_ID } from "../../src/shared/budgetProviders";
 import {
   DECISION_MODEL_CATALOG,
   type DecisionOffering,
@@ -16,7 +16,10 @@ import {
   providerDecisionConsent,
   providerDecisionLine,
 } from "../../src/shared/decisions";
-import { DECISION_APPROVAL_VERSION } from "../../src/shared/decisionUses";
+import {
+  DECISION_APPROVAL_VERSION,
+  DECISION_FIRST_APPROVAL_VERSION,
+} from "../../src/shared/decisionUses";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { OPENCODE_GO_PROVIDER_ID } from "../../src/shared/providers";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -31,10 +34,14 @@ import {
   startMockProvider,
 } from "./mockProvider";
 import { modelsSection } from "./modelsBoard";
+import { regionShot } from "./pictures";
 import { promptInput } from "./prompt";
 import { seedQuotaFixture } from "./quotaFixtures";
 import { feedLine, startedLine, taskKey } from "./rails";
 import { readSavedData } from "./savedData";
+import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
+import { settingsSection } from "./settings";
+import { focusOn, pressKey, runFromSearch } from "./windowKeys";
 
 /**
  * Decision models (S7b, captain-approved design
@@ -200,6 +207,20 @@ function shapeOf(task: TaskRow): Record<string, unknown> {
   return JSON.parse(task.shape_json ?? "{}") as Record<string, unknown>;
 }
 
+/** Spawns one crewmate and waits for the classify-then-dispatch to land. */
+async function spawnIn(launched: LaunchedApp, title: string): Promise<TaskRow> {
+  const { page, userDataDir } = launched;
+  const before = readTasks(userDataDir).length;
+  const input = promptInput(page);
+  await input.click();
+  await input.fill(`${SPAWN_PROMPT_MARKER} ${title}`);
+  await input.press("Enter");
+  await expect(startedLine(page, await taskKey(page, title))).toBeVisible({ timeout: 30_000 });
+  await expect.poll(() => readTasks(userDataDir).length, { timeout: 20_000 }).toBe(before + 1);
+  const tasks = readTasks(userDataDir);
+  return tasks[tasks.length - 1] as TaskRow;
+}
+
 let stub: StubJev;
 
 test.beforeAll(async () => {
@@ -210,45 +231,71 @@ test.afterAll(async () => {
   await new Promise<void>((resolve) => stub.server.close(() => resolve()));
 });
 
-test.describe("the surface", () => {
-  let launched: LaunchedApp;
-
-  /** One signed-in account, so the Models board has models to show. */
-  function seedCodexAccount(userDataDir: string): void {
-    seedAccountStore(userDataDir, "openai-codex", "acct_codex_decisions", {
-      recursive: true,
-      mode: 0o700,
-    });
-    seedAccountAuth(
-      userDataDir,
-      "openai-codex",
-      "acct_codex_decisions",
-      {
-        "openai-codex": {
-          type: "oauth",
-          access: "fake-access",
-          refresh: "fake-refresh",
-          expires: Date.now() + 30 * 24 * 3600 * 1000,
-        },
+/** One signed-in account, so the Models board has models to show. */
+function seedCodexAccount(userDataDir: string): void {
+  seedAccountStore(userDataDir, "openai-codex", "acct_codex_decisions", {
+    recursive: true,
+    mode: 0o700,
+  });
+  seedAccountAuth(
+    userDataDir,
+    "openai-codex",
+    "acct_codex_decisions",
+    {
+      "openai-codex": {
+        type: "oauth",
+        access: "fake-access",
+        refresh: "fake-refresh",
+        expires: Date.now() + 30 * 24 * 3600 * 1000,
       },
-      { mode: 0o600 },
-    );
-    seedAccountRegistry(
-      userDataDir,
-      [
+    },
+    { mode: 0o600 },
+  );
+  seedAccountRegistry(
+    userDataDir,
+    [
+      {
+        id: "acct_codex_decisions",
+        providerId: "openai-codex",
+        label: "Personal",
+        kind: "subscription_oauth",
+        createdAt: Date.now(),
+        enabled: true,
+      },
+    ],
+    {},
+    { mode: 0o600 },
+  );
+}
+
+/** That account's allowance and its one model, the reading the Models board draws from. */
+function codexQuotaFixture(): string {
+  return seedQuotaFixture(
+    scratchDir("infinitary-decisions-quota-"),
+    {
+      generatedAt: new Date().toISOString(),
+      fetchedAt: Date.now(),
+      providers: [
         {
-          id: "acct_codex_decisions",
-          providerId: "openai-codex",
-          label: "Personal",
-          kind: "subscription_oauth",
-          createdAt: Date.now(),
-          enabled: true,
+          provider: "codex",
+          label: "Codex",
+          accountId: "acct_codex_decisions",
+          accountLabel: "Personal",
+          status: "ok",
+          stale: false,
+          windows: [{ id: "weekly", label: "weekly", percentRemaining: 62 }],
         },
       ],
-      {},
-      { mode: 0o600 },
-    );
-  }
+    },
+    {
+      generatedAt: new Date().toISOString(),
+      models: [{ provider: "codex", id: "gpt-5.5", label: "gpt-5.5" }],
+    },
+  );
+}
+
+test.describe("the surface", () => {
+  let launched: LaunchedApp;
 
   /** Idempotent: a test that left Settings open finds it open. */
   async function openDecisions(page: Page) {
@@ -272,28 +319,7 @@ test.describe("the surface", () => {
   }
 
   test.beforeAll(async () => {
-    const fixtureDir = seedQuotaFixture(
-      scratchDir("infinitary-decisions-quota-"),
-      {
-        generatedAt: new Date().toISOString(),
-        fetchedAt: Date.now(),
-        providers: [
-          {
-            provider: "codex",
-            label: "Codex",
-            accountId: "acct_codex_decisions",
-            accountLabel: "Personal",
-            status: "ok",
-            stale: false,
-            windows: [{ id: "weekly", label: "weekly", percentRemaining: 62 }],
-          },
-        ],
-      },
-      {
-        generatedAt: new Date().toISOString(),
-        models: [{ provider: "codex", id: "gpt-5.5", label: "gpt-5.5" }],
-      },
-    );
+    const fixtureDir = codexQuotaFixture();
     const userDataDir = scratchDir("infinitary-e2e-decisions-ui-");
     seedCodexAccount(userDataDir);
     launched = await launchApp({
@@ -306,13 +332,70 @@ test.describe("the surface", () => {
     await launched.close();
   });
 
+  // INF-16365, from the captain's words: "audit our decision model selection flow to see if
+  // there are similar problems as well" - the live voice list hid every provider not signed in.
+  test("with a Codex subscription alone, every decision choice is listed with what it needs and one step to it", async () => {
+    const { page } = launched;
+    const group = await openDecisions(page);
+    await test.step("every choice shows in the open, each locked one saying what it needs", async () => {
+      await expect(
+        group
+          .locator("[data-decision-choice]")
+          .evaluateAll((rows) => rows.map((row) => row.getAttribute("data-decision-choice"))),
+      ).resolves.toEqual(["auto", "specific"]);
+      await expect(
+        group
+          .locator("[data-decision-provider]")
+          .evaluateAll((sections) =>
+            sections.map((section) => section.getAttribute("data-decision-provider")),
+          ),
+      ).resolves.toEqual(["jev", "gemini", "openrouter", "opencode-go"]);
+      for (const [provider, name] of [
+        ["openrouter", "OpenRouter"],
+        ["opencode-go", "OpenCode Go"],
+      ] as const) {
+        const section = group.locator(`[data-decision-provider="${provider}"]`);
+        await expect(section).toHaveAttribute("data-state", "locked");
+        await expect(section.locator('[data-decision-locked="no-account"]')).toContainText(
+          m.settingsDecisionsNeedSignIn({ provider: name }),
+        );
+        await expect(section).toContainText(/\d+/);
+        await expect(
+          section.getByRole("button", { name: m.settingsDecisionsConnect({ provider: name }) }),
+        ).toBeVisible();
+      }
+      await expect(group.getByRole("radio")).toHaveCount(2);
+      await regionShot(
+        group.locator('[data-decision-provider="openrouter"]'),
+        test.info().outputPath("decisions-every-choice.png"),
+      );
+    });
+
+    await test.step("Connect OpenRouter opens OpenRouter's Add account in Intelligence", async () => {
+      const step = group.locator('[data-decision-unlock="openrouter"]');
+      await focusOn(step);
+      await pressKey(step, "Enter");
+      await expect(
+        page.locator(`[data-arrived] [data-connect-provider="${OPENROUTER_PROVIDER_ID}"]`),
+      ).toBeFocused();
+      const choice = page.locator(`[data-connect-method="${OPENROUTER_PROVIDER_ID}"]`);
+      await expect(choice).toBeVisible();
+      const cancel = choice.getByRole("button", { name: m.accountsConnectCancel(), exact: true });
+      await focusOn(cancel);
+      await pressKey(cancel, "Enter");
+      await expect(choice).toHaveCount(0);
+    });
+    await closeSettings(page);
+  });
+
   test("turning it on takes the consent and the key, and stores neither in the row; removing it takes them back", async () => {
     const { page, userDataDir } = launched;
     await test.step("turning it on takes the consent and the key, and stores neither in the row", async () => {
       const group = await openDecisions(page);
 
-      await group.getByRole("button", { name: "Decision model actions" }).click();
-      await page.getByRole("menuitem", { name: "Use Jev (TypeSafe)" }).click();
+      await group
+        .getByRole("button", { name: m.settingsDecisionsAddKey({ vendor: "TypeSafe" }) })
+        .click();
 
       const dialog = page.getByRole("dialog", { name: "Turn on Jev" });
       const native = DECISION_MODEL_CATALOG.find((model) => model.id === "jev");
@@ -356,8 +439,12 @@ test.describe("the surface", () => {
 
     await test.step("removing it takes the key, the switch and the pick with it", async () => {
       const group = await openDecisions(page);
-      await group.getByRole("button", { name: "Decision model actions" }).click();
-      await page.getByRole("menuitem", { name: "Remove Jev" }).click();
+      await group
+        .getByRole("button", { name: m.settingsDecisionsKeyActions({ vendor: "TypeSafe" }) })
+        .click();
+      await page
+        .getByRole("menuitem", { name: m.settingsDecisionsRemove({ model: "Jev" }) })
+        .click();
       await expect
         .poll(() => page.evaluate(() => window.infinitary.models.decisions()))
         .toMatchObject({ settings: { answerer: { kind: "adapted", offering: "auto" } } });
@@ -368,24 +455,92 @@ test.describe("the surface", () => {
         .toBe(false);
     });
   });
+
+  test("Gemini Decision 1 turns on from its own row, with Google's consent rows and a write-only key", async () => {
+    const { page, userDataDir } = launched;
+    const group = await openDecisions(page);
+    await group
+      .getByRole("button", { name: m.settingsDecisionsAddKey({ vendor: "Google" }) })
+      .click();
+
+    const dialog = page.getByRole("dialog", { name: "Turn on Gemini Decision 1" });
+    const native = DECISION_MODEL_CATALOG.find((model) => model.id === "gemini");
+    if (!native) throw new Error("Gemini Decision 1 is missing from the decision catalog");
+    for (const paragraph of decisionConsent(native)) await expect(dialog).toContainText(paragraph);
+    const field = dialog.getByLabel("Gemini Decision 1 key");
+    await expect(field).toHaveAttribute("type", "password");
+    await expect(field).toBeFocused();
+    await field.fill("AIza-e2e-stand-in-0000");
+    await dialog.getByRole("button", { name: "Turn on" }).click();
+    await expect(dialog).toHaveCount(0);
+
+    await expect
+      .poll(() => page.evaluate(() => window.infinitary.models.decisions()))
+      .toMatchObject({ settings: { answerer: { kind: "native", id: "gemini" } } });
+    // Its own approval: turning Gemini on never approves Jev.
+    const row = readSavedData(
+      userDataDir,
+      (db) =>
+        db.prepare("SELECT value FROM settings WHERE key = 'decisions'").get() as
+          | { value: string }
+          | undefined,
+    );
+    const egress = JSON.parse(row?.value ?? "{}").egress;
+    expect(egress.gemini).toEqual({ enabled: true, consentedVersion: DECISION_APPROVAL_VERSION });
+    expect(egress.jev).toBeUndefined();
+    expect(row?.value ?? "").not.toContain("AIza-e2e-stand-in-0000");
+    expect(statSync(join(userDataDir, "decisions", "gemini", "key")).mode & 0o777).toBe(0o600);
+
+    await group
+      .getByRole("button", { name: m.settingsDecisionsKeyActions({ vendor: "Google" }) })
+      .click();
+    await page
+      .getByRole("menuitem", { name: m.settingsDecisionsRemove({ model: "Gemini Decision 1" }) })
+      .click();
+    await expect
+      .poll(() => existsSync(join(userDataDir, "decisions", "gemini")), { timeout: 10_000 })
+      .toBe(false);
+    await closeSettings(page);
+  });
+
+  // INF-12346: a choice saved where no approval is asked, as a configuration command saves it.
+  test("a saved choice that cannot answer yet says so, and who answers until when", async () => {
+    const { page } = launched;
+    await page.evaluate(() =>
+      window.infinitary.models.setDecisions({
+        version: 1,
+        answerer: { kind: "native", id: "jev" },
+        egress: {},
+      }),
+    );
+    const group = await openDecisions(page);
+    await expect(group.locator('[data-decision-row="answerer"]')).toContainText(
+      m.settingsDecisionsWaitsKey({ model: "Jev" }),
+    );
+    await regionShot(
+      group.locator('[data-decision-row="answerer"]'),
+      test.info().outputPath("decisions-saved-choice-waits.png"),
+    );
+    await group
+      .getByRole("button", { name: m.settingsDecisionsAddKey({ vendor: "TypeSafe" }) })
+      .click();
+    await expect(page.getByRole("dialog", { name: "Turn on Jev" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.evaluate(() =>
+      window.infinitary.models.setDecisions({
+        version: 1,
+        answerer: { kind: "adapted", offering: "auto" },
+        egress: {},
+      }),
+    );
+    await closeSettings(page);
+  });
 });
 
 test.describe("the calls", () => {
   let launched: LaunchedApp;
 
-  /** Spawns one crewmate and waits for the classify-then-dispatch to land. */
-  async function spawn(title: string): Promise<TaskRow> {
-    const { page, userDataDir } = launched;
-    const before = readTasks(userDataDir).length;
-    const input = promptInput(page);
-    await input.click();
-    await input.fill(`${SPAWN_PROMPT_MARKER} ${title}`);
-    await input.press("Enter");
-    await expect(startedLine(page, await taskKey(page, title))).toBeVisible({ timeout: 30_000 });
-    await expect.poll(() => readTasks(userDataDir).length, { timeout: 20_000 }).toBe(before + 1);
-    const tasks = readTasks(userDataDir);
-    return tasks[tasks.length - 1] as TaskRow;
-  }
+  const spawn = (title: string) => spawnIn(launched, title);
 
   /**
    * Turns Jev on through the channels the form's button drives; the surface
@@ -516,6 +671,144 @@ test.describe("the calls", () => {
     expect(stub.seen.slice(before)).toEqual([]);
     expect(String(shapeOf(task).kind_source ?? "")).not.toContain("jev");
   });
+});
+
+/**
+ * Intent: INF-11679 - where the app keeps Secrets, a decision model's key
+ * lives there, a key an earlier version kept in its own file moves in, and
+ * each decision uses it with no question, since turning the model on with its
+ * key was the consent.
+ */
+test("with Secrets, Jev's key moves in from its file, answers with no question, and is listed as kept for a decision model", async () => {
+  const userDataDir = scratchDir("infinitary-decisions-secrets-");
+  const keyDir = join(userDataDir, "decisions", "jev");
+  // A run without Secrets keeps the key in its file, as every earlier version did.
+  const earlier = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    await earlier.page.evaluate(
+      (key) => window.infinitary.models.setDecisionKey("jev", key),
+      STUB_KEY,
+    );
+    expect(existsSync(join(keyDir, "key"))).toBe(true);
+  } finally {
+    await earlier.close();
+  }
+  let launched: LaunchedApp | undefined = await launchSecrets({
+    userDataDir,
+    withMockProvider: true,
+    env: { INFINITARY_JEV_URL: stub.url },
+  });
+  const savedText = () =>
+    readSavedData(userDataDir, (db) =>
+      JSON.stringify(db.prepare("SELECT key, value FROM settings").all()),
+    );
+  const jevKeys = async (page: Page) =>
+    (await page.evaluate(() => window.infinitary.secrets.view())).entries.filter(
+      (entry) => entry.consumer === "decision-models",
+    );
+  try {
+    const first = launched;
+    const { page } = first;
+    await test.step("the earlier file moves into Secrets at start", async () => {
+      await expect.poll(() => existsSync(keyDir), { timeout: 20_000 }).toBe(false);
+      expect(await jevKeys(page)).toMatchObject([{ label: "Jev key", kept: true }]);
+      const view = await page.evaluate(() => window.infinitary.models.decisions());
+      expect(view.natives[0]).toMatchObject({ id: "jev", keyStored: true });
+      expect(savedText()).not.toContain(STUB_KEY);
+    });
+
+    await test.step("a spawn's decision reaches Jev with the moved key, asking nothing", async () => {
+      stub.status = 200;
+      // The first approval screen covers task classification alone, so a
+      // spawn asks Jev exactly one question; the later screen also turns on
+      // default-on uses, and one of them can ask Jev again in the same spawn.
+      await page.evaluate(
+        (version) =>
+          window.infinitary.models.setDecisions({
+            version: 1,
+            answerer: { kind: "native", id: "jev" },
+            egress: { jev: { enabled: true, consentedVersion: version } },
+          }),
+        DECISION_FIRST_APPROVAL_VERSION,
+      );
+      const before = stub.seen.length;
+      const task = await spawnIn(first, "Sweep the porch");
+      expect(stub.seen.slice(before).map((call) => call.bearer)).toEqual([STUB_KEY]);
+      expect(shapeOf(task).kind_source).toBe("classifier:jev/jev-1.13.0");
+      const { history } = await page.evaluate(() => window.infinitary.secrets.view());
+      expect(history.find((line) => line.state === "completed")).toMatchObject({ signIn: true });
+      expect(
+        await first.app.evaluate(
+          () => (globalThis as SecretsJourneyGlobal).secretsJourney.confirmations,
+        ),
+      ).toBe(0);
+    });
+
+    await test.step("a key given in Settings replaces it in Secrets", async () => {
+      const replaced = "ts-live-e2e-1111111111";
+      await page.evaluate((key) => window.infinitary.models.setDecisionKey("jev", key), replaced);
+      expect(await jevKeys(page)).toHaveLength(1);
+      expect(existsSync(keyDir)).toBe(false);
+      expect(savedText()).not.toContain(replaced);
+      const before = stub.seen.length;
+      await spawnIn(first, "Oil the hinge");
+      expect(stub.seen.slice(before).map((call) => call.bearer)).toEqual([replaced]);
+    });
+
+    // The spawns above need the mock provider alone, since an account with a
+    // fake credential cannot serve a crewmate turn, while the Decisions row
+    // sits on the Models board, which draws only once an account's models are
+    // in. So the row's half restarts with one; the computer's custody outlives
+    // the app, so the restart opens the same Secrets.
+    const slots = await first.app.evaluate(() =>
+      [...(globalThis as SecretsJourneyGlobal).secretsJourney.custody.slots].map(
+        ([slot, bytes]) => [slot, bytes.toString("base64")] as const,
+      ),
+    );
+    await first.close();
+    launched = undefined;
+    seedCodexAccount(userDataDir);
+    const second = await launchSecrets({
+      userDataDir,
+      withMockProvider: true,
+      leftCustody: new Map(slots.map(([slot, bytes]) => [slot, Buffer.from(bytes, "base64")])),
+      env: { INFINITARY_JEV_URL: stub.url, INFINITARY_QUOTA_FIXTURE_DIR: codexQuotaFixture() },
+    });
+    launched = second;
+
+    await test.step("after a restart, Secrets lists it as kept for a decision model, and Manage opens the Decisions row", async () => {
+      expect(await jevKeys(second.page)).toMatchObject([{ label: "Jev key", kept: true }]);
+      await runFromSearch(second.app, second.page, "settings.secrets");
+      const secret = settingsSection(second.page, "secrets").locator("li[data-secret-row]", {
+        hasText: m.settingsDecisionsKeyLabel({ model: "Jev" }),
+      });
+      const summary = secret.locator(":scope > details > summary");
+      await focusOn(summary);
+      await pressKey(summary, "Enter");
+      await expect(secret.locator('[data-secrets-kept="decision-models"]')).toContainText(
+        m.settingsSecretsKeptDecisionModels(),
+      );
+      await pressKey(
+        secret.getByRole("button", { name: m.settingsSecretsManageInIntelligence() }),
+        "Enter",
+      );
+      await expect(
+        second.page.locator('[data-slot-group="decisions"]').getByRole("button", {
+          name: m.settingsDecisionsKeyActions({ vendor: "TypeSafe" }),
+        }),
+      ).toBeFocused();
+    });
+
+    await test.step("Remove forgets it", async () => {
+      const view = await second.page.evaluate(() =>
+        window.infinitary.models.removeDecisionKey("jev"),
+      );
+      expect(view.natives[0]).toMatchObject({ keyStored: false });
+      expect(await jevKeys(second.page)).toEqual([]);
+    });
+  } finally {
+    await launched?.close();
+  }
 });
 
 /**
@@ -661,8 +954,7 @@ test("a chosen model answers decisions in use or not, and a chosen model that is
       );
     }
     const group = await openDecisions();
-    await group.getByRole("button", { name: "Decision model actions" }).click();
-    await page.getByRole("menuitem", { name: "Use a specific model", exact: true }).click();
+    await group.locator('[data-decision-choice="specific"]').click();
     await group
       .getByRole("button", { name: `Answer decisions with ${row.label}`, exact: true })
       .click();
@@ -799,10 +1091,7 @@ test("OpenRouter selection uses its account, records what served it, remembers c
     const jev = offering("typesafe/jev-1.13");
     const kev = offering("jaredpalmer/kev-4b");
     expect(local.seen).toHaveLength(0);
-    await group.getByRole("button", { name: "Decision model actions" }).click();
-    await launched.page
-      .getByRole("menuitem", { name: MODELS_WORDS.decisionModelFrom("OpenRouter") })
-      .click();
+    await group.locator('[data-decision-choice="provider-openrouter"]').click();
     const picker = group.getByRole("group", { name: "OpenRouter decision models" });
     await expect(picker.getByRole("button")).toHaveCount(offered?.length ?? 0);
     // Every decision model OpenRouter lists is offered, Respan's included (INF-8891).
@@ -832,10 +1121,7 @@ test("OpenRouter selection uses its account, records what served it, remembers c
     });
     // Span-01 refuses a choice question: its check leaves Jev the pick and
     // marks Span-01 until a later check passes.
-    await group.getByRole("button", { name: "Decision model actions" }).click();
-    await launched.page
-      .getByRole("menuitem", { name: MODELS_WORDS.decisionModelFrom("OpenRouter") })
-      .click();
+    await group.locator('[data-decision-choice="provider-openrouter"]').click();
     const span = offering("respan/span-01");
     await picker.getByRole("button", { name: /^Span-01 ·/ }).click();
     await expect(picker.getByRole("status")).toHaveText(
@@ -907,10 +1193,7 @@ test("OpenRouter selection uses its account, records what served it, remembers c
     );
     group = await open();
     await expect(group).toContainText(providerDecisionLine(jev, "openrouter"));
-    await group.getByRole("button", { name: "Decision model actions" }).click();
-    await launched.page
-      .getByRole("menuitem", { name: MODELS_WORDS.decisionModelFrom("OpenRouter") })
-      .click();
+    await group.locator('[data-decision-choice="provider-openrouter"]').click();
     await group.getByRole("button", { name: /^Kev 4B/ }).click();
     await expect(group).toContainText(providerDecisionLine(kev, "openrouter"));
     expect(checks().at(-1)?.body).toMatchObject({ model: "jaredpalmer/kev-4b" });
@@ -943,14 +1226,112 @@ test("OpenRouter selection uses its account, records what served it, remembers c
       provider: "openrouter",
       model: "jaredpalmer/kev-4b",
     });
-    await launched.page.getByRole("button", { name: "Settings", exact: true }).click();
-    await launched.page.getByRole("tab", { name: "Intelligence" }).click();
-    await expect(
-      launched.page.getByRole("menuitem", {
-        name: MODELS_WORDS.decisionModelFrom("OpenRouter"),
-        exact: true,
-      }),
-    ).toHaveCount(0);
+    // OpenRouter stays in the list, locked, with what it needs (INF-16365).
+    expect(signedOut.catalog?.find((entry) => entry.provider === "openrouter")).toMatchObject({
+      state: "locked",
+      reason: "no-account",
+    });
+  } finally {
+    await launched.close();
+    local.server.closeAllConnections();
+    await new Promise<void>((resolve) => local.server.close(() => resolve()));
+  }
+});
+
+// INF-16365, from the captain's words: "supported model choices don't show up until the user signs
+// in to the right providers". A provider turned on with Settings open turns ready in place.
+test("an OpenRouter sign-in turned on with Settings open turns its decision models ready in place", async () => {
+  const local = await startStubJev();
+  const userDataDir = scratchDir("infinitary-e2e-openrouter-turns-ready-");
+  const accountId = "acct_openrouter_turns_ready";
+  seedCodexAccount(userDataDir);
+  seedAccountStore(userDataDir, "openrouter", accountId, { recursive: true, mode: 0o700 });
+  seedAccountAuth(
+    userDataDir,
+    "openrouter",
+    accountId,
+    { openrouter: { type: "api_key", key: "fake-openrouter-decisions" } },
+    { mode: 0o600 },
+  );
+  // Both sign-ins in one registry: the Codex one keeps the Models board drawn, the OpenRouter one starts paused.
+  seedAccountRegistry(
+    userDataDir,
+    [
+      {
+        id: "acct_codex_decisions",
+        providerId: "openai-codex",
+        label: "Personal",
+        kind: "subscription_oauth",
+        createdAt: Date.now(),
+        enabled: true,
+      },
+      {
+        id: accountId,
+        providerId: "openrouter",
+        label: "Personal",
+        kind: "api_key",
+        createdAt: Date.now(),
+        enabled: false,
+      },
+    ],
+    { openrouter: accountId },
+    { mode: 0o600 },
+  );
+  const modelsJson = (port: number) => {
+    const config = JSON.parse(mockModelsJson(port));
+    config.providers.openrouter = { baseUrl: `http://127.0.0.1:${port}/v1` };
+    return JSON.stringify(config);
+  };
+  const launched = await launchApp({
+    userDataDir,
+    withMockProvider: true,
+    modelsJson,
+    env: {
+      INFINITARY_QUOTA_FIXTURE_DIR: codexQuotaFixture(),
+      INFINITARY_OPENROUTER_DECISIONS_BASE_URL: local.url.replace(/\/systemone$/, ""),
+    },
+  });
+  const { page } = launched;
+  try {
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("tab", { name: "Intelligence" }).click();
+    const head = modelsSection(page).getByRole("button", { name: /^Models/ });
+    await expect(head).toBeVisible({ timeout: 20_000 });
+    if ((await head.getAttribute("aria-expanded")) !== "true") await head.click();
+    const group = page.locator('[data-slot-group="decisions"]');
+    const openrouter = group.locator('[data-decision-provider="openrouter"]');
+
+    await test.step("paused, OpenRouter reads locked and says its sign-in is paused", async () => {
+      await expect(openrouter).toHaveAttribute("data-state", "locked");
+      await expect(openrouter.locator('[data-decision-locked="paused"]')).toBeVisible();
+    });
+
+    await test.step("turning the sign-in on lists its decision models without reopening Settings", async () => {
+      await page.evaluate((id) => window.infinitary.accounts.setEnabled(id, true), accountId);
+      await expect(openrouter).toHaveAttribute("data-state", "ready", { timeout: 20_000 });
+      await regionShot(openrouter, test.info().outputPath("decisions-openrouter-ready.png"));
+    });
+
+    await test.step("its row opens the grouped list, and a pick asks its test question before it answers", async () => {
+      await group.locator('[data-decision-choice="provider-openrouter"]').click();
+      const picker = group.getByRole("group", { name: "OpenRouter decision models" });
+      await expect(picker.getByRole("button", { name: /^Jev 1.13 · / })).toBeVisible();
+      await picker.getByRole("button", { name: /^Jev 1.13/ }).click();
+      const dialog = page.getByRole("dialog", { name: "Turn on Jev 1.13 through OpenRouter" });
+      await dialog.getByRole("button", { name: "Turn on", exact: true }).click();
+      await expect
+        .poll(() => page.evaluate(() => window.infinitary.models.decisions()))
+        .toMatchObject({
+          settings: {
+            answerer: { kind: "provider", provider: "openrouter", model: "typesafe/jev-1.13" },
+          },
+        });
+      expect(
+        local.seen.filter(
+          (call) => "check" in ((call.body as { questions?: object }).questions ?? {}),
+        ),
+      ).toHaveLength(1);
+    });
   } finally {
     await launched.close();
     local.server.closeAllConnections();
@@ -1060,10 +1441,7 @@ test("OpenCode Go's decision model is chosen from its own row, named with its co
     const head = modelsSection(page).getByRole("button", { name: /^Models/ });
     if ((await head.getAttribute("aria-expanded")) !== "true") await head.click();
     const group = page.locator('[data-slot-group="decisions"]');
-    await group.getByRole("button", { name: "Decision model actions" }).click();
-    await page
-      .getByRole("menuitem", { name: MODELS_WORDS.decisionModelFrom("OpenCode Go") })
-      .click();
+    await group.locator(`[data-decision-choice="provider-${OPENCODE_GO_PROVIDER_ID}"]`).click();
     const picker = group.getByRole("group", { name: "OpenCode Go decision models" });
     await expect(picker.getByRole("button")).toHaveCount(offered?.length ?? 0);
     await picker.getByRole("button", { name: /^Jev 1.14 · \$0.042/ }).click();
@@ -1127,4 +1505,191 @@ test("OpenCode Go's decision model is chosen from its own row, named with its co
     local.server.closeAllConnections();
     await new Promise<void>((resolve) => local.server.close(() => resolve()));
   }
+});
+
+/**
+ * Gemini Decision 1 (plan part gemini-decision-native): Google's Decisions API
+ * on the person's own AI Studio key, against a stand-in server. The reply is
+ * Google's documented shape: answers keyed by question id, and
+ * `usage.total_input_tokens` with no cost. No request reaches Google.
+ */
+const GEMINI_KEY = "AIza-e2e-stand-in-0000";
+
+type StubGemini = {
+  server: Server;
+  url: string;
+  seen: { key: string; path: string; body: unknown }[];
+  /** 200 answers with a choice; 401 plays Google rejecting the key, 403 a project that needs verifying. */
+  status: number;
+};
+
+async function startStubGemini(): Promise<StubGemini> {
+  const stub: StubGemini = { server: createServer(), url: "", seen: [], status: 200 };
+  stub.server.on("request", (request, response) => {
+    const chunks: Buffer[] = [];
+    request.on("data", (chunk: Buffer) => chunks.push(chunk));
+    request.on("end", () => {
+      let body: unknown;
+      try {
+        body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+      } catch {
+        body = undefined;
+      }
+      stub.seen.push({
+        key: String(request.headers["x-goog-api-key"] ?? ""),
+        path: request.url ?? "",
+        body,
+      });
+      response.writeHead(stub.status, { "content-type": "application/json" });
+      if (stub.status !== 200) {
+        response.end(JSON.stringify({ error: { code: stub.status, status: "ERROR" } }));
+        return;
+      }
+      response.end(
+        JSON.stringify({
+          answers: {
+            kind: {
+              type: "choice",
+              choice: "chore",
+              probabilities: { chore: 0.91, fix: 0.09 },
+              confidence: 0.91,
+            },
+          },
+          usage: { total_input_tokens: 412 },
+        }),
+      );
+    });
+  });
+  await new Promise<void>((resolve) => stub.server.listen(0, "127.0.0.1", resolve));
+  const { port } = stub.server.address() as AddressInfo;
+  stub.url = `http://127.0.0.1:${port}/v1beta/decisions`;
+  return stub;
+}
+
+test.describe("Gemini Decision 1", () => {
+  let launched: LaunchedApp;
+  let gemini: StubGemini;
+
+  async function spawn(title: string): Promise<TaskRow> {
+    const { page, userDataDir } = launched;
+    const before = readTasks(userDataDir).length;
+    const input = promptInput(page);
+    await input.click();
+    await input.fill(`${SPAWN_PROMPT_MARKER} ${title}`);
+    await input.press("Enter");
+    await expect(startedLine(page, await taskKey(page, title))).toBeVisible({ timeout: 30_000 });
+    await expect.poll(() => readTasks(userDataDir).length, { timeout: 20_000 }).toBe(before + 1);
+    return readTasks(userDataDir).at(-1) as TaskRow;
+  }
+
+  async function turnOnGemini(): Promise<void> {
+    const { page } = launched;
+    const view = await page.evaluate(
+      (key) => window.infinitary.models.setDecisionKey("gemini", key),
+      GEMINI_KEY,
+    );
+    expect(view.natives.find((native) => native.id === "gemini")).toMatchObject({
+      keyStored: true,
+      consented: true,
+    });
+    await page.evaluate(() =>
+      window.infinitary.models.setDecisions({
+        version: 1,
+        answerer: { kind: "native", id: "gemini" },
+        egress: { gemini: { enabled: true, consentedVersion: 1 } },
+      }),
+    );
+  }
+
+  test.beforeAll(async () => {
+    gemini = await startStubGemini();
+    launched = await launchApp({
+      withMockProvider: true,
+      env: { INFINITARY_GEMINI_DECISIONS_URL: gemini.url },
+    });
+  });
+
+  test.afterAll(async () => {
+    await launched.close();
+    await new Promise<void>((resolve) => gemini.server.close(() => resolve()));
+  });
+
+  test("a fresh install makes zero requests to Google", async () => {
+    const task = await spawn("Meter fix");
+    expect(String(shapeOf(task).kind_source ?? "")).not.toContain("gemini");
+    expect(gemini.seen).toEqual([]);
+    expect(existsSync(join(launched.userDataDir, "decisions"))).toBe(false);
+  });
+
+  test("turned on, one request per spawn carries the key in x-goog-api-key and the answer is attributed to Gemini", async () => {
+    const { userDataDir } = launched;
+    gemini.status = 200;
+    await turnOnGemini();
+    const before = gemini.seen.length;
+    const task = await spawn("Wire the meter");
+
+    const calls = gemini.seen.slice(before);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.key).toBe(GEMINI_KEY);
+    const sent = calls[0]?.body as {
+      model: string;
+      input: string;
+      questions: Record<string, { type: string; criteria: Record<string, string> }>;
+    };
+    expect(sent.model).toBe("gemini-decision-1");
+    expect(typeof sent.input).toBe("string");
+    expect(sent.questions.kind?.type).toBe("choice");
+    expect(Object.keys(sent.questions.kind?.criteria ?? {})).not.toContain("unclear");
+
+    expect(shapeOf(task).kind).toBe("chore");
+    expect(shapeOf(task).kind_source).toBe("classifier:gemini/gemini-decision-1");
+    expect(shapeOf(task).kind_detail).toBe("p=0.91");
+    expect(readUsage(userDataDir)).toContainEqual({
+      provider: "google",
+      model: "gemini-decision-1",
+    });
+    const keyFile = join(userDataDir, "decisions", "gemini", "key");
+    expect(statSync(keyFile).mode & 0o777).toBe(0o600);
+  });
+
+  test("a 403 is a passing state: your own models answer and the row keeps saying ready", async () => {
+    const { page, userDataDir } = launched;
+    await turnOnGemini();
+    gemini.status = 403;
+    const before = gemini.seen.length;
+    const task = await spawn("Verify the project");
+    expect(gemini.seen.slice(before)).toHaveLength(1);
+    expect(String(shapeOf(task).kind_detail ?? "")).toContain(
+      "decision model gemini failed: http-403",
+    );
+    expect(readReasons(userDataDir, task.id).join("\n")).toContain("decision model gemini failed");
+    const view = await page.evaluate(() => window.infinitary.models.decisions());
+    expect(view.natives.find((native) => native.id === "gemini")?.state).toBe("ready");
+  });
+
+  test("Google's 401 is the one rejection: one feed line and a row that says so", async () => {
+    const { page } = launched;
+    await turnOnGemini();
+    gemini.status = 401;
+    await spawn("Read the trailer");
+    await expect(
+      feedLine(page, decisionKeyRejectedNote(decisionModelRow("gemini").name)),
+    ).toBeVisible({ timeout: 20_000 });
+    const view = await page.evaluate(() => window.infinitary.models.decisions());
+    expect(view.natives.find((native) => native.id === "gemini")?.state).toBe("key-rejected");
+  });
+
+  test("removing the key stops the requests", async () => {
+    const { page, userDataDir } = launched;
+    await turnOnGemini();
+    expect(existsSync(join(userDataDir, "decisions", "gemini"))).toBe(true);
+    await page.evaluate(() => window.infinitary.models.removeDecisionKey("gemini"));
+    await expect
+      .poll(() => existsSync(join(userDataDir, "decisions", "gemini")), { timeout: 10_000 })
+      .toBe(false);
+    gemini.status = 200;
+    const before = gemini.seen.length;
+    await spawn("Back to our own");
+    expect(gemini.seen.slice(before)).toEqual([]);
+  });
 });

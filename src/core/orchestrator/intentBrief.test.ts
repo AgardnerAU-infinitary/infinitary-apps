@@ -1,6 +1,12 @@
 import { reviewerOverrideWords } from "@shared/holds";
 import { emptyValidation } from "@shared/liveValidation";
 import { describe, expect, it } from "vitest";
+import {
+  type AppToolWordsMode,
+  keepAppToolMentions,
+  renderKeptAppToolMentions,
+  withAppToolWords,
+} from "../axi/appToolWords";
 import { FLEET_STARTED_ANSWER_WORDS } from "./crewStartedWords";
 import {
   AFTER_MERGE_DELIVERY_RULE,
@@ -437,7 +443,7 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
     // INF-125 convergence, carried by the app since INF-993: the decided
     // history, and no verdict without a new proof pair.
     expect(brief).toContain(
-      "Every turn of yours carries what was decided so far on this change, when anything was, written by the app from the record: honor it, and do not re-report a finding the captain declined unless the current code genuinely introduces a new, materially different problem.",
+      "Your assignment carries what was decided so far on this change, when anything was, written by the app from the record, and a later handoff in this conversation carries what was decided since: honor it, and do not re-report a finding the captain declined unless the current code genuinely introduces a new, materially different problem.",
     );
     expect(brief).toContain(
       "A message with no changed head, evidence revision or validation state needs no verdict: never restate one. A builder's report the host returns to you at the same version is its answer to your findings and takes a verdict.",
@@ -560,6 +566,101 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
     });
     expect(afterPass).toContain("Review only the difference between that passed version");
     expect(afterPass).not.toContain(outgrownPlanRules());
+  });
+
+  // INF-11899's plan, part c: a check the project requires before a push, such as the
+  // repeated rounds of edited tests, holds the push, never the code. A code round clears
+  // the code while it runs and names it owed; the read that hands the change to its
+  // delivery confirms it passed at that exact head, and a missing pass there is a finding.
+  describe("a check the project requires before a push", () => {
+    const intent = { goal: "g", userWords: "make the meter test stop flaking" };
+    const earlier = "fedcba9876543210fedcba9876543210fedcba98";
+    const run = {
+      kind: "run" as const,
+      id: "meter-live-1",
+      head: facts.headSha,
+      scenarioRevision: 1,
+      revision: 1,
+      deviceId: null,
+      at: 40,
+      completion: "complete" as const,
+      verdict: "go" as const,
+      reason: "The meter read the queue after its flush.",
+      observations: [],
+      evidence: [],
+    };
+    const proven = { ...emptyValidation(), scenarioRevision: 1, runs: [run] };
+
+    const owed =
+      "it is never a finding and never holds code clearance; name each such check once, in one line of your report text opening with Owed before the push:";
+    const confirm =
+      "A check whose result there is missing, still running, failed or from another version is a finding that blocks: severity error, action auto-fix";
+
+    // A planned round with no run yet passes only to a proof run, whose read confirms the check.
+    it("is named owed, never a finding, in a code round before any proof run", () => {
+      const rounds = [
+        renderReviewBrief(intent, "direct-pr", {
+          ...facts,
+          validation: { ...emptyValidation(), scenarioRevision: 1 },
+        }),
+        renderReviewBrief(intent, "direct-pr", {
+          ...facts,
+          passedHead: earlier,
+          validation: { ...emptyValidation(), scenarioRevision: 1 },
+        }),
+      ];
+      for (const brief of rounds) {
+        expect(brief).toContain(owed);
+        expect(brief).not.toContain(confirm);
+        expect(brief).toContain(
+          "report missing evidence as a finding instead of running anything yourself, except a check the project requires before a push, which the push condition below governs.",
+        );
+      }
+    });
+
+    // With no scenario recorded the host ships the change on a code pass, as after Review
+    // carefully on work already built, so that round is the read before the push.
+    it("is confirmed by a round with no live proof planned, whose pass ships the change", () => {
+      for (const validation of [undefined, emptyValidation()]) {
+        const brief = renderReviewBrief(intent, "direct-pr", { ...facts, validation });
+        expect(brief).toContain(
+          "No live proof is planned, so a pass in this round hands the change to its delivery",
+        );
+        expect(brief).toContain(confirm);
+        expect(brief).not.toContain(owed);
+      }
+    });
+
+    // A recorded run ships the change only when the verdict accepts it for this head; a
+    // difference that reaches a scenario sends a new proof run, whose read confirms instead.
+    it("is confirmed when the verdict accepts a recorded run, and owed when proof runs again", () => {
+      const rounds = [
+        renderReviewBrief(intent, "direct-pr", { ...facts, validation: proven }),
+        renderReviewBrief(intent, "direct-pr", {
+          ...facts,
+          passedHead: facts.headSha,
+          validation: proven,
+        }),
+        renderReviewBrief(intent, "direct-pr", {
+          ...facts,
+          passedHead: earlier,
+          validation: proven,
+        }),
+      ];
+      for (const brief of rounds) {
+        expect(brief).toContain(
+          "A pass whose live-proof verdict accepts the recorded run for your assigned head hands the change to its delivery; then confirm",
+        );
+        expect(brief).toContain(confirm);
+        expect(brief).toContain(
+          "When your verdict leaves proof to run again at this head, as when the difference since that run reaches a scenario, the proof read there confirms the check, so instead judge the code on the code",
+        );
+        expect(brief).toContain(owed);
+      }
+      expect(rounds[1]).toContain(
+        "keep code clear unless the proof shows a defect in the code or the push condition below makes a check's missing pass a finding.",
+      );
+    });
   });
 
   // INF-4201 piece 2 (the captain's approved plan): a reviewer reads the record's current
@@ -812,7 +913,7 @@ describe("the answer-shape section (contract v3.6, captain lock 2; Task B)", () 
     expect(section.startsWith("Answer shape: ")).toBe(true);
     expect(section).not.toContain("\n");
     expect(section).toContain("it lands as one card");
-    expect(section).toContain("opens with the answer in a sentence and then draws it");
+    expect(section).toContain("gives the answer in a sentence and then draws it");
     expect(section).toContain("a figure for each part of the explanation");
     // No recipe: what to draw is the explanation's business (contract v2.5).
     expect(section).not.toMatch(/bar chart|timeline|flow ?chart|diagram of/i);
@@ -849,9 +950,10 @@ describe("the answer-shape section (contract v3.6, captain lock 2; Task B)", () 
     expect(section).toContain("Your worktree is a laboratory");
     expect(section).toContain("commit nothing, push nothing, and open no pull request");
     expect(section).toContain("The card and your report are the only things that survive");
-    expect(section).toContain("When your findings warrant a concrete next move");
-    expect(section).toContain("one recommended default");
-    expect(section).toContain("pure fact, which stays a note");
+    // INF-16227: an answer that leaves the captain a step asks it; one that leaves none says the crew's next step.
+    expect(section).toContain("When your findings leave the captain a next step");
+    expect(section).toContain("one recommended default, each choice saying what follows");
+    expect(section).toContain("stays a note naming the crew's next step and its owner");
     // INF-4583 (INF-4573 direction A, part 3): a reply is the captain still
     // working on their problem, for every answer the captain asked for.
     expect(section).toContain(ANSWER_REPLY_WORDS);
@@ -1160,6 +1262,21 @@ describe("the basis section (Task B, captain F3 A)", () => {
     );
   });
 
+  // INF-11899's plan, part b: a review's basis names where the builder's reports are instead of
+  // copying them, since its review assignment carries the newest.
+  it("copies none of a reviewed builder's reports and names how many its record holds", () => {
+    const reports = [
+      { event_id: 11, text: "Full specification: stable external pager." },
+      { event_id: 12, text: facts.outcome },
+    ];
+    const section = briefText(basisSectionParts({ ...facts, reports }, "basis", false, true));
+    expect(section).not.toContain("Full specification: stable external pager.");
+    expect(section).not.toContain(facts.outcome);
+    expect(section).toContain(
+      "Its reports are on its record, 2 so far: your review assignment carries the newest as the builder's report. Read earlier ones with the tasks query, key FM3K-12, field reports, only when a finding turns on them.",
+    );
+  });
+
   it("marks each report it copies as that task's event, serving the same text", () => {
     const reports = [
       { event_id: 11, text: "Full specification: stable external pager." },
@@ -1195,6 +1312,57 @@ describe("withoutOriginReadLine", () => {
 
   it("leaves a brief filed from another origin as it is", () => {
     expect(withoutOriginReadLine(filed, "PE-2")).toBe(filed);
+  });
+
+  // INF-10193: a brief keeps its line's tool for its reader, but one filed
+  // before that holds the line in its filer's words, whichever the mint's are.
+  const brief = (why = "Nothing else.") =>
+    keepAppToolMentions(() =>
+      renderFollowupBrief(
+        { goal: "g", why, filedBy: "crewmate 1", originTitle: "Clock", originKey: "PE-1" },
+        "direct-pr",
+      ),
+    );
+  const modes: AppToolWordsMode[] = ["tools", "commands"];
+
+  it("drops the line in either words, minted in either words", () => {
+    for (const filedIn of modes)
+      for (const mintedIn of modes) {
+        const served = renderKeptAppToolMentions(brief(), filedIn);
+        const minted = withAppToolWords(mintedIn, () => withoutOriginReadLine(served, "PE-1"));
+        const at = `filed in ${filedIn}, minted in ${mintedIn}`;
+        expect(minted, at).not.toContain("Read the origin's report");
+        expect(minted, at).toContain("Nothing else.\n\nDelivery: direct-pr");
+      }
+  });
+
+  it("names the read in its reader's words, and as before in tools", () => {
+    expect(renderKeptAppToolMentions(brief(), "tools")).toBe(
+      renderFollowupBrief(
+        {
+          goal: "g",
+          why: "Nothing else.",
+          filedBy: "crewmate 1",
+          originTitle: "Clock",
+          originKey: "PE-1",
+        },
+        "direct-pr",
+      ),
+    );
+    expect(renderKeptAppToolMentions(brief(), "commands")).toContain(
+      "Read the origin's report and card with the infinitary-task-axi tasks query (PE-1) before continuing.\n",
+    );
+  });
+
+  it("drops the host's own line, not the crewmate's quote of it in the other words", () => {
+    const quoted =
+      "I quoted it: Read the origin's report and card with the tasks query (PE-1) before continuing.\nNothing else.";
+    const once = withoutOriginReadLine(
+      renderKeptAppToolMentions(brief(quoted), "commands"),
+      "PE-1",
+    );
+    expect(once).toContain(quoted);
+    expect(once).not.toContain("infinitary-task-axi tasks query");
   });
 });
 

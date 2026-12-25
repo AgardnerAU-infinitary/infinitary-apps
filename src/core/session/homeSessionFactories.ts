@@ -44,7 +44,7 @@ export function startHomeSessionFactories({
   addBypassCard,
   resolveWorkSettings,
 }: {
-  paths: Pick<AppPaths, "piAgentDir" | "firstmateAntigravityDir">;
+  paths: Pick<AppPaths, "piAgentDir">;
   version: string;
   clock: SessionClock;
   jobs: Pick<JobManager, "run">;
@@ -71,6 +71,9 @@ export function startHomeSessionFactories({
         runBash: (input) => jobs.run(input),
         speedCapabilities: (accountId, id) =>
           accountId ? served.speeds(accountId, id) : undefined,
+        onServedSpeed: (accountId, id, speed) => served.noteServedSpeed(accountId, id, speed),
+        persistentOffered: (accountId, id) =>
+          accountId ? served.persistent(accountId, id) : false,
       }),
     ),
     claude: bounds.factory(
@@ -94,7 +97,7 @@ export function startHomeSessionFactories({
         ...claudeReportingDeps(),
       }),
     ),
-    // Crewmates and the first mate on the person's installed Antigravity (docs/antigravity-client.md).
-    antigravity: bounds.factory(antigravity.sessions(version, served, paths)),
+    // Crewmates on the person's installed Antigravity (docs/antigravity-client.md).
+    antigravity: bounds.factory(antigravity.sessions(version, served)),
   };
 }

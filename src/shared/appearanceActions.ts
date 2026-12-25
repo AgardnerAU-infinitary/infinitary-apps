@@ -1,23 +1,40 @@
 import { z } from "zod";
 import type { ActionLine } from "./actions";
 import * as m from "./i18n/messages.generated";
+import { said, saidPart } from "./i18n/said";
 import { choosableLanguages } from "./i18n/start";
 import type { KeyReminders } from "./keyReminders";
 import {
   type Appearance,
+  type CrewLabels,
+  cardViewSchema,
   crewGroupingSchema,
+  crewLabelsOf,
+  crewLabelsSchema,
+  DEFAULT_CREW_LABELS,
   defaultCardSizeSchema,
   uiSizeSchema,
   washStrengthSchema,
 } from "./preferences";
 import {
+  cardViewValue,
   crewGroupingValue,
+  crewLabelsValue,
   crewModelNamesValue,
   sideBySideValue,
   sizeValue,
   washValue,
 } from "./settingValues";
 import { DEFAULT_USAGE_UNIT, usageUnitSchema } from "./usage";
+
+/** What a crew labels change's Activity line says each choice shows. */
+// i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
+const CREW_LABEL_DONE: Record<CrewLabels, string> = {
+  model: "show model names",
+  key: "show task keys",
+  short: "show short titles",
+  off: "off",
+};
 
 /**
  * Settings → Appearance's lines past the theme and fonts, and Usage's unit:
@@ -53,18 +70,71 @@ export const appearanceLines = {
     done: (v) => `window size ${v.size}%`,
     settled: (from, to) => `window size ${from.size}% → ${to.size}%`,
   },
+  "crew-labels": {
+    fields: ["crewLabels", "showCrewModelNames"],
+    area: "appearance",
+    tier: "asked",
+    change: "inf:settings:appearance:set",
+    current: "inf:settings:appearance:get",
+    value: z.strictObject({ label: crewLabelsSchema }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "What each crewmate's label in the crew animation shows, when asked: short (the default) its task's short title, model names its model, key its task's key, and off shows none. Labels show only while one orbit holds the crew, 12 or fewer.",
+    toRequest: (v, current) => [
+      {
+        ...(current as Appearance),
+        crewLabels: v.label,
+        showCrewModelNames: v.label !== "off",
+      },
+    ],
+    readValue: crewLabelsValue,
+    done: (v) => `crew labels ${CREW_LABEL_DONE[v.label as CrewLabels]}`,
+  },
+  // A panel's older switch (src/shared/panelSettings.ts): visible false is
+  // Off, and visible true shows the default only when the labels were off,
+  // so it never undoes a model or key someone chose.
   "crew-model-names": {
-    fields: ["showCrewModelNames"],
+    fields: ["crewLabels", "showCrewModelNames"],
+    saidBy: "crew-labels",
     area: "appearance",
     tier: "asked",
     change: "inf:settings:appearance:set",
     current: "inf:settings:appearance:get",
     value: z.strictObject({ visible: z.boolean() }),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: "Show or hide crew model names when asked.",
-    toRequest: (v, current) => [{ ...(current as Appearance), showCrewModelNames: v.visible }],
+    line: "Show or hide the crew labels, kept for panels; use crew-labels to choose what they show.",
+    toRequest: (v, current) => {
+      const was = crewLabelsOf(current as Appearance);
+      const label: CrewLabels = !v.visible ? "off" : was === "off" ? DEFAULT_CREW_LABELS : was;
+      return [{ ...(current as Appearance), crewLabels: label, showCrewModelNames: v.visible }];
+    },
     readValue: crewModelNamesValue,
-    done: (v) => `crew model names ${v.visible ? "shown" : "hidden"}`,
+    // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
+    done: (v) => `crew labels ${v.visible ? "shown" : "hidden"}`,
+  },
+  "card-view": {
+    fields: ["cardView"],
+    area: "appearance",
+    tier: "asked",
+    change: "inf:settings:appearance:set",
+    current: "inf:settings:appearance:get",
+    value: z.strictObject({ view: cardViewSchema }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Whether the main screen shows the cards waiting on the captain as a stack, one card at a time (the default), or as a list of one-line rows like an inbox, when asked; the same as the switch left of the pager and ⇧⌘U. In one view, switching shows the chosen view at once and closes the conversation. With fewer than 2 entries the list shows the lone card open. Side by side, the list already stands beside the card unless the conversation occupies its place in two columns. Switching to List then restores that column. Otherwise the choice shows once one view stands. Turn side-by-side-views off only if asked. The card overlay over games always shows the stack. Each computer keeps its own view; use computer for the window the captain is using or names. It changes only how that window shows the cards, never any card.",
+    toRequest: (v, current) => [{ ...(current as Appearance), cardView: v.view }],
+    readValue: cardViewValue,
+    done: (v) =>
+      v.view === "list" ? m.settingsAppearanceCardsList() : m.settingsAppearanceCardsStack(),
+    doneSaid: (v, { who, computer }) =>
+      computer
+        ? said("feedCardView", {
+            who,
+            computer,
+            view:
+              v.view === "list"
+                ? saidPart("settingsAppearanceCardsList")
+                : saidPart("settingsAppearanceCardsStack"),
+          })
+        : undefined,
   },
   "side-by-side-views": {
     fields: ["sideBySideViews"],
@@ -85,17 +155,19 @@ export const appearanceLines = {
     tier: "asked",
     change: "inf:settings:appearance:set",
     current: "inf:settings:appearance:get",
-    // The phone's switch saves through this action's own write.
+    // An older phone's switch saves through this action's own write.
     channels: ["inf:settings:crew-grouping:set"],
     value: z.strictObject({ grouping: crewGroupingSchema }),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: "How the crew animation groups the crew, when asked: computer (the default) seats each computer's crew together; project seats each project's crew together, whichever computer runs them. It changes only where crew sit in the animation, never tasks, focus or where work runs.",
+    line: "How the crew animation groups the crew, when asked: computer (the default) seats each computer's crew together; project seats each project's crew together, whichever computer runs them; none seats every crewmate on the first mate's ring. It changes only where crew sit in this computer's animation, never the choice another computer or a phone keeps for itself, tasks, focus or where work runs.",
     toRequest: (v, current) => [{ ...(current as Appearance), crewGrouping: v.grouping }],
     readValue: crewGroupingValue,
     done: (v) =>
       v.grouping === "project"
         ? m.settingsAppearanceCrewGroupedByProject()
-        : m.settingsAppearanceCrewGroupedByComputer(),
+        : v.grouping === "none"
+          ? m.settingsAppearanceCrewNotGrouped()
+          : m.settingsAppearanceCrewGroupedByComputer(),
   },
   "ambient-away": {
     fields: ["ambientPlaysWhenAway"],

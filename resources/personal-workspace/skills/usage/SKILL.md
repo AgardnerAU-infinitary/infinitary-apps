@@ -50,6 +50,13 @@ Name the columns you use - never `SELECT *` into a fixed shape.
 | `v_routing_v1` | model the app chose for a task | at, task_id, key, provider, model, bucket, served, rule |
 | `v_projects_v1` | project | id, key, name, archived |
 | `v_repos_v1` | managed project on disk | id, name, kind, delivery, autonomy, rigor |
+| `v_task_time_v1` | lane of a finished task's time, kept at its close; join `v_tasks_v1` on `task_id` to pick the tasks to sum, since review tasks and parent tasks keep rows of their own | task_id, key, project_key, created_at, closed_at, lane, minutes, whole_minutes |
+| `v_task_links_v1` | link between two tasks (blocks, related, discovered-from, replaced-by) | from_task_id, from_key, to_task_id, to_key, type, actor, created_at |
+| `v_task_tags_v1` | tag on a task, on or off | task_id, key, tag, state, at |
+| `v_cards_v1` | card; no body. `chosen_action` is what closed it: an action's id, `close` a dismissal, `host:<id>` the app's choice, `script:<id>` a script's close; `action_label` the named action's label, `replies` its thread lines | card_id, task_id, key, author, title, status, created_at, resolved_at, chosen_action, action_label, replies, model |
+| `v_card_answers_v1` | value the captain's closing press answered on a card; words written alone have a null value | card_id, key, resolved_at, question, value, label, changed, written |
+| `v_card_threads_v1` | line in a card's thread; `who` is captain, crewmate, firstmate or host | card_id, key, at, who, text |
+| `v_captain_messages_v1` | message of the captain's to the first mate and a task it attached to | message_id, at, task_id, key, text |
 | `v_version_v1` | (one row) | version, major, minor |
 
 Times are milliseconds since the epoch. A query sees nothing else: no table,
@@ -96,7 +103,10 @@ own conversation is its own row, keyed `FIRSTMATE` and titled `First mate`.
 - **The first mate is not a crewmate.** Show its row apart from the crew's,
   labelled First mate, never folded into "the crew".
 - **Never an account's id.** The views carry `account_label` - the name the
-  captain gave the account - and never its internal id. `account_label` is
+  captain gave the account, or for a Claude account its place among the
+  Claude accounts ("Account 2"), never a sign-in email - and never its
+  internal id. A line in `v_feed_v1` or `v_task_events_v1` names a Claude
+  account by such a name too, never its sign-in email. `account_label` is
   `null` when the latest reading of the plan's allowance does not name that
   account: render the provider's name alone.
 - **Quota is the allowance, with its own rules.** For a plan's allowance keep

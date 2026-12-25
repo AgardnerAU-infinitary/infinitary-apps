@@ -13,6 +13,7 @@ import {
 import { crewmateResumeToken } from "../orchestrator/crewSession";
 import { errorText } from "../personal/errorText";
 import { compactionNow } from "../session/compaction";
+import { onConversationTurn } from "../session/conversationTurns";
 import type { ControlProfile, SessionBackend, SessionSpec } from "../session/session";
 import {
   FRESH_OPEN,
@@ -35,15 +36,23 @@ import {
   askReopen,
   CREW_APPROVAL,
   confirmedSpec,
+  FENCED_READER,
   type HeldSpec,
+  hooksNow,
+  hooksRefusal,
   type OpenTakes,
   openWithBrowserPolicy,
+  PERSONAL_HOOKS,
   POLICY_SKILL_SWITCHES,
+  PROJECT_RUNBOOKS,
+  providerSpeedThere,
   type ReopenProgress,
   readyPlacedPrompt,
   reopenedSpec,
   requireGrantRefresh,
+  runbooksThere,
   sameModel,
+  servesProjectRunbook,
   takesSpeed,
   withReplacementBrowser,
   withToolsNow,
@@ -62,6 +71,8 @@ const BROWSER_POLICY = contractChange("task-browser-policy");
 const JOINED_CREW_PROMPT = contractChange("joined-crew-prompt");
 /** The idle form of the detach order (`idle-let-go.md`). */
 const IDLE_LET_GO = contractChange("idle-let-go");
+/** The steer order's `first` (`steer-first.md`). */
+const STEER_FIRST = contractChange("steer-first");
 
 /** What asking opens reads of the home's side (`PlacedSessions`). */
 export type OpensReach = {
@@ -105,21 +116,37 @@ export class PlacedOpens {
         `${this.reach.nameOf(deviceId)} is ${awayWord(this.options.reachOf?.(deviceId) === "connecting")}, so the conversation waits`,
         { deviceId },
       );
+    // An older computer's host rebuilds the spec with the whole coding set,
+    // so a fenced session would lose its fence there; placement keeps an
+    // unsafe data reader at the home for such a computer (`TaskPlacement`).
+    // Its change list is read once it is in reach, as the reopen's gates do.
+    if (spec.fenced && !this.reach.listsChange(deviceId, FENCED_READER))
+      throw new ComputerBehindError(
+        `${this.reach.nameOf(deviceId)} must be updated before it can hold an unsafe data reader's fenced conversation.`,
+        deviceId,
+        FENCED_READER,
+      );
     if (spec.runbookSkills?.length && !this.options.devices.takesCurrentWork(deviceId))
       throw new Error(
         `Update Infinitary on ${this.reach.nameOf(deviceId)} before it can receive this task's runbook skills.`,
       );
     const resume = crewmateResumeToken(spec.shape.record.resume);
     const supportsSpeed = takesSpeed(this.options.devices.version(deviceId)?.contract);
-    if (spec.speed && !supportsSpeed) {
+    // A computer from before crew speed, or before the model's provider's
+    // own speed, sends its requests at Standard; the home says why.
+    const speedThere =
+      supportsSpeed &&
+      providerSpeedThere(spec.model?.provider, (change) =>
+        this.reach.listsChange(deviceId, change),
+      );
+    if (spec.speed && !speedThere) {
       const model = spec.model ?? { provider: "openai-codex", id: "This model" };
       const requested = await spec.speed.requested(model);
       if (requested !== "standard")
         spec.speed.record(model, {
           requested,
           sent: "standard",
-          reason:
-            "the computer running this task has not confirmed support for crew speed settings",
+          reason: `${this.reach.nameOf(deviceId)} must be updated before it can use this speed for ${catalogEntry(model.provider)?.name ?? model.provider}`,
         });
     }
     const placedSpec = askedSpec(backend, spec, {
@@ -152,6 +179,7 @@ export class PlacedOpens {
     if (!("state" in outcome)) throw new NeedsNewConversation(task);
     const { state } = outcome;
     placed.reopening = undefined;
+    placed.runbooks = spec.runbooks;
     const recordDir = spec.shape.record.dir;
     placed.record.dir = recordDir;
     // The spec open there; one adopted on another model than asked has none until a reopen confirms one.
@@ -191,6 +219,13 @@ export class PlacedOpens {
                 deviceId,
                 POLICY_SKILL_SWITCHES,
               );
+            // A computer that cannot hold a project's runbook in the task's policy takes no turn of it.
+            if (servesProjectRunbook(spec) && !this.reach.listsChange(deviceId, PROJECT_RUNBOOKS))
+              throw new ComputerBehindError(
+                m.settingsRunbooksProjectBehind({ computer: this.reach.nameOf(deviceId) }),
+                deviceId,
+                PROJECT_RUNBOOKS,
+              );
             if (state.backend === "claude") {
               if (!this.options.devices.version(deviceId)) throw new DeviceOutOfReachError();
               if (!this.reach.listsChange(deviceId, JOINED_CREW_PROMPT))
@@ -200,10 +235,14 @@ export class PlacedOpens {
                   JOINED_CREW_PROMPT,
                 );
             }
-            const behind = approvalRefusal(spec, deviceId, () =>
-              this.reach.listsChange(deviceId, CREW_APPROVAL),
+            const behind = approvalRefusal(spec, deviceId, (change) =>
+              this.reach.listsChange(deviceId, change),
             );
             if (behind) throw behind;
+            const hooksBehind = hooksRefusal(spec, deviceId, (change) =>
+              this.reach.listsChange(deviceId, change),
+            );
+            if (hooksBehind) throw hooksBehind;
             turnOrigin = await this.reach.copies.followProject(deviceId, task, turnOrigin);
             // A reopen that began while the project was followed is waited for too.
             if ((await placed.reopening) === false) throw new NotOpenThere(task);
@@ -237,15 +276,20 @@ export class PlacedOpens {
         // Never sent to a computer without the change, which `order` refuses first.
         approval: () =>
           this.reach.listsChange(deviceId, CREW_APPROVAL) ? approvalNow(spec) : undefined,
+        // Never sent to a computer without the change, which `order` refuses first.
+        hooks: () =>
+          this.reach.listsChange(deviceId, PERSONAL_HOOKS) ? hooksNow(spec) : undefined,
         inReach: () => this.options.devices.inReach(deviceId),
         takesIdleLetGo: () => this.reach.listsChange(deviceId, IDLE_LET_GO),
+        takesFirstSteer: () => this.reach.listsChange(deviceId, STEER_FIRST),
         copy: () => placed.record.copy(),
-        interrupted: (retry = true) =>
-          `${this.reach.nameOf(deviceId)} quit before this turn finished${retry ? ", so its messages go again." : "."}`,
+        interrupted: () =>
+          `${this.reach.nameOf(deviceId)} quit before this turn finished, so its messages go again.`,
         unheard: () =>
           `${this.reach.nameOf(deviceId)} no longer runs this turn, and its end never arrived here, so its messages go again.`,
         released: (released) => {
           if (placed.session === released) {
+            placed.letGoAccount = released.servingAccount();
             placed.session = undefined;
             placed.reopening = undefined;
             placed.openCalls.clear();
@@ -279,8 +323,8 @@ export class PlacedOpens {
    * Opens the conversation there again, from where its record ends, for the
    * session this Mac still holds; the lane waits until it is open, and until
    * the supervisor took a conversation that started over there. Tool names
-   * are what that computer allows now, so a version-gated tool arrives
-   * without this Mac restarting.
+   * and runbooks are what that computer takes now, so a version-gated one
+   * arrives without this Mac restarting.
    */
   reopen(
     placed: Placed,
@@ -295,8 +339,18 @@ export class PlacedOpens {
       if (ours()) this.reach.host()?.letGo?.(placed.task);
       return false;
     };
-    const previous =
+    const held =
       placed.spec && withToolsNow(placed.spec, this.reach.host()?.toolsNow?.(placed.task));
+    const previous =
+      held && placed.runbooks
+        ? {
+            ...held,
+            runbooks: runbooksThere(
+              placed.runbooks,
+              this.reach.listsChange(deviceId, PROJECT_RUNBOOKS),
+            ),
+          }
+        : held;
     if (refresh)
       requireGrantRefresh(
         deviceId,
@@ -339,25 +393,33 @@ export class PlacedOpens {
     const reopening: Promise<boolean> = asking
       .then(async (answer) => {
         if (!answer) return false;
-        // Nothing opened on the routed pick there: the next open routes among the rest.
-        if ("notOpened" in answer && ours()) progress.routed?.passOver();
-        if (!("state" in answer)) return letGo();
-        const { state } = answer;
-        placed.reopenOwed = state.streaming;
-        const spec = await reopenedSpec(progress, state, {
-          ours,
-          letGo,
-          refuse: () => this.reach.refuseHeld(placed.task, true),
-          kept: () => this.reach.host()?.modelKept?.(placed.task, deviceId),
+        // Each held conversation's answer can come at once; `events` waits for this one's take.
+        const taking = onConversationTurn(placed.task, async () => {
+          // Nothing opened on the routed pick there: the next open routes among the rest.
+          if ("notOpened" in answer && ours()) progress.routed?.passOver();
+          if (!("state" in answer)) return letGo();
+          const { state } = answer;
+          placed.reopenOwed = state.streaming;
+          const spec = await reopenedSpec(progress, state, {
+            ours,
+            letGo,
+            refuse: () => this.reach.refuseHeld(placed.task, true),
+            kept: () => this.reach.host()?.modelKept?.(placed.task, deviceId),
+          });
+          if (spec === false || !ours()) return false;
+          if (spec) placed.spec = spec;
+          const replacement = answer.browserlessReplacement ?? refresh?.revocation;
+          if (replacement)
+            this.options.browsers?.()?.legacyRefreshed?.(deviceId, placed.task, replacement);
+          session.reopened(state);
+          if (!session.letGo) this.reach.host()?.reopened(placed.task);
+          return true;
         });
-        if (spec === false || !ours()) return false;
-        if (spec) placed.spec = spec;
-        const replacement = answer.browserlessReplacement ?? refresh?.revocation;
-        if (replacement)
-          this.options.browsers?.()?.legacyRefreshed?.(deviceId, placed.task, replacement);
-        session.reopened(state);
-        if (!session.letGo) this.reach.host()?.reopened(placed.task);
-        return true;
+        placed.taking = taking.then(
+          () => {},
+          () => {},
+        );
+        return taking;
       })
       .catch((caught: unknown) => {
         this.reach.log(`could not open ${placed.task} there again: ${errorText(caught)}`);
@@ -431,8 +493,4 @@ function refuseUnheld(
     );
   if (spec.builtins !== "coding")
     throw new Error(`${name} held on another computer holds a crewmate's conversation only.`);
-  // The other computer's host rebuilds the spec with the whole coding set,
-  // so a fenced session would lose its fence there.
-  if (spec.fenced)
-    throw new Error(`${name} held on another computer cannot hold a fenced session.`);
 }

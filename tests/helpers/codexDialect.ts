@@ -29,11 +29,15 @@ export type CodexRequest = {
 /**
  * How the stand-in answers a request: `complete` ends it normally; `length`
  * stops it for length as the service does when it reaches the allowance,
- * reporting `output` tokens written.
+ * reporting `output` tokens written; `silent` sends nothing at all, as a
+ * service still reading a long request does, until the client gives up;
+ * `refused` fails it with the service's HTTP status and error message.
  */
 export type CodexAnswer =
   | { text: string; stop: "complete" }
-  | { text: string; stop: "length"; output: number };
+  | { text: string; stop: "length"; output: number }
+  | { silent: true }
+  | { refused: { status: number; message: string } };
 
 export type CodexStandIn = {
   url: string;
@@ -41,11 +45,31 @@ export type CodexStandIn = {
   close(): Promise<void>;
 };
 
+/** The size of the last turn's request, summaries aside: how full the conversation is. */
+export function filledTokens(service: CodexStandIn | undefined): number {
+  return service?.requests.findLast((request) => !request.summary)?.inputTokens ?? 0;
+}
+
+/**
+ * The tokens of the next update that fills a conversation: 10,000, then 1,000 once it holds
+ * `near`. The seat's tool text is in every request and changes length with the app, so near a
+ * limit a larger update can jump past the point its test waits for.
+ */
+export function fillingUpdate(service: CodexStandIn | undefined, near: number): number {
+  return filledTokens(service) < near ? 10_000 : 1_000;
+}
+
 function frame(event: object): string {
   return `data: ${JSON.stringify(event)}\n\n`;
 }
 
 function writeAnswer(res: ServerResponse, answer: CodexAnswer, inputTokens: number): void {
+  if ("silent" in answer) return;
+  if ("refused" in answer) {
+    res.writeHead(answer.refused.status, { "content-type": "application/json" });
+    res.end(JSON.stringify({ error: { message: answer.refused.message } }));
+    return;
+  }
   const cut = answer.stop === "length";
   const output = cut ? answer.output : Math.max(1, Math.ceil(answer.text.length / 4));
   const item = {

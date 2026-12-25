@@ -291,6 +291,54 @@
       <string>%1$ld حدث، %2$@</string>
     </dict>
   </dict>
+  <key>automationWhenEveryHours</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>كل %1$ld ساعة</string>
+      <key>one</key>
+      <string>كل %1$ld ساعة</string>
+      <key>two</key>
+      <string>كل ساعتين</string>
+      <key>few</key>
+      <string>كل %1$ld ساعات</string>
+      <key>many</key>
+      <string>كل %1$ld ساعة</string>
+      <key>other</key>
+      <string>كل %1$ld ساعة</string>
+    </dict>
+  </dict>
+  <key>automationWhenEveryMinutes</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>كل %1$ld دقيقة</string>
+      <key>one</key>
+      <string>كل دقيقة</string>
+      <key>two</key>
+      <string>كل دقيقتين</string>
+      <key>few</key>
+      <string>كل %1$ld دقائق</string>
+      <key>many</key>
+      <string>كل %1$ld دقيقة</string>
+      <key>other</key>
+      <string>كل %1$ld دقيقة</string>
+    </dict>
+  </dict>
   <key>batchesPanelBatchTitle</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -387,6 +435,54 @@
       <string>دفعة جديدة · التغييرات: %1$ld</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeClashes</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld متعارضة</string>
+      <key>one</key>
+      <string>%1$ld متعارض</string>
+      <key>two</key>
+      <string>%1$ld متعارضان</string>
+      <key>few</key>
+      <string>%1$ld متعارضة</string>
+      <key>many</key>
+      <string>%1$ld متعارضاً</string>
+      <key>other</key>
+      <string>%1$ld متعارضة</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeClashesWith</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%2$ld متعارضة مع %1$@</string>
+      <key>one</key>
+      <string>%2$ld متعارض مع %1$@</string>
+      <key>two</key>
+      <string>%2$ld متعارضان مع %1$@</string>
+      <key>few</key>
+      <string>%2$ld متعارضة مع %1$@</string>
+      <key>many</key>
+      <string>%2$ld متعارضاً مع %1$@</string>
+      <key>other</key>
+      <string>%2$ld متعارضة مع %1$@</string>
+    </dict>
+  </dict>
   <key>batchesPanelPracticeFits</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -409,6 +505,30 @@
       <string>%1$ld جاهزاً</string>
       <key>other</key>
       <string>%1$ld جاهزة</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeMoved</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld تغيّرت منذ الموافقة</string>
+      <key>one</key>
+      <string>%1$ld تغيّر منذ الموافقة</string>
+      <key>two</key>
+      <string>%1$ld تغيّرا منذ الموافقة</string>
+      <key>few</key>
+      <string>%1$ld تغيّرت منذ الموافقة</string>
+      <key>many</key>
+      <string>%1$ld تغيّر منذ الموافقة</string>
+      <key>other</key>
+      <string>%1$ld تغيّرت منذ الموافقة</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeRebuilding</key>
@@ -481,6 +601,102 @@
       <string>%1$ld بانتظار إصلاح</string>
       <key>other</key>
       <string>%1$ld بانتظار إصلاح</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeWaitsBatchCombine</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld بانتظار إعادة دمج #%2$@</string>
+      <key>one</key>
+      <string>%1$ld ينتظر إعادة دمج #%2$@</string>
+      <key>two</key>
+      <string>%1$ld ينتظران إعادة دمج #%2$@</string>
+      <key>few</key>
+      <string>%1$ld تنتظر إعادة دمج #%2$@</string>
+      <key>many</key>
+      <string>%1$ld ينتظر إعادة دمج #%2$@</string>
+      <key>other</key>
+      <string>%1$ld تنتظر إعادة دمج #%2$@</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeWaitsBatchRepair</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld بانتظار إصلاح #%2$@</string>
+      <key>one</key>
+      <string>%1$ld ينتظر إصلاح #%2$@</string>
+      <key>two</key>
+      <string>%1$ld ينتظران إصلاح #%2$@</string>
+      <key>few</key>
+      <string>%1$ld تنتظر إصلاح #%2$@</string>
+      <key>many</key>
+      <string>%1$ld ينتظر إصلاح #%2$@</string>
+      <key>other</key>
+      <string>%1$ld تنتظر إصلاح #%2$@</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeWaitsFor</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld بانتظار %2$@</string>
+      <key>one</key>
+      <string>%1$ld ينتظر %2$@</string>
+      <key>two</key>
+      <string>%1$ld ينتظران %2$@</string>
+      <key>few</key>
+      <string>%1$ld تنتظر %2$@</string>
+      <key>many</key>
+      <string>%1$ld ينتظر %2$@</string>
+      <key>other</key>
+      <string>%1$ld تنتظر %2$@</string>
+    </dict>
+  </dict>
+  <key>batchesPanelStateMergeFailing</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>نجحت الفحوصات؛ قيد الدمج منذ %3$@. فشل الدمج %1$ld مرة حيث يوجد المشروع، ويواصل التطبيق المحاولة (%2$@)</string>
+      <key>one</key>
+      <string>نجحت الفحوصات؛ قيد الدمج منذ %3$@. فشل الدمج مرة واحدة حيث يوجد المشروع، ويواصل التطبيق المحاولة (%2$@)</string>
+      <key>two</key>
+      <string>نجحت الفحوصات؛ قيد الدمج منذ %3$@. فشل الدمج مرتين حيث يوجد المشروع، ويواصل التطبيق المحاولة (%2$@)</string>
+      <key>few</key>
+      <string>نجحت الفحوصات؛ قيد الدمج منذ %3$@. فشل الدمج %1$ld مرات حيث يوجد المشروع، ويواصل التطبيق المحاولة (%2$@)</string>
+      <key>many</key>
+      <string>نجحت الفحوصات؛ قيد الدمج منذ %3$@. فشل الدمج %1$ld مرة حيث يوجد المشروع، ويواصل التطبيق المحاولة (%2$@)</string>
+      <key>other</key>
+      <string>نجحت الفحوصات؛ قيد الدمج منذ %3$@. فشل الدمج %1$ld مرة حيث يوجد المشروع، ويواصل التطبيق المحاولة (%2$@)</string>
     </dict>
   </dict>
   <key>batchesPanelStopSays</key>
@@ -697,6 +913,54 @@
       <string>ينتظر %1$ld استدعاءً آخر</string>
       <key>other</key>
       <string>ينتظر %1$ld استدعاء آخر</string>
+    </dict>
+  </dict>
+  <key>cardBrowserFullOpen</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>يوجد بالفعل %2$@ متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.</string>
+      <key>one</key>
+      <string>يوجد بالفعل متصفح مهمة واحد مفتوح على الحاسوب الذي يشغّل هذه المهمة. أوقفه ثم افتح هذا المتصفح مرة أخرى.</string>
+      <key>two</key>
+      <string>يوجد بالفعل متصفحا مهام مفتوحان على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدهما ثم افتح هذا المتصفح مرة أخرى.</string>
+      <key>few</key>
+      <string>يوجد بالفعل %2$@ متصفحات مهام مفتوحة على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.</string>
+      <key>many</key>
+      <string>يوجد بالفعل %2$@ متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.</string>
+      <key>other</key>
+      <string>يوجد بالفعل %2$@ متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم افتح هذا المتصفح مرة أخرى.</string>
+    </dict>
+  </dict>
+  <key>cardBrowserFullPress</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>يوجد بالفعل %2$@ متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم اضغط الزر مرة أخرى.</string>
+      <key>one</key>
+      <string>يوجد بالفعل متصفح مهمة واحد مفتوح على الحاسوب الذي يشغّل هذه المهمة. أوقفه ثم اضغط الزر مرة أخرى.</string>
+      <key>two</key>
+      <string>يوجد بالفعل متصفحا مهام مفتوحان على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدهما ثم اضغط الزر مرة أخرى.</string>
+      <key>few</key>
+      <string>يوجد بالفعل %2$@ متصفحات مهام مفتوحة على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم اضغط الزر مرة أخرى.</string>
+      <key>many</key>
+      <string>يوجد بالفعل %2$@ متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم اضغط الزر مرة أخرى.</string>
+      <key>other</key>
+      <string>يوجد بالفعل %2$@ متصفحًا للمهام مفتوحًا على الحاسوب الذي يشغّل هذه المهمة. أوقف أحدها ثم اضغط الزر مرة أخرى.</string>
     </dict>
   </dict>
   <key>cardCarriedNotes</key>
@@ -939,6 +1203,30 @@
       <string>%2$@، الأحداث %3$@.</string>
     </dict>
   </dict>
+  <key>cardContributionUncredited</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld إيداعات لا تُنسب إلى أحد: عنوان المؤلف أو المُودِع فيها لا يخص أي شخص</string>
+      <key>one</key>
+      <string>%1$ld إيداع لا يُنسب إلى أحد: عنوان مؤلفه أو مُودِعه لا يخص أي شخص</string>
+      <key>two</key>
+      <string>%1$ld إيداعان لا يُنسبان إلى أحد: عنوان المؤلف أو المُودِع فيهما لا يخص أي شخص</string>
+      <key>few</key>
+      <string>%1$ld إيداعات لا تُنسب إلى أحد: عنوان المؤلف أو المُودِع فيها لا يخص أي شخص</string>
+      <key>many</key>
+      <string>%1$ld إيداعًا لا يُنسب إلى أحد: عنوان المؤلف أو المُودِع فيها لا يخص أي شخص</string>
+      <key>other</key>
+      <string>%1$ld إيداع لا يُنسب إلى أحد: عنوان المؤلف أو المُودِع فيها لا يخص أي شخص</string>
+    </dict>
+  </dict>
   <key>cardFilesAll</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -1057,6 +1345,78 @@
       <string>%1$ld جزءًا آخر أُسقط</string>
       <key>other</key>
       <string>%1$ld جزء آخر أُسقط</string>
+    </dict>
+  </dict>
+  <key>cardLinkNoteCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld ملاحظة</string>
+      <key>one</key>
+      <string>ملاحظة واحدة</string>
+      <key>two</key>
+      <string>ملاحظتان</string>
+      <key>few</key>
+      <string>%1$ld ملاحظات</string>
+      <key>many</key>
+      <string>%1$ld ملاحظة</string>
+      <key>other</key>
+      <string>%1$ld ملاحظة</string>
+    </dict>
+  </dict>
+  <key>cardLinkVoteCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld صوت</string>
+      <key>one</key>
+      <string>صوت واحد</string>
+      <key>two</key>
+      <string>صوتان</string>
+      <key>few</key>
+      <string>%1$ld أصوات</string>
+      <key>many</key>
+      <string>%1$ld صوتًا</string>
+      <key>other</key>
+      <string>%1$ld صوت</string>
+    </dict>
+  </dict>
+  <key>cardLinkVotesFromLink</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld صوت من الرابط</string>
+      <key>one</key>
+      <string>صوت واحد من الرابط</string>
+      <key>two</key>
+      <string>صوتان من الرابط</string>
+      <key>few</key>
+      <string>%1$ld أصوات من الرابط</string>
+      <key>many</key>
+      <string>%1$ld صوتًا من الرابط</string>
+      <key>other</key>
+      <string>%1$ld صوت من الرابط</string>
     </dict>
   </dict>
   <key>cardNoteQueued</key>
@@ -1203,6 +1563,102 @@
       <string>%1$ld جزء محذوف</string>
     </dict>
   </dict>
+  <key>cardRevisionLineMoreSections</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld قسم آخر</string>
+      <key>one</key>
+      <string>%1$ld قسم آخر</string>
+      <key>two</key>
+      <string>%1$ld قسمان آخران</string>
+      <key>few</key>
+      <string>%1$ld أقسام أخرى</string>
+      <key>many</key>
+      <string>%1$ld قسمًا آخر</string>
+      <key>other</key>
+      <string>%1$ld قسم آخر</string>
+    </dict>
+  </dict>
+  <key>cardRevisionLineNamedNumbered</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@number@</string>
+    <key>number</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>«%1$@ %2$ld»</string>
+      <key>one</key>
+      <string>«%1$@ %2$ld»</string>
+      <key>two</key>
+      <string>«%1$@ %2$ld»</string>
+      <key>few</key>
+      <string>«%1$@ %2$ld»</string>
+      <key>many</key>
+      <string>«%1$@ %2$ld»</string>
+      <key>other</key>
+      <string>«%1$@ %2$ld»</string>
+    </dict>
+  </dict>
+  <key>cardRevisionLinkChange</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@number@</string>
+    <key>number</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>التغيير %1$ld</string>
+      <key>one</key>
+      <string>التغيير %1$ld</string>
+      <key>two</key>
+      <string>التغيير %1$ld</string>
+      <key>few</key>
+      <string>التغيير %1$ld</string>
+      <key>many</key>
+      <string>التغيير %1$ld</string>
+      <key>other</key>
+      <string>التغيير %1$ld</string>
+    </dict>
+  </dict>
+  <key>cardRevisionLinkNumbered</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@number@</string>
+    <key>number</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$@ %2$ld</string>
+      <key>one</key>
+      <string>%1$@ %2$ld</string>
+      <key>two</key>
+      <string>%1$@ %2$ld</string>
+      <key>few</key>
+      <string>%1$@ %2$ld</string>
+      <key>many</key>
+      <string>%1$@ %2$ld</string>
+      <key>other</key>
+      <string>%1$@ %2$ld</string>
+    </dict>
+  </dict>
   <key>cardRunFinished</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -1297,6 +1753,150 @@
       <string>لدى %1$@ إعادات تعيين محفوظة (%2$ld) يمكنك استخدام إحداها الآن لتجديد رصيده.</string>
       <key>other</key>
       <string>لدى %1$@ إعادات تعيين محفوظة (%2$ld) يمكنك استخدام إحداها الآن لتجديد رصيده.</string>
+    </dict>
+  </dict>
+  <key>cardShareAllowanceUnlimited</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld رابط مجاني قيد الاستخدام، بلا حد.</string>
+      <key>one</key>
+      <string>رابط مجاني واحد قيد الاستخدام، بلا حد.</string>
+      <key>two</key>
+      <string>رابطان مجانيان قيد الاستخدام، بلا حد.</string>
+      <key>few</key>
+      <string>%1$ld روابط مجانية قيد الاستخدام، بلا حد.</string>
+      <key>many</key>
+      <string>%1$ld رابطًا مجانيًا قيد الاستخدام، بلا حد.</string>
+      <key>other</key>
+      <string>%1$ld رابط مجاني قيد الاستخدام، بلا حد.</string>
+    </dict>
+  </dict>
+  <key>cardShareDayCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld يوم</string>
+      <key>one</key>
+      <string>%1$ld يوم</string>
+      <key>two</key>
+      <string>%1$ld يومان</string>
+      <key>few</key>
+      <string>%1$ld أيام</string>
+      <key>many</key>
+      <string>%1$ld يومًا</string>
+      <key>other</key>
+      <string>%1$ld يوم</string>
+    </dict>
+  </dict>
+  <key>cardShareDayCountAfterFirstWeek</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld يوم، بعد أسبوعك الأول</string>
+      <key>one</key>
+      <string>%1$ld يوم، بعد أسبوعك الأول</string>
+      <key>two</key>
+      <string>%1$ld يومان، بعد أسبوعك الأول</string>
+      <key>few</key>
+      <string>%1$ld أيام، بعد أسبوعك الأول</string>
+      <key>many</key>
+      <string>%1$ld يومًا، بعد أسبوعك الأول</string>
+      <key>other</key>
+      <string>%1$ld يوم، بعد أسبوعك الأول</string>
+    </dict>
+  </dict>
+  <key>cardShareDayCountFrom</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld يوم، اعتبارًا من %2$@</string>
+      <key>one</key>
+      <string>%1$ld يوم، اعتبارًا من %2$@</string>
+      <key>two</key>
+      <string>%1$ld يومان، اعتبارًا من %2$@</string>
+      <key>few</key>
+      <string>%1$ld أيام، اعتبارًا من %2$@</string>
+      <key>many</key>
+      <string>%1$ld يومًا، اعتبارًا من %2$@</string>
+      <key>other</key>
+      <string>%1$ld يوم، اعتبارًا من %2$@</string>
+    </dict>
+  </dict>
+  <key>cardShareDetailCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld مرة</string>
+      <key>one</key>
+      <string>%1$ld مرة</string>
+      <key>two</key>
+      <string>%1$ld مرتان</string>
+      <key>few</key>
+      <string>%1$ld مرات</string>
+      <key>many</key>
+      <string>%1$ld مرةً</string>
+      <key>other</key>
+      <string>%1$ld مرة</string>
+    </dict>
+  </dict>
+  <key>cardSkipStripExempt</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>يقول %3$@ إن تسجيل دخولك معفى من مجموعات القواعد %2$@، لذا لا يطبق أيًا من قواعدها على هذا الدمج.</string>
+      <key>one</key>
+      <string>يقول %3$@ إن تسجيل دخولك معفى من مجموعة القواعد %2$@، لذا لا يطبق أيًا من قواعدها على هذا الدمج.</string>
+      <key>two</key>
+      <string>يقول %3$@ إن تسجيل دخولك معفى من مجموعتي القواعد %2$@، لذا لا يطبق أيًا من قواعدهما على هذا الدمج.</string>
+      <key>few</key>
+      <string>يقول %3$@ إن تسجيل دخولك معفى من مجموعات القواعد %2$@، لذا لا يطبق أيًا من قواعدها على هذا الدمج.</string>
+      <key>many</key>
+      <string>يقول %3$@ إن تسجيل دخولك معفى من مجموعات القواعد %2$@، لذا لا يطبق أيًا من قواعدها على هذا الدمج.</string>
+      <key>other</key>
+      <string>يقول %3$@ إن تسجيل دخولك معفى من مجموعات القواعد %2$@، لذا لا يطبق أيًا من قواعدها على هذا الدمج.</string>
     </dict>
   </dict>
   <key>cardThreadJumpNew</key>
@@ -1563,6 +2163,102 @@
       <string>%2$ld خطوة أخرى لم تبدأ · يبقى نائب القبطان يعمل على %1$@</string>
     </dict>
   </dict>
+  <key>devicesMoveStepAboutFiles</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لا ملفات</string>
+      <key>one</key>
+      <string>نحو ملف واحد</string>
+      <key>two</key>
+      <string>نحو ملفين</string>
+      <key>few</key>
+      <string>نحو %1$ld ملفات</string>
+      <key>many</key>
+      <string>نحو %1$ld ملفًا</string>
+      <key>other</key>
+      <string>نحو %1$ld ملف</string>
+    </dict>
+  </dict>
+  <key>devicesMoveStepFiles</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لا ملفات</string>
+      <key>one</key>
+      <string>ملف واحد</string>
+      <key>two</key>
+      <string>ملفان</string>
+      <key>few</key>
+      <string>%1$ld ملفات</string>
+      <key>many</key>
+      <string>%1$ld ملفًا</string>
+      <key>other</key>
+      <string>%1$ld ملف</string>
+    </dict>
+  </dict>
+  <key>devicesMoveStepProjectCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لا مشاريع</string>
+      <key>one</key>
+      <string>مشروع واحد</string>
+      <key>two</key>
+      <string>مشروعان</string>
+      <key>few</key>
+      <string>%1$ld مشاريع</string>
+      <key>many</key>
+      <string>%1$ld مشروعًا</string>
+      <key>other</key>
+      <string>%1$ld مشروع</string>
+    </dict>
+  </dict>
+  <key>feedBatchAnswerSendBack</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>أُرجع %1$ld تغيير من الدفعة المعلّقة</string>
+      <key>one</key>
+      <string>أُرجع %1$ld تغيير من الدفعة المعلّقة</string>
+      <key>two</key>
+      <string>أُرجع %1$ld تغييران من الدفعة المعلّقة</string>
+      <key>few</key>
+      <string>أُرجعت %1$ld تغييرات من الدفعة المعلّقة</string>
+      <key>many</key>
+      <string>أُرجع %1$ld تغييرًا من الدفعة المعلّقة</string>
+      <key>other</key>
+      <string>أُرجع %1$ld تغيير من الدفعة المعلّقة</string>
+    </dict>
+  </dict>
   <key>feedBatchFormedMany</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -1609,6 +2305,30 @@
       <string>%3$@: دُمج %2$@ مع %1$ld تغييرًا، بإيداع واحد لكل تغيير.</string>
       <key>other</key>
       <string>%3$@: دُمج %2$@ مع %1$ld تغيير، بإيداع واحد لكل تغيير.</string>
+    </dict>
+  </dict>
+  <key>feedComputerCopiesKept</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%2$@: %1$ld مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: %3$@.</string>
+      <key>one</key>
+      <string>%2$@: مهمة مغلقة واحدة تحتفظ بنسخة عملها لأن عملها تعذّر حفظه أولًا: %3$@.</string>
+      <key>two</key>
+      <string>%2$@: مهمتان مغلقتان تحتفظان بنسختي عملهما لأن عملهما تعذّر حفظه أولًا: %3$@.</string>
+      <key>few</key>
+      <string>%2$@: %1$ld مهام مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: %3$@.</string>
+      <key>many</key>
+      <string>%2$@: %1$ld مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: %3$@.</string>
+      <key>other</key>
+      <string>%2$@: %1$ld مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: %3$@.</string>
     </dict>
   </dict>
   <key>feedRepairsCapped</key>
@@ -1801,6 +2521,30 @@
       <string>%2$@ مفعّلة.</string>
       <key>other</key>
       <string>%2$@ مفعّلة.</string>
+    </dict>
+  </dict>
+  <key>keptOpenWorkParts</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>أجزاؤها %2$@ ما زالت مفتوحة</string>
+      <key>one</key>
+      <string>جزؤها %2$@ ما زال مفتوحًا</string>
+      <key>two</key>
+      <string>جزآها %2$@ ما زالا مفتوحين</string>
+      <key>few</key>
+      <string>أجزاؤها %2$@ ما زالت مفتوحة</string>
+      <key>many</key>
+      <string>أجزاؤها %2$@ ما زالت مفتوحة</string>
+      <key>other</key>
+      <string>أجزاؤها %2$@ ما زالت مفتوحة</string>
     </dict>
   </dict>
   <key>knowledgePanelAllDirections</key>
@@ -2185,6 +2929,54 @@
       <string>%1$ld مصدرًا</string>
       <key>other</key>
       <string>%1$ld مصدر</string>
+    </dict>
+  </dict>
+  <key>localYesCliEnded</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لم تُنهَ أي موافقة.</string>
+      <key>one</key>
+      <string>أُنهيت موافقة واحدة.</string>
+      <key>two</key>
+      <string>أُنهيت موافقتان.</string>
+      <key>few</key>
+      <string>أُنهيت %1$ld موافقات.</string>
+      <key>many</key>
+      <string>أُنهيت %1$ld موافقة.</string>
+      <key>other</key>
+      <string>أُنهيت %1$ld موافقة.</string>
+    </dict>
+  </dict>
+  <key>modelWhyUnplaced</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld نموذج معروض إضافي بلا مستوى</string>
+      <key>one</key>
+      <string>%1$ld نموذج معروض إضافي بلا مستوى</string>
+      <key>two</key>
+      <string>%1$ld نموذجان معروضان إضافيان بلا مستوى</string>
+      <key>few</key>
+      <string>%1$ld نماذج معروضة إضافية بلا مستوى</string>
+      <key>many</key>
+      <string>%1$ld نموذجًا معروضًا إضافيًا بلا مستوى</string>
+      <key>other</key>
+      <string>%1$ld نموذج معروض إضافي بلا مستوى</string>
     </dict>
   </dict>
   <key>nowPanelBoardDroppedToggle</key>
@@ -3027,6 +3819,30 @@
       <string>إعطاء أسرار إلى %1$ld برنامج لمهامها</string>
     </dict>
   </dict>
+  <key>phoneSettingsMoreComputers</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%2$@ · %1$ld حاسوب آخر</string>
+      <key>one</key>
+      <string>%2$@ · حاسوب آخر واحد</string>
+      <key>two</key>
+      <string>%2$@ · حاسوبان آخران</string>
+      <key>few</key>
+      <string>%2$@ · %1$ld حواسيب أخرى</string>
+      <key>many</key>
+      <string>%2$@ · %1$ld حاسوبًا آخر</string>
+      <key>other</key>
+      <string>%2$@ · %1$ld حاسوب آخر</string>
+    </dict>
+  </dict>
   <key>phoneShortcutMoreCards</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3193,6 +4009,30 @@
       <string>%1$ld قيد العمل</string>
       <key>other</key>
       <string>%1$ld قيد العمل</string>
+    </dict>
+  </dict>
+  <key>projectFilesFaultLongKey</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@limit@</string>
+    <key>limit</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%2$@ اسمه أطول من %1$ld حرف؛ الاسم الأقصر يعمل.</string>
+      <key>one</key>
+      <string>%2$@ اسمه أطول من %1$ld حرف؛ الاسم الأقصر يعمل.</string>
+      <key>two</key>
+      <string>%2$@ اسمه أطول من %1$ld حرفين؛ الاسم الأقصر يعمل.</string>
+      <key>few</key>
+      <string>%2$@ اسمه أطول من %1$ld أحرف؛ الاسم الأقصر يعمل.</string>
+      <key>many</key>
+      <string>%2$@ اسمه أطول من %1$ld حرفًا؛ الاسم الأقصر يعمل.</string>
+      <key>other</key>
+      <string>%2$@ اسمه أطول من %1$ld حرف؛ الاسم الأقصر يعمل.</string>
     </dict>
   </dict>
   <key>projectSummaryIdle</key>
@@ -3459,6 +4299,78 @@
       <string>تنضم %1$ld مهمة مفتوحة إلى %2$@ مع الاحتفاظ برموزها:</string>
     </dict>
   </dict>
+  <key>projectsMovePanels</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>تنتقل %1$ld لوحة من ملفات المستودعات المنقولة إلى %2$@ وهي متوقفة؛ أضف كلًّا منها هناك من جديد لعرضها.</string>
+      <key>one</key>
+      <string>تنتقل %1$ld لوحة من ملفات المستودعات المنقولة إلى %2$@ وهي متوقفة؛ أضفها هناك من جديد لعرضها.</string>
+      <key>two</key>
+      <string>تنتقل %1$ld لوحتان من ملفات المستودعات المنقولة إلى %2$@ وهما متوقفتان؛ أضف كلًّا منهما هناك من جديد لعرضها.</string>
+      <key>few</key>
+      <string>تنتقل %1$ld لوحات من ملفات المستودعات المنقولة إلى %2$@ وهي متوقفة؛ أضف كلًّا منها هناك من جديد لعرضها.</string>
+      <key>many</key>
+      <string>تنتقل %1$ld لوحةً من ملفات المستودعات المنقولة إلى %2$@ وهي متوقفة؛ أضف كلًّا منها هناك من جديد لعرضها.</string>
+      <key>other</key>
+      <string>تنتقل %1$ld لوحة من ملفات المستودعات المنقولة إلى %2$@ وهي متوقفة؛ أضف كلًّا منها هناك من جديد لعرضها.</string>
+    </dict>
+  </dict>
+  <key>projectsMoveRunbooks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>تنتقل %1$ld دليل تشغيل من ملفات المستودعات المنقولة إلى %2$@ وهي متوقفة؛ أضف كلًّا منها هناك من جديد لاستخدامه.</string>
+      <key>one</key>
+      <string>ينتقل %1$ld دليل تشغيل من ملفات المستودعات المنقولة إلى %2$@ وهو متوقف؛ أضفه هناك من جديد لاستخدامه.</string>
+      <key>two</key>
+      <string>ينتقل %1$ld دليلا تشغيل من ملفات المستودعات المنقولة إلى %2$@ وهما متوقفان؛ أضف كلًّا منهما هناك من جديد لاستخدامه.</string>
+      <key>few</key>
+      <string>تنتقل %1$ld أدلة تشغيل من ملفات المستودعات المنقولة إلى %2$@ وهي متوقفة؛ أضف كلًّا منها هناك من جديد لاستخدامه.</string>
+      <key>many</key>
+      <string>تنتقل %1$ld دليلَ تشغيل من ملفات المستودعات المنقولة إلى %2$@ وهي متوقفة؛ أضف كلًّا منها هناك من جديد لاستخدامه.</string>
+      <key>other</key>
+      <string>تنتقل %1$ld دليل تشغيل من ملفات المستودعات المنقولة إلى %2$@ وهي متوقفة؛ أضف كلًّا منها هناك من جديد لاستخدامه.</string>
+    </dict>
+  </dict>
+  <key>projectsPickerCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld من %2$@ مختارة</string>
+      <key>one</key>
+      <string>%1$ld من %2$@ مختار</string>
+      <key>two</key>
+      <string>%1$ld من %2$@ مختاران</string>
+      <key>few</key>
+      <string>%1$ld من %2$@ مختارة</string>
+      <key>many</key>
+      <string>%1$ld من %2$@ مختارًا</string>
+      <key>other</key>
+      <string>%1$ld من %2$@ مختارة</string>
+    </dict>
+  </dict>
   <key>projectsSetupBatchTitle</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3481,6 +4393,78 @@
       <string>إضافة %1$ld مشروعًا؟</string>
       <key>other</key>
       <string>إضافة %1$ld مشروع؟</string>
+    </dict>
+  </dict>
+  <key>projectsSetupPanels</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>تجلب ملفاته %1$ld لوحة تصل متوقفة؛ شغّل كلًّا منها من الإعدادات، اللوحات.</string>
+      <key>one</key>
+      <string>تجلب ملفاته %1$ld لوحة تصل متوقفة؛ شغّلها من الإعدادات، اللوحات.</string>
+      <key>two</key>
+      <string>تجلب ملفاته %1$ld لوحتين تصلان متوقفتين؛ شغّل كلًّا منهما من الإعدادات، اللوحات.</string>
+      <key>few</key>
+      <string>تجلب ملفاته %1$ld لوحات تصل متوقفة؛ شغّل كلًّا منها من الإعدادات، اللوحات.</string>
+      <key>many</key>
+      <string>تجلب ملفاته %1$ld لوحةً تصل متوقفة؛ شغّل كلًّا منها من الإعدادات، اللوحات.</string>
+      <key>other</key>
+      <string>تجلب ملفاته %1$ld لوحة تصل متوقفة؛ شغّل كلًّا منها من الإعدادات، اللوحات.</string>
+    </dict>
+  </dict>
+  <key>projectsSetupRunbooks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>تجلب ملفاته %1$ld دليل تشغيل تصل متوقفة؛ شغّل كلًّا منها من الإعدادات، أدلة التشغيل.</string>
+      <key>one</key>
+      <string>تجلب ملفاته %1$ld دليل تشغيل يصل متوقفًا؛ شغّله من الإعدادات، أدلة التشغيل.</string>
+      <key>two</key>
+      <string>تجلب ملفاته %1$ld دليلَي تشغيل يصلان متوقفين؛ شغّل كلًّا منهما من الإعدادات، أدلة التشغيل.</string>
+      <key>few</key>
+      <string>تجلب ملفاته %1$ld أدلة تشغيل تصل متوقفة؛ شغّل كلًّا منها من الإعدادات، أدلة التشغيل.</string>
+      <key>many</key>
+      <string>تجلب ملفاته %1$ld دليلَ تشغيل تصل متوقفة؛ شغّل كلًّا منها من الإعدادات، أدلة التشغيل.</string>
+      <key>other</key>
+      <string>تجلب ملفاته %1$ld دليل تشغيل تصل متوقفة؛ شغّل كلًّا منها من الإعدادات، أدلة التشغيل.</string>
+    </dict>
+  </dict>
+  <key>projectsTagCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld مشروع</string>
+      <key>one</key>
+      <string>مشروع واحد</string>
+      <key>two</key>
+      <string>مشروعان</string>
+      <key>few</key>
+      <string>%1$ld مشاريع</string>
+      <key>many</key>
+      <string>%1$ld مشروعًا</string>
+      <key>other</key>
+      <string>%1$ld مشروع</string>
     </dict>
   </dict>
   <key>recordAgeDays</key>
@@ -3553,6 +4537,30 @@
       <string>قبل %1$ld دقيقةً</string>
       <key>other</key>
       <string>قبل %1$ld دقيقة</string>
+    </dict>
+  </dict>
+  <key>recordCompacted</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>طُوي %1$ld حدث سابق</string>
+      <key>one</key>
+      <string>طُوي %1$ld حدث سابق</string>
+      <key>two</key>
+      <string>طُوي %1$ld حدثان سابقان</string>
+      <key>few</key>
+      <string>طُوي %1$ld أحداث سابقة</string>
+      <key>many</key>
+      <string>طُوي %1$ld حدثًا سابقًا</string>
+      <key>other</key>
+      <string>طُوي %1$ld حدث سابق</string>
     </dict>
   </dict>
   <key>recordFoldedMore</key>
@@ -3649,6 +4657,270 @@
       <string>المعرفة: %1$ld</string>
       <key>other</key>
       <string>المعرفة: %1$ld</string>
+    </dict>
+  </dict>
+  <key>recordNoteCrewAnsweringAgain</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>جارٍ الرد من جديد بعد %1$ld محاولة فاشلة لدى مزوّده</string>
+      <key>one</key>
+      <string>جارٍ الرد من جديد بعد %1$ld محاولة فاشلة لدى مزوّده</string>
+      <key>two</key>
+      <string>جارٍ الرد من جديد بعد %1$ld محاولتين فاشلتين لدى مزوّده</string>
+      <key>few</key>
+      <string>جارٍ الرد من جديد بعد %1$ld محاولات فاشلة لدى مزوّده</string>
+      <key>many</key>
+      <string>جارٍ الرد من جديد بعد %1$ld محاولةً فاشلةً لدى مزوّده</string>
+      <key>other</key>
+      <string>جارٍ الرد من جديد بعد %1$ld محاولة فاشلة لدى مزوّده</string>
+    </dict>
+  </dict>
+  <key>recordNoteCrewLintAtCommit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>تدقيق الشيفرة عند الإيداع: %1$ld مخالفة - %2$@</string>
+      <key>one</key>
+      <string>تدقيق الشيفرة عند الإيداع: %1$ld مخالفة - %2$@</string>
+      <key>two</key>
+      <string>تدقيق الشيفرة عند الإيداع: %1$ld مخالفتان - %2$@</string>
+      <key>few</key>
+      <string>تدقيق الشيفرة عند الإيداع: %1$ld مخالفات - %2$@</string>
+      <key>many</key>
+      <string>تدقيق الشيفرة عند الإيداع: %1$ld مخالفةً - %2$@</string>
+      <key>other</key>
+      <string>تدقيق الشيفرة عند الإيداع: %1$ld مخالفة - %2$@</string>
+    </dict>
+  </dict>
+  <key>recordNoteCrewQuietSteersUnread</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld إرشاد غير مقروء</string>
+      <key>one</key>
+      <string>%1$ld إرشاد غير مقروء</string>
+      <key>two</key>
+      <string>%1$ld إرشادان غير مقروءين</string>
+      <key>few</key>
+      <string>%1$ld إرشادات غير مقروءة</string>
+      <key>many</key>
+      <string>%1$ld إرشادًا غير مقروء</string>
+      <key>other</key>
+      <string>%1$ld إرشاد غير مقروء</string>
+    </dict>
+  </dict>
+  <key>recordNoteHostKeptCommits</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld إيداع لها لم يُدمج بعد</string>
+      <key>one</key>
+      <string>%1$ld إيداع لها لم يُدمج بعد</string>
+      <key>two</key>
+      <string>%1$ld إيداعين لها لم يُدمجا بعد</string>
+      <key>few</key>
+      <string>%1$ld إيداعات لها لم تُدمج بعد</string>
+      <key>many</key>
+      <string>%1$ld إيداعًا لها لم تُدمج بعد</string>
+      <key>other</key>
+      <string>%1$ld إيداع لها لم يُدمج بعد</string>
+    </dict>
+  </dict>
+  <key>recordNoteHostKeptCommitsAndEdits</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld إيداع لها لم يُدمج بعد وتعديلاتها غير المودَعة</string>
+      <key>one</key>
+      <string>%1$ld إيداع لها لم يُدمج بعد وتعديلاتها غير المودَعة</string>
+      <key>two</key>
+      <string>%1$ld إيداعين لها لم يُدمجا بعد وتعديلاتها غير المودَعة</string>
+      <key>few</key>
+      <string>%1$ld إيداعات لها لم تُدمج بعد وتعديلاتها غير المودَعة</string>
+      <key>many</key>
+      <string>%1$ld إيداعًا لها لم تُدمج بعد وتعديلاتها غير المودَعة</string>
+      <key>other</key>
+      <string>%1$ld إيداع لها لم يُدمج بعد وتعديلاتها غير المودَعة</string>
+    </dict>
+  </dict>
+  <key>recordNoteMergeBatchSentBack</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>أرجعت %1$ld تغيير من الدفعة المعلّقة: %2$@</string>
+      <key>one</key>
+      <string>أرجعت تغييرًا واحدًا من الدفعة المعلّقة: %2$@</string>
+      <key>two</key>
+      <string>أرجعت %1$ld تغييرين من الدفعة المعلّقة: %2$@</string>
+      <key>few</key>
+      <string>أرجعت %1$ld تغييرات من الدفعة المعلّقة: %2$@</string>
+      <key>many</key>
+      <string>أرجعت %1$ld تغييرًا من الدفعة المعلّقة: %2$@</string>
+      <key>other</key>
+      <string>أرجعت %1$ld تغيير من الدفعة المعلّقة: %2$@</string>
+    </dict>
+  </dict>
+  <key>recordNoteMergeBatchSentBackFix</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>أرجعت %1$ld تغيير من الدفعة المعلّقة وأعلنت تغيير هذه المهمة تصحيحًا لها: %2$@</string>
+      <key>one</key>
+      <string>أرجعت تغييرًا واحدًا من الدفعة المعلّقة وأعلنت تغيير هذه المهمة تصحيحًا لها: %2$@</string>
+      <key>two</key>
+      <string>أرجعت %1$ld تغييرين من الدفعة المعلّقة وأعلنت تغيير هذه المهمة تصحيحًا لها: %2$@</string>
+      <key>few</key>
+      <string>أرجعت %1$ld تغييرات من الدفعة المعلّقة وأعلنت تغيير هذه المهمة تصحيحًا لها: %2$@</string>
+      <key>many</key>
+      <string>أرجعت %1$ld تغييرًا من الدفعة المعلّقة وأعلنت تغيير هذه المهمة تصحيحًا لها: %2$@</string>
+      <key>other</key>
+      <string>أرجعت %1$ld تغيير من الدفعة المعلّقة وأعلنت تغيير هذه المهمة تصحيحًا لها: %2$@</string>
+    </dict>
+  </dict>
+  <key>recordNoteTaskLeftoverKeepsHanded</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>انتقلت عملياتها المُبقاة الـ %1$ld إلى %2$@</string>
+      <key>one</key>
+      <string>انتقلت عمليتها المُبقاة إلى %2$@</string>
+      <key>two</key>
+      <string>انتقلت عمليتاها المُبقاتان إلى %2$@</string>
+      <key>few</key>
+      <string>انتقلت عملياتها المُبقاة الـ %1$ld إلى %2$@</string>
+      <key>many</key>
+      <string>انتقلت عملياتها المُبقاة الـ %1$ld إلى %2$@</string>
+      <key>other</key>
+      <string>انتقلت عملياتها المُبقاة الـ %1$ld إلى %2$@</string>
+    </dict>
+  </dict>
+  <key>recordNoteTaskLeftoverStopsHanded</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>انتقلت أوامر إيقافها الـ %1$ld إلى %2$@</string>
+      <key>one</key>
+      <string>انتقل أمر إيقافها إلى %2$@</string>
+      <key>two</key>
+      <string>انتقل أمرا إيقافها إلى %2$@</string>
+      <key>few</key>
+      <string>انتقلت أوامر إيقافها الـ %1$ld إلى %2$@</string>
+      <key>many</key>
+      <string>انتقلت أوامر إيقافها الـ %1$ld إلى %2$@</string>
+      <key>other</key>
+      <string>انتقلت أوامر إيقافها الـ %1$ld إلى %2$@</string>
+    </dict>
+  </dict>
+  <key>recordNoteTaskLeftoversRemoved</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>أُزيلت الملفات المتبقية: %1$ld شيء تركه فرد طاقمها، %2$@</string>
+      <key>one</key>
+      <string>أُزيلت الملفات المتبقية: %1$ld شيء تركه فرد طاقمها، %2$@</string>
+      <key>two</key>
+      <string>أُزيلت الملفات المتبقية: %1$ld شيئان تركهما فرد طاقمها، %2$@</string>
+      <key>few</key>
+      <string>أُزيلت الملفات المتبقية: %1$ld أشياء تركها فرد طاقمها، %2$@</string>
+      <key>many</key>
+      <string>أُزيلت الملفات المتبقية: %1$ld شيئًا تركه فرد طاقمها، %2$@</string>
+      <key>other</key>
+      <string>أُزيلت الملفات المتبقية: %1$ld شيء تركه فرد طاقمها، %2$@</string>
+    </dict>
+  </dict>
+  <key>recordNoteTaskLeftoversRemovedEvidenceAnd</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>أُزيلت الملفات المتبقية: مجلد الأدلة و%1$ld شيء آخر تركه فرد طاقمها، %2$@</string>
+      <key>one</key>
+      <string>أُزيلت الملفات المتبقية: مجلد الأدلة و%1$ld شيء آخر تركه فرد طاقمها، %2$@</string>
+      <key>two</key>
+      <string>أُزيلت الملفات المتبقية: مجلد الأدلة و%1$ld شيئان آخران تركهما فرد طاقمها، %2$@</string>
+      <key>few</key>
+      <string>أُزيلت الملفات المتبقية: مجلد الأدلة و%1$ld أشياء أخرى تركها فرد طاقمها، %2$@</string>
+      <key>many</key>
+      <string>أُزيلت الملفات المتبقية: مجلد الأدلة و%1$ld شيئًا آخر تركه فرد طاقمها، %2$@</string>
+      <key>other</key>
+      <string>أُزيلت الملفات المتبقية: مجلد الأدلة و%1$ld شيء آخر تركه فرد طاقمها، %2$@</string>
     </dict>
   </dict>
   <key>recordPartsClosedFold</key>
@@ -3915,6 +5187,30 @@
       <string>و%1$ld أخرى.</string>
     </dict>
   </dict>
+  <key>refuseNoCardInThisProjectIsPutAside</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لا توجد بطاقة موضوعة جانبًا في هذا المشروع؛ البطاقات الموضوعة جانبًا في مشاريع أخرى: %1$ld</string>
+      <key>one</key>
+      <string>لا توجد بطاقة موضوعة جانبًا في هذا المشروع؛ البطاقات الموضوعة جانبًا في مشاريع أخرى: %1$ld</string>
+      <key>two</key>
+      <string>لا توجد بطاقة موضوعة جانبًا في هذا المشروع؛ البطاقات الموضوعة جانبًا في مشاريع أخرى: %1$ld</string>
+      <key>few</key>
+      <string>لا توجد بطاقة موضوعة جانبًا في هذا المشروع؛ البطاقات الموضوعة جانبًا في مشاريع أخرى: %1$ld</string>
+      <key>many</key>
+      <string>لا توجد بطاقة موضوعة جانبًا في هذا المشروع؛ البطاقات الموضوعة جانبًا في مشاريع أخرى: %1$ld</string>
+      <key>other</key>
+      <string>لا توجد بطاقة موضوعة جانبًا في هذا المشروع؛ البطاقات الموضوعة جانبًا في مشاريع أخرى: %1$ld</string>
+    </dict>
+  </dict>
   <key>secretsAllowShort</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4118,17 +5414,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>السماح بـ %1$ld استخدام للأسرار كما يعرضها Infinitary الآن وفي كل مرة يُطلب فيها مجددًا.</string>
+      <string>السماح بـ %1$ld استخدام للأسرار كما يعرضها Infinitary الآن، وضبط أسرارها على «مسموح دائمًا» لأي برنامج.</string>
       <key>one</key>
-      <string>السماح باستخدام الأسرار المعروض في Infinitary الآن وفي كل مرة يُطلب فيها مجددًا.</string>
+      <string>السماح باستخدام الأسرار المعروض في Infinitary الآن، وضبط أسراره على «مسموح دائمًا» لأي برنامج.</string>
       <key>two</key>
-      <string>السماح باستخدامي الأسرار المعروضين في Infinitary الآن وفي كل مرة يُطلب فيها أي منهما مجددًا.</string>
+      <string>السماح باستخدامي الأسرار المعروضين في Infinitary الآن، وضبط أسرارهما على «مسموح دائمًا» لأي برنامج.</string>
       <key>few</key>
-      <string>السماح بـ %1$ld استخدامات للأسرار كما يعرضها Infinitary الآن وفي كل مرة يُطلب فيها أي منها مجددًا.</string>
+      <string>السماح بـ %1$ld استخدامات للأسرار كما يعرضها Infinitary الآن، وضبط أسرارها على «مسموح دائمًا» لأي برنامج.</string>
       <key>many</key>
-      <string>السماح بـ %1$ld استخدامًا للأسرار كما يعرضها Infinitary الآن وفي كل مرة يُطلب فيها أي منها مجددًا.</string>
+      <string>السماح بـ %1$ld استخدامًا للأسرار كما يعرضها Infinitary الآن، وضبط أسرارها على «مسموح دائمًا» لأي برنامج.</string>
       <key>other</key>
-      <string>السماح بـ %1$ld استخدام للأسرار كما يعرضها Infinitary الآن وفي كل مرة يُطلب فيها أي منها مجددًا.</string>
+      <string>السماح بـ %1$ld استخدام للأسرار كما يعرضها Infinitary الآن، وضبط أسرارها على «مسموح دائمًا» لأي برنامج.</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmOnce</key>
@@ -4251,6 +5547,78 @@
       <string>%1$@ · %2$ld تحتاج إلى تسجيل الدخول</string>
     </dict>
   </dict>
+  <key>settingsAutomationCostDay</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>يعمل نحو %1$ld مرة في اليوم. كل تشغيل جولة لنائب القبطان، حتى إن لم يتغير شيء.</string>
+      <key>one</key>
+      <string>يعمل نحو مرة واحدة في اليوم. كل تشغيل جولة لنائب القبطان، حتى إن لم يتغير شيء.</string>
+      <key>two</key>
+      <string>يعمل نحو مرتين في اليوم. كل تشغيل جولة لنائب القبطان، حتى إن لم يتغير شيء.</string>
+      <key>few</key>
+      <string>يعمل نحو %1$ld مرات في اليوم. كل تشغيل جولة لنائب القبطان، حتى إن لم يتغير شيء.</string>
+      <key>many</key>
+      <string>يعمل نحو %1$ld مرة في اليوم. كل تشغيل جولة لنائب القبطان، حتى إن لم يتغير شيء.</string>
+      <key>other</key>
+      <string>يعمل نحو %1$ld مرة في اليوم. كل تشغيل جولة لنائب القبطان، حتى إن لم يتغير شيء.</string>
+    </dict>
+  </dict>
+  <key>settingsAutomationCostWatch</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>يتحقق كل %1$ld دقيقة دون استهلاك حصتك. كل تغيير جولة واحدة لنائب القبطان، بحد أقصى %2$@ في الساعة.</string>
+      <key>one</key>
+      <string>يتحقق كل دقيقة دون استهلاك حصتك. كل تغيير جولة واحدة لنائب القبطان، بحد أقصى %2$@ في الساعة.</string>
+      <key>two</key>
+      <string>يتحقق كل دقيقتين دون استهلاك حصتك. كل تغيير جولة واحدة لنائب القبطان، بحد أقصى %2$@ في الساعة.</string>
+      <key>few</key>
+      <string>يتحقق كل %1$ld دقائق دون استهلاك حصتك. كل تغيير جولة واحدة لنائب القبطان، بحد أقصى %2$@ في الساعة.</string>
+      <key>many</key>
+      <string>يتحقق كل %1$ld دقيقة دون استهلاك حصتك. كل تغيير جولة واحدة لنائب القبطان، بحد أقصى %2$@ في الساعة.</string>
+      <key>other</key>
+      <string>يتحقق كل %1$ld دقيقة دون استهلاك حصتك. كل تغيير جولة واحدة لنائب القبطان، بحد أقصى %2$@ في الساعة.</string>
+    </dict>
+  </dict>
+  <key>settingsAutomationCostWeek</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>يعمل نحو %1$ld مرة في الأسبوع. كل تشغيل جولة لنائب القبطان، حتى إن لم يتغير شيء.</string>
+      <key>one</key>
+      <string>يعمل نحو مرة واحدة في الأسبوع. كل تشغيل جولة لنائب القبطان، حتى إن لم يتغير شيء.</string>
+      <key>two</key>
+      <string>يعمل نحو مرتين في الأسبوع. كل تشغيل جولة لنائب القبطان، حتى إن لم يتغير شيء.</string>
+      <key>few</key>
+      <string>يعمل نحو %1$ld مرات في الأسبوع. كل تشغيل جولة لنائب القبطان، حتى إن لم يتغير شيء.</string>
+      <key>many</key>
+      <string>يعمل نحو %1$ld مرة في الأسبوع. كل تشغيل جولة لنائب القبطان، حتى إن لم يتغير شيء.</string>
+      <key>other</key>
+      <string>يعمل نحو %1$ld مرة في الأسبوع. كل تشغيل جولة لنائب القبطان، حتى إن لم يتغير شيء.</string>
+    </dict>
+  </dict>
   <key>settingsAutomationRunCatchingUpMissed</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4321,6 +5689,54 @@
       <string>في كل مرة تصل فيها أحداث جديدة. يتحقق Infinitary كل %1$ld دقيقة.</string>
       <key>other</key>
       <string>في كل مرة تصل فيها أحداث جديدة. يتحقق Infinitary كل %1$ld دقيقة.</string>
+    </dict>
+  </dict>
+  <key>settingsDecisionsAnswerTagsFit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld وسم يناسب</string>
+      <key>one</key>
+      <string>%1$ld وسم يناسب</string>
+      <key>two</key>
+      <string>%1$ld وسمان يناسبان</string>
+      <key>few</key>
+      <string>%1$ld وسوم تناسب</string>
+      <key>many</key>
+      <string>%1$ld وسمًا يناسب</string>
+      <key>other</key>
+      <string>%1$ld وسم يناسب</string>
+    </dict>
+  </dict>
+  <key>settingsDecisionsModelCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld نموذج قرارات</string>
+      <key>one</key>
+      <string>نموذج قرارات واحد</string>
+      <key>two</key>
+      <string>نموذجا قرارات</string>
+      <key>few</key>
+      <string>%1$ld نماذج قرارات</string>
+      <key>many</key>
+      <string>%1$ld نموذجًا للقرارات</string>
+      <key>other</key>
+      <string>%1$ld نموذج قرارات</string>
     </dict>
   </dict>
   <key>settingsDevicesCarryAsk</key>
@@ -4441,6 +5857,30 @@
       <string>تتوقف مهامه الـ%1$ld في %2$@. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.</string>
       <key>other</key>
       <string>تتوقف مهامه الـ%1$ld في %2$@. ثم يزيل Infinitary ما أعدّه هناك، مع تسجيلات الدخول.</string>
+    </dict>
+  </dict>
+  <key>settingsDevicesSchedulerOffWaiting</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld تشغيل ينتظر هناك يبدأ فورًا.</string>
+      <key>one</key>
+      <string>%1$ld تشغيل ينتظر هناك يبدأ فورًا.</string>
+      <key>two</key>
+      <string>%1$ld تشغيلان ينتظران هناك يبدآن فورًا.</string>
+      <key>few</key>
+      <string>%1$ld تشغيلات تنتظر هناك تبدأ فورًا.</string>
+      <key>many</key>
+      <string>%1$ld تشغيلًا تنتظر هناك تبدأ فورًا.</string>
+      <key>other</key>
+      <string>%1$ld تشغيل ينتظر هناك يبدأ فورًا.</string>
     </dict>
   </dict>
   <key>settingsDevicesStandbyCatchingUp</key>
@@ -4611,6 +6051,30 @@
       <string>%2$@ يحذف الآن نهائيًا الملفات المحتفظ بها لـ %1$ld مهمة.</string>
     </dict>
   </dict>
+  <key>settingsGeneralResetOpenLinks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>ينتهي أولًا %1$ld رابط لبطاقة مشتركة.</string>
+      <key>one</key>
+      <string>ينتهي أولًا %1$ld رابط لبطاقة مشتركة.</string>
+      <key>two</key>
+      <string>ينتهي أولًا %1$ld رابطان لبطاقتين مشتركتين.</string>
+      <key>few</key>
+      <string>تنتهي أولًا %1$ld روابط لبطاقات مشتركة.</string>
+      <key>many</key>
+      <string>ينتهي أولًا %1$ld رابطًا لبطاقات مشتركة.</string>
+      <key>other</key>
+      <string>ينتهي أولًا %1$ld رابط لبطاقات مشتركة.</string>
+    </dict>
+  </dict>
   <key>settingsGeneralResetOpenTasks</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4659,6 +6123,126 @@
       <string>مُحيت %1$ld مهمة.</string>
     </dict>
   </dict>
+  <key>settingsHomeUpdateConfirmFollowers</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>ثم تتبعه %2$@ من تلقاء نفسها.</string>
+      <key>one</key>
+      <string>ثم يتبعه %2$@ من تلقاء نفسه.</string>
+      <key>two</key>
+      <string>ثم يتبعه %2$@ من تلقاء نفسيهما.</string>
+      <key>few</key>
+      <string>ثم تتبعه %2$@ من تلقاء نفسها.</string>
+      <key>many</key>
+      <string>ثم تتبعه %2$@ من تلقاء نفسها.</string>
+      <key>other</key>
+      <string>ثم تتبعه %2$@ من تلقاء نفسها.</string>
+    </dict>
+  </dict>
+  <key>settingsHomeUpdateStopsJobCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld مهمة</string>
+      <key>one</key>
+      <string>%1$ld مهمة</string>
+      <key>two</key>
+      <string>%1$ld مهمتان</string>
+      <key>few</key>
+      <string>%1$ld مهام</string>
+      <key>many</key>
+      <string>%1$ld مهمةً</string>
+      <key>other</key>
+      <string>%1$ld مهمة</string>
+    </dict>
+  </dict>
+  <key>settingsHomeUpdateStopsJobs</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld مهمة في الخلفية تتوقف عند إعادة التشغيل.</string>
+      <key>one</key>
+      <string>%1$ld مهمة في الخلفية تتوقف عند إعادة التشغيل.</string>
+      <key>two</key>
+      <string>%1$ld مهمتان في الخلفية تتوقفان عند إعادة التشغيل.</string>
+      <key>few</key>
+      <string>%1$ld مهام في الخلفية تتوقف عند إعادة التشغيل.</string>
+      <key>many</key>
+      <string>%1$ld مهمةً في الخلفية تتوقف عند إعادة التشغيل.</string>
+      <key>other</key>
+      <string>%1$ld مهمة في الخلفية تتوقف عند إعادة التشغيل.</string>
+    </dict>
+  </dict>
+  <key>settingsHomeUpdateStopsTasks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld مهمة جارية تُنهي ما تعمل عليه، لمدة أقصاها %2$@ د، ثم تستمر بعد إعادة التشغيل.</string>
+      <key>one</key>
+      <string>%1$ld مهمة جارية تُنهي ما تعمل عليه، لمدة أقصاها %2$@ د، ثم تستمر بعد إعادة التشغيل.</string>
+      <key>two</key>
+      <string>%1$ld مهمتان جاريتان تُنهيان ما تعملان عليه، لمدة أقصاها %2$@ د، ثم تستمران بعد إعادة التشغيل.</string>
+      <key>few</key>
+      <string>%1$ld مهام جارية تُنهي ما تعمل عليه، لمدة أقصاها %2$@ د، ثم تستمر بعد إعادة التشغيل.</string>
+      <key>many</key>
+      <string>%1$ld مهمةً جاريةً تُنهي ما تعمل عليه، لمدة أقصاها %2$@ د، ثم تستمر بعد إعادة التشغيل.</string>
+      <key>other</key>
+      <string>%1$ld مهمة جارية تُنهي ما تعمل عليه، لمدة أقصاها %2$@ د، ثم تستمر بعد إعادة التشغيل.</string>
+    </dict>
+  </dict>
+  <key>settingsHomeUpdateWaitingCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>في انتظار أن تُنهي %1$ld مهمة جارية ما تعمل عليه.</string>
+      <key>one</key>
+      <string>في انتظار أن تُنهي %1$ld مهمة جارية ما تعمل عليه.</string>
+      <key>two</key>
+      <string>في انتظار أن تُنهي %1$ld مهمتان جاريتان ما تعملان عليه.</string>
+      <key>few</key>
+      <string>في انتظار أن تُنهي %1$ld مهام جارية ما تعمل عليه.</string>
+      <key>many</key>
+      <string>في انتظار أن تُنهي %1$ld مهمةً جاريةً ما تعمل عليه.</string>
+      <key>other</key>
+      <string>في انتظار أن تُنهي %1$ld مهمة جارية ما تعمل عليه.</string>
+    </dict>
+  </dict>
   <key>settingsIntegrationsActionCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4683,6 +6267,126 @@
       <string>%1$ld إجراء</string>
     </dict>
   </dict>
+  <key>settingsIntegrationsDirectionYesCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld توجيه</string>
+      <key>one</key>
+      <string>توجيه واحد (%1$ld)</string>
+      <key>two</key>
+      <string>توجيهان (%1$ld)</string>
+      <key>few</key>
+      <string>%1$ld توجيهات</string>
+      <key>many</key>
+      <string>%1$ld توجيهًا</string>
+      <key>other</key>
+      <string>%1$ld توجيه</string>
+    </dict>
+  </dict>
+  <key>settingsIntegrationsGroupDestructive</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لا إجراء مدمّر</string>
+      <key>one</key>
+      <string>إجراء مدمّر واحد يحتفظ بقاعدته</string>
+      <key>two</key>
+      <string>إجراءان مدمّران يحتفظان بقاعدتيهما</string>
+      <key>few</key>
+      <string>%1$ld إجراءات مدمّرة تحتفظ بقواعدها</string>
+      <key>many</key>
+      <string>%1$ld إجراءً مدمّرًا يحتفظ بقواعده</string>
+      <key>other</key>
+      <string>%1$ld إجراء مدمّر يحتفظ بقواعده</string>
+    </dict>
+  </dict>
+  <key>settingsIntegrationsHomeLine</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>حاسوب نائب القبطان. يصل نائب القبطان والطاقم على كل حاسوب إلى %2$@ عبر تسجيلات الدخول هذه.</string>
+      <key>one</key>
+      <string>حاسوب نائب القبطان. يصل نائب القبطان والطاقم على كل حاسوب إلى %2$@ عبر تسجيل الدخول هذا.</string>
+      <key>two</key>
+      <string>حاسوب نائب القبطان. يصل نائب القبطان والطاقم على كل حاسوب إلى %2$@ عبر تسجيلات الدخول هذه.</string>
+      <key>few</key>
+      <string>حاسوب نائب القبطان. يصل نائب القبطان والطاقم على كل حاسوب إلى %2$@ عبر تسجيلات الدخول هذه.</string>
+      <key>many</key>
+      <string>حاسوب نائب القبطان. يصل نائب القبطان والطاقم على كل حاسوب إلى %2$@ عبر تسجيلات الدخول هذه.</string>
+      <key>other</key>
+      <string>حاسوب نائب القبطان. يصل نائب القبطان والطاقم على كل حاسوب إلى %2$@ عبر تسجيلات الدخول هذه.</string>
+    </dict>
+  </dict>
+  <key>settingsPhoneAutomationActive</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>نشطة: %1$ld</string>
+      <key>one</key>
+      <string>نشطة: %1$ld</string>
+      <key>two</key>
+      <string>نشطة: %1$ld</string>
+      <key>few</key>
+      <string>نشطة: %1$ld</string>
+      <key>many</key>
+      <string>نشطة: %1$ld</string>
+      <key>other</key>
+      <string>نشطة: %1$ld</string>
+    </dict>
+  </dict>
+  <key>settingsPhoneAutomationPaused</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$@ · موقوفة مؤقتًا: %2$ld</string>
+      <key>one</key>
+      <string>%1$@ · موقوفة مؤقتًا: %2$ld</string>
+      <key>two</key>
+      <string>%1$@ · موقوفة مؤقتًا: %2$ld</string>
+      <key>few</key>
+      <string>%1$@ · موقوفة مؤقتًا: %2$ld</string>
+      <key>many</key>
+      <string>%1$@ · موقوفة مؤقتًا: %2$ld</string>
+      <key>other</key>
+      <string>%1$@ · موقوفة مؤقتًا: %2$ld</string>
+    </dict>
+  </dict>
   <key>settingsPhonePauseAllAsk</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4705,6 +6409,54 @@
       <string>هل تريد إيقاف كل عمليات الأتمتة العاملة (%1$ld) مؤقتًا؟</string>
       <key>other</key>
       <string>هل تريد إيقاف كل عمليات الأتمتة العاملة (%1$ld) مؤقتًا؟</string>
+    </dict>
+  </dict>
+  <key>settingsPhoneRunbooksOff</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%2$@ · معطّلة: %1$ld</string>
+      <key>one</key>
+      <string>%2$@ · معطّلة: %1$ld</string>
+      <key>two</key>
+      <string>%2$@ · معطّلة: %1$ld</string>
+      <key>few</key>
+      <string>%2$@ · معطّلة: %1$ld</string>
+      <key>many</key>
+      <string>%2$@ · معطّلة: %1$ld</string>
+      <key>other</key>
+      <string>%2$@ · معطّلة: %1$ld</string>
+    </dict>
+  </dict>
+  <key>settingsPhoneRunbooksOn</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>مفعّلة: %1$ld</string>
+      <key>one</key>
+      <string>مفعّلة: %1$ld</string>
+      <key>two</key>
+      <string>مفعّلة: %1$ld</string>
+      <key>few</key>
+      <string>مفعّلة: %1$ld</string>
+      <key>many</key>
+      <string>مفعّلة: %1$ld</string>
+      <key>other</key>
+      <string>مفعّلة: %1$ld</string>
     </dict>
   </dict>
   <key>settingsProjectsBatchGapHours</key>
@@ -5019,6 +6771,30 @@
       <string>%1$ld مهمة</string>
     </dict>
   </dict>
+  <key>settingsSecretsCountedUses</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld استخدام في %2$@</string>
+      <key>one</key>
+      <string>%1$ld استخدام في %2$@</string>
+      <key>two</key>
+      <string>%1$ld استخدامان في %2$@</string>
+      <key>few</key>
+      <string>%1$ld استخدامات في %2$@</string>
+      <key>many</key>
+      <string>%1$ld استخدامًا في %2$@</string>
+      <key>other</key>
+      <string>%1$ld استخدام في %2$@</string>
+    </dict>
+  </dict>
   <key>settingsSpendModelsNoPrice</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -5331,6 +7107,102 @@
       <string>عدد الأرقام في %2$@: %1$ld، وذروة الطاقم في المقدمة دائمًا. اضغط رقمًا على الصورة لتغييره.</string>
     </dict>
   </dict>
+  <key>shareNotesCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld ملاحظة</string>
+      <key>one</key>
+      <string>%1$ld ملاحظة</string>
+      <key>two</key>
+      <string>%1$ld ملاحظتان</string>
+      <key>few</key>
+      <string>%1$ld ملاحظات</string>
+      <key>many</key>
+      <string>%1$ld ملاحظةً</string>
+      <key>other</key>
+      <string>%1$ld ملاحظة</string>
+    </dict>
+  </dict>
+  <key>shareNotesTab</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>الملاحظات · %1$ld</string>
+      <key>one</key>
+      <string>الملاحظات · %1$ld</string>
+      <key>two</key>
+      <string>الملاحظات · %1$ld</string>
+      <key>few</key>
+      <string>الملاحظات · %1$ld</string>
+      <key>many</key>
+      <string>الملاحظات · %1$ld</string>
+      <key>other</key>
+      <string>الملاحظات · %1$ld</string>
+    </dict>
+  </dict>
+  <key>shareVotesClosed</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld صوت. التصويت مغلق.</string>
+      <key>one</key>
+      <string>%1$ld صوت. التصويت مغلق.</string>
+      <key>two</key>
+      <string>%1$ld صوتان. التصويت مغلق.</string>
+      <key>few</key>
+      <string>%1$ld أصوات. التصويت مغلق.</string>
+      <key>many</key>
+      <string>%1$ld صوتًا. التصويت مغلق.</string>
+      <key>other</key>
+      <string>%1$ld صوت. التصويت مغلق.</string>
+    </dict>
+  </dict>
+  <key>shareVotesSoFar</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld صوت حتى الآن. صوّت لترى النتيجة.</string>
+      <key>one</key>
+      <string>%1$ld صوت حتى الآن. صوّت لترى النتيجة.</string>
+      <key>two</key>
+      <string>%1$ld صوتان حتى الآن. صوّت لترى كيف توزعت.</string>
+      <key>few</key>
+      <string>%1$ld أصوات حتى الآن. صوّت لترى كيف توزعت.</string>
+      <key>many</key>
+      <string>%1$ld صوتًا حتى الآن. صوّت لترى كيف توزعت.</string>
+      <key>other</key>
+      <string>%1$ld صوت حتى الآن. صوّت لترى كيف توزعت.</string>
+    </dict>
+  </dict>
   <key>shellGateFreshCheckLine</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -5377,6 +7249,390 @@
       <string>%1$ld مشروعًا آخر</string>
       <key>other</key>
       <string>%1$ld مشروع آخر</string>
+    </dict>
+  </dict>
+  <key>shellProjectWaitingElsewhere</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld بانتظارك في مشاريع أخرى</string>
+      <key>one</key>
+      <string>%1$ld بانتظارك في مشاريع أخرى</string>
+      <key>two</key>
+      <string>%1$ld بانتظارك في مشاريع أخرى</string>
+      <key>few</key>
+      <string>%1$ld بانتظارك في مشاريع أخرى</string>
+      <key>many</key>
+      <string>%1$ld بانتظارك في مشاريع أخرى</string>
+      <key>other</key>
+      <string>%1$ld بانتظارك في مشاريع أخرى</string>
+    </dict>
+  </dict>
+  <key>taskChecksAllowedToFailCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>مسموح بفشلها: %1$ld</string>
+      <key>one</key>
+      <string>مسموح بفشلها: %1$ld</string>
+      <key>two</key>
+      <string>مسموح بفشلها: %1$ld</string>
+      <key>few</key>
+      <string>مسموح بفشلها: %1$ld</string>
+      <key>many</key>
+      <string>مسموح بفشلها: %1$ld</string>
+      <key>other</key>
+      <string>مسموح بفشلها: %1$ld</string>
+    </dict>
+  </dict>
+  <key>taskChecksCancelledCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>أُلغيت: %1$ld</string>
+      <key>one</key>
+      <string>أُلغيت: %1$ld</string>
+      <key>two</key>
+      <string>أُلغيت: %1$ld</string>
+      <key>few</key>
+      <string>أُلغيت: %1$ld</string>
+      <key>many</key>
+      <string>أُلغيت: %1$ld</string>
+      <key>other</key>
+      <string>أُلغيت: %1$ld</string>
+    </dict>
+  </dict>
+  <key>taskChecksDidNotStartCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لم يبدأ: %1$ld</string>
+      <key>one</key>
+      <string>لم يبدأ: %1$ld</string>
+      <key>two</key>
+      <string>لم يبدأ: %1$ld</string>
+      <key>few</key>
+      <string>لم يبدأ: %1$ld</string>
+      <key>many</key>
+      <string>لم يبدأ: %1$ld</string>
+      <key>other</key>
+      <string>لم يبدأ: %1$ld</string>
+    </dict>
+  </dict>
+  <key>taskChecksErrorCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>خطأ: %1$ld</string>
+      <key>one</key>
+      <string>خطأ: %1$ld</string>
+      <key>two</key>
+      <string>خطأ: %1$ld</string>
+      <key>few</key>
+      <string>خطأ: %1$ld</string>
+      <key>many</key>
+      <string>خطأ: %1$ld</string>
+      <key>other</key>
+      <string>خطأ: %1$ld</string>
+    </dict>
+  </dict>
+  <key>taskChecksFailedCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>فشلت: %1$ld</string>
+      <key>one</key>
+      <string>فشلت: %1$ld</string>
+      <key>two</key>
+      <string>فشلت: %1$ld</string>
+      <key>few</key>
+      <string>فشلت: %1$ld</string>
+      <key>many</key>
+      <string>فشلت: %1$ld</string>
+      <key>other</key>
+      <string>فشلت: %1$ld</string>
+    </dict>
+  </dict>
+  <key>taskChecksNeedsDecisionCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>يحتاج إلى قرار: %1$ld</string>
+      <key>one</key>
+      <string>يحتاج إلى قرار: %1$ld</string>
+      <key>two</key>
+      <string>يحتاج إلى قرار: %1$ld</string>
+      <key>few</key>
+      <string>يحتاج إلى قرار: %1$ld</string>
+      <key>many</key>
+      <string>يحتاج إلى قرار: %1$ld</string>
+      <key>other</key>
+      <string>يحتاج إلى قرار: %1$ld</string>
+    </dict>
+  </dict>
+  <key>taskChecksNeutralCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>محايد: %1$ld</string>
+      <key>one</key>
+      <string>محايد: %1$ld</string>
+      <key>two</key>
+      <string>محايد: %1$ld</string>
+      <key>few</key>
+      <string>محايد: %1$ld</string>
+      <key>many</key>
+      <string>محايد: %1$ld</string>
+      <key>other</key>
+      <string>محايد: %1$ld</string>
+    </dict>
+  </dict>
+  <key>taskChecksOutOfDateCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>قديم: %1$ld</string>
+      <key>one</key>
+      <string>قديم: %1$ld</string>
+      <key>two</key>
+      <string>قديم: %1$ld</string>
+      <key>few</key>
+      <string>قديم: %1$ld</string>
+      <key>many</key>
+      <string>قديم: %1$ld</string>
+      <key>other</key>
+      <string>قديم: %1$ld</string>
+    </dict>
+  </dict>
+  <key>taskChecksPassedCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>نجحت: %1$ld</string>
+      <key>one</key>
+      <string>نجحت: %1$ld</string>
+      <key>two</key>
+      <string>نجحت: %1$ld</string>
+      <key>few</key>
+      <string>نجحت: %1$ld</string>
+      <key>many</key>
+      <string>نجحت: %1$ld</string>
+      <key>other</key>
+      <string>نجحت: %1$ld</string>
+    </dict>
+  </dict>
+  <key>taskChecksRequiredNotReportedCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>مطلوب، لم يُبلَّغ عنه: %1$ld</string>
+      <key>one</key>
+      <string>مطلوب، لم يُبلَّغ عنه: %1$ld</string>
+      <key>two</key>
+      <string>مطلوب، لم يُبلَّغ عنه: %1$ld</string>
+      <key>few</key>
+      <string>مطلوب، لم يُبلَّغ عنه: %1$ld</string>
+      <key>many</key>
+      <string>مطلوب، لم يُبلَّغ عنه: %1$ld</string>
+      <key>other</key>
+      <string>مطلوب، لم يُبلَّغ عنه: %1$ld</string>
+    </dict>
+  </dict>
+  <key>taskChecksRunningCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>قيد التشغيل: %1$ld</string>
+      <key>one</key>
+      <string>قيد التشغيل: %1$ld</string>
+      <key>two</key>
+      <string>قيد التشغيل: %1$ld</string>
+      <key>few</key>
+      <string>قيد التشغيل: %1$ld</string>
+      <key>many</key>
+      <string>قيد التشغيل: %1$ld</string>
+      <key>other</key>
+      <string>قيد التشغيل: %1$ld</string>
+    </dict>
+  </dict>
+  <key>taskChecksSkippedCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>متخطّى: %1$ld</string>
+      <key>one</key>
+      <string>متخطّى: %1$ld</string>
+      <key>two</key>
+      <string>متخطّى: %1$ld</string>
+      <key>few</key>
+      <string>متخطّى: %1$ld</string>
+      <key>many</key>
+      <string>متخطّى: %1$ld</string>
+      <key>other</key>
+      <string>متخطّى: %1$ld</string>
+    </dict>
+  </dict>
+  <key>taskChecksTimedOutCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>انتهت مهلته: %1$ld</string>
+      <key>one</key>
+      <string>انتهت مهلته: %1$ld</string>
+      <key>two</key>
+      <string>انتهت مهلته: %1$ld</string>
+      <key>few</key>
+      <string>انتهت مهلته: %1$ld</string>
+      <key>many</key>
+      <string>انتهت مهلته: %1$ld</string>
+      <key>other</key>
+      <string>انتهت مهلته: %1$ld</string>
+    </dict>
+  </dict>
+  <key>taskChecksWaitingInQueueCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>بانتظار دورها في طابور CI: %1$ld</string>
+      <key>one</key>
+      <string>بانتظار دورها في طابور CI: %1$ld</string>
+      <key>two</key>
+      <string>بانتظار دورها في طابور CI: %1$ld</string>
+      <key>few</key>
+      <string>بانتظار دورها في طابور CI: %1$ld</string>
+      <key>many</key>
+      <string>بانتظار دورها في طابور CI: %1$ld</string>
+      <key>other</key>
+      <string>بانتظار دورها في طابور CI: %1$ld</string>
+    </dict>
+  </dict>
+  <key>taskChecksWaitingToStartCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>بانتظار بدء التشغيل: %1$ld</string>
+      <key>one</key>
+      <string>بانتظار بدء التشغيل: %1$ld</string>
+      <key>two</key>
+      <string>بانتظار بدء التشغيل: %1$ld</string>
+      <key>few</key>
+      <string>بانتظار بدء التشغيل: %1$ld</string>
+      <key>many</key>
+      <string>بانتظار بدء التشغيل: %1$ld</string>
+      <key>other</key>
+      <string>بانتظار بدء التشغيل: %1$ld</string>
     </dict>
   </dict>
   <key>taskLeftoversEvidenceAnd</key>
@@ -5593,6 +7849,30 @@
       <string>الأول في الدور · المتاح: %2$ld معالج و%1$@ غيغابايت</string>
       <key>other</key>
       <string>الأول في الدور · المتاح: %2$ld معالج و%1$@ غيغابايت</string>
+    </dict>
+  </dict>
+  <key>uiTaskResourceRunProgramEnded</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@processes@</string>
+    <key>processes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>انتهى البرنامج على %1$@ · بقيت %2$ld عملية</string>
+      <key>one</key>
+      <string>انتهى البرنامج على %1$@ · بقيت عملية واحدة</string>
+      <key>two</key>
+      <string>انتهى البرنامج على %1$@ · بقيت عمليتان</string>
+      <key>few</key>
+      <string>انتهى البرنامج على %1$@ · بقيت %2$ld عمليات</string>
+      <key>many</key>
+      <string>انتهى البرنامج على %1$@ · بقيت %2$ld عملية</string>
+      <key>other</key>
+      <string>انتهى البرنامج على %1$@ · بقيت %2$ld عملية</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunWaited</key>

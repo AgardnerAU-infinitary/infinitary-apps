@@ -41,6 +41,7 @@ import { QUIET_CARD_MS } from "../orchestrator/crewWatch";
 import { RESTART_REPLAY_NOTE, renderWake } from "../orchestrator/wakes";
 import { crewmatePlacedDir } from "../paths";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
+import { crewmateComputersNote } from "../pi/piResources";
 import { answeredReadText } from "../session/openReads";
 import { createOrgTelemetry } from "../usageReport/createOrgTelemetry";
 import type { OrgTelemetry } from "../usageReport/orgTelemetry";
@@ -269,6 +270,39 @@ describe("a task that runs on a computer that runs work", () => {
     expect(said(api.requests.at(-1))).toContain("Make it blue too.");
     expect(home.inbox.allFor("t-drop")).toEqual([]);
     expect(lines()).toContain("Mac mini is back. Its work on website caught up.");
+  });
+
+  // Outside request #1958: a computer's return sent one copy order per held
+  // record at once, and their answers filled its upload until its own ping
+  // waited too long and it cut the link; the reporter expected one at a time.
+  it("copies the records a returning computer holds one order at a time (#1958)", async () => {
+    const at = await world();
+    model(() => ({ text: "Done." }));
+    const ids = ["t-copy-1", "t-copy-2", "t-copy-3"];
+    for (const id of ids) await at.start(id);
+    const home = at.home();
+    for (const id of ids) await expect.poll(() => home.tasks.get(id)?.activity).toBe("idle");
+    await home.drop();
+    await expect.poll(() => home.devices.inReach(at.deviceId)).toBe(false);
+
+    const ask = home.devices.ask.bind(home.devices);
+    let inFlight = 0;
+    let most = 0;
+    const copied = new Set<string>();
+    vi.spyOn(home.devices, "ask").mockImplementation(async (device, channel, args, options) => {
+      if (channel !== "inf:session:copy") return ask(device, channel, args, options);
+      inFlight += 1;
+      most = Math.max(most, inFlight);
+      copied.add((args as [{ task: string }])[0].task);
+      try {
+        return await ask(device, channel, args, options);
+      } finally {
+        inFlight -= 1;
+      }
+    });
+    await home.listen();
+    await expect.poll(() => copied.size === ids.length && inFlight === 0).toBe(true);
+    expect(most).toBe(1);
   });
 
   it("never says the work of a computer that runs work for another Firstmate now catches up when it is back", async () => {
@@ -523,19 +557,28 @@ describe("a task that runs on a computer that runs work", () => {
             return copies;
           })
           .toBeGreaterThan(before);
+        // The crewmate carried on after the restart answers in words and ends its turn.
+        claude.answer({ text: "Picked the background check up again." });
         await at.restartComputer();
         await at.inReach(taskId);
+        // continuation-cut.md: the restart cut the turn the crewmate carried
+        // on by itself, as the home's own quit cuts one, so the home ends it
+        // with no failure and carries the crewmate on.
+        // Its computer reopened, so the conversation there may have started
+        // over or folded: the computers paragraph rides the turn again.
+        await claude.receivedInput(
+          `${renderWake({ facts: { kind: "turn-resumed", stopped: "quit" } })}\n\n${crewmateComputersNote(
+            { here: "Builder", workers: [{ name: "Builder", sameComputer: true }] },
+          )}`,
+        );
+        await expect
+          .poll(() => home.tasks.get(taskId)?.outcome)
+          .toBe("Picked the background check up again.");
         if (check === "home-turn") {
-          await expect.poll(() => home.tasks.get(taskId)?.activity).toBe("idle");
-          const failure = home.wakes.find((wake) => wake.facts?.kind === "turn-failed");
-          const computer = at
-            .pairing()
-            .list()
-            .find((device) => device.id === at.deviceId);
-          expect(computer).toBeDefined();
-          expect(failure?.facts).toMatchObject({
-            error: `${computer?.name} quit before this turn finished.`,
-          });
+          expect(home.tasks.timeline(taskId).some((event) => event.kind === "failed")).toBe(false);
+          expect(home.events.some((event) => event.type === "turn_failed")).toBe(false);
+          expect(home.wakes.map((wake) => wake.facts?.kind)).not.toContain("turn-failed");
+          expect(JSON.stringify(home.wakes)).not.toContain("quit before this turn finished");
         } else {
           await expect
             .poll(async () => {
@@ -640,12 +683,17 @@ describe("a task that runs on a computer that runs work", () => {
         // for the new instructions, and the home heard it.
         await expect.poll(() => opens.length).toBeGreaterThan(1);
         await expect.poll(() => home.tasks.get(taskId)?.sessionFile).not.toBe(earlier);
-        const renewal = { from: earlier, changed: ["prompt" as const] };
+        // Only the words moved: the restart names that, never an update it cannot show.
+        const renewal = {
+          from: earlier,
+          changed: ["prompt" as const],
+          parts: { words: true as const },
+        };
         expect(
           home.tasks
             .timeline(taskId)
             .filter(
-              (event) => event.kind === "note" && event.text === crewmateRenewedNote(renewal),
+              (event) => event.kind === "note" && event.text === crewmateRenewedNote(renewal).text,
             ),
         ).toHaveLength(1);
         const asked = claude.served().length;
@@ -1021,7 +1069,15 @@ describe("a task that runs on a computer that runs work", () => {
           expect(saved.kept).toBeGreaterThan(lastEnd);
           expect(saved.kept).toBeLessThan(terminalSeq ?? 0);
           expect(saved.ended).toBe(lastEnd);
-          expect(remote.state(taskId).running).toBeUndefined();
+          // The computer saves its state on the outbox's thread, after it may
+          // already have sent the home the end that state counts (INF-17284).
+          // One saved before the turn started shows nothing running either.
+          await expect
+            .poll(() => {
+              const { seq, running } = remote.state(taskId);
+              return { countsTheEnd: seq >= (terminalSeq ?? Number.POSITIVE_INFINITY), running };
+            })
+            .toEqual({ countsTheEnd: true, running: undefined });
           orders.mockRestore();
           await at.restartHome(undefined, (current) => {
             orders = observe(current);
@@ -1209,7 +1265,7 @@ describe("a task that runs on a computer that runs work", () => {
     // The turn ends there, but its last events never reach the home: every
     // events request waits once the crewmate's note_progress reaches the home.
     // That computer sends a tool's call only after the home has every event
-    // written before it (`SessionHost.call`), so the hold catches only what
+    // written before it (`SessionHostAsks.call`), so the hold catches only what
     // the turn wrote after its call. A hold that started when the home first
     // heard the tool start also caught any earlier event still on its way,
     // such as the transcript's observation of the first prompt; the call

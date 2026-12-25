@@ -1,17 +1,20 @@
-import type { ApprovalMode } from "@shared/approvalMode";
 import { modelChoiceLine } from "@shared/modelChoice";
+import { modelReasonLine } from "@shared/modelReason";
 import { STARTER_SLOTS } from "@shared/modelSlots";
 import { CREW_NEAR_FLOOR_PERCENT } from "@shared/quotaSignals";
 import type { WorkShape } from "@shared/routingPolicy";
 import { describe, expect, it } from "vitest";
+import { choiceOver } from "../../../tests/helpers/accountSelectors";
 import { SpentStart } from "../orchestrator/spentStarts";
+import { downgradeLine } from "../orchestrator/starts";
 import type { QuotaService } from "../quota/quotaService";
-import { LOCAL_MACHINE_ID } from "../session/session";
 import { openInMemoryDatabase } from "../storage/db";
 import { DecisionStore } from "../storage/decisionStore";
 import { SettingsStore } from "../storage/settingsStore";
 import { AccountSelector } from "./accountRouter";
+import { computerPool } from "./computerPool";
 import { modelChoiceOf } from "./modelChoice";
+import { modelReasonOf } from "./modelReason";
 import { ModelSlots } from "./modelSlots";
 import { Router } from "./router";
 
@@ -245,6 +248,91 @@ describe("Router", () => {
     const spent = decideWithOpusAt(0);
     expect(spent).toMatchObject({ bucket: "high", servedBucket: "medium" });
     expect(spent?.withheld).toBeUndefined();
+  });
+
+  // INF-11370 (INF-11366's plan, part 1, gap 8): a withheld account on a
+  // computer that runs work gives the downgrade the same words as this Mac's.
+  it("names a computer's signed-out account and that computer when its pool serves a lower level", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const now = Date.now();
+    const opus = { provider: "anthropic-claude", id: "claude-opus-5-5" };
+    const terra = { provider: "openai-codex", id: "gpt-5.6-terra" };
+    const slots = new ModelSlots({
+      settings,
+      accounts: () => [
+        {
+          accountId: "acct-codex",
+          accountLabel: "work",
+          providerId: "openai-codex",
+          models: [terra],
+        },
+        {
+          accountId: "acct-claude",
+          accountLabel: "personal",
+          providerId: "anthropic-claude",
+          models: [opus],
+        },
+      ],
+      quotaModels: () => undefined,
+    });
+    slots.reconcile();
+    for (const slot of ["premium", "high", "medium", "low"] as const) {
+      slots.setSlotMembership("openai-codex/gpt-5.6-terra", slot, slot === "medium");
+      slots.setSlotMembership("anthropic-claude/claude-opus-5-5", slot, slot === "high");
+    }
+    // This Mac serves Claude's high model; the work computer's own Claude sign-in is signed out.
+    const router = new Router({
+      decisions: new DecisionStore(db),
+      settings,
+      quota: fakeQuota({ generatedAt: "now", models: [] }),
+      availableModels: () => [opus, terra],
+      slots,
+    });
+    const row = (id: string, providerId: string, extra = {}) => ({
+      id,
+      providerId,
+      kind: "subscription_oauth" as const,
+      label: id,
+      enabled: true,
+      connected: true,
+      pinned: false,
+      createdAt: 1,
+      ...extra,
+    });
+    const signIns = {
+      providers: [],
+      accounts: [
+        row("acct-codex", "openai-codex"),
+        row("acct-claude", "anthropic-claude", {
+          cutOff: { class: "signed_out", since: now - 60_000 },
+        }),
+      ],
+      quota: null,
+    };
+    const pool = computerPool(
+      "Kun's Mac mini",
+      signIns,
+      [
+        { ...terra, name: "GPT-5.6 Terra" },
+        { ...opus, name: "Claude Opus 5.5" },
+      ],
+      now,
+      choiceOver("mac-mini", signIns, () => now),
+    );
+    const routed = router.decide("task-there", "tidy the hull fittings", UNCLEAR, {
+      pool,
+      placed: { work: [], samples: [], charges: {} },
+    });
+    expect(routed).toMatchObject({
+      bucket: "high",
+      servedBucket: "medium",
+      choice: terra,
+      withheld: { provider: "anthropic-claude", reason: "signed_out", place: "Kun's Mac mini" },
+    });
+    const line = downgradeLine("Hull fittings", "medium", routed!);
+    expect(line).toContain("until you sign in again");
+    expect(line).not.toContain("used up");
   });
 
   it("leads the record with the shape and the rule that chose the tier", () => {
@@ -1060,6 +1148,73 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
     );
   });
 
+  // INF-17099's finding: a review started on a named model passes the
+  // builder's provider beside the name, and the named model's rule R0 still
+  // answers, so Why this model says the captain asked for it.
+  it("keeps R0 for a review started on a named model, and still places away from the builder when that model is not available", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const decisions = new DecisionStore(db);
+    const router = new Router({
+      decisions,
+      settings,
+      quota: fakeQuota({
+        generatedAt: "now",
+        models: [
+          { provider: "codex", id: "gpt-5.5", label: "gpt-5.5", effectivePercentRemaining: 80 },
+          { provider: "grok", id: "grok-4.6", label: "grok", effectivePercentRemaining: 70 },
+        ],
+      }),
+      availableModels: () => [
+        { provider: "openai-codex", id: "gpt-5.5" },
+        { provider: "xai", id: "grok-4.6" },
+      ],
+    });
+    const placed = { placed: { work: [], samples: [], charges: {} } };
+    router.decide("builder", "fix the meter test", UNCLEAR, placed);
+    expect(router.servedProvider("builder")).toBe("openai-codex");
+    const reasonOf = (id: string, shape: WorkShape, model: string) =>
+      modelReasonOf(
+        { id, model, shape, parentId: "builder" },
+        { decisions, pins: () => [], keyOf: (ref) => (ref === "builder" ? "INF-1" : undefined) },
+      );
+
+    const named: WorkShape = {
+      kind: "review",
+      kind_source: "host:review",
+      basis: "builder",
+      override_model_id: "openai-codex/gpt-5.5",
+    };
+    const review = router.decide("named-review", "review the PR", named, {
+      ...placed,
+      avoidProvider: "openai-codex",
+    });
+    expect(review?.choice).toEqual({ provider: "openai-codex", id: "gpt-5.5" });
+    expect(review?.rule).toBe("R0");
+    const row = db
+      .prepare("SELECT rule, reasons_json FROM routing_decisions WHERE task_id = ?")
+      .get("named-review") as { rule: string; reasons_json: string };
+    expect(row.rule).toBe("R0");
+    expect(JSON.parse(row.reasons_json)).toContain(
+      "rule R0: the captain named openai-codex/gpt-5.5",
+    );
+    const reason = reasonOf("named-review", named, "openai-codex/gpt-5.5");
+    expect(reason).toMatchObject({ rule: "R0", named: true });
+    expect(reason && modelReasonLine(reason)).toBe("You asked for this model");
+
+    // A name nothing serves leaves the ladder, which still reads another
+    // provider than the builder's, under the named model's own rule.
+    const missing: WorkShape = { ...named, override_model_id: "openai-codex/gpt-9" };
+    const fallback = router.decide("missing-review", "review the PR", missing, {
+      ...placed,
+      avoidProvider: "openai-codex",
+    });
+    expect(fallback?.choice).toEqual({ provider: "xai", id: "grok-4.6" });
+    expect(fallback?.rule).toBe("R0");
+    const fell = reasonOf("missing-review", missing, "xai/grok-4.6");
+    expect(fell && modelReasonLine(fell)).toBe("The model you named was not available");
+  });
+
   // INF-849: a started task moves off the provider that failed it, never
   // back onto it, where R9's preference would fall back.
   it("leaves a provider out entirely for a move, and finds nothing when only it serves", () => {
@@ -1312,6 +1467,9 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
           spendPriority: 3.5,
           band: "conserve",
           status: "picked at medium",
+          // INF-11730: the levels it is placed at and what became of it.
+          levels: ["medium"],
+          outcome: "chosen",
         },
         {
           provider: "openai-codex",
@@ -1321,6 +1479,9 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
           spendPriority: 0.4,
           band: "conserve",
           status: "eligible at medium",
+          // INF-11730: the levels it is placed at and what became of it.
+          levels: ["medium"],
+          outcome: "could-take",
         },
         {
           provider: "anthropic-claude",
@@ -1328,6 +1489,9 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
           percentRemaining: 0,
           band: "near_floor",
           status: "skipped: exhausted at medium",
+          // INF-11730: the levels it is placed at and what became of it.
+          levels: ["medium"],
+          outcome: "used-up",
         },
       ],
       // INF-1714: how the choice was made, under which near-floor, for which computer.
@@ -1547,6 +1711,42 @@ describe("Use on alone keeping a task's models", () => {
     expect(automatic?.useOnOnly).toBeUndefined();
   });
 
+  // The record's model menu (docs/task-record.md, "The model menu"): a model
+  // placed in Settings that Use on keeps from a task on another computer
+  // reads as the person's settings, not as a missing sign-in.
+  it("gives the model menu's settings reason to a model Use on leaves out of a computer's pool", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const slots = new ModelSlots({
+      settings,
+      accounts: () => [
+        { accountId: "a-claude", accountLabel: "work", providerId: OPUS.provider, models: [OPUS] },
+        { accountId: "a-codex", accountLabel: "personal", providerId: GPT.provider, models: [GPT] },
+      ],
+      quotaModels: () => undefined,
+    });
+    slots.reconcile();
+    slots.setSlotMembership(`${OPUS.provider}/${OPUS.id}`, "high", true);
+    slots.setSlotMembership(`${GPT.provider}/${GPT.id}`, "high", true);
+    const router = new Router({
+      decisions: new DecisionStore(db),
+      settings,
+      quota: fakeQuota({ generatedAt: "now", models: [] }),
+      availableModels: () => [],
+      slots,
+    });
+    const there = (leftOut: (typeof OPUS)[]) =>
+      router
+        .switchModels("trim the log", UNCLEAR, {
+          taskId: "task-1",
+          pool: { available: [GPT], catalog: [], note: "the Mac mini's sign-ins", leftOut },
+          placed: { work: [], samples: [], charges: {} },
+        })
+        .find(({ ref }) => ref.id === OPUS.id)?.miss;
+    expect(there([OPUS])).toBe("kept");
+    expect(there([])).toBe("unserved");
+  });
+
   it("reads what a computer's pool says Use on alone keeps out there", () => {
     const there = (leftOut: (typeof OPUS)[]) =>
       routerWith([]).decide("task-1", "trim the log", override(OPUS.id), {
@@ -1556,83 +1756,5 @@ describe("Use on alone keeping a task's models", () => {
       });
     expect(there([OPUS])?.useOnOnly).toBe(true);
     expect(there([])?.useOnOnly).toBeUndefined();
-  });
-});
-
-// The approval-modes-policy part of the approved enterprise controls plan
-// (docs/managed-policy.md, "Approval modes"): outside Full access only
-// Claude's client takes a crewmate, so routing leaves every other model out
-// on that computer and says the mode alone did it.
-describe("The crew's approval mode keeping a task's models", () => {
-  const OPUS = { provider: "anthropic-claude", id: "claude-opus-5-5" };
-  const GPT = { provider: "openai-codex", id: "gpt-5.5" };
-  const MINI = "mac-mini";
-  function routerUnder(
-    modes: Record<string, ApprovalMode>,
-    models = [OPUS, GPT],
-    useOnBlocks: readonly string[] = [],
-  ) {
-    const db = openInMemoryDatabase();
-    return new Router({
-      decisions: new DecisionStore(db),
-      settings: new SettingsStore(db),
-      quota: fakeQuota({
-        generatedAt: "now",
-        models: [
-          { provider: "claude", id: OPUS.id, label: "opus", effectivePercentRemaining: 10 },
-          { provider: "codex", id: GPT.id, label: "gpt-5.5", effectivePercentRemaining: 90 },
-        ].filter((row) => models.some((model) => model.id === row.id)),
-      }),
-      availableModels: () => models,
-      crewMode: (machineId) => modes[machineId] ?? "full",
-      servesProject: (provider) => !useOnBlocks.includes(provider),
-    });
-  }
-  const decide = (router: Router, shape: WorkShape) =>
-    router.decide("task-1", "trim the log", shape, {
-      taskId: "task-1",
-      placed: { work: [], samples: [], charges: {} },
-    });
-
-  it("routes among every model at Full access", () => {
-    const router = routerUnder({});
-    expect(decide(router, override(GPT.id))?.choice).toEqual(GPT);
-    expect(decide(router, override(GPT.id))?.approvalOnly).toBeUndefined();
-  });
-
-  it.each(["auto", "ask"] as const)(
-    "under %s takes only Claude, and names the mode when it alone keeps the named model out",
-    (mode) => {
-      const router = routerUnder({ [LOCAL_MACHINE_ID]: mode });
-      const automatic = decide(router, UNCLEAR);
-      expect(automatic?.choice).toEqual(OPUS);
-      expect(automatic?.approvalOnly).toBeUndefined();
-      const named = decide(router, override(GPT.id));
-      expect(named?.choice).not.toEqual(GPT);
-      expect(named?.approvalOnly).toBe(mode);
-    },
-  );
-
-  it("names the mode when no model it allows is left at all", () => {
-    const router = routerUnder({ [LOCAL_MACHINE_ID]: "auto" }, [GPT]);
-    const decision = decide(router, UNCLEAR);
-    expect(decision?.choice).toBeUndefined();
-    expect(decision?.approvalOnly).toBe("auto");
-  });
-
-  // Review INF-11094's R4: a wait names Use on or the mode only when changing
-  // that alone would end it, on this Mac as on a computer's pool.
-  it("names neither Use on nor the mode for a model both leave out on this Mac", () => {
-    const router = routerUnder({ [LOCAL_MACHINE_ID]: "auto" }, [OPUS, GPT], [GPT.provider]);
-    const named = decide(router, override(GPT.id));
-    expect(named?.useOnOnly).toBeUndefined();
-    expect(named?.approvalOnly).toBeUndefined();
-  });
-
-  it("reads the mode of the computer the task runs on", () => {
-    const router = routerUnder({ [MINI]: "ask" });
-    expect(router.holdsAtALevel(GPT, [OPUS, GPT], MINI)).toBe(false);
-    expect(router.holdsAtALevel(GPT, [OPUS, GPT], LOCAL_MACHINE_ID)).not.toBe(false);
-    expect(router.holdsAtALevel(OPUS, [OPUS, GPT], MINI)).not.toBe(false);
   });
 });

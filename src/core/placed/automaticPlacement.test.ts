@@ -3,11 +3,10 @@ import { join } from "node:path";
 import { chipWords, HERE } from "@shared/deviceNames";
 import type { ComputerReach, DeviceView } from "@shared/devices";
 import {
-  AUTOMATIC_COMPUTER,
+  HELD_ROOM_WAIT,
+  MODEL_WAIT,
   PLACEMENT_FACTS_ORDER,
   PLACEMENT_FACTS_SINCE,
-  PLACEMENT_HELD_WAIT,
-  PLACEMENT_MODEL_WAIT,
   type PlacementFacts,
   placementCandidateLines,
   placementNamedModelWait,
@@ -16,8 +15,17 @@ import type { RepoView } from "@shared/repos";
 import type { ResourceObservation } from "@shared/resources";
 import type { WorkShape } from "@shared/routingPolicy";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { computerSelectors } from "../../../tests/helpers/accountSelectors";
-import { freshDatabase } from "../../../tests/helpers/database";
+import {
+  EPOCH,
+  facts,
+  KIB,
+  ledger,
+  macMini,
+  opus,
+  pickWorld,
+  reading,
+  world,
+} from "../../../tests/helpers/automaticPlacementWorld";
 import {
   orderPolicyOnlyRoute,
   preparePolicyOnlyRoute,
@@ -27,7 +35,6 @@ import { ForgeSignInStore, ForgeSignIns } from "../forge";
 import type { RoutePreview, Router } from "../routing/router";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
-import { AutomaticPlacement } from "./automaticPlacement";
 import { type ComputerChoiceComputer, computerAskKey } from "./computerChoice";
 import { ComputerResourceFeed } from "./computerResourceFeed";
 import { ComputerResources } from "./computerResources";
@@ -43,148 +50,6 @@ import type { WorkDevices } from "./workDevices";
  * 1:03 AM FI3-1741 waited for memory beside two tasks that had run for two
  * and a half minutes, and started 1.7 s later once their room was freed.
  */
-
-const KIB = 1024;
-const MAC = "a".repeat(64);
-const EPOCH = "4f0c2a8e-6b1d-4c3e-9a57-2d8f1e0b7c64";
-
-/**
- * This Mac's reading, as Electron reported it on a 24 GiB Mac in ordinary
- * use (FI3-1733, SCR-380): room for 6.2 cores and 4.8 GiB once 20% of idle
- * CPU and 2.4 GiB are kept back. Two standard starts' room leaves 0.8 GiB.
- */
-function reading(sequence: number): ResourceObservation {
-  return {
-    epoch: EPOCH,
-    sequence,
-    status: "sampled",
-    sampleMs: 250,
-    cpu: { logicalCpus: 10, idleFraction: 0.77 },
-    memory: {
-      totalBytes: 25_165_824 * KIB,
-      freeBytes: 356_672 * KIB,
-      purgeableBytes: 335_184 * KIB,
-      fileBackedBytes: 6_852_624 * KIB,
-    },
-  };
-}
-
-/** What this Mac reads about itself for a project it can clone. */
-const facts: PlacementFacts = {
-  system: "macos",
-  chip: "arm64",
-  physicalComputerId: MAC,
-  tools: { git: "available" },
-  projectAccess: "available",
-};
-
-const ledger: RepoView = {
-  id: "repo-ledger",
-  name: "ledger",
-  path: "/projects/ledger",
-  setupKind: "clone",
-  kind: "project",
-  origin: "https://github.com/o/ledger.git",
-  host: { kind: "github", name: "github.com" },
-  delivery: "direct-pr",
-  autonomy: false,
-  rigor: null,
-  runsOn: AUTOMATIC_COMPUTER,
-  placementRequirements: { systems: ["macos"], chips: ["arm64"] },
-};
-
-const opus: RoutePreview = {
-  result: {
-    choice: { provider: "anthropic-claude", id: "claude-opus-5-5" },
-    bucket: "high",
-    rule: "R1a",
-  },
-  reasons: [],
-  preferenceRank: 0,
-  requiresReasoningWait: false,
-};
-
-/** Another Mac paired with this one to run work, out of reach. */
-const macMini: DeviceView = {
-  id: "mac-mini",
-  kind: "mac",
-  name: "Mac mini",
-  pairedAt: Date.parse("2026-10-01T09:00:00Z"),
-};
-
-/**
- * One clock for the feed, its receiver and placement, moved by the fake
- * timers: by default it reads the same until they move it on. `more` names
- * the rest of placement's world, such as another computer and its reach.
- */
-function world(
-  now: () => number = () => Date.now(),
-  more: Partial<ConstructorParameters<typeof AutomaticPlacement>[0]> = {},
-) {
-  const db = freshDatabase();
-  const tasks = new TaskService({ db, strict: true });
-  const work = {
-    onWorkDevice: () => () => {},
-    inReach: () => false,
-    version: () => undefined,
-    ask: () => Promise.reject(new Error("No other computer is paired.")),
-  } as unknown as WorkDevices;
-  let sequence = 0;
-  const resources = new ComputerResources({
-    local: { read: async () => reading(++sequence) },
-    work,
-    now,
-  });
-  const feed = new ComputerResourceFeed({
-    resources,
-    computers: () => [{ computerId: null, label: HERE.This }],
-    onComputers: () => () => {},
-    onContact: () => () => {},
-    emit: () => {},
-    now,
-  });
-  const router = {
-    prepare: preparePolicyOnlyRoute,
-    inOrder: orderPolicyOnlyRoute,
-    preview: () => opus,
-    commit: (_taskId: string, preview: RoutePreview) => preview.result,
-  } as unknown as Router;
-  const running = new Set<string>();
-  const placement = new AutomaticPlacement({
-    selectors: () => computerSelectors(() => null),
-    tasks,
-    resources: feed,
-    work,
-    devices: () => [],
-    router,
-    repo: () => ledger,
-    catalog: () => [],
-    now,
-    running: (task) => running.has(task.id),
-    localFacts: async () => facts,
-    home: () => ({ system: facts.system, chip: facts.chip }),
-    ...more,
-  });
-  const task = (id: string, title: string) =>
-    seedTask(tasks, { id, title, repoId: ledger.id, status: "queued" });
-  const start = (
-    record: ReturnType<typeof task>,
-    shape: WorkShape = { kind: "fix" },
-    project: RepoView = ledger,
-  ) => placement.choose(record, project, record.title, shape);
-  return {
-    db,
-    tasks,
-    placement,
-    running,
-    task,
-    start,
-    dispose: () => {
-      placement.dispose();
-      feed.dispose();
-    },
-  };
-}
 
 describe("AutomaticPlacement's room set aside for starting tasks", () => {
   beforeEach(() => {
@@ -266,7 +131,7 @@ describe("AutomaticPlacement's room set aside for starting tasks", () => {
 
       await vi.advanceTimersByTimeAsync(150_000);
       const header = w.task("header", "Fix the ledger header");
-      expect(await w.start(header)).toEqual({ wait: { kind: "room", words: PLACEMENT_HELD_WAIT } });
+      expect(await w.start(header)).toEqual({ wait: HELD_ROOM_WAIT });
       expect(w.tasks.get(footer.id)?.placement?.reservation).toBe("pending");
       expect(w.tasks.get(totals.id)?.placement?.reservation).toBe("pending");
       expect(w.tasks.get(header.id)?.placement).toBeNull();
@@ -590,6 +455,73 @@ describe("Automatic on a Windows home with a Windows PC that runs work", () => {
       expect(snapshot?.candidates.find((row) => row.computerId === pc.id)).toMatchObject({
         system: "windows",
       });
+    } finally {
+      w.dispose();
+    }
+  });
+
+  // INF-10846's approved plan: after the person at a computer says Not now to
+  // a task's start, Automatic chooses among the other computers for it. The
+  // start clears its choice of that computer (INF-16148), as `Starts` does.
+  it("leaves out the PC whose person said Not now to that task, and only for that task", async () => {
+    const observation = reading(1);
+    if (observation.status !== "sampled") throw new Error("The captured reading is missing.");
+    const resource = {
+      status: "fresh" as const,
+      observation,
+      ageMs: 0,
+      memoryUsedBytes: memoryUsedBytes(observation.memory),
+    };
+    const w = world(undefined, {
+      devices: () => [pc],
+      repo: () => notes,
+      localFacts: async () => homeFacts,
+      home: () => ({ system: "windows", chip: "x64" }),
+      work: {
+        onWorkDevice: () => () => {},
+        inReach: () => true,
+        version: () => ({ contract: PLACEMENT_FACTS_SINCE }),
+        ask: async () => ({
+          system: "windows",
+          chip: "x64",
+          physicalComputerId: "d".repeat(64),
+          tools: { git: "available" },
+          projectAccess: "available",
+          signIns: { providers: [], accounts: [], quota: null, served: [] },
+        }),
+      } as unknown as WorkDevices,
+      resources: {
+        onSample: () => () => {},
+        readCurrent: async () => {},
+        snapshot: () => ({
+          computers: [
+            { computerId: null, reading: resource },
+            { computerId: pc.id, reading: resource },
+          ],
+        }),
+        sampledAt: () => undefined,
+      } as unknown as ComputerResourceFeed,
+    });
+    try {
+      const task = w.task("index", "Index the meeting notes by date");
+      expect(await w.start(task, { kind: "fix" }, notes)).toMatchObject({ computerId: pc.id });
+      const placed = w.tasks.get(task.id)?.placement;
+      if (!placed) throw new Error("The start saved no placement.");
+      w.tasks.placement.clearPlacement(task.id, placed.snapshot.orderId);
+      w.placement.refusedThere(task.id, pc.id);
+
+      // This computer has no git, so with the PC left out no computer fits it now: it waits.
+      expect(await w.start(task, { kind: "fix" }, notes)).toEqual({
+        wait: {
+          kind: "other",
+          words:
+            "Waiting for a computer that can take this task. This computer: a required program was missing. Existing work stays where it started.",
+        },
+      });
+      expect(w.tasks.get(task.id)?.placement).toBeNull();
+      // Another task may still run on that PC.
+      const other = w.task("dates", "Sort the meeting notes");
+      expect(await w.start(other, { kind: "fix" }, notes)).toMatchObject({ computerId: pc.id });
     } finally {
       w.dispose();
     }
@@ -1228,48 +1160,6 @@ describe("Automatic starts beside their direct answered basis", () => {
  * the task; with it off, or unsure, the ordinary rules choose.
  */
 describe("Automatic asks the decision model which computer starts a new task", () => {
-  function pickWorld(
-    chooser: ConstructorParameters<typeof AutomaticPlacement>[0]["chooser"],
-    more: Partial<ConstructorParameters<typeof AutomaticPlacement>[0]> = {},
-  ) {
-    const observation = reading(1);
-    if (observation.status !== "sampled") throw new Error("The captured reading is missing.");
-    const resource = {
-      status: "fresh" as const,
-      observation,
-      ageMs: 0,
-      memoryUsedBytes: memoryUsedBytes(observation.memory),
-    };
-    const work = {
-      onWorkDevice: () => () => {},
-      inReach: () => true,
-      version: () => ({ contract: PLACEMENT_FACTS_SINCE }),
-      ask: async () => ({
-        ...facts,
-        physicalComputerId: "b".repeat(64),
-        signIns: { providers: [], accounts: [], quota: null, served: [] },
-      }),
-    } as unknown as WorkDevices;
-    return world(undefined, {
-      devices: () => [macMini],
-      work,
-      homeName: () => "Kun's MacBook Pro",
-      ...(chooser ? { chooser } : {}),
-      resources: {
-        onSample: () => () => {},
-        readCurrent: async () => {},
-        snapshot: () => ({
-          computers: [
-            { computerId: null, reading: resource },
-            { computerId: macMini.id, reading: resource },
-          ],
-        }),
-        sampledAt: () => undefined,
-      } as unknown as ComputerResourceFeed,
-      ...more,
-    });
-  }
-
   it("starts on the picked computer, handing it both computers, and says why", async () => {
     const asked: unknown[] = [];
     const w = pickWorld({
@@ -1536,6 +1426,7 @@ describe("Automatic asks the decision model which computer starts a new task", (
           kind: "room",
           words:
             "Waiting for room on Mac mini: the decision model picked it, reading your standing directions. Existing work stays where it started.",
+          said: { m: "placePickedRoomWait", a: { computer: "Mac mini" } },
         },
       });
     } finally {
@@ -1621,7 +1512,7 @@ describe("Automatic asks the decision model which computer starts a new task", (
       try {
         const task = w.task("fable", "Find why the phone hides the Mac mini's crew");
         expect(await w.start(task, named)).toEqual({
-          wait: { kind: "model", words: placementNamedModelWait(fable) },
+          wait: placementNamedModelWait(fable),
           namedUnserved: fable,
         });
         expect(w.tasks.get(task.id)?.placement).toBeNull();
@@ -1644,7 +1535,7 @@ describe("Automatic asks the decision model which computer starts a new task", (
         // The sign-in that served it went away before the crewmate opened.
         here = substitutes;
         expect(await w.start(w.tasks.get(task.id) ?? task, named)).toEqual({
-          wait: { kind: "model", words: placementNamedModelWait(fable) },
+          wait: placementNamedModelWait(fable),
           namedUnserved: fable,
         });
         expect(w.tasks.get(task.id)?.placement).toEqual(committed);
@@ -1768,7 +1659,7 @@ describe("Automatic asks the decision model which computer starts a new task", (
           // The anthropic-claude sign-in went away; the custom provider still serves its model.
           here = collision;
           expect(await w.start(w.tasks.get(task.id) ?? task, byKey)).toEqual({
-            wait: { kind: "model", words: placementNamedModelWait(key) },
+            wait: placementNamedModelWait(key),
             namedUnserved: key,
           });
           expect(w.tasks.get(task.id)?.placement).toEqual(committed);
@@ -1786,12 +1677,58 @@ describe("Automatic asks the decision model which computer starts a new task", (
       });
       try {
         const task = w.task("fable", "Find why the phone hides the Mac mini's crew");
-        expect(await w.start(task, named)).toEqual({
-          wait: { kind: "model", words: PLACEMENT_MODEL_WAIT },
-        });
+        expect(await w.start(task, named)).toEqual({ wait: MODEL_WAIT });
       } finally {
         w.dispose();
       }
     });
+  });
+});
+
+/**
+ * docs/forge.md, "Several accounts on one host": a task in a signed-out
+ * account's project waits for that account, and its sign-in starts it.
+ * A sign-in that comes back within moments of the refusal must not meet the
+ * project's access as read while it was signed out.
+ */
+describe("AutomaticPlacement's read of a project after a sign-in comes back", () => {
+  it("reads the project again when this computer's sign-ins changed, however soon", async () => {
+    const octo = {
+      host: "github.com",
+      key: "github.com",
+      user: "583231",
+      name: "GitHub",
+      login: "octo",
+      state: "ok" as const,
+      since: 1,
+    };
+    const work = {
+      ...octo,
+      key: "github.com+ad7a3515f6bf7c08",
+      user: "7310442",
+      login: "octo-work",
+    };
+    let signIns = [octo];
+    let reads = 0;
+    const w = world(() => 1_000, {
+      forgeSignIns: () => signIns,
+      // git's refusal for the project's own account while octo-work is signed out.
+      localFacts: async () => {
+        reads++;
+        return signIns.length === 1
+          ? { ...facts, projectAccess: "unavailable", projectSignIn: "github.com" }
+          : facts;
+      },
+    });
+    try {
+      const atlas = w.task("atlas", "Fix the atlas legend");
+      expect(await w.start(atlas)).toMatchObject({ signIn: { host: "github.com" } });
+      // octo-work signs in again on the same clock reading, well inside a read's reuse.
+      signIns = [octo, work];
+      expect(await w.start(atlas)).toMatchObject({ computerId: null });
+      expect(reads).toBe(2);
+    } finally {
+      w.dispose();
+    }
   });
 });

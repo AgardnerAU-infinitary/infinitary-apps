@@ -1,25 +1,4 @@
 ---
-source:
-  start:
-    "363a59988a0fbe60"
-  "#where-runbooks-live":
-    "aa84e75e33b67321"
-  "#turn-a-runbook-on-or-off":
-    "4a743c64bda75e82"
-  "#the-built-in-runbooks":
-    "3e6642ea58927cab"
-  "#read-a-runbook":
-    "24bd42779c54ae45"
-  "#make-your-own":
-    "e8f69a71c316a9d6"
-  "#make-a-built-in-runbook-yours":
-    "33383ed4e56637b8"
-  "#add-a-runbook-someone-shared":
-    "6959af2be494a9d1"
-  "#from-another-computer":
-    "3dcf50c7e7a414fe"
-  "#use-the-keyboard":
-    "5a468dbc69944e02"
 title: Quy trình
 description: Hướng dẫn bằng văn bản mà thuyền phó và thủy thủ đoàn của bạn làm theo cho từng loại công việc, và cách bật hoặc tắt, đọc, tự tạo hoặc thêm quy trình của riêng bạn.
 ---
@@ -36,10 +15,11 @@ Infinitary có sẵn các quy trình riêng, và bạn có thể tạo hoặc th
 Mở **Cài đặt**, rồi chọn **Quy trình**.
 Bạn cũng có thể tìm **Mở Quy trình** trong tìm kiếm lệnh.
 
-Mục này có ba nhóm:
+Mục này có các nhóm sau:
 
 - **Tích hợp sẵn** liệt kê các quy trình đi kèm Infinitary.
 - **Của bạn** liệt kê các quy trình bạn đã thêm hoặc đã tạo cùng thuyền phó.
+- **Từ các dự án của bạn** liệt kê các quy trình mà các dự án của bạn giữ trong tệp của riêng chúng, theo từng dự án, khi có.
 - **Tự tạo quy trình** có **Thư mục quy trình của bạn** và các ví dụ về những gì bạn có thể yêu cầu.
 
 Mỗi hàng hiện tên của quy trình, công dụng của nó và công tắc của nó.
@@ -57,7 +37,7 @@ Quy trình đang tắt không hướng dẫn ai, nhưng vẫn nằm trong danh s
 ## Các quy trình tích hợp sẵn {#the-built-in-runbooks}
 
 Hầu hết các quy trình tích hợp sẵn bắt đầu ở trạng thái bật.
-Sáu quy trình bắt đầu ở trạng thái tắt cho đến khi bạn bật chúng: **Pull request theo lô**, **Bình luận pull request**, **Nhịp kiểm tra**, **Dọn dẹp máy tính**, **Kiến trúc nâng cao** và **Kiểm chứng hình thức**.
+Bảy quy trình bắt đầu ở trạng thái tắt cho đến khi bạn bật chúng: **Pull request theo lô**, **Bình luận pull request**, **Nhịp kiểm tra**, **Tự cải thiện**, **Dọn dẹp máy tính**, **Kiến trúc nâng cao** và **Kiểm chứng hình thức**.
 **Dọn dẹp máy tính** chỉ bắt đầu ở trạng thái tắt khi cài mới: nếu bạn đã dùng Infinitary trước đây, nó giữ cài đặt bạn đã có.
 
 - **Quy trình làm việc thường gặp**: cách thuyền phó tiếp cận việc lập kế hoạch, xây dựng, sửa lỗi và nghiên cứu.
@@ -66,7 +46,7 @@ Sáu quy trình bắt đầu ở trạng thái tắt cho đến khi bạn bật 
 - **Các mức độ kỹ lưỡng**: mỗi mức đòi hỏi gì ở một thay đổi: **Nhanh**, **Mặc định** và **Cẩn thận**.
   Xem [Độ kỹ lưỡng](/vi/tasks-and-crewmates/#rigor).
 - **Đặt tên commit và PR**: cách đặt tên commit, pull request và nhánh làm việc.
-  Khi quy trình này tắt, và không có quy trình nào của bạn đặt tên cho chúng, Infinitary không kiểm tra tên nào.
+  Thủy thủ đoàn ưu tiên hướng dẫn của dự án và các chỉ dẫn thường trực có liên quan. Quy trình cung cấp quy tắc mặc định; mẫu trong quy trình cũ không khiến tên bị từ chối.
 - **Chương trình**: với công việc có thể chia nhỏ bằng một đoạn script, một thủy thủ viết một script ngắn để đưa từng phần thành một tác vụ riêng.
 - **Dự án cá nhân nhỏ**: cách thuyền phó thiết lập các dự án nhỏ để giải trí hoặc dùng riêng.
   Xem [Những gì bạn có thể yêu cầu](/vi/what-you-can-ask-for/#a-small-project-for-fun).
@@ -84,6 +64,9 @@ Sáu quy trình bắt đầu ở trạng thái tắt cho đến khi bạn bật 
   Xem [Một bước chờ công việc](/vi/tasks-and-crewmates/#a-step-that-waits-on-work).
 - **Nhịp kiểm tra**: khi công việc bắt đầu chờ mà không có gì đưa nó trở lại, hoặc sau một khoảng yên lặng dài, thuyền phó xem lại công việc đang chờ, đẩy nó tiếp hoặc hỏi bạn một lần.
   Nó mang theo một tự động hóa mà bạn có thể tạm dừng trong Cài đặt → **Tự động hóa**, và tắt quy trình này sẽ gỡ bỏ tự động hóa đó.
+- **Tự cải thiện**: các buổi rà soát xem công việc của bạn đã diễn ra thế nào và đề xuất thay đổi cho thiết lập của bạn, mỗi buổi trên một thẻ nơi bạn chọn điều gì xảy ra với từng phát hiện.
+  Nó mang theo một buổi rà soát thủy thủ đoàn hằng tuần vào sáng thứ Hai, và một thẻ lập kế hoạch nơi thuyền phó đề xuất cho từng dự án mã của bạn một buổi rà soát phát triển, một buổi rà soát kiến trúc và việc dọn danh sách việc chờ, mỗi việc vào một ngày làm việc riêng.
+  Một buổi rà soát chỉ đọc và không thay đổi gì cho đến khi bạn chọn; tắt quy trình này sẽ gỡ bỏ các tự động hóa của nó.
 - **Dọn dẹp máy tính**: một lần xem xét chỉ đọc, sau khi bạn đồng ý, và một thẻ để chọn những phần còn sót lại cần dừng.
   Xem [Những gì bạn có thể yêu cầu](/vi/what-you-can-ask-for/#a-look-at-a-computer-under-strain).
   Khi quy trình này bật, Infinitary cũng theo dõi dịch vụ theo dõi thay đổi tệp của macOS trên mỗi máy Mac và hiện một thẻ khi dịch vụ đó dùng quá nhiều bộ nhớ, kèm lựa chọn **Khởi động lại và tự kiểm soát**; khi quy trình này tắt, Infinitary hoàn toàn không kiểm tra dịch vụ đó.
@@ -124,6 +107,10 @@ Quy trình đó được liệt kê dưới **Của bạn** và bật ngay, tr�
 **Mở thư mục** mở **Thư mục quy trình của bạn** trên máy tính của bạn.
 Một thay đổi đối với một quy trình ở đó đến với thuyền phó và thủy thủ đoàn theo cùng cách như một công tắc.
 
+Một quy trình của riêng bạn có thể mang theo các tự động hóa, chẳng hạn “Tạo một quy trình xem lại tuần của tôi vào mỗi sáng thứ Hai.”
+Trong khi quy trình đang bật, mỗi tự động hóa được liệt kê trong Cài đặt → **Tự động hóa** là đi kèm với quy trình, và bạn có thể tạm dừng nó ở đó.
+Tắt quy trình sẽ gỡ bỏ chúng, và bật lại sẽ mang chúng trở lại cùng lịch sử của chúng.
+
 Một quy trình cũng có thể thêm mục riêng của nó vào thẻ gộp.
 Nó giữ một lược đồ cho những gì thủy thủ cung cấp, và mỗi thứ một mẫu cho thẻ và cho pull request, trong thư mục riêng của nó.
 Hãy nhờ thuyền phó tạo một quy trình như vậy, chẳng hạn “Tạo một quy trình thêm mục Trình đọc màn hình vào thẻ gộp, liệt kê từng trang được đọc thành tiếng.”
@@ -162,12 +149,26 @@ Một bản cập nhật cho quy trình đã thêm sẽ hỏi lại bạn trên 
 Để gỡ bỏ một quy trình đã thêm, hãy nhờ thuyền phó gỡ nó theo tên.
 Một quy trình tích hợp sẵn mà nó đã tắt vẫn tắt cho đến khi bạn bật lại.
 
+Chỉ một quy trình tích hợp sẵn hoặc một quy trình của riêng bạn mới mang theo tự động hóa, nên một quy trình đã thêm hoặc quy trình từ một dự án có chứa chúng sẽ hiện lý do, không có công tắc, và không hướng dẫn ai.
+
 Một quy trình trong **Của bạn** mà Infinitary không đọc được sẽ hiện lý do, không có công tắc, và không hướng dẫn ai cho đến khi được sửa.
+
+## Quy trình từ một dự án {#a-runbook-from-a-project}
+
+Một kho lưu trữ có thể giữ các quy trình cho dự án của chính nó trong thư mục `.infinitary` (xem [Tệp của dự án](/vi/project-files/#runbooks)).
+Mỗi quy trình được liệt kê dưới **Từ các dự án của bạn**, cùng với kho lưu trữ và phiên bản mà nó lấy từ đó, và bắt đầu ở trạng thái tắt.
+
+Khi bạn bật nó, một thẻ sẽ hỏi bạn trước, chẳng hạn “Thêm Phát hành?”.
+Thẻ nêu kho lưu trữ và phiên bản, những gì nó chạm tới và bất kỳ quy trình tích hợp sẵn nào nó tắt cho dự án đó.
+**Thêm** bật nó; từ đó trở đi nó hướng dẫn thuyền phó của bạn, và chỉ thủy thủ đoàn của các tác vụ trong dự án đó.
+
+Một thay đổi đối với nó mà bạn đã gộp bằng thẻ gộp của nó sẽ tự có hiệu lực.
+Mọi thay đổi khác hiện dưới quy trình cùng từng tệp đã thay đổi, **Trước** và **Sau**, và **Áp dụng**; phiên bản bạn đã thêm tiếp tục hướng dẫn cho đến khi bạn áp dụng thay đổi.
 
 ## Từ một máy tính khác {#from-another-computer}
 
 Trên một máy tính điều khiển thuyền phó từ nơi khác, các công tắc thay đổi quy trình ở nơi thuyền phó của bạn sống.
-**Xem** và **Mở thư mục** chỉ hoạt động trên máy tính đó, và hàng thư mục nêu tên máy tính ấy.
+**Xem** và **Mở thư mục** liệt kê các tệp trên máy tính đó để bạn có thể đọc trong cửa sổ này mà không thay đổi chúng.
 Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
 
 ## Dùng bàn phím {#use-the-keyboard}

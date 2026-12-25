@@ -1,11 +1,13 @@
+import type { AwakeLine } from "@shared/awake";
 import type { AccountBudget } from "@shared/budget";
 import type { ClaudeCrewMode } from "@shared/claudeCrewMode";
 import type { AppCostLimitView, CostLimit } from "@shared/costLimit";
 import type { DeviceChip, DeviceInvite, DeviceInviteRequest, DeviceSystem } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import type { ForgeChangesView } from "@shared/forges";
-import type { ModelCheckOutcome } from "@shared/modelCheck";
+import type { ModelCheck } from "@shared/modelCheck";
 import type { OffPanel, PanelRemoveAnswer } from "@shared/personal/panelRemoval";
+import type { ComputerDirected } from "@shared/placement";
 import type { ProviderView } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { SavedResetResult } from "@shared/savedResets";
@@ -26,6 +28,10 @@ import type {
 import type { UsageWrapped, UsageWrappedQuery } from "@shared/usageWrapped";
 import type { AxiChannel } from "./axi/channel";
 import type { Batches } from "./batches/batches";
+import type { Calls } from "./call/calls";
+import type { LiveVoiceModels } from "./call/liveVoiceModels";
+import type { CardLinkInput } from "./cardLinks/cardLinkInput";
+import type { CardLinks } from "./cardLinks/cardLinks";
 import type { ComputerPort } from "./computers/computers";
 import type { HomeSource } from "./connection/connection";
 import type { DecisionModels } from "./decisions/decisionModel";
@@ -38,9 +44,9 @@ import type { CardAdds } from "./devices/cardAdds";
 import type { Computers } from "./devices/computers";
 import type { DeviceSignIns } from "./devices/deviceSignIns";
 import type { FarBuild } from "./devices/farBuilds";
+import type { HomeDevices } from "./devices/homeDevices";
 import type { NearbyMacs } from "./devices/nearby";
 import type { DevicePairing } from "./devices/pairing";
-import type { PhoneDoor } from "./devices/phoneDoor";
 import type { RemoteLogin } from "./devices/remoteLogin";
 import type { ResetFarewells } from "./devices/resetFarewells";
 import type { SshConnections } from "./devices/sshConnections";
@@ -49,7 +55,9 @@ import type { FirstRunService } from "./firstRun";
 import type { ForgeSignIns } from "./forge";
 import type { FreezeRecorder } from "./freeze/freezeRecorder";
 import type { StepRunner } from "./freeze/passSteps";
+import type { HomeImages } from "./image/homeImages";
 import type { Inbox, IntegrationsService, SavedOutsideData } from "./integrations";
+import type { DiscordBinding } from "./integrations/providers/discord/discordIntegration";
 import type { JobManager } from "./jobs/jobManager";
 import type { KnowledgeService } from "./knowledge/knowledgeService";
 import type { ServedModels } from "./models/servedModels";
@@ -79,6 +87,7 @@ import type { ShellGroups } from "./placed/shellGroups";
 import type { WorkDevices } from "./placed/workDevices";
 import type { MediatedFetch } from "./plugins/mediatedFetch";
 import type { SaidPolicies } from "./policy/computerPolicies";
+import type { LocalYes } from "./policy/localYes";
 import type { ManagedPolicyOwner } from "./policy/managedPolicy";
 import type { ShellPreferencesService } from "./preferences/shellPreferences";
 import type { AppDataWatch } from "./privacy/appDataWatch";
@@ -90,6 +99,7 @@ import type { RunNote } from "./runNote";
 import type { SearchKeys } from "./search/searchKeys";
 import type { SecretBrings } from "./secrets/bring";
 import type { SecretsSettings } from "./secrets/settings";
+import type { OutputReports } from "./sharing/outputReport";
 import type { SharingService } from "./sharing/sharingService";
 import type { SomeoneHere } from "./someoneHere";
 import type { SqlService } from "./sql/sqlService";
@@ -105,12 +115,23 @@ import type { LeftoverPrograms } from "./tasks/leftoverPrograms";
 import type { TaskProtocol } from "./tasks/taskProtocol";
 import type { TaskService } from "./tasks/taskService";
 import type { TaskTimeline } from "./tasks/taskTimeline";
+import type { HomeAdminSteps } from "./terminalStep/homeAdminSteps";
 import type { UpdateChecker } from "./update/updateChecker";
 import type { ProjectChanges } from "./workspace/projectChanges";
 import type { ProjectContributions } from "./workspace/projectContributions";
 import type { ProjectSetups } from "./workspace/projectSetups";
 import type { RepoRegistry } from "./workspace/repoRegistry";
 import type { WorkspaceService } from "./workspace/workspaceService";
+
+export type CoreServiceOptions = {
+  computerLanguage?: string;
+  /** A home stopped mid-move starts no timer, recovery or quota reading (docs/devices.md, "The stop"). */
+  paused?: boolean;
+  /** Called once the saved data is accepted, before anything starts; it may throw to start nothing. */
+  accepted?: () => void;
+  progress?: (step: import("@shared/startStep").StartStep) => void;
+  policy?: ManagedPolicyOwner;
+};
 
 /**
  * The services the app wiring hands the shell (`createServices` in
@@ -145,6 +166,10 @@ export type CoreServices = {
   scheduler: Scheduler;
   /** Rules from each repository's own files (docs/project-files.md). */
   projectFiles: ProjectFileRules;
+  /** The runbooks repositories' own folders bring (docs/runbooks.md, "From a project"). */
+  projectRunbooks: import("./projectFiles/projectRunbooks").ProjectRunbooks;
+  /** The panels repositories' own folders bring (docs/project-files.md, "Panels"). */
+  projectPanels: import("./projectFiles/projectPanels").ProjectPanels;
   /** The host's one clock and interval (P5); stopped at dispose. */
   ticker: Ticker;
   jobs: JobManager;
@@ -173,6 +198,8 @@ export type CoreServices = {
    * sweep, runs none.
    */
   stopWorkPresentation: () => void;
+  /** Closes the git endpoint and deletes its keys, once the crew's git has stopped (docs/forge.md, "Crew git through the app"). */
+  stopGitRoute: () => void;
   corrections?: ReturnType<typeof startCorrections>;
   /** Automatic tagging and Check existing tasks (docs/task-tags.md). */
   tagging?: ReturnType<typeof startTaskTagger>;
@@ -213,18 +240,22 @@ export type CoreServices = {
   };
   /** Settings → Intelligence's cost limit row: the app's own limit and what it would have asked about (docs/usage.md). */
   costLimit: {
-    view: () => AppCostLimitView;
-    set: (limit: CostLimit) => AppCostLimitView;
+    view: () => Promise<AppCostLimitView>;
+    set: (limit: CostLimit) => Promise<AppCostLimitView>;
   };
   /** The mediated fetch seam for plugin frames; serves no grant yet (D6). */
   pluginFetch: MediatedFetch;
   /** The `sql` read's engine: the query process over the published views. */
   sql: SqlService;
+  /** The agents' own query process (docs/ui-plugins.md, "Agents' queries"). */
+  agentSqlService: SqlService;
   recordReader: import("./recordReads/recordReader").RecordReader;
   /** Personal extensions (talk-to-personalize Step 2): the seeded workspace, compiled and served. */
   personal: PersonalExtensions;
   /** Removes one of the captain's own or added panels, as the first mate's remove does (`inf:plugins:remove`). */
   removePanel: (id: string, confirmed?: OffPanel) => Promise<PanelRemoveAnswer>;
+  /** Removes an added runbook through the installer's queue, as the first mate's remove does (`inf:settings:runbooks:remove`). */
+  removeRunbook: (id: string) => Promise<string>;
   /** What the window did with each panel, as it last said (`inf:plugins:personal:mounts`). */
   panelMounts: PanelMountsHolder;
   /**
@@ -261,6 +292,8 @@ export type CoreServices = {
   integrations: IntegrationsService;
   /** The inbox integration's door, key and receipts (docs/integrations.md, "The inbox"). */
   integrationInbox: Inbox;
+  /** The Discord binding's own asks: a new token for a row, and which team member is the person. */
+  integrationDiscord: DiscordBinding;
   /** Trusted Secrets controls; only its closed command facade reaches a crewmate. */
   secrets: SecretsSettings;
   /** Bringing secrets from another tool: Infinitary's own card and the window's Bring (docs/secrets.md). */
@@ -276,6 +309,8 @@ export type CoreServices = {
   devices: DevicePairing;
   /** This computer's own name, as its system gives it, under any name the person chose (`PairingNames.own`). */
   ownComputerName: string;
+  /** This computer's line about staying awake while its crew works, for its own row (`startHomeAwake`). */
+  ownAwakeLine: () => AwakeLine | undefined;
   /**
    * The wait before a merge, a push, a secret use or a computer's kept
    * events, which the copies on other computers follow while they run
@@ -335,7 +370,9 @@ export type CoreServices = {
   homeAnnouncement: HomeAnnouncement;
   tailscale: TailscaleService;
   /** The door a phone signed in over SSH asks for a link at; closed at dispose. */
-  phoneDoor?: PhoneDoor;
+  stopPhoneDoor: () => void;
+  /** The crew memory watch the heavy-run line reads on Linux (docs/helper.md); stopped at dispose. */
+  stopCrewWatch: () => void;
   /**
    * The privacy watch on macOS (docs/macos-privacy.md): each "data from
    * other apps" question a crewmate's search raises, on its task's
@@ -372,8 +409,12 @@ export type CoreServices = {
   computerResources: ComputerResources;
   computerResourceFeed: ComputerResourceFeed;
   loadLine: LoadLine;
+  /** Each computer's System resource scheduler switch (`HomeDevices.scheduler`). */
+  loadScheduler: HomeDevices["scheduler"];
   computerLoads: ComputerLoads;
   automaticPlacement: AutomaticPlacement;
+  /** What the standing directions said of each computer, for its Devices row. */
+  computerDirections: () => ComputerDirected[];
   /**
    * Each computer that runs work signing in to its own subscriptions, as
    * Settings -> Intelligence draws it (docs/helper.md, "Its own sign-ins").
@@ -381,8 +422,17 @@ export type CoreServices = {
   deviceSignIns: DeviceSignIns;
   /** The search services the person added to the Web search list, their keys in Secrets (docs/web-search.md). */
   webSearchKeys: SearchKeys;
+  /** Live voice models in Settings, and the one call with the first mate (docs/live-voice.md). */
+  liveVoice: LiveVoiceModels;
+  calls: Calls;
+  /** The crew's pictures from a Codex plan and the Image generation list (docs/image-generation.md). */
+  images: HomeImages;
   /** This computer's administrator policy (docs/managed-policy.md). */
   policy: ManagedPolicyOwner;
+  /** The yes at this computer before another device controls its first mate (docs/managed-policy.md, "A yes on this computer"). */
+  localYes: LocalYes;
+  /** The person's own hooks for crew work, Settings, General's Hooks row (docs/hooks.md). */
+  hooks: import("./hooks/homeHooks").HomeHooks;
   /**
    * How a Claude Code policy on this computer sets the mode Claude runs in,
    * read fresh, or null when its Claude settings cannot be read.
@@ -399,6 +449,8 @@ export type CoreServices = {
   forgeChanges: () => Promise<ForgeChangesView>;
   forgeProjects: (host: string) => Promise<import("@shared/forges").ForgeProject[]>;
   forgeProjectsListed: (host: string) => Promise<import("@shared/forges").ForgeProjectListing>;
+  /** The code-host account a project at an origin is added with (`HomeForges.accountToAdd`). */
+  forgeAccountToAdd: (origin: string) => Promise<import("./forge/homeForges").AccountToAdd>;
   /** The one event seam: feed, Observe, and the renderer. */
   broadcastEvent: (event: FmEvent) => void;
   /**
@@ -426,6 +478,9 @@ export type CoreServices = {
    * Terminal's login is asked for its one sign-in again (`ClaudeAccountCards.signInEnded`).
    */
   claudeSignInEnded: (accountId: string) => void;
+  moveBeforeDisconnect: (
+    accountKey: string,
+  ) => Promise<import("./accounts/claudeAccountCardsHost").ClaudeDisconnect | undefined>;
   /**
    * Uses one of a Codex account's saved resets (docs/codex-client.md) and
    * says what it came to in the feed; with `deviceId` on that computer that
@@ -460,20 +515,24 @@ export type CoreServices = {
    * read now, Antigravity's through the offer check, answering how it ended
    * (docs/model-lists.md, "Checking one account now"). Absent checks nothing.
    */
-  checkModels?: (accountId: string) => Promise<ModelCheckOutcome>;
+  checkModels?: (accountId: string) => Promise<ModelCheck>;
   settings: SettingsStore;
-  /**
-   * The Notifications switch changed (Settings -> General): a phone
-   * withdrawal held while it was off goes (docs/phone-push.md, "Withdrawals").
-   * Absent in a helper or test.
-   */
-  notificationsSwitched?: () => void;
   /** The one writer of the captain's presentation preferences; pushes every write. */
   preferences: ShellPreferencesService;
   /** The two switches (roadmap 1.4): the one writer of `sharing` and the gate on what leaves for us. */
   sharing: SharingService;
+  /** A paired phone's report of a model's words (docs/sharing.md, "A report of a model's words"). */
+  reports: OutputReports;
+  /** Cards shared as links (docs/card-links.md): the one place a card's copy is built, sealed and sent. */
+  cardLinks: CardLinks;
+  /**
+   * Votes and notes people left on shared cards (docs/card-links.md, "What came in from the link"): strangers' words,
+   * read only by the author's windows through `inf:card-link-input:card`, never by an agent.
+   */
+  cardLinkInput: CardLinkInput;
   activity: ActivityStore;
   /** Knowledge (docs/knowledge.md); present in every home, absent only in a helper or test. */
   knowledge?: KnowledgeService;
   updateChecker: UpdateChecker;
+  adminSteps: HomeAdminSteps;
 };

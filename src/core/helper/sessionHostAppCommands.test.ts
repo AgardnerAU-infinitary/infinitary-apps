@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { placed, sessionHostHooks } from "../../../tests/helpers/sessionHostWorld";
 import { isBridgedAppTool } from "../axi/appToolRegistry";
+import { READER_RECORD_REFUSAL, sandboxedCrewSpec } from "../axi/crewCommandTool";
+import { CONTRACT_CHANGES, changesWithout } from "../connection/contractChanges";
+import type { BoundTool } from "../session/tools";
 import type { SessionHostOptions } from "./sessionHost";
 
 // Intent: INF-9584's approved plan, part 6 (`switch`): with a runtime's switch
@@ -12,15 +15,17 @@ sessionHostHooks();
 
 function channel() {
   const granted: string[][] = [];
+  const homes: (((command: string) => Promise<Record<string, unknown>>) | undefined)[] = [];
   const commands: NonNullable<SessionHostOptions["commands"]> = {
     grant: () => ({ shell: { env: {}, path: [] } }),
-    grantAppTools: (_task, tools) => {
+    grantAppTools: (_task, tools, appHome) => {
       granted.push(tools.map((tool) => tool.name));
+      homes.push(appHome);
       return { env: { INFINITARY_AXI_KEY: "/channel/key" }, path: ["/app/axi-bin"] };
     },
     close: () => {},
   };
-  return { commands, granted };
+  return { commands, granted, homes };
 }
 
 describe("a conversation on a computer that runs work", () => {
@@ -47,5 +52,135 @@ describe("a conversation on a computer that runs work", () => {
     const bridged = at.spec.tools.filter(isBridgedAppTool);
     expect(served.filter(isBridgedAppTool).toSorted()).toEqual(bridged.toSorted());
     expect(granted.map((names) => names.toSorted())).toEqual([bridged.toSorted()]);
+  });
+
+  // Intent: INF-16650's plan, part 1 (`agent-sql`): every crewmate but an unsafe data reader holds
+  // `infinitary-task-axi sql`, and only as a command, so a crewmate there on tools holds it in its
+  // shell and never as a typed tool.
+  it("holds the record query in its shell alone when the home asks for tools", async () => {
+    const { commands, granted } = channel();
+    const at = await placed({ commands, homeChanges: CONTRACT_CHANGES.names });
+    at.spec.tools = [...at.spec.tools, "sql"];
+    await at.open();
+    const served = at.opened[0]?.tools?.map((tool) => tool.name) ?? [];
+    expect(served).not.toContain("sql");
+    expect(granted[0]).toContain("sql");
+  });
+
+  // Intent: INF-15680's goal: under a Claude Code policy whose sandbox lets no command out, a
+  // crewmate's command tool there, with no task channel, is refused infinitary-task-axi program
+  // as the channel's command tool refuses it, and never asks the home to start one.
+  it("refuses a program through its command tool under a sandbox policy, asking the home nothing", async () => {
+    const at = await placed({ homeChanges: CONTRACT_CHANGES.names });
+    at.spec.appCommandTool = true;
+    at.spec.tools = [...at.spec.tools, "start_program"];
+    await at.open();
+    const opened = at.opened[0];
+    if (!opened) throw new Error("no conversation opened");
+    const line = `infinitary-task-axi program --title 'Two parts' --script 'await task({goal:"a"})'`;
+    const answer = async (tools: readonly BoundTool[]) => {
+      const tool = tools.find((each) => each.name === "app_command");
+      if (!tool) throw new Error("no command tool");
+      try {
+        return (await tool.run({ command: line }, new AbortController().signal)).text;
+      } catch (error) {
+        return (error as Error).message;
+      }
+    };
+    const startsAsked = () =>
+      at.home.asked.filter(({ channel }) => channel === "inf:work:start-program").length;
+    expect(await answer(sandboxedCrewSpec(opened).tools)).toContain(
+      "so infinitary-task-axi program takes nothing here",
+    );
+    expect(startsAsked()).toBe(0);
+    expect(await answer(opened.tools)).toContain("inf:work:start-program done");
+    expect(startsAsked()).toBe(1);
+  });
+});
+
+// Intent: INF-11366's approved plan, part 3, gap 2: the bare task command
+// there shows the task's state as it does at the home, read from the home
+// (`task-command-facts.md`).
+describe("a bare task command on a computer that runs work", () => {
+  // The facts the home's `appCommandHome` answers for `tasks`: its own task's row.
+  const FACTS = { task: { key: "INF-7", title: "Fix the footer", status: "running" } };
+
+  it("reads the home's facts for the bare command when the home lists task-command-facts", async () => {
+    const { commands, homes } = channel();
+    const at = await placed({ commands, homeChanges: CONTRACT_CHANGES.names });
+    at.home.answer("inf:work:task-command-facts", { facts: FACTS });
+    at.spec.appCommands = true;
+    await at.open();
+    const appHome = homes[0];
+    expect(appHome).toBeDefined();
+    expect(await appHome?.("tasks")).toEqual(FACTS);
+  });
+
+  // docs/axi-commands.md: with the home out of reach the bare command shows its verbs alone,
+  // answered well inside the command's own limit rather than parked as busy.
+  it("shows only the verbs when the home does not answer in time", {
+    timeout: 20_000,
+  }, async () => {
+    const { commands, homes } = channel();
+    const at = await placed({ commands, homeChanges: CONTRACT_CHANGES.names });
+    const held = at.home.hold("inf:work:task-command-facts");
+    at.spec.appCommands = true;
+    await at.open();
+    const started = Date.now();
+    expect(await homes[0]?.("tasks")).toEqual({});
+    // The bare command's process is stopped at 60 seconds (`PROCESS_BOUND_MS`).
+    expect(Date.now() - started).toBeLessThan(15_000);
+    held.open();
+  });
+
+  // Intent: INF-15538's approved plan, part 6 (`shell-less`): "a reader on commands reaches
+  // nothing a reader on tools cannot", so a reader's bare command through its command tool
+  // there shows none of the task state a crewmate's shows.
+  it("shows a reader's bare command through its command tool none of the home's facts", async () => {
+    const bare = async (fenced: boolean) => {
+      const at = await placed({ homeChanges: CONTRACT_CHANGES.names });
+      at.home.answer("inf:work:task-command-facts", { facts: FACTS });
+      at.spec.appCommandTool = true;
+      if (fenced) at.spec.fenced = true;
+      await at.open();
+      const tool = at.opened[0]?.tools?.find((each) => each.name === "app_command");
+      if (!tool) throw new Error("no command tool");
+      return (await tool.run({ command: "infinitary-task-axi" }, new AbortController().signal))
+        .text;
+    };
+    expect(await bare(false)).toContain("Fix the footer");
+    expect(await bare(true)).not.toContain("Fix the footer");
+  });
+
+  // Intent: INF-16678's approved plan, part review-window-reads: "An unsafe data reader is
+  // refused both reads, and the refusal says what passes", at the seat a computer that runs
+  // work wires for it.
+  it("refuses a reader's review window reads through its command tool there", async () => {
+    const at = await placed({ homeChanges: CONTRACT_CHANGES.names });
+    at.home.answer("inf:work:task-command-facts", { facts: FACTS });
+    at.spec.appCommandTool = true;
+    at.spec.fenced = true;
+    await at.open();
+    const tool = at.opened[0]?.tools?.find((each) => each.name === "app_command");
+    if (!tool) throw new Error("no command tool");
+    for (const command of [
+      "infinitary-task-axi conversation --since 7",
+      "infinitary-task-axi tasks --since 7",
+    ]) {
+      const answer = await tool.run({ command }, new AbortController().signal).then(
+        (done) => done.text,
+        (error: unknown) => (error instanceof Error ? error.message : String(error)),
+      );
+      expect(answer, command).toContain(READER_RECORD_REFUSAL);
+      expect(answer, command).toContain("code: REFUSED");
+    }
+  });
+
+  it("serves only the verbs when the home is older", async () => {
+    const { commands, homes } = channel();
+    const at = await placed({ commands, homeChanges: changesWithout("task-command-facts") });
+    at.spec.appCommands = true;
+    await at.open();
+    expect(homes).toEqual([undefined]);
   });
 });

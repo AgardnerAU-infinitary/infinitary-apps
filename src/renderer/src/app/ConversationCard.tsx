@@ -25,8 +25,9 @@ import { SentRows } from "../cards/SentRows";
 import { ResponseCard } from "../design/cards/ResponseCard";
 import { Badge, type BadgeTone } from "../design/core/Badge";
 import { GroupedPills } from "../design/core/GroupedPills";
-import { useWindowedRows } from "../design/core/windowedRows";
+import { standsAtEnd, useWindowedRows } from "../design/core/windowedRows";
 import { focusWithRing } from "../design/focus";
+import { SpokenMark } from "../design/voice/CallControls";
 import {
   type ConversationLoaded,
   conversationReadingPlaceId,
@@ -56,6 +57,12 @@ import "./conversation.css";
 
 /** How close to the oldest end a scroll comes before the next page is read. */
 const EDGE_PX = 80;
+/**
+ * How far short of the foot a scroll that did not move up may leave a
+ * reader who stood there and still count as the foot: the rounds can grow
+ * between the follow's own scroll and its scroll event.
+ */
+const FOOT_SLACK_PX = 80;
 
 type Loaded = ConversationLoaded;
 
@@ -71,7 +78,7 @@ function fallbackRounds(turn: LastTurn | null): ConversationRound[] {
   if (!turn) return [];
   const round = (
     id: string,
-    r: Pick<LastTurn, "you" | "reply" | "through" | "files" | "words">,
+    r: Pick<LastTurn, "you" | "reply" | "through" | "spoken" | "files" | "words">,
   ) => ({
     id,
     at: 0,
@@ -79,13 +86,17 @@ function fallbackRounds(turn: LastTurn | null): ConversationRound[] {
     you: r.you,
     reply: r.reply ?? null,
     ...(r.through ? { through: r.through } : {}),
+    ...(r.spoken ? { spoken: true as const } : {}),
     ...(r.files && r.words !== undefined ? { files: r.files, words: r.words } : {}),
   });
   return [round("last:1", turn), ...(turn.previous ? [round("last:0", turn.previous)] : [])];
 }
 
-/** Where an open brings the reader: the newest end, the strip's older message, or a pressed round. */
-type Landing = "newest" | "older" | { round: string };
+/** Where a reader is brought: the newest end, the strip's older message, a pressed round, or the Cards view's top (only a view press sets that). */
+type Landing = "newest" | "older" | "top" | { round: string };
+
+/** Where switching to a view brings the reader: Everything at its newest round, Cards at the cards waiting on the captain. */
+const VIEW_START: Record<ConversationView, Landing> = { everything: "newest", cards: "top" };
 
 function landingOf(entry: ConversationEntry): Landing {
   if (entry.round !== undefined) return { round: entry.round };
@@ -174,6 +185,7 @@ function CardTile({
 function You({
   words,
   through,
+  spoken = false,
   takenBack = false,
   replaces,
   sent,
@@ -181,6 +193,8 @@ function You({
 }: {
   words: string;
   through?: boolean;
+  /** The captain said it on a call (docs/live-voice.md): the voice mark stands before the words. */
+  spoken?: boolean;
   /** The captain took it back: struck, after a quiet Reverted mark. */
   takenBack?: boolean;
   /** The words of the message it replaced, folded under an Edited mark. */
@@ -208,6 +222,7 @@ function You({
           data-conversation-you=""
           data-taken-back={takenBack ? "" : undefined}
         >
+          {spoken && <SpokenMark />}
           {words.trim() || (rows ? null : m.shellLastTurnPictureOnly())}
           <SentRows sent={sent} files={files} />
         </div>
@@ -270,6 +285,7 @@ function RoundView({
         <You
           words={round.words ?? round.you}
           through={round.through !== undefined}
+          spoken={round.spoken === true}
           takenBack={round.takenBack === true}
           replaces={round.replaces}
           sent={round.sent}
@@ -293,6 +309,7 @@ function RoundView({
         <CardTile card={round.card} onOpen={onOpen} />
         <You
           words={m.shellConversationChose({ label: round.label })}
+          spoken={round.spoken === true}
           sent={round.sent}
           files={round.files}
         />
@@ -304,7 +321,12 @@ function RoundView({
   return (
     <>
       <CardTile card={round.card} onOpen={onOpen} />
-      <You words={round.words ?? round.you} sent={round.sent} files={round.files} />
+      <You
+        words={round.words ?? round.you}
+        spoken={round.spoken === true}
+        sent={round.sent}
+        files={round.files}
+      />
       {answer ? (
         <Mate words={answer.text} who={answer.who} />
       ) : reply ? (
@@ -523,7 +545,7 @@ export function ConversationCard({
   /** Where the reader stood from the foot before an older page was read in above. */
   const fromFoot = useRef<number | null>(null);
   const drawn = useRef(false);
-  /** The round to bring into view once the rounds are drawn: set on each open. */
+  /** The round to bring into view once the rounds are drawn: set on each open and on each view press. */
   const landing = useRef<Landing | null>(visit ? null : landingOf(entry));
   const opened = useRef(entry);
   if (opened.current !== entry) {
@@ -565,6 +587,16 @@ export function ConversationCard({
   const [heights] = useState(
     () => (visit && visit.loaded.focus === focus && visit.heights) || new Map<string, number>(),
   );
+  // The reader's own scroll up leaves the foot however short it is, so the
+  // follow never puts them back (docs/renderer.md, "Long lists"); only the
+  // foot itself rejoins it.
+  const readFoot = (movedUp: boolean) => {
+    const element = body.current;
+    if (!element) return;
+    atFoot.current = standsAtEnd(element, movedUp, atFoot.current, FOOT_SLACK_PX);
+    const now = loadedRef.current;
+    if (shown && now) keepConversationVisit({ loaded: now, atFoot: atFoot.current, heights });
+  };
   const windowed = useWindowedRows({
     scroller: body,
     list,
@@ -574,6 +606,7 @@ export function ConversationCard({
     follow: follows,
     all: finding,
     measured: heights,
+    onScroll: readFoot,
   });
   const { sync: syncRows, reveal: revealRows } = windowed;
 
@@ -691,10 +724,13 @@ export function ConversationCard({
     }
     // A page too short to scroll reads the next one now, in either view.
     if (element.scrollHeight <= element.clientHeight && loaded.more) readEarlier();
-    if (view !== "everything") return;
     const land = landing.current;
     landing.current = null;
-    if (land !== null && land !== "newest") {
+    if (view !== "everything") {
+      if (land !== null) element.scrollTop = 0;
+      return;
+    }
+    if (land !== null && land !== "newest" && land !== "top") {
       const id = land === "older" ? loaded.rounds.filter(sentAsMessage)[1]?.id : land.round;
       const node = id
         ? element.querySelector<HTMLElement>(`[data-conversation-round="${CSS.escape(id)}"]`)
@@ -729,9 +765,6 @@ export function ConversationCard({
     const element = body.current;
     if (!element) return;
     const onScroll = () => {
-      atFoot.current = element.scrollHeight - element.scrollTop - element.clientHeight < EDGE_PX;
-      const now = loadedRef.current;
-      if (shown && now) keepConversationVisit({ loaded: now, atFoot: atFoot.current, heights });
       const atOldest =
         view === "everything"
           ? element.scrollTop < EDGE_PX
@@ -740,7 +773,7 @@ export function ConversationCard({
     };
     element.addEventListener("scroll", onScroll, { passive: true });
     return () => element.removeEventListener("scroll", onScroll);
-  }, [view, readEarlier, shown, heights]);
+  }, [view, readEarlier]);
 
   // Cards waiting on the captain: every live card the stack shows, those put
   // aside included, newest first. A card its author ended, or one still
@@ -764,6 +797,7 @@ export function ConversationCard({
               { value: "cards", label: m.shellConversationCards() },
             ]}
             onChange={(next) => {
+              landing.current = VIEW_START[next];
               setView(next);
               useShellStore.getState().setConversationView(next);
             }}

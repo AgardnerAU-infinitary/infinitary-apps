@@ -7,6 +7,7 @@ import {
 } from "./accounts";
 import { useOnSchema } from "./accountUseOn";
 import { allowanceReaderCheckSchema, allowanceReaderCommandSchema } from "./allowanceReader";
+import { missingClientsSchema, setupClient } from "./clientSetup";
 import { crewSpeedSchema } from "./crewSpeed";
 import {
   customApiAddressSchema,
@@ -20,7 +21,14 @@ import {
 } from "./customApi";
 import { customHomeDefinitionSchema } from "./customApiFile";
 import { COMPUTER } from "./deviceNames";
-import { computerReachSchema, deviceLabel, userDisplayName } from "./devices";
+import {
+  computerReachSchema,
+  deviceLabel,
+  deviceLabelSaid,
+  type RunningAsFact,
+  userDisplayName,
+} from "./devices";
+import { isForgeSignInKey } from "./forgeAccounts";
 import {
   commitIdentitySchema,
   connectionIdentityViewSchema,
@@ -79,6 +87,17 @@ const okSchema = z.object({ ok: z.literal(true) });
 export const forgeHostSchema = z.string().min(1).max(253).regex(FORGE_HOST_NAME);
 
 /**
+ * One of a computer's sign-ins where projects live: its host, for the
+ * first account there, or a further account's key (`@shared/forgeAccounts`,
+ * `forge-accounts`), sent only to a computer that lists that change.
+ */
+export const forgeSignInTargetSchema = z
+  .string()
+  .min(1)
+  .max(300)
+  .refine(isForgeSignInKey, "not a code-host sign-in");
+
+/**
  * A computer's own sign-ins where projects live, for its clones and pushes:
  * each host it is signed in to with who the host says it is and that
  * sign-in's health as read there, and every host it offers a sign-in to.
@@ -87,6 +106,13 @@ export const computerForgesSchema = z.object({
   signIns: z.array(
     z.object({
       host: forgeHostSchema,
+      /**
+       * The sign-in's key there (`@shared/forgeAccounts`, `forge-accounts`):
+       * its host for the first account, absent from a computer before it.
+       */
+      key: z.string().min(1).max(300).optional(),
+      /** The host's permanent number for the account, which a project records. */
+      user: z.string().max(100).optional(),
       /** The person's word for the host ("GitHub"). */
       name: z.string().min(1).max(64),
       /** Who the host says it is signed in as; null until it has answered once. */
@@ -94,6 +120,8 @@ export const computerForgesSchema = z.object({
       state: forgeSignInStateSchema,
       commitIdentity: connectionIdentityViewSchema.optional(),
       identityRevision: z.string().length(64).optional(),
+      /** The account's private commit address there (`forge-account-address`). */
+      accountAddress: commitIdentitySchema.optional(),
       /** When the sign-in was made there. */
       since: z.number().int().nonnegative(),
       /** Made through that computer's own GitHub CLI, which it asks for each sign-in. */
@@ -137,6 +165,19 @@ export type ComputerForges = z.infer<typeof computerForgesSchema>;
 export const computerServedModelSchema = z.object({
   speeds: z.array(crewSpeedSchema).optional(),
   speedsUntil: z.number().int().nonnegative().optional(),
+  /**
+   * The speed a reply to a faster crew request last served on this account
+   * and model, and when, for a provider whose replies are its speed
+   * availability (Grok, `grok-crew-speed.md`). An older computer sends none.
+   */
+  servedSpeed: crewSpeedSchema.optional(),
+  servedSpeedAt: z.number().int().nonnegative().optional(),
+  /**
+   * Until when the account's own list, as that computer read it, names
+   * OpenAI's Persistent reasoning level for the model (docs/model-lists.md,
+   * "Persistent"). An older computer sends none, so none is offered there.
+   */
+  persistentUntil: z.number().int().nonnegative().optional(),
   reasoningCapabilities: reasoningCapabilitiesSchema.optional(),
   provider: z.string().min(1).max(256),
   id: z.string().min(1).max(256),
@@ -167,6 +208,14 @@ export const computerServedAccountSchema = z.object({
     .array(z.string().min(1).max(ACCOUNT_LIST_ID_MAX))
     .max(SERVED_MODELS_MAX)
     .optional(),
+  /**
+   * Whether `models` is the account's own list from a successful read there,
+   * or the list of a provider whose accounts have no list of their own to
+   * read (`listRead`): only such a list says a model left (docs/model-lists.md).
+   * Absent from a computer older than `reported-list-reads`, whose lists
+   * never say a model left.
+   */
+  read: z.boolean().optional(),
 });
 
 /**
@@ -192,6 +241,28 @@ export function servedForHome(
   );
 }
 
+/** The most refusals one computer's report names (`limitRefused`), as many accounts as its `served` names. */
+export const LIMIT_REFUSALS_MAX = 64;
+
+/** One account a turn was refused for its limit on, and when (ms since the epoch). */
+export const limitRefusalSchema = z.object({
+  accountId: z.string().min(1).max(256),
+  at: z.number().int().nonnegative(),
+});
+export type LimitRefusal = z.infer<typeof limitRefusalSchema>;
+
+/**
+ * What one start's move onto one Antigravity account on agy's own sign-in
+ * did on a computer (`settleAntigravityAccounts`): the account it kept, by
+ * name, the accounts it removed, and when (ms since the epoch).
+ */
+export const antigravityMovedSchema = z.object({
+  label: z.string().min(1).max(256),
+  removed: z.array(z.string().min(1).max(256)).max(64),
+  at: z.number().int().nonnegative(),
+});
+export type AntigravityMoved = z.infer<typeof antigravityMovedSchema>;
+
 /** What a computer says it can sign in to and is signed in to, with its allowance as read there. */
 export const computerSignInsSchema = z.object({
   /** Every provider it offers, with why one cannot sign in there (Claude Code not installed). */
@@ -215,6 +286,20 @@ export const computerSignInsSchema = z.object({
    * than `CUSTOM_API_SIGN_INS_SINCE`.
    */
   served: z.array(computerServedAccountSchema).max(64).optional(),
+  /**
+   * Each of its accounts a turn there was refused for its limit on while
+   * that computer's run lasts, with when (`OwnAllowance.refusedForLimit`),
+   * for the first mate's allowance line. Absent from a computer older than
+   * `reported-limit-refusals`, and when none was refused.
+   */
+  limitRefused: z.array(limitRefusalSchema).max(LIMIT_REFUSALS_MAX).optional(),
+  /**
+   * That this run's start moved the computer's saved Antigravity setup onto
+   * one account on agy's own sign-in, for the home's one card about it.
+   * Absent when nothing moved, and from a computer or to a home older than
+   * `antigravity-moved-on-sign-ins`.
+   */
+  antigravityMoved: antigravityMovedSchema.optional(),
 });
 export type ComputerSignIns = z.infer<typeof computerSignInsSchema>;
 
@@ -249,6 +334,16 @@ export type SignInStep = z.infer<typeof signInStepSchema>;
 
 /** The orders a home asks a computer that runs work about its sign-ins. */
 export const signInOrders = {
+  "inf:sign-ins:missing-clients": {
+    effect: "read",
+    request: z.tuple([]),
+    response: missingClientsSchema,
+  },
+  "inf:sign-ins:install-client": {
+    effect: "change",
+    request: z.tuple([setupClient]),
+    response: z.boolean(),
+  },
   "inf:sign-ins:list": {
     effect: "read",
     request: z.tuple([]),
@@ -311,7 +406,7 @@ export const signInOrders = {
    */
   "inf:sign-ins:forge": {
     effect: "change",
-    request: z.tuple([z.object({ signInId: signInIdSchema, host: forgeHostSchema })]),
+    request: z.tuple([z.object({ signInId: signInIdSchema, host: forgeSignInTargetSchema })]),
     response: okSchema,
   },
   /**
@@ -351,13 +446,17 @@ export const signInOrders = {
   },
   "inf:sign-ins:commit-identity": {
     effect: "change",
-    request: z.tuple([forgeHostSchema, commitIdentitySchema.nullable(), z.string().length(64)]),
+    request: z.tuple([
+      forgeSignInTargetSchema,
+      commitIdentitySchema.nullable(),
+      z.string().length(64),
+    ]),
     response: okSchema,
   },
   /** Signs that computer out where a project lives: its sign-in there is deleted. */
   "inf:sign-ins:forge-out": {
     effect: "change",
-    request: z.tuple([z.object({ host: forgeHostSchema })]),
+    request: z.tuple([z.object({ host: forgeSignInTargetSchema })]),
     response: okSchema,
   },
   /**
@@ -467,6 +566,24 @@ export const signInOrders = {
     request: z.tuple([
       z.object({ accountId: z.string().min(1).max(256), projects: useOnSchema.nullable() }),
     ]),
+    response: okSchema,
+  },
+  /**
+   * Records that the provider refused one of that computer's own accounts
+   * (`AccountVault.noteCutOff` with `refused`), saved only there, from the
+   * contract change `computer-account-refusal`: the first mate read a
+   * crewmate's report as its provider's refusal. Its rows reach the home as
+   * that computer's sign-ins, whole, so the home routes no crew work there.
+   */
+  "inf:sign-ins:hold-refused": {
+    effect: "change",
+    request: z.tuple([z.object({ accountId: z.string().min(1).max(256) })]),
+    response: okSchema,
+  },
+  /** Ends a refusal on one of that computer's own accounts on the captain's word (`AccountVault.tryAgain`). */
+  "inf:sign-ins:try-again": {
+    effect: "change",
+    request: z.tuple([z.object({ accountId: z.string().min(1).max(256) })]),
     response: okSchema,
   },
   /**
@@ -731,7 +848,7 @@ export type DeviceSignInEvent = z.infer<typeof deviceSignInEventSchema>;
 export type PlaceFact =
   | { m: "placeOn"; a: { computer: string } }
   | { m: "placeAs"; a: { user: string } }
-  | { m: "placeRunningAs"; a: { user: string } }
+  | RunningAsFact
   | { m: "placeOnOther" }
   | { m: "placeOther" };
 
@@ -767,6 +884,23 @@ export type SignInPlace = {
 export type PlaceWords = Pick<SignInPlace, "label" | "where" | "who">;
 
 /**
+ * The Intelligence item a host card's open effect names to show one
+ * computer's own accounts on its tab (`computer:<device id>`), as a
+ * computer's setup card's Add a subscription does.
+ */
+export const COMPUTER_ITEM_PREFIX = "computer:";
+
+export function computerItem(deviceId: string): string {
+  return `${COMPUTER_ITEM_PREFIX}${deviceId}`;
+}
+
+/** The computer an Intelligence item shows the tab of, or nothing. */
+export function computerOfItem(item: string | undefined): string | undefined {
+  if (!item?.startsWith(COMPUTER_ITEM_PREFIX)) return undefined;
+  return item.slice(COMPUTER_ITEM_PREFIX.length) || undefined;
+}
+
+/**
  * How the home names a computer that runs work in its words about sign-ins
  * (the design skill's `components/devices/SignInOnAMac`): another Mac by its
  * own name, and another macOS user on this Mac by that user. A name the
@@ -790,7 +924,7 @@ export function signInPlace(device: {
     where: user ? `as ${user}` : `on ${device.name}`,
     who: user ?? device.name,
     said: {
-      label: user && !renamed ? { m: "placeRunningAs", a: { user } } : device.name,
+      label: deviceLabelSaid(device),
       where: user ? { m: "placeAs", a: { user } } : { m: "placeOn", a: { computer: device.name } },
       who: user ?? device.name,
     },

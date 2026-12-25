@@ -64,7 +64,7 @@ import {
 } from "./claudeSessionOptions";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
 import { claudeToolOf, claudeToolServer, claudeToolsOf, zodShapeOf } from "./claudeTaskTools";
-import { locateClaudeTranscript } from "./claudeTranscript";
+import { locateClaudeTranscriptAsync } from "./claudeTranscript";
 import { createClaudeSessionFactory } from "./session";
 
 /**
@@ -541,15 +541,18 @@ const EMIT_CARD_NESTED_CARRIERS: Record<string, string> = {
   "required_actions[].title": "target, title (imperative)",
   "required_actions[].consequence": "consequence, instructions (list)",
   "required_actions[].instructions": "consequence, instructions (list)",
-  "required_actions[].criterion": "criterion, prerequisites (task IDs)",
-  "required_actions[].prerequisites": "criterion, prerequisites (task IDs)",
+  "required_actions[].criterion": "criterion, prerequisites (task keys",
+  "required_actions[].prerequisites": "criterion, prerequisites (task keys",
   "required_actions[].completion":
-    "completion (manual with label, or device-version with deviceId and minVersion)",
+    "completion (manual with label, device-version with deviceId and minVersion, or terminal)",
   "required_actions[].completion<manual>.label": "manual with label",
   "required_actions[].completion<device-version>.deviceId":
     "device-version with deviceId and minVersion",
   "required_actions[].completion<device-version>.minVersion":
     "device-version with deviceId and minVersion",
+  "validation_request.request": "to that task's recorded gap requests by id",
+  "validation_request.action": "binds an ordinary approval action",
+  "validation_request.gaps": "the rest of one version in gaps",
   "actions[].id": "id (stable, kebab-case)",
   "actions[].label": "label (sentence case)",
   "actions[].default": "marks exactly one default, the step you would take",
@@ -586,6 +589,10 @@ const EMIT_CARD_NESTED_CARRIERS: Record<string, string> = {
     "sign_in naming the host whose sign-in the projects section starts, exactly as a not-signed-in refusal's way names it",
   "actions[].effect<open>.folder":
     "folder true with target projects makes a Choose folder button, adding the folder the captain picks as a project",
+  "actions[].effect<open>.section":
+    "section and item with target settings open one Settings row with its control ringed",
+  "actions[].effect<open>.item":
+    "section and item with target settings open one Settings row with its control ringed",
 };
 
 describe("what the Claude client serves the Firstmate equals the source (contract v4.13)", () => {
@@ -734,7 +741,7 @@ describe("what the Claude client adds to the Firstmate seat", () => {
       await session.closed();
       expect(quietCalls, "the quiet run reached the client").toBe(0);
 
-      const transcript = locateClaudeTranscript({
+      const transcript = await locateClaudeTranscriptAsync({
         configDir: b.configDir,
         cwd: b.cwd,
         sessionId: session.sessionId,

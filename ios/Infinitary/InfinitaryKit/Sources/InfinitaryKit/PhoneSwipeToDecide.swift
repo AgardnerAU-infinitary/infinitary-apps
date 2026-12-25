@@ -247,6 +247,12 @@ public enum PhoneSwipeDecision {
         return nil
     }
 
+    /// A plan card's Critique (#426): its press starts a critique and sends the card off the stage until the critique is
+    /// in, as the Mac does, so its tap flies the card off like any other while no throw presses it.
+    public static func isCritique(_ action: PhoneJSON) -> Bool {
+        action["critique"].flag
+    }
+
     /// Which way a tapped footer button flies a card off the deck in Swipe to decide mode.
     public static func tapDirection(for action: PhoneJSON, on card: PhoneCard) -> PhoneSwipeTapDirection {
         if action["default"].flag { return .towardMain }
@@ -289,8 +295,8 @@ public enum PhoneSwipeDecision {
         if card.actions.isEmpty {
             switch side {
             case .towardMain:
-                guard let label = card.value["noteDone"]["label"].text else { return .resist(.takesATap) }
-                guard !state.carryHolds else { return .resist(.unavailable) }
+                guard let label = card.noteDone?.label else { return .resist(.takesATap) }
+                guard state.revealed, !state.carryHolds else { return .resist(.unavailable) }
                 return .pressNote(label: label)
             case .towardOther:
                 return .putAside
@@ -306,7 +312,8 @@ public enum PhoneSwipeDecision {
         let hiddenOnBack: Set<String> = state.showsBack
             ? Set([PhoneSecretAsk.of(card)?.pass, PhoneSecretBring.of(card)?.pass].compactMap { $0 })
             : []
-        let ordered = footerOrder(of: card).filter { !hiddenOnBack.contains($0["id"].text ?? "") }
+        // A throw only decides: Critique takes a tap, so neither side nor the menu ever offers it.
+        let ordered = footerOrder(of: card).filter { !hiddenOnBack.contains($0["id"].text ?? "") && !isCritique($0) }
 
         switch side {
         case .towardMain:

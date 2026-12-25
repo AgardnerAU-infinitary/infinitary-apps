@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { appPanelTitleSaid } from "@shared/appPanelWords";
 import type { AppPanels, AppPanelView } from "@shared/personal/appPanels";
 import { DEFAULT_PERSONAL_ORDER, DEFAULT_PERSONAL_PLACEMENT } from "@shared/personal/manifest";
 import type { FrameLibPins } from "@shared/plugins/frameLib";
@@ -10,6 +11,7 @@ import {
   runbookGatesOf,
 } from "@shared/surfaces";
 import type { CoreEventSink } from "../events";
+import type { PanelChangeGrant } from "./panelChange";
 import { appPanelFilePins } from "./panelLibrary";
 
 /**
@@ -24,7 +26,8 @@ export function appPanelGates(from: GateSources): AppPanelGates {
   return {
     knowledge: from.knowledge?.held() ?? false,
     automation: from.scheduler.rules().length > 0 || from.keptJobs.list().length > 0,
-    ...runbookGatesOf(from.runbooks.list()),
+    // Read on every feed line and project event (`watchAppPanels`), so from the last walk.
+    ...runbookGatesOf(from.runbooks.list({ kept: true })),
   };
 }
 
@@ -33,7 +36,9 @@ type GateSources = {
   knowledge?: { held(): boolean };
   scheduler: { rules(): readonly unknown[] };
   keptJobs: { list(): readonly unknown[] };
-  runbooks: { list(): readonly Pick<RunbookView, "id" | "source" | "enabled">[] };
+  runbooks: {
+    list(options: { kept: true }): readonly Pick<RunbookView, "id" | "source" | "enabled">[];
+  };
 };
 
 /** The gates open now, read from the core's services. */
@@ -52,19 +57,22 @@ export function appPanelGatesOf(
 }
 
 /**
- * The panel name a change of `action` from the app panel `panelId` runs under, or null when
+ * The panel a change of `action` from the app panel `panelId` runs under, or null when
  * that panel is not open under `gates` or its manifest grants no such change (docs/ui-plugins.md,
  * "Changing settings"). An app panel's grant is its manifest's own `actions`: it ships with the
  * app, so no approval card asks the captain for it, as one does for a panel added from elsewhere.
+ * It names the panel by its title and by the catalog's words for it, which Activity's line
+ * keeps so its reader names the panel in their own language.
  */
 export function appPanelChangeGrant(
   gates: AppPanelGates,
   panelId: string,
   action: string,
-): string | null {
+): Exclude<PanelChangeGrant, string> | null {
   const folder = appPanelFoldersFor(gates).find((entry) => entry.id === panelId);
   if (!folder || !(folder.manifest.actions ?? []).includes(action as never)) return null;
-  return folder.manifest.title ?? folder.id;
+  const panelSaid = appPanelTitleSaid(folder.id);
+  return { panel: folder.manifest.title ?? folder.id, ...(panelSaid ? { panelSaid } : {}) };
 }
 
 /**

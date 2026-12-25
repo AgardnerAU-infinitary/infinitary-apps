@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,7 +31,9 @@ import {
   ciJobs,
   githubScript,
   hookedClient,
+  jobStarts,
   journeysRun,
+  loadCi,
   loadYamlFile,
   PUBLISHES,
   root,
@@ -43,6 +45,7 @@ import {
   workflowString,
   workflowValue,
 } from "./helpers/releaseWorkflows";
+import { scratchDir } from "./helpers/scratchDirs";
 
 // INF-2267: portable workflow contracts keep the integration cohort and its isolation;
 // native executable and bundle checks remain in the Mac-listed release-contract file.
@@ -51,6 +54,11 @@ import {
 vi.setConfig({ testTimeout: 10_000 });
 
 /** Which verification a release waits for and inherits (release.yml, verify.yml). */
+
+// The Mac unit lane's command, keeping its log for an outside pull request's
+// confirm (docs/testing.md, "An outside contributor's pull request").
+const MAC_UNIT_RUN =
+  'set -o pipefail\nmac_tests="$(node scripts/mac-unit-tests.ts --live-catalog "$LIVE_CATALOG")"\npnpm test $mac_tests 2>&1 | tee "$RUNNER_TEMP/lane-tests.log"\n';
 
 describe("the signed channel workflow", () => {
   const release = loadYamlFile(".github/workflows/release.yml") as Workflow;
@@ -169,8 +177,11 @@ describe("the signed channel workflow", () => {
       "verify",
       "read-mac-retry",
       "mac-retry",
+      "live-catalog",
       "linux",
+      "share-page",
       "windows",
+      "play",
       "phone",
       "release",
       "zip",
@@ -180,6 +191,7 @@ describe("the signed channel workflow", () => {
       "stop",
       "upload",
       "publish",
+      "published",
     ]);
     const runner = (name: string) =>
       workflowValue(lane["runs-on"] ?? "", { matrix: { lane: name }, inputs: {}, vars: {} });
@@ -207,10 +219,19 @@ describe("the signed channel workflow", () => {
               }) === true),
         )
         .map((candidate) => candidate.run);
-    // The requested full sweep's commands: a pull request's notes step has no
-    // pull request to compare on main.
+    // INF-12505 fix 2: the full gate always checks the helper, so compare
+    // against a requested sweep that reaches it, without its branch-only selector.
+    const selector = loadCi().jobs["code-checks"]?.steps.find(
+      (step) => step.id === "tailscale-paths",
+    );
     const tests = (run: string) => (/^pnpm test(:probes|:repeats)? /.test(run) ? "pnpm test" : run);
-    const mainGate = ciJobs("workflow_dispatch").flatMap(({ runs }) => runs.map(tests));
+    const mainGate = ciJobs("workflow_dispatch", true, {
+      build: true,
+      browser: true,
+      tailscale: true,
+    })
+      .flatMap(({ runs }) => runs.map(tests))
+      .filter((run) => run !== selector?.run?.trim());
     // INF-2646: linux-checks and the Linux test groups beside it run them
     // together, the tests in the groups alone.
     const linuxTests = verifyLinuxTests({}).flatMap(({ runs }) => runs.map(tests));
@@ -218,7 +239,7 @@ describe("the signed channel workflow", () => {
       [...new Set(mainGate)].toSorted(),
     );
     expect(runsIn("linux-checks").filter((run) => run?.startsWith("pnpm test"))).toEqual([]);
-    const macUnit = 'mac_tests="$(node scripts/mac-unit-tests.ts)"\npnpm test $mac_tests\n';
+    const macUnit = MAC_UNIT_RUN;
     // INF-10880: the Mac's unit files in a job of their own, from source, so
     // neither they nor the replay gate and package wait for the other.
     expect(runsIn("mac")).toEqual(expect.arrayContaining(["pnpm build", "pnpm replay:gate"]));
@@ -449,7 +470,7 @@ describe("the signed channel workflow", () => {
   // never imports a test or enables the opt-in Keychain probes.
   it("keeps the complete Linux suite and selects only the reviewed Mac files", () => {
     const unit = (lane.steps ?? []).find((candidate) => candidate.id === "unit");
-    expect(unit?.run).toBe('mac_tests="$(node scripts/mac-unit-tests.ts)"\npnpm test $mac_tests\n');
+    expect(unit?.run).toBe(MAC_UNIT_RUN);
     // Linux runs its tests in groups that name projects and shards alone,
     // never a file (INF-2646; their coverage is held above).
     const linuxTests = verifyLinuxTests({}).flatMap(({ runs }) =>
@@ -503,6 +524,174 @@ describe("the signed channel workflow", () => {
     });
   }, 15_000);
 
+  /**
+   * The captain's pick in the daily velocity review of 2026-12-22, "a live
+   * pi.dev catalog failure no longer holds a batch": batch #2436 waited 49.6
+   * minutes on src/core/pi/piCatalogProbe.test.ts when pi.dev began serving a
+   * newer model than the starters, with no change at fault. A merge batch's
+   * calls run the probe in a step that warns; an alpha that reuses a batch's
+   * checks runs it alone as its gate, and every other call of verify.yml
+   * keeps it in the unit step that fails the lane.
+   */
+  it("runs the live pi.dev catalog probe as a warning in a merge batch and keeps it a gate on every alpha", () => {
+    const probe = "src/core/pi/piCatalogProbe.test.ts";
+    const unit = (lane.steps ?? []).find((candidate) => candidate.id === "unit");
+    const live = (lane.steps ?? []).find((candidate) => candidate.id === "live-catalog");
+    const unitFiles = (inputs: Record<string, unknown>) => {
+      const mode = workflowValue(String(unit?.env?.LIVE_CATALOG), { inputs });
+      return execFileSync(
+        process.execPath,
+        ["scripts/mac-unit-tests.ts", "--live-catalog", String(mode)],
+        { cwd: root, encoding: "utf8" },
+      )
+        .trim()
+        .split("\n");
+    };
+    const probeStepRuns = (inputs: Record<string, unknown>) =>
+      workflowValue(String(live?.if), {
+        matrix: { lane: "mac-unit" },
+        inputs,
+        steps: { install: { outcome: "success" } },
+      });
+    // Every call of verify.yml in the project's workflows, with what it passes.
+    const calls = readdirSync(join(root, ".github/workflows"))
+      .filter((name) => name.endsWith(".yml"))
+      .flatMap((name) =>
+        Object.entries(loadYamlFile(`.github/workflows/${name}`).jobs ?? {})
+          .filter(([, job]) => (job as { uses?: string }).uses === "./.github/workflows/verify.yml")
+          .map(([id, job]) => ({
+            call: `${name} ${id}`,
+            inputs: ((job as { with?: Record<string, unknown> }).with ?? {}) as Record<
+              string,
+              unknown
+            >,
+          })),
+      );
+    // Each call's mode; a call that names none gates.
+    const modes = Object.fromEntries(
+      calls.map(({ call, inputs }) => [call, String(inputs.live_catalog ?? "gate")]),
+    );
+    expect(
+      Object.entries(modes)
+        .filter(([, mode]) => mode !== "gate")
+        .sort(),
+    ).toEqual([
+      ["batch-checks.yml mac-retry", "warn"],
+      ["batch-checks.yml sweep", "warn"],
+      // An outside pull request runs the batch's selection.
+      ["contributors.yml sweep", "warn"],
+      ["release.yml live-catalog", "only"],
+    ]);
+    expect(modes["release.yml verify"]).toBe("gate");
+    expect(modes["main.yml verify"]).toBe("gate");
+    for (const { call, inputs } of calls) {
+      const mode = modes[call];
+      const files = unitFiles(inputs);
+      if (mode === "only") expect(files, call).toEqual([probe]);
+      else expect(files.includes(probe), call).toBe(mode === "gate");
+      expect(probeStepRuns(inputs), call).toBe(mode === "warn");
+    }
+    expect(unitFiles({ live_catalog: "warn" })).toEqual(
+      MAC_UNIT_FILES.filter((file) => file !== probe),
+    );
+    expect(unitFiles({})).toEqual([...MAC_UNIT_FILES]);
+
+    // The alpha keeps the probe as a gate: one that reuses a batch's or main's
+    // checks, whose verify call runs no Mac unit lane, runs the live-catalog
+    // job, and its zip waits for that job to pass; the update check, upload
+    // and publication wait for the zip.
+    const cut = jobOf(release, "live-catalog");
+    expect(cut.with?.lanes).toBe('["mac-unit"]');
+    const resolve = (main_run: string) => ({
+      resolve: {
+        result: "success",
+        outputs: { verify_required: "true", main_run, main_journeys: main_run ? "true" : "false" },
+      },
+    });
+    const batchRun = "https://github.com/infinitary-labs/infinitary/actions/runs/41600000001";
+    const passed = { result: "success" };
+    // An alpha skips the stable-only Play job above the phone check, so
+    // success() is false for every job after it: the job names its own needs'
+    // results, or GitHub would skip it on every alpha.
+    const afterSkippedPlay = { success: false, failure: false, always: true, cancelled: false };
+    const starts = (main_run: string) =>
+      jobStarts(
+        cut.if ?? "",
+        { needs: { ...resolve(main_run), notes: passed, phone: passed } },
+        afterSkippedPlay,
+      );
+    expect(starts(batchRun)).toBe(true);
+    expect(starts("")).toBe(false);
+    const waits = (job: string, liveCatalog: string, main_run = batchRun, update = passed) =>
+      workflowValue(
+        jobOf(release, job).if ?? "",
+        {
+          inputs: { dry_run: false },
+          needs: {
+            ...resolve(main_run),
+            notes: passed,
+            verify: { result: main_run ? "skipped" : "success" },
+            "mac-retry": { result: "skipped" },
+            "live-catalog": { result: liveCatalog },
+            linux: passed,
+            windows: passed,
+            phone: passed,
+            release: passed,
+            update,
+            "signed-installer": passed,
+            "share-page": passed,
+            upload: passed,
+          },
+        },
+        { success: false, failure: liveCatalog === "failure", always: true, cancelled: false },
+      );
+    expect(jobOf(release, "zip").needs).toContain("live-catalog");
+    expect(waits("zip", "success")).toBe(true);
+    expect(waits("zip", "failure")).toBe(false);
+    expect(waits("zip", "skipped")).toBe(false);
+    // An alpha that ran every lane itself gated on the probe in its unit step.
+    expect(waits("zip", "skipped", "")).toBe(true);
+    // The update check waits for the zip, and the upload and publication for
+    // the update check.
+    expect(jobOf(release, "update").needs).toContain("zip");
+    for (const job of ["upload", "publish"]) {
+      expect(jobOf(release, job).needs, job).toContain("update");
+      expect(waits(job, "success"), job).toBe(true);
+      // The update check skips when the zip job did not run.
+      expect(waits(job, "success", batchRun, { result: "skipped" }), job).toBe(false);
+    }
+
+    // The batch's step itself: a failed probe leaves a warning and a summary
+    // line and the step passes; a passed probe leaves neither.
+    const step = (pnpmStatus: number) => {
+      const dir = scratchDir("infinitary-live-catalog-step-");
+      writeFileSync(join(dir, "pnpm"), `#!/bin/sh\necho "pnpm $*"\nexit ${pnpmStatus}\n`, {
+        mode: 0o755,
+      });
+      const summary = join(dir, "summary.md");
+      writeFileSync(summary, "");
+      const result = spawnSync(
+        "bash",
+        ["--noprofile", "--norc", "-eo", "pipefail", "-c", String(live?.run)],
+        {
+          cwd: root,
+          encoding: "utf8",
+          env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, GITHUB_STEP_SUMMARY: summary },
+        },
+      );
+      return { ...result, summary: readFileSync(summary, "utf8") };
+    };
+    const failed = step(1);
+    expect(failed.status, failed.stderr).toBe(0);
+    expect(failed.stdout).toContain(`pnpm test ${probe}`);
+    expect(failed.stdout).toContain("::warning title=Live pi.dev catalog probe failed::");
+    expect(failed.summary).toContain("### Live pi.dev catalog probe failed");
+    const quiet = step(0);
+    expect(quiet.status, quiet.stderr).toBe(0);
+    expect(quiet.stdout).not.toContain("::warning");
+    expect(quiet.summary).toBe("");
+  });
+
   // INF-2074's sign-early, the captain's checked fix: "Build and sign an
   // alpha while its checks run, and publish only after they pass." The
   // signing job waits for the notes and the phone, never for a verify lane or the Linux packages; the update check, the
@@ -532,14 +721,18 @@ describe("the signed channel workflow", () => {
         const needs = {
           resolve: {
             result: "success",
-            outputs: { verify_required: required },
+            // No main run to reuse, so the cut runs every lane itself and
+            // skips the live pi.dev catalog job.
+            outputs: { verify_required: required, main_run: "" },
           },
           notes: { result: "success" },
           verify: { result },
+          "live-catalog": { result: "skipped" },
           linux: { result: "success" },
           windows: { result: "success" },
           phone: { result: "success" },
           release: { result: "success" },
+          "share-page": { result: "success" },
           update: { result: required === "true" ? "success" : "skipped" },
           upload: { result: "success" },
         };

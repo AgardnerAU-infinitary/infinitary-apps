@@ -3,6 +3,7 @@ import { OWN_SPELLING, SPELLINGS } from "../codeNames";
 import { TYPING_CONTROL_SELECTOR } from "../keyboardOffer";
 import { KNOWLEDGE_ID_IN_TEXT } from "../knowledge";
 import {
+  FRAME_LINK_HREF_MAX,
   LOCALHOST_SUFFIX,
   LOOPBACK_HOSTS,
   URL_CLOSERS,
@@ -12,6 +13,7 @@ import {
 import { TASK_KEY_IN_TEXT } from "../taskKeys";
 import { FRAME_BRIDGE_VERSION, FRAME_LOG_NAME_MAX } from "./bridge";
 import { FRAME_ANNOTATION_SCRIPT } from "./frameAnnotationScript";
+import { FRAME_COPY_SCRIPT } from "./frameCopyScript";
 import { FRAME_EXPAND_SCRIPT } from "./frameExpandScript";
 import { FRAME_FIND_SCRIPT } from "./frameFindScript";
 import { FRAME_FORM_SCRIPT } from "./frameFormScript";
@@ -20,8 +22,10 @@ import { FRAME_KEYBOARD_SCRIPT } from "./frameKeyboardScript";
 import { FRAME_LINK_SCRIPT } from "./frameLinkScript";
 import { FRAME_PICTURE_SCRIPT } from "./framePictureScript";
 import { FRAME_PRESS_SCRIPT } from "./framePressScript";
+import { FRAME_PRIVATE_SCRIPT } from "./framePrivateScript";
 import { FRAME_SOUND_SCRIPT } from "./frameSoundScript";
 import { FRAME_VISUAL_SCRIPT } from "./frameVisualScript";
+import { CLASSIC_WEBRTC_GUARD } from "./frameWebRtc";
 import { READ_VALUE_DECODER } from "./readTransfer";
 
 /**
@@ -154,6 +158,12 @@ import { READ_VALUE_DECODER } from "./readTransfer";
  * own click for a press it already clicked. A phone's host says `press-moved` when its own scroller
  * or swipe took the press, which then does nothing of its own.
  *
+ * A block of exact text to take out of the app, marked `data-inf-copy`,
+ * gets the bridge's own Copy in its corner: `FRAME_COPY_SCRIPT`
+ * (./frameCopyScript.ts) copies the block's shown text, as plain text, on a
+ * person's press alone, and asks the host with the one-way `copy` only where
+ * the browser refused.
+ *
  * A card body's KEYBOARD is the bridge's to complete once the host says
  * which of its keys it hears (`keys`): `FRAME_KEYBOARD_SCRIPT`
  * (./frameKeyboardScript.ts) gives focus back and posts the one-way `escape`.
@@ -198,9 +208,13 @@ import { READ_VALUE_DECODER } from "./readTransfer";
  * change with it - `src/main/security/frameBridgeHash.test.ts` pins the pair.
  * The fragments spliced in (./frame*Script.ts) are part of that text, so a
  * change to any of them moves the hash too.
+ *
+ * It opens with the frame's WebRTC guard (./frameWebRtc.ts), so a frame's
+ * realm has no `RTCPeerConnection` from its first script on, and a frame a
+ * body makes and runs the bridge in loses it there as well.
  */
 
-export const FRAME_BRIDGE_SCRIPT = `(function () {
+export const FRAME_BRIDGE_SCRIPT = `${CLASSIC_WEBRTC_GUARD}(function () {
   var VERSION = ${FRAME_BRIDGE_VERSION};
   var LABEL_MAX = ${CARD_QUESTION_LABEL_MAX};
   var QUESTIONS_MAX_BYTES = ${CARD_QUESTIONS_MAX_BYTES};
@@ -208,6 +222,7 @@ export const FRAME_BRIDGE_SCRIPT = `(function () {
   ${FRAME_ANNOTATION_SCRIPT}
   ${FRAME_FIND_SCRIPT}
   ${FRAME_VISUAL_SCRIPT}
+  ${FRAME_PRIVATE_SCRIPT}
   var nextId = 1;
   var pending = {};
   var subscriptions = {};
@@ -231,6 +246,7 @@ export const FRAME_BRIDGE_SCRIPT = `(function () {
   var ADDRESS_CLOSERS = ${JSON.stringify(URL_CLOSERS)};
   var LOOPBACK_HOSTS = ${JSON.stringify(LOOPBACK_HOSTS)};
   var LOCALHOST_SUFFIX = ${JSON.stringify(LOCALHOST_SUFFIX)};
+  var ADDRESS_MAX = ${FRAME_LINK_HREF_MAX};
   var keys = { known: null, rested: null, quiet: null, lit: null };
   var entries = { known: null };
   var addresses = { on: false };
@@ -401,6 +417,18 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       if (element.getAttribute(attribute.name) !== attribute.value) element.setAttribute(attribute.name, attribute.value);
     }
   }
+  // Android's WebView (Chromium) at times keeps a stale list of an element's
+  // children in the accessibility tree once the parser and this bridge have
+  // built the body, so words on screen never reach TalkBack. Any change to
+  // aria-hidden makes Chromium drop the element's whole accessibility subtree
+  // and build it again from the document; "false" hides nothing, and the
+  // attribute is back as it was before anything draws.
+  function rebuildAccessibility(element) {
+    var was = element.getAttribute("aria-hidden");
+    element.setAttribute("aria-hidden", "false");
+    if (was === null) element.removeAttribute("aria-hidden");
+    else element.setAttribute("aria-hidden", was);
+  }
   function bridgeError(code, message) {
     var error = new Error(message);
     error.name = "FrameBridgeError";
@@ -431,6 +459,7 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       // after the page's load event, which waits for every picture
       // (INF-1562).
       var latePictures = data.latePictures === true;
+      var rebuild = data.rebuildAccessibility === true;
       born.then(function () {
         capFigures();
         if (document.body) document.body.getBoundingClientRect();
@@ -438,6 +467,11 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       }).then(function () {
         requestAnimationFrame(function () { requestAnimationFrame(function () {
           initialized = true;
+          if (rebuild) {
+            rebuildAccessibility(document.documentElement);
+            // The flip changes nothing drawn, so it is neither a live change nor a reason to measure again.
+            sizeWatch.takeRecords();
+          }
           resize();
         }); });
       });
@@ -484,8 +518,7 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
         if (typeof key === "string") { known[key] = true; any = true; }
       });
       keys.known = any ? known : null;
-      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", linkWords, { once: true });
-      else linkWords();
+      rewriteLinks();
     } else if (data.type === "lit") {
       keys.lit = typeof data.key === "string" ? data.key : null;
       markLit();
@@ -499,24 +532,17 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
         }
       });
       entries.known = some ? named : null;
-      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", linkWords, { once: true });
-      else {
-        refreshEntries();
-        linkWords();
-      }
+      if (document.readyState !== "loading") refreshEntries();
+      rewriteLinks();
     } else if (data.type === "keys") {
       caps.pictures = data.pictures === true;
       caps.escape = data.escape === true;
       caps.expand = data.expand === true;
       caps.sound = data.sound === true;
       addresses.on = data.addresses === true;
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", tagPictures, { once: true });
-        if (addresses.on) document.addEventListener("DOMContentLoaded", linkWords, { once: true });
-      } else {
-        tagPictures();
-        if (addresses.on) linkWords();
-      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tagPictures, { once: true });
+      else tagPictures();
+      rewriteLinks();
     } else if (data.type === "expanded") {
       var back = expandable()[data.index];
       var detail;
@@ -626,9 +652,12 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       visualEnd(false, true);
       if (typeof data.html === "string") refreshMarkup(data.html);
     } else if (data.type === "theme") {
+      // The message also carries the window's privacy, which moves on every Esc; the look and inf.onTheme change only
+      // when the theme or the color sheet does (docs/card-authoring.md).
+      var changed = data.theme !== theme;
       theme = data.theme;
-      document.documentElement.setAttribute("data-theme", theme);
-      if (document.body) document.body.setAttribute("data-theme", theme);
+      if (document.documentElement.getAttribute("data-theme") !== theme) document.documentElement.setAttribute("data-theme", theme);
+      if (document.body && document.body.getAttribute("data-theme") !== theme) document.body.setAttribute("data-theme", theme);
       // The window's color theme (docs/themes.md): one sheet, last in the head, over the birth rule.
       if (typeof data.colors === "string") {
         var sheet = document.getElementById("inf-color-theme");
@@ -636,10 +665,15 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
           sheet = document.createElement("style");
           sheet.id = "inf-color-theme";
         }
-        if (sheet.textContent !== data.colors) sheet.textContent = data.colors;
+        if (sheet.textContent !== data.colors) {
+          sheet.textContent = data.colors;
+          changed = true;
+        }
         if (document.head && sheet.parentNode !== document.head) document.head.appendChild(sheet);
       }
-      themeListeners.slice().forEach(function (listener) { listener(theme); });
+      if (changed) themeListeners.slice().forEach(function (listener) { listener(theme); });
+      // The window's choice on personal details rides with its look (FRAME_PRIVATE_SCRIPT).
+      privateSet(data.private);
     }
   });
   var fm = {
@@ -723,7 +757,7 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
   ).join(" ")}
 ${FRAME_PICTURE_SCRIPT}
 ${FRAME_PRESS_SCRIPT}
-  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: null };
+${FRAME_COPY_SCRIPT}  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: null };
   function selectionEnds(selection) {
     return [selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset];
   }
@@ -734,19 +768,27 @@ ${FRAME_PRESS_SCRIPT}
     return ends.some(function (end, at) { return end !== pressed.ends[at]; });
   }
   document.addEventListener("pointerdown", function (event) {
+    stopWaitingOnWords();
     var mouse = event.pointerType === "mouse";
     var drawing = mouse && event.isTrusted && event.button === 0 && caps.pictures && !event.target.closest?.(DRAWING_CONTROL)
       ? outermostDrawing(event.target) : null;
     pressed = {
       ends: selectionEnds(getSelection()), x: event.clientX, y: event.clientY, mouse: mouse,
-      drag: isDiagram(drawing) ? { drawing: drawing, pointer: event.pointerId, range: null, backward: false } : null
+      drag: isDiagram(drawing)
+        ? { drawing: drawing, pointer: event.pointerId, range: null, backward: false, overWords: !!event.target.closest(DRAWING_WORDS) }
+        : null
     };
   }, true);
-  // Chromium can clear an SVG text selection when the mouse reaches a shape past the label.
-  // Keep the range while it is visible, and restore it before annotation reads the release.
+  // Past the label, on a shape, Chromium may clear an SVG text selection or move its moving end to
+  // other words in the box, such as the heading above. It extends the selection only after a move's
+  // event, so the range an event reads is the last move's: keep it when that move was over words,
+  // and put it back at a release on a shape, before annotation reads the release.
   document.addEventListener("pointermove", function (event) {
     var drag = pressed.drag;
     if (!drag || !event.isTrusted || event.pointerId !== drag.pointer || event.buttons !== 1) return;
+    var overWords = drag.overWords;
+    drag.overWords = !!(event.target.closest && event.target.closest(DRAWING_WORDS));
+    if (!overWords) return;
     var selection = getSelection();
     if (selection.isCollapsed || !selectionMoved(selectionEnds(selection))) return;
     var range = selection.getRangeAt(0);
@@ -766,10 +808,10 @@ ${FRAME_PRESS_SCRIPT}
     pressed.drag = null;
     var range = drag.range;
     if (!range || range.collapsed || !movedFromPress(event) || !event.target.closest
-      || event.target.closest("text, foreignObject, " + DRAWING_CONTROL)
+      || event.target.closest(DRAWING_WORDS + ", " + DRAWING_CONTROL)
       || outermostDrawing(event.target) !== drag.drawing) return;
     var selection = getSelection();
-    if (!selection.isCollapsed || !drag.drawing.contains(range.startContainer) || !drag.drawing.contains(range.endContainer)) return;
+    if (!drag.drawing.contains(range.startContainer) || !drag.drawing.contains(range.endContainer)) return;
     var start = [range.startContainer, range.startOffset], end = [range.endContainer, range.endOffset];
     selection.setBaseAndExtent(...(drag.backward ? end.concat(start) : start.concat(end)));
   }, true);
@@ -787,7 +829,7 @@ ${FRAME_PRESS_SCRIPT}
     var draft = target && target.closest ? target.closest("[data-inf-draft]") : null;
     if (draft) {
       event.preventDefault();
-      post({ type: "draft", text: draft.getAttribute("data-inf-draft") });
+      post({ type: "draft", text: draft.getAttribute("data-inf-draft"), starter: draft.getAttribute("data-welcome-starter") || undefined });
       return;
     }
     var log = target && target.closest ? target.closest("[data-inf-log]") : null;
@@ -816,7 +858,10 @@ ${FRAME_PRESS_SCRIPT}
     var link = target && target.closest ? target.closest("a[href]") : null;
     if (link) {
       event.preventDefault();
-      post({ type: "link", href: link.getAttribute("href") });
+      var href = link.getAttribute("href") || "";
+      // Longer than the bridge's link message: the window would drop it, so the press does nothing here too.
+      if (href.length > ADDRESS_MAX) return;
+      post({ type: "link", href: href });
       return;
     }
     if (event.defaultPrevented || !target || !target.closest) return;
@@ -838,6 +883,12 @@ ${FRAME_PRESS_SCRIPT}
         // The browser sends a drag's release to the drawing both ends sit in as a click: words that press selected stay, and nothing opens.
         // Words selected before it do not count.
         if (selecting && String(getSelection())) return;
+        // A mouse click on its words may be the first of a double- or triple-click that selects them.
+        // A finger's tap and a script's click, which counts no clicks, open it at once.
+        if (pressed.mouse && event.detail > 0 && target.closest(DRAWING_WORDS)) {
+          if (event.detail === 1) openAfterWords(drawing);
+          return;
+        }
         openDrawing(drawing);
         return;
       }
@@ -966,4 +1017,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-WUIM32dPnQeY/mxQwQRv3zm+TkvmA0O8iAxb9F82M0A=";
+export const FRAME_BRIDGE_SHA256 = "sha256-GkRyrgj16CizZD3L0mo4pal2yb2o3cM+bN4GVFMGv8M=";

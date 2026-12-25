@@ -13,7 +13,7 @@ import { dirname, join } from "node:path";
 import { writePrivate } from "../devices/identity";
 import { hostEnv } from "../hostEnv";
 import { ownInterval, type Repeat } from "../restClock";
-import { encodedCommand, windowsPowerShell } from "../storage/ownerOnly";
+import { encodedCommand, windowsPowerShell, windowsPowerShellEnv } from "../storage/ownerOnly";
 import type { Launchctl, Launcher } from "./serviceLifecycle";
 
 /**
@@ -165,7 +165,7 @@ export function workTaskXml(options: { launcher: Launcher; account: string }): s
     launcher: options.launcher,
     account: options.account,
     atLogin: true,
-    words: ["work", "run"],
+    words: ["work", "run", "--background"],
     description: "Runs Infinitary's work for its home (docs/helper.md).",
     again: true,
   });
@@ -331,6 +331,41 @@ export async function createTask(
   return (await schtasks(["/Create", "/TN", options.label, "/XML", options.file, "/F"])).ok;
 }
 
+/** Upgrades the action of a kept legacy work task without restarting it or changing its triggers. */
+export async function markLegacyWorkTask(
+  schtasks: Schtasks,
+  task: { label: string; file: string },
+): Promise<void> {
+  let kept: string;
+  try {
+    kept = readFileSync(task.file)
+      .toString("utf16le")
+      .replace(/^\uFEFF/, "");
+  } catch {
+    return;
+  }
+  const argsOf = (xml: string) => /<Arguments>([^<]*)<\/Arguments>/.exec(xml)?.[1];
+  const commandOf = (xml: string) => /<Command>([^<]*)<\/Command>/.exec(xml)?.[1];
+  const args = argsOf(kept);
+  const command = commandOf(kept);
+  if (!command || !args || !/(^| )work run$/.test(args)) return;
+  const read = await schtasks(["/Query", "/TN", task.label, "/XML"]);
+  const xml = read.output.replace(/\0/g, "").replace(/^[^<]*/, "");
+  if (!read.ok || argsOf(xml) !== args || commandOf(xml) !== command) return;
+  const marked = xml.replace(
+    /<Arguments>[^<]*<\/Arguments>/,
+    () => `<Arguments>${args} --background</Arguments>`,
+  );
+  const staged = `${task.file}.${process.pid}.background`;
+  try {
+    writeTaskFile(staged, marked);
+    if (await createTask(schtasks, { label: task.label, file: staged }))
+      writeTaskFile(task.file, marked);
+  } finally {
+    rmSync(staged, { force: true });
+  }
+}
+
 /** Asks Task Scheduler to start the task now: true once it took the request. */
 export async function startRunTask(schtasks: Schtasks, label: string): Promise<boolean> {
   return (await schtasks(["/Run", "/TN", label])).ok;
@@ -379,9 +414,10 @@ export function powerShellTaskLookup(
   env: NodeJS.ProcessEnv,
   label: string,
 ): Promise<"gone" | "there" | "unknown"> {
+  const powershell = windowsPowerShell(env);
   return new Promise((resolve) => {
     execFile(
-      windowsPowerShell(env),
+      powershell,
       [
         "-NoLogo",
         "-NoProfile",
@@ -389,7 +425,11 @@ export function powerShellTaskLookup(
         "-EncodedCommand",
         encodedCommand(TASK_LOOKUP_SCRIPT),
       ],
-      { env: { ...hostEnv(), INFINITARY_TASK_LABEL: label }, timeout: 15_000, windowsHide: true },
+      {
+        env: { ...windowsPowerShellEnv(hostEnv(), powershell), INFINITARY_TASK_LABEL: label },
+        timeout: 15_000,
+        windowsHide: true,
+      },
       (error, stdout) => {
         const answer = String(stdout).trim();
         resolve(!error && (answer === "gone" || answer === "there") ? answer : "unknown");

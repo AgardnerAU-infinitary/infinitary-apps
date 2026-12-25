@@ -1,15 +1,13 @@
 import type { KnowledgeDirectionChanged, KnowledgeDirectionHeard } from "@shared/knowledge";
 import type { StandingDirections } from "../knowledge/directions";
-import type { TurnOrigin } from "./askCapture";
 import { type CaptainOverrides, heardDirection } from "./captainOverrides";
+import type { ActionAuthority } from "./turnSources";
 
-/** The running turn as a direction change's notice reads it (`FirstmateTurn`). */
-export type NoticeTurn = {
-  canCreate: boolean;
-  asked: readonly string[];
-  typed: boolean;
-  originsRead: readonly TurnOrigin[];
-};
+/** The action's authority as a direction change's notice reads it (`ActionAuthority`). */
+export type NoticeTurn = Pick<
+  ActionAuthority,
+  "canCreate" | "asked" | "typed" | "spoken" | "clicks"
+>;
 
 /** A direction change as `app_change` passes it, before the host saves it. */
 export type NoticeChange = { op: string; id?: string; text?: string; scope?: string };
@@ -36,12 +34,14 @@ export function unheardDirectionNotice(
 ): ((saved: KnowledgeDirectionChanged) => string) | undefined {
   if (change.from !== undefined || change.task !== undefined) return undefined;
   if (change.op === "retire") return undefined;
-  const clicks = turn.originsRead.flatMap(({ origin }) =>
-    origin.kind === "chose" && origin.cardId ? [origin] : [],
-  );
+  const clicks = turn.clicks.filter((click) => click.cardId);
   const words = turn.typed && turn.asked.join("\n").trim() !== "";
   if (!words && clicks.length === 0) return undefined;
-  const carries = words ? NOTICE.typed : NOTICE.click(clicks.at(-1)?.card ?? "");
+  const carries = words
+    ? turn.spoken
+      ? NOTICE.spoken
+      : NOTICE.typed
+    : NOTICE.click(clicks.at(-1)?.card ?? "");
   // The citation is the one the host would accept for this very change,
   // checked by the same rule a cited change meets, newest click first.
   const cite = [...(words ? ["turn"] : []), ...clicks.map((c) => c.cardId).reverse()].find(
@@ -68,6 +68,7 @@ export function unheardDirectionNotice(
 // i18n-exempt: served to the first mate, never shown to a person
 const NOTICE = {
   typed: "words the captain typed",
+  spoken: "words the captain spoke on a call",
   click: (title: string) => `the captain's click on card "${title}"`,
   notHeard: (carries: string) =>
     `Not heard: this change cited no words of the captain's, though this turn carries ${carries}.`,

@@ -82,16 +82,23 @@ const REFUSED_LOOK_SECONDS = 2;
  * (docs/devices.md, "Through macOS's own nc"). Any other end reads as not
  * refused, since only that answer names the allowance.
  */
-export function localNetworkRefused(run: DnsSdRun): Promise<boolean> {
-  return new Promise((resolve) => {
+export function localNetworkRefused(run: DnsSdRun, signal?: AbortSignal): Promise<boolean> {
+  return new Promise((resolve, reject) => {
+    signal?.throwIfAborted();
     let done = false;
     let running: { stop: () => void } | null = null;
-    const finish = (refused: boolean) => {
+    const stop = () => {
+      finish(false, true);
+    };
+    const finish = (refused: boolean, aborted = false) => {
       if (done) return;
       done = true;
+      signal?.removeEventListener("abort", stop);
       running?.stop();
-      resolve(refused);
+      if (aborted) reject(signal?.reason);
+      else resolve(refused);
     };
+    signal?.addEventListener("abort", stop, { once: true });
     running = run(["-t", String(REFUSED_LOOK_SECONDS), "-B", ...SERVICE], {
       line: (text) => {
         const read = readBrowseLine(text);
@@ -112,6 +119,8 @@ export function readResolveLine(line: string): string | null {
 }
 
 export type NearbyMacsOptions = {
+  macPermission?: boolean;
+  remoteAccessDisabled?: () => boolean;
   /** dns-sd, or null where this Mac cannot look (not macOS, with no stand-in). */
   run: DnsSdRun | null;
   /** Avahi's `avahi-browse`, where this computer looks with it in place of dns-sd (Linux). */
@@ -180,7 +189,7 @@ export class NearbyMacs {
    * It closed (`false`): stop now.
    */
   ask(watching: boolean): NearbyMacsView {
-    if (!watching) {
+    if (!watching || this.options.remoteAccessDisabled?.()) {
       this.stop();
       return this.view();
     }
@@ -188,6 +197,13 @@ export class NearbyMacs {
     this.lease = this.later(NEARBY_LEASE_MS, () => this.stop());
     if (this.state === "off") this.start();
     return this.view();
+  }
+
+  /** A short check while Devices is open, independent of the lease on the list of nearby Macs. */
+  async needsPermission(): Promise<boolean> {
+    const { run, macPermission, remoteAccessDisabled } = this.options;
+    if (!macPermission || !run || remoteAccessDisabled?.()) return false;
+    return localNetworkRefused(run);
   }
 
   /** Stops looking; the app is quitting. */

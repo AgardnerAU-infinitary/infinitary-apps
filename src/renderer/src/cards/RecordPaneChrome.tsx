@@ -19,6 +19,13 @@ import { useCardFindField } from "../design/cards/CardFind";
 import { CardCorner } from "../design/cards/CardSize";
 import { useCutWords } from "../design/core/overflowTitle";
 import { TaskStatusMark } from "../design/core/TaskStatusMark";
+import { retryFailedReads } from "../plugins/reads/resync";
+import {
+  EffortSwitchLine,
+  ModelSwitchLine,
+  type RecordEffortSwitch,
+  type RecordModelSwitch,
+} from "./RecordModelSwitch";
 import type { RecordPillTone } from "./recordFooter";
 import { KeyedText } from "./TaskKey";
 
@@ -35,6 +42,30 @@ const keyText: React.CSSProperties = {
 };
 
 /**
+ * The way on from a record that could not be read: every read of the window
+ * that failed runs again, this record's and its body's among them. It is
+ * pending until the read answers: the next failure raises `failures`, and a
+ * record that was read takes the button away.
+ */
+function ReadAgain({ failures }: { failures: number }) {
+  const [pressedAt, setPressedAt] = useState(0);
+  return (
+    <Button
+      variant="secondary"
+      size="sm"
+      data-record-read-again=""
+      pending={pressedAt === failures}
+      onClick={() => {
+        setPressedAt(failures);
+        retryFailedReads();
+      }}
+    >
+      {m.recordTryAgain()}
+    </Button>
+  );
+}
+
+/**
  * Host chrome for the task record card. The status pill, its reason and the
  * task key share the top row: the pill's mark is the Tasks rail's own
  * lifecycle mark for the task, and the key gives way when the row is tight.
@@ -43,6 +74,9 @@ const keyText: React.CSSProperties = {
  * buttons start and where a decision card starts its own (FI3-1159). The
  * model is not here: it is in the fact strip just above the action bar
  * (FI3-565 piece 2), read the way the crew summary reads it.
+ *
+ * A record whose first read failed says so in the pill's place and beside
+ * it, with Try again, rather than reading Loading for a read nobody is making.
  */
 export function RecordPaneChrome({
   pillTone,
@@ -53,9 +87,15 @@ export function RecordPaneChrome({
   tabs,
   middle,
   pin,
+  startInFlight = false,
+  failures = 0,
 }: {
   pillTone: RecordPillTone;
   reading: TaskStatusReading | null;
+  /** How many times the record's read failed since it last answered; said only while `reading` is null. */
+  failures?: number;
+  /** The reason is a start in flight's (`recordStartOf`), drawn plain rather than quiet. */
+  startInFlight?: boolean;
   taskKey: string | null;
   /** The key drawn as its record's own key (`RecordTaskKey`), in place of `taskKey`'s words. */
   keyLink?: React.ReactNode;
@@ -73,6 +113,7 @@ export function RecordPaneChrome({
   const keyCut = useCutWords(taskKey ?? undefined);
   // The find field stands where the status reason and the key were while it is open.
   const findField = useCardFindField();
+  const unread = reading === null && failures > 0;
   const heading = (
     <>
       <div
@@ -113,7 +154,7 @@ export function RecordPaneChrome({
         >
           <Badge tone={pillTone} dot={false}>
             {reading && <TaskStatusMark reading={reading} nativeTitle={false} />}
-            {reading?.word ?? m.cardRecordLoading()}
+            {reading?.word ?? (unread ? m.cardRecordNotLoaded() : m.cardRecordLoading())}
           </Badge>
         </span>
         {findField}
@@ -121,11 +162,7 @@ export function RecordPaneChrome({
           <span
             data-record-status-reason=""
             style={{
-              color:
-                reading.reason === "Checking whether it started" ||
-                reading.reason === "Still starting. You can keep working."
-                  ? "var(--fg-2)"
-                  : "var(--fg-3)",
+              color: startInFlight ? "var(--fg-2)" : "var(--fg-3)",
               fontSize: "var(--text-sm)",
               minWidth: 0,
               whiteSpace: "normal",
@@ -134,6 +171,17 @@ export function RecordPaneChrome({
           >
             {reading.reason}
           </span>
+        )}
+        {!findField && unread && (
+          <>
+            <span
+              data-record-unread=""
+              style={{ color: "var(--fg-2)", fontSize: "var(--text-sm)", minWidth: 0 }}
+            >
+              {m.recordUnreadable()}
+            </span>
+            <ReadAgain failures={failures} />
+          </>
         )}
         {!findField && taskKey && (
           <span data-record-key="" {...keyCut} style={{ ...keyText, flex: 1 }}>
@@ -253,6 +301,8 @@ export function RecordPaneFooter({
   onShowCard,
   move,
   closeDone,
+  modelSwitch,
+  effortSwitch,
 }: {
   bar: RecordBar | null;
   effects: DropEffects | null;
@@ -267,6 +317,10 @@ export function RecordPaneFooter({
   onShowCard: () => void;
   move?: RecordMove;
   closeDone?: RecordCloseDone;
+  /** A switch to another model that waits for the turn to end, or runs. */
+  modelSwitch?: RecordModelSwitch;
+  /** A change of effort that waits for the turn to end, or reopens the conversation now. */
+  effortSwitch?: RecordEffortSwitch;
 }) {
   const [confirming, setConfirming] = useState<"drop" | "close-done" | null>(null);
   const [closingDone, setClosingDone] = useState(false);
@@ -690,6 +744,15 @@ export function RecordPaneFooter({
         <p role="alert" style={{ margin: 0, color: "var(--danger)", fontSize: "var(--text-sm)" }}>
           <KeyedText text={error} own={taskId} />
         </p>
+      )}
+      {/* A switch to another model, and a change of effort, each have their
+          own line under the slots, beside whatever a move to another computer
+          says between them. */}
+      {modelSwitch && !asking && !askingDone && !choosing && (
+        <ModelSwitchLine change={modelSwitch} />
+      )}
+      {effortSwitch && !asking && !askingDone && !choosing && (
+        <EffortSwitchLine change={effortSwitch} />
       )}
     </div>
   );

@@ -1,23 +1,4 @@
 ---
-source:
-  start:
-    "660e0826e0708ebf"
-  "#give-a-standing-direction":
-    "2a582127e9b73a95"
-  "#who-follows-a-direction":
-    "452ad73bf8c2e39a"
-  "#see-change-or-retire-a-direction":
-    "d371a93804d555ac"
-  "#tell-your-first-mate-about-yourself":
-    "9bd023e405ba11f3"
-  "#save-a-source":
-    "23ba43e1d418fb3e"
-  "#concepts-and-findings":
-    "2ed5abcb78e5f680"
-  "#open-knowledge":
-    "cd310fbaec38ff3e"
-  "#where-it-is-kept":
-    "092b0ef4921aa357"
 title: Wissen
 description: Die Vorgaben, die dein erster Offizier festhält, was du ihm über dich erzählst und die Quellen, die deine Crew speichern soll – und wie du sie liest, änderst oder löschst.
 ---
@@ -38,12 +19,23 @@ Sag deinem ersten Offizier in deinen eigenen Worten, wie etwas ab jetzt laufen s
 Zum Beispiel: „Frag mich ab jetzt, bevor du etwas in Website zusammenführst“ oder „Nimm für jede Aufgabe im Docs-Projekt Claude“.
 Dein erster Offizier entscheidet, wann deine Worte auf Dauer gemeint sind, und hält sie als Vorgabe fest.
 Er kann auch aus einer Wahl, die du auf einer Karte triffst, eine Vorgabe machen, wenn diese Wahl für spätere Arbeit gelten soll.
+Wenn du deine Crew in einer Antwort korrigierst, kann dein erster Offizier auf einer Karte mit dem Titel **Für künftige Arbeit behalten?** anbieten, deine Korrektur dort zu behalten, wo sie passt: für ein Projekt, überall oder nur für deinen ersten Offizier.
+Die Karte fragt nach dem Ort, den dein erster Offizier vorschlägt, etwa **Für Harbor behalten**, und kann einen weiteren anbieten, etwa **Überall behalten**; die Regel gilt dort, wo es der Knopf sagt, den du drückst.
+Wähle **Nur dieses Mal**, um nichts zu behalten, oder antworte auf der Karte, um vorher die Formulierung oder den Ort zu ändern.
+Ändert deine Korrektur eine Vorgabe, die du schon hast, zeigt die Karte die aktuelle Formulierung neben der vorgeschlagenen: Wörter, die wegfallen, sind durchgestrichen, und Wörter, die dazukommen, sind hervorgehoben.
+
+Willst du eine Regel ab sofort befolgt haben, während eine Aufgabe sie in die App einbaut, kann dein erster Offizier sie halten, bis diese Arbeit ausgeliefert ist: wenn die Aufgabe zusammengeführt ist oder, wenn die Änderung dich erst mit einer Version erreicht, sobald eine Version sie enthält.
+Dann beendet die App die Vorgabe und vermerkt das bei der Aufgabe.
+Wird die Arbeit ohne Auslieferung geschlossen, bleibt die Vorgabe, und dein erster Offizier fragt, ob du sie behalten willst.
 
 Eine Vorgabe gilt für eines davon, und das bestimmt, wer sie liest:
 
 - **Überall**: Dein erster Offizier liest sie, und ebenso jedes Crewmitglied in jedem Projekt, auch in Projekten, die du später hinzufügst.
 - **Nur erster Offizier**: Dein erster Offizier liest sie, und kein Crewmitglied.
 - Ein Projekt: Dein erster Offizier liest sie, und ebenso jedes Crewmitglied bei den Aufgaben dieses Projekts.
+
+Um eine Vorgabe, die du früher behalten hast, auszuweiten, bitte deinen ersten Offizier in deinen eigenen Worten darum, etwa „behalte diese Regel überall“.
+Er verschiebt die Vorgabe und behält ihren Verlauf.
 
 Eine Regel dazu, wie der eigene Code eines Projekts geschrieben, getestet oder committet wird, wird nicht als Vorgabe festgehalten.
 Dein erster Offizier lässt ein Crewmitglied sie in die eigenen Dokumente des Projekts schreiben, damit sie beim Code bleibt.

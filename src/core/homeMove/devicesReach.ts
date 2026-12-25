@@ -5,6 +5,7 @@ import {
   deviceRunsWork,
   isPhone,
   PAIRING_LINK_ALSO_MAX,
+  wordedDeviceLabel,
 } from "@shared/devices";
 import {
   type HomeDialAnswer,
@@ -22,8 +23,9 @@ import { HOME_MOVE_WORDS } from "./words";
  * `home-move-reach-devices`): while that computer listens for the reach
  * check, each connected computer that runs work and each connected window
  * dials the addresses where it listens, an address given on the Ready list
- * first, pinned to its key, and says which
- * answered. A device that cannot be asked, a phone among them, is not checked.
+ * first, pinned to its key, and says which answered. A connected phone
+ * answers the same ask once its hello lists `home-move-reach-phone`; a device
+ * that cannot be asked is not checked.
  */
 
 /**
@@ -33,7 +35,10 @@ import { HOME_MOVE_WORDS } from "./words";
  */
 export const DEVICE_REACH_WAIT_MS = 10_000;
 
-/** What one device found: an address that answered with that computer's key, none, or not asked. */
+/**
+ * What one device found: an address that answered with that computer's key,
+ * none, or not asked; `name` in the language the core speaks, for the Ready list's lines.
+ */
 export type DialFound = { id: string; name: string } & (
   | { kind: "reached" }
   | { kind: "none"; tried: { address: string; why: HomeDialWhy }[] }
@@ -53,6 +58,11 @@ export type DevicesReachHost = {
   };
   /** A window, connected now and listing the change, which `ask` reaches by `inf:devices:reach`. */
   window: {
+    speaks: (deviceId: string) => boolean;
+    ask: (deviceId: string, name: string, ask: HomeDialAsk) => Promise<unknown>;
+  };
+  /** A phone, connected now and listing `home-move-reach-phone`, which `ask` reaches by `inf:devices:reach`. */
+  phone: {
     speaks: (deviceId: string) => boolean;
     ask: (deviceId: string, name: string, ask: HomeDialAsk) => Promise<unknown>;
   };
@@ -97,14 +107,15 @@ export async function devicesReach(
       .filter((device) => device.id !== to)
       .map(async (device): Promise<DialFound> => {
         const id = device.id;
-        const name = deviceLabel(device);
+        const name = wordedDeviceLabel(device);
         const asks: Promise<unknown>[] = [];
-        // The phone answers in a later change; until then it is never asked.
-        if (!isPhone(device)) {
+        if (isPhone(device)) {
+          if (host.phone.speaks(id)) asks.push(host.phone.ask(id, name, ask));
+        } else {
           if (deviceRunsWork(device.kind) && host.work.speaks(id))
             asks.push(host.work.ask(id, ask));
           if (deviceControls(device.kind) && host.window.speaks(id))
-            asks.push(host.window.ask(id, name, ask));
+            asks.push(host.window.ask(id, deviceLabel(device), ask));
         }
         const answers = (
           await Promise.all(asks.map((each) => answered(each, ask.addresses, waitMs)))

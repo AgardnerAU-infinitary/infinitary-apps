@@ -116,7 +116,7 @@ export class KeptForge implements Forge {
   /** The review the host reads with the pull request while it holds it (`ForgePull.review`). */
   review: ForgePull["review"];
   /** The merge request's answer when it refuses; undefined merges. */
-  refuse: ForgeError | undefined;
+  refuse: ForgeError | { unconfirmed: NonNullable<MergeAnswer["unconfirmed"]> } | undefined;
   merged = false;
   referencedBranch?: string;
   merges: string[] = [];
@@ -129,6 +129,14 @@ export class KeptForge implements Forge {
   refusedTasks = new Set<string>();
   async mergeTaskRefused(_number: number, task: string) {
     return this.refusedTasks.has(task);
+  }
+  /**
+   * The host's own words for the merges it took and then failed, by its reference to each;
+   * null for one whose result the host no longer keeps.
+   */
+  failedTasks = new Map<string, string | null>();
+  async mergeTaskFailed(_number: number, task: string) {
+    return this.failedTasks.get(task);
   }
   async listProjects() {
     return [];
@@ -165,10 +173,11 @@ export class KeptForge implements Forge {
   ): Promise<MergeAnswer> {
     // A failure before the request leaves sends nothing, as the host says.
     await this.beforeLeaving();
-    if (this.refuse?.beforeSend) throw this.refuse;
+    if (this.refuse && "beforeSend" in this.refuse && this.refuse.beforeSend) throw this.refuse;
     // A host whose merge names no version runs the caller's last check as the request leaves.
     if (this.mergeNamesNoVersion) beforeSend?.();
     this.sends += 1;
+    if (this.refuse && "unconfirmed" in this.refuse) return this.refuse;
     if (this.refuse) throw this.refuse;
     if (this.hostQueue) {
       this.inQueue = true;
@@ -271,6 +280,8 @@ export async function approved(
     guidance?: boolean;
     /** Run the app's own check watch, so the shared tick reads the pull request as the app does. */
     checkWatch?: boolean;
+    /** The home's usage ledger on the harness's database, which the quiet look reads. */
+    usageLedger?: import("./crewHarness").SetupExtras["usageLedger"];
     /**
      * The task was filed, as a follow-up is, with a goal and no recorded
      * words of the captain's, then started (INF-4072 finding 1).
@@ -306,6 +317,9 @@ export async function approved(
      * builder's). Absent, every open of the builder's task is the builder.
      */
     conversations?: true;
+    /** The decision model's merge question and the files it reads (INF-15301). */
+    mergeDecision?: import("./crewHarness").SetupExtras["mergeDecision"];
+    copiesOf?: import("./crewHarness").SetupExtras["copiesOf"];
   } = {},
 ) {
   const forge = new KeptForge(where.kind);
@@ -396,8 +410,11 @@ export async function approved(
     openChange: (id, input) => service().publication.open(id, input),
     checkChange: (id, input) => service().checkTool.checkForCrew(id, input),
     ...(where.checkWatch ? { readCheckWatch: (id) => service().checks.readWatched(id) } : {}),
+    ...(where.usageLedger ? { usageLedger: where.usageLedger } : {}),
     ...(where.guidance ? { runbooks: bundledRunbooks() } : {}),
     ...(where.hasRunningJobs ? { hasRunningJobs: where.hasRunningJobs } : {}),
+    ...(where.mergeDecision ? { mergeDecision: where.mergeDecision } : {}),
+    ...(where.copiesOf ? { copiesOf: where.copiesOf } : {}),
   });
   delivery = createChangeDelivery({
     tasks: harness.tasks,
@@ -405,6 +422,8 @@ export async function approved(
     forgeFor: (repo) => where.forgeFor?.(repo, forge) ?? forge,
     validateRange: async () => {},
     lineageFacts: async () => facts,
+    // As the home wires it (`startHomeChangeDelivery`).
+    mergeQuestionOn: () => harness.supervisor.mergeDirections?.enabled() === true,
     ...(presentations ? { presentations: presentations(harness.tasks) } : {}),
   });
   const { dir } = gitRepo("meter");

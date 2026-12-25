@@ -53,7 +53,9 @@ import {
 import { isCardOverlayPage } from "../overlay/overlayPage";
 import { openReaderSheet } from "../settings/AllowanceReaderSheet";
 import { arrivalOf } from "../settings/accountArrival";
+import { landingOf } from "../settings/settingsLanding";
 import { askWrapped } from "../settings/wrappedAsk";
+import { askThread } from "./askThread";
 import { readCardsAgain } from "./cardsReadAgain";
 import { picturesRefusal, takePictures, takesAnyFiles, takesPictureSets } from "./composer";
 import { pressesSoFar } from "./presses";
@@ -543,7 +545,9 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
           set((s) => ({ replyDrafts: withoutKey(s.replyDrafts, cardId) }));
         }
         // Acceptance closes only the chosen offer, never a newer offer the
-        // core already reissued under the same card id.
+        // core already reissued under the same card id. Critique leaves too:
+        // the core sends its plan away until the critique is in
+        // (docs/delivery-rigor.md, "Critiquing a plan").
         if (
           !opensBrowser &&
           get().pendingCardActions[cardId] === request &&
@@ -615,6 +619,8 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
                   },
                 }
               : {}),
+            // A row the shared list names is landed on: in view, ringed and marked.
+            ...landingOf(effect.section ?? openedSection(effect), effect.item),
           });
         }
       } catch (caught) {
@@ -704,13 +710,10 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       // Claim the slot before the round trip so a re-render mid-flight does
       // not fire a second read for the same card.
       set((s) => ({ threads: { ...s.threads, [cardId]: [] } }));
-      void window.infinitary.cards
-        .thread(cardId)
-        .then((thread) => get().applyThread(thread.cardId, thread.messages))
-        .catch(() => {
-          // An unreadable thread still releases the current card body.
-          set((s) => ({ threadsLoaded: { ...s.threadsLoaded, [cardId]: true } }));
-        });
+      void askThread(get, cardId, () => window.infinitary.cards.thread(cardId)).catch(() => {
+        // An unreadable thread still releases the current card body.
+        set((s) => ({ threadsLoaded: { ...s.threadsLoaded, [cardId]: true } }));
+      });
     },
     applyThread: (cardId, messages) =>
       // The thread paints at once; where its card sits is the core's, which
@@ -907,13 +910,11 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
                 ],
               }
             : text;
-        const thread = await window.infinitary.cards.reply(cardId, payload, submission);
+        await askThread(get, cardId, () =>
+          window.infinitary.cards.reply(cardId, payload, submission),
+        );
         // The reply left with its marked pictures: this window keeps none of them.
         forgetMarked(cardId, []);
-        // Paint it before anything else is awaited: the card stays on the
-        // stage now, so a later line the core pushes (its author's answer)
-        // must not be overwritten by this older reading.
-        get().applyThread(thread.cardId, thread.messages);
         // A Firstmate-thread reply is also a first accepted captain turn.
         void get().loadFirstRun();
       } catch (caught) {

@@ -4,7 +4,9 @@ import { ACTION_NAMES, ACTIONS } from "@shared/actions";
 import { SCHEDULE_DETAILS } from "@shared/automation";
 import type { FmEvent } from "@shared/events";
 import { feedLineFrom } from "@shared/feed";
-import { englishOf, said } from "@shared/i18n/said";
+import { inLanguage } from "@shared/i18n/current";
+import * as m from "@shared/i18n/messages.generated";
+import { englishOf, said, wordedLine } from "@shared/i18n/said";
 import { type KeymapSnapshot, keymapSnapshot } from "@shared/keymap";
 import { PANEL_SETTING_NAMES } from "@shared/panelSettingNames";
 import { signInPlace } from "@shared/signIns";
@@ -17,6 +19,7 @@ import { automationWords } from "./orchestrator/scheduler";
 import { createAppTools } from "./pi/appTools";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
 import { NO_PLACED_TASK } from "./placed/placedWork";
+import { validateToolArgs } from "./session/toolArgs";
 import { seedTask } from "./tasks/seedTask";
 import { keptRoot } from "./tasks/taskStops";
 
@@ -183,6 +186,7 @@ describe("the core, driven with no Electron in the process", () => {
       "window-wash": { strength: 30 },
       "window-size": { size: 110 },
       "crew-model-names": { visible: false },
+      "crew-labels": { label: "off" },
       "ambient-music": { on: true, paused: false, style: "quiet-cove", volume: 25 },
       notifications: { enabled: false },
       "cost-limit": { limit: { usd: 75 } },
@@ -337,6 +341,53 @@ describe("the core, driven with no Electron in the process", () => {
     } finally {
       batched.mockRestore();
       core.services.repos.unregister(repoId);
+    }
+  });
+
+  // Intent: INF-16926 and INF-16942, bugs being fixed: Activity's line for the captain's press
+  // in the Batches panel read in English in every language, first the panel's name ("Kapitän,
+  // im Panel Batches ·") and then what the press did ("· paused new batches of"). The line is
+  // saved as a fact, so the window and the phone that read it say it wholly in their own
+  // language, and its English stays as it was.
+  it("saves a Batches panel press as a line wholly in its reader's language", async () => {
+    const created = await core.services.repos.setup({ kind: "init", name: "batched-words" });
+    const repoId = created.repo.id;
+    await core.dispatch("inf:settings:runbooks:set", ["batches", true]);
+    try {
+      // Batched as the captain batches a project on GitHub: its address there, then the delivery.
+      core.services.repos.configure(repoId, {
+        origin: "https://github.com/harbor-labs/batched-words.git",
+        delivery: "queue-pr",
+      });
+      expect(
+        await core.dispatch("inf:plugins:settings:change", [
+          "batches-panel",
+          "project-batch-control",
+          { repoId, control: "pause" },
+        ]),
+      ).toEqual({ ok: true });
+      const english = "Captain, in the Batches panel · paused new batches of batched-words";
+      const line = (await core.dispatch("inf:feed:recent", [])).find(
+        (each) => each.text === english,
+      );
+      if (!line) throw new Error("Activity has no line for the Batches panel's Pause");
+      // The German the fixture reads in says the panel and the press otherwise than English does.
+      expect(inLanguage("de", m.panelTitleBatches)).not.toBe("Batches");
+      expect(
+        inLanguage("de", () => m.feedBatchControlPause({ project: "batched-words" })),
+      ).not.toBe("paused new batches of batched-words");
+      expect(inLanguage("de", () => wordedLine(line))).toBe(
+        inLanguage("de", () =>
+          m.feedCaptainSetInPanel({
+            panel: m.panelTitleBatches(),
+            text: m.feedBatchControlPause({ project: "batched-words" }),
+          }),
+        ),
+      );
+    } finally {
+      // The runbook stays on while a project still batches, so the project goes first.
+      core.services.repos.unregister(repoId);
+      await core.dispatch("inf:settings:runbooks:set", ["batches", false]);
     }
   });
 
@@ -629,8 +680,13 @@ describe("the core, driven with no Electron in the process", () => {
         })
       ).text,
     ).toMatch(/extra/);
-    const lines = JSON.parse((await state.run({})).text);
-    expect(lines.map((line: { action: string }) => line.action)).toEqual(ACTION_NAMES);
+    const index = JSON.parse((await state.run({})).text) as { areas: { area: string }[] };
+    const lines = (await Promise.all(index.areas.map(({ area }) => state.run({ area })))).flatMap(
+      (read) => JSON.parse(read.text),
+    );
+    expect(lines.map((line: { action: string }) => line.action).sort()).toEqual(
+      [...ACTION_NAMES].sort(),
+    );
     expect(
       lines.every(
         (line: {
@@ -772,6 +828,64 @@ describe("the core, driven with no Electron in the process", () => {
   // and is refused any change to a rule that holds them, judged on the rule
   // as saved when the change is made, so an edit it opened before another
   // device added times cannot take them away.
+  // INF-16337 finding 2, which the captain chose to build: a bare read answers
+  // a short index of each area's action names, and an area or a named action
+  // answers in full. The full list once ran past what a conversation holds.
+  it("answers a bare app_state read with each area's action names, and an area or action in full", async () => {
+    const state = createAppTools({
+      dispatch: core.dispatch,
+      actor: () => ({ kind: "firstmate", wake: "captain" }),
+    }).find((tool) => tool.name === "app_state");
+    if (!state) throw new Error("Missing app_state");
+    const bare = (await state.run({})).text;
+    const index = JSON.parse(bare) as {
+      areas: { area: string; actions: string[] }[];
+      next: string;
+    };
+    for (const { area, actions } of index.areas)
+      expect(actions).toEqual(ACTION_NAMES.filter((name) => ACTIONS[name].area === area));
+    expect(index.areas.flatMap(({ actions }) => actions).sort()).toEqual([...ACTION_NAMES].sort());
+    expect(index.next).toBe(
+      "area <area> answers an area's actions in full, action <name> one action; area reads lists the reads.",
+    );
+    expect(bare).not.toContain("valueSchema");
+    const general = (await state.run({ area: "general" })).text;
+    expect(bare.length * 10).toBeLessThan(general.length);
+    const lines = JSON.parse(general) as { action: string; valueSchema: unknown }[];
+    expect(lines.map((line) => line.action)).toEqual(
+      ACTION_NAMES.filter((name) => ACTIONS[name].area === "general"),
+    );
+    // INF-16543 finding 4, which the captain chose to add here: saving one
+    // standing direction read whole areas of about 100,000 characters, so a
+    // read naming one action answers only its value format, current value and
+    // who may act, and a refused area or read names that flag.
+    const one = JSON.parse((await state.run({ action: "notifications" })).text);
+    expect(Object.keys(one).sort()).toEqual([
+      "action",
+      "allowedNow",
+      "captainAllowed",
+      "current",
+      "firstmateAllowed",
+      "valueSchema",
+    ]);
+    expect(one).toMatchObject(
+      Object.fromEntries(
+        Object.entries(lines.find((line) => line.action === "notifications") ?? {}).filter(
+          ([key]) => key in one,
+        ),
+      ),
+    );
+    expect((await state.run({ action: "no-such-action" })).text).toBe(
+      `No such app action "no-such-action". ${index.next}`,
+    );
+    const pointer =
+      "action <name> answers one action's value format, current value and who may act.";
+    expect((await state.run({ read: "no-such-read" })).text.endsWith(` ${pointer}`)).toBe(true);
+    const refusedArea = validateToolArgs(state, { area: "settings" });
+    expect(refusedArea.ok).toBe(false);
+    expect(!refusedArea.ok && refusedArea.message.endsWith(` ${pointer}`)).toBe(true);
+  });
+
   it("refuses an older view a change to a rule with several times, judged on the saved rule", async () => {
     const scheduler = core.services.scheduler;
     const older = { kind: "captain" as const, view: "phone-older", viewChanges: [] };
@@ -883,10 +997,11 @@ describe("the core, driven with no Electron in the process", () => {
         })
       ).text,
     );
-    expect(resumed.current.rules).toContainEqual({
-      id: audit.id,
-      label: "Weekly dependency audit",
-      state: "enabled",
+    // The change answers the rule it changed alone, never the digest beside
+    // it (the captain's follow-up on INF-17684: editing one rule brought
+    // every rule's prompt into the conversation).
+    expect(resumed.current).toEqual({
+      rule: { id: audit.id, label: "Weekly dependency audit", state: "enabled" },
     });
     expect(await trailOf("firstmate", automationWords.resumed(audit))).toHaveLength(1);
     expect(operations()).toHaveLength(before + 2);
@@ -910,11 +1025,11 @@ describe("the core, driven with no Electron in the process", () => {
     const asked = (value: Record<string, unknown>) =>
       change.run({ action: "automation-edit", value, evidence: "Turn the morning digest on." });
     const edited = JSON.parse((await asked({ id: digest.id, enable: true })).text);
-    expect(
-      edited.current.rules.find((rule: { id: string }) => rule.id === digest.id),
-    ).toMatchObject({
+    expect(Object.keys(edited.current)).toEqual(["rule"]);
+    expect(edited.current.rule).toMatchObject({
+      id: digest.id,
       state: "enabled",
-      prompt: digest.prompt,
+      prompt: "Summarize what the crew finished overnight.",
       name: "Morning digest",
       captainRequested: true,
     });
@@ -1096,6 +1211,17 @@ describe("the core, driven with no Electron in the process", () => {
       core.services.scheduler.tick(dueAt);
       const [ran] = await core.dispatch("inf:automation:history", [rule.id]);
       expect(ran?.firedAt).toBe(dueAt);
+      // INF-17684: one read of a rule's runs answered 383,688 characters, its
+      // prompt repeated for each run. Settings keeps the prompt as sent; the
+      // first mate's list leaves it out and answers it for the run it names.
+      if (!ran) throw new Error("The rule has no run");
+      expect(ran.prompt).toContain("Review what waits on me.");
+      const { prompt: _sent, ...listedRun } = ran;
+      expect((await read("automation.history", { id: rule.id })).value).toEqual([listedRun]);
+      expect((await read("automation.history", { id: rule.id, run: ran.id })).value).toEqual(ran);
+      expect(await read("automation.history", { id: rule.id, run: ran.id + 1 })).toBe(
+        `The read automation.history could not answer: The rule "${rule.id}" has no recent run ${ran.id + 1}.`,
+      );
       const automationLines = JSON.parse((await state.run({ area: "automation" })).text);
       const editLine = automationLines.find(
         (line: { action: string }) => line.action === "automation-edit",
@@ -1104,6 +1230,12 @@ describe("the core, driven with no Electron in the process", () => {
         editLine.current.rules.find((entry: { id: string }) => entry.id === rule.id),
       ).toMatchObject({ lastFired: dueAt });
       expect(editLine.line).toContain("app_state read automation.history");
+      // No automation line's current value carries a rule's prompt (the
+      // captain's follow-up on INF-17684); automation.rule answers it.
+      expect(JSON.stringify(automationLines)).not.toContain("Review what waits on me.");
+      expect((await read("automation.rule", { id: rule.id })).value.prompt).toBe(
+        "Review what waits on me.",
+      );
       const kept = (await read("automation.kept")).value;
       expect(kept).toEqual(await core.dispatch("inf:automation:kept", []));
       expect(kept.jobs.map((job: { label: string }) => job.label)).toContain("Daily notes backup");
@@ -1474,12 +1606,15 @@ describe("the core, driven with no Electron in the process", () => {
   // Intent: the approved plan's "a core request that re-reads the grant and
   // reuses the first mate's request builder, run as the captain with the
   // panel named on the feed". Fixture: the look panel (tests/fixtures/panel-settings/look),
-  // saved into the workspace as a crewmate saves one.
+  // saved into the workspace as a crewmate saves one and read as the end of its
+  // turn reads the workspace: the folder watch's backup reads only for a few
+  // seconds after activity, so a save later in a slow run waits on the watch alone.
   it("runs a panel's change of a setting it was granted as the captain, naming the panel, and re-reads the grant each time", async () => {
     const folder = join(core.paths.personalWorkspaceDir, "look");
     cpSync(join(process.cwd(), "tests", "fixtures", "panel-settings", "look"), folder, {
       recursive: true,
     });
+    await core.services.personal.refresh();
     const granted = async () =>
       (await core.dispatch("inf:plugins:personal:list", [])).extensions.find(
         (extension) => extension.id === "look",
@@ -1540,6 +1675,7 @@ describe("the core, driven with no Electron in the process", () => {
       const manifest = JSON.parse(readFileSync(at, "utf8"));
       const project = ["theme", "window-size", "project-settings"];
       writeFileSync(at, JSON.stringify({ ...manifest, actions: project }));
+      await core.services.personal.refresh();
       await expect.poll(granted, { timeout: 30_000 }).toEqual(project);
       const repo = (await core.dispatch("inf:repos:list", []))[0];
       const elsewhere = join(core.paths.personalWorkspaceDir, "elsewhere");
@@ -1557,6 +1693,7 @@ describe("the core, driven with no Electron in the process", () => {
 
       // The grant taken out of the manifest: the next change is refused.
       writeFileSync(at, JSON.stringify({ ...manifest, actions: ["window-size"] }));
+      await core.services.personal.refresh();
       await expect.poll(granted, { timeout: 30_000 }).toEqual(["window-size"]);
       expect(
         (await core.dispatch("inf:plugins:settings:change", ["look", "theme", before])).ok,
@@ -1569,201 +1706,43 @@ describe("the core, driven with no Electron in the process", () => {
     }
   });
 
-  it("brings a closed card forward through the one show-card door for the captain and Firstmate alike", async () => {
-    const events: FmEvent[] = [];
-    const detach = core.events.subscribe((channel, payload) => {
-      if (channel === "inf:event") events.push(payload as FmEvent);
+  // INF-13579: a Connect on a Windows welcome screen waited for hours behind
+  // a Settings change that never ended, with nothing shown.
+  it("starts a sign-in at once while an earlier Settings change still runs", async () => {
+    let finish: () => void = () => {};
+    const reading = new Promise<void>((resolve) => {
+      finish = resolve;
     });
-    let wake: "captain" | "scheduled" | "other" = "captain";
-    const tools = createAppTools({
-      dispatch: core.dispatch,
-      actor: () => ({ kind: "firstmate", wake }),
+    let signalStarted: () => void = () => {};
+    const started = new Promise<void>((resolve) => {
+      signalStarted = resolve;
     });
-    const change = tools.find((t) => t.name === "app_change");
-    const state = tools.find((t) => t.name === "app_state");
-    if (!change || !state) throw new Error("Missing app tools");
-    const ask = (value: unknown) =>
-      change.run({ action: "show-card", value, evidence: "captain asked for the earlier plan" });
-    const shown = () => events.filter((e) => e.type === "past_card_shown");
-    const operations = () => core.services.tasks.list().filter((t) => t.kind === "operation");
-    const supervisor = core.services.supervisor;
-    try {
-      supervisor.cards.hostCards.addSystemNoteCard("card-show-open", "Still open", "On the stage.");
-      supervisor.cards.hostCards.addSystemNoteCard(
-        "card-show-past",
-        "An earlier plan",
-        "What it said.",
-      );
-      supervisor.pressNote("card-show-past");
-      const stack = async () => (await core.dispatch("inf:cards:list", [])).map((c) => c.id);
-      const stackBefore = await stack();
-      const pastBefore = await core.dispatch("inf:cards:past", ["card-show-past"]);
-      const operationsBefore = operations().length;
-      // Firstmate discovers the door and how to find the id from the catalog.
-      const line = JSON.parse((await state.run({ area: "general" })).text).find(
-        (l: { action: string }) => l.action === "show-card",
-      );
-      expect(line).toMatchObject({
-        captainAllowed: true,
-        firstmateAllowed: true,
-        allowedNow: true,
+    const held = vi
+      .spyOn(core.services.deviceSignIns, "readAllowance")
+      .mockImplementation(async () => {
+        signalStarted();
+        await reading;
       });
-      expect(line.line).toContain("resolution.card.id");
-      // Firstmate's pointing: the stage is told, one line is written, no card is made.
-      expect(JSON.parse((await ask({ cardId: "card-show-past" })).text).action).toBe("show-card");
-      expect(shown()).toEqual([{ type: "past_card_shown", cardId: "card-show-past" }]);
-      expect(operations()).toHaveLength(operationsBefore + 1);
-      expect(events.filter((e) => e.type === "personalized").map((e) => [e.text, e.actor])).toEqual(
-        [['showed the earlier card "An earlier plan"', "firstmate"]],
-      );
-      expect(await stack()).toEqual(stackBefore);
-      // The captain's own gesture takes the same door and writes no line.
-      const past = await core.dispatch("inf:cards:show-past", ["card-show-past"]);
-      expect(past.id).toBe("card-show-past");
-      expect(shown()).toHaveLength(2);
-      expect(operations()).toHaveLength(operationsBefore + 1);
-      expect(await core.dispatch("inf:cards:past", ["card-show-past"])).toEqual(pastBefore);
-      // INF-476: the asked door now restores an open minimized card, without resolving it.
-      await core.dispatch("inf:cards:minimize", ["card-show-open", true]);
-      expect(
-        (await core.dispatch("inf:cards:list", [])).find((card) => card.id === "card-show-open")
-          ?.minimized,
-      ).toBe(true);
-      expect(JSON.parse((await ask({ cardId: "card-show-open" })).text).action).toBe("show-card");
-      expect(
-        (await core.dispatch("inf:cards:list", [])).find((card) => card.id === "card-show-open"),
-      ).toMatchObject({ status: "ready" });
-      expect(events).toContainEqual({ type: "open_card_shown", cardId: "card-show-open" });
-      // Unknown cards still refuse; the compatible old door still refuses an open card.
-      expect((await ask({ cardId: "no-such-card" })).text).toContain("No card");
-      await expect(core.dispatch("inf:cards:show-past", ["card-show-open"])).rejects.toThrow(
-        /No closed card/,
-      );
-      expect(shown()).toHaveLength(2);
-      // INF-751: his request, relayed in a crewmate's report, takes the same door.
-      wake = "other";
-      expect(JSON.parse((await ask({ cardId: "card-show-past" })).text).action).toBe("show-card");
-      expect(shown()).toHaveLength(3);
+    const refresh = core.dispatch("inf:quota:refresh", []);
+    await started;
+    const add = vi.fn(async () => {
+      throw new Error("the stand-in sign-in ran");
+    });
+    const port = vi
+      .spyOn(core.services.computerPort, "at")
+      .mockReturnValue({ signIns: { add } } as unknown as ReturnType<
+        typeof core.services.computerPort.at
+      >);
+    try {
       await expect(
-        core.dispatch("inf:cards:show-past", ["card-show-past"], {
-          kind: "firstmate",
-          wake: "captain",
-          action: "theme",
-          evidence: "asked",
-        }),
-      ).rejects.toThrow(/outside its action catalog|named/);
+        core.dispatch("inf:accounts:add", ["anthropic-claude", "oauth"]),
+      ).rejects.toThrow("the stand-in sign-in ran");
+      expect(add).toHaveBeenCalledTimes(1);
     } finally {
-      detach();
-      supervisor.pressNote("card-show-open");
-    }
-  });
-
-  it("brings a release note forward through the one What's new door for the captain and Firstmate alike", async () => {
-    const events: FmEvent[] = [];
-    const detach = core.events.subscribe((channel, payload) => {
-      if (channel === "inf:event") events.push(payload as FmEvent);
-    });
-    let wake: "captain" | "other" = "captain";
-    const tools = createAppTools({
-      dispatch: core.dispatch,
-      actor: () => ({ kind: "firstmate", wake }),
-    });
-    const change = tools.find((t) => t.name === "app_change");
-    const state = tools.find((t) => t.name === "app_state");
-    if (!change || !state) throw new Error("Missing app tools");
-    const ask = (value: unknown) =>
-      change.run({ action: "show-whats-new", value, evidence: "captain asked what is new" });
-    const shown = () =>
-      events.filter((e) => e.type === "past_card_shown" || e.type === "open_card_shown");
-    const operations = () => core.services.tasks.list().filter((t) => t.kind === "operation");
-    const { settings, supervisor } = core.services;
-    const saved = settings.getReleaseTracking();
-    const delivery = (cardId: string, entryIds: string[], deliveredAt: number) => ({
-      boundary: { version: null, source: null },
-      entryIds,
-      coverage: "complete" as const,
-      cardId,
-      deliveredAt,
-    });
-    try {
-      settings.setReleaseTracking({ ...saved, deliveries: {} });
-      expect((await core.dispatch("inf:release-notes:list", [])).notes).toEqual([]);
-      await expect(core.dispatch("inf:release-notes:show", [null])).rejects.toThrow(
-        "No release notes yet.",
-      );
-      expect((await ask({})).text).toContain("No release notes yet.");
-      expect(shown()).toEqual([]);
-
-      // An earlier note that listed changes, closed; a newer one that said
-      // nothing was new, still open.
-      supervisor.cards.hostCards.addSystemNoteCard(
-        "card-note-listed",
-        "What’s new in stable 0.0.2",
-        "Changes.",
-      );
-      supervisor.pressNote("card-note-listed");
-      supervisor.cards.hostCards.addSystemNoteCard(
-        "card-note-quiet",
-        "Your alpha is now stable",
-        "Nothing new.",
-      );
-      settings.setReleaseTracking({
-        ...saved,
-        deliveries: {
-          "0.0.2": delivery("card-note-listed", ["a"], 1),
-          "0.0.3": delivery("card-note-quiet", [], 2),
-        },
-      });
-      const stack = async () => (await core.dispatch("inf:cards:list", [])).map((c) => c.id);
-      const stackBefore = await stack();
-      const operationsBefore = operations().length;
-
-      // The captain's door: the newest note that listed changes comes back
-      // read-only, past the newer one that said nothing was new; no line.
-      expect(await core.dispatch("inf:release-notes:show", [null])).toMatchObject({
-        version: "0.0.2",
-        cardId: "card-note-listed",
-        open: false,
-      });
-      expect(shown()).toEqual([{ type: "past_card_shown", cardId: "card-note-listed" }]);
-      expect(await core.dispatch("inf:release-notes:show", ["0.0.3"])).toMatchObject({
-        open: true,
-      });
-      expect(shown().at(-1)).toEqual({ type: "open_card_shown", cardId: "card-note-quiet" });
-      expect(operations()).toHaveLength(operationsBefore);
-
-      // Firstmate finds the versions in the catalog and takes the same door,
-      // with one line and no card.
-      const line = JSON.parse((await state.run({ area: "general" })).text).find(
-        (l: { action: string }) => l.action === "show-whats-new",
-      );
-      expect(line).toMatchObject({
-        firstmateAllowed: true,
-        allowedNow: true,
-        current: {
-          notes: [
-            { version: "0.0.3", listed: false },
-            { version: "0.0.2", listed: true },
-          ],
-        },
-      });
-      expect(JSON.parse((await ask({})).text).action).toBe("show-whats-new");
-      expect(shown().at(-1)).toEqual({ type: "past_card_shown", cardId: "card-note-listed" });
-      expect(operations()).toHaveLength(operationsBefore + 1);
-      expect(events.filter((e) => e.type === "personalized").map((e) => [e.text, e.actor])).toEqual(
-        [["showed the release note for 0.0.2", "firstmate"]],
-      );
-      expect(await stack()).toEqual(stackBefore);
-      expect((await ask({ version: "0.0.9" })).text).toContain("No release note for 0.0.9");
-      expect(shown()).toHaveLength(3);
-      // INF-751: his request, relayed in a crewmate's report, takes the same door.
-      wake = "other";
-      expect(JSON.parse((await ask({})).text).action).toBe("show-whats-new");
-      expect(shown()).toHaveLength(4);
-    } finally {
-      detach();
-      settings.setReleaseTracking(saved);
-      supervisor.pressNote("card-note-quiet");
+      port.mockRestore();
+      finish();
+      await refresh;
+      held.mockRestore();
     }
   });
 

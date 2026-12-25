@@ -23,6 +23,7 @@ The list's foot shows the line of the style under the pointer or focus, the chos
 By keys, Tab goes from the button to the name, the slider and Settings, and the open list is one Tab stop on the chosen style; ↑, ↓, Home and End move in it, Enter and Space play, and Esc closes the list, then the pill, giving focus back to where each opened.
 The list's height stops 8 px short of the window's foot and scrolls inside.
 The top bar drags the window, and on a Mac a pointer over a drag point leaves the page, so the open pill, the gap before it and the list are marked `-webkit-app-region: no-drag` at the button's full height; once the pill closes, that strip drags the window again (`tests/e2e/dragRegions.ts` reads the regions by Electron's rule).
+The list is wider than the pill and hangs past its start, so a way down to it can cross the top bar beside the pill; while the list is open, a pointer that leaves the control closes the pill and list 300 ms later, unless it comes back to them first, and a Mac drag point it crosses on the way is covered the same way (outside request #632).
 Choose ambient music (`ambient.style`), with no default key, opens the pill and the list on the chosen style from command search, turning the music on first if it was off.
 Play or stop ambient music (`ambient.toggle`, `docs/keyboard.md`) is ⌥⌘P, Ctrl+Alt+P on Linux and Windows, which the button's label shows; command search lists it too.
 It turns the switch on or off, as the button does.
@@ -126,7 +127,7 @@ The Your own music row below it has Describe your own, which goes home and start
 
 ## When it goes quiet
 
-It fades to silence over 20 ms, so it is silent within 150 ms even with the audio's own delay through the window, while voice input listens, since the microphone would hear it, and while a card's sound clip or a demo recording with sound plays (`useCardSound`'s `playing` and `demo`), and comes back over about a second after.
+It fades to silence over 20 ms, so it is silent within 150 ms even with the audio's own delay through the window, while voice input listens, since the microphone would hear it, while a card's sound clip or a demo recording with sound plays (`useCardSound`'s `playing` and `demo`), and while a call with the first mate is on (`useCallStore`, `docs/live-voice.md`), and comes back over about a second after.
 It keeps playing while the window is hidden, and stops when the window closes or the app quits.
 It does not take the keyboard's media keys or show in the system's Now Playing.
 
@@ -136,6 +137,11 @@ It is INF-5528's answer and the captain's choice: by default the music stops whi
 Nobody is there while the screen is off or locked, the screen saver runs, or another person's session is in front; someone is back only once every one of those ended, so on a computer that asks for a password the music comes back at the unlock, not when the screen wakes.
 `src/main/presence.ts` hears it in the main process and tells the window over `inf:window:presence`, `{ away, watched }`; `src/main/presenceWatch.ts` combines the reasons.
 The lock and unlock arrive only as changes, so at start the app reads a lock already in place once: on a Mac from the console session's own flag (`CGSSessionScreenIsLocked` in `ioreg -n Root -d1`), because Electron's idle state reads such a lock as idle there, and elsewhere from that idle state.
+Every reason ends at its own event, and the screens' wake and the screen saver's stop also end at the first touch after they began, since either event can fail to arrive and the screen saver's is not in Apple's documents.
+While either holds, `PresenceWatch` reads the idle time every 2 seconds, and a reading lower than the one before means the keyboard or mouse was touched in between, which wakes the screens and stops the screen saver.
+Comparing two readings needs no clock of the app's own, which counts a sleep the system's idle time may not.
+An unlock ends both too, since someone just used the lit screen.
+A touch unlocks nothing and brings no other session back, so the lock and another person's session end only at their own events, and a wake from sleep alone ends nothing, since a Mac also wakes with its screens off to check for mail and updates.
 The same reasons, with the time since the keyboard or mouse was last touched (`inf:window:idle`), decide when a card counts as seen (`docs/card-authoring.md`, "Seen"); the music never reads that time, so it plays on while someone reads without touching anything.
 An isolated run reads no presence, as Linux reads none, so a journey's music and seen marks behave as on a computer that cannot tell; `INFINITARY_PRESENCE=system` reads the computer's own there.
 

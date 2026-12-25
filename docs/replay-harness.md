@@ -13,6 +13,7 @@ For each session it builds an in-memory app from the app's own migrations and ru
 
 - **FirstmateAgent** - context block, `emit_card` lint and ownership rules, ask capture, the inbox drain.
 - **CrewSupervisor** - the whose-turn sort (`docs/report-sort.md`), wake routing, report plausibility, closes, boot fleet hygiene, the 60 s tick on recorded time.
+  The tick runs the idle ladder and its next-move check (`CrewWatch.reconcileIdle`) before the gate sweep, in the app ticker's order, so a replay raises the ladder's nudges and first mate wakes and the next-move check's wakes.
 
 Only the models are recorded.
 The first mate's recording is whichever seat served it: every session file under `firstmate/sessions/` (Pi) and `firstmate/claude/` (the Claude seat's copy of its client's transcript, with the served sidecar beside it) is read through the one session reader (`src/core/storage/sessionReader.ts`, `docs/dispatch-extractor.md` "One reader, either seat"), which hands a Claude-served session over in the Pi dialect, so it replays through the same turns, wakes and scores as a Pi one - there is no exclusion line (W1 S11).
@@ -21,6 +22,7 @@ The reads and outside-world tools answer from the recording: `consult`, `crew_st
 Escalation precision counts an `app_change` as the first mate acting only when its recorded answer is the applied action and its value; a refusal or a Settings handover, which `app_change` answers in words, is no action, and the replay does not show the handover's card again.
 The replay binds no preferences writer, plugin installer or knowledge store either, so `personalize`, `install_plugin`, `knowledge` and `record_knowledge` answer from the recording too, and the replay does not raise the consent card an `install_plugin` asked the captain on.
 It reaches no integration either, so `integrations` and `use_integration` answer from the recording too.
+No call is live in a replay, so `say_on_call` answers from the recording too.
 Only a crewmate's `start_program` starts a program, so a replayed first mate files none; if a program is filed in a replay, its script never runs: the replay's program process takes the script and answers nothing, since its parts would be crewmates the recording holds no turns for (`unplayedProgram`), and `details.programs` lists each program the replay filed.
 The captain's labels run against the replayed host: `flag_missed_escalation` against its supervision record, and `flag_duplicate` against its own cards, so a duplicate the captain flagged counts in `duplicate_card_pairs` as it did that night.
 A recorded call to any tool the first mate holds today is answered one of these ways, never listed under `missing_tools`.
@@ -28,6 +30,7 @@ So a new first mate tool is either bound live, through the `FirstmateAgent` opti
 A new tool that changes something the captain asked for also gets a `RECORDED_ACTION` entry (`scripts/replay/timeline.ts`), or the answer-delivery row ("Metrics") reads a turn that used it as no action.
 The first mate's retired `emote` tool is neither: a recorded call to it plays as the emote mark that replaced it, streamed into the turn's words (`src/core/orchestrator/emoteMarks.ts`), so the host plays the reaction and counts it as the turn's action as it did.
 The dispatch extractor keeps its own class sets for the same tools (`docs/dispatch-extractor.md`, "Tests").
+The replayed first mate session reports each input it plays as read, as a live session does, since the host takes the captain's authority only from messages the turn read; a recorded call refused for leaving its source to a turn that holds the captain's message beside another source plays once more naming the message the refusal lists, as the live model does (`docs/task-capture.md`, "Mechanics").
 A crewmate turn plays back its recorded session through the crewmate's card, report, progress, and follow-up hooks; a Claude crewmate's copy under `crewmates/<task>/sessions/` is read through the same one reader, so it plays as a Pi crewmate holding the same turns (the session contract's step 6).
 A recorded bridged task-command shell call (`infinitary-task-axi`, `infinitary-card-axi`, etc.) is parsed through the bridge's own flag and parameter parser (`scripts/replay/commandCalls.ts`) and plays through those same hooks and withdrawal checks, so a recording with command calls replays identically to one with direct tool calls (`tests/replay-command-calls.test.ts`).
 Each input the host serves a crewmate plays the recorded turn that answered it ("Crewmate turns" below).
@@ -48,11 +51,13 @@ Duplicate pairs still pair such an answer with the task it restates: a first mat
 Task rows that existed before the recording starts are seeded through the one writer.
 The tables hold each row as it stood at export, so a row keeps its recorded start policy and work shape - an on-request row does not start on the replay's first sweep, and a builder planned behind a plan keeps its `basis` - and a row whose own `started_at` falls after the replay begins is seeded as the open work it still was then.
 A seeded row is never one of the replay's dispatches.
+A hand-written fixture may add an `allowances` table: the account behind each model, its level, the share left and when it runs out and resets (`scripts/replay/allowances.ts`).
+The real router and cut-off contract then read those rows, so a spent allowance pauses, names and moves started work in a replay; a recording without the table routes nothing.
 A row created inside the window by a crewmate the replay holds no recording of is never seeded, so its own recorded crewmate, when it has one, is commissioned at its first turn, as a crewmate no recorded spawn names is.
 A Claude crewmate's own queued notice - one of its background commands finishing, which the client marks `commandMode: task-notification` and the session reader keeps on the message - plays as the running turn, because nobody served it and nothing would ever prompt a turn that started there; a steer the host queued is still a new input.
 
 Since S7c there is no recorded triage to play: a report earns what the whose-turn rule says about live state, so the recording's own verdicts are history rather than an input.
-The rule reads the job registry, which the replay reconstructs from the recording itself - a crewmate session shows a job's whole life, the bash result that hands the id back (`Still running as background job <id>`) and the `[job] background job <id> finished` message its exit arrives as - so branch 3 ("provably still moving") is reachable and the wake count is a number rather than an upper bound.
+The rule reads the job registry, which the replay reconstructs from the recording itself - a crewmate session shows a job's whole life, the bash result that hands the id back (`Still running as background job <id>`) and the `[job] background job <id> finished` (or `stopped`, when the crewmate stopped it) message its exit arrives as - so branch 3 ("provably still moving") is reachable and the wake count is a number rather than an upper bound.
 An escalation is scored from the `captain` verdict the rule recorded, not from wording, and a report wake matches its recorded op turn through one ref alias: before S7c the same moment reached the first mate wearing the retired session's `fleet event escalated to you (task X)` prefix, so `reported:X` also matches `escalated:X`.
 
 Nothing reaches a provider, the network, or a real repository, so what the replay measures is exactly what a host change does to the same recorded decisions:
@@ -91,6 +96,7 @@ An answer-close receipt matches by its structured recorded task and choice ids, 
 
 A wake with no recorded answer is played as silence and counted under `fidelity.unrecorded_firstmate_wakes` rather than invented - and, when it was an escalation, it stays out of `escalation_precision`'s denominator: whether the first mate would have acted is unknown, not a failure.
 It still counts in `escalations`.
+`details.escalations` lists each one with its typed `kind` and recorded `task`, both null on a prose wake, so a check can tell the idle ladder's `idle-stall` wakes from report escalations.
 A recorded "being triaged by fleet supervision" refusal is history now (S7c retired the claim that spoke it), but `lock_refusals` still counts that wording wherever it appears, so its return would show up as refusals again (`tests/replay-gate-catches-lock-refusal.test.ts`).
 
 A first mate card's effect-free closing choice is now served as the captain's own words, not an operational wake; the replay matches historical operational choice answers by the old choice ref and new recordings by their captain choice turn, without replaying the latter twice.
@@ -111,6 +117,8 @@ An ordinary note read or a duplicate closure can steer the card's crewmate throu
 Only an ordinary read acknowledges its note; a marked saved answer waits for explicit Done, which closes an answer deliverable `done/answered` without that steer.
 When the recording's next turn does not answer a `card-closed` steer, the replay plays it as a silent turn counted under `fidelity.unrecorded_crewmate_turns` and never spends the crewmate's next recorded turn on it (`unrecordedClose`).
 A recording whose next turn answers a close plays that turn.
+The idle ladder's nudge is played the same way (`unrecordedNudge`): a nudge the recording holds no answer to is a silent turn, so its rung-2 wakes reach the first mate as they would with a crewmate that did not answer.
+A steer that lands while such a silent turn waits to play still plays its own recorded answer.
 
 A captain's reply in a card's thread (`docs/card-threads.md`) is an input too (FI3-429).
 The tables carry each thread as `card_messages`, and every captain line is delivered through the host's own reply path (`CardActions.replyToCard`) on the replay's card with the same id or title, so the current host decides where it goes:
@@ -119,7 +127,7 @@ The tables carry each thread as `card_messages`, and every captain line is deliv
 - On the first mate's own card it is the captain turn about that card.
   The recording holds that turn as plain words, so the reply is paired with the recorded captain turn of the same words within 10 minutes and plays it once, with the card as its about line, rather than as a second converse.
 
-The author's answer and the host's `revised:` line are what the replay produces, so only the captain's lines are inputs.
+The author's answer and the host's revision line are what the replay produces, so only the captain's lines are inputs.
 A reply under a card the replay never showed, or one the host refuses, is never forced through and counts under `fidelity.skipped_thread_replies`.
 Its recorded answer then does not play, and is listed under `details.unplayed_crewmate_turns` as `reply-not-delivered`.
 
@@ -140,7 +148,7 @@ Each input the host serves a crewmate plays the recorded turn that answered it (
 That is the turn not yet played whose recorded input holds the same words, within ten minutes of when the recording shows it, as a wake is matched to its recorded answer.
 A steer reaches the replay as its first mate turn begins, a moment before the crewmate's recording shows it, so its own turn plays, and the turns before it whose moment has gone by are passed over: they waited on inputs the current host never served.
 A steer that reaches the replay later than recorded still plays the turn that answered it.
-Words the recording holds no answer to from there - a steer the recording refused that lands today, or an input whose turn has already played - play a silent turn counted under `fidelity.unrecorded_crewmate_turns`, never the crewmate's recorded answer to something else, as a close the recording never saw does.
+Words the recording holds no answer to from there - a steer the recording refused that lands today, or an input whose turn has already played - play a silent turn counted under `fidelity.unrecorded_crewmate_turns`, never the crewmate's recorded answer to something else, as a close or an idle nudge the recording never saw does.
 Any other input - a brief, a choice in today's words, a thread reply - plays the next recorded turn.
 A job notice the host batched behind another input, a blank line between, is served on its own, as the current host serves it.
 
@@ -207,7 +215,15 @@ It carries:
   A card about no change carries no verdict and is out of the denominator; the labels file's header says what counts, and `tests/interaction-metrics.test.ts` fails when a verdict has no note.
   The gate scores each applicable card in the committed recordings; `tests/fixtures/replay/baseline.json` holds the current scores.
   It is graded `higher`, and it is not a lint.
-- **The sixth and seventh copy rows** (INF-2715): `section_question_share` and `task_verb_share`, the same cards read for the two decision rules `CARD_AUTHORING` states.
+- **The change-stakes row** (INF-13270): `change_stakes_share`, the same cards read for the stakes rule `CARD_AUTHORING` states beside the change-effect rule.
+  A recorded card recommending for or against a change, by its words or its default choice, carries `stakes`: true when its open part says how serious the problem is and what people would notice, lose or risk if the recommendation is followed, or that nothing changes for them, with `stakes_note` naming the words.
+  A card recommending no change, a merge offer with no default among them, carries no verdict and is out of the denominator; the labels file's header says what counts, and `tests/interaction-metrics.test.ts` fails when a verdict has no note.
+  It is graded `higher`, and it is not a lint.
+- **The orientation rows** (INF-16227): `oriented_share` and `next_step_share`, the same cards read for the orient-first rule `CARD_AUTHORING` states.
+  Every recorded card carries `oriented`: true when a person who forgot the work learns from its opening which request or finding it is about and where that work stands, before its answer, and `next_step`: true when it says what happens next and who does it and, when it offers choices, each choice says what follows; each verdict has a note naming the words or what is missing.
+  `tests/interaction-metrics.test.ts` fails when a recorded card has no verdict or a verdict has no note.
+  Both are graded `higher`, and neither is a lint.
+- **The two decision rows** (INF-2715): `section_question_share` and `task_verb_share`, the same cards read for the two decision rules `CARD_AUTHORING` states.
   A recorded decision across several sections - findings, proposals or options - carries `sections`: true when each question sits in the section it is about, and a choice among sections right after their comparison, false when they are gathered in one list away from what they ask about, with `sections_note` naming the placement.
   A recorded card that files, queues or starts a task carries `task_words`: true when "file" names only work left in the backlog, work that starts by itself is given its moment, and a decision proposing new tasks lets the captain file or start each, with `task_words_note` naming the words.
   A card without such a decision or task carries no verdict for that reading and is out of its denominator; the labels file's header says what counts, and `tests/interaction-metrics.test.ts` fails when a verdict has no note.
@@ -230,10 +246,81 @@ pnpm replay:gate
 ```
 
 replays every session under `tests/fixtures/replay/`, writes `replay-report.json`, and compares against `tests/fixtures/replay/baseline.json`.
+It then plays every session again with `--commands`, the first mate served commands in place of its tools ("The first mate's commands" in `docs/axi-commands.md`): each recorded call is written as its command's line and run through the command tool, and the same baseline judges it.
 A metric that moved in its bad direction, or became unmeasurable, exits 1 and names itself.
 It runs as a step of the `mac` lane in `.github/workflows/verify.yml` - inside every alpha, and on demand (crewmates use `github_write` for the ref their task needs; `docs/forge.md`, "Verification workflow requests"), never per PR since captain decision B (2026-09-15) - so a PR that touches any of these runs it locally before pushing:
 
-- `piResources.ts`, `cardLint.ts`, `crewSupervisor.ts` (with the `cardService.ts` it composes, the card stack's owners `cardEmit.ts`, `cardEvidence.ts`, `cardThreads.ts`, `hostCards.ts` and `settleCardFacts.ts`, the owners that brief, shape, review, place and read the posture of its tasks (`crewBrief.ts`, `workShape.ts`, `reviews.ts`, `taskPlacement.ts` and `workPosture.ts`), the owners of its crewmates' cards, their browser door and its integration asks (`crewmateCards.ts`, `cardBrowserActions.ts` and `integrationAsks.ts`), the owners that read its reviews and its story notes (`reviewReads.ts` and `storyNoteReads.ts`), the owners that take in its crewmates' reports and do the host's own work in a project's folder (`reportIntake.ts` and `inPlaceWork.ts`), the owner that takes in new work (`intake.ts`), the owners of its crewmates' sessions, turns and steering and the core they share (`crewSessions.ts`, `crewTurns.ts` with the renewed conversations and served models it composes in `crewRenewals.ts` and `crewServing.ts`, `crewSteer.ts` and `crewCore.ts`), the owners that start its tasks, keep its watch, take the captain's card actions, run the host's own operations, read its crew facts and answer its crewmates' tool hooks (`starts.ts` with `startSettle.ts`, `reasoningHolds.ts`, `startsBehind.ts` and `requestedStarts.ts`, `crewWatch.ts`, `cardActions.ts` with `cardSubmissionValue.ts`, `mergeCardActions.ts`, `cardBrowserClicks.ts` and `cardWriteAsks.ts`, `hostOps.ts`, `crewFacts.ts` and `crewToolHooks.ts`), the owners that move its started tasks, record the captain's overrides, pause and save its crew for an update, and watch the crew a restart cut (`taskMoves.ts` with `computerMoveEligibility.ts` and `modelReroutes.ts`, `captainOverrides.ts`, `crewUpdates.ts` and `restartWatch.ts`), the program runner its programs run on (`src/core/program/programRunner.ts`), and the settle owners `settleOwners.ts` composes: `settleService.ts`, `taskClose.ts`, `keptApproval.ts`, `keptMerge.ts`, `declaredCloses.ts`, `settleRefusals.ts` and `settleLocks.ts`), `reportSort.ts`, `firstmateAgent.ts` (with the owners it composes: `firstmateSeat.ts`, `firstmateModelPick.ts`, `firstmateContext.ts`, `firstmateTools.ts`, `firstmateTaskTools.ts`, `firstmateTurn.ts`, `firstmateLane.ts` and `firstmateSessionEvents.ts`)
+- `piResources.ts`,
+  `cardLint.ts`,
+  `crewSupervisor.ts` (with the `cardService.ts` it composes,
+  the card stack's owners `cardEmit.ts`,
+  `cardEvidence.ts`,
+  `cardThreads.ts`,
+  `hostCards.ts` and `settleCardFacts.ts`,
+  the owners that brief,
+  shape,
+  review,
+  place and read the posture of its tasks (`crewBrief.ts`,
+  `workShape.ts`,
+  `reviews.ts`,
+  `taskPlacement.ts` and `workPosture.ts`),
+  the owners of its crewmates' cards,
+  their browser door and its integration asks (`crewmateCards.ts`,
+  `cardBrowserActions.ts` and `integrationAsks.ts`),
+  the owners that read its reviews and its story notes (`reviewReads.ts` and `storyNoteReads.ts`),
+  the owners that take in its crewmates' reports and do the host's own work in a project's folder (`reportIntake.ts` and `inPlaceWork.ts`),
+  the owner that takes in new work (`intake.ts`),
+  the owners of its crewmates' sessions,
+  turns and steering and the core they share (`crewSessions.ts` with `crewHandover.ts` and `crewStops.ts`,
+  `crewTurns.ts` with the lane delivery,
+  renewed conversations,
+  served models,
+  report sorting and personal commit it composes in `crewLane.ts`,
+  `crewRenewals.ts`,
+  `crewServing.ts`,
+  `reportSorting.ts` and `personalCommit.ts`,
+  `crewSteer.ts` and `crewCore.ts`),
+  the owners that start its tasks,
+  keep its watch,
+  take the captain's card actions,
+  run the host's own operations,
+  read its crew facts and answer its crewmates' tool hooks (`starts.ts` with `startSettle.ts`,
+  `reasoningHolds.ts`,
+  `startsBehind.ts` and `requestedStarts.ts`,
+  `crewWatch.ts`,
+  `cardActions.ts` with `cardDecisionActions.ts`,
+  `cardSubmissionValue.ts`,
+  `mergeCardActions.ts`,
+  `cardBrowserClicks.ts`,
+  `cardReplies.ts` and `cardWriteAsks.ts`,
+  `hostOps.ts`,
+  `crewFacts.ts` and `crewToolHooks.ts`),
+  the owners that move its started tasks,
+  record the captain's overrides,
+  pause and save its crew for an update,
+  and watch the crew a restart cut (`taskMoves.ts` with `computerMoves.ts`,
+  `computerMoveEligibility.ts` and `modelReroutes.ts`,
+  `captainOverrides.ts`,
+  `crewUpdates.ts` and `restartWatch.ts`),
+  the program runner its programs run on (`src/core/program/programRunner.ts`),
+  and the settle owners `settleOwners.ts` composes:
+  `settleService.ts`,
+  `taskClose.ts`,
+  `keptApproval.ts`,
+  `keptMerge.ts`,
+  `declaredCloses.ts`,
+  `settleRefusals.ts` and `settleLocks.ts`),
+  `reportSort.ts`,
+  `firstmateAgent.ts` (with the owners it composes:
+  `firstmateSeat.ts`,
+  `firstmateModelPick.ts`,
+  `firstmateContext.ts`,
+  `firstmateTools.ts`,
+  `firstmateTaskTools.ts`,
+  `firstmateTurn.ts`,
+  `firstmateLane.ts`,
+  `firstmateSessionEvents.ts` and `firstmateSteers.ts`)
+- the supervisor's placed-session owner (`src/core/orchestrator/crewSessionPlacement.ts`)
 - the routing policy or its classifier (`src/shared/routingPolicy.ts`, `src/core/routing/`)
 - the delivery rigor (`src/shared/rigor.ts`, `src/shared/cardHeadings.ts`)
 - `src/renderer/src/cards/`
@@ -324,6 +411,8 @@ An effect-free closing choice on a first mate card is the captain's own words, n
   The independently authored `handoff-approval` and `handoff-start` preserve the plan reply, closure receipt, and explicit queued start (`tests/fixtures/replay/README.md`).
 - **F8 is only measured at the replay level.**
   The workspace is a stand-in, so the check is "every spawn starts"; `WorkspaceService`'s own tests cover the git worktree path.
+- **A first mate recorded on commands plays only as commands.**
+  Its calls are `app_command` lines, which the extractors and a tools replay do not turn back into the typed tools they ran.
 - **Consult answers are recorded.**
   A consult change is exercised only through what the first mate does with the recorded answer.
 

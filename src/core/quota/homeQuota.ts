@@ -6,6 +6,7 @@ import { takesBudget } from "@shared/budgetProviders";
 import { CLAUDE_ACCESS_REASON } from "@shared/claudeAccess";
 import { isCustomApiProvider } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
+import type { PanelSignInName } from "@shared/panelSignIns";
 import {
   BEDROCK_PROFILE_UNAVAILABLE,
   BEDROCK_PROVIDER_ID,
@@ -19,11 +20,14 @@ import {
   type QuotaProviderView,
   type QuotaSnapshotView,
 } from "@shared/quota";
+import type { LimitRefusal } from "@shared/signIns";
 import { claudeFolderOf, type OwnAccounts } from "../accounts/ownAccounts";
 import { ANTIGRAVITY_MODELS } from "../antigravity/antigravityModels";
+import { seatWords } from "../axi/appToolWords";
 import type { ClaudeRateLimit } from "../claude/claudeEvents";
 import { CLAUDE_MODELS } from "../claude/claudeModels";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
+import type { Computer } from "../computers/computers";
 import type { StepRunner } from "../freeze/passSteps";
 import type { AccountVault } from "../pi/accountVault";
 import type { PiAuthService } from "../pi/piAuth";
@@ -31,6 +35,7 @@ import { formatServedLocalTime } from "../prompts/timeZone";
 import type { StandIns } from "../standIns";
 import type { AppDatabase } from "../storage/db";
 import { UsageStore } from "../storage/usageStore";
+import { type AllowanceAt, allowanceOfComputers } from "./allowanceAt";
 import { type QuotaCatalogModel, quotaEntryForPiProvider } from "./auth";
 import { type BudgetAccount, type BudgetCopy, budgetRow } from "./budgetRows";
 import {
@@ -38,18 +43,15 @@ import {
   effectiveFromProvider,
   heldReadingNote,
   limitingResetOf,
+  modelGroupRooms,
 } from "./catalog";
-import { stampSnapshot, stampSwitch } from "./creditsSwitch";
+import { stampSnapshot } from "./creditsSwitch";
 import { createFixtureRefresh } from "./fixture";
 import { createQuotaHttp } from "./http";
-import {
-  PushedQuotaStore,
-  pushedCredits,
-  pushedProviderViews,
-  withPushedCredits,
-  withRejectedReadings,
-} from "./pushedQuota";
+import { panelSignInNames, stampPanelAccountLabels } from "./panelAccountLabels";
+import { PushedQuotaStore, pushedProviderViews } from "./pushedQuota";
 import { type QuotaRefresh, QuotaService } from "./quotaService";
+import { type CustomTokenConnection, customTokenConnectionsWithoutReader } from "./readerless";
 
 /**
  * The home's allowance wiring (docs/quota.md): the sensor that reads each
@@ -78,6 +80,8 @@ export type HomeQuota = {
    * (`OwnAllowance.limitRefused`).
    */
   limitRefused: (accountId: string) => void;
+  /** Each account refused for its limit while this run lasts (`OwnAllowance.refusedForLimit`). */
+  refusedForLimit: () => LimitRefusal[];
   /**
    * Settings' Save or Remove of an allowance reader on one of this
    * computer's own accounts (docs/quota.md, "An allowance reader"): saved
@@ -104,8 +108,17 @@ export type HomeQuota = {
    * are forgotten, and the allowance read at once.
    */
   readerChanged: (accountId: string) => void;
-  /** The first mate's one-line allowance digest (`quotaContextLine`). */
+  /**
+   * The first mate's one-line allowance digest (`allowanceLine`): the
+   * home's own accounts, then each computer that runs work's, as the
+   * computer port reads them (`allowanceOfComputers`).
+   */
   contextLine: () => string;
+  /**
+   * The same line's typed state (`allowanceState`), which moves only when an
+   * account's state does, never with a percentage.
+   */
+  contextState: () => unknown;
   /**
    * A changed login (the machine's Claude login switched, say): what the old
    * login was refused or read is not this account's any more, so its saved
@@ -165,15 +178,14 @@ export function startHomeQuota(options: {
    * the home connection's one budget.
    */
   copies?: () => readonly BudgetCopy[];
+  /** Each computer that runs work, through the computer port (`ComputerPort.at`); absent, none. */
+  computers?: () => readonly Pick<Computer, "place" | "signIns">[];
 }): HomeQuota {
   const { db, own, auth } = options;
-  // When each account on Claude Code access or a custom connection was last
-  // refused for its limit here, for the first mate's allowance line: a fact of
-  // this run only.
-  const limitRefusedAt = new Map<string, number>();
   const { vault, served, allowance } = own;
   const pushedQuota = new PushedQuotaStore(db);
   const usage = new UsageStore(db);
+  let signInNames: PanelSignInName[] = [];
   // The row carries the switch only while the provider has not refused the
   // account, so a refusal moves work to another account.
   const keepsGoing = (accountId: string) => vault.servesOnCredits(accountId);
@@ -326,16 +338,10 @@ export function startHomeQuota(options: {
       ...readerCustomModels().filter((model) => !listed.has(`${model.provider}/${model.id}`)),
     ];
   };
-  const endRefusedReadings = (accountId: string) => {
-    for (const window of pushedQuota.windowsFor(accountId)) {
-      if (window.status === "rejected") {
-        // Ending the refusal is not a new word from the session: whether it
-        // was answering on extra usage is not carried to the new time.
-        const { usingOverage: _using, ...rest } = window;
-        pushedQuota.record(accountId, { ...rest, status: "allowed", at: Date.now() });
-      }
-    }
-  };
+  // What sessions here said of each account's windows, laid over its
+  // readings by the rule every computer keeps (`OwnAllowance.pushedWords`).
+  const words = allowance.pushedWords(pushedQuota);
+  const endRefusedReadings = words.refusalEnded;
   // Dev/e2e can point the quota sensor at fixture files instead of live APIs.
   const fixtureDir = options.standIns.quotaFixtureDir;
   const quotaRefresh: QuotaRefresh = fixtureDir
@@ -351,14 +357,7 @@ export function startHomeQuota(options: {
         // A session's refusal is a zero window until its reset, even on a
         // sensed row: the vendor said no, and the sensor lags behind it.
         refusalEnded: endRefusedReadings,
-        overlay: (view, now) => {
-          if (!view.accountId) return view;
-          const readings = pushedQuota.windowsFor(view.accountId);
-          return stampSwitch(
-            withPushedCredits(withRejectedReadings(view, readings, now), readings, now),
-            keepsGoing,
-          );
-        },
+        overlay: words.overlay,
         // Session-pushed readings still merge for any provider the HTTP
         // sensor does not cover.
         pushed: (now) => {
@@ -435,10 +434,28 @@ export function startHomeQuota(options: {
         }),
     // Every turn's usage is booked here, a computer's placed turns included,
     // so each pay-per-use row reads its month from this ledger alone.
-    stamp: (snapshot) => ({
-      ...stampSnapshot(snapshot, keepsGoing),
-      spend: usage.monthlySpend(Date.now()),
-    }),
+    stamp: (snapshot) => {
+      const claude = vault.list(CLAUDE_PROVIDER_ID);
+      // A fresh reading carries no names, so the last stamp's are the earlier ones.
+      signInNames = panelSignInNames(
+        claude.map((account) => ({
+          label: account.label,
+          identity: vault.identitySync(account.id),
+        })),
+        (options.computers?.() ?? [])
+          .flatMap((computer) => computer.signIns.now()?.accounts ?? [])
+          .filter((account) => account.providerId === CLAUDE_PROVIDER_ID),
+        snapshot.panelSignInNames ?? signInNames,
+      );
+      return {
+        ...stampPanelAccountLabels(
+          stampSnapshot(snapshot, keepsGoing),
+          claude.map((account) => account.id),
+        ),
+        spend: usage.monthlySpend(Date.now()),
+        panelSignInNames: signInNames,
+      };
+    },
     broadcast: options.broadcast,
     ...(options.step ? { step: options.step } : {}),
   });
@@ -463,67 +480,34 @@ export function startHomeQuota(options: {
     endRefusedReadings(accountId);
     void quota.refresh("pushed");
   });
+  const allowanceComputers = (): AllowanceAt[] => [
+    {
+      allowance: quota.latest(),
+      limitRefused: allowance.refusedForLimit(),
+      readerless: customTokenConnectionsWithoutReader(vault),
+    },
+    ...allowanceOfComputers(options.computers?.() ?? []),
+  ];
   return {
     quota,
     pushed: pushedQuota,
     catalogModels,
-    recordClaudeRateLimit: (accountId, pushed) => {
-      if (!pushed.windowId) return;
-      // The client reports a model that needs usage credits as `rejected`
-      // against a plan window the API said still allows: the refusal is the
-      // model's (held on it, `noteCutOff`), and the window is not laid at 0%.
-      const reading: ClaudeRateLimit =
-        pushed.errorCode === "credits_required" && pushed.status === "rejected"
-          ? { ...pushed, status: "allowed" }
-          : pushed;
-      const windowId = pushed.windowId;
-      const now = Date.now();
-      const before = pushedQuota.windowsFor(accountId);
-      const refusedBefore = before.some(
-        (window) => window.windowId === windowId && window.status === "rejected",
-      );
-      const creditsBefore = pushedCredits(before, now)?.credits;
-      pushedQuota.record(accountId, {
-        windowId,
-        status: reading.status,
-        ...(reading.utilization !== undefined ? { utilization: reading.utilization } : {}),
-        ...(reading.resetsAt !== undefined ? { resetsAt: reading.resetsAt } : {}),
-        ...(reading.overageStatus !== undefined ? { overageStatus: reading.overageStatus } : {}),
-        ...(reading.overageDisabledReason !== undefined
-          ? { overageReason: reading.overageDisabledReason }
-          : {}),
-        ...(reading.usingOverage !== undefined ? { usingOverage: reading.usingOverage } : {}),
-        at: now,
-      });
-      const creditsAfter = pushedCredits(pushedQuota.windowsFor(accountId), now)?.credits;
-      // A window that just said no, or just stopped saying it, moves the
-      // account's headroom now rather than at the next sensor pass; so does
-      // a change in what extra usage can do.
-      if (
-        (reading.status === "rejected") !== refusedBefore ||
-        creditsBefore?.state !== creditsAfter?.state ||
-        Boolean(creditsBefore?.inUse) !== Boolean(creditsAfter?.inUse)
-      )
-        void quota.refresh("pushed");
-    },
+    recordClaudeRateLimit: (accountId, pushed) =>
+      words.rateLimit(accountId, pushed, () => void quota.refresh("pushed")),
     noteCutOff: (accountId, cutOff) =>
-      allowance.noteCutOff(accountId, cutOff, quota.latest(), {
-        refuse: (id, refused) =>
-          pushedQuota.record(id, {
-            windowId: refused.windowId,
-            status: "rejected",
-            resetsAt: refused.resetsAt,
-            at: refused.at,
-          }),
-        refresh: () => void quota.refresh("pushed"),
-      }),
+      allowance.noteCutOff(
+        accountId,
+        cutOff,
+        quota.latest(),
+        words.refusal(() => void quota.refresh("pushed")),
+      ),
     limitRefused: (accountId) => {
-      limitRefusedAt.set(accountId, Date.now());
       void allowance.limitRefused(accountId, () => quota.latest(), {
         refuse: () => {},
         refresh: () => void quota.refresh("pushed"),
       });
     },
+    refusedForLimit: () => allowance.refusedForLimit(),
     setAllowanceReader: async (accountId, command) => {
       vault.setAllowanceReader(accountId, command ?? undefined);
       allowance.forget(accountId);
@@ -570,12 +554,9 @@ export function startHomeQuota(options: {
       if (ended.length > 0) quota.restamp();
       return lines;
     },
-    contextLine: () =>
-      quotaContextLine(quota.latest(), {
-        offers: options.allowanceReaderOffers?.() ?? {},
-        limitRefusedAt: (accountId) => limitRefusedAt.get(accountId),
-        customTokenConnections: customTokenConnectionsWithoutReader(vault),
-      }),
+    contextLine: () => allowanceLine(allowanceComputers(), options.allowanceReaderOffers?.() ?? {}),
+    contextState: () =>
+      allowanceState(allowanceComputers(), options.allowanceReaderOffers?.() ?? {}),
     forgetLogin: (accountId) => {
       pushedQuota.forget(accountId);
       allowance.forget(accountId);
@@ -594,48 +575,64 @@ export function startHomeQuota(options: {
 export const READER_OFFER_WHEN =
   "offer a reader for it once, on a card, when this line shows it refused for its limit or the captain asks about limits, allowance or routing; once its reader offer is offered, started or declined, offer again only when the captain asks for a reader, with no button or draft inviting the ask; app_state with area intelligence lists the allowance-reader-offer action, whose line says how to offer and keep it";
 
-/** A saved custom connection with a token command and no allowance reader. */
-export type CustomTokenConnection = {
-  accountId: string;
-  providerId: string;
-  label: string;
-};
+export type { AllowanceAt } from "./allowanceAt";
+export { type CustomTokenConnection, customTokenConnectionsWithoutReader } from "./readerless";
 
 /**
- * Enabled custom connections on this computer that connect with a token
- * command and have no allowance reader yet: what `quotaContextLine` lists
- * beside Claude Code access so the first mate can offer a reader
- * (docs/quota.md, "Offering a reader").
+ * The first mate's allowance line over every computer it is given
+ * (docs/quota.md, "Offering a reader"): each computer's accounts by the one
+ * rule `lineParts` words, those of a computer that runs work named
+ * with where they are, and the first mate's reader offers kept by account
+ * id on the home.
  */
-export function customTokenConnectionsWithoutReader(
-  vault: Pick<AccountVault, "list" | "customViews">,
-): CustomTokenConnection[] {
-  const byId = new Map(
-    vault
-      .list()
-      .filter((account) => account.enabled && isCustomApiProvider(account.providerId))
-      .map((account) => [account.id, account]),
+export function allowanceLine(
+  computers: readonly AllowanceAt[],
+  offers: AllowanceReaderOffers,
+  zone?: string,
+): string {
+  const parts = allowanceParts(computers, offers, zone).map((part) => part.text);
+  return parts.length > 0 ? parts.join("; ") : "unknown";
+}
+
+/**
+ * What `allowanceLine` says as typed state, one entry per subject it names:
+ * whether it has run out, is held or keeps going on credits, and an unread
+ * account's limit refusal and reader offer. A percentage or a reading's age
+ * is not state, so the first mate's context sends the line again only when
+ * one of these moves (INF-16819).
+ */
+export function allowanceState(
+  computers: readonly AllowanceAt[],
+  offers: AllowanceReaderOffers,
+): unknown[] {
+  return allowanceParts(computers, offers).map((part) => part.state);
+}
+
+function allowanceParts(
+  computers: readonly AllowanceAt[],
+  offers: AllowanceReaderOffers,
+  zone?: string,
+): LinePart[] {
+  return computers.flatMap((computer) =>
+    lineParts(
+      computer.allowance ?? undefined,
+      {
+        offers,
+        limitRefusedAt: (accountId) =>
+          computer.limitRefused.find((refusal) => refusal.accountId === accountId)?.at,
+        customTokenConnections: computer.readerless,
+      },
+      zone,
+      computer.where,
+    ),
   );
-  if (byId.size === 0) return [];
-  let views: ReturnType<AccountVault["customViews"]>;
-  try {
-    views = vault.customViews();
-  } catch {
-    return [];
-  }
-  return views.flatMap((view) => {
-    if (!view.accountId || !view.enabled || !view.tokenCommand || view.allowanceReader) return [];
-    const account = byId.get(view.accountId);
-    if (!account) return [];
-    return [{ accountId: account.id, providerId: account.providerId, label: account.label }];
-  });
 }
 
 /** What the allowance line adds for an account with no allowance reader. */
 export type ReaderFacts = {
   offers: AllowanceReaderOffers;
   limitRefusedAt: (accountId: string) => number | undefined;
-  /** Enabled custom connections on the home with a token command and no allowance reader. */
+  /** Enabled custom connections on that computer with a token command and no allowance reader. */
   customTokenConnections?: readonly CustomTokenConnection[];
 };
 
@@ -654,16 +651,48 @@ export function quotaContextLine(
   readers?: ReaderFacts,
   zone?: string,
 ): string {
+  const all = lineParts(snapshot, readers, zone).map((part) => part.text);
+  return all.length > 0 ? all.join("; ") : "unknown";
+}
+
+/** One subject of the allowance line: its words, and the typed state they say. */
+type LinePart = { text: string; state: Record<string, unknown> };
+
+/** One computer's part of the allowance line, its subjects followed by `where` when it is given. */
+function lineParts(
+  snapshot: QuotaSnapshotView | undefined,
+  readers?: ReaderFacts,
+  zone?: string,
+  where?: string,
+): LinePart[] {
   const now = Date.now();
+  const on = where ? ` ${where}` : "";
   const providers = snapshot?.providers ?? [];
   const parts = providers
     .filter((provider) => provider.status === "ok")
-    .flatMap((provider) => {
+    .flatMap((provider): LinePart[] => {
       const effective = effectiveFromProvider(provider, now);
-      if (typeof effective.effectivePercentRemaining !== "number") return [];
-      const subject = provider.accountLabel
-        ? `${provider.provider}/${provider.accountLabel}`
-        : provider.provider;
+      const subject = `${
+        provider.accountLabel ? `${provider.provider}/${provider.accountLabel}` : provider.provider
+      }${on}`;
+      if (typeof effective.effectivePercentRemaining !== "number") {
+        // Every limit names its models, so each group's room stands alone.
+        const groups = modelGroupRooms(provider, now).map(({ group, percent, resetsAtMs }) => {
+          const reset =
+            percent <= 0 && resetsAtMs !== undefined
+              ? // i18n-exempt: the first mate's context, read by its model, never shown as is.
+                ` (resets ${formatServedLocalTime(resetsAtMs, zone)})`
+              : "";
+          // i18n-exempt: the first mate's context, read by its model, never shown as is.
+          return `${group} models ${Math.round(percent)}%${reset}`;
+        });
+        const out = modelGroupRooms(provider, now)
+          .filter(({ percent }) => percent <= 0)
+          .map(({ group }) => group);
+        return groups.length > 0
+          ? [{ text: `${subject} ${groups.join(", ")}`, state: { subject, out } }]
+          : [];
+      }
       const priority =
         typeof effective.spendPriority === "number"
           ? ` (spend priority ${effective.spendPriority.toFixed(2)})`
@@ -678,19 +707,37 @@ export function quotaContextLine(
       const reset =
         resetAt === undefined ? "" : ` (resets ${formatServedLocalTime(resetAt, zone)})`;
       return [
-        `${subject} ${Math.round(effective.effectivePercentRemaining)}%${priority}${credits}${held}${reset}`,
+        {
+          text: `${subject} ${Math.round(effective.effectivePercentRemaining)}%${priority}${credits}${held}${reset}`,
+          state: {
+            subject,
+            out: effective.effectivePercentRemaining <= 0,
+            credits: effective.onCredits === true,
+            held: effective.heldReadingAt !== undefined,
+          },
+        },
       ];
     });
-  const formatUnread = (subject: string, id: string, detail: string) => {
+  const formatUnread = (subject: string, id: string, detail: string): LinePart => {
     const refused = readers?.limitRefusedAt(id);
     const offer = readers?.offers[id];
     // i18n-exempt: the first mate's context, read by its model, never shown as is.
-    return [
+    const text = [
       `${subject} not measured (account ${id}: ${detail}`,
       // A time, never an age, so the line changes with the fact and not the clock.
       refused !== undefined ? `, refused for its limit at ${new Date(refused).toISOString()}` : "",
-      `, reader offer ${offer ? offer.state : "none"}; ${READER_OFFER_WHEN})`,
+      `, reader offer ${offer ? offer.state : "none"}; ${seatWords(READER_OFFER_WHEN)})`,
     ].join("");
+    return {
+      text,
+      state: {
+        subject,
+        account: id,
+        detail,
+        refused: refused ?? null,
+        offer: offer?.state ?? null,
+      },
+    };
   };
   const unreadClaude = providers
     .filter(
@@ -701,16 +748,16 @@ export function quotaContextLine(
     )
     .map((provider) => {
       const id = provider.accountId as string;
-      const subject = provider.accountLabel
-        ? `${provider.provider}/${provider.accountLabel}`
-        : provider.provider;
+      const subject = `${
+        provider.accountLabel ? `${provider.provider}/${provider.accountLabel}` : provider.provider
+      }${on}`;
       // i18n-exempt: the first mate's context, read by its model, never shown as is.
       return formatUnread(subject, id, "Claude Code access with no allowance reader");
     });
   const unreadCustom = (readers?.customTokenConnections ?? []).map((connection) => {
-    const subject = connection.label
-      ? `${connection.providerId}/${connection.label}`
-      : connection.providerId;
+    const subject = `${
+      connection.label ? `${connection.providerId}/${connection.label}` : connection.providerId
+    }${on}`;
     return formatUnread(
       subject,
       connection.accountId,
@@ -718,6 +765,5 @@ export function quotaContextLine(
       "custom connection with a token command and no allowance reader",
     );
   });
-  const all = [...parts, ...unreadClaude, ...unreadCustom];
-  return all.length > 0 ? all.join("; ") : "unknown";
+  return [...parts, ...unreadClaude, ...unreadCustom];
 }

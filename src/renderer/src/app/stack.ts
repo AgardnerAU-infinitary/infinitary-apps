@@ -1,4 +1,6 @@
+import { appPanelCardTitleWords } from "@shared/appPanelWords";
 import { type Card, onStage } from "@shared/cards";
+import type { RestartLock } from "@shared/channels/secrets";
 import type { PanelCardHeight, PanelCardWidth, StoreValue } from "@shared/personal/contracts";
 import type { CardView } from "@shared/preferences";
 import { arrivedInBrowser } from "../cards/browserRequest";
@@ -40,6 +42,17 @@ export type PanelCardEntry = {
 };
 
 /**
+ * The title a panel's card shows on the stage and in the card list. A card
+ * one of the app's own panels names reads the app's words of the moment
+ * (`APP_PANEL_CARD_TITLE_WORDS`), whatever language it was put up in, so
+ * an open task board or Knowledge follows a language change; any other card
+ * reads the title it was put up with.
+ */
+export function panelCardTitle(card: Pick<PanelCardEntry, "panel" | "id" | "title">): string {
+  return appPanelCardTitleWords(card.panel, card.id)?.() ?? card.title;
+}
+
+/**
  * The conversation the window holds (docs/composer.md "The conversation"),
  * a view of the stage beside the list and the stack, never an entry of the
  * stack: which round it opens at - the newest, the round the strip was
@@ -77,15 +90,16 @@ export type CenterView = (typeof CENTER_VIEWS)[number];
  * it is a view of its own (`ConversationEntry`).
  */
 /**
- * The views of a task's record entry: Info, Cards, Files and Activity share
+ * The views of a task's record entry: Info, Timeline, Cards, Files and Activity share
  * its one frame (INF-2261; the Files tab, docs/task-card-tabs.md).
  */
-export type RecordView = "info" | "cards" | "files" | "activity";
+export type RecordView = "info" | "timeline" | "cards" | "files" | "activity";
 export type OpenRecord =
   | { taskId: string; from?: EntryFrom; view?: RecordView }
   | { pastCardId: string; from?: EntryFrom }
   | { browserTaskId: string; from?: EntryFrom | BrowserViewFrom; arrived?: string }
   | { crewmateTaskId: string; from?: EntryFrom }
+  | { restartLock: RestartLock }
   | { panelCard: PanelCardEntry };
 /**
  * The card one of a task's tabs was opened from (docs/task-card-tabs.md,
@@ -108,7 +122,7 @@ export type BrowserViewFrom = EntryFrom & { session: string; generation: number 
  */
 export type StackEntry = Card & {
   recordTaskId?: string;
-  /** Which of the record's views it shows: Info, Cards, Files or Activity (INF-2261); absent is Info. */
+  /** Which of the record's views it shows: Info, Timeline, Cards, Files or Activity (INF-2261); absent is Info. */
   recordView?: RecordView;
   pastCardId?: string;
   conversation?: ConversationEntry;
@@ -121,6 +135,7 @@ export type StackEntry = Card & {
   browserArrived?: string;
   crewmateTaskId?: string;
   panelCard?: PanelCardEntry;
+  restartLock?: RestartLock;
 };
 
 export const CONVERSATION_ENTRY_ID = "conversation";
@@ -140,11 +155,14 @@ type HeldEntry = Pick<StackEntry, "id"> &
       | "browserArrived"
       | "crewmateTaskId"
       | "panelCard"
+      | "restartLock"
     >
   >;
 
 /** A shell-held record's stack entry: the one place each kind of record is told apart. */
 function heldEntry(held: OpenRecord): HeldEntry {
+  if ("restartLock" in held)
+    return { id: `restart-lock:${held.restartLock.id}`, restartLock: held.restartLock };
   if ("taskId" in held)
     return {
       id: `record:${held.taskId}`,
@@ -219,13 +237,14 @@ export function conversationShown(
 /**
  * Whether words are found in a stage entry: a card, a past card, or a task's
  * record or Crewmate tab, or the conversation (docs/keyboard.md, "Finding in
- * the shown card"). A panel's card and a task's browser are not.
+ * the shown card"). A panel's card, a task's browser and the restart card are not.
  */
 export function cardFindable(entry: {
   panelCard?: unknown;
+  restartLock?: unknown;
   browserTaskId?: string | undefined;
 }): boolean {
-  return !entry.panelCard && !entry.browserTaskId;
+  return !entry.panelCard && !entry.browserTaskId && !entry.restartLock;
 }
 
 /** Whether a stage entry is a view the shell holds, not a card: the conversation among them. */
@@ -235,7 +254,8 @@ export const isHeldEntry = (entry: StackEntry | undefined): boolean =>
   entry?.conversation !== undefined ||
   entry?.browserTaskId !== undefined ||
   entry?.crewmateTaskId !== undefined ||
-  entry?.panelCard !== undefined;
+  entry?.panelCard !== undefined ||
+  entry?.restartLock !== undefined;
 
 export const isTaskTab = (held: OpenRecord, taskId: string): boolean =>
   ("taskId" in held && held.taskId === taskId) ||

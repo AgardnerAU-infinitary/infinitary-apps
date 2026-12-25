@@ -6,7 +6,7 @@ import { ownChannel } from "@shared/codeNames";
 import { CONNECTION_CLOSE, REMOVAL_NOTICE, REPLACED_PUSH_CHANNEL } from "@shared/connection";
 import { SHARED_CARDS_SINCE } from "@shared/contractFeatures";
 import { parsePairingLink } from "@shared/devices";
-import { ENDED_CLOSE, ENDED_CORNER, endedLineWords } from "@shared/endedCard";
+import { endedCloseOf, endedCornerOf, endedLineOf } from "@shared/endedCard";
 import { type CoreInvokeChannel, isViewInvokeChannel, PROTOCOL_VERSION } from "@shared/ipc";
 import { publishedContract } from "@shared/publishedContract";
 import { describe, expect, it, vi } from "vitest";
@@ -15,8 +15,8 @@ import {
   ANOTHER_USER,
   answersAt,
   changed,
+  closeWhenTestEnds,
   home,
-  open,
   postPair,
 } from "../../../tests/helpers/connectionHome";
 import { pausedDevice } from "../../../tests/helpers/pausedDevice";
@@ -450,7 +450,7 @@ describe("the home's connection", () => {
       devices: seam,
       port: at.port,
     });
-    open.push(connection);
+    closeWhenTestEnds(connection);
     await connection.settled();
     await expect(connectClient(gone)).rejects.toThrow("refused: 401");
     await expect(connectClient(kept)).resolves.toMatchObject({ welcome: { catchUp: "reload" } });
@@ -470,6 +470,30 @@ describe("the home's connection", () => {
     expect(fromA).toEqual(fromB);
     expect(a.pushes.map((push) => push.seq)).toEqual([1, 2]);
     expect(b.pushes).toEqual(a.pushes);
+  });
+
+  // INF-17629, alpha 257's stalls: a card list of 164 cards runs to 2.4 MB, and the home read all of it
+  // again for each window it was sent to and three times more for its length.
+  it("encodes and measures a card list once, however many windows it goes to", async () => {
+    const at = await home();
+    const windows = [
+      await connectClient(await at.join()),
+      await connectClient(await at.join()),
+      await connectClient(await at.join()),
+    ];
+    const encoding = vi.spyOn(Buffer, "from");
+    const measuring = vi.spyOn(Buffer, "byteLength");
+    at.events.emit("inf:cards", []);
+    const reads = (calls: readonly (readonly unknown[])[]) =>
+      calls.filter(([text]) => typeof text === "string" && text.includes('"inf:cards"')).length;
+    const encoded = reads(encoding.mock.calls);
+    const measured = reads(measuring.mock.calls);
+    encoding.mockRestore();
+    measuring.mockRestore();
+
+    const heard = await Promise.all(windows.map((one) => one.push(() => true)));
+    expect(heard).toEqual(Array(3).fill({ seq: 1, channel: "inf:cards", payload: [] }));
+    expect({ encoded, measured }).toEqual({ encoded: 1, measured: 1 });
   });
 
   it("hands a returning device exactly the pushes it missed, then carries on", async () => {
@@ -693,13 +717,13 @@ describe("the home's connection", () => {
         lifecycleId: "plan-life",
         offerId: "plan-offer",
         seen: true,
-        noteDone: ENDED_CLOSE,
-        corner: ENDED_CORNER,
+        noteDone: endedCloseOf(),
+        corner: endedCornerOf(),
         ended: {
           by: "crewmate",
           reason: "Your words went to the first mate, who starts planning crewmates.",
           at: 2000,
-          line: endedLineWords(
+          ...endedLineOf(
             "crewmate",
             "Your words went to the first mate, who starts planning crewmates.",
           ),
@@ -717,7 +741,10 @@ describe("the home's connection", () => {
       const phone = await connectClient(grant, { system: { system: "ios" }, changes: [] });
       const legacyDecoder = cardSchema.omit({ ended: true });
       const listed = await old.invoke("inf:cards:list", []);
-      expect(legacyDecoder.parse(listed[0])).toMatchObject({ id: card.id, noteDone: ENDED_CLOSE });
+      expect(legacyDecoder.parse(listed[0])).toMatchObject({
+        id: card.id,
+        noteDone: endedCloseOf(),
+      });
       expect((await current.invoke("inf:cards:list", []))[0]).toEqual(card);
       expect((await phone.invoke("inf:cards:list", []))[0]).toEqual(card);
       at.events.emit("inf:cards", [card]);
@@ -1055,7 +1082,13 @@ describe("the home's connection", () => {
     await first.close();
     await second.close();
     await expect.poll(() => heard.at(-1)?.contact).toBe("gone");
-    expect(heard.map((contact) => contact.contact)).toEqual(["in-reach", "in-reach", "gone"]);
+    // The first one's going is told as still in reach: its version no longer counts (INF-17219).
+    expect(heard.map((contact) => contact.contact)).toEqual([
+      "in-reach",
+      "in-reach",
+      "in-reach",
+      "gone",
+    ]);
 
     // Removed while connected: cut, and gone.
     const again = await connectClient(air);

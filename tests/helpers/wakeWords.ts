@@ -45,12 +45,14 @@ export type FirstmateWakeKind =
   | "freeze-recorded"
   | "panel-update-asked"
   | "move-space-asked"
+  | "computer-move-unfinished"
   | "panel-reads-failing"
   | "panel-reads-asked"
   | "team-queue-left"
   | "automation-looks-failing"
   | "project-files-faulty"
   | "validation-question-stale"
+  | "validation-gaps-decided"
   | "idle-stall"
   | "backlog-news"
   | "next-move"
@@ -59,8 +61,10 @@ export type FirstmateWakeKind =
   | "outage-failed"
   | "outage-still-down"
   | "outage-recovered"
+  | "connection-back"
   | "provider-stuck"
   | "crash-held"
+  | "claude-disconnected"
   | "provider-cut-off"
   | "provider-back"
   | "job-bound"
@@ -92,8 +96,12 @@ export type FirstmateWakeKind =
   | "ready-start"
   | "firstmate-task-handed"
   | "event-watch-gone"
+  | "steps-moment-unsaid"
+  | "moments-unsaid"
   | "dead-gate"
+  | "captain-hold-ended"
   | "nothing-merged"
+  | "tag-projects"
   | "plan-unfiled"
   | "plan-parts-wait"
   | "reasoning-wait"
@@ -103,6 +111,7 @@ export type FirstmateWakeKind =
   | "project-setup"
   | "forge-sign-in"
   | "device-add"
+  | "terminal-step"
   | "project-change"
   | "scheduled"
   | "welcome"
@@ -111,7 +120,8 @@ export type FirstmateWakeKind =
   | "model-unasked"
   | "seat-moved"
   | "taken-back"
-  | "directions-to-confirm";
+  | "directions-to-confirm"
+  | "direction-until-unmet";
 
 /**
  * The first mate's kinds each wake family words, read from the family's own
@@ -155,8 +165,9 @@ export type CorrectionWakeKind =
   | "kept-project-direction";
 
 /**
- * Batches of your own have their own byte-exact cases: the hold, the stuck batch and the batch
- * no check started on that the first mate hears, a crewmate's send-back, the steer that its
+ * Batches of your own have their own byte-exact cases: the hold, the stuck batch, the batch no
+ * check started on and the batch whose checks passed that has not merged that the first mate
+ * hears, a crewmate's send-back, the steer that its
  * approved change waits in a line (the batch line or the host's merge queue), and the notices
  * that an ended approval took a change out of that line.
  */
@@ -164,6 +175,7 @@ export type OwnBatchWakeKind =
   | "batch-held"
   | "batch-stalled"
   | "batch-no-checks"
+  | "batch-unmerged"
   | "batch-sent-back"
   | "batch-rebuild"
   | "batch-trial-failed"

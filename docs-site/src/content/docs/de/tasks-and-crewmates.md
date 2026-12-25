@@ -1,33 +1,4 @@
 ---
-source:
-  start:
-    "806201a37b5f0720"
-  "#where-a-task-stands":
-    "efaed21c967abc09"
-  "#the-mark-beside-each-task":
-    "b439081ad954bb46"
-  "#the-task-board":
-    "3e251e34b174a872"
-  "#a-tasks-card":
-    "997a51cc0eb237c2"
-  "#a-task-split-into-parts":
-    "426aecd18febc4fa"
-  "#tags":
-    "6bed00f97966b8f6"
-  "#steering-a-crewmate":
-    "1d3f51a22bed8474"
-  "#rigor":
-    "ef3bd6c097ab587b"
-  "#when-a-new-review-runs":
-    "0ad2ae4274e9d1ad"
-  "#which-model-reviews":
-    "aafa49e9940f1417"
-  "#asking-before-merging":
-    "253f96cb080d6559"
-  "#a-step-that-waits-on-work":
-    "0b054ac81962355a"
-  "#closing-a-task":
-    "7c8ffc068dacebfc"
 title: Aufgaben und Crewmitglieder
 description: Was eine Aufgabe ist, wie sie vom Backlog bis zu „Fertig“ wandert, wo du sie verfolgst und wie du das Crewmitglied lenkst, das sie bearbeitet.
 ---
@@ -53,6 +24,9 @@ Aufgaben, rechts im Fenster, listet deine Aufgaben danach auf, wo sie stehen:
 
 Eine Zeile kann nach ihrem Titel ein Wort ergänzen, etwa „blockiert“, „zurückgehalten“, „Überprüfungen“ oder „nicht gestartet“.
 Bei einer Aufgabe, die nicht starten konnte, steht **Erneut versuchen** zur Wahl.
+Ihre Zeile sagt, warum.
+Hatte der Computer, auf dem sie läuft, kein Abo mit Platz, startet sie von selbst neu, sobald eines dort Platz hat.
+Eine Aufgabe, die du hinter einer anderen hast warten lassen, kommt zu deinem ersten Offizier zurück, der dich dazu fragt, sobald die andere geschlossen ist.
 
 Klick auf eine Zeile, um die Aufgabe zu öffnen.
 Wenn eine Karte der Aufgabe auf dich wartet, kommt diese Karte zuerst nach vorn.
@@ -87,6 +61,11 @@ Zum Beispiel zeigt eine Backlog-Aufgabe auf diesem Computer <svg class="task-mar
 Eine in Teile aufgeteilte Aufgabe listet ihre Teile unter sich auf.
 Sobald einer ihrer Teile startet, steht die Aufgabe unter Arbeitet, mit ihren offenen Teilen darunter.
 Eine eingereihte Aufgabe behält dort das Zeichen für Eingereiht, eine Backlog-Aufgabe, deren Teile die Arbeit erledigen, zeigt dagegen das Zeichen ihres dringendsten offenen Teils, etwa Wartet auf dich, während die Karte eines Teils wartet.
+Dazu zählt auch offene Arbeit unter einem fertigen Teil, etwa die Umsetzungen eines Plans, der als beantwortet geschlossen wurde.
+
+Eine Aufgabe mit Teilen zeigt, wie viele Aufgaben unter ihr fertig sind, etwa 4/9, und zwar auf jeder Ebene: ihre Teile, deren Teile und so weiter.
+Drück auf diese Zahl, um die Aufgabe einzuklappen: Unter ihrem Titel steht dann ein Balken mit einem Abschnitt für jede dieser Aufgaben, zuerst die fertigen, dann die arbeitenden in Orange, die auf dich wartenden in Blau und die übrigen als Umriss.
+Lass den Zeiger auf einem Abschnitt ruhen, um die Zusammenfassung dieser Aufgabe zu lesen, und klick darauf, um sie zu öffnen.
 
 Solange eine Aufgabe offen ist oder bearbeitet wird, setzt eine dringende, hohe oder niedrige Priorität ein Zeichen neben ihr Statuszeichen: <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Dringend**, <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Hoch**, <svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Niedrig**.
 Eine Aufgabe mit normaler Priorität zeigt keines.
@@ -130,6 +109,7 @@ Ihre **Aktivität** zeigt, wer sie wieder gestartet hat und worauf hin.
 Unter ihrem Titel steht eine Reihe von Tabs:
 
 - **Info**: worum du gebeten hast, wo sie steht, ihre Tags und wie sie geliefert wird.
+- **Zeitleiste**: wohin die Zeit der Aufgabe ging, von ihrer Erstellung bis zu ihrem Abschluss oder bis jetzt. Jede Spur - Arbeitet, Überprüfungen, Review, Wartet auf dich, Wartet in der Schlange, Zusammenführen und Nichts aufgezeichnet - zeigt ihre Abschnitte auf einer gemeinsamen Uhr und ihre Summe. Spuren können sich überschneiden, daher können ihre Summen mehr ergeben als das Ganze. Mit den Pfeiltasten nach oben und unten wechselst du zwischen den Spuren, hörst die Summe jeder Spur und siehst ihre Abschnitte. Sobald eine Aufgabe abgeschlossen ist, behält die App ihre ganze Zeit und die Summe jeder Spur, sodass du den ersten Offizier fragen kannst, wohin die Zeit der Aufgaben einer Woche ging, oder sie in einem eigenen Panel darstellen kannst.
 - **Karten**: die Karten, die dir die Aufgabe gezeigt hat, mit ihrer Anzahl.
 - **Dateien**: jede Datei, jedes Bild, jede Aufnahme und jeder Soundclip auf den Karten der Aufgabe, jedes einmal, mit ihrer Anzahl. Speichere oder öffne die Dateien, speichere alle auf einmal und öffne Bilder und Aufnahmen im Bildbetrachter. Eine Datei, die ein PDF, eine Aufnahme, ein Bild oder ein Ton ist, hat **Ansehen**, das sie im eigenen Betrachter der App öffnet.
 - **Aktivität**: jede Zeile, die die Aufgabe geschrieben hat, der Reihe nach.
@@ -148,6 +128,10 @@ Um die Karte eines Teils zu öffnen, klicke auf den Teil oder gehe mit der Tasta
 
 Eine Aufgabe in deinem Backlog, deren Teile die Arbeit erledigen, wartet nie auf ihr eigenes **Starten**.
 Oben auf ihrem Tab **Info** steht stattdessen, worauf ihre Teile warten, etwa „Ihr letzter Teil wartet auf dein Starten“, und die Aufgabe schließt sich von selbst, sobald ihre Teile geschlossen sind.
+Dabei zählt sie auch die offene Arbeit unter einem fertigen Teil mit, etwa die Builds eines Plans, der als beantwortet geschlossen wurde.
+
+Wenn du einen Plan mit zwei oder mehr Teilen freigibst, der unter keiner anderen Aufgabe steht, werden seine Teile unter dem Plan selbst abgelegt.
+Der Plan bleibt als beantwortet geschlossen, und wenn du ihn anheftest, bleiben seine offenen Teile unter ihm in **Angeheftet** zusammen.
 
 ## Tags {#tags}
 
@@ -198,17 +182,31 @@ Jedes Projekt hat seine eigene Sorgfalt, in Einstellungen → Projekte.
 Für eine einzelne Aufgabe sag bei deiner Bitte, wie sorgfältig es sein soll, etwa „sei bei dieser besonders sorgfältig“.
 Auf einer Karte zum Zusammenführen hebt **Sorgfältig prüfen** diese Aufgabe auf „Sorgfältig“.
 
+Eine [dauerhafte Vorgabe](/de/knowledge/) kann die Sorgfalt anhand der Risikozeichnung auf einer Karte zum Zusammenführen festlegen, etwa „eine Änderung mit hoher Sensibilität bekommt ein sorgfältiges Review“ oder „eine Änderung, die überall niedrig bewertet ist, kann mit Standard laufen“.
+Das Crewmitglied gleicht seine eigenen Bewertungen vor dem Veröffentlichen mit deinen Vorgaben ab, und dein erster Offizier ändert die Sorgfalt dieser Aufgabe und nennt dabei die Vorgabe.
+Eine Vorgabe, die die Sorgfalt senkt, senkt sie nie bei einer Aufgabe, für die du diese Sorgfalt selbst verlangt hast oder die eine andere Vorgabe festgelegt hat.
+Eine Bewertung, die das Crewmitglied ausgelassen hat, zählt nie als niedrig, und ohne eine solche Vorgabe ändert die Zeichnung nichts.
+
 ### Wann ein neues Review läuft {#when-a-new-review-runs}
 
 Bei „Sorgfältig“ gelten das unabhängige Review und der Nachweis für die Version, die sie gelesen haben.
 Ein späterer Push behält beides, wenn seine Dateien gleich sind, etwa ein Push, der Commits nur umformuliert, umsortiert oder zusammenfasst.
 Die Angabe **Review** der Aufgabe lautet dann „gleiche Dateien wie diese Version“.
+Prüfungen, die dein Projekt vor einem Push verlangt, etwa wiederholte Testläufe, laufen neben dem Review, statt es aufzuhalten: Der Prüfer gibt den Code frei, während sie laufen, und das letzte Review vor dem Push bestätigt, dass sie bei dieser Version bestanden haben.
 Ein Push, der die Aufgabe auf den Stand ihres Hauptzweigs bringt, behält das Code-Review, wenn sich die Änderung selbst gleich liest, und der Prüfer beurteilt, ob der Nachweis noch gilt.
 Ein Push, der die Änderung auf anderen freigegebenen Änderungen neu aufbaut, die mit ihr zusammengeführt werden, behält das Code-Review genauso: Es zählen nur die eigenen Zeilen der Änderung, und Dateien, die das Projekt als generiert markiert, bleiben außen vor.
-Ein Push, der Dateien ändert, bekommt ein Review der Änderung, und das Crewmitglied führt die Prüfungen, die diese Änderung berührt, erneut aus.
+Bevor du den Merge freigibst, kann ein Push, der die Arbeit ändert, ein Review der Änderungen und neue Nachweise für betroffene Szenarien erfordern.
+Nachdem du den Merge dieser Änderung freigegeben hast, prüft das Crewmitglied spätere Rebases und Korrekturen ohne routinemäßiges neues Review.
+Eine Korrektur, die die freigegebene Arbeit ändert, beendet die Merge-Freigabe; erforderliche Prüfungen, angeforderte Reviews und Projektregeln gelten weiter.
 Jeder Schritt zwischen dem Review und dem Crewmitglied steht in der **Aktivität** der Aufgabe als eine Zeile, etwa „Review-Runde 2 bei 7551832 fand 8 Punkte zum Beheben; die App hat sie an das Crewmitglied geschickt.“, und die Worte, die das Crewmitglied bekam, bleiben im Tab **Crewmitglied**.
 Eine Zeile aus einer Review-Runde nennt auch, wie groß die Änderung bei dieser Version war, etwa „Die Änderung bei 7551832 umfasst +4.621 −0 Zeilen.“, wobei Dateien, die das Projekt als generiert markiert, getrennt gezählt werden; so siehst du, wie eine Änderung von Runde zu Runde wächst.
 Wächst eine Änderung über die Review-Runden weit über ihren genehmigten Plan hinaus, baut der Reviewer, oder das Crewmitglied, wenn kein Review offen ist, nicht weiter am selben Entwurf und fragt dich auf einer Karte: ein kleinerer Schritt, der schon funktioniert, ein einfacherer Entwurf, der jede Zusicherung hält, oder weiter wie gebaut. Deine Antwort gilt, bis die Änderung über das hinauswächst, was du angenommen hast.
+
+### Wenn eine Live-Prüfung nicht laufen kann {#when-a-live-check-cannot-run}
+
+Kann eine Prüfung im Nachweis nicht laufen, etwa eine, die einen zweiten Computer braucht, fragt dich das Crewmitglied auf einer Karte, welche Prüfungen ohne Live-Nachweis weitergehen dürfen; der Rest bleibt angehalten.
+Dein erster Offizier kann dieselbe Frage auf seiner eigenen Karte stellen, und deine Antwort dort gilt für diese Aufgabe.
+Das Crewmitglied kann die Arbeit weiter verbessern, während die Karte wartet: Deine Antwort gilt, solange die Prüfungen, die sie nennt, gleich lauten und nichts Neueres sie ausgeführt hat.
 
 ### Welches Modell das Review macht {#which-model-reviews}
 
@@ -225,6 +223,48 @@ Um das Modell selbst zu wählen, sag es deinem ersten Offizier:
 
 - „Mach das Review meiner Änderungen mit“ und den Namen des Modells: Dein erster Offizier behält das als dauerhafte Anweisung für spätere Reviews und nutzt sie, solange das Modell das Review übernehmen kann.
 - „Verschiebe“ den Schlüssel eines Reviews „auf“ ein Modell: Dein erster Offizier verschiebt dieses eine laufende Review.
+
+## Das Modell einer Aufgabe wechseln {#switch-a-tasks-model}
+
+Eine Aufgabe, die gestartet ist, kann zu einem anderen Modell wechseln und dort weitermachen, wo sie steht.
+Sie behält ihren Schlüssel, ihren Branch, ihre Arbeitskopie, ihren Verlauf und ihren Pull Request; nur das Modell, das die Arbeit macht, ändert sich.
+
+Drück auf dem Tab **Info** der Aufgabe auf den Wert bei **Modell**, oder führ **Modell der Aufgabe wechseln** in der Befehlssuche aus.
+Das Menü listet die vier Stufen von **Schwierigkeit** auf, Auf Abruf, Schwer, Normal und Einfach.
+Jede Stufe öffnet daneben eine Liste:
+
+- **Auto** nennt das Modell, das die App jetzt auf dieser Stufe wählen würde; wähl es, damit die App wählt.
+- Danach jedes Modell, das du in Einstellungen → **Intelligenz** auf diese Stufe gesetzt hast. Das, das gerade arbeitet, sagt **Läuft**.
+
+Ein Modell, das die Aufgabe jetzt nicht übernehmen kann, bleibt abgeblendet in der Liste, mit dem Grund: etwa, dass das Kontingent seines Abos aufgebraucht ist oder dass es die Bilder in deiner Anfrage nicht lesen kann.
+Mit den Pfeiltasten bewegst du dich durch das Menü, mit Pfeil nach rechts öffnest du eine Stufe, mit Pfeil nach links gehst du zurück und mit Escape schließt du es.
+
+Du kannst auch deinen ersten Offizier bitten, etwa mit „Wechsle WEB-12 zu“ und dem Namen eines Modells.
+
+Ein Crewmitglied mitten in einem Durchgang beendet ihn zuerst: Der Wechsel wartet, und der Verlauf der Aufgabe sagt „Wechselt zu“ dem neuen Modell, „sobald dieser Durchgang endet“, während bis dahin das aktuelle Modell weiterarbeitet.
+Der Wert bei **Modell** zeigt das aktuelle Modell, einen Pfeil und das neue, und **Schwierigkeit** zeigt die neue Stufe genauso, wenn sie sich ändert.
+Solange er wartet:
+
+- **Jetzt wechseln** hält den Durchgang an und wechselt sofort, und das neue Modell führt die Arbeit weiter.
+- Der Name des aktuellen Modells mit **behalten** dahinter bleibt beim aktuellen Modell.
+
+Jeder Schritt bekommt eine Zeile in der **Aktivität** der Aufgabe.
+
+Wechseln ist nicht dasselbe, wie um ein besseres Ergebnis zu bitten.
+Ein neuer Versuch mit einem stärkeren Modell startet eine neue Aufgabe, die die Arbeit weiterführt, mit eigenem Schlüssel; ein Wechsel behält dieselbe Aufgabe.
+
+## Den Denkaufwand einer Aufgabe ändern {#change-a-tasks-reasoning}
+
+Eine begonnene Aufgabe kann mit einem anderen Denkaufwand arbeiten, etwa **Niedrig** oder **Sehr hoch**, und im selben Gespräch auf demselben Modell weitermachen.
+Sag es deinem ersten Offizier, etwa „Gib WEB-12 hohen Denkaufwand“.
+
+Ein Crewmitglied mitten in einem Durchgang beendet ihn zuerst: Der Eintrag der Aufgabe zeigt „Denkaufwand wechselt zu“ der neuen Stufe, „sobald dieser Durchgang endet“, und bis dahin arbeitet es mit der aktuellen Stufe.
+Solange die Änderung wartet:
+
+- **Jetzt ändern** hält den Durchgang an, und das Crewmitglied führt die Arbeit mit der neuen Stufe weiter.
+- Die aktuelle Stufe mit **behalten** dahinter bleibt bei ihr.
+
+Die Änderung bleibt erhalten, wenn du die App beendest, und jeder Schritt bekommt eine Zeile in der **Aktivität** der Aufgabe.
 
 ## Vor dem Zusammenführen fragen {#asking-before-merging}
 
@@ -251,7 +291,9 @@ Infinitary fügt einer zusammengeführten Änderung keine Worte hinzu, die ein I
 Die meisten Aufgaben schließen sich von selbst:
 
 - Das Zusammenführen ihrer Änderung schließt die Aufgabe.
-- **Verwerfen** auf ihrer Karte zum Zusammenführen gibt die Arbeit auf.
+- **Verwerfen** auf ihrer Karte zum Zusammenführen bittet um Bestätigung, bevor die Aufgabe ohne Zusammenführen endet.
+  Deine Arbeit bleibt gespeichert.
+  Um die gespeicherte Arbeit wiederherzustellen, öffne das Aufgabenprotokoll und wähle **Erneut starten**. Eine neue Aufgabe setzt die Arbeit ab der gespeicherten Version fort.
 - **Fertig** auf einer Notiz, die deine Frage beantwortet, schließt sie als beantwortet.
 
 Du kannst eine auch von ihrer Karte aus schließen:

@@ -1,38 +1,17 @@
 ---
-source:
-  start:
-    "d3d868fc33767f98"
-  "#a-subscription-needs-you-to-sign-in-again":
-    "f42f9260cfecf48f"
-  "#your-plans-allowance-ran-out":
-    "a6055740cf71959b"
-  "#your-first-mate-is-not-answering":
-    "5387c94a2c8542df"
-  "#a-crewmate-is-waiting":
-    "cc82fce1890bbc60"
-  "#the-checks-failed-on-a-pull-request":
-    "d463089ee3437801"
-  "#another-computer-is-out-of-reach":
-    "d9438a4e80f53599"
-  "#a-computer-is-listed-twice":
-    "289823aac24ea8ee"
-  "#the-window-stops-answering":
-    "a961dd55a956a04f"
-  "#infinitary-could-not-start":
-    "4fe5c8eebae5340b"
-  "#reset-from-a-terminal":
-    "86d79a4f756d1371"
-  "#macos-asks-about-other-apps-data":
-    "200e1559573a7d1b"
-  "#claude-code-is-missing":
-    "c6c5482eb9430d5e"
-  "#still-stuck":
-    "0226f3408ff7aff0"
 title: 疑難排解
 description: Infinitary 的常見問題、程式為每個問題顯示的字詞，以及該怎麼做。
 ---
 
 以下每個問題，都從 Infinitary 顯示給你的字詞開始。
+
+## Infinitary 沒有回應 {#infinitary-is-not-answering}
+
+如果步驟仍在變化，請繼續等待。在同一步停留 30 秒或總計達到 3 分鐘後，可以嘗試重新啟動。若仍無效，請嘗試在此視窗中啟動。
+如果視窗顯示啟動完成後本機連線遭拒，請檢查安全軟體是否允許 Infinitary 在這台電腦上進行本機連線。
+
+「複製詳細資料」會複製 run.log 中最多 50 行內容。「回報此問題」會開啟草稿，供你檢查後使用 GitHub 帳號提交。
+分享前請檢查複製的記錄是否有私人資訊。GitHub 公開回報草稿不含記錄。
 
 ## 訂閱方案需要你重新登入 {#a-subscription-needs-you-to-sign-in-again}
 
@@ -50,13 +29,15 @@ description: Infinitary 的常見問題、程式為每個問題顯示的字詞�
 你的大副會顯示一張標題為「你的大副已用完它的額度」的卡片。
 回覆給使用那個訂閱方案的船員時，會顯示「已保存，尚未送出」，並附上額度重設的時間。
 額度重設後，工作會自動繼續。
+如果距離重設還很久，你的大副可以提前讓已開始的工作繼續，改用另一個帳號或同等級的另一個模型。
+如果你比較想等，或希望它先問你，告訴它就好。
 
 想早一點繼續：
 
 - 如果你在供應商那邊改了什麼，按 **重新檢查額度**。
 - 如果重新檢查沒有發現變化，卡片也會提供再試一次供應商的選項，例如 **Try Claude again**：你的話會送出一次，如果額度仍然用完，大副會再次暫停。
 - 卡片提供其他供應商時，按 **移至** 另一個供應商。
-- 請大副把工作移到另一個模型。
+- 請大副把工作移到另一個模型，或自己[切換任務的模型](/zh-hant/tasks-and-crewmates/#switch-a-tasks-model)。
 
 設定 → **智慧等級** 會顯示每個方案還剩多少額度，以及何時重設。
 對於 Claude 和 Codex，**用點數繼續** 可以讓帳號用你在供應商那裡設定好的點數繼續工作。
@@ -89,7 +70,7 @@ description: Infinitary 的常見問題、程式為每個問題顯示的字詞�
 這時合併卡片會提供 **修正錯誤後合併**。
 如果你按下它，你的合併會被保留：「你的合併正在等待修正：檢查未通過。」
 修正的檢查通過後就會合併；如果修正改變了內容，船員會用新卡片再問你一次。
-在自行合併的任務中，改變了內容的修正在檢查通過後就會合併，不會再問你。
+在自行合併的任務中，或你的某條長期指示適用於該修正時，改變了內容的修正在檢查通過後就會合併，不會再問你。
 
 ## 另一台電腦連絡不上 {#another-computer-is-out-of-reach}
 
@@ -134,7 +115,7 @@ description: Infinitary 的常見問題、程式為每個問題顯示的字詞�
 - **再試一次** 會再啟動一次 Infinitary。
 - **重設 Infinitary** 會像剛安裝時一樣重新開始。
   它會先問你，按 **全部保留** 可以返回，接著你的電腦會確認是你本人。
-  它會刪除 Infinitary 在這台電腦上保存的一切，而你自己資料夾中的專案會保留所有檔案和提交。
+  它會刪除 Infinitary 在你正在使用的電腦上保存的一切，而你自己資料夾中的專案會保留所有檔案和提交。
 - **結束** 會關閉這個畫面，下次啟動 Infinitary 時它會再次出現。
 
 Infinitary 在無法開啟你保存的工作時顯示的畫面，也提供 **重設 Infinitary**。
@@ -150,7 +131,7 @@ infinitary reset
 
 在 Mac 上，請輸入 `/Applications/Infinitary.app/Contents/MacOS/Infinitary` 來取代 `infinitary`；如果是 AppImage，請輸入該檔案的路徑。
 你的電腦確認是你本人後，指令會回答：「Infinitary 已重設。下次開啟時會顯示歡迎畫面。」
-如果 Infinitary 正在這台電腦上開著，或你沒有確認，指令會說明沒有重設任何內容。
+如果 Infinitary 正在那台電腦上開著，或你沒有確認，指令會說明沒有重設任何內容。
 
 ## macOS 詢問其他 App 的資料 {#macos-asks-about-other-apps-data}
 

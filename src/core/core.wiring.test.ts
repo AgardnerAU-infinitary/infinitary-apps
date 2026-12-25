@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import { X509Certificate } from "node:crypto";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
@@ -12,18 +13,24 @@ import { mockModelsJson } from "../../tests/e2e/mockModels";
 import { type MockProviderServer, startMockProvider } from "../../tests/e2e/mockProvider";
 import { latestContext } from "../../tests/e2e/providerRequest";
 import { fakeHost, quotaFixture, waitFor } from "../../tests/helpers/bootedCore";
+import { followCrewWatches } from "../../tests/helpers/crewWatches";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { interruptedJobNote } from "./bootRecovery";
 import { createKeyIdentity } from "./devices/identity";
 import { DevicePairing } from "./devices/pairing";
 import { ForgeSignInStore } from "./forge/signIns";
+import { hostEnv } from "./hostEnv";
 import { type Core, startCore } from "./index";
+import { TICK_PERIOD_MS } from "./orchestrator/ticker";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
 import { openDatabase } from "./storage/db";
+import { DecisionStore } from "./storage/decisionStore";
 import { JobStore } from "./storage/jobStore";
 import { FIRSTMATE_USAGE_TASK_ID, UsageStore } from "./storage/usageStore";
 import { seedTask } from "./tasks/seedTask";
+import { BOARD_PUSH_COALESCE_MS } from "./tasks/taskProtocol";
 import { TaskService } from "./tasks/taskService";
+import { PRESENTATION_WAIT_MS } from "./tasks/workPresentation";
 
 // The core boots real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -36,8 +43,10 @@ vi.mock("./utilityQos", async (importOriginal) =>
  * own, held through the whole booted core before the wiring is split into
  * its owners (INF-2625's plan): the boot notes for background jobs the last
  * run left, the open changes and projects read from every signed-in forge,
- * the names Usage gives what it counts, the first mate's quota line, and the
- * core's stop taking the presentation pass with it.
+ * the names Usage gives what it counts, the first mate's quota line, the
+ * board push a minute sweep holds, the ledger its seat's decisions go on, the
+ * heavy run a task's time counts, and the core's stop taking the presentation
+ * pass with it.
  * Each is read the way the window or the first mate reads it, so the same
  * cases hold whichever module the logic moves to.
  */
@@ -327,6 +336,88 @@ describe("the app wiring's own answers, through the booted core", () => {
     }
   }, 15_000);
 
+  // startHomeWorkPresentation's rule: a sweep sends one push, so the board never shows one half done.
+  it("pushes what a minute sweep wrote only once the sweep is over", async () => {
+    const { tasks, ticker } = core.services;
+    seedTask(tasks, {
+      id: "swept-task",
+      title: "Check the tide tables",
+      status: "queued",
+      startPolicy: "on-request",
+    });
+    const pushed: string[] = [];
+    const stop = core.events.subscribe((channel, payload) => {
+      if (channel === "inf:tasks" || channel === "inf:tasks:delta")
+        pushed.push(JSON.stringify(payload));
+    });
+    const titles = ["Read the north tables", "Read the south tables", "Check every tide table"];
+    const shown = () => titles.filter((title) => pushed.some((push) => push.includes(title)));
+    // Each pass outlasts the wait a push coalesces over, so an unheld one goes out between them.
+    const passes = titles.map((title, index) =>
+      ticker.register(`retitle-${index}`, TICK_PERIOD_MS, () => {
+        tasks.updateFields("swept-task", { title }, "host");
+        const until = performance.now() + BOARD_PUSH_COALESCE_MS * 2;
+        while (performance.now() < until) tasks.get("swept-task");
+      }),
+    );
+    try {
+      // Off the interval, whose own sweep would make this one answer at once,
+      // and past the turn in which one it began lets go.
+      ticker.stop();
+      await new Promise((resolve) => setImmediate(resolve));
+      await new Promise((resolve) => setImmediate(resolve));
+      await ticker.tickInTurns();
+      await waitFor(() => shown().includes("Check every tide table"), 10_000);
+      expect(shown()).toEqual(["Check every tide table"]);
+    } finally {
+      for (const drop of passes) drop();
+      stop();
+      ticker.start();
+    }
+  }, 30_000);
+
+  // docs/architecture.md, the one decision ledger: why the first mate runs on an account is a row there.
+  it("keeps the first mate's account decisions on the ledger routing reads", () => {
+    core.services.flagship.record("pinned", "acct_seat", ["the setting names Work"]);
+    const db = openDatabase(userDataDir);
+    try {
+      expect(new DecisionStore(db).lastAccountPick("acct_seat")).toEqual(expect.any(Number));
+    } finally {
+      db.close();
+    }
+  });
+
+  // docs/task-record.md, the lanes' table: a heavy run is read from its computer's line while it runs.
+  it("counts a task's heavy run as checks while it runs", async () => {
+    seedTask(core.services.tasks, {
+      id: "sounding-task",
+      title: "Take the soundings",
+      status: "queued",
+      startPolicy: "on-request",
+    });
+    const checksMs = async () => {
+      const { time } = await core.dispatch("inf:tasks:detail", ["sounding-task"]);
+      return time?.lanes.find((each) => each.lane === "checks")?.totalMs;
+    };
+    expect(await checksMs()).toBe(0);
+    // The line takes a run only from the leader of its own process group.
+    const run = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], {
+      detached: true,
+      stdio: "ignore",
+      env: hostEnv(),
+    });
+    try {
+      const line = core.services.loadLine.forTask("sounding-task");
+      const claim = { pid: run.pid ?? 0, demand: { cpu: 1, memoryBytes: 512 * 1024 ** 2 } };
+      // The line starts nothing while it cannot read the process table, as on a busy computer,
+      // so a run asks until it is told to start.
+      await vi.waitFor(async () => expect((await line.claim(claim)).state).toBe("running"));
+      await vi.waitFor(async () => expect(await checksMs()).toBeGreaterThan(0), 5_000);
+    } finally {
+      run.kill();
+    }
+  }, 15_000);
+
   it("tells the first mate each readable account's quota left in one line", async () => {
     const before = mock.requestBodies().length;
     await core.dispatch("inf:converse", ["hello there, all well?"]);
@@ -398,8 +489,8 @@ describe("the app wiring's own answers, through the booted core", () => {
 describe("the core's stop", () => {
   // The bug this guards: the core's stop left the presentation pass live, so a write landing
   // after a quit - a background job's exit, or a closed task's temporary-folder sweep finishing,
-  // whose note is written below - ran a pass whose timing line reached a test worker that had
-  // already closed, and failed that test file with every test passed.
+  // whose note is written below - ran a timed refresh over the stopped core. The stop also ends
+  // the ticker's interval, so that refresh is the one timed pass a write can still start.
   it("runs no timed pass for a task written after the core stopped", async () => {
     process.env.PI_OFFLINE = "1";
     const userDataDir = scratchDir("infinitary-core-stop-");
@@ -412,28 +503,50 @@ describe("the core's stop", () => {
     });
     db.close();
     const stopped = await startCore(fakeHost(userDataDir).host);
-    const info = vi.spyOn(console, "info");
     try {
       await stopped.dispose();
       await new Promise((resolve) => setImmediate(resolve));
-      info.mockClear();
+      const refreshes = vi
+        .spyOn(stopped.services.taskProtocol, "refreshPresentation")
+        .mockReturnValue(false);
       const reason = "its computer is out of reach";
       stopped.services.tasks.note("closed-task", `temporary files kept: ${reason}`, {
         news: false,
         data: { tempPending: reason },
       });
-      await new Promise((resolve) => setImmediate(resolve));
-      // Every pass the host times prints one `[ticker]` line (tests/e2e/main-thread-freeze.spec.ts reads them).
-      const passes = info.mock.calls
-        .map(([line]) => String(line))
-        .filter((line) => line.startsWith("[ticker] "));
-      expect(passes).toEqual([]);
+      // Node runs timers of one length in the order they were set, so this one, set after the
+      // note, fires after any refresh the note asked for.
+      await new Promise((resolve) => setTimeout(resolve, PRESENTATION_WAIT_MS));
+      expect(refreshes).not.toHaveBeenCalled();
     } finally {
-      info.mockRestore();
       await stopped.services.workspace.poolSettled();
       await stopped.services.workspace.deletionsSettled();
       await catalogRefreshesSettled();
       delete process.env.INFINITARY_QUOTA_FIXTURE_DIR;
+      rmSync(userDataDir, { recursive: true, force: true });
+      rmSync(quotaDir, { recursive: true, force: true });
+    }
+  }, 60_000);
+
+  // INF-15013: the home's crew memory watch looks every five seconds until it
+  // is stopped, so the core's stop ends it with the rest of the home.
+  it("stops the home's crew memory watch", async () => {
+    vi.stubEnv("PI_OFFLINE", "1");
+    const userDataDir = scratchDir("infinitary-core-crew-watch-");
+    const quotaDir = quotaFixture("infinitary-core-crew-watch-quota-");
+    const watches = followCrewWatches();
+    const core = await startCore(fakeHost(userDataDir).host);
+    try {
+      expect(watches.started()).toBe(1);
+      expect(watches.running()).toBe(1);
+      await core.dispose();
+      expect(watches.running()).toBe(0);
+    } finally {
+      await core.services.workspace.poolSettled();
+      await core.services.workspace.deletionsSettled();
+      await catalogRefreshesSettled();
+      delete process.env.INFINITARY_QUOTA_FIXTURE_DIR;
+      vi.unstubAllEnvs();
       rmSync(userDataDir, { recursive: true, force: true });
       rmSync(quotaDir, { recursive: true, force: true });
     }

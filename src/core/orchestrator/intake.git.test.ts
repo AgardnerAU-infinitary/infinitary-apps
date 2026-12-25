@@ -11,7 +11,6 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { SETTLE_FACT_VALUE_CLASS } from "@shared/cards";
-import { RIGOR_REFERENCE_WORD, RIGOR_WORDS } from "@shared/vocabulary";
 import { describe, expect, it, vi } from "vitest";
 import {
   completionBody,
@@ -258,8 +257,10 @@ describe("the task graph (task-system P2)", () => {
       expect(completion).not.toContain("No button on this card");
       await tick();
       const body = cards().find((card) => card.title === "The meter is fixed")?.body ?? "";
-      expect(body).toContain(
-        `<span data-fact="care"><span class="${SETTLE_FACT_VALUE_CLASS}">${RIGOR_WORDS.quick}</span> ${RIGOR_REFERENCE_WORD}</span>`,
+      expect(body).toMatch(
+        new RegExp(
+          `<span data-fact="care"><span class="${SETTLE_FACT_VALUE_CLASS}"><span data-inf-said="[^"]+">Quick rigor</span></span></span>`,
+        ),
       );
       expect(body).toContain(
         `<span data-fact="change"><span class="${SETTLE_FACT_VALUE_CLASS}">fm/task-${taskId}</span></span>`,
@@ -1038,13 +1039,11 @@ describe("typed results and branch_from (INF-799 piece 1)", () => {
   });
 });
 
-// INF-4195's plan, piece 2: the first mate names a task's branch by the naming
-// runbook's words; the app adds the task's code, and names one left unnamed
-// from its title.
+// Issue #755: only an omitted branch gets a generated name; exact project names survive the tool and worktree boundaries.
 describe("a task's branch name", { timeout: 60_000 }, () => {
   const REAL_GIT_WAIT = { timeout: 20_000, interval: 25 };
 
-  it("puts the first mate's name, with the task's code, on the started task's branch, names an unnamed one from its title, and refuses one git would not take", async () => {
+  it("keeps an exact supplied name, generates an omitted name and refuses invalid refs without rewriting them", async () => {
     const crewmate = fakeCrewmate();
     const h = setup(crewmate, { realWorkspace: true });
     const { repo } = await h.repos.setup({ kind: "adopt", path: gitRepo().dir, name: "meterlab" });
@@ -1086,19 +1085,30 @@ describe("a task's branch name", { timeout: 60_000 }, () => {
         repo_id: repo.id,
       });
 
-      const bad = "inf/branch names";
-      const refusal = branchNameRefusal(bad);
-      if (!refusal) throw new Error("git takes a branch name with a space");
-      const filed = await run("create_task", { ...ask("Plan the branch names"), branch: bad });
-      expect(filed.text).toBe(`Nothing was filed. ${refusal}`);
-      expect(h.tasks.list()).toEqual([]);
+      for (const bad of ["inf/branch names", " work/APP-42", "work/APP-42 "]) {
+        const refusal = branchNameRefusal(bad);
+        if (!refusal) throw new Error("git takes a branch name with a space");
+        const filed = await run("create_task", { ...ask("Plan the branch names"), branch: bad });
+        expect(filed.text).toBe(`Nothing was filed. ${refusal}`);
+        expect(h.tasks.list()).toEqual([]);
+      }
+
+      await run("create_task", { ...ask("Review the meter"), branch: "work/APP-42" });
+      const planned = h.tasks.list().find((task) => task.title === "Review the meter");
+      if (!planned) throw new Error("The task was not filed");
+      expect(planned.shape?.branch).toBe("work/APP-42");
+      const badEdit = await run("update_task", { task: planned.id, branch: " work/APP-43" });
+      expect(badEdit.text).toContain("has a space");
+      expect(h.tasks.get(planned.id)?.shape?.branch).toBe("work/APP-42");
+      await run("update_task", { task: planned.id, branch: "" });
+      expect(h.tasks.get(planned.id)?.shape?.branch).toBeUndefined();
 
       await run("spawn_crewmate", {
         ...ask("Name branches from the naming runbook"),
         branch: "inf/branch-names-runbook",
       });
       const named = await started("Name branches from the naming runbook");
-      expect(named.branch).toBe(`inf/branch-names-runbook-${named.id.slice(0, 4)}`);
+      expect(named.branch).toBe("inf/branch-names-runbook");
       expect(gitIn(named.worktreeDir, "symbolic-ref", "--short", "HEAD")).toBe(named.branch);
 
       await run("spawn_crewmate", ask("Count every press of the meter"));

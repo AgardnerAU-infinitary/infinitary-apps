@@ -1,9 +1,12 @@
 import { type AccountView, standingCutOff } from "@shared/accounts";
 import { OPENROUTER_PROVIDER_ID } from "@shared/budgetProviders";
+import { type CrewSpeed, SPEED_FRESH_MS } from "@shared/crewSpeed";
 import { isCustomApiProvider } from "@shared/customApi";
 import type { ReasoningCapabilities } from "@shared/modelSlots";
 import { type QuotaProviderView, type QuotaWindowView, servedModelKey } from "@shared/quota";
 import { type ComputerSignIns, type DeviceSignIns, signInPlace } from "@shared/signIns";
+import { withheldModelsOf } from "../computers/accountChoice";
+import { readingNow } from "../computers/accountFacts";
 import type { QuotaCatalogModel } from "../quota/auth";
 import { allowanceRowProviderOf, buildModelsCatalog } from "../quota/catalog";
 import type { RoutingPool } from "./router";
@@ -90,6 +93,9 @@ export function computerBoardModels(
     id: string;
     name?: string;
     reasoningCapabilities?: ReasoningCapabilities;
+    speeds?: readonly CrewSpeed[];
+    servedSpeed?: { speed: CrewSpeed; at: number };
+    persistent?: true;
   }[];
 }[] {
   const rows: {
@@ -102,6 +108,9 @@ export function computerBoardModels(
       id: string;
       name?: string;
       reasoningCapabilities?: ReasoningCapabilities;
+      speeds?: readonly CrewSpeed[];
+      servedSpeed?: { speed: CrewSpeed; at: number };
+      persistent?: true;
     }[];
   }[] = [];
   const offeredHere = new Set(here.flatMap((row) => row.models.map(servedModelKey)));
@@ -137,10 +146,22 @@ export function computerBoardModels(
       const models = served.models
         .filter((model) => !offeredHere.has(servedModelKey(model)))
         .map((model) => {
-          const { speeds, speedsUntil, ...rest } = model;
+          const {
+            speeds,
+            speedsUntil,
+            servedSpeed: _speed,
+            servedSpeedAt: _at,
+            persistentUntil,
+            ...rest
+          } = model;
+          const servedSpeed = freshServedSpeed(model);
           return {
             ...rest,
             ...(speeds && speedsUntil !== undefined && speedsUntil > Date.now() ? { speeds } : {}),
+            ...(persistentUntil !== undefined && persistentUntil > Date.now()
+              ? { persistent: true as const }
+              : {}),
+            ...(servedSpeed ? { servedSpeed } : {}),
           };
         });
       if (models.length === 0) continue;
@@ -154,6 +175,38 @@ export function computerBoardModels(
     }
   }
   return rows;
+}
+
+// The work computer sends only a fresh one; the home holds it to the same day.
+function freshServedSpeed(model: {
+  servedSpeed?: CrewSpeed;
+  servedSpeedAt?: number;
+}): { speed: CrewSpeed; at: number } | undefined {
+  const { servedSpeed, servedSpeedAt } = model;
+  return servedSpeed && servedSpeedAt !== undefined && Date.now() - servedSpeedAt < SPEED_FRESH_MS
+    ? { speed: servedSpeed, at: servedSpeedAt }
+    : undefined;
+}
+
+/**
+ * The newest fresh speed a reply to a faster crew request served for this
+ * model on any computer that runs work. `computerBoardModels` leaves out a
+ * model this Mac also offers, so the board reads that model's served speed
+ * there through this.
+ */
+export function computerServedSpeed(
+  devices: readonly DeviceSignIns[],
+  ref: { provider: string; id: string },
+): { speed: CrewSpeed; at: number } | undefined {
+  let newest: { speed: CrewSpeed; at: number } | undefined;
+  for (const device of devices)
+    for (const served of device.signIns?.served ?? [])
+      for (const model of served.models) {
+        if (model.provider !== ref.provider || model.id !== ref.id) continue;
+        const fresh = freshServedSpeed(model);
+        if (fresh && fresh.at > (newest?.at ?? -1)) newest = fresh;
+      }
+  return newest;
 }
 
 /**
@@ -222,7 +275,7 @@ export function computerPool(
     }
   }
   const offered = [...listed.filter((model) => accounts.has(model.provider)), ...extra];
-  const quota = signIns?.quota;
+  const quota = readingNow(signIns?.quota, nowMs);
   const readings = heldReadings(
     quota?.providers ?? [],
     serving.filter((account) => !choice.serves(account)),
@@ -244,6 +297,9 @@ export function computerPool(
     accounts,
     place: who,
     note: `${who}'s own sign-ins (${providers.length > 0 ? providers.join(", ") : "none"}): ${count}`,
+    withheld: withheldModelsOf(signIns, nowMs, (account) =>
+      listed.filter((model) => model.provider === account.providerId),
+    ),
     // Only a model the pool's catalog gives no row: Gemini 4 Neon added above
     // is ranked by this computer's Antigravity reading, OpenRouter's is not.
     unowned: extra

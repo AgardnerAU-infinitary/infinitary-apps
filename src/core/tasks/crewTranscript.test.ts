@@ -4,7 +4,7 @@ import type { CrewLine } from "@shared/crewTranscript";
 import type { KnowledgeDirectionRow } from "@shared/knowledge";
 import { fenced } from "@shared/outsideData";
 import { servedTextBlocks } from "@shared/servedFrame";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
@@ -1118,7 +1118,7 @@ describe("the Crewmate tab's transcript", () => {
     db.close();
   });
 
-  it("shows what the session holds as the Claude client's own file and the app's copy of it stand in for each other", () => {
+  it("shows what the session holds as the Claude client's own file and the app's copy of it stand in for each other", async () => {
     // Wired as the app wires it (services.ts): the resolver reads the
     // client's own file while it holds more than the app's copy, else the
     // copy, which the host's clock and each turn's end bring up to it.
@@ -1174,7 +1174,7 @@ describe("the Crewmate tab's transcript", () => {
     );
     expect(kinds(transcripts.of(record, [], false).lines)).toEqual(["brief", "card"]);
     // The host's clock brings the copy up to the client's file.
-    copy.mirror(SESSION, client);
+    await copy.mirror(SESSION, client);
     expect(kinds(transcripts.of(record, [], false).lines)).toEqual(["brief", "card"]);
     // The captain types a line; the client queues it.
     expect(transcripts.of(record, [typed], false).lines.at(-1)).toMatchObject({ queued: true });
@@ -1211,7 +1211,7 @@ describe("the Crewmate tab's transcript", () => {
         claude.block(10, "m4", { type: "text", text: "done" }),
       ]),
     );
-    copy.mirror(SESSION, client);
+    await copy.mirror(SESSION, client);
     const after = transcripts.of(record, [typed], false);
     expect(kinds(after.lines)).toEqual(["brief", "card", "plan", "sent", "report", "said"]);
     expect(ofKind(after.lines, "sent")).toEqual([
@@ -1392,12 +1392,20 @@ describe("the Crewmate tab's transcript", () => {
           name: "Bash",
           input: { command: "ls -la src" },
         }),
+        // INF-15280: under a sandbox policy the same line rides the crewmate's command tool.
+        claude.block(5, "m3", {
+          type: "tool_use",
+          id: "fill2",
+          name: "mcp__infinitary__app_command",
+          input: { command: "infinitary-browser-axi fill @g1:e3 'Sam Lee'" },
+        }),
       ]),
     );
     const calls = ofKind(transcripts.of(task(), [], false).lines, "tool");
     expect(calls.map(({ name, target }) => ({ name, target }))).toEqual([
       { name: "Bash", target: "infinitary-browser-axi fill" },
       { name: "Bash", target: "ls -la src" },
+      { name: "app_command", target: "infinitary-browser-axi fill" },
     ]);
     expect(JSON.stringify(calls)).not.toContain("Sam Lee");
   });
@@ -1437,6 +1445,50 @@ describe("the Crewmate tab's transcript", () => {
     expect("lines" in moved && kinds(moved.lines)).toEqual(["brief", "said"]);
     expect(moved.revision).not.toBe(whole.revision);
     protocol.dispose();
+  });
+
+  // INF-16414: each batch pass read the captain's words for every approved change's merge
+  // question, rebuilding its transcript whenever other crewmates' reads had pushed it out.
+  it("keeps a task's captain's lines while other transcripts push its session out, and reads them again once it moves", () => {
+    const { dir, transcripts } = setup();
+    const root = dirname(dirname(dir));
+    const file = join(dir, `${SESSION}.jsonl`);
+    const typed = steer(1, 20, typedLine(TYPED), "crewmate-tab");
+    writeFileSync(file, jsonl([claude.prompt(1, BRIEF), claude.prompt(21, typed.text)]));
+    expect(transcripts.captainSent(task(), [typed], false)).toEqual([TYPED]);
+
+    // Other crewmates' transcripts, read as the action gate reads each running one's.
+    for (let n = 0; n < 40; n += 1) {
+      const other = join(root, `o${n}`, "sessions", `${SESSION}.jsonl`);
+      mkdirSync(dirname(other), { recursive: true });
+      writeFileSync(other, jsonl([claude.prompt(1, `${BRIEF} (${n})`)]));
+      transcripts.of(task(`o${n}`), [], false);
+    }
+    const read = vi.spyOn(transcripts, "of");
+    expect(transcripts.captainSent(task(), [typed], false)).toEqual([TYPED]);
+    expect(read).not.toHaveBeenCalled();
+
+    // The transcript the one read since the last look built: its captain's lines and whether each is queued.
+    const reread = () => {
+      expect(read).toHaveBeenCalledTimes(1);
+      const built = read.mock.results[0]?.value.lines ?? [];
+      read.mockClear();
+      return ofKind(built, "sent").map(({ text, queued }) => ({ text, queued }));
+    };
+    // A new line the captain sent reads queued from the record alone, then sent once the session holds it.
+    const menu = "Put the toggle in the menu bar as well";
+    const later = steer(2, 30, typedLine(menu), "crewmate-tab");
+    expect(transcripts.captainSent(task(), [typed, later], false)).toEqual([TYPED, menu]);
+    expect(reread()).toEqual([
+      { text: TYPED, queued: false },
+      { text: menu, queued: true },
+    ]);
+    appendFileSync(file, jsonl([claude.prompt(31, later.text)]));
+    expect(transcripts.captainSent(task(), [typed, later], false)).toEqual([TYPED, menu]);
+    expect(reread()).toEqual([
+      { text: TYPED, queued: false },
+      { text: menu, queued: false },
+    ]);
   });
 
   it("names the app's own tools it draws as blocks by the names the tools give themselves", () => {

@@ -8,10 +8,13 @@
  * `inline-end`; a stylesheet places a box with `inset-inline-start` and
  * `inset-inline-end`, never `left` or `right`.
  *
- * Card markup the app's core and shared code build in strings, and the card
- * sections' HTML templates, follow the same rule: in a string's or a
- * template's words, a margin, padding, border or radius names its side
- * logically, and text-align, float and clear take `start`, `end`,
+ * Markup built in strings follows the same rule, and so does a whole HTML
+ * file: the card markup the app's core and shared code build, the card
+ * sections' templates, and under the window, its panels and the runbooks the
+ * strings of their code - a card frame's stylesheet among them - and their
+ * HTML, such as a built-in panel's page or a runbook's card section. In a
+ * string's or a file's words, a margin, padding, border or radius names its
+ * side logically, and text-align, float and clear take `start`, `end`,
  * `inline-start` or `inline-end`.
  *
  * A side that must stay physical says why with `physical: <reason>` in a
@@ -28,10 +31,12 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { languageDebt, type Ledger } from "./languageDebt.ts";
+import { turns, growthProblems } from "./languageSites.ts";
 
 /** Where the check reads: the window, the app's own panels and the built-in runbooks' panels, where stylesheets live. */
 const ROOTS = ["src/renderer/src/", "src/panels/", "resources/runbooks/"];
-/** Where card markup is built in strings and HTML templates: the app's core, its shared code and the card sections. */
+/** Where card markup is built in strings and HTML templates beyond the roots above: the app's core, its shared code and the card sections. */
 const MARKUP_ROOTS = ["src/core/", "src/shared/", "resources/card-sections/"];
 /** The developer-only gallery of the design's parts. */
 const NOT_SHOWN = /^src\/renderer\/src\/design\/fixtures\//;
@@ -138,17 +143,94 @@ export function markupProblems(path: string, text: string): string[] {
   return problems;
 }
 
-export function logicalCssProblems(files: Record<string, string>): string[] {
+/** Inline direction branches are twins only within the very same conditional. */
+function inlineTwins(path: string, text: string) {
+  const paired = new Set<number>();
+  if (!/\.[jt]sx?$/.test(path) || !/rtl/i.test(text)) return paired;
+  const tree = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+  function visit(node: ts.Node) {
+    if (
+      ts.isConditionalExpression(node) &&
+      /\brtl\b/i.test(node.condition.getText(tree)) &&
+      ts.isStringLiteralLike(node.whenTrue) &&
+      ts.isStringLiteralLike(node.whenFalse)
+    ) {
+      const left = node.whenTrue.text;
+      const right = node.whenFalse.text;
+      const angle = /^rotate\((-?)(90|180)deg\)$/i.exec(left);
+      if (angle && right === `rotate(${angle[1] ? "" : "-"}${angle[2]}deg)`) {
+        paired.add(node.whenTrue.getStart(tree) + 1);
+        paired.add(node.whenFalse.getStart(tree) + 1);
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(tree);
+  return paired;
+}
+
+function checkTurns(path: string, text: string, debt: ReturnType<typeof languageDebt>) {
+  const lines = text.split("\n");
+  const code = text.replace(/\/\*[\s\S]*?\*\/|<!--[^]*?-->|^\s*\/\/.*$/gm, (s) =>
+    s.replace(/[^\n]/g, " "),
+  );
+  const twins = inlineTwins(path, text);
+  const rotations = [
+    ...code.matchAll(
+      /\brotate(?:(?:Z)?\(\s*|\s*:\s*["']?)([+-]?(?:90|180)deg|[+-]?0?\.(?:25|5)turn)\b(?:\s*\))?/gi,
+    ),
+  ]
+    .filter((match) => !twins.has(match.index))
+    .map((match) => {
+      const at = match.index;
+      const line = code.slice(0, at).split("\n").length;
+      const open = code.lastIndexOf("{", at);
+      const rule =
+        code
+          .slice(code.lastIndexOf("}", open) + 1, open)
+          .split(/[`;{}]/)
+          .at(-1)
+          ?.trim() ?? "";
+      const inline =
+        /["'`]\s*$/.test(code.slice(0, at)) || !rule || code.lastIndexOf("}", at) > open;
+      const selector = inline ? "" : rule.replace(/:dir\(rtl\)|\[dir=["']?rtl["']?\]/g, "").trim();
+      const angle = match[1] ?? "";
+      const degrees = Number.parseFloat(angle) * (angle.endsWith("turn") ? 360 : 1);
+      return { line, selector, rtl: !inline && selector !== rule, degrees, literal: match[0] };
+    });
+  for (const turn of rotations) {
+    if (WAIVER.test(lines[turn.line - 1] ?? "") || WAIVER.test(lines[turn.line - 2] ?? ""))
+      continue;
+    if (
+      turn.selector &&
+      rotations.some(
+        (other) =>
+          other.selector === turn.selector &&
+          other.rtl !== turn.rtl &&
+          other.degrees === -turn.degrees,
+      )
+    )
+      continue;
+    debt.report(
+      `${path}: ${turn.selector || lines[turn.line - 1]?.trim()} ${turn.literal}`,
+      turn.line,
+      "pair the turn with its opposite under :dir(rtl), or explain physical: <reason>",
+    );
+  }
+}
+
+export function logicalCssProblems(files: Record<string, string>, ledger: Ledger = {}): string[] {
+  const debt = languageDebt(ledger);
   const problems: string[] = [];
   for (const [path, text] of Object.entries(files)) {
-    const markup = MARKUP_ROOTS.some((root) => path.startsWith(root));
-    if (!(markup || ROOTS.some((root) => path.startsWith(root))) || NOT_SHOWN.test(path)) continue;
+    if (![...ROOTS, ...MARKUP_ROOTS].some((root) => path.startsWith(root)) || NOT_SHOWN.test(path)) continue;
     if (/\.(test|spec)\.tsx?$/.test(path)) continue;
+    if (/\.(css|tsx?|m?js|html)$/.test(path) && /rotate/i.test(text)) checkTurns(path, text, debt);
     if (path.endsWith(".css")) problems.push(...cssProblems(path, text));
     else if (/\.tsx?$/.test(path)) problems.push(...styleProblems(path, text));
-    if (markup && /\.(tsx?|m?js|html)$/.test(path)) problems.push(...markupProblems(path, text));
+    if (/\.(tsx?|m?js|html)$/.test(path)) problems.push(...markupProblems(path, text));
   }
-  return problems;
+  return problems.concat(debt.finish());
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -165,7 +247,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       files[path] = readFileSync(path, "utf8");
     } catch {}
   }
-  const problems = logicalCssProblems(files);
+  const problems = logicalCssProblems(files, turns).concat(growthProblems());
   if (problems.length) {
     console.error(problems.join("\n"));
     process.exitCode = 1;

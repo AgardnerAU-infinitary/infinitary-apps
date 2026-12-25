@@ -5,10 +5,12 @@ import type { CheckChangeInput } from "@shared/checkRepair";
 import type { CrewResponse } from "@shared/crewResponses";
 import type { CrewSpeed, SpeedSelection } from "@shared/crewSpeed";
 import type { FmUsage } from "@shared/events";
-import type { SqlViewName } from "@shared/personal/contracts";
+import type { ImageGenerationChoice } from "@shared/imageGeneration";
+import type { SqlAnswer, SqlViewName } from "@shared/personal/contracts";
 import type { PlanPart } from "@shared/planParts";
 import type { PutOffUntil } from "@shared/putOff";
 import type { RequiredAction, RequiredActionRevisionInput } from "@shared/requiredActions";
+import type { ConversationWindowInput, ConversationWindowPage } from "@shared/reviewWindow";
 import type { Rigor } from "@shared/rigor";
 import type { RiskAssessment, RiskDeclaration } from "@shared/risk";
 import type {
@@ -30,6 +32,7 @@ import { parseWithZodRefusal, zodRefusal } from "@shared/zodRefusal";
 import { type Static, type TObject, type TUnsafe, Type } from "typebox";
 import { z } from "zod";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
+import type { ProtectedPlaces } from "../files/fileReach";
 import type { TaskFiles } from "../files/taskFiles";
 import type {
   DownloadArtifactInput,
@@ -37,15 +40,19 @@ import type {
   GithubWriteInput,
   ReadWorkflowInput,
 } from "../forge";
+import type { GenerateImageInput } from "../image/imageService";
 import type { TaskIntegrations } from "../integrations";
 import type { RecordInput } from "../knowledge/writes";
 import type { PanelCaptureResult, PanelPlaceResult } from "../personal/personalExtensions";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import type { SecretsCatalog, UseComputer } from "../secrets/requests";
+import type { AgentSqlInput } from "../sql/agentSql";
 import type { CardRefusal, CardRefusalReason } from "../storage/taskRecords";
 import type { TaskQueryInput, TaskQueryProject, TaskQueryRow } from "../tasks/taskQuery";
 import type { ReportDeclaration } from "../tasks/taskTurns";
+import type { TaskWindowSummary } from "../tasks/taskWindow";
 import type { WebReadInput } from "../web/publicPage";
+import type { PersistentAsk, PersistentSelection } from "./session";
 
 /**
  * One tool spec for every seat and both runtimes (primitives P7). A tool is
@@ -88,6 +95,9 @@ export type EmittedAction = {
   declines?: true;
   /** The care the captain's click sets on the task; the host's own, never declared. */
   care?: Rigor;
+  confirmDiscard?: true;
+  /** Critique on a ready plan card; the host's own, never declared. */
+  critique?: true;
   /** A put-off choice ("Not until…"): the host keeps the card and raises it again then. */
   until?: PutOffUntil;
 };
@@ -108,6 +118,12 @@ export type EmittedCardInput = {
    */
   sinceSeen?: string;
   requiredActions?: RequiredAction[];
+  /**
+   * The ids of a crewmate's steps marked `now` on a card without a merge,
+   * filed at once with cards of their own instead of waiting for an approval
+   * (docs/required-actions.md, "A step the captain needs now").
+   */
+  stepsNow?: string[];
   /** A plan card's parts (docs/task-graph.md, "An approved plan's chain"). */
   planParts?: PlanPart[];
   /** The saved story's after-merge steps (INF-2796); the host's own, never a tool parameter. */
@@ -163,9 +179,11 @@ export type EmittedCardInput = {
   validationDecision?: { request: string; action: string; gaps?: string[] };
   /**
    * The ordinary action whose click the app keeps as the captain's yes, and
-   * what that yes covers (`allows`, INF-3170 piece 2).
+   * what that yes covers (`allows`, INF-3170 piece 2); `gate` names the
+   * action key of a call the action gate stopped, which the yes lets run
+   * once (docs/action-gate.md).
    */
-  allows?: { action: string; covers: string };
+  allows?: { action: string; covers: string; gate?: string };
   /**
    * The standing yes the host offers beside a kept write's send, and the
    * project direction's words it asks the first mate to keep (`standing`,
@@ -226,7 +244,12 @@ export type EmittedCardInput = {
  * is told to declare no labels and its schema asks for none (FI3-249); the
  * host refuses any action it keeps that has no words.
  */
-export type DeclaredAction = Omit<EmittedAction, "label" | "care"> & { label?: string };
+export type DeclaredAction = Omit<
+  EmittedAction,
+  "label" | "care" | "critique" | "confirmDiscard"
+> & {
+  label?: string;
+};
 
 /** A crewmate's card as its tool hands it to the host, before the host words its own buttons. */
 export type DeclaredCardInput = Omit<EmittedCardInput, "actions"> & { actions: DeclaredAction[] };
@@ -288,6 +311,8 @@ export function cardRefusalOf(error: unknown): Pick<CardRefusal, "reason" | "why
  */
 export type FollowupInput = {
   title: string;
+  /** At most three words naming it (docs/task-record.md, "A task's short title"). */
+  shortTitle?: string;
   goal: string;
   why: string;
   /** The crewmate's own task cannot finish until this lands. */
@@ -311,6 +336,8 @@ export type FollowupInput = {
  */
 export type StartProgramInput = {
   title?: string;
+  /** The program task's short title, as a follow-up's. */
+  shortTitle?: string;
   goal?: string;
   script?: string;
   args?: unknown;
@@ -354,12 +381,23 @@ export type KnowledgeBinding = {
  * one; a refusal record is not that request.
  */
 export type CrewmateToolDelegate = {
+  /**
+   * The home's action gate for this crewmate's calls (docs/action-gate.md):
+   * a computer that runs work asks it over `inf:work:action-gate`.
+   */
+  actionGate?: import("../policy/gateCall").ActionGateAsk;
   /** A request policy read from the home, not an agent tool or transported credential. */
   onSpeed?: (
     model: { provider: string; id: string; name?: string },
     selection: SpeedSelection,
   ) => void;
   requestedSpeed?: (model: { provider: string; id: string }) => CrewSpeed | Promise<CrewSpeed>;
+  /** The task's Persistent reasoning, read from the home before each request (`SessionSpec.persistent`). */
+  persistent?: (model: { provider: string; id: string }) => PersistentAsk | Promise<PersistentAsk>;
+  onPersistent?: (
+    model: { provider: string; id: string; name?: string },
+    selection: PersistentSelection,
+  ) => void;
   /**
    * Its provider's own search with the coding set: false takes it away, and
    * a function is asked before each Claude WebSearch here; a computer that
@@ -372,10 +410,10 @@ export type CrewmateToolDelegate = {
    * searches with, which a computer that runs work asks before each search
    * and each row it runs beside the crewmate (`inf:work:web-search-choice`).
    */
-  webSearchChoice?: () => {
+  webSearchChoice?: () => Promise<{
     choice: WebSearchChoice;
     models: Partial<Record<WebSearchPlanRow, { provider: string; id: string }>>;
-  };
+  }>;
   /**
    * A search with a service the person added, which a computer that runs
    * work asks the home to send, since only the home keeps its key
@@ -390,6 +428,8 @@ export type CrewmateToolDelegate = {
   }) => void;
   taskId?: string;
   cwd?: string;
+  /** The task's temporary folder, where a tool may write a file the crewmate asked for (`sql`'s `out`). */
+  tempDir?: string;
   /**
    * Where the host keeps copies of the pictures this crewmate's cards name
    * (`crewmates/<taskId>/cards`, card pictures phase 2). Absent, a card that
@@ -397,10 +437,10 @@ export type CrewmateToolDelegate = {
    */
   picturesDir?: string;
   /**
-   * The app's own sign-ins and keys on the computer this crewmate runs on
+   * Closed places on the computer this crewmate runs on
    * (`protectedPlaces`), which a card's files never copy.
    */
-  protectedPlaces?: readonly string[];
+  protectedPlaces?: ProtectedPlaces;
   /** Author-editable UTF-8 card bodies, outside the working copy. */
   cardBodiesDir?: string;
   /**
@@ -486,6 +526,10 @@ export type CrewmateToolDelegate = {
       answersMessage?: number;
       /** The crewmate judged the captain's message says they are done (INF-2845). */
       signsOff?: boolean;
+      /** What the crewmate judged the captain's message decided, settling the card (#454). */
+      settles?: string;
+      /** When the captain's message asked to see the card again, putting it off until then (INF-13176). */
+      putsOff?: PutOffUntil;
       operationId?: string;
       /** The correlated response this line carries (INF-2222's one writer). */
       response?: CrewResponse;
@@ -519,7 +563,25 @@ export type CrewmateToolDelegate = {
     total: number;
     projects?: TaskQueryProject[];
     order?: string[];
+    /** A review window's first page (`TaskQueryInput.since`). */
+    summary?: TaskWindowSummary;
   }>;
+  /**
+   * The captain's own rounds with the first mate in a review window, from
+   * the home's record (docs/axi-commands.md, "Reading a review window").
+   * Reads only; an unsafe data reader is never given it.
+   */
+  onReadConversation?: (
+    input: ConversationWindowInput,
+    signal?: AbortSignal,
+  ) => Awaitable<ConversationWindowPage>;
+  /**
+   * The read-only query over the record's views (`sql`, docs/ui-plugins.md,
+   * "Agents' queries"): on this Mac the agents' query engine, on a computer
+   * that runs work the home's (`inf:work:sql`). Never an unsafe data
+   * reader's, which reads none of the record. Reads only.
+   */
+  onSql?: (input: AgentSqlInput, signal?: AbortSignal) => Awaitable<SqlAnswer>;
   /**
    * The live-build checks (talk-to-personalize Step 4), handed only to a
    * crewmate on the personal workspace: the adherence lint over the extension's
@@ -563,13 +625,16 @@ export type CrewmateToolDelegate = {
    * which has no shell for `infinitary-integrations-axi`
    * (docs/agents-reach.md, "An unsafe data reader"): list or show, and call.
    */
-  onIntegrations?: (input: { name?: string }) => Promise<string>;
-  onUseIntegration?: (input: {
-    name: string;
-    action: string;
-    input?: Record<string, unknown>;
-    reason?: string;
-  }) => Promise<string>;
+  onIntegrations?: (input: { name?: string }, signal?: AbortSignal) => Promise<string>;
+  onUseIntegration?: (
+    input: {
+      name: string;
+      action: string;
+      input?: Record<string, unknown>;
+      reason?: string;
+    },
+    signal?: AbortSignal,
+  ) => Promise<string>;
 
   /**
    * An unsafe data reader's signed-out read of one public web page, its text
@@ -581,6 +646,30 @@ export type CrewmateToolDelegate = {
    * Web search list as it stands at the call (docs/web-search.md).
    */
   onWebSearch?: (input: { query: string }, signal?: AbortSignal) => Promise<string>;
+  /**
+   * A picture from a Codex plan, run on the crewmate's own computer with the
+   * Image generation switch and the allowance read at the call
+   * (docs/image-generation.md). Bound only where its words name it.
+   */
+  onGenerateImage?: (
+    input: GenerateImageInput,
+    signal?: AbortSignal,
+  ) => Promise<ToolOutput & { isError?: true }>;
+  /**
+   * The home's Image generation switch and the model a picture session
+   * uses, which a computer that runs work asks before each call
+   * (`inf:work:image-choice`).
+   */
+  imageChoice?: () => {
+    choice: ImageGenerationChoice;
+    model?: { provider: string; id: string };
+  };
+  /** A picture a computer that runs work made, booked at the home on the account it ran on there. */
+  onImageUsage?: (input: {
+    accountId: string;
+    model: { provider: string; id: string };
+    usage: FmUsage;
+  }) => void;
   /**
    * This task's own browser (docs/task-browser.md), handed to a crewmate
    * whose task runs on this Mac when the host has one.
@@ -635,9 +724,14 @@ export type SecretUsesElsewhere = {
    * A bring from another tool there, raised on the home's own card, and its
    * press, delivery, status and withdrawal (docs/secrets.md, "Bringing
    * secrets from another tool"); absent where that computer's command
-   * offers no bring.
+   * offers no bring. `call` is the work call's own id: a press's kept keys
+   * go to one `next` call, and again only to that call asked again.
    */
-  bring?(computer: UseComputer, input: PlacedSecretBringInput): Promise<PlacedSecretBringAnswer>;
+  bring?(
+    computer: UseComputer,
+    input: PlacedSecretBringInput,
+    call: string,
+  ): Promise<PlacedSecretBringAnswer>;
 };
 
 export type ToolOutput = {
@@ -664,6 +758,13 @@ export type BoundTool<N extends string = string, T extends TObject = TObject> = 
   description: string;
   parameters: T;
   run: ToolRun;
+  /**
+   * Words a schema refusal adds, by top-level parameter, when the check
+   * refuses that parameter: what its value is for and what to send instead,
+   * which its type alone cannot say. They reach the model only on a refusal,
+   * so the served schema and its fixed context stay as they are.
+   */
+  refusalHints?: Readonly<Record<string, string>>;
 };
 
 export type ToolCallOf<Tool> = Tool extends { name: infer N; parameters: infer T extends TObject }
@@ -680,12 +781,14 @@ export function boundTool<const N extends string, T extends TObject>(spec: {
   description: string;
   parameters: T;
   run: (params: Static<T>, signal?: AbortSignal) => ToolOutput | Promise<ToolOutput>;
+  refusalHints?: Readonly<Record<string, string>>;
 }): BoundTool<N, T> {
   return {
     name: spec.name,
     label: spec.label,
     description: spec.description,
     parameters: spec.parameters,
+    ...(spec.refusalHints ? { refusalHints: spec.refusalHints } : {}),
     run: async (params, signal) => {
       try {
         return await (signal === undefined
@@ -895,6 +998,7 @@ export const FIRSTMATE_TOOLS: readonly { name: string; module: string }[] = [
   { name: "integrations", module: "src/core/pi/integrationTools.ts" },
   { name: "use_integration", module: "src/core/pi/integrationTools.ts" },
   { name: "ask_secret", module: "src/core/pi/secretTools.ts" },
+  { name: "say_on_call", module: "src/core/pi/callTool.ts" },
   { name: "correction_case", module: "src/core/pi/correctionTool.ts" },
   { name: "app_state", module: "src/core/pi/appTools.ts" },
   { name: "app_change", module: "src/core/pi/appTools.ts" },

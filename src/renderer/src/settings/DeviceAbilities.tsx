@@ -6,9 +6,9 @@ import type {
 import {
   approvesSecretUses,
   type DeviceView,
-  deviceLabel,
   namesInWords,
   userDisplayName,
+  wordedDeviceLabel,
 } from "@shared/devices";
 import { type FirstMateRole, lastSwitch, type MoveLeave, switchStep } from "@shared/firstMateRoles";
 import * as m from "@shared/i18n/messages.generated";
@@ -16,7 +16,7 @@ import type { StandbyView } from "@shared/standby";
 import { useEffect, useRef, useState } from "react";
 import { useShellStore } from "../app/store";
 import { Button, Switch } from "../design";
-import { useFirstMateName } from "../devices/useFirstMatePlace";
+import { useFirstMateName, useHereAs } from "../devices/useFirstMatePlace";
 import { leaveLine } from "./HomeMove";
 import { StandbyLine } from "./Standby";
 
@@ -39,9 +39,8 @@ export const HOME_ABILITIES: Abilities = {
 };
 
 /**
- * Can run your first mate and Runs your first mate, which only the first
- * mate's own window shows, since only it moves the first mate or names a
- * copy (docs/devices.md, "What a computer can do").
+ * Can run and Runs your first mate are absent on a pairing without
+ * `move-from-a-view` (docs/devices.md, "What a computer can do").
  */
 export type FirstMateSwitches = {
   /** Can run: a copy kept there, or this computer itself where it runs the first mate. */
@@ -87,6 +86,8 @@ function fixedLine(fixed: Fixed, label: string, user: string | undefined): strin
       return m.settingsDevicesAbilityFixedRemoving();
     case "settling":
       return m.settingsDevicesAbilityFixedSettling();
+    case "policy":
+      return m.settingsDevicesAbilityFixedPolicy();
   }
 }
 
@@ -113,7 +114,7 @@ type Asking =
 /**
  * A device's switches in view on its row, under its facts (docs/devices.md,
  * "What a computer can do"): Can control your first mate and Can take work,
- * then, in the first mate's own window, Can run your first mate and Runs
+ * then, where the pairing supports it, Can run your first mate and Runs
  * your first mate, each with one line. A switch the device lacks the part
  * for is fixed, says why, and stays a Tab stop. Turning one on asks
  * nothing, except Runs, which opens the move's Ready list; turning one off
@@ -149,12 +150,13 @@ export function DeviceAbilities({
   keepsCopy?: boolean;
 }) {
   const firstMateName = useFirstMateName();
+  const here = useHereAs();
   // Only asked in that computer's own window is it the one in use now.
   const ownEntry = useShellStore((s) =>
     s.thisMac?.role === "view" ? s.thisMac.deviceId : undefined,
   );
   const place = firstMateName ?? m.placeThisComputer();
-  const label = device ? deviceLabel(device) : (homeLabel ?? place);
+  const label = device ? wordedDeviceLabel(device) : (homeLabel ?? place);
   const runsHere = !device;
   const candidates = firstMate?.candidates ?? [];
   const [asking, setAsking] = useState<Asking | null>(null);
@@ -167,7 +169,7 @@ export function DeviceAbilities({
   const nowhere: Fixed | undefined =
     runsHere && firstMate && candidates.length === 0 ? "no-other-computer" : undefined;
   const shown: Partial<Record<FirstMateRole, OneSwitch>> = {
-    // Another computer's window moves nothing, so there it always controls.
+    // A window on an older home cannot move it to turn control off.
     control: runsHere
       ? { on: true, fixed: firstMate ? nowhere : "runs-first-mate" }
       : abilities.control,
@@ -270,7 +272,13 @@ export function DeviceAbilities({
 
   const question = (open: Asking): string[] => {
     if (open.kind === "last") return [m.settingsDevicesLastAbilityAsk({ device: label })];
-    if (open.kind === "where") return [m.settingsDevicesMoveWhereAsk(), leaveLine(open.leave)];
+    if (open.kind === "where")
+      return [
+        firstMateName
+          ? m.settingsDevicesMoveFrom({ device: firstMateName })
+          : m.settingsDevicesMoveWhereAsk(),
+        here(leaveLine(open.leave)),
+      ];
     if (open.role === "run") return [m.settingsDevicesRunOffAsk({ device: label, home: place })];
     if (open.role === "work") {
       const runs = device?.runs ?? [];
@@ -314,9 +322,13 @@ export function DeviceAbilities({
         return {
           title: m.settingsDevicesAbilityRuns(),
           named: m.settingsDevicesAbilityRunsNamed({ device: label }),
-          line: one.on
-            ? m.settingsDevicesAbilityRunsHereLine()
-            : m.settingsDevicesAbilityRunsLine(),
+          line: firstMateName
+            ? one.on
+              ? m.settingsDevicesAbilityRunsOn({ device: label })
+              : m.settingsDevicesAbilityMoveTo({ device: label })
+            : one.on
+              ? m.settingsDevicesAbilityRunsHereLine()
+              : m.settingsDevicesAbilityRunsLine(),
         };
     }
   };
@@ -411,14 +423,14 @@ export function DeviceAbilities({
                         size="sm"
                         data-move-to={candidate.id}
                         aria-label={m.settingsDevicesMoveHereNamed({
-                          device: deviceLabel(candidate),
+                          device: wordedDeviceLabel(candidate),
                         })}
                         onClick={() => {
                           setAsking(null);
                           firstMate?.onMove(candidate.id, open.leave);
                         }}
                       >
-                        {m.settingsDevicesMoveTo({ device: deviceLabel(candidate) })}
+                        {m.settingsDevicesMoveTo({ device: wordedDeviceLabel(candidate) })}
                       </Button>
                     ))
                   ) : (

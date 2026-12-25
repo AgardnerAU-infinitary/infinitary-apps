@@ -3,7 +3,13 @@ import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { deviceLabel } from "@shared/devices";
-import { REMOTE_LOGIN_TIME_LIMIT_MS, remoteLoginWords } from "@shared/remoteLogin";
+import {
+  LOCAL_YES_NO_RUN,
+  LOCAL_YES_REFUSED,
+  LOCAL_YES_WAITING,
+  REMOTE_LOGIN_TIME_LIMIT_MS,
+  remoteLoginWords,
+} from "@shared/remoteLogin";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { churnDisk } from "../../../tests/helpers/diskChurn";
 import { reachMark } from "../../../tests/helpers/reachMark";
@@ -110,12 +116,11 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding a Mac by its address over Remote Lo
     );
   });
 
-  // INF-11233: a Mac's tar stops at the archive's end, so it can say it
-  // starts the update before this Mac hears its own packing end. The count
-  // said after that put the row back to "Sending…" for as long as the update
-  // ran there. Here it says so a second before it reads the copy, which is
-  // bigger than SSH holds in flight, so this Mac is still sending when it
-  // hears it. Only a Mac's copy is counted.
+  // INF-11233: a count said after Starting put the row back to "Sending…"
+  // for as long as the update ran there. Here that Mac says it starts a
+  // second before it reads the copy, which is bigger than SSH holds in
+  // flight, so this Mac is still sending when it hears it. Only a Mac's copy
+  // is counted.
   it.runIf(process.platform === "darwin")(
     "says Starting after the copy's last count, even when that Mac starts before this Mac's copy ends",
     async () => {
@@ -124,10 +129,10 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding a Mac by its address over Remote Lo
       const record = join(scratchDir("infinitary-remote-record-"), "started");
       const bundle = standInBundle(record);
       addStandInPayload(bundle, randomBytes(4_000_000));
-      const unpack = 'tar -xzf - -C "$T" || exit 4';
+      const kept = 'F="$T/.firstmate.tgz"';
       const ssh = sshd.ssh({
         remote: them.env,
-        programs: { [unpack]: `printf "${UPDATE_STARTING}\\n"; sleep 1; ${unpack}` },
+        programs: { [kept]: `printf "${UPDATE_STARTING}\\n"; sleep 1; ${kept}` },
       });
       const at = await home({ ssh, bundle });
       const device = await addChecked(at.remote, sshd.address);
@@ -179,9 +184,8 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding a Mac by its address over Remote Lo
     // That computer checks and unpacks the copy it got for longer than the limit.
     // It reads the copy to its end first: this Mac ends the copy only once
     // the copy's two minutes with nothing moving have handed over to the time
-    // limit. Its tar can be done before that end, and a loaded Mac hears its
-    // own packing end a moment later, so a step reached before the end let
-    // the fake clock's jump stop the update for nothing moving instead.
+    // limit, so a step reached before the end would let the fake clock's jump
+    // stop the update for nothing moving instead.
     const marker = `printf "${UPDATE_STARTING}`;
     const ssh = sshd.ssh({
       remote: them.env,
@@ -275,6 +279,73 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding a Mac by its address over Remote Lo
       ["done", "warn"],
     ]);
   });
+
+  // An administrator's lock at Stable there (docs/managed-policy.md, "The
+  // update channel"): the work mode refuses an alpha, and the home says why.
+  it("says the organization keeps that computer on stable releases when it refuses an alpha", async () => {
+    const sshd = await server();
+    const them = otherUser();
+    const record = join(scratchDir("infinitary-remote-record-"), "started");
+    const bundle = standInFirstmate(record, THEIR_UID, {
+      joined: "at-login",
+      updated: "running",
+      updateRefused: { firstmate: "refused", reason: "policy-stable" },
+    });
+    const at = await home({
+      ssh: sshd.ssh({ remote: them.env }),
+      bundle,
+      version: "0.9.1-alpha.3",
+    });
+    const device = await addChecked(at.remote, sshd.address);
+    at.said.splice(0);
+
+    const refused = await at.remote
+      .update(device.id, { pause: async () => {} })
+      .catch((error: unknown) => error);
+    const said = remoteLoginWords.policyStable(deviceLabel(device), "0.9.1-alpha.3");
+    expect(refused).toBeInstanceOf(RemoteLoginRefusedError);
+    expect((refused as Error).message).toBe(said.join("\n"));
+    expect(at.lines().slice(-2)).toEqual(said);
+  });
+
+  // A yes on that computer (docs/managed-policy.md, "A yes on this computer"):
+  // the work mode there refuses an update its person has not allowed, and the
+  // home says it waits for them, or that they said Not now.
+  it.each([
+    [LOCAL_YES_WAITING, "waiting"],
+    [LOCAL_YES_REFUSED, "refused"],
+    [LOCAL_YES_NO_RUN, "no-run"],
+  ] as const)(
+    "says the update waits for the person at that computer (%s)",
+    async (reason, state) => {
+      const sshd = await server();
+      const them = otherUser();
+      const record = join(scratchDir("infinitary-remote-record-"), "started");
+      const bundle = standInFirstmate(record, THEIR_UID, {
+        joined: "at-login",
+        updated: "running",
+        updateRefused: { firstmate: "refused", reason },
+      });
+      const at = await home({ ssh: sshd.ssh({ remote: them.env }), bundle });
+      const device = await addChecked(at.remote, sshd.address);
+      at.said.splice(0);
+
+      const refused = await at.remote
+        .update(device.id, { pause: async () => {} })
+        .catch((error: unknown) => error);
+      const said = remoteLoginWords.localYes(deviceLabel(device), state);
+      expect(said[0]).toBe(
+        {
+          waiting: `Waiting for a yes on ${deviceLabel(device)}.`,
+          refused: `Not now, said the person at ${deviceLabel(device)}.`,
+          "no-run": `Infinitary is not running on ${deviceLabel(device)}, so nothing there can ask its person for a yes. Start Infinitary there, then update again.`,
+        }[state],
+      );
+      expect(refused).toBeInstanceOf(RemoteLoginRefusedError);
+      expect((refused as Error).message).toBe(said.join("\n"));
+      expect(at.lines().slice(-2)).toEqual(said);
+    },
+  );
 
   it("says nothing of this Firstmate's was there to remove when that Mac runs work for another Firstmate now", async () => {
     const sshd = await server();

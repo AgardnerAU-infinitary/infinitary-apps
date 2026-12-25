@@ -21,7 +21,7 @@ Older polls cannot overwrite a save or its recovery; feedback remains until the 
 General switches and the model board are disabled during their writes.
 A refused decision-key save stops the dependent model-selection write, and the write-only key draft still clears at submission.
 
-The look (size, theme, wash, crew model names and the usage unit), Your panels, the first mate model, the sharing switches and the one-time ask, and account edits (prefer, rename, pause or resume, disconnect) use that boundary and a writer of their own too.
+The look (size, theme, wash, crew labels and the usage unit), Your panels, the first mate model, the sharing switches and the one-time ask, and account edits (prefer, rename, pause or resume, disconnect) use that boundary and a writer of their own too.
 A value the core pushes is saved state as well (`SettingSave.apply`), and like a poll it never replaces a save or its recovery.
 The look's writer lives in the shell store, because the usage-unit command writes it from anywhere.
 Its controls show a choice at once, each write sends the whole saved look with only that choice changed, and the window takes the saved look again once every write is answered; a refusal is told beside the control that made it, the usage unit's in Usage.
@@ -39,6 +39,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 - The Subscriptions tab is the Instruments direction (captain's pick from the three-way prototype review, 2026-09-05; spec and evidence in the mini's `fm3000-subscriptions-ux-proto-s1/report.md`, handoff section): ONE flat list of accounts in catalog order then age - status dot, provider, label + plan/identity, every window as a `QuotaMicroMeter` with the row's one verdict, actions behind a `RowMenu` kebab - providers with no account are chips in the "Add account" foot, and Models is a disclosure expanded by default.
   Claude's row follows the current identity from the shared store reader, including when that reading arrives with its allowance, and has no Rename action; other providers retain their account labels and Rename.
+  A row's second line names the identity only when it differs from the row's name (`readRow` in `src/renderer/src/settings/accountRows.ts`), so a Claude row says its email once and stays two lines tall, while a renamed account keeps its email there; the phone's Intelligence page reads the same line.
   On the first mate's computer its second line ends "signed in for Infinitary only" for an account with a Claude Code folder of its own, or "the Claude sign-in your terminal uses" for one from before those folders (`claudeLogin`, `docs/claude-client.md`); a signed-out row names no login, and the foot's Claude chip stays a live way to add another account.
   On a computer that runs work whose Claude rows name their login (`claudeLogin`, sent on every Claude subscription row there, signed in or not), an account in a folder of its own ends "signed in for Infinitary only" as here, and the chip there stays a live way to add another account.
   One still on that computer's terminal login, or any on an older computer, ends "Claude sign-in on" that computer, since its terminal shares that one sign-in and switching it switches the row (`docs/quota.md`, "A changed login"); on an older computer the chip there is off with a mono "one sign-in per computer" note, and its reason on rest names the account and says to sign in to another in a terminal there; neither names the client, which the hide-the-machinery check in `tests/e2e/phase5-quota.spec.ts` holds.
@@ -50,6 +51,20 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   While a panel is open under a row (Use on, Reset model slots, the allowance reader, the spending budget, or a sign-in step or refusal; `.fm-subs-panel`), the row and panel read as one block: a `--bg-2` tint and a 2px accent edge on the leading side, mirrored right to left, run from the row through the panel's buttons, and the panel starts where the row's name does, past a one-at-a-time group's stop, with the group's rail running through it.
   A `RowMenu` swallows its own Escape so the shell's Escape-closes-Settings listener does not fire.
   An account row's menu (`accountMenu`) lists its on/off settings first as switches that keep one name and leave the menu open when picked (Prefer for crew work, Keep going on credits, Use saved resets on their own, Paused; design skill `RowMenu`, "Settings"), then a line and its actions (Use a saved reset, Rename, Check for new models, Model slots, Reset model slots), then a line and Disconnect; a computer that runs work's account keeps the same order without Check for new models (`docs/model-lists.md`, "Checking one account now").
+
+## One computer at a time
+
+With a computer that runs work, AI subscriptions is one list box whose top edge is a tab strip, one tab per computer: the first mate's computer first, then each computer that runs work in Devices order, each named by its place label (`ComputerAccountGroups` in `src/renderer/src/settings/DeviceSignIns.tsx`).
+With none there is no strip, and the first mate's computer's list and its Custom API connections draw as they always did.
+The strip is the shared `TabStrip` (design skill `components/core/TabStrip`); the as-of time and Refresh stay above the box and still read every computer.
+A tab's panel is that computer's `AccountGroup` as it draws alone, inside the box: another computer's opens with "Its own sign-ins.
+A task that runs on … uses only these." and its away or waiting note, then its rows, custom connections and Add account foot; the first mate's computer's own Custom API connections sit under its rows.
+Every panel stays mounted and the others are hidden, so a sign-in step, a rename or a refusal open in one survives a switch.
+A tab carries a `--warn` dot while a row there needs a sign-in, or its computer is out of reach, connecting or updating; its accessible name adds why, in the words the phone's Intelligence row uses ("1 account · 1 needs a sign-in", `accountsSummary`) or the away note (`computerTabWhy`, which reads each row as its group draws it, `groupRowView`).
+Settings opens on the first mate's computer's tab and keeps the pick while it stays open (`subscriptionsComputer` in the shell store).
+A card's landing on a row or Add account foot (`accountArrival`), a saved reset's use, a run-out card's saved resets, an account's allowance reader sheet and a host card naming `computer:<device id>` as its item, as a computer's setup card's Add a subscription does, show that computer's tab first, in the same render, so the group's own landing finds its row drawn.
+The phone's Intelligence page picks one computer at a time the same way, read only, with the same order, mark and words (`docs/ios.md`, "Settings pages in the computer's words").
+`tests/browser/subscriptions-computer-tabs.test.tsx` holds the order, the marks, the hidden panels, the keys and a landing; journeys that reach another computer's group pick its tab first (`showComputerAccounts` in `tests/e2e/deviceFixtures.ts`).
 
 ## Allowance forecasts
 
@@ -82,6 +97,7 @@ Its account in use carries no tag and no ✱: once a computer's group lists two 
 The first row names the provider with "one at a time" under it ("one at a time · none active" while none is), each later row names it in `--fg-3`, and a rail joins one stop per account before its name: lit for the account in use, hollow for the others.
 A row not in use is dimmed and reads "not active" where its verdict goes, unless it is paused or needs a sign-in, whose own line comes first.
 A lone account is drawn like any other provider's row.
+A provider whose view says `oneAccount` (Antigravity on agy's own sign-in, docs/antigravity-client.md, "One account on agy's own sign-in") lists one account per computer, so this group never forms: its row offers no `Make active` and no "Sign in with another Google account", and its chip, once the row is there, is off with words naming the program's sign-in.
 Every row not in use has `Make active` in its menu in place of the "Prefer for crew work" switch, with the detail "Replaces {active} for {provider} work" ("No {provider} account is active" while none is), and the first mate's account picker lists only the active account.
 A press on a hollow stop, or `Make active`, switches nothing yet: it arms one question under the provider's last row, "Make {to} the active {provider} account?" with "Tasks on {from} move to {to} and start a new conversation."
 ("No {provider} account is active." while none is), and only its `Make {to} active` switches; Cancel or Escape leaves everything as it was.
@@ -105,16 +121,19 @@ It covers subscriptions, key sign-ins, Custom API connections, Amazon Bedrock an
 `usedOn` is the one rule every routing path reads: an account serves a task only while it is on All projects or lists the task's project, and work tied to no project uses only an account on All projects.
 An account saved before the setting existed reads All projects.
 
-After a sign-in from Add account, if another account is already connected here or on a computer that runs work, the new row asks once where to use it, in the same checklist the menu opens, under the same "Use {account} on" legend naming the new account.
-All projects is selected; Selected projects opens the project boxes.
+After a sign-in from Add account, if another account is already connected here or on a computer that runs work, the new row asks once where to use it, in the same projects picker the menu opens, under the same "Use {account} on" legend naming the new account.
+All projects is selected; Selected projects opens the picker's search and project boxes.
 In Settings → Projects, Add project lists limited accounts with unchecked boxes before setup, whether the project starts empty, links a folder or comes from a remote repository.
 A checked account adds only the newly created project to its own saved list; adding a repository to an existing project makes no account changes.
 If access cannot be confirmed for a selected account, setup still opens the new project's page and names the affected accounts.
 
-The row menu's Use on item, in its settings group after Prefer for crew work, says what it is set to now and opens a checklist under the row (`accounts/UseOnPanel.tsx`): All projects or Selected projects, and while Selected, one box per project not archived, plus any archived one the account still names.
+The row menu's Use on item, in its settings group after Prefer for crew work, says what it is set to now and opens the shared projects picker under the row (`accounts/UseOnPanel.tsx` around `settings/ProjectsPicker.tsx`, the design skill's `ProjectsPicker`), the same one Settings → Panels uses for a panel's projects.
+It offers All projects or Selected projects; while Selected, it adds a search by name or key, an "N of M selected" count, Select all shown and Clear, and a scrolling list with one box per project not archived, plus any archived one the account still names, so a hundred projects stay workable.
+The projects already saved come first, and a chosen project stays chosen while the search hides it.
+Save sends only listed projects, so a project removed since the account named it drops out.
 Save is off until Selected names a project, and says so; Escape or Cancel closes it unsaved; an error the save met shows beside the buttons.
 A limited row shows a quiet mono tag, such as "2 projects", a Tab stop whose rest label names the projects (`docs/keyboard.md`, "Facts shown on rest").
-A Custom API connection, here or on a computer, has a Use on button beside its actions that opens the same checklist.
+A Custom API connection, here or on a computer, has a Use on button beside its actions that opens the same picker.
 This Mac saves it with `inf:accounts:use-on`; a computer that runs work saves its own with the `inf:sign-ins:use-on` order (`account-use-on`), and a computer whose Infinitary predates it shows the item dimmed with "update Infinitary there first".
 Add project appends the new project on the account’s own computer using `inf:sign-ins:allow-new-project`; without `project-setup-account-choices` on that computer, its box is dimmed with “Update Infinitary there first”.
 
@@ -170,7 +189,15 @@ The key and headers go there once, and this Mac keeps no copy.
 A saved connection shows in the group with each model's status, Edit and Disconnect, and never offers the first mate's own model.
 Its checked models join the one Models board tagged with the computer, start not in use, and only a task on that computer routes to a placed one.
 While that computer runs an older Infinitary, the chip stays and reads "update Infinitary there first".
-Its Claude chip says "install Claude Code there first" when Claude Code is not there.
+In **Add account**, every desktop window offers **Install Claude Code** or **Install Codex CLI** for a missing client on the computer named by that group.
+A click starts a setup task, an operation that needs no model account, and runs the vendor’s own installer as that computer’s user without asking for administrator rights.
+The installer is fixed by the choice of client; the window sends no command, path or URL.
+The installer gets no input, and `CODEX_NON_INTERACTIVE=1` keeps Codex from asking to start on the terminal that launched Infinitary.
+A fresh client check and a new reading of the group follow installation; signing in is a separate choice.
+A first mate that restarts before it hears the result closes the setup task as failed, even for an install on another computer.
+It cannot resume the installer, and a new click checks for the client before running it again.
+Codex subscriptions still work without the CLI, which is needed for saved resets.
+An older work computer keeps the installation note and receives no install order.
 The sign-in runs there and is drawn by the same sign-in step under the row or foot that started it, headed "Sign in to Codex on Mac mini": a code to read with Copy code and Copy code and open, and Get a new code once it runs out, a code to paste back, the address the browser ends on, or a key, with "It goes to Mac mini once.
 This computer keeps no copy." under a box that takes typing.
 Claude signs each account in into a folder of its own there, the first included, and on Sign in again after Anthropic refused it, so the step is a code to paste back: Claude Code's sign-in link opens here, and the code its page shows goes there once.

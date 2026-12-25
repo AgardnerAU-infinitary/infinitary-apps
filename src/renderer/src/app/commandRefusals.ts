@@ -31,7 +31,7 @@ import {
 import { secretsMoveRefusal } from "../settings/secretsMove";
 import { searchableCard } from "./cardSearchRows";
 import { cardStage } from "./cardStage";
-import { mainMessageRefusal } from "./composer";
+import { callRefusal, mainMessageRefusal } from "./composer";
 import {
   cardFindable,
   isHeldEntry,
@@ -40,7 +40,7 @@ import {
   shownEntry,
   stackOf,
 } from "./stack";
-import { cardsPutAside } from "./stackActions";
+import { cardsHeldAside, cardsPutAside } from "./stackActions";
 import type { ShellState } from "./store";
 import { revertible } from "./takeBack";
 
@@ -69,7 +69,9 @@ export type RefusalState = Pick<
   | "thisMac"
   | "devicesShown"
   | "secretsShown"
+  | "secretsSitesOnly"
   | "secretsCrewOff"
+  | "callsShown"
   | "pendingCardActions"
   | "lastTurn"
 > & { browserDisabled?: boolean } & Partial<
@@ -88,6 +90,8 @@ export type RefusalState = Pick<
 export type WindowFacts = {
   /** A modal dialog other than command search holds focus: the picture viewer, the custom API form. */
   dialogOpen: boolean;
+  /** A call with the first mate is on or connecting. */
+  onCall?: boolean;
   /** The open picture viewer offers Point at on its picture: the one command a viewer lets through. */
   viewerPointAt?: boolean;
   /** The picture viewer is open over a card, with its picture or recording to save. */
@@ -115,6 +119,8 @@ export type WindowFacts = {
   soundStrip?: boolean;
   /** The shown task record offers Move to a computer. */
   taskMove?: boolean;
+  /** The shown task record's Model value opens its model menu. */
+  taskSwitchModel?: boolean;
   /** The shown record offers Close as done (INF-3169's plan, piece 3). */
   taskCloseDone?: boolean;
   /**
@@ -123,6 +129,10 @@ export type WindowFacts = {
    */
   taskEditTags?: boolean;
   answerDoneReady?: boolean;
+  /** The shown card offers Share in its menu (docs/card-links.md). */
+  shareReady?: boolean;
+  /** The shown card was shared and counts what came in from its links. */
+  linkInputReady?: boolean;
   /** The shown decision offers a way to say no (INF-3108). */
   declineReady?: boolean;
   /** The crew's pages; byProject while the crew animation is grouped by project. */
@@ -132,10 +142,10 @@ export type WindowFacts = {
   updateAvailable?: boolean;
   /** Check for updates is on the Version row (UpdateCheck.tsx). */
   checksUpdates?: boolean;
+  /** The first mate's computer these commands act on from here, by name, while it is out of reach. */
+  updateAway?: string;
   /** An update is saving the crew's work, so Update later can let it go. */
   savingForUpdate?: boolean;
-  /** An update was let go at its save's limit, so Update now can take it. */
-  letGoUpdate?: boolean;
   /**
    * Why a panel's command cannot run now beyond what holds every key
    * (docs/keyboard.md, "A panel's commands"), from its panel as it stands.
@@ -202,12 +212,6 @@ function tabRefusal(s: RefusalState, command: TabCommand): string | null {
     : m.refuseThisCardHasNoSuchTab();
 }
 
-/** A tab that is the other computer's alone. */
-function refusedOnAView(tab: () => string): (s: RefusalState) => string | null {
-  return (s) =>
-    isView(s.thisMac) ? m.refuseTabIsOnComputer({ tab: tab(), computer: s.thisMac.name }) : null;
-}
-
 /** What a first mate on an older version cannot answer from here. */
 function refusedUntilUpdate(s: RefusalState): string | null {
   return waitsForUpdate(s.thisMac) ? updateThereWords(s.thisMac) : null;
@@ -270,9 +274,12 @@ const WAITS_FOR_CARD = new Set<ShellCommandId>([
   "cards.decline",
   "cards.minimize",
   "cards.maximize",
+  "cards.share",
+  "cards.link-input",
   "cards.thread",
   "cards.thread-new",
   "cards.show-info",
+  "cards.show-timeline",
   "cards.show-cards",
   "cards.show-files",
   "cards.show-activity",
@@ -372,6 +379,7 @@ const REFUSALS: Readonly<
   "project-focus.clear": (_s, facts) =>
     facts.projectFocus?.focus ? null : m.refuseEveryProjectIsShown(),
   "cards.go-to": (s) => (s.cards.some(searchableCard) ? null : m.refuseNoCardsAreOpen()),
+  "settings.find": () => null,
   "cards.previous": pageRefusal,
   "cards.next": pageRefusal,
   "cards.next-new": (s) => {
@@ -400,13 +408,23 @@ const REFUSALS: Readonly<
   "cards.minimize-all": (s) => {
     if (s.view !== "home") return m.refuseSettingsIsOpen();
     if (changesOff(s.thisMac) && isView(s.thisMac)) return changesOffWords(s.thisMac);
-    return shownEntry(s) || cardsPutAside(s).length > 0 ? null : m.refuseNoCardIsShownOrPutAside();
+    if (shownEntry(s) || cardsPutAside(s).length > 0) return null;
+    const held = cardsHeldAside(s).length;
+    return held > 0
+      ? m.refuseNoCardInThisProjectIsPutAside({ count: held })
+      : m.refuseNoCardIsShownOrPutAside();
   },
   "cards.done": (s, facts) =>
     cardRefusal(s) ?? (facts.answerDoneReady ? null : m.refuseThisCardHasNoDoneOrGot()),
   "cards.decline": (s, facts) =>
     cardRefusal(s) ?? (facts.declineReady ? null : m.refuseThisCardHasNoWayToSay()),
   "cards.maximize": cardRefusal,
+  // A card a person could share, while the administrator allows it (docs/card-links.md, "The Share panel").
+  "cards.share": (s, facts) =>
+    cardRefusal(s) ?? (facts.shareReady ? null : m.refuseThisCardCannotBeShared()),
+  // A card shared as a link, whose count sits in its corner (docs/card-links.md, "What came in from the link").
+  "cards.link-input": (s, facts) =>
+    cardRefusal(s) ?? (facts.linkInputReady ? null : m.refuseThisCardWasNeverShared()),
   "cards.find": findRefusal,
   "cards.find-next": (s, facts) => findStepRefusal(s, facts),
   "cards.find-previous": (s, facts) => findStepRefusal(s, facts),
@@ -437,6 +455,7 @@ const REFUSALS: Readonly<
   "cards.previous-question": questionRefusal,
   "cards.unanswered-question": questionRefusal,
   "cards.show-info": (s) => tabRefusal(s, "cards.show-info"),
+  "cards.show-timeline": (s) => tabRefusal(s, "cards.show-timeline"),
   "cards.show-cards": (s) => tabRefusal(s, "cards.show-cards"),
   "cards.show-files": (s) => tabRefusal(s, "cards.show-files"),
   "cards.show-activity": (s) => tabRefusal(s, "cards.show-activity"),
@@ -469,6 +488,8 @@ const REFUSALS: Readonly<
         : m.refuseShowACardBesideABrowserPageFirst(),
   "task.move-computer": (_s, facts) =>
     facts.taskMove ? null : m.refuseShowAStartedTaskThatCanMove(),
+  "task.switch-model": (_s, facts) =>
+    facts.taskSwitchModel ? null : m.refuseShowAStartedTaskThatCanSwitchModel(),
   "task.close-done": (_s, facts) =>
     facts.taskCloseDone ? null : m.refuseShowAStartedTasksRecordFirst(),
   "task.edit-tags": (_s, facts) =>
@@ -515,15 +536,22 @@ const REFUSALS: Readonly<
   // On a Mac that controls another, its own arrangement (docs/view.md).
   "settings.panels": () => null,
   // From anywhere, Settings included: it goes home to the note.
-  "updates.show": (_s, facts) => (facts.updateAvailable ? null : m.refuseNoUpdateIsAvailable()),
+  "updates.show": (_s, facts) =>
+    facts.updateAvailable
+      ? null
+      : facts.updateAway
+        ? m.devicesRemoteOutOfReach({ name: facts.updateAway })
+        : m.refuseNoUpdateIsAvailable(),
   // Only while an update saves work: once the copy is replaced, it cannot wait.
   "updates.later": (_s, facts) =>
     facts.savingForUpdate ? null : m.refuseNoUpdateIsSavingWorkNow(),
-  // Only once an update was let go: otherwise nothing waits to go now.
-  "updates.now": (_s, facts) => (facts.letGoUpdate ? null : m.refuseNoUpdateWasLetGo()),
   // From anywhere, Settings included: it goes to General and checks there.
   "updates.check": (_s, facts) =>
-    facts.checksUpdates ? null : m.refuseInfinitaryCouldNotConfirmHowThisCopy(),
+    facts.checksUpdates
+      ? null
+      : facts.updateAway
+        ? m.devicesRemoteOutOfReach({ name: facts.updateAway })
+        : m.refuseInfinitaryCouldNotConfirmHowThisCopy(),
   // From anywhere, Settings included: only where the first mate's computer answers its update from here.
   "updates.home": (s) =>
     isView(s.thisMac) && s.thisMac.homeUpdates ? null : m.refuseNoUpdateIsAvailable(),
@@ -534,6 +562,11 @@ const REFUSALS: Readonly<
   // From anywhere, Settings included: it goes home to the conversation,
   // which says so while it holds nothing yet.
   "firstmate.reply": () => null,
+  // Whether a live voice model is ready is the core's to say; the call says why it could not start.
+  // A call on may always be ended; a new one waits for what holds the message box, as the Call button does.
+  "call.toggle": (s, facts) => (facts.onCall ? null : callRefusal(s)),
+  "call.mute": (s, facts) =>
+    facts.onCall ? null : s.callsShown ? m.refuseNoCallIsOn() : m.refuseCallsAreNotInThisBuild(),
   // Only the newest message, for a minute after it was sent, from a window that may change things.
   "message.take-back": (s) =>
     changesOff(s.thisMac) && isView(s.thisMac)
@@ -543,22 +576,27 @@ const REFUSALS: Readonly<
         : m.refuseNoMessageToRevert(),
   "settings.runbooks": () => null,
   "runbooks.open-folder": (s) =>
-    isView(s.thisMac) ? m.refuseRunbooksFolderOn({ computer: s.thisMac.name }) : null,
+    isView(s.thisMac) && !s.thisMac.homeSettings
+      ? m.refuseRunbooksFolderOn({ computer: s.thisMac.name })
+      : null,
   // Usage is the record of the Mac Firstmate lives on (docs/usage.md).
   "settings.usage": () => null,
   // Automation is the home's, like Usage, and a view shows it (docs/automation.md).
   "settings.automation": () => null,
   // Integrations sign in as the person on the home, like Projects.
   "settings.integrations": () => null,
-  // Secrets stay the home's own (docs/secrets.md), and a build without
-  // protected storage has no Secrets at all.
+  // Wherever Settings offers Secrets, a window that controls the first mate
+  // included (docs/secrets.md, "From a window on another computer"); without
+  // protected storage the tab is there only for Signed-in sites (`secretsTabOf`).
   "settings.secrets": (s) =>
-    refusedOnAView(m.refuseSecretsTab)(s) ??
-    (s.secretsShown ? null : m.refuseSecretsIsNotInThisBuild()),
-  // Only where Secrets is, and only while the message box takes words.
+    s.secretsShown || s.secretsSitesOnly ? null : m.refuseSecretsIsNotInThisBuild(),
+  // Only where Secrets is and its page offers the button, and only while the
+  // message box takes words.
   "secrets.move": (s) =>
-    refusedOnAView(m.refuseSecretsTab)(s) ??
     (s.secretsShown ? null : m.refuseSecretsIsNotInThisBuild()) ??
+    (isView(s.thisMac) && s.thisMac.secretsNeedUpdateThere
+      ? m.viewSecretsUpdateThere({ mac: s.thisMac.name })
+      : null) ??
     secretsMoveRefusal(s) ??
     mainMessageRefusal(s),
   // Only while the message box takes words.
@@ -566,8 +604,11 @@ const REFUSALS: Readonly<
   "automation.pause-all": () => null,
   // This window's own music, wherever the first mate lives.
   "ambient.toggle": () => null,
+  "private.toggle": () => null,
   "ambient.style": () => null,
-  "crew-grouping.toggle": () => null,
+  "crew-grouping.computer": () => null,
+  "crew-grouping.project": () => null,
+  "crew-grouping.none": () => null,
   "usage.unit": refusedUntilUpdate,
   // Wrapped reads the first mate's record, which an older first mate cannot answer.
   "usage.wrapped": refusedUntilUpdate,
@@ -580,7 +621,6 @@ const REFUSALS: Readonly<
   // Lists are read where the first mate lives, from any Mac.
   "models.check": refusedUntilUpdate,
   // The first mate's devices, from its window or a view of it (docs/devices.md).
-  "devices.update-now": (s) => (s.devicesShown ? null : m.refuseDevicesOn({ home: HOME.the })),
   "devices.try-again": (s) => (s.devicesShown ? null : m.refuseDevicesOn({ home: HOME.the })),
 };
 

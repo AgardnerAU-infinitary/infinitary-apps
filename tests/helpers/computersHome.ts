@@ -1,4 +1,5 @@
 import { X509Certificate } from "node:crypto";
+import { mkdirSync } from "node:fs";
 import type { IncomingMessage } from "node:http";
 import type { NetworkInterfaceInfo } from "node:os";
 import { join } from "node:path";
@@ -26,8 +27,7 @@ import { scratchDir } from "./scratchDirs";
 
 /**
  * A home's list of computers with a stand-in connection and network, which
- * `src/core/devices/computers.test.ts` reads, and a browser test's command
- * builds in its Node process (./letGoCardTrace.ts).
+ * `src/core/devices/computers.test.ts` reads.
  */
 
 export const PORT = 47_623;
@@ -133,8 +133,8 @@ export function connectionAt(first: string[]) {
     },
     live,
     running,
-    /** A computer's work says its version at its welcome. */
-    tellVersion(deviceId: string, version: WorkDeviceVersion) {
+    /** A computer's work says its version at its welcome, and null once its last connection went. */
+    tellVersion(deviceId: string, version: WorkDeviceVersion | null) {
       for (const listener of [...versionListeners]) listener(deviceId, version);
     },
     tellView(contact: ViewDeviceContact) {
@@ -167,6 +167,7 @@ export function homeAt(
   moved: string[];
   db: AppDatabase;
   tasks: TaskService;
+  repos: RepoRegistry;
   key: KeyIdentity;
   deviceId: string;
   moveTo: (next: string) => void;
@@ -192,11 +193,15 @@ export function homeAt(
   const lines: DeviceUpdateEvent[] = [];
   const moved: string[] = [];
   const tasks = new TaskService({ db, now: clock.now });
+  // Every home has this folder, and a rename links the project's folder in it.
+  const fleet = join(userData, "fleet");
+  mkdirSync(fleet);
+  const repos = new RepoRegistry(db, fleet);
   const computers = new Computers({
     pairing,
     work,
     tasks,
-    repos: new RepoRegistry(db, join(userData, "fleet")),
+    repos,
     stopTasks: async () => {},
     runsOnMoved: (taskId) => moved.push(taskId),
     bringHome: async () => {},
@@ -209,6 +214,7 @@ export function homeAt(
     ...(home ? { home } : {}),
     ...more,
   });
+  stops.push(() => computers.dispose());
   const key = createKeyIdentity("Mac mini");
   const { link } = pairing.invite({ kind: "work", command: "another-mac" });
   if (parsePairingLink(link).at !== `${address}:${PORT}`)
@@ -233,6 +239,7 @@ export function homeAt(
     moved,
     db,
     tasks,
+    repos,
     key,
     deviceId: joined.grant.deviceId,
     moveTo: (next: string) => {

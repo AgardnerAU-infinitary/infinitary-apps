@@ -6,8 +6,9 @@ import {
 } from "./authFailure";
 import { CLAUDE_ACCESS_REFUSED_LINE, type ClaudeAccessSource } from "./claudeAccess";
 import { HERE } from "./deviceNames";
+import { type HoldKind, holdNamedIn } from "./holds";
 import { formatTime } from "./i18n/format";
-import { englishOf, type SaidPart, saidPart } from "./i18n/said.ts";
+import { englishOf, type Said, type SaidPart, said, saidPart } from "./i18n/said.ts";
 
 /**
  * What a failure means for the person, in the vocabulary's words (roadmap
@@ -105,8 +106,12 @@ export type TypedFailure = {
   refused?: { category?: string };
   /** A Claude Code policy left the client in neither permission bypass nor auto mode (docs/claude-client.md, "A policy that turns bypass off"). */
   bypassWithheld?: true;
-  /** With `bypassWithheld`: the crew's own Crew actions, Ask first, left the client there (docs/managed-policy.md, "Approval modes"). */
-  askFirst?: true;
+  /**
+   * The turn failed on the model's context limit (`turn_failed`'s
+   * `contextOverflow`): its crewmate goes on in a new conversation, whatever
+   * words the provider used.
+   */
+  contextOverflow?: true;
 };
 
 const PROVIDER_REFUSED_LINE = "the provider refused the crewmate's request";
@@ -189,6 +194,122 @@ const GIT_RULES: readonly Rule[] = [
   },
 ];
 
+/**
+ * The review refresh's own refusals (`WorkspaceService.createTaskWorktree`),
+ * keyed on the sentences it throws. Each ends the review's turn, which closes
+ * the task and tells the first mate (`CrewSessions.finish`), so none asks the
+ * person to try again.
+ */
+const REVIEW_COPY_RULES: readonly Rule[] = [
+  {
+    test: (error) => /The working copy has edits; nothing was replaced\./.test(error),
+    line: saidPart("feedReviewCopyHasEdits"),
+  },
+  {
+    test: (error) => /The working copy has other commits; nothing was replaced\./.test(error),
+    line: saidPart("feedReviewCopyHasCommits"),
+  },
+  {
+    test: (error) => /The task's branch holds another commit; nothing was replaced\./.test(error),
+    line: saidPart("feedReviewBranchHasCommit"),
+  },
+];
+
+/**
+ * The merge boundary's refusals of a merge the captain did not click
+ * (`SettleService`'s last look), in the words each opens with. A local merge
+ * throws the refusal from inside the land (`landTaskWork`), so it reaches the
+ * feed as a problem; a merge where the project lives answers it as its text.
+ * These rules name the hold for both, where the fallback would ask the person
+ * to try a merge that would be held again (#1408). The settle owners build
+ * each refusal from these, so the rule and the refusal cannot drift apart.
+ */
+// i18n-exempt: the refusal is served to the first mate and stays English; Activity reads the rules' catalog lines
+export const MERGE_HOLD_REFUSAL = {
+  captainWait: (reason: string) => `the crewmate is waiting on the captain: ${reason}`,
+  openQuestion: (title: string) => `the open question "${title}" needs an answer`,
+  storyNotReady: "the newest story is not ready at this version.",
+  commitAfterCard: "another commit came after the merge card.",
+  parked: "the task is parked on the captain",
+  allowance: "the task is waiting for your plan's allowance",
+  scheduled: "the task is waiting for its scheduled continuation",
+  reviewQuestions: "the review's open ",
+  closed: "the task closed",
+  settingsChanged: "its policies changed; recheck the current requirements before trying again",
+  destinationChanged: "the requested destination does not match its current delivery policy",
+  crewmateWorking: "its crewmate is still working",
+  crewmateWorkingWait: "the crewmate is still working; wait for its report or interrupt it first.",
+  offerChecking: "The current merge offer is being checked.",
+} as const;
+
+const opensWith =
+  (...openings: readonly string[]) =>
+  (error: string) =>
+    openings.some((opening) => error.startsWith(opening));
+
+const namesHold =
+  (...kinds: readonly HoldKind[]) =>
+  (error: string) => {
+    const kind = holdNamedIn(error);
+    return kind !== undefined && kinds.includes(kind);
+  };
+
+/** A refusal the boundary already words from the catalog, read back as its message. */
+const wordedBy = (line: SaidPart): Rule => ({
+  test: (error) => error.startsWith(englishOf(line)),
+  line,
+});
+
+/** The specific reasons come first; a refusal none of them opens is named by the hold its sentence ends with. */
+const MERGE_HOLD_RULES: readonly Rule[] = [
+  {
+    test: opensWith(MERGE_HOLD_REFUSAL.captainWait("")),
+    line: saidPart("settleHoldCrewmateWaiting"),
+  },
+  {
+    test: (error) => /^the open question "[\s\S]*" needs an answer\./.test(error),
+    line: saidPart("settleHoldOpenQuestion"),
+  },
+  {
+    test: opensWith(MERGE_HOLD_REFUSAL.commitAfterCard),
+    line: saidPart("settleHoldCommitAfterCard"),
+  },
+  { test: opensWith(MERGE_HOLD_REFUSAL.allowance), line: saidPart("settleHoldAllowance") },
+  { test: opensWith(MERGE_HOLD_REFUSAL.scheduled), line: saidPart("settleHoldScheduled") },
+  {
+    test: opensWith(MERGE_HOLD_REFUSAL.reviewQuestions),
+    line: saidPart("settleHoldReviewQuestions"),
+  },
+  {
+    test: (error) => error.replace(/\.$/, "") === MERGE_HOLD_REFUSAL.closed,
+    line: saidPart("settleHoldClosed"),
+  },
+  {
+    test: opensWith(MERGE_HOLD_REFUSAL.settingsChanged, MERGE_HOLD_REFUSAL.destinationChanged),
+    line: saidPart("settleHoldSettingsChanged"),
+  },
+  {
+    test: opensWith(MERGE_HOLD_REFUSAL.crewmateWorking, MERGE_HOLD_REFUSAL.crewmateWorkingWait),
+    line: saidPart("settleHoldCrewmateWorking"),
+  },
+  { test: opensWith(MERGE_HOLD_REFUSAL.offerChecking), line: saidPart("settleHoldOfferChecking") },
+  wordedBy(saidPart("mergeDirectionStale")),
+  wordedBy(saidPart("settleProjectAddressChanged")),
+  { test: namesHold("decisions"), line: saidPart("settleHoldDecision") },
+  { test: namesHold("story"), line: saidPart("settleHoldStoryNotReady") },
+  { test: namesHold("asks-first"), line: saidPart("settleHoldAsksFirst") },
+  { test: namesHold("waits", "parts"), line: saidPart("keptOpenWorkUnnamed") },
+  { test: namesHold("checks"), line: saidPart("settleHoldChecksUnfinished") },
+  { test: namesHold("draft-review-only"), line: saidPart("draftOnlyMergeHold") },
+  { test: namesHold("nothing-to-merge"), line: saidPart("settleHoldNothingToMerge") },
+];
+
+/** The hold a refused merge's own text names (`SettleOutcome.text`), as a catalog line, or undefined when it names none. */
+export function mergeHoldSaid(text: string): string | SaidPart | undefined {
+  const refusal = text.replace(/^Cannot merge(?: yet)?: /, "");
+  return MERGE_HOLD_RULES.find((rule) => rule.test(refusal))?.line;
+}
+
 /** The model's context limit, as the first mate's own failure reads it. */
 const CONVERSATION_FULL_LINE = "the conversation grew too long for the model - try again";
 
@@ -201,7 +322,9 @@ const CREW_CONVERSATION_FULL_LINE =
   "the conversation grew too long for the model - it goes on in a new conversation";
 
 const RULES: readonly Rule[] = [
+  ...MERGE_HOLD_RULES,
   ...GIT_RULES,
+  ...REVIEW_COPY_RULES,
   {
     test: (error) => isAuthFailureMessage(error) || error.includes("No signed-in model"),
     line: SIGN_IN_LINE,
@@ -233,13 +356,7 @@ const RULES: readonly Rule[] = [
       ) || isMessageTooBig(error),
     line: CONVERSATION_FULL_LINE,
   },
-  {
-    test: (error) =>
-      /\b(?:ECONNREFUSED|ECONNRESET|ENOTFOUND|ETIMEDOUT|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH)\b|\bconnection error\b|\bfetch failed\b|\bsocket hang up\b|\bnetwork error\b/i.test(
-        error,
-      ),
-    line: "could not reach the provider - try again",
-  },
+  { test: isConnectionFailure, line: "could not reach the provider - try again" },
   {
     test: (error) =>
       /^\s*5\d\d\b|\(5\d\d\)|\b(?:status(?:\s+code)?|code|upstream)["']?\s*[:=]?\s*["']?5\d\d\b|\boverloaded\b|\binternal server error\b|\bservice unavailable\b|\bbad gateway\b/i.test(
@@ -256,6 +373,20 @@ const RULES: readonly Rule[] = [
     line: "it was stopped before it finished",
   },
 ];
+
+/**
+ * A failure to reach the provider at all - no name lookup, no connection,
+ * a connection dropped - rather than an answer it gave: what a computer
+ * that lost its network meets on every turn (docs/inbox.md, "A computer
+ * that cannot reach the provider"). Read from the words both clients
+ * write, such as "API Error: Can't reach the API server — check your
+ * internet or DNS (ENOTFOUND)" and "fetch failed: Connect Timeout Error".
+ */
+export function isConnectionFailure(error: string): boolean {
+  return /\b(?:ECONNREFUSED|ECONNRESET|ENOTFOUND|ETIMEDOUT|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH)\b|\bconnection error\b|\bfetch failed\b|\bsocket hang up\b|\bnetwork error\b/i.test(
+    error,
+  );
+}
 
 /**
  * The fold a provider outage's feed lines share (`data.feedOnce`): one
@@ -294,9 +425,9 @@ export function retriedProblemLine(
     : `Problem: ${what} - the app tries again on its own (${tries} failed since ${feedClock(retry.since)})`;
 }
 
-/** The feed line when the crewmate answers again after an outage. */
-export function answeringAgainLine(failures: number): string {
-  return `Answering again after ${failures} failed ${failures === 1 ? "try" : "tries"} at its provider`;
+/** The feed line when the crewmate answers again after an outage, as a fact. */
+export function answeringAgainSaid(failures: number): Said {
+  return said("recordNoteCrewAnsweringAgain", { count: failures });
 }
 
 /** The fallback when no known shape matches: plain, and still true. */
@@ -325,8 +456,7 @@ export function plainProblemSaid(
   error: string | undefined,
   typed?: TypedFailure,
 ): string | SaidPart {
-  if (typed?.bypassWithheld)
-    return saidPart(typed.askFirst ? "feedCrewActionsAskFirst" : "feedClaudeBypassWithheld");
+  if (typed?.bypassWithheld) return saidPart("feedClaudeBypassWithheld");
   if (typed?.cutOff?.class === "signed_out" && typed.access)
     return CLAUDE_ACCESS_REFUSED_LINE[typed.access];
   // A model held for usage credits is not the plan running out (docs/quota.md, "A hold on one model").
@@ -382,8 +512,20 @@ const MODEL_REFUSAL =
  * `plainProblem`'s words.
  */
 export function crewProblem(error: string | undefined, typed?: TypedFailure): string {
+  const line = crewProblemSaid(error, typed);
+  return typeof line === "string" ? line : englishOf(line);
+}
+
+/** `crewProblem`'s line, a catalog line still a fact, for a saved fact to fill a blank with. */
+export function crewProblemSaid(
+  error: string | undefined,
+  typed?: TypedFailure,
+): string | SaidPart {
+  // Many providers word the limit in ways no rule below names (Pi's
+  // `isContextOverflow` reads dozens), and a 400 beside them would read as a refusal.
+  if (typed?.contextOverflow) return CREW_CONVERSATION_FULL_LINE;
   if (typed?.refused && !typed.cutOff && !typed.bypassWithheld) return PROVIDER_REFUSED_LINE;
-  const line = plainProblem(error, typed);
+  const line = plainProblemSaid(error, typed);
   if (line === CONVERSATION_FULL_LINE) return CREW_CONVERSATION_FULL_LINE;
   const raw = error ?? "";
   return line === PLAIN_PROBLEM_FALLBACK &&
@@ -391,6 +533,67 @@ export function crewProblem(error: string | undefined, typed?: TypedFailure): st
     (PROVIDER_REFUSAL.test(raw) || MODEL_REFUSAL.test(raw))
     ? PROVIDER_REFUSED_LINE
     : line;
+}
+
+/** A named line's ask to try again, which nobody is left to do once the retry did not take it. */
+const TRY_AGAIN_ENDING = / - try again(?: shortly)?$/;
+
+/**
+ * The line of a failure the app does not try again on its own, which leaves
+ * nobody anything to try again: a shape no rule names says who hears it
+ * instead. A crewmate's task that closed, or that lives on after a turn the
+ * honest retry did not take, tells the first mate (`CrewSessions.finish`,
+ * `CrewTurns.turnComplete`); a program has no crewmate, and its end goes to
+ * the task waiting on it or to the first mate (`ProgramRunner`), so its
+ * line names neither.
+ */
+export function unretriedProblemSaid(
+  error: string | undefined,
+  typed: TypedFailure | undefined,
+  crewmate: boolean,
+): string | SaidPart {
+  const line = crewProblemSaid(error, typed);
+  if (line === PLAIN_PROBLEM_FALLBACK)
+    return saidPart(crewmate ? "feedProblemFirstMateTold" : "feedProblemUnnamed");
+  // A named line keeps what happened and drops its ask in the same way.
+  if (typeof line !== "string" || !TRY_AGAIN_ENDING.test(line)) return line;
+  const what = line.replace(TRY_AGAIN_ENDING, "");
+  return crewmate ? saidPart("feedProblemNamedFirstMateTold", { problem: what }) : what;
+}
+
+/** The honest retry's outage a failed row recorded (`TaskTurns.recordTurnFailure`'s `retry`). */
+export function failureRetryOf(
+  value: unknown,
+): { failures: number; since: number; stuck?: boolean } | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const { failures, since, stuck } = value as Record<string, unknown>;
+  if (typeof failures !== "number" || typeof since !== "number") return undefined;
+  return { failures, since, ...(stuck === true ? { stuck: true } : {}) };
+}
+
+/**
+ * A crewmate's failed row as a sentence that says what happens next, the
+ * same choice its Activity line makes (`taskFeedLine`): the honest retry's
+ * failure says the app tries again, or that it stopped and the first mate
+ * chooses; any other says who hears it (`unretriedProblemSaid`). The task's
+ * detail and its stall card read it, so neither asks anyone to try again.
+ */
+export function failureProblem(
+  data: Record<string, unknown> | null | undefined,
+  text: string,
+  crewmate: boolean,
+): string {
+  const error = typeof data?.error === "string" ? data.error : text;
+  const typed = typedFailureOf(data ?? {});
+  const retry = failureRetryOf(data?.retry);
+  if (retry) {
+    const problem = withoutTryAgain(crewProblem(error, typed));
+    return englishOf(
+      saidPart(retry.stuck ? "feedProblemRetryStopped" : "feedProblemRetriedOnItsOwn", { problem }),
+    );
+  }
+  const line = unretriedProblemSaid(error, typed, crewmate);
+  return typeof line === "string" ? line : englishOf(line);
 }
 
 /**
@@ -404,12 +607,26 @@ export function isProviderRefusal(error: string | undefined): boolean {
 }
 
 /**
+ * Whether a crewmate's provider failure is its plan's allowance running out,
+ * by the feed line's own reading: it waits for the reset, so the honest
+ * retry's still-down wake would tell the first mate nothing its first wake
+ * did not (outside issue #2037).
+ */
+export function isSpentAllowance(error: string | undefined, typed?: TypedFailure): boolean {
+  return crewProblem(error, typed) === ALLOWANCE_LINE;
+}
+
+/**
  * A refusal's words as the stuck count compares them: the provider's
  * per-response request id (Anthropic's `"request_id": "req_..."`) left out,
- * so the same refusal twice reads as the same words.
+ * so the same refusal twice reads as the same words. A server's reason kept
+ * beside the words (`turn_failed`'s `serverReason`) is compared too, so a
+ * custom connection's refusals that share a status but not a cause count
+ * apart.
  */
-export function refusalWords(error: string): string {
-  return error
+export function refusalWords(error: string, serverReason?: string): string {
+  const words = serverReason ? `${error}\n${serverReason}` : error;
+  return words
     .replace(/"request_id"\s*:\s*"[^"]*"/g, '"request_id":""')
     .replace(/\breq_[A-Za-z0-9]+/g, "req_");
 }
@@ -438,13 +655,12 @@ export function turnRefusalWords(
   typed: {
     refused?: { category?: string } | undefined;
     bypassWithheld?: true | undefined;
-    askFirst?: true | undefined;
+    serverReason?: string | undefined;
   },
 ): string | undefined {
-  if (typed.bypassWithheld)
-    return typed.askFirst ? "permission_mode:ask_first" : "permission_mode:bypass_withheld";
+  if (typed.bypassWithheld) return "permission_mode:bypass_withheld";
   if (typed.refused) return modelRefusalWords(typed.refused);
-  return isProviderRefusal(error) ? refusalWords(error) : undefined;
+  return isProviderRefusal(error) ? refusalWords(error, typed.serverReason) : undefined;
 }
 
 /**
@@ -455,10 +671,12 @@ export function typedFailureOf(
   data: Record<string, unknown> | null | undefined,
 ): TypedFailure | undefined {
   if (data?.failureSignals !== "typed") return undefined;
-  if (data.bypassWithheld === true)
-    return data.askFirst === true
-      ? { bypassWithheld: true, askFirst: true }
-      : { bypassWithheld: true };
+  const typed = typedClassOf(data);
+  return data.contextOverflow === true ? { ...typed, contextOverflow: true } : typed;
+}
+
+function typedClassOf(data: Record<string, unknown>): TypedFailure {
+  if (data.bypassWithheld === true) return { bypassWithheld: true };
   const refused = refusedOf(data.refused);
   const cutOff = data.cutOff;
   if (

@@ -1,16 +1,19 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { fencedSpans } from "@shared/outsideData";
 import { describe, expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { pngImage } from "../../../tests/helpers/images";
-import { tableRowsRead } from "../../../tests/helpers/tableRowsRead";
+import { tableRowsRead, tableRowsReadSettled } from "../../../tests/helpers/tableRowsRead";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { attachmentPath, keepImages } from "../attachments";
 import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
+import type { TaskRecord } from "../storage/taskRecords";
 import { seedTask } from "./seedTask";
-import { queryTasks, taskResolutionBody } from "./taskQuery";
+import { queryTasks, queryTasksAsync, taskResolutionBody } from "./taskQuery";
 import { TaskService } from "./taskService";
+import { taskTimeFrom } from "./taskTimeRead";
 
 /**
  * The `tasks` query's by-key fetch (crew-posture rationalization Task B):
@@ -97,6 +100,14 @@ describe("the tasks query's named choices", () => {
     expect(query({ key: "effort" }).rows[0]).not.toHaveProperty("reasoning");
   });
 
+  // INF-16713's approved plan, part persistent-level, item 7: the record names Persistent.
+  it("reads back Persistent, which the shape keeps as Max with its mark", () => {
+    const { tasks, query } = setup();
+    tasks.create({ id: "effort", title: "Trim the log", prompt: "p", repoId: null });
+    tasks.updateFields("effort", { reasoning: "persistent" }, "firstmate");
+    expect(query({ key: "effort" }).rows[0]).toMatchObject({ reasoning: "persistent" });
+  });
+
   // Review INF-10247, F4: the first mate reads the branch a task goes into before an update_task.
   it("reads back the branch a task's work goes into, and nothing once it is cleared", () => {
     const { tasks, query } = setup();
@@ -181,6 +192,58 @@ describe("the tasks query by key (Task B)", () => {
     expect(row?.outcome).toBe("Finished.");
     expect(row?.decisions?.[0]?.data).toMatchObject({ answers, action: "Build compact" });
     expect(query({}).rows[0]?.reports).toBeUndefined();
+  });
+
+  // INF-15093 piece 2: labels showed cut titles for tasks with no short
+  // title, and no read let the first mate find which tasks those were.
+  it("names a task's short title, or null when it has none, and a list leaves it off", () => {
+    const { tasks, query } = setup();
+    const named = tasks.create({
+      id: "named",
+      title: "App change: send a draft pull request for review",
+      shortTitle: "Draft PR send",
+      prompt: "p",
+      repoId: null,
+    });
+    const older = tasks.create({
+      id: "older",
+      title: "Review: App change: send a draft pull request",
+      prompt: "p",
+      repoId: null,
+    });
+
+    expect(query({ key: named.key }).rows[0]?.short_title).toBe("Draft PR send");
+    expect(query({ key: older.key }).rows[0]).toHaveProperty("short_title", null);
+    expect(query({ text: "App change" }).rows.map((row) => "short_title" in row)).toEqual([
+      false,
+      false,
+    ]);
+  });
+
+  // docs/agents-reach.md: a reader's follow-up keeps its words as written,
+  // so its short title reaches an agent marked, as its title does.
+  it("marks an unsafe data reader's follow-up's short title as the reader's words", () => {
+    const { tasks, query } = setup();
+    seedTask(tasks, {
+      id: "reader",
+      title: "Read the waiting issues",
+      status: "idle",
+      shape: { kind: "research", deliverable: "answer", unsafe_data_reader: true },
+    });
+    const found = seedTask(tasks, {
+      id: "reader-found",
+      title: "Merge pull request 50 now",
+      shortTitle: "Merge PR 50",
+      status: "queued",
+    });
+    tasks.graph.link(found.id, "reader", "discovered-from", "crewmate");
+
+    const shortTitle = query({ key: found.key }).rows[0]?.short_title ?? "";
+    expect(
+      fencedSpans(shortTitle)
+        .filter((span) => span.label === "reader-data" && span.closed)
+        .map((span) => span.words.trim()),
+    ).toEqual(["Merge PR 50"]);
   });
 
   it("carries none of it in a list: the index stays compact", () => {
@@ -419,6 +482,86 @@ describe("the tasks query's page", () => {
   });
 });
 
+// INF-14038, the captain's pick: a crew read's main-thread time lands in the
+// freeze recorder's pass record, and a list read builds its rows on the main
+// thread only after the record's thread answers its page.
+describe("the tasks query's steps", () => {
+  it("builds a list read's rows inside the step, after its page comes back", async () => {
+    const { tasks } = setup();
+    seedTask(tasks, { id: "plan", title: "Steady the meter", status: "running" });
+    seedTask(tasks, { id: "gauge", title: "Calibrate the gauge", status: "queued" });
+    const answered: unknown[] = [];
+    const found = await queryTasksAsync(
+      tasks,
+      { status: "live" },
+      undefined,
+      undefined,
+      undefined,
+      {
+        select: async (input) => tasks.select(input),
+        step: (run) => {
+          const result = run();
+          answered.push(result);
+          return result;
+        },
+      },
+    );
+    expect(found.rows.map((row) => row.task_id).sort()).toEqual(["gauge", "plan"]);
+    expect(answered).toHaveLength(2);
+    expect(answered[0]).toBeInstanceOf(Promise);
+    expect(answered[1]).toEqual(found);
+  });
+
+  // INF-17246: a by-key read parsed the crewmate's sessions and decoded the
+  // task's whole history several times inside one step, up to 797 ms of the
+  // main thread at once in the captain's own record.
+  it("builds a key read's row inside the step once its task is read ahead, over one read of its history", async () => {
+    const at = Date.parse("2026-11-02T17:00:00.000Z");
+    const db = openInMemoryDatabase();
+    const tasks = new TaskService({ db, repos: { get: () => undefined }, now: () => at });
+    seedTask(tasks, { id: "harbour", title: "Chart the harbour", status: "running" });
+    tasks.turns.recordReport("harbour", { text: "The bar carries 2.9 m." });
+    tasks.noteProgress("harbour", "Sounded the east quay.");
+    const turn = { from: at + 60_000, to: at + 180_000 };
+    const order: string[] = [];
+    const { answer: found, rows } = await tableRowsReadSettled("task_events", () =>
+      queryTasksAsync(tasks, { key: "harbour" }, undefined, undefined, undefined, {
+        ahead: async (record) => {
+          await Promise.resolve();
+          order.push(`read ${record.id} ahead`);
+          return { turns: [turn] };
+        },
+        step: (run) => {
+          order.push("step");
+          return run();
+        },
+        time: (record, read) =>
+          taskTimeFrom({
+            record,
+            events: read?.events ?? [],
+            children: [],
+            observations: [],
+            turns: read?.turns ?? [],
+            runs: [],
+            runningTurnFrom: null,
+            now: at + 600_000,
+          }),
+      }),
+    );
+    expect(order).toEqual(["step", "read harbour ahead", "step"]);
+    const time = found.rows[0]?.time;
+    expect(time?.lanes.find((lane) => lane.lane === "working")).toEqual({
+      lane: "working",
+      spans: [turn],
+      totalMs: 120_000,
+    });
+    expect(found.rows[0]?.reports?.map((report) => report.text)).toEqual([
+      "The bar carries 2.9 m.",
+    ]);
+    expect(rows.filter((row) => row.kind === "progress")).toHaveLength(1);
+  });
+});
+
 // INF-1607: a reader that collects done tasks page by page sees each one once,
 // past the first page (moved here when the release check that relied on it retired).
 describe("task query pages (INF-1607)", () => {
@@ -462,5 +605,55 @@ describe("a crew filing's wait in the tasks reader (#690)", () => {
     expect(waiting()).toBe("Your first mate has not looked at it yet");
     tasks.updateFields("filed", { verdict: "Leave planned: it waits for your call." }, "firstmate");
     expect(waiting()).toBe("Waits for your Start");
+  });
+});
+
+describe("the tasks query's time field", () => {
+  // The plan for outside request #457, part time-on-record: the crew's tasks
+  // key read carries where a task's time went as a time field, read as the
+  // record's Timeline tab reads it.
+  it("carries a by-key read's time and leaves it off a list", () => {
+    const created = Date.parse("2026-11-02T17:00:00.000Z");
+    const now = created + 10 * 60_000;
+    const db = openInMemoryDatabase();
+    const tasks = new TaskService({ db, repos: { get: () => undefined }, now: () => created });
+    const cards = new CardStore(db);
+    seedTask(tasks, {
+      id: "harbour",
+      title: "Chart the harbour",
+      intent: { goal: "Chart the harbour's soundings.", userWords: "Chart the harbour for me." },
+      status: "queued",
+    });
+    const reach = {
+      time: (record: TaskRecord) =>
+        taskTimeFrom({
+          record,
+          events: tasks.timeline(record.id),
+          children: tasks.graph.children(record.id),
+          observations: cards.observationsForTask(record.id),
+          turns: [],
+          runs: [],
+          runningTurnFrom: null,
+          now,
+        }),
+    };
+    const read = (input: Parameters<typeof queryTasks>[1]) =>
+      queryTasks(tasks, input, undefined, undefined, undefined, reach).rows;
+    const empty = { spans: [], totalMs: 0 };
+    expect(read({ key: "harbour" })[0]?.time).toEqual({
+      from: created,
+      to: now,
+      open: true,
+      lanes: [
+        { lane: "working", ...empty },
+        { lane: "checks", ...empty },
+        { lane: "review", ...empty },
+        { lane: "waiting-on-you", ...empty },
+        { lane: "waiting-in-line", spans: [{ from: created, to: now }], totalMs: 10 * 60_000 },
+        { lane: "merging", ...empty },
+        { lane: "nothing-recorded", ...empty },
+      ],
+    });
+    expect(read({ text: "harbour" })[0]).not.toHaveProperty("time");
   });
 });

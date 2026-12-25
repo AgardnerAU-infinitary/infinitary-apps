@@ -18,18 +18,29 @@ import type { IntegrationsView } from "@shared/integrations";
 import type { CoreInvokeChannel } from "@shared/ipc";
 import type { KeymapSnapshot } from "@shared/keymap";
 import type { KnowledgeDirectionChanged, KnowledgeDirectionHeard } from "@shared/knowledge";
+import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import { knownPanels } from "@shared/panelArrangement";
 import type { Layout } from "@shared/preferences";
+import { someRemoteAllowed } from "@shared/remoteAccess";
 import { runbookGatesOf } from "@shared/surfaces";
+import type { ProjectView } from "@shared/tasks";
 import { isWindowChannel, WINDOW_ONLY_CHANNELS } from "@shared/windowAsks";
 import { parseWithZodRefusal } from "@shared/zodRefusal";
 import { Type } from "typebox";
+import { seatTool, seatWords } from "../axi/appToolWords";
 import { LOCAL_CLIENT } from "../connection/connection";
 import type { CoreDispatch } from "../dispatcher";
 import { renderSignInRefusal, SignInRequiredError } from "../forge";
 import { DIRECTION_HEARD_FIELD_REFUSAL } from "../orchestrator/captainOverrides";
 import { boundTool, stringEnum } from "../session/tools";
-import { appReadList, type ReadHost, runAppRead, windowComputer } from "./appReads";
+import {
+  APP_READ_NAMES,
+  type AppReadName,
+  appReadList,
+  type ReadHost,
+  runAppRead,
+  windowComputer,
+} from "./appReads";
 import { listSurfaces } from "./personalizeTool";
 
 export type AppToolsDelegate = {
@@ -105,6 +116,20 @@ export async function handoverOffer(
   platform = "darwin",
 ): Promise<HandoverOffer> {
   const line: ActionLine = ACTIONS[action];
+  if (
+    [
+      "device-invite",
+      "device-remove",
+      "device-address",
+      "device-update",
+      "device-tailscale",
+      "device-sign-in",
+    ].includes(action)
+  ) {
+    const policy = await dispatch("inf:policy:get", []);
+    // Every kind closed; a kind closed alone is refused where its path is.
+    if (!someRemoteAllowed(policy.effective)) throw new Error(REMOTE_ACCESS_DISABLED);
+  }
   if (!line.offer)
     return {
       cardId: `app-${action}`,
@@ -147,6 +172,11 @@ export async function windowOf(
     : undefined;
 }
 
+/** The value app_change was given, checked by the line's own schema. */
+function checkedValue(line: ActionLine, raw: unknown): Record<string, unknown> {
+  return parseWithZodRefusal(line.value, raw, { prefix: "value" }) as Record<string, unknown>;
+}
+
 /** Each request preserves unrelated values on the existing whole-value channels. */
 export async function actionRequest(
   dispatch: CoreDispatch,
@@ -155,10 +185,7 @@ export async function actionRequest(
   evidence?: string,
 ): Promise<unknown[]> {
   const line: ActionLine = ACTIONS[action];
-  const value = parseWithZodRefusal(line.value, raw, { prefix: "value" }) as Record<
-    string,
-    unknown
-  >;
+  const value = checkedValue(line, raw);
   let current: unknown = line.current
     ? await dispatch(line.current as CoreInvokeChannel, [])
     : null;
@@ -193,6 +220,17 @@ export async function actionRequest(
       surfaces,
       known: knownPanels(personal),
       ...(next !== undefined ? { neighbour: find(next) } : {}),
+      ...(value.projects !== undefined
+        ? {
+            projects:
+              value.projects === "all"
+                ? null
+                : panelProjectIds(
+                    value.projects as string[],
+                    await dispatch("inf:projects:list", []),
+                  ),
+          }
+        : {}),
     };
   }
   return line.toRequest(
@@ -203,6 +241,30 @@ export async function actionRequest(
     evidence,
   );
 }
+
+/**
+ * The project ids a panel action's `projects` names, each by id, key or
+ * name; an archived or unknown one is refused with the projects it may name.
+ */
+export function panelProjectIds(
+  names: readonly string[],
+  projects: readonly Pick<ProjectView, "id" | "key" | "name" | "archived">[],
+): string[] {
+  const open = projects.filter((project) => !project.archived);
+  return names.map((name) => {
+    const lower = name.toLowerCase();
+    const found =
+      open.find((project) => project.id === name) ??
+      open.find((project) => project.key.toLowerCase() === lower) ??
+      open.find((project) => project.name.toLowerCase() === lower);
+    if (!found)
+      throw new Error(
+        `No project "${name}". Your projects: ${open.map((project) => `${project.name} (${project.key})`).join(", ")}.`,
+      );
+    return found.id;
+  });
+}
+
 export function actionValue(action: ActionName, current: unknown): Record<string, unknown> {
   return ACTIONS[action].readValue(current);
 }
@@ -242,13 +304,73 @@ async function stateOf(
     .catch(() => null);
 }
 
+/**
+ * How to read on from the index, in the reader's flags: a first mate served
+ * commands passes `--area`, where the tool takes `area`.
+ */
+function stateFlag(name: string): string {
+  return seatTool("app_state") === "app_state" ? name : `--${name}`;
+}
+
+function actionIndexNext(): string {
+  return `${stateFlag("area")} <area> answers an area's actions in full, ${stateFlag("action")} <name> one action; ${stateFlag("area")} reads lists the reads.`;
+}
+
+/**
+ * Said beside a refused area or read: a first mate that guessed a name for
+ * one setting read whole areas of about 60,000 characters instead.
+ */
+function oneActionPointer(): string {
+  return `${stateFlag("action")} <name> answers one action's value format, current value and who may act.`;
+}
+
+/**
+ * A bare app_state read: the areas and their action names, never a value or
+ * schema. The full list ran to about 400,000 characters, more than a first
+ * mate conversation holds, and folded one mid-call.
+ */
+function actionIndex(): { areas: { area: string; actions: ActionName[] }[]; next: string } {
+  const areas = new Map<string, ActionName[]>();
+  for (const name of ACTION_NAMES) {
+    const area = ACTIONS[name].area;
+    areas.set(area, [...(areas.get(area) ?? []), name]);
+  }
+  return {
+    areas: [...areas].map(([area, actions]) => ({ area, actions })),
+    next: actionIndexNext(),
+  };
+}
+
 export function createAppTools(delegate: AppToolsDelegate) {
+  /** What a one-action read answers, and every area line carries too. */
+  const actionReading = async (
+    name: ActionName,
+    namedWindow?: { deviceId: string; name: string },
+    windowReads?: Map<string, Promise<unknown>>,
+  ) => {
+    const line = ACTIONS[name];
+    return {
+      action: name,
+      ...actionActors(line),
+      allowedNow:
+        line.proposes === true ||
+        isProjectChange(name) ||
+        !actionRefusal(line, { ...delegate.actor(), evidence: "permission preview" }),
+      valueSchema: line.value.toJSONSchema(),
+      // A window's own setting: app_change's computer names which window.
+      ...(line.change && isWindowChannel(line.change) ? { window: true } : {}),
+      current: actionValue(
+        name,
+        line.current ? await stateOf(delegate, line, name, namedWindow, windowReads) : null,
+      ),
+    };
+  };
   return [
     boundTool({
       name: "app_state",
       label: "App actions",
       description:
-        "App actions: schemas, current values, who may act (captainAllowed, firstmateAllowed); asked: the captain asked in any form, own-words: their typed words, judgment: your own reason, each at any wake. area reads lists reads, a runbook's crew part among them, which your runbook text leaves out. No changes.",
+        "App actions. Bare: each area's action names; area answers them in full: schemas, current values, who may act (captainAllowed, firstmateAllowed); action answers one's schema, current value and who may act; asked: the captain asked in any form, own-words: their typed words, judgment: your own reason, each at any wake. area reads lists reads, a runbook's crew part among them, which your runbook text leaves out.",
       parameters: Type.Object({
         area: Type.Optional(
           stringEnum([
@@ -262,6 +384,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
             "reads",
           ]),
         ),
+        action: Type.Optional(Type.String({ minLength: 1 })),
         read: Type.Optional(Type.String()),
         args: Type.Optional(Type.Unsafe<Record<string, unknown>>({ type: "object" })),
         computer: Type.Optional(
@@ -272,17 +395,42 @@ export function createAppTools(delegate: AppToolsDelegate) {
           }),
         ),
       }),
+      refusalHints: {
+        get area() {
+          return oneActionPointer();
+        },
+      },
       run: async (params) => {
         if (params.read !== undefined) {
           if (params.computer !== undefined)
             throw new Error(
               "Reads answer the first mate's computer; computer names a window only for a window's own setting.",
             );
+          if (!APP_READ_NAMES.includes(params.read as AppReadName))
+            return {
+              text: `${seatWords(await runAppRead(delegate.dispatch, params.read, undefined))} ${oneActionPointer()}`,
+            };
           return {
             text: await runAppRead(delegate.dispatch, params.read, params.args, delegate),
           };
         }
-        if (params.area === "reads") return { text: appReadList() };
+        if (params.area === "reads") return { text: seatWords(appReadList()) };
+        const named = params.action as string | undefined;
+        if (named !== undefined && !ACTION_NAMES.includes(named as ActionName))
+          return { text: `No such app action "${named}". ${actionIndexNext()}` };
+        if (params.area === undefined && named === undefined)
+          return { text: JSON.stringify(actionIndex()) };
+        if (named !== undefined) {
+          try {
+            const namedWindow =
+              params.computer !== undefined
+                ? await windowComputer(delegate.dispatch, params.computer as string)
+                : undefined;
+            return { text: JSON.stringify(await actionReading(named as ActionName, namedWindow)) };
+          } catch (error) {
+            return { text: seatWords(error instanceof Error ? error.message : String(error)) };
+          }
+        }
         try {
           const namedWindow =
             params.computer !== undefined
@@ -293,35 +441,20 @@ export function createAppTools(delegate: AppToolsDelegate) {
             ACTION_NAMES.filter((name) => !params.area || ACTIONS[name].area === params.area).map(
               async (name) => {
                 const line = ACTIONS[name];
+                const { action, ...reading } = await actionReading(name, namedWindow, windowReads);
                 return {
-                  action: name,
+                  action,
                   area: line.area,
                   tier: line.tier,
-                  ...actionActors(line),
-                  allowedNow:
-                    line.proposes === true ||
-                    isProjectChange(name) ||
-                    !actionRefusal(line, {
-                      ...delegate.actor(),
-                      evidence: "permission preview",
-                    }),
-                  line: line.lineOn?.(delegate.platform ?? "darwin") ?? line.line,
-                  valueSchema: line.value.toJSONSchema(),
-                  // A window's own setting: app_change's computer names which window.
-                  ...(line.change && isWindowChannel(line.change) ? { window: true } : {}),
-                  current: actionValue(
-                    name,
-                    line.current
-                      ? await stateOf(delegate, line, name, namedWindow, windowReads)
-                      : null,
-                  ),
+                  line: seatWords(line.lineOn?.(delegate.platform ?? "darwin") ?? line.line),
+                  ...reading,
                 };
               },
             ),
           );
           return { text: JSON.stringify(lines) };
         } catch (error) {
-          return { text: error instanceof Error ? error.message : String(error) };
+          return { text: seatWords(error instanceof Error ? error.message : String(error)) };
         }
       },
     }),
@@ -338,7 +471,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
           Type.String({
             minLength: 1,
             description:
-              "For a window's own setting (window true in app_state): the Mac, by name or id, that controls this one and whose window the captain means, usually the one captain_at names. Omit it for this computer.",
+              "As app_state's computer, for the window the captain means, usually the one captain_at names.",
           }),
         ),
       }),
@@ -352,7 +485,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
             return {
               text: delegate.propose
                 ? await delegate.propose(action, params.value)
-                : ACTIONS[action].line,
+                : seatWords(ACTIONS[action].line),
             };
           const named = (params.value as { surface?: unknown } | undefined)?.surface;
           const window = await windowOf(
@@ -388,8 +521,8 @@ export function createAppTools(delegate: AppToolsDelegate) {
               if (!delegate.handover)
                 return {
                   text: isMultiMachineLine(line)
-                    ? line.line
-                    : `${line.line} Use emit_card with an open ${line.handover} button.`,
+                    ? seatWords(line.line)
+                    : `${seatWords(line.line)} Use ${seatTool("emit_card")} with an open ${line.handover} button.`,
                 };
               const offer = await handoverOffer(
                 delegate.dispatch,
@@ -399,10 +532,10 @@ export function createAppTools(delegate: AppToolsDelegate) {
               );
               return { text: delegate.handover(line.handover, offer) };
             }
-            return { text: `${refusal} ${line.line}` };
+            return { text: seatWords(`${refusal} ${line.line}`) };
           }
-          const line = ACTIONS[action];
-          if (!line.change || !line.current) return { text: line.line };
+          const line: ActionLine = ACTIONS[action];
+          if (!line.change || !line.current) return { text: seatWords(line.line) };
           // A window's request is built from one reading of its value, which
           // the change carries so the window changes only what it changes.
           const read = window ? await asked(line.current as CoreInvokeChannel, []) : undefined;
@@ -426,11 +559,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
                   read,
                   ...(line.sets
                     ? {
-                        sets: line.sets(
-                          parseWithZodRefusal(line.value, params.value, {
-                            prefix: "value",
-                          }) as Record<string, unknown>,
-                        ),
+                        sets: line.sets(checkedValue(line, params.value)),
                       }
                     : {}),
                 },
@@ -452,13 +581,17 @@ export function createAppTools(delegate: AppToolsDelegate) {
               ...(line.answers ? { answer: line.answers(answer) } : {}),
               ...(action === "integration-settings" && (result as IntegrationsView).refreshPending
                 ? {}
-                : { current: actionValue(action, result) }),
+                : {
+                    current: line.changedValue
+                      ? line.changedValue(result, checkedValue(line, params.value))
+                      : actionValue(action, result),
+                  }),
             }),
           };
         } catch (error) {
           if (error instanceof SignInRequiredError)
             return { text: renderSignInRefusal(error.refusal) };
-          return { text: error instanceof Error ? error.message : String(error) };
+          return { text: seatWords(error instanceof Error ? error.message : String(error)) };
         }
       },
     }),

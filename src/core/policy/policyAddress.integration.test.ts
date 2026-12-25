@@ -1,6 +1,13 @@
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type ManagedPolicy, NO_POLICY } from "@shared/managedPolicy";
+import { PassThrough } from "node:stream";
+import { OWN_IDENTITY } from "@shared/codeNames";
+import * as m from "@shared/i18n/messages.generated";
+import {
+  type ManagedPolicy,
+  NO_POLICY,
+  REMOTE_ACCESS_DISABLED_REASON,
+} from "@shared/managedPolicy";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { type CollectorTls, collectorTlsFixture } from "../../../tests/helpers/collectorTlsFixture";
 import {
@@ -12,8 +19,15 @@ import {
   signingKey,
 } from "../../../tests/helpers/policyAddressStandIn";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { createKeyIdentity } from "../devices/identity";
+import { JoinedHome } from "../devices/joinedHome";
+import { runCli } from "../helper/cli";
+import { lockFolder } from "../helper/lock";
+import { helperWords } from "../helper/words";
 import { useSystemRootsForTests } from "../trustedRoots";
-import { createManagedPolicy, type ManagedPolicyOwner } from "./managedPolicy";
+import { laterChannelPolicy, lockedChannel } from "../update/channelLock";
+import { createManagedPolicy, keepsStableNow, type ManagedPolicyOwner } from "./managedPolicy";
+import { POLICY_ADDRESS_FOLDER } from "./policyAddress";
 import { policyForHome } from "./reportPolicy";
 
 /**
@@ -24,7 +38,8 @@ import { policyForHome } from "./reportPolicy";
  * redirects refused; it accepts a copy only when a
  * pinned key signed it, its serial is not below the last one accepted and it
  * has not expired, keeps the last good copy in the app's data, and otherwise
- * names the address as unreadable, which turns every switch on.
+ * names the address as unreadable, which turns every switch on and locks
+ * the update channel at Stable.
  *
  * The address is a real local HTTPS server on certificates OpenSSL made for
  * the run, under an authority only this test's trusted list holds, and the
@@ -90,13 +105,34 @@ const ALL_ON = {
   restrictLoopbackMcp: true,
   disableDiagnostics: true,
   disableUsageConnection: true,
+  disableCardSharing: true,
   disablePersonalResources: true,
   disableClaudePluginSkills: true,
   disableRepositorySkills: true,
   disableBuiltInBrowserEngine: true,
+  disableSecretsWithoutAsking: true,
+  // An unreadable address allows no kind of remote connection (docs/managed-policy.md).
+  allowRemoteAccess: [],
+  requireLocalApproval: true,
+  // INF-11292's plan, part organization-hooks: an unreadable address keeps only the organization's hooks and adds none.
+  allowManagedHooksOnly: true,
+  hooks: {},
   // An unreadable address leaves only the ask approval mode and adds no review rule.
   allowedApprovalModes: [],
+  // An unreadable address allows adding runbooks and panels from nowhere (docs/managed-policy.md, "Install sources").
+  allowedInstallSources: [],
   autoReview: { environment: [], allow: [], soft_deny: [], hard_deny: [] },
+  updateChannel: "stable",
+  runbooks: {},
+  // An unreadable source counts as an empty MCP allowlist, kept as one list every server must match.
+  allowedMcpServers: [[]],
+  deniedMcpTools: [],
+  // An unreadable address lets the crew's browser open no site (docs/managed-policy.md).
+  browserAllowedUrls: [],
+  browserBlockedUrls: [],
+  browserRequestHeaders: [],
+  disableBrowserDownloads: true,
+  disableBrowserHttpOverride: true,
 };
 
 /** The one address source of a policy. */
@@ -306,6 +342,206 @@ describe("a policy address", () => {
     expect(older.addresses).toBeUndefined();
     expect(older.effective.disableBrowser).toBe(true);
     expect(policyForHome(["managed-policy-lists"], owner.current()).addresses).toHaveLength(1);
+  });
+});
+
+async function workCommand(args: readonly string[], dataDir: string, policyDir: string) {
+  const stdout = new PassThrough();
+  let text = "";
+  stdout.setEncoding("utf8").on("data", (chunk: string) => {
+    text += chunk;
+  });
+  const code = await runCli(args, {
+    version: VERSION.slice("Infinitary/".length),
+    place: {
+      packaged: false,
+      flavor: "dev",
+      spelling: OWN_IDENTITY,
+      dataDir,
+      folderSpelling: OWN_IDENTITY,
+      move: null,
+      retired: false,
+    },
+    launcher: { executable: process.execPath, args: [] },
+    serviceManager: null,
+    homeDir: scratchDir("infinitary-policy-work-user-"),
+    backgroundEnv: {},
+    env: { INFINITARY_MANAGED_POLICY_DIR: policyDir },
+    stdin: new PassThrough(),
+    stdout,
+    stopSignal: () => new Promise(() => {}),
+  });
+  return { code, text };
+}
+
+// docs/managed-policy.md, "How it is read": short-lived work commands only read the cache.
+it.each([
+  ["join", "the-home-link"],
+  ["join", "--from-home"],
+  ["connect", "--from-home"],
+  ["update", "--from-home"],
+  ["restart", "--from-home"],
+  ["remove", "--from-home"],
+] as const)(
+  "reads the signed policy without keeping a copy for work %s %s",
+  async (command, arg) => {
+    const server = await address();
+    const key = signingKey();
+    serves(server, key, { serial: 1, disableRemoteAccess: true });
+    const dataDir = scratchDir("infinitary-command-policy-work-");
+    const { policyDir } = world();
+    namePolicyAddress(policyDir, server.url, [key.publicKey]);
+    const { code, text } = await workCommand([command, arg], dataDir, policyDir);
+    expect(code).toBe(1);
+    expect(text).toContain(
+      arg === "--from-home" ? REMOTE_ACCESS_DISABLED_REASON : m.settingsPolicyRemoteOff(),
+    );
+    expect(server.seen.map(({ headers }) => headers["user-agent"])).toEqual([VERSION]);
+    expect(existsSync(join(dataDir, POLICY_ADDRESS_FOLDER))).toBe(false);
+  },
+);
+
+// docs/managed-policy.md, "How it is read": only the work run holding the folder can write its cache.
+it("does not write a signed copy when the work folder is already held", async () => {
+  const server = await address();
+  const key = signingKey();
+  const dataDir = scratchDir("infinitary-busy-policy-work-");
+  const { policyDir } = world();
+  const kept = join(dataDir, POLICY_ADDRESS_FOLDER);
+  namePolicyAddress(policyDir, server.url, [key.publicKey]);
+  const identity = createKeyIdentity("Work computer");
+  new JoinedHome(dataDir).join(
+    {
+      at: "127.0.0.1:47213",
+      homeKey: identity.pin,
+      deviceId: "work",
+      kind: "work",
+      key: identity.key,
+      cert: identity.cert,
+      onHomeMac: false,
+    },
+    1_000,
+  );
+
+  const release = lockFolder(dataDir);
+  try {
+    serves(server, key, { serial: 1 });
+    const { code, text } = await workCommand(["run"], dataDir, policyDir);
+    expect(code).toBe(1);
+    expect(text).toContain(helperWords.busy[0]);
+    expect(server.seen).toHaveLength(1);
+    expect(existsSync(kept)).toBe(false);
+  } finally {
+    release();
+  }
+});
+
+it("keeps answers between acquiring and releasing policy cache custody", async () => {
+  const server = await address();
+  const key = signingKey();
+  const at = world();
+  namePolicyAddress(at.policyDir, server.url, [key.publicKey]);
+  serves(server, key, { serial: 1 });
+  const owner = await createManagedPolicy({
+    standIns: { policyDir: at.policyDir },
+    address: { folder: at.kept, userAgent: VERSION, loadOnly: true },
+  });
+  owners.push(owner);
+  expect(theAddress(owner.current())?.serial).toBe(1);
+  expect(readdirSync(at.kept)).toEqual([]);
+
+  serves(server, key, { serial: 2 });
+  owner.startKeepingAddressCopies();
+  await owner.readAddresses();
+  const files = readdirSync(at.kept);
+  expect(files).toHaveLength(1);
+  const path = join(at.kept, files[0] as string);
+  expect(JSON.parse(readFileSync(path, "utf8")).policy).toBe(
+    Buffer.from('{"serial":2}').toString("base64"),
+  );
+
+  await owner.stopKeepingAddressCopies();
+  serves(server, key, { serial: 3 });
+  await owner.readAddresses();
+  expect(theAddress(owner.current())?.serial).toBe(3);
+  expect(JSON.parse(readFileSync(path, "utf8")).policy).toBe(
+    Buffer.from('{"serial":2}').toString("base64"),
+  );
+});
+
+/**
+ * docs/managed-policy.md, "The update channel": a computer that runs work
+ * checks its own Stable lock again when an update arrives, for a home that
+ * did not, and a policy address counts there as one more source.
+ */
+describe("a computer's own Stable lock, checked as an update arrives", () => {
+  it("counts a lock only a policy address sets, and an address that cannot be read, writing no copy", async () => {
+    const server = await address();
+    const key = signingKey();
+    const at = world();
+    namePolicyAddress(at.policyDir, server.url, [key.publicKey]);
+    const check = () =>
+      keepsStableNow({
+        standIns: { policyDir: at.policyDir },
+        userAgent: VERSION,
+        folder: at.kept,
+      });
+
+    serves(server, key, { serial: 1, updateChannel: "stable" });
+    expect(await check()).toBe(true);
+    serves(server, key, { serial: 2, updateChannel: "alpha" });
+    expect(await check()).toBe(false);
+    serves(server, key, { serial: 3 });
+    expect(await check()).toBe(false);
+    server.answer((_, response) => {
+      response.statusCode = 302;
+      response.setHeader("location", "https://127.0.0.1/elsewhere.json");
+      response.end();
+    });
+    expect(await check()).toBe(true);
+
+    expect(server.seen.map((seen) => seen.headers["user-agent"])).toEqual(Array(4).fill(VERSION));
+    expect(readdirSync(at.kept)).toEqual([]);
+  });
+
+  it("applies the copy the long-running reader keeps while the address gives no answer, and leaves it as it was", async () => {
+    const server = await address();
+    const key = signingKey();
+    serves(server, key, { serial: 5, updateChannel: "alpha" });
+    const at = world();
+    namePolicyAddress(at.policyDir, server.url, [key.publicKey]);
+    (await start(at)).stop();
+    const files = readdirSync(at.kept);
+    expect(files).toHaveLength(1);
+    const path = join(at.kept, files[0] as string);
+    const kept = readFileSync(path, "utf8");
+    await server.close();
+
+    expect(
+      await keepsStableNow({
+        standIns: { policyDir: at.policyDir },
+        userAgent: VERSION,
+        folder: at.kept,
+      }),
+    ).toBe(false);
+    expect(readdirSync(at.kept)).toEqual(files);
+    expect(readFileSync(path, "utf8")).toBe(kept);
+  });
+
+  it("locks an app open on another computer at Stable from the address alone, naming it as the source", async () => {
+    const server = await address();
+    const key = signingKey();
+    serves(server, key, { serial: 1, updateChannel: "stable" });
+    const at = world();
+    namePolicyAddress(at.policyDir, server.url, [key.publicKey]);
+    // As the view's main process builds it: an owner still being read.
+    const reading = start(at);
+    const policy = laterChannelPolicy(reading);
+    await policy.ready;
+    expect(lockedChannel(policy.current())).toEqual({
+      channel: "stable",
+      lock: { sources: [{ kind: "address", location: server.url }] },
+    });
   });
 });
 

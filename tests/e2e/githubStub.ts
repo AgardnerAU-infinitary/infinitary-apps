@@ -12,6 +12,7 @@ import { presentationBodyLimit, presentationCommentLimit } from "../../src/core/
 import {
   type GitHubStub,
   STUB_REVIEW_REFUSAL,
+  type StubAccount,
   type StubAsyncMerge,
   type StubCheckRun,
   type StubDispatch,
@@ -52,6 +53,7 @@ import {
 
 export type {
   GitHubStub,
+  StubAccount,
   StubAsyncMerge,
   StubDispatch,
   StubMerge,
@@ -64,6 +66,10 @@ export { STUB_REVIEW_REFUSAL };
 export const GITHUB_STUB_KEY = "gho_e2e_sign_in";
 export const STUB_USER_CODE = "WDJB-MJHT";
 export const STUB_LOGIN = "octo";
+/** The stand-in account's permanent number, which GitHub answers beside its login. */
+export const STUB_USER_ID = 583231;
+/** The stand-in account's display name, which GitHub answers beside its login. */
+export const STUB_NAME = "Octo Example";
 /** The one open issue every stand-in project holds, which a reader's Build row names. */
 export const STUB_OPEN_ISSUE = 14;
 /** The notification `/notifications` answers with, and the pull request on a listing's second page. */
@@ -194,6 +200,17 @@ export async function startGitHubStub(
     };
   };
   let projects = [{ fullName: "octo/meterlab", private: true, updatedAt: "2026-09-20T10:00:00Z" }];
+  /** Further accounts (`addAccount`), by the token each one's sign-in carries. */
+  const accounts = new Map<string, StubAccount>();
+  const signedRequests: { request: string; token: string }[] = [];
+  const listed = (list: { fullName: string; private?: boolean; updatedAt?: string }[]) =>
+    list.map((project) => ({
+      full_name: project.fullName,
+      clone_url: `https://${webHost}/${project.fullName}.git`,
+      html_url: `https://${webHost}/${project.fullName}`,
+      updated_at: project.updatedAt ?? null,
+      private: project.private === true,
+    }));
   let headOf: ((branch: string) => string) | null = null;
   let onMergeRequest: () => void = () => {};
   let onPutIn: (sha: string) => void = () => {};
@@ -239,6 +256,25 @@ export async function startGitHubStub(
 
   // External merges keep a distinct endpoint so receipt checks cannot pass on the source head.
   const mergedShaOf = (pull: StubPull) => pull.mergedSha ?? `squash-${headOfPull(pull)}`;
+
+  /**
+   * Puts a pull request in at this version, or answers why the default branch did not take it.
+   * The branch moves first: a pull request already marked merged when git refused the move
+   * read merged to the app while main never held its commit.
+   */
+  const land = (pull: StubPull, sha: string): string | undefined => {
+    try {
+      onPutIn(sha);
+    } catch (caught) {
+      const refusal = `The default branch did not move: ${caught instanceof Error ? caught.message : String(caught)}`;
+      console.warn(`[github stand-in] #${pull.number} stays open. ${refusal}`);
+      return refusal;
+    }
+    pull.merged = true;
+    pull.mergedSha = sha;
+    pull.headSha = sha;
+    return undefined;
+  };
 
   const pullJson = (pull: StubPull, owner: string, name: string) => ({
     number: pull.number,
@@ -361,6 +397,10 @@ export async function startGitHubStub(
           send(401, { message: STUB_BAD_CREDENTIALS });
           return;
         }
+        const token = auth.slice("Bearer ".length);
+        signedRequests.push({ request: `${method} ${url.pathname}`, token });
+        /** The further account this request's sign-in is, if it is one. */
+        const account = accounts.get(token);
         // INF-285 F4: native evidence uses the same local endpoint override as the API.
         if (webHost === "github.com" && method === "POST" && path === "/user-attachments/assets") {
           const projectId = Number(url.searchParams.get("repository_id"));
@@ -392,20 +432,16 @@ export async function startGitHubStub(
           return;
         }
         if (method === "GET" && path === "/user") {
-          send(200, { login: STUB_LOGIN });
+          send(
+            200,
+            account
+              ? { login: account.login, id: account.id }
+              : { login: STUB_LOGIN, id: STUB_USER_ID, name: STUB_NAME },
+          );
           return;
         }
         if (method === "GET" && path === "/user/repos") {
-          send(
-            200,
-            projects.map((project) => ({
-              full_name: project.fullName,
-              clone_url: `https://${webHost}/${project.fullName}.git`,
-              html_url: `https://${webHost}/${project.fullName}`,
-              updated_at: project.updatedAt ?? null,
-              private: project.private === true,
-            })),
-          );
+          send(200, listed(account ? account.projects : projects));
           return;
         }
         if (method === "POST" && path === "/graphql") {
@@ -548,6 +584,25 @@ export async function startGitHubStub(
           return;
         }
         const [, owner, name, rest = ""] = repo as unknown as [string, string, string, string?];
+        // A further account's project answers its own token alone, and that
+        // token answers nothing else, as GitHub answers a private repository
+        // an account cannot see; one it shares with the first account answers
+        // the first account's token too.
+        const holder = [...accounts.values()].find((each) =>
+          each.projects.some((project) => project.fullName === `${owner}/${name}`),
+        );
+        const held = holder?.projects.find((project) => project.fullName === `${owner}/${name}`);
+        const sharedWithFirst = !account && held?.sharedWithFirst !== undefined;
+        if (holder !== account && (holder || account) && !sharedWithFirst) {
+          send(404, { message: "Not Found" });
+          return;
+        }
+        /** Whether this request's account may push here, as GitHub's `permissions.push` says. */
+        const canPush = account
+          ? (held?.push ?? true)
+          : sharedWithFirst
+            ? (held?.sharedWithFirst?.push ?? true)
+            : true;
         if (
           method === "GET" &&
           rest === "/actions/runs" &&
@@ -808,7 +863,7 @@ export async function startGitHubStub(
             default_branch: "main",
             private: project?.private ?? true,
             visibility: (project?.private ?? true) ? "private" : "public",
-            permissions: { push: true },
+            permissions: { push: canPush },
             allow_squash_merge: mergeButtons.squash,
             allow_merge_commit: mergeButtons.merge,
             allow_rebase_merge: mergeButtons.rebase,
@@ -971,6 +1026,17 @@ export async function startGitHubStub(
             send(404, { message: "Not Found" });
             return;
           }
+          const review = reviewsHeld.get(number) ?? { decision: null };
+          const requested = review.requested ?? [];
+          reviewsHeld.set(number, {
+            ...review,
+            requested: [
+              ...requested,
+              ...reviewers
+                .filter((login) => !requested.some((who) => who.login === login))
+                .map((login) => ({ login })),
+            ],
+          });
           send(201, pullJson(pull, owner, name));
           return;
         }
@@ -1044,9 +1110,7 @@ export async function startGitHubStub(
             ...branchOf(number),
             pull_requests: target ? [{ number: target.number }] : [],
             head_sha: url.searchParams.get("head_sha"),
-            status: checkRuns.every((check) => check.run !== number || check.status === "completed")
-              ? "completed"
-              : "in_progress",
+            status: runStatus(checkRuns.filter((check) => check.run === number)),
           }));
           send(200, { total_count: runs.length, workflow_runs: runs });
           return;
@@ -1213,32 +1277,32 @@ export async function startGitHubStub(
             // The stand-in's own words: GitHub's for a branch with no queue were never read.
             failed("the stand-in has no merge queue on this branch");
           } else {
-            const merged = {
-              number,
-              sha: body.sha,
-              method: body.merge_method ?? "merge",
-              title: body.commit_title ?? pull.title,
-              message: body.commit_message ?? "",
-            };
-            if (ordinary) merges.push(merged);
-            else
-              asyncMerges.push({
-                ...merged,
-                action: body.merge_action ?? "default",
-                bypass: true,
-              });
-            pull.merged = true;
-            pull.mergedSha = body.sha;
-            if (ordinary) pull.headSha = body.sha;
-            onPutIn(body.sha);
-            asyncResults.set(uuid, {
-              status: "merged",
-              details: {
-                uuid,
+            const refusal = land(pull, body.sha);
+            if (refusal) failed(refusal);
+            else {
+              const merged = {
+                number,
                 sha: body.sha,
-                message: "Pull request merged",
-              },
-            });
+                method: body.merge_method ?? "merge",
+                title: body.commit_title ?? pull.title,
+                message: body.commit_message ?? "",
+              };
+              if (ordinary) merges.push(merged);
+              else
+                asyncMerges.push({
+                  ...merged,
+                  action: body.merge_action ?? "default",
+                  bypass: true,
+                });
+              asyncResults.set(uuid, {
+                status: "merged",
+                details: {
+                  uuid,
+                  sha: body.sha,
+                  message: "Pull request merged",
+                },
+              });
+            }
           }
           // Accepted to run in the background: the result is read by its id.
           send(202, {
@@ -1294,6 +1358,11 @@ export async function startGitHubStub(
             send(405, { message: STUB_REVIEW_REFUSAL });
             return;
           }
+          const refusal = land(pull, body.sha);
+          if (refusal) {
+            send(405, { message: refusal });
+            return;
+          }
           merges.push({
             number,
             sha: body.sha,
@@ -1301,10 +1370,6 @@ export async function startGitHubStub(
             title: body.commit_title ?? pull.title,
             message: body.commit_message ?? "",
           });
-          pull.merged = true;
-          pull.mergedSha = body.sha;
-          pull.headSha = body.sha;
-          onPutIn(body.sha);
           send(200, { merged: true, sha: body.sha });
           return;
         }
@@ -1373,12 +1438,9 @@ export async function startGitHubStub(
       if (!pull || !hostQueue.delete(number))
         throw new Error(`the merge queue does not hold pull request #${number}`);
       const head = headOfPull(pull);
-      pull.merged = true;
-      if (head) {
-        pull.headSha = head;
-        pull.mergedSha = head;
-        onPutIn(head);
-      }
+      if (!head) throw new Error(`pull request #${number} has no version to merge`);
+      const refusal = land(pull, head);
+      if (refusal) throw new Error(refusal);
     },
     queueRemoves: (number) => {
       if (!hostQueue.delete(number))
@@ -1466,6 +1528,11 @@ export async function startGitHubStub(
     issueShortLived: () => {
       shortLived = true;
     },
+    issuedBefore: (token) => {
+      shortLived = true;
+      const issued = issue(token);
+      return { token: issued.access_token, refreshToken: issued.refresh_token ?? "" };
+    },
     endAccess: () => {
       ended.add(access);
     },
@@ -1492,6 +1559,10 @@ export async function startGitHubStub(
         updatedAt: project.updatedAt ?? "2026-09-20T10:00:00Z",
       }));
     },
+    addAccount: (next) => {
+      accounts.set(next.token, { ...next, projects: [...next.projects] });
+    },
+    signedRequests: () => signedRequests.map((entry) => ({ ...entry })),
     setOpenChanges: (next) => {
       openChanges = next;
     },
@@ -1547,6 +1618,18 @@ export async function startGitHubStub(
 }
 
 /**
+ * A workflow run's status from its check runs, as GitHub reads one: finished
+ * once every check run is, in progress once a machine runs one, and otherwise
+ * what its check runs say - `pending` for a run a concurrency group holds,
+ * `queued` for one waiting for a machine.
+ */
+function runStatus(checks: readonly StubCheckRun[]): string {
+  if (checks.every((check) => check.status === "completed")) return "completed";
+  if (checks.some((check) => check.status === "in_progress")) return "in_progress";
+  return checks.find((check) => check.status !== "completed")?.status ?? "in_progress";
+}
+
+/**
  * A GitHub sign-in already made, exactly where the app keeps one
  * (`userData/forges/github.com/sign-in.json`, 0700 and 0600): for the specs
  * whose subject is a proposed change rather than signing in.
@@ -1570,6 +1653,36 @@ export function seedGitHubSignIn(
 }
 
 /**
+ * A short-lived GitHub sign-in as a version before Secrets kept it
+ * (`docs/saved-data-compatibility.md`, "A code-host sign-in kept in
+ * Secrets"): the access token and refresh token GitHub issued
+ * (`GitHubStub.issuedBefore`) in plain text in the host's file, with the
+ * eight hours and six months GitHub gave them.
+ */
+export function seedShortLivedGitHubSignIn(
+  userDataDir: string,
+  issued: { token: string; refreshToken: string },
+  issuedAt = Date.now(),
+): void {
+  const dir = join(userDataDir, "forges", "github.com");
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  chmodSync(join(userDataDir, "forges"), 0o700);
+  writeFileSync(
+    join(dir, "sign-in.json"),
+    `${JSON.stringify({
+      token: issued.token,
+      scopes: ["repo", "workflow"],
+      login: STUB_LOGIN,
+      createdAt: issuedAt,
+      refreshToken: issued.refreshToken,
+      expiresAt: issuedAt + 28_800_000,
+      refreshExpiresAt: issuedAt + 15_897_600_000,
+    })}\n`,
+    { mode: 0o600 },
+  );
+}
+
+/**
  * A real git repository the app manages as a project on GitHub: the
  * direct-pr specs' working folder. Its origin is recorded on the repos row;
  * nothing here pushes anywhere.
@@ -1588,4 +1701,37 @@ export function seedRepo(userDataDir: string): {
     repoDir,
     branchHead: (branch: string) => git("-C", repoDir, "rev-parse", `refs/heads/${branch}`).trim(),
   };
+}
+
+/**
+ * Give the stand-in a repository of its own for a project's folder, as GitHub has: a bare copy
+ * the folder's origin reaches through git's `insteadOf`, whose branches the stand-in reads,
+ * merges into and deletes. A folder that stands in for its own origin refuses a merge whenever
+ * the app's git holds its index lock, such as the folder refresh after the merge before
+ * (`WorkspaceService.refreshManagedCheckout`); a bare repository has no index. Answers git in it.
+ */
+export function hostRepo(
+  github: GitHubStub,
+  repoDir: string,
+  origin: string,
+): (...args: string[]) => string {
+  const hosted = `${repoDir}-on-github.git`;
+  const run = (dir: string, ...args: string[]) =>
+    execFileSync("git", ["-C", dir, ...args], { stdio: "pipe" })
+      .toString()
+      .trim();
+  run(repoDir, "clone", "--quiet", "--bare", ".", hosted);
+  run(repoDir, "remote", "add", "origin", origin);
+  run(repoDir, "config", `url.${hosted}.insteadOf`, origin);
+  run(repoDir, "fetch", "--quiet", "origin");
+  run(repoDir, "remote", "set-head", "origin", "--auto");
+  github.headOf((branch) => run(hosted, "rev-parse", `refs/heads/${branch}`));
+  // A push git was not told to force takes only a version main can fast-forward to.
+  github.onPutIn((sha) => {
+    run(hosted, "push", "--quiet", ".", `${sha}:refs/heads/main`);
+  });
+  github.onBranchDelete((branch) => {
+    run(hosted, "update-ref", "-d", `refs/heads/${branch}`);
+  });
+  return (...args) => run(hosted, ...args);
 }

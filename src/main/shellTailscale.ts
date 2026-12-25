@@ -1,5 +1,6 @@
 import { claimLink, type DialOptions } from "@core/devices/dial";
 import type { Core } from "@core/index";
+import { restClock } from "@core/restClock";
 import type { ClientTailscaleDialer } from "@core/tailscale/clientDialer";
 import { DEFAULT_TAILSCALE_STATUS, type TailscaleStatus } from "@shared/tailscale";
 import type { ViewBackendOptions } from "./view/viewBackend";
@@ -44,20 +45,38 @@ export class ShellTailscale {
     const mode = this.getMode();
     const dialTailscale =
       mode?.kind === "home" && "core" in mode
-        ? (at: string, timeoutMs?: number) => mode.core.services.tailscale.dial(at, timeoutMs)
+        ? (at: string, timeoutMs?: number, signal?: AbortSignal) =>
+            mode.core.services.tailscale.dial(at, timeoutMs, signal)
         : this.source.dialTailscale?.dial;
     return dialTailscale ? { dialTailscale } : {};
   }
 
-  claimLink(text: string, device: Parameters<typeof claimLink>[1]): ReturnType<typeof claimLink> {
-    return claimLink(text, device, this.claimDialOption());
+  claimLink(
+    text: string,
+    device: Parameters<typeof claimLink>[1],
+    signal?: AbortSignal,
+  ): ReturnType<typeof claimLink> {
+    return claimLink(text, device, { ...this.claimDialOption(), ...(signal ? { signal } : {}) });
   }
 
-  viewOptions(): Pick<ViewBackendOptions, "dialTailscale" | "localTailscale"> {
+  /**
+   * The window's Tailscale for a link to another first mate. Where this
+   * computer's own core runs, the window follows the core's Tailscale and
+   * looks at this computer's private network on the process's rest clock,
+   * which the core keeps stepping (docs/architecture.md, "The rest clock").
+   */
+  viewOptions(): Pick<
+    ViewBackendOptions,
+    "dialTailscale" | "localTailscale" | "privateNetworkLook"
+  > {
     const mode = this.getMode();
     if (mode?.kind === "home" && "core" in mode) {
       const ts = mode.core.services.tailscale;
-      return { dialTailscale: (at, timeoutMs) => ts.dial(at, timeoutMs), localTailscale: ts };
+      return {
+        dialTailscale: (at, timeoutMs, signal) => ts.dial(at, timeoutMs, signal),
+        localTailscale: ts,
+        privateNetworkLook: restClock.every,
+      };
     }
     const dialer = this.source.dialTailscale;
     return dialer ? { dialTailscale: dialer.dial, localTailscale: dialer } : {};
@@ -73,9 +92,9 @@ export class ShellTailscale {
     void dialer.startIfEnabled().catch(() => {});
   }
 
-  async stopView(): Promise<void> {
+  async stopView(immediately = false): Promise<void> {
     this.unsub?.();
     this.unsub = null;
-    await this.source.dialTailscale?.close();
+    await this.source.dialTailscale?.close(immediately);
   }
 }

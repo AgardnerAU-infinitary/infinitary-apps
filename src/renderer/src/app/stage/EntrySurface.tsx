@@ -12,15 +12,19 @@ import { CARD_MAX_HEIGHT, cardFloor } from "../../design/cards/ResponseCard";
 import { useCardKind } from "../../plugins/host";
 import { ConversationCard } from "../ConversationCard";
 import { scrollShownCard } from "../cardStage";
+import { mainMessageRefusal } from "../composer";
 import type { StackEntry } from "../stack";
 import { useShellStore } from "../store";
 import { BrowserRequestColumn, BrowserRequestLine } from "./BrowserRequestColumn";
 import type { EntryView } from "./entryView";
 import { StackedCard, type StackedCardProps } from "./StackedCard";
 
-// A task's record, its crewmate, its browser and a panel's card load the
+// Shell-held views such as a task record or the restart card load the
 // first time one is shown, never with the window, whose first frame draws
 // only the home view (docs/renderer.md, "What the first frame loads").
+const RestartLockCard = lazy(() =>
+  import("./RestartLockCard").then((module) => ({ default: module.RestartLockCard })),
+);
 const RecordCard = lazy(() =>
   import("../../cards/RecordCard").then((module) => ({ default: module.RecordCard })),
 );
@@ -84,6 +88,15 @@ function CardSurface({
 }
 
 /**
+ * A past card's starter puts its words at the head of the main message box,
+ * unsent, as a live card's does; a held box takes none.
+ */
+function draftFromPastCard(text: string): void {
+  const shell = useShellStore.getState();
+  if (mainMessageRefusal(shell) === null) shell.beginDraft(text);
+}
+
+/**
  * One stack entry's surface - a live card with its thread, a task record,
  * or a past card - for whichever role it has on the stage. Only the shown
  * entry is `active`: a prepared successor draws its body alone, and a
@@ -135,6 +148,7 @@ export function EntrySurface({
           !entry.conversation &&
           !entry.browserTaskId &&
           !entry.crewmateTaskId &&
+          !entry.restartLock &&
           !entry.panelCard
         ? cardPresentation(entry)
         : "",
@@ -197,6 +211,7 @@ export function EntrySurface({
           onDrawn={drew}
           onInteraction={onInteraction}
           onPicture={onPicture}
+          onDraft={draftFromPastCard}
         />
         <PastThreadColumn past={past} width={view.thread} />
       </div>
@@ -210,6 +225,7 @@ export function EntrySurface({
         onDrawn={drew}
         onInteraction={onInteraction}
         onPicture={onPicture}
+        onDraft={draftFromPastCard}
       />
     );
   }
@@ -228,6 +244,13 @@ export function EntrySurface({
           onDrawn={drew}
           onPicture={onPicture}
         />
+      </Suspense>
+    );
+  }
+  if (entry.restartLock) {
+    return (
+      <Suspense fallback={null}>
+        <RestartLockCard lock={entry.restartLock} onDrawn={drew} />
       </Suspense>
     );
   }

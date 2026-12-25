@@ -7,12 +7,15 @@ import {
 import {
   type Card,
   type CardRevisionLinks,
-  isPreviewBody,
+  isPlayableBody,
   REVISION_TARGETS_MAX,
   type RevisionTarget,
 } from "@shared/cards";
+import { englishOf, type Said, said } from "@shared/i18n/said";
+import { actionsKey } from "@shared/quietRevision";
 import { cutText } from "@shared/textCut";
-import { actionsKey, mediaOf } from "./cardChanges";
+import { regionLinkSaid } from "@shared/threadLines";
+import { mediaOf } from "./cardChanges";
 
 type Version = Pick<Card, "title" | "body" | "actions" | "pictures">;
 
@@ -20,8 +23,23 @@ function parts(version: Version, identities = true): NavigationPart[] {
   return cardNavigationParts(version.body, mediaOf(version, identities));
 }
 
-export function revisionLinks(previous: Card, next: Card): CardRevisionLinks | undefined {
-  if (!previous.offerId || !next.offerId || !next.lifecycleId) return undefined;
+/**
+ * Where a revision changed a card, in the order its links name them: a body
+ * area by its heading's words, numbered when the heading repeats, and a
+ * change under no heading by its place alone.
+ */
+export type RevisionPlace =
+  | { kind: "title" }
+  | { kind: "preview" }
+  | { kind: "whole" }
+  | { kind: "buttons" }
+  | { kind: "area"; label: string; number: number | undefined; start: number }
+  | { kind: "unnamed"; start: number };
+
+export function revisionPlaces(
+  previous: Version,
+  next: Version,
+): { places: RevisionPlace[]; removed: number } {
   const identities = [...(previous.pictures ?? []), ...(next.pictures ?? [])].every(
     (p) => p.sha256,
   );
@@ -41,45 +59,84 @@ export function revisionLinks(previous: Card, next: Card): CardRevisionLinks | u
     before.filter((p) => p.heading),
     after.filter((p) => p.heading),
   ).added;
-  const targets: RevisionTarget[] = [];
-  const add = (label: string, region: RevisionTarget["region"], start?: number) =>
-    targets.push({
-      id: targets.length,
-      label: cutText(label, 160),
-      region,
-      ...(start === undefined ? {} : { start }),
-    });
-  if (previous.title !== next.title) add("Title", "title");
+  const places: RevisionPlace[] = [];
+  if (previous.title !== next.title) places.push({ kind: "title" });
   const bodyChanged =
     normalizedCardMarkup(previous.body, mediaOf(previous, identities)) !==
     normalizedCardMarkup(next.body, mediaOf(next, identities));
-  if (bodyChanged && isPreviewBody(next.body)) add("Preview updated", "preview");
+  if (bodyChanged && isPlayableBody(next.body)) places.push({ kind: "preview" });
   else if (
     (added.length > 0 || changedHeadings.length > 0) &&
     (before.length > REVISION_TARGETS_MAX ||
       after.length > REVISION_TARGETS_MAX ||
       (added.length - edited) * 2 > after.filter((p) => !p.heading).length)
   )
-    add("Whole card", "whole");
+    places.push({ kind: "whole" });
   else {
     const areas = new Set<number>();
-    let unheaded = 0;
     const headings = after.filter((p) => p.heading);
     for (const part of [...added, ...changedHeadings].sort((a, b) => a.start - b.start)) {
       const area = part.area;
       if (!area) {
-        add(`Change ${++unheaded}`, "body", part.start);
+        places.push({ kind: "unnamed", start: part.start });
         continue;
       }
       if (areas.has(area.start)) continue;
       areas.add(area.start);
       const repeated = headings.filter((p) => p.area?.label === area.label);
-      const number =
-        repeated.length > 1 ? ` ${repeated.findIndex((p) => p.start === area.start) + 1}` : "";
-      add(`${cutText(area.label || "Change", 160 - number.length)}${number}`, "body", part.start);
+      places.push({
+        kind: "area",
+        label: area.label,
+        number:
+          repeated.length > 1 ? repeated.findIndex((p) => p.start === area.start) + 1 : undefined,
+        start: part.start,
+      });
     }
   }
-  if (actionsKey(previous.actions) !== actionsKey(next.actions)) add("Buttons", "buttons");
+  if (actionsKey(previous.actions) !== actionsKey(next.actions)) places.push({ kind: "buttons" });
+  return { places, removed };
+}
+
+export function revisionLinks(previous: Card, next: Card): CardRevisionLinks | undefined {
+  if (!previous.offerId || !next.offerId || !next.lifecycleId) return undefined;
+  const { places, removed } = revisionPlaces(previous, next);
+  const targets: RevisionTarget[] = [];
+  // A link keeps its English beside the fact it was worded from, if any, so
+  // the window words it in its own language and an older one reads the English.
+  const add = (region: RevisionTarget["region"], words: string | Said, start?: number) =>
+    targets.push({
+      id: targets.length,
+      label: cutText(typeof words === "string" ? words : englishOf(words), 160),
+      region,
+      ...(start === undefined ? {} : { start }),
+      ...(typeof words === "string" || region !== "body" ? {} : { said: words }),
+    });
+  let unheaded = 0;
+  for (const place of places) {
+    if (
+      place.kind === "title" ||
+      place.kind === "preview" ||
+      place.kind === "whole" ||
+      place.kind === "buttons"
+    )
+      add(place.kind, regionLinkSaid(place.kind));
+    else if (place.kind === "unnamed")
+      add("body", said("cardRevisionLinkChange", { number: ++unheaded }), place.start);
+    else if (!place.label)
+      add(
+        "body",
+        place.number === undefined
+          ? said("cardRevisionLinkBlankHeading")
+          : said("cardRevisionLinkChange", { number: place.number }),
+        place.start,
+      );
+    else if (place.number === undefined) add("body", place.label, place.start);
+    else {
+      const number = ` ${place.number}`;
+      const name = cutText(place.label, 160 - number.length);
+      add("body", said("cardRevisionLinkNumbered", { name, number: place.number }), place.start);
+    }
+  }
   return {
     lifecycleId: next.lifecycleId,
     offerId: next.offerId,
@@ -125,7 +182,7 @@ export function resolveRevisionTargets(
   const parsed = versions.map((v) => parts(v, identities));
   return targets.flatMap((target) => {
     if (target.region !== "body") {
-      if (target.region === "preview" && !isPreviewBody(versions.at(-1)?.body ?? "")) return [];
+      if (target.region === "preview" && !isPlayableBody(versions.at(-1)?.body ?? "")) return [];
       return target.region === "buttons" && !versions.at(-1)?.actions.length ? [] : [target];
     }
     const original = parsed[0]?.find((p) => p.start === target.start);

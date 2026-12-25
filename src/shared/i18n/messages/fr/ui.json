@@ -1,5 +1,15 @@
 {
   "uiButtonPending": "En cours...",
+  "uiCallArmed": "En attente de votre accord",
+  "uiCallConnecting": "Connexion…",
+  "uiCallControls": "Appel avec votre second",
+  "uiCallEnd": "Raccrocher",
+  "uiCallMute": "Couper le micro",
+  "uiCallMuted": "Micro coupé",
+  "uiCallMutedKey": "Micro coupé · {key} droite ouvre le micro",
+  "uiCallSpoken": "Dit pendant un appel",
+  "uiCallStart": "Appeler votre second",
+  "uiCallUnmute": "Rétablir le micro",
   "uiCardFind": "Rechercher dans cette carte",
   "uiCardFindClose": "Fermer la recherche",
   "uiCardFindCount": "{current} sur {total}",
@@ -9,6 +19,7 @@
   "uiCardFindPrevious": "Résultat précédent",
   "uiCardKindAttention": "Attention",
   "uiCardKindDecision": "Décision",
+  "uiCardKindEnded": "Terminée",
   "uiCardKindNote": "Note",
   "uiCardKindTask": "Tâche",
   "uiCardListAside": {
@@ -34,6 +45,7 @@
   "uiCardPutEveryCardAside": "Mettre toutes les cartes de côté",
   "uiCardPutEveryCardAsideRest": "Mettre toutes les cartes de côté · chacune attend dans Tâches, revient dès qu’elle change",
   "uiCardRestore": "Restaurer la carte",
+  "uiCardStackMarkShownRead": "Marquer cette carte comme lue",
   "uiCardStackNew": {
     "plural": "count",
     "one": "{count} nouvelle",
@@ -80,6 +92,7 @@
   "uiPictureViewerPicturesFrom": "Images de {title}",
   "uiPictureViewerPlay": "Lire",
   "uiPictureViewerPrevious": "Image précédente",
+  "uiPictureViewerRemove": "Retirer du message",
   "uiPictureViewerReplay": "Revoir",
   "uiPictureViewerSaveFailed": "Impossible d’enregistrer l’image",
   "uiPictureViewerSaveToDownloads": "Enregistrer dans Téléchargements",
@@ -100,7 +113,7 @@
   "uiSlotHigh": "Difficile",
   "uiSlotLow": "Simple",
   "uiSlotMedium": "Normale",
-  "uiSlotPremium": "Premium",
+  "uiSlotPremium": "À la demande",
   "uiSubscriptionPinModel": "Épingler le modèle",
   "uiSubscriptionUnpinModel": "Désépingler le modèle",
   "uiTaskFactsAllDone": "Tout est terminé",
@@ -111,9 +124,9 @@
   "uiTaskFactsDifficulty": "Difficulté",
   "uiTaskFactsFoldedDone": {
     "plural": "count",
-    "one": "{count} terminée",
-    "many": "{count} terminées",
-    "other": "{count} terminées"
+    "one": "{count} faite",
+    "many": "{count} faites",
+    "other": "{count} faites"
   },
   "uiTaskFactsFoldedMore": {
     "plural": "count",
@@ -150,6 +163,7 @@
   "uiTaskPriorityNormal": "Normale",
   "uiTaskPriorityUrgent": "Urgente",
   "uiTaskResourceRun": "Exécution",
+  "uiTaskResourceRunDisk": "en attente d’espace disque · {space} Go libres",
   "uiTaskResourceRunFree": {
     "plural": "processors",
     "one": "premier dans la file · {processors} processeur et {memory} Go libres",
@@ -158,6 +172,12 @@
   },
   "uiTaskResourceRunHigh": "priorité haute",
   "uiTaskResourceRunLow": "priorité basse",
+  "uiTaskResourceRunProgramEnded": {
+    "plural": "processes",
+    "one": "Programme terminé sur {computer} · {processes} processus restant",
+    "many": "Programme terminé sur {computer} · {processes} processus restants",
+    "other": "Programme terminé sur {computer} · {processes} processus restants"
+  },
   "uiTaskResourceRunUnavailable": "État d’exécution indisponible sur {computer}",
   "uiTaskResourceRunUrgent": "urgente",
   "uiTaskResourceRunWaited": {

@@ -1,5 +1,15 @@
 {
   "uiButtonPending": "Выполняется…",
+  "uiCallArmed": "Ждёт вашего согласия",
+  "uiCallConnecting": "Соединение…",
+  "uiCallControls": "Звонок со старпомом",
+  "uiCallEnd": "Завершить звонок",
+  "uiCallMute": "Выключить микрофон",
+  "uiCallMuted": "Микрофон выключен",
+  "uiCallMutedKey": "Микрофон выключен · правый {key} включает его",
+  "uiCallSpoken": "Сказано во время звонка",
+  "uiCallStart": "Позвонить старпому",
+  "uiCallUnmute": "Включить микрофон",
   "uiCardFind": "Найти в этой карточке",
   "uiCardFindClose": "Закрыть поиск",
   "uiCardFindCount": "{current} из {total}",
@@ -9,6 +19,7 @@
   "uiCardFindPrevious": "Предыдущее совпадение",
   "uiCardKindAttention": "Внимание",
   "uiCardKindDecision": "Решение",
+  "uiCardKindEnded": "Завершена",
   "uiCardKindNote": "Заметка",
   "uiCardKindTask": "Задача",
   "uiCardListAside": {
@@ -36,6 +47,7 @@
   "uiCardPutEveryCardAside": "Убрать все карточки в сторону",
   "uiCardPutEveryCardAsideRest": "Убрать все карточки в сторону · каждая ждёт в Задачах и вернётся, когда изменится",
   "uiCardRestore": "Восстановить размер карточки",
+  "uiCardStackMarkShownRead": "Отметить эту карточку как прочитанную",
   "uiCardStackNew": {
     "plural": "count",
     "one": "{count} новая",
@@ -83,6 +95,7 @@
   "uiPictureViewerPicturesFrom": "Изображения: {title}",
   "uiPictureViewerPlay": "Воспроизвести",
   "uiPictureViewerPrevious": "Предыдущее изображение",
+  "uiPictureViewerRemove": "Убрать из сообщения",
   "uiPictureViewerReplay": "Воспроизвести снова",
   "uiPictureViewerSaveFailed": "Не удалось сохранить изображение",
   "uiPictureViewerSaveToDownloads": "Сохранить в «Загрузки»",
@@ -103,7 +116,7 @@
   "uiSlotHigh": "Сложная",
   "uiSlotLow": "Простая",
   "uiSlotMedium": "Обычная",
-  "uiSlotPremium": "Премиум",
+  "uiSlotPremium": "По запросу",
   "uiSubscriptionPinModel": "Закрепить модель",
   "uiSubscriptionUnpinModel": "Открепить модель",
   "uiTaskFactsAllDone": "Всё готово",
@@ -114,10 +127,10 @@
   "uiTaskFactsDifficulty": "Сложность",
   "uiTaskFactsFoldedDone": {
     "plural": "count",
-    "one": "готово: {count}",
-    "few": "готово: {count}",
-    "many": "готово: {count}",
-    "other": "готово: {count}"
+    "one": "{count} готово",
+    "few": "{count} готово",
+    "many": "{count} готово",
+    "other": "{count} готово"
   },
   "uiTaskFactsFoldedMore": {
     "plural": "count",
@@ -156,6 +169,7 @@
   "uiTaskPriorityNormal": "Обычный",
   "uiTaskPriorityUrgent": "Срочно",
   "uiTaskResourceRun": "Запуск",
+  "uiTaskResourceRunDisk": "ждёт места на диске · свободно: {space} ГБ",
   "uiTaskResourceRunFree": {
     "plural": "processors",
     "one": "первый в очереди · свободно: {processors} процессор и {memory} ГБ",
@@ -165,6 +179,13 @@
   },
   "uiTaskResourceRunHigh": "высокий приоритет",
   "uiTaskResourceRunLow": "низкий приоритет",
+  "uiTaskResourceRunProgramEnded": {
+    "plural": "processes",
+    "one": "Программа завершилась на компьютере {computer} · остался {processes} процесс",
+    "few": "Программа завершилась на компьютере {computer} · осталось {processes} процесса",
+    "many": "Программа завершилась на компьютере {computer} · осталось {processes} процессов",
+    "other": "Программа завершилась на компьютере {computer} · осталось {processes} процесса"
+  },
   "uiTaskResourceRunUnavailable": "Состояние запуска недоступно на компьютере {computer}",
   "uiTaskResourceRunUrgent": "срочно",
   "uiTaskResourceRunWaited": {

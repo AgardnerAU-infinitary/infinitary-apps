@@ -103,7 +103,7 @@ extension PhoneJourney {
         XCTAssertTrue(shownCopy.contains { $0.hasSuffix("/harbour-launch-window.pdf") }, "No copy under its name")
         let share = app.buttons["Share"].firstMatch
         XCTAssertTrue(share.waitForPresence(timeout: 10), app.debugDescription)
-        tapOnPhone(share)
+        tapOnPhone(whereSteady: share, in: app)
         let sheet = app.otherElements["ActivityListView"]
         XCTAssertTrue(sheet.waitForPresence(timeout: 20), "Share brought up no share sheet\n\(app.debugDescription)")
         picture("card-file-share")
@@ -177,6 +177,8 @@ extension PhoneJourney {
         showCard(againTitle)
         let noteDone = app.buttons["note-done"]
         XCTAssertTrue(noteDone.waitForPresence(timeout: 10), app.debugDescription)
+        // INF-14163: a note's button takes no press until its body has drawn.
+        waitUntilEnabled(noteDone)
         tapOnPhone(noteDone)
         XCTAssertTrue(cardHeading(againTitle).waitForAbsence(timeout: 10), app.debugDescription)
         _ = try await home("sent-past", body: againID)
@@ -210,12 +212,7 @@ extension PhoneJourney {
     }
 
     func noCopies(_ why: String) async throws {
-        let deadline = Date().addingTimeInterval(10)
-        var left = try await copies()
-        while !left.isEmpty, Date() < deadline {
-            try await Task.sleep(for: .milliseconds(250))
-            left = try await copies()
-        }
+        let left = try await readPhoneUntil(10, read: { try await copies() }) { $0.isEmpty }
         XCTAssertEqual(left, [], why)
     }
 

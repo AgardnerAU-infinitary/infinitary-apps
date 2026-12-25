@@ -1,20 +1,37 @@
 import type { NetworkInterfaceInfo } from "node:os";
-import { type DeviceGrant, type HomeVia, splitDialAddress } from "@shared/devices";
-import { isThisMachine } from "../connection/addresses";
+import {
+  type DeviceGrant,
+  type HomeVia,
+  type PairingLink,
+  parsePairingLink,
+  splitDialAddress,
+} from "@shared/devices";
+import type { RemoteKind } from "@shared/remoteAccess";
+import { isLoopback, isThisMachine } from "../connection/addresses";
 import type { HomePlace } from "./words";
 
 /**
  * Where a home's link or grant sends this Mac, as its person knows it. One
  * that reaches its home through the home's SSH connection names the home's
  * loopback, the far end of that connection, which is never this Mac's own.
+ *
+ * Loopback is always this Mac. Any other address is this Mac's own only
+ * when it is on this Mac's interface list and the home has not said this
+ * computer runs elsewhere (`onHomeMac`, which a grant keeps from its join
+ * and welcomes): an address on that list is no proof the home listens here,
+ * since WSL 2 under mirrored networking lists every address of the Windows
+ * PC around it, where a port forward may carry the dial to another computer
+ * (#1585). The home's yes adds no address: one off the list cannot be
+ * dialed at loopback, so its grant keeps the home's routes to find it.
  */
 export function homePlace(
-  reach: { at: string; via?: HomeVia },
+  reach: { at: string; via?: HomeVia; onHomeMac?: boolean },
   interfaces?: () => NodeJS.Dict<NetworkInterfaceInfo[]>,
 ): HomePlace {
   const host = splitDialAddress(reach.at)?.host ?? reach.at;
   if (reach.via === "ssh") return { host, thisMac: false, overSsh: true };
-  return { host, thisMac: isThisMachine(host, interfaces?.()) };
+  if (isLoopback(host)) return { host, thisMac: true };
+  return { host, thisMac: reach.onHomeMac !== false && isThisMachine(host, interfaces?.()) };
 }
 
 /**
@@ -43,4 +60,34 @@ export function onHomeMac(
   if (grant.onHomeMac !== undefined) return grant.onHomeMac;
   const place = homePlace(grant, interfaces);
   return place.overSsh ? grant.kind === "work" : place.thisMac;
+}
+
+/**
+ * The kinds of remote access this computer's work for its home is, for the
+ * organization's policy (`remoteAllowed`): another account's on the home's own
+ * computer, or another computer's; both while it has joined no home.
+ */
+export function workKindsOf(
+  grant: Pick<DeviceGrant, "kind" | "at" | "via" | "onHomeMac"> | null | undefined,
+  interfaces?: () => NodeJS.Dict<NetworkInterfaceInfo[]>,
+): RemoteKind[] {
+  if (!grant) return ["work-computers", "this-computer-users"];
+  return [onHomeMac(grant, interfaces) ? "this-computer-users" : "work-computers"];
+}
+
+/**
+ * The kind a pairing link's work would be, read from the link's own address
+ * before any dial: null when the text is no link, which joining reports.
+ */
+export function linkWorkKinds(
+  text: string,
+  interfaces?: () => NodeJS.Dict<NetworkInterfaceInfo[]>,
+): RemoteKind[] | null {
+  let link: PairingLink;
+  try {
+    link = parsePairingLink(text);
+  } catch {
+    return null;
+  }
+  return workKindsOf(link, interfaces);
 }

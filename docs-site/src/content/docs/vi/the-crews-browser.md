@@ -1,29 +1,4 @@
 ---
-source:
-  start:
-    "97a4321c6dc93ec5"
-  "#a-tasks-own-browser":
-    "3eddf9eae476bf9b"
-  "#how-it-finds-pages":
-    "07592330cd06580f"
-  "#watch-it-work":
-    "5c437ad4a0b07294"
-  "#take-control":
-    "80e0d46038b47f19"
-  "#point-at-a-place-on-the-page":
-    "510b7d8da72dba9b"
-  "#when-a-page-needs-you":
-    "00899ce5117f2c30"
-  "#signed-in-sites":
-    "9238972fb5a402e0"
-  "#private-sites":
-    "06be0830f254c7a1"
-  "#purchases-and-bookings-are-yours":
-    "9ddf67213f52de9a"
-  "#files-and-downloads":
-    "e5a532ba7dfc59d5"
-  "#on-your-other-computers":
-    "74cb53fc5e7c75ef"
 title: Trình duyệt của thủy thủ đoàn
 description: Một thủy thủ có thể mở trang web trong trình duyệt riêng cho tác vụ của mình. Hãy theo dõi nó, tiếp quản khi một trang cần bạn, và quyết định những đăng nhập nào của bạn mà các tác vụ sau được dùng.
 ---
@@ -45,6 +20,7 @@ Nếu máy tính làm việc mất kết nối khi máy tính chính tắt trìn
 Trình duyệt chạy trên máy tính nơi tác vụ chạy, và thuộc về riêng tác vụ đó.
 Nó bắt đầu trống và chưa đăng nhập vào đâu cả, tách biệt với trình duyệt của bạn, nên không bao giờ dùng các đăng nhập, lịch sử hay mật khẩu đã lưu của trình duyệt của bạn.
 Khi Google Chrome hoặc Microsoft Edge được cài trên máy tính đó, trình duyệt của tác vụ chạy trong đó, cũng tách biệt như vậy; nếu không, nó dùng trình duyệt riêng của Infinitary.
+Google từ chối đăng nhập trong trình duyệt tích hợp vào ứng dụng, nên muốn đăng nhập Google trong trình duyệt của tác vụ thì máy tính đó cần có Google Chrome; nếu không có, dòng bên dưới ô địa chỉ sẽ cho biết.
 Trên máy tính do tổ chức của bạn quản lý, quản trị viên có thể yêu cầu dùng Chrome hoặc Edge: khi đó mỗi trình duyệt khởi động với một hồ sơ mới theo chính sách trình duyệt của tổ chức, và nếu không dùng được cái nào, trình duyệt không mở, đồng thời thủy thủ và thẻ Trình duyệt cho biết lý do.
 Cửa sổ của nó luôn được thu nhỏ, và việc thủy thủ chụp ảnh trang không bao giờ đưa nó lên màn hình của bạn.
 Nó có thể hiện ra trong chốc lát khi một trang web mở trang thứ hai, và trên Linux cũng vậy khi trình duyệt mở ra.
@@ -63,7 +39,8 @@ Một trang yêu cầu passkey sẽ được báo là không có, nên trang đ�
 Khi một trang cần đăng nhập, mã hoặc thanh toán, thủy thủ sẽ hỏi bạn ([bên dưới](#when-a-page-needs-you)).
 
 Trình duyệt dừng khi thủy thủ đóng nó, khi bạn nhấn **Dừng trình duyệt**, khi tác vụ của nó đóng, sau 30 phút không dùng trong lúc không ai theo dõi, hoặc khi Infinitary thoát.
-Một máy tính chạy tối đa bốn trình duyệt tác vụ cùng lúc.
+Mỗi máy tính chạy cùng lúc số trình duyệt tác vụ mà bộ nhớ của nó cho phép: một cho mỗi 4 GB, tối đa một cho mỗi bộ xử lý, và không bao giờ quá 16.
+Máy tính 16 GB chạy bốn, máy 8 GB chạy hai.
 
 ## Cách thủy thủ tìm trang {#how-it-finds-pages}
 
@@ -113,6 +90,7 @@ Khi bạn đang điều khiển:
 - một trang web không trả lời qua https, hoặc một liên kết dẫn tới http thường, sẽ đưa ra **Mở qua http** ở dòng dưới ô địa chỉ; cú nhấp của bạn mở trang đó qua http cho đến khi bạn trả lại quyền điều khiển, ô địa chỉ ghi **Không bảo mật** trong lúc bạn ở đó, và thủy thủ vẫn chỉ mở trang web qua https;
 - một trang yêu cầu camera, micrô, bộ nhớ tạm hoặc thông báo của bạn sẽ hỏi bạn ở một dòng phía trên trang, với **Cho phép một lần** và **Để sau**, và Trả lại quyền điều khiển sẽ thu hồi những gì bạn đã cho phép;
 - một trang yêu cầu một tệp sẽ mở trình chọn tệp riêng của Infinitary cho bạn.
+  Với trang trên máy tính của thuyền phó, hãy chọn tệp trên máy tính bạn đang dùng.
 
 Sau khi bạn trao lại, thủy thủ nhìn lại trang từ đầu.
 Thủy thủ không đọc những gì bạn đã gõ vào các ô của trang: chúng hiển thị là đã điền, với nội dung được ẩn.
@@ -171,8 +149,8 @@ Dòng dưới trang cho biết trường hợp nào, chẳng hạn “tạm th�
 Mỗi máy tính giữ các đăng nhập riêng, và không đăng nhập nào được sao chép sang máy tính khác hay vào một tệp.
 Chúng nằm trong hồ sơ trình duyệt của máy tính đó, không nằm trong kho lưu trữ được bảo vệ, nên chúng an toàn đúng bằng mức an toàn của tài khoản đăng nhập và ổ đĩa của chính máy tính đó.
 
-Trên máy tính nơi thuyền phó của bạn sống, danh sách nằm trong Cài đặt → **Bí mật**, dưới **Trang đã đăng nhập**, với các trang của mỗi máy tính dưới tên của máy.
-Trên một máy tính điều khiển thuyền phó từ nơi khác, danh sách nằm trong Cài đặt → **Chung**, dưới **Đăng nhập trang web**.
+Trên mọi máy tính, kể cả máy điều khiển thuyền phó từ nơi khác, danh sách nằm trong Cài đặt → **Bí mật**, dưới **Trang đã đăng nhập**, với các trang của mỗi máy tính dưới tên của máy.
+Trên một máy tính không giữ bí mật được bảo vệ nào, Bí mật chỉ có danh sách này.
 Mỗi trang hiển thị thời điểm bạn đăng nhập, quy tắc **Các tác vụ sau** của nó và **Gỡ bỏ**, nút này đăng xuất trang đó trên máy tính đó ngay lập tức.
 **Gỡ bỏ tất cả** đăng xuất máy tính đó khỏi mọi trang, kể cả những đăng nhập chưa bao giờ được thêm vào danh sách.
 
@@ -221,7 +199,7 @@ Một tệp thủy thủ không có là việc bạn đưa: thủy thủ hỏi b
 ## Trên các máy tính khác của bạn {#on-your-other-computers}
 
 Một tác vụ chạy trên máy tính khác của bạn có trình duyệt ở đó.
-Bạn theo dõi và tiếp quản nó từ bất kỳ cửa sổ nào, như với một trình duyệt trên máy tính này.
+Bạn theo dõi và tiếp quản nó từ bất kỳ cửa sổ nào, như với một trình duyệt trên máy tính bạn đang dùng.
 Máy tính đó giữ các trang đã đăng nhập riêng, và danh sách [trang riêng tư](#private-sites) cũng áp dụng ở đó.
 Một trang ở đó yêu cầu một tệp khi bạn đang điều khiển sẽ chờ thủy thủ, vì trình chọn tệp của Infinitary không đến được máy tính đó.
 Xem [Các máy tính khác của bạn](/vi/your-other-computers/).

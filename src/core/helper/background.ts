@@ -24,6 +24,8 @@ import {
   type Launcher,
   launchdLifecycle,
   plistString,
+  reloadAgent,
+  reloadAgentCommand,
   type StopAnswer,
   type Systemctl,
   systemdLifecycle,
@@ -32,6 +34,7 @@ import {
   wantedBy,
 } from "./serviceLifecycle";
 import { trialPathOf } from "./updateTrial";
+import type { WindowsCopies } from "./windowsCopy";
 import {
   createTask,
   requestRunStop,
@@ -73,7 +76,16 @@ import {
 export type ServiceManager =
   | { launchctl: Launchctl }
   | { systemctl: Systemctl; configHome: string; runtime?: () => SystemdRuntime }
-  | { schtasks: Schtasks; account: string };
+  | {
+      schtasks: Schtasks;
+      account: string;
+      /**
+       * Where the work keeps copies of its own, apart from the installed app
+       * (docs/helper.md, "A Windows PC's own copy"); none where they cannot be
+       * kept, and then the work goes on starting the installed app.
+       */
+      copies?: WindowsCopies;
+    };
 
 export type BackgroundContext = {
   flavor: BuildFlavor;
@@ -140,9 +152,14 @@ export function serviceLabel(flavor: BuildFlavor, spelling: Spelling = OWN_IDENT
 
 /** What Firstmate set up outside its data folder here, or nothing when it set up nothing. */
 export function readInstalled(dataDir: string): Installed {
+  return readInstalledAt(join(dataDir, INSTALLED_FILE));
+}
+
+/** `readInstalled` of a record kept elsewhere, such as one an update set aside. */
+export function readInstalledAt(path: string): Installed {
   try {
     const { version: _version, ...installed } = installedSchema.parse(
-      JSON.parse(readFileSync(join(dataDir, INSTALLED_FILE), "utf8")),
+      JSON.parse(readFileSync(path, "utf8")),
     );
     return installed;
   } catch {
@@ -183,7 +200,7 @@ export function servicePlist(options: {
   return agentPlist({
     label: options.label,
     launcher: options.launcher,
-    command: ["work", "run"],
+    command: ["work", "run", "--background"],
     keepAlive: { whilePresent: [join(options.dataDir, "home.json")] },
     interactive: options.interactive === true,
     log: join(options.dataDir, "service.log"),
@@ -205,7 +222,7 @@ export function serviceUnit(options: {
     title: 'Infinitary\'s work for this user (docs/helper.md, "In the background").',
     description: "Infinitary work",
     launcher: options.launcher,
-    command: ["work", "run"],
+    command: ["work", "run", "--background"],
     keepAlive: {
       whilePresent: [join(options.dataDir, "home.json"), join(options.dataDir, "left.json")],
     },
@@ -228,12 +245,35 @@ export function runAgentEnv(label: string, env: Readonly<Record<string, string>>
 }
 
 /**
+ * The ends of `<app> run` its Linux unit never starts again, since the same
+ * version started again only ends the same way: a settings file to fix, 78
+ * (`RUN_SETTINGS_EXIT`), and a data folder this version refuses until a
+ * person acts, 65 (`RUN_REFUSED_EXIT`, both src/main/runCommand.ts). A run a
+ * Mac's agent started ends them with 0 instead (`agentRunExit`).
+ */
+export const BOOT_UNIT_KEEPS_STOPPED: readonly number[] = [78, 65];
+
+/**
+ * The code a run its own agent started, under `manager`, exits with for an
+ * end with `code`. launchd starts a run that failed again ten seconds later
+ * and cannot spare one code as the Linux unit spares `BOOT_UNIT_KEEPS_STOPPED`
+ * (`bootPlist`), so under launchd those ends exit 0, which it leaves as it
+ * leaves a clean stop; the agent stays, so the next login starts the run
+ * once, as the Linux unit's next start does. Every other end keeps its code:
+ * an update's 75 and a crash are still started again.
+ */
+export function agentRunExit(code: number, manager: ServiceManager | null): number {
+  if (!manager || !("launchctl" in manager)) return code;
+  return BOOT_UNIT_KEEPS_STOPPED.includes(code) ? 0 : code;
+}
+
+/**
  * The service `infinitary start-at-boot` sets up (docs/run.md, "Starting at
  * boot"), the window's run agent too: `<app> run` started by this user's own
  * systemd at their login, and at boot once the user lingers. A failure starts
  * it again ten seconds later, an update's exit 75 among them, so the new
- * version runs; a clean stop (exit 0) and a settings file to fix (exit 78) do
- * not. What it says goes to this user's journal.
+ * version runs; a clean stop (exit 0) and `BOOT_UNIT_KEEPS_STOPPED` do not.
+ * What it says goes to this user's journal.
  */
 export function bootUnit(options: {
   launcher: Launcher;
@@ -245,7 +285,7 @@ export function bootUnit(options: {
     description: "Infinitary",
     launcher: options.launcher,
     command: ["run", ...(options.settings ? ["--settings", options.settings] : [])],
-    keepAlive: { afterFailure: { preventExit: 78 } },
+    keepAlive: { afterFailure: { preventExits: BOOT_UNIT_KEEPS_STOPPED } },
     env: options.env,
   });
 }
@@ -259,7 +299,8 @@ export function bootUnit(options: {
  * keeps the keychain's lock per session (the captain's choice on INF-1659).
  * It is kept to the logged-in session, never a remote connection's. A failure
  * starts it again, an update's exit 75 among them, so the new version runs; a
- * clean stop (exit 0) does not. It runs at the priority of an app the person
+ * clean stop (exit 0) does not, nor a refusal only a person clears, which its
+ * run ends with 0 (`agentRunExit`). It runs at the priority of an app the person
  * started, as the home's own work does (INF-247). What it says goes to `log`.
  * The window's own agent for the run it starts is this one too, in the same
  * file while Start at login is on (`startRunAgent`, ./runAgent.ts).
@@ -654,34 +695,24 @@ export function rewriteInBackground(
  * agent's own run: what an update that rewrote the agent of the run asking
  * does last (`./update.ts`, "Kept here first"). Taking the agent away ends
  * every process of its run but one in a session of its own, so a shell in
- * its own session takes it away and sets it up again, outliving the run; a
- * stand-in asked in this process is asked here, in the same order. Nothing
- * is waited for: run from that agent, the first step ends this process.
+ * its own session takes it away and sets it up again, outliving the run,
+ * and waits for launchd to let the ending run's label go before it loads
+ * the file (`reloadAgentCommand`); a stand-in asked in this process is
+ * asked here, in the same order. Nothing is waited for: run from that
+ * agent, the first step ends this process.
  */
 export async function reloadInBackground(
   context: BackgroundContext,
   service: Service,
 ): Promise<void> {
   if (!("launchctl" in context)) throw new Error("Only a Mac's agent is read anew this way.");
-  const domain = `gui/${context.uid}`;
   const { launchctl } = context;
   if (!launchctl.program) {
-    await launchctl(["bootout", `${domain}/${service.label}`]);
-    await launchctl(["bootstrap", domain, service.file]);
+    await reloadAgent(launchctl, context.uid, service);
     return;
   }
-  spawn(
-    "/bin/sh",
-    [
-      "-c",
-      '"$0" bootout "$1"; "$0" bootstrap "$2" "$3"',
-      launchctl.program,
-      `${domain}/${service.label}`,
-      domain,
-      service.file,
-    ],
-    { detached: true, stdio: "ignore", env: hostEnv() },
-  ).unref();
+  const [shell, ...args] = reloadAgentCommand(launchctl.program, context.uid, service);
+  spawn(shell, args, { detached: true, stdio: "ignore", env: hostEnv() }).unref();
 }
 
 /**

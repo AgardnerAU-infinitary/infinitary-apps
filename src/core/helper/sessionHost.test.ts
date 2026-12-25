@@ -1,5 +1,13 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
+import { UseOnLeftOut } from "@shared/accountUseOn";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { fenceClosing, fenceOpening } from "@shared/outsideData";
 import {
@@ -10,6 +18,7 @@ import {
 } from "@shared/work";
 import { describe, expect, it, vi } from "vitest";
 import { expectBytesEqual } from "../../../tests/helpers/expectBytes";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { scriptedClaudeWorld } from "../../../tests/helpers/scriptedClaudeContract";
 import {
   api,
@@ -22,11 +31,13 @@ import {
   TASK,
 } from "../../../tests/helpers/sessionHostWorld";
 import { CONTRACT_CHANGES } from "../connection/contractChanges";
+import type { SecretsCommand } from "../secrets/requests";
 import { answersDir, savedAnswerText } from "../session/answerFiles";
 import { compactionNow, SESSION_COMPACTION } from "../session/compaction";
 import type { ConversationFacts } from "../session/conversationRules";
-import type { SessionSpec } from "../session/session";
+import type { SessionEvent, SessionSpec } from "../session/session";
 import { PlacedTasks } from "./placedTasks";
+import type { SessionHostOptions } from "./sessionHostOptions";
 import { PLACED_REQUEST_WAIT_MS } from "./toolWait";
 
 /**
@@ -80,6 +91,14 @@ describe("a conversation held on a computer that runs work", () => {
       GIT_COMMITTER_NAME: "Ada Lovelace",
       GIT_COMMITTER_EMAIL: "ada@example.com",
     });
+  });
+
+  // INF-13003's finding 2, approved: a crewmate's client keeps its own scratch in its task's
+  // temporary folder, which the task's close removes, on the computer that runs it too.
+  it("opens a conversation whose client scratch is its task's temporary folder there", async () => {
+    const at = await placed();
+    await at.open();
+    expect(at.opened[0]?.scratch).toBe(join(at.dataDir, "tasks", TASK, "temp"));
   });
 
   it("INF-2214 preserves response correlation through the home", async () => {
@@ -379,6 +398,58 @@ describe("a conversation held on a computer that runs work", () => {
     await expect.poll(() => readFileSync(outbox, "utf8")).toBe(`${JSON.stringify(newest)}\n`);
   });
 
+  // INF-14680, from INF-14670's approved plan: a computer that runs work
+  // stays awake from a turn's start to its end, which is what it hears here.
+  it("says work runs here from a turn's start to its end, and nothing between turns", async () => {
+    const at = await placed();
+    await at.open();
+    const heard: boolean[] = [];
+    at.host().onWorking((working) => heard.push(working));
+    model([{ text: "Done." }]);
+    await at.order("inf:session:prompt", [{ orderId: "awake:1", task: TASK, text: "Do it." }]);
+    await at.ended(1);
+    model([{ text: "Done again." }]);
+    await at.order("inf:session:prompt", [{ orderId: "awake:2", task: TASK, text: "Again." }]);
+    await at.ended(2);
+    expect(heard).toEqual([false, true, false, true, false]);
+  });
+
+  // INF-14680: a Claude crewmate's own continuation is work running here too,
+  // so the computer stays awake through it (review finding helper-continuation-no-hold).
+  it("says work runs here through a crewmate's own continuation until it ends", async () => {
+    const at = await placed();
+    const factory = (
+      at.host() as unknown as {
+        options: {
+          factories: {
+            pi: {
+              open: (
+                spec: never,
+              ) => Promise<{ subscribe(listener: (event: SessionEvent) => void): () => void }>;
+            };
+          };
+        };
+      }
+    ).options.factories.pi;
+    const open = factory.open.bind(factory);
+    const listeners: ((event: SessionEvent) => void)[] = [];
+    vi.spyOn(factory, "open").mockImplementation(async (spec) => {
+      const session = await open(spec);
+      const subscribe = session.subscribe.bind(session);
+      session.subscribe = (listener) => {
+        listeners.push(listener);
+        return subscribe(listener);
+      };
+      return session;
+    });
+    await at.open();
+    const heard: boolean[] = [];
+    at.host().onWorking((working) => heard.push(working));
+    for (const listener of listeners) listener({ type: "continuation_started" });
+    for (const listener of listeners) listener({ type: "continuation_ended" });
+    expect(heard).toEqual([false, true, false]);
+  });
+
   it("answers an order it already applied as it did, without doing it again", async () => {
     const at = await placed();
     const opened = await at.open();
@@ -598,6 +669,159 @@ describe("a conversation held on a computer that runs work", () => {
     await expect(
       at.order("inf:session:open", [{ orderId: `open:${TASK}:2`, task: TASK, spec: at.spec }]),
     ).rejects.toThrow("The renewal could not be read.");
+  });
+
+  // `account-use-on.md`: an open refused because every account there that could serve it leaves the
+  // task's project out says so beside why, so the home says its own Use on wait.
+  it("says an open left nothing here because Use on there leaves the task's project out", async () => {
+    const at = await placed();
+    const { options } = at.host() as unknown as { options: SessionHostOptions };
+    vi.spyOn(options, "bind").mockRejectedValueOnce(new UseOnLeftOut());
+    const answer = await at.order("inf:session:open", [
+      { orderId: `open:${TASK}:1`, task: TASK, spec: { ...at.spec, notOpened: true } },
+    ]);
+    expect(answer).toEqual({ notOpened: new UseOnLeftOut().message, leftOut: true });
+    expect(at.opened).toEqual([]);
+  });
+
+  // docs/helper.md, "Its working copies": the conversation works in the task's own working copy
+  // there, so an open before that copy is made starts none.
+  it("opens nothing for a task with no working copy there yet, and opens once it has one", async () => {
+    const at = await placed({ copies: true });
+    await expect(at.open()).rejects.toThrow("This task has no working copy here yet.");
+    expect(at.opened).toEqual([]);
+    mkdirSync(join(at.dataDir, "worktrees", TASK), { recursive: true });
+    await at.order("inf:session:open", [{ orderId: `open:${TASK}:2`, task: TASK, spec: at.spec }]);
+    expect(at.opened).toHaveLength(1);
+  });
+
+  // docs/helper.md, "Crew speed on the executing computer": the newest open's opt-in makes that
+  // computer ask its home for the speed of each request, and the home's timeline hears what went.
+  it("asks the home each request's crew speed while the newest open names it, and tells the home what it sent", async () => {
+    const at = await placed();
+    at.home.route("inf:work:speed", async (request) =>
+      (request.model as { id: string }).id === "gpt-6.1-sol" ? "fast" : "standard",
+    );
+    at.home.answer("inf:work:speed-note", { ok: true });
+    const asked = () =>
+      at.home.effects
+        .filter(({ channel }) => channel.startsWith("inf:work:speed"))
+        .map(({ channel, request: { model, selection } }) => ({ channel, model, selection }));
+    await at.order("inf:session:open", [
+      { orderId: `open:${TASK}:1`, task: TASK, spec: { ...at.spec, speed: true } },
+    ]);
+    const speed = at.opened[0]?.speed;
+    const sol = { provider: "openai-codex", id: "gpt-6.1-sol" };
+    expect(await speed?.requested(sol)).toBe("fast");
+    // The request names its model by its catalog entry, whose label stays on that computer.
+    const labelled = { ...sol, name: "GPT-6.1 Sol" };
+    speed?.record(labelled, { requested: "fast", sent: "fast" });
+    const heard = [
+      { channel: "inf:work:speed", model: sol, selection: undefined },
+      {
+        channel: "inf:work:speed-note",
+        model: sol,
+        selection: { requested: "fast", sent: "fast" },
+      },
+    ];
+    await expect.poll(asked).toEqual(heard);
+
+    // The home opens the conversation still held without the opt-in: it asks and tells nothing more.
+    await at.order("inf:session:open", [{ orderId: `open:${TASK}:2`, task: TASK, spec: at.spec }]);
+    expect(at.opened).toHaveLength(1);
+    expect(await speed?.requested(sol)).toBe("standard");
+    speed?.record(sol, { requested: "standard", sent: "standard" });
+    await at.order("inf:session:roster", []);
+    expect(asked()).toEqual(heard);
+  });
+
+  // src/shared/contract-changes/persistent-reasoning.md: that computer asks its home for the task's
+  // Persistent before each request, and tells the home what each request sent.
+  it("asks the home whether a request goes at Persistent, and tells the home what it sent", async () => {
+    const at = await placed();
+    const until = Date.UTC(2026, 11, 24, 18);
+    at.home.answer("inf:work:persistent", { until });
+    at.home.answer("inf:work:persistent-note", { ok: true });
+    await at.order("inf:session:open", [
+      { orderId: `open:${TASK}:1`, task: TASK, spec: { ...at.spec, persistent: true } },
+    ]);
+    const persistent = at.opened[0]?.persistent;
+    const sol = { provider: "openai-codex", id: "gpt-6.1-sol" };
+    expect(await persistent?.ask(sol)).toEqual({ until });
+    persistent?.record(sol, { sent: "persistent", until });
+    await expect
+      .poll(() =>
+        at.home.effects
+          .filter(({ channel }) => channel.startsWith("inf:work:persistent"))
+          .map(({ channel, request: { model, selection } }) => ({ channel, model, selection })),
+      )
+      .toEqual([
+        { channel: "inf:work:persistent", model: sol, selection: undefined },
+        {
+          channel: "inf:work:persistent-note",
+          model: sol,
+          selection: { sent: "persistent", until },
+        },
+      ]);
+  });
+
+  // docs/secrets.md, "On a computer that runs work": that computer binds the run, its home decides
+  // the use and is asked once for its values, and the task's receipt there keeps the home's answer.
+  it("asks the home to decide a Secrets use and for its values, and keeps how it ended for the task", async () => {
+    const granted: (SecretsCommand | undefined)[] = [];
+    const at = await placed({
+      commands: {
+        grant: (_task, tools) => {
+          granted.push(tools.secrets);
+          return { shell: { env: {}, path: [] } };
+        },
+        close: () => {},
+      },
+    });
+    const { options } = at.host() as unknown as { options: SessionHostOptions };
+    options.secretRunsDir = scratchDir("infinitary-placed-secret-runs-");
+    at.home.route("inf:work:secret-use", async (request) => ({
+      receipt: {
+        request: "use-1",
+        state: (request.input as { op: string }).op === "inject" ? "waiting" : "denied",
+      },
+    }));
+    at.home.answer("inf:work:secret-take", { state: "denied" });
+    await at.order("inf:session:open", [
+      {
+        orderId: `open:${TASK}:1`,
+        task: TASK,
+        spec: { ...at.spec, secrets: true, secretUses: true },
+      },
+    ]);
+    const cwd = realpathSync(at.dataDir);
+    const script = join(cwd, "upload.sh");
+    writeFileSync(script, 'curl -H "Authorization: Bearer $KEY" https://example.com/upload\n');
+    expect(
+      await granted[0]?.inject({
+        id: "upload-1",
+        reason: "Upload the built site",
+        cwd,
+        argv: ["/bin/sh", script],
+        env: { KEY: "deploy-key" },
+      }),
+    ).toMatchObject({ request: "use-1", state: "waiting" });
+    // The status read is the use's last request, asked once its receipt is kept.
+    await expect
+      .poll(() =>
+        at.home.effects.map(({ channel, request }) => [
+          channel,
+          (request.input as { op: string } | undefined)?.op ?? request.request,
+        ]),
+      )
+      .toEqual([
+        ["inf:work:secret-use", "inject"],
+        ["inf:work:secret-take", "use-1"],
+        ["inf:work:secret-use", "status"],
+      ]);
+    expect(new PlacedTasks(at.dataDir).secretReceipts(TASK)).toEqual([
+      { request: "use-1", state: "denied" },
+    ]);
   });
 
   // INF-5438 finding 1: an open asked only to reattach never creates or

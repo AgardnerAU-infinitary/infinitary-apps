@@ -76,6 +76,10 @@ export const PANEL_CHANGES = {
   recovery: ["consent", "Recovery buttons stay on the recovery card"],
   "ask-first-merge": ["consent", "An ask-first project's merge stays on its merge card"],
   "show-card": ["crew-only", "A panel brings a card forward through its own pointing"],
+  "card-aside": [
+    "window",
+    "Putting a card aside stays the captain's minus, their voice and the first mate on their ask",
+  ],
   "show-whats-new": true,
   direction: [
     "consent",
@@ -87,9 +91,11 @@ export const PANEL_CHANGES = {
   "integration-add": ["credential", "Connecting an integration signs in to it"],
   "integration-add-mcp": ["consent", "Runs a program the captain names on this computer"],
   "integration-remove": ["destructive", "Forgets an integration and its sign-in"],
-  "delete-outside": ["destructive", "Deletes saved Google content"],
+  "delete-outside": ["destructive", "Deletes saved Google or X content"],
   "integration-settings": true,
   "integration-action-rule": ["consent", "An action's allowance is the captain's consent"],
+  "integration-group-rule": ["consent", "A group's allowance is the captain's consent"],
+  hooks: ["consent", "Only the captain's click in Settings turns a hook on"],
   "integration-key": ["credential", "An integration's key"],
   "integration-check": true,
   "forge-commit-identity": [
@@ -150,8 +156,10 @@ export const PANEL_CHANGES = {
   "window-wash": true,
   "window-size": true,
   "crew-model-names": true,
+  "crew-labels": true,
   "crew-grouping": true,
   "side-by-side-views": true,
+  "card-view": true,
   "ambient-music": true,
   // Saves only: panelChange.ts refuses a panel's `remove`, since a panel never deletes.
   "ambient-own-style": true,

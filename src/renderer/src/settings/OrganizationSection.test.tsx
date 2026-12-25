@@ -1,14 +1,18 @@
+import { formatDateTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import {
   type ManagedPolicy,
   NO_POLICY,
+  POLICY_KEY_RULES,
+  type PolicySource,
   type PolicySourceOf,
   policyOf,
 } from "@shared/managedPolicy";
+import type { RunbookView } from "@shared/runbooks";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { LIST_RULES } from "../../../../tests/fixtures/policyListRules";
-import { OrganizationRows, PolicyKeyRows, PolicySourceRows } from "./OrganizationSection";
+import { keyWords, OrganizationRows, PolicyKeyRows, PolicySourceRows } from "./OrganizationSection";
 
 /**
  * Settings' rows Set by your organization for list keys (docs/managed-policy.md,
@@ -47,7 +51,7 @@ function render(sources: Source[]) {
   return renderToStaticMarkup(
     <>
       <PolicyKeyRows policy={policy} rules={LIST_RULES} words={WORDS} />
-      <PolicySourceRows policy={policy} />
+      <PolicySourceRows policy={policy} rules={LIST_RULES} />
     </>,
   );
 }
@@ -114,6 +118,48 @@ describe("the rows Set by your organization for list keys", () => {
         `${m.settingsPolicyUnreadable()}${m.settingsPolicyUnreadableDescription()}${DROP_IN}`,
       ],
     ]);
+  });
+
+  // INF-15837's approved plan, part policy-read-reason (#2124): the row
+  // says why its computer could not read the source and since when.
+  it.each([
+    ["no answer", { problem: "no-answer" }, m.settingsPolicyUnreadableNoAnswer()],
+    ["a refusal", { problem: "refused" }, m.settingsPolicyUnreadableRefused()],
+    ["text that is not policy", { problem: "not-policy" }, m.settingsPolicyUnreadableNotPolicy()],
+    [
+      "a key at fault",
+      { problem: "not-policy", problemKey: "blockedSites" },
+      m.settingsPolicyUnreadableNotPolicyKey({ key: "blockedSites" }),
+    ],
+  ] as const)("says an unreadable source got %s, and since when", (_, why, words) => {
+    const since = "2026-12-19T22:00:20.080Z";
+    const markup = render([
+      source(DROP_IN, {}, { state: "unreadable", ...why, unreadableSince: since }),
+    ]);
+    expect(rows(markup).at(-1)).toEqual([
+      "policy-unreadable",
+      `${m.settingsPolicyUnreadable()}${words} ${m.settingsPolicyUnreadableSince({ when: formatDateTime(Date.parse(since)) })} ${m.settingsPolicyUnreadableDescription()}${DROP_IN}`,
+    ]);
+  });
+
+  // INF-15837's approved plan, part policy-read-hold (#2124): while a
+  // source's reads get no answer and its last reading still applies, its
+  // row says so, since when, and until when.
+  it("says a silent source's last reading applies, since when and until when", () => {
+    const since = "2026-12-19T22:00:20.080Z";
+    const until = "2026-12-19T22:01:20.080Z";
+    const markup = render([
+      source(
+        DROP_IN,
+        { disableBrowser: true },
+        { kind: "mac-profile", notAnsweringSince: since, heldUntil: until },
+      ),
+    ]);
+    expect(rows(markup).at(-1)).toEqual([
+      "policy-held",
+      `${m.settingsPolicyHeld()}${m.settingsPolicyUnreadableNoAnswer()} ${m.settingsPolicyHeldSince({ when: formatDateTime(Date.parse(since)) })} ${m.settingsPolicyHeldDescription({ when: formatDateTime(Date.parse(until)) })}${DROP_IN}`,
+    ]);
+    expect(rows(markup).map(([id]) => id)).not.toContain("policy-unreadable");
   });
 
   it("names the source of a list item the key does not know", () => {
@@ -218,5 +264,118 @@ describe("Settings > General's rows set by your organization", () => {
       markupOf({ policy: { sources: [], effective: NO_POLICY }, reporting: { host: HOST } }),
     ).toBe("");
     expect(markupOf({ policy: null, reporting: null })).toBe("");
+  });
+});
+
+/**
+ * The shipped choice and locks keys (docs/managed-policy.md, "The update
+ * channel" and "The runbooks key", from the approved enterprise plan's
+ * locked values part): the Update channel row shows the channel it locks,
+ * what that means and its source, and the Runbooks row names what the policy
+ * keeps on and off and the runbooks it names that are not installed here.
+ */
+describe("the rows Set by your organization for the update channel and runbooks", () => {
+  const PROFILE = "/Library/Managed Preferences/com.getinfinitary.infinitary.plist";
+  const installed: RunbookView[] = [
+    {
+      id: "formal-verification",
+      name: "formal-verification",
+      description: "",
+      enabled: true,
+      source: "builtin",
+    },
+    { id: "lessons", name: "lessons", description: "", enabled: false, source: "builtin" },
+  ];
+  function shipped(values: PolicySource["values"], books: RunbookView[] | null) {
+    const policy = policyOf([
+      {
+        kind: "mac-profile",
+        location: PROFILE,
+        state: "read",
+        values,
+        unknownKeys: [],
+        unknownValues: [],
+      },
+    ]);
+    return rows(
+      renderToStaticMarkup(
+        <PolicyKeyRows policy={policy} rules={POLICY_KEY_RULES} words={keyWords(books)} />,
+      ),
+    );
+  }
+
+  it("draws the locked channel with what it means, its source and its value", () => {
+    expect(shipped({ updateChannel: "stable" }, null)).toEqual([
+      [
+        "policy-updateChannel",
+        `Update channel${m.settingsPolicyUpdateChannelStable()}${m.settingsPolicyFrom({ sources: m.settingsPolicySourceProfile() })}Stable`,
+      ],
+    ]);
+    expect(shipped({ updateChannel: "alpha" }, null)).toEqual([
+      [
+        "policy-updateChannel",
+        `Update channel${m.settingsPolicyUpdateChannelAlpha()}${m.settingsPolicyFrom({ sources: m.settingsPolicySourceProfile() })}Alpha`,
+      ],
+    ]);
+  });
+
+  it("names the runbooks kept on and off by name, and the ones not installed here by id", () => {
+    expect(
+      shipped(
+        { runbooks: { lessons: false, "formal-verification": true, "studio-workflows": false } },
+        installed,
+      ),
+    ).toEqual([
+      [
+        "policy-runbooks",
+        `Runbooks${m.settingsPolicyRunbooksOn({ items: "Formal verification" })} ${m.settingsPolicyRunbooksOff({ items: "Lessons" })} ${m.settingsPolicyRunbooksMissing({ items: "studio-workflows" })}${m.settingsPolicyFrom({ sources: m.settingsPolicySourceProfile() })}`,
+      ],
+    ]);
+  });
+  // A personal runbook the policy locks on is off while the policy also keeps
+  // out the person's own resources, as its own row says (docs/managed-policy.md).
+  it("names a personal runbook kept out with the person's own resources as kept off", () => {
+    const personal: RunbookView = {
+      id: "my-workflows",
+      name: "My workflows",
+      description: "",
+      enabled: false,
+      source: "personal",
+      policyOff: true,
+    };
+    expect(
+      shipped({ runbooks: { "my-workflows": true, "formal-verification": true } }, [
+        ...installed,
+        personal,
+      ]),
+    ).toEqual([
+      [
+        "policy-runbooks",
+        `Runbooks${m.settingsPolicyRunbooksOn({ items: "Formal verification" })} ${m.settingsPolicyRunbooksOff({ items: "My workflows" })}${m.settingsPolicyFrom({ sources: m.settingsPolicySourceProfile() })}`,
+      ],
+    ]);
+  });
+
+  // A channel this version does not know counts as Stable, so its row says it
+  // reads as the strictest choice, not that it allows and blocks nothing.
+  it("says a channel this version does not know reads as the strictest choice", () => {
+    const policy = policyOf([
+      {
+        kind: "mac-profile",
+        location: PROFILE,
+        state: "read",
+        values: { updateChannel: "stable" },
+        unknownKeys: [],
+        unknownValues: [{ key: "updateChannel", value: "beta" }],
+      },
+    ]);
+    expect(
+      rows(renderToStaticMarkup(<PolicySourceRows policy={policy} rules={POLICY_KEY_RULES} />)),
+    ).toEqual([
+      [
+        "policy-unknown-choices",
+        `Choices this version does not know${m.settingsPolicyUnknownChoicesDescription({ values: "updateChannel: beta" })}${PROFILE}`,
+      ],
+    ]);
   });
 });

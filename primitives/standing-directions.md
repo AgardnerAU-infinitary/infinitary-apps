@@ -27,6 +27,7 @@ Directions are instructions to weigh with the work, not data to search: they nev
 - Owner: `StandingDirections` in [`../src/core/knowledge/directions.ts`](../src/core/knowledge/directions.ts), reached as `KnowledgeService.directions` and borrowing the store of `KnowledgeService` ([`../src/core/knowledge/knowledgeService.ts`](../src/core/knowledge/knowledgeService.ts)), the one writer over `userData/knowledge/` (see [knowledge-graph.md](knowledge-graph.md), "Owner and entry points", for the one-writer rule).
 - Write: `StandingDirections.change` (`add`, `revise`, `retire`, with an optional `expectedRevision` and a required reason).
 - Read for a turn: `StandingDirections.standing(actor)`, the full active set visible to that actor, never shortened to a search or formatting budget.
+- Read for one project's work: `StandingDirections.applying(repoId)`, which one task read projection shares for each project (`StandingDirections.readProjection`, joined to `TaskService.readProjection`), so a pass over every approved change reads the collection once; a committed write or purge in the read reads anew.
 - Render for a turn: `renderDirections` and `renderDirection` in [`../src/core/knowledge/directions.ts`](../src/core/knowledge/directions.ts).
 - Delivery: the first mate's context (`../src/core/orchestrator/firstmateContext.ts`) and a crewmate's turns (`../src/core/orchestrator/crewTurns.ts`) call `renderDirections` over `StandingDirections.standing`.
 - What a crewmate's conversation holds: `../src/core/orchestrator/crewDirections.ts`, which says whether a turn carries the set and keeps it held once the conversation reads it.
@@ -53,9 +54,16 @@ Directions are instructions to weigh with the work, not data to search: they nev
 - The first mate reviews directions against facts arriving on its turns, including reports and updates.
   Evidence that a condition has ended or a built-in rule fully covers the direction prompts a retirement offer naming the direction and evidence, with Retire and Keep; apparent age alone is not evidence.
   An unresolved offer stays on its existing card, and a kept direction is not offered again without new evidence.
-- An unmet or unknown condition stays in the direction's text, not a task dispatched to wait for or check it.
+- An unmet or unknown condition stays in the direction's text, not a task dispatched to wait for or check it; a direction's typed `until`, below, is the one exception.
   The first mate reconsiders it when relevant facts arrive; unknown is not expired, and a fulfilled condition applies only to authorized work, never authorizes new work itself.
   The agent judges the condition; the host parses no natural-language trigger and adds no polling schedule.
+- Which computer an Automatic task starts on, and when, follows the directions through the computer question (`docs/helper.md`, "Which computer a new task starts on"): the decision model reads the directions against the local time and whether someone is using each computer, facts the host holds as it holds each computer's room.
+  The host parses no hours from a direction; it asks a kept answer that depends on the time or someone's use again at most once a local quarter hour while the task waits, the same sweep that re-reads room, not a schedule of the direction's own.
+  With the computer question off, or answered by a native decision model, nothing but the first mate applies a direction's hours, and its context says so (`readsHours`).
+- The app follows directions by itself through its decision uses (`docs/decision-models.md`, "The uses"): which computer a task starts on and when, which model reviews a change, whether a change merges, and whether a computer stays awake while it works.
+  The first mate applies the rest with its tools, and tells the captain when a direction asks for something neither can do.
+- A direction may name an open task whose finish retires it (`until`, docs/knowledge.md, "Kept until a task is done"), so it waits for whatever that task waits for: the host retires it when a change task's change ships (closed merged, landed or released, or a merge in it or its parts), or a task that ships nothing closes done after its own waits, such as a tag holding a build, and notes it on the task's timeline; it wakes the first mate once when the task closes any other way, leaving the direction standing (`DirectionsUntilTask`, `../src/core/orchestrator/directionsUntilTask.ts`).
+  The named task is a typed fact the host holds, never a condition parsed from the wording.
 - Retired directions have no active influence from the next turn on.
 - `StandingDirections.carry` carried the active notes-era preferences into Knowledge once, before any agent starts; no older-notes reader, writer or fallback remains.
 - `carryPanelInstructions` (`../src/core/personal/panelInstructions.ts`) carries the panel instructions an older build kept in the personal workspace's `.claude/skills/captain/SKILL.md` once at startup, before any agent runs: each listed line becomes one direction word for word, any other words one more, and the file leaves in one workspace commit.
@@ -115,6 +123,7 @@ Directions are instructions to weigh with the work, not data to search: they nev
 - [`../src/core/personal/panelInstructions.test.ts`](../src/core/personal/panelInstructions.test.ts): the panel instructions carry, its repeat and its unreadable-Knowledge case.
 - [`../tests/e2e/personalize.spec.ts`](../tests/e2e/personalize.spec.ts) ("a panel instruction is a standing direction for the personal workspace"): the captain's words become a direction listed in the Knowledge browser.
 - [`../tests/e2e/knowledge-directions.spec.ts`](../tests/e2e/knowledge-directions.spec.ts): directions stay distinct from personal facts, forty directions arrive on an unrelated ask, carry-over and restart, forget and purge without a notes fallback.
+- [`../src/core/orchestrator/directionsUntilTask.test.ts`](../src/core/orchestrator/directionsUntilTask.test.ts): a direction kept until a task is done is retired at a build's merge or a waiting task's done close with a timeline line, at the next start for a close while away, and stands with one wake to the first mate for every other close of every task kind; an unknown or closed task is refused.
 - [`../src/core/orchestrator/captainOverrides.direction.test.ts`](../src/core/orchestrator/captainOverrides.direction.test.ts): an override citing a heard direction, the ones refused, its end on a revision, a retirement and the next start, and which override stands.
 - [`../tests/e2e/knowledge-gate.spec.ts`](../tests/e2e/knowledge-gate.spec.ts): unreadable directions pause new work without replacing the collection.
 

@@ -130,6 +130,30 @@ const APPROVAL_PROFILE = `<?xml version="1.0" encoding="UTF-8"?>
 </plist>
 `;
 
+/**
+ * The approved policy-locked-values part's keys as a profile writes them: the
+ * update channel as a string, with the spaces an administrator may leave,
+ * and runbooks as a dict of booleans by runbook id, one id not a runbook's.
+ */
+const VALUES_PROFILE = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>updateChannel</key>
+	<string> alpha </string>
+	<key>runbooks</key>
+	<dict>
+		<key>lessons</key>
+		<false/>
+		<key>formal-verification</key>
+		<true/>
+		<key>Not An Id</key>
+		<true/>
+	</dict>
+</dict>
+</plist>
+`;
+
 /** Review rules where a dictionary of arrays belongs: an array of strings. */
 const FLAT_REVIEW_PROFILE = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -139,6 +163,56 @@ const FLAT_REVIEW_PROFILE = `<?xml version="1.0" encoding="UTF-8"?>
 	<array>
 		<string>Never push to a release branch</string>
 	</array>
+</dict>
+</plist>
+`;
+
+/** Runbooks whose lock is an integer, where only booleans belong. */
+const NUMBERED_LOCKS_PROFILE = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>runbooks</key>
+	<dict>
+		<key>lessons</key>
+		<integer>0</integer>
+	</dict>
+</dict>
+</plist>
+`;
+
+/**
+ * The organization-hooks part's keys as a profile writes them: a company's
+ * managed Claude Code hooks as a dict by event of arrays of matcher-group
+ * dicts, the time limit an integer, and allowManagedHooksOnly a boolean.
+ */
+const HOOKS_PROFILE = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>allowManagedHooksOnly</key>
+	<true/>
+	<key>hooks</key>
+	<dict>
+		<key>PreToolUse</key>
+		<array>
+			<dict>
+				<key>matcher</key>
+				<string>Bash</string>
+				<key>hooks</key>
+				<array>
+					<dict>
+						<key>type</key>
+						<string>command</string>
+						<key>command</key>
+						<string>/usr/local/bin/acme-guard --mode strict</string>
+						<key>timeout</key>
+						<integer>30</integer>
+					</dict>
+				</array>
+			</dict>
+		</array>
+	</dict>
 </dict>
 </plist>
 `;
@@ -158,8 +232,8 @@ describe.runIf(process.platform === "darwin")("a Mac configuration profile", () 
         kind: "mac-profile",
         location: join(folder, FILE),
         state: "read",
-        values: { disableBrowser: true, disableRemoteAccess: false },
-        unknownKeys: ["updateChannel"],
+        values: { disableBrowser: true, disableRemoteAccess: false, updateChannel: "stable" },
+        unknownKeys: [],
         unknownValues: [],
       },
       {
@@ -196,8 +270,43 @@ describe.runIf(process.platform === "darwin")("a Mac configuration profile", () 
           disableRemoteAccess: false,
           disableDiagnostics: true,
           disableUsageConnection: false,
+          updateChannel: "stable",
         },
-        unknownKeys: ["updateChannel"],
+        unknownKeys: [],
+        unknownValues: [],
+      },
+    ]);
+  });
+
+  it("reads a company's hooks and allowManagedHooksOnly from a binary profile", async () => {
+    const folder = scratchDir("policy-hooks-profile-");
+    writeFileSync(join(folder, FILE), HOOKS_PROFILE);
+    execFileSync("/usr/bin/plutil", ["-convert", "binary1", join(folder, FILE)]);
+    expect(
+      await readPolicySources({ profiles: { folder, user: "nobody-here" } }, systemPolicyIo()),
+    ).toEqual([
+      {
+        kind: "mac-profile",
+        location: join(folder, FILE),
+        state: "read",
+        values: {
+          allowManagedHooksOnly: true,
+          hooks: {
+            PreToolUse: [
+              {
+                matcher: "Bash",
+                hooks: [
+                  {
+                    type: "command",
+                    command: "/usr/local/bin/acme-guard --mode strict",
+                    timeout: 30,
+                  },
+                ],
+              },
+            ],
+          },
+        },
+        unknownKeys: [],
         unknownValues: [],
       },
     ]);
@@ -216,7 +325,7 @@ describe.runIf(process.platform === "darwin")("a Mac configuration profile", () 
   it.each([
     ["holds a date", DATED_PROFILE],
     ["is not a property list", "not a plist"],
-  ])("reads a profile that %s as unreadable", async (_, text) => {
+  ])("reads a profile that %s as unreadable, not policy", async (_, text) => {
     const folder = scratchDir("policy-bad-profile-");
     writeFileSync(join(folder, FILE), text);
     expect(
@@ -229,6 +338,7 @@ describe.runIf(process.platform === "darwin")("a Mac configuration profile", () 
         values: {},
         unknownKeys: [],
         unknownValues: [],
+        problem: "not-policy",
       },
     ]);
   });
@@ -306,6 +416,37 @@ describe.runIf(process.platform === "darwin")("a Mac configuration profile", () 
           systemPolicyIo(),
           LIST_RULES,
         )
+      ).map((source) => source.state),
+    ).toEqual(["unreadable"]);
+  });
+
+  it("reads a profile's string as a choice and its dict of booleans as locks", async () => {
+    const folder = scratchDir("policy-values-profile-");
+    writeFileSync(join(folder, FILE), VALUES_PROFILE);
+    execFileSync("/usr/bin/plutil", ["-convert", "binary1", join(folder, FILE)]);
+    expect(
+      await readPolicySources({ profiles: { folder, user: "nobody-here" } }, systemPolicyIo()),
+    ).toEqual([
+      {
+        kind: "mac-profile",
+        location: join(folder, FILE),
+        state: "read",
+        values: {
+          updateChannel: "alpha",
+          runbooks: { lessons: false, "formal-verification": true },
+        },
+        unknownKeys: [],
+        unknownValues: [{ key: "runbooks", value: "Not An Id" }],
+      },
+    ]);
+  });
+
+  it("reads a profile whose runbook lock is an integer as unreadable", async () => {
+    const folder = scratchDir("policy-values-profile-");
+    writeFileSync(join(folder, FILE), NUMBERED_LOCKS_PROFILE);
+    expect(
+      (
+        await readPolicySources({ profiles: { folder, user: "nobody-here" } }, systemPolicyIo())
       ).map((source) => source.state),
     ).toEqual(["unreadable"]);
   });

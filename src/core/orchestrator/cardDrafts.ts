@@ -8,6 +8,7 @@ import {
 import type { CardNote } from "@shared/cardNotes";
 import { CARD_ANSWERS_MAX_BYTES, CARD_MAX_ANSWERS, cardAnswersBytes } from "@shared/cards";
 import type { FrameAnswer } from "@shared/plugins/bridge";
+import type { KeptCardDraft } from "@shared/putOff";
 import type { AppDatabase } from "../storage/db";
 
 /**
@@ -15,13 +16,16 @@ import type { AppDatabase } from "../storage/db";
  * follow you"): the one writer of `card_drafts`. Every window that shows a
  * card reads its draft at each welcome and sends what it changed, and the
  * app writes Recommend defaults' picks as a card arrives, is revised or
- * comes back (`prefill`); each
+ * comes back (`prefill`) and empties the field's words and notes with a
+ * reply (`replied`); each
  * change goes to every window as a live frame (`inf:cards:draft`), never
  * through the journal. The table's triggers delete a card's draft in the
  * same write that resolves or removes the card, and a change for a card
  * that is no longer open is refused, so a deleted draft never comes back.
  * No agent, published view, card evidence or export reads a draft: a pick
- * sends nothing until the captain presses a button.
+ * sends nothing until the captain presses a button. A call's voice reads and
+ * changes the draft of the card in front as the captain's own hand would
+ * (`of`, docs/live-voice.md "Answering the card in front").
  */
 
 type Row = { card_id: string; part: string; value_json: string; revision: number };
@@ -78,6 +82,21 @@ export class CardDrafts {
     return [...byCard].map(([cardId, held]) => draftOf(cardId, held.lifecycle, held.rows));
   }
 
+  /**
+   * One card's draft as every window reads it, empty when it holds nothing:
+   * what a call's voice reads and changes on the card in front
+   * (docs/live-voice.md, "Answering the card in front").
+   */
+  of(cardId: string): CardDraft {
+    const lifecycle = this.db
+      .prepare<[string], Pick<Card, "lifecycle_id">>(
+        // i18n-exempt: SQL, never shown
+        "SELECT lifecycle_id FROM cards WHERE id = ?",
+      )
+      .get(cardId)?.lifecycle_id;
+    return draftOf(cardId, lifecycle ?? null, this.rows(cardId));
+  }
+
   /** Whether an open card holds unsent reply words or queued notes in its reply field. */
   hasReplyDraft(cardId: string): boolean {
     for (const row of this.rows(cardId)) {
@@ -102,6 +121,87 @@ export class CardDrafts {
    */
   change(cardId: string, change: CardDraftChange): CardDraftChanged {
     return this.write(cardId, change, true);
+  }
+
+  /**
+   * A reply took the card's field whole, its words and queued notes, and the
+   * field that sent it empties as it goes: the draft's words and notes empty
+   * with the reply, in the request that records it. The window's own change
+   * emptying them goes only after its pause (`DRAFT_QUIET_MS`), so a restart
+   * within that pause would otherwise bring the sent words back into the
+   * field, where the card's next choice carries them again. The picks stay,
+   * as the card does. Pushed like a window's change, at a new revision, so a
+   * change a window made before it heard this passes over the emptied parts.
+   */
+  replied(cardId: string): void {
+    const held = this.rows(cardId);
+    const holds = (part: string, empty: unknown) =>
+      held.some((row) => row.part === part && row.value_json !== JSON.stringify(empty));
+    const words = holds(WORDS, "");
+    const notes = holds(NOTES, []);
+    if (!words && !notes) return;
+    const lifecycle = this.db
+      .prepare<[string], Pick<Card, "lifecycle_id">>(
+        // i18n-exempt: SQL, never shown
+        "SELECT lifecycle_id FROM cards WHERE id = ?",
+      )
+      .get(cardId)?.lifecycle_id;
+    this.write(
+      cardId,
+      {
+        since: held.reduce((most, row) => Math.max(most, row.revision), 0),
+        ...(lifecycle ? { lifecycle } : {}),
+        ...(words ? { words: "" } : {}),
+        ...(notes ? { notes: [] } : {}),
+      },
+      true,
+    );
+  }
+
+  /**
+   * What the captain left on an open card as it is put off, read before the
+   * write that resolves it deletes the draft: undefined when it holds
+   * nothing (docs/card-authoring.md, "Not until").
+   */
+  kept(cardId: string): KeptCardDraft | undefined {
+    const draft = this.of(cardId);
+    const words = draft.words.trim().length > 0 ? draft.words : undefined;
+    const notes = draft.notes.length > 0 ? draft.notes : undefined;
+    if (draft.answers.length === 0 && !words && !notes) return undefined;
+    return { answers: draft.answers, ...(words ? { words } : {}), ...(notes ? { notes } : {}) };
+  }
+
+  /**
+   * A put-off card came back under a new opening (`PutOffs` raising it):
+   * what the captain left on it becomes the new opening's draft, at one new
+   * revision. It goes in whatever the opening already holds, a Recommend
+   * defaults pick the raise made included, since the captain's picks
+   * outrank the app's; the app's own last pick of a question it overwrites
+   * goes, so the question reads as the captain's. Refused like a window's
+   * change for a card that is no longer open or opened anew since.
+   */
+  giveBack(cardId: string, lifecycle: string | undefined, kept: KeptCardDraft): CardDraftChanged {
+    return this.db.transaction((): CardDraftChanged => {
+      const since = this.rows(cardId).reduce((most, row) => Math.max(most, row.revision), 0);
+      const changed = this.write(
+        cardId,
+        {
+          since,
+          ...(lifecycle ? { lifecycle } : {}),
+          answers: kept.answers,
+          ...(kept.words !== undefined ? { words: kept.words } : {}),
+          ...(kept.notes !== undefined ? { notes: kept.notes } : {}),
+        },
+        true,
+      );
+      if (!("draft" in changed)) return changed;
+      const forget = this.db.prepare<[string, string]>(
+        // i18n-exempt: SQL, never shown
+        "DELETE FROM card_drafts WHERE card_id = ? AND part = ?",
+      );
+      for (const answer of kept.answers) forget.run(cardId, APP + answer.name);
+      return changed;
+    })();
   }
 
   /**

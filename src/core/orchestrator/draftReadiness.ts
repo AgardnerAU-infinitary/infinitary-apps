@@ -1,7 +1,14 @@
-import { acceptedValidation } from "@shared/liveValidation";
-import { type Forge, type ForgeChange, ForgeError } from "../forge";
+import { type Said, said, saidLine } from "@shared/i18n/said";
+import { acceptedValidation, runWithCarried } from "@shared/liveValidation";
+import { type Forge, type ForgeChange, ForgeError, whichIs } from "../forge";
 import type { ChangeContext, ChangeDeliveryOptions } from "./changeContext";
 import { reviewCoversHead, sameFilesOf } from "./reviewCarry";
+
+/** A timeline note of the app's own words: its English as the text, the fact as `said`. */
+function noteOf(fact: Said) {
+  const line = saidLine(fact);
+  return { kind: "note" as const, text: line.text, data: { said: line.said } };
+}
 
 /**
  * A prerequisite draft's readiness: the draft pull request a task opened for
@@ -52,7 +59,7 @@ export class DraftReadiness {
         return change;
       if (readiness?.state === "unknown" && readiness.number === change.number && change.draft) {
         // Read after the earlier attempt settled locally, not an overlapping caller's old snapshot.
-        const current = await forge.changeFor(change.branch);
+        const current = await forge.changeFor(change.branch, whichIs(change));
         if (!current || current.number !== change.number || current.branch !== change.branch)
           throw new ForgeError(
             "refused",
@@ -69,10 +76,7 @@ export class DraftReadiness {
                 state: "not-applied",
               },
             },
-            {
-              kind: "note",
-              text: "The host still reports a draft; the earlier readiness request did not apply.",
-            },
+            noteOf(said("recordNoteHostDraftStillReported")),
           );
       }
       if (!change.draft) {
@@ -85,9 +89,10 @@ export class DraftReadiness {
       if (!allowed()) return change;
       if (!forge.markReady)
         throw new ForgeError("unsupported", "This host cannot mark the prerequisite draft ready.");
+      const state = this.options.tasks.get(taskId)?.delivery?.liveValidation;
       if (
         !this.options.verifyValidationEvidence &&
-        this.options.tasks.get(taskId)?.delivery?.liveValidation?.runs.at(-1)?.evidence.length
+        runWithCarried(state, state?.runs.at(-1)).some((run) => run.evidence.length)
       )
         throw new ForgeError("refused", "Kept proof cannot be verified here.");
       const ready = await forge.markReady(change, () => {
@@ -125,10 +130,7 @@ export class DraftReadiness {
         },
         previous?.problem === problem
           ? undefined
-          : {
-              kind: "note",
-              text: `Draft readiness is held: ${problem}`,
-            },
+          : noteOf(said("recordNoteHostDraftReadinessHeld", { problem })),
       );
       return change;
     } finally {

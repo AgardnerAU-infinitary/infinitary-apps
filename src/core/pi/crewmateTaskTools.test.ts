@@ -136,6 +136,14 @@ const CALLS: Record<string, { params: Record<string, unknown>; callback: string 
     callback: "onReviseRequiredAction",
   },
   tasks: { params: { status: "live", limit: 5 }, callback: "onQueryTasks" },
+  conversation: {
+    params: { since: "2026-12-14T09:00:00Z", until: "2026-12-21T09:00:00Z", limit: 5 },
+    callback: "onReadConversation",
+  },
+  sql: {
+    params: { query: "SELECT state, count(*) AS n FROM v_tasks_v1 GROUP BY state" },
+    callback: "onSql",
+  },
   knowledge: { params: { action: "search", query: "wake queue" }, callback: "knowledge.read" },
   record_knowledge: {
     params: {
@@ -172,6 +180,10 @@ const CALLS: Record<string, { params: Record<string, unknown>; callback: string 
   },
   web_read: { params: { url: "https://example.com/docs", part: 2 }, callback: "onWebRead" },
   web_search: { params: { query: "electron showInactive" }, callback: "onWebSearch" },
+  generate_image: {
+    params: { prompt: "A red fox sprite", path: "art/fox.png", background: "transparent" },
+    callback: "onGenerateImage",
+  },
   prepare_change: {
     params: {
       story: {

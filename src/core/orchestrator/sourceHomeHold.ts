@@ -2,7 +2,7 @@ import { said } from "@shared/i18n/said";
 import { type PlacementWait, placementSourceHomeWait } from "@shared/placement";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { CrewCore } from "./crewCore";
-import { mergeFromSources, sourceComingHome } from "./workShape";
+import { mergeFromSources, restartWork, sourceComingHome } from "./workShape";
 
 /**
  * The wait a task that branches from another takes when that source has
@@ -12,11 +12,13 @@ import { mergeFromSources, sourceComingHome } from "./workShape";
  * base wins over the source, as at the start, so those never wait for it.
  */
 export function sourceHomeWait(core: CrewCore, record: TaskRecord): PlacementWait | undefined {
-  const ref = record.shape?.branch_from;
+  const restart = restartWork(core.options.tasks, record);
+  if (restart?.ref) return undefined;
+  const ref = restart?.task.id ?? record.shape?.branch_from;
   const merging = record.shape?.merge_from ?? [];
   if (!ref && merging.length === 0) return undefined;
   if (core.reviewBuilderOf(record) && record.delivery?.headSha) return undefined;
-  if (core.options.tasks.graph.approvedBase(record)) return undefined;
+  if (!restart && core.options.tasks.graph.approvedBase(record)) return undefined;
   const tasks = core.options.tasks;
   let home: ReturnType<typeof sourceComingHome>;
   if (ref) home = sourceComingHome(tasks, ref, record.repoId, record.id);
@@ -68,11 +70,9 @@ export function heldForSourceHome(
   const placement = before.placement;
   if (placement?.reservation === "pending" && !placement.preparationStarted)
     core.options.tasks.placement.releasePlacement(taskId, placement.snapshot.orderId, "ended");
-  core.options.tasks.placement.waitForPlacement(taskId, ignoreAsk, wait.words, wait.said);
-  const earlier = before.shape?.placement_wait;
-  if (earlier?.words === wait.words) core.options.tasks.placement.setPlacementWait(taskId, earlier);
-  else {
-    core.options.tasks.placement.setPlacementWait(taskId, wait);
+  core.options.tasks.placement.waitForPlacement(taskId, ignoreAsk, wait);
+  core.options.tasks.placement.setPlacementWait(taskId, wait);
+  if (before.shape?.placement_wait?.words !== wait.words) {
     core.options.broadcastEvent({
       type: "firstmate_note",
       taskId,

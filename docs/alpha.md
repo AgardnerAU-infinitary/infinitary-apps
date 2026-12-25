@@ -12,9 +12,9 @@ The selected download destination is `downloads.getinfinitary.com`; its Cloudfla
 The workflow keeps each immutable signed `v<version>` record on the active source repository using its own token.
 The source moves to the public development repository `infinitary-apps` at the cutover below; the preparation changes do not switch publication.
 Bucket-scoped R2 credentials publish the public copy only after storage is configured.
-Without those settings, the approved fallback keeps a stable's Homebrew and Linux publishing through the taps and skips disk images and direct feeds, its Windows installer reaching the release record alone; a live alpha refuses to publish, since its Windows installer reaches testers only through download storage.
+Without those settings, the approved fallback keeps a stable's Homebrew and Linux publishing through the taps and skips disk images and direct feeds, its Windows installer and zip reaching the release record alone; a live alpha refuses to publish, since its Windows installer and zip reach testers only through download storage.
 
-Each release carries the finalized universal ZIP, a signed and notarized disk image, the Linux files and the unsigned Windows installer, with checksum sidecars.
+Each release carries the finalized universal ZIP, a signed and notarized disk image, the Linux files, the unsigned Windows installer and the zip of that same Windows app, with checksum sidecars.
 The ZIP remains the native updater's payload and the download paired computers use.
 The disk image places Infinitary on the left, an instruction to drag it across, and the Applications shortcut on the right; its artwork and dimensions are owned by the design skill and `electron-builder.yml`.
 The release publishes the verified ZIP to the Homebrew tap as well as the configured direct-download destination, then advances each path after its own credential-free fetch-back.
@@ -27,6 +27,7 @@ Historical download URLs stay available; the readers retain their exact-version 
 
 ## Update channels
 
+Every app update design follows the home-first rule (`docs/principles.md`, "The home computer updates first (captain, 2026-12-11)").
 `src/core/update/macUpdates.ts` owns the saved subscription, logical-version ordering and consent.
 `src/main/host/macUpdates.ts` owns `electron-updater` and Electron's native signed replacement.
 The host enables native replacement only for an installed release Mac, not a development or hermetic source run.
@@ -61,16 +62,21 @@ The host enables native replacement only for an installed release Mac, not a dev
   The notice shows progress and bounded errors, with a link to the release page for recovery.
   The app refuses updates from a mounted or translocated copy, an unwritable installation, or an unsupported system.
   Such a problem cannot pass on a retry, so the core withdraws Update and restart for the rest of that run (`blocked` in `src/core/update/macUpdates.ts`) and Open the releases page becomes the next step; a failure that can pass, such as a stopped download, offers Try again beside Check for updates.
+- **An administrator's lock.**
+  An organization's policy can lock the channel (`updateChannel`, `docs/managed-policy.md`, "The update channel"): every copy reads the locked channel, the person's saved choice stays saved for later, and changing the channel is refused.
+  A copy on an alpha locked to Stable waits for a newer stable, never an older one, and an app open on another computer locked to Stable does not follow a home on an alpha.
+  A Homebrew copy names the cask it follows, and a Linux copy from a recipe shows its update command, beside the lock.
 - **Switching invalidates pending work.**
   A channel change saves first, invalidates prior checks and offers, and cancels an unfinished download.
   Native staging locks the channel until restart.
   If shutdown fails after staging, the ready state preserves the staged update and retries restart without downloading or staging it again.
 - **Settings and controlling views.**
-  Settings → General places keyboard-accessible Stable and Alpha choices next to Version.
+  Settings → General places keyboard-accessible Stable and Alpha choices next to Version; under a policy's lock the row shows the locked channel and its sources instead, on every kind of copy.
   The Version row and the top-right update notice draw one update part (`src/renderer/src/app/UpdateStepView.tsx`) from one ladder (`updateStep`, `src/renderer/src/app/updateStep.ts`): for every state a line that says where the update stands and, beside it, a button that takes the next step, with at most one more control.
   Up to date, a copy ahead of its channel, or no release yet: the line says so and when the release source last answered (`checkedAt`; "Up to date on Stable.
   Checked just now."), with Check for updates.
   Check for updates reads the release source now on every copy whose installation the app knows, past the 4-hour saved answer, and joins a check already reading (`checkNow`, `inf:update:check`); command search's Check for updates and the app menu's Check for Updates… open Settings → General with focus on the row's Check for updates, or its next step where it offers none, and press Check for updates.
+  On a window that controls another computer, both check the first mate's computer instead, and its row leads Settings → General (`docs/view.md`, "Updating the first mate's computer").
   A failed check with nothing found says so beside Try again and Open the releases page; it never says the copy is up to date.
   A version available offers Update and restart (Install on Linux) or, where a package manager installs it (Homebrew, Arch, NixOS), shows its command with Copy command, each beside Check for updates, since a newer version may be out; the line says when it last checked ("Version 0.6.5 is available.
   Checked 3h ago."), and the version in it opens that version's release page.
@@ -78,10 +84,10 @@ The host enables native replacement only for an installed release Mac, not a dev
   A failed check keeps a version already found ("Updates could not be checked.
   Version 0.6.5 is still available."), and the quiet read keeps it without a word, on every system.
   Once an update downloads, saves work, updates or waits to restart, the row offers no check, and a check from the menu or command search changes nothing.
-  While an update downloads the line shows its progress; while it saves the crew's work it says Saving work and whose running work it waits for, with Update later and when its 30-minute limit passes, then Updating, and after the restart Resuming work until every turn the update stopped has started again.
+  While an update downloads the line shows its progress; while it saves the crew's work it says Saving work and whose running work it waits for, with Update later and when its 2-minute limit passes, when what still runs is cut, then Updating, and after the restart Resuming work until every turn the update stopped has started again.
   A staged update whose restart did not finish offers Restart; a copy of unknown installation explains itself beside Open the releases page.
   The Update channel row shows only its own problem, a failed channel change.
-  A Mac controlling another Mac changes and checks its own installed app, never the remote computer's.
+  A computer controlling another whose first mate lists `home-update-check` checks and changes the channel of the first mate's computer, which its own copy then follows, and never offers or installs a version newer than that computer says it runs (`docs/view.md`, "Following the home's version"); against an older first mate it changes and checks its own installed app.
   The release indicator and Settings share one renderer status store.
 
 ## Builds by system and chip
@@ -90,7 +96,7 @@ The selected Cloudflare snapshot serves `feeds/latest-mac.yml` for Stable and `f
 The same snapshot carries schema-1 `infinitary-updates.json`, `infinitary-builds.json`, and `versions/<version>.json` with immutable ZIP and disk-image identities.
 `releaseFeedFiles` reuses the existing forward-only target and builds producers and validates URLs against the configured destination.
 
-The builds file carries `macos` → `arm64` and `x64` → `zip` and `dmg`, `linux` → `x64` and `arm64` → `deb`, `rpm`, `appimage`, `arch` and `nix`, and `windows` → `x64` → `exe`, the unsigned installer the release's Windows check tested (`docs/windows.md`, "Published on every release").
+The builds file carries `macos` → `arm64` and `x64` → `zip` and `dmg`, `linux` → `x64` and `arm64` → `deb`, `rpm`, `appimage`, `arch` and `nix`, and `windows` → `x64` → `exe` and `zip`, the unsigned installer and the zip of the same app the release's Windows check tested (`docs/windows.md`, "Published on every release").
 The feed writer runs the app's own builds reader on the next file and refuses one it would not accept, before the feed switches.
 Every build names a file on that version's release and its SHA-256.
 Both channels naming one version must agree on channel-neutral bytes; the Arch and Nix recipes may differ because their package names encode the channel.
@@ -116,8 +122,15 @@ A Linux installation updates through the one update reader (`src/core/update/upd
   The app downloads the build into its own data folder, refuses bytes whose SHA-256 is not the published one, saves the crew's work ("Saving work before an update" below), and asks the system for the person's password (`pkexec`).
   The command that runs then copies the package into a folder only the superuser can write, checks that copy's checksum again before the folder opens for the installer to read, so the bytes it installs are the bytes it checked, and hands it to `apt-get`, `dnf` or, on openSUSE, which has no dnf, `zypper` with `--allow-unsigned-rpm`, as the package carries no signature; each brings anything the package needs, and only a system with none of them falls back to `dpkg` or `rpm`, which bring nothing; it is the one root install a computer that runs work runs too (`rootInstallScript`, `src/core/update/rootInstall.ts`).
   The app then writes its channel marker with the version it installed and starts again.
+- **A deb or an rpm with no password.**
+  Each package ships its own updater, which a person may let run with no password once (`docs/linux-packages.md`, "Updates with no password").
+  While Install asks for the password, the Version row offers a tick beside it that gives that yes with the install's one password prompt, and the one line that gives it at the computer, with Copy.
+  Once given, Install asks nothing: the app saves the crew's work and runs the updater through `sudo -n` with its channel and the version offered, which it installs from that version's own release files and their published SHA-256 (still the version offered when a newer one was published meanwhile), and the app writes its channel marker with that version and starts again (`src/core/update/rootUpdater.ts`).
+  The row then says updates install with no password, with Turn off, which removes the rule with no password.
+  A pressed check reads the rule again, so a line run at a terminal shows at once; otherwise the reader reads it at most every 30 seconds.
 - **An AppImage.**
   The panel offers Install; the app downloads the build beside the AppImage it runs from, checks its checksum, saves the crew's work, replaces the file in one rename and starts the new one, with no password.
+  The new file is started from this process once this process has ended, not through the shell's relaunch helper, which would start it without the privileges its mount needs.
   An AppImage in a folder the person cannot write is refused in plain words.
 - **Arch, Omarchy and NixOS.**
   Their packages update through their own package manager, so the notice names the command: for Arch and Omarchy, fetch the channel's recipe, check its checksum and `makepkg -si`; for NixOS, `nix-env -iE` with the recipe's address and checksum.
@@ -129,6 +142,7 @@ A Linux installation updates through the one update reader (`src/core/update/upd
   An rpm's command names `dnf`, or `zypper` with `--allow-unsigned-rpm` where the system has zypper and no dnf, as on openSUSE.
 - **Development and tests.**
   Only an unpackaged run reads `INFINITARY_UPDATE_BUILDS_URL` and `INFINITARY_UPDATE_LINUX_PACKAGE` (with `APPIMAGE` for an AppImage), which point the reader at a stand-in download source and stand in for a package; a run from source on Linux without them reads what a Mac reads.
+  Only an unpackaged run reads `INFINITARY_UPDATE_ROOT_COMMANDS`, a folder holding stand-in `sudo` and `pkexec` through which a stand-in deb or rpm reads and runs its own updater; without it a run from source has no updater of its own and never asks this computer's `sudo`.
 
 ## Updates on Windows
 
@@ -163,7 +177,8 @@ A Windows installation updates through the same update reader, from the builds f
   A copy counts as opened again only when a window that was not there before shows on its data folder, which the hand-over also waits for after a finished installer's own restart of the person's own folder.
   A copy missing its program or its `resources\app.asar`, or one that shows no new window on that data folder within two minutes, is said in a message from the hand-over, with the release page to download the installer from, which it opens next.
 - **A window controlling another computer.**
-  It names a newer version of its own copy and its downloads page, and installs nothing: such a PC also runs that computer's work, which the installer would end mid-run (`docs/windows.md`, "Joining another computer").
+  Its Version row names a newer version of its own copy and its downloads page, and installs nothing.
+  Once that PC's work keeps a copy of its own (`docs/helper.md`, "A Windows PC's own copy"), the window follows the home's version by itself through this installer while nobody uses it, and unsent words in a window hold it (`docs/view.md`, "Following the home's version"); until then it follows nothing, since the installer would end the work it runs mid-run (`docs/windows.md`, "Joining another computer").
 - **Development and tests.**
   Only an unpackaged run reads `INFINITARY_UPDATE_BUILDS_URL` and `INFINITARY_UPDATE_WINDOWS_INSTALLER=1`, which stand in for the download source and for an installed copy; a run from source on Windows without them reads what a Mac reads.
 
@@ -180,17 +195,10 @@ The Mac updater asks once the download is done and before native installation; t
   Each running turn stops safely (`ModelSession.stopSafely`, `src/core/session/session.ts`): a call it already began finishes and its result is kept in the conversation, a call asked for after the stop is refused and tells the model why, and only then is the turn cut.
   Pi's gate is its `beforeToolCall`; Claude's is a `PreToolUse` hook (`docs/claude-client.md`).
   A Claude call the client begins with its hooks off, as a staged skill that declares hooks turns them off, is waited for once the client says it began.
-- **A limit of 30 minutes.**
-  The save waits while the calls run, for at most `UPDATE_SAVE_LIMIT_MS` (30 minutes, `src/shared/workUpdate.ts`) counted from its start, and the update panel names each task whose running work it waits for and when the limit passes: Waiting for “Release notes” to finish what it is running.
-  A save still waiting then lets the update go as Update later does: nothing is replaced, the work carries on, the install answers that it waits, and the feed says the update was let go, naming the tasks whose work still ran (`updateLetGoFeed`).
-  The update panel then offers Update now beside Check for updates, and says why it was let go (`UpdateStatus.letGo`), until the next install.
-  An idle task held by the save gets its turn once the update is let go.
-- **Update now.**
-  Update now in the update panel or in command search (`updates.now`, `inf:update:install` with `{ now: true }`) installs with no wait: the save cuts each running turn where it stands rather than stopping it safely, its `turn-resumed` row is written as for a safe stop, and the turn carries on after the restart.
-  The save waits for the cut turns as a quit does, at most `QUIT_SETTLE_MS`, even for a call that outlives its abort, and then counts as saved with their rows kept.
-  Its status names no deadline meanwhile, since only an ordinary save is let go at the limit; the held window and the paired desktop repeat it without one.
-  It is offered only once the save's limit let that same version go (`UpdateSaving.letGo`, keyed by the version): a press before then, or for a newer version, saves as any update does and cuts nothing.
-  An install held by the window (`inf:update:hold`) and the first mate's computer's update asked from another Mac (`inf:home-update:install`) carry the same `now`.
+- **A limit of 2 minutes, then a cut.**
+  The save waits while the calls run, for at most `UPDATE_SAVE_LIMIT_MS` (2 minutes, `src/shared/workUpdate.ts`) counted from its start, and the update panel names each task whose running work it waits for and when the limit passes: Waiting for “Release notes” to finish what it is running.
+  A save still waiting then cuts each turn still running where it stands, as a quit cuts it, and the update goes on, an update the app starts by itself included: a command that waits on something that never comes, such as a test that hangs, holds the update and every task behind it no longer than that.
+  The save waits for the cut turns as a quit does, at most `QUIT_SETTLE_MS`, even for a call that outlives its abort, and then counts as saved; each cut turn keeps its `turn-resumed` row and carries on after the restart, its first words telling it to check what took effect before it repeats a step.
 - **What it records.**
   Each turn it stops gets one `turn-resumed` lane row, `stopped: "update"` with no computer, written before the stop (`docs/inbox.md`, "A turn a quit or crash cut").
   A turn a crewmate carries on by itself after its earlier turn stopped stops too, the same row carries both on, and the save waits for it.
@@ -301,9 +309,9 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   The gate starts the app in a process group of its own; afterwards it asks the app to quit and waits for it, stops outright whatever of that group, or whatever names the profile, is still running, reaps the app, and removes the profile only once nothing can write into it.
   Every launch runs the workflow's own copy of the gate and its probe: the signing job puts them in place of the source's once the app is packaged, and the publication job and the old-cask check before they launch anything, so a stable promoting an older alpha launches through the current gate while its app stays the alpha's.
 - **The Windows check in every release.**
-  The `windows` job calls `windows.yml` at the release's version on its one source commit, for both channels, a stable promotion included: it builds the unsigned Windows installer and installs and runs it on a fresh Windows 11 virtual machine (`docs/windows.md`, "The checks").
+  The `windows` job calls `windows.yml` at the release's version on its one source commit, for both channels, a stable promotion included: it builds the unsigned Windows installer and the zip of the same app, checks the zip unpacks and answers `work version`, and installs and runs the installer on a fresh Windows 11 virtual machine (`docs/windows.md`, "The checks").
   The upload and publication wait for it to succeed, so a failed Windows check holds an alpha or a stable.
-  The upload job checks its own copy of the `windows-installer` artifact against the windows job's `sums` output and uploads it beside the zip to the record and Cloudflare, never a tap; the publication job fetches it back from both before the builds file names it (`docs/windows.md`, "Published on every release").
+  The upload job checks its own copy of the `windows-installer` artifact against the windows job's `sums` output and uploads the installer and the zip beside the Mac zip to the record and Cloudflare, never a tap; the publication job fetches both back from the record and Cloudflare before the builds file names them (`docs/windows.md`, "Published on every release").
 - **Linux in every release.**
   The `linux` job calls `linux-packages.yml` at the release's version on its one source commit, with the notes job's catalog, for both channels, a stable promotion included: it builds the Linux packages and installs and opens each on a clean copy of its system (`docs/linux-packages.md`) while verify runs.
   The upload job waits for it and checks its own copy of the artifact against the linux job's `SHA256SUMS` before anything renders or uploads (`docs/linux-packages.md`, "The checks").
@@ -348,11 +356,20 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   It never carries the app, the workspace, a credential or the environment, nor the Linux files, which come from the linux job; both artifacts' ids, the zip's on its own and the manifest's checksum are the signing job's outputs, and every reader fetches the artifacts by id into one folder.
   The `upload` job starts only after the signing job, the update check and every check succeeded, on GitHub's hosted `ubuntu-24.04`, one run of a version at a time.
   Before any effect it validates the handoff: the manifest is the one the signing job wrote, names this run, an attempt no later than this one, this workflow revision and this release, and the files are exactly those it lists, byte for byte.
-  Then it lays out the Linux files and reads every place - the record, Cloudflare through its storage API, the Homebrew tap and the Firstmate 3000 tap - for the disk image, the Windows installer and the Linux files, adopts a copy any of them already holds, and fails before anything is written when two places hold different bytes or a held Windows installer is not the one this run's Windows check built and checked.
+  Then it lays out the Linux files and reads every place - the record, Cloudflare through its storage API, the Homebrew tap and the Firstmate 3000 tap - for the disk image, the Windows installer, the Windows app zip and the Linux files, adopts a copy any of them already holds, and fails before anything is written when two places hold different bytes or a held Windows installer or zip is not the one this run's Windows check built and checked.
   Only then does it record the zip in the source record, its first effect and alone, so no place can hold a zip the record lacks.
   It compares each place's copies as soon as it reads them and keeps only the adopted copy of each file, and a copy fetched back only to prove an upload's bytes the same is deleted once checked, so a retry after every place took every file holds one copy of each on the hosted machine's disk, not one per place.
   It then uploads to every place at once, the recipes rendered from the adopted packages, and hands the publication job each file's name and checksum; its summary names the places and how long the uploads took.
-  The `publish` job starts only after the upload job succeeded, in one disposable virtual Mac from the placement service, on the `release_light` or `light` kind's queue or its `mini-mac-virtual` pool (`docs/testing.md`, "Each Mac job's kind and size"); it waits for a free place and never falls back to the real Mac.
+  The `publish` job starts only after the upload job succeeded,
+  in one disposable virtual Mac from the placement service,
+  on the `release_publish`,
+  `release_light` or `light` kind's queue,
+  the first `MAC_QUEUES` names,
+  or its `mini-mac-virtual` pool (`docs/testing.md`,
+  "Each Mac job's kind and size");
+  it waits for a free place,
+  on `release_publish` one with the disk its copies need,
+  and never falls back to the real Mac.
   It uploads nothing: it checks that the upload job's list names the signed zip, then downloads each copy from every place and checks it against its sidecar and that list, the record's with a token that only reads and the public ones without a credential.
   It reads every place at once - the record, Cloudflare, the tap and the old tap - in one step (`scripts/fetch-back-copies.sh`, the workflow's own copy), since no place's check waits on another's; the step prints each place's log whole once all have ended, records each place's outcome for the summary, and fails naming each place whose check failed.
   A keyless download fails on any answer about the file, such as the 404 a private or missing asset gets, after the same five more tries 15 seconds apart; a server error or a lost connection says nothing about the file, so it waits that out for up to 30 minutes a file, since GitHub has answered most keyless downloads 504 for over twenty minutes during its own incidents (`scripts/fetch-without-credential.sh`, the workflow's own copy).
@@ -389,6 +406,7 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
 - **No local full e2e run before a cut.**
   An alpha with exact-source proof from main's run runs every journey on Linux and the Mac in its own `verify.yml` call and reuses main's other checks.
   An alpha whose swept batch ran every journey on its files reuses every lane, and an alpha without reusable proof runs every lane.
+  An alpha that reuses either still runs the live pi.dev catalog probe itself, in its `live-catalog` job, since a batch runs it only as a warning (`docs/testing.md`, "The swept batch").
   Full e2e runs are CI-only, including release preparation; request an additional run for any branch on GitHub's Actions page, or through `github_write` for the ref the crewmate's task needs (`docs/forge.md`, "Verification workflow requests").
   Locally, run only affected spec files (with `--no-deps` for renderer/application specs).
 - **Failed alpha checks.**
@@ -396,6 +414,7 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   The cut stops at its first failed job, a rehearsal's too (INF-6038's approved plan): its `watch` job, `<trigger> · Watch for a stop`, reads the run every half minute (`scripts/batch-stop.mjs`, the cut's rule), and once any job before the upload failed or timed out, its `stop` jobs enter the concurrency group of every job that can still be running - the verify lanes, test groups and journey groups, the signing job, the Linux package build and install checks, the Windows build and check, the signed installer build (which also checks the fresh copies), the job finding the signed zip and the update check - with cancel-in-progress, the merge batch's stop ("The swept batch" in `docs/testing.md`).
   The cut does not request reused installer copies, so their separate check has no stop in the cut.
   Each cancelled job shows as cancelled, each stop passes, and the watch then fails itself, `Stopped the cut after <job> failed`, so the cut's red lines are the failed job and the watch, and the Mac and Windows machines are free about two minutes after the failure.
+  Its line says the cut's other jobs show as cancelled only when the reading that found the failure listed a job the stops cancel still queued or running (the watch's `running` output); when the failed job was the last one running, it says no other job was left running to stop.
   GitHub may end the stopped run cancelled rather than failed; GitHub's "A workflow run fails" event still tells a run that ended cancelled with a failed job in its latest attempt (`docs/integrations.md`, "GitHub's events"), so a stopped cut still reaches its repair.
   The signing job's always-run steps still run after a cancel, so its throwaway keychain is removed by the same path the restore step creates it at.
   A watch that cannot read the run passes and leaves the cut to run on; the upload and the publication are never stopped, since neither starts after a failure.
@@ -407,6 +426,13 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   Only when the failing journey passes alone on the same commit may the failed checks be manually re-run once, keeping the alpha's version; if they still fail, diagnose rather than retry again.
   GitHub's Re-run failed jobs re-runs the failed watch and the jobs its stops cancelled beside the failed job, so the re-run is watched again.
   No urgent-alpha bypass.
+- **A run that publishes nothing fails.**
+  Every job after the phone check names the results of the jobs it needs in its own condition, with `!cancelled()` or `always()`.
+  A condition without a status function is read as `success()`, which needs every job above it, at any depth, to have passed, so the Play job every alpha skips would skip the Linux packages, the Windows installer, the desktop checks and the signed installer check, and with them the upload and the publication, with nothing failed (`tests/release-workflows-alpha-cut.test.ts` reads the whole workflow this way).
+  The last job, `<trigger> · Fail a release that skipped its publication`, starts when the gate did not skip the run, nobody cancelled it, no job failed and the publication did not pass, and fails naming the publication's result, so such a run shows as a failed release rather than a green one with no release.
+  It needs every other job of the run, the watch included, and reads their results itself rather than through `failure()`: in the alpha cut of main run 249 a Linux package check failed and the watch stopped the cut, yet `failure()` read false and the last job ran, saying no job failed.
+  A cut the watch stopped therefore never starts it, since the watch fails once it stops the cut, and the watch never stops the cut for the last job.
+  Otherwise the watch ends once a reading lists the upload by its name, or once two readings in a row find every other listed job ended, as when the upload skipped and GitHub lists it under its unrendered name, so waiting for the watch adds at most two of its half-minute readings.
 - **Published bytes never change** (`scripts/publish-release-asset.sh`).
   The source release is the record: its tag must name the source commit.
   When GitHub answers a release's create with a server error, the script reads the release again and creates it once more only while it is still missing; a second error, or any other refusal, fails the upload.
@@ -488,8 +514,8 @@ The app keeps naming `/alpha-downloads/` as its release page, since older copies
 The storage and serving Worker belong to `infinitary-infra`; creating or deploying them is separate from merging this release code.
 Repository variable `R2_BUCKET` and secrets `R2_ENDPOINT` (`https://<account-id>.r2.cloudflarestorage.com`), `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` activate direct publication.
 The endpoint stays secret because it contains the Cloudflare account identifier; the two upload keys are bucket-scoped.
-With all four absent, a live stable skips the disk image and direct feeds but still publishes Homebrew and Linux to both activated taps, and puts its Windows installer on the release record alone.
-A live alpha with all four absent refuses before anything is signed or written: its Windows installer reaches testers only through download storage (`docs/windows.md`).
+With all four absent, a live stable skips the disk image and direct feeds but still publishes Homebrew and Linux to both activated taps, and puts its Windows installer and zip on the release record alone.
+A live alpha with all four absent refuses before anything is signed or written: its Windows installer and zip reach testers only through download storage (`docs/windows.md`).
 Its Linux recipes use the tap's download URLs in that mode (`RECIPE_HOST=tap`), never the not-yet-configured storage address.
 A partial configuration fails before publication.
 Upload credentials are passed only through the recipient's environment and signed HTTPS request headers; they are never placed on a command line or printed.
@@ -617,7 +643,7 @@ The next merge's check runs at main's head, so it covers every merge made during
 
 An alpha ships the signed desktop app only (INF-2353, the captain's pick "Drop phone from alpha gate", asked as "alpha is the desktop app, right?"), and main runs no phone check at all (INF-2492, the captain: "remove phone check from main altogether. we run all phone check parts at release").
 `scripts/main-alpha-proof.mjs` therefore reads every job of the main run, and `release.yml`'s resolve job starts only on a successful one.
-The phone's own gates run where the phone ships: `ios-release.yml` runs every part on iPhone and iPad before a TestFlight upload, and the release's phone job still waits for a TestFlight build ("The phone goes first", below).
+The phone's own gates run where the phone ships: `ios-release.yml` runs every part on the iPhone and the parts about the iPad and the iPhone Duo on each before a TestFlight upload, once for each commit, dealt into jobs of about 20 minutes that run side by side (`docs/ios.md`, "TestFlight releases"), and the release's phone job still waits for a TestFlight build ("The phone goes first", below).
 
 For a failed release's recovery, a manual alpha request can name `candidate=<exact source>` and `verified_main_run=<successful main run id>`; the resolver reads and validates that proof again.
 A manual candidate without reusable proof follows the existing full-verification route, including its notes-only candidate and release-specific gates.
@@ -642,14 +668,19 @@ A phone build keeps changing things on a release when the release's view floor r
   Until Apple shows that a version of Infinitary was ever released in the App Store, a stable waits for no phone.
   Once one was, a stable always waits for such a build, also while a withdrawn version leaves none live.
 - **Android.**
-  The same job waits for the Android app too, from `android-release.yml`'s runs alone, so the release holds no Play credential (`docs/android.md`, "Releases on Google Play").
+  The same job waits for the Android app too (`docs/android.md`, "Releases on Google Play").
   An alpha waits for such a build that an upload run's internal track job confirmed, once any Android build ever reached the internal track; until then it waits for no Android build.
-  A stable waits for the build of the newest passed move to production, once any build was ever moved there; Play reviews a build after the move, so it may still be in review.
+  An alpha reads that from `android-release.yml`'s runs alone.
+  A stable waits until every build Play has published on its production track is such a build, whatever moved it there: `android-release.yml`'s move or Play Console.
+  A build in a staged or halted rollout counts, as Play still offers it; one in review or approved but not yet published does not; while Play publishes none, a stable waits for no Android build.
+  Each build's contract is the commit of the upload run its version code names, so a published build with no such run makes a stable wait.
+  Play's service account lives only in the main-only `android-release` environment, so the release's Play job, which runs only for a stable from main, lists the production track there without opening an edit and hands the phone job what Play listed; the phone job holds no Play credential.
   After a major that broke views, the release crewmate dispatches `android-release.yml` from main beside `ios-release.yml`, and dispatches the alpha once both builds are confirmed.
 
 The Linux packages and the desktop checks wait for the phone job too, so a failed phone job spends no hosted machine minutes on packages that can never publish (INF-3059).
-Only an answer about the phone builds fails the phone job: a server error (HTTP 5xx, 408 or 429) or a lost connection from GitHub says nothing about them, so each read waits it out, 30 seconds apart, for up to 30 minutes, naming each wait in the job's log, as the keyless downloads do (INF-4061: an alpha failed on one 502 while a build that fit was on TestFlight).
-Any other answer, such as a 404, or an answer that is not JSON, fails the job at once, and its time limit leaves room for one such wait.
+Only an answer about the phone builds fails the phone job or the Play job: a server error (HTTP 5xx, 408 or 429) or a lost connection from GitHub or Play says nothing about them, so each read waits it out, 30 seconds apart, for up to 30 minutes, naming each wait in the job's log, as the keyless downloads do (INF-4061: an alpha failed on one 502 while a build that fit was on TestFlight).
+Any other answer, such as a 404, or an answer that is not JSON, fails the job at once, and each job's time limit leaves room for one such wait.
+Play answers a track that lists no release with HTTP 204 and no body, which reads as no release.
 Without such a build the phone job fails, and the release job neither signs nor publishes anything; a rehearsal says what it would wait for and never fails on it.
 
 ## Promoting an alpha
@@ -663,7 +694,7 @@ A release crewmate sends `"return_run_details": true` with its GitHub dispatch; 
 It confirms the run's version through `github_read` and ends its turn when the answer says the watch stands.
 If the accepted answer supplies no run number, it finds the run through `github_read`, confirms its version, and calls `read_workflow` with `runId` alone.
 That short read saves the app's minute watch while the run goes on: end the turn, never sleep or loop on run reads.
-The app wakes the crewmate on the first failed job and when the run ends, up to three hours (`docs/forge.md`, "The run watch").
+The app wakes the crewmate on the first failed job and when the run ends, up to three hours not counting time held in its CI's queue, and never past 24 hours (`docs/forge.md`, "The run watch").
 Read the named job's log on a failure wake; a release run outcome is not a pull request green reading or permission to merge.
 
 1. **Pick the highlights.**
@@ -707,6 +738,7 @@ It may leave `highlights` empty to keep the alpha reviews' ranks.
 
 Each stable posts once to the project's Discord channel and once to X as @getinfinitary; an alpha or a rehearsal posts nothing (`.github/workflows/release-announce.yml`, `scripts/release-announce.ts`).
 The Discord message shows the stable's three picked highlights, lead first, each with its title and the first sentence of its note, the lead's dark hero picture, and links to the version's own What's new page (`/whats-new/0-8-7/` for 0.8.7) and to the download page.
+Below them, a second embed shows the release card ("The release card"), uploaded with the message as `release-card.png` with the card's alt text as its description.
 It mentions nobody: `allowed_mentions` is empty.
 
 The workflow follows every release run's end, as the docs site's publish does, and runs only in this project, on main, for the operator, after a successful release run on main.
@@ -718,14 +750,15 @@ The Discord job follows these checks and steps; the first failed check stops tha
 1. The release run counts only when its latest jobs include one named `Requested stable · …`; otherwise the run ends green as `not_stable`.
 2. The version is the latest release's tag, exactly `vX.Y.Z`, not a draft or prerelease, published between the release run's start and end.
 3. The highlights are the `Highlights picked, lead first:` line of the stable's record, which the release run writes; each pick's words and the lead's picture come from `release-notes/changes/` at the stable's tag, and the picture is linked as the public file at that tag.
-4. The message must fit Discord's limits.
+4. It draws the release card; a failed GitHub read stops the job red as `github_error`, and a card Chrome cannot draw as `invalid`.
+   The message must fit Discord's limits, the card's description included.
 5. A missing Discord webhook stops the Discord job red as `no_webhook` before anything is claimed.
 6. It waits up to 30 minutes for the docs site to serve the version's own page (`https://docs.getinfinitary.com/whats-new/0-8-7/` for 0.8.7), reading past any cache, and otherwise stops red as `whats_new_not_listed`.
 7. It claims the version by creating `refs/announcements/discord/v<version>` at the tag's commit.
    GitHub creates a ref only once, so only the run that created it may post.
    If the claim already exists and `refs/announcements/discord-posted/v<version>` does too, the run ends green as `already_announced`; with no posted marker it stops red as `ambiguous`.
    Any other answer, such as a rule refusing the name, stops red as `github_error` with nothing posted.
-8. It posts once, with `?wait=true`, and on Discord's answer with a message id prints the id, then creates the posted marker, a ref to an annotated tag holding the message id and the payload's SHA-256.
+8. It posts once, with `?wait=true`, as a multipart body with the message in `payload_json` and the card in `files[0]`, and on Discord's answer with a message id prints the id, then creates the posted marker, a ref to an annotated tag holding the message id and a SHA-256 of the payload followed by the card's bytes.
 
 Discord's other answers:
 
@@ -735,7 +768,7 @@ Discord's other answers:
   Nothing retries it: a person checks the channel, and only if the stable is not there replays it.
 
 The markers' one writer is this workflow; neither is in the tag list, and the release readers, which match only `vX.Y.Z`, never see them.
-Nothing here reads a list of past announcements or writes issues.
+Nothing here reads a list of past announcements or writes issues; the workflow reads issues and pull requests only for the card.
 
 Requests, from main:
 
@@ -748,12 +781,35 @@ If a post succeeded but its marker could not be written, the run says so with th
 
 ### X
 
-The X job uses the same stable, highlight and What's new checks as Discord, but has its own claim `refs/announcements/x/v<version>` and posted marker `refs/announcements/x-posted/v<version>`.
+The X job uses the same stable, highlight and What's new checks as Discord, but a release card it cannot draw, a failed GitHub read included, stops it red as `invalid` before anything is claimed.
+It has its own claim `refs/announcements/x/v<version>` and posted marker `refs/announcements/x-posted/v<version>`.
 The first line and the first image both show every merged change since the previous stable, counted as the files added under `release-notes/changes/`, exclusions included.
 The post lists the picked highlight titles, lead first, and links the version's full notes.
 To fit X's 280 weight limit, it drops the link's lead-in, then shortens the first line, then drops titles from the end without dropping their pictures.
-The card uses the project fonts in a 1600 × 900 PNG, followed by the available dark hero pictures at the stable's tag, in pick order, each with its note's alt text.
-The card's last line, and its alt text, read `N days since <previous stable>` (`1 day` for one), counted in calendar days on Pacific time between the two stables' release records' publication dates; it names no date.
+The release card comes first, followed by the available dark hero pictures at the stable's tag, in pick order, each with its note's alt text.
+
+### The release card
+
+Both jobs draw the same card with `scripts/release-card.ts`: it reads only work and thank-yous dated by the stable's publication, so the Discord and X jobs of one run draw the same card.
+A later preview or replay can differ where a person changed their picture, login or permission.
+It is a 1600 × 900 PNG in the project fonts, drawn by headless Chrome from a page holding every font and picture inline, so Chrome loads nothing; its words stay inside the middle 800 × 900, which X's two- and three-picture crops keep.
+It shows the version, the changes shipped since the previous stable (counted as above), and `N days since <previous stable>` (`1 day` for one), counted in calendar days on Pacific time between the two stables' release records' publication dates; it names no date.
+
+Under the days line, `Thanks to N contributors` heads a row of round GitHub pictures of the outside people the stable credits, ten to a row, up to 30 cells of 62 px; with more people, the last cell reads `+N` for the rest.
+With nobody to thank the card is the same as without the row.
+Each picture is fetched at twice its drawn size as PNG, JPEG, GIF or WebP; one that cannot be fetched draws the login's first letter instead.
+The alt text is the card's line, then `Thanks to N contributors:` and every drawn login, naming fewer and counting the rest as `and N more` to stay within X's 1,000 characters.
+
+For stable S with previous stable P, the card credits:
+
+- each merged pull request whose merge commit S holds and P does not, by its author;
+- each issue whose first thank-you from the crew, a comment carrying the `released` triage mark (`docs/outside-intake.md`) by an account with write or admin permission, names a release S holds and came no later than S's publication, unless P holds that release and the thank-you came before P's publication, by the issue's own author, never words from a comment.
+  A thank-you posted after its stable came out goes on the next stable's card; a thank-you on a pull request credits nothing, since its merge does.
+
+Only outside accounts count: not a bot or dependency updater and without write or admin permission from GitHub's collaborator permission answer.
+The card shares the bot test and the write permissions with intake's list (`scripts/intake/outside.mjs`) but judges by permission alone, where intake's writer test also asks for an owner, member, collaborator or contributor association.
+People are ranked by items, then by merged pull requests, then by login A to Z, and an item counts once.
+The reads start a day before the commit P's tag names, since work P does not hold came after it.
 
 To connect, configure the X app for confidential OAuth 2.0 user context, with callback `http://127.0.0.1:8765/callback` and scopes `tweet.read tweet.write users.read media.write offline.access`.
 Keep the client ID and secret and the GitHub token in the `release-announcement` environment as `INFINITARY_X_CLIENT_ID`, `INFINITARY_X_CLIENT_SECRET` and `INFINITARY_X_GRANT_WRITER`.
@@ -836,6 +892,7 @@ In the legacy private repository, a pull request that changes Electron or `elect
 On `infinitary-apps`, the first alpha and subsequent alphas with changes to installer inputs must pass this check after merge and before any uploads.
 The installer inputs are what the check guards, compared with the previous release (`signedInstallerChanges`, `scripts/desktop-build.ts`): the Mac update code, including the update file Mac shares with Linux and Windows, but not the builds file only Linux and Windows read (`src/core/update/releaseBuilds.ts`); the `electron`, `electron-updater` or `electron-builder` version, or a patch to the updater library, Electron or the universal merge; the app's own executables the packaging steps place and the receipt they write; signing and notarization; and app shutdown.
 In `electron-builder.yml` only the `appId`, `productName`, `mac`, `afterPack`, `afterSign`, `electronFuses`, `publish` and `dmg` settings count, so a copyright line, a license file the app carries or a comment does not.
+Inside `mac`, the language list `electronLanguages` does not count either: a new language alone runs no five-copy check, and a language beside any other Mac setting still does.
 Every other alpha, the check's own workflow and fixtures included, relies on the update check, and the release log names the inputs that held it.
 It signs only merged code from protected `main`; for a notes-only candidate it uses the merged base after verifying that nothing outside `release-notes/` differs.
 Its Apple silicon check must pass, and a failure or skip holds publication; no Intel Mac runs it (INF-5571), so Intel stays a best-effort side effect of the universal build here too.
@@ -857,9 +914,22 @@ Before installation, signing or trust changes, `scripts/installer-environment.ts
 It creates the scratch home's `Library/Preferences` before writing the keychain search list, because Security does not create that parent directory.
 Before packaging, it checks the disposable identity's search-list visibility and signs and verifies a throwaway executable; finding the certificate alone is not signing proof.
 It builds real release binaries at ordered fixture versions, notarizes them, and tests the actual native updater on Apple silicon.
-Each version builds into its own folder and is sent to Apple as soon as it passes the signed check; its notarization, Gatekeeper check, kept zip and disk image finish in the background while the next version builds (`scripts/build-installer-fixtures.sh`).
-The step waits for every version's finishing and fails, naming the versions, when any one failed.
+The app is packaged once,
+at the first fixture version;
+electron-builder's signing hook there (`scripts/installer-copies.ts`) copies it for each other version,
+writes that version into the copy's packed `package.json` and `Info.plist` files,
+renews the archive digest they name,
+then signs every copy with the release's own signing hook.
+A version that must reach another file of the app needs its place in that hook, because no other copy is packaged.
+The two versions installed from a disk image are signed first, side by side, because Apple answers for their app and then for their image; the other three are signed next.
+Each version keeps its own folder and its own submission to Apple,
+and its signed check,
+notarization,
+Gatekeeper check,
+kept zip and disk image start as soon as it is signed (`scripts/build-installer-fixtures.sh --finish`).
+The step waits for every version it started and fails, naming the versions, when any one failed; a failure before the last three are signed leaves those out.
 The invalid-signature copy is not built or uploaded: the installed check makes it from the next alpha's zip after checking that zip's recorded digest, adds one byte to its `app.asar` and records the new zip's own digest (`scripts/installer-tampered-copy.ts`).
+It and that digest go into the local feed's own folder, beside links to the signed copies, so the signed copies' folder the build job keeps stays exactly as built and passes a reuse's inventory check.
 The packager's automatic notarization is disabled: `scripts/installer-notarize.ts`, the guarded entry to the release's `scripts/notarize.ts`, submits each app and disk image once, saves its submission ID and artifact digest, and reads that same submission until Apple accepts or rejects it.
 The upload streams normal output and saves the assigned ID before the upload finishes; JSON output would withhold it until the command ends.
 Uploads use the enclosing workflow's time limit, not the two-minute deadline for status and ticket commands.
@@ -886,6 +956,7 @@ The release's disabled node-options fuse strips `NODE_EXTRA_CA_CERTS`, so the fi
 One environment builder supplies both direct launches and the guest's LaunchServices values, which cleanup restores or unsets; the opt-in also reaches the fixture app's child processes.
 This opt-in is confined to disposable verification, retains certificate and hostname checks, and does not make an unregistered root trusted.
 The active-work setup, status reads and cleanup waits record their phases and have limits; the probe records a failure before starting cleanup.
+A command that reads or writes the whole app (mounting a disk image, unpacking or copying the app, checking every signature in it) has five minutes, as in the update check, and other commands have one (`WHOLE_APP_COMMAND_MS`, `scripts/installer-command.ts`): a virtual Mac on a busy host can take over a minute to copy the app out of its disk image.
 Between fresh-install scenarios, the probe stops the app and removes only the download cache named by `packaging/app-update.yml`, so a previous download cannot bypass the next scenario's transport check.
 It leaves the shared `Library/Caches` directory and other cache owners intact; stopping the app's main process does not establish that every macOS cache writer has stopped.
 The fixture certificate is registered in the disposable System keychain and must appear in the admin trust listing; cleanup deletes that certificate by SHA-1 rather than removing the last admin trust record.
@@ -906,6 +977,9 @@ The build job validates each stapled ticket with Apple once; installed checks th
 They do not repeat Apple's online ticket lookup, which can lose its network on a hosted runner; a missing, changed or unreadable ticket fails and records both sides without a retry.
 Uninstalling without `--zap` and installing the direct copy must retain the saved task and draft and restore direct ownership and in-app channels.
 A real streaming turn through a local custom connection must stop before replacement, and its message must survive restart alongside a saved task and personal draft.
+The first fresh copy of each channel keeps a picture of the installer's Finder window, `installer-alpha.png` and `installer-stable.png` (`scripts/installer-picture.ts`).
+It checks screen recording access and finds the window through CoreGraphics, never through an Apple Event to Finder, which waits on an automation consent nobody answers in a virtual Mac; where the job may not record the screen, or one picture fails, the check records why and leaves Finder closed for the rest of the run.
+Finder draws the app's icon a moment after the window opens, so the picture is kept once the window has looked the same for two seconds, or after fifteen.
 Its observed transcript and pictures are artifacts; fixtures and signing material are not released.
 Hermetic UI journeys and unit tests do not substitute for this signed proof.
 
@@ -923,6 +997,7 @@ The normal release call supplies no declaration and still builds fresh copies.
 Preparing this route does not itself authorize a verification run, new signing or publication.
 
 `scripts/installer-reuse.ts` checks the clean checkout and exact declared differences, then reads the original run, artifact and successful build through the job's read-only GitHub access.
+The original run is a `verify.yml` installer request or an alpha's `release.yml` run, and its build is the one job named as that workflow calls `mac-installer.yml` (the signed installer checks or the publication gate), whatever started it.
 The artifact must belong to that run and workflow version and have been created during the original build job, whose signing step passed; that job's own installed check, which is why it kept the copies, may have failed.
 The selected artifact ID and SHA-256 are explicit, and an expired, missing or changed artifact fails rather than silently starting a build.
 The download streams to disk, matches GitHub's byte count and the declared archive digest, and forwards no GitHub sign-in header to the download host.
@@ -979,7 +1054,7 @@ An item is done when its result is recorded where it names; it is never ticked h
 - `src/core/update/macUpdates.test.ts` owns subscription persistence, consent, ordering, stale replies, cancellation and staged-restart recovery.
 - `src/main/host/macUpdates.test.ts` owns native configuration, writable-install checks, signature failure and shutdown ordering.
 - `src/core/update/releaseFeeds.test.ts` exercises the actual updater metadata parser, immutable manifests and channel advancement.
-- `tests/e2e/mac-updates.spec.ts` drives keyboard selection, restart persistence, progress, recovery, cancellation, Saving work, Update later, and Update now once the save's limit let the update go, from the panel and from command search, through the hermetic app.
+- `tests/e2e/mac-updates.spec.ts` drives keyboard selection, restart persistence, progress, recovery, cancellation, Saving work and Update later, through the hermetic app.
 - `src/core/orchestrator/crewSessions.reopen.test.ts` ("saving work before this computer's update") owns the hold, the safe stop, a later turn of a task already stopped, Update later and the carry-on after the restart, and a later turn on a computer that runs work held by the same row; `tests/helpers/sessionContract.ts` owns each backend's safe stop.
 - `src/core/update/linuxInstall.test.ts` and `src/core/update/updateChecker.test.ts` own the Linux save before replacement and its Update later.
 - `src/core/update/updateChecker.test.ts` ("choosing Stable or Alpha outside a Mac") and `src/core/update/updateDownload.test.ts` own the Windows and Linux channel choice and how an update keeps it; `tests/e2e/update-channels.spec.ts` drives it from Settings on a deb copy and on a deb window controlling another computer.

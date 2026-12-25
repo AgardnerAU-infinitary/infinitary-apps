@@ -7,6 +7,8 @@
   "pastEndingDuplicate": "Закрыта как дубликат",
   "pastEndingFirstmateChose": "Ваш старпом выбрал: {label}",
   "pastEndingHostWithdrawal": "Снята приложением",
+  "pastEndingPutOffByReply": "Отложено вашим ответом",
+  "pastEndingSettledByReply": "Решено вашим ответом",
   "pastEndingTaskRetired": "Снята, когда задача завершилась",
   "pastEndingUnknown": "Закрыта",
   "pastEndingYouChose": "Вы выбрали: {label}"

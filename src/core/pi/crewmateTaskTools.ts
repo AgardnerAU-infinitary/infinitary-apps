@@ -1,3 +1,4 @@
+import { CREW_STOP_OWNERS } from "@shared/crewStopOwners";
 import { HOLD_KINDS, type HoldKind } from "@shared/holds";
 import {
   type LiveValidationInput,
@@ -20,7 +21,14 @@ import {
 import { keepHandoverFiles } from "../tasks/handoverFiles";
 import { DELIVERED_ASK_LIMIT } from "../tasks/reportEntry";
 import { cardPictureRoot } from "./cardImages";
-import { closeCardToolFor, emitCardToolFor } from "./cardTool";
+import {
+  closeCardToolFor,
+  emitCardToolFor,
+  putOffUntil,
+  type UntilParam,
+  untilParamSchema,
+} from "./cardTool";
+import { CONVERSATION_TOOL } from "./conversationTool";
 import {
   CHECK_CHANGE_TOOL,
   downloadArtifactToolFor,
@@ -31,9 +39,11 @@ import {
   readWorkflowToolFor,
   showMergeCardToolFor,
 } from "./forgeTools";
-import { READER_INTEGRATIONS_TOOL, READER_USE_INTEGRATION_TOOL } from "./integrationTools";
+import { GENERATE_IMAGE_TOOL } from "./generateImageTool";
+import { READER_USE_INTEGRATION_TOOL, readerIntegrationsToolFor } from "./integrationTools";
 import { capturePanelToolFor, LINT_PANEL_TOOL, placePanelToolFor } from "./panelTools";
-import { TASKS_QUERY_TOOL } from "./taskTools";
+import { SQL_TOOL } from "./sqlTool";
+import { SHORT_TITLE_DESCRIPTION, TASKS_QUERY_TOOL } from "./taskTools";
 import { keepValidationEvidence } from "./validationEvidence";
 import { WEB_READ_TOOL } from "./webReadTool";
 import { WEB_SEARCH_TOOL } from "./webSearchTool";
@@ -95,6 +105,25 @@ export const REPLY_TOOL_DESCRIPTION = [
 export const SIGNS_OFF_DESCRIPTION = "Closes your answer as Done does.";
 
 /**
+ * What a crewmate's putting-off line does (INF-13176 part put-off-by-reply).
+ * When the captain's words ask for it is the thread steer's to say
+ * (`threadSteerPreamble`); the host checks only typed conditions
+ * (`putOffRefusal`, `checkPutOffUntil`).
+ */
+export const PUTS_OFF_DESCRIPTION =
+  "On your card whose captain's message asks to see it later: the moment, as an action's until.";
+
+/**
+ * What a crewmate's settling line does (#454, the captain's pick on
+ * INF-11646: "Marked settled by your reply, your words kept as its
+ * answer"). When the captain's words settle a decision is the thread
+ * steer's to say (`THREAD_STEER_PREAMBLE`); the host checks only the typed
+ * conditions (`crewmateSettleRefusal`).
+ */
+export const SETTLES_DESCRIPTION =
+  "On your decision the captain's message settled: what it decided, in a few words.";
+
+/**
  * Correct a required action's words (docs/required-actions.md, "Correcting
  * the words"): any crewmate may, with no grant, and the app keeps the
  * filing, the target and the completion as they were. A stale generation
@@ -124,7 +153,7 @@ export function reportToolDescription(mode?: AppToolWordsMode): string {
     "For new outcomes, lead with the result in a few plain sentences.",
     `Not progress (${appTool("note_progress", mode)}) or repeated reports.`,
     "Autonomy on: at green, show the merge card as with autonomy off; the app merges from it unless a standing exception passes asks_first, citing the direction.",
-    `needs_firstmate, waiting_for and a waiting reason deliver up to ${DELIVERED_ASK_LIMIT} characters each; a longer one arrives cut with its counts, and your report keeps it whole for a ${appTool("tasks", mode)} key read of reports.`,
+    `needs_firstmate, waiting_for and a waiting reason deliver up to ${DELIVERED_ASK_LIMIT} characters each; a longer one arrives cut with its counts; your report keeps it whole.`,
   ].join(" ");
 }
 
@@ -138,27 +167,25 @@ export function fileFollowupToolDescription(mode?: AppToolWordsMode): string {
   return [
     "Record a defect or safety risk you discovered outside your task, instead of doing it:",
     "a bug you can show on the current main line, or a credible risk to the person's data, accounts, signing material or merges.",
+    "Also file deferred coverage when a test your change adds needs unbuilt work and no task owns it; this is not a main-line test failure.",
     "Not for an optional improvement (a refactor, extra assurance, a nicer wording): that is one line in your report, and the first mate decides whether the captain sees it.",
     "Not for work your own change needs to be finished, or documents it makes stale: those are yours.",
-    `Search ${appTool("tasks", mode)} first (text, project); if a match exists, file nothing and report its key.`,
-    "The planned task waits for the first mate to triage; filing starts nothing and does not hold up your work.",
+    `Search ${appTool("tasks", mode)} first (text, project); if matched, report its key instead.`,
+    "Filing starts nothing and does not hold up your work; the first mate triages it.",
     FOLLOWUP_AFTER_MERGE_RULE,
     "For a host-record takeover, file Take over: my branch in a fresh task, then needs_firstmate to start it now; no merge prerequisite, never to bypass consent or repeat an unknown effect.",
-    "Set blocks_me only for a real dependency your task cannot merge without; it stops your task closing.",
-    "For a test failure, pass test_failure true and test_path: the host refuses a missing path and returns an existing key instead of filing a duplicate.",
-    "Never file progress, captain questions (emit a card), or work you are about to do yourself.",
+    "Set blocks_me only for a dependency your task cannot merge without (stops closing).",
+    "For a test failure, pass test_failure true and test_path (missing path refused; duplicates return existing key).",
+    "Never file progress, captain questions (emit a card), or work you will do yourself.",
   ].join(" ");
 }
 
 export const FILE_FOLLOWUP_TOOL_DESCRIPTION = fileFollowupToolDescription("tools");
 
 export const NOTE_PROGRESS_TOOL_DESCRIPTION = [
-  "Put one line on your task's own timeline - a milestone reached, a decision you made, what you are doing next.",
-  "It is never a card or a feed line; the captain reads it on the task's record.",
-  "Call it at real milestones, as soon as a plan item finishes or the work moves on, mid-turn, never held to the end or instead of your final report.",
-  "Pass plan to show where the work stands: the whole list of what the task takes.",
-  "The captain sees one dot per item with its word under it, and the whole list: under eight items, one current at a time.",
-  "Send the first list with your brief and the whole list with every later note, unchanged if nothing moved; fold finished items into one to make room; the final report leaves every item done or skipped.",
+  "Put one line on your task's timeline (milestone, decision, next step); never a card or feed line.",
+  "Call at real milestones, as soon as a plan item finishes or the work moves on, mid-turn, never held to the end or instead of a report.",
+  "Pass plan for the whole task list (<8 items, one current; shown as dots with short labels): send with your brief and the whole list with every later note, unchanged if nothing moved, folding finished items to make room; the final report leaves every item done or skipped.",
 ].join(" ");
 
 export function fileFollowupToolFor(mode?: AppToolWordsMode) {
@@ -168,22 +195,15 @@ export function fileFollowupToolFor(mode?: AppToolWordsMode) {
     description: fileFollowupToolDescription(mode),
     parameters: Type.Object({
       title: Type.String({ description: "Short sentence-case title (max 64 chars)" }),
+      short_title: Type.Optional(Type.String({ description: SHORT_TITLE_DESCRIPTION })),
       goal: Type.String({ description: "One sentence: what done looks like" }),
       why: Type.String({
         description:
           "What you found, in plain words: the evidence on the current main line, what it breaks and for whom, and what you are unsure of",
       }),
       blocks_me: Type.Optional(Type.Boolean()),
-      test_failure: Type.Optional(
-        Type.Boolean({
-          description: "A test failure; pass test_path too.",
-        }),
-      ),
-      test_path: Type.Optional(
-        Type.String({
-          description: "The failing test's path.",
-        }),
-      ),
+      test_failure: Type.Optional(Type.Boolean()),
+      test_path: Type.Optional(Type.String()),
       issue: Type.Optional(
         Type.Integer({
           description: "Unsafe data reader only: the open issue of your project it answers.",
@@ -209,6 +229,7 @@ export function fileFollowupToolFor(mode?: AppToolWordsMode) {
           [
             {
               title: params.title,
+              ...(params.short_title !== undefined ? { shortTitle: params.short_title } : {}),
               goal: params.goal,
               why: params.why,
               ...(params.blocks_me ? { blocksMe: true } : {}),
@@ -233,7 +254,7 @@ export function fileFollowupToolFor(mode?: AppToolWordsMode) {
  * text every crewmate it is served to reads (INF-7694 piece 1).
  */
 export const START_PROGRAM_TOOL_DESCRIPTION =
-  "Start a program, a script filing your task's parts as tasks; see the programs skill. When your goal needs a few parts of work that need nothing from each other, each needing a crewmate of its own - questions to research, options to prototype or measure, areas to check, items to change - start one program for them instead of doing them one after another, then carry on with what they bring back. Unless your brief asks for a program, one part, or parts that each build on the last, stay in your own task.";
+  "Start a program, a script filing your task's parts as tasks; see the programs skill. When your goal needs a few parts of work that need nothing from each other, each needing a crewmate of its own - questions to research, options to prototype or measure, areas to check, items to change - start one program for them instead of doing them one after another. Unless your brief asks for a program, one part, or parts that each build on the last, stay in your own task.";
 
 export const START_PROGRAM_TOOL = crewmateTool({
   name: START_PROGRAM_TOOL_NAME,
@@ -241,6 +262,7 @@ export const START_PROGRAM_TOOL = crewmateTool({
   description: START_PROGRAM_TOOL_DESCRIPTION,
   parameters: Type.Object({
     title: Type.Optional(Type.String()),
+    short_title: Type.Optional(Type.String({ description: SHORT_TITLE_DESCRIPTION })),
     goal: Type.Optional(Type.String()),
     script: Type.Optional(Type.String()),
     // The script's args: a JSON object, as its shapes read them (args.rounds, args.goal).
@@ -257,6 +279,7 @@ export const START_PROGRAM_TOOL = crewmateTool({
         [
           {
             ...(params.title !== undefined ? { title: params.title } : {}),
+            ...(params.short_title !== undefined ? { shortTitle: params.short_title } : {}),
             ...(params.goal !== undefined ? { goal: params.goal } : {}),
             ...(params.script !== undefined ? { script: params.script } : {}),
             ...(params.args !== undefined ? { args: params.args } : {}),
@@ -359,27 +382,28 @@ export function reportToolFor(mode?: AppToolWordsMode) {
       waits_on: Type.Optional(
         Type.Array(Type.String(), {
           description:
-            "Keys of open tasks whose close gives what your work needs; each wait holds start and merge until its close steers you. Unstarted work goes to the first mate. If only part gives it, name that part with needs_firstmate. A replaced task's wait goes to its carrier.",
+            "Open task keys whose close unblocks this task (holds start/merge until steered). Unstarted work goes to the first mate. If only part gives it, name that part with needs_firstmate. Replaced tasks' waits move to their carrier.",
         }),
       ),
       stop: Type.Optional(
         Type.Object(
           {
-            why: Type.String({
-              description:
-                "The project instruction, check or captain's words that say to pause or ask.",
-            }),
+            why: Type.String(),
             until: Type.String({ description: "What starts it again." }),
+            owner: stringEnum([...CREW_STOP_OWNERS], {
+              description:
+                "Who ends the wait: task (name it in waits_on), firstmate, outside (someone outside the captain and crew) or captain.",
+            }),
           },
           {
             description:
-              "When the project's instructions, a check that asks for a person or the captain's words say to pause or ask before a review handoff or repair goes on: your task (a reviewer: the change it reads) moves to the backlog, and nothing returns to review or hands off until a recorded start. Never for an ordinary wait on the captain.",
+              "When the project's instructions, a check that asks for a person or the captain's words say to pause or ask before a review handoff or repair goes on: your task (a reviewer: the change it reads) moves to the backlog, and nothing returns to review or hands off until a recorded start. When the captain ends it, your open card asks them how the work goes on. Never for an ordinary wait on the captain.",
           },
         ),
       ),
       finished: Type.Optional(
         Type.Boolean({
-          description: `True after the captain acknowledges your outcome and nothing remains; the first mate is woken to close it. ${ORDINARY_NOTE_READ_ACK} Aside is not acknowledgement; saved answers await Done: use waiting_on_captain.`,
+          description: `True after the captain's click (Got it, Done, a choice or a merge) or words saying the work is over end your outcome and nothing remains; the first mate is woken to close it. Their thanks or acknowledgement in a reply alone ends nothing. ${ORDINARY_NOTE_READ_ACK} Aside is not acknowledgement; saved answers await Done: use waiting_on_captain.`,
         }),
       ),
       responses: Type.Optional(
@@ -398,7 +422,7 @@ export function reportToolFor(mode?: AppToolWordsMode) {
       needs_firstmate: Type.Optional(
         Type.String({
           description:
-            "Relay captain-approved builds by reply, merges, discards, stronger models or unrelated work, with exact words and final specification. For checks you cannot run or work on another computer, name the computer, need and destination. Wakes the first mate when sent, even with a card or wait; it authorizes nothing. Requested answers use responses, not progress or news.",
+            "Relay captain-approved builds by reply, merges, discards, stronger models or unrelated work (exact words/spec), or unrunnable checks/other-computer work (computer, need, destination). Wakes the first mate even with a card or wait; authorizes nothing. Requested answers use responses, not progress or news.",
         }),
       ),
       captain_words_from: Type.Optional(
@@ -479,7 +503,15 @@ export function reportToolFor(mode?: AppToolWordsMode) {
                   }
                 : {}),
               ...(params.finished ? { finished: true } : {}),
-              ...(params.stop ? { stop: { why: params.stop.why, until: params.stop.until } } : {}),
+              ...(params.stop
+                ? {
+                    stop: {
+                      why: params.stop.why,
+                      until: params.stop.until,
+                      owner: params.stop.owner,
+                    },
+                  }
+                : {}),
               ...(params.waits_on && params.waits_on.length > 0
                 ? { waitsOn: params.waits_on }
                 : {}),
@@ -571,6 +603,10 @@ export const REPLY_TOOL = crewmateTool({
         description: SIGNS_OFF_DESCRIPTION,
       }),
     ),
+    settles: Type.Optional(Type.String({ description: SETTLES_DESCRIPTION })),
+    puts_off: Type.Optional(
+      Type.Unsafe<UntilParam>({ ...untilParamSchema, description: PUTS_OFF_DESCRIPTION }),
+    ),
     // A resent operation_id answers with its first result, which says so.
     operation_id: Type.Optional(Type.String()),
     response: Type.Optional(
@@ -598,6 +634,8 @@ export const REPLY_TOOL = crewmateTool({
               ? { answersMessage: params.answers_message }
               : {}),
             ...(params.signs_off === true ? { signsOff: true } : {}),
+            ...(params.settles !== undefined ? { settles: params.settles } : {}),
+            ...(params.puts_off !== undefined ? { putsOff: putOffUntil(params.puts_off) } : {}),
             ...(params.operation_id?.trim() ? { operationId: params.operation_id.trim() } : {}),
             ...(params.response
               ? {
@@ -690,6 +728,8 @@ function buildCrewmateTools(mode: AppToolWordsMode) {
     REPLY_TOOL,
     reviseRequiredActionToolFor(mode),
     TASKS_QUERY_TOOL,
+    CONVERSATION_TOOL,
+    SQL_TOOL,
     KNOWLEDGE_TOOL,
     RECORD_KNOWLEDGE_TOOL,
     LINT_PANEL_TOOL,
@@ -703,10 +743,11 @@ function buildCrewmateTools(mode: AppToolWordsMode) {
     downloadArtifactToolFor(mode),
     GITHUB_READ_TOOL,
     githubWriteToolFor(mode),
-    READER_INTEGRATIONS_TOOL,
+    readerIntegrationsToolFor(mode),
     READER_USE_INTEGRATION_TOOL,
     WEB_READ_TOOL,
     WEB_SEARCH_TOOL,
+    GENERATE_IMAGE_TOOL,
   ] as const satisfies readonly CrewmateTool[];
 }
 
@@ -729,9 +770,6 @@ export const HOME_ONLY_TOOLS = {
   lint_panel: "the personal workspace and its live panel are the home's own",
   place_panel: "the personal workspace and its live panel are the home's own",
   capture_panel: "the personal workspace and its live panel are the home's own",
-  integrations: "an unsafe data reader runs only at the home",
-  use_integration: "an unsafe data reader runs only at the home",
-  web_read: "an unsafe data reader runs only at the home",
 } as const satisfies Partial<Record<CrewmateToolName, string>>;
 
 /**
@@ -741,6 +779,8 @@ export const HOME_ONLY_TOOLS = {
 export const RUN_THERE_TOOLS = {
   web_search:
     "a search runs beside the crewmate on that computer's own accounts, asking the home only its Web search list",
+  generate_image:
+    "a picture is made beside the crewmate on that computer's own Codex accounts and written to its working copy there, asking the home only its Image generation switch",
 } as const satisfies Partial<Record<CrewmateToolName, string>>;
 
 /** Fails the build when `T` names anything: each name is a tool to declare. */

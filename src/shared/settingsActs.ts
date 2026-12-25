@@ -5,7 +5,7 @@ import type { DecisionsView } from "./decisions";
 import { offersRestart, restartRoute } from "./deviceActs";
 import { HERE } from "./deviceNames";
 import type { DeviceRestartResult, DeviceRestartRoute } from "./deviceRestart";
-import { type DeviceView, deviceRunsWork, deviceWords } from "./devices";
+import { type DeviceView, deviceRunsWork, deviceWords, wordedDeviceLabel } from "./devices";
 import * as m from "./i18n/messages.generated";
 import type { IntegrationsView } from "./integrations";
 import type { KeptJobsView, KeptJobView } from "./keptJobs";
@@ -116,7 +116,7 @@ export const settingsActs = {
     current: "inf:accounts:list",
     value: z.strictObject({ accountId: idSchema }),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: "Check one account for new models now, as its row's Check for new models does, when asked: reads that account's model list with no model turn and answers how it ended (checked, busy, signed-out, timed-out, missing, failed, or none when the account offers no check).",
+    line: "Check one account for new models now, as its row's Check for new models does, when asked: reads that account's model list with no model turn and answers how it ended (checked, busy, signed-out, timed-out, missing, failed, or none when the account offers no check). A checked answer may also carry newModels: each model of the account's provider the Models board marks new, with the levels it takes (none means not in use until given a level), empty when none is new; client and clientVersion: the program whose version the list was asked as (codex: Codex leaves out models a newer client needs; claude-code: Claude Code lists only the models its installed version knows); when the model catalog Infinitary runs from was published (catalogAt), cannotRun: models a Codex account offers that this catalog cannot run yet, and failsWithChatGpt: models a Codex account offers that never run with a ChatGPT account, so no newer catalog brings them. When a model is missing, name the one of these that holds it back. If none does and the answer carries catalogAt without cannotRun, the check did not compare the list with the catalog, so say it cannot tell whether the account's list or the catalog (published catalogAt) leaves the model out; otherwise say the account's list does not offer it.",
     toRequest: (v) => [v.accountId],
     readValue: (current) => ({
       accounts: (current as AccountView[]).map((a) => ({
@@ -132,7 +132,31 @@ export const settingsActs = {
       const account = (before as AccountView[] | undefined)?.find((a) => a.id === args[0]);
       return { account: account?.label ?? args[0], outcome };
     },
-    answers: (result) => ({ outcome: (result as ModelCheck).outcome }),
+    answers: (result) => {
+      const { outcome, list } = result as ModelCheck;
+      return {
+        outcome,
+        ...(list?.newModels
+          ? {
+              newModels: list.newModels.map((model) => ({
+                id: model.id,
+                ...(model.name ? { name: model.name } : {}),
+                levels: model.slots,
+              })),
+            }
+          : {}),
+        ...(list?.clientVersion
+          ? { ...(list.client ? { client: list.client } : {}), clientVersion: list.clientVersion }
+          : {}),
+        ...(list?.catalogAt !== undefined
+          ? { catalogAt: new Date(list.catalogAt).toISOString() }
+          : {}),
+        ...(list?.cannotRun ? { cannotRun: list.cannotRun.map((model) => model.id) } : {}),
+        ...(list?.failsWithChatGpt
+          ? { failsWithChatGpt: list.failsWithChatGpt.map((model) => model.id) }
+          : {}),
+      };
+    },
     // i18n-exempt: an operation's saved title, written in English like every catalog line's done
     done: (v) => `checked ${v.account} for new models: ${v.outcome}`,
   },
@@ -438,7 +462,7 @@ export const settingsActs = {
       return "refused" in answer ? { refused: answer.refused } : answer;
     },
     // Not the restart's own started-again line, which it notes in Activity itself.
-    done: (v) => m.devicesRestartDone({ device: deviceWords.label(v.device as DeviceView) }),
+    done: (v) => m.devicesRestartDone({ device: wordedDeviceLabel(v.device as DeviceView) }),
   },
   "kept-job-check": {
     area: "automation",

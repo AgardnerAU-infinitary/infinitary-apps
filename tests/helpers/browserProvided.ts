@@ -1,10 +1,6 @@
-import type { Card } from "@shared/cards";
-import type { DeviceView } from "@shared/devices";
-import type { HomeUpdate } from "@shared/homeUpdate";
 import type { PushPayload } from "@shared/ipc";
 import type { SecretsView } from "@shared/secrets";
 import type { TaskBoard } from "@shared/tasks";
-import type { UpdateInstallOptions } from "@shared/update";
 import type { WriteAsk } from "@shared/writeAsk";
 
 /** A Secrets use card's inputs, as the core's card builder takes them. */
@@ -81,6 +77,151 @@ export type LoadReading = { grades: boolean; share: number };
 /** One reading of the first mate idle wait: the label it read last, and whether it resolved. */
 export type IdleReading = { read: string | null; resolved: boolean };
 
+/**
+ * One click on a site's copy button in `pageGuardCopies`: the command it
+ * runs (or a copy event its script dispatches), what it selects first, what
+ * the page's own copy handler does, and whether it removes what it selected
+ * once the command ran.
+ */
+export type GuardCopyCase = {
+  command: "copy" | "cut" | "script copy";
+  selection: "none" | "page" | "field" | "readonly" | "editable";
+  handler:
+    | "none"
+    | "own words"
+    | "own words cleared"
+    | "own words as an item"
+    | "nothing set"
+    | "own words not cancelled";
+  afterwards: "kept" | "removed";
+};
+
+/** What the page guard told the host on one click, and the words on Chromium's clipboard after it. */
+export type GuardCopyReading = { case: GuardCopyCase; told: string[]; after: string };
+
+/**
+ * One click on a site's copy button in `pageGuardHolds`: whether the guard
+ * was never held (the crewmate drives), held (the captain holds the browser),
+ * held and released (the captain returned it) or only told to hold by the
+ * page itself (forged), what the button does, and whose
+ * function it calls: the page's own, one from a window the page opened, one
+ * from a window that window opened, or the browser's own copy command kept
+ * from before the guard ran.
+ */
+export type GuardHoldCase = {
+  who: "crewmate" | "captain" | "returned" | "forged";
+  action:
+    | {
+        kind: "command";
+        command: "copy" | "cut" | "COPY";
+        selection: "none" | "page" | "field";
+        handler: "none" | "own words";
+      }
+    | { kind: "write"; call: "writeText" | "write" };
+  path: "own" | "opened" | "nested" | "kept";
+};
+
+/** What the button's call answered on one click, and the words on Chromium's clipboard after it. */
+export type GuardHoldReading = { case: GuardHoldCase; answered: string; after: string };
+
+/**
+ * One clipboard read in `pageGuardReads`: whether the host answers its ask
+ * no (the crewmate drives) or yes (the captain allowed it), which call reads,
+ * whose function it calls - the page's own, one from a window the page opened
+ * (on the page's clipboard or that window's own), one from a window that
+ * window opened, or one from a frame on the page - and how the page tampers
+ * with its built-ins or the guard first.
+ */
+export type GuardReadCase = {
+  who: "crewmate" | "captain";
+  call: "readText" | "read";
+  path: "own" | "opened" | "opened's own" | "nested" | "frame";
+  tamper:
+    | "none"
+    | "forged"
+    | "then"
+    | "map"
+    | "object then"
+    | "define"
+    | "iterate"
+    | "descriptor"
+    | "shadow";
+};
+
+/** What the read answered - the clipboard's words or an error's name - and how many asks the host heard. */
+export type GuardReadReading = { case: GuardReadCase; answered: string; asks: number };
+
+/**
+ * One camera or microphone request in `pageGuardMedia`: whether the host
+ * answers its ask no (the crewmate drives) or yes (the captain allowed it),
+ * which tracks the request asks for as the browser reads it, how its
+ * constraints are written, and whose function it calls. A `getter` or
+ * `proxy` request reads its last wanted member (video, or audio for the
+ * microphone alone) as false the first time and as true after, as a page
+ * that answers the guard and the browser differently would.
+ */
+export type GuardMediaCase = {
+  who: "crewmate" | "captain";
+  wants: "camera" | "microphone" | "both";
+  form: "plain" | "track constraints" | "null" | "document.all" | "inherited" | "getter" | "proxy";
+  path: "own" | "frame" | "webkitGetUserMedia" | "navigator.getUserMedia";
+};
+
+/**
+ * What one request got - the kinds of the tracks of the stream, or the name
+ * of the error it met - and the kind of each ask the host heard, in order.
+ */
+export type GuardMediaReading = {
+  case: GuardMediaCase;
+  tracks: string[];
+  error: string;
+  asked: string[];
+};
+
+/**
+ * One passkey call in `pageGuardPasskeys`: whether the host answers its ask
+ * no (the crewmate drives) or yes (the captain allowed it), which call the
+ * page makes - a sign-in with a passkey (`get`), a new passkey (`create`),
+ * the device check (`platform`, `isUserVerifyingPlatformAuthenticatorAvailable`)
+ * or whether the quiet sign-in-field request is offered (`offer`,
+ * `isConditionalMediationAvailable`) - how a `get` or `create` writes its
+ * options, and whose function it calls. A `publicKey getter` or `publicKey
+ * proxy` reads its publicKey as absent the first time and as the request
+ * after, and a `mediation getter` or `mediation toString` reads its
+ * mediation as "conditional" the first time and "required" after, as a page
+ * that answers the guard and the browser differently would.
+ */
+export type GuardPasskeyCase = {
+  who: "crewmate" | "captain";
+  call: "get" | "create" | "platform" | "offer";
+  form:
+    | "plain"
+    | "inherited"
+    | "document.all"
+    | "publicKey getter"
+    | "publicKey proxy"
+    | "mediation getter"
+    | "mediation toString";
+  path: "own" | "frame" | "opened" | "nested" | "document.open";
+};
+
+/**
+ * What one call answered - `credential`, true or false, or the name of the
+ * error it met - whether the site's passkey authenticator was used, and the
+ * kind of each ask the host heard, in order.
+ */
+export type GuardPasskeyReading = {
+  case: GuardPasskeyCase;
+  answered: string;
+  used: boolean;
+  asked: string[];
+};
+
+/** A gesture of the mouse on words in a frame: clicks on their first letter, or a drag across them. */
+export type WordGesture =
+  | { selector: string; words: string; clicks: number }
+  | { selector: string; words: string; drag: true };
+
 declare module "vitest" {
   interface ProvidedContext {
     freshHome: FreshHomeAnswers;
@@ -104,47 +245,24 @@ declare module "vitest/browser" {
       overshootPx?: number,
     ): Promise<void>;
     clickWordsInFrame(title: string, selector: string, words: string): Promise<void>;
+    wordGesturesInFrame(title: string, gestures: WordGesture[]): Promise<void>;
+    clickInFrame(title: string, selector: string, at: { x: number; y: number }): Promise<void>;
+    pressMouseOn(selector: string): Promise<void>;
+    releaseMouse(): Promise<void>;
     clearCookies(): Promise<void>;
     collectGarbage(): Promise<void>;
     seededHome(input?: unknown): Promise<FreshHomeAnswers>;
     layoutReadings(probes: LayoutProbe[]): Promise<LayoutReading[]>;
-    firstmateIdleReadings(): Promise<IdleReading[]>;
+    firstmateIdleReadings(released?: boolean): Promise<IdleReading[]>;
+    pageGuardCopies(held: string, cases: GuardCopyCase[]): Promise<GuardCopyReading[]>;
+    pageGuardHolds(held: string, cases: GuardHoldCase[]): Promise<GuardHoldReading[]>;
+    pageGuardReads(words: string, cases: GuardReadCase[]): Promise<GuardReadReading[]>;
+    pageGuardMedia(cases: GuardMediaCase[]): Promise<GuardMediaReading[]>;
+    pageGuardPasskeys(cases: GuardPasskeyCase[]): Promise<GuardPasskeyReading[]>;
     loadReading(): Promise<LoadReading>;
     holdCommandProcess(milliseconds: number): Promise<void>;
     holdBootLine(milliseconds: number): Promise<void>;
     readerApprovalCardBody(asks: WriteAsk[], joined: string[]): Promise<string>;
     secretUseCardBody(card: SecretUseCard, offers?: "once" | "none"): Promise<string>;
-    homeUpdateInstall(
-      options?: UpdateInstallOptions,
-    ): Promise<{ update: HomeUpdate; windowAsked: Record<string, unknown>[] }>;
-    letGoCardTrace(
-      op: "start",
-      kind: "release" | "source",
-    ): Promise<{ deviceId: string; card: Card }>;
-    letGoCardTrace(op: "act", ...args: unknown[]): Promise<unknown>;
-    letGoCardTrace(op: "devices"): Promise<DeviceView[]>;
-    letGoCardTrace(op: "update", ...args: unknown[]): Promise<unknown>;
-    letGoCardTrace(op: "observed"): Promise<{
-      saves: (boolean | null)[];
-      given: string | string[] | null;
-      behind: boolean;
-      cardUp: boolean;
-    }>;
-    letGoCardTrace(op: "end"): Promise<void>;
-    ubuntuNowTrace(op: "start"): Promise<{ deviceId: string; password: string }>;
-    ubuntuNowTrace(op: "devices"): Promise<DeviceView[]>;
-    ubuntuNowTrace(op: "update", ...args: unknown[]): Promise<unknown>;
-    ubuntuNowTrace(op: "limit" | "drop" | "release" | "end"): Promise<void>;
-    ubuntuNowTrace(op: "observed"): Promise<{
-      orders: number;
-      saveOrders: number;
-      installed: boolean;
-      app: string | null;
-      requests: number;
-      rows: string[];
-      outcome: string | null;
-      carriedOn: boolean;
-      holding: boolean;
-    }>;
   }
 }

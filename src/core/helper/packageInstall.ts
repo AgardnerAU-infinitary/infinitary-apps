@@ -54,6 +54,7 @@ export type PackageInstallOptions = {
   now?: () => number;
   /** The run stops: sudo's step is let go, and nothing installs once it has not begun. */
   signal?: AbortSignal;
+  fetchSignal?: AbortSignal;
   /** Where notes go: the folder's own log. Never the password. */
   log?: (line: string) => void;
   /** The program that runs root's step; this system's `sudo` unless a test stands in its own. */
@@ -161,7 +162,7 @@ export async function installPackageHere(
     try {
       const said = await ready.said;
       if (!typed) password.fill(0);
-      if (said) {
+      if (said && !options.fetchSignal?.aborted) {
         child.stdin.write(`${STAGE_DEB_LINE}\n`);
         try {
           const sent = await fetchDeb(options, child.stdin);
@@ -171,7 +172,7 @@ export async function installPackageHere(
           log(`could not get the package from the home: ${String(error)}`);
           fetched = false;
         }
-        if (fetched && (await received.said)) {
+        if (fetched && (await received.said) && !options.fetchSignal?.aborted) {
           installing = true;
           child.stdin.end(`${STAGE_INSTALL_LINE}\n`);
         } else child.stdin.end();
@@ -212,8 +213,7 @@ async function fetchDeb(options: PackageInstallOptions, into: Writable): Promise
   let refused: Error | undefined;
   const sink = new Writable({
     write(chunk: Buffer, _encoding, done) {
-      sent += chunk.length;
-      if (sent > options.order.size) {
+      if (sent + chunk.length > options.order.size) {
         done(new Error("The package was larger than its home said."));
         return;
       }
@@ -221,6 +221,8 @@ async function fetchDeb(options: PackageInstallOptions, into: Writable): Promise
         done(new Error("Root's step stopped before the package arrived."));
         return;
       }
+      // Only bytes written to root's step's input count, so a whole count means every one was.
+      sent += chunk.length;
       if (into.write(chunk)) {
         done();
         return;
@@ -238,10 +240,16 @@ async function fetchDeb(options: PackageInstallOptions, into: Writable): Promise
     refused = error;
     stop();
   });
-  if (options.signal?.aborted) stop();
-  else options.signal?.addEventListener("abort", stop, { once: true });
+  const signal = options.fetchSignal ?? options.signal;
+  if (signal?.aborted) stop();
+  else signal?.addEventListener("abort", stop, { once: true });
   // Root's step that ended, or was stopped at its time limit, lets the transfer go.
-  into.once("close", stop);
+  let stepEnded = false;
+  const ended = () => {
+    stepEnded = true;
+    stop();
+  };
+  into.once("close", ended);
   const dial = homeDialOptions(options.dataDir, options.grant, options.now);
   try {
     await fetchFromHome(
@@ -257,10 +265,15 @@ async function fetchDeb(options: PackageInstallOptions, into: Writable): Promise
     // not read: the count is whole only once the sink wrote every one.
     await finished(sink);
   } catch (error) {
+    // Root's step reads only the order's size, then checks it, and one that
+    // found a mismatch ends at once, often before the home's answer does:
+    // once its input took every byte, its exit says what it found, not the
+    // transfer it let go.
+    if (!refused && stepEnded && sent === options.order.size) return sent;
     throw refused ?? error;
   } finally {
-    options.signal?.removeEventListener("abort", stop);
-    into.off("close", stop);
+    signal?.removeEventListener("abort", stop);
+    into.off("close", ended);
   }
   if (refused) throw refused;
   return sent;

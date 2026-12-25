@@ -40,7 +40,7 @@ extension PhoneJourney {
         _ = try await home("card-action-held")
         let waitingLine = strip.staticTexts["panel-file-waiting"]
         XCTAssertTrue(waitingLine.waitForPresence(timeout: 20), app.debugDescription)
-        XCTAssertEqual(waitingLine.label, "Waiting for your computer")
+        XCTAssertEqual(waitingLine.label, "Waiting for Test Mac mini")
         XCTAssertTrue(cancel.exists && !line.exists, app.debugDescription)
         reveal(strip)
         picture("panel-file-waiting")
@@ -137,7 +137,7 @@ extension PhoneJourney {
     private func shareAndCloseViewer(_ viewerClose: XCUIElement) async throws {
         let share = app.buttons["Share"].firstMatch
         XCTAssertTrue(share.waitForPresence(timeout: 10), app.debugDescription)
-        tapOnPhone(share)
+        tapOnPhone(whereSteady: share, in: app)
         let sheet = app.otherElements["ActivityListView"]
         XCTAssertTrue(sheet.waitForPresence(timeout: 20), "Share brought up no share sheet\n\(app.debugDescription)")
         picture("panel-file-share")

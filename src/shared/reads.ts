@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { TASK_KEYS_PER_READ } from "./channels/tasks";
 import {
   type CrewLive,
   type CrewTranscript,
@@ -22,7 +21,15 @@ import {
 import { panelSettingNamesSchema } from "./panelSettingNames";
 import { RESOURCE_DEMAND_RENEW_MS } from "./resources";
 import { sameSqlAnswer, sqlQuerySchema } from "./sql";
-import { applyTaskBoardDelta, type TaskBoard, type TaskBoardDelta } from "./tasks";
+import {
+  applyTaskBoardDelta,
+  boardDeltaMovesRecord,
+  responseMovesRecord,
+  TASK_KEYS_PER_READ,
+  type TaskBoard,
+  type TaskBoardDelta,
+  type TaskDetail,
+} from "./tasks";
 import { usageQuerySchema, usageTaskCostsQuerySchema, usageTasksQuerySchema } from "./usage";
 import { usageWrappedQuerySchema, WRAPPED_POLL_MS } from "./usageWrapped";
 
@@ -50,8 +57,18 @@ import { usageWrappedQuerySchema, WRAPPED_POLL_MS } from "./usageWrapped";
  */
 
 export type ReadInvalidation<A> = {
-  events?: (event: FmEvent, args: A) => boolean;
+  /** `held` is the value the readers hold, undefined until the first read lands. */
+  events?: (event: FmEvent, args: A, held?: unknown) => boolean;
   pushes?: readonly Exclude<CorePushChannel, "inf:event">[];
+  /**
+   * A push that re-runs the read only when `moves` says its payload may
+   * move the value the readers hold; `held` is undefined until the first
+   * read lands, and `moves` then decides with nothing held.
+   */
+  pushesWhen?: readonly {
+    channel: Exclude<CorePushChannel, "inf:event">;
+    moves: (payload: unknown, args: A, held: unknown) => boolean;
+  }[];
   /**
    * A push whose payload IS this read's value: the host hands it to every
    * subscriber as it arrives instead of re-reading (no second coalescing
@@ -84,12 +101,15 @@ export type ReadInvalidation<A> = {
 
 /**
  * What the HOST adds to a read on a plugin's behalf, from the plugin's
- * manifest - never from the subscriber, whose args are strict. Today one
- * grant: the views a plugin may query (`capabilities.sql`, or a personal
- * manifest's `sql`). A read that takes no grant ignores it.
+ * manifest - never from the subscriber, whose args are strict: the views a
+ * plugin may query (`capabilities.sql`, or a personal manifest's `sql`), and
+ * `panel`, which every frame but the app's own carries (`FrameSubscriptions`),
+ * so its feed and task record name each Claude account without its sign-in
+ * email (`panelReadSchema`). A read that takes no grant ignores it.
  */
 export type ReadGrant = {
   sql?: readonly string[];
+  panel?: true;
 };
 
 /**
@@ -124,6 +144,12 @@ export type ReadEntry<C extends CoreInvokeChannel, A extends z.ZodType> = {
     of: (current: unknown) => string;
     after: (current: unknown, answer: unknown) => unknown;
   };
+  /**
+   * Readers of the same request share one run and one held value, as a
+   * pushed read's readers do: its invalidations keep that value current for
+   * each of them, so a second reader adds no read of its own.
+   */
+  shared?: true;
   /**
    * Readers that ask for less of a pushed value share one value with the
    * readers that ask for all of it: it is read with `args` while every
@@ -217,7 +243,7 @@ export const readCatalog = {
       pollMs: RESOURCE_DEMAND_RENEW_MS,
     },
     description:
-      "Current CPU and memory readings for the computers that run work, with age or why unavailable.",
+      "Current CPU, memory and disk space readings for the computers that run work, with age or why unavailable.",
   }),
   "observe.sessions": entry({
     channel: "inf:observe:sessions",
@@ -429,7 +455,7 @@ export const readCatalog = {
   "feed.recent": entry({
     channel: "inf:feed:recent",
     args: noArgs,
-    toRequest: () => [],
+    toRequest: (_args, grant) => (grant.panel ? [{ panel: true }] : []),
     invalidate: { events: changesFeed },
     description: "The persisted activity feed, oldest first.",
   }),
@@ -504,19 +530,32 @@ export const readCatalog = {
   "tasks.detail": entry({
     channel: "inf:tasks:detail",
     args: taskArgs,
-    toRequest: (args) => [args.id],
+    toRequest: (args, grant) => (grant.panel ? [args.id, { panel: true }] : [args.id]),
+    // A shown record has two readers, the record card and its body's frame.
+    shared: true,
     invalidate: {
       presentation: true,
       // A card closing or leaving changes the record's Cards row too.
-      pushes: ["inf:tasks", "inf:tasks:delta", "inf:cards"],
+      pushes: ["inf:tasks", "inf:cards"],
+      // Most board changes are other tasks'; a record re-reads on those
+      // that touch a row it names (`boardDeltaMovesRecord`).
+      pushesWhen: [
+        {
+          channel: "inf:tasks:delta",
+          moves: (delta, args, held) =>
+            boardDeltaMovesRecord(delta as TaskBoardDelta, args.id, held as TaskDetail | undefined),
+        },
+      ],
       // Its own browser's fact moves on every command the crewmate runs,
       // and so does its Now line, which a card's thread shows while the
-      // crewmate works on the captain's reply (INF-990 friction 3).
-      events: (event, args) =>
+      // crewmate works on the captain's reply (INF-990 friction 3). Its
+      // family spend moves on a model response of a task under it, and
+      // every crewmate's model request ends a turn (`responseMovesRecord`).
+      events: (event, args, held) =>
         event.type === "personalized" ||
         event.type === "repo_configured" ||
-        event.type === "turn_end" ||
-        (event.type === "tool_end" && event.usage !== undefined) ||
+        ((event.type === "turn_end" || (event.type === "tool_end" && event.usage !== undefined)) &&
+          responseMovesRecord(event.taskId, args.id, held as TaskDetail | undefined)) ||
         ((event.type === "task_changed" ||
           event.type === "task_event" ||
           event.type === "task_browser" ||

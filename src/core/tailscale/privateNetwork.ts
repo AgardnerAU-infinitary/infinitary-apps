@@ -6,6 +6,7 @@ import {
 } from "@shared/tailscale";
 import { interfacesFromAddresses, offeredAddresses } from "../connection/addresses";
 import { contractChange, listsChange } from "../connection/contractChanges";
+import { ownInterval, type Repeat } from "../restClock";
 import { readStandIns, type StandIns } from "../standIns";
 import { type ClientTailscaleDialer, createViewTailscaleDialer } from "./clientDialer";
 
@@ -49,8 +50,14 @@ export function viewTailscale(
   userDataDir: string,
   packaged: boolean,
   resourcesDir: string,
+  remoteAccessDisabled?: () => boolean,
 ): { dialTailscale: ClientTailscaleDialer; privateNetwork?: () => boolean } {
-  const dialTailscale = createViewTailscaleDialer(userDataDir, packaged, resourcesDir);
+  const dialTailscale = createViewTailscaleDialer(
+    userDataDir,
+    packaged,
+    resourcesDir,
+    remoteAccessDisabled,
+  );
   const privateNetwork = standInPrivateNetwork(readStandIns(packaged, process.env));
   return privateNetwork ? { dialTailscale, privateNetwork } : { dialTailscale };
 }
@@ -70,19 +77,25 @@ export function tailscaleReport(
     : [status];
 }
 
-/** Calls `changed` once each time `read` answers differently, looking every `everyMs`. */
+/**
+ * Calls `changed` once each time `read` answers differently, looking every
+ * `everyMs` on `repeat`. A process whose rest clock steps anyway passes it
+ * (docs/architecture.md, "The rest clock"): the work helper, and a window
+ * whose computer's own core runs in its process. A process that only
+ * controls other computers keeps its own interval: no other look is on its
+ * clock, whose five-second step would wake it three times as often.
+ */
 export function followPrivateNetwork(
   read: () => boolean,
   changed: () => void,
+  repeat: Repeat = ownInterval,
   everyMs: number = PRIVATE_NETWORK_LOOK_MS,
 ): () => void {
   let last = read();
-  const timer = setInterval(() => {
+  return repeat(everyMs, () => {
     const now = read();
     if (now === last) return;
     last = now;
     changed();
-  }, everyMs);
-  timer.unref?.();
-  return () => clearInterval(timer);
+  });
 }

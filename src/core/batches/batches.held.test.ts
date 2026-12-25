@@ -273,6 +273,7 @@ describe("a held batch", () => {
       {
         taskId: "t-parser",
         head: PARSER.head,
+        title: PARSER.title,
         reason: "its date test fails on the batch's version",
         at: expect.any(Number),
         number: 31,
@@ -306,7 +307,7 @@ describe("a held batch", () => {
     home.host.report([failed("unit-tests")]);
     await home.pass();
     const pull = home.host.pulls.get(31) as StandInPull;
-    expect(pull.title).toBe("chore: merge 3 approved changes");
+    expect(pull.title).toBe("merge 3 approved changes");
     // Opened with its words, the pull request needed no rewrite.
     expect(home.host.rewrites).toEqual([]);
 
@@ -319,10 +320,10 @@ describe("a held batch", () => {
     });
     expect(home.members()).toEqual(["t-parser", "t-export"]);
     expect(home.host.rewrites).toEqual([]);
-    expect(pull.title).toBe("chore: merge 3 approved changes");
+    expect(pull.title).toBe("merge 3 approved changes");
 
     await home.pass();
-    expect(home.host.rewrites).toEqual([{ number: 31, title: "chore: merge 2 approved changes" }]);
+    expect(home.host.rewrites).toEqual([{ number: 31, title: "merge 2 approved changes" }]);
     expect(pull.body).toContain(`- ${PARSER.title}\n- ${EXPORT.title}`);
     expect(pull.body).not.toContain(LEGEND.title);
     await home.pass();
@@ -404,7 +405,7 @@ describe("a held batch", () => {
     // Joined, the fix stays declared until a batch merges with it.
     expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
     expect([...home.host.pulls.keys()]).toEqual([31]);
-    expect((home.host.pulls.get(31) as StandInPull).title).toBe("chore: merge 3 approved changes");
+    expect((home.host.pulls.get(31) as StandInPull).title).toBe("merge 3 approved changes");
   });
 
   // Intent: the captain's approved plan to stop changes bouncing between batches, piece 3:
@@ -615,7 +616,10 @@ describe("a held batch", () => {
     home.approve(older);
     await home.pass();
     expect(home.open()).toEqual({ ...held, repair: FIX.taskId });
-    expect(home.record().line).toEqual([LEGEND, older]);
+    expect(home.record().line).toEqual([
+      { ...LEGEND, admitted: expect.any(Number) },
+      { ...older, admitted: expect.any(Number) },
+    ]);
     expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
     expect(home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.boundCommit).toBe(
       FIX.head,
@@ -641,7 +645,7 @@ describe("a held batch", () => {
     home.approve(delivered);
     await home.pass();
     expect(home.open()).toEqual({ ...held, repair: FIX.taskId });
-    expect(home.record().line).toEqual([delivered]);
+    expect(home.record().line).toEqual([{ ...delivered, admitted: expect.any(Number) }]);
     expect(home.host.merges).toEqual([]);
   });
 
@@ -689,7 +693,9 @@ describe("a held batch", () => {
     expect(
       home.record().repairSet?.fixes.find((f) => f.taskId === FIX.taskId)?.base,
     ).toBeUndefined();
-    expect(home.record().line).toEqual([{ ...delivered, heldBase: held.head }]);
+    expect(home.record().line).toEqual([
+      { ...delivered, heldBase: held.head, admitted: expect.any(Number) },
+    ]);
 
     // The checked batch merges, and the next one takes the delivery from that version.
     home.host.report([passed("build"), passed("unit-tests"), passed("lint")]);
@@ -714,7 +720,7 @@ describe("a held batch", () => {
     home.approve(moved);
     await home.pass();
     expect(home.members()).toEqual(["t-parser", "t-export"]);
-    expect(home.record().line).toEqual([moved]);
+    expect(home.record().line).toEqual([{ ...moved, admitted: expect.any(Number) }]);
     expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
   });
 
@@ -870,6 +876,64 @@ describe("a held batch", () => {
     expect(home.place(replaced)).toMatchObject({ state: "merged" });
     expect(repairFixesOf(home.record())).toEqual([]);
     expect(home.record().repairSet?.held).toBeUndefined();
+  });
+
+  // Intent: a bug being fixed: once a held batch's fix joined it, the fix's approval moved to a
+  // newer version still in its own branch check, and the batch was combined again without the
+  // fix, so its held changes ran checks certain to fail again.
+  it("combines nothing without a joined fix while its next version is still in its branch check, and carries that version once approved", async () => {
+    const home = await heldBatch();
+    const held = home.open();
+    expect(await home.batches.declareFix(REPO, FIX.taskId)).toBeUndefined();
+    home.approve(FIX);
+    await home.pass();
+    const joined = home.open();
+    expect(home.members()).toEqual(["t-parser", "t-export", "t-fix"]);
+    const pushes = home.heard.pushes.length;
+
+    // The fix's kept approval moves to its next version before that version is in line.
+    const next = { ...FIX, head: "4d3c2b1a0918f7e6d5c4b3a2918070f6e5d4c3b2" };
+    home.approvals.set(FIX.taskId, next.head);
+    await home.pass();
+    await home.pass();
+
+    expect(home.heard.pushes.slice(pushes)).toEqual([]);
+    expect(home.host.branches.get(joined.branch)).toBe(joined.head);
+    expect(home.host.merges).toEqual([]);
+
+    await home.approve(next);
+    await home.pass();
+
+    expect(home.open().members.map((member) => [member.taskId, member.head])).toEqual([
+      ["t-parser", PARSER.head],
+      ["t-export", EXPORT.head],
+      ["t-fix", next.head],
+    ]);
+    expect(home.heard.pushes.slice(pushes)).toEqual([
+      { branch: joined.branch, head: home.open().head, expected: joined.head },
+    ]);
+    expect(home.heard.combinedOn.at(-1)).toEqual([held.head]);
+  });
+
+  // Intent: the same bug's fix keeps no batch waiting for good: once the fix's task closes,
+  // its declaration goes and the batch combines without it.
+  it("combines without a joined fix that left once its task closes", async () => {
+    const home = await heldBatch();
+    expect(await home.batches.declareFix(REPO, FIX.taskId)).toBeUndefined();
+    home.approve(FIX);
+    await home.pass();
+    const joined = home.open();
+    home.approvals.set(FIX.taskId, "4d3c2b1a0918f7e6d5c4b3a2918070f6e5d4c3b2");
+    await home.pass();
+    const pushes = home.heard.pushes.length;
+
+    home.closedTasks.add(FIX.taskId);
+    await home.pass();
+
+    expect(home.members()).toEqual(["t-parser", "t-export"]);
+    expect(home.heard.pushes.slice(pushes)).toEqual([
+      { branch: joined.branch, head: home.open().head, expected: joined.head },
+    ]);
   });
 
   // Intent: the update onto main's project-move guard, its review's findings: a move during
@@ -1235,51 +1299,6 @@ describe("a held batch", () => {
     home.approve(fixed);
     await home.pass();
     expect(home.members()).toEqual(["t-parser", "t-export", "t-fix"]);
-    expect(home.open().hold).toBeUndefined();
-  });
-
-  // Intent: INF-9435 approved plan part 2 (absorbs INF-5323): a member whose approval ended
-  // while held pushes nothing, keeps the batch held, records the refusal and wakes once.
-  it("pushes nothing, stays held, and wakes once when a held member's approval ends", async () => {
-    const home = await heldBatch();
-    const held = home.open();
-    const pushesBefore = home.heard.pushes.length;
-
-    home.approvals.delete(EXPORT.taskId);
-    await home.pass();
-    await home.pass();
-
-    expect(home.heard.pushes).toHaveLength(pushesBefore);
-    expect(home.open().head).toBe(held.head);
-    expect(home.open().hold?.head).toBe(held.head);
-    expect(
-      home.record().repairSet?.members.find((m) => m.taskId === EXPORT.taskId)?.refusal,
-    ).toMatchObject({
-      head: EXPORT.head,
-      reason: "its approval ended while the batch was held",
-    });
-    expect(home.batches.status(REPO, EXPORT.taskId, EXPORT.head)).toMatchObject({
-      kind: "failed",
-      words: BATCH_STATUS_WORDS.refused("its approval ended while the batch was held"),
-    });
-    expect(home.heard.repairRefused).toEqual([
-      {
-        kind: "member",
-        taskId: EXPORT.taskId,
-        head: EXPORT.head,
-        reason: "its approval ended while the batch was held",
-      },
-    ]);
-
-    // Sending that member back clears its refusal and combines the remaining member.
-    expect(
-      await home.batches.answer(REPO, {
-        action: "send-back",
-        head: held.head,
-        changes: [{ taskId: EXPORT.taskId, reason: "its approval ended" }],
-      }),
-    ).toBeUndefined();
-    expect(home.members()).toEqual(["t-parser"]);
     expect(home.open().hold).toBeUndefined();
   });
 
