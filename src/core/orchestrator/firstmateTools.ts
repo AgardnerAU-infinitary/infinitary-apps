@@ -6,6 +6,7 @@ import { type CardMutation, TURN_IMAGES_MAX, type TurnImage } from "@shared/card
 import { deviceUpdateCardOfOffer } from "@shared/deviceUpdateNudge";
 import type { HostReplyEmote } from "@shared/emotes";
 import { cardWordsMark, saidMark } from "@shared/i18n/said";
+import { isSettingPress } from "@shared/settingPress";
 import { shortTaskTitle } from "@shared/taskTitle";
 import { loadImages } from "../attachments";
 import { seatTool, seatWords } from "../axi/appToolWords";
@@ -1089,10 +1090,12 @@ export function buildFirstmateTools(
       // The setup card is the host's own, written from the checked
       // request: the turn's ask lands on its row, and the card is what
       // the turn did.
-      ...(host.options.proposeProject
+      ...(host.options.proposeProject || host.options.proposeSetting
         ? {
-            propose: async (_action, value) => {
-              const proposed = await host.options.proposeProject?.(value);
+            propose: async (action, value) => {
+              const proposed = isSettingPress(action)
+                ? host.options.proposeSetting?.(action, value)
+                : await host.options.proposeProject?.(value);
               if (!proposed) return "";
               if (proposed.cardId) {
                 const row = host.options.tasks.capture.openCardTaskFor(proposed.cardId);

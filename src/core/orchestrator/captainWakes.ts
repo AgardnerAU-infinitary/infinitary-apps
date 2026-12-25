@@ -263,6 +263,13 @@ export type CaptainFacts =
       reason?: string;
     }
   | {
+      /** The captain pressed a setting's own card (`SettingPressCards`), and how the change went. */
+      kind: "setting-change";
+      outcome: "applied" | "failed";
+      title: string;
+      reason?: string;
+    }
+  | {
       /** The captain replied in a crewmate card's thread: the crewmate's steer. */
       kind: "thread-reply";
       /**
@@ -1061,6 +1068,9 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
         : `${CARD_CLOSED_STEER_PREFIX}"${facts.card.title}" (${facts.card.id}) without choosing.`,
   "project-change": (facts) =>
     `The captain answered the app’s project change card “${facts.title}”: ${facts.outcome}.${facts.reason ? ` ${facts.reason}` : ""} Read the current project values before starting work. This is an outcome, not permission for another change.`,
+  "setting-change": (facts) =>
+    // i18n-exempt: a wake served to the first mate, never shown to a person
+    `[fm-op] the captain pressed the app's card "${facts.title}": ${facts.outcome === "applied" ? "the setting is changed" : "nothing changed, and the card is up again with what stands now"}.${facts.reason ? ` ${facts.reason}` : ""} This is an outcome, not permission for another change.`,
   "project-setup": (facts) => renderProjectSetup(facts),
   "forge-sign-in": (facts) =>
     // i18n-exempt: a wake served to the first mate, never shown to a person

@@ -298,6 +298,8 @@ export type FirstmateAgentOptions = {
    * id. Absent = app_change answers with the line alone.
    */
   proposeProject?: (value: unknown) => Promise<{ text: string; cardId?: string }>;
+  /** A setting's own card, whose press changes it (`SettingPressCards.propose`). */
+  proposeSetting?: (action: ActionName, value: unknown) => { text: string; cardId: string };
   changeProject?: (
     action: ActionName,
     value: unknown,

@@ -68,6 +68,7 @@ import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
 import type { Flagship } from "./orchestrator/flagship";
 import type { LocalOrchestratorService } from "./orchestrator/localOrchestrator";
 import type { Scheduler } from "./orchestrator/scheduler";
+import type { SettingPressCards } from "./orchestrator/settingPressCards";
 import type { TeamQueueLeft } from "./orchestrator/teamQueueLeft";
 import type { Ticker } from "./orchestrator/ticker";
 import type { AppPaths } from "./paths";
@@ -280,6 +281,8 @@ export type CoreServices = {
   projectSetups: ProjectSetups;
   projectContributions: ProjectContributions;
   projectChanges: ProjectChanges;
+  /** The cards whose press changes a setting (primitives/app-actions.md). */
+  settingPress: SettingPressCards;
   /** The one look, per project, for files of the team queue the app once shipped. */
   teamQueueLeft: TeamQueueLeft;
   /** The captain's own batches of approved changes, one line and one open batch per project. */

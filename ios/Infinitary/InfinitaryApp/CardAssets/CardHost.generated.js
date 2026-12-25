@@ -71382,41 +71382,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Let ${device} control your first mate?`;
   }
-  function devicesAbilityCardOffThere() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `افتح صفه في الإعدادات ← الأجهزة لإيقافه. لا يتغير إلا بنقرتك هناك.`;
-      case "cs":
-        return `Chcete-li to vypnout, otevřete jeho řádek v Nastavení → Zařízení. Změní to jen vaše kliknutí tam.`;
-      case "de":
-        return `Öffne seine Zeile unter Einstellungen → Geräte, um es auszuschalten. Nur dein Klick dort ändert es.`;
-      case "es":
-        return `Abre su fila en Configuración → Dispositivos para desactivarlo. Solo tu clic allí lo cambia.`;
-      case "fr":
-        return `Ouvrez sa ligne dans Réglages → Appareils pour le désactiver. Seul votre clic là-bas le change.`;
-      case "ja":
-        return `オフにするには「設定 → デバイス」でその行を開いてください。そこでのあなたのクリックでのみ変わります。`;
-      case "ko":
-        return `끄려면 설정 → 기기에서 그 행을 여세요. 그곳에서 직접 클릭해야만 바뀌어요.`;
-      case "pl":
-        return `Aby to wyłączyć, otwórz jego wiersz w sekcji Ustawienia → Urządzenia. Zmienia to tylko twoje kliknięcie w tym miejscu.`;
-      case "pt-BR":
-        return `Abra a linha dele em Ajustes → Dispositivos para desativar. Só o seu clique lá muda isso.`;
-      case "ru":
-        return `Откройте его строку в разделе Настройки → Устройства, чтобы выключить это. Изменить это может только ваш щелчок там.`;
-      case "vi":
-        return `Mở hàng của nó trong Cài đặt → Thiết bị để tắt. Chỉ cú nhấp của bạn ở đó mới thay đổi nó.`;
-      case "zh-Hans":
-        return `要关闭它，请在设置 → 设备中打开它那一行。只有你在那里点击才会更改。`;
-      case "zh-Hant":
-        return `要關閉它，請在設定 → 裝置中開啟它那一列。只有你在那裡點擊才會變更。`;
-      case "en-XA":
-        return `[Öþéñ îţš ŕöŵ îñ Šéţţîñĝš → Ðéṽîçéš ţö ţûŕñ îţ öƒƒ. Öñļý ýöûŕ çļîçķ ţĥéŕé çĥáñĝéš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Open its row in Settings → Devices to turn it off. Only your click there changes it.‬`;
-    }
-    return `Open its row in Settings → Devices to turn it off. Only your click there changes it.`;
-  }
   function devicesAbilityCardOnlyYou() {
     switch (currentLanguage()) {
       case "ar":
@@ -71451,41 +71416,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Only your click turns it on.‬`;
     }
     return `Only your click turns it on.`;
-  }
-  function devicesAbilityCardOpen() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `فتح الأجهزة`;
-      case "cs":
-        return `Otevřít Zařízení`;
-      case "de":
-        return `Geräte öffnen`;
-      case "es":
-        return `Abrir Dispositivos`;
-      case "fr":
-        return `Ouvrir Appareils`;
-      case "ja":
-        return `デバイスを開く`;
-      case "ko":
-        return `기기 열기`;
-      case "pl":
-        return `Otwórz Urządzenia`;
-      case "pt-BR":
-        return `Abrir Dispositivos`;
-      case "ru":
-        return `Открыть «Устройства»`;
-      case "vi":
-        return `Mở Thiết bị`;
-      case "zh-Hans":
-        return `打开设备`;
-      case "zh-Hant":
-        return `開啟裝置`;
-      case "en-XA":
-        return `[Öþéñ Ðéṽîçéš ~~~~]`;
-      case "ar-XB":
-        return `‮Open Devices‬`;
-    }
-    return `Open Devices`;
   }
   function devicesAbilityCardTurnOn() {
     switch (currentLanguage()) {
@@ -71525,37 +71455,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function devicesAbilityCardWorkOff() {
     switch (currentLanguage()) {
       case "ar":
-        return `المهام الموجودة هناك تنتهي هناك. لا تبدأ أي مهمة جديدة هناك، وتنتقل مشاريعه إلى حاسوب نائب القبطان.`;
+        return `المهام الموجودة هناك تنتهي هناك. لا تبدأ أي مهمة جديدة هناك.`;
       case "cs":
-        return `Úkoly, které tam už jsou, se tam dokončí. Žádný nový úkol se tam nespustí a jeho projekty se přesunou na počítač vašeho prvního důstojníka.`;
+        return `Úkoly, které tam už jsou, se tam dokončí. Žádný nový úkol se tam nespustí.`;
       case "de":
-        return `Aufgaben, die schon dort laufen, enden dort. Keine neue Aufgabe startet dort, und seine Projekte wechseln auf den Computer deines ersten Offiziers.`;
+        return `Aufgaben, die schon dort laufen, enden dort. Keine neue Aufgabe startet dort.`;
       case "es":
-        return `Las tareas que ya están allí terminan allí. Ninguna tarea nueva empieza allí, y sus proyectos pasan a la computadora de tu primer oficial.`;
+        return `Las tareas que ya están allí terminan allí. Ninguna tarea nueva empieza allí.`;
       case "fr":
-        return `Les tâches déjà là-bas s'y terminent. Aucune nouvelle tâche n'y démarre, et ses projets passent sur l'ordinateur de votre second.`;
+        return `Les tâches déjà là-bas s'y terminent. Aucune nouvelle tâche n'y démarre.`;
       case "ja":
-        return `すでにそこにあるタスクはそこで終わります。新しいタスクはそこで開始されず、そのプロジェクトは一等航海士のコンピューターに移ります。`;
+        return `すでにそこにあるタスクはそこで終わります。新しいタスクはそこで開始されません。`;
       case "ko":
-        return `이미 그곳에 있는 작업은 그곳에서 끝나요. 새 작업은 그곳에서 시작되지 않고, 그 프로젝트는 일등항해사의 컴퓨터로 옮겨져요.`;
+        return `이미 그곳에 있는 작업은 그곳에서 끝나요. 새 작업은 그곳에서 시작되지 않아요.`;
       case "pl":
-        return `Zadania, które już tam są, tam się zakończą. Żadne nowe zadanie tam nie ruszy, a jego projekty przejdą na komputer twojego pierwszego oficera.`;
+        return `Zadania, które już tam są, tam się zakończą. Żadne nowe zadanie tam nie ruszy.`;
       case "pt-BR":
-        return `As tarefas que já estão lá terminam lá. Nenhuma tarefa nova começa lá, e os projetos dele passam para o computador do seu imediato.`;
+        return `As tarefas que já estão lá terminam lá. Nenhuma tarefa nova começa lá.`;
       case "ru":
-        return `Задачи, которые уже там, там и завершатся. Новые задачи там не начнутся, а его проекты перейдут на компьютер вашего старпома.`;
+        return `Задачи, которые уже там, там и завершатся. Новые задачи там не начнутся.`;
       case "vi":
-        return `Các tác vụ đã ở đó sẽ hoàn thành ở đó. Không tác vụ mới nào bắt đầu ở đó, và các dự án của nó chuyển sang máy tính của thuyền phó.`;
+        return `Các tác vụ đã ở đó sẽ hoàn thành ở đó. Không tác vụ mới nào bắt đầu ở đó.`;
       case "zh-Hans":
-        return `已在那里的任务会在那里完成。不会有新任务在那里开始，它的项目会改到你大副所在的电脑上运行。`;
+        return `已在那里的任务会在那里完成。不会有新任务在那里开始。`;
       case "zh-Hant":
-        return `已在那裡的任務會在那裡完成。不會有新任務在那裡開始，它的專案會改到你大副所在的電腦上執行。`;
+        return `已在那裡的任務會在那裡完成。不會有新任務在那裡開始。`;
       case "en-XA":
-        return `[Ţášķš áļŕéáðý ţĥéŕé ƒîñîšĥ ţĥéŕé. Ñö ñéŵ ţášķ šţáŕţš ţĥéŕé, áñð îţš þŕöĵéçţš ɱöṽé ţö ýöûŕ ƒîŕšţ ɱáţé'š çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţášķš áļŕéáðý ţĥéŕé ƒîñîšĥ ţĥéŕé. Ñö ñéŵ ţášķ šţáŕţš ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Tasks already there finish there. No new task starts there, and its projects move to your first mate's computer.‬`;
+        return `‮Tasks already there finish there. No new task starts there.‬`;
     }
-    return `Tasks already there finish there. No new task starts there, and its projects move to your first mate's computer.`;
+    return `Tasks already there finish there. No new task starts there.`;
   }
   function devicesAbilityCardWorkOffTitle(input2) {
     const device = input2.device;
@@ -81757,6 +81687,607 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮It updates once this computer runs a stable release.‬`;
     }
     return `It updates once this computer runs a stable release.`;
+  }
+  function devicesPressAlready() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هو مضبوط هكذا بالفعل.`;
+      case "cs":
+        return `Už je to tak nastavené.`;
+      case "de":
+        return `Es ist schon so eingestellt.`;
+      case "es":
+        return `Ya está configurado así.`;
+      case "fr":
+        return `C’est déjà réglé ainsi.`;
+      case "ja":
+        return `すでにその設定になっています。`;
+      case "ko":
+        return `이미 그렇게 설정되어 있어요.`;
+      case "pl":
+        return `Jest już tak ustawione.`;
+      case "pt-BR":
+        return `Já está configurado assim.`;
+      case "ru":
+        return `Так уже настроено.`;
+      case "vi":
+        return `Đã được đặt như vậy rồi.`;
+      case "zh-Hans":
+        return `已经是这样设置的。`;
+      case "zh-Hant":
+        return `已經是這樣設定的。`;
+      case "en-XA":
+        return `[Îţ îš áļŕéáðý šéţ ţĥáţ ŵáý. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It is already set that way.‬`;
+    }
+    return `It is already set that way.`;
+  }
+  function devicesPressChanged() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيّر شيء مما تقوله هذه البطاقة، لذا لم يُنفَّذ شيء. اقرأها مجددًا قبل أن تختار.`;
+      case "cs":
+        return `Něco z toho, co tato karta říká, se změnilo, takže se nic neprovedlo. Než zvolíte, přečtěte si ji znovu.`;
+      case "de":
+        return `Etwas, das diese Karte sagt, hat sich geändert, daher ist nichts passiert. Lies sie noch einmal, bevor du wählst.`;
+      case "es":
+        return `Algo de lo que dice esta tarjeta cambió, así que no se hizo nada. Vuelve a leerla antes de elegir.`;
+      case "fr":
+        return `Quelque chose que dit cette carte a changé, donc rien n’a été fait. Relisez-la avant de choisir.`;
+      case "ja":
+        return `このカードの内容の一部が変わったため、何も行いませんでした。選ぶ前にもう一度読んでください。`;
+      case "ko":
+        return `이 카드의 내용 일부가 바뀌어 아무것도 하지 않았어요. 고르기 전에 다시 읽어 주세요.`;
+      case "pl":
+        return `Coś, co mówi ta karta, się zmieniło, więc nic nie zostało zrobione. Przeczytaj ją ponownie, zanim wybierzesz.`;
+      case "pt-BR":
+        return `Algo que este cartão diz mudou, então nada foi feito. Leia de novo antes de escolher.`;
+      case "ru":
+        return `Что-то из сказанного на этой карточке изменилось, поэтому ничего не сделано. Прочитайте её ещё раз, прежде чем выбирать.`;
+      case "vi":
+        return `Có điều trên thẻ này đã thay đổi nên chưa làm gì cả. Hãy đọc lại trước khi chọn.`;
+      case "zh-Hans":
+        return `这张卡片上的内容有变化，所以什么都没有做。请重新阅读后再选择。`;
+      case "zh-Hant":
+        return `這張卡片上的內容有變化，所以什麼都沒有做。請重新閱讀後再選擇。`;
+      case "en-XA":
+        return `[Šöɱéţĥîñĝ ţĥîš çáŕð šáýš ĥáš çĥáñĝéð, šö ñöţĥîñĝ ŵáš ðöñé. Ŕéáð îţ áĝáîñ ƀéƒöŕé ýöû çĥööšé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Something this card says has changed, so nothing was done. Read it again before you choose.‬`;
+    }
+    return `Something this card says has changed, so nothing was done. Read it again before you choose.`;
+  }
+  function devicesPressCopyKeep() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاحتفاظ بنسخة`;
+      case "cs":
+        return `Uchovávat kopii`;
+      case "de":
+        return `Kopie halten`;
+      case "es":
+        return `Guardar una copia`;
+      case "fr":
+        return `Garder une copie`;
+      case "ja":
+        return `コピーを置く`;
+      case "ko":
+        return `사본 두기`;
+      case "pl":
+        return `Przechowuj kopię`;
+      case "pt-BR":
+        return `Manter uma cópia`;
+      case "ru":
+        return `Хранить копию`;
+      case "vi":
+        return `Giữ bản sao`;
+      case "zh-Hans":
+        return `保留副本`;
+      case "zh-Hant":
+        return `保留副本`;
+      case "en-XA":
+        return `[Ķééþ á çöþý ~~~~]`;
+      case "ar-XB":
+        return `‮Keep a copy‬`;
+    }
+    return `Keep a copy`;
+  }
+  function devicesPressCopyTitle(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاحتفاظ بنسخة من نائب القبطان على ${device}؟`;
+      case "cs":
+        return `Uchovávat kopii vašeho prvního důstojníka na počítači ${device}?`;
+      case "de":
+        return `Eine Kopie deines ersten Offiziers auf ${device} halten?`;
+      case "es":
+        return `¿Guardar una copia de tu primer oficial en ${device}?`;
+      case "fr":
+        return `Garder une copie de votre second sur ${device} ?`;
+      case "ja":
+        return `${device} に一等航海士のコピーを置きますか？`;
+      case "ko":
+        return `${device} 컴퓨터에 일등항해사의 사본을 둘까요?`;
+      case "pl":
+        return `Przechowywać kopię twojego pierwszego oficera na urządzeniu ${device}?`;
+      case "pt-BR":
+        return `Manter uma cópia do seu imediato em ${device}?`;
+      case "ru":
+        return `Хранить копию вашего старпома на компьютере ${device}?`;
+      case "vi":
+        return `Giữ một bản sao của thuyền phó trên ${device}?`;
+      case "zh-Hans":
+        return `要在 ${device} 上保留你的大副的副本吗？`;
+      case "zh-Hant":
+        return `要在 ${device} 上保留你的大副的副本嗎？`;
+      case "en-XA":
+        return `[Ķééþ á çöþý öƒ ýöûŕ ƒîŕšţ ɱáţé öñ ${device}? ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Keep a copy of your first mate on ‬${device}‮?‬`;
+    }
+    return `Keep a copy of your first mate on ${device}?`;
+  }
+  function devicesPressElsewhere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Infinitary هنا أقدم من أن يعرض زر هذه البطاقة. أجب عنها في نافذة محدَّثة أو على هاتفك.`;
+      case "cs":
+        return `Infinitary je zde příliš staré, aby ukázalo tlačítko této karty. Odpovězte v aktualizovaném okně nebo v telefonu.`;
+      case "de":
+        return `Infinitary ist hier zu alt, um die Taste dieser Karte zu zeigen. Antworte in einem aktualisierten Fenster oder auf deinem Telefon.`;
+      case "es":
+        return `Infinitary aquí es demasiado antiguo para mostrar el botón de esta tarjeta. Respóndela en una ventana actualizada o en tu teléfono.`;
+      case "fr":
+        return `Infinitary est ici trop ancien pour afficher le bouton de cette carte. Répondez-y dans une fenêtre à jour ou sur votre téléphone.`;
+      case "ja":
+        return `ここの Infinitary は古いため、このカードのボタンを表示できません。アップデート済みのウインドウかスマートフォンで答えてください。`;
+      case "ko":
+        return `이곳의 Infinitary는 오래되어 이 카드의 버튼을 표시할 수 없어요. 업데이트된 창이나 휴대폰에서 답해 주세요.`;
+      case "pl":
+        return `Infinitary jest tu zbyt stare, żeby pokazać przycisk tej karty. Odpowiedz w zaktualizowanym oknie lub na telefonie.`;
+      case "pt-BR":
+        return `O Infinitary aqui é antigo demais para mostrar o botão deste cartão. Responda em uma janela atualizada ou no seu telefone.`;
+      case "ru":
+        return `Infinitary здесь слишком старый, чтобы показать кнопку этой карточки. Ответьте в обновлённом окне или на телефоне.`;
+      case "vi":
+        return `Infinitary ở đây quá cũ để hiện nút của thẻ này. Hãy trả lời trong cửa sổ đã cập nhật hoặc trên điện thoại.`;
+      case "zh-Hans":
+        return `这里的 Infinitary 版本太旧，无法显示这张卡片的按钮。请在已更新的窗口或手机上回答。`;
+      case "zh-Hant":
+        return `這裡的 Infinitary 版本太舊，無法顯示這張卡片的按鈕。請在已更新的視窗或手機上回答。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ĥéŕé îš ţöö öļð ţö šĥöŵ ţĥîš çáŕð'š ƀûţţöñ. Åñšŵéŕ îţ îñ áñ ûþðáţéð ŵîñðöŵ öŕ öñ ýöûŕ þĥöñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary here is too old to show this card's button. Answer it in an updated window or on your phone.‬`;
+    }
+    return `Infinitary here is too old to show this card's button. Answer it in an updated window or on your phone.`;
+  }
+  function devicesPressFixed(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن تفعيل هذا المفتاح أو إيقافه لـ ${device} الآن.`;
+      case "cs":
+        return `Tento přepínač teď pro zařízení ${device} nelze zapnout ani vypnout.`;
+      case "de":
+        return `Dieser Schalter lässt sich für ${device} gerade nicht umlegen.`;
+      case "es":
+        return `Ese interruptor no se puede cambiar para ${device} ahora.`;
+      case "fr":
+        return `Cet interrupteur ne peut pas être changé pour ${device} pour l’instant.`;
+      case "ja":
+        return `そのスイッチは、今は ${device} では切り替えられません。`;
+      case "ko":
+        return `지금은 ${device}에서 그 스위치를 켜거나 끌 수 없어요.`;
+      case "pl":
+        return `Tego przełącznika nie można teraz zmienić dla urządzenia ${device}.`;
+      case "pt-BR":
+        return `Essa chave não pode ser mudada para ${device} agora.`;
+      case "ru":
+        return `Этот переключатель сейчас нельзя изменить для устройства ${device}.`;
+      case "vi":
+        return `Hiện không thể bật hay tắt công tắc đó cho ${device}.`;
+      case "zh-Hans":
+        return `现在无法为 ${device} 打开或关闭这个开关。`;
+      case "zh-Hant":
+        return `現在無法為 ${device} 開啟或關閉這個開關。`;
+      case "en-XA":
+        return `[Ţĥáţ šŵîţçĥ çáññöţ ƀé ţûŕñéð öñ öŕ öƒƒ ƒöŕ ${device} ñöŵ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That switch cannot be turned on or off for ‬${device}‮ now.‬`;
+    }
+    return `That switch cannot be turned on or off for ${device} now.`;
+  }
+  function devicesPressForget(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تكتمل إزالتها على ${computer}. النسيان يحذفها من القائمة ولا يشغّل شيئًا، لذا قد تبقى قيد التشغيل هناك.`;
+      case "cs":
+        return `Její odebrání na počítači ${computer} nedoběhlo. Zapomenutí ji vyřadí ze seznamu a nic nespustí, takže tam může dál běžet.`;
+      case "de":
+        return `Sein Entfernen auf ${computer} wurde nicht fertig. Vergessen nimmt ihn von der Liste und führt nichts aus, er läuft dort also eventuell weiter.`;
+      case "es":
+        return `Su eliminación en ${computer} no terminó. Olvidarlo lo saca de la lista y no ejecuta nada, así que puede seguir ejecutándose allí.`;
+      case "fr":
+        return `Son retrait sur ${computer} n’a pas abouti. L’oublier l’enlève de la liste et ne lance rien, il peut donc encore y tourner.`;
+      case "ja":
+        return `${computer} での削除が終わりませんでした。忘れると一覧から外れるだけで何も実行しないため、そこではまだ動いている可能性があります。`;
+      case "ko":
+        return `${computer}에서 제거가 끝나지 않았어요. 잊으면 목록에서만 빠지고 아무것도 실행하지 않으므로 그곳에서 계속 실행 중일 수 있어요.`;
+      case "pl":
+        return `Jego usuwanie na komputerze ${computer} nie zostało ukończone. Zapomnienie zdejmuje go z listy i niczego nie uruchamia, więc może tam nadal działać.`;
+      case "pt-BR":
+        return `A remoção em ${computer} não terminou. Esquecer a tira da lista e não executa nada, então ela pode continuar rodando lá.`;
+      case "ru":
+        return `Его удаление на компьютере ${computer} не завершилось. Если забыть его, оно исчезнет из списка, но ничего не выполнится, поэтому там оно может продолжать работать.`;
+      case "vi":
+        return `Việc gỡ bỏ trên ${computer} chưa hoàn tất. Quên sẽ đưa nó ra khỏi danh sách và không chạy gì, nên nó vẫn có thể đang chạy ở đó.`;
+      case "zh-Hans":
+        return `它在 ${computer} 上的移除没有完成。忘记只会把它从列表中去掉，不运行任何命令，所以它可能仍在那里运行。`;
+      case "zh-Hant":
+        return `它在 ${computer} 上的移除沒有完成。忘記只會把它從清單中去掉，不執行任何指令，所以它可能仍在那裡執行。`;
+      case "en-XA":
+        return `[Îţš ŕéɱöṽé öñ ${computer} ðîð ñöţ ƒîñîšĥ. Ƒöŕĝéţţîñĝ îţ ţáķéš îţ öƒƒ ţĥé ļîšţ áñð ŕûñš ñöţĥîñĝ, šö îţ ɱáý šţîļļ ŕûñ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its remove on ‬${computer}‮ did not finish. Forgetting it takes it off the list and runs nothing, so it may still run there.‬`;
+    }
+    return `Its remove on ${computer} did not finish. Forgetting it takes it off the list and runs nothing, so it may still run there.`;
+  }
+  function devicesPressForgetIt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نسيان`;
+      case "cs":
+        return `Zapomenout`;
+      case "de":
+        return `Vergessen`;
+      case "es":
+        return `Olvidar`;
+      case "fr":
+        return `Oublier`;
+      case "ja":
+        return `忘れる`;
+      case "ko":
+        return `잊기`;
+      case "pl":
+        return `Zapomnij`;
+      case "pt-BR":
+        return `Esquecer`;
+      case "ru":
+        return `Забыть`;
+      case "vi":
+        return `Quên`;
+      case "zh-Hans":
+        return `忘记`;
+      case "zh-Hant":
+        return `忘記`;
+      case "en-XA":
+        return `[Ƒöŕĝéţ ~~]`;
+      case "ar-XB":
+        return `‮Forget‬`;
+    }
+    return `Forget`;
+  }
+  function devicesPressForgetTitle(input2) {
+    const job = input2.job;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نسيان المهمة المُبقاة ${job}؟`;
+      case "cs":
+        return `Zapomenout ponechanou úlohu ${job}?`;
+      case "de":
+        return `Den behaltenen Job ${job} vergessen?`;
+      case "es":
+        return `¿Olvidar el trabajo conservado ${job}?`;
+      case "fr":
+        return `Oublier le programme conservé ${job} ?`;
+      case "ja":
+        return `残したジョブ ${job} を忘れますか？`;
+      case "ko":
+        return `계속 실행하도록 둔 ${job}을(를) 잊을까요?`;
+      case "pl":
+        return `Zapomnieć zachowany proces ${job}?`;
+      case "pt-BR":
+        return `Esquecer a rotina mantida ${job}?`;
+      case "ru":
+        return `Забыть оставленное задание ${job}?`;
+      case "vi":
+        return `Quên công việc được giữ lại ${job}?`;
+      case "zh-Hans":
+        return `要忘记保留的作业 ${job} 吗？`;
+      case "zh-Hant":
+        return `要忘記保留的工作 ${job} 嗎？`;
+      case "en-XA":
+        return `[Ƒöŕĝéţ ţĥé ķéþţ ĵöƀ ${job}? ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Forget the kept job ‬${job}‮?‬`;
+    }
+    return `Forget the kept job ${job}?`;
+  }
+  function devicesPressFromThere(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إذا ضغطته على ${device}، يتوقف Infinitary هناك عن عرض نائب القبطان فورًا.`;
+      case "cs":
+        return `Když to stisknete na zařízení ${device}, Infinitary tam hned přestane zobrazovat vašeho prvního důstojníka.`;
+      case "de":
+        return `Wenn du es auf ${device} drückst, zeigt Infinitary dort deinen ersten Offizier sofort nicht mehr.`;
+      case "es":
+        return `Si lo pulsas en ${device}, Infinitary deja de mostrar allí a tu primer oficial al instante.`;
+      case "fr":
+        return `Si vous appuyez dessus sur ${device}, Infinitary cesse aussitôt d’y afficher votre second.`;
+      case "ja":
+        return `${device} で押すと、そこの Infinitary には一等航海士がすぐに表示されなくなります。`;
+      case "ko":
+        return `${device}에서 누르면 그곳의 Infinitary에 일등항해사가 바로 보이지 않게 돼요.`;
+      case "pl":
+        return `Jeśli naciśniesz to na urządzeniu ${device}, Infinitary od razu przestanie tam pokazywać twojego pierwszego oficera.`;
+      case "pt-BR":
+        return `Se você clicar em ${device}, o Infinitary de lá deixa de mostrar seu imediato na hora.`;
+      case "ru":
+        return `Если нажать это на устройстве ${device}, Infinitary там сразу перестанет показывать вашего старпома.`;
+      case "vi":
+        return `Nếu bạn bấm trên ${device}, Infinitary ở đó ngừng hiện thuyền phó ngay.`;
+      case "zh-Hans":
+        return `如果你在 ${device} 上按下，那里的 Infinitary 会立即不再显示你的大副。`;
+      case "zh-Hant":
+        return `如果你在 ${device} 上按下，那裡的 Infinitary 會立即不再顯示你的大副。`;
+      case "en-XA":
+        return `[Îƒ ýöû þŕéšš îţ öñ ${device}, Îñƒîñîţáŕý ţĥéŕé šţöþš šĥöŵîñĝ ýöûŕ ƒîŕšţ ɱáţé ŕîĝĥţ áŵáý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮If you press it on ‬${device}‮, Infinitary there stops showing your first mate right away.‬`;
+    }
+    return `If you press it on ${device}, Infinitary there stops showing your first mate right away.`;
+  }
+  function devicesPressGone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد هذا الحاسوب في قائمتك.`;
+      case "cs":
+        return `Tento počítač už na vašem seznamu není.`;
+      case "de":
+        return `Dieser Computer steht nicht mehr auf deiner Liste.`;
+      case "es":
+        return `Esa computadora ya no está en tu lista.`;
+      case "fr":
+        return `Cet ordinateur n’est plus dans votre liste.`;
+      case "ja":
+        return `そのコンピューターはもう一覧にありません。`;
+      case "ko":
+        return `그 컴퓨터는 더 이상 목록에 없어요.`;
+      case "pl":
+        return `Tego komputera nie ma już na twojej liście.`;
+      case "pt-BR":
+        return `Esse computador não está mais na sua lista.`;
+      case "ru":
+        return `Этого компьютера больше нет в вашем списке.`;
+      case "vi":
+        return `Máy tính đó không còn trong danh sách của bạn.`;
+      case "zh-Hans":
+        return `那台电脑已不在你的列表中。`;
+      case "zh-Hant":
+        return `那台電腦已不在你的清單中。`;
+      case "en-XA":
+        return `[Ţĥáţ çöɱþûţéŕ îš ñö ļöñĝéŕ öñ ýöûŕ ļîšţ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That computer is no longer on your list.‬`;
+    }
+    return `That computer is no longer on your list.`;
+  }
+  function devicesPressJobGone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تعد هذه المهمة في القائمة.`;
+      case "cs":
+        return `Tato úloha už na seznamu není.`;
+      case "de":
+        return `Dieser Job steht nicht mehr auf der Liste.`;
+      case "es":
+        return `Ese trabajo ya no está en la lista.`;
+      case "fr":
+        return `Ce programme n’est plus dans la liste.`;
+      case "ja":
+        return `そのジョブはもう一覧にありません。`;
+      case "ko":
+        return `그 항목은 더 이상 목록에 없어요.`;
+      case "pl":
+        return `Tego procesu nie ma już na liście.`;
+      case "pt-BR":
+        return `Essa rotina não está mais na lista.`;
+      case "ru":
+        return `Этого задания больше нет в списке.`;
+      case "vi":
+        return `Công việc đó không còn trong danh sách.`;
+      case "zh-Hans":
+        return `那个作业已不在列表中。`;
+      case "zh-Hant":
+        return `那個工作已不在清單中。`;
+      case "en-XA":
+        return `[Ţĥáţ ĵöƀ îš ñö ļöñĝéŕ öñ ţĥé ļîšţ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That job is no longer on the list.‬`;
+    }
+    return `That job is no longer on the list.`;
+  }
+  function devicesPressJobRemove() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النسيان مخصص فقط لمهمة لم تكتمل إزالتها. أزل هذه بدلًا من ذلك.`;
+      case "cs":
+        return `Zapomenout lze jen úlohu, jejíž odebrání nedoběhlo. Tuto raději odeberte.`;
+      case "de":
+        return `Vergessen gibt es nur für einen Job, dessen Entfernen nicht fertig wurde. Entferne diesen stattdessen.`;
+      case "es":
+        return `Olvidar es solo para un trabajo cuya eliminación no terminó. Quita este en su lugar.`;
+      case "fr":
+        return `Oublier ne sert que pour un programme dont le retrait n’a pas abouti. Retirez plutôt celui-ci.`;
+      case "ja":
+        return `忘れることができるのは、削除が終わらなかったジョブだけです。代わりに削除してください。`;
+      case "ko":
+        return `잊기는 제거가 끝나지 않은 항목에만 쓸 수 있어요. 대신 제거하세요.`;
+      case "pl":
+        return `Zapomnieć można tylko proces, którego usuwanie nie zostało ukończone. Ten po prostu usuń.`;
+      case "pt-BR":
+        return `Esquecer serve só para uma rotina cuja remoção não terminou. Remova esta.`;
+      case "ru":
+        return `Забыть можно только задание, удаление которого не завершилось. Это лучше удалить.`;
+      case "vi":
+        return `Chỉ có thể quên công việc mà việc gỡ bỏ chưa hoàn tất. Hãy gỡ bỏ công việc này.`;
+      case "zh-Hans":
+        return `只有移除没有完成的作业才能忘记。请改为移除这个作业。`;
+      case "zh-Hant":
+        return `只有移除沒有完成的工作才能忘記。請改為移除這個工作。`;
+      case "en-XA":
+        return `[Ƒöŕĝéţ îš öñļý ƒöŕ á ĵöƀ ŵĥöšé ŕéɱöṽé ðîð ñöţ ƒîñîšĥ. Ŕéɱöṽé ţĥîš öñé îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Forget is only for a job whose remove did not finish. Remove this one instead.‬`;
+    }
+    return `Forget is only for a job whose remove did not finish. Remove this one instead.`;
+  }
+  function devicesPressNoCopies() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع نائب القبطان الاحتفاظ بنسخة على حاسوب آخر الآن.`;
+      case "cs":
+        return `Váš první důstojník teď nemůže mít kopii na jiném počítači.`;
+      case "de":
+        return `Dein erster Offizier kann gerade keine Kopie auf einem anderen Computer halten.`;
+      case "es":
+        return `Tu primer oficial no puede guardar una copia en otra computadora ahora.`;
+      case "fr":
+        return `Votre second ne peut pas garder de copie sur un autre ordinateur pour l’instant.`;
+      case "ja":
+        return `今は一等航海士のコピーをほかのコンピューターに置けません。`;
+      case "ko":
+        return `지금은 일등항해사의 사본을 다른 컴퓨터에 둘 수 없어요.`;
+      case "pl":
+        return `Twój pierwszy oficer nie może teraz przechowywać kopii na innym komputerze.`;
+      case "pt-BR":
+        return `Seu imediato não pode manter uma cópia em outro computador agora.`;
+      case "ru":
+        return `Сейчас нельзя хранить копию вашего старпома на другом компьютере.`;
+      case "vi":
+        return `Hiện thuyền phó không thể giữ bản sao trên máy tính khác.`;
+      case "zh-Hans":
+        return `你的大副现在无法在另一台电脑上保留副本。`;
+      case "zh-Hant":
+        return `你的大副現在無法在另一台電腦上保留副本。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé çáññöţ ķééþ á çöþý öñ áñöţĥéŕ çöɱþûţéŕ ñöŵ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate cannot keep a copy on another computer now.‬`;
+    }
+    return `Your first mate cannot keep a copy on another computer now.`;
+  }
+  function devicesPressNothing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتغير شيء`;
+      case "cs":
+        return `Nic se nezměnilo`;
+      case "de":
+        return `Es wurde nichts geändert`;
+      case "es":
+        return `No se cambió nada`;
+      case "fr":
+        return `Rien n’a été modifié`;
+      case "ja":
+        return `何も変更されていません`;
+      case "ko":
+        return `아무것도 바뀌지 않았어요`;
+      case "pl":
+        return `Nic nie zostało zmienione`;
+      case "pt-BR":
+        return `Nada foi alterado`;
+      case "ru":
+        return `Ничего не изменено`;
+      case "vi":
+        return `Không có gì thay đổi`;
+      case "zh-Hans":
+        return `没有任何更改`;
+      case "zh-Hant":
+        return `沒有任何變更`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŵáš çĥáñĝéð ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing was changed‬`;
+    }
+    return `Nothing was changed`;
+  }
+  function devicesPressSchedulerOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عندها تبدأ التشغيلات الثقيلة لطاقمك هناك فورًا بدلًا من انتظار دورها.`;
+      case "cs":
+        return `Náročné běhy vaší posádky se tam pak spustí hned a nebudou čekat, až na ně přijde řada.`;
+      case "de":
+        return `Die aufwendigen Läufe deiner Crew starten dort dann sofort, statt zu warten, bis sie an der Reihe sind.`;
+      case "es":
+        return `Las ejecuciones pesadas de tu tripulación empiezan allí de inmediato en lugar de esperar su turno.`;
+      case "fr":
+        return `Les exécutions lourdes de votre équipage y démarrent alors aussitôt au lieu d’attendre leur tour.`;
+      case "ja":
+        return `そこでの乗組員の重い実行は、順番を待たずにすぐ始まるようになります。`;
+      case "ko":
+        return `그러면 그곳에서 선원들의 무거운 실행이 차례를 기다리지 않고 바로 시작돼요.`;
+      case "pl":
+        return `Ciężkie uruchomienia twojej załogi będą tam ruszać od razu, zamiast czekać na swoją kolej.`;
+      case "pt-BR":
+        return `As execuções pesadas da sua tripulação passam a começar lá na hora, em vez de esperar a vez delas.`;
+      case "ru":
+        return `Тяжёлые запуски вашего экипажа будут начинаться там сразу, не дожидаясь своей очереди.`;
+      case "vi":
+        return `Khi đó các lượt chạy nặng của thủy thủ đoàn ở đó bắt đầu ngay thay vì chờ đến lượt.`;
+      case "zh-Hans":
+        return `之后，船员们在那里的繁重运行会立即开始，不再依次排队。`;
+      case "zh-Hant":
+        return `之後，船員在那裡的繁重執行會立即開始，不再依次排隊。`;
+      case "en-XA":
+        return `[Ýöûŕ çŕéŵ'š ĥéáṽý ŕûñš ţĥéŕé ţĥéñ šţáŕţ áţ öñçé îñšţéáð öƒ ŵáîţîñĝ ţĥéîŕ ţûŕñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your crew's heavy runs there then start at once instead of waiting their turn.‬`;
+    }
+    return `Your crew's heavy runs there then start at once instead of waiting their turn.`;
+  }
+  function devicesPressSchedulerOnTitle(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تفعيل مجدول موارد النظام على ${device}؟`;
+      case "cs":
+        return `Zapnout plánovač systémových prostředků na počítači ${device}?`;
+      case "de":
+        return `Systemressourcen-Planer auf ${device} einschalten?`;
+      case "es":
+        return `¿Activar el Programador de recursos del sistema en ${device}?`;
+      case "fr":
+        return `Activer le Planificateur de ressources système sur ${device} ?`;
+      case "ja":
+        return `${device} のシステムリソーススケジューラーをオンにしますか？`;
+      case "ko":
+        return `${device} 컴퓨터의 시스템 리소스 스케줄러를 켤까요?`;
+      case "pl":
+        return `Włączyć Planistę zasobów systemowych na urządzeniu ${device}?`;
+      case "pt-BR":
+        return `Ativar o Agendador de recursos do sistema em ${device}?`;
+      case "ru":
+        return `Включить Планировщик системных ресурсов на компьютере ${device}?`;
+      case "vi":
+        return `Bật Bộ điều phối tài nguyên hệ thống trên ${device}?`;
+      case "zh-Hans":
+        return `要打开 ${device} 上的系统资源调度器吗？`;
+      case "zh-Hant":
+        return `要開啟 ${device} 上的系統資源排程器嗎？`;
+      case "en-XA":
+        return `[Ţûŕñ öñ ţĥé Šýšţéɱ ŕéšöûŕçé šçĥéðûļéŕ öñ ${device}? ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn on the System resource scheduler on ‬${device}‮?‬`;
+    }
+    return `Turn on the System resource scheduler on ${device}?`;
   }
   function devicesReachAskAgain() {
     switch (currentLanguage()) {
@@ -325352,9 +325883,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesAbilityCardControlOffTitle,
     devicesAbilityCardControlOn,
     devicesAbilityCardControlOnTitle,
-    devicesAbilityCardOffThere,
     devicesAbilityCardOnlyYou,
-    devicesAbilityCardOpen,
     devicesAbilityCardTurnOn,
     devicesAbilityCardWorkOff,
     devicesAbilityCardWorkOffTitle,
@@ -325627,6 +326156,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesPhoneTailscaleOnlyPhone,
     devicesPolicyStable,
     devicesPolicyStableNext,
+    devicesPressAlready,
+    devicesPressChanged,
+    devicesPressCopyKeep,
+    devicesPressCopyTitle,
+    devicesPressElsewhere,
+    devicesPressFixed,
+    devicesPressForget,
+    devicesPressForgetIt,
+    devicesPressForgetTitle,
+    devicesPressFromThere,
+    devicesPressGone,
+    devicesPressJobGone,
+    devicesPressJobRemove,
+    devicesPressNoCopies,
+    devicesPressNothing,
+    devicesPressSchedulerOff,
+    devicesPressSchedulerOnTitle,
     devicesReachAskAgain,
     devicesReachCheck,
     devicesReachCheckNoKey,
@@ -333594,9 +334140,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesAbilityCardControlOffTitle": ["device"],
     "devicesAbilityCardControlOn": [],
     "devicesAbilityCardControlOnTitle": ["device"],
-    "devicesAbilityCardOffThere": [],
     "devicesAbilityCardOnlyYou": [],
-    "devicesAbilityCardOpen": [],
     "devicesAbilityCardTurnOn": [],
     "devicesAbilityCardWorkOff": [],
     "devicesAbilityCardWorkOffTitle": ["device"],
@@ -333869,6 +334413,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesPhoneTailscaleOnlyPhone": [],
     "devicesPolicyStable": ["device", "version"],
     "devicesPolicyStableNext": [],
+    "devicesPressAlready": [],
+    "devicesPressChanged": [],
+    "devicesPressCopyKeep": [],
+    "devicesPressCopyTitle": ["device"],
+    "devicesPressElsewhere": [],
+    "devicesPressFixed": ["device"],
+    "devicesPressForget": ["computer"],
+    "devicesPressForgetIt": [],
+    "devicesPressForgetTitle": ["job"],
+    "devicesPressFromThere": ["device"],
+    "devicesPressGone": [],
+    "devicesPressJobGone": [],
+    "devicesPressJobRemove": [],
+    "devicesPressNoCopies": [],
+    "devicesPressNothing": [],
+    "devicesPressSchedulerOff": [],
+    "devicesPressSchedulerOnTitle": ["device"],
     "devicesReachAskAgain": [],
     "devicesReachCheck": [],
     "devicesReachCheckNoKey": ["port"],
@@ -340496,6 +341057,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     strictObject({ ok: literal(false), refused: abilityRefusalSchema })
   ]);
   const deviceMakeSchema = _enum(["link", "command", "user-command"]);
+  const SETTING_PRESS_ACTIONS = [
+    "device-ability",
+    "device-scheduler",
+    "standby-keep",
+    "kept-job-forget"
+  ];
+  const CHANGE_SETTING_OP = "change-setting";
+  strictObject({
+    /** The card it sits on, so the button is good on no other. */
+    card: string().min(1).max(200),
+    action: _enum(SETTING_PRESS_ACTIONS),
+    value: record(string(), unknown()),
+    /** The digest of the facts the card says; a press whose facts differ changes nothing. */
+    stands: string().min(1).max(64)
+  });
   const staySchema = number().int().positive();
   const placedTaskIdSchema = string().regex(/^[A-Za-z0-9_-]{1,64}$/);
   string().min(1).max(128);
@@ -340663,6 +341239,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secrets-keep",
     "turn-on-event-screen",
     "secrets-bring",
+    CHANGE_SETTING_OP,
     "answer-run-card",
     // Run in Terminal on a step's card (`arg` = `TerminalStepPress` as JSON; docs/required-actions.md).
     TERMINAL_STEP_OP
@@ -349820,6 +350397,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       "consent",
       "Decides whether another computer may control your first mate or take work"
     ],
+    "device-scheduler": ["consent", "Decides whether heavy runs on a computer wait their turn"],
     "device-update": ["other-computer", "Installs a new version on another computer"],
     "device-sign-in": ["credential", "Signs another computer in to a subscription"],
     "device-address": ["not-a-setting", "A link carries every address; nothing is chosen"],

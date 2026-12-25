@@ -182,6 +182,11 @@ Its optional `kind`, `choice`, `key` and `through` say when the work came from a
 A card in the snapshot may carry an optional `answeredBy`, "firstmate" on every host card the first mate answers (`docs/card-threads.md`, "Who answers a card"), which a view reads as taking a reply that the first mate answers; an older view draws no reply row on it, as before.
 A card action's effect may be `request_write`: a crewmate's ask to send a write it kept where its project lives, which only the captain's click, or their spoken yes on a call (`docs/live-voice.md`, "Buttons held for the click"), sends (`docs/forge.md`, "A write that asks").
 The setup card's Start / Add project and Not now carry the host ops `add-project` and `decline-project` (`docs/fleet.md`, "Asking the first mate to add a project"), and the project-change card's Apply change and Not now carry `apply-project-change` and `decline-project-change`.
+A setting's card carries `change-setting`,
+whose argument names the card,
+the catalog action,
+its value and a digest of what the card says (`primitives/app-actions.md`,
+"A card whose press changes the setting").
 
 Host operations include confirming and deferring a required action, and task operations include `show-card` (`docs/required-actions.md`).
 Cards, captured offers and placed requests may carry required-action declarations, and task rows may carry durable action state.

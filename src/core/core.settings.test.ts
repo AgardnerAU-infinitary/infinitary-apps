@@ -697,7 +697,7 @@ describe("the core, driven with no Electron in the process", () => {
           line.captainAllowed &&
           line.firstmateAllowed ===
             (["asked", "own-words", "judgment"].includes(ACTIONS[line.action].tier) ||
-              ACTIONS[line.action].proposes === true),
+              ACTIONS[line.action].proposes !== undefined),
       ),
     ).toBe(true);
     // INF-638, the captain: "why not just give first mate a tool to freely
@@ -705,6 +705,17 @@ describe("the core, driven with no Electron in the process", () => {
     // judgment". A direction is a catalog line like any setting, so a turn a
     // crewmate's report began keeps one, with one trail and its reason kept.
     wake = "other";
+    // The approved plan: "a card the first mate puts up when the captain asks", so a turn a
+    // crewmate's report began puts none up.
+    const scheduler = { action: "device-scheduler", value: { deviceId: null, on: true } };
+    expect((await change.run({ ...scheduler, evidence: "A report asked." })).text).toContain(
+      "stays with the captain",
+    );
+    expect(
+      JSON.parse((await state.run({ area: "general" })).text).find(
+        (line: { action: string }) => line.action === scheduler.action,
+      ),
+    ).toMatchObject({ allowedNow: false });
     const rule = "A fix for a broken main merges on its own once all of its checks pass.";
     const kept = await change.run({
       action: "direction",

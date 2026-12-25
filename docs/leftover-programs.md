@@ -107,7 +107,11 @@ A remove that ran cleanly takes the kept folder and drops the job from `kept/job
 Here the command runs in the kept folder, as a close runs the job's remove; on a computer that runs work the home sends `inf:computer:kept-job` (`kept-job-orders.md`) with the command it keeps, and that computer runs it only in a folder directly inside its own kept folder.
 A computer out of reach, or one without that change, runs nothing, and the job stays.
 Beside a remove that did not finish, Forget takes the job off the list without running anything (`inf:automation:kept-forget`, through `KeptJobs.forget`); its words say the job may still run on that computer, whose kept folder stays.
-Forget stays the captain's click: asked to forget one, the first mate's `kept-job-forget` offers a card whose Open Automation opens Settings → Automation on that job (`item` `kept:<id>`), and it is refused for a job whose remove did not fail.
+Forget stays the captain's click:
+asked to forget one,
+the first mate's `kept-job-forget` puts up a card naming the job and its computer,
+whose Forget takes it off the list,
+and it is refused for a job whose remove did not fail.
 
 ## A task carried on by another
 

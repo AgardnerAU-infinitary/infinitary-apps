@@ -66,7 +66,12 @@ A computer is added with the switches + A computer's form chose (below, "Choosin
 Each change says so in Activity, with the window it was changed on when that was another computer's: "Mac mini can no longer control your first mate.
 Changed on MacBook Air."
 (`device_ability`).
-The first mate can only offer the captain's card for it (`device-ability`, tier `hands`), whose button opens the row with that switch's question asked; only the captain's click turns one.
+The first mate can only put up the app's card for it (`device-ability`),
+which says what the switch does and whose press turns it;
+only the captain's press,
+there or in the row,
+turns one (`primitives/app-actions.md`,
+"A card whose press changes the setting").
 
 ### Can run and Runs your first mate
 
@@ -124,6 +129,7 @@ Under What it can do, the row of every computer that runs work - this computer, 
 The switch turns that computer's heavy-run line on, and is off unless someone turned it on (`docs/heavy-runs.md`, "When the scheduler is off").
 Its line reads "Your crew's heavy runs wait their turn so Mac mini keeps enough processors and memory."
 It is set from any window that controls the first mate, through `inf:devices:set-scheduler`, and the first mate's computer keeps it; the device view carries it as `scheduler`, and this computer's row reads its own from `inf:devices:own-name`.
+Asked for it, the first mate puts up a card whose press turns it, with the same question about waiting runs (`device-scheduler`).
 Turning it on happens at once.
 Turning it off happens at once while nothing waits there; while runs wait, the home refuses with their count and the row asks in place, "Turn off the System resource scheduler on Mac mini?", "3 runs waiting there start at once." and "Runs already going keep going.", with Keep it on focused and Turn off.
 Escape or Keep it on gives focus back to the switch, which is a Tab stop answering Space like every switch.
@@ -1343,9 +1349,16 @@ A host where projects live is asked for only while a project here lives there or
 ## Keeping a copy on another computer
 
 The captain can name any number of paired computers that run work to keep a live copy of the first mate's record.
-This is that computer's Can run your first mate (above, "What a computer can do"): only the captain's click turning it on in that computer's row in Settings -> Devices names one, and turning it off, or Stop keeping a copy in its Ready to take over list, unnames it (design skill `components/devices/DevicesTab`, "Keeping a copy").
+This is that computer's Can run your first mate (above,
+"What a computer can do"):
+only the captain's click names one,
+turning it on in that computer's row in Settings -> Devices or pressing Keep a copy on the first mate's `standby-keep` card,
+and turning it off,
+or Stop keeping a copy in its Ready to take over list,
+unnames it (design skill `components/devices/DevicesTab`,
+"Keeping a copy").
 A copy that is its computer's last switch on, with Can control and Can take work both off, stays: the row asks to remove the computer instead, and Stop keeping a copy, the first mate's `copy-stop` or a panel's is refused with words that say to remove it (`standbyCopies`, `src/core/standby/wiring.ts`).
-The first mate's `device-ability` card leaves the same question to the row it opens, since the devices list it reads does not carry the copy.
+The first mate's `device-ability` card counts the copy too and asks to remove the computer in place of turning off its last switch.
 A move names the computer it leaves too, unless the captain turned Can run off there to start it (above, "Can run and Runs your first mate").
 The named computers are kept in `devices/standbys.json`, part of the record, so a move carries them; a computer no longer on the list keeps no copy, and the one the first mate runs on holds the record itself.
 Turning it off ends that computer's copy at its next order, in the middle of a full copy too: the home asks it nothing more, and asks it to delete its copy (`inf:standby:drop`) only once every order already on its way has its answer, so nothing lands after the copy is gone.
@@ -2181,7 +2194,7 @@ A computer that runs work never loses work that never merged to a removal (`Comp
 | `inf:devices:remove` | views | `device-remove`, tier `hands`; a computer that runs work out of reach takes `when-back` or `now` |
 | `inf:devices:fold` | views | none: only a Mac's own window folds its entry into the one its work keeps ("One computer, one entry") |
 | `inf:devices:carry-on` | views | none: the captain's yes under Carry its tasks on moves an entry out of reach's tasks and projects to another computer, then removes it ("Joined again") |
-| `inf:devices:set-ability` | views | `device-ability`, tier `hands`, only offers the card: the captain's click turns a device's Can control or Can take work (above, "What a computer can do") |
+| `inf:devices:set-ability` | views | `device-ability` only puts up the card: the captain's press on it turns a device's Can control or Can take work (above, "What a computer can do") |
 | `inf:devices:keep` | views | none: it takes back the captain's own wait to remove a computer once it is back |
 | `inf:devices:try-again` | views | none: the captain's Try again, or the `devices.try-again` command, tries this Mac's own SSH connection once more and sets nothing |
 | `inf:devices:change-address` | views | none: the captain's Change address reaches a computer added by its address somewhere else, once a look there finds the same computer |
@@ -2387,7 +2400,9 @@ Asked to connect a Mac, or to remove one, the first mate calls `app_change`, and
 | `device-remove { deviceId }` | "Remove MacBook Air?", named from the list itself: "It is cut off at once." and "To come back, it needs a new link. Only your click can remove a computer."; for a computer that runs work "Its task on website stops, and its unmerged work comes here first." and "Then I remove what I set up there, with its sign-ins. Only your click can remove it." | a danger Remove Mac mini, beside Keep it |
 | `device-change-address { deviceId }`, for a computer added by its address | "Change the address of Mac mini?": "Open Mac mini in Settings → Devices and type the address it answers at now." and that this computer keeps the new address only if the same computer answers | Open Mac mini, beside Not now |
 | `home-move { deviceId }`, in reach and on this version | "Move your first mate to Mac mini?": the first mate and its record would then run there, this computer would still control it and keep a copy, and turning on Runs your first mate on its row shows what differs first | Open Mac mini, beside Not now |
-| `standby-keep { deviceId }` | "Keep a copy of your first mate on Mac mini?": the live copy it keeps, so it could run the first mate, which is never opened there, and "Open Mac mini in Settings → Devices and turn on Can run your first mate on its row." | Open Mac mini, beside Not now |
+| `standby-keep { deviceId }` | "Keep a copy of your first mate on Mac mini?": the live copy it keeps, so it could run the first mate, as Can run your first mate says on its row | Keep a copy, which starts it, beside Not now |
+| `device-ability { deviceId, ability, on }` | "Stop giving Mac mini work?", or the title for the switch and way asked, with what turning it does | Turn it on or Turn off, which turns it, beside Not now; for the last switch on, Remove, which opens the row's question |
+| `device-scheduler { deviceId, on }` | "Turn on the System resource scheduler on Mac mini?", or Settings' own question for turning it off, with how many runs wait there | Turn it on or Turn off, which turns it, beside Not now |
 | `keep-home {}`, while two first mates answer | "Keep one of your two first mates": acts that cannot be undone wait until the captain keeps one, and Settings → Devices asks which | Open Devices, beside Not now |
 | `device-forge-sign-in { deviceId }`, in reach and not signed in | "Sign in to GitHub on Mac mini": its own sign-in, nothing from this computer's, and the code under its row | Sign in, beside Not now |
 

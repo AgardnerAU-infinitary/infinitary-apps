@@ -385,8 +385,10 @@ export class CardActions {
       })
     )
       throw new Error(m.viewFromHomeOnlyThere());
-    if (chosen.effect?.kind === "host")
+    if (chosen.effect?.kind === "host") {
       this.core.hostOps.checkFseventsdPress(card, chosen.effect, source);
+      this.core.hostOps.checkSettingPress(card, chosen.effect, source);
+    }
     this.core.hostOps.checkTerminalStep(chosen, source, card.taskId);
     // A frame value belongs only to a frame reply, never a host effect; a
     // footer click's value is only ever its answers.

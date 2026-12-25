@@ -52,6 +52,7 @@ export const PANEL_CHANGES = {
     "consent",
     "Decides whether another computer may control your first mate or take work",
   ],
+  "device-scheduler": ["consent", "Decides whether heavy runs on a computer wait their turn"],
   "device-update": ["other-computer", "Installs a new version on another computer"],
   "device-sign-in": ["credential", "Signs another computer in to a subscription"],
   "device-address": ["not-a-setting", "A link carries every address; nothing is chosen"],

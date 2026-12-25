@@ -1829,9 +1829,7 @@ devicesAbilityCardControlOff
 devicesAbilityCardControlOffTitle	device	
 devicesAbilityCardControlOn		
 devicesAbilityCardControlOnTitle	device	
-devicesAbilityCardOffThere		
 devicesAbilityCardOnlyYou		
-devicesAbilityCardOpen		
 devicesAbilityCardTurnOn		
 devicesAbilityCardWorkOff		
 devicesAbilityCardWorkOffTitle	device	
@@ -2104,6 +2102,23 @@ devicesPasswordFreeLine
 devicesPhoneTailscaleOnlyPhone		
 devicesPolicyStable	device,version	
 devicesPolicyStableNext		
+devicesPressAlready		
+devicesPressChanged		
+devicesPressCopyKeep		
+devicesPressCopyTitle	device	
+devicesPressElsewhere		
+devicesPressFixed	device	
+devicesPressForget	computer	
+devicesPressForgetIt		
+devicesPressForgetTitle	job	
+devicesPressFromThere	device	
+devicesPressGone		
+devicesPressJobGone		
+devicesPressJobRemove		
+devicesPressNoCopies		
+devicesPressNothing		
+devicesPressSchedulerOff		
+devicesPressSchedulerOnTitle	device	
 devicesReachAskAgain		
 devicesReachCheck		
 devicesReachCheckNoKey	port	

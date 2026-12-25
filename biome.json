@@ -429,6 +429,7 @@
         "!src/core/core.loadSchedulerOff.integration.test.ts",
         "!src/core/core.freezeWrites.integration.test.ts",
         "!src/core/core.lastRun.integration.test.ts",
+        "!src/core/core.settingPress.integration.test.ts",
         "!src/core/core.connection.test.ts",
         "!src/core/core.connection.phonePush.test.ts",
         "!src/core/core.computersReadingsName.test.ts",

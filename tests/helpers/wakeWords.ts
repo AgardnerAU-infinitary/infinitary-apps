@@ -113,6 +113,7 @@ export type FirstmateWakeKind =
   | "device-add"
   | "terminal-step"
   | "project-change"
+  | "setting-change"
   | "scheduled"
   | "welcome"
   | "captain-turn"

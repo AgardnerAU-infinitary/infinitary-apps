@@ -1072,6 +1072,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           autoSavedResets: false,
           runCard: false,
           openWrapped: false,
+          settingPress: false,
         },
         streamed: "none",
         readings: "none",

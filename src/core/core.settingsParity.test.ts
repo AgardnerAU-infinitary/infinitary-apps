@@ -1123,6 +1123,8 @@ describe("the first mate's Settings actions, driven through the whole core", () 
         moving = false;
         return { ok: true, text: HOME_MOVE_WORDS.cancelling };
       },
+      // Starting a copy is another line on the same request, whose value is the computers.
+      "inf:devices:list": () => core.dispatch("inf:devices:list", []),
       "inf:standby:list": () => copies,
       "inf:standby:name": (deviceId, on) => {
         if (on || !copies.standbys.some((copy) => copy.deviceId === deviceId))

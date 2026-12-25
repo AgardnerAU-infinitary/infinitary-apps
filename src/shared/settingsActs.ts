@@ -376,11 +376,13 @@ export const settingsActs = {
     current: "inf:standby:list",
     value: z.strictObject({ deviceId: idSchema }),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: "Stop keeping a copy of the record on a computer, as turning off its Can run your first mate does, when asked. A computer whose Can control and Can take work are both off keeps its copy: removing it is device-remove. Starting one stays with the captain in Settings.",
+    line: "Stop keeping a copy of the record on a computer, as turning off its Can run your first mate does, when asked. A computer whose Can control and Can take work are both off keeps its copy: removing it is device-remove. Starting one is standby-keep's card.",
     toRequest: (v) => [v.deviceId, false],
     refuses: (args) =>
       // i18n-exempt: served to the first mate, a model, never shown
-      args[1] === false ? null : "Starting to keep a copy stays with the captain in Settings.",
+      args[1] === false
+        ? null
+        : "Starting to keep a copy stays with the captain: standby-keep puts up the card they press.",
     readValue: (current) => ({
       copies: (current as StandbyViews).standbys.map(({ deviceId, state }) => ({
         deviceId,

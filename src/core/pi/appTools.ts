@@ -354,6 +354,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
       ...actionActors(line),
       allowedNow:
         line.proposes === true ||
+        (line.proposes === "when-asked" && delegate.actor().wake !== "other") ||
         isProjectChange(name) ||
         !actionRefusal(line, { ...delegate.actor(), evidence: "permission preview" }),
       valueSchema: line.value.toJSONSchema(),
@@ -479,9 +480,11 @@ export function createAppTools(delegate: AppToolsDelegate) {
         try {
           const action = params.action as ActionName;
           if (!ACTION_NAMES.includes(action)) return { text: "No such app action." };
-          // A proposal changes nothing, so any wake may make one: only the
-          // captain's click on the host's card runs the change.
-          if (ACTIONS[action].proposes)
+          // A proposal changes nothing: only the captain's click on the host's
+          // card runs the change. One that asks consent to a setting still
+          // waits for the captain's ask (`when-asked`).
+          const { proposes } = ACTIONS[action];
+          if (proposes === true || (proposes && delegate.actor().wake !== "other"))
             return {
               text: delegate.propose
                 ? await delegate.propose(action, params.value)

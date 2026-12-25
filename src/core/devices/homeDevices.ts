@@ -47,6 +47,7 @@ import { joinFailedBeside } from "../homeMove/joinHere";
 import type { HostCapabilities } from "../host";
 import { hostEnv } from "../hostEnv";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
+import { SettingPressCards } from "../orchestrator/settingPressCards";
 import { TICK_PERIOD_MS, type Ticker } from "../orchestrator/ticker";
 import type { AppPaths } from "../paths";
 import { ComputerLoads, placedPriorities } from "../placed/computerLoads";
@@ -80,8 +81,10 @@ import {
   taskOfProcess,
 } from "../privacy/appDataWatch";
 import { restClock } from "../restClock";
+import { namedToKeepCopy } from "../standby/named";
 import type { StandIns } from "../standIns";
 import { keptLoadRunOf } from "../tasks/keptLoadRuns";
+import type { KeptRunning } from "../tasks/keptRunning";
 import { movingOffLine } from "../tasks/movingOffLine";
 import { TaskService } from "../tasks/taskService";
 import { TEMP_DIR_NAME } from "../tasks/taskTemp";
@@ -150,6 +153,10 @@ export type HomeDevices = {
       on: boolean,
       startWaiting?: boolean,
     ) => Promise<SchedulerAnswer>;
+    /** Whether the switches could be read, so one may turn. */
+    canTurn: () => boolean;
+    /** How many runs wait in a computer's line now, as `set` counts them. */
+    waiting: (computerId: string | null) => number;
   };
   /** Stops the crew memory watch the line reads on Linux and Windows (`startCrewWatch`); the home calls it as it quits. */
   stopCrewWatch: () => void;
@@ -207,7 +214,11 @@ export type HomeDevices = {
     accountSignInEnded?: (deviceId: string, accountId: string) => void,
   ) => void;
   /** Your devices and each computer's setup and update cards, once the supervisor holds the stack. */
-  attachCrew: (crew: DevicesCrew) => { computers: Computers; setup: DeviceSetup };
+  attachCrew: (crew: DevicesCrew) => {
+    computers: Computers;
+    deviceSetup: DeviceSetup;
+    settingPress: SettingPressCards;
+  };
 };
 
 /** What Your devices and the devices' cards read of the crew. */
@@ -221,7 +232,9 @@ export type DevicesCrew = {
     | "moves"
     | "observeRequiredActionDevice"
     | "holdRules"
+    | "hostOps"
   >;
+  keptRunning: Pick<KeptRunning, "list">;
   placed: Pick<PlacedSessions, "bringHome">;
   repos: RepoRegistry;
   ticker: Ticker;
@@ -877,35 +890,38 @@ export async function startHomeDevices(options: {
     updatingOf: (deviceId) => computers?.updatingOf(deviceId) === true,
     restartingOf: (deviceId) => computers?.restartingOf(deviceId) === true,
   });
+  const scheduler: HomeDevices["scheduler"] = {
+    isOn: (computerId) => switches.isOn(computerId),
+    canTurn: () => switches.canTurn(),
+    waiting: (computerId) => computerLoads.runsWaiting(computerId),
+    grantsLoad: (computerId) =>
+      switches.grantsLoad(
+        computerId,
+        listsChange(workDevices.version(computerId)?.changes, LOAD_SCHEDULER),
+      ),
+    set: async (computerId, on, startWaiting) => {
+      if (
+        computerId !== null &&
+        !devices.list().some((device) => device.id === computerId && deviceRunsWork(device.kind))
+      )
+        return { ok: false, refused: "unknown" };
+      if (!switches.canTurn()) return { ok: false, refused: "unreadable" };
+      if (!on && !startWaiting && switches.isOn(computerId)) {
+        const waiting = computerLoads.runsWaiting(computerId);
+        if (waiting > 0) return { ok: false, refused: "waiting", waiting };
+      }
+      await switches.set(computerId, on);
+      // Each waiting run's held claim hears its start from this pass, or from the order's answer there.
+      if (computerId === null) loadLine.reconsider();
+      else void computerLoads.refresh(computerId, true);
+      devicesChanged();
+      return { ok: true };
+    },
+  };
   return {
     work: workDevices,
     loadLine,
-    scheduler: {
-      isOn: (computerId) => switches.isOn(computerId),
-      grantsLoad: (computerId) =>
-        switches.grantsLoad(
-          computerId,
-          listsChange(workDevices.version(computerId)?.changes, LOAD_SCHEDULER),
-        ),
-      set: async (computerId, on, startWaiting) => {
-        if (
-          computerId !== null &&
-          !devices.list().some((device) => device.id === computerId && deviceRunsWork(device.kind))
-        )
-          return { ok: false, refused: "unknown" };
-        if (!switches.canTurn()) return { ok: false, refused: "unreadable" };
-        if (!on && !startWaiting && switches.isOn(computerId)) {
-          const waiting = computerLoads.runsWaiting(computerId);
-          if (waiting > 0) return { ok: false, refused: "waiting", waiting };
-        }
-        await switches.set(computerId, on);
-        // Each waiting run's held claim hears its start from this pass, or from the order's answer there.
-        if (computerId === null) loadLine.reconsider();
-        else void computerLoads.refresh(computerId, true);
-        devicesChanged();
-        return { ok: true };
-      },
-    },
+    scheduler,
     stopCrewWatch: crewWatch.stop,
     computerResources,
     computerLoads,
@@ -936,7 +952,7 @@ export async function startHomeDevices(options: {
       onDeviceSignIns = changed;
       if (accountSignInEnded) onAccountSignInEnded = accountSignInEnded;
     },
-    attachCrew: ({ supervisor, placed, repos, ticker, awake }) => {
+    attachCrew: ({ supervisor, placed, keptRunning, repos, ticker, awake }) => {
       if (awake) crewWork = () => awake.crewWork();
       // Written only at the start, before the record opens (`joinWorkHere`), so read once.
       const joinFailedId = joinFailedBeside(paths.userData, (id) => devices.keyPinOf(id)) ?? null;
@@ -1169,7 +1185,19 @@ export async function startHomeDevices(options: {
         addedSaid = added;
         void workDevices.tellRoutes();
       });
-      return { computers: list, setup };
+      const settingPress = new SettingPressCards({
+        facts: {
+          devices: () => list.list(),
+          homeName: () => devices.names.own() ?? options.ownName,
+          abilitiesUnreadable: () => devices.abilitiesUnreadable(),
+          keepsCopy: (id) => namedToKeepCopy(paths.devicesDir, id),
+          scheduler,
+          keptJobs: () => keptRunning.list().jobs,
+        },
+        raise: (card, note) => supervisor.cards.hostCards.raiseHostCard(card, note),
+      });
+      supervisor.hostOps.setSettingPress(settingPress);
+      return { computers: list, deviceSetup: setup, settingPress };
     },
   };
 }

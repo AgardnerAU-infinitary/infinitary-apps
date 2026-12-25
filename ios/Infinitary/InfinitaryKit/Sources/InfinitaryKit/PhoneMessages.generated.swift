@@ -1835,9 +1835,7 @@ public enum PhoneMessages {
     public static func `devicesAbilityCardControlOffTitle`(`device`: String) -> String { PhoneWords.format("devicesAbilityCardControlOffTitle", [`device`]) }
     public static func `devicesAbilityCardControlOn`() -> String { PhoneWords.format("devicesAbilityCardControlOn", []) }
     public static func `devicesAbilityCardControlOnTitle`(`device`: String) -> String { PhoneWords.format("devicesAbilityCardControlOnTitle", [`device`]) }
-    public static func `devicesAbilityCardOffThere`() -> String { PhoneWords.format("devicesAbilityCardOffThere", []) }
     public static func `devicesAbilityCardOnlyYou`() -> String { PhoneWords.format("devicesAbilityCardOnlyYou", []) }
-    public static func `devicesAbilityCardOpen`() -> String { PhoneWords.format("devicesAbilityCardOpen", []) }
     public static func `devicesAbilityCardTurnOn`() -> String { PhoneWords.format("devicesAbilityCardTurnOn", []) }
     public static func `devicesAbilityCardWorkOff`() -> String { PhoneWords.format("devicesAbilityCardWorkOff", []) }
     public static func `devicesAbilityCardWorkOffTitle`(`device`: String) -> String { PhoneWords.format("devicesAbilityCardWorkOffTitle", [`device`]) }
@@ -2110,6 +2108,23 @@ public enum PhoneMessages {
     public static func `devicesPhoneTailscaleOnlyPhone`() -> String { PhoneWords.format("devicesPhoneTailscaleOnlyPhone", []) }
     public static func `devicesPolicyStable`(`device`: String, `version`: String) -> String { PhoneWords.format("devicesPolicyStable", [`device`, `version`]) }
     public static func `devicesPolicyStableNext`() -> String { PhoneWords.format("devicesPolicyStableNext", []) }
+    public static func `devicesPressAlready`() -> String { PhoneWords.format("devicesPressAlready", []) }
+    public static func `devicesPressChanged`() -> String { PhoneWords.format("devicesPressChanged", []) }
+    public static func `devicesPressCopyKeep`() -> String { PhoneWords.format("devicesPressCopyKeep", []) }
+    public static func `devicesPressCopyTitle`(`device`: String) -> String { PhoneWords.format("devicesPressCopyTitle", [`device`]) }
+    public static func `devicesPressElsewhere`() -> String { PhoneWords.format("devicesPressElsewhere", []) }
+    public static func `devicesPressFixed`(`device`: String) -> String { PhoneWords.format("devicesPressFixed", [`device`]) }
+    public static func `devicesPressForget`(`computer`: String) -> String { PhoneWords.format("devicesPressForget", [`computer`]) }
+    public static func `devicesPressForgetIt`() -> String { PhoneWords.format("devicesPressForgetIt", []) }
+    public static func `devicesPressForgetTitle`(`job`: String) -> String { PhoneWords.format("devicesPressForgetTitle", [`job`]) }
+    public static func `devicesPressFromThere`(`device`: String) -> String { PhoneWords.format("devicesPressFromThere", [`device`]) }
+    public static func `devicesPressGone`() -> String { PhoneWords.format("devicesPressGone", []) }
+    public static func `devicesPressJobGone`() -> String { PhoneWords.format("devicesPressJobGone", []) }
+    public static func `devicesPressJobRemove`() -> String { PhoneWords.format("devicesPressJobRemove", []) }
+    public static func `devicesPressNoCopies`() -> String { PhoneWords.format("devicesPressNoCopies", []) }
+    public static func `devicesPressNothing`() -> String { PhoneWords.format("devicesPressNothing", []) }
+    public static func `devicesPressSchedulerOff`() -> String { PhoneWords.format("devicesPressSchedulerOff", []) }
+    public static func `devicesPressSchedulerOnTitle`(`device`: String) -> String { PhoneWords.format("devicesPressSchedulerOnTitle", [`device`]) }
     public static func `devicesReachAskAgain`() -> String { PhoneWords.format("devicesReachAskAgain", []) }
     public static func `devicesReachCheck`() -> String { PhoneWords.format("devicesReachCheck", []) }
     public static func `devicesReachCheckNoKey`(`port`: String) -> String { PhoneWords.format("devicesReachCheckNoKey", [`port`]) }
@@ -11476,9 +11491,7 @@ extension PhoneWords {
         "devicesAbilityCardControlOffTitle": ["device"],
         "devicesAbilityCardControlOn": [],
         "devicesAbilityCardControlOnTitle": ["device"],
-        "devicesAbilityCardOffThere": [],
         "devicesAbilityCardOnlyYou": [],
-        "devicesAbilityCardOpen": [],
         "devicesAbilityCardTurnOn": [],
         "devicesAbilityCardWorkOff": [],
         "devicesAbilityCardWorkOffTitle": ["device"],
@@ -11751,6 +11764,23 @@ extension PhoneWords {
         "devicesPhoneTailscaleOnlyPhone": [],
         "devicesPolicyStable": ["device", "version"],
         "devicesPolicyStableNext": [],
+        "devicesPressAlready": [],
+        "devicesPressChanged": [],
+        "devicesPressCopyKeep": [],
+        "devicesPressCopyTitle": ["device"],
+        "devicesPressElsewhere": [],
+        "devicesPressFixed": ["device"],
+        "devicesPressForget": ["computer"],
+        "devicesPressForgetIt": [],
+        "devicesPressForgetTitle": ["job"],
+        "devicesPressFromThere": ["device"],
+        "devicesPressGone": [],
+        "devicesPressJobGone": [],
+        "devicesPressJobRemove": [],
+        "devicesPressNoCopies": [],
+        "devicesPressNothing": [],
+        "devicesPressSchedulerOff": [],
+        "devicesPressSchedulerOnTitle": ["device"],
         "devicesReachAskAgain": [],
         "devicesReachCheck": [],
         "devicesReachCheckNoKey": ["port"],

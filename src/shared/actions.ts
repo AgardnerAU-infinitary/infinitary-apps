@@ -1571,6 +1571,12 @@ export type ActionActor =
       /** The contract changes that paired view's hello listed, as its connection heard them. */
       viewChanges?: readonly string[];
       /**
+       * Throws when the facts the captain's card said no longer hold. The
+       * dispatcher calls it in the same step as the handler, after any wait in
+       * line (`SettingPressCards`); no request from outside the home carries it.
+       */
+      stillStands?: () => void;
+      /**
        * A window's own setting a panel changed on the captain's press in
        * another computer's window (docs/ui-plugins.md, "Changing settings"):
        * that computer's window, the line, and its value as read there. Set
@@ -1635,7 +1641,7 @@ export function actionRefusal(line: ActionLine, actor: ActionActor): string | nu
 
 /**
  * Static capability flags; a wake's permission is separately exposed as
- * allowedNow. A line that proposes is the Firstmate's to propose at any wake.
+ * allowedNow. A line that proposes is the Firstmate's to propose.
  */
 export function actionActors(line: ActionLine): {
   captainAllowed: true;
@@ -1647,7 +1653,7 @@ export function actionActors(line: ActionLine): {
       line.tier === "asked" ||
       line.tier === "own-words" ||
       line.tier === "judgment" ||
-      line.proposes === true,
+      line.proposes !== undefined,
   };
 }
 

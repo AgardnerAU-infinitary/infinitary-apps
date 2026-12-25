@@ -99,10 +99,6 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "destructive",
     "Deletes every kept working file for good, on the captain's Remove in Settings → General",
   ],
-  "inf:automation:kept-forget": [
-    "destructive",
-    "Takes a kept job whose remove did not finish off the list on the captain's click in Settings, running nothing",
-  ],
   "inf:settings:usage-connection:save": [
     "credential",
     // i18n-exempt: an inventory reason the channel parity test reads, never shown
@@ -122,11 +118,6 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "destructive",
     // i18n-exempt: an inventory reason the channel parity test reads, never shown
     "Stops reporting and forgets the connection's kept headers on the captain's click in Settings",
-  ],
-  "inf:devices:set-scheduler": [
-    "consent",
-    // i18n-exempt: an inventory reason the channel parity test reads, never shown
-    "Turns a computer's System resource scheduler on the captain's click in Settings -> Devices; turning it off while runs wait starts them only on the captain's answer to the question there",
   ],
   "inf:devices:tailscale:logout": [
     "consent",
