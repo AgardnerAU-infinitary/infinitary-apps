@@ -23,6 +23,8 @@ or {
   not $source <: within JsImport() as $import where { $import <: r"(?s)import\s+type\s.*" } ,
   not $source <: within JsExport() as $export where { $export <: r"(?s)export\s+type\s.*" } ,
   $source <: or {
+    // mergeReviewsHarness's onGitHub sets up every task's project with a real git init.
+    r"[\"'][^\"']*/helpers/mergeReviewsHarness(?:\.ts)?[\"']",
     r"[\"'](?:node:)?(?:child_process|timers/promises)[\"']",
     r"[\"'](?:\.{1,2}/|@core/)(?:[^\"']*/)?(?:git|forkChildProcess|customApiToken|ssh|sshConnections|relay|dnsSd)(?:\.ts)?[\"']",
     r"[\"'][^\"']*/(?:helpers|e2e)/(?:crewHarnessGit|computerMoveHome|placedWorld|phoneScene|homeMoveHarness|workTakeoverWorld|handedOverCopy|combineHost|projectSeed|knowledgeSeed|usage|savePoints)(?:\.ts)?[\"']"
