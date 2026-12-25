@@ -977,6 +977,7 @@ export async function createServices(
     devices,
     broadcastEvent,
     alwaysOff: () => policy.current().effective.disableSecretsWithoutAsking === true,
+    pageKeys: () => readBrowsers()?.pageKeys,
   });
   secretKeys.attach(secrets);
   // A Google sign-in an earlier version kept in its own file, the keys an
@@ -986,9 +987,8 @@ export async function createServices(
   void moveDecisionKeys();
   // Each sign-in where projects live keeps its token in Secrets from now on,
   // and one an earlier version kept in its own file moves in at an unpaused
-  // start (`startHomeSignIns` says why a paused one waits); with no native
-  // store there is no Secrets, and each file keeps its own token
-  // (docs/forge.md, "Where a sign-in is kept").
+  // start (`startHomeSignIns` says why a paused one waits). With no native
+  // store each file keeps its own token (docs/forge.md, "Where a sign-in is kept").
   if (host.secrets)
     startHomeSignIns(forgeSignIns, integrationKeys, host.secrets.standbyLock, !!options.paused);
   taskFacts.workPosture = (record) => supervisor.postures.workPosture(record);

@@ -179390,6 +179390,47 @@
                               "file"
                             ],
                             "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "const": "page"
+                              },
+                              "place": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "site": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 512
+                              },
+                              "frame": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 512
+                              },
+                              "title": {
+                                "type": "string",
+                                "maxLength": 512
+                              },
+                              "beside": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 512
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "place",
+                              "site",
+                              "title",
+                              "beside"
+                            ],
+                            "additionalProperties": false
                           }
                         ]
                       },
@@ -180056,6 +180097,46 @@
                         "required": [
                           "kind",
                           "file"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "page"
+                          },
+                          "place": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "site": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512
+                          },
+                          "frame": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512
+                          },
+                          "title": {
+                            "type": "string",
+                            "maxLength": 512
+                          },
+                          "beside": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "place",
+                          "site",
+                          "title",
+                          "beside"
                         ]
                       }
                     ]

@@ -7551,7 +7551,11 @@
     <string name="secretsBringCannotEmpty">فارغ في المصدر، لذا لا يمكن الاحتفاظ به.</string>
     <string name="secretsBringCannotNotText">ليس نصًا، لذا لا يمكن الاحتفاظ به.</string>
     <string name="secretsBringCannotTooLarge">أكبر من 1 ميغابايت، لذا لا يمكن الاحتفاظ به.</string>
-    <string name="secretsBringNote">يشغّل Infinitary الأمر أو يقرأ الملف بنفسه ويحتفظ فقط بما تحدده. لا تظهر أي قيمة هنا.</string>
+    <string name="secretsBringNote">يشغّل Infinitary الأمر أو يقرأ الملف أو الصفحة بنفسه ويحتفظ فقط بما تحدده. لا تظهر أي قيمة هنا.</string>
+    <string name="secretsBringPageBeside">بجوار المفتاح</string>
+    <string name="secretsBringPageFine">لا يرى فرد الطاقم المفتاح أبدًا، بل اسمه ومرجعه فقط. عندما تضغط، يقرأ Infinitary المفتاح مرة أخرى، ولا يحتفظ بشيء إذا تغيّرت الصفحة. ويحتفظ الموقع بنسخته.</string>
+    <string name="secretsBringPageFrame">في إطار من</string>
+    <string name="secretsBringPageTitle">الصفحة</string>
     <string name="secretsBringPicks">حدِّد كل سر تريد جلبه</string>
     <string name="secretsBringReplaces">موجود بالفعل في الأسرار، النسخة %1$s. حدِّده لاستبداله.</string>
     <string name="secretsConfirmBackup">احفظ نسخة احتياطية مشفّرة من أسرار %1$s ومفتاحها المنفصل.</string>

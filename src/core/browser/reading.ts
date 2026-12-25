@@ -121,6 +121,38 @@ export function applyScreen(nodes: readonly BrowserNode[], screen: PageScreen): 
   });
 }
 
+/**
+ * Give each piece of text the place its own document lays it out at, a
+ * frame's and one past the window's edge included, so two pieces that read
+ * as one run are told from two that only follow each other.
+ */
+export function applyTextLayout(
+  nodes: readonly BrowserNode[],
+  snapshot: PageSnapshot,
+): BrowserNode[] {
+  const places = new Map<number, NonNullable<BrowserNode["layout"]>>();
+  for (const document of snapshot.documents ?? []) {
+    const ids = document.nodes?.backendNodeId ?? [];
+    for (const [at, index] of (document.layout?.nodeIndex ?? []).entries()) {
+      const id = ids[index];
+      const [x = 0, y = 0, width = 0, height = 0] = document.layout?.bounds?.[at] ?? [];
+      if (id === undefined || width <= 0 || height <= 0) continue;
+      const held = places.get(id);
+      // A styled first letter is laid out apart from the rest of its text.
+      const left = Math.min(x, held?.x ?? x);
+      const top = Math.min(y, held?.y ?? y);
+      const right = Math.max(x + width, held ? held.x + held.width : x);
+      const bottom = Math.max(y + height, held ? held.y + held.height : y);
+      places.set(id, { x: left, y: top, width: right - left, height: bottom - top });
+    }
+  }
+  return nodes.map((node) => {
+    const layout =
+      node.role === "StaticText" && node.target !== undefined ? places.get(node.target) : undefined;
+    return layout ? { ...node, layout } : node;
+  });
+}
+
 function textAt(strings: string[], index: number | undefined): string {
   if (index === undefined || index < 0) return "";
   return strings[index] ?? "";

@@ -7087,7 +7087,11 @@
     <string name="secretsBringCannotEmpty">В источнике пусто, поэтому сохранить нельзя.</string>
     <string name="secretsBringCannotNotText">Это не текст, поэтому сохранить нельзя.</string>
     <string name="secretsBringCannotTooLarge">Больше 1 МБ, поэтому сохранить нельзя.</string>
-    <string name="secretsBringNote">Infinitary сам запускает команду или читает файл и сохраняет только то, что вы отметите. Значения здесь не показываются.</string>
+    <string name="secretsBringNote">Infinitary сам запускает команду или читает файл либо страницу и сохраняет только то, что вы отметите. Значения здесь не показываются.</string>
+    <string name="secretsBringPageBeside">Рядом с ключом</string>
+    <string name="secretsBringPageFine">Член экипажа никогда не видит ключ, только его имя и ссылку на него. Когда вы нажмёте, Infinitary прочитает ключ снова и ничего не сохранит, если страница изменилась. На сайте ключ останется.</string>
+    <string name="secretsBringPageFrame">Во фрейме с сайта</string>
+    <string name="secretsBringPageTitle">Страница</string>
     <string name="secretsBringPicks">Отметьте секреты, которые нужно перенести</string>
     <string name="secretsBringReplaces">Уже есть в Секретах, версия %1$s. Отметьте, чтобы заменить.</string>
     <string name="secretsConfirmBackup">Сохранить зашифрованную резервную копию Секретов с компьютера %1$s и отдельный ключ.</string>

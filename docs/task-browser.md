@@ -226,6 +226,7 @@ A ref is used only on the page whose book gave it, so an old ref never lands on 
 One from a page that moved or closed, from the other page, from before the captain handed the browser back, or from a browser the task had before is refused in words saying which, and so is a bare `e5` (`refusedRefWords`); nothing reaches the page.
 A label read just before its control folds into the control's line, a field's value is shown, and a password field's value never is; once the captain has handed the page back, neither is text the crewmate did not type, nor a key in a format a service issues, nor words shaped like a key ("A signed-in page").
 A line shows up to 2,000 characters.
+Outside a control, a line whose own words read `[key hidden]` names a ref too, so the crewmate can point `infinitary-secrets-axi bring` at the key ("A signed-in page").
 A longer passage is marked cut short and names a ref, and `infinitary-browser-axi snapshot` with that ref reads it in full, up to 80,000 characters, still hiding a password and, once the captain has held the page, text the crewmate did not type and a key, in a known format or shaped like one.
 A wait for words, and a search, read the whole passage, not only the cut line.
 A `time` or `relative-time` element shows its machine-readable `datetime`, and a title tooltip is named on its line.
@@ -655,10 +656,14 @@ The host reads that from typed facts - the captain returned control, the browser
   and what is in a naming part the tree has no node for, such as a `role="none"` one (`applyTyped`, `src/core/browser/reading.ts`).
   A hidden label's own words are in neither, so the name is `(value hidden)` alone.
 - A key in a format a service issues reads as `[key hidden]` in place, so the rest of its line still reads (`OutlineOptions.hideKeys`, `hideKeys` in `src/core/keyFormats.ts`).
-  A page the captain held may show a key just made there, such as a new access token, and copying it is the captain's.
+  A page the captain held may show a key just made there,
+  such as a new access token,
+  and the crewmate never reads it:
+  it points at the line and the captain's press moves the key into Secrets ([`secrets.md`](secrets.md),
+  "Bringing a key a website shows").
   That holds wherever the page's words reach the crewmate: a line of text, a control's or link's name, a list's options, including those a refused choice names, a field's value, a tooltip or description, a full passage, the page's title in the facts block, the pages list and its Also open line, a dialog's message, and every address, the network list's included.
   A link's address is hidden once it is read without its query, so an address that only looks like it holds a key still loses its query.
-  A search or a wait for words never finds it, and an answer that hid one says what reads `[key hidden]` and to ask the captain on a card when the task needs that key.
+  A search or a wait for words never finds it, and an answer that hid one says what reads `[key hidden]` and how to bring that key into Secrets when the task needs it.
   The formats are an explicit list of issuers' own prefixes and frames, shared with the diagnostics redaction (`KEY_FORMATS`): a key in another format still reads, so the list is a floor, never a claim that nothing else is a key (`docs/secrets.md`), and adding a format is a decision of its own.
 - Words shaped like a key read as `[key hidden]` too, in the same places but an address the browser reports (`hidePageKeys` in `src/core/browser/keyShapes.ts`), since a site may show a key it just made as plain text in no issuer's format, such as a developer console's new app keys.
   A run of letters, digits and a key's own punctuation (`+ / = _ - . % ~`) is shaped like a key when it has 20 characters or more, capitals and small letters, under 70% of its letters in words (three small letters or more, after a capital or not), and no file's extension at its end; so `getElementsByTagName2`, `Q3Report_Final_v2.pdf`, a date, an order number, an email address, a commit's hash and an id of only capitals and digits still read.
@@ -666,7 +671,13 @@ The host reads that from typed facts - the captain returned control, the browser
   A container passes no label down, so a label reaches only what follows it closely (`labelledNodes`).
   An address written in the page's words is judged piece by piece between its slashes and query marks, so a webhook's secret path or a code in its query reads hidden and the rest of the address reads.
   The page's own address, a link's and the network list's keep the address rule above (bare, and a known format hidden), since they name pages the crewmate moves between and reports, such as a document's id.
-  A shape tells no key from an id shaped like one, so an id such as an OAuth client's reads hidden too and the crewmate asks the captain for it; and a key that reads like words, or a short or hexadecimal one under no label, still reads, so the shape is a floor as the formats are.
+  A shape tells no key from an id shaped like one,
+  so an id such as an OAuth client's reads hidden too,
+  and the crewmate brings it into Secrets or asks the captain for it;
+  and a key that reads like words,
+  or a short or hexadecimal one under no label,
+  still reads,
+  so the shape is a floor as the formats are.
 - Recovery codes read as `[key hidden]` too, though they are far shorter than a key (`PageCodes` in `src/core/browser/recoveryCodes.ts`), in the same places as words shaped like a key.
   Only words naming them tell a code, such as recovery, backup, emergency or one-time codes, and those words may stand anywhere on the page, its title and buttons included, before the codes or after.
   Then a line of nothing but codes, with their numbers and bullets, reads hidden, and so does each of its codes wherever else the page shows it, as on a button that copies one.
@@ -1264,6 +1275,7 @@ The captain reads and drives it from the home as the captain does one here (`Pla
   A computer without the change keeps no sign-in for later tasks, and its browsers start signed out; one with it refuses the retired copy orders in words.
 - Point at's outline read is an order to that computer (`inf:task-browser:places`), asked only of one that lists the `card-note-places` change; without it the home answers that the outline could not be read, and a mark still carries its place and its picture with no name under it and no stepping by keys.
   Only the read gives the page's address and title as the crewmate's own reads do, so a note made without it names the page's site alone.
+- A key its page shows moves into the home's Secrets on the captain's press, read there and sent once (`secret-bring-pages`, [`secrets.md`](secrets.md), "Bringing a key a website shows").
 - The home's quit leaves a browser there running with its crewmate's turn; that computer's quit or restart ends it, and the home reads that it has none once that computer is back.
 
 ## The page itself
@@ -1489,7 +1501,10 @@ Without the stream picture it fails there at the first picture.
 `taskBrowsers.reading.test.ts` also holds a same-page action answering only changed lines, a no-change action, and a fresh inspection recovering the full window.
 `window.test.ts` holds the windows: a page that fits whole with no map, a repeated passage folded at its depth, a cut within its bound with its map and next lines, reading on from a line and past the end, a search past the cut within the smaller bound and stepping to the next match, a search reading a whole cut passage, the lines on screen with the skipped lines named, the top when nothing could be placed, the part around a passage, and a small page shown whole around its words.
 It also holds a cut passage naming a ref, a wait reading past that cut, a time element's `datetime` and a title tooltip, and a full read that still hides what the captain typed.
-`reading.test.ts` holds the snapshot's marks, which elements the window shows, the whole-page picture's width and the navigation-payload error left out of an answer.
+`reading.test.ts` holds the snapshot's marks,
+which elements the window shows,
+where each document lays its text out,
+the whole-page picture's width and the navigation-payload error left out of an answer.
 `taskBrowsers.reading.test.ts` holds a click on a link, and a button click, whose address changes after the click, answering with the new page, a full read of a cut line, a long page read from its top, from a line, around words and on screen after a scroll, and a wait answered with the part that holds its words.
 It also holds a ref from before a move refused for every action and a full read, with nothing sent to the page, while the element that took its place keeps its own ref, and a ref from a browser the task had before refused.
 `chromeEngine.integration.test.ts` (`src/main/host/chrome/`, a probe that skips where Chrome is not installed or a Linux computer has no display) starts the installed Chrome against a local site and the real connection guard: a page sites see as Chrome and not automation, sized as asked, real typing and clicks, a refused request, a public name reached only through the guard, a certificate that does not verify, a site's sign-in box, a confirm and a prompt held until the core answers and given its OK and answer, a dialog left unanswered ended with its page, a request for a file, a second page let in and one refused, a second page that closes itself told as closed, a download, a file built in a frame from another site and in a frame inside it saved where the core says in an empty context and in the kept profile, with nothing left in Chrome's temporary folder, a form never reloaded, a form whose answer opens in a second page sent once and never again on its reload, each browser's own empty site data, a site's notifications ask granted in Chrome on a yes and asked again once taken back, each clipboard read a site makes in a kept browser the crewmate drives asking the core, on its page, in a window it opened and in a frame inside that window, with every read and write there refused while no browser holds a clipboard grant, pictures of a long scrolled page, the visible part, the whole page from its top and one element, taken without the window ever showing and with the page's size and scroll put back, and a watched page made larger whose stream's pictures come at its new size, and the real task browsers on it sending each top-level page, a redirect's hop, a refused page and a download with its hash to a local collector (`docs/audit-stream.md`).
@@ -1547,6 +1562,13 @@ hidden,
 with a picture refused for the key alone;
 and a page of recovery codes the same way,
 with a button beside each that copies it.
+It also holds which lines name a ref for a key they hide.
+`src/core/secrets/bringPage.test.ts` holds a press moving such a key into Secrets:
+a bounded check of every kind of place,
+every change between the card and the press,
+signed in or not,
+here and from a computer that runs work,
+and `tests/e2e/secret-bring-page.spec.ts` the captain's press on a real page.
 `taskBrowsers.downloadKeys.test.ts` holds a download with a key reaching the crewmate as a copy without it,
 whether the captain or the returned browser started it,
 the whole file on a card that names the copy,
@@ -1557,7 +1579,15 @@ which stays whole for a card;
 `downloadKeys.test.ts` holds the files sites give keys in,
 on made-up keys,
 and ordinary files read as they are.
-`keyShapes.test.ts` holds the shapes on made-up keys (`tests/helpers/madeUpKeys.ts`): long keys hidden anywhere, a hexadecimal secret only after a label, nearly every made-up key hidden anywhere and all but a few in thousands after a label, every hexadecimal one included, ordinary words, a token's own name and an address's other pieces reading, and how far a label reaches.
+`keyShapes.test.ts` holds the shapes on made-up keys (`tests/helpers/madeUpKeys.ts`):
+long keys hidden anywhere,
+a hexadecimal secret only after a label,
+nearly every made-up key hidden anywhere and all but a few in thousands after a label,
+every hexadecimal one included,
+ordinary words,
+a token's own name and an address's other pieces reading,
+how far a label reaches,
+and which lines hold one whole key that can be moved.
 `recoveryCodes.test.ts` holds made-up recovery codes in the shapes and page layouts sites use never reading,
 and a codes page's other words,
 dates and short numbers,

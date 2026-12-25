@@ -29,6 +29,7 @@ import {
   HostEngineRefused,
   type HostLoadOutcome,
 } from "../host";
+import type { PageKeys } from "../secrets/bringSource";
 import { auditDownload, auditSender } from "./browserAudit";
 import { BrowserControl } from "./browserControl";
 import { taskBrowserLimit, thisComputerSize } from "./browserLimit";
@@ -60,6 +61,7 @@ import { PageDiagnostics } from "./diagnostics";
 import { captainEngineRefusal } from "./engineRefusal";
 import { saveDownload } from "./evidenceFiles";
 import { onGoogleRefusal } from "./googleRefusal";
+import { HiddenKeys } from "./hiddenKeys";
 import { RefBook } from "./outline";
 import { PageActions } from "./pageActions";
 import { PageDialogs } from "./pageDialogs";
@@ -275,6 +277,7 @@ export class TaskBrowsers {
   private readonly captain: CaptainInput;
   private readonly control: BrowserControl;
   private readonly events: PageEvents;
+  private readonly keys: HiddenKeys;
   /** The private sites list as last read: what the guard and the policy check a name against. */
   private sites: readonly string[] = [];
   /**
@@ -347,6 +350,7 @@ export class TaskBrowsers {
     this.captain = new CaptainInput(core);
     this.control = new BrowserControl(core);
     this.events = new PageEvents(core);
+    this.keys = new HiddenKeys(core);
   }
 
   /**
@@ -966,6 +970,11 @@ export class TaskBrowsers {
     if (browser.kept) void this.keptGuard?.then((guard) => guard?.recheck?.());
   }
 
+  /** The keys a task's own signed-in page hides, for a bring's card and press alone (docs/secrets.md, "Bringing a key a website shows"). */
+  get pageKeys(): PageKeys {
+    return this.keys;
+  }
+
   /** A page this computer serves with no saved start for it: emit_card says so in one line. */
   unstarted(taskId: string): boolean {
     const served = this.browsers.get(taskId)?.server ?? this.endedServers.get(taskId);
@@ -1420,6 +1429,7 @@ export class TaskBrowsers {
     if (!browser) return;
     const fact = why ? this.fact(taskId) : undefined;
     this.browsers.delete(taskId);
+    this.keys.forget(taskId);
     for (const release of browser.releasePicks ?? []) release();
     this.dialogs.end(browser);
     // The captain's Stop browser and the task's close end what it may use; any other stop

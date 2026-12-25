@@ -182268,37 +182268,177 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function secretsBringNote() {
     switch (currentLanguage()) {
       case "ar":
-        return `يشغّل Infinitary الأمر أو يقرأ الملف بنفسه ويحتفظ فقط بما تحدده. لا تظهر أي قيمة هنا.`;
+        return `يشغّل Infinitary الأمر أو يقرأ الملف أو الصفحة بنفسه ويحتفظ فقط بما تحدده. لا تظهر أي قيمة هنا.`;
       case "cs":
-        return `Aplikace Infinitary sama spustí příkaz nebo přečte soubor a uloží jen to, co zaškrtnete. Žádná hodnota se tu nezobrazí.`;
+        return `Aplikace Infinitary sama spustí příkaz nebo přečte soubor či stránku a uloží jen to, co zaškrtnete. Žádná hodnota se tu nezobrazí.`;
       case "de":
-        return `Infinitary führt den Befehl selbst aus oder liest die Datei selbst und behält nur, was du anhakst. Hier wird kein Wert angezeigt.`;
+        return `Infinitary führt den Befehl selbst aus oder liest die Datei oder Seite selbst und behält nur, was du anhakst. Hier wird kein Wert angezeigt.`;
       case "es":
-        return `Infinitary ejecuta el comando o lee el archivo por sí mismo y solo guarda lo que marques. Aquí no se muestra ningún valor.`;
+        return `Infinitary ejecuta el comando o lee el archivo o la página por sí mismo y solo guarda lo que marques. Aquí no se muestra ningún valor.`;
       case "fr":
-        return `Infinitary exécute la commande ou lit le fichier lui-même et ne garde que ce que vous cochez. Aucune valeur n’est affichée ici.`;
+        return `Infinitary exécute la commande ou lit le fichier ou la page lui-même et ne garde que ce que vous cochez. Aucune valeur n’est affichée ici.`;
       case "ja":
-        return `Infinitary が自分でコマンドを実行するかファイルを読み、チェックしたものだけを保管します。ここに値は表示されません。`;
+        return `Infinitary が自分でコマンドを実行するかファイルやページを読み、チェックしたものだけを保管します。ここに値は表示されません。`;
       case "ko":
-        return `Infinitary가 직접 명령을 실행하거나 파일을 읽고, 체크한 것만 보관합니다. 여기에는 값이 표시되지 않습니다.`;
+        return `Infinitary가 직접 명령을 실행하거나 파일 또는 페이지를 읽고, 체크한 것만 보관합니다. 여기에는 값이 표시되지 않습니다.`;
       case "pl":
-        return `Infinitary samo uruchamia polecenie lub odczytuje plik i zachowuje tylko to, co zaznaczysz. Żadna wartość nie jest tu pokazywana.`;
+        return `Infinitary samo uruchamia polecenie lub odczytuje plik albo stronę i zachowuje tylko to, co zaznaczysz. Żadna wartość nie jest tu pokazywana.`;
       case "pt-BR":
-        return `O Infinitary executa o comando ou lê o arquivo por conta própria e guarda só o que você marcar. Nenhum valor aparece aqui.`;
+        return `O Infinitary executa o comando ou lê o arquivo ou a página por conta própria e guarda só o que você marcar. Nenhum valor aparece aqui.`;
       case "ru":
-        return `Infinitary сам запускает команду или читает файл и сохраняет только то, что вы отметите. Значения здесь не показываются.`;
+        return `Infinitary сам запускает команду или читает файл либо страницу и сохраняет только то, что вы отметите. Значения здесь не показываются.`;
       case "vi":
-        return `Infinitary tự chạy lệnh hoặc đọc tệp và chỉ lưu giữ những mục bạn đánh dấu. Không có giá trị nào được hiển thị ở đây.`;
+        return `Infinitary tự chạy lệnh hoặc đọc tệp hay trang và chỉ lưu giữ những mục bạn đánh dấu. Không có giá trị nào được hiển thị ở đây.`;
       case "zh-Hans":
-        return `Infinitary 会自己运行命令或读取文件，只保存你勾选的内容。这里不会显示任何值。`;
+        return `Infinitary 会自己运行命令或读取文件、页面，只保存你勾选的内容。这里不会显示任何值。`;
       case "zh-Hant":
-        return `Infinitary 會自己執行指令或讀取檔案，只保存你勾選的內容。這裡不會顯示任何值。`;
+        return `Infinitary 會自己執行指令或讀取檔案、頁面，只保存你勾選的內容。這裡不會顯示任何值。`;
       case "en-XA":
-        return `[Îñƒîñîţáŕý ŕûñš ţĥé çöɱɱáñð öŕ ŕéáðš ţĥé ƒîļé îţšéļƒ áñð ķééþš öñļý ŵĥáţ ýöû ţîçķ. Ñö ṽáļûé îš šĥöŵñ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îñƒîñîţáŕý ŕûñš ţĥé çöɱɱáñð öŕ ŕéáðš ţĥé ƒîļé öŕ þáĝé îţšéļƒ áñð ķééþš öñļý ŵĥáţ ýöû ţîçķ. Ñö ṽáļûé îš šĥöŵñ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Infinitary runs the command or reads the file itself and keeps only what you tick. No value is shown here.‬`;
+        return `‮Infinitary runs the command or reads the file or page itself and keeps only what you tick. No value is shown here.‬`;
     }
-    return `Infinitary runs the command or reads the file itself and keeps only what you tick. No value is shown here.`;
+    return `Infinitary runs the command or reads the file or page itself and keeps only what you tick. No value is shown here.`;
+  }
+  function secretsBringPageBeside() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بجوار المفتاح`;
+      case "cs":
+        return `Vedle klíče`;
+      case "de":
+        return `Neben dem Schlüssel`;
+      case "es":
+        return `Junto a la clave`;
+      case "fr":
+        return `À côté de la clé`;
+      case "ja":
+        return `キーの横の文字`;
+      case "ko":
+        return `키 옆의 글`;
+      case "pl":
+        return `Obok klucza`;
+      case "pt-BR":
+        return `Ao lado da chave`;
+      case "ru":
+        return `Рядом с ключом`;
+      case "vi":
+        return `Bên cạnh khóa`;
+      case "zh-Hans":
+        return `密钥旁的文字`;
+      case "zh-Hant":
+        return `金鑰旁的文字`;
+      case "en-XA":
+        return `[Ɓéšîðé ţĥé ķéý ~~~~~]`;
+      case "ar-XB":
+        return `‮Beside the key‬`;
+    }
+    return `Beside the key`;
+  }
+  function secretsBringPageFine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يرى فرد الطاقم المفتاح أبدًا، بل اسمه ومرجعه فقط. عندما تضغط، يقرأ Infinitary المفتاح مرة أخرى، ولا يحتفظ بشيء إذا تغيّرت الصفحة. ويحتفظ الموقع بنسخته.`;
+      case "cs":
+        return `Člen posádky klíč nikdy neuvidí, jen jeho název a odkaz. Po stisknutí ho Infinitary přečte znovu, a pokud se stránka změnila, neuloží nic. Webu jeho kopie zůstane.`;
+      case "de":
+        return `Das Crewmitglied sieht den Schlüssel nie, nur seinen Namen und seine Referenz. Wenn du drückst, liest Infinitary den Schlüssel erneut und behält nichts, wenn sich die Seite geändert hat. Die Website behält ihre Kopie.`;
+      case "es":
+        return `El tripulante nunca ve la clave, solo su nombre y su referencia. Cuando pulsas, Infinitary vuelve a leer la clave y no guarda nada si la página cambió. El sitio web conserva su copia.`;
+      case "fr":
+        return `L’équipier ne voit jamais la clé, seulement son nom et sa référence. Quand vous appuyez, Infinitary relit la clé et ne garde rien si la page a changé. Le site web conserve sa copie.`;
+      case "ja":
+        return `乗組員に見えるのは名前と参照だけで、キーそのものは見えません。押すと Infinitary がキーをもう一度読み、ページが変わっていれば何も保管しません。ウェブサイト側のキーはそのまま残ります。`;
+      case "ko":
+        return `선원은 키를 절대 보지 못하고 이름과 참조만 받아요. 누르면 Infinitary가 키를 다시 읽고, 페이지가 바뀌었으면 아무것도 보관하지 않아요. 웹사이트의 키는 그대로 남아요.`;
+      case "pl":
+        return `Członek załogi nigdy nie widzi klucza, tylko jego nazwę i odwołanie. Gdy naciśniesz, Infinitary odczyta klucz ponownie i nie zachowa nic, jeśli strona się zmieniła. Witryna zachowuje swoją kopię.`;
+      case "pt-BR":
+        return `O tripulante nunca vê a chave, só o nome e a referência dela. Quando você aperta, o Infinitary lê a chave de novo e não guarda nada se a página mudou. O site mantém a cópia dele.`;
+      case "ru":
+        return `Член экипажа никогда не видит ключ, только его имя и ссылку на него. Когда вы нажмёте, Infinitary прочитает ключ снова и ничего не сохранит, если страница изменилась. На сайте ключ останется.`;
+      case "vi":
+        return `Thủy thủ không bao giờ thấy khóa, chỉ thấy tên và tham chiếu của nó. Khi bạn nhấn, Infinitary đọc lại khóa và không lưu gì nếu trang đã thay đổi. Trang web vẫn giữ bản của mình.`;
+      case "zh-Hans":
+        return `船员永远看不到密钥，只会得到它的名称和引用。你按下后，Infinitary 会再次读取密钥；如果页面已更改，则不会保存任何内容。网站上的密钥保持不变。`;
+      case "zh-Hant":
+        return `船員永遠看不到金鑰，只會得到它的名稱和參照。你按下後，Infinitary 會再次讀取金鑰；如果頁面已變更，則不會保存任何內容。網站上的金鑰保持不變。`;
+      case "en-XA":
+        return `[Ţĥé çŕéŵɱáţé ñéṽéŕ šééš ţĥé ķéý, öñļý îţš ñáɱé áñð ŕéƒéŕéñçé. Ŵĥéñ ýöû þŕéšš, Îñƒîñîţáŕý ŕéáðš ţĥé ķéý áĝáîñ, áñð ķééþš ñöţĥîñĝ îƒ ţĥé þáĝé çĥáñĝéð. Ţĥé ŵéƀšîţé ķééþš îţš çöþý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The crewmate never sees the key, only its name and reference. When you press, Infinitary reads the key again, and keeps nothing if the page changed. The website keeps its copy.‬`;
+    }
+    return `The crewmate never sees the key, only its name and reference. When you press, Infinitary reads the key again, and keeps nothing if the page changed. The website keeps its copy.`;
+  }
+  function secretsBringPageFrame() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في إطار من`;
+      case "cs":
+        return `V rámu z webu`;
+      case "de":
+        return `In einem Rahmen von`;
+      case "es":
+        return `En un marco de`;
+      case "fr":
+        return `Dans un cadre de`;
+      case "ja":
+        return `埋め込み元`;
+      case "ko":
+        return `프레임 출처`;
+      case "pl":
+        return `W ramce z witryny`;
+      case "pt-BR":
+        return `Em um quadro de`;
+      case "ru":
+        return `Во фрейме с сайта`;
+      case "vi":
+        return `Trong khung từ`;
+      case "zh-Hans":
+        return `所在框架来自`;
+      case "zh-Hant":
+        return `所在框架來自`;
+      case "en-XA":
+        return `[Îñ á ƒŕáɱé ƒŕöɱ ~~~~~]`;
+      case "ar-XB":
+        return `‮In a frame from‬`;
+    }
+    return `In a frame from`;
+  }
+  function secretsBringPageTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصفحة`;
+      case "cs":
+        return `Stránka`;
+      case "de":
+        return `Seite`;
+      case "es":
+        return `Página`;
+      case "fr":
+        return `Page`;
+      case "ja":
+        return `ページ`;
+      case "ko":
+        return `페이지`;
+      case "pl":
+        return `Strona`;
+      case "pt-BR":
+        return `Página`;
+      case "ru":
+        return `Страница`;
+      case "vi":
+        return `Trang`;
+      case "zh-Hans":
+        return `页面`;
+      case "zh-Hant":
+        return `頁面`;
+      case "en-XA":
+        return `[Þáĝé ~~]`;
+      case "ar-XB":
+        return `‮Page‬`;
+    }
+    return `Page`;
   }
   function secretsBringPicks() {
     switch (currentLanguage()) {
@@ -341599,6 +341739,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsBringCannotNotText,
     secretsBringCannotTooLarge,
     secretsBringNote,
+    secretsBringPageBeside,
+    secretsBringPageFine,
+    secretsBringPageFrame,
+    secretsBringPageTitle,
     secretsBringPicks,
     secretsBringReplaces,
     secretsConfirmBackup,
@@ -350191,6 +350335,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsBringCannotNotText": [],
     "secretsBringCannotTooLarge": [],
     "secretsBringNote": [],
+    "secretsBringPageBeside": [],
+    "secretsBringPageFine": [],
+    "secretsBringPageFrame": [],
+    "secretsBringPageTitle": [],
     "secretsBringPicks": [],
     "secretsBringReplaces": ["version"],
     "secretsConfirmBackup": ["home"],

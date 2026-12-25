@@ -4,7 +4,9 @@
  * per heading, piece of text and control. Each control the crewmate can use
  * carries a ref (`g3:e5`) that its commands take: it names its page's book
  * (`g3`) as well as the control (`e5`), so it is refused anywhere but on the
- * page that gave it, never used on another page's element. A ref stays the
+ * page that gave it, never used on another page's element. A line whose own
+ * words hide a key carries one too, so a bring can point at the key it
+ * never shows (docs/secrets.md, "Bringing a key a website shows"). A ref stays the
  * same for the same element until the page moves to a new address,
  * including a move that does not load a new document.
  *
@@ -48,6 +50,11 @@ export type BrowserNode = {
   onScreen?: boolean;
   /** Where the page's window shows the element, in the page's own pixels from the window's top left. */
   box?: { x: number; y: number; width: number; height: number };
+  /**
+   * Where the element's own document lays its text out, in that document's
+   * pixels, whether or not the window shows it now.
+   */
+  layout?: { x: number; y: number; width: number; height: number };
   /**
    * For a frame whose document the host read (its children): that
    * document's address, which its line names the site of.
@@ -235,7 +242,7 @@ const TYPED = new Set(["textbox", "searchbox", "spinbutton"]);
  * browser marks editable - an input a list completes, a part of the page
  * one writes in. A list's chosen option is one of the site's own words.
  */
-function typedInto(node: BrowserNode): boolean {
+export function typedInto(node: BrowserNode): boolean {
   return TYPED.has(node.role) || Boolean(node.properties.editable);
 }
 
@@ -694,7 +701,8 @@ const HUMAN_CHECKS: readonly { host: RegExp; path?: RegExp }[] = [
   { host: /(^|\.)captcha-delivery\.com$/ },
 ];
 
-function frameHost(url: string | undefined): string | undefined {
+/** The host a web address names; none for any other address, such as `data:`, which may hold a page's whole content. */
+export function frameHost(url: string | undefined): string | undefined {
   if (!url) return undefined;
   try {
     const parsed = new URL(url);
@@ -794,6 +802,8 @@ export function outlinePage(
       words: full ? `${line}\n${full}` : line,
     });
   };
+  /** Whether a node's own words hide a key: its value, tooltip or address do not count. */
+  const namesHidden = (node: BrowserNode): boolean => onPage.get(node.id)?.name !== node.name;
   const lastLine = (): string | undefined => lines.at(-1)?.text;
 
   const optionNames = (node: BrowserNode): string[] => {
@@ -816,7 +826,7 @@ export function outlinePage(
     const name = squash(node.name);
     const parts = [node.role === "img" ? "image" : node.role];
     if (name) parts.push(quoted(name));
-    if (node.target !== undefined && CONTROLS.has(node.role)) {
+    if (node.target !== undefined && (CONTROLS.has(node.role) || namesHidden(node))) {
       parts.push(`[${refs.refFor(node.target, node.role, name, check)}]`);
     }
     const value = node.value === undefined ? "" : String(node.value);
@@ -902,7 +912,7 @@ export function outlinePage(
         // A label read right after its control says nothing new.
         if (!namesLine(lastLine(), text)) {
           const ref =
-            cutShort(node.name) && node.target !== undefined
+            (cutShort(node.name) || namesHidden(node)) && node.target !== undefined
               ? ` [${refs.refFor(node.target, "text", text, check)}]`
               : "";
           const cut = cutShort(node.name) ? ` (${CUT_SHORT})` : "";

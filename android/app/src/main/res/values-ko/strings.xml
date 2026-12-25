@@ -6391,7 +6391,11 @@
     <string name="secretsBringCannotEmpty">원본에서 비어 있어 보관할 수 없습니다.</string>
     <string name="secretsBringCannotNotText">텍스트가 아니어서 보관할 수 없습니다.</string>
     <string name="secretsBringCannotTooLarge">1MB보다 커서 보관할 수 없습니다.</string>
-    <string name="secretsBringNote">Infinitary가 직접 명령을 실행하거나 파일을 읽고, 체크한 것만 보관합니다. 여기에는 값이 표시되지 않습니다.</string>
+    <string name="secretsBringNote">Infinitary가 직접 명령을 실행하거나 파일 또는 페이지를 읽고, 체크한 것만 보관합니다. 여기에는 값이 표시되지 않습니다.</string>
+    <string name="secretsBringPageBeside">키 옆의 글</string>
+    <string name="secretsBringPageFine">선원은 키를 절대 보지 못하고 이름과 참조만 받아요. 누르면 Infinitary가 키를 다시 읽고, 페이지가 바뀌었으면 아무것도 보관하지 않아요. 웹사이트의 키는 그대로 남아요.</string>
+    <string name="secretsBringPageFrame">프레임 출처</string>
+    <string name="secretsBringPageTitle">페이지</string>
     <string name="secretsBringPicks">가져올 비밀 정보마다 체크하세요</string>
     <string name="secretsBringReplaces">이미 비밀 정보에 있어요(버전 %1$s). 바꾸려면 체크하세요.</string>
     <string name="secretsConfirmBackup">%1$s의 암호화된 비밀 정보 백업과 별도의 키를 저장합니다.</string>

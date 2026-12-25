@@ -44,6 +44,7 @@ import type {
 import { signInSite } from "../browser/webSignIns";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { ComputerBehindError, contractChange, listsChange } from "../connection/contractChanges";
+import type { PageKeys } from "../secrets/bringSource";
 import { NotOpenThere, type PlacedBrowserSink } from "./crewMachines";
 import type { BrowserRevocation, PlacedLedger } from "./placedLedger";
 import type { WorkDevices } from "./workDevices";
@@ -1332,6 +1333,11 @@ export class HomeBrowsers {
     /** The captain's private sites list, which every computer's task browsers read. */
     readonly privateSites: PrivateSites,
   ) {}
+
+  /** The keys this computer's own task browsers hide; one on another computer is asked there (`SecretBringsThere`). */
+  get pageKeys(): PageKeys {
+    return this.local.pageKeys;
+  }
 
   isOpen(taskId: string): boolean {
     return this.there.holds(taskId) ? this.there.isOpen(taskId) : this.local.isOpen(taskId);

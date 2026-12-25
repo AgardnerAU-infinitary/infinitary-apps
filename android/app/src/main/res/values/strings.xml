@@ -6623,7 +6623,11 @@
     <string name="secretsBringCannotEmpty">Empty in the source, so it cannot be kept.</string>
     <string name="secretsBringCannotNotText">Not text, so it cannot be kept.</string>
     <string name="secretsBringCannotTooLarge">Larger than 1 MB, so it cannot be kept.</string>
-    <string name="secretsBringNote">Infinitary runs the command or reads the file itself and keeps only what you tick. No value is shown here.</string>
+    <string name="secretsBringNote">Infinitary runs the command or reads the file or page itself and keeps only what you tick. No value is shown here.</string>
+    <string name="secretsBringPageBeside">Beside the key</string>
+    <string name="secretsBringPageFine">The crewmate never sees the key, only its name and reference. When you press, Infinitary reads the key again, and keeps nothing if the page changed. The website keeps its copy.</string>
+    <string name="secretsBringPageFrame">In a frame from</string>
+    <string name="secretsBringPageTitle">Page</string>
     <string name="secretsBringPicks">Tick each secret to bring</string>
     <string name="secretsBringReplaces">Already in Secrets, version %1$s. Tick to replace it.</string>
     <string name="secretsConfirmBackup">Save an encrypted backup of Secrets from %1$s and its separate key.</string>

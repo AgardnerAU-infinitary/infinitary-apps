@@ -6391,7 +6391,11 @@
     <string name="secretsBringCannotEmpty">在來源中為空，因此無法保存。</string>
     <string name="secretsBringCannotNotText">不是文字，因此無法保存。</string>
     <string name="secretsBringCannotTooLarge">大於 1 MB，因此無法保存。</string>
-    <string name="secretsBringNote">Infinitary 會自己執行指令或讀取檔案，只保存你勾選的內容。這裡不會顯示任何值。</string>
+    <string name="secretsBringNote">Infinitary 會自己執行指令或讀取檔案、頁面，只保存你勾選的內容。這裡不會顯示任何值。</string>
+    <string name="secretsBringPageBeside">金鑰旁的文字</string>
+    <string name="secretsBringPageFine">船員永遠看不到金鑰，只會得到它的名稱和參照。你按下後，Infinitary 會再次讀取金鑰；如果頁面已變更，則不會保存任何內容。網站上的金鑰保持不變。</string>
+    <string name="secretsBringPageFrame">所在框架來自</string>
+    <string name="secretsBringPageTitle">頁面</string>
     <string name="secretsBringPicks">勾選要匯入的每項機密</string>
     <string name="secretsBringReplaces">已在機密中，版本 %1$s。勾選即可取代。</string>
     <string name="secretsConfirmBackup">儲存 %1$s 上機密的加密備份，並另外儲存金鑰。</string>

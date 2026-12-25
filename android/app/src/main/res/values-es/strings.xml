@@ -6855,7 +6855,11 @@
     <string name="secretsBringCannotEmpty">Está vacío en el origen, así que no se puede guardar.</string>
     <string name="secretsBringCannotNotText">No es texto, así que no se puede guardar.</string>
     <string name="secretsBringCannotTooLarge">Ocupa más de 1 MB, así que no se puede guardar.</string>
-    <string name="secretsBringNote">Infinitary ejecuta el comando o lee el archivo por sí mismo y solo guarda lo que marques. Aquí no se muestra ningún valor.</string>
+    <string name="secretsBringNote">Infinitary ejecuta el comando o lee el archivo o la página por sí mismo y solo guarda lo que marques. Aquí no se muestra ningún valor.</string>
+    <string name="secretsBringPageBeside">Junto a la clave</string>
+    <string name="secretsBringPageFine">El tripulante nunca ve la clave, solo su nombre y su referencia. Cuando pulsas, Infinitary vuelve a leer la clave y no guarda nada si la página cambió. El sitio web conserva su copia.</string>
+    <string name="secretsBringPageFrame">En un marco de</string>
+    <string name="secretsBringPageTitle">Página</string>
     <string name="secretsBringPicks">Marca cada secreto que quieras traer</string>
     <string name="secretsBringReplaces">Ya está en Secretos, versión %1$s. Márcalo para reemplazarlo.</string>
     <string name="secretsConfirmBackup">Guardar una copia cifrada de Secretos de %1$s y su clave por separado.</string>

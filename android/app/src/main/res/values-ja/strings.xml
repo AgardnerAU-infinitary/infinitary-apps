@@ -6391,7 +6391,11 @@
     <string name="secretsBringCannotEmpty">元の場所で空のため、保管できません。</string>
     <string name="secretsBringCannotNotText">テキストではないため、保管できません。</string>
     <string name="secretsBringCannotTooLarge">1 MB を超えるため、保管できません。</string>
-    <string name="secretsBringNote">Infinitary が自分でコマンドを実行するかファイルを読み、チェックしたものだけを保管します。ここに値は表示されません。</string>
+    <string name="secretsBringNote">Infinitary が自分でコマンドを実行するかファイルやページを読み、チェックしたものだけを保管します。ここに値は表示されません。</string>
+    <string name="secretsBringPageBeside">キーの横の文字</string>
+    <string name="secretsBringPageFine">乗組員に見えるのは名前と参照だけで、キーそのものは見えません。押すと Infinitary がキーをもう一度読み、ページが変わっていれば何も保管しません。ウェブサイト側のキーはそのまま残ります。</string>
+    <string name="secretsBringPageFrame">埋め込み元</string>
+    <string name="secretsBringPageTitle">ページ</string>
     <string name="secretsBringPicks">取り込むシークレットにチェックを入れてください</string>
     <string name="secretsBringReplaces">すでにシークレットにあります（バージョン %1$s）。置き換えるにはチェックを入れてください。</string>
     <string name="secretsConfirmBackup">%1$s のシークレットの暗号化バックアップと、別のファイルに鍵を保存します。</string>

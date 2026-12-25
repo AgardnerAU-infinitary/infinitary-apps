@@ -61,6 +61,10 @@ export const TOP: WindowAsk = { kind: "top" };
 /** How much of a picture's reason the captain's timeline line quotes. */
 const CAPTURE_REASON_SHOWN = 120;
 
+/** The bring that moves a hidden key into Secrets (docs/secrets.md, "Bringing a key a website shows"). */
+// i18n-exempt: served to a crewmate model, not shown to a person
+const BRING_PAGE_KEY = `infinitary-secrets-axi bring --from '{"source":{"page":"<the ref on its line>"},"secrets":[{"name":"<name to keep>"}]}' --reason '<why>' --id <bring>`;
+
 const REF_IN_OUTLINE = new RegExp(` \\[${REF_PATTERN}\\]`);
 
 /**
@@ -79,7 +83,7 @@ const UNREAD_FIELD_WORDS =
  * (docs/task-browser.md, "A signed-in page"): what it is, and what to do
  * when the task needs it.
  */
-export const KEYS_HIDDEN_WORDS = `What reads ${KEY_HIDDEN} is a key the page shows, or words shaped like one, such as a long code or id, which may be one the captain just made: on a page that may show their account it is never read out. If the task needs it, ask the captain on a card to put it where it goes.`;
+export const KEYS_HIDDEN_WORDS = `What reads ${KEY_HIDDEN} is a key the page shows, or words shaped like one, such as a long code or id, which may be one the captain just made: on a page that may show their account it is never read out. If the task needs it, keep it in Secrets without reading it: run ${BRING_PAGE_KEY}, and the captain's press moves it. A page that gives its key only through its own Copy button cannot be moved this way: ask the captain on a card.`;
 
 /**
  * The facts a page answer opens with (docs/task-browser.md, "What a
@@ -712,7 +716,7 @@ export class CrewmateCommands {
         }
         if (keys) {
           return notTaken(
-            `it shows a key, which reads as ${KEY_HIDDEN} in your answers, and a picture would show it. Read the page with ${browserCommand("snapshot")} instead, or ask the captain on a card.`,
+            `it shows a key, which reads as ${KEY_HIDDEN} in your answers, and a picture would show it. Read the page with ${browserCommand("snapshot")} instead, which says how to keep that key in Secrets, or ask the captain on a card.`,
           );
         }
       }

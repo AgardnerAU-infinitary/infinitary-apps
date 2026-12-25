@@ -498,7 +498,13 @@ The card lint refuses an agent's own card that holds a password field and points
 A captain who keeps secrets in another tool, such as Automic Vault, a `.env` file or the macOS Keychain, brings them into Secrets without any agent holding a value (INF-4718's plan): the reverse of `inject`.
 A value the crew can make itself, such as a random token, is kept the same way from a generator such as `openssl rand -hex 32`, never asked of the captain; the `ask` and `bring` help both say so.
 A crewmate runs `infinitary-secrets-axi bring --from '<JSON>' --reason '<why>' --id <bring>`, where `--from` names the tool in its own word, the source, how its output holds secrets and the names it wants (`SecretBringRequest`, `bring.ts`).
-The source is a program to run, `{"run": [argv], "folder"?}`, or a file to read, `{"file": "<absolute path>"}`.
+The source is a program to run,
+`{"run": [argv], "folder"?}`,
+a file to read,
+`{"file": "<absolute path>"}`,
+or a key a website shows in the task's own browser,
+`{"page": "<ref>"}`,
+which has its own rules ("Bringing a key a website shows").
 `reads` says how the output holds them: `value` is one secret (exactly one named), `lines` is `NAME=value` lines as a `.env` file writes them, and `env0` is entries ended by a zero byte, as `/usr/bin/env -0` prints; `trim: "newline"` drops one line end from a `value`.
 `json` reads exact, case-sensitive field names in one top-level object; it never discovers names from the output, follows paths or coerces non-string fields.
 A missing field is `not-found`, a non-string field is `not-text`, and malformed JSON or a repeated requested field keeps nothing.
@@ -555,6 +561,103 @@ The home journals the keys' use as ended by what was delivered, as a bring here 
 A computer whose home does not list the change refuses a bring with `uses` before anything is asked, and a home sends `keys` only for a bring that came with `unlock`, so an older computer never receives them.
 A computer whose app or home does not list the change keeps its `bring` answering `unavailable` with words telling it to name the tool and secrets in its report.
 Another Mac's window and the phone list the contract change `secrets-bring` to draw the rows and send Bring; a view that does not, such as a phone from before it, gets the card without Bring into Secrets, and with a line, hidden in the card's body until the host leaves the button out for that view, saying to pick in Infinitary's window on the first mate's computer.
+
+#### Bringing a key a website shows
+
+A site may show a key it just made,
+such as a developer console's new app key,
+on a page in the task's own browser,
+where the crewmate reads it as `[key hidden]` ([`task-browser.md`](task-browser.md),
+"A signed-in page").
+The captain's press moves it into Secrets, so nobody copies it by hand and no agent reads it.
+
+The rule:
+a press keeps a value only when the place on the asking task's own page still shows the same single hidden key the card named;
+text typed into the page never moves;
+and no answer,
+card,
+event or log holds the value.
+
+The crewmate runs `infinitary-secrets-axi bring --from '{"source":{"page":"g3:e7"},"secrets":[{"name":"Website deployment"}]}' --reason '<why>' --id <bring>`,
+where the ref names the line its own answer hid the key in.
+The one secret may take a `place`, or `replace` a kept secret's reference; `tool`, `reads`, `trim`, `uses`, `as` and a second name are refused, since the host names the site and reads one value.
+
+**Which places qualify** (`HiddenKeys`, `src/core/browser/hiddenKeys.ts`; `soleKeyIn`, `keyShapes.ts`).
+The browser hides keys,
+since the captain handed it back or it uses a kept sign-in,
+and the line hides exactly one whole key by the same reading that hides it,
+so there is no second rule for what a key is.
+A recovery code the page shows reads `[key hidden]` by that reading, so one alone on its line, or after its own name there, qualifies too; two in one line do not.
+A setting's line, such as `API_KEY=...`, keeps what follows the equals sign.
+A field, an editable part of the page and anything inside one never qualify, whatever they hold, because they read `(value hidden)` and may be a card number, a code or a password someone typed.
+The browser writes what a field holds into the name of whatever the field sits in or labels,
+such as a radio button beside "Use my own key",
+a heading or a table cell;
+the place is read with that text hidden (`typedHidden`, `src/core/browser/outline.ts`),
+so it never moves from there.
+A name alone does not qualify either:
+the key must be in a piece of the page's own text there.
+A key split across pieces that touch on the page is refused, and one alone in its own box is not,
+by where the page lays its text out (`applyTextLayout`, `src/core/browser/reading.ts`),
+below the window and in a frame too.
+A key a page breaks over lines is refused,
+by a line break or by a box a line,
+since nothing but the break stands between two hidden pieces there:
+two keys stacked with no words between are refused alike,
+and keys in cells or list items of their own are not.
+A last piece too short to read as a key reads as plain words,
+so nothing tells that the longer piece before it is not whole.
+Each other place is refused in words saying why, and nothing is asked.
+The ask is refused too while the captain has the browser or was asked to take it.
+
+**The card** is the same bring card (`bringCard.ts`), titled with the site.
+It names the site,
+the site of the frame that shows the key when it is another website,
+the page's title,
+the words beside the key with dots in the key's place,
+reaching back past other hidden codes, bullets and buttons to the nearest words that say something, such as a list's heading,
+the name to keep,
+and the asker's reason in quotes.
+A frame with no web address of its own, such as one the page wrote itself, has no row, since such an address can hold the frame's whole content;
+a page with none is refused.
+The page's words are the site's own, so they are cut to a length and escaped.
+The key has already been read once,
+in this process,
+to know that it is one whole key;
+what is kept of it is a digest keyed by a secret of this run (`HiddenKeys.digest`),
+which is never saved,
+sent or shown.
+
+**The press** reads the place again and keeps the key only while the browser,
+page,
+whole address,
+element,
+its role,
+the words the card showed and the key itself are all the same,
+checking the browser and address once more after the read.
+Anything else ends the bring `changed` with nothing kept, and the crewmate points at the key again.
+The captain may hold the browser as they press, such as to look at the page first.
+A stopped browser forgets its places, and a restart ends a waiting bring `expired` as it ends any other.
+The value goes into the protected owner, the buffers are filled with zeros and the asker hears its reference as for any bring; the journal and Use history name the site as where it was brought from.
+Reading a page passes the key through JavaScript strings, which cannot be filled with zeros, as every read of such a page already does.
+
+**On a computer that runs work** the task's browser is there, so that computer finds the place, keeps the digest and reads the key again (`SecretBringsThere`), and the home's card names the computer.
+The key crosses to the home once, after the press, as a tool's value does ("A tool on a computer that runs work").
+It asks only a home that lists the contract change `secret-bring-pages`; with an older one its `bring` answers in words that such a key cannot be brought from there.
+
+**What still needs another way.**
+These are refused or never read as a hidden key, and the crewmate asks the captain on a card to keep the key ("Asking to keep a secret"):
+
+- a key the page gives only through its own Copy button, or shows only in a picture;
+- a key inside a field, a read-only one included, since the browser's facts do not say who filled it;
+- a key inside an address, or run together with other characters, or split over pieces of text;
+- a key the page masks, until its own control shows it whole;
+- a key with spaces or line breaks inside, such as a private key's block;
+- a key in a tooltip or a link's address alone, and several keys in one line;
+- recovery codes with a space inside, such as `1234 5678`, or stacked on plain lines, where two codes and one broken code read the same;
+- a key that reads as it is, because it is in no known format and has no key's shape.
+
+A style that draws letters in another case than the page holds, such as small letters shown as capitals, may give the key as drawn; no check tells the two apart.
 
 #### How a move starts
 
