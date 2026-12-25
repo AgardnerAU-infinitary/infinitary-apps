@@ -6,7 +6,7 @@ import { z } from "zod";
 import releaseConfig from "../../../packaging/release-source.json" with { type: "json" };
 import type { TypedWake } from "../orchestrator/wakes";
 import type { VersionSummary } from "./freezeTally";
-import { MemoryRecorder } from "./memoryRecorder";
+import { MemoryRecorder, type ProgramMemory } from "./memoryRecorder";
 import type { PassSteps, RunEnded, StepMark } from "./passSteps";
 import { type SystemMemory, systemMemorySchema } from "./systemMemory";
 import { takeWatchdog } from "./watchdog";
@@ -396,7 +396,11 @@ export class FreezeRecorder {
        * and the work unsettled, and each pass's timing goes to `recordPath`.
        */
       steps?: { source: Pick<PassSteps, "listen">; recordPath: string };
-      memory?: { recordPath: string; footprint?: () => Promise<number | null> };
+      memory?: {
+        recordPath: string;
+        footprint?: () => Promise<number | null>;
+        largestPrograms?: () => Promise<ProgramMemory[] | null>;
+      };
       /** The environment of the programs the watchdog's threads start (`hostEnv()`). */
       childEnv?: NodeJS.ProcessEnv;
       /** Monotonic counter of committed task writes, read on each heartbeat to count writes per stall. */
@@ -408,6 +412,9 @@ export class FreezeRecorder {
           recordPath: options.memory.recordPath,
           ...(options.build ? { build: options.build } : {}),
           ...(options.memory.footprint ? { footprint: options.memory.footprint } : {}),
+          ...(options.memory.largestPrograms
+            ? { largestPrograms: options.memory.largestPrograms }
+            : {}),
           system: () => this.system,
         })
       : undefined;
@@ -449,7 +456,9 @@ export class FreezeRecorder {
       // A stall's line carries a reading too, as `system`; a reading alone comes as `systemReading`.
       if (message && typeof message === "object" && "systemReading" in message) {
         const system = systemMemorySchema.safeParse(message.systemReading);
-        if (system.success) this.system = system.data;
+        if (!system.success) return;
+        this.system = system.data;
+        this.memory?.heardSystem(system.data);
         return;
       }
       // A native sample named only after its stall's line had been handed over.

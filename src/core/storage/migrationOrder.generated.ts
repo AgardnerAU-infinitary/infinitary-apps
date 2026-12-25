@@ -4,10 +4,12 @@ import { migration as cardRowEndingsStep } from "./migration-steps/card-row-endi
 import { migration as cardLinkUnlimitedStep } from "./migration-steps/card-link-unlimited";
 import { migration as usageEffortStep } from "./migration-steps/usage-effort";
 import { migration as taskMarkersStep } from "./migration-steps/task-markers";
+import { migration as projectBatchAsksStep } from "./migration-steps/project-batch-asks";
 
 export const MIGRATION_STEPS: readonly Migration[] = [
   cardRowEndingsStep,
   cardLinkUnlimitedStep,
   usageEffortStep,
   taskMarkersStep,
+  projectBatchAsksStep,
 ];
